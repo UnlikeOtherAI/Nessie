@@ -123,7 +123,7 @@ export const FinanceNativeCommercialFactsSchema = z.object({
     sourceUnits: z.string().regex(/^[1-9][0-9]{0,11}$(?![\s\S])/),
     targetUnits: z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?$(?![\s\S])/)
       .refine(value => /[1-9]/.test(value), 'FX units must be positive'),
-    effectiveDate: DateValue, sourceReference: Text }).strict().nullable(),
+    effectiveDate: DateValue, validThrough: DateValue.optional(), sourceReference: Text }).strict().nullable(),
 }).strict()
 export type FinanceNativeCommercialFacts = z.infer<typeof FinanceNativeCommercialFactsSchema>
 

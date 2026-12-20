@@ -49,23 +49,25 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
   const { ledgerId } = detail.preparedCommand
   const issued = detail.state.lifecycle === 'issued'
   const artifacts = detail.artifacts.filter(item => item.format === 'pdf')
-  const artifact = artifacts[0]
+  const artifact = artifacts.at(-1)
   const records = [...detail.state.records, ...detail.state.preparationRecords]
   const candidates = canManage ? detail.state.records.filter(row => finalizationCandidate(detail, row.id)) : []
   const recordId = chosenId ?? (candidates.length === 1 ? candidates[0]?.id : undefined)
   const candidate = recordId ? finalizationCandidate(detail, recordId) : undefined
-  const save = async (selected = artifact) => {
+  const save = async (selected?: typeof artifact) => {
     if (!canUse() || pending.current) return
     const context = readTeamContentContext()
     pending.current = true; setBusy(true); setError('')
     try {
+      // For issued documents (and whenever no explicit mail-proposal artifact was picked), ask the
+      // server to resolve the exact retained finalized artifact or current-version preparation PDF.
       const pdf = selected ?? await runInTeamContent(context, () => createArtifact(api, {
         ledgerId, documentId, kind, format: 'pdf',
       }))
       if (!canUse()) return
       await downloadArtifact({ ledgerId, kind, artifact: pdf, filename: detail.number + '.pdf',
         token: session?.token ?? null, context, canUse })
-      if (canUse() && !selected) reload()
+      if (canUse() && !selected && !issued) reload()
     } catch { if (canUse()) setError('preparation.downloadFailed') }
     finally { pending.current = false; setBusy(false) }
   }

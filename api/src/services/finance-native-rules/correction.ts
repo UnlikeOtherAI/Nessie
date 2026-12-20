@@ -16,9 +16,10 @@ import {
 import { evaluateFinanceNativeIssueRules } from './issue.js'
 import { addYears, commitment, day, invalid, inVersion, refused, same, type Fail } from './common.js'
 import {
+  computeDomesticIssueDeadline,
   computeStatutoryRetentionFloor,
   convertExactLocalAmount,
-  followMonthDay,
+  isNorthernIrelandDeliveryAddress,
   normalizeTaxIdentifier,
 } from './eu-uk-helpers.js'
 
@@ -81,9 +82,8 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   if (isVatRelevantSupply && (!value.vatStatusUnchanged || (value.original.facts.vatStatusValidThrough !== null
     && value.original.facts.vatStatusValidThrough < value.issueDate))) fail(['vatStatusUnchanged'], 'vat_status_unsupported')
   if (isVatRelevantSupply && evidence.country === 'GB') {
-    if (isV2 && value.eventDate > addYears(evidence.supplyDate, spec?.retention.vatCorrectionWindowYears ?? 4)) {
-      fail(['eventDate'], 'correction_window_unsupported')
-    }
+    // UK VAT Regulations 1995 Reg. 38(1B) governs decreases in consideration (agreed price reductions)
+    // with a 14-day issue rule from refund/offset (VATA 1994 s.80's 4-year cap applies to error claims, not Reg. 38).
     if (vat && value.refundOrOffsetDate !== null && day(value.issueDate) - day(value.refundOrOffsetDate) >= 14) {
       fail(['issueDate'], 'issue_deadline_unsupported')
     }
@@ -94,10 +94,14 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     const lastYear = Number(evidence.supplyDate.slice(0, 4)) + (spec?.retention.vatCorrectionWindowYears ?? 7)
     if (value.eventDate > String(lastYear) + '-12-31') fail(['eventDate'], 'correction_window_unsupported')
   } else if (isV2 && spec && isVatRelevantSupply) {
-    const windowYears = spec.retention.vatCorrectionWindowYears ?? spec.retention.vatYears
-    const maxEventDate = `${Number(evidence.supplyDate.slice(0, 4)) + windowYears}-12-31`
-    if (value.eventDate > maxEventDate) fail(['eventDate'], 'correction_window_unsupported')
-    if (value.issueDate > followMonthDay(value.eventDate, 15)) fail(['issueDate'], 'issue_deadline_unsupported')
+    // Enforce statutory correction event-date cutoffs only where national law caps agreed price reductions (e.g. ES LIVA Art. 89),
+    // and enforce each country's actual statutory issuance deadline (e.g. BG Art. 115 five calendar days, PT five working days).
+    if (spec.retention.vatCorrectionWindowYears !== undefined) {
+      const maxEventDate = `${Number(evidence.supplyDate.slice(0, 4)) + spec.retention.vatCorrectionWindowYears}-12-31`
+      if (value.eventDate > maxEventDate) fail(['eventDate'], 'correction_window_unsupported')
+    }
+    const creditDeadline = computeDomesticIssueDeadline(spec, value.eventDate, value.eventDate)
+    if (value.issueDate > creditDeadline) fail(['issueDate'], 'issue_deadline_unsupported')
   }
   const currency = evidence.calculation.currency
   const originals = evidence.calculation.lines
@@ -282,6 +286,7 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
       && origFacts.debtorEstablishedCountryCode === 'GB'
       && origFacts.recipientTaxIdentifier.status === 'allocated'
       && normalizeTaxIdentifier(origFacts.recipientTaxIdentifier.value).startsWith('XI')
+      && isNorthernIrelandDeliveryAddress(value.original.draft.serviceLocation)
     const origSupplyContext =
       evidence.taxTreatment === 'domestic_standard' ? 'domestic_standard' as const
         : evidence.taxTreatment === 'reduced' ? 'domestic_reduced' as const

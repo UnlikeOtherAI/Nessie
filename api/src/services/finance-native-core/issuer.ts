@@ -82,17 +82,16 @@ export async function reviewFinanceNativeSeriesSetup(context: IssuerContext,
   select: { id: true } })) return refuse('series_conflict')
   if (financeNativeHash(command.numberingPolicy) !== financeNativeHash(FINANCE_NATIVE_NUMBERING_POLICY))
     return refuse('unsupported_numbering')
-  // Bulgaria VAT Act Art. 114(1) & PPZDDS Art. 78 mandate strictly 10-digit sequential numeric
-  // document numbers for both invoices and debit/credit notices (leading zeros allowed, e.g. 0000000001).
+  // Bulgaria VAT Act Art. 114(1) & PPZDDS Art. 78 mandate a single common ascending 10-digit numeric
+  // sequence (0000000001-9999999999) across invoices and debit/credit notices; the DB trigger assigns
+  // the issuer-wide common counter while prefix remains a numeric-only series discriminator.
   const parsedConfig = FinanceIssuerConfigurationSchema.safeParse(issuer.configuration)
   if (parsedConfig.success && parsedConfig.data.issuingCountryCode === 'BG') {
     if (!/^[0-9]{0,9}$/.test(command.prefix)) {
       return refuse('unsupported_numbering')
     }
-    const suffixDigits = 10 - command.prefix.length
     const first = BigInt(command.firstNumber)
-    const maxFirst = (10n ** BigInt(suffixDigits)) - 1n
-    if (first < 1n || first > maxFirst) {
+    if (first < 1n || first > 9_999_999_999n) {
       return refuse('unsupported_numbering')
     }
   }

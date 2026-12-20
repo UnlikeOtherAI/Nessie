@@ -37,8 +37,7 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
       accountingAnchor: 'issue_date',
       vatYears: 6,
       vatAnchor: 'vat_period_end',
-      vatCorrectionWindowYears: 4,
-      statutoryBasis: 'Companies Act 2006 s.388 (3 years private / 6 years public from date records are made) & HMRC VAT Notice 700/21 (6 years VAT records; VATA 1994 s.80 4-year adjustment cap).',
+      statutoryBasis: 'Companies Act 2006 s.388 (3 years private / 6 years public from date records are made) & HMRC VAT Notice 700/21 (6 years VAT records; VAT Regs 1995 Reg. 38 price adjustments).',
     },
     eInvoicing2026: {
       domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'UK Voluntary Electronic Invoicing (Notice 700/63)',
@@ -140,6 +139,7 @@ export const WESTERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdict
         phasedMandateFrom: '2026-09-01',
         nonVatPhasedMandateFrom: '2027-09-01',
         crossBorderPhasedMandateFrom: '2026-09-01',
+        crossBorderNonVatPhasedMandateFrom: '2027-09-01',
       },
     },
     mandatoryMentions: {

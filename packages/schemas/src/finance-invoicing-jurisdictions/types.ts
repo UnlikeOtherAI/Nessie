@@ -147,8 +147,10 @@ export type FinanceInvoicingJurisdictionSpec = {
       readonly phasedMandateFrom?: string
       /** Optional ISO date on or after which domesticB2bNonVat requires a structured PA/gateway. */
       readonly nonVatPhasedMandateFrom?: string
-      /** Optional ISO date on or after which cross-border B2B requires phased e-reporting / structured gateway. */
+      /** Optional ISO date on or after which cross-border B2B VAT requires phased e-reporting / structured gateway. */
       readonly crossBorderPhasedMandateFrom?: string
+      /** Optional ISO date on or after which cross-border B2B non-VAT micro/SME requires phased e-reporting. */
+      readonly crossBorderNonVatPhasedMandateFrom?: string
     }
     /** Bulgaria VAT Act Art. 114(1) requires strictly 10-digit sequential numeric invoice numbers. */
     readonly requiresTenDigitNumericNumber?: boolean

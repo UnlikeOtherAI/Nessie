@@ -64,7 +64,8 @@ function verifyCzDic(value: string): boolean {
 }
 
 function verifySkIcDph(value: string): boolean {
-  if (!/^SK[1-9]\d{9}$/.test(value)) return false
+  // Official Slovak IČ DPH construction rules (BMF/VIES): 10 digits, d1 in 1..9, d3 in {2,3,4,7,8,9}, mod 11 = 0.
+  if (!/^SK[1-9]\d[234789]\d{7}$/.test(value)) return false
   const digits = value.slice(2)
   return BigInt(digits) % 11n === 0n
 }

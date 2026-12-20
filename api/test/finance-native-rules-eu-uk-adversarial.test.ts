@@ -34,6 +34,7 @@ type Opts = {
   debtorCountry?: string
   placeOfSupply?: string
   serviceLocationCountry?: string | null
+  serviceLocationPostalCode?: string
   supplyKind?: 'goods' | 'services'
   supplyDate?: string
   issueDate?: string
@@ -80,7 +81,7 @@ function buildFixture(country: EuUkCountryCode, opts: Opts = {}): FinanceNativeI
       address: {
         lines: [entered('Warehouse 4')],
         locality: entered('Destination City'),
-        postalCode: entered('20000'),
+        postalCode: entered(opts.serviceLocationPostalCode ?? '20000'),
         countryCode: entered(opts.serviceLocationCountry),
       },
     } : null,
@@ -205,9 +206,24 @@ test('L1: Belgium small-business VAT exemption and France cross-border e-reporti
   if (frCrossSep.status === 'refused') {
     assert.ok(frCrossSep.failures.some(f => f.code === 'e_invoicing_clearance_required'))
   }
+
+  // France non-VAT franchise en base micro-enterprise enters cross-border e-reporting on 2027-09-01 (not 2026-09-01).
+  const frMicroCross2026 = evaluateFinanceNativeIssueRules(buildFixture('FR', {
+    vat: false, vatStatus: 'non_registered', debtorCountry: 'US', placeOfSupply: 'US',
+    supplyKind: 'services', taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null,
+    supplyDate: '2026-09-01', issueDate: '2026-09-01', dueDate: '2026-09-15',
+  }))
+  assert.equal(frMicroCross2026.status, 'accepted')
+
+  const frMicroCross2027 = evaluateFinanceNativeIssueRules(buildFixture('FR', {
+    vat: false, vatStatus: 'non_registered', debtorCountry: 'US', placeOfSupply: 'US',
+    supplyKind: 'services', taxTreatment: 'out_of_scope', currency: 'USD', vatPeriodEnd: null,
+    supplyDate: '2027-09-01', issueDate: '2027-09-01', dueDate: '2027-09-15',
+  }))
+  assert.equal(frMicroCross2027.status, 'refused')
 })
 
-test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework uses Art. 138, and all 28 VAT IDs verify checksums', () => {
+test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework requires BT postcode, and all 28 VAT IDs verify checksums', () => {
   // Missing serviceLocation refuses intra-EU goods and non-EU export.
   const missingDestEu = evaluateFinanceNativeIssueRules(buildFixture('DE', {
     debtorCountry: 'FR', placeOfSupply: 'FR', supplyKind: 'goods',
@@ -221,10 +237,10 @@ test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework
   }))
   assert.equal(missingDestExport.status, 'refused')
 
-  // EU -> Northern Ireland (XI VAT ID) goods supply classified as intra-EU (Art. 138), NOT export (Art. 146).
+  // EU -> Northern Ireland (XI VAT ID + BT postcode) goods supply classified as intra-EU (Art. 138).
   const deToNiGoods = evaluateFinanceNativeIssueRules(buildFixture('DE', {
-    debtorCountry: 'GB', placeOfSupply: 'GB', serviceLocationCountry: 'GB', supplyKind: 'goods',
-    taxTreatment: 'zero', recipientVatId: 'XI999999973',
+    debtorCountry: 'GB', placeOfSupply: 'GB', serviceLocationCountry: 'GB', serviceLocationPostalCode: 'BT1 5GS',
+    supplyKind: 'goods', taxTreatment: 'zero', recipientVatId: 'XI999999973',
   }))
   assert.equal(deToNiGoods.status, 'accepted')
   if (deToNiGoods.status === 'accepted') {
@@ -232,15 +248,19 @@ test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework
     assert.equal(deToNiGoods.evidence.mandatoryStatements?.some(s => s.includes('Ausfuhrlieferung')), false)
   }
 
-  // EU -> GB mainland (GB VAT ID) goods supply classified as non-EU export (Art. 146).
-  const deToGbExport = evaluateFinanceNativeIssueRules(buildFixture('DE', {
-    debtorCountry: 'GB', placeOfSupply: 'GB', serviceLocationCountry: 'GB', supplyKind: 'goods',
-    taxTreatment: 'zero', recipientVatId: 'GB999999973',
+  // EU -> XI-registered buyer shipping to Great Britain (London EC1A 1BB) is an export (Art. 146), NOT intra-EU (HMRC VATNIEU3100).
+  const deToXiInGb = evaluateFinanceNativeIssueRules(buildFixture('DE', {
+    debtorCountry: 'GB', placeOfSupply: 'GB', serviceLocationCountry: 'GB', serviceLocationPostalCode: 'EC1A 1BB',
+    supplyKind: 'goods', taxTreatment: 'zero', recipientVatId: 'XI999999973',
   }))
-  assert.equal(deToGbExport.status, 'accepted')
-  if (deToGbExport.status === 'accepted') {
-    assert.ok(deToGbExport.evidence.mandatoryStatements?.some(s => s.includes('Ausfuhrlieferung')))
+  assert.equal(deToXiInGb.status, 'accepted')
+  if (deToXiInGb.status === 'accepted') {
+    assert.ok(deToXiInGb.evidence.mandatoryStatements?.some(s => s.includes('Ausfuhrlieferung')))
+    assert.equal(deToXiInGb.evidence.mandatoryStatements?.some(s => s.includes('6a UStG')), false)
   }
+
+  // Slovak 3rd-digit restriction: 2010000003 is divisible by 11 but 3rd digit '1' is invalid per BMF/VIES rules.
+  assert.equal(verifyCountryVatId('SK', 'SK2010000003'), false)
 
   // All 28 EU27 + UK VAT examples pass checksum verification, and corrupting a digit rejects every single country.
   for (const code of EU_UK_COUNTRY_CODES) {
@@ -259,7 +279,7 @@ test('L2: Goods movement requires explicit destination, EU->NI Windsor Framework
   }
 })
 
-test('L4: France immediate domestic deadline and Portugal working days skipping national public holidays', () => {
+test('L4: France immediate domestic deadline (including franchise en base) and Portugal public holiday working days', () => {
   const frNextDay = evaluateFinanceNativeIssueRules(buildFixture('FR', {
     supplyDate: '2026-06-15', issueDate: '2026-06-16', dueDate: '2026-06-30',
   }))
@@ -268,32 +288,68 @@ test('L4: France immediate domestic deadline and Portugal working days skipping 
     assert.ok(frNextDay.failures.some(f => f.code === 'issue_deadline_unsupported'))
   }
 
+  // French franchise en base (non_registered_domestic) remains subject to Art. 289 CGI immediate issuance.
+  const frFranchiseLate = evaluateFinanceNativeIssueRules(buildFixture('FR', {
+    vat: false, vatStatus: 'non_registered', taxTreatment: 'non_registered_domestic', vatPeriodEnd: null,
+    supplyDate: '2026-06-15', issueDate: '2026-06-16', dueDate: '2026-06-30',
+  }))
+  assert.equal(frFranchiseLate.status, 'refused')
+  if (frFranchiseLate.status === 'refused') {
+    assert.ok(frFranchiseLate.failures.some(f => f.code === 'issue_deadline_unsupported'))
+  }
+
   // Portugal 2026-06-03 + 5 working days skips Corpus Christi (2026-06-04), Sat/Sun (06-06/07), and Dia de Portugal (2026-06-10).
   assert.equal(addWorkingDays('2026-06-03', 5, 'PT'), '2026-06-12')
   // Good Friday 2026-04-03 is skipped too: 2026-04-02 + 1 PT working day -> 2026-04-06.
   assert.equal(addWorkingDays('2026-04-02', 1, 'PT'), '2026-04-06')
 })
 
-test('L5: FX rate must be in force on tax point and partial credit FX telescopes without rounding drift', () => {
+test('L5: FX rate must be in force on tax point (no Monday rate on Wednesday, no unverified HMRC mid-month window) and partial credit FX telescopes', () => {
   // HMRC monthly period rate from previous calendar month (May rate for June tax point) is refused.
   const wrongMonthHmrc = evaluateFinanceNativeIssueRules(buildFixture('GB', {
     currency: 'EUR', supplyDate: '2026-06-15', issueDate: '2026-06-15',
     localTaxFx: {
       method: 'hmrc_period', sourceCurrency: 'EUR', targetCurrency: 'GBP',
-      sourceUnits: '1', targetUnits: '0.8500', effectiveDate: '2026-05-31', sourceReference: 'HMRC May',
+      sourceUnits: '1', targetUnits: '0.8500', effectiveDate: '2026-05-31', validThrough: '2026-05-31', sourceReference: 'HMRC May',
     },
   }))
   assert.equal(wrongMonthHmrc.status, 'refused')
 
-  // Daily CNB rate dated on a Saturday or >2 weekdays old is refused.
-  const weekendCnb = evaluateFinanceNativeIssueRules(buildFixture('CZ', {
-    currency: 'USD', supplyDate: '2026-06-15', issueDate: '2026-06-15',
+  // HMRC June 1 rate superseded mid-month (validThrough 2026-06-09) or missing validThrough is refused on 2026-06-15; validThrough 2026-06-30 accepted.
+  const hmrcSuperseded = evaluateFinanceNativeIssueRules(buildFixture('GB', {
+    currency: 'EUR', supplyDate: '2026-06-15', issueDate: '2026-06-15',
     localTaxFx: {
-      method: 'cnb_daily', sourceCurrency: 'USD', targetCurrency: 'CZK',
-      sourceUnits: '1', targetUnits: '22.5', effectiveDate: '2026-06-13', sourceReference: 'CNB',
+      method: 'hmrc_period', sourceCurrency: 'EUR', targetCurrency: 'GBP',
+      sourceUnits: '1', targetUnits: '0.8500', effectiveDate: '2026-06-01', validThrough: '2026-06-09', sourceReference: 'HMRC Jun 1',
     },
   }))
-  assert.equal(weekendCnb.status, 'refused')
+  assert.equal(hmrcSuperseded.status, 'refused')
+  const hmrcValid = evaluateFinanceNativeIssueRules(buildFixture('GB', {
+    currency: 'EUR', supplyDate: '2026-06-15', issueDate: '2026-06-15',
+    localTaxFx: {
+      method: 'hmrc_period', sourceCurrency: 'EUR', targetCurrency: 'GBP',
+      sourceUnits: '1', targetUnits: '0.8500', effectiveDate: '2026-06-01', validThrough: '2026-06-30', sourceReference: 'HMRC Jun',
+    },
+  }))
+  assert.equal(hmrcValid.status, 'accepted')
+
+  // Monday central-bank rate (2026-06-15) used for Wednesday (2026-06-17) when Tuesday (2026-06-16) was a business day is refused; Tuesday accepted.
+  const mondayOnWednesday = evaluateFinanceNativeIssueRules(buildFixture('CZ', {
+    currency: 'USD', supplyDate: '2026-06-17', issueDate: '2026-06-17',
+    localTaxFx: {
+      method: 'cnb_daily', sourceCurrency: 'USD', targetCurrency: 'CZK',
+      sourceUnits: '1', targetUnits: '22.5', effectiveDate: '2026-06-15', sourceReference: 'CNB Mon',
+    },
+  }))
+  assert.equal(mondayOnWednesday.status, 'refused')
+  const tuesdayOnWednesday = evaluateFinanceNativeIssueRules(buildFixture('CZ', {
+    currency: 'USD', supplyDate: '2026-06-17', issueDate: '2026-06-17',
+    localTaxFx: {
+      method: 'cnb_daily', sourceCurrency: 'USD', targetCurrency: 'CZK',
+      sourceUnits: '1', targetUnits: '22.5', effectiveDate: '2026-06-16', sourceReference: 'CNB Tue',
+    },
+  }))
+  assert.equal(tuesdayOnWednesday.status, 'accepted')
 
   // Concordant cumulative-difference credit FX: 22.5 CZK/USD on USD 2.00 net / USD 0.42 VAT (= 9.45 CZK).
   // Two equal USD 1.00 net / USD 0.21 VAT partial credits must produce 4.73 + 4.72 = 9.45 CZK (never 4.73 + 4.73 = 9.46!).
@@ -358,21 +414,46 @@ test('L6: Country-specific correction windows, CZ eventDate cutoff into Jan year
   })
   assert.equal(czDecEventJanIssue.status, 'accepted')
 
-  // UK VATA 1994 s.80 enforces a 4-year cap, NOT Czechia's 7-year window.
+  // UK VAT Regs 1995 Reg. 38 agreed price reductions are NOT subject to VATA 1994 s.80's 4-year error-claim cap.
   const gbOrig = buildFixture('GB', { supplyDate: '2026-06-15', issueDate: '2026-06-15', dueDate: '2026-06-30' })
-  const gbAfterFourYears = evaluateFinanceNativeCorrectionRules({
+  const gbReg38Later = evaluateFinanceNativeCorrectionRules({
     contractVersion: 1, context: gbOrig.context, original: gbOrig,
     originalDocument: { id: id(41), revision: 1, number: 'GB-1', issueDate: '2026-06-15' },
-    correctionCase: 'agreed_price_reduction', reason: 'Too late for UK VAT adjustment',
+    correctionCase: 'agreed_price_reduction', reason: 'Reg. 38 agreed price reduction',
     eventDate: '2031-01-10', issueDate: '2031-01-12', vatStatusUnchanged: true, refundOrOffsetDate: '2031-01-10',
     accountingPeriodEnd: '2031-12-31', vatPeriodEnd: '2031-03-31', retentionExtensionThrough: null, legalHold: false,
     priorCredits: [{ lineId: 'line-1', netAmount: '0.00', taxComponents: [{ componentId: 'vat', amount: '0.00' }] }],
     lines: [{ lineId: 'line-1', netAmount: '20.00', quantity: '1' }],
     numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
   })
-  assert.equal(gbAfterFourYears.status, 'refused')
-  if (gbAfterFourYears.status === 'refused') {
-    assert.ok(gbAfterFourYears.failures.some(f => f.code === 'correction_window_unsupported'))
+  assert.equal(gbReg38Later.status, 'accepted')
+
+  // Bulgaria VAT Act Art. 115 enforces a 5-calendar-day credit-note deadline from eventDate (not 15th of following month).
+  const bgOrig = buildFixture('BG', { supplyDate: '2026-06-15', issueDate: '2026-06-15', dueDate: '2026-06-30' })
+  const bgWithin5Days = evaluateFinanceNativeCorrectionRules({
+    contractVersion: 1, context: bgOrig.context, original: bgOrig,
+    originalDocument: { id: id(43), revision: 1, number: '0000000001', issueDate: '2026-06-15' },
+    correctionCase: 'agreed_price_reduction', reason: 'Art. 115 price reduction',
+    eventDate: '2026-06-20', issueDate: '2026-06-25', vatStatusUnchanged: true, refundOrOffsetDate: null,
+    accountingPeriodEnd: '2026-12-31', vatPeriodEnd: null, retentionExtensionThrough: null, legalHold: false,
+    priorCredits: [{ lineId: 'line-1', netAmount: '0.00', taxComponents: [{ componentId: 'vat', amount: '0.00' }] }],
+    lines: [{ lineId: 'line-1', netAmount: '20.00', quantity: '1' }],
+    numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
+  })
+  assert.equal(bgWithin5Days.status, 'accepted')
+  const bgAfter5Days = evaluateFinanceNativeCorrectionRules({
+    contractVersion: 1, context: bgOrig.context, original: bgOrig,
+    originalDocument: { id: id(43), revision: 1, number: '0000000001', issueDate: '2026-06-15' },
+    correctionCase: 'agreed_price_reduction', reason: 'Art. 115 late credit note',
+    eventDate: '2026-06-20', issueDate: '2026-06-26', vatStatusUnchanged: true, refundOrOffsetDate: null,
+    accountingPeriodEnd: '2026-12-31', vatPeriodEnd: null, retentionExtensionThrough: null, legalHold: false,
+    priorCredits: [{ lineId: 'line-1', netAmount: '0.00', taxComponents: [{ componentId: 'vat', amount: '0.00' }] }],
+    lines: [{ lineId: 'line-1', netAmount: '20.00', quantity: '1' }],
+    numbering: { seriesId: id(8), issuerId: id(6), policy: FINANCE_NATIVE_NUMBERING_POLICY },
+  })
+  assert.equal(bgAfter5Days.status, 'refused')
+  if (bgAfter5Days.status === 'refused') {
+    assert.ok(bgAfter5Days.failures.some(f => f.code === 'issue_deadline_unsupported'))
   }
 
   // VAT-registered reverse-charge credit is statutory VAT credit (NOT commercial_only) and enforces vatPeriodEnd.

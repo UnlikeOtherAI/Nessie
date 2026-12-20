@@ -25,18 +25,32 @@ END $$;
 CREATE INDEX IF NOT EXISTS "finance_drafts_org_team_entity_idx"
     ON "finance_drafts"("organization_id", "team_id", "entity_key", "id");
 
--- Reconcile any preexisting legacy drafts onto their team's matching or default active FinanceEntity.
+-- Reconcile any preexisting legacy drafts onto their team's matching FinanceEntity.
+-- Priority 1: if the draft was historically prepared into a numbered document, bind it to that
+-- document's ledger entity so ledger-scoped draft revision checks remain intact.
+-- Priority 2: otherwise match book_key or the team's active default FinanceEntity.
 -- Suspend user write/receipt triggers on finance_drafts during this schema backfill so existing
 -- revisions (including soft-deleted drafts) are preserved without triggering revision-increment guards.
 ALTER TABLE "finance_drafts" DISABLE TRIGGER USER;
 
 UPDATE "finance_drafts" AS d
-SET "entity_id" = matched."id",
-    "entity_key" = matched."book_key"
+SET "entity_id" = matched."entity_id",
+    "entity_key" = matched."entity_key"
 FROM (
-    SELECT d2."id" AS draft_id, e."id", e."book_key"
+    SELECT d2."id" AS draft_id,
+           COALESCE(doc_ledger."entity_id", fallback."id") AS entity_id,
+           COALESCE(doc_ledger."entity_key", fallback."book_key") AS entity_key
     FROM "finance_drafts" AS d2
-    CROSS JOIN LATERAL (
+    LEFT JOIN LATERAL (
+        SELECT l."entity_id", l."entity_key"
+        FROM "finance_native_documents" AS doc
+        JOIN "finance_native_ledgers" AS l ON l."id" = doc."ledger_id"
+        WHERE doc."source_draft_id" = d2."id"
+          AND l."organization_id" = d2."organization_id"
+          AND l."team_id" = d2."team_id"
+        LIMIT 1
+    ) AS doc_ledger ON true
+    LEFT JOIN LATERAL (
         SELECT fe."id", fe."book_key"
         FROM "finance_entities" AS fe
         WHERE fe."organization_id" = d2."organization_id"
@@ -47,19 +61,20 @@ FROM (
           )
         ORDER BY (fe."book_key" = d2."entity_key") DESC, fe."is_default" DESC, fe."created_at" ASC
         LIMIT 1
-    ) AS e
+    ) AS fallback ON doc_ledger."entity_key" IS NULL
     WHERE d2."entity_id" IS NULL
+      AND COALESCE(doc_ledger."entity_key", fallback."book_key") IS NOT NULL
 ) AS matched
 WHERE d."id" = matched.draft_id;
 
 ALTER TABLE "finance_drafts" ENABLE TRIGGER USER;
 
--- Enforce Bulgarian VAT Act Art. 114(1) / PPZDDS Art. 78 strictly 10-digit sequential numeric numbering
--- (supporting leading zeros 0000000001-9999999999 for both invoices and debit/credit notices) at issue time.
+-- Enforce Bulgarian VAT Act Art. 114(1) / PPZDDS Art. 78 strictly 10-digit common ascending numeric
+-- numbering (0000000001-9999999999) shared across all invoices and debit/credit notices of the issuer.
 CREATE OR REPLACE FUNCTION public.finance_native_document_guard() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
-DECLARE series finance_native_series; scope finance_native_ledgers; issuer_country text; BEGIN
+DECLARE series finance_native_series; scope finance_native_ledgers; issuer_country text; bg_prev bigint; bg_next bigint; BEGIN
   IF TG_OP <> 'INSERT' THEN RAISE EXCEPTION 'immutable numbered document'; END IF;
   SELECT * INTO STRICT scope FROM finance_native_ledgers WHERE id = NEW.ledger_id;
   IF NEW.kind = 'invoice' AND NOT pg_try_advisory_xact_lock(hashtextextended(
@@ -79,12 +94,17 @@ DECLARE series finance_native_series; scope finance_native_ledgers; issuer_count
     WHERE ledger_id = NEW.ledger_id AND issuer_id = NEW.issuer_id AND version = NEW.issuer_version;
   NEW.series_number := series.next_number;
   IF issuer_country = 'BG' THEN
-    IF series.prefix !~ '^[0-9]{0,9}$'
-      OR series.next_number < 1
-      OR length(series.next_number::text) > (10 - length(series.prefix)) THEN
-      RAISE EXCEPTION 'Bulgaria requires 10-digit sequential numeric document numbers (0000000001-9999999999)' USING ERRCODE = '23514';
+    IF series.prefix !~ '^[0-9]{0,9}$' THEN
+      RAISE EXCEPTION 'Bulgaria requires numeric-only series configuration' USING ERRCODE = '23514';
     END IF;
-    NEW.number := series.prefix || lpad(series.next_number::text, 10 - length(series.prefix), '0');
+    SELECT COALESCE(MAX(number::bigint), 0) INTO bg_prev
+      FROM finance_native_documents
+      WHERE ledger_id = NEW.ledger_id AND issuer_id = NEW.issuer_id AND number ~ '^[0-9]{10}$';
+    bg_next := CASE WHEN bg_prev > 0 THEN bg_prev + 1 ELSE series.first_number END;
+    IF bg_next < 1 OR bg_next > 9999999999 THEN
+      RAISE EXCEPTION 'Bulgaria requires 10-digit common ascending numeric document numbers (0000000001-9999999999)' USING ERRCODE = '23514';
+    END IF;
+    NEW.number := lpad(bg_next::text, 10, '0');
   ELSE
     NEW.number := series.prefix || series.next_number::text;
   END IF;

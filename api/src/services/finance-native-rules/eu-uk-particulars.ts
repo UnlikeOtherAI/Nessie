@@ -13,6 +13,7 @@ import { day, same, type Fail } from './common.js'
 import {
   computeDomesticIssueDeadline,
   followMonthDay,
+  isNorthernIrelandDeliveryAddress,
   normalizeTaxIdentifier,
   verifyCompanyRegistrationId,
 } from './eu-uk-helpers.js'
@@ -191,6 +192,7 @@ export function validateV2Particulars(
     && facts.debtorEstablishedCountryCode === 'GB'
     && facts.recipientTaxIdentifier.status === 'allocated'
     && normalizeTaxIdentifier(facts.recipientTaxIdentifier.value).startsWith('XI')
+    && isNorthernIrelandDeliveryAddress(draft.serviceLocation)
   const isIntraEu = (
     (spec.isEuMember || (country === 'GB' && facts.territory === 'northern_ireland' && facts.supplyKind === 'goods'))
     && isEuMemberCountry(facts.debtorEstablishedCountryCode)
@@ -200,7 +202,8 @@ export function validateV2Particulars(
     if (issueDate > followMonthDay(facts.supplyDate, spec.issueDeadline.intraEuFollowMonthDay)) {
       fail(['draft', 'issueDate'], 'issue_deadline_unsupported')
     }
-  } else if (isDomestic && (chargesVat || facts.vatStatus === 'registered')) {
+  } else if (isDomestic && (chargesVat || facts.vatStatus === 'registered'
+    || facts.vatStatus === 'identified_person' || spec.issueDeadline.domesticB2b.kind === 'immediate')) {
     const domesticDeadline = computeDomesticIssueDeadline(spec, facts.supplyDate, expectedPoint)
     if (issueDate > domesticDeadline) fail(['draft', 'issueDate'], 'issue_deadline_unsupported')
   }

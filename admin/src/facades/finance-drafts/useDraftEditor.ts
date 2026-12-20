@@ -32,9 +32,9 @@ const migrateLegacyDefaultKey = (
 export const useDraftEditor = (id: string) => {
   const api = useApiClient()
   const admission = useFinancePageAdmission()
-  const { activeEntityId, defaultEntityId, isLoading: entityLoading } = useActiveFinanceEntity()
+  const { activeEntityId, defaultEntityId, isLoading: entityLoading, entityLoadFailed } = useActiveFinanceEntity()
   const entityScope = activeEntityId ?? 'default'
-  const isDefaultEntity = !activeEntityId || activeEntityId === defaultEntityId
+  const isDefaultEntity = !entityLoadFailed && (!activeEntityId || activeEntityId === defaultEntityId)
   const entityQuery = activeEntityId ? '?' + new URLSearchParams({ entityId: activeEntityId }).toString() : ''
   const capabilities = useFinanceDraftCapabilities()
   const storageKey = entityLoading ? null : financeDraftStorageKey(id, activeEntityId)

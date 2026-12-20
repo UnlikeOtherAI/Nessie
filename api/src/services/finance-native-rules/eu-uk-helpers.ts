@@ -157,7 +157,10 @@ export function isStandalonePdfIssuePermitted(
   const gate = spec.eInvoicing2026.pdfIssuePermitted
   if (!params.isDomestic) {
     if (!gate.crossBorderB2b) return false
-    if (gate.crossBorderPhasedMandateFrom && params.issueDate >= gate.crossBorderPhasedMandateFrom) return false
+    const cutoff = params.isVatRegistered
+      ? gate.crossBorderPhasedMandateFrom
+      : (gate.crossBorderNonVatPhasedMandateFrom ?? gate.crossBorderPhasedMandateFrom)
+    if (cutoff && params.issueDate >= cutoff) return false
     return true
   }
   if (params.isVatRegistered) {
@@ -194,26 +197,61 @@ const allowedFxMethodsForCountry = (spec: FinanceInvoicingJurisdictionSpec): rea
   return ['ecb', 'national_central_bank']
 }
 
-const weekdaysStrictlyBetween = (fromIso: string, toIso: string): number => {
-  const cursor = new Date(fromIso + 'T00:00:00.000Z')
-  const end = new Date(toIso + 'T00:00:00.000Z')
-  let count = 0
-  while (cursor < end) {
-    cursor.setUTCDate(cursor.getUTCDate() + 1)
-    const dow = cursor.getUTCDay()
-    if (dow !== 0 && dow !== 6) count += 1
+/** Official ECB TARGET closing holidays (excludes days with no ECB/central-bank reference fixing). */
+function centralBankTargetHolidays(year: number): ReadonlySet<string> {
+  const easter = easterSundayUtc(year)
+  const y = String(year).padStart(4, '0')
+  return new Set([
+    `${y}-01-01`, // New Year's Day
+    shiftUtcDate(easter, -2), // Good Friday
+    shiftUtcDate(easter, 1), // Easter Monday
+    `${y}-05-01`, // Labour Day
+    `${y}-12-25`, // Christmas Day
+    `${y}-12-26`, // Boxing Day / St Stephen's Day
+  ])
+}
+
+const isCentralBankBusinessDay = (isoDate: string): boolean => {
+  const date = new Date(isoDate + 'T00:00:00.000Z')
+  const dow = date.getUTCDay()
+  if (dow === 0 || dow === 6) return false
+  return !centralBankTargetHolidays(date.getUTCFullYear()).has(isoDate)
+}
+
+/** Exact immediately preceding central-bank publishing business day before `isoDate`. */
+export function previousCentralBankBusinessDay(isoDate: string): string {
+  const cursor = new Date(isoDate + 'T00:00:00.000Z')
+  for (let i = 0; i < 10; i++) {
+    cursor.setUTCDate(cursor.getUTCDate() - 1)
+    const candidate = formatIsoDate(cursor)
+    if (isCentralBankBusinessDay(candidate)) return candidate
   }
-  return count
+  return formatIsoDate(cursor)
 }
 
 /**
- * Verify FX rate provenance and in-force applicability on the statutory tax point:
+ * Verify whether a recorded delivery location is physically in Northern Ireland (Windsor Framework /
+ * HMRC VATNIEU3100): countryCode must be GB and postal code must be a Northern Ireland BT postcode.
+ */
+export function isNorthernIrelandDeliveryAddress(
+  serviceLocation: FinanceNativeIssueRuleInput['draft']['serviceLocation'],
+): boolean {
+  if (!serviceLocation) return false
+  if (serviceLocation.address.countryCode.value !== 'GB') return false
+  const postal = serviceLocation.address.postalCode?.value.trim().toUpperCase() ?? ''
+  return /^BT\d/.test(postal)
+}
+
+/**
+ * Verify FX rate provenance and exact in-force applicability on the statutory tax point:
  * - Method must be statutorily accepted for the issuing jurisdiction (e.g. no HMRC rate for CZ).
- * - HMRC period rates must belong to the tax point's calendar month (HMRC tertiary valuation rules).
+ * - HMRC period rates must belong to the tax point's calendar month AND either match the exact tax
+ *   point date or carry an explicit within-month `validThrough` covering the tax point (guarding
+ *   against mid-month HMRC Wednesday rate amendments).
  * - UK market selling rates must be effective on the exact tax point date.
- * - Daily central bank rates (ECB / ČNB / NBP / MNB / BNR / Riksbank / Nationalbank) must be
- *   published on a weekday on or immediately preceding the tax point (at most 2 elapsed weekdays
- *   to cover weekend/holiday publishing gaps, rejecting stale rates).
+ * - Daily central-bank rates (ECB / ČNB / national central banks) must be effective on the exact
+ *   tax point (when a business day) OR the immediately preceding central-bank business day (skipping
+ *   weekends and TARGET holidays), rejecting multi-day stale rates such as Monday's rate on Wednesday.
  */
 export function validateLocalTaxFxProvenance(
   spec: FinanceInvoicingJurisdictionSpec,
@@ -226,17 +264,24 @@ export function validateLocalTaxFxProvenance(
   if (fx.sourceCurrency !== sourceCurrency || fx.targetCurrency !== localCurrency) return false
   if (!allowedFxMethodsForCountry(spec).includes(fx.method)) return false
   if (fx.effectiveDate > issueDate || fx.effectiveDate > referenceDate) return false
+  if (fx.validThrough !== undefined && fx.validThrough < fx.effectiveDate) return false
   if (fx.method === 'hmrc_period') {
-    return fx.effectiveDate.slice(0, 7) === referenceDate.slice(0, 7)
+    const refMonth = referenceDate.slice(0, 7)
+    if (fx.effectiveDate.slice(0, 7) !== refMonth) return false
+    if (fx.effectiveDate === referenceDate) return true
+    return fx.validThrough !== undefined
+      && fx.validThrough >= referenceDate
+      && fx.validThrough.slice(0, 7) === refMonth
   }
   if (fx.method === 'market_selling') {
     return fx.effectiveDate === referenceDate
   }
-  const effectiveDow = new Date(fx.effectiveDate + 'T00:00:00.000Z').getUTCDay()
-  if (effectiveDow === 0 || effectiveDow === 6) return false
-  const ageDays = day(referenceDate) - day(fx.effectiveDate)
-  if (ageDays < 0 || ageDays > 5) return false
-  return weekdaysStrictlyBetween(fx.effectiveDate, referenceDate) <= 2
+  if (!isCentralBankBusinessDay(fx.effectiveDate)) return false
+  const prevBusinessDay = previousCentralBankBusinessDay(referenceDate)
+  if (isCentralBankBusinessDay(referenceDate)) {
+    return fx.effectiveDate === referenceDate || fx.effectiveDate === prevBusinessDay
+  }
+  return fx.effectiveDate === prevBusinessDay
 }
 
 /** Normalize VAT identifier once before shape, prefix/territory, and mandatory check-digit verification. */

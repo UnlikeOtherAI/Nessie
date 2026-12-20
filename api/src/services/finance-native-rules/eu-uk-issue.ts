@@ -24,6 +24,7 @@ import { commitment, refused, same, type Fail } from './common.js'
 import {
   computeStatutoryRetentionFloor,
   convertExactLocalAmount,
+  isNorthernIrelandDeliveryAddress,
   isStandalonePdfIssuePermitted,
   normalizeTaxIdentifier,
   validateLocalTaxFxProvenance,
@@ -76,6 +77,7 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
     && facts.debtorEstablishedCountryCode === 'GB'
     && facts.recipientTaxIdentifier.status === 'allocated'
     && normalizeTaxIdentifier(facts.recipientTaxIdentifier.value).startsWith('XI')
+    && isNorthernIrelandDeliveryAddress(draft.serviceLocation)
   const goodsDestinationCountry = draft.serviceLocation?.address.countryCode.value ?? null
   const chargesVat = treatment === 'domestic_standard' || treatment === 'reduced'
 

@@ -30,7 +30,7 @@ export const SOUTHERN_INVOICING_JURISDICTIONS: readonly FinanceInvoicingJurisdic
       intraEuFollowMonthDay: 15,
       ruleSummary: 'RD 1619/2012 Art. 11: B2B invoice before the 16th day (by the 15th) of the month following the accrual date.',
     },
-    retention: { accountingYears: 6, vatYears: 4, vatAnchor: 'calendar_year_end', statutoryBasis: 'Código de Comercio Art. 30 (6 years commercial) & LGT Art. 66 (4 years tax).' },
+    retention: { accountingYears: 6, vatYears: 4, vatAnchor: 'calendar_year_end', vatCorrectionWindowYears: 4, statutoryBasis: 'Código de Comercio Art. 30 (6 years commercial) & LGT Art. 66 / LIVA Art. 89 (4 years tax).' },
     eInvoicing2026: {
       domesticB2bStatus: 'pdf_permitted_with_consent', systemName: 'PDF (ordinary mainland) / SII (large/REDEME) / TicketBAI (Basque) / RRSIF VeriFactu 2027',
       effectiveNote: 'PDF permitted in 2026 for ordinary mainland Spanish B2B outside SII (> €6M/REDEME) and Basque TicketBAI. RRSIF/VeriFactu taxpayer dates are Jan/Jul 2027; RD 238/2026 B2B rules tracked separately. Canary Islands/Ceuta/Melilla excluded from mainland IVA.',

@@ -9,6 +9,7 @@ type ActiveFinanceEntityValue = {
   readonly activeEntityId: string | null
   readonly defaultEntityId: string | null
   readonly isLoading: boolean
+  readonly entityLoadFailed: boolean
   readonly hasMultiple: boolean
   selectEntity(entityId: string): void
 }
@@ -42,6 +43,7 @@ const fallbackValue: ActiveFinanceEntityValue = {
   activeEntityId: null,
   defaultEntityId: null,
   isLoading: false,
+  entityLoadFailed: false,
   hasMultiple: false,
   selectEntity: () => undefined,
 }
@@ -96,15 +98,22 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
     }, { replace: true })
   }, [admission.teamId, entities, setSearchParams, teamKey])
 
+  const entityLoadFailed = Boolean(admission.enabled && query.isError)
+  // Never drop an explicit URL/remembered entity selection when the entities list fails to load;
+  // downstream draft/issuer/settlement requests must stay scoped to the requested entity instead of falling back to default.
+  const unresolvedEntityId = urlEntityId ?? remembered ?? null
+  const activeEntityId = activeEntity?.id ?? (entityLoadFailed ? unresolvedEntityId : null)
+
   const value = useMemo<ActiveFinanceEntityValue>(() => ({
     entities,
     activeEntity,
-    activeEntityId: activeEntity?.id ?? null,
+    activeEntityId,
     defaultEntityId,
     isLoading: Boolean(admission.enabled && query.isLoading),
+    entityLoadFailed,
     hasMultiple: entities.length > 1,
     selectEntity,
-  }), [activeEntity, admission.enabled, defaultEntityId, entities, query.isLoading, selectEntity])
+  }), [activeEntity, activeEntityId, admission.enabled, defaultEntityId, entities, entityLoadFailed, query.isLoading, selectEntity])
 
   return <ActiveFinanceEntityContext.Provider value={value}>{children}</ActiveFinanceEntityContext.Provider>
 }
