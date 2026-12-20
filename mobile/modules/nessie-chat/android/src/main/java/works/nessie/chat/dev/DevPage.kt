@@ -98,13 +98,15 @@ internal fun DevChoice(
 
 @Composable
 private fun DevWork(session: PageSession, view: String?) {
-    var chosen by remember { mutableStateOf(view ?: "open") }
+    val chosen = view ?: "open"
     val actions = rememberActions()
     val read = devRead(session, "$DEV_API/work?view=$chosen", actions) { if (chosen == "open") 10_000L else null }
     DevScreen(session, session.dev("work.title"), actions) {
         NessieButtonRow {
             listOf("open", "done").forEach { choice ->
-                NessieButton(session.dev("work.view.$choice"), onClick = { chosen = choice },
+                NessieButton(session.dev("work.view.$choice"), onClick = {
+                    if (choice != chosen) session.open("/dev/work?view=$choice")
+                },
                     variant = if (chosen == choice) NessieButtonVariant.Primary else NessieButtonVariant.Secondary)
             }
         }

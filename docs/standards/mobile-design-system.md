@@ -135,15 +135,26 @@ NessieTheme(theme = theme, strings = strings) { content() }
   builds the gallery app, `rn` checks the React Native half with nothing but its own folder, and
   `android-bundle` bundles the React Native gallery.
 
-## What is not in it
+## Documents, editing and time-based data
+
+Use the proposed `NessieRichText` on Foundations for labelled inline links. The host validates
+destinations and opens them. The Inputs gallery shows `NessieRichTextEditor` working with
+Markdown selections. Keep the original draft, merge fields and media in the owning form.
+
+The Containers gallery shows `NessieHTMLPreview`. Instantiate the document renderer only
+when the person opens the content. Keep scripts, form submission and external resources off.
+Mail can offer a per-message choice to load remote images. The Screens gallery and overlay
+example show `NessieAttachmentPreview`. The host reads the authorized file and supplies the
+current image or PDF page. Keep Save and Share separate from preview.
 
 The proposed calendar grid and trend chart live on the Lists gallery page. Calendar lanes share
 an elapsed-time scale and expose labelled events alongside an agenda. Trend charts use a shared
 numeric scale and require a readable data alternative.
 
-Rich-text and code editors, boards with drag and drop, the terminal, the workflow canvas and
+## What is not in it
+
+Code editors, boards with drag and drop, the terminal, the workflow canvas and
 spreadsheets keep their existing renderer or stay on the web. Raise gaps under rule 2.
 
-The app's existing native screens (`mobile/modules/nessie-chat/ios` and `android-ui`) were written
-before the library and do not use it yet. New native screens use it from the start: SwiftUI on
-iOS, Compose on Android. Moving an existing screen onto it is its own change, one screen at a time.
+New native screens use the shared SwiftUI and Compose components from the start. The hybrid
+shell can still present older React Native screens. Reuse the same components there.

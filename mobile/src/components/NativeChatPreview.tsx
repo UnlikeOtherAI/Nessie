@@ -401,7 +401,7 @@ export function useNativeChatPreview(
     const palette = nativeChatPalette(theme, 0, locale)
     if (nativePages) {
       const sheet = sheets.at(-1)
-      return sheet && androidRoute.current.admits(sheet) ? <AndroidPage key={sheet.owner} owner={sheet.owner}
+      return sheet && androidRoute.current.admits(sheet) ? <AndroidPage key={sheet.owner} owner={sheet.owner} presented
         palette={{ ...palette, sheet: 'true' }} onAction={({ nativeEvent }) => {
           if (sheet.owner === nativeEvent.owner && androidRoute.current.admits(sheet)) sendAction(nativeEvent)
         }} /> : null
@@ -418,6 +418,7 @@ export function useNativeChatPreview(
   const homeAction = (nativeEvent: NativeChatAction, owner: string) => {
     if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
     else if (nativeEvent.id === 'account') runScript('window.__nessieToggleAccountMenu?.()')
+    else if (nativeEvent.id === 'present-account-web') runScript('window.__nessieOpenWebAccountMenu?.()')
     else if (nativeEvent.id === 'create' && nativeEvent.value.startsWith('channel:')) {
       const projectId = nativeEvent.value.slice('channel:'.length)
       runScript(`window.__nessieCreateChannelForProject?.(${JSON.stringify(projectId)})`)

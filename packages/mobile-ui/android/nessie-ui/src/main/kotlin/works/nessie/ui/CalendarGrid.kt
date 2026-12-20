@@ -27,6 +27,7 @@ data class NessieCalendarLane(
     val detail: String = "",
     val working: List<NessieCalendarSpan> = emptyList(),
     val blocks: List<NessieCalendarBlock> = emptyList(),
+    val onLabelClick: (() -> Unit)? = null,
 )
 
 internal fun calendarTracks(blocks: List<NessieCalendarBlock>): List<List<NessieCalendarBlock>> {
@@ -63,7 +64,10 @@ fun NessieCalendarGrid(
             }
         }
         for (lane in lanes) {
-            if (lane.label.isNotBlank()) NessieText(lane.label, role = NessieTextRole.CaptionStrong)
+            if (lane.label.isNotBlank()) {
+                if (lane.onLabelClick != null) NessieLink(lane.label, lane.onLabelClick)
+                else NessieText(lane.label, role = NessieTextRole.CaptionStrong)
+            }
             if (lane.detail.isNotBlank()) NessieText(lane.detail, role = NessieTextRole.Caption)
             val tracks = calendarTracks(lane.blocks).ifEmpty { listOf(emptyList()) }
             Box(Modifier.fillMaxWidth()) {
@@ -95,8 +99,8 @@ fun NessieCalendarGrid(
                                 Box(
                                     Modifier.absoluteOffset(x = plotWidth * left)
                                         .width(plotWidth * (right - left)).fillMaxHeight()
-                                        .then(if (action != null) Modifier.clickable(role = Role.Button, onClick = action)
-                                        else Modifier)
+                                        .then(if (action == null) Modifier else
+                                            Modifier.clickable(role = Role.Button, onClick = action))
                                         .semantics { contentDescription = block.label },
                                     contentAlignment = Alignment.Center,
                                 ) {

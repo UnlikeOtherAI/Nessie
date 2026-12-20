@@ -343,7 +343,9 @@
   "email": {
     "title": "写邮件",
     "text": [
-      "<strong>插入</strong>可用于 <strong>Clients</strong> › <strong>新邮件</strong>、<strong>发件箱</strong>中的邮件草稿、用<strong>用 AI 起草</strong>打开的邮件，或在已连接的邮箱中通过 <strong>收件箱</strong> 撰写时。"
+      "<strong>插入</strong>可用于 <strong>Clients</strong> › <strong>新邮件</strong>、<strong>发件箱</strong>中的邮件草稿、用<strong>用 AI 起草</strong>打开的邮件，或在已连接的邮箱中通过 <strong>收件箱</strong> 撰写时。",
+      "在 Android 上，选中富文本邮件中的文字，然后点按格式按钮。点按附件可预览 PDF、图片或 Office 文档中的文字。在宽屏平板电脑上，邮件会在列表旁边打开。",
+      "在邮件会话中打开“更多”，可以向频道分享链接、向智能体提问或创建项目工单。你还可以将符合要求的附件发送给财务部门。请确认谁能看到你从私人邮箱复制的内容。"
     ],
     "steps": [
       "撰写正文。工具栏可添加粗体、斜体、标题、列表、引用和链接。",

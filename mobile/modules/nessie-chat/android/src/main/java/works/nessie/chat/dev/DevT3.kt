@@ -92,7 +92,7 @@ private fun DevSession(
     val initial = current?.let { it.text("provider") to it.text("model") }
     val chosen = selection?.takeIf { it in providers } ?: initial?.takeIf {
         it.first.isNotBlank() && (providers.isEmpty() || it in providers)
-    } ?: providers.firstOrNull()
+    } ?: providers.firstOrNull() ?: if (canSend) "antigravity" to current?.text("model").orEmpty() else null
     val pendingChoice = attempt?.let { it.text("provider") to it.text("model") }
     val enabled = canSend && actions.busy == null && chosen != null && (pendingChoice == null || chosen == pendingChoice)
     fun discardAttempt() {

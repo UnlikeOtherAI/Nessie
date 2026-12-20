@@ -1,17 +1,20 @@
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler, Platform } from 'react-native'
-import { ANDROID_PAGE_HANDOFF_MS } from '@nessie/screen-bar'
+import { ANDROID_PAGE_HANDOFF_MS, isComposeSheet } from '@nessie/screen-bar'
 import type { NativeChatAction } from '../../modules/nessie-chat'
 import { ADMIN_URL } from '../app-variant'
-import { recordNativeDestination, returningSection } from './android-pages'
+import { recordNativeDestination, returningCreation, returningSection } from './android-pages'
 
 type Transport = {
   restoreLaunch(origin: string, admin: string): Promise<{ scope: string[]; rejected: boolean }>
+  renewLaunch(owner: string, revision: string): Promise<'renewed' | 'stale' | 'rejected' | 'restricted' | 'unavailable'>
   openLaunch(address: string, section: string): string
+  dismissLaunchSheet(child: string, parent: string): boolean
   endLaunch(): void
 }
-type Page = { owner: string; address: string }
+type Entry = { owner: string; address: string }
+type Page = Entry & { parent?: Entry }
 export type AndroidHandoff = {
   scope: string[]
   path: string
@@ -34,6 +37,7 @@ export function useAndroidStart(input: {
   const [rotating, setRotating] = useState(false)
   const [page, setPage] = useState<Page>()
   const [painted, setPainted] = useState<string>()
+  const [editingOwner, setEditingOwner] = useState<string>()
   const latest = useRef(input)
   latest.current = input
   const history = useRef<string[]>([])
@@ -41,6 +45,8 @@ export function useAndroidStart(input: {
   const scope = useRef<string[]>([])
   const current = useRef<Page | undefined>(undefined)
   const started = useRef(false)
+  const renewing = useRef(false)
+  const pendingRenewal = useRef<NativeChatAction | undefined>(undefined)
 
   const hosted = useCallback((path: string, action?: NativeChatAction) => {
     const { handoff, wake, push } = latest.current
@@ -57,8 +63,12 @@ export function useAndroidStart(input: {
     const section = returningSection(address, config.tablet)
     const owner = section && transport?.openLaunch(address, section)
     if (!owner) { hosted(address); return }
-    recordNativeDestination(history.current, address)
-    current.current = { owner, address }
+    const previous = current.current
+    const parent = isComposeSheet(address) && previous
+      ? previous.parent ?? (isComposeSheet(previous.address) ? undefined : previous)
+      : undefined
+    if (!parent) recordNativeDestination(history.current, address)
+    current.current = { owner, address, parent }
     setPage(current.current)
   }, [hosted])
 
@@ -82,7 +92,17 @@ export function useAndroidStart(input: {
 
   const back = useCallback(() => {
     const previous = history.current.at(-2)
-    if (!current.current || !previous || latest.current.covered) return false
+    const active = current.current
+    if (!active || latest.current.covered) return false
+    if (active.parent) {
+      if (transport?.dismissLaunchSheet(active.owner, active.parent.owner)) {
+        current.current = active.parent
+        setPage(active.parent)
+        setPainted(active.parent.owner)
+      } else open(active.parent.address)
+      return true
+    }
+    if (!previous) return false
     open(previous)
     return true
   }, [open])
@@ -98,30 +118,97 @@ export function useAndroidStart(input: {
   }, [back, input.enabled])
 
   useEffect(() => {
-    if (!input.enabled || !input.push || !page || page.address === input.push) return
+    if (!input.enabled || !input.push || !page) return
+    if (page.address === input.push) {
+      if (painted === page.owner) latest.current.acknowledge(page.address)
+      return
+    }
+    // Keep the notification pending while a creation draft is open.
+    if (isComposeSheet(page.address) || page.owner === editingOwner) return
     open(input.push)
-  }, [input.enabled, input.push, open, page])
+  }, [editingOwner, input.enabled, input.push, open, page, painted])
 
   useEffect(() => {
-    if (!input.enabled || !page || painted === page.owner) return
+    if (!input.enabled || !page || rotating || painted === page.owner) return
     const timeout = setTimeout(() => hosted(page.address), ANDROID_PAGE_HANDOFF_MS)
     return () => clearTimeout(timeout)
-  }, [hosted, input.enabled, page, painted])
+  }, [hosted, input.enabled, page, painted, rotating])
+
+  const renew = async (event: NativeChatAction) => {
+    if (renewing.current) {
+      pendingRenewal.current = event
+      return
+    }
+    const active = current.current
+    if (!active) return
+    if (!transport?.renewLaunch) {
+      hosted(active.address)
+      return
+    }
+    renewing.current = true
+    setRotating(true)
+    try {
+      // A sheet can close while its 401 is queued. If that owner was already
+      // retired, service the retained parent's request instead. Kotlin checks
+      // the revision again so two refusals rotate a shared cookie only once.
+      let request: NativeChatAction | undefined = event
+      while (request) {
+        pendingRenewal.current = undefined
+        const result = await transport.renewLaunch(request.owner, request.value)
+        const config = latest.current
+        if (!config.enabled || !current.current) return
+        if (result === 'rejected' || result === 'restricted') {
+          config.rejected()
+          config.wake()
+          return
+        }
+        if (result === 'unavailable') {
+          hosted(current.current.address)
+          return
+        }
+        request = pendingRenewal.current
+      }
+    } catch {
+      if (latest.current.enabled && current.current) hosted(current.current.address)
+    } finally {
+      pendingRenewal.current = undefined
+      renewing.current = false
+      setRotating(false)
+    }
+  }
 
   const receive = (event: NativeChatAction) => {
     const config = latest.current
     const route = current.current
-    if (!config.enabled || !route || route.owner !== event.owner) return
-    if (event.id === 'ready') {
+    if (!config.enabled || !route) return
+    if (event.id === 'renew' && (route.owner === event.owner || route.parent?.owner === event.owner)) {
+      void renew(event)
+      return
+    }
+    if (route.owner !== event.owner) return
+    if (event.id === 'defer-push') {
+      setEditingOwner(event.value === 'true' ? route.owner : undefined)
+    } else if (event.id === 'ready') {
       setPainted(route.owner)
       config.acknowledge(route.address)
-    } else if (event.id === 'renew') hosted(route.address)
-    else if (event.id === 'present-web') hosted(route.address, event)
+    } else if (event.id === 'present-web') hosted(route.address, event)
     else if (!config.covered && painted === route.owner) {
-      if (event.id === 'navigate') open(event.value)
-      else if (event.id === 'back' || event.id === 'close') back()
-      else if (!['status-ink', 'creation-available', 'membership-changed'].includes(event.id)) {
-        hosted(route.address, event)
+      const creation = event.id === 'create' ? returningCreation(event.value) : undefined
+      if (event.id === 'account') open('/account-menu')
+      else if (creation) open(creation)
+      else if (event.id === 'navigate') {
+        if (route.address === '/channels/new') history.current.pop()
+        open(event.value)
+      } else if (event.id === 'confirm' && route.address.startsWith('/compose/clients-list?')) {
+        // A successful deletion invalidates the list the person was viewing.
+        const parent = route.parent?.address
+        const removed = new URLSearchParams(route.address.split('?')[1]).get('delete')
+        const selected = new URLSearchParams(parent?.split('?')[1]).get('list')
+        if (removed && selected === removed) history.current.pop()
+        open(removed && selected === removed ? '/comms/customers?view=people' : parent ?? '/comms/customers')
+      } else if (event.id === 'back' || event.id === 'close') back()
+      else if (!['status-ink', 'creation-available', 'membership-changed', 'accounts'].includes(event.id)) {
+        hosted(route.address === '/account-menu' ? '/channels' : route.address, event)
       }
     }
   }

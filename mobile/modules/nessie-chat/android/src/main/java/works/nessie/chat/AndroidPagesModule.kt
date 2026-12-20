@@ -106,18 +106,33 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
             val send: (String, String) -> Unit = { name, value ->
                 onAction(mapOf("owner" to id, "id" to name, "value" to value))
             }
-            val copy by produceState<PageCopy?>(null, language, launch) {
+            var copy by remember(language, launch) { mutableStateOf(PageCopy.cached(language, launch)) }
+            LaunchedEffect(language, launch) {
+                if (copy != null) return@LaunchedEffect
                 try {
-                    value = withContext(Dispatchers.IO) { PageCopy.read(context, language, launch) }
+                    copy = withContext(Dispatchers.IO) { PageCopy.read(context, language, launch) }
                 } catch (cancelled: CancellationException) { throw cancelled }
                 catch (_: Exception) { send(if (launch) "unavailable" else "present-web", "") }
             }
-            val words = copy?.takeIf { it.launch == launch } ?: return@setContent
+            val words = copy
+            if (words == null) {
+                // Keep hosted routes and retained sheet parents visible until admission.
+                // Only the standalone restored page has no presenter underneath it.
+                if (!launch && palette["restoring"] == "true" && palette["sheet"] != "true") {
+                    val labels = PageCopy.cached(language, true) ?: return@setContent
+                    PagesTheme(labels, palette) {
+                        NessieScreen { NessieSpinner(label = labels("Loading…")) }
+                    }
+                }
+                return@setContent
+            }
             PagesTheme(words, palette) {
                 // The dock is removed for the keyboard. Consume the complete
                 // keyboard inset before the shell's navigation-bar allowance.
                 val keyboard = if (column == null) Modifier.imePadding() else Modifier
-                Box(Modifier.fillMaxSize().background(NessieTheme.palette.surface)
+                // ModalBottomSheet owns the scrim. An opaque host behind it hides the retained page.
+                val surface = if (palette["sheet"] == "true") Modifier else Modifier.background(NessieTheme.palette.surface)
+                Box(Modifier.fillMaxSize().then(surface)
                     .then(keyboard).consumeWindowInsets(WindowInsets.systemBars)
                     .padding(bottom = (if (column == null) palette["clearance"]?.toFloatOrNull() ?: 0f else 0f).dp)) {
                     val snapshot = remember(column) { column?.let { runCatching { JSONObject(it) }.getOrNull() } }
@@ -145,6 +160,11 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                         val routes by transport.routes.collectAsState()
                         val route = routes[id] ?: return@Box
                         key(id) {
+                            if (palette["restoring"] == "true" && route.address == "/account-menu") {
+                                LaunchedEffect(id, route.revision) {
+                                    withContext(Dispatchers.IO) { transport.listLaunchAccounts(id) }
+                                }
+                            }
                             // A fresh credential should restart reads, without discarding a task draft
                             // or automatically repeating a write that may already have reached the server.
                             val session = remember(route, words) {

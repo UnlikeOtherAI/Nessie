@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, View } from 'react-native'
+import { NessieLink } from '../actions/NessieButton'
 import { NessieText } from '../theme/primitives'
 import { toneFill, useNessiePalette } from '../theme/theme'
 import type { NessieTone } from '../theme/theme'
@@ -19,6 +20,7 @@ export type NessieCalendarLane = {
   detail?: string
   working?: readonly NessieCalendarSpan[]
   blocks?: readonly NessieCalendarBlock[]
+  onLabelPress?: () => void
 }
 
 function strip({ start, end }: NessieCalendarSpan) {
@@ -65,7 +67,9 @@ function CalendarLane({ lane, marks, now }: {
   const tracks = calendarTracks(lane.blocks ?? [])
   return (
     <View style={styles.grid}>
-      {lane.label ? <NessieText variant="captionStrong">{lane.label}</NessieText> : null}
+      {lane.label && lane.onLabelPress
+        ? <NessieLink title={lane.label} onPress={lane.onLabelPress} />
+        : lane.label ? <NessieText variant="captionStrong">{lane.label}</NessieText> : null}
       {lane.detail ? <NessieText variant="caption">{lane.detail}</NessieText> : null}
       <View style={[styles.trackDirection, { backgroundColor: palette.surfacePressed }]}>
         {lane.working?.filter(visibleCalendarSpan).map((span, index) => (
@@ -82,7 +86,8 @@ function CalendarLane({ lane, marks, now }: {
         {(tracks.length ? tracks : [[]]).map((track, index) => (
           <View key={index} style={styles.track}>
             {track.map((block, blockIndex) => {
-              const bar = <View style={{ height: space.s16, backgroundColor: toneFill(palette, block.tone ?? 'info') }} />
+              const color = toneFill(palette, block.tone ?? 'info')
+              const bar = <View style={{ height: space.s16, backgroundColor: color }} />
               const style = [styles.block, strip(block.span)]
               return block.onPress ? (
                 <Pressable key={blockIndex} style={style} accessibilityRole="button"

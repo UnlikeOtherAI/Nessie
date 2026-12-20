@@ -13,6 +13,19 @@ class AttachmentPreviewTest {
         assertEquals(PreviewKind.Image, attachmentPreviewKind("", "report.WebP"))
         assertNull(attachmentPreviewKind("text/html", "report.pdf"))
         assertNull(attachmentPreviewKind("image/svg+xml", "report.png"))
+        assertEquals(PreviewKind.Word, attachmentPreviewKind("", "report.DOCX"))
+        assertEquals(PreviewKind.Workbook, attachmentPreviewKind("application/octet-stream", "report.xlsx"))
+        assertEquals(PreviewKind.Slides, attachmentPreviewKind("", "report.pptx"))
+        assertEquals(PreviewKind.Text, attachmentPreviewKind("text/csv", "export"))
+        assertNull(attachmentPreviewKind("text/html", "report.docx"))
+        assertNull(attachmentPreviewKind("", "macro.docm"))
+    }
+
+    @Test
+    fun reviewKeepsFourKAtNativeResolutionAndRejectsUnsafeAllocations() {
+        assertEquals(true, reviewableImage(4096, 2160, 128L * 1024 * 1024))
+        assertEquals(false, reviewableImage(4096, 2160, 64L * 1024 * 1024))
+        assertEquals(false, reviewableImage(Int.MAX_VALUE, Int.MAX_VALUE, Long.MAX_VALUE))
     }
 
     @Test

@@ -291,5 +291,9 @@ internal fun ConversationPage(session: PageSession) {
             }
         }
     }
-    if (research && canWrite) ConversationResearch(session, route, safeChatDraft(draft.text), { research = false }, actions)
+    // An existing brief supplies its own viewer permissions. Only starting
+    // a new brief requires the ability to post to this conversation.
+    if (research && (canWrite || session.uri.getQueryParameter("research") != "new")) {
+        ConversationResearch(session, route, safeChatDraft(draft.text), { research = false }, actions)
+    }
 }

@@ -343,7 +343,9 @@
   "email": {
     "title": "Kirjoita sähköposti",
     "text": [
-      "<strong>Lisää</strong> on käytettävissä kohdassa <strong>Clients</strong> › <strong>Uusi sähköposti</strong>, sähköpostiluonnoksessa kohdassa <strong>Lähtevät</strong>, sähköpostissa, joka on avattu painikkeella <strong>Luonnostele tekoälyllä</strong>, tai kun kirjoitat <strong>Saapuneet-osiossa</strong> yhdistetystä postilaatikosta."
+      "<strong>Lisää</strong> on käytettävissä kohdassa <strong>Clients</strong> › <strong>Uusi sähköposti</strong>, sähköpostiluonnoksessa kohdassa <strong>Lähtevät</strong>, sähköpostissa, joka on avattu painikkeella <strong>Luonnostele tekoälyllä</strong>, tai kun kirjoitat <strong>Saapuneet-osiossa</strong> yhdistetystä postilaatikosta.",
+      "Valitse Androidissa tekstiä muotoillusta sähköpostista ja napauta muotoilupainiketta. Napauta liitettä, niin näet PDF-tiedoston, kuvan tai Office-asiakirjan tekstin esikatselun. Leveänäyttöisellä tabletilla viesti avautuu luettelon viereen.",
+      "Avaa sähköpostiketjussa Lisää, kun haluat jakaa linkin kanavalla, kysyä agentilta tai luoda projektiin tiketin. Voit lähettää sopivan liitteen myös taloushallintoon. Tarkista, kuka näkee yksityisestä postilaatikostasi kopioimasi sisällön."
     ],
     "steps": [
       "Kirjoita viesti. Työkalurivi lisää lihavoinnin, kursiivin, otsikot, luettelot, lainaukset ja linkit.",

@@ -5,9 +5,21 @@ import { fileURLToPath } from 'node:url'
 import {
   AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
   isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
-  recordNativeDestination, returningMenu, returningSection, returningTab,
+  recordNativeDestination, returningCreation, returningMenu, returningSection, returningTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('Channels creation menu actions reach the native forms before Admin starts', () => {
+  for (const action of ['project', 'ticket', 'channel', 'message', 'channel:p-1']) {
+    const path = returningCreation(action)
+    assert.ok(path)
+    assert.equal(returningSection(path, false), 'channels')
+  }
+  assert.equal(returningCreation('message'), '/channels/new')
+  assert.equal(returningCreation('channel:p-1'), '/compose/channel?projectId=p-1')
+  assert.equal(returningCreation('channel:p&team=other'), undefined)
+  assert.equal(returningCreation('team'), undefined)
+})
 
 test('a refreshed session can open a native address without assuming a different team or hosted menu', () => {
   for (const path of ['/channels', '/channels/inbox/threads', '/alerts', '/threads', '/unread-messages']) {
@@ -28,10 +40,17 @@ test('a refreshed session can open a native address without assuming a different
     assert.equal(returningTab('admin'), undefined)
     assert.equal(returningMenu('/channels/inbox/all'), undefined)
   }
-  for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project',
-    '/admin/agents', '//channels', '/account-menu', '/channels/../admin']) {
+  for (const path of ['/compose/channel?projectId=p', '/compose/project', '/compose/ticket']) {
+    assert.equal(returningSection(path, false), 'channels')
+  }
+  for (const path of ['/compose/clients-list', '/compose/clients-contacts', '/compose/clients-channel']) {
+    assert.equal(returningSection(path, true), 'comms')
+  }
+  for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project?team=other',
+    '/admin/agents', '//channels', '/account-menu?team=other', '/channels/../admin']) {
     assert.equal(returningSection(path, false), undefined)
   }
+  assert.equal(returningSection('/account-menu', true), 'channels')
 })
 
 test('native restoration replaces list filters, preserves detail Back and removes consumed schedule links', () => {
