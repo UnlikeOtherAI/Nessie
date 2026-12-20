@@ -26,9 +26,9 @@ await initializeTestLocalization()
 const source = (path: string): string =>
   readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
 
-test('Settings holds five sections, in strip order, and General is the bare address', () => {
+test('Settings holds six sections, in strip order, and General is the bare address', () => {
   assert.deepEqual([...PROJECT_SETTINGS_SECTIONS], [
-    'general', 'people', 'boards', 'fields', 'computers',
+    'general', 'people', 'boards', 'fields', 'computers', 'verification',
   ])
   assert.equal(projectSettingsPath('p1'), '/projects/p1/settings')
   assert.equal(projectSettingsPath('p1', 'general'), '/projects/p1/settings')

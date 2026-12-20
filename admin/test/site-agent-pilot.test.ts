@@ -24,7 +24,6 @@ const EXCLUDED_ROUTES: Record<string, string> = {
     "A safeguarding case shows a supervised member's conversation word for word.",
   '/admin/people/:userId/conversations':
     "The supervisors' reader shows a supervised member's conversations, read-only, to their supervisors alone.",
-  '/channels/threads': 'It only forwards to /channels/inbox/threads, which has its own procedure template.',
 }
 
 test('every authenticated declared route has one approved procedure template and current-page adapter', () => {

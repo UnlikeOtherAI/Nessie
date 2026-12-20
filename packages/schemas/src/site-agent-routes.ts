@@ -14,6 +14,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/channels/inbox/shared",
   "/channels/inbox/projects/:projectId",
   "/channels/inbox/threads",
+  "/channels/threads",
   "/channels/inbox/unread",
   "/channels/inbox/mail/compose",
   "/channels/inbox/mail/:source/:accountId",
