@@ -118,7 +118,9 @@ internal fun MailPage(session: PageSession) {
     }
     BackHandler(enabled = LocalPagePresented.current && reading != null) { selection = null }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val split = list && maxWidth >= 600.dp
+        // Even with a 40% navigation column, a 900 dp tablet has room
+        // for a 227 dp message list and 313 dp reader.
+        val split = list && maxWidth >= 540.dp
         Row(Modifier.fillMaxSize()) {
             if (split || reading == null) Box(Modifier.weight(if (reading == null) 1f else 0.42f)) {
                 MailDestination(session, actions, directory, tail, account, query, folder, reading,
@@ -128,7 +130,10 @@ internal fun MailPage(session: PageSession) {
                 Box(Modifier.weight(0.58f)) {
                     ClientsNativeScreen(session, mailAccountTitle(permission), actions, directory,
                         session.mail("mail.accountsError"), onBack = { selection = null }) {
-                        MailThread(session, reading.account, permission, reading.thread, reading.folder, actions)
+                        MailThread(session, reading.account, permission, reading.thread, reading.folder, actions) {
+                            if (selection == reading) selection = null
+                            actions.refresh()
+                        }
                     }
                 }
             }

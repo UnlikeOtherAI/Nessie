@@ -51,6 +51,11 @@ internal fun attachmentPreviewKind(mime: String, name: String): PreviewKind? {
     }
 }
 
+internal fun attachmentSize(context: android.content.Context, copy: PageCopy, bytes: Long): String {
+    val config = android.content.res.Configuration(context.resources.configuration).apply { setLocale(copy.locale) }
+    return android.text.format.Formatter.formatFileSize(context.createConfigurationContext(config), bytes)
+}
+
 internal fun JSONObject.attachmentContentType(): String =
     text("contentType").ifEmpty { text("mimeType").ifEmpty { text("mime") } }
 
@@ -209,8 +214,7 @@ internal fun PageAttachment(
     val ready = actions.busy == null
     val size = remember(context, copy.locale, sizeBytes) {
         if (sizeBytes < 0) null else {
-            val config = android.content.res.Configuration(context.resources.configuration).apply { setLocale(copy.locale) }
-            android.text.format.Formatter.formatFileSize(context.createConfigurationContext(config), sizeBytes)
+            attachmentSize(context, copy, sizeBytes)
         }
     }
     fun openFile(share: Boolean) {

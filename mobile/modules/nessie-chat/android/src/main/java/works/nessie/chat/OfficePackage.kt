@@ -96,7 +96,7 @@ internal class OfficePackage(private val zip: ZipFile) {
         val parent = part.substringBeforeLast('/')
         val rels = parent + "/_rels/" + part.substringAfterLast('/') + ".rels"
         val family = parent.substringBefore('/')
-        val allowed = Regex("""(?:media/[A-Za-z0-9_. -]+|(?:charts/chart|drawings/drawing|slides/slide|worksheets/sheet)[0-9]+\.xml)""")
+        val allowed = Regex("""(?:media/[A-Za-z0-9_. -]+|(?:header|footer|charts/chart|drawings/drawing|slides/slide|worksheets/sheet)[0-9]+\.xml)""")
         return xml(rels)?.children.orEmpty().mapNotNull { rel ->
             if (rel.name != "Relationship" || rel["TargetMode"] == "External") return@mapNotNull null
             val target = rel["Target"] ?: return@mapNotNull null

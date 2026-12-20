@@ -130,13 +130,11 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
     fun submit(operation: String, payload: JSONObject) {
         actions.submit(operation, t("Check your connection, then try again.")) {
             problem = null
+            if (operation == "messages") lastReply = payload.text("message")
             try {
                 session.post("$path/$operation", requests.identify(operation, payload))
                 requests.accepted()
-                if (operation == "messages") {
-                    lastReply = payload.text("message")
-                    if (reply.trim() == lastReply) reply = ""
-                }
+                if (operation == "messages" && reply.trim() == lastReply) reply = ""
                 edits.reset()
             } catch (failure: PageFailure) {
                 if (failure.detail?.text("code") != "DEEP_WATER_BRIEF_REVISION_CONFLICT") throw failure

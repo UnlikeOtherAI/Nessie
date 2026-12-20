@@ -31,7 +31,7 @@ function recordLaunch(event) {
   if (launchEvents.length > 40) launchEvents.shift()
 }
 let rotation = 0
-let expired = false
+let expireNextProjectRead = false
 let documents = 0
 const recentRequests = []
 const clientStates = []
@@ -76,6 +76,14 @@ const server = createServer(async (incoming, response) => {
       const result = fixtures.control(incoming.method, incoming.headers['x-dev-fixture'])
       response.writeHead(result.status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
       response.end(JSON.stringify(result.data))
+      return
+    }
+    // Channels also reads projects. Arm the one-shot refusal only after
+    // the returning directory is visible and before opening the sheet.
+    if (resume === 'expire-sheet' && incoming.method === 'POST' && url.pathname === '/__android-expire'
+        && incoming.headers['x-android-fixture'] === 'expire-sheet') {
+      expireNextProjectRead = true
+      response.writeHead(204).end()
       return
     }
     if (clients && url.pathname === '/__clients-fixture') {
@@ -142,9 +150,9 @@ const server = createServer(async (incoming, response) => {
         return
       }
       const native = androidChannels && !incoming.headers['sec-fetch-mode'] && !incoming.headers.referer
-      if (native && !expired && rotation && resume === 'expire-sheet' &&
+      if (native && expireNextProjectRead && rotation &&
           url.pathname === '/api/v1/tasks/projects' && incoming.method === 'GET') {
-        expired = true
+        expireNextProjectRead = false
         recordLaunch('expired')
         response.writeHead(401, { 'content-type': 'application/json' })
         response.end(JSON.stringify({ error: { code: 'UNAUTHORIZED' } }))

@@ -154,8 +154,11 @@ for these checks. Use the synthetic account, never a customer account.
 - Set `ANDROID_REFRESH_DELAY_MS=5500` and tap a native destination while the
   refresh is pending. Check for refresh, rotated and native content with no
   intervening document. Repeat at 12000 to exercise the ten-second timeout.
-- With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app and
-  choose New channel. Type a name during the second refresh. The name and
+- With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app. After
+  Channels loads, POST to the fixture's `/__android-expire` with the header
+  `x-android-fixture: expire-sheet`, then choose New channel. Both views
+  request projects, so arm the refusal only after the first one has loaded.
+  Type a name during the second refresh. The name and
   parent directory must survive the 401. Dismiss the sheet and check that
   the document count has stayed constant through both refreshes.
 - In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
@@ -216,3 +219,16 @@ and the deep link. Check Back and reopen each item after a change.
   again after switching teams. On tablets repeat with the column visible and collapsed.
 - Verify accessibility labels, large text, light and dark appearance and a translated
   build. Keep the isolated test results separate from those for the full app.
+
+## Personal mailbox and foreground checks
+
+Use the Android work fixture. Open Alex work → Launch checklist. Expand Details to check Cc
+and Reply-To. Open More and try a channel excerpt, project ticket, Finance attachment and
+team agent question. Cancel each confirmation before accepting it. A channel link without an
+excerpt should work without confirmation. At 900 dp with the sidebar at 40%, archive the
+thread and check that Budget remains visible in the inbox. Reset the fixture to restore the row.
+
+Open Calendar, tap Sofia Rossi and check that her week opens. Return from background and
+check the request log for a fresh calendar read. Start editing an event, open a notification,
+and check that the event survives until dismissal. Reopen an edited Outbox item in the same
+team, then switch teams and ensure the previous draft is absent.

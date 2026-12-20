@@ -37,6 +37,7 @@ export function useAndroidStart(input: {
   const [rotating, setRotating] = useState(false)
   const [page, setPage] = useState<Page>()
   const [painted, setPainted] = useState<string>()
+  const [editingOwner, setEditingOwner] = useState<string>()
   const latest = useRef(input)
   latest.current = input
   const history = useRef<string[]>([])
@@ -123,9 +124,9 @@ export function useAndroidStart(input: {
       return
     }
     // Keep the notification pending while a creation draft is open.
-    if (isComposeSheet(page.address)) return
+    if (isComposeSheet(page.address) || page.owner === editingOwner) return
     open(input.push)
-  }, [input.enabled, input.push, open, page, painted])
+  }, [editingOwner, input.enabled, input.push, open, page, painted])
 
   useEffect(() => {
     if (!input.enabled || !page || rotating || painted === page.owner) return
@@ -185,7 +186,9 @@ export function useAndroidStart(input: {
       return
     }
     if (route.owner !== event.owner) return
-    if (event.id === 'ready') {
+    if (event.id === 'defer-push') {
+      setEditingOwner(event.value === 'true' ? route.owner : undefined)
+    } else if (event.id === 'ready') {
       setPainted(route.owner)
       config.acknowledge(route.address)
     } else if (event.id === 'present-web') hosted(route.address, event)

@@ -9,6 +9,7 @@ export function calendarLanes(select: (title: string) => void): NessieCalendarLa
   return [
     {
       label: 'Ana Novak', detail: '09:00–16:00', working: [{ start: 0.125, end: 1 }],
+      onLabelPress: () => select('Ana Novak'),
       blocks: [
         { span: { start: 0.25, end: 0.5 }, label: 'Planning · 10:00–12:00', onPress: () => select('Planning') },
         { span: { start: 0.375, end: 0.625 }, label: 'Review · 11:00–13:00', onPress: () => select('Review') },

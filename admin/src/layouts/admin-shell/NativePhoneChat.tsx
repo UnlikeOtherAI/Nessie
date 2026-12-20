@@ -211,6 +211,11 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         return
       }
       if (info.id === 'confirm') {
+        if (isRoute && !onConfirm && cleanPath === '/compose/clients-list' && routeAddress === path
+          && new URLSearchParams(path.split('?')[1]).get('delete')) {
+          void open('/comms/customers?view=people', { replace: true })
+          return
+        }
         ;(onConfirm ?? close)?.()
         return
       }

@@ -50,6 +50,39 @@ class OfficePreviewTest {
     }
 
     @Test
+    fun wordPreservesOnlyReferencedHeadersAndFootersInReadingOrder() {
+        val doc = preview(PreviewKind.Word,
+            "word/document.xml" to """<document><p><t>Body</t></p><sectPr>
+                <headerReference id="top"/><footerReference id="bottom"/></sectPr></document>""",
+            "word/header1.xml" to "<hdr><p><t>Private</t></p></hdr>",
+            "word/header2.xml" to "<hdr><p><t>Unused</t></p></hdr>",
+            "word/footer1.xml" to "<ftr><p><t>Contact</t></p></ftr>",
+            "word/_rels/document.xml.rels" to """<Relationships>
+                <Relationship Id="top" Target="header1.xml"/>
+                <Relationship Id="bottom" Target="footer1.xml"/></Relationships>""")
+        assertTrue(doc.html.indexOf("Private") in 0 until doc.html.indexOf("Body"))
+        assertTrue(doc.html.indexOf("Contact") > doc.html.indexOf("Body"))
+        assertFalse(doc.html.contains("Unused"))
+    }
+
+    @Test
+    fun workbookUsesCellStylesAndWorkbookDateEpoch() {
+        fun render(epoch: Boolean) = preview(PreviewKind.Workbook,
+            "xl/workbook.xml" to """<workbook><workbookPr date1904="$epoch"/></workbook>""",
+            "xl/styles.xml" to """<styleSheet><numFmts><numFmt numFmtId="166" formatCode="[${'$'}USD-409]#,##0.00"/></numFmts>
+                <cellXfs><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="166"/></cellXfs></styleSheet>""",
+            "xl/worksheets/sheet1.xml" to """<worksheet><sheetData><row r="1">
+                <c r="A1" s="1"><v>61</v></c><c r="B1" s="2"><v>12.5</v></c>
+            </row></sheetData></worksheet>""").html
+        val html = render(false)
+        assertTrue(html.contains(String.format(java.util.Locale.getDefault(), "%04d-%02d-%02d", 1900, 3, 1)))
+        assertTrue(html.contains("USD " + java.text.NumberFormat.getNumberInstance().apply {
+            minimumFractionDigits = 2
+        }.format(12.5)))
+        assertTrue(render(true).contains(String.format(java.util.Locale.getDefault(), "%04d-%02d-%02d", 1904, 3, 2)))
+    }
+
+    @Test
     fun sheetKeepsBlankColumnsSharedStringsAndCachedValuesOnly() {
         val doc = preview(PreviewKind.Workbook,
             "xl/sharedStrings.xml" to "<sst><si><t>Studio</t></si></sst>",

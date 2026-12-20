@@ -344,7 +344,8 @@
     "title": "Napísať e-mail",
     "text": [
       "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Doručená pošta</strong> z pripojenej schránky.",
-      "V Androide vyberte text vo formátovanom e-maile a klepnite na tlačidlo formátovania. Klepnutím na prílohu zobrazíte ukážku PDF súboru, obrázka alebo textu dokumentu balíka Office. Na tablete so širokou obrazovkou sa správa otvorí vedľa zoznamu."
+      "V Androide vyberte text vo formátovanom e-maile a klepnite na tlačidlo formátovania. Klepnutím na prílohu zobrazíte ukážku PDF súboru, obrázka alebo textu dokumentu balíka Office. Na tablete so širokou obrazovkou sa správa otvorí vedľa zoznamu.",
+      "Vo vlákne e-mailov otvorte ponuku Viac. Môžete zdieľať odkaz v kanáli, opýtať sa agenta alebo vytvoriť tiket v projekte. Vhodnú prílohu môžete poslať do Financií. Overte si, kto uvidí obsah skopírovaný zo súkromnej schránky."
     ],
     "steps": [
       "Napíšte správu. Panel nástrojov pridá tučné písmo, kurzívu, nadpisy, zoznamy, citácie a odkazy.",

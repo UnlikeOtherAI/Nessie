@@ -57,6 +57,32 @@ test('returning Account reads back manual availability and status changes', asyn
   assert.equal((await api('presence')).users[0].statusId, null)
 })
 
+test('Android personal mail requires confirmation for disclosures and preserves the mailbox after archive', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const read = async path => (await (await fetch(origin + path, { headers })).json()).data
+  const post = (path, body) => fetch(origin + path, { method: 'POST', headers, body: JSON.stringify(body) })
+  const list = '/api/v1/comms/mail/accounts/gmail/' + mailAccountIds.gmail + '/threads'
+  const path = list + '/thread-1'
+  const message = (await read(path)).messages[0]
+  assert.deepEqual(message.cc, ['studio@example.invalid'])
+  const [channel] = await read('/api/v1/messaging/channels')
+  const [agent] = await read('/api/v1/agents')
+  assert.equal(agent.channelIds[0], channel.id)
+  const [project] = await read('/api/v1/tasks/projects')
+  for (const [endpoint, body, confirmation] of [
+    ['share-channel', { channelId: channel.id, includeExcerpt: true }, 'confirmSharedChannel'],
+    ['send-to-finance', { messageId: message.id, attachmentIndex: 0 }, 'confirmSharedFinance'],
+    ['create-ticket', { projectId: project.id, title: 'Proof' }, 'confirmSharedProject'],
+  ]) {
+    assert.equal((await post(path + '/' + endpoint, body)).status, 409)
+    assert.equal((await post(path + '/' + endpoint, { ...body, [confirmation]: true })).status, 200)
+  }
+  assert.equal((await post(path + '/share-channel', { channelId: channel.id, includeExcerpt: false })).status, 200)
+  assert.equal((await post(list + '/organise', { threadIds: ['thread-1'], action: 'archive' })).status, 200)
+  assert.deepEqual((await read(list)).items.map(row => row.id), ['thread-2'])
+})
+
 test('Android work fixture serves both PDF pages, calendar guests and a retryable receipt', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
@@ -145,14 +171,16 @@ test('a sheet can renew a refused credential without booting another document', 
     method: 'POST', headers: { 'x-nessie-session-client': 'native-android', cookie: cookie(previous) }, body: '{}',
   })
   const session = await renew(first)
-  const projects = () => fetch(origin + '/api/v1/tasks/projects', {
-    headers: { authorization: 'Bearer connected-mail-e2e-token' },
-  })
-  assert.equal(await nativeStatus(origin + '/api/v1/tasks/projects', {
+  const projects = () => nativeStatus(origin + '/api/v1/tasks/projects', {
     authorization: 'Bearer connected-mail-e2e-token',
-  }), 401)
+  })
+  assert.equal(await projects(), 200)
+  assert.equal((await fetch(origin + '/__android-expire', {
+    method: 'POST', headers: { 'x-android-fixture': 'expire-sheet' },
+  })).status, 204)
+  assert.equal(await projects(), 401)
   assert.equal((await renew(session)).status, 200)
-  assert.equal((await (await projects()).json()).data[0].name, 'Studio')
+  assert.equal(await projects(), 200)
   const state = await (await fetch(origin + '/__tablet-state')).json()
   assert.equal(state.documents, 1)
   assert.equal(state.rotation, 2)

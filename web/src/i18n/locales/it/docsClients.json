@@ -344,7 +344,8 @@
     "title": "Scrivere un’email",
     "text": [
       "<strong>Inserisci</strong> è disponibile in <strong>Clienti</strong> › <strong>Nuova email</strong>, in una bozza nella <strong>Posta in uscita</strong>, in un’email aperta con <strong>Scrivi una bozza con l’IA</strong>, oppure quando scrivi in <strong>Posta in arrivo</strong> da una casella collegata.",
-      "Su Android, seleziona il testo in un’email formattata e tocca un pulsante di formattazione. Tocca un allegato per visualizzare l’anteprima di un PDF, di un’immagine o del testo di un documento di Office. Sui tablet con schermo largo, il messaggio si apre accanto all’elenco."
+      "Su Android, seleziona il testo in un’email formattata e tocca un pulsante di formattazione. Tocca un allegato per visualizzare l’anteprima di un PDF, di un’immagine o del testo di un documento di Office. Sui tablet con schermo largo, il messaggio si apre accanto all’elenco.",
+      "In una conversazione email, apri Altro per condividere un link in un canale, fare una domanda a un agente o creare un ticket di progetto. Puoi anche inviare un allegato compatibile a Finanze. Controlla chi potrà vedere ciò che copi dalla tua casella privata."
     ],
     "steps": [
       "Scrivi il messaggio. La barra degli strumenti aggiunge grassetto, corsivo, titoli, elenchi, citazioni e link.",

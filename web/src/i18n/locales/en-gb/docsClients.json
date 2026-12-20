@@ -344,7 +344,8 @@
     "title": "Write an email",
     "text": [
       "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Inbox</strong> from a connected mailbox.",
-      "On Android, select text in a rich email, then tap a formatting button. Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list."
+      "On Android, select text in a rich email, then tap a formatting button. Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list.",
+      "In an email thread, open More to share a link in a channel, ask an agent or create a project ticket. You can also send an eligible attachment to Finance. Check who can see anything you copy from a private mailbox."
     ],
     "steps": [
       "Write the message. The toolbar adds bold, italics, headings, lists, quotes and links.",

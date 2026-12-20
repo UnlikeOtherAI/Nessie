@@ -1,5 +1,14 @@
 # Android Compose pages
 
+Inline Calendar and Mail editors defer direct-launch notifications until dismissal. Calendar
+refreshes on return to the foreground. Contacts refreshes every 15 seconds while visible and
+idle. Outbox retains edits and the pending save identity per item and viewer in the active team
+session. Retire those entries on loss of access, a team change or session retirement.
+
+Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
+a thread closes the reader and refreshes the list. Personal mailbox excerpts, project tickets,
+Finance files and questions to team agents require confirmation before sharing.
+
 Android renders native destinations inside the Expo shell with Kotlin and Jetpack Compose. Each
 destination has one entry point in the package `works.nessie.chat` under
 `mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/`. Keep each family in

@@ -31,7 +31,18 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val queuePath = clientMarketingQuery(outboxHome, *filters.toTypedArray())
     if (id.isNotEmpty()) {
         val path = "$outboxApi/items/$id"
-        val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
+        val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
+            try {
+                session.get(path).also {
+                    if (!it.optBoolean("canChange") || it.text("status") != "to_review") {
+                        OutboxEdits.forget(session.route, path)
+                    }
+                }
+            } catch (failure: PageFailure) {
+                if (failure.code in setOf("HTTP_403", "HTTP_404")) OutboxEdits.forget(session.route, path)
+                throw failure
+            }
+        }
         LaunchedEffect(queuePath) {
             if (!OutboxOrder.matches(session.route, queuePath)) {
                 try {
@@ -107,8 +118,6 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     }
 }
 
-private data class OutboxWrite(val revision: Int, val content: String, val idempotencyKey: String)
-
 @Composable
 private fun OutboxReader(session: PageSession, path: String, item: JSONObject, queuePath: String, actions: PageActions) {
     fun label(key: String) = outreachCopy(session, key)
@@ -118,17 +127,22 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     val email = item.text("channel") == "email"
     val editable = item.optBoolean("canChange") && status == "to_review"
     val addressable = editable && email && !item.isNull("requestId")
-    var baseRevision by remember(path) { mutableIntStateOf(revision) }
-    var original by remember(path) { mutableStateOf(message.toString()) }
-    var draft by remember(path) { mutableStateOf(message) }
-    var pending by remember(path) { mutableStateOf<OutboxWrite?>(null) }
-    var note by remember(path) { mutableStateOf("") }
+    val state = remember(path, editable) {
+        if (editable) OutboxEdits.get(session.route, path, revision, message)
+        else OutboxEdit(revision, message)
+    }
+    var baseRevision by state.baseRevision
+    var original by state.original
+    var draft by state.draft
+    var pending by state.pending
+    var note by state.note
     var every by remember(path) { mutableStateOf(false) }
     var action by remember(path, revision) { mutableStateOf("") }
     var confirmed by remember(path, revision) { mutableStateOf(false) }
     var date by remember(path) { mutableStateOf(Date(System.currentTimeMillis() + 3_600_000)) }
-    val editSession = remember(path) { UUID.randomUUID().toString() }
+    val editSession = state.editSession
     val dirty = draft.toString() != original
+    HoldLaunchPush(session, editable && (dirty || pending != null || note.isNotEmpty()))
     val conflict = baseRevision != revision && dirty
     LaunchedEffect(revision, editable) {
         if (!dirty || !editable) {
@@ -178,11 +192,13 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
         PageButton(label("b.history.reapply")) {
             original = message.toString()
             baseRevision = revision
+            pending = null
         }
         PageButton(label("b.history.discard")) {
             draft = message
             original = message.toString()
             baseRevision = revision
+            pending = null
         }
     }
     if (addressable && !conflict) {
@@ -251,6 +267,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
                     if (kind == "send-back") input.put("note", note.trim()).put("everyWaiting", every && others > 0)
                     session.post("$path/$kind", input)
                     if (kind in listOf("send", "schedule", "send-back", "skip")) {
+                        OutboxEdits.forget(session.route, path)
                         val next = if (kind == "send-back" && every) null else
                             OutboxOrder.adjacent(session.route, queuePath, item.id)
                         session.open(if (next == null) queuePath else

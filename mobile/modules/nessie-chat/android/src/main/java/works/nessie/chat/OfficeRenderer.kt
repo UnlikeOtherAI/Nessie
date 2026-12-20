@@ -34,7 +34,15 @@ internal class OfficeRenderer(
             .slide{position:relative;min-height:380px}.slide p{margin:0}
             .sheet td{min-width:6em;white-space:pre-wrap}</style>""")
         when (kind) {
-            PreviewKind.Word -> part("word/document.xml") { blocks(it) }
+            PreviewKind.Word -> part("word/document.xml") { document ->
+                fun margins(kind: String) {
+                    document.nested(kind + "Reference").mapNotNull { relations[it["id"]] }
+                        .filter { it.startsWith("word/" + kind) }.distinct().forEach { part(it, ::blocks) }
+                }
+                margins("header")
+                blocks(document)
+                margins("footer")
+            }
             PreviewKind.Slides -> slides()
             PreviewKind.Workbook -> workbook()
             else -> error("Unsupported document")
@@ -159,7 +167,10 @@ internal class OfficeRenderer(
 
     private fun workbook() {
         val strings = archive.xml("xl/sharedStrings.xml")?.children.orEmpty().map { it.text() }
-        val sheets = archive.ordered(archive.xml("xl/workbook.xml"), "sheets", "xl/workbook.xml", "xl/worksheets/sheet")
+        val manifest = archive.xml("xl/workbook.xml")
+        val formats = OfficeCellFormats(archive.xml("xl/styles.xml"),
+            manifest?.child("workbookPr")?.get("date1904") in setOf("true", "1"))
+        val sheets = archive.ordered(manifest, "sheets", "xl/workbook.xml", "xl/worksheets/sheet")
         for ((path, name) in sheets) part(path) { sheet ->
             name?.let { emit("<h3>"); text(it); emit("</h3>") }
             emit("<table class='sheet'>")
@@ -178,6 +189,7 @@ internal class OfficeRenderer(
                     text(when (cell["t"]) {
                         "s" -> strings[raw.toInt()]
                         "inlineStr" -> cell.text()
+                        "n", null -> formats.display(raw, cell["s"]?.toIntOrNull())
                         else -> raw
                     })
                     emit("</td>")

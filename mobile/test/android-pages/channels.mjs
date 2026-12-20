@@ -9,6 +9,7 @@ const base = api + '/threads/' + thread
 
 export function androidChannels() {
   const cardId = randomUUID()
+  const agent = { id: randomUUID(), name: 'Studio assistant', channelIds: [room] }
   let waiting = process.env.ANDROID_WAITING_FIXTURE === '1'
   const channel = {
     id: room, name: 'print-studio', type: 'public', scope: 'standalone', createdAt: new Date().toISOString(),
@@ -25,6 +26,11 @@ export function androidChannels() {
     const { pathname, searchParams } = new URL(request.url())
     const result = data => { void route.fulfill({ json: { data } }); return true }
     if (pathname === api + '/channels') return result([{ ...channel, teamId: team }])
+    if (pathname === '/api/v1/agents' && request.method() === 'GET') return result([agent])
+    if (pathname === '/api/v1/agents/' + agent.id + '/conversations' && request.method() === 'POST') {
+      const body = request.postDataJSON()
+      if (body.channelId === room && body.clientMessageId && body.message) return result({ conversation: { id: thread } })
+    }
     if (pathname === '/api/v1/agents/threads/' + thread + '/waiting-card') {
       const matches = searchParams.get('channelId') === room &&
         (!searchParams.has('rootMessageId') || searchParams.get('rootMessageId') === parent)

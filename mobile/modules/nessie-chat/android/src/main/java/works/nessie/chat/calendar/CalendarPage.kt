@@ -53,6 +53,10 @@ internal fun CalendarPage(session: PageSession) {
     val slots = calendarFreeTime(people, hours.value?.takeUnless { it.length() == 0 },
         CalendarInterval(first.time, first.shiftDays(count).time), minutes)
     var draft by remember(session.route.address, read.accessLost) { mutableStateOf<AndroidCalendarDraft?>(null) }
+    HoldLaunchPush(session, draft != null)
+    RefreshVisiblePage(session, read.loading || directory.loading || hours.loading || actions.busy != null) {
+        actions.refresh()
+    }
     var consumed by remember(session.route.address) { mutableStateOf(false) }
     var invited by remember(session.route.address, read.accessLost) { mutableStateOf<Int?>(null) }
     fun schedule() {
@@ -168,6 +172,7 @@ internal fun CalendarPage(session: PageSession) {
                     session.copy.locale).format(start)) {
                     CalendarDayTimeline(session, CalendarInterval(start, end), people, calendars,
                         focus, query["account"], slots, minutes,
+                        onPerson = { change("view" to "week", "people" to it, "account" to null, "calendar" to null) },
                         onFree = { draft = AndroidCalendarDraft(null, start, start = it) },
                         onEvent = { row, calendar, selection ->
                             if (calendar?.optBoolean("canChange") == true) draft = AndroidCalendarDraft(calendar, start, row)

@@ -115,11 +115,12 @@ class NessieChatModule : Module() {
             }
             if (owner.isEmpty()) {
                 OutboxOrder.clear()
+                OutboxEdits.clear()
                 (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
-        OnDestroy { synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire) } }
+        OnDestroy { synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire); OutboxEdits.clear() } }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
             try {
                 perform(owner, id, options, { promise.resolve(it) }, { code, message, e, detail ->
@@ -190,6 +191,7 @@ class NessieChatModule : Module() {
     }
 
     private fun endLaunch() {
+        if (launchSession != null) OutboxEdits.clear()
         launchSession?.owner?.let(::retire)
         launchSession?.parentOwner?.let(::retire)
         launchSession = null
@@ -220,6 +222,7 @@ class NessieChatModule : Module() {
                 data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
                     ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
                 data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty())
+            OutboxEdits.enter(route)
             ChannelsLaunchCache.enter(context, route)
             routes.value += owner to route
         }
