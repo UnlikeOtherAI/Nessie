@@ -245,6 +245,9 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
         <WorkflowTemplateDetail
           installations={selectedTemplateInstallations}
           isInstalling={installWorkflowTemplate.isPending}
+          onDeleted={() =>
+            updateParams({ installation: null, run: null, template: null })
+          }
           onInstall={() =>
             installWorkflowTemplate.mutate(
               { workflowTemplateId: selectedTemplate.id },

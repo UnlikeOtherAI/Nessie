@@ -223,7 +223,10 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
             radius="lg"
             tone="warning"
           >
-            <p className="text-sm leading-relaxed text-[color:var(--tx)]" id="finance-terms-top-summary">
+            <p
+              className="text-sm leading-relaxed text-[color:var(--tx)]"
+              id="finance-terms-top-summary"
+            >
               {authoritativeDoc.topSummary}
             </p>
           </Notice>

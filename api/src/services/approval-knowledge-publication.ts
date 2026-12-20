@@ -45,7 +45,7 @@ export const runKnowledgePagePublishEffect = async (
         const current = live ? pairedApprovalActorWithRoles(actorContext, live) : actorContext
         if (!current) throw new PairedApprovalAuthorityError()
         const space = await tx.knowledgeSpace.findUnique({
-          where: { id: event.spaceId }, select: { ownerAgentId: true },
+          where: { id: event.spaceId }, select: { ownerAgentId: true, userId: true },
         })
         const target = { id: pageId, projectId: event.projectId }
         if (!space || !(await documentPublicationPolicy(tx, current, target, space)).allowed) {

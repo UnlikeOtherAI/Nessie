@@ -5,9 +5,12 @@ import { OUTREACH_LIMITS, type MessageTemplate, type OutreachChannel } from '@ne
 
 import { useOutreachTemplate, useUpdateOutreachTemplate } from '../../../../facades/comms-outreach-templates/hooks'
 import { useTitleRename } from '../../../../hooks/useTitleRename'
+import { Notice } from '../../../primitives/Notice'
 import { Pill } from '../../../primitives/Pill'
+import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { EmptyState } from '../../../shared/EmptyState'
 import { PageBody, Section } from '../../../shared/PageBody'
+import type { PageHeaderAction } from '../../../shared/page-header-action-types'
 import { QueryState } from '../../../shared/QueryState'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
@@ -20,7 +23,43 @@ import { TranslateVariantDialog } from './TranslateVariantDialog'
 import { VariantDialog } from './VariantDialog'
 import { VariantTable, type VariantAction } from './VariantTable'
 
-type Open = VariantAction | { kind: 'new'; channel: OutreachChannel } | null
+type Open = VariantAction | { kind: 'new'; channel: OutreachChannel } | { kind: 'archive' } | null
+
+/** Archive a template: it leaves the team's active list; batches already started keep their messages. */
+const ArchiveTemplateDialog = ({ onArchived, onClose, open, template }: {
+  onArchived: () => void
+  onClose: () => void
+  open: boolean
+  template: Pick<MessageTemplate, 'id' | 'name'>
+}) => {
+  const { t } = useTranslation('outreachTemplates')
+  const refusal = useTemplateRefusal()
+  const archive = useUpdateOutreachTemplate()
+  const [error, setError] = useState('')
+  return (
+    <ConfirmDialog
+      body={(
+        <>
+          <p>{t('archive.body')}</p>
+          {error ? <Notice role="alert" tone="danger">{error}</Notice> : null}
+        </>
+      )}
+      cancelLabel={t('actions.cancel')}
+      confirmLabel={t('actions.archive')}
+      destructive
+      onCancel={() => { setError(''); onClose() }}
+      onConfirm={() => {
+        setError('')
+        archive.mutateAsync({ id: template.id, patch: { archived: true } })
+          .then(onArchived)
+          .catch((failure: unknown) => setError(refusal(failure, t('archive.failed'))))
+      }}
+      open={open}
+      pending={archive.isPending}
+      title={t('archive.title', { name: template.name })}
+    />
+  )
+}
 
 /**
  * One template: what it is for, the fields its wording may use, and its
@@ -37,19 +76,43 @@ const TemplateBody = ({ canWrite, onBack, template }: {
   const { i18n, t } = useTranslation('outreachTemplates')
   const refusal = useTemplateRefusal()
   const update = useUpdateOutreachTemplate()
+  const archived = template.archivedAt !== null
+  const writable = canWrite && !archived
   const title = useTitleRename(template.name, (name) => update.mutateAsync({ id: template.id, patch: { name } }))
   const [open, setOpen] = useState<Open>(null)
+  const [restoreError, setRestoreError] = useState('')
   const grid = variantGrid(template)
   const standing = whatsAppTemplateStanding([template])
-  const cellFor = (action: Open) => (action && action.kind !== 'new' ? action.cell : null)
+  const cellFor = (action: Open) => (action && action.kind !== 'new' && action.kind !== 'archive' ? action.cell : null)
+  const actions: PageHeaderAction[] = !canWrite ? [] : archived
+    ? [{
+      id: 'restore',
+      label: t('actions.restore'),
+      onSelect: () => {
+        setRestoreError('')
+        update.mutateAsync({ id: template.id, patch: { archived: false } })
+          .catch((failure: unknown) => setRestoreError(refusal(failure, t('archive.restoreFailed'))))
+      },
+      primary: true,
+      priority: 100,
+    }]
+    : [{
+      id: 'more',
+      items: [{ id: 'archive', label: t('actions.archive'), onSelect: () => setOpen({ kind: 'archive' }) }],
+      kind: 'menu',
+      label: t('actions.more'),
+      priority: 10,
+    }]
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <ScreenHeader onBack={onBack}
-        rename={canWrite ? { label: t('page.rename'), maxLength: OUTREACH_LIMITS.nameCharacters, onRename: title.rename }
+      <ScreenHeader actions={actions} onBack={onBack}
+        rename={writable ? { label: t('page.rename'), maxLength: OUTREACH_LIMITS.nameCharacters, onRename: title.rename }
           : undefined}
         title={title.name} />
       <PageBody className="gap-6">
+        {archived ? <Notice tone="warning">{t('archive.archivedNotice')}</Notice> : null}
+        {restoreError ? <Notice role="alert" tone="danger">{restoreError}</Notice> : null}
         <div className="flex flex-wrap items-center gap-2 text-sm text-[color:var(--tx2)]">
           <Pill height="control" radius="chip" tone={template.purpose === 'marketing' ? 'accent' : 'muted'}
             uppercase={false}>{t(`purpose.${template.purpose}`)}</Pill>
@@ -61,7 +124,7 @@ const TemplateBody = ({ canWrite, onBack, template }: {
         </div>
         {grid.map(({ cells, channel }) => (
           <Section
-            actions={canWrite ? (
+            actions={writable ? (
               <button className="admin-button admin-button-secondary admin-button-compact"
                 onClick={() => setOpen({ channel, kind: 'new' })} type="button">
                 {cells.length === 0 ? t('grid.write', { channel: t(`channels.${channel}`) }) : t('grid.addLanguage')}
@@ -73,15 +136,15 @@ const TemplateBody = ({ canWrite, onBack, template }: {
             title={t(`channels.${channel}`)}
           >
             {cells.length > 0
-              ? <VariantTable canWrite={canWrite} cells={cells} channel={channel} onAction={setOpen}
+              ? <VariantTable canWrite={writable} cells={cells} channel={channel} onAction={setOpen}
                 sourceLanguage={template.defaultLanguage} />
               : <p className="text-sm text-[color:var(--tx3)]">{t('grid.none', { channel: t(`channels.${channel}`) })}</p>}
           </Section>
         ))}
-        <FieldsSection canWrite={canWrite} template={template} />
+        <FieldsSection canWrite={writable} template={template} />
       </PageBody>
       {open?.kind === 'new' || open?.kind === 'edit' ? (
-        <VariantDialog canWrite={canWrite} cell={cellFor(open)} channel={open.kind === 'new' ? open.channel : open.cell.channel}
+        <VariantDialog canWrite={writable} cell={cellFor(open)} channel={open.kind === 'new' ? open.channel : open.cell.channel}
           onClose={() => setOpen(null)} template={template} />
       ) : null}
       {open?.kind === 'translate' ? (
@@ -90,6 +153,12 @@ const TemplateBody = ({ canWrite, onBack, template }: {
       {open?.kind === 'submit' ? (
         <SubmitForApprovalDialog onClose={() => setOpen(null)} template={template} variant={open.cell.current} />
       ) : null}
+      <ArchiveTemplateDialog
+        onArchived={() => { setOpen(null); onBack() }}
+        onClose={() => setOpen(null)}
+        open={open?.kind === 'archive'}
+        template={template}
+      />
     </div>
   )
 }

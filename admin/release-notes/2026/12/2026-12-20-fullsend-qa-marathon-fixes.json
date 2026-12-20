@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "title": "FullSend QA marathon: fix UOA team access, supervised sign-in, My Documents publish, and 50 bugs across Channels, Projects, Clients, Docs and sign-in",
+  "changes": [
+    "Newly joined UnlikeOtherAI members can read and save their own scoped personal settings without local membership rows, and have full access to their team's mirrored default project without broken Add/Remove buttons in Project Settings > People.",
+    "Unwrap UnlikeOtherAI invitation envelopes, read alternative accepted-subject fields, fall back to complete team invitation history on 404, and fail closed on unrecognized responses so supervised member invitations keep supervision on sign-in.",
+    "Allow members and team admins to publish documents in their own My Documents space while keeping explicit deny rules and shared project publication policies intact.",
+    "Allow regular members to open a direct conversation with a shared agent they own immediately after creating it or from the agent page without a 403 error.",
+    "Block adding project guests to standalone team channels or channels outside their granted projects (even before first sign-in), hide ineligible guests from Add people, show localized Guest role labels, and explain clearly when inviting an existing team member as a guest.",
+    "Resolve local accounts and live display names for newly signed-in UnlikeOtherAI members in Admin > People (unlocking supervision, guidance, and hours), on project boards, in Channels > Inbox > Direct, and in UOA-bound Group DMs, while excluding filtered guests from Active members.",
+    "Hide role editing, removal, and deactivation actions when viewing an organisation owner in Admin > People, and render a single System health access-denied view for non-super-admins.",
+    "Pressing Enter in the task Labels combobox adds or creates the label without submitting the dialog, filtered epic cards report hidden tickets accurately, the Create Ticket project picker lists only writable projects, and new-task drafts are scoped per project and board.",
+    "Clear stale unconfirmed-send retry banners once the message is already in the thread, update public channel Join and protected channel Access requested states immediately, redirect /channels/threads cleanly to /channels/inbox/threads, and stop polling reminders on unstarted agent DM homes.",
+    "Keep Connected Mail compose locked after Undo send finishes to prevent duplicate sends, refresh Connected Accounts immediately after mailbox changes, and omit the timestamp instead of showing 1 Jan 1970 on undated mail threads.",
+    "Add draft workflow deletion with confirmation and server-side installation guards, stop recording bogus workflow.template.updated audit entries on template views, remove the duplicate workflow detail heading, validate designer steps before saving or testing, and avoid 404 step-samples refetches.",
+    "Show real agent names instead of truncated UUIDs on Automations triggers and allow opening Private manual start receipts for system agents without 404 errors.",
+    "Fix Docs Actions > Rename (and F2) inline renaming, retire archived documents from client cache without 404 lookups, clear stale row selections in empty views such as Shared with me, and clear stale wireframe query params when closing or deleting a wireframe.",
+    "Add inline dashboard title renaming and an empty data-sources notice with doorways to Dashboard Designer and Apps & connections in Add widget.",
+    "Stop Global Search from probing missing app icon URLs (404) and suppress duplicate search snippet lines that repeat the result title.",
+    "Add Archive and Restore actions to Outreach templates, show People linked via works at on Business records while preserving Business name capitalization, and serialize public contact and signup form autosave writes so rapid edits cannot overwrite each other.",
+    "Hide Revoke on Access keys the viewer cannot manage and remove the duplicate revoke confirmation dialog.",
+    "Exclude inactive T3 Code instances and disambiguate unregistered connection banners on Dev Machines, remove the duplicate Apps and connections card in Apps Public store, keep Profile · Nessie in the Profile tab title, remove the duplicate Add number modal heading, navigate straight to newly created projects, validate empty Site Agent visitor auth fields inline, and drop stale memoryScope query params when leaving an agent's Memories tab.",
+    "Wait for DeepCRM catalog resolution before requesting a record detail without a route object ID, avoiding a spurious 404 on reload while preserving error and fallback handling.",
+    "Surface contact phone numbers in People and contact list tables across DeepCRM phone object shapes and attribute slugs while respecting redacted attributes.",
+    "Suppress client-side duplicate name warnings while creating a contact list or saving a newsletter template so the dialog does not flash an error as it closes.",
+    "Filter archived and non-writable projects out of the Connected Mail Create Project Ticket dialog and show an empty state when no writable projects exist.",
+    "Opening Channels before the list has loaded, or on a team with no channels, now shows loading, a retry, or “There are no channels yet.” instead of an empty channel with Members (0) and tabs.",
+    "The News dialog now closes when you move to another page, and the News page names the browser tab on wide screens.",
+    "When your session ends because UnlikeOtherAI could not confirm your access, for example after a team role change, the sign-in screen explains why and waits for you to press Sign in.",
+    "Explain on a team address why a session ended when UnlikeOtherAI could not confirm access, the same way the shared sign-in screen does."
+  ],
+  "pullRequest": 218
+}

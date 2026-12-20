@@ -47,7 +47,7 @@ const inspectPublication = async (
     where: { id: review.pageId, organizationId: approval.organizationId, deletedAt: null,
       project: { is: projectInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)) } },
     select: { id: true, projectId: true, revision: true, spaceId: true, status: true,
-      space: { select: { ownerAgentId: true } },
+      space: { select: { ownerAgentId: true, userId: true } },
       versions: { orderBy: currentVersionOrder, take: 1, select: { id: true, draftRevision: true } } },
   })
   const version = page && await tx.knowledgePageVersion.findFirst({

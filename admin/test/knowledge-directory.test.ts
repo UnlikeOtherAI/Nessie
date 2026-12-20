@@ -5,7 +5,7 @@ import { createApiClient } from '@nessie/client-core'
 import { KnowledgeItemInfoSchema, KnowledgePageSummarySchema, type KnowledgeDirectoryPage } from '@nessie/schemas'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
 import { cacheKnowledgePage } from '../src/facades/knowledge/directory-cache.js'
-import { refreshKnowledgeDirectory } from '../src/facades/knowledge/directory-realtime.js'
+import { refreshKnowledgeDirectory, retireArchivedKnowledgePage } from '../src/facades/knowledge/directory-realtime.js'
 import { knowledgeKeys } from '../src/facades/knowledge/keys.js'
 import { refreshWrittenKnowledgePage } from '../src/facades/knowledge/written-directory.js'
 
@@ -274,3 +274,27 @@ test('a mounted shared document tracks the current item grant independently of t
   assert.equal(cache.getQueryData(key), null)
   cache.clear()
 })
+
+test('archiving a page retires it locally and absorbs its realtime echo without firing a 404 directory fetch', () => withCache(async cache => {
+  const child = { ...page, id: id(7), kind: 'document' as const, parentPageId: page.id, title: 'Child doc' }
+  cache.setQueryData(knowledgeKeys.pageSummaries(page.spaceId), [page, child])
+  cache.setQueryData(knowledgeKeys.page(page.id), page)
+  cache.setQueryData(knowledgeKeys.page(child.id), child)
+
+  const paths: string[] = []
+  mock.method(globalThis, 'fetch', async (url: string) => {
+    paths.push(url)
+    return new Response('{}', { status: 404 })
+  })
+
+  await retireArchivedKnowledgePage(cache, { id: page.id, spaceId: page.spaceId })
+  assert.deepEqual(paths, [])
+  assert.deepEqual(cache.getQueryData(knowledgeKeys.pageSummaries(page.spaceId)), [])
+  assert.equal(cache.getQueryData(knowledgeKeys.page(page.id)), null)
+  assert.equal(cache.getQueryData(knowledgeKeys.page(child.id)), null)
+
+  const api = createApiClient({ baseUrl: 'http://localhost', token: 'test' })
+  await refreshKnowledgeDirectory(cache, api, { kind: 'knowledge-page', id: page.id, spaceId: page.spaceId })
+  await refreshWrittenKnowledgePage(cache, api, { id: page.id, spaceId: page.spaceId, status: 'archived' })
+  assert.deepEqual(paths, [])
+}))

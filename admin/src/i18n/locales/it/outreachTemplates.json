@@ -1,6 +1,16 @@
 {
   "actions": {
-    "cancel": "Annulla"
+    "archive": "Archivia",
+    "cancel": "Annulla",
+    "more": "Altro",
+    "restore": "Ripristina"
+  },
+  "archive": {
+    "archivedNotice": "Questo modello è archiviato. Ripristinalo per modificarne il testo o usarlo in un invio.",
+    "body": "Questo modello verrà rimosso dall’elenco del team. Gli invii già avviati da questo modello mantengono i propri messaggi.",
+    "failed": "Non è stato possibile archiviare il modello.",
+    "restoreFailed": "Non è stato possibile ripristinare il modello.",
+    "title": "Archiviare “{{name}}”?"
   },
   "channels": {
     "sms": "SMS",

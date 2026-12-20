@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
+import { Icon, type IconName } from '../../../primitives/icons'
 import { Input } from '../../../shared/FormControls'
 
 /**
@@ -37,13 +38,21 @@ export type FinderRowRename = {
 }
 
 export const RenameRow = ({
+  as = 'li',
   icon,
+  iconName,
   iconTone = '--tx3',
   onCancel,
   onSubmit,
   pending = false,
   title,
-}: FinderRowRename & { icon?: LucideIcon; iconTone?: string; title: string }) => {
+}: FinderRowRename & {
+  as?: 'div' | 'li'
+  icon?: LucideIcon
+  iconName?: IconName
+  iconTone?: string
+  title: string
+}) => {
   const { t } = useTranslation('knowledgeFinder')
   const [name, setName] = useState(title)
   const doneRef = useRef(false)
@@ -68,42 +77,46 @@ export const RenameRow = ({
     finish(() => (trimmed && trimmed !== title ? onSubmit(trimmed) : onCancel()))
   }
 
-  return (
-    <li className="finder-row-item">
-      <div className="finder-row flex w-full items-center gap-1.5 px-2" data-finder-rename={title}>
-        {icon ? (
-          <span className="finder-row-icon flex shrink-0 items-center">
-            <KnowledgeGlyph
-              className="h-3.5 w-3.5"
-              fixedWidth
-              icon={icon}
-              style={{ color: `var(${iconTone})` }}
-            />
-          </span>
-        ) : null}
-        <Input
-          aria-label={t('name')}
-          className="min-w-0 flex-1"
-          disabled={pending}
-          onBlur={submit}
-          onChange={(event) => setName(event.target.value)}
-          onKeyDown={(event) => {
-            // The column's key table is listening above this field; a rename
-            // must not also walk the selection or open the row.
-            event.stopPropagation()
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              submit()
-            } else if (event.key === 'Escape') {
-              event.preventDefault()
-              finish(onCancel)
-            }
-          }}
-          ref={inputRef}
-          size="compact"
-          value={name}
-        />
-      </div>
-    </li>
+  const row = (
+    <div className="finder-row flex w-full items-center gap-1.5 px-2" data-finder-rename={title}>
+      {iconName ? (
+        <span className="finder-row-icon flex shrink-0 items-center" style={{ color: `var(${iconTone})` }}>
+          <Icon name={iconName} size="sm" />
+        </span>
+      ) : icon ? (
+        <span className="finder-row-icon flex shrink-0 items-center">
+          <KnowledgeGlyph
+            className="h-3.5 w-3.5"
+            fixedWidth
+            icon={icon}
+            style={{ color: `var(${iconTone})` }}
+          />
+        </span>
+      ) : null}
+      <Input
+        aria-label={t('name')}
+        className="min-w-0 flex-1"
+        disabled={pending}
+        onBlur={submit}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => {
+          // The column's key table is listening above this field; a rename
+          // must not also walk the selection or open the row.
+          event.stopPropagation()
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            submit()
+          } else if (event.key === 'Escape') {
+            event.preventDefault()
+            finish(onCancel)
+          }
+        }}
+        ref={inputRef}
+        size="compact"
+        value={name}
+      />
+    </div>
   )
+
+  return as === 'div' ? row : <li className="finder-row-item">{row}</li>
 }

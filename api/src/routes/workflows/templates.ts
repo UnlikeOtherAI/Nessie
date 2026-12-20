@@ -24,9 +24,11 @@ import {
 } from '../../services/workflow-step-samples.js'
 import {
   createWorkflowTemplate,
+  deleteWorkflowTemplate,
   getWorkflowTemplate,
   listWorkflowTemplates,
   updateWorkflowTemplate,
+  WorkflowTemplateInUseError,
   WorkflowTemplateVersionConflictError,
 } from '../../services/workflow-templates.js'
 import {
@@ -157,13 +159,6 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       return reply
     }
 
-    await auditWorkflowMutation(prisma, actorContext, {
-      action: 'workflow.template.updated',
-      metadata: { name: workflow.name, version: workflow.version },
-      resourceId: workflow.id,
-      resourceType: 'workflow_template',
-    })
-
     return createApiResponse(WorkflowTemplateRecordSchema.parse(workflow))
   })
 
@@ -225,6 +220,51 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
 
     return createApiResponse(WorkflowTemplateRecordSchema.parse(workflow))
   })
+
+  app.delete('/api/v1/workflows/:workflowTemplateId', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) {
+      return reply
+    }
+    if (!requireWorkflowAdmin(actorContext, reply)) {
+      return reply
+    }
+
+    const { workflowTemplateId } = routeParams(request.params, 'workflowTemplateId')
+    let deleted
+    try {
+      deleted = await deleteWorkflowTemplate(
+        prisma,
+        actorContext.tenant.organizationId,
+        workflowTemplateId,
+      )
+    } catch (error) {
+      if (error instanceof WorkflowTemplateInUseError) {
+        sendApiError(
+          reply,
+          409,
+          'WORKFLOW_TEMPLATE_IN_USE',
+          'Workflow template cannot be deleted while it has installations',
+        )
+        return reply
+      }
+      throw error
+    }
+
+    if (!deleted) {
+      sendApiError(reply, 404, 'WORKFLOW_TEMPLATE_NOT_FOUND', 'Workflow template not found')
+      return reply
+    }
+
+    await auditWorkflowMutation(prisma, actorContext, {
+      action: 'workflow.template.deleted',
+      metadata: { name: deleted.name, version: deleted.version },
+      resourceId: deleted.id,
+      resourceType: 'workflow_template',
+    })
+
+    return reply.code(204).send()
+  })
   // §5 stepSamples — owner-gated on both sides: the store is served only to
   // the role that can already read the template's bindings, and written only
   // by that same role after a designer test run completes.
@@ -244,12 +284,7 @@ export const registerWorkflowTemplateRoutes = (app: FastifyInstance, deps: Route
       selectedTeamIdOf(actorContext.tenant),
       workflowTemplateId,
     )
-    if (!samples) {
-      sendApiError(reply, 404, 'WORKFLOW_STEP_SAMPLES_NOT_FOUND', 'No step samples for this template')
-      return reply
-    }
-
-    return createApiResponse(WorkflowStepSamplesRecordSchema.parse(samples))
+    return createApiResponse(samples ? WorkflowStepSamplesRecordSchema.parse(samples) : null)
   })
 
   app.post('/api/v1/workflows/:workflowTemplateId/step-samples', async (request, reply) => {

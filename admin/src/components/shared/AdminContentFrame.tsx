@@ -21,6 +21,8 @@ export type AdminContentFrame = {
   isHome: (pathname: string) => boolean
   /** True anywhere under an Admin destination: the full-width content frame. */
   owns: (pathname: string) => boolean
+  /** Translation key (`shell` namespace) for the Admin item owning this route. */
+  itemTitleKey: (pathname: string) => string | undefined
   /** The home's child destinations, as link rows. */
   SectionLinks: ComponentType<{ pathname?: string }>
 }
@@ -30,6 +32,7 @@ const never = (): boolean => false
 const outsideAdmin: AdminContentFrame = {
   isHome: never,
   owns: never,
+  itemTitleKey: () => undefined,
   useHome: () => null,
   SectionLinks: () => null,
 }

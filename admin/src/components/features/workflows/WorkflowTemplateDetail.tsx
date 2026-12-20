@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type {
   WorkflowInstallationRecord,
   WorkflowTemplateRecord,
 } from '../../../lib/api-client'
+import { useDeleteWorkflowTemplate } from '../../../facades/workflows/hooks'
+import { ConfirmMutationDialog } from '../../shared/ConfirmMutationDialog'
 import { EmptyState } from '../../shared/EmptyState'
 import { Row, RowList } from '../../shared/RowList'
 import { Icon, type IconName } from '../../primitives/icons'
@@ -26,6 +29,7 @@ type WorkflowTemplateDetailProps = {
   canEdit: boolean
   installations: WorkflowInstallationRecord[]
   isInstalling: boolean
+  onDeleted?: () => void
   onInstall: () => void
   onEdit: () => void
   onSelectInstallation: (installationId: string) => void
@@ -46,6 +50,7 @@ export const WorkflowTemplateDetail = ({
   canEdit,
   installations,
   isInstalling,
+  onDeleted,
   onInstall,
   onEdit,
   onSelectInstallation,
@@ -53,26 +58,30 @@ export const WorkflowTemplateDetail = ({
   template,
 }: WorkflowTemplateDetailProps) => {
   const { t } = useTranslation('workflows')
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const deleteWorkflowTemplate = useDeleteWorkflowTemplate()
   const steps = template.graph.steps
+  const installationCount = Math.max(
+    installations.length,
+    template.installationSummary?.total ?? 0,
+  )
+  const hasInstallations = installationCount > 0
 
   return (
     <div className="grid max-w-3xl gap-5">
       <div>
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h2 className="truncate text-lg font-semibold text-[var(--tx)]">
-                {template.name}
-              </h2>
-              <Pill tone={installations.length > 0 ? 'accent' : 'muted'}>
-                {installations.length > 0 ? t('installed') : t('draft')}
+            <div className="flex flex-wrap items-center gap-2">
+              <Pill tone={hasInstallations ? 'accent' : 'muted'}>
+                {hasInstallations ? t('installed') : t('draft')}
               </Pill>
-            </div>
-            <div className="mt-0.5 text-xs text-[color:var(--tx3)]">
-              {t('templateSummary', { version: template.version, count: steps.length, date: formatRelativeTime(template.updatedAt) ?? formatTimestamp(template.updatedAt) })}
+              <span className="text-xs text-[color:var(--tx3)]">
+                {t('templateSummary', { version: template.version, count: steps.length, date: formatRelativeTime(template.updatedAt) ?? formatTimestamp(template.updatedAt) })}
+              </span>
             </div>
           </div>
-          <div className="flex flex-shrink-0 items-center gap-2">
+          <div className="flex flex-shrink-0 flex-wrap items-center justify-end gap-2">
             <button
               className="admin-button admin-button-primary"
               disabled={isInstalling}
@@ -96,6 +105,16 @@ export const WorkflowTemplateDetail = ({
               type="button"
             >
               {t('export')}
+            </button>
+            <button
+              className="admin-button admin-button-danger"
+              data-testid="workflow-template-delete"
+              disabled={hasInstallations || deleteWorkflowTemplate.isPending}
+              onClick={() => setConfirmDelete(true)}
+              title={hasInstallations ? t('deleteInstalledDisabled') : undefined}
+              type="button"
+            >
+              {t('delete')}
             </button>
           </div>
         </div>
@@ -171,6 +190,21 @@ export const WorkflowTemplateDetail = ({
           </RowList>
         )}
       </section>
+
+      <ConfirmMutationDialog
+        body={t('deleteWorkflowBody')}
+        cancelLabel={t('cancel')}
+        confirmLabel={t('delete')}
+        destructive
+        errorFallback={t('deleteWorkflowError')}
+        mutation={deleteWorkflowTemplate}
+        onClose={() => setConfirmDelete(false)}
+        onSuccess={onDeleted}
+        open={confirmDelete}
+        pendingLabel={t('deleting')}
+        title={t('deleteWorkflowQuestion', { name: template.name })}
+        variables={confirmDelete ? template.id : null}
+      />
     </div>
   )
 }

@@ -374,6 +374,7 @@ export const AuditActionSchema = z.enum([
   'push.credential.tested',
   'workflow.template.created',
   'workflow.template.updated',
+  'workflow.template.deleted',
   'workflow.installation.installed',
   'workflow.installation.updated',
   'workflow.run.started',

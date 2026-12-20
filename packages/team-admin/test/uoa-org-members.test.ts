@@ -271,3 +271,61 @@ test('the org-scoped subject assertion requires the session org, not a team', as
     )
   })
 })
+
+test('listTeamMembers and listOrganisationMembers exclude guests from total and editable role options', async () => {
+  await withUoaEnv(async () => {
+    const teamCalls: StubCall[] = []
+    const teamPage = await listTeamMembers(
+      { externalOrgId, externalTeamId: 'team_design' },
+      { status: 'ACTIVE' },
+      deps(teamCalls, () => json({
+        data: [
+          { subject: 'usr_owner', identity: { displayName: 'Ondra Rafaj' }, teamRole: 'admin', status: 'ACTIVE' },
+          { subject: 'usr_member', identity: { displayName: 'QA Support Member' }, teamRole: 'member', status: 'ACTIVE' },
+          { subject: 'usr_guest', identity: { displayName: 'QA Sales Guest' }, teamRole: 'guest', status: 'ACTIVE' },
+        ],
+        total: 3,
+        meta: { hasMore: false, nextCursor: null, prevCursor: null },
+        permissions: {
+          addMember: true,
+          changeMemberRole: true,
+          removeMember: true,
+          viewMemberEmail: true,
+          teamRoleOptions: ['admin', 'member', 'guest'],
+        },
+      })),
+    )
+
+    assert.deepEqual(teamPage.items.map((member) => member.uoaSub), ['usr_owner', 'usr_member'])
+    assert.equal(teamPage.meta.total, 2)
+    assert.deepEqual(teamPage.permissions.teamRoleOptions, ['admin', 'member'])
+
+    const orgCalls: StubCall[] = []
+    const orgPage = await listOrganisationMembers(
+      externalOrgId,
+      { status: 'ACTIVE' },
+      deps(orgCalls, () => json({
+        data: [
+          { subject: 'usr_owner', identity: { displayName: 'Ondra Rafaj' }, role: 'owner', status: 'ACTIVE' },
+          { subject: 'usr_member', identity: { displayName: 'QA Support Member' }, role: 'member', status: 'ACTIVE' },
+          { subject: 'usr_guest', identity: { displayName: 'QA Sales Guest' }, role: 'guest', status: 'ACTIVE' },
+        ],
+        total: 3,
+        meta: { hasMore: false, nextCursor: null, prevCursor: null },
+        permissions: {
+          addMember: true,
+          changeMemberRole: true,
+          removeMember: true,
+          deactivateMember: true,
+          reactivateMember: true,
+          viewMemberEmail: true,
+          orgRoleOptions: ['owner', 'admin', 'member', 'guest'],
+        },
+      })),
+    )
+
+    assert.deepEqual(orgPage.items.map((member) => member.uoaSub), ['usr_owner', 'usr_member'])
+    assert.equal(orgPage.meta.total, 2)
+    assert.deepEqual(orgPage.permissions.orgRoleOptions, ['admin', 'member'])
+  })
+})

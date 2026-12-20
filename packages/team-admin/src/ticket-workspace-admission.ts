@@ -1,7 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
 
-import { listAccessibleProjectIds, type ProjectViewer } from './project-structure.js'
+import { listAccessibleProjectIds, projectMembershipWhere, type ProjectViewer } from './project-structure.js'
 
 /**
  * Which ticket workspaces a person may see in a list, a record read or a title
@@ -84,7 +84,7 @@ export const ticketWorkAccessFor = async (
       organizationId: viewer.organizationId,
       deletedAt: null,
       ...(input.activeOnly ? { archivedAt: null } : {}),
-      members: { some: { userId: viewer.userId } },
+      ...projectMembershipWhere(viewer),
       AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
     select: { id: true },

@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
   CreateTeamInvitationBodySchema,
+  isUoaGuestRole,
   type AuditAction,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -71,9 +72,10 @@ const NOT_IN_TEAM_MESSAGE =
   'This person has no UnlikeOtherAI avatar in this team'
 
 // UOA validates this against the configured, live team-role vocabulary. The
-// roster's `teamRoleOptions` intentionally excludes ownership.
+// roster's `teamRoleOptions` intentionally excludes ownership and project guests
+// (a full member is never turned into a guest; remove them and invite again).
 const TeamRoleBodySchema = z.object({
-  role: z.string().trim().min(1).max(100).refine((role) => role !== 'owner'),
+  role: z.string().trim().min(1).max(100).refine((role) => role !== 'owner' && !isUoaGuestRole(role)),
 })
 
 

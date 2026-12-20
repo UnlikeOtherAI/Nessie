@@ -55,6 +55,9 @@ const refusalCopy = (error: ApiClientError | AuthSessionApiError, fallback: stri
   if (error instanceof ApiClientError) {
     const bindingCopy = bindingRefusalCopy(error)
     if (bindingCopy) return bindingCopy
+    if (error.code === 'GUEST_INVITATION_NOT_CREATED' && error.status === 409) {
+      return formCopy('guestAlreadyInTeam')
+    }
   }
   if (error.status === 401) return formCopy('signInAgain')
   if (error.status === 403) return formCopy('forbidden')

@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import { changeMemberSupervisionInTransaction } from './member-supervision-change.js'
-import type { UoaRosterDeps, UoaRosterTeam } from './uoa-org-request.js'
+import { UoaRosterUnavailableError, type UoaRosterDeps, type UoaRosterTeam } from './uoa-org-request.js'
 import { readTeamInvitation } from './uoa-org-roster-invitations.js'
 
 /**
@@ -142,7 +142,10 @@ export const applySupervisedInvitationInTransaction = async (
 }
 
 /** Invitations UOA will never let anybody accept again: their markers are dropped. */
-const FINISHED_WITHOUT_ACCEPTANCE = new Set(['declined', 'revoked', 'replaced', 'expired'])
+const FINISHED_WITHOUT_ACCEPTANCE = new Set(['declined', 'revoked', 'replaced', 'expired', 'denied', 'cancelled', 'canceled'])
+
+/** Invitations still open in UOA: keep the marker until somebody accepts or finishes it. */
+const STILL_OPEN_STATUSES = new Set(['pending', 'awaiting_approval', 'approved', 'sent'])
 
 /**
  * At a person's entry to a team (sign-in or team switch): find whether they
@@ -168,11 +171,26 @@ export const applySupervisedInvitationsOnEntry = async (
   let accepted: string | null = null
   for (const inviteId of candidates) {
     const invitation = await readTeamInvitation(input.uoaTeam, inviteId, deps)
-    if (!invitation || (invitation.status && FINISHED_WITHOUT_ACCEPTANCE.has(invitation.status))) {
+    if (!invitation) {
       finished.push(inviteId)
       continue
     }
-    if (invitation.status === 'accepted' && invitation.acceptedUoaSub === input.uoaSub) accepted = inviteId
+    const status = invitation.status?.toLowerCase()
+    if (status && FINISHED_WITHOUT_ACCEPTANCE.has(status)) {
+      finished.push(inviteId)
+      continue
+    }
+    if (status === 'accepted') {
+      if (!invitation.acceptedUoaSub) {
+        throw new UoaRosterUnavailableError('[uoa] accepted team invitation is missing the accepting subject')
+      }
+      if (invitation.acceptedUoaSub === input.uoaSub) accepted = inviteId
+      continue
+    }
+    if (status && STILL_OPEN_STATUSES.has(status)) {
+      continue
+    }
+    throw new UoaRosterUnavailableError('[uoa] team invitation returned an unrecognized status')
   }
   if (!accepted && finished.length === 0) return { applied: null }
   const applied = await prisma.$transaction(async (tx) => {

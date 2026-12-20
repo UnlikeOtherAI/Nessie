@@ -29,7 +29,11 @@ const { ApiClientProvider } = await import('../src/providers/ApiClientProvider.j
 const { LocalBackProvider } = await import('../src/navigation/LocalBackContext.js')
 const { ShellStateProvider } = await import('../src/providers/ShellStateContext.js')
 const { PhoneNavigationProvider } = await import('../src/layouts/admin-shell/PhoneNavigationProvider.js')
+const { PhoneNavigationViewport } = await import('../src/layouts/admin-shell/PhoneNavigationViewport.js')
+const { AdminContentFrameProvider } = await import('../src/components/shared/AdminContentFrame.js')
+const { adminContentFrame } = await import('../src/layouts/admin-shell/admin-content-frame.js')
 const { SuperAdminGate, isSuperAdminSession } = await import('../src/components/shared/SuperAdminGate.js')
+const { SuperAdminRoute } = await import('../src/components/shared/SuperAdminRoute.js')
 const { OpsHealthPage } = await import('../src/pages/OpsHealthPage.js')
 
 // The production Vite transform injects the JSX runtime. Node's lightweight
@@ -134,4 +138,72 @@ test('OpsHealthPage renders its header before the refusal, with exactly one h1 (
   assert.equal(markup.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1, even on the refusal branch')
   assert.match(markup, /<h1[^>]*>System health<\/h1>/)
   assert.match(markup, /Instance super-admin access required/)
+})
+
+test('SuperAdminRoute on /admin/advanced/health renders once with the System health heading even when cold-start seeded', () => {
+  const renderProtected = () => createElement(
+    SuperAdminRoute,
+    null,
+    createElement('p', null, 'protected content'),
+  )
+  const markup = withLocalStorage(() => renderToStaticMarkup(
+    createElement(
+      QueryClientProvider,
+      { client: new QueryClient() },
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/admin/advanced/health'] },
+        createElement(
+          AuthSessionProvider,
+          null,
+          createElement(
+            ApiClientProvider,
+            null,
+            createElement(
+              LocalBackProvider,
+              null,
+              createElement(
+                AdminContentFrameProvider,
+                { value: adminContentFrame },
+                createElement(
+                  ShellStateProvider,
+                  { value: shellStateValue },
+                  createElement(
+                    PhoneNavigationProvider,
+                    null,
+                    createElement(
+                      PhoneNavigationViewport,
+                      {
+                        layout: 'split',
+                        pathname: '/admin/advanced/health',
+                        seed: () => renderProtected(),
+                      },
+                      renderProtected(),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ))
+  assert.equal(
+    markup.match(/Instance super-admin access required/g)?.length,
+    1,
+    'seeded ancestor underlay must not render a second refusal message',
+  )
+  assert.equal(markup.match(/<h1[\s>]/g)?.length, 1, 'exactly one h1 across viewport layers')
+  assert.match(markup, /<h1[^>]*>System health<\/h1>/)
+  assert.doesNotMatch(markup, /protected content/)
+})
+
+test('adminContentFrame resolves accurate headings for super-admin routes and nested children', () => {
+  assert.equal(adminContentFrame.itemTitleKey('/admin/advanced/health'), 'adminNav.adminNavigation.items.systemHealth')
+  assert.equal(adminContentFrame.itemTitleKey('/admin/advanced/super-users'), 'adminNav.adminNavigation.items.superUsers')
+  assert.equal(
+    adminContentFrame.itemTitleKey('/admin/advanced/agent-templates/researcher'),
+    'adminNav.adminNavigation.items.agentTemplates',
+  )
 })

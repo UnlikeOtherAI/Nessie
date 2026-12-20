@@ -27,6 +27,15 @@ export const parseStoredTicketDestination = (value: unknown): TicketDestination 
 }
 
 /**
+ * Projects the viewer can create tickets in: active projects where
+ * `viewerCanWrite` is not explicitly false (an older API build that omits the
+ * field falls back to active projects).
+ */
+export const writableTicketProjects = <T extends { archivedAt?: string | null; viewerCanWrite?: boolean }>(
+  projects: readonly T[],
+): T[] => projects.filter((project) => project.viewerCanWrite !== false && !project.archivedAt)
+
+/**
  * The project the dialog starts on: the remembered one while the person can
  * still create tickets in it, otherwise the first project they can. Null only
  * when they have none — and then the Create menu offers no Ticket row at all.

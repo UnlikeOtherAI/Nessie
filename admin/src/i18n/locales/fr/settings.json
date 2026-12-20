@@ -1300,6 +1300,7 @@
     },
     "roles": {
       "admin": "Admin",
+      "guest": "Invité",
       "member": "Membre",
       "owner": "Propriétaire",
       "viewer": "Lecteur"

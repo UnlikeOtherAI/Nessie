@@ -163,6 +163,7 @@ export const useChannelMessageSurface = ({
       ? firstMessage.draftKey : channelComposerDraftKey(inConversation ? threadId : activeChannel?.id),
     ...(firstMessage ? { deliver: firstMessage.deliver } : {}),
     getSendExtras: () => ({ ...kelpieComposer.getSendExtras(), ...(wireframeContext ? { wireframeContext } : {}) }),
+    loadedMessages: threadMessagesArePlaceholder ? undefined : threadMessages,
   })
   const chatDrop = useFileDrop(
     composer.attachments.addFiles,

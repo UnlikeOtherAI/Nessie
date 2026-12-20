@@ -10,6 +10,7 @@
     "agentBindingDifferentTeam": "Cet agent ne peut être ajouté qu’aux canaux de sa propre équipe.",
     "agentBindingReadOnlyChannel": "Ce canal accepte uniquement les messages des administrateurs et ne peut pas inclure d’agents.",
     "channelReadOnly": "Seuls les administrateurs peuvent publier dans ce canal.",
+    "guestAlreadyInTeam": "Cette personne fait déjà partie de cette équipe. Ajoutez-la plutôt au projet depuis ses paramètres Personnes.",
     "accessUnavailable": "Votre accès n’a pas pu être vérifié pour le moment. Réessayez dans un instant.",
     "serviceUnavailable": "Le service est temporairement indisponible. Réessayez dans un instant."
   },

@@ -104,7 +104,9 @@ export const CrmRecordDetail = ({ below, kind }: {
       objectId: detail.schema.objectId } : null,
   })
   const isPerson = Boolean(detail && !detail.record.deletedAt && (kind === 'contacts' || role === 'person'))
-  const panels: { value: string; label?: string; roles?: ClientRelationRole[] }[] = [
+  const personObjectId = catalog.data?.mapping?.objects.person
+    ?? catalog.data?.objects.find(object => object.key === 'person' || object.key === 'contacts')?.id
+  const panels: { value: string; label?: string; roles?: ClientRelationRole[]; targetObjectIds?: string[] }[] = [
     ...(isPerson ? [{ value: 'overview', label: t('personJournal.overview') },
       { value: 'timeline', label: t('personJournal.timeline') }] : []),
     { value: 'details' }, { value: 'tasks', label: t(isPerson ? 'personJournal.followUps' : 'tasks.nextSteps') }]
@@ -113,12 +115,12 @@ export const CrmRecordDetail = ({ below, kind }: {
     panels.push(
       { value: 'structure', roles: ['legal_parent'] },
       { value: 'locations', roles: ['owned_by', 'operated_by'] },
-      { value: 'people', roles: ['affiliation_business'] },
+      { value: 'people', roles: ['affiliation_business'], ...(personObjectId ? { targetObjectIds: [personObjectId] } : {}) },
     )
   if (role === 'location')
     panels.push(
       { value: 'structure', roles: ['physical_parent', 'owned_by', 'operated_by'] },
-      { value: 'people', roles: ['affiliation_location'] },
+      { value: 'people', roles: ['affiliation_location'], ...(personObjectId ? { targetObjectIds: [personObjectId] } : {}) },
     )
   if (role === 'person' && catalog.data?.mapping?.objects.affiliation) panels.push({ value: 'affiliations', roles: ['affiliation_person'] })
   if (financeSection.enabled && scope && scope.teamId === financeSection.teamId && scope.provider === 'deepcrm'
@@ -284,6 +286,7 @@ export const CrmRecordDetail = ({ below, kind }: {
                               schema={detail.schema}
                               record={detail.record}
                               relationRoles={section.roles}
+                              targetObjectIds={section.targetObjectIds}
                             />
                           ) : (
                             <QueryState

@@ -102,7 +102,7 @@ export type TokenKeyDecision = {
   action: TokenKeyAction
   /** The key must not reach the input (Enter would submit the form, `,` would type). */
   preventDefault: boolean
-  /** The key must not reach the dialog (Escape that closed the popover). */
+  /** The key must not bubble to enclosing form/dialog handlers (Enter, Escape closing the popover). */
   stopPropagation: boolean
 }
 
@@ -126,12 +126,12 @@ const activate = (row: TokenInputRow | undefined): TokenKeyAction => {
 
 const commit = (state: TokenKeyState): TokenKeyDecision => {
   const active = state.activeIndex === null ? undefined : state.rows[state.activeIndex]
-  if (active) return decide(activate(active), true)
+  if (active) return decide(activate(active), true, true)
   const exact = exactOptionMatch(state.options, state.query)
-  if (exact) return decide(exact.disabled ? { type: 'none' } : { type: 'add', id: exact.id }, true)
+  if (exact) return decide(exact.disabled ? { type: 'none' } : { type: 'add', id: exact.id }, true, true)
   const text = state.query.trim()
-  if (text !== '' && state.canCreate) return decide({ type: 'create', text }, true)
-  return decide({ type: 'none' }, true)
+  if (text !== '' && state.canCreate) return decide({ type: 'create', text }, true, true)
+  return decide({ type: 'none' }, true, true)
 }
 
 export const decideTokenKey = (key: string, state: TokenKeyState): TokenKeyDecision => {

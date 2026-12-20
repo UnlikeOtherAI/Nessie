@@ -71,7 +71,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const visibilityFact = intake ? 'intake.scope' : sentry ? 'visibility.sentryFact'
     : trigger.visibility === 'private' ? 'visibility.privateFact' : teamFact
   const agent = registry.agentsById.get(trigger.agentId ?? '')
-  const agentName = agent ? agentDisplayName(agent, agentText) : ''
+  const agentName = agent ? agentDisplayName(agent, agentText) : trigger.agentName ?? ''
   const privateReplies = !email?.legacy && email?.replyBehavior === 'automatic'
     && agent?.agentKind === 'personal_assistant'
   // A ticket, document or internal event trigger's facts say when it acts; it has no schedule.

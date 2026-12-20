@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isAdminRole, type MemberRosterPermissions, type TeamMemberRecord } from '@nessie/schemas'
+import { isAdminRole, isUoaGuestRole, type MemberRosterPermissions, type TeamMemberRecord } from '@nessie/schemas'
+import i18n from '../../../i18n/i18n'
 
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { OwnershipTransferDialog } from '../people/OwnershipTransferDialog'
@@ -28,6 +29,7 @@ import { Notice } from '../../primitives/Notice'
 import { SupervisionPanel } from '../supervision/SupervisionPanel'
 import { SectionAccessMatrix } from './SectionAccessMatrix'
 import { MemberAgentRulesPanels } from '../member-rules/MemberAgentRulesPanels'
+import { memberDetailsCapabilities } from './member-details-capabilities'
 
 type MemberDetailsDialogProps = {
   member: TeamMemberRecord | null
@@ -90,9 +92,11 @@ export const MemberDetailsDialog = ({
   )
   const organizationRoleOptions = permissions?.orgRoleOptions
   const roleOptions = useMemo(() => {
-    const options = scope === 'team'
+    const rawOptions = scope === 'team'
       ? permissions?.teamRoleOptions ?? []
       : organizationRoleOptions ?? []
+    // A full member is never turned into a guest (docs/standards/project-guests.md).
+    const options = rawOptions.filter((option) => !isUoaGuestRole(option))
     const currentRole = scope === 'team' ? member?.teamRole : member?.orgRole
     return scope === 'team' && currentRole && !options.includes(currentRole)
       ? [currentRole, ...options]
@@ -103,10 +107,13 @@ export const MemberDetailsDialog = ({
     ? `${member.uoaSub}:${scope}`
     : null
   // Ownership moves through UOA's separate transfer workflow. A member's
-  // current owner role is therefore information, never an editable option.
-  const canChangeRole = permissions?.changeMemberRole === true
-    && (scope === 'team' || member?.orgRole !== 'owner')
-    && roleOptions.length > 0
+  // current owner role is therefore information, never an editable option, and
+  // an owner cannot be removed or deactivated from a team roster.
+  const { isOwner, canChangeRole, canRemove, canToggleActivation } = memberDetailsCapabilities({
+    member,
+    permissions,
+    roleOptionsLength: roleOptions.length,
+  })
   const canChangeTeams = !teamAccess.isError && teamAccess.data?.data.permissions.changeTeamAccess === true
   // A membership change waits for its answer; a setting being saved does not hold the dialog open.
   const busy = removeMutation.isPending || activationMutation.isPending
@@ -190,7 +197,7 @@ export const MemberDetailsDialog = ({
       title={name}
     >
       <div className="space-y-4">
-        {scope === 'team' || member?.orgRole !== 'owner' ? (
+        {!isOwner ? (
           <div className="space-y-2">
             <label className="block text-sm font-medium text-[color:var(--tx)]" htmlFor="member-role">
               {t(scope === 'team' ? 'members.details.role' : 'members.details.organizationRole')}
@@ -201,7 +208,11 @@ export const MemberDetailsDialog = ({
               onChange={(event) => chooseRole(event.target.value)}
               value={role}
             >
-              {roleOptions.map((option) => <option key={option} value={option}>{t(`members.roles.${option}`)}</option>)}
+              {roleOptions.map((option) => {
+                const roleKey = `members.roles.${option}`
+                const label = i18n.exists(roleKey, { ns: 'settings' }) ? t(roleKey) : option
+                return <option key={option} value={option}>{label}</option>
+              })}
             </Select>
             {!canChangeRole ? (
               <p className="text-xs text-[color:var(--tx3)]">
@@ -279,15 +290,15 @@ export const MemberDetailsDialog = ({
 
         <SaveStatus error={saveError} onRetry={autosave.retry} state={autosave.state} />
         <FormError>{error}</FormError>
-        {scope === 'team' ? (
+        {scope === 'team' && (canRemove || canToggleActivation) ? (
           <div className="flex flex-wrap gap-2">
-            {permissions?.removeMember === true ? (
+            {canRemove ? (
               <button className="admin-button admin-button-danger" disabled={busy}
                 onClick={() => { setError(null); setAction('remove') }} type="button">
                 {t('members.details.removeFromTeam')}
               </button>
             ) : null}
-            {member?.orgRole !== 'owner' && (member?.status === 'DEACTIVATED' ? permissions?.reactivateMember : permissions?.deactivateMember) === true ? (
+            {canToggleActivation ? (
               <button className="admin-button admin-button-secondary" disabled={busy}
                 onClick={() => { setError(null); setAction(member?.status === 'DEACTIVATED' ? 'reactivate' : 'deactivate') }}
                 type="button">

@@ -50,9 +50,10 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   } })
   await prisma.channelMember.createMany({ data: [room.id, dm.id].flatMap((channelId) =>
     [author.id, peer.id].map((userId) => ({ channelId, userId }))) })
-  const [thread, privateThread] = await Promise.all([
+  const [thread, privateThread, dmDefaultThread] = await Promise.all([
     prisma.thread.create({ data: { channelId: room.id, agentId: agent.id, startedByUserId: author.id } }),
     prisma.thread.create({ data: { channelId: dm.id, agentId: agent.id, startedByUserId: author.id } }),
+    prisma.thread.create({ data: { channelId: dm.id, title: 'General' } }),
   ])
   const [run, privateRun] = await Promise.all([thread.id, privateThread.id].map((threadId) =>
     prisma.run.create({ data: { agentId: agent.id, threadId, status: 'completed' } })))
@@ -60,7 +61,7 @@ dbTest('conversation reminders stay in their team, author and originating run', 
     await prisma.agentReminder.deleteMany({ where: { agentId: agent.id } })
     await prisma.runBasisScope.deleteMany({ where: { runId: { in: [run.id, privateRun.id] } } })
     await prisma.run.deleteMany({ where: { id: { in: [run.id, privateRun.id] } } })
-    await prisma.thread.deleteMany({ where: { id: { in: [thread.id, privateThread.id] } } })
+    await prisma.thread.deleteMany({ where: { id: { in: [thread.id, privateThread.id, dmDefaultThread.id] } } })
     await prisma.channel.deleteMany({ where: { id: { in: [room.id, dm.id] } } })
     await prisma.agent.delete({ where: { id: agent.id } })
     await prisma.teamMember.deleteMany({ where: { teamId: team.id } })
@@ -95,6 +96,12 @@ dbTest('conversation reminders stay in their team, author and originating run', 
   assert.equal(await listPendingConversationReminders(prisma, { ...scope, threadId: privateThread.id, userId: peer.id }), null)
   assert.deepEqual((await listPendingConversationReminders(prisma,
     { ...scope, threadId: privateThread.id }))?.reminders.map((row) => row.id), [privateReminder.id])
+  // A DM's default General thread (`startedByUserId: null`, created by `ensureDefaultThread`)
+  // is readable by live DM participants without 404, while outsiders stay denied.
+  assert.deepEqual(await listPendingConversationReminders(prisma, { ...scope, threadId: dmDefaultThread.id }),
+    { reminders: [], nextCursor: null })
+  assert.equal(await listPendingConversationReminders(prisma,
+    { ...scope, threadId: dmDefaultThread.id, userId: outsider.id }), null)
 
   assert.equal(await cancelPendingConversationReminder(prisma,
     { ...scope, reminderId: current.id }), 'cancelled')

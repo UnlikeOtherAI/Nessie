@@ -33,6 +33,7 @@ const AgentSubAgentsTab = lazyDoorway(() => import('./AgentSubAgentsTab').then((
 const AgentTodosTab = lazyDoorway(() => import('../todos/AgentTodosTab').then((m) => m.AgentTodosTab))
 
 const tabFallback = <PageBody><Skeleton variant="detail" /></PageBody>
+const AGENT_TAB_OWNED_PARAMS = ['memoryScope'] as const
 import {
   agentAdvancedSurfaces,
   agentPageAssistantContext,
@@ -72,7 +73,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   const tabs = useMemo(() => agentPageTabs(agent, hasManagedSources), [agent, hasManagedSources])
   // `?tab=` names a tab of the strip or a surface Advanced opens; anything else reads as About.
   const views = useMemo(() => agentPageViews(agent, hasManagedSources), [agent, hasManagedSources])
-  const [view, selectView] = useTabParam('tab', views, 'about')
+  const [view, selectView] = useTabParam('tab', views, 'about', { clears: AGENT_TAB_OWNED_PARAMS })
   const modelOnly = builtIn || !canEdit
   const core = documents?.data?.core
   const form = useAgentConfigForm({ agent, coreDocuments, modelOnly, funding, instructionsReadable,

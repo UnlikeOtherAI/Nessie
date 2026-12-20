@@ -1300,6 +1300,7 @@
     },
     "roles": {
       "admin": "Správce",
+      "guest": "Host",
       "member": "Člen",
       "owner": "Vlastník",
       "viewer": "Čtenář"

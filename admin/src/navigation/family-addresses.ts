@@ -47,7 +47,7 @@ export const familyAddressOf = ({ pathname, search = '' }: Address): string | nu
       + `/replies/${encodeURIComponent(rootId)}${search}`
   }
   const channel = /^\/channels\/([^/]+)$/.exec(path)
-  if (channel && channel[1] !== 'new') {
+  if (channel && channel[1] !== 'new' && channel[1] !== 'threads') {
     const channelId = segment(channel[1]!)
     return channelId ? `${familyConversationPath(channelId)}${search}` : null
   }

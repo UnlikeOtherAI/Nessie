@@ -171,11 +171,23 @@ export const useDeleteChannel = () =>
 export const useJoinChannel = () => {
   const currentUserId = useOptionalAuthSession()?.me?.user.id
   return useApiMutation<ChannelRecord, { channelId: string }>({
-    invalidate: [channelKeys.all],
     mutationFn: (api, input) => api.post(`/api/v1/messaging/channels/${input.channelId}/join`, undefined, undefined, ChannelRecordSchema),
-    onSuccess: (channel, _vars, { queryClient }) => {
+    onSuccess: async (channel, _vars, { queryClient }) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: channelKeys.all }),
+        queryClient.cancelQueries({ queryKey: channelKeys.detail(channel.id) }),
+      ])
+      queryClient.setQueryData<ChannelRecord[]>(
+        channelKeys.all,
+        (current) => upsertChannel(current, channel),
+      )
       cacheDirectoryChannel(queryClient, channel.id, channel)
       recordCurrentUserChannelMembership(queryClient, currentUserId, channel.id)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: channelKeys.all }),
+        queryClient.invalidateQueries({ queryKey: channelKeys.detail(channel.id) }),
+        queryClient.invalidateQueries({ queryKey: channelKeys.locked }),
+      ])
     },
   })
 }

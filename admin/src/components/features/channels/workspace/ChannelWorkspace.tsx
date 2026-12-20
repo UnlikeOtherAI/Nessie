@@ -40,15 +40,27 @@ import { useChannelMessageSurface } from './useChannelMessageSurface'
 import { useConversationDetails } from './useConversationDetails'
 import { useAgentSessionHome } from './useAgentSessionHome'
 import { useChannelWorkspaceScope, type ChannelWorkspaceScope } from './useChannelWorkspaceScope'
+import { hasNoRoomToShow } from './workspace-room'
 
 type WorkspaceProps = { onRouteBack: () => void; scope?: ChannelWorkspaceScope }
 export const ChannelWorkspace = (props: WorkspaceProps) => {
   const { t } = useTranslation('channels')
-  const { data: channels = [], isPending: channelsPending } = useChannels()
+  const { t: tShell } = useTranslation('shell')
+  const channelsQuery = useChannels()
+  const { data: channels = [], isPending: channelsPending } = channelsQuery
   const route = useChannelWorkspaceScope(channels, props.scope)
   const posting = useThreadPosting(route, props.scope)
   if (route.lockedChannel && !route.isComposeRoute) {
     return <PrivateChannelDoor key={route.lockedChannel.id} entry={route.lockedChannel} />
+  }
+  // A bare `/channels` selects the first channel. With none to select there is
+  // no room to draw: the list's own loading, failure or emptiness stands in,
+  // never a header, tabs and composer prompt for a channel that does not exist.
+  if (hasNoRoomToShow({ activeChannel: route.activeChannel, channelId: route.channelId,
+    hasScope: Boolean(props.scope), isComposeRoute: route.isComposeRoute })) {
+    return <QueryState query={channelsQuery} loadingLabel={t('messageFeed.loading')}
+      errorLabel={t('channels.listLoadFailed')} isEmpty={!channelsPending && channels.length === 0}
+      emptyLabel={tShell('projects.noChannels')}>{() => null}</QueryState>
   }
   if (route.channelId && !route.activeChannel && !route.isComposeRoute) {
     return <QueryState query={route.direct} loadingLabel={t('messageFeed.loading')}

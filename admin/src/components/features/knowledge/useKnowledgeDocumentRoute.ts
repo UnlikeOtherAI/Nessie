@@ -10,6 +10,7 @@ import {
   readKnowledgeDocumentPath,
 } from '../../../navigation/knowledge-document-path'
 import type { KnowledgeNavigation } from './useKnowledgeNavigation'
+import { cleanKnowledgeDocumentSearch } from './knowledge-document-search'
 
 /** The Finder and the router share one drill path, including its open document. */
 export const useKnowledgeDocumentRoute = (
@@ -32,23 +33,33 @@ export const useKnowledgeDocumentRoute = (
     const space = spaceId ?? current.navigation.selectedSpaceId
     if (!space) return
     // Agent detail embeds keep their own tab; the full Docs surface owns URLs.
-    if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) return
+    // Still strip stale wireframe query params when closing or deleting an open wireframe.
+    if (!/^\/(knowledge-base|projects\/[^/]+\/docs)(\/|$)/.test(current.location.pathname)) {
+      const currentSearch = new URLSearchParams(current.location.search)
+      const wfPackage = currentSearch.get('wfPackage')
+      const nextPageId = path.at(-1)
+      if ((wfPackage && wfPackage !== nextPageId) || (currentSearch.has('wfFile') && !nextPageId)) {
+        const query = cleanKnowledgeDocumentSearch(current.location.search, wfPackage ?? undefined, nextPageId)
+        void current.navigate(
+          { pathname: current.location.pathname, search: query ? `?${query}` : '' },
+          { replace: true },
+        )
+      }
+      return
+    }
     const ownerPath = current.location.pathname.startsWith('/knowledge-base/agents/')
       && current.navigation.selectedSpaceId !== space ? '/knowledge-base' : current.location.pathname
     const pathname = current.sharedItem && !spaceId && path.length === 0
       ? '/knowledge-base/shared-with-me' : knowledgeDocumentPath(ownerPath, space, path)
-    const search = new URLSearchParams(current.location.search)
-    for (const key of ['pageId', 'spaceId', 'folder']) search.delete(key)
     const currentPath = readKnowledgeDocumentPath(current.location.pathname)
-    if (currentPath?.at(-1) !== path.at(-1)) search.delete('versionId')
-    const query = search.toString()
+    const query = cleanKnowledgeDocumentSearch(current.location.search, currentPath?.at(-1), path.at(-1))
     if (pathname === current.location.pathname && (query ? `?${query}` : '') === current.location.search) return
     // Finder's staged panes share a registry screen, so route Back cannot infer
     // a folder parent. Closing to an ancestor replaces this detail's entry.
     // A cold document link also has no known predecessor to pop safely.
     const backToAncestor = currentPath && space === current.navigation.selectedSpaceId
       && isKnowledgeAncestorPath(currentPath, path)
-    void current.navigate({ pathname, search: query }, { replace: replace || Boolean(backToAncestor) })
+    void current.navigate({ pathname, search: query ? `?${query}` : '' }, { replace: replace || Boolean(backToAncestor) })
   }, [])
 
   useEffect(() => {

@@ -70,6 +70,35 @@ export const useChannelComposerInvites = (
     }
   }, [bindAgent, channelId, clearInviteError, dismissPendingAgent, pendingInviteMessageIds, t])
 
+  const recordPendingInvites = useCallback(
+    (
+      agents: ReadonlyArray<{ id: string; name: string }>,
+      messageId: string,
+      channel: { label: string; viewerCanManageAgents?: boolean },
+    ) => {
+      if (agents.length === 0) return
+      setPendingAgentInvites((current) => {
+        const seen = new Set(current.map((agent) => agent.id))
+        return [
+          ...current,
+          ...agents
+            .filter((agent) => !seen.has(agent.id))
+            .map((agent) => ({
+              ...agent,
+              channelLabel: channel.label,
+              canBind: channel.viewerCanManageAgents,
+            })),
+        ]
+      })
+      setPendingInviteMessageIds((current) => {
+        const next = { ...current }
+        for (const agent of agents) next[agent.id] ??= messageId
+        return next
+      })
+    },
+    [],
+  )
+
   return {
     dismissPendingAgent,
     inviteErrors,
@@ -77,6 +106,7 @@ export const useChannelComposerInvites = (
     invitingAgentId,
     pendingAgentInvites,
     pendingInviteMessageIds,
+    recordPendingInvites,
     setPendingAgentInvites,
     setPendingInviteMessageIds,
   }

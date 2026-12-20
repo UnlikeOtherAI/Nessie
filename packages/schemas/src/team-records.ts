@@ -185,6 +185,10 @@ export const ProjectRecordSchema = z.object({
   // Optional on the wire so an older API build that omits it still parses.
   // Present for projects read through routes that know the viewer.
   visibility: z.enum(['public', 'protected']).optional(),
+  // Optional on the wire: true when the project mirrors a sign-in provider team.
+  membershipManagedBySso: z.boolean().optional(),
+  // Optional on the wire: true when the viewer may modify this project.
+  viewerCanWrite: z.boolean().optional(),
   memberCount: z.number().int().nonnegative(),
   teamCount: z.number().int().nonnegative().optional(),
   channelCount: z.number().int().nonnegative().optional(),

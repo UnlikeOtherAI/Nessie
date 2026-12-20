@@ -47,12 +47,57 @@ export async function presentEnvironment(prisma: PrismaClient, resolver: SecretR
   return { id: row.id, label, machineId, state, viewerOwns, agents, projects: [] }
 }
 
+const hostFromTransport = (transportConfig: unknown): string | null => {
+  if (!transportConfig || typeof transportConfig !== 'object' || Array.isArray(transportConfig)) return null
+  const url = (transportConfig as { url?: unknown }).url
+  if (typeof url !== 'string' || !url.trim()) return null
+  try {
+    const parsed = new URL(url)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.host || null : null
+  } catch {
+    return null
+  }
+}
+
+export const formatUnregisteredDevEnvironments = (
+  instances: readonly { id: string; accountLabel: string; transportConfig?: unknown }[],
+): DevEnvironmentsResponse['unregistered'] => {
+  const withHost = instances.map(instance => {
+    const host = hostFromTransport(instance.transportConfig)
+    const accountLabel = instance.accountLabel.trim()
+    const base = (accountLabel || (host ? `T3 Code (${host})` : 'T3 Code')).slice(0, 200)
+    return { instanceId: instance.id, host, base }
+  })
+  const baseCounts = new Map<string, number>()
+  for (const item of withHost) baseCounts.set(item.base, (baseCounts.get(item.base) ?? 0) + 1)
+  const refined = withHost.map(item => {
+    const duplicate = (baseCounts.get(item.base) ?? 0) > 1
+    const label = duplicate && item.host && !item.base.includes(item.host)
+      ? `${item.base} (${item.host})`.slice(0, 200)
+      : item.base
+    return { instanceId: item.instanceId, label }
+  })
+  const refinedCounts = new Map<string, number>()
+  for (const item of refined) refinedCounts.set(item.label, (refinedCounts.get(item.label) ?? 0) + 1)
+  const seen = new Map<string, number>()
+  return refined.map(item => {
+    if ((refinedCounts.get(item.label) ?? 0) <= 1) return item
+    const index = (seen.get(item.label) ?? 0) + 1
+    seen.set(item.label, index)
+    const suffix = ` (#${index})`
+    return { instanceId: item.instanceId, label: `${item.label.slice(0, 200 - suffix.length)}${suffix}` }
+  })
+}
+
 export async function devEnvironments(prisma: PrismaClient, resolver: SecretResolver, viewer: DevViewer)
   : Promise<DevEnvironmentsResponse> {
   const rows = await prisma.devEnvironment.findMany({ where: { organizationId: viewer.organizationId,
     teamId: viewer.teamId, instanceId: { not: null } }, orderBy: { id: 'asc' }, take: 200 })
-  const instances = await prisma.mcpServerInstance.findMany({ where: personal(viewer),
-    select: { id: true, accountLabel: true }, orderBy: { id: 'asc' } })
+  const instances = await prisma.mcpServerInstance.findMany({
+    where: { ...personal(viewer), lifecycleState: 'active' },
+    select: { id: true, accountLabel: true, transportConfig: true },
+    orderBy: { id: 'asc' },
+  })
   const registered = new Set((await prisma.devEnvironment.findMany({
     where: { organizationId: viewer.organizationId, teamId: viewer.teamId,
       instanceId: { in: instances.map(x => x.id) } }, select: { instanceId: true },
@@ -62,8 +107,10 @@ export async function devEnvironments(prisma: PrismaClient, resolver: SecretReso
     environments.push(...await Promise.all(rows.slice(index, index + 5).map(row =>
       presentEnvironment(prisma, resolver, row, viewer))))
   }
-  return { environments, unregistered: instances.filter(x => !registered.has(x.id)).slice(0, 50)
-    .map(x => ({ instanceId: x.id, label: x.accountLabel || 'T3 Code' })) }
+  return {
+    environments,
+    unregistered: formatUnregisteredDevEnvironments(instances.filter(x => !registered.has(x.id)).slice(0, 50)),
+  }
 }
 
 type Change = { action: 'create'; instanceId: string; machineId: string | null }

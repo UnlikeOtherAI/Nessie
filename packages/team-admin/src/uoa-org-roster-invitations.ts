@@ -171,12 +171,56 @@ export const reviewTeamInvitation = async (
   )
 }
 
+const unwrapSingleInvitationCandidates = (payload: unknown): Record<string, unknown>[] | null => {
+  const root = asRecord(payload)
+  if (!root) return null
+  if (Array.isArray(root.data)) {
+    const rows = root.data.map(asRecord)
+    return rows.every((row): row is Record<string, unknown> => row !== null) ? rows : null
+  }
+  const wrapped = asRecord(root.data) ?? asRecord(root.invitation)
+  if (wrapped) {
+    const inner = asRecord(wrapped.invitation)
+    return [inner ?? wrapped]
+  }
+  return [root]
+}
+
+const readTeamInvitationFromHistory = async (
+  team: UoaRosterTeam,
+  inviteId: string,
+  deps: UoaRosterDeps,
+): Promise<TeamInvitationRecord | null> => {
+  const payload = await rosterRequest(
+    requireSettings(),
+    `${teamPath(team)}/invitations`,
+    { method: 'GET' },
+    deps,
+  )
+  const envelope = asRecord(payload)
+  const meta = asRecord(envelope?.meta)
+  if (
+    !Array.isArray(envelope?.data)
+    || meta?.hasMore === true
+    || Boolean(meta?.nextCursor)
+    || Boolean(envelope?.next_cursor)
+  ) {
+    throw new UoaRosterUnavailableError('[uoa] the org API returned an unusable team invitation history')
+  }
+  return parseUoaInvitations(envelope).find((invitation) => invitation.inviteId === inviteId) ?? null
+}
+
 /**
  * One invitation by id, as UOA records it: whether it is pending, accepted
  * (and by which subject), declined, revoked, replaced or expired. A read of
  * the invitation's own team; with no subject assertion it is the domain's
  * backend read, which is what a person joining — who manages nothing — needs
  * for the supervised-invitation check (`supervised-invitations.ts`).
+ *
+ * A 200 response that cannot be parsed as the requested invitation throws
+ * `UoaRosterUnavailableError` (fail closed) rather than returning null. A 404
+ * falls back to UOA's complete unpaged team invitation history so a missing
+ * single-item route or archived record cannot silently drop supervision.
  */
 export const readTeamInvitation = async (
   team: UoaRosterTeam,
@@ -192,10 +236,17 @@ export const readTeamInvitation = async (
       deps,
     )
   } catch (error) {
-    if (error instanceof UoaRosterRejectedError && error.statusCode === 404) return null
+    if (error instanceof UoaRosterRejectedError && error.statusCode === 404) {
+      return readTeamInvitationFromHistory(team, inviteId, deps)
+    }
     throw error
   }
-  const record = asRecord(payload)
-  return parseUoaInvitations({ data: record ? [record] : [] })
-    .find((invitation) => invitation.inviteId === inviteId) ?? null
+  const candidates = unwrapSingleInvitationCandidates(payload)
+  const invitation = candidates
+    ? parseUoaInvitations({ data: candidates }).find((entry) => entry.inviteId === inviteId)
+    : undefined
+  if (!invitation) {
+    throw new UoaRosterUnavailableError('[uoa] the org API returned an unusable team invitation record')
+  }
+  return invitation
 }

@@ -48,11 +48,12 @@ export type WorkflowCanvasStructure =
       branchByNodeId: Map<string, WorkflowStepBranch>
       orderedNodes: WorkflowCanvasNode[]
     }
-  | { kind: 'invalid'; error: string }
+  | { kind: 'invalid'; error: string; nodeId?: string }
 
-const structureError = (key: string, name?: string): WorkflowCanvasStructure => ({
+const structureError = (key: string, name?: string, nodeId?: string): WorkflowCanvasStructure => ({
   kind: 'invalid',
   error: i18n.t(`canvasError.${key}`, { ns: 'workflows', ...(name === undefined ? {} : { name }) }),
+  ...(nodeId ? { nodeId } : {}),
 })
 
 export const analyzeWorkflowCanvasStructure = (
@@ -83,29 +84,33 @@ export const analyzeWorkflowCanvasStructure = (
 
   for (const [nodeId, count] of incomingCounts) {
     if (count > 1) {
-      return structureError('mergeNamed', nodeById.get(nodeId)!.label)
+      return structureError('mergeNamed', nodeById.get(nodeId)!.label, nodeId)
     }
   }
   for (const [nodeId, edges] of outgoing) {
     const node = nodeById.get(nodeId)!
     if (node.type !== 'classifier') {
-      if (edges.length > 1) return structureError('fanOutNamed', node.label)
+      if (edges.length > 1) return structureError('fanOutNamed', node.label, nodeId)
       continue
     }
     const ports = new Set(listWorkflowClassifierPorts(node.config).map((port) => port.id))
     const used = new Set<string>()
     for (const edge of edges) {
       if (!edge.fromPort || !ports.has(edge.fromPort)) {
-        return structureError('unknownOutcomeNamed', node.label)
+        return structureError('unknownOutcomeNamed', node.label, nodeId)
       }
-      if (used.has(edge.fromPort)) return structureError('fanOutNamed', node.label)
+      if (used.has(edge.fromPort)) return structureError('fanOutNamed', node.label, nodeId)
       used.add(edge.fromPort)
     }
   }
 
   const startNodes = nodes.filter((node) => (incomingCounts.get(node.id) ?? 0) === 0)
   if (startNodes.length !== 1) {
-    return structureError(startNodes.length === 0 ? 'cycle' : 'disconnected')
+    return structureError(
+      startNodes.length === 0 ? 'cycle' : 'disconnected',
+      undefined,
+      startNodes.length === 0 ? nodes[0]?.id : startNodes[1]?.id,
+    )
   }
 
   // Depth-first, one outcome's whole path before the next: the order the
@@ -137,7 +142,9 @@ export const analyzeWorkflowCanvasStructure = (
   }
 
   if (orderedNodes.length !== nodes.length) {
-    return structureError('disconnected')
+    const visitedIds = new Set(orderedNodes.map((node) => node.id))
+    const unvisited = nodes.find((node) => !visitedIds.has(node.id))
+    return structureError('disconnected', undefined, unvisited?.id)
   }
 
   return { kind: 'tree', branchByNodeId, orderedNodes }

@@ -21,6 +21,7 @@ const capitalised = (value: string, locale: string): string =>
 export const queueDateLabel = (value: string | null, locale: string, now: Date = new Date()): string => {
   if (!value) return ''
   const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
   const days = daysAgo(date, now)
   if (days === 0) return new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(date)
   if (days === 1) {

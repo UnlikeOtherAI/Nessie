@@ -2,7 +2,9 @@
   "channelAccess": {
     "private": "Tento kanál je soukromý",
     "request": "Požádat o přístup",
+    "requesting": "Odesílání žádosti…",
     "pending": "Žádost odeslána",
+    "pendingDescription": "Žádost byla odeslána. Přístup může schválit kdokoli z členů kanálu.",
     "grant": "Udělit přístup",
     "requested": "O přístup do kanálu žádá {{actor}}.",
     "requestOpen": "O přístup do kanálu žádá {{actor}}. Žádost může schválit kdokoli z členů kanálu.",
@@ -40,6 +42,7 @@
     "messageWorkingAgent": "Zpráva pro {{recipient}} — přečte si ji v dalším kroku",
     "messageRoom": "Napište do #{{channel}} nebo zmiňte agenta pomocí @",
     "channelFallback": "kanál",
+    "listLoadFailed": "Kanály se nepodařilo načíst.",
     "scope": "Kanály",
     "openIn": "Otevřít #{{channel}} v {{scope}}",
     "findMatches": "Najít #{{channel}} (počet shod: {{count}})",

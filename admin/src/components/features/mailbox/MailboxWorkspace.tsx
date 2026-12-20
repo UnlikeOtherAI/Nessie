@@ -33,7 +33,6 @@ export type MailboxThreadSummary = Pick<
   | 'awaitingApproval'
   | 'hasBounce'
   | 'id'
-  | 'lastMessageAt'
   | 'messageCount'
   | 'participants'
   | 'snippet'
@@ -46,6 +45,7 @@ export type MailboxThreadSummary = Pick<
   forwarded?: boolean
   /** Connected providers can expose this without changing the row renderer. */
   hasAttachments?: boolean
+  lastMessageAt: string | null
   replied?: boolean
   /** Weight and a dot show it; a word says it to assistive tech and forced colours. */
   unread?: boolean
@@ -165,6 +165,7 @@ export const MailboxThreadList = ({
         const tabStop = selected || (!selectedId && index === 0)
         const unread = Boolean(thread.unread)
         const checked = Boolean(selectedIds?.has(thread.id))
+        const dateLabel = queueDateLabel(thread.lastMessageAt, locale)
         const rowButton = (
           <button
             aria-selected={selected}
@@ -225,13 +226,15 @@ export const MailboxThreadList = ({
                     <Icon name="arrowRight" size="xs" />
                   </span>
                 ) : null}
-                <time
-                  className="ml-auto shrink-0 text-xs text-[color:var(--tx3)]"
-                  dateTime={thread.lastMessageAt}
-                  title={fullDateLabel(thread.lastMessageAt, locale)}
-                >
-                  {queueDateLabel(thread.lastMessageAt, locale)}
-                </time>
+                {thread.lastMessageAt && dateLabel ? (
+                  <time
+                    className="ml-auto shrink-0 text-xs text-[color:var(--tx3)]"
+                    dateTime={thread.lastMessageAt}
+                    title={fullDateLabel(thread.lastMessageAt, locale)}
+                  >
+                    {dateLabel}
+                  </time>
+                ) : null}
               </span>
               <span className="flex min-w-0 items-center gap-1 leading-5">
                 <span

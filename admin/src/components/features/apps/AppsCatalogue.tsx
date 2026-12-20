@@ -5,7 +5,6 @@ import { useDebouncedValue } from '../../../hooks/useDebouncedValue'
 import { appText } from '../../../i18n/apps'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { Button } from '../../primitives/Button'
-import { useAdminContentFrame } from '../../shared/AdminContentFrame'
 import { useCatalogueShelfPageSize } from '../../shared/catalogue/catalogue-grid'
 import { EmptyState } from '../../shared/EmptyState'
 import { AppCard } from './AppCard'
@@ -37,7 +36,6 @@ type AppsCatalogueProps = {
 }
 
 export const AppsCatalogue = ({ onAddCustomApp, query }: AppsCatalogueProps) => {
-  const { SectionLinks } = useAdminContentFrame()
   const { isExpanded, toggleExpanded } = useShelfExpansion()
   const [activeCategory, setActiveCategory] = useState<AppCategory | null>(null)
   const [storedFilter, setStoredFilter] = useState(readStoredAppFilter)
@@ -179,7 +177,6 @@ export const AppsCatalogue = ({ onAddCustomApp, query }: AppsCatalogueProps) => 
           </EmptyState>
         </div>
       )}
-      <SectionLinks pathname="/admin/apps" />
     </div>
   )
 }

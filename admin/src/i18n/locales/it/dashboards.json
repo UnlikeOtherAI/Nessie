@@ -223,5 +223,13 @@
   "other": "Altro",
   "stat_trend": "Andamento nel periodo",
   "change_up": "In aumento del {{change}}",
-  "change_down": "In calo del {{change}}"
+  "change_down": "In calo del {{change}}",
+  "noSourcesTitle": "Nessuna origine dati ancora collegata",
+  "noSourcesBody": "I widget leggono da un’origine dati del team. Chiedi al Progettista di dashboard di crearne una oppure collega prima un’app.",
+  "openDesigner": "Apri Progettista di dashboard",
+  "openAppsAndConnections": "Apri App e connessioni",
+  "rename": {
+    "label": "Rinomina dashboard",
+    "failed": "Impossibile rinominare la dashboard. Riprova."
+  }
 }

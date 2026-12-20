@@ -6,7 +6,9 @@ import type { DashboardWidgetKind } from '@nessie/schemas'
 import { useSidePanelGeometry } from '../../../hooks/useSidePanelGeometry'
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { useDashboard, useDashboardSourceNotes } from '../../../facades/dashboards/hooks'
+import { useDashboard, useDashboardSourceNotes, useRenameDashboard } from '../../../facades/dashboards/hooks'
+import { formErrorMessage } from '../../../facades/forms/form-errors'
+import { useToasts } from '../../../providers/ToastProvider'
 import { SaveStatus } from '../../shared/SaveStatus'
 import { SidePanelShell } from '../../shared/SidePanelShell'
 import { SkeletonBlock } from '../../primitives/Skeleton'
@@ -31,6 +33,8 @@ export const DashboardWorkspacePanel = ({
   const sourceNotes = useDashboardSourceNotes(dashboardId)
   const realtime = useDashboardRealtime(dashboardId)
   const arrangement = useDashboardLayoutAutosave(dashboard.data)
+  const renameDashboard = useRenameDashboard(dashboardId)
+  const { pushToast } = useToasts()
   const { editing } = arrangement
   const widgetKinds = useMemo(
     () => new Map(
@@ -38,6 +42,7 @@ export const DashboardWorkspacePanel = ({
     ),
     [dashboard.data?.widgets],
   )
+  const dashboardData = dashboard.data
   return (
     <SidePanelShell
       ariaLabel={t('workspace')}
@@ -50,7 +55,20 @@ export const DashboardWorkspacePanel = ({
       viewportWidth={geometry.viewportWidth}
     >
       <ScreenHeader
-        role="panel" title={dashboard.data?.title ?? t('dashboard')}
+        role="panel" title={dashboardData?.title ?? t('dashboard')}
+        rename={dashboardData ? {
+          label: t('rename.label'),
+          maxLength: 120,
+          onRename: (title) => renameDashboard.mutate(
+            { title, revision: dashboardData.revision },
+            {
+              onError: (error) => pushToast({
+                body: '',
+                title: formErrorMessage(error, t('rename.failed')),
+              }),
+            },
+          ),
+        } : undefined}
         subtitle={dashboard.data ? t('revision', { revision: dashboard.data.revision, status: realtime }) : undefined}
         subtitleContent={editing ? (
           <SaveStatus

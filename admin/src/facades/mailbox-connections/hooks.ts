@@ -23,6 +23,7 @@ const MAILBOX_AND_ACCOUNTS = [
   mailboxConnectionKeys.list,
   accountKeys.all,
   connectedMailKeys.accounts(),
+  connectedMailKeys.summary(),
 ] as const
 
 export const fetchMailboxConnections = (apiClient: ApiClient): Promise<MailboxConnectionList> =>
@@ -56,6 +57,7 @@ export const useConnectMailbox = () =>
     invalidate: MAILBOX_AND_ACCOUNTS,
     mutationFn: (api, input: ConnectMailboxInput) => api.post<MailboxConnectionRecord>('/api/v1/comms/mailbox-connections', input),
     onError: () => undefined,
+    waitForInvalidation: true,
   })
 
 export type DiscoverMailboxInput = {
@@ -85,6 +87,7 @@ export const useTestMailboxConnection = () =>
         detail: string
         failureCode?: 'CREDENTIAL_REJECTED' | 'INVALID_CERTIFICATE' | 'SERVER_UNAVAILABLE' | 'TEST_FAILED'
       }>(`/api/v1/comms/mailbox-connections/${connectionId}/test`, {}),
+    waitForInvalidation: true,
   })
 
 export const useAdoptClientsMailbox = () =>
@@ -93,6 +96,7 @@ export const useAdoptClientsMailbox = () =>
     mutationFn: (api, connectionId: string) =>
       api.post<MailboxConnectionRecord>(`/api/v1/comms/mailbox-connections/${connectionId}/adopt`, {}),
     onError: () => undefined,
+    waitForInvalidation: true,
   })
 
 export const useEditableMailbox = (connectionId: string) =>
@@ -125,12 +129,14 @@ export const useUpdateMailbox = () =>
       customerCommsKeys.endpoints(),
     ],
     onError: () => undefined,
+    waitForInvalidation: true,
   })
 
 export const useDisconnectMailbox = () =>
   useApiMutation({
     invalidate: MAILBOX_AND_ACCOUNTS,
     mutationFn: (api, connectionId: string) => api.delete<void>(`/api/v1/comms/mailbox-connections/${connectionId}`),
+    waitForInvalidation: true,
   })
 
 export const useSetMailboxAgentAccess = () =>
@@ -141,6 +147,7 @@ export const useSetMailboxAgentAccess = () =>
         agentId: input.agentId,
         allowed: input.allowed,
       }),
+    waitForInvalidation: true,
   })
 
 const transferBase = (gmail?: boolean) => (gmail ? '/api/v1/comms/google' : '/api/v1/comms/mailbox-connections')

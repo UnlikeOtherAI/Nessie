@@ -2,7 +2,9 @@
   "channelAccess": {
     "private": "This is a private channel",
     "request": "Request access",
+    "requesting": "Requesting access…",
     "pending": "Access requested",
+    "pendingDescription": "Your request was sent. Any channel member can grant access.",
     "grant": "Grant access",
     "requested": "{{actor}} requested access to this channel.",
     "requestOpen": "{{actor}} requested access to this channel. Any channel member can grant access.",
@@ -40,6 +42,7 @@
     "messageWorkingAgent": "Message {{recipient}} — it reads this at its next step",
     "messageRoom": "Message #{{channel}} or @mention an agent",
     "channelFallback": "channel",
+    "listLoadFailed": "Could not load channels.",
     "scope": "Channels",
     "openIn": "Open #{{channel}} in {{scope}}",
     "findMatches": "Find #{{channel}} ({{count}} matches)",

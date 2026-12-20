@@ -180,6 +180,17 @@ export const buildChannelsMenuInboxGroup = ({
     unread: entry.unreadCount,
   })
 
+  const directLabelByChannelId = new Map<string, string>()
+  for (const entry of [
+    ...input.sidebarPeople,
+    ...input.sidebarAgentDms,
+    ...input.sidebarGroupDms,
+    ...input.sidebarProductAssistants,
+  ]) {
+    const label = entry.label.trim()
+    if (entry.dmChannelId && label) directLabelByChannelId.set(entry.dmChannelId, label)
+  }
+
   const projectChannelActive = Boolean(
     unread?.projects.some((project) => project.channels.some((ch) => ch.channelId === input.currentChannelId)),
   )
@@ -292,7 +303,10 @@ export const buildChannelsMenuInboxGroup = ({
     }] : []),
     ...(directUnread > 0 && unread ? [{
       children: {
-        items: unread.direct.map((ch) => channelUnreadItem(ch, 'inbox:direct')),
+        items: unread.direct.map((ch) => channelUnreadItem(
+          { ...ch, label: directLabelByChannelId.get(ch.channelId) ?? ch.label },
+          'inbox:direct',
+        )),
         status: 'ready' as const,
       },
       contextAction: {

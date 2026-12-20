@@ -2,6 +2,7 @@ import { NativePhoneChat } from './NativePhoneChat'
 import { isAndroidNativePage, supportsNativeChat } from '../../lib/native-shell'
 import { userDisplayLabel } from '../../lib/user-display-label'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useDismissOnRouteChange } from '../../navigation/useDismissOnRouteChange'
 import { Suspense, useEffect, useRef, useState } from 'react'
 
 import { UserAvatar, useResolvedAvatarUrl } from '../../components/shared/UserAvatar'
@@ -68,6 +69,11 @@ export const UserMenuTrigger = ({
   const news = useNews({ enabled: idle || menuOpen })
   const [newsOpen, setNewsOpen] = useState(false)
   const [debugOpen, setDebugOpen] = useState(false)
+  // These dialogs belong to the screen they were opened over.
+  useDismissOnRouteChange(() => {
+    setNewsOpen(false)
+    setDebugOpen(false)
+  })
   const { focusModeEnabled } = useFocusMode()
   const { language } = useLocalization()
   // Follows a profile-photo change made on the settings page: the relay URL is

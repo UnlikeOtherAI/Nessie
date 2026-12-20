@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import type { ChannelDirectoryEntry } from '@nessie/schemas'
+import type { ChannelDirectoryEntry, ChannelRecord } from '@nessie/schemas'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useMutation } from '../../../providers/useContentMutation'
@@ -21,15 +21,34 @@ export const PrivateChannelDoor = ({ entry }: { entry: LimitedChannel }) => {
   const request = useMutation({
     mutationFn: () => api.post<void>(`/api/v1/messaging/channels/${entry.id}/access-requests`),
     onError: claimError,
-    onSuccess: () => cache.invalidateQueries({ queryKey: channelKeys.detail(entry.id) }),
+    onSuccess: async () => {
+      await cache.cancelQueries({ queryKey: channelKeys.detail(entry.id) })
+      cache.setQueryData<LimitedChannel | ChannelRecord>(
+        channelKeys.detail(entry.id),
+        (current) => current && 'access' in current && current.access === 'limited'
+          ? { ...current, accessRequestState: 'pending' }
+          : { ...entry, accessRequestState: 'pending' },
+      )
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: channelKeys.detail(entry.id) }),
+        cache.invalidateQueries({ queryKey: channelKeys.locked }),
+      ])
+    },
   })
-  const pending = entry.accessRequestState === 'pending'
-  return <section className="flex h-full flex-col items-center justify-center gap-3 p-5">
+  const pending = entry.accessRequestState === 'pending' || request.isSuccess
+  return <section className="flex h-full flex-col items-center justify-center gap-3 p-5 text-center">
     <h1 className="text-lg font-bold">{t('channelAccess.private')}</h1>
     {entry.accessRequestState !== 'archived' && (pending
-      ? <p role="status">{t('channelAccess.pending')}</p>
+      ? <>
+        <button className="admin-button admin-button-secondary" disabled type="button">
+          {t('channelAccess.pending')}
+        </button>
+        <p className="text-sm text-[var(--tx2)]" role="status">{t('channelAccess.pendingDescription')}</p>
+      </>
       : <button className="admin-button admin-button-primary" disabled={request.isPending}
-          onClick={() => request.mutate()} type="button">{t('channelAccess.request')}</button>)}
+          onClick={() => request.mutate()} type="button">
+          {request.isPending ? t('channelAccess.requesting') : t('channelAccess.request')}
+        </button>)}
     <FormError>
       {request.error ? formErrorMessage(request.error, t('forms.actionFailed', { ns: 'common' })) : undefined}
     </FormError>

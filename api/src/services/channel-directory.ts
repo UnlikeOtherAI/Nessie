@@ -7,6 +7,7 @@ import { channelInTeamWhere } from '@nessie/db'
 import { buildLexicalTsQuery, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
 import { resolveCommsActivityRoomAccess } from '@nessie/runtime'
 import { searchAdmittedChannels } from './channel-search.js'
+import { resolveChannelDmDisplayLabels } from './channel-dm-labels.js'
 import {
   parseChannelId,
   parseUserId,
@@ -26,7 +27,6 @@ import {
   teamRosterDeps,
   isGroupDm,
   mapChannelRecord,
-  resolveDmUserId,
   UoaRosterIdentityError,
   type LivePersonDisplayResolver,
   type UoaRosterDeps,
@@ -246,22 +246,6 @@ export const readChannelRoster = async (
   return await materialiseRoster(prisma, viewer, channel.members)
 }
 
-const resolveDmDisplayLabels = async (
-  prisma: PrismaClient, viewer: ChannelDirectoryViewer,
-  channels: readonly Parameters<typeof resolveDmUserId>[0][],
-): Promise<Map<string, string | null>> => {
-  if (!viewer.personDisplays) return new Map()
-  const userIds = [...new Set(channels
-    .map((c) => resolveDmUserId(c, viewer.userId))
-    .filter((id): id is NonNullable<typeof id> => Boolean(id)))]
-  if (userIds.length === 0) return new Map()
-  const people = await viewer.personDisplays.resolve(prisma, {
-    organizationId: viewer.organizationId, teamId: viewer.teamId, userIds,
-    identity: viewer.actorContext?.actionContext.uoaIdentity,
-  })
-  return new Map(people.map((person) => [person.userId, person.displayName?.trim() || null]))
-}
-
 const readTeamLabel = async (prisma: PrismaClient, viewer: ChannelDirectoryViewer,
   team: {name: string | null; externalTeamId: string | null}): Promise<string | null> => {
   const organization = await prisma.organization.findUnique({where:{id:viewer.organizationId},
@@ -315,15 +299,25 @@ export const readChannelForViewer = async (
 
   const viewerIsMember = channel.members.some((member) => member.userId === viewer.userId)
   const full = async (): Promise<ChannelDirectoryEntry> => {
-    const dmUserId = resolveDmUserId(channel, viewer.userId)
-    const dmLabels = dmUserId ? await resolveDmDisplayLabels(prisma, viewer, [channel]) : null
+    const externalOrgId = isGroupDm(channel)
+      ? (await prisma.organization.findUnique({
+        where: { id: viewer.organizationId }, select: { externalOrgId: true },
+      }))?.externalOrgId
+      : null
+    const dmLabels = await resolveChannelDmDisplayLabels(prisma, {
+      identity: viewer.actorContext?.actionContext.uoaIdentity,
+      organizationId: viewer.organizationId,
+      personDisplays: viewer.personDisplays,
+      teamId: viewer.teamId,
+      userId: viewer.userId,
+    }, [channel], externalOrgId)
     return {
       access: 'full',
       channel: await mapChannelRecord(prisma, channel, viewer.userId, {
         isOrganizationAdmin: viewer.isOrganizationAdmin,
         actorContext: viewer.actorContext,
-        label: dmUserId ? dmLabels?.get(dmUserId) ?? null : null,
-        teamName: await readTeamLabel(prisma,viewer,channel.team),
+        label: dmLabels.get(channel.id) ?? null,
+        teamName: await readTeamLabel(prisma, viewer, channel.team),
       }),
       viewerIsMember,
     }
@@ -446,7 +440,7 @@ export const searchChannelsForViewer = async (
   }
   const allThreadIds = [...defaultThreadByChannelId.values()]
   const uniqueTeamIds = [...new Set(channels.map((channel) => channel.teamId))]
-  const [unreadCountsByThread, lastMessageAtByThread, viewerTeamMembers, dmNameByUserId] = channels.length > 0
+  const [unreadCountsByThread, lastMessageAtByThread, viewerTeamMembers, dmLabelByChannelId] = channels.length > 0
     ? await Promise.all([
         loadUnreadCountsByThread(prisma, allThreadIds, viewer.userId),
         loadLastMessageAtByThread(prisma, allThreadIds),
@@ -454,7 +448,13 @@ export const searchChannelsForViewer = async (
           where: { userId: viewer.userId, teamId: { in: uniqueTeamIds } },
           select: { teamId: true, role: true },
         }),
-        resolveDmDisplayLabels(prisma, viewer, channels),
+        resolveChannelDmDisplayLabels(prisma, {
+          identity: viewer.actorContext?.actionContext.uoaIdentity,
+          organizationId: viewer.organizationId,
+          personDisplays: viewer.personDisplays,
+          teamId: viewer.teamId,
+          userId: viewer.userId,
+        }, channels, organization?.externalOrgId),
       ])
     : [new Map<string, number>(), new Map<string, string>(), [], new Map<string, string | null>()]
   const localTeamRoleByTeamId = new Map(viewerTeamMembers.map((member) => [member.teamId, member.role]))
@@ -477,13 +477,12 @@ export const searchChannelsForViewer = async (
     if (!channel) return null
     const defaultThreadId = defaultThreadByChannelId.get(channel.id)
     const viewerMembership = channel.members.find((member) => member.userId === viewer.userId)
-    const dmUserId = resolveDmUserId(channel, viewer.userId)
     return {
       access: 'full',
       channel: await mapChannelRecord(prisma, channel, viewer.userId, {
         isOrganizationAdmin: viewer.isOrganizationAdmin,
         actorContext: viewer.actorContext,
-        label: dmUserId ? dmNameByUserId.get(dmUserId) ?? null : null,
+        label: dmLabelByChannelId.get(channel.id) ?? null,
         teamName: await teamLabel(channel.teamId),
         ...(defaultThreadId
           ? {

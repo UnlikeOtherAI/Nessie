@@ -6,6 +6,7 @@ export type AgentTriggerRecord = {
   scopeProjectId?: string
   id: string
   agentId?: string
+  agentName?: string
   workflowInstallationId?: string
   // `ticket_changed` and `document_changed` are agent-only: a client offers
   // them for an agent target and never for a workflow.

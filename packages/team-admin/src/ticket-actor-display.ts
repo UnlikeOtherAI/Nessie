@@ -46,19 +46,38 @@ export const projectTicketActors = async <T extends ProjectTaskRecord>(
   const agents = await readTicketActorDisplay(prisma, { ...input,
     agentIds: tasks.flatMap((task) => [task.agentId, task.assigneeAgentId].filter((id): id is string => Boolean(id))),
   })
-  // Ordinary assignments retain their established projection. Only private
-  // actor paths need an owner attribution; they never read a profile mirror.
-  if (![...agents.values()].some((actor) => actor.kind !== 'agent')) return [...tasks]
-  const names = await input.personNames(tasks.flatMap((task) =>
-    [task.assigneeUserId, task.ownerUserId].filter((id): id is string => Boolean(id))))
+  const hasRedactedAgent = [...agents.values()].some((actor) => actor.kind !== 'agent')
+  // Newly joined UOA principals carry no persisted `User.displayName`, so human
+  // assignees and owners with a null stored name must resolve through the live
+  // person-names reader even when no private agent appears on the board.
+  const userIdsToResolve = tasks.flatMap((task) => {
+    const creator = task.agentId ? agents.get(task.agentId) : undefined
+    const assignee = task.assigneeAgentId ? agents.get(task.assigneeAgentId) : undefined
+    const redacted = (creator && creator.kind !== 'agent') || (assignee && assignee.kind !== 'agent')
+    const ids: string[] = []
+    if (task.assigneeUserId && (redacted || task.assigneeName === null)) ids.push(task.assigneeUserId)
+    if (task.ownerUserId && (redacted || task.ownerName === null)) ids.push(task.ownerUserId)
+    return ids
+  })
+  if (!hasRedactedAgent && userIdsToResolve.length === 0) return [...tasks]
+  const names = userIdsToResolve.length > 0
+    ? await input.personNames(userIdsToResolve)
+    : new Map<string, string | null>()
   return tasks.map((task) => {
     const creator = task.agentId ? agents.get(task.agentId) : undefined
     const assignee = task.assigneeAgentId ? agents.get(task.assigneeAgentId) : undefined
-    if ((!creator || creator.kind === 'agent') && (!assignee || assignee.kind === 'agent')) return task
+    const redacted = (creator && creator.kind !== 'agent') || (assignee && assignee.kind !== 'agent')
+    const missingAssigneeName = Boolean(task.assigneeUserId && task.assigneeName === null)
+    const missingOwnerName = Boolean(task.ownerUserId && task.ownerName === null)
+    if (!redacted && !missingAssigneeName && !missingOwnerName) return task
     return {
       ...task,
-      assigneeName: task.assigneeUserId ? names.get(task.assigneeUserId) ?? null : task.assigneeName,
-      ownerName: task.ownerUserId ? names.get(task.ownerUserId) ?? null : null,
+      ...(redacted || missingAssigneeName
+        ? { assigneeName: task.assigneeUserId ? names.get(task.assigneeUserId) ?? null : task.assigneeName }
+        : {}),
+      ...(redacted || missingOwnerName
+        ? { ownerName: task.ownerUserId ? names.get(task.ownerUserId) ?? null : null }
+        : {}),
       ...(creator && creator.kind !== 'agent' ? { agentId: null, runId: null } : {}),
       ...(assignee && assignee.kind !== 'agent' ? {
         assigneeAgentId: null,

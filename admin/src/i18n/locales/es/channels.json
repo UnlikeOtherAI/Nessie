@@ -2,7 +2,9 @@
   "channelAccess": {
     "private": "Este canal es privado",
     "request": "Solicitar acceso",
+    "requesting": "Solicitando acceso…",
     "pending": "Acceso solicitado",
+    "pendingDescription": "Se ha enviado tu solicitud. Cualquier miembro del canal puede conceder el acceso.",
     "grant": "Conceder acceso",
     "requested": "{{actor}} ha solicitado acceso a este canal.",
     "requestOpen": "{{actor}} ha solicitado acceso a este canal. Cualquier miembro del canal puede conceder el acceso.",
@@ -40,6 +42,7 @@
     "messageWorkingAgent": "Escribir a {{recipient}} — leerá esto en su siguiente paso",
     "messageRoom": "Escribe en #{{channel}} o menciona a un agente con @",
     "channelFallback": "canal",
+    "listLoadFailed": "No se pudieron cargar los canales.",
     "scope": "Canales",
     "openIn": "Abrir #{{channel}} en {{scope}}",
     "findMatches": "Buscar #{{channel}} ({{count}} resultados)",

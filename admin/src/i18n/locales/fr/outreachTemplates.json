@@ -1,6 +1,16 @@
 {
   "actions": {
-    "cancel": "Annuler"
+    "archive": "Archiver",
+    "cancel": "Annuler",
+    "more": "Plus",
+    "restore": "Restaurer"
+  },
+  "archive": {
+    "archivedNotice": "Ce modèle est archivé. Restaurez-le pour modifier son texte ou l’utiliser dans un envoi.",
+    "body": "Ce modèle quittera la liste de votre équipe. Les envois déjà commencés à partir de ce modèle conservent leurs messages.",
+    "failed": "Le modèle n’a pas pu être archivé.",
+    "restoreFailed": "Le modèle n’a pas pu être restauré.",
+    "title": "Archiver « {{name}} » ?"
   },
   "channels": {
     "sms": "SMS",

@@ -1,4 +1,11 @@
 import { isCurrentTeamParticipant, lockParticipationChannel } from './channel-participation.js'
+import {
+  formatGroupDmLabel,
+  GROUP_DM_PLACEHOLDER_LABEL,
+  groupDmParticipants,
+  shouldHydrateGroupDmLabel,
+  type GroupDmParticipants,
+} from './channel-dm-labels.js'
 import type { UoaAssuranceResolver } from '@nessie/runtime'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -194,10 +201,27 @@ export const listChannelsForUser = async (
   const teamIds = [...new Set(channels.map((channel) => channel.teamId))]
   const dmUserIdByChannelId = new Map<string, ReturnType<typeof resolveDmUserId>>()
   const dmUserIds: string[] = []
+  const groupParticipantsByChannelId = new Map<string, GroupDmParticipants>()
+  const groupDmUserIds: string[] = []
+  const groupDmAgentIds: string[] = []
   for (const channel of channels) {
     const dmUserId = resolveDmUserId(channel, userId)
     dmUserIdByChannelId.set(channel.id, dmUserId)
-    if (dmUserId) dmUserIds.push(dmUserId)
+    if (dmUserId) {
+      dmUserIds.push(dmUserId)
+      continue
+    }
+    const participants = groupDmParticipants({
+      dmKey: channel.dmKey,
+      systemChannelType: channel.systemChannelType,
+      type: channel.type,
+    }, userId)
+    if (!participants) continue
+    groupParticipantsByChannelId.set(channel.id, participants)
+    groupDmUserIds.push(...participants.otherUserIds)
+    if (channel.label === GROUP_DM_PLACEHOLDER_LABEL || viewer.personDisplays) {
+      groupDmAgentIds.push(...participants.agentIds)
+    }
   }
   const principalUserIds = [...new Set(
     channels.flatMap((channel) =>
@@ -207,7 +231,8 @@ export const listChannelsForUser = async (
   if (principalUserIds.length && !viewer.personDisplays) {
     throw new UoaRosterIdentityError('The application identity display reader is unavailable.')
   }
-  const personDisplayUserIds = [...new Set([...principalUserIds, ...dmUserIds])]
+  const personDisplayUserIds = [...new Set([...principalUserIds, ...dmUserIds, ...groupDmUserIds])]
+  const uniqueGroupDmAgentIds = [...new Set(groupDmAgentIds)]
 
   // The threads each room counts come first, so unread and recency read only
   // those: an agent DM's workspace threads would otherwise be scanned for
@@ -225,6 +250,7 @@ export const listChannelsForUser = async (
     viewerTeamMembers,
     principalPeople,
     hierarchy,
+    groupAgents,
   ] = await Promise.all([
     loadUnreadCountsByThread(prisma, countedThreadIds, userId),
     loadLastMessageAtByThread(prisma, countedThreadIds),
@@ -257,6 +283,12 @@ export const listChannelsForUser = async (
         { assuranceResolver: viewer.uoaAssuranceResolver },
       )
       : Promise.resolve(null),
+    uniqueGroupDmAgentIds.length > 0
+      ? prisma.agent.findMany({
+        where: { id: { in: uniqueGroupDmAgentIds }, agentKind: { not: 'personal_assistant' } },
+        select: { id: true, name: true },
+      })
+      : Promise.resolve([]),
   ])
 
   // A room's recency is its newest message in any thread, as its unread badge
@@ -319,6 +351,7 @@ export const listChannelsForUser = async (
 
   const principalNames = new Map<string, string | null>()
   for (const person of principalPeople) principalNames.set(person.userId, person.displayName)
+  const groupAgentNames = new Map(groupAgents.map((agent) => [agent.id, agent.name]))
   const teamNames = new Map(
     (organization?.externalOrgId ? hierarchy?.entries : undefined)
       ?.filter((entry) => entry.organizationId === organization?.externalOrgId)
@@ -348,10 +381,21 @@ export const listChannelsForUser = async (
 
     const dmUserId = dmUserIdByChannelId.get(channel.id) ?? null
     const dmLabel = dmUserId ? principalNames.get(dmUserId)?.trim() : null
+    const groupParticipants = !dmLabel && shouldHydrateGroupDmLabel(channel, organization?.externalOrgId)
+      ? groupParticipantsByChannelId.get(channel.id)
+      : null
+    const groupDmLabel = groupParticipants
+      ? formatGroupDmLabel({
+        agentIds: groupParticipants.agentIds,
+        agentNames: groupAgentNames,
+        otherUserIds: groupParticipants.otherUserIds,
+        personNames: principalNames,
+      })
+      : null
 
     return {
     id: parseChannelId(channel.id),
-    label: dmLabel || channel.label,
+    label: dmLabel || groupDmLabel || channel.label,
     slug: channel.slug,
     type: channel.type,
     systemChannelType: channel.systemChannelType ?? undefined,

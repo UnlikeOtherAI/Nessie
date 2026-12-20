@@ -3,12 +3,13 @@ import type { FastifyInstance } from 'fastify'
 import { selectedTeamIdOf } from '@nessie/db'
 import { z } from 'zod'
 import {
+  isMirroredUoaTeamMember,
   listProjectDirectory,
   listProjectDirectoryPage,
   listProjectsForUser,
   mapProjectRecord,
-  projectCountsInclude,
   projectInTeamWhere,
+  projectViewerCountsInclude,
 } from '@nessie/team-admin'
 import { projectContentReadLevel } from '@nessie/runtime'
 import {
@@ -19,8 +20,9 @@ import {
   ProjectDirectoryEntrySchema,
 } from '@nessie/schemas'
 
-import { ProjectRecordSchema } from '../contracts/team.js'
+import { ProjectMemberRecordSchema, ProjectRecordSchema } from '../contracts/team.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import type { RouteDeps } from './types.js'
 
 const toProjectRecord = mapProjectRecord
@@ -38,7 +40,7 @@ const toProjectRecord = mapProjectRecord
  * next change from collapsing them back together.
  */
 export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
-  const { prisma, requireActorContext } = deps
+  const { isProjectAccessibleToActor, prisma, requireActorContext } = deps
 
   const projectSearchQuery = z.object({
     query: z.string().trim().min(2).max(200),
@@ -140,7 +142,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
       },
       include: {
-        ...projectCountsInclude,
+        ...projectViewerCountsInclude(viewer.userId),
         members: {
           select: {
             role: true,
@@ -155,6 +157,7 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       return reply
     }
     const isMember = project.members.some((member) => member.userId === viewer.userId)
+      || isMirroredUoaTeamMember(project, viewer)
     if (project.isSecurityProject && !isMember) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
@@ -183,11 +186,106 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (access === 'limited') {
       return createApiResponse(ProjectDirectoryEntrySchema.parse({ access: 'limited', ...base }))
     }
+    const viewerCanWrite = !project.archivedAt && (viewer.isOrganizationAdmin || isMember)
     return createApiResponse(ProjectDirectoryEntrySchema.parse({
       access: 'full',
       ...base,
-      project: toProjectRecord(project),
-      viewerIsMember: project.members.some((member) => member.userId === viewer.userId),
+      project: toProjectRecord(project, { viewerCanWrite }),
+      viewerIsMember: isMember,
     }))
+  })
+
+  app.get('/api/v1/tasks/projects/:projectId/members', async (request, reply) => {
+    const actorContext = requireActorContext(request, reply)
+    if (!actorContext) return reply
+
+    const { projectId } = routeParams(request.params, 'projectId')
+    if (!(await isProjectAccessibleToActor(actorContext, projectId))) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return reply
+    }
+    const project = await prisma.project.findFirst({
+      where: {
+        channelRoot: false,
+        deletedAt: null,
+        id: projectId,
+        organizationId: actorContext.tenant.organizationId,
+      },
+      include: {
+        members: {
+          orderBy: { createdAt: 'asc' },
+        },
+        teams: {
+          where: { externalTeamId: { not: null } },
+          select: { id: true, externalTeamId: true, externalOrgId: true },
+          take: 1,
+        },
+      },
+    })
+    if (!project) {
+      sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
+      return reply
+    }
+
+    const selectedTeamId = selectedTeamIdOf(actorContext.tenant)
+    const mirroredTeam = !project.isSecurityProject ? project.teams[0] : undefined
+    const guestTeamId = project.teamId ?? mirroredTeam?.id ?? null
+    const userIds = project.members.map((member) => member.userId)
+    const uoaIdentity = actorContext.actionContext.uoaIdentity
+    const canReadMirroredRoster = Boolean(
+      mirroredTeam
+      && mirroredTeam.id === selectedTeamId
+      && mirroredTeam.externalTeamId
+      && mirroredTeam.externalOrgId
+      && uoaIdentity?.organizationId === mirroredTeam.externalOrgId
+      && uoaIdentity?.teamId === mirroredTeam.externalTeamId
+      && deps.uoaIdentityDirectory,
+    )
+    const [people, guests, teamPeople, teamGuests] = await Promise.all([
+      userIds.length > 0
+        ? deps.personDisplays.resolve(prisma, { organizationId: actorContext.tenant.organizationId,
+            teamId: selectedTeamId,
+            ...(uoaIdentity ? { identity: uoaIdentity } : {}),
+            userIds })
+        : [],
+      // Who here is a guest from outside the team (docs/standards/project-guests.md), so colleagues know who reads.
+      guestTeamId && userIds.length > 0
+        ? prisma.guestSetup.findMany({ where: { teamId: guestTeamId, userId: { in: userIds } }, select: { userId: true } })
+        : [],
+      canReadMirroredRoster
+        ? listSelectedTeamPeople(prisma, {
+            identity: uoaIdentity,
+            organizationId: actorContext.tenant.organizationId,
+            teamId: selectedTeamId,
+          }, deps.uoaIdentityDirectory)
+        : [],
+      canReadMirroredRoster
+        ? prisma.guestSetup.findMany({ where: { teamId: selectedTeamId }, select: { userId: true } })
+        : [],
+    ])
+    const byId = new Map(people.map(person => [person.userId, person]))
+    const guestIds = new Set(guests.map((row) => row.userId))
+    const teamGuestIds = new Set(teamGuests.map((row) => row.userId))
+    const explicitUserIds = new Set(project.members.map((member) => member.userId))
+    const records = [
+      ...project.members.map((m) => ({
+        userId: m.userId,
+        displayName: byId.get(m.userId)?.displayName ?? null,
+        email: byId.get(m.userId)?.email ?? null,
+        role: m.role,
+        guest: guestIds.has(m.userId),
+      })),
+      ...teamPeople
+        .filter((person) => !explicitUserIds.has(person.id) && !person.deactivatedAt
+          && !person.guest && !teamGuestIds.has(person.id))
+        .map((person) => ({
+          userId: person.id,
+          displayName: person.displayName ?? null,
+          email: person.email ?? null,
+          role: 'member' as const,
+          guest: false,
+        })),
+    ]
+    return createApiResponse(ProjectMemberRecordSchema.array().parse(records))
   })
 }

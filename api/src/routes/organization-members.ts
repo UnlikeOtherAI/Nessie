@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
 import {
   CreateMemberInvitationRequestSchema,
+  isUoaGuestRole,
   type AuditAction,
   type AuthorizedActionContext,
 } from '@nessie/schemas'
@@ -65,9 +66,9 @@ type RelayAudit = {
 }
 
 const OrgRoleBodySchema = z.object({
-  // UOA validates the configured role vocabulary. Nessie only rejects the
-  // ownership role, whose transfer has a separate upstream flow.
-  role: z.string().trim().min(1).max(100).refine((role) => role !== 'owner'),
+  // UOA validates the configured role vocabulary. Ownership moves via its own
+  // transfer workflow, and a full member is never turned into a guest.
+  role: z.string().trim().min(1).max(100).refine((role) => role !== 'owner' && !isUoaGuestRole(role)),
 })
 
 const RosterQuerySchema = z.object({

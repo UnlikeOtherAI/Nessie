@@ -76,6 +76,22 @@ const TYPES: Readonly<Record<string, CrmField['type']>> = {
   select: 'select',
   status: 'select',
 }
+const primaryNameText = (value: unknown): string => {
+  if (typeof value === 'string') return value.trim()
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return ''
+  const name = value as { first?: unknown; full?: unknown; last?: unknown }
+  if (typeof name.full === 'string' && name.full.trim()) return name.full.trim()
+  return [name.first, name.last]
+    .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+    .map(part => part.trim()).join(' ')
+}
+const displayNameFor = (id: string, upstream: string, nameField: string,
+  values: Record<string, unknown>, redactedKeys: readonly string[]): string => {
+  if (redactedKeys.includes(nameField)) return id
+  const primary = nameField ? primaryNameText(values[nameField]) : ''
+  return primary && (!upstream.trim() || primary.toLocaleLowerCase() === upstream.trim().toLocaleLowerCase())
+    ? primary : upstream
+}
 const NativeTask = z.object({
   taskId: z.string(),
   status: CrmBulkTaskSchema.shape.status,
@@ -235,7 +251,7 @@ export const createDeepCrmRecordProvider = (input: {
     for (const key of redactedKeys) delete values[key]
     return CrmRecordSchema.parse({
       id: parsed.id,
-      displayName: redactedKeys.includes(current.nameField) ? parsed.id : parsed.display_name,
+      displayName: displayNameFor(parsed.id, parsed.display_name, current.nameField, values, redactedKeys),
       version: String(parsed.version),
       values,
       redactedKeys,

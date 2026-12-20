@@ -1,6 +1,16 @@
 {
   "actions": {
-    "cancel": "Zrušit"
+    "archive": "Archivovat",
+    "cancel": "Zrušit",
+    "more": "Další",
+    "restore": "Obnovit"
+  },
+  "archive": {
+    "archivedNotice": "Tato šablona je archivovaná. Obnovte ji, pokud chcete upravit text nebo ji použít v dávce.",
+    "body": "Šablona zmizí ze seznamu týmu. Dávky, které z ní už vznikly, si své zprávy ponechají.",
+    "failed": "Šablonu se nepodařilo archivovat.",
+    "restoreFailed": "Šablonu se nepodařilo obnovit.",
+    "title": "Archivovat „{{name}}“?"
   },
   "channels": {
     "sms": "SMS",

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MutableRefObject } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
   ConnectedMailComposeInputSchema,
@@ -18,6 +19,7 @@ import {
   useMailSendAction,
   useUpdateConnectedMailDraft,
 } from '../../../facades/mail/hooks'
+import { connectedMailKeys } from '../../../facades/mail/keys'
 import { buildMailComposePayload, isFutureDate, mailComposeReplyHeaders, type MailComposeDraft } from './mail-compose-draft'
 import { type useMailComposeAttachments } from './useMailComposeAttachments'
 
@@ -56,6 +58,7 @@ export const useMailComposeSync = ({
   setSent: (next: ConnectedMailDraftResult | null) => void
 }) => {
   const { t } = useTranslation('mailConnections')
+  const queryClient = useQueryClient()
   const [autosaveStatus, setAutosaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
   const hydratedDraftRef = useRef<string | null>(null)
   const editedProviderDraftRef = useRef(false)
@@ -101,7 +104,7 @@ export const useMailComposeSync = ({
       setSendAfterTick((tick) => tick + 1)
       if (gmailActionId) void refetchGmailAction()
       if (activeHeldSend?.actionId) void refetchUniversalAction()
-    }, delay)
+    }, delay + 50)
     return () => window.clearTimeout(timer)
   }, [activeHeldSend?.actionId, gmailActionId, pendingSendAfter, refetchGmailAction, refetchUniversalAction])
 
@@ -135,7 +138,11 @@ export const useMailComposeSync = ({
       clearDraft()
       files.clearStaged()
       setSent({ actionId: activeHeldSend.actionId, id: activeHeldSend.actionId, status: 'sent' })
-    } else if (universal.state === 'cancelled') {
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.summary() })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.unifiedThreadLists() })
+      void queryClient.invalidateQueries({ queryKey: connectedMailKeys.threadLists(address) })
+    } else if (universal.state === 'cancelled' || universal.state === 'ready') {
       setComposeDraft((current) => ({
         ...current,
         gmailHeldSend: undefined,
@@ -143,7 +150,7 @@ export const useMailComposeSync = ({
         requestId: crypto.randomUUID(),
       }))
     }
-  }, [activeHeldSend, clearDraft, files, setComposeDraft, setSent, universalSendAction.data])
+  }, [activeHeldSend, address, clearDraft, files, queryClient, setComposeDraft, setSent, universalSendAction.data])
 
   const hydrateDraft = useCallback((
     sourceDraft: {

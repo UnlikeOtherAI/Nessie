@@ -60,6 +60,13 @@ test('a read-only channel send refusal says who can post', () => {
     'Only administrators can post in this channel.')
 })
 
+test('a guest invitation conflict explains that the person is already in the team', () => {
+  const error = new ApiClientError('private server detail', 'GUEST_INVITATION_NOT_CREATED', 409)
+  const expected = 'This person is already in this team. Add them to the project from its People settings instead.'
+  assert.equal(formErrorMessage(error, 'Could not send invitation.'), expected)
+  assert.deepEqual(toFormErrors(error), { fieldErrors: {}, formError: expected })
+})
+
 test('multiple server messages on one field produce one localized field error', () => {
   const error = new ApiClientError('Invalid request payload', 'VALIDATION_ERROR', 400, {
     fieldErrors: { name: ['Too short', 'Must be lowercase'] },

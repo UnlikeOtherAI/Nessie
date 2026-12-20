@@ -98,6 +98,10 @@ export const TokenInput = ({
 
   const canCreate = Boolean(onCreate) && !disabled
   const selectedIds = useMemo(() => tokens.map((token) => token.id), [tokens])
+  const selectedIdsRef = useRef(selectedIds)
+  selectedIdsRef.current = selectedIds
+  const onAddRef = useRef(onAdd)
+  onAddRef.current = onAdd
   const rows = useMemo(
     () => buildTokenRows({ canCreate, options, query, selectedIds }),
     [canCreate, options, query, selectedIds],
@@ -135,12 +139,12 @@ export const TokenInput = ({
     setCreateError(null)
     onCreate(text)
       .then(({ id: createdId }) => {
-        if (!selectedIds.includes(createdId)) onAdd(createdId)
+        if (!selectedIdsRef.current.includes(createdId)) onAddRef.current(createdId)
         setQuery((current) => current.trim() === text ? '' : current)
         setActiveIndex(null)
       })
-      .catch(() => {
-        setCreateError(t('tokenInput.createFailed'))
+      .catch((cause) => {
+        setCreateError(cause instanceof Error && cause.message ? cause.message : t('tokenInput.createFailed'))
       })
       .finally(() => {
         // The create gesture kept input focus. Completion must not reclaim it
@@ -185,7 +189,7 @@ export const TokenInput = ({
   }
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (disabled) return
+    if (disabled || event.nativeEvent?.isComposing) return
     const decision = decideTokenKey(event.key, {
       activeIndex,
       canCreate,

@@ -3,13 +3,15 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import type { EmailMessageRecord } from '@nessie/schemas'
+import type { ConnectedMailThreadSummary, EmailMessageRecord } from '@nessie/schemas'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { JSDOM } from 'jsdom'
 
+import { asMailboxThread } from '../src/components/features/connected-mail/connected-mail-page-helpers.js'
+import { queueDateLabel } from '../src/components/features/comms/inbox-format.js'
 import { EmailMessageBody } from '../src/components/features/mailbox/EmailMessageBody.js'
 import { mailSenderAddress } from '../src/components/features/mailbox/mail-sender.js'
 import { MailConversation } from '../src/components/features/mailbox/MailConversation.js'
@@ -169,4 +171,31 @@ test('MailConversation puts newest messages first and shows own remote images wh
 
   assert.equal(mailSenderAddress('robin.volf@kilomayo.com'), 'robin.volf@kilomayo.com')
   assert.equal(mailSenderAddress('"Robin Volf" <Robin.Volf@KiloMayo.com>'), 'robin.volf@kilomayo.com')
+})
+
+test('connected mail threads without receivedAt keep lastMessageAt null and render no 1970 epoch date', () => {
+  const undated: ConnectedMailThreadSummary = {
+    flagged: false,
+    forwarded: false,
+    from: 'sender@example.com',
+    hasAttachments: false,
+    id: 'thread-undated',
+    messageCount: 1,
+    receivedAt: null,
+    replied: false,
+    snippet: 'Draft without timestamp',
+    subject: 'Undated thread',
+    unread: false,
+  }
+  const summary = asMailboxThread(undated)
+  assert.equal(summary.lastMessageAt, null)
+  assert.equal(queueDateLabel(null, 'en-GB'), '')
+  assert.equal(queueDateLabel('not-a-date', 'en-GB'), '')
+
+  const markup = renderToStaticMarkup(createElement(MailboxThreadList, {
+    onSelect: () => undefined,
+    threads: [summary],
+  }))
+  assert.doesNotMatch(markup, /<time\b/)
+  assert.doesNotMatch(markup, /1970/)
 })

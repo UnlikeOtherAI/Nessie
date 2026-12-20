@@ -206,6 +206,8 @@ export type ThreadMessageRecord = {
   restrictedSources?: true
   /** Whether a standing rule may be offered; false for private material. */
   canShareStanding?: boolean
+  /** Echoed to the author on readable rows in the thread feed. */
+  clientMessageId?: string
   content: string
   createdAt: string
   editedAt?: string | null

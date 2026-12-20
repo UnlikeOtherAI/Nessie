@@ -30,10 +30,13 @@ const ORGANISATION = {
   slug: 'acme',
 }
 
-const renderSignedOut = (organisation: React.ComponentProps<typeof TeamHostSignIn>['organisation']) => {
+const renderSignedOut = (
+  organisation: React.ComponentProps<typeof TeamHostSignIn>['organisation'],
+  signedOutReason: AuthSessionContextValue['signedOutReason'] = null,
+) => {
   adminQueryClient.setQueryData(authKeys.signedInAccounts, [])
   const session = {
-    me: null, token: null, sessionState: 'unauthenticated', startupSettled: true,
+    me: null, token: null, sessionState: 'unauthenticated', startupSettled: true, signedOutReason,
     listSignedInAccounts: async () => [],
   } as AuthSessionContextValue
   const entry = createElement(TeamHostSignIn, { organisation, signInOrigin: 'https://app.nessie.works' })
@@ -61,6 +64,24 @@ test("a team address signed out shows the tenant's brand and a way in", () => {
     renderToStaticMarkup(createElement('h1', { className: 'signin-title' }, String(text))),
   )))
   assert.ok(html.includes('src="/icon-1024.png"'))
+})
+
+test('a team address explains a session the provider could not confirm, and only that', () => {
+  const copy = JSON.parse(readSource('../src/i18n/locales/en-GB/auth.json'))
+  const explanation = copy.login.accessUnverified
+  assert.equal(typeof explanation, 'string')
+
+  const ended = renderSignedOut(ORGANISATION, 'access-unverified')
+  const notice = JSDOM.fragment(ended).querySelector('p.signin-notice[role="status"]')
+  // The door starts the provider itself, so this is the only place the reason is read.
+  assert.equal(notice?.textContent, explanation)
+  assert.match(ended, /Sign in/)
+
+  for (const quiet of [null, 'device-signed-out'] as const) {
+    const html = renderSignedOut(ORGANISATION, quiet)
+    assert.doesNotMatch(html, /signin-notice/, `${String(quiet)} must not show a notice`)
+    assert.match(html, /Sign in/)
+  }
 })
 
 test('an organisation logo takes precedence over the Nessie fallback', () => {

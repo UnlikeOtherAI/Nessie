@@ -9,7 +9,6 @@ import {
 
 import { Pill, type PillTone } from '../../primitives/Pill'
 import type { SecretRecord } from '../../../facades/secrets/hooks'
-import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../shared/DataTable'
 import { EmptyState } from '../../shared/EmptyState'
 import { SecretValueReveal } from '../secrets/SecretValueReveal'
@@ -23,7 +22,8 @@ type SecretMetadataTableProps = {
   isLoading: boolean
   /** Opens the edit dialog for a row the viewer may manage. */
   onEdit: (secret: SecretRow) => void
-  onRevoke: (reference: string) => void
+  /** Opens the revoke confirmation for a row the viewer may manage. */
+  onRevoke: (secret: SecretRow) => void
   revokingReference: string | null
   /** One page of rows, already resolved and paged by `SecretsPanel`. */
   rows: SecretRow[]
@@ -213,7 +213,6 @@ export const SecretMetadataTable = ({
   tab,
 }: SecretMetadataTableProps) => {
   const { t } = useTranslation('settings')
-  const [pendingRevoke, setPendingRevoke] = useState<SecretRow | null>(null)
 
   const active = tab === 'active'
   const columns: (DataTableColumn<SecretRow> | null)[] = [
@@ -256,62 +255,45 @@ export const SecretMetadataTable = ({
       align: 'right',
       header: t('secrets.actions'),
       key: 'actions',
-      render: (secret) => (
+      render: (secret) => (secret.viewerMayManage ? (
         <div className="flex flex-wrap justify-end gap-2">
-          {secret.viewerMayManage ? (
-            <button
-              aria-label={t('secrets.editTitle', { name: secret.name })}
-              className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => onEdit(secret)}
-              type="button"
-            >
-              {t('secrets.edit')}
-            </button>
-          ) : null}
+          <button
+            aria-label={t('secrets.editTitle', { name: secret.name })}
+            className="admin-button admin-button-secondary admin-button-compact"
+            onClick={() => onEdit(secret)}
+            type="button"
+          >
+            {t('secrets.edit')}
+          </button>
           <button
             className="admin-button admin-button-secondary admin-button-compact"
             disabled={revokingReference === secret.reference}
-            onClick={() => setPendingRevoke(secret)}
+            onClick={() => onRevoke(secret)}
             type="button"
           >
             {revokingReference === secret.reference ? t('secrets.revoking') : t('secrets.revoke')}
           </button>
         </div>
-      ),
+      ) : null),
       width: '9.5rem',
     } : null,
   ]
 
   return (
-    <>
-      <DataTable
-        columns={columns.filter((column): column is DataTableColumn<SecretRow> => column !== null)}
-        empty={<EmptyState>{t(`secrets.empty.${tab}`)}</EmptyState>}
-        expandable={false}
-        // Fixed widths keep Actions in view beside a settings sidebar; the key
-        // takes the rest, and long names, references and details truncate.
-        layout="fixed"
-        label={t('secrets.table')}
-        loading={isLoading}
-        minWidth="52rem"
-        rowClassName={(secret) => (secret.lockedBy ? 'opacity-60' : undefined)}
-        rowKey={(secret) => secret.reference}
-        rows={rows}
-        skeletonRows={4}
-      />
-
-      <ConfirmDialog
-        body={pendingRevoke ? t('secrets.revokeConfirmation', { name: pendingRevoke.name }) : undefined}
-        confirmLabel={t('secrets.revoke')}
-        destructive
-        onCancel={() => setPendingRevoke(null)}
-        onConfirm={() => {
-          if (pendingRevoke) onRevoke(pendingRevoke.reference)
-          setPendingRevoke(null)
-        }}
-        open={pendingRevoke !== null}
-        title={t('secrets.revokeKeyTitle')}
-      />
-    </>
+    <DataTable
+      columns={columns.filter((column): column is DataTableColumn<SecretRow> => column !== null)}
+      empty={<EmptyState>{t(`secrets.empty.${tab}`)}</EmptyState>}
+      expandable={false}
+      // Fixed widths keep Actions in view beside a settings sidebar; the key
+      // takes the rest, and long names, references and details truncate.
+      layout="fixed"
+      label={t('secrets.table')}
+      loading={isLoading}
+      minWidth="52rem"
+      rowClassName={(secret) => (secret.lockedBy ? 'opacity-60' : undefined)}
+      rowKey={(secret) => secret.reference}
+      rows={rows}
+      skeletonRows={4}
+    />
   )
 }

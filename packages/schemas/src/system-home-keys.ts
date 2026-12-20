@@ -142,6 +142,22 @@ export const groupDmKey = (input: {
   ...[...new Set(input.agentIds)].sort(),
 ].join(':')
 
+/**
+ * The human and agent participants encoded in a group DM key; null for any
+ * other key shape.
+ */
+export const parseGroupDmKey = (
+  dmKey: string | null | undefined,
+): { agentIds: string[]; organizationId: string; teamId: string; userIds: string[] } | null => {
+  if (!dmKey) return null
+  const [organizationId, teamId, kind, ...rest] = dmKey.split(':')
+  if (kind !== 'group' || !organizationId || !teamId) return null
+  const agentsIndex = rest.indexOf('agents')
+  const userIds = (agentsIndex === -1 ? rest : rest.slice(0, agentsIndex)).filter(Boolean)
+  const agentIds = agentsIndex === -1 ? [] : rest.slice(agentsIndex + 1).filter(Boolean)
+  return { agentIds, organizationId, teamId, userIds }
+}
+
 export type SystemHomeKey =
   | { kind: 'personal_assistant'; organizationId: string; teamId: string; userId: string }
   | { kind: 'global_agent'; organizationId: string; slug: string; teamId: string; userId: string }

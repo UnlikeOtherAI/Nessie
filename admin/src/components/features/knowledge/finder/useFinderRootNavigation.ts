@@ -55,7 +55,6 @@ export const useFinderRootNavigation = (input: {
             : undefined
 
   const openRootRow = useCallback((row: FinderRootRow) => {
-    dispatch({ columnKey: 'root', id: row.id, modifier: 'none', order: [], type: 'click' })
     switch (row.kind) {
       case 'agents':
         knowledge.selectVirtual('agents')

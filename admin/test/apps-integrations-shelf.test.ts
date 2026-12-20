@@ -68,4 +68,6 @@ test('Apps keeps Integrations and the full catalogue as two localized tiers', ()
   assert.match(shelf, /integrations\.groups/)
   assert.match(shelf, /integrations\.items/)
   assert.match(catalogue, /useTabParam\('filter', APP_FILTER_ORDER, storedFilter\)/)
+  // PageBody already renders SectionLinks once for /admin/apps; AppsCatalogue must not duplicate it.
+  assert.doesNotMatch(catalogue, /<SectionLinks\b/)
 })

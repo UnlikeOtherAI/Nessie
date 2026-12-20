@@ -64,6 +64,16 @@ export type CreateBoardLabelInput = CreateTaskLabelBody & { adoptExisting?: bool
 export const useCreateBoardLabel = (projectId: string, boardId: string) =>
   useApiMutation<TaskLabelRecord, CreateBoardLabelInput>({
     invalidate: [projectKeys.labels(projectId), taskKeys.all],
+    onSuccess: (created, _variables, { queryClient }) => {
+      queryClient.setQueryData<LabelListResponse>(
+        projectKeys.boardLabels(projectId, boardId),
+        (current) => {
+          if (!current) return { labels: [created] }
+          if (current.labels.some((label) => label.id === created.id)) return current
+          return { labels: [...current.labels, created] }
+        },
+      )
+    },
     mutationFn: async (api, { adoptExisting, ...body }) => {
       try {
         return await api.post<TaskLabelRecord>(boardLabelsPath(projectId, boardId), body)

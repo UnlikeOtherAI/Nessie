@@ -32,7 +32,7 @@ import { TaskActivityTab } from './TaskActivityTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
-import { displayedTaskAssignee, type TaskDraft } from './task-dialog-draft'
+import { displayedTaskAssignee, taskCreateDraftScope, type TaskDraft } from './task-dialog-draft'
 import { toDateInputValue } from './task-meta'
 import { useTaskDialogCreate, type TaskDialogSource } from './useTaskDialogCreate'
 import { useTaskDialogAutosave } from './useTaskDialogAutosave'
@@ -150,15 +150,19 @@ const TaskDialogEditor = ({
 
   // Drafts (docs/navigation/overview.md → "Drafts"): a new ticket's draft is
   // kept, so dismissing this dialog — by Escape, the scrim or the close cross —
-  // keeps the words instead of asking whether to discard them. A ticket whose
-  // destination is chosen here keeps a draft of its own: one begun on a board
-  // carries that board's labels, which mean nothing on another board. So does
-  // a new ticket of an epic, which a plain *New task* must never reopen. An
-  // open ticket keeps none: each field saves as it is finished.
+  // keeps the words instead of asking whether to discard them. Each project /
+  // board keeps its own slot so an unfinished draft (and board-specific labels
+  // or type) never bleeds into another project or board; `+ Create new →
+  // Ticket` uses `new:global`, an epic's *Add ticket* uses `new-in:<epicId>`,
+  // and an open ticket keeps none because each field saves as it is finished.
   const taskDraft = useDraft<TaskDraft>(
     open && !task
-      ? draftKey('task', source ? source.draftScope
-        : pickDestination ? 'new-ticket' : parentTaskId ? `new-in:${parentTaskId}` : 'new')
+      ? draftKey('task', taskCreateDraftScope({
+          boardId,
+          parentTaskId,
+          projectId,
+          sourceDraftScope: source?.draftScope,
+        }))
       : null,
     { initial: baseline },
   )

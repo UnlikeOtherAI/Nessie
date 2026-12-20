@@ -106,6 +106,7 @@ export const ChannelUserInfoDrawer = ({
     activeThreadId: dmChannel?.defaultThreadId,
     currentUserId: meUserId,
     draftKey: channelComposerDraftKey(dmChannel?.id),
+    loadedMessages: messageHistory.isPlaceholderData ? undefined : threadMessages,
   })
   const { message } = composer
   const messageActions = useChannelMessageActions(dmChannel?.defaultThreadId)

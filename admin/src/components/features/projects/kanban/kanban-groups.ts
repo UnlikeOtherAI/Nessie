@@ -51,6 +51,39 @@ export const projectKanbanGroups = <T extends BoardListTicket>(
   return projected.sort((a, b) => anchor(a) - anchor(b))
 }
 
+export type EpicGroupCountSummary =
+  | { kind: 'tickets'; count: number; showDropHint: boolean }
+  | { kind: 'hiddenByFilter'; hidden: number; showDropHint: false }
+  | { kind: 'matchingAndHidden'; visible: number; hidden: number; showDropHint: false }
+
+/**
+ * Describe an epic card's visible children alongside its board-wide progress.
+ * When active board filters hide children, never contradict a non-zero
+ * progress badge (`0/1`) with "0 tickets inside" or a drop-here prompt.
+ */
+export const epicGroupCountSummary = ({
+  visibleCount,
+  totalChildren,
+  visibleAcrossBoard,
+  filtered,
+}: {
+  visibleCount: number
+  totalChildren: number
+  visibleAcrossBoard: number
+  filtered: boolean
+}): EpicGroupCountSummary => {
+  const hidden = Math.max(0, totalChildren - visibleAcrossBoard)
+  if (filtered && hidden > 0) {
+    return visibleCount === 0
+      ? { kind: 'hiddenByFilter', hidden, showDropHint: false }
+      : { kind: 'matchingAndHidden', visible: visibleCount, hidden, showDropHint: false }
+  }
+  if (visibleCount === 0 && totalChildren > 0) {
+    return { kind: 'tickets', count: totalChildren, showDropHint: false }
+  }
+  return { kind: 'tickets', count: visibleCount, showDropHint: visibleCount === 0 }
+}
+
 /** Only real columns and their child tracks participate in dragging. */
 export const kanbanDragContainers = <T extends BoardListTicket>(
   columns: readonly { id: string }[], byColumn: Record<string, KanbanGroupNode<T>[]>,

@@ -51,7 +51,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
   const setCountry = (next: string) => {
     setPending(null); setPreferredUse(undefined); setPreferredType(undefined); selectCountry(next)
   }
-  const focus = useRef<HTMLParagraphElement>(null)
+  const focus = useRef<HTMLDivElement>(null)
   const applicationId = pending?.application ?? params.get('application')
   const application = directory.data?.applications.find((row) => row.id === applicationId && row.country === country)
   const requestedStep = pending?.step ?? params.get('step') ?? 'country'
@@ -146,9 +146,8 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
     footer={<div ref={setFooter} />}>
     <WizardFooter.Provider value={footer}>
     <div className="grid min-w-0 gap-5" data-sms-wizard-step={step}>
-      <div className="grid gap-1 outline-none" ref={focus} tabIndex={-1} aria-live="polite">
-        <p className="text-sm text-[color:var(--tx2)]">
-          {country ? smsCountryName(country, locale) : t('addNumber')}</p>
+      <div className="grid gap-1 outline-none empty:hidden" ref={focus} tabIndex={-1} aria-live="polite">
+        {country ? <p className="text-sm text-[color:var(--tx2)]">{smsCountryName(country, locale)}</p> : null}
         {business?.name && !['country', 'business'].includes(step) && <p
           className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-sm"><span className="min-w-0 break-words">
           {t('applyingAs', { business: business.name })}</span>

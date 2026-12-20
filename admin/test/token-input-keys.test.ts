@@ -90,36 +90,51 @@ test('an arrow on a closed field opens it on the first or last row', () => {
   assert.deepEqual(decideTokenKey('ArrowUp', closed).action, { type: 'open', activeIndex: closed.rows.length - 1 })
 })
 
-test('Enter selects the active row — toggling a chosen one off', () => {
+test('Enter selects the active row — toggling a chosen one off and stopping propagation', () => {
   // rows: bug (chosen), perf, ux, linear
-  assert.deepEqual(decideTokenKey('Enter', state({ activeIndex: 1 })).action, { type: 'toggle', id: 'perf' })
+  const pick = decideTokenKey('Enter', state({ activeIndex: 1 }))
+  assert.deepEqual(pick.action, { type: 'toggle', id: 'perf' })
+  assert.equal(pick.preventDefault, true)
+  assert.equal(pick.stopPropagation, true)
   assert.deepEqual(decideTokenKey('Enter', state({ activeIndex: 0 })).action, { type: 'toggle', id: 'bug' })
-  assert.equal(decideTokenKey('Enter', state({ activeIndex: 1 })).preventDefault, true)
 })
 
-test('Enter on a disabled row does nothing, and never submits the form', () => {
+test('Enter on a disabled row does nothing, and never submits or bubbles to the form', () => {
   const decision = decideTokenKey('Enter', state({ activeIndex: 3 }))
   assert.deepEqual(decision.action, { type: 'none' })
   assert.equal(decision.preventDefault, true)
+  assert.equal(decision.stopPropagation, true)
 })
 
-test('Enter on the active create row creates', () => {
+test('Enter on the active create row creates without bubbling', () => {
   const s = state({ query: 'perfo', activeIndex: 1 })
   assert.equal(s.rows[1]?.kind, 'create')
-  assert.deepEqual(decideTokenKey('Enter', s).action, { type: 'create', text: 'perfo' })
+  const decision = decideTokenKey('Enter', s)
+  assert.deepEqual(decision.action, { type: 'create', text: 'perfo' })
+  assert.equal(decision.preventDefault, true)
+  assert.equal(decision.stopPropagation, true)
 })
 
-test('Enter with no active row and no exact match creates the typed text', () => {
-  assert.deepEqual(decideTokenKey('Enter', state({ query: ' flaky ' })).action, { type: 'create', text: 'flaky' })
+test('Enter with no active row and no exact match creates the typed text without bubbling', () => {
+  const decision = decideTokenKey('Enter', state({ query: ' flaky ' }))
+  assert.deepEqual(decision.action, { type: 'create', text: 'flaky' })
+  assert.equal(decision.preventDefault, true)
+  assert.equal(decision.stopPropagation, true)
 })
 
 test('Enter with no active row and an exact match selects it (never toggles it off)', () => {
-  assert.deepEqual(decideTokenKey('Enter', state({ query: 'ux' })).action, { type: 'add', id: 'ux' })
+  const decision = decideTokenKey('Enter', state({ query: 'ux' }))
+  assert.deepEqual(decision.action, { type: 'add', id: 'ux' })
+  assert.equal(decision.preventDefault, true)
+  assert.equal(decision.stopPropagation, true)
   assert.deepEqual(decideTokenKey('Enter', state({ query: 'BUG' })).action, { type: 'add', id: 'bug' })
 })
 
-test('Enter with no active row, no text, or creation off, does nothing', () => {
-  assert.deepEqual(decideTokenKey('Enter', state()).action, { type: 'none' })
+test('Enter with no active row, no text, or creation off, does nothing and never submits', () => {
+  const empty = decideTokenKey('Enter', state())
+  assert.deepEqual(empty.action, { type: 'none' })
+  assert.equal(empty.preventDefault, true)
+  assert.equal(empty.stopPropagation, true)
   assert.deepEqual(decideTokenKey('Enter', state({ canCreate: false, query: 'flaky' })).action, { type: 'none' })
 })
 
@@ -128,6 +143,7 @@ test('a comma behaves exactly as Enter, and is never typed', () => {
     const comma = decideTokenKey(',', s)
     assert.deepEqual(comma, decideTokenKey('Enter', s))
     assert.equal(comma.preventDefault, true)
+    assert.equal(comma.stopPropagation, true)
   }
 })
 

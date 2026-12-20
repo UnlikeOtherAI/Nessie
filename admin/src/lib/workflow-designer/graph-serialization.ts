@@ -6,9 +6,12 @@ import { analyzeWorkflowCanvasStructure, buildExecutableNodeConfig } from './can
 import type { WorkflowCanvasNode, WorkflowConnection } from './types'
 
 export class WorkflowCanvasStructureError extends Error {
-  constructor(message: string) {
+  readonly nodeId?: string | undefined
+
+  constructor(message: string, nodeId?: string) {
     super(message)
     this.name = 'WorkflowCanvasStructureError'
+    this.nodeId = nodeId
   }
 }
 
@@ -74,6 +77,7 @@ export const buildWorkflowGraph = (
   if (disconnectedNewNode) {
     throw new WorkflowCanvasStructureError(
       i18n.t('canvasError.disconnectedNamed', { ns: 'workflows', name: disconnectedNewNode.label }),
+      disconnectedNewNode.id,
     )
   }
 
@@ -86,7 +90,7 @@ export const buildWorkflowGraph = (
     if (allLoaded) {
       // Fall through: original implicit sequence, handled by loadedCanvasIndex.
     } else {
-      throw new WorkflowCanvasStructureError(structure.error)
+      throw new WorkflowCanvasStructureError(structure.error, structure.nodeId)
     }
   }
 
