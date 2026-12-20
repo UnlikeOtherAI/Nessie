@@ -181,17 +181,30 @@ class NessieChatModule : Module() {
             ""
         } else suspendCancellableCoroutine { continuation ->
             val id = "page-" + UUID.randomUUID()
+            val preview = options["kind"] == "attachmentPreview"
+            var pendingPreview: File? = null
             synchronized(grants) {
-                if (!routes.value.containsKey(route.owner)) {
+                val current = routes.value[route.owner]
+                if (current == null || preview && current.revision != route.revision) {
                     continuation.cancel()
                     return@suspendCancellableCoroutine
                 }
-                perform(route.owner, id, options, { continuation.resume(it) }, { code, _, _, detail ->
+                perform(route.owner, id, options, { value ->
+                    if (preview) synchronized(grants) {
+                        val file = pageCacheFile(value, context.cacheDir)
+                        if (routes.value[route.owner]?.revision != route.revision) continuation.cancel()
+                        if (continuation.isActive) pendingPreview = file else file.delete()
+                    }
+                    continuation.resume(value)
+                }, { code, _, _, detail ->
                     continuation.resumeWithException(PageFailure(code, detail))
                 }, receive)
             }
             continuation.invokeOnCancellation {
-                synchronized(grants) { grants[route.owner]?.calls?.get(id)?.cancel() }
+                synchronized(grants) {
+                    grants[route.owner]?.calls?.get(id)?.cancel()
+                    pendingPreview?.delete()
+                }
             }
         }
 
@@ -239,7 +252,8 @@ class NessieChatModule : Module() {
                             val request = if (sameOrigin(url, previous.request.url)) previous.request.newBuilder().url(url)
                                 else {
                                     val cleanPath = path.substringBefore('?')
-                                    val allowCrossOrigin = (kind == "download" && cleanPath.startsWith("/api/attachments/")) ||
+                                    val allowCrossOrigin = ((kind == "download" || kind == "attachmentPreview") &&
+                                        cleanPath.startsWith("/api/attachments/")) ||
                                         (kind == "avatar" && (cleanPath.startsWith("/api/attachments/") ||
                                             (cleanPath.startsWith("/api/v1/identity/users/") && cleanPath.endsWith("/avatar")) ||
                                             (cleanPath.startsWith("/api/v1/identity/team/members/") && cleanPath.endsWith("/avatar"))))
@@ -315,7 +329,7 @@ class NessieChatModule : Module() {
                                 }
                                 "data:$mime;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
                             }
-                            "download" -> {
+                            "download", "attachmentPreview" -> {
                                 val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }
                                 val file = File.createTempFile("chat-", suffix?.let { ".$it" } ?: ".bin", context.cacheDir)
                                 try {

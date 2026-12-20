@@ -1,6 +1,6 @@
 package works.nessie.chat
 
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -11,6 +11,9 @@ private val ticketImage = Regex("""!\[([^\]]*)]\(([^)\s]*)[^)]*\)""")
 internal fun ticketFileMatches(approval: String, id: String, type: String, path: String): Boolean =
     type in screenshotTypes &&
         path.equals("/api/v1/workflows/approvals/$approval/ticket-comment/files/$id", ignoreCase = true)
+
+internal fun ticketPreviewReviewed(required: List<String>?, reviewed: Set<String>): Boolean =
+    required?.all(reviewed::contains) == true
 
 // Do not use rows() here. Discarding an unreadable item could turn a comment
 // with a missing screenshot into an apparently complete text-only publication.
@@ -41,7 +44,9 @@ internal fun ApprovalTicket(
 ) {
     val t = card.t
     val actions = rememberActions()
-    val read = readPage(Triple(card.session.route.owner, path, live), actions.version) {
+    val revision = LocalGrantRevision.current
+    val readKey = Triple(card.session.route.owner, path, Triple(live, revision, actions.version))
+    val read = readPageWithPolicy(readKey, actions.version, clearOnAccessLoss = true) {
         card.session.get("$path/ticket-comment")
     }
     val draft = read.value?.takeIf {
@@ -50,6 +55,13 @@ internal fun ApprovalTicket(
             it.text("state") in ticketStates
     }
     val files = draft?.ticketScreenshots(id)
+    val snapshot = draft?.toString()
+    var reviewed by remember(readKey, snapshot) { mutableStateOf(emptySet<String>()) }
+    var unavailable by remember(readKey, snapshot) { mutableStateOf(emptySet<String>()) }
+    val ready = ticketPreviewReviewed(files?.map { it.id }, reviewed)
+    val expires = draft?.text("expiresAt")?.let(::parseTime)?.time
+    fun canApprove() = ready && draft?.text("state") == "pending" &&
+        expires != null && expires > System.currentTimeMillis() && card.session.active()
     if (read.loading) {
         NessieSpinner(label = t("Loading the exact comment…"))
     } else if (draft == null || files == null) {
@@ -70,18 +82,31 @@ internal fun ApprovalTicket(
         NessieText(ticketCommentText(draft.text("body"), paths) { label, attached ->
             if (attached) t("[Screenshot: %@]", label) else t("[Picture not shown: %@]", label)
         }, selectable = true)
-        for (file in files) {
-            CardDownload(card, actions, file.text("filename"), file.text("previewPath"), file.text("filename"))
+        val save = rememberMailFileSaver(card.session, actions)
+        for (file in files) key(readKey, snapshot, file.id) {
+            PageAttachment(card.session, actions, file.text("filename"), file.text("previewPath"),
+                file.text("mime"), save, fullResolution = true,
+                onDisplayed = {
+                    reviewed = reviewed + file.id
+                    unavailable = unavailable - file.id
+                }, onFailure = {
+                    reviewed = reviewed - file.id
+                    unavailable = unavailable + file.id
+                })
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (draft.optBoolean("awaitsAnswer")) NessieText(t("This comment asks for an answer."))
         if (draft.text("state") == "unknown") UnknownPublication(t)
-        if (live && files.isNotEmpty()) {
+        if (live && unavailable.isNotEmpty()) {
             NessieNotice(t("Screenshot unavailable. The comment cannot be approved."), tone = NessieTone.Warning)
             NessieLink(t("Open in web"), { card.session.emit("present-web") })
+        } else if (live && !ready) {
+            NessieNotice(t("Review every screenshot before approving."), tone = NessieTone.Info)
         }
     }
-    if (live) ApprovalButtons(card, enabled, draft?.text("state") == "pending" && files?.isEmpty() == true, decide)
+    if (live) ApprovalButtons(card, enabled, canApprove(), decide = { accept, version, note ->
+        if (!accept || canApprove()) decide(accept, version, note)
+    })
 }
 
 @Composable

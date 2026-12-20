@@ -168,6 +168,9 @@ internal fun ScreensPage() {
             }
         }
     }
+    Specimen("NessieAttachmentPreview", "The full image or active PDF page.", bleeds = true) {
+        Frame(230.dp) { AttachmentExample(Modifier.weight(1f)) }
+    }
     Specimen("NessieSelectSheet", "Picks from a long list, with search past eight choices.", bleeds = true) {
         Frame(280.dp) {
             NessieSheetScaffold("Owner", noop, scrolls = false) {

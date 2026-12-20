@@ -76,6 +76,7 @@ export type {
 export * from './screens/NessieScreen'
 export * from './screens/NessieBars'
 export * from './screens/NessieSheet'
+export { NessieAttachmentPreview } from './screens/NessieAttachmentPreview'
 
 // Calendar and charts
 export { NessieCalendarGrid } from './lists/NessieCalendarGrid'
