@@ -24,7 +24,8 @@ const count = (value: number | null): number => z.number().int().nonnegative().p
 
 export const requirePolicyRunReadable = async (prisma: PrismaClient, actor: AgentEditActor, runId: string) => {
   const run = await prisma.run.findFirstOrThrow({ where: { id: runId,
-    thread: { channel: { organizationId: actor.organizationId, AND: [channelInTeamWhere(actor.teamId!)] } } } })
+    thread: { channel: { organizationId: actor.organizationId,
+      AND: [channelInTeamWhere(actor.teamId!, actor.userId)] } } } })
   if (!await canUserReadRunDerivedRecord(prisma, { organizationId: actor.organizationId, runId,
     uoaIdentity: actor.uoaIdentity, userId: actor.userId })) throw new Error('Context policy source access revoked')
   return run

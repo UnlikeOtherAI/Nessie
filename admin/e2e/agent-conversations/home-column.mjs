@@ -46,12 +46,16 @@ const settledCount = async (page, scope, expected, label) => {
   return titles
 }
 
-/** Type a search and wait for the server's answer to it, not the previous one. */
+/**
+ * Type a search and wait for the server's answer to it, not the previous one:
+ * one for Ongoing and one for the chats, the two reads the list is made of.
+ */
 const searchFor = async (page, scope, text) => {
-  const answered = page.waitForResponse((response) => {
+  const answered = Promise.all(['only', 'exclude'].map((half) => page.waitForResponse((response) => {
     const url = new URL(response.url())
     return url.pathname.endsWith('/conversations') && url.searchParams.get('q') === text.trim()
-  }, { timeout: 30_000 })
+      && url.searchParams.get('bound') === half
+  }, { timeout: 30_000 })))
   await page.locator(`${scope} [data-testid="agent-conversations-browser-search"]`).fill(text)
   await answered
 }
@@ -109,13 +113,13 @@ export const exerciseHomeColumn = async ({ fixture, gallery, goto, prisma, scree
         `the home opens on its Conversations tab (${viewport})`)
     }
 
-    // One page, then a link for the rest of the history. A page is 30
-    // conversations; the Tickets and Documents folds hold some of them closed,
+    // One page, then a link for the rest of the history. A page is 30 chats;
+    // Ongoing above them shows at most five rows until its own Show more,
     // so the rows on screen are counted against each other, not against 30.
     const more = list.getByTestId('agent-conversation-list-more')
     await more.waitFor({ timeout: 30_000 })
     const firstPage = await columnRows(list).allInnerTexts()
-    assert.ok(firstPage.length > 20 && firstPage.length <= 30,
+    assert.ok(firstPage.length > 20 && firstPage.length <= 35,
       `one page of history (${viewport}): ${firstPage.length}`)
     assert.ok(!firstPage.some((row) => row.includes(oldestTitle)), `the oldest is not loaded yet (${viewport})`)
     assert.equal((await more.innerText()).trim(), 'Show more', `the pager is a quiet Show more row (${viewport})`)

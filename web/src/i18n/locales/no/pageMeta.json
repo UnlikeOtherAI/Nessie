@@ -291,6 +291,11 @@
       "navLabel": "Innboks",
       "title": "E-post og uleste samtaler i Innboks",
       "summary": "Koble til postbokser, sorter og besvar e-post, ta igjen svar og gjør meldinger til arbeid."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO og utvikling",
+      "title": "CTO-ferdigheter, håndbøker, retrospektiver og MCP-styring",
+      "summary": "Slå på utviklingsferdigheter, skriv development.md-håndbøker for team og prosjekt, følg helsesignaler i Prosjektoversikt, husk korrigeringer og styr alt over Nessie MCP."
     }
   }
 }

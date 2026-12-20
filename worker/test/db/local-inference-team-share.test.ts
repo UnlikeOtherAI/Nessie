@@ -71,6 +71,7 @@ const fixture = async (t: TestContext) => {
   const share = (everyone: boolean) => prisma.executorTeamAccess.upsert({ where: { executorId: executor.id },
     create: { executorId: executor.id, teamId: scope.teamId, everyone }, update: { everyone } })
   t.after(async () => {
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: `push:reply:${seeded.runId}` } })
     await prisma.executorTeamAccess.deleteMany({ where: { executorId: executor.id } })
     await prisma.agent.update({ where: { id: agent.id }, data: { localInferenceBindingId: null } })
     await prisma.agentLocalInferenceBinding.delete({ where: { id: stored.id } })
@@ -137,7 +138,7 @@ runDatabaseTest('team-wide triggers authorize local inference under their creato
         channelId: parseChannelId(f.scope.channelId),
         purpose: 'webhook',
         requestId: randomUUID(),
-        threadId: parseThreadId(f.scope.threadId),
+        threadId: parseThreadId(f.seeded.threadId),
       },
     }
   }
@@ -166,3 +167,76 @@ runDatabaseTest('team-wide triggers authorize local inference under their creato
   await f.share(false)
   assert.equal(await f.prisma.$transaction(tx => stillShared(tx)), false)
 })
+
+for (const race of ['live', 'claim', 'admission error', 'silent successor', 'recovery', 'stop', 'recovered stop',
+  'stop during error'] as const) {
+  runDatabaseTest(`paused local host at funding admission: ${race}`, async t => {
+    const { assertRunAdmission } = await import('@nessie/db')
+    const { executeRunJob } = await import('../../src/run/execute/run-job.js')
+    const { claimRunForExecution, withRunExecutorFence } = await import('../../src/run/execute/lifecycle.js')
+    const { prisma, scope, seeded, deps, stored } = await fixture(t)
+    const { runId, taskId, threadId, payload } = seeded
+    const { agentId } = scope
+    await assertRunAdmission(prisma, payload)
+    await prisma.localInferenceHost.update({ where: { id: stored.hostId }, data: { pausedAt: new Date() } })
+    const pushKey = `push:reply:${runId}`
+    const claim = async (silent: boolean) => {
+      const owner = await withRunExecutorFence(runId, () => claimRunForExecution(prisma, runId))
+      assert.ok(owner.claimed)
+      if (silent) await prisma.run.update({ where: { id: runId }, data: { executorHeartbeatAt: new Date(0) } })
+      return owner.token
+    }
+    const stale = race === 'recovery' || race === 'recovered stop' || race === 'silent successor'
+    const initialToken = stale || race === 'live' ? await claim(stale) : null
+    let winner = initialToken
+    const stopped = race === 'stop' || race === 'recovered stop' || race === 'stop during error'
+    const lost = !stopped && race !== 'recovery'
+    const stop = () => prisma.run.update({ where: { id: runId }, data: { cancelRequestedAt: new Date() } })
+    if (stopped && race !== 'stop during error') await stop()
+    // Another run on a different thread keeps this agent busy even if this one ends.
+    const sibling = await prisma.thread.create({ data: { channelId: scope.channelId } })
+    const other = await prisma.run.create({ data: { threadId: sibling.id, agentId,
+      status: 'running', executorToken: randomUUID(), executorHeartbeatAt: new Date() } })
+    await prisma.agent.update({ where: { id: agentId }, data: { status: 'executing' } })
+    await prisma.runToolEffect.create({ data: { runId, toolCallId: 'keep', toolName: 'test', state: 'dispatched' } })
+    let fundingReads = 0
+    const db = prisma.$extends({ query: { localInferenceHost: { async findFirst({ args, query }) {
+      const host = await query(args)
+      fundingReads++
+      if (race === 'stop during error') {
+        await stop()
+        throw new Error('deliberate admission failure after Stop')
+      }
+      if (race === 'claim' || race === 'admission error' || race === 'silent successor') {
+        winner = await claim(race === 'silent successor')
+        if (race === 'admission error') throw new Error('deliberate admission failure after competing claim')
+      }
+      return host
+    } } } }) as unknown as typeof prisma
+    const events: string[] = []
+    const realtimeTransport = new Proxy(deps.realtimeTransport, { get(target, key) {
+      if (key === 'publishWs') return async (_scopes: unknown, event: { event: string }) => { events.push(event.event) }
+      if (key === 'publishSse') return async (_threadId: string, name: string) => { events.push(name) }
+      return Reflect.get(target, key)
+    } })
+    await executeRunJob({ ...deps, prisma: db, realtimeTransport }, payload, { attempt: 3, maxAttempts: 3 })
+    assert.equal(fundingReads, race === 'live' ? 0 : 1)
+    const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+    assert.equal(run.status, lost ? 'running' : stopped ? 'cancelled' : 'failed')
+    if (lost) assert.equal(run.executorToken, winner)
+    else if (stale) assert.ok(run.executorToken && run.executorToken !== initialToken)
+    assert.equal((await prisma.task.findUniqueOrThrow({ where: { id: taskId } })).status, lost ? 'inbox' : run.status)
+    assert.equal(await prisma.runToolEffect.count({ where: { runId } }), lost ? 1 : 0)
+    assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.failed' } }), 0)
+    assert.equal(await prisma.taskEvent.count({ where: { taskId, eventType: 'run.cancelled' } }), stopped ? 1 : 0)
+    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).status, 'executing')
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: other.id } })).executorToken, other.executorToken)
+    assert.ok(!events.includes('agent.status') && !events.includes('stream.start'))
+    if (lost) assert.deepEqual(events, [])
+    const messages = await prisma.message.findMany({ where: { threadId, role: 'assistant' } })
+    assert.equal(messages.length, lost ? 0 : 1)
+    if (stopped) assert.equal(messages[0]?.content, 'cancelled')
+    if (race === 'recovery') assert.match(messages[0]!.content, /selected local host is paused/)
+    assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: pushKey } }), lost ? 0 : 1)
+  })
+}

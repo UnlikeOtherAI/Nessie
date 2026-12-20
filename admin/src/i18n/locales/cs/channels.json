@@ -203,7 +203,8 @@
     "todos": "Úkoly",
     "triggers": "Spouštěče",
     "automations": "Automatizace",
-    "sections": "Sekce kanálu"
+    "sections": "Sekce kanálu",
+    "tickets": "Tikety"
   },
   "decisions": {
     "title": "Rozhodnutí agentů",
@@ -1144,7 +1145,27 @@
     },
     "genericAgent": "Agent",
     "systemName": "Systém",
-    "personalAssistantName": "Osobní asistent"
+    "personalAssistantName": "Osobní asistent",
+    "move": {
+      "headerAction": "Přesunout aktualizace do nové konverzace",
+      "headerTitle": "Plánované a další automatické aktualizace, které chodí sem, budou místo toho chodit do nové konverzace.",
+      "pending": "Přesouvám aktualizace…",
+      "failed": "Aktualizace se nepřesunuly.",
+      "unconfirmed": "Nepodařilo se ověřit, zda se aktualizace přesunuly.",
+      "retry": "Zkusit znovu",
+      "dismiss": "Zavřít",
+      "nothingToMove": "Do této konverzace teď nic nehlásí.",
+      "skipWhenEmpty": "Tento plán posílá zprávy jen tehdy, když je v jeho konverzaci něco nového, takže zůstává tady.",
+      "notFound": "Tyto aktualizace už byly přesunuty, nebo tato konverzace už neexistuje.",
+      "requestReused": "Tento pokus nejde zopakovat. Začněte znovu volbou „Přesunout aktualizace do nové konverzace“.",
+      "destinationGone": "Konverzace, kam se tyto aktualizace přesunuly, byla smazána. Přesuňte je znovu a vznikne nová.",
+      "destinationRefused": "Do této konverzace se aktualizace přesunout nedají. Přesuňte je raději do nové konverzace.",
+      "sameConversation": "Tyto aktualizace už do té konverzace chodí.",
+      "keptTitle": "Některé aktualizace se nepřesunuly.",
+      "keptSkipWhenEmpty": "Zůstává v původní konverzaci. Posílá zprávy jen tehdy, když je v ní něco nového.",
+      "keptAlreadyThere": "Už sem posílá.",
+      "keptBack": "Otevřít původní konverzaci"
+    }
   },
   "agentInfo": {
     "close": "Zavřít",
@@ -1292,6 +1313,7 @@
     "adminsReplyOnly": "V tomto kanálu jen pro čtení mohou odpovídat pouze správci.",
     "joinToReply": "Chcete-li odpovědět, připojte se ke kanálu.",
     "deleteAnnouncementConsequences": "Smazáním tohoto oznámení zrušíte nevyřízená potvrzení i připomenutí. Tuto akci nelze vrátit zpět.",
+    "deleteTicketCardConsequences": "Smazáním této karty přestanou v chatu s tímto agentem chodit novinky o tomto tiketu; agent na něm dál pracuje. Tuto akci nelze vrátit zpět.",
     "cannotUndo": "Tuto akci nelze vrátit zpět.",
     "adminAnnouncementNote": "Oznámení správců upozorní všechny v rozsahu tohoto kanálu. Tato upozornění jsou vždy zapnutá.",
     "requiresConfirmation": "Vyžaduje potvrzení",
@@ -1506,6 +1528,5 @@
       "note": "Agent {{agent}} si to přečte v dalším kroku · zůstane v jeho myšlenkovém postupu",
       "notRead": "Agent {{agent}} si to nepřečetl"
     }
-  },
-  "guestAgentsNotice": "Agenti zatím hostům neodpovídají. Vaše zprávy vidí lidé v této místnosti."
+  }
 }

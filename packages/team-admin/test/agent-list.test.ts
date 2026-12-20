@@ -63,7 +63,7 @@ test('an owner’s widening arms never reach past a deletion', async () => {
   const where = await listWhere(true, true) as { deletedAt?: unknown; OR: unknown[] }
   assert.equal(where.deletedAt, null)
   assert.deepEqual(where.OR.slice(1), [
-    { systemManaged: false, AND: [agentInTeamWhere(teamId)] },
+    { systemManaged: false, AND: [agentInTeamWhere(teamId, userId)] },
     { organizationId, systemManaged: true },
   ])
 })

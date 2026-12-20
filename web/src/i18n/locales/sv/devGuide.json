@@ -267,6 +267,11 @@
     ],
     "rules": "Inställningarna gäller strikt per team. Alla medlemmar kan läsa tabellen; endast teamansvariga kan ändra den. Teamets egna texter kapslas in i backticks som data och åsidosätter aldrig behörigheter eller godkännanden."
   },
+  "organize": {
+    "title": "Ordna T3 Code-sessioner",
+    "text": "Öppna ⋯ under Dev → Work → Alla kodningssessioner för att fästa, skjuta upp, avsluta eller arkivera en session. Grupper kan samla sessioner från flera datorer. Återställ en session från arkivet. Menyn finns också i sessionen, ärendet och loggen. Huvudsessionen förblir öppen medan ärendet pågår eller granskas.",
+    "availability": "På ärendet och i loggen kan du avsluta, öppna igen, gruppera, arkivera och återställa sessionen. Slå på Thread Groups i T3 Code under Inställningar → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Öppna <strong>Dev → DeepTest</strong> för att läsa en exempelrapport och prova identitetskontrollen och avtalet med exempeldata.",

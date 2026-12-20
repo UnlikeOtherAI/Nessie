@@ -124,7 +124,9 @@ struct ConversationCard: View {
       api: card.api, path: "/api/v1/agents/threads/" + reference["threadId"].text + "/conversation"
     ) { $0["activeRun"].isObject ? 15 : 60 } content: { record in
       ChatCardShell {
-        ChatCardDoorway(title: title(record), detail: preview(record), symbol: "bubble.left.and.bubble.right") {
+        ChatCardDoorway(
+          title: ConversationRules.title(record), detail: preview(record), symbol: "bubble.left.and.bubble.right"
+        ) {
           card.navigate("/channels/" + record["channel"]["id"].text + "/threads/" + record.id)
         }
         HStack(spacing: 8) {
@@ -141,10 +143,6 @@ struct ConversationCard: View {
         }
       }
     }
-  }
-
-  private func title(_ record: ChatValue) -> String {
-    record["titleIsDefault"].yes ? L("New conversation") : record["title"].text
   }
 
   private func preview(_ record: ChatValue) -> String {

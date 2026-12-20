@@ -61,6 +61,8 @@ export function NessieListRow(props: {
   /** How many lines the title may take before it is cut. Two unless told. */
   titleLines?: number
   subtitleLines?: number
+  /** Spoken in place of the button's visible text, for icons and abbreviated counts. */
+  accessibilityLabel?: string
   onPress?: () => void
 }) {
   const { leading, accessory, destructive = false } = props
@@ -114,7 +116,11 @@ export function NessieListRow(props: {
     </NessieText>
   ) : null
   const row = (
-    <View style={{ backgroundColor: props.isSelected ? palette.accentSoft : 'transparent' }}>
+    <View
+      accessible={!props.onPress && !!props.accessibilityLabel}
+      accessibilityLabel={!props.onPress ? props.accessibilityLabel : undefined}
+      style={{ backgroundColor: props.isSelected ? palette.accentSoft : 'transparent' }}
+    >
       <NessieRowLayout leading={leadingView} trailing={stacksAccessory ? null : accessoryView}>
         <View style={{ gap: space.s2 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.s8 }}>
@@ -146,7 +152,11 @@ export function NessieListRow(props: {
   )
   if (!props.onPress) return row
   return (
-    <NessiePressable onPress={props.onPress} accessibilityState={{ selected: props.isSelected }}>
+    <NessiePressable
+      onPress={props.onPress}
+      accessibilityLabel={props.accessibilityLabel}
+      accessibilityState={{ selected: props.isSelected }}
+    >
       {row}
     </NessiePressable>
   )

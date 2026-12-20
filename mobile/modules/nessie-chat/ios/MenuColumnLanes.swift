@@ -1,6 +1,7 @@
 import Foundation
 
 let menuSymbols: [String: String] = [
+  "pin": "pin", "pinOff": "pin.slash",
   "channel": "number", "lock": "lock", "computer": "desktopcomputer", "code": "chevron.left.forwardslash.chevron.right",
   "plus": "plus", "document": "doc", "archive": "archivebox", "calendar": "calendar", "clock": "clock",
   "mail": "envelope", "list": "list.bullet", "bank": "building.columns", "chart": "chart.bar",

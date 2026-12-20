@@ -97,7 +97,8 @@
     "guests": {
       "title": "Bjud in en gäst till utvalda projekt",
       "text": [
-        "En gäst är någon utanför teamet, till exempel en kund eller en underleverantör, som bara arbetar med er i utvalda projekt. Där är gästen fullvärdig medlem: arbetar på tavlor och ärenden, skriver dokumenten som finns där och skriver i projektets kanaler. Gästen ser inget annat i teamet. En gäst tar en betald plats, precis som alla medlemmar."
+        "En gäst är någon utanför teamet, till exempel en kund eller en underleverantör, som bara arbetar med er i utvalda projekt. Där är gästen fullvärdig medlem: arbetar på tavlor och ärenden, skriver dokumenten som finns där och skriver i projektets kanaler. Gästen ser inget annat i teamet. En gäst tar en betald plats, precis som alla medlemmar.",
+        "Agenter svarar en gäst precis som alla andra medlemmar. När en agent letar upp något åt en gäst hittar den bara det som gästen själv kan öppna. Gästen läser också det som agenter svarar dig i projektets kanaler. Gäster kan även söka, delta i samtal och skicka direktmeddelanden till personerna i sina projekt."
       ],
       "steps": [
         "Öppna projektet, sedan <strong>Inställningar</strong> → <strong>Personer</strong>, och tryck på <strong>Bjud in en gäst</strong>. Eller tryck på <strong>Bjud in personer</strong> under <strong>Admin</strong> → <strong>Personer</strong> och välj <strong>Bjud in en gäst</strong>.",

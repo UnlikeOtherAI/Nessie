@@ -4,12 +4,23 @@ import i18n from '../../../i18n/i18n'
 const conversationText = (key: string, fallback: string): string =>
   i18n.isInitialized ? i18n.t(key, { ns: 'agentConversations' }) : fallback
 
-/** Preserve authored titles, including one identical to the English default. */
+/**
+ * Preserve authored titles, including one identical to the English default.
+ * An unnamed conversation something reports into is called by what reports
+ * there, in the reader's language: the server sends the kind's English label
+ * as `title` with `titleFrom: 'sourceLabel'`, and this translates it by
+ * `source.kind`, keeping the English as the fallback. A project's name and a
+ * stored title are drawn as sent.
+ */
 export const conversationDisplayTitle = (
-  conversation: Pick<AgentConversationRecord, 'title' | 'titleIsDefault'>,
-): string => conversation.titleIsDefault
-  ? conversationText('newConversation', 'New conversation')
-  : conversation.title
+  conversation: Pick<AgentConversationRecord, 'title' | 'titleIsDefault' | 'titleFrom'>
+    & { source?: AgentConversationRecord['source'] | undefined },
+): string => {
+  const kind = conversation.source?.kind
+  if (conversation.titleFrom === 'sourceLabel' && kind) return conversationText(`source.${kind}`, conversation.title)
+  if (!conversation.titleIsDefault) return conversation.title
+  return conversationText('newConversation', 'New conversation')
+}
 
 /**
  * How a conversation names the room it lives in, and how old it is.

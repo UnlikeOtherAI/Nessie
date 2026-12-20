@@ -98,7 +98,7 @@ export const loadChannelForAgentManagement = async (
   },
 ): Promise<ChannelAgentManagementOutcome> => {
   const channel = await prisma.channel.findUnique({
-    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId)] },
+    where: { id: input.channelId, AND: [channelInTeamWhere(input.teamId, input.userId)] },
     select: {
       deletedAt: true,
       dashboardId: true,

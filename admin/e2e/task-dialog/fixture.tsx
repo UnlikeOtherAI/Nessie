@@ -23,7 +23,7 @@ import { initializeLocalization, LANGUAGE_STORAGE_KEY } from '../../src/i18n/i18
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { BoardSettingsPage } from '../../src/pages/project/BoardSettingsPage'
 import { AgentIdentityProvider } from '../../src/providers/AgentIdentityProvider'
-import { AuthSessionProvider } from '../../src/providers/AuthSessionProvider'
+import { AuthSessionProvider, useAuthSession } from '../../src/providers/AuthSessionProvider'
 import '../../src/styles.css'
 import { BoardListView } from '../../src/components/features/projects/kanban/BoardListView'
 import { KanbanBoard } from '../../src/components/features/projects/kanban/KanbanBoard'
@@ -51,7 +51,7 @@ try {
 } catch {
   // A draft left by a previous run would change what the dialog shows.
 }
-if (scenario === 'settings' || scenario === 'columns' || scenario === 'types' || scenario === 'ticket') {
+if (['settings', 'columns', 'types', 'ticket', 'viewer-back'].includes(scenario)) {
   try {
     window.localStorage.setItem('nessie.admin.token', 'task-dialog-fixture')
   } catch {
@@ -429,6 +429,8 @@ const client = {
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
 const Scenario = () => {
+  const { me } = useAuthSession()
+  if (scenario === 'viewer-back' && !me) return null
   if (scenario === 'documents') return <AgentDocumentFixture />
   if (scenario === 'settings' || scenario === 'columns' || scenario === 'types') {
     return (

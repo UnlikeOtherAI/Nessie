@@ -18,10 +18,17 @@ public struct NessieReaction: Identifiable, Equatable, Sendable {
 public struct NessieReactionChip: View {
   @Environment(\.nessiePalette) private var palette
   private let reaction: NessieReaction
+  private let label: String?
+  private let isDisabled: Bool
   private let action: () -> Void
 
-  public init(_ reaction: NessieReaction, action: @escaping () -> Void) {
+  public init(
+    _ reaction: NessieReaction, accessibilityLabel: String? = nil, isDisabled: Bool = false,
+    action: @escaping () -> Void
+  ) {
     self.reaction = reaction
+    label = accessibilityLabel
+    self.isDisabled = isDisabled
     self.action = action
   }
 
@@ -39,11 +46,13 @@ public struct NessieReactionChip: View {
       .overlay {
         if reaction.isMine { Capsule().strokeBorder(palette.link, lineWidth: NessieSize.borderWidth) }
       }
-      .frame(minHeight: NessieSize.controlCompact)
+      .frame(minHeight: NessieSize.controlRegular)
       .contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade)
-    .accessibilityLabel("\(reaction.emoji) \(reaction.count)")
+    .disabled(isDisabled)
+    .opacity(isDisabled ? NessieOpacity.disabled : 1)
+    .accessibilityLabel(label ?? "\(reaction.emoji) \(reaction.count)")
     .accessibilityAddTraits(reaction.isMine ? [.isSelected] : [])
   }
 }
@@ -63,7 +72,9 @@ public struct NessieMessageRow<Content: View>: View {
   @Environment(\.nessieStrings) private var strings
   private let author: String
   private let time: String
-  private let avatar: NessieAvatar
+  private let avatar: AnyView
+  private let onAuthor: (() -> Void)?
+  private let trailing: AnyView?
   private let tag: String?
   private let note: String?
   private let state: NessieMessageState
@@ -75,15 +86,19 @@ public struct NessieMessageRow<Content: View>: View {
   private let content: Content
 
   /// `tag` marks the kind of author (“Agent”); `note` follows the time (“edited”). Both arrive translated.
+  /// The host can supply a remote portrait and its own actions. A trailing control replaces the menu.
   public init(
-    author: String, time: String, avatar: NessieAvatar, tag: String? = nil, note: String? = nil,
+    author: String, time: String, avatar: some View, tag: String? = nil, note: String? = nil,
     state: NessieMessageState = .sent, isHighlighted: Bool = false, reactions: [NessieReaction] = [],
     menu: [[NessieMenuItem]] = [], onReact: @escaping (NessieReaction) -> Void = { _ in },
-    onRetry: (() -> Void)? = nil, @ViewBuilder content: () -> Content
+    onRetry: (() -> Void)? = nil, onAuthor: (() -> Void)? = nil, trailing: AnyView? = nil,
+    @ViewBuilder content: () -> Content
   ) {
     self.author = author
     self.time = time
-    self.avatar = avatar
+    self.avatar = AnyView(avatar)
+    self.onAuthor = onAuthor
+    self.trailing = trailing
     self.tag = tag
     self.note = note
     self.state = state
@@ -95,13 +110,33 @@ public struct NessieMessageRow<Content: View>: View {
     self.content = content()
   }
 
-  private var header: some View {
+  @ViewBuilder private var authorName: some View {
+    let name = Text(author).nessieText(.labelStrong, .ink).fixedSize(horizontal: false, vertical: true)
+    if let onAuthor {
+      Button(action: onAuthor) { name }.buttonStyle(.nessieFade)
+    } else {
+      name
+    }
+  }
+
+  private var metadata: some View {
     HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s6) {
-      Text(author).nessieText(.labelStrong, .ink).lineLimit(1)
       if let tag, !tag.isEmpty { NessiePill(tag, outlined: true) }
-      Text(time).nessieText(.caption, .inkSubtle).lineLimit(1)
-      if let note, !note.isEmpty { Text(note).nessieText(.caption, .inkSubtle).lineLimit(1) }
-      Spacer(minLength: NessieSpace.s0)
+      Text(time).nessieText(.caption, .inkSubtle)
+      if let note, !note.isEmpty { Text(note).nessieText(.caption, .inkSubtle) }
+    }
+  }
+
+  private var header: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s6) {
+        authorName
+        metadata
+      }
+      VStack(alignment: .leading, spacing: NessieSpace.s2) {
+        authorName
+        metadata
+      }
     }
   }
 
@@ -129,7 +164,11 @@ public struct NessieMessageRow<Content: View>: View {
         content.frame(maxWidth: .infinity, alignment: .leading)
         footer
       }
-      if !menu.isEmpty { NessieMoreButton(sections: menu) }
+      if let trailing {
+        trailing
+      } else if !menu.isEmpty {
+        NessieMoreButton(sections: menu)
+      }
     }
     .padding(.horizontal, NessieSpace.s16)
     .padding(.vertical, NessieSpace.s8)
@@ -142,14 +181,16 @@ public struct NessieMessageRow<Content: View>: View {
 extension NessieMessageRow where Content == Text {
   /// A message whose body is plain text.
   public init(
-    author: String, time: String, avatar: NessieAvatar, text: String, tag: String? = nil,
+    author: String, time: String, avatar: some View, text: String, tag: String? = nil,
     note: String? = nil, state: NessieMessageState = .sent, isHighlighted: Bool = false,
     reactions: [NessieReaction] = [], menu: [[NessieMenuItem]] = [],
-    onReact: @escaping (NessieReaction) -> Void = { _ in }, onRetry: (() -> Void)? = nil
+    onReact: @escaping (NessieReaction) -> Void = { _ in }, onRetry: (() -> Void)? = nil,
+    onAuthor: (() -> Void)? = nil, trailing: AnyView? = nil
   ) {
     self.init(
       author: author, time: time, avatar: avatar, tag: tag, note: note, state: state,
-      isHighlighted: isHighlighted, reactions: reactions, menu: menu, onReact: onReact, onRetry: onRetry
+      isHighlighted: isHighlighted, reactions: reactions, menu: menu, onReact: onReact, onRetry: onRetry,
+      onAuthor: onAuthor, trailing: trailing
     ) {
       Text(text).font(NessieTextStyle.body.font)
     }
@@ -194,30 +235,41 @@ public struct NessieReplySummary: View {
   private let detail: String?
   private let unread: Int
   private let names: [String]
+  private let participants: AnyView?
+  private let unreadLabel: String?
   private let action: () -> Void
 
   /// `title` is the counted phrase (“3 replies”) and `detail` the last-reply time, both translated.
   public init(
     _ title: String, detail: String? = nil, unread: Int = 0, names: [String] = [],
+    participants: AnyView? = nil, unreadLabel: String? = nil,
     action: @escaping () -> Void
   ) {
     self.title = title
     self.detail = detail
     self.unread = unread
     self.names = names
+    self.participants = participants
+    self.unreadLabel = unreadLabel
     self.action = action
   }
 
   public var body: some View {
     Button(action: action) {
       HStack(spacing: NessieSpace.s8) {
-        if !names.isEmpty { NessieAvatarStack(names: names, size: .xs, limit: 3) }
+        if let participants {
+          participants
+        } else if !names.isEmpty {
+          NessieAvatarStack(names: names, size: .xs, limit: 3)
+        }
         Text(title).nessieText(.labelStrong, .link)
-        if unread > 0 { NessieBadge(unread, tone: .accent) }
+        if unread > 0 {
+          NessieBadge(unread, tone: .accent).accessibilityLabel(unreadLabel ?? String(unread))
+        }
         if let detail, !detail.isEmpty { Text(detail).nessieText(.caption, .inkSubtle).lineLimit(1) }
         Spacer(minLength: NessieSpace.s0)
       }
-      .frame(minHeight: NessieSize.controlCompact)
+      .frame(minHeight: NessieSize.controlRegular)
       .contentShape(Rectangle())
     }
     .buttonStyle(.nessieFade)
@@ -226,7 +278,7 @@ public struct NessieReplySummary: View {
 
 /// Where a conversation is written: a growing text field with at most one action before it and the
 /// send button after it. Attachments, notices and suggestions go in the slot above the field.
-/// Pin it with `nessieBottomBar`.
+/// Pin it with `nessieBottomBar`. While `isBusy`, the draft stays visible and read-only.
 public struct NessieComposer<Accessory: View>: View {
   @Environment(\.nessiePalette) private var palette
   @Environment(\.nessieStrings) private var strings
@@ -262,7 +314,8 @@ public struct NessieComposer<Accessory: View>: View {
 
   @ViewBuilder private var trailingControl: some View {
     if isBusy {
-      ProgressView().frame(width: NessieSize.touchTarget, height: NessieSize.touchTarget)
+      ProgressView().accessibilityLabel(Text(verbatim: strings.send))
+        .frame(width: NessieSize.touchTarget, height: NessieSize.touchTarget)
     } else if !sendable, let trailing {
       NessieIconButton(trailing.icon, label: trailing.label, action: trailing.action)
         .disabled(trailing.disabled)
@@ -282,6 +335,7 @@ public struct NessieComposer<Accessory: View>: View {
         TextField(
           "", text: $text, prompt: Text(placeholder).foregroundColor(palette.inkSubtle), axis: .vertical
         )
+        .disabled(isBusy)
         .lineLimit(1...6)
         .font(NessieTextStyle.body.font)
         .foregroundStyle(palette.ink)

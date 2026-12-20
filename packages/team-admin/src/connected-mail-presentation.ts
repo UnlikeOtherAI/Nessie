@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { prepareSavedActorAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
-import { type AuthorizedActionContext, type ConnectedMailSource, type MailSurfaceDoorwayMode } from '@nessie/schemas'
+import { isFullUoaRole, type AuthorizedActionContext, type ConnectedMailSource,
+  type MailSurfaceDoorwayMode } from '@nessie/schemas'
 import { capabilityIsGranted } from '@nessie/schemas/google-capabilities'
 import { microsoftCapabilityIsGranted } from '@nessie/schemas/microsoft-capabilities'
 
@@ -204,11 +205,16 @@ export const resolveConnectedMailPresentationAccess = async (
       || (decision.entitlements.kind === 'uoa' && !decision.entitlements.teamIds.includes(scope.teamId))) {
       throw new ConnectedMailPresentationError('That mail account is not available to you.')
     }
+    return decision.entitlements.kind === 'local'
+      || isFullUoaRole(decision.entitlements.teamRoles[origin?.actionContext.uoaIdentity?.teamId ?? ''])
   }
   const readAccess = async (db: MailDb, accountId?: string): Promise<ConnectedMailPresentationAccess> => {
-    await checkMembership(db)
+    const fullTeamMember = await checkMembership(db)
     if (input.source === 'mailbox') {
       const mailbox = await resolvePresentationMailbox(db, { ...input, accountId, effectiveUserId: userId })
+      if (mailbox.scope === 'team' && !fullTeamMember) {
+        throw new ConnectedMailPresentationError('That mail account is not available to you.')
+      }
       return { accountId: mailbox.connection.id, basis: mailbox.basis, source: 'mailbox' }
     }
     if (input.source === 'microsoft') {

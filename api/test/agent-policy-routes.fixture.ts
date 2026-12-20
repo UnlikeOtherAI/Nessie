@@ -224,6 +224,7 @@ export const makeApp = (
     projectMember: { findMany: async () => [{ projectId }] },
 
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     team: { findFirst: async ({ where }: { where: { id: string } }) => where.id === teamId
       ? { id: teamId, systemManaged: false, externalOrgId: null, externalTeamId: null } : null },
     // Agent creation now stamps the acting user as the agent's steward, which

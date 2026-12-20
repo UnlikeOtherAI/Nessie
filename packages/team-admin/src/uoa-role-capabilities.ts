@@ -1,4 +1,4 @@
-import { readUoaOrgMe } from '@nessie/runtime'
+import { readUoaGuestStanding, readUoaOrgMe, type UoaGuestStanding } from '@nessie/runtime'
 import { splitUoaTeamsByRole, type UoaSessionIdentity } from '@nessie/schemas'
 
 import {
@@ -27,6 +27,11 @@ export type UoaOrganizationRoleContext = {
    * `teamIds`, never this map, and a team missing here is read on its own.
    */
   teamNames: Record<string, string>
+  /**
+   * Set when UOA calls the caller a guest of the team their own session names
+   * (docs/standards/project-guests.md). That team is in neither list above.
+   */
+  guest?: UoaGuestStanding
 }
 
 const asRecord = (value: unknown): Record<string, unknown> | null =>
@@ -121,10 +126,13 @@ export const readUoaOrganizationRoleContext = async (
   const teams = org?.teams
   const listed = Array.isArray(teams) && teams.every((team) => typeof team === 'string')
   // A team is the caller's only when the role in that exact team makes them a
-  // member. A guest's teams, and teams with no role, are never listed here.
+  // member. A guest's teams, and teams with no role, are never listed here:
+  // whether the session's own team is one they are a guest of is said apart.
   const { memberTeamIds, memberTeamRoles } = splitUoaTeamsByRole(
     listed ? teams as string[] : Object.keys(teamRoles), teamRoles)
+  const guest = readUoaGuestStanding(payload, organizationId, assertionIdentity.teamId)
   return { organizationId: resolvedOrganizationId, role, teamRoles: memberTeamRoles, teamNames,
     ...(listed ? { teamIds: memberTeamIds } : {}),
+    ...(guest ? { guest: guest.standing } : {}),
   }
 }

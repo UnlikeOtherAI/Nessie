@@ -248,7 +248,10 @@ test('a regular iOS build advertises Clients independently of the full preview',
     assert.deepEqual(shell.nativeClients, ['outbox', 'calendar'])
     assert.equal(shell.chatApiOrigin, 'https://api.example')
     assert.equal(shell.navigation, formFactor === 'ipad' ? 'sidebar' : 'tabs')
-    for (const key of ['nativeStack', 'chatPreview', 'channelsHome', 'menuColumns', 'channelPanels']) {
+    const chatKeys = [
+      'nativeStack', 'chatPreview', 'channelsHome', 'menuColumns', 'channelPanels', 'conversationSections',
+    ]
+    for (const key of chatKeys) {
       assert.equal(key in shell, false, key)
     }
   }
@@ -260,6 +263,8 @@ test('a regular iOS build advertises Clients independently of the full preview',
   const preview = readShell({ formFactor: 'ipad', chatPreview: true })
   assert.equal(preview.nativeStack, 1)
   assert.equal(preview.chatPreview, 2)
+  assert.equal(preview.channelPanels, 1)
+  assert.equal(preview.conversationSections, 1)
   assert.equal(preview.navigation, 'tabs')
   const landscapePreview = readShell({
     formFactor: 'large-phone-landscape', hasClientsLandscape: true, chatPreview: true,
@@ -303,6 +308,10 @@ test('a build advertises its native Dev screens only where it offers Clients in 
       ...nativeChatShellCapabilities(capability) })).window.__nessieNativeShell as Record<string, unknown>
   }
   assert.deepEqual(android().nativeDev, ['work'])
+  assert.equal(android().conversationSections, 1)
+  assert.equal(android().channelPanels, 1)
+  assert.equal('conversationSections' in android({ chatPreview: false }), false)
+  assert.equal('conversationSections' in android({ formFactor: 'tablet' }), false)
   assert.equal('nativeClients' in android(), false)
   assert.equal('nativeDev' in android({ chatPreview: false }), false)
   assert.equal('nativeDev' in android({ formFactor: 'tablet' }), false)

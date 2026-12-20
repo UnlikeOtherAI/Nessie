@@ -15,6 +15,10 @@ extension PhoneStackHost {
   func show(_ next: [UIViewController], animated: Bool, fade: Bool = false) {
     guard !next.isEmpty else { return }
     let previous = screens
+    for case let chat as ChatScreenController in previous where chat !== next.last {
+      chat.setUncovered(false)
+      if !next.contains(where: { $0 === chat }) { chat.dispose() }
+    }
     screens = next
     let top = String(describing: type(of: next[next.count - 1]))
     Self.log.debug("shows \(next.count) screens, top \(top, privacy: .public)")
@@ -103,6 +107,9 @@ extension PhoneStackHost {
     refreshBars()
     showRegions()
     let top = screens.last
+    for case let chat as ChatScreenController in screens {
+      chat.setUncovered(chat === top && !overlayOpen)
+    }
     if let home {
       let onTop = top === home && !overlayOpen
       if home.homeNavigation.isTop != onTop { home.homeNavigation.isTop = onTop }
@@ -214,16 +221,19 @@ extension PhoneStackHost {
   /// The person went back with the system's own gesture or Back control.
   func personPopped(from actual: [UIViewController]) {
     let removed = Array(screens[actual.count...])
+    for case let chat as ChatScreenController in removed { chat.dispose() }
     screens = actual
     let top = actual.last
     // A web screen the person returns to keeps its picture until the page has caught up.
     if let web = top as? WebScreenController, removed.contains(where: { $0 is WebScreenController }) {
+      if let key = web.ledgerKey { paintedRoutes.removeAll { $0 == key } }
       web.hold(until: .any)
     }
     if removed.count == 1, removed[0] is WebScreenController || removed[0] is MenuScreenController {
       if removed[0] is MenuScreenController, top is HomeScreenController {
         keeper.call("__nessieNavigate", ["/channels"])
       } else {
+        if let web = removed[0] as? WebScreenController { pendingBackKey = web.ledgerKey }
         keeper.call("__nessieNativeBack", [])
       }
     } else if removed.count == 1, let chat = removed[0] as? ChatScreenController, let key = chat.ledgerKey {

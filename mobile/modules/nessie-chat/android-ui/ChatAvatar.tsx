@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { NessiePill } from '@nessie/mobile-ui'
 import { SvgXml } from 'react-native-svg'
 
 import type { ChatRecord } from './conversation-model'
 import { string } from './conversation-model'
 import type { ChatSession } from './session'
+import { chatText } from './strings'
 import {
   AGENT_PALETTE,
   contrastingInk,
@@ -186,6 +188,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
 })
+
+/** Beside the name of a guest from outside the team, so people know who reads what they write. */
+export const GuestBadge = ({ palette }: { palette: Readonly<Record<string, string>> }) => (
+  <NessiePill text={chatText(palette, 'guest')} outlined />
+)
 
 export function ChannelRowAvatar({
   api,

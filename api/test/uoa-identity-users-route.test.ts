@@ -93,6 +93,7 @@ const makeApp = async (options: AppOptions = {}) => {
     },
     user: {
       upsert: async () => ({id:userId,uoaSub:member.uoaSub}),
+      findFirst: async () => null,
       findMany: async () => {
         userReads += 1
         return options.users ?? [boundUser()]

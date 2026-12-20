@@ -66,6 +66,7 @@ const seed = async (prisma: PrismaClient) => {
     editorId: editor!.id,
     outsiderId: outsider!.id,
     workThreadId: workThread.id,
+    channelId: channel.id,
     ordinaryThreadId: ordinaryThread.id,
     workId: work.id,
     cleanup: async () => {
@@ -188,6 +189,9 @@ dbTest('an author who can no longer edit the board cannot edit their message in 
     } as never)
     await edits.ready()
     try {
+      const feed = `/api/v1/messaging/threads/${s.ordinaryThreadId}/messages?limit=1&channelId=`
+      assert.equal((await edits.inject({ method: 'GET', url: feed + randomUUID() })).statusCode, 404)
+      assert.equal((await edits.inject({ method: 'GET', url: feed + s.channelId })).statusCode, 200)
       const refused = await edits.inject({
         method: 'PATCH', url: `/api/v1/messaging/threads/${s.workThreadId}/messages/${id}`, payload: { content: 'Deploy to production.' },
       })

@@ -44,6 +44,7 @@ import { addedReplyRestriction } from './agent-message.js'
 import type { ConversationReader } from './conversation-arrivals.js'
 import { readSettledCard } from './prompt-conversation.js'
 import { buildModelPrompt, loadConversation } from './prompt.js'
+import { mailboxRoutingFactsOf } from './mailbox-routing.js'
 import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
 import { measurePromptSections } from './run-timing-stages.js'
 import type { ProviderMessage } from '@nessie/runtime'
@@ -52,6 +53,7 @@ import { QueueRetryAfterError, viewerSatisfiesBasis, withDevSectionAccess } from
 import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { ticketWorkRecallSkipped } from './ticket-work-setup.js'
+import { confinedToOwnInput } from './own-input-confinement.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import {
   browserLoginRequestPromptTools,
@@ -60,11 +62,16 @@ import {
 import { resolveRunTeamId } from '../pa-tools/access.js'
 import { admitRunToolset, joinInOrder } from './run-setup-toolset.js'
 import { loadEmailReplyConfinement, emailReplyConfinementPrompt } from './email-trigger-reply-confinement.js'
+import { hasExplicitEngineeringSkillAssignment } from './development-docs.js'
+import { loadSessionEngineeringContext, recordSessionCorrectionsInjected } from './session-corrections.js'
+import { hasDevTicketLaunchTool } from '../dev-thread-authority.js'
 import { loadFormOfAddress } from './form-of-address.js'
 import { loadRunTimeZone } from './run-clock.js'
+import { runConversationFacts } from './run-conversation-facts.js'
 import { loadFinanceRoutingFacts } from './finance-routing.js'
+import { triggerWordsDigestOf } from './trigger-words.js'
 import {
-  loadDevModelPreferencesPrompt,
+  loadDevModelPreferencesAndFleet,
   shouldInjectDevModelPreferences,
 } from './dev-model-preferences.js'
 
@@ -118,6 +125,8 @@ export const prepareRunExecution = async (
     // no routing block and no checkpoint injection.
     isHandoffTurn: boolean
     prompt: string
+    /** The trigger message's own words when the run is asked in them, else null (`RunRequest`, `trigger-words.ts`). */
+    messageWords: string | null
     /** Whether a steer the run takes is waiting (`steeringProbeOf`); absent for a run that takes none. */
     steeringWaiting?: (() => Promise<boolean>) | undefined
     /** The message the run was asked in, whose thread labels an appended prompt. */
@@ -182,6 +191,8 @@ export const prepareRunExecution = async (
   } : undefined
   const window = await loadConversation(deps.prisma, { ...reader, exchangeRootMessageId: context.replyRootMessageId })
   const conversation = window.turns
+  // The trigger's words as the model was given them as its request, which a ticket steer must still read.
+  context.triggerContentDigest = triggerWordsDigestOf(input)
   const citation = conversation.find(turn => turn.investigationCitation)?.investigationCitation
   if (citation) context.investigationCitations = mergeInvestigationCitations(context, [citation])
   // Every kickoff is built from the ticket: the run has read its project, so
@@ -215,8 +226,7 @@ export const prepareRunExecution = async (
   // Package editing has its own private thread and checkpoint; unrelated recall must not enter shared authoring.
   const packageAuthoring = context.agent.systemManaged && context.agent.systemSlug === WIREFRAME_DESIGNER_SLUG
   const recall = !packageAuthoring && !ticketWorkRecallSkipped(payload.actorContext)
-    && !context.run.delegationInvocationId
-    && !admission.clientsReply && !admission.confined && !context.emailTriggerReply && !context.sentryTriageScope
+    && !confinedToOwnInput(context, admission)
   const privateTodoScope = privateTodoRecallScopeForTools(todoScope, context.channel.id, resolvedToolIds, context.agent)
   // Mail is not a Message row, so a run woken by email would otherwise see only
   // the one-line reference. This is also where its disclosure scope is fed.
@@ -263,19 +273,20 @@ export const prepareRunExecution = async (
   }
   // The checkpoint and approval reads are pure, so they wait beside recall.
   const runTeamId = resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel })
-  const injectDevModelPreferences = shouldInjectDevModelPreferences({
-    agentKind: context.agent.agentKind,
-    ticketWorkRun: admission.ticketWorkRun,
-    resolvedToolIds,
+  const allowEng = !admission.clientsReply && !admission.confined && !context.run.delegationInvocationId
+    && !context.emailTriggerReply && !input.isHandoffTurn
+  const hasDevTools = hasDevTicketLaunchTool(resolvedToolIds)
+  const hasExecTools = executorToolset.handledNames.size > 0
+  const hasExplicitEngSkill = allowEng && !admission.ticketWorkRun && !hasDevTools && !hasExecTools
+    ? await hasExplicitEngineeringSkillAssignment(deps.prisma, context.agent.id) : false
+  const engineeringPlanning = hasExecTools || hasDevTools || hasExplicitEngSkill
+  const devModelPreferencesPromise = shouldInjectDevModelPreferences({
+    agentKind: context.agent.agentKind, ticketWorkRun: admission.ticketWorkRun, resolvedToolIds, engineeringPlanning,
     isHandoffTurn: input.isHandoffTurn, clientsReply: admission.clientsReply, confined: admission.confined,
     emailTriggerReply: Boolean(context.emailTriggerReply), sentryTriage: Boolean(context.sentryTriageScope),
-  })
-  const devModelPreferencesPromise = injectDevModelPreferences
-    ? loadDevModelPreferencesPrompt(deps.prisma, {
-      organizationId: context.channel.organizationId,
-      teamId: runTeamId,
-    })
-    : Promise.resolve(null)
+  }) ? loadDevModelPreferencesAndFleet(deps.prisma, { organizationId: context.channel.organizationId,
+    teamId: runTeamId, includeFleetCatalog: liveRequester && engineeringPlanning && !admission.ticketWorkRun })
+    : Promise.resolve({ preferencesPrompt: null, fleetSummary: null })
   const [
     { learnedContext, memories, selected }, loadedCheckpoint, approvalInstruction, formOfAddress, finance,
   ] = await joinInOrder(
@@ -293,15 +304,12 @@ export const prepareRunExecution = async (
     payload.actorContext.approval?.approvalId
       ? deps.prisma.approvalRequest.findFirst({
         where: {
-          action: APPROVAL_ACTIONS.toolInvoke,
-          id: payload.actorContext.approval.approvalId,
-          organizationId: context.channel.organizationId,
-          status: 'approved',
+          action: APPROVAL_ACTIONS.toolInvoke, id: payload.actorContext.approval.approvalId,
+          organizationId: context.channel.organizationId, status: 'approved',
         },
         select: { toolName: true },
       }).then((approval) => approval?.toolName
-        ? `A human approved your proposed ${approval.toolName} call. Re-issue it to proceed.`
-        : null)
+        ? `A human approved your proposed ${approval.toolName} call. Re-issue it to proceed.` : null)
       : Promise.resolve(null),
     // What the person this run works for asked to be called, read once here.
     loadFormOfAddress(deps.prisma, {
@@ -311,14 +319,28 @@ export const prepareRunExecution = async (
       actorContext: payload.actorContext, agentId: context.agent.id, toolIds: resolvedToolIds,
     }),
   )
-  const devModelPreferences = await devModelPreferencesPromise
-  // Recall already fitted both halves to the memory budget (`retrieveRunRecall`).
+  const { preferencesPrompt: devModelPreferences, fleetSummary: devFleetSummary } = await devModelPreferencesPromise
+  const engScope = {
+    agentId: context.agent.id, channelId: context.channel.id, includeTeamScope: !admission.ticketWorkRun,
+    organizationId: context.channel.organizationId,
+    projectId: ticketWork?.projectId ?? context.channel.projectId ?? null,
+    runId: context.run.id, requesterUserId: payload.actorContext.actionContext.effectiveUserId ?? null,
+    sessionId: context.run.threadId, teamId: runTeamId, viewer,
+  }
+  const sessionEngineering = allowEng
+    ? await loadSessionEngineeringContext({
+      consumedSources: context.consumedSources, hasDevTools, hasExplicitEngineeringSkill: hasExplicitEngSkill,
+      hasExecutorTools: hasExecTools, isTicketWork: admission.ticketWorkRun,
+      pool: deps.searchConfig?.pool, prisma: deps.prisma, scope: engScope,
+    }) : { block: null, corrections: [], developmentDocs: [], memoryBlocks: [] }
   const memorySection = buildMemoryContext({ learned: learnedContext, memories, selected })
+  const combinedMemoryText = [sessionEngineering.block, memorySection.text].filter(Boolean).join('\n\n') || null
   context.hasProcedureIndex = memorySection.hasProcedureIndex
-  // An agent that edits its own working view gets one block per memory, so its
-  // keep-list names memories one by one (`context-memory-blocks.ts`).
-  const memoryBlocks = context.run.contextStrategy === 'agent_managed' ? memorySection.blocks : undefined
+  const memoryBlocks = context.run.contextStrategy === 'agent_managed'
+    ? [...sessionEngineering.memoryBlocks, ...memorySection.blocks] : undefined
   if (memoryBlocks) context.memoryBlocks = new Map(memoryBlocks.map((block) => [block.text, block]))
+  if (sessionEngineering.corrections.length > 0 && (combinedMemoryText || memoryBlocks?.length))
+    await recordSessionCorrectionsInjected(deps.searchConfig?.pool, engScope, sessionEngineering.corrections)
   // Timing measures the sections the budget touches by their exact bytes, so
   // the per-call split survives the working view relabelling the transcript.
   const measured = (messages: ProviderMessage[]): ProviderMessage[] => {
@@ -377,6 +399,9 @@ export const prepareRunExecution = async (
     await admitRunCheckpoint(deps.prisma, context.consumedSources, checkpoint)
   }
 
+  // Where this conversation sits is platform-assembled too, so it is read before the turn opens.
+  const { text: conversationPlace, offerMove } = await runConversationFacts(deps.prisma, context,
+    { payload, liveRequester, viewer, isHandoffTurn: input.isHandoffTurn, admission, resolvedToolIds })
   // Everything the platform assembles is in the sink now. On a live person's
   // own turn — reading as that person, not as someone they act for — what
   // enters from here on is what their request fetched, and a reply built only
@@ -384,10 +409,16 @@ export const prepareRunExecution = async (
   openRunRequestedReads(context, payload, viewer, liveRequester)
   // The clock the prompt states, and the instant a working run's next clock is measured from.
   const preparedAt = new Date()
+  // A suffix is the platform's, never part of the request the digest above was taken from.
+  const prompt = context.emailTriggerReply ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}`
+    : context.sentryTriageScope ? `${input.prompt}\n\n${sentryTriagePrompt(context.sentryTriageScope)}` : input.prompt
 
+  const hasOperation = (id: string) => resolvedToolIds.has(id)
+    && (!admission.selectedOperationIds || admission.selectedOperationIds.has(id))
   return {
     allowedToolIds: admission.allowedToolIds,
     explicitGoalIntent,
+    offerMove,
     checkpoint,
     conversation: { reader, watermark: window.watermark, clockShownAt: preparedAt },
     identityToolIds: admission.identityToolIds,
@@ -395,12 +426,11 @@ export const prepareRunExecution = async (
     projectOperatorToolIds,
     liveRequester,
     executorToolset,
-    initialMessages: measured(buildModelPrompt(conversation, context, context.emailTriggerReply
-      ? `${input.prompt}\n\n${emailReplyConfinementPrompt(context.emailTriggerReply)}` : context.sentryTriageScope ? `${input.prompt}\n\n${sentryTriagePrompt(context.sentryTriageScope)}` : input.prompt,
-    memorySection.text, {
+    initialMessages: measured(buildModelPrompt(conversation, context, prompt, combinedMemoryText, {
       memoryBlocks,
       formOfAddress,
       devModelPreferences,
+      devFleetSummary,
       now: preparedAt,
       timeZone,
       creditCap: payload.creditBudgetIntent?.limitCredits ?? null,
@@ -411,6 +441,7 @@ export const prepareRunExecution = async (
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
       executorReach: admission.executorReach,
+      conversationPlace,
       replyPlan: buildOneOnOnePlanBlock(context.oneOnOnePlan),
       deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),
       finance: input.isHandoffTurn ? null : finance,
@@ -423,32 +454,7 @@ export const prepareRunExecution = async (
         hasCapabilityUse: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),
         isHandoffTurn: input.isHandoffTurn,
       },
-      mailbox: {
-        hasComposeTool: resolvedToolIds.has('mailbox_compose'),
-        hasM365ComposeTool: resolvedToolIds.has('m365_compose'),
-        hasGoogleMailTools: resolvedToolIds.has('gmail_search')
-          || resolvedToolIds.has('gmail_draft_create')
-          || resolvedToolIds.has('gmail_accounts_list'),
-        hasConnectedMailboxTools: resolvedToolIds.has('mailbox_accounts_list')
-          || resolvedToolIds.has('mailbox_folders_list')
-          || resolvedToolIds.has('mailbox_search')
-          || resolvedToolIds.has('mailbox_send') || resolvedToolIds.has('mailbox_read')
-          || resolvedToolIds.has('mailbox_mark_read') || resolvedToolIds.has('mailbox_organise'),
-        hasMicrosoftMailTools: resolvedToolIds.has('m365_accounts_list')
-          || resolvedToolIds.has('m365_search')
-          || resolvedToolIds.has('m365_thread_read')
-          || resolvedToolIds.has('m365_compose')
-          || resolvedToolIds.has('m365_send'),
-        hasMailBridgeTools: resolvedToolIds.has('mail_create_ticket')
-          || resolvedToolIds.has('mail_send_to_finance')
-          || resolvedToolIds.has('mail_calendar_rsvp'),
-        hasChannelsInboxTools: resolvedToolIds.has('channels_inbox_unread')
-          || resolvedToolIds.has('channels_threads_list')
-          || resolvedToolIds.has('channels_mark_read'),
-        hasCalendarTools: resolvedToolIds.has('calendar_events_list')
-          || resolvedToolIds.has('calendar_event_create'),
-        hasDelegate: resolvedToolIds.has('delegate'),
-      },
+      mailbox: mailboxRoutingFactsOf(resolvedToolIds),
       handoff: { hasHandoffTool: resolvedToolIds.has(AGENT_HANDOFF_TOOL_ID) },
       conversations: {
         hasListTool: resolvedToolIds.has(AGENT_CONVERSATIONS_LIST_TOOL_ID),
@@ -474,6 +480,9 @@ export const prepareRunExecution = async (
       canGrantBrowserTools: resolvedToolIds.has('agent_tool_access_set'),
       ownToolsetFixed: Boolean(context.agent.systemSlug),
       hasAccountConnectionsTool: resolvedToolIds.has('account_connections_list'),
+      hasScheduleTask: liveRequester && !admission.clientsReply && hasOperation('schedule_task'),
+      hasCalendarUpdate: hasOperation('calendar_event_update'),
+      hasCalendarSearch: hasOperation('calendar_events_list'),
       hasIntegrationGuide: true,
       hasPlatformSkills,
       hasCapabilityWorkers: resolvedToolIds.has(CAPABILITY_USE_TOOL_ID),

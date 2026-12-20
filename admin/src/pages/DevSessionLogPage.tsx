@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { DevLogEntry } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -11,6 +11,11 @@ import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useDevSessionLog, useDevSessionLogOlder } from '../facades/dev/hooks'
+import { useT3OrganizeSiteAgent } from '../facades/executors/useT3OrganizeSiteAgent'
+import { T3OrganizeButton } from '../components/features/dev/useT3ThreadOrganize'
+import { useLocalT3Sessions } from '../facades/executors/local-t3-sessions'
+import { collectT3Sessions } from '../lib/recent-t3-sessions'
+import { knownT3ThreadGroups } from '../lib/t3-thread-groups'
 import { formatDateTime } from '../i18n/formatters'
 
 const TOOL_TONE = { running: 'info', succeeded: 'success', failed: 'danger' } as const
@@ -54,7 +59,7 @@ const LogEntry = ({ entry, locale }: { entry: DevLogEntry; locale: string }) => 
  * ended. Read-only: answering or steering a session happens in T3 Code.
  */
 export const DevSessionLogPage = () => {
-  const { sessionId = '' } = useParams<{ sessionId: string; taskId: string }>()
+  const { sessionId = '', taskId } = useParams<{ sessionId: string; taskId: string }>()
   const { t, i18n } = useTranslation('dev')
   const log = useDevSessionLog(sessionId)
   const olderRead = useDevSessionLogOlder(sessionId)
@@ -62,6 +67,15 @@ export const DevSessionLogPage = () => {
   const [older, setOlder] = useState<{ entries: DevLogEntry[]; cursor: string | null } | null>(null)
   const locale = i18n.resolvedLanguage ?? i18n.language
   const data = log.data
+  const session = data?.session
+  const root = useRef<HTMLDivElement>(null)
+  useT3OrganizeSiteAgent(root, session?.organize?.canOrganize ? sessionId : null, taskId)
+  const { query: lists } = useLocalT3Sessions(undefined, Boolean(session?.organize?.canOrganize))
+  const groups = knownT3ThreadGroups(collectT3Sessions(lists.data ?? []), locale)
+  const organizeAction = session?.organize?.canOrganize && session.machine ? {
+    target: { sessionId, taskId }, title: session.title, computer: session.machine.label,
+    state: session.organize, working: ['working', 'starting', 'waiting'].includes(session.state),
+  } : null
   const olderCursor = older ? older.cursor : data?.olderCursor ?? null
   const entries = [...(older?.entries ?? []), ...(data?.entries ?? [])]
   const loadOlder = () => {
@@ -73,12 +87,17 @@ export const DevSessionLogPage = () => {
     })
   }
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div ref={root} className="flex h-full min-h-0 flex-col">
       <ScreenHeader
-        actions={data?.session.openUrl ? [{
+        actions={[...(data?.session.openUrl ? [{
           id: 'open-t3', kind: 'link' as const, href: data.session.openUrl, label: t('ticket.openInT3'),
           priority: 90, rel: 'noopener noreferrer', target: '_blank',
-        }] : []}
+        }] : []), ...(organizeAction ? [{
+          id: 'organize', kind: 'custom' as const, collapse: 'never' as const, priority: 80, trailing: true,
+          label: t('t3Organize.menu', { title: organizeAction.title }),
+          render: (measuring: boolean) => measuring ? <span className="inline-block size-11" aria-hidden /> :
+            <T3OrganizeButton subject={organizeAction} groups={groups} scope="ticket" />,
+        }] : [])]}
         leading={<Icon name="code" />}
         title={data?.session.title ?? t('log.title')}
         wrapTitle

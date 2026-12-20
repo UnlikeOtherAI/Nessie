@@ -82,6 +82,7 @@ type ContextMenuProps = {
   layer?: 'popover' | 'modal'
   /** Where the panel hangs off an element anchor; a pointer anchor always opens below. */
   placement?: PopoverPlacement
+  privateContent?: boolean
 }
 
 const PANEL_CLASS =
@@ -118,7 +119,7 @@ const itemClass = (options: {
     'group flex w-full items-center gap-3 px-3 text-left outline-none',
     options.coarsePointer ? 'min-h-[44px]' : 'min-h-[36px]',
     options.disabled
-      ? 'cursor-default text-[color:var(--tx)] opacity-50'
+      ? 'cursor-default text-[color:var(--tx)]'
       : options.destructive
         ? 'text-[color:var(--danger-text)] hover:bg-[color:var(--danger)]'
           + ' hover:text-[color:var(--on-accent)] focus:bg-[color:var(--danger)]'
@@ -145,6 +146,7 @@ export const ContextMenu = ({
   fallbackFocusRef,
   layer = 'popover',
   placement = 'bottom-start',
+  privateContent,
 }: ContextMenuProps) => {
   const { t } = useTranslation('common')
   const layout = useNavigationLayout()
@@ -380,7 +382,7 @@ export const ContextMenu = ({
         title={disabled && item.kind === 'item' ? item.disabledReason : undefined}
         type="button"
       >
-        <span className={`w-4 shrink-0 ${subtleClass(disabled)}`}>
+        <span className={`w-4 shrink-0 ${subtleClass(disabled)} ${disabled ? "opacity-50" : ""}`}>
           {iconName
             ? <Icon name={iconName} size="sm" />
             : OutlineIcon
@@ -391,8 +393,8 @@ export const ContextMenu = ({
           ? <span className="-ml-1 flex shrink-0 items-center">{item.leading}</span>
           : null}
         <span className="min-w-0 flex-1 py-1.5">
-          <span className="block truncate text-sm">{item.label}</span>
-          {detail ? <span className={`block truncate text-xs ${subtleClass(disabled)}`}>{detail}</span> : null}
+          <span className={`block truncate text-sm ${disabled ? "opacity-50" : ""}`}>{item.label}</span>
+          {detail ? <span className={`block whitespace-normal break-words text-xs ${subtleClass(disabled)}`}>{detail}</span> : null}
         </span>
         {item.kind === 'item' && item.shortcut && showShortcuts ? (
           <span className={`shrink-0 text-xs ${subtleClass(disabled)}`}>
@@ -416,6 +418,7 @@ export const ContextMenu = ({
         initialFocusRef={firstEnabledNode}
         onClose={onClose}
         open={open}
+        privateContent={privateContent}
         side="bottom"
         size="auto"
         title={label}
@@ -447,6 +450,7 @@ export const ContextMenu = ({
       onKeyDown={onKeyDown}
       open={open}
       placement={placedAnchor?.kind === 'point' ? 'bottom-start' : placement}
+      privateContent={privateContent}
       role="menu"
     >
       {body}

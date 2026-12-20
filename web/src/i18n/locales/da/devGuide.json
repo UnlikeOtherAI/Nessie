@@ -267,6 +267,11 @@
     ],
     "rules": "Præferencer gælder udelukkende for det valgte team. Alle teammedlemmer kan læse tabellen, mens kun teamadministratorer kan redigere den. Tekster skrevet af teamet sættes i backticks som data og tilsidesætter aldrig adgangsrettigheder eller godkendelser."
   },
+  "organize": {
+    "title": "Organisér T3 Code-sessioner",
+    "text": "Åbn ⋯ under Dev → Work → Alle kodningssessioner for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Gendan en session fra arkivet. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang.",
+    "availability": "Menuen på opgaven og i loggen lader dig afslutte, genåbne, gruppere, arkivere og gendanne sessionen. Slå Thread Groups til i T3 Code under Indstillinger → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Åbn <strong>Dev → DeepTest</strong> for at læse en eksempelrapport og afprøve identitetskontrollen og aftalen med eksempeldata.",

@@ -103,7 +103,7 @@ export const bindAgentToChannel = async (
     where: {
       id: input.channelId,
       organizationId: input.organizationId,
-      ...channelInTeamWhere(agent.teamId),
+      ...channelInTeamWhere(agent.teamId, null),
     },
     select: { id: true },
   })

@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Kontrol på det udrullede websted",
     "text": "Vælg det udrullede HTTPS-websted og eventuelt en testtavle i teamet i projektindstillingerne. Opgaven forbliver åben, til kontrollerne er bestået."
+  },
+  "qualityReadiness": {
+    "title": "Manglende software-sporbarhed og udviklingssignaler",
+    "text": [
+      "På softwareprojekter viser <strong>Oversigt</strong> fire rolige driftskort, når noget kræver opmærksomhed — <strong>Kræver din handling</strong>, <strong>Live udviklingspuls</strong>, <strong>Kunde- og produktionspres</strong> og <strong>Gentagne agentfejl</strong> (med ét-kliks handlingerne <strong>Markér som overholdt</strong> og <strong>Pensionér</strong>) — plus manglende sporbarhedstjek for fejlsporing, nedbrudsrapporter (f.eks. Sentry), serverovervågning, produktanalyse eller kundefeedback, et mål til live-verificering og <code>development.md</code>. Hver række linker direkte til opsætningen.",
+      "Vælg <strong>Ikke nødvendigt</strong> på punkter, der ikke gælder, eller skjul tjek for projekter uden software. Gendan afviste punkter eller slå tjek til for et nyt projekt under <strong>Indstillinger</strong> → <strong>Generelt</strong>. Se <cto>CTO og udvikling</cto> for den fulde guide til håndbøger, retro og MCP."
+    ]
   }
 }

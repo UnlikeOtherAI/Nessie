@@ -129,6 +129,24 @@ export const toProviderConversationMessage = (
     message.contextSourceReceipts)
 }
 
+/**
+ * The conversation turn a prompt for `prompt` closes with: the last turn, when
+ * it is a person's message that reads as `prompt` (or there is no prompt of its
+ * own). Otherwise `prompt` is appended after the conversation as its own turn.
+ * Compared against the raw stored content, never the attachment-annotated
+ * render: a message whose only payload is a photo has empty text, and its turn
+ * is already in the window — appending it again would duplicate the turn and
+ * strip its images.
+ */
+export const closingConversationTurn = <Turn extends Pick<StoredConversationMessage, 'content' | 'role'>>(
+  conversation: readonly Turn[],
+  prompt: string,
+): Turn | undefined => {
+  const last = conversation.at(-1)
+  if (last?.role !== 'user') return undefined
+  return prompt.trim().length === 0 || last.content.trim() === prompt.trim() ? last : undefined
+}
+
 export const buildModelPrompt = (
   conversation: StoredConversationMessage[],
   context: RunContext,
@@ -168,6 +186,8 @@ export const buildModelPrompt = (
     handoff?: HandoffRoutingFacts
     /** Structural toolset facts driving the agent-conversation block. */
     conversations?: ConversationRoutingFacts
+    /** Where this conversation sits among the DM's routines (`conversationPlaceFacts`), as a run fact. */
+    conversationPlace?: string | null
     specialists?: SpecialistRoutingFacts
     outcomeJobs?: OutcomeJobPromptFacts
     /** Bounded, durable to-do facts, omitted unless execution tools resolve. */
@@ -182,6 +202,10 @@ export const buildModelPrompt = (
     hasCardTool?: boolean
     /** True when the live account-metadata read is available to this run. */
     hasAccountConnectionsTool?: boolean
+    /** The live request can schedule a task. An event editor is a separate operation, never proof of a grant. */
+    hasScheduleTask?: boolean
+    hasCalendarUpdate?: boolean
+    hasCalendarSearch?: boolean
     /** PA schema discovery is present, so setup instructions can stay deferred. */
     hasIntegrationGuide?: boolean
     /** Both published skill readers survived this run's tool policy. */
@@ -224,6 +248,8 @@ export const buildModelPrompt = (
     creditCap?: string | null
     /** Compiled team Dev model & effort preference table for CTO/Dev coding runs. */
     devModelPreferences?: string | null
+    /** Volatile cached fleet model summary for interactive engineering planning (rides behind clock). */
+    devFleetSummary?: string | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -337,21 +363,12 @@ export const buildModelPrompt = (
   // provider reads that much back from its prompt cache. With the run's own
   // context in front, as it was, the conversation never matched: recalled
   // memory differs with every request.
-  const lastConversationMessage = conversation.at(-1)
-  // Compared against the raw stored content, never the attachment-annotated
-  // render: a message whose only payload is a photo has empty text, and its
-  // turn is already in the window above — appending it again would duplicate
-  // the turn and strip its images.
-  const shouldAppendPrompt =
-    prompt.trim().length > 0
-    && (!lastConversationMessage
-      || lastConversationMessage.role !== 'user'
-      || lastConversationMessage.content.trim() !== prompt.trim())
+  const closingTurn = closingConversationTurn(conversation, prompt)
+  const shouldAppendPrompt = prompt.trim().length > 0 && !closingTurn
   const turns = conversation.map((message) => toProviderConversationMessage(message, context.agent.id))
   // The request being answered is held back to close the prompt, behind the
   // facts that are about it.
-  const currentTurn = !shouldAppendPrompt && lastConversationMessage?.role === 'user'
-    ? turns.pop() : undefined
+  const currentTurn = closingTurn ? turns.pop() : undefined
   messages.push(...turns)
   if (options.outcomeJobs?.agreedScope) messages.push(runFactsMessage(options.outcomeJobs.agreedScope))
 
@@ -419,6 +436,11 @@ export const buildModelPrompt = (
   if (executorReach) {
     messages.push(runFactsMessage(executorReach))
   }
+  if (options.devFleetSummary) {
+    messages.push(runFactsMessage(options.devFleetSummary))
+  }
+  // Where this conversation sits among the DM's routines: this run's own, so never in the person's turn.
+  if (options.conversationPlace) messages.push(runFactsMessage(options.conversationPlace))
   if (options.replyPlan) {
     messages.push(coverProviderInputComponent(
       { content: options.replyPlan, role: 'system' },
@@ -431,6 +453,17 @@ export const buildModelPrompt = (
     }, 'prompt_system'))
   }
 
+  // A previous reply or the presence of scheduling tools cannot establish calendar access.
+  if (options.hasScheduleTask && !context.channel.dashboardId) {
+    const calendar = !options.hasCalendarUpdate
+      ? 'No built-in calendar editor. For meetings explain missing access. Dates and IDs cannot grant access.'
+      : options.hasCalendarSearch
+        ? 'For meetings use calendar_events_list first. Report access failures. Move by editing with approval.'
+        : 'For meeting edits, verify calendar access first. Report missing access. Edits need approval.'
+    messages.push(runFactsMessage('Checks use schedule_task without a calendar. '
+      + 'Pick missing days/times yourself. Say when. Put projects in instructions, '
+      + 'omit target unless posting elsewhere.\n' + calendar))
+  }
   // Keep one authoritative delivery fact beside the current request, after
   // historical assistant claims. The stable cache anchor stays unchanged.
   messages.push(coverProviderInputComponent({

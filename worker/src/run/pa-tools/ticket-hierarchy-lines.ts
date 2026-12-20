@@ -75,6 +75,7 @@ export const ticketEpicLines = async (
     { parentTaskId: ticket.id, includeArchived: true, limit: EPIC_TICKETS_READ_LIMIT },
     {
       projectIds: [ticket.projectId],
+      viewer: member.userId,
       runAdmission: ticketRunAdmissionSql(member),
       isReadable: (task) => isReadable(task),
     },

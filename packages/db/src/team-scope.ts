@@ -1,8 +1,6 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { parseAgentId, parseOrganizationId, parseTeamId, type WsScope } from '@nessie/schemas'
 
-import type { GuestReach, TeamReach } from './team-reach.js'
-
 /**
  * The team boundary, as the one Prisma fragment every access predicate
  * composes (docs/standards/team-model.md → "The team is the data boundary").
@@ -17,69 +15,69 @@ import type { GuestReach, TeamReach } from './team-reach.js'
  *
  * `teamId` is the selected team: `tenant.teamId` on a request, the owning team
  * of the run's channel for an agent. Never a team id a request body named.
+ *
+ * `viewer` is the person the read is for. A guest of the team
+ * (docs/standards/project-guests.md) is an ordinary member whose team is only
+ * the projects they are in, so each fragment takes the person and narrows
+ * itself. Every caller says who that is; null means nobody in particular: the
+ * team's own work, with no person whose reach could be narrower.
  */
-export const projectInTeamWhere = (selected: TeamScope): Prisma.ProjectWhereInput => {
+export const projectInTeamWhere = (selectedTeamId: string, viewer: TeamViewer): Prisma.ProjectWhereInput => {
   // An absent team never reads as "no filter": an untyped caller handing in
   // `undefined` would otherwise turn the first arm into "every project".
-  const { teamId, projectIds } = scopeOf(selected)
-  // A guest's projects go inside each arm, so a caller's own `id` beside this fragment still applies.
-  const only = projectIds ? { id: { in: [...projectIds] } } : {}
+  const teamId = selectedTeamId || NO_SELECTED_TEAM_ID
+  if (!viewer) return { OR: [{ teamId }, { teamId: null, teams: { some: { id: teamId } } }] }
+  const mine = { members: { some: { userId: viewer } } }
   return {
     OR: [
-      { teamId, ...only },
-      { teamId: null, teams: { some: { id: teamId } }, ...only },
+      { teamId, team: { is: notGuestWhere(viewer) } },
+      { teamId, ...mine },
+      { teamId: null, teams: { some: { id: teamId, ...notGuestWhere(viewer) } } },
+      { teamId: null, teams: { some: { id: teamId } }, ...mine },
     ],
   }
 }
 
-/**
- * What every fragment here takes: the selected team id, or a reach
- * (team-reach.ts). A guest's reach is the projects of one team, so each
- * fragment keeps only its project arm for them and the arms for things outside
- * any project (client rooms, projectless tickets, agents' own spaces,
- * approvals, batch jobs) match nothing.
- */
-export type TeamScope = string | TeamReach
-
-const scopeOf = (selected: TeamScope): { teamId: string; projectIds: readonly string[] | null } => {
-  if (typeof selected === 'string') return { teamId: selected || NO_SELECTED_TEAM_ID, projectIds: null }
-  const teamId = selected?.teamId || NO_SELECTED_TEAM_ID
-  return selected?.kind === 'projects' ? { teamId, projectIds: selected.projectIds } : { teamId, projectIds: null }
-}
-
-/** The team a non-project arm may match: none for a guest. */
-const wholeTeamOf = (selected: TeamScope): string => {
-  const { teamId, projectIds } = scopeOf(selected)
-  return projectIds ? NO_SELECTED_TEAM_ID : teamId
-}
+/** The person a team read is for, or null for the team's own work. */
+export type TeamViewer = string | null
 
 /**
- * A scope as the two things a reader that takes one asks separately: the
- * selected team for whatever is not filed under a project (none for a guest),
- * and the guest's reach, which only project-filed things match.
+ * The person an action context acts for: the signed-in user, or whoever an
+ * agent is working for. Null for an agent working for nobody.
  */
-export const splitTeamScope = (selected: TeamScope): { teamId: string; reach: GuestReach | null } => ({
-  teamId: wholeTeamOf(selected),
-  reach: typeof selected !== 'string' && selected?.kind === 'projects' ? selected : null,
-})
+export const teamViewerOf = (context: {
+  actor: { actorType: string; actorId: string }
+  actionContext?: { effectiveUserId?: string | null }
+}): TeamViewer => context.actionContext?.effectiveUserId
+  ?? (context.actor.actorType === 'user' ? context.actor.actorId : null)
+
+/** A team this person is not a guest of: all of it is theirs to see, by the team's ordinary rules. */
+export const notGuestWhere = (userId: string): Prisma.TeamWhereInput => ({ guestSetups: { none: { userId } } })
 
 /**
  * Ordinary rooms are in their project's team. Clients activity rooms have
  * no project; their explicit team owns them. The nested conjunction lets a
  * caller add its own audience OR without replacing this team boundary.
+ *
+ * A guest has the rooms of their projects and their own direct messages, which
+ * are filed under the team's channel root rather than in a project.
  */
-export const channelInTeamWhere = (teamId: TeamScope): Prisma.ChannelWhereInput => ({
+export const channelInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.ChannelWhereInput => ({
   AND: [{ OR: [
-    { project: { is: projectInTeamWhere(teamId) } },
-    { systemChannelType: 'client_channel', projectId: null, teamId: wholeTeamOf(teamId) },
+    { project: { is: projectInTeamWhere(teamId, viewer) } },
+    ...(viewer
+      ? [{ type: 'dm' as const, members: { some: { userId: viewer } }, project: { is: projectInTeamWhere(teamId, null) } }]
+      : []),
+    { systemChannelType: 'client_channel', projectId: null, teamId: teamId || NO_SELECTED_TEAM_ID,
+      ...(viewer ? { team: { is: notGuestWhere(viewer) } } : {}) },
   ] }],
 })
 
 /** Batch-job creation captures the selected team in its immutable launch origin. */
-export const taskSetInTeamWhere = (teamId: TeamScope): Prisma.TaskSetWhereInput => ({
+export const taskSetInTeamWhere = (teamId: string): Prisma.TaskSetWhereInput => ({
   AND: [{ OR: [
-    { launchOrigin: { path: ['tenant', 'teamId'], equals: wholeTeamOf(teamId) } },
-    { legacyTeamId: wholeTeamOf(teamId) },
+    { launchOrigin: { path: ['tenant', 'teamId'], equals: teamId || NO_SELECTED_TEAM_ID } },
+    { legacyTeamId: teamId || NO_SELECTED_TEAM_ID },
   ] }],
 })
 
@@ -87,10 +85,11 @@ export const taskSetInTeamWhere = (teamId: TeamScope): Prisma.TaskSetWhereInput 
  * A workflow installation is in the team it was installed from; one with no
  * team recorded is in its channel's team. Another team's installation — and
  * the event triggers it owns — is missing (docs/standards/team-model.md).
+ * Workflows are in the Admin section, which no guest has, so it takes no viewer.
  */
-export const workflowInstallationInTeamWhere = (teamId: TeamScope): Prisma.WorkflowInstallationWhereInput => {
-  const id = wholeTeamOf(teamId)
-  return { OR: [{ teamId: id }, { teamId: null, channel: { is: channelInTeamWhere(id) } }] }
+export const workflowInstallationInTeamWhere = (teamId: string): Prisma.WorkflowInstallationWhereInput => {
+  const id = teamId || NO_SELECTED_TEAM_ID
+  return { OR: [{ teamId: id }, { teamId: null, channel: { is: channelInTeamWhere(id, null) } }] }
 }
 
 /**
@@ -98,29 +97,28 @@ export const workflowInstallationInTeamWhere = (teamId: TeamScope): Prisma.Workf
  * credential's) is in the team it names, or in every team when it names none.
  * The approvals list and the alerts bell both read it.
  */
-export const approvalInTeamWhere = (teamId: TeamScope): Prisma.ApprovalRequestWhereInput => {
-  // Approvals belong to the team's members and agents; a guest has none of them.
-  if (scopeOf(teamId).projectIds) return { id: { in: [] } }
-  const id = wholeTeamOf(teamId)
-  return {
-    OR: [
-      { channelId: null, OR: [{ teamId: null }, { teamId: id }] },
-      { channel: channelInTeamWhere(id) },
-    ],
-  }
-}
+export const approvalInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.ApprovalRequestWhereInput => ({
+  OR: [
+    { channelId: null, OR: [
+      { teamId: null },
+      { teamId: teamId || NO_SELECTED_TEAM_ID, ...(viewer ? { team: { is: notGuestWhere(viewer) } } : {}) },
+    ] },
+    { channel: channelInTeamWhere(teamId, viewer) },
+  ],
+})
 
 /**
  * A ticket is in its project's team. A projectless ticket has no project to
  * follow, so it is in the team its creator had selected (`Task.teamId`), or
- * the team of the run that made it.
+ * the team of the run that made it. A guest's own projectless tickets are theirs.
  */
-export const taskInTeamWhere = (teamId: TeamScope): Prisma.TaskWhereInput => ({
+export const taskInTeamWhere = (teamId: string, viewer: TeamViewer): Prisma.TaskWhereInput => ({
   OR: [
-    { project: { is: projectInTeamWhere(teamId) } },
-    { projectId: null, teamId: wholeTeamOf(teamId) },
-    { projectId: null,
-      run: { is: { thread: { is: { channel: { is: channelInTeamWhere(wholeTeamOf(teamId)) } } } } } },
+    { project: { is: projectInTeamWhere(teamId, viewer) } },
+    { projectId: null, teamId: teamId || NO_SELECTED_TEAM_ID,
+      ...(viewer ? { OR: [{ team: { is: notGuestWhere(viewer) } }, { ownerUserId: viewer },
+        { assigneeUserId: viewer }, { createdByUserId: viewer }] } : {}) },
+    { projectId: null, run: { is: { thread: { is: { channel: { is: channelInTeamWhere(teamId, viewer) } } } } } },
   ],
 })
 
@@ -130,18 +128,33 @@ export const taskInTeamWhere = (teamId: TeamScope): Prisma.TaskWhereInput => ({
  * `20261002100000_agent_team_backfill` gave every older one its team. System
  * agents (the Personal Assistant, global agents) are organisation rows and are
  * not matched here; their homes are per team, in each team's channel root.
+ *
+ * A guest works with the agents in their projects' rooms and the ones they talk
+ * to directly. An agent row has no relation to its team, so whether the person
+ * is a guest of it is asked through the team's projects.
  */
-export const agentInTeamWhere = (teamId: TeamScope): Prisma.AgentWhereInput => ({
-  teamId: wholeTeamOf(teamId),
-})
+export const agentInTeamWhere = (selectedTeamId: string, viewer: TeamViewer): Prisma.AgentWhereInput => {
+  const teamId = selectedTeamId || NO_SELECTED_TEAM_ID
+  if (!viewer) return { teamId }
+  return {
+    teamId,
+    AND: [{ OR: [
+      { organization: { is: { projects: { none: {
+        OR: [{ teamId, team: { is: { guestSetups: { some: { userId: viewer } } } } },
+          { teams: { some: { id: teamId, guestSetups: { some: { userId: viewer } } } } }],
+      } } } } },
+      { bindings: { some: { channel: { is: channelInTeamWhere(teamId, viewer) } } } },
+    ] }],
+  }
+}
 
 /**
  * The projects whose content is the team's: every project in it except its
  * channel root, which holds rooms and homes but no documents.
  */
-export const teamContentProjectWhere = (teamId: TeamScope): Prisma.ProjectWhereInput => ({
+export const teamContentProjectWhere = (teamId: string, viewer: TeamViewer): Prisma.ProjectWhereInput => ({
   channelRoot: false,
-  ...projectInTeamWhere(teamId),
+  ...projectInTeamWhere(teamId, viewer),
 })
 
 /**
@@ -149,10 +162,14 @@ export const teamContentProjectWhere = (teamId: TeamScope): Prisma.ProjectWhereI
  * its agent's team instead: its project is only a storage envelope, and an
  * older agent's home is filed under a channel root.
  */
-export const knowledgeSpaceInTeamWhere = (teamId: TeamScope): Prisma.KnowledgeSpaceWhereInput => ({
+export const knowledgeSpaceInTeamWhere = (
+  teamId: string, viewer: TeamViewer,
+): Prisma.KnowledgeSpaceWhereInput => ({
   OR: [
-    { ownerAgentId: { not: null }, ownerAgent: { is: agentInTeamWhere(teamId) } },
-    { ownerAgentId: null, project: { is: teamContentProjectWhere(teamId) } },
+    { ownerAgentId: { not: null }, ownerAgent: { is: agentInTeamWhere(teamId, viewer) } },
+    { ownerAgentId: null, project: { is: teamContentProjectWhere(teamId, viewer) } },
+    // Their My Docs space, wherever in the team it was filed.
+    ...(viewer ? [{ ownerAgentId: null, userId: viewer, project: { is: teamContentProjectWhere(teamId, null) } }] : []),
   ],
 })
 
@@ -236,16 +253,32 @@ export const resolveChannelOwningTeamId = async (
 }
 
 /** SQL companion to `channelInTeamWhere` for a trusted room alias inside a raw query. */
-export const channelInTeamSql = (channel: Prisma.Sql, teamId: string | null | undefined): Prisma.Sql => {
+export const channelInTeamSql = (
+  channel: Prisma.Sql, teamId: string | null | undefined, viewer: TeamViewer,
+): Prisma.Sql => {
   const id = teamId || NO_SELECTED_TEAM_ID
+  const reach = viewer ? Prisma.sql`AND (
+        NOT EXISTS (SELECT 1 FROM guest_setups gs WHERE gs.team_id = ${id}::uuid AND gs.user_id = ${viewer}::uuid)
+        OR EXISTS (SELECT 1 FROM project_members gpm WHERE gpm.project_id = cp.id AND gpm.user_id = ${viewer}::uuid)
+        OR (${channel}.type = 'dm' AND EXISTS (
+          SELECT 1 FROM channel_members gcm WHERE gcm.channel_id = ${channel}.id AND gcm.user_id = ${viewer}::uuid))
+      )` : Prisma.empty
   return Prisma.sql`EXISTS (
     SELECT 1 FROM projects cp
     WHERE cp.id = ${channel}.project_id
       AND (cp.team_id = ${id}::uuid OR (cp.team_id IS NULL AND EXISTS (
         SELECT 1 FROM teams tm WHERE tm.project_id = cp.id AND tm.id = ${id}::uuid
       )))
+      ${reach}
   )`
 }
+
+/** Whether this person is a guest of the team: their reach in it is the projects they are in. */
+export const isTeamGuest = async (
+  prisma: Pick<PrismaClient, 'guestSetup'> | Prisma.TransactionClient,
+  input: { teamId: string | null | undefined; userId: string | null | undefined },
+): Promise<boolean> => Boolean(input.teamId && input.userId)
+  && await prisma.guestSetup.count({ where: { teamId: input.teamId!, userId: input.userId! } }) > 0
 
 /** SQL companion to the owning-team resolver, for guards inside a protected write.
  * The channel is a trusted SQL alias, never a caller-provided identifier.

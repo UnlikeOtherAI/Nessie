@@ -222,6 +222,11 @@
       "title": "Dev: verkmiðar, forritunarlotur og vélar",
       "summary": "Fylgstu með verkmiðunum sem umboðsmenn þróa, lestu hvað hver forritunarlota gerði og ákveddu hvar vinnan keyrir og hve miklu hver vél tekur við."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO og verkfræði",
+      "title": "CTO-færni, handbækur, endurlit og MCP-stýring",
+      "summary": "Kveiktu á verkfræðifærni, skrifaðu teymis- og verkefnishandbækur í development.md, farðu yfir heilsumerki á Verkefnisyfirliti, mundu leiðréttingar og stýrðu öllu í gegnum Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Þín eigin gervigreindarlíkön",
       "title": "Keyrðu umboðsmenn á gervigreind sem þú hefur nú þegar",

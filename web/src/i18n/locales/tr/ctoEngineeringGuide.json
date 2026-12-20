@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "Bu rehber neleri kapsar",
+    "text": [
+      "Bir mühendislik veya CTO ajanına fikirleri şekillendirmek, kod yazmak, çok modelli incelemeler yapmak, canlı sürümleri kontrol etmek ve hatalardan ders çıkarmak için her hafta kendinizi tekrarlamadan kullanabileceğiniz tekrarlanabilir bir yol verin.",
+      "Bu sayfadaki her şey iki yerde çalışır: web ve mobildeki Nessie içinde ve eşleştirilmiş yapay zekâ araçlarınızdan (Claude Code, Codex, ChatGPT veya herhangi bir MCP istemcisi) <mcp>Nessie MCP</mcp> üzerinden."
+    ]
+  },
+  "where": {
+    "title": "Her parça nerede bulunur",
+    "items": [
+      "<strong>Ajan → Beceriler</strong>: herhangi bir ajan için yerleşik 13 mühendislik becerisini açın veya kapatın.",
+      "<strong>Belgeler</strong> ve <strong>Proje → Belgeler</strong>: ekip genelinde ve projeye özel <code>development.md</code> mühendislik rehberlerinizi yayınlayın.",
+      "<strong>Geliştirme → Model tercihleri</strong>: ekibiniz için varsayılan kodlama ve inceleme modellerini ve çaba düzeylerini seçin.",
+      "<strong>Proje → Genel Bakış</strong>: işleminizi bekleyenleri, aktif kodlama çalışmalarını, müşteri ve çökme baskısını, tekrarlanan ajan hatalarını ve eksik izlenebilirlik araçlarını izleyin.",
+      "<strong>Proje → Ayarlar → Genel</strong>: bir proje için yazılım kalite kontrollerini etkinleştirin, gizleyin veya geri yükleyin.",
+      "<strong>Ayarlarınız → Güvenlik → Nessie MCP</strong>: yukarıdakilerin tümünü kendi iş akışınızdan okuyup kontrol etmek için Claude Code, Codex veya ChatGPT bağlayın."
+    ]
+  },
+  "lifecycle": {
+    "title": "İş fikirden doğrulanmış sürüme nasıl ilerler",
+    "text": [
+      "Bir CTO ajanı, doğrudan düzenlemeye atlamak yerine tek ve net bir döngüyü izlediğinde en iyi sonucu verir. Ürün yönü, riskli birleştirmeler ve uzun vadeli kurallar sizde kalır; ajan keşif, uygulama, kontroller ve inceleme hazırlığını yürütür."
+    ],
+    "legend": [
+      "<strong>Fikir & Sorgulama</strong>: kimse kod yazmadan önce kaba bir talebi kısa ve odaklı sorularla test edin.",
+      "<strong>Şartname & Görevler</strong>: kararlaştırılan kararları kısa bir ürün şartnamesine ve <boards>proje panosundaki</boards> küçük, test edilebilir görevlere dönüştürün.",
+      "<strong>Geliştirme & Testler</strong>: önce başarısız testleri yazın, eşleştirilmiş bir <computers>Nessie Computer</computers> üzerinde temiz biçimde uygulayın ve proje kontrollerini çalıştırın.",
+      "<strong>Ekip İncelemesi</strong>: siz görmeden önce ikinci bir modelden veya inceleme rolünden diff'i hatalar, güvenlik açıkları ve eksik uç durumlar için kontrol etmesini isteyin.",
+      "<strong>Canlı Kontrol</strong>: gerçek kullanıcı akışlarının geçtiğinden emin olmak için dağıtılan derlemeyi projenizin <projects>canlı doğrulama ortamında</projects> doğrulayın.",
+      "<strong>Retro & Kurallar</strong>: sürtünmeleri görmek için son çalıştırmaları inceleyin, hataların tekrarlanmaması için kalıcı kurallar kaydedin ve <code>development.md</code> dosyasını güncel tutun."
+    ]
+  },
+  "skills": {
+    "title": "Ajanınız için mühendislik becerilerini seçin",
+    "text": [
+      "Nessie 13 yerleşik mühendislik becerisi içerir. Bir ajan açın, <strong>Beceriler</strong> bölümüne gidin ve her becerinin nasıl yükleneceğini seçin: <strong>Kullanılabilir</strong> (görev gerektirdiğinde yükler), <strong>Her zaman</strong> (her çalıştırmada yüklenir) veya <strong>Hariç</strong> (kapalı).",
+      "Özel bir CTO veya baş mühendislik ajanı için, varsayılan olarak aktif olmasını istiyorsanız <strong>Kod incelemesi</strong> (<code>code-review</code>) ve <strong>Mühendislik retrosu</strong> (<code>retro</code>) becerilerini <strong>Her zaman</strong> olarak ayarlayın, sohbetlerin odaklı kalması için geri kalanları <strong>Kullanılabilir</strong> bırakın."
+    ],
+    "headers": {
+      "skill": "Beceri",
+      "stage": "Aşama",
+      "useWhen": "Ajanın şunları yapmasını istediğinizde kullanın"
+    },
+    "rows": [
+      [
+        "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
+        "Kurulum",
+        "Bir projenin depolarını, panolarını ve belgelerini keşfeder, yalnızca eksik soruları sorar ve ekip ile proje <code>development.md</code> rehberlerini hazırlar veya günceller."
+      ],
+      [
+        "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
+        "Planlama",
+        "Kodlamadan önce tasarım belirsizliklerini gidermek için mevcut belgelerinize ve kod tabanınıza dayanarak sizi kapsamlı biçimde sorgular."
+      ],
+      [
+        "<strong>To spec</strong><br/><code>to-spec</code>",
+        "Planlama",
+        "Üzerinde uzlaşılmış bir tartışmayı net sınırlar ve örneklerle kısa, test edilebilir bir ürün şartnamesine dönüştürür."
+      ],
+      [
+        "<strong>To tickets</strong><br/><code>to-tickets</code>",
+        "Planlama",
+        "Onaylanmış bir şartnameyi proje panosunda küçük, bağımsız olarak doğrulanabilir dikey dilim görevlerine böler."
+      ],
+      [
+        "<strong>Codebase design</strong><br/><code>codebase-design</code>",
+        "Mimari",
+        "Yeni kod yazmadan önce temiz modül sınırları tasarlar ve mevcut ekranlarla yardımcıları yeniden kullanır."
+      ],
+      [
+        "<strong>Implement</strong><br/><code>implement</code>",
+        "Geliştirme",
+        "Onaylanmış bir görevi test güdümlü geliştirme, gerçek doğrulama ve Nessie Computer veya T3 Code üzerinde temiz bir pull request ile uçtan uca geliştirir."
+      ],
+      [
+        "<strong>Diagnosing bugs</strong><br/><code>diagnosing-bugs</code>",
+        "Hata ayıklama",
+        "Bir çökmeyi veya gerilemeyi önce başarısız bir testle yeniden üretir, kök nedeni izole eder ve kalıcı olarak düzeltir."
+      ],
+      [
+        "<strong>Code review</strong><br/><code>code-review</code>",
+        "İnceleme",
+        "Birleştirme öncesinde yapılandırılmış inceleme rolleri, farklı ailelerden modeller ve kayıtlı kurallar kullanarak yüksek sinyalli eleştirel inceleme yapar."
+      ],
+      [
+        "<strong>Engineering retro</strong><br/><code>retro</code>",
+        "Öğrenme",
+        "Sürtünmeyi gidermek, geçmiş dersleri doğrulamak ve eski kuralları kaldırmak için son çalıştırma izlerini, PR geri bildirimlerini ve kayıtlı kuralları inceler."
+      ],
+      [
+        "<strong>Connect Sentry</strong><br/><code>connect-sentry</code>",
+        "Gözlemlenebilirlik",
+        "Sentry çökme webhook'larını ve salt okunur sorun aramalarını doğrudan bir projeye bağlamanızda size rehberlik eder."
+      ],
+      [
+        "<strong>Connect Clients to product</strong><br/><code>connect-clients-to-product</code>",
+        "Geri bildirim",
+        "Müşteri gizliliği sınırlarını koruyarak Nessie Clients'taki müşteri görüşmelerini mühendislik iş listenize bağlar."
+      ],
+      [
+        "<strong>Connect signals</strong><br/><code>connect-signals</code>",
+        "Gözlemlenebilirlik",
+        "Genel Bakış izlenebilirlik eksiklerini kapatmak için hata takibi, çökme raporlama, sunucu izleme, ürün analitiği ve canlı doğrulamayı bağlar."
+      ],
+      [
+        "<strong>Promise keeper</strong><br/><code>promise-keeper</code>",
+        "Kalite",
+        "Nesnel kontrollerle ölçülebilir güvenilirlik, hız veya maliyet sözleri tanımlar ve bunları korumak için yinelenen taramalar bağlar."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Her çalıştırmayı ekip ve proje rehberleriyle yönlendirin",
+    "text": [
+      "Kurallarınızı sohbette tekrarlamak yerine <code>development.md</code> adlı kısa bir belge yayınlayın. Nessie birlikte temiz çalışan iki katmanı destekler:",
+      "Her depoda geçerli standartlar için ekibinizin paylaşılan <documents>Belgeler</documents> alanında bir <strong>ekip rehberi</strong> yayınlayın (dal adlandırma, PR alışkanlıkları, güvenlik kuralları, iletişim dili). Belirli bir kod tabanı için <strong>Proje → Belgeler</strong> altında bir <strong>proje rehberi</strong> yayınlayın (test komutları, dağıtım adımları, ek inceleme kuralları ve ürün sözleri)."
+    ],
+    "legend": [
+      "<strong>Ekip Rehberi</strong>: paylaşılan <strong>Belgeler</strong> içindeki ekip geneli mühendislik standartları.",
+      "<strong>Proje Rehberi</strong>: <strong>Proje → Belgeler</strong> içindeki depoya özgü kurallar, test komutları ve sürüm sözleri.",
+      "<strong>Kayıtlı Kurallar</strong>: incelemelerinizden ve retrolarınızdan kaydedilen kalıcı düzeltmeler.",
+      "<strong>Ekip Sohbeti</strong>: CTO ajanınızla etkileşimli konuşmalar ekip rehberini, proje rehberini ve kayıtlı kuralları birleştirir.",
+      "<strong>Görev Çalışması</strong>: odaklı arka plan görev oturumları kesinlikle projenin kendi rehberi ve kurallarıyla sınırlı kalır; böylece misafirlere açık projeler ekip notlarından temiz biçimde ayrılır.",
+      "<strong>Proje Genel Bakış</strong>: gerileyen herhangi bir kayıtlı kuralı öne çıkarır; böylece onu doğrulayabilir, kaldırabilir veya otomatik bir kontrole dönüştürebilirsiniz."
+    ],
+    "stepsTitle": "Beş dakikada yararlı bir development.md yazın",
+    "steps": [
+      "<strong>Proje → Belgeler</strong> (veya ortak standartlar için ekip <strong>Belgeleri</strong>) bölümünü açın ve <code>development.md</code> başlıklı bir belge oluşturun.",
+      "Bir sayfanın altında tutun. Uzun başvuru kılavuzlarını kopyalamak yerine deponuzdaki mevcut dosyalara işaret edin.",
+      "Hangi depoların projeye ait olduğunu, testlerin ve derlemelerin nasıl çalıştığını ve bir pull request hazır olmadan önce nelerin geçmesi gerektiğini belirtin.",
+      "Ne zaman ek incelemeler veya belirli beceriler istediğinizi listeleyin — örneğin kimlik doğrulama, faturalandırma veya veritabanı değişikliklerinde ikinci modelle eleştirel inceleme zorunluluğu.",
+      "Tartışmaya kapalı sözleri (gizlilik kuralları, desteklenen platformlar veya tasarım kısıtları gibi) yazın, ardından her oturumun onaylı sürümü okuması için belgeyi yayınlayın."
+    ],
+    "after": [
+      "Hassas ayrıntıları özel bir direkt mesajda konuşursanız Nessie bunu asla sessizce paylaşılan bir rehbere kopyalamaz — ortak standartları doğrudan <strong>Belgeler</strong> içinde yayınlayın veya bir ajan güncelleme önerdiğinde taslağı onaylayın."
+    ]
+  },
+  "models": {
+    "title": "Kodlama ve çok modelli inceleme varsayılanlarını ayarlayın",
+    "text": [
+      "Bağlı bilgisayarlarınızda planlama, uygulama, hızlı düzeltmeler ve bağımsız incelemeleri hangi modellerin ve çaba düzeylerinin yürüteceğini belirlemek için <dev>Geliştirme → Model tercihleri</dev> bölümünü açın.",
+      "Kod yazmak için bir model ailesini eleştirel inceleme için farklı bir model ailesiyle eşleştirmek, tek bir modelin gözden kaçırdığı kör noktaları yakalar. Bilgisayarlarınızda yeni modeller göründüğünde tercihleri güncelleyin — veya doğrudan MCP üzerinden ayarlayın."
+    ]
+  },
+  "learning": {
+    "title": "Hataları hatırlayın ve düzeltilmiş kaldıklarını doğrulayın",
+    "text": [
+      "Bir kod incelemesi sırasında ajanı düzelttiğinizde veya bir mühendislik retrosu tekrarlayan bir hata ortaya çıkardığında bunu tek bir projeye veya tüm ekibe yönelik bir <strong>hatırlanan düzeltme</strong> olarak kaydedin.",
+      "Her kural sonraki çalışmalarda gerçekten uygulanıp uygulanmadığını izler:"
+    ],
+    "items": [
+      "<strong>Aktif</strong>: kodlama ve görev oturumları başlamadan önce ajanlarınıza gösterilir.",
+      "<strong>Doğrulandı</strong>: art arda üç temiz kontrolden sonra alışkanlığın oturduğunu bilmeniz için kural doğrulandı olarak işaretlenir.",
+      "<strong>Tekrarladı</strong>: aynı hata geri dönerse kural gelecek oturumların en üstüne taşınır ve <strong>Proje → Genel Bakış</strong> içindeki <strong>Tekrarlanan ajan hataları</strong> kartında görünür.",
+      "<strong>Yükselt veya kaldır</strong>: bir kural iki kez tekrarladığında onu kalıcı bir linter kuralına veya otomatik teste dönüştürün, ardından kural listesinin sade kalması için <strong>Kaldır</strong> seçeneğini kullanın."
+    ],
+    "retroTitle": "İz destekli retrospektifler çalıştırın",
+    "retroText": [
+      "Bir sprint, epik veya zorlu bir haftadan sonra CTO ajanınızdan bir mühendislik retrosu çalıştırmasını isteyin. Ajan hafızadan tahmin etmek yerine projenin herkese açık kanallarındaki son tamamlanan ve başarısız çalıştırmaları inceleyerek en sık başarısız olan araçları, aynı bozuk adımı tekrarlayıp takılan çalıştırmaları ve son kayıtlı kuralınızdan sonra hata oranlarının düşüp düşmediğini vurgular."
+    ]
+  },
+  "overview": {
+    "title": "Sorunları Proje Genel Bakış'ta erken fark edin",
+    "text": [
+      "Yazılım projeleri, doğrudan <strong>Proje → Genel Bakış</strong> üzerinde sakin ve gürültüsüz bir operasyonel özet gösterir. Her şey yolundayken ekranı hiçbir şey doldurmaz. Kartlar yalnızca bir şey dikkatinizi veya kararınızı gerektirdiğinde görünür:"
+    ],
+    "items": [
+      "<strong>İşleminizi bekliyor</strong>: duraklatılmış veya bozulmuş otomasyonlar, çevrimdışı bir bilgisayarı bekleyen görevler ve onayınızı bekleyen istekler.",
+      "<strong>Canlı mühendislik nabzı</strong>: kullanılan modelle birlikte aktif kodlama oturumları, inceleme bekleyen görevler ve başarısız canlı doğrulama kontrolleri.",
+      "<strong>Müşteri ve üretim baskısı</strong>: açık Sentry çökme görevleri ve Clients üzerinden bağlanan müşteri kaynaklı sorunlar.",
+      "<strong>Tekrarlanan ajan hataları</strong>: kart üzerinde tek tıklamayla <strong>Korundu olarak işaretle</strong> ve <strong>Kaldır</strong> eylemleri bulunan tekrarlamış kurallar.",
+      "<strong>Yazılım izlenebilirlik eksikleri</strong>: altı temeli kontrol eder — hata takibi, çökme raporlama (Sentry gibi), sunucu izleme, ürün analitiği veya müşteri talebi, canlı doğrulama hedefi ve <code>development.md</code>. Eksik her öğe doğrudan onu bağladığınız ekrana gider."
+    ],
+    "manageTitle": "Geçerli olmayan kontrolleri sessize alın",
+    "manageText": [
+      "Bir projeye uymayan herhangi bir izlenebilirlik satırında <strong>Gerekli değil</strong> seçeneğini kullanın veya yazılım dışı projeler için kontrolleri tamamen gizleyin. Yeni bir proje için kontrolleri açabilir veya gizlenen satırları istediğiniz zaman <strong>Proje → Ayarlar → Genel</strong> bölümünden geri yükleyebilirsiniz."
+    ]
+  },
+  "mcp": {
+    "title": "Her şeyi Nessie MCP üzerinden kontrol edin",
+    "text": [
+      "Bu rehberdeki her şey Claude Code, Codex, ChatGPT veya <mcp>Nessie MCP</mcp> bağlantısı olan diğer herhangi bir eşleştirilmiş istemciden incelenip kontrol edilebilir. <strong>Ayarlarınız → Güvenlik → Nessie MCP</strong> altında bir kez bağlanın, vermek istediğiniz yetki kapsamlarını işaretleyin ve mühendislik akışınızı terminalden veya asistanınızdan yürütün.",
+      "Her MCP çağrısı mevcut ekip üyeliğinize, proje erişiminize ve onay kurallarınıza uyar: bir <code>development.md</code> taslağını yayınlamak yine Nessie içinde onayınızı ister ve ekip genelindeki kuralları veya Geliştirme model tercihlerini değiştirmek yönetici izni gerektirir."
+    ],
+    "headers": {
+      "area": "Neyi kontrol edersiniz",
+      "tools": "MCP araçları",
+      "access": "Etki & kapsam"
+    },
+    "rows": [
+      [
+        "<strong>Ajan becerileri</strong><br/>Kataloğa göz atın ve her beceri için Kullanılabilir, Her zaman veya Hariç ayarlayın",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Okuma / Yazma<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Mühendislik rehberleri</strong><br/>Ekip veya proje <code>development.md</code> dosyasını okuyun, taslak hazırlayın ve yayınlama isteyin",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Okuma / Yazma<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Geliştirme model tercihleri</strong><br/>Keşfedilen modelleri okuyun ve varsayılan kodlama & inceleme modellerini güncelleyin",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Okuma / Yazma<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Proje Genel Bakış sağlığı & kontroller</strong><br/>4 operasyonel sinyal kartını ve izlenebilirlik eksiklerini okuyun, kontrolleri gizleyin/geri yükleyin, tekrarlayan kuralları çözün",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Okuma / Yazma<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Hatırlanan mühendislik kuralları</strong><br/>Proje veya ekip kurallarını listeleyin, kaydedin, doğrulayın (korundu veya tekrarladı) ve kaldırın",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Okuma / Yazma / Silme<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>İz destekli retro tanılaması</strong><br/>Son araç hatası yoğunluklarını, tekrarlanan yeniden deneme döngülerini ve kural öncesi/sonrası etkisini inceleyin",
+        "<code>nessie_retro_run_traces</code>",
+        "Okuma<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Örnek: Claude Code veya Codex üzerinden bir projeyi denetleyin ve ayarlayın",
+    "recipeSteps": [
+      "Proje kimliğinizi almak için <code>nessie_project_list</code> çağırın, ardından eksik izlenebilirlik araçlarını, aktif oturumları, çökmeleri ve tekrarlanan hataları görmek için <code>nessie_project_quality_readiness_get</code> çağırın.",
+      "<code>nessie_agent_list</code> ve <code>aspect: \"skills\"</code> ile <code>nessie_agent_config_get</code> çağırın, ardından istediğiniz mühendislik becerilerini <code>nessie_agent_skills_set</code> ile etkinleştirin.",
+      "Varsayılan inceleme ve kodlama modellerinizi <code>nessie_dev_model_preferences_get</code> ve <code>nessie_dev_model_preferences_set</code> ile inceleyin veya güncelleyin.",
+      "Projenizin <code>development.md</code> dosyasını <code>nessie_doc_create</code> veya <code>nessie_doc_update</code> ile hazırlayıp iyileştirin, ardından <code>nessie_doc_publish</code> ile onay isteyin.",
+      "Son çalıştırmalardaki sürtünmeleri bulmak için <code>nessie_retro_run_traces</code> çalıştırın, kalıcı dersleri <code>nessie_correction_record</code> ile kaydedin ve eski kuralları <code>nessie_correction_verify</code> ve <code>nessie_correction_retire</code> ile doğrulayın veya kaldırın."
+    ]
+  },
+  "good": {
+    "title": "Bilmekte fayda var",
+    "items": [
+      "<strong>Ekip sınırları her zaman korunur</strong>: projeler, rehberler, hatırlanan kurallar ve retro izleri bir kuruluş içinde asla bir ekipten diğerine geçmez.",
+      "<strong>Özel sohbetler özel kalır</strong>: iz destekli retrospektifler yalnızca herkese açık proje kanallarına (veya bulunduğunuz odaya) bakar; asla özel direkt mesajlara veya e-posta temaslı çalıştırmalara bakmaz.",
+      "<strong>İnsan onayı sizde kalır</strong>: rehber yayınlamak, hassas işlemleri onaylamak ve yüksek riskli değişiklikleri birleştirmek her zaman net bir insan adımı korur."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Altı adımlı mühendislik teslimat döngüsü diyagramı: 1 Fikir ve Sorgulama, 2 Şartname ve Görevler, 3 Geliştirme ve Testler, 4 Ekip İncelemesi, 5 Canlı Kontrol ve 1. adıma dönen 6 Retro ve Kurallar.",
+      "caption": "İlk fikirden doğrulanmış sürüme ve retrospektif öğrenmeye kadar altı adımlı mühendislik döngüsü."
+    },
+    "playbooks": {
+      "alt": "1 Ekip Rehberi, 2 Proje Rehberi ve 3 Kayıtlı Kurallar'ın 4 Ekip Sohbeti'ni beslediğini, 5 Görev Çalışması'nın ise Proje Rehberi ve Kayıtlı Kurallar ile sınırlı kalarak 6 Proje Genel Bakış'a aktığını ve Kayıtlı Kurallar'a döndüğünü gösteren akış diyagramı.",
+      "caption": "Ekip rehberleri, proje rehberleri ve kayıtlı kurallar ekip sohbetini ve odaklı görev çalışmasını nasıl yönlendirir."
+    },
+    "models": {
+      "alt": "Bağlı bilgisayarlarda kodlama, planlama ve inceleme görevleri için model ve çaba seçeneklerini gösteren Geliştirme Model tercihleri ekranı.",
+      "caption": "Geliştirme → Model tercihleri: kodlama ve bağımsız incelemeler için varsayılan modelleri ve çaba düzeylerini seçin."
+    },
+    "overviewHub": {
+      "alt": "1 Çökmeler ve Destek, 2 İncelemeler ve Oturumlar ile 3 Tekrarlanan Hatalar'ın hem 5 Nessie Web ve Mobil hem de 6 MCP üzerinden Eşleştirilmiş AI tarafından kontrol edilen 4 Proje Genel Bakış'a aktığını gösteren üç sütunlu diyagram.",
+      "caption": "Canlı proje sinyalleri Proje Genel Bakış'ta buluşur — ve Nessie veya eşleştirilmiş herhangi bir MCP istemcisinden okunup kontrol edilebilir."
+    },
+    "overviewDesktop": {
+      "alt": "Masaüstünde Proje Genel Bakış: İşleminizi bekliyor, Canlı mühendislik nabzı, Müşteri ve üretim baskısı, Korundu olarak işaretle ve Kaldır düğmeleriyle Tekrarlanan ajan hataları ve doğrudan kurulum eylemleriyle Yazılım izlenebilirlik eksikleri.",
+      "caption": "Aktif operasyonel sinyaller, satır içi hata çözümü ve izlenebilirlik eksikleriyle Proje → Genel Bakış."
+    },
+    "overviewPhone": {
+      "alt": "Mobil önceliklendirme için proje kutucuklarını ve İşleminizi bekliyor kartını temiz biçimde alt alta sıralayan telefon ekranında Proje Genel Bakış.",
+      "caption": "Aynı operasyonel sinyaller mobilde de temiz biçimde sıralanır; böylece onayları veya uyarıları her yerden inceleyebilirsiniz."
+    },
+    "settingsChecks": {
+      "alt": "Yazılım kalite ve izlenebilirlik kontrolleri anahtarını gösteren Proje Ayarları Genel sekmesi.",
+      "caption": "Proje → Ayarlar → Genel: yazılım kalite kontrollerini açın veya kapatın ve gizlenen satırları geri yükleyin."
+    }
+  }
+}

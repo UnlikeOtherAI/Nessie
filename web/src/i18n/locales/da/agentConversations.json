@@ -17,6 +17,7 @@
       "Tryk på <strong>Mere</strong> i den nederste navigationslinje i mobilappen. Plusknappen er skjult, mens menuen er åben.",
       "<strong>Personlig assistent</strong> i den venstre menu er din egen assistents samtale. Bed din assistent om at finde en person på teamets aktuelle medlemsliste.",
       "Hver agent, du taler med, har sine samtaler under sit navn i menuen. <strong>Ny samtale</strong> starter en ny.",
+      "I din egen liste over samtaler med en agent står <strong>Igangværende</strong> over <strong>Chats</strong>. Der ligger de samtaler, som rutiner og arbejde på tickets poster i. Agentens hovedsamtale er den, der bærer agentens navn.",
       "På en agents side: <strong>Åbn samtale</strong>.",
       "I en kanal skriver du <strong>@</strong> og agentens navn.",
       "Hvis du vil ringe til en agent, skal du åbne samtalen med agenten i det valgte team og bruge opkaldsknappen. Du skal have lov til at skrive i samtalen for at gemme udskriften der.",
@@ -96,13 +97,67 @@
       "Det, agenten skriver dér, er dit, indtil du deler det. Et udkast eller en rapport fra din samtale kan du læse, men resten af teamet kan ikke.",
       "En mail, den skriver dér, bliver først sendt, når en person har godkendt den.",
       "Den bruger ikke teamets browser derfra.",
-      "En tidsplan, den laver dér, melder tilbage til den samtale.",
+      "En engangspåmindelse, den sætter op der, kommer tilbage til den samtale. En tidsplan, der gentages, får sin egen samtale under <strong>Igangværende</strong>.",
       "I en privat kanal eller gruppesamtale arbejder agenten på samme måde for den, der spørger: den bruger det, personen kan læse, også det andre har skrevet dér. Research er undtagelsen: den starter kun ud fra det, personen, der spørger, selv har skrevet."
     ]
   },
   "handoffs": {
     "title": "Fortsæt med en specialist",
     "text": "Når en agent overdrager en anmodning, skal du se efter specialistens navn og <strong>Fortsæt der</strong> under dens svar. Åbn linket for at fortsætte i din samtale med specialisten. Send eventuelle yderligere oplysninger, som specialisten har brug for, dér."
+  },
+  "ongoing": {
+    "title": "Opdateringer, der bliver ved med at komme",
+    "intro": "Når det kun er dig og en agent, får alt, der melder tilbage af sig selv igen og igen, sin egen samtale under <strong>Igangværende</strong>. Opdateringerne holdes samlet, og dine chats er fri til det, du spørger om.",
+    "items": [
+      "En rutine får sin egen samtale, når den sættes op: en tilbagevendende tidsplan, et interval, en hændelse, en webhook eller en mailtrigger, der poster til dig. Hver opdatering, den poster, havner der.",
+      "Hvis du flytter et møde i kalenderen, ændrer det ikke dine planlagte tjek.",
+      "Nogle rutiner virker som før: en webhook sat til <strong>Upålideligt input</strong>, en hændelse, der åbner en tråd for hvert opslag, hvert ticket eller andet emne, og en tidsplan, der kun poster, når dens samtale har noget nyt.",
+      "Samtalen vises under <strong>Igangværende</strong>, så snart rutinen siger noget første gang. En kørsel, der ikke poster noget, tilføjer den ikke og flytter den ikke op.",
+      "<strong>Igangværende</strong> viser de fem senest aktive samtaler, hver med et mærke for, hvad der poster der, og holder den samtale, du har åben, synlig. <strong>Vis mere</strong> viser ældre.",
+      "Har du selv sat rutinen op, bærer samtalen dens navn. Ellers er den opkaldt efter typen af opdateringer, fx <strong>Planlagte opdateringer</strong>; det gælder også en mailtrigger på enhver agent undtagen din personlige assistent og en regel i en postkasses mailindstillinger. Du kan omdøbe den.",
+      "Sig „post det her“ for at holde en rutine i den chat, hvor du bad om den; den chat står så under <strong>Igangværende</strong>. Siger du det i agentens hovedsamtale, bliver rutinen der, og hovedsamtalen står ikke under <strong>Igangværende</strong>. En engangspåmindelse kommer tilbage til den chat, du spurgte i.",
+      "Workflows, fulgte CRM-poster og besked om nyhedsbrevsabonnenter virker på samme måde: én samtale pr. workflow, én for alle dine fulgte poster og én for nyhedsbrevsabonnenter.",
+      "Åbn en hvilken som helst samtale med agenten undtagen dens hovedsamtale, og vælg <strong>Triggere</strong> for at se, hvad der poster der. Du kan læse de triggere, du selv har sat op; kun en organisationsejer eller administrator kan ændre dem på den fane. Vil du ændre eller stoppe en tidsplan, du har bedt agenten om, så bed agenten om det. Alt andet, der poster der, står under <strong>Poster også her</strong>, kun med sin type, når du ikke må læse det."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Flyt opdateringer til en anden samtale",
+    "steps": [
+      "Åbn den samtale, opdateringerne kommer i.",
+      "Vælg <strong>Flyt opdateringer til en ny samtale</strong> i menuen i samtalens overskrift. Det flytter alt, der poster i denne samtale, undtagen en tidsplan, der kun poster, når samtalen har noget nyt. Samme handling findes på fanen <strong>Triggere</strong> ved siden af listen over, hvad der poster der.",
+      "Nessie åbner den nye samtale. Den starter med en note, der linker til den gamle, og den næste opdatering kommer der."
+    ],
+    "notes": [
+      "Vil du kun flytte én rutine, eller flytte opdateringer til en anden samtale, du allerede har med agenten, så sig det til agenten, fx „flyt mandagsrapporten til en ny chat“. Opdateringer kan ikke flyttes til agentens hovedsamtale eller til en ticket-, dokument-, mail- eller sms-tråd.",
+      "Menuhandlingen findes i samtaler under <strong>Igangværende</strong>.",
+      "Den gamle samtale beholder sin historik. Arbejde, der allerede er startet, bliver færdigt der, hvor det startede.",
+      "En tidsplan, der kun poster, når dens egen samtale har noget nyt, bliver, hvor den er, og Nessie siger det.",
+      "Kun du kan flytte opdateringerne i din samtale med en agent, og du behøver ikke at være administrator."
+    ]
+  },
+  "ticketWork": {
+    "title": "Arbejde på tickets",
+    "intro": "Når en agent arbejder på tickets, får du én samtale pr. projekt under <strong>Igangværende</strong>. Hver gang agenten begynder på et ticket, vises der et <strong>Arbejde startet</strong>-kort, og arbejdets nyheder kommer som svar under kortet.",
+    "items": [
+      "For en privat agent går kortet til ejeren, for en delt agent til den, der startede arbejdet, så længe vedkommende kan åbne projektet. Arbejde, som en delt agent selv tager op, får intet kort: det bliver i projektets kanal og på ticketet.",
+      "Under kortet fortæller agenten, når den har stillet et spørgsmål på ticketet, når arbejdet sidder fast, indtil et menneske ser på det, og når arbejdet bliver færdigt eller stopper. Dens trin bliver i ticketets arbejdstråd.",
+      "Svar med én besked under kortet. Er den ment til arbejdet på ticketet, giver agenten den ord for ord videre til ticketets arbejdstråd, hvor dem, der kan åbne tråden, læser den. Vedhæftninger følger ikke med: læg filer på ticketet.",
+      "Du skal have ret til at redigere ticketets board. Har du sendt flere beskeder, kan agenten bede dig om at gentage svaret i én besked eller skrive det på ticketet. Er arbejdet afsluttet, eller kan agenten ikke give dit svar videre, så skriv det på ticketet.",
+      "Slet kortet i webappen for at stoppe nyhederne om et ticket i din samtale. Selve arbejdet fortsætter.",
+      "Flyttes et ticket til et projekt, du ikke kan åbne, vises dets titel ikke længere. Kun slutningen af arbejdet bliver postet, som et ticket, der er flyttet til et andet projekt.",
+      "En projektsamtale har fanen <strong>Tickets</strong> med agentens arbejde på det projekt. Den findes i webappen; telefonappene har den ikke endnu.",
+      "Når du har flyttet et projekts opdateringer, får igangværende arbejde et nyt kort i den nye samtale med sin næste nyhed."
+    ]
+  },
+  "unchanged": {
+    "title": "Hvad der ikke ændrer sig",
+    "items": [
+      "Kun samtaler med en agent, hvor én person er med, ordnes på denne måde. Kanaler og gruppesamtaler virker som før.",
+      "Beskeder, der allerede er postet, bliver, hvor de er.",
+      "En rutine, der allerede poster i en af dine chats, bliver ved med at poste der, indtil du flytter den. Den chat står nu under <strong>Igangværende</strong>, medmindre det er agentens hovedsamtale.",
+      "En tilbagevendende rutine, der før postede i agentens hovedsamtale, poster nu i en samtale for sig under <strong>Igangværende</strong>. Det, den allerede har postet, bliver, hvor det var.",
+      "Arbejde på tickets, der allerede har et <strong>Arbejde startet</strong>-kort, bliver ved med at poste sine nyheder under det kort."
+    ]
   },
   "watch": {
     "title": "Følg med, mens den arbejder",

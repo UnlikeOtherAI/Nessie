@@ -1,4 +1,4 @@
-import { markDeepWaterHandoffRecoveryNeeded, type DeepWaterHandoffRunLocator } from '@nessie/runtime'
+import type { DeepWaterHandoffRunLocator } from '@nessie/runtime'
 import {
   PersonalInferenceRunSnapshotSchema,
   parseAgentId,
@@ -10,6 +10,7 @@ import {
 import { initializeRunTechnicalRoot } from './root-technical-admission.js'
 import { markWorking, workingMessageIdForTrigger } from './working-marker.js'
 import { claimRunJobExecution } from './ticket-question-claim.js'
+import { RunFundingChanged } from './subscription-binding.js'
 import { startExecutorHeartbeat } from './lifecycle.js'
 import { cancelRunAtClaim } from './cancel-stop.js'
 import { steeringRequesterOf } from './run-steering.js'
@@ -42,7 +43,8 @@ export const claimAndStartRunJob = async (
   payload: RunExecuteJobPayload,
   context: RunContext,
   state: RunJobState,
-  input: { handoffLocator: DeepWaterHandoffRunLocator | null; message: RunJobTriggerMessage },
+  input: { handoffLocator: DeepWaterHandoffRunLocator | null; message: RunJobTriggerMessage
+    subscriptionBinding?: import('./subscription-binding.js').RunSubscriptionBinding | null },
 ): Promise<HeldRunClaim | null> => {
   // Decided once, over the revalidated payload, and stored by the claim: the
   // loop's steering, `stream.start` and every reader share this one answer.
@@ -51,7 +53,7 @@ export const claimAndStartRunJob = async (
     ? PersonalInferenceRunSnapshotSchema.parse(context.run.personalInferenceSnapshot) : null
   const { claim, kickoff } = await claimRunJobExecution(deps, context, payload.messageId, {
     steeringRequesterUserId, personalInferenceSnapshot,
-  })
+  }, input.subscriptionBinding)
   if (!claim) return null
   if (kickoff) Object.assign(input.message, kickoff)
   if (!claim.claimed && claim.reason === 'cancel_requested') {
@@ -60,13 +62,13 @@ export const claimAndStartRunJob = async (
     await cancelRunAtClaim(deps, payload, context)
     return null
   }
+  if (!claim.claimed && claim.priorStatus === 'pending') {
+    // The row is still pending, but it gained a personal source while
+    // we were resolving funding. Its publisher may never reach the claim.
+    throw new RunFundingChanged('The pending run acquired a different model source.')
+  }
   if (!claim.claimed) {
-    if (input.handoffLocator) {
-      await markDeepWaterHandoffRecoveryNeeded(deps.prisma, {
-        ...input.handoffLocator,
-        runId: input.handoffLocator.runId,
-      })
-    }
+    // Only the winner can decide whether a DeepWater handoff needs recovery.
     // Ack, never nack: the run is terminal, or a live executor holds it and
     // is doing the work. Re-delivering the job would only race that executor.
     console.log(
@@ -91,6 +93,8 @@ export const claimAndStartRunJob = async (
       : {}),
     threadId: context.run.threadId,
   })
+  // The transport may deliver the start and then lose its acknowledgement.
+  state.streamStarted = true
   await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.start', {
     agentId: parseAgentId(context.agent.id),
     // Where this run's reply will land, so viewers can anchor the live
@@ -100,6 +104,5 @@ export const claimAndStartRunJob = async (
     steeringRequesterUserId,
     threadId: parseThreadId(context.run.threadId),
   })
-  state.streamStarted = true
   return { priorStatus: claim.priorStatus, steeringRequesterUserId, token: claim.token }
 }

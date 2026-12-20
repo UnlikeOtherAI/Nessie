@@ -1,3 +1,4 @@
+import { channelInTeamWhere } from '@nessie/db'
 import {
   ChannelDecisionPolicySchema, ChannelIdSchema, isProjectOwnedChannelRecord, type ChannelRecord,
 } from '@nessie/schemas'
@@ -304,10 +305,11 @@ export const runChannelJoinTool = async (
     throw new Error('channelId is required.')
   }
 
-  const channel = await context.prisma.channel.findUnique({
-    where: { id: input.channelId },
+  const channel = await context.prisma.channel.findFirst({
+    where: {
+      id: input.channelId, organizationId, ...channelInTeamWhere(resolveRunTeamId(context), userId),
+    },
     select: {
-      organizationId: true,
       label: true,
       visibility: true,
       archivedAt: true,
@@ -315,7 +317,7 @@ export const runChannelJoinTool = async (
       team: { select: { name: true } },
     },
   })
-  if (!channel || channel.organizationId !== organizationId) {
+  if (!channel) {
     throw new Error('Channel not found.')
   }
   if (channel.visibility !== 'public' || channel.archivedAt) {

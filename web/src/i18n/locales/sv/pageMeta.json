@@ -291,6 +291,11 @@
       "navLabel": "Inkorg",
       "title": "E-post och olästa konversationer i Inkorg",
       "summary": "Anslut brevlådor, sortera och besvara e-post, hinn ikapp svar och gör meddelanden till arbete."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & utveckling",
+      "title": "CTO-färdigheter, handböcker, retrospektiv och MCP-styrning",
+      "summary": "Aktivera utvecklingsfärdigheter, skriv team- och projekt-development.md-handböcker, granska hälsosignaler i Projektöversikt, kom ihåg rättelser och styr allt via Nessie MCP."
     }
   }
 }

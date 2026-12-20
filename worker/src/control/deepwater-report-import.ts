@@ -213,7 +213,7 @@ export const resolveDeepWaterReportDestination = async (
     originThreadReachable: reachable !== null, originDestination })) return null
   const thread = await prisma.thread.findFirst({
     where: { id: run.threadId, channel: {
-      organizationId: run.organizationId, deletedAt: null, ...channelInTeamWhere(run.teamId),
+      organizationId: run.organizationId, deletedAt: null, ...channelInTeamWhere(run.teamId, run.requestedByUserId),
     } },
     select: { channel: { select: { projectId: true, type: true, systemChannelType: true,
       project: { select: { channelRoot: true } } } } },

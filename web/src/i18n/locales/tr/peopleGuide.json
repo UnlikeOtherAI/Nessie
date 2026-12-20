@@ -97,7 +97,8 @@
     "guests": {
       "title": "Seçilen projelere misafir davet edin",
       "text": [
-        "Misafir, müşteri ya da yüklenici gibi ekip dışından biridir ve sizinle yalnızca seçtiğiniz projelerde çalışır. Bu projelerde tam üyedir: panolarda ve kayıtlarda çalışır, orada saklanan belgeleri yazar ve projenin kanallarında paylaşım yapar. Ekipte başka bir şey göremez. Misafir, her üye gibi ücretli bir koltuk kullanır."
+        "Misafir, müşteri ya da yüklenici gibi ekip dışından biridir ve sizinle yalnızca seçtiğiniz projelerde çalışır. Bu projelerde tam üyedir: panolarda ve kayıtlarda çalışır, orada saklanan belgeleri yazar ve projenin kanallarında paylaşım yapar. Ekipte başka bir şey göremez. Misafir, her üye gibi ücretli bir koltuk kullanır.",
+        "Ajanlar misafire diğer üyelere olduğu gibi yanıt verir. Bir ajan misafir için bir şey aradığında yalnızca o misafirin açabildiği şeyleri bulur. Misafir, ajanların projenin kanallarında size verdiği yanıtları da okur. Misafirler ayrıca arama yapabilir, görüşmelere katılabilir ve projelerindeki kişilere doğrudan mesaj gönderebilir."
       ],
       "steps": [
         "Projeyi açın, ardından <strong>Ayarlar</strong> → <strong>Kişiler</strong> bölümüne gidin ve <strong>Misafir davet et</strong> düğmesine basın. Ya da <strong>Yönetici</strong> → <strong>Kişiler</strong> bölümünde <strong>Kişi davet et</strong> düğmesine basıp <strong>Misafir davet et</strong> seçeneğini seçin.",

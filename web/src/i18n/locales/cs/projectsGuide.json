@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Ověření v nasazeném prostředí",
     "text": "V nastavení projektu vyberte nasazený web HTTPS a případně testovací nástěnku v týmu. Úkol zůstane otevřený, dokud kontroly neprojdou."
+  },
+  "qualityReadiness": {
+    "title": "Chybějící sledování softwaru a inženýrské signály",
+    "text": [
+      "U softwarových projektů zobrazuje <strong>Přehled</strong> čtyři klidné provozní karty, když něco vyžaduje pozornost — <strong>Vyžaduje vaši akci</strong>, <strong>Živý inženýrský puls</strong>, <strong>Tlak od zákazníků a produkce</strong> a <strong>Opakované chyby agentů</strong> (s akcemi na jedno kliknutí <strong>Označit jako dodržené</strong> a <strong>Vyřadit</strong>) — plus chybějící kontroly sledovatelnosti pro sledování chyb, hlášení pádů (např. Sentry), monitoring serverů, produktovou analytiku nebo zpětnou vazbu zákazníků, cíl živého ověření a <code>development.md</code>. Každý řádek vede přímo na nastavení.",
+      "U položky, která se netýká projektu, zvolte <strong>Není potřeba</strong>, nebo kontroly u nesoftwarových projektů skryjte. Skryté položky obnovíte nebo kontroly pro nový projekt zapnete v <strong>Nastavení</strong> → <strong>Obecné</strong>. Podrobný průvodce příručkami, retrem a MCP najdete v <cto>CTO a vývoj</cto>."
+    ]
   }
 }

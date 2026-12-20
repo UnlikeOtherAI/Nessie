@@ -21,7 +21,7 @@ export const UntrustedInputDelivery = ({ delivery }: Props) => {
   return <div className="grid gap-1 break-words">
     <p>{t('intake.' + (receipt?.outcome ?? 'unavailable'))}{receipt?.category ? ' · ' + receipt.category : null}</p>
     <span className="text-xs text-[color:var(--tx3)]">{delivery.id}</span>
-    {receipt?.recordId ? <span className="text-xs">DeepCRM · {receipt.recordId}</span> : null}
+    {receipt?.recordId ? <span className="text-xs">{t('intake.record', { id: receipt.recordId })}</span> : null}
     <details onToggle={event => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer text-xs">{t('intake.original')}</summary>
       {open ? <Evidence delivery={delivery} /> : null}

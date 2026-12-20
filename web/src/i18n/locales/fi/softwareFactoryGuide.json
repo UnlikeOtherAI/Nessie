@@ -17,7 +17,7 @@
     "title": "Mihin se on tarkoitettu",
     "text": [
       "Ohjelmistotehdas on projekti, joka on rakennettu niin, että tiketti voi edetä ideasta tarkistettuun julkaisuun ilman, että kukaan välittää sitä käsin eteenpäin. Työnkulku käynnistää työn, koodausistunnot omilla koneillasi kirjoittavat, tarkastavat ja testaavat sen, ja sinä päätät valituissa kohdissa.",
-      "Tämä opas rakentaa tehtaan alusta alkaen. Jokaisella osalla on myös oma oppaansa, joka on linkitetty siihen kohtaan, missä sitä tarvitaan. Mitä se tekee tiimillesi ja tarkasti läpikäydyn esimerkin löydät sivulta <article>Ohjelmistotehdas</article>."
+      "Tämä opas rakentaa tehtaan alusta alkaen. Jokaisella osalla on myös oma oppaansa, joka on linkitetty siihen kohtaan, missä sitä tarvitaan. Mitä se tekee tiimillesi ja tarkasti läpikäydyn esimerkin löydät sivulta <article>Ohjelmistotehdas</article>; CTO-taidoista, <code>development.md</code>-käsikirjoista, muistetuista virheistä, retroista ja täydestä MCP-hallinnasta voit lukea sivulta <cto>CTO ja kehitys</cto>."
     ]
   },
   "where": {

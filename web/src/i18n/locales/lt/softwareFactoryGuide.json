@@ -17,7 +17,7 @@
     "title": "Kam tai skirta",
     "text": [
       "Programinės įrangos gamykla – tai projektas, nustatytas taip, kad užduotis galėtų nueiti nuo idėjos iki patikrinto leidimo ir niekam nereikėtų jos perduoti toliau. Darbo eiga paleidžia darbą, kodavimo seansai jūsų kompiuteriuose jį parašo, peržiūri ir išbando, o jūs sprendžiate tuose taškuose, kuriuos pasirinkote.",
-      "Šis vadovas gamyklą nustato nuo pat pradžių. Kiekviena dalis turi ir savo vadovą, į kurį nuoroda pateikta ten, kur jo prireikia. Apie tai, ką ji daro jūsų komandai, ir išsamų pavyzdį skaitykite <article>Programinės įrangos gamykla</article>."
+      "Šis vadovas gamyklą nustato nuo pat pradžių. Kiekviena dalis turi ir savo vadovą, į kurį nuoroda pateikta ten, kur jo prireikia. Apie tai, ką ji daro jūsų komandai, ir išsamų pavyzdį skaitykite <article>Programinės įrangos gamykla</article>; apie CTO įgūdžius, <code>development.md</code> vadovus, įsimintas klaidas, retrospektyvas ir visą MCP valdymą — <cto>CTO ir inžinerija</cto>."
     ]
   },
   "where": {

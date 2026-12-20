@@ -267,6 +267,11 @@
     ],
     "rules": "Nuostatos galioja tik pasirinktai komandai. Lentelę gali matyti visi nariai, o redaguoti — tik komandos administratoriai. Komandos įvesti tekstai apgaubiami gravisais kaip duomenys ir niekada nekeičia prieigos teisių ar patvirtinimų."
   },
+  "organize": {
+    "title": "T3 Code seansų tvarkymas",
+    "text": "Skiltyje Dev → Work → Visi programavimo seansai atverkite ⋯ ir prisekite, atidėkite, užbaikite ar archyvuokite seansą. Grupėje gali būti seansų iš kelių kompiuterių. Seansą galite atkurti iš archyvo. Meniu yra ir seanse, užduotyje bei žurnale. Pagrindinis seansas lieka atviras, kol užduotis vykdoma arba peržiūrima.",
+    "availability": "Užduoties ir žurnalo meniu sesiją galima užbaigti, vėl atverti, grupuoti, archyvuoti arba atkurti. Įjunkite Thread Groups programoje T3 Code, pasirinkę Nustatymai → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Atverkite <strong>Dev → DeepTest</strong>, kad perskaitytumėte ataskaitos pavyzdį ir išbandytumėte tapatybės patikrą bei susitarimą su pavyzdiniais duomenimis.",

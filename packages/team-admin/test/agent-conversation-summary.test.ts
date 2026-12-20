@@ -37,7 +37,16 @@ const fixture = (visible = true) => {
       return ids ? rows.filter((row) => ids.includes(row.id)) : rows
     } },
     messageBasisScope: { findMany: async () => [] },
-    $queryRaw: async (query: { sql: string }) => {
+    // What reports into each conversation (`loadSources`): nothing here.
+    agentTrigger: { findMany: async () => [] },
+    agentConversationBinding: { findMany: async () => [] },
+    project: { findMany: async () => [] },
+    $queryRaw: async (query: { sql: string; values: unknown[] }) => {
+      // The arms' "spoken" probe (`spokenThreadIds`): every thread but the silent id(9).
+      // The activity aggregate unnests its threads too; it is answered below.
+      if (query.sql.includes('unnest(') && !query.sql.includes('AS last_message_at')) {
+        return (query.values[0] as string[]).filter((thread) => thread !== id(9)).map((thread) => ({ id: thread }))
+      }
       sql.push(query.sql)
       if (query.sql.includes('AS last_message_at')) return [
         { thread_id: id(6), last_message_at: new Date(at.getTime() - 1000) },
@@ -73,7 +82,7 @@ test('summary shares full reader ordering, cursor, unread and grouping without r
     assert.deepEqual(summary.data[0]?.ticket, { taskId: id(20) })
     assert.deepEqual(summary.data[1]?.document, { pageId: id(22) })
     assert.equal(full.data[0]?.lastMessagePreview, 'Sensitive preview')
-    assert.equal(summaryFixture.sql.length, 2, 'only activity and unread aggregates')
+    assert.equal(summaryFixture.sql.length, 2, 'only activity and unread aggregates, beside the spoken probe')
     assert.equal(fullFixture.sql.length, 5, 'full browser still enriches previews, active runs and outcomes')
     assert.equal(JSON.stringify(summary).includes('Sensitive preview'), false)
     const next = await listAgentConversationSummariesForUser(summaryFixture.prisma, {

@@ -51,7 +51,7 @@ export const assertOwnTriggerScope = async (
     : null
   const channelId = target.targetThreadId ? thread?.channelId : target.targetChannelId
   const channel = channelId ? await context.prisma.channel.findFirst({
-    where: { AND: [channelInTeamWhere(member.teamId), {
+    where: { AND: [channelInTeamWhere(member.teamId, member.userId), {
       id: channelId, organizationId: member.organizationId,
       ...(requireLiveTarget ? { archivedAt: null, deletedAt: null } : {}),
     }] },

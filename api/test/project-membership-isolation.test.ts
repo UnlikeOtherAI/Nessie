@@ -117,7 +117,7 @@ test('a member sees member-project, projectless, owned and assigned tasks, insid
   }
   assert.deepEqual(taskVisibilityWhere(visibility), {
     AND: [
-      taskInTeamWhere(teamId),
+      taskInTeamWhere(teamId, memberId),
       {
         OR: [
           { projectId: { in: [memberProjectId] } },
@@ -135,7 +135,7 @@ test('a member with no project memberships still sees their own tasks', () => {
   const where = taskVisibilityWhere(visibility) as { AND: [unknown, { OR: Array<Record<string, unknown>> }] }
   // An empty `in` list matches nothing, so another project's tasks stay hidden
   // while owned/assigned/projectless work is still reachable — in the team.
-  assert.deepEqual(where.AND[0], taskInTeamWhere(teamId))
+  assert.deepEqual(where.AND[0], taskInTeamWhere(teamId, memberId))
   assert.deepEqual(where.AND[1].OR[0], { projectId: { in: [] } })
   assert.deepEqual(where.AND[1].OR[2], { ownerUserId: memberId })
   assert.deepEqual(where.AND[1].OR[3], { assigneeUserId: memberId })

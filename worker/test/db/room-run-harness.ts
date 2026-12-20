@@ -275,6 +275,7 @@ export const startRoomHarness = async (options: {
           config: room.config,
           id: room.triggerId,
           launchRevision: trigger.launchRevision,
+          reportThreadId: null,
           targetChannelId: room.roomId,
           targetThreadId: room.roomThreadId,
           type: 'scheduled',

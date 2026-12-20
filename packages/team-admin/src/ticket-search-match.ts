@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
+import type { TeamViewer } from '@nessie/db'
 import { buildLexicalTsQuery, lexicalCoverageTerms, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
 import { searchSafeRunSql } from '@nessie/runtime'
 
@@ -21,6 +22,8 @@ export type TicketAdmission = {
   organizationId: string
   /** The selected team: a run-derived ticket's room must be a live ordinary public room of this team. */
   teamId: string
+  /** Who is searching: a guest of the team finds only their projects' rooms. */
+  viewer: TeamViewer
   projectIds: readonly string[]
   /** Archived tickets only for a list that asks for them; the shared search never does. */
   includeArchived: boolean
@@ -57,6 +60,7 @@ export const admittedTicket = (admission: TicketAdmission): Prisma.Sql => Prisma
         channel: Prisma.sql`ch`,
         organizationId: Prisma.sql`t.organization_id`,
         teamId: admission.teamId,
+        viewer: admission.viewer,
       })}
   ))`
 

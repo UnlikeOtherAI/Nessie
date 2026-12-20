@@ -124,7 +124,8 @@ extension ChatComposerView {
           : ChatIdentity(
             name: person.label, userID: person.id, uoaSub: record["uoaSub"].text,
             attachment: record["avatarAttachmentId"].text,
-            remote: record["avatarUrl"].text.hasPrefix("https://") ? record["avatarUrl"].text : "")
+            remote: record["avatarUrl"].text.hasPrefix("https://") ? record["avatarUrl"].text : "",
+            guest: record["guest"].yes)
         return ChatComposerSuggestion(id: person.id, title: "@" + person.label, identity: identity) {
           // An assistant is listed by its role and written with its owner's name; the pick keeps who it is.
           replace(prefix, with: "@" + person.inserted)
@@ -156,6 +157,7 @@ extension ChatComposerView {
                   ChatAuthorAvatar(api: model.api, identity: identity, size: 20)
                 }
                 Text(item.title)
+                if item.identity?.guest == true { ChatBadge(text: L("guest")) }
               }
             }.tint(palette.link).disabled(model.busy)
           }
@@ -331,6 +333,7 @@ extension ChatComposerView {
           send(goal: true)
         })
     }
+    guard context.policy.workTools else { return rows }
     if !context.thread.isEmpty {
       rows.append(
         ChatComposerAction(

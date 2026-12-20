@@ -21,6 +21,7 @@ import { buildScopes } from './scopes.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ToolProgressDescriber } from './tool-progress.js'
 import { recordToolEnd, ticketToolHasPrivateContent } from './tool-events.js'
+import { withTriggerWords } from './trigger-words.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
@@ -136,6 +137,7 @@ export const createRunLoopLifecycle = (
       }),
     callbacks: {
       onIterationStart: async (iteration) => {
+        context.loopProgress = { iterations: iteration, toolCallsUsed: context.loopProgress?.toolCallsUsed ?? 0 }
         // A rejected draft may still be cancelled before its next iteration.
         // Announce continuation only when work actually resumes.
         if (continuationPending) {
@@ -261,9 +263,11 @@ export const createRunLoopLifecycle = (
       // A model-facing context edit is durable only with its matching transcript.
       // Refuse progression when the lease or storage write cannot prove that.
       onCheckpoint: async (state) => {
+        context.loopProgress = { iterations: state.iterations, toolCallsUsed: state.toolCallsUsed }
         await persistCurrentRunBasis(deps.prisma, context)
         const investigation = investigationReceipts(context.investigationCitations)
-        if (!await input.crashCheckpoint.write({ ...state, investigationReceipts: investigation })) {
+        if (!await input.crashCheckpoint.write(withTriggerWords({ ...state, investigationReceipts: investigation },
+          context))) {
           throw new ContextDurabilityError('The working transcript could not be checkpointed')
         }
       },

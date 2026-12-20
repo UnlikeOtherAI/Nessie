@@ -19,6 +19,7 @@ import {
 import { ensureDefaultThread } from './channel-records.js'
 import { isDoneOneOffSchedule } from './trigger-done.js'
 import { triggerVisibilityOf } from './trigger-visibility.js'
+import { triggerReportThreadId } from './agent-trigger-route.js'
 
 // Trigger internals every writer needs: the record mapper, the webhook-key
 // invariant, schedule arming, and target resolution. Shared with the worker so
@@ -80,7 +81,7 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
   // that has no business in an API response. Callers cannot write these keys
   // (`stripServerOwnedTriggerConfig`); this is the matching read-side rule.
   for (const key of ['authorUserId', 'createdByUserId', 'createdViaTool', 'installedByUserId',
-    'launchOrigin', 'authorizerOrigin', 'visibilityRevision', 'boardResearchAuthorization']) {
+    'launchOrigin', 'authorizerOrigin', 'visibilityRevision', 'boardResearchAuthorization', 'scheduleRequestKey']) {
     delete config[key]
   }
 
@@ -94,6 +95,8 @@ const redactTriggerConfig = (value: unknown): Record<string, unknown> => {
  * record. `POST /api/v1/workflows/triggers/:id/webhook-secret` returns a new one once.
  */
 export type TriggerRecordAudience = Record<string, never>
+
+const optionalThreadId = (threadId: string | null) => threadId ? parseThreadId(threadId) : undefined
 
 /**
  * A watch has arrived once the expiry sweep ends it on an arrival a wake acted
@@ -126,6 +129,8 @@ export const mapTriggerRecord = (
     status: 'active' | 'paused' | 'error' | 'needs_reauthorization'
     targetChannelId: string | null
     targetThreadId: string | null
+    /** Required, so a reader that forgot to select it fails to compile rather than naming the target. */
+    reportThreadId: string | null
     scopeProjectId?: string | null
     type: AgentTriggerType
     updatedAt: Date
@@ -158,7 +163,8 @@ export const mapTriggerRecord = (
   ...(trigger.type === 'webhook' && trigger.signingSecret ? { hasWebhookSigningSecret: true } : {}),
   scopeProjectId: trigger.scopeProjectId ?? undefined,
   targetChannelId: trigger.targetChannelId ? parseChannelId(trigger.targetChannelId) : undefined,
-  targetThreadId: trigger.targetThreadId ? parseThreadId(trigger.targetThreadId) : undefined,
+  // Where it reports, for every reader (D1): the target stays the approved address in the database only.
+  targetThreadId: optionalThreadId(triggerReportThreadId(trigger)),
   lastFiredAt: toTimestamp(trigger.lastFiredAt),
   nextRunAt: toTimestamp(trigger.nextRunAt),
   // Every surface reads the record, so this is where a done one-off is said once.

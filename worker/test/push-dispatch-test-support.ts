@@ -172,6 +172,7 @@ const makeFakePrisma = (state: FakeState): PushDispatchPrisma =>
         ...(state.message?.user ? { user: { ...state.message.user, id: state.message.user.id ?? 'author-1' } } : {}),
       }),
     },
+    guestSetup: { count: async () => 0 },
     teamMember: { findFirst: async () => ({ id: 'team-member' }),
       findMany: async () => [], count: async () => 1 },
     projectMember: { findMany: async () => [] },

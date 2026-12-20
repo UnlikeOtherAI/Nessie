@@ -261,6 +261,13 @@ runDatabaseTest('an edit keeps its event and scope, and re-stamps the person who
   await updateAgentTrigger(prisma, scope, { name: 'Answer support mail' }, { editor: { userId: s.ownerId } })
   const renamed = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger!.id } })
   assert.equal((renamed.config as Record<string, unknown>)['installedByUserId'], s.otherId)
+
+  // Deleted since the edit was admitted: it writes nothing.
+  await prisma.agent.update({ where: { id: s.agentId }, data: { deletedAt: new Date() } })
+  assert.equal(await updateAgentTrigger(prisma, scope, { config: { instructions: { general: 'Too late.' } } }, {
+    editor: { userId: s.otherId },
+  }), null)
+  assert.deepEqual((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger!.id } })).config, renamed.config)
 })
 
 runDatabaseTest('one live trigger per exclusive scope: the resolver names the holder, and the index holds under it', async (t) => {

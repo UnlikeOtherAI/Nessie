@@ -49,12 +49,12 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     const source = await tx.run.findFirstOrThrow({ where: { id: checkpoint.sourceRunId,
       agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
       threadId: context.run.threadId, replyRootMessageId: context.replyRootMessageId ?? null,
-      thread: { channel: channelInTeamWhere(scope.team) },
+      thread: { channel: channelInTeamWhere(scope.team, null) },
     } })
     if (source.id === context.run.id) throw new ContextDurabilityError('A reply cannot resume itself')
     const rootRunId = source.goalBudgetRootRunId ?? source.delegationRootRunId ?? source.id
     const root = await tx.run.findFirstOrThrow({ where: { id: rootRunId,
-      thread: { channel: channelInTeamWhere(scope.team) } },
+      thread: { channel: channelInTeamWhere(scope.team, null) } },
       select: { goalOwnerKind: true, goalOwnerId: true } })
     if (root.goalOwnerKind || root.goalOwnerId || context.run.goalBudgetRootRunId
       && context.run.goalBudgetRootRunId !== rootRunId) {

@@ -7,6 +7,7 @@ import { agentHoldsExplicitBuiltin, DEV_SECTION_SCOPE } from '@nessie/runtime'
 import { isConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { BUILD_READS, buildDetail, buildListPage, InternalEventDeliveryPayloadSchema, triggerVisibilityRevision } from '@nessie/schemas'
 import { resolveProjectAccess } from '@nessie/team-admin'
+import { isOccurrenceThread } from '@nessie/team-admin/agent-source-conversation'
 import { fireHooksFor } from '../control/internal-event-hooks.js'
 import { loadInternalEventWake } from '../control/internal-event-wake.js'
 import { devRunTeam } from './dev-thread-authority.js'
@@ -26,14 +27,17 @@ type BuildAccess = Parameters<typeof readDevBuilds>[0]
 // Per-subject events have no saved thread. Recheck the original system kickoff
 // and the delivery's actual destination without changing trigger health.
 const currentEvent = async (ctx: BuiltinToolRuntimeContext, tool: string, triggerId: string,
-  deliveryId: string, event: string, payload: unknown, targetThreadId: string | null) => {
+  deliveryId: string, event: string, payload: unknown, targetThreadId: string | null, runThreadId: string | null) => {
   const { actorContext, agentId, channel, prisma, run } = ctx
   const source = internalEventRunOf(actorContext)
   const envelope = InternalEventDeliveryPayloadSchema.safeParse(payload)
   if (!source || source.deliveryId !== deliveryId || source.entry.name !== event || source.entry.trust !== 'trusted'
     || !internalEventRunHolds(source.entry, tool) || !envelope.success || envelope.data.event !== event
     || envelope.data.threadId !== run.threadId || !['started', 'pended'].includes(envelope.data.outcome)
-    || (source.entry.threads === 'fixed' ? targetThreadId !== run.threadId : targetThreadId !== null)) return false
+    // A fixed event's run is in the thread its occurrence was given, as `fixedThreadPlace` stamped it.
+    || (source.entry.threads === 'fixed'
+      ? !isOccurrenceThread({ trigger: { targetThreadId }, delivery: { runThreadId }, run })
+      : targetThreadId !== null)) return false
   const message = await prisma.message.findFirst({ where: { id: run.messageId, threadId: run.threadId,
     role: 'system', deletedAt: null }, select: { metadata: true } })
   const wake = message && await loadInternalEventWake(prisma, {
@@ -62,12 +66,12 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
     where: { id: run.id, agentId, threadId: run.threadId, status: 'running', cancelRequestedAt: null,
       delegationInvocationId: null, ticketWorkId: null, launchParentRunId: null,
       thread: { channelId: channel.id, channel: { organizationId, deletedAt: null, archivedAt: null,
-        ...channelInTeamWhere(teamId) } },
+        ...channelInTeamWhere(teamId, resolveEffectiveUserId(ctx)) } },
       agent: { organizationId, deletedAt: null } },
     select: { id: true, threadId: true, triggerId: true, triggerDeliveryId: true, triggerMessageId: true,
       drainedMessageIds: true, principalUserId: true, continuationOfRunId: true, restartOfRunId: true,
       triggerDelivery: { select: { triggerId: true, status: true, source: true, payload: true,
-        launchRevision: true, visibilityRevision: true } },
+        launchRevision: true, visibilityRevision: true, runThreadId: true } },
       agent: { select: { agentKind: true, teamId: true, toolPolicy: true, systemManaged: true } },
       thread: { select: { channel: { select: { projectId: true, systemChannelType: true, dmKey: true,
         project: { select: { channelRoot: true, archivedAt: true, deletedAt: true } } } } } },
@@ -105,8 +109,8 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
     if (trigger.eventName || delivery.source === 'internal_event' || actionContext.internalEventDeliveryId) {
       if (trigger.type !== 'event' || !trigger.eventName || delivery.source !== 'internal_event'
         || !await currentEvent(ctx, toolName, live.triggerId, live.triggerDeliveryId, trigger.eventName,
-          delivery.payload, trigger.targetThreadId)) throw denied()
-    } else if (trigger.targetThreadId !== run.threadId || await revalidateUnattendedTriggerRunAdmission(db, {
+          delivery.payload, trigger.targetThreadId, delivery.runThreadId)) throw denied()
+    } else if (!isOccurrenceThread({ trigger, delivery, run }) || await revalidateUnattendedTriggerRunAdmission(db, {
         agent: { id: agentId }, channel, run: live, readOnly: true,
       }, actorContext, ctx.humanAuthorityAdmission) !== 'admitted') throw denied()
     if (triggerVisibilityOf(trigger) === 'team') {
@@ -147,7 +151,7 @@ const authority = async (ctx: BuiltinToolRuntimeContext, toolName: string): Prom
   if (member.userId !== userId || member.teamId !== teamId
     || (projectId && await resolveProjectAccess(db, member, projectId) !== 'full')
     || !await db.channel.count({ where: { id: channel.id, organizationId, deletedAt: null, archivedAt: null,
-      ...channelInTeamWhere(teamId), OR: [
+      ...channelInTeamWhere(teamId, userId), OR: [
         ...(!pa && !live.triggerId ? [{ visibility: 'public' as const }] : []),
         { members: { some: { userId: member.userId } } },
       ] } })) {

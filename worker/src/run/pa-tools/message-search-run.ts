@@ -7,13 +7,15 @@ import {
   type MessageThreadAdmission,
   type SearchHit,
 } from '@nessie/retrieval'
+import type { Prisma } from '@prisma/client'
 import { attributionFromActorContext, getQueryEmbedding } from '@nessie/runtime'
 import { redactDetectedSecrets } from '@nessie/schemas'
+import { admittedTicketWorkspaceOrOtherWhere } from '@nessie/team-admin/feed-visibility'
 
 import { channelReferenceProjectSelect } from '../channel-reference.js'
 import { toolPersonReader } from '../person-displays.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
+import { resolveActingMember, resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import {
   recordMessageChannelRead,
   recordPrivateConversationMessageRead,
@@ -66,13 +68,27 @@ export const searchRunMessages = async (
 }
 
 /**
- * The tools' numbered lines for the hits, in rank order. A message deleted
+ * Which threads' titles this run may print: every thread but a ticket
+ * workspace the person behind it may not open (`ticketWorkspaceAdmissionWhere`).
+ * A run nobody is behind reads as its own agent, whose ticket work it is.
+ */
+export const runThreadTitleWhere = async (context: BuiltinToolRuntimeContext): Promise<Prisma.ThreadWhereInput> =>
+  resolveEffectiveUserId(context)
+    ? resolveActingMember(context).then((member) => admittedTicketWorkspaceOrOtherWhere(context.prisma, {
+      isOrganizationAdmin: false, organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
+    }))
+    : {}
+
+/**
+ * The tools' numbered lines for the hits, in rank order. A hit's content is
+ * admitted by the shared message rule; its thread's title is printed only for
+ * a thread `threadTitles` admits too (null prints none). A message deleted
  * since the search is left out here, and so is never stamped.
  */
 export const presentMessageHits = async (
   context: BuiltinToolRuntimeContext,
   hits: readonly SearchHit<'message'>[],
-  input: { query: string; withThreadTitle: boolean; author?: string },
+  input: { query: string; threadTitles: Prisma.ThreadWhereInput | null; author?: string },
 ): Promise<{ returned: SearchHit<'message'>[]; lines: string[] }> => {
   if (hits.length === 0) return { returned: [], lines: [] }
   const rows = await context.prisma.message.findMany({
@@ -97,6 +113,10 @@ export const presentMessageHits = async (
   })
   const byId = new Map(rows.map((row) => [row.id, row]))
   const returned = hits.filter((hit) => byId.has(hit.card.ref.id))
+  const titled = input.threadTitles === null ? new Set<string>() : new Set((await context.prisma.thread.findMany({
+    where: { AND: [{ id: { in: [...new Set(rows.map((row) => row.thread.id))] } }, input.threadTitles] },
+    select: { id: true },
+  })).map((thread) => thread.id))
   const names = input.author
     ? new Map<string, string | null>()
     : await toolPersonReader(context)(rows.flatMap((row) => row.userId ? [row.userId] : []))
@@ -110,7 +130,7 @@ export const presentMessageHits = async (
       messageId: row.id,
       rootMessageId: row.rootMessageId,
       snippet: hit.passage?.text ?? buildSnippet(row.content, input.query),
-      threadLabel: input.withThreadTitle ? row.thread.title ?? null : null,
+      threadLabel: titled.has(row.thread.id) ? row.thread.title ?? null : null,
       threadId: row.thread.id,
     }).replace(/^-\s/, `${index + 1}. `)
   })

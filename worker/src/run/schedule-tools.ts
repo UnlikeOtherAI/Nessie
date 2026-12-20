@@ -1,25 +1,29 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { channelInTeamWhere } from '@nessie/db'
-import { computeInitialScheduleRunAt } from '@nessie/runtime'
+import { computeInitialScheduleRunAt, SCHEDULE_TIMING_KEYS } from '@nessie/runtime'
 import type { AgentTriggerType } from '@nessie/schemas'
-import { isDoneOneOffSchedule, liveTriggerWhere, stampCarriedAuthority } from '@nessie/team-admin'
+import {
+  ensureDefaultThread, isDoneOneOffSchedule, isOneOffSchedule, liveTriggerWhere, stampCarriedAuthority,
+} from '@nessie/team-admin'
+import {
+  announceConversationPlaces, followTriggerDestination, lockLiveAgent, placeTriggerConversation,
+  triggerConversationPlace, triggerReportThreadId,
+} from '@nessie/team-admin/agent-source-conversation'
 import {
   admitScheduledTaskDisclosure, captureScheduledTaskDisclosure, readScheduledTaskDisclosure,
   TASK_DISCLOSURE_CONFIG_KEY,
 } from '../control/scheduled-task-disclosure.js'
 import { isDelegatingPersonalAssistant } from './pa-tools.js'
-import { resolveScheduleTarget } from './schedule-target.js'
+import { describeScheduleDestination, resolveScheduleTarget } from './schedule-target.js'
+import { amendmentMoveGuidance, guardScheduleCreation } from './schedule-request.js'
+import {
+  asRecord, cancellationTarget, parseSchedule, parseScheduleConversation, requireString, scheduledTaskId,
+} from './schedule-input.js'
 import { resolveToolPostBasis } from './pa-tools/tool-message-basis.js'
 import type { ScheduledMessage } from '../control/scheduled-message.js'
 import { resolveRunTeamId } from './pa-tools/access.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
-
-type ParsedSchedule = {
-  config: Record<string, unknown>
-  describe: string
-  type: AgentTriggerType
-}
 
 export const resolveEffectiveUserId = (
   context: BuiltinToolRuntimeContext,
@@ -28,18 +32,6 @@ export const resolveEffectiveUserId = (
   ?? (context.actorContext.actor.actorType === 'user'
     ? context.actorContext.actor.actorId
     : null)
-
-const asRecord = (value: unknown): Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {}
-
-const requireString = (value: unknown, field: string): string => {
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new Error(`schedule_task requires a non-empty "${field}".`)
-  }
-  return value.trim()
-}
 
 /**
  * A scheduled task's instructions are saved as `config.prompt` with the basis
@@ -68,64 +60,6 @@ const assertPrivateScheduleStaysHome = (context: BuiltinToolRuntimeContext, targ
 const approvedByLiveCreator = (context: BuiltinToolRuntimeContext, userId: string | null): userId is string =>
   Boolean(userId) && context.run.interactive === true && context.consumedSources?.requester()?.userId === userId
 
-/**
- * Translate the tool's friendly schedule object into an AgentTrigger type +
- * config. Throws on malformed input so wrapTool surfaces a clear message.
- */
-const parseSchedule = (raw: unknown): ParsedSchedule => {
-  const schedule = asRecord(raw)
-  const kind = schedule['kind']
-
-  if (kind === 'once') {
-    const at = requireString(schedule['at'], 'schedule.at')
-    const parsed = new Date(at)
-    if (Number.isNaN(parsed.getTime())) {
-      throw new Error('schedule.at must be a valid ISO 8601 date-time.')
-    }
-    if (parsed.getTime() <= Date.now()) {
-      throw new Error('schedule.at must be in the future.')
-    }
-    return {
-      config: { mode: 'once', at: parsed.toISOString() },
-      describe: `once at ${parsed.toISOString()}`,
-      type: 'scheduled',
-    }
-  }
-
-  if (kind === 'recurring') {
-    const cron = requireString(schedule['cron'], 'schedule.cron')
-    // Default to UTC when the caller omits a timezone, so cadence is deterministic
-    // rather than dependent on the server's local zone.
-    const timezone =
-      typeof schedule['timezone'] === 'string' && schedule['timezone'].trim().length > 0
-        ? schedule['timezone'].trim()
-        : 'UTC'
-    return {
-      config: { cron, timezone },
-      describe: `cron "${cron}" (${timezone})`,
-      type: 'scheduled',
-    }
-  }
-
-  if (kind === 'interval') {
-    const everyMinutes = schedule['every_minutes']
-    if (
-      typeof everyMinutes !== 'number' ||
-      !Number.isInteger(everyMinutes) ||
-      everyMinutes < 1
-    ) {
-      throw new Error('schedule.every_minutes must be a positive integer.')
-    }
-    return {
-      config: { interval_minutes: everyMinutes },
-      describe: `every ${everyMinutes} minute(s)`,
-      type: 'interval',
-    }
-  }
-
-  throw new Error('schedule.kind must be one of "once", "recurring", or "interval".')
-}
-
 export const runScheduleTaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: {
@@ -134,12 +68,14 @@ export const runScheduleTaskTool = async (
     name?: unknown
     schedule?: unknown
     target?: unknown
+    conversation?: unknown
   },
   scheduledMessage?: Pick<ScheduledMessage, 'content'>,
 ): Promise<ToolExecutionResult> => {
   const instructions = requireString(input.instructions, 'instructions')
   if (input.id !== undefined) return amendScheduledTask(context, input, instructions)
   const parsed = parseSchedule(input.schedule)
+  const conversation = parseScheduleConversation(input.conversation, parsed)
   const userId = resolveEffectiveUserId(context)
   if (context.channel.dashboardId && !userId) {
     throw new Error('A dashboard schedule requires the person authorizing its future updates.')
@@ -232,29 +168,48 @@ export const runScheduleTaskTool = async (
     throw new Error('The schedule was invalid (check the cron expression or interval).')
   }
 
-  const saved = approvedByLiveCreator(context, userId)
-    ? stampCarriedAuthority(config, userId, { targetChannelId: target.channelId, targetThreadId: target.threadId })
-    : config
-  const trigger = await context.prisma.agentTrigger.create({
-    data: {
-      agentId: context.agentId,
-      config: saved as Prisma.InputJsonValue,
-      enabled: true,
-      name,
-      nextRunAt,
-      status: 'active',
-      targetChannelId: target.channelId,
-      targetThreadId: target.threadId,
-      type: parsed.type,
-    },
-    select: { id: true },
+  // Its conversation, and a named room's General, are made in the transaction
+  // that writes it (D1), after every refusal above.
+  const { trigger, placed, threadId } = await context.prisma.$transaction(async (tx) => {
+    const threadId = target.threadId ?? await ensureDefaultThread(tx, target.channelId)
+    if (!scheduledMessage && userId && launchTeamId && target.channelId === context.channel.id
+      && threadId === context.run.threadId && parsed.config['mode'] !== 'once') {
+      const key = await guardScheduleCreation(tx, context, {
+        userId, teamId: launchTeamId, name, instructions, parsed, conversation,
+        owned: buildOwnedScheduleWhere(context, userId),
+      })
+      if (key) config['scheduleRequestKey'] = key
+    }
+    const saved = approvedByLiveCreator(context, userId)
+      ? stampCarriedAuthority(config, userId, { targetChannelId: target.channelId, targetThreadId: threadId })
+      : config
+    const trigger = await tx.agentTrigger.create({
+      data: {
+        agentId: context.agentId,
+        config: saved as Prisma.InputJsonValue,
+        enabled: true,
+        name,
+        nextRunAt,
+        status: 'active',
+        targetChannelId: target.channelId,
+        targetThreadId: threadId,
+        type: parsed.type,
+      },
+      select: { id: true },
+    })
+    return { trigger, threadId,
+      placed: await placeTriggerConversation(tx, { triggerId: trigger.id, conversation }) }
   })
+  // Reporting into an agent DM changes that DM's list of conversations (`conversation.updated`).
+  await announceConversationPlaces(context.realtimeTransport,
+    [await triggerConversationPlace(context.prisma, trigger.id)])
 
   return {
     inputSummary: name ?? instructions.slice(0, 80),
     outputPreview:
       `Scheduled task ${name ? `"${name}" ` : ''}created (id ${trigger.id}). ` +
-      `Runs ${parsed.describe}, reporting into ${target.label}. ` +
+      `Runs ${parsed.describe}, reporting into ${describeScheduleDestination({ label: target.label, threadId }, placed,
+        { conversation, oneOff: parsed.config['mode'] === 'once' })}. ` +
       `Next run: ${nextRunAt.toISOString()}.`,
     toolName: scheduledMessage ? 'schedule_message' : 'schedule_task',
   }
@@ -280,7 +235,7 @@ const buildOwnedScheduleWhere = (
   AND: [
     { config: { path: ['createdViaTool'], equals: true } },
     { targetChannel: {
-      organizationId: context.channel.organizationId, ...channelInTeamWhere(resolveRunTeamId(context)),
+      organizationId: context.channel.organizationId, ...channelInTeamWhere(resolveRunTeamId(context), userId),
     } },
     ...(context.channel.dashboardId ? [{ targetChannelId: context.channel.id }] : []),
     ...(userId
@@ -328,12 +283,20 @@ const watchesPointer = (context: BuiltinToolRuntimeContext): string =>
   context.resolvedBuiltinToolIds?.has('list_watches')
     ? '\nArrival watches ("tell me when it arrives") are not scheduled tasks: list_watches lists them.' : ''
 
+export const scheduledTaskList = (lines: string[], hasCalendarUpdate: boolean) => {
+  const calendar = hasCalendarUpdate
+    ? 'Check calendar access separately before editing meetings.'
+    : 'No built-in calendar editor. Explain that meeting changes need calendar access, not a task ID.'
+  const items = lines.length ? `Your scheduled tasks:\n${lines.join('\n')}` : 'You have no scheduled tasks.'
+  return `This lists agent routines only. ${calendar}\n${items}`
+}
+
 export const runListScheduledTasksTool = async (
   context: BuiltinToolRuntimeContext,
   input: { id?: unknown } = {},
 ): Promise<ToolExecutionResult> => {
   const userId = resolveEffectiveUserId(context)
-  const id = input.id === undefined ? undefined : requireString(input.id, 'id')
+  const id = input.id === undefined ? undefined : scheduledTaskId(input.id)
   const allTriggers = await context.prisma.agentTrigger.findMany({
     where: { ...buildOwnedScheduleWhere(context, userId), ...(id ? { id } : {}) },
     orderBy: [{ enabled: 'desc' }, { nextRunAt: 'asc' }],
@@ -346,19 +309,12 @@ export const runListScheduledTasksTool = async (
       status: true,
       type: true,
       nextRunAt: true,
+      reportThreadId: true,
       targetThreadId: true,
       targetChannel: { select: { label: true } },
     },
   })
   const triggers = allTriggers.filter((t) => scheduleBelongsToCaller(t.config, userId))
-
-  if (triggers.length === 0) {
-    return {
-      inputSummary: 'list',
-      outputPreview: `You have no scheduled tasks.${watchesPointer(context)}`,
-      toolName: 'list_scheduled_tasks',
-    }
-  }
 
   const lines = triggers.map((trigger) => {
     admitScheduledTaskDisclosure(context.consumedSources, readScheduledTaskDisclosure(trigger.config))
@@ -371,14 +327,15 @@ export const runListScheduledTasksTool = async (
     const next = trigger.nextRunAt ? trigger.nextRunAt.toISOString() : 'n/a'
     return (
       `- [${trigger.id}] ${label ? `${label}: ` : ''}${id ? prompt : prompt.slice(0, 80)} — ` +
-      `${describeStoredSchedule(trigger.config)} → ${channel} (thread ${trigger.targetThreadId ?? 'General'}; ` +
+      `${describeStoredSchedule(trigger.config)} → ${channel} (thread ${triggerReportThreadId(trigger) ?? 'General'}; ` +
       `${state}, next ${next})`
     )
   })
 
   return {
     inputSummary: 'list',
-    outputPreview: `Your scheduled tasks:\n${lines.join('\n')}${watchesPointer(context)}`,
+    outputPreview: scheduledTaskList(lines, context.resolvedBuiltinToolIds?.has('calendar_event_update') === true)
+      + watchesPointer(context),
     toolName: 'list_scheduled_tasks',
   }
 }
@@ -386,11 +343,15 @@ export const runListScheduledTasksTool = async (
 /** Amend the durable task in place; an immediate answer never changes its next prompt. */
 const amendScheduledTask = async (
   context: BuiltinToolRuntimeContext,
-  input: { id?: unknown; name?: unknown; schedule?: unknown; target?: unknown },
+  input: { id?: unknown; name?: unknown; schedule?: unknown; target?: unknown; conversation?: unknown },
   instructions: string,
 ): Promise<ToolExecutionResult> => {
-  const id = requireString(input.id, 'id')
+  const id = scheduledTaskId(input.id)
   if (input.target !== undefined) throw new Error('An amendment keeps its destination; omit target.')
+  if (input.conversation !== undefined && input.conversation !== 'own' && input.conversation !== 'here') {
+    throw new Error('conversation must be "own" or "here".')
+  }
+  const conversation = input.conversation
   const userId = resolveEffectiveUserId(context)
   const owned = buildOwnedScheduleWhere(context, userId)
   const trigger = await context.prisma.agentTrigger.findFirst({
@@ -404,13 +365,18 @@ const amendScheduledTask = async (
     assertPrivateScheduleStaysHome(context, trigger.targetChannelId)
   }
   const config = { ...asRecord(trigger.config) }
-  const timingKeys = ['mode', 'at', 'cron', 'timezone', 'interval_minutes']
   const requested = input.schedule === undefined ? null : parseSchedule(input.schedule)
   const parsed = requested && (trigger.type !== requested.type
-    || timingKeys.some(key => config[key] !== requested.config[key])) ? requested : null
+    || SCHEDULE_TIMING_KEYS.some(key => config[key] !== requested.config[key])) ? requested : null
   if (parsed) {
-    for (const key of timingKeys) delete config[key]
+    for (const key of SCHEDULE_TIMING_KEYS) delete config[key]
     Object.assign(config, parsed.config)
+  }
+  // Only a one-off made to repeat is placed again, so only then is there a conversation to choose (D1).
+  if (conversation && !(parsed && isOneOffSchedule(trigger) && !isOneOffSchedule({ type: parsed.type, config }))) {
+    throw new Error('An amendment keeps where the task reports. Omit conversation unless a one-off becomes '
+      + 'repeating. Do not create a second task.' + (isOneOffSchedule(trigger) || config['skipWhenEmpty']
+        ? '' : await amendmentMoveGuidance(context, userId, trigger, conversation)))
   }
   config['prompt'] = instructions
   if (config['scheduledMessage']) {
@@ -430,20 +396,33 @@ const amendScheduledTask = async (
   // Compare the configuration read above so a concurrent amendment cannot be
   // overwritten. A scheduler claim also fences amendments: its finalization
   // otherwise could overwrite the new cadence using its earlier snapshot.
-  const updated = await context.prisma.agentTrigger.updateMany({
-    where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
-      updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
-    data: { config: saved as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
-      ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
+  const placedBefore = await triggerConversationPlace(context.prisma, id)
+  const { updated, placed } = await context.prisma.$transaction(async (tx) => {
+    if (!await lockLiveAgent(tx, context.agentId)) return { updated: { count: 0 }, placed: null }
+    const written = await tx.agentTrigger.updateMany({
+      where: { ...owned, id, enabled: true, status: 'active', schedulerClaimId: null,
+        updatedAt: trigger.updatedAt, AND: [...owned.AND, { config: { equals: trigger.config ?? Prisma.JsonNull } }] },
+      data: { config: saved as Prisma.InputJsonValue, ...(input.name === undefined ? {} : { name }),
+        ...(parsed ? { nextRunAt, type: parsed.type } : {}) },
+    })
+    // A one-off made to repeat gets its conversation now, as it would have at creation (D1).
+    const placed = written.count === 1 ? await followTriggerDestination(tx, { triggerId: id, before: trigger,
+      ...(conversation ? { conversation } : {}) }) : null
+    return { updated: written, placed }
   })
   if (updated.count !== 1) {
     throw new Error('The scheduled task changed, was cancelled or is being dispatched. Read it again before amending it.')
   }
+  await announceConversationPlaces(context.realtimeTransport,
+    [placedBefore, await triggerConversationPlace(context.prisma, id)])
   return {
     inputSummary: name ?? instructions.slice(0, 80),
     outputPreview: `Updated scheduled task ${id}${name ? ` ("${name}")` : ''}. `
       + `Saved instructions: ${instructions}\nRuns ${describeStoredSchedule(config)}. `
-      + 'Destination and authorizer unchanged. '
+      + (placed?.created ? `Now that it repeats it reports into a conversation of its own (threadId=${placed.threadId}); `
+        + 'its runs do not see this chat. '
+        : placed?.threadId ? `Now that it repeats it reports into thread ${placed.threadId}. `
+          : 'Destination and authorizer unchanged. ')
       + (parsed ? `Next run: ${nextRunAt!.toISOString()}.` : 'Existing next run time preserved.'),
     toolName: 'schedule_task',
   }
@@ -453,13 +432,7 @@ export const runCancelScheduledTaskTool = async (
   context: BuiltinToolRuntimeContext,
   input: { id?: unknown; name?: unknown },
 ): Promise<ToolExecutionResult> => {
-  const id = typeof input.id === 'string' && input.id.trim().length > 0 ? input.id.trim() : null
-  const name =
-    typeof input.name === 'string' && input.name.trim().length > 0 ? input.name.trim() : null
-  if (!id && !name) {
-    throw new Error('cancel_scheduled_task requires either "id" or "name".')
-  }
-
+  const { id, name } = cancellationTarget(input)
   const userId = resolveEffectiveUserId(context)
   const base = buildOwnedScheduleWhere(context, userId)
   const trigger = await context.prisma.agentTrigger.findFirst({
@@ -467,7 +440,7 @@ export const runCancelScheduledTaskTool = async (
       ...base,
       AND: [
         ...base.AND,
-        id ? { id } : { name: { equals: name as string, mode: 'insensitive' } },
+        id !== undefined ? { id } : { name: { equals: name, mode: 'insensitive' } },
       ],
     },
     select: { id: true, name: true, enabled: true, config: true, updatedAt: true },
@@ -493,6 +466,8 @@ export const runCancelScheduledTaskTool = async (
     data: { enabled: false, status: 'paused' },
   })
   if (updated.count !== 1) throw new Error('The scheduled task changed. Read it again before cancelling it.')
+  await announceConversationPlaces(context.realtimeTransport,
+    [await triggerConversationPlace(context.prisma, trigger.id)])
 
   return {
     inputSummary: id ?? name ?? '',

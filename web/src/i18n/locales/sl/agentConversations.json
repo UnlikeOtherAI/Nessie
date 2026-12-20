@@ -17,6 +17,7 @@
       "V mobilni aplikaciji v spodnji navigacijski vrstici tapnite <strong>Več</strong>. Gumb plus je skrit, dokler je meni odprt.",
       "<strong>Osebni pomočnik</strong> v levem meniju je pogovor z vašim lastnim pomočnikom. Pomočnika prosite, naj nekoga poišče na trenutnem seznamu članov ekipe.",
       "Vsak agent, s katerim se pogovarjate, ima svoje pogovore pod svojim imenom v meniju. <strong>Nov pogovor</strong> začne novega.",
+      "Na vašem seznamu pogovorov z agentom je razdelek <strong>V teku</strong> nad razdelkom <strong>Klepeti</strong>. Tam so pogovori, v katere pišejo rutine in delo na nalogah. Glavni pogovor agenta je tisti, ki nosi agentovo ime.",
       "Na strani agenta: <strong>Odpri pogovor</strong>.",
       "V kanalu vnesite <strong>@</strong> in ime agenta.",
       "Če želite poklicati agenta, v izbrani ekipi odprite pogovor z njim in pritisnite gumb za klic. Za shranjevanje prepisa potrebujete dovoljenje za objavljanje v tem pogovoru.",
@@ -96,13 +97,67 @@
       "Kar agent tam napiše, je vaše, dokler tega ne delite. Osnutek ali poročilo, nastalo iz vašega pogovora, berete vi, ne preostala ekipa.",
       "E-pošta, ki jo tam napiše, se pošlje šele, ko jo nekdo odobri.",
       "Od tam ne uporablja brskalnika ekipe.",
-      "Urnik, ki ga tam ustvari, poroča nazaj v ta pogovor.",
+      "Enkraten opomnik, ki ga tam nastavi, se vrne v ta pogovor. Urnik, ki se ponavlja, dobi svoj pogovor pod <strong>V teku</strong>.",
       "V zasebnem kanalu ali skupinskem pogovoru agent dela enako za vsakogar, ki ga prosi: uporablja, kar lahko ta oseba prebere, tudi tisto, kar so tam napisali drugi. Izjema je raziskava: začne se samo pri tem, kar je sama napisala oseba, ki prosi."
     ]
   },
   "handoffs": {
     "title": "Nadaljujte s strokovnjakom",
     "text": "Ko agent preda zahtevo naprej, pod njegovim odgovorom poiščite ime strokovnjaka in <strong>Nadaljuj tam</strong>. Odprite to povezavo, da nadaljujete pogovor s strokovnjakom. Tam pošljite vse dodatne podrobnosti, ki jih strokovnjak potrebuje."
+  },
+  "ongoing": {
+    "title": "Posodobitve, ki kar prihajajo",
+    "intro": "Ko sta samo vi in agent, dobi vse, kar samo redno poroča, svoj pogovor pod <strong>V teku</strong>. Njegove posodobitve ostanejo skupaj, vaši klepeti pa ostanejo prosti za to, kar sprašujete.",
+    "items": [
+      "Rutina dobi svoj pogovor, ko jo nastavite: ponavljajoč se urnik, interval, dogodek, webhook ali e-poštni sprožilec, ki objavlja vam. Vsaka posodobitev, ki jo objavi, gre tja.",
+      "Če prestavite sestanek v koledarju, ostanejo načrtovana preverjanja nespremenjena.",
+      "Nekatere rutine delujejo kot prej: webhook, nastavljen na <strong>Nezaupanja vreden vnos</strong>, dogodek, ki odpre nit za vsako objavo, nalogo ali drug predmet, in urnik, ki objavi le, kadar ima njegov pogovor kaj novega.",
+      "Pogovor se prikaže pod <strong>V teku</strong>, takoj ko rutina prvič kaj reče. Zagon, ki ničesar ne objavi, ga ne doda in ga ne premakne višje.",
+      "<strong>V teku</strong> pokaže pet pogovorov z najnovejšo dejavnostjo, vsakega z oznako tega, kar piše vanj, in ohrani na vidnem mestu tistega, ki ste ga odprli. <strong>Pokaži več</strong> pokaže starejše.",
+      "Če ste rutino nastavili sami, ima pogovor njeno ime. Sicer je poimenovan po vrsti posodobitev, na primer <strong>Posodobitve po urniku</strong>; enako velja za e-poštni sprožilec na katerem koli agentu razen vašega osebnega pomočnika in za pravilo, nastavljeno v e-poštnih nastavitvah poštnega predala. Lahko ga preimenujete.",
+      "Recite »piši tukaj«, da rutina ostane v klepetu, kjer ste jo zahtevali; ta klepet je potem naveden pod <strong>V teku</strong>. Če to rečete v agentovem glavnem pogovoru, rutina ostane tam, glavni pogovor pa ni naveden pod <strong>V teku</strong>. Enkraten opomnik se vrne v klepet, kjer ste ga zahtevali.",
+      "Poteki dela, spremljani zapisi CRM in obvestila o naročnikih novic delujejo enako: en pogovor za vsak potek dela, en za vse spremljane zapise in en za naročnike novic.",
+      "Odprite kateri koli pogovor z agentom razen glavnega in izberite <strong>Sprožilci</strong>, da vidite, kaj piše vanj. Sprožilce, ki ste jih nastavili, lahko berete; na tem zavihku jih lahko spreminja samo lastnik ali skrbnik organizacije. Če želite spremeniti ali ustaviti urnik, ki ste ga zahtevali od agenta, prosite agenta. Vse drugo, kar piše tja, je navedeno pod <strong>Tukaj objavlja tudi</strong>, samo po vrsti, če tega ne smete brati."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Premik posodobitev v drug pogovor",
+    "steps": [
+      "Odprite pogovor, v katerega prihajajo posodobitve.",
+      "V meniju v glavi pogovora izberite <strong>Premakni posodobitve v nov pogovor</strong>. Premakne vse, kar piše v ta pogovor, razen urnika, ki piše samo, ko je v pogovoru kaj novega. Isto dejanje je na zavihku <strong>Sprožilci</strong>, ob seznamu tega, kar piše tja.",
+      "Nessie odpre nov pogovor. Začne se z opombo, ki se povezuje na starega, naslednja posodobitev pa pride tja."
+    ],
+    "notes": [
+      "Če želite premakniti samo eno rutino ali premakniti posodobitve v drug pogovor z agentom, ki ga že imate, to povejte agentu, na primer »premakni ponedeljkovo poročilo v nov klepet«. Posodobitev ni mogoče premakniti v glavni pogovor agenta ali v nit naloge, dokumenta, e-pošte ali SMS-a.",
+      "Dejanje v meniju je na voljo v pogovorih pod <strong>V teku</strong>.",
+      "Stari pogovor obdrži svojo zgodovino. Delo, ki se je že začelo, se konča tam, kjer se je začelo.",
+      "Urnik, ki objavlja samo, ko ima njegov lastni pogovor kaj novega, ostane, kjer je, in Nessie to pove.",
+      "Posodobitve v svojem pogovoru z agentom lahko premaknete samo vi in za to vam ni treba biti skrbnik."
+    ]
+  },
+  "ticketWork": {
+    "title": "Delo na nalogah",
+    "intro": "Ko agent dela na nalogah, dobite en pogovor za vsak projekt pod <strong>V teku</strong>. Vsakič, ko agent začne delati na nalogi, se tam prikaže kartica <strong>Delo se je začelo</strong>, novice o tem delu pa prihajajo kot odgovori pod kartico.",
+    "items": [
+      "Pri zasebnem agentu gre kartica lastniku, pri deljenem agentu pa osebi, ki je delo začela, če lahko odpre projekt. Delo, ki ga deljeni agent prevzame sam, kartice ne dobi: ostane v kanalu projekta in na nalogi.",
+      "Pod kartico agent pove, ko je na nalogi postavil vprašanje, ko se je delo zataknilo, dokler ga ne pogleda človek, in ko se delo konča ali ustavi. Njegovi koraki ostanejo v niti za delo naloge.",
+      "Če želite odgovoriti, napišite eno sporočilo pod kartico. Če je namenjeno delu na nalogi, ga agent posreduje dobesedno v nit dela naloge, kjer ga preberejo ljudje, ki lahko odprejo to nit. Priloge se ne prenesejo: datoteke dodajte na nalogo.",
+      "Potrebujete dovoljenje za urejanje table naloge. Če ste poslali več sporočil, vas agent lahko prosi, da odgovor ponovite v enem sporočilu ali ga napišete na nalogo. Če se je delo končalo ali agent odgovora ne more posredovati, ga napišite na nalogo.",
+      "Če želite, da novice o nalogi ne prihajajo več v vaš pogovor, izbrišite njeno kartico v spletni aplikaciji. Delo samo se nadaljuje.",
+      "Če se naloga premakne v projekt, ki ga ne morete odpreti, se njen naslov ne prikazuje več. Objavi se samo konec dela, kot naloga, premaknjena v drug projekt.",
+      "Pogovor projekta ima zavihek <strong>Naloge</strong> z delom agenta na tem projektu. Na voljo je v spletni aplikaciji; telefonske aplikacije ga še nimajo.",
+      "Ko premaknete posodobitve projekta, delo, ki že teče, ob svoji naslednji novici dobi novo kartico v novem pogovoru."
+    ]
+  },
+  "unchanged": {
+    "title": "Kaj ostane enako",
+    "items": [
+      "Tako so urejeni samo pogovori z agentom, v katerih je ena oseba. Kanali in skupinski pogovori delujejo kot prej.",
+      "Že objavljena sporočila ostanejo, kjer so.",
+      "Rutina, ki že piše v enega od vaših klepetov, tja piše še naprej, dokler je ne premaknete. Ta klepet je zdaj naveden pod <strong>V teku</strong>, razen če je to agentov glavni pogovor.",
+      "Rutina, ki se ponavlja in je prej objavljala v glavnem pogovoru agenta, zdaj objavlja v svojem pogovoru pod <strong>V teku</strong>. Kar je že objavila, ostane, kjer je.",
+      "Delo na nalogi, ki že ima kartico <strong>Delo se je začelo</strong>, še naprej objavlja novice pod to kartico."
+    ]
   },
   "watch": {
     "title": "Spremljajte delo",

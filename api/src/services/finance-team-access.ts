@@ -101,7 +101,8 @@ export async function financeTeamAccess(db: PrismaClient, source: AuthorizedActi
       if (change) deny()
       return { teamId, roles: [], members: [] }
     }
-    const people = snapshot ? await consumeTeamMembershipSnapshot(tx, snapshot, { organizationId, teamId })
+    const people = snapshot
+      ? (await consumeTeamMembershipSnapshot(tx, snapshot, { organizationId, teamId })).filter(member => !member.guest)
       : (await tx.teamMember.findMany({ where: { teamId, user: { organizationMembers: {
         some: { organizationId, deactivatedAt: null } } } }, select: { userId: true,
           user: { select: { displayName: true } } } }))

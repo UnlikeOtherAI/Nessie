@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type Dispatch, type KeyboardEvent, type MouseEvent,
   type PointerEvent, type ReactNode, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { AgentRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord } from '../../../lib/api-client'
+import type {
+  AgentRecord, ChannelRecord, PersonalAssistantPresenceParticipant, ThreadMessageRecord,
+} from '../../../lib/api-client'
 import type { AttachmentRecord } from '../../../lib/uploads'
 import { readWatchStatusSummary } from '../../../facades/channels/watch-status'
 import { useReducedMotion } from '../../../navigation/reduced-motion'
@@ -9,9 +11,11 @@ import { useAgentIdentityLookup } from '../../../providers/AgentIdentityProvider
 import type { PresenceView } from '../../../providers/PresenceProvider'
 import type { AgentAvatarSource } from '../../shared/AgentAvatar'
 import type { AvatarSources } from '../../shared/UserAvatar'
+import { Pill } from '../../primitives/Pill'
 import { UserStatusEmoji } from '../../primitives/UserStatusEmoji'
 import { ChannelMessageBody } from './ChannelMessageBody'
 import { MessageAuthorAvatar } from './MessageAuthorAvatar'
+import { canDeleteTicketWorkCard, messageDeleteConsequence, type MessageDeleteConsequence } from './message-delete'
 import type { ResolveReactorName } from './ReactionPills'
 import type { DisclosureDuration } from './RestrictedMessageCard'
 import { formatClock, getDisplayName } from './channel-feed'
@@ -44,6 +48,10 @@ interface ChannelMessageRowProps {
   projectedReceipt?: boolean
   readOnly?: boolean
   authorIdentities?: ReadonlyMap<string, AgentAvatarSource>
+  /** The room the message is in: a ticket work card is deletable only in the person's own agent DM. */
+  channel?: Pick<ChannelRecord, 'type' | 'isGroupDm'> | null
+  /** The author is a guest from outside the team, and their line says so. */
+  authorIsGuest?: boolean
   message: ThreadMessageRecord
   /** Long text folds behind "Show all". */
   folded?: boolean
@@ -74,7 +82,7 @@ interface ChannelMessageRowProps {
   onSubmitEdit: (messageId: string) => void
   onCancelEdit: () => void
   onAddReaction: (messageId: string, emoji: string) => void
-  onConfirmDelete: (messageId: string, requiresConfirmation?: boolean) => void
+  onConfirmDelete: (messageId: string, consequence?: MessageDeleteConsequence) => void
   onOpenThread?: (rootMessageId: string) => void
   onOpenAttachment?: (attachment: AttachmentRecord) => void
   /** The thought process of the run that posted a message, where the feed owns that dialog. */
@@ -94,6 +102,8 @@ export const ChannelMessageRow = ({
   projectedReceipt = false,
   readOnly = false,
   authorIdentities,
+  channel,
+  authorIsGuest = false,
   message, folded, steeringNote, agentMap, meDisplayName, meUserId, meAvatar, token,
   channelAdminOnlyPosting,
   viewerCanConfigureAnnouncements,
@@ -173,6 +183,13 @@ export const ChannelMessageRow = ({
     && !message.requiresConfirmation
     && !isAgentCardResponseMessage(message.metadata)
     && !isResearchRunRefMessage(message.metadata)
+  // The one agent message a person deletes: a ticket work card in their own
+  // agent DM, which mutes that work's news there. No edit, as for any agent message.
+  const canDeleteCard = canDeleteTicketWorkCard({ message, readOnly, room: channel })
+  const deleteConsequence = messageDeleteConsequence({
+    requiresConfirmation: message.requiresConfirmation,
+    ticketWorkCard: canDeleteCard,
+  })
   const isEditingMessage = editingMessageId === message.id
   const threadRootMessageId = message.rootMessageId ?? message.id
   // The entitled map controls actions; the identity directory only resolves a
@@ -301,6 +318,7 @@ export const ChannelMessageRow = ({
             </button>
           ) : <span className="text-sm font-bold text-[var(--tx)]">{displayName}</span>}
           {message.role === 'user' && !webhookSender ? <StatusBadge presence={getPresence(message.userId)} /> : null}
+          {authorIsGuest ? <Pill radius="chip" size="sm">{t('members.guest')}</Pill> : null}
           {webhookSender ? (
             <span className="inline-flex items-center rounded border border-[var(--sep)] px-1.5 py-0.5 text-[11px] font-semibold text-[var(--tx2)]">
               {t('messageFeed.webhookRole')}
@@ -324,7 +342,8 @@ export const ChannelMessageRow = ({
           projectedReceipt={projectedReceipt}
           readOnly={readOnly}
           viewerCanConfigureAnnouncements={viewerCanConfigureAnnouncements}
-          canDelete={canManageOwnMessage}
+          canDelete={canManageOwnMessage || canDeleteCard}
+          deleteConsequence={deleteConsequence}
           canEdit={canEditOwnMessage}
           editingContent={editingContent}
           isEditingMessage={isEditingMessage}

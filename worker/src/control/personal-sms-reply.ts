@@ -1,3 +1,4 @@
+import { lockLiveTriggerAgent } from './trigger-fire-commit.js'
 import { lockTriggerLaunchRevision } from '@nessie/db'
 import { claimPersonalSmsInference } from './personal-sms-inference.js'
 import { createHash } from 'node:crypto'
@@ -187,6 +188,7 @@ export const executePersonalSmsReply = async (deps: {
       }
       if (!await authorize()) throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
       answer = await prisma.$transaction(async tx => {
+        if (!await lockLiveTriggerAgent(tx, agent.id)) throw new SmsDomainError('PERSONAL_SMS_BINDING_CHANGED')
         await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
         const saved = await tx.message.upsert({ where: answerKey, update: {},
           create: { threadId: thread.id, role: 'assistant', agentId: agent.id, content: result.text,

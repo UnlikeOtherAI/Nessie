@@ -107,6 +107,8 @@ export type TableViewer = {
    * whether the run's room is in that project.
    */
   readsProject: (projectId: string) => Promise<boolean>
+  /** Whether the whole team's tables are the viewer's: everybody's but a guest's, who has only their projects. */
+  readsTeam: () => Promise<boolean>
   /** Whether the viewer may make this project's table the whole team's: a person who may modify it, never a run. */
   mayWidenProject: (projectId: string) => Promise<boolean>
 }

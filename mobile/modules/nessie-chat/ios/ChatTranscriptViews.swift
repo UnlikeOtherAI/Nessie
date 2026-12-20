@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// Who wrote a message, or who a reply summary names, with where their picture can be fetched.
@@ -13,6 +14,8 @@ struct ChatIdentity: Hashable {
   var role = ""
   var webhook = false
   var channelIDs: [String] = []
+  /// A guest from outside the team, who has only their own projects (docs/standards/project-guests.md).
+  var guest = false
 
   var isAgent: Bool { !agentID.isEmpty }
   /// The relay holding the picture the profile service has, then the person's own upload.
@@ -33,7 +36,8 @@ struct ChatIdentity: Hashable {
     Self(
       name: entry["displayName"].text.isEmpty ? fallbackName : entry["displayName"].text,
       userID: entry.id, uoaSub: entry["uoaSub"].text, attachment: entry["avatarAttachmentId"].text,
-      remote: entry["avatarUrl"].text.hasPrefix("https://") ? entry["avatarUrl"].text : "")
+      remote: entry["avatarUrl"].text.hasPrefix("https://") ? entry["avatarUrl"].text : "",
+      guest: entry["guest"].yes)
   }
 
   static func agent(
@@ -71,31 +75,13 @@ struct ChatAuthorAvatar: View {
   }
 }
 
-struct ChatDayDivider: View {
+/// A role beside a person's name in the people and mention pickers.
+struct ChatBadge: View {
   @EnvironmentObject private var palette: ChatPalette
-  let label: String
+  let text: String
 
   var body: some View {
-    HStack(spacing: 10) {
-      Rectangle().fill(palette.divider).frame(height: 0.5)
-      Text(label).font(.caption.bold()).foregroundStyle(palette.textMuted)
-        .padding(.horizontal, 10).padding(.vertical, 4)
-        .background(palette.controlSurface, in: Capsule())
-      Rectangle().fill(palette.divider).frame(height: 0.5)
-    }.padding(.horizontal, 14).padding(.vertical, 8).accessibilityElement(children: .combine)
-      .accessibilityAddTraits(.isHeader)
-  }
-}
-
-struct ChatUnreadDivider: View {
-  @EnvironmentObject private var palette: ChatPalette
-
-  var body: some View {
-    HStack(spacing: 8) {
-      Rectangle().fill(palette.contentAccent).frame(height: 1)
-      Text(L("New messages")).font(.caption.bold()).foregroundStyle(palette.contentAccent)
-      Rectangle().fill(palette.contentAccent).frame(height: 1)
-    }.padding(.horizontal, 14).padding(.vertical, 6).accessibilityElement(children: .combine)
+    NessiePill(text, outlined: true).nessieTheme(palette.conversationTheme)
   }
 }
 
@@ -150,32 +136,22 @@ struct ChatReplySummary: View {
   let participants: [ChatIdentity]
   let open: () -> Void
 
+  private var portraits: some View {
+    HStack(spacing: -NessieSpace.s6) {
+      ForEach(Array(participants.enumerated()), id: \.offset) { _, identity in
+        ChatAuthorAvatar(api: api, identity: identity, size: 22)
+          .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.surface, lineWidth: 2))
+      }
+    }
+  }
+
   var body: some View {
     let unread = message["unreadReplyCount"].count
-    Button(action: open) {
-      HStack(spacing: 8) {
-        if !participants.isEmpty {
-          HStack(spacing: -6) {
-            ForEach(Array(participants.enumerated()), id: \.offset) { _, identity in
-              ChatAuthorAvatar(api: api, identity: identity, size: 22)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(palette.surface, lineWidth: 2))
-            }
-          }
-        }
-        Text(repliesLabel(message["replyCount"].count)).font(.footnote.weight(.semibold))
-          .foregroundStyle(palette.link)
-        if unread > 0 {
-          Text(String(unread)).font(.caption2.bold()).foregroundStyle(palette.contentOnAccent)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(palette.contentAccent, in: Capsule())
-            .accessibilityLabel(L("New activity"))
-        }
-        if let when = ChatTranscript.relative(message["lastReplyAt"].text) {
-          Text(String(format: L("Last reply %@"), when)).font(.caption).foregroundStyle(palette.textMuted)
-            .lineLimit(1)
-        }
-      }.frame(minHeight: 36).contentShape(Rectangle())
-    }.buttonStyle(.plain)
+    let when = ChatTranscript.relative(message["lastReplyAt"].text)
+    NessieReplySummary(
+      repliesLabel(message["replyCount"].count), detail: when.map { String(format: L("Last reply %@"), $0) },
+      unread: unread, participants: participants.isEmpty ? nil : AnyView(portraits),
+      unreadLabel: String(format: L("%lld unread"), Int64(unread)), action: open)
   }
 }
 
@@ -201,8 +177,8 @@ struct ChatThinkingBubble: View {
   let run: ChatLiveRun
   let identity: ChatIdentity
   let open: () -> Void
-  let pause: () -> Void
-  let stop: () -> Void
+  let pause: (() -> Void)?
+  let stop: (() -> Void)?
 
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -237,7 +213,7 @@ struct ChatThinkingBubble: View {
           .accessibilityLabel(String(format: L("View %@’s thought process"), identity.name))
         if run.stopping {
           Text(L("Stopping…")).font(.caption).foregroundStyle(palette.textMuted).frame(minHeight: 44)
-        } else {
+        } else if let pause, let stop {
           Button(action: pause) {
             Image(systemName: "pause.circle").font(.title3).foregroundStyle(palette.text)
               .frame(width: 44, height: 44)

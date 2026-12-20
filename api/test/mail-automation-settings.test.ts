@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, type Prisma } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from '../src/routes/types.js'
 import { createAccountsHarness } from './accounts-harness.js'
@@ -92,3 +92,56 @@ databaseTest('shared mailbox actions offer granted readers and create a wake wit
   assert.equal(await mailAutomationSettings(deps, viewer, actor, target,
     { defaultAction: 'inherit', folderActions: {} }, folders), 'invalid')
 })
+
+/**
+ * The client a transaction runs on, as Postgres behaves when one statement in
+ * it fails: reading a trigger inside a transaction runs a failing statement,
+ * which aborts it, so every later statement of that transaction fails too.
+ */
+const triggerReadsAbortTransactions = (prisma: PrismaClient): PrismaClient => new Proxy(prisma, {
+  get: (client, key) => {
+    if (key !== '$transaction') {
+      const value: unknown = Reflect.get(client, key)
+      return typeof value === 'function' ? value.bind(client) : value
+    }
+    return (work: (tx: Prisma.TransactionClient) => Promise<unknown>) => client.$transaction((tx) =>
+      work(new Proxy(tx, { get: (inner, name) => {
+        const value: unknown = Reflect.get(inner, name)
+        if (name !== 'agentTrigger') return typeof value === 'function' ? value.bind(inner) : value
+        return new Proxy(inner.agentTrigger, { get: (delegate, method) => method === 'findUnique'
+          ? async () => inner.$queryRaw`SELECT 1 / 0`
+          : Reflect.get(delegate, method) })
+      } })))
+  },
+})
+
+databaseTest('a save that announces its routing triggers reads where they reported outside its transaction',
+  async (t) => {
+    const prisma = new PrismaClient()
+    const h = await createAccountsHarness(prisma)
+    t.after(async () => { await h.close(); await prisma.$disconnect() })
+    await prisma.mailboxConnection.update({ where: { id: h.ids.mailboxShared }, data: { status: 'active' } })
+    await prisma.agent.update({ where: { id: h.ids.agentShared }, data: { ownerUserId: h.ids.users.admin } })
+    const actor = { actor: { actorId: h.ids.users.admin, actorType: 'user', roles: ['admin'] },
+      tenant: { organizationId: h.ids.organizationId, teamId: h.ids.team },
+      actionContext: { requestId: randomUUID() } } as AuthorizedActionContext
+    const viewer = { organizationId: h.ids.organizationId, teamId: h.ids.team, userId: h.ids.users.admin,
+      isManager: true, isOrganizationAdmin: true }
+    const folders = async () => [{ id: 'INBOX', name: 'Inbox', excluded: false }]
+    const target = { kind: 'mailbox', id: h.ids.mailboxShared }
+    const realtime = { publishWs: async (_scopes: unknown, input: { data: unknown; event: string }) => input }
+    const settings = { defaultAction: h.ids.agentShared, folderActions: {} }
+    const first = await mailAutomationSettings({ prisma, realtime } as Parameters<typeof mailAutomationSettings>[0],
+      viewer, actor, target, settings, folders, async () => ({}))
+    assert.ok(first && typeof first === 'object')
+    const triggerId = first.readerStates?.[h.ids.agentShared]?.triggerId
+    assert.ok(triggerId, 'the save placed a routing trigger')
+
+    // Saved again: the trigger's earlier place is read before the transaction, so nothing in it fails.
+    const again = await mailAutomationSettings({ prisma: triggerReadsAbortTransactions(prisma), realtime } as
+      Parameters<typeof mailAutomationSettings>[0], viewer, actor, target, settings, folders, async () => ({}))
+    assert.ok(again && typeof again === 'object')
+    assert.equal(again.readerStates?.[h.ids.agentShared]?.triggerId, triggerId)
+    assert.equal(await prisma.auditLog.count({ where: { organizationId: h.ids.organizationId,
+      resourceId: target.id, action: 'mail.automation.settings.updated' } }), 2)
+  })

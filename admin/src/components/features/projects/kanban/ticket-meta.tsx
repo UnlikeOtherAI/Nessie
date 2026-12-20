@@ -64,9 +64,11 @@ const PriorityBars = ({ priority }: { priority: TaskCardDisplayRecord['priority'
  */
 export const TicketAssigneePill = ({
   className = 'max-w-[11rem]',
+  interactive = true,
   task,
 }: {
   className?: string
+  interactive?: boolean
   task: Pick<TaskCardDisplayRecord, 'assigneeName' | 'assigneeDelegated' | 'externalLink' | 'assigneeUserId' | 'assigneeAgentId'>
 }) => {
   const { t } = useTranslation('projects')
@@ -85,9 +87,10 @@ export const TicketAssigneePill = ({
       size="sm"
       uppercase={false}
     >
-      {task.assigneeDelegated ? <DelegatedTicketIdentity owner={{ name: task.assigneeName ?? null }} />
-        : task.assigneeName ?? (task.assigneeUserId ? userDisplayLabel(null)
-          : task.assigneeAgentId ? commonT('unknownAgent') : t('board.assigneeFilter.unassigned'))}
+      {task.assigneeDelegated ? (
+        <DelegatedTicketIdentity interactive={interactive} owner={{ name: task.assigneeName ?? null }} />
+      ) : task.assigneeName ?? (task.assigneeUserId ? userDisplayLabel(null)
+        : task.assigneeAgentId ? commonT('unknownAgent') : t('board.assigneeFilter.unassigned'))}
     </Pill>
   )
 }

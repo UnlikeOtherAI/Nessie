@@ -172,6 +172,7 @@ export const handleRunLoopOutcome = async (
       priorGeneration: input.setup.checkpoint?.generation ?? 0,
     })
     const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
+      stopStats: input.loopResult,
       invocations: input.loopResult.invocations,
       iterations: input.loopResult.iterations,
       memories: input.setup.memories,
@@ -203,6 +204,7 @@ export const handleRunLoopOutcome = async (
     })
     if (context.conversationReturn) {
       const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
+        stopStats: input.loopResult,
         invocations: input.loopResult.invocations, iterations: input.loopResult.iterations,
         memories: input.setup.memories, responseText: '', toolCallsUsed: input.loopResult.toolCallsUsed,
         ...(stopPlan.continuation.kind === 'auto' && stopPlan.checkpointId
@@ -212,6 +214,7 @@ export const handleRunLoopOutcome = async (
     }
     if (hadPartialText) {
       await completeRunExecution(deps, payload, context, input.planContext, {
+        stopStats: input.loopResult,
         invocations: input.loopResult.invocations,
         iterations: input.loopResult.iterations,
         memories: input.setup.memories,
@@ -226,13 +229,15 @@ export const handleRunLoopOutcome = async (
         invocations: input.loopResult.invocations,
         runId: context.run.id,
       })
-      await handleRunExecutionFailure(deps, payload, context, {
+      const outcome = await handleRunExecutionFailure(deps, payload, context, {
+        stopStats: input.loopResult,
         error: new Error(`Run stopped at ${classifyBudgetStop(input.loopResult.exhaustedBudget)}`),
         planContext: input.planContext,
         streamStarted: input.streamStarted,
         terminalMessage: stopPlan.notice.key,
         terminalMessageMetadata: { runStop: stopPlan.runStopMetadata },
       })
+      if (outcome === 'cancelled') return outcome
     }
     // Enqueued only after this run is terminal, so the per-(agent, thread)
     // single-run invariant is never broken to force a continuation.
@@ -248,7 +253,8 @@ export const handleRunLoopOutcome = async (
       invocations: input.loopResult.invocations,
       runId: context.run.id,
     })
-    await handleRunExecutionFailure(deps, payload, context, {
+    return handleRunExecutionFailure(deps, payload, context, {
+      stopStats: input.loopResult,
       error: input.loopResult.incompleteReason === 'provider_output_limit'
         ? new ProviderOutputLimitError()
         : new EmptyProviderResponseError(),
@@ -256,7 +262,6 @@ export const handleRunLoopOutcome = async (
       streamStarted: input.streamStarted,
       terminalMessage: responseText,
     })
-    return 'failed'
   }
 
   await restoreMailAutomationDeliveryState(deps, context)
@@ -278,6 +283,7 @@ export const handleRunLoopOutcome = async (
     || isMarkedDone(context.oneOnOnePlan, input.reacted, responseText)
 
   const stopped = await completeRunExecution(deps, payload, context, input.planContext, {
+    stopStats: input.loopResult,
     invocations: input.loopResult.invocations,
     iterations: input.loopResult.iterations,
     memories: input.setup.memories,

@@ -2,7 +2,11 @@ import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import type { T3LocalSessionRow } from '@nessie/schemas'
+import { T3SessionRowSchema } from '@nessie/schemas'
+import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
+import { collectT3Sessions, resolveSection } from '../../../lib/recent-t3-sessions'
+import { knownT3ThreadGroups } from '../../../lib/t3-thread-groups'
+import { T3OrganizeButton } from './useT3ThreadOrganize'
 import { executorKeys } from '../../../facades/executors/keys'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useApiClient } from '../../../providers/ApiClientProvider'
@@ -29,7 +33,7 @@ const LocalT3DetailSchema = z.object({
   machineLabel: z.string(),
   environmentId: z.string().nullable(),
   threadId: z.string(),
-  session: z.any().nullable(),
+  session: T3SessionRowSchema.nullable(),
   providers: z.array(ProviderSchema),
   messages: z.array(MessageSchema),
   launchingAgent: z.object({ id: z.string(), name: z.string() }).nullable(),
@@ -52,7 +56,7 @@ const T3LocalSessionViewInner = ({
   onBack: () => void
 }) => {
   const api = useApiClient()
-  const { t: dev } = useTranslation('dev')
+  const { t: dev, i18n } = useTranslation('dev')
   const context = useTeamContentContext()
   const client = useQueryClient()
   const openRoute = useOpenRoute()
@@ -108,7 +112,13 @@ const T3LocalSessionViewInner = ({
   })
 
   const data = query.data
-  const session = data?.session as T3LocalSessionRow | null | undefined
+  const { query: lists } = useLocalT3Sessions(undefined, Boolean(data?.session?.canOrganize))
+  const rows = collectT3Sessions(lists.data ?? [])
+  const session = rows.find(row => row.executorId === executorId && row.id === sessionId) ?? data?.session
+  const groups = knownT3ThreadGroups(rows, i18n.language)
+  const section = session && resolveSection(session, Date.now())
+  const statusLabel = section === 'archived' ? dev('t3Organize.archived') : section === 'settled'
+    ? dev('t3Organize.settled') : section === 'snoozed' ? dev('t3Session.shelves.snoozed') : undefined
   const activeProvider = chosenProvider?.provider ?? session?.provider ?? data?.providers[0]?.provider ?? 'antigravity'
   const activeModel = chosenProvider !== null
     ? (chosenProvider.model ?? null)
@@ -137,6 +147,15 @@ const T3LocalSessionViewInner = ({
     <T3SessionSurface
       title={session?.title || dev('t3Session.defaultTitle')}
       projectTitle={session?.projectTitle}
+      statusLabel={statusLabel}
+      organizeAction={session?.canOrganize && data ? {
+        id: 'organize', kind: 'custom', collapse: 'never', priority: 80, trailing: true,
+        label: dev('t3Organize.menu', { title: session.title }),
+        render: measuring => measuring ? <span className="inline-block size-11" aria-hidden /> :
+          <T3OrganizeButton subject={{ target: { executorId, threadId: sessionId },
+            title: session.title, computer: data.machineLabel, state: session,
+            working: session.running || section === 'working' }} groups={groups} scope="list" />,
+      } : undefined}
       machineLabel={data?.machineLabel ?? 'Computer'}
       threadId={sessionId}
       branch={session?.branch ?? null}

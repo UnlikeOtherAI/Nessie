@@ -267,6 +267,11 @@
     ],
     "rules": "Preferencat vlejnë rreptësisht për ekipin e zgjedhur. Çdo anëtar mund ta lexojë tabelën; vetëm menaxherët e ekipit mund ta ndryshojnë. Tekstet e ekipit vendosen mes backticks si të dhëna dhe nuk anashkalojnë kurrë lejet ose miratimet."
   },
+  "organize": {
+    "title": "Organizimi i seancave të T3 Code",
+    "text": "Te Dev → Work → Të gjitha seancat e kodimit, hapni ⋯ për të fiksuar, shtyrë, mbyllur ose arkivuar një seancë. Grupet mund të mbledhin seanca nga disa kompjuterë. Riktheni një seancë nga arkivi. Menyja është edhe te seanca, detyra dhe regjistri. Seanca kryesore mbetet e hapur kur detyra është në punë ose në shqyrtim.",
+    "availability": "Nga menyja e detyrës dhe e regjistrit mund ta mbyllni, rihapni, gruponi, arkivoni ose riktheni seancën. Aktivizoni Thread Groups në T3 Code te Cilësimet → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Hap <strong>Dev → DeepTest</strong> për të lexuar një raport shembull dhe për të provuar verifikimin e identitetit dhe marrëveshjen me të dhëna shembull.",

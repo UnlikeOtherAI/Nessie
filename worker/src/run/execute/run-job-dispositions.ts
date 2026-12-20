@@ -2,6 +2,7 @@ import { QueueRetryAfterError, type DeepWaterHandoffRunLocator, type InvocationR
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
 import { shouldRetryRunWithoutTerminalizing, type QueueAttempt } from '../tool-execution-errors.js'
+import { DEFAULT_CACHE_READ_WEIGHT, meterSpend } from '../loop-budget.js'
 import type { LoopResult } from '../agentic-loop.js'
 import { RunDrainedError } from '../loop-resume.js'
 import { settleUnsuccessfulRunLearning } from '../memory-outcomes.js'
@@ -82,12 +83,19 @@ export const settleRunJobError = async (
   },
 ): Promise<void> => {
   try {
-    await handleRunFailurePath(deps, payload, context, {
+    state.terminalOutcome = await handleRunFailurePath(deps, payload, context, {
       caughtError: input.caughtError,
       deepWaterHandoffGuard: state.deepWaterHandoffGuard,
       documentStream: input.documentStream,
       handoffLocator: input.handoffLocator,
       invocations: input.invocations,
+      stopStats: state.loopResult ?? {
+        ...meterSpend(input.invocations, DEFAULT_CACHE_READ_WEIGHT),
+        wallclockMs: state.claimedAt ? Math.max(0, Date.now() - state.claimedAt.getTime()) : 0,
+        iterations: context.loopProgress?.iterations
+          ?? input.invocations.filter(call => call.operationType === 'chat').length,
+        toolCallsUsed: context.loopProgress?.toolCallsUsed ?? 0,
+      },
       planContext: state.planContext,
       presence: input.presence,
       queueAttempt: input.queueAttempt,

@@ -37,7 +37,7 @@
       "Open op de pagina van de computer <strong>Agents</strong> en zet de CTO aan. Mag hij op die computer ook al het werk pauzeren en hervatten, zet dan ernaast <strong>May pause all work</strong> (Mag al het werk pauzeren) aan. Wijzigingen worden meteen opgeslagen.",
       "Vraag hem om een plan in zijn gesprek of het projectkanaal. Hij kan tickets maken, hun beschrijvingen en checklists schrijven, ze labelen en in de juiste kolom zetten."
     ],
-    "operator": "Om de CTO ook projecten, borden, kolommen, labels en ticketworkflows voor jou te laten instellen, kan een eigenaar of beheerder van de organisatie hem het recht <strong>projectoperator</strong> geven — vraag het aan de Agent Designer of je Personal Assistant. Hij handelt dan met precies de rechten van de persoon die met hem praat, alleen in een projectkanaal waar hij in zit, en nooit op eigen schema of bij het werk aan tickets. Hij kan niet wijzigen wie in een project zit of wie een computer mag gebruiken."
+    "operator": "Om de CTO ook projecten, borden, kolommen, labels en ticketworkflows voor jou te laten instellen, kan een eigenaar of beheerder van de organisatie hem het recht <strong>projectoperator</strong> geven — vraag het aan de Agent Designer of je Personal Assistant. Hij handelt dan met precies de rechten van de persoon die met hem praat, alleen in een projectkanaal waar hij in zit, en nooit op eigen schema of bij het werk aan tickets. Hij kan niet wijzigen wie in een project zit of wie een computer mag gebruiken. Voor engineering-vaardigheden, <code>development.md</code>-draaiboeken voor team en project, onthouden fouten, trace-gebaseerde retro’s en MCP-bediening lees je <cto>CTO & engineering</cto>."
   },
   "tickets": {
     "title": "Tickets naar een computer sturen",

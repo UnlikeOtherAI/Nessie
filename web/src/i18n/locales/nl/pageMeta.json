@@ -291,6 +291,11 @@
       "navLabel": "Postvak IN",
       "title": "E-mail en ongelezen berichten in Postvak IN",
       "summary": "Koppel mailboxen, orden en beantwoord e-mail, haal reacties in en maak werk van berichten."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & engineering",
+      "title": "CTO-vaardigheden, draaiboeken, retro’s en MCP-bediening",
+      "summary": "Zet engineering-vaardigheden aan, schrijf development.md-draaiboeken voor team en project, bekijk gezondheidssignalen in Projectoverzicht, onthoud correcties en bestuur alles via Nessie MCP."
     }
   }
 }

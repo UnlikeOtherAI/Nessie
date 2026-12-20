@@ -65,6 +65,12 @@ dbTest('team administrator sets live defaults and independent overrides without 
     assert.equal((await finance()).statusCode, 403)
     person = member.id
     assert.equal((await finance()).statusCode, 200)
+    // Somebody who comes back as a guest does not keep the sections they were given as a member.
+    await prisma.guestSetup.create({ data: { teamId: a.id, userId: member.id, standingId: randomUUID() } })
+    assert.equal((await finance()).statusCode, 403)
+    assert.deepEqual(allowedTeamSections(await readTeamSectionPolicy(prisma, a.id, member.id)), ['projects', 'search'])
+    await prisma.guestSetup.deleteMany({ where: { teamId: a.id } })
+    assert.equal((await finance()).statusCode, 200)
     const admitted = await admitLocalFinanceHuman(prisma, actor())
     const payroll = await payrollPermissions(prisma, admitted)
     assert.equal(payroll.has('peopleView'), false)

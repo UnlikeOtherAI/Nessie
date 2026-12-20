@@ -19,7 +19,7 @@ export const executorInSelectedTeamWhere = async (
     // An unplaced personal connection never becomes visible in every team.
     { pairingTeamId: null, OR: [
       { teamAccess: { teamId } },
-      { teamAccess: null, project: { is: projectInTeamWhere(teamId) } },
+      { teamAccess: null, project: { is: projectInTeamWhere(teamId, null) } },
     ] },
   ] }
 }

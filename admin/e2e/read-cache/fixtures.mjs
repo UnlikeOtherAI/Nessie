@@ -1,5 +1,6 @@
 // The real app, with only its HTTP boundary controlled to expose loading states.
 import { TeamDirectoryRecordSchema } from '@nessie/schemas'
+import { shellRead } from './shell-reads.mjs'
 const uuid = (n) => `11111111-1111-4111-8111-${String(n).padStart(12, '0')}`
 export const ids = { org: uuid(1), project: uuid(2), team: uuid(3), user: uuid(4), board: uuid(5) }
 const timestamp = '2026-09-26T08:00:00.000Z'
@@ -54,7 +55,7 @@ export const RECENT_CONVERSATIONS = 4
 export const CONVERSATION_COUNT = 20
 const conversations = Array.from({ length: CONVERSATION_COUNT }, (_, index) => ({
   id: uuid(60 + index), agentId: sidebar.agentId, title: `Saved conversation ${index + 1}`,
-  titleIsDefault: false, isGeneral: false,
+  titleIsDefault: false, source: null, isGeneral: false,
   channel: { id: sidebar.dmId, label: 'CTO', type: 'dm', systemChannelType: null, projectName: null },
   startedByUserId: ids.user,
   lastActivityAt: new Date(index < RECENT_CONVERSATIONS
@@ -123,7 +124,10 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
       const limit = Number(url.searchParams.get('limit') ?? 25)
       // The cursor is where the next page starts.
       const offset = Number(url.searchParams.get('cursor') ?? 0)
-      const rows = url.searchParams.get('channelId') === sidebar.dmId ? conversations : []
+      // `bound=only` reads Ongoing, `bound=exclude` the chats.
+      const rows = url.searchParams.get('channelId') !== sidebar.dmId ? [] : conversations
+        .filter((row) => url.searchParams.get('bound') === 'only' ? Boolean(row.source)
+          : url.searchParams.get('bound') === 'exclude' ? !row.source : true)
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
         data: rows.slice(offset, offset + limit),
@@ -173,6 +177,12 @@ export const createReadCacheFixtures = ({ navigationStyle: initialStyle = 'tree'
     ])
     if (path.endsWith('/heartbeat') || path.endsWith('/read') || path.endsWith('/clear')) return json({})
     if (path.endsWith('/avatar')) return route.fulfill({ status: 204 })
+    const shell = shellRead(path)
+    if (shell !== undefined) {
+      if (route.request().method() === 'GET') return json(shell)
+      if (onUnhandled) return onUnhandled(route)
+      return route.fulfill({ status: 405, headers: { Allow: 'GET' } })
+    }
     if (onUnhandled) return onUnhandled(route)
     return json([])
   }

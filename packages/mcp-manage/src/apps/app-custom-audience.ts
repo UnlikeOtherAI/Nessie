@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { isSelectedTeam, projectInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { AppCustomAudienceSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { listLiveTeamPeople } from '@nessie/team-admin'
 import { resolveMcpUserAccess } from '../mcp-user-access.js'
@@ -22,7 +22,8 @@ export async function customAudienceFields(prisma: PrismaClient, actor: Authoriz
   const [users, projects] = await Promise.all([
     userIds.length ? listLiveTeamPeople(prisma, { organizationId, teamId,
       uoaIdentity: actor.actionContext.uoaIdentity }) : [],
-    projectIds.length ? prisma.project.findMany({ where: { organizationId, ...projectInTeamWhere(teamId),
+    projectIds.length ? prisma.project.findMany({ where: { organizationId,
+      ...projectInTeamWhere(teamId, teamViewerOf(actor)),
       deletedAt: null, id: { in: projectIds } }, select: { id: true } }) : [],
   ])
   if (userIds.some(id => !users.some(user => user.userId === id))

@@ -4,9 +4,10 @@
     "title": "Nerede bulunur",
     "items": [
       "<strong>Sohbette sorun.</strong> Bir ajana ne yapacağını ve ne zaman yapacağını söyleyin — “her pazartesi 08:00’de geçen haftanın görevlerini özetle” — o da zamanlamayı kendisi kaydeder.",
-      "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran her şey; önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. <strong>Kendin bir tetikleyici ekle</strong> her tür tetikleyici için formu açar.",
+      "Bir ajanın sayfası → <strong>Tetikleyiciler</strong>: bu ajanı uyandıran şeyler. Bir kuruluş sahibi ya da yöneticisi onun ekip tetikleyicilerini ve kendi özel tetikleyicilerini görür; diğer herkes, ajanla kendi konuşmalarında kurduğu tetikleyicileri görür. Önceden çalışmış tek seferlik zamanlamalar <strong>Tamamlananlar</strong> altında listelenir. <strong>Yeni zamanlama için sor…</strong> ajanla sohbetinizi açar; ajan kendisi bir zamanlama kurabilir. Bir kuruluş sahibi ya da yöneticisi ayrıca <strong>Kendin bir tetikleyici ekle</strong> seçeneğini görür; bu, her tür tetikleyici için formu açar.",
       "<strong>Yönetici</strong> → <strong>Otomasyonlar</strong> → <strong>Zamanlamalar ve tetikleyiciler</strong>. Erişebildiğiniz tetikleyicileri ajana, projeye, türe ve duruma göre süzebilirsiniz.",
-      "<strong>Kişisel Asistan</strong> sohbetiniz → <strong>Tetikleyiciler</strong>: kendi asistanınız için kurduğunuz tetikleyiciler. Yalnızca siz görürsünüz.",
+      "<strong>Kişisel Asistan</strong> ile ana konuşması dışındaki bir konuşmanız → <strong>Tetikleyiciler</strong>: kurduğunuz ve oraya paylaşım yapan tetikleyiciler. Yalnızca siz görürsünüz.",
+      "Yalnızca siz ve bir ajan olduğunuzda, ajanın ana konuşması dışındaki herhangi bir konuşmayı açın ve orada paylaşım yapan tetikleyicileri görmek için <strong>Tetikleyiciler</strong> seçeneğini seçin. Orada paylaşım yapan diğer her şey <strong>Burada ayrıca paylaşım yapanlar</strong> altında listelenir.",
       "Kanalda, o kanal için yapılandırılanları görmek üzere <strong>Details</strong> → <strong>Automations</strong> seçeneklerini açın.",
       "Bir proje panosunun sütun ayarları, bir belge klasörü ve bir posta kutusunun e-posta ayarları, ait oldukları tetikleyicileri sunar: görev değişikliği, belge değişikliği ve e-posta alındı."
     ]
@@ -15,7 +16,7 @@
     "title": "Başlamadan önce",
     "items": [
       "Paylaşılan bir ajanın tetikleyicisini bir kuruluş sahibi ya da yöneticisi kurar ve değiştirir. Sohbette bir ajandan kendisi için bir şeyi zamanlamasını isteyebilir.",
-      "Ajan, bir tetikleyicinin mesaj göndereceği kanalda zaten bulunmalıdır. Görev ve belge tetikleyicileri herkese açık bir proje kanalına mesaj gönderir; böylece işi okuyabilen herkes ajanın bu konudaki konuşmasını da okuyabilir."
+      "Ajan, bir tetikleyicinin mesaj göndereceği kanalda zaten bulunmalıdır. Paylaşılan bir ajanın görev çalışmaları ve belge incelemeleri herkese açık bir proje kanalını kullanır; böylece işi okuyabilen herkes ajanın bu konudaki konuşmasını da okuyabilir. Özel bir ajanın görev çalışmaları ise sahibinin onunla olan konuşmasında kalır."
     ]
   },
   "types": {
@@ -25,7 +26,7 @@
       "<strong>Aralık</strong> — seçtiğiniz bir ilk çalıştırmadan itibaren, her belirli sayıda dakikada bir; isterseniz <strong>Şu süre sonra durdur</strong> saatine kadar.",
       "<strong>Olay</strong> — Nessie’de bir şey olduğunda: bir görevin durumu değiştiğinde, bir iş akışı tamamlandığında, ekibin Facebook Sayfası ya da Instagram hesabına yeni bir yorum geldiğinde ya da alıcılar bir bülteni açtığında.",
       "<strong>Webhook</strong> — başka bir hizmet, bu tetikleyicinin kendi anahtarıyla Nessie’yi çağırdığında. Aracıyı başlatmadan sınıflandırmak için güvenilmeyen girdiyi seçin. Şüpheli girdiler inceleme için bekletilir. Kategoriyi ve referansı DeepCRM’e kaydetmek otomasyonlarınızı başlatabilir.",
-      "<strong>Görev değişikliği</strong> — bir kişi bir görevi ajana atadığında ya da işe başlama sütununa taşıdığında. Her görevin kendi iş konuşması vardır ve ajan, o kişinin ajanla olan konuşmasında <strong>Çalışma başladı</strong> kartını gönderir.",
+      "<strong>Görev değişikliği</strong> — bir kişi bir görevi ajana atadığında ya da işe başlama sütununa taşıdığında. Her görevin kendi iş konuşma dizisi vardır. <strong>Çalışma başladı</strong> kartı ve haberleri projenin bir konuşmasına gider: ajan özelse sahibinin, paylaşılansa işi başlatan kişinin konuşmasına.",
       "<strong>Belge değişikliği</strong> — bir kişi ajanın izlediği bir proje belgesini kaydettikten sonra. Ajan değişikliği bir konuşmada inceler.",
       "<strong>E-posta alındı</strong> — bir posta kutusuna posta geldiğinde: <strong>E-postayı incele</strong>, <strong>Yanıt taslağı hazırla</strong> ya da <strong>Otomatik yanıtla</strong>.",
       "<strong>Elle</strong> — yalnızca biri <strong>Şimdi çalıştır</strong> düğmesine bastığında."
@@ -47,12 +48,13 @@
   "schedule": {
     "title": "Bir ajanı zamanlayın",
     "steps": [
-      "Ajanın sayfasını açın → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>. Ajanın bunu kendisinin kurmasını isterseniz aşağıdaki <strong>Sohbetten zamanlayın</strong> bölümüne bakın.",
+      "Bir kuruluş sahibi ya da yöneticisi ajanın sayfasını açar → <strong>Tetikleyiciler</strong> → <strong>Kendin bir tetikleyici ekle</strong>. Bunun yerine herkes ajana kurdurabilir: aşağıdaki <strong>Bir sohbetten zamanlayın</strong> bölümüne bakın.",
       "Bir <strong>Tetikleyici adı</strong> verin, örneğin “Sabah teslimat kontrolü”, ve <strong>Tetikleyici türü</strong> altında <strong>Zamanlama</strong>’yı seçin.",
-      "<strong>Ajan</strong> alanını kontrol edin ve mesaj göndereceği <strong>Kanal</strong>’ı seçin.",
+      "Formun üstündeki ajan adını kontrol edin ve mesaj göndereceği <strong>Kanal</strong>’ı seçin.",
       "<strong>Zamanlama modu</strong> altında <strong>Tek seferlik</strong>’i ve <strong>Şu zamanda çalıştır</strong> altında bir saat seçin ya da tekrarlanan bir zamanlama için <strong>Cron</strong>’u seçin.",
       "Tekrarlanan bir zamanlama için <strong>Tekrar</strong> altından birini seçin — <strong>Saatlik</strong>, <strong>Her gün 9:00</strong>, <strong>Hafta içi 9:00</strong>, <strong>Haftalık Pzt 9:00</strong> ya da <strong>Aylık 1. gün 9:00</strong> — ve <strong>Saat dilimi</strong>ni kontrol edin. <strong>Gelişmiş</strong>, başka her zamanlamayı kabul eder. Seçeneklerin altındaki satır ne zaman çalışacağını gösterir.",
       "Genellikle hiçbir şey bulmayan bir kontrol için <strong>Sessiz çalışmaları tek bir durum mesajında topla</strong> seçeneğini açın: yeni bir şey olmayan bir çalıştırma, yeni bir mesaj eklemek yerine son mesajını günceller.",
+      "Program tekrarlanıyorsa ve yalnızca sizin ve ajanın olduğu yerde paylaşmayı seçtiyseniz program orada kendi konuşmasını alır ve form <strong>Zamanlanmış güncellemeler ayrı bir konuşmada görünecek.</strong> der. Ajanın ana konuşması dışındaki bir konuşmanın <strong>Tetikleyiciler</strong> sekmesinden açıldığında form ayrıca <strong>Bunun yerine bu konuşmada paylaş</strong> seçeneğini sunar.",
       "<strong>Tetikleyici oluştur</strong> düğmesine basın."
     ],
     "instructions": "Ajan her uyandığında kendi talimatlarına göre çalışır. Zamanlanmış bir çalıştırmanın ne yapması gerektiğini talimatlarda belirtin ya da ajana sohbette sorun; bu, görevi zamanlamayla birlikte kaydeder. Özel haftalık zamanlamanızı açın ve kişisel takviminizde önceki 168 saat içinde başlayan etkinliklerin sayısını yayımlamak için sayımı etkinleştirin. Kapatmak gelecekteki gönderileri durdurur. Önceki sayılar seçili kanalda kalır. Korumalı bir kanal seçin. Nessie haftalık bir sayımı tamamen kaçırır ve bir sonraki planlı saat gelirse kaçırılan sayımı atlar. Nessie her haftanın sayım sonucunu yalnızca bir kez yayımlar. Ajan çalıştırmaları sabit saatlerde tekrarlanıyorsa Nessie, bir sonraki zaman geldiğinde tamamen kaçırılan çalıştırmayı atlar. Kuyruğa alınmış işler, erişim izni hâlâ geçerliyse çalışabilir. Nessie haftalık sayımı hazırlarken bu özelliği kapatırsanız ve değişiklik paylaşım yapılmadan önce uygulanırsa Nessie o sayımı atlar. Takvim etkinliklerinin haftalık sayısının yayımlanmasını açmak veya kapatmak için buraya gidin: Bir ajanın sayfası → Tetikleyiciler.",
@@ -74,6 +76,7 @@
     "title": "Bir sohbetten zamanlayın",
     "items": [
       "Herhangi bir ajandan bir şeyi daha sonra ya da tekrarlı olarak yapmasını isteyin. Saatleri, <strong>Ayarlarınız</strong> → <strong>Profil</strong> bölümünde ayarlanan saat diliminizde okur.",
+      "Yalnızca siz ve bir ajan olduğunuzda, tekrarlanan bir program <strong>Devam edenler</strong> altında listelenen kendi konuşmasını alır. İstediğiniz yerde kalması için “buraya paylaş” deyin. Tek seferlik bir hatırlatıcı, istediğiniz sohbete geri döner.",
       "Bir hatırlatıcı veya ekip notu için tam metni, hedefi, saati ve saat dilimini belirtin. Örneğin, her cuma 15:00 Europe/London'da buraya “Güncellemelerinizi gönderin” yazmasını isteyin. Paylaşılan kanaldaki herkes aynı gönderiyi aynı anda alır.",
       "Kaydedilen metni ve bir sonraki teslimatı kontrol etmek için “neyi planladın?” diye sorun. Planlar, ajanın tetikleyicileri altında da görünür. Tam bir mesajın ifadesini değiştirmek için ajandan bunu iptal etmesini ve yenisini kaydetmesini isteyin."
     ]
@@ -83,12 +86,12 @@
     "steps": [
       "<strong>Kişisel Asistan</strong> sohbetinizde, bir şey geldiğinde size haber vermesini isteyin. Örneğin: “Montage DDR5 örnekleriyle ilgili yanıt verdiğinde bana haber ver ve İngilizceye çevir.”",
       "Mesajın kimden geleceğini ya da hangi konuya yanıt verdiğini belirtin. Asistanınız adresi bulur; @montage-tech.cn gibi bir alan adının tamamını, e-posta konusunu ya da Slack kanalını. Birden fazla hesabınız varsa hangisinin izleneceğini sorar.",
-      "Asistanınız izlemeyi onaylar ve size bağlantısını verir. Eşleşen bir e-posta ya da Slack mesajı geldiğinde aynı sohbette uyanır, mesajı okur ve istediğinizi yapar. Mesajın beklediğiniz şey olmadığı anlaşılırsa sessiz kalır ve izlemeye devam eder."
+      "Asistanınız izlemeyi onaylar ve size bağlantısını verir. Eşleşen bir e-posta ya da Slack mesajı geldiğinde uyanır, mesajı okur ve istediğinizi yapar. Mesajın beklediğiniz şey olmadığı anlaşılırsa sessiz kalır ve izlemeye devam eder."
     ],
     "items": [
       "<strong>İzleyebildikleri</strong> — <strong>Bağlı hesaplar</strong> bölümünde bağladığınız Gmail, Outlook ve IMAP hesapları ile Slack. Nessie odaları ve müşteri kanalları henüz izlenemez.",
       "<strong>Diğer mesajların maliyeti yoktur</strong> — Nessie hesabı, konuyu ve göndereni kendisi karşılaştırır. Asistanınız yalnızca eşleşen bir mesaj geldiğinde çalışır.",
-      "<strong>Ne zaman sona erer</strong> — asistanınız beklediğiniz mesaj hakkında sizi bilgilendirdikten sonra, siz her biri hakkında haber almak istemediğiniz sürece. Ayrıca 30 gün sonra ya da verdiğiniz zamanda sona erer; en fazla 90 gün. Hiçbir şey gelmediyse asistanınız bunu size bildirir.",
+      "<strong>Ne zaman sona erer</strong> — asistanınız beklediğiniz mesaj hakkında sizi bilgilendirdikten sonra, siz her biri hakkında haber almak istemediğiniz sürece. Ayrıca 30 gün sonra ya da verdiğiniz zamanda sona erer; en fazla 90 gün. Hiçbir şey gelmediyse asistanınız bunu size bildirir. Her mesajı size bildiren bir izleme, <strong>Devam edenler</strong> altında listelenen kendi konuşmasını alır.",
       "<strong>İzleniyor</strong>, <strong>Geldi</strong>, <strong>Sona erdi</strong> — izlemenin durumu, tetikleyici sayfasında ve asistanınızın <strong>Tetikleyiciler</strong> sekmesinde görünür. Asistanınıza neyi izlediğini sorun ya da bir izlemeyi durdurmasını söyleyin.",
       "Asistanınız bir hesabın gelen kutusunu zaten sizin için okuyorsa, oradaki her yeni e-postadan haberdar olur; bu yüzden o hesap için ayrı bir izleme kurmaz."
     ]
@@ -141,8 +144,9 @@
     "title": "Bilmeniz iyi olur",
     "items": [
       "Zamanlanmış bir çalıştırma yalnızca istisnaları bildirir. Yeni bir şey yoksa ajan mesaj göndermeden tamamlanabilir.",
-      "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir ve yalnızca onunla olan kendi sohbetinizde mesaj gönderir.",
-      "Yerleşik ajanların kendilerine ait tetikleyicileri yoktur; bunun yerine Kişisel Asistan’ınıza ya da ajanlarınızdan birine sorun.",
+      "Kişisel Asistan’ınızdaki tetikleyiciler yalnızca size aittir. Üyesi olduğunuz bir kanal için bir iş ya da mesaj zamanlamasını istemediğiniz sürece, onunla olan kendi sohbetinizde mesaj gönderirler.",
+      "Bir tetikleyicinin sayfası, paylaşım yaptığı konuşma ajanın ana konuşması ya da açamadığınız bir konuşma değilse, o konuşmaya <strong>Hedef</strong> altında bağlantı verir. O konuşma <strong>Devam edenler</strong> altında listeleniyorsa menüsündeki <strong>Güncellemeleri yeni bir konuşmaya taşı</strong> seçeneğini kullanın; tek bir rutini ya da tek seferlik bir hatırlatıcıyı taşımak için ajana söyleyin. Bkz. <conversations>bir ajanla çalışmak</conversations>.",
+      "Kişisel Asistan’ınız dışında yerleşik ajanlara formdan tetikleyici eklenemez. Yine de yerleşik bir ajandan konuşmada iş zamanlamasını isteyebilirsiniz: örneğin Dashboard Designer’dan bir panoyu zamanlanmış olarak güncellemesini isteyin. Webhook, olay ya da başka bir tetikleyici türü için Kişisel Asistan’ınızı ya da kendi ajanlarınızdan birini kullanın.",
       "İş akışları ve toplu işler, tetikleyicilerle birlikte <strong>Yönetici</strong> → <strong>Otomasyonlar</strong> altında bulunur. Seçili ekip için adımların örnek çıktılarını yenilemek üzere iş akışını düzenleyicide çalıştırın. Toplu işi oluşturduğunuz ekipte açın. İş akışı kataloğu, seçili ekipte görebildiğiniz kurulumları sayar.",
       "İş akışı engellenmiş bir adıma ulaştığında bekler. Yönetici çalıştırma ayrıntılarını açıp adımın engelini kaldırabilir veya adımı atlayabilir. Çalıştırma iptal edildiğinde bekleyen adımlar başlamaz.",
       "Bir olay, aracı adımını bir kişinin başlatması gereken bir iş akışı başlatırsa çalıştırma başarısız olur. Nedeni görmek için çalıştırmayı açın. Kendi izinlerinizi kullanmak için yeni bir çalıştırmayı elle başlatın.",

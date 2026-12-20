@@ -33,7 +33,7 @@ export const registerAgentEmailSubscriptionRoutes = (app: FastifyInstance, deps:
     if (actor.actor.actorType !== 'user' || !isSelectedTeam(teamId)) return null
     const agent = await prisma.agent.findFirst({
       select: { id: true, toolPolicy: true },
-      where: { AND: [agentInTeamWhere(teamId), { deletedAt: null, id: agentId,
+      where: { AND: [agentInTeamWhere(teamId, actor.actor.actorId), { deletedAt: null, id: agentId,
         organizationId: actor.tenant.organizationId, systemManaged: false }] },
     })
     if (!agent || !await isAgentAccessibleToActor(prisma, actor, agent.id)) return null

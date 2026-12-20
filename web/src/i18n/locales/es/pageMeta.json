@@ -227,6 +227,11 @@
       "title": "Dev: tickets, sesiones de programación y máquinas",
       "summary": "Sigue los tickets que desarrollan los agentes, lee lo que ha hecho cada sesión de programación y decide dónde se ejecuta el trabajo y cuánto acepta cada máquina."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO e ingeniería",
+      "title": "Habilidades de CTO, manuales, retrospectivas y control MCP",
+      "summary": "Activa habilidades de ingeniería, escribe manuales development.md de equipo y proyecto, revisa las señales de salud en Resumen del proyecto, recuerda correcciones y controla todo mediante Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Tus propios modelos de IA",
       "title": "Ejecuta tus agentes con la IA que ya tienes",

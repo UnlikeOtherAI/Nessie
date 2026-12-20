@@ -9,16 +9,16 @@ import {
   type UnreadDirectMessageRecord,
 } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
-import type { GuestReach } from '@nessie/db'
 import { z } from 'zod'
 
 import { resolveDisclosureViewer } from '@nessie/runtime'
 import {
   loadUnreadCountsByThread,
-  messageReadStateJoins,
-  unreadMessagePredicate,
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
+import {
+  loadRoomCountedThreadIds, messageReadStateJoins, unreadMessagePredicate,
+} from '@nessie/team-admin/feed-visibility'
 
 import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { buildChannelListWhere } from './channels.js'
@@ -42,8 +42,6 @@ type UnreadMessageViewer = {
   organizationId: string
   sourceActor?: AuthorizedActionContext
   teamId: string
-  /** A project guest's projects: their rooms only (`ThreadReader.reach`). */
-  reach?: GuestReach
   uoaIdentity?: UoaSessionIdentity
   userId: string
 }
@@ -99,7 +97,7 @@ const listUnreadChannels = async (
 ) => {
   const channels = await prisma.channel.findMany({
     where: {
-      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.reach ?? input.teamId })],
+      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
       members: { some: { userId: input.userId } },
       ...(directOnly ? { type: 'dm' as const } : {}),
       ...(channelId ? { id: channelId } : {}),
@@ -111,9 +109,13 @@ const listUnreadChannels = async (
       threads: { orderBy: { createdAt: 'asc' }, select: { agentId: true, id: true } },
     },
   })
-  const threadIds = channelId && channels.length > 0
+  const candidateThreadIds = channelId && channels.length > 0
     ? await listReadableChannelThreadIds(prisma, channelId, input) ?? []
     : channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
+  // A room's unread is its own threads' (`roomCountedThreadSql`): an agent DM's
+  // workspaces raise no notice of their own, their news does under its card.
+  const roomThreadIds = await loadRoomCountedThreadIds(prisma, candidateThreadIds)
+  const threadIds = candidateThreadIds.filter((id) => roomThreadIds.has(id))
   const unreadByThread = await loadUnreadCountsByThread(prisma, threadIds, input.userId)
   return channels.flatMap((channel) => {
     const defaultThreadId = channel.threads.find((thread) => !thread.agentId)?.id
@@ -255,7 +257,7 @@ export const markUnreadChannelMessagesRead = async (
 ): Promise<string[]> => {
   const channels = await prisma.channel.findMany({
     where: {
-      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.reach ?? input.teamId })],
+      AND: [buildChannelListWhere(input.userId, input.organizationId, { selectedTeamId: input.teamId })],
       members: { some: { userId: input.userId } },
       ...(scope.channelIds && { id: { in: scope.channelIds } }),
       ...(scope.projectIds && { projectId: { in: scope.projectIds } }),
@@ -272,9 +274,14 @@ export const markUnreadChannelMessagesRead = async (
   const readableLists = await Promise.all(
     unreadChannels.map((channel) => listReadableChannelThreadIds(prisma, channel.id, input)),
   )
-  const threadIds = readableLists.flatMap((readable) =>
+  const readableIds = readableLists.flatMap((readable) =>
     (readable ?? []).filter((id) => !scope.threadId || scope.threadId === id),
   )
+  // Marking a room read marks what the room counts: an agent DM's workspace
+  // threads keep their own unread until they are opened or named
+  // (docs/plans/2026-12-17-agent-conversation-organisation.md → "One place counts").
+  const counted = scope.threadId ? null : await loadRoomCountedThreadIds(prisma, readableIds)
+  const threadIds = counted ? readableIds.filter((id) => counted.has(id)) : readableIds
   if (threadIds.length === 0) return []
   return acknowledgeUnreadMessages(prisma, input.userId, Prisma.sql`
     SELECT m.id AS message_id, COALESCE(m.root_message_id, m.id) AS root_id, m.created_at,

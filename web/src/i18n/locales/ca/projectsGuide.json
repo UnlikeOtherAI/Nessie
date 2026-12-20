@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verificació al lloc desplegat",
     "text": "A la configuració del projecte, trieu el lloc HTTPS desplegat i, si cal, un tauler de proves de l’equip. El tiquet continua obert fins que passen les verificacions."
+  },
+  "qualityReadiness": {
+    "title": "Mancances de traçabilitat del programari i senyals d'enginyeria",
+    "text": [
+      "En projectes de programari, <strong>Resum</strong> mostra quatre targetes operatives tranquil·les quan alguna cosa requereix atenció — <strong>Necessita la teva acció</strong>, <strong>Pols d'enginyeria en directe</strong>, <strong>Pressió de clients i producció</strong> i <strong>Errors repetits d'agents</strong> (amb accions en un clic <strong>Marcar com a mantinguda</strong> i <strong>Retirar</strong>) — més les comprovacions de traçabilitat que falten per a seguiment d'errors, informes de fallades (com Sentry), supervisió de servidors, analítica de producte o comentaris de clients, objectiu de verificació en directe i <code>development.md</code>. Cada fila porta directament a la configuració.",
+      "Trieu <strong>No cal</strong> en qualsevol element que no s'apliqui, o amagueu les comprovacions per a projectes que no són de programari. Restaureu elements descartats o activeu comprovacions per a un projecte nou a <strong>Configuració</strong> → <strong>General</strong>. Consulteu <cto>CTO i enginyeria</cto> per a la guia completa de manuals, retrospectives i MCP."
+    ]
   }
 }

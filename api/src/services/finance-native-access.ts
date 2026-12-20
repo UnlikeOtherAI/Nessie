@@ -1,5 +1,5 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { channelInTeamWhere, agentWorkingInTeamWhere } from '@nessie/db'
+import { channelInTeamWhere, agentWorkingInTeamWhere, teamViewerOf } from '@nessie/db'
 import { matchesActorAuthorityReference, AgentIdSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { consumeActorHumanAuthority, isExplicitToolGranted, prepareDerivedActorHumanAuthority,
   prepareSavedActorHumanAuthority } from '@nessie/runtime'
@@ -175,9 +175,9 @@ export const prepareFinanceNativeAccess = async (db: PrismaClient, source: Autho
         cancelRequestedAt: null, pauseRequestedAt: null, authorityCapturePending: false,
         threadId: original.actionContext.threadId, thread: { channelId: original.actionContext.channelId,
           channel: { organizationId: selected.organizationId, deletedAt: null,
-            AND: [channelInTeamWhere(selected.teamId)] } },
+            AND: [channelInTeamWhere(selected.teamId, teamViewerOf(original))] } },
         agent: { organizationId: selected.organizationId, deletedAt: null,
-          AND: [agentWorkingInTeamWhere(selected.teamId)] } },
+          AND: [agentWorkingInTeamWhere(selected.teamId, teamViewerOf(original))] } },
       select: { authorizationOrigin: true, agent: { select: { toolPolicy: true } } } })
       if (!run || !matchesActorAuthorityReference(run.authorizationOrigin, original)
         || original.tenant.channelId && original.tenant.channelId !== original.actionContext.channelId)

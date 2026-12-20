@@ -6,6 +6,8 @@ interface ChannelTabBarProps {
   visibleActiveTab: ChannelTab
   /** An agent DM's own list of conversations, first, where no column holds it. */
   showConversationsTab: boolean
+  /** A project conversation's ticket work, from wherever it lives. */
+  showTicketsTab: boolean
   showAgentsTab: boolean
   showAutomationsTab: boolean
   showTriggersTab: boolean
@@ -32,6 +34,9 @@ const CONVERSATIONS_ICON = [
   'L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z',
 ].join(' ')
 
+// A ticket stub, as the project board draws a ticket.
+const TICKETS_ICON = 'M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4V8zM13 6v12'
+
 const FILES_ICON =
   'M15.172 7 8.586 13.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656L5.757 10.757a6 6 0 108.486 8.486L20.5 13'
 
@@ -48,6 +53,7 @@ const AGENTS_ICON = 'M4 20c0-4 3.582-7 8-7s8 3 8 7'
 
 export const useChannelTabItems = ({
   showConversationsTab,
+  showTicketsTab,
   showAgentsTab,
   showAutomationsTab,
   showTriggersTab,
@@ -66,6 +72,16 @@ export const useChannelTabItems = ({
         ]
       : []),
     { icon: <TabIcon d={MESSAGES_ICON} />, label: t('tabs.messages'), value: 'messages' },
+    ...(showTicketsTab
+      ? [
+          {
+            icon: <TabIcon d={TICKETS_ICON} />,
+            label: t('tabs.tickets'),
+            testId: 'channel-tab-tickets',
+            value: 'tickets' as const,
+          },
+        ]
+      : []),
     { icon: <TabIcon d={FILES_ICON} />, label: t('tabs.files'), value: 'files' },
     ...(showTodosTab
       ? [

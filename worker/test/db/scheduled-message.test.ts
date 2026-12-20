@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { sweepDueScheduledTriggers } from '../../src/control/trigger-scheduler.js'
 import { PrismaClient } from '@prisma/client'
 import { runDatabaseTest } from './support.js'
+import { persistAgentNoticeMessage } from '@nessie/team-admin/agent-notice-message'
 import { deliverScheduledMessage, persistScheduledAgentMessage, publishScheduledMessage } from '../../src/control/scheduled-message.js'
 
 runDatabaseTest('exact scheduled delivery is atomic with its receipt and publishing outbox', async (t) => {
@@ -27,7 +28,7 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   const trigger = await prisma.agentTrigger.create({ data: { agentId: agent.id,
     type: 'scheduled', targetChannelId: channel.id, targetThreadId: thread.id, config: {} } })
   const receipt = await prisma.agentTriggerDelivery.create({ data: { triggerId: trigger.id, dedupeKey: 'one' } })
-  const input = { trigger: { id: trigger.id, agentId: agent.id, targetChannelId: channel.id, targetThreadId: thread.id },
+  const input = { trigger: { id: trigger.id, agentId: agent.id, targetChannelId: channel.id }, runThreadId: thread.id,
     deliveryId: receipt.id, organizationId: organization.id,
     message: { content: '  Dobré ráno!  ', basis: [{ scopeType: 'channel', scopeId: channel.id }], privateSources: [] } }
   await assert.rejects(prisma.$transaction(async tx => {
@@ -88,4 +89,44 @@ runDatabaseTest('exact scheduled delivery is atomic with its receipt and publish
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `push:${quietId}` } }), 0)
   assert.equal(await prisma.queueJob.count({ where: { idempotencyKey: `scheduled-message:${quietId}` } }), 1)
   assert.equal((await prisma.message.findUniqueOrThrow({ where: { id: quietId } })).content, 'Quiet update')
+})
+
+// A code-written reply (a ticket work card's news) announces its root's reply
+// counts, unless it is restricted: those counts are metadata of a withheld row,
+// and only its readers refetch them (deepwater-announce.ts's rule).
+runDatabaseTest('a code-written reply announces its root\'s counts only when it is not restricted', async (t) => {
+  const prisma = new PrismaClient()
+  const organization = await prisma.organization.create({ data: { name: 'Notice reply test' } })
+  t.after(async () => {
+    const messages = await prisma.message.findMany({ where: { thread: { channel: { organizationId: organization.id } } },
+      select: { id: true } })
+    await prisma.queueJob.deleteMany({ where: { idempotencyKey: { in: messages.flatMap(message => [
+      `scheduled-message:${message.id}`, `push:${message.id}`,
+    ]) } } })
+    await prisma.organization.delete({ where: { id: organization.id } })
+    await prisma.$disconnect()
+  })
+  const project = await prisma.project.create({ data: { name: 'p', organizationId: organization.id } })
+  const team = await prisma.team.create({ data: { name: 't', projectId: project.id } })
+  const channel = await prisma.channel.create({ data: { label: 'notices', slug: `notices-${randomUUID()}`,
+    organizationId: organization.id, projectId: project.id, teamId: team.id } })
+  const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const agent = await prisma.agent.create({ data: { name: 'Notifier', organizationId: organization.id,
+    projectId: project.id, teamId: team.id } })
+  const root = await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', agentId: agent.id,
+    content: 'Started work' } })
+  const reply = async (basis: Array<{ scopeType: string; scopeId: string }>) => {
+    const messageId = randomUUID()
+    await prisma.$transaction(tx => persistAgentNoticeMessage(tx, { messageId, agentId: agent.id, channelId: channel.id,
+      threadId: thread.id, organizationId: organization.id, content: 'Finished work', basis, privateSources: [],
+      rootMessageId: root.id, push: 'none' }))
+    const events: Array<{ event: string }> = []
+    await publishScheduledMessage(prisma, { publishWs: async (_scopes, event) => { events.push(event) } }, messageId)
+    return events.map(event => event.event)
+  }
+  const open = await reply([])
+  assert.ok(open.includes('message.reply.meta'), open.join(','))
+  const restricted = await reply([{ scopeType: 'project', scopeId: project.id }])
+  assert.equal(restricted.includes('message.reply.meta'), false, restricted.join(','))
+  assert.equal(restricted.length, 1, 'the reply itself is still announced')
 })

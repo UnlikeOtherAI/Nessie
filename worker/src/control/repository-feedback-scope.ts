@@ -5,7 +5,7 @@ import { readRepositorySource, repositoryVerified, TicketChangedStoredConfigSche
 import { currentWriter, currentWorkspace, readWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { deliveryReceipt } from '../run/ticket-work-delivery.js'
 import type { WorkspaceReader } from '../run/dev-ticket-workspace.js'
-import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
+import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js'
 import { goalAllowsTicketWake } from './ticket-work-run.js'
 
 export const feedbackSource = 'repository-feedback'
@@ -75,7 +75,7 @@ export const claimRepositoryFeedback = (db: PrismaClient, now: Date, limit = 8) 
 export async function lockFeedbackTriggers(tx: Prisma.TransactionClient, claim: FeedbackClaim, previous?: string) {
   const ids = [claim.workTriggerId, claim.repositoryTriggerId, previous]
   const triggers = [...new Set(ids.filter((id): id is string => typeof id === 'string'))].sort()
-  for (const id of triggers) await lockTicketDeliveryTrigger(tx, id)
+  for (const id of triggers) await lockRetainedTicketTrigger(tx, id)
 }
 
 export async function lockFeedbackWork(tx: Prisma.TransactionClient, claim: FeedbackClaim, writer: TicketWriter) {
@@ -94,7 +94,7 @@ export async function readFeedbackRepository(db: Prisma.TransactionClient, claim
     status: 'active', enabled: true, retiredAt: null, managedSourceKey: { startsWith: 'repository:' },
     scopeProjectId: writer.projectId, agent: { organizationId: writer.organizationId, visibility: 'team', deletedAt: null,
       OR: [{ teamId: writer.teamId }, { teamId: null }] },
-    targetChannel: { AND: [channelInTeamWhere(writer.teamId)], organizationId: writer.organizationId,
+    targetChannel: { AND: [channelInTeamWhere(writer.teamId, null)], organizationId: writer.organizationId,
       projectId: writer.projectId, archivedAt: null, deletedAt: null, project: { archivedAt: null, deletedAt: null } },
   }, select: { agentId: true, config: true, launchRevision: true, signingSecret: true, targetChannelId: true } })
   const source = readRepositorySource(connection?.config)

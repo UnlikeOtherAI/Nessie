@@ -291,6 +291,11 @@
       "navLabel": "Doručená pošta",
       "title": "E-mail a neprečítané konverzácie v Doručenej pošte",
       "summary": "Pripojte schránky, trieďte a vybavujte e-maily, dobehnite odpovede a meňte správy na prácu."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO a vývoj",
+      "title": "Zručnosti CTO, príručky, retrospektívy a ovládanie cez MCP",
+      "summary": "Zapnite vývojárske zručnosti, píšte tímové a projektové príručky development.md, sledujte signály zdravia v Prehľade projektu, pamätajte si opravy a ovládajte všetko cez Nessie MCP."
     }
   }
 }

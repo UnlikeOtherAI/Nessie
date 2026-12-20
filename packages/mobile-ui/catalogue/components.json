@@ -80,10 +80,11 @@
     {"swift":"nessieSelectSheet","reactNative":"NessieSelectSheet","compose":"NessieSelectSheet","family":"screens","page":"example-overlays","examples":["example-overlays"],"status":"proposed","use":"Presents the select sheet."},
     {"swift":"nessieConfirm","reactNative":"nessieConfirm","compose":"NessieConfirm","family":"screens","page":"example-overlays","examples":["example-overlays","example-detail"],"status":"proposed","use":"Asks before something that cannot be taken back, in the system’s dialog."},
     {"swift":"nessieActions","reactNative":"NessieActions","compose":"NessieActions","family":"screens","page":"example-overlays","examples":["example-overlays"],"status":"proposed","use":"A few ways to go on from one tap."},
+    {"swift":"NessieConversationRow","reactNative":"NessieConversationRow","compose":"NessieConversationRow","family":"conversation","page":"conversation","examples":[],"status":"proposed","use":"Opens a chat and shows its source, current state, preview, time and unread count."},
     {"swift":"NessieMessageRow","reactNative":"NessieMessageRow","compose":"NessieMessageRow","family":"conversation","page":"conversation","examples":["example-conversation"],"status":"proposed","use":"One message: who said it, when, and what."},
     {"swift":"NessieReactionChip","reactNative":"NessieReactionChip","compose":"NessieReactionChip","family":"conversation","page":"conversation","examples":[],"status":"proposed","use":"A reaction and its count."},
     {"swift":"NessieTranscriptDivider","reactNative":"NessieTranscriptDivider","compose":"NessieTranscriptDivider","family":"conversation","page":"conversation","examples":["example-conversation"],"status":"proposed","use":"A rule across a conversation: a day, or where the reader left off."},
     {"swift":"NessieReplySummary","reactNative":"NessieReplySummary","compose":"NessieReplySummary","family":"conversation","page":"conversation","examples":[],"status":"proposed","use":"The line under a message that opens its replies."},
-    {"swift":"NessieComposer","reactNative":"NessieComposer","compose":"NessieComposer","family":"conversation","page":"conversation","examples":["example-conversation"],"status":"proposed","use":"Where a conversation is written."}
+    {"swift":"NessieComposer","reactNative":"NessieComposer","compose":"NessieComposer","family":"conversation","page":"conversation","examples":["example-conversation"],"status":"proposed","use":"Write a message. The draft stays read-only while sending."}
   ]
 }

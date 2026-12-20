@@ -49,7 +49,7 @@ export const readAgentAttachmentOrigin = async (prisma: PrismaClient, attachment
   }
   if (attachment.messageId) {
     const ownMessage = await prisma.message.findFirst({ where: { id: attachment.messageId,
-      thread: { channel: { id: channelId, organizationId, ...(teamId ? channelInTeamWhere(teamId) : {}) } } },
+      thread: { channel: { id: channelId, organizationId, ...(teamId ? channelInTeamWhere(teamId, null) : {}) } } },
       select: { id: true } })
     return ownMessage ? { kind: 'message' as const, id: ownMessage.id } : null
   }

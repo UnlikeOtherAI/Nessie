@@ -134,6 +134,8 @@ export const queueWorkflowTriggerRun = async (
         dedupeKey: input.dedupeKey,
         payload: normalizedPayload,
         retry: input.retry,
+        // A workflow runs in its own threads, not a trigger's conversation.
+        runThreadId: null,
         source: input.source,
         triggerId: input.trigger.id,
       })

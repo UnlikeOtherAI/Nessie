@@ -227,6 +227,11 @@
       "title": "Dev: tiquets, sessions de programació i màquines",
       "summary": "Segueix els tiquets que desenvolupen els agents, llegeix què ha fet cada sessió de programació i decideix on s’executa la feina i quanta n’accepta cada màquina."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO i enginyeria",
+      "title": "Habilitats CTO, manuals, retrospectives i control MCP",
+      "summary": "Activa habilitats d'enginyeria, escriu manuals development.md d'equip i de projecte, revisa els senyals de salut del Resum del projecte, recorda correccions i controla-ho tot per Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Els teus propis models d’IA",
       "title": "Executar els agents amb la IA que ja tens",

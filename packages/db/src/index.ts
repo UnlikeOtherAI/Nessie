@@ -5,6 +5,7 @@ export * from './team-section-access.js'
 export { readTaskSetAttemptAdmission, recordRunAdmission, runTriggerContributorsAreCurrent, lockRunTriggerContributors, IndependentRunAdmissionError, assertRunAdmission } from './independent-run-admission.js'
 export { findTicketWorkRunLineage } from './ticket-work-run-lineage.js'
 export { runHasCurrentStartOccurrence } from './run-start-occurrence.js'
+export { discardTriggerWakes, lockDiscardedRunWakes, skipDiscardedWakes } from './discarded-trigger-wakes.js'
 export { readTaskSetAttemptOrigin } from './independent-run-admission.js'
 export { readTaskSetManualDelivery, readTaskSetRunManualDelivery } from './independent-run-admission.js'
 import { type Prisma, PrismaClient } from '@prisma/client'
@@ -88,24 +89,17 @@ export {
   resolveKnowledgeSpaceTeamId,
   resolveOrganizationHomeTeamId,
   selectedTeamIdOf, taskSetInTeamWhere,
-  splitTeamScope,
   taskInTeamWhere,
   teamContentProjectWhere,
-  type TeamScope,
+  isTeamGuest,
+  notGuestWhere,
+  teamViewerOf,
+  type TeamViewer,
 } from './team-scope.js'
-export {
-  attachGuestReach,
-  guestReachIncludesProject,
-  guestReachOf,
-  reachOf,
-  reachTeamId,
-  type GuestReach,
-  type TeamReach,
-} from './team-reach.js'
 export { CLIENTS_ATTENTION_PAUSE_REASONS } from './user-alert-clients.js'
 export { visibleUserAlertWhere } from './user-alerts.js'
-export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerVisibilityOf,
-  visibleTriggerWhere } from './trigger-visibility.js'
+export { isTriggerVisibleTo, privateTriggerOwnerOf, teamTriggerWhere, triggerSetUpBy, triggerSetUpByWhere,
+  triggerVisibilityOf, visibleTriggerWhere } from './trigger-visibility.js'
 export type { UserAlertReaderAuthority } from './user-alert-authority.js'
 export {
   withSweepLock,

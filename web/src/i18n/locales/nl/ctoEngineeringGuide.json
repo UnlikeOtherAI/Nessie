@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "Wat deze gids behandelt",
+    "text": [
+      "Geef een engineering- of CTO-agent een herhaalbare manier om ideeën uit te werken, code te schrijven, reviews met meerdere modellen te draaien, live releases te controleren en van fouten te leren — zonder jezelf elke week te herhalen.",
+      "Alles op deze pagina werkt op twee plekken: binnen Nessie op web en mobiel, en vanuit je gekoppelde AI-tools (Claude Code, Codex, ChatGPT of elke MCP-client) via <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Waar elk onderdeel staat",
+    "items": [
+      "<strong>Agent → Vaardigheden</strong>: zet de 13 ingebouwde engineering-vaardigheden aan of uit voor elke agent.",
+      "<strong>Documenten</strong> en <strong>Project → Documenten</strong>: publiceer je team- en projectspecifieke <code>development.md</code>-draaiboeken.",
+      "<strong>Dev → Modelvoorkeuren</strong>: kies standaardmodellen en inspanningsniveaus voor coding en review voor je team.",
+      "<strong>Project → Overzicht</strong>: bekijk wat jouw actie vraagt, actief codingwerk, klant- en crashdruk, herhaalde agentfouten en ontbrekende traceerbaarheidstools.",
+      "<strong>Project → Instellingen → Algemeen</strong>: schakel softwarekwaliteitscontroles voor een project in, verberg ze of herstel ze.",
+      "<strong>Jouw instellingen → Beveiliging → Nessie MCP</strong>: koppel Claude Code, Codex of ChatGPT zodat je alles hierboven vanuit je eigen workflow kunt lezen en aansturen."
+    ]
+  },
+  "lifecycle": {
+    "title": "Hoe werk van idee naar geverifieerde release gaat",
+    "text": [
+      "Een CTO-agent werkt het best via één duidelijke cyclus in plaats van meteen te gaan editen. Jij houdt de regie over productrichting, risicovolle merges en langetermijnregels; de agent verzorgt verkenning, implementatie, controles en reviewvoorbereiding."
+    ],
+    "legend": [
+      "<strong>Idee & Doorvragen</strong>: test een ruw verzoek met korte, gerichte vragen voordat iemand code schrijft.",
+      "<strong>Spec & Tickets</strong>: zet de afgesproken keuzes om in een beknopte productspecificatie en kleine, testbare tickets op het <boards>projectbord</boards>.",
+      "<strong>Bouwen & Tests</strong>: schrijf eerst falende tests, implementeer schoon op een gekoppelde <computers>Nessie Computer</computers> en draai de projectcontroles.",
+      "<strong>Teamreview</strong>: vraag een tweede model of reviewer om de diff te controleren op bugs, beveiligingslekken en gemiste randgevallen voordat jij hem ziet.",
+      "<strong>Live controle</strong>: verifieer de gedeployde build in de <projects>live-verificatieomgeving</projects> van je project zodat echte gebruikersflows slagen.",
+      "<strong>Retro & Regels</strong>: bekijk recente runs op frictie, sla blijvende regels op zodat fouten niet terugkeren en houd <code>development.md</code> actueel."
+    ]
+  },
+  "skills": {
+    "title": "Kies engineering-vaardigheden voor je agent",
+    "text": [
+      "Nessie bevat 13 ingebouwde engineering-vaardigheden. Open een agent, ga naar <strong>Vaardigheden</strong> en kies hoe elke vaardigheid laadt: <strong>Beschikbaar</strong> (de agent laadt haar wanneer een taak erom vraagt), <strong>Altijd</strong> (bij elke run geladen) of <strong>Uitgesloten</strong> (uitgeschakeld).",
+      "Zet voor een vaste CTO- of lead-engineering-agent <strong>Code review</strong> (<code>code-review</code>) en <strong>Engineering retro</strong> (<code>retro</code>) op <strong>Altijd</strong> als ze standaard actief moeten zijn, en houd de rest op <strong>Beschikbaar</strong> zodat gesprekken gefocust blijven."
+    ],
+    "headers": {
+      "skill": "Vaardigheid",
+      "stage": "Fase",
+      "useWhen": "Gebruik wanneer je wilt dat de agent"
+    },
+    "rows": [
+      [
+        "<strong>CTO-onboarding</strong><br/><code>cto-onboarding</code>",
+        "Configuratie",
+        "De repositories, borden en documenten van een project verkent, alleen de ontbrekende vragen stelt en je team- en projectdraaiboeken <code>development.md</code> opstelt of bijwerkt."
+      ],
+      [
+        "<strong>Doorvragen met documenten</strong><br/><code>grill-with-docs</code>",
+        "Planning",
+        "Je grondig interviewt om onduidelijkheden in het ontwerp weg te nemen vóór het coderen, op basis van bestaande docs en code."
+      ],
+      [
+        "<strong>Naar spec</strong><br/><code>to-spec</code>",
+        "Planning",
+        "Een afgestemd gesprek omzet in een beknopte, testbare productspecificatie met duidelijke grenzen en voorbeelden."
+      ],
+      [
+        "<strong>Naar tickets</strong><br/><code>to-tickets</code>",
+        "Planning",
+        "Een goedgekeurde spec opdeelt in kleine, zelfstandig verifieerbare vertical-slice-tickets op een projectbord."
+      ],
+      [
+        "<strong>Codebase-ontwerp</strong><br/><code>codebase-design</code>",
+        "Architectuur",
+        "Schone modulegrenzen ontwerpt en bestaande schermen en helpers hergebruikt voordat nieuwe code wordt geschreven."
+      ],
+      [
+        "<strong>Implementeren</strong><br/><code>implement</code>",
+        "Bouwen",
+        "Een afgesproken ticket end-to-end bouwt met test-driven development, echte verificatie en een nette pull request op een Nessie Computer of T3 Code."
+      ],
+      [
+        "<strong>Bugs diagnosticeren</strong><br/><code>diagnosing-bugs</code>",
+        "Debuggen",
+        "Een crash of regressie eerst reproduceert met een falende test, de oorzaak isoleert en blijvend oplost."
+      ],
+      [
+        "<strong>Code review</strong><br/><code>code-review</code>",
+        "Review",
+        "Een scherpe, kritische review uitvoert met je ingestelde reviewplaatsen, andere modelfamilies en opgeslagen regels vóór het mergen."
+      ],
+      [
+        "<strong>Engineering-retro</strong><br/><code>retro</code>",
+        "Leren",
+        "Recente run-traces, PR-feedback en opgeslagen regels analyseert om frictie weg te nemen, eerdere lessen te verifiëren en verouderde regels in te trekken."
+      ],
+      [
+        "<strong>Sentry koppelen</strong><br/><code>connect-sentry</code>",
+        "Observeerbaarheid",
+        "Je stap voor stap helpt om Sentry crashwebhooks en alleen-lezen issue-lookups direct aan een project te koppelen."
+      ],
+      [
+        "<strong>Klanten koppelen aan product</strong><br/><code>connect-clients-to-product</code>",
+        "Feedback",
+        "Klantgesprekken uit Nessie Clients koppelt aan je engineering-backlog terwijl privacygrenzen intact blijven."
+      ],
+      [
+        "<strong>Signalen koppelen</strong><br/><code>connect-signals</code>",
+        "Observeerbaarheid",
+        "Bugtracking, crashrapportage, servermonitoring, productanalyse en live verificatie koppelt om ontbrekende traceerbaarheid in Overzicht op te lossen."
+      ],
+      [
+        "<strong>Beloftebewaker</strong><br/><code>promise-keeper</code>",
+        "Kwaliteit",
+        "Meetbare beloften voor betrouwbaarheid, snelheid of kosten definieert met objectieve controles en terugkerende sweeps instelt."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Stuur elke run met team- en projectdraaiboeken",
+    "text": [
+      "In plaats van je regels in de chat te herhalen, publiceer je een kort document met de naam <code>development.md</code>. Nessie ondersteunt twee lagen die goed samenwerken:",
+      "Publiceer een <strong>teamdraaiboek</strong> in de gedeelde <documents>Documenten</documents> van je team voor standaarden die voor elke repository gelden (branchnamen, PR-gewoonten, beveiligingsregels, communicatiestijl). Publiceer een <strong>projectdraaiboek</strong> in <strong>Project → Documenten</strong> voor die specifieke codebase (testcommando’s, deploy-stappen, extra reviewregels en productbeloften)."
+    ],
+    "legend": [
+      "<strong>Teamdraaiboek</strong>: teambreed geldende engineeringstandaarden in gedeelde <strong>Documenten</strong>.",
+      "<strong>Projectdraaiboek</strong>: repository-specifieke regels, testcommando’s en releasebeloften in <strong>Project → Documenten</strong>.",
+      "<strong>Opgeslagen regels</strong>: duurzame correcties uit je reviews en retrospectives.",
+      "<strong>Teamchat</strong>: interactieve gesprekken met je CTO-agent combineren het teamdraaiboek, het projectdraaiboek en opgeslagen regels.",
+      "<strong>Ticketwerk</strong>: gerichte achtergrond-ticketsessies blijven strikt beperkt tot het eigen draaiboek en de regels van het project, zodat projecten voor gasten netjes gescheiden blijven van teamnotities.",
+      "<strong>Projectoverzicht</strong>: toont opgeslagen regels die teruggevallen zijn, zodat je ze kunt verifiëren, intrekken of omzetten in een automatische controle."
+    ],
+    "stepsTitle": "Schrijf een bruikbare development.md in vijf minuten",
+    "steps": [
+      "Open <strong>Project → Documenten</strong> (of team-<strong>Documenten</strong> voor gedeelde standaarden) en maak een document aan met de titel <code>development.md</code>.",
+      "Houd het korter dan één pagina. Verwijs naar bestaande bestanden in je repository in plaats van lange handleidingen te kopiëren.",
+      "Geef aan welke repositories bij het project horen, hoe tests en builds draaien en wat moet slagen voordat een pull request klaar is.",
+      "Noteer wanneer je extra reviews of specifieke vaardigheden wilt — bijvoorbeeld een kritische review door een tweede model bij authenticatie-, facturatie- of databasewijzigingen.",
+      "Schrijf niet-onderhandelbare beloften op (zoals privacyregels, ondersteunde platformen of ontwerpbeperkingen) en publiceer het document zodat elke sessie de goedgekeurde versie leest."
+    ],
+    "after": [
+      "Bespreek je gevoelige details in een privé-DM, dan kopieert Nessie die nooit stilzwijgend naar een gedeeld draaiboek — publiceer gedeelde standaarden rechtstreeks in <strong>Documenten</strong> of keur een concept goed wanneer een agent een wijziging voorstelt."
+    ]
+  },
+  "models": {
+    "title": "Stel standaardmodellen in voor coding en multi-model reviews",
+    "text": [
+      "Open <dev>Dev → Modelvoorkeuren</dev> om te bepalen welke modellen en inspanningsniveaus planning, implementatie, snelle fixes en onafhankelijke reviews uitvoeren op je gekoppelde computers.",
+      "Door één modelfamilie te laten coderen en een andere familie de kritische review te laten doen, vang je blinde vlekken op die één model mist. Werk voorkeuren bij zodra er nieuwe modellen beschikbaar komen — of pas ze direct aan via MCP."
+    ]
+  },
+  "learning": {
+    "title": "Onthoud fouten en controleer dat ze opgelost blijven",
+    "text": [
+      "Wanneer je een agent tijdens een code review corrigeert, of wanneer een retro een terugkerende fout blootlegt, sla die dan op als een <strong>onthouden correctie</strong> — voor één project of voor het hele team.",
+      "Elke regel houdt bij of hij in later werk ook echt standhoudt:"
+    ],
+    "items": [
+      "<strong>Actief</strong>: getoond aan je agents voordat coding- en ticketsessies beginnen.",
+      "<strong>Geverifieerd</strong>: na drie schone controles op rij wordt de regel als geverifieerd gemarkeerd zodat je weet dat de gewoonte blijft hangen.",
+      "<strong>Teruggevallen</strong>: komt dezelfde fout terug, dan komt de regel bovenaan in volgende sessies en verschijnt hij op de kaart <strong>Herhaalde agentfouten</strong> in <strong>Project → Overzicht</strong>.",
+      "<strong>Promoveren of intrekken</strong>: valt een regel twee keer terug, zet hem dan om in een vaste linterregel of automatische test en kies <strong>Intrekken</strong> om de lijst overzichtelijk te houden."
+    ],
+    "retroTitle": "Draai trace-gebaseerde retrospectives",
+    "retroText": [
+      "Vraag je CTO-agent om een engineering-retro na een sprint, epic of drukke week. In plaats van te gokken onderzoekt de agent recente geslaagde en mislukte runs in de openbare projectkanalen om te laten zien welke tools het vaakst faalden, welke runs vastliepen op dezelfde stap en of het foutpercentage daalde na je laatste opgeslagen regel."
+    ]
+  },
+  "overview": {
+    "title": "Zie problemen vroeg in Projectoverzicht",
+    "text": [
+      "Softwareprojecten tonen een rustig, ruisvrij operationeel overzicht direct in <strong>Project → Overzicht</strong>. Als alles groen is, staat er niets overbodigs. Kaarten verschijnen alleen wanneer iets om aandacht of een beslissing vraagt:"
+    ],
+    "items": [
+      "<strong>Actie vereist</strong>: gepauzeerde of kapotte automatiseringen, tickets die wachten op een offline computer en openstaande goedkeuringen.",
+      "<strong>Live engineeringpuls</strong>: actieve codingsessies met het gebruikte model, tickets die wachten op review en mislukte live-verificaties.",
+      "<strong>Klant- en productiedruk</strong>: open Sentry-crashtickets en door klanten gemelde problemen uit Clients.",
+      "<strong>Herhaalde agentfouten</strong>: teruggevallen engineeringregels met directe acties <strong>Markeer als nageleefd</strong> en <strong>Intrekken</strong> op de kaart.",
+      "<strong>Ontbrekende software-traceerbaarheid</strong>: controleert zes basisonderdelen — bugtracking, crashrapportage (zoals Sentry), servermonitoring, productanalyse of klantvraag, een live-verificatiedoel en <code>development.md</code>. Elk ontbrekend item linkt direct naar het instelscherm."
+    ],
+    "manageTitle": "Verberg controles die niet gelden",
+    "manageText": [
+      "Kies <strong>Niet nodig</strong> bij een traceerbaarheidsrij die niet bij een project past, of verberg de controles helemaal voor niet-softwareprojecten. Je kunt controles voor een nieuw project inschakelen of verborgen rijen altijd herstellen via <strong>Project → Instellingen → Algemeen</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Bestuur alles via Nessie MCP",
+    "text": [
+      "Alles in deze gids is te bekijken en aan te sturen vanuit Claude Code, Codex, ChatGPT of elke andere gekoppelde client via <mcp>Nessie MCP</mcp>. Koppel eenmalig in <strong>Jouw instellingen → Beveiliging → Nessie MCP</strong>, vink de scopes aan die je wilt delen en draai je engineeringworkflow vanuit de terminal of je assistent.",
+      "Elke MCP-aanroep respecteert je actuele teamlidmaatschap, projecttoegang en goedkeuringsregels: een concept voor <code>development.md</code> publiceren vraagt nog steeds om goedkeuring in Nessie, en teamregels of Dev-modelvoorkeuren wijzigen vereist beheerdersrechten."
+    ],
+    "headers": {
+      "area": "Wat je aanstuurt",
+      "tools": "MCP-tools",
+      "access": "Effect & scope"
+    },
+    "rows": [
+      [
+        "<strong>Agentvaardigheden</strong><br/>Bekijk de catalogus en stel Beschikbaar, Altijd of Uitgesloten per vaardigheid in",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Lezen / Schrijven<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Engineering-draaiboeken</strong><br/>Lees, schrijf en vraag publicatie aan van team- of project-<code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Lezen / Schrijven<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Dev-modelvoorkeuren</strong><br/>Lees ontdekte modellen en werk standaard coding- & reviewmodellen bij",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Lezen / Schrijven<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Status & controles in Projectoverzicht</strong><br/>Lees alle 4 signaalkaarten en traceerbaarheidstekorten, negeer/herstel controles, los teruggevallen regels op",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Lezen / Schrijven<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Onthouden engineeringregels</strong><br/>Toon, leg vast, verifieer (nageleefd of herhaald) en trek project- of teamregels in",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Lezen / Schrijven / Verwijderen<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Trace-gebaseerde retro-diagnostiek</strong><br/>Bekijk recente fout-hotspots van tools, herhaalde retry-lussen en het effect van regels voor/na",
+        "<code>nessie_retro_run_traces</code>",
+        "Lezen<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Voorbeeld: controleer en stem een project af vanuit Claude Code of Codex",
+    "recipeSteps": [
+      "Roep <code>nessie_project_list</code> aan voor je project-ID en daarna <code>nessie_project_quality_readiness_get</code> om ontbrekende traceerbaarheidstools, actieve sessies, crashes en herhaalde fouten te bekijken.",
+      "Roep <code>nessie_agent_list</code> en <code>nessie_agent_config_get</code> met <code>aspect: \"skills\"</code> aan en schakel de gewenste engineering-vaardigheden in met <code>nessie_agent_skills_set</code>.",
+      "Bekijk of wijzig je standaard review- en codingmodellen met <code>nessie_dev_model_preferences_get</code> en <code>nessie_dev_model_preferences_set</code>.",
+      "Schrijf of verfijn het <code>development.md</code> van je project met <code>nessie_doc_create</code> of <code>nessie_doc_update</code> en vraag goedkeuring aan met <code>nessie_doc_publish</code>.",
+      "Draai <code>nessie_retro_run_traces</code> om frictie in recente runs op te sporen, leg blijvende lessen vast met <code>nessie_correction_record</code> en verifieer of trek oudere regels in met <code>nessie_correction_verify</code> en <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Goed om te weten",
+    "items": [
+      "<strong>Teamgrenzen blijven altijd intact</strong>: projecten, draaiboeken, onthouden regels en retro-traces gaan nooit van het ene team naar het andere binnen een organisatie.",
+      "<strong>Privéchats blijven privé</strong>: trace-gebaseerde retrospectives kijken alleen naar openbare projectkanalen (of de ruimte waarin je al zit), nooit naar privé-DM’s of e-mailgerelateerde runs.",
+      "<strong>Menselijke goedkeuring blijft bij jou</strong>: draaiboeken publiceren, gevoelige acties goedkeuren en risicovolle wijzigingen mergen behouden altijd een duidelijke menselijke stap."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagram van een engineering-cyclus in zes stappen: 1 Idee en Doorvragen, 2 Spec en Tickets, 3 Bouwen en Tests, 4 Teamreview, 5 Live controle en 6 Retro en Regels dat terugloopt naar stap 1.",
+      "caption": "De engineering-cyclus in zes stappen van eerste idee tot geverifieerde release en retrospective-leren."
+    },
+    "playbooks": {
+      "alt": "Stroomdiagram met 1 Teamdraaiboek, 2 Projectdraaiboek en 3 Opgeslagen regels die 4 Teamchat voeden, terwijl 5 Ticketwerk beperkt blijft tot Projectdraaiboek en Opgeslagen regels, doorstromend naar 6 Projectoverzicht en terug naar Opgeslagen regels.",
+      "caption": "Hoe teamdraaiboeken, projectdraaiboeken en opgeslagen regels teamchat en gericht ticketwerk sturen."
+    },
+    "models": {
+      "alt": "Scherm Dev Modelvoorkeuren met model- en inspanningskeuzes voor coding, planning en review op verbonden computers.",
+      "caption": "Dev → Modelvoorkeuren: kies standaardmodellen en inspanningsniveaus voor coding en onafhankelijke reviews."
+    },
+    "overviewHub": {
+      "alt": "Driekolomsdiagram waarin 1 Crashes en support, 2 Reviews en sessies en 3 Herhaalde fouten samenkomen in 4 Projectoverzicht, aangestuurd vanuit zowel 5 Nessie web en mobiel als 6 Gekoppelde AI via MCP.",
+      "caption": "Live project-signalen komen samen in Projectoverzicht — en zijn leesbaar en bestuurbaar vanuit Nessie of elke gekoppelde MCP-client."
+    },
+    "overviewDesktop": {
+      "alt": "Projectoverzicht op desktop met Actie vereist, Live engineeringpuls, Klant- en productiedruk, Herhaalde agentfouten met de knoppen Markeer als nageleefd en Intrekken, en Ontbrekende software-traceerbaarheid met directe instelacties.",
+      "caption": "Project → Overzicht met actieve operationele signalen, inline foutafhandeling en ontbrekende traceerbaarheid."
+    },
+    "overviewPhone": {
+      "alt": "Projectoverzicht op een telefoonscherm met de projecttegels en de kaart Actie vereist overzichtelijk onder elkaar voor mobiele triage.",
+      "caption": "Dezelfde operationele signalen staan overzichtelijk onder elkaar op mobiel zodat je overal goedkeuringen of meldingen kunt bekijken."
+    },
+    "settingsChecks": {
+      "alt": "Tabblad Algemeen in Projectinstellingen met de schakelaar voor softwarekwaliteits- en traceerbaarheidscontroles.",
+      "caption": "Project → Instellingen → Algemeen: zet softwarekwaliteitscontroles aan of uit en herstel genegeerde rijen."
+    }
+  }
+}

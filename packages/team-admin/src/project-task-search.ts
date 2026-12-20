@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient, TaskPriority, TaskStatus } from '@prisma/client'
+import type { TeamViewer } from '@nessie/db'
 import {
   type PaginationDirection,
   type PaginationMeta,
@@ -99,9 +100,11 @@ export type SearchProjectTasksOptions = {
   boardProjectId?: string
   /** The selected team: required for run-derived ticket admission in the shared matcher. */
   teamId?: string
+  /** Who is searching: a guest of the team finds only tickets from their projects' rooms. */
+  viewer: TeamViewer
   /**
    * Admission for a run-derived ticket row `t`, composed into the keyset query
-   * before ORDER BY and take. Defaults to `searchSafeTaskRunAdmission(teamId)`;
+   * before ORDER BY and take. Defaults to `searchSafeTaskRunAdmission(teamId, viewer)`;
    * `ticketEpicLines` passes its reader's room-membership rule so a private
    * room's child tickets stay visible to a member who may read them.
    */
@@ -241,6 +244,7 @@ export const searchProjectTasks = async (
     ? await listTicketTextMatches(prisma, {
         organizationId,
         teamId: options.teamId ?? '',
+        viewer: options.viewer,
         projectIds: options.projectIds,
         includeArchived: Boolean(filters.includeArchived || managed),
       }, text, textMode)
@@ -256,7 +260,7 @@ export const searchProjectTasks = async (
   let exhausted = false
   let lastScanned: SearchAnchor | undefined
 
-  const runAdmission = options.runAdmission ?? searchSafeTaskRunAdmission(options.teamId)
+  const runAdmission = options.runAdmission ?? searchSafeTaskRunAdmission(options.teamId, options.viewer)
   while (readable.length <= limit && scanned < TICKET_SEARCH_SCAN_LIMIT) {
     const take = Math.min(limit + 1, TICKET_SEARCH_SCAN_LIMIT - scanned)
     const keys = await searchProjectTaskPage(prisma, {

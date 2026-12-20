@@ -24,7 +24,7 @@ export async function dispatchRepositoryWorkflow(db: PrismaClient, input: unknow
     || source.projectId !== trigger.scopeProjectId) return
   const { teamId, projectId } = source
   const channel = await db.channel.findFirst({ where: {
-    id: trigger.targetChannelId, projectId, AND: [channelInTeamWhere(teamId)], archivedAt: null, deletedAt: null,
+    id: trigger.targetChannelId, projectId, AND: [channelInTeamWhere(teamId, null)], archivedAt: null, deletedAt: null,
     project: { deletedAt: null, archivedAt: null },
     agentBindings: { some: { agentId: trigger.agentId, agent: { deletedAt: null } } },
   }, select: { organizationId: true } })

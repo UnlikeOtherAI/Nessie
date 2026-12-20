@@ -54,6 +54,9 @@ export const recoverLegacyCardAnswer = async (
   await prisma.$transaction(async tx => {
     await tx.$queryRaw`SELECT id FROM agent_cards WHERE id = ${answer.id}::uuid FOR UPDATE`
     await lockThreadRunSlot(tx, { agentId, threadId })
+    const live = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM agents WHERE id = ${agentId}::uuid AND deleted_at IS NULL FOR KEY SHARE SKIP LOCKED`
+    if (!live.length) return
     const [checkpoint] = await tx.$queryRaw<{ sources: unknown }[]>`
       SELECT sources FROM run_checkpoints WHERE id = ${answer.checkpointId}::uuid AND run_id = ${runId}::uuid
         AND reason = 'card_response' AND consumed_by_run_id IS NULL FOR UPDATE`

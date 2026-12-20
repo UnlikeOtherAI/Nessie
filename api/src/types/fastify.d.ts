@@ -15,6 +15,8 @@ declare module 'fastify' {
     public?: boolean
     /** Read-only shell bootstrap needed to reach billing recovery; authentication still applies. */
     billingRecovery?: boolean
+    /** This GET has a narrower reader for the person's own agent DM when Admin is closed. */
+    directRoomTriggerRead?: boolean
     /** Identity/organisation operations cannot carry selected product scope or read receipts. */
     sessionAuthority?: 'organization' | 'selected-team' | 'billing'
     /**
@@ -24,14 +26,6 @@ declare module 'fastify' {
      * it on a route that changes anything another person can see.
      */
     presenceOnly?: boolean
-    /**
-     * A project guest's session is admitted here
-     * (docs/plans/2026-12-17-project-guests). Every other authenticated route
-     * refuses a guest before its handler runs, so a route reached through
-     * organisation or team filters alone never sees one. The full list is
-     * pinned by `test/guest-route-gate.test.ts`.
-     */
-    guest?: boolean
     /**
      * This route also accepts the voice-scoped device credential.
      *
@@ -62,6 +56,8 @@ declare module 'fastify' {
 
   interface FastifyRequest {
     actorContext: AuthorizedActionContext | null
+    /** Set by the section hook. No management or other trigger audiences may be used. */
+    directRoomTriggersOnly?: true
     /** Populated by `registerGlobalAuthHook` for session-authenticated routes so handlers never re-run admission. */
     authenticatedState?: AuthenticatedRequestState | null
     /**

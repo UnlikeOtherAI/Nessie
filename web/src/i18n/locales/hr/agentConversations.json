@@ -17,6 +17,7 @@
       "U mobilnoj aplikaciji dodirnite <strong>Više</strong> na donjoj navigacijskoj traci. Gumb plus skriven je dok je izbornik otvoren.",
       "<strong>Personal Assistant</strong> u lijevom izborniku je razgovor s vašim vlastitim asistentom. Zamolite asistenta da pronađe osobu na trenutačnom popisu članova tima.",
       "Svaki agent s kojim razgovarate ima svoje razgovore pod njegovim imenom u izborniku. <strong>Novi razgovor</strong> pokreće novi.",
+      "Na vašem popisu razgovora s agentom <strong>U tijeku</strong> stoji iznad <strong>Chatovi</strong>. Tamo su razgovori u koje pišu rutine i rad na zadacima. Glavni razgovor agenta je onaj koji nosi agentovo ime.",
       "Na stranici agenta: <strong>Otvori razgovor</strong>.",
       "U kanalu upišite <strong>@</strong> i ime agenta.",
       "Da biste nazvali agenta, otvorite razgovor s njim u odabranom timu i pritisnite gumb za poziv. Za spremanje prijepisa potrebno vam je dopuštenje za pisanje u tom razgovoru.",
@@ -96,13 +97,67 @@
       "Ono što agent tamo napiše vaše je dok to ne podijelite. Nacrt ili izvješće nastalo iz vašeg razgovora čitate vi, a ne ostatak tima.",
       "E-pošta koju ondje napiše šalje se tek kad je neka osoba odobri.",
       "Odande ne koristi preglednik tima.",
-      "Raspored koji tamo napravi javlja rezultate natrag u taj razgovor.",
+      "Jednokratni podsjetnik koji ondje postavi vraća se u taj razgovor. Raspored koji se ponavlja dobiva vlastiti razgovor pod <strong>U tijeku</strong>.",
       "U privatnom kanalu ili grupnom razgovoru agent radi jednako za svakoga tko ga zamoli: koristi ono što ta osoba može čitati, uključujući ono što su drugi ondje napisali. Iznimka je istraživanje: počinje samo od onoga što je napisala sama osoba koja traži."
     ]
   },
   "handoffs": {
     "title": "Nastavite sa stručnjakom",
     "text": "Kada agent proslijedi zahtjev, ispod njegova odgovora potražite ime stručnjaka i <strong>Nastavi ondje</strong>. Otvorite tu poveznicu da biste nastavili razgovor sa stručnjakom. Ondje pošaljite sve dodatne pojedinosti koje stručnjak treba."
+  },
+  "ongoing": {
+    "title": "Novosti koje stalno stižu",
+    "intro": "Kad ste samo vi i agent, sve što se samo javlja iznova i iznova dobiva vlastiti razgovor pod <strong>U tijeku</strong>. Njegove novosti ostaju na jednom mjestu, a vaši chatovi ostaju slobodni za ono što pitate.",
+    "items": [
+      "Rutina dobiva svoj razgovor kad se postavi: raspored koji se ponavlja, interval, događaj, webhook ili okidač e-pošte koji vam piše. Svaka novost koju objavi ide ondje.",
+      "Ako pomaknete sastanak u kalendaru, zakazane provjere ostaju nepromijenjene.",
+      "Neke rutine rade kao i prije: webhook postavljen na <strong>Nepouzdan unos</strong>, događaj koji otvara nit za svaku objavu, zadatak ili drugu temu te raspored koji objavljuje samo kad njegov razgovor ima nešto novo.",
+      "Razgovor se pojavljuje pod <strong>U tijeku</strong> čim rutina prvi put nešto kaže. Pokretanje koje ništa ne objavi ne dodaje ga i ne pomiče ga prema gore.",
+      "<strong>U tijeku</strong> prikazuje pet nedavno najaktivnijih razgovora, svaki s oznakom onoga što u njega piše, a otvoreni razgovor drži na vidiku. <strong>Prikaži više</strong> prikazuje starije.",
+      "Ako ste rutinu postavili sami, razgovor nosi njezin naziv. Inače je nazvan prema vrsti novosti, na primjer <strong>Zakazane novosti</strong>; tako je i s okidačem e-pošte na bilo kojem agentu osim vašeg osobnog asistenta te s pravilom postavljenim u postavkama e-pošte poštanskog sandučića. Možete ga preimenovati.",
+      "Recite „objavi to ovdje” da bi rutina ostala u chatu u kojem ste je zatražili; taj se chat tada nalazi pod <strong>U tijeku</strong>. Ako to kažete u glavnom razgovoru agenta, rutina ostaje ondje, a glavni se razgovor ne nalazi pod <strong>U tijeku</strong>. Jednokratni podsjetnik vraća se u chat u kojem ste ga zatražili.",
+      "Tijekovi rada, praćeni CRM zapisi i obavijesti o pretplatnicima biltena rade isto: jedan razgovor za svaki tijek rada, jedan za sve praćene zapise i jedan za pretplatnike biltena.",
+      "Otvorite bilo koji razgovor s agentom osim njegova glavnog razgovora i odaberite <strong>Okidači</strong> da vidite što u njega piše. Okidače koje ste sami postavili možete čitati; na toj kartici mijenjati ih može samo vlasnik ili administrator organizacije. Da biste promijenili ili zaustavili raspored koji ste zatražili od agenta, zamolite agenta. Sve ostalo što ondje piše navedeno je pod <strong>Ovdje piše i</strong>, samo po vrsti kad to ne smijete čitati."
+    ]
+  },
+  "moveUpdates": {
+    "title": "Premještanje novosti u drugi razgovor",
+    "steps": [
+      "Otvorite razgovor u koji stižu novosti.",
+      "U izborniku zaglavlja razgovora odaberite <strong>Premjesti novosti u novi razgovor</strong>. Premješta sve što piše u taj razgovor, osim rasporeda koji piše samo kad u razgovoru ima nešto novo. Ista radnja nalazi se na kartici <strong>Okidači</strong>, uz popis onoga što ondje piše.",
+      "Nessie otvara novi razgovor. Počinje bilješkom s poveznicom na stari, a sljedeća novost stiže onamo."
+    ],
+    "notes": [
+      "Ako želite premjestiti samo jednu rutinu ili premjestiti novosti u drugi razgovor koji već imate s agentom, recite to agentu, na primjer „premjesti ponedjeljkov izvještaj u novi chat”. Novosti se ne mogu premjestiti u glavni razgovor agenta niti u nit zadatka, dokumenta, e-pošte ili SMS-a.",
+      "Radnja iz izbornika nudi se u razgovorima pod <strong>U tijeku</strong>.",
+      "Stari razgovor zadržava svoju povijest. Rad koji je već započeo završava ondje gdje je započeo.",
+      "Raspored koji objavljuje samo kad njegov vlastiti razgovor ima nešto novo ostaje gdje jest, a Nessie to kaže.",
+      "Samo vi možete premjestiti novosti u svom razgovoru s agentom i ne morate biti administrator."
+    ]
+  },
+  "ticketWork": {
+    "title": "Rad na zadacima",
+    "intro": "Kad agent radi na zadacima, dobivate jedan razgovor po projektu pod <strong>U tijeku</strong>. Svaki put kad agent počne raditi na zadatku, ondje se pojavi kartica <strong>Rad je započet</strong>, a novosti o tom radu stižu kao odgovori ispod kartice.",
+    "items": [
+      "Kartica ide vlasniku kod privatnog agenta, a osobi koja je pokrenula rad kod dijeljenog agenta, ako može otvoriti projekt. Rad koji dijeljeni agent preuzme sam ne dobiva karticu: ostaje u kanalu projekta i na zadatku.",
+      "Ispod kartice agent javlja kad je na zadatku postavio pitanje, kad je rad zapeo dok ga čovjek ne pogleda i kad rad završi ili se zaustavi. Njegovi koraci ostaju u niti rada zadatka.",
+      "Za odgovor napišite jednu poruku ispod kartice. Ako je namijenjena radu na zadatku, agent je prosljeđuje doslovno u nit rada zadatka, gdje je čitaju osobe koje tu nit mogu otvoriti. Privici se ne prenose: datoteke dodajte na zadatak.",
+      "Trebate dopuštenje za uređivanje ploče zadatka. Ako ste poslali više poruka, agent vas može zamoliti da odgovor ponovite u jednoj poruci ili da ga napišete na zadatku. Ako je rad završio ili agent ne može proslijediti vaš odgovor, napišite ga na zadatku.",
+      "Da novosti o zadatku prestanu stizati u vaš razgovor, izbrišite njegovu karticu u web-aplikaciji. Sam rad se nastavlja.",
+      "Ako zadatak prijeđe u projekt koji ne možete otvoriti, njegov se naslov više ne prikazuje. Objavljuje se samo kraj rada, kao zadatak premješten u drugi projekt.",
+      "Razgovor projekta ima karticu <strong>Zadaci</strong> s radom agenta na tom projektu. Dostupna je u web-aplikaciji; aplikacije za telefon je još nemaju.",
+      "Kad premjestite novosti projekta, rad koji je već u tijeku dobiva novu karticu u novom razgovoru uz svoju sljedeću novost."
+    ]
+  },
+  "unchanged": {
+    "title": "Što ostaje isto",
+    "items": [
+      "Ovako se slažu samo razgovori s agentom u kojima je jedna osoba. Kanali i grupni razgovori rade kao prije.",
+      "Već objavljene poruke ostaju gdje jesu.",
+      "Rutina koja već piše u jedan od vaših chatova nastavlja ondje pisati dok je ne premjestite. Taj se chat sada nalazi pod <strong>U tijeku</strong>, osim ako je to glavni razgovor agenta.",
+      "Rutina koja se ponavlja i koja je prije pisala u glavni razgovor agenta sada piše u vlastiti razgovor pod <strong>U tijeku</strong>. Ono što je već objavila ostaje gdje je bilo.",
+      "Rad na zadatku koji već ima karticu <strong>Rad je započet</strong> i dalje objavljuje novosti ispod te kartice."
+    ]
   },
   "watch": {
     "title": "Pratite rad",

@@ -108,12 +108,13 @@ const revoked = (team: AgentConnectionTeam): AgentTeamAdmission => ({
 const grantAuthorization = async (
   prisma: PrismaClient,
   input: { userId: string; organizationId: string; teamId: string; identity: UoaSessionIdentity },
+  authorize: typeof authorizeUoaRequest,
   grantDeps: AgentGrantDeps | undefined,
   touch: boolean, credentialId?: string,
 ): Promise<Awaited<ReturnType<typeof authorizeUoaRequest>>> => {
   if (!grantDeps) return { status: 'forbidden' }
   const authority = await readDelegatedCredentialAuthority(prisma, { ...input,
-    grant: { deps: grantDeps, touch } })
+    grant: { deps: grantDeps, touch } }, authorize)
   if (authority.status === 'unavailable') return { status: 'unavailable' }
   if (authority.status !== 'allowed') return { status: 'forbidden' }
   if (touch && credentialId && authority.expiresAt) {
@@ -121,7 +122,7 @@ const grantAuthorization = async (
   }
   // The renewal already admitted exactly this team (readDelegatedCredentialAuthority checks it).
   return { status: 'allowed', role: authority.role, teamRoles: authority.teamRoles,
-    externalTeamIds: [input.identity.teamId] }
+    externalTeamIds: [input.identity.teamId], ...(authority.guest ? { guest: authority.guest } : {}) }
 }
 
 export const readAgentTeamState = async (
@@ -188,7 +189,7 @@ export const admitAgentTeam = async (
       where: { id: identity.assuranceCredentialId }, select: { kind: true } }) : null
     const authorization = custody?.kind === 'agent_grant'
       ? await grantAuthorization(prisma, { userId, organizationId,
-        teamId: team.teamId, identity }, grantDeps, touch,
+        teamId: team.teamId, identity }, authorize, grantDeps, touch,
         identity.assuranceCredentialId === base.actionContext.uoaIdentity?.assuranceCredentialId
           ? credentialId : undefined)
       : await authorize(organization.externalOrgId, identity)
@@ -203,6 +204,7 @@ export const admitAgentTeam = async (
       externalOrganizationId: organization.externalOrgId,
       organizationId,
       teamId: team.teamId,
+      userId,
     }, authorization))) return revoked(team)
     roles = [authorization.role]
     uoaTeamRoles = authorization.teamRoles ?? {}

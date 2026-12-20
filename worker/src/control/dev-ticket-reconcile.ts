@@ -1,5 +1,6 @@
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
+import { lockT3PhysicalThread, lockT3WriterRows, physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { devT3Connection, DevT3Refusal, type SecretResolver } from '@nessie/mcp-manage'
 import { currentWorkspace, currentWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
@@ -36,8 +37,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         if (thread.activeRunId) await remote.client.interrupt(link.threadId,
           id + '/' + coordination.requestId + '/' + thread.activeRunId)
         else await db.$transaction(async tx => {
-          await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${writer.workId}::uuid FOR NO KEY UPDATE`
-          await tx.$queryRaw`SELECT id FROM dev_ticket_writers WHERE id = ${id}::uuid FOR UPDATE`
+          if (link.threadId) await lockT3PhysicalThread(tx, link.threadId)
+          await lockT3WriterRows(tx, [writer])
           if (await tx.devTicketCoordination.count({ where: { writerId: id, leaseUntil: { gt: new Date() } } })) return
           const unknownRun = (thread.latestRunId ?? null) !== writer.lastRunId
           const cleared = await tx.devTicketWriter.updateMany({ where: { id, releasedAt: null, withdrawnAt: null,
@@ -92,10 +93,18 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     const { thread } = await client.read(threadId, { limit: 1 }, 50)
     if (thread.projectId !== writer.intent.t3ProjectId || !link.threadId && thread.branch !== writer.branch) return
     if (!thread.archived || thread.activeRunId) {
-      const stopped = await client.interrupt(threadId, id + '/withdrawn/' + (thread.activeRunId ?? 'idle'))
-      if (stopped.status === 'interrupt_requested') return
+      const cancelled = await db.$transaction(async tx => {
+        const all = await physicalT3OrganizePolicy(tx, {
+          threadId, registrationId: link.environmentId, executorId: writer.machineId,
+        }, { lock: true, retiringWriterId: id })
+        if (all.holds.length) return false
+        const stopped = await client.interrupt(threadId, id + '/withdrawn/' + (thread.activeRunId ?? 'idle'), 5000)
+        if (stopped.status === 'interrupt_requested') return false
+        if (!thread.archived) await client.archive(threadId, 5000)
+        return true
+      }, { timeout: 12_000 })
+      if (!cancelled) return
     }
-    if (!thread.archived) await client.archive(threadId)
     const archived = await client.read(threadId, { limit: 1 }, 50)
     if (!archived.thread.archived || archived.thread.activeRunId) return
   } catch (readError) {
@@ -104,6 +113,8 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   }
   if (!await reconcilePublication(db, writer, routes, publicationHost)) return
   await db.$transaction(async tx => {
+    await lockT3PhysicalThread(tx, receipt.threadId)
+    await lockT3WriterRows(tx, [writer])
     if (!await tx.$executeRaw`UPDATE dev_ticket_writers SET released_at = now(),
         pending_turn = NULL, intent = intent - 'sealedStart',
         shutdown = ${JSON.stringify(receipt)}::jsonb, session_id = ${receipt.threadId}, pending_digest = NULL

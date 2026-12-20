@@ -113,7 +113,9 @@ test('native chat Back pops to the same-section caller only when its ledger key 
 })
 
 test('menu selections put the menu immediately behind the destination in browser history', () => {
-  assert.equal(menuSelectionHistory('/channels', '/admin', '/channels'), 'push')
+  assert.equal(menuSelectionHistory('/channels', '/admin', '/channels'), 'replace-root-then-push')
+  assert.equal(menuSelectionHistory('/channels', '/admin', '/channels', menuRootState()), 'push')
+  assert.equal(menuSelectionHistory('/comms', '/admin', '/comms'), 'push')
   assert.equal(menuSelectionHistory('/channels/c1', '/channels', '/channels'), 'replace')
   assert.equal(menuSelectionHistory('/channels/c1', '/channels/c2', '/channels'), 'replace-root-then-push')
   assert.equal(menuSelectionHistory('/admin/agents', null, '/channels'), 'replace-root-then-push')

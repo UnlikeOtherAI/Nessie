@@ -222,6 +222,11 @@
       "title": "Dev: tiket, sesi coding, dan mesin",
       "summary": "Ikuti tiket yang dikembangkan agen, baca apa yang dilakukan setiap sesi coding, dan tentukan di mana pekerjaan berjalan serta seberapa banyak yang diterima tiap mesin."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & rekayasa",
+      "title": "Keterampilan CTO, buku panduan, retrospektif, dan kontrol MCP",
+      "summary": "Aktifkan keterampilan rekayasa, tulis buku panduan development.md tim dan proyek, tinjau sinyal kesehatan Ringkasan Proyek, ingat koreksi, dan kendalikan semuanya melalui Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Model AI Anda sendiri",
       "title": "Jalankan agen dengan AI yang sudah Anda miliki",

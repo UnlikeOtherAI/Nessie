@@ -10,7 +10,7 @@ import type { ContextScope } from '@deep/agent'
 const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: string, scope: ContextScope) => {
   const locations = [{ runId, contextKey }]
   const current = await prisma.run.findFirstOrThrow({ where: { id: runId,
-    thread: { channel: channelInTeamWhere(scope.team) } }, select: {
+    thread: { channel: channelInTeamWhere(scope.team, null) } }, select: {
     continuationOfRunId: true, restartOfRunId: true, goalBudgetRootRunId: true, delegationRootRunId: true,
   } })
   if (contextKey !== 'root') return locations
@@ -21,7 +21,7 @@ const evidenceScopes = async (prisma: PrismaClient, runId: string, contextKey: s
     if (seen.has(parentId)) throw new ContextDurabilityError('Context predecessor lineage contains a cycle')
     seen.add(parentId)
     const parent = await prisma.run.findFirstOrThrow({ where: { id: parentId,
-      thread: { channel: channelInTeamWhere(scope.team) } }, select: {
+      thread: { channel: channelInTeamWhere(scope.team, null) } }, select: {
       continuationOfRunId: true, restartOfRunId: true, goalBudgetRootRunId: true, delegationRootRunId: true,
     } })
     const admitted = await readContextView(prisma, parentId)

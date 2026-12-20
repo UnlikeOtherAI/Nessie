@@ -203,7 +203,8 @@
     "todos": "Tâches",
     "triggers": "Déclencheurs",
     "automations": "Automatisations",
-    "sections": "Sections du canal"
+    "sections": "Sections du canal",
+    "tickets": "Tickets"
   },
   "decisions": {
     "title": "Décisions des agents",
@@ -1142,7 +1143,27 @@
     },
     "genericAgent": "Agent",
     "systemName": "Système",
-    "personalAssistantName": "Assistant personnel"
+    "personalAssistantName": "Assistant personnel",
+    "move": {
+      "headerAction": "Déplacer les mises à jour vers une nouvelle conversation",
+      "headerTitle": "Les mises à jour planifiées et les autres mises à jour automatiques qui arrivent ici arriveront plutôt dans une nouvelle conversation.",
+      "pending": "Déplacement des mises à jour…",
+      "failed": "Les mises à jour n’ont pas été déplacées.",
+      "unconfirmed": "Nous n’avons pas pu vérifier si les mises à jour ont été déplacées.",
+      "retry": "Réessayer",
+      "dismiss": "Fermer",
+      "nothingToMove": "Plus rien ne publie dans cette conversation.",
+      "skipWhenEmpty": "Cette planification ne publie que lorsque sa conversation a du nouveau : elle reste donc ici.",
+      "notFound": "Ces mises à jour ont déjà été déplacées, ou cette conversation n’existe plus.",
+      "requestReused": "Cette tentative ne peut pas être répétée. Choisissez à nouveau « Déplacer les mises à jour vers une nouvelle conversation » pour recommencer.",
+      "destinationGone": "La conversation où ces mises à jour avaient été déplacées a été supprimée. Déplacez-les à nouveau pour en créer une autre.",
+      "destinationRefused": "Les mises à jour ne peuvent pas être déplacées dans cette conversation. Déplacez-les plutôt vers une nouvelle conversation.",
+      "sameConversation": "Ces mises à jour arrivent déjà dans cette conversation.",
+      "keptTitle": "Certaines mises à jour n’ont pas été déplacées.",
+      "keptSkipWhenEmpty": "Reste dans l’ancienne conversation. Ne publie que lorsque cette conversation a du nouveau.",
+      "keptAlreadyThere": "Publie déjà ici.",
+      "keptBack": "Ouvrir l’ancienne conversation"
+    }
   },
   "agentInfo": {
     "close": "Fermer",
@@ -1290,6 +1311,7 @@
     "adminsReplyOnly": "Seuls les administrateurs peuvent répondre dans ce canal en lecture seule.",
     "joinToReply": "Rejoignez ce canal pour répondre.",
     "deleteAnnouncementConsequences": "La suppression de cette annonce annule les confirmations et rappels en attente. Cette action est irréversible.",
+    "deleteTicketCardConsequences": "Supprimer cette carte arrête les nouvelles de ce ticket dans votre discussion avec cet agent ; l’agent continue d’y travailler. Cette action est irréversible.",
     "cannotUndo": "Cette action est irréversible.",
     "adminAnnouncementNote": "Les annonces administratives avertissent toutes les personnes concernées par ce canal. Ces alertes sont toujours activées.",
     "requiresConfirmation": "Confirmation requise",
@@ -1503,6 +1525,5 @@
       "note": "{{agent}} lira ceci à la prochaine étape · conservé dans son raisonnement",
       "notRead": "{{agent}} n’a pas lu ceci"
     }
-  },
-  "guestAgentsNotice": "Les agents ne répondent pas encore aux invités. Les personnes de ce salon voient vos messages."
+  }
 }

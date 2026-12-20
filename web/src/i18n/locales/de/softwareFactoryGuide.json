@@ -17,7 +17,7 @@
     "title": "Wofür sie da ist",
     "text": [
       "Eine Softwarefabrik ist ein Projekt, das so eingerichtet ist, dass ein Ticket von der Idee bis zu einer geprüften Veröffentlichung gelangt, ohne dass jemand es weiterreichen muss. Ein Workflow startet die Arbeit, Coding-Sitzungen auf Ihren Computern schreiben, prüfen und testen sie, und Sie entscheiden an den Punkten, die Sie gewählt haben.",
-      "Dieser Leitfaden richtet eine solche Fabrik von Anfang an ein. Jeder Teil hat außerdem einen eigenen Leitfaden, der dort verlinkt ist, wo Sie ihn brauchen. Was die Softwarefabrik für Ihr Team leistet und ein durchgespieltes Beispiel finden Sie unter <article>Softwarefabrik</article>."
+      "Dieser Leitfaden richtet eine solche Fabrik von Anfang an ein. Jeder Teil hat außerdem einen eigenen Leitfaden, der dort verlinkt ist, wo Sie ihn brauchen. Was die Softwarefabrik für Ihr Team leistet und ein durchgespieltes Beispiel finden Sie unter <article>Softwarefabrik</article>; zu CTO-Skills, <code>development.md</code>-Playbooks, gemerkten Fehlern, Retros und vollständiger MCP-Steuerung lesen Sie <cto>CTO & Engineering</cto>."
     ]
   },
   "where": {

@@ -39,6 +39,64 @@ try {
 }
 
 const { BOARD, COL, PROJECT } = data
+const qualityMode = params.get('quality') ?? 'healthy'
+const qualityState = {
+  projectId: PROJECT,
+  isSoftwareProject: qualityMode !== 'non-software',
+  hasSoftwareSignals: qualityMode !== 'non-software',
+  hidden: qualityMode === 'non-software',
+  enabled: false,
+  canManage: true,
+  checks: [
+    { id: 'bug_tracking', status: 'connected', detectedSources: ['Nessie Board'],
+      actionHref: `/projects/${PROJECT}/settings?section=boards` },
+    { id: 'crash_reporting', status: qualityMode === 'active' ? 'missing' : 'connected',
+      detectedSources: qualityMode === 'active' ? [] : ['Sentry'], actionHref: '/admin/apps' },
+    { id: 'server_monitoring', status: qualityMode === 'active' ? 'missing' : 'connected',
+      detectedSources: qualityMode === 'active' ? [] : ['Grafana'], actionHref: '/admin/apps' },
+    { id: 'analytics_demand', status: 'connected', detectedSources: ['Clients'], actionHref: '/admin/apps' },
+    { id: 'live_verification', status: qualityMode === 'active' ? 'missing' : 'connected',
+      detectedSources: qualityMode === 'active' ? [] : ['Live verification'],
+      actionHref: `/projects/${PROJECT}/settings?section=verification` },
+    { id: 'development_playbook', status: qualityMode === 'active' ? 'missing' : 'connected',
+      detectedSources: qualityMode === 'active' ? [] : ['development.md'],
+      actionHref: `/projects/${PROJECT}/docs` },
+  ],
+  missingCount: qualityMode === 'active' ? 4 : 0,
+  needsAction: qualityMode === 'active'
+    ? [
+      { id: 'trigger:t1', kind: 'trigger_health', tone: 'stopped', title: 'Sentry crash triage',
+        detail: 'identity_unverifiable', href: '/admin/automations#trigger-t1' },
+      { id: 'waiting:w1', kind: 'waiting_machine', tone: 'attention', title: 'Fix billing webhook retries',
+        href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
+      { id: 'approval:a1', kind: 'approval', tone: 'attention', title: 'Publish release v2.4',
+        href: `/projects/${PROJECT}` },
+    ]
+    : [],
+  engineeringPulse: qualityMode === 'active'
+    ? [
+      { id: 'session:s1', kind: 'coding_session', title: 'Implement checkout idempotency',
+        state: 'working', model: 'claude-sonnet-4-6', href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
+      { id: 'verify:v1', kind: 'failed_verification', title: 'OAuth callback redirect check',
+        href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
+    ]
+    : [],
+  pressure: qualityMode === 'active'
+    ? [
+      { id: 'sentry:c1', kind: 'sentry_crash', title: 'TypeError in invoice PDF generator',
+        priority: 'urgent', href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
+      { id: 'customer:u1', kind: 'customer_ticket', title: 'Export CSV missing VAT column',
+        priority: 'high', href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
+    ]
+    : [],
+  regressedCorrections: qualityMode === 'active'
+    ? [
+      { id: 'corr-1', rule: 'Run pnpm lint:component-partitions before pushing worker test files',
+        recurrenceCount: 2, checkedCount: 3, cleanStreak: 0, lastNotes: 'Missed on last worker test PR',
+        href: `/projects/${PROJECT}/docs` },
+    ]
+    : [],
+}
 const boardTasks = () => ({ epics: data.epics, tasks: data.tasks, truncated: false })
 const taskDetail = (id: string) => {
   const found = data.tasks.find((task) => task.id === id)
@@ -98,6 +156,7 @@ const routes: [RegExp, (match: RegExpExecArray) => unknown][] = [
   [/^\/api\/v1\/knowledge\/spaces$/, () => []],
   [/^\/api\/v1\/integrations\/dashboards/, () => []],
   [/^\/api\/v1\/tasks\/projects\/[^/]+\/dashboards$/, () => []],
+  [/^\/api\/v1\/tasks\/projects\/[^/]+\/quality-readiness$/, () => structuredClone(qualityState)],
 ]
 
 const get = async (path: string) => {
@@ -109,7 +168,47 @@ const get = async (path: string) => {
   console.warn('[projects-docs] unknown GET', path)
   return []
 }
-const write = async (_path: string, body?: unknown) => ({ ok: true, ...(body as object | undefined) })
+const write = async (path: string, body?: unknown) => {
+  if (/^\/api\/v1\/tasks\/projects\/[^/]+\/quality-readiness$/.test(path) && body && typeof body === 'object') {
+    const patch = body as {
+      hidden?: boolean
+      enabled?: boolean
+      dismissCheckId?: string
+      restoreCheckId?: string
+    }
+    if (patch.hidden !== undefined) {
+      qualityState.hidden = patch.hidden
+      qualityState.isSoftwareProject = !patch.hidden && (qualityState.enabled || qualityState.hasSoftwareSignals)
+    }
+    if (patch.enabled !== undefined) {
+      qualityState.enabled = patch.enabled
+      if (patch.enabled) {
+        qualityState.hidden = false
+        qualityState.isSoftwareProject = true
+      }
+    }
+    if (patch.dismissCheckId) {
+      for (const item of qualityState.checks) {
+        if (item.id === patch.dismissCheckId && item.status === 'missing') item.status = 'dismissed'
+      }
+    }
+    if (patch.restoreCheckId) {
+      for (const item of qualityState.checks) {
+        if (item.id === patch.restoreCheckId && item.status === 'dismissed') item.status = 'missing'
+      }
+    }
+    qualityState.missingCount = qualityState.isSoftwareProject
+      ? qualityState.checks.filter((item) => item.status === 'missing').length
+      : 0
+    return structuredClone(qualityState)
+  }
+  const corrMatch = /^\/api\/v1\/tasks\/projects\/[^/]+\/corrections\/([^/]+)$/.exec(path)
+  if (corrMatch) {
+    qualityState.regressedCorrections = qualityState.regressedCorrections.filter((item) => item.id !== corrMatch[1])
+    return structuredClone(qualityState)
+  }
+  return { ok: true, ...(body as object | undefined) }
+}
 const client = {
   delete: write,
   get,

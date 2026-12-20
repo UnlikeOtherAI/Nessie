@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "Kaj zajema ta vodnik",
+    "text": [
+      "Dajte razvojnemu ali CTO agentu ponovljiv način za oblikovanje idej, pisanje kode, izvajanje pregledov z več modeli, preverjanje objavljenih različic in učenje iz napak — ne da bi se morali vsak teden ponavljati.",
+      "Vse na tej strani deluje na dveh mestih: v Nessie na spletu in mobilnih napravah ter iz vaših povezanih orodij AI (Claude Code, Codex, ChatGPT ali kateri koli odjemalec MCP) prek <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Kje se nahaja posamezen del",
+    "items": [
+      "<strong>Agent → Veščine</strong>: vklopite ali izklopite 13 vgrajenih razvojnih veščin za katerega koli agenta.",
+      "<strong>Dokumenti</strong> in <strong>Projekt → Dokumenti</strong>: objavite ekipne in projektne priročnike <code>development.md</code>.",
+      "<strong>Razvoj → Nastavitve modelov</strong>: izberite privzete modele za kodiranje in preglede ter ravni truda za svojo ekipo.",
+      "<strong>Projekt → Pregled</strong>: spremljajte, kaj zahteva vaše ukrepanje, aktivno razvojno delo, pritisk strank in sesutij, ponavljajoče se napake agentov ter manjkajoča orodja za sledljivost.",
+      "<strong>Projekt → Nastavitve → Splošno</strong>: vklopite, skrijte ali obnovite preverjanja kakovosti programske opreme za projekt.",
+      "<strong>Vaše nastavitve → Varnost → Nessie MCP</strong>: povežite Claude Code, Codex ali ChatGPT, da lahko vse zgoraj navedeno berete in upravljate iz svojega delovnega toka."
+    ]
+  },
+  "lifecycle": {
+    "title": "Kako delo poteka od ideje do preverjene izdaje",
+    "text": [
+      "CTO agent deluje najbolje, ko sledi eni jasni zanki, namesto da takoj začne spreminjati kodo. Vi vodite smer izdelka, tvegana združevanja in dolgoročna pravila; agent pa opravlja raziskovanje, izvedbo, preverjanja in pripravo pregleda."
+    ],
+    "legend": [
+      "<strong>Ideja in preverjanje</strong>: preizkusite grobo zahtevo s kratkimi, usmerjenimi vprašanji, preden kdo napiše kodo.",
+      "<strong>Specifikacija in naloge</strong>: pretvorite dogovorjene odločitve v jedrnato specifikacijo izdelka in majhne, preverljive naloge na <boards>projektni tabli</boards>.",
+      "<strong>Izvedba in testi</strong>: najprej napišite neuspešne teste, čisto izvedite spremembo na povezanem <computers>Nessie Computer</computers> in zaženite projektna preverjanja.",
+      "<strong>Ekipni pregled</strong>: prosite drugi model ali pregledovalca, naj preveri diff glede napak, varnostnih vrzeli in manjkajočih robnih primerov, preden ga vidite vi.",
+      "<strong>Preverjanje v živo</strong>: preverite nameščeno različico v <projects>okolju za preverjanje v živo</projects> projekta, da resnični uporabniški tokovi delujejo.",
+      "<strong>Retrospektiva in pravila</strong>: preglejte nedavne zagone glede trenj, shranite trajna pravila, da se napake ne ponavljajo, in posodabljajte <code>development.md</code>."
+    ]
+  },
+  "skills": {
+    "title": "Izberite razvojne veščine za svojega agenta",
+    "text": [
+      "Nessie vključuje 13 vgrajenih razvojnih veščin. Odprite agenta, pojdite na <strong>Veščine</strong> in izberite, kako se posamezna veščina naloži: <strong>Na voljo</strong> (agent jo naloži, ko jo naloga zahteva), <strong>Vedno</strong> (naložena pri vsakem zagonu) ali <strong>Izključeno</strong> (izklopljena).",
+      "Za namenskega CTO ali vodilnega razvojnega agenta nastavite <strong>Pregled kode</strong> (<code>code-review</code>) in <strong>Razvojna retrospektiva</strong> (<code>retro</code>) na <strong>Vedno</strong>, če želite, da sta privzeto aktivni, preostale pa pustite na <strong>Na voljo</strong>, da pogovori ostanejo osredotočeni."
+    ],
+    "headers": {
+      "skill": "Veščina",
+      "stage": "Faza",
+      "useWhen": "Uporabite, ko želite, da agent"
+    },
+    "rows": [
+      [
+        "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
+        "Nastavitev",
+        "Razišče repozitorije, table in dokumente projekta, zastavi le manjkajoča vprašanja ter pripravi ali posodobi ekipni in projektni priročnik <code>development.md</code>."
+      ],
+      [
+        "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
+        "Načrtovanje",
+        "Vas temeljito izpraša, da odpravi nejasnosti v zasnovi pred kodiranjem na podlagi vaših obstoječih dokumentov in kode."
+      ],
+      [
+        "<strong>To spec</strong><br/><code>to-spec</code>",
+        "Načrtovanje",
+        "Pretvori usklajeno razpravo v jedrnato, preverljivo specifikacijo izdelka z jasnimi mejami in primeri."
+      ],
+      [
+        "<strong>To tickets</strong><br/><code>to-tickets</code>",
+        "Načrtovanje",
+        "Razdeli odobreno specifikacijo v majhne, neodvisno preverljive naloge (vertikalne rezine) na projektni tabli."
+      ],
+      [
+        "<strong>Codebase design</strong><br/><code>codebase-design</code>",
+        "Arhitektura",
+        "Zasnuje čiste meje modulov in ponovno uporabi obstoječe zaslone in pomočnike pred pisanjem nove kode."
+      ],
+      [
+        "<strong>Implement</strong><br/><code>implement</code>",
+        "Izvedba",
+        "Izvede dogovorjeno nalogo od začetka do konca z razvojem, vodenim s testi, resničnim preverjanjem in čistim pull requestom na Nessie Computer ali T3 Code."
+      ],
+      [
+        "<strong>Diagnosing bugs</strong><br/><code>diagnosing-bugs</code>",
+        "Odpravljanje napak",
+        "Najprej ponovi sesutje ali regresijo z neuspešnim testom, poišče osnovni vzrok in ga trajno odpravi."
+      ],
+      [
+        "<strong>Code review</strong><br/><code>code-review</code>",
+        "Pregled",
+        "Izvede strog pregled z veliko vrednostjo s pomočjo nastavljenih pregledovalcev, modelov druge družine in shranjenih pravil pred združitvijo."
+      ],
+      [
+        "<strong>Engineering retro</strong><br/><code>retro</code>",
+        "Učenje",
+        "Pregleda sledi nedavnih zagonov, povratne informacije pri PR in shranjena pravila, da odpravi trenja, preveri pretekle lekcije in upokoji zastarela pravila."
+      ],
+      [
+        "<strong>Connect Sentry</strong><br/><code>connect-sentry</code>",
+        "Opazovanje",
+        "Vas vodi skozi povezovanje webhookov za sesutja Sentry in vpogledov v težave samo za branje neposredno v projekt."
+      ],
+      [
+        "<strong>Connect Clients to product</strong><br/><code>connect-clients-to-product</code>",
+        "Povratne informacije",
+        "Poveže pogovore s strankami iz Nessie Clients v razvojni zaostanek ob ohranjanju meja zasebnosti strank."
+      ],
+      [
+        "<strong>Connect signals</strong><br/><code>connect-signals</code>",
+        "Opazovanje",
+        "Poveže sledenje napakam, poročanje o sesutjih, nadzor strežnikov, analitiko izdelka in preverjanje v živo za odpravo vrzeli sledljivosti v Pregledu."
+      ],
+      [
+        "<strong>Promise keeper</strong><br/><code>promise-keeper</code>",
+        "Kakovost",
+        "Opredeli merljive obljube zanesljivosti, hitrosti ali stroškov z objektivnimi preverjanji in poveže ponavljajoče se preglede za njihovo izpolnjevanje."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Usmerjajte vsak zagon z ekipnimi in projektnimi priročniki",
+    "text": [
+      "Namesto ponavljanja pravil v klepetu objavite kratek dokument z imenom <code>development.md</code>. Nessie podpira dve plasti, ki lepo delujeta skupaj:",
+      "Objavite <strong>ekipni priročnik</strong> v skupnih ekipnih <documents>Dokumentih</documents> za standarde, ki veljajo za vse repozitorije (poimenovanje vej, navade pri PR, varnostna pravila, slog komunikacije). Objavite <strong>projektni priročnik</strong> v <strong>Projekt → Dokumenti</strong> za določeno kodo (ukazi za teste, koraki namestitve, dodatna pravila pregleda in obljube izdelka)."
+    ],
+    "legend": [
+      "<strong>Ekipni priročnik</strong>: razvojni standardi celotne ekipe v skupnih <strong>Dokumentih</strong>.",
+      "<strong>Projektni priročnik</strong>: pravila posameznega repozitorija, ukazi za teste in obljube izdaj v <strong>Projekt → Dokumenti</strong>.",
+      "<strong>Shranjena pravila</strong>: trajni popravki, zabeleženi iz vaših pregledov in retrospektiv.",
+      "<strong>Ekipni klepet</strong>: interaktivni pogovori z vašim CTO agentom združujejo ekipni priročnik, projektni priročnik in shranjena pravila.",
+      "<strong>Delo na nalogah</strong>: osredotočene seje nalog v ozadju ostajajo strogo omejene na priročnik in pravila projekta, tako da projekti, dostopni gostom, ostanejo čisto ločeni od ekipnih zapiskov.",
+      "<strong>Pregled projekta</strong>: pokaže vsako shranjeno pravilo, ki se je ponovilo, da ga lahko preverite, upokojite ali spremenite v samodejno preverjanje."
+    ],
+    "stepsTitle": "Napišite uporaben development.md v petih minutah",
+    "steps": [
+      "Odprite <strong>Projekt → Dokumenti</strong> (ali ekipne <strong>Dokumente</strong> za skupne standarde) in ustvarite dokument z imenom <code>development.md</code>.",
+      "Naj bo krajši od ene strani. Raje pokažite na obstoječe datoteke v repozitoriju, namesto da kopirate dolge priročnike.",
+      "Navedite, kateri repozitoriji pripadajo projektu, kako se izvajajo testi in gradnje ter kaj mora uspeti, preden je pull request pripravljen.",
+      "Zapišite, kdaj želite dodatne preglede ali določene veščine — na primer obvezen pregled z drugim modelom pri spremembah avtentikacije, obračunavanja ali baze podatkov.",
+      "Zapišite neomajne obljube (kot so pravila zasebnosti, podprte platforme ali omejitve oblikovanja), nato pa dokument objavite, da vsaka seja prebere odobreno različico."
+    ],
+    "after": [
+      "Če o občutljivih podrobnostih govorite v zasebnem neposrednem sporočilu, jih Nessie nikoli tiho ne kopira v skupni priročnik — skupne standarde objavite neposredno v <strong>Dokumentih</strong> ali odobrite osnutek, ko agent predlaga posodobitev."
+    ]
+  },
+  "models": {
+    "title": "Nastavite privzete modele za kodiranje in preglede z več modeli",
+    "text": [
+      "Odprite <dev>Razvoj → Nastavitve modelov</dev>, da določite, kateri modeli in ravni truda obravnavajo načrtovanje, izvedbo, hitre popravke in neodvisne preglede na vaših povezanih računalnikih.",
+      "Kombiniranje ene družine modelov za pisanje kode z drugo družino modelov za kritični pregled odkrije slepe točke, ki jih en sam model spregleda. Nastavitve posodobite, ko se na računalnikih pojavijo novi modeli — ali jih prilagodite neposredno prek MCP."
+    ]
+  },
+  "learning": {
+    "title": "Zapomnite si napake in preverite, ali ostanejo odpravljene",
+    "text": [
+      "Ko med pregledom kode popravite agenta ali ko razvojna retrospektiva odkrije ponavljajočo se napako, jo shranite kot <strong>zapomnjen popravek</strong> — omejen bodisi na en projekt bodisi na celotno ekipo.",
+      "Vsako pravilo spremlja, ali dejansko drži tudi pri poznejšem delu:"
+    ],
+    "items": [
+      "<strong>Aktivno</strong>: prikazano vašim agentom pred začetkom sej kodiranja in dela na nalogah.",
+      "<strong>Preverjeno</strong>: po treh zaporednih čistih preverjanjih je pravilo označeno kot preverjeno, da veste, da se je navada utrdila.",
+      "<strong>Ponovilo se je</strong>: če se ista napaka vrne, se pravilo premakne na vrh prihodnjih sej in se pojavi na kartici <strong>Ponavljajoče se napake agentov</strong> v <strong>Projekt → Pregled</strong>.",
+      "<strong>Povišajte ali upokojite</strong>: ko se pravilo dvakrat ponovi, ga spremenite v trajno pravilo linterja ali samodejni test, nato pa izberite <strong>Upokoji</strong>, da seznam pravil agenta ostane kratek."
+    ],
+    "retroTitle": "Izvajajte retrospektive na podlagi sledi zagonov",
+    "retroText": [
+      "Prosite svojega CTO agenta, naj po sprintu, epiku ali napornem tednu izvede razvojno retrospektivo. Namesto ugibanja po spominu agent pregleda nedavne uspešne in neuspešne zagone v javnih kanalih projekta, da izpostavi, katera orodja so najpogosteje odpovedala, kateri zagoni so obstali v ponavljanju istega pokvarjenega koraka in ali se je stopnja napak po vašem zadnjem shranjenem pravilu zmanjšala."
+    ]
+  },
+  "overview": {
+    "title": "Zgodaj opazite težave na Pregledu projekta",
+    "text": [
+      "Programski projekti na strani <strong>Projekt → Pregled</strong> prikazujejo miren pregled delovanja brez šuma. Ko je vse zeleno, zaslona ne obremenjuje nič odvečnega. Kartice se pojavijo le, ko nekaj potrebuje vašo pozornost ali odločitev:"
+    ],
+    "items": [
+      "<strong>Zahteva vaše ukrepanje</strong>: zaustavljene ali pokvarjene avtomatizacije, naloge, ki čakajo na računalnik brez povezave, in čakajoče odobritve.",
+      "<strong>Utrip razvoja v živo</strong>: aktivne seje kodiranja z uporabljenim modelom, naloge v čakanju na pregled in neuspešna preverjanja v živo.",
+      "<strong>Pritisk strank in produkcije</strong>: odprte naloge sesutij iz Sentry in težave, ki so jih prijavile stranke in so povezane iz Clients.",
+      "<strong>Ponavljajoče se napake agentov</strong>: pravila, ki so se ponovila, z dejanji <strong>Označi kot upoštevano</strong> in <strong>Upokoji</strong> z enim klikom neposredno na kartici.",
+      "<strong>Vrzeli pri sledljivosti programske opreme</strong>: preverja šest osnov — sledenje napakam, poročanje o sesutjih (npr. Sentry), nadzor strežnikov, analitiko izdelka ali povratne informacije strank, cilj preverjanja v živo in <code>development.md</code>. Vsaka manjkajoča postavka vodi neposredno do zaslona, kjer jo povežete."
+    ],
+    "manageTitle": "Utišajte preverjanja, ki ne veljajo",
+    "manageText": [
+      "Izberite <strong>Ni potrebno</strong> pri kateri koli vrstici sledljivosti, ki ne ustreza projektu, ali pri neprogramskih projektih preverjanja popolnoma skrijte. Preverjanja za nov projekt lahko vklopite ali skrite vrstice obnovite kadar koli v <strong>Projekt → Nastavitve → Splošno</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Upravljajte vse prek Nessie MCP",
+    "text": [
+      "Vse v tem vodniku lahko pregledujete in upravljate iz Claude Code, Codex, ChatGPT ali katerega koli drugega povezanega odjemalca prek <mcp>Nessie MCP</mcp>. Povežite se enkrat v <strong>Vaše nastavitve → Varnost → Nessie MCP</strong>, označite obsege, ki jih želite posoditi, in vodite razvojni tok iz terminala ali svojega pomočnika.",
+      "Vsak klic MCP spoštuje vaše trenutno članstvo v ekipi, dostop do projektov in pravila odobravanja: objava osnutka <code>development.md</code> še vedno zahteva vašo odobritev v Nessie, spreminjanje ekipnih pravil ali nastavitev modelov v Razvoju pa zahteva skrbniške pravice."
+    ],
+    "headers": {
+      "area": "Kaj upravljate",
+      "tools": "Orodja MCP",
+      "access": "Učinek in obseg"
+    },
+    "rows": [
+      [
+        "<strong>Veščine agenta</strong><br/>Brskajte po katalogu in nastavite Na voljo, Vedno ali Izključeno za vsako veščino",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Branje / Pisanje<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Razvojni priročniki</strong><br/>Berite, pripravljajte osnutke in zahtevajte objavo ekipnega ali projektnega <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Branje / Pisanje<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Nastavitve modelov v Razvoju</strong><br/>Berite odkrite modele in posodobite privzete modele za kodiranje in preglede",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Branje / Pisanje<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Zdravje in preverjanja Pregleda projekta</strong><br/>Berite vse 4 kartice delovnih signalov, vrzeli sledljivosti, skrijte/obnovite preverjanja in razrešite ponavljajoče se napake",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Branje / Pisanje<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Zapomnjena razvojna pravila</strong><br/>Navedite, zabeležite, preverite (upoštevano ali ponovljeno) in upokojite projektna ali ekipna pravila",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Branje / Pisanje / Brisanje<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnostika retrospektiv iz sledi zagonov</strong><br/>Preglejte žarišča napak orodij, ponavljajoče se zanke poskusov in učinek pravil pred in po",
+        "<code>nessie_retro_run_traces</code>",
+        "Branje<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Primer: pregled in prilagoditev projekta iz Claude Code ali Codex",
+    "recipeSteps": [
+      "Pokličite <code>nessie_project_list</code>, da dobite ID projekta, nato pokličite <code>nessie_project_quality_readiness_get</code> za pregled manjkajočih orodij za sledljivost, aktivnih sej, sesutij in ponavljajočih se napak.",
+      "Pokličite <code>nessie_agent_list</code> in <code>nessie_agent_config_get</code> z <code>aspect: \"skills\"</code>, nato z <code>nessie_agent_skills_set</code> vklopite želene razvojne veščine.",
+      "Preglejte ali posodobite privzete modele za preglede in kodiranje z <code>nessie_dev_model_preferences_get</code> in <code>nessie_dev_model_preferences_set</code>.",
+      "Pripravite ali izboljšajte projektni <code>development.md</code> prek <code>nessie_doc_create</code> ali <code>nessie_doc_update</code>, nato zahtevajte odobritev z <code>nessie_doc_publish</code>.",
+      "Zaženite <code>nessie_retro_run_traces</code>, da najdete trenja v nedavnih zagonih, zabeležite trajne lekcije z <code>nessie_correction_record</code> ter preverite ali upokojite starejša pravila z <code>nessie_correction_verify</code> in <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Dobro je vedeti",
+    "items": [
+      "<strong>Meje ekip vedno veljajo</strong>: projekti, priročniki, zapomnjena pravila in sledi retrospektiv nikoli ne preidejo iz ene ekipe v drugo znotraj organizacije.",
+      "<strong>Zasebni klepeti ostanejo zasebni</strong>: retrospektive na podlagi sledi zagonov gledajo le javne projektne kanale (ali sobo, v kateri že ste), nikoli zasebnih neposrednih sporočil ali zagonov, povezanih z e-pošto.",
+      "<strong>Človeška potrditev ostane vaša</strong>: objava priročnikov, odobritev občutljivih dejanj in združevanje tveganih sprememb vedno ohranijo jasen človeški korak."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagram šeststopenjske razvojne zanke: 1 Ideja in preverjanje, 2 Specifikacija in naloge, 3 Izvedba in testi, 4 Ekipni pregled, 5 Preverjanje v živo in 6 Retrospektiva in pravila nazaj na korak 1.",
+      "caption": "Šeststopenjska razvojna zanka od prve ideje do preverjene izdaje in učenja iz retrospektive."
+    },
+    "playbooks": {
+      "alt": "Diagram toka, ki prikazuje, kako 1 Ekipni priročnik, 2 Projektni priročnik in 3 Shranjena pravila napajajo 4 Ekipni klepet, medtem ko 5 Delo na nalogah ostaja omejeno na Projektni priročnik in Shranjena pravila ter teče v 6 Pregled projekta in nazaj k Shranjenim pravilom.",
+      "caption": "Kako ekipni priročniki, projektni priročniki in shranjena pravila usmerjajo ekipni klepet in osredotočeno delo na nalogah."
+    },
+    "models": {
+      "alt": "Zaslon Nastavitve modelov v Razvoju z izbiro modelov in ravni truda za kodiranje, načrtovanje in preglede na povezanih računalnikih.",
+      "caption": "Razvoj → Nastavitve modelov: izberite privzete modele in ravni truda za kodiranje ter neodvisne preglede."
+    },
+    "overviewHub": {
+      "alt": "Tristolpčni diagram, ki prikazuje 1 Sesutja in podpora, 2 Pregledi in seje ter 3 Ponavljajoče se napake, ki tečejo v 4 Pregled projekta, upravljan prek 5 Nessie na spletu in mobilnih napravah ter 6 Povezanega AI prek MCP.",
+      "caption": "Živi signali projekta se zberejo v Pregledu projekta — berete ali upravljate pa jih lahko iz Nessie ali katerega koli povezanega odjemalca MCP."
+    },
+    "overviewDesktop": {
+      "alt": "Pregled projekta na namizju s karticami Zahteva vaše ukrepanje, Utrip razvoja v živo, Pritisk strank in produkcije, Ponavljajoče se napake agentov z gumboma Označi kot upoštevano in Upokoji ter Vrzeli pri sledljivosti programske opreme z neposrednimi povezavami.",
+      "caption": "Projekt → Pregled z aktivnimi delovnimi signali, takojšnjim razreševanjem napak in vrzelmi sledljivosti."
+    },
+    "overviewPhone": {
+      "alt": "Pregled projekta na zaslonu telefona, ki pregledno zloži ploščice projekta in kartico Zahteva vaše ukrepanje za mobilno triažo.",
+      "caption": "Isti delovni signali se lepo zložijo tudi na telefonu, da lahko odobritve in opozorila pregledujete kjerkoli."
+    },
+    "settingsChecks": {
+      "alt": "Zavihek Splošno v Nastavitvah projekta s stikalom Preverjanja kakovosti in sledljivosti programske opreme.",
+      "caption": "Projekt → Nastavitve → Splošno: vklopite ali izklopite preverjanja kakovosti programske opreme in obnovite skrite vrstice."
+    }
+  }
+}

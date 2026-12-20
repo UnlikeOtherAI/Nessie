@@ -64,7 +64,7 @@ const resolveContext = async (
   if (input.runId) {
     const run = await prisma.run.findFirst({
       where: { id: input.runId, agentId: input.agentId,
-        thread: { channel: { organizationId, AND: [channelInTeamWhere(teamId)] } } },
+        thread: { channel: { organizationId, AND: [channelInTeamWhere(teamId, actorUserId)] } } },
       select: {
         id: true,
         triggerMessage: { select: { userId: true } },
@@ -90,7 +90,8 @@ const resolveContext = async (
   }
 
   if (input.projectId && !await prisma.project.findFirst({
-    where: { id: input.projectId, organizationId, AND: [projectInTeamWhere(teamId)] }, select: { id: true },
+    where: { id: input.projectId, organizationId, AND: [projectInTeamWhere(teamId, actorUserId)] },
+      select: { id: true },
   })) {
     throw new ExecutorError(EXECUTOR_ERROR_CODES.SCOPE_ENTITLEMENT_DENIED,
       'The requested executor availability target is not available.')
@@ -159,6 +160,7 @@ export const resolveExecutorAvailabilityCandidates = async (
   const executors = await prisma.executor.findMany({
     where: {
       organizationId,
+      ...(canonical?.guest ? { scopeKind: { not: 'organization' as const } } : {}),
       AND: [await executorInSelectedTeamWhere(prisma, actorContext.tenant)],
       ...(input.executorId ? { id: input.executorId } : {}),
       OR: [

@@ -11,7 +11,7 @@ import { workflowSignalTarget, commitWorkflowSignal, type WorkflowSignal } from 
 import { prepareWorkflowSignal } from './workflow-ticket-events.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { lockSentryDeliveryLease } from './sentry-delivery-lease.js'
-import { lockTriggerFireScope } from './trigger-fire-commit.js'
+import { lockLiveTriggerAgent, lockTriggerFireScope } from './trigger-fire-commit.js'
 import { assertTriggerRunAdmission } from './trigger-run-admission.js'
 import { TriggerLaunchOriginError } from './trigger-origin.js'
 import { normalizePayload, queueTriggerRun, type RetryContext, type TriggerRunTarget } from './trigger-run.js'
@@ -43,6 +43,7 @@ export const dispatchSentryWebhook = async (
     || !leaseUntil || receipt.nextRetryAt?.getTime() !== leaseUntil.getTime())) return
 
   const admitReceipt = async (tx: Prisma.TransactionClient): Promise<boolean> => {
+    if (!await lockLiveTriggerAgent(tx, trigger.agentId)) return false
     await lockTriggerLaunchRevision(tx, trigger.id, trigger.launchRevision)
     if (retryId) return lockSentryDeliveryLease(tx, { ...scope, id: retryId, leaseUntil })
     return !await tx.agentTriggerDelivery.findUnique({ where: receiptKey, select: { id: true } })

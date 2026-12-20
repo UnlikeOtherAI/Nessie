@@ -267,6 +267,11 @@
     ],
     "rules": "Les preferències són estrictament d’àmbit d’equip. Qualsevol membre pot llegir la taula; només qui gestiona l’equip pot editar-la. Els textos escrits per l’equip s’enmarquen amb accents oberts i es tracten com a dades, mai com a instruccions ni anul·lacions de permisos."
   },
+  "organize": {
+    "title": "Organitza les sessions de T3 Code",
+    "text": "A Dev → Work → Totes les sessions de programació, obre ⋯ per fixar, ajornar, donar per acabada o arxivar una sessió. Els grups poden reunir sessions de diversos ordinadors. Restaura una sessió des de l’arxiu. També hi ha el menú a la sessió, al tiquet i al registre. La sessió principal es manté oberta mentre el tiquet està en curs o en revisió.",
+    "availability": "El menú del tiquet i del registre permet tancar, reobrir, agrupar, arxivar i restaurar la sessió. Activa Thread Groups a T3 Code, a Configuració → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Obre <strong>Dev → DeepTest</strong> per llegir un informe d’exemple i provar la verificació de la identitat i l’acord amb dades de mostra.",

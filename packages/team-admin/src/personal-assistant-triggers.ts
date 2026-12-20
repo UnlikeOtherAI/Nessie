@@ -50,8 +50,8 @@ export const personalAssistantTriggerAuthorWhere = (
 ): Prisma.AgentTriggerWhereInput => ({
   config: { path: ['createdByUserId'], equals: userId },
   OR: [
-    { targetChannel: { is: channelInTeamWhere(teamId) } },
-    { targetThread: { is: { channel: channelInTeamWhere(teamId) } } },
+    { targetChannel: { is: channelInTeamWhere(teamId, userId) } },
+    { targetThread: { is: { channel: channelInTeamWhere(teamId, userId) } } },
   ],
 })
 
@@ -105,7 +105,16 @@ export type AgentTriggerHolder = (
    * (docs/standards/trigger-visibility.md). Left out or null it is nobody's:
    * a token, an agent, or a caller that forgot reads the team's alone.
    */
-  | { authorUserId: null; viewerUserId?: string | null; teamId?: string }
+  | {
+    authorUserId: null; viewerUserId?: string | null; teamId?: string
+    /**
+     * Narrows to what a person who is not an owner or admin reads of the
+     * agent in their own DM with it: the triggers they set up that post into
+     * that DM, as `ownDirectRoomTriggerHolder` (api) builds it. Others'
+     * sources reach them by kind only, through the conversation's sources list.
+     */
+    ownDirectRoom?: Prisma.AgentTriggerWhereInput
+  }
   /** The PA arm: the author, in the team whose PA conversation the triggers post into. */
   | { authorUserId: string; teamId: string }
 ) & { mailboxRules?: Prisma.AgentTriggerWhereInput }
@@ -155,7 +164,11 @@ export const personalAssistantTriggerCreateRefusal = async (
     : { code: 'TRIGGER_TARGET_INVALID', field: 'targetChannelId', message: PERSONAL_ASSISTANT_TRIGGER_TARGET_REFUSAL }
 }
 
-/** One trigger on an agent, through the same holder rule as its agent's list. */
+/**
+ * One trigger on an agent, through the same holder rule as its agent's list.
+ * Whose a mail rule is comes before the email authority: with that down, only
+ * somebody whose rule it may be hears so, and to anyone else it is absent.
+ */
 export const isAgentTriggerAccessibleToActor = async (
   prisma: PrismaClient,
   actorContext: AuthorizedActionContext,
@@ -166,14 +179,7 @@ export const isAgentTriggerAccessibleToActor = async (
   const row = await prisma.agentTrigger.findFirst({ where: { id: trigger.id, agentId: trigger.agentId },
     select: { id: true, agentId: true, config: true } })
   if (!row) return false
-  if (hasMailRoutingTrigger(row.config)) {
-    if (actorContext.actor.actorType !== 'user') return false
-    const viewer = await readMailRoutingViewer(prisma, { organizationId: actorContext.tenant.organizationId,
-      teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId }, actorContext)
-    if (!viewer || !await canReadMailRoutingTrigger(prisma, viewer, row)) return false
-    if (holder.authorUserId === null) return true
-  }
-  return (await prisma.agentTrigger.count({
+  const holds = async () => (await prisma.agentTrigger.count({
     where: {
       AND: [
         { agentId: trigger.agentId, id: trigger.id },
@@ -184,4 +190,11 @@ export const isAgentTriggerAccessibleToActor = async (
       ],
     },
   })) > 0
+  if (!hasMailRoutingTrigger(row.config)) return holds()
+  if (actorContext.actor.actorType !== 'user') return false
+  const person = { organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
+    userId: actorContext.actor.actorId }
+  // On a shared agent the rule's mailbox says whose it is, not its visibility.
+  if (holder.authorUserId !== null && !await holds()) return false
+  return canReadMailRoutingTrigger(prisma, person, row, () => readMailRoutingViewer(prisma, person, actorContext))
 }

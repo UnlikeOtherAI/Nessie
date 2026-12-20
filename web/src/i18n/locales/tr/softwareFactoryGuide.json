@@ -17,7 +17,7 @@
     "title": "Ne işe yarar",
     "text": [
       "Software Factory, bir görevin, biri onu elden ele taşımak zorunda kalmadan bir fikirden kontrol edilmiş bir sürüme gidebilmesi için kurulmuş bir projedir. Bir iş akışı işi başlatır, bilgisayarlarınızdaki kodlama oturumları yazar, inceler ve test eder; siz de seçtiğiniz noktalarda karar verirsiniz.",
-      "Bu rehber her şeyi baştan kurar. Her parçanın kendi rehberi de vardır; ihtiyaç duyduğunuz yerde bağlantısı verilir. Software Factory’nin takımınız için ne yaptığını ve baştan sona bir örneği görmek için <article>Software Factory</article> sayfasını okuyun."
+      "Bu rehber her şeyi baştan kurar. Her parçanın kendi rehberi de vardır; ihtiyaç duyduğunuz yerde bağlantısı verilir. Software Factory’nin takımınız için ne yaptığını ve baştan sona bir örneği görmek için <article>Software Factory</article> sayfasını; CTO becerileri, <code>development.md</code> rehberleri, hatırlanan hatalar, retrolar ve tam MCP kontrolü için <cto>CTO & mühendislik</cto> sayfasını okuyun."
     ]
   },
   "where": {

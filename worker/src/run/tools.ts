@@ -25,7 +25,8 @@ import {
   runAppSearchTool,
   runCardPostTool,
   runAgentCommunicationsListTool, runAgentCommunicationReadTool,
-  runAgentConversationSendTool, runAgentConversationStartTool, runAgentConversationsListTool,
+  runAgentConversationMoveTool, runAgentConversationSendTool, runAgentConversationStartTool,
+  runAgentConversationsListTool,
   runAuthoredMessageSearchTool,
   runCallStartTool,
   runChannelArchiveTool,
@@ -81,6 +82,7 @@ import { dispatchOutcomeJobTool } from './outcome-jobs/dispatch.js'
 import { summarizeToolInput, wrapTool } from './tool-util.js'
 import { dispatchKbTool } from './kb-tool-dispatch.js'
 import { dispatchPlatformSkillTool } from './platform-skill-tools.js'
+import { dispatchCorrectionTool } from './pa-tools/corrections.js'
 import { dispatchMessageReadTool } from './message-read-dispatch.js'
 import { dispatchSheetTool } from './sheet-tool-dispatch.js'
 import { dispatchTableTool } from './table-tool-dispatch.js'
@@ -149,6 +151,8 @@ const executeBuiltinToolUncorrected = async (
   if (ticket) return ticket
   const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
   if (platformSkillTool) return platformSkillTool
+  const correctionTool = dispatchCorrectionTool(toolName, args, context)
+  if (correctionTool) return correctionTool
   if (toolName === 'system_tool_feedback') return wrapTool('System procedure feedback', () => runSystemToolFeedback(context, args))
   if (toolName === 'nessie_link') return runNessieLink(args)
   if (Object.hasOwn(TASK_SET_TOOL_RUNNERS, toolName)) {
@@ -347,6 +351,9 @@ const executeBuiltinToolUncorrected = async (
       return wrapTool(inputSummary, () => runAgentCommunicationReadTool(context, args))
     case 'agent_conversation_send':
       return wrapTool(inputSummary, () => runAgentConversationSendTool(context, args))
+    // Where this person's updates report, moved on their own live turn (agent-conversation-move.ts).
+    case 'agent_conversation_move':
+      return wrapTool(inputSummary, () => runAgentConversationMoveTool(context, args))
     case 'agent_conversation_start':
       return wrapTool(inputSummary, () => runAgentConversationStartTool(context, args))
     case 'agent_conversations_list':

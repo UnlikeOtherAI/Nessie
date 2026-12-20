@@ -38,7 +38,7 @@ const FULL_UOA_ROLES: ReadonlySet<string> = new Set(['owner', 'admin', 'lead', '
 
 /**
  * The UOA role of an outside person who belongs only to chosen projects of a
- * team (docs/plans/2026-12-17-project-guests). It never counts as membership of
+ * team (docs/standards/project-guests.md). It never counts as membership of
  * the team or the organisation.
  */
 export const UOA_GUEST_ROLE = 'guest'

@@ -187,7 +187,7 @@ export const MembersRosterPanel = ({
     setInviteOpen(false)
     if (inviteRequested) updateSearch((params) => params.delete('invite'))
   }
-  // A team's people from outside, with the projects they work in (docs/plans/2026-12-17-project-guests).
+  // A team's people from outside, with the projects they work in (docs/standards/project-guests.md).
   const canSeeGuests = Boolean(team) && me?.context.teamInterface !== 'family'
     && (permissions?.addMember === true || tab === 'guests')
 

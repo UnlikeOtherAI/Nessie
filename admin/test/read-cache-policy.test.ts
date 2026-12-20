@@ -47,7 +47,7 @@ test('menu projections recursively exclude profiles, hierarchy, membership, perm
   const navigation = { id: id(5), type: 'dm', lastMessageAt: at,
     label: forbidden, teamName: forbidden, team: { name: forbidden }, members: [profile],
     viewerCanManage: true, viewerIsMember: true, personalAssistantPresences: [profile] }
-  const summary = { id: id(6), agentId: id(4), title: 'Plan release', titleIsDefault: false, isGeneral: false,
+  const summary = { id: id(6), agentId: id(4), title: 'Plan release', titleIsDefault: false, source: null, isGeneral: false,
     channel: { id: id(5), label: 'CTO', type: 'dm', systemChannelType: null, projectName: null, owner: profile },
     lastActivityAt: at, unreadCount: 2, createdAt: at,
     ticket: { taskId: id(7), owner: profile }, document: { pageId: id(8), author: profile },
@@ -70,6 +70,18 @@ test('menu projections recursively exclude profiles, hierarchy, membership, perm
     for (const field of ['email', 'displayName', 'avatarUrl', 'owner', 'teamName', 'memberships', 'permissions',
       'viewerCanManage', 'viewerIsMember', 'dmAddressable', 'toolPolicy']) assert(!raw.includes(`"${field}"`), field)
   }
+})
+
+test('Tree keeps both halves of an agent DM\'s menu list, and nothing that names another half', () => {
+  const pages = { pages: [{ data: [], meta: { hasMore: false, nextCursor: null, prevCursor: null } }],
+    pageParams: [undefined] }
+  for (const bound of ['only', 'exclude'] as const) {
+    assert.notEqual(projectCachedRead(agentKeys.sidebarConversations(id(4), id(5), 15, bound), pages), undefined, bound)
+  }
+  assert.equal(projectCachedRead(['agents', id(4), 'conversations', 'sidebar', id(5), 15, 'typed text'], pages),
+    undefined)
+  assert.equal(projectCachedRead(['agents', id(4), 'conversations', 'sidebar', id(5), 15], pages), undefined,
+    'a key from before the split is not revived')
 })
 
 test('full DTO and authority families cannot be revived as product metadata', () => {

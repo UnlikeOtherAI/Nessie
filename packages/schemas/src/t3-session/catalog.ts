@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { T3ThreadOrganizeStateSchema } from '@nessie/executor-protocol/t3-local-sessions'
 import { decodeExecutorT3LaneReply, encodeExecutorT3LaneReply,
   type ExecutorT3LaneReply } from '@nessie/executor-protocol/t3-session'
 
@@ -36,7 +37,8 @@ export const T3CatalogPageSchema = z.object({
   // Exact source binding digest, not a credential. Reject joins across these fences.
   fence: z.string().length(64), snapshotSequence: z.number().int().nonnegative(),
   reply: OriginalReplySchema,
-  identities: z.array(z.object({ threadId: z.string(), sessionId: z.string().uuid() }).strict()),
+  identities: z.array(z.object({ threadId: z.string(), sessionId: z.string().uuid(),
+    organize: T3ThreadOrganizeStateSchema.optional() }).strict()),
   nextCursor: z.string().nullable(),
 }).strict()
 export const T3CatalogResultSchema = z.union([T3CatalogPageSchema, z.object({

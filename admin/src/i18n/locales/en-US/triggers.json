@@ -17,6 +17,7 @@
     "inactive": "Access or trigger changed",
     "crmCreated": "CRM record created",
     "crmUnconfirmed": "CRM write unconfirmed. Check DeepCRM before trying again.",
+    "record": "DeepCRM · {{id}}",
     "original": "View original input · kept for 7 days",
     "expired": "Original input unavailable"
   },
@@ -172,7 +173,8 @@
     "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "agent {{id}}",
     "workflowLower": "workflow {{id}}",
-    "unassigned": "unassigned"
+    "unassigned": "unassigned",
+    "conversationHidden": "A conversation in a direct message you can’t open"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie could not verify who authorized this trigger. Reauthorize it to resume.",
@@ -207,7 +209,7 @@
   "picker": {
     "triggerType": "Trigger type",
     "manual": "Fires only when you press “Run now”.",
-    "schedule": "Runs on a cron schedule or once at a set time.",
+    "schedule": "Runs on a repeating schedule or once at a set time.",
     "interval": "Repeats every N minutes.",
     "webhook": "Fires when an external system calls an endpoint.",
     "event": "Reacts to internal system events.",
@@ -397,7 +399,10 @@
     "enabled": "Enabled",
     "cancel": "Cancel",
     "creating": "Creating…",
-    "createTrigger": "Create trigger"
+    "createTrigger": "Create trigger",
+    "reportOwn": "Its updates will appear in a conversation of their own.",
+    "reportHere": "Its updates will appear in this conversation.",
+    "postHere": "Post in this conversation instead"
   },
   "machineAccess": {
     "ownerFallback": "the person who set it up",
@@ -812,7 +817,7 @@
         "document_woken": "Work resumed by a document change",
         "reminder_cancelled": "Reminder canceled"
       },
-      "readOnlyNotice": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information.",
+      "readOnlyNotice": "Only people who can edit this ticket’s board can write in its work thread.",
       "noWake": {
         "work_ended": "This ticket’s work has ended, so a message here wakes nobody. Move the ticket into a start-work column to start it again.",
         "not_followed": "This ticket’s trigger does not read messages in its work thread, so a message here wakes nobody. Comment on the ticket instead.",
@@ -1114,7 +1119,7 @@
     "sourceBlocked": "A generic incoming reader owns Inbox arrivals. Review Incoming mail actions in this account.",
     "managedInClients": "Manage this source in Clients",
     "anotherAgent": "Another agent",
-    "destinationConflict": "This watch already posts in another private conversation. Open its trigger to change it.",
+    "destinationConflict": "This watch already exists and posts somewhere else. To change where it posts, ask the agent to move its updates.",
     "automaticUnavailable": "Automatic replies are not available for this provider.",
     "loading": "Loading triggers…",
     "loadError": "Triggers could not be loaded.",

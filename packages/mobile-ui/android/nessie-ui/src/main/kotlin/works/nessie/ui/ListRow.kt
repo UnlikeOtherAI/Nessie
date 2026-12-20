@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 
@@ -156,6 +157,7 @@ fun NessieListRow(
     destructive: Boolean = false,
     titleLines: Int = 2,
     subtitleLines: Int = 2,
+    accessibilityLabel: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val palette = LocalNessiePalette.current
@@ -163,9 +165,13 @@ fun NessieListRow(
     val stacked = accessory.takeIf {
         meta != null && (it is NessieRowAccessory.Badge || it is NessieRowAccessory.Pill)
     }
+    // When the whole button has a spoken label, don't read the visible text
+    // and the abbreviated badge a second time. The press and selection stay on the button.
+    val labelled = onClick != null && !accessibilityLabel.isNullOrBlank()
     val row = @Composable {
         NessieRowLayout(
-            Modifier.background(if (isSelected) palette.accentSoft else Color.Transparent),
+            Modifier.background(if (isSelected) palette.accentSoft else Color.Transparent)
+                .then(if (labelled) Modifier.clearAndSetSemantics {} else Modifier),
             leading = leading?.let { { RowLeading(it, destructive) } },
             trailing = if (accessory != null && stacked == null) ({ RowAccessory(accessory) }) else null,
         ) {
@@ -189,6 +195,7 @@ fun NessieListRow(
             }
             if (stacked != null) {
                 Row(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -216,7 +223,7 @@ fun NessieListRow(
     if (onClick == null) {
         Column(modifier) { row() }
     } else {
-        NessiePressable(onClick, modifier, isSelected = isSelected) { row() }
+        NessiePressable(onClick, modifier, isSelected = isSelected, label = accessibilityLabel?.takeIf { labelled }) { row() }
     }
 }
 

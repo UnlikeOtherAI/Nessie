@@ -18,8 +18,9 @@ const boundStore = (rows = references): DisplayPrisma => ({
   } },
   team: { findFirst: async (query: unknown) => {
     assert.deepEqual(query, { where: { id: 'team-local', externalOrgId: 'org-upstream',
-      project: { organizationId: 'org-local' }, externalTeamId: { not: null } }, select: { externalTeamId: true } })
-    return { externalTeamId: 'team-upstream' }
+      project: { organizationId: 'org-local' }, externalTeamId: { not: null } }, select: { externalTeamId: true,
+      guestSetups: { where: { user: { uoaSub: 'viewer' } }, select: { userId: true } } } })
+    return { externalTeamId: 'team-upstream', guestSetups: [] }
   } },
   user: { findMany: async (query: unknown) => {
     assert.deepEqual(query, { where: { id: { in: rows.map(row => row.id).sort() } },

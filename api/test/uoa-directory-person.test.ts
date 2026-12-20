@@ -25,6 +25,8 @@ const fixture = () => {
       return { externalOrgId: identity.organizationId, externalTeamId: identity.teamId }
     } },
     user: {
+      // The reader is an ordinary member, not a guest of the team.
+      findFirst: async () => null,
       upsert: async (query: unknown) => {
         writes += 1
         assert.deepEqual(query, { where: { uoaSub: subject }, update: { uoaSub: subject },

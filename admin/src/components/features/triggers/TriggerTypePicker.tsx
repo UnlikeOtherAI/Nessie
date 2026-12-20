@@ -25,7 +25,7 @@ const makeOption = (
 
 const typeOptions = (t: (key: string) => string): Array<ChoiceOption<TriggerType>> => [
   makeOption('manual', t('types.manual'), t('picker.manual')),
-  makeOption('scheduled', 'Schedule', 'Runs on a repeating schedule or once at a set time.'),
+  makeOption('scheduled', t('types.schedule'), t('picker.schedule')),
   makeOption('interval', t('types.interval'), t('picker.interval')),
   makeOption('webhook', t('types.webhook'), t('picker.webhook')),
   makeOption('event', t('types.event'), t('picker.event')),

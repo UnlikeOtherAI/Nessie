@@ -8,7 +8,7 @@ things at once, and they never come apart:
 
 | | Private | Team-wide |
 | --- | --- | --- |
-| Who can see it | Its owner, subject to the surface's role and team gates. | Readers admitted by that trigger's existing role and team gates. The Admin inventory and an ordinary agent's trigger list require an organisation owner or admin. |
+| Who can see it | Its owner, subject to the surface's role and team gates. | Readers admitted by that trigger's existing role and team gates. The Admin inventory requires an organisation owner or admin. On an ordinary agent's trigger list an owner or admin reads every one; any other person, in their own session, reads the ones in their own DM with the agent ([A DM's person](#a-dms-person)); a token, an agent and MCP that are not a manager are refused. |
 | Who its automatic runs act as | Its owner (`effectiveUserId`). | The agent. Sentry webhooks and workflow triggers use the authority described below. |
 | Who an ordinary **Run now** acts as | The owner who pressed **Run now**. | The agent in the selected team. Trigger detail shows this beside the action, and the delivery records who pressed it. |
 | What the agent can reach in such a run | The owner's access is the starting point. Agent tool policy, grants, provider scopes, live authority and destination disclosure rules still apply. | The agent's access in the selected team, including the documents of channels it is bound to, organisation-wide spaces in its scope, its own documents home and explicit grants. |
@@ -218,6 +218,37 @@ use, including the agent tools and the Admin lists for owners and admins.
 Its runs continue as that person. An owner who can edit it can make it
 team-wide for a team routine. Webhook, event, manual, ticket and document
 triggers keep their existing classifications.
+
+## A DM's person
+
+A person who is not an organisation owner or admin reads an agent's triggers
+through one rule, `ownDirectRoomTriggerHolder`
+(`api/src/services/direct-room-trigger-read.ts`). It applies only to the
+person's own session (`isPersonsOwnSession`: not a bearer token, a paired agent
+or MCP client, a voice credential, a site-agent host, a machine or a delegated
+identity), and only in their own live DM with the agent in their selected team,
+as `loadViewerDirectRoom` decides it. There they read the triggers they set up
+(`triggerSetUpByWhere`) whose target is that DM. Owning the room is the
+admission, so a shared agent's DM, a private agent's home and a global agent's
+home all qualify; the Personal Assistant keeps its own arm. Each type keeps its
+own read rule on top: a ticket trigger needs its board to be editable by them
+now (`canEditTicketTriggerBoard`), and a mailbox rule needs its mailbox rule.
+
+When the selected team has closed Admin to a person, including a project
+guest, the section hook admits only their own signed-in session on the five
+DM reads. Their DM and Personal Assistant rules still apply, including the
+live mailbox grant for an email rule. The DM link opens that one read-only
+trigger page and its history. Back leads to Channels when the list is closed. The exception
+never grants access to trigger management, repository feedback or delivery
+evidence. Setting up email from a conversation also requires Communications.
+
+The agent's Triggers tab, its Done list, its activity and the trigger's own
+page (`GET /api/v1/workflows/triggers/:triggerId` and its history) all admit
+through that function, so the tab and the page agree row by row. It never
+widens what an owner, an admin or the Personal Assistant's person reads. A
+trigger they set up in a project room they are in is not read this way. MCP
+(`nessie_agent_triggers_list` and its neighbours) keeps the manager-only rule.
+`api/test/agent-dm-trigger-read-routes-db.test.ts` holds it.
 
 ## Tests that hold these rules
 

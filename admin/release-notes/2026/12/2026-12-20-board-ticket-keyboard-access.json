@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open board tickets from the keyboard",
+  "changes": [
+    "Ticket titles on Projects Kanban boards (Cards and Lines views, including tickets inside epic groups) now render as semantic buttons so keyboard and screen-reader users can Tab to a ticket and press Enter or Space to open it.",
+    "Board List view rows no longer nest interactive delegated-owner controls inside the row button."
+  ]
+}

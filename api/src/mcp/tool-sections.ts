@@ -23,8 +23,12 @@ import { clientsPhoneSkill } from './skills/clients-phone.js'
 import { clientsSignaturesSkill } from './skills/clients-signatures.js'
 import { buildsSkill } from './skills/builds.js'
 import { workflowV2Tools } from './tools/workflow-v2.js'
+import { devThreadOrganizeTools } from './tools/dev-thread-organize.js'
 import { devBuildTools } from './tools/dev-builds.js'
 import { devModelPreferencesTools } from './tools/dev-model-preferences.js'
+import { projectCorrectionTools } from './tools/project-corrections.js'
+import { projectQualityReadinessTools } from './tools/project-quality-readiness.js'
+import { retroTraceTools } from './tools/retro-traces.js'
 import { codingSessionsSkill } from './skills/coding-sessions.js'
 import { documentsSkill } from './skills/documents.js'
 import { financeBillingSkill } from './skills/finance-billing.js'
@@ -158,6 +162,8 @@ export const nessieMcpToolSections = (
     tools: [
       ...workflowV2Tools,
       ...projectTools(),
+      ...projectQualityReadinessTools(),
+      ...projectCorrectionTools(),
       ...boardTools(features.includeBoardTasks),
       boardCreateTool,
       ...taskSearchTools(),
@@ -228,9 +234,11 @@ export const nessieMcpToolSections = (
     skill: codingSessionsSkill, workflows: [],
     tools: [
       ...codingSessionTools(codingSessions),
+      ...devThreadOrganizeTools(),
       ...t3CatalogTools(catalogServices),
       ...retainedImportTools(),
       ...devModelPreferencesTools(),
+      ...retroTraceTools(),
     ],
   },
   {

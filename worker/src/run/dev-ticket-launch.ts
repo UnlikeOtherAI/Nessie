@@ -4,7 +4,7 @@ import { verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
 import { allowsExternalTicketLaunch, interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
-  ticketWriterFence } from '@nessie/executor-manage'
+  ticketWriterFence, lockT3PhysicalThread } from '@nessie/executor-manage'
 import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@nessie/mcp-manage'
 import { authorizeDevThread } from './dev-thread-authority.js'
 import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
@@ -12,6 +12,10 @@ import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceRe
 import { currentWriter, launchGrant, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { coordinationScope, registerCoordination, retireCoordination, readTicketSpecialistSources } from './dev-ticket-coordination.js'
+import {
+  prepareEnrichedCodingSessionStartTask,
+  recordSessionCorrectionsInjected,
+} from './execute/session-corrections.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: unknown, connect = devT3Connection,
@@ -25,6 +29,28 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (!await allowsExternalTicketLaunch(prisma, projectId, environmentId)) throw new Error('Ticket authority changed.')
   const sourceIds = input.sourceDelegationIds ?? []
   if (!input.coordination && sourceIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
+  // Project-only guidance preserves the strict ticket writer audience fence
+  // (`isTicketAudienceLineage`) and applies to both direct and coordinated starts.
+  const launchScope = {
+    agentId: ctx.agentId,
+    channelId: ctx.channel.id,
+    includeTeamScope: false,
+    organizationId,
+    projectId,
+    requesterUserId: ctx.run.originatingUserId ?? null,
+    runId: ctx.run.id,
+    sessionId: ctx.run.threadId,
+    teamId,
+  }
+  const preparedLaunch = await prepareEnrichedCodingSessionStartTask(
+    ctx.memoryCaptureConfig?.pool,
+    launchScope,
+    input.message,
+    prisma,
+    ctx.consumedSources,
+    19_500,
+  )
+  const launchMessage = preparedLaunch.message
   const lineage = outgoingTicketLineage(projectId, ctx.consumedSources, sourceIds)
   const fence = await ticketWriterFence(prisma, workId)
   if (!fence || fence.agentId !== ctx.agentId || fence.teamId !== teamId || fence.projectId !== projectId
@@ -88,17 +114,25 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       SELECT choices FROM workflow_writer_requests WHERE work_unit_id = ${unit.id}::uuid
         AND request_key = ${requestKey}::uuid`
     const supplied = [input.modelSelection, ...input.alternatives]
-    const index = supplied.findIndex(choice => choice.choiceId === plan.choice.choiceId && choice.model === plan.choice.model)
+    const index = supplied.findIndex(
+      (choice) => choice.choiceId === plan.choice.choiceId && choice.model === plan.choice.model,
+    )
     const expected = request?.choices[index]
-    if (!request || !expected || !original && (
-      index !== plan.exhausted.length || supplied.length !== request.choices.length ||
-      supplied.some((choice, i) => request.choices[i]?.model !== 'inherit' && choice.model !== request.choices[i]?.model) ||
-      expected.effort !== 'inherit' && expected.effort !== plan.checked.effort))
+      if (
+        !request || !expected || !original && (
+          index !== plan.exhausted.length || supplied.length !== request.choices.length ||
+          supplied.some((choice, i) =>
+            request.choices[i]?.model !== 'inherit' && choice.model !== request.choices[i]?.model) ||
+          expected.effort !== 'inherit' && expected.effort !== plan.checked.effort
+        )
+      )
       throw new Error('Workflow writer choice or quota receipt changed.')
     branch = unit.branch
   }
   const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
-  const intent: LaunchIntent = { family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant, policy: digest(route), launchLineage: lineage,
+  const intent: LaunchIntent = {
+    family: monitorProvider(plan.checked.driver), sealedStart, transfer, grant,
+    policy: digest(route), launchLineage: lineage,
     instanceId: env.instanceId, environmentId,
     t3ProjectId: input.t3ProjectId, repository: route.repository, choice: plan.choice, exhausted: plan.exhausted,
     checkedAt: plan.checked.checkedAt, reason: input.selectionReason, effort: plan.checked.effort,
@@ -113,7 +147,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       if (input.coordination) {
         await readTicketSpecialistSources(tx, fence, sourceIds, true)
         await registerCoordination(tx, coordinationScope({ ...fence, id }), ctx.run.id,
-          input.coordination, ring, input.message, lineage)
+          input.coordination, ring, launchMessage, lineage)
       }
     })
   // A retry observing another dispatch cannot release its reservation.
@@ -142,7 +176,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         throw new Error('Ticket authority changed.')
       }
       const sent = await plan.client.launch({ clientRequestId: link.id,
-        ...(input.coordination ? {} : { message: input.message }),
+        ...(input.coordination ? {} : { message: launchMessage }),
         title: input.title.slice(0, 135) + ' [' + link.id + ']',
         projectId: input.t3ProjectId, runtimeMode: 'approval-required', modelSelection: plan.checked.modelSelection,
         workspaceStrategy: { type: 'worktree', baseRef: transfer?.head ?? 'origin/' + route.repository.base,
@@ -156,6 +190,7 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         ? null : JSON.stringify({ ...sent.observed, runId: sent.runId })
       // Capture identity even when access changed in flight. Only cleanup can use such a receipt.
       await prisma.$transaction(async tx => {
+        await lockT3PhysicalThread(tx, sent.threadId)
         const changed = await tx.devThreadLink.updateMany({ where: { id: link.id, threadId: null, state: { not: 'closed' } }, data: {
           threadId: sent.threadId, pauseAttemptAt: null, state: exact ? t3State(sent.status ?? 'idle') : 'failed',
           openUrl: publicThreadUrl(sent.link), provider: configured.instanceId, model: configured.model } })
@@ -181,6 +216,13 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       }
       await interruptPausedDevThreads(prisma, route.machineId, linkedDevInterrupt(prisma, mcpSecrets.resolver, connect),
         ctx.humanAuthorityAdmission)
+      if (preparedLaunch.deliveredCorrections.length > 0) {
+        await recordSessionCorrectionsInjected(
+          ctx.memoryCaptureConfig?.pool,
+          launchScope,
+          preparedLaunch.deliveredCorrections,
+        )
+      }
       return { sessionId: link.id, state: saved.state, choice: plan.choice,
         configured: { model: configured.model, options: configured.options }, observed: sent.observed }
     }

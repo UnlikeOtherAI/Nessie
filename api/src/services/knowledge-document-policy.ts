@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { agentInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { agentInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { isAgentCoreDocumentPage, type KnowledgePageRecord, type KnowledgeSpaceRecord, type SpaceViewer } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority } from '@nessie/runtime'
 import { parseAgentId, parseProjectId, type AuthorizedActionContext, type PolicyDecision } from '@nessie/schemas'
@@ -29,7 +29,7 @@ export const documentPublicationPolicy = async (
   const owner = await prisma.agent.findFirst({
     where: {
       id: space.ownerAgentId, organizationId: actor.tenant.organizationId,
-      ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)),
+      ...agentInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)),
       ownerUserId: actor.actor.actorId, parentAgentId: null, systemManaged: false, deletedAt: null,
     },
     select: { id: true },

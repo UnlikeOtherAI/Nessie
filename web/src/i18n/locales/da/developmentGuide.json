@@ -37,7 +37,7 @@
       "På computerens side åbner du <strong>Agenter</strong> og slår CTO’en til. Vil du også lade den sætte alt arbejde på computeren på pause og genoptage det, så slå <strong>Må sætte alt arbejde på pause</strong> til ved siden af den. Ændringer gemmes med det samme.",
       "Bed den om en plan i dens samtale eller i projektkanalen. Den kan oprette tickets, skrive deres beskrivelser og tjeklister, mærke dem og sætte dem i den rigtige kolonne."
     ],
-    "operator": "For at lade CTO’en også opsætte projekter, tavler, kolonner, etiketter og ticket-workflows for dig, kan en organisationsejer eller administrator give den tilladelsen <strong>projektoperatør</strong> — spørg Agentdesigneren eller din personlige assistent. Den handler så med præcis rettighederne for den person, der taler med den, kun i en projektkanal, den er i, og aldrig på egen plan eller i ticketarbejde. Den kan ikke ændre, hvem der er i et projekt, eller hvem der må bruge en computer."
+    "operator": "For at lade CTO’en også opsætte projekter, tavler, kolonner, etiketter og ticket-workflows for dig, kan en organisationsejer eller administrator give den tilladelsen <strong>projektoperatør</strong> — spørg Agentdesigneren eller din personlige assistent. Den handler så med præcis rettighederne for den person, der taler med den, kun i en projektkanal, den er i, og aldrig på egen plan eller i ticketarbejde. Den kan ikke ændre, hvem der er i et projekt, eller hvem der må bruge en computer. For udviklingsfærdigheder, team- og projekt-<code>development.md</code>-håndbøger, huskede fejl, spor-baserede retrospektiver og MCP-styring, læs <cto>CTO og udvikling</cto>."
   },
   "tickets": {
     "title": "Send tickets til en computer",

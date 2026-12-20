@@ -64,7 +64,7 @@ export function ConversationExample(props: ExampleProps) {
 
   const send = async () => {
     const text = draft.trim()
-    if (text === '') return
+    if (pending || text === '') return
     const message = { id: messages.length + 1, author: 'Dana Petrova', time: 'now', text }
     setPending(message)
     setDraft('')
@@ -114,6 +114,7 @@ export function ConversationExample(props: ExampleProps) {
         <NessieBottomBar>
           <NessieComposer
             value={draft}
+            isBusy={pending !== null}
             onChangeText={setDraft}
             placeholder="Message #finance"
             leading={{ icon: 'plusCircle', label: 'Add', onPress: noop }}

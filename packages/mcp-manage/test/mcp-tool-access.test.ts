@@ -159,6 +159,7 @@ test('scope discovery uses the owning team of the PA home instead of its system 
     organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }) },
     teamMember: { findMany: async () => { reads.push('team'); return [{ teamId: 'team-1' }] } },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => { reads.push('project'); return [{ projectId: 'project-1' }] } },
     channelMember: { findMany: async () => { reads.push('channel'); return [{ channelId: 'channel-1' }] } },
     mcpServerInstance: { findMany: async () => [] },
@@ -175,6 +176,34 @@ test('scope discovery uses the owning team of the PA home instead of its system 
     requiresExplicitGrant: false }), false)
 })
 
+test('a guest of the team uses what is connected to their projects and nothing made for everybody', async () => {
+  const person = (guest: boolean) => ({
+    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    user: { findUnique: async () => ({ uoaSub: null }) },
+    organizationMember: { findUnique: async () => ({ role: 'member', deactivatedAt: null }),
+      findFirst: async () => ({ id: 'member-1' }) },
+    teamMember: { findMany: async () => [{ teamId: 'team-1' }] },
+    guestSetup: { count: async () => (guest ? 1 : 0) },
+    projectMember: { findMany: async () => [{ projectId: 'project-1' }] },
+    channelMember: { findMany: async () => [{ channelId: 'channel-1' }] },
+    mcpServerInstance: { findMany: async () => [{ id: 'audience-1' }] },
+  })
+  const scopeFor = (guest: boolean) => loadMcpRunScopeContext(person(guest) as never, {
+    actor: { actorType: 'user', actorId: CREATOR }, tenant: { organizationId: 'org-1', teamId: 'team-1' },
+    actionContext: { effectiveUserId: CREATOR },
+  } as never, { agentKind: 'shared', channelId: 'channel-1', selectedTeamId: 'team-1' })
+  const [guest, colleague] = await Promise.all([scopeFor(true), scopeFor(false)])
+  for (const [scopeType, scopeId, guestToo] of [
+    ['project', 'project-1', true], ['channel', 'channel-1', true], ['custom', 'audience-1', true],
+    ['user', CREATOR, true], ['team', 'team-1', false], ['organization', 'org-1', false], ['system', 'org-1', false],
+  ] as const) {
+    // An admin allowing the agent the operation does not make it the guest's to ask for.
+    const reach = { instance: { scopeType, scopeId }, requiresExplicitGrant: false, toolPolicy: { 'row-1': true } }
+    assert.equal(exposed({ ...reach, ctx: colleague }), true, `${scopeType} for a colleague`)
+    assert.equal(exposed({ ...reach, ctx: guest }), guestToo, `${scopeType} for a guest`)
+  }
+})
+
 test('owner management does not confer unrelated team connector use', async () => {
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
@@ -182,6 +211,7 @@ test('owner management does not confer unrelated team connector use', async () =
     organizationMember: { findUnique: async () => ({ role: 'owner', deactivatedAt: null }),
       findFirst: async () => ({ id: 'member-1' }) },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] },
     channelMember: { findMany: async () => [] },
   }

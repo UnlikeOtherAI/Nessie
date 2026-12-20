@@ -16,7 +16,7 @@ export const ticketStartSnapshot = async (tx: Prisma.TransactionClient, scope: S
   const { taskId, triggerId, organizationId, projectId, agentId, teamId, userId } = scope
   const task = await tx.task.findFirst({
     where: { id: taskId, organizationId, projectId, archivedAt: null, assigneeAgentId: agentId,
-      externalLink: null, AND: [taskInTeamWhere(teamId)],
+      externalLink: null, AND: [taskInTeamWhere(teamId, userId)],
       agentWork: { none: { ...(workId ? { id: { not: workId } } : {}),
         status: { in: [...TICKET_WORK_LIVE_STATUSES] } } } },
     select: { startGeneration: true, briefRevision: true, title: true, purpose: true, detail: true,
@@ -32,7 +32,7 @@ export const ticketStartSnapshot = async (tx: Prisma.TransactionClient, scope: S
   const rule = await tx.agentTrigger.findFirst({
     where: { id: triggerId, agentId, scopeBoardId: home.id,
       scopeBoard: { managedSourceId: null }, scopeProjectId: projectId,
-      agent: { organizationId, deletedAt: null, AND: [agentWorkingInTeamWhere(teamId)],
+      agent: { organizationId, deletedAt: null, AND: [agentWorkingInTeamWhere(teamId, userId)],
         OR: [{ visibility: { not: 'private' } }, { ownerUserId: userId }] },
       type: 'ticket_changed', status: 'active', enabled: true, retiredAt: null },
     select: { config: true, launchRevision: true, name: true, agent: { select: { name: true } } },

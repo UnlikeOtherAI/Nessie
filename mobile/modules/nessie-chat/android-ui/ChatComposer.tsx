@@ -4,7 +4,7 @@ import { ActivityIndicator, AppState, Keyboard, PermissionsAndroid, Pressable, S
 import type { ChatSession } from './session'
 import { chatText } from './strings'
 import { label, type ChatRecord, record, string } from './conversation-model'
-import { ChatIdentityTile, personLabel } from './ChatAvatar'
+import { ChatIdentityTile, GuestBadge, personLabel } from './ChatAvatar'
 import { chatMedia, type ChatMediaSelection, messagePayload, newMessageKey, readComposerDraft,
   useComposerDraft } from './ConversationDraft'
 import { ChatButton, ChatEmojiPicker, ChatSheet, ChatTextInput, type ConversationPalette } from './ConversationMedia'
@@ -181,6 +181,7 @@ export function ChatComposer({
           viewerId={api.userId} label={option.name} size={20}
           shape={option.kind === 'person' ? 'circle' : 'tile'} />
         <Text style={[styles.mentionLabel, { color: palette.text }]}>@{option.name}</Text>
+        {option.record.guest === true ? <GuestBadge palette={palette} /> : null}
       </Pressable>)}
     </ScrollView> : null}
     {draft.attachments.map(file => {

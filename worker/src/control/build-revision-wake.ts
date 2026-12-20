@@ -27,7 +27,7 @@ const currentWork = async (db: Prisma.TransactionClient, config: BellaConnection
     workId: binding.workId, generation: binding.generation, assignmentRevision: binding.assignmentRevision,
     prHead: binding.head, pendingTurn: null, releasedAt: null, withdrawnAt: null,
     intent: { path: ['repository', 'repositoryId'], equals: binding.repositoryId },
-    task: { projectId, ...taskInTeamWhere(config.teamId), archivedAt: null, runId: null,
+    task: { projectId, ...taskInTeamWhere(config.teamId, null), archivedAt: null, runId: null,
       project: agentBuildTicketProjectWhere(agentId, config.teamId),
       assignmentRevision: binding.assignmentRevision, startGeneration: binding.generation },
   }, select: { organizationId: true, intent: true, branch: true, prHead: true, prNumber: true,
@@ -43,7 +43,7 @@ const currentWork = async (db: Prisma.TransactionClient, config: BellaConnection
     || !(await readTeamSectionPolicy(db, config.teamId)).defaults.includes('dev')) return
   if (!await db.agentBinding.count({ where: { agentId, channelId: work.trigger.targetChannelId, channel: {
     organizationId: writer.organizationId, projectId, deletedAt: null, archivedAt: null,
-    ...channelInTeamWhere(config.teamId),
+    ...channelInTeamWhere(config.teamId, null),
   } } })) return
   const actor = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'agent', actorId: agentId },

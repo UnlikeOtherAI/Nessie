@@ -25,7 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 
@@ -34,18 +38,25 @@ data class NessieReaction(val emoji: String, val count: Int, val isMine: Boolean
 
 /** A reaction and its count. Pressing adds or takes back the reader's own. */
 @Composable
-fun NessieReactionChip(reaction: NessieReaction, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun NessieReactionChip(
+    reaction: NessieReaction,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    accessibilityLabel: String? = null,
+    isDisabled: Boolean = false,
+) {
     val palette = LocalNessiePalette.current
     val shape = RoundedCornerShape(NessieRadius.full)
     NessiePressable(
         onClick,
-        modifier.heightIn(min = NessieSize.controlCompact),
+        modifier.heightIn(min = NessieSize.controlRegular),
         feedback = NessieFeedback.Fade,
-        label = "${reaction.emoji} ${reaction.count}",
+        enabled = !isDisabled,
+        label = accessibilityLabel ?: "${reaction.emoji} ${reaction.count}",
         isSelected = reaction.isMine,
     ) {
         Row(
-            Modifier
+            Modifier.clearAndSetSemantics {}
                 .heightIn(min = NessieSize.avatarSm)
                 .background(if (reaction.isMine) palette.accentSoft else palette.surfaceRaised, shape)
                 .border(NessieSize.borderWidth, if (reaction.isMine) palette.link else Color.Transparent, shape)
@@ -95,6 +106,8 @@ fun NessieMessageRow(
     menu: List<List<NessieMenuItem>> = emptyList(),
     onReact: (NessieReaction) -> Unit = {},
     onRetry: (() -> Unit)? = null,
+    onAuthor: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val palette = LocalNessiePalette.current
@@ -114,7 +127,13 @@ fun NessieMessageRow(
                 verticalArrangement = Arrangement.spacedBy(NessieSpace.s2),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                NessieText(author, role = NessieTextRole.LabelStrong, maxLines = 1)
+                if (onAuthor != null) {
+                    NessiePressable(onAuthor, feedback = NessieFeedback.Fade) {
+                        NessieText(author, role = NessieTextRole.LabelStrong)
+                    }
+                } else {
+                    NessieText(author, role = NessieTextRole.LabelStrong)
+                }
                 if (tag != null) NessiePill(tag, outlined = true)
                 NessieText(time, role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle)
                 if (note != null) NessieText(note, role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle)
@@ -139,7 +158,7 @@ fun NessieMessageRow(
                 }
             }
         }
-        if (menu.isNotEmpty()) NessieMoreButton(menu)
+        if (trailing != null) trailing() else if (menu.isNotEmpty()) NessieMoreButton(menu)
     }
 }
 
@@ -186,15 +205,24 @@ fun NessieReplySummary(
     detail: String? = null,
     unread: Int = 0,
     names: List<String> = emptyList(),
+    participants: (@Composable () -> Unit)? = null,
+    unreadLabel: String? = null,
 ) {
-    NessiePressable(onClick, modifier.heightIn(min = NessieSize.controlCompact), feedback = NessieFeedback.Fade) {
+    NessiePressable(onClick, modifier.heightIn(min = NessieSize.controlRegular), feedback = NessieFeedback.Fade) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (names.isNotEmpty()) NessieAvatarStack(names, size = NessieAvatarSize.Xs, limit = 3)
+            if (participants != null) {
+                participants()
+            } else if (names.isNotEmpty()) {
+                NessieAvatarStack(names, size = NessieAvatarSize.Xs, limit = 3)
+            }
             NessieText(title, role = NessieTextRole.LabelStrong, color = NessieColorRole.Link)
-            if (unread > 0) NessieBadge(unread)
+            if (unread > 0) {
+                val spokenCount = unreadLabel ?: unread.toString()
+                NessieBadge(unread, Modifier.clearAndSetSemantics { contentDescription = spokenCount })
+            }
             if (detail != null) {
                 NessieText(detail, role = NessieTextRole.Caption, color = NessieColorRole.InkSubtle, maxLines = 1)
             }
@@ -209,6 +237,7 @@ private const val COMPOSER_LINES = 6
  * send button after it. Attachments, notices and suggestions go in `accessory`, above the field.
  * Put it in a `NessieBottomBar`. `trailing` stands in for Send while there is nothing to send;
  * `canSend` overrides the rule that there has to be text, for a message that is only a file.
+ * While `isBusy`, the draft stays visible and read-only.
  */
 @Composable
 fun NessieComposer(
@@ -241,6 +270,7 @@ fun NessieComposer(
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
+                readOnly = isBusy,
                 modifier = Modifier.weight(1f),
                 textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
@@ -262,7 +292,14 @@ fun NessieComposer(
                 }
             }
             if (isBusy) {
-                Box(Modifier.size(NessieSize.touchTarget), contentAlignment = Alignment.Center) {
+                val label = LocalNessieStrings.current.send
+                Box(
+                    Modifier.size(NessieSize.touchTarget).semantics {
+                        contentDescription = label
+                        progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate
+                    },
+                    contentAlignment = Alignment.Center,
+                ) {
                     NessieActivityIndicator(palette.inkSubtle)
                 }
             } else if (!sendable && trailing != null) {

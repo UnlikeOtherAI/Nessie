@@ -8,6 +8,7 @@ import {
   type SearchHit,
   type SearchViewer,
 } from '@nessie/retrieval'
+import { channelInTeamSql } from '@nessie/db'
 import { buildEntityPath, type SearchPassage } from '@nessie/schemas'
 
 /**
@@ -94,8 +95,7 @@ export const searchAdmittedChannels = async (
     JOIN projects p ON p.id = c.project_id
     WHERE c.organization_id = ${viewer.organizationId}::uuid
       AND c.deleted_at IS NULL AND c.archived_at IS NULL AND c.dashboard_id IS NULL
-      AND (p.team_id = ${team}::uuid OR (p.team_id IS NULL AND EXISTS (
-        SELECT 1 FROM teams tm WHERE tm.project_id = p.id AND tm.id = ${team}::uuid)))
+      AND ${channelInTeamSql(Prisma.sql`c`, team, viewer.userId)}
       AND (${full} OR (c.type = 'standard' AND c.system_channel_type IS NULL AND c.visibility = 'protected'))
       AND (${exact} OR ${words} OR ${nearMatch})
     ORDER BY ${Prisma.join(order)}

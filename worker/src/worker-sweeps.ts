@@ -125,7 +125,7 @@ const triggerSweepInterval = setInterval(async () => {
   // Arrival watches that were answered or ran out end on the same tick
   // (docs/standards/arrival-watches.md).
   try {
-    await sweepArrivalWatches(prisma, { limit: 20 })
+    await sweepArrivalWatches({ prisma, realtimeTransport }, { limit: 20 })
   } catch (error) {
     console.error('[worker.arrival-watch-sweep] failed', error)
   } finally {

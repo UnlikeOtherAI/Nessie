@@ -17,7 +17,7 @@
     "title": "Hvad den er til",
     "text": [
       "En softwarefabrik er et projekt, der er sat op, så et ticket kan gå fra en idé til en kontrolleret release, uden at nogen skal sende det videre. En arbejdsgang starter arbejdet, kodesessioner på dine computere skriver, reviewer og tester det, og du beslutter på de punkter, du har valgt.",
-      "Denne guide sætter en op fra begyndelsen. Hver del har også sin egen guide, med et link der, hvor du har brug for den. Om hvad den gør for dit team og et gennemarbejdet eksempel, læs <article>Softwarefabrik</article>."
+      "Denne guide sætter en op fra begyndelsen. Hver del har også sin egen guide, med et link der, hvor du har brug for den. Om hvad den gør for dit team og et gennemarbejdet eksempel, læs <article>Softwarefabrik</article>; for CTO-færdigheder, <code>development.md</code>-håndbøger, huskede fejl, retrospektiver og fuld MCP-styring, læs <cto>CTO og udvikling</cto>."
     ]
   },
   "where": {

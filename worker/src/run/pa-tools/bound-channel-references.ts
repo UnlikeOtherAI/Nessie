@@ -1,7 +1,7 @@
 import { channelInTeamWhere } from '@nessie/db'
 import { channelReferenceProjectSelect, type ChannelReferenceSource } from '../channel-reference.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
-import { resolveRunTeamId } from './access.js'
+import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { recordChannelDirectoryRead } from './message-search-basis.js'
 import { formatQualifiedChannelMarkdownLink } from './tool-output.js'
 
@@ -15,7 +15,7 @@ export const resolveBoundChannelReferences = async (
   const channels = await context.prisma.channel.findMany({
     where: {
       id: { in: [...new Set(channelIds)] }, organizationId: context.channel.organizationId,
-      AND: [channelInTeamWhere(resolveRunTeamId(context))], deletedAt: null,
+      AND: [channelInTeamWhere(resolveRunTeamId(context), resolveEffectiveUserId(context))], deletedAt: null,
     },
     select: { id: true, label: true, slug: true, type: true, visibility: true, ...channelReferenceProjectSelect },
   })

@@ -9,6 +9,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   isInternalEventTriggerConfig, isUntrustedInput, UntrustedInputSettingsSchema,
   ScheduledTriggerLaunchOriginSchema,
+  type ArrivalWatch,
   type AuthorizedActionContext,
   type AgentTriggerRecord,
   type AgentTriggerType,
@@ -35,6 +36,10 @@ import { unreleasedTriggerTypeRefusal } from './trigger-type-availability.js'
 import { acquireAgentTodoAgentLock } from './agent-todo-lock.js'
 import { isOwnPersonalAssistantChannel, personalAssistantTriggerTypeRefusal } from './personal-assistant-triggers.js'
 import { resolveTriggerVisibility, type TriggerVisibility } from './trigger-visibility.js'
+import {
+  defaultTriggerConversation, placeTriggerConversation, refuseHereWithoutThread, type TriggerConversationChoice,
+} from './agent-source-conversation.js'
+import { inTransaction } from './agent-source-transaction.js'
 
 /**
  * The config JSON is otherwise open-ended. This named check is the one place
@@ -79,6 +84,8 @@ export const PERSONAL_ASSISTANT_INTERNAL_EVENT_REFUSAL =
 
 type CreateAgentTriggerInput = {
   webhookSigningSecret?: string
+  /** Where a standing trigger reports in an agent DM (`placeTriggerConversation`). */
+  conversation?: TriggerConversationChoice
   config?: Record<string, unknown>
   description?: string
   enabled?: boolean
@@ -123,11 +130,16 @@ export const createAgentTrigger = async (
     launchOrigin?: ScheduledTriggerLaunchOrigin
     privateVisibilityRefusal?: string
     repository?: { source: RepositorySource; key: string }
+    /** A mailbox rule's routing, server-owned, so the row is a mailbox rule from its first write. */
+    mailboxRouting?: { accountId: string; source: 'mailbox' | 'provider'; teamId: string }
+    /** An arrival watch, server-owned, so the row is a watch from its first write and is placed as one. */
+    arrivalWatch?: ArrivalWatch
   } = {},
 ): Promise<AgentTriggerRecord | null> => {
   // The surfaces refuse an unreleased type with its own sentence first; this
   // is the floor under them, before anything is read or written.
   if (unreleasedTriggerTypeRefusal(input.type)) return null
+  refuseHereWithoutThread(input)
   const agent = await prisma.agent.findUnique({
     where: { id: agentId },
     select: {
@@ -205,9 +217,17 @@ export const createAgentTrigger = async (
   const authorship = authorUserId ? { authorUserId } : {}
   const launchIdentity = launchOrigin ? { createdByUserId: launchOrigin.userId, launchOrigin }
     : authorizerOrigin ? { authorizerOrigin } : {}
+  // A mailbox rule is its author's whatever its visibility: the routing and the
+  // launch identity are written together, never patched on afterwards.
+  if (trusted.mailboxRouting && !trusted.launchOrigin) return null
+  const mailboxRule = trusted.mailboxRouting && trusted.launchOrigin
+    ? { createdByUserId: trusted.launchOrigin.userId, launchOrigin: trusted.launchOrigin,
+      mailboxRouting: trusted.mailboxRouting }
+    : {}
   const normalizedConfig = input.type === 'webhook'
     ? { ...ensureWebhookConfig(clientConfig), ...authorship, ...launchIdentity }
-    : { ...clientConfig, ...authorship, ...launchIdentity }
+    : { ...clientConfig, ...authorship, ...launchIdentity, ...mailboxRule,
+      ...(trusted.arrivalWatch && input.type === 'event' ? { watch: trusted.arrivalWatch } : {}) }
 
   if (input.type === 'webhook') await validateSentryWebhookSettings(prisma, {
     config: normalizedConfig, actorContext: trusted.actorContext, signingSecret: input.webhookSigningSecret,
@@ -277,7 +297,7 @@ export const createAgentTrigger = async (
 
   }
 
-  const create = async (tx: Prisma.TransactionClient | PrismaClient) => {
+  const create = async (tx: Prisma.TransactionClient) => {
     if (launchOrigin && !await verifyTriggerLaunchOrigin(tx, launchOrigin, trusted.actorContext)) return null
     if (!await validateTodoTemplateTriggerConfig(tx, agentId, normalizedConfig)) {
       return null
@@ -315,13 +335,18 @@ export const createAgentTrigger = async (
         targetChannelId: target.channelId,
         targetThreadId: target.threadId,
       },
+      select: { id: true },
     })
-    return mapTriggerRecord(trigger, TRIGGER_ADMIN_AUDIENCE)
+    // Its conversation is opened in the transaction that writes it (D1).
+    await placeTriggerConversation(tx, {
+      triggerId: trigger.id, conversation: input.conversation ?? defaultTriggerConversation(input),
+    })
+    return mapTriggerRecord(await tx.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } }),
+      TRIGGER_ADMIN_AUDIENCE)
   }
 
-  if (!hasTodoTemplateReference(normalizedConfig)) return create(prisma)
-  return prisma.$transaction(async (tx) => {
-    await acquireAgentTodoAgentLock(tx, agentId)
+  return inTransaction(prisma, async (tx) => {
+    if (hasTodoTemplateReference(normalizedConfig)) await acquireAgentTodoAgentLock(tx, agentId)
     return create(tx)
   })
 }

@@ -97,7 +97,8 @@
     "guests": {
       "title": "Einen Gast zu ausgewählten Projekten einladen",
       "text": [
-        "Ein Gast ist jemand außerhalb des Teams, etwa ein Kunde oder ein Dienstleister, der nur in ausgewählten Projekten mit Ihnen arbeitet. Dort ist er vollwertiges Mitglied: Er arbeitet an Boards und Tickets, schreibt die dort abgelegten Dokumente und schreibt in den Kanälen des Projekts. Sonst sieht er nichts im Team. Ein Gast belegt wie jedes Mitglied einen bezahlten Platz."
+        "Ein Gast ist jemand außerhalb des Teams, etwa ein Kunde oder ein Dienstleister, der nur in ausgewählten Projekten mit Ihnen arbeitet. Dort ist er vollwertiges Mitglied: Er arbeitet an Boards und Tickets, schreibt die dort abgelegten Dokumente und schreibt in den Kanälen des Projekts. Sonst sieht er nichts im Team. Ein Gast belegt wie jedes Mitglied einen bezahlten Platz.",
+        "Agenten antworten einem Gast wie jedem anderen Mitglied. Sucht ein Agent etwas für einen Gast, findet er nur, was dieser Gast selbst öffnen kann. Ein Gast liest auch, was Agenten Ihnen in den Kanälen des Projekts antworten. Gäste können außerdem suchen, an Anrufen teilnehmen und den Personen in ihren Projekten Direktnachrichten schicken."
       ],
       "steps": [
         "Öffnen Sie das Projekt, dann <strong>Einstellungen</strong> → <strong>Personen</strong>, und drücken Sie <strong>Gast einladen</strong>. Oder drücken Sie unter <strong>Admin</strong> → <strong>Personen</strong> auf <strong>Personen einladen</strong> und wählen Sie <strong>Gast einladen</strong>.",

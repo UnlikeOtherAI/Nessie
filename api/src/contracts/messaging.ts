@@ -325,6 +325,7 @@ export const UpdateThreadMessageBodySchema = z.object({
 export type UpdateThreadMessageBody = z.infer<typeof UpdateThreadMessageBodySchema>
 
 export const ListThreadMessagesQuerySchema = z.object({
+  channelId: ChannelIdSchema.optional(),
   before: z.string().min(1).optional(),
   after: z.string().min(1).optional(),
   limit: z.coerce.number().int().positive().max(200).optional(),

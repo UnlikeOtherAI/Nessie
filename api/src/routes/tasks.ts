@@ -1,6 +1,6 @@
 import { routeParams, scalarQuery } from '../lib/request-input.js'
 import type { FastifyInstance, FastifyReply } from 'fastify'
-import { guestReachOf, selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 
 import {
   type AuthorizedActionContext, isAdminActor, ProjectIdSchema, type TaskStatus, TaskStatusSchema,
@@ -25,7 +25,6 @@ import {
   TransitionTaskBodySchema,
   UpdateTaskBodySchema,
 } from '../contracts/tasks-board.js'
-import { listGuestPickerPeople } from '../services/guest-people.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { taskEventOriginFor } from '../lib/task-event-origin.js'
@@ -132,7 +131,7 @@ export const registerTaskRoutes = (
 
   registerTaskPriorityRoute(app, deps)
 
-  app.get('/api/v1/tasks', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -173,18 +172,15 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.array().parse(tasks))
   })
 
-  app.get('/api/v1/tasks/assignees', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/assignees', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
-    // A guest picks from the people of their projects; everyone else from the team, and its guests.
-    const guests = await listGuestPickerPeople(prisma, deps.personDisplays, actorContext)
-    const people = guestReachOf(actorContext.tenant) ? [] : await listSelectedTeamPeople(prisma, {
+    const people = await listSelectedTeamPeople(prisma, {
       organizationId: actorContext.tenant.organizationId, teamId: selectedTeamIdOf(actorContext.tenant),
       identity: actorContext.actionContext.uoaIdentity,
     }, deps.uoaIdentityDirectory)
-    const members = people.filter(person => !person.deactivatedAt).map(({ id, displayName }) => ({ id, displayName }))
-    const users = [...members, ...guests.filter((guest) => !members.some((member) => member.id === guest.id))]
+    const users = people.filter(person => !person.deactivatedAt).map(({ id, displayName }) => ({ id, displayName }))
     const colours = await readPersonColours(prisma, {
       organizationId: actorContext.tenant.organizationId, userIds: users.map((user) => user.id),
     })
@@ -233,7 +229,7 @@ export const registerTaskRoutes = (
   })
 
   // Archive from the board's explicit, entitled project only.
-  app.post('/api/v1/tasks/archive-done', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/archive-done', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -264,7 +260,7 @@ export const registerTaskRoutes = (
     return createApiResponse(result)
   })
 
-  app.post('/api/v1/tasks', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -276,9 +272,7 @@ export const registerTaskRoutes = (
     // A project id is not an organisation-wide capability: creation is
     // limited to the caller's current project entitlement, decided before the
     // ticket's board, iteration, labels, type or epic is read.
-    // A project guest has no projectless work: every ticket of theirs is in one of their projects.
-    if ((args.projectId || guestReachOf(actorContext.tenant))
-      && !(args.projectId && await canAccessProject(actorContext, args.projectId))) {
+    if (args.projectId && !(await canAccessProject(actorContext, args.projectId))) {
       sendApiError(reply, 404, 'PROJECT_NOT_FOUND', 'Project not found')
       return reply
     }
@@ -322,7 +316,7 @@ export const registerTaskRoutes = (
     return reply.code(201).send(createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result))))
   })
 
-  app.get('/api/v1/tasks/:taskId', { config: { guest: true } }, async (request, reply) => {
+  app.get('/api/v1/tasks/:taskId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
 
@@ -341,14 +335,11 @@ export const registerTaskRoutes = (
       return reply
     }
 
-    // A customer conversation a ticket came from is the team's Clients data, never a guest's.
-    return createApiResponse(TaskDetailRecordSchema.parse(guestReachOf(actorContext.tenant)
-      ? { ...task, clientConversation: null }
-      : await withClientConversation(prisma, actorContext, task)))
+    return createApiResponse(TaskDetailRecordSchema.parse(await withClientConversation(prisma, actorContext, task)))
   })
 
 
-  app.post('/api/v1/tasks/:taskId/assign', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/assign', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -382,7 +373,7 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/v1/tasks/:taskId/move', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/move', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -430,7 +421,7 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/v1/tasks/:taskId/iteration', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/iteration', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -458,7 +449,7 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.patch('/api/v1/tasks/:taskId', { config: { guest: true } }, async (request, reply) => {
+  app.patch('/api/v1/tasks/:taskId', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply
@@ -516,7 +507,7 @@ export const registerTaskRoutes = (
     return createApiResponse(TaskRecordSchema.parse(await shown(actorContext, result)))
   })
 
-  app.post('/api/v1/tasks/:taskId/transition', { config: { guest: true } }, async (request, reply) => {
+  app.post('/api/v1/tasks/:taskId/transition', async (request, reply) => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return reply
     if (!requireUserActor(actorContext, reply)) return reply

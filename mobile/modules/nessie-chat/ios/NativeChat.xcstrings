@@ -3605,6 +3605,59 @@
       },
       "extractionState": "manual"
     },
+    "%lld loaded so far": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosud načteno: %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bisher geladen: %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld loaded so far"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld loaded so far"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld loaded so far"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargadas hasta ahora: %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà chargées : %lld"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caricate finora: %lld"
+          }
+        }
+      }
+    },
     "%lld of %lld": {
       "extractionState": "manual",
       "localizations": {
@@ -6992,6 +7045,59 @@
         }
       }
     },
+    "Add an “Email received” trigger": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přidat spouštěč „E-mail dorazil“"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auslöser „E-Mail eingegangen“ hinzufügen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an “Email received” trigger"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an “Email received” trigger"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add an “Email received” trigger"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un activador «Correo recibido»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un déclencheur « E-mail reçu »"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un trigger «E-mail ricevuta»"
+          }
+        }
+      }
+    },
     "Add at least one pillar before you start the research.": {
       "extractionState": "manual",
       "localizations": {
@@ -8793,6 +8899,112 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Already posts here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Už sem posílá."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postet bereits hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already posts here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already posts here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already posts here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya publica aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publie déjà ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pubblica già qui."
+          }
+        }
+      }
+    },
+    "Also posts here": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem také posílá"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postet auch hier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also posts here"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also posts here"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Also posts here"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "También publica aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Publie aussi ici"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pubblica anche qui"
+          }
+        }
+      }
     },
     "Also send to #%@": {
       "localizations": {
@@ -23510,6 +23722,59 @@
         }
       }
     },
+    "Deleting this card stops news about this ticket in your chat with this agent; the agent keeps working on it. This cannot be undone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smazáním této karty přestanou v chatu s tímto agentem chodit novinky o tomto tiketu; agent na něm dál pracuje. Tuto akci nelze vrátit zpět."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn diese Karte gelöscht wird, kommen im Chat mit diesem Agenten keine Neuigkeiten mehr zu diesem Ticket; der Agent arbeitet weiter daran. Dies kann nicht rückgängig gemacht werden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting this card stops news about this ticket in your chat with this agent; the agent keeps working on it. This cannot be undone."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting this card stops news about this ticket in your chat with this agent; the agent keeps working on it. This cannot be undone."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting this card stops news about this ticket in your chat with this agent; the agent keeps working on it. This cannot be undone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al eliminar esta tarjeta dejarás de recibir novedades de este ticket en tu chat con este agente; el agente sigue trabajando en él. Esta acción no se puede deshacer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer cette carte arrête les nouvelles de ce ticket dans votre discussion avec cet agent ; l’agent continue d’y travailler. Cette action est irréversible."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando questa scheda non riceverai più aggiornamenti su questo ticket nella chat con questo agente; l’agente continua a lavorarci. L’azione non può essere annullata."
+          }
+        }
+      }
+    },
     "Deliverables": {
       "extractionState": "manual",
       "localizations": {
@@ -28381,6 +28646,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "Costo stimato"
+          }
+        }
+      }
+    },
+    "Event updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zprávy o událostech"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ereignis-Updates"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event updates"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event updates"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event updates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones de eventos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour d’événements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamenti sugli eventi"
+          }
+        }
+      }
+    },
+    "Events": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Události"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ereignisse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Events"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eventos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Événements"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eventi"
           }
         }
       }
@@ -34461,13 +34832,13 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charger la suite"
+            "value": "Charger plus"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Carica altri"
+            "value": "Carica altro"
           }
         }
       },
@@ -36110,6 +36481,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annunci obbligatori degli amministratori"
+          }
+        }
+      }
+    },
+    "Manual trigger": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ruční spouštěč"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manueller Auslöser"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual trigger"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual trigger"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual trigger"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activador manual"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déclencheur manuel"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trigger manuale"
           }
         }
       }
@@ -38074,6 +38498,59 @@
         }
       }
     },
+    "Move updates to a new conversation": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesunout aktualizace do nové konverzace"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates in eine neue Unterhaltung verschieben"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move updates to a new conversation"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move updates to a new conversation"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move updates to a new conversation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mover las actualizaciones a una conversación nueva"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer les mises à jour vers une nouvelle conversation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sposta gli aggiornamenti in una nuova conversazione"
+          }
+        }
+      }
+    },
     "Moved %1$@ to “%2$@”": {
       "extractionState": "manual",
       "localizations": {
@@ -38123,6 +38600,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ spostato a «%2$@»"
+          }
+        }
+      }
+    },
+    "Moving updates…": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Přesouvám aktualizace…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates werden verschoben…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving updates…"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving updates…"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving updates…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moviendo las actualizaciones…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacement des mises à jour…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spostamento degli aggiornamenti…"
           }
         }
       }
@@ -40081,6 +40611,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rassegna settimanale"
+          }
+        }
+      }
+    },
+    "Newsletter subscribers": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odběratelé newsletteru"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newsletter-Abonnenten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newsletter subscribers"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newsletter subscribers"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Newsletter subscribers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suscriptores del boletín"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnés à la newsletter"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iscritti alla newsletter"
           }
         }
       }
@@ -42362,6 +42945,59 @@
       },
       "extractionState": "manual"
     },
+    "No ticket work in this project yet.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "V tomto projektu zatím není žádná práce na úkolech."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diesem Projekt gibt es noch keine Arbeit an Tickets."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ticket work in this project yet."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ticket work in this project yet."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ticket work in this project yet."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todavía no hay trabajo en tickets de este proyecto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun travail sur des tickets dans ce projet pour l’instant."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ancora nessun lavoro sui ticket in questo progetto."
+          }
+        }
+      }
+    },
     "No to-dos or templates yet.": {
       "localizations": {
         "cs": {
@@ -43580,12 +44216,65 @@
         }
       }
     },
+    "Nothing reports into this conversation now.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do této konverzace teď nic nehlásí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diese Unterhaltung berichtet gerade nichts."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing reports into this conversation now."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing reports into this conversation now."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing reports into this conversation now."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora nada informa en esta conversación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus rien ne publie dans cette conversation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ora nulla riporta in questa conversazione."
+          }
+        }
+      }
+    },
     "Nothing said yet": {
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zatím nic nezaznělo"
+            "value": "Zatím nic neřečeno"
           }
         },
         "de": {
@@ -43627,7 +44316,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ancora nulla di detto"
+            "value": "Ancora nessun messaggio"
           }
         }
       },
@@ -44215,6 +44904,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Ongoing": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probíhající"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laufend"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ongoing"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ongoing"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ongoing"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En curso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In corso"
+          }
+        }
+      }
     },
     "Online": {
       "localizations": {
@@ -44852,55 +45594,55 @@
         }
       }
     },
-    "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information.": {
+    "Only people who can edit this ticket’s board can write in its work thread.": {
       "extractionState": "manual",
       "localizations": {
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do pracovního vlákna ticketu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku. Další informace agentovi předáte komentářem k ticketu."
+            "value": "Do pracovního vlákna ticketu mohou psát jen lidé, kteří mohou upravovat jeho nástěnku."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben. Kommentiere das Ticket, um dem Agenten weitere Informationen zu geben."
+            "value": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+            "value": "Only people who can edit this ticket’s board can write in its work thread."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+            "value": "Only people who can edit this ticket’s board can write in its work thread."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Only people who can edit this ticket’s board can write in its work thread. Comment on the ticket to give the agent more information."
+            "value": "Only people who can edit this ticket’s board can write in its work thread."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo. Comenta el ticket para dar más información al agente."
+            "value": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail. Commentez le ticket pour donner plus d’informations à l’agent."
+            "value": "Seules les personnes autorisées à modifier le tableau de ce ticket peuvent écrire dans son fil de travail."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo chi può modificare la board di questo ticket può scrivere nel thread di lavoro. Commenta il ticket per dare altre informazioni all’agente."
+            "value": "Solo chi può modificare la board di questo ticket può scrivere nel thread di lavoro."
           }
         }
       }
@@ -46331,6 +47073,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apri il %@ in Documents"
+          }
+        }
+      }
+    },
+    "Open the old conversation": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otevřít původní konverzaci"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alte Unterhaltung öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the old conversation"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the old conversation"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the old conversation"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir la conversación anterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l’ancienne conversation"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri la conversazione precedente"
           }
         }
       }
@@ -48874,6 +49669,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impostazioni del progetto"
+          }
+        }
+      }
+    },
+    "Project work": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Práce na projektu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Projektarbeit"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project work"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project work"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project work"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trabajo del proyecto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Travail sur le projet"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lavoro sul progetto"
           }
         }
       }
@@ -55072,6 +55920,112 @@
         }
       }
     },
+    "Scheduled and other automatic updates that arrive here will arrive in a new conversation instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plánované a další automatické aktualizace, které chodí sem, budou místo toho chodit do nové konverzace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geplante und andere automatische Updates, die hier ankommen, kommen stattdessen in einer neuen Unterhaltung an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled and other automatic updates that arrive here will arrive in a new conversation instead."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled and other automatic updates that arrive here will arrive in a new conversation instead."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled and other automatic updates that arrive here will arrive in a new conversation instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las actualizaciones programadas y otras automáticas que llegan aquí llegarán en su lugar a una conversación nueva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mises à jour planifiées et les autres mises à jour automatiques qui arrivent ici arriveront plutôt dans une nouvelle conversation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli aggiornamenti pianificati e gli altri aggiornamenti automatici che arrivano qui arriveranno invece in una nuova conversazione."
+          }
+        }
+      }
+    },
+    "Scheduled updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plánované zprávy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geplante Updates"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled updates"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled updates"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scheduled updates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones programadas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour planifiées"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamenti programmati"
+          }
+        }
+      }
+    },
     "Scheduled: %lld": {
       "localizations": {
         "cs": {
@@ -57245,6 +58199,59 @@
       },
       "extractionState": "manual"
     },
+    "Set up email triggers": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nastavit e-mailové spouštěče"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail-Auslöser einrichten"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up email triggers"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up email triggers"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set up email triggers"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar activadores de correo electrónico"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer les déclencheurs d’e-mail"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura i trigger e-mail"
+          }
+        }
+      }
+    },
     "Set up statuses": {
       "localizations": {
         "cs": {
@@ -58035,6 +59042,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mostra tutto"
+          }
+        }
+      }
+    },
+    "Show more": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazit další"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr anzeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show more"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show more"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show more"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher plus"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra altro"
+          }
+        }
+      }
+    },
+    "Show older": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zobrazit starší"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ältere anzeigen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show older"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show older"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show older"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar anteriores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher les plus anciennes"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra le precedenti"
           }
         }
       }
@@ -59257,6 +60370,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Some updates did not move.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Některé aktualizace se nepřesunuly."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einige Updates wurden nicht verschoben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some updates did not move."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some updates did not move."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some updates did not move."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Algunas actualizaciones no se movieron."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certaines mises à jour n’ont pas été déplacées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alcuni aggiornamenti non sono stati spostati."
+          }
+        }
+      }
     },
     "Someone": {
       "extractionState": "manual",
@@ -61007,6 +62173,59 @@
         }
       }
     },
+    "Stays in the old conversation. It posts only when that conversation has something new.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zůstává v původní konverzaci. Posílá zprávy jen tehdy, když je v ní něco nového."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleibt in der alten Unterhaltung. Es postet nur, wenn es dort etwas Neues gibt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stays in the old conversation. It posts only when that conversation has something new."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stays in the old conversation. It posts only when that conversation has something new."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stays in the old conversation. It posts only when that conversation has something new."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se queda en la conversación anterior. Solo publica cuando esa conversación tiene algo nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reste dans l’ancienne conversation. Ne publie que lorsque cette conversation a du nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resta nella conversazione precedente. Pubblica solo quando lì c’è qualcosa di nuovo."
+          }
+        }
+      }
+    },
     "Steps": {
       "localizations": {
         "cs": {
@@ -62699,6 +63918,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "In sospeso"
+          }
+        }
+      }
+    },
+    "That attempt can’t be repeated. Choose “Move updates to a new conversation” again to start over.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento pokus nejde zopakovat. Začněte znovu volbou „Přesunout aktualizace do nové konverzace“."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Versuch lässt sich nicht wiederholen. Wählen Sie erneut „Updates in eine neue Unterhaltung verschieben“, um neu zu beginnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That attempt can’t be repeated. Choose “Move updates to a new conversation” again to start over."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That attempt can’t be repeated. Choose “Move updates to a new conversation” again to start over."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That attempt can’t be repeated. Choose “Move updates to a new conversation” again to start over."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ese intento no se puede repetir. Elige de nuevo «Mover las actualizaciones a una conversación nueva» para empezar otra vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette tentative ne peut pas être répétée. Choisissez à nouveau « Déplacer les mises à jour vers une nouvelle conversation » pour recommencer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo tentativo non si può ripetere. Scegli di nuovo «Sposta gli aggiornamenti in una nuova conversazione» per ricominciare."
           }
         }
       }
@@ -64501,6 +65773,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "La conversazione ora corrisponde a un’altra scheda cliente, quindi non è stato applicato nulla."
+          }
+        }
+      }
+    },
+    "The conversation these updates went to was deleted. Move them again to start a new one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konverzace, kam se tyto aktualizace přesunuly, byla smazána. Přesuňte je znovu a vznikne nová."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Unterhaltung, in die diese Updates verschoben wurden, wurde gelöscht. Verschieben Sie sie erneut, um eine neue zu beginnen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The conversation these updates went to was deleted. Move them again to start a new one."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The conversation these updates went to was deleted. Move them again to start a new one."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The conversation these updates went to was deleted. Move them again to start a new one."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminó la conversación a la que se movieron estas actualizaciones. Muévelas de nuevo para crear otra."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conversation où ces mises à jour avaient été déplacées a été supprimée. Déplacez-les à nouveau pour en créer une autre."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La conversazione in cui erano stati spostati questi aggiornamenti è stata eliminata. Spostali di nuovo per crearne una nuova."
           }
         }
       }
@@ -67632,6 +68957,59 @@
         }
       }
     },
+    "The updates were not moved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualizace se nepřesunuly."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Updates wurden nicht verschoben."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The updates were not moved."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The updates were not moved."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The updates were not moved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las actualizaciones no se movieron."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mises à jour n’ont pas été déplacées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli aggiornamenti non sono stati spostati."
+          }
+        }
+      }
+    },
     "The user name you sign in to %@ with.": {
       "extractionState": "manual",
       "localizations": {
@@ -67949,6 +69327,112 @@
         }
       },
       "extractionState": "manual"
+    },
+    "These updates already arrive in that conversation.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyto aktualizace už do té konverzace chodí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Updates kommen bereits in dieser Unterhaltung an."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These updates already arrive in that conversation."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These updates already arrive in that conversation."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These updates already arrive in that conversation."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas actualizaciones ya llegan a esa conversación."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces mises à jour arrivent déjà dans cette conversation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questi aggiornamenti arrivano già in quella conversazione."
+          }
+        }
+      }
+    },
+    "These updates were already moved, or this conversation is gone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyto aktualizace už byly přesunuty, nebo tato konverzace už neexistuje."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Updates wurden bereits verschoben, oder diese Unterhaltung gibt es nicht mehr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These updates were already moved, or this conversation is gone."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These updates were already moved, or this conversation is gone."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These updates were already moved, or this conversation is gone."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas actualizaciones ya se movieron, o esta conversación ya no existe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces mises à jour ont déjà été déplacées, ou cette conversation n’existe plus."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questi aggiornamenti sono già stati spostati, oppure questa conversazione non esiste più."
+          }
+        }
+      }
     },
     "Thinking…": {
       "localizations": {
@@ -70705,6 +72189,59 @@
         }
       }
     },
+    "This schedule posts only when its conversation has something new, so it stays here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tento plán posílá zprávy jen tehdy, když je v jeho konverzaci něco nového, takže zůstává tady."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Zeitplan postet nur, wenn es in seiner Unterhaltung etwas Neues gibt, deshalb bleibt er hier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This schedule posts only when its conversation has something new, so it stays here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This schedule posts only when its conversation has something new, so it stays here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This schedule posts only when its conversation has something new, so it stays here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta programación solo publica cuando su conversación tiene algo nuevo, así que se queda aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette planification ne publie que lorsque sa conversation a du nouveau : elle reste donc ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa pianificazione pubblica solo quando la sua conversazione ha qualcosa di nuovo, quindi resta qui."
+          }
+        }
+      }
+    },
     "This task's execution allowance is exhausted. I stopped before finishing; retrying will not increase the allowance.": {
       "extractionState": "manual",
       "localizations": {
@@ -72170,7 +73707,7 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Volver a intentar"
+            "value": "Reintentar"
           }
         },
         "fr": {
@@ -73137,6 +74674,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non verificato"
+          }
+        }
+      }
+    },
+    "Updates can’t move into that conversation. Move them to a new conversation instead.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do této konverzace se aktualizace přesunout nedají. Přesuňte je raději do nové konverzace."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In diese Unterhaltung lassen sich keine Updates verschieben. Verschieben Sie sie stattdessen in eine neue Unterhaltung."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates can’t move into that conversation. Move them to a new conversation instead."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates can’t move into that conversation. Move them to a new conversation instead."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates can’t move into that conversation. Move them to a new conversation instead."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las actualizaciones no se pueden mover a esa conversación. Muévelas a una conversación nueva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les mises à jour ne peuvent pas être déplacées dans cette conversation. Déplacez-les plutôt vers une nouvelle conversation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli aggiornamenti non si possono spostare in quella conversazione. Spostali invece in una nuova conversazione."
           }
         }
       }
@@ -74991,6 +76581,59 @@
         }
       }
     },
+    "Watched records": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sledované záznamy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beobachtete Einträge"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watched records"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watched records"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watched records"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registros seguidos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fiches suivies"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record seguiti"
+          }
+        }
+      }
+    },
     "We could not confirm whether this message was sent. Retry the same message to check safely.": {
       "localizations": {
         "cs": {
@@ -75043,6 +76686,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "We couldn’t confirm whether the updates moved.": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepodařilo se ověřit, zda se aktualizace přesunuly."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir konnten nicht feststellen, ob die Updates verschoben wurden."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm whether the updates moved."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm whether the updates moved."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We couldn’t confirm whether the updates moved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No pudimos confirmar si se movieron las actualizaciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous n’avons pas pu vérifier si les mises à jour ont été déplacées."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è stato possibile verificare se gli aggiornamenti sono stati spostati."
+          }
+        }
+      }
     },
     "Web search": {
       "localizations": {
@@ -76312,6 +78008,59 @@
         }
       },
       "extractionState": "manual"
+    },
+    "Workflow updates": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zprávy z workflow"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workflow-Updates"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workflow updates"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workflow updates"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workflow updates"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualizaciones del flujo de trabajo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour du workflow"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiornamenti del workflow"
+          }
+        }
+      }
     },
     "Working": {
       "extractionState": "manual",
@@ -81338,6 +83087,58 @@
           "stringUnit": {
             "state": "translated",
             "value": "Leggere le tue Presentazioni Google"
+          }
+        }
+      }
+    },
+    "guest": {
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "host"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gast"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guest"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guest"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "guest"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invitado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "invité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ospite"
           }
         }
       }

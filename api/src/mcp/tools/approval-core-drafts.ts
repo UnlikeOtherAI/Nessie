@@ -1,5 +1,5 @@
 import { htmlToText } from '@nessie/agent-mail'
-import { agentInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf } from '@nessie/db'
+import { agentInTeamWhere, conversableSiteAgentFilter, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { coreDocumentFilename, pendingCoreFiles } from '@nessie/knowledge'
 import { AgentEditAuthorityError, assertAgentFieldAuthority, isAgentAccessibleToActor } from '@nessie/runtime'
 import { parseAgentId, parseProjectId, type AuthorizedActionContext } from '@nessie/schemas'
@@ -18,7 +18,7 @@ export const coreDraftApprovals = async (
   const viewer = admitted.viewer
   if (!viewer?.disclosureViewer) return []
   const mappings = await prisma.agentCoreDocument.findMany({
-    where: { agent: { organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant)),
+    where: { agent: { organizationId, ...agentInTeamWhere(selectedTeamIdOf(actor.tenant), teamViewerOf(actor)),
       deletedAt: null, systemManaged: false, siteAgentInstallation: conversableSiteAgentFilter() },
     page: { deletedAt: null, status: { not: 'archived' },
       ...(versionId ? { versions: { some: { id: versionId } } } : {}) } },

@@ -17,7 +17,7 @@
     "title": "What it is for",
     "text": [
       "A Software Factory is a project set up so that a ticket can go from an idea to a checked release without someone having to pass it along. A workflow starts the work, coding sessions on your computers write, review and test it, and you decide at the points you chose.",
-      "This guide sets one up from the beginning. Each part also has a guide of its own, linked where you need it. For what it does for your team and a worked example, read <article>Software Factory</article>."
+      "This guide sets one up from the beginning. Each part also has a guide of its own, linked where you need it. For what it does for your team and a worked example, read <article>Software Factory</article>; for CTO skills, <code>development.md</code> playbooks, remembered mistakes, retros and full MCP control, read <cto>CTO & engineering</cto>."
     ]
   },
   "where": {

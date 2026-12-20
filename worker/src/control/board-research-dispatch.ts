@@ -1,3 +1,4 @@
+import { lockLiveTriggerAgent } from './trigger-fire-commit.js'
 import { lockTriggerLaunchRevision, StaleTriggerLaunchError } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
@@ -39,6 +40,7 @@ const dispatch = async (
   const seam = createTicketWorkSeam(prisma, admission)
   await prisma.$transaction(async tx => {
     await lockBoardResearchAgent(tx, trigger.agentId)
+    if (!await lockLiveTriggerAgent(tx, trigger.agentId)) throw new StaleTriggerLaunchError()
     await lockTriggerLaunchRevision(tx, row.id, row.launchRevision)
     await sponsor.consume(tx, {})
     const live = await tx.agentTicketWork.findFirst({ where: { agentId: trigger.agentId,

@@ -43,6 +43,8 @@ const formatClockTime = (iso: string | null): string => {
 export type T3SessionSurfaceProps = {
   title: string
   projectTitle?: string | null
+  statusLabel?: string
+  organizeAction?: NonNullable<ScreenHeaderProps['actions']>[number]
   machineLabel: string
   threadId: string
   branch?: string | null
@@ -75,6 +77,8 @@ export type T3SessionSurfaceProps = {
 export const T3SessionSurface = ({
   title,
   projectTitle,
+  statusLabel,
+  organizeAction,
   machineLabel,
   threadId,
   branch,
@@ -101,7 +105,7 @@ export const T3SessionSurface = ({
   const [pickerOpen, setPickerOpen] = useState(initialPickerOpen)
   const [drawer, setDrawer] = useState<T3HeaderDrawer>(initialDrawer)
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const subtitle = [projectTitle, machineLabel].filter(Boolean).join(' · ')
+  const subtitle = [projectTitle, machineLabel, statusLabel].filter(Boolean).join(' · ')
   const providerList = providers.length
     ? providers
     : [{ provider: selectedProvider || 'antigravity', models: selectedModel ? [selectedModel] : [] }]
@@ -112,6 +116,7 @@ export const T3SessionSurface = ({
   }
 
   const headerActions: ScreenHeaderProps['actions'] = [
+    ...(organizeAction ? [organizeAction] : []),
     {
       id: 'terminal', label: t('t3Session.drawers.terminal'), icon: 'code',
       compact: true, priority: 3, pressed: drawer === 'terminal', onSelect: () => toggleDrawer('terminal'),

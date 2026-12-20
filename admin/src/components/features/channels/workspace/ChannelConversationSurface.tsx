@@ -46,6 +46,7 @@ import type { useReplyThread } from '../useReplyThread'
 import { usePhoneLayout } from '../../../../navigation/mobile-shell'
 import { ConversationSurfaceComposer } from './ConversationSurfaceComposer'
 import { ConversationSurfaceHeader } from './ConversationSurfaceHeader'
+import { useConversationMoveDoorway } from './useConversationMoveDoorway'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import { SupervisionNotice } from '../../supervision/SupervisionNotice'
@@ -151,6 +152,8 @@ export interface ChannelConversationSurfaceProps {
   isConversationSurface: boolean
   isExternalAgentConversation: boolean
   isPersonalAssistantConversation: boolean
+  /** The project a conversation's Tickets tab lists ticket work for; null where it has none. */
+  ticketsProjectId: string | null
   triggersTabAvailable: boolean
   todosTabAvailable: boolean
   personalAssistantPresences: PersonalAssistantPresenceParticipant[]
@@ -191,6 +194,7 @@ export interface ChannelConversationSurfaceProps {
   visibleActiveTab: ChannelTab
   /** Set when this is a ticket's work thread: who may write there, and what a message does. */
   workThread: WorkThreadComposer | null
+  postingNotice: ReactNode
 }
 
 /**
@@ -225,6 +229,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   isConversationSurface,
   isExternalAgentConversation,
   isPersonalAssistantConversation,
+  ticketsProjectId,
   triggersTabAvailable,
   todosTabAvailable,
   personalAssistantPresences,
@@ -249,8 +254,10 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
   // The same derivation the header uses, so the composer and the Join action
   // can never disagree about whether this person is in the room.
   const roomControls = channelRoomControls({ activeChannel, isPersonalAssistantConversation })
+  // One move per surface: the header's menu and the Triggers tab press the same one.
+  const conversationMove = useConversationMoveDoorway({ activeChannel, activeThreadId, conversationAgent })
   const callerName = activeCall?.startedByDisplayName ?? null
-  const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly
+  const canPostHere = roomControls.canPost && !sessionHome && !workThread?.readOnly && !props.postingNotice
   // The main chat's steering: its composer's promise, the row pointing at a
   // run's thread, the line under the viewer's own message and what a run's
   // thought process takes.
@@ -285,9 +292,9 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       // Capture phase, so a reply control that opens a *different* thread runs
       // afterwards and cancels this close rather than racing it.
       onClickCapture={replyThread.closeThreadFromConversation}
-      {...chatDrop.dropHandlers}
+      {...(canPostHere || sessionHome ? chatDrop.dropHandlers : {})}
     >
-      {header ?? <ConversationSurfaceHeader surface={props} />}
+      {header ?? <ConversationSurfaceHeader conversationMove={conversationMove} surface={props} />}
 
 
       {search.searchOpen ? (
@@ -336,6 +343,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                 showConversationsTab={conversationsTab !== null}
                 showAgentsTab={agentsTabAvailable}
                 showAutomationsTab={!isConversationSurface}
+                showTicketsTab={ticketsProjectId !== null}
                 showTriggersTab={triggersTabAvailable}
                 showTodosTab={todosTabAvailable}
                 visibleActiveTab={visibleActiveTab}
@@ -361,7 +369,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   ) : visibleActiveTab === 'messages' ? (
                     <ChannelMessageFeed
                       {...feedActionProps(messageActions)}
-                      readOnly={!roomControls.canPost}
+                      readOnly={!canPostHere}
                        canGrantChannelAccess={Boolean(activeChannel?.viewerIsMember && activeChannel.visibility === 'protected'
                          && !activeChannel.archivedAt && !props.messagesOnly && !props.packageEditor)}
                       channelAdminOnlyPosting={activeChannel?.adminOnlyPosting}
@@ -444,6 +452,9 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     isPersonalAssistantConversation={isPersonalAssistantConversation}
                     personalAssistantPresences={personalAssistantPresences}
                     currentUserId={me.user.id}
+                    ticketsProjectId={ticketsProjectId}
+                    triggersTabAvailable={triggersTabAvailable}
+                    conversationMove={conversationMove}
                     visibleActiveTab={visibleActiveTab}
                     onCreateAgent={onCreateAgent}
                   />
@@ -466,8 +477,9 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     workThread={workThread}
                   />
                 ) : null}
+                {visibleActiveTab === 'messages' && props.postingNotice}
                 {visibleActiveTab === 'messages'
-                  && (sessionHome ? phoneLayout : roomControls.canPost && !workThread?.readOnly)
+                  && (sessionHome ? phoneLayout : canPostHere)
                   ? surfaceComposer : null}
               </>
             ),
@@ -476,7 +488,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       </div>
 
       {deleteConfirm}
-      <DropZoneOverlay active={chatDrop.isDragging} label={t('overhaul.dropFiles')} />
+      <DropZoneOverlay active={chatDrop.isDragging && (canPostHere || Boolean(sessionHome))} label={t('overhaul.dropFiles')} />
     </div>
   )
 }

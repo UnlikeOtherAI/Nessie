@@ -54,6 +54,7 @@ const fixture = async (mode: 'project' | 'private' | 'team' | 'pa' = 'project') 
     agentBinding: { count: async () => 1, findFirst: async () => ({ id: agentId }) },
     channel: { findFirst: async () => channel, count: async () => 1 },
     toolRegistryEntry: { count: async () => 0, findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     message: { findMany: async () => [message] },
     project: { findUnique: async () => ({ teamId, visibility: 'public', members: [] }) },
@@ -207,6 +208,7 @@ test('only the team trigger can reuse its own build receipt while Dev remains en
     agent: { findFirst: async () => ({ ...f.agent, id: agentId, knowledgeSpaceMemberships: [],
       bindings: [{ channelId, channel: { teamId, projectId } }] }), findMany: async () => [{ id: agentId }] },
     project: { findMany: async () => [{ id: projectId }] },
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async ({ where }: { where: unknown }) => {
       assert.deepEqual(where, { teamId, subject: { in: [''] } })
       return [{ section: 'dev', subject: '', allowed: enabled }]
@@ -265,6 +267,7 @@ test('a CTO read uses the private project member’s computer, principal and pro
   Object.assign(f.prisma, {
     user: { findUnique: async () => ({ uoaSub: null }) },
     teamMember: { findUnique: async () => ({ role: 'member' }) },
+    guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] }, executorTeamAccess: { findUnique: async () => null },
     executor: { findMany: async () => permitted
       ? [{ id: computerId, scopeKind: 'organization', label: 'Builder', pairingOwnerUserId: userId }] : [] },

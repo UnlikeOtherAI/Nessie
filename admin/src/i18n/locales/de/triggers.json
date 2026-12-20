@@ -17,6 +17,7 @@
     "inactive": "Zugriff oder Auslöser geändert",
     "crmCreated": "CRM-Eintrag erstellt",
     "crmUnconfirmed": "CRM-Eintrag unbestätigt. Prüfen Sie DeepCRM vor einem erneuten Versuch.",
+    "record": "DeepCRM · {{id}}",
     "original": "Original anzeigen · 7 Tage gespeichert",
     "expired": "Original nicht verfügbar"
   },
@@ -172,7 +173,8 @@
     "agentInChannel": "{{agent}} in {{channel}}",
     "agent": "Agent {{id}}",
     "workflowLower": "Workflow {{id}}",
-    "unassigned": "nicht zugewiesen"
+    "unassigned": "nicht zugewiesen",
+    "conversationHidden": "Eine Unterhaltung in einer Direktnachricht, die Sie nicht öffnen können"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie konnte nicht prüfen, wer diesen Auslöser autorisiert hat. Autorisieren Sie ihn erneut, damit er weiterläuft.",
@@ -397,7 +399,10 @@
     "enabled": "Aktiviert",
     "cancel": "Abbrechen",
     "creating": "Wird erstellt…",
-    "createTrigger": "Auslöser erstellen"
+    "createTrigger": "Auslöser erstellen",
+    "reportOwn": "Seine Updates erscheinen in einer eigenen Unterhaltung.",
+    "reportHere": "Seine Updates erscheinen in dieser Unterhaltung.",
+    "postHere": "Stattdessen in dieser Unterhaltung posten"
   },
   "machineAccess": {
     "ownerFallback": "die Person, die den Zugriff eingerichtet hat",
@@ -812,7 +817,7 @@
         "document_woken": "Arbeit nach einer Dokumentänderung fortgesetzt",
         "reminder_cancelled": "Erinnerung abgebrochen"
       },
-      "readOnlyNotice": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben. Kommentiere das Ticket, um dem Agenten weitere Informationen zu geben.",
+      "readOnlyNotice": "Nur Personen, die das Board dieses Tickets bearbeiten dürfen, können in seinem Arbeits-Thread schreiben.",
       "noWake": {
         "work_ended": "Die Arbeit an diesem Ticket ist beendet. Eine Nachricht hier weckt daher niemanden. Verschiebe das Ticket in eine Startarbeitsspalte, um neu zu beginnen.",
         "not_followed": "Der Auslöser dieses Tickets liest keine Nachrichten im Arbeits-Thread. Eine Nachricht hier weckt daher niemanden. Kommentiere stattdessen das Ticket.",
@@ -1114,7 +1119,7 @@
     "sourceBlocked": "Ein allgemeiner Leser übernimmt den Posteingang. Prüfen Sie die Eingangsaktionen dieses Kontos.",
     "managedInClients": "Diese Quelle in Clients verwalten",
     "anotherAgent": "Ein anderer Agent",
-    "destinationConflict": "Diese Überwachung schreibt bereits in eine andere private Unterhaltung. Öffnen Sie ihren Auslöser, um dies zu ändern.",
+    "destinationConflict": "Diese Überwachung besteht bereits und schreibt an einen anderen Ort. Um das zu ändern, bitten Sie den Agenten, ihre Updates zu verschieben.",
     "automaticUnavailable": "Automatische Antworten sind für diesen Anbieter nicht verfügbar.",
     "loading": "Auslöser werden geladen…",
     "loadError": "Auslöser konnten nicht geladen werden.",

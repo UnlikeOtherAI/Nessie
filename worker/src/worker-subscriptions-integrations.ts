@@ -39,10 +39,12 @@ import {
   AgentEmailInboundJobPayloadSchema,
   AgentEmailRetentionJobPayloadSchema,
   AgentEmailSendJobPayloadSchema,
+  TICKET_WORK_NEWS_TOPIC,
   TICKET_WORK_SESSION_TOPIC,
   TICKET_WORK_STARTED_ACK_TOPIC,
   TICKET_WORK_SWEEP_TOPIC,
   TICKET_WORK_THREAD_MESSAGE_TOPIC,
+  TicketWorkNewsJobPayloadSchema,
   TicketWorkSessionJobPayloadSchema,
   TicketWorkStartedAckJobPayloadSchema,
   TicketWorkSweepJobPayloadSchema,
@@ -83,6 +85,7 @@ import { dispatchBoardResearchHandoff } from './control/board-research-handoff.j
 import { dispatchTicketThreadMessage } from './control/ticket-thread-message-dispatch.js'
 import { dispatchTicketWorkSession } from './control/ticket-work-session-wake.js'
 import { acknowledgeTicketWorkStarted } from './control/ticket-work-started-ack.js'
+import { postTicketWorkNews, prepareTicketCardRecipient } from '@nessie/team-admin/ticket-work-conversation'
 import { repositoryFeedbackDependencies, sweepRepositoryFeedback } from './control/repository-feedback.js'
 import { runTicketWorkSweep } from './control/ticket-work-sweep.js'
 import { enqueueBoardSourceHealthAlert } from './queue.js'
@@ -273,6 +276,18 @@ subscribe(
   TICKET_WORK_STARTED_ACK_TOPIC,
   async (job) => {
     await acknowledgeTicketWorkStarted(prisma, TicketWorkStartedAckJobPayloadSchema.parse(job.payload))
+  },
+  { signal: abortSignal },
+)
+
+// A question or an end settled on ticket work: news under its card in the
+// project conversation, after the card if it is missing.
+subscribe(
+  TICKET_WORK_NEWS_TOPIC,
+  async (job) => {
+    const payload = TicketWorkNewsJobPayloadSchema.parse(job.payload)
+    const recipient = await prepareTicketCardRecipient(prisma, payload)
+    await prisma.$transaction((tx) => postTicketWorkNews(tx, { ...payload, push: 'normal', recipient }))
   },
   { signal: abortSignal },
 )

@@ -3,17 +3,33 @@ import { ActivityIndicator, ScrollView, TextInput, View } from 'react-native'
 import { NessieIconButton, NessieLink } from '../actions/NessieButton'
 import { NessieMoreButton } from '../actions/NessieMenu'
 import type { NessieMenuItem } from '../actions/NessieMenu'
+import { NessieListRow } from '../lists/NessieListRow'
 import { NessieAvatarStack, NessieBadge, NessiePill } from '../marks/NessiePill'
 import type { NessieBarAction } from '../screens/NessieBars'
 import { NessiePressable, NessieText } from '../theme/primitives'
 import { useNessiePalette, useNessieStrings } from '../theme/theme'
 import { opacity, radius, size, space, typeScale } from '../theme/tokens.generated'
+import { conversationRowProps } from './conversationRow'
+import type { NessieConversationRowProps } from './conversationRow'
+
+/**
+ * Opens one conversation. Supply a translated label for the source icon and for the current state.
+ * `unreadLabel` is the translated phrase with the full count, even when the badge reads “99+”.
+ */
+export function NessieConversationRow(props: NessieConversationRowProps) {
+  return <NessieListRow {...conversationRowProps(props)} />
+}
 
 /** One reaction under a message: the emoji, how many people chose it, and whether the reader did. */
 export type NessieReaction = { emoji: string; count: number; isMine?: boolean }
 
 /** A reaction and its count. Pressing adds or takes back the reader's own. */
-export function NessieReactionChip(props: { reaction: NessieReaction; onPress: () => void }) {
+export function NessieReactionChip(props: {
+  reaction: NessieReaction
+  onPress: () => void
+  accessibilityLabel?: string
+  isDisabled?: boolean
+}) {
   const palette = useNessiePalette()
   const { reaction } = props
   const mine = reaction.isMine ?? false
@@ -21,9 +37,10 @@ export function NessieReactionChip(props: { reaction: NessieReaction; onPress: (
     <NessiePressable
       feedback="fade"
       onPress={props.onPress}
-      accessibilityLabel={`${reaction.emoji} ${reaction.count}`}
-      accessibilityState={{ selected: mine }}
-      style={{ minHeight: size.controlCompact, justifyContent: 'center' }}
+      accessibilityLabel={props.accessibilityLabel ?? `${reaction.emoji} ${reaction.count}`}
+      disabled={props.isDisabled}
+      accessibilityState={{ selected: mine, disabled: props.isDisabled ?? false }}
+      style={{ minHeight: size.controlRegular, justifyContent: 'center' }}
     >
       <View
         style={{
@@ -62,8 +79,11 @@ export type NessieMessageState = { status: 'sent' | 'sending' } | { status: 'fai
 export function NessieMessageRow(props: {
   author: string
   time: string
-  /** A `NessieAvatar`. */
+  /** A `NessieAvatar` or a portrait loaded by the host. */
   avatar: ReactElement
+  onAuthor?: () => void
+  /** A trailing control replaces the menu. */
+  trailing?: ReactElement
   text?: string
   tag?: string
   note?: string
@@ -79,6 +99,7 @@ export function NessieMessageRow(props: {
   const strings = useNessieStrings()
   const state = props.state ?? { status: 'sent' }
   const reactions = props.reactions ?? []
+  const author = <NessieText variant="labelStrong">{props.author}</NessieText>
   return (
     <View
       style={{
@@ -92,11 +113,11 @@ export function NessieMessageRow(props: {
       }}
     >
       {props.avatar}
-      <View style={{ flex: 1, gap: space.s4, alignItems: 'flex-start' }}>
+      <View style={{ flex: 1, gap: space.s4, alignItems: 'stretch' }}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.s6 }}>
-          <NessieText variant="labelStrong" numberOfLines={1}>
-            {props.author}
-          </NessieText>
+          {props.onAuthor ? (
+            <NessiePressable feedback="fade" onPress={props.onAuthor}>{author}</NessiePressable>
+          ) : author}
           {props.tag ? <NessiePill text={props.tag} outlined /> : null}
           <NessieText variant="caption" color="inkSubtle">
             {props.time}
@@ -129,7 +150,7 @@ export function NessieMessageRow(props: {
           </ScrollView>
         ) : null}
       </View>
-      {props.menu?.length ? <NessieMoreButton sections={props.menu} /> : null}
+      {props.trailing ?? (props.menu?.length ? <NessieMoreButton sections={props.menu} /> : null)}
     </View>
   )
 }
@@ -172,19 +193,25 @@ export function NessieReplySummary(props: {
   detail?: string
   unread?: number
   names?: string[]
+  participants?: ReactElement
+  unreadLabel?: string
   onPress: () => void
 }) {
   return (
     <NessiePressable
       feedback="fade"
       onPress={props.onPress}
-      style={{ minHeight: size.controlCompact, flexDirection: 'row', alignItems: 'center', gap: space.s8 }}
+      style={{ minHeight: size.controlRegular, flexDirection: 'row', alignItems: 'center', gap: space.s8 }}
     >
-      {props.names?.length ? <NessieAvatarStack names={props.names} size="xs" limit={3} /> : null}
+      {props.participants ?? (
+        props.names?.length ? <NessieAvatarStack names={props.names} size="xs" limit={3} /> : null
+      )}
       <NessieText variant="labelStrong" color="link">
         {props.title}
       </NessieText>
-      {props.unread ? <NessieBadge count={props.unread} /> : null}
+      {props.unread && props.unread > 0 ? (
+        <NessieBadge count={props.unread} accessibilityLabel={props.unreadLabel ?? String(props.unread)} />
+      ) : null}
       {props.detail ? (
         <NessieText variant="caption" color="inkSubtle" numberOfLines={1}>
           {props.detail}
@@ -199,6 +226,7 @@ export function NessieReplySummary(props: {
  * send button after it. Attachments, notices and suggestions go in `accessory`, above the field.
  * Put it in a `NessieBottomBar`. `trailing` stands in for Send while there is nothing to send;
  * `canSend` overrides the rule that there has to be text, for a message that is only a file.
+ * While `isBusy`, the draft stays visible and read-only.
  */
 export function NessieComposer(props: {
   value: string
@@ -240,7 +268,8 @@ export function NessieComposer(props: {
         <TextInput
           multiline
           value={props.value}
-          onChangeText={props.onChangeText}
+          editable={!isBusy}
+          onChangeText={isBusy ? undefined : props.onChangeText}
           placeholder={props.placeholder}
           placeholderTextColor={palette.inkSubtle}
           selectionColor={palette.link}
@@ -267,7 +296,8 @@ export function NessieComposer(props: {
               justifyContent: 'center',
             }}
           >
-            <ActivityIndicator size="small" color={palette.inkSubtle} />
+            <ActivityIndicator accessibilityLabel={strings.send} accessibilityRole="progressbar"
+              accessibilityState={{ busy: true }} size="small" color={palette.inkSubtle} />
           </View>
         ) : !sendable && trailing ? (
           <NessieIconButton

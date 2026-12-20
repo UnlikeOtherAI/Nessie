@@ -1,96 +1,75 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
-import type { GuestReach } from '@nessie/db'
-import { createChannelForUser } from '@nessie/team-admin'
+import {
+  ChannelTeamAccessError, createChannelForUser, loadConversationForUser, loadTicketWorkThreadGate,
+} from '@nessie/team-admin'
 
 import { createChannelViewerAccess } from '../src/services/channel-viewer-access.js'
 import { joinPublicChannel, listChannelsForUser } from '../src/services/channels.js'
 import { findThreadForUser } from '../src/services/message-read-state.js'
+import { guestTeam } from './guest-team-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
-/**
- * A project guest's rooms against a real database
- * (docs/plans/2026-12-17-project-guests): the ordinary rooms of their projects
- * that are public or theirs, never another project's public room, a protected
- * room they are not in, or a direct message filed in their project.
- */
-dbTest('a guest lists, opens, joins and creates only the rooms of their projects', async t => {
-  const prisma = new PrismaClient()
-  const organization = await prisma.organization.create({ data: { name: `guest-rooms-${randomUUID()}` } })
-  const users: string[] = []
-  t.after(async () => {
-    try {
-      await prisma.channel.deleteMany({ where: { organizationId: organization.id } })
-      await prisma.project.updateMany({ where: { organizationId: organization.id }, data: { teamId: null } })
-      await prisma.organization.delete({ where: { id: organization.id } })
-      await prisma.user.deleteMany({ where: { id: { in: users } } })
-    } finally { await prisma.$disconnect() }
-  })
-  const user = async (name: string) => {
-    const created = await prisma.user.create({ data: { displayName: name, email: `${randomUUID()}@example.test` } })
-    users.push(created.id)
-    return created.id
-  }
-  const owner = await user('Owner')
-  const guest = await user('Guest')
-  const anchor = await prisma.project.create({ data: { organizationId: organization.id, name: 'Team' } })
-  const team = await prisma.team.create({ data: { projectId: anchor.id, name: 'Team' } })
-  await prisma.project.update({ where: { id: anchor.id }, data: { teamId: team.id } })
-  const project = (name: string) => prisma.project.create({
-    data: { organizationId: organization.id, teamId: team.id, name, visibility: 'public' },
-  }).then((row) => row.id)
-  const shared = await project('Shared')
-  const other = await project('Other')
-  await prisma.projectMember.create({ data: { projectId: shared, userId: guest } })
-  const reach: GuestReach = { kind: 'projects', teamId: team.id, projectIds: [shared] }
-
-  const room = async (label: string, projectId: string, visibility: 'public' | 'protected', extra = {}) => {
-    const channel = await prisma.channel.create({ data: {
-      organizationId: organization.id, projectId, teamId: team.id, visibility, label,
-      slug: `${label.toLowerCase().replace(/\W+/g, '-')}-${randomUUID().slice(0, 8)}`, ...extra,
+dbTest('a guest opens named threads through the same room and work checks as a member', async t => {
+  const { prisma, organizationId, teamId, guest, inside, outside, ownDirect } = await guestTeam(t)
+  const viewer = { organizationId, teamId, userId: guest }
+  for (const room of [inside, outside]) {
+    const thread = await prisma.thread.create({ data: {
+      channelId: room.channelId, agentId: room.agentId, title: 'Project conversation',
     } })
-    const thread = await prisma.thread.create({ data: { channelId: channel.id, title: 'General' } })
-    return { id: channel.id, threadId: thread.id }
+    const input = { ...viewer, threadId: thread.id }
+    const conversation = await loadConversationForUser(prisma, input)
+    const access = await loadTicketWorkThreadGate(prisma, { ...input, channelId: room.channelId })
+    if (room === inside) {
+      assert.equal(conversation?.channel.id, inside.channelId)
+      assert.equal(access, null, 'a readable ordinary conversation')
+      assert.equal(await loadTicketWorkThreadGate(prisma, { ...input, channelId: ownDirect.channelId }), undefined,
+        'another readable room cannot stand in for this one')
+    } else {
+      assert.equal(conversation, null)
+      assert.equal(access, undefined, 'outside the projects shared with this guest')
+    }
   }
-  const open = await room('Open', shared, 'public')
-  const mine = await room('Mine', shared, 'protected')
-  await prisma.channelMember.create({ data: { channelId: mine.id, userId: guest } })
-  const locked = await room('Locked', shared, 'protected')
-  const elsewhere = await room('Elsewhere', other, 'public')
-  const direct = await room('Direct', shared, 'public', { type: 'dm', dmKey: `dm:${randomUUID()}` })
-  await prisma.channelMember.createMany({ data: [{ channelId: direct.id, userId: guest },
-    { channelId: direct.id, userId: owner }] })
+})
 
-  const listed = await listChannelsForUser(prisma, guest, organization.id, { selectedTeamId: reach })
-  assert.deepEqual(listed.map((row) => row.id).sort(), [open.id, mine.id].sort())
+/**
+ * A guest's rooms against a real database (docs/standards/project-guests.md):
+ * the rooms of their projects by the ordinary rules, and their own direct
+ * messages; never another project's public room, the team's shared rooms, a
+ * closed room they are not in, or other people's direct messages.
+ */
+dbTest('a guest lists, opens, joins and creates rooms in their projects, and has direct messages', async t => {
+  const team = await guestTeam(t)
+  const { prisma, organizationId, teamId, guest, inside, outside } = team
+  const listed = await listChannelsForUser(prisma, guest, organizationId, { selectedTeamId: teamId })
+  assert.deepEqual(listed.map((row) => row.id).sort(), [inside.channelId, team.ownDirect.channelId].sort())
 
-  const thread = (id: string) => findThreadForUser(prisma, id, guest, organization.id, reach)
-  assert.ok(await thread(open.threadId))
-  assert.ok(await thread(mine.threadId))
-  for (const hidden of [locked, elsewhere, direct]) {
-    assert.equal(await thread(hidden.threadId), null, 'another project, a closed room or a direct message')
-  }
   const { getVisibleChannel } = createChannelViewerAccess(prisma)
-  assert.ok(await getVisibleChannel(guest, organization.id, open.id, reach))
-  assert.equal(await getVisibleChannel(guest, organization.id, elsewhere.id, reach), null)
-  assert.equal(await getVisibleChannel(guest, organization.id, direct.id, reach), null)
+  for (const room of [inside, team.ownDirect]) {
+    assert.ok(await findThreadForUser(prisma, room.threadId, guest, organizationId, teamId))
+    assert.ok(await getVisibleChannel(guest, organizationId, room.channelId, teamId))
+  }
+  for (const hidden of [outside, team.general, team.direct, team.closedRoom]) {
+    assert.equal(await findThreadForUser(prisma, hidden.threadId, guest, organizationId, teamId), null)
+    assert.equal(await getVisibleChannel(guest, organizationId, hidden.channelId, teamId), null)
+  }
 
-  const join = (channelId: string) => joinPublicChannel(prisma, {
-    userId: guest, organizationId: organization.id, teamId: reach, channelId,
-  })
-  assert.equal((await join(open.id))?.id, open.id)
-  assert.equal(await join(elsewhere.id), null)
-  assert.equal(await prisma.channelMember.count({ where: { channelId: elsewhere.id, userId: guest } }), 0)
+  const join = (channelId: string) => joinPublicChannel(prisma, { userId: guest, organizationId, teamId, channelId })
+  await prisma.channelMember.deleteMany({ where: { channelId: inside.channelId, userId: guest } })
+  assert.equal((await join(inside.channelId))?.id, inside.channelId)
+  for (const hidden of [outside, team.general]) {
+    assert.equal(await join(hidden.channelId), null)
+    assert.equal(await prisma.channelMember.count({ where: { channelId: hidden.channelId, userId: guest } }), 0)
+  }
 
   const create = (input: { projectId?: string; scope?: 'standalone' }) => createChannelForUser(prisma, {
-    isOrganizationAdmin: false, label: `Guest room ${randomUUID().slice(0, 6)}`, organizationId: organization.id,
-    selectedTeamId: reach, teamId: team.id, userId: guest, visibility: 'public', ...input,
+    isOrganizationAdmin: false, label: `guest-room-${randomUUID().slice(0, 6)}`, organizationId,
+    selectedTeamId: teamId, teamId, userId: guest, visibility: 'public', ...input,
   })
-  const created = await create({ projectId: shared })
-  assert.equal(created?.projectId, shared)
-  assert.equal(await create({ projectId: other }), null, 'not in a project they were not given')
-  assert.equal(await create({ scope: 'standalone' }), null, 'not a room outside any project')
+  assert.equal((await create({ projectId: inside.projectId }))?.projectId, inside.projectId)
+  await assert.rejects(create({ projectId: outside.projectId }), ChannelTeamAccessError)
+  await assert.rejects(create({ scope: 'standalone' }), ChannelTeamAccessError,
+    'a room outside every project would be one they cannot open')
 })

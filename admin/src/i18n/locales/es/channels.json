@@ -203,7 +203,8 @@
     "todos": "Tareas",
     "triggers": "Activadores",
     "automations": "Automatizaciones",
-    "sections": "Secciones del canal"
+    "sections": "Secciones del canal",
+    "tickets": "Tickets"
   },
   "decisions": {
     "title": "Decisiones de agentes",
@@ -1142,7 +1143,27 @@
     },
     "genericAgent": "Agente",
     "systemName": "Sistema",
-    "personalAssistantName": "Asistente personal"
+    "personalAssistantName": "Asistente personal",
+    "move": {
+      "headerAction": "Mover las actualizaciones a una conversación nueva",
+      "headerTitle": "Las actualizaciones programadas y otras automáticas que llegan aquí llegarán en su lugar a una conversación nueva.",
+      "pending": "Moviendo las actualizaciones…",
+      "failed": "Las actualizaciones no se movieron.",
+      "unconfirmed": "No pudimos confirmar si se movieron las actualizaciones.",
+      "retry": "Reintentar",
+      "dismiss": "Cerrar",
+      "nothingToMove": "Ahora nada informa en esta conversación.",
+      "skipWhenEmpty": "Esta programación solo publica cuando su conversación tiene algo nuevo, así que se queda aquí.",
+      "notFound": "Estas actualizaciones ya se movieron, o esta conversación ya no existe.",
+      "requestReused": "Ese intento no se puede repetir. Elige de nuevo «Mover las actualizaciones a una conversación nueva» para empezar otra vez.",
+      "destinationGone": "Se eliminó la conversación a la que se movieron estas actualizaciones. Muévelas de nuevo para crear otra.",
+      "destinationRefused": "Las actualizaciones no se pueden mover a esa conversación. Muévelas a una conversación nueva.",
+      "sameConversation": "Estas actualizaciones ya llegan a esa conversación.",
+      "keptTitle": "Algunas actualizaciones no se movieron.",
+      "keptSkipWhenEmpty": "Se queda en la conversación anterior. Solo publica cuando esa conversación tiene algo nuevo.",
+      "keptAlreadyThere": "Ya publica aquí.",
+      "keptBack": "Abrir la conversación anterior"
+    }
   },
   "agentInfo": {
     "close": "Cerrar",
@@ -1290,6 +1311,7 @@
     "adminsReplyOnly": "Solo los administradores pueden responder en este canal de solo lectura.",
     "joinToReply": "Únete a este canal para responder.",
     "deleteAnnouncementConsequences": "Al eliminar este anuncio se cancelan las confirmaciones y los recordatorios pendientes. Esta acción no se puede deshacer.",
+    "deleteTicketCardConsequences": "Al eliminar esta tarjeta dejarás de recibir novedades de este ticket en tu chat con este agente; el agente sigue trabajando en él. Esta acción no se puede deshacer.",
     "cannotUndo": "Esta acción no se puede deshacer.",
     "adminAnnouncementNote": "Los anuncios de administración avisan a todas las personas del ámbito del canal. Estas alertas siempre están activadas.",
     "requiresConfirmation": "Requiere confirmación",
@@ -1503,6 +1525,5 @@
       "note": "{{agent}} leerá esto en su siguiente paso · se guarda en su proceso de pensamiento",
       "notRead": "{{agent}} no leyó esto"
     }
-  },
-  "guestAgentsNotice": "Los agentes todavía no responden a los invitados. Las personas de esta sala ven tus mensajes."
+  }
 }

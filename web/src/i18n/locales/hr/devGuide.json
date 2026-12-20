@@ -267,6 +267,11 @@
     ],
     "rules": "Postavke vrijede isključivo za odabrani tim. Svaki član može čitati tablicu; uređivati je mogu samo osobe koje upravljaju timom. Tekstovi tima ograđeni su obrnutim navodnicima kao podaci i nikada ne zaobilaze dopuštenja ili odobrenja."
   },
+  "organize": {
+    "title": "Organiziranje sesija T3 Code",
+    "text": "U Dev → Work → Sve sesije programiranja otvorite ⋯ da biste prikvačili, odgodili, zaključili ili arhivirali sesiju. Grupe mogu sadržavati sesije s više računala. Vratite sesiju iz arhive. Izbornik je i na sesiji, zadatku i u zapisniku. Glavna sesija ostaje otvorena dok je zadatak u tijeku ili na pregledu.",
+    "availability": "U izborniku zadatka i zapisnika sesiju možete zaključiti, ponovno otvoriti, grupirati, arhivirati ili vratiti. Uključite Thread Groups u T3 Codeu pod Postavke → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Otvorite <strong>Dev → DeepTest</strong> kako biste pročitali primjer izvješća i isprobali provjeru identiteta i sporazum na oglednim podacima.",

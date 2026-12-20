@@ -173,8 +173,8 @@ export const updateProjectTask = async (
     let activeMembers: ReadonlySet<string> = new Set()
     if (validUserIds.length > 0) {
       if (input.actorContext) {
-        const recipients = await ticketRecipientsForActor(prisma, input.actorContext, input.rosterDeps,
-          existing.projectId)
+        const recipients = await ticketRecipientsForActor(prisma, input.actorContext, existing.projectId,
+          input.rosterDeps)
         activeMembers = new Set(recipients.keys())
       } else {
         activeMembers = new Set(

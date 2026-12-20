@@ -253,7 +253,7 @@ type AgentVisibility = {
 
 /** An agent of the selected team (or a system agent) this person may see. */
 const visibleAgentWhere = (visibility: AgentVisibility): Prisma.AgentWhereInput => ({
-  AND: [agentWorkingInTeamWhere(visibility.teamId), buildAgentVisibilityWhere(visibility)],
+  AND: [agentWorkingInTeamWhere(visibility.teamId, visibility.userId), buildAgentVisibilityWhere(visibility)],
 })
 
 const visibleRunWhere = (visibility: AgentVisibility): Prisma.RunWhereInput => ({
@@ -261,7 +261,7 @@ const visibleRunWhere = (visibility: AgentVisibility): Prisma.RunWhereInput => (
   thread: {
     channel: {
       organizationId: visibility.organizationId,
-      ...channelInTeamWhere(visibility.teamId),
+      ...channelInTeamWhere(visibility.teamId, visibility.userId),
       OR: [
         { visibility: 'public' },
         { members: { some: { userId: visibility.userId } } },

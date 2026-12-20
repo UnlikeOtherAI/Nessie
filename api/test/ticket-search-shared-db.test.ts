@@ -345,7 +345,7 @@ dbTest('comments and custom field values are in the ticket document, admitted in
     assert.deepEqual(ids(meaning), [w.publicRoomTicket],
       'hidden rooms never crowd out the public room in the vector arm')
     const safe = (runId: string, teamId = w.teamA.id) =>
-      runIsSearchSafe(prisma, { runId, organizationId: w.org.id, teamId })
+      runIsSearchSafe(prisma, { runId, organizationId: w.org.id, teamId, viewer: null })
     assert.equal(await safe(w.ordinary.run.id), true)
     for (const hidden of [w.dm, w.systemRoom, w.siblingRoom, w.deletedRoom]) {
       assert.equal(await safe(hidden.run.id), false)
@@ -393,8 +393,9 @@ dbTest('comments and custom field values are in the ticket document, admitted in
       const listed = (await searchProjectTasks(prisma, w.org.id, { text: query, limit: 50 }, {
         projectIds,
         teamId: w.teamA.id,
+        viewer: w.ben.id,
         isReadable: async (task) => await runIsSearchSafe(prisma, {
-          runId: task.runId, organizationId: w.org.id, teamId: w.teamA.id,
+          runId: task.runId, organizationId: w.org.id, teamId: w.teamA.id, viewer: w.ben.id,
         }) && canUserReadRunDerivedRecord(prisma, { organizationId: w.org.id, runId: task.runId,
             uoaIdentity: undefined, userId: w.ben.id }),
       })).data.map((task) => task.id)

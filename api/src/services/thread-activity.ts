@@ -1,5 +1,8 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, messageReadStateJoins, resolveReadableMailboxIds, unreadMessagePredicate, type LivePersonDisplayResolver } from '@nessie/team-admin'
+import {
+  buildAccessibleThreadWhere, DEFAULT_CONVERSATION_TITLE, resolveReadableMailboxIds, type LivePersonDisplayResolver,
+} from '@nessie/team-admin'
+import { messageReadStateJoins, unreadMessagePredicate } from '@nessie/team-admin/feed-visibility'
 import { decodeKeysetCursor, encodeKeysetCursor, parseAgentId, parseChannelId, parseThreadId } from '@nessie/schemas'
 import type { AuthorizedActionContext, UoaSessionIdentity } from '@nessie/schemas'
 

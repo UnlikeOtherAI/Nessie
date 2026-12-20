@@ -10,8 +10,13 @@ const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('explicit private owner automation grant requires local opt-in and preserves monotonic revocation', async t => {
   const f = await personalAdmissionFixture(t)
+  // It reports into a conversation of its own, so where an occurrence ran differs from the target.
+  const report = await f.prisma.thread.create({ data: { channelId: f.thread.channelId, agentId: f.seed.agentId } })
+  f.extraThreadIds.push(report.id)
   const trigger = await f.prisma.agentTrigger.create({ data: { agentId: f.seed.agentId, type: 'scheduled',
-    config: { cron: '0 12 * * *' }, targetChannelId: f.thread.channelId, targetThreadId: f.thread.id } })
+    config: { cron: '0 12 * * *' }, targetChannelId: f.thread.channelId, targetThreadId: f.thread.id,
+    reportThreadId: report.id } })
+  assert.equal((await f.prisma.agentTrigger.findUniqueOrThrow({ where: { id: trigger.id } })).reportThreadId, report.id)
   const input = { config: f.config, organizationId: f.seed.organizationId, teamId: f.teamId,
     ownerUserId: f.owner.id, triggerId: trigger.id, authorize: true, expectedRevision: 0 }
   await assert.rejects(setPersonalAutomationAuthorization(f.prisma, input))
@@ -32,9 +37,28 @@ dbTest('explicit private owner automation grant requires local opt-in and preser
   assert.equal(grant.automationId, trigger.id)
   assert.equal(grant.backgroundConsentRevision, 7)
   const read = { automationId: trigger.id, principal: f.pin.personalAuthority.principal, binding: f.pin,
-    agentId: f.seed.agentId, rootThreadId: f.thread.id, rootChannelId: f.thread.channelId,
+    agentId: f.seed.agentId, rootThreadId: f.thread.id, rootOccurrence: null, rootChannelId: f.thread.channelId,
     backgroundConsentRevision: 7, authorizationRevision: grant.revision }
   assert.deepEqual(await readPersonalAutomationGrant(f.prisma, read), grant)
+  // The root's occurrence (D1): its receipt's thread is asked, not the target;
+  // `none` asks the target; a rejected ancestry is refused even in the target.
+  const held = { ...read, rootThreadId: report.id }
+  assert.deepEqual(await readPersonalAutomationGrant(f.prisma, { ...held,
+    rootOccurrence: { kind: 'found', runThreadId: report.id } }), grant, 'held where it reports, not its target')
+  assert.equal(await readPersonalAutomationGrant(f.prisma, { ...held,
+    rootOccurrence: { kind: 'none' } }), null, 'no receipt asks the target, and this run is not in it')
+  assert.equal(await readPersonalAutomationGrant(f.prisma, { ...held,
+    rootOccurrence: { kind: 'invalid' } }), null, 'a rejected ancestry is refused where it reports too')
+  assert.deepEqual(await readPersonalAutomationGrant(f.prisma, { ...read,
+    rootOccurrence: { kind: 'none' } }), grant)
+  assert.deepEqual(await readPersonalAutomationGrant(f.prisma, { ...read,
+    rootOccurrence: { kind: 'found', runThreadId: f.thread.id } }), grant)
+  assert.equal(await readPersonalAutomationGrant(f.prisma, { ...read,
+    rootOccurrence: { kind: 'found', runThreadId: report.id } }), null, 'its occurrence ran where it reports')
+  assert.equal(await readPersonalAutomationGrant(f.prisma, { ...read,
+    rootOccurrence: { kind: 'found', runThreadId: randomUUID() } }), null, 'its occurrence ran elsewhere')
+  assert.equal(await readPersonalAutomationGrant(f.prisma, { ...read,
+    rootOccurrence: { kind: 'invalid' } }), null, 'a rejected ancestry never falls back to the target')
   for (const change of [{ authorizationRevision: 2 }, { backgroundConsentRevision: null },
     { backgroundConsentRevision: 8 },
     { rootThreadId: randomUUID() }, { rootChannelId: randomUUID() },

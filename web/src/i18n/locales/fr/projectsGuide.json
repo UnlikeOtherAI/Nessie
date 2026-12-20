@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Vérification en conditions réelles",
     "text": "Dans les paramètres du projet, choisissez le site HTTPS déployé et, si besoin, un tableau de test de l’équipe. Le ticket reste ouvert jusqu’à la réussite des vérifications."
+  },
+  "qualityReadiness": {
+    "title": "Suivi qualité logiciel incomplet et signaux d’ingénierie",
+    "text": [
+      "Dans les projets logiciels, l’<strong>Aperçu</strong> affiche quatre cartes opérationnelles sobres lorsqu’un point demande attention — <strong>Demande votre action</strong>, <strong>Activité d’ingénierie en direct</strong>, <strong>Pression clients et production</strong> et <strong>Erreurs répétées de l’agent</strong> (avec les actions directes <strong>Marquer respectée</strong> et <strong>Retirer</strong>) — ainsi que les vérifications de traçabilité manquantes pour le suivi des bugs, les rapports de plantage (comme Sentry), la surveillance des serveurs, l’analytique produit ou les retours clients, une cible de vérification en direct et <code>development.md</code>. Chaque ligne mène directement à la configuration.",
+      "Choisissez <strong>Inutile</strong> pour tout élément non applicable ou masquez les vérifications pour les projets non logiciels. Rétablissez des éléments masqués ou activez les vérifications sur un nouveau projet dans <strong>Paramètres</strong> → <strong>Général</strong>. Consultez <cto>CTO et ingénierie</cto> pour le guide complet des manuels, rétros et MCP."
+    ]
   }
 }

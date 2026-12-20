@@ -1,4 +1,26 @@
 export { canonicalLearningMarkdown } from './learning-markdown.js'
+export {
+  CORRECTIONS_BLOCK_HEADER,
+  DEFAULT_SESSION_CORRECTIONS_LIMIT,
+  DEFAULT_SESSION_CORRECTIONS_MAX_CHARS,
+  formatCorrectionMemoryBlockText,
+  formatCorrectionsBlock,
+  formatCorrectionsBlockWithDelivered,
+  latestEligibleCorrectionCreatedAt,
+  listActiveCorrections,
+  logCorrectionRecallsInjected,
+  recordCorrection,
+  recordCorrectionVerification,
+  retireCorrection,
+  type CorrectionRecord,
+  type CorrectionScope,
+  type CorrectionStatus,
+  type ListActiveCorrectionsInput,
+  type LogCorrectionRecallsInput,
+  type RecordCorrectionInput,
+  type RecordCorrectionVerificationInput,
+  type RetireCorrectionInput,
+} from './corrections.js'
 export { sourceNames as consolidationSourceNames } from './consolidation-writes.js'
 export { embedForCapture, getEmbedding } from './embed.js'
 export { computeFingerprint } from './fingerprint.js'

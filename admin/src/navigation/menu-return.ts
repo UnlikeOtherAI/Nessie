@@ -15,7 +15,11 @@ export const menuSelectionHistory = (
   pathname: string,
   previousPathname: string | null,
   root: string,
+  state?: unknown,
 ): 'push' | 'replace' | 'replace-root-then-push' => {
+  // A person can select a row while Channels is still resolving its default
+  // room. Make that history entry an explicit menu visit before leaving it.
+  if (pathname === root && root === '/channels' && !readMenuRootHold(state)) return 'replace-root-then-push'
   if (pathname === root) return 'push'
   if (previousPathname === root) return 'replace'
   return 'replace-root-then-push'

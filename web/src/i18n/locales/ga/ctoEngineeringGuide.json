@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Cad a chlúdaíonn an treoir seo",
+    "text": [
+      "Tabhair bealach in-athdhéanta do ghníomhaire innealtóireachta nó CTO chun smaointe a mhúnlú, cód a scríobh, athbhreithnithe ilsamhla a rith, eisiúintí beo a sheiceáil agus foghlaim ó bhotúin — gan ort féin a athrá gach seachtain.",
+      "Oibríonn gach rud ar an leathanach seo in dhá áit: taobh istigh de Nessie ar an ngréasán agus ar fhóin phóca, agus ó d’uirlisí AI péireáilte (Claude Code, Codex, ChatGPT nó aon chliant MCP) trí <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Cá bhfuil gach cuid",
+    "items": [
+      "<strong>Gníomhaire → Scileanna</strong>: cuir na 13 scil innealtóireachta ionsuite ar siúl nó as d’aon ghníomhaire.",
+      "<strong>Doiciméid</strong> agus <strong>Tionscadal → Doiciméid</strong>: foilsigh do lámhleabhair innealtóireachta <code>development.md</code> don fhoireann ar fad agus do thionscadail ar leith.",
+      "<strong>Dev → Sainroghanna samhla</strong>: roghnaigh samhlacha réamhshocraithe códaithe agus athbhreithnithe agus leibhéil iarrachta do d’fhoireann.",
+      "<strong>Tionscadal → Forbhreathnú</strong>: coinnigh súil ar an méid a éilíonn gníomh uait, obair chódaithe ghníomhach, brú custaiméirí agus tuairteála, botúin athfhillteacha gníomhairí, agus uirlisí inrianaitheachta atá ar iarraidh.",
+      "<strong>Tionscadal → Socruithe → Ginearálta</strong>: cumasaigh, ceil nó cuir ar ais seiceálacha cáilíochta bogearraí do thionscadal.",
+      "<strong>Do shocruithe → Slándáil → Nessie MCP</strong>: ceangail Claude Code, Codex nó ChatGPT chun gach rud thuas a léamh agus a rialú ó do shreabhadh oibre féin."
+    ]
+  },
+  "lifecycle": {
+    "title": "Conas a bhogann obair ó smaoineamh go heisiúint fhíoraithe",
+    "text": [
+      "Oibríonn gníomhaire CTO is fearr nuair a leanann sé lúb shoiléir amháin in ionad léim díreach isteach in eagarthóireacht. Fanann tusa i gceannas ar threo an táirge, cumaisc rioscúla agus rialacha fadtéarmacha; láimhseálann an gníomhaire fionnachtain, cur i bhfeidhm, seiceálacha agus ullmhúchán athbhreithnithe."
+    ],
+    "legend": [
+      "<strong>Smaoineamh agus ceistiú</strong>: tástáil iarratas garbh le ceisteanna gearra dírithe sula scríobhann aon duine cód.",
+      "<strong>Sonraíocht agus ticéid</strong>: déan sonraíocht táirge ghonta intástáilte agus ticéid bheaga de na cinntí comhaontaithe ar <boards>chlár an tionscadail</boards>.",
+      "<strong>Tógáil agus tástálacha</strong>: scríobh tástálacha teipthe ar dtús, cuir i bhfeidhm go glan ar <computers>Nessie Computer</computers> péireáilte, agus rith seiceálacha an tionscadail.",
+      "<strong>Athbhreithniú foirne</strong>: iarr ar an dara samhail nó athbhreithneoir an diff a sheiceáil le haghaidh fabhtanna, bearnaí slándála agus cásanna imeallacha sula bhfeiceann tusa é.",
+      "<strong>Seiceáil bheo</strong>: fíoraigh an leagan imscartha i <projects>dtimpeallacht fíoraithe bheo</projects> an tionscadail ionas go n-éireoidh le fíorshreafaí úsáideoirí.",
+      "<strong>Athbhreithniú siarghabhálach agus rialacha</strong>: scrúdaigh ritheanna le déanaí le haghaidh frithchuimilte, sábháil rialacha buana nach ndéanfar botúin arís, agus coinnigh <code>development.md</code> cothrom le dáta."
+    ]
+  },
+  "skills": {
+    "title": "Roghnaigh scileanna innealtóireachta do do ghníomhaire",
+    "text": [
+      "Tá 13 scil innealtóireachta ionsuite i Nessie. Oscail gníomhaire, téigh go <strong>Scileanna</strong>, agus roghnaigh conas a lódálann gach scil: <strong>Ar fáil</strong> (lódálann an gníomhaire í nuair a éilíonn tasc í), <strong>I gcónaí</strong> (lódáilte ar gach rith), nó <strong>Eisiata</strong> (múchta).",
+      "Do ghníomhaire tiomnaithe CTO nó príomhinnealtóireachta, socraigh <strong>Athbhreithniú cód</strong> (<code>code-review</code>) agus <strong>Athbhreithniú siarghabhálach innealtóireachta</strong> (<code>retro</code>) go <strong>I gcónaí</strong> más mian leat go mbeidh siad gníomhach de réir réamhshocraithe, agus coinnigh an chuid eile <strong>Ar fáil</strong> chun comhráite a choinneáil dírithe."
+    ],
+    "headers": {
+      "skill": "Scil",
+      "stage": "Céim",
+      "useWhen": "Úsáid nuair is mian leat go ndéanfaidh an gníomhaire"
+    },
+    "rows": [
+      ["<strong>Cuireadh ar bord CTO</strong><br/><code>cto-onboarding</code>", "Socrú", "Stórtha, cláir agus doiciméid tionscadail a iniúchadh, gan ach na ceisteanna atá ar iarraidh a chur, agus lámhleabhair <code>development.md</code> d’fhoirne agus do thionscadail a dhréachtú nó a nuashonrú."],
+      ["<strong>Ceistiú le doiciméid</strong><br/><code>grill-with-docs</code>", "Pleanáil", "Agallamh críochnúil a chur ort chun débhríocht dearaidh a réiteach roimh chódú, bunaithe ar do dhoiciméid agus ar do bhunachar cód reatha."],
+      ["<strong>Go sonraíocht</strong><br/><code>to-spec</code>", "Pleanáil", "Plé ailínithe a iompú ina shonraíocht táirge ghonta intástáilte le teorainneacha agus samplaí soiléire."],
+      ["<strong>Go ticéid</strong><br/><code>to-tickets</code>", "Pleanáil", "Sonraíocht cheadaithe a bhriseadh síos i dticéid bheaga inghearacha is féidir a fhíorú go neamhspleách ar chlár tionscadail."],
+      ["<strong>Dearadh bunachair cód</strong><br/><code>codebase-design</code>", "Ailtireacht", "Teorainneacha glana modúl a dhearadh agus scáileáin agus uirlisí cabhracha reatha a athúsáid sula scríobhtar cód nua."],
+      ["<strong>Cuir i bhfeidhm</strong><br/><code>implement</code>", "Tógáil", "Ticéad comhaontaithe a thógáil ó thús go deireadh le forbairt faoi stiúir tástála, fíorfhíorú agus iarratas tarraingthe glan ar Nessie Computer nó T3 Code."],
+      ["<strong>Fabhtanna a dhiagnóisiú</strong><br/><code>diagnosing-bugs</code>", "Dífhabhtú", "Tuairt nó aischéimniú a atáirgeadh le tástáil teipthe ar dtús, an bhunchúis a aonrú agus í a dheisiú go buan."],
+      ["<strong>Athbhreithniú cód</strong><br/><code>code-review</code>", "Athbhreithniú", "Athbhreithniú sár-chomhartha sáraíochta a rith roimh chumasadh ag baint úsáide as do shuíocháin athbhreithnithe cumraithe, samhlacha ó theaghlaigh éagsúla agus rialacha sábháilte."],
+      ["<strong>Athbhreithniú siarghabhálach innealtóireachta</strong><br/><code>retro</code>", "Foghlaim", "Rianta rith le déanaí, aiseolas PR agus rialacha sábháilte a scrúdú chun frithchuimilt a bhaint, ceachtanna roimhe seo a fhíorú agus rialacha as feidhm a scor."],
+      ["<strong>Ceangail Sentry</strong><br/><code>connect-sentry</code>", "Inbhraiteacht", "Tú a threorú trí webhooks tuairteála Sentry agus cuardaigh saincheisteanna inléite amháin a nascadh go díreach le tionscadal."],
+      ["<strong>Ceangail Clients leis an táirge</strong><br/><code>connect-clients-to-product</code>", "Aiseolas", "Comhráite custaiméirí ó Nessie Clients a nascadh le do riaráiste innealtóireachta agus teorainneacha príobháideachais custaiméirí á gcoimeád slán."],
+      ["<strong>Ceangail comharthaí</strong><br/><code>connect-signals</code>", "Inbhraiteacht", "Rianú fabhtanna, tuairiscí tuairteála, monatóireacht freastalaí, anailísíocht táirge agus fíorú beo a nascadh chun bearnaí inrianaitheachta an Fhorbhreathnaithe a líonadh."],
+      ["<strong>Coimeádaí gealltanas</strong><br/><code>promise-keeper</code>", "Cáilíocht", "Gealltanais intomhaiste iontaofachta, luais nó costais a shainiú le seiceálacha oibiachtúla agus scuaba athfhillteacha a shocrú chun iad a choinneáil."]
+    ]
+  },
+  "playbooks": {
+    "title": "Treoraigh gach rith le lámhleabhair foirne agus tionscadail",
+    "text": [
+      "In ionad do rialacha a athrá sa chomhrá, foilsigh doiciméad gairid dar teideal <code>development.md</code>. Tacaíonn Nessie le dhá shraith a oibríonn go glan le chéile:",
+      "Foilsigh <strong>lámhleabhar foirne</strong> i <documents>Doiciméid</documents> chomhroinnte d’fhoirne do chaighdeáin a bhaineann le gach stór (ainmniú brainse, nósanna PR, rialacha slándála, stíl cumarsáide). Foilsigh <strong>lámhleabhar tionscadail</strong> i <strong>Tionscadal → Doiciméid</strong> don bhunachar cód sonrach sin (orduithe tástála, céimeanna imscartha, rialacha athbhreithnithe breise agus gealltanais táirge)."
+    ],
+    "legend": [
+      "<strong>Lámhleabhar Foirne</strong>: caighdeáin innealtóireachta don fhoireann ar fad i <strong>Doiciméid</strong> chomhroinnte.",
+      "<strong>Lámhleabhar Tionscadail</strong>: rialacha stóir ar leith, orduithe tástála agus gealltanais eisiúna i <strong>Tionscadal → Doiciméid</strong>.",
+      "<strong>Rialacha Sábháilte</strong>: ceartúcháin bhuana a taifeadadh ó d’athbhreithnithe agus athbhreithnithe siarghabhálacha.",
+      "<strong>Comhrá Foirne</strong>: comhráite idirghníomhacha le do ghníomhaire CTO a chuireann do lámhleabhar foirne, lámhleabhar tionscadail agus rialacha sábháilte le chéile.",
+      "<strong>Obair Ticéad</strong>: fanann seisiúin dhírithe cúlra ticéad teoranta go docht do lámhleabhar agus rialacha an tionscadail féin, ag coinneáil tionscadail atá inrochtana d’aíonna scartha go glan ó nótaí na foirne.",
+      "<strong>Forbhreathnú Tionscadail</strong>: taispeánann aon riail shábháilte a théann siar ionas gur féidir leat í a fhíorú, a scor nó a chur chun cinn mar sheiceáil uathoibrithe."
+    ],
+    "stepsTitle": "Scríobh development.md úsáideach i gcúig nóiméad",
+    "steps": [
+      "Oscail <strong>Tionscadal → Doiciméid</strong> (nó <strong>Doiciméid</strong> na foirne do chaighdeáin chomhroinnte) agus cruthaigh doiciméad dar teideal <code>development.md</code>.",
+      "Coinnigh faoi bhun leathanaigh amháin é. Dírigh ar chomhaid atá sa stór cheana in ionad lámhleabhair fhada thagartha a chóipeáil.",
+      "Sonraigh cé na stórtha a bhaineann leis an tionscadal, conas a ritheann tástálacha agus tógálacha, agus cad a chaithfidh pas a fháil sula mbíonn iarratas tarraingthe réidh.",
+      "Liostaigh cathain is mian leat athbhreithnithe breise nó scileanna ar leith — mar shampla, athbhreithniú sáraíochta ón dara samhail a éileamh ar athruithe fíordheimhnithe, billeála nó bunachair shonraí.",
+      "Scríobh síos gealltanais neamh-idirbheartaithe (mar rialacha príobháideachais, ardáin tacaithe nó srianta dearaidh), ansin foilsigh an doiciméad ionas go léifidh gach seisiún an leagan ceadaithe."
+    ],
+    "after": [
+      "Má phléann tú sonraí íogaire i dteachtaireacht dhíreach phríobháideach, ní chóipeálann Nessie iad go ciúin riamh isteach i lámhleabhar comhroinnte — foilsigh caighdeáin chomhroinnte go díreach i <strong>Doiciméid</strong> nó ceadaigh dréacht nuair a mholann gníomhaire nuashonrú."
+    ]
+  },
+  "models": {
+    "title": "Socraigh réamhshocruithe códaithe agus athbhreithnithe ilsamhla",
+    "text": [
+      "Oscail <dev>Dev → Sainroghanna samhla</dev> chun cinneadh a dhéanamh cé na samhlacha agus leibhéil iarrachta a láimhseálann pleanáil, cur i bhfeidhm, deisiúcháin thapa agus athbhreithnithe neamhspleácha ar do ríomhairí nasctha.",
+      "Trí theaghlach samhla amháin a phéireáil chun cód a scríobh le teaghlach samhla eile le haghaidh athbhreithniú sáraíochta, aimsítear spotaí dalla nach bhfeiceann samhail amháin. Nuashonraigh sainroghanna nuair a thagann samhlacha nua ar do ríomhairí — nó coigeartaigh iad go díreach ó MCP."
+    ]
+  },
+  "learning": {
+    "title": "Cuimhnigh botúin agus fíoraigh go bhfanann siad deisithe",
+    "text": [
+      "Nuair a cheartaíonn tú gníomhaire le linn athbhreithniú cód, nó nuair a nochtann athbhreithniú siarghabhálach innealtóireachta botún athfhillteach, sábháil é mar <strong>cheartú cuimhnithe</strong> — teoranta do thionscadal amháin nó don fhoireann ar fad.",
+      "Rianaíonn gach riail an seasann sí i ndáiríre in obair níos déanaí:"
+    ],
+    "items": [
+      "<strong>Gníomhach</strong>: taispeánta do do ghníomhairí sula dtosaíonn seisiúin chódaithe agus ticéad.",
+      "<strong>Fíoraithe</strong>: tar éis trí sheiceáil ghlan as a chéile, marcáiltear an riail mar fhíoraithe ionas go mbeidh a fhios agat gur greamaigh an nós.",
+      "<strong>Aischéimnithe</strong>: má fhilleann an botún céanna, ardaítear an riail go barr na seisiún amach anseo agus feictear í sa chárta <strong>Botúin athfhillteacha gníomhairí</strong> ar <strong>Tionscadal → Forbhreathnú</strong>.",
+      "<strong>Cuir chun cinn nó scoir</strong>: nuair a théann riail siar faoi dhó, déan riail bhuan linter nó tástáil uathoibrithe di, ansin roghnaigh <strong>Scoir</strong> chun liosta rialacha do ghníomhaire a choinneáil gonta."
+    ],
+    "retroTitle": "Rith athbhreithnithe siarghabhálacha bunaithe ar rianta",
+    "retroText": [
+      "Iarr ar do ghníomhaire CTO athbhreithniú siarghabhálach innealtóireachta a rith tar éis sprint, eipic nó seachtain dhian. In ionad buille faoi thuairim ó chuimhne, scrúdaíonn an gníomhaire ritheanna críochnaithe agus teipthe le déanaí i gcainéil phoiblí an tionscadail chun a aibhsiú cé na huirlisí a theip is minice, cé na ritheanna a chuaigh i bhfostú ag ath-iarracht ar an gcéim bhriste chéanna, agus ar laghdaigh rátaí earráide tar éis do riail shábháilte is déanaí."
+    ]
+  },
+  "overview": {
+    "title": "Aimsigh fadhbanna go luath ar Fhorbhreathnú Tionscadail",
+    "text": [
+      "Taispeánann tionscadail bhogearraí achoimre oibriúcháin chiúin gan torann díreach ar <strong>Tionscadal → Forbhreathnú</strong>. Nuair a bhíonn gach rud glas, ní chuireann aon rud breise tranglam ar an scáileán. Ní bhíonn cártaí le feiceáil ach nuair a éilíonn rud éigin d’aird nó cinneadh:"
+    ],
+    "items": [
+      "<strong>Éilíonn gníomh uait</strong>: uathoibrithe ar sos nó briste, ticéid ag fanacht ar ríomhaire as líne, agus ceaduithe ar feitheamh do shínithe.",
+      "<strong>Cuisle bheo innealtóireachta</strong>: seisiúin chódaithe ghníomhacha leis an tsamhail atá in úsáid, ticéid ag fanacht ar athbhreithniú, agus seiceálacha fíoraithe beo a theip.",
+      "<strong>Brú custaiméirí agus táirgeachta</strong>: ticéid oscailte tuairteála Sentry agus fadhbanna tuairiscithe ag custaiméirí nasctha ó Clients.",
+      "<strong>Botúin athfhillteacha gníomhairí</strong>: rialacha innealtóireachta aischéimnithe le gníomhartha aon-chliceáil <strong>Marcáil coinnithe</strong> agus <strong>Scoir</strong> díreach ar an gcárta.",
+      "<strong>Bearnaí inrianaitheachta bogearraí</strong>: seiceálann sé bhunriachtanas — rianú fabhtanna, tuairiscí tuairteála (cosúil le Sentry), monatóireacht freastalaí, anailísíocht táirge nó éileamh custaiméirí, sprioc fíoraithe beo, agus <code>development.md</code>. Nascann gach mír atá ar iarraidh go díreach leis an scáileán ina gceanglaíonn tú í."
+    ],
+    "manageTitle": "Ciúnaigh seiceálacha nach mbaineann leis",
+    "manageText": [
+      "Roghnaigh <strong>Níl gá leis</strong> ar aon sraith inrianaitheachta nach n-oireann do thionscadal, nó ceil na seiceálacha go hiomlán do thionscadail nach bogearraí iad. Is féidir leat seiceálacha a chumasú do thionscadal úrnua nó sraitheanna ceiltithe a chur ar ais ag am ar bith i <strong>Tionscadal → Socruithe → Ginearálta</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Rialaigh gach rud trí Nessie MCP",
+    "text": [
+      "Is féidir gach rud sa treoir seo a iniúchadh agus a rialú ó Claude Code, Codex, ChatGPT nó aon chliant péireáilte eile atá ceangailte le <mcp>Nessie MCP</mcp>. Ceangail uair amháin i <strong>Do shocruithe → Slándáil → Nessie MCP</strong>, cuir tic sna scóipeanna is mian leat a thabhairt ar iasacht, agus rith do shreabhadh oibre innealtóireachta ón teirminéal nó ó do chúntóir.",
+      "Urramaíonn gach glao MCP do bhallraíocht bheo foirne, do rochtain tionscadail agus do rialacha ceadaithe: iarrann foilsiú dréacht <code>development.md</code> ort é a cheadú i Nessie fós, agus éilíonn athrú rialacha foirne nó sainroghanna samhla Dev cead riarthóra."
+    ],
+    "headers": {
+      "area": "Cad a rialaíonn tú",
+      "tools": "Uirlisí MCP",
+      "access": "Éifeacht agus scóip"
+    },
+    "rows": [
+      ["<strong>Scileanna gníomhaire</strong><br/>Brabhsáil an chatalóg agus socraigh Ar fáil, I gcónaí nó Eisiata in aghaidh na scile", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Léamh / Scríobh<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Lámhleabhair innealtóireachta</strong><br/>Léigh, dréachtaigh agus iarr foilsiú ar <code>development.md</code> foirne nó tionscadail", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Léamh / Scríobh<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Sainroghanna samhla Dev</strong><br/>Léigh samhlacha aimsithe agus nuashonraigh samhlacha réamhshocraithe códaithe agus athbhreithnithe", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Léamh / Scríobh<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Sláinte agus seiceálacha Fhorbhreathnú Tionscadail</strong><br/>Léigh na 4 chárta comharthaí oibriúcháin agus bearnaí inrianaitheachta, ceil/cuir seiceálacha ar ais, réitigh rialacha aischéimnithe", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Léamh / Scríobh<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Rialacha innealtóireachta cuimhnithe</strong><br/>Liostaigh, taifead, fíoraigh (coinnithe nó athfhillteach) agus scoir rialacha tionscadail nó foirne", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Léamh / Scríobh / Scrios<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Diagnóisic athbhreithnithe siarghabhálaigh bunaithe ar rianta</strong><br/>Scrúdaigh láthair earráidí uirlisí le déanaí, lúba ath-iarrachta athfhillteacha agus tionchar rialacha roimh/tar éis", "<code>nessie_retro_run_traces</code>", "Léamh<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Sampla: iniúch agus coigeartaigh tionscadal ó Claude Code nó Codex",
+    "recipeSteps": [
+      "Glaoigh ar <code>nessie_project_list</code> chun ID do thionscadail a fháil, ansin glaoigh ar <code>nessie_project_quality_readiness_get</code> chun uirlisí inrianaitheachta atá ar iarraidh, seisiúin ghníomhacha, tuairteálacha agus botúin athfhillteacha a scrúdú.",
+      "Glaoigh ar <code>nessie_agent_list</code> agus <code>nessie_agent_config_get</code> le <code>aspect: \"skills\"</code>, ansin cumasaigh na scileanna innealtóireachta atá uait le <code>nessie_agent_skills_set</code>.",
+      "Athbhreithnigh nó nuashonraigh do shamhlacha réamhshocraithe athbhreithnithe agus códaithe le <code>nessie_dev_model_preferences_get</code> agus <code>nessie_dev_model_preferences_set</code>.",
+      "Dréachtaigh nó mionchoigeartaigh <code>development.md</code> do thionscadail trí <code>nessie_doc_create</code> nó <code>nessie_doc_update</code>, ansin iarr ceadú le <code>nessie_doc_publish</code>.",
+      "Rith <code>nessie_retro_run_traces</code> chun frithchuimilt ó ritheanna le déanaí a aithint, taifead ceachtanna buana le <code>nessie_correction_record</code>, agus fíoraigh nó scoir rialacha níos sine le <code>nessie_correction_verify</code> agus <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Is maith a fhios",
+    "items": [
+      "<strong>Seasann teorainneacha foirne i gcónaí</strong>: ní thrasnaíonn tionscadail, lámhleabhair, rialacha cuimhnithe ná rianta athbhreithnithe siarghabhálaigh ó fhoireann amháin go foireann eile laistigh d’eagraíocht riamh.",
+      "<strong>Fanann comhráite príobháideacha príobháideach</strong>: ní bhreathnaíonn athbhreithnithe siarghabhálacha bunaithe ar rianta ach ar chainéil phoiblí tionscadail (nó ar an seomra ina bhfuil tú cheana), ní riamh ar theachtaireachtaí díreacha príobháideacha ná ar ritheanna éillithe ag ríomhphost.",
+      "<strong>Fanann ceadú daonna agat</strong>: coinníonn foilsiú lámhleabhar, ceadú gníomhartha íogaire agus cumasc athruithe ardriosca céim shoiléir dhaonna i gcónaí."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Léaráid lúb seachadta innealtóireachta sé chéim: 1 Smaoineamh agus ceistiú, 2 Sonraíocht agus ticéid, 3 Tógáil agus tástálacha, 4 Athbhreithniú foirne, 5 Seiceáil bheo, agus 6 Athbhreithniú siarghabhálach agus rialacha ag filleadh ar chéim 1.",
+      "caption": "An lúb innealtóireachta sé chéim ón gcéad smaoineamh go heisiúint fhíoraithe agus foghlaim siarghabhálach."
+    },
+    "playbooks": {
+      "alt": "Sreabhchairt a thaispeánann 1 Lámhleabhar Foirne, 2 Lámhleabhar Tionscadail agus 3 Rialacha Sábháilte ag cothú 4 Comhrá Foirne, fad a fhanann 5 Obair Ticéad teoranta do Lámhleabhar Tionscadail agus Rialacha Sábháilte, ag sreabhadh go 6 Forbhreathnú Tionscadail agus ag filleadh ar Rialacha Sábháilte.",
+      "caption": "Conas a threoraíonn lámhleabhair foirne, lámhleabhair tionscadail agus rialacha sábháilte comhrá foirne agus obair dhírithe ticéad."
+    },
+    "models": {
+      "alt": "Scáileán Sainroghanna samhla Dev a thaispeánann roghanna samhla agus iarrachta do thascanna códaithe, pleanála agus athbhreithnithe ar ríomhairí nasctha.",
+      "caption": "Dev → Sainroghanna samhla: roghnaigh samhlacha réamhshocraithe agus leibhéil iarrachta do chódú agus d’athbhreithnithe neamhspleácha."
+    },
+    "overviewHub": {
+      "alt": "Léaráid trí cholún a thaispeánann 1 Tuairteálacha agus Tacaíocht, 2 Athbhreithnithe agus Seisiúin agus 3 Botúin Athfhillteacha ag cothú 4 Forbhreathnú Tionscadail, arna rialú ó 5 Nessie Gréasán agus Soghluaiste agus 6 AI Péireáilte trí MCP.",
+      "caption": "Buailfidh comharthaí beo tionscadail le chéile ar Fhorbhreathnú Tionscadail — agus is féidir iad a léamh nó a rialú ó Nessie nó ó aon chliant MCP péireáilte."
+    },
+    "overviewDesktop": {
+      "alt": "Forbhreathnú Tionscadail ar ríomhaire deisce ag taispeáint Éilíonn gníomh uait, Cuisle bheo innealtóireachta, Brú custaiméirí agus táirgeachta, Botúin athfhillteacha gníomhairí le cnaipí Marcáil coinnithe agus Scoir, agus Bearnaí inrianaitheachta bogearraí le gníomhartha díreacha socraithe.",
+      "caption": "Tionscadal → Forbhreathnú le comharthaí oibriúcháin gníomhacha, réiteach botún inlíne agus bearnaí inrianaitheachta."
+    },
+    "overviewPhone": {
+      "alt": "Forbhreathnú Tionscadail ar scáileán fóin ag cruachadh tíleanna an tionscadail agus cárta Éilíonn gníomh uait go glan do thriáiseáil shoghluaiste.",
+      "caption": "Cruachann na comharthaí oibriúcháin céanna go glan ar fhón póca ionas gur féidir leat ceaduithe nó foláirimh a athbhreithniú in áit ar bith."
+    },
+    "settingsChecks": {
+      "alt": "Cluaisín Ginearálta Socruithe an Tionscadail ag taispeáint an scoránaigh do sheiceálacha cáilíochta agus inrianaitheachta bogearraí.",
+      "caption": "Tionscadal → Socruithe → Ginearálta: cuir seiceálacha cáilíochta bogearraí ar siúl nó as agus cuir sraitheanna ceiltithe ar ais."
+    }
+  }
+}

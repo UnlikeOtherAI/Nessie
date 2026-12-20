@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Ko aptver šis ceļvedis",
+    "text": [
+      "Dodiet inženierijas vai CTO aģentam atkārtojamu veidu, kā formulēt idejas, rakstīt kodu, veikt vairāku modeļu pārskatus, pārbaudīt tiešās versijas un mācīties no kļūdām — bez nepieciešamības katru nedēļu visu atkārtot.",
+      "Viss šajā lapā darbojas divās vietās: Nessie tīmekļa un mobilajā lietotnē, kā arī no jūsu savienotajiem AI rīkiem (Claude Code, Codex, ChatGPT vai jebkura MCP klienta) caur <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Kur atrodas katra daļa",
+    "items": [
+      "<strong>Aģents → Prasmes</strong>: jebkuram aģentam ieslēdziet vai izslēdziet 13 iebūvētās inženierijas prasmes.",
+      "<strong>Dokumenti</strong> un <strong>Projekts → Dokumenti</strong>: publicējiet komandas līmeņa un konkrētā projekta <code>development.md</code> inženierijas rokasgrāmatas.",
+      "<strong>Dev → Modeļu preferences</strong>: izvēlieties komandas noklusējuma kodēšanas un pārskata modeļus, kā arī piepūles līmeņus.",
+      "<strong>Projekts → Pārskats</strong>: sekojiet līdzi tam, kas prasa jūsu rīcību, aktīvajam kodēšanas darbam, klientu un avāriju spiedienam, atkārtotām aģenta kļūdām un trūkstošajiem izsekojamības rīkiem.",
+      "<strong>Projekts → Iestatījumi → Vispārīgi</strong>: ieslēdziet, paslēpiet vai atjaunojiet projekta programmatūras kvalitātes pārbaudes.",
+      "<strong>Jūsu iestatījumi → Drošība → Nessie MCP</strong>: pievienojiet Claude Code, Codex vai ChatGPT, lai lasītu un kontrolētu visu iepriekš minēto no savas darbplūsmas."
+    ]
+  },
+  "lifecycle": {
+    "title": "Kā darbs virzās no idejas līdz pārbaudītam laidienam",
+    "text": [
+      "CTO aģents vislabāk strādā, kad ievēro vienu skaidru ciklu, nevis uzreiz sāk labot kodu. Jūs saglabājat kontroli pār produkta virzienu, riskantām apvienošanām un ilgtermiņa noteikumiem; aģents veic izpēti, ieviešanu, pārbaudes un pārskata sagatavošanu."
+    ],
+    "legend": [
+      "<strong>Ideja un izjautāšana</strong>: pārbaudiet sākotnējo pieprasījumu ar īsiem, mērķtiecīgiem jautājumiem, pirms kāds sāk rakstīt kodu.",
+      "<strong>Specifikācija un uzdevumi</strong>: pārvērtiet saskaņotos lēmumus īsā produkta specifikācijā un mazos, testējamos uzdevumos <boards>projekta dēlī</boards>.",
+      "<strong>Izstrāde un testi</strong>: vispirms uzrakstiet testus, kas neizdodas, tīri ieviesiet risinājumu savienotajā <computers>Nessie Computer</computers> un palaidiet projekta pārbaudes.",
+      "<strong>Komandas pārskats</strong>: lūdziet otram modelim vai recenzentam pārbaudīt izmaiņas, meklējot kļūdas, drošības spraugas un izlaistus robežgadījumus, pirms tos skatāt jūs.",
+      "<strong>Tiešā pārbaude</strong>: pārbaudiet izvietoto būvējumu projekta <projects>tiešās pārbaudes vidē</projects>, lai reālas lietotāju plūsmas darbotos.",
+      "<strong>Retrospektīva un noteikumi</strong>: pārbaudiet nesenos izpildījumus, lai atklātu sarežģījumus, saglabājiet ilgtermiņa noteikumus, lai kļūdas neatkārtotos, un uzturiet <code>development.md</code> aktuālu."
+    ]
+  },
+  "skills": {
+    "title": "Izvēlieties inženierijas prasmes savam aģentam",
+    "text": [
+      "Nessie ir iekļautas 13 iebūvētās inženierijas prasmes. Atveriet aģentu, dodieties uz <strong>Prasmes</strong> un izvēlieties, kā katra prasme tiek ielādēta: <strong>Pieejama</strong> (aģents to ielādē, kad uzdevums to prasa), <strong>Vienmēr</strong> (ielādēta katrā izpildē) vai <strong>Izslēgta</strong> (atslēgta).",
+      "Īpašam CTO vai vadošajam inženierijas aģentam iestatiet <strong>Koda pārskats</strong> (<code>code-review</code>) un <strong>Inženierijas retrospektīva</strong> (<code>retro</code>) uz <strong>Vienmēr</strong>, ja vēlaties, lai tās pēc noklusējuma būtu aktīvas, bet pārējās atstājiet <strong>Pieejamas</strong>, lai sarunas paliktu mērķtiecīgas."
+    ],
+    "headers": {
+      "skill": "Prasme",
+      "stage": "Posms",
+      "useWhen": "Izmantojiet, kad vēlaties, lai aģents"
+    },
+    "rows": [
+      ["<strong>CTO ievadīšana</strong><br/><code>cto-onboarding</code>", "Iestatīšana", "Izpētītu projekta repozitorijus, dēļus un dokumentus, uzdotu tikai trūkstošos jautājumus un sagatavotu vai atjauninātu komandas un projekta <code>development.md</code> rokasgrāmatas."],
+      ["<strong>Izjautāšana ar dokumentiem</strong><br/><code>grill-with-docs</code>", "Plānošana", "Rūpīgi intervētu jūs, lai pirms kodēšanas novērstu dizaina neskaidrības, balstoties uz esošajiem dokumentiem un koda bāzi."],
+      ["<strong>Uz specifikāciju</strong><br/><code>to-spec</code>", "Plānošana", "Pārvērstu saskaņotu diskusiju īsā, testējamā produkta specifikācijā ar skaidrām robežām un piemēriem."],
+      ["<strong>Uz uzdevumiem</strong><br/><code>to-tickets</code>", "Plānošana", "Sadalītu apstiprināto specifikāciju mazos, neatkarīgi pārbaudāmos vertikālā griezuma uzdevumos projekta dēlī."],
+      ["<strong>Koda bāzes dizains</strong><br/><code>codebase-design</code>", "Arhitektūra", "Izstrādātu skaidras moduļu robežas un pirms jauna koda rakstīšanas atkārtoti izmantotu esošos ekrānus un palīgfunkcijas."],
+      ["<strong>Ieviešana</strong><br/><code>implement</code>", "Izstrāde", "Pilnībā izstrādātu saskaņotu uzdevumu ar testos balstītu izstrādi, reālu pārbaudi un tīru pull request uz Nessie Computer vai T3 Code."],
+      ["<strong>Kļūdu diagnostika</strong><br/><code>diagnosing-bugs</code>", "Atkļūdošana", "Vispirms reproducētu avāriju vai regresiju ar testu, kas neizdodas, izolētu pamatcēloni un novērstu to pavisam."],
+      ["<strong>Koda pārskats</strong><br/><code>code-review</code>", "Pārskats", "Pirms apvienošanas veiktu augstas kvalitātes kritisku pārskatu, izmantojot konfigurētos recenzentus, dažādu saimju modeļus un saglabātos noteikumus."],
+      ["<strong>Inženierijas retrospektīva</strong><br/><code>retro</code>", "Mācīšanās", "Pārbaudītu nesenos izpildes ierakstus, PR atsauksmes un saglabātos noteikumus, lai novērstu šķēršļus, pārbaudītu iepriekšējās mācības un atceltu novecojušus noteikumus."],
+      ["<strong>Pievienot Sentry</strong><br/><code>connect-sentry</code>", "Novērojamība", "Palīdzētu tieši pievienot projektam Sentry avāriju tīmekļa aizķeres un tikai lasāmu problēmu uzmeklēšanu."],
+      ["<strong>Savienot Klientus ar produktu</strong><br/><code>connect-clients-to-product</code>", "Atsauksmes", "Sasaistītu klientu sarunas no Nessie Clients ar inženierijas darbu sarakstu, saglabājot klientu privātuma robežas."],
+      ["<strong>Pievienot signālus</strong><br/><code>connect-signals</code>", "Novērojamība", "Savienotu kļūdu izsekošanu, avāriju ziņojumus, serveru uzraudzību, produkta analītiku un tiešo pārbaudi, lai novērstu Pārskata izsekojamības trūkumus."],
+      ["<strong>Solījumu sargs</strong><br/><code>promise-keeper</code>", "Kvalitāte", "Definētu izmērāmus uzticamības, ātruma vai izmaksu solījumus ar objektīvām pārbaudēm un iestatītu regulāras pārbaudes to uzturēšanai."]
+    ]
+  },
+  "playbooks": {
+    "title": "Vadiet katru izpildi ar komandas un projekta rokasgrāmatām",
+    "text": [
+      "Tā vietā, lai tērzēšanā atkārtotu noteikumus, publicējiet īsu dokumentu ar nosaukumu <code>development.md</code>. Nessie atbalsta divus slāņus, kas skaidri darbojas kopā:",
+      "Publicējiet <strong>komandas rokasgrāmatu</strong> komandas koplietotajos <documents>Dokumentos</documents> standartiem, kas attiecas uz katru repozitoriju (zaru nosaukumi, PR paradumi, drošības noteikumi, saziņas stils). Publicējiet <strong>projekta rokasgrāmatu</strong> sadaļā <strong>Projekts → Dokumenti</strong> konkrētajai koda bāzei (testu komandas, izvietošanas soļi, papildu pārskata noteikumi un produkta solījumi)."
+    ],
+    "legend": [
+      "<strong>Komandas rokasgrāmata</strong>: komandas līmeņa inženierijas standarti koplietotajos <strong>Dokumentos</strong>.",
+      "<strong>Projekta rokasgrāmata</strong>: repozitorijam specifiski noteikumi, testu komandas un laidiena solījumi sadaļā <strong>Projekts → Dokumenti</strong>.",
+      "<strong>Saglabātie noteikumi</strong>: ilgtermiņa labojumi, kas fiksēti pārskatos un retrospektīvās.",
+      "<strong>Komandas tērzēšana</strong>: interaktīvas sarunas ar CTO aģentu apvieno komandas rokasgrāmatu, projekta rokasgrāmatu un saglabātos noteikumus.",
+      "<strong>Uzdevumu darbs</strong>: fokusētas fona uzdevumu sesijas stingri aprobežojas tikai ar paša projekta rokasgrāmatu un noteikumiem, nodalot viesiem pieejamos projektus no komandas piezīmēm.",
+      "<strong>Projekta pārskats</strong>: parāda jebkuru saglabātu noteikumu, kas atkārtojies kā kļūda, lai jūs to varētu pārbaudīt, atcelt vai pārvērst automātiskā pārbaudē."
+    ],
+    "stepsTitle": "Uzrakstiet noderīgu development.md piecās minūtēs",
+    "steps": [
+      "Atveriet <strong>Projekts → Dokumenti</strong> (vai komandas <strong>Dokumenti</strong> kopīgiem standartiem) un izveidojiet dokumentu ar nosaukumu <code>development.md</code>.",
+      "Turiet to īsāku par vienu lapu. Norādiet uz esošiem failiem repozitorijā, nevis kopējiet garas rokasgrāmatas.",
+      "Norādiet, kuri repozitoriji pieder projektam, kā tiek palaisti testi un būvējumi un kam jāiziet, pirms pull request ir gatavs.",
+      "Uzskaitiet, kad vēlaties papildu pārskatus vai noteiktas prasmes — piemēram, pieprasīt otra modeļa kritisku pārskatu autentifikācijas, norēķinu vai datubāzes izmaiņām.",
+      "Pierakstiet neapspriežamus solījumus (piemēram, privātuma noteikumus, atbalstītās platformas vai dizaina ierobežojumus), tad publicējiet dokumentu, lai katra sesija lasītu apstiprināto versiju."
+    ],
+    "after": [
+      "Ja privātā tiešajā ziņojumā apspriežat sensitīvu informāciju, Nessie to nekad klusi neiekopē koplietotā rokasgrāmatā — publicējiet kopīgos standartus tieši <strong>Dokumentos</strong> vai apstipriniet melnrakstu, kad aģents piedāvā atjauninājumu."
+    ]
+  },
+  "models": {
+    "title": "Iestatiet kodēšanas un vairāku modeļu pārskata noklusējumus",
+    "text": [
+      "Atveriet <dev>Dev → Modeļu preferences</dev>, lai izvēlētos, kuri modeļi un piepūles līmeņi apstrādā plānošanu, ieviešanu, ātros labojumus un neatkarīgus pārskatus jūsu savienotajos datoros.",
+      "Vienas modeļu saimes izmantošana koda rakstīšanai kopā ar citu saimi kritiskam pārskatam palīdz atklāt aklās zonas, ko viens modelis palaiž garām. Atjauniniet preferences ikreiz, kad jūsu datoros parādās jauni modeļi — vai mainiet tās tieši caur MCP."
+    ]
+  },
+  "learning": {
+    "title": "Atcerieties kļūdas un pārbaudiet, vai tās vairs neatkārtojas",
+    "text": [
+      "Kad koda pārskata laikā izlabojat aģentu vai kad inženierijas retrospektīva atklāj atkārtotu kļūdu, saglabājiet to kā <strong>atcerētu labojumu</strong> — vienam projektam vai visai komandai.",
+      "Katrs noteikums izseko, vai tas patiešām tiek ievērots turpmākajā darbā:"
+    ],
+    "items": [
+      "<strong>Aktīvs</strong>: tiek rādīts aģentiem pirms kodēšanas un uzdevumu sesiju sākuma.",
+      "<strong>Pārbaudīts</strong>: pēc trim tīrām pārbaudēm pēc kārtas noteikums tiek atzīmēts kā pārbaudīts, lai jūs zinātu, ka ieradums ir nostiprinājies.",
+      "<strong>Atkārtojies</strong>: ja tā pati kļūda atgriežas, noteikums tiek pacelts turpmāko sesiju augšgalā un parādās kartītē <strong>Atkārtotas aģenta kļūdas</strong> sadaļā <strong>Projekts → Pārskats</strong>.",
+      "<strong>Paaugstināt vai atcelt</strong>: ja noteikums atkārtojas divas reizes, pārvērtiet to par pastāvīgu linter noteikumu vai automātisku testu un pēc tam izvēlieties <strong>Atcelt</strong>, lai aģenta noteikumu saraksts paliktu īss."
+    ],
+    "retroTitle": "Veiciet izpildes ierakstos balstītas retrospektīvas",
+    "retroText": [
+      "Palūdziet CTO aģentam veikt inženierijas retrospektīvu pēc sprinta, epika vai smagas nedēļas. Minēšanas vietā aģents pārskata nesenos pabeigtos un neveiksmīgos izpildījumus projekta publiskajos kanālos, lai parādītu, kuri rīki kļūdījās visbiežāk, kuri izpildījumi iestrēga, atkārtojot vienu un to pašu salauzto soli, un vai kļūdu īpatsvars samazinājās pēc jaunākā saglabātā noteikuma."
+    ]
+  },
+  "overview": {
+    "title": "Agrīni pamaniet problēmas Projekta pārskatā",
+    "text": [
+      "Programmatūras projektos sadaļā <strong>Projekts → Pārskats</strong> tiek rādīts mierīgs darbības kopsavilkums bez lieka trokšņa. Kad viss ir zaļš, ekrānu nepieblīvē liekas kartītes. Tās parādās tikai tad, kad kaut kam nepieciešama jūsu uzmanība vai lēmums:"
+    ],
+    "items": [
+      "<strong>Nepieciešama jūsu rīcība</strong>: apturētas vai salauztas automatizācijas, uzdevumi, kas gaida bezsaistē esošu datoru, un apstiprinājumi, kas gaida jūsu lēmumu.",
+      "<strong>Tiešais inženierijas pulss</strong>: aktīvās kodēšanas sesijas ar izmantoto modeli, pārskatu gaidošie uzdevumi un neveiksmīgas tiešās pārbaudes.",
+      "<strong>Klientu un ražošanas spiediens</strong>: atvērti Sentry avāriju uzdevumi un ar Klientiem saistītas klientu ziņotās problēmas.",
+      "<strong>Atkārtotas aģenta kļūdas</strong>: atkārtoti pārkāpti inženierijas noteikumi ar viena klikšķa darbībām <strong>Atzīmēt kā ievērotu</strong> un <strong>Atcelt</strong> tieši kartītē.",
+      "<strong>Programmatūras izsekojamības trūkumi</strong>: pārbauda sešus pamatelementus — kļūdu izsekošanu, avāriju ziņojumus (piemēram, Sentry), serveru uzraudzību, produkta analītiku vai klientu pieprasījumu, tiešās pārbaudes mērķi un <code>development.md</code>. Katrs trūkstošais vienums ved tieši uz iestatīšanas ekrānu."
+    ],
+    "manageTitle": "Paslēpiet pārbaudes, kas neattiecas",
+    "manageText": [
+      "Izvēlieties <strong>Nav nepieciešams</strong> jebkurai izsekojamības rindai, kas neatbilst projektam, vai pilnībā paslēpiet pārbaudes projektiem, kas nav programmatūras projekti. Jūs jebkurā laikā varat ieslēgt pārbaudes jaunam projektam vai atjaunot paslēptās rindas sadaļā <strong>Projekts → Iestatījumi → Vispārīgi</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Kontrolējiet visu caur Nessie MCP",
+    "text": [
+      "Visu šajā ceļvedī var pārbaudīt un kontrolēt no Claude Code, Codex, ChatGPT vai jebkura cita klienta, kas savienots ar <mcp>Nessie MCP</mcp>. Izveidojiet savienojumu vienreiz sadaļā <strong>Jūsu iestatījumi → Drošība → Nessie MCP</strong>, atzīmējiet piešķiramās tvēruma atļaujas un vadiet savu inženierijas darbplūsmu no termināļa vai asistenta.",
+      "Katrs MCP izsaukums ievēro jūsu aktuālo dalību komandā, piekļuvi projektiem un apstiprināšanas noteikumus: <code>development.md</code> melnraksta publicēšanai joprojām ir vajadzīgs jūsu apstiprinājums Nessie, un komandas noteikumu vai Dev modeļu preferenču maiņai ir vajadzīgas administratora tiesības."
+    ],
+    "headers": {
+      "area": "Ko jūs kontrolējat",
+      "tools": "MCP rīki",
+      "access": "Ietekme un tvērums"
+    },
+    "rows": [
+      ["<strong>Aģenta prasmes</strong><br/>Pārlūkojiet katalogu un katrai prasmei iestatiet Pieejama, Vienmēr vai Izslēgta", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lasīšana / Rakstīšana<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Inženierijas rokasgrāmatas</strong><br/>Lasiet, veidojiet melnrakstus un pieprasiet komandas vai projekta <code>development.md</code> publicēšanu", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lasīšana / Rakstīšana<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Dev modeļu preferences</strong><br/>Skatiet atklātos modeļus un atjauniniet noklusējuma kodēšanas un pārskata modeļus", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lasīšana / Rakstīšana<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Projekta pārskata veselība un pārbaudes</strong><br/>Lasiet visas 4 darbības signālu kartītes, izsekojamības trūkumus, paslēpiet/atjaunojiet pārbaudes, atrisiniet atkārtotos noteikumus", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lasīšana / Rakstīšana<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Atcerētie inženierijas noteikumi</strong><br/>Uzskaitiet, ierakstiet, pārbaudiet (ievērots vai atkārtojies) un atceliet projekta vai komandas noteikumus", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lasīšana / Rakstīšana / Dzēšana<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Ierakstos balstīta retrospektīvas diagnostika</strong><br/>Pārbaudiet nesenos rīku kļūdu perēkļus, atkārtotos mēģinājumu ciklus un noteikumu ietekmi pirms/pēc", "<code>nessie_retro_run_traces</code>", "Lasīšana<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Piemērs: pārbaudiet un pielāgojiet projektu no Claude Code vai Codex",
+    "recipeSteps": [
+      "Izsauciet <code>nessie_project_list</code>, lai iegūtu projekta ID, pēc tam <code>nessie_project_quality_readiness_get</code>, lai pārbaudītu trūkstošos izsekojamības rīkus, aktīvās sesijas, avārijas un atkārtotās kļūdas.",
+      "Izsauciet <code>nessie_agent_list</code> un <code>nessie_agent_config_get</code> ar <code>aspect: \"skills\"</code>, tad ieslēdziet vajadzīgās inženierijas prasmes ar <code>nessie_agent_skills_set</code>.",
+      "Pārskatiet vai atjauniniet noklusējuma pārskata un kodēšanas modeļus ar <code>nessie_dev_model_preferences_get</code> un <code>nessie_dev_model_preferences_set</code>.",
+      "Sagatavojiet vai uzlabojiet projekta <code>development.md</code>, izmantojot <code>nessie_doc_create</code> vai <code>nessie_doc_update</code>, un pieprasiet apstiprinājumu ar <code>nessie_doc_publish</code>.",
+      "Palaidiet <code>nessie_retro_run_traces</code>, lai atklātu neseno izpildījumu šķēršļus, ierakstiet ilgtermiņa mācības ar <code>nessie_correction_record</code> un pārbaudiet vai atceliet vecākos noteikumus ar <code>nessie_correction_verify</code> un <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Labi zināt",
+    "items": [
+      "<strong>Komandu robežas vienmēr tiek ievērotas</strong>: projekti, rokasgrāmatas, atcerētie noteikumi un retrospektīvas ieraksti organizācijā nekad nešķērso robežas starp komandām.",
+      "<strong>Privātās sarunas paliek privātas</strong>: ierakstos balstītas retrospektīvas pārbauda tikai publiskos projekta kanālus (vai telpu, kurā jau atrodaties), nekad privātas tiešās ziņas vai ar e-pastu saistītus izpildījumus.",
+      "<strong>Cilvēka apstiprinājums paliek jūsu ziņā</strong>: rokasgrāmatu publicēšana, sensitīvu darbību apstiprināšana un riskantu izmaiņu apvienošana vienmēr saglabā skaidru cilvēka soli."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Sešu soļu inženierijas piegādes cikla diagramma: 1 Ideja un izjautāšana, 2 Specifikācija un uzdevumi, 3 Izstrāde un testi, 4 Komandas pārskats, 5 Tiešā pārbaude un 6 Retrospektīva un noteikumi, kas atgriežas pie 1. soļa.",
+      "caption": "Sešu soļu inženierijas cikls no pirmās idejas līdz pārbaudītam laidienam un retrospektīvai mācībai."
+    },
+    "playbooks": {
+      "alt": "Plūsmas diagramma, kas rāda, kā 1 Komandas rokasgrāmata, 2 Projekta rokasgrāmata un 3 Saglabātie noteikumi baro 4 Komandas tērzēšanu, kamēr 5 Uzdevumu darbs aprobežojas ar Projekta rokasgrāmatu un Saglabātajiem noteikumiem, plūstot uz 6 Projekta pārskatu un atgriežoties pie Saglabātajiem noteikumiem.",
+      "caption": "Kā komandas rokasgrāmatas, projektu rokasgrāmatas un saglabātie noteikumi vada komandas tērzēšanu un fokusētu darbu ar uzdevumiem."
+    },
+    "models": {
+      "alt": "Dev Modeļu preferenču ekrāns, kas parāda modeļu un piepūles izvēli kodēšanas, plānošanas un pārskata uzdevumiem savienotajos datoros.",
+      "caption": "Dev → Modeļu preferences: izvēlieties noklusējuma modeļus un piepūles līmeņus kodēšanai un neatkarīgiem pārskatiem."
+    },
+    "overviewHub": {
+      "alt": "Trīs kolonnu diagramma, kas parāda, kā 1 Avārijas un atbalsts, 2 Pārskati un sesijas un 3 Atkārtotas kļūdas saplūst 4 Projekta pārskatā, ko kontrolē gan 5 Nessie tīmeklī un mobilajā lietotnē, gan 6 Savienotais AI caur MCP.",
+      "caption": "Tiešie projekta signāli satiekas Projekta pārskatā — un ir lasāmi vai kontrolējami no Nessie vai jebkura savienota MCP klienta."
+    },
+    "overviewDesktop": {
+      "alt": "Projekta pārskats datorā ar sadaļām Nepieciešama jūsu rīcība, Tiešais inženierijas pulss, Klientu un ražošanas spiediens, Atkārtotas aģenta kļūdas ar pogām Atzīmēt kā ievērotu un Atcelt, kā arī Programmatūras izsekojamības trūkumi.",
+      "caption": "Projekts → Pārskats ar aktīviem darbības signāliem, tiešu kļūdu risināšanu un izsekojamības trūkumiem."
+    },
+    "overviewPhone": {
+      "alt": "Projekta pārskats tālruņa ekrānā, kur projekta flīzes un kartīte Nepieciešama jūsu rīcība ir tīri sakārtotas mobilajai šķirošanai.",
+      "caption": "Tie paši darbības signāli tīri sakārtojas arī mobilajā ierīcē, lai apstiprinājumus un brīdinājumus varētu pārskatīt jebkur."
+    },
+    "settingsChecks": {
+      "alt": "Projekta iestatījumu cilne Vispārīgi ar programmatūras kvalitātes un izsekojamības pārbaužu slēdzi.",
+      "caption": "Projekts → Iestatījumi → Vispārīgi: ieslēdziet vai izslēdziet programmatūras kvalitātes pārbaudes un atjaunojiet paslēptās rindas."
+    }
+  }
+}

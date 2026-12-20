@@ -1,16 +1,8 @@
 import { isFullUoaRole, isUoaGuestRole } from '@nessie/schemas'
 
-import {
-  resolveLiveEntitlementDecision,
-  type ResolveLiveEntitlementsDeps,
-  type ResolveLiveEntitlementsInput,
-  type UoaLiveEntitlementsPrisma,
-} from './uoa-live-entitlements.js'
-
 /**
  * A guest standing in one exact team, as UnlikeOtherAI reported it
- * (docs/plans/2026-12-17-project-guests). It is the person's whole reach in
- * the organisation: the projects of that team they were set up for, nothing else.
+ * (docs/standards/project-guests.md).
  */
 export type UoaGuestStanding = {
   /** Changes whenever the standing is made again: the accepted invitation's id. */
@@ -18,23 +10,6 @@ export type UoaGuestStanding = {
   /** The reference Nessie gave the invitation, or null when it came from elsewhere. */
   clientReference: string | null
 }
-
-/** A live guest standing translated to Nessie's own references. */
-export type UoaGuestEntitlements = {
-  kind: 'uoa-guest'
-  organizationId: string
-  organizationRole: string
-  /** The local team the person is a guest in. */
-  teamId: string
-  externalTeamId: string
-  standing: UoaGuestStanding
-  userId: string
-}
-
-export type UoaGuestEntitlementDecision =
-  | { status: 'allowed'; entitlements: UoaGuestEntitlements }
-  | { status: 'denied' }
-  | { status: 'unavailable' }
 
 const record = (value: unknown): Record<string, unknown> | null =>
   value && typeof value === 'object' && !Array.isArray(value)
@@ -77,57 +52,5 @@ export const readUoaGuestStanding = (
   return {
     organizationRole: organizationRole.toLowerCase(),
     standing: { standingId, clientReference: text(invitation?.clientReference) },
-  }
-}
-
-export type ResolveGuestEntitlementsInput = Omit<ResolveLiveEntitlementsInput, 'uoaIdentity'> & {
-  uoaIdentity: NonNullable<ResolveLiveEntitlementsInput['uoaIdentity']>
-}
-
-/**
- * One fresh guest decision for the team the session names. It shares the
- * member reader's identity, custody and outage rules (`resolveLiveEntitlementDecision`)
- * and only reads the answer differently, so a guest is never admitted on
- * anything a member would not be.
- */
-export const resolveGuestEntitlementDecision = async (
-  prisma: UoaLiveEntitlementsPrisma,
-  input: ResolveGuestEntitlementsInput,
-  deps: ResolveLiveEntitlementsDeps = {},
-  observeOrgMe?: (payload: unknown) => void,
-): Promise<UoaGuestEntitlementDecision> => {
-  let payload: unknown
-  let observed = false
-  const live = await resolveLiveEntitlementDecision(prisma, input, deps, (answer) => {
-    payload = answer
-    observed = true
-    observeOrgMe?.(answer)
-  })
-  if (live.status === 'unavailable') return live
-  if (!observed) return { status: 'denied' }
-  const identity = input.uoaIdentity
-  const guest = readUoaGuestStanding(payload, identity.organizationId, identity.teamId)
-  if (!guest) return { status: 'denied' }
-  const team = await prisma.team.findFirst({
-    where: {
-      externalOrgId: identity.organizationId,
-      externalTeamId: identity.teamId,
-      project: { organizationId: input.organizationId },
-      systemManaged: false,
-    },
-    select: { id: true },
-  })
-  if (!team) return { status: 'denied' }
-  return {
-    status: 'allowed',
-    entitlements: {
-      kind: 'uoa-guest',
-      organizationId: input.organizationId,
-      organizationRole: guest.organizationRole,
-      teamId: team.id,
-      externalTeamId: identity.teamId,
-      standing: guest.standing,
-      userId: input.userId,
-    },
   }
 }

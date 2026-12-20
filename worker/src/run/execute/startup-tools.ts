@@ -1,4 +1,4 @@
-import { MEMORY_SAVE_TOOL_ID, type ToolCatalog } from '@nessie/runtime'
+import { AGENT_CONVERSATION_MOVE_TOOL_ID, MEMORY_SAVE_TOOL_ID, type ToolCatalog } from '@nessie/runtime'
 
 import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
 
@@ -16,4 +16,9 @@ export const holdStartupTools = (catalog: ToolCatalog, options: { liveRequester:
     ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS] : [])]
   catalog.execute({ action: 'load',
     operationIds: [...catalog.snapshot().activeIds, ...startup.filter((id) => catalog.hasOperation(id))] })
+}
+
+/** Last in the selection so a full schema budget leaves Move available through the catalogue. */
+export const offerConversationMove = (catalog: ToolCatalog, liveRequester: boolean, offered: boolean): void => {
+  if (liveRequester && offered) catalog.offerIfRoom(AGENT_CONVERSATION_MOVE_TOOL_ID)
 }

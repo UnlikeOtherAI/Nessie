@@ -113,6 +113,11 @@ const withPrisma = async (run: (prisma: PrismaClient) => Promise<void>) => {
   }
 }
 
+/** What UnlikeOtherAI answers for an admin of the one team their session is for. */
+const adminOf = (externalTeamId: string | undefined) => ({ status: 'allowed' as const, role: 'admin',
+  externalTeamIds: externalTeamId ? [externalTeamId] : [],
+  teamRoles: externalTeamId ? { [externalTeamId]: 'admin' } : {} })
+
 const switchTo = async (
   prisma: PrismaClient,
   fixture: Fixture,
@@ -128,11 +133,9 @@ const switchTo = async (
     defaultProviderType: 'local-bootstrap',
     prisma,
     tokenTtlSeconds: 3600,
-    authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
-      externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
+    authorizeUoaRequest: async () => adminOf(overrides.uoaIdentity?.teamId),
   }).buildSessionForUser,
-  authorizeUoaRequest: async () => ({ status: 'allowed', role: 'admin',
-    externalTeamIds: overrides.uoaIdentity ? [overrides.uoaIdentity.teamId] : [] }),
+  authorizeUoaRequest: async () => adminOf(overrides.uoaIdentity?.teamId),
   currentClaims: (await claimsFor(
     fixture,
     overrides.providerType ?? 'local-bootstrap',
@@ -342,7 +345,8 @@ dbTest('a bound team switches using live UOA roles with no local membership mirr
     } }), 0)
     assert.equal(await prisma.teamMember.count({ where: { teamId: fixture.teamId, userId: fixture.userId } }), 0)
 
-    const authorize = async () => ({ status: 'allowed' as const, role: 'member', externalTeamIds: [externalTeamId] })
+    const authorize = async () => ({ status: 'allowed' as const, role: 'member', externalTeamIds: [externalTeamId],
+      teamRoles: { [externalTeamId]: 'member' } })
     const issuers = createSessionIssuers({ authSecret: AUTH_SECRET, defaultProviderType: 'local-bootstrap',
       prisma, tokenTtlSeconds: 3600, authorizeUoaRequest: authorize })
     const minted = await issuers.buildSessionForUser({ organizationId: fixture.organizationId,

@@ -227,6 +227,11 @@
       "title": "Dev: uzdevumi, kodēšanas sesijas un mašīnas",
       "summary": "Sekojiet uzdevumiem, ko aģenti izstrādā, lasiet, ko izdarīja katra kodēšanas sesija, un nosakiet, kur notiek darbs un cik katra mašīna uzņem."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO un inženierija",
+      "title": "CTO prasmes, rokasgrāmatas, retrospektīvas un MCP kontrole",
+      "summary": "Ieslēdziet inženierijas prasmes, rakstiet komandas un projekta development.md rokasgrāmatas, pārskatiet Projekta pārskata veselības signālus, atcerieties labojumus un kontrolējiet visu caur Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Jūsu MI modeļi",
       "title": "Darbiniet aģentus ar jums jau pieejamo MI",

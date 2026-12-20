@@ -224,6 +224,7 @@ const makeApp = (
     },
     channelMember: { findMany: async () => [] },
     teamMember: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     // A page mutation first asks whether the page is an agent core document;
     // none of these fixture pages are.
     agentCoreDocument: {

@@ -1,3 +1,4 @@
+import { RunFundingChanged } from './subscription-binding.js'
 import { loadConfig } from '@nessie/config'
 import {
   DEFAULT_AGENT_MODEL_TIER,
@@ -124,10 +125,12 @@ const pinOnRun = async (
 ): Promise<RunOrganisationModelPin> => {
   const written = await prisma.run.updateMany({
     data: { organisationModelPin: pin },
-    where: { id: runId, organisationModelPin: { equals: Prisma.DbNull } },
+    where: { id: runId, organisationModelPin: { equals: Prisma.DbNull }, modelSubscriptionId: null,
+      localInferenceBindingId: null, personalInferenceSnapshot: { equals: Prisma.DbNull } },
   })
   if (written.count === 1) return pin
   const row = await prisma.run.findUniqueOrThrow({ select: { organisationModelPin: true }, where: { id: runId } })
+  if (!row.organisationModelPin) throw new RunFundingChanged('Run funding changed during admission.')
   return RunOrganisationModelPinSchema.parse(row.organisationModelPin)
 }
 

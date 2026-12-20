@@ -106,7 +106,7 @@ test('a config that is not an object carries nobody', () => {
 test('the record says whose it is, for every surface', () => {
   const base = {
     agentId: AGENT, createdAt: new Date(), description: null, enabled: true, id: randomUUID(), lastFiredAt: null,
-    name: 'r', nextRunAt: null, status: 'active' as const, targetChannelId: null, targetThreadId: null,
+    name: 'r', nextRunAt: null, status: 'active' as const, targetChannelId: null, targetThreadId: null, reportThreadId: null,
     type: 'webhook' as const, updatedAt: new Date(), workflowInstallationId: null,
   }
   const mine = mapTriggerRecord({ ...base, config: { createdByUserId: MINE, launchOrigin: ORIGIN(MINE) } })

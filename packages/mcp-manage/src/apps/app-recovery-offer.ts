@@ -14,7 +14,9 @@ export type RecoveryDestination = {
 /** Server-authored private card, serialized with failure recording's credential lock. */
 export const offerAppConnectionRecovery = async (
   prisma: PrismaClient,
-  use: CredentialUse & { organizationId: string; current?: RecoveryDestination },
+  use: CredentialUse & { organizationId: string
+    /** Where the failing run was, and the trigger it ran for (null on a person's own turn). */
+    current?: RecoveryDestination & { triggerId: string | null } },
   realtime?: MessageEnvelopePublisher,
 ): Promise<void> => {
   const dependencies = await prisma.agentTriggerMcpDependency.findMany({
@@ -22,14 +24,23 @@ export const offerAppConnectionRecovery = async (
       trigger: { agent: { organizationId: use.organizationId } } },
     include: { trigger: { include: { runs: { orderBy: { createdAt: 'desc' }, take: 1 } } } },
   })
+  const offeredFor = new Set<string>()
   const destinations: RecoveryDestination[] = dependencies.flatMap(({ trigger }) => {
     const origin = extractTriggerLaunchOrigin(isJsonRecord(trigger.config) ? trigger.config : null)
     const run = trigger.runs[0]
-    return origin?.userId && trigger.agentId && run
-      ? [{ agentId: trigger.agentId, threadId: trigger.targetThreadId ?? run.threadId,
-        userId: origin.userId, originRunId: run.id }] : []
+    if (!origin?.userId || !trigger.agentId || !run) return []
+    offeredFor.add(trigger.id)
+    // Offered where the routine reports now (D1).
+    return [{ agentId: trigger.agentId, threadId: trigger.reportThreadId ?? trigger.targetThreadId ?? run.threadId,
+      userId: origin.userId, originRunId: run.id }]
   })
-  if (use.current) destinations.push(use.current)
+  // One failure, one card: a routine's run is answered where its routine
+  // reports; only a failure no routine places (a person's own turn) is
+  // answered where it happened.
+  if (use.current && !(use.current.triggerId && offeredFor.has(use.current.triggerId))) {
+    const { agentId, threadId, userId, originRunId } = use.current
+    destinations.push({ agentId, threadId, userId, originRunId })
+  }
   for (const destination of destinations) {
     const created = await prisma.$transaction(async (tx) => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`mcp-recovery:${use.instanceId}:${use.credentialRef}:${destination.userId}:${destination.agentId}:${destination.threadId}`}, 0))`

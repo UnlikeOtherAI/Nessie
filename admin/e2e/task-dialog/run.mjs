@@ -317,7 +317,7 @@ const assertInactiveAssignmentRules = async (context) => {
         throw new Error(`${state}: ${surfaceName} must show ${label}`, { cause: error })
       })
       const icon = rule.locator('xpath=preceding-sibling::*[1]')
-      assert.equal(await icon.getAttribute('data-icon'), 'xmark')
+      assert.equal(await icon.getAttribute('data-icon'), 'x')
       assert.equal(await icon.getAttribute('aria-hidden'), 'true')
       assert.match(await icon.getAttribute('class'), /--danger-text/)
     }
@@ -580,14 +580,15 @@ const run = async () => {
     await page.close()
   }
 
-  // Create mode: the description rests compactly and opens the same editor.
+  // Create mode: the empty description is editable as soon as the dialog opens.
   {
     const page = await open(desktop, 'scenario=create')
     const dialog = page.getByRole('dialog', { name: 'New task' })
-    await dialog.getByTestId('task-description-read').waitFor()
-    assert.equal(await dialog.getByRole('toolbar', { name: 'Formatting' }).count(), 0)
-    await dialog.getByTestId('task-description-read').click()
-    await dialog.getByRole('textbox', { name: 'Description' }).waitFor()
+    const description = dialog.getByRole('textbox', { name: 'Description' })
+    await dialog.getByRole('toolbar', { name: 'Formatting' }).waitFor()
+    await description.fill('Steps for the new ticket.')
+    await dialog.getByRole('button', { name: 'Done', exact: true }).click()
+    await dialog.getByTestId('task-description-read').getByText('Steps for the new ticket.', { exact: true }).waitFor()
     assert.equal(await dialog.getByTestId('task-comments').count(), 0)
     assert.equal(await dialog.getByTestId('task-attachments').count(), 0)
     await page.close()
@@ -599,10 +600,11 @@ const run = async () => {
   {
     const stored = `nessie.ticketDestination.${me.context.organizationId}.${PERSON}`
     const labelOptions = async (page, dialog) => {
-      await dialog.getByRole('combobox', { name: 'Labels' }).focus()
+      await dialog.getByRole('combobox', { name: 'Labels' }).press('ArrowDown')
       const list = page.getByRole('listbox', { name: 'Labels' })
-      await list.waitFor()
-      const names = await list.getByRole('option').allInnerTexts()
+      const options = list.getByRole('option')
+      await options.first().waitFor()
+      const names = await options.allInnerTexts()
       await page.keyboard.press('Escape')
       await list.waitFor({ state: 'hidden' })
       return names
@@ -751,8 +753,8 @@ const run = async () => {
     const page = await open(desktop, 'scenario=settings')
     const tabs = page.getByRole('tablist', { name: 'Board settings' })
     await tabs.waitFor()
-    // Types is appended after Labels, so every older `?tab=` keeps its place.
-    assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(), ['General', 'Columns', 'Watchers', 'Labels', 'Types'])
+    assert.deepEqual(await tabs.getByRole('tab').allInnerTexts(),
+      ['General', 'Columns', 'Watchers', 'Labels', 'Types', 'Connected sources', 'Sharing'])
     assert.equal(await tabs.getByRole('tab', { name: 'Labels' }).getAttribute('aria-selected'), 'true')
     await page.getByText('Labels belong to this board. A ticket moved to another board keeps its labels by name.').waitFor()
     await page.getByText('12 tickets').waitFor()
@@ -936,8 +938,7 @@ const run = async () => {
     const page = await open(phone, 'scenario=details&work=active')
     const dialog = page.getByRole('dialog', { name: 'Task details' })
     const chip = dialog.getByTestId('ticket-work-chip')
-    await chip.waitFor()
-    await chip.scrollIntoViewIfNeeded()
+    await chip.evaluate((node) => node.scrollIntoView({ block: 'nearest' }))
     const chipBox = await box(chip)
     assert.ok(chipBox.width <= 375 && chipBox.x >= 0, 'the chip fits the phone')
     const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
@@ -973,7 +974,6 @@ const run = async () => {
       const page = await open(context, query)
       const chip = page.getByRole('dialog', { name: 'Task details' }).getByTestId('ticket-work-chip')
       await chip.waitFor()
-      await chip.scrollIntoViewIfNeeded()
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
       assert.ok(scroll <= width, `${query}: nothing scrolls sideways at ${width}px (${scroll})`)
       return { chip, page }
@@ -1077,7 +1077,6 @@ const run = async () => {
       const dialog = page.getByRole('dialog', { name: 'Task details' })
       const chip = dialog.getByTestId('ticket-work-chip')
       await chip.waitFor()
-      await chip.scrollIntoViewIfNeeded()
       const scroll = await page.evaluate(() => document.documentElement.scrollWidth)
       assert.ok(scroll <= width, `${state}: nothing scrolls sideways at ${width}px (${scroll})`)
       return { chip, dialog, page }

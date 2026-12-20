@@ -50,7 +50,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       channel: {
         is: {
           organizationId: input.organizationId,
-          ...(input.teamId ? channelInTeamWhere(input.teamId) : {}),
+          ...(input.teamId ? channelInTeamWhere(input.teamId, input.userId) : {}),
           OR: [
             { members: { some: { userId: input.userId } } },
             {
@@ -65,7 +65,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
     },
     {
       kind: 'task_due',
-      task: { is: { ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
+      task: { is: { ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
         archivedAt: null, assigneeUserId: input.userId, organizationId: input.organizationId,
         status: { notIn: [...TERMINAL_TASK_STATUSES, 'failed'] }, remindAt: { lte: new Date() } } },
     },
@@ -73,7 +73,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'task_assigned',
       task: {
         is: {
-          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
+          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
           archivedAt: null,
           assigneeUserId: input.userId,
           organizationId: input.organizationId,
@@ -92,7 +92,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'board_ticket_changed',
       AND: [
         { task: { is: {
-          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId)] } : {}),
+          ...(input.teamId ? { AND: [taskInTeamWhere(input.teamId, input.userId)] } : {}),
           archivedAt: null,
           organizationId: input.organizationId,
           project: { is: { deletedAt: null, organizationId: input.organizationId } },
@@ -247,7 +247,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
       kind: 'approval_requested',
       approvalRequest: {
         is: { organizationId: input.organizationId, status: 'pending',
-          ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId)] } : {}) },
+          ...(input.teamId ? { AND: [approvalInTeamWhere(input.teamId, input.userId)] } : {}) },
       },
     },
     {
@@ -343,7 +343,7 @@ export const visibleUserAlertWhere = (input: UserAlertVisibilityInput): Prisma.U
           status: { not: 'archived' },
           shares: { some: { granteeUserId: input.userId } },
           // A share never reaches across teams.
-          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID) },
+          space: { is: knowledgeSpaceInTeamWhere(input.teamId ?? NO_SELECTED_TEAM_ID, null) },
         },
       },
     },

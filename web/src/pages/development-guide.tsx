@@ -9,6 +9,7 @@ import { FactoryLink } from './factory-link'
 const tags = linkTags({
   boardSources: '/docs/board-sources',
   computers: '/docs/executors',
+  cto: '/docs/cto-engineering',
   dev: '/docs/dev',
   setup: '/docs/executor-setup',
 })

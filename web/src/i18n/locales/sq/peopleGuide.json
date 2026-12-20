@@ -97,7 +97,8 @@
     "guests": {
       "title": "Fto një mysafir në projektet e zgjedhura",
       "text": [
-        "Mysafiri është dikush jashtë ekipit, si një klient ose një kontraktor, që punon me ju vetëm në projektet e zgjedhura. Në to është anëtar i plotë: punon në tabela dhe biletat, shkruan dokumentet që ruhen aty dhe poston në kanalet e projektit. Nuk sheh asgjë tjetër në ekip. Mysafiri zë një vend me pagesë, si çdo anëtar."
+        "Mysafiri është dikush jashtë ekipit, si një klient ose një kontraktor, që punon me ju vetëm në projektet e zgjedhura. Në to është anëtar i plotë: punon në tabela dhe biletat, shkruan dokumentet që ruhen aty dhe poston në kanalet e projektit. Nuk sheh asgjë tjetër në ekip. Mysafiri zë një vend me pagesë, si çdo anëtar.",
+        "Agjentët i përgjigjen një mysafiri si çdo anëtari tjetër. Kur një agjent kërkon diçka për një mysafir, gjen vetëm atë që ai mysafir mund ta hapë vetë. Mysafiri lexon edhe atë që agjentët ju përgjigjen juve në kanalet e projektit. Mysafirët mund edhe të kërkojnë, të marrin pjesë në thirrje dhe t’u dërgojnë mesazhe të drejtpërdrejta njerëzve në projektet e tyre."
       ],
       "steps": [
         "Hapni projektin, pastaj <strong>Cilësimet</strong> → <strong>Njerëzit</strong>, dhe shtypni <strong>Fto një mysafir</strong>. Ose, te <strong>Admin</strong> → <strong>Njerëzit</strong>, shtypni <strong>Fto persona</strong> dhe zgjidhni <strong>Fto një mysafir</strong>.",

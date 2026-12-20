@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { EMAIL_EXTRACTION_VERSION, emailSourceHash, extractNewEmailText, isOversizeEmailStub } from '@nessie/agent-mail'
+import { lockThreadRunSlot } from '@nessie/db'
 import { chunkPlainText } from '@nessie/knowledge'
 import { QueueRetryAfterError, type DecisionModelClient, type ModelClient } from '@nessie/runtime'
 import { EMBEDDING_DIMENSIONS, redactDetectedSecrets } from '@nessie/schemas'
@@ -178,6 +179,12 @@ export const processEmailClaim = async (deps: EmailProcessingDeps, claim: Claim)
         if (!answer || !['act', 'ignore'].includes(answer.choice)) throw new Error('Invalid Jev decision')
         await authority()
         await withLiveEmailClaim(deps.prisma, claim, async (tx) => {
+          if (answer.choice === 'act') {
+            await lockThreadRunSlot(tx, {
+              agentId: mailbox.agentId, threadId: source.conversation.threadId,
+              ...(mailbox.principalUserId ? { principalUserId: mailbox.principalUserId } : {}),
+            })
+          }
           // Agent removal locks the agent before its mailboxes.
           await tx.$queryRaw`SELECT id FROM agents WHERE id = ${mailbox.agentId}::uuid FOR KEY SHARE`
           await tx.$queryRaw`SELECT id FROM agent_mailboxes WHERE id = ${mailbox.id}::uuid FOR UPDATE`

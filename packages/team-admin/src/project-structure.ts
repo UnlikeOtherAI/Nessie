@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { projectContentReadLevel, type LiveEntitlements } from '@nessie/runtime'
-import { projectInTeamWhere, type GuestReach, type TeamScope } from '@nessie/db'
+import { notGuestWhere, projectInTeamWhere } from '@nessie/db'
 import {
   isAdminRole,
   parseOrganizationId,
@@ -26,8 +26,8 @@ import {
  * membership row into a second place, the operations live here and the routes
  * call them, exactly as channel/agent/trigger creation already do.
  *
- * Any active organisation member may create a project, in a team they are a
- * member of — `createProjectForUser` checks that placement itself (an
+ * Active organisation members may create projects in their teams with full
+ * team membership. `createProjectForUser` checks placement itself (an
  * organisation owner or admin may place one in any team). Creating a team is
  * still an organisation-owner operation: `POST /api/v1/identity/teams` gates with
  * `requireOrgAdmin` and `team_create` with `requireOrganizationAdminMember`, deliberately
@@ -100,27 +100,17 @@ export type ProjectViewer = {
   organizationId: string
   teamId: string
   userId: string
-  /**
-   * A project guest's projects (docs/plans/2026-12-17-project-guests). Their
-   * `teamId` is the no-team id, so a check that ignores this finds nothing;
-   * the project predicates here filter by these projects instead.
-   */
-  reach?: GuestReach
 }
-
-/** What a viewer's project predicates filter by: a guest's projects, otherwise the team. */
-export const projectViewerScope = (viewer: Pick<ProjectViewer, 'teamId' | 'reach'>): TeamScope =>
-  viewer.reach ?? viewer.teamId
 
 /** A live project of the viewer's organisation, in the viewer's selected team. */
 const projectInViewerTeamWhere = (viewer: ProjectViewer): Prisma.ProjectWhereInput => ({
   organizationId: viewer.organizationId,
   deletedAt: null,
-  AND: [projectInTeamWhere(projectViewerScope(viewer))],
+  AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
 })
 
 /** The team a project is in; one implementation, in `@nessie/db`. */
-export { projectInTeamWhere, projectOwningTeamId } from '@nessie/db'
+export { isTeamGuest, notGuestWhere, projectInTeamWhere, projectOwningTeamId } from '@nessie/db'
 
 /**
  * Project entitlement, inside the selected team: an organisation owner or
@@ -168,7 +158,7 @@ export const isProjectAccessibleToUser = async (
       deletedAt: null,
       ...(options.activeOnly ? { archivedAt: null } : {}),
       ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
-      AND: [projectInTeamWhere(projectViewerScope(viewer))],
+      AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
   })
   return project > 0
@@ -210,7 +200,7 @@ export const resolveProjectAccess = async (
       id: projectId,
       organizationId: viewer.organizationId,
       deletedAt: null,
-      AND: [projectInTeamWhere(projectViewerScope(viewer))],
+      AND: [projectInTeamWhere(viewer.teamId, viewer.userId)],
     },
     select: {
       visibility: true,
@@ -310,7 +300,7 @@ export const createProjectForUser = async (
   // audited inversion backfill. It establishes the team's tenant here; this
   // write itself uses the canonical Project.teamId relation.
   const team = await prisma.team.findFirst({
-    where: { id: input.teamId, project: { organizationId: input.organizationId } },
+    where: { id: input.teamId, project: { organizationId: input.organizationId }, ...notGuestWhere(input.userId) },
     select: { id: true },
   })
   if (!team) throw new ProjectValidationError('Team not found in this organization')

@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "本指南涵盖内容",
+    "text": [
+      "为工程或 CTO 智能体提供一套可复用的工作方式，用来打磨想法、编写代码、运行多模型审查、验证线上发布并从错误中学习——不必每周重复交代同样的要求。",
+      "本页介绍的所有功能均可在两处使用：网页和移动端的 Nessie 内，以及通过 <mcp>Nessie MCP</mcp> 连接的配对 AI 工具（Claude Code、Codex、ChatGPT 或任意 MCP 客户端）。"
+    ]
+  },
+  "where": {
+    "title": "各功能所在位置",
+    "items": [
+      "<strong>智能体 → 技能</strong>：为任意智能体开启或关闭 13 项内置工程技能。",
+      "<strong>文档</strong> 与 <strong>项目 → 文档</strong>：发布团队级和项目级 <code>development.md</code> 工程手册。",
+      "<strong>开发 → 模型偏好</strong>：为团队设置默认的编码、审查模型与思考强度。",
+      "<strong>项目 → 概览</strong>：查看需要你处理的事项、活跃的编码工作、客户与崩溃压力、重复出现的智能体错误以及缺失的可追踪性工具。",
+      "<strong>项目 → 设置 → 常规</strong>：为项目启用、隐藏或恢复软件质量检查。",
+      "<strong>你的设置 → 安全 → Nessie MCP</strong>：连接 Claude Code、Codex 或 ChatGPT，在自己的工作流中直接读取和控制以上所有内容。"
+    ]
+  },
+  "lifecycle": {
+    "title": "工作如何从想法推进到已验证的发布",
+    "text": [
+      "与其一上来就直接改代码，CTO 智能体遵循清晰的闭环效果更好。你负责把控产品方向、高风险合并与长期规则；智能体负责调研、实现、检查与准备审查。"
+    ],
+    "legend": [
+      "<strong>想法与追问</strong>：在任何人写代码之前，用简短聚焦的问题充分检验粗略需求。",
+      "<strong>规范与工单</strong>：将达成一致的决定整理成简明的产品规范，并在<boards>项目看板</boards>上拆分为小而可测的工单。",
+      "<strong>开发与测试</strong>：先写失败测试，在已配对的 <computers>Nessie Computer</computers> 上干净地实现改动，并运行项目检查。",
+      "<strong>团队审查</strong>：在你查看之前，先让另一个模型或审查角色检查 diff 中的缺陷、安全漏洞和遗漏的边界情况。",
+      "<strong>线上检查</strong>：在项目的<projects>实时验证环境</projects>中验证已部署的构建，确保真实用户流程通过。",
+      "<strong>复盘与规则</strong>：检查近期运行中的摩擦点，保存长期规则以防重犯，并保持 <code>development.md</code> 为最新状态。"
+    ]
+  },
+  "skills": {
+    "title": "为智能体选择工程技能",
+    "text": [
+      "Nessie 内置了 13 项工程技能。打开智能体，进入<strong>技能</strong>，为每项技能选择加载方式：<strong>可用</strong>（任务需要时加载）、<strong>始终</strong>（每次运行都加载）或<strong>排除</strong>（关闭）。",
+      "对于专门的 CTO 或主程智能体，若希望默认生效，可将<strong>代码审查</strong>（<code>code-review</code>）和<strong>工程复盘</strong>（<code>retro</code>）设为<strong>始终</strong>，其余保持<strong>可用</strong>，让对话始终保持聚焦。"
+    ],
+    "headers": {
+      "skill": "技能",
+      "stage": "阶段",
+      "useWhen": "在以下场景启用"
+    },
+    "rows": [
+      [
+        "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
+        "初始化",
+        "探索项目的仓库、看板和文档，仅提出缺失的关键问题，并起草或更新团队与项目的 <code>development.md</code> 手册。"
+      ],
+      [
+        "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
+        "规划",
+        "基于现有文档和代码库向你深入追问，在编码前消除设计上的模糊之处。"
+      ],
+      [
+        "<strong>To spec</strong><br/><code>to-spec</code>",
+        "规划",
+        "将达成共识的讨论整理为简明、可测试的产品规范，明确边界与示例。"
+      ],
+      [
+        "<strong>To tickets</strong><br/><code>to-tickets</code>",
+        "规划",
+        "将已批准的规范拆分为项目看板上小而可独立验证的垂直切片工单。"
+      ],
+      [
+        "<strong>Codebase design</strong><br/><code>codebase-design</code>",
+        "架构",
+        "在编写新代码前设计清晰的模块边界，并复用现有界面与工具函数。"
+      ],
+      [
+        "<strong>Implement</strong><br/><code>implement</code>",
+        "开发",
+        "采用测试驱动开发、真实环境验证，在 Nessie Computer 或 T3 Code 上端到端完成工单并提交干净的 Pull Request。"
+      ],
+      [
+        "<strong>Diagnosing bugs</strong><br/><code>diagnosing-bugs</code>",
+        "调试",
+        "先用失败测试复现崩溃或回归，定位根因并彻底修复。"
+      ],
+      [
+        "<strong>Code review</strong><br/><code>code-review</code>",
+        "审查",
+        "在合并前使用已配置的审查角色、跨家族模型和已保存规则执行高信号对抗式审查。"
+      ],
+      [
+        "<strong>Engineering retro</strong><br/><code>retro</code>",
+        "复盘",
+        "检查近期运行追踪、PR 反馈和已保存规则，消除摩擦点、验证过往教训并退役过期规则。"
+      ],
+      [
+        "<strong>Connect Sentry</strong><br/><code>connect-sentry</code>",
+        "可观测性",
+        "引导你将 Sentry 崩溃 webhook 和只读问题查询直接接入项目。"
+      ],
+      [
+        "<strong>Connect Clients to product</strong><br/><code>connect-clients-to-product</code>",
+        "反馈",
+        "在保护客户隐私边界的前提下，将 Nessie Clients 中的客户对话关联到工程待办列表。"
+      ],
+      [
+        "<strong>Connect signals</strong><br/><code>connect-signals</code>",
+        "可观测性",
+        "接入缺陷追踪、崩溃报告、服务器监控、产品分析与实时验证，补齐概览中的可追踪性缺口。"
+      ],
+      [
+        "<strong>Promise keeper</strong><br/><code>promise-keeper</code>",
+        "质量",
+        "用客观检查定义可衡量的可靠性、速度或成本承诺，并接入定期巡检以持续兑现。"
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "用团队和项目手册指导每次运行",
+    "text": [
+      "与其在聊天中反复交代规则，不如发布一份名为 <code>development.md</code> 的简短文档。Nessie 支持两层清晰协作的手册：",
+      "在团队共享的<documents>文档</documents>中发布<strong>团队手册</strong>，用于适用于所有仓库的标准（分支命名、PR 习惯、安全规则、沟通风格）。在<strong>项目 → 文档</strong>中发布<strong>项目手册</strong>，用于该代码库的专属规则（测试命令、部署步骤、额外审查要求和产品承诺）。"
+    ],
+    "legend": [
+      "<strong>团队手册</strong>：存放在共享<strong>文档</strong>中的团队级工程标准。",
+      "<strong>项目手册</strong>：存放在<strong>项目 → 文档</strong>中的仓库专属规则、测试命令与发布承诺。",
+      "<strong>已保存规则</strong>：从审查和复盘中沉淀下来的长期纠正规则。",
+      "<strong>团队聊天</strong>：与 CTO 智能体的交互对话会同时结合团队手册、项目手册和已保存规则。",
+      "<strong>工单工作</strong>：专注的后台工单会话严格限定在该项目自身的手册和规则范围内，使访客可访问的项目与团队笔记保持清晰隔离。",
+      "<strong>项目概览</strong>：突出显示出现回归的已保存规则，方便你验证、退役或升级为自动化检查。"
+    ],
+    "stepsTitle": "五分钟写出有用的 development.md",
+    "steps": [
+      "打开<strong>项目 → 文档</strong>（或用于共享标准的团队<strong>文档</strong>），创建一份名为 <code>development.md</code> 的文档。",
+      "篇幅控制在一页以内。直接指向仓库里的现有文件，而不是复制长篇参考手册。",
+      "写明哪些仓库属于该项目、如何运行测试与构建，以及 Pull Request 就绪前必须通过哪些检查。",
+      "列出何时需要额外审查或特定技能——例如要求对认证、计费或数据库变更进行第二模型对抗式审查。",
+      "写下不可妥协的承诺（如隐私规则、支持平台或设计约束），然后发布文档，让每次会话都读取已批准的版本。"
+    ],
+    "after": [
+      "如果你在私聊中讨论了敏感细节，Nessie 绝不会将其悄悄复制到共享手册中——请直接在<strong>文档</strong>中发布共享标准，或在智能体提议更新时手动批准草稿。"
+    ]
+  },
+  "models": {
+    "title": "设置编码与多模型审查默认配置",
+    "text": [
+      "打开<dev>开发 → 模型偏好</dev>，决定已连接计算机上的规划、实现、快速修复和独立审查分别使用哪些模型及思考强度。",
+      "用一个模型家族编写代码，再配另一个模型家族做对抗式审查，可以发现单一模型容易忽视的盲点。每当计算机上出现新模型时更新偏好——或直接通过 MCP 调整。"
+    ]
+  },
+  "learning": {
+    "title": "记住错误并验证它们不再重犯",
+    "text": [
+      "当你在代码审查中纠正智能体，或工程复盘发现反复出现的疏漏时，可将其保存为<strong>已记住的纠正</strong>——作用域可设为单个项目或整个团队。",
+      "每条规则都会追踪它在后续工作中是否真正得到遵守："
+    ],
+    "items": [
+      "<strong>生效中</strong>：在编码和工单会话开始前展示给你的智能体。",
+      "<strong>已验证</strong>：连续三次检查无误后，规则会被标记为已验证，表明习惯已经养成。",
+      "<strong>已回归</strong>：如果同样的错误再次出现，规则会被置顶到后续会话中，并显示在<strong>项目 → 概览</strong>的<strong>重复出现的智能体错误</strong>卡片上。",
+      "<strong>升级或退役</strong>：当某条规则两次回归时，将其固化为 linter 规则或自动化测试，然后点击<strong>退役</strong>，让智能体的规则列表保持精简。"
+    ],
+    "retroTitle": "运行基于运行追踪的复盘",
+    "retroText": [
+      "在一个迭代、史诗或忙碌的一周结束后，让 CTO 智能体运行一次工程复盘。智能体不会凭记忆猜测，而是检查项目公开频道中近期完成与失败的运行记录，找出最常出错的工具、反复卡在同一步骤的运行，以及最新规则保存后错误率是否下降。"
+    ]
+  },
+  "overview": {
+    "title": "在项目概览中尽早发现问题",
+    "text": [
+      "软件项目会在<strong>项目 → 概览</strong>上展示安静、无噪音的运维摘要。一切正常时不会有多余内容干扰视线；只有需要你关注或决策时才会出现相应卡片："
+    ],
+    "items": [
+      "<strong>需要你处理</strong>：已暂停或故障的自动化、等待离线计算机的工单，以及待你批准的请求。",
+      "<strong>实时工程脉搏</strong>：活跃的编码会话及所用模型、等待审查的工单，以及失败的实时验证检查。",
+      "<strong>客户与生产压力</strong>：未关闭的 Sentry 崩溃工单以及从 Clients 关联过来的客户反馈问题。",
+      "<strong>重复出现的智能体错误</strong>：已回归的工程规则，卡片上直接提供一键<strong>标记为已遵守</strong>和<strong>退役</strong>操作。",
+      "<strong>软件质量与可追踪性缺口</strong>：检查六项基础能力——缺陷追踪、崩溃报告（如 Sentry）、服务器监控、产品分析或客户需求、实时验证目标以及 <code>development.md</code>。每个缺失项都直接链接到对应配置页面。"
+    ],
+    "manageTitle": "静默不适用的检查项",
+    "manageText": [
+      "对不适合当前项目的检查项选择<strong>不需要</strong>，或为非软件项目完全隐藏这些检查。你随时可以在<strong>项目 → 设置 → 常规</strong>中为新项目开启检查或恢复已忽略的行。"
+    ]
+  },
+  "mcp": {
+    "title": "通过 Nessie MCP 控制一切",
+    "text": [
+      "本指南中的所有内容都可以从 Claude Code、Codex、ChatGPT 或任何已连接 <mcp>Nessie MCP</mcp> 的配对客户端中查看和控制。在<strong>你的设置 → 安全 → Nessie MCP</strong>中完成一次连接，勾选要授予的权限范围，即可在终端或助手里运行整个工程工作流。",
+      "每次 MCP 调用都会遵守你当前的团队成员身份、项目访问权限和审批规则：发布 <code>development.md</code> 草稿仍需你在 Nessie 中批准，修改团队级规则或开发模型偏好仍需管理员权限。"
+    ],
+    "headers": {
+      "area": "可控制的内容",
+      "tools": "MCP 工具",
+      "access": "作用与权限范围"
+    },
+    "rows": [
+      [
+        "<strong>智能体技能</strong><br/>浏览技能目录，并为每项技能设置可用、始终或排除",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "读 / 写<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>工程手册</strong><br/>读取、起草并请求发布团队或项目 <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "读 / 写<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>开发模型偏好</strong><br/>读取已发现的模型并更新默认编码与审查模型",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "读 / 写<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>项目概览健康状态与检查</strong><br/>读取全部 4 张运维信号卡片、可追踪性缺口，忽略/恢复检查并处理回归规则",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "读 / 写<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>已记住的工程规则</strong><br/>列出、记录、验证（已遵守或已回归）以及退役项目或团队规则",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "读 / 写 / 删除<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>基于追踪的复盘诊断</strong><br/>检查近期工具错误热点、重复重试循环以及规则生效前后的影响",
+        "<code>nessie_retro_run_traces</code>",
+        "只读<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "示例：从 Claude Code 或 Codex 审计并调优项目",
+    "recipeSteps": [
+      "调用 <code>nessie_project_list</code> 获取项目 ID，再调用 <code>nessie_project_quality_readiness_get</code> 查看缺失的可追踪性工具、活跃会话、崩溃与重复错误。",
+      "调用 <code>nessie_agent_list</code> 和带 <code>aspect: \"skills\"</code> 的 <code>nessie_agent_config_get</code>，再用 <code>nessie_agent_skills_set</code> 启用所需工程技能。",
+      "使用 <code>nessie_dev_model_preferences_get</code> 和 <code>nessie_dev_model_preferences_set</code> 检查或更新默认审查与编码模型。",
+      "通过 <code>nessie_doc_create</code> 或 <code>nessie_doc_update</code> 起草或完善项目的 <code>development.md</code>，再通过 <code>nessie_doc_publish</code> 请求批准。",
+      "运行 <code>nessie_retro_run_traces</code> 发现近期运行中的摩擦点，用 <code>nessie_correction_record</code> 记录长期教训，并用 <code>nessie_correction_verify</code> 和 <code>nessie_correction_retire</code> 验证或退役旧规则。"
+    ]
+  },
+  "good": {
+    "title": "须知",
+    "items": [
+      "<strong>团队边界始终有效</strong>：项目、手册、已记住的规则和复盘追踪绝不会在同一组织的不同团队之间串通。",
+      "<strong>私聊内容保持私密</strong>：基于追踪的复盘仅查看项目公开频道（或你当前所在的会话），绝不会读取私聊或受邮件污染的运行。",
+      "<strong>人工确认权始终在你手中</strong>：发布手册、批准敏感操作和合并高风险改动始终保留清晰的人工步骤。"
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "六步工程交付闭环图：1 想法与追问，2 规范与工单，3 开发与测试，4 团队审查，5 线上检查，以及回到第 1 步的 6 复盘与规则。",
+      "caption": "从最初想法到已验证发布及复盘学习的六步工程闭环。"
+    },
+    "playbooks": {
+      "alt": "流程图显示 1 团队手册、2 项目手册和 3 已保存规则输入到 4 团队聊天，而 5 工单工作严格限定在项目手册和已保存规则内，流向 6 项目概览并循环回到已保存规则。",
+      "caption": "团队手册、项目手册与已保存规则如何共同指导团队聊天与专注的工单工作。"
+    },
+    "models": {
+      "alt": "开发模型偏好设置页面，展示已连接计算机上编码、规划与审查任务的模型和思考强度选项。",
+      "caption": "开发 → 模型偏好：为编码与独立审查选择默认模型和思考强度。"
+    },
+    "overviewHub": {
+      "alt": "三栏图显示 1 崩溃与支持、2 审查与会话和 3 重复错误汇总到 4 项目概览，并可同时从 5 网页和移动端 Nessie 以及 6 通过 MCP 配对的 AI 进行控制。",
+      "caption": "项目实时信号汇聚于项目概览——可从 Nessie 或任意已配对 MCP 客户端读取和控制。"
+    },
+    "overviewDesktop": {
+      "alt": "桌面端项目概览显示需要你处理、实时工程脉搏、客户与生产压力、带有标记为已遵守和退役按钮的重复出现的智能体错误，以及带有直达配置入口的软件质量与可追踪性缺口。",
+      "caption": "项目 → 概览：展示活跃运维信号、行内错误处理与可追踪性缺口。"
+    },
+    "overviewPhone": {
+      "alt": "手机端项目概览将项目磁贴与需要你处理卡片整齐堆叠，便于移动端快速处理。",
+      "caption": "同样的运维信号在手机上整齐排布，方便你随时随地查看审批或告警。"
+    },
+    "settingsChecks": {
+      "alt": "项目设置常规标签页显示软件质量与可追踪性检查开关。",
+      "caption": "项目 → 设置 → 常规：开启或关闭软件质量检查并恢复已忽略的行。"
+    }
+  }
+}

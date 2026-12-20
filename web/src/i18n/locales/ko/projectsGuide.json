@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "배포 환경 검증",
     "text": "프로젝트 설정에서 배포된 HTTPS 사이트와 필요한 경우 팀의 테스트 보드를 선택하세요. 검증을 통과할 때까지 티켓은 열린 상태로 유지됩니다."
+  },
+  "qualityReadiness": {
+    "title": "소프트웨어 품질 및 추적성 누락 항목과 엔지니어링 신호",
+    "text": [
+      "소프트웨어 프로젝트의 <strong>개요</strong>에는 확인이 필요할 때 차분한 운영 카드 4개(<strong>조치가 필요한 항목</strong>, <strong>실시간 엔지니어링 현황</strong>, <strong>고객 및 운영 환경 압박</strong>, 원클릭 <strong>준수됨으로 표시</strong>·<strong>폐기</strong> 버튼이 있는 <strong>반복되는 에이전트 실수</strong>)와 함께 버그 추적, 크래시 보고(예: Sentry), 서버 모니터링, 제품 분석 또는 고객 피드백, 실시간 검증 대상, <code>development.md</code> 등 누락된 추적성 점검 항목이 표시됩니다. 각 항목에서 설정 화면으로 바로 이동할 수 있습니다.",
+      "해당하지 않는 항목은 <strong>필요 없음</strong>을 선택하거나 소프트웨어 프로젝트가 아닌 경우 점검을 숨기세요. 숨긴 항목 복원이나 새 프로젝트의 점검 활성화는 <strong>설정</strong> → <strong>일반</strong>에서 할 수 있습니다. 전체 플레이북, 회고 및 MCP 가이드는 <cto>CTO 및 엔지니어링</cto>을 참고하세요."
+    ]
   }
 }

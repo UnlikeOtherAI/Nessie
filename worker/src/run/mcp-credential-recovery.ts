@@ -26,7 +26,8 @@ export const createMcpCredentialRecovery = (prisma: PrismaClient, context: {
     await recordMcpCredentialFailure(prisma, use)
     await offerAppConnectionRecovery(prisma, { ...use, organizationId: context.organizationId,
       ...(context.userId ? { current: { userId: context.userId, agentId: context.agentId,
-        threadId: context.run.threadId, originRunId: context.run.runId } } : {}) }, context.realtime)
+        threadId: context.run.threadId, originRunId: context.run.runId, triggerId: context.run.triggerId } } : {}) },
+      context.realtime)
     return true
   },
 })

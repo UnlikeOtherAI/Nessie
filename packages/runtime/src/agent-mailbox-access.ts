@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
-import { agentWorkingInTeamWhere, buildVisibleAgentWhere } from '@nessie/db'
-import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
+import { agentWorkingInTeamWhere, buildVisibleAgentWhere, isTeamGuest } from '@nessie/db'
+import { isAdminRole, isUoaGuestRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
 import { isAgentVisibleToUser } from './agent-access.js'
 import { resolveAgentEditAuthority } from './agent-edit-authority.js'
 import { resolveLiveEntitlements, type ResolveLiveEntitlementsDeps, type LiveEntitlements } from './uoa-live-entitlements.js'
@@ -46,6 +46,8 @@ const resolveMailboxReader = async (
     live = decision.entitlements
   }
   live ??= await resolveLiveEntitlements(prisma, input, deps)
+  if (live.kind === 'uoa' && (input.uoaIdentity ? isUoaGuestRole(live.teamRoles[input.uoaIdentity.teamId])
+    : Object.values(live.teamRoles).some(isUoaGuestRole) && await isTeamGuest(prisma, input))) return null
   if (live.kind === 'denied' || !liveEntitlementsMatchReader(live, input.organizationId, input.userId, input.teamId)) {
     return null
   }
@@ -89,7 +91,7 @@ export const resolveAgentMailboxAuthority = async (
   if (!reader || !input.teamId) return denied
   const agent = await prisma.agent.findFirst({
     where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null,
-      AND: [agentWorkingInTeamWhere(input.teamId)] },
+      AND: [agentWorkingInTeamWhere(input.teamId, input.userId)] },
     select: MAILBOX_AGENT_SELECT,
   })
   if (!agent || agent.parentAgentId) return denied
@@ -136,7 +138,7 @@ export const listReadableAgentMailboxIds = async (
     where: {
       organizationId: input.organizationId, teamId: input.teamId, retiredAt: null, deletedAt: null,
       agent: { organizationId: input.organizationId, deletedAt: null, parentAgentId: null,
-        AND: [agentWorkingInTeamWhere(input.teamId)] },
+        AND: [agentWorkingInTeamWhere(input.teamId, input.userId)] },
     },
     select: { id: true, principalUserId: true, agent: { select: MAILBOX_AGENT_SELECT } },
     orderBy: { id: 'asc' },

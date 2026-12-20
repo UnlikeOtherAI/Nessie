@@ -13,7 +13,7 @@ export const admitContextPredecessor = async (input: {
     throw new ContextDurabilityError('Predecessor context belongs to another work or selected team')
   }
   if (view.manifest.scope.principal === scope.principal) return
-  const where = { thread: { channel: channelInTeamWhere(scope.team) } }
+  const where = { thread: { channel: channelInTeamWhere(scope.team, null) } }
   const rows = await prisma.run.findMany({ where: { ...where, id: { in: [sourceRunId, successorRunId] } },
     include: { agent: true, thread: { include: { channel: true } } } })
   const source = rows.find(row => row.id === sourceRunId)

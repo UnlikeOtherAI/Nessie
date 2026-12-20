@@ -415,6 +415,16 @@ test('completion review requests JSON mode and knows the platform delivers the a
 })
 
 for (const continuation of [false, true]) {
+  test(`access blockers and promises in the ${continuation ? 'continuation' : 'digest'} review`, async () => {
+    await reviewFollowUp(async messages => {
+      const instructions = messages.map(message => message.content ?? '').join(' ')
+      assert.match(instructions, /needsFollowUp=true [^.]*claims of unverified access/)
+      assert.match(instructions, /cannot grant access\. Set false for a clearly explained access blocker/)
+      return response('{"needsFollowUp":true,"reason":"No calendar access was verified."}')
+    }, asked('Can you actually edit my calendar here?'), 'Give me the event ID and I can move it.', [], undefined,
+    continuation ? { continuation: { tools: [] } } : undefined)
+  })
+
   test(`recurring amendment review requires a saved mutation in ${continuation ? 'continuation' : 'digest'} form`, async () => {
     const transcript = asked('nah post free hdd spce evry 5 mins, first one now pls')
     await reviewFollowUp(async (messages, _tools, options) => {

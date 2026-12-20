@@ -6,6 +6,8 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import {
   claimRunExecution,
   EXECUTOR_TAKEOVER_MS,
+  lockDiscardedRunWakes,
+  skipDiscardedWakes,
   type RunExecutionClaimOptions,
 } from '@nessie/db'
 import {
@@ -18,6 +20,7 @@ import {
   type TaskStatus,
 } from '@nessie/schemas'
 import type { ReplyPlacement, RunContext } from './types.js'
+import { lockRunForExit, type CancellationOptions } from './cancellation-claim.js'
 import { cleanupRunResumeState, cleanupTerminalRun, dropUnreadThoughtSteers } from './terminal-cleanup.js'
 /**
  * This executor no longer owns the run: another one claimed it (our heartbeat
@@ -40,21 +43,18 @@ export class RunFencedError extends Error {
 // database's clock by the claim statement there.
 const EXECUTOR_HEARTBEAT_MS = 30_000
 
-type ExecutorFence = { fenced: boolean; runId: string; token: string | null }
+type RunPickup = { recoverFromToken?: string | null }
 
-// The claim this execution holds, carried by the run's own async context.
-//
-// Deliberately ambient rather than another parameter on `updateRunStatus`, for
-// the reason spelled out in `browser-cloud/release-hook.ts`: the point of fusing
-// an obligation to the one status chokepoint is that no caller participates.
-// Eight terminal paths reach `updateRunStatus`; every one must carry the token,
-// and a ninth added later must carry it without its author having to know.
-//
-// And deliberately execution-scoped rather than a module-level registry: the
-// store is created per `executeRunJob` and dies with it, so there is nothing to
-// leak, nothing to clean up on an exit path, and no per-process table that a
-// second replica would need to see. The authority is `runs.executor_token` in
-// Postgres; this only remembers which token THIS execution minted.
+type ExecutorFence = {
+  pickup?: RunPickup
+  fenced: boolean
+  runId: string
+  token: string | null
+  claim?: 'fresh' | 'takeover' | 'released'
+}
+
+// Postgres owns the claim. Remember its token only in the job that acquired
+// it, so status writes and terminal effects share the same ownership check.
 const executorFence = new AsyncLocalStorage<ExecutorFence>()
 
 /** Run `fn` as the execution that may come to hold `runId`. */
@@ -63,24 +63,39 @@ export const withRunExecutorFence = <T>(
   fn: () => Promise<T>,
 ): Promise<T> => executorFence.run({ fenced: false, runId, token: null }, fn)
 
-// The fence only when it is this execution's own run and a claim has stamped a
-// token on it. Everything else — a status written before the claim, a test
-// driving a status directly — is unfenced, exactly as it was.
+// Remember the first observation even if admission fails before a context exists.
+export const rememberRunPickup = (runId: string, pickup: RunPickup): void => {
+  const fence = executorFence.getStore()
+  if (fence?.runId === runId) fence.pickup ??= pickup
+}
+
+export const runPickup = (runId: string): RunPickup | undefined => {
+  const fence = executorFence.getStore()
+  return fence?.runId === runId ? fence.pickup : undefined
+}
+
+// A token from another job, even for this same run, grants no authority here.
 const heldFence = (runId: string): ExecutorFence | null => {
   const fence = executorFence.getStore()
   return fence && fence.runId === runId && fence.token !== null ? fence : null
 }
 
 /** Record that this execution holds `runId` under `token`. */
-export const registerExecutorFence = (runId: string, token: string): void => {
+export const registerExecutorFence = (runId: string, token: string, priorStatus?: RunStatus): void => {
   const fence = executorFence.getStore()
-  if (fence && fence.runId === runId) fence.token = token
+  if (fence && fence.runId === runId) {
+    fence.token = token
+    fence.claim = priorStatus === 'pending' ? 'fresh' : 'takeover'
+  }
 }
 
 /** Give the claim up: from here the run is unfenced and someone else may hold it. */
 export const releaseExecutorFence = (runId: string): void => {
   const fence = executorFence.getStore()
-  if (fence && fence.runId === runId) fence.token = null
+  if (fence && fence.runId === runId) {
+    fence.token = null
+    fence.claim = 'released'
+  }
 }
 
 /**
@@ -91,6 +106,12 @@ export const releaseExecutorFence = (runId: string): void => {
  */
 export const currentExecutorToken = (runId: string): string | null =>
   heldFence(runId)?.token ?? null
+
+/** A released or fenced invocation must never take another claim to cancel a run. */
+export const beforeExecutorClaim = (runId: string): boolean => {
+  const fence = executorFence.getStore()
+  return !fence || (fence.runId === runId && !fence.fenced && fence.claim === undefined)
+}
 
 /** New dispatches must not escape an execution that already released its claim. */
 export const invocationExecutorToken = (runId: string): string | null => {
@@ -123,7 +144,7 @@ export const handBackRunExecution = async (
   const released = await prisma.$executeRaw`
     UPDATE runs
     SET executor_token = NULL, executor_heartbeat_at = NULL
-    WHERE id = ${runId}::uuid AND executor_token = ${token}::uuid
+    WHERE id = ${runId}::uuid AND status = 'running' AND executor_token = ${token}::uuid
   `
   releaseExecutorFence(runId)
   return released === 1
@@ -186,7 +207,7 @@ export const startExecutorHeartbeat = (
       .$executeRaw`
         UPDATE runs
         SET executor_heartbeat_at = now()
-        WHERE id = ${runId}::uuid AND executor_token = ${fence.token}::uuid
+        WHERE id = ${runId}::uuid AND status = 'running' AND executor_token = ${fence.token}::uuid
       `
       .then((count) => {
         failures = 0
@@ -227,18 +248,10 @@ export const updateTaskStatus = async (
 type PersistedRunStatus = { terminal: boolean; suspended: boolean; fenceToken: string | null }
 
 const persistRunStatus = async (prisma: PrismaClient | Prisma.TransactionClient,
-  runId: string, status: RunStatus): Promise<PersistedRunStatus> => {
+  runId: string, status: RunStatus, fence = heldFence(runId)): Promise<PersistedRunStatus> => {
   const terminal =
     status === 'completed' || status === 'failed' || status === 'cancelled'
-  // A suspended run is parked for a person, and no executor ever claims this
-  // row again: `claimRunForExecution` admits only `pending` or a `running` run
-  // whose executor has gone silent, and the approval or card press starts a NEW
-  // run (see the crash-state note further down this function). So releasing
-  // here is not about a later claim. What it does is leave no window in which
-  // the row still names a worker that has stopped executing it: the fence is
-  // dropped with it, so the heartbeat stops refreshing a claim on a parked run,
-  // and `clearCrashCheckpoint`'s two-sided fence is written for exactly this
-  // statement having already cleared `runs.executor_token`.
+  // A parked run resumes as a new run. Release its fence with the park.
   const suspended = status === 'waiting_approval' || status === 'waiting_input'
   const data = {
     finishedAt: terminal ? new Date() : null,
@@ -246,20 +259,21 @@ const persistRunStatus = async (prisma: PrismaClient | Prisma.TransactionClient,
     status,
     ...(suspended ? { executorToken: null } : {}),
   }
-  const fence = heldFence(runId)
   // Read before the write below, because the suspended branch releases the
   // fence as part of parking the run — and the crash-state clear still has to
   // prove which executor is doing the clearing.
   const fenceToken = fence?.token ?? null
   if (fence === null) {
-    // No claim holds the run here: a status written before the claim (the quiet
-    // PA-presence cancellation), or a caller outside a run execution.
-    // Unchanged behaviour, including throwing on a missing run.
-    await prisma.run.update({ where: { id: runId }, data })
+    // Admission owns a pending row under lock. Direct lifecycle callers have
+    // no authority over a held execution or a terminal outcome either.
+    await prisma.run.update({
+      where: terminal ? { id: runId, executorToken: null, status: { in: ['pending', 'running'] } } : { id: runId },
+      data,
+    })
   } else {
     if (fence.fenced) throw new RunFencedError(runId)
     const { count } = await prisma.run.updateMany({
-      where: { id: runId, executorToken: fence.token },
+      where: { id: runId, executorToken: fence.token, status: 'running' },
       data,
     })
     if (count === 0) {
@@ -269,8 +283,6 @@ const persistRunStatus = async (prisma: PrismaClient | Prisma.TransactionClient,
       fence.fenced = true
       throw new RunFencedError(runId)
     }
-    // The row no longer carries the token we would fence on, so stop pretending
-    // it does; the heartbeat reads the same registry and falls silent with it.
   }
 
   return { terminal, suspended, fenceToken }
@@ -315,9 +327,56 @@ const finishRunStatusEffects = async (prisma: PrismaClient, runId: string, statu
 
 export const updateRunStatus = async (prisma: PrismaClient, runId: string, status: RunStatus,
   transport: PgRealtimeTransport | null): Promise<void> => {
+  // A job cannot turn a missing, foreign or released token into an unfenced write.
+  if (executorFence.getStore() && !heldFence(runId)) throw new RunFencedError(runId)
   const persisted = await persistRunStatus(prisma, runId, status)
   await finishRunStatusEffects(prisma, runId, status, transport, persisted)
 }
+
+/**
+ * Win the run and its task before announcing failure or cancellation. A Stop
+ * observed under this lock takes precedence over a pre-claim failure. Only a
+ * refusal of unexecuted work may discard its wakes or answer outside hours.
+ */
+export const commitRunExit = async (
+  prisma: PrismaClient,
+  input: { runId: string; taskId: string } & CancellationOptions & (
+    | { kind: 'refusal' | 'stop' }
+    | { kind: 'failure'; beforeFailure?: (tx: Prisma.TransactionClient) => Promise<void> }
+  ),
+  transport: PgRealtimeTransport | null,
+) => {
+  const invocation = executorFence.getStore()
+  if (invocation && (invocation.runId !== input.runId || invocation.fenced || invocation.claim === 'released')) return null
+  const token = invocation?.token ?? null
+  if (input.claimedUnstarted !== undefined && token === null) return null
+  const claimedUnstarted = invocation?.claim === 'fresh' && input.claimedUnstarted === true
+  const result = await prisma.$transaction(async tx => {
+    const locked = await lockRunForExit(tx, input.runId, token, { ...input, claimedUnstarted })
+    if (!locked) return null
+    const discard = input.kind === 'refusal' && locked.discardWakes
+    if (discard) await input.refusedWake?.settle(tx)
+    const deliveryIds = discard ? await lockDiscardedRunWakes(tx, { runId: input.runId, claimedUnstarted }) : []
+    let status: 'cancelled' | 'failed' = 'cancelled'
+    if (input.kind === 'failure' && !locked.stopped) {
+      await input.beforeFailure?.(tx)
+      status = 'failed'
+    }
+    const fence = locked.token === null ? null : { runId: input.runId, token: locked.token, fenced: false }
+    const persisted = await persistRunStatus(tx, input.runId, status, fence)
+    await tx.task.update({ where: { id: input.taskId, runId: input.runId }, data: { status } })
+    await skipDiscardedWakes(tx, { runIds: [input.runId], deliveryIds })
+    return { persisted, status, unstoppedPending: locked.token === null && !locked.stopped }
+  })
+  if (!result) return null
+  await finishRunStatusEffects(prisma, input.runId, result.status, transport, result.persisted)
+  return { status: result.status, unstoppedPending: result.unstoppedPending }
+}
+
+export const cancelUnexecutedRun = async (
+  prisma: PrismaClient, input: { runId: string; taskId: string } & CancellationOptions,
+  transport: PgRealtimeTransport | null,
+): Promise<boolean> => !!await commitRunExit(prisma, { ...input, kind: 'refusal' }, transport)
 
 /** Park with the exact approval/checkpoint transaction; effects release the ambient fence only after commit. */
 export const parkRunInTransaction = async (tx: Prisma.TransactionClient, prisma: PrismaClient,
@@ -389,7 +448,7 @@ export const claimRunForExecution = async (
     return claimRunExecution(tx, runId, token, options)
   }) : await claimRunExecution(prisma, runId, token, options)
   if (!claim.claimed) return { ...claim, token: null }
-  registerExecutorFence(runId, token)
+  registerExecutorFence(runId, token, claim.priorStatus)
   return { claimed: true, priorStatus: claim.priorStatus, token }
 }
 

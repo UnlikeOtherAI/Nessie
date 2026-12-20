@@ -1,6 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AgentModelTierConfig } from '../agent-model-tier-admission.js'
-import { agentInTeamWhere, isSelectedTeam, selectedTeamIdOf } from '@nessie/db'
+import { agentInTeamWhere, isSelectedTeam, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import type { KnowledgeProvider } from '@nessie/knowledge'
 import type { SubscriptionSecretStore } from '@nessie/model-subscriptions'
 import {
@@ -191,7 +191,7 @@ export const resolveAgentPublishAuthority = async (
   const agent = await prisma.agent.findFirst({
     where: {
       AND: [
-        agentInTeamWhere(teamId),
+        agentInTeamWhere(teamId, teamViewerOf(actor)),
         { deletedAt: null, id: agentId, organizationId: actor.tenant.organizationId },
       ],
     },
@@ -279,7 +279,7 @@ export const resolveListingManageAuthority = async (
     : await prisma.agent.findFirst({
       where: {
         AND: [
-          agentInTeamWhere(listing.teamId),
+          agentInTeamWhere(listing.teamId, null),
           { deletedAt: null, id: listing.sourceAgentId, organizationId: listing.organizationId },
         ],
       },

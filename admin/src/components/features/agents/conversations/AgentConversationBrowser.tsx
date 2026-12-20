@@ -16,6 +16,9 @@ export { AGENT_CONVERSATION_BROWSER_PAGE_SIZE, AGENT_CONVERSATIONS_COLUMN_WIDTH 
 /** How long typing rests before the list asks the server again. */
 const SEARCH_DEBOUNCE_MS = 250
 
+/** The DM's own list: Ongoing above the chats, and no workspace folds. */
+const DM_LIST = { kind: 'dm' } as const
+
 type AgentConversationBrowserProps = {
   agent: AgentRecord
   /** The DM on screen; null is a read-only history with no start action. */
@@ -42,7 +45,8 @@ type AgentConversationBrowserProps = {
  * row appearance — nothing here is a second copy.
  *
  * It reads as a chat app's history: New conversation and search as quiet rows,
- * then titles alone, with no rules between them. The column's plane and its
+ * then titles alone, with no rules between them — the conversations something
+ * reports into first, under Ongoing, then the chats. The column's plane and its
  * rows' hover and selection come from `.agent-conversations-browser` in
  * `styles.css`, a small step off each theme's own page colour.
  *
@@ -111,6 +115,7 @@ export const AgentConversationBrowser = ({
         // One history also reaches the agent’s other authorized conversations.
         roomId={null}
         search={debouncedSearch}
+        shape={DM_LIST}
       />
     </div>
   )

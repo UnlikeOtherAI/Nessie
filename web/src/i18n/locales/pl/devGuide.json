@@ -267,6 +267,11 @@
     ],
     "rules": "Preferencje obowiązują wyłącznie w wybranym zespole. Każdy członek zespołu może odczytać tabelę, a edytować ją mogą wyłącznie osoby zarządzające zespołem. Teksty zespołu są ujęte w odwrócone apostrofy jako dane i nigdy nie omijają uprawnień ani zatwierdzeń."
   },
+  "organize": {
+    "title": "Porządkowanie sesji T3 Code",
+    "text": "W Dev → Work → Wszystkie sesje programowania otwórz ⋯, aby przypiąć, odłożyć, zakończyć lub zarchiwizować sesję. Grupy mogą łączyć sesje z kilku komputerów. Przywróć sesję z archiwum. To menu znajdziesz również w sesji, zgłoszeniu i dzienniku. Główna sesja pozostaje otwarta, dopóki zgłoszenie jest w toku lub w przeglądzie.",
+    "availability": "W menu zgłoszenia i dziennika możesz zakończyć, ponownie otworzyć, pogrupować, zarchiwizować lub przywrócić sesję. Włącz Thread Groups w T3 Code w sekcji Ustawienia → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Otwórz <strong>Dev → DeepTest</strong>, aby przeczytać przykładowy raport i wypróbować weryfikację tożsamości oraz zawarcie umowy na przykładowych danych.",

@@ -3,6 +3,7 @@ import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { type PrismaClient } from '@prisma/client'
 import { INTERNAL_EVENT_DELIVERY_SOURCE, readSentryWebhookSettings, triggerVisibilityRevision,
   type AgentTriggerType } from '@nessie/schemas'
+import { arrivalWatchClaim } from './arrival-watch-gate.js'
 import { reattemptDocumentTriggerDelivery } from './document-trigger-dispatch.js'
 import { reattemptTicketWorkDelivery } from './ticket-work-retry.js'
 import { isSettledScheduledOccurrence } from './scheduled-occurrence.js'
@@ -166,8 +167,11 @@ export const reattemptTriggerDelivery = async (
     return
   }
 
+  // A one-shot watch may have been answered since this delivery failed.
+  const claim = arrivalWatchClaim(trigger)
   await queueTriggerRun(prisma, {
     publisher, humanAuthorityAdmission,
+    ...(claim ? { canCommit: claim } : {}),
     ...(
       input.source === 'scheduler'
       && (trigger.type === 'scheduled' || trigger.type === 'interval')
@@ -188,6 +192,8 @@ export const reattemptTriggerDelivery = async (
       agentId: trigger.agent.id,
       config: trigger.config,
       id: trigger.id,
+      // Unused by a retry, which continues in its delivery's thread; read so the fire has one shape.
+      reportThreadId: trigger.reportThreadId,
       targetChannelId: trigger.targetChannelId,
       targetThreadId: trigger.targetThreadId,
       launchRevision: trigger.launchRevision,

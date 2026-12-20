@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { PrismaClient } from '@prisma/client'
 
 import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
+import { answerRoomCountedThreads } from './fixtures/room-counted-threads.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -167,6 +168,7 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
     channelMember: {
       findMany: async () => [{ channelId: dmChannelId }],
     },
+    guestSetup: { count: async () => 0 },
     teamMember: {
       findMany: async () => [],
     },
@@ -176,7 +178,9 @@ const makePrisma = (options: { unreadCount?: number; restricted?: boolean } = {}
     disclosureGrant: {
       findMany: async () => [],
     },
-    $queryRaw: async (query: { sql: string }) => {
+    $queryRaw: async (query: { sql: string; values?: unknown[] }) => {
+      const counted = answerRoomCountedThreads(query)
+      if (counted) return counted
       if (query.sql.includes('unread_count')) {
         return [
           { thread_id: dmThreadId, unread_count: BigInt(unreadCount) },

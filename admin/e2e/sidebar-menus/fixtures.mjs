@@ -18,6 +18,9 @@
 // Nothing here is a second implementation of the product: the router, the
 // shell, the facades and every component run unchanged in Chromium.
 
+import { shellRead } from '../read-cache/shell-reads.mjs'
+import { inboxUnread } from './inbox-unread.mjs'
+
 const uuid = (n) => `33333333-3333-4333-8333-${String(n).padStart(12, '0')}`
 const at = '2026-09-20T08:00:00.000Z'
 // Rows are ordered by `createdAt`, so each record's is derived from its number.
@@ -82,7 +85,7 @@ const project = (id, n, name, avatarEmoji, channelCount) => ({
   memberCount: 3, channelCount, teamCount: 1, createdAt: stamp(n),
 })
 
-const projects = [
+export const projects = [
   project(ids.delivery, 10, 'Delivery', '🚚', 3),
   project(ids.website, 11, 'Website', null, 0),
   project(ids.research, 12, 'Research', '🔬', 1),
@@ -125,7 +128,7 @@ const conversationActivity = (index) => new Date(index < RECENT_CONVERSATIONS
 
 const conversation = (agentId, channelId, label, index, extra = {}) => ({
   id: conversationId(agentId, index), agentId, title: `Conversation ${index + 1}`,
-  titleIsDefault: false, isGeneral: false,
+  titleIsDefault: false, source: null, isGeneral: false,
   channel: { id: channelId, label, type: 'dm', systemChannelType: null, projectName: null },
   startedByUserId: ids.user,
   lastActivityAt: conversationActivity(index),
@@ -301,6 +304,9 @@ export const reorderMailboxes = ['Archive', 'Personal', 'Receipts'].map(name => 
   source: 'gmail', scope: 'personal', status: 'active', canRead: true, canCompose: true, canSend: true,
 }))
 
+/** Replies waiting in threads, which the menu's Threads row says. */
+export const UNREAD_THREADS = 5
+
 const paged = (data) => ({ data, meta: { hasMore: false, nextCursor: null, prevCursor: null } })
 
 /**
@@ -374,7 +380,6 @@ export const createSidebarMenuFixtures = ({
       unreadCount: unreadByChannel[channel.id] ?? channel.unreadCount,
       viewerIsMember: channel.id === nonMemberChannelId ? false : channel.viewerIsMember,
     }))
-    if (path === '/api/v1/workflows/settings/scoped') return { settings: [] }
     if (path === '/api/v1/identity/users') return users
     if (path === '/api/v1/agents' || path === '/api/v1/agents/all') return agentList
     if (path === '/api/v1/messaging/favorites') {
@@ -394,7 +399,10 @@ export const createSidebarMenuFixtures = ({
         unreadCount: 0,
       }
     }
-    if (path === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: 5 }
+    if (path === '/api/v1/messaging/threads/activity') return { hasMore: false, items: [], unreadTotal: UNREAD_THREADS }
+    if (path === '/api/v1/messaging/channels/inbox/unread') {
+      return inboxUnread({ channels: channelList, projects, threadsUnreadTotal: UNREAD_THREADS, unreadMessages })
+    }
     if (path === '/api/v1/messaging/channels/unread') {
       const channelId = url.searchParams.get('channelId')
       return { items: channelId ? unreadConversations.filter((item) => item.channelId === channelId) : unreadMessages }
@@ -478,6 +486,8 @@ export const createSidebarMenuFixtures = ({
         : { all: 7, mine: 3, assigned: 4, unassigned: 3 }
     }
     if (path === '/api/v1/comms/mail/accounts') return mailboxes
+    if (path === '/api/v1/comms/mail/accounts/summary') return { totalUnread: 0, accounts: [] }
+    if (path === '/api/site-agent/pilot') return { enabled: false, canTeach: false }
     if (path === '/api/v1/executors/executor-sessions/catalog') return { sections: [] }
     if (path === '/api/v1/comms/overview/lifecycle' || path === '/api/v1/comms/overview/stages') {
       return { state: 'not_configured' }
@@ -557,6 +567,9 @@ export const createSidebarMenuFixtures = ({
       const offset = Number(url.searchParams.get('cursor') ?? 0)
       const rows = (conversationList[listed[1]] ?? [])
         .filter((row) => row.channel.id === url.searchParams.get('channelId'))
+        // `bound=only` reads Ongoing, `bound=exclude` the chats.
+        .filter((row) => url.searchParams.get('bound') === 'only' ? Boolean(row.source)
+          : url.searchParams.get('bound') === 'exclude' ? !row.source : true)
       const more = rows.length > offset + limit
       return route.fulfill({ json: {
         data: rows.slice(offset, offset + limit),
@@ -586,6 +599,8 @@ export const createSidebarMenuFixtures = ({
 
     const data = answer(path, url)
     if (data !== undefined) return route.fulfill({ json: { data } })
+    const shared = request.method() === 'GET' ? shellRead(path) : undefined
+    if (shared !== undefined) return route.fulfill({ json: { data: shared } })
     // A read this fixture does not know still answers, as an empty list, so a
     // page beside the menu settles instead of retrying. It is named in the
     // run's report: a menu that depends on one is a menu this fixture has not

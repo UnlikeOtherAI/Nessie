@@ -60,6 +60,8 @@ describe('who may read a table', () => {
     assert.deepEqual(await tableAccess(reader, { projectId: 'p' }), { canRead: true, canEdit: true, canWidenToTeam: false })
     const modifier = fakeViewer(base, { reads: ['p'], widens: ['p'] })
     assert.equal((await tableAccess(modifier, { projectId: 'p' })).canWidenToTeam, true)
+    const guest = fakeViewer(base, { reads: ['p'], widens: ['p'], guest: true })
+    assert.deepEqual(await tableAccess(guest, { projectId: 'p' }), { canRead: true, canEdit: true, canWidenToTeam: false })
     const agent = fakeViewer(base, { reads: ['p'], widens: ['p'], actor: { kind: 'agent', agentId: 'a', runId: null } })
     assert.equal((await tableAccess(agent, { projectId: 'p' })).canWidenToTeam, false)
   })

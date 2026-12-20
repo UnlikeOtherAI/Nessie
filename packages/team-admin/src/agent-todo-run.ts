@@ -75,7 +75,7 @@ export const startAgentTodoRun = async (
       select: { id: true },
       where: {
         channelId: input.channelId,
-        channel: { is: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId) } },
+        channel: { is: { organizationId: input.organizationId, ...channelInTeamWhere(input.teamId, null) } },
         userId: input.actorContext.actor.actorId,
       },
     })
@@ -84,7 +84,7 @@ export const startAgentTodoRun = async (
     if (input.principalUserId) {
       const home = await tx.channel.findFirst({
         where: { id: input.channelId, organizationId: input.organizationId,
-          ...channelInTeamWhere(input.teamId) },
+          ...channelInTeamWhere(input.teamId, input.principalUserId) },
         select: { dmKey: true, systemChannelType: true, visibility: true,
           type: true, deletedAt: true, archivedAt: true,
           members: { select: { userId: true } },

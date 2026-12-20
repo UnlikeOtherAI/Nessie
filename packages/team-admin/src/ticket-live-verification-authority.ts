@@ -79,7 +79,7 @@ export async function canRecordLiveVerification(tx: Prisma.TransactionClient, ti
     && !await wasTicketWriter(tx, ticket.id, tester.agentId)
     && !!await tx.run.count({ where: { id: tester.runId, agentId: tester.agentId,
       thread: { channel: { projectId: ticket.projectId, organizationId: ticket.organizationId,
-        archivedAt: null, deletedAt: null, AND: [channelInTeamWhere(teamId)],
+        archivedAt: null, deletedAt: null, AND: [channelInTeamWhere(teamId, null)],
         agentBindings: { some: { agentId: tester.agentId } } } } } })
 }
 

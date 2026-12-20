@@ -2,7 +2,22 @@ import assert from 'node:assert/strict'
 import { Prisma } from '@prisma/client'
 import test from 'node:test'
 
-import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding } from './local-inference-binding.js'
+import { localInferenceUnavailableNotice, persistRunLocalInferenceBinding, resolveRunLocalInferenceBinding } from './local-inference-binding.js'
+import { RunFundingChanged } from './subscription-binding.js'
+
+test('a changed agent default cannot move a recovered run to a different funding source', async () => {
+  const agent = { provider: 'local/ollama', localInferenceBindingId: 'new' }
+  const subscription = { agent, run: { modelSubscriptionId: 'original' } }
+  const local = { agent, run: { localInferenceBindingId: 'original' } }
+  assert.equal((await resolveRunLocalInferenceBinding({} as never, subscription as never)).kind, 'not-local')
+  assert.equal((await resolveRunLocalInferenceBinding({} as never, local as never)).kind, 'unavailable')
+})
+
+test('a personal source losing the first pin race requests fresh admission', async () => {
+  await assert.rejects(persistRunLocalInferenceBinding({ $executeRaw: async () => 0 } as never, {
+    binding: { ...binding, personalInference: {} as never }, runId: 'run-id',
+  }), RunFundingChanged)
+})
 
 const binding = {
   bindingId: 'binding-id',
@@ -37,6 +52,7 @@ test('local admission pins one exact binding before provider selection', async (
   })
   assert.deepEqual(updates[0]?.where, {
     id: 'run-id', personalInferenceSnapshot: { equals: Prisma.DbNull },
+    modelSubscriptionId: null, organisationModelPin: { equals: Prisma.DbNull },
     OR: [
       {
         localInferenceBindingId: null,

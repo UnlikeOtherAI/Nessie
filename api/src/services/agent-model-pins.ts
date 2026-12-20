@@ -29,7 +29,7 @@ export const countedAgentWhere = (input: {
   deletedAt: null,
   organizationId: input.organizationId,
   parentAgentId: null,
-  ...agentInTeamWhere(input.teamId),
+  ...agentInTeamWhere(input.teamId, null),
 })
 
 /**

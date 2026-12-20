@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { launchBrowser, openViewportContext } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
+import { pushPath } from '../navigation/lib/page.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { agents, ids, menuSavedReadFixture, privateBody, profileName, task } from './menu-fixture.mjs'
 
@@ -34,6 +35,11 @@ const waitSavedBoard = (page, title) => page.waitForFunction(({ projectId, board
       && entry.key[3] === boardId && entry.key[4] === 'cards'
       && entry.data.tasks.some((card) => card.title === expected))
   }), { projectId: ids.project, boardId: ids.board, title })
+// Every slide, fade and fold has finished. A loading placeholder (`SkeletonBlock`) shimmers for as
+// long as its read is held, by design (docs/navigation/content-and-drafts.md, "Initial loading uses
+// skeletons"), so that one endless shimmer is the only motion allowed to go on.
+const waitMotionSettled = (page) => page.waitForFunction(() => document.getAnimations().every((animation) =>
+  animation.playState !== 'running' || animation.effect?.target?.classList.contains('animate-pulse')))
 const visible = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true })
 const current = (page) => page.locator('[data-phone-navigation-layer="current"]')
 const directory = (page) => page.getByRole('table').filter({ visible: true })
@@ -86,10 +92,6 @@ try {
     })
     const shot = (state) => page.screenshot({ path: resolve(output, `${name}-${state}.png`) })
     const go = (path) => page.goto(`${ADMIN_URL}${path}`, { timeout: 120_000, waitUntil: 'domcontentloaded' })
-    const navigate = (path) => page.evaluate(async (destination) => {
-      const { router } = await import('/src/router.tsx')
-      await router.navigate(destination)
-    }, path)
     try {
       if (phase !== 'board') {
         fixture.hold(true)
@@ -98,9 +100,13 @@ try {
           'the actual browser document is served by this worktree Vite source server')
         const coldLoading = page.locator(`#sidebar-agent-sessions-${agents[0].id}`).getByRole('status')
         await coldLoading.waitFor()
-        await coldLoading.scrollIntoViewIfNeeded()
+        // The project list above Direct mounts independently. Let all 31 rows
+        // take their space before scrolling the held agent branch into view.
+        await visible(page, 'Project 31').waitFor()
+        await waitMotionSettled(page)
+        await coldLoading.evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }))
         assert.equal(await page.getByTestId('agent-session-sidebar-row').count(), 0)
-        await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+        await waitMotionSettled(page)
         const coldBounds = await coldLoading.boundingBox()
         assert(coldBounds && coldBounds.y >= 0 && coldBounds.y + coldBounds.height <= page.viewportSize().height)
         assert(fixture.pending.includes(`/api/v1/agents/${agents[0].id}/conversation-summaries`))
@@ -115,7 +121,10 @@ try {
         await visible(page, 'Colleague 5 conversation 1').waitFor()
         await visible(page, 'Jakub Rafaj').waitFor()
         if (phase === 'all') {
-          await waitSaved(page, 'Colleague 5 conversation 1')
+          for (const agent of agents) {
+            await waitSaved(page, `${agent.name} conversation 1`)
+            await waitSaved(page, `${agent.name} weekly report`)
+          }
           assert.equal(await page.evaluate(() => Object.values(localStorage)
             .some((value) => value?.includes('FORBIDDEN_LEGACY_PROFILE'))), false)
           const before = await saved(page)
@@ -125,11 +134,16 @@ try {
           await page.reload({ waitUntil: 'domcontentloaded' })
           const restoredBranches = []
           for (const agent of agents) {
+            const branch = page.locator(`#sidebar-agent-sessions-${agent.id}`)
+            const ongoing = branch.getByTestId('agent-session-sidebar-ongoing-row')
+            await ongoing.getByText(`${agent.name} weekly report`, { exact: true }).waitFor()
+            assert.equal(await ongoing.count(), 1)
             for (let index = 1; index <= 5; index++) await visible(page, `${agent.name} conversation ${index}`).waitFor()
-            const titles = await page.getByTestId('agent-session-sidebar-row').allTextContents()
+            const titles = await branch.getByTestId('agent-session-sidebar-row').allTextContents()
+            assert.equal(titles.length, 5)
             const positions = Array.from({ length: 5 }, (_, index) =>
               titles.findIndex((title) => title.includes(`${agent.name} conversation ${index + 1}`)))
-            assert(positions.every((position, index) => index === 0 || position > positions[index - 1]),
+            assert(positions.every((position, index) => position === index),
               `${agent.name}'s five most recent ordinary titles retain order`)
             assert.equal(await visible(page, `${agent.name} conversation 6`).count(), 0)
             restoredBranches.push({ agentId: agent.id,
@@ -159,7 +173,7 @@ try {
             heldRequests: [...fixture.pending], restoredBranches, passed: true })
         }
 
-        await navigate('/projects/directory')
+        await pushPath(page, '/projects/directory')
         await project(page, 'Project 25').waitFor()
         await member(page).first().waitFor()
         await waitSavedDirectory(page)
@@ -203,7 +217,7 @@ try {
         const retryBounds = await page.getByRole('button', { name: 'Retry', exact: true }).boundingBox()
         assert(retryBounds && retryBounds.y >= 0 && retryBounds.y + retryBounds.height <= page.viewportSize().height,
           'Retry stays visible even while the saved directory is scrolled to its final row')
-        await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+        await waitMotionSettled(page)
         await shot('directory-error-retry')
         fixture.recover()
         await page.getByRole('button', { name: 'Retry', exact: true }).click()
@@ -233,11 +247,12 @@ try {
         await waitSavedBoard(page, 'Saved delivery ticket')
       }
       if (phase === 'review') {
-        await page.evaluate(async () => {
+        await page.evaluate(() => {
           window.menuCreateEvents = []
-          const { router } = await import('/src/router.tsx')
-          router.subscribe(({ location }) => window.menuCreateEvents.push({ kind: 'navigation',
-            pathname: location.pathname, search: location.search, key: location.key }))
+          window.navigation.addEventListener('currententrychange', () => {
+            window.menuCreateEvents.push({ kind: 'navigation',
+              pathname: location.pathname, search: location.search, key: history.state?.key })
+          })
           let previousCount = 0
           new MutationObserver(() => {
             const count = document.querySelectorAll('[role="dialog"]').length
@@ -273,7 +288,12 @@ try {
       assert.equal(await visible(page, profileName).count(), 0)
       assert.equal(await page.getByRole('button', { name: /Reorder Saved delivery ticket/u }).count(), 0)
       assert.equal(await visible(page, 'Untitled task').count(), 0, 'unresolved epic titles are not declared untitled')
-      await page.locator('[data-kanban-epic]').getByRole('status', { name: 'Loading…', exact: true }).waitFor()
+      // The saved card keeps its group and progress, but the epic title may
+      // be a body excerpt. The header names the pending title until it loads.
+      const epicHeader = page.locator('[data-kanban-epic]').filter({ hasText: 'Saved delivery ticket' })
+        .locator('[data-kanban-group-open]')
+      await epicHeader.getByText('Loading…', { exact: true }).waitFor()
+      assert.equal((await epicHeader.locator('[data-epic-progress]').innerText()).trim(), '0/1')
       await shot('board-cards-restored-held')
       const detailRequested = page.waitForRequest((request) =>
         new URL(request.url()).pathname === `/api/v1/tasks/${task.id}`)
@@ -347,7 +367,7 @@ try {
       await visible(page, 'Updated delivery ticket').click()
       await page.waitForURL((url) => url.searchParams.get('task') === task.id)
       await page.getByRole('dialog').getByText(privateBody, { exact: true }).first().waitFor()
-      await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== 'running'))
+      await waitMotionSettled(page)
       await page.getByRole('dialog').getByRole('button', { name: 'Cancel task', exact: true }).click()
       fixture.holdTransition()
       const transitionPath = `/api/v1/tasks/${task.id}/transition`
@@ -397,16 +417,17 @@ try {
       await shot('board-unknown-filter-error')
       fixture.recoverTasks()
       await page.getByRole('button', { name: 'Retry', exact: true }).click()
-      await navigate(`/projects/${ids.project}/board`)
+      await pushPath(page, `/projects/${ids.project}/board`)
       await visible(page, 'Updated delivery ticket').waitFor()
 
-      await navigate('/projects/directory')
+      await pushPath(page, '/projects/directory')
       await project(page, 'Project 25').waitFor()
       await waitSavedDirectory(page)
       fixture.switchUser()
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await visible(page, 'Loading projects…').waitFor()
+      const loadingDirectory = current(page).getByRole('status', { name: 'Loading projects…', exact: true })
+      await loadingDirectory.waitFor()
       assert.equal(await project(page, 'Project 25').count(), 0)
       await shot('other-person-held')
       fixture.release()
@@ -418,7 +439,7 @@ try {
       assert.equal(await project(page, 'Project 25').count(), 0, 'refusal removes the formerly saved directory')
       fixture.hold()
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await visible(page, 'Loading projects…').waitFor()
+      await loadingDirectory.waitFor()
       assert.equal(await project(page, 'Project 25').count(), 0, 'immediate reload cannot revive refused rows')
       await shot('directory-refusal-immediate-reload')
       fixture.recover()

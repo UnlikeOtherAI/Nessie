@@ -56,10 +56,11 @@ test('an amendment adds its own sources, and one nobody approved stops carrying 
   const approved = stampCarriedAuthority({ prompt: 'Post the pipeline', interval_minutes: 5, createdViaTool: true,
     createdByUserId: 'user-1', launchOrigin: { userId: 'user-1', teamId: 'team-1' },
     taskDisclosure: { basis: [{ scopeType: 'project', scopeId: 'p-1' }], privateSources: [] } }, 'user-1', HOME)
-  const original = { id: 'trigger-1', name: 'Pipeline', enabled: true, status: 'active', type: 'interval',
+  const original = { id: '9162cbb3-7b39-4298-8014-25d6de6c4fec',
+    name: 'Pipeline', enabled: true, status: 'active', type: 'interval',
     nextRunAt: new Date('2999-01-01T00:00:00Z'), config: approved, ...HOME }
   const prisma = makeFakePrisma({ findFirstTrigger: original })
-  await runScheduleTaskTool(run(prisma, false), { id: 'trigger-1', instructions: 'Post Alice’s deal sizes' })
+  await runScheduleTaskTool(run(prisma, false), { id: original.id, instructions: 'Post Alice’s deal sizes' })
   const { data } = prisma.calls['agentTrigger.updateMany']![0] as { data: { config: Record<string, unknown> } }
   const saved = readScheduledTaskDisclosure(data.config)!
   assert.ok(saved.basis.some((scope) => scope.scopeType === 'project'), 'what the task carried stays')

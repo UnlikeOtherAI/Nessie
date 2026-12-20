@@ -10,6 +10,7 @@ import { AGENT_DESIGNER_SLUG, configureEmailTrigger, ensurePersonalAssistantHome
   readEmailTriggerSetupOptions, updateAgentTrigger } from '@nessie/team-admin'
 import { runEmailTriggerSetupTool } from '../../src/run/pa-tools/email-trigger-setup.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import { holdAgent, whileItWaits } from '../../../packages/team-admin/test/agent-source-conversation-fixture.js'
 import { admitLocalActor, runDatabaseTest } from './support.js'
 
 runDatabaseTest('the live PA setup writer stamps an exact watch and preserves legacy notifications and account routing', async t => {
@@ -45,7 +46,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     actionContext: { effectiveUserId: user.id, requestId: randomUUID() } }))
   const home = await ensurePersonalAssistantHome(prisma, { agentId: agent.id,
     organizationId: organization.id, teamId: team.id, userId: user.id })
-  const child = await prisma.thread.create({ data: { channelId: home.channelId, title: 'Decision emails' } })
+  // A conversation the person has with the PA in its home, as the chat a watch is set up from always is.
+  const child = await prisma.thread.create({ data: { channelId: home.channelId, agentId: agent.id,
+    title: 'Decision emails' } })
   const context = { prisma, agentId: agent.id, agentKind: 'personal_assistant', actorContext: actor,
     run: { id: randomUUID(), interactive: true, threadId: child.id }, atRestEncryptionKeyRing: 'synthetic-email-setup-key-not-a-secret',
     channel: { id: home.channelId, organizationId: organization.id, owningTeamId: team.id,
@@ -61,11 +64,14 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   assert.deepEqual(config['emailSource'], { version: 1, account: input.account, senderAccount: input.senderAccount })
   assert.equal(row.targetThreadId, child.id, 'private requester setup posts into its actual current conversation')
   assert.equal(row.targetChannelId, home.channelId)
+  assert.ok(row.reportThreadId && row.reportThreadId !== child.id,
+    'a watch set up from a chat reports into a conversation of its own in the home')
   const readback = JSON.parse((await runEmailTriggerSetupTool(context, {}, false)).outputPreview)
   assert.equal(readback.agentId, agent.id, 'no-argument discovery names the actual live PA, absent from agent_list')
   assert.equal(readback.accounts.find((choice: { account: { id: string } }) => choice.account.id === account.id)
     ?.readerEligible, true, 'self discovery reads current eligibility without searching unrelated shared agents')
-  assert.equal(readback.watches.find((watch: { id: string }) => watch.id === row.id)?.targetThreadId, child.id)
+  assert.equal(readback.watches.find((watch: { id: string }) => watch.id === row.id)?.targetThreadId, row.reportThreadId,
+    'every reader is given the thread it reports to')
   assert.equal(config['emailReplyBehavior'], 'automatic', 'a preference is stored, never an approval')
   assert.equal(Object.hasOwn(config, 'approved'), false)
   assert.equal(config['prompt'], input.instructions)
@@ -77,6 +83,72 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   const explicit = await runEmailTriggerSetupTool(context, { ...input, agentId: agent.id }, true)
   const again = JSON.parse(explicit.outputPreview)
   assert.equal(again.trigger.id, row.id, 'same source and destination reuse the existing real trigger')
+  // The route and the tool pass their realtime: the watch's conversation is announced to the home's lists.
+  const announced: Array<{ event: string; data: unknown }> = []
+  const realtime = { publishWs: async (_scopes: unknown, input: { event: string; data: unknown }) => {
+    announced.push(input)
+    return input
+  } }
+  const named = await configureEmailTrigger({ prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret',
+    realtime }, { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: false }, actor,
+    agent.id,
+    { name: input.name, instructions: input.instructions, account: { kind: 'mailbox', id: account.id },
+      senderAccount: { kind: 'mailbox', id: correspondent.id }, replyBehavior: 'automatic',
+      targetChannelId: home.channelId, targetThreadId: row.reportThreadId! })
+  assert.equal(named.kind === 'trigger' && named.trigger.id, row.id,
+    'naming the thread the watch reports to, as the form shows it, is no other place')
+  assert.deepEqual(announced, [{ event: 'conversation.updated',
+    data: { agentId: agent.id, channelId: home.channelId, threadId: row.reportThreadId } }])
+  // "Post in this conversation instead" from the chat it was set up from, while it reports into its own: refused,
+  // nothing moved (the person moves it with Move updates). Asked where it already reports, it is the same watch.
+  const placed = { name: input.name, instructions: input.instructions, account: { kind: 'mailbox' as const, id: account.id },
+    senderAccount: { kind: 'mailbox' as const, id: correspondent.id }, replyBehavior: 'automatic' as const,
+    targetChannelId: home.channelId, conversation: 'here' as const }
+  const memberDeps = { prisma, encryptionKeyRing: 'synthetic-email-setup-key-not-a-secret' }
+  const member = { organizationId: organization.id, teamId: team.id, userId: user.id, isManager: false }
+  await assert.rejects(configureEmailTrigger(memberDeps, member, actor, agent.id, { ...placed, targetThreadId: child.id }),
+    /already exists and posts somewhere else\. To change where it posts, move its updates\./)
+  const unmoved = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })
+  assert.deepEqual([unmoved.targetThreadId, unmoved.reportThreadId], [row.targetThreadId, row.reportThreadId])
+  const hereAgain = await configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...placed, targetThreadId: row.reportThreadId! })
+  assert.equal(hereAgain.kind === 'trigger' && hereAgain.trigger.id, row.id, 'an identical "here" is the same watch')
+  // A watch with no conversation of its own reports into the chat it was set up from. A conversation of its own,
+  // chosen, is refused with nothing changed, never saved and left there; the tool's own default is no choice,
+  // so re-saving through it keeps the watch where it is.
+  const inChat = await prisma.agentTrigger.update({ where: { id: row.id }, data: { reportThreadId: null } })
+  assert.equal(inChat.targetThreadId, child.id)
+  await assert.rejects(configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...placed, targetThreadId: child.id, conversation: 'own' }),
+  /already exists and posts somewhere else\. To change where it posts, move its updates\./)
+  assert.deepEqual(await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } }), inChat, 'nothing changed')
+  const byDefault = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
+  assert.equal(byDefault.trigger.id, row.id, 'the tool\'s default re-saves the watch')
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })).reportThreadId, null,
+    'and it stays in the chat it was set up from')
+  // A watch set up with "here" in this chat stores its report thread as its target: it reports at its target,
+  // not into a conversation of its own, so a chosen "own" is refused with nothing changed.
+  const reviewInChat = { name: 'Review in chat', instructions: '', account: { kind: 'mailbox' as const, id: account.id },
+    replyBehavior: 'review' as const, targetChannelId: home.channelId, targetThreadId: child.id }
+  const here = await configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...reviewInChat, conversation: 'here' })
+  assert.ok(here.kind === 'trigger')
+  const hereRow = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: here.trigger.id } })
+  assert.notEqual(hereRow.id, row.id, 'another source is another watch')
+  assert.deepEqual([hereRow.targetThreadId, hereRow.reportThreadId], [child.id, child.id])
+  await assert.rejects(configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...reviewInChat, conversation: 'own' }),
+  /already exists and posts somewhere else\. To change where it posts, move its updates\./)
+  assert.deepEqual(await prisma.agentTrigger.findUniqueOrThrow({ where: { id: hereRow.id } }), hereRow,
+    'nothing changed')
+  await prisma.agentTrigger.delete({ where: { id: hereRow.id } })
+  // A watch created with a conversation of its own: an identical repeat of "own" is the same watch.
+  await prisma.agentTrigger.update({ where: { id: row.id }, data: { reportThreadId: row.reportThreadId } })
+  const ownAgain = await configureEmailTrigger(memberDeps, member, actor, agent.id,
+    { ...placed, targetThreadId: child.id, conversation: 'own' })
+  assert.equal(ownAgain.kind === 'trigger' && ownAgain.trigger.id, row.id, 'an identical "own" is the same watch')
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: row.id } })).reportThreadId,
+    row.reportThreadId)
   await prisma.agentTrigger.update({ where: { id: row.id }, data: { enabled: false, status: 'paused' } })
   const paused = JSON.parse((await runEmailTriggerSetupTool(context, input, true)).outputPreview)
   assert.equal(paused.trigger.enabled, false, 'same-watch setup never silently rearms a paused watch')
@@ -181,6 +253,19 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
   await saveDestination()
   assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetChannelId,
     target.id, 'omitted destination preserves the existing project; it never silently returns to a private home')
+  // Re-saving the form with the same room and no thread names no new place: the
+  // thread it posts in stays, never reset to the room's default.
+  const namedThread = await prisma.thread.create({ data: { channelId: target.id, title: 'Support triage' } })
+  await prisma.agentTrigger.update({ where: { id: actualReader.id }, data: { targetThreadId: namedThread.id } })
+  await saveDestination(target.id)
+  assert.equal((await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).targetThreadId,
+    namedThread.id, 'the same room with no thread is no change of destination')
+  // Saving takes the agent's row before the rule's, as deleting the agent does.
+  await whileItWaits(prisma, actualReader.id, holdAgent(reader.id), () => saveDestination(target.id))
+  const ruleConfig = (await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })).config as
+    Record<string, unknown>
+  assert.deepEqual(ruleConfig['mailboxRouting'], { accountId: shared.id, source: 'mailbox', teamId: team.id })
+  assert.equal(ruleConfig['createdByUserId'], user.id)
   await prisma.channelMember.deleteMany({ where: { channelId: target.id, userId: user.id } })
   await assert.rejects(saveDestination(), { code: 'EMAIL_TRIGGER_DESTINATION_MEMBERSHIP_REQUIRED' },
     'omitting the destination cannot reactivate a reader after its captured person leaves')
@@ -217,8 +302,9 @@ runDatabaseTest('the live PA setup writer stamps an exact watch and preserves le
     unbound.id, 'an explicit permitted destination edits the same canonical reader trigger')
   assert.equal(await prisma.agentTrigger.count({ where: { agentId: reader.id } }), 1)
   const beforeEdit = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: actualReader.id } })
-  const moved = await updateAgentTrigger(prisma, { organizationId: organization.id, triggerId: actualReader.id },
-    { targetChannelId: target.id }, { actorContext: actor, editor: { userId: user.id } })
+  const moved = await whileItWaits(prisma, actualReader.id, holdAgent(reader.id), () =>
+    updateAgentTrigger(prisma, { organizationId: organization.id, triggerId: actualReader.id },
+      { targetChannelId: target.id }, { actorContext: actor, editor: { userId: user.id } }))
   assert.equal(moved?.id, actualReader.id, 'Edit moves the existing canonical trigger, never creates a duplicate')
   assert.equal(moved?.targetChannelId, target.id)
   assert.notEqual(moved?.targetThreadId,

@@ -19,8 +19,8 @@ export const createFamilyNotesRoutes = (
     path: '/family/notes',
     element: lazyElement(FamilyNotesPage, 'list'),
     children: [
-      { index: true },
-      { path: ':pageId' },
+      { index: true, element: null },
+      { path: ':pageId', element: null },
     ],
   },
 ]

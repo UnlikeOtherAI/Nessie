@@ -293,6 +293,10 @@
       "label": "One-time schedules that have run",
       "open": "Open {{name}}",
       "loadError": "The schedules that have run could not be loaded."
+    },
+    "alsoHere": {
+      "title": "Also posts here",
+      "description": "Updates that other people or the team set up to arrive in this conversation."
     }
   },
   "triggerStatus": {

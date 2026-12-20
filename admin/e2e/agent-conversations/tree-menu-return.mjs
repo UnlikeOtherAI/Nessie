@@ -10,7 +10,7 @@ const openAgentTree = async (page, agentId) => {
 }
 
 /** Tree selections leave through the same menu they entered from at every width. */
-export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screenshots, threadId, title }) => {
+export const exerciseTreeMenuReturn = async ({ composer, fixture, gallery, goto, screenshots, threadId, title }) => {
   const thread = `/channels/${fixture.dmRoom.id}/threads/${threadId}`
   await gallery.capture('tree-menu-return', async (page, viewport) => {
     await goto(page, '/channels')
@@ -20,6 +20,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     await row.click()
     await page.waitForURL((url) => url.pathname === thread)
     await waitForStackSettled(page)
+    await composer(page).waitFor({ timeout: 60_000 })
     await shot(page, screenshots, 'tree-menu-return', `${viewport}-conversation`)
     if (viewport === 'phone') {
       await page.getByRole('button', { name: 'Back to Channels' }).last().click()
@@ -86,6 +87,7 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     }).first()
     await agentRow.click()
     await page.waitForURL((url) => url.pathname === thread, { timeout: 30_000 })
+    await composer(page).waitFor({ timeout: 60_000 })
     if (viewport === 'phone') {
       await page.getByRole('button', { name: 'Back to Channels' }).last().click()
     } else if (viewport === 'desktop') {
@@ -97,4 +99,17 @@ export const exerciseTreeMenuReturn = async ({ fixture, gallery, goto, screensho
     await waitForStackSettled(page)
     await shot(page, screenshots, 'tree-menu-return', `${viewport}-latest-back`)
   }
+
+  // The following home and naming cases use this same membership. Put its
+  // initial choice back through the switch that changed it, and check the save.
+  await goto(phone, home)
+  await latest.waitFor({ timeout: 30_000 })
+  assert.equal(await latest.getAttribute('aria-checked'), 'true')
+  const [restored] = await Promise.all([
+    phone.waitForResponse((response) => response.request().method() === 'PATCH'
+      && new URL(response.url()).pathname === `/api/v1/agents/channels/${fixture.dmRoom.id}/conversation-start`),
+    latest.click(),
+  ])
+  assert.equal(restored.status(), 200)
+  assert.equal((await restored.json()).data.startWithLatestConversation, false)
 }

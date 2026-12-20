@@ -35,7 +35,7 @@ const loadSubject = async (db: Db, organizationId: string, versionId: string, te
   const version = await db.knowledgePageVersion.findFirst({ where: { id: versionId, page: {
     organizationId, deletedAt: null, status: { not: 'archived' }, kind: 'document',
     visibility: 'project', sensitivityTier: 'normal', privateToAgentId: null, userId: null,
-    project: { ...projectInTeamWhere(teamId), deletedAt: null },
+    project: { ...projectInTeamWhere(teamId, null), deletedAt: null },
   } }, include: { ...versionInclude, page: { include: {
     space: { include: spaceInclude }, project: { select: { id: true, name: true } },
   } } } })
@@ -78,12 +78,12 @@ const assertCurrentSourceHomes = async (db: Db, subject: Subject, grantor: Grant
   const channels = [...new Set([...subject.basisScopes.filter(scope => scope.scopeType === 'channel').map(scope => scope.scopeId),
     ...subject.disclosureSources.map(source => source.sourceChannelId)])]
   if (projects.length && (await db.project.count({ where: { id: { in: projects },
-    organizationId: grantor.organizationId, ...projectInTeamWhere(grantor.teamId), deletedAt: null,
+    organizationId: grantor.organizationId, ...projectInTeamWhere(grantor.teamId, grantor.userId), deletedAt: null,
   } })) !== projects.length) {
     fail('A document source project is no longer available.', 403)
   }
   if (channels.length && (await db.channel.count({ where: { id: { in: channels }, deletedAt: null,
-    organizationId: grantor.organizationId, ...channelInTeamWhere(grantor.teamId),
+    organizationId: grantor.organizationId, ...channelInTeamWhere(grantor.teamId, grantor.userId),
     OR: [{ projectId: null }, { project: { deletedAt: null } }],
   } })) !== channels.length) fail('A document source conversation is no longer available.', 403)
 }

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "CTO & engineering web documentation, infographics, screenshots, and full Paired Agents MCP control",
+  "changes": [
+    "Added full Paired Agents MCP control for CTO and engineering workflows: project quality readiness and Overview operational signals (nessie_project_quality_readiness_get, nessie_project_quality_readiness_update, nessie_project_correction_resolve), remembered team and project engineering corrections (nessie_corrections_list, nessie_correction_record, nessie_correction_verify, nessie_correction_retire), and trace-backed retrospective diagnostics (nessie_retro_run_traces).",
+    "Published the comprehensive /docs/cto-engineering product guide across all 41 website languages with three custom infographics, real desktop and mobile screenshots, all 13 built-in engineering skills, two-tier development.md playbook guidance, Project Overview health signals, and complete MCP setup and workflow reference.",
+    "Updated the MCP, Projects, Development, and Software Factory documentation pages with direct links to /docs/cto-engineering and the expanded MCP tool scopes."
+  ]
+}

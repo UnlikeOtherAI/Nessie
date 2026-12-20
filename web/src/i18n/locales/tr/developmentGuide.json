@@ -37,7 +37,7 @@
       "Bilgisayarın sayfasında <strong>Ajanlar</strong>’ı açın ve CTO’yu etkinleştirin. O bilgisayardaki tüm işi duraklatıp sürdürebilmesini de istiyorsanız yanındaki <strong>May pause all work</strong>’ü (Tüm işi duraklatabilir) açın. Değişiklikler hemen kaydedilir.",
       "Sohbetinde ya da proje kanalında ondan bir plan isteyin. Görev oluşturabilir, açıklamalarını ve kontrol listelerini yazabilir, etiketleyebilir ve doğru sütuna koyabilir."
     ],
-    "operator": "CTO’nun sizin için projeleri, panoları, sütunları, etiketleri ve görev iş akışlarını da kurabilmesi için bir kuruluş sahibi ya da yöneticisi ona <strong>proje operatörü</strong> iznini verebilir — Agent Designer’a ya da Kişisel Asistan’ınıza sorun. Böylece yalnızca onunla konuşan kişinin tam yetkileriyle hareket eder; yalnızca içinde bulunduğu bir proje kanalında ve asla kendi zamanlamasında ya da görev işinde değil. Bir projede kimin olduğunu ya da bir bilgisayarı kimin kullanabileceğini değiştiremez."
+    "operator": "CTO’nun sizin için projeleri, panoları, sütunları, etiketleri ve görev iş akışlarını da kurabilmesi için bir kuruluş sahibi ya da yöneticisi ona <strong>proje operatörü</strong> iznini verebilir — Agent Designer’a ya da Kişisel Asistan’ınıza sorun. Böylece yalnızca onunla konuşan kişinin tam yetkileriyle hareket eder; yalnızca içinde bulunduğu bir proje kanalında ve asla kendi zamanlamasında ya da görev işinde değil. Bir projede kimin olduğunu ya da bir bilgisayarı kimin kullanabileceğini değiştiremez. Mühendislik becerileri, ekip ve proje <code>development.md</code> rehberleri, hatırlanan hatalar, iz destekli retrolar ve MCP kontrolü için <cto>CTO & mühendislik</cto> sayfasını okuyun."
   },
   "tickets": {
     "title": "Görevleri bir bilgisayara gönderin",

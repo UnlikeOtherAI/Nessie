@@ -37,7 +37,7 @@
       "Na stránce počítače otevřete <strong>Agenti</strong> a zapněte CTO. Má-li na tom počítači také pozastavovat a obnovovat všechnu práci, zapněte u něj <strong>May pause all work</strong> (smí pozastavit všechnu práci). Změny se uloží hned.",
       "Požádejte ho o plán ve své konverzaci nebo v kanálu projektu. Může vytvářet úkoly, psát jejich popisy a kontrolní seznamy, označovat je štítky a zařazovat je do správného sloupce."
     ],
-    "operator": "Chcete-li, aby CTO nastavoval za vás také projekty, nástěnky, sloupce, štítky a workflow úkolů, může mu vlastník nebo správce organizace udělit oprávnění <strong>provozovatel projektu</strong> — požádejte o to Agent Designer nebo svého Osobního asistenta. Pak jedná přesně s právy osoby, která s ním mluví, jen v kanálu projektu, ve kterém je, a nikdy podle vlastního plánu ani při práci na úkolech. Nemůže měnit, kdo je v projektu, ani kdo smí používat počítač."
+    "operator": "Chcete-li, aby CTO nastavoval za vás také projekty, nástěnky, sloupce, štítky a workflow úkolů, může mu vlastník nebo správce organizace udělit oprávnění <strong>provozovatel projektu</strong> — požádejte o to Agent Designer nebo svého Osobního asistenta. Pak jedná přesně s právy osoby, která s ním mluví, jen v kanálu projektu, ve kterém je, a nikdy podle vlastního plánu ani při práci na úkolech. Nemůže měnit, kdo je v projektu, ani kdo smí používat počítač. Informace o inženýrských dovednostech, týmových a projektových příručkách <code>development.md</code>, zapamatovaných chybách, retrospektivách podle stop a ovládání přes MCP najdete v <cto>CTO a vývoj</cto>."
   },
   "tickets": {
     "title": "Posílejte úkoly na počítač",

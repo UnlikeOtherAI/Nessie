@@ -188,6 +188,9 @@ final class ChatScreenController: UIHostingController<AnyView> {
   /// The page's history entry for this conversation; nil when the Channels home opened it.
   var ledgerKey: String?
   let bar: ChatPageBar
+  private let conversation: ConversationController
+  private var appeared = false
+  private var uncovered = false
   private let palette: ChatPalette
   private let action: (ChatScreenController, String, String) -> Void
   private var observation: AnyCancellable?
@@ -213,6 +216,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
       state.title = titleHint
     }
     bar = ChatPageBar(state)
+    conversation = ConversationController(api: api)
     let clientsRoute = ClientsRoute(path: path)
     super.init(rootView: AnyView(EmptyView()))
     navigationItem.backButtonDisplayMode = .minimal
@@ -239,6 +243,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
     guard next !== api || pathChanged else { return }
     api = next
     path = next.path
+    conversation.bind(next, path: path)
     render()
   }
 
@@ -247,6 +252,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
     guard homeOwned, nextPath != path else { return }
     api.updatePath(nextPath)
     path = nextPath
+    conversation.bind(api, path: path)
     render()
   }
 
@@ -271,7 +277,8 @@ final class ChatScreenController: UIHostingController<AnyView> {
       api.authorizationFailed = { send("renew", "") }
       return
     }
-    let page = NativeChatPage(api: api, path: path, action: send, bar: bar)
+    let page = NativeChatPage(
+      api: api, path: path, action: send, bar: bar, homeOwned: homeOwned, controller: conversation)
       .environment(\.channelSectionAction, { send("channel-section", $0) })
       .environment(\.openMessagePresenter, { send("present-message", $0) })
       .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
@@ -316,8 +323,27 @@ final class ChatScreenController: UIHostingController<AnyView> {
     topBackdrop.backgroundColor = rail
   }
 
+  func setUncovered(_ value: Bool) {
+    uncovered = value
+    conversation.visible = appeared && uncovered
+  }
+
+  func dispose() {
+    conversation.dispose()
+    bar.perform = { _ in }
+    observation?.cancel()
+  }
+
+  override func viewWillDisappear(_ animated: Bool) {
+    appeared = false
+    conversation.visible = false
+    super.viewWillDisappear(animated)
+  }
+
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
+    appeared = true
+    conversation.visible = uncovered
     NativeChatStatusInk.refresh?()
   }
 }

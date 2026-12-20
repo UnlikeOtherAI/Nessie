@@ -14,6 +14,7 @@ import { executorToolTimeouts } from '../executor-command-timing.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
 import type { McpToolset } from '../mcp-toolset.js'
 import { summarizeToolInput } from '../tool-util.js'
+import type { RunAdmission } from './queued-run-admission.js'
 
 /*
  * What a run woken by an internal event may hold
@@ -142,9 +143,9 @@ export const revalidateInternalEventRunAdmission = async (
   context: { agent: { id: string }; run: { threadId: string } },
   payload: Pick<RunExecuteJobPayload, 'actorContext' | 'messageId'>,
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission,
-): Promise<'admitted' | 'cancelled'> => {
+): Promise<RunAdmission> => {
   if (!internalEventEntryOfRun(payload.actorContext)) return 'admitted'
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx): Promise<RunAdmission> => {
     const message = await tx.message.findUnique({ where: { id: payload.messageId }, select: { metadata: true } })
     const wake = message
       ? await loadInternalEventWake(tx, {
@@ -158,13 +159,18 @@ export const revalidateInternalEventRunAdmission = async (
       entry: wake.entry, trigger: wake.row, fire: wake.fire, atRunStart: true, humanAuthorityAdmission,
     })
     if (checked.kind === 'ok') return 'admitted'
-    if (checked.kind === 'pause') {
-      await recordTriggerHealthFailureInTransaction(tx, {
-        error: { isReauthorizable: false, message: checked.message, reason: checked.reason },
-        triggerId: wake.row.id,
-      })
+    return {
+      triggerId: wake.row.id,
+      deliveryIds: wake.kickoff.events.map(event => event.deliveryId),
+      settle: async (writer) => {
+        if (checked.kind === 'pause') {
+          await recordTriggerHealthFailureInTransaction(writer, {
+            error: { isReauthorizable: false, message: checked.message, reason: checked.reason },
+            triggerId: wake.row.id, expectedConfig: wake.row.config, onlyActive: true,
+          })
+        }
+        await skipInternalEventWake(writer, wake, checked.reason)
+      },
     }
-    await skipInternalEventWake(tx, wake, checked.reason)
-    return 'cancelled'
   })
 }

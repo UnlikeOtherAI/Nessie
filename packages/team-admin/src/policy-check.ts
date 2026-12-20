@@ -1,6 +1,5 @@
 import { isAdminRole } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { guestReachOf } from '@nessie/db'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import type {
   AuthorizedActionContext,
@@ -124,9 +123,6 @@ export const buildScopeChain = (
   const scopeIds: string[] = [orgId]
   if (projectId) scopeIds.push(projectId)
   if (teamId) scopeIds.push(teamId)
-  // A project guest's tenant names no team; the team of their projects still sets the rules they work under.
-  const guestTeamId = guestReachOf(actorContext.tenant)?.teamId
-  if (guestTeamId) scopeIds.push(guestTeamId)
   if (channelId) scopeIds.push(channelId)
   if (agentId) scopeIds.push(agentId)
   if (toolId) scopeIds.push(toolId)

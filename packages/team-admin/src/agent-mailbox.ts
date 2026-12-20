@@ -64,7 +64,8 @@ const ensureMailboxRoom = async (
     const home = input.principalUserId ? await tx.channel.findFirst({ where: {
       organizationId: input.organizationId, deletedAt: null, archivedAt: null,
       systemChannelType: 'external_agent', type: 'dm', visibility: 'private',
-      ...channelInTeamWhere(input.teamId), members: { some: { userId: input.principalUserId } },
+      ...channelInTeamWhere(input.teamId, input.principalUserId ?? null),
+        members: { some: { userId: input.principalUserId } },
       agentBindings: { some: { agentId: agent.id } },
     }, select: { id: true } }) : null
     if (!home) throw new AgentMailboxError('agent_ineligible_external',
@@ -127,7 +128,7 @@ export const ensureAgentMailbox = async (
       throw new AgentMailboxError('not_owner', 'Agent not found.')
     }
     const agent = await tx.agent.findFirst({ where: { id: input.agentId, organizationId: input.organizationId,
-      deletedAt: null, AND: [agentWorkingInTeamWhere(teamId)] } })
+      deletedAt: null, AND: [agentWorkingInTeamWhere(teamId, input.createdByUserId)] } })
     if (!agent) throw new AgentMailboxError('agent_not_found', 'Agent not found.')
     assertMailboxEligible(agent)
     const id = randomUUID()

@@ -1,9 +1,17 @@
 import { ChannelHeader } from '../ChannelHeader'
 import { useConversationReminders } from '../../../../facades/threads/reminders'
+import type { ConversationMoveDoorway } from '../move-conversation-updates'
 import type { ChannelConversationSurfaceProps } from './ChannelConversationSurface'
 
-/** The channel header and its current-thread reminder doorway share one read. */
-export const ConversationSurfaceHeader = ({ surface }: { surface: ChannelConversationSurfaceProps }) => {
+/**
+ * The channel header, its current-thread reminder doorway (one read) and the
+ * move of what reports into the conversation, whose one instance the surface
+ * shares with the Triggers tab (`useConversationMoveDoorway`).
+ */
+export const ConversationSurfaceHeader = ({ conversationMove, surface }: {
+  conversationMove: ConversationMoveDoorway | null
+  surface: ChannelConversationSurfaceProps
+}) => {
   const reminders = useConversationReminders(surface.activeThreadId,
     Boolean(surface.activeChannel && !surface.activeChannel.systemChannelType))
   return <ChannelHeader
@@ -28,6 +36,7 @@ export const ConversationSurfaceHeader = ({ surface }: { surface: ChannelConvers
     chatToolAgents={surface.chatToolAgents}
     selfBrowser={surface.selfBrowser}
     conversationRename={surface.conversationRename}
+    conversationMove={conversationMove}
     conversationAgent={surface.conversationAgent}
     onOpenRoute={surface.onOpenRoute}
     hasPendingReminders={Boolean(reminders.data?.pages.some((page) => page.reminders.length || page.nextCursor))}

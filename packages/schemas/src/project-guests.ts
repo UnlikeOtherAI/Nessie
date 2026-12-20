@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 /**
  * Project guests: people from outside invited to chosen projects of a team
- * (docs/plans/2026-12-17-project-guests). UnlikeOtherAI holds who they are and
+ * (docs/standards/project-guests.md). UnlikeOtherAI holds who they are and
  * their `guest` standing; Nessie holds only which projects they are in.
  */
 

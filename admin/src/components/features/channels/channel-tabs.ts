@@ -1,4 +1,4 @@
-import type { AgentRecord } from '../../../lib/api-client'
+import type { AgentRecord, ChannelRecord } from '../../../lib/api-client'
 import type { NavigationStyle } from '../../../lib/navigation-style'
 import { holdsTriggers } from '../triggers/trigger-holders'
 
@@ -18,6 +18,7 @@ import { holdsTriggers } from '../triggers/trigger-holders'
 export const CHANNEL_TABS = [
   'conversations',
   'messages',
+  'tickets',
   'files',
   'to-dos',
   'triggers',
@@ -78,7 +79,12 @@ export const resolveConversationAgent = (input: {
   isPersonalAssistantConversation: boolean
 }): AgentRecord | null => {
   if (!input.isConversationSurface) return null
-  if (input.isPersonalAssistantConversation) return input.personalAssistantAgent
+  if (input.isPersonalAssistantConversation) {
+    const personal = input.personalAssistantAgent
+    // The PA can also appear in the roster. Only a second distinct agent
+    // makes it ambiguous which agent's sections the conversation would show.
+    return personal && input.boundAgents.every(agent => agent.id === personal.id) ? personal : null
+  }
   return input.boundAgents.length === 1 ? input.boundAgents[0] ?? null : null
 }
 
@@ -87,18 +93,78 @@ export const resolveConversationAgent = (input: {
 // right answer on the agent's configuration page and pure noise as a whole tab
 // in a chat. Triggers follows `GET /api/v1/workflows/agents/:id/triggers`, which is
 // organisation-management and answers for the agents that hold triggers (`holdsTriggers`):
-// an ordinary agent, and the Personal Assistant, whose list is the reader's own
-// triggers on it. For anyone else, or a built-in agent that holds none, the tab
-// could render nothing but a refusal.
+// an ordinary agent, and the Personal Assistant. For anyone else, or a built-in
+// agent that holds none, the tab could render nothing but a refusal.
 export const isConversationTodosTabAvailable = (
   conversationAgent: AgentRecord | null,
 ): boolean => Boolean(conversationAgent?.todosEnabled)
 
+//
+// The person of a one-person agent DM also has the tab in any conversation of
+// it but General (`ownDmConversation`), whatever the agent: an ordinary one,
+// the Personal Assistant or another built-in. There it lists what reports
+// here and the triggers they set up, which the server answers for the DM's
+// person (`ownDirectRoomTriggerHolder`; the Personal Assistant's own arm)
+// (docs/plans/2026-12-17-agent-conversation-organisation.md → Doors). A
+// one-off or a manual trigger gives the conversation no source, yet the
+// server lets them read it, so a source is not required.
 export const isConversationTriggersTabAvailable = (input: {
   conversationAgent: AgentRecord | null
   isOrganizationAdmin: boolean
+  ownDmConversation?: boolean
 }): boolean =>
-  input.conversationAgent !== null && holdsTriggers(input.conversationAgent) && input.isOrganizationAdmin
+  input.conversationAgent !== null
+  && (input.ownDmConversation === true || (input.isOrganizationAdmin && holdsTriggers(input.conversationAgent)))
+
+/** The facts a conversation's sections are decided from, off its record. */
+export type SectionConversation = {
+  isGeneral: boolean
+  source: { kind: string; projectId?: string | undefined } | null
+}
+
+/** A cached thread, or a thread linked under another room, cannot grant that room a section or a move. */
+export const currentDmConversation = <T extends {
+  id: string; channel: { id: string }; agentId: string; isGeneral: boolean
+}>(
+  channel: Pick<ChannelRecord, 'id' | 'type' | 'isGroupDm' | 'defaultThreadId'> | null | undefined,
+  threadId: string | null, agent: Pick<AgentRecord, 'id'> | null, record: T | undefined,
+): T | null => {
+  if (!channel || !record || !agent || threadId === channel.defaultThreadId || record.id !== threadId
+    || record.channel.id !== channel.id || record.agentId !== agent.id) return null
+  return isOwnDmConversation({
+    agentDm: channel.type === 'dm', conversation: record, groupDm: channel.isGroupDm === true,
+  }) ? record : null
+}
+
+/** Older pickers have a manager-only Triggers panel and no Tickets handoff. */
+export const nativeConversationChoices = (tabs: {
+  ticketsProjectId: string | null; triggersTabAvailable: boolean; managedTriggersTabAvailable: boolean
+}, expanded: boolean) => ({
+  showTicketsTab: expanded && tabs.ticketsProjectId !== null,
+  showTriggersTab: expanded ? tabs.triggersTabAvailable : tabs.managedTriggersTabAvailable,
+})
+
+/**
+ * A conversation of a one-person agent DM other than its General thread, the
+ * Personal Assistant's and a built-in agent's included: its person reads what
+ * reports there, and their own triggers, on the Triggers tab.
+ */
+export const isOwnDmConversation = (input: {
+  agentDm: boolean
+  conversation: Pick<SectionConversation, 'isGeneral'> | null
+  groupDm: boolean
+}): boolean =>
+  input.agentDm && !input.groupDm && input.conversation !== null && !input.conversation.isGeneral
+
+/**
+ * The project whose ticket work a conversation's Tickets tab lists: a
+ * conversation a project reports into, when the reader may open that project
+ * (the record names it only then). Null everywhere else, and no tab.
+ */
+export const conversationTicketsProjectId = (conversation: SectionConversation | null): string | null =>
+  conversation && !conversation.isGeneral && conversation.source?.kind === 'project'
+    ? conversation.source.projectId ?? null
+    : null
 
 // Whether the reads every section above is decided from have landed. Until
 // they have, "unavailable" only means "not known yet", so `useChannelTab` holds

@@ -978,13 +978,16 @@ extension ChannelsHomeData {
       read: visibleProjects.isEmpty ? nil : .messages(channels: [], projects: visibleProjects.map { $0.0.id }),
       rows: projectEntries)
 
-    // Shared channels.
+    // Shared channels, which a guest of the team has none of: their rooms are all in their projects.
     let shared = standalone.filter { !starredChannels.contains($0.id) }.sorted(by: byCreation)
     let sharedRows = shared.map { roomRow($0, depth: 1) } + lockedRows(nil, listed: shared, depth: 1)
-    section("channels", L("Shared channels"), unread: shared.map(unread).reduce(0, +),
-      create: ("channel", L("Create channel")),
-      read: shared.isEmpty ? nil : .messages(channels: shared.map { $0.id }, projects: []),
-      rows: sharedRows.isEmpty ? [note("channels:empty", L("There are no shared channels yet."), depth: 1)] : sharedRows)
+    if me["context"]["standing"].text != "guest" {
+      section("channels", L("Shared channels"), unread: shared.map(unread).reduce(0, +),
+        create: ("channel", L("Create channel")),
+        read: shared.isEmpty ? nil : .messages(channels: shared.map { $0.id }, projects: []),
+        rows: sharedRows.isEmpty
+          ? [note("channels:empty", L("There are no shared channels yet."), depth: 1)] : sharedRows)
+    }
 
     // Direct messages: the assistant, the viewer, agents, groups, then everyone else with a conversation.
     let assistantStarred = starredAgents.contains(assistantAgent.id)

@@ -1,5 +1,5 @@
 import type { Prisma } from '@prisma/client'
-import { resolveKnowledgeSpaceTeamId } from '@nessie/db'
+import { knowledgeSpaceInTeamWhere, resolveKnowledgeSpaceTeamId } from '@nessie/db'
 import { canReadSpace } from '@nessie/knowledge'
 
 import { enqueueAttentionDispatch } from '../queue/pgqueue.js'
@@ -216,7 +216,7 @@ export const createKnowledgePublicationAttention = async (
           deactivatedAt: null,
           user: { teamMembers: { some: { teamId } } },
         },
-        select: { userId: true },
+        select: { userId: true, user: { select: { guestSetups: { where: { teamId }, select: { userId: true } } } } },
       })
       : Promise.resolve([]),
     tx.projectMember.findMany({
@@ -262,6 +262,10 @@ export const createKnowledgePublicationAttention = async (
         : new Set(),
     })
     if (!readable) continue
+    // What a guest of the team can open is narrower than what its people can.
+    if (teamId && member.user.guestSetups.length > 0 && !await tx.knowledgeSpace.count({
+      where: { id: space.id, ...knowledgeSpaceInTeamWhere(teamId, member.userId) },
+    })) continue
     const alert = await tx.userAlert.upsert({
       where: { userId_eventKey: { eventKey, userId: member.userId } },
       create: {

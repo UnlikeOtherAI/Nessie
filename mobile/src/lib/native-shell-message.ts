@@ -76,6 +76,8 @@ export type NativeShellMessage = {
   textMuted?: string
   /** `nessie:creation-options`: the person has a project to put a ticket in. */
   ticket?: boolean
+  /** `nessie:creation-options`: the selected team lets the person create a project. */
+  project?: boolean
   title?: string
   onAccent?: string
   type?: string

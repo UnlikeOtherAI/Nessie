@@ -17,7 +17,7 @@
     "title": "Kam tas paredzēts",
     "text": [
       "Software Factory ir projekts, kas iestatīts tā, lai uzdevums varētu noiet ceļu no idejas līdz pārbaudītai izlaidei, un nevienam nebūtu jānodod tas tālāk. Darbplūsma sāk darbu, kodēšanas sesijas jūsu datoros to uzraksta, pārskata un pārbauda, bet jūs lemjat tajos punktos, ko esat izvēlējies.",
-      "Šis ceļvedis visu iestata no paša sākuma. Katrai daļai ir arī savs ceļvedis, uz kuru norādīta saite tur, kur tas vajadzīgs. Par to, ko tas dara jūsu komandai, un darba piemēru lasiet <article>Software Factory</article>."
+      "Šis ceļvedis visu iestata no paša sākuma. Katrai daļai ir arī savs ceļvedis, uz kuru norādīta saite tur, kur tas vajadzīgs. Par to, ko tas dara jūsu komandai, un darba piemēru lasiet <article>Software Factory</article>; par CTO prasmēm, <code>development.md</code> rokasgrāmatām, atcerētajām kļūdām, retrospektīvām un pilnu MCP kontroli lasiet <cto>CTO un inženierija</cto>."
     ]
   },
   "where": {

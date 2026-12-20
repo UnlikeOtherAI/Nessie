@@ -1,3 +1,5 @@
+import { isTriggerDetailAddress } from '../../facades/alerts/trigger-url'
+import { isOrganizationAdminSession } from '../../facades/auth/hooks'
 import { useTeamSectionPolicy } from '../../facades/users/section-access'
 import { useTranslation } from 'react-i18next'
 import { Notice } from '../../components/primitives/Notice'
@@ -8,6 +10,7 @@ import { useLocation } from 'react-router-dom'
 import { RedirectRoute } from '../../navigation/RedirectRoute'
 import { matchSurface } from '../../navigation/surfaces'
 import { useSectionFeatures } from '../../providers/useSectionFeatures'
+import { isSettingsPathVisible } from './settings-nav-items'
 
 function PeopleManagementAccess({ teamId, denied, children }: {
   teamId: string; denied: ReactNode; children: ReactNode
@@ -37,11 +40,20 @@ export const SectionFeatureGate = ({ children }: { children: ReactNode }) => {
   let routePath = pathname
   try { routePath = decodeURI(pathname) } catch { /* Malformed escapes cannot name a registered route. */ }
   const path = routePath.toLowerCase().replace(/\/$/, '')
-  const surface = matchSurface(path)?.surface
-  if (me?.context.teamInterface !== 'family' && surface?.root === '/settings') return <>{children}</>
+  const matched = matchSurface(path)
+  const surface = matched?.surface
+  if (me?.context.teamInterface !== 'family' && surface?.root === '/settings') {
+    // A saved or shared address of a page this person's own list does not offer.
+    return isSettingsPathVisible(path, { billingAvailable: true, guest: me?.context.standing === 'guest' })
+      ? <>{children}</> : <RedirectRoute to="/settings/profile" />
+  }
   if (me?.context.teamInterface !== 'family' && me?.context.allowedSections && surface
     && !surface.section.startsWith('family-') && !enabled(surface.section)) {
-    const denied = <main className="mx-auto grid max-w-lg gap-3 p-4"><Notice tone="danger">{t('sectionAccess.denied')}</Notice>
+    // Only a reader may enter from Channels. The page opens through the API's own DM rule.
+    if (surface.section === 'admin' && !isOrganizationAdminSession(me)
+      && isTriggerDetailAddress(path, matched?.match[1])) return <>{children}</>
+    const denied = <main className="mx-auto grid max-w-lg gap-3 p-4">
+      <Notice tone="danger">{t('sectionAccess.denied')}</Notice>
       <button type="button" className="admin-button admin-button-secondary" onClick={() => void open('/channels')}>
         {shell('navigation.channels')}
       </button>

@@ -23,6 +23,7 @@ import { CommunicationPage } from './communication'
 import { ConnectPage } from './connect'
 import { ContactPage } from './contact'
 import { CrmPage } from './crm'
+import { CtoEngineeringGuidePage } from './cto-engineering-guide'
 import { TeamFinancePage } from './team-finance'
 import {
   ChannelsGuidePage, ClientsGuidePage, CrmGuidePage, NewslettersGuidePage, OutreachGuidePage,
@@ -340,6 +341,15 @@ export const pages: Page[] = [
     group: 'resources',
     namespaces: ['devGuide'],
     path: '/docs/dev',
+  },
+  {
+    Component: CtoEngineeringGuidePage,
+    copy: pageMetaCopy('ctoEngineeringGuide'),
+    docsCategory: 'projects',
+    docsParent: '/docs/development',
+    group: 'resources',
+    namespaces: ['ctoEngineeringGuide'],
+    path: '/docs/cto-engineering',
   },
   {
     Component: InstallationPage,

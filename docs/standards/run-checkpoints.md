@@ -84,7 +84,12 @@ they occupy different columns.
   re-authorising or re-dispatching; a batch that was mid-dispatch is
   re-entered rather than re-asked of the provider (its assistant message is
   already the tail of the transcript). With no checkpoint the run starts from
-  the prompt exactly as before and says so in a log line.
+  the prompt exactly as before and says so in a log line. Every crash write
+  seals, beside the transcript, a digest of the trigger message's words as
+  that transcript holds them (`LoopResumeState.triggerContentDigest`,
+  `trigger-words.ts`); a resumed run holds the checkpoint's digest, not the
+  words setup reads now, and a run recovered from its durable view holds
+  none, so a ticket steer never vouches for words its transcript lacks.
 - **Fencing and lifetime.** Every crash write is conditional on
   `runs.executor_token` still equalling the token this execution claimed with,
   so a fenced-out executor's write matches zero rows. `updateRunStatus` sheds

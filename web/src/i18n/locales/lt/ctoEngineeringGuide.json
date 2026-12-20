@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Ką apima šis vadovas",
+    "text": [
+      "Suteikite inžinerijos arba CTO agentui pakartojamą būdą formuoti idėjas, rašyti kodą, atlikti kelių modelių peržiūras, tikrinti tiesioginius leidimus ir mokytis iš klaidų — nereikės kiekvieną savaitę kartoti tų pačių dalykų.",
+      "Viskas šiame puslapyje veikia dvejose vietose: Nessie žiniatinklio bei mobiliojoje programėlėje ir jūsų suporuotuose AI įrankiuose (Claude Code, Codex, ChatGPT ar bet kuriame MCP kliente) per <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Kur yra kiekviena dalis",
+    "items": [
+      "<strong>Agentas → Įgūdžiai</strong>: bet kuriam agentui įjunkite arba išjunkite 13 integruotų inžinerijos įgūdžių.",
+      "<strong>Dokumentai</strong> ir <strong>Projektas → Dokumentai</strong>: paskelbkite visos komandos ir konkretaus projekto <code>development.md</code> inžinerijos vadovus.",
+      "<strong>Dev → Modelių nuostatos</strong>: pasirinkite numatytuosius komandos kodavimo ir peržiūros modelius bei pastangų lygius.",
+      "<strong>Projektas → Apžvalga</strong>: stebėkite, kam reikia jūsų veiksmų, aktyvų kodavimo darbą, klientų ir strigčių apkrovą, pasikartojančias agento klaidas ir trūkstamus atsekamumo įrankius.",
+      "<strong>Projektas → Nustatymai → Bendra</strong>: įjunkite, paslėpkite arba atkurkite projekto programinės įrangos kokybės patikras.",
+      "<strong>Jūsų nustatymai → Sauga → Nessie MCP</strong>: prijunkite Claude Code, Codex arba ChatGPT, kad viską galėtumėte skaityti ir valdyti iš savo darbo eigos."
+    ]
+  },
+  "lifecycle": {
+    "title": "Kaip darbas keliauja nuo idėjos iki patikrinto leidimo",
+    "text": [
+      "CTO agentas geriausiai veikia, kai laikosi vieno aiškaus ciklo, užuot iš karto puolęs redaguoti kodo. Jūs išliekate atsakingi už produkto kryptį, rizikingus suliejimus ir ilgalaikes taisykles; agentas pasirūpina analize, įgyvendinimu, patikromis ir peržiūros paruošimu."
+    ],
+    "legend": [
+      "<strong>Idėja ir klausimai</strong>: prieš kam nors pradedant rašyti kodą, patikrinkite pirminį prašymą trumpais, tiksliais klausimais.",
+      "<strong>Specifikacija ir užduotys</strong>: suderintus sprendimus paverskite glausta produkto specifikacija ir mažomis, išbandyti tinkamomis užduotimis <boards>projekto lentoje</boards>.",
+      "<strong>Kūrimas ir testai</strong>: pirmiausia parašykite nepraeinančius testus, tvarkingai įgyvendinkite suporuotame <computers>Nessie Computer</computers> ir paleiskite projekto patikras.",
+      "<strong>Komandos peržiūra</strong>: paprašykite antro modelio arba peržiūrėtojo patikrinti pakeitimus dėl klaidų, saugumo spragų ir praleistų kraštutinių atvejų dar prieš jums juos matant.",
+      "<strong>Tiesioginė patikra</strong>: patikrinkite įdiegtą versiją projekto <projects>tiesioginio tikrinimo aplinkoje</projects>, kad tikri naudotojų srautai veiktų sklandžiai.",
+      "<strong>Retrospektyva ir taisyklės</strong>: peržiūrėkite naujausius vykdymus ieškodami kliūčių, išsaugokite ilgalaikes taisykles, kad klaidos nesikartotų, ir palaikykite <code>development.md</code> atnaujintą."
+    ]
+  },
+  "skills": {
+    "title": "Pasirinkite inžinerijos įgūdžius savo agentui",
+    "text": [
+      "Nessie turi 13 integruotų inžinerijos įgūdžių. Atverkite agentą, eikite į <strong>Įgūdžiai</strong> ir pasirinkite, kaip kiekvienas įgūdis įkeliamas: <strong>Pasiekiamas</strong> (agentas įkelia, kai užduotis to reikalauja), <strong>Visada</strong> (įkeliamas kiekviename vykdyme) arba <strong>Neįtrauktas</strong> (išjungtas).",
+      "Skirtam CTO arba pagrindiniam inžinerijos agentui nustatykite <strong>Kodo peržiūra</strong> (<code>code-review</code>) ir <strong>Inžinerijos retrospektyva</strong> (<code>retro</code>) į <strong>Visada</strong>, jei norite, kad jie veiktų pagal numatytuosius nustatymus, o kitus palikite <strong>Pasiekiamus</strong>, kad pokalbiai liktų sutelkti."
+    ],
+    "headers": {
+      "skill": "Įgūdis",
+      "stage": "Etapas",
+      "useWhen": "Naudokite, kai norite, kad agentas"
+    },
+    "rows": [
+      ["<strong>CTO įvedimas</strong><br/><code>cto-onboarding</code>", "Sąranka", "Ištirtų projekto saugyklas, lentas ir dokumentus, užduotų tik trūkstamus klausimus ir parengtų arba atnaujintų komandos bei projekto <code>development.md</code> vadovus."],
+      ["<strong>Klausimai pagal dokumentus</strong><br/><code>grill-with-docs</code>", "Planavimas", "Išsamiai apklaustų jus, kad prieš koduojant pašalintų dizaino neaiškumus, remiantis esamais dokumentais ir kodo baze."],
+      ["<strong>Į specifikaciją</strong><br/><code>to-spec</code>", "Planavimas", "Suderintą diskusiją paverstų glausta, testuojama produkto specifikacija su aiškiomis ribomis ir pavyzdžiais."],
+      ["<strong>Į užduotis</strong><br/><code>to-tickets</code>", "Planavimas", "Patvirtintą specifikaciją suskaidytų į mažas, savarankiškai patikrinamas vertikaliojo pjūvio užduotis projekto lentoje."],
+      ["<strong>Kodo bazės projektavimas</strong><br/><code>codebase-design</code>", "Architektūra", "Suprojektuotų aiškias modulių ribas ir prieš rašant naują kodą panaudotų esamus ekranus bei pagalbines funkcijas."],
+      ["<strong>Įgyvendinimas</strong><br/><code>implement</code>", "Kūrimas", "Įgyvendintų suderintą užduotį nuo pradžios iki galo taikant testais grįstą kūrimą, realią patikrą ir tvarkingą pull request Nessie Computer arba T3 Code."],
+      ["<strong>Klaidų diagnozė</strong><br/><code>diagnosing-bugs</code>", "Derinimas", "Pirmiausia atkurtų strigtį ar regresiją nepraeinančiu testu, nustatytų pagrindinę priežastį ir ją galutinai ištaisytų."],
+      ["<strong>Kodo peržiūra</strong><br/><code>code-review</code>", "Peržiūra", "Prieš suliejimą atliktų aukšto tikslumo kritinę peržiūrą naudojant sukonfigūruotus peržiūrėtojus, skirtingų šeimų modelius ir išsaugotas taisykles."],
+      ["<strong>Inžinerijos retrospektyva</strong><br/><code>retro</code>", "Mokymasis", "Peržiūrėtų naujausių vykdymų pėdsakus, PR atsiliepimus ir išsaugotas taisykles, kad pašalintų kliūtis, patvirtintų ankstesnes pamokas ir panaikintų pasenusias taisykles."],
+      ["<strong>Prijungti Sentry</strong><br/><code>connect-sentry</code>", "Stebėsena", "Padėtų tiesiogiai prijungti Sentry strigčių webhook ir tik skaitymo klaidų paiešką prie projekto."],
+      ["<strong>Sujungti Klientus su produktu</strong><br/><code>connect-clients-to-product</code>", "Atsiliepimai", "Susietų klientų pokalbius iš Nessie Clients su inžinerijos darbų sąrašu, išlaikant klientų privatumo ribas."],
+      ["<strong>Prijungti signalus</strong><br/><code>connect-signals</code>", "Stebėsena", "Sujungtų klaidų sekimą, strigčių ataskaitas, serverių stebėseną, produkto analitiką ir tiesioginį tikrinimą, kad pašalintų Apžvalgos atsekamumo spragas."],
+      ["<strong>Pažadų saugotojas</strong><br/><code>promise-keeper</code>", "Kokybė", "Apibrėžtų išmatuojamus patikimumo, greičio ar sąnaudų pažadus su objektyviomis patikromis ir nustatytų periodinius patikrinimus jiems palaikyti."]
+    ]
+  },
+  "playbooks": {
+    "title": "Nukreipkite kiekvieną vykdymą komandos ir projekto vadovais",
+    "text": [
+      "Užuot kartoję taisykles pokalbyje, paskelbkite trumpą dokumentą pavadinimu <code>development.md</code>. Nessie palaiko du sluoksnius, kurie tvarkingai veikia kartu:",
+      "Paskelbkite <strong>komandos vadovą</strong> bendruose komandos <documents>Dokumentuose</documents> standartams, kurie galioja visoms saugykloms (šakų pavadinimai, PR įpročiai, saugumo taisyklės, bendravimo stilius). Paskelbkite <strong>projekto vadovą</strong> skiltyje <strong>Projektas → Dokumentai</strong> konkrečiai kodo bazei (testų komandos, diegimo žingsniai, papildomos peržiūros taisyklės ir produkto pažadai)."
+    ],
+    "legend": [
+      "<strong>Komandos vadovas</strong>: visos komandos inžinerijos standartai bendruose <strong>Dokumentuose</strong>.",
+      "<strong>Projekto vadovas</strong>: saugyklai būdingos taisyklės, testų komandos ir leidimo pažadai skiltyje <strong>Projektas → Dokumentai</strong>.",
+      "<strong>Išsaugotos taisyklės</strong>: ilgalaikiai pataisymai, užfiksuoti peržiūrų ir retrospektyvų metu.",
+      "<strong>Komandos pokalbis</strong>: interaktyvūs pokalbiai su CTO agentu sujungia komandos vadovą, projekto vadovą ir išsaugotas taisykles.",
+      "<strong>Darbas su užduotimis</strong>: foninės užduočių sesijos griežtai apsiriboja tik paties projekto vadovu ir taisyklėmis, todėl svečiams prieinami projektai lieka aiškiai atskirti nuo komandos užrašų.",
+      "<strong>Projekto apžvalga</strong>: iškelia bet kurią atsinaujinusią išsaugotą taisyklę, kad galėtumėte ją patikrinti, atšaukti arba paversti automatine patikra."
+    ],
+    "stepsTitle": "Parašykite naudingą development.md per penkias minutes",
+    "steps": [
+      "Atverkite <strong>Projektas → Dokumentai</strong> (arba komandos <strong>Dokumentai</strong> bendriems standartams) ir sukurkite dokumentą pavadinimu <code>development.md</code>.",
+      "Išlaikykite trumpesnį nei vienas puslapis. Nuorodomis veskite į esamus failus saugykloje, o ne kopijuokite ilgus žinynus.",
+      "Nurodykite, kurios saugyklos priklauso projektui, kaip paleidžiami testai ir kūrimas bei kas turi praeiti prieš paruošiant pull request.",
+      "Išvardykite, kada norite papildomų peržiūrų ar konkrečių įgūdžių — pavyzdžiui, antro modelio kritinės peržiūros autentifikacijos, atsiskaitymo ar duomenų bazės pakeitimams.",
+      "Užrašykite neatšaukiamus pažadus (pvz., privatumo taisykles, palaikomas platformas ar dizaino ribojimus), tada paskelbkite dokumentą, kad kiekviena sesija skaitytų patvirtintą versiją."
+    ],
+    "after": [
+      "Jei privačioje žinutėje aptariate jautrią informaciją, Nessie jos niekada tyliai nenukopijuoja į bendrą vadovą — bendrus standartus skelbkite tiesiogiai <strong>Dokumentuose</strong> arba patvirtinkite juodraštį, kai agentas pasiūlo atnaujinimą."
+    ]
+  },
+  "models": {
+    "title": "Nustatykite numatytuosius kodavimo ir kelių modelių peržiūros modelius",
+    "text": [
+      "Atverkite <dev>Dev → Modelių nuostatos</dev>, kad pasirinktumėte, kurie modeliai ir pastangų lygiai atlieka planavimą, įgyvendinimą, greitus pataisymus ir nepriklausomas peržiūras jūsų prijungtuose kompiuteriuose.",
+      "Suporuodami vieną modelių šeimą kodo rašymui su kita šeima kritinei peržiūrai, pastebėsite akląsias zonas, kurių vienas modelis nemato. Atnaujinkite nuostatas kaskart, kai jūsų kompiuteriuose atsiranda naujų modelių — arba koreguokite jas tiesiai per MCP."
+    ]
+  },
+  "learning": {
+    "title": "Įsiminkite klaidas ir patikrinkite, kad jos nebegrįžtų",
+    "text": [
+      "Kai kodo peržiūros metu pataisote agentą arba kai inžinerijos retrospektyva atskleidžia pasikartojančią klaidą, išsaugokite ją kaip <strong>įsimintą pataisymą</strong> — skirtą vienam projektui arba visai komandai.",
+      "Kiekviena taisyklė seka, ar jos iš tikrųjų laikomasi vėlesniame darbe:"
+    ],
+    "items": [
+      "<strong>Aktyvi</strong>: rodoma jūsų agentams prieš pradedant kodavimo ir užduočių sesijas.",
+      "<strong>Patikrinta</strong>: po trijų švarių patikrų iš eilės taisyklė pažymima kaip patikrinta, tad žinote, kad įprotis įsitvirtino.",
+      "<strong>Atsinaujinusi</strong>: jei ta pati klaida sugrįžta, taisyklė iškeliama į būsimų sesijų viršų ir pasirodo kortelėje <strong>Pasikartojančios agento klaidos</strong> skiltyje <strong>Projektas → Apžvalga</strong>.",
+      "<strong>Paaukštinti arba atšaukti</strong>: kai taisyklė atsinaujina du kartus, paverskite ją nuolatine linter taisykle arba automatiniu testu, tada pasirinkite <strong>Atšaukti</strong>, kad agento taisyklių sąrašas liktų glaustas."
+    ],
+    "retroTitle": "Atlikite vykdymų pėdsakais grįstas retrospektyvas",
+    "retroText": [
+      "Paprašykite CTO agento atlikti inžinerijos retrospektyvą po sprinto, epiko ar sunkios savaitės. Užuot spėliojęs iš atminties, agentas patikrina naujausius užbaigtus ir nepavykusius vykdymus viešuose projekto kanaluose, kad parodytų, kurie įrankiai dažniausiai klydo, kurie vykdymo procesai įstrigo kartodami tą patį sugedusį žingsnį ir ar klaidų dažnis sumažėjo po paskutinės išsaugotos taisyklės."
+    ]
+  },
+  "overview": {
+    "title": "Anksti pastebėkite problemas Projekto apžvalgoje",
+    "text": [
+      "Programinės įrangos projektuose skiltyje <strong>Projektas → Apžvalga</strong> rodoma rami, be triukšmo veiklos santrauka. Kai viskas žalia, ekranas nėra apkraunamas nereikalingomis kortelėmis. Jos pasirodo tik tada, kai kažkam reikia jūsų dėmesio ar sprendimo:"
+    ],
+    "items": [
+      "<strong>Reikia jūsų veiksmų</strong>: pristabdytos arba sugedusios automatizacijos, užduotys, laukiančios neprisijungusio kompiuterio, ir patvirtinimai, laukiantys jūsų sprendimo.",
+      "<strong>Tiesioginis inžinerijos pulsas</strong>: aktyvios kodavimo sesijos su naudojamu modeliu, peržiūros laukiančios užduotys ir nepavykusios tiesioginio tikrinimo patikros.",
+      "<strong>Klientų ir gamybos spaudimas</strong>: atviros Sentry strigčių užduotys ir iš Klientų susietos klientų praneštos problemos.",
+      "<strong>Pasikartojančios agento klaidos</strong>: atsinaujinusios inžinerijos taisyklės su vieno paspaudimo veiksmais <strong>Pažymėti kaip laikomąsi</strong> ir <strong>Atšaukti</strong> tiesiai kortelėje.",
+      "<strong>Programinės įrangos atsekamumo spragos</strong>: tikrinami šeši pagrindiniai elementai — klaidų sekimas, strigčių ataskaitos (pvz., Sentry), serverių stebėsena, produkto analitika ar klientų poreikis, tiesioginio tikrinimo tikslas ir <code>development.md</code>. Kiekvienas trūkstamas elementas veda tiesiai į sąrankos ekraną."
+    ],
+    "manageTitle": "Paslėpkite netaikomas patikras",
+    "manageText": [
+      "Pasirinkite <strong>Nereikia</strong> bet kuriai atsekamumo eilutei, kuri netinka projektui, arba visiškai paslėpkite patikras ne programinės įrangos projektams. Bet kada galite įjungti patikras naujam projektui arba atkurti paslėptas eilutes skiltyje <strong>Projektas → Nustatymai → Bendra</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Valdykite viską per Nessie MCP",
+    "text": [
+      "Viską šiame vadove galima tikrinti ir valdyti iš Claude Code, Codex, ChatGPT arba bet kurio kito kliento, prijungto prie <mcp>Nessie MCP</mcp>. Prisijunkite vieną kartą skiltyje <strong>Jūsų nustatymai → Sauga → Nessie MCP</strong>, pažymėkite suteikiamas apimtis ir valdykite inžinerijos darbo eigą iš terminalo arba asistento.",
+      "Kiekvienas MCP kvietimas gerbia jūsų esamą narystę komandoje, prieigą prie projektų ir patvirtinimo taisykles: <code>development.md</code> juodraščio paskelbimui vis tiek reikia jūsų patvirtinimo Nessie sistemoje, o komandos taisyklių ar Dev modelių nuostatų keitimui reikia administratoriaus teisių."
+    ],
+    "headers": {
+      "area": "Ką valdote",
+      "tools": "MCP įrankiai",
+      "access": "Poveikis ir apimtis"
+    },
+    "rows": [
+      ["<strong>Agento įgūdžiai</strong><br/>Naršykite katalogą ir kiekvienam įgūdžiui nustatykite Pasiekiamas, Visada arba Neįtrauktas", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Skaitymas / Rašymas<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Inžinerijos vadovai</strong><br/>Skaitykite, rengkite juodraščius ir prašykite paskelbti komandos arba projekto <code>development.md</code>", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Skaitymas / Rašymas<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Dev modelių nuostatos</strong><br/>Peržiūrėkite rastus modelius ir atnaujinkite numatytuosius kodavimo bei peržiūros modelius", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Skaitymas / Rašymas<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Projekto apžvalgos būsena ir patikros</strong><br/>Skaitykite visas 4 veiklos signalų korteles, atsekamumo spragas, slėpkite/atkurkite patikras, spręskite atsinaujinusias taisykles", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Skaitymas / Rašymas<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Įsimintos inžinerijos taisyklės</strong><br/>Peržiūrėkite, įrašykite, patikrinkite (laikomasi arba atsinaujino) ir atšaukite projekto arba komandos taisykles", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Skaitymas / Rašymas / Trynimas<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Pėdsakais grįsta retrospektyvos diagnostika</strong><br/>Tikrinkite naujausius įrankių klaidų židinius, pasikartojančius pakartotinio bandymo ciklus ir taisyklių poveikį prieš/po", "<code>nessie_retro_run_traces</code>", "Skaitymas<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Pavyzdys: patikrinkite ir suderinkite projektą iš Claude Code arba Codex",
+    "recipeSteps": [
+      "Iškvieskite <code>nessie_project_list</code>, kad gautumėte projekto ID, tada <code>nessie_project_quality_readiness_get</code>, kad peržiūrėtumėte trūkstamus atsekamumo įrankius, aktyvias sesijas, strigtis ir pasikartojančias klaidas.",
+      "Iškvieskite <code>nessie_agent_list</code> ir <code>nessie_agent_config_get</code> su <code>aspect: \"skills\"</code>, tada įjunkite norimus inžinerijos įgūdžius per <code>nessie_agent_skills_set</code>.",
+      "Peržiūrėkite arba atnaujinkite numatytuosius peržiūros ir kodavimo modelius per <code>nessie_dev_model_preferences_get</code> ir <code>nessie_dev_model_preferences_set</code>.",
+      "Parenkite arba patobulinkite projekto <code>development.md</code> naudodami <code>nessie_doc_create</code> arba <code>nessie_doc_update</code>, tada paprašykite patvirtinimo per <code>nessie_doc_publish</code>.",
+      "Paleiskite <code>nessie_retro_run_traces</code>, kad rastumėte kliūtis naujausiuose vykdymuose, užfiksuokite ilgalaikes pamokas per <code>nessie_correction_record</code> ir patikrinkite arba atšaukite senesnes taisykles per <code>nessie_correction_verify</code> ir <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Naudinga žinoti",
+    "items": [
+      "<strong>Komandų ribos visada galioja</strong>: projektai, vadovai, įsimintos taisyklės ir retrospektyvos pėdsakai vienoje organizacijoje niekada neperžengia komandos ribų.",
+      "<strong>Privatūs pokalbiai lieka privatūs</strong>: pėdsakais grįstos retrospektyvos tikrina tik viešus projekto kanalus (arba kambarį, kuriame jau esate), niekada privačių tiesioginių žinučių ar el. paštu paveiktų vykdymų.",
+      "<strong>Žmogaus patvirtinimas lieka jums</strong>: vadovų skelbimas, jautrių veiksmų patvirtinimas ir rizikingų pakeitimų suliejimas visada reikalauja aiškaus žmogaus žingsnio."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Šešių žingsnių inžinerijos pristatymo ciklo diagrama: 1 Idėja ir klausimai, 2 Specifikacija ir užduotys, 3 Kūrimas ir testai, 4 Komandos peržiūra, 5 Tiesioginė patikra ir 6 Retrospektyva ir taisyklės, grįžtant į 1 žingsnį.",
+      "caption": "Šešių žingsnių inžinerijos ciklas nuo pirmos idėjos iki patikrinto leidimo ir retrospektyvaus mokymosi."
+    },
+    "playbooks": {
+      "alt": "Srauto diagrama, rodanti, kaip 1 Komandos vadovas, 2 Projekto vadovas ir 3 Išsaugotos taisyklės maitina 4 Komandos pokalbį, o 5 Darbas su užduotimis apsiriboja Projekto vadovu ir Išsaugotomis taisyklėmis, pereidamas į 6 Projekto apžvalgą ir grįždamas į Išsaugotas taisykles.",
+      "caption": "Kaip komandos vadovai, projekto vadovai ir išsaugotos taisyklės nukreipia komandos pokalbius ir darbą su užduotimis."
+    },
+    "models": {
+      "alt": "Dev Modelių nuostatų ekranas su kodavimo, planavimo ir peržiūros užduočių modelių bei pastangų lygio pasirinkimais prijungtuose kompiuteriuose.",
+      "caption": "Dev → Modelių nuostatos: pasirinkite numatytuosius modelius ir pastangų lygius kodavimui bei nepriklausomoms peržiūroms."
+    },
+    "overviewHub": {
+      "alt": "Trijų stulpelių diagrama, rodanti, kaip 1 Strigtys ir palaikymas, 2 Peržiūros ir sesijos bei 3 Pasikartojančios klaidos susilieja į 4 Projekto apžvalgą, valdomą tiek iš 5 Nessie žiniatinklio ir mobiliosios programėlės, tiek iš 6 Suporuoto AI per MCP.",
+      "caption": "Tiesioginiai projekto signalai susitinka Projekto apžvalgoje — ir gali būti skaitomi bei valdomi iš Nessie arba bet kurio suporuoto MCP kliento."
+    },
+    "overviewDesktop": {
+      "alt": "Projekto apžvalga kompiuteryje su kortelėmis Reikia jūsų veiksmų, Tiesioginis inžinerijos pulsas, Klientų ir gamybos spaudimas, Pasikartojančios agento klaidos su mygtukais Pažymėti kaip laikomąsi ir Atšaukti bei Programinės įrangos atsekamumo spragos.",
+      "caption": "Projektas → Apžvalga su aktyviais veiklos signalais, tiesioginiu klaidų sprendimu ir atsekamumo spragomis."
+    },
+    "overviewPhone": {
+      "alt": "Projekto apžvalga telefono ekrane, kur projekto plytelės ir kortelė Reikia jūsų veiksmų tvarkingai sudėliotos patogiam mobiliam rūšiavimui.",
+      "caption": "Tie patys veiklos signalai tvarkingai išdėstyti ir telefone, kad patvirtinimus bei įspėjimus peržiūrėtumėte bet kur."
+    },
+    "settingsChecks": {
+      "alt": "Projekto nustatymų skirtukas Bendra su programinės įrangos kokybės ir atsekamumo patikrų jungikliu.",
+      "caption": "Projektas → Nustatymai → Bendra: įjunkite arba išjunkite programinės įrangos kokybės patikras ir atkurkite paslėptas eilutes."
+    }
+  }
+}

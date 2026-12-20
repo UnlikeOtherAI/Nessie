@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verifiering på den driftsatta webbplatsen",
     "text": "Välj den driftsatta HTTPS-webbplatsen och vid behov en testtavla i teamet i projektinställningarna. Ärendet förblir öppet tills kontrollerna har godkänts."
+  },
+  "qualityReadiness": {
+    "title": "Luckor i spårbarhet för programvara och utvecklingssignaler",
+    "text": [
+      "På programvaruprojekt visar <strong>Översikt</strong> fyra lugna driftkort när något kräver uppmärksamhet — <strong>Kräver din åtgärd</strong>, <strong>Livepuls för utveckling</strong>, <strong>Kund- och produktionstryck</strong> och <strong>Upprepade agentmisstag</strong> (med ett-klicksåtgärderna <strong>Markera som följd</strong> och <strong>Pensionera</strong>) — plus saknade spårbarhetskontroller för felspårning, kraschrapportering (som Sentry), serverövervakning, produktanalys eller kundfeedback, mål för liveverifiering och <code>development.md</code>. Varje rad leder direkt till inställningsskärmen.",
+      "Välj <strong>Behövs inte</strong> på punkter som inte gäller, eller dölj kontrollerna för projekt som inte är programvara. Återställ dolda punkter eller slå på kontroller för ett nytt projekt under <strong>Inställningar</strong> → <strong>Allmänt</strong>. Se <cto>CTO & utveckling</cto> för hela guiden om handböcker, retrospektiv och MCP."
+    ]
   }
 }

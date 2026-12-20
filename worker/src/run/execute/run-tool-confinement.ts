@@ -109,7 +109,7 @@ export const runToolConfinement = async (prisma: PrismaClient, input: {
   if (service) return { message: service, source: 'clients_service_gate', reason: 'clients_service_confined' as const }
   if (isClientsServiceRun(actorContext) && await revalidateUnattendedTriggerRunAdmission(
     prisma, context, actorContext, context.humanAuthorityAdmission,
-  ) === 'cancelled') {
+  ) !== 'admitted') {
     return { message: 'Authority for this service request is no longer available.',
       source: 'clients_service_gate', reason: 'clients_service_confined' as const }
   }

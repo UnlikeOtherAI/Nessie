@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { isJsonRecord } from '@nessie/runtime'
+import { triggerSkipsWhenEmpty } from '@nessie/team-admin/agent-source-conversation'
 
 // Empty-fire skip: a scheduled/interval trigger that fires on a timer but whose
 // work source is provably empty should record the fire as `skipped` instead of
@@ -8,15 +8,14 @@ import { isJsonRecord } from '@nessie/runtime'
 // to triggers that explicitly opt in, so a schedule whose real work source is
 // not the target thread is never skipped on a guess.
 
-const SKIP_WHEN_EMPTY_KEY = 'skipWhenEmpty'
-
 /**
  * A trigger only participates in empty-fire skipping when its config carries
  * `skipWhenEmpty === true`. Any other value (absent, `false`, or a
- * truthy-but-not-`true` value) keeps the default "always run" behaviour.
+ * truthy-but-not-`true` value) keeps the default "always run" behaviour. The
+ * one reading, shared with the agent-source contract: such a schedule never
+ * gets a report thread, because its target thread is its input.
  */
-export const triggerOptsIntoEmptySkip = (config: unknown): boolean =>
-  isJsonRecord(config) && config[SKIP_WHEN_EMPTY_KEY] === true
+export const triggerOptsIntoEmptySkip = triggerSkipsWhenEmpty
 
 /**
  * Reference point for "since the last fire": the last time this trigger actually

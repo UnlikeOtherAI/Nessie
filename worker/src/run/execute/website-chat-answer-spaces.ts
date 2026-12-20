@@ -33,7 +33,7 @@ export const loadWebsiteChatAnswerSpaces = async (
       deletedAt: null,
       visibility: { in: ['team', 'organization'] },
       sensitivityTier: { not: 'restricted' },
-      AND: [knowledgeSpaceInTeamWhere(widget.endpoint.teamId)],
+      AND: [knowledgeSpaceInTeamWhere(widget.endpoint.teamId, null)],
     },
     select: { id: true, name: true },
   })

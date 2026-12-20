@@ -117,6 +117,6 @@ export const prepareImportViewer = async (
     if (actor.kind === 'user') return human ?? denied()
     const agent = unattendedAgentTableViewer({ organizationId, teamId, ...actor })
     return human ? { ...agent, readsProject: async id => await agent.readsProject(id)
-      && await human.readsProject(id) } : agent
+      && await human.readsProject(id), readsTeam: human.readsTeam } : agent
   }
 }

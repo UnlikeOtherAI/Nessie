@@ -424,7 +424,8 @@ dbTest('a UOA selection binds only to the name returned to the current viewer in
     let displayName = 'Current Name'
     const directory: UoaIdentityDirectory = {
       listCurrent: async input => {
-        assert.deepEqual(input, { externalOrgId: identity.organizationId, externalTeamId: identity.teamId, identity })
+        assert.deepEqual(input, { externalOrgId: identity.organizationId, externalTeamId: identity.teamId, identity,
+          onlySubjects: null })
         return [{ uoaSub: memberSubject, displayName, orgRole: 'member', status: 'ACTIVE' }]
       },
       list: async () => { throw new Error('The display cache cannot authorize a mention') },

@@ -4,7 +4,7 @@ import { Prisma } from '@prisma/client'
 import { withSweepLock, writeAuditEntryInTransaction } from '@nessie/db'
 import { prepareActorHumanAuthority } from '@nessie/runtime'
 import {
-  parseOrganizationId, parseTeamId, parseUserId, UoaSessionIdentitySchema,
+  isFullUoaRole, parseOrganizationId, parseTeamId, parseUserId, UoaSessionIdentitySchema,
   type AuthorizedActionContext, type UoaSessionIdentity,
 } from '@nessie/schemas'
 import {
@@ -108,7 +108,7 @@ export async function recoverExecutorOwnerGrants(deps: OwnerRecoveryDeps, claims
   const { prisma, humanAuthority, realtimeHub, encryptionKeyRing } = deps
   const identity = claims.uoaIdentity
   if (!humanAuthority || !realtimeHub?.pool || !encryptionKeyRing || !deps.config.api?.publicUrl
-    || claims.providerType !== 'uoa' || claims.standing || !identity?.assuranceCredentialId
+    || claims.providerType !== 'uoa' || !identity?.assuranceCredentialId
     || identity.tokenVersion === null) return
   const grants = executorOwnerGrantDeps({ ...deps, encryptionKeyRing })
   if (!(await candidates(prisma, claims, identity)).length) return
@@ -116,9 +116,11 @@ export async function recoverExecutorOwnerGrants(deps: OwnerRecoveryDeps, claims
   await withSweepLock(realtimeHub.pool, `executor-owner-recovery:${claims.sub}:${claims.team}`, async () => {
     const rows = await candidates(prisma, claims, identity)
     if (!rows.length || !await liveSession(prisma, claims)) return
-    const { actorContext } = await prepareActorHumanAuthority(humanAuthority,
+    const { actorContext, decision } = await prepareActorHumanAuthority(humanAuthority,
       createActorContextFromClaims(claims), { fresh: true })
-    if (!actorContext) return
+    // Session tokens carry identity. Only the current selected-team role can renew a pairing.
+    if (!actorContext || decision.status !== 'allowed' || decision.entitlements.kind !== 'uoa'
+      || !isFullUoaRole(decision.entitlements.teamRoles[identity.teamId])) return
     for (const row of rows) {
       const saved = UoaSessionIdentitySchema.safeParse(row.identity)
       if (!saved.success || !saved.data.assuranceCredentialId || saved.data.tokenVersion === null

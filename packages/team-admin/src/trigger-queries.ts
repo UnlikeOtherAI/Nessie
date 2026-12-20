@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type AgentDoneTriggerListQuery,
   type AgentTriggerListQuery, type AgentTriggerRecord, type PaginationMeta } from '@nessie/schemas'
 import { doneOneOffScheduleWhere, liveTriggerWhere } from './trigger-done.js'
+import { triggerReportsIntoThreadWhere } from './agent-trigger-route.js'
 import { agentTriggerHolderWhere, agentTriggerScopeWhere, type AgentTriggerScope } from './trigger-access-scope.js'
 import type { AgentTriggerHolder } from './personal-assistant-triggers.js'
 import { mapTriggerRecord, TRIGGER_ADMIN_AUDIENCE } from './trigger-core.js'
@@ -42,7 +43,8 @@ export const listDoneAgentTriggers = async (
     AND: [
       agentTriggerHolderWhere(agentId, holder),
       doneOneOffScheduleWhere,
-      ...(query.threadId ? [{ targetThreadId: query.threadId }] : []),
+      // Filtered by where it reports, as every reader is told (D1).
+      ...(query.threadId ? [triggerReportsIntoThreadWhere(query.threadId)] : []),
     ],
   }
   const cursor = decodeKeysetCursor(query.cursor)

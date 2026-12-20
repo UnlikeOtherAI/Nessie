@@ -4,7 +4,6 @@ import {
   knowledgeSpaceInTeamWhere,
   NO_SELECTED_TEAM_ID,
   visibleKnowledgeSpaceWhere,
-  type GuestReach,
 } from '@nessie/db'
 import type { DisclosureViewer } from '@nessie/runtime'
 import type { KnowledgeSpaceRecord } from './types.js'
@@ -46,12 +45,13 @@ export type SpaceViewerTeam = {
   teamId: string
   projectIds: ReadonlySet<string>
   agentIds: ReadonlySet<string>
+  /** Whose reach these sets are, as the team fragments take it (`TeamViewer`). */
+  viewer?: string | null
   /**
-   * A project guest's projects (docs/plans/2026-12-17-project-guests): the
-   * sets above hold only those projects and no agent, and list reads are
-   * narrowed to them too.
+   * A guest of the team only: all of its projects, since their own My Docs and
+   * a page a colleague handed them may be filed under one they are not in.
    */
-  reach?: GuestReach
+  allProjectIds?: ReadonlySet<string>
 }
 
 export type SpaceViewer = {
@@ -103,15 +103,19 @@ type SpaceAccessFacts = Partial<Pick<KnowledgeSpaceRecord, 'id'>> & Pick<
  * missing space: callers answer a sibling team's id exactly as an unknown one.
  */
 export const isSpaceInViewerTeam = (
-  space: Pick<SpaceAccessFacts, 'ownerAgentId' | 'projectId'>,
+  space: Pick<SpaceAccessFacts, 'ownerAgentId' | 'projectId'> & { userId?: string | null },
   viewer: Pick<SpaceViewer, 'bypass' | 'team'>,
 ): boolean => {
   if (viewer.bypass) return true
   if (!viewer.team) return false
-  return space.ownerAgentId !== null
-    ? viewer.team.agentIds.has(space.ownerAgentId)
-    : viewer.team.projectIds.has(space.projectId)
+  if (space.ownerAgentId !== null) return viewer.team.agentIds.has(space.ownerAgentId)
+  return viewer.team.projectIds.has(space.projectId)
+    || Boolean(space.userId && space.userId === viewer.team.viewer && viewer.team.allProjectIds?.has(space.projectId))
 }
+
+/** Whether a page shared with this viewer by name can be filed under this project: any of the team's. */
+export const sharesReachProject = (team: SpaceViewerTeam, projectId: string): boolean =>
+  (team.allProjectIds ?? team.projectIds).has(projectId)
 
 const isMember = (space: SpaceAccessFacts, viewer: SpaceViewer): boolean =>
   viewer.userId !== null && space.memberUserIds.includes(viewer.userId)
@@ -253,17 +257,13 @@ export const readableKnowledgeSpaceWhere = (
   if (viewer.baseEntitled === false) return { id: { in: [] } }
   if (!viewer.agent) {
     if (viewer.userId === null) return { id: { in: [] } }
-    const visible = visibleKnowledgeSpaceWhere({
+    return visibleKnowledgeSpaceWhere({
       organizationId,
       teamId: viewer.team?.teamId ?? null,
       userId: viewer.userId,
       organizationRole: viewer.organizationRole,
       ...(viewer.uoaMembershipVerified ? { uoaMembershipVerified: true } : {}),
     })
-    // A guest reads inside their projects, and no agent's documents (`canReadSpace` agrees: they see no agent).
-    return viewer.team?.reach
-      ? { AND: [visible, knowledgeSpaceInTeamWhere(viewer.team.reach), { ownerAgentId: null }] }
-      : visible
   }
 
   const { agent } = viewer
@@ -292,12 +292,12 @@ export const readableKnowledgeSpaceWhere = (
     deletedAt: null,
     sensitivityTier: { not: 'restricted' },
     // The team before every grant: an agent reaches nothing of another team.
-    AND: [knowledgeSpaceInTeamWhere(viewer.team?.teamId ?? NO_SELECTED_TEAM_ID)],
+    AND: [knowledgeSpaceInTeamWhere(viewer.team?.teamId ?? NO_SELECTED_TEAM_ID, viewer.team?.viewer ?? null)],
     OR: reach,
   }
 }
 
-export { loadGuestSpaceViewer, loadSpaceViewer } from './space-viewer.js'
+export { loadSpaceViewer } from './space-viewer.js'
 
 // ───────────────────────── page-level shares ──────────────────────────────
 //

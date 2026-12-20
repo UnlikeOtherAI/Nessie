@@ -4,7 +4,6 @@ import type { UoaSessionIdentity, TeamMemberRecord } from '@nessie/schemas'
 import {
   listOrganisationMembers,
   listTeamMembers,
-  withUoaRosterSubjectAssertion,
   UoaRosterUnavailableError,
   withUoaOrgRosterSubjectAssertion,
   type UoaRosterDeps,
@@ -12,6 +11,7 @@ import {
   type UoaRosterPage,
 } from './uoa-org-roster.js'
 import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
+import { asTeamPerson, teamRosterDeps } from '@nessie/team-admin'
 
 const DEFAULT_TTL_MS = 30_000
 const DEFAULT_MAX_ENTRIES = 100
@@ -27,6 +27,8 @@ export type UoaIdentityDirectoryInput = {
   externalOrgId: string
   externalTeamId?: string
   identity: UoaSessionIdentity
+  /** A guest of the team reads only the people they work with (`guestRosterSubjects`). */
+  onlySubjects?: readonly string[] | null
 }
 
 export type UoaIdentityDirectory = {
@@ -59,7 +61,9 @@ const defaultLoadPage = (
   const deps = { ...rosterDeps, assuranceResolver: input.assuranceResolver ?? rosterDeps.assuranceResolver }
   if (input.externalTeamId) {
     const team = { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId }
-    return listTeamMembers(team, query, await withUoaRosterSubjectAssertion(team, input.identity, deps))
+    const page = await listTeamMembers(team, { ...query, includeGuests: true },
+      await teamRosterDeps(team, input.identity, input.onlySubjects ?? null, deps))
+    return { ...page, items: page.items.map(asTeamPerson) }
   }
   return listOrganisationMembers(input.externalOrgId, query,
     await withUoaOrgRosterSubjectAssertion(input.externalOrgId, input.identity, deps))
@@ -93,6 +97,17 @@ export const createUoaIdentityDirectory = (
   })
 
   const loadAll = async (input: UoaIdentityDirectoryInput): Promise<TeamMemberRecord[]> => {
+    if (!input.onlySubjects) return loadPages(input)
+    const people: TeamMemberRecord[] = []
+    for (let start = 0; start < input.onlySubjects.length; start += PAGE_SIZE) {
+      people.push(...await loadPages(input, input.onlySubjects.slice(start, start + PAGE_SIZE)))
+    }
+    return people
+  }
+
+  const loadPages = async (
+    input: UoaIdentityDirectoryInput, subjectIds?: readonly string[],
+  ): Promise<TeamMemberRecord[]> => {
     const members = new Map<string, TeamMemberRecord>()
     const seenCursors = new Set<string>()
     let cursor: string | undefined
@@ -105,6 +120,7 @@ export const createUoaIdentityDirectory = (
         // references and are outside this active-person selector.
         status: 'ACTIVE',
         ...(cursor ? { cursor } : {}),
+        ...(subjectIds ? { subjectIds } : {}),
       })
       for (const member of page.items) {
         if (members.has(member.uoaSub)) {
@@ -134,7 +150,8 @@ export const createUoaIdentityDirectory = (
   return {
     listCurrent:loadAll,
     list: (input) => cache.read(
-      liveCacheKey(input.externalOrgId, input.identity, input.externalTeamId ?? 'organisation'),
+      liveCacheKey(input.externalOrgId, input.identity, input.externalTeamId ?? 'organisation',
+        ...input.onlySubjects ?? []),
       input.externalOrgId,
       () => loadAll(input),
     ),

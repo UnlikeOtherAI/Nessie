@@ -293,6 +293,10 @@
       "label": "Planifications uniques déjà exécutées",
       "open": "Ouvrir {{name}}",
       "loadError": "Impossible de charger les planifications déjà exécutées."
+    },
+    "alsoHere": {
+      "title": "Publie aussi ici",
+      "description": "Mises à jour que d’autres personnes ou l’équipe ont configurées pour arriver dans cette conversation."
     }
   },
   "triggerStatus": {

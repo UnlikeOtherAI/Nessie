@@ -60,6 +60,8 @@ export type CreateThreadMessageResult =
     }
 
 export type CreateThreadMessageInput = {
+  /** Set only by the new conversation route, never taken from message metadata. */
+  openingAgentId?: string
   humanAuthority?: import('@nessie/runtime').HumanAuthorityAdmission
   identityDirectory?: import('./uoa-identity-directory.js').UoaIdentityDirectory
   /** Validated by the Clients request route; never accepted as arbitrary chat metadata. */

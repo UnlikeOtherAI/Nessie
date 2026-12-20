@@ -267,6 +267,11 @@
     ],
     "rules": "Voorkeuren gelden strikt per team. Elk teamlid kan de tabel lezen; alleen teambeheerders kunnen deze aanpassen. Door het team geschreven tekst wordt in backticks geplaatst als gegevens en overschrijft nooit rechten of goedkeuringen."
   },
+  "organize": {
+    "title": "T3 Code-sessies ordenen",
+    "text": "Open in Dev → Work → Alle programmeersessies het menu ⋯ om een sessie vast te zetten, uit te stellen, af te ronden of te archiveren. Groepen kunnen sessies van verschillende computers bevatten. Herstel een sessie vanuit het archief. Het menu staat ook bij de sessie, het ticket en het logboek. De hoofdsessie blijft open zolang het ticket in behandeling of ter beoordeling is.",
+    "availability": "Via het menu van het ticket en het logboek kun je een sessie afronden, heropenen, groeperen, archiveren of herstellen. Zet Thread Groups aan in T3 Code via Instellingen → Labs."
+  },
   "deepTest": {
     "title": "DeepTest",
     "preview": "Open <strong>Dev → DeepTest</strong> om een voorbeeldrapport te lezen en de identiteitscontrole en overeenkomst te proberen met voorbeeldgegevens.",

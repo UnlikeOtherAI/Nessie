@@ -6,7 +6,7 @@ import { FormError } from '../../shared/FormActions'
 
 /**
  * The projects a guest works in, chosen from the ones the caller may share
- * (docs/plans/2026-12-17-project-guests). One picker for inviting a guest and
+ * (docs/standards/project-guests.md). One picker for inviting a guest and
  * for changing their projects, so both say the same thing about what opens up.
  */
 export const GuestProjectPicker = ({

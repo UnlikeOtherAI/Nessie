@@ -6,7 +6,8 @@ import { runListScheduledTasksTool, runScheduleTaskTool } from './schedule-tools
 import { makeContext, makeFakePrisma } from './schedule-tools.fixture.js'
 
 const original = {
-  id: 'trigger-1', name: 'Time', enabled: true, status: 'active', type: 'interval',
+  id: '05bc3de0-743d-4a6f-9aa0-2b5b3af594b0',
+  name: 'Time', enabled: true, status: 'active', type: 'interval',
   nextRunAt: new Date('2026-10-12T00:05:00Z'), targetChannelId: 'channel-1', targetThreadId: 'thread-1',
   config: { prompt: 'Post the time', interval_minutes: 5, createdViaTool: true, createdByUserId: 'user-1',
     launchOrigin: { userId: 'user-1', teamId: 'team-1' } },
@@ -20,8 +21,8 @@ test('amending time to disk space changes the saved prompt and preserves timing,
   assert.deepEqual(update.data, { config: { ...original.config, prompt: instructions,
     taskDisclosure: { basis: [], privateSources: [] } } })
   assert.match(JSON.stringify(update.where), /createdByUserId/)
-  assert.ok(JSON.stringify(update.where).includes(JSON.stringify(channelInTeamWhere('team-1')).slice(1, -1)))
-  assert.match(result.outputPreview, /Updated scheduled task trigger-1/)
+  assert.ok(JSON.stringify(update.where).includes(JSON.stringify(channelInTeamWhere('team-1', 'user-1')).slice(1, -1)))
+  assert.ok(result.outputPreview.includes(`Updated scheduled task ${original.id}`))
   assert.ok(result.outputPreview.includes(instructions))
   assert.equal(prisma.calls['agentTrigger.create'], undefined)
 })

@@ -6,7 +6,7 @@ import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { invalidateRosters, withTeamTarget } from './member-roster'
 
 /**
- * Project guests, from a team manager's side (docs/plans/2026-12-17-project-guests):
+ * Project guests, from a team manager's side (docs/standards/project-guests.md):
  * the team's guests with their projects, the projects the caller may share,
  * inviting one, changing their projects and removing them. Every call names
  * the team on screen, as the rest of Admin › People does.

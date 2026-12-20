@@ -3,6 +3,7 @@ import { knowledgeSpaceInTeamWhere } from '@nessie/db'
 import {
   canReadSpace, canShareKnowledgePageWithPerson, canWriteSpace, isPersonalKnowledgeSpace, loadSpaceViewer,
   mapPage, mapSpace, pageSharedWithUser, projectReadableKnowledgePage, readableKnowledgePageVersionsWhere,
+    sharesReachProject,
 } from '@nessie/knowledge'
 import {
   consumeActorHumanAuthority, liveEntitlementsMatchReader, resolveDisclosureViewer,
@@ -28,7 +29,7 @@ export const documentPublicLinksAllowed = async (
 
 export const publicLinkPageWhere = ({ organizationId, teamId }: PublicLinkTeam): Prisma.KnowledgePageWhereInput => ({
   organizationId,
-  space: { organizationId, deletedAt: null, ...knowledgeSpaceInTeamWhere(teamId) },
+  space: { organizationId, deletedAt: null, ...knowledgeSpaceInTeamWhere(teamId, null) },
 })
 
 export const publicLinkPageBlock = (page: PublicLinkPage): DocumentPublicLinkRead['blockedBy'] => {
@@ -107,7 +108,7 @@ export const readPersonDocument = async (
 ) => {
   const space = mappedSpace(page)
   if (!canReadSpace(space, reader.viewer)
-    && !(reader.viewer.team?.projectIds.has(page.projectId) && await pageSharedWithUser(db, {
+    && !(reader.viewer.team && sharesReachProject(reader.viewer.team, page.projectId) && await pageSharedWithUser(db, {
       organizationId: page.organizationId, pageId: page.id, userId: reader.actor.actorId, minimum: 'view',
     }))) return null
   const allVersionsReadable = page._count.versions === 0 || Boolean(await db.knowledgePage.findFirst({

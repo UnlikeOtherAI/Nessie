@@ -1,9 +1,9 @@
 import { isAdminActor, readArrivalWatch } from '@nessie/schemas'
-import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 import type { Prisma } from '@prisma/client'
 
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { canActorEditProjectBoards, installHooksFor,
+import { agentTriggerHolderWhere, installHooksFor,
   hasMailRoutingTrigger, isOwnEmailReplyTrigger, readOwnPersonalAssistantTriggerHolder } from '@nessie/team-admin'
 import { z } from 'zod'
 import { manualStartDeliveryWhere, manualStartViewer, ownManualStartDeliveryWhere,
@@ -15,17 +15,10 @@ import { triggerOperationScope, triggerOperationWhere, triggerRevisionWhere,
 import type { RouteDeps } from './types.js'
 import { PersonalAutomationAuthorizationError, readPrivatePersonalAutomation }
   from '../services/personal-automation-source.js'
+import { ownDirectRoomTriggerHolder } from '../services/direct-room-trigger-read.js'
+import { canEditTicketTriggerBoard, ticketTriggerAuthorOf } from '../services/ticket-trigger-board.js'
 
 const TriggerIdSchema = z.string().uuid()
-
-/** Who set a ticket trigger up (`config.authorUserId`, server-owned and never answered), and its board. */
-const ticketTriggerAuthorOf = (
-  trigger: { config: unknown; type: string },
-): { boardId: string; userId: string } | null => {
-  if (trigger.type !== 'ticket_changed' || !trigger.config || typeof trigger.config !== 'object') return null
-  const { authorUserId, boardId } = trigger.config as { authorUserId?: unknown; boardId?: unknown }
-  return typeof authorUserId === 'string' && typeof boardId === 'string' ? { boardId, userId: authorUserId } : null
-}
 
 /**
  * A trigger its own page may show this person
@@ -36,9 +29,16 @@ const ticketTriggerAuthorOf = (
  * can still edit its board â€” the one person who can set up its Machine
  * access, which lives on that page. Anyone else, an author who has since lost
  * the board, and any id that is not a trigger here, is not found.
+ *
+ * First, for the signed-in person in their own session (`personSession`,
+ * `isPersonsOwnSession`): a trigger their agent's Triggers tab lists them
+ * through their DM with it (`ownDirectRoomTriggerHolder`), so the tab and the
+ * page admit the same rows.
  */
 export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleToActor' | 'prisma'>) =>
-  async (actorContext: AuthorizedActionContext, triggerId: string) => {
+  async (actorContext: AuthorizedActionContext, triggerId: string, options: {
+    personSession?: boolean; directRoomOnly?: boolean
+  } = {}) => {
     if (!TriggerIdSchema.safeParse(triggerId).success) return null
     const scope = triggerOperationScope(actorContext, triggerId)
     const mailboxScope = { ...scope, includeRetiredMailbox: true as const }
@@ -55,6 +55,26 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
           ? { deliveries: { some: options.receipt } } : withoutManualStarts) })
       return current ? { record: { ...mapTriggerRecord(current, options.audience),
         ...(options.receipt ? { privateManualStart: true } : {}) }, scope: readScope } : null
+    }
+    if (options.personSession && row.agentId) {
+      const own = await ownDirectRoomTriggerHolder(deps.prisma, actorContext, row.agentId, row.id)
+      if (own && await deps.prisma.agentTrigger.count({
+        where: { AND: [{ id: row.id }, agentTriggerHolderWhere(row.agentId, own)] },
+      }) > 0) {
+        return readCurrent(hasMailRoutingTrigger(row.config) ? { scope: mailboxScope } : {})
+      }
+    }
+    // Outside Admin there is only the DM above or the person's own Assistant.
+    // A board, installed event or repository must never widen this read.
+    if (options.directRoomOnly) {
+      if (!options.personSession || !row.agentId) return null
+      const holder = await readOwnPersonalAssistantTriggerHolder(deps.prisma, actorContext, row.agentId)
+      if (!holder) return null
+      // The mail reader below checks PA authorship and the live mailbox grant,
+      // including history for a retired rule. An unpopulated list holder excludes mail.
+      if (!hasMailRoutingTrigger(row.config) && !await deps.prisma.agentTrigger.count({
+        where: { AND: [{ id: row.id }, agentTriggerHolderWhere(row.agentId, holder)] },
+      })) return null
     }
     if (hasMailRoutingTrigger(row.config)) {
       if (!row.agentId || !await deps.isTriggerAccessibleToActor(actorContext, { id: row.id, agentId: row.agentId })) {
@@ -115,10 +135,5 @@ export const createTriggerReader = (deps: Pick<RouteDeps, 'isTriggerAccessibleTo
     }
     const author = ticketTriggerAuthorOf(row)
     if (actorContext.actor.actorType !== 'user' || author?.userId !== actorContext.actor.actorId) return null
-    const board = await deps.prisma.board.findFirst({
-      where: { id: author.boardId, organizationId: scope.organizationId,
-        project: { is: projectInTeamWhere(selectedTeamIdOf(actorContext.tenant)) } }, select: { projectId: true },
-    })
-    if (!board?.projectId || !await canActorEditProjectBoards(deps.prisma, actorContext, board.projectId)) return null
-    return readCurrent()
+    return await canEditTicketTriggerBoard(deps.prisma, actorContext, author.boardId) ? readCurrent() : null
   }

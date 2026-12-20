@@ -1,5 +1,7 @@
-import { useCallback, useEffect } from 'react'
-import { useBlocker, type Blocker, type BlockerFunction } from 'react-router-dom'
+import { useEffect, useId, useLayoutEffect, useMemo } from 'react'
+import type { Blocker } from 'react-router-dom'
+import { useLeaveGuardContext } from '../providers/LeaveGuardProvider'
+import { IDLE_BLOCKER } from '../providers/leave-guard-registry'
 
 /**
  * Asks before the reader walks away from work that is still in flight.
@@ -10,10 +12,10 @@ import { useBlocker, type Blocker, type BlockerFunction } from 'react-router-dom
  *   `beforeunload`, which is registered *only* while `active` is true and torn
  *   down the moment it is not. A handler left behind would put the browser's
  *   confirmation in front of ordinary navigation forever.
- * - **In-app navigation**, through the data router's `useBlocker`. The admin
- *   mounts `createBrowserRouter`, so this is the router's supported seam and
- *   needs no interception of clicks or history. Only a change of path blocks;
- *   a search-param change (the same screen re-filtering itself) does not.
+ * - **In-app navigation**, coordinated through `LeaveGuardProvider`'s single
+ *   data-router `useBlocker` so multiple mounted consumers never collide. Only
+ *   a change of path blocks; a search-param change (the same screen
+ *   re-filtering itself) does not.
  *
  * The caller renders the confirmation for a `blocked` blocker and decides what
  * `proceed()` and `reset()` mean. When the work finishes while the reader is
@@ -21,6 +23,10 @@ import { useBlocker, type Blocker, type BlockerFunction } from 'react-router-dom
  * about.
  */
 export const useLeaveGuard = (active: boolean): Blocker => {
+  const id = useId()
+  const context = useLeaveGuardContext()
+  const registry = context?.registry
+
   useEffect(() => {
     if (!active) {
       return
@@ -35,18 +41,34 @@ export const useLeaveGuard = (active: boolean): Blocker => {
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [active])
 
-  const shouldBlock = useCallback<BlockerFunction>(
-    ({ currentLocation, nextLocation }) =>
-      active && currentLocation.pathname !== nextLocation.pathname,
-    [active],
-  )
-  const blocker = useBlocker(shouldBlock)
+  useLayoutEffect(() => {
+    registry?.setGuard(id, active)
+  }, [registry, id, active])
 
-  useEffect(() => {
-    if (!active && blocker.state === 'blocked') {
-      blocker.proceed()
+  useLayoutEffect(() => {
+    return () => {
+      registry?.removeGuard(id)
     }
-  }, [active, blocker])
+  }, [registry, id])
 
-  return blocker
+  const isOwner = Boolean(
+    context && context.routerBlocker.state === 'blocked' && context.ownerId === id,
+  )
+  const blockedLocation = isOwner && context?.routerBlocker.state === 'blocked'
+    ? context.routerBlocker.location
+    : undefined
+  const proceedGuard = context?.proceedGuard
+  const resetGuard = context?.resetGuard
+
+  return useMemo<Blocker>(() => {
+    if (!isOwner || !blockedLocation || !proceedGuard || !resetGuard) {
+      return IDLE_BLOCKER
+    }
+    return {
+      state: 'blocked',
+      location: blockedLocation,
+      proceed: () => proceedGuard(id),
+      reset: () => resetGuard(),
+    }
+  }, [isOwner, blockedLocation, proceedGuard, resetGuard, id])
 }

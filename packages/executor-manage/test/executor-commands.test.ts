@@ -38,10 +38,11 @@ test('command payload and terminal result are encrypted at rest and receipt tran
     queueJob: { status: 'processing' },
     state: 'leased',
   }
-  const prisma = {
+  const tx = {
+    ...currentBindingPrisma(true),
     devSessionSlot: { findUnique: async () => null },
-    $executeRaw: async () => 1,
-    $transaction: async (callback: (tx: unknown) => Promise<unknown>) => callback(prisma),
+    $queryRaw: async () => [{ id: executorId }],
+    devTicketIsolation: { count: async () => 0 },
     executorCommand: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         Object.assign(state, data)
@@ -56,77 +57,11 @@ test('command payload and terminal result are encrypted at rest and receipt tran
     },
     // A binding outside any conversation lease: the dispatch touch matches nothing.
     executorConversationLease: { updateMany: async () => ({ count: 0 }) },
-    executorBinding: {
-      findUnique: async () => ({
-        authorizationRevision: 3,
-        candidateHandleDigest: 'sha256:binding-provenance',
-        capabilityRevisionId,
-        executorId,
-        operationKey: 'sandbox.stop',
-        runId: '00000000-0000-4000-8000-000000000008',
-        sessionId: null,
-        session: null,
-      }),
-    },
-    executorAvailabilityCandidate: {
-      findUnique: async () => ({
-        actorUserId: '00000000-0000-4000-8000-000000000006',
-        agentId: '00000000-0000-4000-8000-000000000007',
-        authorizationRevision: 3,
-        executorId,
-        runId: null,
-      }),
-    },
-    executor: {
-      updateMany: async () => ({ count: 0 }),
-      findUnique: async () => ({
-        authorizationRevision: 3,
-        capabilityRevisions: [{ id: capabilityRevisionId }],
-        id: executorId,
-        operationGrants: [{ state: 'allowed' }],
-        organizationId,
-        privateAssignments: [
-          { agentId: null, principalKind: 'user', role: 'admin', userId: '00000000-0000-4000-8000-000000000006' },
-          { agentId: '00000000-0000-4000-8000-000000000007', principalKind: 'agent', role: 'use', userId: null },
-        ],
-        projectId: null,
-        scopeKind: 'private',
-        status: 'online',
-        ownerPausedAt: null,
-        lastSeenAt: new Date(),
-      }),
-    },
-    executorCapabilityRevision: {
-      findUnique: async () => ({ descriptor: {
-        limits: { maxCommandRuntimeSeconds: 30, maxResultBytes: 65_536, maxSessions: 1 },
-        localPolicyDigest: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
-        operationKeys: ['sandbox.stop'],
-        platform: { architecture: 'arm64', os: 'macos', osMajorVersion: 15 },
-        sandboxBackend: 'virtualization_framework',
-        supervisor: 'desktop',
-        profiles: ['workspace_sandbox'],
-        protocolVersion: 1,
-        revision: 1,
-      }, reviewStatus: 'active' }),
-    },
-    executorTeamAccess: { findUnique: async () => null },
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
-    user: { findUnique: async () => ({ uoaSub: null }) },
-    organizationMember: { findUnique: async () => ({ deactivatedAt: null, role: 'member' }) },
-    agent: { findFirst: async () => ({ toolPolicy: { 'executor.sandbox.stop': true } }) },
-    run: {
-      findUnique: async () => ({
-        agentId: '00000000-0000-4000-8000-000000000007',
-        thread: { channel: { organizationId, projectId: null } },
-        triggerMessage: { userId: '00000000-0000-4000-8000-000000000006' },
-      }),
-    },
-    toolRegistryEntry: {
-      deleteMany: async () => ({ count: 0 }),
-      upsert: async ({ where }: { where: { organizationId_scopeKey_toolId: { toolId: string } } }) => ({
-        id: where.organizationId_scopeKey_toolId.toolId,
-      }),
-    },
+  }
+  // Prisma omits $transaction from the client it gives the callback.
+  const prisma = {
+    ...tx,
+    $transaction: async (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
   } as unknown as PrismaClient
   const payload = { requestedBy: 'agent', stopReason: 'user_cancelled' }
   await createExecutorCommand(prisma, {

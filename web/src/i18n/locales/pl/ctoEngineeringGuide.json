@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "Co obejmuje ten przewodnik",
+    "text": [
+      "Daj agentowi inżynierskiemu lub CTO powtarzalny sposób na dopracowywanie pomysłów, pisanie kodu, przeglądy z użyciem wielu modeli, sprawdzanie wydań na żywo i wyciąganie wniosków z błędów — bez powtarzania tego samego co tydzień.",
+      "Wszystko na tej stronie działa w dwóch miejscach: w Nessie w przeglądarce i na telefonie oraz z twoich połączonych narzędzi AI (Claude Code, Codex, ChatGPT lub dowolnego klienta MCP) przez <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Gdzie znajduje się każdy element",
+    "items": [
+      "<strong>Agent → Umiejętności</strong>: włączaj lub wyłączaj 13 wbudowanych umiejętności inżynierskich dla dowolnego agenta.",
+      "<strong>Dokumenty</strong> oraz <strong>Projekt → Dokumenty</strong>: publikuj zespołowe i projektowe podręczniki inżynierskie <code>development.md</code>.",
+      "<strong>Dev → Preferencje modeli</strong>: wybierz domyślne modele kodowania i przeglądu oraz poziomy wysiłku dla zespołu.",
+      "<strong>Projekt → Przegląd</strong>: sprawdzaj, co wymaga działania, aktywne prace programistyczne, presję klientów i awarii, powtarzające się błędy agentów oraz braki w śledzeniu.",
+      "<strong>Projekt → Ustawienia → Ogólne</strong>: włączaj, ukrywaj lub przywracaj kontrole jakości oprogramowania dla projektu.",
+      "<strong>Twoje ustawienia → Bezpieczeństwo → Nessie MCP</strong>: połącz Claude Code, Codex lub ChatGPT, aby odczytywać i sterować wszystkim powyższym z własnego przepływu pracy."
+    ]
+  },
+  "lifecycle": {
+    "title": "Jak praca przechodzi od pomysłu do zweryfikowanego wydania",
+    "text": [
+      "Agent CTO działa najlepiej, gdy podąża jedną przejrzystą pętlą zamiast od razu rzucać się do edycji. Ty zachowujesz kontrolę nad kierunkiem produktu, ryzykownymi merge’ami i długoterminowymi zasadami; agent zajmuje się rozpoznaniem, implementacją, sprawdzeniami i przygotowaniem przeglądu."
+    ],
+    "legend": [
+      "<strong>Pomysł i pytania</strong>: sprawdź wstępną prośbę krótkimi, celnymi pytaniami, zanim ktokolwiek napisze kod.",
+      "<strong>Specyfikacja i zgłoszenia</strong>: zamień ustalone decyzje w zwięzłą specyfikację produktu i małe, testowalne zgłoszenia na <boards>tablicy projektu</boards>.",
+      "<strong>Budowanie i testy</strong>: najpierw napisz test, który nie przechodzi, zaimplementuj rozwiązanie na połączonym <computers>Nessie Computer</computers> i uruchom kontrole projektu.",
+      "<strong>Przegląd zespołu</strong>: poproś drugi model lub recenzenta o sprawdzenie diffa pod kątem błędów, luk bezpieczeństwa i przypadków brzegowych, zanim trafi do ciebie.",
+      "<strong>Weryfikacja na żywo</strong>: sprawdź wdrożoną wersję w <projects>środowisku weryfikacji na żywo</projects> projektu, aby upewnić się, że realne ścieżki użytkownika działają.",
+      "<strong>Retrospekcja i zasady</strong>: przejrzyj ostatnie uruchomienia pod kątem tarć, zapisz trwałe zasady, by błędy nie wracały, i utrzymuj <code>development.md</code> w aktualnym stanie."
+    ]
+  },
+  "skills": {
+    "title": "Wybierz umiejętności inżynierskie dla agenta",
+    "text": [
+      "Nessie zawiera 13 wbudowanych umiejętności inżynierskich. Otwórz agenta, przejdź do <strong>Umiejętności</strong> i wybierz sposób ładowania każdej z nich: <strong>Dostępna</strong> (agent ładuje ją, gdy zadanie tego wymaga), <strong>Zawsze</strong> (ładowana przy każdym uruchomieniu) lub <strong>Wykluczona</strong> (wyłączona).",
+      "Dla dedykowanego agenta CTO lub głównego inżyniera ustaw <strong>Code review</strong> (<code>code-review</code>) oraz <strong>Engineering retro</strong> (<code>retro</code>) jako <strong>Zawsze</strong>, jeśli mają być domyślnie aktywne, a pozostałe zostaw jako <strong>Dostępne</strong>, aby rozmowy pozostały skupione."
+    ],
+    "headers": {
+      "skill": "Umiejętność",
+      "stage": "Etap",
+      "useWhen": "Użyj, gdy chcesz, aby agent"
+    },
+    "rows": [
+      [
+        "<strong>Wdrożenie CTO</strong><br/><code>cto-onboarding</code>",
+        "Konfiguracja",
+        "Przejrzał repozytoria, tablice i dokumenty projektu, zadał tylko brakujące pytania oraz utworzył lub zaktualizował zespołowy i projektowy podręcznik <code>development.md</code>."
+      ],
+      [
+        "<strong>Dopytywanie z dokumentami</strong><br/><code>grill-with-docs</code>",
+        "Planowanie",
+        "Przeprowadził z tobą dokładną rozmowę w celu usunięcia niejasności projektowych przed kodowaniem, w oparciu o istniejące dokumenty i kod."
+      ],
+      [
+        "<strong>Do specyfikacji</strong><br/><code>to-spec</code>",
+        "Planowanie",
+        "Przekształcił uzgodnioną dyskusję w zwięzłą, testowalną specyfikację produktu z jasnymi granicami i przykładami."
+      ],
+      [
+        "<strong>Do zgłoszeń</strong><br/><code>to-tickets</code>",
+        "Planowanie",
+        "Podzielił zatwierdzoną specyfikację na małe, niezależnie weryfikowalne zgłoszenia pionowe na tablicy projektu."
+      ],
+      [
+        "<strong>Projektowanie kodu</strong><br/><code>codebase-design</code>",
+        "Architektura",
+        "Zaprojektował czyste granice modułów i ponownie wykorzystał istniejące ekrany oraz funkcje pomocnicze przed napisaniem nowego kodu."
+      ],
+      [
+        "<strong>Implementacja</strong><br/><code>implement</code>",
+        "Budowanie",
+        "Zrealizował uzgodnione zgłoszenie od końca do końca z wykorzystaniem TDD, rzeczywistej weryfikacji i czystego pull requesta na Nessie Computer lub T3 Code."
+      ],
+      [
+        "<strong>Diagnozowanie błędów</strong><br/><code>diagnosing-bugs</code>",
+        "Debugowanie",
+        "Odtworzył awarię lub regresję najpierw za pomocą testu, który nie przechodzi, odizolował przyczynę i naprawił ją trwale."
+      ],
+      [
+        "<strong>Przegląd kodu</strong><br/><code>code-review</code>",
+        "Przegląd",
+        "Przeprowadził trafny, krytyczny przegląd z użyciem skonfigurowanych ról recenzentów, różnych rodzin modeli i zapisanych zasad przed merge’em."
+      ],
+      [
+        "<strong>Retrospekcja inżynierska</strong><br/><code>retro</code>",
+        "Nauka",
+        "Przeanalizował ostatnie ślady uruchomień, uwagi z PR i zapisane zasady, aby usunąć tarcia, zweryfikować dawne lekcje i wycofać nieaktualne reguły."
+      ],
+      [
+        "<strong>Połącz Sentry</strong><br/><code>connect-sentry</code>",
+        "Obserwowalność",
+        "Przeprowadził cię przez podłączenie webhooków awarii Sentry i podglądu zgłoszeń tylko do odczytu bezpośrednio w projekcie."
+      ],
+      [
+        "<strong>Połącz Klientów z produktem</strong><br/><code>connect-clients-to-product</code>",
+        "Opinie",
+        "Powiązał rozmowy z klientami z Nessie Klienci z backlogiem inżynierskim z zachowaniem granic prywatności klientów."
+      ],
+      [
+        "<strong>Połącz sygnały</strong><br/><code>connect-signals</code>",
+        "Obserwowalność",
+        "Podłączył śledzenie błędów, raporty awarii, monitoring serwerów, analitykę produktu i weryfikację na żywo, aby usunąć luki w Przeglądzie."
+      ],
+      [
+        "<strong>Strażnik obietnic</strong><br/><code>promise-keeper</code>",
+        "Jakość",
+        "Zdefiniował mierzalne obietnice niezawodności, szybkości lub kosztów z obiektywnymi kontrolami i ustawił cykliczne sprawdzanie."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Kieruj każdym uruchomieniem za pomocą podręczników zespołu i projektu",
+    "text": [
+      "Zamiast powtarzać zasady na czacie, opublikuj krótki dokument o nazwie <code>development.md</code>. Nessie obsługuje dwie warstwy, które dobrze ze sobą współpracują:",
+      "Opublikuj <strong>podręcznik zespołu</strong> we wspólnych <documents>Dokumentach</documents> zespołu dla standardów obowiązujących w każdym repozytorium (nazewnictwo gałęzi, zwyczaje PR, zasady bezpieczeństwa, styl komunikacji). Opublikuj <strong>podręcznik projektu</strong> w <strong>Projekt → Dokumenty</strong> dla konkretnego kodu (polecenia testowe, kroki wdrożenia, dodatkowe reguły przeglądu i obietnice produktowe)."
+    ],
+    "legend": [
+      "<strong>Podręcznik zespołu</strong>: ogólnoteamowe standardy inżynierskie we wspólnych <strong>Dokumentach</strong>.",
+      "<strong>Podręcznik projektu</strong>: zasady specyficzne dla repozytorium, polecenia testowe i obietnice wydań w <strong>Projekt → Dokumenty</strong>.",
+      "<strong>Zapisane zasady</strong>: trwałe poprawki wyciągnięte z przeglądów i retrospekcji.",
+      "<strong>Czat zespołu</strong>: interaktywne rozmowy z agentem CTO łączą podręcznik zespołu, podręcznik projektu i zapisane zasady.",
+      "<strong>Praca nad zgłoszeniami</strong>: skupione sesje w tle ograniczają się wyłącznie do podręcznika i zasad danego projektu, oddzielając projekty dostępne dla gości od notatek zespołowych.",
+      "<strong>Przegląd projektu</strong>: wskazuje zapisane zasady, które znów zawiodły, aby można było je zweryfikować, wycofać lub zamienić w automatyczną kontrolę."
+    ],
+    "stepsTitle": "Napisz przydatny development.md w pięć minut",
+    "steps": [
+      "Otwórz <strong>Projekt → Dokumenty</strong> (lub zespołowe <strong>Dokumenty</strong> dla wspólnych standardów) i utwórz dokument o tytule <code>development.md</code>.",
+      "Zmieść go na jednej stronie. Odwołuj się do istniejących plików w repozytorium zamiast kopiować długie instrukcje.",
+      "Wskaż, które repozytoria należą do projektu, jak uruchamiać testy i kompilacje oraz co musi przejść, zanim pull request będzie gotowy.",
+      "Opisz, kiedy oczekujesz dodatkowych przeglądów lub konkretnych umiejętności — na przykład krytycznego przeglądu przez drugi model przy zmianach w uwierzytelnianiu, rozliczeniach lub bazie danych.",
+      "Zapisz nienegocjowalne obietnice (takie jak zasady prywatności, obsługiwane platformy czy ograniczenia projektowe) i opublikuj dokument, aby każda sesja korzystała z zatwierdzonej wersji."
+    ],
+    "after": [
+      "Jeśli omawiasz wrażliwe szczegóły w prywatnej wiadomości bezpośredniej, Nessie nigdy nie kopiuje ich po cichu do wspólnego podręcznika — publikuj wspólne standardy w <strong>Dokumentach</strong> lub zatwierdzaj szkic zaproponowany przez agenta."
+    ]
+  },
+  "models": {
+    "title": "Ustaw domyślne modele do kodowania i przeglądów wielomodelowych",
+    "text": [
+      "Otwórz <dev>Dev → Preferencje modeli</dev>, aby wybrać modele i poziomy wysiłku obsługujące planowanie, implementację, szybkie poprawki oraz niezależne przeglądy na podłączonych komputerach.",
+      "Połączenie jednej rodziny modeli do pisania kodu z inną rodziną do krytycznego przeglądu wychwytuje błędy, których pojedynczy model nie dostrzega. Aktualizuj ustawienia, gdy pojawią się nowe modele — lub zmieniaj je bezpośrednio przez MCP."
+    ]
+  },
+  "learning": {
+    "title": "Zapamiętuj błędy i sprawdzaj, czy pozostają naprawione",
+    "text": [
+      "Gdy poprawisz agenta podczas przeglądu kodu lub gdy retrospekcja ujawni powtarzającą się pomyłkę, zapisz ją jako <strong>zapamiętaną poprawkę</strong> — dla jednego projektu lub całego zespołu.",
+      "Każda zasada śledzi, czy rzeczywiście działa w dalszej pracy:"
+    ],
+    "items": [
+      "<strong>Aktywna</strong>: pokazywana agentom przed rozpoczęciem sesji kodowania i pracy nad zgłoszeniami.",
+      "<strong>Zweryfikowana</strong>: po trzech czystych kontrolach z rzędu zasada zostaje oznaczona jako zweryfikowana.",
+      "<strong>Regresja</strong>: jeśli ten sam błąd wróci, zasada trafia na górę przyszłych sesji i pojawia się na karcie <strong>Powtarzające się błędy agentów</strong> w <strong>Projekt → Przegląd</strong>.",
+      "<strong>Awansuj lub wycofaj</strong>: gdy zasada zawiedzie dwukrotnie, zamień ją w stałą regułę lintera lub test automatyczny, a następnie wybierz <strong>Wycofaj</strong>, aby lista pozostała zwięzła."
+    ],
+    "retroTitle": "Prowadź retrospekcje oparte na śladach",
+    "retroText": [
+      "Poproś agenta CTO o retrospekcję inżynierską po sprincie, epiku lub trudnym tygodniu. Zamiast zgadywać z pamięci, agent analizuje ostatnie zakończone i nieudane uruchomienia na publicznych kanałach projektu, aby wskazać narzędzia generujące najwięcej błędów, pętle powtórzeń oraz wpływ ostatnio zapisanych zasad."
+    ]
+  },
+  "overview": {
+    "title": "Wychwytuj problemy wcześnie w Przeglądzie projektu",
+    "text": [
+      "Projekty programistyczne pokazują spokojne, pozbawione szumu podsumowanie operacyjne w <strong>Projekt → Przegląd</strong>. Gdy wszystko jest w porządku, ekran pozostaje czysty. Karty pojawiają się tylko wtedy, gdy coś wymaga uwagi lub decyzji:"
+    ],
+    "items": [
+      "<strong>Wymaga twojej akcji</strong>: wstrzymane lub zepsute automatyzacje, zgłoszenia czekające na komputer offline oraz oczekujące zatwierdzenia.",
+      "<strong>Puls inżynierii na żywo</strong>: aktywne sesje kodowania z używanym modelem, zgłoszenia czekające na przegląd i nieudane kontrole na żywo.",
+      "<strong>Presja klientów i produkcji</strong>: otwarte zgłoszenia awarii Sentry i problemy zgłoszone przez klientów z sekcji Klienci.",
+      "<strong>Powtarzające się błędy agentów</strong>: zasady z regresją wraz z akcjami <strong>Oznacz jako przestrzegane</strong> i <strong>Wycofaj</strong> bezpośrednio na karcie.",
+      "<strong>Braki w śledzeniu jakości oprogramowania</strong>: sprawdza sześć podstaw — śledzenie błędów, raporty awarii (np. Sentry), monitoring serwerów, analitykę produktu lub zapotrzebowanie klientów, cel weryfikacji na żywo oraz <code>development.md</code>. Każda brakująca pozycja linkuje wprost do konfiguracji."
+    ],
+    "manageTitle": "Wycisz kontrole, które nie dotyczą projektu",
+    "manageText": [
+      "Wybierz <strong>Niepotrzebne</strong> przy wierszu, który nie pasuje do projektu, lub całkowicie ukryj kontrole dla projektów nieprogramistycznych. Możesz je włączyć lub przywrócić ukryte pozycje w dowolnym momencie w <strong>Projekt → Ustawienia → Ogólne</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Steruj wszystkim przez Nessie MCP",
+    "text": [
+      "Wszystko z tego przewodnika możesz sprawdzać i kontrolować z Claude Code, Codex, ChatGPT lub innego połączonego klienta przez <mcp>Nessie MCP</mcp>. Połącz się raz w <strong>Twoje ustawienia → Bezpieczeństwo → Nessie MCP</strong>, zaznacz potrzebne uprawnienia i obsługuj proces inżynierski z terminala lub asystenta.",
+      "Każde wywołanie MCP respektuje bieżące członkostwo w zespole, dostęp do projektów i zasady zatwierdzania: publikacja szkicu <code>development.md</code> nadal wymaga zatwierdzenia w Nessie, a zmiana zasad zespołu lub preferencji modeli w Dev wymaga uprawnień administratora."
+    ],
+    "headers": {
+      "area": "Czym sterujesz",
+      "tools": "Narzędzia MCP",
+      "access": "Efekt i zakres"
+    },
+    "rows": [
+      [
+        "<strong>Umiejętności agenta</strong><br/>Przeglądaj katalog i ustawiaj Dostępna, Zawsze lub Wykluczona dla każdej umiejętności",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Odczyt / Zapis<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Podręczniki inżynierskie</strong><br/>Odczytuj, szkicuj i zlecaj publikację zespołowego lub projektowego <code>development.md</code>",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Odczyt / Zapis<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Preferencje modeli w Dev</strong><br/>Odczytuj wykryte modele i aktualizuj domyślne modele kodowania i przeglądu",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Odczyt / Zapis<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Stan i kontrole w Przeglądzie</strong><br/>Odczytuj wszystkie 4 karty operacyjne i luki w śledzeniu, ukrywaj/przywracaj kontrole, rozwiązuj regresje",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Odczyt / Zapis<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Zapamiętane zasady inżynierskie</strong><br/>Wyświetlaj, zapisuj, weryfikuj (przestrzegane lub powtórzone) i wycofuj zasady projektu lub zespołu",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Odczyt / Zapis / Usuwanie<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnostyka retro ze śladów</strong><br/>Sprawdzaj najczęstsze błędy narzędzi, pętle ponowień i efekt zasad przed/po",
+        "<code>nessie_retro_run_traces</code>",
+        "Odczyt<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Przykład: sprawdź i dostrój projekt z Claude Code lub Codex",
+    "recipeSteps": [
+      "Wywołaj <code>nessie_project_list</code>, aby uzyskać ID projektu, a następnie <code>nessie_project_quality_readiness_get</code>, aby sprawdzić brakujące narzędzia, aktywne sesje, awarie i powtarzające się błędy.",
+      "Wywołaj <code>nessie_agent_list</code> oraz <code>nessie_agent_config_get</code> z <code>aspect: \"skills\"</code>, a potem włącz wybrane umiejętności za pomocą <code>nessie_agent_skills_set</code>.",
+      "Przejrzyj lub zaktualizuj domyślne modele przeglądu i kodowania przez <code>nessie_dev_model_preferences_get</code> i <code>nessie_dev_model_preferences_set</code>.",
+      "Przygotuj lub dopracuj <code>development.md</code> projektu przy użyciu <code>nessie_doc_create</code> lub <code>nessie_doc_update</code>, a następnie poproś o zatwierdzenie przez <code>nessie_doc_publish</code>.",
+      "Uruchom <code>nessie_retro_run_traces</code>, aby znaleźć tarcia w ostatnich uruchomieniach, zapisz trwałe wnioski przez <code>nessie_correction_record</code> i zweryfikuj lub wycofaj starsze zasady przez <code>nessie_correction_verify</code> oraz <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Warto wiedzieć",
+    "items": [
+      "<strong>Granice zespołu zawsze obowiązują</strong>: projekty, podręczniki, zapamiętane zasady i ślady retrospekcji nigdy nie przechodzą między zespołami w jednej organizacji.",
+      "<strong>Prywatne rozmowy pozostają prywatne</strong>: retrospekcje oparte na śladach zaglądają wyłącznie do publicznych kanałów projektu (lub pokoju, w którym już jesteś), nigdy do prywatnych wiadomości ani uruchomień powiązanych z e-mailem.",
+      "<strong>Ludzka akceptacja zostaje po twojej stronie</strong>: publikacja podręczników, zatwierdzanie wrażliwych akcji i scalanie ryzykownych zmian zawsze zachowują wyraźny krok człowieka."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Schemat sześciostopniowej pętli dostarczania oprogramowania: 1 Pomysł i pytania, 2 Specyfikacja i zgłoszenia, 3 Budowanie i testy, 4 Przegląd zespołu, 5 Weryfikacja na żywo oraz 6 Retrospekcja i zasady wracające do kroku 1.",
+      "caption": "Sześciostopniowa pętla inżynierska od pierwszego pomysłu po zweryfikowane wydanie i naukę z retrospekcji."
+    },
+    "playbooks": {
+      "alt": "Schemat przepływu pokazujący 1 Podręcznik zespołu, 2 Podręcznik projektu i 3 Zapisane zasady zasilające 4 Czat zespołu, podczas gdy 5 Praca nad zgłoszeniami pozostaje ograniczona do Podręcznika projektu i Zapisanych zasad, prowadząc do 6 Przeglądu projektu i z powrotem do Zapisanych zasad.",
+      "caption": "Jak podręczniki zespołu, podręczniki projektu i zapisane zasady kierują czatem zespołu i skupioną pracą nad zgłoszeniami."
+    },
+    "models": {
+      "alt": "Ekran Preferencje modeli w Dev pokazujący wybór modeli i poziomów wysiłku do kodowania, planowania i przeglądu na połączonych komputerach.",
+      "caption": "Dev → Preferencje modeli: wybierz domyślne modele i poziomy wysiłku dla kodowania i niezależnych przeglądów."
+    },
+    "overviewHub": {
+      "alt": "Trójkolumnowy schemat pokazujący 1 Awarie i wsparcie, 2 Przeglądy i sesje oraz 3 Powtarzające się błędy trafiające do 4 Przeglądu projektu, sterowanego z 5 Nessie web i mobile oraz 6 Połączonego AI przez MCP.",
+      "caption": "Sygnały projektu na żywo spotykają się w Przeglądzie projektu — można je odczytywać i kontrolować z Nessie lub dowolnego klienta MCP."
+    },
+    "overviewDesktop": {
+      "alt": "Przegląd projektu na komputerze z kartami Wymaga twojej akcji, Puls inżynierii na żywo, Presja klientów i produkcji, Powtarzające się błędy agentów z przyciskami Oznacz jako przestrzegane i Wycofaj oraz Braki w śledzeniu jakości oprogramowania.",
+      "caption": "Projekt → Przegląd z aktywnymi sygnałami operacyjnymi, bezpośrednim rozwiązywaniem błędów i brakami w śledzeniu."
+    },
+    "overviewPhone": {
+      "alt": "Przegląd projektu na ekranie telefonu układający kafelki projektu i kartę Wymaga twojej akcji dla wygodnej obsługi mobilnej.",
+      "caption": "Te same sygnały operacyjne układają się przejrzyście na telefonie, dzięki czemu możesz reagować na zatwierdzenia i alerty z dowolnego miejsca."
+    },
+    "settingsChecks": {
+      "alt": "Karta Ogólne w ustawieniach projektu pokazująca przełącznik kontroli jakości i śledzenia oprogramowania.",
+      "caption": "Projekt → Ustawienia → Ogólne: włączaj lub wyłączaj kontrole jakości oprogramowania i przywracaj ukryte wiersze."
+    }
+  }
+}

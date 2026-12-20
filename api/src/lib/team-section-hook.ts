@@ -1,14 +1,16 @@
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply } from 'fastify'
 import type { PrismaClient } from '@prisma/client'
-import { allowedTeamSections, type ConfigurableTeamSection } from '@nessie/schemas'
+import { allowedTeamSections, isAdminActor, type ConfigurableTeamSection } from '@nessie/schemas'
 import { canUseTeamSection, readTeamSectionPolicy } from '@nessie/db'
+import { isPersonsOwnSession } from './person-session.js'
 import { apiResourceTemplate } from './api-resource.js'
 import { sendApiError } from './api.js'
+import { guestMayUseRoute, isGuestActor } from './guest-api-access.js'
 
 // Classify the registered template after routing, including parameterised detail and mutation routes.
 const resources: Record<ConfigurableTeamSection, readonly string[]> = {
   comms: ['comms', 'calendar', 'calendars', 'meetings', 'hubspot-sync', 'mail', 'mailbox', 'mailbox-connections',
-    'mailbox-shares', 'outbox', 'agent-email', 'calls', 'site-agents', 'sms', 'newsletter', 'email-media', 'email-signature', 'gmail'],
+    'mailbox-shares', 'outbox', 'agent-email', 'site-agents', 'sms', 'newsletter', 'email-media', 'email-signature', 'gmail'],
   finance: ['finance'],
   projects: ['projects', 'board-sources', 'tasks', 'task-sets', 'iterations', 'shared-boards', 'dashboards',
     'dashboard-embeds', 'dashboard-grants', 'dashboard-sources', 'dashboard-widgets', 'goals', 'plans'],
@@ -35,6 +37,7 @@ export const sectionForApiRoute = (url: string, method = 'GET') => {
     // Channels and Docs use these identities, availability reads and conversations outside Admin.
     if (method === 'GET' && (!capability && (!agentId || agentId.startsWith(':')
       || ['pinned', 'retired-identities'].includes(agentId)))) return undefined
+    if (method === 'GET' && template === '/api/agents/:agentId/conversation-summaries') return undefined
     if (['status', 'availability', 'docs', 'conversations', 'conversation-suggestions'].includes(capability ?? '')) return undefined
     return 'admin'
   }
@@ -43,28 +46,36 @@ export const sectionForApiRoute = (url: string, method = 'GET') => {
   return resourceSections.get(resource ?? '')
 }
 
+const denySection = (reply: FastifyReply) => {
+  sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'You do not have access to this section in the selected team.')
+  return reply
+}
+
 export function registerTeamSectionHook(app: FastifyInstance, prisma: PrismaClient) {
   app.addHook('preHandler', async (request, reply) => {
     const template = request.routeOptions.url ?? ''
     const section = sectionForApiRoute(template, request.method)
     const actor = request.actorContext
-    if (!section || !actor || reply.sent) return
+    if (!actor || reply.sent) return
+    if (!section) {
+      return isGuestActor(actor) && !guestMayUseRoute(template, request.method) ? denySection(reply) : undefined
+    }
     const clientFinance = template.startsWith('/api/v1/finance/clients')
     if (clientFinance) {
       const teamId = actor.tenant.teamId ?? actor.actionContext.teamId
       const userId = actor.actor.actorType === 'user' ? actor.actor.actorId : actor.actionContext.effectiveUserId
       if (userId && teamId) {
         const allowed = allowedTeamSections(await readTeamSectionPolicy(prisma, teamId, userId))
-        if (!allowed.includes(section) || !allowed.includes('comms')) {
-          sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'You do not have access to this section in the selected team.')
-          return reply
-        }
+        if (!allowed.includes(section) || !allowed.includes('comms')) return denySection(reply)
       }
       return
     }
-    if (!await canUseTeamSection(prisma, actor, section)) {
-      sendApiError(reply, 403, 'TEAM_SECTION_DENIED', 'You do not have access to this section in the selected team.')
-      return reply
+    if (await canUseTeamSection(prisma, actor, section)) return
+    if (section === 'admin' && request.method === 'GET' && request.routeOptions.config.directRoomTriggerRead
+      && !isAdminActor(actor) && isPersonsOwnSession(request, actor)) {
+      request.directRoomTriggersOnly = true
+      return
     }
+    return denySection(reply)
   })
 }

@@ -1,6 +1,8 @@
 import { z } from 'zod'
 import type { GitHubRepository } from './github-repository.js'
-import { t3RemoteMatches } from '@nessie/schemas'
+import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
+  type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
+import { randomUUID } from 'node:crypto'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
 import { safeDevT3Field } from './dev-t3-fields.js'
@@ -48,6 +50,9 @@ export class DevT3ProjectUnlisted extends Error {}
 const thread = z.object({
   threadId: id, projectId: id, title: z.string(), status: threadStatus,
   archived: z.boolean(), settled: z.boolean(), pendingRequestCount: position,
+  settledAt: z.string().datetime().nullish(), snoozedUntil: z.string().datetime().nullish(),
+  pinned: z.boolean().optional(), group: T3ThreadGroupSchema.optional().transform(group =>
+    group && { ...group, ...(group.icon && 'color' in group.icon ? { color: group.icon.color } : {}) }),
   blockedOnThreadWait: z.boolean().nullish(),
   // Project presence only. Child identifiers, descriptions and command text stay in T3.
   pendingBackgroundTasks: z.array(z.unknown()).transform(tasks => tasks.length > 0).nullish(),
@@ -97,6 +102,7 @@ const outputs = {
     nextPosition: position.nullable(), hasMore: z.boolean() }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
   t3_thread_organize: z.object({ sequence: position }),
+  t3_thread_group: z.object({ sequence: position }),
   t3_thread_list: z.object({ projectId: id, threads: z.array(z.object({
     threadId: id, title: z.string(), projectId: id,
   })).max(100), nextCursor: position.nullable() }),
@@ -129,22 +135,40 @@ function failureCode(result: McpToolResult) {
   for (const value of values) {
     const body = z.object({ error: z.unknown() }).safeParse(value)
     const error = z.object({ code: z.string(), message: z.string() }).safeParse(body.data?.error ?? value)
-    if (error.success) return error.data.code
+    if (error.success) return error.data.code === 'capability_denied'
+      && error.data.message === 'Thread groups is off on this machine. The user can turn it on in its Settings → Labs.'
+      ? 'groups_disabled' : error.data.code
   }
   return null
 }
 
-type Call = (tool: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>) => Promise<McpToolResult>
+type Call = (tool: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>,
+  timeoutMs?: number) => Promise<McpToolResult>
 
 /** Only typed operations can reach the transport. Never serialize an upstream error body. */
 export class DevT3Client {
-  constructor(private readonly call: Call, private readonly onRejected: () => Promise<void>) {}
+  constructor(private readonly call: Call, private readonly onRejected: () => Promise<void>,
+    private readonly listsTools?: () => Promise<readonly { name: string }[]>) {}
 
-  private async request<S extends z.ZodTypeAny>(name: keyof typeof outputs | 't3_pending_request', args: Record<string, unknown>, schema: S)
+  async organizeCapabilities() {
+    try {
+      const tools = await this.listsTools?.()
+      const organize = Boolean(tools?.some(tool => tool.name === 't3_thread_organize'))
+      const groups = Boolean(tools?.some(tool => tool.name === 't3_thread_group'))
+      const version = tools && !groups ? (await this.environment()).serverVersion : ''
+      const [major = 0, minor = 0, patch = 0] = version.replace(/^v/u, '').split(/[.+-]/u).map(Number)
+      const hasGroups = major > 0 || minor > 1 || (minor === 1 && patch >= 16)
+      return { organize, groups, groupsAvailability: groups ? 'enabled' as const
+        : hasGroups ? 'disabled' as const : 'unsupported' as const }
+    } catch { throw new DevT3Error('unreachable') }
+  }
+
+  private async request<S extends z.ZodTypeAny>(name: keyof typeof outputs | 't3_pending_request',
+    args: Record<string, unknown>, schema: S, timeoutMs?: number)
     : Promise<z.output<S>> {
     let result: McpToolResult
     try {
-      result = await this.call(name, args)
+      result = await this.call(name, args, timeoutMs)
     } catch (error) {
       if (isRejectedMcpCredential(error)) {
         await this.onRejected()
@@ -169,7 +193,9 @@ export class DevT3Client {
       const code = failureCode(result)
       if (code && (name === 't3_thread_launch' && refusals.has(code)
         || name === 't3_thread_send' && ['thread_not_sendable', 'thread_not_found'].includes(code)
-        || name === 't3_thread_read' && code === 'thread_not_found')) {
+        || name === 't3_thread_read' && code === 'thread_not_found'
+        || (name === 't3_thread_organize' || name === 't3_thread_group')
+          && (refusals.has(code) || ['thread_not_found', 'thread_not_writable', 'groups_disabled'].includes(code)))) {
         throw new DevT3Refusal(code)
       }
     }
@@ -236,14 +262,14 @@ export class DevT3Client {
   }
 
   async read(threadId: string, args: { limit: number; beforePosition?: number; afterPosition?: number },
-    maxCharsPerItem = 20_000) {
+    maxCharsPerItem = 20_000, timeoutMs?: number) {
     // The T3 transport only supports afterPosition. For a backwards read,
     // retain a bounded tail while walking forwards, including redacted positions.
     const backwards = args.beforePosition !== undefined
     const read = (after?: number) => this.request('t3_thread_read', {
       threadId, view: 'activity', maxCharsPerItem, runLimit: 50, limit: backwards ? 100 : args.limit,
       ...(after === undefined ? {} : { afterPosition: after }),
-    }, outputs.t3_thread_read)
+    }, outputs.t3_thread_read, timeoutMs)
     let page = await read(args.afterPosition)
     let items: typeof page.items = []
     let earlier = false
@@ -301,8 +327,39 @@ export class DevT3Client {
     return result
   }
 
-  archive(threadId: string) {
-    return this.request('t3_thread_organize', { threadId, action: 'archive' }, outputs.t3_thread_organize)
+  archive(threadId: string, timeout?: number) {
+    return this.request('t3_thread_organize', { threadId, action: 'archive' }, outputs.t3_thread_organize, timeout)
+  }
+
+  async prepareOrganize(action: T3ThreadOrganize) {
+    if (!this.listsTools) return
+    const support = await this.organizeCapabilities()
+    if (isT3GroupAction(action.action) && !support.groups) {
+      if (!support.organize && support.groupsAvailability === 'disabled') throw new DevT3Refusal('access_too_low')
+      throw new DevT3Refusal(support.groupsAvailability === 'disabled' ? 'groups_disabled' : 'groups_unsupported')
+    }
+    if (!isT3GroupAction(action.action) && !support.organize) throw new DevT3Refusal('access_too_low')
+  }
+
+  async organizeThread(threadId: string, action: T3ThreadOrganize, previousGroup?: T3ThreadGroup) {
+    const parsed = T3ThreadOrganizeSchema.parse(action)
+    const input = parsed.action === 'create_group'
+      ? { action: 'group' as const, group: { id: randomUUID(), name: parsed.name } } : parsed
+    const call = t3OrganizeCall(threadId, input)
+    if (input.action === 'group' && previousGroup && previousGroup.id !== input.group.id) {
+      const clear = t3OrganizeCall(threadId, { action: 'ungroup' })
+      await this.request(clear.name, clear.arguments, outputs.t3_thread_group, 3_000)
+      try { return await this.request(call.name, call.arguments, outputs[call.name], 3_000) }
+      catch (error) {
+        if (error instanceof DevT3Refusal) {
+          // Grouping refuses an assignment over another group. This only restores an empty group.
+          const restore = t3OrganizeCall(threadId, { action: 'group', group: previousGroup })
+          await this.request(restore.name, restore.arguments, outputs.t3_thread_group, 3_000).catch(() => undefined)
+        }
+        throw error
+      }
+    }
+    return this.request(call.name, call.arguments, outputs[call.name], 5000)
   }
 
   async findLaunch(projectId: string, marker: string) {
@@ -314,8 +371,8 @@ export class DevT3Client {
     return match.threadId
   }
 
-  async interrupt(threadId: string, clientRequestId: string) {
-    const result = await this.request('t3_thread_interrupt', { threadId, clientRequestId }, outputs.t3_thread_interrupt)
+  async interrupt(threadId: string, clientRequestId: string, timeout?: number) {
+    const result = await this.request('t3_thread_interrupt', { threadId, clientRequestId }, outputs.t3_thread_interrupt, timeout)
     if (result.threadId !== threadId) throw new DevT3Error('invalid_response')
     return result
   }

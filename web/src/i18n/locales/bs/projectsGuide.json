@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Provjera na objavljenoj verziji",
     "text": "U postavkama projekta izaberite objavljenu HTTPS adresu i, po želji, testnu tablu u timu. Zadatak ostaje otvoren dok provjere ne prođu."
+  },
+  "qualityReadiness": {
+    "title": "Nedostaci u praćenju softvera i inženjerski signali",
+    "text": [
+      "Na softverskim projektima <strong>Pregled</strong> prikazuje četiri mirne operativne kartice kada nešto traži pažnju — <strong>Traži vašu akciju</strong>, <strong>Inženjerski puls uživo</strong>, <strong>Pritisak korisnika i produkcije</strong> i <strong>Ponovljene greške agenata</strong> (s akcijama jednim klikom <strong>Označi kao održano</strong> i <strong>Povuci</strong>) — plus nedostajuće provjere praćenja za praćenje grešaka, izvještaje o padovima (kao Sentry), nadzor servera, analitiku proizvoda ili povratne informacije kupaca, cilj za provjeru uživo i <code>development.md</code>. Svaki red vodi direktno na ekran za postavljanje.",
+      "Odaberite <strong>Nije potrebno</strong> za stavku koja se ne primjenjuje ili sakrijte provjere za ne-softverske projekte. Vratite sakrivene stavke ili uključite provjere za novi projekat u <strong>Postavke</strong> → <strong>Općenito</strong>. Pogledajte <cto>CTO i inženjering</cto> za cijeli vodič za priručnike, retro i MCP."
+    ]
   }
 }

@@ -227,6 +227,11 @@
       "title": "Dev: tickets, coding sessions and machines",
       "summary": "Follow the tickets agents are developing, read what each coding session did, and decide where work runs and how much each machine takes."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & engineering",
+      "title": "CTO skills, playbooks, retros and MCP control",
+      "summary": "Enable engineering skills, write team and project development.md playbooks, review Project Overview health signals, remember corrections and control everything over Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Your own AI models",
       "title": "Run your agents on AI you already have",

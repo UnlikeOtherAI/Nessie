@@ -17,6 +17,7 @@
     "inactive": "El acceso o el activador ha cambiado",
     "crmCreated": "Registro creado en el CRM",
     "crmUnconfirmed": "Escritura sin confirmar. Comprueba DeepCRM antes de volver a intentarlo.",
+    "record": "DeepCRM · {{id}}",
     "original": "Ver entrada original · se conserva 7 días",
     "expired": "Entrada original no disponible"
   },
@@ -172,7 +173,8 @@
     "agentInChannel": "{{agent}} en {{channel}}",
     "agent": "agente {{id}}",
     "workflowLower": "flujo de trabajo {{id}}",
-    "unassigned": "sin asignar"
+    "unassigned": "sin asignar",
+    "conversationHidden": "Una conversación en un mensaje directo que no puedes abrir"
   },
   "health": {
     "uoaIdentityUnverifiable": "Nessie no pudo verificar quién autorizó este activador. Vuelve a autorizarlo para reanudarlo.",
@@ -397,7 +399,10 @@
     "enabled": "Activado",
     "cancel": "Cancelar",
     "creating": "Creando…",
-    "createTrigger": "Crear activador"
+    "createTrigger": "Crear activador",
+    "reportOwn": "Sus actualizaciones aparecerán en una conversación propia.",
+    "reportHere": "Sus actualizaciones aparecerán en esta conversación.",
+    "postHere": "Publicar en esta conversación en su lugar"
   },
   "machineAccess": {
     "ownerFallback": "la persona que configuró el acceso",
@@ -812,7 +817,7 @@
         "document_woken": "Trabajo reanudado por un cambio en el documento",
         "reminder_cancelled": "Recordatorio cancelado"
       },
-      "readOnlyNotice": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo. Comenta el ticket para dar más información al agente.",
+      "readOnlyNotice": "Solo las personas que pueden editar el tablero de este ticket pueden escribir en su hilo de trabajo.",
       "noWake": {
         "work_ended": "El trabajo de este ticket terminó, así que un mensaje aquí no activa nada. Mueve el ticket a una columna de inicio para volver a empezarlo.",
         "not_followed": "El activador de este ticket no lee los mensajes de su hilo de trabajo, así que un mensaje aquí no activa nada. Comenta el ticket en su lugar.",
@@ -1114,7 +1119,7 @@
     "sourceBlocked": "Un lector general gestiona las llegadas a la bandeja de entrada. Revisa las acciones de correo entrante de esta cuenta.",
     "managedInClients": "Gestionar esta fuente en Clientes",
     "anotherAgent": "Otro agente",
-    "destinationConflict": "Esta vigilancia ya publica en otra conversación privada. Abre su disparador para cambiarla.",
+    "destinationConflict": "Esta vigilancia ya existe y publica en otro lugar. Para cambiar dónde publica, pide al agente que mueva sus actualizaciones.",
     "automaticUnavailable": "Las respuestas automáticas no están disponibles para este proveedor.",
     "loading": "Cargando disparadores…",
     "loadError": "No se pudieron cargar los disparadores.",
