@@ -89,6 +89,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// False for a page older than the stack's own messages: it names its layer only with its bar.
   var pageReports = false
   var pendingBackKey: String?
+  /// The web screen UIKit just interactively popped onto; avoids a duplicate pop when `change` catches up.
+  weak var poppedToWeb: WebScreenController?
+  /// Tracks which layer key each controller's `navigationItem.backAction` is currently bound to.
+  var backActionKeys: [ObjectIdentifier: String] = [:]
   var tabSwitchAt: Date?
   var overlayOpen = false
   var webPush: DispatchWorkItem?
@@ -403,6 +407,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     layer = nil
     pageReports = false
     pendingBackKey = nil
+    poppedToWeb = nil
+    backActionKeys = [:]
     tabSwitchAt = nil
     webPush?.cancel()
     webPush = nil

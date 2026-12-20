@@ -191,7 +191,34 @@ extension PhoneStackHost {
         guard let key = menu.layerKey, let bar = bars[key], bar != menu.bar || menu.barIsRoot != root else { continue }
         menu.bar = bar
         menu.barIsRoot = root
-        StackBarBuilder.apply(bar, to: menu, root: root, palette: palette, actions: actions(key))
+        StackBarBuilder.apply(
+          bar, to: menu, root: root, pushedBack: true, palette: palette, actions: actions(key))
+      }
+    }
+    syncBackActions()
+  }
+
+  /// UIKit reads `navigationItem.backAction` from the controller immediately beneath the top screen.
+  /// Bind it only when the screen above is a web screen whose bar declares Back; native screens pop natively.
+  func syncBackActions() {
+    let alive = Set(screens.map(ObjectIdentifier.init))
+    backActionKeys = backActionKeys.filter { alive.contains($0.key) }
+    for index in screens.indices {
+      let screen = screens[index]
+      let screenID = ObjectIdentifier(screen)
+      let next = index + 1 < screens.count ? screens[index + 1] : nil
+      let wanted: String? = (next as? WebScreenController).flatMap { web in
+        web.bar?.leading == "back" ? web.layerKey : nil
+      }
+      guard backActionKeys[screenID] != wanted else { continue }
+      if let key = wanted {
+        backActionKeys[screenID] = key
+        screen.navigationItem.backAction = UIAction { [weak self] _ in
+          self?.actions(key).back()
+        }
+      } else {
+        backActionKeys[screenID] = nil
+        screen.navigationItem.backAction = nil
       }
     }
   }
@@ -225,15 +252,33 @@ extension PhoneStackHost {
     screens = actual
     let top = actual.last
     // A web screen the person returns to keeps its picture until the page has caught up.
-    if let web = top as? WebScreenController, removed.contains(where: { $0 is WebScreenController }) {
+    if let web = top as? WebScreenController,
+      removed.contains(where: { $0 is WebScreenController || $0 is MenuScreenController }) {
       if let key = web.ledgerKey { paintedRoutes.removeAll { $0 == key } }
       web.hold(until: .any)
+      poppedToWeb = web
+    } else {
+      poppedToWeb = nil
     }
     if removed.count == 1, removed[0] is WebScreenController || removed[0] is MenuScreenController {
-      if removed[0] is MenuScreenController, top is HomeScreenController {
-        keeper.call("__nessieNavigate", ["/channels"])
+      if removed[0] is MenuScreenController {
+        if top is HomeScreenController
+          || (top as? ChatScreenController)?.homeOwned == true
+          || (top as? InboxScreenController)?.homeOwned == true {
+          keeper.call("__nessieNavigate", ["/channels"])
+        } else if let address = (top as? WebScreenController)?.address
+          ?? (top as? ChatScreenController)?.path
+          ?? (top as? InboxScreenController)?.path
+          ?? (top as? MenuScreenController)?.address {
+          keeper.call("__nessieNavigate", [address])
+        } else {
+          keeper.call("__nessieNativeBack", [])
+        }
       } else {
-        if let web = removed[0] as? WebScreenController { pendingBackKey = web.ledgerKey }
+        if let web = removed[0] as? WebScreenController,
+          web.ledgerKey != (top as? WebScreenController)?.ledgerKey {
+          pendingBackKey = web.ledgerKey
+        }
         keeper.call("__nessieNativeBack", [])
       }
     } else if removed.count == 1, let chat = removed[0] as? ChatScreenController, let key = chat.ledgerKey {
@@ -273,6 +318,11 @@ extension PhoneStackHost {
 
   func tab(reselect: Bool) {
     guard reselect else {
+      webPush?.cancel()
+      webPush = nil
+      for waiter in barWaiters.values { waiter.cancel() }
+      barWaiters = [:]
+      poppedToWeb = nil
       tabSwitchAt = Date()
       return
     }

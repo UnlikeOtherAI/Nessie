@@ -18,6 +18,7 @@ extension PhoneStackHost {
     keeper.call("__nessieStackCommit", [id])
     layer = to
     if forward {
+      poppedToWeb = nil
       if let top, top.layerKey == nil || arrived {
         // The screen its route pushed a moment ago, or one the person already stands on.
         top.layerKey = to
@@ -29,17 +30,26 @@ extension PhoneStackHost {
     } else if let index = screens.lastIndex(where: { ($0 as? WebScreenController)?.layerKey == to }),
       let target = screens[index] as? WebScreenController {
       // Back to a screen this stack still holds, with the picture it kept.
+      poppedToWeb = nil
       target.hold(until: .change(id))
       show(Array(screens[...index]), animated: true)
       settlePainted(target)
+    } else if let top, poppedToWeb === top {
+      // UIKit just interactively popped onto this web screen; adopt its layer without a second pop.
+      poppedToWeb = nil
+      top.layerKey = to
+      top.hold(until: .change(id))
+      settlePainted(top)
     } else if let top, route?.kind == "web" {
       // Back to a layer this stack never showed: the page landed above it. It goes beneath, then the pop.
+      poppedToWeb = nil
       let target = webScreen(layer: to, title: bars[to]?.title)
       target.hold(until: .change(id))
       popOnto(Array(screens.dropLast()) + [target], from: top)
       settlePainted(target)
     } else if let menu = screens.last as? MenuScreenController {
       // Back onto a section's list, which its route already returned to.
+      poppedToWeb = nil
       menu.layerKey = to
     }
     refreshBars()
@@ -54,7 +64,7 @@ extension PhoneStackHost {
       if let route { whenBarKnown(key) { [weak self] in self?.pushWeb(layer: key, wait: .route(route.key)) } }
       return
     }
-    guard barWaiters.isEmpty else { return }
+    guard barWaiters[key] == nil else { return }
     if let web = screens.last as? WebScreenController, let route, route.kind == "web" {
       if web.layerKey != key {
         web.layerKey = key
@@ -87,10 +97,14 @@ extension PhoneStackHost {
 
   /// A bar's title and controls are part of the screen: wait a moment for them before the push.
   func whenBarKnown(_ key: String, _ run: @escaping () -> Void) {
+    for waiter in barWaiters.values { waiter.cancel() }
+    barWaiters = [:]
     if bars[key] != nil { run(); return }
-    barWaiters[key]?.cancel()
+    let routeKey = route?.key
     let work = DispatchWorkItem { [weak self] in
-      self?.barWaiters[key] = nil
+      guard let self else { return }
+      self.barWaiters[key] = nil
+      guard self.layer == key, self.route?.key == routeKey else { return }
       run()
     }
     barWaiters[key] = work
@@ -198,8 +212,9 @@ extension PhoneStackHost {
         source.ledgerKey != route.key && source.api.drafts.scope == api.drafts.scope
           && ConversationRules.pushesThread(from: source.path, to: route.address)
       } ?? false
-      if let top = screens.last as? WebScreenController, top.ledgerKey == route.key,
-        samePage(top.address, route.address) {
+      if let top = screens.last as? WebScreenController,
+        samePage(top.address, route.address),
+        top.ledgerKey == route.key || (route.parent.map { !samePage(top.address, $0) } ?? true) {
         // The same conversation, handed from the page to the app: it changes in place.
         show(Array(screens.dropLast()) + [chat], animated: false, fade: true)
       } else if (floor && !pushesThread && !hostedThreadPush) || screens.isEmpty {
@@ -293,10 +308,12 @@ extension PhoneStackHost {
       MailComposeSheetPresenter.present(api: homeAPI, target: target, palette: palette, from: container)
       return
     }
+    let nativeDestination = ChatPath.canOpenFromChannels(path)
+      || ClientsRoute(path: path) != nil || DevRoute(path: path) != nil
     if pad != nil {
       home.store.selectedPath = path
       home.store.visited(path)
-      let eventID = ChatPath.canOpenFromChannels(path) ? "navigate" : "present-web"
+      let eventID = nativeDestination ? "navigate" : "present-web"
       send(homeAPI.owner, eventID, path, nil)
       return
     }
@@ -308,7 +325,7 @@ extension PhoneStackHost {
       return
     }
     guard ChatPath.canOpenFromChannels(path) else {
-      send(homeAPI.owner, "present-web", path, nil)
+      send(homeAPI.owner, nativeDestination ? "navigate" : "present-web", path, nil)
       return
     }
     if let index = screens.lastIndex(where: {

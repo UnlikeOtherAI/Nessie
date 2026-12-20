@@ -289,7 +289,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         } else if (cleanPath === '/channels/new') void open(info.value, { replace: true })
         else {
           close?.()
-          void open(info.value, isRoute ? { state: { interfaceChatOriginKey: routeKey } } : undefined)
+          const originKey = isRoute ? routeKey : home ? locationKey : null
+          void open(info.value, originKey ? { state: { interfaceChatOriginKey: originKey } } : undefined)
         }
       }
     }
