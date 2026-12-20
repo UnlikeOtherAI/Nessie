@@ -62,3 +62,37 @@ test('identically named object types retain their object identities and report e
   assert.deepEqual(choices.map(choice => choice.targetObjectId), ['notes', 'tasks'])
   assert.deepEqual(choices.map(choice => choice.objectLabel), ['Records', 'Records'])
 })
+
+test('business people tab includes direct person works_at links even without affiliation mapping', () => {
+  const worksAt: CrmRelationIdentity = {
+    id: 'rel-works-at', key: 'person_works_at', label: 'works at', inverseLabel: 'employs',
+    fromObjectId: 'person', toObjectId: 'business', cardinality: 'many_to_one',
+  }
+  const affiliation: CrmRelationIdentity = {
+    id: 'rel-affiliation', key: 'nessie_affiliation_business', label: 'business',
+    fromObjectId: 'affiliation', toObjectId: 'business', cardinality: 'many_to_one',
+  }
+  const data = {
+    relations: [affiliation, worksAt],
+    objects: [
+      { id: 'business', key: 'company', label: 'Businesses', nameField: 'name' },
+      { id: 'person', key: 'person', label: 'People', nameField: 'name' },
+      { id: 'affiliation', key: 'nessie_affiliation', label: 'Affiliations', nameField: 'name' },
+    ],
+    mapping: null,
+  } as unknown as CrmCatalog
+
+  const unmapped = relationshipChoices(data, schema, ['affiliation_business'], ['person'])
+  assert.deepEqual(unmapped.map(choice => [choice.value, choice.targetObjectId, choice.objectLabel]), [
+    ['rel-works-at:to', 'person', 'People'],
+  ])
+
+  data.mapping = {
+    version: 1,
+    objects: { business: 'business', person: 'person', affiliation: 'affiliation' },
+    relations: { affiliation_business: ['rel-affiliation'] },
+    presentations: [],
+  }
+  const mapped = relationshipChoices(data, schema, ['affiliation_business'], ['person'])
+  assert.deepEqual(mapped.map(choice => choice.value), ['rel-works-at:to', 'rel-affiliation:to'])
+})

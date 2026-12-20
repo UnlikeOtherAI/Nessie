@@ -58,7 +58,11 @@ export const SettingsProfilePage = () => {
     || providersQuery.isError
 
   if (!me) {
-    return null
+    return (
+      <SettingsPanel eyebrow={t('security.yourSettings')} pending title={t('profile.title')}>
+        {null}
+      </SettingsPanel>
+    )
   }
 
   const organizationName = organization?.name ?? me.context.organizationId

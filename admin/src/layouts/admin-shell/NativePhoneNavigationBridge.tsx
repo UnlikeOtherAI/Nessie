@@ -16,6 +16,7 @@ import {
   applyScreen,
   describeScreen,
   sameScreen,
+  screenDocumentTitle,
   useScreenTitle,
   type ScreenMessage,
 } from '../../navigation/screen'
@@ -98,6 +99,10 @@ export const NativePhoneNavigationBridge = () => {
       ? (payload) => (window as NativePhoneWindow).ReactNativeWebView?.postMessage(payload)
       : null)
   }, [nativeScreen])
+  useEffect(() => {
+    const expected = screenDocumentTitle(nativeScreen.title)
+    if (document.title !== expected) document.title = expected
+  }, [nativeScreen.title])
 
   // `nessie:screen-bar` — what the native navigation bar shows for the layer
   // the reader is standing on. Keyed by layer rather than pathname because a

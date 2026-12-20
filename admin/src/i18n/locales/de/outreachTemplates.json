@@ -1,6 +1,16 @@
 {
   "actions": {
-    "cancel": "Abbrechen"
+    "archive": "Archivieren",
+    "cancel": "Abbrechen",
+    "more": "Mehr",
+    "restore": "Wiederherstellen"
+  },
+  "archive": {
+    "archivedNotice": "Diese Vorlage ist archiviert. Stellen Sie sie wieder her, um den Text zu ändern oder sie in einer Aussendung zu verwenden.",
+    "body": "Diese Vorlage wird aus der Liste Ihres Teams entfernt. Bereits gestartete Aussendungen behalten ihre Nachrichten.",
+    "failed": "Die Vorlage konnte nicht archiviert werden.",
+    "restoreFailed": "Die Vorlage konnte nicht wiederhergestellt werden.",
+    "title": "„{{name}}“ archivieren?"
   },
   "channels": {
     "sms": "SMS",

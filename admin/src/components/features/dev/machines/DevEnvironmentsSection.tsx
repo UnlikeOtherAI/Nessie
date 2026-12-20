@@ -9,6 +9,7 @@ import { Pill, type PillTone } from '../../../primitives/Pill'
 import { DataTable } from '../../../shared/DataTable'
 import { Section } from '../../../shared/PageBody'
 import { QueryState } from '../../../shared/QueryState'
+import { labelUnregisteredDevEnvironments } from './unregistered-environments'
 
 const STATE_TONE: Record<DevEnvironment['state'], PillTone> = {
   connected: 'success', unreachable: 'warning', signed_out: 'danger',
@@ -49,9 +50,10 @@ export const DevEnvironmentsSection = ({ machines }: { machines: DevMachine[] })
       <QueryState errorLabel={t('t3.loadError')} loadingLabel={t('t3.loading')} query={environments}>
         {() => {
           const { environments: rows, unregistered } = environments.data!
+          const pending = labelUnregisteredDevEnvironments(unregistered)
           return (
             <div className="grid min-w-0 gap-4">
-              {unregistered.map(app => (
+              {pending.map(app => (
                 <div className="flex flex-wrap items-center justify-between gap-3 text-sm" key={app.instanceId}>
                   <span>{t('t3.unregistered', { name: app.label })}</span>
                   <button className="admin-button admin-button-secondary min-h-11" disabled={add.isPending} type="button"

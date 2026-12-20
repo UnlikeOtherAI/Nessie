@@ -14,17 +14,29 @@ export const relationshipChoices = (
   catalog: CrmCatalog,
   schema: CrmObject,
   roles?: ClientRelationRole[],
-): RelationshipChoice[] => catalog.relations
-  .filter(relation => !roles || roles.some(role => catalog.mapping?.relations[role]?.includes(relation.id)))
-  .flatMap(relation => (['from', 'to'] as const).flatMap(direction => {
+  targetObjectIds?: string[],
+): RelationshipChoice[] => {
+  const targets = targetObjectIds?.filter(Boolean) ?? []
+  const matches = catalog.relations.flatMap(relation => (['from', 'to'] as const).flatMap(direction => {
     const current = direction === 'from' ? relation.fromObjectId : relation.toObjectId
     if (current !== null && current !== schema.objectId) return []
     const targetObjectId = direction === 'from' ? relation.toObjectId : relation.fromObjectId
-    return [{ relation, direction, value: `${relation.id}:${direction}`, targetObjectId,
-      objectLabel: catalog.objects.find(object => object.id === targetObjectId)?.label ?? null,
-      fieldLabel: schema.fields.find(field => field.relationId === relation.id
-        || field.relationIds?.includes(relation.id))?.label }]
+    const matchesRole = !roles || roles.some(role => catalog.mapping?.relations[role]?.includes(relation.id))
+    const matchesTarget = targetObjectId !== null && targets.includes(targetObjectId)
+    if (!matchesRole && !matchesTarget) return []
+    return [{
+      choice: {
+        relation, direction, value: `${relation.id}:${direction}`, targetObjectId,
+        objectLabel: catalog.objects.find(object => object.id === targetObjectId)?.label ?? null,
+        fieldLabel: schema.fields.find(field => field.relationId === relation.id
+          || field.relationIds?.includes(relation.id))?.label,
+      },
+      directTarget: matchesTarget,
+    }]
   }))
+  if (targets.length) matches.sort((left, right) => Number(right.directTarget) - Number(left.directTarget))
+  return matches.map(entry => entry.choice)
+}
 
 /** Always retain the provider's named direction, including self and polymorphic relationships. */
 export const relationshipPath = (choice: RelationshipChoice, current: string, other: string) => ({

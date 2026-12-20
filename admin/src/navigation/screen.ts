@@ -79,7 +79,9 @@ export const applyScreen = (
   post?.(JSON.stringify({ ...screen, type: SCREEN_MESSAGE_TYPE }))
 }
 
-const titles = new Map<string, string>()
+type TitleEntry = { count: number; title: string }
+
+const titles = new Map<string, TitleEntry[]>()
 const listeners = new Set<() => void>()
 let revision = 0
 
@@ -88,25 +90,48 @@ const notify = (): void => {
   for (const listener of listeners) listener()
 }
 
+const topTitle = (entries: TitleEntry[] | undefined): string =>
+  entries && entries.length > 0 ? entries[entries.length - 1]!.title : ''
+
 export const publishScreenTitle = (pathname: string, title: string): void => {
   const key = normalizeNavigationPathname(pathname)
-  if (titles.get(key) === title) return
-  titles.set(key, title)
+  const entries = titles.get(key)
+  if (entries && entries.length > 0 && entries[entries.length - 1]!.title === title) {
+    entries[entries.length - 1]!.count += 1
+    return
+  }
+  titles.set(key, entries ? [...entries, { count: 1, title }] : [{ count: 1, title }])
   notify()
 }
 
-// Only the publisher that still owns the entry retires it: two headers can
+// Only the publisher that still owns an entry retires it: two headers can
 // briefly overlap on one path while a screen re-renders, and the leaving one
-// must not delete the arriving one's title.
+// must not delete the arriving one's title even when both publish the same text.
 export const retireScreenTitle = (pathname: string, title: string): void => {
   const key = normalizeNavigationPathname(pathname)
-  if (titles.get(key) !== title) return
-  titles.delete(key)
-  notify()
+  const entries = titles.get(key)
+  if (!entries || entries.length === 0) return
+  let index = -1
+  for (let i = entries.length - 1; i >= 0; i -= 1) {
+    if (entries[i]!.title === title) {
+      index = i
+      break
+    }
+  }
+  if (index === -1) return
+  const before = topTitle(entries)
+  if (entries[index]!.count > 1) {
+    entries[index]!.count -= 1
+    return
+  }
+  const next = entries.filter((_, i) => i !== index)
+  if (next.length === 0) titles.delete(key)
+  else titles.set(key, next)
+  if (topTitle(next) !== before) notify()
 }
 
 export const screenTitleFor = (pathname: string): string =>
-  titles.get(normalizeNavigationPathname(pathname)) ?? ''
+  topTitle(titles.get(normalizeNavigationPathname(pathname)))
 
 const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener)

@@ -19,6 +19,7 @@ import {
   describeScreen,
   publishScreenTitle,
   resetScreenTitles,
+  retireScreenTitle,
   sameScreen,
   screenDocumentTitle,
   screenTitleFor,
@@ -390,4 +391,21 @@ test('ScreenHeader composes the measured partition rather than forking it', () =
   // The measurement itself stays in ResponsivePageHeader.
   assert.doesNotMatch(header, /getBoundingClientRect/)
   assert.doesNotMatch(header, /ResizeObserver/)
+})
+
+test('overlapping headers publishing the same title retain it until the last publisher retires', () => {
+  resetScreenTitles()
+  publishScreenTitle('/admin/personal/profile', 'Profile')
+  publishScreenTitle('/admin/personal/profile', 'Profile')
+  retireScreenTitle('/admin/personal/profile', 'Profile')
+  assert.equal(screenTitleFor('/admin/personal/profile'), 'Profile')
+  assert.equal(screenDocumentTitle(screenTitleFor('/admin/personal/profile')), 'Profile · Nessie')
+  retireScreenTitle('/admin/personal/profile', 'Profile')
+  assert.equal(screenTitleFor('/admin/personal/profile'), '')
+
+  const profilePage = readSource('../src/pages/settings/SettingsProfilePage.tsx')
+  assert.match(profilePage, /title=\{t\('profile\.title'\)\}/)
+  assert.doesNotMatch(profilePage, /if \(!me\)\s*\{\s*return null\s*\}/)
+  const bridge = readSource('../src/layouts/admin-shell/NativePhoneNavigationBridge.tsx')
+  assert.match(bridge, /screenDocumentTitle\(nativeScreen\.title\)/)
 })
