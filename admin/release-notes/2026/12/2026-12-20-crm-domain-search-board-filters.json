@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Fix CRM validation recovery, board filter popovers, search dropdown cleanup, and team-prefixed links",
+  "changes": [
+    "Validate business website domains before submitting, release deterministic 400/422 CRM create rejections without locking the form in retry mode, show accurate validation copy instead of a permissions error, and add an accessible label and id to multi-value CRM inputs.",
+    "Ensure sibling popovers on the same layer (such as All types and All assignees on project boards) mutually dismiss so only one stays open at a time, without stealing focus back to a closed header menu.",
+    "Unmount the global search mode toggle on result navigation, Escape, route change, or blur so its dropdown never lingers in the DOM, and reject stale search responses whose query or mode does not match the active query.",
+    "Prefix in-app anchor links in page headers and feature cards with the active team path so middle-click and Open in New Tab stay inside the selected team."
+  ]
+}

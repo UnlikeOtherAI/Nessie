@@ -91,11 +91,17 @@ const SEARCH_RESPONSE = {
   next: null,
 }
 
-const client = {
-  get: async (path: string) => path.startsWith('/api/v1/messaging/search') ? SEARCH_RESPONSE : [],
+const defaultClient = {
+  get: async (path: string) => {
+    if (!path.startsWith('/api/v1/messaging/search')) return []
+    const url = new URL(path, 'http://localhost:5455')
+    const query = url.searchParams.get('query') ?? ''
+    if (query === 'topic') return SEARCH_RESPONSE
+    return { query, mode: url.searchParams.get('mode') === 'hybrid' ? 'hybrid' : 'lexical', hits: [], coverage: [], next: null }
+  },
 } as never
 
-const mount = async () => {
+const mount = async (customClient: typeof defaultClient = defaultClient) => {
   const container = dom.window.document.createElement('div')
   dom.window.document.body.appendChild(container)
   const root = createRoot(container)
@@ -112,7 +118,7 @@ const mount = async () => {
     root.render(
       h(QueryClientProvider, { client: queryClient },
         h(AuthSessionProvider, null,
-          h(ApiClientProvider, { client },
+          h(ApiClientProvider, { client: customClient },
             h(MemoryRouter, { initialEntries: ['/channels'] },
               h(LocalBackProvider, null, h(Fragment, null, h(Probe), h(TopBarSearch))))))),
     )
@@ -217,6 +223,7 @@ test('the keyboard cursor walks the list and Enter opens the hit', async (t) => 
     await search.until(() => search.location() === '/projects/project-1', 'Enter opens the hit')
     assert.equal(search.input.value, '', 'opening a hit clears the field')
     assert.equal(search.listed(), false)
+    assert.equal(search.toggle()?.childElementCount, 0, 'mode toggle unmounts after navigating to a hit')
   } finally {
     await search.unmount()
   }
@@ -234,6 +241,33 @@ test('Escape closes the list and clears the field', async (t) => {
     assert.equal(search.listed(), false)
     assert.equal(search.input.getAttribute('aria-expanded'), 'false')
     assert.equal(search.toggle()?.className, 'admin-topbar-search-toggle')
+    assert.equal(search.toggle()?.childElementCount, 0, 'mode toggle unmounts when closed')
+  } finally {
+    await search.unmount()
+  }
+})
+
+test('a subsequent unmatched query never displays stale results from a previous query', async (t) => {
+  t.after(installTestGlobals(domGlobals))
+  const mismatchedClient = {
+    get: async (path: string) => {
+      if (!path.startsWith('/api/v1/messaging/search')) return []
+      const url = new URL(path, 'http://localhost:5455')
+      const query = url.searchParams.get('query') ?? ''
+      if (query === 'topic') return SEARCH_RESPONSE
+      // Even if a stale response echoed the prior query, mismatched query hits are rejected.
+      return { ...SEARCH_RESPONSE, query: 'topic' }
+    },
+  } as never
+  const search = await mount(mismatchedClient)
+  try {
+    await search.reach('topic')
+    await search.until(() => search.options().length === 1, 'initial query hit is shown')
+
+    await search.reach('zzz-no-matches-xyz')
+    assert.equal(search.options().length, 0, 'prior hits clear immediately while debouncing a new query')
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 350)) })
+    assert.equal(search.options().length, 0, 'mismatched query response never bleeds into new query')
   } finally {
     await search.unmount()
   }

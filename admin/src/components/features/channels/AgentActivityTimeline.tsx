@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IntegrationUiCard, IntegrationUiCardStatus } from '@nessie/schemas'
+import { appDocumentPath } from '../../../lib/team-path'
 
 // The trust-building "what it did" view for an external-agent assistant turn.
 // Activities (narrated reasoning steps) arrive as `role: 'activity'` UI cards on
@@ -79,7 +80,7 @@ const ActivityStep = ({ activity }: { activity: IntegrationUiCard }) => {
           {links.map((link) => (
             <a
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent)] hover:underline"
-              href={link.href}
+              href={link.href ? appDocumentPath(link.href) : undefined}
               key={`${link.label}:${link.href}`}
               rel="noreferrer"
               target={link.href?.startsWith('http') ? '_blank' : undefined}

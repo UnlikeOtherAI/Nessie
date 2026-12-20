@@ -1,5 +1,6 @@
 import type { ScreenBarItem } from '@nessie/screen-bar'
 import { Icon } from '../primitives/icons'
+import { appDocumentPath } from '../../lib/team-path'
 import type { ScreenBarHandlers } from '../../navigation/screen-bar'
 import type { HeaderPresentation, HeaderRenderItem } from './page-header-render-types'
 import { FocusModeButton } from './FocusModeButton'
@@ -179,7 +180,7 @@ export const ResponsivePageHeader = ({
           aria-label={action.accessibilityLabel ?? (action.compact ? action.label : undefined)}
           className={actionClassName(action, false)}
           data-page-header-action={action.id}
-          href={action.href}
+          href={appDocumentPath(action.href)}
           rel={action.external ? 'noopener' : undefined}
           style={actionStyle(action)}
           target={action.external ? '_blank' : undefined}
@@ -291,7 +292,7 @@ export const ResponsivePageHeader = ({
                 anchorRef={anchorRefFor(action.id)}
                 id={`${menuIdPrefix}-${action.id}`}
                 label={action.label}
-                onClose={() => closeMenu()}
+                onClose={() => closeMenu(false)}
                 open={openMenu === action.id}
                 placement="top-end"
                 actions={[action]}
@@ -317,7 +318,7 @@ export const ResponsivePageHeader = ({
               anchorRef={anchorRefFor(MORE_ACTION_ID)}
               id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
               label={t('header.moreActions')}
-              onClose={() => closeMenu()}
+              onClose={() => closeMenu(false)}
               open={openMenu === MORE_ACTION_ID}
               placement="top-end"
               actions={overflowActions}
@@ -415,7 +416,7 @@ export const ResponsivePageHeader = ({
                     anchorRef={anchorRefFor(action.id)}
                     id={`${menuIdPrefix}-${action.id}`}
                     label={action.label}
-                    onClose={() => closeMenu()}
+                    onClose={() => closeMenu(false)}
                     open={openMenu === action.id}
                     placement="bottom-end"
                     actions={[action]}
@@ -443,7 +444,7 @@ export const ResponsivePageHeader = ({
                   anchorRef={anchorRefFor(MORE_ACTION_ID)}
                   id={`${menuIdPrefix}-${MORE_ACTION_ID}`}
                   label={t('header.moreActions')}
-                  onClose={() => closeMenu()}
+                  onClose={() => closeMenu(false)}
                   open={openMenu === MORE_ACTION_ID}
                   placement="bottom-end"
                   actions={overflowActions}

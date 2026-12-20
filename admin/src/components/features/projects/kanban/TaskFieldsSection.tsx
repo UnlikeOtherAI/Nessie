@@ -1,5 +1,6 @@
 import type { TaskFieldDefinitionRecord } from '../../../../facades/task-fields/hooks'
 import { useTranslation } from 'react-i18next'
+import { appDocumentPath } from '../../../../lib/team-path'
 import { FormField } from '../../../shared/FormField'
 import { TaskFieldControl } from './TaskFieldControl'
 
@@ -45,7 +46,7 @@ export const TaskFieldsSection = ({
       {manageHref ? (
         <a
           className="text-xs text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
-          href={manageHref}
+          href={appDocumentPath(manageHref)}
         >
           {t('taskFields.manage')}
         </a>

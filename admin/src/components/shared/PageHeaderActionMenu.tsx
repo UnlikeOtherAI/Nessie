@@ -21,7 +21,12 @@ type Props = {
 export const PageHeaderActionMenu = ({ actions, className, onSelect, onClose, ...props }: Props) => {
   const sidebar = actions.length === 1 && actions[0]?.kind === 'menu' && actions[0].menuStyle === 'sidebar'
   const handleKeys = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Escape') { event.preventDefault(); onClose(); return }
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      props.anchorRef.current?.focus()
+      onClose()
+      return
+    }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const items = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
       '[role^="menuitem"]:not(:disabled):not([aria-disabled="true"])',
