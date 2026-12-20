@@ -10,7 +10,6 @@ import type {
 } from '../lib/api-client'
 import { QueryState } from '../components/shared/QueryState'
 import { useFailedWorkflowRunCount, useInstallWorkflowTemplate, useWorkflowInstallation, useWorkflowTemplate } from '../facades/workflows/hooks'
-import { useAuthSession } from '../providers/AuthSessionProvider'
 import { usePagedList } from '../facades/pagination/usePagedList'
 import { workflowKeys } from '../facades/workflows/keys'
 import { ColumnBrowserColumn } from '../components/shared/column-browser/ColumnBrowserColumn'
@@ -55,10 +54,9 @@ const workflowsPath = (params: URLSearchParams, templateId?: string): string => 
 export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const { t } = useTranslation('workflows')
   const navigate = useOpenRoute()
-  const { me } = useAuthSession()
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const isWorkflowAdmin =
-    isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
+  // The server's rule (`isWorkflowAdmin`): organisation owner or admin, read
+  // from the session's roles — the same answer the designer and Test run use.
+  const isWorkflowAdmin = useIsOrganizationAdmin()
 
   const designerAvailable = useWorkflowDesignerAvailable()
 
@@ -216,10 +214,12 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
   addColumn(
     'workflows',
     <WorkflowsListColumn
+      canAuthor={isWorkflowAdmin}
       designerAvailable={designerAvailable}
       failedRunsCount={(showFailedRuns ? failedRunsList.total : undefined) ?? failureCount.data ?? failedRuns.length}
       filteredTemplates={filteredTemplates}
       key="workflows"
+      onNewWorkflow={openNewWorkflow}
       onImported={(template) =>
         updateParams({ installation: null, run: null, template: template.id })
       }
@@ -355,6 +355,7 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
     <section className="flex h-full w-full min-h-0 flex-col">
       <ScreenHeader
         actions={isWorkflowAdmin && designerAvailable ? [{
+          icon: 'plus',
           id: 'new-workflow',
           label: t('newWorkflow'),
           onSelect: openNewWorkflow,

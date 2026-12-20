@@ -110,6 +110,11 @@ export const extractWorkflowSaveError = (error: unknown, fallback: string): stri
       return error.message.trim()
     }
   }
+  // Saving a template is owner/admin-only on the server (`requireWorkflowAdmin`).
+  // Say what is needed rather than the generic "no permission" line.
+  if (error instanceof ApiClientError && error.status === 403) {
+    return i18n.t('adminAccessRequired', { ns: 'common' })
+  }
   return formErrorMessage(error, fallback)
 }
 

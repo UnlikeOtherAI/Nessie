@@ -12,6 +12,7 @@ import { useLocation } from 'react-router-dom'
 import { WorkflowV2Page } from './workflow-designer/WorkflowV2Page'
 import { WorkflowCanvas } from '../components/features/workflow-designer/WorkflowCanvas'
 import { WorkflowCanvasEmptyState } from '../components/features/workflow-designer/WorkflowCanvasEmptyState'
+import { WorkflowDesignerAccessGate } from '../components/features/workflow-designer/WorkflowDesignerAccessGate'
 import { WorkflowDesignerHeader } from '../components/features/workflow-designer/WorkflowDesignerHeader'
 import { WorkflowNodeInspector } from '../components/features/workflow-designer/WorkflowNodeInspector'
 import { WorkflowStepPalette } from '../components/features/workflow-designer/WorkflowStepPalette'
@@ -66,7 +67,11 @@ const nodeIdUnder = (target: EventTarget | null): string | undefined =>
  */
 export const WorkflowDesignerPage = () => {
   const location = useLocation()
-  return new URLSearchParams(location.search).get('schema') === '2' ? <WorkflowV2Page /> : <SequentialDesigner />
+  // The v2 editor reads its own capability from the workflow service; the
+  // sequential designer is gated on the session's owner/admin access.
+  return new URLSearchParams(location.search).get('schema') === '2'
+    ? <WorkflowV2Page />
+    : <WorkflowDesignerAccessGate><SequentialDesigner /></WorkflowDesignerAccessGate>
 }
 
 const SequentialDesigner = () => {

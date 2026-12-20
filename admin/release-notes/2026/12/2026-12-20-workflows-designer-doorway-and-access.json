@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Workflows: a clear way into the designer, and no editing without access",
+  "changes": [
+    "An empty Workflows list now has a New workflow button that opens the designer, beside the one in the header.",
+    "People who are not an organisation owner or admin no longer see a Workflows list that says to build one in the designer, nor the Import and search controls. The list says that owner or admin access is needed; failed runs stay available.",
+    "Opening the workflow designer without owner or admin access now shows that access is needed, with Back, instead of an editable canvas that could never be saved.",
+    "If saving a workflow is refused for lack of access, the designer says that owner or admin access is required instead of a generic error and a repeated pop-up."
+  ]
+}
