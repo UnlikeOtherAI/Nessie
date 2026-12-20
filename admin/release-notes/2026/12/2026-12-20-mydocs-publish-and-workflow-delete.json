@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Personal document publishing for non-owners and draft workflow deletion",
+  "changes": [
+    "Allow members and team admins to publish documents in their own My Documents space while keeping explicit deny rules and shared project publication policies intact.",
+    "Add draft workflow deletion in Automations with confirmation and server-side protection against deleting workflows that have installations.",
+    "Stop recording bogus workflow.template.updated audit entries when viewing a workflow template."
+  ]
+}

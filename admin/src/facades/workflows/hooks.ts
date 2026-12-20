@@ -67,6 +67,16 @@ export const useUpdateWorkflowTemplate = () =>
     invalidate: (workflow) => [workflowKeys.templates, workflowKeys.template(workflow.id)],
   })
 
+export const useDeleteWorkflowTemplate = () =>
+  useApiMutation({
+    mutationFn: (api, workflowTemplateId: string) =>
+      api.delete<void>(`/api/v1/workflows/${workflowTemplateId}`),
+    invalidate: (_data, workflowTemplateId) => [
+      workflowKeys.templates,
+      workflowKeys.template(workflowTemplateId),
+    ],
+  })
+
 export const useWorkflowInstallations = (enabled = true, channelId?: string) =>
   useApiQuery<WorkflowInstallationRecord[]>({
     enabled,

@@ -13,6 +13,7 @@ type WorkflowAuditAction =
   | 'workflow.step_run.unblocked'
   | 'workflow.template.created'
   | 'workflow.template.updated'
+  | 'workflow.template.deleted'
   | 'workflow.trigger.created'
 
 /** A workflow mutation is auditable no matter whether it began in Admin or chat. */

@@ -41,7 +41,7 @@ export const reconcileAgentCoreForPerson = async (
         } : undefined,
         assertPublicationAllowed: async (tx, projectId, current) => {
           const policy = await documentPublicationPolicy(tx, current,
-            { id: body.pageId, projectId }, { ownerAgentId: agentId })
+            { id: body.pageId, projectId }, { ownerAgentId: agentId, userId: null })
           // Field authority already permits publishing an About edit. Only an
           // explicit policy restriction can override that authority here.
           if (!policy.allowed && policy.reasonCode !== 'NO_MATCHING_ALLOW') {
