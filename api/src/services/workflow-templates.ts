@@ -73,6 +73,56 @@ export const getWorkflowTemplate = async (
   return template ? mapWorkflowTemplate(template) : null
 }
 
+export class WorkflowTemplateInUseError extends Error {
+  constructor(readonly installationCount: number) {
+    super('Workflow template cannot be deleted while it has installations')
+    this.name = 'WorkflowTemplateInUseError'
+  }
+}
+
+export const deleteWorkflowTemplate = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  workflowTemplateId: string,
+): Promise<{ id: string; name: string; version: number } | null> =>
+  prisma.$transaction(async (tx) => {
+    const template = await tx.workflowTemplate.findFirst({
+      where: {
+        id: workflowTemplateId,
+        organizationId,
+      },
+      select: {
+        id: true,
+        name: true,
+        version: true,
+      },
+    })
+    if (!template) {
+      return null
+    }
+
+    // Delete only while zero installations reference this template, so a
+    // concurrent install cannot be cascade-deleted beneath this check.
+    const deleted = await tx.workflowTemplate.deleteMany({
+      where: {
+        id: template.id,
+        organizationId,
+        installations: { none: {} },
+      },
+    })
+    if (deleted.count === 0) {
+      const installationCount = await tx.workflowInstallation.count({
+        where: { workflowTemplateId: template.id },
+      })
+      if (installationCount > 0) {
+        throw new WorkflowTemplateInUseError(installationCount)
+      }
+      return null
+    }
+
+    return template
+  })
+
 export { WorkflowTemplateVersionConflictError }
 
 export const updateWorkflowTemplate = async (

@@ -19,13 +19,19 @@ export const canViewerReachProject = (viewer: SpaceViewer, projectId: string): b
 /** Publication policy follows the reviewed page and its notebook, including agent-scoped denies. */
 export const documentPublicationPolicy = async (
   prisma: Prisma.TransactionClient, actor: AuthorizedActionContext,
-  page: Pick<KnowledgePageRecord, 'id' | 'projectId'>, space: Pick<KnowledgeSpaceRecord, 'ownerAgentId'>,
+  page: Pick<KnowledgePageRecord, 'id' | 'projectId'>, space: Pick<KnowledgeSpaceRecord, 'ownerAgentId' | 'userId'>,
 ): Promise<PolicyDecision> => {
   const target = { ...actor, tenant: { ...actor.tenant, projectId: parseProjectId(page.projectId) },
     actionContext: { ...actor.actionContext,
       agentId: space.ownerAgentId ? parseAgentId(space.ownerAgentId) : undefined } }
   const decision = await checkPolicy(prisma, target, 'knowledge_page', 'approve')
-  if (decision.reasonCode !== 'NO_MATCHING_ALLOW' || !space.ownerAgentId || actor.actor.actorType !== 'user') return decision
+  if (decision.reasonCode !== 'NO_MATCHING_ALLOW' || actor.actor.actorType !== 'user') return decision
+  if (!space.ownerAgentId) {
+    if (space.userId && space.userId === actor.actor.actorId) {
+      return { allowed: true, policySource: 'personal_document_owner', reasonCode: 'ALLOWED' }
+    }
+    return decision
+  }
   const owner = await prisma.agent.findFirst({
     where: {
       id: space.ownerAgentId, organizationId: actor.tenant.organizationId,
