@@ -151,8 +151,7 @@ export function useAndroidStart(input: {
         const selected = new URLSearchParams(parent?.split('?')[1]).get('list')
         if (removed && selected === removed) history.current.pop()
         open(removed && selected === removed ? '/comms/customers?view=people' : parent ?? '/comms/customers')
-      }
-      else if (event.id === 'back' || event.id === 'close') back()
+      } else if (event.id === 'back' || event.id === 'close') back()
       else if (!['status-ink', 'creation-available', 'membership-changed'].includes(event.id)) {
         hosted(route.address, event)
       }

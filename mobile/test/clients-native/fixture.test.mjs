@@ -42,6 +42,15 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const pdf = await fetch(origin + mail.messages[0].attachments[0].downloadPath, { headers })
   assert.equal(pdf.headers.get('content-type'), 'application/pdf')
   assert.match(await pdf.text(), /\/Count 2/)
+  const [, , word, plain] = mail.messages[0].attachments
+  const doc = await fetch(origin + word.downloadPath, { headers })
+  assert.equal(doc.headers.get('content-type'), word.contentType)
+  assert.equal((await doc.arrayBuffer()).byteLength, word.sizeBytes)
+  assert.match(await (await fetch(origin + plain.downloadPath, { headers })).text(), /colour proof/)
+  const dev = '/api/v1/executors/dev/work'
+  const completed = (await read(dev + '?view=done')).items[0]
+  assert.equal((await read(dev + '/' + completed.taskId)).title, completed.title)
+  assert.notEqual((await read(dev + '?view=open')).items[0].taskId, completed.taskId)
   const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
   assert.equal(week.people.length, 2)
   assert.ok(week.people[1].userId)

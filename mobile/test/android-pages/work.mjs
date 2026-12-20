@@ -25,12 +25,18 @@ function proofFiles() {
   return [
     ['proof.pdf', 'application/pdf', proofPdf()],
     ['print-mark.png', 'image/png', readFileSync(new URL('../../assets/icon.png', import.meta.url))],
+    ['sample.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      readFileSync(new URL('proof.docx', import.meta.url))],
+    ['proof.txt', 'text/plain', Buffer.from('Compare the colour proof with the original.')],
   ]
 }
 
 export function androidWork(form) {
   form.counts = { total: 1, unread: 1 }
   const attachments = proofFiles()
+  const project = { id: randomUUID(), name: 'Studio' }
+  const done = { taskId: randomUUID(), title: 'Approve the colour proof', project, stage: 'done' }
+  const open = { taskId: randomUUID(), title: 'Check the print layout', project, stage: 'running' }
   const formPath = '/api/v1/comms/contact-forms/' + form.id
   const message = { id: randomUUID(), email: 'sofia@studio.invalid', values: {}, readAt: null,
     createdAt: new Date().toISOString() }
@@ -47,11 +53,12 @@ export function androidWork(form) {
       void route.fulfill({ status, json: status === 200 ? { data } : { error: { code: 'NOT_AVAILABLE' } } })
       return true
     }
-    if (pathname === '/api/v1/executors/dev/work') return reply({
-      items: searchParams.get('view') === 'done' ? [] : [
-        { taskId: ids.conversation, title: 'Check the print layout', project: { name: 'Studio' }, stage: 'running' },
-      ],
-    })
+    if (pathname === '/api/v1/tasks/projects' && !post) return reply([project])
+    const dev = '/api/v1/executors/dev/work'
+    if (pathname === dev) return reply({ items: [searchParams.get('view') === 'done' ? done : open] })
+    for (const item of [open, done]) {
+      if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: [] })
+    }
     if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [] })
     if (pathname === '/api/v1/comms/calendars') return reply({ accounts: [], calendars: [] })
     if (pathname === '/api/v1/identity/team/members' && searchParams.get('status') === 'ACTIVE') {
@@ -94,7 +101,7 @@ export function androidWork(form) {
     }
     if (pathname.endsWith('/outbox/items/a0000000-0000-4000-8000-000000000001') &&
         request.method() === 'GET' && ++reads === 2) return reply(null, 503)
-    const match = /\/threads\/thread-1\/messages\/[^/]+\/attachments\/([01])$/.exec(pathname)
+    const match = /\/threads\/thread-1\/messages\/[^/]+\/attachments\/([0-3])$/.exec(pathname)
     if (match) {
       const [, contentType, body] = attachments[Number(match[1])]
       void route.fulfill({ contentType, body })
