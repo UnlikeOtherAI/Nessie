@@ -1,6 +1,7 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
+import { claimError } from '../../lib/claimed-errors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, MutableRefObject, SetStateAction } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -12,7 +13,7 @@ import {
 } from '../../facades/workflows/hooks'
 import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
 import { workflowKeys } from '../../facades/workflows/keys'
-import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
+import { useWorkflowDesignerBack } from '../../components/features/workflow-designer/useWorkflowDesignerBack'
 import {
   CANVAS_NODE_INSERT_OFFSET,
   CANVAS_NODE_INSERT_STEPS,
@@ -32,7 +33,6 @@ import { parseWorkflowTemplate } from '../../lib/workflow-designer/template-pars
 import type {
   WorkflowCanvasNode,
   WorkflowConnection,
-  WorkflowDesignerLocationState,
 } from '../../lib/workflow-designer/types'
 
 type UseWorkflowGraphIoInput = {
@@ -64,7 +64,6 @@ export const useWorkflowGraphIo = ({
 }: UseWorkflowGraphIoInput) => {
   const contentContext = useRef(readTeamContentContext()).current
   const navigate = useOpenRoute()
-  const navigation = usePhoneNavigation()
   const queryClient = useQueryClient()
   const location = useLocation()
   const { workflowTemplateId: routeWorkflowTemplateId } = useParams<{ workflowTemplateId?: string }>()
@@ -109,44 +108,7 @@ export const useWorkflowGraphIo = ({
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
 
-  const workflowDesignerLocationState = useMemo<WorkflowDesignerLocationState>(() => {
-    const state = location.state
-
-    if (!state || typeof state !== 'object') {
-      return {}
-    }
-
-    const candidateState = state as WorkflowDesignerLocationState
-    return {
-      returnTo:
-        typeof candidateState.returnTo === 'string'
-          ? candidateState.returnTo
-          : undefined,
-      returnToState: candidateState.returnToState,
-    }
-  }, [location.state])
-
-  // The shared smart Back: an explicit return address wins, else a real
-  // previous entry is popped, else the list replaces the cold deep link.
-  const handleBack = useCallback(() => {
-    if (navigation) {
-      navigation.back({
-        returnTo: workflowDesignerLocationState.returnTo,
-        returnToState: workflowDesignerLocationState.returnToState,
-        fallback: '/admin/automations?tab=workflows',
-      })
-      return
-    }
-    void navigate(workflowDesignerLocationState.returnTo ?? '/admin/automations?tab=workflows', {
-      replace: true,
-      state: workflowDesignerLocationState.returnToState,
-    })
-  }, [
-    navigate,
-    navigation,
-    workflowDesignerLocationState.returnTo,
-    workflowDesignerLocationState.returnToState,
-  ])
+  const handleBack = useWorkflowDesignerBack()
 
   const workflowSignature = useMemo(
     () =>
@@ -315,6 +277,8 @@ export const useWorkflowGraphIo = ({
         // in the designer's alert banner instead of dying as an unhandled rejection.
         lastFailedSignatureRef.current = workflowSignature
         setSaveError(extractWorkflowSaveError(error, i18n.t('saveError', { ns: 'workflows' })))
+        // The banner owns this failure; the app-wide toast would repeat it.
+        claimError(error)
         throw error
       }
 

@@ -110,6 +110,12 @@ export const extractWorkflowSaveError = (error: unknown, fallback: string): stri
       return error.message.trim()
     }
   }
+  // Saving a template is owner/admin-only on the server (`requireWorkflowAdmin`),
+  // which answers 403 FORBIDDEN. Say what is needed rather than the generic "no
+  // permission" line. Another 403 (revoked access, a policy) keeps its own message.
+  if (error instanceof ApiClientError && error.status === 403 && error.code === 'FORBIDDEN') {
+    return i18n.t('adminAccessRequired', { ns: 'common' })
+  }
   return formErrorMessage(error, fallback)
 }
 
