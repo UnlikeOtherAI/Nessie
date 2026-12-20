@@ -91,6 +91,27 @@ test('caches a cold-start push path before the WebView application mounts', () =
   assert.equal(events.at(-1)?.detail, '/channels/channel-a/threads/thread-a/replies/root-a')
 })
 
+test('advertises scoped Android calling only when the module is available', () => {
+  for (const available of [true, false]) {
+    const { window } = runShellScript(nativeShellInfoScript({
+      appIcon: null,
+      bottomInset: 0,
+      clientId: 'client-id',
+      formFactor: 'phone',
+      pendingPushPath: null,
+      platform: 'android',
+      voiceCall: available,
+      connectorAuthorizationAcknowledgement: false,
+      fileExport: false,
+      authCallbackUrl: 'nessie://auth/callback',
+      app: 'nessie',
+    }))
+    assert.partialDeepStrictEqual(window.__nessieNativeShell, {
+      platform: 'android', scopedVoiceCall: available, voiceCall: false,
+    })
+  }
+})
+
 test('publishes the large-phone landscape form factor after rotation', () => {
   const { events, window } = runShellScript(nativeShellInfoScript({
     appIcon: null,

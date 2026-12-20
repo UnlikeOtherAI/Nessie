@@ -16,6 +16,7 @@ import {
   endNativeCall,
   handOffCallToNative,
   isNativeVoiceCallShell,
+  nativeVoiceCallPlatform,
   setNativeCallMuted,
   useNativeVoiceCallState,
 } from './native-voice-call'
@@ -166,7 +167,9 @@ export const usePersonalAssistantCall = () => {
     setHandOffError(null)
     let faultCode = 'native_voice_provisioning'
     try {
-      const installationId = await api.ensureNativeInstallation('ios', 'iPhone')
+      const platform = nativeVoiceCallPlatform()
+      if (!platform) throw new Error('The native voice bridge is unavailable.')
+      const installationId = await api.ensureNativeInstallation(platform, platform === 'android' ? 'Android' : 'iPhone')
       assertCurrentTeamContent(context)
       const token = await api.mintDeviceToken(installationId)
       faultCode = 'native_voice_bridge_handoff'

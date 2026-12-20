@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import {
   AppState,
   Linking,
+  PermissionsAndroid,
   Platform,
   Share,
   View,
@@ -601,9 +602,15 @@ const Shell = (): React.JSX.Element => {
     if (typeof msg?.type === 'string' && msg.type.startsWith('nessie:voice-call-')) {
       if (!isNativeFileExportSource(event.nativeEvent.url, ADMIN_URL)) return
       if (msg.type === 'nessie:voice-call-observe') {
+        const previousOwner = voicePage.current?.ownerKey
         voicePage.current = msg.ownerKey && msg.generation
           ? { ownerKey: msg.ownerKey, generation: msg.generation } : null
-        publishVoiceState(getActiveNativeVoiceCallState())
+        const active = getActiveNativeVoiceCallState()
+        const retiredOwner = previousOwner ?? active.ownerKey
+        if (Platform.OS === 'android' && retiredOwner && retiredOwner !== voicePage.current?.ownerKey) {
+          void endNativeVoiceCall(retiredOwner).catch(() => undefined)
+        }
+        publishVoiceState(active)
         return
       }
       const page = voicePage.current
@@ -702,7 +709,16 @@ const Shell = (): React.JSX.Element => {
       startNativeVoiceCall: (provisioning) => {
         const page = voicePage.current
         if (!page) return
-        void startNativeVoiceCall({ ...provisioning, ownerKey: page.ownerKey }).catch(() => {
+        const start = async () => {
+          if (Platform.OS === 'android') {
+            const permission = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.RECORD_AUDIO)
+            if (permission !== PermissionsAndroid.RESULTS.GRANTED) throw new Error('Microphone permission denied')
+          }
+          const current = voicePage.current
+          if (current?.ownerKey !== page.ownerKey || current.generation !== page.generation) return
+          await startNativeVoiceCall({ ...provisioning, ownerKey: page.ownerKey, generation: page.generation })
+        }
+        void start().catch(() => {
           // A late rejection belongs only to the document that placed this call.
           const state = nativeVoiceStartRefused(page.ownerKey, getActiveNativeVoiceCallState())
           runScript(nativeVoiceCallStateScript(state, page, new URL(ADMIN_URL).origin))

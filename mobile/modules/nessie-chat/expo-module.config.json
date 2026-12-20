@@ -6,7 +6,8 @@
       "works.nessie.chat.NessieChatModule",
       "works.nessie.chat.AndroidPagesModule",
       "works.nessie.chat.NessieChatMediaModule",
-      "works.nessie.chat.NessieMailAttachmentModule"
+      "works.nessie.chat.NessieMailAttachmentModule",
+      "works.nessie.chat.HostedVoiceCallModule"
     ]
   }
 }

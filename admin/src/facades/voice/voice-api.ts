@@ -66,13 +66,14 @@ export const createVoiceApi = (apiClient: ApiClient, context = readTeamContentCo
     platform: VoiceInstallationPlatform,
     label: string,
   ): Promise<string> => {
-    const cached = readCachedInstallationId(nativeInstallationKey)
+    const key = platform === 'android' && nativeInstallationKey ? `${nativeInstallationKey}:android` : nativeInstallationKey
+    const cached = readCachedInstallationId(key)
     if (cached) return cached
     const installation = await apiClient.post<VoiceInstallationRecord>(
       '/api/v1/messaging/voice/installations',
       { platform, label },
     )
-    writeCachedInstallationId(nativeInstallationKey, installation.id)
+    writeCachedInstallationId(key, installation.id)
     return installation.id
   },
 

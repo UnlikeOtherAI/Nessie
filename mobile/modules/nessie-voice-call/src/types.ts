@@ -42,6 +42,8 @@ export type NativeVoiceCallState = {
  */
 export type NativeVoiceCallProvisioning = {
   ownerKey: string
+  /** Supplied by the native shell after validating the sending document. */
+  generation?: string
   /** Absolute origin of the Nessie API — the WebView's own origin is not it. */
   apiBaseUrl: string
   /** The `nvc1_`-prefixed voice-scoped device credential. */
