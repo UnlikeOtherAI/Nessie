@@ -35,6 +35,9 @@ function proofFiles() {
   ]
 }
 
+export const studioChat = { id: 'd9000000-0000-4000-8000-000000000001', label: 'Studio chat',
+  provider: 'web', canRead: true, canManage: true, status: 'connected' }
+
 export function androidWork(form) {
   form.counts = { total: 1, unread: 1 }
   const attachments = proofFiles()
@@ -42,6 +45,14 @@ export function androidWork(form) {
   const done = { taskId: randomUUID(), title: 'Approve the colour proof', project, stage: 'done' }
   const open = { taskId: randomUUID(), title: 'Check the print layout', project, key: 'ST-1', stage: 'working' }
   const waiting = { taskId: randomUUID(), title: 'Review the paper stock', project, key: 'ST-2', stage: 'needs_you' }
+  const machine = { id: randomUUID(), label: 'Studio computer', viewer: { owns: true, canManage: true },
+    settings: { kind: 'personal', maxSessions: 2, sessions: { enabled: true, hours: { mode: 'within',
+      hours: { timeZone: 'Europe/London', days: { mon: { start: '09:00', end: '17:00' } } } } },
+    builds: { enabled: false } } }
+  const widget = { id: studioChat.id, label: studioChat.label, key: 'studio-chat',
+    scriptUrl: 'https://studio.invalid/widget.js', revision: 1 }
+  const signup = { ...form, id: randomUUID(), name: 'Studio news', title: 'Subscribe to Studio news',
+    buttonLabel: 'Subscribe', description: 'Monthly print tips' }
   const formPath = '/api/v1/comms/contact-forms/' + form.id
   const message = { id: randomUUID(), email: 'sofia@studio.invalid', values: {}, readAt: null,
     createdAt: new Date().toISOString() }
@@ -97,7 +108,16 @@ export function androidWork(form) {
       if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: [] })
     }
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return reply([])
-    if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [] })
+    if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [machine] })
+    if (pathname === '/api/v1/executors/' + machine.id + '/dev-settings' && request.method() === 'PUT') {
+      const update = request.postDataJSON()
+      if (!update.sessions?.hours?.hours?.timeZone) return reply(null, 400)
+      machine.settings.sessions = update.sessions
+      return reply(machine.settings)
+    }
+    if (pathname === '/api/v1/comms/newsletter/forms' && request.method() === 'GET') return reply({ forms: [signup] })
+    if (pathname === '/api/v1/comms/newsletter/forms/' + signup.id) return reply(signup)
+    if (pathname === '/api/v1/comms/website-chat/' + widget.id) return reply(widget)
     if (pathname === '/api/v1/comms/calendars') return reply({ accounts, calendars })
     if (pathname === '/api/v1/identity/team/members' && searchParams.get('status') === 'ACTIVE') {
       return reply({ items: [{ userId: ids.colleague, displayName: colleague, email: guest }] })

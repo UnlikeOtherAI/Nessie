@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { androidChannels } from '../android-pages/channels.mjs'
-import { androidWork, proofAttachments } from '../android-pages/work.mjs'
+import { androidWork, studioChat, proofAttachments } from '../android-pages/work.mjs'
 import { createFirstEmail } from './first-email.mjs'
 import { createClientJourneys, mailAccountIds } from './journeys.mjs'
 
@@ -164,6 +164,9 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (work && method === 'GET' && pathname === '/api/v1/comms/endpoints') {
+      return shared(data => ({ ...data, endpoints: [...data.endpoints, studioChat] }))
+    }
     if (disabledMail && method === 'GET' && pathname === '/api/v1/comms/mail/accounts') {
       return shared(rows => rows.map(row => row.id === mailAccountIds.gmail
         ? { ...row, canRead: false, canCompose: false, status: 'disabled' } : row))

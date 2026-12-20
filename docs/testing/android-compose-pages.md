@@ -162,6 +162,22 @@ for these checks. Use the synthetic account, never a customer account.
   close it. Reopen the message and inspect the PNG, Word and plain text files.
   The Word document includes “Table value 42”. None should launch a file chooser.
   Verify Save separately.
+- Open Studio computer in Dev → Machines. In Availability, search for New York,
+  select it, save, leave and reopen. Check that America/New_York is selected.
+- Open Studio chat under Clients → Accounts. Share the installation code and
+  inspect the Android chooser, then cancel. Repeat on Studio news → Embed with
+  the published signup link. Do not send the test content to another person.
+- In print-studio, browse reactions, search for a name and a glyph and choose
+  one. Check that an existing reaction still toggles and a read-only row cannot
+  post a reaction.
+- Edit a saved Mail draft or reply. Reopen it after removing its provider
+  draft or original message. Confirm that the local form remains hidden. Try
+  a temporary failure and Retry. Verify the original text returns. Check an
+  interrupted send against its existing action before attempting another send.
+- In hosted Channels, use the Personal Assistant header call action. Deny
+  microphone permission once, grant it and call again. Verify native mute,
+  captions, background audio and notification hangup. Change team during a
+  call and check that the old call ends without showing captions to the new team.
 - In Dev → Work, select Done, open Approve the colour proof and press Back.
   The completed item should still be visible. Open shows Check the print layout.
 - Set `ANDROID_REFRESH_DELAY_MS=5500` and tap a native destination while the

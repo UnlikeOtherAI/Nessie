@@ -193,7 +193,7 @@ const server = createServer(async (incoming, response) => {
         postDataJSON: () => body ? JSON.parse(body) : null }
       const fulfill = async ({ status = 200, json, body: output, contentType, headers }) => {
         response.writeHead(status, { 'content-type': contentType || 'application/json', ...headers })
-        if (directory && directoryDelay && json !== undefined) {
+        if (directory && directoryDelay && status === 200) {
           // Hold the first live directory beyond the mount deadline without triggering
           // the socket idle timeout. Whitespace is legal before the JSON document.
           let remaining = directoryDelay
@@ -211,7 +211,7 @@ const server = createServer(async (incoming, response) => {
       }
       const route = { request: () => request, fulfill }
       await fixtures.respond(route, request)
-      if (!response.writableEnded) route.fulfill({ json: { data: [] } })
+      if (!response.headersSent) route.fulfill({ json: { data: [] } })
       return
     }
     // When timing a deliberately slow document, do not let a previous service

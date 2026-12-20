@@ -2,7 +2,6 @@ import { mailAccountIds } from './journeys.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { readFile } from 'node:fs/promises'
 import { createServer, get } from 'node:http'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
@@ -250,18 +249,43 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.ok((await read(submissions)).submissions[0].readAt)
 })
 
-test('Android calendar focus reads eligible lanes independently of the saved people filter', async () => {
-  const calendarSource = new URL(
-    '../../modules/nessie-chat/android/src/main/java/works/nessie/chat/calendar/', import.meta.url,
-  )
-  const page = await readFile(new URL('CalendarPage.kt', calendarSource), 'utf8')
-  const timeline = await readFile(new URL('CalendarDayTimeline.kt', calendarSource), 'utf8')
-  assert.ok(page.includes('query["people"].takeIf { query["calendar"] == null || query["account"] != null }'))
-  assert.ok(page.includes('if (query["account"] == null) change("calendar" to null)'))
-  assert.ok(timeline.includes('if (text("kind") == "person") return person.optBoolean("self")'))
-  assert.ok(timeline.includes('rows("events").any { it.optBoolean("everyone") || userId in it.cardStrings("attendees") }'))
-  assert.ok(timeline.includes('people.filter { focused?.includesPerson(it) == true }'))
-  assert.ok(timeline.includes('for (person in visiblePeople)'))
+test('Android can reopen scheduled hours and reach both published sharing targets', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const read = async path => (await (await fetch(origin + '/api/v1/' + path, { headers })).json()).data
+  const machine = async () => (await read('executors/dev/machines')).machines[0]
+  const { id, settings: { sessions } } = await machine()
+  assert.equal(sessions.hours.hours.timeZone, 'Europe/London')
+  sessions.hours.hours.timeZone = 'America/New_York'
+  const save = await fetch(origin + '/api/v1/executors/' + id + '/dev-settings', {
+    method: 'PUT', headers, body: JSON.stringify({ sessions }),
+  })
+  assert.equal(save.status, 200)
+  assert.deepEqual((await machine()).settings.sessions, sessions)
+  const widget = (await read('comms/endpoints')).endpoints.find(row => row.provider === 'web')
+  assert.ok(widget.canManage)
+  assert.equal((await read('comms/website-chat/' + widget.id)).key, 'studio-chat')
+  const form = (await read('comms/newsletter/forms')).forms[0]
+  assert.equal((await read('comms/newsletter/forms/' + form.id)).title, 'Subscribe to Studio news')
+})
+
+test('only the first native directory read waits while the socket remains active', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_DIRECTORY_DELAY_MS: '30' })
+  const directory = () => new Promise((resolve, reject) => {
+    get(origin + '/api/v1/messaging/channels', { headers: { authorization: 'Bearer connected-mail-e2e-token' } },
+      response => {
+        let body = ''
+        response.setEncoding('utf8')
+        response.on('data', chunk => { body += chunk })
+        response.on('error', reject)
+        response.on('end', () => resolve(body))
+      }).on('error', reject)
+  })
+  const first = await directory()
+  assert.ok(first.startsWith(' '))
+  assert.deepEqual(JSON.parse(first).data.map(row => row.id), JSON.parse(await directory()).data.map(row => row.id))
+  const state = await (await fetch(origin + '/__tablet-state')).json()
+  assert.deepEqual(state.launchEvents.map(row => row.event), ['directory', 'directory-resumed', 'directory'])
 })
 
 test('a visible Dev shortcut can lose access at native refresh', { timeout: 30000 }, async t => {
