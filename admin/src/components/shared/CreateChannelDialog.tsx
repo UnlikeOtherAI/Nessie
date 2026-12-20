@@ -88,6 +88,7 @@ export const CreateChannelDialog = (
           <input
             ref={nameInputRef}
             {...fieldErrorAria('channel-name', formError)}
+            aria-label={t('createChannel.name')}
             autoComplete="off"
             className="admin-input"
             id="channel-name"
@@ -97,6 +98,7 @@ export const CreateChannelDialog = (
             }}
             onBlur={() => setName(toChannelSlug(name))}
             placeholder={t('createChannel.placeholder')}
+            required
             value={name}
           />
           <div className="text-xs text-[color:var(--tx3)]">
@@ -116,6 +118,7 @@ export const CreateChannelDialog = (
             {t('createChannel.visibility')}
           </label>
           <select
+            aria-label={t('createChannel.visibility')}
             className="admin-input"
             id="channel-visibility"
             onChange={(e) => setVisibility(
