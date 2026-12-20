@@ -61,23 +61,24 @@ export function androidWork(form) {
       if (!input.title || !Array.isArray(input.guests) || Date.parse(input.start) >= Date.parse(input.end)) {
         return reply(null, 400)
       }
-      meetings.push({ ...input, id: randomUUID(), online: true })
+      meetings.push({ ...input, id: randomUUID(), online: true, allDay: false })
       return reply({ id: meetings.at(-1).id, invited: input.guests.length })
     }
     if (pathname === '/api/v1/comms/calendar/team-week') {
       const from = searchParams.get('from')
       const to = searchParams.get('to')
       const at = h => new Date(Date.parse(from) + h * 3600000).toISOString()
-      const roster = [{ userId: ids.user, self: true, name: me }, { userId: ids.colleague, self: false, name: colleague }]
+      const roster = [{ userId: ids.user, self: true, displayName: me, colour: null },
+        { userId: ids.colleague, self: false, displayName: colleague, colour: null }]
       const workingHours = { timeZone: 'UTC', days: Object.fromEntries(
         ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].map(key => [key, { start: '08:00', end: '20:00' }])) }
       const people = roster.filter(person => !searchParams.has('people') ||
         searchParams.get('people').split(',').includes(person.userId)).map(person => ({
-        ...person, sharing: 'details', calendar: 'connected', workingHours, timeOff: [],
-        events: person.self ? [{ id: 'proof', title: 'Review colour proof', online: true,
+        ...person, sharing: person.self ? 'everything' : 'busy', calendar: 'connected', workingHours, timeOff: [],
+        events: person.self ? [{ id: 'proof', title: 'Review colour proof', online: true, allDay: false,
           start: at(9), end: at(11), guests: [guest], guestReplies: ['accepted'] },
-        { id: 'design', title: 'Cover design', start: at(10), end: at(11.5) }, ...meetings]
-          : [{ id: 'busy', start: at(8), end: at(10), title: null }],
+        { id: 'design', title: 'Cover design', start: at(10), end: at(11.5), allDay: false }, ...meetings]
+          : [{ id: 'busy', start: at(8), end: at(10), allDay: false }],
       }))
       return reply({ from, to, roster, people, calendars: [], items: [] })
     }

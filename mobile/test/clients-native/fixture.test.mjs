@@ -45,7 +45,9 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
   assert.equal(week.people.length, 2)
   assert.ok(week.people[1].userId)
-  assert.equal(week.people[1].events[0].title, null)
+  assert.equal(week.roster[1].displayName, 'Sofia Rossi')
+  assert.equal(week.people[1].displayName, week.roster[1].displayName)
+  assert.equal(week.people[1].events[0].title, undefined)
   const form = (await read('/api/v1/comms/contact-forms')).forms[0]
   const submissions = '/api/v1/comms/contact-forms/' + form.id + '/submissions'
   const receipt = origin + submissions + '/' + (await read(submissions)).submissions[0].id

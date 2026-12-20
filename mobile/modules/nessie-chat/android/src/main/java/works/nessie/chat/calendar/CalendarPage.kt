@@ -303,8 +303,7 @@ private fun CalendarEditor(
                 })
                 if (!everyone) roster.forEach { person ->
                     val user = person.text("userId")
-                    val name = person.text("label").ifEmpty { person.text("name") }
-                    if (user.isNotEmpty() && name.isNotEmpty()) NessieListRow(name, isSelected = user in attendees, onClick = {
+                    if (user.isNotEmpty()) NessieListRow(session.calendarPerson(person), isSelected = user in attendees, onClick = {
                         if (enabled) attendees = if (user in attendees) attendees - user else attendees + user
                     })
                 }

@@ -42,7 +42,7 @@ fun NessieHTMLPreview(
                     var reported = false
 
                     fun reportEnd() {
-                        if (ready && !reported && height > 0 && contentHeight > 0 &&
+                        if (ready && !reported && this.height > 0 && contentHeight > 0 &&
                             !canScrollVertically(1) && !canScrollHorizontally(1)
                         ) {
                             reported = true

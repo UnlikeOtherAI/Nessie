@@ -72,7 +72,7 @@ internal fun CalendarDayTimeline(
         if (entries.isNotEmpty()) lane(session.cal("freeTime.title"), 0)
         for (person in people) {
             val first = entries.size
-            val name = person.text("label").ifBlank { person.text("name") }
+            val name = session.calendarPerson(person)
             val user = person.text("userId")
             val working = person.optJSONObject("workingHours")?.let { calendarWorkingHours(it, day) }.orEmpty()
             val details = buildList {
