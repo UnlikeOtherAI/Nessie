@@ -160,7 +160,7 @@ internal class AgentLiveSession(context: Context, private val call: AgentCall) {
             liveHistory(config)?.let { check(socket?.send(it) == true) }
             seeded = true
         }
-        call.update { it.copy(live = true) }
+        call.update { it.copy(live = true, startedAt = it.startedAt ?: System.currentTimeMillis()) }
         if (!capturing) {
             capturing = true
             audio.start(scope) { bytes ->

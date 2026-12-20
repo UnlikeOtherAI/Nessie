@@ -16,12 +16,9 @@ export {
 } from './src/types'
 
 /**
- * A CallKit-backed call with the Personal Assistant.
+ * A native call with the Personal Assistant.
  *
- * The module is iOS-only today. `requireOptionalNativeModule` rather than
- * `requireNativeModule` is what makes "unavailable" a state the shell can read
- * instead of a crash on Android, in Expo Go, or in a build that predates the
- * module — the header call button must be able to ask before it offers.
+ * The optional module keeps builds without native calling on the browser path.
  */
 
 type NessieVoiceCallNativeModule = {

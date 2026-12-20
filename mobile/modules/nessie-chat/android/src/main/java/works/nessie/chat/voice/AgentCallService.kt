@@ -13,10 +13,12 @@ import java.util.UUID
 internal data class AgentAudioState(
     val live: Boolean = false, val held: Boolean = false, val muted: Boolean = false,
     val ending: Boolean = false, val caption: String = "",
+    val startedAt: Long? = null,
 )
 
 internal class AgentCall(
     val generation: String, val name: String, val words: PageCopy, val api: VoiceApi,
+    val hostedOwner: String? = null,
 ) {
     val id = UUID.randomUUID().toString()
     val state = MutableStateFlow(AgentAudioState())
@@ -33,8 +35,8 @@ internal object AgentCalls {
     val current = MutableStateFlow<AgentCall?>(null)
     val failure = MutableStateFlow<String?>(null)
 
-    fun start(context: Context, call: AgentCall) {
-        if (!current.compareAndSet(null, call)) return
+    fun start(context: Context, call: AgentCall): Boolean {
+        if (!current.compareAndSet(null, call)) return false
         failure.value = null
         // Only a random call identifier crosses the Android IPC boundary.
         val intent = Intent(context, AgentCallService::class.java).putExtra("call", call.id)
@@ -45,6 +47,7 @@ internal object AgentCalls {
             current.compareAndSet(call, null)
             throw error
         }
+        return true
     }
 
     fun retire(generation: String? = null) {
@@ -90,13 +93,18 @@ class AgentCallService : Service() {
         else if (running == null) {
             running = call
             scope.launch {
+                var failed = false
                 try {
                     startForeground(3742, notification(call))
                     withContext(Dispatchers.IO) { if (!call.end.isCompleted) AgentLiveSession(applicationContext, call).run() }
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { if (!call.end.isCompleted) AgentCalls.failure.value = call.generation }
+                catch (_: Exception) {
+                    failed = !call.end.isCompleted
+                    if (failed && call.hostedOwner == null) AgentCalls.failure.value = call.generation
+                }
                 finally {
                     AgentCalls.current.compareAndSet(call, null)
+                    finishHostedCall(call, failed)
                     running = null
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
