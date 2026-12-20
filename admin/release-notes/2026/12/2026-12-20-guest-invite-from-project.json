@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Invite a guest from a project again",
+  "changes": [
+    "Invite a guest in a project's Settings › People lists your projects again, with that project already ticked."
+  ]
+}

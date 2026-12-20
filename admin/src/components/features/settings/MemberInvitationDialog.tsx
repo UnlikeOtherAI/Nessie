@@ -210,8 +210,9 @@ export const MemberInvitationDialog = ({
 
         {offersGuests && mode === 'guest' ? (
           <div id="member-invite-tabpanel-guest" role="tabpanel">
+            {/* Nessie's own team id, or none for the session's team: `activeTeam(me)` names UOA's. */}
             <GuestInvitationForm onCancel={onClose} onSent={onClose} projectId={projectId}
-              teamId={invitationTeam?.id} />
+              teamId={team?.id} />
           </div>
         ) : scope === 'team' && mode === 'existing' ? (
           <div className="space-y-3" id="member-invite-tabpanel-existing" role="tabpanel">
