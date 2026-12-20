@@ -35,6 +35,7 @@ export const useDeepTestProjects = (enabled = true) =>
     queryFn: (api) => api.get('/api/v1/integrations/deeptest/projects', DeepTestProjectsResponseSchema),
     queryKey: deepTestKeys.projects,
     refetchOnWindowFocus: true,
+    retry: false,
     staleTime: 15_000,
   })
 

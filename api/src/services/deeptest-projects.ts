@@ -170,7 +170,23 @@ export const listSecurityProjects = async (
   actorContext: AuthorizedActionContext,
   requestId: string,
 ) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
+  // Called passively by the Projects sidebar on every page; return an empty list
+  // when the team is not UOA-bound or compliance is not configured on this server.
+  if (!deps.uoaCompliance) {
+    return { locked: false, projects: [], waiting: [], people: [] }
+  }
+  let ctx: ResolvedDeepTestContext
+  try {
+    ctx = await resolveDeepTestContext(deps, actorContext, requestId)
+  } catch (error) {
+    if (
+      error instanceof DeepTestServiceError
+      && (error.code === 'DEEPTEST_UOA_REQUIRED' || error.code === 'DEEPTEST_SIGN_IN_REQUIRED')
+    ) {
+      return { locked: false, projects: [], waiting: [], people: [] }
+    }
+    throw error
+  }
   const { contract, hasAccess } = await loadContractAndAccess(deps, ctx)
   const waiting = await loadWaitingProjects(deps.prisma, ctx)
   if (!hasAccess) {
