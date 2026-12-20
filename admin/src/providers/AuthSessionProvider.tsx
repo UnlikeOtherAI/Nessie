@@ -42,7 +42,7 @@ import {
   resolveSessionRefreshAction,
   type SessionCredentialSnapshot,
 } from '../lib/imported-session-policy'
-import { createAmbientRefreshGateHost } from './ambient-refresh-gate-host'
+import { createAmbientRefreshGateHost, deferBuildFreshnessDuringSessionMutations } from './ambient-refresh-gate-host'
 import {
   createSessionQueryBoundary,
   createLiveMeResponseApplier,
@@ -213,7 +213,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
   // may mutate the session concurrently or apply an older response afterwards.
   const sessionMutations = useMemo(
     () =>
-      createSessionMutationCoordinator({
+      deferBuildFreshnessDuringSessionMutations(createSessionMutationCoordinator({
         applySession,
         beforeApply: sessionQueryBoundary.beforeApply,
         clearLocal: clearSession,
@@ -236,7 +236,7 @@ export const AuthSessionProvider = ({ children, onHandoffConsumed = () => undefi
         },
         isAmbientRefreshBlocked: ambientRefreshGate.isBlocked,
         refresh: authApi.refresh,
-      }),
+      })),
     // coordinatorGeneration is not read inside the factory; it only re-runs
     // the memo after the previous coordinator went terminal. That is exactly
     // the "unnecessary dependency" exhaustive-deps objects to, and removing it

@@ -3,6 +3,7 @@ import test from 'node:test'
 import { createServer, type ServerResponse } from 'node:http'
 import { createSessionMutationCoordinator, type SessionPayload } from '@nessie/client-core'
 
+import { isBuildFreshnessReloadDeferred } from '../src/lib/build-freshness'
 import { createIncomingSessionRestoration } from '../src/providers/incoming-session-restoration'
 import { restorationRetryDelay } from '../src/providers/useSessionRestoration'
 import type { AmbientRefreshGateHost } from '../src/providers/ambient-refresh-gate-host'
@@ -22,9 +23,11 @@ const fixture = (consume: (path: string) => void | Promise<void> = () => undefin
   const applied: SessionPayload[] = []
   let clears = 0
   let ambientCalls = 0
+  let terminalStarts = 0
   const gate: AmbientRefreshGateHost = {
     ref, isBlocked: () => ref.current,
-    onTerminalStart: () => { ref.current = true }, onTerminal: () => undefined,
+    blockLocal: () => { ref.current = true },
+    onTerminalStart: () => { terminalStarts += 1; ref.current = true }, onTerminal: () => undefined,
     reopen: () => { ref.current = false }, followPeerSignIn: () => undefined,
   }
   const clearSession = async () => { clears += 1 }
@@ -44,6 +47,7 @@ const fixture = (consume: (path: string) => void | Promise<void> = () => undefin
       // No landing entry or handoff exchanges a code; a sign-in arriving on a team address does.
       signIn: async (input: unknown): Promise<SessionPayload> => { exchanges.push(input); return payload } },
     applied, seeded, exchanges, get clears() { return clears }, get ambientCalls() { return ambientCalls },
+    get terminalStarts() { return terminalStarts },
   }
 }
 
@@ -227,9 +231,10 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
     location: { origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works',
       assign: (href: string) => { assigned = href } },
   } })
+  let restore: ReturnType<typeof createIncomingSessionRestoration> | null = null
   try {
     const state = fixture()
-    const restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath: '/design/channels' })
+    restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath: '/design/channels' })
     const urls: string[] = []
     t.mock.method(globalThis, 'fetch', async url => {
       urls.push(String(url))
@@ -249,6 +254,7 @@ test('a throttled short tenant handoff still returns to its source for a fresh p
     assert.equal(urls.length, 3, 'explicit recovery remains available if navigation did not complete')
     assert.equal(state.applied.length, 0)
   } finally {
+    restore?.dispose()
     if (previous) Object.defineProperty(globalThis, 'window', previous)
     else Reflect.deleteProperty(globalThis, 'window')
   }
@@ -400,10 +406,11 @@ test('repeated retry cancels stalled canonical lookup headers and bodies without
           }
           return result
         })
+        let restore: ReturnType<typeof createIncomingSessionRestoration> | null = null
         try {
           const state = fixture()
           const cleanPath = '/design/channels?thread=two#message-three'
-          const restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath })
+          restore = createIncomingSessionRestoration({ kind: 'handoff', proof: 'short-proof', cleanPath })
           await assert.rejects(restore.restore(state.host), { status: 429 })
           await assert.rejects(restore.retry(state.host), { status: 429 })
           assert.equal(lookupCount, 0, 'manual retry cannot bypass the cooldown')
@@ -432,6 +439,7 @@ test('repeated retry cancels stalled canonical lookup headers and bodies without
           assert.deepEqual(state.applied, [])
           assert.deepEqual(state.seeded, [])
         } finally {
+          restore?.dispose()
           mockedFetch.mock.restore()
           server.closeAllConnections()
           await new Promise<void>(resolve => server.close(() => resolve()))
@@ -442,3 +450,100 @@ test('repeated retry cancels stalled canonical lookup headers and bodies without
       else Reflect.deleteProperty(globalThis, 'window')
     }
   })
+
+test('incoming handoff blocks ambient refresh tab-locally without persisting a terminal marker', async t => {
+  const state = fixture()
+  const restore = createIncomingSessionRestoration({
+    kind: 'handoff', proof: 'short-proof', cleanPath: '/design/channels',
+  })
+  let requests = 0
+  t.mock.method(globalThis, 'fetch', async () => {
+    requests += 1
+    if (requests === 1) return new Response('Bad Gateway', { status: 502 })
+    return response()
+  })
+
+  try {
+    await assert.rejects(restore.restore(state.host), { status: 502 })
+    assert.equal(state.host.ambientRefreshGate.isBlocked(), true)
+    assert.equal(state.terminalStarts, 0, 'must never persist origin-wide ambient-refresh-blocked')
+    assert.equal(isBuildFreshnessReloadDeferred({ search: '', hash: '' }), true,
+      'must defer build-freshness reloads while proof is pending retry in memory')
+
+    await restore.restore(state.host)
+    assert.deepEqual(state.applied, [payload])
+    assert.equal(state.terminalStarts, 0)
+    assert.equal(state.host.ambientRefreshGate.isBlocked(), false)
+    assert.equal(isBuildFreshnessReloadDeferred({ search: '', hash: '' }), false)
+  } finally {
+    restore.dispose()
+  }
+})
+
+test('a 401 HANDOFF_INVALID after a deploy 502/503 or network outage renews the handoff instead of clearing the session', async t => {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  for (const transient of ['503', 'network'] as const) {
+    const assigned: string[] = []
+    Object.defineProperty(globalThis, 'window', { configurable: true, value: { location: {
+      origin: 'https://acme.nessie.works', hostname: 'acme.nessie.works',
+      assign: (href: string) => { assigned.push(href) },
+    } } })
+    const state = fixture()
+    const restore = createIncomingSessionRestoration({
+      kind: 'handoff', proof: 'expired-during-deploy', cleanPath: '/design/channels',
+    })
+    const urls: string[] = []
+    const mock = t.mock.method(globalThis, 'fetch', async (url) => {
+      urls.push(String(url))
+      if (urls.length === 1) {
+        if (transient === 'network') throw new TypeError('Failed to fetch')
+        return new Response('Service Unavailable', { status: 503 })
+      }
+      if (urls.length === 2) {
+        return new Response(JSON.stringify({
+          error: { code: 'HANDOFF_INVALID', message: 'Sign in again to open this team address.' },
+        }), { status: 401, headers: { 'content-type': 'application/json' } })
+      }
+      return new Response(JSON.stringify({ data: { signInOrigin: 'https://nessie.works' } }), {
+        status: 200, headers: { 'content-type': 'application/json' },
+      })
+    })
+    try {
+      await assert.rejects(restore.restore(state.host))
+      assert.equal(state.clears, 0)
+      assert.equal(restore.isPending(), true)
+
+      await restore.restore(state.host)
+      assert.equal(state.clears, 0, 'expired handoff after transient outage must not wipe the session')
+      assert.equal(restore.isPending(), true)
+      assert.equal(restore.canRestoreAutomatically(), false)
+      assert.match(urls[2] ?? '', /\/api\/hosts\/resolve\?host=acme\.nessie\.works$/)
+      assert.deepEqual(assigned, [
+        'https://nessie.works/login?return=' + encodeURIComponent('https://acme.nessie.works/design/channels'),
+      ])
+    } finally {
+      restore.dispose()
+      mock.mock.restore()
+      if (previousWindow) Object.defineProperty(globalThis, 'window', previousWindow)
+      else Reflect.deleteProperty(globalThis, 'window')
+    }
+  }
+})
+
+test('a 401 HANDOFF_INVALID on the first attempt without prior transient failures still clears the session', async t => {
+  const state = fixture()
+  const restore = createIncomingSessionRestoration({
+    kind: 'handoff', proof: 'invalid-proof', cleanPath: '/design/channels',
+  })
+  t.mock.method(globalThis, 'fetch', async () => new Response(JSON.stringify({
+    error: { code: 'HANDOFF_INVALID', message: 'Sign in again to open this team address.' },
+  }), { status: 401, headers: { 'content-type': 'application/json' } }))
+  try {
+    await restore.restore(state.host)
+    assert.equal(state.clears, 1)
+    assert.equal(restore.isPending(), false)
+    assert.equal(state.terminalStarts, 0)
+  } finally {
+    restore.dispose()
+  }
+})

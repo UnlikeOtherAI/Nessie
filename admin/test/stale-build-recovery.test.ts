@@ -90,3 +90,58 @@ test('a failed background load reloads only when the server has a newer build', 
   assert.equal(await reloadIfBuildChanged('a.js|b.css', async () => 'c.js|b.css', reload('new')), true)
   assert.deepEqual(reloads, ['new'])
 })
+
+test('build-freshness defers reloads during OAuth callbacks, incoming handoffs, and active session mutations', async () => {
+  instance += 1
+  const mod = await import(`../src/lib/build-freshness.ts?page=${instance}`) as FreshnessModule
+  const storage = new Map<string, string>()
+  let reloads = 0
+  let location = { search: '?code=oauth-code-1&state=s1', hash: '' }
+  const controller = mod.createBuildFreshnessController({
+    currentSignature: 'old.js|old.css',
+    fetchLatestSignature: async () => 'new.js|new.css',
+    isDeferred: () => mod.isBuildFreshnessReloadDeferred(location),
+    reload: () => { reloads += 1 },
+    storage: () => ({
+      getItem: (key: string) => storage.get(key) ?? null,
+      removeItem: (key: string) => { storage.delete(key) },
+      setItem: (key: string, value: string) => { storage.set(key, value) },
+    }),
+  })
+
+  // OAuth callback (?code=): defers reload and does not write the reload marker.
+  assert.equal(await controller.checkForFreshBuild(), false)
+  assert.equal(reloads, 0)
+  assert.equal(controller.hasPendingReload(), true)
+  assert.equal(storage.size, 0)
+
+  // Incoming handoff (#nessie-handoff=) and landing entry (#nessie-entry=): still deferred.
+  location = { search: '', hash: '#nessie-handoff=proof-1' }
+  assert.equal(mod.isAuthTransitionLocation(location), true)
+  assert.equal(controller.flushDeferredReload(), false)
+  assert.equal(reloads, 0)
+
+  location = { search: '', hash: '#nessie-entry=selector-1' }
+  assert.equal(mod.isAuthTransitionLocation(location), true)
+  assert.equal(controller.flushDeferredReload(), false)
+  assert.equal(reloads, 0)
+
+  // Clean URL, but an active session mutation holds a deferral lease: still deferred.
+  location = { search: '', hash: '' }
+  const release = mod.deferBuildFreshnessReload()
+  assert.equal(mod.isBuildFreshnessReloadDeferred(location), true)
+  assert.equal(controller.flushDeferredReload(), false)
+  assert.equal(reloads, 0)
+
+  // Once the lease releases and the URL is clean, the deferred reload executes once.
+  release()
+  assert.equal(mod.isBuildFreshnessReloadDeferred(location), false)
+  assert.equal(controller.flushDeferredReload(), true)
+  assert.equal(reloads, 1)
+  assert.equal(controller.hasPendingReload(), false)
+  assert.equal(storage.get('nessie.buildFreshnessReloaded'), 'new.js|new.css')
+
+  // Repeated check for the same already-reloaded signature does not loop.
+  assert.equal(await controller.checkForFreshBuild(), false)
+  assert.equal(reloads, 1)
+})

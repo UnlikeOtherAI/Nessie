@@ -1,3 +1,4 @@
+import { withDeferredBuildFreshnessReload } from '../lib/build-freshness'
 import { isSiteAgentFrame } from '../lib/site-agent-frame-session'
 import { useEffect } from 'react'
 import type { MeResponse } from '@nessie/schemas'
@@ -130,7 +131,9 @@ export const useCrossTabSessionRecovery = (input: {
             // A replaced bearer can have expired before the other tab opened.
             // One slot-bound refresh asks the server for the current session;
             // never infer its team from storage or silently choose another slot.
-            const refreshed = await authApi.refresh({ accountSlot: resolveAccountSlot() })
+            const refreshed = await withDeferredBuildFreshnessReload(
+              () => authApi.refresh({ accountSlot: resolveAccountSlot() }),
+            )
             if (!current()) return
             if (refreshed) {
               verified(refreshed)
