@@ -10,6 +10,7 @@
     "agentBindingDifferentTeam": "Tohoto agenta lze přidat pouze do kanálů jeho vlastního týmu.",
     "agentBindingReadOnlyChannel": "Tento kanál přijímá pouze zprávy správců a nelze do něj přidat agenty.",
     "channelReadOnly": "V tomto kanálu mohou přispívat pouze správci.",
+    "guestAlreadyInTeam": "Tato osoba už v tomto týmu je. Přidejte ji do projektu v jeho nastavení Lidé.",
     "accessUnavailable": "Váš přístup nyní nelze ověřit. Zkuste to za chvíli znovu.",
     "serviceUnavailable": "Služba je dočasně nedostupná. Zkuste to za chvíli znovu."
   },

@@ -212,10 +212,11 @@ for (const method of ['GET', 'PUT'] as const) {
   })
 }
 
-test('personal policy, mixed keys and unrelated settings retain their membership gate', async () => {
+test('personal policy, mixed keys and unrelated settings retain their local membership gate on unbound organisations', async () => {
   for (const options of [
-    { scope: 'user' }, { method: 'PUT', scope: 'user' },
-    { keys: key + ',other' }, { keys: 'other' }, { method: 'PUT', keys: 'other' },
+    { bound: false, scope: 'user' }, { bound: false, method: 'PUT', scope: 'user' },
+    { bound: false, keys: key + ',other' }, { bound: false, keys: 'other' },
+    { bound: false, method: 'PUT', keys: 'other' },
   ] as const) {
     const result = await check('admin', options)
     assert.equal(result.status, 403)
