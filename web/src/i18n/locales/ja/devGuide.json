@@ -143,7 +143,7 @@
       "T3 CodeがNessieの名前が表示されたサインインページを開きます。<strong>Settings → Sharing & access</strong>のペアリングコード、またはT3 Codeにサインイン済みのブラウザーで承認します。<strong>Supervised</strong>（監督あり）かそれより広い権限のモードを選びます。<strong>Read only</strong>（読み取り専用）では、Nessieはスレッドを開始できません。",
       "<strong>Dev → マシン</strong>に戻ると、T3 Codeセクションに、T3 Codeは接続済みだがDevではまだ使っていないと表示されます。<strong>Devで使う</strong>を押します。",
       "<strong>実行元</strong>で、T3 Codeが動いているコンピューターを選びます。以降、そのコンピューターの時間帯、セッション上限、一時停止が、エージェントがそこで始めるスレッドに適用されます。",
-      "使えるエージェントを選びます。<strong>管理 › アプリと接続</strong>で自分のT3 Codeを開き、<strong>アクセスできるエージェント</strong>でエージェントをオンにします。マシンページのT3 Codeセクションに一覧表示されます。"
+      "事前承認されたチームコーディネーター（プロジェクトオペレーター権限を持つCTOなど）は、<strong>Devで使う</strong>を押すと自動的にアクセス権が付与されます。エージェントの許可または削除を行うには、<strong>管理 › アプリと接続</strong>の<strong>アクセスできるエージェント</strong>でT3 Codeを開いてください。Machines上のT3 Codeセクションに許可された全員がリストされます。"
     ],
     "states": "<strong>接続</strong>列には<strong>接続済み</strong>、<strong>応答なし</strong>（そのマシンでT3 Codeが動いているか確認してください）、<strong>サインアウト済み</strong>（もう一度接続してください）のいずれかが表示されます。NessieのT3 Codeへのサインインは30日間有効で、その後は再接続が必要です。Nessieのアクセスは、T3 Codeの<strong>Settings → Sharing & access</strong>で取り消せます。",
     "who": "自分のT3 Codeのプロジェクトが見えるのと、実行元を変更できるのは本人だけです。チームの他の人には、接続されているかと、どのエージェントが使えるかが表示されます。",

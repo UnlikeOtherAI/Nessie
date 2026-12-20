@@ -405,6 +405,14 @@ others see its connection state and the names of agents allowed to use it.
 Agents are allowed through the one Accounts grant: the app projects a single
 local descriptor, `nessie_ticket_thread_access`
 (`packages/mcp-manage/src/dev-t3-grant.ts`), granted in **Agents with access**.
+Registering a T3 Code connection for Dev (**Use for Dev**) pre-approves reachable
+shared team-visible agents in the selected team that hold the `project_operator`
+capability (or the `cto` recruit key) and have not disabled `dev_thread_start`,
+through the same grant writer so the owner can revoke or adjust access in
+**Agents with access** at any time. Ticket writer brief lineage permits the
+running shared team-visible coordinator or cited specialist's own published
+documents alongside the project's sources, while continuing to refuse private
+agents, cross-team agents, channel transcripts and host output.
 Agents never receive T3's raw tools, because a T3 approval covers every
 project in the environment. They get Nessie's own builtins:
 

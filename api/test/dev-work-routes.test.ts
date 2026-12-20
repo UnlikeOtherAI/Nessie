@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after, before, describe, it } from 'node:test'
 import { DEV_T3_CATALOG_ID, DevWorkDetailSchema, DevWorkListSchema, TicketActivityPageSchema } from '@nessie/schemas'
+import { DEV_T3_GRANT, devThreadGrantees, projectMcpToolDescriptors, setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
 import { registerDevEnvironmentRoutes } from '../src/routes/dev-environments.js'
@@ -312,6 +313,47 @@ describe('Dev work HTTP reads', { skip: !process.env.DATABASE_URL }, () => {
       accessibleProjectIds = [projectId]
       await prisma.task.update({ where: { id: taskId }, data: { projectId } })
       await prisma.projectMember.create({ data: { projectId, userId } })
+    }
+  })
+  it('pre-approves reachable team CTO / project-operator agents when registering T3 Code for Dev', async () => {
+    const url = '/api/v1/executors/dev/environments'
+    const other = await prisma.team.create({ data: { projectId, name: 'Other team ' + randomUUID().slice(0, 6) } })
+    await prisma.teamMember.create({ data: { teamId: other.id, userId } })
+    const catalog = await prisma.mcpCatalogEntry.createMany({ skipDuplicates: true, data: { id: DEV_T3_CATALOG_ID,
+      name: 'nessie-t3-code', label: 'T3 Code', description: 'Fixture', protocol: 'http', authMethod: 'oauth2',
+      createdBy: userId, defaultTransportConfig: {} } })
+    const instance = await prisma.mcpServerInstance.create({ data: { organizationId, catalogEntryId: DEV_T3_CATALOG_ID,
+      scopeType: 'user', scopeId: userId, installedBy: userId, accountLabel: 'Preapproval ' + randomUUID(),
+      transportConfig: { transport: 'http', url: 'https://preapprove.example.test/mcp' }, lifecycleState: 'active' } })
+    await prisma.$transaction(tx => projectMcpToolDescriptors(tx, { organizationId, instance,
+      descriptors: [DEV_T3_GRANT], classify: () => ({ requiresExplicitGrant: true, metadata: { devThreadGrant: true } }) }))
+    const entry = await prisma.toolRegistryEntry.findFirstOrThrow({ where: { mcpInstanceId: instance.id } })
+    const mk = (name: string, extra: Record<string, unknown>) => prisma.agent.create({ data: {
+      organizationId, teamId, projectId, ownerUserId: userId, name: name + ' ' + randomUUID().slice(0, 6),
+      agentKind: 'shared', visibility: 'team', ...extra,
+    } })
+    const cto = await mk('CTO', { toolPolicy: { project_operator: true } })
+    const banned = await mk('Banned CTO', { toolPolicy: { project_operator: true, dev_thread_start: false } })
+    const privateCto = await mk('Private CTO', { visibility: 'private', toolPolicy: { project_operator: true } })
+    const ordinary = await mk('Ordinary', { toolPolicy: {} })
+    const otherTeamCto = await mk('Other Team CTO', { teamId: other.id, toolPolicy: { project_operator: true } })
+    try {
+      const created = await app.inject({ method: 'POST', url, payload: { instanceId: instance.id, machineId: null } })
+      assert.equal(created.statusCode, 200, created.body)
+      assert.deepEqual(created.json().data.agents, [{ id: cto.id, name: cto.name }])
+      assert.deepEqual(await devThreadGrantees(prisma, instance.id, organizationId), [cto.id])
+      await setAgentToolPolicyForRegistryEntry(prisma, { organizationId, agentId: cto.id,
+        actorUserId: userId, actorTeamId: teamId, toolRegistryEntryId: entry.id, enabled: false })
+      const afterRevoke = await app.inject({ method: 'GET', url })
+      assert.equal(afterRevoke.statusCode, 200, afterRevoke.body)
+      const env = afterRevoke.json().data.environments.find((item: { id: string }) => item.id === created.json().data.id)
+      assert.deepEqual(env?.agents, [])
+    } finally {
+      await prisma.devEnvironment.deleteMany({ where: { instanceId: instance.id } })
+      await prisma.mcpServerInstance.delete({ where: { id: instance.id } })
+      await prisma.agent.deleteMany({ where: { id: { in: [cto.id, banned.id, privateCto.id, ordinary.id, otherTeamCto.id] } } })
+      if (catalog.count) await prisma.mcpCatalogEntry.delete({ where: { id: DEV_T3_CATALOG_ID } })
+      await prisma.team.delete({ where: { id: other.id } })
     }
   })
   it('hides all three reads when the reader loses the project', async () => {

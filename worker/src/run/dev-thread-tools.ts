@@ -138,7 +138,10 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         sourceDelegationIds: specialistSourceIds }).parse(args)
       if (sourceDelegationIds.length) throw new Error('Specialist sources require a coordinated ticket session.')
       if (!writer) throw new Error('No writer reservation for this session.')
-      const audience = outgoingTicketLineage(link.projectId, ctx.consumedSources)
+      const audience = await outgoingTicketLineage(
+        { prisma, organizationId: auth.organizationId, teamId: auth.teamId, projectId: link.projectId, selfAgentId: ctx.agentId },
+        ctx.consumedSources,
+      )
       const hash = digest(input)
       const pendingHash = digest({ ...input, projectAudience: link.projectId })
       const replay = async (tx: Prisma.TransactionClient) => {
