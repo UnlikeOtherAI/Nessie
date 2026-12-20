@@ -38,9 +38,15 @@ public struct NessieRichMarkdown {
     return NSRange(location: start, length: end - start)
   }
 
+  struct LiteralEdit {
+    let range: NSRange
+    let text: String
+    let caret: Int
+  }
+
   /// Keep the wrappers belonging to surviving text on either side of an edit. A
   /// visible selection can cross a closing marker and the next run's opening marker.
-  func literalEdit(_ selection: NSRange, input: String, marker: String?) -> (range: NSRange, text: String, caret: Int) {
+  func literalEdit(_ selection: NSRange, input: String, marker: String?) -> LiteralEdit {
     let raw = sourceRange(selection)
     let lower = raw.location, upper = NSMaxRange(raw)
     var covered = raw
@@ -48,8 +54,9 @@ public struct NessieRichMarkdown {
     if raw.length > 0 {
       for span in spans {
         let start = span.content.location, end = NSMaxRange(span.content)
-        if lower <= start && upper >= end { covered = NSUnionRange(covered, span.outer) }
-        else if start < lower && lower < end && upper >= end {
+        if lower <= start && upper >= end {
+          covered = NSUnionRange(covered, span.outer)
+        } else if start < lower && lower < end && upper >= end {
           covered = NSUnionRange(covered, NSRange(location: end, length: NSMaxRange(span.outer) - end))
           closing.append(span)
         } else if lower <= start && start < upper && upper < end {
@@ -83,7 +90,7 @@ public struct NessieRichMarkdown {
       let padding = block ? "\n" : (result.hasPrefix("\u{0060}") || result.hasSuffix("\u{0060}") ? " " : "")
       let lead = fence + padding
       let caret = span.outer.location + lead.utf16.count + offset + input.utf16.count
-      return (span.outer, lead + result + padding + fence, caret)
+      return LiteralEdit(range: span.outer, text: lead + result + padding + fence, caret: caret)
     } else if retainedCode == nil {
       var previous: Character?
       if lower > 0 {
@@ -97,7 +104,7 @@ public struct NessieRichMarkdown {
     }
     let wrap = input.isEmpty ? "" : marker ?? ""
     let prefix = left + wrap + words
-    return (covered, prefix + wrap + right, covered.location + prefix.utf16.count)
+    return LiteralEdit(range: covered, text: prefix + wrap + right, caret: covered.location + prefix.utf16.count)
   }
   func displayOffset(_ offset: Int) -> Int {
     var lower = 0, upper = visible.count
@@ -127,7 +134,6 @@ public struct NessieRichMarkdown {
     }
   }
 }
-
 
 private struct RichMarkdownRenderer {
   let markdown: String

@@ -165,8 +165,8 @@ internal fun UnreadPage(session: PageSession) {
     val projectId = session.uri.pathSegments.takeIf { it.getOrNull(2) == "projects" }?.getOrNull(3)
     val channelId = session.uri.getQueryParameter("channelId")?.takeIf { it.isNotBlank() }
     var filter by remember {
-        mutableStateOf(when (session.uri.lastPathSegment) {
-            "direct", "shared" -> session.uri.lastPathSegment
+        mutableStateOf(when (val section = session.uri.lastPathSegment.orEmpty()) {
+            "direct", "shared" -> section
             else -> if (projectId != null) "projects" else session.uri.getQueryParameter("section") ?: "all"
         })
     }

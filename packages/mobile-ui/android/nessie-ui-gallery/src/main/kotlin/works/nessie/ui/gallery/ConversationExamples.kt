@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import works.nessie.ui.NessieActions
+import works.nessie.ui.NessieAttachmentPreview
 import works.nessie.ui.NessieAvatar
 import works.nessie.ui.NessieAvatarShape
 import works.nessie.ui.NessieBarAction
@@ -261,7 +262,9 @@ internal fun OverlaysExample(onBack: () -> Unit) {
         }
     }
     NessieSheet("Proof.pdf", showPreview, { showPreview = false }, size = NessieSheetSize.Large, scrolls = false) {
-        AttachmentExample(Modifier.weight(1f))
+        var page by remember { mutableStateOf(1) }
+        NessieAttachmentPreview("Proof.pdf", proofImage(page), "Loading…", Modifier.weight(1f),
+            page = page, pageCount = 2, onPageChange = { page = it })
     }
     NessieSheet(
         "Rename client",

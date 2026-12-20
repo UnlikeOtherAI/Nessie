@@ -15,7 +15,8 @@ import type { NessiePagingState, NessieToast } from '../../states/NessieStates'
 import { space } from '../../theme/tokens.generated'
 import { Frame, noop } from '../furniture'
 import type { ExampleProps } from '../furniture'
-import { AttachmentExample } from './AttachmentExample'
+import { proofPages } from './AttachmentExample'
+import { NessieAttachmentPreview } from '../../screens/NessieAttachmentPreview'
 import { owners, wait } from './data'
 
 import { RichTextSample } from '../pages/FoundationsPage'
@@ -161,6 +162,7 @@ export function ConversationExample(props: ExampleProps) {
  */
 export function OverlaysExample(props: ExampleProps) {
   const [showPreview, setShowPreview] = useState(false)
+  const [proofPage, setProofPage] = useState(1)
   const [showRename, setShowRename] = useState(false)
   const [showOwner, setShowOwner] = useState(false)
   const [showActions, setShowActions] = useState(false)
@@ -229,7 +231,14 @@ export function OverlaysExample(props: ExampleProps) {
       </NessieScreen>
       <NessieSheet title="Proof.pdf" isPresented={showPreview} onClose={() => setShowPreview(false)} scrolls={false}>
         <Frame height={300}>
-          <AttachmentExample />
+          <NessieAttachmentPreview
+            title="Proof.pdf"
+            image={{ uri: `data:image/png;base64,${proofPages[proofPage - 1]}` }}
+            loadingLabel="Loading…"
+            page={proofPage}
+            pageCount={proofPages.length}
+            onPageChange={setProofPage}
+          />
         </Frame>
       </NessieSheet>
       <NessieSheet

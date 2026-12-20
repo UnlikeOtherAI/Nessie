@@ -100,6 +100,7 @@ struct ConversationExample: View {
 /// - `nessieToast`: a passing confirmation, with one action to take it back.
 struct OverlaysExample: View {
   @State private var showPreview = false
+  @State private var proofPage = 1
   @State private var showRename = false
   @State private var showOwner = false
   @State private var confirmDelete = false
@@ -129,7 +130,9 @@ struct OverlaysExample: View {
     }
     .nessieTopBar("Client")
     .nessieSheet("Proof.pdf", isPresented: $showPreview, size: .large, scrolls: false) {
-      AttachmentExample()
+      NessieAttachmentPreview(
+        title: "Proof.pdf", image: AttachmentExample.pageImage(proofPage), loadingLabel: "Loading…",
+        page: proofPage, pageCount: 2, onPageChange: { proofPage = $0 })
     }
     .nessieSheet(
       "Rename client", isPresented: $showRename,

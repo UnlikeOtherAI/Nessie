@@ -191,50 +191,56 @@ public struct NessieRichTextEditor: View {
       let selection = NSRange(location: existing.outer.location, length: content.utf16.count)
       replace(existing.outer, with: content, selection: selection)
     } else if let delimiter = markers(kind) {
-      if selected.isEmpty { pending = pending == kind ? "" : kind }
-      else {
+      if selected.isEmpty {
+        pending = pending == kind ? "" : kind
+      } else {
         replace(range, with: delimiter + selected + delimiter,
           selection: NSRange(location: range.location + delimiter.utf16.count, length: range.length))
       }
     } else {
-      let block = model.source.lineRange(for: range)
-      let text = model.source.substring(with: block)
-      let finalBreak = text.hasSuffix("\n")
-      let content = finalBreak ? String(text.dropLast()) : text
-      let result: String
-      if kind == "codeBlock" {
-        let fence = String(repeating: "\u{0060}", count: 3)
-        result = fence + "\n" + content + "\n" + fence
-      } else {
-        let lines = content.components(separatedBy: "\n")
-        let pattern: String
-        switch kind {
-        case "h2": pattern = "^## "
-        case "h3": pattern = "^### "
-        case "quote": pattern = "^> "
-        case "numberedList": pattern = #"^\d+\. "#
-        default: pattern = #"^[-*+] "#
-        }
-        let remove = lines.allSatisfy { $0.range(of: pattern, options: .regularExpression) != nil }
-        result = lines.enumerated().map { index, line in
-          let bare = line.replacingOccurrences(of: #"^(#{1,6}|>|[-*+]|\d+\.) "#, with: "", options: .regularExpression)
-          if remove { return bare }
-          let prefix: String
-          switch kind {
-          case "h2": prefix = "## "
-          case "h3": prefix = "### "
-          case "quote": prefix = "> "
-          case "numberedList": prefix = "\(index + 1). "
-          default: prefix = "- "
-          }
-          return prefix + bare
-        }.joined(separator: "\n")
-      }
-      let caret = block.location + (kind == "codeBlock" ? 4 + content.utf16.count : result.utf16.count)
-      replace(block, with: result + (finalBreak ? "\n" : ""), selection: NSRange(location: caret, length: 0))
+      applyBlock(kind, range: range)
     }
     view.becomeFirstResponder()
   }
+
+  private func applyBlock(_ kind: String, range: NSRange) {
+    let block = model.source.lineRange(for: range)
+    let text = model.source.substring(with: block)
+    let finalBreak = text.hasSuffix("\n")
+    let content = finalBreak ? String(text.dropLast()) : text
+    let result: String
+    if kind == "codeBlock" {
+      let fence = String(repeating: "\u{0060}", count: 3)
+      result = fence + "\n" + content + "\n" + fence
+    } else {
+      let lines = content.components(separatedBy: "\n")
+      let pattern: String
+      switch kind {
+      case "h2": pattern = "^## "
+      case "h3": pattern = "^### "
+      case "quote": pattern = "^> "
+      case "numberedList": pattern = #"^\d+\. "#
+      default: pattern = #"^[-*+] "#
+      }
+      let remove = lines.allSatisfy { $0.range(of: pattern, options: .regularExpression) != nil }
+      result = lines.enumerated().map { index, line in
+        let bare = line.replacingOccurrences(of: #"^(#{1,6}|>|[-*+]|\d+\.) "#, with: "", options: .regularExpression)
+        if remove { return bare }
+        let prefix: String
+        switch kind {
+        case "h2": prefix = "## "
+        case "h3": prefix = "### "
+        case "quote": prefix = "> "
+        case "numberedList": prefix = "\(index + 1). "
+        default: prefix = "- "
+        }
+        return prefix + bare
+      }.joined(separator: "\n")
+    }
+    let caret = block.location + (kind == "codeBlock" ? 4 + content.utf16.count : result.utf16.count)
+    replace(block, with: result + (finalBreak ? "\n" : ""), selection: NSRange(location: caret, length: 0))
+  }
+
   private func replace(_ range: NSRange, with replacement: String, selection: NSRange? = nil) {
     let source = model.source.replacingCharacters(in: range, with: replacement)
     display(source, range: selection ?? NSRange(location: range.location + replacement.utf16.count, length: 0))

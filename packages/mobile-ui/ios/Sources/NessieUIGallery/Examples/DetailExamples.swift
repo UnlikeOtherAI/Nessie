@@ -23,7 +23,8 @@ struct DetailExample: View {
         NessieButton("Send reminder", variant: .tinted, size: .compact) { toast = NessieToast("Reminder sent") }
       }
       .nessiePageMargin()
-      NessieHTMLPreview(html: "<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>").frame(height: 160)
+      NessieHTMLPreview(html: "<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>")
+        .frame(height: 160)
       NessieSection("Details") {
         NessieValueRow("Customer", value: "Brightwater Ltd")
         NessieValueRow("Due", value: "12 Dec 2026", tone: .danger)
