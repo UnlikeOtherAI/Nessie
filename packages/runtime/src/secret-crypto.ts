@@ -85,6 +85,7 @@ export const AT_REST_SECRET_PURPOSE = {
   // A connect session's discovered Pages and their tokens, until the person confirms.
   commsMetaDiscovery: 'comms.meta.discovery',
   dashboardCredential: 'dashboard.credential',
+  deepTestGitToken: 'deeptest.git-token',
   executorCommand: 'executor.command',
   // A secret a person typed to answer a coding session's request, until it is
   // handed to the computer once. Outside the rotation inventory for the same

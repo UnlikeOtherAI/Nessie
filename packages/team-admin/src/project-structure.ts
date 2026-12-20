@@ -131,6 +131,7 @@ export const listAccessibleProjectIds = async (
   const projects = await prisma.project.findMany({
     where: {
       channelRoot: false,
+      isSecurityProject: false,
       ...projectInViewerTeamWhere(viewer),
       ...(viewer.isOrganizationAdmin ? {} : { members: { some: { userId: viewer.userId } } }),
     },
@@ -220,6 +221,7 @@ export const listProjectsForUser = async (
   const projects = await prisma.project.findMany({
     where: {
       channelRoot: false,
+      isSecurityProject: false,
       ...projectInViewerTeamWhere(viewer),
       ...(viewer.isOrganizationAdmin
         ? {}
@@ -350,6 +352,7 @@ export const createProjectInTransaction = async (
     organizationId: string
     teamId: string
     visibility: 'public' | 'protected'
+    isSecurityProject?: boolean
     memberUserIds: readonly string[]
     /** Every project gets its own `#general` unless its creator says otherwise. */
     withGeneralChannel?: boolean
@@ -361,6 +364,7 @@ export const createProjectInTransaction = async (
       organizationId: input.organizationId,
       teamId: input.teamId,
       visibility: input.visibility,
+      ...(input.isSecurityProject ? { isSecurityProject: true } : {}),
       members: { create: input.memberUserIds.map((userId, index) => ({
         userId, role: index === 0 ? 'owner' as const : 'member' as const,
       })) },

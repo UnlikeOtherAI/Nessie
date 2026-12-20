@@ -1,74 +1,209 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 
-import { DEEP_TEST_PATH, securityFindingPath, securityProjectPath } from '../components/features/deep-test/deep-test-paths'
 import {
-  exampleFindings, paymentsCoverage, paymentsReviews, waitingProjects,
-} from '../components/features/deep-test/example/example-data'
+  DEEP_TEST_PATH,
+  securityFindingPath,
+  securityProjectPath,
+} from '../components/features/deep-test/deep-test-paths'
 import { FindingPage } from '../components/features/deep-test/FindingPage'
-import { DeepTestPreviewNotice } from '../components/features/deep-test/preview/DeepTestPreviewNotice'
-import { useDeepTestPreview } from '../components/features/deep-test/preview/useDeepTestPreview'
 import { SecurityProjectGate } from '../components/features/deep-test/SecurityProjectGate'
+import { SecurityProjectMembersDialog } from '../components/features/deep-test/SecurityProjectMembersDialog'
 import { SecurityReviewPage } from '../components/features/deep-test/SecurityReviewPage'
+import { Button } from '../components/primitives/Button'
+import { Notice } from '../components/primitives/Notice'
+import { PageBody } from '../components/shared/PageBody'
+import { ScreenHeader } from '../components/shared/ScreenHeader'
+import {
+  useAddSecurityProjectMember,
+  useDeepTestAccess,
+  useDeepTestFinding,
+  useDeepTestProjectDetail,
+  useEnsureSecurityFindingTicket,
+  useRemoveSecurityProjectMember,
+  useStartSecurityReview,
+} from '../facades/deeptest/hooks'
+import { useUsers } from '../facades/users/hooks'
 import { usePhoneNavigation } from '../navigation/PhoneNavigationContext'
 import { RedirectRoute } from '../navigation/RedirectRoute'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useToasts } from '../providers/ToastProvider'
 
-/** Where the preview ends: what a security project shares with every project, which the example ones do not have. */
-const useNotInPreview = (): (() => void) => {
-  const { t } = useTranslation('deepTest')
-  const { pushToast } = useToasts()
-  return () => pushToast({ body: t('preview.stops.text'), title: t('preview.stops.title') })
-}
-
 /**
- * A security project, among the other projects. Somebody whose identity is not
- * verified gets the gate in place of everything the project holds; everybody
- * else its reviews and findings.
- *
- * The projects are the example ones kept in this tab (`useDeepTestPreview`).
- * A real one is a project like any other with this page as its Security section.
+ * A live security project, backed by Nessie's protected project + board and
+ * DeepTest2's investigations. Any member whose UOA KYC is not verified sees the
+ * gate in place of every finding and review.
  */
 export const SecurityProjectPage = () => {
   const { projectId } = useParams()
-  const preview = useDeepTestPreview()
+  const { t } = useTranslation('deepTest')
+  const { t: common } = useTranslation('common')
   const openRoute = useOpenRoute()
-  const notInPreview = useNotInPreview()
-  const project = preview.projects.find((item) => item.id === projectId)
-  if (!project) return <RedirectRoute to={DEEP_TEST_PATH} />
-  const { identity } = preview.access
-  if (identity.state !== 'verified') {
-    const invited = waitingProjects[0]!
-    return <SecurityProjectGate addedBy={{ at: invited.addedAt, name: invited.addedBy }} identity={identity}
-      projectName={project.name} />
+  const { pushToast } = useToasts()
+  const [membersOpen, setMembersOpen] = useState(false)
+
+  const accessQuery = useDeepTestAccess(Boolean(projectId))
+  const verified = accessQuery.data?.access.identity.state === 'verified'
+  const detailQuery = useDeepTestProjectDetail(projectId, verified)
+  const usersQuery = useUsers(membersOpen)
+  const startReview = useStartSecurityReview(projectId ?? '')
+  const addMember = useAddSecurityProjectMember(projectId ?? '')
+  const removeMember = useRemoveSecurityProjectMember(projectId ?? '')
+
+  if (!projectId) return <RedirectRoute to={DEEP_TEST_PATH} />
+
+  if (accessQuery.isPending) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <ScreenHeader title={t('title')} />
+        <PageBody>
+          <p className="text-sm text-[color:var(--tx2)]">{common('loading')}</p>
+        </PageBody>
+      </div>
+    )
   }
-  const finished = project.id === 'payments' && project.review?.state === 'finished'
+
+  if (accessQuery.data && accessQuery.data.access.identity.state !== 'verified') {
+    const waiting = accessQuery.data.access.waiting.find((item) => item.id === projectId)
+    return (
+      <SecurityProjectGate
+        addedBy={{ at: waiting?.addedAt ?? new Date().toISOString(), name: waiting?.addedBy ?? '' }}
+        identity={accessQuery.data.access.identity}
+        projectName={waiting?.name ?? t('title')}
+      />
+    )
+  }
+
+  if (detailQuery.isPending) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <ScreenHeader title={t('title')} />
+        <PageBody>
+          <p className="text-sm text-[color:var(--tx2)]">{common('loading')}</p>
+        </PageBody>
+      </div>
+    )
+  }
+
+  if (detailQuery.isError || !detailQuery.data) {
+    const message =
+      detailQuery.error instanceof Error ? detailQuery.error.message : common('error')
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <ScreenHeader title={t('title')} />
+        <PageBody>
+          <div className="grid max-w-2xl gap-4">
+            <Notice role="alert" tone="danger">{message}</Notice>
+            <div>
+              <Button onClick={() => void detailQuery.refetch()}>{common('retry')}</Button>
+            </div>
+          </div>
+        </PageBody>
+      </div>
+    )
+  }
+
+  const detail = detailQuery.data
   return (
-    <SecurityReviewPage banner={<DeepTestPreviewNotice />} coverage={finished ? paymentsCoverage : null}
-      findings={exampleFindings(project)} memberCount={finished ? 4 : 3} onFixAccess={notInPreview}
-      onOpenFinding={(findingId) => { void openRoute(securityFindingPath(project.id, findingId)) }}
-      onOpenMembers={notInPreview} onStartReview={() => preview.startReview(project.id)} project={project}
-      reviews={finished ? paymentsReviews : project.review ? [project.review] : []} />
+    <>
+      <SecurityReviewPage
+        coverage={detail.coverage}
+        findings={detail.findings}
+        memberCount={detail.memberCount}
+        onFixAccess={() => {
+          void openRoute(DEEP_TEST_PATH)
+        }}
+        onOpenFinding={(findingId) => {
+          void openRoute(securityFindingPath(detail.project.id, findingId))
+        }}
+        onOpenMembers={() => setMembersOpen(true)}
+        onStartReview={() => {
+          startReview.mutate(undefined, {
+            onError: (err) => {
+              pushToast({
+                body: err instanceof Error ? err.message : common('error'),
+                title: detail.project.name,
+              })
+            },
+          })
+        }}
+        project={detail.project}
+        reviews={detail.reviews}
+      />
+      <SecurityProjectMembersDialog
+        members={detail.members}
+        onAdd={async (userId) => {
+          await addMember.mutateAsync({ userId })
+        }}
+        onClose={() => setMembersOpen(false)}
+        onRemove={async (userId) => {
+          await removeMember.mutateAsync({ userId })
+        }}
+        open={membersOpen}
+        users={usersQuery.data ?? []}
+      />
+    </>
   )
 }
 
-/** One finding of a security project. Its ticket is where the fix is tracked. */
+/** One finding of a live security project. Opening its ticket creates or jumps to the real Board ticket. */
 export const SecurityProjectFindingPage = () => {
   const { findingId, projectId } = useParams()
-  const preview = useDeepTestPreview()
+  const { t } = useTranslation('deepTest')
+  const { t: common } = useTranslation('common')
   const navigation = usePhoneNavigation()
   const openRoute = useOpenRoute()
-  const notInPreview = useNotInPreview()
-  const project = preview.projects.find((item) => item.id === projectId)
-  if (!project) return <RedirectRoute to={DEEP_TEST_PATH} />
-  const parent = securityProjectPath(project.id)
-  const finding = exampleFindings(project).find((item) => item.id === findingId)
-  // The gate stands on the project's own address, so nothing of a finding is drawn for somebody not verified.
-  if (!finding || preview.access.identity.state !== 'verified') return <RedirectRoute to={parent} />
+  const { pushToast } = useToasts()
+
+  const accessQuery = useDeepTestAccess(Boolean(projectId))
+  const verified = accessQuery.data?.access.identity.state === 'verified'
+  const findingQuery = useDeepTestFinding(projectId, findingId, verified)
+  const ensureTicket = useEnsureSecurityFindingTicket(projectId ?? '', findingId ?? '')
+
+  if (!projectId || !findingId) return <RedirectRoute to={DEEP_TEST_PATH} />
+  const parent = securityProjectPath(projectId)
+
+  if (accessQuery.data && !verified) return <RedirectRoute to={parent} />
+
+  if (accessQuery.isPending || findingQuery.isPending) {
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <ScreenHeader title={t('title')} />
+        <PageBody>
+          <p className="text-sm text-[color:var(--tx2)]">{common('loading')}</p>
+        </PageBody>
+      </div>
+    )
+  }
+
+  if (findingQuery.isError || !findingQuery.data) {
+    return <RedirectRoute to={parent} />
+  }
+
+  const { commit, finding, projectName } = findingQuery.data
   return (
-    <FindingPage banner={<DeepTestPreviewNotice />} commit={project.review?.commit ?? ''} finding={finding}
-      onBack={() => { if (navigation) navigation.performBack(); else void openRoute(parent, { replace: true }) }}
-      onOpenTicket={notInPreview} projectName={project.name} />
+    <FindingPage
+      commit={commit}
+      finding={finding}
+      onBack={() => {
+        if (navigation) navigation.performBack()
+        else void openRoute(parent, { replace: true })
+      }}
+      onOpenTicket={() => {
+        ensureTicket.mutate(undefined, {
+          onSuccess: (ticket) => {
+            void openRoute(`${ticket.boardPath}?task=${encodeURIComponent(ticket.taskId)}`)
+          },
+          onError: (err) => {
+            pushToast({
+              body: err instanceof Error ? err.message : common('error'),
+              title: projectName,
+            })
+          },
+        })
+      }}
+      projectName={projectName}
+    />
   )
 }

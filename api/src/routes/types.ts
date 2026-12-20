@@ -4,10 +4,13 @@ import type { PrismaClient } from '@prisma/client'
 import type {
   DeepCrmMcpIdentityService,
   DeepSignalMcpIdentityService,
+  DeepTestClient,
+  DeepTestIdentityService,
   FileService,
   LedgerIdentityService,
   DecisionModelClient,
   ModelClient,
+  UoaDeepTestComplianceClient,
   UoaOrgRequestDeps,
 } from '@nessie/runtime'
 import type { CaptureConfig } from '@nessie/memory'
@@ -69,6 +72,9 @@ export type RouteDeps = ServerContext & {
    * never reaches DeepCRM need not build one.
    */
   deepCrmMcpIdentity?: DeepCrmMcpIdentityService | null
+  deepTestIdentity?: DeepTestIdentityService | null
+  deepTestClient?: DeepTestClient | null
+  uoaDeepTestCompliance?: UoaDeepTestComplianceClient | null
   // Single chokepoint for all blob file work (store/stream/delete + accounting).
   fileService: FileService
   /**

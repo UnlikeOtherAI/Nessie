@@ -2,7 +2,7 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useCallback, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useDeepTestPreviewState } from '../../components/features/deep-test/preview/preview-store'
+import { useDeepTestProjects } from '../../facades/deeptest/hooks'
 import { useProjectDocumentsMenu } from '../../components/shared/project-documents-menu'
 import { SidebarMenu } from '../../components/shared/sidebar-menu'
 import { useAttentionSummary } from '../../facades/alerts/hooks'
@@ -58,8 +58,17 @@ export const ProjectsSidebarNav = ({
   const { data: projects = [] } = projectsQuery
   const { data: attention } = useAttentionSummary()
 
-  // The example security projects of the DeepTest preview, until the API lists real ones.
-  const deepTest = useDeepTestPreviewState()
+  // Live security projects for the active team (locked until the viewer completes UOA KYC).
+  const deepTestQuery = useDeepTestProjects(!guest)
+  const deepTestData = deepTestQuery.data
+  const sidebarSecurityProjects = deepTestData
+    ? {
+        locked: deepTestData.locked,
+        projects: deepTestData.locked
+          ? deepTestData.waiting.map((item) => ({ id: item.id, name: item.name }))
+          : deepTestData.projects.map((item) => ({ id: item.id, name: item.name })),
+      }
+    : undefined
 
   const archiveProject = useSetProjectArchived()
   const [archiveTarget, setArchiveTarget] = useState<string | null>(null)
@@ -129,7 +138,7 @@ export const ProjectsSidebarNav = ({
       : projectsQuery.isError ? { status: 'error', message: tProjects('directory.error'),
         onRetry: () => { void projectsQuery.refetch() }, retryLabel: tCommon('retry') }
         : { status: 'loading', label: tProjects('directory.loading') },
-    securityProjects: guest ? undefined : { locked: deepTest.identity.state !== 'verified', projects: deepTest.projects },
+    securityProjects: guest ? undefined : sidebarSecurityProjects,
     showBoardSelection: Boolean(boardSettingsMatch || boardWorkMatch),
     starredProjectIds,
     t,
