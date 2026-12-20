@@ -214,9 +214,12 @@ export const createRequestHelpers = (
     if (!row?.isSecurityProject) return true
     if (actorContext.actor.actorType !== 'user') return false
     const uoaIdentity = actorContext.actionContext.uoaIdentity
-    if (!uoaDeepTestCompliance || !uoaIdentity) return false
+    if (!uoaDeepTestCompliance || !uoaIdentity || uoaIdentity.tokenVersion === null) return false
     try {
-      const status = await uoaDeepTestCompliance.getKycStatus(uoaIdentity)
+      const status = await uoaDeepTestCompliance.getKycStatus({
+        ...uoaIdentity,
+        tokenVersion: uoaIdentity.tokenVersion,
+      })
       return status.self.state === 'verified'
     } catch {
       return false
