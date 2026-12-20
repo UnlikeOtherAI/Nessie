@@ -49,15 +49,24 @@ export const GroupDmSidebarLabel = ({ label }: GroupDmSidebarLabelProps) => {
   }, [])
 
   useLayoutEffect(() => {
+    if (candidates.length <= 1) {
+      const only = candidates[0]?.text ?? label
+      setDisplayLabel((current) => (current === only ? current : only))
+      return
+    }
     const measurement = measurementRef.current
     if (!measurement || availableWidth <= 0) return
 
-    const selected = selectGroupDmSidebarLabel(candidates, availableWidth, (text) => {
-      measurement.textContent = text
-      return measurement.getBoundingClientRect().width
-    })
-    setDisplayLabel((current) => (current === selected.text ? current : selected.text))
-  }, [availableWidth, candidates])
+    try {
+      const selected = selectGroupDmSidebarLabel(candidates, availableWidth, (text) => {
+        measurement.textContent = text
+        return measurement.getBoundingClientRect().width
+      })
+      setDisplayLabel((current) => (current === selected.text ? current : selected.text))
+    } finally {
+      measurement.textContent = ''
+    }
+  }, [availableWidth, candidates, label])
 
   useLayoutEffect(() => {
     if (!tooltipOpen) return undefined
@@ -82,11 +91,13 @@ export const GroupDmSidebarLabel = ({ label }: GroupDmSidebarLabelProps) => {
         ref={labelRef}
       >
         {displayLabel}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none fixed left-[-9999px] top-[-9999px] whitespace-pre opacity-0"
-          ref={measurementRef}
-        />
+        {candidates.length > 1 ? (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none fixed left-[-9999px] top-[-9999px] whitespace-pre opacity-0"
+            ref={measurementRef}
+          />
+        ) : null}
       </span>
       {tooltipOpen && typeof document !== 'undefined'
         ? createPortal(

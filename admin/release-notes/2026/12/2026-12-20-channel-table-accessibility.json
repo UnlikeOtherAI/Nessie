@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Accessible labels for table columns, channel creation, and channel sidebar",
+  "changes": [
+    "Add programmatic labels and descriptions to the Add a column dialog's text inputs and column-type options, and mark the channel name input required with explicit accessible labels in Create a channel.",
+    "Clear sidebar label measurement text so channel names appear once in the Channels sidebar text tree."
+  ]
+}
