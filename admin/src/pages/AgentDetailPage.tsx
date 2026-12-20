@@ -65,7 +65,7 @@ export const AgentDetailPage = () => {
     )
   }
 
-  return <AgentPage agent={agent} onBack={onBack} />
+  return <AgentPage agent={agent} onBack={onBack} onDeleted={() => void navigate(AGENTS_PATH, { replace: true })} />
 }
 
 /**
