@@ -21,6 +21,10 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         session.get(path)
     }
     if (!client && !read.accessLost) InboxLive(session, path, 10_000L, read.loading || actions.busy != null) { activity++ }
+    // An expired grant temporarily removes the authorized reader. Only a
+    // definitive refusal, a new owner or an idle editor releases its hold.
+    val editor = remember(session.route.owner, path, read.denied) { InboxReplyState() }
+    HoldLaunchPush(session, editor.holding)
     val value = read.value
     val conversation = value?.obj("conversation") ?: JSONObject()
     val permissions = conversation.obj("permissions")
@@ -94,7 +98,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
                 InboxReaderAnnotations(session, message.id, actions, annotations)
             }
         }
-        InboxReply(session, base, value, messages, actions)
+        InboxReply(session, base, value, messages, actions, editor)
         NessieLink(session.copy("Refresh"), onClick = actions::refresh)
     }
 }

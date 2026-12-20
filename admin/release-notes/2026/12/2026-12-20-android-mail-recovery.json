@@ -2,7 +2,8 @@
   "schema": 1,
   "title": "Keep your place in Mail and retry internal notes",
   "changes": [
-    "On Android, swipe a thread to mark it read or unread, archive it or see more actions. Mail keeps your place when the inbox updates.",
+    "On Android, swipe a thread to mark it read or unread, archive it or see more actions. You can select threads across pages. If a mailbox needs reconnecting, open its settings from Mail.",
+    "Android keeps a notification waiting while your Inbox reply or note reloads after a session refresh.",
     "If a channel post succeeds but a direct copy is unconfirmed, Android explains what went through and lets you retry only the direct delivery.",
     "On Android and iOS, retrying an unchanged internal note after a lost response returns the saved note without adding a second copy."
   ]

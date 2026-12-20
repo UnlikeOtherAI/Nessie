@@ -45,11 +45,13 @@ class PageReadTest {
         val timeout = current.failedRead(PageFailure("HTTP_401"), true) { pending ->
             assertNull(pending.value)
             assertTrue(pending.accessLost)
+            assertFalse(pending.denied)
             assertTrue(pending.loading)
             assertFalse(pending.failed)
         }
         assertNull(timeout.value)
         assertTrue(timeout.failed)
+        assertFalse(timeout.denied)
         assertFalse(timeout.loading)
     }
 
@@ -57,6 +59,7 @@ class PageReadTest {
         for (code in listOf("HTTP_403", "HTTP_404")) {
             val refusal = current.failedRead(PageFailure(code), false) { fail("Unexpected renewal") }
             assertTrue(refusal.accessLost)
+            assertTrue(refusal.denied)
             assertTrue(refusal.failed)
             assertNull(refusal.value)
         }
