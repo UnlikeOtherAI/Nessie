@@ -1345,6 +1345,7 @@
     "teamSection": {
       "invitedBy": "pozval {{name}}",
       "expires": "platnost do {{date}}",
+      "expired": "platnost vypršela {{date}}",
       "needsApproval": "Vyžaduje schválení",
       "approveFailed": "Pozvání se nepodařilo schválit. Zkuste to znovu.",
       "approve": "Schválit",

@@ -111,6 +111,7 @@ export const attachGrantsToRegistryEntries = async (
       OR: [
         {
           agent: {
+            deletedAt: null,
             organizationId,
             AND: [
               agentWorkingInTeamWhere(teamId),

@@ -1345,6 +1345,7 @@
     "teamSection": {
       "invitedBy": "invitato da {{name}}",
       "expires": "scade il {{date}}",
+      "expired": "scaduto il {{date}}",
       "needsApproval": "Approvazione necessaria",
       "approveFailed": "Impossibile approvare l’invito. Riprova.",
       "approve": "Approva",

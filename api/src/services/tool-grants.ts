@@ -248,6 +248,7 @@ export const createGrant = async (
     const agent = await prisma.agent.findFirst({
       where: {
         id: input.agentId,
+        deletedAt: null,
         organizationId: input.organizationId,
         ...(input.actorUserId !== undefined
           ? {
