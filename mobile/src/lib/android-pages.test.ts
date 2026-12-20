@@ -1,7 +1,162 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { AndroidAdmissions, isAndroidPage, launchDestination, launchPaths } from './android-pages'
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import {
+  AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
+  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
+  recordNativeDestination, returningMenu, returningSection, returningTab,
+} from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('a refreshed session can open a native address without assuming a different team or hosted menu', () => {
+  for (const path of ['/channels', '/channels/inbox/threads', '/alerts', '/threads', '/unread-messages']) {
+    assert.equal(returningSection(path, false), 'channels')
+  }
+  assert.equal(returningSection('/comms/inbox', false), 'comms')
+  for (const tablet of [false, true]) {
+    for (const key of ['channels', 'dev', 'comms']) {
+      assert.equal(returningSection(returningTab(key)!, tablet), key)
+    }
+    for (const path of ['/comms/inbox', '/mail', '/calendar', '/comms/tasks']) {
+      assert.equal(returningSection(path, tablet), 'comms')
+      assert.equal(returningMenu(path), 'comms')
+    }
+    assert.equal(returningSection('/dev/work?view=done', tablet), 'dev')
+    assert.equal(returningSection('/dev/machines?view=builds', tablet), undefined)
+    assert.equal(returningSection('/dev/work?teamId=other', tablet), undefined)
+    assert.equal(returningTab('admin'), undefined)
+    assert.equal(returningMenu('/channels/inbox/all'), undefined)
+  }
+  for (const path of ['/channels?team=other', '/comms/inbox?teamId=other', '/compose/project',
+    '/admin/agents', '//channels', '/account-menu', '/channels/../admin']) {
+    assert.equal(returningSection(path, false), undefined)
+  }
+})
+
+test('native restoration replaces list filters, preserves detail Back and removes consumed schedule links', () => {
+  const stack = ['/channels', '/comms', '/calendar?schedule=1&guest=studio']
+  recordNativeDestination(stack, '/calendar')
+  recordNativeDestination(stack, '/calendar?view=week')
+  assert.deepEqual(stack, ['/channels', '/comms', '/calendar?view=week'])
+  recordNativeDestination(stack, '/comms/tasks?status=open')
+  recordNativeDestination(stack, '/comms/tasks?status=done')
+  recordNativeDestination(stack, '/comms/tasks/new')
+  assert.deepEqual(stack.slice(-2), ['/comms/tasks?status=done', '/comms/tasks/new'])
+  recordNativeDestination(stack, '/comms/tasks?status=done')
+  assert.equal(stack.at(-2), '/calendar?view=week')
+  recordNativeDestination(stack, '/channels')
+  recordNativeDestination(stack, '/dev/work')
+  recordNativeDestination(stack, '/dev/work?view=done')
+  assert.deepEqual(stack, ['/channels', '/dev/work?view=done'])
+})
+
+test('only a matching painted owner takes over from the launch menu and hosted accessibility', () => {
+  const admissions = new AndroidAdmissions()
+  const page = { path: '/channels', routeKey: 'route', generation: 'team', owner: 'view' }
+  admissions.move({ kind: 'chat', key: page.routeKey, address: page.path, generation: page.generation })
+  assert.equal(admissions.presented(undefined, null), false)
+  assert.equal(admissions.presented(page, null), false)
+  assert.equal(admissions.presented(page, 'other'), false)
+  assert.equal(admissions.presented(page, page.owner), true)
+  admissions.retire(page.owner)
+  assert.equal(admissions.presented(page, page.owner), false)
+  const replacement = { ...page, owner: 'view2' }
+  assert.equal(admissions.presented(replacement, page.owner), false)
+  admissions.retireScope(page.generation)
+  assert.equal(admissions.presented(replacement, replacement.owner), false)
+})
+
+test('tablet navigation replaces the hosted rail and keeps the directory out of its own detail', () => {
+  const menu = { left: 65, width: 260 }
+  const single = { channelsWidth: 0, menuWidth: 0 }
+  assert.deepEqual(androidPageColumns('/channels/room', 405, 325, menu), single)
+  assert.deepEqual(androidPageColumns('/channels/?team=one', 1280, 325, menu), single)
+  assert.deepEqual(androidPageColumns(undefined, 1280, 325, menu), single)
+  assert.deepEqual(androidPageColumns('/channels/room', 1280, 325, menu), { channelsWidth: 325, menuWidth: 0 })
+  assert.deepEqual(androidPageColumns('/comms/inbox', 1280, undefined, menu), { channelsWidth: 0, menuWidth: 325 })
+  assert.equal(androidPageColumns('/threads', 800, 630).channelsWidth, 320)
+  assert.equal(androidPageColumns('/comms/inbox', 1280, undefined, menu, 35).menuWidth, 448)
+  assert.equal(androidPageColumns('/comms/inbox', 800, undefined, menu, 20).menuWidth, 280)
+  assert.equal(androidPageColumns('/comms/inbox', 800, undefined, menu, 50).menuWidth, 320)
+})
+
+test('Compose follows the owning tab even if a delayed screen message still names Channels', () => {
+  const tabs = [{ key: 'comms' }, { key: 'channels' }, { key: 'dev' }]
+  assert.equal(androidPageTab(tabs, 1, '/comms/conversations/one'), 0)
+  assert.equal(androidPageTab(tabs, 0, '/channels/inbox/all'), 1)
+  assert.equal(androidPageTab(tabs, 1, '/dev?tab=logs'), 2)
+  assert.equal(androidPageTab(tabs, 1, '/account-menu'), 1)
+  assert.equal(androidPageTab(tabs.slice(1), 1, '/comms'), 1)
+  assert.equal(androidPageTab(tabs, 2, undefined), 2)
+})
+
+test('a cached tab follows its key through reorder, revocation and notification launches', () => {
+  const tabs = [{ key: 'comms' }, { key: 'channels' }, { key: 'dev' }]
+  assert.equal(launchTab(tabs, 'channels'), 1)
+  assert.equal(launchTab(tabs, 'comms'), 0)
+  assert.equal(launchTab(tabs, 'project:old'), -1)
+  assert.equal(launchTab(tabs, 'comms', '/alerts'), -1)
+})
+
+test('the handoff deadline cannot drop a cached room while the document is still loading', () => {
+  assert.equal(androidLaunchTimeout(false, null), null)
+  assert.equal(androidLaunchTimeout(true, null), null)
+  assert.equal(androidLaunchTimeout(false, '/channels'), null)
+  assert.equal(androidLaunchTimeout(true, '/channels'), 12000)
+  assert.equal(androidLaunchTimeout(true, '/login'), null)
+  assert.equal(androidLaunchTimeout(true, '/settings'), null)
+})
+
+test('version two admits every Swift Clients pattern and Dev destination', () => {
+  const file = new URL('../../modules/nessie-chat/ios/Clients/ClientsRoute.swift', import.meta.url)
+  const source = readFileSync(fileURLToPath(file.href), 'utf8')
+  const routes = [...source.matchAll(/\(\.\w+, "(\/[^"]+)"\)/g)].map(match => match[1]!.replace(/:\w+/g, 'one'))
+  assert.ok(routes.length >= 45, 'read the Swift route list')
+  for (const path of [...routes, '/dev/work', '/dev/work/one', '/dev/work/one/sessions/two',
+    '/dev/machines?view=capacity', '/dev/computers/one?view=availability', '/dev/t3/one/two',
+    '/comms/newsletter/forms?new=1']) assert.ok(isComposePage(path), path)
+  assert.ok(isComposePage('/dev', true))
+  for (const path of ['/dev', '/dev/machines?view=load', '/dev/computers/one', '/dev/work?view=done&view=open',
+    '/comms//inbox', '/comms/accounts/%2e%2e', '/comms/customers/%00', '/comms/accounts/one/other']) {
+    assert.equal(isComposePage(path), false, path)
+  }
+})
+
+test('version two accepts channel, message, research and mail links without widening installed v1', () => {
+  const id = '890df18a-a83f-46d6-8718-e03c7cb45702'
+  const room = '/channels/' + id
+  for (const path of ['/channels', '/channels/new', '/channels/inbox', '/channels/inbox/all', '/channels/inbox/compose',
+    '/channels/inbox/all?query=from%3Aalex', '/channels/inbox/mail/gmail/' + id + '?folder=all&query=proof',
+    '/mail/compose', '/mail/gmail/' + id + '/provider-thread?folder=all',
+    '/channels/inbox/mail/gmail/' + id + '/compose?compose=' + id,
+    '/channels/inbox/mail/compose', '/channels/inbox/mail/gmail/' + id + '/threads/m?reply=1',
+    '/unread-messages?channelId=' + id, '/threads?research=new', room, room + '/info/members/add',
+    room + '/threads/' + id + '/replies/' + id + '?messageId=' + id, room + '?tab=files']) {
+    assert.equal(isComposePage(path), true, path)
+    assert.equal(isAndroidPage(path), false, path)
+  }
+  for (const path of [room + '?tab=unknown', room + '?message=42', room + '?agentCard=one', '/threads?research=42',
+    '/channels/inbox/all?query=a&other=b', '/mail/unknown/' + id + '/provider-thread',
+    '/channels/inbox/mail/unknown/' + id, '/channels/inbox/mail/compose?bogus=1']) {
+    assert.equal(isComposePage(path), false, path)
+  }
+})
+
+test('sheet grants expire with the page underneath even when the next page is on the same team', () => {
+  const admission = new AndroidAdmissions()
+  const destination = { kind: 'chat', key: 'first', address: '/channels', generation: 'live' }
+  const sheet = { owner: 's', routeKey: '/compose/channel', path: '/compose/channel?projectId=p',
+    sheetFor: 'first', generation: 'live' }
+  admission.move(destination)
+  assert.ok(admission.admits(sheet))
+  assert.equal(admission.admits({ ...sheet, routeKey: '/account-menu' }), false)
+  admission.move({ ...destination, key: 'next' })
+  assert.equal(admission.admits(sheet), false)
+  admission.retireScope('live')
+  admission.move(destination)
+  assert.equal(admission.admits(sheet), false)
+})
 
 test('only the current Android route and live team can admit or renew an owner', () => {
   const admission = new AndroidAdmissions()

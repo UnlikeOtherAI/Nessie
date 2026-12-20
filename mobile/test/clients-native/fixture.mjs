@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { androidChannels } from '../android-pages/channels.mjs'
+import { androidWork, proofAttachments } from '../android-pages/work.mjs'
 import { createFirstEmail } from './first-email.mjs'
 import { createClientJourneys } from './journeys.mjs'
 
@@ -13,6 +15,8 @@ const form = {
 }
 
 export function createNativeClientsFixture() {
+  let channels = process.env.ANDROID_CHANNELS_FIXTURE === '1' ? androidChannels() : null
+  let work = channels && process.env.ANDROID_WORK_FIXTURE === '1' ? androidWork(form) : null
   let journeys = createClientJourneys()
   let marker = randomUUID()
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
@@ -23,7 +27,8 @@ export function createNativeClientsFixture() {
     if (grant.fixtureToken === true && grant.apiOrigin === origin
       && grant.teamId === ids.team && grant.userId === ids.user && sessionOrganization && grant.organizationId === sessionOrganization
       && /^[a-f0-9-]{36}$/i.test(grant.owner) && grant.routeKey && grant.generation
-      && /^\/(?:comms|compose|mail|calendar|channels\/inbox\/(?:all|mail))(?:[/?]|$)/.test(grant.path)) grants.add(grant.path)
+      && (/^\/(?:comms|compose|mail|calendar|channels\/inbox\/(?:all|mail))(?:[/?]|$)/.test(grant.path)
+        || (channels && /^\/(?:channels|threads|alerts|dev|unread-messages)(?:[/?]|$)/.test(grant.path)))) grants.add(grant.path)
   }
   let denied = false
   let replies = 0
@@ -32,6 +37,8 @@ export function createNativeClientsFixture() {
   const control = (method, action) => {
     if (method === 'POST' && action === 'reset') {
       journeys = createClientJourneys()
+      if (channels) channels = androidChannels()
+      if (work) work = androidWork(form)
       marker = randomUUID()
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
@@ -60,6 +67,8 @@ export function createNativeClientsFixture() {
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
+    if (channels?.(route, request, ids)) return
+    if (work?.(route, request, ids)) return
     // Count the native team's projection separately from the embedded admin's fetches.
     if (method === 'GET' && pathname === '/api/v1/comms/overview/queue' && searchParams.get('teamId') === ids.team
       && !request.headers()['sec-fetch-mode'] && !request.headers().referer) {
@@ -76,6 +85,14 @@ export function createNativeClientsFixture() {
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (channels && method === 'GET' && pathname.startsWith('/api/v1/comms/mail/accounts/')
+        && /\/threads\/thread-[12]$/.test(pathname)) return shared(data => ({
+      ...data, messages: data.messages.map(row => ({ ...row,
+        ...(work && pathname.endsWith('thread-1') ? { attachments: proofAttachments(pathname, row.id) } : {}),
+        body: row.body + (row.bodyFormat === 'html'
+        ? '<p><a href="mailto:proof+print@studio.invalid?subject=Colour%20proof&amp;body=Hello%20Casey">Email the studio</a></p>'
+        : '\r\n> Please check the print budget.') })),
+    }))
     if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {
       const { teamId, organizationId, projectId } = me.context

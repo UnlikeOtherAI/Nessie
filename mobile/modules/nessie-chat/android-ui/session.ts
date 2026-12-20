@@ -11,6 +11,7 @@ const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i
 type StreamEvent = { owner: string; id: string; event: string; cursor: string; data: string }
 type Transport = {
   admit(grant: Grant, origin: string): void
+  accounts?(owner: string, wire: string): void
   retire(owner: string): void
   perform(owner: string, id: string, options: Record<string, string>): Promise<string>
   cancel(owner: string, id: string): void
@@ -260,6 +261,7 @@ export const androidChatModule = transport && {
     if (currentScope && JSON.parse(currentScope)[1] === generation) retire('')
   },
   accounts(owner: string, wire: string) {
+    transport.accounts?.(owner, wire)
     const session = sessions.get(owner)
     if (session) { session.accounts = rows(readJson(wire)); changed() }
   },

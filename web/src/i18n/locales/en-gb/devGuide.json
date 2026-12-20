@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "On your private Nessie Computer running the controller, use bella login with pinned HTTPS and allow Builderella in local apps. In Dev › Builderella, choose a fleet and sign in with your own Builderella token. Switching fleets signs you out. Workers alone do not appear.",
     "title": "Dev › Machines › Builds",
     "text": "With access to the team’s Builderella connection, compare CPU and memory reservations with actual use. You can also open Builds from Capacity or a computer’s Monitor. Open a build to check its steps and waiting time. A long run alone doesn’t mean it has stalled. Ask your assistant to investigate without stopping it. If you have control, review and confirm Stop build separately. Resources stay reserved until cleanup. Leaving a shared build may let it keep running. If readings are missing, ask an administrator to check the team connection and your access to the project and computer. In project chat, ask the CTO about that project’s builds. Only you can see the private details in the reply. Private triggers use their owner’s access. Team triggers use the agent’s access and exclude private computers. Working on a ticket doesn’t grant access to builds.",
     "revision": "Open a ticket in Dev › Work to see its linked builds. Build details show the source revision and the result of an independent check when available. After a new push, the earlier result stays linked to the revision that was tested."
@@ -160,7 +161,7 @@
       "A machine: on <strong>Availability</strong>, set what the machine is, the hours for coding sessions and builds, <strong>Sessions at once</strong> and <strong>Lend to the team</strong>, or press <strong>Pause all work</strong> or <strong>Resume work</strong>. Each choice saves when you make it. Hours use the time zone shown under the days."
     ],
     "pages": "A machine's <strong>Monitor</strong> and <strong>Sessions</strong> tabs, <strong>Live load</strong> on <strong>Machines</strong>, <strong>Failing CI</strong> and a session that Nessie Computer runs itself open inside the app as the same pages the browser shows. Back returns you to where you were. A phone held sideways shows all of Dev as pages. The tickets, the machines and who may change them are the same as in the browser.",
-    "android": "On Android, the app shows Dev as the same pages as the browser."
+    "android": "On Android, open More and choose Dev to check tickets, read session logs or change a machine’s availability."
   },
   "words": {
     "title": "What the words mean",

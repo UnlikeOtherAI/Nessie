@@ -479,17 +479,17 @@ export const readProjectDashboardSignals = async (
     activeDevThreads,
     failedVerificationTasks: failedVerificationCandidates
       .filter((task) => canReadTask(task.runId))
-      .map((task) => ({ id: task.id, title: task.title })),
+      .map((task) => ({ id: task.id, title: task.title ?? '' })),
     reviewTasks: reviewTasks
       .filter((task) => canReadTask(task.runId))
-      .map((task) => ({ id: task.id, title: task.title })),
+      .map((task) => ({ id: task.id, title: task.title ?? '' })),
     customerTasks: customerLinks
       .map((row) => row.task)
       .filter((task): task is NonNullable<typeof task> => Boolean(task) && canReadTask(task?.runId))
-      .map((task) => ({ id: task.id, title: task.title, priority: task.priority })),
+      .map((task) => ({ id: task.id, title: task.title ?? '', priority: task.priority })),
     sentryOpenTasks: sentryOpenTasksRaw
       .filter((task) => canReadTask(task.runId))
-      .map((task) => ({ id: task.id, title: task.title, priority: task.priority })),
+      .map((task) => ({ id: task.id, title: task.title ?? '', priority: task.priority })),
     regressedThoughts,
   })
 }

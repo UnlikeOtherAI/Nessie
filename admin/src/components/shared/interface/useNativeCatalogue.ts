@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { nativeChromeSuspended, subscribeNativeChromeSuspended } from '../../../navigation/full-bleed-layers'
+import { nativeChromeSuspended, nativeMenuSuspended, subscribeNativeChromeSuspended } from '../../../navigation/full-bleed-layers'
 import { siteAgentPageRoots } from '../../../lib/site-agent-page'
 import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../../lib/team-content-context'
 import { useNativeStack } from '../../../navigation/native-stack'
@@ -11,7 +11,7 @@ const inOwnColumn = (root: HTMLElement) => root.closest('[data-nessie-native-lis
 
 function catalogueFrame(root: HTMLElement, nativeStack: boolean) {
   const box = root.getBoundingClientRect()
-  if (nativeChromeSuspended() || !root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]')
+  if (!root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]')
     || box.width <= 0 || box.height <= 0) return null
   const ownColumn = inOwnColumn(root)
   const contextualStack = nativeStack && root.closest('.phone-contextual-root')
@@ -92,7 +92,9 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       unavailableEpoch = epoch ?? 0
     }
     const hide = () => withdraw(false)
+    const suspended = kind === 'menu' ? nativeMenuSuspended : nativeChromeSuspended
     const capture = () => {
+      if (suspended()) return null
       const epoch = target.__nessieNativeChatEpoch
       if (!epoch || !Number.isSafeInteger(epoch) || epoch < 1 || !scope.key || !isCurrentTeamContent(scope)) return null
       const bounds = catalogueFrame(element, nativeStack)
@@ -156,7 +158,7 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     const size = new ResizeObserver(schedule)
     size.observe(element)
     scope.signal.addEventListener('abort', hide, { once: true })
-    const unsuspend = subscribeNativeChromeSuspended(suspended => { if (suspended) hide(); else schedule() })
+    const unsuspend = subscribeNativeChromeSuspended(() => { if (suspended()) hide(); else schedule() })
     element.addEventListener('load', schedule, true)
     document.addEventListener('toggle', schedule, true)
     document.addEventListener('close', schedule, true)

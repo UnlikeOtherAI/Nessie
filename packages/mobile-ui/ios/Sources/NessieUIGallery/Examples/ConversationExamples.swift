@@ -49,8 +49,16 @@ struct ConversationExample: View {
       author: message.author, time: message.time,
       avatar: NessieAvatar(
         name: message.author, icon: message.isAgent ? .bot : nil, shape: message.isAgent ? .tile : .circle),
-      text: message.text, tag: message.isAgent ? "Agent" : nil, state: state, reactions: message.reactions,
-      menu: [[NessieMenuItem("Reply in thread", icon: .reply) {}, NessieMenuItem("Copy text", icon: .copy) {}]])
+      tag: message.isAgent ? "Agent" : nil, state: state, reactions: message.reactions,
+      menu: [[NessieMenuItem("Reply in thread", icon: .reply) {}, NessieMenuItem("Copy text", icon: .copy) {}]]
+    ) {
+      // NessieRichText uses the message content slot so links stay in the paragraph.
+      if message.id == 3 {
+        RichTextSample()
+      } else {
+        Text(message.text).nessieText(.body, .ink)
+      }
+    }
   }
 
   var body: some View {
@@ -88,8 +96,11 @@ struct ConversationExample: View {
 /// - `nessieSelectSheet`: picking from a long list.
 /// - `nessieConfirm`: before something that cannot be taken back. The button names the act.
 /// - `nessieActions`: a few ways to go on from one tap.
+/// - `NessieAttachmentPreview`: a local attachment shown in a large sheet.
 /// - `nessieToast`: a passing confirmation, with one action to take it back.
 struct OverlaysExample: View {
+  @State private var showPreview = false
+  @State private var proofPage = 1
   @State private var showRename = false
   @State private var showOwner = false
   @State private var confirmDelete = false
@@ -101,6 +112,7 @@ struct OverlaysExample: View {
   var body: some View {
     NessieScreen(surface: .grouped) {
       NessieSection("Sheets", footer: "A sheet is for a task that ends where it started.") {
+        NessieListRow("Proof.pdf", leading: .icon(.fileText), accessory: .chevron) { showPreview = true }
         NessieListRow("Rename", leading: .icon(.pencil), accessory: .value(name)) { showRename = true }
         NessieListRow("Owner", leading: .icon(.person), accessory: .value(owner ?? "No one")) { showOwner = true }
       }
@@ -117,6 +129,11 @@ struct OverlaysExample: View {
       }
     }
     .nessieTopBar("Client")
+    .nessieSheet("Proof.pdf", isPresented: $showPreview, size: .large, scrolls: false) {
+      NessieAttachmentPreview(
+        title: "Proof.pdf", image: AttachmentExample.pageImage(proofPage), loadingLabel: "Loading…",
+        page: proofPage, pageCount: 2, onPageChange: { proofPage = $0 })
+    }
     .nessieSheet(
       "Rename client", isPresented: $showRename,
       confirm: NessieSheetAction("Save", disabled: name.isEmpty) { showRename = false }

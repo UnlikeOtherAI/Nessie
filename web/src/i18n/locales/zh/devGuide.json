@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "在运行控制器的个人 Nessie Computer 上使用 bella login 登录，并在本地应用中允许 Builderella。在 Dev › Builderella 中选择机器组，使用自己的 Builderella 令牌登录。切换机器组时会退出登录。",
     "title": "Dev › Machines › Builds",
     "text": "获得团队 Builderella 的访问权限后，可对比预留和实际使用的 CPU 与内存。打开构建查看步骤和等待时间。仅凭耗时长不能判断构建卡住。可以请助手调查。停止操作需要权限和单独确认。清理完成后才会释放资源。退出共享构建后，它可能继续运行。 如果缺少读数，请让管理员检查团队连接以及你对项目和计算机的访问权限。在项目聊天中，可以向 CTO 询问该项目的构建情况。回复中的私密信息仅你可见。私有触发器使用所有者的权限。团队触发器使用智能体的权限，并排除私有计算机。处理工单不会授予构建访问权限。",
     "revision": "在 Dev › Work 中打开工单，即可查看关联的构建。构建详情会显示源代码修订版本，并在有结果时显示独立检查结果。推送新版本后，之前的结果仍与接受过检查的修订版本关联。"
@@ -160,7 +161,7 @@
       "机器：在 <strong>Availability</strong>（可用时间）下设置机器是什么、编程会话和构建的时段、<strong>Sessions at once</strong>（同时会话数）和 <strong>Lend to the team</strong>（借给团队），或按 <strong>Pause all work</strong>（暂停全部工作）或 <strong>Resume work</strong>（恢复工作）。每个选择在你操作时即保存。时段使用日期下方显示的时区。"
     ],
     "pages": "机器的 <strong>Monitor</strong>（监控）和 <strong>Sessions</strong>（会话）标签页、<strong>Machines</strong> 中的 <strong>Live load</strong>（实时负载）、<strong>Failing CI</strong>（失败的 CI），以及由 Nessie Computer 自己运行的会话，在应用内打开，页面与浏览器显示的相同。返回会带你回到原来的位置。横持手机时，整个 Dev 以页面形式显示。工单、机器以及谁可以更改它们，都与浏览器中相同。",
-    "android": "在 Android 上，应用以与浏览器相同的页面显示 Dev。"
+    "android": "在 Android 上，打开“更多”并选择“Dev”，即可查看工单、阅读会话日志或调整计算机的可用时间。"
   },
   "words": {
     "title": "这些词的含义",

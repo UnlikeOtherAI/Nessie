@@ -175,7 +175,7 @@ export const createProfileFixture = (provider, options) => {
         }
       }
       if (path.startsWith('/api/v1/comms/crm-records/')) {
-        const parts = path.split('/'), kind = parts[4]
+        const parts = path.slice(1).split('/'), kind = parts[4]
         let objectId = kind === 'businesses' ? objects.business : objects.person
         if (parts.length === 5) {
           objectId = url.searchParams.get('objectId') || objects[url.searchParams.get('role')] || objectId

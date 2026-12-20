@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Hitta runt",
       "text": [
-        "När du öppnar teamets Nessie-adress börjar du i <strong>Kanaler</strong>. Använd navigationen till vänster på en dator eller flikarna längst ner på en telefon för att flytta mellan områden. I en telefonwebbläsare kontrollerar du <strong>Mer</strong> om en flik inte syns. När du öppnar Android-appen igen kan du välja vart du vill gå medan Nessie kontrollerar om du är inloggad.",
+        "När du öppnar teamets Nessie-adress börjar du i <strong>Kanaler</strong>. Använd navigationen till vänster på en dator eller flikarna längst ner på en telefon för att flytta mellan områden. I en telefonwebbläsare kontrollerar du <strong>Mer</strong> om en flik inte syns. När du öppnar Android-appen igen kan du välja vart du vill gå medan Nessie kontrollerar om du är inloggad. Tryck på en kanal som du nyligen använt. Den öppnas när Nessie har bekräftat att du fortfarande har åtkomst.",
         "Återvänd till <strong>Kanaler</strong> för att <conversations>ta upp en konversation</conversations>, öppna <strong>Projekt</strong> för att <projects>hitta ett projekt</projects> eller öppna <strong>Dokument</strong> för att <documents>hitta en fil</documents>.",
         "Använd <strong>Senaste kanaler</strong> för att gå tillbaka till en konversation du besökt. På en dator använder du <strong>Bakåt</strong> och <strong>Framåt</strong> i det övre fältet för att följa dina tidigare steg."
       ]

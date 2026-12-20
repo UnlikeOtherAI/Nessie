@@ -3,7 +3,7 @@
     "navigation": {
       "title": "Löydä tiesi ympärillesi",
       "text": [
-        "Kun avaat tiimisi Nessie-osoitteen, aloitat kohdassa <strong>Kanavat</strong>. Käytä tietokoneen vasemmalla olevaa navigointipainiketta tai puhelimen alareunassa olevia välilehtiä liikkuaksesi alueiden välillä. Valitse puhelimen selaimessa <strong>Lisää</strong>, jos välilehti ei ole näkyvissä. Kun avaat Android-sovelluksen uudelleen, voit valita, minne haluat siirtyä, sillä aikaa kun Nessie tarkistaa kirjautumisesi.",
+        "Kun avaat tiimisi Nessie-osoitteen, aloitat kohdassa <strong>Kanavat</strong>. Käytä tietokoneen vasemmalla olevaa navigointipainiketta tai puhelimen alareunassa olevia välilehtiä liikkuaksesi alueiden välillä. Valitse puhelimen selaimessa <strong>Lisää</strong>, jos välilehti ei ole näkyvissä. Kun avaat Android-sovelluksen uudelleen, voit valita, minne haluat siirtyä, sillä aikaa kun Nessie tarkistaa kirjautumisesi. Napauta äskettäin käyttämääsi kanavaa. Se avautuu, kun Nessie vahvistaa, että sinulla on edelleen pääsy siihen.",
         "Palaa kohtaan <strong>Kanavat</strong> <conversations>poimiaksesi keskustelun</conversations>, avaamalla <strong>Projektit</strong> <projects>etsiksesi projektin</projects> tai avaamalla <strong>Dokumentit</strong> <documents>etsiksesi tiedoston</documents>.",
         "Käytä <strong>Viimeaikaisia ​​kanavia</strong> palataksesi keskusteluun, jossa olet käynyt. Käytä tietokoneessa yläpalkin <strong>Takaisin</strong>- ja <strong>Eteenpäin</strong>-painikkeita jäljittääksesi, missä olet ollut."
       ]

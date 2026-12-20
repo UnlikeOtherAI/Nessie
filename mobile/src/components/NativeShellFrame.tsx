@@ -27,6 +27,7 @@ import {
   getNativeWebviewFrameInsets, isAuthGateRoute, isFullScreenTaskRoute,
   shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen,
 } from '../lib/native-shell-layout'
+import { hasAndroidPages } from './AndroidPages'
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
 import { DUO_TAB_RAIL_GAP, DUO_TAB_RAIL_WIDTH, DuoNativeTabRail } from './DuoNativeTabRail'
 import { IpadNativeChrome } from './IpadNativeChrome'
@@ -61,6 +62,7 @@ type Props = PropsWithChildren<{
   recovery?: React.ReactNode
   stableChatFrame?: boolean
   nativeChatActive?: boolean
+  hideHostedAccessibility?: boolean
   /**
    * The native Channels home, drawn in the WebView's place while its tab shows
    * (docs/plans/2026-11-26-native-channels-home.md). It brings its own bar.
@@ -97,8 +99,8 @@ type Props = PropsWithChildren<{
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
   nativeStack, recovery,
-  nativeChatActive, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets, nativeChannelsRoot,
-  creationOverlayOpen,
+  nativeChatActive, hideHostedAccessibility, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets,
+  nativeChannelsRoot, creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   entryReady = false,
@@ -143,6 +145,7 @@ export const NativeShellFrame = ({
   // Hide the tab bar until we know the user is past the login/bootstrap gate,
   // or while the cached native Channels home is already presenting on cold start.
   const nativeHome = Boolean(renderNativeHome)
+  const hostedHidden = nativeHome || Boolean(hideHostedAccessibility)
   // The stack shows its bar from the first screen the signed-in page names,
   // or immediately when the cached native Channels home opens on cold launch.
   const stackShowing = nativeStack?.top.bar === true && !connectionRecoveryVisible
@@ -281,12 +284,13 @@ export const NativeShellFrame = ({
       )}
       <BlurTargetView ref={blurTargetRef} style={webviewLayerStyle}>
         <View style={styles.fill} pointerEvents={nativeHome ? 'none' : 'auto'}
-          accessibilityElementsHidden={nativeHome} importantForAccessibility={nativeHome ? 'no-hide-descendants' : 'auto'}>
+          accessibilityElementsHidden={hostedHidden} importantForAccessibility={hostedHidden ? 'no-hide-descendants' : 'auto'}>
           {children}
           {nativeStack ? null : recovery}
         </View>
+        {!nativeStack && (!nativeHome || IS_ANDROID) && !connectionRecoveryVisible
+          && renderNativeChat(focusedPresentation, false, 0)}
         {renderNativeHome?.(focusedPresentation, showNativePhoneCreationActions ? NATIVE_CREATION_LANE_CLEARANCE : 0)}
-        {!nativeStack && !nativeHome && !connectionRecoveryVisible && renderNativeChat(focusedPresentation, false, 0)}
       </BlurTargetView>
 
       {nativeStack ? (
@@ -310,7 +314,7 @@ export const NativeShellFrame = ({
       {/* After the WebView layer, not before it: the dock floats over a frame
           that now reaches the bottom of the window, and a later sibling is
           what puts it there on Android without relying on `zIndex` alone. */}
-      {showBar && IS_ANDROID && !tablet ? (
+      {showBar && IS_ANDROID && !tabsOnSide && !androidKeyboardOpen && (!tablet || hostedHidden) ? (
         <AndroidTabletTabBar
           tabs={navigationTabs}
           navigationState={navigationState}
@@ -319,7 +323,7 @@ export const NativeShellFrame = ({
           badgeCounts={attentionBadges}
           blurTarget={blurTargetRef}
           activeTintColor={accent}
-          bottom={insets.bottom + androidDockGeometry(androidLandscape).bottomGap}
+          bottom={insets.bottom + (hasAndroidPages ? 0 : androidDockGeometry(androidLandscape).bottomGap)}
           dark={isDark(ipadChromeSurface)}
           inactiveTintColor={inactive}
           landscape={androidLandscape}

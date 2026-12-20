@@ -245,7 +245,7 @@
   "where": {
     "title": "Slik finner du den",
     "items": [
-      "Åpne <strong>Clients</strong> på datamaskinen for å se <strong>Dashboard</strong>. På iPhone trykker du på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og velger deretter en side fra menyen.",
+      "Åpne <strong>Clients</strong> på datamaskinen for å se <strong>Dashboard</strong>. På iPhone trykker du på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og velger deretter en side fra menyen. Hvis et svar på Android ikke er bekreftet, åpner du samtalen på nytt og sjekker leveringen før du sender svaret igjen.",
       "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong>. Delen er sammenfoldet som standard og husker valget ditt på denne enheten.",
       "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter én rad per kanal under <strong>Kontoer</strong> og én per trinn under <strong>Livssyklus</strong>. De personlige kanalene dine er merket med <strong>Bare deg</strong>, og plusstegnet ved siden av <strong>Innboks</strong> åpner <strong>Legg til kanal</strong>.",
       "<strong>Oppgaver</strong>, øverst i menyen, lister oppfølgingene teamet ditt må gjøre.",

@@ -96,6 +96,7 @@
     }
   },
   "builds": {
+    "dashboard": "En tu Nessie Computer privado que ejecuta el controlador, usa bella login con el certificado HTTPS fijado y permite Builderella en las aplicaciones locales. En Dev › Builderella elige un grupo e inicia sesión con tu token de Builderella. Cambiar de grupo cierra la sesión. Los equipos que solo ejecutan trabajos no aparecen.",
     "title": "Dev › Máquinas › Compilaciones",
     "text": "Con acceso a Builderella en tu equipo, compara la CPU y memoria reservadas con el uso real. También puedes entrar desde Capacidad o el monitor del ordenador. Abre una compilación para revisar pasos y espera. Una duración larga no demuestra un bloqueo. Pide al asistente que investigue. Detenerla requiere permiso y confirmación aparte. Los recursos se liberan tras la limpieza. Una compilación compartida puede seguir sin ti. Si faltan mediciones, pide a un administrador que compruebe la conexión del equipo y tu acceso al proyecto y al ordenador. En el chat del proyecto, pregunta al director técnico por las compilaciones del proyecto. Solo tú ves los datos privados de la respuesta. Los disparadores privados usan los permisos de su propietario. Los del equipo usan los del agente y excluyen los ordenadores privados. Trabajar en un ticket no da acceso a las compilaciones.",
     "revision": "Abre una tarea en Dev › Work para ver sus compilaciones vinculadas. Los detalles muestran la revisión del código fuente y el resultado de la comprobación independiente cuando está disponible. Al subir una nueva revisión, el resultado anterior sigue vinculado a la revisión comprobada."
@@ -160,7 +161,7 @@
       "Una máquina: en <strong>Disponibilidad</strong>, define qué es la máquina, las horas para sesiones de programación y compilaciones, <strong>Sesiones a la vez</strong> y <strong>Prestar al equipo</strong>, o pulsa <strong>Pausar todo el trabajo</strong> o <strong>Reanudar el trabajo</strong>. Cada elección se guarda al hacerla. Las horas usan la zona horaria que se muestra bajo los días."
     ],
     "pages": "Las pestañas <strong>Supervisión</strong> y <strong>Sesiones</strong> de una máquina, <strong>Carga en directo</strong> en <strong>Máquinas</strong>, <strong>Comprobaciones CI fallidas</strong> y una sesión que Nessie Computer ejecuta por sí mismo se abren dentro de la app como las mismas páginas que muestra el navegador. Atrás te devuelve adonde estabas. Un teléfono en horizontal muestra todo Dev como páginas. Los tickets, las máquinas y quién puede cambiarlos son los mismos que en el navegador.",
-    "android": "En Android, la app muestra Dev como las mismas páginas que el navegador."
+    "android": "En Android, abre Más y elige Dev para consultar tickets, leer los registros de las sesiones o cambiar la disponibilidad de un equipo."
   },
   "words": {
     "title": "Qué significan las palabras",

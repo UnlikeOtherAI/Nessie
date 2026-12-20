@@ -1,21 +1,28 @@
-# Android phone screens in the hybrid app
+# Android Compose screens in the hybrid app
 
-A regular Nessie phone build advertises `androidPages: 1`. The app and the hosted admin share
-`isAndroidPage` in `packages/screen-bar`. The page still owns access, navigation, history, the selected
-team and token renewal. Android owns the view, reads, user actions and request cancellation.
-No preview flag is needed. Unsupported addresses, tablets, Family, an older build, an API
-mismatch or an explicit web presentation stay with the existing presenter.
+A regular Nessie Android build advertises `androidPages: 2`. The app and the hosted admin share
+`isComposePage` and `isComposeSheet` in `packages/screen-bar`. Android owns the view, reads,
+user actions and request cancellation. On a returning launch it can restore the selected session
+and open a native route without a document. Once Admin mounts it owns navigation and renewal.
+No preview flag is needed. Test phones, large phones in landscape and tablets. The v1 matcher remains
+for older installations. Family, unsupported addresses, a different API origin and explicit
+web presentation keep their existing presenter.
 
 ## Launch
 
 1. Start with no app state. Check that sign-in opens normally. Visit Channels and close the app.
 2. Cold start the same installation. The Compose shortcuts should be usable before WebView
-   startup. The only Android launch marker is the API origin and time of a Channels visit.
-   It expires after seven days. No team names, messages, permissions or credentials are in it.
-3. Tap a shortcut during startup. The page must first report the signed-in Channels route.
-   A later tab tap replaces a queued shortcut. Push links, a different first route and login
-   take priority. Sign-out clears the marker. If the native menu cannot mount within
-   four seconds, the shell abandons that launch surface and starts the document.
+   startup. The launch marker records the API origin and time of a Channels visit.
+   The separate, private menu cache contains display labels, icons, unread counts and
+   route references scoped to the last account and team. Both expire after seven days.
+   A cached entry never authorizes a request. Switch teams and check that an old selection
+   cannot open in the new team.
+3. Tap a shortcut during startup. After the splash fades, Kotlin uses the existing HttpOnly
+   refresh cookie for the active account slot. It commits rotation before starting any document.
+   Check the user, organisation and team against the new response. Never open a cached address
+   on a different team. A room selection waits for live directory membership. A push takes
+   priority. A session without a cookie goes through Admin. Sign-out clears the marker and slot.
+   If the menu cannot mount within four seconds the shell starts the document.
 4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
    occludes the web screen. Check the same steps in dark mode and with large text.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
@@ -47,17 +54,115 @@ The fixture does not test Expo, WebView, real authentication or server writes. K
 separate from installed Nessie builds. Run the Android fixture through Builderella with
 Gradle 8.14.3, JDK 17 and Android SDK 36.
 
-## Remaining iOS coverage
+Use `--ez guest true` in the device fixture to check the project list, channel
+picker and composer. The editor of a work thread and a visitor should also open
+the same room through the real app. Verify the case where both rooms are readable
+against a migrated API. A simulated 404 cannot establish server behaviour.
 
-Keep the list below in sync with the iOS route registries. A route is only ready when a person
-can use the corresponding actions from the real entry point.
+To test a DM participant without Admin, open `/channels/room/threads/proof`
+with `--es direct participant`. Triggers should show Press check and First proof,
+without Run, Pause or email setup. Reopen with `?tab=triggers` and either
+`--es direct disabled` or `--es direct other`. Both should stay on Messages.
 
-| iOS surface | Android implementation |
-| --- | --- |
-| Channels launch | Compose shortcuts on return. The live Channels directory and cached personal menu still differ from iOS. |
-| Alerts, threads, unread | Compose on supported phone routes. Focused deep links, research and other special states retain their existing presenter. |
-| Clients task list, detail, creation and changes | Compose. A linked record opens with its existing presenter. |
-| Conversation, channel information, files, search, creation, account and mail | Existing React Native preview and hosted pages. Kotlin conversion remains. |
-| Clients dashboard, inbox, outbox, contacts, lists, records, CRM, businesses, locations, newsletters, forms, outreach, accounts, settings, calendar | Hosted pages. See the 17 sections in `ClientsRoute.swift`. |
-| Dev work, session logs, machines and T3 | Existing React Native preview and hosted pages. |
-| iPad split navigation, wide layout, tablet and system sheets | Existing Android shell. |
+For recovery checks, launch the device fixture with the following Android intent extras.
+
+- Open `/comms/conversations/client` with `--es fault revoked` and tap Refresh. The
+  second request returns 403. Check that no message or composer remains. With
+  `--es fault temporary`, the second request returns 503 and Retry recovers.
+- Open the same conversation with `--es fault conflict` and use Assign to me. A different
+  teammate claims it first. Check the conflict message and that the stale action disappears.
+- On `/comms/translation-settings` with `--es fault settings`, change the team translation
+  level. The first write fails. Retry should submit the same change and show the saved level.
+- Open `/channels/room/threads/proof`. From Tools, mention Morgan’s assistant. The room list
+  supplies this presence. Send the message and check that the fixture accepts both identities.
+  Repeat with `--es fault reconnect`. Both streams disconnect immediately. The first
+  message must still load while the two streams reconnect.
+- Open `/channels` once, then return through `/launch` with `--es fault mail`.
+  Choose Print desk. Only the first accounts read fails. Retry must open the
+  selected mailbox. Cancel must leave the person in Channels.
+- On `/channels/room/threads/proof`, use `--es approval activity`. Check the
+  localized failure message and open Thought process from the message menu.
+  The fixture also checks ambiguous mentions and principal identity on startup.
+- Open `/channels/inbox/mail/mailbox/box/compose` and edit a draft. Stop
+  the process before Send. Check that recipients, subject and body return.
+- Open `/calendar`. Inspect the guest reply on Proof review, then create an
+  event in Press. Change the destination to Personal and check the saved
+  request has no team attendees, team-wide invitation or away flag.
+- In Czech (`--es language cs`), open Vaše pracovní doba. Open the start time and
+  check that Hodina and Minuta identify separate controls. In Časové pásmo, search
+  for Prague and select Europe/Prague. Check that the sheet dismissal is localized.
+
+Use the isolated room at `/channels/room/threads/proof` to check credential
+handling. Type `password=` and the word `fixture` three times without spaces.
+Restart while editing to check that the value was never saved. Type it again
+and send. Discard should leave no message. Repeat and choose Save securely.
+The fixture accepts only the synthetic value in the personal vault request
+and rejects a message containing it. Check the masked result in the transcript.
+
+On `/comms/conversations/client` with `--es fault activityInbox`, wait without tapping.
+The event after five seconds adds Casey's reply. The next periodic read returns 403.
+Check that both the messages and the actions disappear.
+
+## End-to-end checks
+
+With `ANDROID_RESUME_FIXTURE=1`, sign in once and record `documents` at `/__tablet-state`.
+Force-stop and reopen twice. Each launch should increment `rotation`, with no further
+document request during Channels → room → Back. Open Clients → All, Mail, Calendar
+and Dev → Work on phone and tablet. These should also leave the count unchanged.
+Remove Dev from the refreshed policy and confirm a cached tab cannot load Dev.
+Opening a hosted section should add
+one document. During a delayed load check that the tab title and loading indicator
+stay visible. Choose a second tab and check that it wins when the document starts.
+The Android cookie store may initialize WebViewFactory after first paint.
+The server's document count distinguishes that initialization from loading Admin.
+Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
+directory request and room response. Record the visible screen separately. A response
+timestamp alone cannot establish the time at which a person could use the screen.
+Repeat with `denied` and `changed` to test a refused cookie and mismatched team. No
+directory read should precede the next document on either rejection path.
+
+For a session without native refresh, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
+room before the first API read. The loading row must stay visible through the delay.
+The live directory should open that room once. Repeat offline and verify that the
+connection recovery page replaces the menu and allows a retry without a stale tap.
+
+Enable `ANDROID_WAITING_FIXTURE=1` with the Channels fixture. Open print-studio and
+check that Go to message lands on the question. Open Answer here, dismiss it and
+answer again. Ready for print should dismiss the form and remove Waiting on you.
+
+To check read receipts, set `ANDROID_TRANSCRIPT_DELAY_MS=6500` on the same
+fixture. Open the room and cover it with More before the messages arrive.
+Inspect `transcriptEvents` at `/__tablet-state`. The native request should be
+answered while covered. The first receipt should appear only after closing
+More. Repeat by moving the app to the background and then resuming it.
+
+Use [the hybrid test build](../standards/android-compose-pages.md#android-verification)
+for the handoff. Compare the same team and data in SwiftUI. Follow the normal entry point
+and the deep link. Check Back and reopen each item after a change.
+
+- Open a room from Channels, reply in a thread, attach an image, edit, react and search.
+  A named thread must pass the ticket check with the current channel ID before loading
+  messages or posting a read marker. Try a mismatched room, a missing conversation
+  record and a read-only ticket. Test replies and attachment controls in each state.
+- In an agent conversation, verify Ongoing, Chats, ticket and trigger actions, moving
+  future updates, research, a tool approval and an interrupted voice call.
+- In Alex work, open Launch checklist and tap Email the studio. Verify the recipient,
+  subject and body. Go back, open the link again and check that your edits survived
+  without including the recipient or message body in a navigation URL. Open Budget
+  and expand and collapse the quoted history.
+- From Mail, forward a message with a file. Restart during the undo window, undo the
+  send and verify all fields. Review sharing warnings for documents and signature media.
+  In Calendar, switch days and weeks, schedule a meeting and edit time off.
+- In Clients, reply with a saved response and interrupt confirmation. Reopen and check
+  delivery. Follow the same customer into Contacts, records and Tasks. Check account
+  consent, language settings, a newsletter draft, form publication and Outbox review.
+- In People, open Casey Morgan through the connected CRM. Check the newsletter
+  consent source requirement, change consent, then undo the bounce separately.
+- With `DEV_NATIVE_FIXTURE=1`, go to More, Dev, Work and Review the print proof.
+  Send a steering message. The fixture accepts it but drops its first response.
+  Retry and check that `/__dev-fixture` shows two submissions and one delivery.
+  Repeat after resetting the fixture and restarting the app before retry.
+- From More, open Dev, a ticket, a session log and machine availability. Check access
+  again after switching teams. On tablets repeat with the column visible and collapsed.
+- Verify accessibility labels, large text, light and dark appearance and a translated
+  build. Keep the isolated test results separate from those for the full app.

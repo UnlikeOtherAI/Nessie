@@ -3499,6 +3499,7 @@
         }
       }
     },
+    "mail.reviewToEnd": {"extractionState":"manual","localizations":{"en":{"stringUnit":{"state":"translated","value":"Scroll to the end of the email before sending it."}},"en-GB":{"stringUnit":{"state":"translated","value":"Scroll to the end of the email before sending it."}},"en-US":{"stringUnit":{"state":"translated","value":"Scroll to the end of the email before sending it."}},"cs":{"stringUnit":{"state":"translated","value":"Před odesláním přejděte na konec e-mailu."}},"de":{"stringUnit":{"state":"translated","value":"Scrollen Sie vor dem Senden bis zum Ende der E-Mail."}},"es":{"stringUnit":{"state":"translated","value":"Desplázate hasta el final del correo antes de enviarlo."}},"fr":{"stringUnit":{"state":"translated","value":"Faites défiler le message jusqu’à la fin avant de l’envoyer."}},"it":{"stringUnit":{"state":"translated","value":"Scorri fino alla fine dell’e-mail prima di inviarla."}}}},
     "mail.loadImages": {
       "extractionState": "manual",
       "localizations": {

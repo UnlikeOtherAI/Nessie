@@ -1,5 +1,8 @@
 package works.nessie.ui.gallery
 
+import works.nessie.ui.NessieCalendarGrid
+import works.nessie.ui.NessieTrendChart
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
@@ -9,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.delay
+import androidx.compose.ui.unit.dp
 import works.nessie.ui.NessieBarAction
 import works.nessie.ui.NessieBarLeading
 import works.nessie.ui.NessieBottomBar
@@ -23,6 +27,7 @@ import works.nessie.ui.NessieIconName
 import works.nessie.ui.NessieLink
 import works.nessie.ui.NessieListRow
 import works.nessie.ui.NessieMenuItem
+import works.nessie.ui.NessieHTMLPreview
 import works.nessie.ui.NessieNotice
 import works.nessie.ui.NessiePageHeader
 import works.nessie.ui.NessiePageMargin
@@ -116,6 +121,7 @@ internal fun DetailExample(onBack: () -> Unit) {
                 )
             }
         }
+        NessieHTMLPreview("<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>", height = 160.dp)
         NessieSection(title = "Details") {
             NessieValueRow("Customer", "Brightwater Ltd")
             NessieValueRow("Due", "12 Dec 2026", tone = NessieTone.Danger)
@@ -191,6 +197,15 @@ internal fun DashboardExample(onBack: () -> Unit) {
             }
         }
         NessieSectionHeader("Needs you", count = 3, trailing = { NessieLink("Show all", noop) })
+        NessiePageMargin {
+            NessieCard {
+                NessieCardHeader("Today’s schedule")
+                NessieCalendarGrid(calendarTicks, calendarLanes {})
+                NessieCardHeader("Tickets this week")
+                NessieTrendChart("Closed tickets", trendSeries, trendPoints)
+                trendValues.forEach { (day, value) -> NessieListRow(day, meta = value.toString()) }
+            }
+        }
         NessieSection {
             NessieListRow(
                 "Send the renewal reminder?",

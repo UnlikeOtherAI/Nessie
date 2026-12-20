@@ -1,0 +1,185 @@
+package works.nessie.chat
+
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.runtime.*
+import kotlinx.coroutines.delay
+import org.json.JSONObject
+import works.nessie.ui.*
+
+internal const val DEV_API = "/api/v1/executors/dev"
+internal fun PageSession.dev(key: String, vararg args: Pair<String, Any?>) = copy.text("Dev", key, *args)
+internal fun PageSession.devWord(group: String, value: String): String {
+    if (value.isBlank()) return ""
+    val key = "$group.$value"
+    return dev(key).takeUnless { it == key }.orEmpty()
+}
+internal fun devDetails(vararg parts: String) = parts.filter(String::isNotBlank).joinToString(" · ")
+internal fun devTicketPath(id: String) = "/dev/work/${segment(id)}"
+internal fun devMachinePath(id: String) = "/dev/computers/${segment(id)}?view=availability"
+
+@Composable
+internal fun DevPage(session: PageSession) {
+    val parts = session.uri.pathSegments
+    val view = session.uri.getQueryParameter("view")
+    val keys = session.uri.queryParameterNames
+    if (parts.firstOrNull() != "dev") return
+    key(session.route.owner, session.route.address) {
+        when {
+            (parts.size == 1 || parts == listOf("dev", "work")) &&
+                keys.all { it == "view" } && view in setOf(null, "open", "done") -> DevWork(session, view)
+            parts.size == 3 && parts[1] == "work" && keys.isEmpty() -> DevTicket(session, parts[2])
+            parts.size == 5 && parts[1] == "work" && parts[3] == "sessions" && keys.isEmpty() ->
+                DevLog(session, parts[4])
+            parts == listOf("dev", "machines") && keys.all { it == "view" } && view in setOf(null, "capacity") ->
+                DevMachines(session)
+            parts.size == 3 && parts[1] == "computers" && keys == setOf("view") && view == "availability" ->
+                DevMachine(session, parts[2])
+            parts.size == 4 && parts[1] == "t3" && keys.isEmpty() -> DevT3(session, parts[2], parts[3])
+        }
+    }
+}
+
+@Composable
+internal fun DevScreen(
+    session: PageSession, title: String, actions: PageActions,
+    bottomBar: (@Composable () -> Unit)? = null, content: @Composable () -> Unit,
+) {
+    NessieScreen(topBar = {
+        NessieTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
+    }, onRefresh = { actions.refresh() }, bottomBar = bottomBar) {
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        content()
+    }
+}
+
+@Composable
+internal fun devRead(
+    session: PageSession, path: String, actions: PageActions, interval: (JSONObject) -> Long? = { null },
+): Read<JSONObject> {
+    val read = readPageWithPolicy(session.route.owner to path, actions.version, clearOnAccessLoss = true) {
+        session.get(path)
+    }
+    val pause = read.value?.let(interval)
+    LaunchedEffect(path, actions.version, pause, read.loading) {
+        if (pause != null && !read.loading) {
+            delay(pause)
+            if (session.active()) actions.refresh()
+        }
+    }
+    return read
+}
+
+@Composable
+internal fun DevReadResult(
+    session: PageSession, read: Read<JSONObject>, actions: PageActions, errorKey: String,
+    content: @Composable (JSONObject) -> Unit,
+) {
+    if (read.failed) NessieErrorState(session.dev(errorKey), onRetry = actions::refresh,
+        layout = NessieStateLayout.Inline)
+    if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
+    read.value?.let { content(it) }
+}
+
+@Composable
+internal fun DevChoice(
+    label: String, value: String, choices: List<Pair<String, String>>, enabled: Boolean,
+    onChoose: (String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val selected = choices.firstOrNull { it.first == value }?.second.orEmpty()
+    NessieListRow(title = label, subtitle = selected, accessory = if (enabled) NessieRowAccessory.Chevron else null,
+        onClick = if (enabled) ({ expanded = true }) else null)
+    if (expanded && enabled) {
+        choices.forEach { (key, title) ->
+            NessieChoiceRow(title, isSelected = key == value, onClick = { expanded = false; onChoose(key) })
+        }
+    }
+}
+
+@Composable
+private fun DevWork(session: PageSession, view: String?) {
+    var chosen by remember { mutableStateOf(view ?: "open") }
+    val actions = rememberActions()
+    val read = devRead(session, "$DEV_API/work?view=$chosen", actions) { if (chosen == "open") 10_000L else null }
+    DevScreen(session, session.dev("work.title"), actions) {
+        NessieButtonRow {
+            listOf("open", "done").forEach { choice ->
+                NessieButton(session.dev("work.view.$choice"), onClick = { chosen = choice },
+                    variant = if (chosen == choice) NessieButtonVariant.Primary else NessieButtonVariant.Secondary)
+            }
+        }
+        DevReadResult(session, read, actions, "work.loadError") { data ->
+            val rows = data.rows("items")
+            NessieSection {
+                if (rows.isEmpty()) NessieText(session.dev("work.empty.$chosen"))
+                rows.forEach { ticket ->
+                    val id = ticket.text("taskId")
+                    NessieListRow(title = ticket.text("title"), subtitle = devDetails(
+                        ticket.obj("project").text("name"), ticket.obj("agent").text("name"),
+                        session.devWord("stageReason", ticket.text("stageReason")),
+                    ), meta = session.devWord("stage", ticket.text("stage")),
+                        accessory = NessieRowAccessory.Chevron, onClick = { session.open(devTicketPath(id)) })
+                }
+            }
+            if (chosen == "open") DevOtherSessions(session, data.rows("other"), actions)
+        }
+    }
+}
+
+@Composable
+internal fun DevLog(session: PageSession, id: String) {
+    val actions = rememberActions()
+    val path = "$DEV_API/sessions/${segment(id)}/log"
+    val read = devRead(session, path, actions) {
+        if (it.obj("session").text("state") in setOf("working", "starting", "waiting")) 4_000L else null
+    }
+    val item = read.value?.obj("session")
+    var older by remember(id) { mutableStateOf(emptyList<JSONObject>()) }
+    var earlier by remember(id) { mutableStateOf<String?>(null) }
+    DevScreen(session, item?.text("title")?.ifBlank { null } ?: session.dev("log.title"), actions) {
+        DevReadResult(session, read, actions, "log.loadError") { data ->
+            if (item != null) {
+                NessieText(devDetails(session.devWord("sessionState", item.text("state")),
+                    item.obj("machine").text("label"), item.text("model")))
+                CardLink(session, session.dev("ticket.openInT3"),
+                    item.text("openUrl").takeIf { it.startsWith("https://") }.orEmpty())
+            }
+            NessieNotice(session.dev("log.readOnly"))
+            val cursor = earlier ?: data.text("olderCursor")
+            if (cursor.isNotEmpty()) NessieButton(session.dev("log.earlier"), enabled = actions.busy == null,
+                onClick = {
+                    actions.submit(cursor, session.dev("log.loadError")) {
+                        val result = session.get(cardQuery(path, "before" to cursor))
+                        older = result.rows("entries") + older
+                        earlier = result.text("olderCursor")
+                    }
+                })
+            val entries = (older + data.rows("entries")).distinctBy { it.id.ifBlank { it.toString() } }
+            if (entries.isEmpty()) NessieText(session.dev("log.empty"))
+            entries.forEach { entry -> key(entry.id.ifBlank { entry.toString() }) { DevLogRow(session, entry) } }
+        }
+    }
+}
+
+@Composable
+private fun DevLogRow(session: PageSession, entry: JSONObject) {
+    val tool = entry.obj("tool")
+    val kind = entry.text("kind")
+    val date = session.copy.date(entry.text("at"))
+    if (kind == "status") {
+        NessieText(devDetails(date, entry.text("text")), role = NessieTextRole.Caption)
+        return
+    }
+    NessieCard {
+        NessieCardHeader(tool.text("name").ifBlank { session.devWord("log.kind", kind) },
+            eyebrow = devDetails(date, if (entry.optBoolean("truncated")) session.dev("log.shortened") else ""),
+            status = session.devWord("log.tool", tool.text("status")).ifBlank { null })
+        SelectionContainer { CardText(entry.text("text")) }
+        val output = tool.text("output")
+        var expanded by remember { mutableStateOf(false) }
+        if (output.isNotBlank()) {
+            NessieButton(session.dev("log.output"), onClick = { expanded = !expanded })
+            if (expanded) SelectionContainer { NessieText(output) }
+        }
+    }
+}

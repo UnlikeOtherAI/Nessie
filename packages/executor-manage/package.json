@@ -36,7 +36,7 @@
     "test:folder-sync": "node --test --test-concurrency=1 --import tsx test/folder-sync-*.test.ts",
     "test:computer-data": "node --test --test-concurrency=1 --import tsx test/executor-computer-data.test.ts test/executor-session-views.test.ts test/executor-live-sessions.test.ts test/executor-live-session-answers.test.ts test/executor-session-alert-reasons.test.ts",
     "test:dev-builds": "node --test --test-concurrency=1 --import tsx test/dev-builds.test.ts test/dev-builds-postgres.test.ts test/build-revisions.test.ts",
-    "test:dev-machines": "node --test --test-concurrency=1 --import tsx test/dev-admission.test.ts test/dev-builds.test.ts test/t3-local-sessions.test.ts test/dev-machines-postgres.test.ts",
+    "test:dev-machines": "node --test --test-concurrency=1 --import tsx test/dev-admission.test.ts test/builderella-dashboard.test.ts test/dev-builds.test.ts test/t3-local-sessions.test.ts test/dev-machines-postgres.test.ts",
     "test:executor-session-starts": "node --test --test-concurrency=1 --import tsx test/executor-session-start.test.ts"
   },
   "dependencies": {

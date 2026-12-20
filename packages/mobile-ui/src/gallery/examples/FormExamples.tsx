@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import { NessieButton, NessieButtonRow } from '../../actions/NessieButton'
 import { NessieProgressBar, NessieStepList } from '../../containers/NessieCard'
+import { NessieRichTextEditor } from '../../inputs/NessieRichTextEditor'
+import { richTextExampleLabels } from '../pages/InputsPage'
 import { NessieDateField } from '../../inputs/NessieDateField'
 import { NessieSelect } from '../../inputs/NessieSelect'
-import { NessieFormField, NessieTextArea, NessieTextField } from '../../inputs/NessieTextField'
+import { NessieFormField, NessieTextField } from '../../inputs/NessieTextField'
 import { NessieChoiceRow, NessieListRow, NessieSwitchRow } from '../../lists/NessieListRow'
 import { NessieSection, NessieSectionHeader } from '../../lists/NessieSection'
 import { NessieTopBar } from '../../screens/NessieBars'
@@ -60,9 +62,7 @@ export function FormExample(props: ExampleProps) {
               hasError={titleError !== null}
             />
           </NessieFormField>
-          <NessieFormField label="Details" help="Anything the owner needs to start.">
-            <NessieTextArea placeholder="Add details" value={details} onChangeText={setDetails} />
-          </NessieFormField>
+          <NessieRichTextEditor label="Details" value={details} onChangeText={setDetails} labels={richTextExampleLabels} />
           <NessieFormField label="Priority">
             <NessieSelect
               placeholder="Priority"

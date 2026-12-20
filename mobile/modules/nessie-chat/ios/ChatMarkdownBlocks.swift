@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 struct ChatMarkdown: View {
@@ -89,12 +90,12 @@ private struct ChatMarkdownBlocks: View {
     switch block {
     case .heading(let level, let text):
       return AnyView(
-        Text(inline(text)).font(headingFont(level)).foregroundStyle(palette.text)
+        NessieRichText(attributed: inline(text)).font(headingFont(level)).foregroundStyle(palette.text)
           .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
           .accessibilityAddTraits(.isHeader))
     case .paragraph(let text):
       return AnyView(
-        Text(inline(text)).foregroundStyle(palette.text)
+        NessieRichText(attributed: inline(text)).foregroundStyle(palette.text)
           .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading))
     case .code(let language, let text):
       return AnyView(
@@ -141,7 +142,7 @@ private struct ChatMarkdownBlocks: View {
             GridRow {
               ForEach(Array(header.enumerated()), id: \.offset) { column, cell in
                 let align = column < alignments.count ? alignments[column] : .leading
-                Text(inline(cell)).font(.subheadline.bold()).foregroundStyle(palette.text)
+                NessieRichText(attributed: inline(cell)).font(.subheadline.bold()).foregroundStyle(palette.text)
                   .padding(.horizontal, 10).padding(.vertical, 6)
                   .frame(minWidth: 60, alignment: cellAlignment(align))
                   .background(palette.controlSurface)
@@ -152,7 +153,7 @@ private struct ChatMarkdownBlocks: View {
               GridRow {
                 ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
                   let align = column < alignments.count ? alignments[column] : .leading
-                  Text(inline(cell)).foregroundStyle(palette.text)
+                  NessieRichText(attributed: inline(cell)).foregroundStyle(palette.text)
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .frame(minWidth: 60, alignment: cellAlignment(align))
                     .overlay(alignment: .top) { Rectangle().fill(palette.divider).frame(height: 0.5) }

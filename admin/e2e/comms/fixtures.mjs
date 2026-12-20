@@ -237,7 +237,9 @@ export const createCommsFixtures = ({ meta: withMeta = false, mailAccountIds } =
     })
     // A channel with no agent that drafts or replies offers the agents Nessie provides; this team has none to hire.
     if (pathname === '/api/v1/agents/recruits' && method === 'GET') return json(route, { recruits: [] })
-    if (!pathname.startsWith('/api/v1/comms/')) return shell.respond(route, request)
+    if (!pathname.startsWith('/api/v1/comms/') || (mailAccountIds && pathname.startsWith('/api/v1/comms/mail/'))) {
+      return shell.respond(route, request)
+    }
     // No customer run recorded anything, and no message was flagged, unless a suite says so.
     if (/^\/api\/v1\/comms\/conversations\/[^/]+\/records$/.test(pathname) && method === 'GET') {
       return json(route, { records: [], flaggedMessageIds: [] })

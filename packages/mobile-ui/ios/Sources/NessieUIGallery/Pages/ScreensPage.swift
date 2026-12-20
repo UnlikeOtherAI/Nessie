@@ -72,6 +72,9 @@ struct ScreensPage: View {
       }
       .padding(.horizontal, -NessieSpace.s16)
     }
+    Specimen("NessieAttachmentPreview", "The full image or active PDF page.", bleeds: true) {
+      Frame(height: 230) { AttachmentExample() }
+    }
     Specimen("NessieSelectSheet", "Picks from a long list, with search past eight choices.") {
       Frame(height: 280) {
         NessieSelectSheet("Owner", options: people, selection: $owner, emptyTitle: "No one matches", onClose: {})
