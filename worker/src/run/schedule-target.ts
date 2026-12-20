@@ -47,6 +47,11 @@ const formatChannelTarget = (channel: ChannelTargetRow): string =>
   formatChannelRef(channel)
   + ` channelId=${channel.id} slug=${getScopedChannelSlug(channel)}`
 
+export const missingScheduleChannel = (target: string) =>
+  `Could not find a channel "${target}" you have access to. Nothing was scheduled. `
+  + 'Only set target when asked to deliver to another channel. In that case use channel_find for its ID. '
+  + 'If this is the project to check, put it in instructions and retry without target.'
+
 const resolveNamedChannelTarget = async (
   context: BuiltinToolRuntimeContext,
   target: string,
@@ -95,9 +100,7 @@ const resolveNamedChannelTarget = async (
     )
   }
 
-  throw new Error(
-    `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
-  )
+  throw new Error(missingScheduleChannel(target))
 }
 
 /**
@@ -134,11 +137,7 @@ export const resolveScheduleTarget = async (
       })
     : await resolveNamedChannelTarget(context, target, userId)
 
-  if (!channel) {
-    throw new Error(
-      `Could not find a channel "${target}" you have access to. Use channel_find, then pass channelId or a scoped slug like project/general.`,
-    )
-  }
+  if (!channel) throw new Error(missingScheduleChannel(target))
 
   return { channelId: channel.id, label: `#${qualifiedChannelLabel(channel)}`, threadId: null }
 }

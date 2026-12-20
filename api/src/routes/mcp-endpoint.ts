@@ -249,6 +249,7 @@ export const registerMcpEndpointRoutes = (
         uoaAssuranceResolver: deps.uoaAssuranceResolver,
         uoaIdentityDirectory: deps.uoaIdentityDirectory,
         buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
+        memoryPool: deps.realtimeHub?.pool ?? deps.messageMemoryCaptureConfig?.pool ?? null,
         messageMemoryCaptureConfig: deps.messageMemoryCaptureConfig,
         sharedModelClient: deps.sharedModelClient,
         auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },

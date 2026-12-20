@@ -17,7 +17,7 @@
     "title": "Čemu služi",
     "text": [
       "Softverska tvornica je projekt postavljen tako da zadatak može proći od ideje do provjerenog izdanja, a da ga netko ručno ne prosljeđuje. Tijek rada pokreće posao, programske sesije na vašim računalima pišu, pregledavaju i testiraju ga, a vi odlučujete na točkama koje ste odabrali.",
-      "Ovaj vodič vas vodi kroz postavljanje tvornice od početka. Svaki dio ima i vlastiti vodič, povezan tamo gdje vam treba. Što softverska tvornica čini za vaš tim i primjer u praksi pročitajte u članku <article>Softverska tvornica</article>."
+      "Ovaj vodič vas vodi kroz postavljanje tvornice od početka. Svaki dio ima i vlastiti vodič, povezan tamo gdje vam treba. Što softverska tvornica čini za vaš tim i primjer u praksi pročitajte u članku <article>Softverska tvornica</article>; za CTO vještine, <code>development.md</code> priručnike, zapamćene pogreške, retrospektive i potpuno MCP upravljanje pročitajte <cto>CTO i inženjerstvo</cto>."
     ]
   },
   "where": {

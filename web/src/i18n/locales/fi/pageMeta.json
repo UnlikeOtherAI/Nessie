@@ -222,6 +222,11 @@
       "title": "Dev: tiketit, koodausistunnot ja koneet",
       "summary": "Seuraa tikettejä, joita agentit kehittävät, lue, mitä kukin koodausistunto teki, ja päätä, missä työ pyörii ja paljonko kukin kone ottaa."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO ja kehitys",
+      "title": "CTO-taidot, käsikirjat, retrot ja MCP-hallinta",
+      "summary": "Ota kehitystaidot käyttöön, kirjoita tiimin ja projektin development.md-käsikirjat, tarkastele Projektin yleiskatsauksen signaaleja, muista korjaukset ja hallitse kaikkea Nessie MCP:n kautta."
+    },
     "localAi": {
       "navLabel": "Omat tekoälymallit",
       "title": "Käytä agenteissasi jo käytössäsi olevaa tekoälyä",

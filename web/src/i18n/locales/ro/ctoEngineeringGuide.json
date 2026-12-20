@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "Ce acoperă acest ghid",
+    "text": [
+      "Oferă unui agent de inginerie sau CTO un mod repetabil de a contura idei, a scrie cod, a rula recenzii cu mai multe modele, a verifica lansări live și a învăța din greșeli — fără să te repeți în fiecare săptămână.",
+      "Tot ce este pe această pagină funcționează în două locuri: în Nessie pe web și mobil și din instrumentele tale AI asociate (Claude Code, Codex, ChatGPT sau orice client MCP) prin <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Unde se află fiecare parte",
+    "items": [
+      "<strong>Agent → Abilități</strong>: activează sau dezactivează cele 13 abilități de inginerie integrate pentru orice agent.",
+      "<strong>Documente</strong> și <strong>Proiect → Documente</strong>: publică ghidurile de inginerie <code>development.md</code> ale echipei și ale proiectului.",
+      "<strong>Dev → Preferințe modele</strong>: alege modelele și nivelurile de efort implicite pentru programare și recenzii în echipa ta.",
+      "<strong>Proiect → Prezentare generală</strong>: urmărește ce necesită acțiunea ta, activitatea de programare, presiunea de la clienți și crash-uri, greșelile repetate ale agenților și instrumentele de trasabilitate lipsă.",
+      "<strong>Proiect → Setări → General</strong>: activează, ascunde sau restaurează verificările de calitate software pentru un proiect.",
+      "<strong>Setările tale → Securitate → Nessie MCP</strong>: conectează Claude Code, Codex sau ChatGPT ca să citești și să controlezi totul de mai sus din propriul flux de lucru."
+    ]
+  },
+  "lifecycle": {
+    "title": "Cum trece munca de la idee la o lansare verificată",
+    "text": [
+      "Un agent CTO lucrează cel mai bine când urmează o singură buclă clară în loc să sară direct la editări. Tu rămâi în control asupra direcției produsului, merge-urilor riscante și regulilor pe termen lung; agentul se ocupă de explorare, implementare, verificări și pregătirea recenziei."
+    ],
+    "legend": [
+      "<strong>Idee și Clarificare</strong>: testează o cerere brută cu întrebări scurte și țintite înainte ca cineva să scrie cod.",
+      "<strong>Specificație și Tichete</strong>: transformă deciziile agreate într-o specificație concisă și tichete mici, testabile pe <boards>panoul proiectului</boards>.",
+      "<strong>Construcție și Teste</strong>: scrie mai întâi teste care eșuează, implementează curat pe un <computers>Nessie Computer</computers> asociat și rulează verificările proiectului.",
+      "<strong>Recenzia Echipei</strong>: cere unui al doilea model sau recenzent să verifice diff-ul pentru erori, breșe de securitate și cazuri limită înainte să ajungă la tine.",
+      "<strong>Verificare Live</strong>: confirmă versiunea lansată în <projects>mediul de verificare live</projects> al proiectului pentru ca fluxurile reale să treacă.",
+      "<strong>Retro și Reguli</strong>: analizează rulările recente pentru blocaje, salvează reguli durabile ca greșelile să nu se repete și menține <code>development.md</code> la zi."
+    ]
+  },
+  "skills": {
+    "title": "Alege abilități de inginerie pentru agentul tău",
+    "text": [
+      "Nessie include 13 abilități de inginerie integrate. Deschide un agent, mergi la <strong>Abilități</strong> și alege cum se încarcă fiecare: <strong>Disponibilă</strong> (agentul o încarcă atunci când sarcina o cere), <strong>Întotdeauna</strong> (încărcată la fiecare rulare) sau <strong>Exclusă</strong> (dezactivată).",
+      "Pentru un agent CTO sau inginer principal dedicat, setează <strong>Code review</strong> (<code>code-review</code>) și <strong>Engineering retro</strong> (<code>retro</code>) pe <strong>Întotdeauna</strong> dacă le vrei active implicit, iar pe restul păstrează-le <strong>Disponibile</strong> ca discuțiile să rămână concentrate."
+    ],
+    "headers": {
+      "skill": "Abilitate",
+      "stage": "Etapă",
+      "useWhen": "Folosește când vrei ca agentul să"
+    },
+    "rows": [
+      [
+        "<strong>Onboarding CTO</strong><br/><code>cto-onboarding</code>",
+        "Configurare",
+        "Exploreze depozitele, panourile și documentele unui proiect, să pună doar întrebările lipsă și să scrie sau actualizeze ghidurile <code>development.md</code> de echipă și proiect."
+      ],
+      [
+        "<strong>Clarificare cu documente</strong><br/><code>grill-with-docs</code>",
+        "Planificare",
+        "Te intervieveze amănunțit pentru a elimina ambiguitățile de design înainte de programare, pornind de la documentele și codul existente."
+      ],
+      [
+        "<strong>În specificație</strong><br/><code>to-spec</code>",
+        "Planificare",
+        "Transforme o discuție agreată într-o specificație de produs concisă și testabilă, cu limite clare și exemple."
+      ],
+      [
+        "<strong>În tichete</strong><br/><code>to-tickets</code>",
+        "Planificare",
+        "Împartă o specificație aprobată în tichete verticale mici, verificabile independent pe panoul proiectului."
+      ],
+      [
+        "<strong>Design de cod</strong><br/><code>codebase-design</code>",
+        "Arhitectură",
+        "Proiecteze limite curate între module și să reutilizeze ecranele și utilitarele existente înainte de a scrie cod nou."
+      ],
+      [
+        "<strong>Implementare</strong><br/><code>implement</code>",
+        "Construcție",
+        "Construiască un tichet agreat cap-coadă cu dezvoltare ghidată de teste, verificare reală și un pull request curat pe Nessie Computer sau T3 Code."
+      ],
+      [
+        "<strong>Diagnosticare bug-uri</strong><br/><code>diagnosing-bugs</code>",
+        "Depanare",
+        "Reproducă o eroare sau regresie mai întâi cu un test care eșuează, să izoleze cauza reală și să o remedieze permanent."
+      ],
+      [
+        "<strong>Recenzie de cod</strong><br/><code>code-review</code>",
+        "Recenzie",
+        "Ruleze o recenzie critică riguroasă folosind rolurile configurate, familii diferite de modele și regulile salvate înainte de merge."
+      ],
+      [
+        "<strong>Retro de inginerie</strong><br/><code>retro</code>",
+        "Învățare",
+        "Analizeze traseele rulărilor recente, feedback-ul din PR și regulile salvate pentru a elimina blocajele, a verifica lecțiile anterioare și a retrage regulile învechite."
+      ],
+      [
+        "<strong>Conectează Sentry</strong><br/><code>connect-sentry</code>",
+        "Observabilitate",
+        "Te ghideze prin conectarea webhook-urilor de crash Sentry și a interogărilor read-only direct într-un proiect."
+      ],
+      [
+        "<strong>Conectează Clienți la produs</strong><br/><code>connect-clients-to-product</code>",
+        "Feedback",
+        "Lege conversațiile cu clienții din Nessie Clienți de backlog-ul de inginerie, păstrând limitele de confidențialitate."
+      ],
+      [
+        "<strong>Conectează semnale</strong><br/><code>connect-signals</code>",
+        "Observabilitate",
+        "Conecteze urmărirea erorilor, rapoartele de crash, monitorizarea serverelor, analiza de produs și verificarea live pentru a închide lipsurile din Prezentare generală."
+      ],
+      [
+        "<strong>Păstrător de promisiuni</strong><br/><code>promise-keeper</code>",
+        "Calitate",
+        "Definească promisiuni măsurabile de fiabilitate, viteză sau cost cu verificări obiective și să configureze verificări periodice."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Ghidează fiecare rulare cu ghiduri de echipă și de proiect",
+    "text": [
+      "În loc să repeți regulile în chat, publică un document scurt numit <code>development.md</code>. Nessie acceptă două niveluri care lucrează bine împreună:",
+      "Publică un <strong>ghid de echipă</strong> în <documents>Documentele</documents> partajate ale echipei pentru standardele valabile în fiecare depozit (numele branch-urilor, obiceiurile PR, reguli de securitate, stil de comunicare). Publică un <strong>ghid de proiect</strong> în <strong>Proiect → Documente</strong> pentru acel cod specific (comenzi de test, pași de deploy, reguli suplimentare de recenzie și promisiuni de produs)."
+    ],
+    "legend": [
+      "<strong>Ghid de Echipă</strong>: standarde de inginerie la nivelul întregii echipe în <strong>Documente</strong> partajate.",
+      "<strong>Ghid de Proiect</strong>: reguli specifice depozitului, comenzi de test și promisiuni de lansare în <strong>Proiect → Documente</strong>.",
+      "<strong>Reguli Salvate</strong>: corecții durabile înregistrate din recenzii și retrospective.",
+      "<strong>Chat de Echipă</strong>: conversațiile interactive cu agentul CTO combină ghidul de echipă, ghidul de proiect și regulile salvate.",
+      "<strong>Lucru pe Tichete</strong>: sesiunile concentrate din fundal rămân strict la ghidul și regulile proprii ale proiectului, păstrând proiectele cu invitați separate de notele echipei.",
+      "<strong>Prezentare generală</strong>: scoate în evidență orice regulă salvată care a regresat ca să o poți verifica, retrage sau transforma într-o verificare automată."
+    ],
+    "stepsTitle": "Scrie un development.md util în cinci minute",
+    "steps": [
+      "Deschide <strong>Proiect → Documente</strong> (sau <strong>Documente</strong> ale echipei pentru standarde comune) și creează un document numit <code>development.md</code>.",
+      "Păstrează-l sub o pagină. Fă trimitere la fișiere existente din depozit în loc să copiezi manuale lungi.",
+      "Menționează ce depozite aparțin proiectului, cum rulează testele și build-urile și ce trebuie să treacă înainte ca un pull request să fie gata.",
+      "Notează când vrei recenzii suplimentare sau abilități specifice — de exemplu, o recenzie critică cu un al doilea model pentru autentificare, facturare sau baza de date.",
+      "Scrie promisiunile nenegociabile (reguli de confidențialitate, platforme acceptate sau constrângeri de design), apoi publică documentul ca fiecare sesiune să citească versiunea aprobată."
+    ],
+    "after": [
+      "Dacă discuți detalii sensibile într-un mesaj direct privat, Nessie nu le copiază niciodată pe ascuns într-un ghid partajat — publică standardele comune direct în <strong>Documente</strong> sau aprobă ciorna propusă de un agent."
+    ]
+  },
+  "models": {
+    "title": "Setează modelele implicite pentru programare și recenzii cu mai multe modele",
+    "text": [
+      "Deschide <dev>Dev → Preferințe modele</dev> pentru a alege ce modele și niveluri de efort se ocupă de planificare, implementare, remedieri rapide și recenzii independente pe calculatoarele conectate.",
+      "Asocierea unei familii de modele pentru scrierea codului cu alta pentru recenzia critică prinde puncte oarbe pe care un singur model le ratează. Actualizează preferințele ori de câte ori apar modele noi — sau ajustează-le direct din MCP."
+    ]
+  },
+  "learning": {
+    "title": "Memorează greșelile și verifică dacă rămân rezolvate",
+    "text": [
+      "Când corectezi un agent în timpul unei recenzii de cod sau când o retrospectivă descoperă o greșeală recurentă, salveaz-o ca <strong>corecție memorată</strong> — pentru un proiect sau pentru întreaga echipă.",
+      "Fiecare regulă urmărește dacă chiar se respectă în munca ulterioară:"
+    ],
+    "items": [
+      "<strong>Activă</strong>: arătată agenților tăi înainte de începerea sesiunilor de programare și a tichetelor.",
+      "<strong>Verificată</strong>: după trei verificări curate la rând, regula este marcată drept verificată ca să știi că obiceiul s-a prins.",
+      "<strong>Cu regresie</strong>: dacă aceeași greșeală reapare, regula urcă în fruntea sesiunilor viitoare și apare pe cardul <strong>Greșeli repetate ale agenților</strong> din <strong>Proiect → Prezentare generală</strong>.",
+      "<strong>Promovează sau retrage</strong>: când o regulă regresează de două ori, transform-o într-o regulă permanentă de linter sau test automat și alege <strong>Retrage</strong> ca lista să rămână scurtă."
+    ],
+    "retroTitle": "Rulează retrospective bazate pe trasee",
+    "retroText": [
+      "Cere agentului CTO să ruleze o retrospectivă de inginerie după un sprint, un epic sau o săptămână dificilă. În loc să ghicească din memorie, agentul analizează rulările recente finalizate și eșuate din canalele publice ale proiectului pentru a evidenția instrumentele cu cele mai multe erori, buclele de reîncercare și dacă rata erorilor a scăzut după ultima regulă salvată."
+    ]
+  },
+  "overview": {
+    "title": "Observă problemele devreme în Prezentare generală",
+    "text": [
+      "Proiectele software afișează un rezumat operațional calm și fără zgomot chiar în <strong>Proiect → Prezentare generală</strong>. Când totul e verde, nimic în plus nu încarcă ecranul. Cardurile apar doar când ceva cere atenție sau o decizie:"
+    ],
+    "items": [
+      "<strong>Necesită acțiunea ta</strong>: automatizări puse pe pauză sau stricate, tichete care așteaptă un calculator offline și aprobări în așteptare.",
+      "<strong>Puls de inginerie live</strong>: sesiuni active de programare cu modelul folosit, tichete care așteaptă recenzie și verificări live eșuate.",
+      "<strong>Presiune de la clienți și producție</strong>: tichete deschise pentru crash-uri Sentry și probleme raportate de clienți din Clienți.",
+      "<strong>Greșeli repetate ale agenților</strong>: reguli de inginerie cu regresie, cu acțiuni directe <strong>Marchează drept respectată</strong> și <strong>Retrage</strong> chiar pe card.",
+      "<strong>Lipsuri în trasabilitatea software</strong>: verifică șase elemente esențiale — urmărirea erorilor, rapoarte de crash (precum Sentry), monitorizare servere, analiză de produs sau cerere de la clienți, țintă de verificare live și <code>development.md</code>. Fiecare lipsă duce direct la configurare."
+    ],
+    "manageTitle": "Oprește verificările care nu se aplică",
+    "manageText": [
+      "Alege <strong>Nu este necesar</strong> pe orice rând de trasabilitate care nu se potrivește proiectului sau ascunde verificările complet pentru proiectele non-software. Le poți activa pentru un proiect nou sau restaura oricând în <strong>Proiect → Setări → General</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Controlează totul prin Nessie MCP",
+    "text": [
+      "Tot ce apare în acest ghid poate fi inspectat și controlat din Claude Code, Codex, ChatGPT sau orice alt client conectat la <mcp>Nessie MCP</mcp>. Conectează-te o singură dată în <strong>Setările tale → Securitate → Nessie MCP</strong>, bifează permisiunile dorite și condu fluxul de inginerie din terminal sau asistent.",
+      "Fiecare apel MCP respectă apartenența ta curentă la echipă, accesul la proiecte și regulile de aprobare: publicarea unei ciorne <code>development.md</code> cere în continuare aprobare în Nessie, iar schimbarea regulilor echipei sau a preferințelor de modele din Dev necesită drepturi de administrator."
+    ],
+    "headers": {
+      "area": "Ce controlezi",
+      "tools": "Instrumente MCP",
+      "access": "Efect și scop"
+    },
+    "rows": [
+      [
+        "<strong>Abilitățile agentului</strong><br/>Răsfoiește catalogul și setează Disponibilă, Întotdeauna sau Exclusă pentru fiecare abilitate",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Citire / Scriere<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Ghiduri de inginerie</strong><br/>Citește, scrie ciorne și cere publicarea <code>development.md</code> de echipă sau proiect",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Citire / Scriere<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Preferințe modele în Dev</strong><br/>Citește modelele detectate și actualizează modelele implicite pentru programare și recenzie",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Citire / Scriere<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Stare și verificări în Prezentare generală</strong><br/>Citește cele 4 carduri operaționale și lipsurile, ascunde/restaurează verificări, rezolvă regresiile",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Citire / Scriere<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Reguli de inginerie memorate</strong><br/>Listează, înregistrează, verifică (respectată sau repetată) și retrage reguli de proiect sau echipă",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Citire / Scriere / Ștergere<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Diagnostică retro din trasee</strong><br/>Inspectează zonele cu cele mai multe erori, buclele de reîncercare și impactul înainte/după al regulilor",
+        "<code>nessie_retro_run_traces</code>",
+        "Citire<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Exemplu: verifică și reglează un proiect din Claude Code sau Codex",
+    "recipeSteps": [
+      "Apelează <code>nessie_project_list</code> pentru ID-ul proiectului, apoi <code>nessie_project_quality_readiness_get</code> pentru a inspecta instrumentele lipsă, sesiunile active, crash-urile și greșelile repetate.",
+      "Apelează <code>nessie_agent_list</code> și <code>nessie_agent_config_get</code> cu <code>aspect: \"skills\"</code>, apoi activează abilitățile dorite cu <code>nessie_agent_skills_set</code>.",
+      "Revizuiește sau actualizează modelele implicite pentru recenzie și programare cu <code>nessie_dev_model_preferences_get</code> și <code>nessie_dev_model_preferences_set</code>.",
+      "Redactează sau ajustează <code>development.md</code> prin <code>nessie_doc_create</code> sau <code>nessie_doc_update</code>, apoi cere aprobare cu <code>nessie_doc_publish</code>.",
+      "Rulează <code>nessie_retro_run_traces</code> pentru a depista blocajele recente, salvează lecții durabile cu <code>nessie_correction_record</code> și verifică sau retrage regulile vechi cu <code>nessie_correction_verify</code> și <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Bine de știut",
+    "items": [
+      "<strong>Limitele echipei rămân mereu valabile</strong>: proiectele, ghidurile, regulile memorate și traseele de retro nu trec niciodată dintr-o echipă în alta în cadrul organizației.",
+      "<strong>Conversațiile private rămân private</strong>: retrospectivele bazate pe trasee analizează doar canalele publice ale proiectului (sau camera în care ești deja), niciodată mesajele directe private sau rulările legate de e-mail.",
+      "<strong>Aprobarea umană rămâne a ta</strong>: publicarea ghidurilor, aprobarea acțiunilor sensibile și merge-ul schimbărilor cu risc ridicat păstrează mereu un pas uman clar."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagrama buclei de livrare în șase pași: 1 Idee și Clarificare, 2 Specificație și Tichete, 3 Construcție și Teste, 4 Recenzia Echipei, 5 Verificare Live și 6 Retro și Reguli care revine la pasul 1.",
+      "caption": "Bucla de inginerie în șase pași de la prima idee la lansarea verificată și învățarea din retrospectivă."
+    },
+    "playbooks": {
+      "alt": "Diagramă de flux cu 1 Ghid de Echipă, 2 Ghid de Proiect și 3 Reguli Salvate care alimentează 4 Chat de Echipă, în timp ce 5 Lucru pe Tichete rămâne limitat la Ghid de Proiect și Reguli Salvate, ducând la 6 Prezentare generală și înapoi la Reguli Salvate.",
+      "caption": "Cum ghidurile de echipă, ghidurile de proiect și regulile salvate conduc chat-ul echipei și munca pe tichete."
+    },
+    "models": {
+      "alt": "Ecranul Preferințe modele din Dev care arată alegerile de modele și efort pentru programare, planificare și recenzie pe calculatoarele conectate.",
+      "caption": "Dev → Preferințe modele: alege modelele și nivelurile de efort implicite pentru programare și recenzii independente."
+    },
+    "overviewHub": {
+      "alt": "Diagramă cu trei coloane care arată 1 Crash-uri și Suport, 2 Recenzii și Sesiuni și 3 Greșeli Repetate convergând spre 4 Prezentare generală, controlată din 5 Nessie Web și Mobil și 6 AI asociat prin MCP.",
+      "caption": "Semnalele live ale proiectului se întâlnesc în Prezentare generală — și pot fi citite sau controlate din Nessie sau orice client MCP."
+    },
+    "overviewDesktop": {
+      "alt": "Prezentare generală pe desktop afișând Necesită acțiunea ta, Puls de inginerie live, Presiune de la clienți și producție, Greșeli repetate ale agenților cu butoanele Marchează drept respectată și Retrage și Lipsuri în trasabilitatea software.",
+      "caption": "Proiect → Prezentare generală cu semnale operaționale active, rezolvare inline a greșelilor și lipsuri de trasabilitate."
+    },
+    "overviewPhone": {
+      "alt": "Prezentare generală pe ecranul unui telefon care aranjează plăcile proiectului și cardul Necesită acțiunea ta pentru triaj mobil.",
+      "caption": "Aceleași semnale operaționale se așază curat pe mobil ca să poți verifica aprobări și alerte oriunde."
+    },
+    "settingsChecks": {
+      "alt": "Fila General din Setările proiectului cu comutatorul pentru verificările de calitate și trasabilitate software.",
+      "caption": "Proiect → Setări → General: activează sau dezactivează verificările de calitate software și restaurează rândurile ascunse."
+    }
+  }
+}

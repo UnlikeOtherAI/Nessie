@@ -4,7 +4,7 @@ export const codingSessionsSkill: SectionSkill = {
   id: 'coding-sessions',
   section: 'coding-sessions',
   title: 'Coding sessions',
-  when: 'Read T3 sessions, launch and organize threads, request retained imports, and manage Dev model preferences.',
+  when: 'Read T3 sessions, launch and organize threads, manage Dev model preferences and inspect retro traces.',
   scopes: { read: ['coding_sessions_read'], change: ['coding_sessions_execute', 'coding_sessions_read'] },
   things: [
     'computer `executorId` ← nessie_agent_config_get (aspect computers, Agents)',
@@ -14,6 +14,7 @@ export const codingSessionsSkill: SectionSkill = {
       + 'nessie_retained_issuer_enrollment_request',
     'import grant `grantId` ← nessie_retained_import_grants_list',
     'model preferences `rows`, `expectedRevision` ← nessie_dev_model_preferences_get',
+    'retro trace `projectId` ← nessie_project_list (Projects) · `agentId` ← nessie_agent_list (Agents)',
   ],
   links: ['Native Codex and Claude conversations have their own session sources and ids.'],
   rules: [
@@ -29,7 +30,8 @@ export const codingSessionsSkill: SectionSkill = {
       + 'request and read them.',
   ],
   elsewhere: [
-    { section: 'agents', for: 'Computers and their ids (nessie_agent_config_get)' },
+    { section: 'agents', for: 'Computers and agents (nessie_agent_list, nessie_agent_config_get)' },
+    { section: 'projects', for: 'Projects, quality readiness and remembered corrections (nessie_project_list)' },
   ],
-  toolSetHash: '3ddaa3a0b453da45',
+  toolSetHash: 'fa43169f71041254',
 }

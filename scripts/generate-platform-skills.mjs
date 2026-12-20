@@ -32,7 +32,21 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   // How an agent runs work on a board: tickets that say what done means, evals, checklists, honest moves.
   'project-management': 'Product guidance',
   // How an agent uses the local t3-code MCP server on a paired Nessie Computer.
-  't3-mcp': 'Product guidance' }
+  't3-mcp': 'Product guidance',
+  // Engineering & CTO skills (available on demand, zero always-on prompt bloat).
+  'cto-onboarding': 'Engineering',
+  'grill-with-docs': 'Engineering',
+  'to-spec': 'Engineering',
+  'to-tickets': 'Engineering',
+  'implement': 'Engineering',
+  'diagnosing-bugs': 'Engineering',
+  'code-review': 'Engineering',
+  'retro': 'Engineering',
+  'codebase-design': 'Engineering',
+  'connect-sentry': 'Engineering',
+  'connect-clients-to-product': 'Engineering',
+  'connect-signals': 'Engineering',
+  'promise-keeper': 'Engineering' }
 const validPath = (path) => path && !/[\\\u0000-\u001f:%?#]/u.test(path)
   && !path.startsWith('/') && path.split('/').every((part) => part && part !== '..' && part !== '.')
 
@@ -83,6 +97,7 @@ for (const [slug, category] of Object.entries(groups)) {
   corpus.push({ slug, name, description, category, documents,
     ...(slug === 'wireframe-authoring' || slug === 'design-your-team' || slug === 'organise-documents'
       || slug === 'project-management'
+      || category === 'Engineering'
       || slug.startsWith('app-release-') || slug.startsWith('finance-')
       ? { defaultLoadMode: 'available' } : {}) })
 }

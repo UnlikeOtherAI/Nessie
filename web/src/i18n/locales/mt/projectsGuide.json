@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verifika fis-sit ippubblikat",
     "text": "Agħżel is-sit HTTPS ippubblikat u, jekk meħtieġ, bord tat-test tat-tim fis-settings tal-proġett. Il-biljett jibqa’ miftuħ sakemm il-verifiki jgħaddu."
+  },
+  "qualityReadiness": {
+    "title": "Nuqqasijiet fit-traċċabbiltà tas-softwer u sinjali tal-inġinerija",
+    "text": [
+      "Fi proġetti tas-softwer, <strong>Ħarsa ġenerali</strong> turi erba’ karti operattivi kalmi meta xi ħaġa teħtieġ attenzjoni — <strong>Jeħtieġ l-azzjoni tiegħek</strong>, <strong>Polz tal-inġinerija dirett</strong>, <strong>Pressjoni mill-klijenti u mill-produzzjoni</strong>, u <strong>Żbalji ripetuti tal-aġenti</strong> (b’azzjonijiet bi klikk waħda <strong>Immarka bħala miżmuma</strong> u <strong>Irtira</strong>) — flimkien mal-kontrolli neqsin għal traċċar tal-bugs, rapporti tal-ħsarat (bħal Sentry), monitoraġġ tas-servers, analitika tal-prodott jew feedback tal-klijenti, mira ta’ verifika diretta u <code>development.md</code>. Kull ringiela tiftaħ direttament l-iskrin tas-setup.",
+      "Agħżel <strong>Mhux meħtieġ</strong> fuq kwalunkwe oġġett li ma japplikax, jew aħbi l-kontrolli għal proġetti mhux tas-softwer. Erġa’ ġib oġġetti mwarrba jew ixgħel il-kontrolli għal proġett ġdid f’<strong>Settings</strong> → <strong>Ġenerali</strong>. Ara <cto>CTO u inġinerija</cto> għall-gwida sħiħa dwar playbooks, retros u MCP."
+    ]
   }
 }

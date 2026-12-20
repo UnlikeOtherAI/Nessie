@@ -6,7 +6,7 @@ export const projectsSkill: SectionSkill = {
   id: 'projects',
   section: 'projects',
   title: 'Projects and tickets',
-  when: 'Find projects, create boards and edit tickets, comments, files, checklists, evals, labels and types.',
+  when: 'Find projects, boards, tickets, quality readiness checks and remembered engineering corrections.',
   scopes: { read: ['boards_read'], change: ['boards_write', 'documents_read'] },
   things: [
     { kind: 'project', text: '`projectId` ← nessie_project_list' },
@@ -16,7 +16,8 @@ export const projectsSkill: SectionSkill = {
       + 'epic alias `parentTicketId` ← nessie_task_create',
     'ticket type `typeId` ← nessie_task_type_list · label `labelIds` ← nessie_label_list',
     'comment `commentId` ← nessie_task_comment_list · file `attachmentId` ← nessie_task_attachment_list',
-    'assignee `assignee` ← nessie_task_assignee_list · eval `evalId` ← nessie_task_evals_read, nessie_task_evals_write',
+    'assignee `assignee` ← nessie_task_assignee_list · eval `evalId` ← nessie_task_evals_read, nessie_task_evals_write '
+      + '· correction `thoughtId` ← nessie_corrections_list, nessie_project_quality_readiness_get',
     { kind: 'document', text: '`pageId` ← nessie_task_get, nessie_doc_search' },
   ],
   links: [
@@ -35,5 +36,5 @@ export const projectsSkill: SectionSkill = {
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],
-  toolSetHash: 'e3b3e95ad4e99acd',
+  toolSetHash: '56f589c48a27f414',
 }

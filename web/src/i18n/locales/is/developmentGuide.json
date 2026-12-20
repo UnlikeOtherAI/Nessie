@@ -37,7 +37,7 @@
       "Á síðu tölvunnar opnarðu <strong>Umboðsmenn</strong> og kveikir á CTO-inum. Til að leyfa honum líka að setja alla vinnu á tölvunni í bið og halda henni áfram kveikirðu á <strong>May pause all work</strong> (Má setja alla vinnu í bið) við hlið hans. Breytingar vistast strax.",
       "Biddu hann um áætlun í samtalinu eða rás verkefnisins. Hann getur búið til verkmiða, skrifað lýsingar þeirra og gátlista, merkt þá og sett þá í réttan dálk."
     ],
-    "operator": "Til að CTO-inn geti líka sett upp verkefni, borð, dálka, merkimiða og vinnuflæði verkmiða fyrir þig getur eigandi eða stjórnandi fyrirtækisins veitt honum heimildina <strong>verkefnastjórnandi</strong> — spurðu Umboðsmannahönnuðinn eða Persónulega aðstoðarmanninn þinn. Hann starfar þá með nákvæmlega sömu réttindum og sá sem talar við hann, aðeins í verkefnisrás sem hann er í, og aldrei á eigin áætlun eða í vinnu við verkmiða. Hann getur ekki breytt því hver er í verkefni eða hver má nota tölvu."
+    "operator": "Til að CTO-inn geti líka sett upp verkefni, borð, dálka, merkimiða og vinnuflæði verkmiða fyrir þig getur eigandi eða stjórnandi fyrirtækisins veitt honum heimildina <strong>verkefnastjórnandi</strong> — spurðu Umboðsmannahönnuðinn eða Persónulega aðstoðarmanninn þinn. Hann starfar þá með nákvæmlega sömu réttindum og sá sem talar við hann, aðeins í verkefnisrás sem hann er í, og aldrei á eigin áætlun eða í vinnu við verkmiða. Hann getur ekki breytt því hver er í verkefni eða hver má nota tölvu. Fyrir verkfræðifærni, teymis- og verkefnishandbækur í <code>development.md</code>, munuð mistök, endurlit byggð á keyrsluferlum og MCP-stýringu, lestu <cto>CTO og verkfræði</cto>."
   },
   "tickets": {
     "title": "Sendu verkmiða á tölvu",

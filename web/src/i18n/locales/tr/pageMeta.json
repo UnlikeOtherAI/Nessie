@@ -291,6 +291,11 @@
       "navLabel": "Gelen Kutusu",
       "title": "Gelen Kutusu'nda e-posta ve okunmamışlar",
       "summary": "Posta kutularınızı bağlayın, e-postaları düzenleyip yanıtlayın ve iletileri işe dönüştürün."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & mühendislik",
+      "title": "CTO becerileri, rehberler, retrolar ve MCP kontrolü",
+      "summary": "Mühendislik becerilerini etkinleştirin, ekip ve proje development.md rehberlerini yazın, Proje Genel Bakış sağlık sinyallerini inceleyin, düzeltmeleri hatırlayın ve her şeyi Nessie MCP üzerinden kontrol edin."
     }
   }
 }

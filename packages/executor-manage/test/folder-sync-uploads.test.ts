@@ -13,7 +13,7 @@ import { readFolderSyncVersionBytes } from '../src/folder-sync-bytes.js'
 import { FolderSyncError } from '../src/folder-sync-errors.js'
 import { pruneFolderSyncUploads } from '../src/folder-sync-sweeps.js'
 import { dbTest, goLive, seedSyncWorld, syncPrisma } from './folder-sync-fixture.js'
-import { begin, complete, digestOf, newPage, part, refused, sendAll } from './folder-sync-upload-fixture.js'
+import { begin, complete, digestOf, newPage, part, refused, sendAll, withinUploadDeadline } from './folder-sync-upload-fixture.js'
 
 /**
  * Upload sessions and downloads (docs/standards/folder-sync.md → "Wire"):
@@ -254,7 +254,7 @@ dbTest('original local bytes settle remote_only after the same draft id changes 
   }
 })
 
-dbTest('a retried part invalidates a no-op completion with an older selection', { timeout: 5000 }, async () => {
+dbTest('a retried part invalidates a no-op completion with an older selection', { timeout: 30_000 }, async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
   try {
@@ -276,7 +276,9 @@ dbTest('a retried part invalidates a no-op completion with an older selection', 
         await world.fileService.verifyMultipartDigest(input)
       },
     } } }
-    await assert.rejects(complete(prisma, raced, upload.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
+    await withinUploadDeadline(assert.rejects(
+      complete(prisma, raced, upload.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'),
+    ))
     assert.equal(await prisma.executorFolderSyncOperation.count({ where: { executorId: world.executorId } }), 0)
     await assert.rejects(complete(prisma, world, upload.uploadId), refused('EXECUTOR_FOLDER_SYNC_UPLOAD_INVALID'))
   } finally {
@@ -285,7 +287,7 @@ dbTest('a retried part invalidates a no-op completion with an older selection', 
   }
 })
 
-dbTest('a PUT finishing after session completion cannot change the verified bytes', { timeout: 5000 }, async () => {
+dbTest('a PUT finishing after session completion cannot change the verified bytes', { timeout: 30_000 }, async () => {
   const prisma = syncPrisma()
   const world = await seedSyncWorld(prisma)
   const putStarted = Promise.withResolvers<string>()
@@ -317,11 +319,13 @@ dbTest('a PUT finishing after session completion cannot change the verified byte
     } } }
     const pending = part(prisma, raced, upload.uploadId, 1, replacement)
     retry = pending.catch(() => undefined)
-    const lateKey = await Promise.race([putStarted.promise, pending.then(() => assert.fail('PUT did not start'))])
+    const lateKey = await withinUploadDeadline(Promise.race([
+      putStarted.promise, pending.then(() => assert.fail('PUT did not start')),
+    ]))
     assert.notEqual(lateKey, selected.uploadKey)
 
     // The pending PUT owns no database connection or lock while completion runs.
-    const completed = await complete(prisma, world, upload.uploadId)
+    const completed = await withinUploadDeadline(complete(prisma, world, upload.uploadId))
     assert.equal(completed.outcome, 'already_current')
     assert.equal(completed.page.head?.contentHash, digestOf(bytes))
     const abandoned = await prisma.executorFolderSyncPartAttempt.findFirstOrThrow({ where: { uploadKey: lateKey } })

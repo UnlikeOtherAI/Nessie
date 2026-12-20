@@ -227,6 +227,11 @@
       "title": "Dev: piletid, kodeerimisseansid ja masinad",
       "summary": "Jälgi pileteid, mida agendid arendavad, loe, mida iga kodeerimisseanss tegi, ning otsusta, kus töö käib ja kui palju iga masin võtab."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO ja arendus",
+      "title": "CTO oskused, juhendid, retrospektiivid ja MCP juhtimine",
+      "summary": "Luba arendusoskused, kirjuta meeskonna ja projekti development.md juhendid, vaata üle projekti ülevaate signaalid, jäta parandused meelde ja juhi kõike Nessie MCP kaudu."
+    },
     "localAi": {
       "navLabel": "Teie AI-mudelid",
       "title": "Kasutage agentide jaoks oma olemasolevat tehisaru",

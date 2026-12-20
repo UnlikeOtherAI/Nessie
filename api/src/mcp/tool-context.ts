@@ -1,5 +1,6 @@
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 import type { AgentAccessScope, PrismaClient } from '@prisma/client'
+import type { Pool } from 'pg'
 import type { ZodTypeAny } from 'zod'
 import type { SpreadsheetServiceDeps } from '@nessie/knowledge'
 import type { KnowledgeAccess } from '../services/knowledge-reader.js'
@@ -79,6 +80,7 @@ export type McpToolContext = {
   uoaIdentityDirectory?: import('../services/uoa-identity-directory.js').UoaIdentityDirectory
   buildChannelRealtimeScopes?: import('../routes/types.js').RouteDeps['buildChannelRealtimeScopes']
   taskVisibilityFor?: import('../routes/types.js').RouteDeps['taskVisibilityFor']
+  memoryPool?: Pool | null
   messageMemoryCaptureConfig?: import('../routes/types.js').RouteDeps['messageMemoryCaptureConfig']
   sharedModelClient?: import('../routes/types.js').RouteDeps['sharedModelClient']
   auditRequest?: { ipAddress: string; userAgent?: string | undefined }

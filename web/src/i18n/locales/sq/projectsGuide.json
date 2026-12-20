@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verifikimi në faqen e publikuar",
     "text": "Në cilësimet e projektit zgjidhni faqen HTTPS të publikuar dhe, nëse duhet, një tabelë testimi të ekipit. Kërkesa mbetet e hapur derisa të kalojnë kontrollet."
+  },
+  "qualityReadiness": {
+    "title": "Mungesa në gjurmimin e cilësisë së softuerit dhe sinjale inxhinierike",
+    "text": [
+      "Në projektet e softuerit, <strong>Përmbledhja</strong> shfaq katër karta të qeta operacionale kur diçka kërkon vëmendje — <strong>Kërkon veprimin tuaj</strong>, <strong>Pulsi live i inxhinierisë</strong>, <strong>Presioni nga klientët dhe prodhimi</strong> dhe <strong>Gabimet e përsëritura të agjentëve</strong> (me veprime me një klikim <strong>Shëno si të mbajtur</strong> dhe <strong>Hiq</strong>) — plus kontrollet e gjurmueshmërisë që mungojnë për gjurmimin e gabimeve, raportimin e rënieve (si Sentry), monitorimin e serverëve, analitikën e produktit ose komentet e klientëve, objektivin e verifikimit live dhe <code>development.md</code>. Çdo rresht të çon direkt te ekrani i konfigurimit.",
+      "Zgjidh <strong>Nuk nevojitet</strong> për çdo element që nuk vlen, ose fshih kontrollet për projektet jo-softuerike. Riktheji elementet e hequra ose aktivizo kontrollet për një projekt të ri te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Shih <cto>CTO dhe inxhinieria</cto> për udhëzuesin e plotë të udhëzuesve, retrospektivave dhe MCP."
+    ]
   }
 }

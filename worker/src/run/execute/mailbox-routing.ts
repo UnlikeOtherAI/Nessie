@@ -82,8 +82,7 @@ export const buildMailboxRoutingBlock = (
   }
   if (facts.hasCalendarTools) {
     lines.push(
-      '- For scheduling, check availability before proposing times, and propose'
-        + ' times rather than booking straight away unless asked to book.',
+      '- For meetings, check availability before proposing times. Book only when asked.',
     )
   }
   if (facts.hasChannelsInboxTools) {

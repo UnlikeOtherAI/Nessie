@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verifikasi di situs yang diterapkan",
     "text": "Di Pengaturan Proyek, pilih situs HTTPS yang diterapkan dan, jika perlu, papan uji di tim. Tiket tetap terbuka hingga pemeriksaan berhasil."
+  },
+  "qualityReadiness": {
+    "title": "Celah pelacakan kualitas perangkat lunak dan sinyal rekayasa",
+    "text": [
+      "Pada proyek perangkat lunak, <strong>Ringkasan</strong> menampilkan empat kartu operasional yang tenang saat sesuatu memerlukan perhatian — <strong>Memerlukan tindakan Anda</strong>, <strong>Denyut rekayasa langsung</strong>, <strong>Tekanan pelanggan dan produksi</strong>, dan <strong>Kesalahan agen berulang</strong> (dengan tindakan sekali klik <strong>Tandai dipatuhi</strong> dan <strong>Pensiunkan</strong>) — ditambah pemeriksaan pelacakan yang hilang untuk pelacakan bug, laporan crash (seperti Sentry), pemantauan server, analitik produk atau umpan balik pelanggan, target verifikasi langsung, dan <code>development.md</code>. Setiap baris langsung membuka halaman pengaturan.",
+      "Pilih <strong>Tidak diperlukan</strong> pada item yang tidak berlaku, atau sembunyikan pemeriksaan untuk proyek non-perangkat lunak. Pulihkan item atau aktifkan pemeriksaan untuk proyek baru di <strong>Pengaturan</strong> → <strong>Umum</strong>. Lihat <cto>CTO & rekayasa</cto> untuk panduan buku panduan, retrospektif, dan MCP selengkapnya."
+    ]
   }
 }

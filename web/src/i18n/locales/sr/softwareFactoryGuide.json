@@ -17,7 +17,7 @@
     "title": "Čemu služi",
     "text": [
       "Softverska fabrika je projekat podešen tako da zadatak može da ide od ideje do proverenog izdanja a da ga niko ne mora ručno prosleđivati dalje. Tok rada pokreće posao, sesije kodiranja na vašim računarima pišu, pregledaju i testiraju ga, a vi odlučujete na tačkama koje ste izabrali.",
-      "Ovaj vodič vas vodi kroz podešavanje od početka. Svaki deo ima i sopstveni vodič, povezan tamo gde vam treba. Šta softverska fabrika radi za vaš tim i primer u praksi pročitajte u članku <article>Softverska fabrika</article>."
+      "Ovaj vodič je postavlja od početka. Svaki deo ima i sopstveni vodič, povezan tamo gde vam je potreban. Za ono što radi za vaš tim i primer iz prakse pročitajte <article>Softverska fabrika</article>; za CTO veštine, priručnike <code>development.md</code>, zapamćene greške, retrospektive i potpunu MCP kontrolu pročitajte <cto>CTO i inženjering</cto>."
     ]
   },
   "where": {

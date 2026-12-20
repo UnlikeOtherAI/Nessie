@@ -227,6 +227,11 @@
       "title": "Dev: jegyek, kódolási munkamenetek és gépek",
       "summary": "Kövesse az ügynökök által fejlesztett jegyeket, olvassa el, mit végzett az egyes kódolási munkamenet, és döntse el, hol fusson a munka, és mennyit vállaljon egy-egy gép."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO és mérnöki munka",
+      "title": "CTO-készségek, útmutatók, retrospektívek és MCP-vezérlés",
+      "summary": "Engedélyezzen mérnöki készségeket, írjon csapat- és projekt-szintű development.md útmutatókat, tekintse át a Projekt áttekintés állapotjeleit, jegyezze meg a javításokat, és irányítson mindent a Nessie MCP-n keresztül."
+    },
     "localAi": {
       "navLabel": "Saját AI-modellek",
       "title": "Futtassa ügynökeit a már meglévő AI-val",

@@ -110,14 +110,14 @@
     "intro": "Když s agentem mluvíte jen vy, dostane všechno, co se samo pravidelně ozývá, vlastní konverzaci v oddílu <strong>Probíhající</strong>. Jeho zprávy zůstanou pohromadě a vaše chaty zůstanou volné pro to, na co se ptáte vy.",
     "items": [
       "Rutina dostane svou konverzaci hned při nastavení: opakovaný plán, interval, událost, webhook nebo e-mailový spouštěč, který píše vám. Všechny její zprávy jdou tam.",
+      "Když v kalendáři přesunete schůzku, naplánované kontroly zůstanou beze změny.",
       "Některé rutiny fungují dál jako dřív: webhook nastavený na <strong>Nedůvěryhodný vstup</strong>, událost, která otevírá vlákno pro každý příspěvek, úkol nebo jiný předmět, a plán, který píše, jen když má jeho konverzace něco nového.",
       "Konverzace se objeví v oddílu <strong>Probíhající</strong>, jakmile rutina poprvé něco napíše. Běh, který nic nenapíše, ji nepřidá ani neposune výš.",
       "<strong>Probíhající</strong> ukazuje pět naposledy aktivních konverzací, každou se značkou toho, co do ní píše, a konverzaci, kterou máte otevřenou, nechává na očích. <strong>Zobrazit další</strong> ukáže starší.",
       "Pokud jste rutinu nastavili sami, konverzace nese její název. Jinak je pojmenovaná podle druhu zpráv, například <strong>Plánované zprávy</strong>; stejně tak e-mailový spouštěč u jakéhokoli agenta kromě vašeho osobního asistenta a pravidlo nastavené v e-mailovém nastavení schránky. Můžete ji přejmenovat.",
       "Řekněte „piš to sem“ a rutina zůstane v chatu, kde jste o ni požádali; ten chat se pak zobrazí v oddílu <strong>Probíhající</strong>. Když to řeknete v hlavní konverzaci agenta, rutina zůstane tam a hlavní konverzace se v oddílu <strong>Probíhající</strong> nezobrazí. Jednorázová připomínka se vrátí do chatu, kde jste o ni požádali.",
       "Stejně fungují workflow, sledované záznamy v CRM a upozornění na odběratele newsletteru: jedna konverzace pro každé workflow, jedna pro všechny sledované záznamy a jedna pro odběratele newsletteru.",
-      "Otevřete kteroukoli konverzaci s agentem kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. Spouštěče, které jste nastavili, si přečtete; měnit je na této kartě může jen vlastník nebo správce organizace. Chcete-li změnit nebo zastavit plán, o který jste agenta požádali, požádejte o to agenta. Všechno ostatní, co do konverzace píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu.",
-      "V aplikacích pro telefon jsou tyto konverzace v seznamu spolu s vašimi chaty, nejnovější nahoře, a kartu <strong>Spouštěče</strong> mají jen vlastníci a správci organizace."
+      "Otevřete kteroukoli konverzaci s agentem kromě jeho hlavní konverzace a zvolte <strong>Spouštěče</strong>, abyste viděli, co do ní píše. Spouštěče, které jste nastavili, si přečtete; měnit je na této kartě může jen vlastník nebo správce organizace. Chcete-li změnit nebo zastavit plán, o který jste agenta požádali, požádejte o to agenta. Všechno ostatní, co do konverzace píše, je v seznamu <strong>Sem také posílá</strong>; co nesmíte číst, je tam jen podle druhu."
     ]
   },
   "moveUpdates": {

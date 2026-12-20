@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Tarkistus julkaistussa ympäristössä",
     "text": "Valitse projektin asetuksista julkaistu HTTPS-sivusto ja halutessasi tiimin testitaulu. Tehtävä pysyy avoinna, kunnes tarkistukset onnistuvat."
+  },
+  "qualityReadiness": {
+    "title": "Ohjelmiston seurattavuuden puutteet ja kehityssignaalit",
+    "text": [
+      "Ohjelmistoprojekteissa <strong>Yleiskatsaus</strong> näyttää neljä rauhallista toimintakorttia, kun jokin vaatii huomiota — <strong>Vaatii toimiasi</strong>, <strong>Reaaliaikainen kehityspulssi</strong>, <strong>Asiakas- ja tuotantopaine</strong> ja <strong>Agentin toistuvat virheet</strong> (yhden napsautuksen toiminnoilla <strong>Merkitse pidetyksi</strong> ja <strong>Poista käytöstä</strong>) — sekä puuttuvat seurantatarkistukset virheenseurannasta, kaatumisraporteista (kuten Sentry), palvelinvalvonnasta, tuoteanalytiikasta tai asiakaspalautteesta, live-tarkistuskohteesta ja <code>development.md</code>-tiedostosta. Jokainen rivi avaa suoraan asetukset.",
+      "Valitse <strong>Ei tarvita</strong> kohteelle, joka ei koske projektia, tai piilota tarkistukset muissa kuin ohjelmistoprojekteissa. Palauta piilotettuja kohteita tai ota tarkistukset käyttöön uudessa projektissa kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Katso koko käsikirja-, retro- ja MCP-opas sivulta <cto>CTO ja kehitys</cto>."
+    ]
   }
 }

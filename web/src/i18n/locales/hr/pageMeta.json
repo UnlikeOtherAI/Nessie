@@ -227,6 +227,11 @@
       "title": "Dev: zadaci, programske sesije i strojevi",
       "summary": "Pratite zadatke koje agenti razvijaju, čitajte što je svaka programska sesija napravila i odlučite gdje se posao izvršava i koliko ga svaki stroj prima."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO i inženjerstvo",
+      "title": "CTO vještine, priručnici, retrospektive i MCP upravljanje",
+      "summary": "Uključite inženjerske vještine, pišite timske i projektne development.md priručnike, pregledajte zdravstvene signale na Pregledu projekta, zapamtite ispravke i upravljajte svime putem Nessie MCP-a."
+    },
     "localAi": {
       "navLabel": "Vlastiti AI modeli",
       "title": "Pokrenite agente uz AI koji već imate",

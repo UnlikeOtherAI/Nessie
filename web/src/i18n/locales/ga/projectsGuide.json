@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Fíorú ar an suíomh imscartha",
     "text": "Roghnaigh an suíomh HTTPS imscartha agus, más gá, clár tástála na foirne i Socruithe an Tionscadail. Fanann an ticéad ar oscailt go dtí go n-éiríonn leis na seiceálacha."
+  },
+  "qualityReadiness": {
+    "title": "Bearnaí inrianaitheachta bogearraí agus comharthaí innealtóireachta",
+    "text": [
+      "Ar thionscadail bhogearraí, taispeánann <strong>Forbhreathnú</strong> ceithre chárta oibriúcháin chiúine nuair a éilíonn rud éigin aird — <strong>Éilíonn gníomh uait</strong>, <strong>Cuisle bheo innealtóireachta</strong>, <strong>Brú custaiméirí agus táirgeachta</strong>, agus <strong>Botúin athfhillteacha gníomhairí</strong> (le gníomhartha aon-chliceáil <strong>Marcáil coinnithe</strong> agus <strong>Scoir</strong>) — chomh maith le seiceálacha inrianaitheachta atá ar iarraidh le haghaidh rianú fabhtanna, tuairiscí tuairteála (cosúil le Sentry), monatóireacht freastalaí, anailísíocht táirge nó aiseolas custaiméirí, sprioc fíoraithe beo, agus <code>development.md</code>. Osclaíonn gach sraith an scáileán socraithe go díreach.",
+      "Roghnaigh <strong>Níl gá leis</strong> ar aon mhír nach mbaineann leis, nó ceil seiceálacha do thionscadail nach bogearraí iad. Cuir míreanna ceiltithe ar ais nó cuir seiceálacha ar siúl do thionscadal nua i <strong>Socruithe</strong> → <strong>Ginearálta</strong>. Féach <cto>CTO agus innealtóireacht</cto> don treoir iomlán ar lámhleabhair, athbhreithnithe siarghabhálacha agus MCP."
+    ]
   }
 }

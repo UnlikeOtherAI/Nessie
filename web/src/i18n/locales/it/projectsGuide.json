@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verifica dal vivo",
     "text": "Nelle impostazioni del progetto, scegli il sito HTTPS distribuito e, se serve, una bacheca di test del team. Il ticket resta aperto finché tutti i controlli non riescono."
+  },
+  "qualityReadiness": {
+    "title": "Tracciabilità software incompleta e segnali di ingegneria",
+    "text": [
+      "Nei progetti software, la <strong>Panoramica</strong> mostra quattro schede operative calme quando qualcosa richiede attenzione — <strong>Richiede la tua azione</strong>, <strong>Polso ingegneristico live</strong>, <strong>Pressione clienti e produzione</strong> ed <strong>Errori ripetuti degli agenti</strong> (con azioni in un clic <strong>Segna rispettata</strong> e <strong>Ritira</strong>) — oltre ai controlli di tracciabilità mancanti per tracciamento bug, segnalazione crash (come Sentry), monitoraggio server, analitica prodotto o feedback clienti, destinazione di verifica live e <code>development.md</code>. Ogni riga porta direttamente alla configurazione.",
+      "Scegli <strong>Non necessario</strong> per gli elementi non applicabili o nascondi i controlli per i progetti non software. Ripristina gli elementi o attiva i controlli per un nuovo progetto in <strong>Impostazioni</strong> → <strong>Generali</strong>. Consulta <cto>CTO e ingegneria</cto> per la guida completa a playbook, retrospettive e MCP."
+    ]
   }
 }

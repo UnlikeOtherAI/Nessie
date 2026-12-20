@@ -1,0 +1,270 @@
+{
+  "purpose": {
+    "title": "X’tkopri din il-gwida",
+    "text": [
+      "Agħti lil aġent tal-inġinerija jew CTO mod ripetibbli kif isawwar ideat, jikteb kodiċi, imexxi reviżjonijiet b’diversi mudelli, jivverifika rilaxxi diretti u jitgħallem mill-iżbalji — mingħajr ma tirrepeti lilek innifsek kull ġimgħa.",
+      "Kollox fuq din il-paġna jaħdem f’żewġ postijiet: ġewwa Nessie fuq il-web u l-mowbajl, u mill-għodod tal-IA konnessi tiegħek (Claude Code, Codex, ChatGPT jew kwalunkwe klijent MCP) permezz ta’ <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Fejn tgħix kull parti",
+    "items": [
+      "<strong>Aġent → Ħiliet</strong>: ixgħel jew itfi t-13-il ħila tal-inġinerija integrati għal kwalunkwe aġent.",
+      "<strong>Dokumenti</strong> u <strong>Proġett → Dokumenti</strong>: ippubblika l-playbooks tal-inġinerija <code>development.md</code> tat-tim u speċifiċi għall-proġett.",
+      "<strong>Żvilupp → Preferenzi tal-mudelli</strong>: agħżel mudelli awtomatiċi għall-coding u r-reviżjoni u livelli ta’ sforz għat-tim tiegħek.",
+      "<strong>Proġett → Ħarsa ġenerali</strong>: ara x’jeħtieġ l-azzjoni tiegħek, ix-xogħol attiv ta’ coding, il-pressjoni mill-klijenti u mill-ħsarat, l-iżbalji ripetuti tal-aġenti u l-għodod ta’ traċċabbiltà neqsin.",
+      "<strong>Proġett → Settings → Ġenerali</strong>: ixgħel, aħbi jew erġa’ ġib il-kontrolli tal-kwalità tas-softwer għal proġett.",
+      "<strong>Is-settings tiegħek → Sigurtà → Nessie MCP</strong>: qabbad Claude Code, Codex jew ChatGPT sabiex tkun tista’ taqra u tikkontrolla kollox minn hawn fuq fil-fluss tax-xogħol tiegħek."
+    ]
+  },
+  "lifecycle": {
+    "title": "Kif ix-xogħol jimxi minn idea għal rilaxx ivverifikat",
+    "text": [
+      "Aġent CTO jaħdem l-aħjar meta jsegwi ċiklu wieħed ċar minflok jaqbeż dritt għall-editjar. Int tibqa’ responsabbli għad-direzzjoni tal-prodott, merges riskjużi u regoli fit-tul; l-aġent jieħu ħsieb ir-riċerka, l-implimentazzjoni, il-kontrolli u t-tħejjija tar-reviżjoni."
+    ],
+    "legend": [
+      "<strong>Idea u Grill</strong>: ittestja talba mhux lesta b’mistoqsijiet qosra u ffukati qabel ħadd jikteb kodiċi.",
+      "<strong>Speċifikazzjoni u Biljetti</strong>: ibdel id-deċiżjonijiet miftiehma fi speċifikazzjoni konċiża tal-prodott u biljetti żgħar u testabbli fuq il-<boards>bord tal-proġett</boards>.",
+      "<strong>Bini u Testijiet</strong>: ikteb l-ewwel testijiet li jfallu, implimenta b’mod nadif fuq <computers>Nessie Computer</computers> abbinat, u mexxi l-kontrolli tal-proġett.",
+      "<strong>Reviżjoni tat-Tim</strong>: staqsi lil mudell ieħor jew reviżur biex jiċċekkja d-diff għal bugs, lakuni tas-sigurtà u każijiet marġinali neqsin qabel tarah int.",
+      "<strong>Kontroll Dirett</strong>: ivverifika l-build skjerat fl-<projects>ambjent ta’ verifika diretta</projects> tal-proġett biex il-flussi reali tal-utenti jgħaddu.",
+      "<strong>Retro u Regoli</strong>: eżamina l-aħħar runs għal frizzjoni, salva regoli dejjiema biex l-iżbalji ma jirrepetux ruħhom, u żomm <code>development.md</code> aġġornat."
+    ]
+  },
+  "skills": {
+    "title": "Agħżel ħiliet tal-inġinerija għall-aġent tiegħek",
+    "text": [
+      "Nessie jinkludi 13-il ħila tal-inġinerija integrati. Iftaħ aġent, mur fuq <strong>Ħiliet</strong>, u agħżel kif titgħabba kull ħila: <strong>Disponibbli</strong> (l-aġent jgħabbiha meta l-kompitu jeħtieġha), <strong>Dejjem</strong> (titgħabba f’kull run), jew <strong>Eskluża</strong> (mitfija).",
+      "Għal aġent CTO jew inġinier ewlieni dedikat, issettja <strong>Code review</strong> (<code>code-review</code>) u <strong>Engineering retro</strong> (<code>retro</code>) fuq <strong>Dejjem</strong> jekk tridhom attivi awtomatikament, u żomm il-bqija fuq <strong>Disponibbli</strong> biex il-konversazzjonijiet jibqgħu ffukati."
+    ],
+    "headers": {
+      "skill": "Ħila",
+      "stage": "Stadju",
+      "useWhen": "Uża meta trid li l-aġent"
+    },
+    "rows": [
+      [
+        "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
+        "Setup",
+        "Jesplora r-repos, il-bordijiet u d-dokumenti tal-proġett, jistaqsi biss il-mistoqsijiet neqsin, u jħejji jew jaġġorna l-playbooks <code>development.md</code> tat-tim u tal-proġett."
+      ],
+      [
+        "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
+        "Ippjanar",
+        "Jintervistak bir-reqqa biex isolvi ambigwità fid-disinn qabel il-coding, ibbażat fuq id-dokumenti u l-kodiċi eżistenti tiegħek."
+      ],
+      [
+        "<strong>To spec</strong><br/><code>to-spec</code>",
+        "Ippjanar",
+        "Jibdel diskussjoni miftiehma fi speċifikazzjoni tal-prodott konċiża u testabbli b’limiti ċari u eżempji."
+      ],
+      [
+        "<strong>To tickets</strong><br/><code>to-tickets</code>",
+        "Ippjanar",
+        "Jaqsam speċifikazzjoni approvata f’biljetti żgħar ta’ vertical slice li jistgħu jiġu vverifikati b’mod indipendenti fuq bord tal-proġett."
+      ],
+      [
+        "<strong>Codebase design</strong><br/><code>codebase-design</code>",
+        "Arkitettura",
+        "Jiddisinja limiti nodfa bejn il-moduli u jerġa’ juża skrins u helpers eżistenti qabel jikteb kodiċi ġdid."
+      ],
+      [
+        "<strong>Implement</strong><br/><code>implement</code>",
+        "Bini",
+        "Jibni biljett miftiehem mill-bidu sal-aħħar b’żvilupp iggwidat mit-testijiet, verifika reali u pull request nadif fuq Nessie Computer jew T3 Code."
+      ],
+      [
+        "<strong>Diagnosing bugs</strong><br/><code>diagnosing-bugs</code>",
+        "Debugging",
+        "Jirriproduċi ħsara jew rigressjoni l-ewwel b’test li jfalli, jiżola l-kawża ewlenija u jsewwiha b’mod permanenti."
+      ],
+      [
+        "<strong>Code review</strong><br/><code>code-review</code>",
+        "Reviżjoni",
+        "Imexxi reviżjoni avversarja ta’ sinjal għoli billi juża s-seats ta’ reviżjoni kkonfigurati, mudelli minn familji differenti u regoli salvati qabel il-merge."
+      ],
+      [
+        "<strong>Engineering retro</strong><br/><code>retro</code>",
+        "Tagħlim",
+        "Jeżamina traċċi reċenti ta’ runs, feedback tal-PR u regoli salvati biex ineħħi l-frizzjoni, jivverifika lezzjonijiet preċedenti u jirtira regoli skaduti."
+      ],
+      [
+        "<strong>Connect Sentry</strong><br/><code>connect-sentry</code>",
+        "Osservabbiltà",
+        "Jimxik pass pass biex tqabbad webhooks tal-ħsarat ta’ Sentry u tfittxijiet read-only direttament fi proġett."
+      ],
+      [
+        "<strong>Connect Clients to product</strong><br/><code>connect-clients-to-product</code>",
+        "Feedback",
+        "Jorbot konversazzjonijiet tal-klijenti minn Nessie Clients mal-backlog tal-inġinerija tiegħek filwaqt li jżomm il-limiti tal-privatezza tal-klijenti."
+      ],
+      [
+        "<strong>Connect signals</strong><br/><code>connect-signals</code>",
+        "Osservabbiltà",
+        "Iqabbad traċċar tal-bugs, rapporti tal-ħsarat, monitoraġġ tas-servers, analitika tal-prodott u verifika diretta biex jagħlaq in-nuqqasijiet ta’ traċċabbiltà f’Ħarsa ġenerali."
+      ],
+      [
+        "<strong>Promise keeper</strong><br/><code>promise-keeper</code>",
+        "Kwalità",
+        "Jiddefinixxi wegħdiet miżurabbli ta’ affidabbiltà, veloċità jew spiża b’kontrolli oġġettivi u jwaqqaf verifiki rikorrenti biex iżommhom."
+      ]
+    ]
+  },
+  "playbooks": {
+    "title": "Mexxi kull run bil-playbooks tat-tim u tal-proġett",
+    "text": [
+      "Minflok tirrepeti r-regoli fiċ-chat, ippubblika dokument qasir jismu <code>development.md</code>. Nessie jappoġġja żewġ saffi li jaħdmu sew flimkien:",
+      "Ippubblika <strong>playbook tat-tim</strong> fid-<documents>Dokumenti</documents> kondiviżi tat-tim tiegħek għal standards li japplikaw għal kull repożitorju (ismijiet tal-branches, drawwiet tal-PR, regoli tas-sigurtà, stil ta’ komunikazzjoni). Ippubblika <strong>playbook tal-proġett</strong> f’<strong>Proġett → Dokumenti</strong> għal dik il-codebase speċifika (kmandi tat-testijiet, passi tad-deploy, regoli extra ta’ reviżjoni u wegħdiet tal-prodott)."
+    ],
+    "legend": [
+      "<strong>Playbook tat-Tim</strong>: standards tal-inġinerija għat-tim kollu fid-<strong>Dokumenti</strong> kondiviżi.",
+      "<strong>Playbook tal-Proġett</strong>: regoli speċifiċi għar-repożitorju, kmandi tat-testijiet u wegħdiet tar-rilaxx f’<strong>Proġett → Dokumenti</strong>.",
+      "<strong>Regoli Salvati</strong>: korrezzjonijiet dejjiema rreġistrati mir-reviżjonijiet u r-retrospektivi tiegħek.",
+      "<strong>Chat tat-Tim</strong>: konversazzjonijiet interattivi mal-aġent CTO jgħaqqdu l-playbook tat-tim, il-playbook tal-proġett u r-regoli salvati.",
+      "<strong>Xogħol tal-Biljetti</strong>: sessjonijiet iffukati fl-isfond jibqgħu strettament limitati għall-playbook u r-regoli tal-proġett stess, u jżommu proġetti aċċessibbli għall-mistednin separati min-noti tat-tim.",
+      "<strong>Ħarsa ġenerali tal-Proġett</strong>: turi kwalunkwe regola salvata li reġgħet falliet sabiex tkun tista’ tivverifikaha, tirtiraha jew tibdilha f’kontroll awtomatizzat."
+    ],
+    "stepsTitle": "Ikteb development.md utli f’ħames minuti",
+    "steps": [
+      "Iftaħ <strong>Proġett → Dokumenti</strong> (jew <strong>Dokumenti</strong> tat-tim għal standards kondiviżi) u oħloq dokument bl-isem <code>development.md</code>.",
+      "Żommu taħt paġna waħda. Irreferi għal fajls eżistenti fir-repożitorju tiegħek minflok tikkopja manwali twal.",
+      "Semmi liema repożitorji jappartjenu għall-proġett, kif jitħaddmu t-testijiet u l-builds, u x’irid jgħaddi qabel pull request ikun lest.",
+      "Elenka meta trid reviżjonijiet żejda jew ħiliet speċifiċi — pereżempju, li teħtieġ reviżjoni avversarja b’mudell ieħor fuq bidliet fl-awtentikazzjoni, fil-ħlasijiet jew fid-database.",
+      "Ikteb wegħdiet mhux negozjabbli (bħal regoli tal-privatezza, pjattaformi appoġġjati jew restrizzjonijiet tad-disinn), imbagħad ippubblika d-dokument biex kull sessjoni taqra l-verżjoni approvata."
+    ],
+    "after": [
+      "Jekk tiddiskuti dettalji sensittivi f’messaġġ dirett privat, Nessie qatt ma jikkopjahom bil-moħbi f’playbook kondiviż — ippubblika standards kondiviżi direttament fid-<strong>Dokumenti</strong> jew approva abbozz meta aġent jipproponi aġġornament."
+    ]
+  },
+  "models": {
+    "title": "Issettja l-mudelli awtomatiċi għall-coding u reviżjoni b’diversi mudelli",
+    "text": [
+      "Iftaħ <dev>Żvilupp → Preferenzi tal-mudelli</dev> biex tiddeċiedi liema mudelli u livelli ta’ sforz jieħdu ħsieb l-ippjanar, l-implimentazzjoni, tiswijiet veloċi u reviżjonijiet indipendenti fuq il-kompjuters konnessi tiegħek.",
+      "Meta tgħaqqad familja waħda ta’ mudelli biex tikteb il-kodiċi ma’ familja oħra għal reviżjoni avversarja, taqbad nuqqasijiet li mudell wieħed jaqbeż. Aġġorna l-preferenzi kull meta mudelli ġodda jidhru fuq il-kompjuters tiegħek — jew aġġustahom direttament mill-MCP."
+    ]
+  },
+  "learning": {
+    "title": "Ftakar l-iżbalji u ivverifika li jibqgħu msewwija",
+    "text": [
+      "Meta tikkoreġi aġent waqt reviżjoni tal-kodiċi, jew meta retro tal-inġinerija tikxef żball rikorrenti, salvah bħala <strong>korrezzjoni mfakkra</strong> — għal proġett wieħed jew għat-tim kollu.",
+      "Kull regola ssegwi jekk fil-fatt iżżommx fix-xogħol ta’ wara:"
+    ],
+    "items": [
+      "<strong>Attiva</strong>: tintwera lill-aġenti tiegħek qabel ma jibdew is-sessjonijiet ta’ coding u tal-biljetti.",
+      "<strong>Ivverifikata</strong>: wara tliet kontrolli nodfa wara xulxin, ir-regola tiġi mmarkata bħala vverifikata biex tkun taf li d-drawwa baqgħet.",
+      "<strong>Reġgħet falliet</strong>: jekk l-istess żball jerġa’ lura, ir-regola titpoġġa fil-quċċata tas-sessjonijiet futuri u tidher fil-karta <strong>Żbalji ripetuti tal-aġenti</strong> f’<strong>Proġett → Ħarsa ġenerali</strong>.",
+      "<strong>Ippromwovi jew irtira</strong>: meta regola terġa’ tfalli darbtejn, ibdilha f’regola permanenti tal-linter jew f’test awtomatizzat, imbagħad agħżel <strong>Irtira</strong> biex il-lista tar-regoli tibqa’ ħafifa."
+    ],
+    "retroTitle": "Mexxi retrospektivi bbażati fuq traċċi",
+    "retroText": [
+      "Staqsi lill-aġent CTO biex imexxi retro tal-inġinerija wara sprint, epic jew ġimgħa diffiċli. Minflok jaqta’ mill-memorja, l-aġent jeżamina l-aħħar runs kompluti u falluti fil-kanali pubbliċi tal-proġett biex juri liema għodod fallew l-aktar, liema runs waħlu jirrepetu l-istess pass miksur, u jekk ir-rati tal-iżbalji niżlux wara l-aħħar regola salvata."
+    ]
+  },
+  "overview": {
+    "title": "Induna bil-problemi kmieni f’Ħarsa ġenerali tal-proġett",
+    "text": [
+      "Proġetti tas-softwer juru sommarju operattiv kalm u mingħajr storbju dritt fuq <strong>Proġett → Ħarsa ġenerali</strong>. Meta kollox ikun aħdar, xejn żejjed ma jħawwad l-iskrin. Il-karti jidhru biss meta xi ħaġa teħtieġ attenzjoni jew deċiżjoni:"
+    ],
+    "items": [
+      "<strong>Jeħtieġ l-azzjoni tiegħek</strong>: awtomazzjonijiet waqqfu jew miksura, biljetti jistennew kompjuter offline, u approvazzjonijiet pendenti jistennew il-firma tiegħek.",
+      "<strong>Polz tal-inġinerija dirett</strong>: sessjonijiet attivi ta’ coding bil-mudell użat, biljetti jistennew reviżjoni, u kontrolli ta’ verifika diretta li fallew.",
+      "<strong>Pressjoni mill-klijenti u mill-produzzjoni</strong>: biljetti miftuħa tal-ħsarat ta’ Sentry u problemi rrappurtati mill-klijenti konnessi minn Clients.",
+      "<strong>Żbalji ripetuti tal-aġenti</strong>: regoli tal-inġinerija li reġgħu fallew b’azzjonijiet bi klikk waħda <strong>Immarka bħala miżmuma</strong> u <strong>Irtira</strong> dritt fuq il-karta.",
+      "<strong>Nuqqasijiet fit-traċċabbiltà tas-softwer</strong>: jiċċekkja sitt elementi essenzjali — traċċar tal-bugs, rapporti tal-ħsarat (bħal Sentry), monitoraġġ tas-servers, analitika tal-prodott jew domanda tal-klijenti, mira ta’ verifika diretta u <code>development.md</code>. Kull element nieqes jorbot direttament mal-iskrin fejn tqabbdu."
+    ],
+    "manageTitle": "Iskiet kontrolli li ma japplikawx",
+    "manageText": [
+      "Agħżel <strong>Mhux meħtieġ</strong> fuq kwalunkwe ringiela ta’ traċċabbiltà li ma taqbilx ma’ proġett, jew aħbi l-kontrolli għal kollox għal proġetti mhux tas-softwer. Tista’ tixgħel il-kontrolli għal proġett ġdid jew terġa’ ġġib ringieli mwarrba f’kull ħin f’<strong>Proġett → Settings → Ġenerali</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Ikkontrolla kollox permezz ta’ Nessie MCP",
+    "text": [
+      "Kollox f’din il-gwida jista’ jiġi spezzjonat u kkontrollat minn Claude Code, Codex, ChatGPT jew kwalunkwe klijent ieħor imqabbad ma’ <mcp>Nessie MCP</mcp>. Qabbad darba f’<strong>Is-settings tiegħek → Sigurtà → Nessie MCP</strong>, immarka l-iskopijiet li trid tislef, u mexxi l-fluss tax-xogħol tal-inġinerija tiegħek mit-terminal jew mill-assistent tiegħek.",
+      "Kull sejħa MCP tirrispetta s-sħubija diretta tiegħek fit-tim, l-aċċess għall-proġett u r-regoli tal-approvazzjoni: il-pubblikazzjoni ta’ abbozz ta’ <code>development.md</code> xorta tistaqsik tapprovaha f’Nessie, u li tibdel regoli tat-tim jew preferenzi tal-mudelli f’Żvilupp jeħtieġ permess ta’ amministratur."
+    ],
+    "headers": {
+      "area": "X’tikkontrolla",
+      "tools": "Għodod MCP",
+      "access": "Effett u skop"
+    },
+    "rows": [
+      [
+        "<strong>Ħiliet tal-aġenti</strong><br/>Ibbrawżja l-katalogu u ssettja Disponibbli, Dejjem jew Eskluża għal kull ħila",
+        "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>",
+        "Qari / Kitba<br/><code>agents_read</code>, <code>agents_write</code>"
+      ],
+      [
+        "<strong>Playbooks tal-inġinerija</strong><br/>Aqra, abbozza u itlob il-pubblikazzjoni ta’ <code>development.md</code> tat-tim jew tal-proġett",
+        "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>",
+        "Qari / Kitba<br/><code>documents_read</code>, <code>documents_write</code>"
+      ],
+      [
+        "<strong>Preferenzi tal-mudelli f’Żvilupp</strong><br/>Aqra l-mudelli skoperti u aġġorna l-mudelli awtomatiċi għall-coding u r-reviżjoni",
+        "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>",
+        "Qari / Kitba<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"
+      ],
+      [
+        "<strong>Saħħa u kontrolli f’Ħarsa ġenerali</strong><br/>Aqra l-4 karti operattivi, in-nuqqasijiet ta’ traċċabbiltà, warrab/erġa’ ġib kontrolli, solvi regoli li reġgħu fallew",
+        "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>",
+        "Qari / Kitba<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Regoli tal-inġinerija mfakkra</strong><br/>Elenka, irreġistra, ivverifika (miżmuma jew irrikorrew) u irtira regoli tal-proġett jew tat-tim",
+        "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>",
+        "Qari / Kitba / Tħassir<br/><code>boards_read</code>, <code>boards_write</code>"
+      ],
+      [
+        "<strong>Dijanjostika tar-retro bbażata fuq traċċi</strong><br/>Eżamina fejn l-għodod qed jfallu l-aktar, loops ta’ retry ripetuti u l-impatt qabel/wara tar-regoli",
+        "<code>nessie_retro_run_traces</code>",
+        "Qari<br/><code>coding_sessions_read</code>"
+      ]
+    ],
+    "recipeTitle": "Eżempju: iċċekkja u aġġusta proġett minn Claude Code jew Codex",
+    "recipeSteps": [
+      "Sejjaħ <code>nessie_project_list</code> biex tikseb l-ID tal-proġett, imbagħad sejjaħ <code>nessie_project_quality_readiness_get</code> biex tispezzjona l-għodod neqsin, is-sessjonijiet attivi, il-ħsarat u l-iżbalji ripetuti.",
+      "Sejjaħ <code>nessie_agent_list</code> u <code>nessie_agent_config_get</code> b’<code>aspect: \"skills\"</code>, imbagħad ixgħel il-ħiliet tal-inġinerija li trid b’<code>nessie_agent_skills_set</code>.",
+      "Irvedi jew aġġorna l-mudelli awtomatiċi ta’ reviżjoni u coding b’<code>nessie_dev_model_preferences_get</code> u <code>nessie_dev_model_preferences_set</code>.",
+      "Abbozza jew irfina <code>development.md</code> tal-proġett tiegħek permezz ta’ <code>nessie_doc_create</code> jew <code>nessie_doc_update</code>, imbagħad itlob approvazzjoni b’<code>nessie_doc_publish</code>.",
+      "Mexxi <code>nessie_retro_run_traces</code> biex issib frizzjoni mill-aħħar runs, irreġistra lezzjonijiet dejjiema b’<code>nessie_correction_record</code>, u ivverifika jew irtira regoli eqdem b’<code>nessie_correction_verify</code> u <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Tajjeb li tkun taf",
+    "items": [
+      "<strong>Il-limiti tat-tim dejjem jinżammu</strong>: proġetti, playbooks, regoli mfakkra u traċċi tar-retro qatt ma jaqsmu minn tim għal ieħor ġewwa organizzazzjoni.",
+      "<strong>Iċ-chats privati jibqgħu privati</strong>: retrospektivi bbażati fuq traċċi jħarsu biss lejn il-kanali pubbliċi tal-proġett (jew il-kamra li diġà qiegħed fiha), qatt lejn messaġġi diretti privati jew runs affettwati mill-email.",
+      "<strong>L-approvazzjoni umana tibqa’ tiegħek</strong>: il-pubblikazzjoni tal-playbooks, l-approvazzjoni ta’ azzjonijiet sensittivi u l-merge ta’ bidliet b’riskju għoli dejjem iżommu pass uman ċar."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Dijagramma taċ-ċiklu tal-inġinerija f’sitt passi: 1 Idea u Grill, 2 Speċifikazzjoni u Biljetti, 3 Bini u Testijiet, 4 Reviżjoni tat-Tim, 5 Kontroll Dirett, u 6 Retro u Regoli li jirritorna lejn pass 1.",
+      "caption": "Iċ-ċiklu tal-inġinerija f’sitt passi mill-ewwel idea sal-rilaxx ivverifikat u t-tagħlim mir-retro."
+    },
+    "playbooks": {
+      "alt": "Dijagramma tal-fluss li turi 1 Playbook tat-Tim, 2 Playbook tal-Proġett u 3 Regoli Salvati jalimentaw 4 Chat tat-Tim, filwaqt li 5 Xogħol tal-Biljetti jibqa’ limitat għall-Playbook tal-Proġett u r-Regoli Salvati, u jgħaddi lejn 6 Ħarsa ġenerali tal-Proġett u lura lejn Regoli Salvati.",
+      "caption": "Kif il-playbooks tat-tim, il-playbooks tal-proġett u r-regoli salvati jiggwidaw iċ-chat tat-tim u x-xogħol iffukat tal-biljetti."
+    },
+    "models": {
+      "alt": "Skrin tal-Preferenzi tal-mudelli f’Żvilupp li juri għażliet ta’ mudelli u sforz għal coding, ippjanar u reviżjoni fuq il-kompjuters konnessi.",
+      "caption": "Żvilupp → Preferenzi tal-mudelli: agħżel mudelli awtomatiċi u livelli ta’ sforz għall-coding u reviżjonijiet indipendenti."
+    },
+    "overviewHub": {
+      "alt": "Dijagramma fi tliet kolonni li turi 1 Ħsarat u Appoġġ, 2 Reviżjonijiet u Sessjonijiet u 3 Żbalji Ripetuti jingħaqdu f’4 Ħarsa ġenerali tal-Proġett, ikkontrollati kemm minn 5 Nessie Web u Mowbajl kif ukoll minn 6 IA konnessa permezz ta’ MCP.",
+      "caption": "Is-sinjali diretti tal-proġett jiltaqgħu f’Ħarsa ġenerali tal-Proġett — u jistgħu jinqraw jew jiġu kkontrollati minn Nessie jew kwalunkwe klijent MCP."
+    },
+    "overviewDesktop": {
+      "alt": "Ħarsa ġenerali tal-Proġett fuq desktop li turi Jeħtieġ l-azzjoni tiegħek, Polz tal-inġinerija dirett, Pressjoni mill-klijenti u mill-produzzjoni, Żbalji ripetuti tal-aġenti bil-buttuni Immarka bħala miżmuma u Irtira, u Nuqqasijiet fit-traċċabbiltà tas-softwer b’azzjonijiet diretti ta’ setup.",
+      "caption": "Proġett → Ħarsa ġenerali b’sinjali operattivi attivi, riżoluzzjoni diretta tal-iżbalji u nuqqasijiet ta’ traċċabbiltà."
+    },
+    "overviewPhone": {
+      "alt": "Ħarsa ġenerali tal-Proġett fuq skrin tal-mowbajl li tirranġa l-madum tal-proġett u l-karta Jeħtieġ l-azzjoni tiegħek b’mod nadif għall-mowbajl.",
+      "caption": "L-istess sinjali operattivi jintwerew b’mod nadif fuq il-mowbajl biex tirvedi approvazzjonijiet jew twissijiet kullimkien."
+    },
+    "settingsChecks": {
+      "alt": "It-tab Ġenerali tas-Settings tal-proġett li turi s-swiċċ tal-kontrolli tal-kwalità u t-traċċabbiltà tas-softwer.",
+      "caption": "Proġett → Settings → Ġenerali: ixgħel jew itfi l-kontrolli tal-kwalità tas-softwer u erġa’ ġib ringieli mwarrba."
+    }
+  }
+}

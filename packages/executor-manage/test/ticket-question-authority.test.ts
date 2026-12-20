@@ -16,10 +16,14 @@ test('both ticket operations recheck the work, computer, role, opt-in and caller
     rootNames: ['repo'], serverName: 'coding-sessions' }
   const binding = { operationKey: 'mcp.call', ticketWorkId: workId, executorId, runId,
     capabilityRevision: { descriptor: { codingSessions: facts } }, executor: { organization: { externalOrgId: null } } }
-  const work = { id: workId, agentId, organizationId, projectId: randomUUID(), status: 'active', threadId,
+  const work = { id: workId, agentId, organizationId, projectId: randomUUID(), taskId: randomUUID(), status: 'active', threadId,
     trigger: { enabled: true, status: 'active', agentId } }
   const origin = { executorId, startedAt: new Date().toISOString(), policyId: randomUUID() }
   const db = { executorBinding: { findUnique: async () => binding },
+    // The task and its Computer are outside project isolation.
+    $queryRaw: async (_sql: TemplateStringsArray, id: string) => [{ id }],
+    $executeRaw: async () => 0,
+    devTicketIsolation: { count: async () => 0, findUnique: async () => null },
     agentTicketWork: { findUnique: async () => work,
       findFirst: async (query: { where: { sessionIds: { has: string } } }) =>
       query.where.sessionIds.has === sessionId ? { sessionOrigins: { [sessionId]: origin } } : null },

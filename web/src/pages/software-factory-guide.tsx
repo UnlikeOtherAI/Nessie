@@ -14,6 +14,7 @@ const tags = linkTags({
   automations: '/docs/agent-automations',
   boards: '/docs/boards',
   computers: '/docs/executors',
+  cto: '/docs/cto-engineering',
   development: '/docs/development',
   models: '/docs/dev#model-preferences',
   projects: '/docs/projects',

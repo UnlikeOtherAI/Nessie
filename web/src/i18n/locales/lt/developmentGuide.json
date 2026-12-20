@@ -37,7 +37,7 @@
       "Kompiuterio puslapyje atidarykite <strong>Agentai</strong> ir įjunkite CTO. Kad jis galėtų ir pristabdyti bei tęsti visą darbą tame kompiuteryje, šalia įjunkite <strong>Gali pristabdyti visą darbą</strong>. Pakeitimai išsaugomi iš karto.",
       "Pokalbyje ar projekto kanale paprašykite plano. Jis gali kurti užduotis, rašyti jų aprašymus ir kontrolinius sąrašus, žymėti jas ir dėti į tinkamą stulpelį."
     ],
-    "operator": "Kad CTO galėtų jums taip pat nustatyti projektus, lentas, stulpelius, žymas ir užduočių darbo eigas, organizacijos savininkas ar administratorius gali jam suteikti <strong>projekto operatoriaus</strong> leidimą — paprašykite Agento kūrėjo ar savo Asmeninio asistento. Tada jis veikia tik su tiksliai tomis teisėmis, kurias turi su juo kalbantis asmuo, tik projekto kanale, kuriame yra, ir niekada pagal savo tvarkaraštį ar užduočių darbą. Jis negali keisti, kas yra projekte ar kas gali naudoti kompiuterį."
+    "operator": "Kad CTO galėtų jums taip pat nustatyti projektus, lentas, stulpelius, žymas ir užduočių darbo eigas, organizacijos savininkas ar administratorius gali jam suteikti <strong>projekto operatoriaus</strong> leidimą — paprašykite Agento kūrėjo ar savo Asmeninio asistento. Tada jis veikia tik su tiksliai tomis teisėmis, kurias turi su juo kalbantis asmuo, tik projekto kanale, kuriame yra, ir niekada pagal savo tvarkaraštį ar užduočių darbą. Jis negali keisti, kas yra projekte ar kas gali naudoti kompiuterį. Apie inžinerijos įgūdžius, komandos ir projekto <code>development.md</code> vadovus, įsimintas klaidas, pėdsakais grįstas retrospektyvas ir MCP valdymą skaitykite <cto>CTO ir inžinerija</cto>."
   },
   "tickets": {
     "title": "Siųskite užduotis į kompiuterį",

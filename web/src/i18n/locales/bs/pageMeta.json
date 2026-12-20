@@ -227,6 +227,11 @@
       "title": "Dev: tiketi, programerske sesije i mašine",
       "summary": "Pratite tikete koje agenti razvijaju, čitajte šta je svaka programerska sesija uradila i odlučite gdje se rad izvršava i koliko ga svaka mašina prima."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO i inženjering",
+      "title": "CTO vještine, priručnici, retrospektive i MCP kontrola",
+      "summary": "Uključite inženjerske vještine, pišite timske i projektne development.md priručnike, pratite signale zdravlja na Pregledu projekta, pamtite ispravke i kontrolišite sve putem Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Vlastiti AI modeli",
       "title": "Pokrenite agente uz AI koji već imate",

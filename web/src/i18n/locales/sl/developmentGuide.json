@@ -37,7 +37,7 @@
       "Na strani računalnika odprite <strong>Agenti</strong> in vklopite CTO-ja. Če mu želite dovoliti tudi začasno zaustavitev in nadaljevanje vsega dela na tem računalniku, ob njem vklopite <strong>Sme začasno ustaviti vse delo</strong>. Spremembe se shranijo takoj.",
       "V njegovem pogovoru ali kanalu projekta zahtevajte načrt. Lahko ustvari naloge, napiše njihove opise in kontrolne sezname, jih označi in postavi v pravi stolpec."
     ],
-    "operator": "Če želite, da CTO za vas tudi nastavlja projekte, table, stolpce, oznake in delovne tokove nalog, mu lastnik ali skrbnik organizacije lahko dodeli dovoljenje <strong>vodja projekta</strong> – vprašajte Oblikovalca agentov ali svojega osebnega pomočnika. Nato deluje z natanko pravicami osebe, ki se z njim pogovarja, samo v kanalu projekta, v katerem je, in nikoli po lastnem urniku ali pri delu na nalogah. Ne more spremeniti, kdo je v projektu ali kdo sme uporabljati računalnik."
+    "operator": "Če želite, da CTO za vas tudi nastavlja projekte, table, stolpce, oznake in delovne tokove nalog, mu lastnik ali skrbnik organizacije lahko dodeli dovoljenje <strong>vodja projekta</strong> – vprašajte Oblikovalca agentov ali svojega osebnega pomočnika. Nato deluje z natanko pravicami osebe, ki se z njim pogovarja, samo v kanalu projekta, v katerem je, in nikoli po lastnem urniku ali pri delu na nalogah. Ne more spremeniti, kdo je v projektu ali kdo sme uporabljati računalnik. Za razvojne veščine, ekipne in projektne priročnike <code>development.md</code>, zapomnjene napake, retrospektive na podlagi sledi zagonov in nadzor prek MCP preberite <cto>CTO in razvoj</cto>."
   },
   "tickets": {
     "title": "Pošljite naloge na računalnik",

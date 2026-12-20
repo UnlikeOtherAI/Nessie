@@ -110,14 +110,14 @@
     "intro": "Når det kun er dig og en agent, får alt, der melder tilbage af sig selv igen og igen, sin egen samtale under <strong>Igangværende</strong>. Opdateringerne holdes samlet, og dine chats er fri til det, du spørger om.",
     "items": [
       "En rutine får sin egen samtale, når den sættes op: en tilbagevendende tidsplan, et interval, en hændelse, en webhook eller en mailtrigger, der poster til dig. Hver opdatering, den poster, havner der.",
+      "Hvis du flytter et møde i kalenderen, ændrer det ikke dine planlagte tjek.",
       "Nogle rutiner virker som før: en webhook sat til <strong>Upålideligt input</strong>, en hændelse, der åbner en tråd for hvert opslag, hvert ticket eller andet emne, og en tidsplan, der kun poster, når dens samtale har noget nyt.",
       "Samtalen vises under <strong>Igangværende</strong>, så snart rutinen siger noget første gang. En kørsel, der ikke poster noget, tilføjer den ikke og flytter den ikke op.",
       "<strong>Igangværende</strong> viser de fem senest aktive samtaler, hver med et mærke for, hvad der poster der, og holder den samtale, du har åben, synlig. <strong>Vis mere</strong> viser ældre.",
       "Har du selv sat rutinen op, bærer samtalen dens navn. Ellers er den opkaldt efter typen af opdateringer, fx <strong>Planlagte opdateringer</strong>; det gælder også en mailtrigger på enhver agent undtagen din personlige assistent og en regel i en postkasses mailindstillinger. Du kan omdøbe den.",
       "Sig „post det her“ for at holde en rutine i den chat, hvor du bad om den; den chat står så under <strong>Igangværende</strong>. Siger du det i agentens hovedsamtale, bliver rutinen der, og hovedsamtalen står ikke under <strong>Igangværende</strong>. En engangspåmindelse kommer tilbage til den chat, du spurgte i.",
       "Workflows, fulgte CRM-poster og besked om nyhedsbrevsabonnenter virker på samme måde: én samtale pr. workflow, én for alle dine fulgte poster og én for nyhedsbrevsabonnenter.",
-      "Åbn en hvilken som helst samtale med agenten undtagen dens hovedsamtale, og vælg <strong>Triggere</strong> for at se, hvad der poster der. Du kan læse de triggere, du selv har sat op; kun en organisationsejer eller administrator kan ændre dem på den fane. Vil du ændre eller stoppe en tidsplan, du har bedt agenten om, så bed agenten om det. Alt andet, der poster der, står under <strong>Poster også her</strong>, kun med sin type, når du ikke må læse det.",
-      "I telefonappene står disse samtaler sammen med dine chats, nyeste først, og fanen <strong>Triggere</strong> er for organisationsejere og administratorer."
+      "Åbn en hvilken som helst samtale med agenten undtagen dens hovedsamtale, og vælg <strong>Triggere</strong> for at se, hvad der poster der. Du kan læse de triggere, du selv har sat op; kun en organisationsejer eller administrator kan ændre dem på den fane. Vil du ændre eller stoppe en tidsplan, du har bedt agenten om, så bed agenten om det. Alt andet, der poster der, står under <strong>Poster også her</strong>, kun med sin type, når du ikke må læse det."
     ]
   },
   "moveUpdates": {

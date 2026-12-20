@@ -60,7 +60,8 @@ test('words recalled from another private room do not ride a task home either', 
 })
 
 test('an amendment keeps its destination, so it is held to the same rule', async () => {
-  const original = { id: 'trigger-1', name: 'Digest', enabled: true, status: 'active', type: 'interval',
+  const original = { id: '9162cbb3-7b39-4298-8014-25d6de6c4fec',
+    name: 'Digest', enabled: true, status: 'active', type: 'interval',
     nextRunAt: new Date('2999-01-01T00:05:00Z'), targetChannelId: 'channel-2', targetThreadId: 'thread-2',
     config: { prompt: 'Post the digest', interval_minutes: 60, createdViaTool: true, createdByUserId: 'user-1' } }
   const prisma = makeFakePrisma({ findFirstTrigger: original })

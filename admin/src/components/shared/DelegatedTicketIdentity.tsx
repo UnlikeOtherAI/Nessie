@@ -19,7 +19,17 @@ export const DelegatedTicketIdentity = ({ owner, children, label, interactive = 
   const descriptionId = useId()
   const name = delegatedTicketName(owner)
   const accessibleName = label ?? delegatedTicketAccessibleName(owner)
-  if (!interactive) return <span data-testid="delegated-ticket-identity">{name}</span>
+  if (!interactive) return (
+    <span
+      aria-label={children ? accessibleName : undefined}
+      className={children ? 'relative inline-flex shrink-0' : undefined}
+      data-testid="delegated-ticket-identity"
+      role={children ? 'img' : undefined}
+      title={children ? accessibleName : undefined}
+    >
+      {children ?? name}
+    </span>
+  )
   return <>
     <button aria-label={accessibleName} title={accessibleName} aria-expanded={open}
       aria-describedby={open ? descriptionId : undefined}

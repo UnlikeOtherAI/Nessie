@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Cosa copre questa guida",
+    "text": [
+      "Dai a un agente di ingegneria o CTO un metodo ripetibile per definire idee, scrivere codice, eseguire revisioni multi-modello, verificare le release live e imparare dagli errori — senza dover ripetere tutto ogni settimana.",
+      "Tutto ciò che trovi in questa pagina funziona in due posti: dentro Nessie su web e mobile, e dai tuoi strumenti AI collegati (Claude Code, Codex, ChatGPT o qualsiasi client MCP) tramite <mcp>Nessie MCP</mcp>."
+    ]
+  },
+  "where": {
+    "title": "Dove si trova ogni parte",
+    "items": [
+      "<strong>Agente → Competenze</strong>: attiva o disattiva le 13 competenze di ingegneria integrate per qualsiasi agente.",
+      "<strong>Documenti</strong> e <strong>Progetto → Documenti</strong>: pubblica i playbook di ingegneria <code>development.md</code> di team e di progetto.",
+      "<strong>Dev → Preferenze modello</strong>: scegli i modelli e i livelli di impegno predefiniti per sviluppo e revisione del tuo team.",
+      "<strong>Progetto → Panoramica</strong>: tieni d’occhio ciò che richiede la tua azione, il lavoro di coding attivo, la pressione di clienti e crash, gli errori ripetuti degli agenti e gli strumenti di tracciabilità mancanti.",
+      "<strong>Progetto → Impostazioni → Generali</strong>: abilita, nascondi o ripristina i controlli di qualità del software per un progetto.",
+      "<strong>Le tue impostazioni → Sicurezza → Nessie MCP</strong>: collega Claude Code, Codex o ChatGPT per leggere e controllare tutto quanto sopra dal tuo flusso di lavoro."
+    ]
+  },
+  "lifecycle": {
+    "title": "Come il lavoro passa dall’idea a una release verificata",
+    "text": [
+      "Un agente CTO dà il meglio quando segue un ciclo chiaro invece di lanciarsi subito nelle modifiche. Tu resti responsabile della direzione del prodotto, dei merge rischiosi e delle regole a lungo termine; l’agente si occupa di analisi, implementazione, verifiche e preparazione della revisione."
+    ],
+    "legend": [
+      "<strong>Idea e approfondimento</strong>: metti alla prova una richiesta iniziale con domande brevi e mirate prima che chiunque scriva codice.",
+      "<strong>Specifica e ticket</strong>: trasforma le decisioni concordate in una specifica di prodotto concisa e in piccoli ticket verificabili sulla <boards>bacheca del progetto</boards>.",
+      "<strong>Sviluppo e test</strong>: scrivi prima i test che falliscono, implementa in modo pulito su un <computers>Nessie Computer</computers> collegato ed esegui i controlli del progetto.",
+      "<strong>Revisione del team</strong>: chiedi a un secondo modello o revisore di controllare il diff per bug, falle di sicurezza e casi limite mancanti prima che lo veda tu.",
+      "<strong>Verifica live</strong>: verifica la build distribuita nell’<projects>ambiente di verifica live</projects> del progetto per assicurarti che i flussi utente reali funzionino.",
+      "<strong>Retrospettiva e regole</strong>: esamina le esecuzioni recenti per individuare attriti, salva regole durature affinché gli errori non si ripetano e mantieni aggiornato <code>development.md</code>."
+    ]
+  },
+  "skills": {
+    "title": "Scegli le competenze di ingegneria per il tuo agente",
+    "text": [
+      "Nessie include 13 competenze di ingegneria integrate. Apri un agente, vai su <strong>Competenze</strong> e scegli come caricare ciascuna competenza: <strong>Disponibile</strong> (l’agente la carica quando un’attività la richiede), <strong>Sempre</strong> (caricata a ogni esecuzione) o <strong>Esclusa</strong> (disattivata).",
+      "Per un agente CTO o lead engineer dedicato, imposta <strong>Revisione codice</strong> (<code>code-review</code>) e <strong>Retrospettiva ingegneria</strong> (<code>retro</code>) su <strong>Sempre</strong> se le vuoi attive di default, e lascia le altre su <strong>Disponibile</strong> così le conversazioni restano mirate."
+    ],
+    "headers": {
+      "skill": "Competenza",
+      "stage": "Fase",
+      "useWhen": "Usala quando vuoi che l’agente"
+    },
+    "rows": [
+      ["<strong>Onboarding CTO</strong><br/><code>cto-onboarding</code>", "Configurazione", "Esplori repository, bacheche e documenti del progetto, ponga solo le domande mancanti e rediga o aggiorni i playbook <code>development.md</code> di team e progetto."],
+      ["<strong>Approfondisci con i documenti</strong><br/><code>grill-with-docs</code>", "Pianificazione", "Ti intervisti a fondo per risolvere ambiguità di design prima di scrivere codice, basandosi su documenti e codebase esistenti."],
+      ["<strong>In specifica</strong><br/><code>to-spec</code>", "Pianificazione", "Trasformi una discussione condivisa in una specifica di prodotto concisa e testabile con confini ed esempi chiari."],
+      ["<strong>In ticket</strong><br/><code>to-tickets</code>", "Pianificazione", "Suddivida una specifica approvata in piccoli ticket vertical-slice verificabili autonomamente su una bacheca di progetto."],
+      ["<strong>Design della codebase</strong><br/><code>codebase-design</code>", "Architettura", "Progetti confini modulari puliti e riutilizzi schermate e helper esistenti prima di scrivere nuovo codice."],
+      ["<strong>Implementazione</strong><br/><code>implement</code>", "Sviluppo", "Realizzi un ticket concordato end-to-end con test-driven development, verifica reale e una pull request pulita su Nessie Computer o T3 Code."],
+      ["<strong>Diagnosi bug</strong><br/><code>diagnosing-bugs</code>", "Debug", "Riproduca prima un crash o una regressione con un test che fallisce, isoli la causa radice e la risolva definitivamente."],
+      ["<strong>Revisione codice</strong><br/><code>code-review</code>", "Revisione", "Esegua una revisione avversariale ad alto segnale usando i ruoli di revisione configurati, modelli di famiglie diverse e regole salvate prima del merge."],
+      ["<strong>Retrospettiva ingegneria</strong><br/><code>retro</code>", "Apprendimento", "Analizzi le tracce di esecuzione recenti, i feedback delle PR e le regole salvate per eliminare attriti, verificare lezioni passate e ritirare regole obsolete."],
+      ["<strong>Collega Sentry</strong><br/><code>connect-sentry</code>", "Osservabilità", "Ti guidi nel collegare webhook di crash Sentry e consultazioni read-only delle issue direttamente in un progetto."],
+      ["<strong>Collega Clienti al prodotto</strong><br/><code>connect-clients-to-product</code>", "Feedback", "Colleghi le conversazioni clienti di Nessie Clients al backlog di ingegneria rispettando i confini di privacy dei clienti."],
+      ["<strong>Collega segnali</strong><br/><code>connect-signals</code>", "Osservabilità", "Colleghi tracciamento bug, segnalazione crash, monitoraggio server, analitica prodotto e verifica live per colmare le lacune di tracciabilità in Panoramica."],
+      ["<strong>Custode delle promesse</strong><br/><code>promise-keeper</code>", "Qualità", "Definisca promesse misurabili di affidabilità, velocità o costi con controlli oggettivi e imposti verifiche ricorrenti per rispettarle."]
+    ]
+  },
+  "playbooks": {
+    "title": "Guida ogni esecuzione con playbook di team e progetto",
+    "text": [
+      "Invece di ripetere le regole in chat, pubblica un breve documento chiamato <code>development.md</code>. Nessie supporta due livelli che lavorano insieme in modo pulito:",
+      "Pubblica un <strong>playbook di team</strong> nei <documents>Documenti</documents> condivisi del team per gli standard validi in ogni repository (nomi dei branch, abitudini PR, regole di sicurezza, stile di comunicazione). Pubblica un <strong>playbook di progetto</strong> in <strong>Progetto → Documenti</strong> per quella specifica codebase (comandi di test, passaggi di deploy, regole di revisione extra e promesse di prodotto)."
+    ],
+    "legend": [
+      "<strong>Playbook di team</strong>: standard di ingegneria di team nei <strong>Documenti</strong> condivisi.",
+      "<strong>Playbook di progetto</strong>: regole specifiche del repository, comandi di test e promesse di release in <strong>Progetto → Documenti</strong>.",
+      "<strong>Regole salvate</strong>: correzioni durature registrate da revisioni e retrospettive.",
+      "<strong>Chat di team</strong>: le conversazioni interattive con l’agente CTO uniscono playbook di team, playbook di progetto e regole salvate.",
+      "<strong>Lavoro sui ticket</strong>: le sessioni ticket in background restano strettamente limitate al playbook e alle regole del progetto, mantenendo separati i progetti accessibili agli ospiti dalle note di team.",
+      "<strong>Panoramica progetto</strong>: segnala ogni regola salvata che regredisce così puoi verificarla, ritirarla o promuoverla a controllo automatico."
+    ],
+    "stepsTitle": "Scrivi un development.md utile in cinque minuti",
+    "steps": [
+      "Apri <strong>Progetto → Documenti</strong> (o <strong>Documenti</strong> di team per standard condivisi) e crea un documento intitolato <code>development.md</code>.",
+      "Resta sotto una pagina. Punta ai file già presenti nel repository invece di copiare lunghi manuali.",
+      "Indica quali repository appartengono al progetto, come si eseguono test e build e cosa deve passare prima che una pull request sia pronta.",
+      "Elenca quando richiedere revisioni extra o competenze specifiche — ad esempio una revisione avversariale di un secondo modello su autenticazione, fatturazione o modifiche al database.",
+      "Annota le promesse non negoziabili (come regole di privacy, piattaforme supportate o vincoli di design), poi pubblica il documento così ogni sessione leggerà la versione approvata."
+    ],
+    "after": [
+      "Se discuti dettagli sensibili in un messaggio diretto privato, Nessie non li copia mai silenziosamente in un playbook condiviso — pubblica gli standard condivisi direttamente in <strong>Documenti</strong> o approva una bozza quando un agente propone un aggiornamento."
+    ]
+  },
+  "models": {
+    "title": "Imposta i modelli predefiniti per sviluppo e revisione multi-modello",
+    "text": [
+      "Apri <dev>Dev → Preferenze modello</dev> per decidere quali modelli e livelli di impegno gestiscono pianificazione, implementazione, correzioni rapide e revisioni indipendenti sui computer collegati.",
+      "Abbinare una famiglia di modelli per scrivere codice con una famiglia diversa per la revisione avversariale individua punti ciechi che un singolo modello non vede. Aggiorna le preferenze ogni volta che compaiono nuovi modelli sui tuoi computer — o modificale direttamente da MCP."
+    ]
+  },
+  "learning": {
+    "title": "Ricorda gli errori e verifica che restino risolti",
+    "text": [
+      "Quando correggi un agente durante una revisione del codice, o quando una retrospettiva scopre una svista ricorrente, salvala come <strong>correzione ricordata</strong> — limitata a un progetto o all’intero team.",
+      "Ogni regola tiene traccia se continua davvero a reggere nel lavoro successivo:"
+    ],
+    "items": [
+      "<strong>Attiva</strong>: mostrata ai tuoi agenti prima che inizino le sessioni di coding e sui ticket.",
+      "<strong>Verificata</strong>: dopo tre controlli puliti di fila, la regola viene contrassegnata come verificata così sai che l’abitudine si è consolidata.",
+      "<strong>Regredita</strong>: se lo stesso errore ritorna, la regola viene riportata in cima alle sessioni future e compare nella scheda <strong>Errori ripetuti degli agenti</strong> in <strong>Progetto → Panoramica</strong>.",
+      "<strong>Promuovi o ritira</strong>: quando una regola regredisce due volte, trasformala in una regola linter permanente o in un test automatico, poi scegli <strong>Ritira</strong> per mantenere snello l’elenco delle regole dell’agente."
+    ],
+    "retroTitle": "Esegui retrospettive basate sulle tracce",
+    "retroText": [
+      "Chiedi al tuo agente CTO di eseguire una retrospettiva di ingegneria dopo uno sprint, un’epic o una settimana difficile. Invece di indovinare a memoria, l’agente esamina le esecuzioni recenti completate e fallite nei canali pubblici del progetto per evidenziare quali strumenti hanno fallito più spesso, quali esecuzioni sono rimaste bloccate a ritentare lo stesso passaggio guasto e se il tasso di errore è calato dopo l’ultima regola salvata."
+    ]
+  },
+  "overview": {
+    "title": "Individua subito i problemi nella Panoramica progetto",
+    "text": [
+      "I progetti software mostrano un riepilogo operativo calmo e privo di rumore direttamente in <strong>Progetto → Panoramica</strong>. Quando tutto è verde, nulla di superfluo appesantisce la schermata. Le schede compaiono solo quando qualcosa richiede la tua attenzione o una decisione:"
+    ],
+    "items": [
+      "<strong>Richiede la tua azione</strong>: automazioni in pausa o interrotte, ticket in attesa di un computer offline e approvazioni in sospeso in attesa della tua conferma.",
+      "<strong>Polso ingegneristico live</strong>: sessioni di coding attive con il modello in uso, ticket in attesa di revisione e controlli di verifica live falliti.",
+      "<strong>Pressione clienti e produzione</strong>: ticket di crash Sentry aperti e problemi segnalati dai clienti collegati da Clienti.",
+      "<strong>Errori ripetuti degli agenti</strong>: regole di ingegneria regredite con azioni in un clic <strong>Segna rispettata</strong> e <strong>Ritira</strong> direttamente sulla scheda.",
+      "<strong>Tracciabilità software incompleta</strong>: verifica sei elementi essenziali — tracciamento bug, segnalazione crash (come Sentry), monitoraggio server, analitica prodotto o domanda clienti, destinazione di verifica live e <code>development.md</code>. Ogni elemento mancante rimanda direttamente alla schermata di configurazione."
+    ],
+    "manageTitle": "Nascondi i controlli non applicabili",
+    "manageText": [
+      "Scegli <strong>Non necessario</strong> su qualsiasi riga di tracciabilità che non si adatta a un progetto, oppure nascondi completamente i controlli per i progetti non software. Puoi abilitare i controlli per un nuovo progetto o ripristinare le righe nascoste in qualsiasi momento in <strong>Progetto → Impostazioni → Generali</strong>."
+    ]
+  },
+  "mcp": {
+    "title": "Controlla tutto tramite Nessie MCP",
+    "text": [
+      "Tutto in questa guida può essere ispezionato e controllato da Claude Code, Codex, ChatGPT o qualsiasi altro client collegato a <mcp>Nessie MCP</mcp>. Connettiti una volta in <strong>Le tue impostazioni → Sicurezza → Nessie MCP</strong>, seleziona gli scope che vuoi concedere e gestisci il flusso di ingegneria dal terminale o dal tuo assistente.",
+      "Ogni chiamata MCP rispetta la tua appartenenza al team, l’accesso ai progetti e le regole di approvazione: pubblicare una bozza di <code>development.md</code> richiede comunque la tua approvazione in Nessie, e modificare regole di team o preferenze modello Dev richiede permessi di amministratore."
+    ],
+    "headers": {
+      "area": "Cosa controlli",
+      "tools": "Strumenti MCP",
+      "access": "Effetto e scope"
+    },
+    "rows": [
+      ["<strong>Competenze agente</strong><br/>Esplora il catalogo e imposta Disponibile, Sempre o Esclusa per ciascuna competenza", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Lettura / Scrittura<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Playbook di ingegneria</strong><br/>Leggi, prepara bozze e richiedi la pubblicazione di <code>development.md</code> di team o progetto", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Lettura / Scrittura<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Preferenze modello Dev</strong><br/>Leggi i modelli rilevati e aggiorna i modelli predefiniti di coding e revisione", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Lettura / Scrittura<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Stato e controlli Panoramica progetto</strong><br/>Leggi tutte le 4 schede dei segnali operativi, le lacune di tracciabilità, nascondi/ripristina controlli, risolvi regole regredite", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Lettura / Scrittura<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Regole di ingegneria ricordate</strong><br/>Elenca, registra, verifica (rispettata o ricorrente) e ritira regole di progetto o di team", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Lettura / Scrittura / Eliminazione<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Diagnostica retro basata su tracce</strong><br/>Esamina i punti critici degli errori strumento recenti, i cicli di ritentativo ripetuti e l’impatto prima/dopo delle regole", "<code>nessie_retro_run_traces</code>", "Lettura<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Esempio: controlla e ottimizza un progetto da Claude Code o Codex",
+    "recipeSteps": [
+      "Chiama <code>nessie_project_list</code> per ottenere l’ID del progetto, poi chiama <code>nessie_project_quality_readiness_get</code> per verificare strumenti di tracciabilità mancanti, sessioni attive, crash ed errori ripetuti.",
+      "Chiama <code>nessie_agent_list</code> e <code>nessie_agent_config_get</code> con <code>aspect: \"skills\"</code>, quindi abilita le competenze di ingegneria desiderate con <code>nessie_agent_skills_set</code>.",
+      "Controlla o aggiorna i modelli predefiniti di revisione e coding con <code>nessie_dev_model_preferences_get</code> e <code>nessie_dev_model_preferences_set</code>.",
+      "Prepara o perfeziona il <code>development.md</code> del progetto con <code>nessie_doc_create</code> o <code>nessie_doc_update</code>, poi richiedi l’approvazione con <code>nessie_doc_publish</code>.",
+      "Esegui <code>nessie_retro_run_traces</code> per individuare attriti nelle esecuzioni recenti, registra lezioni durature con <code>nessie_correction_record</code> e verifica o ritira le vecchie regole con <code>nessie_correction_verify</code> e <code>nessie_correction_retire</code>."
+    ]
+  },
+  "good": {
+    "title": "Buono a sapersi",
+    "items": [
+      "<strong>I confini di team valgono sempre</strong>: progetti, playbook, regole ricordate e tracce retro non passano mai da un team all’altro dentro un’organizzazione.",
+      "<strong>Le chat private restano private</strong>: le retrospettive basate sulle tracce guardano solo i canali pubblici del progetto (o la stanza in cui ti trovi), mai messaggi diretti privati o esecuzioni contaminate da email.",
+      "<strong>La conferma umana resta tua</strong>: pubblicare playbook, approvare azioni sensibili e unire modifiche ad alto rischio mantiene sempre un chiaro passaggio umano."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Diagramma del ciclo di consegna ingegneristica in sei passi: 1 Idea e approfondimento, 2 Specifica e ticket, 3 Sviluppo e test, 4 Revisione del team, 5 Verifica live e 6 Retrospettiva e regole che tornano al passo 1.",
+      "caption": "Il ciclo di ingegneria in sei passi dalla prima idea alla release verificata e all’apprendimento retrospettivo."
+    },
+    "playbooks": {
+      "alt": "Diagramma di flusso che mostra 1 Playbook di team, 2 Playbook di progetto e 3 Regole salvate che alimentano 4 Chat di team, mentre 5 Lavoro sui ticket resta limitato a Playbook di progetto e Regole salvate, verso 6 Panoramica progetto e di ritorno a Regole salvate.",
+      "caption": "Come playbook di team, playbook di progetto e regole salvate guidano la chat di team e il lavoro mirato sui ticket."
+    },
+    "models": {
+      "alt": "Schermata Preferenze modello in Dev che mostra le scelte di modello e impegno per attività di coding, pianificazione e revisione sui computer collegati.",
+      "caption": "Dev → Preferenze modello: scegli modelli e livelli di impegno predefiniti per sviluppo e revisioni indipendenti."
+    },
+    "overviewHub": {
+      "alt": "Diagramma a tre colonne che mostra 1 Crash e supporto, 2 Revisioni e sessioni e 3 Errori ripetuti che confluiscono in 4 Panoramica progetto, controllata sia da 5 Nessie Web e Mobile sia da 6 AI collegata via MCP.",
+      "caption": "I segnali live del progetto si incontrano in Panoramica progetto — leggibili e controllabili da Nessie o da qualsiasi client MCP collegato."
+    },
+    "overviewDesktop": {
+      "alt": "Panoramica progetto su desktop con Richiede la tua azione, Polso ingegneristico live, Pressione clienti e produzione, Errori ripetuti degli agenti con i pulsanti Segna rispettata e Ritira, e Tracciabilità software incompleta con azioni dirette.",
+      "caption": "Progetto → Panoramica con segnali operativi attivi, risoluzione rapida degli errori e lacune di tracciabilità."
+    },
+    "overviewPhone": {
+      "alt": "Panoramica progetto su smartphone che impila in modo ordinato i riquadri del progetto e la scheda Richiede la tua azione per il triage mobile.",
+      "caption": "Gli stessi segnali operativi si dispongono in modo pulito su mobile per gestire approvazioni e avvisi ovunque."
+    },
+    "settingsChecks": {
+      "alt": "Scheda Generali delle Impostazioni progetto con l’interruttore per i controlli di qualità e tracciabilità software.",
+      "caption": "Progetto → Impostazioni → Generali: attiva o disattiva i controlli di qualità software e ripristina le righe nascoste."
+    }
+  }
+}

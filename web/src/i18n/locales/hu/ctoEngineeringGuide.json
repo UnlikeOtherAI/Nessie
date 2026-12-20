@@ -1,0 +1,194 @@
+{
+  "purpose": {
+    "title": "Miről szól ez az útmutató",
+    "text": [
+      "Adjon a mérnöki vagy CTO-ügynöknek egy ismételhető módszert az ötletek formálására, a kódírásra, a többmodelles felülvizsgálatok futtatására, az élő kiadások ellenőrzésére és a hibákból való tanulásra — anélkül, hogy minden héten elölről kellene elmagyaráznia mindent.",
+      "Az ezen az oldalon szereplő minden funkció két helyen működik: a Nessie webes és mobilfelületén, valamint a párosított AI-eszközeiből (Claude Code, Codex, ChatGPT vagy bármely MCP-kliens) a <mcp>Nessie MCP</mcp>-n keresztül."
+    ]
+  },
+  "where": {
+    "title": "Hol találja az egyes részeket",
+    "items": [
+      "<strong>Ügynök → Készségek</strong>: kapcsolja be vagy ki a 13 beépített mérnöki készséget bármelyik ügynöknél.",
+      "<strong>Dokumentumok</strong> és <strong>Projekt → Dokumentumok</strong>: tegye közzé a csapat szintű és a projekt-specifikus <code>development.md</code> mérnöki útmutatókat.",
+      "<strong>Dev → Modellbeállítások</strong>: válassza ki a csapat alapértelmezett kódolási és felülvizsgálati modelljeit, valamint a gondolkodási szinteket.",
+      "<strong>Projekt → Áttekintés</strong>: kövesse nyomon, mi igényel beavatkozást, az aktív kódolási munkát, az ügyfél- és összeomlásnyomást, az ismétlődő ügynökhibákat és a hiányzó nyomonkövetési eszközöket.",
+      "<strong>Projekt → Beállítások → Általános</strong>: engedélyezze, rejtse el vagy állítsa vissza a szoftverminőségi ellenőrzéseket egy projektnél.",
+      "<strong>Beállításai → Biztonság → Nessie MCP</strong>: csatlakoztassa a Claude Code-ot, a Codexet vagy a ChatGPT-t, hogy mindezt a saját munkafolyamatából olvashassa és vezérelhesse."
+    ]
+  },
+  "lifecycle": {
+    "title": "Hogyan jut el a munka az ötlettől az ellenőrzött kiadásig",
+    "text": [
+      "A CTO-ügynök akkor működik a legjobban, ha egyetlen világos ciklust követ, ahelyett, hogy rögtön szerkesztésbe kezdene. Ön felel a termékirányért, a kockázatos egyesítésekért és a hosszú távú szabályokért; az ügynök elvégzi a feltárást, a megvalósítást, az ellenőrzéseket és a felülvizsgálat előkészítését."
+    ],
+    "legend": [
+      "<strong>Ötlet és kikérdezés</strong>: tesztelje le a nyers kérést rövid, célzott kérdésekkel, mielőtt bárki kódot írna.",
+      "<strong>Specifikáció és jegyek</strong>: alakítsa a jóváhagyott döntéseket tömör termékspecifikációvá és kis, tesztelhető jegyekké a <boards>projekttáblán</boards>.",
+      "<strong>Fejlesztés és tesztek</strong>: először írjon sikertelen teszteket, majd valósítsa meg tisztán egy párosított <computers>Nessie Computer</computers> gépen, és futtassa a projekt ellenőrzéseit.",
+      "<strong>Csapat-felülvizsgálat</strong>: kérjen meg egy második modellt vagy felülvizsgálót, hogy ellenőrizze a módosításokat hibák, biztonsági rések és kimaradt szélső esetek szempontjából, mielőtt Ön látja.",
+      "<strong>Élő ellenőrzés</strong>: ellenőrizze a telepített buildet a projekt <projects>élő ellenőrzési környezetében</projects>, hogy a valós felhasználói folyamatok működjenek.",
+      "<strong>Retrospektív és szabályok</strong>: vizsgálja át a legutóbbi futásokat súrlódások után, mentsen el tartós szabályokat, hogy a hibák ne ismétlődjenek, és tartsa naprakészen a <code>development.md</code> fájlt."
+    ]
+  },
+  "skills": {
+    "title": "Válasszon mérnöki készségeket az ügynökéhez",
+    "text": [
+      "A Nessie 13 beépített mérnöki készséget tartalmaz. Nyisson meg egy ügynököt, lépjen a <strong>Készségek</strong> fülre, és válassza ki, hogyan töltődjön be az egyes készségek: <strong>Elérhető</strong> (az ügynök akkor tölti be, amikor a feladat igényli), <strong>Mindig</strong> (minden futásnál betöltődik), vagy <strong>Kizárva</strong> (kikapcsolva).",
+      "Egy dedikált CTO vagy vezető mérnöki ügynök esetén állítsa a <strong>Kód-felülvizsgálat</strong> (<code>code-review</code>) és a <strong>Mérnöki retrospektív</strong> (<code>retro</code>) készségeket <strong>Mindig</strong> módba, ha szeretné, hogy alapértelmezetten aktívak legyenek, a többit pedig tartsa <strong>Elérhető</strong> állapotban, hogy a beszélgetések fókuszáltak maradjanak."
+    ],
+    "headers": {
+      "skill": "Készség",
+      "stage": "Szakasz",
+      "useWhen": "Akkor használja, ha azt szeretné, hogy az ügynök"
+    },
+    "rows": [
+      ["<strong>CTO bevezetés</strong><br/><code>cto-onboarding</code>", "Beállítás", "Felmérje a projekt repóit, tábláit és dokumentumait, csak a hiányzó kérdéseket tegye fel, és vázolja fel vagy frissítse a csapat és a projekt <code>development.md</code> útmutatóit."],
+      ["<strong>Kikérdezés dokumentumokkal</strong><br/><code>grill-with-docs</code>", "Tervezés", "Alaposan kikérdezze Önt, hogy a kódolás előtt tisztázza a tervezési kétértelműségeket a meglévő dokumentumokra és kódbázisra alapozva."],
+      ["<strong>Specifikáció készítése</strong><br/><code>to-spec</code>", "Tervezés", "A közösen egyeztetett beszélgetést tömör, tesztelhető termékspecifikációvá alakítsa világos határokkal és példákkal."],
+      ["<strong>Jegyekre bontás</strong><br/><code>to-tickets</code>", "Tervezés", "A jóváhagyott specifikációt kis, önállóan ellenőrizhető vertikális szelet jegyekre bontsa egy projekttáblán."],
+      ["<strong>Kódbázis-tervezés</strong><br/><code>codebase-design</code>", "Architektúra", "Tiszta modulhatárokat tervezzen, és új kód írása előtt újrafelhasználja a meglévő képernyőket és segédfüggvényeket."],
+      ["<strong>Megvalósítás</strong><br/><code>implement</code>", "Fejlesztés", "Az egyeztetett jegyet elejétől a végéig megépítse tesztvezérelt fejlesztéssel, valódi ellenőrzéssel és tiszta pull requesttel egy Nessie Computer gépen vagy a T3 Code-ban."],
+      ["<strong>Hibakeresés</strong><br/><code>diagnosing-bugs</code>", "Hibakeresés", "Egy összeomlást vagy regressziót először sikertelen teszttel reprodukáljon, izolálja a gyökérokot, és véglegesen javítsa ki."],
+      ["<strong>Kód-felülvizsgálat</strong><br/><code>code-review</code>", "Felülvizsgálat", "Egyesítés előtt magas jelértékű, ellenvető felülvizsgálatot futtasson a beállított felülvizsgálói szerepekkel, eltérő modellcsaládokkal és mentett szabályokkal."],
+      ["<strong>Mérnöki retrospektív</strong><br/><code>retro</code>", "Tanulás", "Megvizsgálja a legutóbbi futási nyomvonalakat, PR-visszajelzéseket és mentett szabályokat a súrlódások csökkentése, a korábbi tanulságok igazolása és az elavult szabályok nyugdíjazása érdekében."],
+      ["<strong>Sentry csatlakoztatása</strong><br/><code>connect-sentry</code>", "Megfigyelhetőség", "Végigvezesse Önt a Sentry összeomlás-webhookok és csak olvasható hiba-lekérdezések közvetlen projektbe kötésén."],
+      ["<strong>Ügyfelek összekötése a termékkel</strong><br/><code>connect-clients-to-product</code>", "Visszajelzés", "Összekösse a Nessie Clients ügyfélbeszélgetéseit a mérnöki backloggal, miközben megőrzi az ügyféladatok védelmét."],
+      ["<strong>Jelek összekapcsolása</strong><br/><code>connect-signals</code>", "Megfigyelhetőség", "Összekapcsolja a hibakövetést, összeomlás-jelentést, szerverfigyelést, termékanalitikát és élő ellenőrzést az Áttekintés nyomonkövetési hiányosságainak megszüntetéséhez."],
+      ["<strong>Ígéretőr</strong><br/><code>promise-keeper</code>", "Minőség", "Mérhető megbízhatósági, sebességi vagy költségígéreteket definiáljon objektív ellenőrzésekkel, és rendszeres vizsgálatokat állítson be ezek betartásához."]
+    ]
+  },
+  "playbooks": {
+    "title": "Irányítson minden futást csapat- és projekt-útmutatókkal",
+    "text": [
+      "Ahelyett, hogy chatben ismételgetné a szabályait, tegyen közzé egy rövid dokumentumot <code>development.md</code> néven. A Nessie két, egymással tisztán együttműködő réteget támogat:",
+      "Tegyen közzé egy <strong>csapat-útmutatót</strong> a csapat megosztott <documents>Dokumentumok</documents> tárában az minden adattárra vonatkozó szabványokhoz (ágelnevezés, PR-szokások, biztonsági szabályok, kommunikációs stílus). Tegyen közzé egy <strong>projekt-útmutatót</strong> a <strong>Projekt → Dokumentumok</strong> alatt az adott kódbázishoz (tesztparancsok, telepítési lépések, extra felülvizsgálati szabályok és termékígéretek)."
+    ],
+    "legend": [
+      "<strong>Csapat-útmutató</strong>: csapat szintű mérnöki szabványok a megosztott <strong>Dokumentumok</strong> között.",
+      "<strong>Projekt-útmutató</strong>: adattár-specifikus szabályok, tesztparancsok és kiadási ígéretek a <strong>Projekt → Dokumentumok</strong> alatt.",
+      "<strong>Mentett szabályok</strong>: a felülvizsgálatokból és retrospektívekből rögzített tartós javítások.",
+      "<strong>Csapatcsevegés</strong>: a CTO-ügynökkel folytatott interaktív beszélgetések egyesítik a csapat-útmutatót, a projekt-útmutatót és a mentett szabályokat.",
+      "<strong>Jegymunka</strong>: a fókuszált háttérben futó jegymunkamenetek szigorúan a projekt saját útmutatójára és szabályaira korlátozódnak, tisztán elkülönítve a vendégek által is elérhető projekteket a csapat szintű jegyzetektől.",
+      "<strong>Projekt áttekintés</strong>: megjelenít minden olyan mentett szabályt, amely újra sérült, így ellenőrizheti, nyugdíjazhatja vagy automatikus ellenőrzéssé alakíthatja."
+    ],
+    "stepsTitle": "Írjon hasznos development.md fájlt öt perc alatt",
+    "steps": [
+      "Nyissa meg a <strong>Projekt → Dokumentumok</strong> (vagy megosztott szabványoknál a csapat <strong>Dokumentumok</strong>) menüpontját, és hozzon létre egy <code>development.md</code> című dokumentumot.",
+      "Tartsa egy oldalnál rövidebbre. Hosszú kézikönyvek bemásolása helyett hivatkozzon az adattárban meglévő fájlokra.",
+      "Írja le, mely adattárak tartoznak a projekthez, hogyan futnak a tesztek és buildek, és minek kell átmennie, mielőtt egy pull request elkészültnek számít.",
+      "Sorolja fel, mikor kér extra felülvizsgálatot vagy konkrét készségeket — például második modell általi ellenvető felülvizsgálatot hitelesítési, számlázási vagy adatbázis-módosításoknál.",
+      "Jegyezze le a nem alku tárgyát képező ígéreteket (például adatvédelmi szabályokat, támogatott platformokat vagy tervezési korlátokat), majd tegye közzé a dokumentumot, hogy minden munkamenet a jóváhagyott verziót olvassa."
+    ],
+    "after": [
+      "Ha bizalmas részleteket beszél meg egy privát közvetlen üzenetben, a Nessie soha nem másolja be azokat csendben a megosztott útmutatóba — a közös szabványokat közvetlenül a <strong>Dokumentumok</strong> között tegye közzé, vagy hagyja jóvá a vázlatot, amikor egy ügynök frissítést javasol."
+    ]
+  },
+  "models": {
+    "title": "Állítsa be a kódolási és többmodelles felülvizsgálati alapértelmezéseket",
+    "text": [
+      "Nyissa meg a <dev>Dev → Modellbeállítások</dev> oldalt annak meghatározásához, hogy mely modellek és gondolkodási szintek kezeljék a tervezést, a megvalósítást, a gyors javításokat és a független felülvizsgálatokat a csatlakoztatott számítógépeken.",
+      "Ha az egyik modellcsaládot kódírásra, egy másikat pedig ellenvető felülvizsgálatra párosít, az olyan vakfoltokat is elkap, amelyeket egyetlen modell nem vesz észre. Frissítse a beállításokat, amikor új modellek jelennek meg a gépein — vagy módosítsa őket közvetlenül MCP-n keresztül."
+    ]
+  },
+  "learning": {
+    "title": "Jegyezze meg a hibákat, és ellenőrizze, hogy javítva maradnak",
+    "text": [
+      "Amikor kód-felülvizsgálat közben kijavít egy ügynököt, vagy egy mérnöki retrospektív visszatérő hibát tár fel, mentse el <strong>megjegyzett javításként</strong> — egy projektre vagy az egész csapatra kiterjesztve.",
+      "Minden szabály nyomon követi, hogy valóban tartja-e magát a későbbi munkában:"
+    ],
+    "items": [
+      "<strong>Aktív</strong>: megjelenik az ügynököknek a kódolási és jegymunkamenetek indítása előtt.",
+      "<strong>Ellenőrzött</strong>: három egymást követő tiszta ellenőrzés után a szabály ellenőrzött státuszt kap, így tudhatja, hogy a szokás rögzült.",
+      "<strong>Visszaesett</strong>: ha ugyanaz a hiba visszatér, a szabály a jövőbeli munkamenetek elejére kerül, és megjelenik a <strong>Projekt → Áttekintés</strong> oldalon az <strong>Ismétlődő ügynökhibák</strong> kártyán.",
+      "<strong>Előléptetés vagy nyugdíjazás</strong>: ha egy szabály kétszer is visszaesik, alakítsa át állandó linter-szabállyá vagy automatizált tesztté, majd válassza a <strong>Nyugdíjazás</strong> lehetőséget, hogy az ügynök szabálylistája karcsú maradjon."
+    ],
+    "retroTitle": "Futtasson nyomvonal-alapú retrospektíveket",
+    "retroText": [
+      "Kérje meg a CTO-ügynökét, hogy futtasson mérnöki retrospektívet egy sprint, egy epic vagy egy nehéz hét után. Emlékezetből való találgatás helyett az ügynök átvizsgálja a projekt nyilvános csatornáiban lévő legutóbbi befejezett és sikertelen futásokat, hogy kiemelje, mely eszközök hibáztak legtöbbször, mely futások akadtak el ugyanazon törött lépés újrapróbálásában, és hogy csökkent-e a hibaarány a legutóbbi mentett szabály után."
+    ]
+  },
+  "overview": {
+    "title": "Vegye észre korán a problémákat a Projekt áttekintésben",
+    "text": [
+      "A szoftverprojektek nyugodt, zajmentes üzemeltetési összefoglalót mutatnak közvetlenül a <strong>Projekt → Áttekintés</strong> oldalon. Ha minden zöld, semmi felesleges nem zsúfolja túl a képernyőt. A kártyák csak akkor jelennek meg, amikor valami figyelmet vagy döntést igényel:"
+    ],
+    "items": [
+      "<strong>Beavatkozást igényel</strong>: szüneteltetett vagy hibás automatizálások, offline számítógépre váró jegyek és a jóváhagyására váró függő kérések.",
+      "<strong>Élő mérnöki pulzus</strong>: aktív kódolási munkamenetek a használt modellel, felülvizsgálatra váró jegyek és sikertelen élő ellenőrzések.",
+      "<strong>Ügyfél- és éles nyomás</strong>: nyitott Sentry összeomlás-jegyek és a Clients-ből összekapcsolt ügyfélbejelentések.",
+      "<strong>Ismétlődő ügynökhibák</strong>: visszaesett mérnöki szabályok egykattintásos <strong>Betartva jelölés</strong> és <strong>Nyugdíjazás</strong> műveletekkel közvetlenül a kártyán.",
+      "<strong>Hiányzó szoftverminőségi nyomkövetés</strong>: hat alapvető elemet ellenőriz — hibakövetés, összeomlás-jelentés (például Sentry), szerverfigyelés, termékanalitikát vagy ügyféligényt, élő ellenőrzési célt és a <code>development.md</code> fájlt. Minden hiányzó tétel közvetlenül arra a képernyőre mutat, ahol csatlakoztathatja."
+    ],
+    "manageTitle": "Rejtse el a nem alkalmazható ellenőrzéseket",
+    "manageText": [
+      "Válassza a <strong>Nem szükséges</strong> gombot bármely olyan nyomkövetési sornál, amely nem illik a projekthez, vagy rejtse el az ellenőrzéseket teljesen a nem szoftverprojekteknél. Bármikor bekapcsolhatja az ellenőrzéseket egy új projektnél, vagy visszaállíthatja az elutasított sorokat a <strong>Projekt → Beállítások → Általános</strong> menüben."
+    ]
+  },
+  "mcp": {
+    "title": "Irányítson mindent a Nessie MCP-n keresztül",
+    "text": [
+      "Ebben az útmutatóban minden megtekinthető és vezérelhető a Claude Code-ból, a Codexből, a ChatGPT-ből vagy bármely más, a <mcp>Nessie MCP</mcp>-hez csatlakoztatott párosított kliensből. Csatlakozzon egyszer a <strong>Beállításai → Biztonság → Nessie MCP</strong> menüben, jelölje be az átadni kívánt jogosultságokat, és futtassa a mérnöki munkafolyamatát a terminálból vagy az asszisztenséből.",
+      "Minden MCP-hívás tiszteletben tartja az élő csapattagságát, projekthozzáférését és jóváhagyási szabályait: egy <code>development.md</code> vázlat közzététele továbbra is jóváhagyást kér a Nessie-ben, a csapat szintű szabályok vagy a Dev modellbeállítások módosításához pedig adminisztrátori jogosultság szükséges."
+    ],
+    "headers": {
+      "area": "Mit vezérel",
+      "tools": "MCP-eszközök",
+      "access": "Hatás és jogosultság"
+    },
+    "rows": [
+      ["<strong>Ügynökkészségek</strong><br/>Böngéssze a katalógust, és állítsa be az Elérhető, Mindig vagy Kizárva értéket készségenként", "<code>nessie_agent_config_get</code> (<code>aspect: \"skills\"</code>)<br/><code>nessie_agent_skills_set</code>", "Olvasás / Írás<br/><code>agents_read</code>, <code>agents_write</code>"],
+      ["<strong>Mérnöki útmutatók</strong><br/>Olvassa, vázolja fel és kérje a csapat vagy projekt <code>development.md</code> közzétételét", "<code>nessie_doc_list</code>, <code>nessie_doc_read</code><br/><code>nessie_doc_create</code>, <code>nessie_doc_update</code>, <code>nessie_doc_publish</code>", "Olvasás / Írás<br/><code>documents_read</code>, <code>documents_write</code>"],
+      ["<strong>Dev modellbeállítások</strong><br/>Olvassa le a felfedezett modelleket, és frissítse az alapértelmezett kódolási és felülvizsgálati modelleket", "<code>nessie_dev_model_preferences_get</code><br/><code>nessie_dev_model_preferences_set</code>", "Olvasás / Írás<br/><code>coding_sessions_read</code>, <code>coding_sessions_execute</code>"],
+      ["<strong>Projekt áttekintés állapot és ellenőrzések</strong><br/>Olvassa mind a 4 üzemeltetési jelkártyát, a nyomkövetési hiányosságokat, rejtse el/állítsa vissza az ellenőrzéseket, oldja meg a visszaesett szabályokat", "<code>nessie_project_quality_readiness_get</code><br/><code>nessie_project_quality_readiness_update</code><br/><code>nessie_project_correction_resolve</code>", "Olvasás / Írás<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Megjegyzett mérnöki szabályok</strong><br/>Listázza, rögzítse, ellenőrizze (betartva vagy visszatért) és nyugdíjazza a projekt- vagy csapatszabályokat", "<code>nessie_corrections_list</code>, <code>nessie_correction_record</code><br/><code>nessie_correction_verify</code>, <code>nessie_correction_retire</code>", "Olvasás / Írás / Törlés<br/><code>boards_read</code>, <code>boards_write</code>"],
+      ["<strong>Nyomvonal-alapú retro diagnosztika</strong><br/>Vizsgálja meg a legutóbbi eszközhiba-gócokat, az ismétlődő újrapróbálkozási ciklusokat és a szabály előtti/utáni hatást", "<code>nessie_retro_run_traces</code>", "Olvasás<br/><code>coding_sessions_read</code>"]
+    ],
+    "recipeTitle": "Példa: projekt auditálása és finomhangolása Claude Code-ból vagy Codexből",
+    "recipeSteps": [
+      "Hívja meg a <code>nessie_project_list</code> eszközt a projektazonosító lekéréséhez, majd a <code>nessie_project_quality_readiness_get</code> eszközt a hiányzó nyomonkövetési eszközök, aktív munkamenetek, összeomlások és ismétlődő hibák áttekintéséhez.",
+      "Hívja meg a <code>nessie_agent_list</code> és a <code>nessie_agent_config_get</code> eszközt az <code>aspect: \"skills\"</code> paraméterrel, majd engedélyezze a kívánt mérnöki készségeket a <code>nessie_agent_skills_set</code> segítségével.",
+      "Tekintse át vagy frissítse az alapértelmezett felülvizsgálati és kódolási modelljeit a <code>nessie_dev_model_preferences_get</code> és a <code>nessie_dev_model_preferences_set</code> eszközökkel.",
+      "Vázolja fel vagy finomítsa a projekt <code>development.md</code> fájlját a <code>nessie_doc_create</code> vagy a <code>nessie_doc_update</code> segítségével, majd kérjen jóváhagyást a <code>nessie_doc_publish</code> eszközzel.",
+      "Futtassa a <code>nessie_retro_run_traces</code> eszközt a legutóbbi futások súrlódásainak felderítéséhez, rögzítse a tartós tanulságokat a <code>nessie_correction_record</code> segítségével, és ellenőrizze vagy nyugdíjazza a régebbi szabályokat a <code>nessie_correction_verify</code> és a <code>nessie_correction_retire</code> eszközökkel."
+    ]
+  },
+  "good": {
+    "title": "Jó tudni",
+    "items": [
+      "<strong>A csapathatárok mindig érvényesek</strong>: a projektek, útmutatók, megjegyzett szabályok és retro nyomvonalak egy szervezeten belül soha nem lépnek át egyik csapatból a másikba.",
+      "<strong>A privát csevegések privátak maradnak</strong>: a nyomvonal-alapú retrospektívek csak a nyilvános projektcsatornákat (vagy azt a szobát, amelyben Ön éppen van) vizsgálják, soha nem privát közvetlen üzeneteket vagy e-maillel érintett futásokat.",
+      "<strong>Az emberi jóváhagyás az Öné marad</strong>: az útmutatók közzététele, az érzékeny műveletek jóváhagyása és a magas kockázatú módosítások egyesítése mindig egyértelmű emberi lépést igényel."
+    ]
+  },
+  "figures": {
+    "lifecycle": {
+      "alt": "Hatlépéses mérnöki szállítási ciklus diagramja: 1 Ötlet és kikérdezés, 2 Specifikáció és jegyek, 3 Fejlesztés és tesztek, 4 Csapat-felülvizsgálat, 5 Élő ellenőrzés és 6 Retrospektív és szabályok visszacsatolva az 1. lépéshez.",
+      "caption": "A hatlépéses mérnöki ciklus az első ötlettől az ellenőrzött kiadásig és a retrospektív tanulásig."
+    },
+    "playbooks": {
+      "alt": "Folyamatábra, amely bemutatja, hogy 1 Csapat-útmutató, 2 Projekt-útmutató és 3 Mentett szabályok táplálják a 4 Csapatcsevegést, míg az 5 Jegymunka a Projekt-útmutatóra és a Mentett szabályokra korlátozódik, a 6 Projekt áttekintés felé haladva és visszacsatolva a Mentett szabályokhoz.",
+      "caption": "Hogyan irányítják a csapat-útmutatók, a projekt-útmutatók és a mentett szabályok a csapatcsevegést és a fókuszált jegymunkát."
+    },
+    "models": {
+      "alt": "Dev Modellbeállítások képernyő, amely a kódolási, tervezési és felülvizsgálati feladatok modell- és gondolkodási szint beállításait mutatja a csatlakoztatott számítógépeken.",
+      "caption": "Dev → Modellbeállítások: válasszon alapértelmezett modelleket és gondolkodási szinteket a kódoláshoz és a független felülvizsgálatokhoz."
+    },
+    "overviewHub": {
+      "alt": "Háromoszlopos diagram, amely bemutatja, ahogy 1 Összeomlások és támogatás, 2 Felülvizsgálatok és munkamenetek és 3 Ismétlődő hibák a 4 Projekt áttekintésbe futnak be, amelyet az 5 Nessie Web és Mobil és a 6 Párosított AI MCP-n keresztül is vezérel.",
+      "caption": "Az élő projektjelek a Projekt áttekintésben találkoznak — és a Nessie-ből vagy bármely párosított MCP-kliensből olvashatók és vezérelhetők."
+    },
+    "overviewDesktop": {
+      "alt": "Projekt áttekintés asztali nézetben a Beavatkozást igényel, Élő mérnöki pulzus, Ügyfél- és éles nyomás, Ismétlődő ügynökhibák (Betartva jelölés és Nyugdíjazás gombokkal) és Hiányzó szoftverminőségi nyomkövetés kártyákkal.",
+      "caption": "Projekt → Áttekintés aktív üzemeltetési jelekkel, soron belüli hibamegoldással és nyomkövetési hiányosságokkal."
+    },
+    "overviewPhone": {
+      "alt": "Projekt áttekintés telefonos képernyőn, ahol a projektcsempék és a Beavatkozást igényel kártya tisztán egymás alá rendeződnek a mobil osztályozáshoz.",
+      "caption": "Ugyanezek az üzemeltetési jelek mobilon is tisztán egymás alatt jelennek meg, így bárhol átnézheti a jóváhagyásokat vagy riasztásokat."
+    },
+    "settingsChecks": {
+      "alt": "Projekt Beállítások Általános lapja a szoftverminőségi és nyomkövetési ellenőrzések kapcsolójával.",
+      "caption": "Projekt → Beállítások → Általános: kapcsolja be vagy ki a szoftverminőségi ellenőrzéseket, és állítsa vissza az elutasított sorokat."
+    }
+  }
+}

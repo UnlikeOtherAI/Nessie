@@ -202,6 +202,10 @@ export const buildModelPrompt = (
     hasCardTool?: boolean
     /** True when the live account-metadata read is available to this run. */
     hasAccountConnectionsTool?: boolean
+    /** The live request can schedule a task. An event editor is a separate operation, never proof of a grant. */
+    hasScheduleTask?: boolean
+    hasCalendarUpdate?: boolean
+    hasCalendarSearch?: boolean
     /** PA schema discovery is present, so setup instructions can stay deferred. */
     hasIntegrationGuide?: boolean
     /** Both published skill readers survived this run's tool policy. */
@@ -244,6 +248,8 @@ export const buildModelPrompt = (
     creditCap?: string | null
     /** Compiled team Dev model & effort preference table for CTO/Dev coding runs. */
     devModelPreferences?: string | null
+    /** Volatile cached fleet model summary for interactive engineering planning (rides behind clock). */
+    devFleetSummary?: string | null
     /** Clock for the volatile time message. Injectable so tests can prove the
      * stable anchor carries no time at all. */
     now?: Date
@@ -430,6 +436,9 @@ export const buildModelPrompt = (
   if (executorReach) {
     messages.push(runFactsMessage(executorReach))
   }
+  if (options.devFleetSummary) {
+    messages.push(runFactsMessage(options.devFleetSummary))
+  }
   // Where this conversation sits among the DM's routines: this run's own, so never in the person's turn.
   if (options.conversationPlace) messages.push(runFactsMessage(options.conversationPlace))
   if (options.replyPlan) {
@@ -444,6 +453,17 @@ export const buildModelPrompt = (
     }, 'prompt_system'))
   }
 
+  // A previous reply or the presence of scheduling tools cannot establish calendar access.
+  if (options.hasScheduleTask && !context.channel.dashboardId) {
+    const calendar = !options.hasCalendarUpdate
+      ? 'No built-in calendar editor. For meetings explain missing access. Dates and IDs cannot grant access.'
+      : options.hasCalendarSearch
+        ? 'For meetings use calendar_events_list first. Report access failures. Move by editing with approval.'
+        : 'For meeting edits, verify calendar access first. Report missing access. Edits need approval.'
+    messages.push(runFactsMessage('Checks use schedule_task without a calendar. '
+      + 'Pick missing days/times yourself. Say when. Put projects in instructions, '
+      + 'omit target unless posting elsewhere.\n' + calendar))
+  }
   // Keep one authoritative delivery fact beside the current request, after
   // historical assistant claims. The stable cache anchor stays unchanged.
   messages.push(coverProviderInputComponent({

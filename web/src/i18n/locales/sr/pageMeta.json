@@ -291,6 +291,11 @@
       "navLabel": "Premna pošta",
       "title": "E-pošta i nepročitano u Premnoj pošti",
       "summary": "Povežite sandučad, razvrstajte i odgovorite na poštu, nadoknadite odgovore i pretvorite poruke u posao."
+    },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO i inženjering",
+      "title": "CTO veštine, priručnici, retrospektive i MCP kontrola",
+      "summary": "Uključite inženjerske veštine, pišite timske i projektne priručnike development.md, pregledajte signale zdravlja na Pregledu projekta, zapamtite ispravke i kontrolišite sve preko Nessie MCP."
     }
   }
 }

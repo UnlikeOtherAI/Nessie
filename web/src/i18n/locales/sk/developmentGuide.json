@@ -37,7 +37,7 @@
       "Na stránke počítača otvorte <strong>Agenti</strong> a zapnite CTO. Ak mu chcete dovoliť aj pozastaviť a obnoviť všetku prácu na tomto počítači, zapnite pri ňom <strong>Smie pozastaviť všetku prácu</strong>. Zmeny sa uložia hneď.",
       "Požiadajte ho o plán vo svojej konverzácii alebo v kanáli projektu. Môže vytvárať tikety, písať ich popisy a kontrolné zoznamy, označovať ich štítkami a dávať ich do správneho stĺpca."
     ],
-    "operator": "Ak chcete, aby CTO nastavovalo za vás aj projekty, nástenky, stĺpce, štítky a pracovné postupy tiketov, môže vlastník alebo správca organizácie dať mu oprávnenie <strong>projektový operátor</strong> — opýtajte sa Dizajnéra agentov alebo svojho osobného asistenta. Potom koná presne s právami osoby, ktorá s ním hovorí, iba v kanáli projektu, v ktorom je, a nikdy podľa vlastného plánu ani pri práci s tiketmi. Nemôže meniť, kto je v projekte, ani kto smie používať počítač."
+    "operator": "Ak chcete, aby CTO nastavovalo za vás aj projekty, nástenky, stĺpce, štítky a pracovné postupy tiketov, môže vlastník alebo správca organizácie dať mu oprávnenie <strong>projektový operátor</strong> — opýtajte sa Dizajnéra agentov alebo svojho osobného asistenta. Potom koná presne s právami osoby, ktorá s ním hovorí, iba v kanáli projektu, v ktorom je, a nikdy podľa vlastného plánu ani pri práci s tiketmi. Nemôže meniť, kto je v projekte, ani kto smie používať počítač. O vývojárskych zručnostiach, tímových a projektových príručkách <code>development.md</code>, zapamätaných chybách, retrospektívach zo záznamov behov a ovládaní cez MCP si prečítajte na stránke <cto>CTO a vývoj</cto>."
   },
   "tickets": {
     "title": "Pošlite tikety na počítač",

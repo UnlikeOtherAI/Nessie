@@ -222,6 +222,11 @@
       "title": "Dev: ticéid, seisiúin códaithe agus meaisíní",
       "summary": "Lean na ticéid atá á bhforbairt ag gníomhairí, léigh cad a rinne gach seisiún códaithe, agus socraigh cá ritheann an obair agus cé mhéad a ghlacann gach meaisín."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO agus innealtóireacht",
+      "title": "Scileanna CTO, lámhleabhair, athbhreithnithe siarghabhálacha agus rialú MCP",
+      "summary": "Cumasaigh scileanna innealtóireachta, scríobh lámhleabhair development.md foirne agus tionscadail, athbhreithnigh comharthaí sláinte Fhorbhreathnú Tionscadail, cuimhnigh ceartúcháin agus rialaigh gach rud trí Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Do mhúnlaí AI féin",
       "title": "Rith do ghníomhairí leis an AI atá agat cheana féin",

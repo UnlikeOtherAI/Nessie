@@ -17,7 +17,7 @@
     "title": "Mire való",
     "text": [
       "A Software Factory olyan projekt, amelyet úgy állítottak be, hogy egy jegy ötlettől ellenőrzött kiadásig juthasson el anélkül, hogy valakinek tovább kellene adnia. A munkafolyamat indítja a munkát, az Ön gépein futó kódolási munkamenetek megírják, átnézik és tesztelik, Ön pedig a kiválasztott pontokon dönt.",
-      "Ez az útmutató az elejétől fogva végigvezeti a beállítást. Minden résznek van saját útmutatója is, amelyet ott linkelünk, ahol szükség van rá. A csapatának nyújtott szerepéről és egy kidolgozott példáról a <article>Software Factory</article> cikkben olvashat."
+      "Ez az útmutató az elejétől fogva végigvezeti a beállítást. Minden résznek van saját útmutatója is, amelyet ott linkelünk, ahol szükség van rá. A csapatának nyújtott szerepéről és egy kidolgozott példáról a <article>Software Factory</article> cikkben olvashat; a CTO-készségekről, <code>development.md</code> útmutatókról, megjegyzett hibákról, retrospektívekről és a teljes MCP-vezérlésről pedig a <cto>CTO és mérnöki munka</cto> útmutatóban."
     ]
   },
   "where": {

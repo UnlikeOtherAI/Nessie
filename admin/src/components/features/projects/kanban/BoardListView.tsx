@@ -187,10 +187,10 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
           )}
           {row.kind === 'ticket' ? (
             <span className="board-list-meta">
-              <TicketAssigneePill task={row.task} />
+              <TicketAssigneePill interactive={false} task={row.task} />
               <TicketPriorityGlyph evals={row.task.evalProgress} priority={row.task.priority} />
               {row.task.dueDate ? <TicketDuePill dueDate={row.task.dueDate} /> : null}
-              {work ? <TicketWorkCardDot work={work} /> : null}
+              {work ? <TicketWorkCardDot interactive={false} work={work} /> : null}
             </span>
           ) : null}
           {inactiveRules?.length ? (

@@ -254,45 +254,37 @@ export const createAppRouter = (basename = '/') => {
         path: '/channels',
         element: lazyElement(ChannelsPage, 'feed'),
         children: [
-          { index: true },
+          { index: true, element: null },
           {
             path: 'new',
             element: lazyElement(ChannelConversationComposePage, 'list'),
           },
-          {
-            // Reply-thread panel (#233): deep-linkable third pane; Back closes it.
-            path: ':channelId/threads/:threadId/replies/:rootMessageId',
-          },
-          {
-            // A presented dashboard is a sibling workspace panel, never a modal.
-            path: ':channelId/threads/:threadId/dashboards/:dashboardId',
-          },
-          {
-            // One conversation with the room's agent: a second, isolated
-            // thread in the same channel (docs/plans/2026-09-08-agent-conversations.md).
-            // Listed after the two panels that hang off a thread, so those keep
-            // their more specific rows.
-            path: ':channelId/threads/:threadId',
-          },
-          {
-            // An agent tool opened from a conversation's Details. The rail
-            // beside a wide conversation keeps its choice in component state;
-            // a single-column layout has no rail and pushes a real screen, so
-            // Back and a deep link both resolve.
-            path: ':channelId/tools/:toolId',
-          },
+          // Reply-thread panel (#233): deep-linkable third pane; Back closes it.
+          { path: ':channelId/threads/:threadId/replies/:rootMessageId', element: null },
+          // A presented dashboard is a sibling workspace panel, never a modal.
+          { path: ':channelId/threads/:threadId/dashboards/:dashboardId', element: null },
+          // One conversation with the room's agent: a second, isolated
+          // thread in the same channel (docs/plans/2026-09-08-agent-conversations.md).
+          // Listed after the two panels that hang off a thread, so those keep
+          // their more specific rows.
+          { path: ':channelId/threads/:threadId', element: null },
+          // An agent tool opened from a conversation's Details. The rail
+          // beside a wide conversation keeps its choice in component state;
+          // a single-column layout has no rail and pushes a real screen, so
+          // Back and a deep link both resolve.
+          { path: ':channelId/tools/:toolId', element: null },
           // A conversation's Details are routes, not a transient popup: phone
           // Back, notification deep links and every layout resolve the same
           // hierarchy. `/info` is Details (its sections are `?section=`),
           // `/info/members` its People section, `/add` a screen over People.
-          { path: ':channelId/threads/:threadId/info' },
-          { path: ':channelId/threads/:threadId/info/members' },
-          { path: ':channelId/threads/:threadId/info/members/add' },
-          { path: ':channelId/search' },
-          { path: ':channelId/info' },
-          { path: ':channelId/info/members' },
-          { path: ':channelId/info/members/add' },
-          { path: ':channelId' },
+          { path: ':channelId/threads/:threadId/info', element: null },
+          { path: ':channelId/threads/:threadId/info/members', element: null },
+          { path: ':channelId/threads/:threadId/info/members/add', element: null },
+          { path: ':channelId/search', element: null },
+          { path: ':channelId/info', element: null },
+          { path: ':channelId/info/members', element: null },
+          { path: ':channelId/info/members/add', element: null },
+          { path: ':channelId', element: null },
         ],
       },
       { path: '/projects', element: lazyElement(ProjectsIndexPage, 'list') },

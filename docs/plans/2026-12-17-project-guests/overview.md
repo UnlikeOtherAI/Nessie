@@ -11,8 +11,14 @@ them. That is what is described below.
 
 ## Table of Contents
 
+- [What was asked for](#what-was-asked-for)
+- [The rule](#the-rule)
 - [What a guest sees](#what-a-guest-sees)
 - [What a guest can do](#what-a-guest-can-do)
+- [Agents](#agents)
+- [Where the owner finds it](#where-the-owner-finds-it)
+- [Decisions](#decisions)
+- [Done means](#done-means)
 - [Technical design](technical-design.md)
 
 ## What was asked for

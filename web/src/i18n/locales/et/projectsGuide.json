@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Kontroll juurutatud saidil",
     "text": "Vali projekti seadetes juurutatud HTTPS-sait ja soovi korral meeskonna testitahvel. Pilet jääb avatuks, kuni kontrollid õnnestuvad."
+  },
+  "qualityReadiness": {
+    "title": "Tarkvara jälgitavuse puudujäägid ja arendussignaalid",
+    "text": [
+      "Tarkvaraprojektide <strong>Ülevaade</strong> näitab rahulikke töökaarte siis, kui miski vajab tähelepanu — <strong>Vajab sinu tegevust</strong>, <strong>Reaalajas arenduspulss</strong>, <strong>Klientide ja tootmise surve</strong> ning <strong>Korduvad agendi vead</strong> (ühe klõpsuga toimingutega <strong>Märgi täidetuks</strong> ja <strong>Saada pensionile</strong>) — lisaks puuduvatele jälgitavuskontrollidele vigade jälgimise, krahhiaruannete (nt Sentry), serverite seire, tooteanalüütika või klienditagasiside, reaalajas kontrolli sihtmärgi ja <code>development.md</code> jaoks. Iga rida viib otse seadistusse.",
+      "Vali <strong>Pole vajalik</strong> mittevajaliku punkti juures või peida kontrollid mittetarkvaraprojektide jaoks. Peidetud punkte saab taastada või uue projekti jaoks kontrolle sisse lülitada jaotises <strong>Seaded</strong> → <strong>Üldine</strong>. Juhendite, retrospektiivide ja MCP täieliku õpetuse leiad jaotisest <cto>CTO ja arendus</cto>."
+    ]
   }
 }

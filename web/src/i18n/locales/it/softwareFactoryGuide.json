@@ -17,7 +17,7 @@
     "title": "A cosa serve",
     "text": [
       "Una Fabbrica software è un progetto configurato in modo che un ticket possa passare da un’idea a un rilascio verificato senza che qualcuno lo debba inoltrare a mano. Un flusso di lavoro avvia il lavoro, le sessioni di programmazione sui tuoi computer scrivono, rivedono e testano il codice, e tu decidi nei punti che hai scelto.",
-      "Questa guida ne configura una dall’inizio. Ogni parte ha una guida propria, collegata dove serve. Per ciò che porta al tuo team e un esempio svolto, leggi <article>Fabbrica software</article>."
+      "Questa guida ne configura una dall’inizio. Ogni parte ha una guida propria, collegata dove serve. Per ciò che porta al tuo team e un esempio svolto, leggi <article>Fabbrica software</article>; per competenze CTO, playbook <code>development.md</code>, errori ricordati, retrospettive e controllo MCP completo, leggi <cto>CTO e ingegneria</cto>."
     ]
   },
   "where": {

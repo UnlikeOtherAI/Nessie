@@ -227,6 +227,11 @@
       "title": "Dev: Tickets, Coding-Sitzungen und Rechner",
       "summary": "Verfolgen Sie die Tickets, die Agenten entwickeln, lesen Sie, was jede Coding-Sitzung getan hat, und entscheiden Sie, wo Arbeit läuft und wie viel jeder Rechner annimmt."
     },
+    "ctoEngineeringGuide": {
+      "navLabel": "CTO & Engineering",
+      "title": "CTO-Skills, Playbooks, Retros und MCP-Steuerung",
+      "summary": "Aktivieren Sie Engineering-Skills, schreiben Sie Team- und Projekt-Playbooks (development.md), prüfen Sie Gesundheitssignale in der Projektübersicht, merken Sie Korrekturen und steuern Sie alles über Nessie MCP."
+    },
     "localAi": {
       "navLabel": "Ihre eigenen KI-Modelle",
       "title": "Agenten mit bereits verfügbaren KI-Modellen betreiben",

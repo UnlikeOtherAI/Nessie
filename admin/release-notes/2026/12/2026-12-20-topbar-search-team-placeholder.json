@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Top-bar search placeholder names the selected team",
+  "changes": [
+    "Show the selected team name instead of the organisation name in the top-bar global search placeholder, falling back to the organisation name only when no team name is loaded yet."
+  ]
+}

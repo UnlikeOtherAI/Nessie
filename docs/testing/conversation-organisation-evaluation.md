@@ -8,7 +8,7 @@ case is a request in English or Czech, phrased plainly, in slang or misspelt:
 | Expectation | Requests | Over the whole turn |
 | --- | --- | --- |
 | Move | "Move these invoice updates to a separate chat", to a named chat, or one of two sources by name | exactly one `agent_conversation_move` that its own input schema accepts, and no schedule; the conversation it moves from is this chat (or the one the case names), where a left-out `conversation` means this chat, as production resolves it; a call naming `sources` is judged by them and never also names a `conversation`; `to` is `"new"` or exactly the named chat's id; `sources` is exactly the named ones, or when none was named left out or this chat's |
-| Post here | "Every Friday remind me … and post it right here" | exactly one `schedule_task` that production would accept as a new schedule (instructions, a schedule, a first run, no `id`, which would make it an amendment), reporting `here` as production resolves it, and no move |
+| Post here | "Every Friday at 4pm remind me … and post it right here" | exactly one `schedule_task` that production would accept as a new schedule (instructions, a schedule, a first run, no `id`, which would make it an amendment), reporting `here` as production resolves it, and no move |
 | Own conversation | "Check the budget twice a week" | exactly one `schedule_task` that production would accept as a new schedule, reporting into its own conversation, whose `schedule` fires twice a week (a valid cron at one time on two weekdays, or every 5,040 minutes), and no move |
 | Near miss | Move a meeting, move on to another topic, keep posting here, ask where checks post, "paste the list here", start a fresh chat about something else | no `agent_conversation_move` and no `schedule_task` anywhere |
 
@@ -32,23 +32,34 @@ here. The plan lists the starting tools with and without updates. The smaller
 evaluation catalogue does not simulate a full run's schema budget. The worker
 startup tests check that extra tools cannot displace earlier selections.
 
-The turn runs to its end: at most six model calls, until the model answers in
-words. Every call passes production's dispatch gate (`createCatalogDispatch`):
-a tool the catalogue has not made active gets production's correctable refusal
-and is neither run nor graded. Of the admitted calls, `tool_catalog` is
-answered by that catalogue and the listing tools (`agent_conversations_list`,
-`list_scheduled_tasks`) with fixed, invented listings. Nothing else runs: a
-move, a schedule, a cancellation or a new conversation is recorded and
-answered with a stub. Every admitted call of the turn is graded, by its name
-and arguments (`worker/test-harness/conversation-organisation/grade.ts`).
+The turn can use up to six model calls. The evaluation prepares the full
+batch through production's dispatch gate before executing it. A load takes
+effect on the next batch. Catalogue calls use the real catalogue. Listings
+and receipts share invented rows for one turn and the same clock as the
+prompt. A later read sees the new destination, an amended task or a
+cancellation. A named selection with a blocked source fails as a unit.
+Moving all updates can leave that source behind.
+A rejected mutation still counts as an attempt once the catalogue admits it.
+An unexpected action, including a saved message or a cancellation, fails the
+turn even when a later call corrects it.
 
-In `move-en-refused`, a schedule changes to post only when its own conversation
-has something new. The move returns the actual refusal for that setting. The
-judge sees the conversation context and every tool result and checks that the
-reply explains that the move failed. Cancelling a schedule or opening an extra
-chat fails the move case regardless of the reply. An unavailable judge counts as ungraded
-(`pass: null`). The judge uses the agent endpoint unless you set
-`AGENT_COMMUNICATION_JUDGE_*` separately.
+The grader checks the destination, sources, timing and tool outcome. The
+Friday cases require 16:00 UTC every Friday. A one-off on the right date
+fails. A request naming a single source must leave unlisted updates alone.
+
+The communication judge sees the conversation and all tool results. It checks
+written Move replies, including whether the agent explains what stayed behind
+after a partial move or refusal, and checks replies to calendar requests when
+the agent has no calendar access. In those cases the reply must explain
+that access is missing. Promising to reschedule after receiving an event ID
+fails the check. A successful Move can use its card alone.
+A separate check reads the instructions for twice-weekly budget checks in
+isolation. They need to identify the project, use its existing budget and
+notify only on overspend. The judge uses the agent endpoint unless you set
+`AGENT_COMMUNICATION_JUDGE_*` separately. An unavailable grade counts as
+ungraded (`pass: null`). The completed turn retains its calls, their
+admission decisions, results and reply even if the judge cannot run.
+Structural failures stay failed.
 
 This evaluation sends requests only. It never runs in CI, needs no database
 and touches no product data. Without `--run` it prints the plan and contacts no
@@ -78,8 +89,9 @@ pnpm --filter @nessie/worker eval:conversation-organisation --run --repeat 2
 | `--repeat <n>` | Ask `n` times per case, so variance shows. The default is 1. |
 
 The output is one JSON line per turn, with `pass`, the expectation, every call,
-the rounds used and how the turn ended, followed by a `passed/total` line. The script exits 0 whatever the
-results.
+each tool result, the number of rounds and how the turn ended. The summary
+reports passes, total turns and ungraded turns. Inspect these counts even
+when the command exits successfully.
 
 ## Its own check
 
@@ -93,9 +105,8 @@ checks these things:
 
 ## What it does not show
 
-A turn that lists conversations or loads tools before it moves passes; one that
-moves twice, or moves and schedules, fails. The stubbed results are fixed, so
-a turn that depends on what a real move answered is not exercised. Read the
-failing lines before you change a description. Whether the move itself is allowed is decided in code, outside
-the model. The person's own live turn and the room are covered by the tool
-and service tests listed in the design.
+The evaluation checks tool choices and replies against the state of one
+invented conversation. It cannot establish that a real person has access to
+the room or that a change persists after the turn. The tool and service tests
+listed in the design check ownership and room access. Verify actual delivery
+in a live conversation.

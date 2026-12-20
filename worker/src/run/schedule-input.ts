@@ -1,4 +1,24 @@
 import type { AgentTriggerType, TriggerConversationChoice } from '@nessie/schemas'
+import { z } from 'zod'
+
+const taskId = z.string().trim().uuid()
+
+/** A chat reference such as #d39d9a cannot identify a stored task. */
+export const scheduledTaskId = (raw: unknown): string => {
+  const result = taskId.safeParse(raw)
+  if (!result.success) {
+    throw new Error('Use the task UUID from list_scheduled_tasks. A message reference is not a task ID.')
+  }
+  return result.data.toLowerCase()
+}
+
+export const cancellationTarget = (input: { id?: unknown; name?: unknown }) => {
+  // Never retry by name when the caller supplied a malformed ID.
+  if (input.id !== undefined) return { id: scheduledTaskId(input.id) } as const
+  const name = typeof input.name === 'string' ? input.name.trim() : ''
+  if (!name) throw new Error('cancel_scheduled_task requires either "id" or "name".')
+  return { name } as const
+}
 
 /**
  * The schedule tools' input, parsed: the friendly schedule object as an
@@ -28,7 +48,7 @@ export const requireString = (value: unknown, field: string): string => {
  * Translate the tool's friendly schedule object into an AgentTrigger type +
  * config. Throws on malformed input so wrapTool surfaces a clear message.
  */
-export const parseSchedule = (raw: unknown): ParsedSchedule => {
+export const parseSchedule = (raw: unknown, now = new Date()): ParsedSchedule => {
   const schedule = asRecord(raw)
   const kind = schedule['kind']
 
@@ -38,7 +58,7 @@ export const parseSchedule = (raw: unknown): ParsedSchedule => {
     if (Number.isNaN(parsed.getTime())) {
       throw new Error('schedule.at must be a valid ISO 8601 date-time.')
     }
-    if (parsed.getTime() <= Date.now()) {
+    if (parsed.getTime() <= now.getTime()) {
       throw new Error('schedule.at must be in the future.')
     }
     return {

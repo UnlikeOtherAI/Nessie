@@ -163,5 +163,12 @@
   "liveVerification": {
     "title": "Verificare în mediul publicat",
     "text": "În setările proiectului, alege site-ul HTTPS publicat și, opțional, un panou de test al echipei. Tichetul rămâne deschis până când verificările reușesc."
+  },
+  "qualityReadiness": {
+    "title": "Lipsuri în trasabilitatea software și semnale de inginerie",
+    "text": [
+      "În proiectele software, <strong>Prezentare generală</strong> afișează patru carduri operaționale calme atunci când ceva necesită atenție — <strong>Necesită acțiunea ta</strong>, <strong>Puls de inginerie live</strong>, <strong>Presiune de la clienți și producție</strong> și <strong>Greșeli repetate ale agenților</strong> (cu acțiuni cu un singur clic <strong>Marchează drept respectată</strong> și <strong>Retrage</strong>) — plus verificările lipsă pentru urmărirea erorilor, rapoarte de crash (precum Sentry), monitorizare servere, analiză de produs sau feedback de la clienți, țintă de verificare live și <code>development.md</code>. Fiecare rând duce direct la ecranul de configurare.",
+      "Alege <strong>Nu este necesar</strong> pentru orice element neaplicabil sau ascunde verificările pentru proiectele non-software. Poți restaura elementele ascunse sau activa verificările pentru un proiect nou în <strong>Setări</strong> → <strong>General</strong>. Consultă <cto>CTO și inginerie</cto> pentru ghidul complet de playbook-uri, retrospective și MCP."
+    ]
   }
 }

@@ -134,6 +134,7 @@ export const buildExecutorToolset = async (
       ...observation: Parameters<DeliveryObservation>) => ReturnType<DeliveryObservation>
     /** Whether a steer the run takes is waiting (`run-steering.ts`); a coding wait gives way to one. */
     steeringWaiting?: () => Promise<boolean>
+    enrichStartTask?: (task: string) => Promise<string>
   },
 ): Promise<ExecutorToolset> => {
   const encryptionSecret = input.encryptionSecret
@@ -386,6 +387,7 @@ export const buildExecutorToolset = async (
         agentId: input.agentId, runId: input.runId, ...(ticketWork ? { ticketWorkId: ticketWork.workId } : {}),
       }),
       ...(input.steeringWaiting ? { steeringWaiting: input.steeringWaiting } : {}),
+      ...(input.enrichStartTask ? { enrichStartTask: input.enrichStartTask } : {}),
     })
     : null
   const codingSessions = baseCodingSessions && ticketWork

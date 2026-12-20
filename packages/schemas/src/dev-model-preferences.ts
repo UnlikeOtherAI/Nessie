@@ -331,6 +331,7 @@ export {
 export {
   aggregateCatalogModels,
   compareEffortLevels,
+  compileDevFleetCatalogSummary,
   compileDevModelPreferencesPrompt,
   DEV_MODEL_PROMPT_INTRO,
   effortForChangedModel,
@@ -344,4 +345,5 @@ export {
   truncateCodePoints,
   validateDevModelRowEfforts,
   type CrossVendorReviewHint,
+  type DevFleetCatalogSummaryMeta,
 } from './dev-model-preferences-compiler.js'
