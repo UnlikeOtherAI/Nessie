@@ -897,7 +897,8 @@ const Shell = (): React.JSX.Element => {
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display}
-      index={androidPageTab(navigationTabs, index, start.page?.address ?? chatPreview.androidAddress)}
+      index={androidPageTab(navigationTabs, index,
+        start.page?.parent?.address ?? start.page?.address ?? chatPreview.androidAddress)}
       entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
       launchMenuPending={showAndroidLaunch && !menuPainted}

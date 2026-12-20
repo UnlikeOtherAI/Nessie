@@ -36,14 +36,14 @@ class MainActivity : ComponentActivity() {
         request = read(intent)
     }
 
-    /** The clock and the system buttons follow the gallery's own theme, not the system's. */
+    /** The top bar stays navy in both themes. The bottom surface follows the gallery. */
     private fun tintSystemBars(dark: Boolean) {
         val style = if (dark) {
             SystemBarStyle.dark(Color.TRANSPARENT)
         } else {
             SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         }
-        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT), navigationBarStyle = style)
     }
 
     private fun read(intent: Intent): Request {

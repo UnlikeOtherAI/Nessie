@@ -16,6 +16,15 @@ export function returningMenu(address: string) {
   return root === 'dev' ? 'dev' : ['comms', 'calendar', 'mail'].includes(root ?? '') ? 'comms' : undefined
 }
 
+/** The Channels menu emits action IDs, while Clients emits addresses. Both
+ * go through the same native route and fresh section permission checks. */
+export function returningCreation(action: string) {
+  if (action === 'message') return '/channels/new'
+  if (action === 'channel' || action === 'project' || action === 'ticket') return '/compose/' + action
+  const project = /^channel:([a-zA-Z0-9_-]+)$/.exec(action)?.[1]
+  return project ? '/compose/channel?projectId=' + project : undefined
+}
+
 export function returningSection(address: string, tablet: boolean) {
   if (address === '/comms' || address === '/dev') return returningMenu(address)
   if (!isComposePage(address, tablet)) return undefined

@@ -22,7 +22,11 @@ web presentation keep their existing presenter.
    Check the user, organisation and team against the new response. Never open a cached address
    on a different team. A room selection waits for live directory membership. A push takes
    priority. A session without a cookie goes through Admin. Sign-out clears the marker and slot.
-   If the menu cannot mount within four seconds the shell starts the document.
+   The four-second menu fallback pauses during cookie rotation. Delay both the
+   menu and the refresh and check that the document never overlaps rotation.
+   On a returning launch, use the Channels menu to start a channel, message,
+   project and ticket. Also try Add contacts from Clients. Check that no Admin
+   document starts, and that dismissing a sheet restores the same list and filter.
 4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
    occludes the web screen. Check the same steps in dark mode and with large text.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
@@ -30,6 +34,16 @@ web presentation keep their existing presenter.
    The fixture below does not measure the hybrid host.
 
 ## Page checks
+
+- In a connected mailbox, select a word in the middle of a rich draft and format it.
+  Reopen the draft and check the selection, surrounding words and links. On a wide
+  tablet, open two threads in succession with the list still visible. Remove mailbox
+  access and verify the reader closes. Try Back after rotating to a narrow display.
+- Open a PDF twice, page through it, then preview a DOCX and a plain text attachment.
+  Office previews contain text and cached cell values. They omit embedded media and layout.
+  Check the byte count and separate Save and Share actions. In an approval, verify
+  that each ticket screenshot opens without cropping and that changing a formatted
+  mail draft invalidates its render acknowledgement. The draft must render before Send.
 
 - Channels → Alerts. Force the first list request to fail, retry, filter unread alerts,
   open a reminder, accept an invitation and mark all read. Check that a restricted alert

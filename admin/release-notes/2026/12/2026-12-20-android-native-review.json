@@ -2,6 +2,8 @@
   "schema": 1,
   "title": "Keep formatting intact while editing mobile email",
   "changes": [
-    "Replacing an emoji keeps the surrounding text intact. Adding and removing a heading, quote or list uses the same selection."
+    "Select text in an Android email to format it. Replacing an emoji keeps the surrounding text intact.",
+    "On a wide Android tablet, read an email beside the message list. Tap a Word, Excel or PowerPoint attachment to preview its text.",
+    "When you reopen Nessie on Android, you can start a channel or add contacts without waiting for the web app to load."
   ]
 }

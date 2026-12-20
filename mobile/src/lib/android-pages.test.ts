@@ -5,9 +5,21 @@ import { fileURLToPath } from 'node:url'
 import {
   AndroidAdmissions, androidLaunchTimeout, androidPageColumns, androidPageTab,
   isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
-  recordNativeDestination, returningMenu, returningSection, returningTab,
+  recordNativeDestination, returningCreation, returningMenu, returningSection, returningTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
+
+test('Channels creation menu actions reach the native forms before Admin starts', () => {
+  for (const action of ['project', 'ticket', 'channel', 'message', 'channel:p-1']) {
+    const path = returningCreation(action)
+    assert.ok(path)
+    assert.equal(returningSection(path, false), 'channels')
+  }
+  assert.equal(returningCreation('message'), '/channels/new')
+  assert.equal(returningCreation('channel:p-1'), '/compose/channel?projectId=p-1')
+  assert.equal(returningCreation('channel:p&team=other'), undefined)
+  assert.equal(returningCreation('team'), undefined)
+})
 
 test('a refreshed session can open a native address without assuming a different team or hosted menu', () => {
   for (const path of ['/channels', '/channels/inbox/threads', '/alerts', '/threads', '/unread-messages']) {

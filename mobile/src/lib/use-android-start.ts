@@ -4,7 +4,7 @@ import { BackHandler, Platform } from 'react-native'
 import { ANDROID_PAGE_HANDOFF_MS, isComposeSheet } from '@nessie/screen-bar'
 import type { NativeChatAction } from '../../modules/nessie-chat'
 import { ADMIN_URL } from '../app-variant'
-import { recordNativeDestination, returningSection } from './android-pages'
+import { recordNativeDestination, returningCreation, returningSection } from './android-pages'
 
 type Transport = {
   restoreLaunch(origin: string, admin: string): Promise<{ scope: string[]; rejected: boolean }>
@@ -139,7 +139,19 @@ export function useAndroidStart(input: {
     } else if (event.id === 'renew') hosted(route.address)
     else if (event.id === 'present-web') hosted(route.address, event)
     else if (!config.covered && painted === route.owner) {
-      if (event.id === 'navigate') open(event.value)
+      const creation = event.id === 'create' ? returningCreation(event.value) : undefined
+      if (creation) open(creation)
+      else if (event.id === 'navigate') {
+        if (route.address === '/channels/new') history.current.pop()
+        open(event.value)
+      } else if (event.id === 'confirm' && route.address.startsWith('/compose/clients-list?')) {
+        // A successful deletion invalidates the list the person was viewing.
+        const parent = route.parent?.address
+        const removed = new URLSearchParams(route.address.split('?')[1]).get('delete')
+        const selected = new URLSearchParams(parent?.split('?')[1]).get('list')
+        if (removed && selected === removed) history.current.pop()
+        open(removed && selected === removed ? '/comms/customers?view=people' : parent ?? '/comms/customers')
+      }
       else if (event.id === 'back' || event.id === 'close') back()
       else if (!['status-ink', 'creation-available', 'membership-changed'].includes(event.id)) {
         hosted(route.address, event)
