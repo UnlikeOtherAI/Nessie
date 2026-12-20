@@ -74,11 +74,12 @@ export const matchesRecipientQuery = (
  */
 export const selectAddressableAgents = (
   agents: AgentRecord[],
-  options: { isAdmin: boolean },
+  options: { isAdmin: boolean; viewerUserId?: string },
 ): AgentRecord[] =>
   agents.filter((agent) =>
     (agent.dmAddressable === true)
-    || (options.isAdmin && agent.systemManaged !== true))
+    || (options.isAdmin && agent.systemManaged !== true)
+    || (Boolean(options.viewerUserId) && agent.ownerUserId === options.viewerUserId && agent.systemManaged !== true))
 
 export const buildRecipientOptions = (input: {
   agents: AgentRecord[]

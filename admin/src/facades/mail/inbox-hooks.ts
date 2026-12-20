@@ -357,7 +357,7 @@ export const useMailSendAction = (actionId: string | undefined) =>
       return api.get<MailSendActionRecord>(`/api/v1/comms/mail/send-actions/${encodeURIComponent(actionId)}`)
     },
     queryKey: connectedMailKeys.sendActionById(actionId),
-    refetchInterval: (query) => (query.state.data && LIVE_SEND_STATES.has(query.state.data.state) ? 1_500 : false),
+    refetchInterval: (query) => (!query.state.data || LIVE_SEND_STATES.has(query.state.data.state) ? 1_500 : false),
     staleTime: 0,
   })
 

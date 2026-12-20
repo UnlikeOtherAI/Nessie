@@ -60,9 +60,17 @@ test('ordinary agents take organisation admin standing, matching the route', () 
   const asAdmin = selectAddressableAgents([ordinary, designer], { isAdmin: true })
   assert.deepEqual(asAdmin.map((entry) => entry.id), ['ordinary', 'designer'])
 
-  // And an ordinary member still gets only what resolves to a home DM.
+  // And an ordinary member still gets only what resolves to a home DM when they do not own the agent.
   const asMember = selectAddressableAgents([ordinary, designer], { isAdmin: false })
   assert.deepEqual(asMember.map((entry) => entry.id), ['designer'])
+
+  // A member who owns a shared agent may address it directly in 1:1 DM.
+  const ownShared = agent({ id: 'own-shared', name: 'My Helper', ownerUserId: 'member-1', visibility: 'team' })
+  const asOwnerMember = selectAddressableAgents(
+    [ordinary, ownShared, designer],
+    { isAdmin: false, viewerUserId: 'member-1' },
+  )
+  assert.deepEqual(asOwnerMember.map((entry) => entry.id), ['own-shared', 'designer'])
 })
 
 test('a member can address their own private agent, which opens its home', () => {

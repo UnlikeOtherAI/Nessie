@@ -42,12 +42,12 @@ export const useChannelConversationAddressBook = (viewerId: string | undefined, 
   )
   const usersById = useMemo(() => new Map(users.map((user) => [user.id, user])), [users])
   const agents = useMemo(
-    () => selectAddressableAgents(allAgents, { isAdmin }).map((agent) => ({
+    () => selectAddressableAgents(allAgents, { isAdmin, viewerUserId: viewerId }).map((agent) => ({
       ...agent,
       name: agentDisplayName(agent, tAgents),
       role: agentDisplayRole(agent, tAgents),
     })),
-    [allAgents, isAdmin, tAgents],
+    [allAgents, isAdmin, tAgents, viewerId],
   )
   const agentsById = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
   const mentionEntities = useMemo<MentionEntity[]>(

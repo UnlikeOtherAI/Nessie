@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { selectedTeamIdOf } from '@nessie/db'
+import { projectInTeamWhere, selectedTeamIdOf } from '@nessie/db'
 import { actorHumanAssuranceResolver } from '@nessie/runtime'
 import { ensureDefaultThread, listLiveTeamPeople } from '@nessie/team-admin'
 import { isCurrentTeamParticipant, lockParticipationChannel } from './channel-participation.js'
@@ -53,7 +53,20 @@ export const changeChannelAccess = async (prisma: PrismaClient, actorContext: Au
     if (!request?.userId) return null
     const people = await listLiveTeamPeople(prisma, { ...scope, uoaIdentity: actorContext.actionContext.uoaIdentity },
       { assuranceResolver: actorHumanAssuranceResolver(actorContext) })
-    if (!people.some(person => person.userId === request.userId)) return null
+    const requester = people.find(person => person.userId === request.userId)
+    if (!requester) return null
+    if (requester.isGuest && !await prisma.channel.count({
+      where: {
+        id: channelId,
+        project: {
+          is: {
+            channelRoot: false,
+            ...projectInTeamWhere(scope.teamId, null),
+            members: { some: { userId: requester.userId } },
+          },
+        },
+      },
+    })) return null
   }
   return prisma.$transaction(async tx => {
     const channel = await lockParticipationChannel(tx, scope, 'protected')
