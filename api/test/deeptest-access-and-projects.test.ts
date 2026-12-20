@@ -120,17 +120,21 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   }
 
   let storedCredToken: string | null = null
+  let createdBody: Record<string, unknown> | null = null
   const deepTestClient: DeepTestClient = {
     storeSourceCredential: async (_ctx, token) => {
       storedCredToken = token
       return { credential_ref: 'sc_0123456789abcdef0123456789abcdef' }
     },
-    createInvestigation: async () => ({
-      id: 'inv-1',
-      status: 'preparing',
-      source: { revision: 'deadbeef12345678', metadata: { ref: 'main' } },
-      started_at: '2026-12-20T12:00:00.000Z',
-    }),
+    createInvestigation: async (_ctx, body) => {
+      createdBody = body
+      return {
+        id: 'inv-1',
+        status: 'preparing',
+        source: { revision: 'deadbeef12345678', metadata: { ref: 'main' } },
+        started_at: '2026-12-20T12:00:00.000Z',
+      }
+    },
     startInvestigation: async () => ({
       id: 'inv-1',
       status: 'running',
@@ -360,6 +364,10 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   assert.equal(created.projectId, PROJECT_ID)
   assert.equal(created.investigationId, 'inv-1')
   assert.equal(storedCredToken, 'pat_secret_123')
+  // DeepTest2 requires a name and picks the inference profile itself.
+  assert.equal(typeof createdBody?.name, 'string')
+  assert.equal('title' in (createdBody ?? {}), false)
+  assert.equal('inference' in (createdBody ?? {}), false)
   assert.equal(state.project.isSecurityProject, true)
   assert.equal(state.project.visibility, 'protected')
   assert.equal(state.project.channelVisibility, 'protected')

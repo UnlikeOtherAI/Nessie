@@ -115,7 +115,8 @@ export type DeepTestClient = {
       pack: { kind: 'installed'; name: string } | { kind: 'topic'; requirement: string }
       source: { kind: 'git'; url: string; ref?: string; credential_ref?: string }
       mode?: 'complete' | 'bounded'
-      title?: string
+      /** DeepTest2 requires a name; the inference profile is left to its deployment default. */
+      name: string
     },
   ) => Promise<DeepTestInvestigation>
   startInvestigation: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestInvestigation>
@@ -196,8 +197,14 @@ export const createDeepTestClient = (
       request(ctx, 'GET', `/v1/findings/${encodeURIComponent(findingId)}`),
     getCoverage: (ctx, investigationId) =>
       request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}/coverage`),
-    listRequirements: (ctx, investigationId) =>
-      request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}/requirements`),
+    listRequirements: async (ctx, investigationId) => {
+      const page = await request<{ items: DeepTestRequirementRow[] }>(
+        ctx,
+        'GET',
+        `/v1/investigations/${encodeURIComponent(investigationId)}/requirements?limit=500`,
+      )
+      return Array.isArray(page?.items) ? page.items : []
+    },
     listPacks: (ctx) => request(ctx, 'GET', '/v1/packs'),
   }
 }
