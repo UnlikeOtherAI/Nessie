@@ -90,6 +90,6 @@ Use **hosted Nessie** or **self-host on your own infrastructure**. Start with on
 
 ---
 
-[Self-hosting](docs/deployment.md) · [Desktop and mobile](docs/running-the-apps/overview.md) · [Development guide](AGENTS.md) · [Architecture](docs/architecture.md)
+[Self-hosting](docs/deployment.md) · [Desktop and mobile](docs/running-the-apps/overview.md) · [Mobile UI screenshot catalogue](docs/design-system/mobile-ui/index.html) ([guide](docs/design-system/mobile-ui/README.md)) · [Development guide](AGENTS.md) · [Architecture](docs/architecture.md)
 
 Nessie is source-available under **[FSL-1.1-ALv2](LICENSE)**. See the [licensing guide](docs/licensing.md) for details.

@@ -29,6 +29,8 @@ the reviewer reads it.
   - files directly in `web/public/`
   - `web/public/media/`, the screenshots and demo videos nessie.works pages
     publish ([product docs](../../skills/product-docs/SKILL.md))
+  - `docs/design-system/mobile-ui/screenshots/`, the generated mobile design-system
+    catalogue screenshots enforced by `pnpm lint:mobile-ui`
 
   `*.png` is ignored, so a screenshot can only arrive through `git add -f`. The
   lint stops that too.
