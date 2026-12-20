@@ -15,55 +15,10 @@ internal fun ConversationPanel(
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     when (tab) {
         "files" -> ConversationMedia(session, route, false)
-        "agents" -> ConversationAgents(session, route, channel, agents, channel.optBoolean("viewerCanManage"), actions)
+        "agents" -> ConversationAgents(session, route, channel, agents, actions)
         "automations" -> ConversationAutomations(session, route, actions)
         "triggers" -> if (agent != null && access != null) ConversationTriggers(session, route, agent, actions, move, access)
         "to-dos" -> agent?.let { ConversationTodos(session, it, actions) }
-    }
-}
-
-@Composable
-internal fun ConversationAgents(
-    session: PageSession, route: ConversationRoute, channel: JSONObject, agents: List<JSONObject>,
-    canManage: Boolean, actions: PageActions,
-) {
-    val t = session.copy
-    var selected by remember(route.channel) { mutableStateOf<JSONObject?>(null) }
-    val linked = agents.filter { it.conversationServes(route.channel) }
-    var adding by remember(route.channel) { mutableStateOf(false) }
-    if (canManage) NessieButton(t("conversation.addAgent"), { adding = true })
-    linked.forEach { agent ->
-        NessieListRow(agent.conversationLabel(), subtitle = agent.text("description"),
-            accessory = NessieRowAccessory.Chevron, onClick = { selected = agent })
-    }
-    if (linked.isEmpty() && channel.rows("personalAssistantPresences").isEmpty()) {
-        NessieEmptyState(t("No agents are bound to this channel yet."))
-    }
-    NessieLink(t("Create agent"), { session.open("/admin/agents/new") })
-    channel.rows("personalAssistantPresences").forEach { presence ->
-        NessieListRow(presence.conversationLabel().ifEmpty { t("Personal Assistant") })
-    }
-    NessieSheet(t("conversation.addAgent"), adding, { adding = false }) {
-        agents.filterNot { it.conversationServes(route.channel) }.forEach { agent ->
-            NessieListRow(agent.conversationLabel(), onClick = {
-                actions.submit(agent.id, t("Try again")) {
-                    session.post("/api/v1/agents/${segment(agent.id)}/bindings",
-                        JSONObject().put("channelId", route.channel))
-                    adding = false
-                    actions.refresh()
-                }
-            })
-        }
-    }
-    selected?.let { agent ->
-        ConversationAuthor(session, route, JSONObject(), agent, agent.conversationLabel(), { selected = null },
-            if (!canManage) null else ({
-                actions.submit(agent.id, t("Try again")) {
-                    session.exchange("/api/v1/agents/${segment(agent.id)}/bindings/${segment(route.channel)}", "DELETE")
-                    selected = null
-                    actions.refresh()
-                }
-            }))
     }
 }
 
@@ -76,7 +31,7 @@ internal fun JSONObject.conversationServes(channel: String): Boolean {
 @Composable
 internal fun ConversationAuthor(
     session: PageSession, route: ConversationRoute, author: JSONObject, agent: JSONObject?,
-    name: String, close: () -> Unit, remove: (() -> Unit)? = null,
+    name: String, close: () -> Unit,
 ) {
     val t = session.copy
     val actions = rememberActions()
@@ -106,7 +61,6 @@ internal fun ConversationAuthor(
                     session.open("/channels/${segment(room.id)}")
                 }
             })
-            remove?.let { NessieListRow(t("conversation.removeAgent"), destructive = true, onClick = it) }
         } else if (author.id.isNotEmpty() && author.id != session.route.user) {
             NessieListRow(t("Message"), onClick = {
                 actions.submit(author.id, t("Try again")) {
