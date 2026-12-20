@@ -522,3 +522,20 @@ test('fingerprints normalized recipient sets and binds body format, threading an
     { attachments: [{ ...files[0]!, content: Buffer.from('b') }] },
   ]) assert.notEqual(first, canonicalMicrosoftDraftFingerprint({ ...base, ...changed }))
 })
+
+test('listMicrosoftThreads combines flaggedOnly and hasAttachments in Graph $filter', async () => {
+  const filters: Array<string | null> = []
+  const { client } = fixture(({ url }) => {
+    filters.push(url.searchParams.get('$filter'))
+    return { body: { value: [] } }
+  })
+  await listMicrosoftThreads(client, TOKEN, { flaggedOnly: true })
+  await listMicrosoftThreads(client, TOKEN, { hasAttachments: true })
+  await listMicrosoftThreads(client, TOKEN, { flaggedOnly: true, hasAttachments: true })
+  assert.equal(filters[0], "receivedDateTime ge 1601-01-01T00:00:00Z and flag/flagStatus eq 'flagged'")
+  assert.equal(filters[1], 'receivedDateTime ge 1601-01-01T00:00:00Z and hasAttachments eq true')
+  assert.equal(
+    filters[2],
+    "receivedDateTime ge 1601-01-01T00:00:00Z and flag/flagStatus eq 'flagged' and hasAttachments eq true",
+  )
+})
