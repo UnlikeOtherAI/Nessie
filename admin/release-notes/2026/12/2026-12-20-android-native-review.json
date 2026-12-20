@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Keep formatting intact while editing mobile email",
+  "changes": [
+    "Replacing an emoji keeps the surrounding text intact. Adding and removing a heading, quote or list uses the same selection."
+  ]
+}

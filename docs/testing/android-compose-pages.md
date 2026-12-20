@@ -115,6 +115,22 @@ one document. During a delayed load check that the tab title and loading indicat
 stay visible. Choose a second tab and check that it wins when the document starts.
 The Android cookie store may initialize WebViewFactory after first paint.
 The server's document count distinguishes that initialization from loading Admin.
+
+Enable `ANDROID_WORK_FIXTURE=1` and `ANDROID_WAITING_FIXTURE=1` on the same server
+for these checks. Use the synthetic account, never a customer account.
+
+- In print-studio, open the waiting card above the composer, close it and jump
+  to its original message. Answer once and confirm the prompt disappears.
+- In Alex work → Launch checklist, open the PDF, change to the second page and
+  close it. Reopen the message and inspect the PNG. Neither action should launch
+  a file chooser. Verify Save separately.
+- In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
+  the busy-only interval. Open an event and go Back without leaving Calendar.
+  Select a free interval, invite Sofia and check the invitation count.
+- In Clients → Contact forms, open Studio enquiries. The first read receipt
+  fails. Retry in place, then check the unread count. In Outbox, edit a draft
+  through a failed refresh and check that a repeated word can be formatted
+  independently of its other occurrences.
 Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
 directory request and room response. Record the visible screen separately. A response
 timestamp alone cannot establish the time at which a person could use the screen.
