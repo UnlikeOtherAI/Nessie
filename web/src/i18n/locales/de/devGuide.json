@@ -266,5 +266,10 @@
       "Unten zeigt die <strong>Prompt-Vorschau</strong> exakt die Markdown-Tabelle, die Nessie den CTO- und Entwicklungsagenten Ihres Teams übergibt."
     ],
     "rules": "Präferenzen gelten streng pro Team. Alle Teammitglieder können die Tabelle lesen; bearbeiten dürfen sie nur Teamverwalter. Vom Team verfasste Arbeitstypen, IDs und Notizen stehen in Backticks und gelten strikt als Daten, niemals als Anweisungen oder Umgehung von Freigaben."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Öffne <strong>Dev → DeepTest</strong>, um einen Beispielbericht zu lesen und die Identitätsprüfung und die Vereinbarung mit Beispieldaten auszuprobieren.",
+    "access": "Öffne danach <strong>Zugriff</strong>, um die Beispielvereinbarung und den simulierten Status deiner Identitätsprüfung zu sehen. Die Personenliste erscheint, sobald es in diesem Tab ein Sicherheitsprojekt gibt."
   }
 }

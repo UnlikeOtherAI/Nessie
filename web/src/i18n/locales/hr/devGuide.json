@@ -266,5 +266,10 @@
       "Provjerite <strong>Pregled upita</strong> na dnu kako biste vidjeli točnu Markdown tablicu koju primaju razvojni agenti tima."
     ],
     "rules": "Postavke vrijede isključivo za odabrani tim. Svaki član može čitati tablicu; uređivati je mogu samo osobe koje upravljaju timom. Tekstovi tima ograđeni su obrnutim navodnicima kao podaci i nikada ne zaobilaze dopuštenja ili odobrenja."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Otvorite <strong>Dev → DeepTest</strong> kako biste pročitali primjer izvješća i isprobali provjeru identiteta i sporazum na oglednim podacima.",
+    "access": "Zatim otvorite <strong>Pristup</strong> kako biste vidjeli primjer sporazuma i simulirani status provjere identiteta. Popis osoba prikazuje se kada se na ovoj kartici nalazi sigurnosni projekt."
   }
 }

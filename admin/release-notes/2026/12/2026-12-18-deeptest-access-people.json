@@ -2,6 +2,6 @@
   "schema": 1,
   "title": "DeepTest preview: Access lists the right projects",
   "changes": [
-    "In the DeepTest preview, Access now lists you in the security projects you actually have, including one you just created, and leaves the list out while there is no project."
+    "In the DeepTest preview, Access now lists people in the security projects in your tab, including people you add when you create a project. The list appears when you have a project."
   ]
 }

@@ -266,5 +266,10 @@
       "Shikoni <strong>Pamja e prompt-it</strong> poshtë për tabelën e saktë Markdown që u jepet agjentëve të zhvillimit të ekipit."
     ],
     "rules": "Preferencat vlejnë rreptësisht për ekipin e zgjedhur. Çdo anëtar mund ta lexojë tabelën; vetëm menaxherët e ekipit mund ta ndryshojnë. Tekstet e ekipit vendosen mes backticks si të dhëna dhe nuk anashkalojnë kurrë lejet ose miratimet."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Hap <strong>Dev → DeepTest</strong> për të lexuar një raport shembull dhe për të provuar verifikimin e identitetit dhe marrëveshjen me të dhëna shembull.",
+    "access": "Pastaj hap <strong>Qasja</strong> për të parë marrëveshjen shembull dhe gjendjen e simuluar të verifikimit të identitetit. Lista e personave shfaqet kur në këtë skedë ka një projekt sigurie."
   }
 }

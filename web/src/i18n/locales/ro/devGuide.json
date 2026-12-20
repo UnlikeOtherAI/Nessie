@@ -266,5 +266,10 @@
       "Consultă <strong>Previzualizare prompt</strong> jos pentru tabelul Markdown exact primit de agenții de dezvoltare ai echipei."
     ],
     "rules": "Preferințele sunt strict la nivel de echipă. Orice membru poate citi tabelul; doar administratorii echipei îl pot modifica. Textele scrise de echipă sunt încadrate în accente grave ca date și nu înlocuiesc niciodată permisiunile sau aprobările."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Deschide <strong>Dev → DeepTest</strong> pentru a citi un raport demonstrativ și a încerca verificarea identității și acordul cu date de exemplu.",
+    "access": "Apoi deschide <strong>Acces</strong> pentru a vedea acordul demonstrativ și starea simulată a verificării identității. Lista de persoane apare când în această filă există un proiect de securitate."
   }
 }

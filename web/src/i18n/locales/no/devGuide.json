@@ -266,5 +266,10 @@
       "Se <strong>Forhåndsvisning av prompt</strong> nederst for den eksakte Markdown-tabellen som teamets utviklingsagenter får."
     ],
     "rules": "Preferanser gjelder kun for det valgte teamet. Alle medlemmer kan lese tabellen; bare teamadministratorer kan endre den. Tekst skrevet av teamet pakkes i backticks som data og overstyrer aldri tilgangsrettigheter eller godkjenninger."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Åpne <strong>Dev → DeepTest</strong> for å lese en eksempelrapport og prøve identitetskontrollen og avtalen med eksempeldata.",
+    "access": "Åpne deretter <strong>Tilgang</strong> for å se eksempelavtalen og den simulerte statusen for identitetskontrollen. Listen over personer vises når denne fanen har et sikkerhetsprosjekt."
   }
 }

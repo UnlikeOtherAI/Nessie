@@ -266,5 +266,10 @@
       "Tinjau <strong>Pratinjau prompt</strong> di bawah untuk melihat tabel Markdown persis yang diterima agen pengembangan tim Anda."
     ],
     "rules": "Preferensi berlaku ketat per tim. Semua anggota tim dapat membaca tabel; hanya pengelola tim yang dapat mengubahnya. Teks buatan tim dibungkus backtick sebagai data, tidak pernah sebagai instruksi atau pengecualian izin dan persetujuan."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Buka <strong>Dev → DeepTest</strong> untuk membaca contoh laporan dan mencoba pemeriksaan identitas serta perjanjian dengan data contoh.",
+    "access": "Setelah itu, buka <strong>Akses</strong> untuk melihat contoh perjanjian dan status pemeriksaan identitas yang disimulasikan. Daftar orang muncul saat ada proyek keamanan di tab ini."
   }
 }

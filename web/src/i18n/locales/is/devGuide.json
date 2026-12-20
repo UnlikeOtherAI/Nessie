@@ -266,5 +266,10 @@
       "Skoðaðu <strong>Forskoðun kvaðningar</strong> neðst til að sjá nákvæmu Markdown-töfluna sem þróunarumboðsmenn teymisins fá."
     ],
     "rules": "Stillingar gilda eingöngu fyrir valið teymi. Allir teymismeðlimir geta lesið töfluna en aðeins stjórnendur teymisins geta breytt henni. Texti teymisins er afmarkaður með bakkommu sem gögn, aldrei sem skipanir eða undanþága frá heimildum."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Opnaðu <strong>Dev → DeepTest</strong> til að lesa sýniskýrslu og prófa auðkenningarferlið og samkomulagið með sýnigögnum.",
+    "access": "Opnaðu síðan <strong>Aðgang</strong> til að sjá sýnishorn samkomulagsins og hermda stöðu auðkenningarinnar. Listi yfir fólk birtist þegar öryggisverkefni er á þessum flipa."
   }
 }

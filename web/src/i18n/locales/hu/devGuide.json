@@ -266,5 +266,10 @@
       "Alul a <strong>Prompt előnézet</strong> mutatja a pontos Markdown táblázatot, amelyet a csapat fejlesztői ügynökei megkapnak."
     ],
     "rules": "A beállítások szigorúan az adott csapatra vonatkoznak. Minden csapattag olvashatja a táblázatot, de csak a csapatkezelők szerkeszthetik. A csapat által írt szövegek fordított aposztrófok között, kizárólag adatként szerepelnek, soha nem utasításként vagy jogosultság-felülírásként."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Nyisd meg a <strong>Dev → DeepTest</strong> menüpontot, ahol elolvashatsz egy mintajelentést, és mintaadatokkal kipróbálhatod a személyazonosság ellenőrzését és a megállapodást.",
+    "access": "Ezután nyisd meg a <strong>Hozzáférés</strong> lapot a mintamegállapodás és a személyazonosság-ellenőrzés szimulált állapotának megtekintéséhez. A személyek listája akkor jelenik meg, ha ezen a lapon van biztonsági projekt."
   }
 }

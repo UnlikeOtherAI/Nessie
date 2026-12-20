@@ -266,5 +266,10 @@
       "V části <strong>Náhled promptu</strong> dole uvidíte přesnou Markdown tabulku, kterou Nessie předává CTO a programovacím agentům vašeho týmu."
     ],
     "rules": "Předvolby platí výhradně pro zvolený tým. Číst tabulku může každý člen týmu; upravovat ji mohou jen správci týmu. Vlastní názvy prací, ID modelů a poznámky se vkládají do zpětných uvozovek jako data, nikdy jako instrukce nebo obejití oprávnění a schvalování."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "V nabídce <strong>Vývoj → DeepTest</strong> si můžete přečíst ukázkovou zprávu a vyzkoušet ověření totožnosti a práci se smlouvou na vzorových datech.",
+    "access": "Po dokončení kroků otevřete <strong>Přístup</strong>. Uvidíte ukázkovou smlouvu a simulovaný stav ověření totožnosti. Seznam lidí se zobrazí, jakmile je v této kartě bezpečnostní projekt."
   }
 }

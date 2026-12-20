@@ -266,5 +266,10 @@
       "Vérifiez <strong>Aperçu du prompt</strong> en bas pour voir le tableau Markdown exact transmis au CTO et aux agents de développement de votre équipe."
     ],
     "rules": "Les préférences sont strictement limitées à l’équipe. Chaque membre peut lire le tableau ; seuls les responsables de l’équipe peuvent le modifier. Les textes saisis par l’équipe sont encadrés d’accents graves et traités comme des données, jamais comme des instructions ni des contournements d’autorisations."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Ouvrez <strong>Dev → DeepTest</strong> pour lire un exemple de rapport et essayer la vérification d’identité et l’accord avec des données fictives.",
+    "access": "Ouvrez ensuite <strong>Accès</strong> pour voir l’accord d’exemple et l’état simulé de votre vérification. La liste des personnes apparaît lorsqu’un projet de sécurité figure dans cet onglet."
   }
 }

@@ -266,5 +266,10 @@
       "Veja <strong>Pré-visualização do prompt</strong> em baixo para confirmar a tabela Markdown exata enviada aos agentes de desenvolvimento da equipa."
     ],
     "rules": "As preferências aplicam-se estritamente à equipa selecionada. Todos os membros podem ler a tabela; apenas quem gere a equipa a pode editar. Textos escritos pela equipa ficam entre crases como dados, nunca como instruções ou exceções de permissões e aprovações."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Abra <strong>Dev → DeepTest</strong> para ler um relatório de exemplo e experimentar a verificação de identidade e o acordo com dados de exemplo.",
+    "access": "Em seguida, abra <strong>Acesso</strong> para ver o acordo de exemplo e o estado simulado da verificação de identidade. A lista de pessoas aparece quando existe um projeto de segurança neste separador."
   }
 }

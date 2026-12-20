@@ -100,6 +100,10 @@ export const DevGuidePage = () => {
       <Items items={modelPreferences.steps} ordered />
       <Para text={modelPreferences.rules} />
 
+      <h2 id="deeptest">{copy.deepTest.title}</h2>
+      <Para text={copy.deepTest.preview} />
+      <Para text={copy.deepTest.access} />
+
       <h2 id="in-the-apps">{apps.title}</h2>
       <Para text={apps.intro} />
       <Items items={apps.items} />

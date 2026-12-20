@@ -266,5 +266,10 @@
       "Ekibinizin geliştirme ajanlarına iletilen tam Markdown tablosunu görmek için alttaki <strong>İstem önizlemesi</strong> bölümünü inceleyin."
     ],
     "rules": "Tercihler kesinlikle seçili ekiple sınırlıdır. Tüm ekip üyeleri tabloyu okuyabilir; yalnızca ekip yöneticileri düzenleyebilir. Ekip tarafından yazılan metinler ters tırnak içinde veri olarak işlenir ve asla erişim izinlerini veya onay kapılarını geçersiz kılmaz."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Örnek raporu okumak, kimlik doğrulama ve sözleşme adımlarını örnek verilerle denemek için <strong>Dev → DeepTest</strong> bölümünü açın.",
+    "access": "Ardından örnek sözleşmeyi ve simüle edilen kimlik doğrulama durumunuzu görmek için <strong>Erişim</strong> sekmesini açın. Bu sekmede bir güvenlik projesi varsa kişi listesi görünür."
   }
 }

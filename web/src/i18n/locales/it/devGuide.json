@@ -266,5 +266,10 @@
       "Controlla <strong>Anteprima prompt</strong> in fondo per leggere la tabella Markdown esatta inviata al CTO e agli agenti di sviluppo del team."
     ],
     "rules": "Le preferenze valgono solo per il team selezionato. Ogni membro può leggere la tabella; solo chi gestisce il team può modificarla. I testi scritti dal team sono racchiusi tra apici inversi e trattati come dati, mai come istruzioni o deroghe ad autorizzazioni e approvazioni."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Apri <strong>Dev → DeepTest</strong> per leggere un rapporto di esempio e provare la verifica dell’identità e l’accordo con dati di esempio.",
+    "access": "Poi apri <strong>Accesso</strong> per vedere l’accordo di esempio e lo stato simulato della verifica. L’elenco delle persone compare quando in questa scheda c’è un progetto di sicurezza."
   }
 }

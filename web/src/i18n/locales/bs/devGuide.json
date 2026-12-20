@@ -266,5 +266,10 @@
       "Pregledajte <strong>Pregled upita</strong> na dnu da vidite tačnu Markdown tabelu koju Nessie daje razvojnim agentima tima."
     ],
     "rules": "Postavke važe isključivo za odabrani tim. Svaki član tima može čitati tabelu; mijenjati je mogu samo osobe koje upravljaju timom. Timski tekstovi se ograđuju znakovima ` i tretiraju isključivo kao podaci, nikada kao instrukcije ili izuzeci od dozvola."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Otvorite <strong>Dev → DeepTest</strong> da pročitate primjer izvještaja i isprobate provjeru identiteta i sporazum na oglednim podacima.",
+    "access": "Nakon toga otvorite <strong>Pristup</strong> da vidite primjer sporazuma i simulirani status provjere identiteta. Lista osoba prikazuje se kada u ovoj kartici postoji sigurnosni projekt."
   }
 }

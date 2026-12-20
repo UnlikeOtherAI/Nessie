@@ -98,6 +98,7 @@ export const useDeepTestPreview = () => {
     const id = `preview-${Date.now().toString(36)}`
     updateDeepTestPreview((current) => ({
       ...current,
+      invitedUserIdsByProject: { ...current.invitedUserIdsByProject, [id]: created.userIds },
       projects: [...current.projects, {
         id, name: created.name, open: { critical: 0, high: 1, low: 0, medium: 1 },
         repository: { branch: created.branch, host: created.host, label: created.repository },

@@ -266,5 +266,10 @@
       "Sprawdź <strong>Podgląd promptu</strong> na dole, aby zobaczyć dokładną tabelę Markdown przekazywaną agentom programistycznym zespołu."
     ],
     "rules": "Preferencje obowiązują wyłącznie w wybranym zespole. Każdy członek zespołu może odczytać tabelę, a edytować ją mogą wyłącznie osoby zarządzające zespołem. Teksty zespołu są ujęte w odwrócone apostrofy jako dane i nigdy nie omijają uprawnień ani zatwierdzeń."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Otwórz <strong>Dev → DeepTest</strong>, aby przeczytać przykładowy raport i wypróbować weryfikację tożsamości oraz zawarcie umowy na przykładowych danych.",
+    "access": "Następnie otwórz <strong>Dostęp</strong>, aby zobaczyć przykładową umowę i symulowany stan weryfikacji tożsamości. Lista osób pojawia się, gdy w tej karcie jest projekt bezpieczeństwa."
   }
 }

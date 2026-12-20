@@ -266,5 +266,10 @@
       "Tarkista alhaalta <strong>Kehotteen esikatselu</strong> nähdäksesi tarkan Markdown-taulukon, jonka tiimin kehitysagentit saavat."
     ],
     "rules": "Asetukset koskevat vain valittua tiimiä. Kaikki jäsenet voivat lukea taulukkoa, mutta vain tiimin ylläpitäjät voivat muokata sitä. Tiimin kirjoittamat tekstit merkitään dataksi gravismerkeillä eivätkä ne koskaan ohita käyttöoikeuksia tai hyväksyntöjä."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Avaa <strong>Dev → DeepTest</strong>, niin voit lukea esimerkkiraportin ja kokeilla henkilöllisyyden tarkistusta ja sopimusta esimerkkitiedoilla.",
+    "access": "Avaa sitten <strong>Pääsy</strong>, niin näet esimerkkisopimuksen ja henkilöllisyyden tarkistuksen simuloidun tilan. Henkilöluettelo näkyy, kun tällä välilehdellä on tietoturvaprojekti."
   }
 }

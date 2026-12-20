@@ -16,6 +16,7 @@ import type { Agreement, IdentityCheck, SecurityProject } from '../deep-test-mod
 export type DeepTestPreviewState = {
   agreement: Agreement
   identity: IdentityCheck
+  invitedUserIdsByProject?: Readonly<Record<string, readonly string[]>>
   projects: readonly SecurityProject[]
 }
 

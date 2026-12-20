@@ -266,5 +266,10 @@
       "Granska <strong>Promptförhandsgranskning</strong> längst ned för att se exakt den Markdown-tabell som teamets utvecklingsagenter får."
     ],
     "rules": "Inställningarna gäller strikt per team. Alla medlemmar kan läsa tabellen; endast teamansvariga kan ändra den. Teamets egna texter kapslas in i backticks som data och åsidosätter aldrig behörigheter eller godkännanden."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Öppna <strong>Dev → DeepTest</strong> för att läsa en exempelrapport och prova identitetskontrollen och avtalet med exempeldata.",
+    "access": "Öppna sedan <strong>Åtkomst</strong> för att se exempelavtalet och den simulerade statusen för din identitetskontroll. Personlistan visas när det finns ett säkerhetsprojekt på den här fliken."
   }
 }

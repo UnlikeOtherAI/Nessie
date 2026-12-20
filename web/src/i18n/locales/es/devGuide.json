@@ -266,5 +266,10 @@
       "Consulta <strong>Vista previa del prompt</strong> abajo para ver la tabla Markdown exacta que Nessie entrega a los agentes de desarrollo de tu equipo."
     ],
     "rules": "Las preferencias son estrictamente por equipo. Todos los miembros pueden ver la tabla; solo quienes gestionan el equipo pueden editarla. Los textos del equipo se encierran en comillas invertidas y se tratan como datos, nunca como instrucciones ni excepciones de permisos o aprobaciones."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Abre <strong>Dev → DeepTest</strong> para leer un informe de ejemplo y probar la verificación de identidad y el acuerdo con datos de muestra.",
+    "access": "Después, abre <strong>Acceso</strong> para ver el acuerdo de ejemplo y el estado simulado de tu verificación. La lista de personas aparece cuando hay un proyecto de seguridad en esta pestaña."
   }
 }

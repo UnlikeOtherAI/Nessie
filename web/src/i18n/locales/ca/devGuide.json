@@ -266,5 +266,10 @@
       "Reviseu <strong>Previsualització del prompt</strong> a baix per veure la taula Markdown exacta que reben els agents de desenvolupament de l’equip."
     ],
     "rules": "Les preferències són estrictament d’àmbit d’equip. Qualsevol membre pot llegir la taula; només qui gestiona l’equip pot editar-la. Els textos escrits per l’equip s’enmarquen amb accents oberts i es tracten com a dades, mai com a instruccions ni anul·lacions de permisos."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Obre <strong>Dev → DeepTest</strong> per llegir un informe d’exemple i provar la verificació de la identitat i l’acord amb dades de mostra.",
+    "access": "Després, obre <strong>Accés</strong> per veure l’acord d’exemple i l’estat simulat de la teva identitat. La llista de persones apareix quan hi ha un projecte de seguretat en aquesta pestanya."
   }
 }

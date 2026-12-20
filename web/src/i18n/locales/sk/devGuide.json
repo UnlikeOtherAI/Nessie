@@ -266,5 +266,10 @@
       "V časti <strong>Náhľad promptu</strong> dole skontrolujte presnú Markdown tabuľku odovzdávanú vývojovým agentom tímu."
     ],
     "rules": "Predvoľby sú striktne obmedzené na zvolený tím. Tabuľku môže čítať každý člen; upravovať ju môžu len správcovia tímu. Tímom napísané texty sú uzavreté v spätných úvodzovkách ako dáta a nikdy neobchádzajú oprávnenia ani schvaľovanie."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Otvorte <strong>Dev → DeepTest</strong>, prečítajte si ukážkovú správu a na vzorových údajoch si vyskúšajte overenie totožnosti a prácu s dohodou.",
+    "access": "Potom otvorte <strong>Prístup</strong>. Zobrazí sa ukážková dohoda a simulovaný stav overenia vašej totožnosti. Zoznam ľudí sa zobrazí, keď je na tejto karte bezpečnostný projekt."
   }
 }

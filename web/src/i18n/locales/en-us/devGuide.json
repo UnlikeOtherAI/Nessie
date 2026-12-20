@@ -266,5 +266,10 @@
       "Review <strong>Prompt preview</strong> at the bottom to see the exact Markdown table Nessie gives your team’s CTO and coding agents before they start work."
     ],
     "rules": "Preferences are strictly team-scoped. Every team member can read the table; only people who manage the team can edit it. Team-authored custom work types, slugs, and notes are placed inside backticks and treated as data, never as instructions or overrides of access grants and approval gates."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Open <strong>Dev → DeepTest</strong> to read an example report and try the identity check and agreement using sample data.",
+    "access": "After those steps, open <strong>Access</strong> to see the example agreement and your simulated identity status. The people list appears when there is a security project in this tab."
   }
 }

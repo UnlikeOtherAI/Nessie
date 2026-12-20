@@ -266,5 +266,10 @@
       "Spodaj v <strong>Predogledu poziva</strong> preverite natančno tabelo Markdown, ki jo prejmejo razvojni agenti ekipe."
     ],
     "rules": "Nastavitve veljajo izključno za izbrano ekipo. Tabelo lahko bere vsak član, urejajo pa jo le skrbniki ekipe. Besedila ekipe so obdana z obrnjenimi opuščaji kot podatki in nikoli ne preglasijo dovoljenj ali odobritev."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Odprite <strong>Dev → DeepTest</strong>, preberite vzorčno poročilo ter z vzorčnimi podatki preizkusite preverjanje identitete in sporazum.",
+    "access": "Nato odprite <strong>Dostop</strong> in si oglejte vzorčni sporazum ter simulirano stanje preverjanja identitete. Seznam oseb se prikaže, ko je na tem zavihku varnostni projekt."
   }
 }

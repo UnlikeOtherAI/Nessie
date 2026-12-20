@@ -266,5 +266,10 @@
       "Apačioje esančioje <strong>Užklausos peržiūroje</strong> matysite tikslią Markdown lentelę, kurią gauna komandos kūrimo agentai."
     ],
     "rules": "Nuostatos galioja tik pasirinktai komandai. Lentelę gali matyti visi nariai, o redaguoti — tik komandos administratoriai. Komandos įvesti tekstai apgaubiami gravisais kaip duomenys ir niekada nekeičia prieigos teisių ar patvirtinimų."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Atverkite <strong>Dev → DeepTest</strong>, kad perskaitytumėte ataskaitos pavyzdį ir išbandytumėte tapatybės patikrą bei susitarimą su pavyzdiniais duomenimis.",
+    "access": "Tada atverkite <strong>Prieiga</strong> ir peržiūrėkite susitarimo pavyzdį bei imituojamą tapatybės patikros būseną. Žmonių sąrašas rodomas, kai šiame skirtuke yra saugumo projektas."
   }
 }

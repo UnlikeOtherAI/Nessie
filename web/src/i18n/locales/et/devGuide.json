@@ -266,5 +266,10 @@
       "Kontrollige allpool <strong>Viiba eelvaadet</strong>, et näha täpset Markdown-tabelit, mille meeskonna arendusagendid saavad."
     ],
     "rules": "Eelistused kehtivad rangelt valitud meeskonnale. Kõik liikmed saavad tabelit lugeda; muuta saavad ainult meeskonna haldurid. Meeskonna kirjutatud tekstid pannakse graaviste vahele andmetena ega tühista kunagi juurdepääsulube ega kinnitusi."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Ava <strong>Dev → DeepTest</strong>, et lugeda näidisaruannet ning proovida näidisandmetega isikusamasuse kontrolli ja lepingu sõlmimist.",
+    "access": "Seejärel ava <strong>Juurdepääs</strong>, et näha näidislepingut ja oma isikusamasuse kontrolli simuleeritud olekut. Inimeste loend ilmub, kui sellel vahekaardil on turbeprojekt."
   }
 }

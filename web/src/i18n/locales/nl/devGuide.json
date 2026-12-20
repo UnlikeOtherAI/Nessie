@@ -266,5 +266,10 @@
       "Controleer onderaan <strong>Promptvoorbeeld</strong> voor de exacte Markdown-tabel die de ontwikkelagenten van je team ontvangen."
     ],
     "rules": "Voorkeuren gelden strikt per team. Elk teamlid kan de tabel lezen; alleen teambeheerders kunnen deze aanpassen. Door het team geschreven tekst wordt in backticks geplaatst als gegevens en overschrijft nooit rechten of goedkeuringen."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Open <strong>Dev → DeepTest</strong> om een voorbeeldrapport te lezen en de identiteitscontrole en overeenkomst te proberen met voorbeeldgegevens.",
+    "access": "Open daarna <strong>Toegang</strong> om de voorbeeldovereenkomst en de gesimuleerde status van je identiteitscontrole te bekijken. De lijst met personen verschijnt zodra er een beveiligingsproject op dit tabblad staat."
   }
 }

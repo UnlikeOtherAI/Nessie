@@ -266,5 +266,10 @@
       "Irrevedi <strong>Previżjoni tal-prompt</strong> fil-qiegħ biex tara t-tabella Markdown eżatta li jirċievu l-aġenti tat-tim."
     ],
     "rules": "Il-preferenzi japplikaw strettament għat-tim magħżul. Kull membru jista’ jaqra t-tabella; min jimmaniġġja t-tim biss jista’ jibdilha. Testi miktuba mit-tim jitqiegħdu bejn backticks bħala data biss u qatt ma jaqbżu permessi jew approvazzjonijiet."
+  },
+  "deepTest": {
+    "title": "DeepTest",
+    "preview": "Iftaħ <strong>Dev → DeepTest</strong> biex taqra rapport ta’ eżempju u tipprova l-verifika tal-identità u l-ftehim b’dejta ta’ eżempju.",
+    "access": "Imbagħad iftaħ <strong>Aċċess</strong> biex tara l-ftehim ta’ eżempju u l-istatus simulat tal-verifika tal-identità tiegħek. Il-lista tan-nies tidher meta jkun hemm proġett tas-sigurtà f’din it-tab."
   }
 }

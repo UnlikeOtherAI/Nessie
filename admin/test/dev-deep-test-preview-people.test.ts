@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { SecurityProject } from '../src/components/features/deep-test/deep-test-model'
-import { projects as exampleProjects, VIEWER } from '../src/components/features/deep-test/example/example-data'
+import { projects as exampleProjects, USERS, VIEWER } from '../src/components/features/deep-test/example/example-data'
 import { previewPeople } from '../src/components/features/deep-test/preview/preview-people'
 
 const verified = { at: '2026-12-18T09:00:00.000Z', name: 'Sam Reader', state: 'verified' } as const
@@ -23,6 +23,15 @@ test('a made project named like an example one brings no example colleague with 
   const twin: SecurityProject = { ...made, name: exampleNames[0]! }
   const people = previewPeople({ identity: verified, projects: [twin] }, 'Sam Reader')
   assert.deepEqual(people.map((person) => person.id), [VIEWER.id])
+})
+
+test('colleagues selected for a new project appear with their own identity status', () => {
+  const tom = USERS[3]!
+  const people = previewPeople({
+    identity: verified, invitedUserIdsByProject: { [made.id]: [tom.id] }, projects: [made],
+  }, 'Sam Reader')
+  assert.equal(people.length, 2)
+  assert.deepEqual(people[1], { id: tom.id, name: tom.displayName, projects: [made.name], state: 'invited' })
 })
 
 test('with the example projects, colleagues keep theirs and the reader is in every project', () => {
