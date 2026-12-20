@@ -148,6 +148,11 @@ export const MailBridgeActionDialog = <TVariables, TResult>({
   )
 }
 
+export const isWritableProject = (project: {
+  archivedAt?: string | null
+  viewerCanWrite?: boolean
+}): boolean => !project.archivedAt && project.viewerCanWrite !== false
+
 export const CreateTicketFromMailDialog = ({
   address,
   defaultDescription,
@@ -169,7 +174,7 @@ export const CreateTicketFromMailDialog = ({
   const projectsQuery = useProjects(open)
   const createTicket = useCreateTicketFromMail()
   const projects = useMemo(
-    () => (projectsQuery.data ?? []).filter((project) => !project.archivedAt),
+    () => (projectsQuery.data ?? []).filter(isWritableProject),
     [projectsQuery.data],
   )
   const [projectId, setProjectId] = useState('')
@@ -185,8 +190,14 @@ export const CreateTicketFromMailDialog = ({
   }, [defaultDescription, defaultTitle, hasAttachments, open])
 
   useEffect(() => {
-    if (!open || projectId || projects.length === 0) return
-    setProjectId(projects[0]!.id)
+    if (!open) return
+    if (projects.length === 0) {
+      if (projectId) setProjectId('')
+      return
+    }
+    if (!projects.some((project) => project.id === projectId)) {
+      setProjectId(projects[0]!.id)
+    }
   }, [open, projectId, projects])
 
   return (
@@ -212,7 +223,7 @@ export const CreateTicketFromMailDialog = ({
       open={open}
       pendingLabel={t('bridges.creatingTicket')}
       resetKey={`${defaultTitle}:${defaultDescription ?? ''}:${hasAttachments}`}
-      submitDisabled={!projectId || !title.trim()}
+      submitDisabled={!projectId || !title.trim() || projects.length === 0}
       submitLabel={t('bridges.createTicket')}
       title={t('bridges.createTicket')}
       toastFor={(result) => ({
@@ -222,12 +233,19 @@ export const CreateTicketFromMailDialog = ({
         title: t('bridges.ticketCreatedTitle'),
       })}
     >
-      <label className="grid gap-1 text-sm">
-        <span className="font-medium text-[color:var(--tx)]">{t('bridges.selectProject')}</span>
-        <select className="admin-input" onChange={(event) => setProjectId(event.target.value)} value={projectId}>
-          {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
-        </select>
-      </label>
+      {projectsQuery.isSuccess && projects.length === 0 ? (
+        <p className="text-sm text-[color:var(--tx3)]" role="status">
+          {t('bridges.noWritableProjects')}
+        </p>
+      ) : (
+        <label className="grid gap-1 text-sm">
+          <span className="font-medium text-[color:var(--tx)]">{t('bridges.selectProject')}</span>
+          <select className="admin-input" disabled={projects.length === 0}
+            onChange={(event) => setProjectId(event.target.value)} value={projectId}>
+            {projects.map((project) => <option key={project.id} value={project.id}>{project.name}</option>)}
+          </select>
+        </label>
+      )}
       <label className="grid gap-1 text-sm">
         <span className="font-medium text-[color:var(--tx)]">{t('bridges.ticketTitle')}</span>
         <input className="admin-input" onChange={(event) => setTitle(event.target.value)} type="text" value={title} />

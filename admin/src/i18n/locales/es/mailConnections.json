@@ -434,6 +434,7 @@
     "includeExcerpt": "Incluir extracto del correo",
     "note": "Nota (opcional)",
     "notePlaceholder": "Añade contexto para tu equipo…",
+    "noWritableProjects": "No tienes permiso de escritura en ningún proyecto activo.",
     "openChannel": "Abrir canal",
     "openFinance": "Abrir Finanzas",
     "openProject": "Abrir proyecto",

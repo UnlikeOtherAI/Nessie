@@ -116,7 +116,7 @@ export const ContactsTable = ({ actions = [], empty, label, lifecycleColumn = tr
     const label = nameOf(row)
     const team = teamName(row.kind === 'contact' ? row.teamId : row.kind === 'record' ? row.record.key.teamId : row.key.teamId)
     const folded = [lifecycle(row), row.kind === 'contact' ? row.email ?? row.phone
-      : row.kind === 'record' ? row.record.emails[0] : null].filter((value) => value && value !== DASH)
+      : row.kind === 'record' ? row.record.emails[0] ?? row.record.phones[0] : null].filter((value) => value && value !== DASH)
     return (
       <div className="flex min-w-0 items-center gap-2.5">
         <CustomerIdentityTile

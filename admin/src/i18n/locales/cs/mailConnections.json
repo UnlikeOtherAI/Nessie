@@ -434,6 +434,7 @@
     "includeExcerpt": "Zahrnout ukázku e-mailu",
     "note": "Poznámka (volitelné)",
     "notePlaceholder": "Přidejte kontext pro tým…",
+    "noWritableProjects": "Nemáte oprávnění k zápisu do žádného aktivního projektu.",
     "openChannel": "Otevřít kanál",
     "openFinance": "Otevřít Finance",
     "openProject": "Otevřít projekt",
