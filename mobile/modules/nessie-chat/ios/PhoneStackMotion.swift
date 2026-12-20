@@ -253,7 +253,7 @@ extension PhoneStackHost {
     let top = actual.last
     // A web screen the person returns to keeps its picture until the page has caught up.
     if let web = top as? WebScreenController,
-      removed.contains(where: { $0 is WebScreenController || $0 is MenuScreenController }) {
+      keeper.host !== web || removed.contains(where: { $0 is WebScreenController || $0 is MenuScreenController }) {
       if let key = web.ledgerKey { paintedRoutes.removeAll { $0 == key } }
       web.hold(until: .any)
       poppedToWeb = web

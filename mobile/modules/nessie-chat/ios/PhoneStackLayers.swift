@@ -143,7 +143,7 @@ extension PhoneStackHost {
       web.freeze(self.keeper.picture())
     }
     screen.returned = { [weak self] web in
-      guard let self, self.keeper.host === web, web.wait == nil else { return }
+      guard let self, self.keeper.host === web, web.wait == nil, self.screens.last === web else { return }
       web.reveal()
     }
     return screen
