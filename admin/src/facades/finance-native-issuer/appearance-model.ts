@@ -117,7 +117,9 @@ const opt = (value: string) => {
 export function isAppearanceUntouched(fields: IssuerAppearanceFields, registerEntry: string): boolean {
   const defaults = defaultIssuerAppearanceFields(null)
   return registerEntry.trim() === ''
-    && JSON.stringify(fields) === JSON.stringify(defaults)
+    && (Object.keys(defaults) as Array<keyof IssuerAppearanceFields>).every(
+      key => JSON.stringify(fields[key]) === JSON.stringify(defaults[key]),
+    )
 }
 
 export function buildStatutoryDisclosures(
