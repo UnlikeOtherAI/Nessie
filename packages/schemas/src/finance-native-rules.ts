@@ -116,9 +116,11 @@ export const FinanceNativeCommercialFactsSchema = z.object({
   accountingPeriodEnd: DateValue, vatPeriodEnd: DateValue.nullable(),
   retentionExtensionThrough: DateValue.nullable(), legalHold: z.boolean(),
   accountingResponsibilityReference: Id.nullable(),
-  // Optional enterprise size tier for phased national e-invoicing/e-reporting mandates (e.g. FR Sep 2026 large/ETI/VAT group vs Sep 2027 SME/micro).
+  // Optional enterprise size tier for phased national e-invoicing/e-reporting mandates
+  // (e.g. FR Sep 2026 large/ETI/VAT group vs Sep 2027 SME/micro).
   enterpriseSizeTier: z.enum(['large_or_eti', 'vat_group', 'sme_or_micro']).optional(),
-  // Optional adopted UK VAT FX conversion method (HMRC tertiary legislation prohibits switching from HMRC period rates without HMRC agreement).
+  // Optional adopted UK VAT FX conversion method (HMRC tertiary legislation prohibits
+  // switching from HMRC period rates without HMRC agreement).
   ukVatFxMethod: z.enum(['market_selling', 'hmrc_period']).optional(),
   // Explicit local-currency FX rate required when VAT is charged in a foreign currency (Art. 230 / Reg 14).
   localTaxFx: z.object({ method: z.enum(['cnb_daily', 'ecb', 'hmrc_period', 'market_selling', 'national_central_bank', 'other']),
@@ -203,7 +205,8 @@ export const FinanceNativeCorrectionRuleInputSchema = z.object({
   originalDocument: z.object({ id: Id, revision: z.number().int().positive().safe(),
     number: DocumentNumber, issueDate: DateValue }).strict(),
   correctionCase: z.enum(['agreed_price_reduction', 'increase', 'tax_error', 'bad_debt', 'void', 'other']),
-  reason: Text, eventDate: DateValue, awarenessDate: DateValue.optional(), issueDate: DateValue, vatStatusUnchanged: z.boolean(),
+  reason: Text, eventDate: DateValue, awarenessDate: DateValue.optional(), issueDate: DateValue,
+  vatStatusUnchanged: z.boolean(),
   refundOrOffsetDate: DateValue.nullable(),
   accountingPeriodEnd: DateValue, vatPeriodEnd: DateValue.nullable(),
   retentionExtensionThrough: DateValue.nullable(), legalHold: z.boolean(),

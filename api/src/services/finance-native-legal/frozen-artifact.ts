@@ -15,7 +15,8 @@ export async function requireFrozenArtifact(context: FinanceNativeTransaction, f
   documentId: string, selected: FinanceNativeLegalArtifact) {
   const { tx, ledgerId, organizationId } = context
   const artifact = await findArtifact(tx, ledgerId, documentId, selected.id)
-  if (!artifact || artifact.documentVersion !== selected.version || artifact.renderVersion !== FINANCE_NATIVE_RENDER_VERSION) {
+  if (!artifact || artifact.documentVersion !== selected.version
+    || artifact.renderVersion !== FINANCE_NATIVE_RENDER_VERSION) {
     return refuse('artifact_unavailable')
   }
   const input = FinanceNativeArtifactStoredInputSchema.parse(artifact.input)

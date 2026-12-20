@@ -208,7 +208,9 @@ export async function financeNativePdf(
   // Top accent bar for classic/executive styled templates
   if (appearance && (appearance.template === 'classic' || appearance.template === 'executive')) {
     const barHeight = appearance.template === 'executive' ? 6 : 3
-    page.drawRectangle({ x: MARGIN, y: HEIGHT - MARGIN + 4, width: CONTENT_WIDTH, height: barHeight, color: accentColor })
+    page.drawRectangle({
+      x: MARGIN, y: HEIGHT - MARGIN + 4, width: CONTENT_WIDTH, height: barHeight, color: accentColor,
+    })
     y -= barHeight + 6
   }
 
@@ -318,8 +320,12 @@ export async function financeNativePdf(
       if (y - boxH < BOTTOM) newPage()
       // Fixed high-contrast red sample watermark so light/white accent colors cannot obscure it.
       page.drawRectangle({ x: MARGIN, y: y - boxH, width: CONTENT_WIDTH, height: boxH, color: rgb(0.99, 0.93, 0.93) })
-      page.drawLine({ start: { x: MARGIN, y }, end: { x: WIDTH - MARGIN, y }, thickness: 0.75, color: rgb(0.74, 0.16, 0.16) })
-      page.drawLine({ start: { x: MARGIN, y: y - boxH }, end: { x: WIDTH - MARGIN, y: y - boxH }, thickness: 0.75, color: rgb(0.74, 0.16, 0.16) })
+      const watermarkRed = rgb(0.74, 0.16, 0.16)
+      page.drawLine({ start: { x: MARGIN, y }, end: { x: WIDTH - MARGIN, y }, thickness: 0.75, color: watermarkRed })
+      page.drawLine({
+        start: { x: MARGIN, y: y - boxH }, end: { x: WIDTH - MARGIN, y: y - boxH },
+        thickness: 0.75, color: watermarkRed,
+      })
       const textWidth = boldLayout.measure(block.text, 9)
       draw(block.text, MARGIN + Math.max(0, (CONTENT_WIDTH - textWidth) / 2), y - 14.5, 9, rgb(0.74, 0.16, 0.16), true)
       y -= boxH + 10
@@ -349,7 +355,9 @@ export async function financeNativePdf(
       if (y - needed < BOTTOM) newPage()
       paragraph(block.text, 13, 5, appearance ? accentColor : INK, Boolean(appearance))
       if (appearance?.template === 'modern') {
-        page.drawLine({ start: { x: MARGIN, y: y + 2 }, end: { x: WIDTH - MARGIN, y: y + 2 }, thickness: 1, color: accentColor })
+        page.drawLine({
+          start: { x: MARGIN, y: y + 2 }, end: { x: WIDTH - MARGIN, y: y + 2 }, thickness: 1, color: accentColor,
+        })
         y -= 4
       }
     } else if (block.kind === 'note') {

@@ -45,12 +45,17 @@ export function defaultInvoiceLocaleForCountry(countryCode: string | null | unde
   return getFinanceInvoicingJurisdiction(countryCode)?.defaultLocale ?? 'en-GB'
 }
 
-export function supportedInvoiceLocalesForCountry(countryCode: string | null | undefined): readonly FinanceInvoiceLocale[] {
+export function supportedInvoiceLocalesForCountry(
+  countryCode: string | null | undefined,
+): readonly FinanceInvoiceLocale[] {
   if (!countryCode) return ['en-GB']
   return getFinanceInvoicingJurisdiction(countryCode)?.supportedLocales ?? ['en-GB']
 }
 
-/** Return all statutory reduced rates active on the given supply/issue date (scoping dated goods-only rates such as AT 4.9% food from 2026-07-01). */
+/**
+ * Return all statutory reduced rates active on the given supply/issue date
+ * (scoping dated goods-only rates such as AT 4.9% food from 2026-07-01).
+ */
 export function activeReducedVatRatesForJurisdiction(
   spec: FinanceInvoicingJurisdictionSpec,
   effectiveDate: string,
@@ -114,7 +119,9 @@ export function buildMandatoryStatutoryStatements(input: {
   legalForm: string
   supplyContext?: 'domestic_standard' | 'domestic_reduced' | 'domestic_zero' | 'intra_eu_goods' | 'export_goods' | 'reverse_charge' | 'out_of_scope' | 'non_registered'
   disclosures?: FinanceIssuerStatutoryDisclosures | null
-  localVatSummary?: { currency: string; netAmount: string; taxAmount: string; fxRateText?: string; isCreditNote?: boolean } | null
+  localVatSummary?: {
+    currency: string; netAmount: string; taxAmount: string; fxRateText?: string; isCreditNote?: boolean
+  } | null
 }): string[] {
   const spec = FINANCE_INVOICING_JURISDICTIONS[input.countryCode]
   const statements: string[] = []

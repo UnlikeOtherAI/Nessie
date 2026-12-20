@@ -31,7 +31,8 @@ function preparation(country: 'GB' | 'CZ' = 'GB', kind: 'invoice' | 'credit' = '
     state: { target, preparationOperationId: id(32), lifecycle: 'prepared', legalSequence: '0',
       records: [], preparationRecords: [], responsibilities: { status: 'missing', transactionRecordId: null,
         accountingRecordId: null }, customerAvailability: { recordIds: [] } },
-    artifacts: [{ artifactId: id(34), documentId: id(31), documentVersion: 1, renderVersion: FINANCE_NATIVE_RENDER_VERSION, inputHash: hash,
+    artifacts: [{ artifactId: id(34), documentId: id(31), documentVersion: 1,
+      renderVersion: FINANCE_NATIVE_RENDER_VERSION, inputHash: hash,
       format: 'pdf', sha256: hash, byteLength: 2048, customerAvailability: 'not_asserted' }],
   })
   const statement = { kind: 'availability' as const, target, artifact: artifactReference(detail.artifacts[0]!),

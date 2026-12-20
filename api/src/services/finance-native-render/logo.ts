@@ -170,7 +170,8 @@ async function readBoundedStream(stream: NodeJS.ReadableStream, limit: number): 
 
 /**
  * Load and cryptographically verify a team- and entity-owned invoice logo registered in finance_invoice_logos.
- * Enforces tenant/team/entity isolation, logo-purpose binding (no ticket/chat attachment IDOR), and SHA-256 verification.
+ * Enforces tenant/team/entity isolation, logo-purpose binding (no ticket/chat attachment IDOR),
+ * and SHA-256 verification.
  */
 export async function loadVerifiedInvoiceLogoBytes(
   prisma: PrismaClient,

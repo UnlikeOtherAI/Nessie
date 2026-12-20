@@ -102,7 +102,8 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(z.object({ key: Id }).strict(), request.params, reply, 'params')
     if (!params) return reply
-    return answer(reply, async () => FinanceDraftReceiptReadbackSchema.parse(await service.receipt(actor, params.key, entityRef)))
+    return answer(reply, async () =>
+      FinanceDraftReceiptReadbackSchema.parse(await service.receipt(actor, params.key, entityRef)))
   })
   app.get(Base + '/:draftId', async (request, reply) => {
     const actor = await actorFor(request, reply)
@@ -110,7 +111,8 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     if (!actor || !parseInput(Empty, rest, reply, 'query')) return reply
     const params = parseInput(Params, request.params, reply, 'params')
     if (!params) return reply
-    return answer(reply, async () => FinanceDraftRecordSchema.parse(await service.get(actor, params.draftId, entityRef)))
+    return answer(reply, async () =>
+      FinanceDraftRecordSchema.parse(await service.get(actor, params.draftId, entityRef)))
   })
   app.put(Base + '/:draftId', async (request, reply) => {
     const actor = await actorFor(request, reply, true)
@@ -120,7 +122,8 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     const input = parseInput(FinanceDraftWriteSchema, request.body, reply)
     if (!params || !input) return reply
     if (params.draftId !== input.draftId) return sendApiError(reply, 400, 'FINANCE_DRAFT_ID_MISMATCH', 'FINANCE_DRAFT_ID_MISMATCH')
-    return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.save(actor, input, entityRef)))
+    return answer(reply, async () =>
+      FinanceDraftMutationResultSchema.parse(await service.save(actor, input, entityRef)))
   })
   app.delete(Base + '/:draftId', async (request, reply) => {
     const actor = await actorFor(request, reply, true)
@@ -130,7 +133,8 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
     const input = parseInput(FinanceDraftDeleteSchema, request.body, reply)
     if (!params || !input) return reply
     if (params.draftId !== input.draftId) return sendApiError(reply, 400, 'FINANCE_DRAFT_ID_MISMATCH', 'FINANCE_DRAFT_ID_MISMATCH')
-    return answer(reply, async () => FinanceDraftMutationResultSchema.parse(await service.delete(actor, input, entityRef)))
+    return answer(reply, async () =>
+      FinanceDraftMutationResultSchema.parse(await service.delete(actor, input, entityRef)))
   })
   app.get(Base + '/:draftId/files/:attachmentId/source', async (request, reply) => {
     const actor = await actorFor(request, reply)

@@ -64,7 +64,8 @@ async function readFinalization(tx: FinanceProposalDb, scope: Scope,
   const [facts, linked, frozen] = await Promise.all([
     loadLegalFacts(tx, ledgerId, preparation.target), loadLegalFacts(tx, ledgerId, source),
     tx.financeNativeArtifactOutput.findFirst({ where: { artifactId: artifact.id, sha256: artifact.sha256,
-      artifact: { ledgerId, documentId: row.id, documentVersion: artifact.version, renderVersion: FINANCE_NATIVE_RENDER_VERSION } },
+      artifact: { ledgerId, documentId: row.id, documentVersion: artifact.version,
+        renderVersion: FINANCE_NATIVE_RENDER_VERSION } },
     select: { attachmentId: true } }),
   ])
   const through = [...facts, ...linked]

@@ -49,7 +49,8 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
   if (!isV2) {
     if (!inVersion(value.issueDate)) fail(['issueDate'], 'date_outside_rules_version')
   } else {
-    if (value.eventDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM || value.issueDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM) {
+    if (value.eventDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM
+      || value.issueDate < FINANCE_NATIVE_RULES_V2_EFFECTIVE_FROM) {
       fail(['issueDate'], 'date_outside_rules_version')
     }
     // Enforce 2026+ national e-invoicing / e-reporting mandate at the credit note's own issue date
@@ -70,7 +71,8 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     }
   }
   if (value.eventDate < evidence.issueDate || value.issueDate < value.eventDate
-    || (value.awarenessDate !== undefined && (value.awarenessDate < value.eventDate || value.awarenessDate > value.issueDate))
+    || (value.awarenessDate !== undefined
+      && (value.awarenessDate < value.eventDate || value.awarenessDate > value.issueDate))
     || (value.refundOrOffsetDate !== null && (value.refundOrOffsetDate < value.eventDate
       || value.refundOrOffsetDate > value.issueDate))) fail(['eventDate'], 'correction_dates_invalid')
   const vat = evidence.taxTreatment === 'domestic_standard' || evidence.taxTreatment === 'reduced'
@@ -121,7 +123,8 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     if (value.issueDate > addYears(value.eventDate, 4)) fail(['issueDate'], 'correction_window_unsupported')
   } else if (isV2 && spec && isVatRelevantSupply) {
     // Enforce statutory correction event-date cutoffs only where national law caps agreed price reductions,
-    // and enforce each country's actual statutory issuance deadline (e.g. BG Art. 115 five calendar days, PT five working days).
+    // and enforce each country's actual statutory issuance deadline
+    // (e.g. BG Art. 115 five calendar days, PT five working days).
     if (spec.retention.vatCorrectionWindowYears !== undefined) {
       const maxEventDate = `${Number(evidence.supplyDate.slice(0, 4)) + spec.retention.vatCorrectionWindowYears}-12-31`
       if (value.eventDate > maxEventDate) fail(['eventDate'], 'correction_window_unsupported')
@@ -277,14 +280,20 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
       if (currency !== localCurrency && origFx) {
         const prevLocalNet = previousNet === 0n
           ? 0n
-          : minorAmount(localCurrency, convertExactLocalAmount(amountString(currency, previousNet), currency, localCurrency, origFx))
+          : minorAmount(
+            localCurrency,
+            convertExactLocalAmount(amountString(currency, previousNet), currency, localCurrency, origFx),
+          )
         const cumLocalNet = minorAmount(
           localCurrency,
           convertExactLocalAmount(amountString(currency, cumulativeNet), currency, localCurrency, origFx),
         )
         const prevLocalTax = previousTax === 0n
           ? 0n
-          : minorAmount(localCurrency, convertExactLocalAmount(amountString(currency, previousTax), currency, localCurrency, origFx))
+          : minorAmount(
+            localCurrency,
+            convertExactLocalAmount(amountString(currency, previousTax), currency, localCurrency, origFx),
+          )
         const cumLocalTax = minorAmount(
           localCurrency,
           convertExactLocalAmount(amountString(currency, cumulativeTax), currency, localCurrency, origFx),
@@ -329,7 +338,8 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
       vatStatus: origFacts.vatStatus,
       legalForm: origFacts.legalForm,
       ...(origSupplyContext ? { supplyContext: origSupplyContext } : {}),
-      disclosures: origFacts.statutoryDisclosures ?? (origFacts.czechRegisterEntry ? { registerEntry: origFacts.czechRegisterEntry } : null),
+      disclosures: origFacts.statutoryDisclosures
+        ?? (origFacts.czechRegisterEntry ? { registerEntry: origFacts.czechRegisterEntry } : null),
       localVatSummary: creditLocalVat && currency !== creditLocalVat.currency
         ? { ...creditLocalVat, fxRateText, isCreditNote: true }
         : null,
