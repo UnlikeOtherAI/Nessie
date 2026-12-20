@@ -182,4 +182,7 @@ test('a refused save names the access it needs instead of a generic error', () =
   // Other failures keep their own messages.
   const invalid = new ApiClientError('Invalid request payload', 'VALIDATION_ERROR', 400, { formErrors: ['Add a step'] })
   assert.equal(extractWorkflowSaveError(invalid, 'Could not save'), 'Add a step')
+  // A different refusal is not about authoring access and must not claim it is.
+  const revoked = new ApiClientError('Access revoked', 'UOA_ACCESS_REVOKED', 403)
+  assert.notEqual(extractWorkflowSaveError(revoked, 'Could not save'), 'Owner or admin access required')
 })
