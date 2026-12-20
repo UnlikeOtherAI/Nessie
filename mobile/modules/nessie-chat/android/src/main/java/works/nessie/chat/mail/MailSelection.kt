@@ -1,6 +1,7 @@
 package works.nessie.chat
 
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalDensity
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -14,6 +15,24 @@ private fun JSONObject.selectionId(account: AndroidMailAccount?, folder: String?
     if (segment(id).isBlank()) return null
     val source = text("folder").ifBlank { folder.takeIf { account != null }.orEmpty() }
     return MailSelectionId(target, source.ifEmpty { null }, id)
+}
+
+internal fun mailRowContext(
+    label: String, scope: String, hasAttachments: Boolean, personalLabel: String, attachmentsLabel: String,
+): List<String> = buildList {
+    if (label.isNotBlank()) {
+        add(label)
+        if (scope.isEmpty() || scope == "personal") add(personalLabel)
+    }
+    if (hasAttachments) add(attachmentsLabel)
+}
+
+internal fun mailThreadStatus(
+    count: Int, flagged: Boolean, replied: Boolean, forwarded: Boolean, replyLabel: String, forwardLabel: String,
+): List<String> = buildList {
+    if (count > 1) add("($count)")
+    if (!flagged && replied) add(replyLabel)
+    if (!flagged && forwarded) add(forwardLabel)
 }
 
 @Composable
@@ -72,16 +91,34 @@ internal fun MailThreadRows(
             NessieMenu(listOf(entries), copy("More actions")) { PageNote(copy("More actions")) }
         }
     }
+    // In a 227 dp reader column the timestamp can take the entire title line.
+    val compact = reading != null || LocalDensity.current.fontScale > 1.15f
     for ((id, row) in items) {
         val chosen = editing && id in selection
+        val ref = row.obj("accountRef")
+        val attachments = row.optBoolean("hasAttachments")
+        val context = mailRowContext(
+            ref.text("label").ifBlank { ref.text("address") }.takeIf { account == null }.orEmpty(),
+            ref.text("scope"), attachments, copy("Only you"), copy("Attachments"),
+        )
+        val date = copy.date(row.text("receivedAt"))
+        val status = mailThreadStatus(row.optInt("messageCount", 1), row.optBoolean("flagged"),
+            row.optBoolean("replied"), row.optBoolean("forwarded"), copy("Replied"), copy("Forwarded"))
+        val subtitle = (status + context + row.text("from") + row.text("snippet")).filter(String::isNotBlank).joinToString(" · ")
         NessieListRow(
             title = row.text("subject").ifEmpty { session.mail("mail.noSubject") },
-            subtitle = listOf(row.text("from"), row.text("snippet")).filter(String::isNotBlank).joinToString(" · "),
-            meta = copy.date(row.text("receivedAt")),
-            leading = if (row.optBoolean("flagged")) NessieRowLeading.Icon(NessieIconName.Star) else null,
+            subtitle = if (compact) listOf(date, subtitle).filter(String::isNotBlank).joinToString("\n") else subtitle,
+            meta = date.takeUnless { compact },
+            titleLines = if (compact) 3 else 2,
+            subtitleLines = if (compact) 5 else if (context.isEmpty()) 2 else 3,
+            leading = when {
+                row.optBoolean("flagged") -> NessieRowLeading.Icon(NessieIconName.Star)
+                attachments && !compact -> NessieRowLeading.Icon(NessieIconName.Paperclip)
+                else -> null
+            },
             accessory = when {
                 chosen -> NessieRowAccessory.Check
-                editing -> null
+                editing || reading != null -> null
                 else -> NessieRowAccessory.Chevron
             },
             isSelected = chosen || !editing && id == reading,

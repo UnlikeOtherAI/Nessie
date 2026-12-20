@@ -90,13 +90,11 @@ internal class OfficePackage(private val zip: ZipFile) {
         return stack.single().children.single()
     }
 
-    /** Relationship IDs are scoped to the owning part. Only allow sibling
-     * images, charts and drawing layers in the same package family. */
+    /** Relationship IDs are scoped to the owning part and targets stay in the same package family. */
     fun assets(part: String): Map<String, String> {
         val parent = part.substringBeforeLast('/')
         val rels = parent + "/_rels/" + part.substringAfterLast('/') + ".rels"
         val family = parent.substringBefore('/')
-        val allowed = Regex("""(?:media/[A-Za-z0-9_. -]+|(?:header|footer|charts/chart|drawings/drawing|slides/slide|worksheets/sheet)[0-9]+\.xml)""")
         return xml(rels)?.children.orEmpty().mapNotNull { rel ->
             if (rel.name != "Relationship" || rel["TargetMode"] == "External") return@mapNotNull null
             val target = rel["Target"] ?: return@mapNotNull null
@@ -107,9 +105,32 @@ internal class OfficePackage(private val zip: ZipFile) {
                 else -> return@mapNotNull null
             }
             val path = "$family/$relative"
-            if (!allowed.matches(relative) || path !in paths) return@mapNotNull null
+            if (path !in paths || !allowedTarget(family, relative, rel["Type"])) return@mapNotNull null
             (rel["Id"] ?: return@mapNotNull null) to path
         }.toMap()
+    }
+
+    private fun allowedTarget(family: String, path: String, type: String?): Boolean {
+        if (assetPath.matches(path)) return true
+        if (family != "ppt" || type == null) return false
+        val prefix = type.substringBeforeLast('/')
+        if (prefix != "http://schemas.openxmlformats.org/officeDocument/2006/relationships" &&
+            prefix != "http://purl.oclc.org/ooxml/officeDocument/relationships") return false
+        return when (type.substringAfterLast('/')) {
+            "slideLayout" -> layoutPath.matches(path)
+            "slideMaster" -> masterPath.matches(path)
+            "theme" -> themePath.matches(path)
+            else -> false
+        }
+    }
+
+    private companion object {
+        val assetPath = Regex(
+            """(?:media/[A-Za-z0-9_. -]+|(?:header|footer|charts/chart|drawings/drawing|slides/slide|worksheets/sheet)[0-9]+\.xml)""",
+        )
+        val layoutPath = Regex("""slideLayouts/slideLayout[0-9]+\.xml""")
+        val themePath = Regex("""theme/theme[0-9]+\.xml""")
+        val masterPath = Regex("""slideMasters/slideMaster[0-9]+\.xml""")
     }
 }
 

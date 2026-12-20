@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.Calendar
@@ -126,6 +127,7 @@ internal class PageActions(private val scope: CoroutineScope) {
         private set
 
     fun refresh() { version++ }
+    fun clearError() { error = null }
     fun submit(id: String, failure: String, run: suspend () -> Unit) {
         submitRecovering(id, { failure }, run)
     }
@@ -157,6 +159,16 @@ internal data class Read<T>(
 internal val Exception.accessLost: Boolean
     get() = this is PageFailure && code in setOf("HTTP_401", "HTTP_403", "HTTP_404")
 
+internal suspend fun <T> Read<T>.failedRead(
+    error: Exception, clearOnAccessLoss: Boolean, awaitRenewal: suspend (Read<T>) -> Unit,
+): Read<T> {
+    val expired = error is PageFailure && error.code == "HTTP_401"
+    val withdraw = error.accessLost && (clearOnAccessLoss || !expired)
+    val pending = if (withdraw) Read<T>(accessLost = true) else copy(loading = true, failed = false)
+    if (expired) awaitRenewal(pending)
+    return pending.copy(loading = false, failed = true)
+}
+
 internal val LocalGrantRevision = compositionLocalOf { 0 }
 
 @Composable
@@ -174,11 +186,13 @@ internal fun <T> readPageWithPolicy(
         state = try { Read(value = load(), loading = false) }
         catch (cancelled: CancellationException) { throw cancelled }
         catch (error: Exception) {
-            // A refused or removed resource can never be shown from a stale snapshot. A 401 also
-            // starts grant renewal. Sensitive readers clear immediately, editors keep their draft.
-            val withdraw = error.accessLost && (clearOnAccessLoss || (error as? PageFailure)?.code != "HTTP_401")
-            if (withdraw) Read(loading = false, failed = true, accessLost = true)
-            else state.copy(loading = false, failed = true)
+            state.failedRead(error, clearOnAccessLoss) { pending ->
+                // PageSession already asked for a fresh credential. Its new revision cancels
+                // this effect and restarts the read. Give the ten-second restore plus bridge
+                // delivery a deadline so a missing callback still leaves an actionable retry.
+                state = pending
+                delay(RENEWAL_TIMEOUT_MS)
+            }
         }
     }
     return state

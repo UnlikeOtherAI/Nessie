@@ -46,6 +46,10 @@ export function isComposePage(address: string, besideList = false): boolean {
   if (nativeClientsSectionOf(path) === 'connectedMail' && query) {
     const params = new URLSearchParams(query)
     params.delete('query')
+    const mailbox = /^\/(?:channels\/inbox\/)?mail\/(?:gmail|microsoft|mailbox)\/([^/]+)\/?$/.exec(path)
+    if (path === '/channels/inbox/all' || path === '/mail' || (mailbox && NATIVE_UUID_RE.test(mailbox[1] ?? ''))) {
+      for (const field of ['from', 'to', 'subject', 'since']) params.delete(field)
+    }
     remaining = params.toString()
   }
   if (!hasAllowedNativeQuery(path, remaining, besideList)) return false

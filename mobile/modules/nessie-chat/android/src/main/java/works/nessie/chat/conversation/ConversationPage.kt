@@ -81,8 +81,9 @@ internal fun ConversationPage(session: PageSession) {
     val room = detail.value?.optJSONObject("channel")
     // The single-room endpoint projects the access record. Principal-bound
     // assistants are projected by the channel directory, as in ChatDirectory.
-    val needsPresences = room != null && room.id == address.channel && room.text("type") != "dm" &&
-        !room.has("personalAssistantPresences")
+    val needsPresences = room != null && room.id == address.channel &&
+        !room.has("personalAssistantPresences") && room.text("systemChannelType").isEmpty() &&
+        room.text("dashboardId").isEmpty() && !restricted
     val roomDirectory = readPageWithPolicy(address.channel to needsPresences, actions.version, clearOnAccessLoss = true) {
         if (!needsPresences) JSONObject() else session.page("/api/v1/messaging/channels").rows("data")
             .firstOrNull { it.id == address.channel } ?: JSONObject()

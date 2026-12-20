@@ -13,15 +13,12 @@ internal fun ConversationInfo(
     actions: PageActions,
 ) {
     val copy = session.copy
-    val read = readPage(route.channelApi, actions.version) { session.get(route.channelApi) }
-    val detail = read.value ?: JSONObject()
-    val canManage = detail.optBoolean("canManage", channel.optBoolean("viewerCanManage"))
-    val muted = detail.optBoolean("muted", channel.optBoolean("muted"))
+    val room = channel.text("type") == "standard" && channel.text("systemChannelType").isEmpty()
+    val canManage = room && channel.optBoolean("viewerCanManage")
     val archived = channel.text("archivedAt").isNotEmpty()
-    val room = channel.text("type") != "dm"
     val startSection = if (route.addPeople || session.uri.pathSegments.contains("members")) "People"
     else session.uri.getQueryParameter("section")?.let {
-        mapOf("responses" to "conversation.decisionPolicy", "notifications" to "conversation.reminders",
+        mapOf("responses" to "conversation.decisionPolicy", "notifications" to "Notifications",
             "automations" to "Automations", "people" to "People", "agents" to "Agents", "decision-policy" to "conversation.decisionPolicy",
             "webhooks" to "Webhooks")[it]
     } ?: "General"
@@ -33,25 +30,45 @@ internal fun ConversationInfo(
     var delete by remember(route) { mutableStateOf(false) }
     var leave by remember(route) { mutableStateOf(false) }
     val patch = { field: String, value: Any ->
-        actions.submit(field, copy("Try again")) {
+        actions.submitRecovering(field, { failure ->
+            val announcementPolicy = (failure as? PageFailure)?.detail?.text("code") == "CHANNEL_ANNOUNCEMENT_POLICY"
+            val message = if (announcementPolicy) when (field) {
+                "adminOnlyPosting" -> "Remove agents, triggers and workflows from this channel before making it read-only."
+                "mandatoryAnnouncements" -> "Mandatory announcements require a public channel."
+                "visibility" -> "Disable mandatory announcements and resolve announcements awaiting confirmation before protecting this channel."
+                else -> "Try again"
+            } else "Try again"
+            copy(message)
+        }) {
             session.exchange(route.channelApi, "PATCH", JSONObject().put(field, value))
             actions.refresh()
         }
     }
-    listOf("General", "People", "Agents", "Automations", "conversation.decisionPolicy", "conversation.reminders", "Webhooks").filter {
+    val sections = listOf(
+        "General", "People", "Agents", "Notifications", "conversation.decisionPolicy",
+        "Automations", "conversation.reminders", "Webhooks",
+    ).filter {
         when (it) {
-            "Automations", "conversation.decisionPolicy" -> room
+            "Agents", "Automations", "conversation.decisionPolicy" -> room
             "conversation.reminders" -> route.thread.isNotEmpty()
             "Webhooks" -> room && canManage
             else -> true
         }
-    }.forEach { tab ->
-        NessieListRow(copy(tab), isSelected = section == tab, onClick = { section = tab })
     }
-    when (section) {
-        "People" -> ConversationPeople(session, route, canManage, actions)
+    val activeSection = section.takeIf { it in sections } ?: "General"
+    sections.forEach { tab ->
+        NessieListRow(copy(tab), isSelected = activeSection == tab, onClick = { section = tab })
+    }
+    when (activeSection) {
+        "People" -> {
+            ConversationPeople(session, route, canManage, actions)
+            if (channel.text("type") == "dm" && agents.count { it.conversationServes(route.channel) } == 1) {
+                ConversationAssistantPresences(session, route, channel, actions)
+            }
+        }
         "Automations" -> ConversationAutomations(session, route, actions)
-        "Agents" -> ConversationAgents(session, route, channel, agents, canManage, actions)
+        "Agents" -> ConversationAgents(session, route, channel, agents, actions)
+        "Notifications" -> ConversationNotifications(session, route, channel, actions)
         "conversation.reminders" -> ConversationReminders(session, route)
         "Webhooks" -> if (canManage) ConversationWebhooks(session, route)
         "conversation.decisionPolicy" -> ConversationPolicy(session, channel, agents.filter { it.conversationServes(route.channel) }, canManage, actions, patch)
@@ -69,25 +86,18 @@ internal fun ConversationInfo(
                 if (channel.text("description").isNotEmpty()) {
                     NessieListRow(copy("Description"), subtitle = channel.text("description"), subtitleLines = 8)
                 }
-                if (channel.optBoolean("viewerIsMember", true)) {
-                    NessieListRow(copy(if (muted) "Unmute" else "Mute"), onClick = {
-                        actions.submit("mute", copy("Try again")) {
-                            session.exchange("${route.channelApi}/notifications", "PATCH", JSONObject().put("muted", !muted))
+                if (room && !channel.optBoolean("viewerIsMember") && !archived) {
+                    NessieListRow(copy("conversation.joinChannel"), onClick = {
+                        actions.submit("join", copy("Try again")) {
+                            session.post("${route.channelApi}/join", JSONObject())
                             actions.refresh()
                         }
                     })
-                } else NessieListRow(copy("conversation.joinChannel"), onClick = {
-                    actions.submit("join", copy("Try again")) {
-                        session.post("${route.channelApi}/join", JSONObject())
-                        actions.refresh()
-                    }
-                })
+                }
                 if (room && canManage) {
                     NessieListRow(copy("conversation.privateChannel"), isSelected = channel.text("visibility") == "protected", onClick = {
                         patch("visibility", if (channel.text("visibility") == "protected") "public" else "protected")
                     })
-                    NessieListRow(copy("conversation.onlyAdminsCanPost"), isSelected = channel.optBoolean("adminOnlyPosting"),
-                        onClick = { patch("adminOnlyPosting", !channel.optBoolean("adminOnlyPosting")) })
                     NessieListRow(copy(if (archived) "Unarchive" else "Archive"), onClick = {
                         actions.submit("archive", copy("Try again")) {
                             session.post(route.channelApi + if (archived) "/unarchive" else "/archive", JSONObject())
@@ -102,7 +112,10 @@ internal fun ConversationInfo(
             }
         }
     }
-    NessieSheet(copy("conversation.editChannel"), editing, { editing = false },
+    if (room && activeSection == "General") {
+        ConversationAnnouncements(session, channel, actions, patch)
+    }
+    NessieSheet(copy("conversation.editChannel"), editing && canManage, { editing = false },
         confirm = NessieSheetAction(copy("Save"), enabled = name.isNotBlank(), isLoading = actions.busy != null) {
             actions.submit("details", copy("Try again")) {
                 session.exchange(route.channelApi, "PATCH", JSONObject().put("label", name.trim())
@@ -115,7 +128,7 @@ internal fun ConversationInfo(
         NessieFormField(copy("Topic")) { NessieTextField(topic, { topic = it }, copy("Topic")) }
         NessieFormField(copy("Description")) { NessieTextField(description, { description = it }, copy("Description")) }
     }
-    NessieConfirm(delete, copy("Delete channel"), copy("Delete"), copy("Cancel"), onConfirm = {
+    NessieConfirm(delete && canManage, copy("Delete channel"), copy("Delete"), copy("Cancel"), onConfirm = {
         actions.submit("delete", copy("Try again")) {
             session.exchange(route.channelApi, "DELETE")
             session.open("/channels")

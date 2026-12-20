@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 
 /** Positions are measured as fractions of the same elapsed-time window for every lane. */
 data class NessieCalendarSpan(val start: Double, val end: Double)
@@ -50,17 +51,28 @@ fun NessieCalendarGrid(
     now: Double? = null,
 ) {
     val palette = LocalNessiePalette.current
-    val marks = ticks.filter { it.position.isFinite() && it.position in 0.0..1.0 }
+    val marks = ticks.filter { it.position in 0.0..1.0 }.distinctBy { it.position }.sortedBy { it.position }
+    val closed = marks.lastOrNull()?.position == 1.0
+    fun boundary(index: Int): Float {
+        val mark = marks.getOrNull(index) ?: return 1f
+        if (!closed) return mark.position.toFloat()
+        if (index == 0) return 0f
+        return ((marks[index - 1].position + mark.position) / 2).toFloat()
+    }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(NessieSpace.s4)) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(NessieSpace.s24)) {
+        // A start label owns the interval up to the next tick. When the axis
+        // includes both ends, split the intervals between neighboring labels.
+        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = NessieSpace.s24)) {
             val plotWidth = maxWidth
-            for (mark in marks) {
-                val labelWidth = plotWidth / marks.size
-                val left = (plotWidth * mark.position.toFloat() - labelWidth / 2)
-                    .coerceIn(NessieSpace.s0, plotWidth - labelWidth)
-                NessieText(mark.label, Modifier.absoluteOffset(x = left).width(labelWidth),
-                    role = NessieTextRole.Caption, maxLines = 1,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            for ((index, mark) in marks.withIndex()) {
+                val start = boundary(index)
+                NessieText(mark.label, Modifier.absoluteOffset(x = plotWidth * start)
+                    .width(plotWidth * (boundary(index + 1) - start)).padding(horizontal = NessieSpace.s2),
+                    role = NessieTextRole.Caption, textAlign = when {
+                        mark.position == 1.0 -> TextAlign.Right
+                        !closed || index == 0 -> TextAlign.Left
+                        else -> TextAlign.Center
+                    })
             }
         }
         for (lane in lanes) {

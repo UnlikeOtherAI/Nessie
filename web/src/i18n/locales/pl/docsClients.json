@@ -246,6 +246,7 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "Na komputerze otwórz <strong>Clients</strong>, aby zobaczyć <strong>Dashboard</strong>. Na iPhonie stuknij <strong>Clients</strong> na pasku kart lub w menu <strong>More</strong>, a następnie wybierz stronę z menu. Jeśli brakuje potwierdzenia wysłania odpowiedzi na Androidzie, wróć do rozmowy i sprawdź stan doręczenia przed ponownym wysłaniem.",
+      "Na Androidzie Nessie automatycznie odnawia sesję. Jeśli pojawi się opcja ponowienia próby, dotknij jej, aby ponownie wczytać stronę. Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń.",
       "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu.",
       "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>. Twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>, a znak + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
       "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
@@ -344,6 +345,7 @@
     "title": "Napisz e-mail",
     "text": [
       "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Skrzynce odbiorczej</strong> z podłączonej skrzynki.",
+      "W poczcie na Androidzie otwórz filtry wyszukiwania, aby znaleźć wiadomości według nadawcy, odbiorcy, tematu lub daty. Możesz wpisać cały temat ze spacjami.",
       "Na Androidzie zaznacz tekst w sformatowanej wiadomości e-mail i stuknij przycisk formatowania. Stuknij załącznik, aby wyświetlić podgląd pliku PDF, obrazu lub tekstu dokumentu pakietu Office. Na tablecie z szerokim ekranem wiadomość otwiera się obok listy.",
       "W wątku e-mail otwórz menu Więcej, aby udostępnić link na kanale, zapytać agenta lub utworzyć zgłoszenie w projekcie. Odpowiedni załącznik możesz też wysłać do Finansów. Sprawdź, kto zobaczy treści skopiowane z prywatnej skrzynki."
     ],

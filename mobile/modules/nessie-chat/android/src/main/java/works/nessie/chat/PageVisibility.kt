@@ -55,7 +55,7 @@ internal fun RefreshVisiblePage(
 /** An editor inside a page owns the current user interaction until dismissal. */
 @Composable
 internal fun HoldLaunchPush(session: PageSession, editing: Boolean) {
-    if (!editing || LocalPagePalette.current["restoring"] != "true") return
+    if (!editing) return
     DisposableEffect(session.route.owner) {
         session.emit("defer-push", "true")
         onDispose { session.emit("defer-push", "false") }

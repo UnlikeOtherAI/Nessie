@@ -57,6 +57,60 @@ test('returning Account reads back manual availability and status changes', asyn
   assert.equal((await api('presence')).users[0].statusId, null)
 })
 
+test('research presents persisted refusals and retains plans for viewers', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { 'content-type': 'application/json' }
+  const base = origin + '/api/v1/integrations/products/deep-water/research-runs'
+  const products = (await (await fetch(origin + '/api/v1/integrations/products')).json()).data
+  assert.deepEqual(products[0].surfaces, [])
+  assert.equal(products[0].research.state, 'ready')
+  for (const [scenario, code] of [['budget', 'budget_exceeded'], ['identity', 'identity_required'],
+    ['readonly', undefined], ['finished', undefined]]) {
+    await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'research-' + scenario } })
+    const result = await fetch(base, { method: 'POST', headers, body: JSON.stringify({ topic: 'Paper', actionId: scenario }) })
+    const { id } = (await result.json()).data
+    const brief = (await (await fetch(base + '/' + id + '/brief')).json()).data
+    assert.equal(brief.pendingAction?.error.code, code)
+    assert.equal(brief.viewer.canEdit, Boolean(code))
+    assert.equal(brief.pillars[1], 'Proofing costs')
+    assert.equal(brief.settings.chapterDepth, 'detailed')
+  }
+})
+
+test('assistant ownership, binding and announcement permissions are independent', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const api = (path, method = 'GET', body) => fetch(origin + '/api/v1/' + path,
+    { method, headers, body: JSON.stringify(body) })
+  const role = async name => {
+    assert.equal((await fetch(origin + '/__clients-fixture', { method: 'POST',
+      headers: { 'x-clients-fixture': 'room-' + name } })).status, 200)
+  }
+  const room = async () => (await (await api('messaging/channels')).json()).data[0]
+  const first = await room()
+  const path = 'messaging/channels/' + first.id
+  const presence = path + '/personal-assistant'
+  assert.equal(first.viewerCanManage, true)
+  assert.equal(first.viewerCanManageAgents, false)
+  assert.equal((await api(presence, 'POST', {})).status, 200)
+  assert.equal((await room()).personalAssistantPresences.length, 2)
+  assert.equal((await api(presence, 'DELETE')).status, 200)
+  assert.deepEqual((await room()).personalAssistantPresences, first.personalAssistantPresences)
+  const settings = { mandatoryAnnouncements: true }
+  assert.equal((await api(path, 'PATCH', settings)).status, 403)
+  await role('team')
+  assert.equal((await api(path, 'PATCH', settings)).status, 200)
+  assert.equal((await room()).mandatoryAnnouncements, true)
+  const agents = async () => (await (await api('agents?scope=all')).json()).data
+  const binding = 'agents/' + (await agents())[1].id + '/bindings'
+  assert.equal((await api(binding, 'POST', { channelId: first.id })).status, 403)
+  await role('org')
+  assert.equal((await api(binding, 'POST', { channelId: first.id })).status, 200)
+  assert.deepEqual((await agents())[1].channelIds, [first.id])
+  assert.equal((await api(binding + '/' + first.id, 'DELETE')).status, 200)
+  assert.deepEqual((await agents())[1].channelIds, [])
+})
+
 test('Android personal mail requires confirmation for disclosures and preserves the mailbox after archive', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
@@ -66,6 +120,14 @@ test('Android personal mail requires confirmation for disclosures and preserves 
   const path = list + '/thread-1'
   const message = (await read(path)).messages[0]
   assert.deepEqual(message.cc, ['studio@example.invalid'])
+  assert.equal(message.calendarInvite.location, 'Studio 3')
+  const response = { inviteUid: message.calendarInvite.uid, messageId: message.id, response: 'accept' }
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'fail-rsvp' } })
+  assert.equal((await post(path + '/calendar-rsvp', response)).status, 503)
+  const reply = await post(path + '/calendar-rsvp', response)
+  assert.equal((await reply.json()).data.conflicts[0].title, 'Paper samples')
+  assert.equal((await read(path)).messages[0].calendarInvite.status, 'accepted')
+  assert.equal((await read(list + '/thread-2')).messages[0].deliveryReport.finalRecipient, 'proofs@example.invalid')
   const [channel] = await read('/api/v1/messaging/channels')
   const [agent] = await read('/api/v1/agents')
   assert.equal(agent.channelIds[0], channel.id)
@@ -109,6 +171,13 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.equal(week.roster[1].displayName, 'Sofia Rossi')
   assert.equal(week.people[1].displayName, week.roster[1].displayName)
   assert.equal(week.people[1].events[0].title, undefined)
+  await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'lose-meeting-receipt' } })
+  const meeting = { title: 'Review paper', start: '2026-11-05T12:00:00Z', end: '2026-11-05T13:00:00Z', guests: [] }
+  assert.equal((await fetch(origin + '/api/v1/comms/calendar/meetings', {
+    method: 'POST', headers, body: JSON.stringify(meeting),
+  })).status, 502)
+  const after = await read('/api/v1/comms/calendar/team-week?from=2026-11-05&to=2026-11-06')
+  assert.equal(after.people[0].events.filter(event => event.title === meeting.title).length, 1)
   const form = (await read('/api/v1/comms/contact-forms')).forms[0]
   assert.equal(form.counts.unread, 1)
   const submissions = '/api/v1/comms/contact-forms/' + form.id + '/submissions'
@@ -259,6 +328,7 @@ test('signed-in Clients fixture serves the real shell and API on one loopback or
   assert.equal((await read('/api/v1/comms/contacts')).rows[0].record.displayName, 'Casey Morgan')
   assert.equal((await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')).people[0].userId, me.user.id)
   assert.equal((await read('/api/v1/comms/newsletter/settings')).postalAddress, 'Studio House')
+  assert.deepEqual((await read('/api/v1/comms/newsletter/forms/properties')).properties, [])
   assert.equal((await read('/api/v1/comms/outbox/lifecycle')).stages[1].label, 'Waiting for a reply')
   const mailAccounts = await read('/api/v1/comms/mail/accounts')
   assert.deepEqual(mailAccounts.map(account => account.id), Object.values(mailAccountIds))

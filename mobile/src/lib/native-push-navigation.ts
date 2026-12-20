@@ -1,5 +1,6 @@
 import { reportMobileFault } from './error-reporting'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PushInbox } from './push-inbox'
 import {
   subscribeToPushNavigation,
   takeInitialPushNavigationPath,
@@ -7,6 +8,7 @@ import {
 
 type Input = {
   cachePushPath: (path: string) => void
+  defer: boolean
 }
 
 export type NativePushNavigation = {
@@ -21,42 +23,46 @@ export type NativePushNavigation = {
  * has reached that exact path. Direct injection during a cold start is racy:
  * the router can initialise its default Personal Assistant route afterward.
  */
-export const useNativePushNavigation = ({ cachePushPath }: Input): NativePushNavigation => {
+export const useNativePushNavigation = ({ cachePushPath, defer }: Input): NativePushNavigation => {
   const [initialPushPathResolved, setInitialPushPathResolved] = useState(false)
   const [pendingPushPath, setPendingPushPath] = useState<string | null>(null)
   const initialPushPathResolvedRef = useRef(false)
-  const pendingPushPathRef = useRef<string | null>(null)
+  const [inbox] = useState(() => new PushInbox())
+
+  useLayoutEffect(() => {
+    const path = inbox.hold(defer)
+    if (path) {
+      setPendingPushPath(path)
+      cachePushPath(path)
+    }
+  }, [cachePushPath, defer, inbox])
 
   const replayPendingPushPath = useCallback((): string | null => {
-    const path = pendingPushPathRef.current
+    const path = inbox.replay()
     if (path) cachePushPath(path)
     return path
-  }, [cachePushPath])
+  }, [cachePushPath, inbox])
 
   const acknowledgePushPath = useCallback((path: string): boolean => {
-    if (pendingPushPathRef.current !== path) return false
-    pendingPushPathRef.current = null
+    if (!inbox.acknowledge(path)) return false
     setPendingPushPath(null)
     return true
-  }, [])
+  }, [inbox])
 
   useEffect(() => {
     const resolveInitialPushPath = (path: string | null): void => {
       if (initialPushPathResolvedRef.current) return
       initialPushPathResolvedRef.current = true
-      if (path) {
-        pendingPushPathRef.current = path
-        setPendingPushPath(path)
-      }
+      if (path) setPendingPushPath(inbox.receive(path))
       setInitialPushPathResolved(true)
     }
     const receivePushPath = (path: string): void => {
-      pendingPushPathRef.current = path
-      setPendingPushPath(path)
       if (!initialPushPathResolvedRef.current) {
         resolveInitialPushPath(path)
       } else {
-        cachePushPath(path)
+        const ready = inbox.receive(path)
+        setPendingPushPath(ready)
+        if (ready) cachePushPath(ready)
       }
     }
 
@@ -79,12 +85,12 @@ export const useNativePushNavigation = ({ cachePushPath }: Input): NativePushNav
       resolveInitialPushPath(null)
     }
     return () => unsubscribe?.()
-  }, [cachePushPath])
+  }, [cachePushPath, inbox])
 
   return {
     acknowledgePushPath,
     initialPushPathResolved,
-    pendingPushPath,
+    pendingPushPath: defer ? null : pendingPushPath,
     replayPendingPushPath,
   }
 }

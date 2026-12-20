@@ -246,6 +246,7 @@
     "title": "Hvar þetta er",
     "items": [
       "Opnaðu <strong>Clients</strong> í tölvunni til að sjá <strong>Dashboard</strong>. Á iPhone skaltu ýta á <strong>Clients</strong> á flipastikunni eða undir <strong>More</strong> og velja síðan síðu úr valmyndinni. Ef svar á Android hefur ekki verið staðfest skaltu opna samtalið aftur og athuga hvort svarið hafi borist áður en þú sendir það aftur.",
+      "Í Android endurnýjar Nessie innskráninguna sjálfkrafa. Ef þú sérð valkost til að reyna aftur skaltu ýta á hann til að endurhlaða síðuna. Ef þú færð ekki staðfestingu á að fundurinn hafi verið bókaður skaltu skoða dagatalið áður en þú sendir fundarboðin aftur.",
       "Opnaðu <strong>Calendars</strong> beint fyrir ofan <strong>Outbox</strong>. Hlutinn er sjálfgefinn samanbrotinn og man valið þitt í þessu tæki.",
       "Valmynd Viðskiptavina hefur <strong>Pósthólf</strong> með <strong>Allt</strong>, <strong>Mín</strong> og <strong>Úthlutað ekki</strong>, síðan eina línu fyrir hverja rás undir <strong>Reikningar</strong> og eina fyrir hvert stig undir <strong>Lífsferill</strong>. Persónulegu rásirnar þínar eru merktar <strong>Aðeins þú</strong> og hnappurinn + við hliðina á <strong>Pósthólf</strong> opnar <strong>Bæta við rás</strong>.",
       "<strong>Verkefni</strong>, efst í valmyndinni, listar eftirfylgni sem teymið þitt þarf að sinna.",
@@ -344,6 +345,7 @@
     "title": "Skrifa tölvupóst",
     "text": [
       "Notaðu <strong>Setja inn</strong> í <strong>Viðskiptavinir</strong> › <strong>Nýr póstur</strong>, í drögum að pósti í <strong>Útsendingarhólfi</strong>, í pósti sem opnast með <strong>Semja með gervigreind</strong>, eða þegar þú skrifar í <strong>Innhólfi</strong> úr tengdu pósthólfi.",
+      "Opnaðu leitarsíur í pósti á Android til að finna skeyti eftir sendanda, viðtakanda, efni eða dagsetningu. Þú getur slegið inn alla efnislínuna með bilum.",
       "Í Android skaltu velja texta í sniðnum tölvupósti og ýta á sniðhnapp. Ýttu á viðhengi til að forskoða PDF-skjal, mynd eða texta úr Office-skjali. Á spjaldtölvu með breiðum skjá opnast skeytið við hlið listans.",
       "Opnaðu Meira í tölvupóstþræði til að deila tengli á rás, spyrja fulltrúa eða stofna verkbeiðni í verkefni. Þú getur líka sent viðeigandi viðhengi til fjármáladeildar. Athugaðu hver getur séð það sem þú afritar úr einkapósthólfinu þínu."
     ],

@@ -1,0 +1,30 @@
+{
+  "en-GB": {
+    "Replied": "Replied",
+    "Forwarded": "Forwarded"
+  },
+  "en-US": {
+    "Replied": "Replied",
+    "Forwarded": "Forwarded"
+  },
+  "cs": {
+    "Replied": "Odpovězeno",
+    "Forwarded": "Přeposláno"
+  },
+  "de": {
+    "Replied": "Beantwortet",
+    "Forwarded": "Weitergeleitet"
+  },
+  "es": {
+    "Replied": "Respondido",
+    "Forwarded": "Reenviado"
+  },
+  "fr": {
+    "Replied": "Répondu",
+    "Forwarded": "Transféré"
+  },
+  "it": {
+    "Replied": "Risposta inviata",
+    "Forwarded": "Inoltrato"
+  }
+}

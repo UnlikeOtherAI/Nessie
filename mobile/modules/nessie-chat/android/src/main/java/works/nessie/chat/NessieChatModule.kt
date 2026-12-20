@@ -13,7 +13,6 @@ import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
 import okio.BufferedSink
 import org.json.JSONObject
@@ -42,6 +41,7 @@ class NessieChatModule : Module() {
     }
     private val renderer = ClientRenderer { sendEvent("onClientRender", it) }
     private val client by lazy { OkHttpClient.Builder().followRedirects(false).followSslRedirects(false).build() }
+    private val meetingClient by lazy { client.newBuilder().retryOnConnectionFailure(false).build() }
     private val streaming by lazy { client.newBuilder().dispatcher(okhttp3.Dispatcher()).readTimeout(0, TimeUnit.MILLISECONDS).build() }
     private val context get() = requireNotNull(appContext.reactContext)
 
@@ -308,9 +308,14 @@ class NessieChatModule : Module() {
             val body = when {
                 kind == "upload" -> uploadBody(options)
                 method == "GET" -> null
-                else -> (options["body"] ?: "").toRequestBody("application/json".toMediaType())
+                else -> pageJsonBody(method, target.encodedPath, options["body"].orEmpty())
             }
-            call = (if (kind == "stream") streaming else client).newCall(builder.method(method, body).build())
+            val transport = when {
+                kind == "stream" -> streaming
+                body?.isOneShot() == true -> meetingClient
+                else -> client
+            }
+            call = transport.newCall(builder.method(method, body).build())
             grant.calls[id] = call
         }
         call.enqueue(object : Callback {

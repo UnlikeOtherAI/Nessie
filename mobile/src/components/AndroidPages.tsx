@@ -98,7 +98,7 @@ export function AndroidPageLayers({
         if (event.nativeEvent.owner !== page.owner || !admissions.admits(page)) return
         if (event.nativeEvent.id === 'ready') onReady(event.nativeEvent)
         // Credential renewal and fallback belong to the admitted session even behind a sheet.
-        else if (visible || event.nativeEvent.id === 'present-web' || event.nativeEvent.id === 'renew') send(event)
+        else if (visible || ['present-web', 'renew', 'defer-push'].includes(event.nativeEvent.id)) send(event)
       }} />}
   </>
 }

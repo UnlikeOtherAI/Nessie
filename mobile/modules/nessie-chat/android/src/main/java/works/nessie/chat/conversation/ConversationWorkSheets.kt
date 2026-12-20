@@ -100,13 +100,15 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
     val path = "$researchRuns/${segment(id)}"
     val requests = remember(id) { ResearchRequests() }
     val edits = remember(id) { BriefEdits() }
+    var showSettings by remember(id) { mutableStateOf(false) }
     var reply by remember(id) { mutableStateOf("") }
+    var sent by remember(id) { mutableStateOf<ResearchSubmission?>(null) }
     var lastReply by remember(id) { mutableStateOf("") }
     var tier by remember(id) { mutableStateOf("full") }
     var publish by remember(id) { mutableStateOf(false) }
     var confirming by remember(id) { mutableStateOf(false) }
     var problem by remember(id) { mutableStateOf<String?>(null) }
-    val read = readPage(path, actions.version) {
+    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
         val result = try { session.get("$path/brief") to false }
         catch (failure: PageFailure) {
             if (failure.code != "HTTP_404") throw failure
@@ -120,22 +122,43 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
     val status = brief?.text("status").orEmpty()
     val drafting = status == "drafting" && read.value?.second == false
     val replying = brief?.obj("plannerTurn")?.text("status") == "replying"
-    val pending = brief?.optJSONObject("pendingAction") != null
-    val busy = actions.busy != null || pending || read.loading || read.failed
+    val pending = brief?.optJSONObject("pendingAction")
+    val actionError = pending?.optJSONObject("error")
+    val inFlight = researchActionInFlight(pending != null, actionError != null)
+    val busy = actions.busy != null || inFlight || sent != null || read.loading || read.failed
     val edit = drafting && viewer.optBoolean("canEdit") && !busy && !replying
-    val poll = status in setOf("starting", "running") || drafting && (replying || pending)
+    val poll = status in setOf("starting", "running") || drafting && (replying || inFlight)
     LaunchedEffect(path, poll, actions.version) {
         if (poll) { delay(3000); actions.refresh() }
+    }
+    LaunchedEffect(brief, sent, read.loading, read.failed, actions.busy) {
+        val submission = sent ?: return@LaunchedEffect
+        if (brief == null || brief === submission.previous || read.loading || read.failed ||
+            actions.busy != null || inFlight || replying) {
+            return@LaunchedEffect
+        }
+        val refused = pending?.text("actionId") == submission.id && actionError != null
+        if (!refused) {
+            val plannerFailed = submission.operation == "messages" &&
+                brief.obj("plannerTurn").text("status") == "failed"
+            if (!plannerFailed && submission.operation == "messages" && reply.trim() == lastReply) reply = ""
+            if (!plannerFailed || brief.optInt("revision", -1) != submission.previous.optInt("revision", -1)) {
+                edits.reset()
+            }
+        }
+        sent = null
     }
     fun submit(operation: String, payload: JSONObject) {
         actions.submit(operation, t("Check your connection, then try again.")) {
             problem = null
             if (operation == "messages") lastReply = payload.text("message")
             try {
-                session.post("$path/$operation", requests.identify(operation, payload))
+                val body = requests.identify(operation, payload)
+                session.post("$path/$operation", body)
                 requests.accepted()
-                if (operation == "messages" && reply.trim() == lastReply) reply = ""
-                edits.reset()
+                if (brief != null && (operation == "messages" || operation == "start")) {
+                    sent = ResearchSubmission(body.text("actionId"), operation, brief)
+                }
             } catch (failure: PageFailure) {
                 if (failure.detail?.text("code") != "DEEP_WATER_BRIEF_REVISION_CONFLICT") throw failure
                 problem = t("The brief changed just before you sent that. Check it, then try again.")
@@ -149,36 +172,69 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
     NessieSheet(brief?.conversationLabel()?.ifBlank { null } ?: t("Research"), true,
         { if (actions.busy == null) close() }, size = NessieSheetSize.Large) {
         if (read.loading && brief == null) NessieSpinner(label = t("Loading research…"))
-        if (read.failed) NessieErrorState(t("Try again"), onRetry = actions::refresh)
+        if (read.failed) {
+            val message = if (read.accessLost)
+                "This research isn’t available to you. It may belong to a conversation you can’t see."
+                else "Couldn’t load this research."
+            NessieErrorState(t(message), onRetry = actions::refresh)
+        }
         (actions.error ?: problem)?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         if (brief == null) return@NessieSheet
         val planner = brief.obj("planner").text("displayName").ifBlank { "DeepWater" }
         brief.text("topic").takeIf { it.isNotBlank() }?.let { NessieText(it) }
-        brief.rows("messages").forEach { message ->
-            val author = message.obj("author")
-            val name = when {
-                author.text("userId") == session.route.user -> t("You")
-                author.text("kind") == "planner" -> planner
-                else -> author.conversationLabel()
-            }
-            if (name.isNotEmpty()) NessieText(name, role = NessieTextRole.Label)
-            if (author.text("kind") == "planner") TranscriptText(session, message.text("content"))
-            else NessieText(message.text("content"), selectable = true)
+        ResearchStatus(t, status)
+        if (drafting) {
+            NessieSegmentedControl(t("Research"), showSettings, { showSettings = it },
+                listOf(NessieOption(false, t("Conversation")), NessieOption(true, t("Pillars & settings"))))
         }
-        if (replying) NessieSpinner(label = t("%@ is replying…", planner))
-        val turn = brief.obj("plannerTurn")
-        if (turn.text("status") == "failed") {
-            NessieErrorState(t("DeepWater’s research planner couldn’t answer."), layout = NessieStateLayout.Inline)
-            if (turn.optBoolean("retryable") && drafting && viewer.optBoolean("canEdit")) {
-                if (lastReply.isBlank()) NessieText(t("Write your reply again below to send it."))
-                else NessieButton(t("Send again"), {
-                    submit("messages", edits.body(brief, true).put("message", lastReply))
-                }, enabled = edit && edits.problem(brief) == null)
+        val cancelError = brief.optJSONObject("cancelFailure")
+        if (cancelError != null || pending?.text("kind") == "cancel" && actionError != null) {
+            val code = cancelError?.text("code") ?: actionError?.text("code").orEmpty()
+            NessieErrorState(t(researchCancelErrorKey(code)), layout = NessieStateLayout.Inline)
+        } else if (actionError != null) {
+            NessieErrorState(t(researchActionErrorKey(actionError.text("code"))), layout = NessieStateLayout.Inline)
+        }
+        if (drafting && !showSettings) {
+            brief.rows("messages").forEach { message ->
+                val author = message.obj("author")
+                val name = when {
+                    author.text("userId") == session.route.user -> t("You")
+                    author.text("kind") == "planner" -> planner
+                    else -> author.conversationLabel()
+                }
+                if (name.isNotEmpty()) NessieText(name, role = NessieTextRole.Label)
+                if (author.text("kind") == "planner") TranscriptText(session, message.text("content"))
+                else NessieText(message.text("content"), selectable = true)
             }
+            if (replying) NessieSpinner(label = t("%@ is replying…", planner))
+            val turn = brief.obj("plannerTurn")
+            if (turn.text("status") == "failed") {
+                NessieErrorState(t("DeepWater’s research planner couldn’t answer."), layout = NessieStateLayout.Inline)
+                if (turn.optBoolean("retryable") && drafting && viewer.optBoolean("canEdit")) {
+                    val resend = lastReply.ifBlank {
+                        brief.text("topic").takeUnless {
+                            brief.rows("messages").any { it.obj("author").text("kind") in setOf("person", "agent") }
+                        }.orEmpty()
+                    }
+                    if (resend.isBlank()) NessieText(t("Write your reply again below to send it."))
+                    else NessieButton(t("Send again"), {
+                        submit("messages", edits.body(brief, true).put("message", resend))
+                    }, enabled = edit && edits.problem(brief) == null)
+                }
+            }
+        }
+        if (!drafting) ResearchRunOutcome(t, brief, read.value?.second == true)
+        val savedBrief = remember(id) { BriefEdits() }
+        val displayedEdits = if (drafting && viewer.optBoolean("canEdit")) edits else savedBrief
+        if (if (drafting) showSettings else brief.researchStrings("pillars").isNotEmpty()) {
+            ResearchChapters(t, brief, displayedEdits, edit && !brief.isNull("revision"))
+        }
+        if ((!drafting || showSettings) && brief.optJSONObject("settings") != null) {
+            ResearchSettings(t, brief, displayedEdits, edit && !brief.isNull("revision"))
         }
         if (drafting) {
             val questions = brief.rows("openQuestions")
-            if (questions.isNotEmpty()) NessieSection(title = t("Questions from the planner")) {
+            if (!showSettings && questions.isNotEmpty()) NessieSection(title = t("Questions from the planner")) {
                 questions.forEach { question ->
                     NessieListRow(question.text("question"), subtitle = question.text("why"), titleLines = 6, subtitleLines = 6)
                     if (edit) question.researchStrings("suggestedAnswers").forEach { text ->
@@ -188,12 +244,8 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
                     }
                 }
             }
-            if (viewer.optBoolean("canEdit") && !brief.isNull("revision")) {
-                ResearchChapters(t, brief, edits, edit)
-                ResearchSettings(t, brief, edits, edit)
-            }
             val analysis = brief.obj("analysis")
-            if (analysis.length() > 0) {
+            if (showSettings && analysis.length() > 0) {
                 var expanded by remember { mutableStateOf(false) }
                 NessieDisclosure(t("The planner’s assessment"), expanded, { expanded = it }) {
                     listOf("approach", "dataFreshness", "estimatedReliability").forEach { field ->
@@ -202,7 +254,7 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
                     (analysis.researchStrings("sourceTypes") + analysis.researchStrings("caveats")).forEach { NessieText(it) }
                 }
             }
-            if (viewer.optBoolean("canEdit")) {
+            if (!showSettings && viewer.optBoolean("canEdit")) {
                 fun send(content: String) = submit("messages", edits.body(brief, true).put("message", content))
                 NessieFormField(t("Reply to %@", planner)) {
                     NessieTextArea(reply, { reply = it }, t("Answer the questions, or say what to change."), enabled = edit)
@@ -214,7 +266,14 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
                 NessieButton(t("Send"), { send(reply.trim()) }, enabled = canSend && reply.trim().length in 1..20000)
                 NessieButton(t("Suggest a different approach"), { send(t("Suggest a different approach")) }, enabled = canSend)
             }
-            if (viewer.optBoolean("canStart") && !brief.isNull("revision")) {
+            if (viewer.optBoolean("canStart")) {
+                val blocked = when {
+                    replying -> t("You can start once %@ has replied.", planner)
+                    brief.isNull("revision") -> t("You can start once %@ has answered.", planner)
+                    edits.cleaned(brief).isEmpty() -> t("Add at least one pillar before you start the research.")
+                    else -> edits.problem(brief)?.let { t(it) }
+                }
+                blocked?.let { NessieText(it) }
                 val personal = brief.obj("origin").text("kind") == "person"
                 if (!busy) {
                     NessieChoiceRow(t("Full report"), tier == "full", { tier = "full" })
@@ -225,16 +284,17 @@ private fun ConversationResearchBrief(session: PageSession, id: String, close: (
                     val payload = edits.body(brief, false).put("outputTier", tier).put("revision", brief.getInt("revision"))
                     if (personal) payload.put("public", publish)
                     submit("start", payload)
-                }, enabled = !busy && !replying && edits.cleaned(brief).isNotEmpty() && edits.problem(brief) == null)
+                }, enabled = !busy && blocked == null)
             }
         }
-        brief.obj("progress").text("message").takeIf { it.isNotBlank() }?.let { NessieText(it) }
         if (viewer.optBoolean("canCancel") && status !in setOf("completed", "cancelled", "failed")) {
+            val canCancel = actions.busy == null && !read.loading && !read.failed &&
+                !(inFlight && pending?.text("kind") == "cancel")
             NessieButton(t(if (drafting) "Discard brief" else "Cancel research"), { confirming = true },
-                enabled = !busy, destructive = true)
+                enabled = canCancel, destructive = true)
             NessieConfirm(confirming, t(if (drafting) "Discard this brief?" else "Stop this research? It can’t be resumed."),
                 t(if (drafting) "Discard" else "Stop research"), t("Keep it"),
-                { confirming = false; if (!busy) submit("cancel", JSONObject()) }, { confirming = false })
+                { confirming = false; if (canCancel) submit("cancel", JSONObject()) }, { confirming = false })
         }
         ResearchResults(session, brief, actions, actions::refresh)
     }

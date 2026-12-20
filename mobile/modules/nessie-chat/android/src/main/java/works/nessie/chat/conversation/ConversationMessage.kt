@@ -100,6 +100,15 @@ internal fun ConversationMessage(
                 TranscriptMentions(session, route, message, agents, people)
             }
             ConversationCards(session, message, route.channel, route.thread, onRefresh)
+            if (message.optBoolean("requiresConfirmation") || message.optBoolean("restrictedSources")) {
+                val root = message.text("rootMessageId").ifEmpty { message.id }
+                val parts = listOf(route.channel, route.thread, root, message.id)
+                if (parts.all { cardUuid.matches(it) }) {
+                    NessieLink(t("Open conversation"), {
+                        session.emit("present-message", parts.joinToString("/"))
+                    })
+                }
+            }
             val broadcast = message.obj("metadata").obj("replyBroadcast").text("rootMessageId")
             if (route.root.isEmpty() && broadcast.isNotEmpty()) NessieReplySummary(t("from a thread"), {
                 session.open("${route.threadPath}/replies/${segment(broadcast)}")

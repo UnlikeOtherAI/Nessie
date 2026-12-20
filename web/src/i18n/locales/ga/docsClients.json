@@ -246,6 +246,7 @@
     "title": "Cá bhfaighear é",
     "items": [
       "Ar ríomhaire, oscail <strong>Clients</strong> chun <strong>Dashboard</strong> a fheiceáil. Ar iPhone, tapáil <strong>Clients</strong> ar bharra na gcluaisíní nó faoi <strong>More</strong>, ansin roghnaigh leathanach ón roghchlár. Mura bhfuil freagra deimhnithe ar Android, oscail an comhrá arís agus seiceáil an seachadadh sula seolann tú arís é.",
+      "Ar Android, déanann Nessie do sheisiún a athnuachan go huathoibríoch. Má fheiceann tú an rogha triail eile a bhaint as, tapáil í chun an leathanach a athlódáil. Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís.",
       "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo.",
       "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>. Tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>, agus oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong>.",
       "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
@@ -344,6 +345,7 @@
     "title": "Scríobh ríomhphost",
     "text": [
       "Úsáid <strong>Cuir isteach</strong> in <strong>Clients</strong> › <strong>Ríomhphost nua</strong>, dréacht ríomhphoist sa <strong>Bosca Amach</strong>, ríomhphost a osclaítear le <strong>Dréachtaigh le AI</strong>, nó nuair a chumann tú i <strong>Bosca isteach</strong> ó bhosca poist nasctha.",
+      "Sa phost ar Android, oscail na scagairí cuardaigh chun teachtaireachtaí a aimsiú de réir seoltóra, faighteora, ábhair nó dáta. Is féidir leat an t-ábhar iomlán a chur isteach, na spásanna san áireamh.",
       "Ar Android, roghnaigh téacs i ríomhphost formáidithe agus tapáil cnaipe formáidithe. Tapáil ceangaltán chun réamhamharc a fháil ar PDF, ar íomhá nó ar théacs doiciméid Office. Ar tháibléad le scáileán leathan, osclaítear an teachtaireacht taobh leis an liosta.",
       "I snáithe ríomhphoist, oscail Tuilleadh chun nasc a roinnt i gcainéal, ceist a chur ar ghníomhaire nó ticéad tionscadail a chruthú. Is féidir leat ceangaltán oiriúnach a sheoladh chuig Airgeadas freisin. Seiceáil cé a fheicfidh an méid a chóipeálann tú ó do bhosca poist príobháideach."
     ],

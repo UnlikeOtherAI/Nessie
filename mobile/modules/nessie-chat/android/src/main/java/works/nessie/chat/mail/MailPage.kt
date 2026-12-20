@@ -71,6 +71,7 @@ internal fun MailPage(session: PageSession) {
         else -> parts.drop(3)
     }
     val account = AndroidMailAccount(tail.getOrElse(0) { "" }, tail.getOrElse(1) { "" })
+    HoldLaunchPush(session, tail.getOrNull(2) == "compose")
     val query = session.clientsQueryValues()
     val folder = query["folder"]
     val actions = rememberActions()
@@ -194,7 +195,7 @@ private fun MailList(
     val filters = listOf("all" to session.mail("mail.all"), "unread" to session.mail("mail.unread"),
         "flagged" to session.copy("Flagged"), "files" to session.copy("Files"))
     val filter = query["filter"]?.takeIf { item -> filters.any { it.first == item } } ?: "all"
-    val searchArgs = mailSearchArgs(query["query"].orEmpty(), filter)
+    val searchArgs = mailSearchArgs(query, filter)
     val path = clientsQuery((account?.endpoint ?: "$MAIL_API/inbox") + "/threads", searchArgs + mapOf(
         "folder" to folder, "cursor" to cursor, "pageSize" to "25",
     ))
@@ -229,6 +230,11 @@ private fun MailList(
     }, session.mail("mail.search"), onSubmit = {
         session.open(clientsQuery(route, query + ("query" to search.trim().ifEmpty { null })))
     })
+    MailRefinements(session, query) { values ->
+        if (values == null) search = ""
+        val base = query - mailRefinements.keys - "query"
+        session.open(clientsQuery(route, if (values == null) base else base + values + ("query" to search.trim())))
+    }
     val label = filters.first { it.first == filter }.second
     NessieMenu(listOf(filters.map { (choice, title) ->
         NessieMenuItem(title, isSelected = choice == filter) {
@@ -269,7 +275,37 @@ internal fun MailFolders(session: PageSession, account: AndroidMailAccount, acti
     }
 }
 
-private fun mailSearchArgs(query: String, filter: String): Map<String, String?> {
+private val mailRefinements = linkedMapOf(
+    "from" to "From", "to" to "To", "subject" to "Subject", "since" to "Since (YYYY-MM-DD)",
+)
+
+@Composable
+private fun MailRefinements(
+    session: PageSession, query: Map<String, String?>, apply: (Map<String, String>?) -> Unit,
+) {
+    val t = session.copy
+    var fields by remember(query) {
+        mutableStateOf(mailRefinements.keys.associateWith { query[it].orEmpty() })
+    }
+    var expanded by remember(query) { mutableStateOf(fields.values.any(String::isNotBlank)) }
+    NessieDisclosure(t("Search filters"), expanded, { expanded = it }) {
+        for ((key, title) in mailRefinements) {
+            NessieFormField(t(title)) {
+                NessieTextField(fields[key].orEmpty(), { fields = fields + (key to it) }, t(title),
+                    maxLength = if (key == "since") 40 else 200)
+            }
+        }
+        PageButton(t("Apply filters")) { apply(fields.mapValues { it.value.trim() }) }
+        PageButton(t("Clear")) {
+            fields = emptyMap()
+            expanded = false
+            apply(null)
+        }
+    }
+}
+
+internal fun mailSearchArgs(params: Map<String, String?>, filter: String): Map<String, String?> {
+    val query = params["query"].orEmpty()
     val fields = mutableMapOf<String, String?>("filter" to filter.takeUnless { it == "all" })
     val terms = mutableListOf<String>()
     for (token in query.trim().split(Regex("\\s+")).filter(String::isNotBlank)) {
@@ -283,6 +319,10 @@ private fun mailSearchArgs(query: String, filter: String): Map<String, String?> 
             token.lowercase() in setOf("has:file", "has:attachment") -> fields["filter"] = "files"
             else -> terms.add(token)
         }
+    }
+    for (key in mailRefinements.keys) {
+        val value = params[key]?.trim().orEmpty()
+        if (value.isNotEmpty()) fields[key] = value.take(if (key == "since") 40 else 200)
     }
     fields["query"] = terms.joinToString(" ").take(500)
     return fields

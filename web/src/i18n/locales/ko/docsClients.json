@@ -246,6 +246,7 @@
     "title": "찾는 곳",
     "items": [
       "컴퓨터에서 <strong>Clients</strong>를 열면 <strong>Dashboard</strong>가 표시됩니다. iPhone에서는 탭 막대 또는 <strong>More</strong>에서 <strong>Clients</strong>를 탭한 다음 메뉴에서 페이지를 선택하세요. Android에서 답장 전송이 확인되지 않으면 대화를 다시 열어 전송 상태를 확인한 후 다시 보내세요.",
+      "Android에서는 Nessie가 로그인 세션을 자동으로 갱신합니다. 다시 시도하는 옵션이 표시되면 탭하여 페이지를 다시 불러오세요. 회의가 생성되었다는 확인을 받지 못했다면 초대를 다시 보내기 전에 캘린더를 확인하세요.",
       "<strong>Outbox</strong> 바로 위에 있는 <strong>Calendars</strong>를 여세요. 이 섹션은 기본적으로 접혀 있으며 이 기기에서 선택한 상태를 기억합니다.",
       "Clients 메뉴에는 <strong>받은편지함</strong>이 있으며, 그 아래에 <strong>전체</strong>, <strong>내 것</strong>, <strong>담당자 없음</strong>이 있습니다. 그다음 <strong>계정</strong> 아래에 채널마다 한 행씩, <strong>라이프사이클</strong> 아래에 단계마다 한 행씩 있습니다. 개인 채널에는 <strong>나만</strong> 표시가 붙으며, <strong>받은편지함</strong> 옆의 +는 <strong>채널 추가</strong>를 엽니다.",
       "메뉴 맨 위의 <strong>작업</strong>에는 팀이 처리해야 할 후속 조치가 나열됩니다.",
@@ -344,6 +345,7 @@
     "title": "이메일 쓰기",
     "text": [
       "<strong>삽입</strong>은 <strong>Clients</strong> › <strong>새 이메일</strong>, <strong>아웃박스</strong>의 이메일 초안, <strong>AI로 초안 작성</strong>으로 연 이메일, 또는 연결된 메일박스의 <strong>받은편지함</strong>에서 작성할 때 사용할 수 있습니다.",
+      "Android 메일에서 검색 필터를 열면 보낸 사람, 받는 사람, 제목 또는 날짜로 메일을 찾을 수 있습니다. 제목은 공백을 포함해 전체를 입력할 수 있습니다.",
       "Android에서 서식 있는 이메일의 텍스트를 선택한 다음 서식 버튼을 탭하세요. 첨부 파일을 탭하면 PDF, 이미지 또는 Office 문서의 텍스트를 미리 볼 수 있습니다. 화면이 넓은 태블릿에서는 목록 옆에 메시지가 열립니다.",
       "이메일 대화에서 더보기를 열어 채널에 링크를 공유하거나 에이전트에게 질문하거나 프로젝트 티켓을 만드세요. 지원되는 첨부 파일은 재무팀으로 보낼 수도 있습니다. 개인 사서함에서 복사한 내용을 누가 볼 수 있는지 확인하세요."
     ],

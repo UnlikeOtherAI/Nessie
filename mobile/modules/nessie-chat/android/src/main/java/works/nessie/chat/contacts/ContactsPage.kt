@@ -77,7 +77,7 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
     val limit = session.clientsParam("limit").takeIf { it in listOf("10", "25", "50", "100") } ?: "25"
     val query = session.clientsParam("q")
     var draft by remember(query) { mutableStateOf(query) }
-    val read = readPage(session.route.owner to session.route.address, actions.version) {
+    val read = readPageWithPolicy(session.route.owner to session.route.address, actions.version, clearOnAccessLoss = true) {
         val authorities = session.get("$CLIENTS_API/crm-authorities")
         val authority = authorities.rows("authorities").firstOrNull { it.text("teamId") == session.route.team }
         val lists = session.get("$CLIENTS_API/contact-lists").rows("lists")
@@ -100,7 +100,8 @@ private fun ContactDirectory(session: PageSession, actions: PageActions) {
         }
         ContactDirectoryData(session.get(path), lists, endpoints, stages, authority)
     }
-    if (!read.accessLost) RefreshVisiblePage(session, busy = read.loading || actions.busy != null || draft != query,
+    // Revalidate the submitted query even while a different search is being typed.
+    if (!read.accessLost) RefreshVisiblePage(session, busy = read.loading || actions.busy != null,
         interval = 15_000L, refresh = actions::refresh)
     fun filter(key: String, value: String) =
         session.clientsUpdate(key to value, "page" to "", "cursor" to "", "direction" to "")

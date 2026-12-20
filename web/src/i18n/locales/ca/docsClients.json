@@ -246,6 +246,7 @@
     "title": "On trobar-ho",
     "items": [
       "A l’ordinador, obre <strong>Clients</strong> per veure el <strong>Dashboard</strong>. A l’iPhone, toca <strong>Clients</strong> a la barra de pestanyes o dins de <strong>More</strong> i tria una pàgina del menú. Si no es confirma una resposta a Android, torneu a obrir la conversa i comproveu el lliurament abans de tornar-la a enviar.",
+      "A Android, Nessie renova la sessió automàticament. Si apareix l’opció de tornar-ho a provar, toca-la per tornar a carregar la pàgina. Si no es confirma que s’hagi creat la reunió, comprova el calendari abans de tornar a enviar les invitacions.",
       "Obriu <strong>Calendars</strong> just a sobre de <strong>Outbox</strong>. La secció està plegada per defecte i recorda la vostra tria en aquest dispositiu.",
       "El menú de Clients té <strong>Safata d'entrada</strong> amb <strong>Totes</strong>, <strong>Les meves</strong> i <strong>Sense assignar</strong>, després una fila per canal sota <strong>Comptes</strong> i una per etapa sota <strong>Cicle de vida</strong>. Els teus canals personals estan marcats amb <strong>Només tu</strong>, i el + al costat de <strong>Safata d'entrada</strong> obre <strong>Afegeix un canal</strong>.",
       "<strong>Tasques</strong>, a la part superior del menú, enumera els seguiments que ha de fer el teu equip.",
@@ -344,6 +345,7 @@
     "title": "Escriure un correu",
     "text": [
       "<strong>Insereix</strong> està disponible a <strong>Clients</strong> › <strong>Correu nou</strong>, en un esborrany de correu de la <strong>Safata de sortida</strong>, en un correu obert amb <strong>Redacta amb IA</strong>, o quan redactes a <strong>Safata d’entrada</strong> des d’una safata connectada.",
+      "Al correu d’Android, obre els filtres de cerca per trobar missatges per remitent, destinatari, assumpte o data. Pots escriure tot l’assumpte, inclosos els espais.",
       "A Android, selecciona text en un correu amb format i toca un botó de format. Toca un fitxer adjunt per previsualitzar un PDF, una imatge o el text d’un document de l’Office. En una tauleta de pantalla ampla, el missatge s’obre al costat de la llista.",
       "En un fil de correu, obre «Més» per compartir un enllaç en un canal, preguntar a un agent o crear un tiquet de projecte. Si hi ha un adjunt compatible, el pots enviar a Finances. Comprova qui podrà veure el contingut que copiïs de la bústia privada."
     ],

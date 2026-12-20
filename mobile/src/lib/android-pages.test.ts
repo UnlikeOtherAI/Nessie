@@ -146,6 +146,8 @@ test('version two accepts channel, message, research and mail links without wide
   const id = '890df18a-a83f-46d6-8718-e03c7cb45702'
   const room = '/channels/' + id
   for (const path of ['/channels', '/channels/new', '/channels/inbox', '/channels/inbox/all', '/channels/inbox/compose',
+    '/channels/inbox/all?subject=Budget%20review&from=alice&to=pat&since=2026-02-01',
+    '/channels/inbox/mail/gmail/' + id + '?folder=all&subject=Budget%20review',
     '/channels/inbox/all?query=from%3Aalex', '/channels/inbox/mail/gmail/' + id + '?folder=all&query=proof',
     '/mail/compose', '/mail/gmail/' + id + '/provider-thread?folder=all',
     '/channels/inbox/mail/gmail/' + id + '/compose?compose=' + id,
@@ -156,6 +158,7 @@ test('version two accepts channel, message, research and mail links without wide
     assert.equal(isAndroidPage(path), false, path)
   }
   for (const path of [room + '?tab=unknown', room + '?message=42', room + '?agentCard=one', '/threads?research=42',
+    '/channels/inbox/all?from=alex&other=1',
     '/channels/inbox/all?query=a&other=b', '/mail/unknown/' + id + '/provider-thread',
     '/channels/inbox/mail/unknown/' + id, '/channels/inbox/mail/compose?bogus=1']) {
     assert.equal(isComposePage(path), false, path)

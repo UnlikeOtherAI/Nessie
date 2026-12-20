@@ -246,6 +246,7 @@
     "title": "Gdje ga pronaći",
     "items": [
       "Na računaru otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, pa izaberite stranicu iz menija. Ako odgovor na Androidu nije potvrđen, ponovo otvorite razgovor i provjerite isporuku prije ponovnog slanja.",
+      "Na Androidu Nessie automatski obnavlja vašu sesiju. Ako se pojavi opcija za ponovni pokušaj, dodirnite je da ponovo učitate stranicu. Ako nema potvrde da je sastanak zakazan, provjerite kalendar prije nego što ponovo pošaljete pozivnice.",
       "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je u početku skupljen i pamti vaš izbor na ovom uređaju.",
       "Meni Klijenti ima <strong>Sanduče</strong> sa <strong>Sve</strong>, <strong>Moje</strong> i <strong>Nedodijeljeno</strong>, zatim jedan red po kanalu pod <strong>Nalozi</strong> i jedan po fazi u sekciji <strong>Životni ciklus</strong>. Vaši lični kanali označeni su sa <strong>Samo vi</strong>, a znak + pored <strong>Sanduče</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, pri vrhu menija, navodi praćenja koja vaš tim treba da obavi.",
@@ -344,6 +345,7 @@
     "title": "Napišite e-mail",
     "text": [
       "Koristite <strong>Umetni</strong> u <strong>Klijenti</strong> › <strong>Novi e-mail</strong>, nacrt e-maila u <strong>Izlaznom sandučetu</strong>, e-mail otvoren sa <strong>Napiši nacrt uz AI</strong>, ili pri sastavljanju u <strong>Primljenoj pošti</strong> iz povezanog sandučeta.",
+      "U pošti na Androidu otvorite filtere pretrage da pronađete poruke po pošiljaocu, primaocu, predmetu ili datumu. Možete unijeti cijeli predmet s razmacima.",
       "Na Androidu označite tekst u formatiranoj e-poruci pa dodirnite dugme za formatiranje. Dodirnite prilog da pregledate PDF, sliku ili tekst dokumenta iz paketa Office. Na tabletu sa širokim ekranom poruka se otvara pored liste.",
       "U prepisci e-poštom otvorite „Više“ da podijelite link u kanalu, pitate agenta ili otvorite tiket u projektu. Odgovarajući prilog možete poslati u Finansije. Provjerite ko će vidjeti sadržaj koji kopirate iz privatnog sandučića."
     ],

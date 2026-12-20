@@ -34,19 +34,26 @@ export function NessieCalendarGrid(props: {
   now?: number
 }) {
   const marks = props.ticks.filter(({ position }) => position >= 0 && position <= 1)
-  const width = 1 / Math.max(marks.length, 1)
+    .sort((a, b) => a.position - b.position)
+    .filter((tick, index, all) => tick.position !== all[index - 1]?.position)
+  const closed = marks[marks.length - 1]?.position === 1
+  const boundaries = marks.map(({ position }, index) => {
+    if (!closed) return position
+    return index ? (position + (marks[index - 1]?.position ?? 0)) / 2 : 0
+  })
   return (
     <View style={styles.grid}>
       <View style={styles.header}>
-        {marks.map(({ position, label }) => {
-          const start = Math.max(0, Math.min(1 - width, position - width / 2))
+        {marks.map(({ position, label }, index) => {
+          const start = boundaries[index] ?? 0
+          const end = boundaries[index + 1] ?? 1
           return (
             <NessieText
               key={position}
               variant="caption"
-              align="center"
-              numberOfLines={1}
-              style={[styles.tick, strip({ start, end: start + width })]}
+              align={position === 1 ? 'right' : closed && index > 0 ? 'center' : 'left'}
+              style={[styles.tick, { width: `${(end - start) * 100}%`,
+                marginLeft: `${index === 0 ? start * 100 : 0}%` }]}
             >
               {label}
             </NessieText>
@@ -107,9 +114,9 @@ function CalendarLane({ lane, marks, now }: {
 
 const styles = StyleSheet.create({
   grid: { gap: space.s4 },
-  header: { height: space.s24, direction: 'ltr' },
+  header: { minHeight: space.s24, direction: 'ltr', flexDirection: 'row' },
   trackDirection: { direction: 'ltr' },
-  tick: { position: 'absolute' },
+  tick: { paddingHorizontal: space.s2 },
   band: { position: 'absolute', top: 0, bottom: 0 },
   track: { height: size.touchTarget },
   block: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },

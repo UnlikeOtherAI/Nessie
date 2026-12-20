@@ -246,6 +246,7 @@
     "title": "Waar je het vindt",
     "items": [
       "Open op de computer <strong>Clients</strong> om het <strong>Dashboard</strong> te bekijken. Tik op de iPhone op <strong>Clients</strong> in de tabbladbalk of onder <strong>More</strong> en kies een pagina uit het menu. Is een antwoord op Android nog niet bevestigd, open dan het gesprek opnieuw en controleer de bezorging voordat je het weer verstuurt.",
+      "Op Android vernieuwt Nessie automatisch je sessie. Als je de optie ziet om het opnieuw te proberen, tik je erop om de pagina opnieuw te laden. Als je geen bevestiging krijgt dat de vergadering is aangemaakt, kijk dan in je agenda voordat je de uitnodigingen opnieuw verstuurt.",
       "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong>. De sectie is standaard ingeklapt en onthoudt je keuze op dit apparaat.",
       "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>. Je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>, en de + naast <strong>Inbox</strong> opent <strong>Kanaal toevoegen</strong>.",
       "<strong>Taken</strong>, bovenaan het menu, toont de vervolgacties die je team moet doen.",
@@ -344,6 +345,7 @@
     "title": "Een e-mail schrijven",
     "text": [
       "Gebruik <strong>Invoegen</strong> in <strong>Clients</strong> › <strong>Nieuwe e-mail</strong>, een e-mailconcept in de <strong>Outbox</strong>, een e-mail die je opent met <strong>Met AI concipiëren</strong>, of wanneer je in <strong>Postvak IN</strong> opstelt vanuit een gekoppelde mailbox.",
+      "Open de zoekfilters in Mail op Android om te zoeken op afzender, ontvanger, onderwerp of datum. Je kunt het hele onderwerp inclusief spaties invoeren.",
       "Selecteer op Android tekst in een opgemaakte e-mail en tik op een opmaakknop. Tik op een bijlage voor een voorbeeld van een pdf, een afbeelding of de tekst van een Office-document. Op een tablet met een breed scherm opent het bericht naast de lijst.",
       "Open Meer in een e-mailgesprek om een link in een kanaal te delen, een agent iets te vragen of een projectticket te maken. Je kunt ook een geschikte bijlage naar Financiën sturen. Controleer wie kan zien wat je uit je privépostvak kopieert."
     ],

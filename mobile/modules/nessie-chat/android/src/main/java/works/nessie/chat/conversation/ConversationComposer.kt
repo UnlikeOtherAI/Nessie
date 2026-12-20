@@ -297,6 +297,14 @@ internal fun ConversationComposer(
                 }
                 if (draft.attempt != null && !draft.sending) {
                     NessieButton(copy("Try again"), send, enabled = actions.busy == null)
+                    val posted = draft.attempt
+                    if (posted?.optBoolean("sourcePosted") == true && posted.rows("copies").isNotEmpty()) {
+                        NessieButton(copy("Stop retrying direct messages"), {
+                            actions.submit("stop-copies", copy("Try again")) {
+                                if (posted === draft.attempt && !draft.sending) draft.settled()
+                            }
+                        }, enabled = actions.busy == null)
+                    }
                 }
             },
         )
@@ -351,12 +359,15 @@ internal fun ConversationComposer(
             if (actions.busy == null) audience = null
         }, subtitle = displayNames.joinToString().ifEmpty { null }) {
             actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+            if (pending.request.optBoolean("requiresConfirmation") ||
+                channel.optBoolean("mandatoryAnnouncements") && channel.optBoolean("viewerCanConfigureAnnouncements")
+            ) {
+                NessieText(copy("This post also notifies the team as a channel announcement."))
+            }
             val choices = buildList {
                 if (pending.canInvite) add("invite" to "Add to channel and post")
                 add("channel" to "Post in channel only")
-                if (!pending.request.optBoolean("requiresConfirmation")) {
-                    add("direct" to "Post and send a direct message")
-                }
+                add("direct" to "Post and send a direct message")
             }
             choices.forEach { (choice, label) ->
                 NessieButton(copy(label), {

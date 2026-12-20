@@ -246,6 +246,7 @@
     "title": "Sådan finder du det",
     "items": [
       "Åbn <strong>Clients</strong> på computeren for at se <strong>Dashboard</strong>. På iPhone skal du trykke på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og derefter vælge en side i menuen. Hvis et svar på Android ikke er bekræftet, skal du åbne samtalen igen og tjekke leveringen, før du sender det igen.",
+      "På Android fornyer Nessie automatisk dit login. Hvis du får mulighed for at prøve igen, skal du trykke på den for at genindlæse siden. Hvis du ikke får bekræftet, at mødet er oprettet, så tjek kalenderen, før du sender invitationerne igen.",
       "Åbn <strong>Calendars</strong> lige over <strong>Outbox</strong>. Afsnittet er som udgangspunkt foldet sammen og husker dit valg på denne enhed.",
       "Clients-menuen har <strong>Indbakke</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, derefter én række pr. kanal under <strong>Konti</strong> og én pr. trin under <strong>Livscyklus</strong>. Dine personlige kanaler er markeret med <strong>Kun dig</strong>, og + ved siden af <strong>Indbakke</strong> åbner <strong>Tilføj kanal</strong>.",
       "<strong>Opgaver</strong>, øverst i menuen, lister de opfølgninger, dit team skal lave.",
@@ -344,6 +345,7 @@
     "title": "Skriv en e-mail",
     "text": [
       "Brug <strong>Indsæt</strong> i <strong>Clients</strong> › <strong>Ny e-mail</strong>, et e-mailudkast i <strong>Udbakke</strong>, en e-mail åbnet med <strong>Udkast med AI</strong>, eller når du skriver i <strong>Indbakke</strong> fra en tilsluttet postkasse.",
+      "Åbn søgefiltrene i Mail på Android for at finde beskeder efter afsender, modtager, emne eller dato. Du kan skrive hele emnet med mellemrum.",
       "På Android kan du markere tekst i en formateret mail og trykke på en formateringsknap. Tryk på en vedhæftet fil for at se en PDF, et billede eller teksten i et Office-dokument. På en tablet med bred skærm åbner beskeden ved siden af listen.",
       "Åbn Mere i en mailtråd for at dele et link i en kanal, spørge en agent eller oprette en sag i et projekt. Du kan sende en egnet vedhæftet fil til Økonomi. Tjek, hvem der kan se det, du kopierer fra din private postkasse."
     ],

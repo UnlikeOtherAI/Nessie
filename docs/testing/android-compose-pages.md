@@ -161,14 +161,17 @@ for these checks. Use the synthetic account, never a customer account.
   Channels loads, POST to the fixture's `/__android-expire` with the header
   `x-android-fixture: expire-sheet`, then choose New channel. Both views
   request projects, so arm the refusal only after the first one has loaded.
-  Type a name during the second refresh. The name and
+  Type a name during the second refresh. Keep Create busy until the projects load.
+  There should be no error or retry button during renewal. The name and
   parent directory must survive the 401. Dismiss the sheet and check that
   the document count has stayed constant through both refreshes.
 - In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
   the busy-only interval. Open an event and go Back without leaving Calendar.
   Select a free interval, invite Sofia and check the invitation count.
-- In Clients → Contact forms, open Studio enquiries. The first read receipt
-  fails. Retry in place, then check the unread count. In Outbox, edit a draft
+- In Clients → Contact forms, open Studio enquiries. Check the form fields before
+  opening Messages. The first read receipt fails. Check that only marking the
+  message read is reported as failed. Retry in place, then check the unread
+  count. In Outbox, edit a draft
   through a failed refresh and check that a repeated word can be formatted
   independently of its other occurrences.
 Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
@@ -237,3 +240,34 @@ Confirm that the draft survives renewal, then revoke access and check that it di
 Start editing an event, open a notification,
 and check that the event survives until dismissal. Reopen an edited Outbox item in the same
 team, then switch teams and ensure the previous draft is absent.
+
+## Recovery and permissions on the loopback service
+
+Use the same phone or tablet and the Android work fixture. Change one scenario at
+a time with a POST to `/__clients-fixture`. Set `x-clients-fixture` to the value in
+the first column. Use `reset` to restore the synthetic accounts between journeys.
+
+| Scenario | Check in the app |
+| --- | --- |
+| `lose-outbox-receipt` | Edit the Studio proofreader message and save. The server commits and returns 503. Check the fetched text against the local draft. No conflict or second PATCH should be required. Repeat with `advance-outbox` before Save to see a real conflict. |
+| `race-outbox-patch` | Open the item after arming this case. Change the message and confirm Send. A second editor changes it between PATCH and its response. Keep the local words available to reapply and verify `dispatchAttempts` remains zero. |
+| `lose-meeting-receipt` | Schedule a meeting. The service records it but returns 502. Check the calendar from the retained editor. The meeting must appear once. |
+| `fail-rsvp` | Open Launch checklist. Check the time, room and organiser. Accept once to see a failure, then retry to see the conflict with Paper samples. Reopen to check the accepted response. |
+| `room-member` | In print-studio, add and remove your assistant. Alex’s assistant must remain present. Check that the agent placement actions are absent. |
+| `room-team` and `room-org` | Reopen channel info. Only the second role can change agent placement. Both roles can change mandatory announcements. |
+| `research-budget` and `research-identity` | Open Research with DeepWater and submit a topic. Check the explanation for each refused start, the planner’s formatted answer and editable settings. |
+| `research-readonly` and `research-finished` | Open a new fixture brief. Read Paper quality, Proofing costs and report detail without editing them. |
+
+Open Budget, inspect the failed recipient and diagnostic, then choose Edit & Resend.
+Check the recipient, subject and draft without sending. Use the 900 dp tablet with
+the sidebar at 40% and large text to check that the timestamp leaves room for
+the subject. In Mail, Calendar and Outbox, repeat a notification tap during an
+edit on both startup paths. The destination should open after the editor closes.
+
+In All Mail, expand Search filters and enter a multiword subject. Check the
+request contains the entire subject, then return from a thread and clear the
+filters. Repeat from a single account with a folder and unread filter selected.
+Check that a draft note and a customer reply both survive switching between
+them and a notification tap. In an announcement channel, mention a nonmember
+and check the team warning. Interrupt a direct copy after the channel post
+succeeds, stop retrying and verify that composing again does not repost it.

@@ -42,6 +42,8 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 throw failure
             }
         }
+        // Keep the hold outside the reader. A 401 withdraws its contents while the draft survives.
+        HoldLaunchPush(session, OutboxEdits.editing(session.route, path))
         LaunchedEffect(queuePath) {
             if (!OutboxOrder.matches(session.route, queuePath)) {
                 try {
@@ -54,7 +56,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
         RefreshVisiblePage(session, read.loading || actions.busy != null,
             interval = if (read.value?.text("status") == "sending") 4_000 else 30_000,
             refresh = actions::refresh)
-        ClientMarketingScreen(session, label("b.reader.title"), label("b.problem.conflict"), actions, read,
+        ClientMarketingScreen(session, label("b.reader.title"), session.copy("Could not load this message."), actions, read,
             keepDuringRefreshFailure = true) {
             // An offline poll keeps the editor, selection and idempotency key mounted.
             // A revoked grant removes the snapshot and disposes the entire editing session.
@@ -70,7 +72,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val summary = readPage("outbox-summary" to mine, actions.version) {
         session.get(clientMarketingQuery("$outboxApi/summary", "mine" to if (mine) "true" else ""))
     }
-    ClientMarketingScreen(session, label("b.title"), label("b.problem.conflict"), actions, read) {
+    ClientMarketingScreen(session, label("b.title"), session.copy("Could not load messages."), actions, read) {
         val data = read.value ?: return@ClientMarketingScreen
         val available = views.map { it to label("b.views.$it") }
         ClientMarketingChoice(label("r.table.status"), view,
@@ -137,13 +139,23 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     var confirmed by remember(path, revision) { mutableStateOf(false) }
     var date by remember(path) { mutableStateOf(Date(System.currentTimeMillis() + 3_600_000)) }
     val editSession = state.editSession
-    val dirty = draft.toString() != original
-    HoldLaunchPush(session, editable && (dirty || pending != null || note.isNotEmpty()))
-    val conflict = baseRevision != revision && dirty
-    LaunchedEffect(revision, editable) {
-        if (!dirty || !editable) {
-            draft = message
-            original = message.toString()
+    val words = draft.outboxFields()
+    val dirty = words != original
+    val server = message.outboxFields()
+    val endpoint = item.text("endpointId")
+    val submittedWords = remember(pending, original, email, endpoint) {
+        pending?.let { expectedOutboxFields(original, JSONObject(it.content).outboxFields(), email, endpoint) }
+    }
+    val normalized = expectedOutboxFields(original, words, email, endpoint)
+    val update = outboxRefresh(baseRevision, revision, original, normalized, server, submittedWords)
+    val latest by rememberUpdatedState(item)
+    val conflict = update == OutboxRefresh.Conflict
+    LaunchedEffect(revision, editable, update, actions.busy) {
+        if (actions.busy != null) return@LaunchedEffect
+        if (update == OutboxRefresh.Adopt || update == OutboxRefresh.Rebase) {
+            if (pending != null && server == submittedWords) actions.clearError()
+            if (update == OutboxRefresh.Adopt) draft = message
+            original = server
             baseRevision = revision
             pending = null
         }
@@ -186,13 +198,13 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     if (conflict) {
         NessieErrorState(label("b.problem.conflict"))
         PageButton(label("b.history.reapply")) {
-            original = message.toString()
+            original = server
             baseRevision = revision
             pending = null
         }
         PageButton(label("b.history.discard")) {
             draft = message
-            original = message.toString()
+            original = server
             baseRevision = revision
             pending = null
         }
@@ -233,7 +245,14 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
     fun submit(kind: String) {
         val submitted = JSONObject(draft.toString())
         val initialRevision = baseRevision
-        actions.submit(kind, label("b.problem.conflict")) {
+        val expected = expectedOutboxFields(original, submitted.outboxFields(), email, endpoint)
+        actions.submitRecovering(kind, { error ->
+            when {
+                error is PageFailure && error.code == "HTTP_409" -> label("b.problem.conflict")
+                pending != null -> label("b.problem.checkSave")
+                else -> session.copy("Could not complete this action. Try again.")
+            }
+        }) {
             if (kind in listOf("send", "schedule") && email) {
                 review.validate(submitted.text("body"))
             }
@@ -249,11 +268,22 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
                         "expectedRevision" to initialRevision, "message" to submitted,
                         "editSession" to editSession, "idempotencyKey" to write.idempotencyKey,
                     )).getJSONObject("data")
-                    require(current.id == item.id && current.optBoolean("canChange") &&
-                        current.optInt("revision") > initialRevision)
+                    // PATCH reads after committing. A concurrent writer may already have
+                    // replaced these words. Never forward that revision to Send or Schedule.
+                    val remote = current.getJSONObject("message").outboxFields()
+                    if (current.id != item.id || !current.optBoolean("canChange") ||
+                        current.text("status") != "to_review" ||
+                        !matchesOutboxWrite(initialRevision, current.getInt("revision"),
+                            latest.optInt("revision"), expected, remote) ||
+                        latest.optInt("revision") == initialRevision + 1 && latest.obj("message").outboxFields() != remote
+                    ) {
+                        action = ""
+                        confirmed = false
+                        throw PageFailure("HTTP_409")
+                    }
                     baseRevision = current.getInt("revision")
                     draft = current.obj("message")
-                    original = draft.toString()
+                    original = draft.outboxFields()
                     pending = null
                 }
                 if (kind != "save") {
@@ -276,7 +306,7 @@ private fun OutboxReader(session: PageSession, path: String, item: JSONObject, q
             }
         }
     }
-    if (item.optBoolean("canChange") && !conflict) {
+    if (item.optBoolean("canChange") && !conflict && revision == baseRevision) {
         val idle = actions.busy == null
         if (editable) {
             if (dirty) PageButton(label("t.variant.save"), idle) { submit("save") }
@@ -349,7 +379,7 @@ private fun OutboxVersions(session: PageSession, path: String, revision: Int, ac
     val read = readPage(listOf(path, revision, before), actions.version) {
         session.get(clientMarketingQuery("$path/versions", "before" to before))
     }
-    if (read.failed) NessieErrorState(label("b.problem.conflict"), onRetry = actions::refresh)
+    if (read.failed) NessieErrorState(session.copy("Could not load this message."), onRetry = actions::refresh)
     val versions = (older + read.value?.rows("versions").orEmpty()).distinctBy { it.optInt("version") }
     for (row in versions) {
         val number = row.optInt("version")
@@ -359,7 +389,7 @@ private fun OutboxVersions(session: PageSession, path: String, revision: Int, ac
         }
         if (version == number && version > 0) key(version) {
             val selected = readPage(path to version, actions.version) { session.get("$path/versions/$version") }
-            if (selected.failed) NessieErrorState(label("b.problem.conflict"), onRetry = actions::refresh)
+            if (selected.failed) NessieErrorState(session.copy("Could not load this message."), onRetry = actions::refresh)
             selected.value?.let { details ->
                 for (field in listOf("to", "cc", "subject", "body")) {
                     if (details.text(field).isNotEmpty()) PageNote(details.text(field))
