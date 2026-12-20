@@ -44,7 +44,9 @@ export async function readBuilderellaComputers(db: Db, actor: AuthorizedActionCo
 // Called under the connection lock, only for a fresh, verified, private report.
 // Delivery is at most once. In particular, never replay an administrative write
 // if the connection drops between local dispatch and the next signed response.
-export async function exchangeBuilderella(db: Db, executorId: string, epoch: bigint, report: BuilderellaReport, now: Date) {
+export async function exchangeBuilderella(
+  db: Db, executorId: string, epoch: bigint, report: BuilderellaReport, now: Date,
+) {
   const { fleetId, publicKey, reply } = report
   const where = { executorId, epoch, fleetId, publicKey, expiresAt: { gt: now } }
   if (reply) await db.builderellaExchange.updateMany({
@@ -60,7 +62,9 @@ export async function exchangeBuilderella(db: Db, executorId: string, epoch: big
   return pending.map(row => BuilderellaRequestSchema.parse(row.request))
 }
 
-export async function dispatchBuilderella(db: PrismaClient, actor: AuthorizedActionContext, input: BuilderellaDispatch) {
+export async function dispatchBuilderella(
+  db: PrismaClient, actor: AuthorizedActionContext, input: BuilderellaDispatch,
+) {
   const { executorId, ...request } = input
   const { id, publicKey, fleetId, expiresAt } = request
   const target = async (tx: Db) => {

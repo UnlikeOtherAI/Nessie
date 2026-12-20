@@ -122,7 +122,10 @@ test('the shell mounts the split stack in its detail column with no edge swipe',
   ].join(String.raw`\s+`)
   assert.match(layout, new RegExp(mounted))
   // Android needs a live fallback until this exact history entry has rendered.
-  assert.match(layout, /showWebDetail = androidPage && showNativeChat\s*\? paintedAndroidRoute !== location\.key\s*:\s*!splitStack/)
+  assert.match(
+    layout,
+    /showWebDetail = androidPage && showNativeChat\s*\? paintedAndroidRoute !== location\.key\s*:\s*!splitStack/,
+  )
   assert.match(layout, /!keepWebStack && \(!androidPage \|\| paintedAndroidRoute === location\.key\) \? null/)
   const viewport = source('../src/layouts/admin-shell/PhoneNavigationViewport.tsx')
   assert.match(viewport, /enabled: layout === 'single' &&/)
