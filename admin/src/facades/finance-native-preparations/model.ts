@@ -1,4 +1,5 @@
 import { canonicalExecutorJson, type FinanceDraftEvidenceSource, type FinanceNativeAction, type FinanceNativeReceipt } from '@nessie/schemas'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import { FinanceNativeLegalFinalizeSchema, FinanceNativeLegalRecordCommandSchema, FinanceNativeLegalStatementSchema,
   type FinanceNativeLegalStatement } from '@nessie/schemas/finance-native-legal'
 import type { FinanceFactGroup, FinanceFormModel } from '../../lib/interface/catalogue.generated'
@@ -38,6 +39,7 @@ export function statementCanBeRecorded(detail: NativePreparation, statement: Fin
   if (statement.kind === 'availability') return availabilityMethods.some(method => method === statement.method)
     && statement.recipient.economicDebtorHash === detail.economicDebtorHash
     && detail.artifacts.some(artifact => artifact.format === 'pdf'
+      && artifact.renderVersion === FINANCE_NATIVE_RENDER_VERSION
       && samePreparationValue(artifactReference(artifact), statement.artifact))
   if (statement.kind === 'responsibility') return detail.issuingCountryCode === 'CZ'
     && statement.subject === detail.responsibleSubject && statement.referenceId === detail.responsibilityReference

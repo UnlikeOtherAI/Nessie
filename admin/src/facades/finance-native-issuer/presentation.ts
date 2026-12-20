@@ -169,16 +169,27 @@ export function issuerFormPresentation(form: IssuerForm, errors: Record<string, 
 export function issuerSeriesPresentation(input: {
   values: SeriesForm; rows: FinanceNativeSeries[]; canRead: boolean; canCreate: boolean; configured: boolean
   loading: boolean; readError: boolean; busy: boolean; pending: boolean; conflict: boolean
-  errors: Record<string, boolean>
+  errors: Record<string, boolean>; issuingCountryCode?: string
 }, t: FinanceText) {
-  const { values, rows, busy, pending, conflict, errors } = input
+  const { values, rows, busy, pending, conflict, errors, issuingCountryCode } = input
+  // Bulgaria PPZDDS Art. 78 allocates one shared issuer-wide 10-digit ascending sequence across invoices & credits;
+  // each series row tracks its own internal counter rather than the next shared Bulgarian document number.
+  const isSharedBgSequence = issuingCountryCode === 'BG'
   const table: FinanceTableModel = {
     title: t('seriesTitle'), emptyLabel: t('noSeries'),
     columns: ['kind', 'prefix', 'nextNumber'].map(id => ({
-      id, label: t(id === 'nextNumber' ? id : 'fields.' + id), numeric: id === 'nextNumber',
+      id,
+      label: id === 'nextNumber'
+        ? t(isSharedBgSequence ? 'seriesIssuedCount' : 'nextNumber')
+        : t('fields.' + id),
+      numeric: id === 'nextNumber',
     })),
     rows: rows.map(row => ({ id: row.id,
-      cells: [t('options.kind.' + row.kind), row.prefix || t('noPrefix'), row.nextNumber],
+      cells: [
+        t('options.kind.' + row.kind),
+        row.prefix || t('noPrefix'),
+        isSharedBgSequence ? String(BigInt(row.nextNumber) - BigInt(row.firstNumber)) : row.nextNumber,
+      ],
     })),
   }
   const fields = (['kind', 'prefix', 'firstNumber'] as const).map(id =>

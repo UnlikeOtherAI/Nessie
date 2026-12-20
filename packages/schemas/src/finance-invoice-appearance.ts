@@ -1,5 +1,8 @@
 import { z } from 'zod'
 
+/** Active native invoice/credit renderer version (shared by API finalization and Admin preparation guards). */
+export const FINANCE_NATIVE_RENDER_VERSION = 'finance-native-document-v3' as const
+
 /** Supported EU27 + UK invoice rendering locales (official national languages + English). */
 export const FINANCE_INVOICE_LOCALES = [
   'en-GB', 'cs-CZ', 'de-DE', 'de-AT', 'fr-FR', 'fr-BE', 'fr-LU',

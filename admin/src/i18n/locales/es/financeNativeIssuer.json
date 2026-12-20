@@ -279,5 +279,6 @@
     "sampleNet": "Base",
     "sampleVat": "IVA ({{rate}} %)",
     "sampleTotalLabel": "Total"
-  }
+  },
+  "seriesIssuedCount": "Emitidos en la serie"
 }

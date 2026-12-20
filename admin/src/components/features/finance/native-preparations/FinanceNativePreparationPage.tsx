@@ -2,6 +2,7 @@ import { PreparationDelivery, PreparationMailProposals } from './PreparationDeli
 import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { FinanceNativeIdSchema } from '@nessie/schemas'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import { useTranslation } from 'react-i18next'
 import type { NativeActionKind } from '../../../../facades/finance-native-actions/contracts'
 import { useFinancePageAdmission, useFinancePageRead } from '../../../../facades/finance-page-read'
@@ -49,7 +50,7 @@ function PreparationDetail({ detail, canUse, canManage, reload, declaration, set
   const { ledgerId } = detail.preparedCommand
   const issued = detail.state.lifecycle === 'issued'
   const artifacts = detail.artifacts.filter(item => item.format === 'pdf')
-  const artifact = artifacts.at(-1)
+  const artifact = artifacts.filter(item => item.renderVersion === FINANCE_NATIVE_RENDER_VERSION).at(-1)
   const records = [...detail.state.records, ...detail.state.preparationRecords]
   const candidates = canManage ? detail.state.records.filter(row => finalizationCandidate(detail, row.id)) : []
   const recordId = chosenId ?? (candidates.length === 1 ? candidates[0]?.id : undefined)

@@ -279,5 +279,6 @@
     "sampleNet": "Netto",
     "sampleVat": "USt ({{rate}} %)",
     "sampleTotalLabel": "Gesamt"
-  }
+  },
+  "seriesIssuedCount": "In Reihe ausgestellt"
 }

@@ -69,9 +69,9 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
 
   const activeEntity = useMemo(() => {
     if (!entities.length) return null
+    // When an explicit URL entity is requested, never silently fall back to another entity if it is absent.
     if (urlEntityId) {
-      const fromUrl = entities.find(e => e.id === urlEntityId || e.slug === urlEntityId)
-      if (fromUrl) return fromUrl
+      return entities.find(e => e.id === urlEntityId || e.slug === urlEntityId) ?? null
     }
     if (remembered) {
       const fromMemory = entities.find(e => e.id === remembered)
@@ -99,10 +99,9 @@ export function ActiveFinanceEntityProvider({ children }: { children: ReactNode 
   }, [admission.teamId, entities, setSearchParams, teamKey])
 
   const entityLoadFailed = Boolean(admission.enabled && query.isError)
-  // Never drop an explicit URL/remembered entity selection when the entities list fails to load;
-  // downstream draft/issuer/settlement requests must stay scoped to the requested entity instead of falling back to default.
-  const unresolvedEntityId = urlEntityId ?? remembered ?? null
-  const activeEntityId = activeEntity?.id ?? (entityLoadFailed ? unresolvedEntityId : null)
+  // Always keep an explicit URL entity (even when missing from the list or when the list failed) so
+  // downstream API calls stay strictly scoped to the requested entity instead of falling back to default.
+  const activeEntityId = activeEntity?.id ?? urlEntityId ?? (entityLoadFailed ? remembered : null)
 
   const value = useMemo<ActiveFinanceEntityValue>(() => ({
     entities,

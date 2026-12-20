@@ -20,7 +20,6 @@ import {
   computeStatutoryRetentionFloor,
   convertExactLocalAmount,
   isNorthernIrelandDeliveryAddress,
-  normalizeTaxIdentifier,
 } from './eu-uk-helpers.js'
 
 /** Positive credit magnitudes; no issue, allocation, refund, VAT-return or recovery effect is performed. */
@@ -93,8 +92,13 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
     if (day(value.issueDate) - day(value.eventDate) > 15) fail(['issueDate'], 'issue_deadline_unsupported')
     const lastYear = Number(evidence.supplyDate.slice(0, 4)) + (spec?.retention.vatCorrectionWindowYears ?? 7)
     if (value.eventDate > String(lastYear) + '-12-31') fail(['eventDate'], 'correction_window_unsupported')
+  } else if (isV2 && evidence.country === 'ES' && isVatRelevantSupply) {
+    // Spanish RD 1619/2012 Art. 15(3) & LIVA Art. 80(1): factura rectificativa for a later agreed
+    // price reduction must be issued promptly upon awareness (eventDate), within 4 years of the Art. 80 event.
+    if (value.issueDate > value.eventDate) fail(['issueDate'], 'issue_deadline_unsupported')
+    if (value.issueDate > addYears(value.eventDate, 4)) fail(['issueDate'], 'correction_window_unsupported')
   } else if (isV2 && spec && isVatRelevantSupply) {
-    // Enforce statutory correction event-date cutoffs only where national law caps agreed price reductions (e.g. ES LIVA Art. 89),
+    // Enforce statutory correction event-date cutoffs only where national law caps agreed price reductions,
     // and enforce each country's actual statutory issuance deadline (e.g. BG Art. 115 five calendar days, PT five working days).
     if (spec.retention.vatCorrectionWindowYears !== undefined) {
       const maxEventDate = `${Number(evidence.supplyDate.slice(0, 4)) + spec.retention.vatCorrectionWindowYears}-12-31`
@@ -283,9 +287,6 @@ export function evaluateFinanceNativeCorrectionRules(input: unknown): FinanceNat
       && origFacts.supplyKind === 'goods'
       && Boolean(getFinanceInvoicingJurisdiction(origFacts.debtorEstablishedCountryCode)?.isEuMember)
     const origIsEuToNiGoods = spec.isEuMember && origFacts.supplyKind === 'goods'
-      && origFacts.debtorEstablishedCountryCode === 'GB'
-      && origFacts.recipientTaxIdentifier.status === 'allocated'
-      && normalizeTaxIdentifier(origFacts.recipientTaxIdentifier.value).startsWith('XI')
       && isNorthernIrelandDeliveryAddress(value.original.draft.serviceLocation)
     const origSupplyContext =
       evidence.taxTreatment === 'domestic_standard' ? 'domestic_standard' as const

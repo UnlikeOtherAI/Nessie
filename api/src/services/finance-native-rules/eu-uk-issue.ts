@@ -26,7 +26,6 @@ import {
   convertExactLocalAmount,
   isNorthernIrelandDeliveryAddress,
   isStandalonePdfIssuePermitted,
-  normalizeTaxIdentifier,
   validateLocalTaxFxProvenance,
   verifyCountryVatId,
   verifyDomesticTaxId,
@@ -73,10 +72,9 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
     && facts.debtorEstablishedCountryCode !== country
   const isNiToEuGoods = country === 'GB' && facts.territory === 'northern_ireland'
     && facts.supplyKind === 'goods' && isEuMemberCountry(facts.debtorEstablishedCountryCode)
+  // Resolve physical destination BEFORE checking VAT eligibility so Northern Ireland deliveries
+  // without an XI VAT number are refused under intra-EU rules instead of falling through to export.
   const isEuToNiGoods = spec.isEuMember && facts.supplyKind === 'goods'
-    && facts.debtorEstablishedCountryCode === 'GB'
-    && facts.recipientTaxIdentifier.status === 'allocated'
-    && normalizeTaxIdentifier(facts.recipientTaxIdentifier.value).startsWith('XI')
     && isNorthernIrelandDeliveryAddress(draft.serviceLocation)
   const goodsDestinationCountry = draft.serviceLocation?.address.countryCode.value ?? null
   const chargesVat = treatment === 'domestic_standard' || treatment === 'reduced'
@@ -86,6 +84,7 @@ export function evaluateFinanceNativeEuUkV2IssueRules(
     isDomestic,
     isVatRegistered: facts.vatStatus === 'registered' || facts.vatStatus === 'identified_person',
     issueDate: draft.issueDate.value,
+    enterpriseSizeTier: facts.enterpriseSizeTier,
   })) {
     fail(['facts', 'taxTreatment'], 'e_invoicing_clearance_required')
   }

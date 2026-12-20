@@ -58,6 +58,7 @@ export async function finalizeFinanceNativeLegalDocument(db: PrismaClient, actor
           isDomestic,
           isVatRegistered: facts.vatStatus === 'registered' || facts.vatStatus === 'identified_person',
           issueDate: original.row.issueDate.toISOString().slice(0, 10),
+          enterpriseSizeTier: facts.enterpriseSizeTier,
         })) {
           return refuse('unsupported')
         }

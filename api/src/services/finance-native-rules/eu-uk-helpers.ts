@@ -152,20 +152,29 @@ export function computeDomesticIssueDeadline(
  */
 export function isStandalonePdfIssuePermitted(
   spec: FinanceInvoicingJurisdictionSpec,
-  params: { isDomestic: boolean; isVatRegistered: boolean; issueDate: string },
+  params: {
+    isDomestic: boolean
+    isVatRegistered: boolean
+    issueDate: string
+    enterpriseSizeTier?: 'large_or_eti' | 'sme_or_micro'
+  },
 ): boolean {
   const gate = spec.eInvoicing2026.pdfIssuePermitted
+  const isDeferredSmeCohort = !params.isVatRegistered || params.enterpriseSizeTier === 'sme_or_micro'
   if (!params.isDomestic) {
     if (!gate.crossBorderB2b) return false
-    const cutoff = params.isVatRegistered
-      ? gate.crossBorderPhasedMandateFrom
-      : (gate.crossBorderNonVatPhasedMandateFrom ?? gate.crossBorderPhasedMandateFrom)
+    const cutoff = isDeferredSmeCohort
+      ? (gate.crossBorderNonVatPhasedMandateFrom ?? gate.crossBorderPhasedMandateFrom)
+      : gate.crossBorderPhasedMandateFrom
     if (cutoff && params.issueDate >= cutoff) return false
     return true
   }
   if (params.isVatRegistered) {
     if (!gate.domesticB2bVat) return false
-    if (gate.phasedMandateFrom && params.issueDate >= gate.phasedMandateFrom) return false
+    const cutoff = params.enterpriseSizeTier === 'sme_or_micro'
+      ? (gate.nonVatPhasedMandateFrom ?? gate.phasedMandateFrom)
+      : gate.phasedMandateFrom
+    if (cutoff && params.issueDate >= cutoff) return false
     return true
   }
   if (!gate.domesticB2bNonVat) return false
@@ -197,36 +206,85 @@ const allowedFxMethodsForCountry = (spec: FinanceInvoicingJurisdictionSpec): rea
   return ['ecb', 'national_central_bank']
 }
 
-/** Official ECB TARGET closing holidays (excludes days with no ECB/central-bank reference fixing). */
-function centralBankTargetHolidays(year: number): ReadonlySet<string> {
+/** Official central-bank non-fixing bank holidays by publishing authority (ECB TARGET, ČNB, NBP, MNB, BNR, Nationalbank, Riksbank). */
+function centralBankHolidays(year: number, method: string, countryCode: string): ReadonlySet<string> {
   const easter = easterSundayUtc(year)
   const y = String(year).padStart(4, '0')
-  return new Set([
-    `${y}-01-01`, // New Year's Day
+  const base = [
+    `${y}-01-01`,
     shiftUtcDate(easter, -2), // Good Friday
     shiftUtcDate(easter, 1), // Easter Monday
-    `${y}-05-01`, // Labour Day
-    `${y}-12-25`, // Christmas Day
-    `${y}-12-26`, // Boxing Day / St Stephen's Day
-  ])
+    `${y}-05-01`,
+    `${y}-12-25`,
+    `${y}-12-26`,
+  ]
+  if (method === 'cnb_daily' || (method === 'national_central_bank' && countryCode === 'CZ')) {
+    return new Set([
+      ...base,
+      `${y}-05-08`, `${y}-07-05`, `${y}-07-06`, `${y}-09-28`, `${y}-10-28`, `${y}-11-17`, `${y}-12-24`,
+    ])
+  }
+  if (method === 'national_central_bank') {
+    if (countryCode === 'PL') {
+      return new Set([
+        `${y}-01-01`, `${y}-01-06`, shiftUtcDate(easter, 1), `${y}-05-01`, `${y}-05-03`,
+        shiftUtcDate(easter, 60), `${y}-08-15`, `${y}-11-01`, `${y}-11-11`, `${y}-12-24`, `${y}-12-25`, `${y}-12-26`,
+      ])
+    }
+    if (countryCode === 'HU') {
+      return new Set([
+        ...base, `${y}-03-15`, shiftUtcDate(easter, 50), `${y}-08-20`, `${y}-10-23`, `${y}-11-01`,
+      ])
+    }
+    if (countryCode === 'RO') {
+      return new Set([
+        `${y}-01-01`, `${y}-01-02`, `${y}-01-06`, `${y}-01-07`, `${y}-01-24`,
+        `${y}-05-01`, `${y}-06-01`, `${y}-08-15`, `${y}-11-30`, `${y}-12-01`, `${y}-12-25`, `${y}-12-26`,
+      ])
+    }
+    if (countryCode === 'DK') {
+      return new Set([
+        `${y}-01-01`, shiftUtcDate(easter, -3), shiftUtcDate(easter, -2), shiftUtcDate(easter, 1),
+        shiftUtcDate(easter, 39), shiftUtcDate(easter, 40), shiftUtcDate(easter, 50),
+        `${y}-06-05`, `${y}-12-24`, `${y}-12-25`, `${y}-12-26`, `${y}-12-31`,
+      ])
+    }
+    if (countryCode === 'SE') {
+      return new Set([
+        ...base, `${y}-01-06`, shiftUtcDate(easter, 39), `${y}-06-06`, `${y}-12-24`, `${y}-12-31`,
+      ])
+    }
+  }
+  return new Set(base)
 }
 
-const isCentralBankBusinessDay = (isoDate: string): boolean => {
+const isCentralBankBusinessDay = (isoDate: string, method = 'ecb', countryCode = 'EU'): boolean => {
   const date = new Date(isoDate + 'T00:00:00.000Z')
   const dow = date.getUTCDay()
   if (dow === 0 || dow === 6) return false
-  return !centralBankTargetHolidays(date.getUTCFullYear()).has(isoDate)
+  return !centralBankHolidays(date.getUTCFullYear(), method, countryCode).has(isoDate)
 }
 
 /** Exact immediately preceding central-bank publishing business day before `isoDate`. */
-export function previousCentralBankBusinessDay(isoDate: string): string {
+export function previousCentralBankBusinessDay(isoDate: string, method = 'ecb', countryCode = 'EU'): string {
   const cursor = new Date(isoDate + 'T00:00:00.000Z')
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 12; i++) {
     cursor.setUTCDate(cursor.getUTCDate() - 1)
     const candidate = formatIsoDate(cursor)
-    if (isCentralBankBusinessDay(candidate)) return candidate
+    if (isCentralBankBusinessDay(candidate, method, countryCode)) return candidate
   }
   return formatIsoDate(cursor)
+}
+
+/** HMRC mid-month period-rate amendments take effect on Wednesdays; reject older rates once a Wednesday has passed. */
+function hasInterveningWednesday(fromIso: string, toIso: string): boolean {
+  const cursor = new Date(fromIso + 'T00:00:00.000Z')
+  const end = new Date(toIso + 'T00:00:00.000Z')
+  while (cursor < end) {
+    cursor.setUTCDate(cursor.getUTCDate() + 1)
+    if (cursor.getUTCDay() === 3) return true
+  }
+  return false
 }
 
 /**
@@ -245,13 +303,11 @@ export function isNorthernIrelandDeliveryAddress(
 /**
  * Verify FX rate provenance and exact in-force applicability on the statutory tax point:
  * - Method must be statutorily accepted for the issuing jurisdiction (e.g. no HMRC rate for CZ).
- * - HMRC period rates must belong to the tax point's calendar month AND either match the exact tax
- *   point date or carry an explicit within-month `validThrough` covering the tax point (guarding
- *   against mid-month HMRC Wednesday rate amendments).
+ * - HMRC period rates must belong to the tax point's calendar month with NO intervening HMRC weekly
+ *   Wednesday mid-month amendment day between `effectiveDate` and the tax point.
  * - UK market selling rates must be effective on the exact tax point date.
- * - Daily central-bank rates (ECB / ČNB / national central banks) must be effective on the exact
- *   tax point (when a business day) OR the immediately preceding central-bank business day (skipping
- *   weekends and TARGET holidays), rejecting multi-day stale rates such as Monday's rate on Wednesday.
+ * - Daily central-bank rates (ECB / ČNB / national central banks) use their respective official holiday
+ *   calendars and accept ONLY the exact tax-point business day or immediately preceding publishing day.
  */
 export function validateLocalTaxFxProvenance(
   spec: FinanceInvoicingJurisdictionSpec,
@@ -264,21 +320,16 @@ export function validateLocalTaxFxProvenance(
   if (fx.sourceCurrency !== sourceCurrency || fx.targetCurrency !== localCurrency) return false
   if (!allowedFxMethodsForCountry(spec).includes(fx.method)) return false
   if (fx.effectiveDate > issueDate || fx.effectiveDate > referenceDate) return false
-  if (fx.validThrough !== undefined && fx.validThrough < fx.effectiveDate) return false
   if (fx.method === 'hmrc_period') {
-    const refMonth = referenceDate.slice(0, 7)
-    if (fx.effectiveDate.slice(0, 7) !== refMonth) return false
-    if (fx.effectiveDate === referenceDate) return true
-    return fx.validThrough !== undefined
-      && fx.validThrough >= referenceDate
-      && fx.validThrough.slice(0, 7) === refMonth
+    if (fx.effectiveDate.slice(0, 7) !== referenceDate.slice(0, 7)) return false
+    return !hasInterveningWednesday(fx.effectiveDate, referenceDate)
   }
   if (fx.method === 'market_selling') {
     return fx.effectiveDate === referenceDate
   }
-  if (!isCentralBankBusinessDay(fx.effectiveDate)) return false
-  const prevBusinessDay = previousCentralBankBusinessDay(referenceDate)
-  if (isCentralBankBusinessDay(referenceDate)) {
+  if (!isCentralBankBusinessDay(fx.effectiveDate, fx.method, spec.countryCode)) return false
+  const prevBusinessDay = previousCentralBankBusinessDay(referenceDate, fx.method, spec.countryCode)
+  if (isCentralBankBusinessDay(referenceDate, fx.method, spec.countryCode)) {
     return fx.effectiveDate === referenceDate || fx.effectiveDate === prevBusinessDay
   }
   return fx.effectiveDate === prevBusinessDay

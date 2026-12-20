@@ -279,5 +279,6 @@
     "sampleNet": "Imponibile",
     "sampleVat": "IVA ({{rate}}%)",
     "sampleTotalLabel": "Totale"
-  }
+  },
+  "seriesIssuedCount": "Emessi nella serie"
 }

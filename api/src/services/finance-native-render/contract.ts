@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { FinanceNativeDocumentSchema } from '@nessie/schemas'
 import { FinanceNativeDocumentEvidenceSchema } from '@nessie/schemas/finance-native-operations'
 import {
+  FINANCE_NATIVE_RENDER_VERSION,
   FinanceInvoiceAppearanceSchema,
   FinanceInvoiceLocaleSchema,
   FinanceIssuerStatutoryDisclosuresSchema,
@@ -10,7 +11,7 @@ import { FinanceDraftContentSchema, FinanceDraftPreviewSchema, FinanceIssuerConf
   FinanceIssuerReferenceSchema } from '@nessie/schemas'
 import type { ValidatedLogoBytes } from './logo.js'
 
-export const FINANCE_NATIVE_RENDER_VERSION = 'finance-native-document-v3' as const
+export { FINANCE_NATIVE_RENDER_VERSION }
 export const FINANCE_NATIVE_RENDER_LIMITS = Object.freeze({
   inputBytes: 4 * 1024 * 1024, outputBytes: 16 * 1024 * 1024, pages: 250,
 })

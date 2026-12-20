@@ -279,5 +279,6 @@
     "sampleNet": "Net",
     "sampleVat": "VAT ({{rate}}%)",
     "sampleTotalLabel": "Total"
-  }
+  },
+  "seriesIssuedCount": "Issued in series"
 }

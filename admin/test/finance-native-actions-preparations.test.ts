@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { FINANCE_NATIVE_RENDER_VERSION } from '@nessie/schemas/finance-invoice-appearance'
 import type { FinanceNativeLegalStatement } from '@nessie/schemas/finance-native-legal'
 import { remainingCreditNet, nativeCommandHash } from '../src/facades/finance-native-actions/gateway'
 import { buildNativeActionCommand, emptyNativeActionBuffer, receiptMatches } from '../src/facades/finance-native-actions/model'
@@ -30,7 +31,7 @@ function preparation(country: 'GB' | 'CZ' = 'GB', kind: 'invoice' | 'credit' = '
     state: { target, preparationOperationId: id(32), lifecycle: 'prepared', legalSequence: '0',
       records: [], preparationRecords: [], responsibilities: { status: 'missing', transactionRecordId: null,
         accountingRecordId: null }, customerAvailability: { recordIds: [] } },
-    artifacts: [{ artifactId: id(34), documentId: id(31), documentVersion: 1, renderVersion: 'fixture', inputHash: hash,
+    artifacts: [{ artifactId: id(34), documentId: id(31), documentVersion: 1, renderVersion: FINANCE_NATIVE_RENDER_VERSION, inputHash: hash,
       format: 'pdf', sha256: hash, byteLength: 2048, customerAvailability: 'not_asserted' }],
   })
   const statement = { kind: 'availability' as const, target, artifact: artifactReference(detail.artifacts[0]!),
@@ -112,4 +113,39 @@ test('cumulative correction capacity subtracts exact decimals and refuses negati
   assert.equal(remainingCreditNet('999999999999999.001', '999999999999998.90'), '0.101')
   assert.equal(remainingCreditNet('8.00', '8.000'), '0.000')
   assert.throws(() => remainingCreditNet('17.37', '19.00'))
+})
+
+test('retired pre-v3 artifacts are excluded from finalizationCandidate and FX form fields serialize to strict localTaxFx', () => {
+  const { detail, statement, data } = preparation('GB')
+  const retiredDetail: NativePreparation = {
+    ...detail,
+    artifacts: detail.artifacts.map(item => ({ ...item, renderVersion: 'finance-native-document-v2' })),
+  }
+  const afterRetired = withRecord(retiredDetail, statement)
+  assert.equal(finalizationCandidate(afterRetired, id(36)), undefined)
+
+  const buffer = emptyNativeActionBuffer('invoice', data.invoice.ledgerId, id(8))
+  const built = buildNativeActionCommand(data.invoice, {
+    ...buffer,
+    fields: {
+      ...data.fields,
+      fxSourceCurrency: 'EUR',
+      fxTargetCurrency: 'GBP',
+      fxRate: '0.8550',
+      fxRateDate: '2026-11-09',
+      fxRateSource: 'HMRC period rate Nov 2026',
+    },
+  }, id(91))
+  assert.equal(built.kind, 'invoice')
+  if (built.kind === 'invoice') {
+    assert.deepEqual(built.command.facts.localTaxFx, {
+      method: 'hmrc_period',
+      sourceCurrency: 'EUR',
+      targetCurrency: 'GBP',
+      sourceUnits: '1',
+      targetUnits: '0.8550',
+      effectiveDate: '2026-11-09',
+      sourceReference: 'HMRC period rate Nov 2026',
+    })
+  }
 })

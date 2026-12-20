@@ -279,5 +279,6 @@
     "sampleNet": "HT",
     "sampleVat": "TVA ({{rate}} %)",
     "sampleTotalLabel": "Total TTC"
-  }
+  },
+  "seriesIssuedCount": "Émis dans la série"
 }

@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { FinanceNativeIdSchema, type FinanceNativeReceipt } from '@nessie/schemas'
+import { getFinanceInvoicingJurisdiction } from '@nessie/schemas/finance-invoicing-jurisdictions'
 import { FinanceNativeInvoiceCommitSchema, FinanceNativeCreditCommitSchema } from '@nessie/schemas/finance-native-operations'
 import { nativeActionFieldNames } from './fields'
 import { NativeActionAttemptSchema, type NativeActionCommand, type NativeActionContext,
@@ -54,12 +55,17 @@ export const buildNativeActionCommand = (context: NativeActionContext, buffer: N
       fields.fxSourceCurrency || fields.fxTargetCurrency || fields.fxRate
       || fields.fxRateDate || fields.fxRateSource,
     )
+    const countrySpec = context.issuer.configuration.issuingCountryCode
+      ? getFinanceInvoicingJurisdiction(context.issuer.configuration.issuingCountryCode)
+      : null
     const localTaxFx = hasFx ? {
+      method: countrySpec?.vat.fxMethod ?? 'ecb',
       sourceCurrency: fields.fxSourceCurrency,
       targetCurrency: fields.fxTargetCurrency,
-      rate: fields.fxRate,
-      rateDate: fields.fxRateDate,
-      ...(fields.fxRateSource ? { rateSource: fields.fxRateSource } : {}),
+      sourceUnits: '1',
+      targetUnits: fields.fxRate,
+      effectiveDate: fields.fxRateDate,
+      sourceReference: fields.fxRateSource?.trim() || countrySpec?.vat.fxSourceLabel || 'Central bank rate',
     } : null
     const statutoryDisclosures = context.issuer.appearance?.statutoryDisclosures
       ?? context.issuer.commercialProfile?.statutoryDisclosures

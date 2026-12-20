@@ -189,9 +189,6 @@ export function validateV2Particulars(
 
   const isDomestic = facts.debtorEstablishedCountryCode === country && facts.placeOfSupplyCountryCode === country
   const isEuToNiGoods = spec.isEuMember && facts.supplyKind === 'goods'
-    && facts.debtorEstablishedCountryCode === 'GB'
-    && facts.recipientTaxIdentifier.status === 'allocated'
-    && normalizeTaxIdentifier(facts.recipientTaxIdentifier.value).startsWith('XI')
     && isNorthernIrelandDeliveryAddress(draft.serviceLocation)
   const isIntraEu = (
     (spec.isEuMember || (country === 'GB' && facts.territory === 'northern_ireland' && facts.supplyKind === 'goods'))

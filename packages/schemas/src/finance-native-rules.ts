@@ -116,6 +116,8 @@ export const FinanceNativeCommercialFactsSchema = z.object({
   accountingPeriodEnd: DateValue, vatPeriodEnd: DateValue.nullable(),
   retentionExtensionThrough: DateValue.nullable(), legalHold: z.boolean(),
   accountingResponsibilityReference: Id.nullable(),
+  // Optional enterprise size tier for phased national e-invoicing/e-reporting mandates (e.g. FR Sep 2026 large/ETI vs Sep 2027 SME/micro).
+  enterpriseSizeTier: z.enum(['large_or_eti', 'sme_or_micro']).optional(),
   // Explicit local-currency FX rate required when VAT is charged in a foreign currency (Art. 230 / Reg 14).
   localTaxFx: z.object({ method: z.enum(['cnb_daily', 'ecb', 'hmrc_period', 'market_selling', 'national_central_bank', 'other']),
     sourceCurrency: z.string().regex(/^[A-Z]{3}$(?![\s\S])/),
@@ -123,7 +125,7 @@ export const FinanceNativeCommercialFactsSchema = z.object({
     sourceUnits: z.string().regex(/^[1-9][0-9]{0,11}$(?![\s\S])/),
     targetUnits: z.string().regex(/^(0|[1-9][0-9]{0,11})(\.[0-9]{1,8})?$(?![\s\S])/)
       .refine(value => /[1-9]/.test(value), 'FX units must be positive'),
-    effectiveDate: DateValue, validThrough: DateValue.optional(), sourceReference: Text }).strict().nullable(),
+    effectiveDate: DateValue, sourceReference: Text }).strict().nullable(),
 }).strict()
 export type FinanceNativeCommercialFacts = z.infer<typeof FinanceNativeCommercialFactsSchema>
 
