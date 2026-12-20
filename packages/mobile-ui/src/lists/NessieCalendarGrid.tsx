@@ -82,7 +82,8 @@ function CalendarLane({ lane, marks, now }: {
         {(tracks.length ? tracks : [[]]).map((track, index) => (
           <View key={index} style={styles.track}>
             {track.map((block, blockIndex) => {
-              const bar = <View style={{ height: space.s16, backgroundColor: toneFill(palette, block.tone ?? 'info') }} />
+              const color = toneFill(palette, block.tone ?? 'info')
+              const bar = <View style={{ height: space.s16, backgroundColor: color }} />
               const style = [styles.block, strip(block.span)]
               return block.onPress ? (
                 <Pressable key={blockIndex} style={style} accessibilityRole="button"

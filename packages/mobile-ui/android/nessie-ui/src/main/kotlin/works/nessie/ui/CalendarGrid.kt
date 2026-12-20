@@ -95,8 +95,8 @@ fun NessieCalendarGrid(
                                 Box(
                                     Modifier.absoluteOffset(x = plotWidth * left)
                                         .width(plotWidth * (right - left)).fillMaxHeight()
-                                        .then(if (action != null) Modifier.clickable(role = Role.Button, onClick = action)
-                                        else Modifier)
+                                        .then(if (action == null) Modifier else
+                                            Modifier.clickable(role = Role.Button, onClick = action))
                                         .semantics { contentDescription = block.label },
                                     contentAlignment = Alignment.Center,
                                 ) {
