@@ -21,7 +21,8 @@ struct ContainersPage: View {
       }
     }
     Specimen("NessieHTMLPreview", "An authored document in a scrollable viewport.") {
-      NessieHTMLPreview(html: "<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>").frame(height: 160)
+      NessieHTMLPreview(html: "<h2>Renewal reminder</h2><p>Your plan renews on <strong>Friday</strong>.</p>")
+        .frame(height: 160)
     }
     Specimen("NessieNotice", "Something the reader needs to know here, with what to do about it.") {
       NessieNotice("Your trial ends in 3 days.", tone: .info)

@@ -8,11 +8,11 @@ struct AttachmentExample: View {
 
   var body: some View {
     NessieAttachmentPreview(
-      title: "Proof.pdf", image: pageImage, loadingLabel: "Loading…",
+      title: "Proof.pdf", image: Self.pageImage(page), loadingLabel: "Loading…",
       page: page, pageCount: 2, onPageChange: { page = $0 })
   }
 
-  private var pageImage: UIImage {
+  static func pageImage(_ page: Int) -> UIImage {
     let bounds = CGRect(x: 0, y: 0, width: 240, height: 160)
     return UIGraphicsImageRenderer(size: bounds.size).image { context in
       UIColor.white.setFill()

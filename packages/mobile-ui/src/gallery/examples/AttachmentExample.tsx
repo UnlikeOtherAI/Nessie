@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NessieAttachmentPreview } from '../../screens/NessieAttachmentPreview'
 
 // Local raster fixtures representing two active pages.
-const pages = [
+export const proofPages = [
   'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAaklEQVR42q2TsQ0AIQhFnYTyT8YyzEfLJDR3DZcYo2cUitcQ' +
     '/1MUmwEtw6xIBogBaoAHGjXaCTgCzwKPNVMB/wRHeBTQZufZSagXyEH4Q3qBXgi0F/iFwEsF6RbSl5h+xvQglYxyyWc65gXV' +
     'IMIkv54xHAAAAABJRU5ErkJggg==',
@@ -19,10 +19,10 @@ export function AttachmentExample() {
   return (
     <NessieAttachmentPreview
       title="Proof.pdf"
-      image={{ uri: `data:image/png;base64,${pages[page - 1]}` }}
+      image={{ uri: `data:image/png;base64,${proofPages[page - 1]}` }}
       loadingLabel="Loading…"
       page={page}
-      pageCount={pages.length}
+      pageCount={proofPages.length}
       onPageChange={setPage}
     />
   )
