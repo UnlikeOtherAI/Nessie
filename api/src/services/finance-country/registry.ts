@@ -14,14 +14,28 @@ export type CountryFinanceHandlerFactory = (deps: CountryFinanceDeps) => Country
  * registry.override('DE', new CustomBavariaDeHandler(deps))
  * ```
  */
+type RegisteredHandlerEntry =
+  | { kind: 'factory'; factory: CountryFinanceHandlerFactory }
+  | { kind: 'instance'; handler: CountryFinanceHandler }
+
 function reinstantiateHandler(
   handler: CountryFinanceHandler,
   deps: CountryFinanceDeps,
+  strict: boolean,
 ): CountryFinanceHandler {
   const ctor = handler.constructor as (new (...args: unknown[]) => CountryFinanceHandler) | undefined
+  const fail = (detail: string): never => {
+    throw new Error(
+      `override_requires_factory_for_fork_deps: ${handler.countryCode} handler (${detail})`
+      + ' cannot be re-instantiated for fork(depsOverride); register or override with'
+      + ' a factory (deps) => CountryFinanceHandler',
+    )
+  }
   if (typeof ctor !== 'function' || (ctor as unknown) === Object) {
+    if (strict) fail('plain object instance')
     return handler
   }
+  let failureReason = `constructor ${ctor.name || 'anonymous'} cannot accept depsOverride`
   try {
     if (ctor.name === 'BaseCountryFinanceHandler') {
       return new ctor(handler.spec, deps)
@@ -31,16 +45,21 @@ function reinstantiateHandler(
       if (rebuilt && rebuilt.countryCode === handler.countryCode) {
         return rebuilt
       }
+      failureReason = `constructor ${ctor.name || 'anonymous'} returned mismatched countryCode`
+    } else {
+      failureReason = `constructor ${ctor.name || 'anonymous'} requires ${ctor.length} arguments`
     }
-  } catch {
-    // Keep existing instance when a custom subclass requires extra constructor arguments.
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    failureReason = `constructor ${ctor.name || 'anonymous'} threw: ${msg}`
   }
+  if (strict) fail(failureReason)
   return handler
 }
 
 export class CountryFinanceRegistry {
   private readonly handlers = new Map<EuUkCountryCode, CountryFinanceHandler>()
-  private readonly factories = new Map<EuUkCountryCode, CountryFinanceHandlerFactory>()
+  private readonly entries = new Map<EuUkCountryCode, RegisteredHandlerEntry>()
   private readonly deps: CountryFinanceDeps
 
   constructor(deps: CountryFinanceDeps = {}) {
@@ -48,14 +67,14 @@ export class CountryFinanceRegistry {
   }
 
   register(handler: CountryFinanceHandler): this {
-    this.factories.set(handler.countryCode, deps => reinstantiateHandler(handler, deps))
+    this.entries.set(handler.countryCode, { kind: 'instance', handler })
     this.handlers.set(handler.countryCode, handler)
     return this
   }
 
   registerFactory(factory: CountryFinanceHandlerFactory): this {
     const handler = factory(this.deps)
-    this.factories.set(handler.countryCode, factory)
+    this.entries.set(handler.countryCode, { kind: 'factory', factory })
     this.handlers.set(handler.countryCode, handler)
     return this
   }
@@ -76,7 +95,7 @@ export class CountryFinanceRegistry {
           `Country handler mismatch: expected ${countryCode}, received ${handler.countryCode}`,
         )
       }
-      this.factories.set(countryCode, handlerOrFactory)
+      this.entries.set(countryCode, { kind: 'factory', factory: handlerOrFactory })
       this.handlers.set(countryCode, handler)
       return this
     }
@@ -85,7 +104,7 @@ export class CountryFinanceRegistry {
         `Country handler mismatch: expected ${countryCode}, received ${handlerOrFactory.countryCode}`,
       )
     }
-    this.factories.set(countryCode, deps => reinstantiateHandler(handlerOrFactory, deps))
+    this.entries.set(countryCode, { kind: 'instance', handler: handlerOrFactory })
     this.handlers.set(countryCode, handlerOrFactory)
     return this
   }
@@ -122,14 +141,15 @@ export class CountryFinanceRegistry {
    * handlers are freshly constructed with the merged depsOverride.
    */
   fork(depsOverride?: CountryFinanceDeps): CountryFinanceRegistry {
-    const mergedDeps = depsOverride ? { ...this.deps, ...depsOverride } : this.deps
+    const hasDepsOverride = depsOverride !== undefined && Object.keys(depsOverride).length > 0
+    const mergedDeps = hasDepsOverride ? { ...this.deps, ...depsOverride } : this.deps
     const child = new CountryFinanceRegistry(mergedDeps)
     for (const [code, handler] of this.handlers.entries()) {
-      const factory = this.factories.get(code)
-      if (factory) {
-        child.registerFactory(factory)
+      const entry = this.entries.get(code)
+      if (entry?.kind === 'factory') {
+        child.registerFactory(entry.factory)
       } else {
-        child.register(handler)
+        child.register(reinstantiateHandler(handler, mergedDeps, hasDepsOverride))
       }
     }
     return child

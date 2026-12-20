@@ -17,9 +17,11 @@ import { createPolicyRule } from '../src/services/policy-rules.js'
 import { issueRefreshToken } from '../src/services/refresh-token-issuance.js'
 import { createRequestAdmission, getAuthorizationToken } from '../src/services/request-admission.js'
 import { createUoaHumanAdmission } from '@nessie/runtime'
+import { CURRENT_FINANCE_TERMS_VERSION } from '@nessie/schemas/finance-terms'
 import { registerFinanceEntityRoutes } from '../src/routes/finance-entities.js'
 import { registerFinanceComplianceRoutes } from '../src/routes/finance-compliance.js'
 import { registerFinanceCashRoutes } from '../src/routes/finance-cash.js'
+import { registerFinanceTermsRoutes } from '../src/routes/finance-terms.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -254,6 +256,7 @@ dbTest('HTTP transport enforces 201 { data } envelopes, authoritative entity tax
     parseHeaderValue: (v: unknown) => (typeof v === 'string' ? v : null),
     isJsonContentType: () => true,
   } as unknown as RouteDeps
+  registerFinanceTermsRoutes(app, deps)
   registerFinanceEntityRoutes(app, deps)
   registerFinanceComplianceRoutes(app, deps)
   registerFinanceCashRoutes(app, deps)
@@ -263,6 +266,43 @@ dbTest('HTTP transport enforces 201 { data } envelopes, authoritative entity tax
     origin: 'https://nessie.test',
     'content-type': 'application/json',
   }
+
+  // 0) Server-side HTTP enforcement blocks Finance & Compliance routes until terms are accepted (403)
+  const blockedEntities = await app.inject({
+    method: 'GET',
+    url: '/api/v1/finance/entities',
+    headers: { authorization: `Bearer ${session.token}` },
+  })
+  assert.equal(blockedEntities.statusCode, 403, blockedEntities.body)
+  assert.equal(blockedEntities.json().error.code, 'FINANCE_TERMS_REQUIRED')
+
+  const blockedCompliance = await app.inject({
+    method: 'GET',
+    url: '/api/v1/finance/compliance/dashboard',
+    headers: { authorization: `Bearer ${session.token}` },
+  })
+  assert.equal(blockedCompliance.statusCode, 403, blockedCompliance.body)
+  assert.equal(blockedCompliance.json().error.code, 'FINANCE_TERMS_REQUIRED')
+
+  const acceptTermsRes = await app.inject({
+    method: 'POST',
+    url: '/api/v1/finance/terms/accept',
+    headers,
+    payload: {
+      termsVersion: CURRENT_FINANCE_TERMS_VERSION,
+      uiLocale: 'en-GB',
+      clientTimezone: 'Europe/London',
+      surface: 'web_admin',
+      clientMetadata: { browserLanguage: 'en-GB', platform: 'MacIntel' },
+      acknowledgements: {
+        notFinancialService: true,
+        userResponsibleForVerificationAndFiling: true,
+        aiMakesMistakesHumanReviewRequired: true,
+        liabilityLimitsAndAuditLogConsent: true,
+      },
+    },
+  })
+  assert.equal(acceptTermsRes.statusCode, 201, acceptTermsRes.body)
 
   // 1) POST /api/v1/finance/entities -> 201 { data } for GB and CZ entities
   const gbRes = await app.inject({

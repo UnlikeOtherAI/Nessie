@@ -154,7 +154,11 @@ export async function createFinanceEntity(
         accountCurrencies,
         receiptCurrencies,
         cashEntryCount,
+        cashSupplierCount,
+        fxRateCount,
         glOperationCount,
+        payrollEmployerCount,
+        payrollSetupVersionCount,
         payrollEmployeeCount,
         payrollPeriodCount,
         nativeOperationCount,
@@ -174,7 +178,11 @@ export async function createFinanceEntity(
             })
           : [],
         legacyCashBook ? tx.financeCashEntry.count({ where: { bookId: legacyCashBook.id } }) : 0,
+        legacyCashBook ? tx.financeCashSupplier.count({ where: { bookId: legacyCashBook.id } }) : 0,
+        legacyCashBook ? tx.financeExchangeRate.count({ where: { bookId: legacyCashBook.id } }) : 0,
         legacyGlBook ? tx.financeGeneralLedgerOperation.count({ where: { bookId: legacyGlBook.id } }) : 0,
+        legacyPayrollBook ? tx.payrollEmployer.count({ where: { bookId: legacyPayrollBook.id } }) : 0,
+        legacyPayrollBook ? tx.payrollSetupVersion.count({ where: { bookId: legacyPayrollBook.id } }) : 0,
         legacyPayrollBook ? tx.payrollEmployee.count({ where: { bookId: legacyPayrollBook.id } }) : 0,
         legacyPayrollBook ? tx.payrollPeriod.count({ where: { bookId: legacyPayrollBook.id } }) : 0,
         legacyNativeLedger ? tx.financeNativeOperation.count({ where: { ledgerId: legacyNativeLedger.id } }) : 0,
@@ -182,7 +190,11 @@ export async function createFinanceEntity(
       const hasActivity = accountCurrencies.length > 0
         || receiptCurrencies.length > 0
         || cashEntryCount > 0
+        || cashSupplierCount > 0
+        || fxRateCount > 0
         || glOperationCount > 0
+        || payrollEmployerCount > 0
+        || payrollSetupVersionCount > 0
         || payrollEmployeeCount > 0
         || payrollPeriodCount > 0
         || nativeOperationCount > 0
@@ -352,7 +364,11 @@ export async function updateFinanceEntity(
     if (input.archived === true) {
       await tx.financeRegisterMonitor.updateMany({
         where: { organizationId: scope.organizationId, teamId: scope.teamId, entityId },
-        data: { enabled: false },
+        data: {
+          enabled: false,
+          configVersion: { increment: 1 },
+          nextCheckAt: null,
+        },
       })
       const activeDefault = await tx.financeEntity.findFirst({
         where: {
@@ -388,12 +404,14 @@ export async function updateFinanceEntity(
       reportingTimezone?: string
       financialYearMonth?: number
       financialYearDay?: number
+      preferencesRevision?: { increment: number }
     } = {}
     if (input.currency !== undefined) bookSync.currency = input.currency
     if (input.reportingTimezone !== undefined) bookSync.reportingTimezone = input.reportingTimezone
     if (input.fiscalYearStartMonth !== undefined) bookSync.financialYearMonth = input.fiscalYearStartMonth
     if (input.fiscalYearStartDay !== undefined) bookSync.financialYearDay = input.fiscalYearStartDay
     if (Object.keys(bookSync).length > 0) {
+      bookSync.preferencesRevision = { increment: 1 }
       await tx.financeCashBook.updateMany({
         where: { organizationId: scope.organizationId, teamId: scope.teamId, entityKey: existing.bookKey },
         data: bookSync,

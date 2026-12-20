@@ -75,13 +75,27 @@ export function assertSupportedTaxPeriod(request: CountryTaxCalculationRequest):
   }
   const periodStart = request.periodStart ?? `${request.taxYear}-01-01`
   const periodEnd = request.periodEnd ?? `${request.taxYear}-12-31`
-  parseIsoDateUtcMs(periodStart, 'periodStart')
-  parseIsoDateUtcMs(periodEnd, 'periodEnd')
+  const startMs = parseIsoDateUtcMs(periodStart, 'periodStart')
+  const endMs = parseIsoDateUtcMs(periodEnd, 'periodEnd')
   if (request.personalCapitalGain?.disposalDate !== undefined) {
     parseIsoDateUtcMs(request.personalCapitalGain.disposalDate, 'disposalDate')
   }
   if (periodStart > periodEnd) {
     throw new Error(`invalid_reporting_period: periodStart ${periodStart} is after periodEnd ${periodEnd}`)
+  }
+  const startYear = Number(periodStart.slice(0, 4))
+  const endYear = Number(periodEnd.slice(0, 4))
+  const periodDays = Math.floor((endMs - startMs) / DAY_MS) + 1
+  const endsInTaxYear = endYear === request.taxYear
+    && (startYear === request.taxYear || (startYear === request.taxYear - 1 && periodDays <= 366))
+  const startsInTaxYearSplit = startYear === request.taxYear
+    && endYear === request.taxYear + 1
+    && periodDays <= 366
+  if (!endsInTaxYear && !startsInTaxYearSplit) {
+    throw new Error(
+      `tax_year_period_mismatch: taxYear ${request.taxYear} is inconsistent with`
+      + ` reporting period [${periodStart}, ${periodEnd}] (${periodDays} days)`,
+    )
   }
   return { periodStart, periodEnd }
 }

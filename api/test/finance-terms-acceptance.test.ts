@@ -18,11 +18,16 @@ import {
 import {
   computeAcceptanceDigestSha256,
   computeBrowserSignatureHash,
+  FinanceTermsRequiredError,
+  getFinanceTermsStatus,
+  requireFinanceTermsAccepted,
+  verifyFinanceTermsAcceptanceDigest,
 } from '../src/services/finance-terms/service.js'
 import { registerFinanceTermsRoutes } from '../src/routes/finance-terms.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import {
   checkUserFinanceTermsGate,
+  CURRENT_FINANCE_TERMS_SHA256 as WORKER_FINANCE_TERMS_SHA256,
   FINANCE_TERMS_REQUIRED_MESSAGE,
   financeTermsToolRefusal,
 } from '../../worker/src/run/execute/finance-terms-gate.js'
@@ -35,24 +40,15 @@ const makeActor = (input: {
   userId: string
   roles?: Array<'owner' | 'admin' | 'member' | 'viewer'>
 }): AuthorizedActionContext => AuthorizedActionContextSchema.parse({
-  actor: {
-    actorType: 'user',
-    actorId: input.userId,
-    roles: input.roles ?? ['member'],
-  },
+  actor: { actorType: 'user', actorId: input.userId, roles: input.roles ?? ['member'] },
   tenant: {
     organizationId: input.organizationId,
     ...(input.teamId ? { teamId: input.teamId } : {}),
   },
-  actionContext: {
-    requestId: 'req-finance-terms-test',
-  },
+  actionContext: { requestId: 'req-finance-terms-test' },
 })
 
-const makeDeps = (
-  prisma: PrismaClient,
-  getActor: () => AuthorizedActionContext,
-): RouteDeps => ({
+const makeDeps = (prisma: PrismaClient, getActor: () => AuthorizedActionContext): RouteDeps => ({
   prisma,
   config: { mode: 'local' },
   allowedCorsOrigins: new Set([TEST_ORIGIN]),
@@ -122,24 +118,21 @@ const createInMemoryPrisma = (
           termsVersion?: string
           termsContentSha256?: string
         }
-      }) => {
-        const matches = rows
-          .filter((row) =>
-            row.organizationId === where.organizationId
-            && row.userId === where.userId
-            && (!where.termsVersion || row.termsVersion === where.termsVersion)
-            && (!where.termsContentSha256 || row.termsContentSha256 === where.termsContentSha256),
-          )
-          .sort((a, b) => b.acceptedAt.getTime() - a.acceptedAt.getTime())
-        return matches[0] ?? null
-      },
+      }) => rows
+        .filter((r) =>
+          r.organizationId === where.organizationId
+          && r.userId === where.userId
+          && (!where.termsVersion || r.termsVersion === where.termsVersion)
+          && (!where.termsContentSha256 || r.termsContentSha256 === where.termsContentSha256),
+        )
+        .sort((a, b) => b.acceptedAt.getTime() - a.acceptedAt.getTime())[0] ?? null,
       findMany: async ({ where, take }: {
         where: { organizationId: string; userId?: string }
         take?: number
       }) => rows
-        .filter((row) =>
-          row.organizationId === where.organizationId
-          && (!where.userId || row.userId === where.userId),
+        .filter((r) =>
+          r.organizationId === where.organizationId
+          && (!where.userId || r.userId === where.userId),
         )
         .sort((a, b) => b.acceptedAt.getTime() - a.acceptedAt.getTime())
         .slice(0, take ?? 100),
@@ -155,18 +148,9 @@ const VALID_PAYLOAD = {
   surface: 'web_admin' as const,
   pageUrl: 'https://team.org.nessie.works/finance',
   clientMetadata: {
-    browserLanguage: 'cs-CZ',
-    languages: ['cs-CZ', 'en-GB'],
-    platform: 'MacIntel',
-    screenWidth: 1920,
-    screenHeight: 1080,
-    viewportWidth: 1440,
-    viewportHeight: 900,
-    colorDepth: 24,
-    devicePixelRatio: 2,
-    hardwareConcurrency: 8,
-    maxTouchPoints: 0,
-    cookiesEnabled: true,
+    browserLanguage: 'cs-CZ', languages: ['cs-CZ', 'en-GB'], platform: 'MacIntel',
+    screenWidth: 1920, screenHeight: 1080, viewportWidth: 1440, viewportHeight: 900,
+    colorDepth: 24, devicePixelRatio: 2, hardwareConcurrency: 8, maxTouchPoints: 0, cookiesEnabled: true,
   },
   acknowledgements: {
     notFinancialService: true as const,
@@ -177,32 +161,57 @@ const VALID_PAYLOAD = {
 }
 
 describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate', () => {
-  it('publishes canonical UK & CZ legal clauses with deterministic SHA-256 digest', () => {
+  it('publishes shared UK, CZ, and GDPR legal clauses with identical API & worker SHA-256', () => {
     const doc = getFinanceTermsDocument()
     assert.equal(doc.version, CURRENT_FINANCE_TERMS_VERSION)
     assert.equal(doc.contentSha256, CURRENT_FINANCE_TERMS_SHA256)
+    assert.equal(WORKER_FINANCE_TERMS_SHA256, CURRENT_FINANCE_TERMS_SHA256)
     assert.match(doc.contentSha256, /^[0-9a-f]{64}$/)
 
     const fullText = doc.clauses.map((c) => `${c.heading}\n${c.body}`).join('\n\n')
-    assert.ok(fullText.includes('Financial Conduct Authority (FCA)'))
-    assert.ok(fullText.includes('FSMA 2000, s.19'))
-    assert.ok(fullText.includes('UCTA 1977 s.2'))
-    assert.ok(fullText.includes('523/1992 Sb.'))
-    assert.ok(fullText.includes('93/2009 Sb.'))
-    assert.ok(fullText.includes('455/1991 Sb.'))
-    assert.ok(fullText.includes('ČNB'))
-    assert.ok(fullText.includes('Section 2898'))
-    assert.ok(fullText.includes('89/2012 Sb.'))
-    assert.ok(fullText.includes('AI agents, although highly capable, can and do make mistakes'))
-    assert.ok(fullText.includes('If you do not agree with these terms'))
+    for (const phrase of [
+      'Financial Conduct Authority (FCA)', 'FSMA 2000, s.19', 'UCTA 1977 s.2',
+      'UCTA 1977 s.2(2)', 'Consumer Rights Act 2015', 's.57', 'Scots law',
+      '523/1992 Sb.', '93/2009 Sb.', '455/1991 Sb.', 'ČNB',
+      'Section 2898', '89/2012 Sb.', 'slabší strana',
+      'GDPR', 'UK GDPR', 'Art. 6(1)(c)', 'Art. 6(1)(f)', 'Art. 13', 'append-only',
+      'AI agents, although highly capable, can and do make mistakes',
+      'If you do not agree with these terms, do not use Finance or the CFO agent.',
+    ]) {
+      assert.ok(fullText.includes(phrase), `Missing required legal phrase: ${phrase}`)
+    }
   })
 
-  it('enforces gate, rejects missing checkbox with 400, accepts with 201 { data }, and unlocks worker', async (t) => {
+  it('requires exact matching termsVersion AND termsContentSha256 in both API and worker', async () => {
+    const orgId = randomUUID()
+    const userId = randomUUID()
+    const { prisma, rows } = createInMemoryPrisma(new Map())
+    rows.push({
+      id: randomUUID(), organizationId: orgId, teamId: null, userId,
+      userEmail: 'stale@example.co.uk', userDisplayName: 'Stale Hash User', uoaSub: null,
+      termsVersion: CURRENT_FINANCE_TERMS_VERSION, termsContentSha256: '0'.repeat(64),
+      acceptedAt: new Date(), ipAddress: '198.51.100.1', forwardedFor: null,
+      userAgent: 'TestAgent/1.0', acceptLanguage: null, uiLocale: 'en-GB',
+      clientTimezone: 'UTC', surface: 'web_admin', pageUrl: null,
+      browserSignatureHash: 'a'.repeat(64), clientMetadataJson: {},
+      acknowledgementsJson: VALID_PAYLOAD.acknowledgements, acceptanceDigestSha256: 'b'.repeat(64),
+    })
+
+    const apiStatus = await getFinanceTermsStatus(prisma, { organizationId: orgId, userId })
+    assert.equal(apiStatus.accepted, false)
+    await assert.rejects(
+      () => requireFinanceTermsAccepted(prisma, { organizationId: orgId, userId }),
+      FinanceTermsRequiredError,
+    )
+    const workerGate = await checkUserFinanceTermsGate(prisma, { organizationId: orgId, userId })
+    assert.equal(workerGate.allowed, false)
+  })
+
+  it('enforces gate, verifies full-field tamper-evident receipt digest, and unlocks worker', async (t) => {
     const orgId = randomUUID()
     const teamId = randomUUID()
     const userId = randomUUID()
     const adminId = randomUUID()
-
     const users = new Map([
       [userId, {
         id: userId,
@@ -219,19 +228,19 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
         superAdmin: false,
       }],
     ])
-    const { prisma } = createInMemoryPrisma(users)
+    const { prisma, rows } = createInMemoryPrisma(users)
     let activeActor = makeActor({ organizationId: orgId, teamId, userId, roles: ['member'] })
-
     const app = Fastify()
     t.after(() => app.close())
     registerFinanceTermsRoutes(app, makeDeps(prisma, () => activeActor))
 
-    // 1. Unaccepted user gets accepted: false and worker blocks CFO & finance tools
     const beforeRes = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/status' })
     assert.equal(beforeRes.statusCode, 200)
     const beforeStatus = FinanceTermsStatusSchema.parse(beforeRes.json().data)
     assert.equal(beforeStatus.accepted, false)
     assert.equal(beforeStatus.currentVersion, CURRENT_FINANCE_TERMS_VERSION)
+    assert.equal(beforeStatus.document.contentSha256, CURRENT_FINANCE_TERMS_SHA256)
+    assert.ok(beforeStatus.document.clauses.length >= 7)
 
     const workerBefore = await checkUserFinanceTermsGate(prisma, { organizationId: orgId, userId })
     assert.equal(workerBefore.allowed, false)
@@ -239,30 +248,25 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
       assert.equal(workerBefore.message, FINANCE_TERMS_REQUIRED_MESSAGE)
       assert.ok(workerBefore.message.includes('/finance'))
     }
-
-    const toolRefusalBefore = await financeTermsToolRefusal(prisma, {
+    const refusalBefore = await financeTermsToolRefusal(prisma, {
       context: { agent: { systemSlug: CFO_SLUG }, channel: { organizationId: orgId } },
       actorContext: activeActor,
       toolName: 'finance_invoice_lookup',
     })
-    assert.equal(toolRefusalBefore, FINANCE_TERMS_REQUIRED_MESSAGE)
+    assert.equal(refusalBefore, FINANCE_TERMS_REQUIRED_MESSAGE)
+    assert.equal(
+      await financeTermsToolRefusal(prisma, {
+        context: { agent: { systemSlug: null }, channel: { organizationId: orgId } },
+        actorContext: activeActor,
+        toolName: 'message_history',
+      }),
+      null,
+    )
 
-    // Non-finance tool on non-CFO agent is unaffected
-    const unrelatedAllowed = await financeTermsToolRefusal(prisma, {
-      context: { agent: { systemSlug: null }, channel: { organizationId: orgId } },
-      actorContext: activeActor,
-      toolName: 'message_history',
-    })
-    assert.equal(unrelatedAllowed, null)
-
-    // 2. Missing/false checkbox fails with HTTP 400
     const badCheckbox = await app.inject({
       method: 'POST',
       url: '/api/v1/finance/terms/accept',
-      headers: {
-        origin: TEST_ORIGIN,
-        'content-type': 'application/json',
-      },
+      headers: { origin: TEST_ORIGIN, 'content-type': 'application/json' },
       payload: {
         ...VALID_PAYLOAD,
         acknowledgements: {
@@ -274,26 +278,18 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
     assert.equal(badCheckbox.statusCode, 400)
     assert.equal(badCheckbox.json().error.code, 'VALIDATION_ERROR')
 
-    // 3. Stale terms version fails with HTTP 400
     const staleVersion = await app.inject({
       method: 'POST',
       url: '/api/v1/finance/terms/accept',
-      headers: {
-        origin: TEST_ORIGIN,
-        'content-type': 'application/json',
-      },
-      payload: {
-        ...VALID_PAYLOAD,
-        termsVersion: '2025-01-01.v0',
-      },
+      headers: { origin: TEST_ORIGIN, 'content-type': 'application/json' },
+      payload: { ...VALID_PAYLOAD, termsVersion: '2025-01-01.v0' },
     })
     assert.equal(staleVersion.statusCode, 400)
     assert.equal(staleVersion.json().error.code, 'FINANCE_TERMS_VERSION_MISMATCH')
 
-    // 4. Accepting with all 4 checkboxes returns HTTP 201 { data } with cryptographic proof
     const userAgent = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7) AppleWebKit/537.36'
     const acceptLanguage = 'cs-CZ,cs;q=0.9,en-GB;q=0.8'
-    const beforeAcceptMs = Date.now()
+    const beforeMs = Date.now()
     const acceptRes = await app.inject({
       method: 'POST',
       url: '/api/v1/finance/terms/accept',
@@ -307,24 +303,15 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
       remoteAddress: '198.51.100.42',
       payload: VALID_PAYLOAD,
     })
-    const afterAcceptMs = Date.now()
+    const afterMs = Date.now()
     assert.equal(acceptRes.statusCode, 201)
     const accepted = AcceptFinanceTermsResponseSchema.parse(acceptRes.json().data)
     assert.equal(accepted.accepted, true)
-    assert.equal(accepted.acceptedVersion, CURRENT_FINANCE_TERMS_VERSION)
-    assert.equal(accepted.receipt.userId, userId)
     assert.equal(accepted.receipt.userEmail, 'jana.novakova@example.cz')
-    assert.equal(accepted.receipt.userDisplayName, 'Jana Nováková')
-    assert.equal(accepted.receipt.uoaSub, 'uoa-sub-jana')
     assert.equal(accepted.receipt.ipAddress, '198.51.100.42')
     assert.equal(accepted.receipt.forwardedFor, '198.51.100.42, 10.0.0.1')
-    assert.equal(accepted.receipt.userAgent, userAgent)
-    assert.equal(accepted.receipt.acceptLanguage, acceptLanguage)
-    assert.equal(accepted.receipt.uiLocale, 'cs')
-    assert.equal(accepted.receipt.clientTimezone, 'Europe/Prague')
-
     const acceptedMs = Date.parse(accepted.acceptedAt)
-    assert.ok(acceptedMs >= beforeAcceptMs - 1000 && acceptedMs <= afterAcceptMs + 1000)
+    assert.ok(acceptedMs >= beforeMs - 1000 && acceptedMs <= afterMs + 1000)
 
     const expectedSig = computeBrowserSignatureHash({
       clientMetadata: VALID_PAYLOAD.clientMetadata,
@@ -333,41 +320,82 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
     })
     assert.equal(accepted.receipt.browserSignatureHash, expectedSig)
 
+    const stored = rows[0]!
     const expectedDigest = computeAcceptanceDigestSha256({
       userId,
       userEmail: 'jana.novakova@example.cz',
+      userDisplayName: 'Jana Nováková',
+      uoaSub: 'uoa-sub-jana',
       organizationId: orgId,
+      teamId,
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
       termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
-      acceptedAtIso: accepted.acceptedAt,
+      acceptedAt: accepted.acceptedAt,
       ipAddress: '198.51.100.42',
+      forwardedFor: '198.51.100.42, 10.0.0.1',
       userAgent,
+      acceptLanguage,
+      uiLocale: 'cs',
+      clientTimezone: 'Europe/Prague',
+      surface: 'web_admin',
+      pageUrl: VALID_PAYLOAD.pageUrl,
       browserSignatureHash: expectedSig,
+      clientMetadataJson: VALID_PAYLOAD.clientMetadata,
+      acknowledgementsJson: VALID_PAYLOAD.acknowledgements,
     })
     assert.equal(accepted.acceptanceDigestSha256, expectedDigest)
-    assert.equal(accepted.receipt.acceptanceDigestSha256, expectedDigest)
+    assert.equal(verifyFinanceTermsAcceptanceDigest(accepted.receipt), true)
+    assert.equal(verifyFinanceTermsAcceptanceDigest(stored), true)
 
-    // 5. Status and worker gate now unlock
+    const badAck = { ...VALID_PAYLOAD.acknowledgements, notFinancialService: false }
+    const mutations: Array<[string, Partial<StoredAcceptance>]> = [
+      ['userId', { userId: randomUUID() }],
+      ['userEmail', { userEmail: 'tampered@example.cz' }],
+      ['userDisplayName', { userDisplayName: 'Tampered Name' }],
+      ['uoaSub', { uoaSub: 'uoa-tampered' }],
+      ['organizationId', { organizationId: randomUUID() }],
+      ['teamId', { teamId: randomUUID() }],
+      ['termsVersion', { termsVersion: '2026-12-20.v2' }],
+      ['termsContentSha256', { termsContentSha256: 'f'.repeat(64) }],
+      ['acceptedAt', { acceptedAt: new Date(stored.acceptedAt.getTime() + 1000) }],
+      ['ipAddress', { ipAddress: '198.51.100.99' }],
+      ['forwardedFor', { forwardedFor: '198.51.100.99' }],
+      ['userAgent', { userAgent: 'TamperedAgent/2.0' }],
+      ['acceptLanguage', { acceptLanguage: 'en-US' }],
+      ['uiLocale', { uiLocale: 'en-GB' }],
+      ['clientTimezone', { clientTimezone: 'UTC' }],
+      ['surface', { surface: 'api' }],
+      ['pageUrl', { pageUrl: 'https://evil.example/finance' }],
+      ['browserSignatureHash', { browserSignatureHash: 'e'.repeat(64) }],
+      ['clientMetadataJson', { clientMetadataJson: { platform: 'Linux' } }],
+      ['acknowledgementsJson', { acknowledgementsJson: badAck }],
+      ['acceptanceDigestSha256', { acceptanceDigestSha256: 'd'.repeat(64) }],
+    ]
+    for (const [field, patch] of mutations) {
+      assert.equal(
+        verifyFinanceTermsAcceptanceDigest({ ...stored, ...patch }),
+        false,
+        `Digest verification must fail when ${field} is tampered`,
+      )
+    }
+
     const afterRes = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/status' })
     assert.equal(afterRes.statusCode, 200)
     const afterStatus = FinanceTermsStatusSchema.parse(afterRes.json().data)
     assert.equal(afterStatus.accepted, true)
-    assert.equal(afterStatus.acceptanceId, accepted.acceptanceId)
     assert.equal(afterStatus.acceptanceDigestSha256, expectedDigest)
+    await requireFinanceTermsAccepted(prisma, { organizationId: orgId, userId })
+    assert.equal((await checkUserFinanceTermsGate(prisma, { organizationId: orgId, userId })).allowed, true)
+    assert.equal(
+      await financeTermsToolRefusal(prisma, {
+        context: { agent: { systemSlug: CFO_SLUG }, channel: { organizationId: orgId } },
+        actorContext: activeActor,
+        toolName: 'finance_invoice_lookup',
+      }),
+      null,
+    )
 
-    const workerAfter = await checkUserFinanceTermsGate(prisma, { organizationId: orgId, userId })
-    assert.equal(workerAfter.allowed, true)
-    const toolRefusalAfter = await financeTermsToolRefusal(prisma, {
-      context: { agent: { systemSlug: CFO_SLUG }, channel: { organizationId: orgId } },
-      actorContext: activeActor,
-      toolName: 'finance_invoice_lookup',
-    })
-    assert.equal(toolRefusalAfter, null)
-
-    // 6. Audit list denies non-admin member and allows org owner
-    const deniedAudit = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/acceptances' })
-    assert.equal(deniedAudit.statusCode, 403)
-
+    assert.equal((await app.inject({ method: 'GET', url: '/api/v1/finance/terms/acceptances' })).statusCode, 403)
     activeActor = makeActor({ organizationId: orgId, teamId, userId: adminId, roles: ['owner'] })
     const allowedAudit = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/acceptances' })
     assert.equal(allowedAudit.statusCode, 200)
@@ -379,14 +407,14 @@ describe('Finance & CFO Terms & Disclaimer legal document and HTTP/worker gate',
 
 const hasDb = Boolean(process.env.DATABASE_URL)
 
-describe('Finance & CFO Terms immutable persistence (Postgres + HTTP 201)', { skip: !hasDb }, () => {
+describe('Finance & CFO Terms immutable persistence (Postgres + trigger)', { skip: !hasDb }, () => {
   const prisma = new PrismaClient()
   const createdOrgIds: string[] = []
   const createdUserIds: string[] = []
 
   after(async () => {
+    // finance_terms_acceptances is append-only (no FK RESTRICT); delete only test org & user.
     for (const orgId of createdOrgIds) {
-      await prisma.financeTermsAcceptance.deleteMany({ where: { organizationId: orgId } }).catch(() => {})
       await prisma.organization.delete({ where: { id: orgId } }).catch(() => {})
     }
     for (const userId of createdUserIds) {
@@ -395,17 +423,12 @@ describe('Finance & CFO Terms immutable persistence (Postgres + HTTP 201)', { sk
     await prisma.$disconnect()
   })
 
-  it('persists immutable Postgres evidentiary row via POST /accept (201) and unlocks worker gate', async (t) => {
+  it('persists append-only Postgres row, verifies digest, and rejects UPDATE and DELETE', async (t) => {
     const suffix = `${Date.now()}-${Math.floor(Math.random() * 100_000)}`
-    const org = await prisma.organization.create({
-      data: { name: `Finance Terms Org ${suffix}` },
-    })
+    const org = await prisma.organization.create({ data: { name: `Finance Terms Org ${suffix}` } })
     createdOrgIds.push(org.id)
     const user = await prisma.user.create({
-      data: {
-        email: `finance-terms-${suffix}@example.co.uk`,
-        displayName: 'Arthur Pendelton',
-      },
+      data: { email: `finance-terms-${suffix}@example.co.uk`, displayName: 'Arthur Pendelton' },
     })
     createdUserIds.push(user.id)
 
@@ -414,12 +437,7 @@ describe('Finance & CFO Terms immutable persistence (Postgres + HTTP 201)', { sk
     t.after(() => app.close())
     registerFinanceTermsRoutes(app, makeDeps(prisma, () => actor))
 
-    const gateBefore = await checkUserFinanceTermsGate(prisma, {
-      organizationId: org.id,
-      userId: user.id,
-    })
-    assert.equal(gateBefore.allowed, false)
-
+    assert.equal((await checkUserFinanceTermsGate(prisma, { organizationId: org.id, userId: user.id })).allowed, false)
     const acceptRes = await app.inject({
       method: 'POST',
       url: '/api/v1/finance/terms/accept',
@@ -430,39 +448,32 @@ describe('Finance & CFO Terms immutable persistence (Postgres + HTTP 201)', { sk
         'accept-language': 'en-GB,en;q=0.9',
       },
       remoteAddress: '203.0.113.17',
-      payload: {
-        ...VALID_PAYLOAD,
-        uiLocale: 'en-GB',
-        clientTimezone: 'Europe/London',
-      },
+      payload: { ...VALID_PAYLOAD, uiLocale: 'en-GB', clientTimezone: 'Europe/London' },
     })
     assert.equal(acceptRes.statusCode, 201)
     const accepted = AcceptFinanceTermsResponseSchema.parse(acceptRes.json().data)
 
-    const row = await prisma.financeTermsAcceptance.findUniqueOrThrow({
-      where: { id: accepted.acceptanceId },
-    })
-    assert.equal(row.organizationId, org.id)
-    assert.equal(row.userId, user.id)
-    assert.equal(row.userEmail, user.email)
-    assert.equal(row.userDisplayName, 'Arthur Pendelton')
-    assert.equal(row.ipAddress, '203.0.113.17')
-    assert.equal(row.userAgent, 'NessieTestBrowser/1.0')
-    assert.equal(row.uiLocale, 'en-GB')
-    assert.equal(row.clientTimezone, 'Europe/London')
-    assert.equal(row.browserSignatureHash, accepted.receipt.browserSignatureHash)
+    const row = await prisma.financeTermsAcceptance.findUniqueOrThrow({ where: { id: accepted.acceptanceId } })
     assert.equal(row.acceptanceDigestSha256, accepted.acceptanceDigestSha256)
+    assert.equal(verifyFinanceTermsAcceptanceDigest(row), true)
+    assert.equal(verifyFinanceTermsAcceptanceDigest({ ...row, uiLocale: 'de' }), false)
 
-    const statusRes = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/status' })
-    assert.equal(statusRes.statusCode, 200)
-    assert.equal(FinanceTermsStatusSchema.parse(statusRes.json().data).accepted, true)
+    await assert.rejects(
+      () => prisma.financeTermsAcceptance.update({ where: { id: row.id }, data: { uiLocale: 'de' } }),
+      /finance_terms_acceptances is append-only and cannot be modified or deleted/,
+    )
+    await assert.rejects(
+      () => prisma.financeTermsAcceptance.delete({ where: { id: row.id } }),
+      /finance_terms_acceptances is append-only and cannot be modified or deleted/,
+    )
 
-    const gateAfter = await checkUserFinanceTermsGate(prisma, {
-      organizationId: org.id,
-      userId: user.id,
-    })
-    assert.equal(gateAfter.allowed, true)
-
+    assert.equal(
+      FinanceTermsStatusSchema.parse(
+        (await app.inject({ method: 'GET', url: '/api/v1/finance/terms/status' })).json().data,
+      ).accepted,
+      true,
+    )
+    assert.equal((await checkUserFinanceTermsGate(prisma, { organizationId: org.id, userId: user.id })).allowed, true)
     const auditRes = await app.inject({ method: 'GET', url: '/api/v1/finance/terms/acceptances' })
     assert.equal(auditRes.statusCode, 200)
     const list = FinanceTermsAcceptanceListResponseSchema.parse(auditRes.json().data)

@@ -48,40 +48,57 @@ export function registerPayrollRoutes(app: FastifyInstance, deps: RouteDeps) {
   const base = '/api/v1/finance/payroll'
   const empty = z.object({}).strict(), params = z.object({ id: z.string().uuid() }).strict()
   for (const kind of ['periods', 'months'] as const) {
-    app.get(base + '/' + kind + '/:id/working-papers', (request, reply) => run(request, reply, false, async (actor, protect) => {
+    app.get(base + '/' + kind + '/:id/working-papers', (request, reply) =>
+      run(request, reply, false, async (actor, protect) => {
       const schema = z.object({ id: kind === 'periods' ? z.string().uuid() : accountantMonth }).strict()
       const path = parse(schema, request.params, reply)
-      const { query: rawQuery } = readQueryAndEntity(request)
+      const { entityRef, query: rawQuery } = readQueryAndEntity(request)
       if (!path || !parse(empty, rawQuery, reply)) return
       const selection = kind === 'periods' ? { runId: path.id } : { month: path.id }
       const requirements = [payrollRules.runView, payrollRules.runExport]
-      return sendAccountantArchive(reply, request.signal, 'payroll-' + path.id + '.zip',
-        work => protect(requirements, work), async add => {
-          const papers = await stagePayrollPapers(deps.prisma, actor, selection,
-            () => prepareEmployeeAccess(request, actor), add)
-          return papers.recheck
-        })
+      const entity = entityRef ? { entityId: entityRef } : undefined
+      try {
+        return await sendAccountantArchive(reply, request.signal, 'payroll-' + path.id + '.zip',
+          work => protect(requirements, work), async add => {
+            const papers = await stagePayrollPapers(deps.prisma, actor, selection,
+              () => prepareEmployeeAccess(request, actor), add, entity)
+            return papers.recheck
+          })
+      } catch (error) { return entityNotFound(reply, error) }
     }))
   }
-  app.get(base + '/periods/:id/working-paper.csv', (request, reply) => run(request, reply, false, async (actor, protect) => {
+  app.get(base + '/periods/:id/working-paper.csv', (request, reply) =>
+    run(request, reply, false, async (actor, protect) => {
     const path = parse(params, request.params, reply)
-    const { query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
     if (!path || !parse(empty, rawQuery, reply)) return
-    const papers = await protect([payrollRules.runView, payrollRules.runExport], () =>
-      stagePayrollPapers(deps.prisma, actor, { runId: path.id }, () => prepareEmployeeAccess(request, actor)))
-    await papers.recheck()
-    return reply.type('text/csv; charset=utf-8')
-      .header('Content-Disposition', 'attachment; filename="payroll-' + path.id + '.csv"').send(papers.csv!)
+    const entity = entityRef ? { entityId: entityRef } : undefined
+    try {
+      const papers = await protect([payrollRules.runView, payrollRules.runExport], () =>
+        stagePayrollPapers(deps.prisma, actor, { runId: path.id },
+          () => prepareEmployeeAccess(request, actor), undefined, entity))
+      await papers.recheck()
+      return reply.type('text/csv; charset=utf-8')
+        .header('Content-Disposition', 'attachment; filename="payroll-' + path.id + '.csv"').send(papers.csv!)
+    } catch (error) { return entityNotFound(reply, error) }
   }))
   app.get(base + '/setup', (request, reply) => run(request, reply, false, async actor => {
-    const { query: rawQuery } = readQueryAndEntity(request)
-    if (parse(empty, rawQuery, reply)) return readPayrollSetup(deps.prisma, actor)
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
+    if (!parse(empty, rawQuery, reply)) return
+    try {
+      return await readPayrollSetup(deps.prisma, actor, entityRef ? { entityId: entityRef } : undefined)
+    } catch (error) { return entityNotFound(reply, error) }
   }))
   app.post(base + '/setup', (request, reply) => run(request, reply, true, async actor => {
-    const { query: rawQuery } = readQueryAndEntity(request)
+    const { entityRef, query: rawQuery } = readQueryAndEntity(request)
     if (!parse(empty, rawQuery, reply)) return
     const input = parse(PayrollSetupRequestSchema, request.body, reply)
-    if (input) return savePayrollSetup(deps.prisma, actor, input.key, input.command)
+    if (!input) return
+    try {
+      return await savePayrollSetup(
+        deps.prisma, actor, input.key, input.command, entityRef ? { entityId: entityRef } : undefined,
+      )
+    } catch (error) { return entityNotFound(reply, error) }
   }))
   app.get(base + '/access', (request, reply) => run(request, reply, false, async actor => {
     const { entityRef, query: rawQuery } = readQueryAndEntity(request)

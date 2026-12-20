@@ -98,6 +98,7 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
   }
 
   const currentVersion = status.data.currentVersion
+  const authoritativeDoc = status.data.document
   const shortDigest = status.data.termsContentSha256.slice(0, 12)
 
   const allChecked =
@@ -233,6 +234,41 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
               </p>
             </div>
           </section>
+
+          <details
+            className="rounded-xl border border-[color:var(--sep)] bg-[color:var(--surface)] p-4"
+            data-testid="finance-terms-authoritative-document"
+            open
+          >
+            <summary className="cursor-pointer select-none text-sm font-semibold text-[color:var(--tx)]">
+              Authoritative legal terms (exact accepted text)
+              <span className="ml-2 font-mono text-xs font-normal text-[color:var(--tx3)]">
+                {authoritativeDoc.version} · SHA-256 {shortDigest}…
+              </span>
+            </summary>
+            <div
+              className="mt-3 grid gap-3 border-t border-[color:var(--sep)] pt-3"
+              lang="en"
+            >
+              <p className="break-all font-mono text-xs text-[color:var(--tx3)]">
+                Effective {authoritativeDoc.effectiveDate} · SHA-256: {authoritativeDoc.contentSha256}
+              </p>
+              {authoritativeDoc.clauses.map((clause) => (
+                <div
+                  className="grid gap-1 rounded-lg border border-[color:var(--sep)] bg-[color:var(--bg)] p-3"
+                  data-clause-id={clause.id}
+                  key={clause.id}
+                >
+                  <h3 className="text-xs font-semibold text-[color:var(--tx)]">
+                    {clause.heading}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-[color:var(--tx2)]">
+                    {clause.body}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </details>
 
           <Notice padding="lg" radius="lg" size="sm" tone="info">
             <div className="grid gap-1">

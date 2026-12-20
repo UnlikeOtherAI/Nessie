@@ -182,6 +182,7 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     const base = super.calculateCorporateTax(request, employerPayrollCost)
     if (request.entityKind !== 'company' || base.taxableProfit <= 0) return base
     const profit = base.taxableProfit
+    const augmentedProfits = this.round(profit + (request.exemptAbghDistributions ?? 0))
     const periodInfo = getReportingPeriodInfo(request)
     const assocCount = request.associatedCompaniesCount ?? 0
     const derivedDays = request.periodStart || request.periodEnd ? periodInfo.periodDays : periodInfo.yearDays
@@ -191,13 +192,13 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     const upperLimit = this.round(250_000 * scale)
     let nationalCit: number
     const breakdown: CountryTaxLineItem[] = []
-    if (profit <= lowerLimit) {
+    if (augmentedProfits <= lowerLimit) {
       nationalCit = this.round(profit * 0.19)
       breakdown.push({
         code: 'uk_ct_small', label: `UK Small Profits CT (19%, limit £${lowerLimit.toFixed(2)})`,
         base: profit, ratePercent: 19, amount: nationalCit,
       })
-    } else if (profit >= upperLimit) {
+    } else if (augmentedProfits >= upperLimit) {
       nationalCit = this.round(profit * 0.25)
       breakdown.push({
         code: 'uk_ct_main', label: `UK Main Rate CT (25%, upper limit £${upperLimit.toFixed(2)})`,
@@ -205,14 +206,15 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
       })
     } else {
       const mainTax = this.round(profit * 0.25)
-      const marginalRelief = this.round((upperLimit - profit) * (3 / 200))
+      const mrBase = (upperLimit - augmentedProfits) * (profit / augmentedProfits)
+      const marginalRelief = this.round(mrBase * (3 / 200))
       nationalCit = this.round(mainTax - marginalRelief)
       breakdown.push(
         { code: 'uk_ct_main', label: 'UK Main Rate CT (25%)', base: profit, ratePercent: 25, amount: mainTax },
         {
           code: 'uk_ct_marginal_relief',
-          label: `UK Marginal Relief (3/200, upper limit £${upperLimit.toFixed(2)})`,
-          base: this.round(upperLimit - profit), ratePercent: 1.5, amount: -marginalRelief,
+          label: `UK Marginal Relief (3/200, aug £${augmentedProfits.toFixed(2)}, upper £${upperLimit.toFixed(2)})`,
+          base: this.round(mrBase), ratePercent: 1.5, amount: -marginalRelief, statutoryRef: 'HMRC CTM03925',
         },
       )
     }

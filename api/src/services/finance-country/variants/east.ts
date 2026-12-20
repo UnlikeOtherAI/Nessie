@@ -77,37 +77,47 @@ export class RoCountryFinanceHandler extends BaseCountryFinanceHandler {
     corporateTax: CountryTaxCalculationResult['corporateTax'],
   ): CountryTaxCalculationResult['personalAndDistribution'] {
     const res = super.calculatePersonalAndDistribution(request, corporateTax)
-    if (request.personalCapitalGain && request.personalCapitalGain.amount > 0) {
-      const gain = request.personalCapitalGain
-      const isCrypto = gain.assetClass === 'crypto'
-      const isRealEstate = gain.assetClass === 'real_estate'
-      const holding = gain.holdingPeriodMonths ?? gain.holdingMonths
-      const viaLocal = gain.localIntermediary === true
-      const rate = isRealEstate
-        ? (holding <= 36 ? 3 : 1)
-        : isCrypto
-          ? 16
-          : viaLocal
-            ? (holding >= 12 ? 3 : 6)
-            : 16
-      const tax = this.round((gain.amount * rate) / 100)
-      const oldCode = isCrypto ? 'crypto_cgt' : 'capital_gains_tax'
-      const newCode = isRealEstate ? 'ro_real_estate_transfer_tax' : oldCode
-      const label = isRealEstate
-        ? `RO Real Estate notary transfer tax (${rate}%, held ${holding <= 36 ? '≤36m' : '>36m'})`
-        : isCrypto
-          ? 'RO Crypto-asset tax (16%)'
-          : viaLocal
-            ? `RO Securities CGT (${rate}%, local intermediary, ${holding >= 12 ? '≥12m' : '<12m'})`
-            : 'RO Securities CGT (16%, non-local/direct or unspecified intermediary)'
-      const breakdown = res.breakdown.map(item =>
-        item.code === oldCode
-          ? { ...item, code: newCode, label, base: gain.amount, ratePercent: rate, amount: tax }
-          : item,
-      )
-      return { ...res, capitalGainTax: tax, breakdown }
+    const gain = request.personalCapitalGain
+    if (!gain) return res
+    const isRealEstate = gain.assetClass === 'real_estate'
+    const taxBase = isRealEstate ? (gain.grossProceeds ?? gain.amount) : gain.amount
+    if (taxBase <= 0) return res
+    const isCrypto = gain.assetClass === 'crypto'
+    const holding = gain.holdingPeriodMonths ?? gain.holdingMonths
+    const viaLocal = gain.localIntermediary === true
+    const rate = isRealEstate
+      ? (holding <= 36 ? 3 : 1)
+      : isCrypto
+        ? 16
+        : viaLocal
+          ? (holding >= 12 ? 3 : 6)
+          : 16
+    const tax = this.round((taxBase * rate) / 100)
+    const oldCode = isCrypto ? 'crypto_cgt' : 'capital_gains_tax'
+    const newCode = isRealEstate ? 'ro_real_estate_transfer_tax' : oldCode
+    const reBaseNote = gain.grossProceeds !== undefined
+      ? 'gross transfer proceeds'
+      : 'grossProceeds omitted, defaulted to amount'
+    const label = isRealEstate
+      ? `RO Real Estate notary transfer tax (${rate}%, held ${holding <= 36 ? '≤36m' : '>36m'}, ${reBaseNote})`
+      : isCrypto
+        ? 'RO Crypto-asset tax (16%)'
+        : viaLocal
+          ? `RO Securities CGT (${rate}%, local intermediary, ${holding >= 12 ? '≥12m' : '<12m'})`
+          : 'RO Securities CGT (16%, non-local/direct or unspecified intermediary)'
+    const nextItem = {
+      code: newCode,
+      label,
+      base: taxBase,
+      ratePercent: rate,
+      amount: tax,
+      ...(isRealEstate ? { statutoryRef: 'Romanian Fiscal Code Art. 111' } : {}),
     }
-    return res
+    const hasExisting = res.breakdown.some(item => item.code === oldCode)
+    const breakdown = hasExisting
+      ? res.breakdown.map(item => (item.code === oldCode ? { ...item, ...nextItem } : item))
+      : [...res.breakdown, nextItem]
+    return { ...res, capitalGainTax: tax, breakdown }
   }
 }
 

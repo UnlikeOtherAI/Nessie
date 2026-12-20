@@ -123,6 +123,18 @@ export function registerFinanceCfoSandboxRoutes(
             entity,
             handler.countryCode as EuUkCountryCode,
           )
+          const isPersonalEntity = entity.entityKind === 'personal' || entity.entityKind === 'sole_trader'
+          const identifiers = {
+            ...(entity.vatNumber ? { vatNumber: entity.vatNumber } : {}),
+            ...(entity.companyRegistrationNumber
+              ? { companyRegistrationNumber: entity.companyRegistrationNumber }
+              : {}),
+            ...(entity.taxId
+              ? isPersonalEntity
+                ? { taxId: entity.taxId, personalTin: entity.taxId }
+                : { taxId: entity.taxId }
+              : {}),
+          }
           return exportEntityDataset(
             handler,
             dataset,
@@ -131,11 +143,32 @@ export function registerFinanceCfoSandboxRoutes(
             {
               ...(body.delimiter ? { delimiter: body.delimiter } : {}),
               ...(body.obligations ? { obligations: body.obligations } : {}),
+              identifiers,
             },
           )
         })
+        const conformanceLevel = file.conformanceLevel ?? 'working_paper'
         reply.header('Content-Type', file.mimeType)
         reply.header('Content-Disposition', `attachment; filename="${safeAttachmentName(file.filename)}"`)
+        reply.header('X-Nessie-Export-Conformance', conformanceLevel)
+        if (file.dialectId) {
+          reply.header('X-Nessie-Export-Dialect', file.dialectId)
+        }
+        if (file.mimeType.startsWith('application/json')) {
+          try {
+            const parsed: unknown = JSON.parse(file.content.toString('utf8'))
+            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+              const enriched = {
+                ...(parsed as Record<string, unknown>),
+                conformanceLevel,
+                ...(file.dialectId ? { dialectId: file.dialectId } : {}),
+              }
+              return reply.send(Buffer.from(JSON.stringify(enriched, null, 2) + '\n', 'utf8'))
+            }
+          } catch {
+            // Fall through and send raw buffer if JSON payload is not an object.
+          }
+        }
         return reply.send(file.content)
       } catch (error) {
         if (error instanceof FinanceEntityError && error.code === 'not_found') {
@@ -219,7 +252,13 @@ export function registerFinanceCfoSandboxRoutes(
             entity,
             handler.countryCode as EuUkCountryCode,
           )
-          const identifiers = {
+          const isPersonalEntity = entity.entityKind === 'personal' || entity.entityKind === 'sole_trader'
+          const identifiers: {
+            vatNumber?: string
+            companyRegistrationNumber?: string
+            taxId?: string
+            personalTin?: string
+          } = {
             ...(body.identifiers?.vatNumber && entity.vatRegistered
               ? { vatNumber: body.identifiers.vatNumber }
               : {}),
@@ -231,7 +270,11 @@ export function registerFinanceCfoSandboxRoutes(
             ...(entity.companyRegistrationNumber
               ? { companyRegistrationNumber: entity.companyRegistrationNumber }
               : {}),
-            ...(entity.taxId ? { personalTin: entity.taxId } : {}),
+            ...(entity.taxId
+              ? isPersonalEntity
+                ? { personalTin: entity.taxId }
+                : { taxId: entity.taxId }
+              : {}),
           }
           const report = runAdversarialFinanceReview(
             {

@@ -457,3 +457,40 @@ test('Astra Round 2 statutory, date/FX, reverse-charge export & VAT-example regr
     assert.ok(!body.includes('120,00') && !body.includes('120.00'), `${cc} export must not add 20% VAT to RC invoice`)
   }
 })
+
+test('Astra Round 3: UK CTM03925, period/taxYear guard, RO grossProceeds, LU NWT credit & strict fork', () => {
+  const reg = createDefaultCountryFinanceRegistry()
+  const run = (cc: EuUkCountryCode, body: Record<string, unknown>) =>
+    reg.get(cc).calculateTaxSuite(CountryTaxCalculationRequestSchema.parse({
+      countryCode: cc, taxYear: 2026, entityKind: 'company', entityName: `${cc} Co`, ...body,
+    })).result
+  const ukAbgh = (netAmount: number, abgh: number) => run('GB', {
+    exemptAbghDistributions: abgh,
+    invoices: [{
+      id: '1', date: '2026-06-01', number: 'UK-1', customerName: 'C', customerCountry: 'GB',
+      netAmount, vatRatePercent: 20, vatTreatment: 'domestic_standard',
+    }],
+  }).corporateTax.totalCorporateTax
+  assert.equal(ukAbgh(85_000, 15_000), 19_337.5)
+  assert.equal(ukAbgh(90_000, 15_000), 20_635.71)
+  for (const [periodStart, periodEnd] of [['2025-01-01', '2025-12-31'], ['2027-01-01', '2027-12-31']] as const) {
+    assert.throws(() => run('GB', { periodStart, periodEnd }), /tax_year_period_mismatch/)
+  }
+  assert.equal(run('GB', { periodStart: '2026-04-06', periodEnd: '2027-04-05' }).taxYear, 2026)
+  const roGross = run('RO', {
+    entityKind: 'personal',
+    personalCapitalGain: { amount: 100_000, grossProceeds: 500_000, assetClass: 'real_estate', holdingMonths: 24 },
+  })
+  assert.equal(roGross.personalAndDistribution.capitalGainTax, 15_000)
+  const luNwt = (credit: number) => run('LU', {
+    unitaryNetWorth: 2_000_000, balanceSheetTotal: 2_500_000, priorYearCitForNwtCredit: credit,
+  }).corporateTax.totalCorporateTax
+  assert.equal(luNwt(5_000), 5_000)
+  assert.equal(luNwt(20_000), 4_815)
+  class MultiArgDe extends DeCountryFinanceHandler { constructor(_a: string, _b: number) { super() } }
+  const fixed = { now: () => new Date('2026-06-01T00:00:00Z') }
+  assert.throws(() => reg.fork().override('DE', Object.assign({}, reg.get('DE'))).fork(fixed),
+    /override_requires_factory_for_fork_deps/)
+  assert.throws(() => reg.fork().override('DE', new MultiArgDe('x', 1)).fork(fixed),
+    /override_requires_factory_for_fork_deps/)
+})

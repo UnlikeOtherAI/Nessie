@@ -46,18 +46,18 @@ export const DEFAULT_PEER_MODEL_CATALOGUE: readonly AdversarialModelCandidate[] 
   { provider: 'xai', model: 'grok-3-mini-fast', tier: 'low', effort: 'low' },
 ]
 
-const FAMILY_PREFIX_RULES: readonly {
+const CANONICAL_MODEL_FAMILY_RULES: readonly {
   family: string
-  tokens: readonly string[]
-  boundedTokens?: readonly string[]
+  pattern: RegExp
 }[] = [
-  { family: 'anthropic', tokens: ['anthropic', 'claude'] },
-  { family: 'openai', tokens: ['openai', 'gpt-', 'chatgpt'], boundedTokens: ['o1', 'o3', 'o4'] },
-  { family: 'google', tokens: ['google', 'gemini', 'gemma'] },
-  { family: 'xai', tokens: ['xai', 'x-ai', 'grok'] },
-  { family: 'deepseek', tokens: ['deepseek'] },
-  { family: 'meta', tokens: ['meta', 'llama'] },
-  { family: 'mistral', tokens: ['mistral', 'codestral', 'pixtral', 'mixtral'] },
+  { family: 'anthropic', pattern: /^claude(?:[-_.]|$)/ },
+  { family: 'openai', pattern: /^(?:gpt|o1|o3|o4|chatgpt)(?:[-_.]|$)/ },
+  { family: 'google', pattern: /^gemini(?:[-_.]|$)/ },
+  { family: 'xai', pattern: /^grok(?:[-_.]|$)/ },
+  { family: 'meta', pattern: /^llama(?:[-_.]|$)/ },
+  { family: 'mistral', pattern: /^(?:mistral|mixtral|codestral|pixtral|ministral)(?:[-_.]|$)/ },
+  { family: 'deepseek', pattern: /^deepseek(?:[-_.]|$)/ },
+  { family: 'qwen', pattern: /^qwen(?:[-_.]|$)/ },
 ]
 
 const MODEL_ROUTING_PREFIXES: readonly string[] = [
@@ -75,6 +75,7 @@ const MODEL_ROUTING_PREFIXES: readonly string[] = [
   'meta.',
   'mistral.',
   'deepseek.',
+  'qwen.',
   'ledger-',
   'vertex-',
   'bedrock-',
@@ -118,16 +119,9 @@ export function canonicalizeModelId(model: string): string {
     .replace(/(\d)\.(\d)/g, '$1-$2')
 }
 
-function matchFamily(value: string): string | null {
-  for (const rule of FAMILY_PREFIX_RULES) {
-    if (rule.tokens.some(prefix => value.startsWith(prefix))) {
-      return rule.family
-    }
-    if (
-      rule.boundedTokens?.some(
-        token => value === token || value.startsWith(`${token}-`) || value.startsWith(`${token}_`),
-      )
-    ) {
+function matchCanonicalModelFamily(canonicalModel: string): string | null {
+  for (const rule of CANONICAL_MODEL_FAMILY_RULES) {
+    if (rule.pattern.test(canonicalModel)) {
       return rule.family
     }
   }
@@ -135,29 +129,15 @@ function matchFamily(value: string): string | null {
 }
 
 /**
- * Map a provider and model identifier into a canonical model family using
- * structural prefix checks. Inspects the canonical model identifier before the
- * provider so cross-hosted models (e.g. Vertex/Bedrock Claude) classify by
- * canonical family and unrecognized deployment aliases return `'unknown'`.
+ * Map a model identifier into a canonical model family using strict canonical
+ * model-name prefix/token matching. Never infers a family from hosting/routing
+ * provider strings (`vertex`, `bedrock`, `azure`, `openrouter`, `ledger`,
+ * `custom`, `openai-compatible`, etc.); opaque deployment aliases always
+ * return `'unknown'`.
  */
-export function inferModelFamily(provider: string, model: string): string {
+export function inferModelFamily(_provider: string, model: string): string {
   const canonicalModel = canonicalizeModelId(model)
-  const byCanonical = matchFamily(canonicalModel)
-  if (byCanonical) return byCanonical
-  const strippedModel = stripRoutingPrefixes(model)
-  const byStrippedModel = matchFamily(strippedModel)
-  if (byStrippedModel) return byStrippedModel
-  const normModel = normalizeSegment(model)
-  const byModel = matchFamily(normModel)
-  if (byModel) return byModel
-
-  const strippedProvider = stripRoutingPrefixes(provider)
-  const byStrippedProvider = matchFamily(strippedProvider)
-  if (byStrippedProvider) return byStrippedProvider
-  const normProvider = normalizeSegment(provider)
-  const byProvider = matchFamily(normProvider)
-  if (byProvider) return byProvider
-  return 'unknown'
+  return matchCanonicalModelFamily(canonicalModel) ?? 'unknown'
 }
 
 const isSameModel = (a: AdversarialModelCandidate, b: AdversarialModelCandidate): boolean =>

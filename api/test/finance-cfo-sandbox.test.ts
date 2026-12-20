@@ -183,6 +183,7 @@ describe('zero-Docker declarative input->output verification scripts', () => {
       'assert sum(output.rows.netAmount) ~= sum(input.rows.netAmount) tol 0.01',
       'assert sum(output.rows.grossAmount) ~= sum(input.rows.netAmount) + sum(input.rows.vatAmount) tol 0.01',
       'assert round(1.005, 2) == 1.01',
+      'assert round(0.3 - 0.195, 2) == 0.11',
       'assert invoices.0.netAmount == 200000',
       'assert vat.netVatPayable ~= 37900 tol 0.01',
       'assert corporateTax.totalCorporateTax > 0',
@@ -198,7 +199,7 @@ describe('zero-Docker declarative input->output verification scripts', () => {
       transformedRows,
     })
     assert.equal(result.passed, true, JSON.stringify(result.results))
-    assert.equal(result.passedCount, 7)
+    assert.equal(result.passedCount, 8)
     assert.equal(result.failedCount, 0)
     assert.equal(result.inputDigest.length, 64)
     assert.equal(result.outputDigest.length, 64)
@@ -268,6 +269,23 @@ describe('cross-model peer-weight adversarial reviewer (P0.4, P1.30, P2.3)', () 
     assert.equal(inferModelFamily('ledger-openai', 'gpt-5'), 'openai')
     assert.equal(inferModelFamily('google', 'gemini-2.5-pro'), 'google')
     assert.equal(inferModelFamily('xai', 'grok-4.7'), 'xai')
+    assert.equal(inferModelFamily('openrouter', 'qwen/qwen-2.5-72b'), 'qwen')
+
+    // P1.30: opaque deployment aliases on hosting/routing providers MUST return 'unknown'
+    for (const host of ['azure', 'bedrock', 'vertex', 'openrouter', 'ledger', 'custom', 'openai-compatible']) {
+      assert.equal(inferModelFamily(host, 'prod-finance-v2'), 'unknown')
+    }
+    const opaquePool = selectAdversarialReviewModel(
+      { provider: 'anthropic', model: 'claude-opus-4-6', tier: 'high' },
+      [
+        { provider: 'azure', model: 'prod-finance-v2', tier: 'high' },
+        { provider: 'bedrock', model: 'prod-finance-v2', tier: 'high' },
+        { provider: 'openai-compatible', model: 'finance-alias-1', tier: 'high' },
+      ],
+    )
+    assert.equal(opaquePool.reviewerAvailable, false)
+    assert.equal(opaquePool.reviewer, null)
+    assert.equal(opaquePool.crossFamily, false)
 
     // Explicit empty availableModels MUST report unavailable (never invent an OpenAI reviewer!)
     const emptyPool = selectAdversarialReviewModel(

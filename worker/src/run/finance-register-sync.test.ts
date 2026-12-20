@@ -208,7 +208,7 @@ describe('worker finance-register-sync sweep & reminders', () => {
           status: 'upcoming',
           nextReminderAt: new Date('2026-07-20T09:00:00.000Z'),
           reminderDaysBefore: [30, 14, 7, 1],
-          entity: { reportingTimezone: 'Europe/Prague' },
+          entity: { reportingTimezone: 'Europe/Prague', countryCode: 'CZ' },
         }],
       },
       $transaction: async <T>(fn: (tx: typeof fakeTx) => Promise<T>) => fn(fakeTx),
@@ -236,7 +236,19 @@ describe('worker finance-register-sync sweep & reminders', () => {
       vatRegistered: true,
     })
     assert.equal(createdAlerts.length, 2)
-    assert.equal((createdAlerts[0] as { kind: string }).kind, 'task_due')
+    const firstAlert = createdAlerts[0] as {
+      kind: string
+      metadata: Record<string, unknown>
+    }
+    assert.equal(firstAlert.kind, 'task_due')
+    assert.equal(firstAlert.metadata.source, 'finance_compliance')
+    assert.equal(firstAlert.metadata.obligationId, 'ob-1')
+    assert.equal(firstAlert.metadata.entityId, 'ent-1')
+    assert.equal(firstAlert.metadata.teamId, 'team-1')
+    assert.equal(firstAlert.metadata.countryCode, 'CZ')
+    assert.equal(firstAlert.metadata.dueDate, '2026-08-07')
+    assert.equal(firstAlert.metadata.daysRemaining, 18)
+    assert.equal(firstAlert.metadata.route, '/finance/live/compliance?entityId=ent-1')
     assert.equal(obligationUpdates.length, 1)
     assert.ok((obligationUpdates[0]!.data as { lastRemindedAt?: Date }).lastRemindedAt instanceof Date)
   })
@@ -317,13 +329,15 @@ describe('worker finance-register-sync sweep & reminders', () => {
       financeRegisterChangeEvent: { create: async () => ({}) },
       financeEntity: { update: async () => ({}) },
       financeComplianceObligation: {
-        findFirst: async ({ where }: { where: { periodEnd?: { lt?: string } } }) => {
-          const lt = where.periodEnd?.lt
-          return obligations
-            .filter(o => !lt || o.periodEnd < lt)
-            .sort((a, b) => b.periodEnd.localeCompare(a.periodEnd))[0] ?? null
+        findUnique: async ({ where }: {
+          where: { entityId_obligationCode_periodKey: { entityId: string; obligationCode: string; periodKey: string } }
+        }) => {
+          const key = where.entityId_obligationCode_periodKey
+          return obligations.find(o => o.entityId === key.entityId
+            && o.obligationCode === key.obligationCode && o.periodKey === key.periodKey) ?? null
         },
-        findUnique: async () => null,
+        findFirst: async ({ where }: { where: { periodEnd?: string } }) =>
+          obligations.find(o => o.periodEnd === where.periodEnd) ?? null,
         updateMany: async (args: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
           updateCalls.push(args)
           const row = obligations.find(o => o.id === args.where.id)
@@ -374,5 +388,65 @@ describe('worker finance-register-sync sweep & reminders', () => {
       (updateCalls[0]!.where.status as { notIn: string[] }).notIn,
       ['submitted', 'paid', 'waived', 'dismissed'],
     )
+  })
+
+  it('skips cleanly when the derived period is already closed without mutating older open periods', async () => {
+    const now = new Date('2026-07-20T10:00:00.000Z')
+    const obligations = [
+      { id: 'ob-fy2024', entityId: 'ent-uk', obligationCode: 'gb_annual_accounts', periodKey: '2024',
+        periodEnd: '2024-12-31', dueDate: '2025-09-30', status: 'overdue', reminderDaysBefore: [60, 30, 14, 7, 1] },
+      { id: 'ob-fy2025', entityId: 'ent-uk', obligationCode: 'gb_annual_accounts', periodKey: '2025',
+        periodEnd: '2025-12-31', dueDate: '2026-09-30', status: 'submitted', reminderDaysBefore: [60, 30, 14, 7, 1] },
+    ]
+    let updateCalled = false
+    let createCalled = false
+    const fakeTx = {
+      financeRegisterMonitor: {
+        findUnique: async () => ({ configVersion: 1, lastCheckedAt: null,
+          lastSnapshotJson: { accountsNextDue: '2026-09-30' } }),
+        updateMany: async () => ({ count: 1 }),
+      },
+      financeRegisterChangeEvent: { create: async () => ({}) },
+      financeEntity: { update: async () => ({}) },
+      financeComplianceObligation: {
+        findUnique: async ({ where }: {
+          where: { entityId_obligationCode_periodKey: { entityId: string; obligationCode: string; periodKey: string } }
+        }) => {
+          const key = where.entityId_obligationCode_periodKey
+          return obligations.find(o => o.entityId === key.entityId
+            && o.obligationCode === key.obligationCode && o.periodKey === key.periodKey) ?? null
+        },
+        findFirst: async () => obligations[0] ?? null,
+        updateMany: async () => { updateCalled = true; return { count: 1 } },
+        create: async () => { createCalled = true; return {} },
+      },
+    }
+    const fakePrisma = {
+      financeRegisterMonitor: {
+        findMany: async () => [{
+          id: 'mon-uk-closed', organizationId: 'org-1', teamId: 'team-1', entityId: 'ent-uk',
+          registerCode: 'gb_companies_house', registerName: 'Companies House', countryCode: 'GB',
+          externalCompanyId: '12345678', pollIntervalHours: 12, configVersion: 1, lastCheckedAt: null,
+          entity: { reportingTimezone: 'Europe/London', fiscalYearStartMonth: 1, fiscalYearStartDay: 1 },
+        }],
+        updateMany: async () => ({ count: 1 }),
+      },
+      financeComplianceObligation: { findMany: async () => [] },
+      $transaction: async <T>(fn: (tx: typeof fakeTx) => Promise<T>) => fn(fakeTx),
+    }
+
+    const res = await sweepDueFinanceRegisterMonitors(fakePrisma as never, {
+      now,
+      companiesHouseApiKey: 'test-key',
+      fetchFn: async () => new Response(JSON.stringify({
+        company_name: 'ACME UK LTD', company_status: 'active', accounts: { next_due: '2026-10-15' },
+      }), { status: 200, headers: { 'content-type': 'application/json' } }),
+    })
+
+    assert.equal(res.changed, 1)
+    assert.equal(updateCalled, false)
+    assert.equal(createCalled, false)
+    assert.equal(obligations[0]!.dueDate, '2025-09-30')
+    assert.equal(obligations[1]!.dueDate, '2026-09-30')
   })
 })

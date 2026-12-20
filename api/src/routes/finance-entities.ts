@@ -21,6 +21,10 @@ import {
   createDefaultCountryFinanceRegistry,
   type CountryFinanceRegistry,
 } from '../services/finance-country/index.js'
+import {
+  FinanceTermsRequiredError,
+  requireFinanceTermsAccepted,
+} from '../services/finance-terms/service.js'
 import type { RouteDeps } from './types.js'
 
 const entitiesPath = '/api/v1/finance/entities'
@@ -42,7 +46,24 @@ export function registerFinanceEntityRoutes(
   deps: RouteDeps,
   registry: CountryFinanceRegistry = createDefaultCountryFinanceRegistry(),
 ) {
-  const run = createFinanceNativeRouteBoundary(deps)
+  const baseRun = createFinanceNativeRouteBoundary(deps)
+  const run: typeof baseRun = (request, reply, json, work) =>
+    baseRun(request, reply, json, async (actor, protect) => {
+      if (actor.actor.actorType === 'user') {
+        try {
+          await requireFinanceTermsAccepted(deps.prisma, {
+            organizationId: actor.tenant.organizationId,
+            userId: actor.actor.actorId,
+          })
+        } catch (error) {
+          if (error instanceof FinanceTermsRequiredError) {
+            return sendApiError(reply, 403, 'FINANCE_TERMS_REQUIRED', error.message)
+          }
+          throw error
+        }
+      }
+      return work(actor, protect)
+    })
 
   app.get(entitiesPath, (request, reply) => run(request, reply, false, async (actor, protect) => {
     const query = parse(listQuery, request.query, reply)
@@ -79,7 +100,12 @@ export function registerFinanceEntityRoutes(
       return reply.status(201).send(createApiResponse(entity))
     } catch (error) {
       if (error instanceof FinanceEntityError && error.code === 'conflict') {
-        return sendApiError(reply, 409, 'FINANCE_ENTITY_CONFLICT', 'A business entity with that slug already exists in this team')
+        return sendApiError(
+          reply,
+          409,
+          'FINANCE_ENTITY_CONFLICT',
+          'A business entity with that slug already exists in this team',
+        )
       }
       throw error
     }
@@ -129,17 +155,20 @@ export function registerFinanceEntityRoutes(
     })),
   ))
 
-  app.post('/api/v1/finance/tax-engine/calculate', (request, reply) => run(request, reply, false, async (_actor, protect) => {
-    const body = parse(CountryTaxCalculationRequestSchema, request.body, reply)
-    if (!body) return
-    return protect(viewAccess, async () => {
-      const handler = registry.get(body.countryCode)
-      const { result } = handler.calculateTaxSuite(body)
-      return CountryTaxCalculationResultSchema.parse(result)
-    })
-  }))
+  app.post('/api/v1/finance/tax-engine/calculate', (request, reply) =>
+    run(request, reply, false, async (_actor, protect) => {
+      const body = parse(CountryTaxCalculationRequestSchema, request.body, reply)
+      if (!body) return
+      return protect(viewAccess, async () => {
+        const handler = registry.get(body.countryCode)
+        const { result } = handler.calculateTaxSuite(body)
+        return CountryTaxCalculationResultSchema.parse(result)
+      })
+    }),
+  )
 
-  app.post(`${entitiesPath}/:id/tax-calculate`, (request, reply) => run(request, reply, false, async (actor, protect) => {
+  app.post(`${entitiesPath}/:id/tax-calculate`, (request, reply) =>
+    run(request, reply, false, async (actor, protect) => {
     const params = parse(idParams, request.params, reply)
     if (!params) return
     const body = parse(CountryTaxCalculationRequestSchema, request.body, reply)
@@ -182,5 +211,6 @@ export function registerFinanceEntityRoutes(
       }
       throw error
     }
-  }))
+    }),
+  )
 }

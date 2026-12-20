@@ -24,6 +24,10 @@ import {
   updateComplianceObligation,
   upsertRegisterMonitor,
 } from '../services/finance-compliance/index.js'
+import {
+  FinanceTermsRequiredError,
+  requireFinanceTermsAccepted,
+} from '../services/finance-terms/service.js'
 import type { RouteDeps } from './types.js'
 
 const entityIdParams = z.object({ entityId: z.string().uuid() }).strict()
@@ -70,7 +74,24 @@ function sendComplianceError(reply: FastifyReply, error: unknown) {
 }
 
 export function registerFinanceComplianceRoutes(app: FastifyInstance, deps: RouteDeps) {
-  const run = createFinanceNativeRouteBoundary(deps)
+  const baseRun = createFinanceNativeRouteBoundary(deps)
+  const run: typeof baseRun = (request, reply, json, work) =>
+    baseRun(request, reply, json, async (actor, protect) => {
+      if (actor.actor.actorType === 'user') {
+        try {
+          await requireFinanceTermsAccepted(deps.prisma, {
+            organizationId: actor.tenant.organizationId,
+            userId: actor.actor.actorId,
+          })
+        } catch (error) {
+          if (error instanceof FinanceTermsRequiredError) {
+            return sendApiError(reply, 403, 'FINANCE_TERMS_REQUIRED', error.message)
+          }
+          throw error
+        }
+      }
+      return work(actor, protect)
+    })
   const base = '/api/v1/finance/compliance'
   const registersBase = '/api/v1/finance/registers'
 

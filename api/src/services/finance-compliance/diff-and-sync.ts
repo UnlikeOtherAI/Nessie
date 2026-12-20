@@ -114,65 +114,43 @@ async function applyRegisterDueDate(
   todayIso: string,
   now: Date,
 ): Promise<FinanceComplianceObligation | null> {
-  const derived = derivePeriodEndingBefore(dueDate, entity.fiscalYearStartMonth, entity.fiscalYearStartDay)
-  const openPeriodMatch = await tx.financeComplianceObligation.findFirst({
+  const expectedPeriod = derivePeriodEndingBefore(dueDate, entity.fiscalYearStartMonth, entity.fiscalYearStartDay)
+  const exact = await tx.financeComplianceObligation.findUnique({
     where: {
-      organizationId: scope.organizationId,
-      teamId: scope.teamId,
-      entityId: entity.id,
-      obligationCode: spec.obligationCode,
-      status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
-      periodEnd: { not: null, lt: dueDate },
+      entityId_obligationCode_periodKey: {
+        entityId: entity.id,
+        obligationCode: spec.obligationCode,
+        periodKey: expectedPeriod.periodKey,
+      },
     },
-    orderBy: [{ periodEnd: 'desc' }, { dueDate: 'desc' }],
   })
 
   let targetId: string | null = null
-  let targetPeriodKey = derived.periodKey
   let targetReminderDays: number[] = [...DEFAULT_REMINDER_DAYS]
   let targetStatus = 'upcoming'
 
-  if (openPeriodMatch && (!openPeriodMatch.periodEnd || openPeriodMatch.periodEnd < dueDate)) {
-    targetId = openPeriodMatch.id
-    targetReminderDays = normalizeReminderDays(openPeriodMatch.reminderDaysBefore)
-    targetStatus = openPeriodMatch.status
+  if (exact) {
+    if (CLOSED_OBLIGATION_STATUS_SET.has(exact.status)) return null
+    if (exact.periodEnd && exact.periodEnd >= dueDate) return null
+    targetId = exact.id
+    targetReminderDays = normalizeReminderDays(exact.reminderDaysBefore)
+    targetStatus = exact.status
   } else {
-    const exact = await tx.financeComplianceObligation.findUnique({
+    const openSamePeriodEnd = await tx.financeComplianceObligation.findFirst({
       where: {
-        entityId_obligationCode_periodKey: {
-          entityId: entity.id,
-          obligationCode: spec.obligationCode,
-          periodKey: derived.periodKey,
-        },
+        organizationId: scope.organizationId,
+        teamId: scope.teamId,
+        entityId: entity.id,
+        obligationCode: spec.obligationCode,
+        status: { notIn: [...CLOSED_OBLIGATION_STATUSES] },
+        periodEnd: expectedPeriod.periodEnd,
       },
+      orderBy: [{ dueDate: 'desc' }],
     })
-    if (exact) {
-      if (!CLOSED_OBLIGATION_STATUS_SET.has(exact.status)) {
-        if (exact.periodEnd && exact.periodEnd >= dueDate) return null
-        targetId = exact.id
-        targetReminderDays = normalizeReminderDays(exact.reminderDaysBefore)
-        targetStatus = exact.status
-      } else if (exact.dueDate === dueDate) {
-        return null
-      } else {
-        targetPeriodKey = `${derived.periodKey}-register`
-        const fallback = await tx.financeComplianceObligation.findUnique({
-          where: {
-            entityId_obligationCode_periodKey: {
-              entityId: entity.id,
-              obligationCode: spec.obligationCode,
-              periodKey: targetPeriodKey,
-            },
-          },
-        })
-        if (fallback && CLOSED_OBLIGATION_STATUS_SET.has(fallback.status)) return null
-        if (fallback) {
-          if (fallback.periodEnd && fallback.periodEnd >= dueDate) return null
-          targetId = fallback.id
-          targetReminderDays = normalizeReminderDays(fallback.reminderDaysBefore)
-          targetStatus = fallback.status
-        }
-      }
+    if (openSamePeriodEnd) {
+      targetId = openSamePeriodEnd.id
+      targetReminderDays = normalizeReminderDays(openSamePeriodEnd.reminderDaysBefore)
+      targetStatus = openSamePeriodEnd.status
     }
   }
 
@@ -209,9 +187,9 @@ async function applyRegisterDueDate(
       teamId: scope.teamId,
       entityId: entity.id,
       obligationCode: spec.obligationCode,
-      periodKey: targetPeriodKey,
-      periodStart: derived.periodStart,
-      periodEnd: derived.periodEnd,
+      periodKey: expectedPeriod.periodKey,
+      periodStart: expectedPeriod.periodStart,
+      periodEnd: expectedPeriod.periodEnd,
       title: spec.title,
       category: spec.category,
       exportFormat: 'portal',

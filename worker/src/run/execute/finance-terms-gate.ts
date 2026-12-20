@@ -1,10 +1,18 @@
+import { createHash } from 'node:crypto'
 import type { PrismaClient } from '@prisma/client'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { CURRENT_FINANCE_TERMS_VERSION } from '@nessie/schemas/finance-terms'
+import {
+  CURRENT_FINANCE_TERMS_VERSION,
+  FINANCE_TERMS_CANONICAL_PAYLOAD,
+} from '@nessie/schemas/finance-terms'
 import { CFO_SLUG } from '@nessie/team-admin'
 import { effectiveUserIdOfActor } from '../pa-tools/access.js'
 
 export { CURRENT_FINANCE_TERMS_VERSION }
+
+export const CURRENT_FINANCE_TERMS_SHA256 = createHash('sha256')
+  .update(FINANCE_TERMS_CANONICAL_PAYLOAD, 'utf8')
+  .digest('hex')
 
 type FinanceGateRunContext = {
   agent: { systemSlug?: string | null }
@@ -20,12 +28,14 @@ export type FinanceTermsGateResult =
   | {
     allowed: true
     termsVersion: string
+    termsContentSha256: string
     acceptanceId: string
     acceptedAt: Date
   }
   | {
     allowed: false
     requiredVersion: string
+    requiredContentSha256: string
     message: string
   }
 
@@ -36,7 +46,7 @@ export const isFinanceGatedTool = (toolName: string): boolean => {
 
 /**
  * Fail-closed server-side check confirming a human user has explicitly accepted
- * the active version of the Finance & CFO Terms & Legal Disclaimer in this org.
+ * the active version and exact canonical SHA-256 of the Finance & CFO Terms.
  */
 export const checkUserFinanceTermsGate = async (
   prisma: Pick<PrismaClient, 'financeTermsAcceptance'>,
@@ -47,14 +57,16 @@ export const checkUserFinanceTermsGate = async (
       organizationId: input.organizationId,
       userId: input.userId,
       termsVersion: CURRENT_FINANCE_TERMS_VERSION,
+      termsContentSha256: CURRENT_FINANCE_TERMS_SHA256,
     },
     orderBy: { acceptedAt: 'desc' },
-    select: { id: true, acceptedAt: true, termsVersion: true },
+    select: { id: true, acceptedAt: true, termsVersion: true, termsContentSha256: true },
   })
   if (acceptance) {
     return {
       allowed: true,
       termsVersion: acceptance.termsVersion,
+      termsContentSha256: acceptance.termsContentSha256,
       acceptanceId: acceptance.id,
       acceptedAt: acceptance.acceptedAt,
     }
@@ -62,6 +74,7 @@ export const checkUserFinanceTermsGate = async (
   return {
     allowed: false,
     requiredVersion: CURRENT_FINANCE_TERMS_VERSION,
+    requiredContentSha256: CURRENT_FINANCE_TERMS_SHA256,
     message: FINANCE_TERMS_REQUIRED_MESSAGE,
   }
 }
