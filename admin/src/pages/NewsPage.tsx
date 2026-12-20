@@ -2,6 +2,7 @@ import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 import { useBack } from '../navigation/useBack'
+import { usePublishScreenTitle } from '../navigation/screen'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { NewsDialog } from '../components/features/announcements/NewsDialog'
 import { NewsReader } from '../components/features/announcements/NewsReader'
@@ -17,6 +18,10 @@ export const NewsPage = () => {
     && typeof state.returnTo === 'string' ? state.returnTo : null
 
   const close = useBack('/settings', { returnTo })
+  // The wide layout shows News as a dialog over the page behind it, so no
+  // header names the screen and the tab would read a bare "Nessie": publish the
+  // title here. The single layout's `ScreenHeader` publishes it there.
+  usePublishScreenTitle(location.pathname, t('newsTitle'), layout === 'split')
 
   if (layout === 'split') {
     return <NewsDialog onClose={close} routeTabs />

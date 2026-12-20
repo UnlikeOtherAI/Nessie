@@ -40,6 +40,7 @@
     "messageWorkingAgent": "Écrire à {{recipient}} — ce message sera lu à la prochaine étape",
     "messageRoom": "Écrire dans #{{channel}} ou mentionner un agent avec @",
     "channelFallback": "canal",
+    "listLoadFailed": "Impossible de charger les canaux.",
     "scope": "Canaux",
     "openIn": "Ouvrir #{{channel}} dans {{scope}}",
     "findMatches": "Rechercher #{{channel}} ({{count}} résultats)",
