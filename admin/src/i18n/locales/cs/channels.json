@@ -64,6 +64,7 @@
   },
   "createChannel": {
     "error": "Kanál se nepodařilo vytvořit.",
+    "alreadyExists": "Kanál s tímto názvem už existuje.",
     "title": "Vytvořit kanál",
     "name": "Název",
     "placeholder": "např. revize-návrhů",

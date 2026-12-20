@@ -4,7 +4,11 @@ import { QueryClient } from '@tanstack/react-query'
 import type { ThreadMessageRecord } from '../src/lib/api-client'
 import { cacheSentThreadMessage } from '../src/facades/messages/sent-message-cache'
 import { threadKeys } from '../src/facades/threads/keys'
-import { flattenThreadMessagePages, type ThreadMessagePages } from '../src/facades/threads/queries'
+import {
+  flattenThreadMessagePages,
+  patchThreadMessageReplyMeta,
+  type ThreadMessagePages,
+} from '../src/facades/threads/queries'
 
 const message = (id: string, rootMessageId: string | null = null): ThreadMessageRecord => ({
   id, rootMessageId, threadId: 'thread', role: 'user', userId: 'viewer',
@@ -69,5 +73,118 @@ test('a history snapshot started before acceptance cannot erase the acknowledged
     await Promise.resolve()
     assert.deepEqual(flattenThreadMessagePages(queries.getQueryData<ThreadMessagePages>(key))
       .map((row) => row.id), ['accepted'])
+  } finally { queries.clear() }
+})
+
+test('posting reply #2 immediately increments the cached parent message replyCount without reload', () => {
+  const queries = client()
+  const messagesKey = threadKeys.messages('thread')
+  const rootKey = threadKeys.message('thread', 'root')
+  const rootMessage: ThreadMessageRecord = {
+    ...message('root'),
+    replyCount: 1,
+    lastReplyAt: '2026-10-11T22:39:00.000Z',
+    replyParticipantIds: ['user-a'],
+  }
+  const reply2: ThreadMessageRecord = {
+    ...message('reply-2', 'root'),
+    userId: 'user-b',
+    createdAt: '2026-10-11T22:40:00.000Z',
+  }
+  queries.setQueryData<ThreadMessagePages>(messagesKey, {
+    pageParams: [undefined, 'older'],
+    pages: [
+      { data: [message('newest')], meta: { hasMore: true, nextCursor: 'older' } },
+      { data: [rootMessage], meta: { hasMore: false, nextCursor: null } },
+    ],
+  })
+  queries.setQueryData<{ message: ThreadMessageRecord }>(rootKey, { message: rootMessage })
+  try {
+    cacheSentThreadMessage(queries, reply2)
+    // Repeated acknowledgement of the same reply id must remain idempotent.
+    cacheSentThreadMessage(queries, reply2)
+
+    const parent = flattenThreadMessagePages(queries.getQueryData<ThreadMessagePages>(messagesKey))
+      .find((entry) => entry.id === 'root')
+    assert.equal(parent?.replyCount, 2)
+    assert.equal(parent?.lastReplyAt, '2026-10-11T22:40:00.000Z')
+    assert.deepEqual(parent?.replyParticipantIds, ['user-a', 'user-b'])
+
+    const rootDetail = queries.getQueryData<{ message: ThreadMessageRecord }>(rootKey)
+    assert.equal(rootDetail?.message.replyCount, 2)
+    assert.equal(rootDetail?.message.lastReplyAt, '2026-10-11T22:40:00.000Z')
+    assert.deepEqual(rootDetail?.message.replyParticipantIds, ['user-a', 'user-b'])
+    assert.equal(queries.getQueryState(messagesKey)?.isInvalidated, true)
+  } finally { queries.clear() }
+})
+
+test('reply acknowledgement does not double-increment if message.reply.meta already landed', () => {
+  const queries = client()
+  const messagesKey = threadKeys.messages('thread')
+  const rootMessage: ThreadMessageRecord = {
+    ...message('root'),
+    replyCount: 1,
+    lastReplyAt: '2026-10-11T22:39:00.000Z',
+    replyParticipantIds: ['user-a'],
+  }
+  const reply2: ThreadMessageRecord = {
+    ...message('reply-2', 'root'),
+    userId: 'user-b',
+    createdAt: '2026-10-11T22:40:00.000Z',
+  }
+  queries.setQueryData<ThreadMessagePages>(messagesKey, {
+    pageParams: [undefined],
+    pages: [{ data: [rootMessage], meta: { hasMore: false, nextCursor: null } }],
+  })
+  try {
+    queries.setQueryData<ThreadMessagePages>(messagesKey, (pages) => patchThreadMessageReplyMeta(pages, {
+      rootMessageId: 'root',
+      replyCount: 2,
+      lastReplyAt: '2026-10-11T22:40:00.000Z',
+      replyParticipantIds: ['user-a', 'user-b'],
+    }))
+    cacheSentThreadMessage(queries, reply2)
+    const parent = flattenThreadMessagePages(queries.getQueryData<ThreadMessagePages>(messagesKey))
+      .find((entry) => entry.id === 'root')
+    assert.equal(parent?.replyCount, 2)
+    assert.deepEqual(parent?.replyParticipantIds, ['user-a', 'user-b'])
+  } finally { queries.clear() }
+})
+
+test('a stale pre-send channel messages fetch cannot overwrite the incremented replyCount', async () => {
+  const queries = client()
+  const messagesKey = threadKeys.messages('thread')
+  const rootWithOneReply: ThreadMessageRecord = {
+    ...message('root'),
+    replyCount: 1,
+    lastReplyAt: '2026-10-11T22:39:00.000Z',
+    replyParticipantIds: ['user-a'],
+  }
+  queries.setQueryData<ThreadMessagePages>(messagesKey, {
+    pageParams: [undefined],
+    pages: [{ data: [rootWithOneReply], meta: { hasMore: false, nextCursor: null } }],
+  })
+  let release!: (value: { data: ThreadMessageRecord[] }) => void
+  let started!: () => void
+  const requested = new Promise<void>((resolve) => { started = resolve })
+  const staleFetch = queries.fetchInfiniteQuery({
+    queryKey: messagesKey, initialPageParam: undefined, getNextPageParam: () => undefined, staleTime: 0,
+    queryFn: () => {
+      started()
+      return new Promise<{ data: ThreadMessageRecord[] }>((resolve) => { release = resolve })
+    },
+  })
+  try {
+    await requested
+    cacheSentThreadMessage(queries, {
+      ...message('reply-2', 'root'),
+      createdAt: '2026-10-11T22:40:00.000Z',
+    })
+    release({ data: [rootWithOneReply] })
+    await staleFetch.catch(() => undefined)
+    await Promise.resolve()
+    const parent = flattenThreadMessagePages(queries.getQueryData<ThreadMessagePages>(messagesKey))
+      .find((entry) => entry.id === 'root')
+    assert.equal(parent?.replyCount, 2)
   } finally { queries.clear() }
 })

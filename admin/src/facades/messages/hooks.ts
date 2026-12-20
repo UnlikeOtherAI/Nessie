@@ -62,9 +62,15 @@ export const useSendMessage = (threadId?: string) =>
       observeProductOperation('chat_send', () =>
         api.post<SendMessageResponse>(`/api/v1/messaging/threads/${threadId}/messages`, input)),
     onSuccess: (response, _vars, { queryClient }) => {
+      const targetThreadId = response.message.threadId || threadId
       cacheSentThreadMessage(queryClient, response.message)
-      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
-      void queryClient.invalidateQueries({ queryKey: threadKeys.replies(threadId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.messages(targetThreadId) })
+      void queryClient.invalidateQueries({ queryKey: threadKeys.replies(targetThreadId) })
+      if (response.message.rootMessageId) {
+        void queryClient.invalidateQueries({
+          queryKey: threadKeys.message(targetThreadId, response.message.rootMessageId),
+        })
+      }
       // A new message can move activity across keyset page boundaries.
       void queryClient.resetQueries({ queryKey: threadKeys.activityRoot })
       const title = response?.conversationTitle
