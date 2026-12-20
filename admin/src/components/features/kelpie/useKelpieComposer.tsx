@@ -7,7 +7,7 @@ import { toolbarButtonClass } from '../channels/channel-presentation'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { nativeKelpieClientId, nativeBrowserContext } from '../../../lib/native-kelpie'
 import { useNativeKelpieAvailable } from '../../../hooks/useNativeKelpieAvailable'
-import { useNativeKelpiePresentation } from './useNativeKelpiePresentation'
+import { useNativeKelpiePresentation } from '../../../facades/kelpie/useNativeKelpiePresentation'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 
 const KelpiePicker = lazyDoorway(() =>

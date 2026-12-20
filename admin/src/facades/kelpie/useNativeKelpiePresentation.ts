@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { z } from 'zod'
 import { KelpiePresentationSchema } from '@nessie/schemas'
-import { useApiClient } from '../../../providers/ApiClientProvider'
-import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { subscribeAgentActivity } from '../../../facades/agents/activity-socket'
-import { isCurrentTeamContent, readTeamContentContext } from '../../../lib/team-content-context'
-import { requestConnectNativeKelpie } from '../../../lib/native-kelpie'
+import { useApiClient } from '../../providers/ApiClientProvider'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
+import { subscribeAgentActivity } from '../agents/activity-socket'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
+import { requestConnectNativeKelpie } from '../../lib/native-kelpie'
 
 const Pending = z.object({ requests: z.array(KelpiePresentationSchema).max(4) }).strict()
 

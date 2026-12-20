@@ -1,6 +1,6 @@
 import { nativeKelpieClientId } from '../../lib/native-kelpie'
 import { useNativeKelpieAvailable } from '../../hooks/useNativeKelpieAvailable'
-import { useNativeKelpiePresentation } from '../../components/features/kelpie/useNativeKelpiePresentation'
+import { useNativeKelpiePresentation } from '../../facades/kelpie/useNativeKelpiePresentation'
 import { buildChannelMessagePath } from '@nessie/schemas'
 import { ANDROID_PAGE_HANDOFF_MS } from '@nessie/screen-bar'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
