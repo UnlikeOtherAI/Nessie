@@ -206,6 +206,11 @@ const RootRouteRedirect = () => {
   )
 }
 
+const ChannelsThreadsRedirect = () => {
+  const { hash, search } = useLocation()
+  return <RedirectRoute to={{ hash, pathname: '/channels/inbox/threads', search }} />
+}
+
 // `/admin`, `/settings` and `/comms` are list roots (docs/navigation/overview.md §1): on
 // a phone the section's list is the page, which the shell draws in place of
 // this route's element; a wider layout pins that list beside the detail
@@ -240,6 +245,7 @@ export const createAppRouter = (basename = '/') => {
       { path: '/channels/inbox/shared', element: lazyElement(ChannelsInboxTriagePage, 'list') },
       { path: '/channels/inbox/projects/:projectId', element: lazyElement(ChannelsInboxTriagePage, 'list') },
       { path: '/channels/inbox/threads', element: lazyElement(ThreadsPage, 'list') },
+      { path: '/channels/threads', element: <ChannelsThreadsRedirect /> },
       { path: '/channels/inbox/unread', element: lazyElement(ChannelsInboxTriagePage, 'list') },
       { path: '/channels/inbox/mail/compose', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/channels/inbox/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },

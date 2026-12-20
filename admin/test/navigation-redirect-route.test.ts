@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import { JSDOM } from 'jsdom'
+import { familyAddressOf } from '../src/navigation/family-addresses.js'
+import { matchSurface } from '../src/navigation/surfaces.js'
 
 const settle = async (act: (callback: () => Promise<void>) => Promise<void>): Promise<void> => {
   await act(async () => {
@@ -17,6 +19,21 @@ test('router.tsx redirects through RedirectRoute, never a bare Navigate', () => 
   assert.match(source, /<RedirectRoute to=/)
   assert.ok(source.indexOf("path: '/knowledge-base/pages/:pageId'") < source.indexOf('element: <AdminShellLayout />'),
     'document bookmark resolves before the shell tries to classify a stack screen')
+})
+
+test('router.tsx redirects /channels/threads to /channels/inbox/threads before :channelId', () => {
+  const source = readFileSync(new URL('../src/router.tsx', import.meta.url), 'utf8')
+  const threadsIndex = source.indexOf("path: '/channels/threads'")
+  const channelsIndex = source.indexOf("path: '/channels'")
+  assert.ok(threadsIndex >= 0, '/channels/threads route is declared')
+  assert.ok(channelsIndex > threadsIndex, '/channels/threads precedes /channels/:channelId')
+  assert.match(source, /pathname: '\/channels\/inbox\/threads'/)
+
+  const matched = matchSurface('/channels/threads')
+  assert.ok(matched)
+  assert.equal(matched.surface.section, 'channels')
+  assert.equal(matched.surface.identityOf, undefined)
+  assert.equal(familyAddressOf({ pathname: '/channels/threads' }), null)
 })
 
 for (const pageLink of [false, true]) {

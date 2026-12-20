@@ -25,6 +25,7 @@ import {
   resolveSecretRows,
   secretMatchesTab,
   SecretMetadataTable,
+  type SecretRow,
   type SecretsTab,
 } from '../src/components/features/settings/SecretMetadataTable.js'
 import { ExpandableTable } from '../src/components/shared/ExpandableTable.js'
@@ -81,6 +82,7 @@ const precedenceContext = { userId: 'user-1', teamId: 'team-1', projectId: 'proj
 // helper does what `SecretsPanel` does before rendering.
 type TableCase = {
   isLoading?: boolean
+  onRevoke?: (secret: SecretRow) => void
   revokingReference?: string | null
   secrets?: SecretRecord[]
   tab?: SecretsTab
@@ -88,6 +90,7 @@ type TableCase = {
 
 const tableElement = ({
   isLoading = false,
+  onRevoke = () => undefined,
   revokingReference = null,
   secrets = [secret],
   tab = 'active',
@@ -98,7 +101,7 @@ const tableElement = ({
       createElement(SecretMetadataTable, {
         isLoading,
         onEdit: () => undefined,
-        onRevoke: () => undefined,
+        onRevoke,
         revokingReference,
         rows: resolveSecretRows(secrets, precedenceContext)
           .filter((row) => secretMatchesTab(row, tab)),
@@ -131,12 +134,12 @@ test('secret metadata is a semantic table with clear copy controls', () => {
   assert.match(html, /aria-label="Edit STRIPE_API_KEY"/)
 })
 
-test('a key the viewer may not manage offers no Show, Copy or Edit', () => {
+test('a key the viewer may not manage offers no Show, Copy, Edit or Revoke', () => {
   const html = renderTable({ secrets: [organizationSecret] })
   assert.doesNotMatch(html, /data-nessie-private="secret-value"/)
   assert.doesNotMatch(html, />Show</)
   assert.doesNotMatch(html, />Edit</)
-  assert.match(html, />Revoke</, 'Revoke stays: the server decides it')
+  assert.doesNotMatch(html, />Revoke</)
 })
 
 test('a key\'s login details sit under its name', () => {
@@ -292,11 +295,13 @@ test('a secret pinned by a lock above is shown, dimmed, and says who decided', (
   assert.doesNotMatch(html, /Overridden by/)
 })
 
-test('a locked row keeps its Revoke button — an unusable secret is still one to remove', () => {
+test('a locked row keeps its Revoke button when the viewer may manage it', () => {
   const locked = { ...organizationSecret, locked: true }
-  const html = renderTable({ secrets: [locked, secret] })
+  const memberHtml = renderTable({ secrets: [locked, secret] })
+  assert.equal(memberHtml.match(/>Revoke<\/button>/g)?.length, 1)
 
-  assert.equal(html.match(/>Revoke<\/button>/g)?.length, 2)
+  const adminHtml = renderTable({ secrets: [{ ...locked, viewerMayManage: true }, secret] })
+  assert.equal(adminHtml.match(/>Revoke<\/button>/g)?.length, 2)
 })
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', {
@@ -389,6 +394,43 @@ test('copying a secret reference announces useful feedback', async () => {
     else Reflect.deleteProperty(dom.window.navigator, 'clipboard')
     restoreDom()
   }
+})
+
+test('clicking Revoke delegates directly to the parent without opening a duplicate dialog', async () => {
+  const restoreDom = installDom()
+  const container = dom.window.document.createElement('div')
+  dom.window.document.body.appendChild(container)
+  const root = createRoot(container)
+  const revoked: SecretRow[] = []
+
+  try {
+    await act(async () => {
+      root.render(tableElement({ onRevoke: (row) => revoked.push(row) }))
+    })
+    const revokeButton = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (button) => button.textContent === 'Revoke',
+    )
+    assert.ok(revokeButton)
+    await act(async () => revokeButton.click())
+    assert.equal(revoked.length, 1)
+    assert.equal(revoked[0]?.name, 'STRIPE_API_KEY')
+    assert.equal(revoked[0]?.reference, 'secret_123')
+    assert.equal(dom.window.document.querySelector('[role="dialog"]'), null)
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    restoreDom()
+  }
+})
+
+test('SecretsPanel owns one revoke confirmation dialog naming the secret key, not its raw reference', () => {
+  const panel = readFileSync(
+    fileURLToPath(new URL('../src/pages/settings/SecretsPanel.tsx', import.meta.url)),
+    'utf8',
+  )
+  assert.match(panel, /useState<SecretRow \| null>\(null\)/)
+  assert.match(panel, /body=\{t\('secrets\.revokeConfirmation', \{ name: pendingRevoke\?\.name \?\? '' \}\)\}/)
+  assert.match(panel, /variables=\{pendingRevoke\?\.reference \?\? null\}/)
 })
 
 test('an Admin table stays in its own surface', async () => {

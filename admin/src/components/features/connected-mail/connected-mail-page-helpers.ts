@@ -40,7 +40,7 @@ export const asMailboxThread = (
   hasAttachments: thread.hasAttachments,
   hasBounce: false,
   id: thread.id,
-  lastMessageAt: thread.receivedAt ?? new Date(0).toISOString(),
+  lastMessageAt: thread.receivedAt ?? null,
   messageCount: thread.messageCount,
   participants: thread.from ? [thread.from] : [],
   replied: thread.replied,

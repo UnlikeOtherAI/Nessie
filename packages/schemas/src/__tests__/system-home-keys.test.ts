@@ -9,6 +9,7 @@ import {
   groupDmKey,
   isPrivateAgentHomeKey,
   legacySelfDmKey,
+  parseGroupDmKey,
   parsePrivateAgentHomeKey,
   parseSharedAgentDmKey,
   parseSystemHomeKey,
@@ -61,6 +62,25 @@ test('a private agent’s home is recognised before it is read as two people', (
   assert.equal(isGroupDmKey(group), true)
   assert.equal(isGroupDmKey(pair), false)
   assert.equal(personDmParticipantIds(group), null)
+  assert.deepEqual(parseGroupDmKey(group), {
+    agentIds: [AGENT],
+    organizationId: ORG,
+    teamId: TEAM,
+    userIds: [ME, YOU].sort(),
+  })
+  assert.deepEqual(
+    parseGroupDmKey(groupDmKey({ agentIds: [], organizationId: ORG, teamId: TEAM, userIds: [ME, YOU] })),
+    { agentIds: [], organizationId: ORG, teamId: TEAM, userIds: [ME, YOU].sort() },
+  )
+  assert.deepEqual(parseGroupDmKey(`${ORG}:${TEAM}:group:${ME}:${YOU}`), {
+    agentIds: [],
+    organizationId: ORG,
+    teamId: TEAM,
+    userIds: [ME, YOU],
+  })
+  assert.equal(parseGroupDmKey(pair), null)
+  assert.equal(parseGroupDmKey(home), null)
+  assert.equal(parseGroupDmKey(null), null)
 })
 
 test('an external-agent DM names its SSO team on the stem every shape shares', () => {

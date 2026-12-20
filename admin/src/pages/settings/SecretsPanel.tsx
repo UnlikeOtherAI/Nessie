@@ -109,7 +109,7 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
   const [tab, setTab] = useTabParam('status', SECRETS_TABS, 'active')
   const [createOpen, setCreateOpen] = useState(false)
   const [feedback, setFeedback] = useState<SettingsFeedback | null>(null)
-  const [pendingRevoke, setPendingRevoke] = useState<string | null>(null)
+  const [pendingRevoke, setPendingRevoke] = useState<SecretRow | null>(null)
   const [editing, setEditing] = useState<SecretRow | null>(null)
   // Per tab, so switching strips does not land a reader on page 4 of a list
   // that has one page, and returning to a tab keeps the page they left on.
@@ -201,7 +201,7 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
               setFeedback(null)
               setEditing(secret)
             }}
-            onRevoke={(reference) => setPendingRevoke(reference)}
+            onRevoke={(secret) => setPendingRevoke(secret)}
             revokingReference={revokeSecret.isPending ? revokeSecret.variables : null}
             rows={pageRows}
             tab={tab}
@@ -232,15 +232,15 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
         />
       ) : null}
       <ConfirmMutationDialog
-        body={t('secrets.revokeConfirmation', { name: pendingRevoke ?? '' })}
+        body={t('secrets.revokeConfirmation', { name: pendingRevoke?.name ?? '' })}
         confirmLabel={t('secrets.revokeSecret')}
         errorFallback={t('secrets.revokeFailed')}
         mutation={revokeSecret}
         onClose={() => setPendingRevoke(null)}
         onSuccess={() => setFeedback({ kind: 'success', message: t('secrets.revoked') })}
-        open={pendingRevoke != null}
+        open={pendingRevoke !== null}
         title={t('secrets.revokeKeyTitle')}
-        variables={pendingRevoke}
+        variables={pendingRevoke?.reference ?? null}
       />
     </SettingsPanel>
   )

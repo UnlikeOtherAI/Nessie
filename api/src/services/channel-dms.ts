@@ -1,6 +1,7 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { UoaIdentityDirectory } from './uoa-identity-directory.js'
 import { listSelectedTeamPeople } from './selected-team-people.js'
+import { formatGroupDmLabel, GROUP_DM_PLACEHOLDER_LABEL } from './channel-dm-labels.js'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { groupDmKey, legacySelfDmKey, personDmKey } from '@nessie/schemas'
@@ -154,7 +155,7 @@ export const createGroupFromDm = async (
     where: { id: input.dmChannelId },
     include: {
       agentBindings: {
-        select: { agentId: true },
+        select: { agentId: true, agent: { select: { agentKind: true, name: true } } },
       },
     },
   })
@@ -187,8 +188,19 @@ export const createGroupFromDm = async (
     .filter((user) => user.id !== input.currentUserId)
     .map((user) => user.displayName ?? 'Unknown')
     .sort()
-  const label = validateChannelLabel(canonical ? 'Private chat' : otherNames.join(', ') || 'Group')
+  const label = validateChannelLabel(canonical ? GROUP_DM_PLACEHOLDER_LABEL : otherNames.join(', ') || 'Group')
   const agentIds = dmChannel.agentBindings.map((binding) => binding.agentId)
+  const nonPaBindings = dmChannel.agentBindings.filter(
+    (binding) => binding.agent?.agentKind !== 'personal_assistant',
+  )
+  const resolvedLabel = canonical
+    ? formatGroupDmLabel({
+      agentIds: nonPaBindings.map((binding) => binding.agentId),
+      agentNames: new Map(nonPaBindings.map((binding) => [binding.agentId, binding.agent?.name ?? null])),
+      otherUserIds: allUserIds.filter((id) => id !== input.currentUserId),
+      personNames: canonical,
+    })
+    : null
   const dmKey = groupDmKey({
     agentIds,
     organizationId: dmChannel.organizationId,
@@ -224,14 +236,14 @@ export const createGroupFromDm = async (
       update: {},
       include: channelTeamInclude,
     })
-    return mapChannelRecord(prisma, channel, input.currentUserId)
+    return mapChannelRecord(prisma, channel, input.currentUserId, { label: resolvedLabel })
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       const existing = await prisma.channel.findUniqueOrThrow({
         where: { dmKey },
         include: channelTeamInclude,
       })
-      return mapChannelRecord(prisma, existing, input.currentUserId)
+      return mapChannelRecord(prisma, existing, input.currentUserId, { label: resolvedLabel })
     }
     throw error
   }
@@ -390,7 +402,15 @@ export const findOrCreatePrivateConversationChannel = async (
     ...selectedOtherUserIds.map((userId) => userNameById.get(userId) ?? 'Unknown'),
     ...selectedAgentIds.map((agentId) => agentNameById.get(agentId) ?? 'Agent'),
   ]
-  const label = canonical ? 'Private chat' : participantNames.join(', ') || 'Private chat'
+  const label = canonical ? GROUP_DM_PLACEHOLDER_LABEL : participantNames.join(', ') || GROUP_DM_PLACEHOLDER_LABEL
+  const resolvedLabel = canonical
+    ? formatGroupDmLabel({
+      agentIds: selectedAgentIds,
+      agentNames: agentNameById,
+      otherUserIds: selectedOtherUserIds,
+      personNames: canonical,
+    })
+    : null
   const dmKey = groupDmKey({
     agentIds: selectedAgentIds,
     organizationId: input.organizationId,
@@ -426,14 +446,14 @@ export const findOrCreatePrivateConversationChannel = async (
       update: {},
       include: channelTeamInclude,
     })
-    return mapChannelRecord(prisma, channel, input.currentUserId)
+    return mapChannelRecord(prisma, channel, input.currentUserId, { label: resolvedLabel })
   } catch (error) {
     if (isUniqueConstraintError(error)) {
       const existing = await prisma.channel.findUniqueOrThrow({
         where: { dmKey },
         include: channelTeamInclude,
       })
-      return mapChannelRecord(prisma, existing, input.currentUserId)
+      return mapChannelRecord(prisma, existing, input.currentUserId, { label: resolvedLabel })
     }
     throw error
   }
