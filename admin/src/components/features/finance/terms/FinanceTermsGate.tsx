@@ -219,13 +219,11 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
 
           <Notice
             data-testid="finance-terms-top-summary"
-            id="finance-terms-top-summary"
             padding="md"
             radius="lg"
-            role="status"
             tone="warning"
           >
-            <p className="text-sm leading-relaxed text-[color:var(--tx)]">
+            <p className="text-sm leading-relaxed text-[color:var(--tx)]" id="finance-terms-top-summary">
               {authoritativeDoc.topSummary}
             </p>
           </Notice>
