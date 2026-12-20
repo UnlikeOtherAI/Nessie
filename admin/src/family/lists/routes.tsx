@@ -19,8 +19,8 @@ export const createFamilyListsRoutes = (
     path: '/family/lists',
     element: lazyElement(FamilyListsPage, 'list'),
     children: [
-      { index: true },
-      { path: ':boardId' },
+      { index: true, element: null },
+      { path: ':boardId', element: null },
     ],
   },
 ]
