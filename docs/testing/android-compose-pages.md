@@ -40,7 +40,11 @@ web presentation keep their existing presenter.
   tablet, open two threads in succession with the list still visible. Remove mailbox
   access and verify the reader closes. Try Back after rotating to a narrow display.
 - Open a PDF twice, page through it, then preview a DOCX and a plain text attachment.
-  Office previews contain text and cached cell values. They omit embedded media and layout.
+  Check Word heading and run formatting, tables and embedded PNG or JPEG pictures.
+  In a spreadsheet, compare separated columns, cached values and sheet order. Open a
+  chart-only slide and compare the shared chart against its visible category table.
+  Verify that no external images load and formulas are never run. Complex Office
+  layout, themes, embedded objects and unsupported pictures can differ from the original.
   Check the byte count and separate Save and Share actions. In an approval, verify
   that each ticket screenshot opens without cropping and that changing a formatted
   mail draft invalidates its render acknowledgement. The draft must render before Send.

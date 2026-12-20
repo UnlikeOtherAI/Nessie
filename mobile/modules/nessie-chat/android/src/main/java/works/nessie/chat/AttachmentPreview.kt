@@ -72,17 +72,22 @@ internal fun attachmentSampling(width: Int, height: Int): Int {
 internal fun reviewableImage(width: Int, height: Int, heapBytes: Long): Boolean =
     width > 0 && height > 0 && width.toLong() * height <= minOf(24L * 1024 * 1024, heapBytes / 12)
 
+@androidx.annotation.RequiresApi(Build.VERSION_CODES.P)
+private class PreviewImageHeader(private val fullResolution: Boolean) : ImageDecoder.OnHeaderDecodedListener {
+    override fun onHeaderDecoded(decoder: ImageDecoder, info: ImageDecoder.ImageInfo, source: ImageDecoder.Source) {
+        val size = info.size
+        val sample = if (fullResolution) {
+            check(reviewableImage(size.width, size.height, Runtime.getRuntime().maxMemory()))
+            1
+        } else attachmentSampling(size.width, size.height)
+        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+        decoder.setTargetSampleSize(sample)
+    }
+}
+
 private fun decodeAttachment(file: File, fullResolution: Boolean): Bitmap {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-        return ImageDecoder.decodeBitmap(ImageDecoder.createSource(file)) { decoder, info, _ ->
-            val size = info.size
-            val sample = if (fullResolution) {
-                check(reviewableImage(size.width, size.height, Runtime.getRuntime().maxMemory()))
-                1
-            } else attachmentSampling(size.width, size.height)
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            decoder.setTargetSampleSize(sample)
-        }
+        return ImageDecoder.decodeBitmap(ImageDecoder.createSource(file), PreviewImageHeader(fullResolution))
     }
     // Older decoders cannot guarantee that a partially decoded image is rejected.
     check(!fullResolution)
@@ -119,14 +124,16 @@ internal fun ScopedAttachmentPreview(
     fullResolution: Boolean = false, onDisplayed: (() -> Unit)? = null, onFailure: (() -> Unit)? = null,
 ) {
     val cache = LocalContext.current.cacheDir
+    if (kind != PreviewKind.Pdf && kind != PreviewKind.Image) {
+        key(session.route.owner, LocalGrantRevision.current, path, kind) {
+            DocumentTextPreview(session, name, path, cache, kind, onClose)
+        }
+        return
+    }
     val copy = session.copy
     val displayed by rememberUpdatedState(onDisplayed)
     val failed by rememberUpdatedState(onFailure)
     key(session.route.owner, LocalGrantRevision.current, path, kind) {
-        if (kind != PreviewKind.Pdf && kind != PreviewKind.Image) {
-            DocumentTextPreview(session, name, path, cache, kind, onClose)
-            return@key
-        }
         var retry by remember { mutableIntStateOf(0) }
         var page by remember { mutableIntStateOf(1) }
         var count by remember(retry) { mutableIntStateOf(1) }
@@ -221,9 +228,8 @@ internal fun PageAttachment(
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
-    NessieAttachmentPill(name, detail = size, onClick = if (ready) ({
-        if (kind != null) open = true else openFile(false)
-    }) else null)
+    val preview: () -> Unit = { if (kind != null) open = true else openFile(false) }
+    NessieAttachmentPill(name, detail = size, onClick = if (ready) preview else null)
     NessieButtonRow {
         NessieButton(copy("Save"), { save(path, name) }, enabled = ready, size = NessieButtonSize.Compact)
         NessieButton(copy("Share"), { openFile(true) }, enabled = ready, size = NessieButtonSize.Compact)

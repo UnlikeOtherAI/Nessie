@@ -18,6 +18,9 @@ apply from: 'page-copy.gradle'
 android {
     namespace 'works.nessie.chat'
     buildFeatures { compose true }
+    testOptions.unitTests.all {
+        testLogging { exceptionFormat = 'full' }
+    }
     defaultConfig { versionCode 1; versionName '0.1.0' }
 }
 
