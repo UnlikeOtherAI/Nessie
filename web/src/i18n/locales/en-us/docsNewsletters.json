@@ -169,7 +169,7 @@
       "Go to <strong>Newsletter</strong> › <strong>Signup forms</strong> and press <strong>New signup form</strong>.",
       "Choose the list people join under <strong>People join</strong> — or let the form have its own new list — and the <strong>Language</strong>. Press <strong>Create form</strong>.",
       "On the <strong>Form</strong> tab, write what the form says, add a first or last name field if you want one, choose a <strong>Look</strong>, and pick the mailbox the confirmation email comes from.",
-      "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts."
+      "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts. On Android, share the published link from the Embed tab."
     ],
     "after": [
       "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again."

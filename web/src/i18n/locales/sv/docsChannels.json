@@ -50,7 +50,7 @@
       "Under <strong>Innan de skriver</strong> bestämmer du om du vill fråga efter namn och e-post, och om besökare måste godkänna dina villkor.",
       "Under <strong>Vem svarar</strong> lägger du till de personer som svarar, väljer den agent som svarar besökare och, under <strong>Svarar från dessa mappar</strong>, de Dokument-mappar den får svara från. Agentens instruktioner för den här chatten ställs också in där. Utan en mapp går varje chatt till ditt team.",
       "Under <strong>Håll den säker</strong> lägger du till din webbplats under <strong>Tillåtna webbplatser</strong> och anger vid hur många automatiska svar per dygn chattens administratörer får besked. Agenten fortsätter svara.",
-      "Under <strong>Sätt den på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in raden på din webbplats, precis före den avslutande body-taggen."
+      "Under <strong>Sätt den på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in raden på din webbplats, precis före den avslutande body-taggen. På Android kan du dela installationskoden med din webbutvecklare."
     ],
     "after": [
       "Sidan visar <strong>Live på …</strong> när bubblan har laddats på din webbplats. Meddelanden kommer in i Clients-inkorgen.",

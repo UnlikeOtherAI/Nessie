@@ -109,7 +109,7 @@
     "steps": [
       "V části <strong>Co tento stroj je</strong> zvolte <strong>Osobní počítač</strong> (práce vlastníka má přednost), nebo <strong>Týmový stroj</strong> (vyhrazený pro práci týmu; tikety jdou nejdřív sem).",
       "V části <strong>Programovací relace</strong> zapíná a vypíná práci na tiketech volba <strong>Agenti tady smějí pracovat na tiketech</strong>.",
-      "V části <strong>Kdy</strong> zvolte <strong>Kdykoli</strong>, <strong>Jen v těchto hodinách</strong> nebo <strong>Mimo tyto hodiny</strong>, pak zaškrtněte dny a nastavte časy každého dne a <strong>Časové pásmo</strong>. Chcete-li pracovní počítač využívat v noci a o víkendech, zvolte <strong>Mimo tyto hodiny</strong> a zadejte svou pracovní dobu.",
+      "V části <strong>Kdy</strong> zvolte <strong>Kdykoli</strong>, <strong>Jen v těchto hodinách</strong> nebo <strong>Mimo tyto hodiny</strong>, pak zaškrtněte dny a nastavte časy každého dne a <strong>Časové pásmo</strong>. Chcete-li pracovní počítač využívat v noci a o víkendech, zvolte <strong>Mimo tyto hodiny</strong> a zadejte svou pracovní dobu. Na Androidu vyhledejte časové pásmo podle města.",
       "V části <strong>Kolik najednou</strong> nastavte <strong>Relace najednou</strong>: nejvyšší počet programovacích relací, které smějí na stroji běžet současně, včetně pomocných.",
       "U osobního počítače zapněte <strong>Půjčit týmu</strong>, aby na něm během výše uvedených hodin mohly běžet týmové tikety.",
       "V části <strong>Buildy</strong> rozhoduje volba <strong>Na tomto stroji smějí běžet buildy</strong> spolu s vlastními hodinami o tom, zda tam smějí běžet buildy a testy týmu."

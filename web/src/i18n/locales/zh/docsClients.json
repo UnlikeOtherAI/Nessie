@@ -248,7 +248,7 @@
     "items": [
       "在电脑上打开<strong>Clients</strong>即可看到<strong>Dashboard</strong>。在 iPhone 上，轻点标签栏中或<strong>More</strong>下的<strong>Clients</strong>，然后从菜单中选择页面。如果在 Android 上未收到回复发送确认，请重新打开对话，检查送达状态后再决定是否重发。",
       "在 Android 上，Nessie 会自动刷新登录会话。如果出现重试选项，点按即可重新加载页面。 如果未收到会议创建成功的确认，请先查看日历，再决定是否重新发送邀请。你可以在 Android 设置中调整字体大小，无需关闭草稿。",
-      "打开 <strong>Outbox</strong> 正上方的 <strong>Calendars</strong>。此区块默认折叠，并会在这台设备上记住你的选择。在 Android 上，所选日历或账户的名称显示在“显示全部”按钮上方。",
+      "打开 <strong>Outbox</strong> 正上方的 <strong>Calendars</strong>。此区块默认折叠，并会在这台设备上记住你的选择。在 Android 上，所选日历或账户的名称显示在“显示全部”按钮上方。共享日历会显示参会者。点按“显示全部”可恢复之前的人员筛选条件。",
       "“客户”菜单中有<strong>收件箱</strong>，下设<strong>全部</strong>、<strong>我的</strong>和<strong>未指派</strong>；<strong>账户</strong>下每个渠道各占一行；<strong>生命周期</strong>下每个阶段各占一行。你的个人渠道标有<strong>只有你</strong>，<strong>收件箱</strong>旁边的 + 会打开<strong>添加渠道</strong>。",
       "位于菜单顶部的<strong>任务</strong>列出了你的团队需要完成的跟进事项。",
       "全团队的设置位于<strong>管理后台</strong> › <strong>客户</strong>下：<strong>渠道</strong>、<strong>已保存的回复</strong>以及<strong>语言与翻译</strong>。"
@@ -348,7 +348,7 @@
       "<strong>插入</strong>可用于 <strong>Clients</strong> › <strong>新邮件</strong>、<strong>发件箱</strong>中的邮件草稿、用<strong>用 AI 起草</strong>打开的邮件，或在已连接的邮箱中通过 <strong>收件箱</strong> 撰写时。",
       "在 Android 版邮件中打开搜索筛选条件，按发件人、收件人、主题或日期查找邮件。你可以输入完整的主题，包括空格。",
       "在列表中左右滑动邮件，即可将其标为已读或未读、将其归档或查看更多操作。",
-      "在 Android 上，你可以跨页选择多个邮件会话，然后统一执行一项操作。如果无法访问某个邮箱，请从邮件页面打开该邮箱的设置。如果只有部分操作成功，请只对仍处于选中状态的会话重试。",
+      "在 Android 上，你可以跨页选择多个邮件会话，然后统一执行一项操作。如果无法访问某个邮箱，请从邮件页面打开该邮箱的设置。如果只有部分操作成功，请只对仍处于选中状态的会话重试。重新打开草稿前，邮件会核实来源。若核实失败，请点按“重试”。",
       "在 Android 上，选中富文本邮件中的文字，然后点按格式按钮。点按附件可预览 PDF、图片或 Office 文档中的文字。在宽屏平板电脑上，邮件会在列表旁边打开。",
       "在邮件会话中打开“更多”，可以向频道分享链接、向智能体提问或创建项目工单。你还可以将符合要求的附件发送给财务部门。请确认谁能看到你从私人邮箱复制的内容。"
     ],

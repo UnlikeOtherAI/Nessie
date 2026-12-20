@@ -248,7 +248,7 @@
     "items": [
       "Arvutis valige <strong>Clients</strong>, et avada <strong>Dashboard</strong>. iPhone’is puudutage vahekaardiribal või menüüs <strong>More</strong> valikut <strong>Clients</strong> ja valige menüüst leht. Kui Androidis puudub vastuse kinnitus, ava vestlus uuesti ja kontrolli enne uuesti saatmist kohaletoimetamist.",
       "Androidis uuendab Nessie su seanssi automaatselt. Kui ilmub võimalus uuesti proovida, puuduta seda lehe uuesti laadimiseks. Kui koosoleku loomise kohta ei tule kinnitust, kontrolli enne kutsete uuesti saatmist oma kalendrit. Saad Androidi seadetes fondi suurust muuta ilma mustandit sulgemata.",
-      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Androidis kuvatakse valitud kalendri või konto nimi kõigi kalendrite kuvamise nupu kohal.",
+      "Ava <strong>Calendars</strong> otse jaotise <strong>Outbox</strong> kohal. Jaotis on vaikimisi suletud ja jätab sinu valiku selles seadmes meelde. Androidis kuvatakse valitud kalendri või konto nimi kõigi kalendrite kuvamise nupu kohal. Jagatud kalendris näete osalejaid. Näita kõiki taastab inimeste filtri.",
       "Klientide menüüs on <strong>Postkast</strong> koos valikutega <strong>Kõik</strong>, <strong>Minu</strong> ja <strong>Määramata</strong>, seejärel iga kanali kohta üks rida jaotises <strong>Kontod</strong> ning iga etapi kohta üks rida jaotises <strong>Elutsükkel</strong>. Sinu isiklikud kanalid on märgitud sõnadega <strong>Ainult sina</strong> ja nupp + <strong>Postkasti</strong> kõrval avab <strong>Lisa kanal</strong>.",
       "<strong>Ülesanded</strong> menüü ülaosas loetleb järelkontaktid, mida sinu meeskond peab tegema.",
       "Kogu meeskonna seaded asuvad jaotises <strong>Admin</strong> › <strong>Kliendid</strong>: <strong>Kanalid</strong>, <strong>Salvestatud vastused</strong> ja <strong>Keeled ja tõlge</strong>."
@@ -348,7 +348,7 @@
       "<strong>Lisa</strong> on saadaval kohas <strong>Kliendid</strong> › <strong>Uus e-kiri</strong>, <strong>Väljuvas kastis</strong> oleval e-kirja mustandil, <strong>Koosta tehisintellektiga</strong> avatud e-kirjas või siis, kui kirjutad <strong>Postkastis</strong> ühendatud postkastist.",
       "Androidi postivaates ava otsingufiltrid, et leida kirju saatja, saaja, teema või kuupäeva järgi. Võid sisestada terve teema koos tühikutega.",
       "Libista loendis kirjale sõrmega, et märkida see loetuks või lugemata kirjaks, arhiivida see või vaadata muid toiminguid.",
-      "Androidis saad valida kirjalõime mitmelt lehelt ja teha kõigiga sama toimingu. Kui sul pole postkastile juurdepääsu, ava selle seaded meilirakenduses. Kui toiming õnnestub vaid osaliselt, korda seda ainult valituks jäänud vestlustes.",
+      "Androidis saad valida kirjalõime mitmelt lehelt ja teha kõigiga sama toimingu. Kui sul pole postkastile juurdepääsu, ava selle seaded meilirakenduses. Kui toiming õnnestub vaid osaliselt, korda seda ainult valituks jäänud vestlustes. Enne mustandi taasavamist kontrollib e-post allikat. Kui kontroll nurjub, proovige uuesti.",
       "Androidis vali vormindatud meilis tekst ja puuduta vormindusnuppu. PDF-faili, pildi või Office’i dokumendi teksti eelvaate nägemiseks puuduta manust. Laia ekraaniga tahvelarvutis avaneb kiri loendi kõrval.",
       "Ava meililõimes „Rohkem“, et jagada kanalil linki, küsida agendilt või luua projekti pilet. Sobiva manuse saad saata ka finantsosakonda. Kontrolli, kes näeb sinu privaatsest postkastist kopeeritud sisu."
     ],

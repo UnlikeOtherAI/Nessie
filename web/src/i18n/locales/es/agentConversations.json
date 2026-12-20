@@ -44,7 +44,7 @@
       "Si un canal parece vacío, abre <strong>Mensajes sin leer</strong> desde el canal para encontrar las conversaciones con mensajes sin leer.",
       "Añade un agente compartido a un canal desde <strong>Detalles</strong> → <strong>Agentes</strong> del canal. Los agentes privados solo trabajan en la conversación privada de su propietario.",
       "Menciona al agente con <strong>@</strong> para preguntarle algo. En un canal con otras personas, responde en el hilo de respuestas debajo de tu mensaje, para que el chat principal siga siendo legible; en una conversación en la que solo estás tú, responde en el chat principal.",
-      "Mientras trabaja a partir de un mensaje, ese mensaje lleva una reacción 👀.",
+      "Mientras trabaja a partir de un mensaje, ese mensaje lleva una reacción 👀. En Android, abre las reacciones de un mensaje para ver o buscar emojis.",
       "Sin mención, Jev, el modelo de decisión de Nessie, valora si un mensaje necesita un agente. <strong>Detalles</strong> → <strong>Respuestas de los agentes</strong> fija esas opciones para el canal: qué reacciones pueden usar los agentes y qué decisiones dan lugar a trabajo de seguimiento.",
       "Cuando un agente te menciona con <strong>@</strong>, o publica una tarjeta que te nombra para que respondas, recibes una entrada en tu campana y la misma notificación en tus dispositivos que cuando te menciona una persona. <strong>Configuración › Notificaciones › Menciones</strong> activa o desactiva la notificación en los dispositivos. Silenciar el canal también la detiene; la entrada en tu campana se queda."
     ]
@@ -321,7 +321,7 @@
     "title": "Llamadas de voz con un agente",
     "intro": "Inicia una conversación de voz en directo con un agente desde la cabecera de la conversación. El audio viaja directamente entre tu dispositivo y Fish Audio, OpenAI o Google, mientras la transcripción se guarda en la conversación.",
     "steps": [
-      "Abre una conversación con el agente al que quieras llamar y pulsa el botón de llamada en la cabecera.",
+      "Abre una conversación con el agente al que quieras llamar y pulsa el botón de llamada en la cabecera. En Android, permite que la aplicación acceda al micrófono para la llamada.",
       "Acerca de → Modelo → Más opciones → Voz — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Usa Volver al chat durante la llamada para revisar aprobaciones, tarjetas o respuestas sin cortar el audio."
     ],

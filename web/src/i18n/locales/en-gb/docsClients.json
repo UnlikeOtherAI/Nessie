@@ -248,7 +248,7 @@
     "items": [
       "On a computer, open <strong>Clients</strong> to see the <strong>Dashboard</strong>. On iPhone, tap <strong>Clients</strong> in the tab bar or under <strong>More</strong>, then choose a page from the menu. If a reply is unconfirmed on Android, reopen the conversation and check delivery before sending it again.",
       "On Android, Nessie refreshes your sign-in automatically. If you see an option to retry, tap it to reload the page. If you don’t get confirmation that a meeting was created, check your calendar before sending the invitations again. You can change the font size in Android settings without closing your draft.",
-      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. On Android, the selected calendar or account name appears above the button to show all calendars.",
+      "Open <strong>Calendars</strong> directly above <strong>Outbox</strong>. The section starts collapsed and remembers your choice on this device. On Android, the selected calendar or account name appears above the button to show all calendars. A shared calendar shows its attendees. Show all restores your People filter.",
       "The Clients menu has <strong>Inbox</strong> with <strong>All</strong>, <strong>Mine</strong> and <strong>Unassigned</strong>, then one row per channel under <strong>Accounts</strong> and one per stage under <strong>Lifecycle</strong>. Your personal channels are marked <strong>Only you</strong>, and the + beside <strong>Inbox</strong> opens <strong>Add channel</strong>.",
       "<strong>Tasks</strong>, at the top of the menu, lists the follow-ups your team has to do.",
       "Settings for the whole team are under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Channels</strong>, <strong>Saved replies</strong> and <strong>Languages & translation</strong>."
@@ -348,7 +348,7 @@
       "Use <strong>Insert</strong> in <strong>Clients</strong> › <strong>New email</strong>, an email draft in the <strong>Outbox</strong>, an email opened with <strong>Draft with AI</strong>, or when composing in <strong>Inbox</strong> from a connected mailbox.",
       "In Mail on Android, open Search filters to find messages by sender, recipient, subject or date. You can enter the whole subject, including spaces.",
       "Swipe an email in the list to mark it as read or unread, archive it or see more actions.",
-      "On Android, select threads on several pages, then choose one action for all of them. If you lose access to a mailbox, open its settings from Mail. If only some changes succeed, tap Retry to repeat the action on the threads that remain selected.",
+      "On Android, select threads on several pages, then choose one action for all of them. If you lose access to a mailbox, open its settings from Mail. If only some changes succeed, tap Retry to repeat the action on the threads that remain selected. Mail checks the source before reopening a draft. If the check fails, tap Retry.",
       "On Android, select text in a rich email, then tap a formatting button. Tap an attachment to preview a PDF, an image or the text of an Office document. On a wide tablet, the message opens beside the list.",
       "In an email thread, open More to share a link in a channel, ask an agent or create a project ticket. You can also send an eligible attachment to Finance. Check who can see anything you copy from a private mailbox."
     ],

@@ -109,7 +109,7 @@
     "steps": [
       "Pod <strong>Kakav je ovo stroj</strong> odaberite <strong>Osobno računalo</strong> (vlasnikov je rad na prvom mjestu) ili <strong>Timski stroj</strong> (namijenjen radu tima; zadaci najprije idu ovamo).",
       "Pod <strong>Programske sesije</strong>, <strong>Agenti ovdje smiju raditi na zadacima</strong> uključuje ili isključuje rad na zadacima.",
-      "Pod <strong>Kada</strong> odaberite <strong>Bilo kada</strong>, <strong>Samo u ovim satima</strong> ili <strong>Izvan ovih sati</strong>, zatim označite dane te postavite vremena za svaki dan i <strong>Vremensku zonu</strong>. Da poslovno računalo koristite noću i vikendom, odaberite <strong>Izvan ovih sati</strong> i unesite svoje radno vrijeme.",
+      "Pod <strong>Kada</strong> odaberite <strong>Bilo kada</strong>, <strong>Samo u ovim satima</strong> ili <strong>Izvan ovih sati</strong>, zatim označite dane te postavite vremena za svaki dan i <strong>Vremensku zonu</strong>. Da poslovno računalo koristite noću i vikendom, odaberite <strong>Izvan ovih sati</strong> i unesite svoje radno vrijeme. Na Androidu potražite vremensku zonu prema gradu.",
       "Pod <strong>Koliko odjednom</strong> postavite <strong>Sesija odjednom</strong>: najveći broj programskih sesija koje smiju istodobno raditi na stroju, uključujući pomoćne.",
       "Na osobnom računalu uključite <strong>Posudi timu</strong> kako bi se timski zadaci na njemu mogli izvršavati u gore navedenim satima.",
       "Pod <strong>Buildovi</strong>, <strong>Buildovi se smiju pokretati na ovom stroju</strong> i njegovi zasebni sati određuju smiju li se ondje izvršavati timski buildovi i testovi."

@@ -109,7 +109,7 @@
     "steps": [
       "Under <strong>Hvad denne maskine er</strong> vælger du <strong>En personlig computer</strong> (ejerens arbejde kommer først) eller <strong>En teammaskine</strong> (afsat til teamets arbejde; tickets går hertil først).",
       "Under <strong>Kodesessioner</strong> slår <strong>Agenter må arbejde på tickets her</strong> ticketarbejdet til eller fra.",
-      "Under <strong>Hvornår</strong> vælger du <strong>Når som helst</strong>, <strong>Kun i disse tidsrum</strong> eller <strong>Ikke i disse tidsrum</strong>, markerer dagene og angiver hver dags tider og <strong>Tidszone</strong>. Vil du bruge en arbejdscomputer om natten og i weekenden, så vælg <strong>Ikke i disse tidsrum</strong>, og indtast din arbejdstid.",
+      "Under <strong>Hvornår</strong> vælger du <strong>Når som helst</strong>, <strong>Kun i disse tidsrum</strong> eller <strong>Ikke i disse tidsrum</strong>, markerer dagene og angiver hver dags tider og <strong>Tidszone</strong>. Vil du bruge en arbejdscomputer om natten og i weekenden, så vælg <strong>Ikke i disse tidsrum</strong>, og indtast din arbejdstid. På Android kan du finde tidszonen ved at søge efter by.",
       "Under <strong>Hvor mange ad gangen</strong> angiver du <strong>Sessioner ad gangen</strong>: det højeste antal kodesessioner, der må køre samtidig på maskinen, hjælpesessioner medregnet.",
       "På en personlig computer slår du <strong>Lån ud til teamet</strong> til for at lade teamets tickets køre på den i ovenstående tidsrum.",
       "Under <strong>Builds</strong> afgør <strong>Builds må køre på denne maskine</strong> og dens egne tidsrum, om teamets builds og tests må køre dér."

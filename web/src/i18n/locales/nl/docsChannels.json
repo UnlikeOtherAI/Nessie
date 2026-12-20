@@ -50,7 +50,7 @@
       "Beslis onder <strong>Voordat ze schrijven</strong> of je om een naam en e-mailadres vraagt, en of bezoekers je voorwaarden moeten accepteren.",
       "Voeg onder <strong>Wie antwoordt</strong> de personen toe die reageren, kies de agent die bezoekers beantwoordt en, onder <strong>Antwoordt uit deze mappen</strong>, de mappen van Documenten waaruit hij mag antwoorden. De instructies van de agent voor deze chat stel je daar ook in. Zonder map gaat elke chat naar je team.",
       "Voeg onder <strong>Houd het veilig</strong> je site toe bij <strong>Toegestane websites</strong> en stel in bij hoeveel automatische antwoorden per dag de beheerders van de chat bericht krijgen. De agent blijft antwoorden.",
-      "Kies onder <strong>Zet het op je website</strong> <strong>Code kopiëren</strong> en plak de regel in je site, vlak voor de sluitende body-tag."
+      "Kies onder <strong>Zet het op je website</strong> <strong>Code kopiëren</strong> en plak de regel in je site, vlak voor de sluitende body-tag. Deel op Android de installatiecode met je webontwikkelaar."
     ],
     "after": [
       "De pagina toont <strong>Live op …</strong> zodra de bubbel op je site is geladen. Berichten komen in de Clients-inbox terecht.",

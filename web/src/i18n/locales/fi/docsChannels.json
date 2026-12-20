@@ -50,7 +50,7 @@
       "Kohdassa <strong>Ennen kirjoittamista</strong> päätä, kysytäänkö nimeä ja sähköpostia ja pitääkö kävijöiden hyväksyä ehtosi.",
       "Lisää kohdassa <strong>Kuka vastaa</strong> vastaajat, valitse agentti, joka vastaa kävijöille, ja kohdassa <strong>Vastaa näistä kansioista</strong> Dokumentit-kansiot, joista se saa vastata. Agentin ohjeet tälle chatille asetetaan myös siellä. Ilman kansiota jokainen chat menee tiimillesi.",
       "Kohdassa <strong>Pidä turvassa</strong> lisää sivustosi kohtaan <strong>Sallitut verkkosivustot</strong> ja aseta, kuinka monen automaattisen vastauksen kohdalla päivässä chatin ylläpitäjille ilmoitetaan. Agentti vastaa edelleen.",
-      "Kohdassa <strong>Laita verkkosivullesi</strong> paina <strong>Kopioi koodi</strong> ja liitä rivi sivustollesi juuri ennen sulkevaa body-tagia."
+      "Kohdassa <strong>Laita verkkosivullesi</strong> paina <strong>Kopioi koodi</strong> ja liitä rivi sivustollesi juuri ennen sulkevaa body-tagia. Jaa asennuskoodi sivuston kehittäjälle Androidissa."
     ],
     "after": [
       "Sivu näyttää <strong>Käynnissä …</strong>, kun kupla latautuu sivustollesi. Viestit saapuvat Clients-postilaatikkoon.",

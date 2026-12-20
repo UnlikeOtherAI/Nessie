@@ -44,7 +44,7 @@
       "Če je kanal videti prazen, v njem odpri <strong>Neprebrana sporočila</strong> in poišči pogovore z neprebranimi sporočili.",
       "Skupnega agenta dodate v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>. Zasebni agenti delajo samo v zasebnem pogovoru svojega lastnika.",
       "Agenta omenite z <strong>@</strong>, da ga kaj vprašate. V kanalu z drugimi ljudmi odgovori v niti pod vašim sporočilom, da glavni klepet ostane pregleden; v pogovoru samo z vami odgovori v glavnem klepetu.",
-      "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀.",
+      "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀. V Androidu odprite odzive na sporočilo za brskanje ali iskanje emodžijev.",
       "Brez omembe Jev, Nessiejev model odločanja, presodi, ali sporočilo sploh potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Kako agenti odgovarjajo</strong> nastavijo te možnosti za kanal: katere reakcije smejo agenti uporabljati in katere odločitve vodijo do nadaljnjega dela.",
       "Ko vas agent omeni z <strong>@</strong> ali objavi kartico, ki za odgovor določi vas, dobite vnos v svojem zvonu in enako obvestilo na svojih napravah kot takrat, ko vas omeni oseba. <strong>Nastavitve › Obvestila › Omembe</strong> obvestilo na napravah vklopi ali izklopi. Ustavi ga tudi utišanje kanala; vnos v zvonu ostane."
     ]
@@ -321,7 +321,7 @@
     "title": "Glasovni klici z agentom",
     "intro": "Začnite glasovni pogovor v živo z agentom neposredno iz glave pogovora. Zvok potuje neposredno med vašo napravo in Fish Audio, OpenAI ali Google, besedilni prepis pa se pretaka v pogovor.",
     "steps": [
-      "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi.",
+      "Odprite pogovor z agentom, ki ga želite poklicati, in pritisnite gumb za klic v glavi. V Androidu aplikaciji za klic dovolite dostop do mikrofona.",
       "O agentu → Model → Več možnosti → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Med klicem uporabite Nazaj v klepet za ogled odobritev, kartic ali odgovorov brez prekinitve zvoka."
     ],

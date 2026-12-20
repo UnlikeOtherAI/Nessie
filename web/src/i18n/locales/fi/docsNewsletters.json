@@ -169,7 +169,7 @@
       "Mene kohtaan <strong>Uutiskirje</strong> › <strong>Ilmoittautumislomakkeet</strong> ja paina <strong>Uusi ilmoittautumislomake</strong>.",
       "Valitse lista, johon ihmiset liittyvät kohdassa <strong>Ihmiset liittyvät</strong> — tai anna lomakkeen luoda oma uusi lista — ja <strong>Kieli</strong>. Paina <strong>Luo lomake</strong>.",
       "Välilehdellä <strong>Lomake</strong> kirjoita, mitä lomake sanoo, lisää etu- tai sukunimikenttä, jos haluat sellaisen, valitse <strong>Ulkoasu</strong> ja valitse postilaatikko, josta vahvistusviesti lähtee.",
-      "Kohdassa <strong>Lisää sivustollesi</strong> paina <strong>Kopioi koodi</strong> ja liitä se verkkosivullesi tai jaa Nessien isännöimä <strong>Linkki lomakkeeseen</strong>."
+      "Kohdassa <strong>Lisää sivustollesi</strong> paina <strong>Kopioi koodi</strong> ja liitä se verkkosivullesi tai jaa Nessien isännöimä <strong>Linkki lomakkeeseen</strong>. Jaa julkaistu linkki Androidissa upotusvälilehdeltä."
     ],
     "after": [
       "Jokainen ilmoittautuminen vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista henkilöä kirjoittamalla tämän osoitteen. Välilehti <strong>Ilmoittautumiset</strong> näyttää jokaisen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen."

@@ -44,7 +44,7 @@
       "Si un canal sembla buit, obre <strong>Missatges no llegits</strong> des del canal per trobar les converses amb missatges no llegits.",
       "Afegeix un agent compartit a un canal des de <strong>Detalls</strong> → <strong>Agents</strong> del canal. Els agents privats només funcionen a la conversa privada del seu propietari.",
       "Menciona l'agent amb <strong>@</strong> per demanar-li alguna cosa. En un canal amb altres persones, respon al fil de respostes sota el teu missatge, perquè el xat principal es continuï llegint bé; en una conversa només amb tu, respon al xat principal.",
-      "Mentre treballa a partir d'un missatge, aquest missatge porta una reacció 👀.",
+      "Mentre treballa a partir d'un missatge, aquest missatge porta una reacció 👀. A Android, obriu les reaccions d’un missatge per veure o cercar emojis.",
       "Sense menció, Jev, el model de decisió de Nessie, jutja si un missatge necessita un agent. <strong>Detalls</strong> → <strong>Com responen els agents</strong> defineix aquestes opcions per al canal: quines reaccions poden fer servir els agents i quines decisions porten a una feina de seguiment.",
       "Quan un agent et menciona amb <strong>@</strong>, o publica una targeta que t'anomena perquè responguis, reps una entrada a la campana i la mateixa notificació als teus dispositius que quan et menciona una persona. <strong>Configuració › Notificacions › Mencions</strong> activa o desactiva la notificació als dispositius. Silenciar el canal també l'atura; l'entrada a la campana es manté."
     ]
@@ -321,7 +321,7 @@
     "title": "Trucades de veu amb un agent",
     "intro": "Inicia una conversa de veu en directe amb un agent des de la capçalera de la conversa. L’àudio circula directament entre el teu dispositiu i Fish Audio, OpenAI o Google, mentre que la transcripció s’envia a la conversa.",
     "steps": [
-      "Obre una conversa amb l’agent a qui vols trucar i prem el botó de trucada a la capçalera.",
+      "Obre una conversa amb l’agent a qui vols trucar i prem el botó de trucada a la capçalera. A Android, permeteu que l’aplicació utilitzi el micròfon per a la trucada.",
       "Quant a → Model → Més opcions → Veu — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Fes servir Torna al xat durant la trucada per veure aprovacions, targetes o respostes sense tallar l’àudio."
     ],

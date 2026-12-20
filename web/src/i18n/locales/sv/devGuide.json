@@ -109,7 +109,7 @@
     "steps": [
       "Under <strong>Vad den här maskinen är</strong> väljer du <strong>En personlig dator</strong> (ägarens arbete går först) eller <strong>En teammaskin</strong> (avsatt för teamets arbete; ärenden går hit först).",
       "Under <strong>Kodsessioner</strong> slår <strong>Agenter får arbeta med ärenden här</strong> på eller av ärendearbetet.",
-      "Under <strong>När</strong> väljer du <strong>När som helst</strong>, <strong>Endast under dessa timmar</strong> eller <strong>Inte under dessa timmar</strong>, bockar sedan för dagarna och anger varje dags tider och <strong>Tidszon</strong>. Vill du använda en arbetsdator på natten och på helger väljer du <strong>Inte under dessa timmar</strong> och anger din arbetstid.",
+      "Under <strong>När</strong> väljer du <strong>När som helst</strong>, <strong>Endast under dessa timmar</strong> eller <strong>Inte under dessa timmar</strong>, bockar sedan för dagarna och anger varje dags tider och <strong>Tidszon</strong>. Vill du använda en arbetsdator på natten och på helger väljer du <strong>Inte under dessa timmar</strong> och anger din arbetstid. På Android kan du söka efter tidszonen med stadsnamnet.",
       "Under <strong>Hur många samtidigt</strong> anger du <strong>Sessioner samtidigt</strong>: det högsta antalet kodsessioner som får köras samtidigt på maskinen, hjälpsessioner inräknade.",
       "På en personlig dator slår du på <strong>Låna ut till teamet</strong> för att låta teamets ärenden köras på den under timmarna ovan.",
       "Under <strong>Byggen</strong> avgör <strong>Byggen får köras på den här maskinen</strong> och dess egna timmar om teamets byggen och tester får köras där."

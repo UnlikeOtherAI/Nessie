@@ -50,7 +50,7 @@
       "Em <strong>Antes de escreverem</strong>, decida se pede um nome e um email, e se os visitantes têm de aceitar os seus termos.",
       "Em <strong>Quem responde</strong>, acrescente as pessoas que respondem, escolha o agente que responde aos visitantes e, em <strong>Responde a partir destas pastas</strong>, as pastas de Documentos de que ele pode responder. As instruções do agente para este chat também se definem aí. Sem nenhuma pasta, todos os chats vão para a sua equipa.",
       "Em <strong>Mantenha-o seguro</strong>, acrescente o seu site em <strong>Sites permitidos</strong> e defina a partir de quantas respostas automáticas por dia os gestores do chat são avisados. O agente continua a responder.",
-      "Em <strong>Coloque-o no seu site</strong>, carregue em <strong>Copiar código</strong> e cole a linha no seu site, mesmo antes da etiqueta de fecho do body."
+      "Em <strong>Coloque-o no seu site</strong>, carregue em <strong>Copiar código</strong> e cole a linha no seu site, mesmo antes da etiqueta de fecho do body. No Android, partilhe o código de instalação com quem desenvolve o seu site."
     ],
     "after": [
       "A página mostra <strong>Em direto em …</strong> assim que o balão carrega no seu site. As mensagens chegam à caixa de entrada de Clientes.",

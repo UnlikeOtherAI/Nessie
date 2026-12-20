@@ -44,7 +44,7 @@
       "Ha egy csatorna üresnek tűnik, nyisd meg benne az <strong>Olvasatlan üzenetek</strong> nézetet az olvasatlan üzeneteket tartalmazó beszélgetésekhez.",
       "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
       "Az ügynököt a <strong>@</strong> jellel említve kérdezhet tőle valamit. Egy több emberből álló csatornában a válaszát az Ön üzenete alatti válaszszálban adja, így a fő csevegés átlátható marad; egy csak Önt és az ügynököt tartalmazó beszélgetésben a fő csevegésben válaszol.",
-      "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik.",
+      "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik. Androidon az üzenet reakcióinál böngészhet az emojik között, vagy kereshet is.",
       "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához.",
       "Ha egy ügynök a <strong>@</strong> jellel megemlíti Önt, vagy olyan kártyát küld, amely Önt nevezi meg válaszadóként, bejegyzést kap a harangikonjában, és ugyanazt az értesítést kapja az eszközein, mint amikor egy személy említi meg. A <strong>Beállítások › Értesítések › Említések</strong> be- vagy kikapcsolja az eszközökre érkező értesítést. A csatorna némítása szintén leállítja; a harangikon bejegyzése megmarad."
     ]
@@ -321,7 +321,7 @@
     "title": "Hanghívások egy ügynökkel",
     "intro": "Indíts élő hangbeszélgetést egy ügynökkel közvetlenül a beszélgetés fejlécéből. A hang közvetlenül az eszközöd és a Fish Audio, az OpenAI vagy a Google között halad, míg a szöveges átirat bekerül a beszélgetésbe.",
     "steps": [
-      "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot.",
+      "Nyiss meg egy beszélgetést a hívni kívánt ügynökkel, és nyomd meg a fejlécben a hívás gombot. Androidon a híváshoz engedélyezze az alkalmazásnak a mikrofon használatát.",
       "Névjegy → Modell → További lehetőségek → Hang — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Hívás közben a Vissza a chathez gombbal megtekintheted a jóváhagyásokat, kártyákat vagy válaszokat a hívás bontása nélkül."
     ],

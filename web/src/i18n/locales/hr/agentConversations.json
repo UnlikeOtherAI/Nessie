@@ -44,7 +44,7 @@
       "Ako kanal izgleda prazno, u njemu otvorite <strong>Nepročitane poruke</strong> kako biste pronašli razgovore s nepročitanim porukama.",
       "Dodajte zajedničkog agenta u kanal iz <strong>Pojedinosti</strong> → <strong>Agenti</strong> tog kanala. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Spomenite agenta s <strong>@</strong> da ga nešto pitate. U kanalu s drugim ljudima odgovara u niti odgovora ispod vaše poruke, pa glavni razgovor ostaje čitljiv; u razgovoru samo s vama odgovara u glavnom razgovoru.",
-      "Dok radi na nekoj poruci, ona dobiva reakciju 👀.",
+      "Dok radi na nekoj poruci, ona dobiva reakciju 👀. Na Androidu otvorite reakcije na poruku da biste pregledali ili pronašli emotikone.",
       "Bez spominjanja Jev, Nessieov model odlučivanja, procjenjuje treba li poruci uopće agent. <strong>Pojedinosti</strong> → <strong>Kako agenti odgovaraju</strong> postavlja te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode do daljnjeg rada.",
       "Kad vas agent spomene s <strong>@</strong> ili objavi karticu koja vas imenuje da odgovorite, dobivate stavku u svom zvonu i istu obavijest na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavijesti › Spominjanja</strong> uključuje ili isključuje obavijest na uređajima. Zaustavlja je i utišavanje kanala; stavka u zvonu ostaje."
     ]
@@ -321,7 +321,7 @@
     "title": "Glasovni pozivi s agentom",
     "intro": "Pokrenite glasovni razgovor uživo s agentom iz zaglavlja razgovora. Zvuk ide izravno između vašeg uređaja i Fish Audio, OpenAI-ja ili Googlea, dok se tekstualni prijepis pohranjuje u razgovor.",
     "steps": [
-      "Otvorite razgovor s agentom kojeg želite nazvati i pritisnite gumb za poziv u zaglavlju.",
+      "Otvorite razgovor s agentom kojeg želite nazvati i pritisnite gumb za poziv u zaglavlju. Na Androidu dopustite aplikaciji pristup mikrofonu za poziv.",
       "O agentu → Model → Više mogućnosti → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Upotrijebite Natrag na razgovor tijekom poziva kako biste vidjeli odobrenja, kartice ili odgovore bez prekidanja zvuka."
     ],

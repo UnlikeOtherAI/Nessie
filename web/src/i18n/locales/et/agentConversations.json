@@ -44,7 +44,7 @@
       "Kui kanal näib tühi, ava kanalis <strong>Lugemata sõnumid</strong>, et leida lugemata sõnumitega vestlused.",
       "Lisa jagatud agent kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> alt. Isiklikud agendid töötavad ainult oma omaniku isiklikus vestluses.",
       "Mainige agenti <strong>@</strong>-märgiga, et talle midagi küsida. Kanalis koos teiste inimestega vastab ta sinu sõnumi all olevas vastuselõimes, et peavestlus jääks loetavaks; vestluses ainult sinuga vastab ta peavestluses.",
-      "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀.",
+      "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀. Androidis avage sõnumi reaktsioonid, et emotikone sirvida või otsida.",
       "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö.",
       "Kui agent mainib sind <strong>@</strong>-märgiga või postitab kaardi, mis nimetab sind vastajaks, saad kirje oma kellukesse ja sama teatise oma seadmetesse nagu siis, kui sind mainib inimene. <strong>Seaded › Teatised › Mainimised</strong> lülitab seadmete teatise sisse või välja. Selle peatab ka kanali vaigistamine; kirje kellukeses jääb alles."
     ]
@@ -321,7 +321,7 @@
     "title": "Häälkõned agendiga",
     "intro": "Alusta agendiga reaalajas häälvestlust otse vestluse päisest. Heli liigub otse sinu seadme ja Fish Audio, OpenAI või Google’i vahel, samal ajal kui tekstitranskriptsioon salvestub vestlusse.",
     "steps": [
-      "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu.",
+      "Ava vestlus agendiga, kellele soovid helistada, ja vajuta päises kõnenuppu. Androidis lubage rakendusel kõne jaoks mikrofoni kasutada.",
       "Teave → Mudel → Rohkem valikuid → Hääl — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Kasuta kõne ajal nuppu Tagasi vestlusesse, et näha kinnitusi, kaarte või vastuseid ilma kõnet katkestamata."
     ],

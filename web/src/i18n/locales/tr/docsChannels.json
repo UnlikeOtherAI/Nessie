@@ -50,7 +50,7 @@
       "<strong>Yazmadan önce</strong> altında bir ad ve e-posta isteyip istemeyeceğinize, ziyaretçilerin şartlarınızı kabul etmesi gerekip gerekmediğine karar verin.",
       "<strong>Kim yanıtlar</strong> adımında yanıtlayan kişileri ekleyin, ziyaretçilere yanıt veren ajanı seçin ve <strong>Bu klasörlerden yanıt verir</strong> altında yanıt verebileceği Belgeler klasörlerini seçin. Ajanın bu sohbete ilişkin talimatları da orada ayarlanır. Klasör yoksa her sohbet ekibinize gider.",
       "<strong>Güvende tutun</strong> altında, sitenizi <strong>İzin verilen web siteleri</strong> altına ekleyin ve bir günde kaç otomatik yanıta ulaşıldığında sohbet yöneticilerine haber verileceğini belirleyin. Temsilci yanıt vermeyi sürdürür.",
-      "<strong>Web sitenizde yayınlayın</strong> altında <strong>Kodu kopyala</strong>’ya basın ve satırı sitenizdeki kapanış body etiketinin hemen önüne yapıştırın."
+      "<strong>Web sitenizde yayınlayın</strong> altında <strong>Kodu kopyala</strong>’ya basın ve satırı sitenizdeki kapanış body etiketinin hemen önüne yapıştırın. Android’de kurulum kodunu web geliştiricinizle paylaşın."
     ],
     "after": [
       "Balon sitenizde yüklendiğinde sayfa <strong>Şurada canlı …</strong> yazar. Mesajlar Clients gelen kutusuna düşer.",

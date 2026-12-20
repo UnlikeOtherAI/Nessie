@@ -169,7 +169,7 @@
       "Mine <strong>Uudiskiri</strong> › <strong>Registreerimisvormid</strong> ja vajuta <strong>Uus registreerimisvorm</strong>.",
       "Vali loend, millega inimesed liituvad jaotises <strong>Inimesed liituvad</strong> — või lase vormil enda uus loend luua — ja <strong>Keel</strong>. Vajuta <strong>Loo vorm</strong>.",
       "Vahekaardil <strong>Vorm</strong> kirjuta, mida vorm ütleb, lisa eesnime või perekonnanime väli, kui soovid, vali <strong>Välimus</strong> ning vali postkast, millelt kinnituskiri tuleb.",
-      "Jaotises <strong>Lisa oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi see oma veebilehele või jaga linki <strong>Vormi link</strong>, mida Nessie majutab."
+      "Jaotises <strong>Lisa oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi see oma veebilehele või jaga linki <strong>Vormi link</strong>, mida Nessie majutab. Androidis jagage avaldatud linki manustamise vahekaardilt."
     ],
     "after": [
       "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata."

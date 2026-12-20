@@ -44,7 +44,7 @@
       "Pokud kanál vypadá prázdný, otevřete v něm <strong>Nepřečtené zprávy</strong> a najdete konverzace s nepřečtenými zprávami.",
       "Sdíleného agenta přidáte do kanálu v části <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Soukromí agenti pracují jen v soukromé konverzaci svého vlastníka.",
       "Agenta oslovte přes <strong>@</strong>, když se ho chcete na něco zeptat. V kanálu s dalšími lidmi odpovídá ve vlákně odpovědí pod vaší zprávou, takže hlavní konverzace zůstane přehledná; v konverzaci jen s vámi odpovídá v hlavní konverzaci.",
-      "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀.",
+      "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀. Na Androidu otevřete reakce u zprávy a procházejte nebo vyhledejte emoji.",
       "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Odpovědi agentů</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci.",
       "Když vás agent zmíní přes <strong>@</strong> nebo zveřejní kartu, která vás jmenuje jako toho, kdo má odpovědět, dostanete položku ve svém zvonku a stejné oznámení na svá zařízení, jako když vás zmíní člověk. <strong>Nastavení › Oznámení › Zmínky</strong> zapíná nebo vypíná oznámení na zařízeních. Zastaví ho i ztlumení kanálu; položka ve zvonku zůstane."
     ]
@@ -321,7 +321,7 @@
     "title": "Hlasové hovory s agentem",
     "intro": "Spusťte živý hlasový hovor s agentem přímo z hlavičky konverzace. Zvuk proudí přímo mezi vaším zařízením a Fish Audio, OpenAI nebo Googlem, zatímco textový přepis se průběžně ukládá do konverzace.",
     "steps": [
-      "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce.",
+      "Otevřete konverzaci s agentem, kterému chcete zavolat, a stiskněte tlačítko hovoru v hlavičce. Na Androidu povolte aplikaci přístup k mikrofonu pro hovor.",
       "O agentovi → Model → Další možnosti → Hlas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Během hovoru použijte Zpět do chatu pro zobrazení schválení, karet nebo odpovědí v hlavní konverzaci bez ukončení hovoru."
     ],

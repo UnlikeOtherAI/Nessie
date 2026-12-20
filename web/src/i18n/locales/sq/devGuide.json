@@ -109,7 +109,7 @@
     "steps": [
       "Te <strong>Çfarë është kjo makinë</strong>, zgjidhni <strong>Kompjuter personal</strong> (puna e pronarit vjen e para) ose <strong>Makinë ekipi</strong> (mbahet për punën e ekipit; biletat shkojnë së pari këtu).",
       "Te <strong>Seancat e kodimit</strong>, <strong>Agjentët mund të punojnë bileta këtu</strong> e ndez ose e fik punën me bileta.",
-      "Te <strong>Kur</strong>, zgjidhni <strong>Në çdo kohë</strong>, <strong>Vetëm në këto orë</strong> ose <strong>Jashtë këtyre orëve</strong>, pastaj shënoni ditët dhe vendosni oraret e çdo dite dhe <strong>Zonën kohore</strong>. Për ta përdorur një kompjuter pune natën dhe në fundjavë, zgjidhni <strong>Jashtë këtyre orëve</strong> dhe shkruani orarin tuaj të punës.",
+      "Te <strong>Kur</strong>, zgjidhni <strong>Në çdo kohë</strong>, <strong>Vetëm në këto orë</strong> ose <strong>Jashtë këtyre orëve</strong>, pastaj shënoni ditët dhe vendosni oraret e çdo dite dhe <strong>Zonën kohore</strong>. Për ta përdorur një kompjuter pune natën dhe në fundjavë, zgjidhni <strong>Jashtë këtyre orëve</strong> dhe shkruani orarin tuaj të punës. Në Android, kërkoni zonën kohore sipas qytetit.",
       "Te <strong>Sa njëherësh</strong>, vendosni <strong>Seanca njëherësh</strong>: numrin më të madh të seancave të kodimit që mund të ekzekutohen bashkë në makinë, përfshirë ndihmëset.",
       "Në një kompjuter personal, ndizni <strong>Huazo ekipit</strong> që biletat e ekipit të ekzekutohen në të gjatë orëve të mësipërme.",
       "Te <strong>Build-et</strong>, <strong>Build-et mund të ekzekutohen në këtë makinë</strong> dhe orët e veta vendosin nëse build-et dhe testet e ekipit mund të ekzekutohen aty."

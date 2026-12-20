@@ -169,7 +169,7 @@
       "Przejdź do <strong>Newsletter</strong> › <strong>Formularze zapisu</strong> i naciśnij <strong>Nowy formularz zapisu</strong>.",
       "Wybierz listę, do której ludzie dołączają w sekcji <strong>Osoby dołączają</strong> — albo pozwól formularzowi mieć własną nową listę — oraz <strong>Język</strong>. Naciśnij <strong>Utwórz formularz</strong>.",
       "Na karcie <strong>Formularz</strong> napisz, co mówi formularz, dodaj pole imienia lub nazwiska, jeśli chcesz, wybierz <strong>Wygląd</strong> i wskaż skrzynkę, z której przychodzi e-mail potwierdzający.",
-      "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie."
+      "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie. Na Androidzie udostępnij opublikowany link na karcie osadzania."
     ],
     "after": [
       "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie."

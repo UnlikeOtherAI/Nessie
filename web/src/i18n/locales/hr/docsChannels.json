@@ -50,7 +50,7 @@
       "Pod <strong>Prije nego što napišu</strong> odlučite treba li tražiti ime i e-poštu te moraju li posjetitelji prihvatiti vaše uvjete.",
       "Pod <strong>Tko odgovara</strong> dodajte osobe koje odgovaraju, odaberite agenta koji odgovara posjetiteljima i, pod <strong>Odgovara iz ovih mapa</strong>, mape Dokumenti iz kojih smije odgovarati. Ondje se postavljaju i agentove upute za ovaj chat. Bez mape, svaki chat ide vašem timu.",
       "Pod <strong>Zaštitite ga</strong> dodajte svoju stranicu pod <strong>Dopuštene web-stranice</strong> i postavite pri koliko se automatskih odgovora dnevno obavještavaju upravitelji chata. Agent nastavlja odgovarati.",
-      "Pod <strong>Postavite na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite redak na svoju stranicu, neposredno prije zatvarajuće oznake body."
+      "Pod <strong>Postavite na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite redak na svoju stranicu, neposredno prije zatvarajuće oznake body. Na Androidu podijelite instalacijski kôd s razvojnim programerom."
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kad se balončić učita na vašoj stranici. Poruke stižu u sandučić Clients.",

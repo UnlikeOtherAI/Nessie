@@ -169,7 +169,7 @@
       "Ve a <strong>Boletín</strong> › <strong>Formularios de suscripción</strong> y pulsa <strong>Nuevo formulario de suscripción</strong>.",
       "Elige la lista a la que se unen las personas en <strong>Las personas se unen a</strong> —o deja que el formulario tenga su propia lista nueva— y el <strong>Idioma</strong>. Pulsa <strong>Crear formulario</strong>.",
       "En la pestaña <strong>Formulario</strong>, escribe lo que dice el formulario, añade un campo de nombre o apellido si quieres uno, elige un <strong>Aspecto</strong> y selecciona el buzón desde el que llega el correo de confirmación.",
-      "En <strong>Añadir a tu web</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web, o comparte el <strong>Enlace al formulario</strong> que aloja Nessie."
+      "En <strong>Añadir a tu web</strong>, pulsa <strong>Copiar código</strong> y pégalo en tu sitio web, o comparte el <strong>Enlace al formulario</strong> que aloja Nessie. En Android, comparte el enlace publicado desde la pestaña de inserción."
     ],
     "after": [
       "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación."

@@ -1,7 +1,11 @@
 {
   "schema": 1,
-  "title": "Keep your place when changing Android text size",
+  "title": "Keep your place on Android when text size or connectivity changes",
   "changes": [
-    "Changing the system font size no longer takes you back to Channels while you’re reading Mail or drafting a reply."
+    "Changing Android’s text size keeps your current screen and draft open. A slow Channels directory can now finish loading or show Retry without opening the web app.",
+    "Browse or search for a reaction, find a time zone by city in Computers, and share a chat widget or signup link with another app.",
+    "A focused team calendar shows the people invited to its events. Show all brings back your previous People selection.",
+    "Mail checks the original message or provider draft before reopening a saved edit. If the check fails, you can retry without losing the edit.",
+    "Personal Assistant calls started in the web workspace inside the Android app now use the same native audio service as calls started in chat."
   ]
 }

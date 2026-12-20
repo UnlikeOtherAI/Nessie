@@ -44,7 +44,7 @@
       "Jos kanava näyttää tyhjältä, avaa kanavalla <strong>Lukemattomat viestit</strong>, niin löydät keskustelut, joissa on lukemattomia viestejä.",
       "Lisää jaettu agentti kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta. Yksityiset agentit toimivat vain omistajansa yksityisessä keskustelussa.",
       "Mainitse agentti <strong>@</strong>-merkillä kysyäksesi sen jotakin. Kanavalla, jossa on muitakin ihmisiä, se vastaa viestisi alla olevassa viestiketjussa, jotta pääkeskustelu pysyy luettavana. Keskustelussa, jossa olet vain sinä, se vastaa pääkeskustelussa.",
-      "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio.",
+      "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio. Avaa viestin reaktiot Androidissa, niin voit selata tai hakea emojeja.",
       "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön.",
       "Kun agentti mainitsee sinut <strong>@</strong>-merkillä tai julkaisee kortin, joka nimeää sinut vastaajaksi, saat merkinnän kelloosi ja saman ilmoituksen laitteisiisi kuin silloin, kun ihminen mainitsee sinut. <strong>Asetukset › Ilmoitukset › Maininnat</strong> kytkee laitteiden ilmoituksen päälle tai pois. Myös kanavan mykistäminen pysäyttää sen; merkintä kellossasi säilyy."
     ]
@@ -321,7 +321,7 @@
     "title": "Äänipuhelut agentin kanssa",
     "intro": "Aloita reaaliaikainen äänikeskustelu agentin kanssa suoraan keskustelun otsikkopalkista. Ääni kulkee suoraan laitteesi ja Fish Audion, OpenAI:n tai Googlen välillä, ja tekstilitterointi tallentuu keskusteluun.",
     "steps": [
-      "Avaa keskustelu agentin kanssa ja paina otsikon puhelupainiketta.",
+      "Avaa keskustelu agentin kanssa ja paina otsikon puhelupainiketta. Salli Androidissa mikrofonin käyttö sovelluksen puhelua varten.",
       "Tietoja → Malli → Lisäasetukset → Ääni — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Palaa chattiin puhelun aikana nähdäksesi hyväksynnät, kortit ja vastaukset katkaisematta ääntä."
     ],

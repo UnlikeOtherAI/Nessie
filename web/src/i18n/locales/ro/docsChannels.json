@@ -50,7 +50,7 @@
       "La <strong>Înainte să scrie</strong>, decideți dacă cereți un nume și o adresă de e-mail și dacă vizitatorii trebuie să accepte termenii dumneavoastră.",
       "La <strong>Cine răspunde</strong>, adăugați persoanele care răspund, alegeți agentul care răspunde vizitatorilor și, sub <strong>Răspunde din aceste dosare</strong>, dosarele din Documente din care poate răspunde. Tot acolo se setează instrucțiunile agentului pentru acest chat. Fără un dosar, fiecare chat ajunge la echipa dvs.",
       "La <strong>Păstrați-l în siguranță</strong>, adăugați site-ul dvs. sub <strong>Site-uri permise</strong> și stabiliți la câte răspunsuri automate pe zi sunt anunțați administratorii chatului. Agentul răspunde în continuare.",
-      "La <strong>Puneți-l pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți linia în site-ul dvs., chiar înainte de eticheta de închidere a body."
+      "La <strong>Puneți-l pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți linia în site-ul dvs., chiar înainte de eticheta de închidere a body. Pe Android, trimite codul de instalare dezvoltatorului site-ului."
     ],
     "after": [
       "Pagina arată <strong>Live pe …</strong> după ce balonul se încarcă pe site-ul dvs. Mesajele ajung în căsuța de intrare Clienți.",

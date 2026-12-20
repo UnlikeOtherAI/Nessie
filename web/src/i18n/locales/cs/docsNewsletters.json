@@ -169,7 +169,7 @@
       "Přejděte na <strong>Newsletter</strong> › <strong>Registrační formuláře</strong> a stiskněte <strong>Nový registrační formulář</strong>.",
       "Zvolte seznam, do kterého se lidé připojují, v části <strong>Lidé se připojují</strong> — nebo nechte formulář mít vlastní nový seznam — a <strong>Jazyk</strong>. Stiskněte <strong>Vytvořit formulář</strong>.",
       "Na záložce <strong>Formulář</strong> napište, co formulář říká, přidejte pole pro jméno nebo příjmení, pokud chcete, zvolte <strong>Vzhled</strong> a vyberte schránku, ze které přijde potvrzovací e-mail.",
-      "Na záložce <strong>Přidat na váš web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte ho na svůj web, nebo sdílejte <strong>Odkaz na formulář</strong>, který hostuje Nessie."
+      "Na záložce <strong>Přidat na váš web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte ho na svůj web, nebo sdílejte <strong>Odkaz na formulář</strong>, který hostuje Nessie. Na Androidu můžete na kartě Vložit sdílet odkaz na zveřejněný formulář."
     ],
     "after": [
       "Každá přihláška se před započtením potvrzuje e-mailem, takže nikoho nepřidá, že by někdo jiný napsal jeho adresu. Záložka <strong>Přihlášky</strong> ukazuje každou z nich, označuje jednorázové nebo podezřelé a může potvrzovací e-mail poslat znovu."

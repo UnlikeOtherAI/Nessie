@@ -169,7 +169,7 @@
       "Ves a <strong>Butlletí</strong> › <strong>Formularis de subscripció</strong> i prem <strong>Formulari de subscripció nou</strong>.",
       "Tria la llista a la qual s'uneix la gent a <strong>S'uneix la gent</strong> —o deixa que el formulari tingui la seva pròpia llista nova— i la <strong>Llengua</strong>. Prem <strong>Crea el formulari</strong>.",
       "A la pestanya <strong>Formulari</strong>, escriu el que diu el formulari, afegeix un camp de nom o cognoms si en vols, tria un <strong>Aspecte</strong>, i escull la bústia de la qual arriba el correu de confirmació.",
-      "A <strong>Afegeix-lo a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa'l a la teva web, o comparteix l'<strong>Enllaç al formulari</strong> que aloja Nessie."
+      "A <strong>Afegeix-lo a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa'l a la teva web, o comparteix l'<strong>Enllaç al formulari</strong> que aloja Nessie. A Android, compartiu l’enllaç publicat des de la pestanya d’inserció."
     ],
     "after": [
       "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació."

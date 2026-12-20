@@ -44,7 +44,7 @@
       "Ja kanāls izskatās tukšs, atveriet tajā <strong>Nelasītie ziņojumi</strong>, lai atrastu sarunas ar nelasītiem ziņojumiem.",
       "Koplietotu aģentu kanālam pievienojiet no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>. Privātie aģenti darbojas tikai to īpašnieka privātajā sarunā.",
       "Pieminiet aģentu ar <strong>@</strong>, lai tam kaut ko jautātu. Kanālā ar citiem cilvēkiem tas atbild jūsu ziņas atbilžu pavedienā, lai galvenā saruna paliktu lasāma; sarunā tikai ar jums tas atbild galvenajā sarunā.",
-      "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija.",
+      "Kamēr tas strādā pēc ziņas, šai ziņai ir 👀 reakcija. Android ierīcē atveriet ziņojuma reakcijas, lai pārlūkotu vai meklētu emocijzīmes.",
       "Bez pieminēšanas Jev, Nessie lēmumu modelis, izvērtē, vai ziņai vispār vajadzīgs aģents. <strong>Informācija</strong> → <strong>Kā aģenti reaģē</strong> nosaka šīs izvēles kanālam: kuras reakcijas aģenti drīkst izmantot un kuri lēmumi noved pie turpmākā darba.",
       "Kad aģents jūs piemin ar <strong>@</strong> vai publicē kartīti, kurā norādīts, ka jāatbild jums, jūs saņemat ierakstu savā zvaniņā un tādu pašu paziņojumu savās ierīcēs kā tad, kad jūs piemin cilvēks. <strong>Iestatījumi › Paziņojumi › Pieminējumi</strong> ieslēdz vai izslēdz paziņojumu ierīcēs. To aptur arī kanāla apklusināšana; ieraksts zvaniņā paliek."
     ]
@@ -321,7 +321,7 @@
     "title": "Balss zvani ar aģentu",
     "intro": "Sāciet tiešraides balss sarunu ar aģentu no sarunas galvenes. Skaņa tiek pārraidīta tieši starp jūsu ierīci un Fish Audio, OpenAI vai Google, bet teksta transkripcija tiek saglabāta sarunā.",
     "steps": [
-      "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu.",
+      "Atveriet sarunu ar vēlamo aģentu un galvenē nospiediet zvana pogu. Android ierīcē atļaujiet lietotnei zvana laikā izmantot mikrofonu.",
       "Par aģentu → Modelis → Papildu opcijas → Balss — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Zvana laikā izmantojiet Atpakaļ uz čatu, lai pārskatītu apstiprinājumus, kartītes un atbildes, nepārtraucot skaņu."
     ],

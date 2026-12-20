@@ -169,7 +169,7 @@
       "Idite na <strong>Bilten</strong> › <strong>Obrasci za prijavu</strong> i pritisnite <strong>Novi obrazac za prijavu</strong>.",
       "Izaberite listu u koju se ljudi pridružuju pod <strong>Ljudi se pridružuju</strong> — ili dozvolite da obrazac ima sopstvenu novu listu — i <strong>Jezik</strong>. Pritisnite <strong>Napravi obrazac</strong>.",
       "Na kartici <strong>Obrazac</strong>, napišite šta obrazac kaže, dodajte polje za ime ili prezime ako želite, izaberite <strong>Izgled</strong> i izaberite sanduče sa kog dolazi imejl za potvrdu.",
-      "Pod <strong>Dodajte na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite ga na svoj sajt, ili podelite <strong>Link do obrasca</strong> koji Nessie hostuje."
+      "Pod <strong>Dodajte na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite ga na svoj sajt, ili podelite <strong>Link do obrasca</strong> koji Nessie hostuje. На Android-у поделите објављену везу са картице за уграђивање."
     ],
     "after": [
       "Svaka prijava se potvrđuje imejlom pre nego što se računa, pa niko ne može biti dodat zato što neko drugi ukuca njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava lažne ili sumnjive i može ponovo da pošalje potvrdu."

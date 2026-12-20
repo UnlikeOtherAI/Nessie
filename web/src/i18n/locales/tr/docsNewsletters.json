@@ -169,7 +169,7 @@
       "<strong>Bülten</strong> › <strong>Kayıt formları</strong>’na gidin ve <strong>Yeni kayıt formu</strong>’na basın.",
       "İnsanların <strong>Katılım</strong> altında katılacağı listeyi — ya da formun kendi yeni listesine sahip olmasını — ve <strong>Dil</strong>’i seçin. <strong>Form oluştur</strong>’a basın.",
       "<strong>Form</strong> sekmesinde formun ne söylediğini yazın, isterseniz bir ad ya da soyad alanı ekleyin, bir <strong>Görünüm</strong> seçin ve onay e-postasının hangi posta kutusundan geleceğini seçin.",
-      "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın."
+      "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın. Android’de yayımlanan bağlantıyı yerleştirme sekmesinden paylaşın."
     ],
     "after": [
       "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir."

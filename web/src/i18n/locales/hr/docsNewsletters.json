@@ -169,7 +169,7 @@
       "Idite na <strong>Newsletter</strong> › <strong>Obrasci za prijavu</strong> i pritisnite <strong>Novi obrazac za prijavu</strong>.",
       "Odaberite popis na koji se ljudi pridružuju pod <strong>Osobe se pridružuju</strong> — ili neka obrazac ima vlastiti novi popis — i <strong>Jezik</strong>. Pritisnite <strong>Stvori obrazac</strong>.",
       "Na kartici <strong>Obrazac</strong> napišite što obrazac kaže, dodajte polje za ime ili prezime ako želite, odaberite <strong>Izgled</strong> i izaberite sandučić s kojeg dolazi e-poruka za potvrdu.",
-      "Pod <strong>Dodaj na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite ga na svoju web-stranicu ili podijelite <strong>Poveznica na obrazac</strong> koju Nessie čuva na svom poslužitelju."
+      "Pod <strong>Dodaj na svoju web-stranicu</strong> pritisnite <strong>Kopiraj kôd</strong> i zalijepite ga na svoju web-stranicu ili podijelite <strong>Poveznica na obrazac</strong> koju Nessie čuva na svom poslužitelju. Na Androidu podijelite objavljenu poveznicu s kartice za ugradnju."
     ],
     "after": [
       "Svaka prijava potvrđuje se e-poštom prije nego što se računa, pa nitko ne može biti dodan tako da netko drugi upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive prijave i može ponovno poslati potvrdu."

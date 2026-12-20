@@ -44,7 +44,7 @@
       "Nëse një kanal duket bosh, hap <strong>Mesazhet e palexuara</strong> në kanal për të gjetur bisedat me mesazhe të palexuara.",
       "Shtoni një agjent të përbashkët në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>. Agjentët privatë punojnë vetëm në bisedën private të pronarit të tyre.",
       "Përmendeni agjentin me <strong>@</strong> për ta pyetur diçka. Në një kanal me njerëz të tjerë, ai përgjigjet në fijen e përgjigjes nën mesazhin tuaj, që biseda kryesore të mbetet e lexueshme; në një bisedë vetëm me ju, përgjigjet në bisedën kryesore.",
-      "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀.",
+      "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀. Në Android, hapni reagimet e mesazhit për të shfletuar ose kërkuar emoji.",
       "Pa përmendje, Jev, modeli i vendimeve të Nessie, vlerëson nëse një mesazh ka nevojë për një agjent fare. <strong>Detajet</strong> → <strong>Si u përgjigjen agjentët</strong> i vendosin ato zgjedhje për kanalin: cilat reagime mund të përdorin agjentët dhe cilat vendime çojnë në punë vijuese.",
       "Kur një agjent ju përmend me <strong>@</strong>, ose poston një kartelë që ju cakton juve për t’u përgjigjur, merrni një hyrje në zilen tuaj dhe të njëjtin njoftim në pajisjet tuaja si kur ju përmend një person. <strong>Cilësimet › Njoftimet › Përmendjet</strong> e ndez ose e fik njoftimin në pajisje. Edhe heshtja e kanalit e ndalon; hyrja në zilen tuaj mbetet."
     ]
@@ -321,7 +321,7 @@
     "title": "Thirrjet zanore me një agjent",
     "intro": "Nisni një bisedë zanore drejtpërdrejt me një agjent nga kreu i bisedës. Audioja kalon direkt mes pajisjes suaj dhe Fish Audio, OpenAI ose Google, ndërsa transkripti me tekst ruhet në bisedë.",
     "steps": [
-      "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye.",
+      "Hapni një bisedë me agjentin që dëshironi të telefononi dhe shtypni butonin e thirrjes në krye. Në Android, lejojeni aplikacionin të përdorë mikrofonin për telefonatën.",
       "Rreth agjentit → Modeli → Më shumë opsione → Zëri — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Përdorni Kthehu te biseda gjatë thirrjes për të parë miratimet, kartat ose përgjigjet pa e ndërprerë audion."
     ],

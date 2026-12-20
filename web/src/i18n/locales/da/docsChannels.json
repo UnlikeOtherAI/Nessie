@@ -50,7 +50,7 @@
       "Under <strong>Før de skriver</strong> beslutter du, om du vil bede om navn og e-mail, og om besøgende skal acceptere dine vilkår.",
       "Under <strong>Hvem svarer</strong> tilføjer du de personer, der svarer, vælger den agent, der svarer besøgende, og under <strong>Svarer fra disse mapper</strong> de Dokumenter-mapper, den må svare ud fra. Agentens instruktioner til dette chat sættes også dér. Uden en mappe går hver chat til dit team.",
       "Under <strong>Hold det sikkert</strong> tilføjer du din side under <strong>Tilladte hjemmesider</strong> og angiver, ved hvor mange automatiske svar om dagen chattens administratorer får besked. Agenten bliver ved med at svare.",
-      "Under <strong>Sæt den på din hjemmeside</strong> trykker du på <strong>Kopiér kode</strong> og indsætter linjen på din side, lige før det afsluttende body-tag."
+      "Under <strong>Sæt den på din hjemmeside</strong> trykker du på <strong>Kopiér kode</strong> og indsætter linjen på din side, lige før det afsluttende body-tag. På Android kan du dele installationskoden med din udvikler."
     ],
     "after": [
       "Siden viser <strong>Live på …</strong>, når boblen er indlæst på din side. Beskeder kommer ind i Clients-indbakken.",

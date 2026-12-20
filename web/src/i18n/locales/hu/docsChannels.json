@@ -50,7 +50,7 @@
       "A <strong>Mielőtt írnak</strong> részben döntse el, kérjen-e nevet és e-mail-címet, és hogy a látogatóknak el kell-e fogadniuk a feltételeit.",
       "A <strong>Ki válaszol</strong> lépésben adja hozzá a válaszoló személyeket, válassza ki a látogatóknak válaszoló ügynököt, és a <strong>Válaszok ezekből a mappákból</strong> alatt a Dokumentumok mappáit, amelyekből válaszolhat. Az ügynök erre a csevegésre vonatkozó utasításai is itt állíthatók be. Mappa nélkül minden csevegés a csapatához kerül.",
       "A <strong>Védje meg</strong> részben adja hozzá a webhelyét az <strong>Engedélyezett weboldalak</strong> közé, és állítsa be, naponta hány automatikus válasznál kapjanak értesítést a csevegés kezelői. Az ügynök tovább válaszol.",
-      "A <strong>Helyezze el a weboldalán</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a sort a webhelyére, közvetlenül a záró body-címke elé."
+      "A <strong>Helyezze el a weboldalán</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a sort a webhelyére, közvetlenül a záró body-címke elé. Androidon ossza meg a telepítőkódot a webfejlesztővel."
     ],
     "after": [
       "Az oldal <strong>Élőben itt: …</strong> feliratot mutat, amint a buborék betöltődik a webhelyén. Az üzenetek a Clients postafiókjába érkeznek.",
