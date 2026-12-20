@@ -2,7 +2,7 @@
   "intro": "Når en agent bruger en browser — til at booke, bestille, poste eller slå noget op på en hjemmeside — kan du følge hvert trin fra samtalen, holde browseren i sit eget vindue, mens du laver noget andet, og overtage den når som helst. Agenten venter, mens du har kontrollen, og fortsætter, når du giver den tilbage.",
   "desktop": {
     "title": "Brug Kelpie på din computer",
-    "text": "Lad Nessie være åben og logget ind på din Mac eller Windows-pc, så agenten kan bruge Kelpie dér. Du kan sende anmodningen fra en anden enhed, herunder din telefon. På Mac kan du også åbne Kelpie fra Vindue → Åbn browser. I kontoens menu i skrivebordsappen finder du Åbn browser ved siden af Diktering. På Mac ligger begge også under Nessie → Værktøjer."
+    "text": "Nessie bruger først den indbyggede browser i denne app, derefter en computer, hvor du er logget ind i Nessie, og til sidst den betalte cloudbrowser. Der kan åbne et vindue på computeren, selv når du sender anmodningen fra nettet. Lad Nessie være åben og logget ind på din Mac eller Windows-pc, så agenten kan bruge Kelpie dér. Du kan sende anmodningen fra en anden enhed, herunder din telefon. På Mac kan du også åbne Kelpie fra Vindue → Åbn browser. I kontoens menu i skrivebordsappen finder du Åbn browser ved siden af Diktering. På Mac ligger begge også under Nessie → Værktøjer."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Før du begynder",
+    "title": "Før du bruger cloudbrowseren",
     "steps": [
       "En superbruger for hele Nessie-instansen opretter den fælles Browserbase-konto under <strong>Superbrugere → Cloudbrowsere</strong>. Du behøver ingen API-nøgle. Se din forudbetalte saldo under <strong>Fakturering</strong>. Browsertid faktureres pr. påbegyndt minut til den pris, der vises i browserindstillingerne. Nessie betaler det faste månedsabonnement.",
       "Hvis browseren meddeler, at faktureringen kræver opmærksomhed, skal du vælge <strong>Åbn fakturering</strong> eller kontakte din organisations administrator.",

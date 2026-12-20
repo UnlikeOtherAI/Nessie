@@ -221,7 +221,8 @@ class NessieChatModule : Module() {
                 runCatching { JSONArray(data["teams"] ?: "[]").rows() }.getOrDefault(emptyList()),
                 data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
                     ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
-                data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty())
+                data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty(),
+                data["nativeBrowserClientId"])
             OutboxEdits.enter(route)
             ChannelsLaunchCache.enter(context, route)
             routes.value += owner to route

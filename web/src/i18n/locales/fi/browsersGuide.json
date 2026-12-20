@@ -2,7 +2,7 @@
   "intro": "Kun agentti käyttää selainta — varaa, tilaa, julkaisee tai hakee jotakin verkkosivustolta — voit seurata jokaista vaihetta keskustelusta, pitää selaimen omassa ikkunassa, kun teet jotain muuta, ja ottaa ohjat milloin tahansa. Agentti odottaa, kun sinulla on ohjat, ja jatkaa, kun palautat ne sille.",
   "desktop": {
     "title": "Käytä Kelpie-selainta tietokoneellasi",
-    "text": "Jätä Nessie auki ja kirjautuneena sisään Mac- tai Windows-tietokoneellesi, jotta agentti voi käyttää Kelpieä siellä. Voit lähettää pyynnön toisesta laitteesta, mukaan lukien puhelimestasi. Macissa voit myös avata Kelpien valitsemalla Ikkuna → Avaa selain. Työpöytäsovelluksen tilivalikossa selaimen avaaminen on sanelun vieressä. Macissa molemmat löytyvät myös valikosta Nessie → Työkalut."
+    "text": "Nessie käyttää ensin tämän sovelluksen selainta, sitten tietokonetta, jossa olet kirjautunut Nessieen, ja vasta viimeiseksi maksullista pilviselainta. Tietokoneessa voi avautua ikkuna, vaikka lähetät pyynnön verkosta. Jätä Nessie auki ja kirjautuneena sisään Mac- tai Windows-tietokoneellesi, jotta agentti voi käyttää Kelpieä siellä. Voit lähettää pyynnön toisesta laitteesta, mukaan lukien puhelimestasi. Macissa voit myös avata Kelpien valitsemalla Ikkuna → Avaa selain. Työpöytäsovelluksen tilivalikossa selaimen avaaminen on sanelun vieressä. Macissa molemmat löytyvät myös valikosta Nessie → Työkalut."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Ennen kuin aloitat",
+    "title": "Ennen pilviselaimen käyttöä",
     "steps": [
       "Koko Nessie-instanssin pääkäyttäjä määrittää yhteisen Browserbase-tilin kohdassa <strong>Pääkäyttäjät → Pilviselaimet</strong>. Et tarvitse API-avainta. Tarkista ennakkoon maksettu saldosi kohdasta <strong>Laskutus</strong>. Selainajasta veloitetaan jokaiselta alkavalta minuutilta selaimen asetuksissa näkyvä hinta. Nessie maksaa kiinteän kuukausimaksun.",
       "Jos selain ilmoittaa, että laskutus vaatii huomiota, valitse <strong>Avaa laskutus</strong> tai ota yhteyttä organisaatiosi ylläpitäjään.",

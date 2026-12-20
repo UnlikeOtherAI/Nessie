@@ -2,7 +2,7 @@
   "intro": "Amikor egy ügynök böngészőt használ — foglal, rendel, közzétesz vagy keres valamit egy weboldalon —, végigkövetheti minden lépését a beszélgetésből, a böngészőt külön ablakban tarthatja, miközben mást csinál, és bármikor átveheti az irányítást. Az ügynök várakozik, amíg Ön irányít, és folytatja, amikor visszaadja neki.",
   "desktop": {
     "title": "A Kelpie használata a számítógépen",
-    "text": "Hagyd nyitva és bejelentkezve a Nessie-t a Mac- vagy Windows-számítógépeden, hogy az ügynök használhassa rajta a Kelpie-t. A kérést másik eszközről, akár telefonról is elküldheted. Macen a Kelpie-t a Window → Open Browser menüből is megnyithatod. Az asztali alkalmazás fiókmenüjében a böngésző megnyitása a diktálás mellett található. Macen mindkét parancs elérhető a Nessie → Eszközök menüben is."
+    "text": "A Nessie először az alkalmazás beépített böngészőjét használja, majd egy olyan számítógépet, amelyen bejelentkeztél a Nessie-be, és csak ezután a fizetős felhőböngészőt. A számítógépen akkor is megnyílhat egy ablak, ha a webről küldöd a kérést. Hagyd nyitva és bejelentkezve a Nessie-t a Mac- vagy Windows-számítógépeden, hogy az ügynök használhassa rajta a Kelpie-t. A kérést másik eszközről, akár telefonról is elküldheted. Macen a Kelpie-t a Window → Open Browser menüből is megnyithatod. Az asztali alkalmazás fiókmenüjében a böngésző megnyitása a diktálás mellett található. Macen mindkét parancs elérhető a Nessie → Eszközök menüben is."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Mielőtt elkezdi",
+    "title": "A felhőböngésző használata előtt",
     "steps": [
       "A teljes Nessie-példány szuperfelhasználója a <strong>Szuperfelhasználók → Felhőböngészők</strong> alatt állítja be a közös Browserbase-fiókot. Nincs szüksége API-kulcsra. Előre fizetett egyenlegét a <strong>Számlázás</strong> alatt találja. A böngészőidőt minden megkezdett perc után, a böngésző beállításaiban látható áron számlázzuk. A fix havi előfizetést a Nessie fizeti.",
       "Ha a böngésző jelzi, hogy a számlázás rendezést igényel, válassza a <strong>Számlázás megnyitása</strong> lehetőséget, vagy forduljon szervezete rendszergazdájához.",

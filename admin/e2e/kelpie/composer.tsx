@@ -10,7 +10,8 @@ import type { ComposerAttachments } from '../../src/components/features/channels
 import { useKelpieComposer } from '../../src/components/features/kelpie/useKelpieComposer'
 
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
-const session = { me: { user: { id: 'fixture-user' }, context: {
+const session = { me: { user: { id: 'fixture-user' },
+  auth: { uoaSubject: 'fixture-person-uoa' }, context: {
   organizationId: 'fixture-org', teamId: 'fixture-team',
 } } } as unknown as AuthSessionContextValue
 const noop = () => undefined

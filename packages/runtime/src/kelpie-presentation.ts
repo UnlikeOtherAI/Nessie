@@ -18,7 +18,7 @@ export const kelpieBrowserFromMessage = (metadata: Prisma.JsonValue | undefined)
   const client = z.string().uuid().safeParse(metadata.nativeBrowserClientId)
   if (!client.success) return null
   const installation = z.string().uuid().safeParse(metadata.nativeBrowserInstallationId)
-  return { clientId: client.data, ...(installation.success ? { installationId: installation.data } : {}) }
+  return { clientId: client.data, ...(installation.success ? { installationId: installation.data.toLowerCase() } : {}) }
 }
 
 export const kelpieSendingBrowser = async (db: PrismaClient, input: { messageId?: string | null; threadId: string },

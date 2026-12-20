@@ -1,3 +1,5 @@
+import { nativeBrowserContext } from '../../../lib/native-kelpie'
+import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -75,6 +77,7 @@ export const useChannelComposer = ({
   loadedMessages,
 }: UseChannelComposerParams) => {
   const { t } = useTranslation('channels')
+  const subject = useAuthSession().me?.auth?.uoaSubject
   const sendMessage = useSendMessage(activeThreadId)
   const attachments = useComposerAttachments()
   // Drafts (docs/navigation/overview.md → "Drafts"): text and staged-attachment
@@ -202,7 +205,7 @@ export const useChannelComposer = ({
       if (sendMessage.isPending) return
       if (!options.ownsSendLock) sendInFlightRef.current = true
       const attemptAttachmentIds = attachmentIds
-      const sendExtras = getSendExtras?.() ?? {}
+      const sendExtras = { ...nativeBrowserContext(subject), ...getSendExtras?.() }
       const sendAttempt = currentDraft.sendAttempt ?? {
         agentMentions,
         clientMessageId: newClientMessageId(),
@@ -256,6 +259,9 @@ export const useChannelComposer = ({
         }
         setSendError(null)
         const delivered = deliver ? await deliver({
+          nativeBrowserClientId: sendAttempt.extras?.nativeBrowserClientId,
+          nativeBrowserInstallationId: sendAttempt.extras?.nativeBrowserInstallationId,
+          kelpieDeviceId: sendAttempt.extras?.kelpieDeviceId,
           agentMentions: sendAttempt.agentMentions,
           attachmentIds: attemptAttachmentIds,
           clientMessageId: sendAttempt.clientMessageId,
@@ -349,7 +355,7 @@ export const useChannelComposer = ({
       }
     },
     [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret, sendMessage,
-      getSendExtras, setDraft, requiresConfirmation, recordPendingInvites, setOptimisticMessages, t],
+      getSendExtras, subject, setDraft, requiresConfirmation, recordPendingInvites, setOptimisticMessages, t],
   )
 
   const mentionGate = useMentionInviteGate({

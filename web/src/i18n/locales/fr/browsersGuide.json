@@ -2,7 +2,7 @@
   "intro": "Lorsqu’un agent utilise un navigateur — pour réserver, commander, publier ou rechercher quelque chose sur un site web —, vous pouvez suivre chaque étape depuis la conversation, garder le navigateur dans une fenêtre à part pendant que vous faites autre chose, et reprendre la main à tout moment. L’agent attend pendant que vous avez le contrôle, et poursuit lorsque vous le lui rendez.",
   "desktop": {
     "title": "Utiliser Kelpie sur votre ordinateur",
-    "text": "Laissez Nessie ouverte et connectée sur votre Mac ou PC Windows pour permettre à l’agent d’utiliser Kelpie là. Vous pouvez envoyer la demande depuis un autre appareil, y compris votre téléphone. Sur Mac, vous pouvez aussi ouvrir Kelpie depuis Fenêtre → Ouvrir le navigateur. Dans le menu du compte de l’application de bureau, « Ouvrir le navigateur sur cet appareil » se trouve à côté de « Dictée ». Sur Mac, ces deux commandes figurent aussi sous Nessie → Outils."
+    "text": "Nessie utilise d’abord le navigateur intégré à cette application, puis un ordinateur sur lequel votre session Nessie est ouverte, et enfin le navigateur cloud payant. Une fenêtre peut s’ouvrir sur cet ordinateur même si vous envoyez la demande depuis le Web. Laissez Nessie ouverte et connectée sur votre Mac ou PC Windows pour permettre à l’agent d’utiliser Kelpie là. Vous pouvez envoyer la demande depuis un autre appareil, y compris votre téléphone. Sur Mac, vous pouvez aussi ouvrir Kelpie depuis Fenêtre → Ouvrir le navigateur. Dans le menu du compte de l’application de bureau, « Ouvrir le navigateur sur cet appareil » se trouve à côté de « Dictée ». Sur Mac, ces deux commandes figurent aussi sous Nessie → Outils."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Avant de commencer",
+    "title": "Avant d’utiliser le navigateur cloud",
     "steps": [
       "Un superutilisateur de toute l’instance Nessie configure le compte Browserbase partagé dans <strong>Superutilisateurs → Navigateurs cloud</strong>. Vous n’avez pas besoin de clé API. Consultez votre solde prépayé dans <strong>Facturation</strong>. Le temps de navigateur est facturé par minute commencée, au prix indiqué dans les paramètres du navigateur. Nessie paie l’abonnement mensuel fixe.",
       "Si le navigateur indique que la facturation doit être vérifiée, choisissez <strong>Ouvrir la facturation</strong> ou contactez l’administrateur de votre organisation.",

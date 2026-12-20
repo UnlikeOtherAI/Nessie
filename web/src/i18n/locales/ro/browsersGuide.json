@@ -2,7 +2,7 @@
   "intro": "Când un agent folosește un browser — pentru a rezerva, comanda, posta sau căuta ceva pe un site web —, puteți urmări fiecare pas din conversație, puteți ține browserul într-o fereastră proprie cât faceți altceva și puteți prelua controlul în orice moment. Agentul așteaptă cât timp aveți controlul și continuă când i-l predați înapoi.",
   "desktop": {
     "title": "Folosește Kelpie pe computerul tău",
-    "text": "Lăsați-l pe Nessie deschis și conectat pe computerul dvs. Mac sau Windows pentru a permite agentului să folosească Kelpie acolo. Puteți trimite cererea de pe alt dispozitiv, inclusiv de pe telefonul dvs. Pe Mac, puteți deschide Kelpie și din Window → Open Browser. În meniul contului din aplicația desktop, opțiunea de deschidere a browserului se află lângă dictare. Pe Mac, ambele sunt și în Nessie → Instrumente."
+    "text": "Nessie folosește mai întâi browserul integrat în această aplicație, apoi un computer pe care te-ai conectat la Nessie și la final browserul cu plată din cloud. Pe computer se poate deschide o fereastră chiar dacă trimiți cererea de pe web. Lăsați-l pe Nessie deschis și conectat pe computerul dvs. Mac sau Windows pentru a permite agentului să folosească Kelpie acolo. Puteți trimite cererea de pe alt dispozitiv, inclusiv de pe telefonul dvs. Pe Mac, puteți deschide Kelpie și din Window → Open Browser. În meniul contului din aplicația desktop, opțiunea de deschidere a browserului se află lângă dictare. Pe Mac, ambele sunt și în Nessie → Instrumente."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Înainte de a începe",
+    "title": "Înainte de a folosi browserul din cloud",
     "steps": [
       "Un superutilizator al întregii instanțe Nessie configurează contul Browserbase comun în <strong>Superutilizatori → Browsere în cloud</strong>. Nu aveți nevoie de o cheie API. Verificați soldul preplătit în <strong>Facturare</strong>. Timpul în browser este facturat pentru fiecare minut început, la prețul afișat în setările browserului. Nessie plătește abonamentul lunar fix.",
       "Dacă browserul indică faptul că facturarea necesită atenție, alegeți <strong>Deschide facturarea</strong> sau contactați administratorul organizației.",

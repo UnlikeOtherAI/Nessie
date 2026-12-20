@@ -5,7 +5,7 @@ import { lazyDoorway } from '../../../hooks/lazy-doorway'
 import { useKelpieControl, useKelpieDevices, useKelpieJobs } from '../../../facades/kelpie/hooks'
 import { toolbarButtonClass } from '../channels/channel-presentation'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { nativeKelpieClientId, nativeKelpieInstallationId } from '../../../lib/native-kelpie'
+import { nativeKelpieClientId, nativeBrowserContext } from '../../../lib/native-kelpie'
 import { useNativeKelpieAvailable } from '../../../hooks/useNativeKelpieAvailable'
 import { useNativeKelpiePresentation } from './useNativeKelpiePresentation'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -29,14 +29,10 @@ export const useKelpieComposer = (threadId?: string) => {
   const jobs = useKelpieJobs(threadId, open && Boolean(threadId))
   const control = useKelpieControl()
   const subject = me?.auth?.uoaSubject
-  const getSendExtras = useCallback(() => {
-    const installationId = clientId && nativeKelpieInstallationId(subject)
-    return {
-      ...(selected ? { kelpieDeviceId: selected.deviceId } : {}),
-      ...(clientId ? { nativeBrowserClientId: clientId } : {}),
-      ...(installationId ? { nativeBrowserInstallationId: installationId } : {}),
-    }
-  }, [clientId, selected, subject])
+  const getSendExtras = useCallback(() => ({
+    ...nativeBrowserContext(subject),
+    ...(selected ? { kelpieDeviceId: selected.deviceId } : {}),
+  }), [selected, subject])
   return {
     getSendExtras,
     button: threadId ? <button type="button" className={`${toolbarButtonClass} min-h-11 min-w-11 gap-2 px-2`}

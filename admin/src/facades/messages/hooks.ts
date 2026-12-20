@@ -102,6 +102,9 @@ export const useSendMessageToThread = () =>
     attachmentIds?: string[]
     clientMessageId?: string
     content: string
+    nativeBrowserClientId?: string
+    nativeBrowserInstallationId?: string
+    kelpieDeviceId?: string
     directTextRecipientId?: string
     creditBudgetIntent?: { limitCredits: string }
     explicitGoalIntent?: true
@@ -114,6 +117,9 @@ export const useSendMessageToThread = () =>
         attachmentIds: input.attachmentIds,
         clientMessageId: input.clientMessageId,
         content: input.content,
+        ...(input.nativeBrowserClientId ? { nativeBrowserClientId: input.nativeBrowserClientId } : {}),
+        ...(input.nativeBrowserInstallationId ? { nativeBrowserInstallationId: input.nativeBrowserInstallationId } : {}),
+        ...(input.kelpieDeviceId ? { kelpieDeviceId: input.kelpieDeviceId } : {}),
         ...(input.directTextRecipientId ? { directTextRecipientId: input.directTextRecipientId } : {}),
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),
         ...(input.explicitGoalIntent ? { explicitGoalIntent: true } : {}),
