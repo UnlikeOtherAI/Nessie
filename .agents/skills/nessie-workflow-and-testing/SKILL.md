@@ -18,7 +18,7 @@ description: >-
 - Pushing a branch starts no CI; build-1 runs full CI once per merge queue candidate (six jobs at a time with one shared Actions cache).
 - **Release notes & SemVer:** Admin releases use [SemVer](../../../docs/standards/admin-releases.md). Every PR adds one immutable English JSON entry under `admin/release-notes/YYYY/MM/` per [release notes standard](../../../docs/standards/release-notes.md).
 - **Translations:** Do not mark a PR ready until every user-visible string has accurate translations in every supported language and `pnpm lint:translations` passes. Raw UI copy CLI gate and cross-platform regression follow [focused gates (UI copy)](../../../docs/testing/focused-gates.md#ui-copy); website docs and Solutions follow [website localisation](../../../docs/standards/website-localisation.md).
-- **PR screenshots:** No tracked screenshots in the repo (`pnpm lint` rejects tracked images outside product asset folders). Embed only the most significant visible changes (max 20 final images unless approved) in the Forgejo PR description per [pull request screenshots](../../../docs/standards/pull-request-screenshots.md).
+- **PR screenshots:** No PR verification screenshots in the repo (`pnpm lint` rejects tracked images outside product asset folders and the generated `docs/design-system/mobile-ui/screenshots/` catalogue validated by `pnpm lint:mobile-ui`). Embed only the most significant visible changes (max 20 final images unless approved) in the Forgejo PR description per [pull request screenshots](../../../docs/standards/pull-request-screenshots.md).
 
 ## Running tests & verification scope
 

@@ -29,4 +29,6 @@ test('literal edits preserve wrappers and keep code verbatim', () => {
   const code = new RichMarkdown('`ab`')
   assert.equal(code.literalEdit({ start: 1, end: 1 }, '`', undefined).source, '``a`b``')
   assert.deepEqual(richTextChange('🙂🙂', '🙂', { start: 0, end: 2 }), [{ start: 0, end: 2 }, ''])
+  assert.deepEqual(richTextChange('a😀b', 'a😃b', { start: 0, end: 0 }), [{ start: 1, end: 3 }, '😃'])
+  assert.deepEqual(richTextChange('😀', '', { start: 0, end: 0 }), [{ start: 0, end: 2 }, ''])
 })

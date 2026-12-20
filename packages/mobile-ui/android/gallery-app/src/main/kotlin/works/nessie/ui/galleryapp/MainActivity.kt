@@ -26,6 +26,7 @@ import works.nessie.ui.gallery.NessieGallery
 class MainActivity : ComponentActivity() {
     private var request by mutableStateOf(Request(page = null, dark = null))
     private val exportScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var isExporting = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,15 +58,23 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun startExport(intent: Intent) {
+        if (isExporting) return
+        isExporting = true
         val rawFactors = intent.getStringExtra("form_factors")?.split(",")?.map { it.trim().lowercase() }
         val factors = rawFactors
             ?.mapNotNull { name -> SnapshotFormFactor.entries.firstOrNull { it.folder == name } }
             ?.takeIf { it.isNotEmpty() }
             ?: SnapshotFormFactor.entries
         val pages = intent.getStringExtra("pages")?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+        val rawRunId = intent.getStringExtra("run_id").orEmpty().filter { it.isLetterOrDigit() || it == '-' || it == '_' }
+        val runId = rawRunId.ifEmpty { "latest" }
         exportScope.launch {
-            exportGallerySnapshots(this@MainActivity, factors, pages)
-            finish()
+            try {
+                exportGallerySnapshots(this@MainActivity, factors, pages, runId)
+            } finally {
+                isExporting = false
+                finish()
+            }
         }
     }
 

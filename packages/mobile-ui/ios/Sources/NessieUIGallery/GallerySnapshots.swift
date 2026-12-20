@@ -25,13 +25,16 @@ public enum NessieSnapshotFormFactor: String, CaseIterable, Sendable {
 @MainActor
 public enum NessieGallerySnapshots {
   private static let tallest: CGFloat = 7000
+  private static let tallExampleHeights: [String: CGFloat] = [
+    "example-overlay-states": 1280
+  ]
 
   /// The height a component page takes once it is laid out in a window.
   private final class PageHeight: @unchecked Sendable {
     var value: CGFloat = 0
   }
 
-  /// Returns how many pictures were written.
+  /// Returns how many pictures were written, or 0 if any export failed.
   /// File names are `<formFactor>/<page id>-<light|dark>.png` (`phone/` and `tablet/`).
   public static func export(
     to folder: URL,
@@ -42,12 +45,27 @@ public enum NessieGallerySnapshots {
     var written = 0
     for formFactor in formFactors {
       let target = folder.appendingPathComponent(formFactor.rawValue, isDirectory: true)
-      try? FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+      do {
+        try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
+      } catch {
+        print("NESSIE_SNAPSHOT_ERROR failed creating \(target.path): \(error)")
+        return 0
+      }
       for (name, theme) in [("light", NessieTheme.light), ("dark", NessieTheme.dark)] {
         for page in NessieGallery.pages {
           let image = await draw(page, theme: theme, formFactor: formFactor, in: scene)
           let file = target.appendingPathComponent("\(page.id)-\(name).png")
-          if let data = image.pngData(), (try? data.write(to: file)) != nil { written += 1 }
+          guard let data = image.pngData() else {
+            print("NESSIE_SNAPSHOT_ERROR failed encoding \(file.lastPathComponent)")
+            return 0
+          }
+          do {
+            try data.write(to: file)
+            written += 1
+          } catch {
+            print("NESSIE_SNAPSHOT_ERROR failed writing \(file.path): \(error)")
+            return 0
+          }
         }
       }
     }
@@ -62,11 +80,7 @@ public enum NessieGallerySnapshots {
     window.overrideUserInterfaceStyle = theme.content.scheme == .dark ? .dark : .light
     window.traitOverrides.horizontalSizeClass = formFactor.horizontalSizeClass
     var size = viewport
-    switch page.kind {
-    case .components:
-      // The page is laid out in a window taller than any page, where it reports its own height, and
-      // the window is then cut to that height. Measuring before the page is in a window is off by
-      // enough to squeeze a line of text out of a card.
+    if page.kind == .components {
       let measured = PageHeight()
       let sheet = VStack(alignment: .leading, spacing: NessieSpace.s16) { page.view() }
         .padding(.vertical, NessieSpace.s16)
@@ -88,7 +102,8 @@ public enum NessieGallerySnapshots {
       show(controller, in: window, size: size)
       try? await Task.sleep(nanoseconds: 300_000_000)
       size.height = measured.value > 0 ? min(measured.value.rounded(.up), tallest) : viewport.height
-    case .example:
+    } else {
+      if let tall = tallExampleHeights[page.id] { size.height = max(size.height, tall) }
       window.rootViewController = UIHostingController(rootView: NavigationStack { page.view() }.nessieTheme(theme))
     }
     show(window.rootViewController, in: window, size: size)

@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -35,7 +36,7 @@ fun NessieHTMLPreview(
     val end = rememberUpdatedState(onReachedEnd)
     key(html, allowRemoteImages, viewportWidth) {
         AndroidView(
-            modifier = modifier.fillMaxWidth().height(height),
+            modifier = modifier.fillMaxWidth().height(height).clipToBounds(),
             factory = { context ->
                 object : WebView(context) {
                     var ready = false

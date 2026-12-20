@@ -2,8 +2,8 @@
   "schema": 1,
   "title": "Add tracked mobile UI screenshot catalogue, complex chat/overlay examples and mandatory design system rules",
   "changes": [
-    "Added an always-up-to-date HTML screenshot and component catalogue in docs/design-system/mobile-ui/index.html linked from README.md, tracking every mobile-ui component's source hash, production usages, change log and phone/tablet light/dark screenshots.",
-    "Added example-chat-actions and example-overlay-states across SwiftUI, Jetpack Compose and React Native galleries, plus phone and tablet snapshot export for both iOS and Android Compose.",
-    "Enforced mandatory design system usage across AGENTS.md, CLAUDE.md and docs/standards/mobile-design-system.md, and added catalogue freshness checks to pnpm lint:mobile-ui."
+    "Added the tracked HTML screenshot and component catalogue under docs/design-system/mobile-ui/index.html (linked from README.md), with per-capture SHA-256 provenance, renderer-wide visual fingerprints, production file references and revision tracking enforced by pnpm lint:mobile-ui. This internal developer tooling and documentation change has no customer-facing product impact.",
+    "Added example-chat-actions and example-overlay-states across SwiftUI, Jetpack Compose and React Native galleries, plus phone and tablet snapshot exporters for iOS and Compose.",
+    "Mandated design system usage across AGENTS.md, CLAUDE.md and docs/standards/mobile-design-system.md."
   ]
 }

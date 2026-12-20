@@ -55,7 +55,7 @@ run = "node node_modules/typescript/bin/tsc --noEmit"
 [[recipes.rn.steps]]
 name = "test"
 needs = ["typecheck"]
-run = "node --import tsx --test tests/library.test.ts"
+run = "node --import tsx --test tests/*.test.ts"
 
 # The Android gallery, bundled the way Expo Go loads it. It proves every import of the gallery and
 # the library resolves and compiles for Android; it renders nothing.

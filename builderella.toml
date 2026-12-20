@@ -123,6 +123,7 @@ inputs = [
   "executor/LICENSE",
   "executor/tray-windows/package.json",
   "executor/packages",
+  "docs/design-system/mobile-ui",
   "packages",
 ]
 

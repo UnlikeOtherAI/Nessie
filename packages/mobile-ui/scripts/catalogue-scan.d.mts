@@ -32,12 +32,14 @@ export type ScannedComponent = {
   usedIn: { swift: string[]; compose: string[]; reactNative: string[] }
   usageCount: number
   sourceHash: string
+  visualHash: string
   recentCommits: Array<{ hash: string; date: string; author: string; subject: string; platforms: string[] }>
 }
 
 export type ScannedCatalogue = {
   schema: number
   tokensHash: string
+  rendererVisualHashes: { ios: string; compose: string; rn: string }
   iconCount: number
   tokenCount: number
   families: Array<{ id: string; label: string; summary: string }>
@@ -47,6 +49,7 @@ export type ScannedCatalogue = {
 
 export declare const FAMILIES: Array<{ id: string; label: string; summary: string }>
 export declare const COMPLEX_FLOW_DOCS: Record<string, ComplexFlowDoc>
+export declare function sha256Short(parts: string[]): string
 export declare function scanCatalogue(
   repoRoot: string,
   pkgRoot: string,

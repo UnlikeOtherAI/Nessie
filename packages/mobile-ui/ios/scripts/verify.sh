@@ -64,7 +64,9 @@ SIMCTL_CHILD_NESSIE_SNAPSHOT_DIR="$OUT/snapshots" \
 kill "$WATCHDOG" 2>/dev/null || true
 grep "NESSIE_SNAPSHOTS_WRITTEN" "$OUT/gallery-run.log" || { tail -30 "$OUT/gallery-run.log"; echo "The gallery wrote no pictures."; exit 1; }
 COUNT=$(find "$OUT/snapshots" -name "*.png" | wc -l | tr -d ' ')
-echo "$COUNT pictures in $OUT/snapshots"
+EXPECTED=$(grep -c 'NessieGalleryPage(' ios/Sources/NessieUIGallery/Gallery.swift)
+EXPECTED=$((EXPECTED * 4))
+echo "$COUNT / $EXPECTED pictures in $OUT/snapshots"
 rm -rf "$OUT/derived"
-[ "$COUNT" -ge 60 ] || { echo "Expected phone and tablet pictures of every page in both themes."; exit 1; }
+[ "$COUNT" -eq "$EXPECTED" ] || { echo "Expected exact $EXPECTED phone and tablet pictures (got $COUNT)."; exit 1; }
 [ "$LINT" = "0" ] || { echo "SwiftLint reported the violations above."; exit 1; }

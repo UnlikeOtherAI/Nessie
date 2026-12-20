@@ -4,7 +4,9 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.util.Log
+import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ScrollView
@@ -29,19 +31,44 @@ internal enum class SnapshotFormFactor(val folder: String, val widthDp: Int, val
 private const val SNAPSHOT_DENSITY = 2f
 private const val MAX_HEIGHT_PX = 14_000
 private const val SETTLE_NORMAL_MS = 350L
-private const val SETTLE_WEBVIEW_MS = 900L
-private val webViewPages = setOf("containers", "example-detail")
+private const val WEBVIEW_POLL_STEP_MS = 100L
+private const val WEBVIEW_MAX_WAIT_MS = 2_500L
+private val tallExampleHeightsDp = mapOf("example-overlay-states" to 1280)
+
+private fun findWebViews(root: View): List<WebView> {
+    val found = mutableListOf<WebView>()
+    if (root is WebView) found.add(root)
+    if (root is ViewGroup) {
+        for (i in 0 until root.childCount) found.addAll(findWebViews(root.getChildAt(i)))
+    }
+    return found
+}
+
+private suspend fun waitForWebViews(root: View) {
+    val start = System.currentTimeMillis()
+    while (System.currentTimeMillis() - start < WEBVIEW_MAX_WAIT_MS) {
+        val views = findWebViews(root)
+        if (views.isEmpty()) return
+        views.forEach { it.setLayerType(View.LAYER_TYPE_SOFTWARE, null) }
+        if (views.all { it.progress >= 100 && it.contentHeight > 0 }) {
+            delay(250L)
+            return
+        }
+        delay(WEBVIEW_POLL_STEP_MS)
+    }
+}
 
 /**
  * Renders every gallery page in light and dark themes across phone and tablet viewports and writes
- * PNG files into the app's external files directory (`snapshots/<formFactor>/<page>-<theme>.png`).
+ * PNG files into `snapshots/<runId>/<formFactor>/<page>-<theme>.png`.
  */
 internal suspend fun exportGallerySnapshots(
     activity: ComponentActivity,
     formFactors: List<SnapshotFormFactor>,
     selectedPages: List<String>?,
+    runId: String,
 ): Int {
-    val rootDir = File(activity.getExternalFilesDir(null), "snapshots")
+    val rootDir = File(File(activity.getExternalFilesDir(null), "snapshots"), runId)
     rootDir.deleteRecursively()
     rootDir.mkdirs()
 
@@ -67,19 +94,21 @@ internal suspend fun exportGallerySnapshots(
     hostScroll.addView(horizontalScroll)
     activity.setContentView(hostScroll)
 
+    val expectedFiles = mutableListOf<String>()
     var written = 0
     for (formFactor in formFactors) {
         val factorDir = File(rootDir, formFactor.folder).apply { mkdirs() }
         val widthPx = (formFactor.widthDp * SNAPSHOT_DENSITY).toInt()
-        val viewportHeightPx = (formFactor.heightDp * SNAPSHOT_DENSITY).toInt()
-        val config = Configuration(activity.resources.configuration).apply {
-            screenWidthDp = formFactor.widthDp
-            screenHeightDp = formFactor.heightDp
-            smallestScreenWidthDp = minOf(formFactor.widthDp, formFactor.heightDp)
-        }
         for ((themeName, isDark) in listOf("light" to false, "dark" to true)) {
             for (pageId in pageIds) {
                 val isComponentPage = nessieGalleryPageIsComponentPage(pageId)
+                val targetHeightDp = maxOf(formFactor.heightDp, tallExampleHeightsDp[pageId] ?: 0)
+                val viewportHeightPx = (targetHeightDp * SNAPSHOT_DENSITY).toInt()
+                val config = Configuration(activity.resources.configuration).apply {
+                    screenWidthDp = formFactor.widthDp
+                    screenHeightDp = targetHeightDp
+                    smallestScreenWidthDp = minOf(formFactor.widthDp, targetHeightDp)
+                }
                 val composeView = ComposeView(activity).apply {
                     layoutParams = FrameLayout.LayoutParams(
                         widthPx,
@@ -96,19 +125,22 @@ internal suspend fun exportGallerySnapshots(
                 }
                 container.removeAllViews()
                 container.addView(composeView)
-                delay(if (pageId in webViewPages) SETTLE_WEBVIEW_MS else SETTLE_NORMAL_MS)
+                delay(SETTLE_NORMAL_MS)
+                waitForWebViews(composeView)
                 composeView.requestLayout()
-                delay(120L)
+                delay(150L)
 
                 val measuredW = composeView.width.coerceAtLeast(widthPx)
                 val measuredH = composeView.height.coerceIn(1, MAX_HEIGHT_PX)
                 val bitmap = Bitmap.createBitmap(measuredW, measuredH, Bitmap.Config.ARGB_8888)
                 try {
                     composeView.draw(Canvas(bitmap))
+                    val rel = "${formFactor.folder}/$pageId-$themeName.png"
                     val outFile = File(factorDir, "$pageId-$themeName.png")
                     FileOutputStream(outFile).use { stream ->
                         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
                     }
+                    expectedFiles.add(rel)
                     written += 1
                 } finally {
                     bitmap.recycle()
@@ -117,7 +149,8 @@ internal suspend fun exportGallerySnapshots(
         }
     }
     container.removeAllViews()
+    File(rootDir, "manifest.txt").writeText(expectedFiles.joinToString("\n") + "\n")
     File(rootDir, "done.txt").writeText("NESSIE_SNAPSHOTS_WRITTEN $written\n")
-    Log.i("NessieSnapshots", "NESSIE_SNAPSHOTS_WRITTEN $written")
+    Log.i("NessieSnapshots", "NESSIE_SNAPSHOTS_WRITTEN $written run=$runId")
     return written
 }

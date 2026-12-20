@@ -1,83 +1,94 @@
 #!/usr/bin/env node
 
-// Generates or checks the always-up-to-date Mobile UI screenshot catalogue in
-// `docs/design-system/mobile-ui/` (catalogue-data.json, index.html, and optimized screenshots).
+// Generates or strictly validates the Mobile UI screenshot catalogue in `docs/design-system/mobile-ui/`
+// (`catalogue-data.json`, `index.html`, and per-capture provenance-tracked screenshots).
 //
 // Usage:
-//   node packages/mobile-ui/scripts/build-catalogue.mjs [--write]
+//   node packages/mobile-ui/scripts/build-catalogue.mjs [--docs-dir <dir>]
 //     [--ios-snapshots <dir>] [--android-snapshots <dir>] [--rn-snapshots <dir>]
-//   node packages/mobile-ui/scripts/build-catalogue.mjs --check
+//     [--ios-capture-hash <hash>] [--android-capture-hash <hash>] [--rn-capture-hash <hash>]
+//     [--no-optimize]
+//   node packages/mobile-ui/scripts/build-catalogue.mjs --check [--docs-dir <dir>] [--require-complete]
 
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderCatalogueHtml } from './catalogue-html.mjs';
 import { scanCatalogue } from './catalogue-scan.mjs';
+import { fileSha256, listFilesRecursive, validateCatalogue } from './catalogue-validate.mjs';
+
+export { validateCatalogue };
 
 const pkgRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = resolve(pkgRoot, '../..');
-const docsDir = join(repoRoot, 'docs/design-system/mobile-ui');
-const shotsDir = join(docsDir, 'screenshots');
-const dataPath = join(docsDir, 'catalogue-data.json');
-const htmlPath = join(docsDir, 'index.html');
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = {
     check: false,
+    requireComplete: false,
+    docsDir: join(repoRoot, 'docs/design-system/mobile-ui'),
     iosSnapshots: null,
     androidSnapshots: null,
     rnSnapshots: null,
+    captureHash: { ios: null, compose: null, rn: null },
     noOptimize: false,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--check') opts.check = true;
+    else if (arg === '--require-complete') opts.requireComplete = true;
     else if (arg === '--no-optimize') opts.noOptimize = true;
+    else if (arg === '--docs-dir' && argv[i + 1]) opts.docsDir = resolve(argv[++i]);
     else if (arg === '--ios-snapshots' && argv[i + 1]) opts.iosSnapshots = resolve(argv[++i]);
     else if (arg === '--android-snapshots' && argv[i + 1]) opts.androidSnapshots = resolve(argv[++i]);
     else if (arg === '--rn-snapshots' && argv[i + 1]) opts.rnSnapshots = resolve(argv[++i]);
+    else if (arg === '--ios-capture-hash' && argv[i + 1]) opts.captureHash.ios = argv[++i];
+    else if (arg === '--android-capture-hash' && argv[i + 1]) opts.captureHash.compose = argv[++i];
+    else if (arg === '--rn-capture-hash' && argv[i + 1]) opts.captureHash.rn = argv[++i];
   }
   return opts;
 }
 
 function hasFfmpeg() {
-  const check = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' });
-  return check.status === 0;
+  return spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
 }
 
-function listFilesRecursive(dir, rel = '') {
-  const target = rel ? join(dir, rel) : dir;
-  if (!existsSync(target)) return [];
-  const out = [];
-  for (const entry of readdirSync(target, { withFileTypes: true })) {
-    const next = rel ? `${rel}/${entry.name}` : entry.name;
-    if (entry.isDirectory()) out.push(...listFilesRecursive(dir, next));
-    else out.push(next);
-  }
-  return out.sort();
-}
+function ingestPlatformSnapshots({ shotsDir, platform, srcDir, useWebp, validPageIds, captureVisualHash, today }) {
+  const imported = new Map();
+  if (!srcDir) return imported;
+  if (!existsSync(srcDir)) throw new Error(`Snapshot source directory does not exist: ${srcDir}`);
 
-function ingestPlatformSnapshots(platform, srcDir, useWebp) {
-  if (!srcDir || !existsSync(srcDir)) return 0;
-  let ingested = 0;
   const files = listFilesRecursive(srcDir).filter((rel) => /\.(png|webp)$/i.test(rel));
   for (const rel of files) {
     const parts = rel.split('/');
-    // Supports either `<formFactor>/<page>-<theme>.png` or flat `<page>-<theme>.png` (defaults to phone).
     const formFactor = parts.length >= 2 && (parts[0] === 'phone' || parts[0] === 'tablet') ? parts[0] : 'phone';
     const base = parts[parts.length - 1];
     const match = base.match(/^(.+)-(light|dark)\.(png|webp)$/i);
     if (!match) continue;
     const [, pageId, theme, ext] = match;
+    if (!validPageIds.has(pageId)) continue;
+
     const targetDir = join(shotsDir, platform, formFactor);
     mkdirSync(targetDir, { recursive: true });
     const srcAbs = join(srcDir, rel);
     const maxWidth = formFactor === 'tablet' ? 980 : 720;
+    const destWebp = join(targetDir, `${pageId}-${theme}.webp`);
+    const destPng = join(targetDir, `${pageId}-${theme}.png`);
+    let finalAbs = null;
+    let finalRel = null;
 
     if (useWebp && ext.toLowerCase() === 'png') {
-      const destWebp = join(targetDir, `${pageId}-${theme}.webp`);
-      const destPng = join(targetDir, `${pageId}-${theme}.png`);
+      const tmpWebp = `${destWebp}.tmp-${process.pid}.webp`;
       const conv = spawnSync(
         'ffmpeg',
         [
@@ -94,189 +105,255 @@ function ingestPlatformSnapshots(platform, srcDir, useWebp) {
           '84',
           '-compression_level',
           '6',
-          destWebp,
+          tmpWebp,
         ],
         { stdio: 'ignore' },
       );
-      if (conv.status === 0 && existsSync(destWebp)) {
+      if (conv.status === 0 && existsSync(tmpWebp) && statSync(tmpWebp).size > 0) {
+        renameSync(tmpWebp, destWebp);
         if (existsSync(destPng)) rmSync(destPng);
-        ingested += 1;
-        continue;
+        finalAbs = destWebp;
+        finalRel = `screenshots/${platform}/${formFactor}/${pageId}-${theme}.webp`;
+      } else {
+        rmSync(tmpWebp, { force: true });
       }
     }
-    const dest = join(targetDir, `${pageId}-${theme}.${ext.toLowerCase()}`);
-    copyFileSync(srcAbs, dest);
-    ingested += 1;
+
+    if (!finalAbs) {
+      const finalExt = ext.toLowerCase();
+      const dest = finalExt === 'webp' ? destWebp : destPng;
+      const other = finalExt === 'webp' ? destPng : destWebp;
+      const tmp = `${dest}.tmp-${process.pid}.${finalExt}`;
+      copyFileSync(srcAbs, tmp);
+      renameSync(tmp, dest);
+      if (existsSync(other)) rmSync(other);
+      finalAbs = dest;
+      finalRel = `screenshots/${platform}/${formFactor}/${pageId}-${theme}.${finalExt}`;
+    }
+
+    imported.set(`${pageId}|${platform}|${formFactor}|${theme}`, {
+      path: finalRel,
+      sha256: fileSha256(finalAbs),
+      bytes: statSync(finalAbs).size,
+      capturedVisualHash: captureVisualHash,
+      capturedAt: today,
+      viewport: 'synthetic',
+    });
   }
-  return ingested;
+  return imported;
 }
 
-function indexExistingScreenshots(validPageIds) {
+function normalizePriorShot(entry, docsDir) {
+  if (!entry) return null;
+  if (typeof entry === 'string') {
+    const abs = join(docsDir, entry);
+    if (!existsSync(abs)) return null;
+    return {
+      path: entry,
+      sha256: fileSha256(abs),
+      bytes: statSync(abs).size,
+      capturedVisualHash: 'unverified-legacy',
+      capturedAt: 'unknown',
+      viewport: 'synthetic',
+    };
+  }
+  const abs = join(docsDir, entry.path);
+  if (!existsSync(abs)) return null;
+  return { ...entry, sha256: fileSha256(abs), bytes: statSync(abs).size };
+}
+
+function buildScreenshotIndex(docsDir, shotsDir, validPageIds, previousShots, newlyImported) {
   const index = {};
-  const files = listFilesRecursive(shotsDir).filter((rel) => /\.(png|webp)$/i.test(rel));
-  for (const rel of files) {
-    const match = rel.match(/^(ios|compose|rn)\/(phone|tablet)\/(.+)-(light|dark)\.(webp|png)$/);
-    if (!match) continue;
+  const keptRelPaths = new Set();
+
+  for (const file of listFilesRecursive(shotsDir)) {
+    const match = file.match(/^(ios|compose|rn)\/(phone|tablet)\/(.+)-(light|dark)\.(webp|png)$/);
+    if (!match) {
+      rmSync(join(shotsDir, file), { force: true });
+      continue;
+    }
     const [, platform, formFactor, pageId, theme] = match;
-    if (!validPageIds.has(pageId)) continue;
+    if (!validPageIds.has(pageId)) {
+      rmSync(join(shotsDir, file), { force: true });
+      continue;
+    }
+    const key = `${pageId}|${platform}|${formFactor}|${theme}`;
+    const rel = `screenshots/${file}`;
+    const fresh = newlyImported.get(key);
+    const prior = normalizePriorShot(previousShots?.[pageId]?.[platform]?.[formFactor]?.[theme], docsDir);
+
+    let record;
+    if (fresh) {
+      if (fresh.path !== rel) {
+        rmSync(join(shotsDir, file), { force: true });
+        continue;
+      }
+      record = fresh;
+    } else if (prior && prior.path === rel) {
+      record = prior;
+    } else {
+      const abs = join(shotsDir, file);
+      record = {
+        path: rel,
+        sha256: fileSha256(abs),
+        bytes: statSync(abs).size,
+        capturedVisualHash: 'unverified-legacy',
+        capturedAt: 'unknown',
+        viewport: 'synthetic',
+      };
+    }
+
     index[pageId] ??= {};
     index[pageId][platform] ??= {};
     index[pageId][platform][formFactor] ??= {};
-    index[pageId][platform][formFactor][theme] = `screenshots/${rel}`;
+    index[pageId][platform][formFactor][theme] = record;
+    keptRelPaths.add(rel);
   }
-  return index;
+  return { index, keptRelPaths };
 }
 
-function mergeTracking(scanned, previous, capturedPlatforms) {
+function mergeTracking(scanned, previous, today) {
   const prevById = new Map((previous?.components ?? []).map((c) => [c.id, c]));
-  const today = new Date().toISOString().slice(0, 10);
-  const refreshedShots = capturedPlatforms.length > 0;
+  const currentIds = new Set(scanned.components.map((c) => c.id));
+  const removedComponents = Array.isArray(previous?.removedComponents) ? [...previous.removedComponents] : [];
+
+  for (const [id, prev] of prevById) {
+    if (!currentIds.has(id) && !removedComponents.some((r) => r.id === id)) {
+      removedComponents.push({
+        id,
+        removedAt: today,
+        lastSourceHash: prev.sourceHash,
+        lastVisualHash: prev.visualHash ?? prev.sourceHash,
+        changeLog: prev.changeLog ?? [],
+      });
+    }
+  }
 
   return {
     ...scanned,
+    removedComponents,
     components: scanned.components.map((comp) => {
       const prev = prevById.get(comp.id);
       const changeLog = Array.isArray(prev?.changeLog) ? [...prev.changeLog] : [];
       if (!prev) {
         changeLog.unshift({
-          date: comp.recentCommits[0]?.date ?? today,
+          date: today,
           event: 'Catalogued',
           sourceHash: comp.sourceHash,
+          visualHash: comp.visualHash,
           note: `Initial tracked entry (${comp.status})`,
         });
-      } else if (prev.sourceHash !== comp.sourceHash) {
-        changeLog.unshift({
-          date: comp.recentCommits[0]?.date ?? today,
-          event: 'Updated',
-          sourceHash: comp.sourceHash,
-          note: prev.status !== comp.status ? `Status ${prev.status} → ${comp.status}` : 'Component or token source changed',
-        });
-      } else if (prev.status !== comp.status) {
-        changeLog.unshift({
-          date: today,
-          event: 'Status changed',
-          sourceHash: comp.sourceHash,
-          note: `${prev.status} → ${comp.status}`,
-        });
+      } else {
+        if (prev.sourceHash !== comp.sourceHash || prev.visualHash !== comp.visualHash) {
+          changeLog.unshift({
+            date: today,
+            event: 'Updated',
+            sourceHash: comp.sourceHash,
+            visualHash: comp.visualHash,
+            note: 'Component, helper, token or gallery source changed',
+          });
+        }
+        if (prev.status !== comp.status) {
+          changeLog.unshift({
+            date: today,
+            event: 'Status changed',
+            sourceHash: comp.sourceHash,
+            visualHash: comp.visualHash,
+            note: `${prev.status} -> ${comp.status}`,
+          });
+        }
       }
+      const approvedVisualHash =
+        comp.status === 'approved'
+          ? prev?.status === 'approved'
+            ? (prev.approvedVisualHash ?? comp.visualHash)
+            : comp.visualHash
+          : null;
       return {
         ...comp,
-        capturedSourceHash: refreshedShots ? comp.sourceHash : (prev?.capturedSourceHash ?? comp.sourceHash),
-        changeLog: changeLog.slice(0, 20),
+        approvedVisualHash,
+        changeLog,
       };
     }),
   };
 }
 
-function runCheck(scanned) {
-  const problems = [];
-  if (!existsSync(dataPath)) problems.push('docs/design-system/mobile-ui/catalogue-data.json is missing');
-  if (!existsSync(htmlPath)) problems.push('docs/design-system/mobile-ui/index.html is missing');
-  if (problems.length > 0) return problems;
+export function runCli(argv = process.argv.slice(2)) {
+  const opts = parseArgs(argv);
+  const dataPath = join(opts.docsDir, 'catalogue-data.json');
+  const htmlPath = join(opts.docsDir, 'index.html');
+  const shotsDir = join(opts.docsDir, 'screenshots');
 
-  const committed = JSON.parse(readFileSync(dataPath, 'utf8'));
-  const committedById = new Map((committed.components ?? []).map((c) => [c.id, c]));
-  const scannedById = new Map(scanned.components.map((c) => [c.id, c]));
+  const scanned = scanCatalogue(repoRoot, pkgRoot, {
+    includeGitHistory: !opts.check,
+    includeProductionUsages: !opts.check,
+  });
 
-  for (const comp of scanned.components) {
-    const saved = committedById.get(comp.id);
-    if (!saved) {
-      problems.push(`${comp.id}: missing from docs/design-system/mobile-ui/catalogue-data.json`);
-      continue;
+  if (opts.check) {
+    const problems = validateCatalogue(scanned, opts.docsDir, { requireComplete: opts.requireComplete });
+    if (problems.length > 0) {
+      console.error(`Mobile UI screenshot catalogue is out of date (${problems.length}):`);
+      for (const problem of problems.slice(0, 40)) console.error(`  - ${problem}`);
+      if (problems.length > 40) console.error(`  … and ${problems.length - 40} more`);
+      console.error('Run `pnpm mobile-ui:catalogue` to refresh docs/design-system/mobile-ui/.');
+      process.exit(1);
     }
-    if (saved.sourceHash !== comp.sourceHash) {
-      problems.push(`${comp.id}: source changed (${saved.sourceHash} -> ${comp.sourceHash}); run pnpm mobile-ui:catalogue`);
-    }
-    for (const field of ['swift', 'compose', 'reactNative', 'family', 'status', 'use']) {
-      if (saved[field] !== comp[field]) {
-        problems.push(`${comp.id}: "${field}" out of sync with catalogue/components.json`);
-      }
-    }
-  }
-  for (const id of committedById.keys()) {
-    if (!scannedById.has(id)) problems.push(`${id}: removed from library but still in catalogue-data.json`);
+    console.log(
+      `Mobile UI screenshot catalogue: ${scanned.components.length} components and ` +
+        `${scanned.pages.length} gallery pages tracked and up to date.`,
+    );
+    return;
   }
 
-  const validPages = new Set(scanned.pages.map((p) => p.id));
-  const savedPages = new Set((committed.pages ?? []).map((p) => p.id));
-  for (const pageId of validPages) {
-    if (!savedPages.has(pageId)) problems.push(`Gallery page "${pageId}" is missing from catalogue-data.json`);
+  mkdirSync(opts.docsDir, { recursive: true });
+  mkdirSync(shotsDir, { recursive: true });
+
+  const today = new Date().toISOString().slice(0, 10);
+  const useWebp = !opts.noOptimize && hasFfmpeg();
+  const validPageIds = new Set(scanned.pages.map((p) => p.id));
+  const newlyImported = new Map();
+
+  const sources = [
+    ['ios', opts.iosSnapshots],
+    ['compose', opts.androidSnapshots],
+    ['rn', opts.rnSnapshots],
+  ];
+  for (const [platform, dir] of sources) {
+    if (!dir) continue;
+    const captureVisualHash = opts.captureHash[platform] ?? scanned.rendererVisualHashes[platform];
+    const imported = ingestPlatformSnapshots({
+      shotsDir,
+      platform,
+      srcDir: dir,
+      useWebp,
+      validPageIds,
+      captureVisualHash,
+      today,
+    });
+    for (const [k, v] of imported) newlyImported.set(k, v);
+    console.log(
+      `Ingested ${imported.size} ${platform} screenshot(s) from ${dir}${useWebp ? ' (WebP)' : ''} [hash=${captureVisualHash}]`,
+    );
   }
 
-  const referencedShots = new Set();
-  for (const byPlat of Object.values(committed.screenshots ?? {})) {
-    for (const byFactor of Object.values(byPlat)) {
-      for (const byTheme of Object.values(byFactor)) {
-        for (const rel of Object.values(byTheme)) {
-          referencedShots.add(rel);
-          if (!existsSync(join(docsDir, rel))) problems.push(`Missing screenshot referenced by catalogue: ${rel}`);
-        }
-      }
-    }
-  }
-  for (const file of listFilesRecursive(shotsDir)) {
-    const rel = `screenshots/${file}`;
-    if (!referencedShots.has(rel)) problems.push(`Untracked screenshot in catalogue folder: ${rel}`);
-  }
-
-  const expectedHtml = renderCatalogueHtml(committed);
-  const actualHtml = readFileSync(htmlPath, 'utf8').replace(/\r\n/g, '\n');
-  if (actualHtml !== expectedHtml) {
-    problems.push('docs/design-system/mobile-ui/index.html is out of date; run pnpm mobile-ui:catalogue');
-  }
-  return problems;
-}
-
-const opts = parseArgs(process.argv.slice(2));
-const scanned = scanCatalogue(repoRoot, pkgRoot, {
-  includeGitHistory: !opts.check,
-  includeProductionUsages: !opts.check,
-});
-
-if (opts.check) {
-  const problems = runCheck(scanned);
-  if (problems.length > 0) {
-    console.error(`Mobile UI screenshot catalogue is out of date (${problems.length}):`);
-    for (const problem of problems.slice(0, 40)) console.error(`  - ${problem}`);
-    if (problems.length > 40) console.error(`  … and ${problems.length - 40} more`);
-    console.error('Run `pnpm mobile-ui:catalogue` to refresh docs/design-system/mobile-ui/.');
-    process.exit(1);
-  }
-  console.log(
-    `Mobile UI screenshot catalogue: ${scanned.components.length} components and ` +
-      `${scanned.pages.length} gallery pages tracked and up to date.`,
+  const previous = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, 'utf8')) : null;
+  const merged = mergeTracking(scanned, previous, today);
+  const { index, keptRelPaths } = buildScreenshotIndex(
+    opts.docsDir,
+    shotsDir,
+    validPageIds,
+    previous?.screenshots ?? {},
+    newlyImported,
   );
-  process.exit(0);
+  merged.screenshots = index;
+
+  writeFileSync(dataPath, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
+  writeFileSync(htmlPath, renderCatalogueHtml(merged), 'utf8');
+  console.log(
+    `Wrote ${opts.docsDir}/index.html & catalogue-data.json ` +
+      `(${merged.components.length} components, ${merged.pages.length} pages, ${keptRelPaths.size} screenshots).`,
+  );
 }
 
-mkdirSync(docsDir, { recursive: true });
-mkdirSync(shotsDir, { recursive: true });
-
-const useWebp = !opts.noOptimize && hasFfmpeg();
-const sources = [
-  ['ios', opts.iosSnapshots ?? join(pkgRoot, 'ios/.artifacts/snapshots')],
-  ['compose', opts.androidSnapshots ?? join(pkgRoot, 'android/.artifacts/snapshots')],
-  ['rn', opts.rnSnapshots],
-];
-const capturedPlatforms = [];
-for (const [platform, dir] of sources) {
-  const count = ingestPlatformSnapshots(platform, dir, useWebp);
-  if (count > 0) {
-    capturedPlatforms.push(`${platform}:${count}`);
-    console.log(`Ingested ${count} ${platform} screenshot(s) from ${dir}${useWebp ? ' (WebP)' : ''}`);
-  }
-}
-
-const previous = existsSync(dataPath) ? JSON.parse(readFileSync(dataPath, 'utf8')) : null;
-const merged = mergeTracking(scanned, previous, capturedPlatforms);
-const validPageIds = new Set(merged.pages.map((p) => p.id));
-merged.screenshots = indexExistingScreenshots(validPageIds);
-
-writeFileSync(dataPath, `${JSON.stringify(merged, null, 2)}\n`, 'utf8');
-writeFileSync(htmlPath, renderCatalogueHtml(merged), 'utf8');
-
-const totalShots = listFilesRecursive(shotsDir).length;
-console.log(
-  `Wrote docs/design-system/mobile-ui/index.html & catalogue-data.json ` +
-    `(${merged.components.length} components, ${merged.pages.length} pages, ${totalShots} screenshots).`,
-);
+const isEntrypoint = process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url));
+if (isEntrypoint) runCli();

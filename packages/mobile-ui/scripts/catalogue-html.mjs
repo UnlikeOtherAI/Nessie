@@ -1,82 +1,17 @@
 // Renders the always-up-to-date interactive HTML screenshot catalogue from catalogue-data.json.
 // Zero external dependencies; opens cleanly via file:// or any static server.
 
+import { CATALOGUE_CSS } from './catalogue-styles.mjs';
+
 function escapeJsonForScript(data) {
   return JSON.stringify(data).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
 }
 
-const CSS = `
-:root{--bg:#f8fafc;--surface:#ffffff;--surface-2:#f1f5f9;--border:#e2e8f0;--ink:#0f172a;--muted:#475569;--subtle:#64748b;--accent:#1d4ed8;--accent-soft:#dbeafe;--ok:#15803d;--ok-bg:#dcfce7;--warn:#b45309;--warn-bg:#fef3c7;--danger:#b91c1c;--danger-bg:#fee2e2;--radius:12px;--shadow:0 1px 3px rgba(15,23,42,.08)}
-@media (prefers-color-scheme:dark){:root:not([data-ui="light"]){--bg:#0b1120;--surface:#111827;--surface-2:#1e293b;--border:#334155;--ink:#f8fafc;--muted:#cbd5e1;--subtle:#94a3b8;--accent:#60a5fa;--accent-soft:#1e3a5f;--ok:#4ade80;--ok-bg:#14532d;--warn:#fbbf24;--warn-bg:#451a03;--danger:#f87171;--danger-bg:#450a0a}}
-:root[data-ui="dark"]{--bg:#0b1120;--surface:#111827;--surface-2:#1e293b;--border:#334155;--ink:#f8fafc;--muted:#cbd5e1;--subtle:#94a3b8;--accent:#60a5fa;--accent-soft:#1e3a5f;--ok:#4ade80;--ok-bg:#14532d;--warn:#fbbf24;--warn-bg:#451a03;--danger:#f87171;--danger-bg:#450a0a}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
-.wrap{max-width:1440px;margin:0 auto;padding:24px 24px 64px}
-header{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--border)}
-header h1{margin:0 0 4px;font-size:24px;letter-spacing:-.02em}
-header p{margin:0;color:var(--muted);max-width:72ch}
-.stats{display:flex;flex-wrap:wrap;gap:10px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px;min-width:110px}
-.stat b{display:block;font-size:18px;line-height:1.2}
-.stat span{font-size:11px;color:var(--subtle);text-transform:uppercase;letter-spacing:.04em}
-.toolbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px;border:1px solid var(--border)}
-.tab,.btn{border:1px solid transparent;background:transparent;color:var(--muted);padding:6px 12px;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
-.tab.active{background:var(--surface);color:var(--ink);border-color:var(--border);box-shadow:var(--shadow)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
-select,input[type="search"]{background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font:inherit}
-input[type="search"]{min-width:220px}
-.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
-.pill.approved{background:var(--ok-bg);color:var(--ok)}
-.pill.proposed{background:var(--warn-bg);color:var(--warn)}
-.pill.stale{background:var(--danger-bg);color:var(--danger)}
-.pill.neutral{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
-.pill.accent{background:var(--accent-soft);color:var(--accent)}
-.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
-@media (max-width:960px){.grid{grid-template-columns:1fr}}
-.list{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-height:760px;overflow-y:auto;position:sticky;top:76px}
-@media (max-width:960px){.list{position:static;max-height:360px}}
-.list-item{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--border);padding:10px 12px;cursor:pointer;color:var(--ink);display:block}
-.list-item:hover{background:var(--surface-2)}
-.list-item.active{background:var(--accent-soft)}
-.list-item .row-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-.list-item .name{font-weight:650;font-size:13px}
-.list-item .meta{font-size:12px;color:var(--subtle);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
-.detail,.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
-.detail h2{margin:0 0 6px;font-size:20px}
-.detail .lead{margin:0 0 14px;color:var(--muted)}
-.meta-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
-.meta-box{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;min-width:0;overflow-wrap:anywhere}
-.meta-box label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--subtle);margin-bottom:4px}
-.shot-section{margin-top:18px}
-.shot-section h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.shot-grid.solo{grid-template-columns:minmax(0,560px)}
-@media (max-width:700px){.shot-grid{grid-template-columns:1fr}}
-.shot-card{border:1px solid var(--border);border-radius:10px;overflow:hidden;background:var(--surface-2);display:flex;flex-direction:column}
-.shot-head{padding:8px 10px;font-size:12px;font-weight:600;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px;background:var(--surface)}
-.shot-frame{max-height:620px;overflow:auto;cursor:zoom-in;background:var(--surface-2)}
-.shot-frame img{display:block;width:100%;height:auto}
-.shot-missing{padding:28px 16px;text-align:center;color:var(--subtle);font-size:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip-btn{border:1px solid var(--border);background:var(--surface-2);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}
-.chip-btn:hover{border-color:var(--accent);color:var(--accent)}
-.usage-list,.commit-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.usage-list li,.commit-list li{background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.flows-grid{display:grid;gap:20px;margin-top:18px}
-.flow-bullets{margin:8px 0 12px 18px;padding:0;color:var(--muted)}
-.flow-bullets li{margin:4px 0}
-.changes-table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-.changes-table th,.changes-table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top;font-size:13px}
-.changes-table th{background:var(--surface-2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--subtle)}
-.lightbox{position:fixed;inset:0;background:rgba(2,6,23,.88);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:50;padding:24px}
-.lightbox.open{display:flex}
-.lightbox-bar{color:#f8fafc;width:100%;max-width:1200px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:12px}
-.lightbox-body{max-width:1200px;max-height:85%;overflow:auto;border-radius:10px;border:1px solid #334155;background:#0f172a}
-.lightbox-body img{display:block;max-width:100%;height:auto}
-.empty{padding:36px;text-align:center;color:var(--subtle)}
-`;
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, (ch) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch],
+  );
+}
 
 const SCRIPT = `
 const DATA = JSON.parse(document.getElementById('catalogue-data').textContent);
@@ -87,9 +22,10 @@ const state = {
   status: 'all',
   formFactor: 'both',
   theme: 'light',
-  platform: 'both',
+  platform: 'native',
   selectedComponent: DATA.components[0]?.id ?? null,
 };
+let lastZoomTrigger = null;
 
 const el = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -97,7 +33,9 @@ const pageById = new Map(DATA.pages.map((p) => [p.id, p]));
 const compById = new Map(DATA.components.map((c) => [c.id, c]));
 
 function activePlatforms() {
-  return state.platform === 'both' ? ['ios', 'compose'] : [state.platform];
+  if (state.platform === 'native') return ['ios', 'compose'];
+  if (state.platform === 'all') return ['ios', 'compose', 'rn'];
+  return [state.platform];
 }
 function activeFormFactors() {
   return state.formFactor === 'both' ? ['phone', 'tablet'] : [state.formFactor];
@@ -106,31 +44,72 @@ function platformLabel(p) {
   return p === 'ios' ? 'iOS · SwiftUI' : p === 'compose' ? 'Android · Compose' : 'Android · React Native';
 }
 
+function shotRecord(pageId, plat, ff, theme) {
+  const raw = DATA.screenshots?.[pageId]?.[plat]?.[ff]?.[theme];
+  if (!raw) return null;
+  return typeof raw === 'string' ? { path: raw, capturedVisualHash: 'unverified-legacy', capturedAt: 'unknown' } : raw;
+}
+
+function isShotCurrent(rec, plat) {
+  return Boolean(rec && rec.capturedVisualHash && rec.capturedVisualHash === DATA.rendererVisualHashes?.[plat]);
+}
+
+function componentCaptureSummary(c) {
+  const pages = [...new Set([...c.galleryPages, ...c.examples])];
+  let total = 0, current = 0, stale = 0, missing = 0;
+  for (const pid of pages) {
+    for (const plat of ['ios', 'compose']) {
+      for (const ff of ['phone', 'tablet']) {
+        for (const theme of ['light', 'dark']) {
+          total += 1;
+          const rec = shotRecord(pid, plat, ff, theme);
+          if (!rec) missing += 1;
+          else if (isShotCurrent(rec, plat)) current += 1;
+          else stale += 1;
+        }
+      }
+    }
+  }
+  return { total, current, stale, missing };
+}
+
 function renderShotGrid(pageId) {
-  const shots = DATA.screenshots?.[pageId] ?? {};
+  const plats = activePlatforms();
   const cards = [];
   for (const ff of activeFormFactors()) {
-    for (const plat of activePlatforms()) {
-      const src = shots?.[plat]?.[ff]?.[state.theme] ?? null;
+    for (const plat of plats) {
+      const rec = shotRecord(pageId, plat, ff, state.theme);
+      const current = isShotCurrent(rec, plat);
       const label = platformLabel(plat) + ' · ' + (ff === 'phone' ? 'Phone' : 'Tablet') + ' · ' + (state.theme === 'dark' ? 'Dark' : 'Light');
+      const badge = !rec
+        ? '<span class="pill neutral">Missing</span>'
+        : current
+          ? '<span class="pill approved">Current · ' + esc(rec.capturedAt) + '</span>'
+          : '<span class="pill stale" title="Captured hash ' + esc(rec.capturedVisualHash) + ' != current ' + esc(DATA.rendererVisualHashes?.[plat]) + '">Stale capture</span>';
       cards.push(
         '<div class="shot-card">' +
-          '<div class="shot-head"><span>' + esc(label) + '</span><span>' + esc(pageId) + '</span></div>' +
-          (src
-            ? '<div class="shot-frame" data-zoom-src="' + esc(src) + '" data-zoom-title="' + esc(label + ' — ' + pageId) + '">' +
-                '<img loading="lazy" src="' + esc(src) + '" alt="' + esc(label + ' ' + pageId) + '">' +
-              '</div>'
-            : '<div class="shot-missing">No ' + esc(label) + ' screenshot captured yet.<br>Run <code>pnpm mobile-ui:catalogue</code> after capturing snapshots.</div>') +
+          '<div class="shot-head"><span>' + esc(label) + '</span>' + badge + '</div>' +
+          (rec
+            ? '<button type="button" class="shot-frame" data-zoom-src="' + esc(rec.path) + '" data-zoom-title="' + esc(label + ' — ' + pageId) + '" aria-label="Zoom ' + esc(label + ' ' + pageId) + '">' +
+                '<img loading="lazy" src="' + esc(rec.path) + '" alt="' + esc(label + ' ' + pageId) + '">' +
+              '</button>'
+            : '<div class="shot-missing">No ' + esc(label) + ' screenshot captured yet.<br>Capture snapshots and run <code>pnpm mobile-ui:catalogue</code>.</div>') +
         '</div>'
       );
     }
   }
-  return '<div class="shot-grid' + (cards.length === 1 ? ' solo' : '') + '">' + cards.join('') + '</div>';
+  const cls = cards.length === 1 ? 'shot-grid solo' : plats.length === 3 ? 'shot-grid triple' : 'shot-grid';
+  return '<div class="' + cls + '">' + cards.join('') + '</div>';
 }
 
 function renderComponentDetail(c) {
   if (!c) return '<div class="detail empty">Select a component to inspect its screenshots, uses and change history.</div>';
-  const fresh = !c.capturedSourceHash || c.capturedSourceHash === c.sourceHash;
+  const cov = componentCaptureSummary(c);
+  const covBadge = cov.total === 0
+    ? '<span class="pill neutral">Non-visual modifier</span>'
+    : cov.current === cov.total
+      ? '<span class="pill approved">All ' + esc(cov.total) + ' native captures current</span>'
+      : '<span class="pill stale">' + esc(cov.current) + '/' + esc(cov.total) + ' current · ' + esc(cov.stale) + ' stale · ' + esc(cov.missing) + ' missing</span>';
   const pagesToShow = [...new Set([...c.galleryPages, ...c.examples])];
   const usageRows = [];
   for (const [label, list] of [['iOS SwiftUI', c.usedIn.swift], ['Android Compose', c.usedIn.compose], ['Android React Native', c.usedIn.reactNative]]) {
@@ -141,7 +120,7 @@ function renderComponentDetail(c) {
   const historyRows = [];
   for (const rev of (c.changeLog ?? [])) {
     historyRows.push(
-      '<li><div><b>' + esc(rev.event) + '</b> · <code>' + esc(rev.sourceHash) + '</code>' +
+      '<li><div><b>' + esc(rev.event) + '</b> · <code>' + esc(rev.visualHash ?? rev.sourceHash) + '</code>' +
       (rev.note ? ' — ' + esc(rev.note) : '') + '</div><span class="pill neutral">' + esc(rev.date) + '</span></li>'
     );
   }
@@ -160,7 +139,7 @@ function renderComponentDetail(c) {
       '<div class="chips">' +
         '<span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span>' +
         '<span class="pill neutral">' + esc(c.family) + '</span>' +
-        (fresh ? '<span class="pill approved">Hash tracked: ' + esc(c.sourceHash) + '</span>' : '<span class="pill stale">Changed since capture</span>') +
+        covBadge +
       '</div>' +
     '</div>' +
     (c.note ? '<p style="margin:0 0 12px;color:var(--subtle);font-size:13px"><b>Note:</b> ' + esc(c.note) + '</p>' : '') +
@@ -178,10 +157,10 @@ function renderComponentDetail(c) {
             (p?.summary ? ' <span style="font-weight:400;color:var(--subtle);font-size:13px">' + esc(p.summary) + '</span>' : '') +
             '</h3>' + renderShotGrid(pid) + '</div>';
         }).join('')) +
-    '<div class="shot-section"><h3>Production uses in Nessie (' + usageRows.length + ')</h3>' +
+    '<div class="shot-section"><h3>Production file references in Nessie (' + esc(usageRows.length) + ')</h3>' +
       (usageRows.length
         ? '<ul class="usage-list">' + usageRows.join('') + '</ul>'
-        : '<p style="color:var(--subtle);margin:4px 0">Not yet adopted in production native screens — see gallery examples above.</p>') +
+        : '<p style="color:var(--subtle);margin:4px 0">No production native file references yet — see gallery examples above.</p>') +
     '</div>' +
     '<div class="shot-section"><h3>Tracked change history</h3>' +
       (historyRows.length ? '<ul class="commit-list">' + historyRows.join('') + '</ul>' : '<p style="color:var(--subtle)">No recorded changes yet.</p>') +
@@ -212,10 +191,10 @@ function renderComponentsTab() {
     : list.map((c) =>
         '<button type="button" class="list-item' + (c.id === state.selectedComponent ? ' active' : '') + '" data-comp="' + esc(c.id) + '">' +
           '<div class="row-top"><span class="name">' + esc(c.swift) + '</span><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span></div>' +
-          '<div class="meta"><span>' + esc(c.family) + '</span><span>' + c.usageCount + ' prod uses</span><span>' + c.examples.length + ' examples</span></div>' +
+          '<div class="meta"><span>' + esc(c.family) + '</span><span>' + esc(c.usageCount) + ' file refs</span><span>' + esc(c.examples.length) + ' examples</span></div>' +
         '</button>'
       ).join('');
-  return '<div class="grid"><aside class="list">' + listHtml + '</aside><section>' + renderComponentDetail(compById.get(state.selectedComponent)) + '</section></div>';
+  return '<div class="grid"><aside class="list" id="comp-list">' + listHtml + '</aside><section id="comp-detail">' + renderComponentDetail(compById.get(state.selectedComponent)) + '</section></div>';
 }
 
 function renderFlowsTab() {
@@ -234,7 +213,7 @@ function renderFlowsTab() {
         '<code>' + esc(p.id) + '</code>' +
       '</div>' +
       (docs.interactions?.length ? '<ul class="flow-bullets">' + docs.interactions.map((i) => '<li>' + esc(i) + '</li>').join('') + '</ul>' : '') +
-      (docs.responsive ? '<p style="margin:0 0 12px;font-size:13px;color:var(--subtle)"><b>Phone & tablet layout:</b> ' + esc(docs.responsive) + '</p>' : '') +
+      (docs.responsive ? '<p style="margin:0 0 12px;font-size:13px;color:var(--subtle)"><b>Phone &amp; tablet layout:</b> ' + esc(docs.responsive) + '</p>' : '') +
       '<div class="chips">' + p.components.map((id) => '<button type="button" class="chip-btn" data-jump="' + esc(id) + '">' + esc(id) + '</button>').join('') + '</div>' +
       '<div class="shot-section">' + renderShotGrid(p.id) + '</div>' +
     '</article>';
@@ -242,57 +221,116 @@ function renderFlowsTab() {
 }
 
 function renderChangesTab() {
+  const latestDate = (c) => {
+    const revDate = c.changeLog?.[0]?.date ?? '';
+    const gitDate = c.recentCommits?.[0]?.date ?? '';
+    return revDate >= gitDate ? revDate : gitDate;
+  };
   const rows = [...DATA.components].sort((a, b) => {
-    const da = a.recentCommits?.[0]?.date ?? '';
-    const db = b.recentCommits?.[0]?.date ?? '';
+    const da = latestDate(a);
+    const db = latestDate(b);
     return da < db ? 1 : da > db ? -1 : a.swift.localeCompare(b.swift);
   });
   return '<div class="card" style="margin-top:18px">' +
-    '<h2 style="margin:0 0 6px">Component change log & developer approval queue</h2>' +
-    '<p style="margin:0;color:var(--muted)">Every component source hash and commit is tracked here. Run <code>pnpm mobile-ui:catalogue</code> after any component change; <code>pnpm lint:mobile-ui</code> rejects uncatalogued edits.</p>' +
-    '<table class="changes-table"><thead><tr><th>Component</th><th>Status</th><th>Source hash</th><th>Latest change</th><th>Production uses</th></tr></thead><tbody>' +
+    '<h2 style="margin:0 0 6px">Component change log &amp; developer approval queue</h2>' +
+    '<p style="margin:0;color:var(--muted)">Every component visual fingerprint, capture freshness and commit history is tracked here. Run <code>pnpm mobile-ui:catalogue</code> after any component change; <code>pnpm lint:mobile-ui</code> rejects uncatalogued edits.</p>' +
+    '<div class="table-wrap"><table class="changes-table"><thead><tr><th>Component</th><th>Status</th><th>Capture freshness</th><th>Visual hash</th><th>Latest change</th><th>File refs</th></tr></thead><tbody>' +
     rows.map((c) => {
-      const latest = c.recentCommits?.[0];
+      const latestRev = c.changeLog?.[0];
+      const latestGit = c.recentCommits?.[0];
+      const cov = componentCaptureSummary(c);
+      const freshCell = cov.total === 0
+        ? '<span class="pill neutral">Non-visual</span>'
+        : cov.current === cov.total
+          ? '<span class="pill approved">' + esc(cov.current) + '/' + esc(cov.total) + ' current</span>'
+          : '<span class="pill stale">' + esc(cov.current) + '/' + esc(cov.total) + ' current</span>';
       return '<tr>' +
         '<td><button type="button" class="chip-btn" data-jump="' + esc(c.id) + '">' + esc(c.swift) + '</button><div style="font-size:11px;color:var(--subtle);margin-top:3px">' + esc(c.family) + '</div></td>' +
         '<td><span class="pill ' + esc(c.status) + '">' + esc(c.status) + '</span></td>' +
-        '<td><code>' + esc(c.sourceHash) + '</code></td>' +
-        '<td>' + (latest ? '<code>' + esc(latest.hash) + '</code> ' + esc(latest.subject) + '<div style="font-size:11px;color:var(--subtle)">' + esc(latest.date + ' · ' + latest.author) + '</div>' : '—') + '</td>' +
-        '<td>' + c.usageCount + '</td>' +
+        '<td>' + freshCell + '</td>' +
+        '<td><code>' + esc(c.visualHash ?? c.sourceHash) + '</code></td>' +
+        '<td>' +
+          (latestRev ? '<div><b>' + esc(latestRev.event) + '</b> (' + esc(latestRev.date) + ')</div>' : '') +
+          (latestGit ? '<div style="font-size:11px;color:var(--subtle)"><code>' + esc(latestGit.hash) + '</code> ' + esc(latestGit.subject) + '</div>' : '') +
+        '</td>' +
+        '<td>' + esc(c.usageCount) + '</td>' +
       '</tr>';
     }).join('') +
-    '</tbody></table></div>';
+    '</tbody></table></div></div>';
+}
+
+function updateToolbarVisibility() {
+  const onComponents = state.tab === 'components';
+  const onChanges = state.tab === 'changes';
+  el('family').hidden = !onComponents;
+  el('status').hidden = !onComponents;
+  el('search').hidden = onChanges;
+  el('formFactor').hidden = onChanges;
+  el('platform').hidden = onChanges;
+  el('theme').hidden = onChanges;
 }
 
 function render() {
   document.querySelectorAll('.tab').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === state.tab));
+  updateToolbarVisibility();
   const root = el('content');
   if (state.tab === 'components') root.innerHTML = renderComponentsTab();
   else if (state.tab === 'flows') root.innerHTML = renderFlowsTab();
   else root.innerHTML = renderChangesTab();
 }
 
+function selectComponentInPlace(id) {
+  state.selectedComponent = id;
+  const list = el('comp-list');
+  const detail = el('comp-detail');
+  if (list && detail) {
+    list.querySelectorAll('.list-item').forEach((btn) => btn.classList.toggle('active', btn.dataset.comp === id));
+    detail.innerHTML = renderComponentDetail(compById.get(id));
+  } else {
+    render();
+  }
+}
+
+function closeLightbox() {
+  el('lightbox').classList.remove('open');
+  if (lastZoomTrigger && typeof lastZoomTrigger.focus === 'function') lastZoomTrigger.focus();
+  lastZoomTrigger = null;
+}
+
 document.addEventListener('click', (event) => {
   const tab = event.target.closest('[data-tab]');
   if (tab) { state.tab = tab.dataset.tab; render(); return; }
   const comp = event.target.closest('[data-comp]');
-  if (comp) { state.selectedComponent = comp.dataset.comp; render(); return; }
+  if (comp) { selectComponentInPlace(comp.dataset.comp); return; }
   const jump = event.target.closest('[data-jump]');
-  if (jump) { state.tab = 'components'; state.selectedComponent = jump.dataset.jump; state.family = 'all'; state.status = 'all'; state.search = ''; el('search').value = ''; el('family').value = 'all'; el('status').value = 'all'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  const zoom = event.target.closest('[data-zoom-src]');
-  if (zoom) {
-    el('lb-img').src = zoom.dataset.zoomSrc;
-    el('lb-title').textContent = zoom.dataset.zoomTitle;
-    el('lightbox').classList.add('open');
+  if (jump) {
+    state.tab = 'components';
+    state.selectedComponent = jump.dataset.jump;
+    state.family = 'all';
+    state.status = 'all';
+    state.search = '';
+    el('search').value = '';
+    el('family').value = 'all';
+    el('status').value = 'all';
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     return;
   }
-  if (event.target.id === 'lb-close' || event.target.id === 'lightbox') {
-    el('lightbox').classList.remove('open');
+  const zoom = event.target.closest('[data-zoom-src]');
+  if (zoom) {
+    lastZoomTrigger = zoom;
+    el('lb-img').src = zoom.dataset.zoomSrc;
+    el('lb-img').alt = zoom.dataset.zoomTitle;
+    el('lb-title').textContent = zoom.dataset.zoomTitle;
+    el('lightbox').classList.add('open');
+    el('lb-close').focus();
+    return;
   }
+  if (event.target.id === 'lb-close' || event.target.id === 'lightbox') closeLightbox();
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') el('lightbox').classList.remove('open');
+  if (event.key === 'Escape' && el('lightbox').classList.contains('open')) closeLightbox();
 });
 
 el('search').addEventListener('input', (e) => { state.search = e.target.value; render(); });
@@ -312,51 +350,62 @@ export function renderCatalogueHtml(data) {
   const approved = data.components.filter((c) => c.status === 'approved').length;
   const proposed = data.components.length - approved;
   const exampleCount = data.pages.filter((p) => p.kind === 'example').length;
-  const familyOptions = data.families.map((f) => `<option value="${f.id}">${f.label}</option>`).join('');
-  const shotCount = Object.values(data.screenshots ?? {}).reduce((sum, byPlatform) => {
-    for (const byFactor of Object.values(byPlatform)) {
-      for (const byTheme of Object.values(byFactor)) sum += Object.keys(byTheme).length;
+  const familyOptions = data.families
+    .map((f) => `<option value="${escapeHtml(f.id)}">${escapeHtml(f.label)}</option>`)
+    .join('');
+
+  let totalShots = 0;
+  let currentShots = 0;
+  for (const byPlatform of Object.values(data.screenshots ?? {})) {
+    for (const [plat, byFactor] of Object.entries(byPlatform)) {
+      for (const byTheme of Object.values(byFactor)) {
+        for (const rec of Object.values(byTheme)) {
+          totalShots += 1;
+          if (typeof rec === 'object' && rec?.capturedVisualHash === data.rendererVisualHashes?.[plat]) {
+            currentShots += 1;
+          }
+        }
+      }
     }
-    return sum;
-  }, 0);
+  }
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nessie Mobile UI · Always-Up-To-Date Component & Screenshot Catalogue</title>
-<style>${CSS}</style>
+<title>Nessie Mobile UI · Always-Up-To-Date Component &amp; Screenshot Catalogue</title>
+<style>${CATALOGUE_CSS}</style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div>
       <h1>Nessie Mobile UI · Screenshot &amp; Component Catalogue</h1>
-      <p>Always-up-to-date reference for every component, complex flow (chat, chat actions, overlays, forms, lists), phone &amp; tablet layout, production usage, and tracked change history across iOS (SwiftUI) and Android (Jetpack Compose &amp; React Native).</p>
+      <p>Tracked visual reference for every component, complex flow (chat, chat actions, overlays, forms, lists), phone &amp; tablet layout, production file references and revision history across iOS (SwiftUI), Android (Jetpack Compose) and Android (React Native).</p>
     </div>
     <div class="stats">
-      <div class="stat"><b>${data.components.length}</b><span>Components</span></div>
-      <div class="stat"><b>${approved} / ${proposed}</b><span>Approved / Proposed</span></div>
-      <div class="stat"><b>${exampleCount}</b><span>Complex Flows</span></div>
-      <div class="stat"><b>${shotCount}</b><span>Screenshots</span></div>
-      <div class="stat"><b>${data.iconCount}</b><span>Shared Icons</span></div>
+      <div class="stat"><b>${escapeHtml(data.components.length)}</b><span>Components</span></div>
+      <div class="stat"><b>${escapeHtml(approved)} / ${escapeHtml(proposed)}</b><span>Approved / Proposed</span></div>
+      <div class="stat"><b>${escapeHtml(exampleCount)}</b><span>Complex Flows</span></div>
+      <div class="stat"><b>${escapeHtml(currentShots)} / ${escapeHtml(totalShots)}</b><span>Current / Stored Shots</span></div>
+      <div class="stat"><b>${escapeHtml(data.iconCount)}</b><span>Shared Icons</span></div>
     </div>
   </header>
   <div class="toolbar">
     <div class="tabs" role="tablist">
-      <button type="button" class="tab active" data-tab="components">Components (${data.components.length})</button>
-      <button type="button" class="tab" data-tab="flows">Complex Flows &amp; Uses (${exampleCount})</button>
+      <button type="button" class="tab active" data-tab="components">Components (${escapeHtml(data.components.length)})</button>
+      <button type="button" class="tab" data-tab="flows">Complex Flows &amp; Uses (${escapeHtml(exampleCount)})</button>
       <button type="button" class="tab" data-tab="changes">Change Log &amp; Review</button>
     </div>
     <div class="controls">
-      <input type="search" id="search" placeholder="Search component, use, screen…" aria-label="Search components">
+      <input type="search" id="search" placeholder="Search component, use, file…" aria-label="Search components">
       <select id="family" aria-label="Filter by family"><option value="all">All families</option>${familyOptions}</select>
       <select id="status" aria-label="Filter by status">
         <option value="all">All statuses</option>
         <option value="proposed">Proposed</option>
         <option value="approved">Approved</option>
-        <option value="used">Used in production</option>
+        <option value="used">Referenced in prod</option>
       </select>
       <select id="formFactor" aria-label="Form factor">
         <option value="both">Phone + Tablet</option>
@@ -364,9 +413,11 @@ export function renderCatalogueHtml(data) {
         <option value="tablet">Tablet only</option>
       </select>
       <select id="platform" aria-label="Platform">
-        <option value="both">iOS + Android</option>
+        <option value="native">iOS + Compose</option>
+        <option value="all">All 3 (iOS + Compose + RN)</option>
         <option value="ios">iOS SwiftUI</option>
         <option value="compose">Android Compose</option>
+        <option value="rn">Android React Native</option>
       </select>
       <select id="theme" aria-label="Screenshot theme">
         <option value="light">Light</option>
