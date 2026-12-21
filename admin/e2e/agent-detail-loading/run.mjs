@@ -44,6 +44,9 @@ try {
       assert.ok(!requests.some(request => request.endsWith('/status')), 'opening settings makes no activity request')
       assert.ok(!requests.some(request => request === 'GET /api/v1/agents?scope=all'),
         'the detail does not fetch the complete catalogue')
+      const telephoneReads = async () => page.evaluate(() =>
+        window.__todoFixture.requests.filter(request => request.includes('telephone')))
+      assert.deepEqual(await telephoneReads(), [], 'closed model options do not read voice settings')
       await page.locator('.page-arrival[data-arrival="revealed"]').waitFor()
       await page.evaluate(() => Promise.all(document.getAnimations()
         .filter(animation => animation.effect?.getComputedTiming().endTime !== Infinity)
@@ -53,6 +56,19 @@ try {
       await page.getByRole('listbox').waitFor()
       await page.keyboard.press('Escape')
       await page.getByTestId('agent-tab-about').waitFor()
+      const more = page.getByTestId('agent-model-more')
+      const toggle = more.locator('summary')
+      await toggle.click()
+      await more.getByText('No telephone model is available for this team.').waitFor()
+      const firstReads = await telephoneReads()
+      assert.deepEqual(firstReads.sort(), [
+        'GET /api/v1/agents/voice/telephone/models',
+        `GET /api/v1/agents/${agentId}/telephone-voice`,
+      ].sort())
+      await toggle.click()
+      await toggle.press('Enter')
+      await more.getByText('No telephone model is available for this team.').waitFor()
+      assert.deepEqual((await telephoneReads()).sort(), firstReads, 'reopening reuses the mounted controls')
       await page.reload()
       await page.getByTestId('agent-tab-about').waitFor()
       assert.ok((await page.locator('#agent-model').inputValue()).includes('Fixture model'))
@@ -71,14 +87,18 @@ try {
     await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=settings&detail=fails-once`)
     await page.getByText('Agents could not be loaded.', { exact: false }).waitFor()
     await page.getByTestId('agent-tab-about').waitFor({ timeout: 30_000 })
+    await page.locator('#agent-model').waitFor()
     const requests = await page.evaluate(() => window.__todoFixture.requests)
     assert.equal(requests.filter(request => request === `GET /api/v1/agents/${agentId}`).length, 2)
-    assert.ok(!requests.some(request => request.includes('/model-tiers?')))
+    assert.equal(requests.filter(request => request.includes('/inference/tiers?')).length, 1)
+    assert.ok(!requests.some(request => request.includes('telephone')))
     assert.ok(!requests.some(request => request.includes('/api/v1/integrations/tools')))
     await page.goto(`${ADMIN_URL}/admin/agents/${agentId}?tab=settings&detail=missing`)
     await page.getByText('This agent could not be found.', { exact: false }).waitFor()
     assert.equal(await page.getByTestId('agent-tab-about').count(), 0,
       'a real detail refusal still withholds settings')
+    const denied = await page.evaluate(() => window.__todoFixture.requests)
+    assert.ok(!denied.some(request => request.includes('/inference/tiers?') || request.includes('telephone')))
     assert.deepEqual(errors, [])
     process.stdout.write('Transient detail failure recovered; genuine detail 404 stayed closed.\n')
   } finally { await context.close() }

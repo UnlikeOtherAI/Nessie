@@ -1,6 +1,7 @@
 import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { ChannelRecordSchema } from '@nessie/schemas'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
 import { ThreadInboxCard } from '../../src/pages/channels/ThreadInboxCard'
@@ -97,12 +98,13 @@ const ReplyPanel = () => {
     mentionEntities={[]} pendingMessages={[]} renderContent={text => text} thread={thread} token={null} />
 }
 const surface = new URLSearchParams(location.search).get('surface') ?? 'inbox'
+const listViewport = createRef<HTMLDivElement>()
 const Frame = () => <LocalBackProvider><PhoneNavigationProvider><ToastProvider>
   <main className="flex h-dvh min-h-0 bg-[var(--main)] text-[var(--tx)]">
-    <section className="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
+    <section ref={listViewport} className="min-w-0 flex-1 overflow-auto p-4 sm:p-6">
       <h1 className="mb-5 text-xl font-semibold">{surface === 'inbox' ? 'Threads' : '#design'}</h1>
       {surface === 'inbox' ? <ThreadInboxCard activity={activity} agents={[]} channels={[channel]}
-        currentUser={viewer} token={null} users={[]} onOpen={() => undefined} />
+        currentUser={viewer} first listViewport={listViewport} token={null} users={[]} onOpen={() => undefined} />
         : <p className="text-sm text-[var(--tx2)]">The shared controls are ready for review.</p>}
     </section>
     {surface === 'panel' ? <ReplyPanel /> : null}

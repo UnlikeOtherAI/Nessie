@@ -219,6 +219,7 @@ export const TaskDialogMeta = ({
         boardId={hierarchy.boardId}
         disabled={!canEdit || pending}
         draftIsEpic={hierarchy.draftIsEpic}
+        parent={hierarchy.parent}
         error={fieldRefusal?.field === 'parentTaskId' ? fieldRefusal.message : undefined}
         onChange={(next) => patchDraft({ parentTaskId: next })}
         projectId={fieldsProjectId}

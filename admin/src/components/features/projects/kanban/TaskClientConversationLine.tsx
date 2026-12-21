@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 
-import { usePresentedTask } from '../../../../facades/tasks/hooks'
+import type { PresentedTask } from '../../../../facades/tasks/hooks'
 import { statusLabel } from './kanban-config'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
@@ -9,16 +9,13 @@ import { useOpenRoute } from '../../../../navigation/useOpenRoute'
  * (docs/standards/clients-conversation-tickets.md): where it came from, with
  * Open only for a reader who may read that conversation.
  */
-export const TaskClientConversationLine = ({ taskId }: { taskId: string }) => {
+export const TaskClientConversationLine = ({ task }: { task: PresentedTask }) => {
   const { t } = useTranslation('projects')
   const navigate = useOpenRoute()
   const { t: comms } = useTranslation('comms')
-  const detail = usePresentedTask(taskId)
-  if (detail.isError || detail.isFetching) return null
-  const task = detail.data
-  const source = task?.clientConversation
-  const support = task?.supportSources
-  if (task && support) return <div className="grid gap-1.5 text-xs text-[color:var(--tx3)]">
+  const source = task.clientConversation
+  const support = task.supportSources
+  if (support) return <div className="grid gap-1.5 text-xs text-[color:var(--tx3)]">
     <div className="flex flex-wrap items-center gap-1.5">
       <span>{statusLabel(task.status, t)}</span>
       <span className="rounded-full bg-[color:var(--bg2)] px-2 py-0.5"

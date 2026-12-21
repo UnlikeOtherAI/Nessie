@@ -13,6 +13,7 @@ import { Notice } from '../../components/primitives/Notice'
 import { Pill } from '../../components/primitives/Pill'
 import { Switch } from '../../components/primitives/Switch'
 import { parseHashParam, useConsumedHashIntent } from '../../navigation/intent'
+import { useTelephoneCalls } from '../../facades/voice/telephone-calls'
 import { TelephoneProfileCalls } from './TelephoneProfileCalls'
 
 const Profile = z.object({ phone: z.object({ number: z.string().nullable(), pendingNumber: z.string().nullable(),
@@ -45,6 +46,9 @@ export const TelephoneProfileSection = () => {
   const key = ['telephone-profile', me?.context.organizationId, me?.context.teamId]
   const query = useQuery({ enabled: me?.auth.providerType === 'uoa', queryKey: key,
     queryFn: async () => Read.parse(await api.get(path)), retry: false })
+  // Team call access is checked independently. Start both reads together, retaining
+  // the profile's existing loading and refusal states before showing any calls.
+  const calls = useTelephoneCalls(me?.auth.providerType === 'uoa' && !query.isError)
   const refresh = () => cache.invalidateQueries({ queryKey: key })
   const save = useMutation({ mutationFn: async (value: string) => {
     Profile.parse(await api.post(path, { number: value }))
@@ -160,5 +164,5 @@ export const TelephoneProfileSection = () => {
     {latest.isError ? <SettingsRow title={t('telephone.verification')}>
       <Notice role="alert" tone="danger">{t(errorKey)}</Notice>
     </SettingsRow> : null}
-  </SettingsGroup><TelephoneProfileCalls /></>
+  </SettingsGroup><TelephoneProfileCalls calls={calls} /></>
 }

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Faster threads and tickets, and reliable call history",
+  "changes": [
+    "Threads loads replies as you approach them and keeps your drafts when you scroll away.",
+    "Opening a ticket reads its details and current epic together. Reopening it checks your access again.",
+    "Agent settings wait until you expand the model options to load telephone voices.",
+    "My calls now shows call history after a successful response. Managers can see monthly call usage even if the phone number directory is unavailable."
+  ]
+}

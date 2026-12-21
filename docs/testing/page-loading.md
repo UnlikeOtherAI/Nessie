@@ -93,3 +93,22 @@ fixture uses the real Agents list, detail page and refusal-retirement policy.
 It keeps generic status unavailable while checking keyboard and phone row entry,
 one detail request, the displayed model, the picker, reload, transient read
 recovery and a genuine missing-agent refusal. No native build is required.
+
+Telephone voice choices and settings wait for the first expansion of the
+model options. The fixture checks that closing and reopening the disclosure
+keeps the controls mounted without another pair of requests.
+
+## Populated threads and tickets
+
+On Threads, start with multiple screens of conversations. All headings,
+open actions and read controls must be available immediately. The first
+conversation mounts immediately. The others load their messages and editor
+within 300 px of the scrolling pane or on keyboard focus. Jump to the last
+card and return to a typed reply. Its text should survive without another
+read. The UI test in `admin/test/seen-in-viewport.test.tsx` covers the
+visibility, focus and observer cleanup rules.
+
+From a project board, open a ticket in an epic. Check for one detail request
+and no separate request for the displayed epic. Change tabs and return to
+Details. Close and reopen the ticket inside one minute and check that a
+fresh refusal removes the dialog and its conversation link.

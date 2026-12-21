@@ -3,7 +3,8 @@ import { sampleStock, stockAddressPolicy, stockNumbers } from './stock.mjs'
 import QRCode from 'qrcode'
 import { randomUUID } from 'node:crypto'
 import { eligibility } from './requirements.mjs'
-import { agentId, teamId as agentTeamId, createState, makeApplication, makeNumber } from './seed.mjs'
+import { createTeamNumberApi } from './team-numbers.mjs'
+import { createState, makeApplication, makeNumber } from './seed.mjs'
 
 const error = (message, status = 400, code) => Object.assign(new Error(message), { status, ...(code ? { code } : {}) })
 const requireRevision = (row, body) => {
@@ -44,8 +45,6 @@ export const createSmsApi = () => {
   // A server without the SMS provider: status says so to anyone, every other SMS route refuses.
   let configured = true
   const payments = new Map()
-  const prepaid = new Map()
-  const fundingKeys = new Set()
   // Answers before billing's payment page is readable: the next N payment answers carry no checkout address.
   let checkoutHidden = 0
   const checkoutUrl = (number) => {
@@ -63,6 +62,7 @@ export const createSmsApi = () => {
     if (!number) throw error('Number unavailable.', 404)
     return number
   }
+  const teamNumbers = createTeamNumberApi({ error, numberById, requireRevision })
   const applicationById = (id) => {
     const application = state.applications.find((row) => row.id === id)
     if (!application) throw error('Application unavailable.', 404)
@@ -92,7 +92,7 @@ export const createSmsApi = () => {
   }
   const handle = async ({ path, method, body = {}, teamId, role, origin, query = new URLSearchParams() }) => {
     calls.push({ path, method }) // Do not log evidence, QR URLs, tokens or session data.
-    const parts = path.split('/').filter(Boolean)
+    const parts = path.slice('/api/v1/'.length).split('/')
     const [, , resource, id, operation] = parts
     // Every SMS screen asks this first; an injected fault is meant for the request under test.
     if (resource === 'status') return { configured, quotation: configured ? 'available' : 'unavailable',
@@ -100,70 +100,7 @@ export const createSmsApi = () => {
     if (fault) { const next = fault; fault = null; throw error(next, 503) }
     if (!configured) throw Object.assign(error('SMS provider is not configured', 503), { code: 'SMS_NOT_CONFIGURED' })
     if (resource === 'teams') {
-      if (id !== teamId) throw error('Select this team before opening its numbers.', 403)
-      if (parts[6] === 'agent-candidates') return { agents: [{ agentId, name: 'Alex Â· client assistant', visibility: 'team' }] }
-      if (parts[6] === 'prepaid') {
-        if (!['owner', 'admin'].includes(role)) throw error('Team management permission required.', 403)
-        const number = numberById(parts[5])
-        if (number.teamId !== teamId) throw error('Number unavailable.', 404)
-        if (parts[7] === 'reconcile') return { id: number.id, state: 'checked' }
-        const funding = prepaid.get(number.id) ?? { incoming: 'unavailable', outgoing: 'unavailable', reservedCredits: null }
-        if (method === 'GET') return funding
-        requireRevision(number, body)
-        if (!fundingKeys.has(body.idempotencyKey)) {
-          funding.incoming = 'active'
-          funding.outgoing = body.authorizeAgent ? 'active' : funding.outgoing
-          funding.reservedCredits = String(Number(funding.reservedCredits ?? 0) + Number(body.reserveCredits))
-          prepaid.set(number.id, funding)
-          fundingKeys.add(body.idempotencyKey)
-        }
-        return { id: number.id, operationId: body.idempotencyKey, state: 'active' }
-      }
-      if (method === 'GET') return { businesses: [], applications: [], teams: [],
-        numbers: state.numbers.filter((row) => row.teamId === teamId && row.status !== 'released')
-          .map((row) => ({ ...row, canManage: ['owner', 'admin'].includes(role) })) }
-      if (role !== 'owner' && role !== 'admin') throw error('Team management permission required.', 403)
-      const number = numberById(parts[5])
-      if (number.teamId !== teamId) throw error('Number unavailable.', 404)
-      requireRevision(number, body)
-      if (body.agentId && (body.agentId !== agentId || teamId !== agentTeamId)) {
-        throw error('This agent is not in the selected team.', 403)
-      }
-      if (parts[6] === 'voice-agent') {
-        if (body.allowed && number.voiceCapable !== true) throw error('This number cannot receive calls.', 409)
-        if (!body.allowed && body.agentId) throw error('Choose a valid call destination.', 400)
-        if (body.allowed && !body.agentId && !number.personalOwnerSubject) {
-          throw error('Choose a personal owner first.', 409)
-        }
-        number.voiceAllowed = body.allowed
-        number.voiceAgentId = body.agentId
-        number.voiceAgentName = body.agentId ? 'Alex Â· client assistant' : null
-        number.voiceRevision = body.agentId ? (number.voiceRevision ?? -1) + 1 : null
-        number.revision += 1
-        return { id: number.id }
-      }
-      if (parts[6] === 'owner') {
-        if (number.personalOwnerSubject && body.ownerSubject) {
-          throw error('Remove the current owner first.', 409)
-        }
-        number.personalOwnerSubject = body.ownerSubject
-        number.personalOwnerName = body.ownerSubject === 'alex-uoa-subject' ? 'Alex Example'
-          : body.ownerSubject === 'sofia-uoa-subject' ? 'Sofia Rossi' : null
-        number.agentId = null; number.agentName = null; number.automaticReplies = false
-        number.voiceAllowed = false; number.voiceAgentId = null; number.voiceAgentName = null
-        number.revision += 1
-        return { id: number.id }
-      }
-      number.agentId = body.agentId
-      number.agentName = body.agentId ? 'Alex Â· client assistant' : null
-      number.automaticReplies = Boolean(body.mode === 'auto'
-        && (body.agentId || number.personalOwnerSubject) && body.prepaidConsent)
-      const funding = prepaid.get(number.id) ?? { incoming: 'unavailable', reservedCredits: null }
-      funding.outgoing = (body.agentId || number.personalOwnerSubject) && body.prepaidConsent
-        ? 'active' : 'revoked'
-      prepaid.set(number.id, funding)
-      number.revision += 1
-      return { id: number.id }
+      return teamNumbers.handle({ parts, method, body, teamId, role, numbers: state.numbers })
     }
     if (!['owner', 'admin'].includes(role)) throw error('Organisation administrator required.', 403)
     // A register stand-in: one Czech company is found, nothing else is; nothing reaches ARES or Companies House.
@@ -420,7 +357,7 @@ export const createSmsApi = () => {
   return { handle, calls, get state() { return state },
     reset: (scenario) => {
       state = createState(); calls.length = 0; inquiries.clear(); purchases.clear(); payments.clear()
-      prepaid.clear(); fundingKeys.clear(); addresses.clear(); fault = null; taken.clear(); checkoutHidden = 0
+      teamNumbers.reset(); addresses.clear(); fault = null; taken.clear(); checkoutHidden = 0
       evaluationFeedback.clear()
       billingRegion = null; regionRequired = false
       requiresPayment = scenario === 'payment' || scenario === 'one-team'

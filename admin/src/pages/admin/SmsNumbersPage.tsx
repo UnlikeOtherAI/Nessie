@@ -23,7 +23,6 @@ const checkoutIntent = [UOA_BILLING_CHECKOUT_RETURN_PARAMETER] as const
 export const SmsNumbersPage = () => {
   const { t, i18n } = useTranslation('sms')
   const navigate = useOpenRoute()
-  const directory = useSmsDirectory()
   const status = useSmsStatus()
   const [tab, setTab] = useTabParam('tab', tabs, 'numbers')
   const canManage = useIsOrganizationAdmin()
@@ -31,6 +30,9 @@ export const SmsNumbersPage = () => {
   // Back from a number's subscription checkout, paid or not: continue its payment where it was left.
   const checkoutReturn = useConsumedIntents(checkoutIntent)
   const returned = parseUoaRecurringAddonReturn(checkoutReturn.values.uoa_billing) !== null
+  // Monthly usage has its own manager check. It does not need the provider's
+  // inventory, except when we must resume a subscription checkout.
+  const directory = useSmsDirectory(undefined, tab !== 'calls' || returned)
   const numbers = directory.data?.numbers
   useEffect(() => {
     // After the intent's own strip of the address has committed, so it cannot replace this move.
@@ -46,7 +48,7 @@ export const SmsNumbersPage = () => {
   }] : []} tabs={configured === false ? undefined : <TabBar ariaLabel={t('numberSections')}
     items={tabs.map((value) => ({ value, label: t(value) }))} value={tab} onChange={setTab} />}>
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsAvailability audience="organisation">{() =>
-      <SmsQuery query={directory}>{() => tab === 'numbers'
+      tab === 'calls' ? <TeamCallUsage /> : <SmsQuery query={directory}>{() => tab === 'numbers'
       ? <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.numbers.filter(smsNumberListed) ?? []} empty={t('noNumbers')}
         rowActionLabel={(row) => row.name}
@@ -61,7 +63,7 @@ export const SmsNumbersPage = () => {
           { key: 'team', header: t('team'), secondary: true, width: '9rem', render: (row) => <div className="grid gap-2">
             {row.teamName ?? t('unassigned')}<div><SmsStatus status={row.status} /></div></div> },
         ]} />
-      : tab === 'applications' ? <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
+      : <DataTable label={t('applications')} layout="fixed" expandable={false} rowKey={(row) => row.id}
         rows={directory.data?.applications ?? []} empty={t('noApplications')}
         rowActionLabel={() => t('application')}
         onRowClick={(row) => void navigate('/admin/phone-numbers/applications/' + row.id)} columns={[
@@ -71,6 +73,6 @@ export const SmsNumbersPage = () => {
           { key: 'status', header: t('statusLabel'), render: (row) => <SmsStatus status={row.status} /> },
           { key: 'actions', header: t('applicationActions'), headerSrOnly: true, compact: true, width: '3rem',
             render: (row) => <ApplicationRowMenu application={row} /> },
-        ]} /> : <TeamCallUsage />}</SmsQuery>}</SmsAvailability>}
+        ]} />}</SmsQuery>}</SmsAvailability>}
   </SmsPage>
 }

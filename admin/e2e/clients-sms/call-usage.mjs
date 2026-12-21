@@ -22,6 +22,12 @@ try {
       locale: 'en-GB' })
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
+    const directory = '**/api/v1/comms/sms-administration/directory'
+    let directoryReads = 0
+    await page.route(directory, route => {
+      directoryReads += 1
+      return route.fulfill({ status: 503, json: { error: { code: 'SMS_OPERATION_UNAVAILABLE' } } })
+    })
     await page.goto(origin + '/admin/phone-numbers?tab=calls')
     const usageRow = page.getByRole('row', { name: /Alex Example/ })
     await usageRow.waitFor()
@@ -31,6 +37,8 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await page.screenshot({ path: join(artifacts, `call-usage-after-${width}.png`),
       fullPage: true, animations: 'disabled' })
+    assert.equal(directoryReads, 0, 'team call usage is independent of the provider inventory')
+    await page.unroute(directory)
     await page.goto(origin + '/admin/teams/' + teamId
       + '/phone-numbers/fabd48a1-edf1-4c02-8d96-149f39809735')
     const callRow = page.getByRole('row', { name: /\+447700900999/ })

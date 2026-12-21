@@ -1,3 +1,4 @@
+import { directResponse } from '@nessie/client-core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { z } from 'zod'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -30,6 +31,14 @@ const History = z.object({ id: z.string(), status: z.string(), startedAt: z.stri
     receivedAt: z.string(), role: z.literal('assistant'),
     source: z.literal('ledger_openai_audio_transcript') })), transfer: Transfer.nullable() })
 
+// The call lifecycle returns records directly. Telephone profile reads still use the standard envelope.
+const callsResponse = directResponse(Calls)
+const usageResponse = directResponse(Usage)
+const createdResponse = directResponse(Created)
+const endedResponse = directResponse(Ended)
+const historyResponse = directResponse(History)
+const transferResponse = directResponse(Transfer)
+
 export type TelephoneCall = z.infer<typeof Call>
 
 export const useTelephoneCalls = (enabled: boolean) => {
@@ -38,7 +47,7 @@ export const useTelephoneCalls = (enabled: boolean) => {
   return useQuery({ enabled: enabled && content.key !== null,
     queryKey: voiceKeys.telephoneCalls(content.generation),
     queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get('/api/v1/comms/voice/telephone/calls', Calls)),
+      () => client.get('/api/v1/comms/voice/telephone/calls', callsResponse)),
     refetchInterval: query => query.state.data?.calls.some(call =>
       !call.endedAt && !['completed', 'failed', 'busy', 'no-answer', 'canceled'].includes(call.status))
       ? 5_000 : false,
@@ -51,7 +60,8 @@ export const useTelephoneUsage = (month: string, enabled: boolean) => {
   return useQuery({ enabled: enabled && content.key !== null,
     queryKey: voiceKeys.telephoneUsage(content.generation, month),
     queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get('/api/v1/comms/voice/telephone/usage?month=' + encodeURIComponent(month), Usage)),
+      () => client.get('/api/v1/comms/voice/telephone/usage?month=' + encodeURIComponent(month),
+        usageResponse)),
     refetchInterval: query => query.state.data?.people.some(person => person.unsettledCalls > 0)
       ? 10_000 : false,
   })
@@ -63,7 +73,7 @@ export const useStartTelephoneCall = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (body: { numberId: string; to: string; idempotencyKey: string }) =>
-      client.post('/api/v1/comms/voice/telephone/calls', body, undefined, Created),
+      client.post('/api/v1/comms/voice/telephone/calls', body, undefined, createdResponse),
     onSuccess: () => cache.invalidateQueries({ queryKey: voiceKeys.telephoneCalls(content.generation) }),
   })
 }
@@ -74,7 +84,7 @@ export const useEndTelephoneCall = () => {
   const cache = useQueryClient()
   return useMutation({
     mutationFn: (callId: string) => client.post(`/api/v1/comms/voice/telephone/calls/${callId}/end`,
-      {}, undefined, Ended),
+      {}, undefined, endedResponse),
     onSuccess: () => cache.invalidateQueries({ queryKey: voiceKeys.telephoneCalls(content.generation) }),
   })
 }
@@ -85,7 +95,8 @@ export const useTelephoneCallHistory = (callId: string | null) => {
   return useQuery({ enabled: Boolean(callId && content.key),
     queryKey: voiceKeys.telephoneCallHistory(callId, content.generation),
     queryFn: () => runInAdmittedTeamContent(content,
-      () => client.get(`/api/v1/comms/voice/telephone/calls/${encodeURIComponent(callId!)}/history`, History)),
+      () => client.get(`/api/v1/comms/voice/telephone/calls/${encodeURIComponent(callId!)}/history`,
+        historyResponse)),
   })
 }
 
@@ -96,7 +107,7 @@ export const useTransferTelephoneCall = () => {
   return useMutation({
     mutationFn: (body: { callId: string; to: string; idempotencyKey: string }) => client.post(
       `/api/v1/comms/voice/telephone/calls/${encodeURIComponent(body.callId)}/transfer`,
-      { to: body.to, idempotencyKey: body.idempotencyKey }, undefined, Transfer),
+      { to: body.to, idempotencyKey: body.idempotencyKey }, undefined, transferResponse),
     onSuccess: () => cache.invalidateQueries({ queryKey: voiceKeys.telephoneCalls(content.generation) }),
   })
 }
