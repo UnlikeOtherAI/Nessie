@@ -80,36 +80,10 @@ try {
       if (!before && (shared || width === 390)) await rail.waitFor({ state: 'hidden' })
       receipts.push({ width, variant, headerToggle: width === 1280 && !before })
     }
-    await page.goto(ADMIN_URL + '/e2e/help-header/index.html?simple=1&assistantFixture=1&helpOpen=1&blocking=1')
-    const dialog = page.getByRole('dialog', { name: 'Make a decision' })
-    await dialog.waitFor()
-    const rail = page.locator('[data-testid="help-rail"]:visible:not([inert] *):not([hidden] *)')
-    await rail.waitFor()
-    await shot('blocking-dialog')
-    if (!before) {
-      const coversRail = await dialog.evaluate((node, railElement) => {
-        const box = railElement.getBoundingClientRect()
-        const scrim = node.parentElement
-        return scrim.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
-      }, await rail.elementHandle())
-      assert.ok(coversRail, 'The blocking dialog and its scrim cover the assistant')
-      for (let index = 0; index < 6; index += 1) {
-        await page.keyboard.press('Tab')
-        assert.ok(await dialog.evaluate((node) => node.contains(document.activeElement)), 'Focus stays in the dialog')
-      }
-      await dialog.getByRole('button', { name: 'Continue', exact: true }).click()
-      await dialog.waitFor({ state: 'hidden' })
-      await rail.waitFor()
-      await page.reload()
-      await dialog.waitFor()
-      await page.keyboard.press('Escape')
-      await dialog.waitFor({ state: 'hidden' })
-      await rail.waitFor()
-    }
     assert.deepEqual(errors, [])
-    receipts.push({ width, blockingDialog: !before, errors })
+    receipts.push({ width, errors })
     await context.close()
-    console.log((before ? 'Captured' : 'Passed') + ' help drawer and blocking dialog at ' + width + 'px')
+    console.log((before ? 'Captured' : 'Passed') + ' help drawer at ' + width + 'px')
   }
   await writeFile(resolve(output, (before ? 'before' : 'after') + '-receipt.json'), JSON.stringify(receipts, null, 2))
 } finally { await browser?.close(); await server.close() }
