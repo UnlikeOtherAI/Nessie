@@ -17,6 +17,7 @@ import { financeMcpDbAvailable, openFinanceMcpDocumentFixture } from './fixtures
 // Tool answers are the canonical service JSON.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Json = Record<string, any>
+type Effect = 'read' | 'write' | 'delete'
 
 test('a program reaches each business entity’s invoice drafts over paired MCP', {
   skip: (!financeMcpDbAvailable || Boolean(process.env.CI)) && 'Use an exclusive loopback Finance journey database',
@@ -40,14 +41,14 @@ test('a program reaches each business entity’s invoice drafts over paired MCP'
   await writer.connect(new StreamableHTTPClientTransport(new URL(f.mcpUrl), {
     requestInit: { headers: { Authorization: `Bearer ${f.tokens.full}` } },
   }))
-  const run = async (name: string, args: Json, effect: 'read' | 'write' = 'read') => {
+  const run = async (name: string, args: Json, effect: Effect = 'read') => {
     const result = await writer.callTool({ name: 'nessie_tool_run_' + effect,
       arguments: { name: 'nessie_finance_' + name, arguments: args } }, undefined, { timeout: 60_000 })
     const content = (result.content as Json[])[0]
     assert.ok(content?.type === 'text' && String(content.text).startsWith('{'), JSON.stringify(result.content))
     return { error: result.isError === true, value: JSON.parse(content.text) as Json }
   }
-  const ok = async (name: string, args: Json, effect: 'read' | 'write' = 'read') => {
+  const ok = async (name: string, args: Json, effect: Effect = 'read') => {
     const answer = await run(name, args, effect)
     assert.equal(answer.error, false, `${name}: ${JSON.stringify(answer.value)}`)
     return answer.value
@@ -95,4 +96,15 @@ test('a program reaches each business entity’s invoice drafts over paired MCP'
   const row = await f.prisma.financeDraft.findUniqueOrThrow({ where: { id: programDraft.draftId },
     select: { entityId: true } })
   assert.equal(row.entityId, cz.id)
+
+  // Deleting works only inside the company that holds the draft.
+  const remove = { action: 'delete', draft: { contractVersion: 1, key: randomUUID(),
+    draftId: programDraft.draftId, expectedRevision: receipt.receipt.revision } }
+  const refused = await run('draft_write', remove, 'delete')
+  assert.equal(refused.error, true, 'The default company cannot delete the Czech draft')
+  assert.ok(ids(await ok('draft_list', { entityId: cz.id })).includes(programDraft.draftId))
+  const removed = await ok('draft_write', { ...remove, entityId: cz.id,
+    draft: { ...remove.draft, key: randomUUID() } }, 'delete')
+  assert.equal(removed.receipt.action, 'delete')
+  assert.ok(!ids(await ok('draft_list', { entityId: cz.id })).includes(programDraft.draftId))
 })

@@ -214,7 +214,7 @@
       "在“财务”中打开已开具的贷项通知单。将可用贷项分配到发票，或记录已支付的退款。"
     ],
     "after": [
-      "在 <strong>Admin › Finance settings › Business entities</strong> 中，点击任意公司的 <strong>Invoice settings</strong>（或在 <strong>Issuer and numbering</strong> 中切换公司）。团队中的每个业务实体均可独立管理地址、法定披露信息、欧盟 27 国及英国 2026 年规则、PNG 或 JPEG 徽标、模板、强调色、银行账户信息、编号序列、草稿和已开具发票。保存前可在 <strong>Appearance &amp; logo</strong> 中点击 <strong>Download sample PDF</strong> 检查版式。",
+      "在 <strong>Admin › Finance settings › Business entities</strong> 中，点击任意公司的 <strong>Invoice settings</strong>（或在 <strong>Issuer and numbering</strong> 中切换公司）。团队中的每个业务实体均可独立管理地址、法定披露信息、欧盟 27 国及英国 2026 年规则、PNG 或 JPEG 徽标、模板、强调色、银行账户信息、编号序列、草稿和已开具发票。保存前可在 <strong>Appearance &amp; logo</strong> 中点击 <strong>Download sample PDF</strong> 检查版式。已连接的程序在指明公司后，也可以读取、保存和删除其中任意公司的草稿。",
       "要从已编号的准备文件中通过邮件发送固定版 PDF，请在单据的开票日期（UTC）选择<strong>通过邮件发送 PDF</strong>。选择与团队共享的 Mail 邮箱，并核对已保存的收件人、PDF 和邮件内容。选择<strong>查看邮件</strong>，然后选择<strong>发送邮件</strong>。如果结果不明确，请选择<strong>检查发送状态</strong>。邮件服务器接收记录可作为传输凭证。返回准备页面以确认开具。"
     ]
   },
