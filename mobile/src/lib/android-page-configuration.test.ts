@@ -3,11 +3,11 @@ import { createRequire } from 'node:module'
 import test from 'node:test'
 
 const require = createRequire(import.meta.url)
-const { handleFontScale } = require('../../plugins/with-android-pages') as {
-  handleFontScale: (manifest: object) => object
+const { handleDisplayChanges } = require('../../plugins/with-android-pages') as {
+  handleDisplayChanges: (manifest: object) => object
 }
 
-test('Android delivers font scale changes to the existing page host only', () => {
+test('Android delivers font and display size changes to the existing page host only', () => {
   const original = 'keyboardHidden|orientation|screenSize|uiMode'
   const other = { 'android:name': '.OtherActivity', 'android:configChanges': original }
   const main = { 'android:name': '.MainActivity', 'android:configChanges': original }
@@ -19,7 +19,7 @@ test('Android delivers font scale changes to the existing page host only', () =>
     }] }],
   }] } }
 
-  handleFontScale(handleFontScale(manifest))
-  assert.equal(main['android:configChanges'], original + '|fontScale')
+  handleDisplayChanges(handleDisplayChanges(manifest))
+  assert.equal(main['android:configChanges'], original + '|fontScale|density')
   assert.equal(other['android:configChanges'], original)
 })

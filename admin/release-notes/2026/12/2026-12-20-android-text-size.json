@@ -2,7 +2,7 @@
   "schema": 1,
   "title": "Keep your place on Android when text size or connectivity changes",
   "changes": [
-    "Changing Android’s text size keeps your current screen and draft open. A slow Channels directory can now finish loading or show Retry without opening the web app.",
+    "Changing Android’s text or display size keeps your current screen and draft open. A slow Channels directory can now finish loading or show Retry without opening the web app.",
     "Choose an emoji and skin tone from the + menu while writing or from a message’s reactions.",
     "In Dev, see the role of a coding session and what it’s waiting for. Find a time zone by city in Computers. In Clients, share a chat widget or signup link with another app.",
     "A focused team calendar shows the people invited to its events. Show all brings back your previous People selection.",

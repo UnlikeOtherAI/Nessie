@@ -40,14 +40,17 @@ team's launch appearance. The display snapshot cannot authorize a section or an 
    authenticated content. Compare like-for-like cold starts on the same device and build type.
    The fixture below does not measure the hybrid host.
 
-## Live text size changes
+## Live text and display size changes
 
 In the installed Android app, open the second Mail page on a tablet and choose
 a thread in the reader. Change the system font size while the app is running.
 The text should resize in place, with the same thread, page and Previous action.
 Repeat with an unsent Clients note open. Keep the same editor and text, with no
 extra launch, credential refresh or Admin document attributable to the change.
-Restore the original text size and check that the same controls remain reachable.
+Open a Dev session log. Change Display size separately from Font size. Check
+that the session, role and waiting reason stay visible and the layout resizes
+without restarting the activity or loading Admin. Restore both settings and
+check that the same controls remain reachable.
 
 ## Page checks
 

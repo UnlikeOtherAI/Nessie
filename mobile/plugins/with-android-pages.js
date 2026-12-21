@@ -13,19 +13,20 @@ project(':nessie-ui').projectDir = new File(rootDir, '../../packages/mobile-ui/a
   return mod
 })
 
-// A font-size change normally recreates the Activity and discards the live React Native
-// route owner. Compose observes the new font scale through its view configuration.
-function handleFontScale(manifest) {
+// Keep the React Native route owner alive while Android updates the view
+// configuration. Compose reads both settings when it measures the new layout.
+function handleDisplayChanges(manifest) {
   const activity = AndroidConfig.Manifest.getMainActivityOrThrow(manifest)
   const key = 'android:configChanges'
   const changes = new Set((activity.$[key] || '').split('|').filter(Boolean))
   changes.add('fontScale')
+  changes.add('density')
   activity.$[key] = [...changes].join('|')
   return manifest
 }
 
 module.exports = config => withAndroidManifest(withNessieUI(config), mod => {
-  mod.modResults = handleFontScale(mod.modResults)
+  mod.modResults = handleDisplayChanges(mod.modResults)
   return mod
 })
-module.exports.handleFontScale = handleFontScale
+module.exports.handleDisplayChanges = handleDisplayChanges
