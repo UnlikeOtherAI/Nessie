@@ -168,7 +168,9 @@ off, check the selected team’s voice capability. If local setup is incomplete,
 explain where audio goes and require the person to choose the team service.
 Request microphone permission from the owning composer before starting capture.
 Wait for the same page to resume and its window to regain focus. Do not treat the
-permission activity as an interruption of an active recording.
+permission activity as an interruption of an active recording. Offer the app’s
+settings after denial. Stop and report an interruption on recorder failure,
+a change of input device or system silencing. Quiet speech is a valid recording.
 Bind each segment to its recording and page owner. Only insert a complete
 transcript into the originating draft. Never send the draft automatically.
 
@@ -177,7 +179,8 @@ every attachment has a stable fingerprint. Otherwise point to Gmail. Keep an
 unconfirmed draft update distinct from an unconfirmed delivery. Before a Gmail
 replacement, checkpoint its action ID. Reconcile failures before editing again.
 A discarded action ends the draft and offers a new email.
-For an agent's mail proposal, match the resolved edit action to the requested
+For an agent's mail proposal, accept the current `/channels/inbox/mail/` and
+older `/mail/` links. Match the exact path and resolved edit action to the requested
 card, account, folder and thread before applying any fields. Load the signature
 choice from the team catalogue. Keep the message override separate from the
 team choice and mailbox default.

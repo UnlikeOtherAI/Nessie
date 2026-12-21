@@ -1,9 +1,13 @@
 package works.nessie.chat
 
 import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import expo.modules.kotlin.Promise
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -151,7 +155,7 @@ internal class PageDictation(private val publish: (String, String) -> Unit) {
 internal val LocalPageDictation = staticCompositionLocalOf<PageDictation?> { null }
 
 internal data class DictationControl(val action: NessieBarAction, val error: String?, val active: Boolean,
-    val recording: Boolean, val busy: Boolean)
+    val recording: Boolean, val busy: Boolean, val permissionDenied: Boolean)
 
 @Composable
 internal fun DictationFeedback(control: DictationControl, copy: PageCopy) {
@@ -169,6 +173,14 @@ internal fun DictationFeedback(control: DictationControl, copy: PageCopy) {
             role = NessieTextRole.Mono)
     }
     control.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    if (control.permissionDenied) {
+        val context = LocalContext.current
+        PageButton(copy("Open Settings")) {
+            val settings = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.fromParts("package", context.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try { context.startActivity(settings) } catch (_: android.content.ActivityNotFoundException) { }
+        }
+    }
 }
 
 @Composable
@@ -180,6 +192,7 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
     var recording by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var permissionDenied by remember(owner) { mutableStateOf(false) }
     var teamChosen by remember(owner) { mutableStateOf(false) }
     var question by remember(owner) { mutableStateOf<CompletableDeferred<DictationRoute>?>(null) }
     var canSetUp by remember(owner) { mutableStateOf(false) }
@@ -223,6 +236,7 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
             if (busy) return@NessieBarAction
             busy = true
             error = null
+            permissionDenied = false
             val wasRecording = recording
             scope.launch {
                 try {
@@ -241,7 +255,9 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
                 } catch (cancel: CancellationException) { throw cancel }
                 catch (failure: Exception) {
                     recorder.retire(owner)
-                    error = t(when ((failure as? PageFailure)?.code) {
+                    val code = (failure as? PageFailure)?.code
+                    permissionDenied = code == "permission"
+                    error = t(when (code) {
                         "permission" -> "Microphone access is off for Nessie. Turn it on in Settings to dictate."
                         "unavailable" -> "Voice dictation is not set up for this team yet."
                         "empty" -> "No audio was captured. Check microphone permission and try again."
@@ -256,5 +272,5 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
                 }
             }
         }
-    return DictationControl(action, error, recording || busy, recording, busy)
+    return DictationControl(action, error, recording || busy, recording, busy, permissionDenied)
 }

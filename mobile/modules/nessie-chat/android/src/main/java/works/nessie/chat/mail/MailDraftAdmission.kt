@@ -82,7 +82,16 @@ internal suspend fun loadMailComposeSeed(
     val draft = if (draftId.isNotEmpty()) {
         val path = segment(draftId)
         check(path.isNotEmpty())
-        val live = session.get("${account.endpoint}/drafts/$path")
+        val live = try {
+            session.get("${account.endpoint}/drafts/$path")
+        } catch (failure: PageFailure) {
+            // A discarded Gmail action can outlive its provider draft. Only
+            // its scoped status can distinguish that case from an ordinary 404.
+            if (failure.code != "HTTP_404" || account.source != "gmail") throw failure
+            val state = session.readMailSendAction(account, draftId).text("state")
+            if (state !in setOf("discarded", "update_unknown")) throw failure
+            return MailComposeSeed(JSONObject(), receipt.put("actionId", draftId).put("status", state))
+        }
         val action = live.getJSONObject("action")
         check(action.id == draftId && action.text("connectionId") == account.id)
         if (account.source == "gmail" && action.text("state") == "update_unknown") {

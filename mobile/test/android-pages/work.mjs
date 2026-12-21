@@ -117,7 +117,8 @@ export function androidWork(form) {
       return reply({
         olderCursor: 'first',
         session: log, entries: [{ id: log.id, at: new Date().toISOString(), kind: 'tool',
-          tool: { name: 'Paper check', status: 'completed', output: 'Sheet   Copies\nProof        2\nCover       10' } }],
+          tool: { name: 'Paper check', status: 'succeeded', output: 'Sheet   Copies\nProof        2\nCover       10' } },
+          { id: 'trim', at: new Date().toISOString(), kind: 'tool', tool: { name: 'Check trim', status: 'failed' } }],
       })
     }
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return reply([])

@@ -28,7 +28,7 @@ export function androidRecovery(ids, mailbox) {
   const handle = (path, method, query, request, route, json, shared) => {
     if (path === agents + '/agent-cards/' + proposal && method === 'GET') return json({
       cardId: proposal, mailCompose: { source: 'mailbox', accountId: mailbox, folder: 'INBOX' },
-      actions: [{ key: 'edit', href: '/mail/mailbox/' + mailbox + '/compose?folder=INBOX' }],
+      actions: [{ key: 'edit', href: '/channels/inbox/mail/mailbox/' + mailbox + '/compose?folder=INBOX' }],
       resolution: { actionKey: 'edit', values: { to: 'proofs@example.invalid', cc: '', bcc: '',
         subject: 'Proposed proof', body: 'Please check the trim.' } },
     })

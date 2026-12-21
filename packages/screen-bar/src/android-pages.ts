@@ -39,6 +39,19 @@ export function isComposePage(address: string, besideList = false): boolean {
   if (path === '/comms/newsletter/forms' && query === 'new=1') return true
   // Only the Compose inbox reads a search term from its own route. Older
   // presenters keep their installed query contract.
+  if (query && (path.startsWith('/mail/') || path.startsWith('/channels/inbox/mail/'))) {
+    const proposal = new URLSearchParams(query)
+    if (proposal.has('agentCard')) {
+      // The server records one exact edit destination with an optional folder
+      // and thread. The native form checks these against the resolved card.
+      const target = /^\/(?:channels\/inbox\/)?mail\/(?:gmail|mailbox)\/([^/]+)\/compose$/.exec(path)
+      if (!NATIVE_UUID_RE.test(target?.[1] ?? '') || !NATIVE_UUID_RE.test(proposal.get('agentCard') ?? '')) return false
+      for (const [name, value] of proposal) {
+        if (!['agentCard', 'folder', 'threadId'].includes(name) || !value || proposal.getAll(name).length !== 1) return false
+      }
+      return true
+    }
+  }
   if (path === '/mail/compose') return true
   const legacy = /^\/mail\/(gmail|microsoft|mailbox)\/([^/]+)\/[^/]+\/?$/.exec(path)
   if (legacy && NATIVE_UUID_RE.test(legacy[2] ?? '')) return true

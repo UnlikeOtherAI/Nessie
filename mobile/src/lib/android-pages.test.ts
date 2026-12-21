@@ -170,6 +170,8 @@ test('version two accepts channel, message, research and mail links without wide
     '/channels/inbox/all?query=from%3Aalex', '/channels/inbox/mail/gmail/' + id + '?folder=all&query=proof',
     '/mail/compose', '/mail/gmail/' + id + '/provider-thread?folder=all',
     '/mail/gmail/' + id + '/compose?threadId=proof&agentCard=' + id,
+    '/channels/inbox/mail/gmail/' + id + '/compose?threadId=proof&agentCard=' + id,
+    '/channels/inbox/mail/mailbox/' + id + '/compose?folder=INBOX&agentCard=' + id,
     '/mail/mailbox/' + id + '/compose?folder=INBOX&agentCard=' + id,
     '/channels/inbox/mail/gmail/' + id + '/compose?compose=' + id,
     '/channels/inbox/mail/compose', '/channels/inbox/mail/gmail/' + id + '/threads/m?reply=1',
@@ -180,6 +182,10 @@ test('version two accepts channel, message, research and mail links without wide
   }
   for (const path of [room + '?tab=unknown', room + '?message=42', room + '?agentCard=one', '/threads?research=42',
     '/channels/inbox/all?from=alex&other=1',
+    '/channels/inbox/mail/mailbox/' + id + '/compose?agentCard=' + id + '&folder=a&folder=b',
+    '/channels/inbox/mail/gmail/' + id + '/compose?agentCard=' + id + '&agentCard=' + id,
+    '/mail/gmail/' + id + '/compose?agentCard=' + id + '&to=other',
+    '/channels/inbox/mail/gmail/' + id + '/compose?agentCard=' + id + '&draftId=' + id,
     '/channels/inbox/all?query=a&other=b', '/mail/unknown/' + id + '/provider-thread',
     '/channels/inbox/mail/unknown/' + id, '/channels/inbox/mail/compose?bogus=1']) {
     assert.equal(isComposePage(path), false, path)

@@ -23,14 +23,15 @@ internal suspend fun PageSession.mailProposal(
     if ("agentCard" !in uri.queryParameterNames) return null
     val params = uri.proposalQuery()
     val cardId = checkNotNull(params["agentCard"])
-    val path = "/mail/" + account.source + "/" + account.id + "/compose"
+    val path = uri.encodedPath
+    check(path == account.path + "/compose" || path == "/mail/${account.source}/${account.id}/compose")
     check(mailIdentifier(cardId) && mailIdentifier(account.id) && account.source in setOf("gmail", "mailbox"))
-    check(uri.encodedPath == path && uri.fragment == null)
+    check(uri.isRelative && uri.authority == null && uri.fragment == null)
     val card = get("/api/v1/agents/agent-cards/$cardId")
     val reference = card.obj("mailCompose")
     val href = card.rows("actions").single { it.text("key") == "edit" }.text("href")
     val target = Uri.parse(href)
-    check(href.startsWith("/mail/") && target.encodedPath == path && target.fragment == null)
+    check(target.isRelative && target.authority == null && target.encodedPath == path && target.fragment == null)
     check(target.proposalQuery() == params - "agentCard")
     check(card.text("cardId") == cardId && reference.text("source") == account.source &&
         reference.text("accountId") == account.id && reference.text("folder") == folder.orEmpty() &&

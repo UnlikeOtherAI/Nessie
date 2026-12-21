@@ -419,10 +419,14 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - Use `mail-patch-uncertain` before changing an existing Gmail draft. On Save
   or autosave, the editor must give way to the update warning without another
   write. Set `mail-draft-discarded` and refresh. Expect a missing draft notice
-  and New email, with no endless retry. Restore the fixture with `mail-restore`.
-- Open the Operations mailbox at `/mail/mailbox/<account>/compose?folder=INBOX&agentCard=<proposal>`
+  and New email. Repeat with a fresh link to the discarded Gmail draft and no
+  local receipt. A plain 404 with no matching action must still hide all edits.
+  Restore the fixture with `mail-restore`.
+- Open the Operations mailbox at `/channels/inbox/mail/mailbox/<account>/compose?folder=INBOX&agentCard=<proposal>`
   with the proposal ID returned by the fixture. Check recipient, subject and
-  body before editing. Changing the folder or account must hide the proposal.
+  body before editing. Repeat with a saved card whose Edit link uses the old
+  `/mail/mailbox/` prefix. Changing the account, repeating the folder or using
+  a path different from the card’s own Edit link must hide the proposal.
   Choose Proof desk for the team and check the address and Studio extension 3.
   Turn the signature off for one email and check the saved team choice persists.
 - Open a writable conversation or Mail composer. With local dictation missing,
@@ -430,10 +434,13 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   no segment reached the fixture. Choose the team, grant microphone access,
   check the timer starts without a second tap, record for at least one second
   and stop. The synthetic transcript should appear
-  once, unsent. A denial should name the missing permission. Background the app
-  while recording and verify the interruption leaves the draft intact. A ready,
+  once, unsent. Deny access and use Open Settings to reach Nessie’s permissions.
+  While recording, switch audio inputs or block the microphone from system
+  settings with Nessie in the foreground. Repeat by backgrounding the app.
+  Check the timer stops and the interruption leaves the draft intact. A ready,
   enabled local recognizer must never increment the fixture’s segment count.
-- In Dev open the waiting session log. Choose Earlier. Preparing paper should
+- In Dev open the waiting session log. Compare the success and failure
+  colors and outcome labels. Choose Earlier. Preparing paper should
   appear and Earlier should disappear on the terminal page. Expand and collapse Output using TalkBack.
   Check the focus and disclosure action in both states and compare the columns.
 - On a test account with calling enabled, start a native Assistant call before

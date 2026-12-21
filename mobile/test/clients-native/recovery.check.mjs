@@ -17,6 +17,7 @@ export async function checkRecovery(origin) {
   const waiting = (await read(dev + '/work?view=open')).items.find(item => item.stage === 'needs_you')
   const [reviewer] = (await read(dev + '/work/' + waiting.taskId)).sessions
   const { session, entries, olderCursor } = await read(dev + '/sessions/' + reviewer.id + '/log')
+  assert.deepEqual(entries.map(item => item.tool.status), ['succeeded', 'failed'])
   assert.match(entries[0].tool.output, /Cover +10/)
   assert.equal(session.waiting.kind, 'approval')
   assert.equal(session.role, 'reviewer')
@@ -67,6 +68,7 @@ export async function checkRecovery(origin) {
   const voice = origin + '/api/v1/messaging/voice'
   assert.equal((await read(voice + '/capability')).available, true)
   const card = await read(origin + '/api/v1/agents/agent-cards/' + recovery.proposal)
+  assert.equal(card.actions[0].href, '/channels/inbox/mail/mailbox/' + mailAccountIds.operations + '/compose?folder=INBOX')
   assert.equal(card.resolution.values.subject, 'Proposed proof')
   assert.equal(card.mailCompose.accountId, mailAccountIds.operations)
   const signature = origin + '/api/v1/comms/email-signature'
