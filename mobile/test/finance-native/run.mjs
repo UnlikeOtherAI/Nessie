@@ -15,7 +15,7 @@ try {
   const executable = join(work, 'finance')
   run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
     source('Finance/FinanceMonth'), source('Finance/LedgerAddress'), source('Finance/LedgerPosting'),
-    source('Finance/FinanceDecimal'), source('ChatWire'), source('Finance/CashEntry'),
+    source('Finance/FinanceDecimal'), source('ChatWire'), source('Finance/CashEntry'), source('Finance/CashAllocation'),
     join(test, 'main.swift'), '-o', executable])
   run(executable, [])
   const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()

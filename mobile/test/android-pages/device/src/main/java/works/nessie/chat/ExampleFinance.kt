@@ -63,8 +63,8 @@ internal class ExampleFinance {
             }
             "cash" -> cash.answer(path, body, data)
             "cash/effect-proposals" -> return JSONObject().put("data", JSONArray()).toString()
-            "cash/labels" -> data.put("labels", JSONArray().put(JSONObject().put("id", identifier)
-                .put("group", "category").put("name", "Fares").put("kind", "expense")))
+            "cash/labels", "cash/transactions/4917d146-eda0-43bd-96f7-83f57ef98d94/classification",
+            "cash/receipt-matches/entry/4917d146-eda0-43bd-96f7-83f57ef98d94" -> cash.detail(path, body, data)
             "expense-review/count" -> data.put("pending", 1)
             "cash/reports/home" -> data.put("started", true).put("awaitingEntry", 2).put("unmatchedLines", 1)
             "payroll/access" -> data.put("canExportPapers", true)

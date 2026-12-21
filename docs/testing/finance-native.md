@@ -69,6 +69,12 @@ capture real pay, email codes or tax data in a screenshot.
 - Open one account. Verify its opening and closing balances, then rename,
   archive and restore it. Try a stale rename, a read-only account and a new
   account with a signed opening balance. Check which actions are available.
+- Open a transaction from the list. Check transfer legs, fees, linked records,
+  the reversal reason and matching an unposted receipt to an existing expense.
+  Compare a pending account or transfer approval with the saved effect.
+- Create, rename, archive and restore categories and tags. Split a negative
+  amount between two categories. Check a wrong total and the wrong sign.
+  Assign a tag, save, edit again and check earlier names in the history.
 - Enter an expense with a supplier and receipt. Start a transfer to another
   currency. The same account cannot be both ends of a transfer. A second
   currency requires a received amount in that currency. Check precision,
@@ -125,7 +131,7 @@ The Android pages test application includes offline data at
 Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
-`/movements`, `/suppliers`, `/lookup` and `/month`. Open `/ledger`, `/history`,
+`/movements`, `/entry`, `/labels`, `/suppliers`, `/lookup` and `/month`. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction
 without production credentials. Check the host, authenticated API, system
 camera and document providers separately.

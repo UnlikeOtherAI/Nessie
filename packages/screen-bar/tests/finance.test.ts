@@ -26,6 +26,18 @@ test('ledger checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/admin/finance?section=ledger&add=other'), null)
 })
 
+test('movement checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/cash/transactions/902e1ab8-8846-407e-88b6-548dfc982a82'), 'movement')
+  assert.equal(nativeFinanceSection('/finance/live/cash/accounts?proposal=902e1ab8-8846-407e-88b6-548dfc982a82'), 'movement')
+  assert.equal(nativeFinanceSection('/finance/live/cash/transactions?proposal=bad'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/transactions/other'), null)
+})
+
+test('labels checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/admin/finance?section=labels'), 'labels')
+  assert.equal(nativeFinanceSection('/admin/finance?section=labels&add=other'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

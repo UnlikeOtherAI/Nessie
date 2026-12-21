@@ -59,7 +59,11 @@ private fun AdmittedFinancePage(session: PageSession) {
             admitted == null || read.loading -> NessieSpinner(label = session.finance("cash.loading"))
             !admitted.terms.getBoolean("accepted") -> FinanceTerms(session, admitted.terms.obj("document"), actions)
             session.uri.path == "/finance/live/month-end" -> FinanceMonthEnd(session)
-            session.uri.path == "/admin/finance" || session.uri.pathSegments.getOrNull(2) == "general-ledger" -> FinanceLedger(session)
+            (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "ledger") ||
+                session.uri.pathSegments.getOrNull(2) == "general-ledger" -> FinanceLedger(session)
+            session.uri.pathSegments.getOrNull(3) == "transactions" && session.uri.pathSegments.size == 5 ->
+                CashMovement(session)
+            session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "labels" -> CashLabels(session)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)

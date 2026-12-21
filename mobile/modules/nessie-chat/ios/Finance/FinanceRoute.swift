@@ -6,6 +6,8 @@ struct FinanceRoute: Equatable {
   enum Section: String, CaseIterable {
     case monthEnd
     case ledger
+    case movement
+    case labels
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -20,6 +22,8 @@ struct FinanceRoute: Equatable {
   var title: String {
     if section == .monthEnd { return financeCopy("cashReports.monthEnd") }
     if section == .ledger { return financeCopy("ledger.title") }
+    if section == .movement { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.movement") }
+    if section == .labels { return financeCopy("bankSettings.tabs.labels") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -62,6 +66,12 @@ struct FinanceRoute: Equatable {
     } else if let ledger = LedgerAddress(path: path, params: query) {
       section = .ledger
       recordID = ledger.journal
+    } else if let movement = Self.movement(path, query: query) {
+      section = .movement
+      recordID = movement.isEmpty ? nil : movement
+    } else if path == "/admin/finance", query["section"] == "labels", only("section", "entityId") {
+      section = .labels
+      recordID = nil
     } else if path == "/finance/live/cash/operations", only("key", "entityId") {
       section = .cashLookup
       recordID = query["key"]?.lowercased()
@@ -104,6 +114,19 @@ struct FinanceRoute: Equatable {
   var cashArea: String { String(path.split(separator: "/").dropFirst(3).first ?? "") }
 
   var cashAction: String { String(path.split(separator: "/").last ?? "") }
+
+  private static func movement(_ path: String, query: [String: String]) -> String? {
+    let base = "/finance/live/cash/"
+    guard query.keys.allSatisfy({ ["proposal", "entityId"].contains($0) }) else { return nil }
+    if let id = query["proposal"] {
+      guard UUID(uuidString: id) != nil else { return nil }
+      if path == base + "transactions" || path == base + "accounts" { return "" }
+    }
+    let prefix = base + "transactions/"
+    guard path.hasPrefix(prefix) else { return nil }
+    let id = String(path.dropFirst(prefix.count))
+    return UUID(uuidString: id) == nil ? nil : id.lowercased()
+  }
 
   private static func editor(_ path: String, query: [String: String]) -> [String]? {
     let parts = path.components(separatedBy: "/edit/")

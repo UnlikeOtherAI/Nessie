@@ -17,6 +17,12 @@ precondition(FinanceRoute("/finance/live/general-ledger/journals/other") == nil)
 precondition(FinanceRoute("/finance/live/general-ledger/sources?kind=other") == nil)
 precondition(FinanceRoute("/finance/live/general-ledger/history?before=01") == nil)
 precondition(FinanceRoute("/admin/finance?section=ledger&add=other") == nil)
+precondition(FinanceRoute("/finance/live/cash/transactions/" + id)?.section == .movement)
+precondition(FinanceRoute("/finance/live/cash/accounts?proposal=" + id)?.section == .movement)
+precondition(FinanceRoute("/finance/live/cash/transactions?proposal=bad") == nil)
+precondition(FinanceRoute("/finance/live/cash/transactions/other") == nil)
+precondition(FinanceRoute("/admin/finance?section=labels")?.section == .labels)
+precondition(FinanceRoute("/admin/finance?section=labels&add=other") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)
@@ -63,6 +69,19 @@ precondition(timeHours("7", extras: ["Weekend": "-2"]) == nil)
 precondition(timeHours("7", extras: ["Weekend": "1.111"]) == nil)
 let source = ChatValue.object(["id": .string(id), "currency": .string("GBP"), "title": .string("Business")])
 let other = "7f2dfca1-4737-410e-9519-a33f9523c492"
+let categoryRows = [id, other].map { ChatValue.object(["id": .string($0), "group": .string("category")]) }
+let classification = ChatValue.object(["labels": .array(categoryRows), "write": .flag(true), "transfer": .flag(false),
+                                       "money": .object(["amount": .string("-100"), "currency": .string("GBP")])])
+var allocation = CashAllocation(.null)
+precondition(allocation.command(classification) != nil)
+allocation.splits = [CashPart(category: id, amount: "-25.50"), CashPart(category: other, amount: "-74.50")]
+precondition(allocation.command(classification) != nil)
+allocation.splits[1].amount = "-74.51"
+precondition(allocation.command(classification) == nil)
+allocation.splits = [CashPart(category: id, amount: "-120"), CashPart(category: other, amount: "20")]
+precondition(allocation.command(classification) == nil)
+allocation.splits = [CashPart(category: id, amount: "-50"), CashPart(category: id, amount: "-50")]
+precondition(allocation.command(classification) == nil)
 let ledgerRoot = "/finance/live/general-ledger"
 precondition(FinanceRoute(ledgerRoot + "/journals/" + id + "?throughSequence=123")?.recordID == id)
 precondition(FinanceRoute(ledgerRoot + "/sources?from=2026-02-29") == nil)

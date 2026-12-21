@@ -51,7 +51,7 @@ internal fun FinanceCashList(session: PageSession) {
             CashListActions(session, route, data, open)
             FinanceCashFilters(session, route, data, open)
             if (route.account == null && route.area in listOf("accounts", "transactions")) {
-                CashProposalList(session, route.area, open)
+                CashProposalList(session, route.area, data.getBoolean("write"), current, actions::refresh)
             }
             CashRows(session, route, data, open)
         }
@@ -147,33 +147,5 @@ private fun CashRows(session: PageSession, route: CashLocation, data: JSONObject
     fun jump(page: Int) = open(clientsQuery(route.path, route.params + ("page" to page.toString())))
     NessiePageMargin {
         NessiePager(route.page, route.page * 25 < data.getInt("total"), { jump(route.page - 1) }, { jump(route.page + 1) })
-    }
-}
-
-@Composable
-private fun CashProposalList(session: PageSession, area: String, open: (String) -> Unit) {
-    FinanceRead(session, rememberActions(), {
-        val response = try {
-            session.page(FINANCE_API + "/cash/effect-proposals?kind=" + area).getJSONArray("data")
-        } catch (error: PageFailure) {
-            if (error.code == "HTTP_403") org.json.JSONArray() else throw error
-        }
-        val allowed = if (area == "accounts") listOf("account") else listOf("entry", "transfer")
-        val rows = response.rows()
-        require(rows.size == response.length() && rows.all {
-            financeId(it.id) && it.text("teamId") == session.route.team && it.text("organizationId") == session.route.organization &&
-                it.obj("review").obj("command").text("action") in allowed
-        })
-        rows
-    }) { rows, valid ->
-        if (rows.isNotEmpty()) NessieSection(title = session.finance("cashEffects.approvals")) {
-            for (row in rows) {
-                val command = row.obj("review").obj("command")
-                val action = command.text("action")
-                val detail = command.text(if (action == "account") "name" else "description")
-                NessieListRow(session.cashText("action." + action), subtitle = detail, accessory = NessieRowAccessory.Chevron,
-                    onClick = { if (valid()) open(CASH_ROOT + area + "?proposal=" + row.id) })
-            }
-        }
     }
 }

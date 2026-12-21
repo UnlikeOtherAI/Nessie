@@ -16,6 +16,16 @@ internal class ExampleCash {
         account(UUID.randomUUID().toString(), name, "GBP", listOf("23.40", "9.15", "18.00")[index])
             .put("receiptStatus", if (index == 2) "posted" else "unposted")
     }
+    private val entry = "4917d146-eda0-43bd-96f7-83f57ef98d94"
+    private val labels = listOf("Fares", "Travel", "Client visit").mapIndexed { index, title ->
+        JSONObject().put("id", UUID.randomUUID().toString()).put("name", title).put("revision", 1)
+            .put("archived", false).put("group", if (index < 2) "category" else "tag")
+            .apply { if (index < 2) put("kind", "expense") }
+    }.toMutableList()
+    private var linked: String? = null
+    private var revision = 0
+    private var current: JSONObject? = null
+    private val history = mutableListOf<JSONObject>()
     private val outcomes = mutableMapOf<String, String>()
     private fun account(id: String, name: String, currency: String, amount: String) =
         JSONObject().put("id", id).put("title", name).put("currency", currency)
@@ -40,17 +50,70 @@ internal class ExampleCash {
             "receipts" -> receipts.filter { status == null || it.text("receiptStatus") == (if (status == "auto") "unposted" else status) }
             "transactions" -> if (selected == null || selected == primary) listOf(
                 account("4917d146-eda0-43bd-96f7-83f57ef98d94", "Train", "GBP", "-23.40")
-                    .put("accountId", primary).put("account", "Trading").put("matched", false).put("kind", "entry"),
+                    .put("accountId", primary).put("account", "Trading").put("matched", false).put("kind", "entry")
+                    .put("canReverse", linked == null).put("receiptId", linked),
             ) else emptyList()
             else -> emptyList()
         }.filter { it.text("title").contains(search, true) }
         data.put("area", area).put("page", 1).put("read", true).put("write", true).put("reconcile", true)
             .put("preferredCurrency", "GBP").put("rows", JSONArray(rows)).put("total", rows.size)
         if (selected != null) data.put("selectedAccount", accounts.single { it.id == selected })
+        uri.getQueryParameter("entryId")?.let { chosen -> data.put("selectedEntry", rows.single { it.id == chosen }) }
         if (status == "auto") data.put("selectedReceiptStatus", "unposted")
     }
 
+    fun detail(path: String, body: String?, data: JSONObject) {
+        if (path.contains("/receipt-matches/")) {
+            data.put("source", "entry").put("sourceId", entry).put("page", 1).put("hasNext", false)
+                .put("candidates", JSONArray().put(JSONObject(receipts.first().toString()).put("receiptRevision", 1)))
+            return
+        }
+        if (body != null) {
+            val request = JSONObject(body)
+            val command = request.obj("command")
+            val result = if (path.endsWith("/labels")) saveLabel(command) else {
+                check(command.getInt("expectedRevision") == revision)
+                val parts = command.rows("splits")
+                if (parts.isNotEmpty()) check(parts.sumOf { it.text("amount").toBigDecimal() }.compareTo("-23.40".toBigDecimal()) == 0)
+                current?.let { history.add(0, it) }
+                revision++
+                val tags = command.getJSONArray("tagIds")
+                current = JSONObject().put("revision", revision).put("actorName", "Bookkeeper")
+                    .put("savedAt", wireTime(java.util.Date())).put("splits", JSONArray(parts.map { part ->
+                        part.put("name", labels.single { it.id == part.text("categoryId") }.text("name"))
+                    })).put("tags", JSONArray((0 until tags.length()).map { i -> labels.single { it.id == tags.getString(i) } }))
+                entry
+            }
+            data.put("key", request.getString("key")).put("resultId", result)
+            return
+        }
+        data.put("write", true).put("labels", JSONArray(labels)).put("transfer", false).put("entryId", entry)
+            .put("history", JSONArray(history)).put("current", current ?: JSONObject.NULL)
+            .put("money", JSONObject().put("currency", "GBP").put("amount", "-23.40"))
+    }
+
+    private fun saveLabel(command: JSONObject): String {
+        if (command.text("action") == "create") {
+            val id = UUID.randomUUID().toString()
+            labels.add(JSONObject().put("id", id).put("name", command.text("name")).put("group", command.text("group"))
+                .put("kind", command.opt("kind")).put("revision", 1).put("archived", false))
+            return id
+        }
+        val row = labels.single { it.id == command.id }
+        check(row.getInt("revision") == command.getInt("expectedRevision"))
+        row.put("revision", row.getInt("revision") + 1)
+        if (command.text("action") == "rename") row.put("name", command.text("name"))
+        else row.put("archived", command.text("action") == "archive")
+        return row.id
+    }
+
     private fun save(command: JSONObject): String {
+        if (command.text("action") == "matchReceipt") {
+            check(command.text("entryId") == entry && command.text("receiptId") == receipts.first().id)
+            check(command.getInt("expectedRevision") == 1)
+            linked = receipts.first().id
+            return entry
+        }
         if (command.text("action") == "account") {
             val money = command.obj("opening")
             val id = UUID.randomUUID().toString()

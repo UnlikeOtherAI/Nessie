@@ -41,7 +41,8 @@ struct FinanceCashList: View {
         actions(page, open: open)
         FinanceCashFilters(session: session, page: page, open: open)
         if route.recordID == nil && ["accounts", "transactions"].contains(area) {
-          CashProposalList(session: session, area: area, open: open)
+          CashProposalList(session: session, area: area, permitted: page["write"].yes,
+                           current: current, refresh: refresh)
         }
         inventory(page, open: open)
       })
