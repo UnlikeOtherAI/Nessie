@@ -138,6 +138,15 @@ internal fun ConversationMessageFiles(session: PageSession, message: JSONObject)
 }
 
 @Composable
+internal fun ConversationReply(session: PageSession, data: JSONObject, agents: List<JSONObject>) {
+    val agent = agents.firstOrNull { it.id == data.text("agentId") }
+    val name = agent?.conversationLabel()?.ifEmpty { null } ?: session.copy("Assistant")
+    NessieMessageRow(name, "", { TranscriptAvatar(session, name, agent, true, "") }) {
+        TranscriptText(session, data.text("content"))
+    }
+}
+
+@Composable
 internal fun ConversationRun(
     session: PageSession,
     data: JSONObject,
@@ -163,7 +172,7 @@ internal fun ConversationRun(
                 actions.submit(id, copy("Try again")) { session.post("$base/cancel", JSONObject()) }
             }),
         ))) {
-        TranscriptText(session, data.text("content").ifEmpty { copy("Thinking…") })
+        TranscriptText(session, copy("Thinking…"))
         NessieLink(copy("Thought process"), onClick = onThoughts)
     }
     NessieSheet(copy("conversation.steer"), steering, { steering = false },

@@ -177,7 +177,7 @@
     "title": "Spremenite smer med delom",
     "steps": [
       "Pišite v pogovor, medtem ko agent še dela. Polje za sporočilo pravi <strong>to prebere ob naslednjem koraku</strong>.",
-      "Pošljite. Agent vaše sporočilo prevzame pred naslednjim korakom in se prilagodi, ne da bi začel znova.",
+      "Pošljite. Agent vaše sporočilo prevzame pred naslednjim korakom in se prilagodi, ne da bi začel znova. Odgovor ostane na svojem mestu, nova sporočila pa se prikažejo pod njim. Če v niti odgovorite na starejše sporočilo, agent upošteva tudi to sporočilo.",
       "Če želite agentu povedati nekaj samo njemu, pišite raje v njegov potek razmišljanja. Sporočilo se <strong>shrani v njegovem poteku razmišljanja</strong> in ne objavi v pogovoru, vi pa vidite, kje ga je agent prebral."
     ],
     "notes": [

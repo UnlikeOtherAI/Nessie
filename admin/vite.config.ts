@@ -116,7 +116,7 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_POPOVER_DISMISS_E2E_FIXTURE', optimizeDeps: ['e2e/overlay-layer/outside-press.html'], sourceAlias: true },
   { env: 'NESSIE_TOOL_SCREENSHOTS_E2E_FIXTURE', inputs: { toolScreenshots: 'e2e/tool-screenshots/index.html' } },
   { env: 'NESSIE_RESEARCH_BRIEF_E2E_FIXTURE', inputs: { researchBrief: 'e2e/research-brief/index.html' }, optimizeDeps: ['e2e/research-brief/index.html'] },
-  { env: 'NESSIE_THOUGHT_STEERING_E2E_FIXTURE', optimizeDeps: ['e2e/thought-steering/index.html'] },
+  { env: 'NESSIE_THOUGHT_STEERING_E2E_FIXTURE', optimizeDeps: ['e2e/thought-steering/index.html'], sourceAlias: true },
   { env: 'NESSIE_MODEL_TIERS_E2E_FIXTURE', inputs: { modelTiers: 'e2e/model-tiers/index.html' } },
   { env: 'NESSIE_MODELS_HOME_E2E_FIXTURE', inputs: { modelsHome: 'e2e/models-home/index.html' } },
   { env: 'NESSIE_AGENT_SETUP_E2E_FIXTURE', inputs: { agentSetup: 'e2e/agent-setup/index.html' }, optimizeDeps: ['e2e/agent-setup/index.html'], sourceAlias: true },

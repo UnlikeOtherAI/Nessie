@@ -177,7 +177,7 @@
     "title": "Změňte postup během práce",
     "steps": [
       "Pište do konverzace, zatímco agent ještě pracuje. Pole pro zprávu říká <strong>agent to přečte při svém dalším kroku</strong>.",
-      "Odešlete zprávu. Agent ji přijme před dalším krokem a upraví postup, aniž by začínal znovu.",
+      "Odešlete zprávu. Agent ji přijme před dalším krokem a upraví postup, aniž by začínal znovu. Odpověď zůstane na místě a další zprávy se objeví pod ní. Když ve vlákně odpovíte na starší zprávu, agent zohlední i ji.",
       "Chcete-li agentovi něco říct jen jemu, napište to místo toho do jeho postupu. Zpráva se <strong>uchová v jeho postupu</strong> a nezveřejní se v konverzaci; uvidíte, kde ji agent přečetl."
     ],
     "notes": [

@@ -177,7 +177,7 @@
     "title": "Canvia de rumb mentre treballa",
     "steps": [
       "Escriu a la conversa mentre l'agent encara treballa. La caixa de missatges diu <strong>ho llegeix al seu proper pas</strong>.",
-      "Envia'l. L'agent recull el teu missatge abans del seu proper pas i s'ajusta, sense començar de nou.",
+      "Envia'l. L'agent recull el teu missatge abans del seu proper pas i s'ajusta, sense començar de nou. La resposta es manté al seu lloc i els missatges nous apareixen a sota. Si respons en un fil a un missatge anterior, l’agent també el té en compte.",
       "Per dir alguna cosa només a l'agent, escriu-la al procés de pensament. Aquest missatge es <strong>guarda al procés de pensament</strong> en lloc de publicar-se a la conversa, i pots veure on l'agent l'ha llegit."
     ],
     "notes": [

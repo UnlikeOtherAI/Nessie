@@ -168,6 +168,7 @@ export const createMockApi = () => {
       state.unexpected.push(`${method} ${path} without the session`)
       return refuse(route, 401, 'UNAUTHORIZED')
     }
+    if (method === 'GET' && /^\/api\/v1\/agents\/runs\/[^/]+\/started-by$/.test(path)) return json(route, [])
     if (method === 'GET' && path === '/api/v1/identity/users') {
       return json(route, [user(people[ids.me], id(5)), user(people[ids.anna], id(5))])
     }

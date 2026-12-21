@@ -6,6 +6,12 @@ enum ChatConversationLogicTests {
     testChunkIDComparison()
     testThoughtMergingAndBlocks()
     testScrollMath()
+    let steer = ChatValue.object(["role": .string("user"), "createdAt": .string("03")])
+    let reply = ChatValue.object([
+      "role": .string("assistant"), "createdAt": .string("04"), "metadata": .object(["replyStartedAt": .string("02")])
+    ])
+    precondition(reply.transcriptTime < steer.transcriptTime)
+    precondition(reply["createdAt"].text > steer["createdAt"].text)
     print("ChatConversationLogic tests passed")
   }
 

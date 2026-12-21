@@ -43,10 +43,11 @@ const conversation = (initial: WindowTurn[]) => {
     attachment: { findMany: async () => [] },
     message: {
       findMany: async ({ where }: {
-        where: { createdAt?: { gte: Date }; id?: { notIn: string[] }; threadId: string }
+        where: { OR?: Array<{ id: string }>; createdAt?: { gte: Date }; id?: { notIn: string[] }; threadId: string }
       }) => {
         reads.push(where)
         return rows
+          .filter((row) => !where.OR || where.OR.some(arm => arm.id === row.id))
           .filter((row) => !where.createdAt || row.createdAt >= where.createdAt.gte)
           .filter((row) => !where.id || !where.id.notIn.includes(row.id))
           .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime() || (a.id < b.id ? -1 : 1))
@@ -243,4 +244,20 @@ test('a thought steer and a context message come in one arrival order under the 
   assert.deepEqual(next.slice(at + 1).map((message) => providerInputAdapterOf(message)),
     ['conversation_update', 'steering_message'], 'the steer, written last, follows the reply')
   assert.deepEqual(h.chunks.map((chunk) => chunk.messageId), [BOB_REPLY, null])
+})
+
+test('a side reply brings its missing older question into the live session as context once', async () => {
+  const older = windowTurn({ at: 0, content: 'Kolik stojí doprava?', id: ROOT_B })
+  const recent = windowTurn({ at: 80, content: 'Objednej licence.', id: ROOT_A })
+  const store = conversation([older, recent])
+  const h = harness(store, { watermark: watermarkAfter(null, [recent]) })
+  let count = 0
+  const seen = await loop(h.arrivals, () => {
+    count++
+    store.rows.push(windowTurn({ at: 80 + count, content: 'Ještě Praha', id: 'reply-' + count, rootMessageId: ROOT_B }))
+  })
+  const old = seen[2]!.filter(turn => turn.content?.includes(older.content))
+  assert.equal(old.length, 1)
+  assert.equal(providerInputAdapterOf(old[0]!), 'conversation_update')
+  assert.deepEqual(h.chunks.map(chunk => chunk.messageId), [ROOT_B, 'reply-1', 'reply-2'])
 })

@@ -177,7 +177,7 @@
     "title": "Ändra riktning medan den arbetar",
     "steps": [
       "Skriv i konversationen medan agenten fortfarande arbetar. Meddelanderutan säger att <strong>den läser detta vid nästa steg</strong>.",
-      "Skicka. Agenten tar upp ditt meddelande före nästa steg och anpassar sig, utan att börja om.",
+      "Skicka. Agenten tar upp ditt meddelande före nästa steg och anpassar sig, utan att börja om. Svaret står kvar och dina nya meddelanden visas under det. Om du svarar på ett äldre meddelande i en tråd tar agenten också hänsyn till det meddelandet.",
       "Vill du säga något bara till agenten skriver du i dess tankeprocess i stället. Meddelandet <strong>sparas i dess tankeprocess</strong> i stället för att läggas ut i konversationen, och du kan se var agenten läste det."
     ],
     "notes": [

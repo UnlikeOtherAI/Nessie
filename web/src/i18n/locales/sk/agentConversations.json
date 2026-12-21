@@ -177,7 +177,7 @@
     "title": "Zmeňte smer, kým pracuje",
     "steps": [
       "Počas práce agenta píšte do konverzácie. Pole správy hovorí, že <strong>agent to prečíta pri svojom ďalšom kroku</strong>.",
-      "Pošlite správu. Agent ju zachytí pred ďalším krokom a prispôsobí sa, bez toho, aby začínal od začiatku.",
+      "Pošlite správu. Agent ju zachytí pred ďalším krokom a prispôsobí sa, bez toho, aby začínal od začiatku. Odpoveď zostane na mieste a nové správy sa zobrazia pod ňou. Ak vo vlákne odpoviete na staršiu správu, agent zohľadní aj túto správu.",
       "Ak chcete agentovi povedať niečo len vy dvaja, napíšte namiesto toho do jeho procesu uvažovania. Táto správa sa <strong>uchová v jeho procese uvažovania</strong> namiesto zverejnenia v konverzácii a vidíte, kde ju agent prečítal."
     ],
     "notes": [

@@ -177,7 +177,7 @@
     "title": "Irányváltás munka közben",
     "steps": [
       "Írjon a beszélgetésbe, amíg az ügynök még dolgozik. Az üzenetmező azt írja: <strong>a következő lépésnél olvassa el</strong>.",
-      "Küldje el. Az ügynök a következő lépése előtt felveszi az üzenetét, és ennek megfelelően módosít, anélkül hogy újrakezdené.",
+      "Küldje el. Az ügynök a következő lépése előtt felveszi az üzenetét, és ennek megfelelően módosít, anélkül hogy újrakezdené. A válasz a helyén marad, az új üzenetei pedig alatta jelennek meg. Ha egy szálban egy korábbi üzenetre válaszol, az ügynök azt az üzenetet is figyelembe veszi.",
       "Ha csak az ügynöknek szeretne mondani valamit, írjon ehelyett a gondolatmenetébe. Ez az üzenet <strong>a gondolatmenetében marad meg</strong>, nem kerül a beszélgetésbe, és láthatja, hol olvasta el az ügynök."
     ],
     "notes": [

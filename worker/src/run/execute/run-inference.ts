@@ -1,3 +1,4 @@
+import { publishReplyDelta } from './reply-stream.js'
 import { hasInvestigation, revalidateInvestigation } from './investigation-receipts.js'
 import type { RunInference, RunUtilityOptions } from './run-inference-contract.js'
 export { hasDocumentComposeTool, type RunInference, type RunUtilityOptions } from './run-inference-contract.js'
@@ -18,7 +19,6 @@ import {
   type ToolSchemaDescriptor,
 } from '@nessie/runtime'
 import {
-  parseRunId,
   reasoningEffortForAgentEffort,
   type AgentEffort,
   type RunExecuteJobPayload,
@@ -150,10 +150,7 @@ export const createRunInference = (
         const safe = streamRedactor.push(content)
         if (!safe) return
         currentTurnStreamed = true
-        await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
-          content: safe,
-          runId: parseRunId(context.run.id),
-        })
+        await publishReplyDelta(deps, context, safe)
       }
       const result = await dispatchLocalInference({
         binding: options.local.binding, context, deps, idleLimitMs,
@@ -196,10 +193,7 @@ export const createRunInference = (
       const tail = streamRedactor.flush()
       if (tail && publishFrames && !runReplyIsRestricted(context)) {
         currentTurnStreamed = true
-        await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
-          content: tail,
-          runId: parseRunId(context.run.id),
-        })
+        await publishReplyDelta(deps, context, tail)
       }
       return result
     }
@@ -263,10 +257,7 @@ export const createRunInference = (
           // never broadcast before the scanner has seen all of it.
           const safe = streamRedactor.push(chunk)
           if (!safe) return
-          await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
-            content: safe,
-            runId: parseRunId(context.run.id),
-          })
+          await publishReplyDelta(deps, context, safe)
         },
         organizationId: context.channel.organizationId,
         ...(prepareMessages ? { prepareMessages } : {}),
@@ -284,10 +275,7 @@ export const createRunInference = (
       await context.assertHumanAuthority?.()
       const tail = streamRedactor.flush()
       if (tail && publishFrames && !runReplyIsRestricted(context)) {
-        await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
-          content: tail,
-          runId: parseRunId(context.run.id),
-        })
+        await publishReplyDelta(deps, context, tail)
       }
       if (mpr.status !== 'completed') {
         throw new Error(mpr.failure?.message ?? 'Inference execution produced no final answer')

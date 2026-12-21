@@ -41,7 +41,12 @@ stop, cancel, settled-work or pause check has just ended it; an advisory
 effort reminder never withholds anything. A chat message it does not take
 drains into a run of its own, with a budget of its own.
 
-- **Three boundaries.** *The iteration top* — after a settled batch, after
+In a one-to-one conversation, the send transaction records an ordinary message
+for a matching working agent under the thread lock. It uses the same admission
+receipt and pending row as the decision worker. The queued decision sees the
+receipt on replay. A message for a different reply root keeps its own exchange.
+
+- **Four boundaries.** *The iteration top* — after a settled batch, after
   the completion review's `continuing` hop, and before the first inference,
   once the drain, cancel, settled-work and pause probes have passed — is
   where everything joins the transcript, so the next inference, and the
@@ -59,8 +64,14 @@ drains into a run of its own, with a budget of its own.
   a message; it follows this result. Read it before continuing." and the wait
   may be called again; any other message, and every message for a run that
   takes no steers, keeps "end your turn now with one line of status; you will
-  read it next."
+  read it next." *Before publishing a final answer*, the loop checks again for
+  steers that arrived during inference or review. If delivery commits a steer,
+  the draft stays in the working transcript and the same run continues.
 
+- **Older messages.** When a reply refers to a root outside the current window,
+  the initial read and subsequent reads fetch missing roots together. The same
+  room, ticket, deletion and disclosure checks apply to both. The watermark
+  remembers recently included roots so further replies can refer to them.
 - **The conversation keeps arriving — extended, never replaced.** At the
   iteration top every run also reads every message that arrived in its
   container thread since it last read — any thread, any sender, not
@@ -78,7 +89,7 @@ drains into a run of its own, with a budget of its own.
   enter as `conversation_update`, which the completion review never takes
   for the newest request: the run reads them and answers only its exchange,
   and a row waiting for this agent still drains into a run of its own. The
-  read is one indexed query of the container thread past a **watermark** —
+  read starts with one indexed query of the container thread past a **watermark** —
   the newest `createdAt` read and the ids read within thirty seconds of it,
   because message ids are random and a message's transaction can commit
   after a newer one's (`conversation-watermark.ts`) — set by the opening

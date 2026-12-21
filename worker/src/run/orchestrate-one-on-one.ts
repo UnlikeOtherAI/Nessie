@@ -153,12 +153,14 @@ const decisionsFor = (
     return [{ action: 'acknowledge', ...identity, emoji: judgement.emoji }]
   }
   const earlier = judgement.earlier
-  const threaded = trigger.rootMessageId !== null || earlier?.reference === 'thread'
+  // Only the person's explicit reply opens a side exchange. A reference
+  // inferred from their words can link back without moving the conversation.
+  const reference = earlier?.reference === 'thread' ? 'link' : earlier?.reference
   return [{
     action: 'reply',
     ...identity,
-    replyPlacement: threaded ? 'thread' : 'channel',
-    ...(earlier ? { earlierMessageId: earlier.messageId, earlierReference: earlier.reference } : {}),
+    replyPlacement: trigger.rootMessageId ? 'thread' : 'channel',
+    ...(earlier && reference ? { earlierMessageId: earlier.messageId, earlierReference: reference } : {}),
     ...(judgement.shape === 'act' ? { acknowledgeWhenDone: true } : {}),
   }]
 }

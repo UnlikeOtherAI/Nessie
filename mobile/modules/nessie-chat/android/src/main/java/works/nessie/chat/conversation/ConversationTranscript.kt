@@ -21,6 +21,15 @@ internal fun conversationMerge(vararg groups: List<JSONObject>): List<JSONObject
     groups.asSequence().flatten().filter { it.id.isNotEmpty() }.associateBy { it.id }.values
         .sortedWith(compareBy<JSONObject> { it.text("createdAt") }.thenBy { it.id })
 
+internal fun JSONObject.transcriptTime(): String {
+    val start = if (text("role") == "assistant") obj("metadata").text("replyStartedAt") else ""
+    return start.ifEmpty { text("createdAt") }
+}
+
+internal fun JSONObject.sameExchange(other: JSONObject): Boolean =
+    text("steeringRequesterUserId").isNotEmpty() && text("steeringRequesterUserId") == other.text("steeringRequesterUserId") &&
+        text("agentId") == other.text("agentId") && text("rootMessageId") == other.text("rootMessageId")
+
 internal class ConversationTranscriptState {
     var rows by mutableStateOf(emptyList<JSONObject>())
     var parent by mutableStateOf<JSONObject?>(null)
@@ -104,22 +113,30 @@ internal class ConversationTranscriptState {
     suspend fun bootstrap(session: PageSession, route: ConversationRoute) {
         val admitted = accessEpoch
         val stream = reconnect
+        val before = runs.keys
         val active = session.get("${route.threadApi}/thinking").rows("runs")
         if (admitted != accessEpoch || stream != reconnect || withdrawn) return
         for (run in active) {
             val id = run.text("runId")
             if (id.isEmpty() || id in finishedRuns) continue
+            if (runs.any { (key, live) -> key != id && key !in before && live.sameExchange(run) }) continue
             val current = JSONObject((runs[id] ?: run).toString())
             val seen = chunks.getOrPut(id) { mutableSetOf() }
             val entries = run.rows("entries").filter { it.id.isEmpty() || seen.add(it.id) }
             val earlier = runs[id]?.rows("entries").orEmpty()
             current.put("entries", org.json.JSONArray(earlier + entries))
-            runs = runs + (id to current)
+            startRun(id, current)
         }
         val observed = documentEpoch
         val sessions = session.get("${route.threadApi}/document-streams?active=1").rows("sessions")
         if (admitted != accessEpoch || stream != reconnect || withdrawn || observed != documentEpoch) return
         documents = sessions.filter { it.text("sessionId").isNotEmpty() }.associateBy { it.text("sessionId") }
+    }
+
+    private fun startRun(id: String, data: JSONObject) {
+        val replaced = runs.filter { (key, old) -> key != id && data.sameExchange(old) }.keys
+        replaced.forEach { chunks.remove(it) }
+        runs = (runs - replaced) + (id to data)
     }
 
     fun receive(event: PageEvent, route: ConversationRoute, channelStream: Boolean) {
@@ -137,7 +154,7 @@ internal class ConversationTranscriptState {
         when (name) {
             "stream.start" -> if (run.isNotEmpty()) {
                 finishedRuns.remove(run)
-                runs = runs + (run to data)
+                startRun(run, runs[run] ?: data)
             }
             "stream.delta", "stream.reasoning", "stream.thinking.status", "stream.thinking.tool" -> {
                 val previous = runs[run] ?: return
@@ -145,8 +162,10 @@ internal class ConversationTranscriptState {
                 if (chunk.isNotEmpty() && !chunks.getOrPut(run) { mutableSetOf() }.add(chunk)) return
                 val delta = data.text("content").ifEmpty { data.obj("preview").text("title") }
                 val next = JSONObject(previous.toString())
-                if (name == "stream.delta") next.put("content", previous.text("content") + delta)
-                else {
+                if (name == "stream.delta") {
+                    if (previous.text("replyStartedAt").isEmpty()) next.put("replyStartedAt", data.text("replyStartedAt"))
+                    next.put("content", previous.text("content") + delta)
+                } else {
                     val entry = JSONObject().put("id", chunk).put("content", delta).put("kind", name.substringAfterLast('.'))
                     next.put("entries", org.json.JSONArray((previous.rows("entries") + entry).takeLast(200)))
                 }
@@ -249,7 +268,7 @@ internal fun ConversationTranscript(
     val actions = rememberActions()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val rows = listOfNotNull(state.parent) + state.rows
+    val rows = listOfNotNull(state.parent) + state.rows.sortedBy { it.transcriptTime() }
     val authors = rows.filter { !it.optBoolean("restricted") && it.text("deletedAt").isEmpty() }
     // A message's author snapshot does not include the team-specific guest flag.
     val needsPeople = authors.any {
@@ -281,7 +300,13 @@ internal fun ConversationTranscript(
                 row.optBoolean("restricted") || row.text("deletedAt").isNotEmpty())
         }
     }
-    val runs = state.runs.filterValues { it.text("rootMessageId") == route.root }
+    val published = state.rows.filter { it.text("role") == "assistant" && it.obj("metadata").text("replyStartedAt").isNotEmpty() }
+        .map { it.obj("metadata").text("postedByRunId") }.toSet()
+    val runs = state.runs.filter { (id, run) -> id !in published && run.text("rootMessageId") == route.root }
+    val replies = runs.values.filter { it.text("content").isNotEmpty() }.sortedBy { it.text("replyStartedAt") }.groupBy { run ->
+        val start = run.text("replyStartedAt")
+        if (start.isEmpty()) rows.lastIndex else rows.indexOfLast { it.transcriptTime() <= start }
+    }
     val last = rows.lastOrNull()?.id
     LaunchedEffect(state.ready, state, target) {
         if (!state.ready) return@LaunchedEffect
@@ -300,15 +325,15 @@ internal fun ConversationTranscript(
                 state.cursor.isNotEmpty() && !state.olderFailed && pages++ < 60) {
                 state.previous(session, route)
             }
-            val index = (listOfNotNull(state.parent) + state.rows).indexOfFirst { it.id == target }
+            val index = (listOfNotNull(state.parent) + state.rows.sortedBy { it.transcriptTime() }).indexOfFirst { it.id == target }
             if (index >= 0) {
                 list.scrollToItem(index + 1)
                 highlighted = target
             } else missing = true
         } else if (rows.isNotEmpty()) {
             if (unreadCount > 0 && route.root.isEmpty()) {
-                val first = (rows.size - unreadCount).coerceAtLeast(0)
-                unread = rows[first].id
+                unread = state.rows[(state.rows.size - unreadCount).coerceAtLeast(0)].id
+                val first = rows.indexOfFirst { it.id == unread }
                 list.scrollToItem(first + 1)
             } else list.scrollToItem(rows.size + 1)
         }
@@ -352,10 +377,11 @@ internal fun ConversationTranscript(
                 title = copy("Earlier messages"),
             )
             if (state.olderFailed) NessieErrorState(copy("Could not load this message."))
+            replies[-1]?.forEach { ConversationReply(session, it, agents) }
         }
         itemsIndexed(rows, key = { _, message -> "message:${message.id}" }) { index, message ->
             val zone = java.util.TimeZone.getDefault()
-            fun day(row: JSONObject?) = row?.text("createdAt")?.let(::parseTime)?.let {
+            fun day(row: JSONObject?) = row?.transcriptTime()?.let(::parseTime)?.let {
                 transcriptDay(it, copy.locale, zone)
             }
             val date = day(message)
@@ -389,6 +415,7 @@ internal fun ConversationTranscript(
                     }
                 },
             )
+            replies[index]?.forEach { ConversationReply(session, it, agents) }
         }
         pending?.let { attempt ->
             item("pending") {

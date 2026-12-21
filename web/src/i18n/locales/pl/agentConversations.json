@@ -177,7 +177,7 @@
     "title": "Zmień kierunek w trakcie pracy",
     "steps": [
       "Pisz w rozmowie, gdy agent jeszcze pracuje. Pole wiadomości mówi: <strong>odczyta to przy następnym kroku</strong>.",
-      "Wyślij. Agent podejmie twoją wiadomość przed kolejnym krokiem i dostosuje się, bez zaczynania od nowa.",
+      "Wyślij. Agent podejmie twoją wiadomość przed kolejnym krokiem i dostosuje się, bez zaczynania od nowa. Odpowiedź pozostaje na miejscu, a nowe wiadomości pojawiają się pod nią. Jeśli odpowiesz w wątku na wcześniejszą wiadomość, agent uwzględni także jej treść.",
       "Aby powiedzieć coś tylko agentowi, pisz w jego toku myślenia. Ta wiadomość jest <strong>zachowana w toku myślenia</strong> zamiast opublikowana w rozmowie, a ty widzisz, gdzie agent ją przeczytał."
     ],
     "notes": [

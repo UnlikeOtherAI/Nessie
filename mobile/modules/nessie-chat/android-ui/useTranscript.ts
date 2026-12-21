@@ -2,11 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import type { ChatSession } from './session'
 import type { ConversationActivity } from './conversation-activity'
-import { type ChatRecord, mergeTranscript, record, records, refreshesNativeTranscript, string, transcriptPath } from './conversation-model'
+import { type ChatRecord, mergeTranscript, record, records, refreshesNativeTranscript, startChatRun, string, transcriptPath } from './conversation-model'
 
 type Transcript = { rows: ChatRecord[]; parent?: ChatRecord; cursor?: string; loaded: boolean }
 export type ThoughtEntry = { id: string; kind: string; content: string }
-type Run = { id: string; root: string; text: string; agentId?: string; thoughts: ThoughtEntry[] }
+type Run = {
+  id: string; root: string; text: string; agentId?: string; thoughts: ThoughtEntry[]; requester: string; replyStartedAt?: string
+}
 
 function appendThought(list: ThoughtEntry[], packet: ChatRecord, kind: string): ThoughtEntry[] {
   const id = string(packet.chunkId) || string(packet.id)
@@ -147,17 +149,19 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
         try {
           const thinking = record(await api.get(`${surface}/thinking`))
           if (signal.aborted) return
-          setRuns(records(thinking.runs).map(run => ({
+          setRuns(current => records(thinking.runs).map(run => ({
+            requester: string(run.steeringRequesterUserId),
             id: string(run.runId),
             root: string(run.rootMessageId),
-            text: '',
+            text: current.find(item => item.id === run.runId)?.text ?? '',
+            replyStartedAt: current.find(item => item.id === run.runId)?.replyStartedAt,
             agentId: string(run.agentId) || undefined,
             thoughts: records(run.entries).map(entry => ({
               id: string(entry.id),
               kind: string(entry.kind) || 'reasoning',
               content: string(entry.content),
             })),
-          })))
+          })).reduce<Run[]>(startChatRun, []))
           await api.stream(threadId, eventId.current, (name, id, data) => {
             if (signal.aborted) return
             if (id) eventId.current = id
@@ -166,13 +170,13 @@ export function useTranscript(api: ChatSession, channelId: string, threadId: str
             if (name === 'stream.start' && runId) {
               const root = string(packet.rootMessageId)
               const agentId = string(packet.agentId) || undefined
-              setRuns(current => [
-                ...current.filter(run => run.id !== runId),
-                { id: runId, root, text: '', agentId, thoughts: [] },
-              ])
+              setRuns(current => startChatRun<Run>(current, {
+                id: runId, root, text: '', agentId, thoughts: [], requester: string(packet.steeringRequesterUserId),
+              }))
             } else if (name === 'stream.delta' && runId) {
               setRuns(current => current.map(run => run.id === runId
-                ? { ...run, text: run.text + string(packet.content) } : run))
+                ? { ...run, text: run.text + string(packet.content),
+                  replyStartedAt: run.replyStartedAt || string(packet.replyStartedAt) } : run))
             } else if (name === 'stream.reasoning' && runId) {
               setRuns(current => current.map(run => run.id === runId
                 ? { ...run, thoughts: appendThought(run.thoughts, packet, 'reasoning') } : run))

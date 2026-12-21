@@ -61,13 +61,24 @@ export const formatClock = (value: string, locale = i18n.language): string =>
     minute: '2-digit',
   })
 
+// Sorting is presentation-only. Keep server order and createdAt for history
+// cursors, unread counts and receipts.
+export const transcriptTime = (message: ThreadMessageRecord): string => {
+  const started = message.role === 'assistant' && message.metadata?.replyStartedAt
+  return typeof started === 'string' && Number.isFinite(Date.parse(started)) ? started : message.createdAt
+}
+
 export const buildFeedItems = (messages: ThreadMessageRecord[], locale = i18n.language): FeedItem[] => {
   const items: FeedItem[] = []
   let previousDateKey: string | null = null
 
-  for (const message of messages) {
-    const dateKey = formatDayKey(message.createdAt)
-    const dateLabel = formatDayLabel(message.createdAt, locale)
+  const rows = messages.some((message) => message.metadata?.replyStartedAt)
+    ? [...messages].sort((a, b) => Date.parse(transcriptTime(a)) - Date.parse(transcriptTime(b)))
+    : messages
+  for (const message of rows) {
+    const time = transcriptTime(message)
+    const dateKey = formatDayKey(time)
+    const dateLabel = formatDayLabel(time, locale)
     if (dateKey !== previousDateKey) {
       items.push({ kind: 'date', key: dateKey, label: dateLabel })
       previousDateKey = dateKey

@@ -253,7 +253,13 @@ struct ChatConversation: View {
     }
     return actions
   }
-  var liveRuns: [ChatLiveRun] { live.runs.filter { $0.root == (root ?? "") } }
+  var liveRuns: [ChatLiveRun] {
+    live.runs.filter { run in
+      run.root == (root ?? "") && !rows.contains {
+        !$0.replyStartedAt.isEmpty && $0["metadata"]["postedByRunId"].text == run.id
+      }
+    }
+  }
   func stop(_ run: ChatLiveRun) {
     live.markStopping(run.id, true)
     work {

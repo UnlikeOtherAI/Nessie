@@ -177,7 +177,7 @@
     "title": "Changer de cap pendant son travail",
     "steps": [
       "Écrivez dans la conversation pendant que l’agent travaille encore. La zone de saisie indique <strong>il lira ceci à sa prochaine étape</strong>.",
-      "Envoyez le message. L’agent prend en compte votre message avant son étape suivante et s’ajuste, sans recommencer.",
+      "Envoyez le message. L’agent prend en compte votre message avant son étape suivante et s’ajuste, sans recommencer. La réponse reste en place et vos nouveaux messages apparaissent en dessous. Si vous répondez à un ancien message dans un fil, l’agent tient aussi compte de ce message.",
       "Pour ne dire quelque chose qu’à l’agent, écrivez plutôt dans son détail du raisonnement. Ce message est <strong>conservé dans son détail du raisonnement</strong> au lieu d’être publié dans la conversation, et vous voyez à quel moment l’agent l’a lu."
     ],
     "notes": [

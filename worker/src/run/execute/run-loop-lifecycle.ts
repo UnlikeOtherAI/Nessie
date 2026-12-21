@@ -1,3 +1,4 @@
+import { publishReplyDelta } from './reply-stream.js'
 import { hasInvestigation, investigationReceipts } from './investigation-receipts.js'
 import { goalWorkSettled } from './goal-loop-disposition.js'
 import type { InvocationRecord } from '@nessie/runtime'
@@ -252,10 +253,7 @@ export const createRunLoopLifecycle = (
         if (hasInvestigation(context) || runReplyIsRestricted(context)) {
           return
         }
-        await deps.realtimeTransport.publishSse(context.run.threadId, 'stream.delta', {
-          content: delta,
-          runId: parseRunId(context.run.id),
-        })
+        await publishReplyDelta(deps, context, delta)
       },
       onBudgetExhausted: async (reason) => {
         console.warn(`[worker] Agentic loop budget exhausted: ${reason} for run ${context.run.id}`)

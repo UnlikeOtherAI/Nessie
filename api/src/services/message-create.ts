@@ -1,7 +1,7 @@
 import { reconcileParkedCardBestEffort } from '@nessie/worker/parked-card'
 import { resolveHumanMessageMentions } from './message-human-mentions.js'
-import type { Prisma } from '@prisma/client'
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { readMessageDestination } from './message-send-destination.js'
 import {
   applyReplyBookkeeping,
   createMentionUserAlerts,
@@ -26,7 +26,6 @@ import {
   assertCommsActivityPost, canAdminPostInChannel, ChannelPostForbiddenError, prepareChannelMessageInsert,
 } from './channel-posting-policy.js'
 import {
-  announcementAudienceProjectSelect,
   prepareAnnouncementAudience,
   persistAnnouncementAudience,
 } from './announcement-audience.js'
@@ -91,50 +90,7 @@ export const createThreadMessage = async (
     if (replay) return replay
   }
 
-  const thread = await prisma.thread.findUnique({
-    where: { id: input.threadId },
-    select: {
-      channel: {
-        select: {
-          agentBindings: {
-            include: {
-              agent: {
-                select: {
-                  agentKind: true,
-                  id: true,
-                  name: true,
-                  role: true,
-                  systemPrompt: true,
-                },
-              },
-            },
-            orderBy: { createdAt: 'asc' },
-          },
-          members: {
-            select: {
-              user: { select: { id: true, displayName: true } },
-            },
-          },
-          id: true,
-          organizationId: true,
-          teamId: true,
-          organization: { select: { externalOrgId: true } },
-          team: { select: { externalTeamId: true, organizationWide: true } },
-          project: announcementAudienceProjectSelect,
-          adminOnlyPosting: true,
-          mandatoryAnnouncements: true,
-          systemChannelType: true,
-          type: true,
-          visibility: true,
-        },
-      },
-      // The conversation this send may name: `agentId` says whether the thread
-      // is a conversation with an agent at all, `title` whether it still
-      // carries the placeholder one.
-      agentId: true,
-      title: true,
-    },
-  })
+  const thread = await readMessageDestination(prisma, input.threadId)
 
   if (existingMessage) {
     return replayMessageWithPendingAgentInvites(prisma, {
@@ -366,7 +322,8 @@ export const createThreadMessage = async (
         mentionUserIds: mentions.userIds,
       }, `push:${created.id}`)
       await enqueueNessieSupportRelayInTransaction(tx, thread.channel.systemChannelType, { messageId: created.id })
-      await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
+      await enqueueMessageAgentWake(tx, { input, message: created, channel: thread.channel,
+        channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id,
         selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
       return {
@@ -476,7 +433,8 @@ export const createThreadMessage = async (
       })
       const answered = await answerWaitingCardInChat(tx, candidate, created.id, input.userId)
       await enqueueNessieSupportRelayInTransaction(tx, thread.channel.systemChannelType, { messageId: created.id })
-      await enqueueMessageAgentWake(tx, { input, message: created, channelAgents: resolvedChannelAgents,
+      await enqueueMessageAgentWake(tx, { input, message: created, channel: thread.channel,
+        channelAgents: resolvedChannelAgents,
         agentMentions, channelId: thread.channel.id, answeredCard: Boolean(answered),
         selectedMentionUserIds: input.channelMentionUserIds?.length ? mentions.userIds : undefined })
       return {
