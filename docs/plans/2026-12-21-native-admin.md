@@ -32,6 +32,10 @@ in the Admin menu keep their existing native Clients routes. Check those entries
   missing threads, permission changes, withheld and deleted replies, supervised file paths and memories.
   No normal channel endpoint or page assistant is available from this reader.
 
+* Checklists use the same channel and edit rules as the web detail. Check changes to steps, reordering,
+  conflict recovery, creating a private list from a template, and cancellations with another user watching.
+  A private list must never run in a group or team channel, or in a direct message with another person.
+
 ## Action checklist
 
 | Area | Actions and states to verify |
@@ -56,8 +60,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/site-agents/new` | `NewSiteAgentPage` | Native |
 | `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | Native |
 | `/admin/agents/new` | `NewAgentPage` | Hosted |
-| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | Hosted |
-| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | Hosted |
+| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | Native |
+| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | Native |
 | `/admin/agents/:agentId/publish` | `AgentPublishPage` | Hosted |
 | `/admin/agents/:agentId` | `AgentDetailPage` | Hosted |
 | `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Native |

@@ -113,7 +113,10 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
 
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
-export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInWeb, onAndroidPage }: {
+export function NativePhoneChat({
+  path, close, logout, onConfirm, openAccountInWeb, onAndroidPage, onAdminFallback,
+}: {
+  onAdminFallback?: (key: string) => void
   onAndroidPage?: (key: string | null) => void
   path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
 }) {
@@ -210,6 +213,11 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       clearTimeout(watchdog)
       onAndroidPage?.(null)
       post({ owner, retire: true })
+    }
+    const fallback = () => {
+      if (!isCurrentOwner()) return
+      if (admin) onAdminFallback?.(routeKey)
+      retire()
     }
     const act = (e: Event) => {
       const { open, close, logout, onConfirm, refreshAccessToken, listSignedInAccounts, switchAccount,
@@ -318,7 +326,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       if (info.id === 'renew' && sessionMode === 'renewable') {
         void refreshAccessToken().catch(() => {
           if (!isCurrentOwner()) return
-          if (onAndroidPage) retire()
+          if (onAndroidPage) fallback()
           else post({ owner, routeKey, retire: true, denied: true })
         })
       }
@@ -342,7 +350,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       // The timer is for the first frame only. Session restoration may itself
       // take several seconds, and credential refresh must not rearm the timer.
       if (onAndroidPage && watchdog === undefined && isCurrentOwner()) {
-        watchdog = setTimeout(retire, ANDROID_PAGE_HANDOFF_MS)
+        watchdog = setTimeout(fallback, ANDROID_PAGE_HANDOFF_MS)
       }
       if (isCurrentOwner()) post({ owner, path, routeKey, generation: scope.generation, token: credential,
         // The slot names an existing HttpOnly cookie. Imported sessions may never refresh it.
@@ -378,7 +386,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   }, [
     path, cleanPath, routeKey, isRoute, signedIn, userId, teamId, organizationId,
     sessionMode, readCurrentAccountSlot, home, scope, browserClientId, highlightMessageId, onAndroidPage, sheetFor,
-    admin,
+    admin, onAdminFallback,
   ])
   useEffect(() => {
     if (token) sendToken.current?.(token)

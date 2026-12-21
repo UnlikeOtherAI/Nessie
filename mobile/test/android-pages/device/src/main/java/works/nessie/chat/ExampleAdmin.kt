@@ -15,8 +15,25 @@ internal class ExampleAdmin {
     private var quiet = false
     private var starts = 1797854400000L
     private var revision = 1
+    private var checklist = "Proofread"
+    private var instructions = "Check punctuation."
 
     fun screen(path: String): JSONObject {
+        if (path.contains("/todo-templates/")) {
+            val items = org.json.JSONArray().put(cardJson("kind" to "row", "id" to "name", "label" to checklist,
+                "detail" to instructions)).put(cardJson("kind" to "button", "id" to "edit", "label" to "Edit", "run" to 15))
+            val screen = cardJson("title" to "Checklist", "items" to items)
+            if (confirming) {
+                val fields = org.json.JSONArray()
+                    .put(cardJson("id" to "title", "kind" to "field", "label" to "Title", "value" to checklist,
+                        "form" to "checklist", "run" to 17, "limit" to 120))
+                    .put(cardJson("id" to "instructions", "kind" to "area", "label" to "Instructions",
+                        "form" to "checklist", "run" to 17, "value" to instructions))
+                    .put(cardJson("id" to "close", "kind" to "button", "label" to "Done", "run" to 6))
+                screen.put("sheet", cardJson("title" to "Edit checklist", "items" to fields, "close" to 6))
+            }
+            return cardJson("path" to path, "revision" to revision, "screen" to screen)
+        }
         if (path == "/admin/advanced/agent-templates") {
             val screen = JSONObject("""{"title":"Agent templates","items":[
                 {"id":"upload","kind":"button","label":"Upload package","run":15,"primary":true},
@@ -95,6 +112,11 @@ internal class ExampleAdmin {
             "11" -> attempts++
             "15" -> confirming = true
             "16" -> confirming = false
+            "17" -> {
+                val values = JSONObject(command.substringAfter(':'))
+                checklist = values.getString("title")
+                instructions = values.getString("instructions")
+            }
             "13" -> quiet = !quiet
             "14" -> if (quiet) starts = command.substringAfter(':').toLong()
             "6" -> confirming = false

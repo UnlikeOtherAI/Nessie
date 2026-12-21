@@ -5,6 +5,8 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  agentTodo: '/admin/agents/:agentId/todos/:todoId',
+  agentTodoTemplate: '/admin/agents/:agentId/todo-templates/:templateId',
   agentHistory: '/admin/agents/:agentId/communications',
   agentExchange: '/admin/agents/:agentId/communications/:communicationId',
   agentStore: '/admin/agent-store',
@@ -79,6 +81,9 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'agentTodo' || page === 'agentTodoTemplate') {
+    return params.size === 1 && params.get('tab') === 'todos' ? page : undefined
+  }
   if (page === 'supervisedConversations') {
     return params.size === 1 && NATIVE_UUID_RE.test(params.get('conversation') ?? '') ? page : undefined
   }

@@ -53,6 +53,13 @@ internal fun NativeAdminPage(session: PageSession) {
             // A local function reference compares equal across recompositions even when its
             // captured command table changed. Give callbacks the identity of this snapshot.
             val send = remember(session, revision) { AdminCommands(session, revision, active, drafts) }
+            LaunchedEffect(send) {
+                // Reconcile a keystroke sent during a revision change.
+                active.firstOrNull { item ->
+                    item.has("form") && item.has("value") && item.optInt("run") > 0 &&
+                        drafts.containsKey(item.id) && drafts[item.id] != item.text("value")
+                }?.let { send(it.optInt("run")) }
+            }
             screen.rows("items").forEach { item ->
                 key(item.id) { AdminControl(item, drafts, send) }
             }
@@ -87,7 +94,7 @@ private class AdminCommands(
 
     operator fun invoke(command: Int, clock: Date? = null) {
         if (command <= 0) return
-        val form = items.find { it.text("kind") == "submit" && it.optInt("run") == command }?.text("form")
+        val form = items.find { it.has("form") && it.optInt("run") == command }?.text("form")
         val payload = when {
             clock != null -> ":${clock.time}"
             form == null -> ""
@@ -173,6 +180,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             val edit: (String) -> Unit = { next ->
                 if (!item.optBoolean("disabled") && next.length <= item.optInt("limit", Int.MAX_VALUE)) {
                     drafts[item.id] = next
+                    send(item.optInt("run"))
                 }
             }
             NessieFormField(label, isRequired = item.optBoolean("required"), help = detail, error = error) {

@@ -322,3 +322,39 @@ test('instant preferences accept only current, enabled switches and valid times'
   page.perform(clock + ':70000')
   assert.deepEqual(actions, ['quiet', 60000])
 })
+
+test('agent checklists require an agent and an item, with only the to-dos tab', () => {
+  const id = '10101010-1111-4000-8000-010101010101'
+  const agent = '/admin/agents/' + id
+  for (const [section, page] of [['todos', 'agentTodo'], ['todo-templates', 'agentTodoTemplate']]) {
+    const path = agent + '/' + section + '/'
+    assert.equal(nativeAdminPage(path + id + '?tab=todos'), page)
+    for (const tail of ['abc', id + '?team=x', id + '?tab=todos&tab=todos', id + '?tab=usage']) {
+      assert.equal(nativeAdminPage(path + tail), undefined)
+    }
+  }
+})
+
+test('only the visible autosaving form receives complete, valid draft changes', () => {
+  const bridge = new AdminPresentation('/admin/agents')
+  let wire = ''
+  const calls: string[] = []
+  bridge.connect(snapshot => { wire = snapshot })
+  bridge.publish({ title: 'Edit', items: [
+    { id: 'name', form: 'edit', kind: 'field', value: '', limit: 8, label: 'Name',
+      run: values => calls.push(String(values.name)) },
+    { id: 'note', form: 'edit', kind: 'area', value: '', label: 'Note' },
+    { id: 'off', form: 'edit', kind: 'field', disabled: true, value: 'fixed', label: 'Off', run: () => calls.push('bad') },
+  ] })
+  const { revision, screen } = JSON.parse(wire)
+  assert.equal(screen.items[2].run, undefined)
+  const action = revision + ':' + screen.items[0].run + ':'
+  const good = { name: 'Review', note: 'Check this.', off: 'fixed' }
+  for (const bad of [{ name: 'Review' }, { ...good, other: 'x' }, { ...good, off: '' }, { ...good, name: '123456789' }]) {
+    bridge.perform(action + JSON.stringify(bad))
+  }
+  bridge.perform(action + JSON.stringify(good))
+  bridge.publish({ title: 'Done', items: [] })
+  bridge.perform(action + JSON.stringify(good))
+  assert.deepEqual(calls, ['Review'])
+})

@@ -6,6 +6,8 @@ type Field = {
   kind: 'field' | 'area' | 'toggle' | 'time' | 'dateTime'
   label: string; form: string; value: string; detail?: string; required?: boolean; error?: string
   placeholder?: string; limit?: number; disabled?: boolean
+  /** Opt in to validated draft updates for settings that save as they change. */
+  run?: (values: FormValues) => void
 }
 type Submission = { kind: 'submit'; label: string; form: string; run: (values: FormValues) => void
   primary?: boolean; danger?: boolean; disabled?: boolean }
@@ -40,7 +42,7 @@ function isField(item: AdminItem): item is Field & { id: string } {
 }
 
 // Only the declared fields on the visible form may be submitted, including unchanged values.
-function submitForm(items: AdminItem[], item: Submission, payload?: string) {
+function submitForm(items: AdminItem[], item: Submission | Field, payload?: string) {
   if (!payload) return
   const fields = items.filter(isField).filter(field => field.form === item.form)
   let input: unknown
@@ -57,7 +59,7 @@ function submitForm(items: AdminItem[], item: Submission, payload?: string) {
       || (field.disabled && value !== field.value)) return
     values[field.id] = value
   }
-  item.run(values)
+  item.run?.(values)
 }
 
 export class AdminPresentation implements AdminPublisher {
@@ -93,6 +95,8 @@ export class AdminPresentation implements AdminPublisher {
         const milliseconds = Number(payload)
         if (Number.isFinite(new Date(milliseconds).getTime())) item.run(milliseconds)
       }) }
+      if (isField(item) && item.run) return { ...item,
+        run: item.disabled ? undefined : actions.push(payload => submitForm(items, item, payload)) }
       if (item.kind === 'submit') return { ...item, run: actions.push(payload => submitForm(items, item, payload)) }
       return item
     })

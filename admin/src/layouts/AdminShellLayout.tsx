@@ -3,6 +3,7 @@ import {
 } from '../lib/native-shell'
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
 import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
+import { RouteLoading } from '../components/shared/RouteLoading'
 import { useBillingAccess } from '../facades/billing/access'
 import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
@@ -152,10 +153,13 @@ const AuthenticatedAdminShellLayout = () => {
   const padStack = useNativePadStack() && !phoneLayout;
   const splitStack = useNativeSplitStack() && !phoneLayout;
   const [paintedAndroidRoute, setPaintedAndroidRoute] = useState<string | null>(null);
+  const [adminFallback, setAdminFallback] = useState<string | null>(null);
+  useEffect(() => { if (adminFallback && adminFallback !== location.key) setAdminFallback(null) },
+    [adminFallback, location.key]);
   const androidPage = isAndroidNativePage(shell.pathname + location.search);
   const nativeChatRoute = androidPage
     || ((phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search));
-  const showNativeChat = !billingAccess.held && nativeChatRoute
+  const showNativeChat = !billingAccess.held && nativeChatRoute && adminFallback !== location.key
     && (!shell.pathname.startsWith('/admin/') || sectionFeatures.enabled('admin'))
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
@@ -194,8 +198,7 @@ const AuthenticatedAdminShellLayout = () => {
   }, [closeMobileDrawer, phoneRootUsesListAsPage]);
 
   const isComposeRoute = shell.pathname === '/channels/new';
-  // The web tab bar is only for mobile *web*; the native app draws its own
-  // native glass tab bar around the WebView.
+  // The native app draws its own tab bar.
   const showWebTabBar = mobileLayout && !nativeShell && !isComposeRoute;
   const showNativePhoneTabBar = nativePhoneApp && !isComposeRoute;
   // Whenever a bottom tab bar is present — the web tab bar on mobile web, or the
@@ -206,10 +209,11 @@ const AuthenticatedAdminShellLayout = () => {
     || tabletToolbar || (nativeShell && !tabletSidebar && (nativePhoneApp || nativeIPadApp));
 
   // Capture the matched route as a concrete element. The phone transition
-  // keeps that element mounted while it leaves; retaining a live <Outlet>
-  // would resolve both layers against the new route and duplicate the incoming
-  // page instead of preserving the outgoing one.
-  const outlet = useOutlet();
+  // keeps that element mounted while it leaves. Do not start a second set of Admin queries
+  // behind the native presenter. The watchdog enables the hosted route on a failed handoff.
+  const routeElement = useOutlet();
+  const outlet = androidPage && showNativeChat && shell.pathname.startsWith('/admin/')
+    ? <RouteLoading variant="detail" /> : routeElement;
   // The shell's actions, the mobile drawer's open callback, and the header
   // shared bars and control slots reach every page — routed or seeded — as one
   // memoised context value (07-F10: three single-purpose contexts collapsed
@@ -302,8 +306,7 @@ const AuthenticatedAdminShellLayout = () => {
   // On `split` the pinned list column is the section's root, and the detail
   // column is its own navigation stack: a detail → nested push slides inside
   // this column with the detail retained beneath, exactly as on a phone.
-  // Android tablets use the wide web layout without an iOS split stack. Retire only
-  // the covered detail once its owner paints. The sidebar still supplies live actions.
+  // Android keeps the sidebar live after its native detail paints.
   const showWebDetail = androidPage && showNativeChat
     ? paintedAndroidRoute !== location.key
     : !splitStack || keepWebStack || (!showNativeChat && !(nativePadChannelsHome && shell.pathname === '/channels'));
@@ -403,6 +406,7 @@ const AuthenticatedAdminShellLayout = () => {
                 {nativeShell && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
                 {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect}
+                  onAdminFallback={setAdminFallback}
                   onAndroidPage={androidPage ? setPaintedAndroidRoute : undefined} /> : null}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}

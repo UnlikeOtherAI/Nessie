@@ -16,7 +16,8 @@ const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS
 // desktop navigation fixtures or their generated workspace dependencies.
 const { createProjectShortcutFixtures, ids } = projectShortcuts
   ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : {}
-const fixtures = process.env.ADMIN_NATIVE_FIXTURE === '1'
+const adminFixture = process.env.ADMIN_NATIVE_FIXTURE === '1'
+const fixtures = adminFixture
   ? (await import('../../../admin/e2e/navigation/native-admin-fixtures.mjs')).createNativeAdminFixtures()
   : dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
   : clients ? createNativeClientsFixture() : projectIcons ? await (await import('../../../admin/e2e/appearance/project-icons-fixture.mjs')).createProjectIconsFixture()
@@ -59,11 +60,14 @@ const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-
   + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
   + (androidChannels ? 'for(const kind of ["menu-command","menu-presented"])window.addEventListener("nessie:"+kind,'
     + 'e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({chat:{kind,revision:e.detail?.revision}})}));' : '')
+  + (adminFixture ? 'window.addEventListener("nessie:native-chat-navigation",event=>{'
+    + 'if(["ready","back","admin"].includes(event.detail?.id))fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
+    + 'chat:{action:event.detail.id}})})});' : '')
   + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
-  + (androidChannels ? 'if(m.type==="nessie:menu-column")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
+  + (adminFixture || androidChannels ? 'if(m.type==="nessie:menu-column")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
     + 'chat:{kind:"column",key:m.routeKey,revision:m.revision,bounds:m.bounds,rows:m.model?.entries?.length,retire:!!m.retire}})});'
     + 'if(m.type==="nessie:chat-preview")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
-    + 'chat:{kind:m.destination?.kind,key:m.destination?.key??m.routeKey,path:m.destination?.address??m.path,grant:!!m.token,retire:!!m.retire,denied:!!m.denied}})});' : '')
+    + 'chat:{kind:m.destination?.kind,key:m.destination?.key??m.routeKey,path:m.destination?.address??m.path,grant:!!m.token,admin:!!m.adminScreen,retire:!!m.retire,denied:!!m.denied}})});' : '')
   + (clients ? 'if(m.type==="nessie:chat-preview"&&m.token&&m.path)fetch("/__clients-grant",{method:"POST",'
     + 'body:JSON.stringify({path:m.path,owner:m.owner,routeKey:m.routeKey,generation:m.generation,userId:m.userId,'
     + 'teamId:m.teamId,organizationId:m.organizationId,apiOrigin:m.apiOrigin,'
@@ -109,7 +113,7 @@ const server = createServer(async (incoming, response) => {
         const chunks = []
         for await (const chunk of incoming) chunks.push(chunk)
         const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-        if (androidChannels && value.chat) {
+        if ((adminFixture || androidChannels) && value.chat) {
           chatEvents.push(value.chat)
           if (chatEvents.length > 40) chatEvents.shift()
         }
@@ -118,7 +122,7 @@ const server = createServer(async (incoming, response) => {
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(adminFixture ? { chatEvents } : {}), ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
       return
     }
     if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
@@ -271,5 +275,5 @@ const server = createServer(async (incoming, response) => {
     response.end('Native tablet fixture failed')
   }
 })
-const host = clients || dev || process.env.ADMIN_NATIVE_FIXTURE === '1' ? '127.0.0.1' : '0.0.0.0'
+const host = clients || dev || adminFixture ? '127.0.0.1' : '0.0.0.0'
 server.listen(port, host, () => console.log(`Native tablet fixture: http://${host}:${server.address().port}`))

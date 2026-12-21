@@ -24,7 +24,7 @@ struct NativeAdminPage: View {
       action("admin", key + ":" + String(Int64((clock.timeIntervalSince1970 * 1_000).rounded())))
       return
     }
-    guard let form = items.first(where: { $0.kind == .submit && $0.run == command })?.form else {
+    guard let form = items.first(where: { $0.run == command && $0.form != nil })?.form else {
       action("admin", key)
       return
     }
@@ -60,6 +60,16 @@ struct NativeAdminPage: View {
         }.interactiveDismissDisabled(uploading)
       }
     }
+    .onChange(of: api.adminScreen?.revision) { _, _ in
+      guard let snapshot = api.adminScreen else { return }
+      let fields = snapshot.screen.sheet?.items ?? snapshot.screen.items
+      // Reconcile a keystroke sent while the previous revision was being replaced.
+      if let changed = fields.first(where: {
+        $0.form != nil && $0.run != nil && $0.value != nil && drafts[$0.id] != nil && drafts[$0.id] != $0.value
+      }) {
+        send(changed.run, in: snapshot)
+      }
+    }
     .onChange(of: sheet != nil) { _, _ in
       let keep = Set(api.adminScreen?.screen.items.map(\.id) ?? [])
       drafts = drafts.filter { keep.contains($0.key) }
@@ -70,7 +80,9 @@ struct NativeAdminPage: View {
     .accessibilityIdentifier("nessie.native.admin")
   }
 
-  @ViewBuilder private func formField(_ item: AdminSnapshot.Item, label: String) -> some View {
+  @ViewBuilder private func formField(
+    _ item: AdminSnapshot.Item, label: String, in snapshot: AdminSnapshot
+  ) -> some View {
     if item.kind == .time || item.kind == .dateTime {
       NessieDateField(
         label,
@@ -86,7 +98,11 @@ struct NativeAdminPage: View {
     } else {
       let value = Binding<String>(
         get: { drafts[item.id] ?? item.value ?? "" },
-        set: { text in if text.utf16.count <= (item.limit ?? .max) { drafts[item.id] = text } })
+        set: { text in
+          guard item.disabled != true, text.utf16.count <= (item.limit ?? .max) else { return }
+          drafts[item.id] = text
+          send(item.run, in: snapshot)
+        })
       if item.kind == .toggle {
         NessieSwitchRow(label, detail: item.detail, isOn: Binding(
           get: { value.wrappedValue == "true" }, set: { value.wrappedValue = String($0) }))
@@ -142,7 +158,7 @@ struct NativeAdminPage: View {
     case .row:
       AdminListRow(api: api, item: item, label: label, options: options, send: send)
     case .time, .dateTime, .field, .area, .toggle:
-      formField(item, label: label)
+      formField(item, label: label, in: snapshot)
     case .message:
       NessieMessageRow(
         author: label, time: item.meta ?? "", avatar: NessieAvatar(name: label, icon: .bot, shape: .tile),

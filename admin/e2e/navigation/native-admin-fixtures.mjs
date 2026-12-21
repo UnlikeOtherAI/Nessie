@@ -1,3 +1,4 @@
+import { createTodoFixtures } from './native-todo-fixtures.mjs'
 import { createTabletNavigationFixtures } from './tablet-sidebar-fixtures.mjs'
 
 // Shared with the installed shell fixture. The first export fails and the second
@@ -43,10 +44,15 @@ export function createNativeAdminFixtures() {
   const changes = []
   let identity
   const stats = { exports: 0, deletes: 0 }
+  const todos = createTodoFixtures({ agent, id, date, user })
   const path = '/api/v1/agents/' + agent.id
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
+    if (todos.active) {
+      const handled = todos.respond(request, result)
+      if (handled) return handled
+    }
     if (pathname === '/api/auth/me' && access.operator) {
       return base.respond({ fulfill(options) {
         const result = options.json ?? JSON.parse(options.body)
@@ -196,5 +202,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
+  return { agent, body, stats, todos, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
 }

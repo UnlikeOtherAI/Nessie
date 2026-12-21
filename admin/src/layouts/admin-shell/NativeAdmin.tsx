@@ -10,6 +10,7 @@ import { AdminContent } from '../../components/features/native-admin/AdminConten
 import type { AdminItem, AdminPublisher } from '../../lib/native-admin-presentation'
 
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
+const TodoDetail = lazy(() => import('../../components/features/native-admin/TodoDetail'))
 const AgentHistory = lazy(() => import('../../components/features/native-admin/AgentHistory'))
 const AgentExchange = lazy(() => import('../../components/features/native-admin/AgentExchange'))
 const SiteAgents = lazy(() => import('../../components/features/native-admin/SiteAgents'))
@@ -66,6 +67,7 @@ const pages = {
   templates: Templates, template: Template, newTemplateMember: TemplateMember, templateMember: TemplateMember,
   safeguarding: Safeguarding, safeguardingCase: Safeguarding,
   computerSessions: ComputerSessions, computerSession: ComputerSession,
+  agentTodo: TodoDetail, agentTodoTemplate: TodoDetail,
   agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
   siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,

@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkTodos } from './todos.mjs'
 import { checkTemplates } from './templates.mjs'
 import { createNativeAdminFixtures } from '../navigation/native-admin-fixtures.mjs'
 
@@ -13,7 +14,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -28,7 +29,10 @@ function installBridge({ platform, formFactor }) {
       if (message.token && message.path?.startsWith('/admin/')) probe.owner = message.owner
       if (message.adminScreen && message.owner === probe.owner) {
         Object.assign(probe, JSON.parse(message.adminScreen))
-        queueMicrotask(() => probe.act(message.owner, 'ready', ''))
+        // Delay the Android first frame to catch any duplicate hosted controller underneath it.
+        if (platform !== 'android' || !location.pathname.endsWith('/conversations')) {
+          queueMicrotask(() => probe.act(message.owner, 'ready', ''))
+        }
       }
     } else if (message.type === 'nessie:file-export' && message.action !== 'cancel') {
       if (message.action === 'begin') {
@@ -207,13 +211,17 @@ async function check(browser, platform, formFactor, width) {
     assert.equal(fixtures.changes.at(-1).pushQuietHours.end, '07:00')
     const supervisor = fixtures.supervision
     const conversations = ADMIN_URL + '/admin/people/' + supervisor.member + '/conversations?conversation='
+    const painted = () => page.evaluate(() => window.probe.act(window.probe.owner, 'ready', ''))
     supervisor.admin = false
     await page.goto(conversations + supervisor.thread)
     await visible('denied')
+    await painted()
     assert.deepEqual(supervisor.reads, [])
     supervisor.admin = true
     await page.goto(conversations + supervisor.hidden)
     await visible('thread-0')
+    assert.equal(await page.getByTestId('supervised-conversations-page').count(), 0)
+    await painted()
     assert.deepEqual(supervisor.reads, ['/conversations'])
     assert.equal(await page.evaluate(() => !!window.probe.screen.sheet), false)
     await tap('memories')
@@ -221,6 +229,7 @@ async function check(browser, platform, formFactor, width) {
     await notice('service')
     await page.goto(conversations + supervisor.thread)
     await notice('message-0-file-0')
+    await painted()
     const projected = await page.evaluate(() => JSON.stringify(window.probe.screen))
     assert.ok(projected.includes('An example proof.'))
     assert.ok(!projected.includes('SENTINEL'))
@@ -230,8 +239,10 @@ async function check(browser, platform, formFactor, width) {
     assert.equal(supervisor.fileReads.length, 1)
     assert.deepEqual(supervisor.reads.filter(part => part.endsWith('/attachments')),
       ['/conversations/' + supervisor.thread + '/messages/' + supervisor.message + '/attachments'])
+    fixtures.todos.active = true
+    await checkTodos({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
