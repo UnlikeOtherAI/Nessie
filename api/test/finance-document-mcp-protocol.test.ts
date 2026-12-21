@@ -58,7 +58,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
       `${answer.stage}: ${answer.value.code ?? 'unknown refusal'} ${JSON.stringify(answer.diagnostics)}`)
     return answer.value
   }
-  const recover = (key: string, action: string) => ok(run('operation_get', { ledgerId: f.ledgerId, key, action }))
+  const recover = (key: string, action: string) => ok(run('operation_get', { mode: 'native', ledgerId: f.ledgerId, key, action }))
   const decide = (action: string, proposalId: string, input: Record<string, unknown>, expect = 200) =>
     trace('signed decision ' + action, async () => {
       const answer = await f.person('POST', `/api/v1/finance/proposals/${proposalId}/decision`, input)

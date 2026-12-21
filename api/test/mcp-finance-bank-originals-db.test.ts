@@ -185,14 +185,21 @@ dbTest('signed bank originals preserve published storage and charge only a commi
   const setGroup = (entryIds: string[], expectedEntryIds: string[], key = randomUUID()) =>
     run('write', 'cash_save', { key, command: { action: 'matchGroup', lineId: line.id,
       entryIds, expectedEntryIds } })
+  // Every group change waits for the person; a retry with the same key returns the same proposal.
+  const approveGroup = async (entryIds: string[], expectedEntryIds: string[]) => {
+    const key = randomUUID()
+    const opened = await setGroup(entryIds, expectedEntryIds, key)
+    const pending = z.object({ proposal: FinanceCashBankMatchProposalSchema }).parse(opened.data).proposal
+    assert.equal(pending.status, 'pending')
+    assert.deepEqual(await setGroup(entryIds, expectedEntryIds, key), opened)
+    const decided = await decide(pending.id, pending.intentHash)
+    assert.equal(decided.status, 200, JSON.stringify(decided.body))
+  }
   const ids = [principal, fee.id]
-  const clearKey = randomUUID()
-  const cleared = await setGroup([], ids, clearKey)
-  assert.deepEqual(FinanceCashResultSchema.parse(cleared.data), { key: clearKey, resultId: line.id })
-  assert.deepEqual(await setGroup([], ids, clearKey), cleared)
+  await approveGroup([], ids)
   assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 0)
   assert.equal((await setGroup(ids, ids)).error, true)
-  assert.equal((await setGroup(ids, [])).error, false)
+  await approveGroup(ids, [])
   assert.equal(await prisma.financeCashEntry.count({ where: { matchedLineId: line.id } }), 2)
   assert.deepEqual(await cashEntries(), beforeLinks)
   await cash({ action: 'statementClose', statementId, expectedRevision: 1 })
