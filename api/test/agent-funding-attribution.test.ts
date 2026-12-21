@@ -70,6 +70,7 @@ test('funding attribution resolves the exact supplier once and maps the current 
 
 test("a built-in presents its shared tier beside the reader's obsolete private grant", async () => {
   const organizationId = randomUUID(), userId = randomUUID(), agentId = randomUUID()
+  const subscriptionId = randomUUID()
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
@@ -79,7 +80,7 @@ test("a built-in presents its shared tier beside the reader's obsolete private g
       organizationId_agentId_scopeUserId: { scopeUserId: string }
     } }) => {
       assert.equal(where.organizationId_agentId_scopeUserId.scopeUserId, userId)
-      return { supplierUserId: userId, subscriptionId: randomUUID(), model: 'kimi-for-coding',
+      return { supplierUserId: userId, subscriptionId, model: 'kimi-for-coding',
         provider: 'subscription/kimi', version: randomUUID() }
     } },
     agent: { findUnique: async () => ({ modelTier: 'high' }) },
