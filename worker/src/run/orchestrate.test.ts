@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { DEFAULT_CHANNEL_DECISION_POLICY, type OrchestrateDecideJobPayload } from '@nessie/schemas'
+import {
+  DEFAULT_CHANNEL_DECISION_POLICY, parseAgentId, parseUserId, type OrchestrateDecideJobPayload,
+} from '@nessie/schemas'
 import { HumanAuthorityDeferredError } from './human-authority.js'
 import { localFixtureAdmission } from './local-human-authority.fixture.js'
 
@@ -408,5 +410,55 @@ test('a queued local mention cannot read history as another author', async () =>
   payload.actorContext.actor.actorId = OTHER_MEMBER_ID
   Object.assign(deps.prisma.message, { findMany: async () => assert.fail('history read under the wrong author') })
   await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
+  assert.deepEqual(modelCalls, [])
+})
+
+test('a delegated mention retains the sending agent and rechecks the recorded person, parent and room', async () => {
+  const parentId = '00000000-0000-4000-8000-0000000000b0'
+  for (const state of ['valid', 'wrong-agent', 'missing-parent', 'wrong-person', 'revoked-room']) {
+    const { deps, payload: queued, transactions } = decideFixture({ agentId: null, startedByUserId: null })
+    const payload = structuredClone(queued) as OrchestrateDecideJobPayload
+    const source = parseAgentId(researcher.id)
+    payload.actorContext.actor = { actorId: source, actorType: 'agent', roles: ['system'] }
+    payload.actorContext.actionContext.agentId = source
+    payload.actorContext.actionContext.effectiveUserId = parseUserId(STARTER_ID)
+    payload.agentMentions = [{ type: 'agent', agentId: parseAgentId(reporter.id) }]
+    let reads = 0
+    Object.assign(deps.prisma, { run: { findFirst: async ({ where }: { where: { id: string; agentId: string } }) => {
+      assert.equal(where.id, parentId)
+      assert.equal(where.agentId, source)
+      return state === 'missing-parent' ? null : { id: parentId }
+    } } })
+    Object.assign(deps.prisma.message, {
+      findUnique: async () => ({
+        id: MESSAGE_ID, role: 'user', rootMessageId: null, threadId: THREAD_ID,
+        userId: state === 'wrong-person' ? OTHER_MEMBER_ID : STARTER_ID,
+        thread: { agentId: null, startedByUserId: null },
+        metadata: { delegatedFromRunId: parentId, delegatedByAgentId: state === 'wrong-agent' ? reporter.id : source },
+      }),
+      findMany: async () => { reads++; return [] },
+    })
+    if (state === 'revoked-room') Object.assign(deps.prisma.thread, { findFirst: async () => null })
+    if (state === 'valid') {
+      await executeOrchestrateDecideJob(deps, payload)
+      assert.ok(reads > 0)
+      assert.equal(transactions.length, 1)
+      assert.deepEqual(payload.actorContext.actor, { actorId: source, actorType: 'agent', roles: ['system'] })
+    } else {
+      await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
+      assert.equal(reads, 0)
+      assert.equal(transactions.length, 0)
+    }
+  }
+})
+
+test('a removed policy trigger finishes without reading history or retrying a deleted message', async () => {
+  const { deps, payload, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
+  Object.assign(deps.prisma.channel, { findUnique: async () => ({
+    organizationId: ORGANIZATION_ID, type: 'standard', decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true },
+  }) })
+  Object.assign(deps.prisma.message, { findUnique: async () => null,
+    findMany: async () => assert.fail('history read after trigger deletion') })
+  await executeOrchestrateDecideJob(deps, payload)
   assert.deepEqual(modelCalls, [])
 })

@@ -24,7 +24,7 @@ import {
   readTicketReference,
 } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
-import { dispatchOrchestratorDecisions } from './orchestrate-dispatch.js'
+import { delegatedDecisionReader, dispatchOrchestratorDecisions } from './orchestrate-dispatch.js'
 import { ticketReferenceNeedsWorkKickoff } from './ticket-reference.js'
 import { isDelegatedSystemDmChannelType } from './delegated-identity.js'
 import type { LearnedMemoryService } from './learned-memory.js'
@@ -254,14 +254,13 @@ export const executeOrchestrateDecideJob = async (
 
   // Reply-thread placement (#233): the trigger message's reply-thread root
   // (the message itself when it is a top-level root) scopes both the budget
-  // notice and thread-following below. When the trigger cannot be fetched,
-  // both keep their previous whole-thread behaviour.
+  // notice and thread-following below. A removed trigger has no work left.
   // The thread's own conversation identity rides on this same read rather than
   // a third query: the trigger message already has to be fetched for reply
   // placement, and `Thread.agentId` / `Thread.startedByUserId` are two columns
   // on the row it already joins.
   const triggerMessage = await deps.prisma.message.findUnique({
-    where: { id: messageId },
+    where: { id: messageId, deletedAt: null },
     select: {
       id: true,
       role: true,
@@ -275,22 +274,19 @@ export const executeOrchestrateDecideJob = async (
       thread: { select: { agentId: true, startedByUserId: true } },
     },
   })
-  if ((triggerMessage?.role ?? role) !== 'user') return
+  if (!triggerMessage || triggerMessage.role !== 'user') return
   // A queued send from an older API can lack the steer stamp. The work thread
   // belongs to its trigger even after its work ends.
-  if (triggerMessage
-    && await ticketReferenceNeedsWorkKickoff(deps.prisma, triggerMessage.metadata, triggerMessage.threadId)) return
+  if (await ticketReferenceNeedsWorkKickoff(deps.prisma, triggerMessage.metadata, triggerMessage.threadId)) return
   const parsedPolicy = ChannelDecisionPolicySchema.safeParse(channel.decisionPolicy)
   const policy = parsedPolicy.success ? parsedPolicy.data : DEFAULT_CHANNEL_DECISION_POLICY
   const usePolicy = channel.type === 'standard'
-    && (policy.enabled || triggerMessage?.channelDecision != null)
-  const replyRootContextId = triggerMessage
-    ? triggerMessage.rootMessageId ?? triggerMessage.id
-    : undefined
+    && (policy.enabled || triggerMessage.channelDecision != null)
+  const replyRootContextId = triggerMessage.rootMessageId ?? triggerMessage.id
 
   // A ticket question explicitly addresses the posting agent. Deliver that reply
   // before the room's ordinary engagement, card-answer and policy decisions.
-  if (triggerMessage && readTicketReference(triggerMessage.metadata)) {
+  if (readTicketReference(triggerMessage.metadata)) {
     if (!triggerMessage.rootMessageId || triggerMessage.threadId !== threadId || agentMentions?.length !== 1) return
     const decisions = resolveMentionedAgentDecisions(channelAgents, agentMentions)
     await dispatchOrchestratorDecisions(deps, payload, channel, decisions, null, decideClaimedAt)
@@ -303,17 +299,15 @@ export const executeOrchestrateDecideJob = async (
     systemChannelType: channel.systemChannelType,
     type: channel.type,
   }
-  const topLevelTrigger = triggerMessage ? triggerMessage.rootMessageId === null : false
-  const answeredCard = triggerMessage
-    ? await resolveCardResponseDecisions(deps.prisma, {
-      channelAgents,
-      messageId: triggerMessage.id,
-      role: triggerMessage.role,
-      rootMessageId: triggerMessage.rootMessageId,
-    })
-    : null
+  const topLevelTrigger = triggerMessage.rootMessageId === null
+  const answeredCard = await resolveCardResponseDecisions(deps.prisma, {
+    channelAgents,
+    messageId: triggerMessage.id,
+    role: triggerMessage.role,
+    rootMessageId: triggerMessage.rootMessageId,
+  })
   // A note sent back from the Outbox wakes the agent that prepared those messages, as a card press does.
-  const sentBack = triggerMessage && !answeredCard
+  const sentBack = !answeredCard
     ? await resolveOutboxSendBackDecisions(deps.prisma, {
       channelAgents,
       messageId: triggerMessage.id,
@@ -325,26 +319,31 @@ export const executeOrchestrateDecideJob = async (
   // work done and marked, or a reaction — and whether the message goes back to
   // an earlier one. Null means there is no judgement to act on, and the room
   // answers the way it always has, below.
-  const oneOnOne = triggerMessage !== null && isOneOnOneAgentRoom(room, channelAgents)
-  const authorizeEngagement = async () => {
-    const { organizationId, teamId } = actorContext.tenant
-    const { actorId: userId, actorType } = actorContext.actor
-    if (!teamId || actorType !== 'user' || !triggerMessage || triggerMessage.threadId !== threadId
-      || triggerMessage.userId !== userId || channel.organizationId !== organizationId) {
+  const oneOnOne = isOneOnOneAgentRoom(room, channelAgents)
+  const authorizeEngagement = async (delegatedPost: boolean) => {
+    const { organizationId } = actorContext.tenant
+    const teamId = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    if (!teamId || triggerMessage.threadId !== threadId || channel.organizationId !== organizationId) {
       throw new HumanAuthorityDeferredError('denied')
     }
+    const person = actorContext.actor.actorType === 'user'
+    const userId = person ? actorContext.actor.actorId : delegatedPost
+      ? await delegatedDecisionReader(deps.prisma, actorContext, teamId, triggerMessage.metadata) : null
+    if (!userId || triggerMessage.userId !== userId) throw new HumanAuthorityDeferredError('denied')
     const live = await createWorkerHumanAuthority(deps, actorContext)()
     if (live.status !== 'allowed') throw new HumanAuthorityDeferredError('denied')
+    // The room check refreshes the person's roles. Never install them on an agent.
+    const reader = person ? actorContext : { ...actorContext, actionContext: { ...actorContext.actionContext } }
     await assertChatRoomAccess(deps.prisma, { userId, organizationId, teamId, channelId, threadId },
-      actorContext, live.entitlements)
+      reader, live.entitlements)
   }
   // The queue can outlive room membership. Policy and mention windows
   // require the same author and room check as ordinary engagement.
   if (usePolicy
-    || (!answeredCard && !sentBack && oneOnOne && deps.decisionClient && triggerMessage?.channelDecision == null)) {
-    await authorizeEngagement()
+    || (!answeredCard && !sentBack && oneOnOne && deps.decisionClient && triggerMessage.channelDecision == null)) {
+    await authorizeEngagement(usePolicy)
   }
-  let decisions = answeredCard ?? sentBack ?? (triggerMessage && oneOnOne
+  let decisions = answeredCard ?? sentBack ?? (oneOnOne
     ? await decideOneOnOneTurn(deps, {
       agent: channelAgents[0]!,
       channel,
@@ -356,7 +355,7 @@ export const executeOrchestrateDecideJob = async (
   // A typed answer claimed while it was being judged is owed its card's run
   // whatever judgement won the pin: a concurrent delivery that lost the card
   // claim may have pinned "only react" first.
-  if (judgedOneOnOne && topLevelTrigger && triggerMessage) {
+  if (judgedOneOnOne && topLevelTrigger) {
     decisions = await resolveCardResponseDecisions(deps.prisma, {
       channelAgents,
       messageId: triggerMessage.id,
@@ -377,17 +376,16 @@ export const executeOrchestrateDecideJob = async (
   // so this is consistency between two reads of the same send, not a trust
   // boundary: a mismatch means the branch would be deciding about one thread
   // from another thread's columns, and the model-judged path is the answer.
-  const triggerInConversationThread =
-    triggerMessage !== null && triggerMessage.threadId === threadId
+  const triggerInConversationThread = triggerMessage.threadId === threadId
   decisions ??= resolveConversationDecisions({
     agentMentions,
     channelAgents,
     // A message inside a reply thread is a side discussion; it keeps today's
     // behaviour whatever the containing thread is.
-    isTopLevelTrigger: triggerMessage ? triggerMessage.rootMessageId === null : false,
+    isTopLevelTrigger: topLevelTrigger,
     // The persisted role, not the payload's: the anti-loop bound is about who
     // actually wrote the row.
-    role: triggerMessage?.role ?? role,
+    role: triggerMessage.role,
     thread: triggerInConversationThread ? triggerMessage.thread : null,
   })
   // One person and one agent: every message is that agent's to answer, so a
@@ -407,18 +405,18 @@ export const executeOrchestrateDecideJob = async (
     const structuralDecisions = decisions
       ?? (agentMentions?.length ? resolveMentionedAgentDecisions(channelAgents, agentMentions) : null)
     if (!usePolicy && !structuralDecisions && payload.selectedMentionUserIds?.length) return
-    if (!usePolicy) await authorizeEngagement()
+    if (!usePolicy) await authorizeEngagement(!!structuralDecisions)
     const decisionContext = await loadOrchestrationContext(
-      deps, payload, channel, replyRootContextId, usePolicy, triggerMessage?.createdAt,
+      deps, payload, channel, replyRootContextId, usePolicy, triggerMessage.createdAt,
     )
     try {
       if (usePolicy) {
         const evaluated = await evaluateChannelPolicy(deps, {
           payload, policy, authorizer: channel.decisionPolicyAuthorizer,
-          snapshot: triggerMessage?.channelDecision,
+          snapshot: triggerMessage.channelDecision,
           structuralDecisions, context: decisionContext,
-          restrictedTrigger: (triggerMessage?.basisScopes?.length ?? 0) > 0,
-          ...(triggerMessage ? { triggerCreatedAt: triggerMessage.createdAt } : {}),
+          restrictedTrigger: (triggerMessage.basisScopes?.length ?? 0) > 0,
+          triggerCreatedAt: triggerMessage.createdAt,
         })
         decisions = evaluated.decisions
         policyAuthorizer = evaluated.authorizer

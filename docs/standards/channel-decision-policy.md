@@ -153,6 +153,9 @@ conversation pushes it outside that window; delegated and legacy triggers keep
 their explicit or unknown source authors rather than borrowing a later speaker.
 Queued policy and direct mention decisions verify the original message author
 and current room access before loading history for both local and UOA accounts.
+A delegated agent post in these paths must match its recorded agent, parent
+run, team and effective person. Recheck that person's access without treating
+the post as a live user request. A removed message ends its queued decision.
 Private conversation windows use the same live authority for filtering.
 A missing process-local receipt is prepared from the captured identity.
 Denial or an unavailable identity service defers the decision without using
