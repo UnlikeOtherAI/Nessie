@@ -159,6 +159,8 @@ struct NativeAdminPage: View {
       AdminListRow(api: api, item: item, label: label, options: options, send: send)
     case .time, .dateTime, .field, .area, .toggle:
       formField(item, label: label, in: snapshot)
+    case .mailBody, .mailFile:
+      AdminMailItem(api: api, item: item).nessiePageMargin()
     case .message:
       NessieMessageRow(
         author: label, time: item.meta ?? "", avatar: NessieAvatar(name: label, icon: .bot, shape: .tile),

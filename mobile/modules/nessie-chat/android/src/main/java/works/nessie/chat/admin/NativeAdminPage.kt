@@ -141,6 +141,21 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 }
             }))
         }
+        "mailBody" -> NessiePageMargin {
+            val html = item.text("html")
+            if (html.isEmpty()) PlainMailReading(send.session, item.text("value"), onCompose = null)
+            else MailReading(send.session, html, item.id, blocked = detail != null, onCompose = null)
+        }
+        "mailFile" -> NessiePageMargin {
+            val id = item.text("fileId")
+            if (runCatching { java.util.UUID.fromString(id).toString() }.getOrNull() == id.lowercase()) {
+                val actions = rememberActions()
+                val save = rememberMailFileSaver(send.session, actions)
+                PageAttachment(send.session, actions, label, "/api/attachments/$id", item.text("mime"), save,
+                    sizeBytes = item.optLong("sizeBytes", -1))
+                actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+            }
+        }
         "message" -> {
             val context = LocalContext.current
             val value = item.text("value")

@@ -3,6 +3,7 @@ import type { EmailMessageRecord } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useMemo, type ReactNode } from 'react'
 
+import { deliveryLabel } from './agent-mail-actions'
 import { EmailMessageBody } from './EmailMessageBody'
 import type { MailboxThreadSummary } from './MailboxWorkspace'
 import { EmailMessageAttachments } from './EmailMessageAttachments'
@@ -116,15 +117,4 @@ export const MailMessage = ({ message, last = true, actions, onOpenAttachment = 
       timestamp={message.occurredAt}
     />
   )
-}
-
-const deliveryLabel = (state: NonNullable<EmailMessageRecord['deliveryState']>, t: (key: string) => string): string => {
-  switch (state) {
-    case 'queued': return t('mail.deliveryQueued')
-    case 'sending': return t('mail.deliverySending')
-    case 'bounced': return t('mail.deliveryBounced')
-    case 'complained': return t('mail.deliveryComplained')
-    case 'delivery_unknown': return t('mail.deliveryUnknown')
-    default: return ''
-  }
 }

@@ -19,6 +19,18 @@ internal class ExampleAdmin {
     private var instructions = "Check punctuation."
 
     fun screen(path: String): JSONObject {
+        if (path.endsWith("/mailbox")) {
+            val screen = JSONObject("""{"title":"Studio assistant","items":[
+                {"id":"thread","kind":"row","label":"Sample message","run":15}]}""")
+            if (confirming) screen.put("sheet", JSONObject("""{"title":"Sample message","close":6,"items":[
+                {"id":"from","kind":"row","label":"Alex Example","detail":"alex@example.test"},
+                {"id":"body","kind":"mailBody","html":"<p>Review <b>the proof</b> for tomorrow.</p>",
+                 "detail":"Remote images blocked","label":"Load images","value":""},
+                {"id":"attachment","kind":"mailFile","mime":"application/pdf","sizeBytes":"2048",
+                 "fileId":"526d9dbf-5650-4410-98a9-000000000003","label":"Proof.pdf"},
+                {"id":"back","kind":"button","label":"Done","run":6}]}"""))
+            return cardJson("path" to path, "revision" to revision, "screen" to screen)
+        }
         if (path.contains("/todo-templates/")) {
             val items = org.json.JSONArray().put(cardJson("kind" to "row", "id" to "name", "label" to checklist,
                 "detail" to instructions)).put(cardJson("kind" to "button", "id" to "edit", "label" to "Edit", "run" to 15))

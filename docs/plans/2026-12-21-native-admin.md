@@ -66,7 +66,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/agents/:agentId` | `AgentDetailPage` | Hosted |
 | `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Native |
 | `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | Native |
-| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | Hosted |
+| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | Native |
 | `/admin/agent-store` | `AgentStorePage` | Native |
 | `/admin/agent-store/:slug` | `AgentListingPage` | Native |
 | `/admin/apps` | `AppsPage` | Hosted |

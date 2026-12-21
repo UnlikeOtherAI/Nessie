@@ -358,3 +358,16 @@ test('only the visible autosaving form receives complete, valid draft changes', 
   bridge.perform(action + JSON.stringify(good))
   assert.deepEqual(calls, ['Review'])
 })
+
+test('agent mailbox deep links require one scoped conversation for message selection', () => {
+  const id = '10101010-1111-4000-8000-010101010101'
+  const base = '/admin/agents/' + id + '/mailbox?'
+  const selected = 'conversation=' + id + '&message=' + id
+  for (const query of ['q=mock', 'mailboxFilter=sent&page=2&limit=25', selected, selected + '&mailboxFilter=spam']) {
+    assert.equal(nativeAdminPage(base + query), 'agentMailbox')
+  }
+  for (const query of ['mailboxFilter=screening', 'message=' + id, 'conversation=../other', 'q=a&q=b',
+    selected + '&message=' + id, 'team=' + id, 'organisation=' + id]) {
+    assert.equal(nativeAdminPage(base + query), undefined)
+  }
+})

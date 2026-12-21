@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  agentMailbox: '/admin/agents/:agentId/mailbox',
   agentTodo: '/admin/agents/:agentId/todos/:todoId',
   agentTodoTemplate: '/admin/agents/:agentId/todo-templates/:templateId',
   agentHistory: '/admin/agents/:agentId/communications',
@@ -81,6 +82,17 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'agentMailbox') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1 || !value) return
+      if (key === 'mailboxFilter' && ['inbox', 'sent', 'quarantine', 'spam'].includes(value)) continue
+      if ((key === 'conversation' || key === 'message') && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'q' || key === 'cursor' || key === 'trail' || key === 'direction') continue
+      if ((key === 'limit' || key === 'page') && /^\d{1,9}$/.test(value)) continue
+      return
+    }
+    return params.has('message') && !params.has('conversation') ? undefined : page
+  }
   if (page === 'agentTodo' || page === 'agentTodoTemplate') {
     return params.size === 1 && params.get('tab') === 'todos' ? page : undefined
   }

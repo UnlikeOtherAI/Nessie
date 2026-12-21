@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkMailbox } from './mailbox.mjs'
 import { checkTodos } from './todos.mjs'
 import { checkTemplates } from './templates.mjs'
 import { createNativeAdminFixtures } from '../navigation/native-admin-fixtures.mjs'
@@ -14,7 +15,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -52,6 +53,12 @@ async function check(browser, platform, formFactor, width) {
   const errors = []
   const page = await context.newPage()
   const failedScripts = []
+  const faults = []
+  page.on('console', event => {
+    if (event.type() !== 'error' || event.text().startsWith('Failed to load resource:')) return
+    faults.push(event.text().slice(0, 450))
+    if (faults.length > 4) faults.shift()
+  })
   page.on('requestfailed', request => {
     if (request.resourceType() === 'script' && request.failure()?.errorText !== 'net::ERR_ABORTED') {
       failedScripts.push([new URL(request.url()).pathname, request.failure()?.errorText])
@@ -228,8 +235,9 @@ async function check(browser, platform, formFactor, width) {
     await notice('memory-0')
     await notice('service')
     await page.goto(conversations + supervisor.thread)
-    await notice('message-0-file-0')
+    await notice('readonly')
     await painted()
+    await notice('message-0-file-0')
     const projected = await page.evaluate(() => JSON.stringify(window.probe.screen))
     assert.ok(projected.includes('An example proof.'))
     assert.ok(!projected.includes('SENTINEL'))
@@ -241,10 +249,12 @@ async function check(browser, platform, formFactor, width) {
       ['/conversations/' + supervisor.thread + '/messages/' + supervisor.message + '/attachments'])
     fixtures.todos.active = true
     await checkTodos({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
+    fixtures.todos.active = false
+    await checkMailbox({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders')
   } catch (error) {
-    console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3),
+    console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults,
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
         scripts: performance.getEntriesByType('resource').length, ready: document.readyState,
         items: window.probe?.screen?.items?.map(item => item.id),

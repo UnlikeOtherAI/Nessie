@@ -20,6 +20,8 @@ export type AdminItem = { id: string } & (
   | { kind: 'switchRow'; label: string; detail?: string; checked: boolean; run?: Command }
   | { kind: 'clock'; label: string; value: string; run: (milliseconds: number) => void }
   | Field | Submission
+  | { kind: 'mailBody'; value: string; html?: string; checked: boolean; label?: string; detail?: string }
+  | { kind: 'mailFile'; fileId: string; mime: string; sizeBytes: string; label: string }
   | { kind: 'message'; label: string; meta: string; value: string; copy: string }
   | { kind: 'code'; label: string; value: string; copy: string; copied: string }
   | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }
