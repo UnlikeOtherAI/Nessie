@@ -164,7 +164,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
     assert.equal(grant.status, 201, JSON.stringify(grant.body))
   }
   const successor = await connect(recoveryPerson.credential.token)
-  const lookup = await run('read', 'cash_operation_get', { key: completed.receipt.key }, successor)
+  const lookup = await run('read', 'operation_get', { mode: 'cash_operation', key: completed.receipt.key }, successor)
   assert.equal(lookup.error, false, JSON.stringify(lookup.data))
   assert.deepEqual(FinanceCashRecoveryResultSchema.parse(lookup.data).effect,
     { action: 'statementImport', target: { kind: 'statement', id: statementId } })
@@ -183,7 +183,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
   })
   const beforeLinks = await cashEntries()
   const setGroup = (entryIds: string[], expectedEntryIds: string[], key = randomUUID()) =>
-    run('write', 'cash_match_group', { key, command: { action: 'matchGroup', lineId: line.id,
+    run('write', 'cash_save', { key, command: { action: 'matchGroup', lineId: line.id,
       entryIds, expectedEntryIds } })
   const ids = [principal, fee.id]
   const clearKey = randomUUID()

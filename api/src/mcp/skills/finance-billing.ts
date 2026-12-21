@@ -15,7 +15,7 @@ export const financeBillingSkill: SectionSkill = {
     'invoice or credit `documentId` ← nessie_finance_document_list',
     'settlement `settlementId` ← nessie_finance_settlement_get',
     'invoice ledger `ledgerId` ← nessie_finance_overview',
-    'business entity `entityId` ← nessie_finance_overview (`entities`)',
+    'business entity `entityId` ← nessie_finance_overview',
   ],
   rules: [
     'Saving a draft does not issue an invoice. Find draft actions here. Discard drafts with the delete runner.',

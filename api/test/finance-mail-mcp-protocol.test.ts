@@ -60,14 +60,14 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     assert.equal(artifact.status, 200, JSON.stringify(artifact.body))
     const pdf = artifact.body?.data as { artifactId: string; sha256: string }
     const selection = { ledgerId: f.ledgerId, documentId, documentKind: 'invoice', artifactId: pdf.artifactId }
-    const review = await ok(run('document_mail_review', { selection }))
+    const review = await ok(run('billing_review', { mode: 'mail', selection }))
     assert.equal(review.blocked, null)
     assert.equal(review.attempt, null)
     const before = mail.captured()
     const command = { key: randomUUID(), selection, message: { senderId: review.senders[0].id,
       sender: mail.sender, recipient: review.recipient, body: 'Synthetic local Finance delivery.',
       subject: review.number, pdfSha256: pdf.sha256 } }
-    const proposed = await run('document_mail_propose', { command }, 'write')
+    const proposed = await run('document_propose', { action: 'document.mail.send', command }, 'write')
     assert.equal(proposed.value.code, 'FINANCE_PERSON_REQUIRED', JSON.stringify(proposed.value))
     const pending = FinanceMailProposalSchema.parse(proposed.value.proposal)
     assert.equal(pending.status, 'pending')
@@ -95,10 +95,10 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     assert.ok(attempt)
     assert.deepEqual([attempt.from, attempt.to, attempt.subject, attempt.body],
       [command.message.sender, command.message.recipient, command.message.subject, command.message.body])
-    const paired = await ok(run('document_mail_review', { selection }))
+    const paired = await ok(run('billing_review', { mode: 'mail', selection }))
     assert.deepEqual(paired.attempt, { state: attempt.state, observedAt: attempt.observedAt })
     const readAttempt = (through = mailboxReader, selected = selection) =>
-      run('document_mail_attempt_get', { selection: selected }, 'read', through)
+      run('billing_review', { mode: 'mail_attempt', selection: selected }, 'read', through)
     const withheld = (outcome: Awaited<ReturnType<typeof run>>, reason: string) => {
       assert.equal(outcome.error, true)
       assert.equal(outcome.value.code, reason)
@@ -133,7 +133,7 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     withheld(await pendingRead, 'FINANCE_NATIVE_LEGAL_SOURCE_UNAVAILABLE')
     assert.deepEqual(await ok(run('proposal_get', { proposalId: pending.id })), retained)
     assert.deepEqual((await decision()).body?.data, retained)
-    assert.deepEqual((await run('document_mail_propose', { command }, 'write')).value.proposal, retained)
+    assert.deepEqual((await run('document_propose', { action: 'document.mail.send', command }, 'write')).value.proposal, retained)
     assert.equal((await run('proposal_cancel', { proposalId: pending.id }, 'write')).error, true)
     assert.equal(mail.captured(), before + 1)
   }
