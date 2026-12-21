@@ -12,9 +12,12 @@ const sectionAlertKinds: Partial<Record<ConfigurableTeamSection, UserAlertKind[]
 
 export async function sectionAlertFilter(
   db: Pick<PrismaClient, 'teamSectionRule' | 'guestSetup'>, reader: { teamId: string; userId: string },
+  presentKinds?: readonly UserAlertKind[],
 ): Promise<Prisma.UserAlertWhereInput> {
+  const sections = Object.entries(sectionAlertKinds)
+  if (presentKinds && !sections.some(([, kinds]) => kinds.some(kind => presentKinds.includes(kind)))) return {}
   const allowed = allowedTeamSections(await readTeamSectionPolicy(db, reader.teamId, reader.userId))
-  const excluded = Object.entries(sectionAlertKinds).flatMap(([section, kinds]) =>
+  const excluded = sections.flatMap(([section, kinds]) =>
     allowed.includes(section as ConfigurableTeamSection) ? [] : kinds)
   return excluded.length ? { kind: { notIn: excluded } } : {}
 }

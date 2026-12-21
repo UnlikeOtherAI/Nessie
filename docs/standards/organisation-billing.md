@@ -195,8 +195,12 @@ Publication is ordered across instances and actor teams by a per-recipient,
 organisation database generation. It never moves notice read state between mode
 revisions. Fresh lightweight manager authority and exact financial scope also
 gate notice reads; retained team notices are never relabelled as current org money.
-The overview verifies current UOA manager authority before reserving a local
-notification generation. Purchase confirmation remains distinct from projection
+The overview resolves the actor and organisation once per request. It checks
+current UOA manager authority before reserving a local notification generation.
+The capability and overview each retain their own endpoint-bound assertion.
+The bell checks manager authority whenever the recipient has a billing notice
+that matches the requested read state. The same set of alert kinds bounds
+the final query. Purchase confirmation remains distinct from projection
 refresh: an HTTP 200 overview with an unavailable credit section cannot establish
 that the confirmed balance refreshed successfully.
 

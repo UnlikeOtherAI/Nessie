@@ -26,10 +26,16 @@ test('overview requires current UOA authority before reserving notification stat
       return Response.json(overview)
     }
     const app = Fastify({ logger: false })
+    const db = prisma()
+    const bindings = { user: 0, team: 0 }
     registerBillingOrganisationRoutes(app, {
-      prisma: { ...prisma(), billingOrganizationAttentionReconciliation: {
-        upsert: async () => { events.push('reserve-generation'); return { generation: 1n } },
-      } },
+      prisma: { ...db,
+        user: { findUnique: () => { bindings.user++; return db.user.findUnique() } },
+        team: { findFirst: () => { bindings.team++; return db.team.findFirst() } },
+        billingOrganizationAttentionReconciliation: {
+          upsert: async () => { events.push('reserve-generation'); return { generation: 1n } },
+        },
+      },
       // This fixture deliberately makes local roles disagree with UOA.
       requireActorContext: () => ({ ...actorContext,
         actor: { ...actorContext.actor, roles: verdict === 'manager' ? ['member'] : ['owner'] },
@@ -42,6 +48,7 @@ test('overview requires current UOA authority before reserving notification stat
       assert.deepEqual(events, ['/billing/v1/organisation/capabilities',
         ...(verdict === 'manager' ? ['reserve-generation', '/billing/v1/organisation/overview'] : []),
       ])
+      assert.deepEqual(bindings, { user: 1, team: 1 })
     } finally { await app.close() }
   }
 })

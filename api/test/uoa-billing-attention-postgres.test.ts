@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { visibleUserAlertWhere } from '@nessie/db'
+import { getAttentionSummary, listUserAlerts } from '../src/services/alerts.js'
 import {
   billingAttentionScopeKey, reconcileUoaBillingAttentionAlerts, reserveUoaBillingAttentionGeneration,
 } from '../src/services/uoa-billing-alerts.js'
@@ -56,9 +57,32 @@ databaseTest('organisation attention orders cross-team API reads, isolates mode 
 
     const seed = await reserveUoaBillingAttentionGeneration(prisma, first)
     const attention = [{ event_key: 'current-warning', kind: 'low_credits' as const }]
+    let checks = 0
+    let manager = true
+    const reader = { ...scope, teamId: secondTeam.id, reader: {
+      currentAuthority: { ...scope, teamId: secondTeam.id, organizationRole: 'admin' },
+      currentTeamIds: [secondTeam.id],
+      loadBillingAuthority: async () => {
+        checks++
+        return { billingManager: manager, billingScopeKey: billingAttentionScopeKey(financialScope) }
+      },
+    } }
+    assert.equal((await getAttentionSummary(prisma, reader)).unreadCount, 0)
+    assert.equal(checks, 0)
     await reconcileUoaBillingAttentionAlerts(prisma, first, attention, seed, financialScope)
+    assert.equal((await getAttentionSummary(prisma, reader)).unreadCount, 1)
+    manager = false
+    assert.equal((await getAttentionSummary(prisma, reader)).unreadCount, 0, 'revocation takes effect immediately')
+    assert.equal((await listUserAlerts(prisma, reader)).data.length, 0)
+    assert.equal(checks, 3, 'each financial read needs fresh authority')
+    manager = true
     const readAt = new Date('2026-11-07T10:00:00.000Z')
     await prisma.userAlert.updateMany({ where: scope, data: { readAt } })
+    assert.equal((await getAttentionSummary(prisma, reader)).unreadCount, 0)
+    assert.equal((await listUserAlerts(prisma, { ...reader, unreadOnly: true })).data.length, 0)
+    assert.equal(checks, 3, 'a read notice cannot affect either unread query')
+    assert.equal((await listUserAlerts(prisma, reader)).data.length, 1)
+    assert.equal(checks, 4, 'the full list still checks read notices')
     const refresh = await reserveUoaBillingAttentionGeneration(other, second)
     await reconcileUoaBillingAttentionAlerts(other, second, attention, refresh, financialScope)
     const rows = await prisma.userAlert.findMany({ where: scope })
@@ -97,6 +121,17 @@ databaseTest('organisation attention orders cross-team API reads, isolates mode 
     const currentRows = await prisma.userAlert.findMany({ where: visible(replacement.id, true, changedMode) })
     assert.equal(currentRows.length, 1)
     assert.equal(currentRows[0]?.readAt, null, 'prior-mode read state cannot suppress a new-mode notice')
+    await prisma.userAlert.updateMany({ where: scope, data: { readAt } })
+    await prisma.userAlert.create({ data: { ...scope, kind: 'billing_funding_request',
+      eventKey: 'funding-' + id, billingTeamId: replacement.id } })
+    const next = { ...scope, teamId: replacement.id, reader: { ...reader.reader,
+      currentTeamIds: [replacement.id],
+      currentAuthority: { ...reader.reader.currentAuthority, teamId: replacement.id },
+    } }
+    assert.equal((await getAttentionSummary(prisma, next)).unreadCount, 1)
+    manager = false
+    assert.equal((await getAttentionSummary(prisma, next)).unreadCount, 0)
+    assert.equal(checks, 6, 'funding requests independently require a current manager')
   } finally {
     await prisma.organization.deleteMany({ where: { id: organization.id } })
     await prisma.user.deleteMany({ where: { id: user.id } })

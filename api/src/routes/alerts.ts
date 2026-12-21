@@ -70,12 +70,8 @@ export const registerAlertRoutes = (
       }
       throw error
     }
-    const [, billingAuthority] = await Promise.all([
-      materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds),
-      reader.currentAuthority ? currentBillingAuthority(actorContext) : Promise.resolve(null),
-    ])
-    if (reader.currentAuthority && billingAuthority) Object.assign(reader.currentAuthority, billingAuthority)
-    return reader
+    await materializeAnnouncementAlerts(prisma, actorContext, reader.uoaTeamIds)
+    return { ...reader, loadBillingAuthority: () => currentBillingAuthority(actorContext) }
   }
 
   app.get('/api/v1/messaging/alerts', async (request, reply) => {
