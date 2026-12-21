@@ -249,7 +249,7 @@
   "good": {
     "title": "Dobro je znati",
     "items": [
-      "Priprema ništa ne šalje. Izlazno sanduče može čitati svako u timu, ali njegove poruke može slati samo osoba koja može odgovarati na tom kanalu.",
+      "Priprema ništa ne šalje. Izlazno sanduče može čitati svako u timu, ali njegove poruke može slati samo osoba koja može odgovarati na tom kanalu. Čak i kad je zadatak privatan, kartica za odobrenje pokazuje da cijeli tim može čitati nacrte.",
       "Istraživanje agenta radi na njegovom modelu i troši kredite vašeg tima, osim ako se njegov model ne izvršava na vašem računaru: pogledajte <localModels>AI modeli na vašim računarima</localModels>.",
       "Poruke Izlaznog sandučeta su za po jednu osobu. Da pošaljete istu poruku cijelom spisku, koristite seriju kontaktiranja: pogledajte <outreach>Kontaktiranje i Izlazno sanduče</outreach>.",
       "Agent čita Izlazno sanduče svojih kanala u svim spiskovima, uključujući šta je poslano, je li stiglo i je li kupac odgovorio. Za sedmični pregled evidencije klijenata koristite privatni raspored. Njegov vlasnik mora imati pristup evidenciji i odobriti zadatak i mjesto gdje će agent objaviti rezultat.",

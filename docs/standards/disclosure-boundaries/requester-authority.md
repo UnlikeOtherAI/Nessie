@@ -20,8 +20,9 @@ audience is and a model's reading of the request do not enter it.
   captured identity, team, room, message authorship and manual trigger
   delivery before rechecking current access to every source and the Outbox.
   A temporary worker cannot use this proof, even under its parent's agent ID.
-  Outside a job require a specialist relationship. Inside a job bind the acting
-  run to its own active specialist invocation.
+  Outside a job require the specialist's relationship or the original
+  coordinator's own return, including a return from a temporary worker.
+  Inside a job bind the acting run to its own active specialist invocation.
   A typed acceptance, button press and later owner turn all require the same
   approved setup. A lead or returned child cannot lend that approval.
   Verify the exact response and approved revision, its active specialist assignment,

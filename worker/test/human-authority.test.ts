@@ -1,5 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
-import { loadOrchestrationContext } from '../src/run/orchestrate-context.js'
+import { loadOrchestrationContext, resolveDecisionViewer } from '../src/run/orchestrate-context.js'
 import { startHumanAuthorityMonitor } from '../src/run/human-authority-monitor.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -48,15 +48,46 @@ test('queued policy and mention decisions recover the original UOA reader before
 })
 
 test('a denied decision reader defers the job instead of silently judging empty history', async () => {
-  const { resolveDecisionViewer } = await import('../src/run/orchestrate-context.js')
+  const prisma = { channel: { findFirst: async () => ({
+    systemChannelType: 'client_channel', teamId: id, projectId: null,
+  }) } } as unknown as PrismaClient
   for (const status of ['denied', 'unavailable'] as const) {
     const decision = status === 'denied' ? { status, interactionRequired: true } : { status }
     const admission = Object.assign(async () => decision,
       { prepare: async () => ({ decision }), consume: async () => decision }) as HumanAuthorityAdmission
-    await assert.rejects(resolveDecisionViewer({ prisma: {} as PrismaClient, humanAuthorityAdmission: admission },
+    await assert.rejects(resolveDecisionViewer({ prisma, humanAuthorityAdmission: admission },
       original(), { id, organizationId: id }, []), (error: unknown) =>
       error instanceof HumanAuthorityDeferredError && error.authorityStatus === status)
   }
+})
+
+test('a queued reader cannot borrow another team, omit UOA proof or lose custody during the read', async () => {
+  const other = '00000000-0000-4000-8000-000000000002'
+  let prepares = 0
+  const denied = { status: 'denied' as const, interactionRequired: true }
+  const admission = Object.assign(async () => allowed, {
+    prepare: async (scope: { uoaIdentity?: unknown }) => {
+      prepares++
+      return scope.uoaIdentity
+        ? { decision: allowed, receipt: {} as HumanAuthorityReceipt }
+        : { decision: denied }
+    }, consume: async () => denied,
+  }) as HumanAuthorityAdmission
+  const read = (actor: ReturnType<typeof original>, teamId: string | null, organizationId = id) => {
+    const prisma = { channel: { findFirst: async () => ({
+      systemChannelType: 'client_channel', teamId, projectId: null,
+    }) } } as unknown as PrismaClient
+    return resolveDecisionViewer({ prisma, humanAuthorityAdmission: admission }, actor, { id, organizationId }, [])
+  }
+  await assert.rejects(read(original(), other), HumanAuthorityDeferredError)
+  await assert.rejects(read(original(), id, other), HumanAuthorityDeferredError)
+  await assert.rejects(read(original(), null), HumanAuthorityDeferredError)
+  assert.equal(prepares, 0, 'scope mismatches never reach admission')
+  const legacy = original()
+  delete legacy.actionContext.uoaIdentity
+  await assert.rejects(read(legacy, id), HumanAuthorityDeferredError)
+  await assert.rejects(read(original(), id), HumanAuthorityDeferredError)
+  assert.equal(prepares, 2)
 })
 
 test('every worker boundary prepares only its original captured proof and carries live roles', async () => {

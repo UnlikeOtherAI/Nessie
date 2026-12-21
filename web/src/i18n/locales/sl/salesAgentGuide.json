@@ -249,7 +249,7 @@
   "good": {
     "title": "Dobro je vedeti",
     "items": [
-      "Priprava ne pošlje ničesar. Odhodni nabiralnik lahko bere vsak v ekipi, njegova sporočila pa lahko pošlje samo oseba, ki lahko odgovarja na tem kanalu.",
+      "Priprava ne pošlje ničesar. Odhodni nabiralnik lahko bere vsak v ekipi, njegova sporočila pa lahko pošlje samo oseba, ki lahko odgovarja na tem kanalu. Tudi pri zasebnem opravilu na kartici za odobritev piše, da lahko osnutke bere celotna ekipa.",
       "Raziskave agenta tečejo na njegovem modelu in porabljajo kredite vaše ekipe, razen če njegov model teče na vašem računalniku: glejte <localModels>modele UI na lastnih računalnikih</localModels>.",
       "Sporočila v odhodnem nabiralniku so za eno osebo vsako. Za pošiljanje istega sporočila celotnemu seznamu uporabite serijo obveščanja: glejte <outreach>Obveščanje in odhodni nabiralnik</outreach>.",
       "Agent bere Odhodni nabiralnik svojih kanalov v vseh seznamih, tudi kaj je bilo poslano, ali je prispelo in ali je stranka odgovorila. Za tedenski pregled evidenc strank uporabite zasebni urnik. Lastnik mora imeti dostop do evidenc ter odobriti nalogo in mesto, kamor agent objavi rezultate.",

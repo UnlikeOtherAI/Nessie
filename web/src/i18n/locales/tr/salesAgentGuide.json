@@ -249,7 +249,7 @@
   "good": {
     "title": "Bilmeniz iyi olur",
     "items": [
-      "Hazırlamak hiçbir şey göndermez. Ekipteki herkes Outbox’ı okuyabilir, ancak iletilerini yalnızca o kanalda yanıt verebilen bir kişi gönderebilir.",
+      "Hazırlamak hiçbir şey göndermez. Ekipteki herkes Outbox’ı okuyabilir, ancak iletilerini yalnızca o kanalda yanıt verebilen bir kişi gönderebilir. Görev özel olsa bile onay kartında tüm ekibin taslakları okuyabileceği belirtilir.",
       "Ajanın araştırması kendi modeli üzerinde çalışır ve ekip kredilerinizi kullanır; modeli sizin bir bilgisayarınızda çalışmadığı sürece. Bkz. <localModels>kendi bilgisayarlarınızdaki yapay zekâ modelleri</localModels>.",
       "Outbox iletileri her biri bir kişi içindir. Aynı iletiyi bütün bir listeye göndermek için bir toplu iletişim grubu kullanın: bkz. <outreach>Toplu iletişim ve Outbox</outreach>.",
       "Ajan kanallarının Outbox’ını her listede okur; gönderilenler, ulaşıp ulaşmadığı ve müşterinin yanıt yazıp yazmadığı dahil. Müşteri kayıtlarını haftalık gözden geçirmek için özel bir zamanlama kullanın. Zamanlamanın sahibi kayıtlara erişebilmeli, görevi ve ajanın sonuçları paylaşacağı yeri onaylamalıdır.",

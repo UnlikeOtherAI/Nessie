@@ -249,7 +249,7 @@
   "good": {
     "title": "Jó tudni",
     "items": [
-      "Az előkészítés nem küld semmit. A Kimenő üzeneteket a csapat minden tagja olvashatja, de az üzeneteit csak az a személy küldheti el, aki válaszolhat azon a csatornán.",
+      "Az előkészítés nem küld semmit. A Kimenő üzeneteket a csapat minden tagja olvashatja, de az üzeneteit csak az a személy küldheti el, aki válaszolhat azon a csatornán. A jóváhagyási kártyán privát feladat esetén is látható, hogy az egész csapat elolvashatja a piszkozatokat.",
       "Az ügynök kutatása a modelljén fut, és a csapata kreditjeit használja, hacsak a modellje nem Ön egyik számítógépén fut: lásd: <localModels>MI-modellek a saját számítógépeken</localModels>.",
       "A Kimenő üzenetek személyenként egy-egy üzenetre valók. Ugyanazt az üzenetet egy teljes listának küldeni: használjon megkeresési köteget; lásd: <outreach>Megkeresés és a Kimenő üzenetek</outreach>.",
       "Az ügynök a csatornái Kimenő üzeneteit minden listában olvassa, az elküldötteket is, azt, hogy megérkeztek-e, és hogy az ügyfél válaszolt-e. Az ügyfélrekordok heti áttekintéséhez használjon privát ütemezést. A tulajdonosnak hozzá kell férnie a rekordokhoz, és jóvá kell hagynia a feladatot, valamint az eredmények közzétételének helyét.",

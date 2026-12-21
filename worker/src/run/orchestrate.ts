@@ -338,8 +338,13 @@ export const executeOrchestrateDecideJob = async (
     await assertChatRoomAccess(deps.prisma, { userId, organizationId, teamId, channelId, threadId },
       actorContext, live.entitlements)
   }
-  if (!usePolicy && !answeredCard && !sentBack && oneOnOne && deps.decisionClient
-    && triggerMessage?.channelDecision == null) await authorizeEngagement()
+  // The queue can outlive room membership. Policy and mention windows
+  // require the same author and room check as ordinary engagement.
+  const signedReader = actorContext.actor.actorType === 'user' && !!actorContext.actionContext.uoaIdentity
+  if (usePolicy ? signedReader
+    : !answeredCard && !sentBack && oneOnOne && deps.decisionClient && triggerMessage?.channelDecision == null) {
+    await authorizeEngagement()
+  }
   let decisions = answeredCard ?? sentBack ?? (triggerMessage && oneOnOne
     ? await decideOneOnOneTurn(deps, {
       agent: channelAgents[0]!,
@@ -402,10 +407,8 @@ export const executeOrchestrateDecideJob = async (
   if (!decisions || usePolicy) {
     const structuralDecisions = decisions
       ?? (agentMentions?.length ? resolveMentionedAgentDecisions(channelAgents, agentMentions) : null)
-    if (!usePolicy && !structuralDecisions) {
-      if (payload.selectedMentionUserIds?.length) return
-      await authorizeEngagement()
-    }
+    if (!usePolicy && !structuralDecisions && payload.selectedMentionUserIds?.length) return
+    if (!usePolicy && (!structuralDecisions || signedReader)) await authorizeEngagement()
     const decisionContext = await loadOrchestrationContext(
       deps, payload, channel, replyRootContextId, usePolicy, triggerMessage?.createdAt,
     )

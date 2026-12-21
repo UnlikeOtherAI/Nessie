@@ -249,7 +249,7 @@
   "good": {
     "title": "Noderīgi zināt",
     "items": [
-      "Sagatavošana nenosūta neko. Izejošās ziņas var lasīt ikviens komandā, bet tās ziņas var sūtīt tikai persona, kas var atbildēt šajā kanālā.",
+      "Sagatavošana nenosūta neko. Izejošās ziņas var lasīt ikviens komandā, bet tās ziņas var sūtīt tikai persona, kas var atbildēt šajā kanālā. Pat ja uzdevums ir privāts, apstiprinājuma kartītē ir norādīts, ka melnrakstus var lasīt visa komanda.",
       "Aģenta izpēte darbojas ar tā modeli un izmanto jūsu komandas kredītus, ja vien tā modelis nedarbojas datorā, kas ir jūsu: skatiet <localModels>MI modeļi jūsu pašu datoros</localModels>.",
       "Izejošās ziņas ir paredzētas katrai personai atsevišķi. Lai nosūtītu tādu pašu ziņu visam sarakstam, izmantojiet sazināšanās izsūtni: skatiet <outreach>Sazināšanās un izejošās ziņas</outreach>.",
       "Aģents lasa savu kanālu Izejošās ziņas katrā sarakstā, arī to, kas nosūtīts, vai tas ir ticis galā un vai klients atbildējis. Iknedēļas klientu ierakstu pārskatam izmantojiet privātu grafiku. Tā īpašniekam jābūt piekļuvei ierakstiem un jāapstiprina uzdevums un vieta, kur aģents publicēs rezultātus.",

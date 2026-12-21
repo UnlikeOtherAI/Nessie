@@ -26,25 +26,33 @@ export const resolveDecisionViewer = async (
   const { prisma } = deps
   const userId = actorContext.actionContext.effectiveUserId
     ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined)
-  // Policy and mention decisions can reach either window without engagement
-  // admission. Queue JSON carries the original identity but loses its receipt.
-  if (userId && actorContext.actionContext.uoaIdentity) {
+  const teamId = await resolveChannelOwningTeamId(prisma, {
+    channelId: channel.id, organizationId: channel.organizationId,
+  })
+  if (userId) {
+    // A membership list can span teams with different roles. The captured
+    // authority belongs to exactly one of them, including for an org admin.
+    const capturedTeam = actorContext.tenant.teamId ?? actorContext.actionContext.teamId
+    if (actorContext.tenant.organizationId !== channel.organizationId
+      || (teamId ? capturedTeam !== teamId : !!actorContext.actionContext.uoaIdentity)) {
+      throw new HumanAuthorityDeferredError('denied')
+    }
+    // Queue JSON loses its receipt. Even a legacy payload without an identity
+    // must go through admission, which can distinguish UOA from local users.
     const carried = await consumeActorHumanAuthority(prisma, actorContext)
     if (carried.status === 'expired') await createWorkerHumanAuthority(deps, actorContext)()
     else if (carried.status !== 'allowed') throw new HumanAuthorityDeferredError(carried.status)
   }
-  return resolveDisclosureViewer(prisma, channel.organizationId, userId, {
+  const viewer = await resolveDisclosureViewer(prisma, channel.organizationId, userId, {
     agentId: actorContext.actor.actorType === 'agent'
       ? actorContext.actor.actorId
       : actorContext.actionContext.agentId,
-    // Read inside the team of the room being decided about.
-    teamId: await resolveChannelOwningTeamId(prisma, {
-      channelId: channel.id,
-      organizationId: channel.organizationId,
-    }),
+    teamId,
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     sourceActor: actorContext, requiredScopes: basis,
   })
+  if (userId && viewer.kind === 'denied') throw new HumanAuthorityDeferredError('denied')
+  return viewer
 }
 
 /**

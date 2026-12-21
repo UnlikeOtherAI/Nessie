@@ -249,7 +249,7 @@
   "good": {
     "title": "Dobré vedieť",
     "items": [
-      "Príprava nič neodosiela. Odchádzajúce môže čítať každý v tíme, ale jeho správy môže odoslať iba osoba, ktorá na tom kanáli môže odpovedať.",
+      "Príprava nič neodosiela. Odchádzajúce môže čítať každý v tíme, ale jeho správy môže odoslať iba osoba, ktorá na tom kanáli môže odpovedať. Aj pri súkromnej úlohe na karte pred schválením uvidíte, že koncepty si môže prečítať celý tím.",
       "Výskum agenta beží na jeho modeli a používa kredity vášho tímu, pokiaľ jeho model nebeží na vašom počítači: pozri <localModels>Modely AI na vašich vlastných počítačoch</localModels>.",
       "Správy v Odchádzajúcich sú určené po jednej osobe. Ak chcete poslať rovnakú správu celému zoznamu, použite dávku oslovenia: pozri <outreach>Oslovovanie a Odchádzajúce</outreach>.",
       "Agent číta Odchádzajúce svojich kanálov vo všetkých zoznamoch, vrátane toho, čo bolo odoslané, či to dorazilo a či zákazník odpovedal. Na týždennú kontrolu záznamov klientov použite súkromný plán. Jeho vlastník musí mať prístup k záznamom a schváliť úlohu aj miesto, kam agent zverejní výsledky.",

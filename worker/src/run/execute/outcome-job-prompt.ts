@@ -29,6 +29,8 @@ export const loadOutcomeJobPromptFacts = async (
       ? `${proposal.scope.destination.kind} ${proposal.scope.destination.ref}` : 'origin conversation'}.`,
     ...(proposal.scope.destination?.audience === 'team'
       ? ['Everyone on this team can read the Outbox drafts. Each send needs separate approval.'] : []),
+    ...(proposal.scope.destination?.ref === 'clients_outbox' && proposal.scope.destination.audience !== 'team'
+      ? ['Present a new setup for approval before using private sources in team-visible Outbox drafts.'] : []),
     `Deliverables: ${proposal.deliverables.join('; ') || 'none listed'}.`,
     ...(effort ? [`Suggested effort (advice, not a limit): ${effort}.`] : []),
   ].join('\n') : null

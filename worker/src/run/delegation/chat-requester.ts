@@ -40,12 +40,11 @@ export const delegatedDraftRequester = async (
   const assignment = await prisma.agentDelegation.findFirst({
     where: {
       organizationId, rootRunId, requestingUserId: userId, outcomeJobId: current.outcomeJobId,
-      // Temporary workers can run under the same agent ID. Only a specialist
-      // assignment or its direct return can carry the original request.
-      kind: 'specialist',
-      ...(!current.outcomeJobId ? { relationshipId: { not: null } } : {}),
+      // A temporary worker can share its parent’s agent ID. It cannot carry
+      // the proof. The original coordinator can still return from that worker.
       ...(current.delegationInvocationId
-        ? { id: current.delegationInvocationId, targetRunId: runId, targetAgentId: agentId, status: 'working' }
+        ? { id: current.delegationInvocationId, targetRunId: runId, targetAgentId: agentId, status: 'working',
+          kind: 'specialist', ...(!current.outcomeJobId ? { relationship: { enabled: true, organizationId } } : {}) }
         : { continuationRunId: runId, parentRunId: current.continuationOfRunId!, coordinatorAgentId: agentId,
           deliveredAt: { not: null } }),
       rootRun: {

@@ -249,7 +249,7 @@
   "good": {
     "title": "Gut zu wissen",
     "items": [
-      "Vorbereiten sendet nichts. Jede Person im Team kann die Outbox lesen, aber nur eine Person, die auf diesem Kanal antworten kann, kann ihre Nachrichten senden.",
+      "Vorbereiten sendet nichts. Jede Person im Team kann die Outbox lesen, aber nur eine Person, die auf diesem Kanal antworten kann, kann ihre Nachrichten senden. Auch bei einem privaten Auftrag steht auf der Freigabekarte, dass das ganze Team die Entwürfe lesen kann.",
       "Die Recherche des Agenten läuft auf seinem Modell und verbraucht die Credits Ihres Teams, es sei denn, sein Modell läuft auf einem Ihrer Computer: siehe <localModels>KI-Modelle auf Ihren eigenen Computern</localModels>.",
       "Outbox-Nachrichten sind jeweils für eine Person bestimmt. Um dieselbe Nachricht an eine ganze Liste zu senden, nutzen Sie einen Outreach-Stapel: siehe <outreach>Outreach und die Outbox</outreach>.",
       "Der Agent liest die Outbox seiner Kanäle in jeder Liste, auch was gesendet wurde, ob es angekommen ist und ob der Kunde geantwortet hat. Verwenden Sie für eine wöchentliche Prüfung von Kundendatensätzen einen privaten Zeitplan. Die Person, der er gehört, muss auf die Datensätze zugreifen können und die Aufgabe sowie den Ort für die Ergebnisse freigeben.",

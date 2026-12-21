@@ -249,7 +249,7 @@
   "good": {
     "title": "Good to know",
     "items": [
-      "Preparing sends nothing. Everyone in the team can read the Outbox, but only a person who can answer on that channel can send its messages.",
+      "Preparing sends nothing. Everyone in the team can read the Outbox, but only a person who can answer on that channel can send its messages. Even for a private job, the approval card explains that the whole team can read the drafts.",
       "The agent's research runs on its model and uses your team's credits, unless its model runs on a computer of yours: see <localModels>AI models on your own computers</localModels>.",
       "Outbox messages are for one person each. To send the same message to a whole list, use an outreach batch: see <outreach>Outreach and the Outbox</outreach>.",
       "The agent reads the Outbox of its channels in every list, including what was sent, whether it arrived and whether the customer wrote back. For a weekly review of client records, use a private schedule. The owner needs access to the records and must approve the task and where the agent posts the results.",

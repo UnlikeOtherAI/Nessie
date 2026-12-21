@@ -158,14 +158,16 @@ export const bindOutcomeJobSetupCard = async (
 const PreparedApproval = z.object({
   accept: z.object({
     tool: z.literal('outcome_job_approve'),
-    arguments: z.object({ jobId: z.string().uuid(), revisionId: z.string().uuid() }),
+    arguments: z.object({
+      jobId: z.string().uuid(), revisionId: z.string().uuid(), outboxAudience: z.literal('team').optional(),
+    }),
   }),
 })
 
 const verifySetupCardResponse = async (
   prisma: OutcomeJobDb,
   job: { id: string; organizationId: string; requesterUserId: string; originThreadId: string },
-  revision: { id: string; approvalCardId: string | null },
+  revision: { id: string; approvalCardId: string | null; proposal: Prisma.JsonValue },
   responseMessageId: string,
 ): Promise<void> => {
   if (!revision.approvalCardId) {
@@ -179,6 +181,9 @@ const verifySetupCardResponse = async (
     },
   })
   const prepared = PreparedApproval.safeParse(card?.preparedActions)
+  const { scope } = OutcomeJobSetupProposalSchema.parse(revision.proposal)
+  // A worker predating destination audiences could present a new revision
+  // without displaying the disclosure. Only the presenting worker stamps it.
   if (!card || card.organizationId !== job.organizationId || card.threadId !== job.originThreadId
     || card.run.outcomeJobId !== job.id || card.status !== 'resolved'
     || card.resolvedActionKey !== 'accept' || card.resolvedByUserId !== job.requesterUserId
@@ -186,6 +191,7 @@ const verifySetupCardResponse = async (
     || card.responseMessage?.userId !== job.requesterUserId || card.responseMessage.deletedAt
     || card.responseMessage.threadId !== job.originThreadId || card.responseMessage.role !== 'user'
     || !prepared.success || prepared.data.accept.arguments.jobId !== job.id
+    || prepared.data.accept.arguments.outboxAudience !== scope.destination?.audience
     || prepared.data.accept.arguments.revisionId !== revision.id) {
     throw new OutcomeJobError('OUTCOME_JOB_APPROVAL_PROOF_INVALID', 'Review response does not approve this setup.', 409)
   }

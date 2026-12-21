@@ -119,7 +119,8 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     safe: false,
     parameters: { type: 'object', properties: { jobId, revisionId: {
       type: 'string', format: 'uuid',
-    } }, required: ['jobId', 'revisionId'] },
+    }, outboxAudience: { type: 'string', enum: ['team'], description: 'Set by the presenting card only.' } },
+    required: ['jobId', 'revisionId'] },
   },
   {
     id: 'outcome_job_artifact', category: 'agents', label: 'Record Job Deliverable',
