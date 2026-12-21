@@ -134,17 +134,17 @@ const bindMutation = async (tx: Tx, scope: OutboxAgentScope, key: string, operat
   }
 }
 
-// Serialize prospect batches across the writer's requests. Keep the lookup within
+// Serialize prospect batches across all writers' requests. Keep the lookup within
 // the same authoring channel, including drafts that later changed From address.
 async function priorFirstContacts(tx: Tx, input: OutboxPrepareInput, addresses: string[]) {
   if (input.channel !== 'email' || input.messages.some(m => m.inReplyToMessageId || m.replacesItemId)) {
     throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED', 'Use firstContactOnly for new emails')
   }
-  const { agentId, endpointId, teamId, organizationId } = input
-  const key = JSON.stringify(['outbox-first-contact', teamId, agentId, endpointId])
+  const { endpointId, teamId, organizationId } = input
+  const key = JSON.stringify(['outbox-first-contact', teamId, endpointId])
   await tx.$queryRaw(Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`)
   return tx.outboxItem.findMany({ where: { organizationId, teamId, endpointId, channel: 'email',
-    request: { agentId, organizationId, teamId }, recipientAddress: { in: addresses } },
+    recipientAddress: { in: addresses } },
     select: { recipientAddress: true }, distinct: ['recipientAddress'] })
 }
 

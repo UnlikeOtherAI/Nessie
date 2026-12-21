@@ -103,7 +103,7 @@ test('an owner names a private From and the authoring agent revises that draft f
   assert.equal(await f.prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: mailbox.id } }), 0)
 })
 
-test('daily and catch-up requests by the same writer cannot reserve one prospect twice', async t => {
+test('daily and catch-up requests across writers cannot reserve one prospect twice', async t => {
   const f = await outboxFixture(t)
   const prepare = (title: string, address: string, options: Partial<OutboxPrepareInput> = {}) =>
     f.prisma.$transaction(tx => prepareOutboxItems(tx, {
@@ -112,12 +112,17 @@ test('daily and catch-up requests by the same writer cannot reserve one prospect
       requestedByUserId: null, runId: randomUUID(), threadId: null, now: new Date(),
       messages: [f.message(address, { intentId: title })], ...options,
     }))
-  const results = await Promise.all([prepare('Daily', 'First@example.test'), prepare('Catch-up', 'first@example.test')])
+  const specialist = await f.prisma.agent.create({ data: {
+    organizationId: f.organization.id, teamId: f.team.id, name: 'Catch-up writer',
+  } })
+  const results = await Promise.all([prepare('Daily', 'First@example.test'),
+    prepare('Catch-up', 'first@example.test', { agentId: specialist.id })])
   assert.equal(results.flatMap(r => r.created).length, 1)
   assert.deepEqual(results.flatMap(r => r.duplicates), ['first@example.test'])
   const request = { id: results.find(r => r.created.length)!.request.id }
   const retry = await prepare('chunk-2', 'first@example.test', {
-    request, firstContactOnly: false, implicitIntentIds: new Set(['chunk-2']),
+    request, agentId: results[0]!.created.length ? f.agent.id : specialist.id,
+    firstContactOnly: false, implicitIntentIds: new Set(['chunk-2']),
   })
   assert.deepEqual(retry.duplicates, ['first@example.test'])
   assert.equal((await prepare('Separate', 'first@example.test', { firstContactOnly: false })).created.length, 1)

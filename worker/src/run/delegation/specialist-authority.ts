@@ -32,7 +32,8 @@ export async function prepareDelegationAuthority(prisma: PrismaClient, record: A
   } else if (actorContext.actionContext.uoaIdentity) throw new Error('SPECIALIST_AUTHORITY_UNAVAILABLE')
   let enlistment: SpecialistAuthorityDeps = { humanAuthority: admission }
   if (record.kind === 'specialist' && !record.outcomeJobId) {
-    const row = await prisma.agentSpecialist.findFirst({ where: { id: record.relationshipId ?? '', enabled: true,
+    if (!record.relationshipId) throw new DelegationReadDenied('SPECIALIST_ENLISTMENT_REVOKED')
+    const row = await prisma.agentSpecialist.findFirst({ where: { id: record.relationshipId, enabled: true,
       organizationId: record.organizationId, coordinatorAgentId: record.coordinatorAgentId,
       specialistAgentId: record.targetAgentId } })
     if (!row) throw new DelegationReadDenied('SPECIALIST_ENLISTMENT_REVOKED')

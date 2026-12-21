@@ -1,4 +1,6 @@
-import { createLivePersonDisplayResolver } from '@nessie/team-admin'
+import { captureRunAuthorityOrigin } from '@nessie/db'
+import { recordHandledChatIngress } from '../../test-harness/handled-chat-ingress.js'
+import { createLivePersonDisplayResolver, createSystemAuthoredReply } from '@nessie/team-admin'
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import type { MockScenario } from '@nessie/mock-llm'
@@ -148,10 +150,12 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
 
     // The HTTP card-response suite covers the press and its race. Seed its
     // persisted response here; the executor must consume that exact proof.
-    const acceptance = await prisma.message.create({ data: {
+    const { message: acceptance } = await prisma.$transaction(tx => createSystemAuthoredReply(tx, {
+      authorId: scope.userId, followedByUserIds: [scope.userId],
+      metadata: { agentCardResponse: { schemaVersion: 1, actionKey: 'accept', cardId: card.id } },
       threadId: seeded.threadId, rootMessageId: card.messageId,
       role: 'user', userId: scope.userId, content: 'Ano, takhle je to dobrý, pusť se do toho.',
-    } })
+    }))
     await prisma.agentCard.update({ where: { id: card.id }, data: {
       status: 'resolved', resolvedActionKey: 'accept', resolvedAt: new Date(),
       resolvedByUserId: scope.userId, responseMessageId: acceptance.id,
@@ -163,18 +167,17 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       agentId: scope.agentId, organizationId: scope.organizationId, projectId: scope.projectId,
       runId: approvalRun.id, title: 'Apply the accepted outcome setup',
     } })
-    const ingress = await prisma.queueJob.create({ data: {
-      topic: 'orchestrate.decide', status: 'done', idempotencyKey: `orchestrate:card:${card.id}`,
-      payload: { actorContext: seeded.payload.actorContext, messageId: acceptance.id, threadId: seeded.threadId,
-        channelId: scope.channelId, channelAgents: [{ id: scope.agentId }] },
-    } })
-    await pipeline.enqueueRun(RunExecuteJobPayloadSchema.parse({
+    const approvalPayload = RunExecuteJobPayloadSchema.parse({
       ...seeded.payload, messageId: acceptance.id, runId: approvalRun.id, taskId: approvalTask.id,
       actorContext: { ...seeded.payload.actorContext, actionContext: {
         ...seeded.payload.actorContext.actionContext, taskId: approvalTask.id,
       } },
-    }))
-    await prisma.queueJob.delete({ where: { id: ingress.id } })
+    })
+    await prisma.$transaction(async tx => {
+      await recordHandledChatIngress(tx, approvalPayload, scope.channelId, acceptance.content)
+      await captureRunAuthorityOrigin(tx, approvalRun.id, approvalPayload.actorContext)
+    })
+    await pipeline.enqueueRun(approvalPayload)
     await execute(approvalRun.id, answer('The agreed team is starting.'))
     const approved = await prisma.toolCall.findFirst({ where: { runId: approvalRun.id,
       toolName: 'outcome_job_approve' }, orderBy: { startedAt: 'desc' } })

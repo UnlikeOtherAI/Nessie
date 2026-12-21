@@ -26,8 +26,10 @@ artifact or successful tool receipt. Unresolved required waits prohibit closure.
 The ordinary `finishOutcomeJob` path refuses goal-mode jobs so it cannot cancel
 access waits to manufacture success. No file is required for a text deliverable.
 The structural no-progress limit is two consecutive turns with no successful tool call,
-admitted state change or registered wait; it needs explicit user direction to
-resume. It is not a semantic judgement about the answer.
+admitted state change or registered wait. Loading the tool catalog does not count.
+Outbox preparation and revision count through the current run's created or changed
+item receipts. An empty batch, a replay or an inherited receipt cannot reset the
+counter. Resuming after the limit requires explicit user direction.
 
 The conversation owns the compact card and Pause/Resume/Stop controls; the
 composer is the Set goal doorway. Ticket work uses its existing project actor

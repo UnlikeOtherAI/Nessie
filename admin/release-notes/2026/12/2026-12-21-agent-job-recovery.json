@@ -5,6 +5,6 @@
   "changes": [
     "Job setup and specialist handoffs check the original requester's current access in the selected team. A specialist can prepare a draft for review from a verified chat assignment. Sending still requires approval.",
     "An agent that reads past the end of a research result can correct the page and continue. Scheduled runs no longer offer job actions that require a live request.",
-    "An agent can skip prospects it already drafted for on the same email channel. Retrying a batch no longer counts existing drafts twice. Outbox checks for unsubscribes and bounced addresses before first contact."
+    "Agents can skip prospects another writer already drafted for on the same team email channel. Retrying a batch no longer counts existing drafts twice. Outbox checks for unsubscribes and bounced addresses before first contact."
   ]
 }

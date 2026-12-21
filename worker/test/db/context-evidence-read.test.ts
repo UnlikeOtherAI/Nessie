@@ -30,6 +30,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
   const runIds = [seeded.runId]
   try {
     await pipeline.prisma.run.update({ where: { id: seeded.runId }, data: { contextStrategy: 'agent_managed' } })
+    await pipeline.enqueueRun(seeded.payload)
     await withRunExecutorFence(seeded.runId, async () => {
       assert.equal((await claimRunForExecution(pipeline.prisma, seeded.runId)).claimed, true)
       const context = await loadRunContext(pipeline.prisma, seeded.payload)
@@ -123,7 +124,8 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
         parentEvidenceId: wrong }, 'wrong-call'), /another|not returned/)
       await pipeline.prisma.run.update({ where: { id: seeded.runId }, data: { goalBudgetRootRunId: seeded.runId } })
-      const next = await seedRun(pipeline.prisma, scope, 'Continue the exact admitted work.')
+      const next = await seedRun(pipeline.prisma, scope, 'Continue the exact admitted work.', 'owner',
+        { threadId: seeded.threadId })
       const peer = await seedRun(pipeline.prisma, scope, 'A separate assignment under the same technical root.')
       runIds.push(next.runId, peer.runId)
       await pipeline.prisma.run.update({ where: { id: next.runId }, data: {
