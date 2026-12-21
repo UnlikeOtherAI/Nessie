@@ -162,7 +162,7 @@
       "<strong>Machines</strong>: léigh <strong>Capacity</strong> do mheaisíní foirne, do ríomhairí féin agus ríomhairí roinnte leat, agus féach ar na ceangail T3 Code.",
       "Meaisín: ar <strong>Availability</strong>, socraigh cad é an meaisín, na huaireanta do sheisiúin códaithe agus tógálacha, <strong>Sessions at once</strong> agus <strong>Lend to the team</strong>, nó brúigh <strong>Pause all work</strong> nó <strong>Resume work</strong>. Sábháltar gach rogha nuair a dhéanann tú í. Úsáideann na huaireanta an crios ama a thaispeántar faoi na laethanta."
     ],
-    "pages": "Ar an ngréasán, ar iOS agus ar Android, taispeánann Dev na seisiúin agus na teachtaireachtaí atá sábháilte ar an ngléas seo agus é ag athcheangal. Is féidir leat teachtaireachtaí a sheoladh arís nuair a dheimhníonn Nessie do rochtain.",
+    "pages": "Ar an ngréasán, ar iOS agus ar Android, taispeánann Dev na seisiúin agus na teachtaireachtaí atá sábháilte ar an ngléas seo agus é ag athcheangal. Is féidir leat teachtaireachtaí a sheoladh arís nuair a dheimhníonn Nessie do rochtain. Ar iOS agus Android, oscail Builderella chun logaí tógála a sheiceáil nó DeepTest chun ticéid atá ann cheana a leanúint.",
     "android": "Ar Android, oscail Tuilleadh agus roghnaigh Dev chun ticéid a sheiceáil, logaí seisiúin a léamh nó infhaighteacht ríomhaire a athrú. Oscail ticéad nó seisiún ríomhchláraithe ón roghchlár Dev. Is iad na ticéid atá ag fanacht le do fhreagra a fheicfidh tú ar dtús."
   },
   "words": {

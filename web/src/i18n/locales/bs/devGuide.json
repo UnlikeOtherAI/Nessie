@@ -162,7 +162,7 @@
       "<strong>Mašine</strong>: pročitajte <strong>Kapacitet</strong> za timske mašine, vaše računare i računare podijeljene s vama te pogledajte T3 Code veze.",
       "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za programerske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
     ],
-    "pages": "Na webu te na iOS-u i Androidu Dev prikazuje sesije i poruke sačuvane na ovom uređaju dok se ponovo povezuje. Poruke možete ponovo slati nakon provjere pristupa.",
+    "pages": "Na webu te na iOS-u i Androidu Dev prikazuje sesije i poruke sačuvane na ovom uređaju dok se ponovo povezuje. Poruke možete ponovo slati nakon provjere pristupa. Na iOS-u i Androidu otvorite Builderella za pregled zapisa izgradnje ili DeepTest za praćenje postojećih tiketa.",
     "android": "Na Androidu otvorite Više i odaberite Dev da pregledate tikete, pročitate zapise sesija ili promijenite dostupnost računara. Iz menija Dev otvorite zadatak ili sesiju programiranja. Prvi su zadaci koji čekaju vaš odgovor."
   },
   "words": {

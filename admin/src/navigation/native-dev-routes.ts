@@ -10,6 +10,7 @@ export function nativeDevSectionOf(path: string, besideList = nativeStackForm(un
 export function isNativeDevRoute(path: string, sections: ReadonlySet<string> = nativeDevSections()): boolean {
   if (sections.size === 0) return false
   const section = nativeDevSectionOf(path)
+  if (section === 'fleetDashboard' && sections.has('fleets') && /^\/dev\/builderella\/?$/.test(path)) return true
   if (!section || !sections.has(section) || path.includes('#') ||
     !nativeDevQueryAllowed(section, path.split('?')[1] ?? '')) return false
   if (!sections.has('session') && (section === 'machines' || section === 'machine')) {

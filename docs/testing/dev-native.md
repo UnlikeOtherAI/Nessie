@@ -1,16 +1,18 @@
 # Native Dev verification
 
-The phone apps draw Dev's Work, ticket, session log, Machines and machine
-screens ([the Dev section](../standards/dev-section.md#in-the-phone-apps)).
-These checks cover them. None runs in CI.
+The phone apps draw the [Dev screens](../standards/dev-section.md#in-the-phone-apps),
+including Builderella and DeepTest ticket progress. Run these checks before
+review. They run outside CI.
 
 ## Without a device
 
 - `node mobile/test/dev-native/run.mjs` compiles the production iOS route
   matcher and settings model and runs their examples, type-checks every
   `Dev*.swift` for the iOS simulator against stand-ins for the rest of the app,
-  and checks that every string a screen names is in `Dev.xcstrings`. macOS with
-  Xcode only.
+  and checks that every string a screen names is in `Dev.xcstrings`. The Swift
+  client also sends an encrypted request to a Node fixture, which reads the
+  request and returns a compressed response for Swift to verify. This check
+  needs macOS with Xcode.
 - `pnpm --filter @nessie/admin exec node scripts/run-tests.mjs unit "test/native-dev-routes.test.ts"`:
   the page's table against the Swift one and the router, the tabs that stay the
   page's, and which shells are handed Dev.
@@ -21,6 +23,23 @@ These checks cover them. None runs in CI.
   catalogue and Android's copy in step.
 
 ## On a simulator or emulator
+
+### Dashboard checks
+
+In the Android pages probe, open `nessie-pages-probe://dev`. The sample
+controller is local to the probe. Choose Builderella and Print studio. A
+rejected sign-in must leave the queue hidden. Use the sample value `demo`,
+open Queue and Proof build, then check Logs and Artifacts. The fixture
+returns “Page one printed.” and `preview.pdf`. In the probe only, dismiss
+the cancel confirmation once, then confirm and check that the result
+changes to Cancelled. Back should return to Dev.
+
+Open DeepTest and expand Proof reader to see the progress of SEC-85. Open
+the signed agreement and check its Scope section. In an app connected to a
+test team, also verify that switching teams clears the selection, a locked
+project directory hides tickets and a failed fleet refresh offers a retry.
+
+### Ticket and machine checks
 
 The Dev fixture answers the page and the app over one loopback origin with the
 web suite's mock tickets, sessions and machines (`admin/e2e/dev/work-data.ts`).

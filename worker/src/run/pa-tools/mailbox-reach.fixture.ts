@@ -14,6 +14,7 @@ type AgentQuery = { where: { id: string; organizationId: string; deletedAt: null
   select: { systemManaged: true } }
 type MailboxQuery = { orderBy: { createdAt: string }; where: {
   organizationId: string; status: string; clientsOnly: boolean; ownerUserId?: string | null; teamId?: null;
+  OR?: Array<{ ownerUserId: string } | { team: { is: { guestSetups: { none: { userId: string } } } } }>
   agentAccess: { some: { agentId: string; grantedByUserId?: string | null } }
 } }
 
@@ -56,10 +57,15 @@ export const createMailboxReachDelegates = <T extends MailboxRow>(input: {
         orderBy: { createdAt: 'asc' },
         where: { organizationId: agent.organizationId, status: 'active', clientsOnly: false,
           agentAccess: { some: grant },
+          ...(effectiveUserId ? { OR: [
+            { ownerUserId: effectiveUserId },
+            { team: { is: { guestSetups: { none: { userId: effectiveUserId } } } } },
+          ] } : {}),
           ...(agent.systemManaged ? { ownerUserId: effectiveUserId, teamId: null } : {}) },
       }, 'mailbox lookup must retain explicit grants and the private PA owner/issuer restriction')
       return input.connections().filter(row => row.organizationId === query.where.organizationId
         && row.status === query.where.status
+        && (!query.where.OR || row.ownerUserId === effectiveUserId || row.teamId !== null)
         && (row.clientsOnly ?? false) === query.where.clientsOnly
         && (query.where.ownerUserId === undefined || row.ownerUserId === query.where.ownerUserId)
         && (query.where.teamId === undefined || row.teamId === query.where.teamId)

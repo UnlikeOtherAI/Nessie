@@ -153,6 +153,7 @@ test('version two admits every Swift Clients pattern and Dev destination', () =>
   assert.ok(routes.length >= 45, 'read the Swift route list')
   for (const path of [...routes, '/dev', '/dev/machines?view=builds', '/dev/computers/one', '/dev/computers/one?view=sessions',
     '/dev/one/two?source=claude', '/dev/failing-ci', '/dev/model-preferences', '/dev/builderella', '/dev/builds/one',
+    '/dev/builderella?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', '/dev/deeptest', '/dev/deeptest/agreement',
     '/dev/work', '/dev/work/one', '/dev/work/one/sessions/two',
     '/dev/machines?view=capacity', '/dev/computers/one?view=availability', '/dev/t3/one/two',
     '/comms/newsletter?tab=forms&newForm=1&list=50000000-0000-4000-8000-000000000001',
@@ -161,7 +162,7 @@ test('version two admits every Swift Clients pattern and Dev destination', () =>
     '/comms/newsletter/campaigns/50000000-0000-4000-8000-000000000001?tab=recipients',
     '/comms/newsletter/forms?new=1']) assert.ok(isComposePage(path), path)
   assert.ok(isComposePage('/dev', true))
-  for (const path of ['/dev/deeptest', '/dev/machines?view=load', '/dev/one/two?source=unknown', '/dev/work?view=done&view=open',
+  for (const path of ['/dev/deeptest?kyc=return', '/dev/builderella?fleet=bad', '/dev/machines?view=load', '/dev/one/two?source=unknown', '/dev/work?view=done&view=open',
     '/comms//inbox', '/comms/accounts/%2e%2e', '/comms/customers/%00', '/comms/accounts/one/other']) {
     assert.equal(isComposePage(path), false, path)
   }

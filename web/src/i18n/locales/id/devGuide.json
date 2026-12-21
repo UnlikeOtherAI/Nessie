@@ -162,7 +162,7 @@
       "<strong>Mesin</strong>: baca <strong>Kapasitas</strong> mesin tim, komputer Anda, dan komputer yang dibagikan kepada Anda, serta lihat koneksi T3 Code.",
       "Sebuah mesin: di <strong>Ketersediaan</strong>, atur jenis mesin, jam untuk sesi coding dan build, <strong>Sesi sekaligus</strong>, dan <strong>Pinjamkan ke tim</strong>, atau tekan <strong>Jeda semua pekerjaan</strong> atau <strong>Lanjutkan pekerjaan</strong>. Setiap pilihan tersimpan saat Anda membuatnya. Jam mengikuti zona waktu yang ditampilkan di bawah hari."
     ],
-    "pages": "Di web, iOS, dan Android, Dev menampilkan sesi dan pesan yang tersimpan di perangkat ini saat menyambungkan kembali. Anda bisa mengirim pesan lagi setelah Nessie mengonfirmasi akses Anda.",
+    "pages": "Di web, iOS, dan Android, Dev menampilkan sesi dan pesan yang tersimpan di perangkat ini saat menyambungkan kembali. Anda bisa mengirim pesan lagi setelah Nessie mengonfirmasi akses Anda. Di iOS dan Android, buka Builderella untuk melihat log build atau DeepTest untuk memantau tiket yang sudah ada.",
     "android": "Di Android, buka Lainnya dan pilih Dev untuk memeriksa tiket, membaca log sesi, atau mengubah ketersediaan komputer. Buka tiket atau sesi pemrograman dari menu Dev. Tiket yang menunggu tanggapan Anda ditampilkan lebih dulu."
   },
   "words": {

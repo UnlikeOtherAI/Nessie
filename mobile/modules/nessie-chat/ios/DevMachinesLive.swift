@@ -123,25 +123,6 @@ struct DevMonitor: View {
   }
 }
 
-struct DevFleets: View {
-  let api: ChatAPI
-  let open: (String) -> Void
-
-  var body: some View {
-    List {
-      DevRead(api: api, path: devRoot + "/builderella", loadingKey: "machines.loading",
-              errorKey: "machines.loadError") { data in
-        if data.items.isEmpty { NessieNotice(devText("builderella.connect")) }
-        ForEach(data.items, id: \.self) { fleet in
-          NessieListRow(fleet["label"].text, subtitle: fleet["fleetId"].text, accessory: .chevron) {
-            open(ClientsLink.api("/dev/builderella", ["fleet": fleet["fleetId"].text]))
-          }
-        }
-      }
-    }.navigationTitle(devText("builderella.title"))
-  }
-}
-
 struct DevBuilds: View {
   let api: ChatAPI
   let id: String?

@@ -3,23 +3,20 @@ import { localFixtureAdmission, prepareLocalFixtureActor } from '../local-human-
 import { fixtureAtRestKeyRing } from '../at-rest-key-ring.fixture.js'
 import { randomUUID } from 'node:crypto'
 import { type InferenceResult, type InvocationRecord } from '@nessie/runtime'
+import { parseUserId } from '@nessie/schemas'
 import {
-  parseOrganizationId,
-  parseProjectId,
-  parseTeamId,
-  parseUserId,
-  type AuthorizedActionContext,
-} from '@nessie/schemas'
+  actorContext, runContext, AGENT_ID, CHANNEL_ID, EXECUTOR_TOKEN, ORG_ID, PROJECT_ID, RUN_ID, TEAM_ID, USER_ID,
+} from './tool-run-context.fixture.js'
+export { AGENT_ID, RUN_ID, TASK_ID } from './tool-run-context.fixture.js'
 import type { Pool } from 'pg'
 
 import { createContextAdmissionFixture, createContextCheckpointFixture } from './context-admission.fixture.js'
 import { registerExecutorFence, withRunExecutorFence } from './lifecycle.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
-import { createConsumedSourceSink } from './disclosure-basis.js'
 import { runExecutionAgentLoop } from './agent-loop.js'
 import { finalTurn, toolCallTurn } from './tool-inference.fixture.js'
 export { finalTurn, toolCallTurn } from './tool-inference.fixture.js'
-import type { ExecutionDependencies, RunContext } from './types.js'
+import type { ExecutionDependencies } from './types.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import type { ExecutorMcpCatalogAnswer } from '../executor-mcp-catalog.js'
 import type { ExecutorToolset } from '../executor-toolset.js'
@@ -28,53 +25,6 @@ import type { AgenticToolResult } from '../tools.js'
 import type { RunUtilityOptions } from './run-inference.js'
 
 /** Every main/delegated tool path is authorized before its dispatcher runs. */
-
-const ORG_ID = '11111111-1111-4111-8111-111111111111'
-const CHANNEL_ID = '22222222-2222-4222-8222-222222222222'
-const PROJECT_ID = '33333333-3333-4333-8333-333333333333'
-const TEAM_ID = '44444444-4444-4444-8444-444444444444'
-export const AGENT_ID = '55555555-5555-4555-8555-555555555555'
-export const RUN_ID = '66666666-6666-4666-8666-666666666666'
-export const TASK_ID = '77777777-7777-4777-8777-777777777777'
-const THREAD_ID = '88888888-8888-4888-8888-888888888888'
-const USER_ID = '99999999-9999-4999-8999-999999999999'
-const EXECUTOR_TOKEN = 'f1111111-1111-4111-8111-111111111111'
-
-const actorContext = (): AuthorizedActionContext => ({
-  actor: { actorType: 'user', actorId: USER_ID, roles: ['member'] },
-  tenant: {
-    organizationId: parseOrganizationId(ORG_ID),
-    projectId: parseProjectId(PROJECT_ID),
-    teamId: parseTeamId(TEAM_ID),
-  },
-  actionContext: { requestId: 'req-test' },
-})
-
-const runContext = (): RunContext => ({
-  agent: {
-    agentKind: 'shared',
-    effort: 'medium',
-    executionMode: 'inference',
-    id: AGENT_ID,
-    model: null,
-    name: 'Test Agent',
-    parentAgentId: null,
-    provider: null,
-    systemPrompt: null,
-  },
-  boundAgentIds: [],
-  channel: {
-    id: CHANNEL_ID,
-    organizationId: ORG_ID,
-    projectId: PROJECT_ID,
-    teamId: TEAM_ID,
-    systemChannelType: null,
-    visibility: 'public',
-  },
-  consumedSources: createConsumedSourceSink(),
-  run: { createdAt: new Date(), id: RUN_ID, replyPlacement: null, threadId: THREAD_ID },
-  task: { id: TASK_ID },
-})
 
 type FakePrisma = {
   approvalRequests: Array<Record<string, unknown>>
@@ -89,7 +39,7 @@ type FakePrisma = {
 export const effectKey = (row: { runId: string; toolCallId: string }): string =>
   `${row.runId}:${row.toolCallId}`
 
-const fakePrisma = (): FakePrisma => {
+const fakePrisma = (acceptedFinanceTerms = false): FakePrisma => {
   let rules: Array<Record<string, unknown>> = []
   const state = {
     approvalRequests: [] as Array<Record<string, unknown>>,
@@ -138,6 +88,11 @@ const fakePrisma = (): FakePrisma => {
     executorToken: EXECUTOR_TOKEN })
   const prisma = {
     ...admission,
+    financeTermsAcceptance: {
+      findFirst: async ({ where }: { where: { termsVersion: string; termsContentSha256: { in: string[] } } }) =>
+        acceptedFinanceTerms ? { id: 'acceptance', acceptedAt: new Date(), termsVersion: where.termsVersion,
+          termsContentSha256: where.termsContentSha256.in[0] } : null,
+    },
     guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     agentCard: { findUnique: async () => null },
@@ -272,6 +227,7 @@ export type LoopHarness = {
 }
 
 export const runLoop = async (input: {
+  acceptedFinanceTerms?: boolean
   allowBuiltinExec?: boolean
   builtinName?: string
   /** The toolset's first-class coding tools; their names join the executor names. */
@@ -298,7 +254,7 @@ export const runLoop = async (input: {
   toolName: string
   toolArgs?: Record<string, unknown>
 }): Promise<LoopHarness> => {
-  const fake = fakePrisma()
+  const fake = fakePrisma(input.acceptedFinanceTerms)
   const context = runContext()
   if (input.privateConversation) {
     context.consumedSources.addPrivateConversationSource({ sourceChannelId: CHANNEL_ID, sourceAuthorUserId: USER_ID })

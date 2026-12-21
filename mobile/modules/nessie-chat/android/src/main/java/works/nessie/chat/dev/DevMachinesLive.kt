@@ -109,22 +109,6 @@ private fun DevReadings(session: PageSession, data: JSONObject) {
 }
 
 @Composable
-internal fun DevFleets(session: PageSession) {
-    val actions = rememberActions()
-    val path = "$DEV_API/builderella"
-    val read = devSnapshotRead(session, path, actions.version) { session.page(path) }
-    DevScreen(session, session.dev("builderella.title"), actions) {
-        DevReadResult(session, read, actions, "machines.loadError") { data ->
-            if (data.rows("data").isEmpty()) NessieNotice(session.dev("builderella.connect"))
-            data.rows("data").forEach { fleet ->
-                NessieListRow(fleet.text("label"), subtitle = fleet.text("fleetId"), accessory = NessieRowAccessory.Chevron,
-                    onClick = { session.open(cardQuery("/dev/builderella", "fleet" to fleet.text("fleetId"))) })
-            }
-        }
-    }
-}
-
-@Composable
 internal fun DevBuilds(session: PageSession, id: String?) {
     val actions = rememberActions()
     val path = "$DEV_API/builds" + (id?.let { "/${segment(it)}" } ?: "")

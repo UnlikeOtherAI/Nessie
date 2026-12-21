@@ -162,7 +162,7 @@
       "<strong>Maskiner</strong>: les <strong>Kapasitet</strong> for teamets maskiner, datamaskinene dine og datamaskiner som er delt med deg, og se T3 Code-tilkoblingene.",
       "En maskin: under <strong>Tilgjengelighet</strong> setter du hva maskinen er, timene for kodeøkter og bygg, <strong>Økter samtidig</strong> og <strong>Lån ut til teamet</strong>, eller du trykker på <strong>Sett alt arbeid på pause</strong> eller <strong>Gjenoppta arbeidet</strong>. Hvert valg lagres når du gjør det. Timene bruker tidssonen som vises under dagene."
     ],
-    "pages": "På nettet, i iOS og på Android viser Dev økter og meldinger som er lagret på denne enheten mens forbindelsen gjenopprettes. Du kan sende meldinger igjen når Nessie har bekreftet tilgangen din.",
+    "pages": "På nettet, i iOS og på Android viser Dev økter og meldinger som er lagret på denne enheten mens forbindelsen gjenopprettes. Du kan sende meldinger igjen når Nessie har bekreftet tilgangen din. På iOS og Android kan du åpne Builderella for å se byggelogger eller DeepTest for å følge eksisterende saker.",
     "android": "På Android åpner du Mer og velger Dev for å se saker, lese øktlogger eller endre når en maskin er tilgjengelig. Åpne en sak eller en kodeøkt fra Dev-menyen. Saker som venter på svar fra deg, vises først."
   },
   "words": {

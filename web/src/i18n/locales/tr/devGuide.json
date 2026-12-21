@@ -162,7 +162,7 @@
       "<strong>Machines</strong>: ekip makineleri, bilgisayarlarınız ve sizinle paylaşılan bilgisayarlar için <strong>Capacity</strong> (Kapasite) bölümünü okuyun ve T3 Code bağlantılarını görün.",
       "Bir makine: <strong>Availability</strong> (Kullanılabilirlik) altında makinenin ne olduğunu, kodlama oturumları ve derlemeler için saatleri, <strong>Sessions at once</strong> (Aynı anda oturum) ve <strong>Lend to the team</strong> (Ekibe ödünç ver) ayarlarını yapın ya da <strong>Pause all work</strong> (Tüm işi duraklat) veya <strong>Resume work</strong> (İşi sürdür) düğmesine basın. Her seçim yaptığınız anda kaydedilir. Saatler, günlerin altında gösterilen saat dilimini kullanır."
     ],
-    "pages": "Web, iOS ve Android’de Dev yeniden bağlanırken bu cihazda kayıtlı oturumları ve mesajları gösterir. Nessie erişiminizi doğruladığında tekrar mesaj gönderebilirsiniz.",
+    "pages": "Web, iOS ve Android’de Dev yeniden bağlanırken bu cihazda kayıtlı oturumları ve mesajları gösterir. Nessie erişiminizi doğruladığında tekrar mesaj gönderebilirsiniz. iOS ve Android'de derleme günlüklerini incelemek için Builderella'yı, mevcut kayıtları takip etmek için DeepTest'i açın.",
     "android": "Android’de Diğer’i açın ve Dev’i seçerek iş kayıtlarını inceleyin, oturum günlüklerini okuyun veya bir bilgisayarın kullanılabilirliğini değiştirin. Dev menüsünden bir iş kaydı veya kodlama oturumu açın. Önce yanıtınızı bekleyen kayıtlar görünür."
   },
   "words": {

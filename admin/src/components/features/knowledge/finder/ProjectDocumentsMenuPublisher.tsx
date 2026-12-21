@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { useKnowledge } from '../KnowledgeProvider'
-import { buildProjectDocumentsChildren } from './buildDocumentsTreeModel'
+import { buildProjectDocumentsChildren } from './buildProjectDocumentsChildren'
 import type { FinderRowMenus } from './finder-menu-types'
 import { usePublishProjectDocumentsMenu } from '../../../shared/project-documents-menu'
 import { useDocumentsTreeExpansion } from '../../../shared/useDocumentsTreeExpansion'

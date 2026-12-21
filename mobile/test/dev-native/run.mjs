@@ -1,7 +1,8 @@
-// Two checks on the native Dev screens that need no app build:
+// Checks on the native Dev screens that need no app build:
 //   1. the route matcher and the settings model, compiled from the production files and run;
 //   2. a type check of every Dev screen for the iOS simulator, against stand-ins for the
 //      parts of the app the screens only draw with.
+import { checkFleetExchange } from './fleet-round-trip.mjs'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -18,6 +19,11 @@ try {
     source('ChatWire'), source('ChatAlertRoute'), source('Clients/ClientsRoute'), here('ModelStubs.swift'), here('main.swift'),
     '-o', executable], { stdio: 'inherit' })
   execFileSync(executable, [], { stdio: 'inherit' })
+
+  const fleet = join(dir, 'fleet')
+  execFileSync('swiftc', ['-swift-version', '5', source('DevFleetExchange'), source('ChatWire'),
+    here('FleetRoundTrip.swift'), '-o', fleet], { stdio: 'inherit' })
+  await checkFleetExchange(fleet)
 
   const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()
   const ui = here('../../../packages/mobile-ui/ios/Sources/NessieUI/')

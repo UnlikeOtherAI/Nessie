@@ -250,7 +250,9 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
                   {t('terms.fullTermsHeading')}
                 </span>
                 <span className="break-all font-mono">
-                  {authoritativeDoc.effectiveDate} · SHA-256: {authoritativeDoc.contentSha256}
+                  {t('terms.documentDigest', {
+                    date: authoritativeDoc.effectiveDate, hash: authoritativeDoc.contentSha256,
+                  })}
                 </span>
               </div>
 

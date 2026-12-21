@@ -2221,6 +2221,7 @@
     "heading": "Podmínky sekce Finance a CFO agenta a právní upozornění",
     "versionBadge": "Verze {{version}}",
     "scrollRegionLabel": "Úplné znění podmínek sekce Finance a CFO",
+    "documentDigest": "{{date}} · SHA-256: {{hash}}",
     "fullTermsHeading": "Úplné závazné znění podmínek",
     "scrollToBottomHint": "Pro zpřístupnění přijetí sjeďte na konec podmínek výše.",
     "acknowledgementsHeading": "Pro pokračování potvrďte všechna čtyři prohlášení",

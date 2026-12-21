@@ -162,7 +162,7 @@
       "<strong>Stroje</strong>: přečtěte si <strong>Kapacita</strong> týmových strojů, vašich počítačů a počítačů sdílených s vámi a prohlédněte si připojení T3 Code.",
       "Stroj: v <strong>Dostupnost</strong> nastavte, čím stroj je, hodiny pro programovací relace a buildy, <strong>Relace najednou</strong> a <strong>Půjčit týmu</strong>, nebo stiskněte <strong>Pozastavit všechnu práci</strong> či <strong>Obnovit práci</strong>. Každá volba se uloží, jakmile ji provedete. Hodiny používají časové pásmo zobrazené pod dny."
     ],
-    "pages": "Na webu, iOS i Androidu uvidíte při obnovování připojení v části Vývoj relace a zprávy uložené na tomto zařízení. Po ověření přístupu můžete opět posílat zprávy.",
+    "pages": "Na webu, iOS i Androidu uvidíte při obnovování připojení v části Vývoj relace a zprávy uložené na tomto zařízení. Po ověření přístupu můžete opět posílat zprávy. V iOS a Androidu otevřete Builderellu pro zobrazení protokolů sestavení nebo DeepTest pro sledování stávajících tiketů.",
     "android": "Na Androidu otevřete Další a vyberte Dev. Můžete prohlížet tikety, číst záznamy relací a měnit dostupnost počítače. Z nabídky Dev otevřete úkol nebo programovací relaci. Jako první uvidíte úkoly, které čekají na vaši odpověď."
   },
   "words": {

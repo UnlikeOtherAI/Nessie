@@ -162,7 +162,7 @@
       "<strong>Máquinas</strong>: lee la <strong>Capacidad</strong> de las máquinas del equipo, tus ordenadores y los ordenadores compartidos contigo, y consulta las conexiones de T3 Code.",
       "Una máquina: en <strong>Disponibilidad</strong>, define qué es la máquina, las horas para sesiones de programación y compilaciones, <strong>Sesiones a la vez</strong> y <strong>Prestar al equipo</strong>, o pulsa <strong>Pausar todo el trabajo</strong> o <strong>Reanudar el trabajo</strong>. Cada elección se guarda al hacerla. Las horas usan la zona horaria que se muestra bajo los días."
     ],
-    "pages": "En la web, iOS y Android, Dev muestra las sesiones y los mensajes guardados en este dispositivo mientras se vuelve a conectar. Podrás volver a enviar mensajes cuando Nessie confirme tu acceso.",
+    "pages": "En la web, iOS y Android, Dev muestra las sesiones y los mensajes guardados en este dispositivo mientras se vuelve a conectar. Podrás volver a enviar mensajes cuando Nessie confirme tu acceso. En iOS y Android, abre Builderella para consultar los registros de compilación o DeepTest para seguir los tickets existentes.",
     "android": "En Android, abre Más y elige Dev para consultar tickets, leer los registros de las sesiones o cambiar la disponibilidad de un equipo. Abre un ticket o una sesión de programación desde el menú Dev. Primero verás los tickets que esperan tu respuesta."
   },
   "words": {

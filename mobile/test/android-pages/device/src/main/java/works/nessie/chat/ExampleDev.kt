@@ -15,9 +15,20 @@ internal class ExampleDev {
     private val session = "/api/v1/executors/studio/t3-sessions/review"
     private val coding = "/api/v1/executors/studio/coding-sessions/print"
     private var attempt = 0
+    private val controller by lazy { ProbeController() }
 
     suspend fun answer(path: String, body: String?): String? {
         val result = when (path.substringBefore('?')) {
+            "$DEV_API/builderella" -> controller.hosts()
+            "$DEV_API/builderella/exchange" -> controller.respond(JSONObject(requireNotNull(body)))
+            "/api/v1/integrations/deeptest/access" -> """{"access":{"organisation":"Print studio",
+                "identity":{"state":"verified","name":"Sky"},"agreement":{"state":"signed","by":"Sky"}},
+                "document":{"version":"1","sections":[{"id":"intro","title":"Scope","paragraphs":["Example terms."]}]}}"""
+            "/api/v1/integrations/deeptest/projects" -> """{"locked":false,"people":[{"name":"Sky","state":"verified"}],
+                "projects":[{"id":"print","name":"Proof reader","repository":{"label":"print/studio"},
+                "review":{"state":"finished"},"open":{"medium":1}}]}"""
+            "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print"},"findings":[
+                {"ticket":{"id":"ticket","key":"SEC-85","progress":"doing"}}]}"""
             "$DEV_API/work" -> """{"items":[{"taskId":"paper","title":"Choose paper","stage":"working"}]}"""
             "$DEV_API/machines/t3-sessions" -> """[{"executorId":"studio","label":"Studio Mac","enabled":true,
                 "available":true,"snapshot":{"environmentId":"print","rows":[$thread]}}]"""
