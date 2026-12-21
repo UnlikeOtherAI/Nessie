@@ -12,6 +12,16 @@ import { specialistEdgeCreatesCycle } from './agent-specialists.js'
 import { OutcomeJobError, requireOutcomeJob, type OutcomeJobDb } from './outcome-job-authority.js'
 import { resolveLiveProfileRoute } from './outcome-job-profiles.js'
 
+// A private job does not make its output private. Older setup cards did
+// not state who could read the drafts and cannot authorize their release.
+const validateDestination = ({ scope: { destination } }: OutcomeJobSetupProposal): void => {
+  const outbox = destination?.kind === 'external' && destination.ref === 'clients_outbox'
+  if (outbox !== (destination?.audience === 'team')) {
+    throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE',
+      'Set destination.audience to "team" for the shared Clients Outbox only. Present a new proposal.', 409)
+  }
+}
+
 const validateProposalReferences = (proposal: OutcomeJobSetupProposal): void => {
   const keys = new Set<string>()
   for (const agent of proposal.proposedAgents) {
@@ -48,6 +58,7 @@ export const proposeOutcomeJobSetup = async (
     throw new OutcomeJobError('OUTCOME_JOB_CLOSED', 'This job is closed.', 409)
   }
   const proposal = OutcomeJobSetupProposalSchema.parse(input)
+  validateDestination(proposal)
   validateProposalReferences(proposal)
   if (proposedByRunId) {
     const proposer = await prisma.run.findFirst({ where: { id: proposedByRunId,
@@ -162,7 +173,10 @@ const verifySetupCardResponse = async (
   }
   const card = await prisma.agentCard.findUnique({
     where: { id: revision.approvalCardId },
-    include: { responseMessage: { select: { userId: true, deletedAt: true, threadId: true, role: true } }, run: { select: { outcomeJobId: true } } },
+    include: {
+      responseMessage: { select: { userId: true, deletedAt: true, threadId: true, role: true } },
+      run: { select: { outcomeJobId: true } },
+    },
   })
   const prepared = PreparedApproval.safeParse(card?.preparedActions)
   if (!card || card.organizationId !== job.organizationId || card.threadId !== job.originThreadId
@@ -195,9 +209,10 @@ export const isApprovedOutcomeDraftAssignment = async (prisma: OutcomeJobDb, inp
   } })) return false
   const { scope } = OutcomeJobSetupProposalSchema.parse(revision.proposal)
   if (scope.destination?.kind !== 'external' || scope.destination.ref !== 'clients_outbox'
-    || !scope.allowedActions.includes(input.toolName)) return false
+    || scope.destination.audience !== 'team' || !scope.allowedActions.includes(input.toolName)) return false
   try {
-    if (!revision.approvalCardId || input.responseCardId && input.responseCardId !== revision.approvalCardId) return false
+    if (!revision.approvalCardId
+      || input.responseCardId && input.responseCardId !== revision.approvalCardId) return false
     const responseId = input.responseCardId ? input.messageId : (await prisma.agentCard.findUnique({
       where: { id: revision.approvalCardId }, select: { responseMessageId: true },
     }))?.responseMessageId
@@ -365,6 +380,7 @@ export const approveOutcomeJobSetup = async (
     })
     if (!revision) throw new OutcomeJobError('OUTCOME_JOB_PROPOSAL_STALE', 'Setup revision not found.', 409)
     await verifySetupCardResponse(tx, current, revision, input.responseMessageId)
+    validateDestination(OutcomeJobSetupProposalSchema.parse(revision.proposal))
     if (revision.approvedAt && current.approvedSetupRevisionId === revision.id
       && ['working', 'needs_access'].includes(current.status)) return current
     if (revision.approvedAt) {

@@ -289,7 +289,8 @@ verified chat trigger. Within a job only the assigned specialist can use this
 proof, including when returning from a temporary worker. The proof belongs to
 the specialist, never the returning lead. Whether the person presses Accept,
 types an acceptance or reopens the job, the current approved revision must name
-the external destination `clients_outbox` and the specific operation
+the external destination `clients_outbox`, explicitly set `destination.audience`
+to `team` and name the specific operation
 (`clients_message_prepare` or `clients_message_revise`) in `allowedActions`.
 A private chat plan alone cannot release material into the team Outbox. New requests keep that person's `requestedByUserId`.
 This grants no right to send or schedule. A schedule, unattended trigger or

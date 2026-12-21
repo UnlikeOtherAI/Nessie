@@ -19,11 +19,14 @@ audience is and a model's reading of the request do not enter it.
   returning coordinator to the same person's original chat run. Check the
   captured identity, team, room, message authorship and manual trigger
   delivery before rechecking current access to every source and the Outbox.
-  Inside a job bind the acting run to its own active specialist invocation.
+  A temporary worker cannot use this proof, even under its parent's agent ID.
+  Outside a job require a specialist relationship. Inside a job bind the acting
+  run to its own active specialist invocation.
   A typed acceptance, button press and later owner turn all require the same
   approved setup. A lead or returned child cannot lend that approval.
   Verify the exact response and approved revision, its active specialist assignment,
-  the explicit Outbox destination and the requested draft operation. Mixed turns,
+  the explicit Outbox destination, its team audience and the requested draft
+  operation. Mixed turns,
   replays and unrelated cards cannot use that proof.
   A deleted message or a revoked grant closes this path. The original
   requester can review the draft. The assignment confers no interactive turn,

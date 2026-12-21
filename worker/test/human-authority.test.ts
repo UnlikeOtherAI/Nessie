@@ -1,4 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises'
+import { loadOrchestrationContext } from '../src/run/orchestrate-context.js'
 import { startHumanAuthorityMonitor } from '../src/run/human-authority-monitor.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -15,6 +16,48 @@ const original = () => AuthorizedActionContextSchema.parse({ actor: { actorType:
 const allowed = { status: 'allowed' as const, recheckBy: new Date(Date.now() + 60_000),
   entitlements: { kind: 'uoa' as const, organizationId: id, organizationRole: 'member',
     teamIds: [id], teamRoles: { team: 'member' }, userId: id } }
+
+test('queued policy and mention decisions recover the original UOA reader before filtering history', async () => {
+  const prisma = {
+    channel: { findFirst: async () => ({ systemChannelType: 'client_channel', teamId: id, projectId: null }) },
+    message: { findMany: async ({ include }: { include?: unknown }) => include
+      ? [{ id: 'earlier', content: 'Jasně, včera.', role: 'user', userId: id, basisScopes: [],
+        disclosureSources: [{ sourceAuthorUserId: id, sourceChannelId: id }] }] : [] },
+    attachment: { findMany: async () => [] },
+  } as unknown as PrismaClient
+  for (const policy of [true, false]) {
+    let prepared = 0
+    const admission = Object.assign(async () => allowed, {
+      prepare: async (scope: { uoaIdentity?: unknown }) => {
+        prepared++
+        assert.deepEqual(scope.uoaIdentity, original().actionContext.uoaIdentity)
+        return { decision: allowed, receipt: {} as HumanAuthorityReceipt }
+      }, consume: async () => allowed,
+    }) as HumanAuthorityAdmission
+    const payload = JSON.parse(JSON.stringify({ actorContext: original(), role: 'user', channelId: id,
+      threadId: id, messageId: 'new', content: 'A co teď?', channelAgents: [],
+      agentMentions: policy ? [] : [id] })) as Parameters<typeof loadOrchestrationContext>[1]
+    const read = () => loadOrchestrationContext({ prisma, humanAuthorityAdmission: admission }, payload,
+      { organizationId: id, visibility: 'public' }, undefined, policy)
+    const view = await read()
+    assert.deepEqual(view.recentMessages.map(m => m.content), ['Jasně, včera.'])
+    if (policy) assert.deepEqual(view.disclosureSources, [{ sourceAuthorUserId: id, sourceChannelId: id }])
+    await read()
+    assert.equal(prepared, 1, 'an already verified reader keeps its admission within the attempt')
+  }
+})
+
+test('a denied decision reader defers the job instead of silently judging empty history', async () => {
+  const { resolveDecisionViewer } = await import('../src/run/orchestrate-context.js')
+  for (const status of ['denied', 'unavailable'] as const) {
+    const decision = status === 'denied' ? { status, interactionRequired: true } : { status }
+    const admission = Object.assign(async () => decision,
+      { prepare: async () => ({ decision }), consume: async () => decision }) as HumanAuthorityAdmission
+    await assert.rejects(resolveDecisionViewer({ prisma: {} as PrismaClient, humanAuthorityAdmission: admission },
+      original(), { id, organizationId: id }, []), (error: unknown) =>
+      error instanceof HumanAuthorityDeferredError && error.authorityStatus === status)
+  }
+})
 
 test('every worker boundary prepares only its original captured proof and carries live roles', async () => {
   const actor = original()

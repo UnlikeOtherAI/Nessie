@@ -1,5 +1,5 @@
 import {
-  partitionByDisclosure, resolveDisclosureViewer, selectFollowingAgentIds,
+  consumeActorHumanAuthority, partitionByDisclosure, resolveDisclosureViewer, selectFollowingAgentIds,
   originalHumanAuthorId, type BasisScopeRow,
 } from '@nessie/runtime'
 import type { OrchestrateDecideJobPayload } from '@nessie/schemas'
@@ -7,6 +7,9 @@ import type { PrismaClient } from '@prisma/client'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import { describeAttachments, loadMessageAttachments } from './message-attachments.js'
 import { engagementIdFor } from './orchestrate-candidates.js'
+import {
+  createWorkerHumanAuthority, HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps,
+} from './human-authority.js'
 
 /**
  * Whose eyes a decision window is read through: the triggering person's live
@@ -15,16 +18,22 @@ import { engagementIdFor } from './orchestrate-candidates.js'
  * windows cannot disagree about what exists.
  */
 export const resolveDecisionViewer = async (
-  prisma: PrismaClient,
+  deps: WorkerHumanAuthorityDeps,
   actorContext: OrchestrateDecideJobPayload['actorContext'],
   channel: { id: string; organizationId: string },
   basis: readonly BasisScopeRow[],
-) => resolveDisclosureViewer(
-  prisma,
-  channel.organizationId,
-  actorContext.actionContext.effectiveUserId
-    ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined),
-  {
+) => {
+  const { prisma } = deps
+  const userId = actorContext.actionContext.effectiveUserId
+    ?? (actorContext.actor.actorType === 'user' ? actorContext.actor.actorId : undefined)
+  // Policy and mention decisions can reach either window without engagement
+  // admission. Queue JSON carries the original identity but loses its receipt.
+  if (userId && actorContext.actionContext.uoaIdentity) {
+    const carried = await consumeActorHumanAuthority(prisma, actorContext)
+    if (carried.status === 'expired') await createWorkerHumanAuthority(deps, actorContext)()
+    else if (carried.status !== 'allowed') throw new HumanAuthorityDeferredError(carried.status)
+  }
+  return resolveDisclosureViewer(prisma, channel.organizationId, userId, {
     agentId: actorContext.actor.actorType === 'agent'
       ? actorContext.actor.actorId
       : actorContext.actionContext.agentId,
@@ -35,8 +44,8 @@ export const resolveDecisionViewer = async (
     }),
     uoaIdentity: actorContext.actionContext.uoaIdentity,
     sourceActor: actorContext, requiredScopes: basis,
-  },
-)
+  })
+}
 
 /**
  * A message can be nothing but a photo. Naming its files gives a judgement
@@ -58,7 +67,7 @@ export const loadAttachmentAnnotator = async (
 
 /** Loads the decision window once, under the triggering person's live visibility. */
 export const loadOrchestrationContext = async (
-  deps: { prisma: PrismaClient },
+  deps: WorkerHumanAuthorityDeps,
   payload: OrchestrateDecideJobPayload,
   channel: { organizationId: string; visibility?: string },
   replyRootContextId?: string,
@@ -92,7 +101,7 @@ export const loadOrchestrationContext = async (
   // windows disagreeing about what exists is its own defect. Withheld turns
   // are dropped rather than placeheld: there is no reader here to show a
   // placeholder to.
-  const viewer = await resolveDecisionViewer(deps.prisma, actorContext, {
+  const viewer = await resolveDecisionViewer(deps, actorContext, {
     id: payload.channelId, organizationId: channel.organizationId,
   }, recentDbMessages.flatMap(message => message.basisScopes ?? []))
   const visible = partitionByDisclosure(recentDbMessages, viewer).visible

@@ -23,10 +23,12 @@ export const loadOutcomeJobPromptFacts = async (
     `Approved outcome: ${job.outcome}`,
     `Status: ${job.status}. Resources: ${proposal.scope.resourceRefs.join('; ') || 'none listed'}.`,
     `Permitted actions: ${proposal.scope.allowedActions.join('; ') || 'none listed'}.`,
-    `Audience: ${proposal.scope.audience.kind}${proposal.scope.audience.kind === 'project'
+    `Job audience: ${proposal.scope.audience.kind}${proposal.scope.audience.kind === 'project'
       ? ` (${proposal.scope.audience.projectId})` : ''}.`,
     `Destination: ${proposal.scope.destination
       ? `${proposal.scope.destination.kind} ${proposal.scope.destination.ref}` : 'origin conversation'}.`,
+    ...(proposal.scope.destination?.audience === 'team'
+      ? ['Everyone on this team can read the Outbox drafts. Each send needs separate approval.'] : []),
     `Deliverables: ${proposal.deliverables.join('; ') || 'none listed'}.`,
     ...(effort ? [`Suggested effort (advice, not a limit): ${effort}.`] : []),
   ].join('\n') : null
