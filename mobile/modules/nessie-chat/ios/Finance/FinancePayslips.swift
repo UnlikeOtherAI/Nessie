@@ -127,7 +127,7 @@ struct FinanceVerified<Content: View>: View {
   }
 }
 
-private struct PayrollConfirmation: View {
+struct PayrollConfirmation: View {
   let session: FinanceSession
   let current: () -> Bool
   let refresh: () -> Void

@@ -3,6 +3,11 @@ import Foundation
 func financeCopy(_ key: String) -> String { key }
 
 let id = "902e1ab8-8846-407e-88b6-548dfc982a82"
+precondition(FinanceRoute("/finance/live/month-end")?.section == .monthEnd)
+precondition(FinanceRoute("/finance/live/month-end?month=2024-02")?.section == .monthEnd)
+precondition(FinanceRoute("/finance/live/month-end?month=0000-01") == nil)
+precondition(FinanceRoute("/finance/live/month-end?month=2025-13") == nil)
+precondition(FinanceRoute("/finance/live/month-end?month=2025-12&month=2025-11") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)
@@ -71,4 +76,10 @@ var entry = CashEntry(action: "entry", page: page, today: "2026-12-21")
 entry.values["amount"] = "-0,01"
 entry.values["description"] = "Fee"
 precondition(entry.command?["amount"] as? String == "-0.01" && entry.command?["supplierId"] is NSNull)
+precondition(FinanceMonth("2024-02")?.until == "2024-02-29")
+precondition(FinanceMonth("2100-02")?.until == "2100-02-28")
+precondition(FinanceMonth("2026-01")?.previous == "2025-12")
+precondition(FinanceMonth("2026-12")?.models.count == 29)
+precondition(FinanceMonth("2027-01")?.models == ["internal"])
+precondition(FinanceRoute("/finance/live/cash/accounts?search=A+B%2BC")?.params["search"] == "A B+C")
 print("Finance routes, amounts, time and cash entry checks passed")

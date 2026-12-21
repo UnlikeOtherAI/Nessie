@@ -111,7 +111,9 @@ internal fun FinanceVerified(
 }
 
 @Composable
-private fun PayrollConfirmation(session: PageSession, actions: PageActions, current: () -> Boolean) {
+internal fun PayrollConfirmation(
+    session: PageSession, actions: PageActions, current: () -> Boolean, verified: () -> Unit = actions::refresh,
+) {
     var challenge by remember { mutableStateOf<JSONObject?>(null) }
     var first by remember { mutableStateOf("") }
     var second by remember { mutableStateOf("") }
@@ -136,7 +138,7 @@ private fun PayrollConfirmation(session: PageSession, actions: PageActions, curr
                 challenge = data
             } else {
                 challenge = null
-                actions.refresh()
+                verified()
             }
         }
     }

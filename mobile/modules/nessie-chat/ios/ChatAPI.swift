@@ -270,7 +270,13 @@ final class ChatAPI: ObservableObject {
     try await withRenewal(request(path, "GET"), path: path) { req, notify in
       let (temporary, response) = try await session.download(for: req)
       defer { try? FileManager.default.removeItem(at: temporary) }
-      try check(response, for: req, notifyRenewal: notify)
+      var detail = Data()
+      if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode),
+        let handle = try? FileHandle(forReadingFrom: temporary) {
+        defer { try? handle.close() }
+        detail = (try? handle.read(upToCount: 65_536)) ?? Data()
+      }
+      try check(response, for: req, detail, notifyRenewal: notify)
       try Task.checkCancellation()
       guard isActive else { throw CancellationError() }
       #if os(iOS)

@@ -58,6 +58,7 @@ private fun AdmittedFinancePage(session: PageSession) {
             }
             admitted == null || read.loading -> NessieSpinner(label = session.finance("cash.loading"))
             !admitted.terms.getBoolean("accepted") -> FinanceTerms(session, admitted.terms.obj("document"), actions)
+            session.uri.path == "/finance/live/month-end" -> FinanceMonthEnd(session)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)
@@ -84,11 +85,18 @@ internal fun FinanceScreen(
     NessieScreen(surface = NessieScreenSurface.Grouped, topBar = {
         NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
     }, onRefresh = { if (actions.busy == null) actions.refresh() }) {
-        LocalFinanceFiles.current.problem?.let {
+        val files = LocalFinanceFiles.current
+        files.confirm?.let { retry ->
+            NessieNotice(session.finance("cashReports.confirmPayrollDownload"))
+            PayrollConfirmation(session, actions, { session.active() && files.confirm === retry }, retry)
+            NessieButton(session.finance("cancel"), { files.confirm = null; files.problem = null },
+                enabled = actions.busy == null)
+        }
+        files.problem?.takeIf { files.confirm == null }?.let {
             NessieErrorState(session.finance(it), layout = NessieStateLayout.Inline)
         }
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-        content()
+        if (files.confirm == null) content()
     }
 }
 

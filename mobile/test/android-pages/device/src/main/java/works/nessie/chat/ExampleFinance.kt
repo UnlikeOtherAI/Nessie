@@ -21,6 +21,19 @@ internal class ExampleFinance {
         .put("endOn", "2026-11-30").put("payOn", "2026-11-30").put("adjustment", false)
 
     fun answer(path: String, body: String?): String? {
+        if (path.startsWith("/api/v1/tasks/")) {
+            val ticket = JSONObject().put("organizationId", "org").put("id", identifier).put("title", "November travel")
+            val attachment = JSONObject().put("id", identifier).put("taskId", identifier).put("filename", "rail.pdf")
+            val pending = JSONObject(attachment.toString()).put("id", "77ebda0b-9989-4286-9efd-6673464f162f")
+                .put("filename", "pending.pdf").put("external", JSONObject().put("status", "pending"))
+            val result = when (path.substringBefore('?')) {
+                "/api/v1/tasks/search" -> JSONArray().put(ticket)
+                "/api/v1/tasks/$identifier" -> ticket
+                "/api/v1/tasks/$identifier/attachments" -> JSONObject().put("attachments", JSONArray().put(pending).put(attachment))
+                else -> return null
+            }
+            return JSONObject().put("data", result).toString()
+        }
         if (!path.startsWith("$FINANCE_API/")) return null
         val data = JSONObject().put("organizationId", "org").put("teamId", "team")
         when (path.substringBefore('?').removePrefix("$FINANCE_API/")) {
@@ -52,6 +65,15 @@ internal class ExampleFinance {
                 .put("group", "category").put("name", "Fares").put("kind", "expense")))
             "expense-review/count" -> data.put("pending", 1)
             "cash/reports/home" -> data.put("started", true).put("awaitingEntry", 2).put("unmatchedLines", 1)
+            "payroll/access" -> data.put("canExportPapers", true)
+            "cash/reports/month-end/2026-11" -> data.put("month", "2026-11")
+                .put("receipts", 2).put("unmatched", 1).put("canDownload", true)
+            "cash/reports/month-end/2026-11/evidence" -> {
+                val link = JSONObject(checkNotNull(body))
+                check(link.getString("ticketId") == identifier && link.getString("attachmentId") == identifier)
+                data.put("month", "2026-11").put("attachmentId", identifier)
+            }
+            "general-ledger/close-review" -> data.put("from", "2026-01-01").put("until", "2026-11-30").put("pending", 4)
             "cash/reports/overview" -> data.put("through", "2026-12-20").put("balances", JSONArray()
                 .put(JSONObject().put("currency", "GBP").put("amount", "1542.09"))
                 .put(JSONObject().put("currency", "EUR").put("amount", "-15.50")))

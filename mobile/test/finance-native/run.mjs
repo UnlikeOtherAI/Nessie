@@ -14,7 +14,7 @@ const run = (tool, args) => execFileSync(tool, args, { stdio: 'inherit' })
 try {
   const executable = join(work, 'finance')
   run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
-    source('Finance/FinanceDecimal'), source('ChatWire'), source('Finance/CashEntry'),
+    source('Finance/FinanceMonth'), source('Finance/FinanceDecimal'), source('ChatWire'), source('Finance/CashEntry'),
     join(test, 'main.swift'), '-o', executable])
   run(executable, [])
   const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()

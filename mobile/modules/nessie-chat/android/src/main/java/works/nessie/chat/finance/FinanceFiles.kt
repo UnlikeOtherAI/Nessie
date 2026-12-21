@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -60,6 +61,7 @@ internal class FinanceFiles {
     var selection by mutableStateOf<ReceiptSource?>(null)
     var problem by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
+    var confirm by mutableStateOf<(() -> Unit)?>(null)
     var pick: () -> Unit = {}
     var photograph: () -> Unit = {}
     var save: (String, String) -> Unit = { _, _ -> }
@@ -75,7 +77,7 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
     val resolver = context.contentResolver
     val scope = rememberCoroutineScope()
     val files = remember { FinanceFiles() }
-    var destination by remember { mutableStateOf<String?>(null) }
+    var destination by remember { mutableStateOf<CompletableDeferred<Uri?>?>(null) }
     var photo by remember { mutableStateOf<File?>(null) }
     DisposableEffect(Unit) { onDispose { photo?.delete() } }
     fun select(load: () -> ReceiptSource) {
@@ -120,27 +122,47 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (it) capture() else files.problem = "cash.receiptFile"
     }
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-        val path = destination
-        destination = null
-        if (path != null && uri != null && session.active()) {
-            files.busy = true
-            files.problem = null
-            scope.launch {
-                try {
-                    session.previewAttachment(path, context.cacheDir, RECEIPT_LIMIT.toLong()) { file ->
-                        withContext(Dispatchers.IO) {
-                            check(session.active())
-                            file.inputStream().use { input ->
-                                checkNotNull(resolver.openOutputStream(uri)).use { input.copyTo(it) }
-                            }
+    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) {
+        destination?.complete(it)
+    }
+    fun download(path: String, name: String) {
+        if (files.busy) return
+        files.busy = true
+        files.problem = null
+        files.confirm = null
+        scope.launch {
+            try {
+                val limit = if (name.endsWith(".zip") || name.endsWith(".csv")) Long.MAX_VALUE else RECEIPT_LIMIT.toLong()
+                session.previewAttachment(path, context.cacheDir, limit) { file ->
+                    check(session.active())
+                    val result = CompletableDeferred<Uri?>()
+                    destination = result
+                    save.launch(name)
+                    val uri = result.await() ?: return@previewAttachment
+                    withContext(Dispatchers.IO) {
+                        check(uri.scheme == "content" && session.active())
+                        file.inputStream().use { input ->
+                            checkNotNull(resolver.openOutputStream(uri)).use { input.copyTo(it) }
                         }
                     }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    files.problem = "cash.unavailable"
-                } finally { files.busy = false }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: PageFailure) {
+                files.problem = when (error.detail?.text("code")) {
+                    "FINANCE_PAYROLL_CONFIRMATION_REQUIRED" -> {
+                        files.confirm = { download(path, name) }
+                        "cashReports.confirmPayrollDownload"
+                    }
+                    "FINANCE_PAYROLL_RECIPIENT_CHANGED" -> "cashReports.payrollRecipientChanged"
+                    "FINANCE_NATIVE_APPROVAL_REQUIRED" -> "cashReports.payrollApproval"
+                    else -> if (error.code == "HTTP_403") "cash.denied" else "cashReports.exportFailed"
+                }
+            } catch (_: Exception) {
+                files.problem = "cashReports.exportFailed"
+            } finally {
+                destination = null
+                files.busy = false
             }
         }
     }
@@ -154,13 +176,7 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
             if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) capture()
             else permission.launch(Manifest.permission.CAMERA)
         }
-        files.save = { path, name ->
-            if (destination == null && !files.busy) {
-                destination = path
-                try { save.launch(name) }
-                catch (_: Exception) { destination = null; files.problem = "cash.unavailable" }
-            }
-        }
+        files.save = ::download
     }
     CompositionLocalProvider(LocalFinanceFiles provides files, content = content)
 }

@@ -31,6 +31,18 @@ capture real pay, email codes or tax data in a screenshot.
   Compare the invoice totals and due dates with the web view. Deny one source
   and verify that the other sources remain available.
 
+## Month end
+
+- Check the previous month using the team's business date, including a January
+  rollover. Try a leap February and a month outside the national model year.
+  A missing or denied ledger must never display zero pending entries.
+- Compare the three counts and follow the links. Check the accounting package
+  and separate payroll archive with cash-only and payroll-only access. Confirm
+  that payroll is excluded by default and that identity checks precede saving.
+- Search for an archived ticket. Pick a stored attachment, link it to the
+  selected month and check the filename. Removed and pending files must stay
+  out of the picker. Change teams during search and after opening the picker.
+
 ## Cash book
 
 - Open accounts, transactions, suppliers and receipts. Search for a name with

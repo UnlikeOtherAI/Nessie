@@ -6,6 +6,14 @@ const id = '3441514d-03fb-45cf-ab75-57957511db56'
 const review = '/finance/live/cash/receipts?tab=review'
 const employee = '/finance/live/me'
 
+test('monthEnd checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/month-end'), 'monthEnd')
+  assert.equal(nativeFinanceSection('/finance/live/month-end?month=2024-02'), 'monthEnd')
+  assert.equal(nativeFinanceSection('/finance/live/month-end?month=0000-01'), null)
+  assert.equal(nativeFinanceSection('/finance/live/month-end?month=2025-13'), null)
+  assert.equal(nativeFinanceSection('/finance/live/month-end?month=2025-12&month=2025-11'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

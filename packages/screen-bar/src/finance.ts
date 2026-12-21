@@ -1,6 +1,7 @@
 /** Both the installed app and the hosted shell must recognise a Finance address.
  * A new screen gets a new capability so old builds keep their working presenter. */
 export const NATIVE_FINANCE_SECTIONS = [
+  'monthEnd',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -14,6 +15,8 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     return true
   }
   if ((path === '/finance/live' || path === '/finance') && only('entityId')) return 'home'
+  if (path === '/finance/live/month-end' && only('month', 'entityId')
+    && (!params.has('month') || /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(params.get('month') ?? ''))) return 'monthEnd'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {

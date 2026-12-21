@@ -4,6 +4,7 @@ import Foundation
 /// as an unfiltered list or a malformed record address as a new submission.
 struct FinanceRoute: Equatable {
   enum Section: String, CaseIterable {
+    case monthEnd
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -16,6 +17,7 @@ struct FinanceRoute: Equatable {
   var creating: Bool { path == "/finance/live/me/receipts/new" }
   var page: Int { Int(params["page"] ?? "") ?? 1 }
   var title: String {
+    if section == .monthEnd { return financeCopy("cashReports.monthEnd") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -28,23 +30,32 @@ struct FinanceRoute: Equatable {
     return financeCopy(staff ? "employee.queue" : "employee.title")
   }
 
-  init?(_ address: String) {
+  private static func fields(_ address: String) -> [String: String]? {
     guard !address.contains("#"), !address.contains("\\"), !address.contains(where: \.isNewline),
-      let url = URLComponents(string: address) else { return nil }
-    let path = ChatPath.pathname(address)
+      let url = URLComponents(string: address.replacingOccurrences(of: "+", with: "%20")) else { return nil }
     var query = [String: String]()
     for item in url.queryItems ?? [] {
       guard query[item.name] == nil else { return nil }
       query[item.name] = item.value ?? ""
     }
-    func only(_ keys: String...) -> Bool { query.keys.allSatisfy(keys.contains) }
     if let raw = query["page"] {
       guard let value = Int(raw), String(value) == raw, (1...1_000_000).contains(value) else { return nil }
     }
+    return query
+  }
+
+  init?(_ address: String) {
+    guard let query = Self.fields(address) else { return nil }
+    let path = ChatPath.pathname(address)
+    func only(_ keys: String...) -> Bool { query.keys.allSatisfy(keys.contains) }
     self.path = path
     params = query
     if ["/finance", "/finance/live"].contains(path), only("entityId") {
       section = .home
+      recordID = nil
+    } else if path == "/finance/live/month-end", only("month", "entityId") {
+      if let month = query["month"], FinanceMonth(month) == nil { return nil }
+      section = .monthEnd
       recordID = nil
     } else if path == "/finance/live/cash/operations", only("key", "entityId") {
       section = .cashLookup
