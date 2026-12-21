@@ -123,10 +123,11 @@ test('resolveAffectedAdminComponents handles single domains, reverse-import coup
   assert.deepEqual(resolveAffectedAdminComponents(['api/src/routes/finance.ts', 'docs/navigation/overview.md']), [])
 
   const singleDomainCases = [
-    ['admin/src/navigation/route-back-labels.ts', ['shell-nav']],
     ['admin/test/navigation-controller.test.ts', ['shell-nav']],
     ['admin/src/lib/dictation-text.ts', ['conversations-agents']],
     ['admin/test/agent-scope.test.ts', ['conversations-agents']],
+    ['admin/src/components/features/channels/feed-streams.ts', ['conversations-agents']],
+    ['admin/test/feed-streams.test.ts', ['conversations-agents']],
     ['admin/src/facades/finance-cash/api.ts', ['finance-clients']],
     ['admin/test/finance-cash-submit.test.ts', ['finance-clients']],
     ['admin/src/facades/tables/keys.ts', ['knowledge-projects']],
@@ -141,6 +142,10 @@ test('resolveAffectedAdminComponents handles single domains, reverse-import coup
   for (const [file, expected] of singleDomainCases) {
     assert.deepEqual(resolveAffectedAdminComponents([file]), expected, file)
   }
+
+  // The workflow designer access test also imports the phone navigation labels.
+  assert.deepEqual(resolveAffectedAdminComponents(['admin/src/navigation/route-back-labels.ts']),
+    ['shell-nav', 'conversations-agents'])
 
   // Shared utilities imported across all 6 domains reach all affected components via reverse-imports.
   assert.deepEqual(resolveAffectedAdminComponents(['admin/src/lib/blob-cache.ts']), ADMIN_COMPONENT_IDS)
