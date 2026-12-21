@@ -5,7 +5,7 @@ import works.nessie.ui.NessieRichRun
 
 internal data class EmailBlock(
     val runs: List<NessieRichRun>, val heading: Boolean = false, val image: String? = null,
-    val alignment: TextAlign? = null,
+    val alignment: TextAlign? = null, val imageWidth: Float? = null,
 )
 
 private data class EmailFrame(
@@ -144,7 +144,8 @@ internal fun emailBlocks(
                     val alt = decode(attributes["alt"].orEmpty())
                     if (url == null) append(alt, frame) else {
                         flush()
-                        result.add(EmailBlock(listOf(run.copy(text = alt)), image = url))
+                        val width = attributes["width"]?.trim()?.toFloatOrNull()?.takeIf { it.isFinite() && it > 0 }
+                        result.add(EmailBlock(listOf(run.copy(text = alt)), image = url, imageWidth = width, alignment = align))
                     }
                 }
             }

@@ -4,7 +4,9 @@ import android.text.Html
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -48,8 +50,13 @@ internal fun NativeEmailBody(
             val image = block.image?.let { decoded[it] }
             val label = block.runs.firstOrNull()?.text.orEmpty()
             if (image != null) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val width = minOf(maxWidth, image.width.dp)
+                val align = when (block.alignment) {
+                    TextAlign.Center -> Alignment.Center
+                    TextAlign.Right -> Alignment.CenterEnd
+                    else -> Alignment.CenterStart
+                }
+                BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = align) {
+                    val width = minOf(maxWidth, image.width.dp, block.imageWidth?.dp ?: maxWidth)
                     NessieAttachmentPreview(label, image, session.copy("Loading…"),
                         Modifier.width(width).aspectRatio(image.width.toFloat() / image.height))
                 }

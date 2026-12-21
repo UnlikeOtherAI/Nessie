@@ -30,11 +30,14 @@ internal fun NewsletterPage(session: PageSession) {
     val read = readPage(session.route.address, actions.version) { session.get(endpoint) }
     val title = read.value?.takeIf { id.isNotEmpty() }?.clientMarketingLabel()?.ifEmpty { null }
         ?: newsletterCopy(session, "home.title")
-    ClientMarketingScreen(session, title, newsletterCopy(session, "campaign.notFound"), actions, read) {
+    val editing = parts.getOrNull(4) == "content"
+    val exit = remember(session.route.owner, path) { NewsletterExit() }
+    ClientMarketingScreen(session, title, newsletterCopy(session, "campaign.notFound"), actions, read,
+        keepDuringRefreshFailure = editing, onBack = { exit.back(session) }) {
         val data = read.value ?: return@ClientMarketingScreen
         when {
             id.isEmpty() -> NewsletterHome(session, tab, data, actions)
-            parts.getOrNull(4) == "content" -> NewsletterContent(session, path, id, data, actions)
+            editing -> NewsletterContent(session, path, id, data, actions, exit, !read.loading && !read.failed)
             else -> NewsletterCampaign(session, path, id, data, actions)
         }
     }

@@ -486,10 +486,15 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   centred paragraph. Save and reopen. Check the preview, then paste literal HTML.
   Check each toolbar label with TalkBack and repeat in a narrow pane at 140% text.
   On a phone switch Preview to Desktop. Pan to both edges of the 640 dp email.
-  Switch back to Phone and check that the 360 dp image starts at the leading edge.
+  Return to Phone. Check the 360 dp viewport starts at the leading edge and a
+  48 px portrait stays narrow at both sizes. Edit a subject during a delayed save.
+  Reopen to check the latest text. Fail the write and try toolbar and device Back.
+  Check Save, Discard and Cancel. No edit should disappear without a decision.
 - In a test room, create a webhook. Check both copy actions on a disposable
-  device without recording the address. Cancel a rotation, then rotate and
+  device without recording the address. Identify the hook by hint, creator and
+  last message. Cancel a rotation, then rotate and
   confirm the old address is invalid. Never include a webhook in a screenshot.
 - Open Account and Channels with generated and uploaded portraits. Check the
   raster request on the authorized identity relay, the project's picture or emoji,
   and the agent's portrait. Another person's assistant must not expose a portrait.
+  From the project menu, open Project settings and check the selected project.

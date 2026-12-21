@@ -39,10 +39,11 @@ internal fun ClientMarketingScreen(
     actions: PageActions,
     read: Read<*>,
     keepDuringRefreshFailure: Boolean = false,
+    onBack: () -> Unit = { session.emit("back") },
     content: @Composable () -> Unit,
 ) {
     NessieScreen(
-        topBar = { NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") }) },
+        topBar = { NessieTopBar(title, leading = NessieBarLeading.Back { onBack() }) },
         onRefresh = { actions.refresh() },
     ) {
         if (read.failed) NessieErrorState(failure, onRetry = actions::refresh)

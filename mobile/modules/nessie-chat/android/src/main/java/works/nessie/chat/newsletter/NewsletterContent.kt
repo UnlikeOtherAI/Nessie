@@ -23,6 +23,8 @@ internal fun NewsletterContent(
     id: String,
     campaign: JSONObject,
     actions: PageActions,
+    exit: NewsletterExit,
+    ready: Boolean,
 ) {
     val initial = campaign.optJSONObject("content")
     if (initial == null) {
@@ -32,11 +34,12 @@ internal fun NewsletterContent(
     val readOnly = campaign.text("status") != "draft" || session.uri.getQueryParameter("preview") == "1"
     var document by remember(path) { mutableStateOf(initial) }
     var revision by remember(path) { mutableIntStateOf(campaign.optInt("contentRevision")) }
-    var savedDocument by remember(path) { mutableStateOf(initial.toString()) }
-    var savedSubject by remember(path) { mutableStateOf(campaign.text("subject")) }
-    var savedIntro by remember(path) { mutableStateOf(campaign.text("previewText")) }
-    var subject by remember(path) { mutableStateOf(savedSubject) }
-    var intro by remember(path) { mutableStateOf(savedIntro) }
+    var saved by remember(path) {
+        mutableStateOf(NewsletterSnapshot(initial.toString(), campaign.text("subject"), campaign.text("previewText")))
+    }
+    var failed by remember(path) { mutableStateOf(false) }
+    var subject by remember(path) { mutableStateOf(saved.subject) }
+    var intro by remember(path) { mutableStateOf(saved.intro) }
     var history by remember(path) { mutableStateOf(emptyList<NewsletterDraft>()) }
     var future by remember(path) { mutableStateOf(emptyList<NewsletterDraft>()) }
     var preview by remember(path) { mutableStateOf(readOnly) }
@@ -54,41 +57,53 @@ internal fun NewsletterContent(
         restore(next)
     }
     fun edit(next: JSONObject) {
-        if (actions.busy == null) replace(draft().copy(document = next))
+        replace(draft().copy(document = next))
     }
-    val dirty = savedDocument != document.toString() || savedSubject != subject || savedIntro != intro
+    fun snapshot() = NewsletterSnapshot(document.toString(), subject, intro)
+    val current = snapshot()
+    val dirty = current != saved
+    val writable by rememberUpdatedState(ready && !readOnly)
+    val grant by rememberUpdatedState(LocalGrantRevision.current)
     fun save(done: Boolean, asTemplate: Boolean = false) {
-        val snapshot = document
-        val proposedSubject = subject
-        val proposedIntro = intro
+        if (!writable || actions.busy != null) return
+        val startGrant = grant
         val templateName = template.trim()
-        actions.submit("save", label("errors.notSaved")) {
-            if (savedDocument != snapshot.toString()) {
+        val templateContent = document
+        failed = false
+        actions.submitRecovering("save", { failed = true; label("errors.notSaved") }) {
+            val sent = snapshot()
+            if (saved.body != sent.body) {
                 val next = session.exchange("$path/content", "PUT", clientMarketingBody(
-                    "baseRevision" to revision, "content" to snapshot,
+                    "baseRevision" to revision, "content" to JSONObject(sent.body),
                 )).getJSONObject("data")
-                require(next.has("contentRevision"))
                 revision = next.getInt("contentRevision")
-                savedDocument = snapshot.toString()
+                saved = saved.copy(body = sent.body)
             }
-            if (savedSubject != proposedSubject || savedIntro != proposedIntro) {
-                val updated = session.exchange(path, "PATCH", clientMarketingBody(
-                    "subject" to proposedSubject, "previewText" to proposedIntro,
-                )).getJSONObject("data")
-                savedSubject = updated.text("subject")
-                savedIntro = updated.text("previewText")
-                if (subject == proposedSubject) subject = savedSubject
-                if (intro == proposedIntro) intro = savedIntro
+            val changes = sent.changedFields(saved)
+            if (changes.isNotEmpty()) {
+                check(writable && startGrant == grant)
+                val updated = session.exchange(path, "PATCH", JSONObject(changes)).getJSONObject("data")
+                saved = saved.copy(
+                    subject = if ("subject" in changes) updated.text("subject") else saved.subject,
+                    intro = if ("previewText" in changes) updated.text("previewText") else saved.intro,
+                )
+                val reconciled = snapshot().reconcile(sent, saved)
+                subject = reconciled.subject
+                intro = reconciled.intro
             }
             if (asTemplate) {
+                check(writable && startGrant == grant)
                 session.post("$newsletterApi/templates", clientMarketingBody(
-                    "name" to templateName, "content" to snapshot,
+                    "name" to templateName, "content" to templateContent,
                 ))
-                template = ""
+                if (template.trim() == templateName) template = ""
             }
-            if (done) session.open("$newsletterHome/campaigns/$id")
+            if (done && snapshot() == saved && writable && startGrant == grant) {
+                session.open("$newsletterHome/campaigns/$id")
+            }
         }
     }
+    if (!readOnly) NewsletterSaving(session, exit, actions, current, dirty, ready, failed) { save(false) }
     val assets = if (!readOnly || campaign.optJSONObject("sendContext") == null && preview) {
         NewsletterContentAssets(session, actions, allowUpload = !readOnly)
     } else emptyList()
@@ -124,10 +139,10 @@ internal fun NewsletterContent(
             edit(JSONObject(document.toString()).put("content", JSONArray(it)))
         }
     }
-    PageButton(label("native.save"), dirty && actions.busy == null) { save(false) }
-    PageButton(label("builder.done"), actions.busy == null) { save(true) }
+    PageButton(label("native.save"), dirty && ready && actions.busy == null) { save(false) }
+    PageButton(label("builder.done"), ready && actions.busy == null) { save(true) }
     ClientMarketingField(label("template.name"), template, { template = it.take(120) })
-    PageButton(label("builder.saveTemplate"), template.isNotBlank() && actions.busy == null) { save(false, true) }
+    PageButton(label("builder.saveTemplate"), template.isNotBlank() && ready && actions.busy == null) { save(false, true) }
 }
 
 @Composable

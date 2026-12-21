@@ -43,6 +43,15 @@ export function createNewsletterDraft() {
     if (pathname !== home && !pathname.startsWith(home + '/')) return false
     if (method === 'GET' && pathname === home) return json({ campaigns: [summary] })
     if (method === 'GET' && pathname === path) return json(row())
+    if (method === 'PATCH' && pathname === path) {
+      const fields = request.postDataJSON()
+      if (!fields || !Object.keys(fields).length || Object.entries(fields).some(([key, value]) =>
+        !['subject', 'previewText'].includes(key) || typeof value !== 'string' || value.length > 200)) {
+        return error(400, 'INVALID_DRAFT_FIELDS')
+      }
+      Object.assign(summary, fields, { updatedAt: new Date().toISOString() })
+      return json(row())
+    }
     if (method === 'PUT' && pathname === path + '/content') {
       const input = request.postDataJSON()
       if (input?.baseRevision !== summary.contentRevision) return error(409, 'NEWSLETTER_CONTENT_CONFLICT')

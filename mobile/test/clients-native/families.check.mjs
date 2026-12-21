@@ -66,5 +66,13 @@ export async function checkNewsletterDraft({ read, request }) {
   const [heading, paragraph] = (await read(path)).content.content
   assert.equal(heading.props.text, 'Studio proofs approved')
   assert.equal(paragraph.props.html, html)
+  assert.equal((await request(path, 'PATCH', { subject: 'Ready to print' })).status, 200)
+  assert.equal((await request(path, 'PATCH', { previewText: 'First edition' })).status, 200)
+  assert.equal((await request(path, 'PATCH', { status: 'sent' })).status, 400)
+  const reopened = await read(path)
+  assert.equal(reopened.subject, 'Ready to print')
+  assert.equal(reopened.previewText, 'First edition')
+  assert.equal(reopened.contentRevision, draft.contentRevision + 1)
+  assert.equal(reopened.content.content[1].props.html, html)
   assert.equal((await request(path + '/send', 'POST', {})).status, 403)
 }

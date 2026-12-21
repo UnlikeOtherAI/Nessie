@@ -286,3 +286,12 @@ responses use the existing bounded WebP thumbnail renderer. Original reads
 and uploaded photos keep their original format. Keep portrait bytes scoped to
 the live grant and out of the launch cache. The directory can open while
 artwork loads. Use the same assistant privacy rule as the transcript.
+
+## Newsletter drafts
+
+Keep a single writer on the campaign editor. Wait 800 ms after input before
+saving. Retain the returned body revision even if the metadata write fails.
+Send only changed metadata fields and preserve edits made during a write.
+On a failed save, wait for an explicit retry. Both Back controls must offer
+to save or discard unsaved changes, and a queued notification waits for the
+writer. Never release an old write into a new owner or grant.

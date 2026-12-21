@@ -230,7 +230,10 @@ internal fun ChannelsPage(
             add(NessieMenuItem(t(if (starred) "Remove from Starred" else "Add to Starred"), NessieIconName.Star) {
                 actions.submit("star", failure) { session.setFavorite(data, row, star, !starred); actions.refresh() }
             })
-            if (star.type == "project") add(NessieMenuItem(t("New channel")) { create("channel:" + star.id) })
+            if (star.type == "project") {
+                add(NessieMenuItem(t("New channel")) { create("channel:" + star.id) })
+                add(NessieMenuItem(t("Project settings")) { session.open("/projects/${segment(star.id)}/settings") })
+            }
         }
         if (row.settings.isNotEmpty()) {
             if (row.canSend) add(NessieMenuItem(t("New email")) { session.open(row.path + "/compose") })
