@@ -161,7 +161,9 @@ Forgejo selects **Delete branch after merge** by default, and the merge queue re
 
 Build-1 runs six Linux jobs at once, one in each slot, across up to two active
 PR queue lanes (`queue/main` and `queue/lane-2`) plus post-merge
-`publish-images.yml` runs on `main`. When the queue is idle, every slot after
+`publish-images.yml` runs on `main`. The current `main` commit's image jobs start
+first: a release waits for them, and the next merge replaces the run, so behind
+a long candidate they would never start. When the queue is idle, every slot after
 the first two also takes the nightly run on `main`, which runs every check with
 nothing replayed from a cache. Nothing else is run: a job queued for any other
 branch waits until Forgejo cancels it as abandoned, after a day. A job that is

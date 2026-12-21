@@ -66,8 +66,8 @@ def next_job_detail(
 ):
     """Return `(UUID(handle), run_id, job_id)` for the next eligible job, or None.
 
-    Nothing outside active queue lanes, post-merge image publishes on `main`, or
-    the newest nightly audit is ever run.
+    Post-merge image publishes on `main` go first, then active queue lanes, then
+    the newest nightly audit. Nothing else is ever run.
     """
     rows = db.execute("""
         SELECT j.handle, j.job_id, j.id, a.id, a.ref, a.commit_sha, a.trigger_event, a.workflow_id
@@ -197,7 +197,9 @@ def next_job_detail(
         # Otherwise, spread new unclaimed runs onto the least-loaded online host.
         return host_runs <= min_runs
 
-    for pool in (candidate, publish_images, audit):
+    # Main's images come first. A production release waits for them, and the next
+    # merge replaces the run, so behind a long candidate they would never start.
+    for pool in (publish_images, candidate, audit):
         free = [
             row for row in pool
             if row[0] not in reserved

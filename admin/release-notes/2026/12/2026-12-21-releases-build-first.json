@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Fixes reach you sooner",
+  "changes": [
+    "A finished change now goes straight into the next release. Before, it could wait hours behind other checks on our build server."
+  ]
+}

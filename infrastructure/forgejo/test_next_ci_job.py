@@ -74,6 +74,24 @@ class QueueSelection(unittest.TestCase):
         self.assertEqual(self.pick(heads=heads), img)
         self.assertIsNone(self.pick(heads={"refs/heads/main": "moved"}))
 
+    def test_production_images_start_ahead_of_a_waiting_candidate(self):
+        # A long candidate used to hold every slot until the next merge replaced the image run.
+        heads = {"refs/heads/main": "main-tip", QUEUE: "candidate"}
+        self.run_for(1)
+        build, lint = self.job(1, "build"), self.job(1, "lint")
+        self.run_for(2, ref="refs/heads/main", sha="main-tip", workflow="publish-images.yml")
+        scope = self.job(2, "scope")
+        self.assertEqual(self.pick(heads=heads), scope)
+        self.assertEqual(self.pick(heads=heads, reserved={str(scope)}), build)
+        # Three images fill the compiling limit: the candidate's tests go on, its build waits.
+        self.db.execute("UPDATE action_run_job SET status = 1 WHERE job_id = 'scope'")
+        images = [self.job(2, "images") for _ in range(3)]
+        claimed = []
+        for expected in (*images, lint):
+            self.assertEqual(self.pick(heads=heads, reserved={str(taken) for taken in claimed}), expected)
+            claimed.append(expected)
+        self.assertIsNone(self.pick(heads=heads, reserved={str(taken) for taken in claimed}))
+
     def test_a_stopped_job_of_a_replaced_candidate_does_not_count_as_compiling(self):
         self.run_for(1, sha="replaced")
         self.run_for(2)
