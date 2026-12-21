@@ -25,6 +25,9 @@ in the Admin menu keep their existing native Clients routes. Check those entries
   makes no case requests, a refused detail never loads messages and a decision defaults to keeping the
   conversation withheld. Verify removed messages, release, history and a second reviewer's conflict.
 
+* Template members use the revision originally opened. Verify coordinator changes, stale saves, imported
+  tools, documents, checklists, profile pictures, skill choices and removal without losing unrelated settings.
+
 ## Action checklist
 
 | Area | Actions and states to verify |
@@ -120,8 +123,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | Native |
 | `/admin/advanced/agent-templates` | `AgentTemplatesPage` | Hosted |
 | `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | Hosted |
-| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | Hosted |
-| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | Hosted |
+| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | Native |
+| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | Native |
 | `/admin/advanced/push` | `PushCredentialsPage` | Hosted |
 | `/admin/advanced/debug` | `SessionDebugPage` | Hosted |
 | `/admin/personal/profile` | `SettingsProfilePage` | Hosted |

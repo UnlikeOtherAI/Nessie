@@ -135,6 +135,8 @@ export default function Agents({ publish }: AdminPublisher) {
       if (removal.id === agent.id) sheet = removal.confirm(agent)
     }
     items.push({ kind: 'row', id: agent.id, label: name, avatar: true, detail, run,
+      portrait: agent.avatarAttachmentId && (agent.agentKind !== 'personal_assistant' || (!!viewer.userId && agent.ownerUserId === viewer.userId))
+        ? '/api/attachments/' + encodeURIComponent(agent.avatarAttachmentId) : undefined,
       meta: scope === 'shared' ? undefined : agentVisibilityLabel(agent.visibility),
       choices })
   }

@@ -26,6 +26,17 @@ export function createNativeAdminFixtures() {
     discovered: 'The account picker lists addresses', effort: 'Two steps', agentId: agent.id, userId: null,
     teamId: id(7), organizationId: id(4), voiceSessionId: null, runId: null, createdAt: date,
     embeddingStatus: 'indexed', embeddingModel: null, similarity: null }
+  const template = { key: 'desk', origin: 'added', live: 'none', revision: 4,
+    livePackage: null, publishedNumber: null, publishedAt: null, hasUnpublishedChanges: true,
+    check: null, skills: [], portraits: [], hasBuiltIn: false, updatedAt: date,
+    draft: { format: 1, interface: 'work', key: 'desk', lead: 'lead', minimumAge: null,
+      offeredTo: 'everyone', placement: 'store', summary: 'Answers questions.',
+      agents: [
+        { id: 'lead', name: 'Lead', instructions: 'Assign research.', personality: '', role: 'Editor' },
+        { id: 'finder', name: 'Finder', instructions: 'Find sources.', personality: '', role: 'Research',
+          settings: { todosEnabled: true }, tools: { on: ['read'], off: ['write'] } },
+      ], team: [{ from: 'lead', purpose: 'Find answers.', to: 'finder' }] } }
+  const templateWrites = []
   const changes = []
   let identity
   const stats = { exports: 0, deletes: 0 }
@@ -48,6 +59,15 @@ export function createNativeAdminFixtures() {
       if (changes.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST' } } })
       identity.user.preferences = { ...identity.user.preferences, ...patch }
       return result(identity)
+    }
+    if (pathname === '/api/v1/agents/agent-templates/desk') {
+      access.protectedReads++
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (request.method() === 'PUT') {
+        templateWrites.push(request.postDataJSON())
+        return route.fulfill({ status: 409, json: { error: { code: 'AGENT_TEMPLATE_CHANGED' } } })
+      }
+      return result(template)
     }
     const reviews = '/api/v1/identity/safeguarding/cases'
     if (pathname === reviews || pathname.startsWith(reviews + '/')) {
@@ -128,5 +148,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, access, report, review, changes, respond }
+  return { agent, body, stats, access, report, review, changes, templateWrites, respond }
 }

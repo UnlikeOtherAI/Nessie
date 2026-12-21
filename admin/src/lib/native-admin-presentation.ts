@@ -11,7 +11,7 @@ type Submission = { kind: 'submit'; label: string; form: string; run: (values: F
   primary?: boolean; danger?: boolean; disabled?: boolean }
 type Choice = { id: string; label: string; run: Command; danger?: boolean }
 export type AdminItem = { id: string } & (
-  | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; run?: Command; danger?: boolean; choices?: Choice[] }
+  | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
   | { kind: 'switchRow'; label: string; detail?: string; checked: boolean; run?: Command }
   | { kind: 'clock'; label: string; value: string; run: (milliseconds: number) => void }

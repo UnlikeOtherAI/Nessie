@@ -25,6 +25,8 @@ export const NATIVE_ADMIN_PAGES = {
   status: '/admin/personal/status/:statusId',
   personalProgram: '/admin/personal/security/programs/:credentialId',
   auditEntry: '/admin/security/audit/:entryId',
+  newTemplateMember: '/admin/advanced/agent-templates/:key/add-agent',
+  templateMember: '/admin/advanced/agent-templates/:key/agents/:memberId',
   storeSubmission: '/admin/advanced/agent-store-review/:versionId',
   storeReview: '/admin/advanced/agent-store-review',
   toolFeedback: '/admin/advanced/tool-feedback',
@@ -46,6 +48,11 @@ function segmentMatches(pattern: string, value = ''): boolean {
       const id = decodeURIComponent(value)
       return id.length > 0 && id.length <= 512 && !['.', '..'].includes(id) && !/[/\\?#\u0000-\u001f\u007f]/.test(id)
     } catch { return false }
+  }
+  if (pattern === ':key' || pattern === ':memberId') {
+    const key = pattern === ':key'
+    return value.length >= (key ? 2 : 1) && value.length <= (key ? 40 : 30)
+      && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value)
   }
   if (pattern === ':slug') return slugPattern.test(value)
   if (pattern === ':communicationId') {

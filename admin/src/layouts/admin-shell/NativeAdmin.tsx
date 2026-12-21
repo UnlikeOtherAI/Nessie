@@ -22,6 +22,7 @@ const AuditEntry = lazy(() => import('../../components/features/native-admin/Aud
 const AgentStore = lazy(() => import('../../components/features/native-admin/AgentStore'))
 const StoreListing = lazy(() => import('../../components/features/native-admin/StoreListing'))
 const StoreSubmission = lazy(() => import('../../components/features/native-admin/StoreSubmission'))
+const TemplateMember = lazy(() => import('../../components/features/native-admin/TemplateMember'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
@@ -57,6 +58,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  newTemplateMember: TemplateMember, templateMember: TemplateMember,
   safeguarding: Safeguarding, safeguardingCase: Safeguarding,
   computerSessions: ComputerSessions, computerSession: ComputerSession,
   agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
@@ -69,7 +71,7 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
-  'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth', 'telemetry',
+  'newTemplateMember', 'templateMember', 'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth', 'telemetry',
 ])
 
 function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
@@ -85,6 +87,10 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
   if (page === 'opsHealth' || page === 'telemetry') {
     return <AdminContent title={operations(page === 'opsHealth' ? 'health.title' : 'telemetry.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
+  }
+  if (page === 'templateMember' || page === 'newTemplateMember') {
+    return <AdminContent title={store('templates.title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: store('templates.notSuperUser') }]} />
   }
   if (page === 'storeReview' || page === 'storeSubmission') {
     return <AdminContent title={store('review.title')} publish={publish}

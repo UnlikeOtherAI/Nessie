@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { packageWithMember, validateTemplatePackage } from '../src/components/features/agent-templates/template-member.js'
 import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 
 import {
@@ -152,4 +153,38 @@ test('the changes are what teams would notice, short ones first and texts last',
   ['setting:summary', 'setting:level', 'agent_removed', 'setting:team', 'text:instructions'])
   const level = changes.find((change) => change.kind === 'setting' && change.field === 'level')
   assert.deepEqual(level, { after: 'lowest', agentName: 'Finder', before: '', field: 'level', kind: 'setting' })
+})
+
+test('member edits keep imported settings and exact tools and update the original links', () => {
+  const pkg = team()
+  const existing = pkg.agents.find(item => item.id === 'finder')!
+  existing.settings = { todosEnabled: true }
+  existing.tools = { on: ['read'], off: ['write'] }
+  const next = packageWithMember(pkg, existing, {
+    name: '  Research  ', role: 'Investigate', instructions: 'Work with sources.', personality: '', level: '',
+    skill: 'reading', pageSkills: ' index, glossary ', categories: [], limitTools: true,
+    handedBy: [{ from: 'lead', purpose: ' Find sources. ' }],
+  })
+  const updated = next.agents.find(item => item.id === existing.id)!
+  assert.equal(updated.name, 'Research')
+  assert.deepEqual(updated.tools, existing.tools)
+  assert.deepEqual(updated.settings, existing.settings)
+  assert.deepEqual(updated.pageSkills, ['index', 'glossary'])
+  assert.equal(updated.toolCategories, undefined)
+  assert.equal(linksTo(next, existing.id)[0]?.purpose, 'Find sources.')
+  assert.deepEqual(linksTo(next, 'checker'), linksTo(pkg, 'checker'))
+  assert.equal(linksTo(pkg, existing.id)[0]?.purpose, 'Find it.')
+  assert.equal(validateTemplatePackage(next).problems, undefined)
+})
+
+test('adding an agent never overwrites a namesake or saves an unreachable team member', () => {
+  const pkg = team()
+  const next = packageWithMember(pkg, undefined, {
+    name: 'Finder', role: 'Research', instructions: 'Investigate.', personality: '', level: 'lowest',
+    skill: '', pageSkills: 'discarded', categories: [], limitTools: false, handedBy: [],
+  })
+  assert.equal(next.agents.length, pkg.agents.length + 1)
+  assert.equal(new Set(next.agents.map(item => item.id)).size, next.agents.length)
+  assert.equal(next.agents.at(-1)?.pageSkills, undefined)
+  assert.ok(validateTemplatePackage(next).problems?.length)
 })

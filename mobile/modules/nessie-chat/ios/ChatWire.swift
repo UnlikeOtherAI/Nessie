@@ -125,6 +125,7 @@ struct AdminSnapshot: Decodable {
     let kind: Kind
     let label, detail, meta, tone, selected: String?
     let form, value, error, placeholder, copy, copied: String?
+    let portrait: String?
     let required: Bool?
     let limit: Int?
     let danger, primary, disabled, avatar, checked: Bool?

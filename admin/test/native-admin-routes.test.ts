@@ -9,6 +9,15 @@ import { programAccess } from '../src/components/features/native-admin/program-a
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
 import { matchSurface } from '../src/navigation/surfaces'
 
+test('template member links accept package keys and member ids, never extra navigation segments', () => {
+  const templates = '/admin/advanced/agent-templates/'
+  for (const tail of ['a/add-agent', 'AB/add-agent', 'desk--1/agents/ok', 'desk/agents/../editor',
+    'desk/agents/%2F', 'desk/agents/a-', 'desk/agents/' + 'x'.repeat(31), 'a'.repeat(41) + '/add-agent']) {
+    assert.equal(nativeAdminPage(templates + tail), undefined)
+  }
+  assert.equal(nativeAdminPage(templates + 'ab/agents/c'), 'templateMember')
+})
+
 const ios: NativeShellInfo = { app: 'nessie', platform: 'ios', nativeStack: 1, chatPreview: 2,
   formFactor: 'phone', nativeAdmin: Object.keys(NATIVE_ADMIN_PAGES), chatApiOrigin: 'https://app.example' }
 const android: NativeShellInfo = { ...ios, platform: 'android', nativeStack: undefined, chatPreview: undefined,
@@ -22,7 +31,8 @@ test('Admin is native only on matching installed shells and the declared team ro
   try {
     for (const [id, pattern] of Object.entries(NATIVE_ADMIN_PAGES)) {
       const idValue = '10101010-1111-4000-8000-010101010101'
-      const path = pattern.replace(':communicationId', 'mailbox%3A' + idValue).replace(/:[^/]+/g, idValue)
+      const path = pattern.replace(':key', 'paper-team').replace(':memberId', 'proof-reader')
+        .replace(':communicationId', 'mailbox%3A' + idValue).replace(/:[^/]+/g, idValue)
       assert.equal(matchSurface(path)?.surface.root, '/admin')
       assert.equal(nativeAdminPage(path), id)
       assert.ok(isComposePage(path))

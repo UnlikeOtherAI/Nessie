@@ -66,7 +66,7 @@ internal fun NativeAdminPage(session: PageSession) {
 }
 
 private class AdminCommands(
-    private val session: PageSession,
+    val session: PageSession,
     private val revision: Int,
     private val items: List<JSONObject>,
     private val drafts: Map<String, String>,
@@ -102,9 +102,14 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
     }
     when (item.text("kind")) {
         "row" -> Row(verticalAlignment = Alignment.CenterVertically) {
+            val portrait = item.text("portrait")
+            val picture = if (portrait.startsWith("/api/")) {
+                val pictures = remember(send.session) { TranscriptPictures(send.session) }
+                menuPicture(rememberPersonPicture(pictures, listOf(portrait)))
+            } else null
             NessieListRow(
                 label, Modifier.weight(1f), subtitle = detail, meta = item.text("meta").ifEmpty { null },
-                leading = if (item.optBoolean("avatar")) NessieRowLeading.Avatar(label) else null,
+                leading = if (item.optBoolean("avatar")) NessieRowLeading.Avatar(label, image = picture) else null,
                 destructive = danger, accessory = if (run > 0) NessieRowAccessory.Chevron else null,
                 titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE,
                 onClick = if (run > 0) ({ send(run) }) else null,

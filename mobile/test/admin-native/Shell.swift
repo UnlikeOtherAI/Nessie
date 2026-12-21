@@ -12,3 +12,9 @@ final class ChatSessions {
   static let shared = ChatSessions()
   var sessions: [String: ChatAPI] = [:]
 }
+
+@MainActor
+final class ChatAvatarStore {
+  static let shared = ChatAvatarStore()
+  func image(_ api: ChatAPI, paths: [String]) async -> UIImage? { nil }
+}
