@@ -26,26 +26,53 @@ internal fun assignmentTarget(
     return AssignmentTarget(kind, provider, type, recordId)
 }
 
+// Lives with the reader owner, above the protected reads. Keep identifiers only.
+// The original preconditions must survive even when a new read sees a later revision.
+internal data class PendingAssignment(
+    val contactId: String, val identityId: String, val target: AssignmentTarget,
+    val revision: Int, val previous: AssignmentTarget?, val requestId: String,
+)
+
+internal class AssignmentRecovery {
+    var pending by mutableStateOf<PendingAssignment?>(null)
+        private set
+
+    fun forAddress(contact: String, identity: String, provider: String) = pending?.takeIf {
+        it.contactId == contact && it.identityId == identity && it.target.provider == provider
+    }
+
+    fun created(contact: String, identity: String, target: AssignmentTarget, revision: Int, previous: AssignmentTarget?) {
+        pending = PendingAssignment(contact, identity, target, revision, previous, UUID.randomUUID().toString())
+    }
+
+    fun resolved(requestId: String) {
+        if (pending?.requestId == requestId) pending = null
+    }
+}
+
 @Composable
 internal fun ContactAssignment(
     session: PageSession, actions: PageActions, contact: JSONObject, identity: JSONObject,
-    authority: JSONObject, close: () -> Unit,
+    authority: JSONObject, recovery: AssignmentRecovery, close: () -> Unit,
 ) {
     val team = session.route.team
     val provider = authority.text("provider")
     val failure = session.inbox("crm.assignment.crmFailed")
     val current = identity.optJSONObject("assignment")
-    var created by remember { mutableStateOf<AssignmentTarget?>(null) }
+    val previous = current?.let {
+        AssignmentTarget(it.text("kind"), it.text("provider"), it.text("objectId"), it.text("recordId"))
+    }
+    val created = recovery.forAddress(contact.id, identity.id, provider)
     var attempt by remember { mutableStateOf<Pair<AssignmentTarget?, String>?>(null) }
     suspend fun assign(target: AssignmentTarget?) {
-        val request = attempt?.takeIf { it.first == target } ?: (target to UUID.randomUUID().toString())
+        val saved = recovery.forAddress(contact.id, identity.id, provider)?.takeIf { it.target == target }
+        val request = attempt?.takeIf { it.first == target } ?: (target to (saved?.requestId ?: UUID.randomUUID().toString()))
         attempt = request
-        val expected = current?.let {
-            AssignmentTarget(it.text("kind"), it.text("provider"), it.text("objectId"), it.text("recordId")).wire()
-        }
+        val expected = if (saved != null) saved.previous else previous
         val result = session.clientsWrite(contactApi(contact.id) + "/identities/" + segment(identity.id) + "/assignment",
-            "PUT", clientsBody("requestId" to request.second, "expectedRevision" to contact.optInt("revision"),
-                "expectedTarget" to expected, "target" to target?.wire()))
+            "PUT", clientsBody("requestId" to request.second, "expectedRevision" to (saved?.revision ?: contact.optInt("revision")),
+                "expectedTarget" to expected?.wire(), "target" to target?.wire()))
+        recovery.resolved(request.second)
         close()
         val resultId = result.text("contactId")
         if (resultId.isNotEmpty() && resultId != contact.id) session.open(contactPath(resultId))
@@ -55,7 +82,7 @@ internal fun ContactAssignment(
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     // Creation and assignment have independent receipts. A failed second step must
     // never put the person back into a form that creates a second record.
-    created?.let { target ->
+    created?.target?.let { target ->
         PageButton(session.copy("Try again"), idle) { actions.submit("assign", failure) { assign(target) } }
         return
     }
@@ -91,7 +118,7 @@ internal fun ContactAssignment(
             RecordEditor(session, actions, scope, null, initialName = query,
                 draftContext = "assignment/" + identity.id) { id, type ->
                 val target = AssignmentTarget(active, provider, type, id)
-                created = target
+                recovery.created(contact.id, identity.id, target, contact.optInt("revision"), previous)
                 assign(target)
             }
             return@ClientsRead

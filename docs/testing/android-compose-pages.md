@@ -460,7 +460,9 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - In People and in Inbox → Customer details, assign an address. Search Locations
   for Quay. Load the second ten and choose Quay studio 11. Search again for a
   missing name, create it and check that the same address is assigned. Drop the
-  assignment response after creation. Retry must not create a second location.
+  assignment response after creation. Background the reader and reopen it. After
+  the access checks pass, retry with the same request ID and original revision.
+  Check that only one location was created.
 - Background Customer details and revoke transcript access. Return without a new
   session. Verify the contact is hidden. Repeat for a record’s Finance tab with
   only Finance access revoked, well before the old lease would have expired.
@@ -469,3 +471,13 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   mail link pre-fills a draft only in a writable mailbox. In HTML mail and a campaign
   preview, check headings, long text, links, artwork, 140% text and TalkBack order.
   Both bodies scroll with the page. Verify no remote image request before consent.
+- Put two eligible invoices in one message and a third in an earlier message.
+  Open Send to Finance beside the second invoice. Check the file name, message ID,
+  attachment index and personal-mailbox confirmation. Refresh before confirming.
+  Removing the selected file must close the sheet without substituting another.
+- On pending page and to-do template approvals, open the subject before deciding.
+  Invalid subject IDs must not create a navigation action.
+- In Newsletter → Edit email, open a Text block. Format only the second occurrence
+  of a repeated word. Apply and remove a link. Add a quote, a two-line list and a
+  centred paragraph. Save and reopen. Check the preview, then paste literal HTML.
+  Check each toolbar label with TalkBack and repeat in a narrow pane at 140% text.

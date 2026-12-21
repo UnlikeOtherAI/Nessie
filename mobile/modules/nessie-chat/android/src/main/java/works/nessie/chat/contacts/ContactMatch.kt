@@ -13,6 +13,7 @@ internal fun ContactMatch(
     action: String,
     authority: JSONObject?,
     suggestion: JSONObject?,
+    recovery: AssignmentRecovery,
     close: () -> Unit,
 ) {
     if (action == "assign") {
@@ -21,7 +22,7 @@ internal fun ContactMatch(
             contact.text("teamId") != session.route.team || authority.text("teamId") != session.route.team) {
             PageNote(session.contacts("contacts.unavailable"))
         } else key(current.id, contact.optInt("revision"), authority.text("provider")) {
-            ContactAssignment(session, actions, contact, current, authority, close)
+            ContactAssignment(session, actions, contact, current, authority, recovery, close)
         }
         return
     }

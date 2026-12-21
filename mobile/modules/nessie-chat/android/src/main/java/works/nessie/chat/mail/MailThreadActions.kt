@@ -33,19 +33,15 @@ private enum class MailAction(val title: String, val submit: String, val endpoin
     Agent("Ask Agent", "Send", ""),
 }
 
-private data class FinanceFile(val message: String, val index: Int, val name: String, val bytes: Long)
+internal data class FinanceFile(val message: String, val index: Int, val name: String, val bytes: Long)
 
-private fun financeFile(messages: List<JSONObject>): FinanceFile? {
-    for (message in messages.asReversed()) {
-        for ((index, file) in message.rows("attachments").withIndex()) {
-            val type = file.attachmentContentType().substringBefore(';').trim().lowercase()
-            val size = file.optLong("sizeBytes", -1)
-            if (size in 0L..5_242_880L && type in setOf("application/pdf", "image/jpeg", "image/jpg", "image/png")) {
-                return FinanceFile(message.id, file.optInt("index", index), file.text("filename"), size)
-            }
-        }
-    }
-    return null
+internal fun financeFile(message: String, index: Int, file: JSONObject): FinanceFile? {
+    val type = file.attachmentContentType().substringBefore(';').trim().lowercase()
+    val size = file.optLong("sizeBytes", -1)
+    val position = file.optInt("index", index)
+    if (message.isBlank() || position < 0 || size !in 0L..5_242_880L ||
+        type !in setOf("application/pdf", "image/jpeg", "image/jpg", "image/png")) return null
+    return FinanceFile(message, position, file.text("filename").ifBlank { file.text("name") }, size)
 }
 
 private data class MailTargets(
@@ -105,10 +101,16 @@ private class AgentQuestion {
 @Composable
 internal fun MailThreadActions(
     session: PageSession, account: AndroidMailAccount, thread: String, folder: String?, subject: String,
-    messages: List<JSONObject>, personal: Boolean,
+    messages: List<JSONObject>, personal: Boolean, finance: MutableState<FinanceFile?>,
 ) {
     val t = session.copy
-    val file = financeFile(messages)
+    val files = messages.flatMap { message ->
+        message.rows("attachments").mapIndexedNotNull { index, file -> financeFile(message.id, index, file) }
+    }
+    val file = finance.value?.takeIf { it in files }
+    LaunchedEffect(file, files) {
+        if (file == null && finance.value !in files) finance.value = null
+    }
     val base = account.endpoint + "/threads/" + segment(thread)
     val link = clientsQuery(account.path + "/threads/" + segment(thread), mapOf("folder" to folder))
     var expanded by remember(base, folder) { mutableStateOf(false) }
@@ -117,19 +119,27 @@ internal fun MailThreadActions(
     if (messages.isEmpty()) return
     NessieDisclosure(t("More"), expanded, { expanded = it }) {
         for (action in MailAction.entries) {
-            if (action != MailAction.Finance || file != null) {
+            if (action == MailAction.Finance) {
+                files.forEach { item ->
+                    NessieListRow(t(action.title), subtitle = item.name, accessory = NessieRowAccessory.Chevron,
+                        onClick = { finance.value = item; expanded = false })
+                }
+            } else {
                 NessieListRow(t(action.title), accessory = NessieRowAccessory.Chevron,
                     onClick = { chosen = action; expanded = false; notice = "" })
             }
         }
     }
-    if (notice.isNotEmpty()) PageNote(notice)
-    val action = chosen ?: return
-    if (action == MailAction.Finance && file == null) return
-    key(base, folder, action, file.takeIf { action == MailAction.Finance }) {
+    if (notice.isNotEmpty() && file == null) PageNote(notice)
+    val action = if (file != null) MailAction.Finance else chosen ?: return
+    fun close() {
+        finance.value = null
+        chosen = null
+    }
+    key(base, folder, action, file) {
         MailActionSheet(session, action, base, link, folder, subject, personal, file,
-            messages.any { it.rows("attachments").isNotEmpty() }, { chosen = null }) { label, address ->
-            chosen = null
+            messages.any { it.rows("attachments").isNotEmpty() }, ::close) { label, address ->
+            close()
             notice = label
             if (address.isNotBlank()) session.open(address)
         }

@@ -6,6 +6,7 @@ import java.net.URI
 enum class NessieRichTextCommand(val symbol: String, internal val marker: String? = null) {
     Bold("B", "**"), Italic("𝑰", "*"), Heading2("H2"), Heading3("H3"),
     BulletList("•"), NumberedList("1."), Quote("❯"), InlineCode("</>", "`"), CodeBlock("{ }"), Link("🔗"),
+    Underline("U̲"), Strike("S̶"), AlignLeft("⇤"), AlignCenter("↔"), AlignRight("⇥"), LinkRemove("⛓̸"),
 }
 
 internal data class MarkdownSpan(

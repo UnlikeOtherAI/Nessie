@@ -20,6 +20,13 @@ internal fun menuPicture(value: String, account: Boolean = false): BitmapPainter
     }
 }
 
+@Composable
+private fun accountPicture(cache: TranscriptPictures, user: JSONObject?, id: String): BitmapPainter? {
+    if (user == null || user.id != id) return null
+    val picture = rememberPersonPicture(cache, personPicturePaths(user, id))
+    return menuPicture(picture.ifBlank { user.text("avatarUrl") }, account = true)
+}
+
 private data class AccountData(val user: JSONObject, val statuses: List<JSONObject>, val presence: JSONObject?)
 private suspend fun PageSession.readAccount() = coroutineScope {
     val me = async { get("/api/auth/me").obj("user") }
@@ -45,11 +52,14 @@ internal fun AccountPage(session: PageSession) {
         if (state.failed) NessieErrorState(failure, onRetry = actions::refresh)
         if (state.loading) NessieSpinner(label = t("Loading…"))
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        val pictures = remember(session, LocalGrantRevision.current) { TranscriptPictures(session) }
+        val published = palette["userPhoto"].orEmpty().takeIf { palette["photoUserId"] == session.route.user }
         val account = state.value
         val name = account?.user?.text("displayName").orEmpty().ifEmpty { palette["userName"].orEmpty() }
         NessieSection {
             NessieListRow(name, subtitle = account?.user?.text("email"),
-                leading = NessieRowLeading.Avatar(name, menuPicture(palette["userPhoto"].orEmpty())))
+                leading = NessieRowLeading.Avatar(name, menuPicture(published.orEmpty())
+                    ?: accountPicture(pictures, account?.user, session.route.user)))
             NessieListRow(t("Add account"), leading = NessieRowLeading.Icon(NessieIconName.PersonAdd),
                 onClick = { session.open("/login?intent=add-account") })
             session.route.accounts.forEach { row ->
@@ -57,7 +67,7 @@ internal fun AccountPage(session: PageSession) {
                 val email = user.text("email")
                 val label = user.text("displayName").ifBlank { email }
                 NessieListRow(label, subtitle = email.takeIf { it.isNotBlank() && it != label },
-                    leading = NessieRowLeading.Avatar(label, menuPicture(user.text("avatarUrl"), account = true)),
+                    leading = NessieRowLeading.Avatar(label, accountPicture(pictures, user, user.id)),
                     onClick = { session.emit("switch-account", user.id) })
             }
         }

@@ -46,6 +46,12 @@ internal val richTextExampleLabels = NessieRichTextLabels(
             NessieRichTextCommand.InlineCode -> "Inline code"
             NessieRichTextCommand.CodeBlock -> "Code block"
             NessieRichTextCommand.Link -> "Link"
+            NessieRichTextCommand.LinkRemove -> "Remove link"
+            NessieRichTextCommand.AlignLeft -> "Align left"
+            NessieRichTextCommand.AlignCenter -> "Center"
+            NessieRichTextCommand.AlignRight -> "Align right"
+            NessieRichTextCommand.Underline -> "Underline"
+            NessieRichTextCommand.Strike -> "Strikethrough"
         }
     },
     linkUrl = "Link URL", save = "Save", cancel = "Cancel",

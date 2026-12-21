@@ -7,6 +7,7 @@ import works.nessie.ui.*
 
 @Composable
 internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean, actions: PageActions) {
+    val assignment = remember(session.route.owner, session.route.team, id) { AssignmentRecovery() }
     val visibility = if (client) visibleReadKey() ?: return else Unit
     val route = "/comms/conversations/" + segment(id)
     val base = "$CLIENT_CONVERSATIONS/${segment(id)}"
@@ -62,7 +63,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         subtitle = subject.takeIf { it.isNotBlank() && name.isNotBlank() && it != name }) {
         if (value == null) return@ClientsNativeScreen
         if (client) {
-            key(visibility) { InboxClientDetails(session, base, conversation, actions) }
+            key(visibility) { InboxClientDetails(session, base, conversation, actions, assignment) }
             return@ClientsNativeScreen
         }
         val anchor = ticketAnchor
@@ -182,7 +183,9 @@ private fun InboxReaderActions(
 }
 
 @Composable
-private fun InboxClientDetails(session: PageSession, base: String, conversation: JSONObject, actions: PageActions) {
+private fun InboxClientDetails(
+    session: PageSession, base: String, conversation: JSONObject, actions: PageActions, assignment: AssignmentRecovery,
+) {
     val summary = conversation.obj("contact")
     val contactId = segment(summary.id)
     if (contactId.isEmpty()) {
@@ -206,7 +209,8 @@ private fun InboxClientDetails(session: PageSession, base: String, conversation:
         listOf("companyLabel", "lifecycle").map(record::text).filter(String::isNotBlank).forEach { PageNote(it) }
     }
     if (read.value?.text("status") == "ready") {
-        ContactDetails(session, actions, contact, linked = contact.optJSONObject("recordLink") != null, inbox = true)
+        ContactDetails(session, actions, contact, linked = contact.optJSONObject("recordLink") != null,
+            inbox = true, recovery = assignment)
     }
     NessieSection(title = session.inbox("crm.assignment.addresses")) {
         conversation.rows("streams").forEach { stream ->

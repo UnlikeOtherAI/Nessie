@@ -1,14 +1,17 @@
 package works.nessie.chat
 
+import androidx.compose.ui.text.style.TextAlign
 import works.nessie.ui.NessieRichRun
 
 internal data class EmailBlock(
     val runs: List<NessieRichRun>, val heading: Boolean = false, val image: String? = null,
+    val alignment: TextAlign? = null,
 )
 
 private data class EmailFrame(
     val tag: String = "", val hidden: Boolean = false, val pre: Boolean = false,
     val heading: Boolean = false, val run: NessieRichRun = NessieRichRun(""), var count: Int = 0,
+    val alignment: TextAlign? = null,
 )
 
 private val hiddenTags = setOf("head", "title", "style", "script", "iframe", "object", "svg", "template",
@@ -29,10 +32,11 @@ internal fun emailBlocks(
     val stack = mutableListOf(EmailFrame())
     val runs = mutableListOf<NessieRichRun>()
     var heading = false
+    var alignment: TextAlign? = null
     var length = 0
     var pendingSpace = false
     fun flush() {
-        if (runs.isNotEmpty()) result.add(EmailBlock(runs.toList(), heading))
+        if (runs.isNotEmpty()) result.add(EmailBlock(runs.toList(), heading, alignment = alignment))
         runs.clear()
         length = 0
         pendingSpace = false
@@ -48,6 +52,7 @@ internal fun emailBlocks(
             val text = if (gap) " $words" else words
             runs.add(frame.run.copy(text = text))
             heading = frame.heading
+            alignment = frame.alignment
             length += text.length
         }
         pendingSpace = !frame.pre && value.endsWith(' ')
@@ -110,12 +115,21 @@ internal fun emailBlocks(
             italic = parent.run.italic || name == "em" || name == "i" || "font-style:italic" in style,
             code = parent.run.code || name == "code" || name == "pre" || name == "tt",
             strike = parent.run.strike || name == "s" || name == "strike" || name == "del",
+            underline = parent.run.underline || name == "u" || "text-decoration:underline" in style,
             target = target,
         )
-        val frame = EmailFrame(name, hidden, parent.pre || name == "pre", parent.heading || name in headings, run)
+        val align = when (style.substringAfter("text-align:", "").substringBefore(';').ifEmpty { attributes["align"] }) {
+            "left" -> TextAlign.Left
+            "center" -> TextAlign.Center
+            "right" -> TextAlign.Right
+            else -> parent.alignment
+        }
+        val frame = EmailFrame(name, hidden, parent.pre || name == "pre", parent.heading || name in headings, run,
+            alignment = align)
         if (!hidden) {
             if (name in blocks) flush()
             when (name) {
+                "blockquote" -> append("❯ ", frame)
                 "li" -> {
                     val list = stack.lastOrNull { it.tag == "ul" || it.tag == "ol" }
                     append(if (list?.tag == "ol") (++list.count).toString() + ". " else "• ", frame)

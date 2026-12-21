@@ -72,6 +72,14 @@ internal fun CardApproval(card: ConversationCard) {
             CardText(context.text("audience"))
             CardText(context.text("boundaryReason"))
             val requests = setOf(approval.text("action"), gate.text("action"))
+            val action = approval.text("action").ifEmpty { gate.text("action") }
+            if (live) when {
+                action == "knowledge.page.publish" && context.hasCardId("spaceId") && context.hasCardId("pageId") ->
+                    CardLink(card.session, t("Open page"),
+                        "/knowledge-base?spaceId=${context.text("spaceId")}&pageId=${context.text("pageId")}")
+                action == "agent.todo_template.publish" && approval.hasCardId("agentId") ->
+                    CardLink(card.session, t("Open to-dos"), "/admin/agents/${approval.text("agentId")}?tab=activity")
+            }
             val draftPath = approvalMailPath(tool, id)
             when {
                 "clients.batch.send" in requests && live ->

@@ -26,6 +26,7 @@ data class NessieRichRun(
     val code: Boolean = false,
     val strike: Boolean = false,
     val target: String? = null,
+    val underline: Boolean = false,
 )
 
 /** The caller supplies validated destinations and handles navigation. */
@@ -36,6 +37,7 @@ fun NessieRichText(
     role: NessieTextRole = NessieTextRole.Body,
     isHeading: Boolean = false,
     selectable: Boolean = false,
+    alignment: androidx.compose.ui.text.style.TextAlign? = null,
     onLink: (String) -> Unit,
 ) {
     val palette = LocalNessiePalette.current
@@ -52,7 +54,7 @@ fun NessieRichText(
                     fontWeight = if (run.bold) FontWeight.Bold else null,
                     fontStyle = if (run.italic) FontStyle.Italic else null,
                     fontFamily = if (run.code) FontFamily.Monospace else null,
-                    textDecoration = if (run.strike) TextDecoration.LineThrough else null,
+                    textDecoration = run.decoration(),
                 )) { append(run.text) }
                 val target = run.target
                 if (target != null && length > start) {
@@ -62,10 +64,17 @@ fun NessieRichText(
         }
     }
     val semantics = if (isHeading) modifier.semantics { heading() } else modifier
-    val style = role.style.copy(color = palette.ink)
+    val style = role.style.copy(color = palette.ink, textAlign = alignment ?: role.style.textAlign)
     if (selectable) {
         SelectionContainer(semantics) { BasicText(text, style = style) }
     } else {
         BasicText(text, semantics, style = style)
     }
+}
+
+internal fun NessieRichRun.decoration(): TextDecoration? = when {
+    underline && strike -> TextDecoration.combine(listOf(TextDecoration.Underline, TextDecoration.LineThrough))
+    underline -> TextDecoration.Underline
+    strike -> TextDecoration.LineThrough
+    else -> null
 }

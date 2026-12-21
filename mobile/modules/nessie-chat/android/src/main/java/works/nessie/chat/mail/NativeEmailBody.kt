@@ -13,7 +13,7 @@ import works.nessie.ui.*
 
 private val entity = Regex("&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z]+);")
 
-private fun parseEmail(document: String, links: Boolean, canCompose: Boolean): List<EmailBlock> {
+internal fun parseEmail(document: String, links: Boolean, canCompose: Boolean): List<EmailBlock> {
     val decoded = mutableMapOf<String, String>()
     return emailBlocks(mailBodyMarkup(document), links, canCompose) { value ->
         if ('&' !in value) value else entity.replace(value) { match ->
@@ -60,7 +60,7 @@ internal fun NativeEmailBody(
                 } else block.runs
                 if (runs.any { it.text.isNotEmpty() }) {
                     NessieRichText(runs, role = if (block.heading) NessieTextRole.Heading else NessieTextRole.Body,
-                        isHeading = block.heading, selectable = true, onLink = onLink ?: {})
+                        isHeading = block.heading, selectable = true, alignment = block.alignment, onLink = onLink ?: {})
                 }
             }
         }

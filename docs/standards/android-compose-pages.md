@@ -267,3 +267,14 @@ fetches the delayed document. Omit the variable to exercise the normal cache.
 Set `ANDROID_TICKET_GATE=denied` to verify read-only rooms and replies even when
 the agent conversation endpoint returns 404. These switches only affect the
 loopback fixture. Verify launch and authenticated navigation separately.
+
+Newsletter Text blocks use the shared native rich text editor. The Android
+paragraph adapter reads the same safe runs as the mail reader and exports a
+restricted set of paragraph, list, link and inline tags. It never imports
+clipboard markup. Outreach and Mail continue to use the Markdown format.
+
+Keep a pending create-and-assign receipt above the customer visibility gate.
+Reauthorize the conversation, address and CRM authority before offering the
+original assignment again. Never reconstruct its preconditions from a later
+contact revision. Mail Finance actions must identify the selected message
+and attachment and never switch files when the reader refreshes.
