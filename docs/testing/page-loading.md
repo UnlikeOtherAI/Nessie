@@ -12,6 +12,32 @@ PostgreSQL cases skip. Apply all three `20261104` index migrations before
 running the gates; the run and trigger-message indexes are concurrent and
 remain in their own immutable migrations.
 
+## Browser navigation and background reads
+
+Measure from an actual click to the first frame containing the destination's
+data. Record its row or content selector, visible count, build, team, cache
+state and tab visibility. Record request start and duration separately, with
+identifiers and query values removed. Ignore the prior screen, headings,
+skeletons and unrelated heartbeats when identifying the data frame. Track
+empty, unavailable and interrupted paths separately. Repeat after deployment
+on the same team, viewport and browser engine.
+
+- Open Apps and scroll to the last card. Only visible cards should request
+  their authenticated icons. Scrolling back must keep loaded icons.
+- Press a sidebar row, revisit it and use Back. A downloaded route should
+  render on its first pass. Verify both static and parameterised siblings.
+- Check Threads in the Channels menu, switch to Admin, then return. The
+  inbox summary supplies the Threads count. Its separate activity read only
+  runs for the badge if the summary failed and has no cached result. The
+  Threads page still loads its own list. The shell continues to process live
+  events while the menu is away.
+- Exercise bursts of read receipts and new messages with an active list.
+  `coalesced-refresh.test.ts` and `thread-read-invalidation.test.ts` cover
+  one pending read and one follow-up, initial load, failures, cancellation,
+  cache replacement and team retirement. Permission changes still invalidate
+  immediately. A mounted dashboard adds socket scope and resynchronises after
+  acknowledgement. Only the shell processes ordinary activity events.
+
 ## Sidebar and unread DMs
 
 Run `pnpm exec turbo run test:boot-queries --filter=@nessie/api --filter=@nessie/team-admin --concurrency=1`.
@@ -72,6 +98,21 @@ The two admin changes affect request parameters and polling only. Rendered
 labels, layout and navigation are unchanged, so the PR has no visibly changed
 screen requiring a Before/After pair. Inspect the existing desktop and phone
 surfaces during the headless flows.
+
+## Finance from a contact or business
+
+Open a record with a current CRM binding, then choose Finance. During the first
+resolution the mounted record asks for draft permissions once. Its native
+summary asks for context once after the exact reference is available. Neither
+read should restart when the client's name arrives. A fresh selection, a change
+of binding or team, a focus boundary and the regular short lease renewal are
+separate observations. Verify a denied response as well as a permitted one.
+
+On a wide screen with a new terms version, the menu should issue no private
+Finance reads while the dialog is open. Use a local fixture to check the
+accepted state and confirm the entitled menu groups return. At phone width,
+verify that both actions stay visible, scrolling alone never enables acceptance,
+and Escape leaves Finance. Do not submit an agreement during a timing run.
 
 ## Agent list to model settings
 

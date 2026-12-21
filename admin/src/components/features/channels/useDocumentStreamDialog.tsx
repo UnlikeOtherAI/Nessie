@@ -7,7 +7,7 @@ import {
   type DocumentStreamEntry,
 } from '../../../facades/threads/document-stream-entries'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
-import { useLeaveGuard } from '../../../hooks/useLeaveGuard'
+import { useLeaveGuard } from '../../../providers/useLeaveGuard'
 import { DocumentStreamChip } from './DocumentStreamChip'
 import { DocumentStreamLeaveConfirm } from './DocumentStreamLeaveConfirm'
 

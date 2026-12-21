@@ -10,6 +10,7 @@ import { invalidateAgentTodo, invalidateAgentTodosForRun } from '../agent-todos/
 import { invalidateApprovalRealtime } from '../approvals/realtime'
 import { knowledgeKeys } from '../knowledge/keys'
 import { channelKeys } from '../channels/keys'
+import { refreshLiveQueries } from '../realtime/coalesced-refresh'
 import { dashboardKeys } from '../dashboards/keys'
 import { personalAssistantKeys } from '../personal-assistant/keys'
 import { invalidateAfterProductUpdate } from '../integrations/deep-crm-events'
@@ -54,7 +55,6 @@ import {
 export const useAgentRealtime = (input: {
   channelId?: string
   channelIds?: string[]
-  dashboardIds?: string[]
   organizationId?: string
   threadId?: string
 }): AgentActivityRealtimeState => {
@@ -79,20 +79,15 @@ export const useAgentRealtime = (input: {
     [input.channelId, input.channelIds],
   )
   const subscriptionKey = subscriptionChannelIds.join(',')
-  const subscriptionDashboardIds = useMemo(
-    () => Array.from(new Set((input.dashboardIds ?? []).filter((id) => id.length > 0))).sort(),
-    [input.dashboardIds],
-  )
-  const dashboardSubscriptionKey = subscriptionDashboardIds.join(',')
 
   const scope = useMemo<ActivityScope>(
     () => ({
       channelIds: subscriptionKey.split(',').filter((id) => id.length > 0),
-      dashboardIds: dashboardSubscriptionKey.split(',').filter((id) => id.length > 0),
+      dashboardIds: [],
       organizationId: organizationId ?? '',
       userId,
     }),
-    [dashboardSubscriptionKey, organizationId, subscriptionKey, userId],
+    [organizationId, subscriptionKey, userId],
   )
   const scopeRef = useRef(scope)
   scopeRef.current = scope
@@ -121,17 +116,6 @@ export const useAgentRealtime = (input: {
         agentKeys.all,
         (current) => mergeAgentSnapshot(current, message.snapshot),
       )
-      // Dashboard events are advisory invalidations rather than a replay log.
-      // A successful re-subscription is therefore the resync boundary after a
-      // dropped socket: fetch the authoritative, ACL-checked state before a
-      // compact card or workspace can keep an out-of-date revision.
-      const resyncDashboardIds = scopeRef.current.dashboardIds
-      for (const dashboardId of resyncDashboardIds) {
-        void queryClient.invalidateQueries({ queryKey: dashboardKeys.detail(dashboardId) })
-      }
-      if (resyncDashboardIds.length > 0) {
-        void queryClient.invalidateQueries({ queryKey: dashboardKeys.widgetDataAll })
-      }
       return
     }
 
@@ -266,7 +250,7 @@ export const useAgentRealtime = (input: {
       void queryClient.invalidateQueries({ queryKey: taskKeys.all })
       void queryClient.invalidateQueries({ queryKey: outcomeJobKeys.all })
       void queryClient.invalidateQueries({ queryKey: threadKeys.conversation(message.data.threadId) })
-      void queryClient.invalidateQueries({ queryKey: agentKeys.conversations(message.data.agentId) })
+      refreshLiveQueries(queryClient, { queryKey: agentKeys.conversations(message.data.agentId) })
       // The Triggers tab: live triggers and their activity, and the Done list.
       void queryClient.invalidateQueries({ queryKey: agentKeys.triggers(message.data.agentId) })
       void queryClient.invalidateQueries({ queryKey: triggerKeys.agentDone(message.data.agentId) })
@@ -283,9 +267,9 @@ export const useAgentRealtime = (input: {
 
     if (message.event === 'message.new') {
       if (message.data.agentId) invalidateAgentCaches(message.data.agentId)
-      void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+      refreshLiveQueries(queryClient, { queryKey: channelKeys.all })
       if (message.data.threadId === threadIdRef.current) {
-        void queryClient.invalidateQueries({
+        refreshLiveQueries(queryClient, {
           queryKey: threadKeys.messages(message.data.threadId),
         })
       }
@@ -378,7 +362,7 @@ export const useAgentRealtime = (input: {
       // This listener owns cache coherence independently of notification
       // preference. A muted user still needs their sidebar/app badge to move.
       if (message.event === 'message.reply') {
-        void queryClient.invalidateQueries({ queryKey: channelKeys.all })
+        refreshLiveQueries(queryClient, { queryKey: channelKeys.all })
       } else {
         queryClient.setQueryData<ThreadMessagePages>(
           threadKeys.messages(message.data.threadId),
@@ -391,10 +375,10 @@ export const useAgentRealtime = (input: {
             : detail),
         )
       }
-      void queryClient.invalidateQueries({
+      refreshLiveQueries(queryClient, {
         queryKey: threadKeys.messages(message.data.threadId),
       })
-      void queryClient.invalidateQueries({
+      refreshLiveQueries(queryClient, {
         queryKey: threadKeys.repliesOf(message.data.threadId, message.data.rootMessageId),
       })
       return

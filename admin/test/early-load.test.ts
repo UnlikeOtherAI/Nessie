@@ -1,9 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { createElement, type ComponentType } from 'react'
+import { createElement, Suspense, type ComponentType } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createMemoryRouter } from 'react-router-dom'
 
 import { earlyLoad } from '../src/hooks/early-load.js'
+import { lazyModule } from '../src/hooks/lazy-doorway.js'
+import {
+  preloadMatchedScreens, preloadRouteScreenCode, registerScreenElement, registerScreenRoutes,
+} from '../src/navigation/screen-code.js'
 
 // docs/standards/admin/first-load.md: the conversation screen loads on demand,
 // and its code is asked for before its route renders. The loader behind that
@@ -75,4 +81,51 @@ test('a failed early start is forgotten: the render asks again, and nothing goes
 test('a load that fails while the screen is rendering is the screen’s to report', async () => {
   const screen = earlyLoad<Record<string, never>>(async () => { throw new Error('offline') })
   await assert.rejects(screen.load(), /offline/)
+})
+
+test('route intent and committed matches share one module and render it without the fallback', async () => {
+  const loads: string[] = []
+  const route = (name: string) => {
+    const Page = lazyModule(async () => {
+      loads.push(name)
+      return { default: Screen }
+    })
+    return registerScreenElement(
+      createElement(Suspense, { fallback: 'waiting' }, createElement(Page)), Page,
+    )
+  }
+  const detail = route('detail')
+  const router = createMemoryRouter([
+    { path: '/', element: createElement('main'), children: [
+      { index: true, element: route('home') },
+      { path: 'boards', handle: { splitDestination: '/boards/123' }, element: null },
+      { path: 'boards/:id', element: detail },
+      { path: 'boards/new', element: route('new') },
+    ] },
+  ], { basename: '/team', initialEntries: ['/team/'] })
+  try {
+    registerScreenRoutes(router.routes)
+    preloadRouteScreenCode('//external/boards/new')
+    preloadRouteScreenCode('https://external/boards/new')
+    preloadRouteScreenCode('/missing')
+    preloadRouteScreenCode('/boards')
+    assert.deepEqual(loads, [], 'registration and unrelated destinations download nothing')
+    preloadRouteScreenCode('/boards', 'split')
+    assert.deepEqual(loads, ['detail'], 'the wide rail follows the list redirect, a phone stays on the list')
+    preloadRouteScreenCode('/boards/123?mode=edit')
+    preloadRouteScreenCode('/boards/123#details')
+    await router.navigate('/boards/123')
+    preloadMatchedScreens(router.state.matches)
+    await tick()
+    assert.deepEqual(loads, ['detail'])
+    assert.equal(renderToStaticMarkup(detail), '<p>screen</p>')
+    preloadRouteScreenCode('/boards/new')
+    assert.deepEqual(loads, ['detail', 'new'], 'rank static and dynamic siblings like the router')
+    registerScreenRoutes([{ path: '/boards/new', element: route('replacement') }])
+    preloadRouteScreenCode('/boards/new')
+    assert.deepEqual(loads, ['detail', 'new', 'replacement'])
+  } finally {
+    router.dispose()
+    registerScreenRoutes([])
+  }
 })

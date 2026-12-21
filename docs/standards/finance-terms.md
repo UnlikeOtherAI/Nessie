@@ -31,4 +31,10 @@ Authoritative bilingual canonical texts (`en` and `cs`) live in [finance-terms.t
 - Four explicit unticked checkboxes (unbundled from privacy notice).
 - Equal-weight **Decline & leave** (also triggered by Escape / backdrop click) and **Accept & continue** (enabled only after scrolling to the end and ticking all four checkboxes).
 
+The statements follow the last clause in the scrolling region. The scroll
+check uses the end of the clauses. Both actions stay visible on narrow screens.
+The shared modal handles keyboard focus, Escape, Back and backdrop dismissal.
+In split layouts, the Finance menu observes the page's terms check and starts
+its own permission reads only after the gate opens.
+
 > **Note:** External UK solicitor and Czech *advokát* sign-off on the final legal wording, contracting entity particulars, and insured B2B liability cap remains required prior to production launch.

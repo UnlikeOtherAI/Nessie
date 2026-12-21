@@ -1,14 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FinanceClientRef } from '@nessie/schemas'
-import { useFinanceDraftCapabilities } from '../../../../facades/finance-drafts/reads'
+import type { useFinanceDraftCapabilities } from '../../../../facades/finance-drafts/reads'
 import { draftFilterPath } from '../../../../facades/finance-drafts/model'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { FinanceDraftState } from './FinanceDraftState'
 /** Retained documents remain reachable when the current CRM projection cannot be read. */
-export const ClientDraftDoorway = ({ reference }: { reference?: FinanceClientRef }) => {
+export const ClientDraftDoorway = ({ reference, capabilities }: {
+  reference?: FinanceClientRef; capabilities: ReturnType<typeof useFinanceDraftCapabilities>
+}) => {
   const { t } = useTranslation('finance'); const open = useOpenRoute()
-  const capabilities = useFinanceDraftCapabilities()
   const [failed, setFailed] = useState(false)
   const navigate = async () => {
     if (!capabilities.canUse()) return

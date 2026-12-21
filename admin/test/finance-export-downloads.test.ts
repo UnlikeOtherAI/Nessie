@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { installDeviceWindow } from './support/device-window'
 import { test, type TestContext } from 'node:test'
 import type { ApiClient } from '@nessie/client-core'
 import { freezeCashReport } from '../src/facades/finance-cash-reports/api'
@@ -13,12 +14,11 @@ const period = { since: '2026-11-01', until: '2026-11-27' }
 /** A browser's device storage, which a retry key would survive in between two presses. */
 const deviceStorage = (t: TestContext) => {
   const values = new Map<string, string>()
-  Object.assign(globalThis, { window: { localStorage: {
+  installDeviceWindow(t, { localStorage: {
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value) },
     removeItem: (key: string) => { values.delete(key) },
-  } } })
-  t.after(() => { Reflect.deleteProperty(globalThis, 'window') })
+  } })
 }
 
 test('a numbered document reaches the phone app under a file name its save sheet accepts', async t => {
@@ -37,8 +37,7 @@ test('a numbered document reaches the phone app under a file name its save sheet
       } })))
     } },
   })
-  Object.assign(globalThis, { window: host })
-  t.after(() => { Reflect.deleteProperty(globalThis, 'window') })
+  installDeviceWindow(t, host)
   // An issuer series such as "J/" numbers its documents with a path separator.
   await saveDownloadBlob(new Blob(['%PDF-synthetic'], { type: 'application/pdf' }), 'J/000001.pdf', context)
   assert.equal(messages[0]?.filename, 'J-000001.pdf')

@@ -9,6 +9,7 @@ import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useEventStream } from '../realtime/event-stream'
+import { refreshLiveQueries } from '../realtime/coalesced-refresh'
 import { useApiQuery } from '../shared/api-hooks'
 import { threadKeys } from '../threads/keys'
 import { channelKeys } from './keys'
@@ -47,6 +48,10 @@ export const useChannelsInboxUnread = ({ enabled = true }: { enabled?: boolean }
     enabled,
     onFrame: (frame) => {
       if (!frame.event || !INBOX_SSE_EVENTS.has(frame.event)) return
+      if (frame.event === 'thread.read' || frame.event === 'channel.read' || frame.event === 'unread.updated') {
+        refreshLiveQueries(queryClient, { queryKey: channelKeys.inboxUnread })
+        return
+      }
       void queryClient.invalidateQueries({ queryKey: channelKeys.inboxUnread })
     },
   })
@@ -133,7 +138,7 @@ export const useMarkChannelsInboxRead = () => {
     },
     onSettled: () => {
       for (const queryKey of [
-        channelKeys.inboxUnread, channelKeys.all,
+        channelKeys.all,
         threadKeys.unreadMessages, threadKeys.activityRoot
       ]) {
         void queryClient.invalidateQueries({ queryKey })

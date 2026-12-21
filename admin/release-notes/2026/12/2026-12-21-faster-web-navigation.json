@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Faster navigation in the web app",
+  "changes": [
+    "Nessie starts loading a page when you point to its sidebar link or focus it with the keyboard.",
+    "Live updates share requests when several messages arrive together. The Threads badge checks for updates while its menu is open.",
+    "Apps loads icons as you scroll, so cards further down the list no longer compete with the first ones you see.",
+    "Finance keeps both choices visible while you read the terms on a phone. Opening Finance from a contact or business also makes fewer requests."
+  ]
+}

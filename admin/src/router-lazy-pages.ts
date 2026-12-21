@@ -1,6 +1,9 @@
-import { lazy } from 'react'
-import { earlyLoad } from './hooks/early-load'
+import type { ComponentType } from 'react'
+import { lazyModule } from './hooks/lazy-doorway'
 import { registerConversationScreenCode } from './navigation/screen-code'
+
+// Route components get their inputs from the router and take no required props.
+const lazy = (load: () => Promise<{ default: ComponentType }>) => lazyModule(load)
 
 // The conversation screen is where almost every session lands, and it used to
 // be part of the first download for that reason. It loads on demand like every
@@ -10,11 +13,10 @@ import { registerConversationScreenCode } from './navigation/screen-code'
 // is up and the browser is idle (`router.tsx`), and by a prewarmed navigation
 // into Channels (`navigation/prewarm.ts`, through `navigation/screen-code.ts`).
 // Code that has arrived renders without the route's skeleton (`earlyLoad`).
-const conversationScreen = earlyLoad(() =>
+export const ChannelsPage = lazy(() =>
   import('./pages/ChannelsPage').then((m) => ({ default: m.ChannelsPage })))
-export const ChannelsPage = lazy(conversationScreen.load)
 /** Start downloading the conversation screen. The one way to ask for it early. */
-export const preloadChannelsPage = conversationScreen.preload
+export const preloadChannelsPage = ChannelsPage.preload
 registerConversationScreenCode(preloadChannelsPage)
 
 export const CloudBrowserSettingsPage = lazy(() => import('./pages/admin/CloudBrowserSettingsPage').then((m) => ({ default: m.CloudBrowserSettingsPage })))

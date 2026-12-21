@@ -6,6 +6,7 @@ import { useViewport } from '../../hooks/useViewport';
 import { CreateMenuTrigger } from './CreateMenuTrigger';
 import { useMainNavigation } from '../../navigation/useMainNavigation';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
+import { preloadRouteScreenCode } from '../../navigation/screen-code';
 import { RailTooltip } from './RailTooltip';
 import { sidebarAriaCurrent } from '../../components/shared/row-a11y';
 import { UserMenuTrigger } from './UserMenuTrigger';
@@ -90,6 +91,9 @@ export const SidebarRail = ({
           // its URL state. The active section's own button resolves to the
           // current location, which is a harmless no-op navigation.
           const isActive = item.isActive(pathname);
+          const to = item.section ? item.destination.path
+            : navigation?.sectionTarget(item.id as NavSectionId, item.destination.path) ?? item.destination.path;
+          const preload = () => { if (!isActive) preloadRouteScreenCode(to, 'split'); };
           return (
             <Link
               aria-label={fullLabel}
@@ -97,8 +101,10 @@ export const SidebarRail = ({
               className={`admin-rail-btn ${isActive ? 'active' : ''}`}
               key={item.id}
               title={fullLabel}
-              to={item.section ? item.destination.path
-                : navigation?.sectionTarget(item.id as NavSectionId, item.destination.path) ?? item.destination.path}
+              onFocus={preload}
+              onMouseEnter={preload}
+              onPointerDown={preload}
+              to={to}
             >
               <span className="admin-rail-btn-icon">
                 <NavigationItemIcon item={item} />

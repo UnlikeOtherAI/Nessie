@@ -3,6 +3,8 @@
 // are documented in src/lib/query-keys.ts and enforced by
 // test/query-key-invariants.test.ts.
 
+const ticketWork = (threadId?: string) => ['threads', threadId, 'ticket-work'] as const
+
 export const threadKeys = {
   // The unread/activity projection across every thread. Read-marker writes
   // patch their one cached card; other activity changes reset this key because
@@ -36,7 +38,8 @@ export const threadKeys = {
     ['threads', threadId, 'runs', runId, 'thinking'] as const,
   // Whether the thread is a ticket's work thread, and whether the viewer may
   // write in it (docs/standards/ticket-work.md → "The work thread").
-  ticketWork: (threadId?: string) => ['threads', threadId, 'ticket-work'] as const,
+  ticketWork,
+  ticketWorkInChannel: (threadId?: string, channelId?: string) => [...ticketWork(threadId), channelId] as const,
 }
 
 /**

@@ -169,6 +169,12 @@ boundary and remaining limitations are recorded in
 
 ### Prewarming and placeholder surfaces
 
+The rail and sidebar start screen code on hover, focus or press. For an
+app-relative destination, `navigation/screen-code.ts` matches the router's
+actual definitions. It keeps the last match for the pointer and focus events
+of one press. A new router drops that match. Hover never prefetches private
+data. The query registry below remains the owner of data prewarming.
+
 The Channels conversation tree has a lightweight summary read, separate from
 the rich DM-home browser. Its shared pending/error states keep New conversation
 available, and successful rows stay visible during refresh. Both readers share

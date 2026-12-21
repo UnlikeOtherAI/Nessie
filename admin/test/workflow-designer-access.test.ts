@@ -26,7 +26,7 @@ const { ShellStateProvider } = await import('../src/providers/ShellStateContext.
 const { PhoneNavigationProvider } = await import('../src/layouts/admin-shell/PhoneNavigationProvider.js')
 const { WorkflowDesignerAccessGate } = await import('../src/components/features/workflow-designer/WorkflowDesignerAccessGate.js')
 const { WorkflowsListColumn } = await import('../src/components/features/workflows/WorkflowsListColumn.js')
-const { extractWorkflowSaveError } = await import('../src/lib/workflow-designer/validate-nodes.js')
+const { extractWorkflowSaveError } = await import('../src/facades/workflows/save-error.js')
 
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
 

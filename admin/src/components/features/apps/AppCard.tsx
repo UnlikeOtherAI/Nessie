@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AppSummaryRecord } from '@nessie/schemas'
 import { Link } from 'react-router-dom'
+import { useSeenInViewport } from '../../../hooks/useSeenInViewport'
 import { prewarmRowHandlers, usePrewarm } from '../../../navigation/prewarm'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { HoverHint } from '../../primitives/HoverHint'
@@ -113,6 +114,7 @@ const AppCardStatusIndicator = ({
 )
 
 export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }: AppCardProps) => {
+  const [card, seen] = useSeenInViewport<HTMLElement>()
   const [connectOpen, setConnectOpen] = useState(false)
   const prewarm = usePrewarm()
   const openRoute = useOpenRoute()
@@ -128,6 +130,7 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
 
   return (
     <article
+      ref={card}
       className={[
         CATALOGUE_CARD_CLASS,
         layout === 'wide' ? 'w-64 shrink-0 snap-start' : '',
@@ -136,7 +139,8 @@ export const AppCard = ({ app, layout = 'grid', provenance = null, query = '' }:
       data-testid={appCardTestId(app)}
     >
       <div className="flex items-start gap-3">
-        <AppIcon displayName={app.displayName} iconUrl={app.iconUrl} size="card" />
+        {/* Native lazy image loading only defers decoding an already downloaded authenticated blob. */}
+        <AppIcon displayName={app.displayName} iconUrl={seen ? app.iconUrl : null} size="card" />
         {/* A tight stack: the title, then the category, then the badges, each
             following the one above it. The title used to reserve two lines
             (`min-h-10`) so that every card's description began at the same y,

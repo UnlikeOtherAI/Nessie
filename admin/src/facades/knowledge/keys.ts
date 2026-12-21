@@ -15,6 +15,15 @@ export const sharedDocumentKeys = {
   content: (token: string, viewer: string) => ['shared-document', token, 'content', viewer] as const,
 }
 
+const versionRoot = ['knowledge-versions'] as const
+const versions = (pageId?: string) => [...versionRoot, pageId ?? 'none'] as const
+
+export const knowledgeVersionKeys = {
+  all: versionRoot,
+  pinned: (pageId: string, versionId: string | null, draftRevision?: number) =>
+    [...versions(pageId), versionId, draftRevision] as const,
+}
+
 export const knowledgeKeys = {
   rootNavigation: ['knowledge-root', 'navigation'] as const,
   spaceNavigation: (id?: string) => ['knowledge-spaces', id ?? 'none', 'navigation'] as const,
@@ -106,7 +115,7 @@ export const knowledgeKeys = {
       sheet ?? 'first', firstRow, limit] as const,
   storageUsage: (scopeType: string, scopeId?: string) =>
     ['knowledge-storage-usage', scopeType, scopeId ?? 'self'] as const,
-  versions: (pageId?: string) => ['knowledge-versions', pageId ?? 'none'] as const,
+  versions,
   wikilinkSuggestions: (query: string) =>
     ['knowledge-wikilink-suggestions', query] as const,
   archive: (pageId: string, versionId: string, draftRevision: number) =>
