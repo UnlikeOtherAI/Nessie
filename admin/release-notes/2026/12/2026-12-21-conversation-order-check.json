@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Check reply order in the conversation test suite",
+  "changes": [
+    "The standard conversation tests now check that a reply stays above follow-up messages while streaming and after it is saved. This has no visible effect on chat."
+  ]
+}

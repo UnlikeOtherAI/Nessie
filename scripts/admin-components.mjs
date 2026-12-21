@@ -97,6 +97,7 @@ const EXACT_TEST_OWNER = {
   'dictation-text': 'conversations-agents',
   'document-trigger-form': 'conversations-agents',
   'email-trigger-form': 'conversations-agents',
+  'feed-streams': 'conversations-agents',
   'in-app-message-banner': 'conversations-agents',
   'incoming-call-details': 'conversations-agents',
   'local-dictation-contract': 'conversations-agents',
