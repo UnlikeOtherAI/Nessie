@@ -181,6 +181,10 @@ runDatabaseTest('a new owner turn reopens a failed setup that discovered an unbo
       organizationId, ownerUserId: userId, teamId, name: 'Prior helper', visibility: 'team', parentAgentId: agentId,
     } })
     const root = await seedRun(prisma, scope, 'Prepare the next batch for review.')
+    await assert.rejects(createOutcomeJob(prisma, root.payload.actorContext, {
+      leadAgentId: child.id, rootRunId: root.runId, originThreadId: root.threadId,
+      title: 'Temporary helper', outcome: 'Must not become a permanent lead',
+    }), { code: 'OUTCOME_JOB_LEAD_INVALID' })
     const job = await createOutcomeJob(prisma, root.payload.actorContext, {
       leadAgentId: agentId, rootRunId: root.runId, originThreadId: root.threadId,
       title: 'Drafts', outcome: 'Messages ready for review',
@@ -209,6 +213,18 @@ runDatabaseTest('a new owner turn reopens a failed setup that discovered an unbo
     assert.equal((delivery.payload as { actorId: string }).actorId, userId)
     const discovery = await runOutcomeJobDiscoverTool(context, { jobId: job.id })
     assert(!discovery.outputPreview.includes(child.id), 'a new setup lists only eligible agents')
+    const privateRoom = await prisma.channel.create({ data: {
+      organizationId, teamId, projectId: scope.projectId, visibility: 'private', slug: 'closed', label: 'Closed',
+    } })
+    await prisma.agentBinding.create({ data: { agentId: child.id, channelId: privateRoom.id } })
+    await prisma.guestSetup.create({ data: { userId, teamId } })
+    const { buildVisibleAgentWhere } = await import('@nessie/db')
+    const adminView = buildVisibleAgentWhere({ organizationId, teamId, userId }, true)
+    const visibleChild = () => prisma.agent.count({ where: { id: child.id, AND: [adminView] } })
+    assert.equal(await visibleChild(), 0, 'guest cannot see a private room through an admin role')
+    await prisma.guestSetup.delete({ where: { teamId_userId: { teamId, userId } } })
+    assert.equal(await visibleChild(), 1, 'current owner can still read the historical child')
+
     const otherProject = await prisma.project.create({ data: { organizationId, name: 'Other team' } })
     const other = await prisma.team.create({ data: { projectId: otherProject.id, name: 'Other team',
       members: { create: { userId, role: 'owner' } } } })

@@ -165,7 +165,7 @@
       "Redigér ordene, hvis du vil, og send den derefter, planlæg den, eller lad den ligge til den person, der svarer på kanalen."
     ],
     "after": [
-      "Afsendelsen stopper, hvis en modtager har afmeldt alle teamets nyhedsbreve, eller hvis mail til adressen er blevet permanent afvist.",
+      "Afsendelsen stopper, hvis Nessie har registreret, at en modtager har afmeldt alle teamets nyhedsbreve, eller at adressen er permanent ugyldig.",
       "Ordene forkerte? <strong>Send tilbage til agenten…</strong> med en note. Agenten læser den med <strong>Read The Outbox</strong> og returnerer en omskrivning markeret <strong>Omskrevet</strong>.",
       "Er belægget forkert, f.eks. den forkerte række eller virksomhed? En omskrivning ændrer emne, tekst og begrundelse. Hvis du vil erstatte belægget, skal du trykke på <strong>Spring over</strong> og bede agenten om en erstatning i en ny anmodning. Bed den om at navngive den gamle besked i sin begrundelse. Den gamle anmodning har allerede adressen, og den gamle kladde bliver under <strong>Sprunget over</strong>.",
       "Når kunden svarer, skal du åbne deres samtale i <strong>Kunder</strong> for at <followUp>forberede din opfølgning i Outbox</followUp>."

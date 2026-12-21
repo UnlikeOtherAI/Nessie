@@ -165,7 +165,7 @@
       "Upravte slová, ak chcete, a potom ju odošlite, naplánujte, alebo ju nechajte osobe, ktorá na tento kanál odpovedá."
     ],
     "after": [
-      "Odosielanie sa zastaví, ak sa niektorý z príjemcov odhlásil zo všetkých newsletterov tímu alebo sa pošta na jeho adresu vrátila ako trvalo nedoručiteľná.",
+      "Odosielanie sa zastaví, ak Nessie eviduje, že sa niektorý príjemca odhlásil zo všetkých newsletterov tímu alebo že jeho adresa je trvalo neplatná.",
       "Slová nesprávne? <strong>Poslať späť agentovi…</strong> s poznámkou. Agent ju prečíta cez <strong>Read The Outbox</strong> a vráti prepísanie označené <strong>Prepísané</strong>.",
       "Je dôkaz nesprávny, napríklad nesprávny riadok alebo firma? Prepísaním sa zmení predmet, text a dôvod. Ak chcete dôkaz nahradiť, stlačte <strong>Preskočiť</strong> a požiadajte agenta o náhradu v novej požiadavke. Požiadajte ho, aby vo svojom dôvode pomenoval starú správu. Stará požiadavka už túto adresu obsahuje a starý návrh zostane v časti <strong>Preskočené</strong>.",
       "Keď zákazník odpovie, otvorte jeho konverzáciu v časti <strong>Klienti</strong> a <followUp>pripravte následnú odpoveď v odosielanej pošte</followUp>."

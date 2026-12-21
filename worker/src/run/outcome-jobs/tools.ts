@@ -398,7 +398,7 @@ export const runOutcomeJobSaveTeamTool = async (
   context: BuiltinToolRuntimeContext, input: Record<string, unknown>,
 ): Promise<ToolExecutionResult> => {
   const args = SaveTeam.parse(input)
-  if (context.actorContext.actor.actorType !== 'user') {
+  if (!context.run.interactive || context.actorContext.actor.actorType !== 'user') {
     throw new Error('A reusable team is saved only on the requester’s explicit instruction.')
   }
   let jobId = args.jobId

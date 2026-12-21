@@ -157,7 +157,7 @@ export const getOutcomeJobRecord = async (
     artifactForViewer(prisma, context, viewer, artifact, options))))
     .filter((artifact): artifact is NonNullable<typeof artifact> => artifact !== null)
   const ordinaryLead = lead && !lead.systemManaged && await prisma.agent.findFirst({ where: {
-    id: lead.id, organizationId: job.organizationId, AND: [viewer.agentWhere],
+    id: lead.id, organizationId: job.organizationId, AND: [viewer.readableAgentWhere],
   }, select: { id: true } })
   const editor = await resolveSpecialistViewer(prisma, context)
   const systemLead = lead?.systemManaged ?? false

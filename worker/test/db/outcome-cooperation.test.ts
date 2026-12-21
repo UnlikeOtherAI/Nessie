@@ -115,8 +115,8 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     await execute(designer.targetRunId, [call('outcome_job_discover', { jobId: job.id }),
       call('outcome_job_propose', {
         jobId: job.id,
-        scope: { resourceRefs: [], allowedActions: ['Read the supplied brief and return a plan.'],
-          audience: { kind: 'private' }, destination: { kind: 'thread', ref: seeded.threadId } },
+        scope: { resourceRefs: [], allowedActions: ['Read the supplied brief and return a plan.', 'clients_message_prepare'],
+          audience: { kind: 'private' }, destination: { kind: 'external', ref: 'clients_outbox' } },
         budget: { currency: 'USD', maxTokens: 1000000, maxToolCalls: 100 },
         proposedAgents: [{ key: 'librarian', name: 'Plan librarian', role: 'researcher',
           instructions: 'Check implementation constraints and return evidence. Use temporary workers when useful.',
@@ -188,6 +188,19 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
       agentId: member.specialistAgentId, brief: 'Verify the constraints and return a concise plan.',
     }), ...answer('Waiting for the librarian.')])
     const specialist = await assignmentFrom(managerWork.targetRunId, 'specialist')
+    const { delegatedDraftRequester } = await import('../../src/run/delegation/chat-requester.js')
+    const queued = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+      payload: { path: ['runId'], equals: specialist.targetRunId } } })
+    const child = RunExecuteJobPayloadSchema.parse(queued.payload)
+    const proof = (toolName: string) => delegatedDraftRequester(prisma, child.actorContext, {
+      organizationId: scope.organizationId, teamId: scope.teamId, agentId: member.specialistAgentId,
+      runId: specialist.targetRunId, rootRunId: approvalRun.id, toolName,
+    })
+    assert.equal((await proof('clients_message_prepare'))?.userId, scope.userId)
+    assert.equal(await proof('clients_message_revise'), null, 'only the accepted action is available')
+    await prisma.message.update({ where: { id: acceptance.id }, data: { deletedAt: new Date() } })
+    assert.equal(await proof('clients_message_prepare'), null, 'a withdrawn response cannot release a draft')
+    await prisma.message.update({ where: { id: acceptance.id }, data: { deletedAt: null } })
     assert.equal((await assertGenericWorkerParent(prisma, specialist.targetRunId)).id, specialist.targetRunId)
     await execute(specialist.targetRunId, [call('spawn_subtask', {
       role: 'researcher', task: 'Independently verify access preservation and durable queue reuse.',

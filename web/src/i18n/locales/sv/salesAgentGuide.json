@@ -165,7 +165,7 @@
       "Redigera orden om du vill, och skicka sedan, schemalägg det, eller lämna det till personen som svarar på den kanalen."
     ],
     "after": [
-      "Utskicket stoppas om någon mottagare har avregistrerat sig från alla teamets nyhetsbrev eller om e-post till adressen har avvisats permanent.",
+      "Utskicket stoppas om Nessie har registrerat att en mottagare har avregistrerat sig från alla teamets nyhetsbrev eller att adressen är permanent ogiltig.",
       "Orden fel? <strong>Skicka tillbaka till agenten…</strong> med en anteckning. Agenten läser den med <strong>Read The Outbox</strong> och returnerar en omskrivning markerad <strong>Omskriven</strong>.",
       "Är beviset fel, till exempel fel rad eller företag? En omskrivning ändrar ämne, text och orsak. Om du vill ersätta beviset trycker du på <strong>Hoppa över</strong> och ber agenten om ett ersättningsförslag i en ny begäran. Be den nämna det gamla meddelandet i orsaken. Den gamla begäran innehåller redan adressen och det gamla utkastet finns under <strong>Överhoppade</strong>.",
       "När kunden svarar öppnar du konversationen i <strong>Klienter</strong> för att <followUp>förbereda din uppföljning i utkorgen</followUp>."

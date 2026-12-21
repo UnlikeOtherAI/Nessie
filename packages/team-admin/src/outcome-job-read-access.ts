@@ -20,7 +20,7 @@ export const requireReadableOutcomeJob = async (
   } })
   if (!lead || !lead.systemManaged && !await prisma.agent.findFirst({ where: {
     id: lead.id, organizationId: viewer.organizationId,
-    AND: [viewer.agentWhere],
+    AND: [viewer.readableAgentWhere],
   }, select: { id: true } })) {
     throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
   }

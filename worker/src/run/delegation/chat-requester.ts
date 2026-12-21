@@ -1,9 +1,9 @@
-import { runTriggerContributorsAreCurrent } from '@nessie/db'
+import { runTriggerContributorsAreCurrent, steeredMessageIdsOfRun } from '@nessie/db'
 import { matchesCapturedHumanAuthority } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
-import { buildAccessibleChannelWhere } from '@nessie/team-admin'
+import { buildAccessibleChannelWhere, isApprovedOutcomeDraftAssignment } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
-import { readOwnTurnMessages } from '../pa-tools/own-chat-turn.js'
+import { readOwnTurnMessages, readTurnChain, turnLeadsToOwnMessage } from '../pa-tools/own-chat-turn.js'
 
 const draftAuthority = Symbol('verified chat assignment')
 export type DelegatedDraftRequester = {
@@ -20,7 +20,7 @@ export type DelegatedDraftRequester = {
  */
 export const delegatedDraftRequester = async (
   prisma: PrismaClient, actor: AuthorizedActionContext,
-  input: { organizationId: string; teamId: string; agentId: string; runId: string; rootRunId?: string | null },
+  input: { organizationId: string; teamId: string; agentId: string; runId: string; toolName: string; rootRunId?: string | null },
 ): Promise<DelegatedDraftRequester | null> => {
   const { organizationId, teamId, agentId, runId, rootRunId } = input
   const { actorId: userId, actorType } = actor.actor
@@ -36,14 +36,15 @@ export const delegatedDraftRequester = async (
         { continuationRunId: runId, coordinatorAgentId: agentId, deliveredAt: { not: null } },
       ],
       rootRun: {
-        delegationInvocationId: null, launchParentRunId: null, ticketWorkId: null, cancelRequestedAt: null,
+        authorityCapturePending: false, delegationInvocationId: null, launchParentRunId: null,
+        ticketWorkId: null, cancelRequestedAt: null,
         status: { in: ['running', 'completed'] },
         thread: { channel: buildAccessibleChannelWhere({ organizationId, teamId, userId }) },
       },
     },
-    select: { rootRun: { select: {
-      id: true, agentId: true, threadId: true, triggerMessageId: true, authorizationOrigin: true,
-    } } },
+    select: { outcomeJobId: true, kind: true, coordinatorAgentId: true, targetAgentId: true,
+      rootRun: { select: { id: true, agentId: true, threadId: true, triggerMessageId: true,
+        authorizationOrigin: true, outcomeJobId: true } } },
   })
   const root = assignment?.rootRun
   if (!root?.triggerMessageId) return null
@@ -53,6 +54,19 @@ export const delegatedDraftRequester = async (
   const turn = await readOwnTurnMessages(prisma, {
     id: root.id, threadId: root.threadId, messageId: root.triggerMessageId,
   }, root.agentId, userId)
-  if (!turn || !await runTriggerContributorsAreCurrent(prisma, root.id)) return null
+  if (!turn) {
+    // Only the exact acceptance of this specialist's current job is an alternative
+    // to a typed request. A schedule, a replay or a mixed turn cannot take this path.
+    if (!root.outcomeJobId || assignment?.outcomeJobId !== root.outcomeJobId
+      || assignment.kind !== 'specialist' || !assignment.targetAgentId) return null
+    const chain = await readTurnChain(prisma, root.id)
+    const proof = { userId, threadId: root.threadId, messageId: root.triggerMessageId }
+    if (chain.length !== 1 || chain[0]!.drainedMessageIds.some(id => id !== proof.messageId)
+      || !turnLeadsToOwnMessage(chain, { ...proof, agentId: root.agentId })
+      || (await steeredMessageIdsOfRun(prisma, root.id)).length
+      || !await isApprovedOutcomeDraftAssignment(prisma, { ...proof, organizationId, jobId: root.outcomeJobId, toolName: input.toolName,
+        coordinatorAgentId: assignment.coordinatorAgentId, targetAgentId: assignment.targetAgentId })) return null
+  }
+  if (!await runTriggerContributorsAreCurrent(prisma, root.id)) return null
   return { [draftAuthority]: true, userId, messageId: root.triggerMessageId }
 }

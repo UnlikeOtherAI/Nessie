@@ -285,7 +285,10 @@ own live turn the run serves is a member of the channel's team and can read
 every such source right now, read again at the write with their live
 entitlements. A specialist or returning coordinator can also prepare or
 revise a draft for that person when the assignment leads back to their
-verified chat trigger. New requests keep that person's `requestedByUserId`.
+verified chat trigger. For a setup card, the current approved revision must name
+the external destination `clients_outbox` and the specific operation
+(`clients_message_prepare` or `clients_message_revise`) in `allowedActions`.
+A private chat plan alone cannot release material into the team Outbox. New requests keep that person's `requestedByUserId`.
 This grants no right to send or schedule. A schedule, unattended trigger or
 assignment without that proof still requires team-readable sources.
 If the person cannot read a source, has left the team or cannot be verified,
@@ -481,7 +484,7 @@ Start a plan with `clients_message_prepare`, a title and a stable `planningToken
 
 For prospect lists set `firstContactOnly` on every new email batch, including scheduled and catch-up runs. This agent-only option compares normalized original primary addresses across requests by this writer on the same team channel. It includes skipped and previously sent items. A transaction lock serializes competing batches. Check prior correspondence, key accounts and other channels separately. Never infer contact eligibility from an empty Outbox lookup.
 
-The same team-wide unsubscribe and hard bounce checks apply to initial Outbox emails and follow-ups, including additional To and Cc recipients. Exclude suppressed addresses from new draft counts. Check the reviewed addresses before scheduling or sending and again at transport admission.
+The same team-wide unsubscribe and hard bounce checks apply to initial Outbox emails and follow-ups, including additional To and Cc recipients. Exclude suppressed addresses from new draft counts. A verified mailbox report that identifies a permanently invalid recipient adds that address to the team's suppression list. Older `failed_address` reports refer only to the reviewed primary address. These checks cannot detect bounces a provider never reported or that sync could not classify. Check the reviewed addresses before scheduling or sending and again at transport admission.
 
 To replace an existing draft, pass its original request ID, `replacesItemId` and `expectedRevision`, or use `clients_message_revise` with those last two fields. Both require the preparing agent's authority on the selected sending channel. Cancel a schedule or reopen a skipped item through the review surface first. A sending or sent item retains its reviewed words.
 

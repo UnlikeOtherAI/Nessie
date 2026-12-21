@@ -78,7 +78,7 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
  */
 export const assertOutboxSourcesShareable = async (context: BuiltinToolRuntimeContext, toolName: string) => {
   const draftRequester = await delegatedDraftRequester(context.prisma, context.actorContext, {
-    ...scopeOf(context), runId: context.run.id, rootRunId: context.runContext?.run?.delegationRootRunId,
+    ...scopeOf(context), toolName, runId: context.run.id, rootRunId: context.runContext?.run?.delegationRootRunId,
   })
   await assertRunWriteReleasable(context, {
     toolName, surface: 'the Outbox', outcome: 'nothing was prepared', draftRequester,

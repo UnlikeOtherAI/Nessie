@@ -165,7 +165,7 @@
       "Jeśli chcesz, zmień słowa, a potem wyślij, zaplanuj albo zostaw to osobie, która odpowiada na tym kanale."
     ],
     "after": [
-      "Wysyłka zostaje wstrzymana, jeśli któryś z odbiorców zrezygnował ze wszystkich newsletterów zespołu lub wiadomość na jego adres została trwale odrzucona.",
+      "Wysyłka zostaje wstrzymana, jeśli w Nessie odnotowano, że któryś z odbiorców zrezygnował ze wszystkich newsletterów zespołu lub jego adres jest trwale nieprawidłowy.",
       "Słowa nie są w porządku? <strong>Odeślij do agenta…</strong> z notatką. Agent czyta ją za pomocą <strong>Read The Outbox</strong> i zwraca przepisaną wersję oznaczoną jako <strong>Przepisana</strong>.",
       "Dowód jest błędny, np. zła wiersz lub zła firma? Przeredagowanie zmienia temat, tekst i powód. Aby zastąpić dowód, naciśnij <strong>Skip</strong> i poproś agenta o zastąpienie w nowym żądaniu. Poproś go, aby w swoim powodzie podał nazwę starej wiadomości. Stare żądanie już zawiera ten adres, a stary szkic pozostaje pod <strong>Skipped</strong>.",
       "Gdy klient odpowie, otwórz jego rozmowę w <strong>Clients</strong>, aby <followUp>przygotować follow-up w Outbox</followUp>."

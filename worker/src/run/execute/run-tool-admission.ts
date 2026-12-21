@@ -131,6 +131,7 @@ export const resolveWithheldRunToolIds = (input: {
   todosEnabled: boolean
   /** A bounded Designer may inspect and save one inert setup proposal, but cannot apply it. */
   outcomeDesign?: boolean
+  outcomeJobId?: string | null
   /** A `ticket.work` run: never the tools that act for a person (`ticket-work-setup.ts`). */
   ticketWork?: boolean
   /** A standing `ticket.work` run: nothing that reaches past Nessie either (`ticket-work-standing-gate.ts`). */
@@ -190,6 +191,8 @@ export const resolveWithheldRunToolIds = (input: {
 }): ReadonlySet<string> => new Set([
   ...(input.filesystemToolsWithoutRoots ?? []),
   ...(input.tablesEnabled === true ? [] : TABLE_TOOL_IDS),
+  ...(!input.liveRequester && !input.outcomeJobId && !input.outcomeDesign
+    ? BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.id.startsWith('outcome_job_')).map(tool => tool.id) : []),
   ...(input.outcomeDesign ? BUILTIN_TOOL_DEFINITIONS.filter((tool) => !tool.safe
     && tool.id !== 'outcome_job_propose').map((tool) => tool.id) : []),
   ...(input.isHandoffTurn ? [DELEGATE_TOOL_ID, CAPABILITY_USE_TOOL_ID] : []),

@@ -165,7 +165,7 @@
       "Edita les paraules si vols, i després envia'l, programa'l, o deixa'l per a la persona que respon en aquest canal."
     ],
     "after": [
-      "L’enviament s’atura si algun destinatari s’ha donat de baixa de tots els butlletins de l’equip o si la seva adreça ha rebutjat el correu de manera permanent.",
+      "L’enviament s’atura si Nessie té constància que algun destinatari s’ha donat de baixa de tots els butlletins de l’equip o que la seva adreça no és vàlida de manera permanent.",
       "Paraules incorrectes? <strong>Envia-ho de nou a l'agent…</strong> amb una nota. L'agent la llegeix amb <strong>Read The Outbox</strong> i torna una reescriptura marcada com a <strong>Reescrit</strong>.",
       "Les proves són incorrectes, com ara la fila equivocada o l’empresa equivocada? Una reescriptura canvia l’assumpte, el text i el motiu. Per substituir les proves, prem <strong>Omet</strong> i demana a l’agent que les substitueixi en una petició nova. Demana-li que esmenti el missatge antic en el motiu. La petició antiga ja conté aquella adreça i l’esborrany antic es queda a <strong>Omesos</strong>.",
       "Quan el client respongui, obre la seva conversa a <strong>Clients</strong> per <followUp>preparar el seguiment a la Safata de sortida</followUp>."

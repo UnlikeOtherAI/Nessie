@@ -165,7 +165,7 @@
       "Edite as palavras se quiser, e depois envie-a, agende-a, ou deixe-a para a pessoa que responde nesse canal."
     ],
     "after": [
-      "O envio é interrompido se algum destinatário tiver cancelado a subscrição de todas as newsletters da equipa ou se o correio para o seu endereço tiver sido rejeitado de forma permanente.",
+      "O envio é interrompido se o Nessie tiver registado que um destinatário cancelou a subscrição de todas as newsletters da equipa ou que o seu endereço é permanentemente inválido.",
       "Palavras erradas? <strong>Devolver ao agente…</strong> com uma nota. O agente lê-a com <strong>Read The Outbox</strong> e devolve uma reescrita marcada como <strong>Reescrita</strong>.",
       "Evidência errada, como a linha ou a empresa errada? Uma reescrita altera o assunto, o texto e o motivo. Para substituir a evidência, pressione <strong>Ignorar</strong> e peça ao agente uma substituta em uma nova solicitação. Peça que ele nomeie a mensagem antiga no motivo. A solicitação antiga já mantém esse endereço e o rascunho antigo permanece em <strong>Ignoradas</strong>.",
       "Quando o cliente responder, abra a conversa dele em <strong>Clientes</strong> para <followUp>preparar seu acompanhamento na Caixa de saída</followUp>."

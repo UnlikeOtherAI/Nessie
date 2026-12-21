@@ -58,7 +58,9 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
       + 'Include roles, actual profile ids where selected, allowed actions and resources, destination and audience, '
       + 'deliverables, and a cost estimate with source/date/units. A suggested effort is optional advice and never '
       + 'stops the job. Do not create agents or grant resources before approval. An accepted setup is reused for '
-      + 'ordinary assignments without another team approval.',
+      + 'ordinary assignments without another team approval. For specialist drafts that everyone in the team can review, '
+      + 'name each requested action (clients_message_prepare or clients_message_revise) in allowedActions and use '
+      + 'destination {kind: "external", ref: "clients_outbox"}. Explain team visibility before approval. This never sends.',
     safe: false,
     parameters: { type: 'object', properties: {
       jobId,
@@ -152,7 +154,7 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     }, required: ['jobId', 'operationKey', 'operation', 'resourceKind', 'resourceId'] },
   },
   {
-    id: 'outcome_job_save_team', category: 'agents', label: 'Save Job Team',
+    id: 'outcome_job_save_team', requiresLiveRequester: true, category: 'agents', label: 'Save Job Team',
     summary: 'Keep the approved job team for future work when the person asks. ',
     description: 'Save the already approved roster as an ordinary reusable team only when the requester explicitly '
       + 'asks to keep it. The job’s private context, results, temporary branches and access grants do not become '

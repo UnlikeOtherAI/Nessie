@@ -165,7 +165,7 @@
       "Izmenite reči ako želite, pa je pošaljite, zakažite ili ostavite osobi koja odgovara na taj kanal."
     ],
     "after": [
-      "Слање се зауставља ако се неки прималац одјавио са свих билтена тима или је испорука на његову адресу трајно одбијена.",
+      "Слање се зауставља ако је Nessie забележио да се прималац одјавио са свих билтена тима или да је његова адреса трајно неважећа.",
       "Reči pogrešne? <strong>Vrati agentu…</strong> sa beleškom. Agent je čita pomoću <strong>Read The Outbox</strong> i vraća ponovno napisanu verziju označenu sa <strong>Ponovo napisano</strong>.",
       "Pogrešan dokaz, primjerice pogrešan redak ili firma? Prepisivanjem se mijenjaju predmet, tekst i razlog. Da biste zamijenili dokaz, pritisnite <strong>Preskoči</strong> i zatražite zamjenu od agenta u novom zahtjevu. Zatražite da u razlogu navede staru poruku. Stari zahtjev već sadrži tu adresu, a stari nacrt ostaje pod <strong>Preskočeno</strong>.",
       "Kada klijent odgovori, otvorite njegov razgovor u odeljku <strong>Klijenti</strong> da biste <followUp>pripremili daljnji odgovor u Izlaznoj pošti</followUp>."

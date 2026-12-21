@@ -1,7 +1,7 @@
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { humanMayDispatchReply } from '../comms-human-reply.js'
 import type { OutboxItem, Prisma } from '@prisma/client'
-import { newsletterSkippedEmails } from '../newsletter-suppression.js'
+import { outboxBlockedEmails } from './delivery-report.js'
 import { isPrivateOutboxBinding, PRIVATE_OUTBOX_PREFIX } from './private-email-senders.js'
 import { OutboxError } from './errors.js'
 import { latestOutboxReplyAnchor } from './reply-anchor.js'
@@ -120,7 +120,7 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
 }
 
 export async function checkOutboxEmailRecipients(tx: Prisma.TransactionClient, teamId: string, emails: readonly string[]) {
-  if ((await newsletterSkippedEmails(tx, { emails, listId: null, teamId })).size) {
+  if ((await outboxBlockedEmails(tx, teamId, emails)).size) {
     throw new OutboxError('OUTBOX_SEND_FAILED', 'An email recipient has unsubscribed or bounced', { failure: 'address' })
   }
 }

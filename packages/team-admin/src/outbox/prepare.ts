@@ -10,7 +10,7 @@ import {
   type OutboxRevision,
 } from '@nessie/schemas'
 
-import { newsletterSkippedEmails } from '../newsletter-suppression.js'
+import { outboxBlockedEmails } from './delivery-report.js'
 import { smsStartAddress } from '../comms-sms-start.js'
 import { OutboxError } from './errors.js'
 import { prepareOutboxReplyBinding } from './followup-transport.js'
@@ -199,7 +199,7 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
   if (input.firstContactOnly) {
     for (const prior of await priorFirstContacts(tx, input, addresses)) seen.add(prior.recipientAddress)
   }
-  const suppressed = await newsletterSkippedEmails(tx, { teamId: input.teamId, listId: null, emails: addresses })
+  const suppressed = await outboxBlockedEmails(tx, input.teamId, addresses)
   const duplicates: string[] = []
   const refused: OutboxPrepareResult['refused'] = []
   const rows: Prisma.OutboxItemCreateManyInput[] = []

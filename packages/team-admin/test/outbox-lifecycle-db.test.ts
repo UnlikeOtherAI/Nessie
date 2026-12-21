@@ -365,8 +365,15 @@ test('a structured report matches its mailbox attempt and recipient even before 
   assert.equal(await report('failed', '2.0.0'), null)
   assert.equal(await report('delayed', '4.2.2'), 'delayed')
   assert.equal(await report('delivered', '2.0.0'), 'delivered')
+  const suppression = { teamId: f.team.id, kind: 'bounced' }
+  assert.equal(await f.prisma.newsletterSuppression.count({ where: suppression }), 0)
   assert.equal(await report('failed', '5.1.1'), 'failed_address')
   assert.equal(await report('delayed', '4.2.2'), 'failed_address')
+  assert.equal(await f.prisma.newsletterSuppression.count({ where: suppression }), 1)
+  assert.equal((await f.prepare([mail])).created.length, 0)
+  // Simulate a report from before Outbox wrote the shared suppression list.
+  await f.prisma.newsletterSuppression.deleteMany({ where: suppression })
+  assert.deepEqual((await f.prepare([mail])).refused.map(row => row.address), [mail.to.address])
 })
 
 test('content checkpoints serialize editors, replay their own retries and freeze the reviewed send', async (t) => {

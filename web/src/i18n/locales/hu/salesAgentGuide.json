@@ -165,7 +165,7 @@
       "Szerkessze a szöveget, ha szeretné, majd küldje el, ütemezze be, vagy hagyja annak a személynek, aki azt a csatornát kezeli."
     ],
     "after": [
-      "A küldés leáll, ha bármelyik címzett leiratkozott a csapat összes hírleveléről, vagy a címére küldött levél végleges kézbesítési hiba miatt visszapattant.",
+      "A küldés leáll, ha a Nessie nyilvántartása szerint valamelyik címzett leiratkozott a csapat összes hírleveléről, vagy a címe végleg érvénytelen.",
       "Nem jó? <strong>Visszaküldés az ügynöknek…</strong> megjegyzéssel. Az ügynök a <strong>Read The Outbox</strong> eszközzel elolvassa, és <strong>Átírva</strong> jelzéssel átírást ad vissza.",
       "Hibás bizonyíték, például rossz sor vagy vállalkozás? Az átírás módosítja a tárgyat, a szöveget és az indokot. A bizonyíték cseréjéhez nyomd meg a <strong>Kihagyás</strong> gombot, és kérj cserét az ügynöktől új kérésben. Kérd meg, hogy az indokban nevezze meg a régi üzenetet. A régi kérés már tartalmazza azt a címet, a régi piszkozat pedig a <strong>Kihagyva</strong> alatt marad.",
       "Amikor az ügyfél válaszol, nyisd meg a beszélgetését az <strong>Ügyfelek</strong> részben, hogy <followUp>elkészítsd az utánkövetést a Kimenő üzenetekben</followUp>."

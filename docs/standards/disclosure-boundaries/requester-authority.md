@@ -19,6 +19,10 @@ audience is and a model's reading of the request do not enter it.
   returning coordinator to the same person's original chat run. Check the
   captured identity, team, room, message authorship and manual trigger
   delivery before rechecking current access to every source and the Outbox.
+  An accepted setup card is a separate proof only for a current job specialist.
+  Verify the exact response and approved revision, its active specialist assignment,
+  the explicit Outbox destination and the requested draft operation. Mixed turns,
+  replays and unrelated cards cannot use that proof.
   A deleted message or a revoked grant closes this path. The original
   requester can review the draft. The assignment confers no interactive turn,
   private sender grant or approval to send.

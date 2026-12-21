@@ -165,7 +165,7 @@
       "Modifica le parole se vuoi, poi invialo, pianificalo, oppure lascialo alla persona che risponde su quel canale."
     ],
     "after": [
-      "L’invio si interrompe se un destinatario ha annullato l’iscrizione a tutte le newsletter del team o se un messaggio al suo indirizzo è stato respinto in modo permanente.",
+      "L’invio si interrompe se Nessie ha registrato che un destinatario ha annullato l’iscrizione a tutte le newsletter del team o che il suo indirizzo non è più valido in modo permanente.",
       "Parole sbagliate? <strong>Rimanda all’agente…</strong> con una nota. L’agente la legge con <strong>Read The Outbox</strong> e restituisce una riscrittura contrassegnata come <strong>Riscritto</strong>.",
       "Prove errate, come la riga sbagliata o l'azienda sbagliata? Una riscrittura cambia il soggetto, il testo e il motivo. Per sostituire la prova, premi <strong>Salta</strong> e chiedi all'agente una sostituzione in una nuova richiesta. Chiedi di indicare il vecchio messaggio nel suo motivo. La vecchia richiesta contiene già quell'indirizzo, e il vecchio bozza resta sotto <strong>Saltato</strong>.",
       "Quando il cliente risponde, apri la sua conversazione in <strong>Clients</strong> per <followUp>preparare il follow-up nell'Outbox</followUp>."

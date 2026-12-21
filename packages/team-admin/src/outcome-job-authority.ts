@@ -39,7 +39,9 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
   }
   const viewer = { organizationId, userId, entitlements, sourceActor: context, uoaMembershipVerified: entitlements.kind === 'uoa',
     isOrganizationAdmin: Boolean(role && isAdminRole(role)), teamId: selectedTeamIdOf(context.tenant) }
-  return { ...viewer, agentWhere: buildVisibleAgentWhere(viewer, viewer.isOrganizationAdmin) }
+  const readableAgentWhere = buildVisibleAgentWhere(viewer, viewer.isOrganizationAdmin)
+  // Historical sources may refer to spawned helpers. New assignments must use a top-level agent.
+  return { ...viewer, readableAgentWhere, agentWhere: { ...readableAgentWhere, parentAgentId: null } }
 }
 
 export const requireOutcomeJob = async (
