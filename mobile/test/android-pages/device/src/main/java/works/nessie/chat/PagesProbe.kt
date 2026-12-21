@@ -48,6 +48,9 @@ class PagesProbe : ComponentActivity() {
                     "/lookup" -> CASH_ROOT + "operations?key=de4f0882-19c1-4738-b67b-85f41d8df721"
                     "/accounts" -> CASH_ROOT + "accounts"
                     "/movements" -> CASH_ROOT + "transactions"
+                    "/bills" -> SUPPLIER_ROOT + "bills"
+                    "/supplier" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER
+                    "/bill" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER + "?bill=" + SAMPLE_BILL
                     "/suppliers" -> CASH_ROOT + "suppliers"
                     "/home" -> "/finance/live"
                     "/missing" -> "/finance/live?entityId=removed"

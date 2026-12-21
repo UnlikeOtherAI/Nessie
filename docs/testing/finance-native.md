@@ -67,6 +67,22 @@ capture real pay, email codes or tax data in a screenshot.
   before acknowledging it. Change the coverage or journal sequence in another
   session and verify that the earlier acknowledgement cannot close the period.
 
+## Suppliers and unpaid bills
+
+- Open an unpaid bill from the supplier list, from a cash entry and from
+  the source receipt. Check the issue and due dates, balance by currency
+  and activity. Filter by due date and verify paging after a payment.
+- Record a supplier credit and reverse it with a reason. Try a payment dated
+  before the bill and one a penny above the balance. Neither can be saved.
+- Link the existing Trading debit for £23.40 to Rail 204 for £25.00. The
+  outstanding amount becomes £1.60. Detach it, then check the full £25.00 is
+  due and that Trading still contains exactly one debit.
+- Review a proposal with read access, with write access and after another
+  operator has changed the bill. Check the before and after balances, cash
+  effect, source documents, approver and revision before approving.
+- Create a bill with an optional receipt. Verify that voiding requires a
+  reason and is only available while the server permits it.
+
 ## Transaction templates and scheduled entries
 
 - Save an expense template, open it and change the amount on a single
@@ -179,6 +195,7 @@ The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
 `/movements`, `/entry`, `/book`, `/upload`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and
 `/statements` for the same November activity and `/rates` for exchange rates.
+Use `/bills`, `/supplier` and `/bill` for supplier payments.
 Use `/templates` and `/schedules` for the rail fare and travel pass. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction
 without production credentials. Check the host, authenticated API, system

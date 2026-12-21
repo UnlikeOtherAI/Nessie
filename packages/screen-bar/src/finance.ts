@@ -9,6 +9,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'reporting',
   'bookReceipt',
   'cashPlans',
+  'payables',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -45,6 +46,13 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     && only('entityId', 'proposal', 'page') && validFinancePage(params.get('page'))
     && (!params.has('proposal') || financeId(params.get('proposal')))) return 'bookReceipt'
   if (path && cashPlanAddress(path, params, only)) return 'cashPlans'
+  const supplierRoot = '/finance/live/cash/suppliers/'
+  if (path?.startsWith(supplierRoot) && validFinancePage(params.get('page'))) {
+    if (path === supplierRoot + 'bills' && only('page', 'since', 'until', 'entityId')
+      && orderedDays(params, 'since')) return 'payables'
+    if (financeId(path.slice(supplierRoot.length)) && only('page', 'bill', 'proposal', 'entityId')
+      && ['bill', 'proposal'].every(key => !params.has(key) || financeId(params.get(key)))) return 'payables'
+  }
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {

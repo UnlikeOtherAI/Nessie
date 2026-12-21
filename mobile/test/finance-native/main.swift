@@ -42,6 +42,11 @@ precondition(FinanceRoute("/finance/live/cash/schedules/edit/schedule")?.section
 precondition(FinanceRoute("/finance/live/cash/schedules/edit/postScheduled") == nil)
 precondition(FinanceRoute("/finance/live/cash/templates/edit/editTemplate") == nil)
 precondition(FinanceRoute("/finance/live/cash/schedules?account=unknown") == nil)
+precondition(FinanceRoute("/finance/live/cash/suppliers/bills?since=2024-02-29")?.section == .payables)
+precondition(FinanceRoute("/finance/live/cash/suppliers/11111111-1111-4111-8111-111111111111")?.section == .payables)
+precondition(FinanceRoute("/finance/live/cash/suppliers/bills?since=2023-02-29") == nil)
+precondition(FinanceRoute("/finance/live/cash/suppliers/11111111-1111-4111-8111-111111111111?bill=bad") == nil)
+precondition(FinanceRoute("/finance/live/cash/suppliers/bills?until=2025-01-01&since=2025-01-02") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)
@@ -171,6 +176,25 @@ precondition(cadence.preview("2024-02-29", original: .null) == ["2024-02-29", "2
 cadence.end = "date"
 cadence.until = "2024-01-01"
 precondition(cadence.command(date: "2024-02-29") == nil)
+let billMoney = ChatValue.object(["currency": .string("GBP"), "amount": .string("21.30")])
+let payable = ChatValue.object(["id": .string(id), "revision": .number(7), "issuedOn": .string("2026-12-12"),
+                                "total": billMoney, "due": billMoney])
+var payment = PayableDraft(action: "payment", supplier: id, bill: payable)
+payment.reference = "A"
+payment.date = "2026-12-11"
+payment.amount = "21.30"
+payment.account = .object(["id": .string(id), "currency": .string("GBP")])
+precondition(payment.command == nil)
+payment.date = "2026-12-12"
+precondition(payment.command?["expectedRevision"] as? Int == 7)
+payment.amount = "21.31"
+precondition(payment.command == nil)
+payment.link = true
+precondition(payment.command == nil)
+payment.debit = .object(["date": .string("2026-12-13"), "money": billMoney,
+                         "id": .string(id), "accountId": .string(id)])
+precondition(payment.command?["date"] as? String == "2026-12-13")
+precondition(payment.command?["existingEntryId"] as? String == id)
 let exchange = RateSelection(["rateFrom": "JPY", "rateTo": "EUR", "rateDate": "2026-12-21"])
 precondition(exchange.command("0.000000000001", source: "Daily", previous: .null) != nil)
 precondition(exchange.command("0.0000000000001", source: "Daily", previous: .null) == nil)

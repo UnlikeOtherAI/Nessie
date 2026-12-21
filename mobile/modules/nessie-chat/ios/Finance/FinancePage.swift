@@ -92,6 +92,7 @@ private struct FinanceAdmission: View {
           case .reporting: CashReporting(session: session)
           case .bookReceipt: CashReceiptPage(session: session)
           case .cashPlans: CashPlans(session: session)
+          case .payables: Payables(session: session)
           case .cashLookup: CashLookup(session: session)
           case .cashEdit: CashEditor(session: session)
           case .cash: FinanceCashList(session: session)

@@ -12,6 +12,7 @@ struct FinanceRoute: Equatable {
     case reporting
     case bookReceipt
     case cashPlans
+    case payables
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -32,6 +33,7 @@ struct FinanceRoute: Equatable {
     if section == .reporting { return financeCopy("reporting.settings") }
     if section == .bookReceipt { return financeCopy(recordID == nil ? "cash.action.receipt" : "cash.receiptDetails") }
     if section == .cashPlans { return financeCopy("menu." + cashArea) }
+    if section == .payables { return financeCopy(recordID == nil ? "payables.unpaidBills" : "payables.bills") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -74,44 +76,61 @@ struct FinanceRoute: Equatable {
     } else if let ledger = LedgerAddress(path: path, params: query) {
       section = .ledger
       recordID = ledger.journal
-    } else if let movement = Self.movement(path, query: query) {
-      section = .movement
-      recordID = movement.isEmpty ? nil : movement
-    } else if path == "/admin/finance", query["section"] == "labels", only("section", "entityId") {
-      section = .labels
-      recordID = nil
-    } else if path == "/finance/live/cash/reports", ReportAddress.valid(query) {
-      section = .reports
-      recordID = nil
-    } else if path == "/admin/finance", query["section"] == "reporting",
-      only("section", "entityId", "ratePage", "rateFrom", "rateTo", "rateDate"), RateSelection.valid(query) {
-      section = .reporting
-      recordID = nil
-    } else if path == "/finance/live/cash/receipts/edit/receipt",
-      Self.cashList("/finance/live/cash/receipts", query: query) != nil {
-      section = .bookReceipt
-      recordID = nil
-    } else if path.hasPrefix("/finance/live/cash/receipts/"), only("page", "proposal", "entityId") {
-      if let proposal = query["proposal"], UUID(uuidString: proposal) == nil { return nil }
-      section = .bookReceipt
-      recordID = String(path.dropFirst("/finance/live/cash/receipts/".count)).lowercased()
-    } else if let plan = CashPlanAddress(path: path, params: query) {
-      section = .cashPlans
-      recordID = plan.id
-    } else if path == "/finance/live/cash/operations", only("key", "entityId") {
-      section = .cashLookup
-      recordID = query["key"]?.lowercased()
-    } else if let edit = Self.editor(path, query: query) {
-      section = .cashEdit
-      recordID = edit.count == 2 ? edit.last : nil
-    } else if let cash = Self.cashList(path, query: query) {
-      section = .cash
-      recordID = cash.count == 2 ? cash.last : nil
+    } else if let cash = Self.cashSection(path, query: query) {
+      section = cash.0
+      recordID = cash.1
     } else if let personal = Self.employee(path, query: query) {
       section = personal.0
       recordID = personal.1
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  private static func cashSection(_ path: String, query: [String: String]) -> (Section, String?)? {
+    func only(_ keys: String...) -> Bool { query.keys.allSatisfy(keys.contains) }
+    if let movement = Self.movement(path, query: query) {
+      return (.movement, movement.isEmpty ? nil : movement)
+    } else if path == "/admin/finance", query["section"] == "labels", only("section", "entityId") {
+      return (.labels, nil)
+    } else if path == "/finance/live/cash/reports", ReportAddress.valid(query) {
+      return (.reports, nil)
+    } else if path == "/admin/finance", query["section"] == "reporting",
+      only("section", "entityId", "ratePage", "rateFrom", "rateTo", "rateDate"), RateSelection.valid(query) {
+      return (.reporting, nil)
+    } else if path == "/finance/live/cash/receipts/edit/receipt",
+      Self.cashList("/finance/live/cash/receipts", query: query) != nil {
+      return (.bookReceipt, nil)
+    } else if path.hasPrefix("/finance/live/cash/receipts/"), only("page", "proposal", "entityId") {
+      if let proposal = query["proposal"], UUID(uuidString: proposal) == nil { return nil }
+      return (.bookReceipt, String(path.dropFirst("/finance/live/cash/receipts/".count)).lowercased())
+    } else if let plan = CashPlanAddress(path: path, params: query) {
+      return (.cashPlans, plan.id)
+    } else if let supplier = Self.supplier(path, query: query) {
+      return (.payables, supplier.isEmpty ? nil : supplier)
+    } else if path == "/finance/live/cash/operations", only("key", "entityId") {
+      return (.cashLookup, query["key"]?.lowercased())
+    } else if let edit = Self.editor(path, query: query) {
+      return (.cashEdit, edit.count == 2 ? edit.last : nil)
+    } else if let cash = Self.cashList(path, query: query) {
+      return (.cash, cash.count == 2 ? cash.last : nil)
+    }
+    return nil
+  }
+
+  private static func supplier(_ path: String, query: [String: String]) -> String? {
+    let root = "/finance/live/cash/suppliers/"
+    guard path.hasPrefix(root) else { return nil }
+    if path == root + "bills" {
+      guard query.keys.allSatisfy({ ["since", "until", "page", "entityId"].contains($0) }),
+        [query["since"], query["until"]].compactMap({ $0 }).allSatisfy(LedgerAddress.day),
+        (query["since"] ?? "") <= (query["until"] ?? "9999-12-31") else { return nil }
+      return ""
+    }
+    let supplier = String(path.dropFirst(root.count))
+    guard UUID(uuidString: supplier) != nil, query.allSatisfy({ key, value in
+      key == "page" || key == "entityId" || (["bill", "proposal"].contains(key) && UUID(uuidString: value) != nil)
+    }) else { return nil }
+    return supplier.lowercased()
   }
 
   private static func employee(_ path: String, query: [String: String]) -> (Section, String?)? {

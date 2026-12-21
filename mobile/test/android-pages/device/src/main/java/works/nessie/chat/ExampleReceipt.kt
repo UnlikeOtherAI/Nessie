@@ -10,7 +10,8 @@ internal class ExampleReceipt {
     private val entry = "4917d146-eda0-43bd-96f7-83f57ef98d94"
     private val category = JSONObject().put("name", "Travel").put("id", "5917d146-eda0-43bd-96f7-83f57ef98d94")
     private var applied: JSONObject? = null
-    private var revision = 1
+    var revision = 1
+        private set
     private var state = "unposted"
     private var movement: JSONObject? = null
     private var suggestion: JSONObject? = null

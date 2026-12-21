@@ -72,6 +72,14 @@ test('cashPlans checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/cash/schedules?account=unknown'), null)
 })
 
+test('payables checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/cash/suppliers/bills?since=2024-02-29'), 'payables')
+  assert.equal(nativeFinanceSection('/finance/live/cash/suppliers/11111111-1111-4111-8111-111111111111'), 'payables')
+  assert.equal(nativeFinanceSection('/finance/live/cash/suppliers/bills?since=2023-02-29'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/suppliers/11111111-1111-4111-8111-111111111111?bill=bad'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/suppliers/bills?until=2025-01-01&since=2025-01-02'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

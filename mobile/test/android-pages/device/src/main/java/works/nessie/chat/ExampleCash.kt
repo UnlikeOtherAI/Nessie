@@ -48,6 +48,7 @@ internal class ExampleCash {
         val status = uri.getQueryParameter("receiptStatus")
         val search = uri.getQueryParameter("search").orEmpty()
         val rows = when (area) {
+            "suppliers" -> listOf(JSONObject().put("id", SAMPLE_SUPPLIER).put("title", "Rail").put("reference", "R-115"))
             "templates", "schedules" -> plans.rows(area, uri, data)
             "accounts" -> accounts.filter { uri.getQueryParameter("activeOnly") != "true" || !it.getBoolean("archived") }
             "receipts" -> receipts.filter { status == null || it.text("receiptStatus") == (if (status == "auto") "unposted" else status) }
@@ -147,7 +148,7 @@ internal class ExampleCash {
     fun detail(path: String, body: String?, data: JSONObject) {
         if (path.contains("/receipt-matches/")) {
             data.put("source", "entry").put("sourceId", entry).put("page", 1).put("hasNext", false)
-                .put("candidates", JSONArray().put(JSONObject(receipts.first().toString()).put("receiptRevision", 1)))
+                .put("candidates", JSONArray().put(JSONObject(receipts.first().toString()).put("receiptRevision", book.revision)))
             return
         }
         if (body != null) {
@@ -194,12 +195,15 @@ internal class ExampleCash {
             command.text("action") in listOf("createTemplate", "schedule", "entry")) return plans.save(command)
         if (command.text("action") == "matchReceipt") {
             check(command.text("entryId") == entry && command.text("receiptId") == receipts.first().id)
-            check(command.getInt("expectedRevision") == 1)
-            linked = receipts.first().id
             book.save(command)
+            linked = receipts.first().id
             return entry
         }
-        if (command.text("receiptId") == SAMPLE_RECEIPT || command.text("action") == "receipt") return book.save(command)
+        if (command.text("receiptId") == SAMPLE_RECEIPT || command.text("action") == "receipt") {
+            val id = book.save(command)
+            if (command.text("action") == "detachReceipt") linked = null
+            return id
+        }
         if (command.text("action") == "account") {
             val money = command.obj("opening")
             val id = UUID.randomUUID().toString()
