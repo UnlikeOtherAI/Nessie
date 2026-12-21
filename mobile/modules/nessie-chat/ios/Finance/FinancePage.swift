@@ -88,6 +88,7 @@ private struct FinanceAdmission: View {
           case .movement:
             if route.recordID == nil { FinanceCashList(session: session) } else { CashMovement(session: session) }
           case .labels: CashLabels(session: session)
+          case .reports: FinanceReports(session: session)
           case .cashLookup: CashLookup(session: session)
           case .cashEdit: CashEditor(session: session)
           case .cash: FinanceCashList(session: session)

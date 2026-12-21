@@ -5,6 +5,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'ledger',
   'movement',
   'labels',
+  'reports',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -27,6 +28,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   if ((path === '/finance/live/cash/transactions' || path === '/finance/live/cash/accounts')
     && only('proposal', 'entityId') && financeId(params.get('proposal'))) return 'movement'
   if (path === '/admin/finance' && params.get('section') === 'labels' && only('section', 'entityId')) return 'labels'
+  if (path === '/finance/live/cash/reports' && reportAddress(params, only)) return 'reports'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -34,8 +36,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     }
     return ['period', 'person', 'department'].every(key => !params.has(key) || financeId(params.get(key))) ? 'time' : null
   }
-  const page = params.get('page') ?? '1'
-  const validPage = /^[1-9]\d{0,6}$/.test(page) && Number(page) <= 1_000_000
+  const validPage = validFinancePage(params.get('page'))
   if (path === '/finance/live/cash/operations' && only('key', 'entityId')
     && (!params.has('key') || financeId(params.get('key')))) return 'cashLookup'
   const [owner, edit, ...trailing] = path?.split('/edit/') ?? []
@@ -75,6 +76,41 @@ function cashList(path: string, params: URLSearchParams, only: (...names: string
     && ['since', 'until'].every(k => !params.has(k) || /^\d{4}-\d{2}-\d{2}$/.test(params.get(k) ?? ''))
 }
 
+function reportAddress(params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  const cash = (params.get('view') ?? 'cash') === 'cash'
+  const common = ['entityId', 'view', cash ? 'since' : 'from', 'until']
+  if (!orderedDays(params, cash ? 'since' : 'from')) return false
+  if (cash) {
+    const currencies = ['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD', 'PLN', 'HUF', 'RON', 'DKK', 'SEK', 'BGN']
+    return only(...common, 'currency', 'sourceCurrency', 'page', 'flow')
+      && ['currency', 'sourceCurrency'].every(key => !params.has(key) || currencies.includes(params.get(key) ?? ''))
+      && ['receipts', 'payments', 'transfers'].includes(params.get('flow') ?? 'receipts')
+      && validFinancePage(params.get('page'))
+  }
+  if (params.get('view') !== 'accounting'
+    || !only(...common, 'bookId', 'throughSequence', 'account', 'mode', 'statement', 'activityPage')
+    || !['trial_balance', 'profit_and_loss', 'balance_sheet', 'earnings'].includes(params.get('statement') ?? 'trial_balance')
+    || params.has('bookId') !== params.has('throughSequence')) return false
+  if (params.has('bookId') && (!financeId(params.get('bookId'))
+    || !/^[1-9]\d{0,17}$/.test(params.get('throughSequence') ?? ''))) return false
+  if (!params.has('account')) return !params.has('mode') && !params.has('activityPage')
+  return financeId(params.get('account')) && params.has('bookId') && validFinancePage(params.get('activityPage'))
+    && ['closing', 'period', 'prior'].includes(params.get('mode') ?? '')
+}
+
+function validFinancePage(page: string | null) {
+  return page === null || (/^[1-9]\d{0,6}$/.test(page) && Number(page) <= 1_000_000)
+}
+
+function orderedDays(params: URLSearchParams, start: string) {
+  for (const key of [start, 'until']) {
+    const date = params.get(key)
+    if (date != null && (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
+      || new Date(date).toISOString().slice(0, 10) !== date)) return false
+  }
+  return (params.get(start) ?? '') <= (params.get('until') ?? '9999-12-31')
+}
+
 const ledgerRoot = '/finance/live/general-ledger'
 const sourceKinds = ['cash_entry', 'native_document', 'native_settlement', 'native_refund', 'payable_bill', 'payable_adjustment']
 
@@ -87,12 +123,7 @@ function ledgerAddress(path: string, params: URLSearchParams, only: (...keys: st
   if (!area) return only('proposal', 'entityId') && hasId('proposal')
   if (['/accounts', '/accounts/new', '/close', '/journals/new'].includes(area)) return only('entityId')
   const dates = ['from', 'until']
-  for (const key of dates) {
-    const date = params.get(key)
-    if (date != null && (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
-      || new Date(date).toISOString().slice(0, 10) !== date)) return false
-  }
-  if ((params.get('from') ?? '') > (params.get('until') ?? '9999-12-31')) return false
+  if (!orderedDays(params, 'from')) return false
   for (const key of ['throughSequence', 'before']) {
     if (params.has(key) && !/^[1-9]\d{0,17}$/.test(params.get(key) ?? '')) return false
   }

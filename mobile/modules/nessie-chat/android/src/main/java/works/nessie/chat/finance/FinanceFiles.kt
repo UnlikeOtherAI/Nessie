@@ -132,7 +132,7 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
         files.confirm = null
         scope.launch {
             try {
-                val limit = if (name.endsWith(".zip") || name.endsWith(".csv")) Long.MAX_VALUE else RECEIPT_LIMIT.toLong()
+                val limit = if (name.endsWith(".zip") || name.endsWith(".csv") || name.endsWith(".json")) Long.MAX_VALUE else RECEIPT_LIMIT.toLong()
                 session.previewAttachment(path, context.cacheDir, limit) { file ->
                     check(session.active())
                     val result = CompletableDeferred<Uri?>()

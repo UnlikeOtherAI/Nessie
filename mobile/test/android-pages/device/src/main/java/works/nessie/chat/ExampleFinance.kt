@@ -66,6 +66,7 @@ internal class ExampleFinance {
             "cash/labels", "cash/transactions/4917d146-eda0-43bd-96f7-83f57ef98d94/classification",
             "cash/receipt-matches/entry/4917d146-eda0-43bd-96f7-83f57ef98d94" -> cash.detail(path, body, data)
             "expense-review/count" -> data.put("pending", 1)
+            "cash/reports", "cash/reports/exports" -> cash.report(path, body, data)
             "cash/reports/home" -> data.put("started", true).put("awaitingEntry", 2).put("unmatchedLines", 1)
             "payroll/access" -> data.put("canExportPapers", true)
             "cash/reports/month-end/2026-11" -> data.put("month", "2026-11")

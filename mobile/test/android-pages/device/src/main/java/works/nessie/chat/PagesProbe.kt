@@ -31,6 +31,8 @@ class PagesProbe : ComponentActivity() {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
                 "finance" -> when (intent.data?.path) {
+                    "/reports" -> CASH_ROOT + "reports?since=2026-11-01&until=2026-11-30"
+                    "/statements" -> CASH_ROOT + "reports?view=accounting&from=2026-11-01&until=2026-11-30"
                     "/labels" -> "/admin/finance?section=labels"
                     "/entry" -> CASH_ROOT + "transactions/4917d146-eda0-43bd-96f7-83f57ef98d94"
                     "/ledger" -> LEDGER

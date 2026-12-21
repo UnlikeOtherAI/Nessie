@@ -27,6 +27,32 @@ internal class ExampleLedger {
     fun answer(path: String, body: String?, data: JSONObject): String {
         val area = path.substringBefore('?').removePrefix("$FINANCE_API/general-ledger")
         when (area) {
+            "/reports", "/reports/accounts/$bank", "/reports/accounts/$travel" -> {
+                val uri = android.net.Uri.parse(path)
+                for (field in listOf("from", "until")) data.put(field, uri.getQueryParameter(field))
+                data.put("bookId", book).put("throughSequence", "5").put("currency", "GBP")
+                val rows = accounts.map { row ->
+                    JSONObject(row.toString()).put("closingDebit", if (row.id == travel) "23.40" else "0")
+                        .put("closingCredit", if (row.id == bank) "23.40" else "0").put("priorAmount", "0")
+                        .put("closingAmount", if (row.id == bank) "-23.40" else "23.40")
+                        .put("periodAmount", if (row.id == bank) "-23.40" else "23.40")
+                }
+                if (area == "/reports") {
+                    data.put("version", 1).put("coverage", "posted_journals").put("accounts", JSONArray(rows))
+                        .put("trialBalance", JSONObject().put("debit", "23.40").put("credit", "23.40"))
+                        .put("profitAndLoss", JSONObject().put("income", "0").put("expense", "23.40").put("net", "-23.40"))
+                        .put("balanceSheet", JSONObject().put("assets", "-23.40").put("liabilities", "0").put("equity", "0")
+                            .put("priorEarnings", "0").put("periodEarnings", "-23.40").put("liabilitiesAndEquity", "-23.40"))
+                    return JSONObject().put("data", JSONObject().put("statement", data)).toString()
+                }
+                check(uri.getQueryParameter("bookId") == book && uri.getQueryParameter("throughSequence") == "5")
+                val row = rows.single { area.endsWith(it.id) }
+                val mode = uri.getQueryParameter("mode")
+                val line = JSONObject(entry.toString()).put("journalId", journal).put("amount", "23.40")
+                    .put("side", if (row.id == bank) "credit" else "debit")
+                data.put("account", row).put("mode", mode).put("page", 1).put("hasNext", false)
+                    .put("entries", if (mode == "prior") JSONArray() else JSONArray().put(line))
+            }
             "/proposals" -> return JSONObject().put("data", JSONArray()).toString()
             "/close-review" -> data.put("from", "2026-01-01").put("until", path.substringAfter("until="))
                 .put("pending", 4).put("hash", "a".repeat(64))

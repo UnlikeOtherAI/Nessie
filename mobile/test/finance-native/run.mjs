@@ -14,7 +14,7 @@ const run = (tool, args) => execFileSync(tool, args, { stdio: 'inherit' })
 try {
   const executable = join(work, 'finance')
   run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
-    source('Finance/FinanceMonth'), source('Finance/LedgerAddress'), source('Finance/LedgerPosting'),
+    source('Finance/ReportAddress'), source('Finance/FinanceMonth'), source('Finance/LedgerAddress'), source('Finance/LedgerPosting'),
     source('Finance/FinanceDecimal'), source('ChatWire'), source('Finance/CashEntry'), source('Finance/CashAllocation'),
     join(test, 'main.swift'), '-o', executable])
   run(executable, [])

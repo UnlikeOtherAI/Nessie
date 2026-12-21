@@ -31,6 +31,20 @@ capture real pay, email codes or tax data in a screenshot.
   Compare the invoice totals and due dates with the web view. Deny one source
   and verify that the other sources remain available.
 
+## Reports
+
+- Open a cash report, filter the source entries by flow and source currency,
+  and check the original balances against the converted totals. Open a
+  source entry and go back. Verify missing rates and amounts outside the
+  conversion range are identified separately.
+- Freeze the period with a source filter active. Only the dates and optional
+  reporting currency belong in the command. Download both CSV and JSON.
+  Check that a reader without export rights sees neither action.
+- Run a trial balance, profit and loss, balance sheet and prior earnings.
+  Open a posting from each and check its account, mode and book sequence.
+  Change dates and check the old sequence and account are cleared. Verify
+  missing books, mismatched team responses and empty accounts separately.
+
 ## General ledger
 
 - Open the chart of accounts and the Ledger setup tab in Finance settings.
@@ -131,7 +145,8 @@ The Android pages test application includes offline data at
 Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
-`/movements`, `/entry`, `/labels`, `/suppliers`, `/lookup` and `/month`. Open `/ledger`, `/history`,
+`/movements`, `/entry`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and
+`/statements` for the same November activity. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction
 without production credentials. Check the host, authenticated API, system
 camera and document providers separately.

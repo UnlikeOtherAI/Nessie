@@ -8,6 +8,7 @@ struct FinanceRoute: Equatable {
     case ledger
     case movement
     case labels
+    case reports
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -24,6 +25,7 @@ struct FinanceRoute: Equatable {
     if section == .ledger { return financeCopy("ledger.title") }
     if section == .movement { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.movement") }
     if section == .labels { return financeCopy("bankSettings.tabs.labels") }
+    if section == .reports { return financeCopy("menu.reports") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -72,6 +74,9 @@ struct FinanceRoute: Equatable {
     } else if path == "/admin/finance", query["section"] == "labels", only("section", "entityId") {
       section = .labels
       recordID = nil
+    } else if path == "/finance/live/cash/reports", ReportAddress.valid(query) {
+      section = .reports
+      recordID = nil
     } else if path == "/finance/live/cash/operations", only("key", "entityId") {
       section = .cashLookup
       recordID = query["key"]?.lowercased()
@@ -81,34 +86,34 @@ struct FinanceRoute: Equatable {
     } else if let cash = Self.cashList(path, query: query) {
       section = .cash
       recordID = cash.count == 2 ? cash.last : nil
-    } else if Self.timeRoute(path, query: query) {
-      section = .time
-      recordID = nil
-    } else if path == "/finance/live/me", query["tab"] == "details", only("tab", "entityId") {
-      section = .ownDetails
-      recordID = nil
-    } else if path == "/finance/live/me", query["tab"] == "payslips", only("tab", "entityId") {
-      section = .ownPayslips
-      recordID = nil
-    } else if path.hasPrefix("/finance/live/me/payslips/"), only() {
-      section = .ownPayslips
-      recordID = String(path.dropFirst("/finance/live/me/payslips/".count))
-    } else if path == "/finance/live/cash/receipts", query["tab"] == "review",
-      only("page", "tab", "submission", "entityId") {
-      section = .expenseReview
-      recordID = query["submission"]
-    } else if path == "/finance/live/me", only("page", "tab", "entityId"), (query["tab"] ?? "receipts") == "receipts" {
-      section = .receipts
-      recordID = nil
-    } else if path == "/finance/live/me/receipts/new", only("draft") {
-      if let key = query["draft"], UUID(uuidString: key) == nil { return nil }
-      section = .receipts
-      recordID = nil
-    } else if path.hasPrefix("/finance/live/me/receipts/"), only() {
-      section = .receipts
-      recordID = String(path.dropFirst("/finance/live/me/receipts/".count))
+    } else if let personal = Self.employee(path, query: query) {
+      section = personal.0
+      recordID = personal.1
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  private static func employee(_ path: String, query: [String: String]) -> (Section, String?)? {
+    func only(_ keys: String...) -> Bool { query.keys.allSatisfy(keys.contains) }
+    if Self.timeRoute(path, query: query) {
+      return (.time, nil)
+    } else if path == "/finance/live/me", query["tab"] == "details", only("tab", "entityId") {
+      return (.ownDetails, nil)
+    } else if path == "/finance/live/me", query["tab"] == "payslips", only("tab", "entityId") {
+      return (.ownPayslips, nil)
+    } else if path.hasPrefix("/finance/live/me/payslips/"), only() {
+      return (.ownPayslips, String(path.dropFirst("/finance/live/me/payslips/".count)))
+    } else if path == "/finance/live/cash/receipts", query["tab"] == "review",
+      only("page", "tab", "submission", "entityId") {
+      return (.expenseReview, query["submission"])
+    } else if path == "/finance/live/me", only("page", "tab", "entityId"), (query["tab"] ?? "receipts") == "receipts" {
+      return (.receipts, nil)
+    } else if path == "/finance/live/me/receipts/new", only("draft") {
+      if let key = query["draft"], UUID(uuidString: key) == nil { return nil }
+      return (.receipts, nil)
+    } else if path.hasPrefix("/finance/live/me/receipts/"), only() {
+      return (.receipts, String(path.dropFirst("/finance/live/me/receipts/".count)))
+    } else { return nil }
   }
 
   var cashArea: String { String(path.split(separator: "/").dropFirst(3).first ?? "") }

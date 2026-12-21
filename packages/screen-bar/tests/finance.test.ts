@@ -38,6 +38,15 @@ test('labels checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/admin/finance?section=labels&add=other'), null)
 })
 
+test('reports checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/cash/reports?flow=transfers&currency=KWD'), 'reports')
+  assert.equal(nativeFinanceSection('/finance/live/cash/reports?view=accounting&statement=earnings'), 'reports')
+  assert.equal(nativeFinanceSection('/finance/live/cash/reports?view=accounting&throughSequence=4'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/reports?since=2025-02-29'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/reports?flow=all'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/reports?view=accounting&activityPage=2'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

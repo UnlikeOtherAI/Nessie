@@ -62,6 +62,43 @@ internal class ExampleCash {
         if (status == "auto") data.put("selectedReceiptStatus", "unposted")
     }
 
+    private var frozen: JSONObject? = null
+    fun report(path: String, body: String?, data: JSONObject) {
+        if (body != null) {
+            val request = JSONObject(body)
+            val period = request.getJSONObject("command")
+            check(!period.has("flow") && !period.has("sourceCurrency") && !period.has("page"))
+            val id = UUID.randomUUID().toString()
+            frozen = JSONObject().put("id", id).put("savedAt", wireTime(java.util.Date()))
+            data.put("key", request.getString("key")).put("resultId", id)
+            return
+        }
+        val uri = Uri.parse(path)
+        val period = JSONObject()
+        for (key in listOf("since", "until", "currency")) period.put(key, uri.getQueryParameter(key))
+        val rows = JSONArray()
+        val totals = JSONArray()
+        val start = period.text("since")
+        val end = period.text("until")
+        val present = "2026-11-02" in start..end
+        val missing = present && period.has("currency") && period.text("currency") != "GBP"
+        fun total(currency: String, amount: String) = JSONObject().put("currency", currency)
+            .put("incoming", "0.00").put("outgoing", amount).put("net", "-$amount")
+        if (present) {
+            totals.put(total("GBP", "23.40"))
+            if ((uri.getQueryParameter("flow") ?: "payments") == "payments" &&
+                (uri.getQueryParameter("sourceCurrency") ?: "GBP") == "GBP") {
+                rows.put(JSONObject().put("account", "Trading").put("date", "2026-11-02").put("description", "Train")
+                    .put("id", entry).put("flow", "payments").put("currency", "GBP").put("amount", "-23.40")
+                    .put("exclusion", if (missing) "missing_rate" else null))
+            }
+        }
+        if (period.has("currency")) data.put("reporting", total(period.text("currency"), if (missing || !present) "0.00" else "23.40"))
+        data.put("period", period).put("balances", JSONArray(accounts)).put("totals", totals).put("sources", rows)
+            .put("excludedMissingRate", if (missing) 1 else 0).put("total", rows.length()).put("page", 1)
+            .put("canExport", true).put("exports", JSONArray(listOfNotNull(frozen)))
+    }
+
     fun detail(path: String, body: String?, data: JSONObject) {
         if (path.contains("/receipt-matches/")) {
             data.put("source", "entry").put("sourceId", entry).put("page", 1).put("hasNext", false)
