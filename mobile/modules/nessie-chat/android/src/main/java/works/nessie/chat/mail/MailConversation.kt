@@ -58,7 +58,7 @@ internal fun MailThread(
     PageNote(subject.ifBlank { session.mail("mail.noSubject") })
     MailThreadActions(session, account, thread, folder, subject, messages, grant.text("scope") == "personal")
     fun openSeededDraft(message: JSONObject, purpose: String, draft: MailLink) {
-        actions.submit(purpose, session.mail("mail.draftUnavailable")) {
+        actions.submit(purpose, session.copy("mail.saveDraftFailed")) {
             // Reopening the same compose doorway preserves edits and held sends.
             val seed = JSONArray(if (purpose == "mailto") {
                 listOf(thread, message.id, draft.to, draft.subject, draft.body)
@@ -171,7 +171,7 @@ internal fun MailCompose(
         Triple(seed, receipt, message)
     }
     if (initial.failed) {
-        NessieErrorState(session.mail("mail.draftUnavailable"), onRetry = { admissionRetry++ })
+        NessieErrorState(session.copy("mail.verifyDraftFailed"), onRetry = { admissionRetry++ })
         return
     }
     val (seed, receipt, message) = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
@@ -305,12 +305,12 @@ internal fun MailCompose(
         }
         onDispose { }
     }
-    if (store.editFailed && enabled) NessieErrorState(session.mail("mail.draftUnavailable"),
+    if (store.editFailed && enabled) NessieErrorState(session.copy("mail.saveDraftFailed"),
         layout = NessieStateLayout.Inline, onRetry = { store.enqueueEdit(form) })
     LaunchedEffect(address, snapshot, pendingSend, sendId) {
         if (providerDraft && ready && snapshot != admittedSnapshot && snapshot != savedSnapshot) {
             delay(1_500)
-            if (actions.busy == null) actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
+            if (actions.busy == null) actions.submit("draft", session.copy("mail.saveDraftFailed")) { save() }
         }
     }
     if (sendId.isNotEmpty()) {
@@ -406,14 +406,17 @@ internal fun MailCompose(
             } else if (documents.none { it.id == document.id }) documents = documents + document
         })
         if (providerDraft) PageButton(session.copy("Save"), ready) {
-            actions.submit("draft", session.mail("mail.draftUnavailable")) { save() }
+            actions.submit("draft", session.copy("mail.saveDraftFailed")) { save() }
         }
     }
     val media = EmailMediaReview(session, if (pendingSend == null) body else "")
     val canSubmit = ready && media.allowed || pendingSend != null && actions.busy == null && sendId.isEmpty()
-    if (pendingSend != null) PageNote(session.mail("compose.deliveryCheck"))
+    if (pendingSend != null) {
+        if (actions.busy != null) NessieSpinner(label = session.copy("Loading…"))
+        else PageNote(session.mail("compose.deliveryCheck"))
+    }
     PageButton(if (pendingSend == null) session.copy("Send") else session.copy("Try again"), canSubmit && grant.optBoolean("canSend")) {
-        actions.submit("send", session.mail("mail.draftUnavailable")) {
+        actions.submit("send", session.copy("mail.sendFailed")) {
             val retrying = pendingSend != null
             val pendingAction = pendingSend?.text("draftId").orEmpty()
             if (pendingAction.isNotEmpty() && session.readMailSendAction(account, pendingAction).text("state") != "draft") {
@@ -428,19 +431,25 @@ internal fun MailCompose(
                 JSONObject().put("draftId", draftId).put("expectedFingerprint", fingerprint)
             } else payload().put("folder", folder).put("idempotencyKey", sendKey)
             val frozen = freeze(outgoing.put("holdMs", 15_000))
-            pendingSend = outgoing
             store.save(frozen)
+            pendingSend = outgoing
             val result = try {
                 session.post(account.endpoint + "/send", outgoing)
-            } catch (error: PageFailure) {
-                val status = error.code.removePrefix("HTTP_").toIntOrNull()
-                if (!retrying && status != null && status in 400..499 && status !in setOf(408, 429) &&
-                    error.detail?.text("code") !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                val failure = error as? PageFailure
+                val status = failure?.code?.removePrefix("HTTP_")?.toIntOrNull()
+                if (mailSendRejected(status, failure?.detail?.text("code"), retrying)) {
                     store.save(freeze())
                     pendingSend = null
                     admissionRetry++
+                    throw error
                 }
-                throw error
+                // Check the frozen action now, while Undo is still available.
+                // Admission reads the receipt and never repeats the POST.
+                if (outgoing.text("draftId").isNotEmpty() && status != 401) admissionRetry++
+                return@submit
             }
             undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
             sendingStatus = result.text("status")
@@ -453,7 +462,10 @@ internal fun MailCompose(
                     pendingSend = null
                 }
                 "sent" -> { store.clear(); session.emit("back") }
-                else -> error("Mail delivery could not be confirmed")
+                else -> {
+                    if (outgoing.text("draftId").isNotEmpty()) admissionRetry++
+                    return@submit
+                }
             }
         }
     }

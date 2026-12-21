@@ -184,7 +184,9 @@ for these checks. Use the synthetic account, never a customer account.
   local text hidden. Set `mail-restore`, tap Retry and check your text returns.
   Repeat with a reply to Launch checklist and `mail-source-gone`. Send the
   synthetic draft. A 502 simulates losing the acknowledgement of a held send.
-  Reopen the draft, choose Undo and check `mailDraft.submissions` stays at one.
+  Check that the receipt is read automatically and Undo appears without another
+  send. Leave and reopen the draft, choose Undo and check that the edited text
+  returns and `mailDraft.submissions` stays at one.
 - In hosted Channels, place and end a targeted agent call. Without reloading
   the workspace, use the Personal Assistant header call action. Deny
   microphone permission once, grant it and call again. Verify native mute,

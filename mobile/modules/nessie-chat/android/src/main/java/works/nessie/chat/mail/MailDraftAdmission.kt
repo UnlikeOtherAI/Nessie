@@ -2,6 +2,12 @@ package works.nessie.chat
 
 import org.json.JSONObject
 
+// A lost response, a throttled write and a replay conflict all leave the
+// original attempt in charge. Re-read its receipt before offering another send.
+internal fun mailSendRejected(status: Int?, code: String?, retrying: Boolean): Boolean =
+    !retrying && status != null && status in 400..499 && status !in setOf(408, 429) &&
+        code !in setOf("DELIVERY_UNKNOWN", "SEND_KEY_REUSED")
+
 internal fun JSONObject.hasMailSendReceipt() =
     text("actionId").isNotEmpty() || optJSONObject("outgoing") != null
 
