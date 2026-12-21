@@ -74,8 +74,8 @@ const triggerInvestigation = async (
       ref: project.branch,
       ...(credentialRef ? { credential_ref: credentialRef } : {}),
     },
-    mode: 'complete',
-    name: `${project.name} (${project.branch})`,
+    mode: 'bounded',
+    name: `${project.name} (${project.branch})`.slice(0, 200),
   })
   const started = await client.startInvestigation(ctx.deepTestCall, created.id).catch(() => created)
 

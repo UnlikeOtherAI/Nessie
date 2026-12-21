@@ -454,8 +454,9 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
   assert.equal(created.projectId, PROJECT_ID)
   assert.equal(created.investigationId, 'inv-1')
   assert.equal(storedCredToken, 'pat_secret_123')
-  // DeepTest2 requires a name and picks the inference profile itself.
+  // DeepTest2 requires a name, accepts bounded/continuing modes, and picks the inference profile itself.
   assert.equal(typeof createdBody?.name, 'string')
+  assert.equal(createdBody?.mode, 'bounded')
   assert.equal('title' in (createdBody ?? {}), false)
   assert.equal('inference' in (createdBody ?? {}), false)
   assert.equal(state.project.isSecurityProject, true)
