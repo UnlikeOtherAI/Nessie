@@ -2,7 +2,7 @@
   "intro": "När en agent använder en webbläsare — för att boka, beställa, publicera något eller slå upp något på en webbplats — kan du följa varje steg från konversationen, behålla webbläsaren i ett eget fönster medan du gör något annat, och ta över när som helst. Agenten väntar medan du har kontrollen och fortsätter när du lämnar tillbaka den.",
   "desktop": {
     "title": "Använd Kelpie på din dator",
-    "text": "Låt Nessie vara öppen och inloggad på din Mac- eller Windows-dator så att agenten kan använda Kelpie där. Du kan skicka begäran från en annan enhet, även från telefonen. På Mac kan du också öppna Kelpie via Fönster → Öppna webbläsare. I skrivbordsappens kontomeny finns Öppna webbläsaren bredvid Diktering. På Mac finns båda även under Nessie → Verktyg."
+    "text": "Nessie använder först den inbyggda webbläsaren i den här appen, sedan en dator där du är inloggad i Nessie och sist den avgiftsbelagda molnwebbläsaren. Ett fönster kan öppnas på datorn även om du skickar begäran från webben. Låt Nessie vara öppen och inloggad på din Mac- eller Windows-dator så att agenten kan använda Kelpie där. Du kan skicka begäran från en annan enhet, även från telefonen. På Mac kan du också öppna Kelpie via Fönster → Öppna webbläsare. I skrivbordsappens kontomeny finns Öppna webbläsaren bredvid Diktering. På Mac finns båda även under Nessie → Verktyg."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Innan du börjar",
+    "title": "Innan du använder molnwebbläsaren",
     "steps": [
       "En superanvändare för hela Nessie-instansen ställer in det gemensamma Browserbase-kontot under <strong>Superanvändare → Molnwebbläsare</strong>. Du behöver ingen API-nyckel. Se ditt förbetalda saldo under <strong>Fakturering</strong>. Webbläsartid debiteras per påbörjad minut till priset som visas i webbläsarinställningarna. Nessie betalar den fasta månadsavgiften.",
       "Om webbläsaren meddelar att faktureringen behöver ses över väljer du <strong>Öppna fakturering</strong> eller kontaktar organisationens administratör.",

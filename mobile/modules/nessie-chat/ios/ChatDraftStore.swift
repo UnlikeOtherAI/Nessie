@@ -32,6 +32,7 @@ struct ChatSendAttempt: Codable, Equatable {
   var explicitGoalIntent: Bool
   var requiresConfirmation: Bool
   var kelpieDeviceId: String?
+  var nativeBrowserClientId: String?
   // The fields below were added after attempts were first stored; every one is optional so an attempt written
   // by an earlier build still reads.
   var presenceMentions: [Presence]?

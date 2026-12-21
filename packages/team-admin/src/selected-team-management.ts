@@ -32,12 +32,18 @@ export const resolveSelectedTeamManagement = async (
     }, select: { externalTeamId: true } })
     if (!team) throw new SelectedTeamManagementError('NOT_FOUND', 404)
     if (organization.externalOrgId) {
-      await readUoaOrganizationTeam({ externalOrgId: organization.externalOrgId,
-        externalTeamId: team.externalTeamId! }, await withUoaOrgRosterSubjectAssertion(
-        organization.externalOrgId, actor.actionContext.uoaIdentity, rosterDeps))
       const context = await readUoaOrganizationRoleContext(organization.externalOrgId,
         actor.actionContext.uoaIdentity, rosterDeps)
       const org = uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'org', context.role, NESSIE_ORGANIZATION_MANAGE_CAPABILITY)
+      // A guest of the session's own team (docs/standards/project-guests.md) is
+      // proven by `/org/me` alone: UnlikeOtherAI answers no organisation or team
+      // read made as a guest, and a guest manages nothing in the team.
+      if (context.guest && actor.actionContext.uoaIdentity?.teamId === team.externalTeamId) {
+        return { teamId, canManageOrganization: org, canManageTeam: org, isTeamMember: true }
+      }
+      await readUoaOrganizationTeam({ externalOrgId: organization.externalOrgId,
+        externalTeamId: team.externalTeamId! }, await withUoaOrgRosterSubjectAssertion(
+        organization.externalOrgId, actor.actionContext.uoaIdentity, rosterDeps))
       const teamAdmin = !!team.externalTeamId && uoaRoleHoldsCapability(NESSIE_UOA_ROLE_GRANTS, 'team',
         context.teamRoles[team.externalTeamId], 'teams.manage')
       return { teamId, canManageOrganization: org, canManageTeam: org || teamAdmin,

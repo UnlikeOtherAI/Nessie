@@ -14,7 +14,7 @@ const started = (contextWindowTokens: number, liveRequester: boolean, held = BUI
   holdStartupTools(catalog, { liveRequester })
   return catalog
 }
-const HELPING = [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS]
+const HELPING = [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers']
 
 test('a person talking to the agent finds memory, help and the report offer loaded', () => {
   const { activeIds } = started(128_000, true).snapshot()
@@ -36,9 +36,9 @@ test('a small model keeps what it already held, and loads the rest when it needs
 })
 
 test('an operation the run withheld is not brought back', () => {
-  const held = BUILTIN_TOOL_DEFINITIONS.filter((tool) => !HELPING_HAND_TOOL_IDS.has(tool.id))
+  const held = BUILTIN_TOOL_DEFINITIONS.filter((tool) => !HELPING_HAND_TOOL_IDS.has(tool.id) && tool.id !== 'kelpie_browsers')
   const catalog = started(128_000, true, held)
-  for (const id of HELPING_HAND_TOOL_IDS) assert.equal(catalog.hasOperation(id), false, id)
+  for (const id of [...HELPING_HAND_TOOL_IDS, 'kelpie_browsers']) assert.equal(catalog.hasOperation(id), false, id)
   assert.ok(catalog.isActive(MEMORY_SAVE_TOOL_ID))
 })
 

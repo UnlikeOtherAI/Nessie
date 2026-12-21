@@ -382,11 +382,13 @@ struct NativeChatPage: View {
             conversation.active = scenePhase == .active
           }
           .onDisappear {
+            if api.nativeBrowserClientID != nil { action("browser-thread", "") }
             if bar == nil { conversation.visible = false }
           }
           .onChange(of: scenePhase) { _, phase in conversation.active = phase == .active }
           .task(id: [api.owner, path, channel?.id ?? "", thread, roomAgent?.id ?? ""]) {
             guard ChatPath.inboxRoute(path) == nil else { return }
+            if api.nativeBrowserClientID != nil { action("browser-thread", thread) }
             wireConversation()
             await conversation.load()
           }

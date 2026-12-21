@@ -227,15 +227,31 @@ The window uses the containing app's UnlikeOtherAI account. While UOA verifies
 its scoped grant, the account control can show the person's name from Nessie.
 The label stays on the computer and grants no access. Signing out in the window
 signs out of Nessie. Standalone Kelpie owns its own sign-in.
-The desktop composer includes its installation UUID and document ID on the
-person's message. The worker resolves the installation against that person's
-directory even after they leave the conversation. An ordinary browser request
-opens that installation automatically, including when another computer already
-has a ready browser. An explicit picker selection, named computer or request
-for the hosted browser overrides the default. The presentation result includes
-the computer name for the agent's confirmation. From mobile or web an agent
-can use the same directory and open the named computer. If names match more
-than one computer, the agent asks the person to choose.
+
+A live request uses the worker's browser resolver. The model interprets a
+named target or explicit cloud request. Ordinary browsing omits the device ID.
+Discovery, presentation, control and the paid open check share this order.
+
+1. Honour an explicit picker choice or requested device and keep work on its
+   original browser across continuations. An unavailable choice stays unavailable.
+2. Use the embedded sending app. First messages, suggestions and replies carry
+   the document ID. Desktop sends also carry the installation UUID when known.
+   Compare UUIDs in canonical form, including messages from older Mac clients.
+3. From web or when the sending app cannot present, use a signed-in desktop
+   for this account, ready before standby, then stable device ID. The window
+   can appear on another computer. Sign-in is sufficient for this connection.
+   Standalone installations and other phones are never automatic candidates.
+4. If this run can already use the local apps on the person's private Nessie
+   Computer, check its fresh browser report and both reviewed operations.
+   Keep the existing machine permissions and dispatch checks.
+5. Use paid cloud browsing when requested or when no personal target is
+   available and cloud access is granted. A web-only user needs no setup.
+
+For separate public research, the model can open a new tab on a second
+embedded desktop using `independent`. A picker selection disables this option.
+Only opening and observing that tab is allowed. The earliest device remains
+the primary for sign-ins, forms and other actions. The model asks when a
+named target is ambiguous. It never moves an uncertain action to another device.
 
 `kelpie_browsers` with `action: open` and an optional `deviceId` sends a
 30-second presentation job to the selected installation. This uses the existing
@@ -245,10 +261,12 @@ page actions on that device. An unavailable named computer returns an error.
 The hosted browser remains available for cloud requests and untargeted requests
 with no local browser.
 
-Older native clients use the random document identifier to open the browser
+Phones and clients still connecting use the random document identifier to open the browser
 in the sending conversation. Both identifiers are routing references.
 The server persists only product references on `kelpie_presentations`, owned by
-the durable tool call. GET `/api/v1/integrations/kelpie/presentations` reads pending requests
+the durable tool call. The worker reserves that row before presenting and reuses it
+when recording the result. Provider call references are opaque strings.
+GET `/api/v1/integrations/kelpie/presentations` reads pending requests
 for the current requester/team/conversation/document; POST to its request ID
 acknowledges failure or a matching ready installation. Run cancellation, pause,
 expiry, tool denial, team or document replacement refuse stale work. The

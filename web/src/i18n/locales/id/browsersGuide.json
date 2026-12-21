@@ -2,7 +2,7 @@
   "intro": "Ketika agen menggunakan peramban — untuk memesan, memesan barang, memposting, atau mencari sesuatu di situs web — Anda dapat mengamati setiap langkahnya dari percakapan, menjaga peramban tetap di jendelanya sendiri selagi Anda mengerjakan hal lain, dan mengambil alih kapan saja. Agen menunggu selama Anda memegang kendali dan melanjutkan saat Anda mengembalikannya.",
   "desktop": {
     "title": "Gunakan Kelpie di komputer Anda",
-    "text": "Biarkan Nessie terbuka dan login di Mac atau PC Windows agar agen dapat menggunakan Kelpie di sana. Anda dapat mengirim permintaan dari perangkat lain, termasuk ponsel. Di Mac, Anda juga dapat membuka Kelpie melalui Jendela → Buka Browser. Di menu akun aplikasi desktop, opsi untuk membuka peramban berada di samping Dikte. Di Mac, keduanya juga tersedia di Nessie → Alat."
+    "text": "Nessie menggunakan peramban bawaan aplikasi ini terlebih dahulu, lalu komputer tempat Anda masuk ke Nessie, dan terakhir peramban cloud berbayar. Jendela bisa terbuka di komputer itu meskipun Anda mengirim permintaan dari web. Biarkan Nessie terbuka dan login di Mac atau PC Windows agar agen dapat menggunakan Kelpie di sana. Anda dapat mengirim permintaan dari perangkat lain, termasuk ponsel. Di Mac, Anda juga dapat membuka Kelpie melalui Jendela → Buka Browser. Di menu akun aplikasi desktop, opsi untuk membuka peramban berada di samping Dikte. Di Mac, keduanya juga tersedia di Nessie → Alat."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Sebelum Anda mulai",
+    "title": "Sebelum menggunakan peramban cloud",
     "steps": [
       "Superuser untuk seluruh instans Nessie menyiapkan akun Browserbase bersama di <strong>Superuser → Browser cloud</strong>. Anda tidak memerlukan kunci API. Periksa saldo prabayar di <strong>Penagihan</strong>. Waktu browser ditagih untuk setiap menit yang dimulai, sesuai harga yang ditampilkan di pengaturan browser. Nessie membayar biaya langganan bulanan tetap.",
       "Jika browser menyatakan bahwa penagihan perlu ditinjau, pilih <strong>Buka Penagihan</strong> atau hubungi administrator organisasi Anda.",

@@ -7,12 +7,13 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
 const screenshots = resolve(process.env.KELPIE_EVIDENCE_DIR || resolve(REPO_ROOT, '..', '.artifacts', 'kelpie'))
 await mkdir(screenshots, { recursive: true })
-const server = await startAdmin()
+const server = await startAdmin({ env: { NESSIE_KELPIE_E2E_FIXTURE: '1' } })
 const browser = await launchBrowser()
 try {
   for (const width of [1280, 390]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } })
     const page = await context.newPage()
+    page.setDefaultNavigationTimeout(120_000)
     const errors = []
     page.on('pageerror', error => errors.push(String(error)))
     await page.goto(`${ADMIN_URL}/e2e/kelpie/index.html`)
@@ -27,7 +28,10 @@ try {
       '/settings/accounts?tab=browsers')
     assert.equal(await picker.getByRole('button', { name: 'Use Travel phone', exact: true }).isDisabled(), true)
     assert.equal(await picker.getByRole('button', { name: 'Use Home Windows PC', exact: true }).isDisabled(), true)
-    assert.ok((await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).boundingBox()).height >= 44)
+    const useMac = picker.getByRole('button', { name: 'Use Studio Mac', exact: true })
+    // Measure the hit target once the dialog has finished opening.
+    await useMac.click({ trial: true })
+    assert.ok((await useMac.boundingBox()).height >= 44)
     await page.screenshot({ path: resolve(screenshots, `picker-${width}.png`), fullPage: true })
     await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).click()
     await picker.waitFor({ state: 'hidden' })

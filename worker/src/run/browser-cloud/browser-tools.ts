@@ -1,4 +1,4 @@
-import { kelpieSendingBrowser } from '@nessie/runtime/kelpie'
+import { preferPersonalBrowser } from '../kelpie-selection.js'
 import {
   agentBrowserLoginStatus,
   attachedPageChannel,
@@ -438,14 +438,10 @@ export const cloudBrowserTool = (
     (deps ? scrubVerbOutput(deps, context, text) : Promise.resolve(text))
   const settle = async (): Promise<AgenticToolResult> => {
     try {
-      if (toolName === BROWSER_OPEN_TOOL_ID && context.run.interactive && context.run.messageId
-        && args.requestedCloud !== true) {
-        const { actor, actionContext } = context.actorContext
-        const person = actor.actorType === 'user' ? actor.actorId : actionContext.effectiveUserId
-        if (person && await kelpieSendingBrowser(context.prisma, context.run, person)) {
-          return { inputSummary, success: false,
-            output: 'Use kelpie_browsers with action=open for this Nessie app. It opens the selected or sending computer automatically.' }
-        }
+      if (toolName === BROWSER_OPEN_TOOL_ID && args.requestedCloud !== true
+        && await preferPersonalBrowser(context)) {
+        return { inputSummary, success: false,
+          output: 'Use kelpie_browsers with action=open without a deviceId. Nessie will select the browser.' }
       }
       const outcome = deps ? await verb(deps, context, args) : unavailable
       return {
