@@ -20,7 +20,8 @@
     "items": [
       "Bosca poist foirne chun seoladh uaidh, nasctha faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Téann freagraí ar ais chuige.",
       "Liosta teagmhálaithe i d’fhoireann roghnaithe. Féach <lists>Teagmhálaithe agus an CRM</lists>. Seiceáil gur féidir leat na faighteoirí a léamh agus seoladh ón mbosca poist sula sceidealaíonn tú feachtas.",
-      "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist."
+      "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist.",
+      "Is féidir leat seoltaí seoltóirí a bhainistiú go díreach ó shocruithe na nuachtlitreach freisin."
     ]
   },
   "designs": {

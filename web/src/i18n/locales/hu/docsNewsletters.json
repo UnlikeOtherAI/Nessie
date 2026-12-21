@@ -20,7 +20,8 @@
     "items": [
       "Egy csapat-postafiók, amelyről küldhet, az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztatva. A válaszok oda érkeznek vissza.",
       "Egy névjegylista a kiválasztott csapatban. Lásd: <lists>Névjegyek és CRM</lists>. A kampány ütemezése előtt ellenőrizd, hogy olvashatod-e a címzetteket, és küldhetsz-e a postafiókból.",
-      "A postacíme a <strong>Hírlevél</strong> › <strong>Beállítások</strong> › <strong>Küldés</strong> alatt. Minden e-mail láblécében megjelenik."
+      "A postacíme a <strong>Hírlevél</strong> › <strong>Beállítások</strong> › <strong>Küldés</strong> alatt. Minden e-mail láblécében megjelenik.",
+      "A feladói címeket közvetlenül a hírlevél beállításaiban is kezelheted."
     ]
   },
   "designs": {

@@ -20,7 +20,8 @@
     "items": [
       "Tiimin postilaatikko, josta lähettää, yhdistettynä kohdassa <strong>Ylläpito</strong> › <strong>Sähköpostiosoitteet</strong>. Vastaukset menevät sinne.",
       "Yhteystietoluettelo valitsemassasi tiimissä. Katso <lists>Yhteystiedot ja CRM</lists>. Tarkista, että voit lukea vastaanottajat ja lähettää postilaatikosta ennen kampanjan ajoittamista.",
-      "Postiosoitteesi kohdassa <strong>Uutiskirje</strong> › <strong>Asetukset</strong> › <strong>Lähettäminen</strong>. Se tulostuu jokaisen sähköpostin alatunnisteeseen."
+      "Postiosoitteesi kohdassa <strong>Uutiskirje</strong> › <strong>Asetukset</strong> › <strong>Lähettäminen</strong>. Se tulostuu jokaisen sähköpostin alatunnisteeseen.",
+      "Voit hallita lähettäjäosoitteita myös suoraan uutiskirjeen asetuksista."
     ]
   },
   "designs": {

@@ -20,7 +20,8 @@
     "items": [
       "Une boîte d’équipe à partir de laquelle envoyer, reliée sous <strong>Admin</strong> › <strong>Adresses e-mail</strong>. Les réponses y reviennent.",
       "Une liste de contacts dans votre équipe sélectionnée. Voir <lists>Contacts et le CRM</lists>. Vérifiez que vous pouvez lire les destinataires et envoyer depuis la boîte de réception avant de planifier une campagne.",
-      "Votre adresse postale sous <strong>Newsletter</strong> › <strong>Réglages</strong> › <strong>Envoi</strong>. Elle est imprimée dans le pied de page de chaque e-mail."
+      "Votre adresse postale sous <strong>Newsletter</strong> › <strong>Réglages</strong> › <strong>Envoi</strong>. Elle est imprimée dans le pied de page de chaque e-mail.",
+      "Vous pouvez aussi gérer les adresses d’expédition directement depuis les paramètres de la newsletter."
     ]
   },
   "designs": {

@@ -20,7 +20,8 @@
     "items": [
       "Týmovou schránku, ze které se odesílá, připojenou v <strong>Admin</strong> › <strong>E-mailové adresy</strong>. Odpovědi se do ní vracejí.",
       "Seznam kontaktů ve vybraném týmu. Viz <lists>Kontakty a CRM</lists>. Před naplánováním kampaně ověřte, že můžete číst příjemce a odesílat ze schránky.",
-      "Svou poštovní adresu v <strong>Newsletter</strong> › <strong>Nastavení</strong> › <strong>Odesílání</strong>. Vytiskne se v zápatí každého e-mailu."
+      "Svou poštovní adresu v <strong>Newsletter</strong> › <strong>Nastavení</strong> › <strong>Odesílání</strong>. Vytiskne se v zápatí každého e-mailu.",
+      "Adresy pro odesílání můžete spravovat i přímo v nastavení newsletteru."
     ]
   },
   "designs": {

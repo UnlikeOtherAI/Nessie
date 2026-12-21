@@ -20,7 +20,8 @@
     "items": [
       "En teampostboks å sende fra, koblet til under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar sendes tilbake dit.",
       "En kontaktliste i det valgte teamet ditt. Se <lists>Kontakter og CRM</lists>. Kontroller at du kan lese mottakerne og sende fra postkassen før du planlegger en kampanje.",
-      "Din postadresse under <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong> › <strong>Sending</strong>. Den skrives ut i bunnteksten på hver e-post."
+      "Din postadresse under <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong> › <strong>Sending</strong>. Den skrives ut i bunnteksten på hver e-post.",
+      "Du kan også administrere avsenderadresser direkte fra innstillingene for nyhetsbrevet."
     ]
   },
   "designs": {

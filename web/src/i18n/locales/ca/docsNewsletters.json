@@ -20,7 +20,8 @@
     "items": [
       "Una bústia de l'equip des de la qual enviar, connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Les respostes hi tornen.",
       "Una llista de contactes de l'equip seleccionat. Consulta <lists>Contactes i el CRM</lists>. Comprova que puguis llegir els destinataris i enviar des de la bústia abans de programar una campanya.",
-      "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic."
+      "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic.",
+      "També pots gestionar les adreces d’enviament directament des de la configuració del butlletí."
     ]
   },
   "designs": {

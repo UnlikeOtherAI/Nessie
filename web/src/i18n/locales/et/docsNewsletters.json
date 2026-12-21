@@ -20,7 +20,8 @@
     "items": [
       "Meeskonna postkast, millelt saata, ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Vastused tulevad sinna tagasi.",
       "Kontaktide loend sinu valitud meeskonnas. Vaata <lists>Kontakte ja CRM-i</lists>. Enne kampaania ajastamist kontrolli, et saad adressaate lugeda ja postkastist saata.",
-      "Sinu postiaadress jaotises <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Saatmine</strong>. See trükitakse iga e-kirja jalusesse."
+      "Sinu postiaadress jaotises <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Saatmine</strong>. See trükitakse iga e-kirja jalusesse.",
+      "Saatja aadresse saad hallata ka otse uudiskirja seadetest."
     ]
   },
   "designs": {

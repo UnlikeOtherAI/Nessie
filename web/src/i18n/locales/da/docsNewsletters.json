@@ -20,7 +20,8 @@
     "items": [
       "En teampostkasse at sende fra, forbundet under <strong>Admin</strong> › <strong>Mailadresser</strong>. Svar sendes tilbage til den.",
       "En kontaktliste i dit valgte team. Se <lists>Kontakter og CRM</lists>. Kontrollér, at du kan læse modtagerne og sende fra postkassen, før du planlægger en kampagne.",
-      "Din postadresse under <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> › <strong>Afsendelse</strong>. Den trykkes i sidefoden på hver mail."
+      "Din postadresse under <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> › <strong>Afsendelse</strong>. Den trykkes i sidefoden på hver mail.",
+      "Du kan også administrere afsenderadresser direkte fra nyhedsbrevets indstillinger."
     ]
   },
   "designs": {

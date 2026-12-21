@@ -20,7 +20,8 @@
     "items": [
       "Wspólną skrzynkę zespołu, z której wysyłasz, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Odpowiedzi wracają do niej.",
       "Lista kontaktów w wybranym zespole. Zobacz <lists>Kontakty i CRM</lists>. Sprawdź, że możesz odczytać odbiorców i wysyłać z skrzynki pocztowej przed zaplanowaniem kampanii.",
-      "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila."
+      "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila.",
+      "Adresami nadawców możesz też zarządzać bezpośrednio w ustawieniach newslettera."
     ]
   },
   "designs": {

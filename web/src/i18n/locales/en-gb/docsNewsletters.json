@@ -20,7 +20,8 @@
     "items": [
       "A team mailbox to send from, connected under <strong>Admin</strong> › <strong>Email addresses</strong>. Replies go back to it.",
       "A contact list in your selected team. See <lists>Contacts and the CRM</lists>. Check that you can read the recipients and send from the mailbox before you schedule a campaign.",
-      "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email."
+      "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email.",
+      "You can also manage sender addresses directly from Newsletter settings."
     ]
   },
   "designs": {

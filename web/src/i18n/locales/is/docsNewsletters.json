@@ -20,7 +20,8 @@
     "items": [
       "Sameiginlegt pósthólf teymisins til að senda úr, tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>. Svör fara aftur þangað.",
       "Tengiliðalisti í völdu teyminu þínu. Sjá <lists>tengiliði og CRM</lists>. Athugaðu að þú getir lesið viðtakendur og sent úr pósthólfinu áður en þú tímasetur herferð.",
-      "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti."
+      "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti.",
+      "Þú getur líka stjórnað netföngum sendenda beint í stillingum fréttabréfsins."
     ]
   },
   "designs": {
