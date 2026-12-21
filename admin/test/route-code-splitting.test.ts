@@ -56,7 +56,7 @@ const EARLY_LOAD = 'preloadChannelsPage'
 
 // Non-page structural elements a route may reference directly (never through
 // lazyElement): the two eager layouts, the redirect primitive, the landing and
-// Knowledge bookmark and `/channels/threads` redirects, and the contextual-list root that `/admin` and `/settings` share —
+// Knowledge bookmark and `/channels/threads` redirects, and the list root shared by `/admin` and `/settings` —
 // a redirect to the first page on a desktop and nothing on a phone, where the
 // shell's own list is the page. None of them is a page: nothing to code-split.
 const ALLOWED_DIRECT_ELEMENTS = [
@@ -227,9 +227,10 @@ test('the conversation screen is lazy, with one early load that every caller sha
   const router = routerSources[0]
   assert.match(router, /path: '\/channels',\n        element: lazyElement\(ChannelsPage, 'feed'\)/)
   // One loader behind both the route and the early start, so the download is shared.
-  assert.match(lazySource, /const conversationScreen = earlyLoad\(\(\) =>\s*import\('\.\/pages\/ChannelsPage'\)/)
-  assert.match(lazySource, /export const ChannelsPage = lazy\(conversationScreen\.load\)/)
-  assert.match(lazySource, /export const preloadChannelsPage = conversationScreen\.preload/)
+  assert.match(lazySource, /import \{ lazyModule \} from '\.\/hooks\/lazy-doorway'/)
+  assert.match(lazySource, /const lazy = \(load: .*?\) => lazyModule\(load\)/)
+  assert.match(lazySource, /export const ChannelsPage = lazy\(\(\) =>\s*import\('\.\/pages\/ChannelsPage'\)/)
+  assert.match(lazySource, /export const preloadChannelsPage = ChannelsPage\.preload/)
   assert.equal(lazySource.match(/import\('\.\/pages\/ChannelsPage'\)/g)?.length, 1)
   // A work screen starts it once idle; a public page or a family screen never does.
   assert.match(router, /preloadWhenIdle\(\{ preload: preloadChannelsPage \}\)/)

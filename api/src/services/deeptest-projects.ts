@@ -27,21 +27,13 @@ import {
   mapSeverity,
   mapTaskStatusToTicketProgress,
 } from './deeptest-mapper.js'
+import {
+  adoptMatchingInvestigations,
+  canonicalRepoUrl,
+  syncReviewSnapshot,
+} from './deeptest-review-sync.js'
 
 const DEFAULT_PACK = 'software-security'
-
-const canonicalRepoUrl = (host: 'git' | 'github' | 'gitlab', repository: string): string => {
-  const trimmed = repository.trim()
-  if (host === 'github') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
-    return `https://github.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
-  }
-  if (host === 'gitlab') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
-    return `https://gitlab.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
-  }
-  return trimmed
-}
 
 const encryptGitToken = (ring: EncryptionKeyRing, token: string): string =>
   JSON.stringify(encryptWithKeyRing(ring, AT_REST_SECRET_PURPOSE.deepTestGitToken, token))
@@ -82,8 +74,8 @@ const triggerInvestigation = async (
       ref: project.branch,
       ...(credentialRef ? { credential_ref: credentialRef } : {}),
     },
-    mode: 'complete',
-    title: `${project.name} (${project.branch})`,
+    mode: 'bounded',
+    name: `${project.name} (${project.branch})`.slice(0, 200),
   })
   const started = await client.startInvestigation(ctx.deepTestCall, created.id).catch(() => created)
 
@@ -215,6 +207,7 @@ export const listSecurityProjects = async (
   })
 
   const client = optionalDeepTestClient(deps)
+  await adoptMatchingInvestigations(deps, ctx, rows)
   const projects = await Promise.all(
     rows
       .filter((row) => Boolean(row.securityProject))
@@ -241,6 +234,7 @@ export const listSecurityProjects = async (
               client.getInvestigation(ctx.deepTestCall, latest.investigationId),
               client.listFindings(ctx.deepTestCall, latest.investigationId),
             ])
+            await syncReviewSnapshot(deps, latest.id, latest, inv)
             for (const f of findings) {
               if ((f.status ?? '').toLowerCase() !== 'rejected') open[mapSeverity(f.severity)] += 1
             }
@@ -330,8 +324,12 @@ export const createSecurityProject = async (
         encryptedGitToken,
       })
       investigationId = started.id
-    } catch {
-      // Project stays created; review can be started again from the project page.
+    } catch (error) {
+      // Log diagnostic details while keeping the project so a review can be retried from the project page.
+      console.error('[deeptest] failed to start initial investigation', {
+        projectId: project.id,
+        error: error instanceof Error ? error.message : String(error),
+      })
     }
   }
   return { projectId: project.id, investigationId }
@@ -347,6 +345,7 @@ export const getSecurityProjectDetail = async (
   const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
   const sp = project.securityProject!
   const client = optionalDeepTestClient(deps)
+  await adoptMatchingInvestigations(deps, ctx, [project])
   const tickets = ticketMapFor(project.securityFindingTickets)
 
   let findingsRows: DeepTestFindingRow[] = []
@@ -364,6 +363,7 @@ export const getSecurityProjectDetail = async (
       if (!client) return mapInvestigationToReview({ id: row.investigationId, status: row.state }, fallback, 0)
       try {
         const inv = await client.getInvestigation(ctx.deepTestCall, row.investigationId)
+        await syncReviewSnapshot(deps, row.id, row, inv)
         let findingCount = 0
         if (index === 0) {
           const [fRows, cov, reqs] = await Promise.all([

@@ -265,7 +265,6 @@
   "before": {
     "title": "Zanim zaczniesz",
     "items": [
-      "Gdy po raz pierwszy otworzysz Clients, pojawi się propozycja <strong>Wypróbuj Clients za darmo przez miesiąc</strong>. Nic nie zostanie naliczone, dopóki nie wybierzesz planu.",
       "Rozmowy zaczynają przychodzić, gdy kanał zostanie połączony. Każdy w zespole może połączyć kanał, dla siebie lub dla zespołu; zobacz <channels>Kanały z klientami</channels>."
     ]
   },

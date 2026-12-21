@@ -265,7 +265,6 @@
   "before": {
     "title": "Mielőtt elkezdi",
     "items": [
-      "Először, amikor megnyitja a Clients-et, a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot ajánlja. Csomag kiválasztásáig semmi nem terhelődik.",
       "A beszélgetések akkor érkeznek, ha a csatorna már csatlakoztatva van. Bárki a csapatban csatlakoztathat egyet, magának vagy a csapatnak; lásd: <channels>Ügyfélcsatornák</channels>."
     ]
   },

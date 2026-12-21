@@ -41,7 +41,6 @@
   "start": {
     "title": "Comece pelo chat do site",
     "steps": [
-      "Abra <strong>Clientes</strong> e carregue em <strong>Experimentar os Clientes grátis durante um mês</strong>.",
       "Ponha as suas respostas numa pasta em <strong>Documentos</strong>.",
       "Acrescente um <channels>chat do site</channels>, escolha o agente e essa pasta, e cole uma linha de código no seu site.",
       "Comece com <strong>Rascunhos para aprovação</strong> e leia o que o agente escreve. Passe a <strong>Responde automaticamente</strong> quando confiar nele."

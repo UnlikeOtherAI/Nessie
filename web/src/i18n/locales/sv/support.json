@@ -41,7 +41,6 @@
   "start": {
     "title": "Börja med webbchatten",
     "steps": [
-      "Öppna <strong>Clients</strong> och tryck på <strong>Prova Clients gratis i en månad</strong>.",
       "Lägg dina svar i en mapp i <strong>Dokument</strong>.",
       "Lägg till en <channels>webbchatt</channels>, välj agenten och den mappen, och klistra in en rad kod på din webbplats.",
       "Börja med <strong>Utkast för godkännande</strong> och läs vad agenten skriver. Byt till <strong>Svarar automatiskt</strong> när du litar på den."

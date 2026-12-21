@@ -4,7 +4,7 @@ import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { usePagedList } from '../pagination/usePagedList'
-import { createCoalescedRefresh } from '../realtime/coalesced-refresh'
+import { createCoalescedRefresh, refreshLiveQueries } from '../realtime/coalesced-refresh'
 import { useEventStream } from '../realtime/event-stream'
 import { threadKeys } from './keys'
 import { invalidateThreadReadProjections } from './read-invalidation'
@@ -87,9 +87,12 @@ const parseThreadReadEvent = (
   }
 }
 
-export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean } = {}) => {
+export const useThreadActivity = ({
+  enabled = true, unreadOnly = false,
+}: { enabled?: boolean; unreadOnly?: boolean } = {}) => {
   const apiClient = useApiClient()
   const query = useInfiniteQuery<ThreadActivityResponse>({
+    enabled,
     getNextPageParam: (lastPage) => (lastPage.hasMore ? lastPage.nextCursor : undefined),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
@@ -116,15 +119,14 @@ export const useThreadActivity = ({ unreadOnly = false }: { unreadOnly?: boolean
 }
 
 const ACTIVITY_EVENTS = new Set(['alert.created', 'message.deleted', 'message.reply', 'message.reply.meta'])
-const UNREAD_MESSAGE_EVENTS = new Set(['message.deleted', 'message.new', 'message.reply', 'thread.read'])
+const UNREAD_MESSAGE_EVENTS = new Set(['message.deleted', 'message.new', 'message.reply'])
 
 export const useThreadActivityEvents = (): void => {
   const queryClient = useQueryClient()
   const { token } = useAuthSession()
-  const refresh = useMemo(() => ({
-    activity: createCoalescedRefresh(() => queryClient.resetQueries({ queryKey: threadKeys.activityRoot })),
-    unread: createCoalescedRefresh(() => queryClient.invalidateQueries({ queryKey: threadKeys.unreadMessages })),
-  }), [queryClient])
+  const refreshActivity = useMemo(() => createCoalescedRefresh(
+    () => queryClient.resetQueries({ queryKey: threadKeys.activityRoot }),
+  ), [queryClient])
 
   useEventStream({
     enabled: Boolean(token),
@@ -133,13 +135,13 @@ export const useThreadActivityEvents = (): void => {
       if (frame.event === 'thread.read') {
         const read = parseThreadReadEvent(frame.data)
         if (!read) return
-        invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId, refresh.unread)
-        void queryClient.invalidateQueries({
+        invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId)
+        refreshLiveQueries(queryClient, {
           predicate: (query) => query.queryKey.length > 3,
           queryKey: threadKeys.activityRoot,
         })
         if (!read.rootMessageId || read.refreshReadState) {
-          refresh.activity()
+          refreshActivity()
           return
         }
         let needsRefresh = false
@@ -150,11 +152,13 @@ export const useThreadActivityEvents = (): void => {
           if (next === cached) needsRefresh ||= cached !== undefined
           else queryClient.setQueryData(key, next)
         }
-        if (needsRefresh) void queryClient.invalidateQueries({ queryKey: threadKeys.activityRoot })
+        if (needsRefresh) refreshLiveQueries(queryClient, { queryKey: threadKeys.activityRoot })
         return
       }
-      if (ACTIVITY_EVENTS.has(frame.event)) refresh.activity()
-      if (UNREAD_MESSAGE_EVENTS.has(frame.event)) refresh.unread()
+      if (ACTIVITY_EVENTS.has(frame.event)) refreshActivity()
+      if (UNREAD_MESSAGE_EVENTS.has(frame.event)) {
+        refreshLiveQueries(queryClient, { queryKey: threadKeys.unreadMessages })
+      }
     },
   })
 }

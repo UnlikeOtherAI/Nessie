@@ -265,7 +265,6 @@
   "before": {
     "title": "Ennen kuin aloitat",
     "items": [
-      "Kun avaat Clientsin ensimmäisen kerran, se tarjoaa <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>. Mitään ei veloiteta, ennen kuin valitset tilauksen.",
       "Keskustelut saapuvat, kun kanava on yhdistetty. Kuka tahansa tiimissä voi yhdistää kanavan itselleen tai tiimille; katso <channels>Asiakaskanavat</channels>."
     ]
   },

@@ -265,7 +265,6 @@
   "before": {
     "title": "Før du begynder",
     "items": [
-      "Første gang du åbner Clients, tilbydes <strong>Prøv Clients gratis i en måned</strong>. Intet opkræves, før du vælger en plan.",
       "Samtaler kommer ind, når en kanal er forbundet. Alle i teamet kan forbinde en, enten til sig selv eller til teamet; se <channels>Kundekanaler</channels>."
     ]
   },

@@ -266,9 +266,8 @@ export const useThreadStream = (threadId?: string): StreamState => {
         // body into the cache would pin a blank message for an entitled reader
         // and never recover, so refetch through the gated list endpoint — which
         // returns the real content, or the withheld placeholder, per viewer.
-        if (data.messageId && data.restricted) {
-          void queryClient.invalidateQueries({ queryKey: threadKeys.messages(threadId) })
-        } else if (data.messageId && data.content !== undefined) {
+        // The unconditional refresh below covers both cases.
+        if (data.messageId && !data.restricted && data.content !== undefined) {
           const historyKey = data.rootMessageId
             ? threadKeys.repliesOf(threadId, data.rootMessageId)
             : threadKeys.messages(threadId)

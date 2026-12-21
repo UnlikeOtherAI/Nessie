@@ -265,7 +265,6 @@
   "before": {
     "title": "Áður en þú byrjar",
     "items": [
-      "Í fyrsta skipti sem þú opnar Viðskiptavini býðst þér <strong>Prófaðu Viðskiptavini ókeypis í einn mánuð</strong>. Ekkert er innheimt fyrr en þú velur áskrift.",
       "Samtöl berast þegar rás er tengd. Allir í teyminu geta tengt rás, fyrir sjálfa sig eða teymið; sjá <channels>Rásir viðskiptavina</channels>."
     ]
   },

@@ -41,7 +41,6 @@
   "start": {
     "title": "Kezdje a weboldali csevegéssel",
     "steps": [
-      "Nyissa meg a <strong>Clients</strong>-et, és nyomja meg a <strong>Próbálja ki a Clients-et ingyen egy hónapig</strong> gombot.",
       "Tegye a válaszait egyetlen mappába a <strong>Dokumentumok</strong> alatt.",
       "Adjon hozzá egy <channels>weboldali csevegést</channels>, válassza ki az ügynököt és azt a mappát, és illesszen be egy kódsort a weboldalába.",
       "Kezdje a <strong>Piszkozatok jóváhagyásra</strong> beállítással, és olvassa el, mit ír az ügynök. Ha megbízik benne, váltson az <strong>Automatikusan válaszol</strong> beállításra."

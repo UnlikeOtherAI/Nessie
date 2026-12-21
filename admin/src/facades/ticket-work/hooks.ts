@@ -75,7 +75,7 @@ export const useTicketWorkThreadGate = (threadId: string | null | undefined, ena
     enabled: enabled && Boolean(threadId),
     path: `/api/v1/tasks/threads/${encodeURIComponent(threadId ?? '')}/ticket-work`
       + (channelId ? '?channelId=' + encodeURIComponent(channelId) : ''),
-    queryKey: [...threadKeys.ticketWork(threadId ?? undefined), channelId],
+    queryKey: threadKeys.ticketWorkInChannel(threadId ?? undefined, channelId),
   })
 
 export const useCancelTicketWorkReminder = (taskId: string) =>

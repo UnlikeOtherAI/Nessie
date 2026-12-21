@@ -38,8 +38,9 @@ const restoreAfterImport = installTestGlobals(domGlobals)
 const React = await import('react')
 const { act, createElement: h } = React
 const { createRoot } = await import('react-dom/client')
-const { createMemoryRouter, RouterProvider } = await import('react-router-dom')
+const { createMemoryRouter, Outlet, RouterProvider } = await import('react-router-dom')
 const { AuthSessionContext } = await import('../src/providers/auth-session-context.js')
+const { LeaveGuardProvider } = await import('../src/providers/LeaveGuardProvider.js')
 const { LocalBackProvider } = await import('../src/navigation/LocalBackContext.js')
 const { ConnectedMailCompose } = await import('../src/components/features/connected-mail/ConnectedMailCompose.js')
 ;(globalThis as typeof globalThis & { React: typeof React }).React = React
@@ -63,7 +64,17 @@ test('ConnectedMailCompose capitalizes Cc/Bcc and guards unsaved drafts before l
   })
   const api = {
     ...createApiClient({ baseUrl: '', token: 'fixture' }),
-    get: async () => [],
+    get: async (path: string) => {
+      if (path === '/api/v1/comms/email-signature/catalog') return {
+        canChoose: false, canManageOrganization: false, canManageTeam: false,
+        templates: [], images: [], signatureId: null,
+      }
+      if (path === '/api/v1/comms/email-signature') return {
+        template: { bodyMarkdown: '', design: null, applyToAll: false, updatedAt: null },
+        fields: [], canManage: false, coverage: null,
+      }
+      return []
+    },
   }
   const session = { token: 'fixture', me: { context: { organizationId: id }, user: { id } } } as never
 
@@ -84,10 +95,16 @@ test('ConnectedMailCompose capitalizes Cc/Bcc and guards unsaved drafts before l
   })
 
   const router = createMemoryRouter(
-    [
-      { path: '/channels/inbox/mail/mailbox/:accountId/compose', element: h(LocalBackProvider, null, composeElement) },
-      { path: '/channels/inbox', element: h('div', { 'data-testid': 'inbox-destination' }, 'Inbox') },
-    ],
+    [{
+      element: h(LeaveGuardProvider, null, h(Outlet)),
+      children: [
+        {
+          path: '/channels/inbox/mail/mailbox/:accountId/compose',
+          element: h(LocalBackProvider, null, composeElement),
+        },
+        { path: '/channels/inbox', element: h('div', { 'data-testid': 'inbox-destination' }, 'Inbox') },
+      ],
+    }],
     { initialEntries: [`/channels/inbox/mail/mailbox/${id}/compose`] },
   )
 
@@ -133,7 +150,9 @@ test('ConnectedMailCompose capitalizes Cc/Bcc and guards unsaved drafts before l
 
     // Attempting to leave again and choosing Discard draft clears the draft and completes navigation.
     await act(async () => { await router.navigate('/channels/inbox') })
-    const confirmDiscard = dom.window.document.querySelector<HTMLButtonElement>('[data-testid="confirm-dialog-confirm"]')
+    const confirmDiscard = dom.window.document.querySelector<HTMLButtonElement>(
+      '[data-testid="confirm-dialog-confirm"]',
+    )
     assert.ok(confirmDiscard)
     await act(async () => { confirmDiscard.click() })
 
