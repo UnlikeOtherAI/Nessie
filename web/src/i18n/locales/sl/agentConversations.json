@@ -311,6 +311,7 @@
     "title": "Dobro je vedeti",
     "items": [
       "Vaš pogovor z Osebnim pomočnikom ali z vgrajenim agentom je zaseben za vas, agent pa tam deluje z vašimi pravicami.",
+      "Ko agent za pomoč prosi strokovnjaka, si Nessie zapomni, kdo je naročil delo. Vaše trenutne pravice v tej ekipi določajo, katere naloge in odgovore lahko berete.",
       "Agenti odgovarjajo toliko, kot bi odgovoril sodelavec. Če želite več podrobnosti, jih dobite.",
       "Če pogovora ni mogoče začeti, vaše sporočilo ostane v polju, razlog pa se prikaže nad njim, tako da se nič, kar ste napisali, ne izgubi.",
       "Ko imate pogovor z agentom, njegova začetna stran v spodnjem kotu prikazuje <strong>Začni z zadnjim pogovorom</strong>. Ko je to vklopljeno, izbira agenta v meniju odpre vaš zadnji pogovor namesto začetne strani. Če se želite vrniti na začetno stran, znova izberite agenta iz tega pogovora, kjer lahko to izklopite.",

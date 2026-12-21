@@ -81,6 +81,17 @@ export const exerciseRichOutbox = async ({
     assert.equal(row.status, 'to_review')
   })
   await snap('outbox-private-from')
+  // A late opt-out must reach the reviewer before any mail or public link leaves.
+  const suppression = await prisma.newsletterSuppression.create({ data: {
+    organizationId, teamId, email: item.recipientAddress, kind: 'unsubscribed', scopeKey: 'all',
+  } })
+  await page.getByRole('button', { name: 'Send email', exact: true }).click()
+  await page.getByText('The address or number cannot be sent to.', { exact: true }).first().waitFor()
+  const held = await prisma.outboxItem.findUniqueOrThrow({ where: { id: item.id } })
+  assert.equal(held.status, 'to_review')
+  assert.equal(held.sendKey, null)
+  assert.equal(await prisma.documentPublicLink.count({ where: { pageId: guide.id } }), 0)
+  await prisma.newsletterSuppression.delete({ where: { id: suppression.id } })
   await page.getByRole('button', { name: 'Send email', exact: true }).click()
   await eventually(async () => {
     const row = await prisma.outboxItem.findUniqueOrThrow({ where: { id: item.id } })

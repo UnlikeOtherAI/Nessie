@@ -83,14 +83,14 @@ export const agentWorkingInTeamWhere = (teamId: string, viewer: TeamViewer): Pri
 })
 
 /**
- * The non-system agents a person is entitled to see through channel reach or
- * live stewardship, inside the selected team. Every surface that derives
- * another permission from agent visibility composes this fragment instead of
- * restating either arm.
+ * Owners and admins can open a shared agent without a channel binding. The
+ * selected team, deletion and private-owner restrictions still apply. Callers
+ * opt in only after resolving the person's current organisation role.
  */
 const buildAgentAudienceWhere = (
   input: Pick<VisibleAgentWhereInput, 'organizationId' | 'teamId'>,
   person?: AgentVisibilityScope,
+  includeUnbound = false,
 ): Prisma.AgentWhereInput => ({
   organizationId: input.organizationId,
   systemManaged: false,
@@ -98,7 +98,7 @@ const buildAgentAudienceWhere = (
   deletedAt: null,
   AND: [
     agentInSelectedTeamWhere(input.teamId, person?.userId ?? null),
-    {
+    ...(person && includeUnbound ? [] : [{
       OR: [
         {
           bindings: {
@@ -116,13 +116,14 @@ const buildAgentAudienceWhere = (
         },
         ...(person ? [buildOwnedAgentWhere(person)] : []),
       ],
-    },
+    } satisfies Prisma.AgentWhereInput]),
     person ? buildAgentVisibilityWhere(person) : { visibility: 'team' },
   ],
 })
 
-export const buildVisibleAgentWhere = (input: VisibleAgentWhereInput): Prisma.AgentWhereInput =>
-  buildAgentAudienceWhere(input, input)
+export const buildVisibleAgentWhere = (
+  input: VisibleAgentWhereInput, includeUnbound = false,
+): Prisma.AgentWhereInput => buildAgentAudienceWhere(input, input, includeUnbound)
 
 /** An agent every member of the selected team can read, independent of personal membership or stewardship. */
 export const buildTeamReadableAgentWhere = (
@@ -132,9 +133,10 @@ export const buildTeamReadableAgentWhere = (
 export const listVisibleAgentIdsForUser = async (
   prisma: Pick<PrismaClient, 'agent'>,
   input: VisibleAgentWhereInput,
+  includeUnbound = false,
 ): Promise<string[]> => {
   const agents = await prisma.agent.findMany({
-    where: buildVisibleAgentWhere(input),
+    where: buildVisibleAgentWhere(input, includeUnbound),
     select: { id: true },
   })
   return agents.map((agent) => agent.id)

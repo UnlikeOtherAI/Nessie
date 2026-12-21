@@ -10,6 +10,7 @@ import {
   type OutboxRevision,
 } from '@nessie/schemas'
 
+import { outboxBlockedEmails } from './delivery-report.js'
 import { smsStartAddress } from '../comms-sms-start.js'
 import { OutboxError } from './errors.js'
 import { prepareOutboxReplyBinding } from './followup-transport.js'
@@ -31,6 +32,9 @@ export type OutboxPrepareInput = OutboxAgentScope & {
   endpointId: string
   channel: OutboxChannel
   privateFrom?: DraftFromSelection
+  firstContactOnly?: boolean
+  /** Derived batch positions preserve old receipt digests but never authorize a second send. */
+  implicitIntentIds?: ReadonlySet<string>
   request: { id: string } | { title: string; planningToken?: string; allowLegacyReplay?: boolean }
   idempotencyKey?: string
   recheck?: (tx: Tx) => Promise<boolean>
@@ -44,10 +48,11 @@ export type OutboxPrepareInput = OutboxAgentScope & {
 }
 
 export type OutboxPrepareResult = {
+  replayed?: true
   request: { id: string; title: string; threadId: string | null; cardMessageId: string | null; created: boolean }
   created: Array<{ id: string; address: string }>
   replaced: string[]
-  /** Already in the request, or twice in this call. */
+  /** Already in scope, or twice in this call. */
   duplicates: string[]
   /** Not added, and why, in words the agent can act on. */
   refused: Array<{ address: string; reason: string }>
@@ -129,10 +134,24 @@ const bindMutation = async (tx: Tx, scope: OutboxAgentScope, key: string, operat
   }
 }
 
+// Serialize prospect batches across all writers' requests. Keep the lookup within
+// the same authoring channel, including drafts that later changed From address.
+async function priorFirstContacts(tx: Tx, input: OutboxPrepareInput, addresses: string[]) {
+  if (input.channel !== 'email' || input.messages.some(m => m.inReplyToMessageId || m.replacesItemId)) {
+    throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED', 'Use firstContactOnly for new emails')
+  }
+  const { endpointId, teamId, organizationId } = input
+  const key = JSON.stringify(['outbox-first-contact', teamId, endpointId])
+  await tx.$queryRaw(Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`)
+  return tx.outboxItem.findMany({ where: { organizationId, teamId, endpointId, channel: 'email',
+    recipientAddress: { in: addresses } },
+    select: { recipientAddress: true }, distinct: ['recipientAddress'] })
+}
+
 export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Promise<OutboxPrepareResult> => {
   const senderIdentity = input.privateFrom ? [input.privateFrom.ownerUserId, input.privateFrom.address] : []
   const digest = digestOf([input.endpointId, input.request, 'title' in input.request ? input.runId : null,
-    input.messages, ...senderIdentity])
+    input.messages, ...senderIdentity, ...(input.firstContactOnly ? [{ firstContactOnly: true }] : [])])
   if (input.idempotencyKey) await bindMutation(tx, input, input.idempotencyKey, 'prepare', digest)
   const request = await requestFor(tx, input)
   await tx.$queryRaw(Prisma.sql`SELECT id FROM outbox_requests WHERE id = ${request.id}::uuid FOR UPDATE`)
@@ -172,9 +191,15 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     if (receipt) {
       if (receipt.digest !== digest) throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This prepare key was used for different input')
       const result = receipt.result as unknown as OutboxPrepareResult
-      return { ...result, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
+      return { ...result, replayed: true, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
     }
   }
+  const addresses = input.channel === 'email' ? input.messages.flatMap(m =>
+    m.replacesItemId ? [] : outboxAddress('email', m.to.address) ?? []) : []
+  if (input.firstContactOnly) {
+    for (const prior of await priorFirstContacts(tx, input, addresses)) seen.add(prior.recipientAddress)
+  }
+  const suppressed = await outboxBlockedEmails(tx, input.teamId, addresses)
   const duplicates: string[] = []
   const refused: OutboxPrepareResult['refused'] = []
   const rows: Prisma.OutboxItemCreateManyInput[] = []
@@ -207,8 +232,13 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
       refused.push({ address, reason: 'This send intent already has different content. Replace its item explicitly.' })
       continue
     }
-    if (message.intentId ? intents.has(message.intentId) : seen.has(address)) {
+    const deliberate = message.intentId && !input.firstContactOnly && !input.implicitIntentIds?.has(message.intentId)
+    if (deliberate ? intents.has(message.intentId!) : seen.has(address)) {
       duplicates.push(address)
+      continue
+    }
+    if (suppressed.has(address)) {
+      refused.push({ address, reason: 'This address cannot receive email from this team. Leave it out of this batch.' })
       continue
     }
     const evidence = unknownEvidence(message)
@@ -279,8 +309,9 @@ export const reviseOutboxItems = async (
     requestId?: string
     address?: string
   } = {},
-): Promise<{ revised: string[]; refused: Array<{ itemId: string; reason: string }> }> => {
+): Promise<{ revised: string[]; replayed: string[]; refused: Array<{ itemId: string; reason: string }> }> => {
   const revised: string[] = []
+  const replayed: string[] = []
   const refused: Array<{ itemId: string; reason: string }> = []
   if (options.key) await bindMutation(tx, scope, options.key, 'revise', digestOf(revisions))
   // Lock in stable order when two batches overlap, before checking revision or replay.
@@ -320,7 +351,7 @@ export const reviseOutboxItems = async (
         itemId_key: { itemId: revision.itemId, key: options.key },
       } })
       if (receipt) {
-        if (receipt.digest === digest) revised.push(revision.itemId)
+        if (receipt.digest === digest) replayed.push(revision.itemId)
         else refused.push({ itemId: revision.itemId, reason: 'this revision key was used for different input' })
         continue
       }
@@ -358,5 +389,5 @@ export const reviseOutboxItems = async (
         { data: { itemId: revision.itemId, key: options.key, digest } })
     } else refused.push({ itemId: revision.itemId, reason: 'a person answered it meanwhile' })
   }
-  return { refused, revised }
+  return { refused, revised, replayed }
 }

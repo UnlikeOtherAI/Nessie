@@ -1,9 +1,11 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
+import type { StoredContextView } from '../execute/context-state-store.js'
 import { prepareCheckpointEvidence } from '../../checkpoint-admission.js'
 import type { HumanAuthorityAdmission } from '@nessie/runtime'
 import { enqueueRunExecution, isThreadRunSlotBusy } from '@nessie/db'
 import {
+  CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID,
   AuthorizedActionContextSchema, GoalOwnerSchema, RunExecuteJobPayloadSchema,
   parseAgentId, parseChannelId, parseRunId, parseTaskId, parseThreadId, withActionContext,
   type RunExecuteJobPayload,
@@ -34,8 +36,18 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
       'cancelled'].includes(row.status)) return
     if (goal.settledRunIds.includes(run.id)) return
     const awaitingHelpers = await goalHasPendingHelpers(tx, goal.budgetRootRunId)
-    const next = accountGoalTurn(goal, { runId: run.id, toolCalls: input.toolCalls,
-      stateChanged: false, // Explicit waits and dispatched tools are the structural progress receipts.
+    // An Outbox retry can succeed while adding nothing. Only its own durable
+    // write receipts count, never a predecessor's log or loading the tool.
+    const writes = [CLIENTS_MESSAGE_PREPARE_TOOL_ID, CLIENTS_MESSAGE_REVISE_TOOL_ID]
+    const successful = input.toolCalls > 0 && await tx.toolCall.findFirst({
+      where: { runId: run.id, success: true, toolName: { notIn: [...writes, 'tool_catalog'] } }, select: { id: true },
+    })
+    const view = run.contextView as unknown as StoredContextView | null
+    const changed = view?.work?.receipts.some(receipt => receipt.runId === run.id
+      && (receipt.kind === 'created' || receipt.kind === 'changed')
+      && writes.some(tool => tool === receipt.tool)) ?? false
+    const next = accountGoalTurn(goal, { runId: run.id, toolCalls: successful ? 1 : 0,
+      stateChanged: changed,
       registeredWait: Boolean(goal.suspension) || awaitingHelpers })
     await writeGoalMetadata(tx, owner, next, row.goalRevision)
     if (!awaitingHelpers && goalView(owner, row.status, next).state === 'active') await enqueueGoalDispatch(tx, {

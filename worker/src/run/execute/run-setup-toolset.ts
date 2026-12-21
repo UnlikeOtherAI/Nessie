@@ -253,6 +253,7 @@ export const admitRunToolset = async (
         ...resolveWithheldRunToolIds({
         isHandoffTurn: input.isHandoffTurn,
         outcomeDesign: designInvocation?.kind === 'design',
+        outcomeJobId: context.run.outcomeJobId,
         todosEnabled: (agentRecord?.todosEnabled ?? false) && todoScope !== null,
         ticketWork: ticketWorkRun,
         ticketWorkStanding,

@@ -9,11 +9,12 @@ const OpenInput = z.object({ jobId: z.string().uuid().optional() }).strict()
 
 export const readableOutcomeRun = async (
   context: BuiltinToolRuntimeContext, runId: string | null,
-  viewer: { organizationId: string; userId: string },
+  viewer: Awaited<ReturnType<typeof requireOutcomeJob>>['viewer'],
 ) => {
   if (!await canUserReadRunDerivedRecord(context.prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId, runId,
-    uoaIdentity: context.actorContext.actionContext.uoaIdentity,
+    sourceActor: viewer.sourceActor, liveEntitlements: viewer.entitlements,
+    uoaIdentity: viewer.sourceActor.actionContext.uoaIdentity,
   })) {
     throw new Error('A source run for this job is no longer readable.')
   }

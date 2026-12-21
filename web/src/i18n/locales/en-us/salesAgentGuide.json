@@ -165,6 +165,7 @@
       "Edit the words if you like, then send it, schedule it, or leave it for the person who answers that channel."
     ],
     "after": [
+      "Sending stops if Nessie has a record that a recipient unsubscribed from all the team’s newsletters or their address is permanently invalid.",
       "Words wrong? <strong>Send back to agent…</strong> with a note. The agent reads it with <strong>Read The Outbox</strong> and returns a rewrite marked <strong>Rewritten</strong>.",
       "Evidence wrong, such as the wrong row or the wrong company? A rewrite changes the subject, text and reason. To replace the evidence, press <strong>Skip</strong> and ask the agent for a replacement in a new request. Ask it to name the old message in its reason. The old request already holds that address, and the old draft stays under <strong>Skipped</strong>.",
       "When the customer replies, open their conversation in <strong>Clients</strong> to <followUp>prepare your follow-up in the Outbox</followUp>."

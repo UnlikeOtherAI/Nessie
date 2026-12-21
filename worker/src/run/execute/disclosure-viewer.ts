@@ -1,11 +1,12 @@
 import type { PrismaClient } from '@prisma/client'
 import {
+  disclosureReaderActorOf, resolveRoomSharedMessages, viewerSatisfiesBasis, withDevSectionAccess,
   resolveDisclosureViewer as resolveRuntimeDisclosureViewer,
   type BasisScopeRow,
   type LiveEntitlements,
   type DisclosureViewer,
 } from '@nessie/runtime'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
 import type { RunContext } from './types.js'
 import { consumePresencePeople, presenceSourceFor } from './shared-presence-authority.js'
 
@@ -67,6 +68,22 @@ export const resolveDisclosureViewer = async (
   })
 }
 
+/**
+ * A transcript or checkpoint can cite scopes (mailboxes, connectors, public
+ * projects) that aren't loaded until named. Resolve them for the same admitted
+ * reader. A restricted presence viewer has no such actor and stays restricted.
+ */
+export const withRunSourceAccess = async (
+  prisma: PrismaClient, viewer: DisclosureViewer, basis: readonly BasisScopeRow[],
+): Promise<DisclosureViewer> => {
+  if (viewer.kind !== 'user' || viewerSatisfiesBasis(basis, viewer)) return viewer
+  const actor = disclosureReaderActorOf(viewer)
+  if (!actor || !viewer.teamId) return withDevSectionAccess(prisma, viewer, basis)
+  return resolveRuntimeDisclosureViewer(prisma, actor.tenant.organizationId, viewer.userId, {
+    sourceActor: actor, teamId: viewer.teamId, requiredScopes: basis,
+  })
+}
+
 /** Open direct requested reads only after setup has admitted every inherited source. */
 export const openRunRequestedReads = (
   context: RunContext,
@@ -86,4 +103,41 @@ export const openRunRequestedReads = (
       userId: viewer.userId,
     })
   }
+}
+
+/**
+ * The window's turns shared into its room, and who shared each
+ * (`resolveRoomSharedMessages`) — asked only for a viewer who reads the room:
+ * a member of it, or anyone in the organisation for an open room (public, not
+ * a DM, not a system conversation). An autonomous viewer reads no shared post.
+ */
+export const roomSharedTurns = async (
+  prisma: PrismaClient,
+  organizationId: string,
+  viewer: DisclosureViewer,
+  sourceActor: AuthorizedActionContext | undefined,
+  turns: ReadonlyArray<{
+    agentId: string | null
+    basisScopes: ReadonlyArray<{ scopeId: string; scopeType: string }>
+    disclosureSources: ReadonlyArray<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
+    id: string
+    thread: { channel: { id: string; systemChannelType: string | null; type: string; visibility: string } }
+  }>,
+): Promise<Map<string, string>> => {
+  const restricted = turns.filter((turn) => turn.basisScopes.length > 0)
+  const channel = restricted[0]?.thread.channel
+  if (!channel || (viewer.kind !== 'user' && viewer.kind !== 'agent')) return new Map()
+  const openRoom = channel.visibility === 'public' && channel.type === 'standard' && !channel.systemChannelType
+  const member = viewer.scopes.some((scope) => scope.scopeType === 'channel' && scope.scopeId === channel.id)
+  if (!openRoom && !member) return new Map()
+  return resolveRoomSharedMessages(prisma, {
+    channelId: channel.id, sourceActor,
+    messages: restricted.map((turn) => ({
+      agentId: turn.agentId,
+      basis: turn.basisScopes,
+      disclosureSources: turn.disclosureSources,
+      messageId: turn.id,
+    })),
+    organizationId,
+  })
 }

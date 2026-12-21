@@ -27,7 +27,7 @@ and `OutboxItem`.
 
 - **Request**: what a person asked an agent for, like "Pubs within ten miles"
   (`OutboxRequest`). It belongs to its agent and team, and remembers the
-  conversation it came from (`threadId`), the live person whose turn it was
+  conversation it came from (`threadId`), the person who asked for it
   (`requestedByUserId`), and its card (`cardMessageId`).
 - **Item**: one prepared message to one address (`OutboxItem`). It holds the
   agent's version (`agentSubject`, `agentBody`) and the words as they will go
@@ -283,16 +283,24 @@ conversation, a private agent's material, a document's — is released by
 (`assertOutboxSourcesShareable`, `requester-authority.ts`): the person whose
 own live turn the run serves is a member of the channel's team and can read
 every such source right now, read again at the write with their live
-entitlements. Who wrote a private conversation does not matter: a channel the
-person is in is theirs to read. Otherwise `clients_message_prepare` and
-`clients_message_revise` refuse, naming the kind of source: a run nobody is
-live in (a schedule, a trigger, a delegated child), a person who cannot read
-it, a person outside the team, or an entitlement check that could not answer.
+entitlements. A specialist or returning coordinator can also prepare or
+revise a draft for that person when the assignment leads back to their
+verified chat trigger. Within a job only the assigned specialist can use this
+proof, including when returning from a temporary worker. The proof belongs to
+the specialist, never the returning lead. Whether the person presses Accept,
+types an acceptance or reopens the job, the current approved revision must name
+the external destination `clients_outbox` and the specific operation
+(`clients_message_prepare` or `clients_message_revise`) in `allowedActions`.
+A private chat plan alone cannot release material into the team Outbox. New requests keep that person's `requestedByUserId`.
+This grants no right to send or schedule. A schedule, unattended trigger or
+assignment without that proof still requires team-readable sources.
+If the person cannot read a source, has left the team or cannot be verified,
+`clients_message_prepare` and `clients_message_revise` refuse.
 Nothing is prepared, and every release and refusal is audited as
 `disclosure.write_release`. The Personal Assistant's own conversation stays its
 owner's and needs no release.
 A run whose sources are all the team's prepares, live or not.
-`clients_batch_propose` is decided the same way
+`clients_batch_propose` still requires a live turn to release restricted sources
 ([outreach agent tools](outreach.md#agent-tools)).
 
 The Tools switches alone do not grant channel access. Save the shared agent's
@@ -475,7 +483,13 @@ Before the first customer reply, use `sent.messageId` from `clients_outbox_read`
 use the latest eligible customer message on that stream. Preparation checks the account and recipient.
 Sending checks the anchor and conversation revision again.
 
-Start a plan with `clients_message_prepare`, a title and a stable `planningToken` for that run. Add later batches by the returned `requestId`. Reuse the batch's `idempotencyKey` only for identical input. An explicit `intentId` identifies one intended send in that request. Give a deliberate second send to the same address its own intent. Older calls retain their request and address replay fences.
+Start a plan with `clients_message_prepare`, a title and a stable `planningToken` for that run. Add later batches by the returned `requestId`. Reuse the batch's `idempotencyKey` only for identical input. An explicit `intentId` identifies one intended send in that request. Give a deliberate second send to the same address its own intent. A generated batch position never requests an additional send. Replaying an identical prepare returns the prior item IDs with zero additions and no new work receipts.
+
+For prospect lists set `firstContactOnly` on every new email batch, including scheduled and catch-up runs. This agent-only option compares normalized original primary addresses across requests by all writers on the same team channel. It includes skipped and previously sent items. A transaction lock serializes competing batches. Check prior correspondence, key accounts and other channels separately. Never infer contact eligibility from an empty Outbox lookup.
+
+The same team-wide unsubscribe and hard bounce checks apply to initial Outbox emails and follow-ups, including additional To and Cc recipients. Exclude suppressed addresses from new draft counts. A verified mailbox report that identifies a permanently invalid recipient adds that address to the team's suppression list. Older `failed_address` reports refer only to the reviewed primary address. These checks cannot detect bounces a provider never reported or that sync could not classify. Check the reviewed addresses before scheduling or sending and again at transport admission.
+
+A revision retry lists the previously applied item IDs under `replayed` and only new changes under `revised`. Only new changes produce work receipts.
 
 To replace an existing draft, pass its original request ID, `replacesItemId` and `expectedRevision`, or use `clients_message_revise` with those last two fields. Both require the preparing agent's authority on the selected sending channel. Cancel a schedule or reopen a skipped item through the review surface first. A sending or sent item retains its reviewed words.
 

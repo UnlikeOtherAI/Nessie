@@ -68,8 +68,9 @@ test('an owner’s widening arms never reach past a deletion', async () => {
   // reaches every agent of the selected team, bound or not, and no other.
   const where = await listWhere(true, true) as { deletedAt?: unknown; OR: unknown[] }
   assert.equal(where.deletedAt, null)
-  assert.deepEqual(where.OR.slice(1), [
-    { systemManaged: false, AND: [agentInTeamWhere(teamId, userId)] },
+  assert.deepEqual(where.OR, [
+    { ...buildVisibleAgentWhere({ organizationId, teamId, userId }),
+      AND: [agentInTeamWhere(teamId, userId), buildAgentVisibilityWhere({ organizationId, userId })] },
     visibleSystemTier,
   ])
 })

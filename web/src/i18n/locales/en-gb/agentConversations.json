@@ -311,6 +311,7 @@
     "title": "Good to know",
     "items": [
       "Your conversation with your Personal Assistant, or with a built-in agent, is private to you, and there the agent works with your permissions.",
+      "When an agent asks a specialist for help, Nessie remembers who asked. Your current permissions in this team determine which jobs and replies you can read.",
       "Agents answer at the length a colleague would. Ask for more detail and they give it.",
       "If a conversation cannot be started, your message stays in the box and the reason appears above it, so nothing you wrote is lost.",
       "Once you have a conversation with an agent, its opening page shows <strong>Start with the latest conversation</strong> in the bottom corner. With it on, choosing the agent in the menu opens your latest conversation instead of the opening page. Choose the agent again from inside that conversation to get back to the opening page, where you can turn it off.",

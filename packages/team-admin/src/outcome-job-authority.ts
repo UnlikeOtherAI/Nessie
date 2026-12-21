@@ -37,8 +37,11 @@ const liveRequester = async (prisma: OutcomeJobDb, context: AuthorizedActionCont
     }
     role = member.role
   }
-  return { organizationId, userId, entitlements, sourceActor: context, uoaMembershipVerified: entitlements.kind === 'uoa',
+  const viewer = { organizationId, userId, entitlements, sourceActor: context, uoaMembershipVerified: entitlements.kind === 'uoa',
     isOrganizationAdmin: Boolean(role && isAdminRole(role)), teamId: selectedTeamIdOf(context.tenant) }
+  const readableAgentWhere = buildVisibleAgentWhere(viewer, viewer.isOrganizationAdmin)
+  // Historical sources may refer to spawned helpers. New assignments must use a top-level agent.
+  return { ...viewer, readableAgentWhere, agentWhere: { ...readableAgentWhere, parentAgentId: null } }
 }
 
 export const requireOutcomeJob = async (
@@ -97,7 +100,7 @@ export const createOutcomeJob = async (
     ? lead.systemSlug !== 'delivery-manager' && thread.agentId !== lead.id
       && sourceLeadAgentId !== lead.id
     : !(await prisma.agent.findFirst({
-      where: { id: lead.id, AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true },
+      where: { id: lead.id, AND: [viewer.agentWhere] }, select: { id: true },
     })))) {
     throw new OutcomeJobError('OUTCOME_JOB_LEAD_INVALID', 'Lead agent is not available.', 404)
   }

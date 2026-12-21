@@ -61,5 +61,5 @@ export const buildOutcomeJobPromptBlock = (facts: OutcomeJobPromptFacts): string
     facts.hasFinish ? 'Review delivery and outstanding items before outcome_job_finish. The result stays readable; execution ends.' : '',
     facts.hasStop ? 'On explicit stop or declined setup, outcome_job_stop in the original chat.' : '',
     facts.hasSaveTeam ? 'Use outcome_job_save_team only on request. Grants, inputs, results and schedules do not transfer.' : '',
-  ] : [facts.hasPropose ? 'Discover and design within entitlement; present one setup revision here for approval before work. Reuse approved scope and review delivery.' : '']),
+  ] : [(facts.hasStart || facts.hasOpen) && facts.hasPropose ? 'Discover and design within entitlement; present one setup revision here for approval before work. Reuse approved scope and review delivery.' : '']),
 ].filter(Boolean).join('\n')

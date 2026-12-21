@@ -165,6 +165,7 @@
       "Po želji uredite besedilo, nato ga pošljite, načrtujte ali pustite osebi, ki odgovarja na ta kanal."
     ],
     "after": [
+      "Pošiljanje se ustavi, če je v aplikaciji Nessie zabeleženo, da se je prejemnik odjavil od vseh novic ekipe ali da je njegov naslov trajno neveljaven.",
       "Besedila niso prava? <strong>Pošlji nazaj agentu…</strong> z opombo. Agent jo prebere z <strong>Read The Outbox</strong> in vrne prepis, označen z <strong>Prepisano</strong>.",
       "Napačni dokazi, na primer napačna vrstica ali napačno podjetje? Pri prepisu se spremenijo zadeva, besedilo in razlog. Če želite zamenjati dokaz, pritisnite <strong>Preskoči</strong> in v novi zahtevi prosite agenta za zamenjavo. Prosite ga, naj v razlogu poimenuje staro sporočilo. Stara zahteva že vsebuje ta naslov, stari osnutek pa ostane pod <strong>Preskočeno</strong>.",
       "Ko stranka odgovori, odprite njen pogovor v <strong>Stranke</strong>, da <followUp>pripravite nadaljnje sporočilo v odhodni pošti</followUp>."

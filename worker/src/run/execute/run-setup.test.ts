@@ -36,7 +36,7 @@ test('specialist project work retains only its own granted project tools and ori
 test('an ordinary turn of a to-do agent withholds nothing but the two result tools', () => {
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: true,
-      tablesEnabled: true })],
+      liveRequester: true, tablesEnabled: true })],
     [EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
   )
 })
@@ -44,12 +44,12 @@ test('an ordinary turn of a to-do agent withholds nothing but the two result too
 test('a DeepWater launch turn withholds delegate, and a to-do-disabled agent its to-do builtins', () => {
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: true, todosEnabled: true,
-      tablesEnabled: true })],
+      liveRequester: true, tablesEnabled: true })],
     ['delegate', CAPABILITY_USE_TOOL_ID, EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID],
   )
   assert.deepEqual(
     [...resolveWithheldRunToolIds({ clientsChannels: true, isHandoffTurn: false, todosEnabled: false,
-      tablesEnabled: true })].sort(),
+      liveRequester: true, tablesEnabled: true })].sort(),
     [...TODO_IDS, EVENT_RESULT_SUBMIT_TOOL_ID, CLIENTS_SERVICE_RESULT_TOOL_ID].sort(),
   )
 })
@@ -73,6 +73,17 @@ test('a withheld tool is absent from catalog admission', () => {
     assert.equal(resolved.allowedIds.has(id), false, `${id} is not allowed`)
   }
   assert.ok(resolved.allowedIds.has('send_message'))
+})
+
+test('unattached scheduled runs get no outcome job setup or approval instructions', () => {
+  const run = { clientsChannels: true, isHandoffTurn: false, todosEnabled: true, liveRequester: false }
+  const withheld = resolveWithheldRunToolIds(run)
+  const bound = resolveWithheldRunToolIds({ ...run, outcomeJobId: 'existing-job' })
+  for (const tool of BUILTIN_TOOL_DEFINITIONS.filter(def => def.id.startsWith('outcome_job_'))) {
+    assert(withheld.has(tool.id), tool.id)
+  }
+  assert.equal(bound.has('outcome_job_artifact'), false)
+  assert.equal(resolveWithheldRunToolIds({ ...run, liveRequester: true }).has('outcome_job_approve'), false)
 })
 
 test('a bounded Designer can return an inert job proposal without setup writes', () => {

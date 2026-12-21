@@ -8,7 +8,7 @@ const spec = { type: 'object', properties: { schemaVersion: { const: 1 },
   }, required: ['id', 'requirement'], additionalProperties: false } },
 }, required: ['schemaVersion', 'objective', 'criteria'], additionalProperties: false }
 export const GOAL_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
-  { id: 'create_goal', category: 'agents', label: 'Set goal', safe: false,
+  { id: 'create_goal', requiresLiveRequester: true, category: 'agents', label: 'Set goal', safe: false,
     summary: 'Enable a continuing assignment only on the person’s explicit request.',
     description: 'Use only when the current person explicitly requests a continuing goal. Ask a concise clarification '
       + 'when consent is ambiguous. Ordinary questions, ticket attachments and ordinary outcome jobs do not enable '

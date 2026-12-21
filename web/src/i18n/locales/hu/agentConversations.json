@@ -311,6 +311,7 @@
     "title": "Jó tudni",
     "items": [
       "A Személyi asszisztenssel vagy egy beépített ügynökkel folytatott beszélgetése csak Önhöz tartozik, és ott az ügynök az Ön jogosultságaival dolgozik.",
+      "Amikor egy ügynök szakértőtől kér segítséget, a Nessie megjegyzi, ki adta az eredeti megbízást. A csapatban jelenleg érvényes jogosultságai határozzák meg, hogy mely feladatokat és válaszokat olvashatja el.",
       "Az ügynökök annyira részletesen válaszolnak, mint egy munkatárs. Kérjen több részletet, és megkapja.",
       "Ha egy beszélgetés nem indítható el, az üzenete a mezőben marad, az ok pedig fölötte jelenik meg, így semmi sem vész el abból, amit írt.",
       "Ha már van beszélgetése egy ügynökkel, annak nyitóoldalán a sarokban megjelenik a <strong>Indítás a legutóbbi beszélgetéssel</strong> lehetőség. Ha ez be van kapcsolva, a menüben az ügynök kiválasztása a nyitóoldal helyett a legutóbbi beszélgetését nyitja meg. Az ügynököt újra kiválasztva a beszélgetésen belül juthat vissza a nyitóoldalra, ahol kikapcsolhatja.",

@@ -1,7 +1,7 @@
 import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere, resolveChannelOwningTeamId } from '@nessie/db'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 
 import { z } from 'zod'
 import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext,
@@ -75,7 +75,7 @@ export const proposeOutcomeJobSetup = async (
       if (!agent) throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'An agent is unavailable.', 404)
       if (agent.systemManaged && agent.id === job.leadAgentId && agentId === member.coordinatorAgentId) continue
       const visible = await prisma.agent.findFirst({
-        where: { id: agent.id, AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true },
+        where: { id: agent.id, AND: [viewer.agentWhere] }, select: { id: true },
       })
       if (agent.systemManaged || !visible || !await editor.canEdit(agent)) {
         throw new OutcomeJobError('OUTCOME_JOB_ENLISTMENT_DENIED', 'Editing both agents is required.', 403)
@@ -162,17 +162,51 @@ const verifySetupCardResponse = async (
   }
   const card = await prisma.agentCard.findUnique({
     where: { id: revision.approvalCardId },
-    include: { responseMessage: { select: { userId: true } }, run: { select: { outcomeJobId: true } } },
+    include: { responseMessage: { select: { userId: true, deletedAt: true, threadId: true, role: true } }, run: { select: { outcomeJobId: true } } },
   })
   const prepared = PreparedApproval.safeParse(card?.preparedActions)
   if (!card || card.organizationId !== job.organizationId || card.threadId !== job.originThreadId
     || card.run.outcomeJobId !== job.id || card.status !== 'resolved'
     || card.resolvedActionKey !== 'accept' || card.resolvedByUserId !== job.requesterUserId
     || card.responseMessageId !== responseMessageId
-    || card.responseMessage?.userId !== job.requesterUserId
+    || card.responseMessage?.userId !== job.requesterUserId || card.responseMessage.deletedAt
+    || card.responseMessage.threadId !== job.originThreadId || card.responseMessage.role !== 'user'
     || !prepared.success || prepared.data.accept.arguments.jobId !== job.id
     || prepared.data.accept.arguments.revisionId !== revision.id) {
     throw new OutcomeJobError('OUTCOME_JOB_APPROVAL_PROOF_INVALID', 'Review response does not approve this setup.', 409)
+  }
+}
+
+// A typed acceptance and a button press authorize exactly the same scope.
+// Later owner turns also require the original approval to remain verifiable.
+export const isApprovedOutcomeDraftAssignment = async (prisma: OutcomeJobDb, input: {
+  jobId: string; organizationId: string; threadId: string; userId: string; messageId: string
+  coordinatorAgentId: string; targetAgentId: string; toolName: string; responseCardId: string | null
+}): Promise<boolean> => {
+  const job = await prisma.outcomeJob.findFirst({ where: { id: input.jobId, organizationId: input.organizationId,
+    originThreadId: input.threadId, requesterUserId: input.userId, status: 'working' } })
+  if (!job?.approvedSetupRevisionId || job.currentSetupRevisionId !== job.approvedSetupRevisionId) return false
+  const revision = await prisma.outcomeJobSetupRevision.findFirst({ where: {
+    outcomeJobId: job.id, id: job.approvedSetupRevisionId, approvedAt: { not: null }, approvedByUserId: input.userId,
+  } })
+  if (!revision || !await prisma.outcomeJobSpecialist.count({ where: {
+    outcomeJobId: job.id, setupRevisionId: revision.id, enabled: true,
+    coordinatorAgentId: input.coordinatorAgentId, specialistAgentId: input.targetAgentId,
+  } })) return false
+  const { scope } = OutcomeJobSetupProposalSchema.parse(revision.proposal)
+  if (scope.destination?.kind !== 'external' || scope.destination.ref !== 'clients_outbox'
+    || !scope.allowedActions.includes(input.toolName)) return false
+  try {
+    if (!revision.approvalCardId || input.responseCardId && input.responseCardId !== revision.approvalCardId) return false
+    const responseId = input.responseCardId ? input.messageId : (await prisma.agentCard.findUnique({
+      where: { id: revision.approvalCardId }, select: { responseMessageId: true },
+    }))?.responseMessageId
+    if (!responseId) return false
+    await verifySetupCardResponse(prisma, job, revision, responseId)
+    return true
+  } catch (error) {
+    if (error instanceof OutcomeJobError && error.code === 'OUTCOME_JOB_APPROVAL_PROOF_INVALID') return false
+    throw error
   }
 }
 
@@ -263,11 +297,11 @@ const applyApprovedOutcomeJobSetup = async (
       prisma.agent.findFirst({ where: { id: coordinatorAgentId, organizationId: job.organizationId,
         deletedAt: null } }),
       prisma.agent.findFirst({ where: { id: specialistAgentId, organizationId: job.organizationId,
-        deletedAt: null, AND: [buildVisibleAgentWhere(viewer)] } }),
+        deletedAt: null, AND: [viewer.agentWhere] } }),
     ])
     if (!coordinator || (coordinator.systemManaged && coordinator.id !== job.leadAgentId)
       || (!coordinator.systemManaged && !await prisma.agent.findFirst({
-        where: { id: coordinator.id, AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true },
+        where: { id: coordinator.id, AND: [viewer.agentWhere] }, select: { id: true },
       })) || (!coordinator.systemManaged && !await editor.canEdit(coordinator))) {
       throw new OutcomeJobError('OUTCOME_JOB_COORDINATOR_UNAVAILABLE', 'An approved coordinator is missing.', 409)
     }

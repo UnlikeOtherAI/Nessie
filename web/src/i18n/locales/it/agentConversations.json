@@ -311,6 +311,7 @@
     "title": "Da sapere",
     "items": [
       "La tua conversazione con l’Assistente personale, o con un agente integrato, è privata per te, e lì l’agente lavora con i tuoi permessi.",
+      "Quando un agente chiede aiuto a uno specialista, Nessie ricorda chi ha fatto la richiesta iniziale. Le tue autorizzazioni attuali in questo team determinano quali incarichi e risposte puoi leggere.",
       "Gli agenti rispondono con la lunghezza che userebbe un collega. Se chiedi più dettagli, li danno.",
       "Se non è possibile avviare una conversazione, il tuo messaggio resta nella casella e il motivo compare sopra di essa, così non si perde nulla di ciò che hai scritto.",
       "Dopo aver avuto una conversazione con un agente, la sua pagina iniziale mostra <strong>Inizia dall’ultima conversazione</strong> nell’angolo in basso. Con l’opzione attiva, scegliere l’agente nel menu apre la tua ultima conversazione invece della pagina iniziale. Scegli di nuovo l’agente dall’interno di quella conversazione per tornare alla pagina iniziale, dove puoi disattivarla.",

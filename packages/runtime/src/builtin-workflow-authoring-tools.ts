@@ -252,7 +252,9 @@ export const WORKFLOW_AUTHORING_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     return {
       id, label: command.title, category: 'workflows', summary: command.title,
       description: command.title + (legacy ? '. For a legacy sequential workflow use its original template or installation arguments.' : ''),
-      parameters, safe: !command.write, ...(command.write ? { projectOperator: true, requiresLiveRequester: true } : {}),
+      parameters, safe: !command.write,
+      // The handler rechecks the acting person and project operator grant on every write.
+      ...(command.write ? { personalAssistantOnly: true, projectOperator: true, requiresLiveRequester: true } : {}),
     }
   }),
 ]

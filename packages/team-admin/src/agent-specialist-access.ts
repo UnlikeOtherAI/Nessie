@@ -2,7 +2,7 @@ import { AgentSpecialistError } from './specialist-authority-errors.js'
 import { prepareSpecialistAuthorizer, consumeSpecialistAuthorizer, type SpecialistAuthorityDeps } from './saved-specialist-authority.js'
 import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import type { Agent, Prisma, PrismaClient } from '@prisma/client'
-import { agentInSelectedTeamWhere, buildAgentVisibilityWhere, buildVisibleAgentWhere } from '@nessie/db'
+import { buildVisibleAgentWhere } from '@nessie/db'
 import { resolveAgentEditAuthority, type LiveEntitlements } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, isAdminRole, type AuthorizedActionContext } from '@nessie/schemas'
 
@@ -38,9 +38,7 @@ export const resolveSpecialistViewer = async (
   const scope = { ...actor, teamId, uoaMembershipVerified: entitlements.kind === 'uoa' }
   const where: Prisma.AgentWhereInput = {
     organizationId: actor.organizationId, deletedAt: null, systemManaged: false, parentAgentId: null,
-    AND: isAdminRole(role)
-      ? [agentInSelectedTeamWhere(teamId, actor.userId), buildAgentVisibilityWhere(scope)]
-      : [buildVisibleAgentWhere(scope)],
+    AND: [buildVisibleAgentWhere(scope, isAdminRole(role))],
   }
   return {
     actor, entitlements, teamId, where, isOrganizationAdmin: isAdminRole(role),

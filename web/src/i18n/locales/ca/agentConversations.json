@@ -311,6 +311,7 @@
     "title": "Per saber-ho",
     "items": [
       "La teva conversa amb el teu Assistent personal, o amb un agent integrat, és privada per a tu, i allà l'agent treballa amb els teus permisos.",
+      "Quan un agent demana ajuda a un especialista, Nessie recorda qui va fer la petició original. Els permisos que tens ara en aquest equip determinen quines tasques i respostes pots llegir.",
       "Els agents responen amb la llargada que tindria un company. Si demanes més detall, el donen.",
       "Si no es pot iniciar una conversa, el teu missatge es queda al quadre i el motiu apareix a sobre, de manera que no es perd res del que has escrit.",
       "Quan ja tens una conversa amb un agent, la seva pàgina d’inici mostra <strong>Comença amb la conversa més recent</strong> a la cantonada inferior. Amb aquesta opció activada, en triar l’agent al menú s’obre la teva conversa més recent en lloc de la pàgina d’inici. Torna a triar l’agent des de dins de la conversa per tornar a la pàgina d’inici, on la pots desactivar.",

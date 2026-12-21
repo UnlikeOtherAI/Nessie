@@ -165,6 +165,7 @@
       "Edita las palabras si quieres, y luego envíalo, prográmalo o déjalo para la persona que responde en ese canal."
     ],
     "after": [
+      "El envío se detiene si Nessie ha registrado que un destinatario se ha dado de baja de todos los boletines del equipo o que su dirección es inválida de forma permanente.",
       "¿Las palabras están mal? <strong>Devolver al agente…</strong> con una nota. El agente la lee con <strong>Read The Outbox</strong> y devuelve una reescritura marcada como <strong>Reescrito</strong>.",
       "¿La evidencia es incorrecta, como una fila o una empresa equivocadas? Una reescritura cambia el asunto, el texto y el motivo. Para sustituir la evidencia, pulsa <strong>Omitir</strong> y pide al agente un reemplazo en una solicitud nueva. Pídele que mencione el mensaje antiguo en su motivo. La solicitud antigua ya contiene esa dirección y el borrador antiguo permanece en <strong>Omitidos</strong>.",
       "Cuando el cliente responda, abre su conversación en <strong>Clientes</strong> para <followUp>preparar tu seguimiento en la Bandeja de salida</followUp>."

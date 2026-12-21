@@ -165,6 +165,7 @@
       "Pakeiskite žodžius, jei norite, tada išsiųskite, suplanuokite ar palikite asmeniui, kuris atsako tame kanale."
     ],
     "after": [
+      "Siuntimas sustabdomas, jei „Nessie“ duomenimis gavėjas atsisakė visų komandos naujienlaiškių arba jo adresas nebegalioja visam laikui.",
       "Žodžiai netinka? <strong>Grąžinti agentui…</strong> su pastaba. Agentas ją perskaito su <strong>Read The Outbox</strong> ir grąžina perrašymą, pažymėtą <strong>Perrašyta</strong>.",
       "Įrodymai neteisingi, pavyzdžiui, pasirinkta ne ta eilutė ar įmonė? Perrašius pakeičiamas subjektas, tekstas ir priežastis. Norėdami pakeisti įrodymą, paspauskite <strong>Praleisti</strong> ir naujoje užklausoje paprašykite agento pakaitalo. Paprašykite jo priežastyje įvardyti seną žinutę. Senoje užklausoje tas adresas jau saugomas, o senas juodraštis lieka skiltyje <strong>Praleista</strong>.",
       "Kai klientas atsako, atidarykite jo pokalbį skiltyje <strong>Klientai</strong>, kad <followUp>paruoštumėte tolesnį atsakymą Gautuosiuose</followUp>."

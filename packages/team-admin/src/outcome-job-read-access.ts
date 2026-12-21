@@ -1,6 +1,5 @@
 import { specialistHumanEntitlements } from './specialist-human-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
 import { canUserReadRunDerivedRecord } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { OutcomeJobError, requireOutcomeJob } from './outcome-jobs.js'
@@ -14,14 +13,14 @@ export const requireReadableOutcomeJob = async (
   const { job, viewer } = result
   if (job.rootRunId && !await canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements, runId: job.rootRunId,
+    sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements, runId: job.rootRunId,
   })) throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
   const lead = await prisma.agent.findFirst({ where: {
     id: job.leadAgentId, organizationId: viewer.organizationId, deletedAt: null,
   } })
   if (!lead || !lead.systemManaged && !await prisma.agent.findFirst({ where: {
     id: lead.id, organizationId: viewer.organizationId,
-    AND: [buildVisibleAgentWhere(viewer)],
+    AND: [viewer.readableAgentWhere],
   }, select: { id: true } })) {
     throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
   }
@@ -40,7 +39,7 @@ export const canReadOutcomeSetup = async (
   const entitlements = await specialistHumanEntitlements(prisma, context)
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: context.tenant.organizationId, userId: context.actor.actorId,
-    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: entitlements, runId,
+    sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: entitlements, runId,
   })
   return await canReadRun(card.runId)
     && (!revision.proposedByRunId || await canReadRun(revision.proposedByRunId))

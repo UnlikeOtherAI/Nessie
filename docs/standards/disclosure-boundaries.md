@@ -206,8 +206,13 @@ Facts not restated there:
   summary/preview, or crash checkpoint records derived content. A run that has
   not replied yet is therefore still protected at every metadata read path.
 - Basis vocabulary is `user | channel | team | project | organization | agent`.
-  `agent:<id>` means exactly the people who pass the shared live agent-visibility
-  predicate. A destination implies agents bound to its channel; those ids are
+  `agent:<id>` uses current visibility in the selected team for discovery,
+  job reads, replies and assignments. Non-guest owners and admins may read
+  unbound shared agents. Private agents still require ownership. Check older
+  references to spawned helpers too, but exclude them from new assignments.
+  Resolve each turn, brief or checkpoint's named sources for its original
+  reader, including mailbox grants and project access outside memberships.
+  A destination implies agents bound to its channel. Those ids are
   loaded once into the run context so `runReplyIsRestricted` stays synchronous
   on every streamed delta. Tool-posted messages resolve the bindings of their
   own target channel instead.

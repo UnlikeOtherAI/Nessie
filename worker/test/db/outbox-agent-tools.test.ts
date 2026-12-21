@@ -52,8 +52,17 @@ const context = async (fixture: OutreachAgentFixture, input: { userId?: string |
 databaseTest('preparing adds one message per person, sends nothing and keeps every word as written', async () => {
   await withOutreachAgent(async (fixture) => {
     const run = await context(fixture, { userId: fixture.managerId })
-    const output = (await runClientsMessagePrepareTool(run, { messages: MESSAGES, request: 'Pubs within ten miles' }))
-      .outputPreview
+    const batch = { messages: MESSAGES, request: 'Pubs within ten miles', idempotencyKey: 'original' }
+    const firstBatch = await runClientsMessagePrepareTool(run, batch)
+    const output = firstBatch.outputPreview
+    assert.deepEqual(firstBatch.workReceipts?.map(r => r.targetKey),
+      JSON.parse(output.split('\n')[0]!).items.map((item: { id: string }) => 'outbox:' + item.id))
+    const receipt = await runClientsMessagePrepareTool({ ...run, toolCallId: randomUUID() }, batch)
+    const details = JSON.parse(receipt.outputPreview.split('\n')[0]!)
+    assert.equal(details.added, 0)
+    assert.equal(details.replayed, true)
+    assert.deepEqual(details.items, JSON.parse(output.split('\n')[0]!).items)
+    assert.deepEqual(receipt.workReceipts, [])
     assert.match(output, /4 messages wait in Clients › Outbox/u)
     assert.match(output, /Nothing was sent/u)
     const items = await fixture.prisma.outboxItem.findMany({ where: { organizationId: fixture.organizationId },
@@ -76,7 +85,7 @@ databaseTest('preparing adds one message per person, sends nothing and keeps eve
       .outputPreview).body, items[0]!.body)
 
     const replay = (await runClientsMessagePrepareTool({ ...run, toolCallId: randomUUID() },
-      { messages: MESSAGES.slice(0, 2),
+      { messages: MESSAGES.slice(0, 2), idempotencyKey: 'different-chunk',
       requestId: items[0]!.requestId! })).outputPreview
     assert.match(replay, /Nothing new was added/u, 'the same run adds to its own request, without repeats')
   })
@@ -123,10 +132,17 @@ databaseTest('a note sent back is read and rewritten by the agent that prepared 
     const card = JSON.parse(read.split('\n')[0]!).items.find((item: { id: string }) => item.id === first!.id)
     assert.equal(card.canChange, true)
     assert.equal(card.canSend, false)
-    const revised = (await runClientsMessageReviseTool({ ...run, toolCallId: randomUUID() }, { messages: [
+    const rewrite = { idempotencyKey: 'rev-1', messages: [
       { body: 'Dobrý den, pane Nováku, přijďte ochutnat naše pivo — bez závazků.', itemId: first!.id },
-    ] })).outputPreview
-    assert.match(revised, /back in To review/u)
+    ] }
+    const revised = await runClientsMessageReviseTool({ ...run, toolCallId: randomUUID() }, rewrite)
+    assert.match(revised.outputPreview, /back in To review/u)
+    assert.equal(revised.workReceipts?.[0]?.kind, 'changed')
+    const later = await context(fixture, { userId: fixture.managerId })
+    const replay = await runClientsMessageReviseTool(later, rewrite)
+    assert.deepEqual(JSON.parse(replay.outputPreview.split('\n')[0]!),
+      { revised: [], refused: [], replayed: [first!.id] })
+    assert.deepEqual(replay.workReceipts, [])
     const back = await fixture.prisma.outboxItem.findUniqueOrThrow({ where: { id: first!.id } })
     assert.equal(back.status, 'to_review')
     assert.ok(back.rewrittenAt)

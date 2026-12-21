@@ -1,7 +1,7 @@
 import { commsEndpointAudienceWhere } from '@nessie/runtime'
 import { humanMayDispatchReply } from '../comms-human-reply.js'
 import type { OutboxItem, Prisma } from '@prisma/client'
-import { newsletterSkippedEmails } from '../newsletter-suppression.js'
+import { outboxBlockedEmails } from './delivery-report.js'
 import { isPrivateOutboxBinding, PRIVATE_OUTBOX_PREFIX } from './private-email-senders.js'
 import { OutboxError } from './errors.js'
 import { latestOutboxReplyAnchor } from './reply-anchor.js'
@@ -112,21 +112,29 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
       : stream.customerAddress.toLowerCase() !== input.primary.toLowerCase())) throw changed()
   const anchor = await resolveOutboxFollowupAnchor(tx, { ...scope, channel: input.channel })
   if (anchor?.id !== binding.inReplyToMessageId) throw changed()
-  if (input.channel === 'email' && (await newsletterSkippedEmails(tx, { emails: input.recipients,
-    listId: null, teamId: input.teamId })).size) {
-    throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'An email recipient has unsubscribed or bounced')
-  }
+  if (input.channel === 'email') await checkOutboxEmailRecipients(tx, input.teamId, input.recipients)
   if (input.channel === 'sms' && await tx.smsOptOut.count({ where: { address: input.primary, optedOut: true,
     number: { allocations: { some: { endpointId: input.endpointId, endedAt: null } } } } })) {
     throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'This number opted out of text messages')
   }
 }
 
-export async function checkReviewedFollowup(tx: Prisma.TransactionClient, row: Binding & {
+export async function checkOutboxEmailRecipients(tx: Prisma.TransactionClient, teamId: string, emails: readonly string[]) {
+  if ((await outboxBlockedEmails(tx, teamId, emails)).size) {
+    throw new OutboxError('OUTBOX_SEND_FAILED', 'An email recipient has unsubscribed or bounced', { failure: 'address' })
+  }
+}
+
+export async function checkReviewedRecipients(tx: Prisma.TransactionClient, row: Binding & {
   teamId: string; organizationId: string; channel: string; recipientAddress: string
 }, userId: string, endpointId: string, recipients?: { to: string[]; cc: string[] }) {
   const binding = outboxReplyBinding(row)
-  if (binding) await checkOutboxReply(tx, { binding, endpointId, teamId: row.teamId, organizationId: row.organizationId,
+  const addresses = recipients ? [...recipients.to, ...recipients.cc] : [row.recipientAddress]
+  if (!binding) {
+    if (row.channel === 'email') await checkOutboxEmailRecipients(tx, row.teamId, addresses)
+    return
+  }
+  await checkOutboxReply(tx, { binding, endpointId, teamId: row.teamId, organizationId: row.organizationId,
     userId, channel: row.channel, primary: recipients?.to[0] ?? row.recipientAddress,
-    recipients: recipients ? [...recipients.to, ...recipients.cc] : [row.recipientAddress] })
+    recipients: addresses })
 }
