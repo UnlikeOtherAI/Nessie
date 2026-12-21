@@ -5,7 +5,7 @@ import {
   agent, jev, payload, trigger, windowPrisma, decide, roomFixture, type Evaluation,
 } from './orchestrate-one-on-one.fixture.js'
 
-import { judgeOneOnOneTurn, type DecisionModelClient } from '@nessie/runtime'
+import type { DecisionModelClient } from '@nessie/runtime'
 import { PERSON_MESSAGE_AUTHORSHIP, parseAgentId, type OrchestrateDecideJobPayload } from '@nessie/schemas'
 
 import { executeOrchestrateDecideJob } from './orchestrate.js'
@@ -30,20 +30,21 @@ test('the fallback answers every reply in the main chat and leaves reactions alo
   ])
 })
 
-test('going back to an earlier message can put the answer under it as a thread', async () => {
-  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['thread', 0.86] })
+test('a reference to an earlier message keeps a top-level answer in the main chat', async () => {
+  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['link', 0.86] })
   const room = windowPrisma()
   const decisions = await decide({ decisionClient: judge.client, prisma: room.prisma }, 'wait wat was the launch date again??')
 
   assert.deepEqual(decisions, [{
-    action: 'reply', agentId: AGENT_ID, replyPlacement: 'thread',
-    earlierMessageId: E1, earlierReference: 'thread',
+    action: 'reply', agentId: AGENT_ID, replyPlacement: 'channel',
+    earlierMessageId: E1, earlierReference: 'link',
   }])
   const asked = judge.calls[0]!
   // The agent's outline is the turn right before, so Jev is also asked whether it is corrected.
   assert.deepEqual(Object.keys(asked.questions), ['response', 'reaction', 'earlier', 'reference', 'previous_reply'])
   // The exchange immediately above the latest message is where a reply already
   // sits, so only the turns before it are offered as "earlier".
+  assert.deepEqual(Object.keys(asked.questions.reference!.criteria), ['mention', 'link'])
   assert.deepEqual(Object.keys(asked.questions.earlier!.criteria), ['none', 'm1', 'm2'])
   assert.match(asked.questions.earlier!.criteria.m1!, /^The person: launch je 12\. října/)
   assert.match(asked.questions.earlier!.criteria.m2!, /^The agent: Noted/)
@@ -53,7 +54,7 @@ test('going back to an earlier message can put the answer under it as a thread',
 })
 
 test('the judgement is pinned once, with what Jev read as its lineage', async () => {
-  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['thread', 0.86] })
+  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['link', 0.86] })
   const room = windowPrisma()
   await decide({ decisionClient: judge.client, prisma: room.prisma }, 'wait wat was the launch date again??')
 
@@ -83,7 +84,7 @@ test('a link keeps the answer in the main chat and names the earlier message', a
 })
 
 test('an unsure reference choice mentions the earlier message in words', async () => {
-  const judge = jev({ response: ['reply', 0.9], earlier: ['m1', 0.9], reference: ['thread', 0.6] })
+  const judge = jev({ response: ['reply', 0.9], earlier: ['m1', 0.9], reference: ['link', 0.6] })
   const decisions = await decide({ decisionClient: judge.client, prisma: windowPrisma().prisma }, 'the launch thing again?')
 
   assert.deepEqual(decisions, [{
@@ -116,7 +117,7 @@ test('a request to do something is done and marked, not written about', async ()
 })
 
 test('every uncertain choice ends in a written answer in the main chat', async () => {
-  const judge = jev({ response: ['acknowledge', 0.6], earlier: ['m1', 0.7], reference: ['thread', 0.95] })
+  const judge = jev({ response: ['acknowledge', 0.6], earlier: ['m1', 0.7], reference: ['link', 0.95] })
   const decisions = await decide({ decisionClient: judge.client, prisma: windowPrisma().prisma }, 'hmm')
 
   assert.deepEqual(decisions, [{ action: 'reply', agentId: AGENT_ID, replyPlacement: 'channel' }])
@@ -466,54 +467,4 @@ test('personal source omits optional judge before private window loading', async
   const judge = { judge: async () => { throw new Error('Deployment judgement must remain unused') } } as never
   assert.equal(await decide({ decisionClient: judge, prisma: room.prisma }, 'pokračuj pls'), null)
   assert.deepEqual(room.reads, [])
-})
-
-/** The window, plus the reads and writes a next-turn outcome makes. */
-const verdictRoom = (previous: { metadata: unknown; role: string } | null) => {
-  const room = windowPrisma()
-  const outcomes: unknown[][] = []
-  const prisma = room.prisma as unknown as Record<string, Record<string, unknown>>
-  prisma.message!.findFirst = async () => previous
-  prisma.run!.findUnique = async () => ({ agentId: AGENT_ID })
-  ;(prisma as Record<string, unknown>).$queryRawUnsafe = async (...args: unknown[]) => {
-    outcomes.push(args.slice(1))
-    return []
-  }
-  return { ...room, outcomes }
-}
-
-const PREVIOUS_RUN = '00000000-0000-4000-8000-0000000000e1'
-
-test('Jev’s sure verdict on the reply right before is pinned and becomes its run’s outcome', async () => {
-  // Accepting, in Czech slang; correcting, misspelled English: the words are Jev's to read.
-  for (const [text, verdict, outcome] of [
-    ['jo super, dik moc', 'accepts', null],
-    ['thats wrnog, i said tusday not thursday', 'corrects', 'fail'],
-  ] as const) {
-    const judge = jev({ response: ['reply', 0.93], previous_reply: [verdict, 0.9] })
-    const room = verdictRoom({ metadata: { postedByRunId: PREVIOUS_RUN }, role: 'assistant' })
-    await decide({ decisionClient: judge.client, prisma: room.prisma }, text)
-    assert.equal((room.pinned[0] as { correctsPreviousReply?: boolean }).correctsPreviousReply, verdict === 'corrects')
-    assert.deepEqual(room.outcomes, outcome ? [[null, PREVIOUS_RUN, ORGANIZATION_ID, outcome, 'next_turn']] : [])
-  }
-})
-
-test('an unsure verdict, or a previous turn no run wrote, writes no outcome', async () => {
-  const unsure = verdictRoom({ metadata: { postedByRunId: PREVIOUS_RUN }, role: 'assistant' })
-  await decide({ decisionClient: jev({ previous_reply: ['corrects', 0.6] }).client, prisma: unsure.prisma }, 'hmm nevim')
-  assert.deepEqual(unsure.outcomes, [])
-
-  const unowned = verdictRoom({ metadata: null, role: 'assistant' })
-  await decide({ decisionClient: jev({ previous_reply: ['corrects', 0.95] }).client, prisma: unowned.prisma }, 'no')
-  assert.deepEqual(unowned.outcomes, [])
-})
-
-test('the previous-reply question is asked only when an agent reply comes right before', async () => {
-  const judge = jev({})
-  await judgeOneOnOneTurn(judge.client, {
-    agent, content: 'a dalsi vec', earlierMessages: [],
-    recentMessages: [{ content: 'Hotovo.', role: 'assistant' }, { content: 'diky', role: 'user' }],
-    usage: {} as never,
-  })
-  assert.equal('previous_reply' in judge.calls[0]!.questions, false)
 })

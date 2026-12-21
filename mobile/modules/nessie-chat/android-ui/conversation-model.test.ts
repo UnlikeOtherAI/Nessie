@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { canComposeMessage, mergeTranscript, messageCommands, messageReactions, messageRoot, refreshesNativeTranscript,
-  transcriptPath } from './conversation-model'
+  startChatRun, transcriptEntries, transcriptPath } from './conversation-model'
 
 test('native realtime refreshes on reconnect or matching message events without read-event feedback', () => {
   const message = { data: { channelId: 'channel', threadId: 'thread' } }
@@ -50,4 +50,18 @@ test('reaction chips count every author and select only the viewer’s own react
     { emoji: '👍', count: 2, isMine: true },
     { emoji: '❤️', count: 1, isMine: false },
   ])
+})
+
+test('steers follow the live reply and a distinct reply thread keeps its own activity', () => {
+  const run = { agentId: 'a', id: 'r', requester: 'me', root: '', text: 'Working', replyStartedAt: '02' }
+  const thread = { ...run, id: 'side', root: 'earlier' }
+  const runs = startChatRun([thread, { ...run, id: 'old' }], run)
+  assert.deepEqual(runs, [thread, run])
+  const rows = [{ id: 'ask', createdAt: '01' }, { id: 'steer', createdAt: '03' }]
+  const { entries } = transcriptEntries(rows, [run])
+  assert.deepEqual(entries.map(item => 'run' in item ? item.run.id : item.row.id), ['ask', 'r', 'steer'])
+  const reply = { id: 'final', role: 'assistant', createdAt: '04', metadata: { postedByRunId: 'r', replyStartedAt: '02' } }
+  const done = transcriptEntries([...rows, reply], [run])
+  assert.equal(done.pending.length, 0)
+  assert.deepEqual(done.entries.map(item => item.at), ['01', '02', '03'])
 })

@@ -443,6 +443,8 @@ export type RunContext = {
    * (`loadConversation`'s `exchangeRootMessageId`).
    */
   replyRootMessageId?: string
+  /** First visible text in this execution, shared by live and saved replies. */
+  replyStartedAt?: string
   /**
    * The words of the message the run was asked in, as its transcript holds
    * them (`trigger-words.ts`): set by run setup from the turn it read, sealed

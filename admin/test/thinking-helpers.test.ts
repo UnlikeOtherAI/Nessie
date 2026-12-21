@@ -9,6 +9,7 @@ import {
   mergeThinkingEntries,
   reconcileThreadThinking,
   selectPendingForRoot,
+  startPendingRun,
   toThinkingBlocks,
   toThinkingLines,
   type PendingStreamMessage,
@@ -346,4 +347,19 @@ test('platform status replaces stale live reasoning while the full log preserves
     entries: entries.slice(0, 2).map((entry) => ({ ...entry, id: entry.id!, createdAt: '2026-09-27T00:00:00Z' })),
   }])
   assert.deepEqual(toThinkingLines(restored[0]!.thinking).map((line) => line.text), ['checking_completion'])
+})
+
+test('a replacement start retires a stale bubble only for the same requester and exchange', () => {
+  const active = pending({ steeringRequesterUserId: 'me' })
+  const next = { ...active, runId: 'next' }
+  const independent = [
+    { ...active, runId: 'older', rootMessageId: 'early' },
+    { ...active, runId: 'another', agentId: 'agent-2' },
+    { ...active, runId: 'other', steeringRequesterUserId: 'someone-else' },
+    { ...active, runId: 'automatic', steeringRequesterUserId: null },
+  ]
+  assert.deepEqual(startPendingRun([active, ...independent], next), [...independent, next])
+  const stale = bootstrapRun({ steeringRequesterUserId: 'me' })
+  assert.deepEqual(reconcileThreadThinking([next], [stale], new Set(['next'])), [next])
+  assert.deepEqual(reconcileThreadThinking([], [stale, { ...stale, runId: 'next' }]).map(r => r.runId), ['next'])
 })

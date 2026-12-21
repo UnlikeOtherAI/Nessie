@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Follow up while an agent is answering",
+  "changes": [
+    "In a one-to-one conversation, follow-up messages guide the work already in progress. The answer stays above your new messages with one thinking bubble.",
+    "Reply in a thread to discuss an older message separately. The agent takes the original message into account in the same conversation."
+  ]
+}

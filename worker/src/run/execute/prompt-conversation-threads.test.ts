@@ -59,14 +59,14 @@ test('a withheld turn keeps its placeholder and no label; a visible reply under 
   assert.equal(reply?.content, 'Thanks, got it.')
 })
 
-test('a reply whose root left the window still names that root', async () => {
+test('a reply brings its older root back into the main conversation once', async () => {
   const turns = [
     windowTurn({ at: 0, content: 'Here are the receipts.', id: ROOT_ID }),
     ...mainChatTurns(44, 1),
     windowTurn({ at: 45, content: 'Sorted.', id: REPLY_ID, rootMessageId: ROOT_ID }),
   ]
   const window = await load(fakeWindowPrisma(turns).prisma)
-  assert.ok(!window.some((turn) => turn.id === ROOT_ID), 'the root has scrolled out of the room window')
+  assert.deepEqual(window.filter(turn => turn.id === ROOT_ID).map(turn => turn.content), ['Here are the receipts.'])
   assert.equal(window.at(-1)?.threadLabel, '[in #a3f9c1 Mon 2026-10-12 09:00]')
 })
 

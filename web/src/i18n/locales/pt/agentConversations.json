@@ -177,7 +177,7 @@
     "title": "Mude de rumo enquanto trabalha",
     "steps": [
       "Escreva na conversa enquanto o agente ainda estiver a trabalhar. A caixa de mensagem diz <strong>ele lê isto no próximo passo</strong>.",
-      "Envie. O agente recebe a sua mensagem antes do passo seguinte e ajusta-se, sem recomeçar.",
+      "Envie. O agente recebe a sua mensagem antes do passo seguinte e ajusta-se, sem recomeçar. A resposta fica no mesmo lugar e as novas mensagens aparecem abaixo dela. Se responder a uma mensagem anterior numa conversa em cadeia, o agente também terá essa mensagem em conta.",
       "Para dizer algo apenas ao agente, escreva no processo de pensamento. Essa mensagem fica <strong>guardada no processo de pensamento</strong> em vez de ser publicada na conversa, e pode ver onde o agente a leu."
     ],
     "notes": [

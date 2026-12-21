@@ -177,7 +177,7 @@
     "title": "Muuda suunda töö ajal",
     "steps": [
       "Kirjuta vestlusesse, kui agent veel töötab. Sõnumikastis on märge <strong>ta loeb seda järgmisel sammul</strong>.",
-      "Saada see. Agent võtab sinu sõnumi enne järgmist sammu vastu ja kohandub, alustamata otsast.",
+      "Saada see. Agent võtab sinu sõnumi enne järgmist sammu vastu ja kohandub, alustamata otsast. Vastus jääb paigale ja sinu uued sõnumid ilmuvad selle alla. Kui vastad lõimes varasemale sõnumile, arvestab agent ka selle sõnumiga.",
       "Kui tahad öelda midagi ainult agendile, kirjuta selle asemel tema mõtteprotsessi. Sõnum <strong>jääb tema mõtteprotsessi</strong>, mitte ei postitata vestlusse, ja näed, kus agent selle luges."
     ],
     "notes": [

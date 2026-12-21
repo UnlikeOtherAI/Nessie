@@ -40,6 +40,8 @@ export const resolveLoopCompletion = async (input: {
   result: InferenceResult
   reviewCompletion?: AgenticLoopInput['reviewCompletion']
   safeOutputText: string
+  steeringWaiting?: () => Promise<boolean>
+  appendArrivals?: () => Promise<boolean>
 }): Promise<CompletionOutcome> => {
   const { messages, outputFinalization, result, safeOutputText } = input
   const appendAnswer = (): void => {
@@ -113,6 +115,16 @@ export const resolveLoopCompletion = async (input: {
       }
       break
     }
+  }
+  // A person can write during the final inference or its review. Keep the draft
+  // in the transcript and continue only if the steer actually committed. A
+  // failed claim must not keep asking the provider the same question forever.
+  if (input.appendArrivals && await input.steeringWaiting?.().catch(() => false)) {
+    if (await input.cancelled()) return { kind: 'cancelled' }
+    const draft = messages.length
+    appendAnswer()
+    if (await input.appendArrivals()) return { kind: 'continue' }
+    messages.splice(draft, 1)
   }
   return { kind: 'finish', text: safeOutputText }
 }

@@ -30,6 +30,7 @@ if (!fixture) throw new Error(`No steering fixture case "${caseName}".`)
 
 const session = {
   me: {
+    auth: { providerType: 'local' },
     context: { organizationId: '70000000-0000-4000-8000-000000000020', teamId: '70000000-0000-4000-8000-000000000024' },
     session: { sessionId: '70000000-0000-4000-8000-000000000021' },
     user: { displayName: 'Ondřej Rafaj', email: 'ondrej@example.test', id: ME, preferences: {}, roleIds: ['member'] },

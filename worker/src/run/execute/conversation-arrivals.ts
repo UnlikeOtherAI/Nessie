@@ -2,6 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import type { ProviderMessage } from '@nessie/runtime'
 import { readPostedByRunId } from '@nessie/schemas'
 
+import { withReplyRoots } from './conversation-rows.js'
 import { redactMessageContent } from '../message-redaction.js'
 import { arrivedAfter, watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
 import { toProviderConversationMessage } from './prompt.js'
@@ -70,7 +71,12 @@ export const readArrivedRows = async (
     orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
     select: CONVERSATION_TURN_SELECT,
   })
-  return { rows: rows.filter((row) => !isOwnPost(reader, row)), watermark: watermarkAfter(watermark, rows) }
+  const incoming = rows.filter(row => !isOwnPost(reader, row))
+  const joined = await withReplyRoots(prisma, reader, incoming, watermark?.roots)
+  return {
+    rows: joined.filter(row => !isOwnPost(reader, row)),
+    watermark: watermarkAfter(watermark, [...rows, ...joined]),
+  }
 }
 
 /** The arrived messages as the run reads them: admitted, labelled, redacted, in order. */

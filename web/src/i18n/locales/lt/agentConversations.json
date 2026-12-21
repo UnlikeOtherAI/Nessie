@@ -177,7 +177,7 @@
     "title": "Keiskite kryptį, kol jis dirba",
     "steps": [
       "Rašykite pokalbyje, kol agentas dar dirba. Žinutės lauke parašyta <strong>jis tai perskaitys kitame žingsnyje</strong>.",
-      "Išsiųskite. Agentas pagauna jūsų žinutę prieš kitą žingsnį ir prisitaiko, nepradėdamas iš naujo.",
+      "Išsiųskite. Agentas pagauna jūsų žinutę prieš kitą žingsnį ir prisitaiko, nepradėdamas iš naujo. Atsakymas lieka savo vietoje, o nauji pranešimai rodomi po juo. Jei gijoje atsakote į ankstesnį pranešimą, agentas atsižvelgia ir į jį.",
       "Jei norite pasakyti kažką vien agentui, rašykite jo minčių procese. Ta žinutė <strong>išlieka minčių procese</strong>, o ne skelbiama pokalbyje, ir matote, kur agentas ją perskaitė."
     ],
     "notes": [

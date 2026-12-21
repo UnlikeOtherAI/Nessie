@@ -13,8 +13,8 @@ extension ChatConversation {
   }
 
   private var transcript: some View {
-    let items = ChatTranscript.items(displayRows, unreadAnchor: unreadAnchor, visible: isVisible)
     let runs = liveRuns
+    let items = ChatTranscript.items(displayRows, unreadAnchor: unreadAnchor, visible: isVisible, runs: runs)
     let isEmpty = items.isEmpty && runs.isEmpty && live.documents.isEmpty
     return transcriptStack {
       if let error {
@@ -49,13 +49,12 @@ extension ChatConversation {
         case .unread: NessieTranscriptDivider(L("New messages"), mark: .unread)
         case .tombstone: ChatTombstone()
         case .message(let m): transcriptRow(m)
+        case .stream(let run):
+          ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: scopedMentions)
         }
       }
       ChatPendingSendRow(api: api, channel: channel.id, thread: thread, root: root, transcript: rows)
       ForEach(runs) { run in
-        if !run.text.isEmpty {
-          ChatStreamingRow(api: api, run: run, identity: runIdentity(run), mentions: scopedMentions)
-        }
         ChatThinkingBubble(
           api: api, run: run, identity: runIdentity(run), open: {
             thought = NamedSheet(id: run.id)

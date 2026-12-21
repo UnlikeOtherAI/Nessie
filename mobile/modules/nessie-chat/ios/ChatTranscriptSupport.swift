@@ -26,12 +26,14 @@ enum ChatTranscriptItem: Identifiable {
   case unread
   case message(ChatValue)
   case tombstone(ChatValue)
+  case stream(ChatLiveRun)
 
   var id: String {
     switch self {
     case .day(let id, _): id
     case .unread: "unread"
     case .message(let message): message.id
+    case .stream(let run): "stream:" + run.id
     case .tombstone(let message): "deleted:" + message.id
     }
   }
@@ -69,15 +71,21 @@ enum ChatTranscript {
   }
 
   static func items(
-    _ rows: [ChatValue], unreadAnchor: String?, visible: (ChatValue) -> Bool, calendar: Calendar = .current
+    _ rows: [ChatValue], unreadAnchor: String?, visible: (ChatValue) -> Bool,
+    runs: [ChatLiveRun] = [], calendar: Calendar = .current
   ) -> [ChatTranscriptItem] {
-    let shown = rows.filter(visible)
+    let shown = rows.filter(visible).sorted { $0.transcriptTime < $1.transcriptTime }
+    var replies = runs.filter { !$0.text.isEmpty }.sorted { $0.replyStartedAt > $1.replyStartedAt }
     let lastLive = shown.lastIndex { !$0.isDeleted }
     var items: [ChatTranscriptItem] = []
     var day: Date?
     for (index, message) in shown.enumerated() {
       if message.isDeleted && (lastLive.map { index > $0 } ?? true) { continue }
-      if let date = chatDate(message["createdAt"].text) {
+      while let run = replies.last, !run.replyStartedAt.isEmpty, run.replyStartedAt < message.transcriptTime {
+        items.append(.stream(run))
+        replies.removeLast()
+      }
+      if let date = chatDate(message.transcriptTime) {
         let start = calendar.startOfDay(for: date)
         if start != day {
           day = start
@@ -88,6 +96,7 @@ enum ChatTranscript {
       if message.id == unreadAnchor { items.append(.unread) }
       items.append(message.isDeleted ? .tombstone(message) : .message(message))
     }
+    items.append(contentsOf: replies.reversed().map(ChatTranscriptItem.stream))
     return items
   }
 

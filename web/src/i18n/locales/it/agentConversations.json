@@ -177,7 +177,7 @@
     "title": "Cambiare rotta mentre lavora",
     "steps": [
       "Scrivi nella conversazione mentre l’agente sta ancora lavorando. La casella del messaggio dice <strong>lo legge al prossimo passaggio</strong>.",
-      "Invialo. L’agente raccoglie il tuo messaggio prima del passaggio successivo e si adegua, senza ricominciare da capo.",
+      "Invialo. L’agente raccoglie il tuo messaggio prima del passaggio successivo e si adegua, senza ricominciare da capo. La risposta rimane al suo posto e i tuoi nuovi messaggi appaiono sotto. Se rispondi in un thread a un messaggio precedente, l’agente tiene conto anche di quel messaggio.",
       "Per dire qualcosa solo all’agente, scrivi invece nel suo processo di ragionamento. Quel messaggio viene <strong>conservato nel suo processo di ragionamento</strong> anziché pubblicato nella conversazione, e puoi vedere dove l’agente lo ha letto."
     ],
     "notes": [
