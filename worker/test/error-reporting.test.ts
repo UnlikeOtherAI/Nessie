@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { fixtureAtRestKeyRing } from '../src/run/at-rest-key-ring.fixture.js'
 import { localFixtureAdmission } from '../src/run/local-human-authority.fixture.js'
 import { createContextAdmissionFixture } from '../src/run/execute/context-admission.fixture.js'
 import assert from 'node:assert/strict'
@@ -74,7 +75,7 @@ test('corrupt and unserializable checkpoints are reported, while ordinary fencin
   assert.equal(await loadCrashCheckpoint(prisma, 'run'), null)
   const writer = createCrashCheckpointWriter(prisma, {
     agentId: 'agent', organizationId: 'org', rootMessageId: null, runId: 'run', taskId: 'task', threadId: 'thread',
-  }, 'token')
+  }, 'token', fixtureAtRestKeyRing)
   const checkpoint = { messages: [], iterations: 3 } as unknown as Parameters<typeof writer.write>[0]
   assert.equal(await writer.write(checkpoint), false)
   const circular = { circular: {} }

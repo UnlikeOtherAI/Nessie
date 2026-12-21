@@ -157,6 +157,11 @@ const createTriggerHarness = (
     // them: detail, reason, status.
     $queryRaw: async (query: { strings?: string[]; values?: unknown[] } | TemplateStringsArray, ...parameters: unknown[]) => {
       if ('raw' in query) {
+        if (query.join('').includes('FROM agent_triggers')) {
+          assert.match(query.join(''), /SELECT id FROM agent_triggers WHERE id = ::uuid FOR NO KEY UPDATE/)
+          assert.deepEqual(parameters, [TRIGGER_ID])
+          return [{ id: TRIGGER_ID }]
+        }
         assert.match(query.join(''), /SELECT id FROM agents WHERE id = ::uuid AND deleted_at IS NULL FOR SHARE/)
         assert.deepEqual(parameters, [PA_AGENT_ID])
         return [{ id: PA_AGENT_ID }]
