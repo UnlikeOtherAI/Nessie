@@ -172,7 +172,7 @@ type InferenceInput = {
 export const createMemoryCandidateExtractor = (
   deps: ExtractionDeps, input: InferenceInput,
 ): ConsolidationCandidateExtractor => async extraction => {
-  const parsed = await memoryInference(deps, input, extractionMessages(extraction))
+  const parsed = await memoryInference(deps, input, () => extractionMessages(extraction))
   const validated = MemoryConsolidationExtractionSchema.safeParse(parsed)
   if (!validated.success) {
     input.observe?.({ stage: 'extraction', code: 'invalid_schema' })
@@ -185,14 +185,14 @@ export const createMemoryCandidateExtractor = (
 
 /** The source agent's private consolidation context, metered on the original launch. */
 export const createPracticeInference = (deps: ExtractionDeps, input: InferenceInput, agentId: string) =>
-  async (instruction: string, data: unknown) => memoryInference(deps, input, [
+  async (instruction: string, data: unknown) => memoryInference(deps, input, () => [
     { role: 'system', content: instruction }, { role: 'user', content: JSON.stringify(data) },
   ], parseAgentId(agentId))
 
 const memoryInference = async (
   deps: ExtractionDeps,
   input: InferenceInput,
-  baseMessages: ReturnType<typeof extractionMessages>,
+  buildMessages: () => ReturnType<typeof extractionMessages>,
   agentId = input.origin.agentId,
 ): Promise<unknown> => {
   input.observe?.({ stage: 'extraction', code: 'checking_source' })
@@ -232,7 +232,7 @@ const memoryInference = async (
       provider: target.provider,
       routingProfileId: null,
     },
-    baseMessages,
+    baseMessages: buildMessages(),
     modelConfig,
     organizationId: input.origin.organizationId,
     reasoningEffort: reasoningEffortForAgentEffort(target.effort),

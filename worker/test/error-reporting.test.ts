@@ -1,3 +1,6 @@
+import { randomUUID } from 'node:crypto'
+import { localFixtureAdmission } from '../src/run/local-human-authority.fixture.js'
+import { createContextAdmissionFixture } from '../src/run/execute/context-admission.fixture.js'
 import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
@@ -87,16 +90,26 @@ test('mailbox authorization retries infrastructure errors and settles typed refu
   const findFirst = t.mock.fn(async () => null)
   findFirst.mock.mockImplementationOnce(async () => { throw lookupFailure }, 0)
   const updateMany = t.mock.fn(async () => ({ count: 1 }))
+  const ids = { runId: randomUUID(), userId: randomUUID(), organizationId: randomUUID(), channelId: randomUUID(),
+    teamId: randomUUID(), agentId: randomUUID(), projectId: randomUUID() }
   const prisma = {
-    $queryRaw: async () => [{ id: 'mailbox', attempts: 1, taskSetId: 'task-set' }],
+    ...createContextAdmissionFixture(ids),
+    $queryRaw: async () => [{ id: 'mailbox', attempts: 1, taskSetId: randomUUID(), actorId: ids.userId,
+      actorType: 'user', organizationId: ids.organizationId, toAgentId: ids.agentId, threadId: randomUUID(),
+      channelId: ids.channelId }],
+    thread: { findUnique: async () => ({ channelId: ids.channelId, channel: {
+      organizationId: ids.organizationId, teamId: ids.teamId, projectId: ids.projectId,
+    } }) },
+    agentBinding: { findFirst: async () => ({ id: randomUUID() }) },
     taskSet: { findFirst },
     agentMailboxMessage: { updateMany },
   } as unknown as Parameters<typeof dispatchNextMailboxMessage>[0]
   const realtime = {} as Parameters<typeof dispatchNextMailboxMessage>[1]
 
-  await assert.rejects(dispatchNextMailboxMessage(prisma, realtime), lookupFailure)
+  await assert.rejects(dispatchNextMailboxMessage(prisma, realtime, localFixtureAdmission(prisma)), lookupFailure)
   assert.equal(updateMany.mock.callCount(), 0)
-  assert.equal(await dispatchNextMailboxMessage(prisma, realtime), true)
+  assert.equal(await dispatchNextMailboxMessage(prisma, realtime, localFixtureAdmission(prisma)), true)
+  assert.equal(findFirst.mock.callCount(), 2)
   assert.equal(updateMany.mock.callCount(), 1)
   assert.deepEqual(events.map((event) => event.tags?.fault_code), ['mailbox_dispatch_failed'])
 })

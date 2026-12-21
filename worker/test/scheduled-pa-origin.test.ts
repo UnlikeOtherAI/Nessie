@@ -155,7 +155,12 @@ const createTriggerHarness = (
     // clause decides whether this failure is new — so it cannot go through the
     // Prisma model API. Capture its bound values in the order the SQL binds
     // them: detail, reason, status.
-    $queryRaw: async (query: { strings?: string[]; values?: unknown[] }) => {
+    $queryRaw: async (query: { strings?: string[]; values?: unknown[] } | TemplateStringsArray, ...parameters: unknown[]) => {
+      if ('raw' in query) {
+        assert.match(query.join(''), /SELECT id FROM agents WHERE id = ::uuid AND deleted_at IS NULL FOR SHARE/)
+        assert.deepEqual(parameters, [PA_AGENT_ID])
+        return [{ id: PA_AGENT_ID }]
+      }
       const sql = query.strings?.join('') ?? ''
       const values = query.values ?? []
       if (sql.includes('AS "taskSetParentCurrent"')) {

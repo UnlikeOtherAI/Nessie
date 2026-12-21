@@ -73,6 +73,7 @@ test('a terminal match leaves later matches eligible and an unkeyed queue job ke
   const acceptedAt = '2026-12-03T10:30:00.000Z'
   const failures: Array<{ id: string; triggerId: string; dedupeKey: string; status: string }> = []
   const workflowReads: string[] = []
+  const healthWrites: unknown[] = []
   let where: unknown
   const prisma = {
     agentTrigger: { findMany: async (args: { where: unknown }) => {
@@ -104,7 +105,19 @@ test('a terminal match leaves later matches eligible and an unkeyed queue job ke
         return receipt
       },
     },
-    $transaction: async () => null,
+    $transaction: async (run: (tx: unknown) => Promise<void>) => run({
+      agentTriggerDelivery: prisma.agentTriggerDelivery,
+      $queryRaw: async (query: TemplateStringsArray | { values: unknown[]; sql: string }, id?: string) => {
+        if ('sql' in query) {
+          assert.match(query.sql, /UPDATE "agent_triggers"/)
+          healthWrites.push(query.values.includes(brokenId))
+          return []
+        }
+        assert.match(query.join('?'), /FOR NO KEY UPDATE/)
+        assert.equal(id, brokenId)
+        return [{ id }]
+      },
+    }),
   } as unknown as PrismaClient
   const input = TriggerEventDispatchJobPayloadSchema.parse({
     acceptedAt, actorContext: {
@@ -117,6 +130,7 @@ test('a terminal match leaves later matches eligible and an unkeyed queue job ke
   await dispatchEventTriggers(prisma, input, {}, undefined, jobId)
 
   assert.equal(failures.length, 1)
+  assert.deepEqual(healthWrites, [true])
   assert.equal(failures[0]?.status, 'failed')
   assert.equal(failures[0]?.dedupeKey, `event-job:${brokenId}:${jobId}`)
   assert.deepEqual(workflowReads, Array(2).fill(`event-job:${workflowId}:${jobId}`))

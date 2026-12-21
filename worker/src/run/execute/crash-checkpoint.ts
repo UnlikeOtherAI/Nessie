@@ -2,7 +2,7 @@ import { captureWorkerFault } from '../../instrument.js'
 import { Prisma, type PrismaClient } from '@prisma/client'
 
 import type { LoopResumeState } from '../loop-resume.js'
-import type { EncryptionKeyRingInput } from '@nessie/runtime'
+import { CheckpointSerializationError, type EncryptionKeyRingInput } from '@nessie/runtime'
 import { checkpointPurpose, decodeCrashState, encodeCrashState } from './crash-state-codec.js'
 
 // The third kind of checkpoint (horizontal scaling, phase 3.1).
@@ -115,14 +115,15 @@ export const loadCrashCheckpoint = async (
     where: { runId },
   })
   const raw = await decodeCrashState(row?.crashState, row?.crashStateArchive, checkpointPurpose(runId), ring)
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  if (raw == null) return null
   // A shape check rather than a schema: the only writer is the loop in this
   // same deploy, so the one thing worth guarding against is a row written by an
   // older shape. A transcript that is not an array cannot be resumed from, and
   // starting from the prompt is the correct — and already-implemented —
   // fallback for having no checkpoint at all.
   const state = raw as unknown as LoopResumeState
-  if (!Array.isArray(state.messages) || !Number.isSafeInteger(state.iterations) || state.iterations < 0) {
+  if (typeof raw !== 'object' || Array.isArray(raw) || !Array.isArray(state.messages)
+    || !Number.isSafeInteger(state.iterations) || state.iterations < 0) {
     captureWorkerFault(new Error('Saved checkpoint is unreadable'), 'checkpoint', 'corrupt_state')
     console.warn(`[worker] run ${runId} has an unreadable crash checkpoint; ignoring it`)
     return null
@@ -277,6 +278,10 @@ export const createCrashCheckpointWriter = (
         )) {
           // The run or its task is gone (cascade delete mid-run). Nothing to
           // resume, and nothing worth a stack trace.
+          return false
+        }
+        if (error instanceof CheckpointSerializationError) {
+          captureWorkerFault(error, 'checkpoint', 'serialization_failed')
           return false
         }
         captureWorkerFault(error, 'checkpoint', 'checkpoint_write_failed')

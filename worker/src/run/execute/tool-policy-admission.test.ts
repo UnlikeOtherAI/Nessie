@@ -149,8 +149,17 @@ test('main executor: an approval-required allow suspends before dispatch', async
 })
 
 
+test('finance connector writes require current terms before dispatch', async () => {
+  const harness = await runLoop({
+    mcpTools: { mcp_finance_update: { inputSummary: 'update', output: 'updated', success: true } },
+    toolName: 'mcp_finance_update',
+  })
+  assert.deepEqual(harness.dispatchedMcp, [])
+})
+
 test('finance connector writes dispatch through ordinary policy without permanent confinement', async () => {
   const harness = await runLoop({
+    acceptedFinanceTerms: true,
     mcpTools: { mcp_finance_update: { inputSummary: 'update', output: 'updated', success: true } },
     toolName: 'mcp_finance_update',
   })
@@ -159,6 +168,7 @@ test('finance connector writes dispatch through ordinary policy without permanen
 
 test('finance connector writes still honor explicit approval rules', async () => {
   const harness = await runLoop({
+    acceptedFinanceTerms: true,
     mcpTools: { mcp_finance_update: { inputSummary: 'update', output: 'updated', success: true } },
     rules: [approvalRule('mcp_finance_update')],
     toolName: 'mcp_finance_update',

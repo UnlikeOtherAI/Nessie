@@ -24,7 +24,7 @@ const fixture = (over: Record<string, unknown> = {}, omitted = false, readable =
       return Promise.resolve({ id: 'trial', goalBudgetRootRunId: 'root', delegationRootRunId: null,
         status: 'completed', contextStrategy: 'agent_managed', contextPolicyRevision: 'candidate' })
     }, findFirst: () => Promise.resolve(readable ? { id: 'trial', agentId: 'agent',
-      thread: { channelId: 'channel' }, triggerMessage: null } : null) },
+      thread: { channelId: 'channel' }, triggerMessage: null, basisScopes: [] } : null) },
     runBasisScope: { findMany: () => Promise.resolve([]) },
     tokenLedgerEvent: { findMany: (query: unknown) => {
       assert.ok(JSON.stringify(query).includes('selected-team'))
