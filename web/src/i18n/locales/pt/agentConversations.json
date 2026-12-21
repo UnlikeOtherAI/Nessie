@@ -21,7 +21,8 @@
       "Na página de um agente, <strong>Abrir conversa</strong>.",
       "Num canal, escreva <strong>@</strong> e o nome do agente.",
       "Para ligar a um agente, abra a conversa com ele na equipa selecionada e use o botão de chamada. Para guardar a transcrição, precisa de permissão para publicar nessa conversa.",
-      "Os seus favoritos mostram as pessoas, os agentes e as salas a que tem acesso na equipa selecionada."
+      "Os seus favoritos mostram as pessoas, os agentes e as salas a que tem acesso na equipa selecionada.",
+      "Na lista de canais, abra o menu junto ao nome do projeto para aceder às definições do projeto."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Se é a pessoa que deve aprovar mas não consegue ver essa conversa, o cartão chega também à sua conversa com o Assistente Pessoal.",
       "Para email do seu próprio Gmail, <strong>Aprovar e não perguntar novamente</strong> ou <strong>Parar de perguntar antes de enviar email</strong> (<strong>por hoje</strong>, <strong>durante 30 dias</strong> ou <strong>até eu desativar</strong>) guarda uma regra. Pode revogá-la em <strong>Contas ligadas</strong>. Nunca se aplica a um agendamento ou a uma automatização.",
       "Não existe uma lista separada de aprovações. Estão sempre na conversa de onde vieram.",
-      "Responda a um cartão de aprovação ou de permissão com os controlos do próprio cartão, no iPhone como na web. Se um cartão lhe pedir para iniciar sessão num fornecedor, faça-o a partir do cartão."
+      "Responda a um cartão de aprovação ou de permissão com os controlos do próprio cartão, no iPhone como na web. Se um cartão lhe pedir para iniciar sessão num fornecedor, faça-o a partir do cartão.",
+      "Pode abrir a página ou a lista de tarefas no cartão de publicação mesmo depois de decidir."
     ],
     "figureAlt": "Um cartão do Designer de Agentes a propor um agente de vendas, com Aceitar, Editar e Recusar",
     "figureCaption": "Um cartão é a pergunta e a resposta no mesmo lugar."

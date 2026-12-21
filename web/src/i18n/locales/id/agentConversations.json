@@ -21,7 +21,8 @@
       "Di halaman agen, <strong>Buka percakapan</strong>.",
       "Di sebuah saluran, ketik <strong>@</strong> lalu nama agen.",
       "Untuk menelepon agen, buka percakapan dengannya di tim yang dipilih, lalu tekan tombol panggilan. Untuk menyimpan transkrip, Anda memerlukan izin untuk mengirim pesan dalam percakapan tersebut.",
-      "Daftar favorit menampilkan orang, agen, dan ruang yang dapat Anda akses di tim yang dipilih."
+      "Daftar favorit menampilkan orang, agen, dan ruang yang dapat Anda akses di tim yang dipilih.",
+      "Di daftar saluran, buka menu di samping nama proyek untuk mengakses pengaturan proyek."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Jika Anda adalah orang yang harus menyetujui tetapi tidak dapat melihat percakapan tersebut, kartunya juga masuk ke percakapan Asisten Pribadi Anda.",
       "Untuk email dari Gmail Anda sendiri, <strong>Setujui, dan jangan tanya lagi</strong> atau <strong>Berhenti bertanya sebelum mengirim email</strong> (<strong>untuk hari ini</strong>, <strong>untuk 30 hari</strong>, atau <strong>sampai saya matikan</strong>) menyimpan sebuah aturan. Anda dapat mencabutnya di <strong>Akun terhubung</strong>. Aturan ini tidak pernah berlaku untuk jadwal atau otomatisasi.",
       "Tidak ada daftar persetujuan yang terpisah. Persetujuan selalu berada di percakapan asalnya.",
-      "Jawab kartu persetujuan atau izin dengan kontrol pada kartu itu sendiri, di iPhone maupun di web. Jika kartu meminta Anda masuk ke penyedia, lakukan dari kartu tersebut."
+      "Jawab kartu persetujuan atau izin dengan kontrol pada kartu itu sendiri, di iPhone maupun di web. Jika kartu meminta Anda masuk ke penyedia, lakukan dari kartu tersebut.",
+      "Anda tetap bisa membuka halaman atau daftar tugas dari kartu publikasi setelah mengambil keputusan."
     ],
     "figureAlt": "Kartu dari Perancang Agen yang mengusulkan agen penjualan, dengan Terima, Edit, dan Tolak",
     "figureCaption": "Kartu adalah pertanyaan dan jawabannya dalam satu tempat."

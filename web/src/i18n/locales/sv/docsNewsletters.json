@@ -90,7 +90,11 @@
   "blocks": {
     "title": "Blocken",
     "text": [
-      "Redigeraren har 31 block i sex grupper. Dra ett till e-postmeddelandet, eller tryck på det för att lägga till det efter det block du valt. Välj ett block i e-postmeddelandet för att ändra dess ord och inställningar."
+      "Redigeraren har 31 block i sex grupper. Dra ett till e-postmeddelandet, eller tryck på det för att lägga till det efter det block du valt. Välj ett block i e-postmeddelandet för att ändra dess ord och inställningar.",
+      "Markera ord i ett textblock och använd verktygsfältet för att formatera dem eller lägga till en länk.",
+      "Svep åt sidan i förhandsvisningen för dator på telefonen för att se hela mejlets bredd.",
+      "Om någon annan har redigerat utkastet kan du läsa in den nyare versionen. Bekräfta bara om du vill kasta ändringar som du inte har sparat.",
+      "Om teamet inte har valt någon bildmapp än kan du öppna inställningarna för nyhetsbrevet i redigeraren och välja en mapp."
     ],
     "terms": [
       {

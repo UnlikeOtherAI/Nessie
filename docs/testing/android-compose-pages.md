@@ -34,8 +34,8 @@ team's launch appearance. The display snapshot cannot authorize a section or an 
    Open Account from the Channels overflow, switch availability to Away and
    activate In the studio. Reopen Account to check both settings, then switch
    availability to Auto and clear the status. The document count must stay fixed.
-4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
-   occludes the web screen. Check the same steps in dark mode and with large text.
+4. Delay Admin by 35 seconds. The live route must clear Retry when it arrives. Fail the load
+   and retry manually. Check rotation, dark mode and large text without a stale overlay.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
    authenticated content. Compare like-for-like cold starts on the same device and build type.
    The fixture below does not measure the hybrid host.
@@ -462,7 +462,9 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   missing name, create it and check that the same address is assigned. Drop the
   assignment response after creation. Background the reader and reopen it. After
   the access checks pass, retry with the same request ID and original revision.
-  Check that only one location was created.
+  Check that only one location was created. The link failure must explain that
+  the assignment failed. Switch between Person, Business and Location and
+  confirm that each search is labelled for the selected record type.
 - Background Customer details and revoke transcript access. Return without a new
   session. Verify the contact is hidden. Repeat for a record’s Finance tab with
   only Finance access revoked, well before the old lease would have expired.
@@ -476,8 +478,23 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   attachment index and personal-mailbox confirmation. Refresh before confirming.
   Removing the selected file must close the sheet without substituting another.
 - On pending page and to-do template approvals, open the subject before deciding.
-  Invalid subject IDs must not create a navigation action.
+  After approval or rejection, verify the subject link still works without decision
+  controls. Invalid subject IDs must not create a navigation action. Fail the reply
+  endpoint read and check that Retry and Open in web are both available.
 - In Newsletter → Edit email, open a Text block. Format only the second occurrence
   of a repeated word. Apply and remove a link. Add a quote, a two-line list and a
   centred paragraph. Save and reopen. Check the preview, then paste literal HTML.
   Check each toolbar label with TalkBack and repeat in a narrow pane at 140% text.
+  Pan the 640 dp Desktop preview. Phone resets to 360 dp. Check a 48 px portrait in both.
+  With no pictures folder, choose it from the editor. Check pending edits save first.
+  During a delayed autosave tap Done and type again. Reopen and verify the last edit.
+  Fail a save. Try Save, Discard and Cancel from toolbar and device Back.
+  Schedule elsewhere with Preview off. Renew the session. Check the latest read-only email.
+  Force a 409. Cancel reload, fail it, then confirm it and save against the new revision.
+- In a test room, create a webhook. Check both copy actions on a disposable
+  device without recording the address. Identify the hook by hint, creator and
+  last message. Cancel, then rotate. Check the old address stops working. Keep it out of screenshots.
+- Open Account and Channels with generated and uploaded portraits. Check the
+  SVG from the authorized identity relay, the project's picture or emoji,
+  and the agent's portrait. Another person's assistant must not expose a portrait.
+  From the project menu, open Project settings and check the selected project.

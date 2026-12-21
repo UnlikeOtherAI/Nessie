@@ -90,7 +90,11 @@
   "blocks": {
     "title": "A blokkok",
     "text": [
-      "A szerkesztőben hat csoportban 31 blokk van. Húzzon egyet az e-mailbe, vagy nyomja meg, hogy a kijelölt blokk után kerüljön be. Jelöljön ki egy blokkot az e-mailben a szövegének és beállításainak módosításához."
+      "A szerkesztőben hat csoportban 31 blokk van. Húzzon egyet az e-mailbe, vagy nyomja meg, hogy a kijelölt blokk után kerüljön be. Jelöljön ki egy blokkot az e-mailben a szövegének és beállításainak módosításához.",
+      "Jelölje ki a szavakat egy szövegblokkban, majd az eszköztáron formázza őket vagy adjon hozzá hivatkozást.",
+      "Telefonon húzd oldalra az asztali előnézetet, hogy a levél teljes szélességét lásd.",
+      "Ha valaki más szerkesztette a piszkozatot, töltse be az újabb verziót. Csak akkor erősítse meg, ha el szeretné vetni a nem mentett módosításait.",
+      "Ha a csapatod még nem választott képmappát, nyisd meg a hírlevél beállításait a szerkesztőből, és válassz egyet."
     ],
     "terms": [
       {

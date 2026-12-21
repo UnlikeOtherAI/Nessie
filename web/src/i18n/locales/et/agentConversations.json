@@ -21,7 +21,8 @@
       "Agendi lehel <strong>Ava vestlus</strong>.",
       "Kanalis kirjuta <strong>@</strong> ja agendi nimi.",
       "Agendile helistamiseks ava valitud meeskonnas temaga vestlus ja vajuta helistamisnuppu. Kõne transkriptsiooni salvestamiseks peab sul olema õigus sellesse vestlusse kirjutada.",
-      "Lemmikutes näed inimesi, agente ja ruume, millele sul on valitud meeskonnas juurdepääs."
+      "Lemmikutes näed inimesi, agente ja ruume, millele sul on valitud meeskonnas juurdepääs.",
+      "Projekti seadete avamiseks ava kanalite loendis projekti nime kõrval olev menüü."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Kui sa pead kinnitama, kuid ei näe seda vestlust, tuleb kaart ka sinu isikliku assistendi vestlusse.",
       "E-kirja puhul sinu enda Gmailist saab <strong>Kinnita ja ära enam küsi</strong> või <strong>Ära enam küsi enne e-kirja saatmist</strong> (<strong>tänaseks</strong>, <strong>30 päevaks</strong> või <strong>kuni ma selle välja lülitan</strong>) salvestada reegli. Selle saad tagasi võtta jaotises <strong>Ühendatud kontod</strong>. See ei kehti kunagi ajastuse ega automaatika kohta.",
       "Eraldi kinnituste loendit ei ole. Need on alati vestluses, kust nad pärinevad.",
-      "Vasta kinnitus- või loakaardile kaardil endal olevate juhtnuppudega, iPhone’is nii nagu veebis. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt."
+      "Vasta kinnitus- või loakaardile kaardil endal olevate juhtnuppudega, iPhone’is nii nagu veebis. Kui kaart palub sul teenusepakkujasse sisse logida, tee seda kaardilt.",
+      "Lehe või ülesannete loendi saad avaldamiskaardilt avada ka pärast otsuse tegemist."
     ],
     "figureAlt": "Agendi kujundajalt kaart, mis pakub müügiagenti, valikutega Nõustu, Muuda ja Keeldu",
     "figureCaption": "Kaart on küsimus ja vastus ühes kohas."

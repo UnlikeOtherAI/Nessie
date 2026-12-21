@@ -229,8 +229,13 @@ export function createNativeClientsFixture() {
       }
       if (pathname === inbox + '/thread-1/create-ticket') return body.confirmSharedProject && body.projectId
         ? json({ title: body.title }) : error(409, 'CONFIRM_SHARED_PROJECT_REQUIRED', 'Confirm ticket')
-      if (pathname === inbox + '/thread-1/send-to-finance') return body.confirmSharedFinance && body.messageId
-        ? json({}) : error(409, 'CONFIRM_SHARED_FINANCE_REQUIRED', 'Confirm attachment')
+      if (pathname === inbox + '/thread-1/send-to-finance') {
+        if (body.messageId !== 'message-1' || ![0, 1].includes(body.attachmentIndex)) {
+          return error(400, 'INVALID_ATTACHMENT', 'Choose a PDF or picture')
+        }
+        if (!body.confirmSharedFinance) return error(409, 'CONFIRM_SHARED_FINANCE_REQUIRED', 'Confirm attachment')
+        return json({ filename: proofAttachments(pathname, body.messageId)[body.attachmentIndex].filename })
+      }
       if (pathname === inbox + '/thread-1/share-channel') return body.channelId && (!body.includeExcerpt || body.confirmSharedChannel)
         ? json({ path: '/channels/' + body.channelId }) : error(409, 'CONFIRM_SHARED_CHANNEL_REQUIRED', 'Confirm excerpt')
     }

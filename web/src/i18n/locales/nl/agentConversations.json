@@ -21,7 +21,8 @@
       "Op de pagina van een agent: <strong>Gesprek openen</strong>.",
       "In een kanaal typ je <strong>@</strong> en de naam van de agent.",
       "Om een agent te bellen, open je het gesprek met die agent in het geselecteerde team en gebruik je de belknop. Om het transcript op te slaan, moet je in dat gesprek berichten mogen plaatsen.",
-      "Je favorieten tonen de personen, agenten en ruimtes waartoe je in het geselecteerde team toegang hebt."
+      "Je favorieten tonen de personen, agenten en ruimtes waartoe je in het geselecteerde team toegang hebt.",
+      "Open in de kanalenlijst het menu naast de projectnaam en kies de projectinstellingen."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Als jij degene bent die moet goedkeuren maar dat gesprek niet kunt zien, komt de kaart ook in je Personal Assistant-gesprek.",
       "Voor e-mail uit je eigen Gmail bewaart <strong>Goedkeuren en niet meer vragen</strong> of <strong>Stop met vragen voordat e-mail wordt verstuurd</strong> (<strong>voor vandaag</strong>, <strong>voor 30 dagen</strong> of <strong>tot ik het uitzet</strong>) een regel. Je trekt die in via <strong>Gekoppelde accounts</strong>. Hij geldt nooit voor een planning of een automatisering.",
       "Er is geen aparte lijst met goedkeuringen. Ze staan altijd in het gesprek waar ze vandaan komen.",
-      "Beantwoord een goedkeurings- of toestemmingskaart met de knoppen op de kaart zelf, op de iPhone net als op het web. Vraagt een kaart je om in te loggen bij een aanbieder, doe dat dan vanaf de kaart."
+      "Beantwoord een goedkeurings- of toestemmingskaart met de knoppen op de kaart zelf, op de iPhone net als op het web. Vraagt een kaart je om in te loggen bij een aanbieder, doe dat dan vanaf de kaart.",
+      "Je kunt de pagina of takenlijst ook na je beslissing openen via de publicatiekaart."
     ],
     "figureAlt": "Een kaart van de Agent Designer met een voorstel voor een verkoopagent, met Accepteren, Bewerken en Weigeren",
     "figureCaption": "Een kaart is de vraag en het antwoord op één plek."

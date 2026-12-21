@@ -21,7 +21,8 @@
       "Na stránce agenta klikněte na <strong>Otevřít konverzaci</strong>.",
       "V kanálu napište <strong>@</strong> a jméno agenta.",
       "Chcete-li agentovi zavolat, otevřete ve vybraném týmu jeho konverzaci a stiskněte tlačítko hovoru. Přepis lze uložit, jen pokud můžete do této konverzace přispívat.",
-      "V oblíbených najdete lidi, agenty a místnosti, ke kterým máte ve vybraném týmu přístup."
+      "V oblíbených najdete lidi, agenty a místnosti, ke kterým máte ve vybraném týmu přístup.",
+      "V seznamu kanálů otevřete nabídku vedle názvu projektu a přejděte do jeho nastavení."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Pokud jste ten, kdo musí schválit, ale danou konverzaci nevidíte, karta se zobrazí také ve vaší konverzaci s Osobním asistentem.",
       "U e-mailů z vašeho vlastního Gmailu uloží pravidlo volba <strong>Schválit a už se neptat</strong> nebo <strong>Před odesláním e-mailu se už neptat</strong> (<strong>pro dnešek</strong>, <strong>na 30 dní</strong> nebo <strong>do vypnutí</strong>). Pravidlo můžete zrušit v části <strong>Připojené účty</strong>. Nikdy se nepoužije na plán ani na automatizaci.",
       "Samostatný seznam schválení neexistuje. Vždy jsou v konverzaci, ze které vzešla.",
-      "Na kartu ke schválení nebo oprávnění odpovídejte ovládacími prvky přímo na ní, na iPhonu stejně jako na webu. Pokud vás karta žádá o přihlášení k poskytovateli, udělejte to z karty."
+      "Na kartu ke schválení nebo oprávnění odpovídejte ovládacími prvky přímo na ní, na iPhonu stejně jako na webu. Pokud vás karta žádá o přihlášení k poskytovateli, udělejte to z karty.",
+      "Stránku nebo seznam úkolů můžete z karty pro schválení publikace otevřít i po rozhodnutí."
     ],
     "figureAlt": "Karta od Agent Designeru navrhující obchodního agenta s volbami Přijmout, Upravit a Odmítnout",
     "figureCaption": "Karta je otázka i odpověď na jednom místě."

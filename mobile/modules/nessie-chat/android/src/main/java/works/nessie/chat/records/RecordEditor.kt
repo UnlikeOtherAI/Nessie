@@ -31,6 +31,7 @@ internal fun RecordEditor(
     initialName: String = "",
     initialValues: JSONObject = JSONObject(),
     draftContext: String = "",
+    afterSaveFailure: String? = null,
     onSaved: suspend (String, String) -> Unit,
 ) {
     val read = readPage(session.route.owner to scope.base, actions.version) {
@@ -83,7 +84,9 @@ internal fun RecordEditor(
             return if (field.text("type") == "personal_name") clientsBody("first" to initialName) else initialName
         }
         fun submit(continueToken: String = "") {
-            actions.submit("record", session.records("fields.invalidValue")) {
+            val invalid = session.records("fields.invalidValue")
+            var failure = invalid
+            actions.submitRecovering("record", { failure }) {
                 val values = JSONObject()
                 fields.forEach { field ->
                     val key = field.text("key")
@@ -120,6 +123,7 @@ internal fun RecordEditor(
                     val id = record?.id ?: response.text("recordId")
                     require(segment(id).isNotEmpty())
                     if (record == null) store.clear()
+                    failure = afterSaveFailure ?: invalid
                     onSaved(id, objectId)
                 }
             }

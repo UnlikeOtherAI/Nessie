@@ -21,7 +21,8 @@
       "Ar leathanach gníomhaire, <strong>Oscail comhrá</strong>.",
       "I gcainéal, clóscríobh <strong>@</strong> agus ainm an ghníomhaire.",
       "Chun glaoch a chur ar ghníomhaire, oscail a chomhrá san fhoireann roghnaithe agus brúigh an cnaipe glao. Chun an tras-scríbhinn a shábháil, ní mór cead a bheith agat teachtaireachtaí a sheoladh sa chomhrá sin.",
-      "I measc do roghanna pearsanta feicfidh tú na daoine, na gníomhairí agus na seomraí a bhfuil rochtain agat orthu san fhoireann roghnaithe."
+      "I measc do roghanna pearsanta feicfidh tú na daoine, na gníomhairí agus na seomraí a bhfuil rochtain agat orthu san fhoireann roghnaithe.",
+      "I liosta na gcainéal, oscail an roghchlár in aice le hainm an tionscadail chun dul chuig na socruithe don tionscadal."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Má tusa an duine a chaithfidh ceadú a thabhairt ach nach féidir leat an comhrá sin a fheiceáil, tagann an cárta chuig do chomhrá Chúntóra Pearsanta freisin.",
       "Maidir le ríomhphost ó do Gmail féin, sábhálann <strong>Ceadaigh, agus ná fiafraigh arís</strong> nó <strong>Stop ag fiafraí sula seoltar ríomhphost</strong> (<strong>don lá inniu</strong>, <strong>ar feadh 30 lá</strong> nó <strong>go dtí go múchaim é</strong>) riail. Is féidir leat é a chúlghairm i <strong>Cuntais nasctha</strong>. Ní bhaineann sé riamh le sceideal ná le huathoibriú.",
       "Níl liosta ar leith de cheaduithe ann. Bíonn siad i gcónaí sa chomhrá ónar tháinig siad.",
-      "Freagair cárta formheasa nó cead leis na rialuithe ar an gcárta féin, ar iPhone mar ar an ngréasán. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta."
+      "Freagair cárta formheasa nó cead leis na rialuithe ar an gcárta féin, ar iPhone mar ar an ngréasán. Má iarrann cárta ort síniú isteach le soláthraí, déan sin ón gcárta.",
+      "Is féidir leat an leathanach nó an liosta tascanna a oscailt ón gcárta foilsithe fiú tar éis duit cinneadh a dhéanamh."
     ],
     "figureAlt": "Cárta ó Dhearthóir na nGníomhairí a mholann gníomhaire díolacháin, le Glac leis, Cuir in eagar agus Diúltaigh",
     "figureCaption": "Is é cárta an cheist agus an fhreagra in aon áit amháin."

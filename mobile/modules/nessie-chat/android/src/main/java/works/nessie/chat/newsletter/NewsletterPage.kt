@@ -28,13 +28,25 @@ internal fun NewsletterPage(session: PageSession) {
         else -> "$newsletterApi/campaigns"
     }
     val read = readPage(session.route.address, actions.version) { session.get(endpoint) }
-    val title = read.value?.takeIf { id.isNotEmpty() }?.clientMarketingLabel()?.ifEmpty { null }
+    // Replace the editor only after an explicitly confirmed, successful read.
+    // Background refreshes must not reset an in-progress edit.
+    var replacement by remember(path, read.value) { mutableStateOf<JSONObject?>(null) }
+    var edition by remember(path) { mutableIntStateOf(0) }
+    val title = (replacement ?: read.value)?.takeIf { id.isNotEmpty() }?.clientMarketingLabel()?.ifEmpty { null }
         ?: newsletterCopy(session, "home.title")
-    ClientMarketingScreen(session, title, newsletterCopy(session, "campaign.notFound"), actions, read) {
+    val editing = parts.getOrNull(4) == "content"
+    val exit = remember(session.route.owner, path) { NewsletterExit() }
+    ClientMarketingScreen(session, title, newsletterCopy(session, "campaign.notFound"), actions, read,
+        keepDuringRefreshFailure = editing, onBack = { exit.back(session) }) {
         val data = read.value ?: return@ClientMarketingScreen
         when {
             id.isEmpty() -> NewsletterHome(session, tab, data, actions)
-            parts.getOrNull(4) == "content" -> NewsletterContent(session, path, id, data, actions)
+            editing -> key(path, edition) {
+                NewsletterContent(session, path, id, replacement ?: data, actions, exit, !read.loading && !read.failed) {
+                    replacement = it
+                    edition++
+                }
+            }
             else -> NewsletterCampaign(session, path, id, data, actions)
         }
     }

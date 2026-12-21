@@ -21,7 +21,8 @@
       "På en agents side: <strong>Åbn samtale</strong>.",
       "I en kanal skriver du <strong>@</strong> og agentens navn.",
       "Hvis du vil ringe til en agent, skal du åbne samtalen med agenten i det valgte team og bruge opkaldsknappen. Du skal have lov til at skrive i samtalen for at gemme udskriften der.",
-      "Dine favoritter viser de personer, agenter og rum, du har adgang til i det valgte team."
+      "Dine favoritter viser de personer, agenter og rum, du har adgang til i det valgte team.",
+      "Åbn menuen ved siden af projektets navn på kanallisten for at gå til projektets indstillinger."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Hvis du er den person, der skal godkende, men ikke kan se den samtale, kommer kortet også til din Personlige assistent-samtale.",
       "For mail fra din egen Gmail gemmer <strong>Godkend, og spørg ikke igen</strong> eller <strong>Stop med at spørge før afsendelse af mail</strong> (<strong>for i dag</strong>, <strong>for 30 dage</strong> eller <strong>indtil jeg slår det fra</strong>) en regel. Du kan tage den tilbage under <strong>Forbundne konti</strong>. Den gælder aldrig for en plan eller en automatisering.",
       "Der findes ingen særskilt liste over godkendelser. De ligger altid i den samtale, de kom fra.",
-      "Svar på et godkendelses- eller tilladelseskort med kortets egne knapper, på iPhone ligesom på nettet. Hvis et kort beder dig logge ind hos en udbyder, gør du det fra kortet."
+      "Svar på et godkendelses- eller tilladelseskort med kortets egne knapper, på iPhone ligesom på nettet. Hvis et kort beder dig logge ind hos en udbyder, gør du det fra kortet.",
+      "Du kan åbne siden eller opgavelisten fra kortet til udgivelse, også efter du har truffet en beslutning."
     ],
     "figureAlt": "Et kort fra Agentdesigneren, der foreslår en salgsagent, med Accepter, Rediger og Afvis",
     "figureCaption": "Et kort er spørgsmålet og svaret samlet ét sted."

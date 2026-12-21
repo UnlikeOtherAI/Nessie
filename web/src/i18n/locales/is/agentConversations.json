@@ -21,7 +21,8 @@
       "Á síðu umboðsmanns, <strong>Opna samtal</strong>.",
       "Í rás skrifarðu <strong>@</strong> og nafn umboðsmannsins.",
       "Til að hringja í umboðsmann skaltu opna samtalið við hann í valda teyminu og ýta á hringitakkann. Þú þarft heimild til að senda skilaboð í samtalinu til að vista afrit af því sem sagt var.",
-      "Í eftirlætinu sérðu fólk, umboðsmenn og herbergi sem þú hefur aðgang að í valda teyminu."
+      "Í eftirlætinu sérðu fólk, umboðsmenn og herbergi sem þú hefur aðgang að í valda teyminu.",
+      "Opnaðu valmyndina við hliðina á heiti verkefnisins á rásalistanum til að fara í stillingar verkefnisins."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Ef þú ert sá sem þarf að samþykkja en sérð ekki það samtal kemur spjaldið einnig í samtalið við Persónulega aðstoðarmanninn þinn.",
       "Fyrir tölvupóst úr þínu eigin Gmail vistar <strong>Samþykkja og ekki spyrja aftur</strong> eða <strong>Hætta að spyrja áður en tölvupóstur er sendur</strong> (<strong>fyrir í dag</strong>, <strong>í 30 daga</strong> eða <strong>þar til ég slekk á því</strong>) reglu. Þú getur afturkallað hana undir <strong>Tengdir reikningar</strong>. Hún gildir aldrei um áætlun eða sjálfvirkni.",
       "Það er enginn sérstakur listi yfir samþykki. Þau eru alltaf í því samtali sem þau komu úr.",
-      "Svaraðu samþykktar- eða heimildaspjaldi með stjórntækjunum á spjaldinu sjálfu, í iPhone eins og á vefnum. Ef spjald biður þig að skrá þig inn hjá þjónustuaðila gerirðu það af spjaldinu."
+      "Svaraðu samþykktar- eða heimildaspjaldi með stjórntækjunum á spjaldinu sjálfu, í iPhone eins og á vefnum. Ef spjald biður þig að skrá þig inn hjá þjónustuaðila gerirðu það af spjaldinu.",
+      "Þú getur opnað síðuna eða verkefnalistann af birtingarspjaldinu jafnvel eftir að þú hefur tekið ákvörðun."
     ],
     "figureAlt": "Spjald frá Umboðsmannahönnuðinum sem leggur til sölumann, með Samþykkja, Breyta og Hafna",
     "figureCaption": "Spjald er spurningin og svarið á einum stað."

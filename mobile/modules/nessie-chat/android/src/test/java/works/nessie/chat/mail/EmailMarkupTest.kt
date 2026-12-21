@@ -22,6 +22,13 @@ class EmailMarkupTest {
         assertTrue(document[1].runs.all { it.target == "https://example.org/?a=1&b=2" })
     }
 
+    @Test fun requestedWidthAppliesToEachOccurrenceAndOnlyAcceptsPositiveFiniteNumbers() {
+        val markup = listOf("48", "96.5", "0", "-8", "NaN", "Infinity", "60%").joinToString("") {
+            """<img width="$it" src="https://example.org/logo.png">"""
+        }
+        assertEquals(listOf(48f, 96.5f, null, null, null, null, null), parse(markup, false).map { it.imageWidth })
+    }
+
     @Test fun textAndArtworkCanBeReadWithoutActivatingRemoteContent() {
         val source = """<a href="mailto:alex@example.invalid"><img data-blocked-src="//example.org/a.png" alt="A &amp; B"></a>"""
         val artwork = parse(source).single()

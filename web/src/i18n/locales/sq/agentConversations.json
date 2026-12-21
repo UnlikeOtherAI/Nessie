@@ -21,7 +21,8 @@
       "Në faqen e një agjenti, <strong>Hap bisedën</strong>.",
       "Në një kanal, shkruani <strong>@</strong> dhe emrin e agjentit.",
       "Për të telefonuar një agjent, hapni bisedën me të në ekipin e zgjedhur dhe shtypni butonin e telefonatës. Për të ruajtur transkriptin, duhet të keni leje të shkruani në atë bisedë.",
-      "Te të preferuarat shihni personat, agjentët dhe dhomat ku keni qasje në ekipin e zgjedhur."
+      "Te të preferuarat shihni personat, agjentët dhe dhomat ku keni qasje në ekipin e zgjedhur.",
+      "Në listën e kanaleve, hap menynë pranë emrit të projektit dhe zgjidh cilësimet e projektit."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Nëse jeni personi që duhet të miratojë por nuk e shihni atë bisedë, kartela vjen edhe te biseda e Asistentit tuaj personal.",
       "Për emailin nga Gmail-i juaj, <strong>Miro dhe mos pyet përsëri</strong> ose <strong>Ndalo së pyeturi para dërgimit të emailit</strong> (<strong>për sot</strong>, <strong>për 30 ditë</strong> ose <strong>deri sa ta fik unë</strong>) ruan një rregull. Mund ta anuloni te <strong>Llogaritë e lidhura</strong>. Nuk zbatohet kurrë për një orar ose automatizim.",
       "Nuk ka listë të veçantë miratimesh. Ato janë gjithmonë në bisedën nga erdhën.",
-      "U përgjigjuni kartës së miratimit ose të lejes me kontrollet në vetë kartën, në iPhone si edhe në ueb. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta."
+      "U përgjigjuni kartës së miratimit ose të lejes me kontrollet në vetë kartën, në iPhone si edhe në ueb. Nëse një kartë ju kërkon të hyni te një ofrues, bëjeni nga karta.",
+      "Faqen ose listën e detyrave mund ta hapni nga karta e publikimit edhe pasi të keni marrë vendimin."
     ],
     "figureAlt": "Një kartelë nga Dizajnuesi i agjentëve që propozon një agjent shitjesh, me Prano, Redakto dhe Refuzo",
     "figureCaption": "Një kartelë është pyetja dhe përgjigjja në një vend."

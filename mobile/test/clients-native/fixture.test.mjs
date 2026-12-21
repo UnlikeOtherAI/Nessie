@@ -158,6 +158,8 @@ test('Android personal mail requires confirmation for disclosures and preserves 
     assert.equal((await post(path + '/' + endpoint, body)).status, 409)
     assert.equal((await post(path + '/' + endpoint, { ...body, [confirmation]: true })).status, 200)
   }
+  const second = { messageId: message.id, attachmentIndex: 1, confirmSharedFinance: true }
+  assert.equal((await (await post(path + '/send-to-finance', second)).json()).data.filename, 'print-mark.png')
   assert.equal((await post(path + '/share-channel', { channelId: channel.id, includeExcerpt: false })).status, 200)
   assert.equal((await post(list + '/organise', { threadIds: ['thread-1'], action: 'archive' })).status, 200)
   assert.deepEqual((await read(list)).items.map(row => row.id), ['thread-2'])

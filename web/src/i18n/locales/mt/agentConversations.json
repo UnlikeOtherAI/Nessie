@@ -21,7 +21,8 @@
       "Fil-paġna ta’ aġent, <strong>Iftaħ konversazzjoni</strong>.",
       "F’kanal, ikteb <strong>@</strong> u l-isem tal-aġent.",
       "Biex iċċempel aġent, iftaħ il-konversazzjoni miegħu fit-tim magħżul u agħfas il-buttuna tas-sejħa. Biex issalva t-traskrizzjoni jrid ikollok permess tibgħat messaġġi f’dik il-konversazzjoni.",
-      "Fil-favoriti tara n-nies, l-aġenti u l-kmamar li għandek aċċess għalihom fit-tim magħżul."
+      "Fil-favoriti tara n-nies, l-aġenti u l-kmamar li għandek aċċess għalihom fit-tim magħżul.",
+      "Fil-lista tal-kanali, iftaħ il-menu ħdejn isem il-proġett biex tidħol fis-settings tal-proġett."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Jekk int il-persuna li trid tapprova iżda ma tistax tara dik il-konversazzjoni, il-kartuna tasal ukoll fil-konversazzjoni tal-Assistent Personali tiegħek.",
       "Għal email mill-Gmail tiegħek, <strong>Approva, u tistaqsiniex aktar</strong> jew <strong>Tistaqsix qabel tibgħat email</strong> (<strong>għall-lum</strong>, <strong>għal 30 jum</strong> jew <strong>sakemm nitfih</strong>) jisejvja regola. Tista’ tneħħiha f’<strong>Kontijiet konnessi</strong>. Qatt ma tapplika għal skeda jew awtomazzjoni.",
       "M’hemm l-ebda lista separata ta’ approvazzjonijiet. Dejjem jinsabu fil-konversazzjoni li minnha ġew.",
-      "Wieġeb għal kard ta’ approvazzjoni jew ta’ permess bil-kontrolli fuq il-kard innifisha, fuq l-iPhone bħal fuq il-web. Jekk kard titolbok tidħol ma’ fornitur, agħmel dan mill-kard."
+      "Wieġeb għal kard ta’ approvazzjoni jew ta’ permess bil-kontrolli fuq il-kard innifisha, fuq l-iPhone bħal fuq il-web. Jekk kard titolbok tidħol ma’ fornitur, agħmel dan mill-kard.",
+      "Tista’ tiftaħ il-paġna jew il-lista tal-kompiti mill-karta tal-pubblikazzjoni anki wara li tkun iddeċidejt."
     ],
     "figureAlt": "Kartuna mill-Disinjatur tal-Aġenti li tipproponi aġent tal-bejgħ, b’Aċċetta, Editja u Ċaħad",
     "figureCaption": "Kartuna hija l-mistoqsija u t-tweġiba fl-istess post."

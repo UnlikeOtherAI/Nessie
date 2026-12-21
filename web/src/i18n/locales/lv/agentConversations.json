@@ -21,7 +21,8 @@
       "Aģenta lapā — <strong>Atvērt sarunu</strong>.",
       "Kanālā ierakstiet <strong>@</strong> un aģenta nosaukumu.",
       "Lai piezvanītu aģentam, atlasītajā komandā atveriet sarunu ar to un nospiediet zvanīšanas pogu. Lai saglabātu sarunas atšifrējumu, jums ir vajadzīga atļauja rakstīt šajā sarunā.",
-      "Izlasē redzamas personas, aģenti un telpas, kurām jums ir piekļuve atlasītajā komandā."
+      "Izlasē redzamas personas, aģenti un telpas, kurām jums ir piekļuve atlasītajā komandā.",
+      "Kanālu sarakstā atveriet izvēlni blakus projekta nosaukumam un izvēlieties projekta iestatījumus."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Ja jums jāapstiprina, bet jūs nevarat redzēt šo sarunu, kartīte nonāk arī jūsu Personīgā asistenta sarunā.",
       "E-pastam no jūsu pašu Gmail <strong>Apstiprināt un vairs nejautāt</strong> vai <strong>Pārstāt jautāt pirms e-pasta sūtīšanas</strong> (<strong>šodienai</strong>, <strong>30 dienām</strong> vai <strong>līdz izslēgšu</strong>) saglabā noteikumu. To var atsaukt sadaļā <strong>Savienotie konti</strong>. Tas nekad neattiecas uz grafiku vai automatizāciju.",
       "Atsevišķa apstiprinājumu saraksta nav. Tie vienmēr atrodas sarunā, no kuras tie radušies.",
-      "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar pašas kartītes vadīklām — iPhone tālrunī tāpat kā tīmeklī. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes."
+      "Uz apstiprinājuma vai atļaujas kartīti atbildiet ar pašas kartītes vadīklām — iPhone tālrunī tāpat kā tīmeklī. Ja kartīte prasa pieteikties pie pakalpojumu sniedzēja, dariet to no kartītes.",
+      "Lapu vai uzdevumu sarakstu var atvērt no publicēšanas kartītes arī pēc lēmuma pieņemšanas."
     ],
     "figureAlt": "Kartīte no Aģentu dizainera, kas piedāvā tirdzniecības aģentu, ar pogām Pieņemt, Rediģēt un Noraidīt",
     "figureCaption": "Kartīte ir jautājums un atbilde vienuviet."

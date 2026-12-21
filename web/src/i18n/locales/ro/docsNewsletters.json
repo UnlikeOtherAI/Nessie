@@ -90,7 +90,11 @@
   "blocks": {
     "title": "Blocurile",
     "text": [
-      "Editorul are 31 de blocuri în șase grupe. Trageți unul în e-mail sau apăsați pe el ca să-l adăugați după blocul selectat. Selectați un bloc din e-mail ca să schimbați cuvintele și setările lui."
+      "Editorul are 31 de blocuri în șase grupe. Trageți unul în e-mail sau apăsați pe el ca să-l adăugați după blocul selectat. Selectați un bloc din e-mail ca să schimbați cuvintele și setările lui.",
+      "Selectează cuvinte într-un bloc de text și folosește bara de instrumente pentru a le formata sau a adăuga un link.",
+      "Pe telefon, glisează lateral în previzualizarea pentru desktop ca să vezi întreaga lățime a mesajului.",
+      "Dacă altcineva a editat ciorna, încarcă versiunea mai nouă. Confirmă numai dacă vrei să renunți la modificările nesalvate.",
+      "Dacă echipa ta nu a ales încă un dosar pentru imagini, deschide setările buletinului informativ din editor și alege un dosar."
     ],
     "terms": [
       {

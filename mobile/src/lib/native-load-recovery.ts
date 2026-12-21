@@ -1,3 +1,17 @@
+/** Timing out exposes Retry, but a slow, still-current document can finish.
+ * A transport error or replacement ends that document's right to report ready. */
+export type NativeDocument = 'loading' | 'timed-out' | 'failed' | 'replaced' | 'booted'
+
+export const documentAfterSignal = (
+  state: NativeDocument,
+  signal: 'timeout' | 'error' | 'route',
+): NativeDocument => {
+  if (state === 'failed' || state === 'replaced') return state
+  if (signal === 'error') return 'failed'
+  if (signal === 'route') return 'booted'
+  return state === 'loading' ? 'timed-out' : state
+}
+
 export type NativeLoadState = 'loading' | 'ready' | 'unavailable' | 'retrying'
 
 export type NativeLoadEvent = 'start' | 'boot' | 'fail' | 'retry'

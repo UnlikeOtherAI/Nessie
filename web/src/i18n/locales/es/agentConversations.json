@@ -21,7 +21,8 @@
       "En la página de un agente, <strong>Abrir conversación</strong>.",
       "En un canal, escribe <strong>@</strong> y el nombre del agente.",
       "Para llamar a un agente, abre su conversación en el equipo seleccionado y pulsa el botón de llamada. Para guardar la transcripción necesitas permiso para publicar en esa conversación.",
-      "Tus favoritos muestran las personas, los agentes y las salas a los que tienes acceso en el equipo seleccionado."
+      "Tus favoritos muestran las personas, los agentes y las salas a los que tienes acceso en el equipo seleccionado.",
+      "En la lista de canales, abre el menú junto al nombre del proyecto para acceder a su configuración."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Si eres la persona que debe aprobar pero no puedes ver esa conversación, la tarjeta también llega a tu conversación con el Asistente personal.",
       "En el caso del correo de tu propio Gmail, <strong>Aprobar y no volver a preguntar</strong> o <strong>No volver a preguntar antes de enviar correo</strong> (<strong>por hoy</strong>, <strong>durante 30 días</strong> o <strong>hasta que lo desactive</strong>) guarda una regla. Puedes retirarla en <strong>Cuentas conectadas</strong>. Nunca se aplica a una programación ni a una automatización.",
       "No hay una lista aparte de aprobaciones. Siempre están en la conversación de la que proceden.",
-      "Responda a una tarjeta de aprobación o de permiso con los controles de la propia tarjeta, en el iPhone igual que en la web. Si una tarjeta le pide iniciar sesión con un proveedor, hágalo desde la tarjeta."
+      "Responda a una tarjeta de aprobación o de permiso con los controles de la propia tarjeta, en el iPhone igual que en la web. Si una tarjeta le pide iniciar sesión con un proveedor, hágalo desde la tarjeta.",
+      "Puedes abrir la página o la lista de tareas desde la tarjeta de publicación incluso después de decidir."
     ],
     "figureAlt": "Una tarjeta del Diseñador de agentes que propone un agente de ventas, con Aceptar, Editar y Rechazar",
     "figureCaption": "Una tarjeta es la pregunta y la respuesta en un mismo lugar."

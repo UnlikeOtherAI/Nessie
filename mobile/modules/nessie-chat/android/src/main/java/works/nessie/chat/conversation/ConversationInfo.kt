@@ -70,7 +70,7 @@ internal fun ConversationInfo(
         "Agents" -> ConversationAgents(session, route, channel, agents, actions)
         "Notifications" -> ConversationNotifications(session, route, channel, actions)
         "conversation.reminders" -> ConversationReminders(session, route)
-        "Webhooks" -> if (canManage) ConversationWebhooks(session, route)
+        "Webhooks" -> if (canManage) ConversationWebhooks(session, route, archived)
         "conversation.decisionPolicy" -> ConversationPolicy(session, channel, agents.filter { it.conversationServes(route.channel) }, canManage, actions, patch)
         else -> {
             NessieSection {

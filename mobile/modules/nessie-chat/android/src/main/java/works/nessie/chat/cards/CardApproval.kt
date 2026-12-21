@@ -73,7 +73,7 @@ internal fun CardApproval(card: ConversationCard) {
             CardText(context.text("boundaryReason"))
             val requests = setOf(approval.text("action"), gate.text("action"))
             val action = approval.text("action").ifEmpty { gate.text("action") }
-            if (live) when {
+            when {
                 action == "knowledge.page.publish" && context.hasCardId("spaceId") && context.hasCardId("pageId") ->
                     CardLink(card.session, t("Open page"),
                         "/knowledge-base?spaceId=${context.text("spaceId")}&pageId=${context.text("pageId")}")
@@ -136,8 +136,11 @@ private fun ApprovalClientReply(
             .first { it.id.equals(target, ignoreCase = true) }.getString("provider").also { require(it.isNotBlank()) }
     }
     when {
-        provider.failed -> NessieErrorState(card.t("Approval details are no longer available."),
-            onRetry = actions::refresh, layout = NessieStateLayout.Inline)
+        provider.failed -> {
+            NessieErrorState(card.t("Approval details are no longer available."),
+                onRetry = actions::refresh, layout = NessieStateLayout.Inline)
+            NessieLink(card.t("Open in web"), { card.session.emit("present-web") })
+        }
         provider.value == null -> NessieSpinner(label = card.t("Loading…"))
         provider.value == "email" -> {
             ApprovalMail(card, requireNotNull(approvalMailPath("clients_reply", id)), id, false, enabled, decide)

@@ -417,7 +417,7 @@ class NessieChatModule : Module() {
                                         if (contentType == "image/jpg") "image/jpeg" else contentType
                                     else -> "image/png"
                                 }
-                                "data:$mime;base64," + android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+                                avatarDataUrl(mime, bytes)
                             }
                             "download", "attachmentPreview" -> {
                                 val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }

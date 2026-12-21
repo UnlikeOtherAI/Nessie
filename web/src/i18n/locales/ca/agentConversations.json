@@ -21,7 +21,8 @@
       "A la pàgina d'un agent, <strong>Obre la conversa</strong>.",
       "En un canal, escriu <strong>@</strong> i el nom de l'agent.",
       "Per trucar a un agent, obre la conversa amb ell a l’equip seleccionat i prem el botó de trucada. Per desar la transcripció, cal que tinguis permís per publicar en aquella conversa.",
-      "Als preferits hi veuràs les persones, els agents i les sales als quals tens accés a l’equip seleccionat."
+      "Als preferits hi veuràs les persones, els agents i les sales als quals tens accés a l’equip seleccionat.",
+      "A la llista de canals, obre el menú que hi ha al costat del nom del projecte per accedir a la configuració."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Si ets la persona que ha d'aprovar però no pot veure aquella conversa, la targeta també arriba a la conversa del teu Assistent personal.",
       "Per al correu del teu propi Gmail, <strong>Aprova i no tornis a preguntar</strong> o <strong>Deixa de preguntar abans d'enviar correus</strong> (<strong>per avui</strong>, <strong>per 30 dies</strong> o <strong>fins que ho desactivi</strong>) desa una regla. Pots desfer-la a <strong>Comptes connectats</strong>. Mai no s'aplica a una programació ni a una automatització.",
       "No hi ha cap llista separada d'aprovacions. Sempre són a la conversa d'on venen.",
-      "Responeu a una targeta d’aprovació o de permís amb els controls de la mateixa targeta, a l’iPhone igual que al web. Si una targeta us demana iniciar la sessió amb un proveïdor, feu-ho des de la targeta."
+      "Responeu a una targeta d’aprovació o de permís amb els controls de la mateixa targeta, a l’iPhone igual que al web. Si una targeta us demana iniciar la sessió amb un proveïdor, feu-ho des de la targeta.",
+      "Pots obrir la pàgina o la llista de tasques des de la targeta de publicació fins i tot després de decidir."
     ],
     "figureAlt": "Una targeta de l'Agent Dissenyador que proposa un agent de vendes, amb Accepta, Edita i Refusa",
     "figureCaption": "Una targeta és la pregunta i la resposta en un sol lloc."

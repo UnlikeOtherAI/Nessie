@@ -151,6 +151,10 @@ handle recovery. Bind a pending action to the same user, organisation and
 team, and replay it only after the matching destination has painted. Never
 reuse an earlier selection after Back or a tab change.
 
+A slow hosted page can still acknowledge its first valid route after the
+connection timeout. Dismiss recovery when that happens. A failed or replaced
+document cannot dismiss recovery. Wait for a new load to start.
+
 Start the Android page watchdog on the first grant. Keep the web route live
 until Compose reports ready. Renewing credentials must not restart the timer.
 Request notification permission after handoff and respect a previous refusal.
@@ -278,3 +282,23 @@ Reauthorize the conversation, address and CRM authority before offering the
 original assignment again. Never reconstruct its preconditions from a later
 contact revision. Mail Finance actions must identify the selected message
 and attachment and never switch files when the reader refreshes.
+
+## Directory pictures
+
+On the avatar request worker, draw SVG portraits into a 160 px bitmap with
+AndroidSVG. Leave external file resolution disabled. Uploaded photos keep
+their original format. Keep portrait bytes scoped to
+the live grant and out of the launch cache. The directory can open while
+artwork loads. Use the same assistant privacy rule as the transcript.
+
+## Newsletter drafts
+
+Keep a single writer on the campaign editor. Wait 800 ms after input before
+saving. Retain the returned body revision even if the metadata write fails.
+Send only changed metadata fields and preserve edits made during a write.
+On a failed save, wait for an explicit retry. Both Back controls must offer
+to save or discard unsaved changes, and a queued notification waits for the
+writer. Never release an old write into a new owner or grant. Done drains edits
+made during a save before returning. A confirmed reload replaces the body,
+metadata, undo history and base revision together after a successful read.
+Keep local edits if the read fails or the person keeps typing.

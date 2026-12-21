@@ -21,7 +21,8 @@
       "Auf der Seite eines Agenten: <strong>Unterhaltung öffnen</strong>.",
       "In einem Kanal geben Sie <strong>@</strong> und den Namen des Agenten ein.",
       "Um einen Agenten anzurufen, öffnen Sie sein Gespräch im ausgewählten Team und klicken Sie auf die Anruftaste. Das Transkript lässt sich nur speichern, wenn Sie dort Beiträge schreiben dürfen.",
-      "Ihre Favoriten zeigen Personen, Agenten und Räume, auf die Sie im ausgewählten Team Zugriff haben."
+      "Ihre Favoriten zeigen Personen, Agenten und Räume, auf die Sie im ausgewählten Team Zugriff haben.",
+      "Öffne in der Kanalliste das Menü neben dem Projektnamen, um zu den Projekteinstellungen zu gelangen."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Sind Sie die Person, die genehmigen muss, kann aber diese Unterhaltung nicht sehen, erscheint die Karte zusätzlich in Ihrer Unterhaltung mit dem Persönlichen Assistenten.",
       "Bei E-Mails aus Ihrem eigenen Gmail speichert <strong>Genehmigen und nicht mehr fragen</strong> oder <strong>Vor dem Senden nicht mehr fragen</strong> (<strong>für heute</strong>, <strong>für 30 Tage</strong> oder <strong>bis ich es deaktiviere</strong>) eine Regel. Sie nehmen sie unter <strong>Verbundene Konten</strong> wieder zurück. Sie gilt nie für einen Zeitplan oder eine Automatisierung.",
       "Eine gesonderte Liste der Freigaben gibt es nicht. Sie befinden sich immer in der Unterhaltung, aus der sie stammen.",
-      "Beantworten Sie eine Genehmigungs- oder Berechtigungskarte mit den Bedienelementen auf der Karte selbst, auf dem iPhone wie im Web. Verlangt eine Karte die Anmeldung bei einem Anbieter, melden Sie sich über die Karte an."
+      "Beantworten Sie eine Genehmigungs- oder Berechtigungskarte mit den Bedienelementen auf der Karte selbst, auf dem iPhone wie im Web. Verlangt eine Karte die Anmeldung bei einem Anbieter, melden Sie sich über die Karte an.",
+      "Auch nach der Entscheidung kannst du die Seite oder Aufgabenliste über die Freigabekarte öffnen."
     ],
     "figureAlt": "Eine Karte des Agent Designers, die einen Vertriebsagenten vorschlägt, mit Annehmen, Bearbeiten und Ablehnen",
     "figureCaption": "Eine Karte ist Frage und Antwort zugleich, an einem Ort."

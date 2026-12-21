@@ -90,7 +90,11 @@
   "blocks": {
     "title": "Il-blokki",
     "text": [
-      "Il-builder għandu 31 blokk f’sitt gruppi. Iġbedu wieħed fl-email, jew agħfsu biex jiżdied wara l-blokk magħżul. Agħżel blokk fl-email biex tbiddel il-kliem u s-settings tiegħu."
+      "Il-builder għandu 31 blokk f’sitt gruppi. Iġbedu wieħed fl-email, jew agħfsu biex jiżdied wara l-blokk magħżul. Agħżel blokk fl-email biex tbiddel il-kliem u s-settings tiegħu.",
+      "Agħżel il-kliem fi blokka ta’ test u uża l-istrixxa tal-għodod biex tifformattjah jew iżżid link.",
+      "Fuq it-telefown, żerżaq lejn il-ġenb fil-previżjoni għall-kompjuter biex tara l-wisa’ kollha tal-imejl.",
+      "Jekk xi ħadd ieħor editja l-abbozz, tella’ l-verżjoni l-ġdida. Ikkonferma biss jekk trid twarrab il-bidliet li għadek ma ssejvjajtx.",
+      "Jekk it-tim tiegħek għadu ma għażilx fowlder għall-istampi, iftaħ is-settings tal-bullettin mill-editur u agħżel wieħed."
     ],
     "terms": [
       {

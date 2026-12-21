@@ -34,6 +34,7 @@ internal fun ChannelsPage(
         withTimeoutOrNull(30_000L) { session.directory() } ?: error("Directory timed out")
     }
     val data = read.value
+    val pictures = remember(session, LocalGrantRevision.current) { TranscriptPictures(session) }
     val palette = LocalPagePalette.current
     val failure = t("Could not complete this action. Try again.")
     val focus = palette["focus"] == "true"
@@ -199,12 +200,12 @@ internal fun ChannelsPage(
                         val project = row.star?.type == "project"
                         val expandable = filter.isBlank() && (row.children.isNotEmpty() || row.settings.isNotEmpty())
                         val isExpanded = if (project) row.path !in collapsed else row.path in expanded
-                        DirectoryEntry(row, t, focus, if (expandable) isExpanded else null,
+                        DirectoryEntry(row, pictures, t, focus, if (expandable) isExpanded else null,
                             { if (project) closeOrOpen(row.path) else expanded = if (isExpanded) expanded - row.path else expanded + row.path },
                             { open(row) }, { menu = row })
                         if (expandable && isExpanded) Column(Modifier.padding(start = NessieSpace.s16)) {
                             if (row.settings.isNotEmpty()) MailFolders(session, row, actions.version, focus)
-                            for (child in row.children) DirectoryEntry(child, t, focus, null, {}, { open(child) }, { menu = child })
+                            for (child in row.children) DirectoryEntry(child, pictures, t, focus, null, {}, { open(child) }, { menu = child })
                         }
                     }
                 }
@@ -229,7 +230,10 @@ internal fun ChannelsPage(
             add(NessieMenuItem(t(if (starred) "Remove from Starred" else "Add to Starred"), NessieIconName.Star) {
                 actions.submit("star", failure) { session.setFavorite(data, row, star, !starred); actions.refresh() }
             })
-            if (star.type == "project") add(NessieMenuItem(t("New channel")) { create("channel:" + star.id) })
+            if (star.type == "project") {
+                add(NessieMenuItem(t("New channel")) { create("channel:" + star.id) })
+                add(NessieMenuItem(t("Project settings")) { session.open("/projects/${segment(star.id)}/settings") })
+            }
         }
         if (row.settings.isNotEmpty()) {
             if (row.canSend) add(NessieMenuItem(t("New email")) { session.open(row.path + "/compose") })
@@ -248,18 +252,15 @@ internal fun ChannelsPage(
 }
 
 @Composable
-private fun DirectoryEntry(row: DirectoryRow, copy: PageCopy, focus: Boolean, expanded: Boolean?,
+private fun DirectoryEntry(row: DirectoryRow, pictures: TranscriptPictures, copy: PageCopy, focus: Boolean, expanded: Boolean?,
                            toggle: () -> Unit, open: () -> Unit, menu: () -> Unit) {
     val canAct = row.star != null || row.settings.isNotEmpty() || row.readScope != null && row.unread > 0
-    val presence = NessiePresence.entries.find { it.name.equals(row.presence, true) }
-    val avatar = row.icon == NessieIconName.Person || row.icon == NessieIconName.Bot
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         if (expanded != null) NessieIconButton(
             if (expanded) NessieIconName.ChevronDown else NessieIconName.ChevronRight,
             copy(if (expanded) "Collapse %@" else "Expand %@", row.title), toggle)
         NessieListRow(row.title, Modifier.weight(1f), subtitle = row.hint.ifEmpty { null },
-            leading = if (avatar) NessieRowLeading.Avatar(row.title, icon = row.icon, presence = presence)
-                else NessieRowLeading.Icon(row.icon),
+            leading = directoryLeading(row, pictures),
             isEmphasized = row.unread > 0 && !focus, onClick = open,
             accessory = row.unread.takeIf { it > 0 && !focus }?.let { NessieRowAccessory.Badge(it) })
         if (canAct) NessieIconButton(NessieIconName.More, copy("More") + " · " + row.title, menu)

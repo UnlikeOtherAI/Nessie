@@ -202,7 +202,9 @@ fun NessieRichTextEditor(
                 TransformedText(if (it.text == model.text) styles else it, OffsetMapping.Identity)
             },
         ) { inner ->
-            Box(Modifier.nessieFieldFrame(palette, focused, false).padding(vertical = NessieSpace.s8)) { inner() }
+            // Aligned paragraphs need the available line width, including when a line is very short.
+            Box(Modifier.nessieFieldFrame(palette, focused, false).padding(vertical = NessieSpace.s8),
+                propagateMinConstraints = true) { inner() }
         }
     }
 }

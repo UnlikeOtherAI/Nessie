@@ -21,7 +21,8 @@
       "Pe pagina unui agent, <strong>Deschide conversația</strong>.",
       "Într-un canal, scrieți <strong>@</strong> și numele agentului.",
       "Pentru a apela un agent, deschideți conversația cu el în echipa selectată și apăsați butonul de apel. Pentru a salva transcrierea, aveți nevoie de permisiunea de a publica în conversația respectivă.",
-      "În lista de favorite apar persoanele, agenții și sălile la care aveți acces în echipa selectată."
+      "În lista de favorite apar persoanele, agenții și sălile la care aveți acces în echipa selectată.",
+      "În lista de canale, deschide meniul de lângă numele proiectului și alege setările proiectului."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Dacă dvs. sunteți persoana care trebuie să aprobe, dar nu puteți vedea acea conversație, cardul ajunge și în conversația dvs. cu Personal Assistant.",
       "Pentru e-mailurile din Gmail-ul dvs., <strong>Aprobă și nu mai întreba</strong> sau <strong>Nu mai cere aprobare înainte de a trimite e-mailuri</strong> (<strong>pentru azi</strong>, <strong>pentru 30 de zile</strong> sau <strong>până o opresc</strong>) salvează o regulă. O puteți retrage din <strong>Conturi conectate</strong>. Nu se aplică niciodată unui program sau unei automatizări.",
       "Nu există o listă separată de aprobări. Acestea se află mereu în conversația din care provin.",
-      "Răspundeți la un card de aprobare sau de permisiune cu comenzile de pe card, pe iPhone ca și pe web. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card."
+      "Răspundeți la un card de aprobare sau de permisiune cu comenzile de pe card, pe iPhone ca și pe web. Dacă un card vă cere să vă conectați la un furnizor, faceți asta din card.",
+      "Poți deschide pagina sau lista de sarcini din cardul de publicare chiar și după ce ai luat o decizie."
     ],
     "figureAlt": "Un card din Agent Designer care propune un agent de vânzări, cu Acceptă, Editează și Refuză",
     "figureCaption": "Un card este întrebarea și răspunsul, laolaltă."

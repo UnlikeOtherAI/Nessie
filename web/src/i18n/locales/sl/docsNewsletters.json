@@ -90,7 +90,11 @@
   "blocks": {
     "title": "Bloki",
     "text": [
-      "Urejevalnik ima 31 blokov v šestih skupinah. Povlecite enega v e-pošto ali ga pritisnite, da ga dodate za izbranim blokom. V e-pošti izberite blok, če želite spremeniti njegove besede in nastavitve."
+      "Urejevalnik ima 31 blokov v šestih skupinah. Povlecite enega v e-pošto ali ga pritisnite, da ga dodate za izbranim blokom. V e-pošti izberite blok, če želite spremeniti njegove besede in nastavitve.",
+      "V besedilnem bloku označite besede in jih z orodno vrstico oblikujte ali dodajte povezavo.",
+      "Na telefonu podrsajte vstran v predogledu za računalnik, da vidite celotno širino e-pošte.",
+      "Če je osnutek uredil nekdo drug, naložite novejšo različico. Potrdite le, če želite zavreči neshranjene spremembe.",
+      "Če ekipa še ni izbrala mape s slikami, v urejevalniku odprite nastavitve e-novic in izberite mapo."
     ],
     "terms": [
       {

@@ -368,7 +368,8 @@
       "If delivery is unconfirmed, check Sent with your email provider before writing another message.",
       "If Nessie can’t safely edit a draft or confirm an update, check the draft in Gmail before starting a new email.",
       "Choose Edit on an email the agent proposes. Check the recipients and signature before sending.",
-      "Tap a link or phone number in the email or its quoted text to open it."
+      "Tap a link or phone number in the email or its quoted text to open it.",
+      "To send an invoice to Finance, choose the action beside the attachment and check the file name."
     ]
   },
   "translate": {

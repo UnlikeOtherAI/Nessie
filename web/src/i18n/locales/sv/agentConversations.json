@@ -21,7 +21,8 @@
       "På agentens sida, <strong>Öppna konversation</strong>.",
       "I en kanal skriver du <strong>@</strong> och agentens namn.",
       "Om du vill ringa en agent öppnar du samtalet med agenten i det valda teamet och använder samtalsknappen. Du behöver rätt att skriva i samtalet för att kunna spara utskriften där.",
-      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet."
+      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet.",
+      "Öppna menyn bredvid projektnamnet i kanallistan och välj projektinställningar."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Om du är den person som ska godkänna men inte kan se den konversationen kommer kortet också till din konversation med din personliga assistent.",
       "För e-post från ditt egna Gmail sparar <strong>Godkänn och fråga inte igen</strong> eller <strong>Sluta fråga innan e-post skickas</strong> (<strong>för idag</strong>, <strong>i 30 dagar</strong> eller <strong>tills jag stänger av det</strong>) en regel. Du kan ta tillbaka den under <strong>Anslutna konton</strong>. Den gäller aldrig ett schema eller en automatisering.",
       "Det finns ingen separat lista över godkännanden. De finns alltid i den konversation de kom från.",
-      "Svara på ett godkännande- eller behörighetskort med kontrollerna på själva kortet, på iPhone som på webben. Om ett kort ber dig logga in hos en leverantör gör du det från kortet."
+      "Svara på ett godkännande- eller behörighetskort med kontrollerna på själva kortet, på iPhone som på webben. Om ett kort ber dig logga in hos en leverantör gör du det från kortet.",
+      "Du kan öppna sidan eller uppgiftslistan från publiceringskortet även efter att du har fattat ditt beslut."
     ],
     "figureAlt": "Ett kort från Agent Designer som föreslår en säljagent, med Acceptera, Redigera och Neka",
     "figureCaption": "Ett kort är frågan och svaret på samma ställe."

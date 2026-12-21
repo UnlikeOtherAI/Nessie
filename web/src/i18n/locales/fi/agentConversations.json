@@ -21,7 +21,8 @@
       "Agentin sivulla: <strong>Avaa keskustelu</strong>.",
       "Kanavalla kirjoita <strong>@</strong> ja agentin nimi.",
       "Jos haluat soittaa agentille, avaa sen keskustelu valitussa tiimissä ja paina soittopainiketta. Puhelun tekstiversion voi tallentaa vain, jos sinulla on oikeus lähettää viestejä keskusteluun.",
-      "Suosikeissa näet henkilöt, agentit ja huoneet, joihin sinulla on pääsy valitussa tiimissä."
+      "Suosikeissa näet henkilöt, agentit ja huoneet, joihin sinulla on pääsy valitussa tiimissä.",
+      "Avaa projektin asetukset kanavaluettelossa projektin nimen vieressä olevasta valikosta."
     ]
   },
   "start": {
@@ -209,7 +210,8 @@
       "Jos sinun pitää hyväksyä asia, mutta et näe kyseistä keskustelua, kortti tulee myös Personal Assistant -keskusteluusi.",
       "Omasta Gmailistasi lähtevästä sähköpostista <strong>Hyväksy, äläkä kysy uudelleen</strong> tai <strong>Lopeta sähköpostin lähettämisen kysyminen</strong> (<strong>tänään</strong>, <strong>30 päivän ajan</strong> tai <strong>kunnes kytken pois</strong>) tallentaa säännön. Voit perua sen kohdassa <strong>Yhdistetyt tilit</strong>. Sääntö ei koskaan koske aikataulua tai automaatiota.",
       "Hyväksyntöjen erillistä luetteloa ei ole. Ne ovat aina siinä keskustelussa, josta ne tulivat.",
-      "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla säätimillä, iPhonessa kuten verkossakin. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista."
+      "Vastaa hyväksyntä- tai käyttöoikeuskorttiin kortin omilla säätimillä, iPhonessa kuten verkossakin. Jos kortti pyytää kirjautumaan palveluntarjoajaan, tee se kortista.",
+      "Voit avata sivun tai tehtävälistan julkaisukortista myös päätöksen jälkeen."
     ],
     "figureAlt": "Agent Designerin kortti, joka ehdottaa myyntiagenttia, ja vaihtoehdot Hyväksy, Muokkaa ja Hylkää",
     "figureCaption": "Kortti on kysymys ja vastaus samassa paikassa."

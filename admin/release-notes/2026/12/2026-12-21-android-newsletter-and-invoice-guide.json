@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "Keep newsletter edits and inspect Mail attachments on Android",
+  "changes": [
+    "When linking an address, the search field identifies the record type. If linking fails after creation, retry the link without creating another record.",
+    "The Newsletter guide shows how to format selected words or add a link. The Mail guide explains how to check the invoice you’re sending to Finance.",
+    "On Android, pan across a desktop newsletter preview, reopen the subject of a decided approval, and copy a test command when you create or rotate a channel webhook.",
+    "Account and Channels show profile pictures and project artwork, including generated account pictures.",
+    "Newsletter drafts save as you edit. Done saves the last changes before returning. If someone else edited the draft, you can load the newer version without leaving the editor. Images keep their requested widths in the preview.",
+    "If a slow page opens after the connection warning appears, the warning clears automatically.",
+    "Open Project settings from Channels. Check a webhook’s address hint, creator and last message before replacing its address."
+  ]
+}
