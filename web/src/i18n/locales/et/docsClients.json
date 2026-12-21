@@ -365,7 +365,8 @@
       "Võimaluse korral kasuta alla 100 KB suuruseid allkirjapilte. Üleslaadimise piir on 500 KB pildi kohta.",
       "Täida oma allkirja andmed jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>.",
       "Organisatsiooni administraatorid saavad lisada allkirju kõigile ja tiimi administraatorid oma tiimile. Vali selle tiimi allkiri oma profiilis või meili kirjutades.",
-      "Kui kohaletoimetamine pole kinnitatud, vaata enne uue kirja kirjutamist oma meiliteenuse saadetud kirjade kausta."
+      "Kui kohaletoimetamine pole kinnitatud, vaata enne uue kirja kirjutamist oma meiliteenuse saadetud kirjade kausta.",
+      "Kui mustandit ei saa turvaliselt muuta või muudatus ei leidnud kinnitust, kontrolli seda Gmailis enne uue kirja alustamist."
     ]
   },
   "translate": {

@@ -402,7 +402,20 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   The service returns an uncertain result. Reopen the composer, refresh the
   status, and check that submissions stays at one. Simulate checking Sent
   and choose the acknowledgement action. The new message should be blank.
-- In Dev open the waiting session log. Expand and collapse Output using TalkBack.
+- Set `mail-draft-html` or `mail-draft-attachment` and reopen the test Gmail draft.
+  Check that the editor, Save and Send are absent. The attachment case should
+  name Colour proof.pdf. Verify the Gmail drafts link. Use `mail-draft-uncertain`
+  to simulate a provider update without confirmation. Check that the update
+  warning and New email replace the retry loop, including with a frozen send.
+  Verify New email opens an empty form. Reset with `mail-restore`.
+- Open a writable conversation or Mail composer. With local dictation missing,
+  tap the microphone and compare the setup and team choices. Cancel and verify
+  no segment reached the fixture. Choose the team, grant microphone access,
+  record for at least one second and stop. The synthetic transcript should appear
+  once, unsent. Repeat with permission denied and with an interruption. A ready,
+  enabled local recognizer must never increment the fixture’s segment count.
+- In Dev open the waiting session log. Choose Earlier. Preparing paper should
+  appear and Earlier should disappear on the terminal page. Expand and collapse Output using TalkBack.
   Check the focus and disclosure action in both states and compare the columns.
 - On a test account with calling enabled, start a native Assistant call before
   Admin loads. Open a hosted destination and switch teams. Check that audio

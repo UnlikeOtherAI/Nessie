@@ -9,6 +9,8 @@
     "On a phone, Back from an email returns to the same inbox page. Mail checks the original message or provider draft before reopening a saved edit. If the check fails, you can retry without losing the edit.",
     "Start a direct chat by choosing a suggested question. Search older conversations, swipe to mark them read, or choose whether to start with the latest one.",
     "In Clients, conversation managers can retry failed attachments. If a mail provider can’t confirm delivery, check Sent before writing another message.",
+    "Dictate a message with your team’s voice model when local dictation is off. Review the transcript before sending.",
+    "If Nessie can’t preserve a Gmail draft’s formatting or attachments, you can open Gmail to finish it. An unconfirmed update also offers a fresh email.",
     "Personal Assistant calls started in the web workspace inside the Android app now use the same native audio service as calls started in chat."
   ]
 }

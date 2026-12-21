@@ -16,10 +16,14 @@ export async function checkRecovery(origin) {
   const dev = origin + '/api/v1/executors/dev'
   const waiting = (await read(dev + '/work?view=open')).items.find(item => item.stage === 'needs_you')
   const [reviewer] = (await read(dev + '/work/' + waiting.taskId)).sessions
-  const { session, entries } = await read(dev + '/sessions/' + reviewer.id + '/log')
+  const { session, entries, olderCursor } = await read(dev + '/sessions/' + reviewer.id + '/log')
   assert.match(entries[0].tool.output, /Cover +10/)
   assert.equal(session.waiting.kind, 'approval')
   assert.equal(session.role, 'reviewer')
+  assert.equal(olderCursor, 'first')
+  const oldest = await read(dev + '/sessions/' + reviewer.id + '/log?before=' + olderCursor)
+  assert.equal(oldest.olderCursor, null)
+  assert.equal(oldest.entries[0].text, 'Preparing paper')
 
   const week = await read(origin + '/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
   const event = week.calendars.find(row => row.kind === 'person').events[0]
@@ -27,6 +31,15 @@ export async function checkRecovery(origin) {
   assert.equal(week.people.find(person => person.self).events.some(row => row.id === event.id), false)
 
   assert.equal((await read(draft)).action.state, 'draft')
+  assert.equal((await read(draft)).editable, true)
+  await control('mail-draft-html')
+  assert.equal((await read(draft)).editable, false)
+  await control('mail-draft-attachment')
+  assert.equal((await read(draft)).attachments[0].fingerprint, undefined)
+  await control('mail-draft-uncertain')
+  assert.equal((await read(status)).state, 'update_unknown')
+  assert.equal((await read(draft)).action.state, 'update_unknown')
+  await control('mail-restore')
   await control('mail-draft-gone')
   assert.equal((await fetch(draft, { headers })).status, 404)
   await control('mail-draft-offline')
@@ -42,6 +55,10 @@ export async function checkRecovery(origin) {
   assert.equal((await write(status + '/undo', {})).status, 200)
   assert.equal((await read(status)).state, 'undone')
   assert.equal((await (await fetch(origin + '/__clients-fixture')).json()).mailDraft.submissions, 1)
+  const voice = origin + '/api/v1/messaging/voice'
+  assert.equal((await read(voice + '/capability')).available, true)
+  const speech = await write(voice + '/transcriptions', { audioBase64: 'AAA=', idempotencyKey: draftId, locale: 'en' })
+  assert.equal((await speech.json()).data.transcript, 'Check the paper weight')
   const [room] = await read(origin + '/api/v1/messaging/channels')
   const path = origin + '/api/v1/messaging/threads/' + room.defaultThreadId + '/messages'
   const [message] = await read(path)

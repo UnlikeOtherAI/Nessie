@@ -211,7 +211,8 @@
     "text": [
       "Di aplikasi Nessie asli, buka <strong>Admin</strong> › <strong>Model AI</strong> › <strong>Suara dan audio</strong>. Jika <strong>Dikte bahasa Inggris lokal</strong> tersedia di perangkat Anda, unduh modelnya dan izinkan akses mikrofon saat pertama kali merekam. Gunakan mikrofon dalam percakapan untuk mendikte lalu tinjau teks sebelum mengirim.",
       "Pada build Mac dan Windows dengan <strong>Nessie Dictation</strong> di menu avatar, pilih untuk membuka jendela dikte. Di Mac Anda juga dapat membuka <strong>Nessie</strong> › <strong>Alat</strong> lalu mencari <strong>Dikte</strong>. Gunakan aplikasi asli untuk menyiapkan dikte lokal dari browser.",
-      "Pengenalan berjalan di perangkat Anda. Pengunduhan berlanjut saat aplikasi terbuka dan dilanjutkan saat Anda membukanya kembali. Aplikasi memeriksa file sebelum menyediakan model."
+      "Pengenalan berjalan di perangkat Anda. Pengunduhan berlanjut saat aplikasi terbuka dan dilanjutkan saat Anda membukanya kembali. Aplikasi memeriksa file sebelum menyediakan model.",
+      "Jika dikte lokal di Android dinonaktifkan, model tim mengirim rekaman ke layanan pengenalan ucapan tim. Periksa teks sebelum mengirimnya."
     ]
   },
   "article": {

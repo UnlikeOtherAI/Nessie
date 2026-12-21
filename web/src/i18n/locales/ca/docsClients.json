@@ -365,7 +365,8 @@
       "Si és possible, fes servir imatges de menys de 100 KB per a la signatura. El límit de pujada és de 500 KB per imatge.",
       "Omple els teus propis detalls de la signatura a <strong>La teva configuració</strong> › <strong>Perfil</strong>.",
       "Els administradors de l’organització poden afegir signatures per a tothom i els de l’equip, per al seu equip. Trieu la vostra signatura per a aquest equip al perfil o en redactar un correu.",
-      "Si el lliurament no està confirmat, consulteu la carpeta de correu enviat del proveïdor abans d’escriure un altre missatge."
+      "Si el lliurament no està confirmat, consulteu la carpeta de correu enviat del proveïdor abans d’escriure un altre missatge.",
+      "Si no pots editar l’esborrany amb seguretat o no se’n confirma l’actualització, comprova’l a Gmail abans de començar un correu nou."
     ]
   },
   "translate": {

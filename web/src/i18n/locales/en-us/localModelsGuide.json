@@ -211,7 +211,8 @@
     "text": [
       "In the native Nessie app, open <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. If <strong>Local English dictation</strong> is available on your device, download its model and allow microphone access when you first record. Use the microphone in a conversation to dictate and review the text before sending.",
       "On Mac and Windows builds with <strong>Nessie Dictation</strong> in the avatar menu, choose it to open the dictation window. On Mac you can also look under <strong>Nessie</strong> › <strong>Tools</strong> for <strong>Dictation</strong>. Use a native app to set up local dictation from the browser.",
-      "Recognition runs on your device. A download continues while the app is open and resumes when you reopen it. The app checks the files before making the model available."
+      "Recognition runs on your device. A download continues while the app is open and resumes when you reopen it. The app checks the files before making the model available.",
+      "With local dictation off on Android, the team model sends your recording to your team’s speech service. Review the text before sending."
     ]
   },
   "article": {

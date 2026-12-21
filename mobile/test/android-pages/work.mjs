@@ -110,10 +110,16 @@ export function androidWork(form) {
     for (const item of [open, waiting, done]) {
       if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: item === waiting ? [log] : [] })
     }
-    if (pathname === '/api/v1/executors/dev/sessions/' + log.id + '/log') return reply({
-      session: log, entries: [{ id: log.id, at: new Date().toISOString(), kind: 'tool',
-        tool: { name: 'Paper check', status: 'completed', output: 'Sheet   Copies\nProof        2\nCover       10' } }],
-    })
+    if (pathname === '/api/v1/executors/dev/sessions/' + log.id + '/log') {
+      if (searchParams.get('before') === 'first') return reply({
+        session: log, olderCursor: null, entries: [{ id: 'initial', at: log.startedAt, kind: 'status', text: 'Preparing paper' }],
+      })
+      return reply({
+        olderCursor: 'first',
+        session: log, entries: [{ id: log.id, at: new Date().toISOString(), kind: 'tool',
+          tool: { name: 'Paper check', status: 'completed', output: 'Sheet   Copies\nProof        2\nCover       10' } }],
+      })
+    }
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return reply([])
     if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [machine] })
     if (pathname === '/api/v1/executors/' + machine.id + '/dev-settings' && request.method() === 'PUT') {

@@ -365,7 +365,8 @@
       "Use signature pictures under 100 KB where possible. The upload limit is 500 KB per picture.",
       "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>.",
       "Organisation admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email.",
-      "If delivery is unconfirmed, check Sent with your email provider before writing another message."
+      "If delivery is unconfirmed, check Sent with your email provider before writing another message.",
+      "If Nessie can’t safely edit a draft or confirm an update, check the draft in Gmail before starting a new email."
     ]
   },
   "translate": {

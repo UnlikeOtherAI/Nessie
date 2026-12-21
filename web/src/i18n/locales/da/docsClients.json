@@ -365,7 +365,8 @@
       "Brug om muligt signaturbilleder under 100 KB. Du kan uploade op til 500 KB pr. billede.",
       "Udfyld dine egne signaturoplysninger under <strong>Dine indstillinger</strong> › <strong>Profil</strong>.",
       "Organisationens administratorer kan tilføje signaturer til alle, og teamets administratorer kan tilføje dem til deres team. Vælg din signatur til teamet i din profil eller mens du skriver en e-mail.",
-      "Hvis leveringen ikke er bekræftet, skal du tjekke sendt post hos din mailudbyder, før du skriver en ny mail."
+      "Hvis leveringen ikke er bekræftet, skal du tjekke sendt post hos din mailudbyder, før du skriver en ny mail.",
+      "Hvis kladden ikke kan redigeres sikkert, eller ændringen ikke er bekræftet, skal du tjekke den i Gmail, før du starter en ny mail."
     ]
   },
   "translate": {

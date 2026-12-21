@@ -10,13 +10,21 @@ const mail = '/api/v1/comms/mail'
 
 export function androidRecovery(ids, mailbox) {
   let attempt, retried = false, latest = false, submissions = 0, reads = 0, marked = false
+  let segments = 0
   const channel = { id: dm, type: 'dm', name: 'Studio helper', teamId: ids.team,
     viewerIsMember: true, viewerCanPost: true, isGroupDm: false }
   const helper = { id: agent, name: 'Studio helper', channelIds: [dm] }
   const summary = () => ({ id: thread, title: attempt?.message, channel, unreadCount: marked ? 0 : 1 })
   const status = () => ({ dm, thread, agent, conversation: ids.conversation, inbound: ids.inbound,
-    action, retried, submissions, question: attempt?.message, latest, reads, marked })
+    action, retried, submissions, segments, question: attempt?.message, latest, reads, marked })
   const handle = (path, method, query, request, route, json, shared) => {
+    if (path === messaging + '/voice/capability' && method === 'GET') return json({ available: true })
+    if (path === messaging + '/voice/transcriptions' && method === 'POST') {
+      const { audioBase64, idempotencyKey, locale } = request.postDataJSON()
+      if (!audioBase64 || !idempotencyKey || !locale) return route.fulfill({ status: 400, json: {} })
+      segments++
+      return json({ transcript: 'Check the paper weight' })
+    }
     if (path === mail + '/accounts/mailbox/' + mailbox + '/send' && method === 'POST') {
       submissions++
       return route.fulfill({ status: 409, json: { error: { code: 'DELIVERY_UNKNOWN',

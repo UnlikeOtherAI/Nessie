@@ -365,7 +365,8 @@
       "Använd om möjligt signaturbilder under 100 KB. Uppladdningsgränsen är 500 KB per bild.",
       "Fyll i dina egna signaturuppgifter under <strong>Dina inställningar</strong> › <strong>Profil</strong>.",
       "Organisationsadministratörer kan lägga till signaturer för alla och teamadministratörer för sitt eget team. Välj din signatur för teamet i din profil eller när du skriver ett mejl.",
-      "Om leveransen inte har bekräftats ska du kontrollera skickade meddelanden hos din e-postleverantör innan du skriver ett nytt."
+      "Om leveransen inte har bekräftats ska du kontrollera skickade meddelanden hos din e-postleverantör innan du skriver ett nytt.",
+      "Om utkastet inte kan redigeras säkert eller ändringen inte har bekräftats bör du kontrollera utkastet i Gmail innan du börjar skriva ett nytt mejl."
     ]
   },
   "translate": {

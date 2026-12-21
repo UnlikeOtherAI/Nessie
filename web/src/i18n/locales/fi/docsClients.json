@@ -365,7 +365,8 @@
       "Käytä mahdollisuuksien mukaan alle 100 kt:n allekirjoituskuvia. Latausraja on 500 kt kuvaa kohti.",
       "Täytä omat allekirjoitustietosi kohdassa <strong>Omat asetukset</strong> › <strong>Profiili</strong>.",
       "Organisaation ylläpitäjät voivat lisätä allekirjoituksia kaikille ja tiimin ylläpitäjät omalle tiimilleen. Valitse tiimissä käyttämäsi allekirjoitus profiilissasi tai sähköpostia kirjoittaessasi.",
-      "Jos toimitusta ei ole vahvistettu, tarkista sähköpostipalvelun lähetetyt viestit ennen uuden viestin kirjoittamista."
+      "Jos toimitusta ei ole vahvistettu, tarkista sähköpostipalvelun lähetetyt viestit ennen uuden viestin kirjoittamista.",
+      "Jos luonnosta ei voi muokata turvallisesti tai muutosta ei ole vahvistettu, tarkista luonnos Gmailissa ennen uuden viestin aloittamista."
     ]
   },
   "translate": {

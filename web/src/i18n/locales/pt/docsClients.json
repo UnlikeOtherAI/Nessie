@@ -365,7 +365,8 @@
       "Sempre que possível, utilize imagens de assinatura com menos de 100 KB. O limite de carregamento é de 500 KB por imagem.",
       "Preencha os seus próprios dados de assinatura em <strong>As suas definições</strong> › <strong>Perfil</strong>.",
       "Os administradores da organização podem adicionar assinaturas para todos e os administradores de equipa para a sua equipa. Escolha a sua assinatura para esta equipa no perfil ou ao escrever um e-mail.",
-      "Se a entrega não estiver confirmada, consulte a pasta de enviados do seu fornecedor de e-mail antes de escrever outra mensagem."
+      "Se a entrega não estiver confirmada, consulte a pasta de enviados do seu fornecedor de e-mail antes de escrever outra mensagem.",
+      "Se não for possível editar o rascunho em segurança ou confirmar a alteração, consulte o rascunho no Gmail antes de iniciar um novo email."
     ]
   },
   "translate": {

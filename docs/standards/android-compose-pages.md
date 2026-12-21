@@ -161,6 +161,16 @@ that hides a sensitive reader must not release a retained edit.
 Use the private draft store to record uncertain writes before sending. Scope
 each receipt to the origin, account, organisation, team and destination. Restore
 the frozen payload or look up the server action before creating a new request.
+Use the existing microphone and segment queue for dictation in chat and Mail.
+A ready, enabled local recognizer needs no network. With local dictation turned
+off, check the selected team’s voice capability. If local setup is incomplete,
+explain where audio goes and require the person to choose the team service.
+Bind each segment to its recording and page owner. Only insert a complete
+transcript into the originating draft. Never send the draft automatically.
+
+Only edit an existing Gmail draft when the live provider marks it editable and
+every attachment has a stable fingerprint. Otherwise point to Gmail. Keep an
+unconfirmed draft update distinct from an unconfirmed delivery.
 For Mail, check the action ID, provider and connection before accepting its
 status. A confirmed undo releases the receipt and rotates the request keys.
 For Dev steering, use the admitted link and the original client action ID

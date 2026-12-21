@@ -365,7 +365,8 @@
       "Mümkünse imza görsellerini 100 KB altında tutun. Yükleme sınırı görsel başına 500 KB’dir.",
       "<strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde kendi imza bilgilerinizi doldurun.",
       "Kuruluş yöneticileri herkes için, ekip yöneticileri ise kendi ekipleri için imza ekleyebilir. Ekibiniz için kullanacağınız imzayı profilinizden veya e-posta yazarken seçin.",
-      "Teslim onaylanmadıysa yeni bir ileti yazmadan önce e-posta sağlayıcınızdaki gönderilen iletileri kontrol edin."
+      "Teslim onaylanmadıysa yeni bir ileti yazmadan önce e-posta sağlayıcınızdaki gönderilen iletileri kontrol edin.",
+      "Taslak güvenle düzenlenemiyorsa veya değişiklik doğrulanmadıysa yeni bir e-posta yazmadan önce taslağı Gmail’de kontrol edin."
     ]
   },
   "translate": {

@@ -10,6 +10,7 @@ export function draftRecovery(connectionId) {
   let content = { subject: 'Studio estimate', to: ['studio@example.invalid'], body: 'Draft proof', format: 'plain' }
   let refusal = 0
   let hideSource = false
+  let restriction = ''
   let submissions = 0
   return {
     state: () => ({ id: draftId, state: action.state, submissions }),
@@ -18,7 +19,15 @@ export function draftRecovery(connectionId) {
         case 'mail-draft-gone': refusal = 404; break
         case 'mail-draft-offline': refusal = 503; break
         case 'mail-source-gone': hideSource = true; break
-        case 'mail-restore': refusal = 0; hideSource = false; break
+        case 'mail-draft-html': restriction = 'html'; break
+        case 'mail-draft-attachment': restriction = 'attachment'; break
+        case 'mail-draft-uncertain': action.state = 'update_unknown'; break
+        case 'mail-restore':
+          refusal = 0
+          hideSource = false
+          restriction = ''
+          if (action.state === 'update_unknown') action.state = 'draft'
+          break
         default: return false
       }
       return true
@@ -28,8 +37,10 @@ export function draftRecovery(connectionId) {
         return error(404, 'NOT_FOUND', 'Message removed')
       }
       if (path === draftPath) {
-        if (refusal || action.state !== 'draft') return error(refusal || 404, 'NOT_AVAILABLE', 'Draft unavailable')
-        if (method === 'GET') return json({ ...content, action })
+        if (refusal || !['draft', 'update_unknown'].includes(action.state)) return error(refusal || 404, 'NOT_AVAILABLE', 'Draft unavailable')
+        if (method === 'GET') return json({ ...content, action, editable: restriction !== 'html',
+          attachments: restriction === 'attachment' ? [{ filename: 'Colour proof.pdf' }] : [] })
+        if (action.state !== 'draft' || restriction) return error(409, 'DRAFT_NOT_SENDABLE', 'Inspect Gmail')
         if (method === 'PATCH') {
           content = request.postDataJSON()
           return json({ ...action, contentFingerprint: 'studio-revision' })
