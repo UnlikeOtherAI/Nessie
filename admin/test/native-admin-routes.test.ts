@@ -4,6 +4,8 @@ import { NATIVE_ADMIN_PAGES, isComposePage, nativeAdminPage } from '@nessie/scre
 import { AdminPresentation, type AdminScreen } from '../src/lib/native-admin-presentation'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { isAndroidNativePage, isNativeAdminRoute, type NativeShellInfo } from '../src/lib/native-shell'
+import { programAccess } from '../src/components/features/native-admin/program-access'
+import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
 import { matchSurface } from '../src/navigation/surfaces'
 
 const ios: NativeShellInfo = { app: 'nessie', platform: 'ios', nativeStack: 1, chatPreview: 2,
@@ -49,6 +51,7 @@ test('Admin keeps the shared menu and only takes queries the page understands', 
   assert.equal(nativeAdminPage('/admin/billing/cycles?billing_mode=live'), 'billingCycles')
   assert.equal(nativeAdminPage('/admin/advanced/agent-store-review?status=decided'), 'storeReview')
   for (const path of ['/admin/billing/cycles?billing_mode=unknown',
+    '/admin/security/programs/invalid', '/admin/personal/security/programs/invalid',
     '/admin/advanced/agent-store-review?status=all', '/admin/security/audit/invalid',
     '/admin/billing/invoices?billing_mode=live&billing_mode=sandbox', '/admin', '/settings', '/admin/site-agents/:installationId', '/admin/agents?page=Infinity', '/admin/agents?team=other', '/admin/agents?scope=mine&scope=shared',
     '/admin/agents?scope=unknown', '/admin/agents#edit', '/admin/advanced/super-users?agentCard=1',
@@ -120,4 +123,31 @@ test('form commands validate the complete current form and reject unrelated fiel
   disconnect()
   source.perform(key + ':' + JSON.stringify(input))
   assert.deepEqual(saved, [input])
+})
+
+test('program settings require a personal grant and the selected team', () => {
+  const credential: PairedAgentRow = {
+    id: 'credential', label: 'Tool', createdAt: '2026-01-01', expiresAt: '2999-01-01', lastUsedAt: null,
+    revokedAt: null, teams: [{ id: 'one', name: 'First' }, { id: 'two', name: 'Second' }], homeTeamId: 'one',
+    scopes: ['coding_sessions_execute', 'mail_read'],
+  }
+  for (const id of ['one', 'two', 'three', undefined]) {
+    const org = programAccess(credential, false, id)
+    assert.deepEqual(org, { teamId: undefined, teams: false, canAdd: false, canExpand: false,
+      showMail: false, chooseMail: false, launchTeam: undefined })
+  }
+  const home = programAccess(credential, true, 'one')
+  assert.deepEqual(home, { teamId: 'one', teams: true, canAdd: false, canExpand: true,
+    showMail: true, chooseMail: false, launchTeam: 'one' })
+  const connected = programAccess(credential, true, 'two')
+  assert.deepEqual(connected, { ...home, teamId: 'two', launchTeam: 'two', canExpand: false })
+  const other = programAccess(credential, true, 'three')
+  assert.deepEqual(other, { ...connected, teamId: 'three', launchTeam: undefined, chooseMail: true, canAdd: true })
+  assert.equal(programAccess({ ...credential, allTeams: true }, true, 'one').canExpand, false)
+  assert.equal(programAccess({ ...credential, resourceTeamId: 'one' }, true, 'three').canAdd, false)
+  for (const fields of [{ expiresAt: '2020-01-01' }, { revokedAt: '2026-02-02' }, { scopes: [] }]) {
+    const ended = { ...credential, ...fields }
+    assert.equal(programAccess(ended, true, 'one').launchTeam, undefined)
+    assert.equal(programAccess(ended, true, 'three').chooseMail, false)
+  }
 })

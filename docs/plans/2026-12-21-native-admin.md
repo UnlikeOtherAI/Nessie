@@ -90,7 +90,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/billing/invoices` | `BillingInvoicesPage` | Native |
 | `/admin/security` | `AdminSecurityPage` | Hosted |
 | `/admin/security/audit/:entryId` | `AuditEntryPage` | Native |
-| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | Hosted |
+| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | Native |
 | `/admin/advanced/tools` | `ToolsPage` | Hosted |
 | `/admin/advanced/tools/:toolId` | `ToolDetailPage` | Hosted |
 | `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | Hosted |
@@ -131,7 +131,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/keys` | `SecretsPage` | Redirect to Security → Access keys |
 | `/admin/personal/usage` | `PersonalUsagePage` | Hosted |
 | `/admin/personal/security` | `PersonalSecurityRedirect` | Redirect to Security with incoming state |
-| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | Hosted |
+| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | Native |
 
 ## Focused checks
 

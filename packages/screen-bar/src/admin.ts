@@ -13,6 +13,8 @@ export const NATIVE_ADMIN_PAGES = {
   enterprise: '/admin/enterprise',
   billingCycles: '/admin/billing/cycles',
   billingInvoices: '/admin/billing/invoices',
+  program: '/admin/security/programs/:credentialId',
+  personalProgram: '/admin/personal/security/programs/:credentialId',
   auditEntry: '/admin/security/audit/:entryId',
   storeReview: '/admin/advanced/agent-store-review',
   superUsers: '/admin/advanced/super-users',

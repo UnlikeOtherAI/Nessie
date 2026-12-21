@@ -1,21 +1,15 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useCurrentOrganization } from '../../../facades/organization/hooks'
+import { OrganizationGate } from './OrganizationGate'
 import { useDomainSettings } from '../settings/useDomainSettings'
 import { AdminContent, useAdminList } from './AdminContent'
 import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-admin-presentation'
 
 export default function Enterprise({ publish }: AdminPublisher) {
   const { t } = useTranslation('settings')
-  const organization = useCurrentOrganization()
-  const { state } = useAdminList()
-  const pending = state(organization, t('organization.accessLoadFailed'))
-  const status = organization.data?.administration.status
-  if (!pending && status === 'allowed') return <DomainSettings publish={publish} />
-  return <AdminContent title={t('enterprise.title')} publish={publish} items={pending ?? [{
-    kind: 'empty', id: 'access', label: t(status === 'unavailable'
-      ? 'organization.accessCheckFailed' : 'organization.adminOnlyPage'),
-  }]} />
+  return <OrganizationGate publish={publish} title={t('enterprise.title')}>
+    <DomainSettings publish={publish} />
+  </OrganizationGate>
 }
 
 function DomainSettings({ publish }: AdminPublisher) {

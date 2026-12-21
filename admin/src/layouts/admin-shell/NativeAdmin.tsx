@@ -13,6 +13,7 @@ const SiteAgents = lazy(() => import('../../components/features/native-admin/Sit
 const SiteAgentEditor = lazy(() => import('../../components/features/native-admin/SiteAgentEditor'))
 const BillingCycles = lazy(() => import('../../components/features/native-admin/BillingCycles'))
 const BillingInvoices = lazy(() => import('../../components/features/native-admin/BillingInvoices'))
+const Program = lazy(() => import('../../components/features/native-admin/Program'))
 const AuditEntry = lazy(() => import('../../components/features/native-admin/AuditEntry'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
@@ -36,22 +37,24 @@ function SuperUsers({ publish }: AdminPublisher) {
 const pages = {
   agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
-  auditEntry: AuditEntry, storeReview: StoreReview,
+  auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>(['superUsers', 'storeReview'])
 
-export default function NativeAdmin({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
-  const superAdmin = useIsSuperAdmin()
+function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
   const { t: common } = useTranslation('common')
   const { t: shell } = useTranslation('shell')
   const { t: store } = useTranslation('agentStore')
-  if (restricted.has(page) && !superAdmin) {
-    if (page === 'storeReview') return <AdminContent title={store('review.title')} publish={publish}
+  if (page === 'storeReview') return <AdminContent title={store('review.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: store('review.notReviewer') }]} />
-    return <AdminContent title={shell('adminNav.adminNavigation.items.superUsers')} publish={publish}
+  return <AdminContent title={shell('adminNav.adminNavigation.items.superUsers')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
-  }
+}
+
+export default function NativeAdmin({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
+  const superAdmin = useIsSuperAdmin()
+  if (restricted.has(page) && !superAdmin) return <Restricted page={page} publish={publish} />
   const Page = pages[page]
   return <Page publish={publish} />
 }
