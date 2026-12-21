@@ -151,3 +151,19 @@ test('program settings require a personal grant and the selected team', () => {
     assert.equal(programAccess(ended, true, 'three').chooseMail, false)
   }
 })
+
+test('native schedules accept only valid timestamps on the visible form', () => {
+  const session = new AdminPresentation('/admin/personal/status/current')
+  const calls: string[] = []
+  session.connect(() => undefined)
+  session.publish({ title: 'Status', items: [
+    { kind: 'time', id: 'from', form: 'plan', label: 'Start', value: '0' },
+    { kind: 'dateTime', id: 'ends', form: 'plan', label: 'End', value: '60000' },
+    { kind: 'submit', id: 'save', form: 'plan', label: 'Save', run: values => calls.push(String(values.ends)) },
+  ] })
+  for (const from of ['today', 'NaN', '1e99', '9999999999999999', '', '1.5']) {
+    session.perform('1:1:' + JSON.stringify({ from, ends: '60000' }))
+  }
+  session.perform('1:1:' + JSON.stringify({ from: '0', ends: '60000' }))
+  assert.deepEqual(calls, ['60000'])
+})

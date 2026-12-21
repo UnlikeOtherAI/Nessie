@@ -114,7 +114,7 @@ struct AdminSnapshot: Decodable {
 
   struct Item: Decodable, Identifiable {
     enum Kind: String, Decodable {
-      case row, button, notice, empty, loading, tabs, chips, select, pager, field, area, toggle, submit, code
+      case row, button, notice, empty, loading, tabs, chips, select, pager, field, area, toggle, submit, code, time, dateTime
     }
 
     let id: String

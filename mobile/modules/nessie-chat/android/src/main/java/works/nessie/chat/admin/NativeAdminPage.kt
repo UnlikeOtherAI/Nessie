@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.key
+import java.util.Date
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -35,28 +36,39 @@ internal fun NativeAdminPage(session: PageSession) {
             LaunchedEffect(sheet != null) {
                 drafts.keys.retainAll(screen.rows("items").map { it.id }.toSet())
             }
-            fun send(command: Int) {
-                if (command <= 0) return
-                val form = active.find { it.text("kind") == "submit" && it.optInt("run") == command }?.text("form")
-                val payload = if (form == null) "" else {
-                    val values = JSONObject()
-                    active.filter { it.text("form") == form && it.has("value") }.forEach {
-                        values.put(it.id, drafts[it.id] ?: it.text("value"))
-                    }
-                    ":$values"
-                }
-                session.emit("admin", "$revision:$command$payload")
+            // A local function reference compares equal across recompositions even when its
+            // captured command table changed. Give callbacks the identity of this snapshot.
+            val send: (Int) -> Unit = remember(session, revision) {
+                { command -> if (command > 0) sendAdminCommand(session, revision, active, drafts, command) }
             }
             screen.rows("items").forEach { item ->
-                key(item.id) { AdminControl(item, drafts, ::send) }
+                key(item.id) { AdminControl(item, drafts, send) }
             }
             if (sheet != null) {
                 NessieSheet(sheet.text("title"), true, { send(sheet.optInt("close")) }) {
-                    sheet.rows("items").forEach { item -> key(item.id) { AdminControl(item, drafts, ::send) } }
+                    sheet.rows("items").forEach { item -> key(item.id) { AdminControl(item, drafts, send) } }
                 }
             }
         }
     }
+}
+
+private fun sendAdminCommand(
+    session: PageSession,
+    revision: Int,
+    items: List<JSONObject>,
+    drafts: Map<String, String>,
+    command: Int,
+) {
+    val form = items.find { it.text("kind") == "submit" && it.optInt("run") == command }?.text("form")
+    val payload = if (form == null) "" else {
+        val values = JSONObject()
+        items.filter { it.text("form") == form && it.has("value") }.forEach {
+            values.put(it.id, drafts[it.id] ?: it.text("value"))
+        }
+        ":$values"
+    }
+    session.emit("admin", "$revision:$command$payload")
 }
 
 @Composable
@@ -67,7 +79,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
     val selected = item.text("selected")
     val run = item.optInt("run")
     val danger = item.optBoolean("danger")
-    fun select(id: String) {
+    val select: (String) -> Unit = { id ->
         if (selected != id) choices.find { it.id == id }?.let { send(it.optInt("run")) }
     }
     when (item.text("kind")) {
@@ -89,19 +101,26 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             label, (drafts[item.id] ?: item.text("value")).toBoolean(), { drafts[item.id] = it.toString() },
             detail = detail, isBusy = item.optBoolean("disabled"),
         )
+        "time", "dateTime" -> NessiePageMargin {
+            val value = (drafts[item.id] ?: item.text("value")).toLongOrNull() ?: return@NessiePageMargin
+            NessieDateField(
+                label, Date(value), { if (!item.optBoolean("disabled")) drafts[item.id] = it.time.toString() },
+                mode = if (item.text("kind") == "time") NessieDateMode.Time else NessieDateMode.DateTime,
+            )
+        }
         "field", "area" -> NessiePageMargin {
             val error = item.text("error").ifEmpty { null }
             val value = drafts[item.id] ?: item.text("value")
-            fun edit(next: String) {
+            val edit: (String) -> Unit = { next ->
                 if (!item.optBoolean("disabled") && next.length <= item.optInt("limit", Int.MAX_VALUE)) {
                     drafts[item.id] = next
                 }
             }
             NessieFormField(label, isRequired = item.optBoolean("required"), help = detail, error = error) {
                 if (item.text("kind") == "area") {
-                    NessieTextArea(value, ::edit, item.text("placeholder"), hasError = error != null)
+                    NessieTextArea(value, edit, item.text("placeholder"), hasError = error != null)
                 } else {
-                    NessieTextField(value, ::edit, item.text("placeholder"), hasError = error != null)
+                    NessieTextField(value, edit, item.text("placeholder"), hasError = error != null)
                 }
             }
         }
@@ -145,7 +164,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             })
         }
         "loading" -> NessieSpinner(label = label.ifEmpty { null })
-        "tabs" -> NessieTabStrip(selected, ::select, choices.map { NessieTab(it.id, it.text("label")) })
+        "tabs" -> NessieTabStrip(selected, select, choices.map { NessieTab(it.id, it.text("label")) })
         "chips" -> NessieChipStrip {
             choices.forEach { option ->
                 NessieChip(option.text("label"), isSelected = selected == option.id, onClick = { select(option.id) })
@@ -153,7 +172,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
         }
         "select" -> NessiePageMargin {
             NessieFormField(label) {
-                NessieSelect(label, selected, ::select, choices.map { NessieOption(it.id, it.text("label")) })
+                NessieSelect(label, selected, select, choices.map { NessieOption(it.id, it.text("label")) })
             }
         }
         "pager" -> NessiePager(

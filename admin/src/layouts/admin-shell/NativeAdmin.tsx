@@ -13,6 +13,8 @@ const SiteAgents = lazy(() => import('../../components/features/native-admin/Sit
 const SiteAgentEditor = lazy(() => import('../../components/features/native-admin/SiteAgentEditor'))
 const BillingCycles = lazy(() => import('../../components/features/native-admin/BillingCycles'))
 const BillingInvoices = lazy(() => import('../../components/features/native-admin/BillingInvoices'))
+const Statuses = lazy(() => import('../../components/features/native-admin/Statuses'))
+const StatusDetail = lazy(() => import('../../components/features/native-admin/StatusDetail'))
 const Program = lazy(() => import('../../components/features/native-admin/Program'))
 const AuditEntry = lazy(() => import('../../components/features/native-admin/AuditEntry'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
@@ -37,6 +39,7 @@ function SuperUsers({ publish }: AdminPublisher) {
 const pages = {
   agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
+  statuses: Statuses, status: StatusDetail,
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }

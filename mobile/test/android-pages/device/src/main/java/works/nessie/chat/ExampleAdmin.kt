@@ -8,7 +8,8 @@ internal class ExampleAdmin {
     private var filter = "shared"
     private var confirming = false
     private var deleted = false
-    private var downloadFailed = false
+    private var attempts = 0
+    private val downloadFailed get() = attempts == 1
     private var detail = false
     private var saved: String? = null
     private var revision = 1
@@ -26,6 +27,9 @@ internal class ExampleAdmin {
                 {"kind":"area","id":"instructions","label":"Instructions","form":"setup","value":""},
                 {"kind":"submit","id":"save","label":"Save setup","primary":true,"form":"setup","run":8}"""
             detail -> """{"kind":"row","id":"agent","label":"Studio assistant","detail":"Illustrator"},
+                {"kind":"dateTime","id":"starts","form":"plan","label":"Starts","value":"1797854400000"},
+                {"kind":"time","id":"until","form":"plan","label":"End time","value":"1797858000000"},
+                {"kind":"submit","id":"schedule","label":"Add schedule","form":"plan","run":12},
                 {"kind":"button","id":"return","label":"Back to agents","run":10}"""
             filter == "mine" -> """$filters,{"id":"private","kind":"row","label":"Editor","detail":"Private"}"""
             deleted -> """$filters,{"id":"empty","kind":"empty","label":"No shared agents"}"""
@@ -35,7 +39,8 @@ internal class ExampleAdmin {
                 "detail":"Illustrator · Active · Owned by Jo Smith","choices":[
                 {"id":"delete","label":"Delete Studio assistant","danger":true,"run":5}]}"""
         }
-        val failure = if (!downloadFailed) "" else """{"kind":"notice","id":"failed","tone":"danger",
+        val failure = if (attempts > 1) """{"kind":"notice","id":"started","tone":"success",
+            "label":"Download started."},""" else if (!downloadFailed) "" else """{"kind":"notice","id":"failed","tone":"danger",
             "label":"Couldn’t download the ZIP. Nothing has been deleted. Try again before deleting if you want to keep the documents."},"""
         val downloadLabel = if (downloadFailed) "Try download again" else "Download documents (ZIP)"
         val sheet = if (!confirming) "" else ""","sheet":{"title":"Delete Studio assistant?","close":6,"items":[
@@ -55,11 +60,16 @@ internal class ExampleAdmin {
             "2" -> tab = "sites"
             "3" -> filter = "mine"
             "4" -> filter = "shared"
-            "5" -> { confirming = true; downloadFailed = false }
+            "5" -> { confirming = true; attempts = 0 }
             "9" -> detail = true
             "10" -> detail = false
-            "11" -> downloadFailed = true
+            "11" -> attempts++
             "6" -> confirming = false
+            "12" -> {
+                val values = JSONObject(command.substringAfter(':'))
+                saved = values.getString("starts") + " · " + values.getString("until")
+                tab = "sites"
+            }
             "8" -> {
                 val values = JSONObject(command.substringAfter(':'))
                 saved = values.getString("name") + " · " + values.getString("conversation") + " · " +

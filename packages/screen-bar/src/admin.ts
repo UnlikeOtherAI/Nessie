@@ -14,6 +14,8 @@ export const NATIVE_ADMIN_PAGES = {
   billingCycles: '/admin/billing/cycles',
   billingInvoices: '/admin/billing/invoices',
   program: '/admin/security/programs/:credentialId',
+  statuses: '/admin/personal/status',
+  status: '/admin/personal/status/:statusId',
   personalProgram: '/admin/personal/security/programs/:credentialId',
   auditEntry: '/admin/security/audit/:entryId',
   storeReview: '/admin/advanced/agent-store-review',

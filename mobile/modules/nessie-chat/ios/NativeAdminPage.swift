@@ -86,6 +86,18 @@ struct NativeAdminPage: View {
           })
         }
       }
+    case .time, .dateTime:
+      NessieDateField(
+        label,
+        selection: Binding(
+          get: {
+            let milliseconds = Double(drafts[item.id] ?? item.value ?? "") ?? 0
+            return Date(timeIntervalSince1970: milliseconds / 1_000)
+          },
+          set: { drafts[item.id] = String(Int64(($0.timeIntervalSince1970 * 1_000).rounded())) }
+        ),
+        mode: item.kind == .time ? .time : .dateTime
+      ).disabled(item.disabled == true).nessiePageMargin()
     case .field, .area, .toggle:
       let value = Binding<String>(
         get: { drafts[item.id] ?? item.value ?? "" },

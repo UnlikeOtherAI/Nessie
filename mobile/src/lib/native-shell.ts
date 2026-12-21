@@ -138,7 +138,8 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     && info.chatPreview && info.chatApiOrigin
   const dev = ((clients && info.formFactor !== 'large-phone-landscape') || previewPages
     || (info.androidPages === 2 && info.app === 'nessie' && info.platform === 'android' && info.chatApiOrigin)) && devSections.length > 0
-  const admin = Object.keys(NATIVE_ADMIN_PAGES).filter(id => Array.isArray(info.nativeAdmin) && info.nativeAdmin.includes(id))
+  const admin = Object.keys(NATIVE_ADMIN_PAGES).filter(id =>
+    Array.isArray(info.nativeAdmin) && info.nativeAdmin.includes(id))
   const adminSupported = info.app === 'nessie' && info.chatApiOrigin && admin.length > 0 && (
     (info.platform === 'ios' && info.nativeStack && info.chatPreview && ['phone', 'ipad'].includes(info.formFactor))
     || (info.platform === 'android' && info.androidPages === 2 && info.formFactor !== 'ipad'))

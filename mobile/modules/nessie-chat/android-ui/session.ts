@@ -239,7 +239,8 @@ function retire(owner: string) {
 export const androidChatModule = transport && {
   /** The Dev screens this build draws natively (android-ui/dev), advertised to the page. */
   devSections: [...DEV_SECTIONS],
-  adminScreen: transport.adminScreen ? (owner: string, wire: string) => transport.adminScreen?.(owner, wire) : undefined,
+  adminScreen: transport.adminScreen
+    ? (owner: string, wire: string) => transport.adminScreen?.(owner, wire) : undefined,
   admit(grant: Grant, origin: string) {
     if (!nativeChatApiOrigin(origin, origin)) return
     const scope = JSON.stringify([origin, grant.generation, grant.userId, grant.organizationId, grant.teamId])

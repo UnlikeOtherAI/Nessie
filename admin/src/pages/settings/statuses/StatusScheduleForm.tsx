@@ -32,13 +32,8 @@ type Props = {
   selectedStatus: UserStatusRecord
 }
 
-const WEEKDAYS = [1, 2, 3, 4, 5, 6, 0]
-const FALLBACK_TIME_ZONES = ['Europe/Prague', 'Europe/London', 'Europe/Paris', 'Europe/Berlin', 'America/New_York', 'Asia/Tokyo', 'UTC']
-type SupportedValuesIntl = typeof Intl & { supportedValuesOf?: (key: 'timeZone') => string[] }
-const getTimeZoneOptions = (selected: string) => {
-  const values = (Intl as SupportedValuesIntl).supportedValuesOf?.('timeZone') ?? FALLBACK_TIME_ZONES
-  return [...new Set([selected, ...values].filter(Boolean))].sort((a, b) => a.localeCompare(b))
-}
+import { WEEKDAYS, getTimeZoneOptions } from './status-schedule-options'
+
 export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedStatus }: Props) => {
   const { t, i18n } = useTranslation('settings')
   const [editorOpen, setEditorOpen] = useState(false)

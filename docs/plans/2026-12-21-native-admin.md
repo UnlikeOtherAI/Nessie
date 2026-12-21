@@ -120,8 +120,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/profile` | `SettingsProfilePage` | Hosted |
 | `/admin/personal/notifications` | `NotificationsPage` | Hosted |
 | `/admin/personal/appearance` | `AppearancePage` | Hosted |
-| `/admin/personal/status` | `StatusesPage` | Hosted |
-| `/admin/personal/status/:statusId` | `StatusDetailPage` | Hosted |
+| `/admin/personal/status` | `StatusesPage` | Native |
+| `/admin/personal/status/:statusId` | `StatusDetailPage` | Native |
 | `/admin/personal/google` | `GooglePage` | Hosted |
 | `/admin/personal/google/:accountId` | `GoogleAccountPage` | Hosted |
 | `/admin/personal/hubspot` | `RedirectRoute` | Redirect to Apps |

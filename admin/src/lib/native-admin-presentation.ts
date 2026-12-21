@@ -3,7 +3,7 @@
 export type Command = () => void
 export type FormValues = Readonly<Record<string, string>>
 type Field = {
-  kind: 'field' | 'area' | 'toggle'
+  kind: 'field' | 'area' | 'toggle' | 'time' | 'dateTime'
   label: string; form: string; value: string; detail?: string; required?: boolean; error?: string
   placeholder?: string; limit?: number; disabled?: boolean
 }
@@ -27,6 +27,7 @@ export type AdminPublisher = { publish: (screen: AdminScreen) => void }
 
 function isField(item: AdminItem): item is Field & { id: string } {
   return item.kind === 'field' || item.kind === 'area' || item.kind === 'toggle'
+    || item.kind === 'time' || item.kind === 'dateTime'
 }
 
 // Only the declared fields on the visible form may be submitted, including unchanged values.
@@ -42,6 +43,8 @@ function submitForm(items: AdminItem[], item: Submission, payload?: string) {
     const value: unknown = (input as Record<string, unknown>)[field.id]
     if (typeof value !== 'string' || (field.limit !== undefined && value.length > field.limit)
       || (field.kind === 'toggle' && value !== 'true' && value !== 'false')
+      || ((field.kind === 'time' || field.kind === 'dateTime')
+        && (!/^-?\d{1,16}$/.test(value) || !Number.isFinite(new Date(Number(value)).getTime())))
       || (field.disabled && value !== field.value)) return
     values[field.id] = value
   }
