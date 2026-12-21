@@ -104,6 +104,7 @@ internal class AndroidSessionStart {
             accounts.map { it.obj("user") }.filter { it.id.isNotBlank() && it.id != session.grant["userId"] }
                 .distinctBy { it.id }.map { user ->
                     JSONObject().put("user", JSONObject().put("id", user.id)
+                        .put("email", user.text("email")).put("avatarUrl", user.text("avatarUrl"))
                         .put("displayName", user.text("displayName").ifBlank { user.text("email") }))
                 }
         }

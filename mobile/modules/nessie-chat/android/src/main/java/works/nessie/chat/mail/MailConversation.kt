@@ -56,7 +56,8 @@ internal fun MailThread(
     }
     val subject = messages.firstOrNull()?.text("subject").orEmpty().ifBlank { data.text("subject") }
     PageNote(subject.ifBlank { session.mail("mail.noSubject") })
-    MailThreadActions(session, account, thread, folder, subject, messages, grant.text("scope") == "personal")
+    val finance = remember(path) { mutableStateOf<FinanceFile?>(null) }
+    MailThreadActions(session, account, thread, folder, subject, messages, grant.text("scope") == "personal", finance)
     fun openSeededDraft(message: JSONObject, purpose: String, draft: MailLink) {
         actions.submit(purpose, session.copy("mail.saveDraftFailed")) {
             // Reopening the same compose doorway preserves edits and held sends.
@@ -87,14 +88,12 @@ internal fun MailThread(
                     openSeededDraft(message, "resend", draft)
                 }
                 val raw = message.text("body")
+                val composeLink: ((MailLink) -> Unit)? = if (!grant.optBoolean("canCompose")) null else { link ->
+                    openSeededDraft(message, "mailto", link)
+                }
                 if (message.text("bodyFormat") == "html") {
-                    MailReading(
-                        session, raw, message.id, message.optBoolean("blockedRemoteContent"),
-                        onCompose = if (!grant.optBoolean("canCompose")) null else { link ->
-                            openSeededDraft(message, "mailto", link)
-                        },
-                    )
-                } else PlainMailReading(session, raw)
+                    MailReading(session, raw, message.id, message.optBoolean("blockedRemoteContent"), composeLink)
+                } else PlainMailReading(session, raw, composeLink)
                 val zip = message.text("downloadZipPath")
                 if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
                     saveFile(zip, "attachments.zip")
@@ -103,7 +102,7 @@ internal fun MailThread(
                     val name = file.text("filename").ifEmpty { file.text("name") }
                     val id = segment(message.id)
                     if (id.isNotEmpty() && name.isNotEmpty()) {
-                        val base = "$endpoint/messages/$id/attachments/$index"
+                        val base = "$endpoint/messages/$id/attachments/${file.optInt("index", index)}"
                         val url = clientsQuery(base, mapOf("folder" to folder))
                         key(message.id, url) {
                             PageAttachment(session, actions, name, url, file.attachmentContentType(), saveFile,
@@ -111,6 +110,9 @@ internal fun MailThread(
                         }
                         PageButton(session.copy("Save to Nessie Documents"), actions.busy == null) {
                             saveDocument = MailFileSource(base, name, folder, grant.text("scope") == "personal")
+                        }
+                        financeFile(message.id, index, file)?.let { item ->
+                            PageButton(session.copy("Send to Finance"), actions.busy == null) { finance.value = item }
                         }
                     }
                 }

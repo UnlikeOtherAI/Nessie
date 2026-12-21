@@ -68,7 +68,10 @@ internal fun ContactPerson(session: PageSession, actions: PageActions, id: Strin
 }
 
 @Composable
-internal fun ContactDetails(session: PageSession, actions: PageActions, contact: JSONObject, linked: Boolean = false, inbox: Boolean = false) {
+internal fun ContactDetails(
+    session: PageSession, actions: PageActions, contact: JSONObject, linked: Boolean = false, inbox: Boolean = false,
+    recovery: AssignmentRecovery = remember(session.route.owner, contact.id) { AssignmentRecovery() },
+) {
     val authority = readPage(session.route.owner to "contact-authority", actions.version) {
         session.get("$CLIENTS_API/crm-authorities").rows("authorities").firstOrNull {
             it.text("teamId") == session.route.team
@@ -87,8 +90,13 @@ internal fun ContactDetails(session: PageSession, actions: PageActions, contact:
     var identity by remember(contact.id) {
         mutableStateOf(contact.rows("identities").firstOrNull { it.id == session.clientsParam("assign") })
     }
-    LaunchedEffect(contact.id, identity?.id, authority.value) {
-        if (identity != null && authority.value != null && session.clientsParam("assign") == identity?.id) sheet = "assign"
+    LaunchedEffect(contact.id, authority.value) {
+        val provider = authority.value?.text("provider") ?: return@LaunchedEffect
+        val pending = contact.rows("identities").firstOrNull { recovery.forAddress(contact.id, it.id, provider) != null }
+        if (pending != null && contact.optBoolean("canAct")) {
+            identity = pending
+            sheet = "assign"
+        } else if (identity != null && session.clientsParam("assign") == identity?.id) sheet = "assign"
     }
     var split by remember(contact.id) { mutableStateOf<JSONObject?>(null) }
     val writable = contact.optBoolean("canAct")
@@ -158,7 +166,7 @@ internal fun ContactDetails(session: PageSession, actions: PageActions, contact:
                     ContactCreateRecord(session, actions, it, contact, "") { sheet = "" }
                 }
                 else -> ContactMatch(session, actions, contact, identity, sheet, authority.value,
-                    suggestions.firstOrNull { it.id == review }) { sheet = "" }
+                    suggestions.firstOrNull { it.id == review }, recovery) { sheet = "" }
             }
         }
     }

@@ -48,7 +48,8 @@
     "title": "Radite na zapisu osobe",
     "text": [
       "Otvorite nekoga iz <strong>Osobe</strong>. <strong>Pregled</strong> prikazuje ko je, njegova praćenja, posljednju bilješku i njegove veze. <strong>Vremenska linija</strong> je historija: pritisnite <strong>Dodaj bilješku</strong>, ili <strong>Zabilježi interakciju</strong> za poziv, sastanak ili e-poštu. <strong>Razgovori</strong> navodi svaki razgovor s njim preko svih kanala, a <strong>Detalji</strong> sadrže njegova polja. Na iPhoneu dodirnite <strong>Edit</strong>, izmijenite polja i dodirnite <strong>Save</strong>.",
-      "Pritisnite <strong>Dodaj praćenje</strong> za nešto što treba uraditi kasnije. Pojavljuje se u <strong>Klijenti</strong> › <strong>Zadaci</strong>."
+      "Pritisnite <strong>Dodaj praćenje</strong> za nešto što treba uraditi kasnije. Pojavljuje se u <strong>Klijenti</strong> › <strong>Zadaci</strong>.",
+      "Kad povezujete adresu sa zapisom, možete prikazati još rezultata ili kreirati zapis izravno u pretrazi."
     ],
     "figure": {
       "alt": "Zapis osobe u CRM-u, s njenim podacima, fazom životnog ciklusa, praćenjima i posljednjom bilješkom.",

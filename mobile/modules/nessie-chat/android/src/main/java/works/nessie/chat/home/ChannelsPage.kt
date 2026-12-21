@@ -38,6 +38,8 @@ internal fun ChannelsPage(
     val failure = t("Could not complete this action. Try again.")
     val focus = palette["focus"] == "true"
     val settings = remember { context.getSharedPreferences("channels-layout", Context.MODE_PRIVATE) }
+    val recent = rememberRecentChannels(settings, session.route.preferenceKey("recent"), data?.allRows.orEmpty())
+    var showRecent by remember(session.route.owner) { mutableStateOf(false) }
     val orderKey = session.route.preferenceKey("mail")
     val collapseKey = session.route.preferenceKey("collapsed")
     var collapsed by remember { mutableStateOf(settings.getStringSet(collapseKey, emptySet()).orEmpty().toSet()) }
@@ -130,6 +132,9 @@ internal fun ChannelsPage(
                     }),
                 overflow = listOf(listOfNotNull(
                     resize?.let { NessieMenuItem(t("Resize sidebar")) { resizing = !resizing } },
+                    if (recent.isEmpty()) null else NessieMenuItem(t("Recent channels"), NessieIconName.History) {
+                        showRecent = true
+                    },
                     NessieMenuItem(t("Account"), NessieIconName.Person) { session.emit("account") },
                     NessieMenuItem(t("Switch team"), NessieIconName.Team) { session.emit("team-picker") },
                     NessieMenuItem(t("Focus mode"), isSelected = focus) { session.emit("focus") },
@@ -205,6 +210,11 @@ internal fun ChannelsPage(
                 }
             }
         }
+    }
+    if (showRecent && recent.isNotEmpty()) {
+        NessieActions(t("Recent channels"), true, { showRecent = false }, recent.map { channel ->
+            NessieMenuItem(channel.title, NessieIconName.Channel) { showRecent = false; open(channel) }
+        })
     }
     val row = menu ?: return
     if (data == null) return

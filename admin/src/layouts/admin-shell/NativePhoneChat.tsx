@@ -286,7 +286,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
           if (!isCurrentOwner()) return
           const others = accounts.filter(account => account.user.id !== userId)
           if (info.id === 'accounts') post({ owner, accounts: others.map(({ user }) => ({
-            user: { id: user.id, displayName: user.displayName ?? user.email },
+            user: { id: user.id, displayName: user.displayName ?? user.email, email: user.email, avatarUrl: user.avatarUrl },
           })) })
           else {
             const account = others.find(account => account.user.id === info.value)

@@ -47,17 +47,18 @@ internal fun RecordFinance(
         listOf(session.route.organization, scope.team, authority).any { !isUuid(it) } ||
         listOf(scope.objectId, id).any { segment(it).isEmpty() || it.length > 200 || it.any(Char::isISOControl) }) return
     val revision = LocalGrantRevision.current
-    val admitted = readPage(session.route.owner to revision, actions.version) { financePilot(session) }
-    if (admitted.value != true) return
     var showing by remember(session.route.owner, revision, id) { mutableStateOf(session.clientsParam("section") == "finance") }
+    val visibility = visibleReadKey() ?: return
+    val admitted = readPage(Triple(session.route.owner, revision, visibility), actions.version) { financePilot(session) }
+    if (admitted.value != true) return
     fun text(key: String) = session.copy.text("ClientsRecordFinance", key)
     PageButton(session.records("finance")) { showing = !showing }
     if (!showing) return
-    var access by remember(session.route.owner, revision, id) { mutableStateOf<RecordFinanceAccess?>(null) }
-    var failed by remember(session.route.owner, revision, id) { mutableStateOf(false) }
-    var summary by remember(session.route.owner, revision, id) { mutableStateOf<RecordFinanceSummary?>(null) }
-    var expiry by remember(session.route.owner, revision, id) { mutableLongStateOf(0L) }
-    LaunchedEffect(session.route.owner, revision, id, actions.version) {
+    var access by remember(session.route.owner, revision, id, visibility) { mutableStateOf<RecordFinanceAccess?>(null) }
+    var failed by remember(session.route.owner, revision, id, visibility) { mutableStateOf(false) }
+    var summary by remember(session.route.owner, revision, id, visibility) { mutableStateOf<RecordFinanceSummary?>(null) }
+    var expiry by remember(session.route.owner, revision, id, visibility) { mutableLongStateOf(0L) }
+    LaunchedEffect(session.route.owner, revision, id, actions.version, visibility) {
         var previous: JSONObject? = null
         while (session.active()) {
             access = null

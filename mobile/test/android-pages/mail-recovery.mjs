@@ -39,6 +39,7 @@ export function draftRecovery(connectionId) {
         return error(404, 'NOT_FOUND', 'Message removed')
       }
       if (path === draftPath) {
+        if (!refusal && action.state === 'discarded') return error(502, 'PROVIDER_FAILED', 'Draft unavailable')
         if (refusal || !['draft', 'update_unknown'].includes(action.state)) return error(refusal || 404, 'NOT_AVAILABLE', 'Draft unavailable')
         if (method === 'GET') return json({ ...content, action, editable: restriction !== 'html',
           attachments: restriction === 'attachment' ? [{ filename: 'Colour proof.pdf' }] : [] })

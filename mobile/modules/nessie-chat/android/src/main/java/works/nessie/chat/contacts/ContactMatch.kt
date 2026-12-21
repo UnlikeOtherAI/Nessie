@@ -2,7 +2,6 @@ package works.nessie.chat
 
 import androidx.compose.runtime.*
 import org.json.JSONObject
-import java.util.UUID
 import works.nessie.ui.*
 
 @Composable
@@ -14,60 +13,28 @@ internal fun ContactMatch(
     action: String,
     authority: JSONObject?,
     suggestion: JSONObject?,
+    recovery: AssignmentRecovery,
     close: () -> Unit,
 ) {
+    if (action == "assign") {
+        val current = contact.rows("identities").firstOrNull { it.id == identity?.id }
+        if (current == null || authority == null || !contact.optBoolean("canAct") ||
+            contact.text("teamId") != session.route.team || authority.text("teamId") != session.route.team) {
+            PageNote(session.contacts("contacts.unavailable"))
+        } else key(current.id, contact.optInt("revision"), authority.text("provider")) {
+            ContactAssignment(session, actions, contact, current, authority, recovery, close)
+        }
+        return
+    }
     var search by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
-    var kind by remember { mutableStateOf("person") }
     var peer by remember(suggestion?.id) { mutableStateOf(suggestion?.obj("other")?.id.orEmpty()) }
     val merging = action == "merge"
-    val assigning = action == "assign" && identity != null
-    val read = readPage(listOf(session.route.owner, action, kind, query), actions.version) {
+    val read = readPage(listOf(session.route.owner, action, query), actions.version) {
         if (merging) session.get(clientsQuery("$CLIENTS_API/contacts/search", "teamId" to session.route.team,
             "q" to query)).rows("contacts").filter { it.id != contact.id }
-        else if (kind == "person") session.get(clientsQuery("$CLIENTS_API/customers", "teamId" to session.route.team,
+        else session.get(clientsQuery("$CLIENTS_API/customers", "teamId" to session.route.team,
             "query" to query)).rows("records")
-        else {
-            val provider = session.get("$CLIENTS_API/crm-authorities").rows("authorities")
-                .first { it.text("teamId") == session.route.team }.text("provider")
-            val catalog = session.get("$CLIENTS_API/crm-profiles/" + segment(provider) + "/" +
-                segment(session.route.team) + "/catalog")
-            val objectId = catalog.obj("mapping").obj("objects").text(kind)
-            require(kind != "location" || objectId.isNotEmpty())
-            session.get(clientsQuery("$CLIENTS_API/crm-records/" + if (kind == "business") "businesses" else "objects",
-                "teamId" to session.route.team, "query" to query, "objectId" to objectId,
-                "limit" to "10")).rows("records")
-        }
-    }
-    fun assign(row: JSONObject?) {
-        val item = identity ?: return
-        val recordKey = row?.optJSONObject("key") ?: row
-        val target = recordKey?.let {
-            clientsBody("kind" to kind, "provider" to it.text("provider"), "objectId" to it.text("objectId"),
-                "recordId" to it.text("recordId").ifEmpty { it.id })
-        }
-        val current = item.optJSONObject("assignment")
-        val expected = current?.let {
-            clientsBody("kind" to it.text("kind"), "provider" to it.text("provider"),
-                "objectId" to it.text("objectId"), "recordId" to it.text("recordId"))
-        }
-        actions.submit("assign", session.contacts("contacts.unavailable")) {
-            val result = session.clientsWrite(contactApi(contact.id) + "/identities/" + segment(item.id) + "/assignment",
-                "PUT", clientsBody("requestId" to UUID.randomUUID().toString(),
-                    "expectedRevision" to contact.optInt("revision"), "expectedTarget" to expected, "target" to target))
-            close()
-            val resultId = result.text("contactId")
-            if (resultId.isNotEmpty() && resultId != contact.id) session.open(contactPath(resultId))
-            else actions.refresh()
-        }
-    }
-    if (assigning) {
-        ClientsPicker(session.contacts("assignment.assign"), kind, listOf("person", "business", "location").map {
-            it to session.copy.text("ClientsRecords", "profiles.roles.$it")
-        }) { kind = it }
-        if (identity?.optJSONObject("assignment") != null) {
-            PageButton(session.contacts("assignment.unlink"), actions.busy == null) { assign(null) }
-        }
     }
     if (peer.isNotEmpty()) {
         val details = readPage(Triple(session.route.owner, contact.id, peer), actions.version) {
@@ -86,10 +53,9 @@ internal fun ContactMatch(
             rows.forEach { row ->
                 val recordKey = row.obj("key")
                 val target = session.contactRecordPath(recordKey, authority)
-                PageButton(row.clientsLabel(), actions.busy == null && (merging || (assigning && kind != "person") || target != null)) {
+                PageButton(row.clientsLabel(), actions.busy == null && (merging || target != null)) {
                     when {
                         merging -> peer = row.id
-                        assigning -> assign(row)
                         target != null -> actions.submit("link", session.contacts("contacts.unavailable")) {
                             session.clientsWrite(contactApi(contact.id) + "/record-link", "PUT",
                                 clientsBody("key" to recordKey))

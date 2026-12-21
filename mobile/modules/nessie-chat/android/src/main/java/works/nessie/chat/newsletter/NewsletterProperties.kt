@@ -122,10 +122,16 @@ internal fun NewsletterProperties(
                 if (stock.isNotEmpty() || props.text("pictureId").isNotEmpty())
                     PageButton(label("builder.actions.remove")) { select("", false) }
             }
+            "richtext" -> NessieRichTextEditor(props.optString(name), { set(it) }, title,
+                NessieRichTextLabels(
+                    command = { label("builder.richText." + it.name.replaceFirstChar { letter -> letter.lowercase() }) },
+                    linkUrl = label("builder.richText.linkAddress"), save = label("builder.richText.linkApply"),
+                    cancel = session.copy("Cancel"),
+                ), html = newsletterParagraphs)
             else -> ClientMarketingField(title, props.text(name), { text ->
                 val max = field.optInt("max")
                 set(if (max > 0) text.take(max) else text)
-            }, kind in setOf("lines", "richtext"))
+            }, kind == "lines")
         }
     }
 }

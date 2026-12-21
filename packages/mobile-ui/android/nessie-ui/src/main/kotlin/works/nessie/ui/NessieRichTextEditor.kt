@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
@@ -45,7 +46,39 @@ data class NessieRichTextLabels(
     val cancel: String,
 )
 
-/** Edits stored email Markdown using the native text selection and a translated formatting toolbar. */
+internal data class RichChange(val document: RichDocument, val selection: TextRange)
+
+internal interface RichDocument {
+    val text: String
+    val source: String
+    val commands: List<NessieRichTextCommand>
+    fun styled(palette: NessiePalette): AnnotatedString
+    fun linkDestination(selection: TextRange): String
+    fun apply(command: NessieRichTextCommand, selection: TextRange, href: String = ""): RichChange?
+    fun type(selection: TextRange, input: String, pending: NessieRichTextCommand?): RichChange
+    fun active(command: NessieRichTextCommand, selection: TextRange) = false
+    fun validLink(value: String) = isRichTextLink(value)
+}
+
+private class MarkdownDocument(override val source: String) : RichDocument {
+    private val model = RichMarkdown(source)
+    override val text = model.text
+    override val commands = NessieRichTextCommand.entries.takeWhile { it != NessieRichTextCommand.Underline }
+    override fun styled(palette: NessiePalette) = model.styled(palette)
+    override fun linkDestination(selection: TextRange) = model.linkDestination(selection)
+    private fun display(edit: MarkdownEdit): RichChange {
+        val next = MarkdownDocument(edit.source)
+        return RichChange(next, TextRange(
+            next.model.displayOffset(edit.selection.start), next.model.displayOffset(edit.selection.end),
+        ))
+    }
+    override fun apply(command: NessieRichTextCommand, selection: TextRange, href: String) =
+        model.apply(command, selection, href)?.let(::display)
+    override fun type(selection: TextRange, input: String, pending: NessieRichTextCommand?) =
+        display(model.literalEdit(selection, input, pending?.marker))
+}
+
+/** Native text selection, IME composition and a translated toolbar for both email formats. */
 @Composable
 fun NessieRichTextEditor(
     value: String,
@@ -53,8 +86,10 @@ fun NessieRichTextEditor(
     label: String,
     labels: NessieRichTextLabels,
     modifier: Modifier = Modifier,
+    html: NessieParagraphFormat? = null,
 ) {
-    var model by remember { mutableStateOf(RichMarkdown(value)) }
+    fun read(source: String): RichDocument = if (html == null) MarkdownDocument(source) else html.read(source)
+    var model by remember(html) { mutableStateOf(read(value)) }
     var field by remember { mutableStateOf(TextFieldValue(model.text)) }
     var compositionSelection by remember { mutableStateOf<TextRange?>(null) }
     var pending by remember { mutableStateOf<NessieRichTextCommand?>(null) }
@@ -65,25 +100,23 @@ fun NessieRichTextEditor(
     val focused by interaction.collectIsFocusedAsState()
     val palette = LocalNessiePalette.current
 
-    fun display(source: String, sourceSelection: TextRange) {
-        val next = RichMarkdown(source)
-        model = next
+    fun display(change: RichChange) {
+        model = change.document
         compositionSelection = null
-        field = TextFieldValue(next.text, TextRange(
-            next.displayOffset(sourceSelection.start), next.displayOffset(sourceSelection.end),
-        ))
+        field = TextFieldValue(change.document.text, change.selection)
     }
 
     SideEffect {
         if (value != model.source) {
-            display(value, model.sourceRange(field.selection))
+            val next = read(value)
+            display(RichChange(next, TextRange(field.selection.end.coerceAtMost(next.text.length))))
             pending = null
             linkSelection = null
         }
     }
-    fun saveEdit(edit: MarkdownEdit) {
-        display(edit.source, edit.selection)
-        onValueChange(edit.source)
+    fun saveEdit(edit: RichChange) {
+        display(edit)
+        onValueChange(edit.document.source)
     }
 
     NessieFormField(label, modifier) {
@@ -91,8 +124,8 @@ fun NessieRichTextEditor(
             Modifier.horizontalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s4),
         ) {
-            for (command in NessieRichTextCommand.entries) {
-                val active = pending == command
+            for (command in model.commands) {
+                val active = pending == command || model.active(command, field.selection)
                 NessieButton(
                     command.symbol,
                     onClick = {
@@ -102,7 +135,9 @@ fun NessieRichTextEditor(
                         } else {
                             val edit = model.apply(command, field.selection)
                             if (edit != null) saveEdit(edit)
-                            pending = if (edit == null && command.marker != null && !active) command else null
+                            val inline = command.marker != null || command == NessieRichTextCommand.Underline ||
+                                command == NessieRichTextCommand.Strike
+                            pending = if (edit == null && inline && pending != command) command else null
                             focus.requestFocus()
                         }
                     },
@@ -129,7 +164,7 @@ fun NessieRichTextEditor(
                         linkSelection = null
                         focus.requestFocus()
                     },
-                    enabled = isRichTextLink(href) || href.isEmpty() && model.linkDestination(selection).isNotEmpty(),
+                    enabled = model.validLink(href) || href.isEmpty() && model.linkDestination(selection).isNotEmpty(),
                 )
                 NessieButton(labels.cancel, onClick = {
                     linkSelection = null
@@ -150,7 +185,7 @@ fun NessieRichTextEditor(
                     compositionSelection = null
                     if (next.text != model.text) {
                         val (replaced, inserted) = richTextChange(model.text, next.text, originalSelection)
-                        saveEdit(model.literalEdit(replaced, inserted, pending?.marker))
+                        saveEdit(model.type(replaced, inserted, pending))
                         if (inserted.isNotEmpty()) pending = null
                     }
                 }

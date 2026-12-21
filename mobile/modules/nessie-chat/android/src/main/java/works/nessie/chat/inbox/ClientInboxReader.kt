@@ -7,6 +7,8 @@ import works.nessie.ui.*
 
 @Composable
 internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean, actions: PageActions) {
+    val assignment = remember(session.route.owner, session.route.team, id) { AssignmentRecovery() }
+    val visibility = if (client) visibleReadKey() ?: return else Unit
     val route = "/comms/conversations/" + segment(id)
     val base = "$CLIENT_CONVERSATIONS/${segment(id)}"
     val query = session.clientsQueryValues()
@@ -17,7 +19,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val grant = LocalGrantRevision.current
     var invalidation by remember(path) { mutableIntStateOf(0) }
     var activity by remember(path) { mutableIntStateOf(0) }
-    val read = readPageWithPolicy(Triple(path, grant, invalidation), actions.version + activity, clearOnAccessLoss = true) {
+    val read = readPageWithPolicy(listOf(path, grant, invalidation, visibility), actions.version + activity, clearOnAccessLoss = true) {
         session.get(path)
     }
     if (!client && !read.accessLost) InboxLive(session, path, 10_000L, read.loading || actions.busy != null) { activity++ }
@@ -61,7 +63,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         subtitle = subject.takeIf { it.isNotBlank() && name.isNotBlank() && it != name }) {
         if (value == null) return@ClientsNativeScreen
         if (client) {
-            InboxClientDetails(session, base, conversation, actions)
+            key(visibility) { InboxClientDetails(session, base, conversation, actions, assignment) }
             return@ClientsNativeScreen
         }
         val anchor = ticketAnchor
@@ -181,7 +183,9 @@ private fun InboxReaderActions(
 }
 
 @Composable
-private fun InboxClientDetails(session: PageSession, base: String, conversation: JSONObject, actions: PageActions) {
+private fun InboxClientDetails(
+    session: PageSession, base: String, conversation: JSONObject, actions: PageActions, assignment: AssignmentRecovery,
+) {
     val summary = conversation.obj("contact")
     val contactId = segment(summary.id)
     if (contactId.isEmpty()) {
@@ -189,7 +193,7 @@ private fun InboxClientDetails(session: PageSession, base: String, conversation:
         return
     }
     val path = "/api/v1/comms/contacts/$contactId"
-    val read = readPage(path to LocalGrantRevision.current, actions.version) { session.get(path) }
+    val read = readPageWithPolicy(path to LocalGrantRevision.current, actions.version, clearOnAccessLoss = true) { session.get(path) }
     if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
     val contact = read.value?.obj("contact") ?: return
     if (contact.text("teamId") != session.route.team) return
@@ -205,7 +209,8 @@ private fun InboxClientDetails(session: PageSession, base: String, conversation:
         listOf("companyLabel", "lifecycle").map(record::text).filter(String::isNotBlank).forEach { PageNote(it) }
     }
     if (read.value?.text("status") == "ready") {
-        ContactDetails(session, actions, contact, linked = contact.optJSONObject("recordLink") != null, inbox = true)
+        ContactDetails(session, actions, contact, linked = contact.optJSONObject("recordLink") != null,
+            inbox = true, recovery = assignment)
     }
     NessieSection(title = session.inbox("crm.assignment.addresses")) {
         conversation.rows("streams").forEach { stream ->
