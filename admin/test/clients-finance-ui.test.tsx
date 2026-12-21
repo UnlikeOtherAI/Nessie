@@ -158,6 +158,10 @@ test('identity precedes one exact draft doorway and each host has only its recip
       const buttons = [...ui.dom.window.document.querySelectorAll<HTMLButtonElement>('button')]
       const drafts = buttons.filter(button => button.textContent === 'View drafts')
       assert.equal(drafts.length, 1)
+      assert.equal(ui.calls.filter(path => path === '/api/v1/finance/drafts/capabilities').length, 1,
+        'binding resolution does not remount the team draft permission read')
+      if (crm) assert.equal(ui.calls.filter(path => path === '/api/v1/finance/native/context').length, 1,
+        'the exact client summary survives the transition from loading to ready')
       assert.equal(buttons.some(button => button.textContent === 'All invoice drafts'), false)
       const identity = ui.dom.window.document.querySelector('h2')!
       assert.ok(identity.compareDocumentPosition(drafts[0]) & ui.dom.window.Node.DOCUMENT_POSITION_FOLLOWING)

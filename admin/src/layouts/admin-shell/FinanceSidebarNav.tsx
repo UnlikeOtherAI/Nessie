@@ -1,12 +1,16 @@
-import { lazy, Suspense } from 'react'
-import { Skeleton } from '../../components/primitives/Skeleton'
+import { useTranslation } from 'react-i18next'
+import { useFinanceTermsStatus } from '../../facades/finance-terms/api'
+import { useNavigationLayout } from '../../navigation/mobile-shell'
+import { FinanceSidebarContent } from './FinanceSidebarContent'
 
-const FinanceSidebarContent = lazy(() => import('./FinanceSidebarContent')
-  .then(module => ({ default: module.FinanceSidebarContent })))
-
-// Finance navigation facades load lazily with the Finance section, not the initial shell bundle.
-export const FinanceSidebarNav = () => (
-  <Suspense fallback={<Skeleton variant="list" count={9} />}>
-    <FinanceSidebarContent />
-  </Suspense>
-)
+// This module is already lazy in AdminShellNavigation. On wide layouts the
+// adjacent page owns the terms check. Observe that result without issuing
+// another request or starting the menu's private reads under a closed gate.
+// On phones the list itself can be the only mounted route to the detail.
+export const FinanceSidebarNav = () => {
+  const { i18n } = useTranslation('finance')
+  const layout = useNavigationLayout()
+  const terms = useFinanceTermsStatus(false, i18n.resolvedLanguage || i18n.language || 'en-GB')
+  if (layout === 'split' && (!terms.data?.accepted || terms.isError)) return null
+  return <FinanceSidebarContent />
+}
