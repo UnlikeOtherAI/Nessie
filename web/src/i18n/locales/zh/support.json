@@ -41,7 +41,6 @@
   "start": {
     "title": "从网站聊天开始",
     "steps": [
-      "打开<strong>客户</strong>，然后按下<strong>免费试用“客户”一个月</strong>。",
       "把你的答案放进<strong>文档</strong>中的一个文件夹。",
       "添加一个<channels>网站聊天</channels>，选择智能体和那个文件夹，并把一行代码粘贴到你的网站上。",
       "先用<strong>待批准的草稿</strong>，阅读智能体写的内容。等你信得过它，再切换到<strong>自动回复</strong>。"

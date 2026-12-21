@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Open Clients without starting a trial",
+  "changes": [
+    "Open the Clients dashboard or a direct link to a Clients page without a trial prompt. On the dashboard, teams without a connected channel go straight to the setup guide."
+  ],
+  "pullRequest": 229
+}

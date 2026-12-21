@@ -41,7 +41,6 @@
   "start": {
     "title": "Začnite chatom na webe",
     "steps": [
-      "Otvorte <strong>Clients</strong> a stlačte <strong>Vyskúšať Clients zadarmo na mesiac</strong>.",
       "Svoje odpovede dajte do jedného priečinka v <strong>Dokumentoch</strong>.",
       "Pridajte <channels>chat na webe</channels>, vyberte agenta a tento priečinok a vložte jeden riadok kódu do svojej stránky.",
       "Začnite voľbou <strong>Návrhy na schválenie</strong> a čítajte, čo agent píše. Keď mu budete dôverovať, prepnite na <strong>Odpovedá automaticky</strong>."

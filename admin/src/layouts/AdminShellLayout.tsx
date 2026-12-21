@@ -13,7 +13,7 @@ import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useRedirect } from '../navigation/redirect'
 import { CollapsedPickerPresentation } from '../components/primitives/ChannelPanelHost';
 import { NativeChannelPanel } from '../components/shared/interface/NativeChannelPanel';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
@@ -36,7 +36,6 @@ import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
 import { AdminShellEntry } from './AdminShellEntry';
-const ClientsIntroGate = lazy(() => import('./admin-shell/ClientsIntroGate').then((m) => ({ default: m.ClientsIntroGate })));
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
@@ -449,10 +448,6 @@ const AuthenticatedAdminShellLayout = () => {
                 </div>
 
                 {showWebTabBar && <MobileTabBar />}
-                {/* Clients is behind its introduction until the trial is started
-                    (ClientsIntroGate): one gate for every /comms route. Mail is a
-                    person's own connected mailbox and stays open to them. */}
-                {shell.isCommsRoute && shell.pathname.startsWith('/comms') ? <Suspense fallback={null}><ClientsIntroGate /></Suspense> : null}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) && <TeamSwitcher variant="native-bridge" />}
                 {(tabletToolbar || (!tabletSidebar && (nativeIPadApp || nativePhoneApp))) ? (
                   <UserMenuTrigger

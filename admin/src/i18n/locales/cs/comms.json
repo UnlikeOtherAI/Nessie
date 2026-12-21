@@ -810,25 +810,6 @@
     "within": "Odpovězte do {{count}} minut"
   },
   "setup": {
-    "intro": {
-      "title": "Klienti",
-      "lead": "Každá konverzace se zákazníkem na jednom místě, odpovídá váš tým nebo vaši agenti.",
-      "inbox": {
-        "title": "Jedna schránka",
-        "body": "Zprávy z e-mailu, Facebooku, Instagramu, SMS a WhatsAppu přicházejí společně, každá s celou historií toho, kdo píše."
-      },
-      "agents": {
-        "title": "Agenti, kteří odpovídají",
-        "body": "Agenti používají dokumenty a uložené odpovědi vašeho týmu k pomoci na požádání nebo k přípravě odpovědí. E-mail vždy čeká na člověka, který stiskne Odeslat; na jiných kanálech můžete povolit automatické odpovědi."
-      },
-      "records": {
-        "title": "S kým mluvíte",
-        "body": "Kontakty, firmy a fáze obchodního procesu uložené v DeepCRM a automaticky propojené s vaším týmem."
-      },
-      "trial": "Vyzkoušet Klienty měsíc zdarma",
-      "back": "Zpět",
-      "trialNote": "První měsíc je zdarma. Nic se neúčtuje, dokud si nevyberete plán."
-    },
     "guide": {
       "lead": "Připojte kanál a určete, kdo odpovídá.",
       "channel": {

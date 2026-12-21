@@ -41,7 +41,6 @@
   "start": {
     "title": "Alusta veebivestlusega",
     "steps": [
-      "Ava <strong>Kliendid</strong> ja vajuta <strong>Proovi Kliente tasuta kuu aega</strong>.",
       "Pane oma vastused ühte kausta jaotises <strong>Dokumendid</strong>.",
       "Lisa <channels>veebivestlus</channels>, vali agent ja see kaust ning kleebi üks koodirida oma lehele.",
       "Alusta valikuga <strong>Mustandid kinnitamiseks</strong> ja loe, mida agent kirjutab. Lülitu valikule <strong>Vastab automaatselt</strong>, kui sa temas kindel oled."

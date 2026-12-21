@@ -56,7 +56,6 @@
   "start": {
     "title": "Filloni në një pasdite",
     "steps": [
-      "Hapni <strong>Klientët</strong> dhe shtypni <strong>Provoni Klientët falas për një muaj</strong>.",
       "Te <strong>Admin</strong> › <strong>Klientët</strong> › <strong>Kanalet</strong>, shtoni një <channels>bisedë faqeje ose Faqen tuaj në Facebook</channels>.",
       "Vendosni një agjent në kanal dhe zgjidhni <strong>Drafte për miratim</strong>, që të shihni çdo përgjigje përpara se të dalë.",
       "<crm>Importoni kontaktet tuaja</crm> nga një spreadsheet, dhe vendosni të rregullt në një listë.",

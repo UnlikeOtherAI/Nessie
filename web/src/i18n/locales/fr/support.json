@@ -41,7 +41,6 @@
   "start": {
     "title": "Commencez par le chat du site",
     "steps": [
-      "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Essayer Clients gratuitement pendant un mois</strong>.",
       "Placez vos réponses dans un dossier de <strong>Documents</strong>.",
       "Ajoutez un <channels>chat de site web</channels>, choisissez l’agent et ce dossier, puis collez une ligne de code dans votre site.",
       "Commencez avec <strong>Brouillons à approuver</strong> et lisez ce que l’agent écrit. Passez à <strong>Répond automatiquement</strong> quand vous lui faites confiance."

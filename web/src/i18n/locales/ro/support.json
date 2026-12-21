@@ -41,7 +41,6 @@
   "start": {
     "title": "Începeți cu chatul de pe site",
     "steps": [
-      "Deschideți <strong>Clienți</strong> și apăsați <strong>Încercați Clienți gratuit o lună</strong>.",
       "Puneți răspunsurile dvs. într-un dosar din <strong>Documente</strong>.",
       "Adăugați un <channels>chat pe site</channels>, alegeți agentul și acel dosar și lipiți o linie de cod în site.",
       "Începeți cu <strong>Ciorne pentru aprobare</strong> și citiți ce scrie agentul. Treceți la <strong>Răspunde automat</strong> când aveți încredere în el."

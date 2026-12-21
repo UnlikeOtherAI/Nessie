@@ -41,7 +41,6 @@
   "start": {
     "title": "Počnite s chatom na web-stranici",
     "steps": [
-      "Otvorite <strong>Clients</strong> i pritisnite <strong>Isprobaj Clients besplatno mjesec dana</strong>.",
       "Stavite svoje odgovore u jednu mapu u odjeljku <strong>Dokumenti</strong>.",
       "Dodajte <channels>chat na web-stranici</channels>, odaberite agenta i tu mapu te zalijepite jedan redak koda u svoju stranicu.",
       "Počnite s <strong>Nacrti za odobrenje</strong> i čitajte što agent piše. Prebacite na <strong>Odgovara automatski</strong> kad mu vjerujete."

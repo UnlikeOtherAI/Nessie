@@ -34,9 +34,15 @@ export const useDeepTestProjects = (enabled = true) =>
     enabled,
     queryFn: (api) => api.get('/api/v1/integrations/deeptest/projects', DeepTestProjectsResponseSchema),
     queryKey: deepTestKeys.projects,
+    refetchInterval: (query) => {
+      const active = query.state.data?.projects.some(
+        (p) => p.review?.state === 'preparing' || p.review?.state === 'running',
+      )
+      return active ? 10_000 : false
+    },
     refetchOnWindowFocus: true,
     retry: false,
-    staleTime: 15_000,
+    staleTime: 10_000,
   })
 
 export const useDeepTestProjectDetail = (projectId: string | undefined, enabled = true) =>

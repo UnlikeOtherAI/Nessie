@@ -80,7 +80,7 @@ export const WorkflowsListColumn = ({
   templatesList,
 }: WorkflowsListColumnProps) => {
   const { t } = useTranslation('workflows')
-  const { t: common } = useTranslation('common')
+  const { t: tCommon } = useTranslation('common')
   return (
     <ColumnBrowserColumn footer={<PaginationFooter
                   canNext={templatesList.canNext}
@@ -192,7 +192,7 @@ export const WorkflowsListColumn = ({
           )}
         </div>
       ) : (
-        <EmptyState>{common('adminAccessRequired')}</EmptyState>
+        <EmptyState>{tCommon('adminAccessRequired')}</EmptyState>
       )}
     </ColumnBrowserColumn>
   )
