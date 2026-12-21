@@ -58,6 +58,7 @@ internal fun ContactAssignment(
     val team = session.route.team
     val provider = authority.text("provider")
     val failure = session.inbox("crm.assignment.crmFailed")
+    val saveFailure = session.inbox("crm.assignment.saveFailed")
     val current = identity.optJSONObject("assignment")
     val previous = current?.let {
         AssignmentTarget(it.text("kind"), it.text("provider"), it.text("objectId"), it.text("recordId"))
@@ -83,11 +84,12 @@ internal fun ContactAssignment(
     // Creation and assignment have independent receipts. A failed second step must
     // never put the person back into a form that creates a second record.
     created?.target?.let { target ->
-        PageButton(session.copy("Try again"), idle) { actions.submit("assign", failure) { assign(target) } }
+        if (idle && actions.error == null) PageNote(saveFailure)
+        PageButton(session.copy("Try again"), idle) { actions.submit("assign", saveFailure) { assign(target) } }
         return
     }
     if (current != null) PageButton(session.contacts("assignment.unlink"), idle) {
-        actions.submit("assign", failure) { assign(null) }
+        actions.submit("assign", saveFailure) { assign(null) }
     }
     val grant = LocalGrantRevision.current
     val catalog = readPageWithPolicy(Triple(team, provider, grant), actions.version, clearOnAccessLoss = true) {
@@ -116,7 +118,7 @@ internal fun ContactAssignment(
         if (creating) {
             PageButton(session.copy("Back"), idle) { creating = false }
             RecordEditor(session, actions, scope, null, initialName = query,
-                draftContext = "assignment/" + identity.id) { id, type ->
+                draftContext = "assignment/" + identity.id, afterSaveFailure = saveFailure) { id, type ->
                 val target = AssignmentTarget(active, provider, type, id)
                 recovery.created(contact.id, identity.id, target, contact.optInt("revision"), previous)
                 assign(target)
@@ -124,10 +126,10 @@ internal fun ContactAssignment(
             return@ClientsRead
         }
         ClientsPicker(session.contacts("assignment.assign"), active, kinds.map {
-            it to session.records("profiles.roles.$it")
+            it to session.inbox("crm.assignment.$it")
         }) { if (idle) kind = it }
-        ClientsField(session.inbox("crm.assignment.search"), search) { search = it }
-        PageButton(session.contacts("contacts.search"), idle) { query = search.trim() }
+        ClientsField(session.inbox("crm.assignment.$active"), search) { search = it }
+        PageButton(session.copy("Search"), idle) { query = search.trim() }
         if (query.isNotEmpty() && query == search.trim()) {
             val label = when (active) {
                 "person" -> "newPerson"
@@ -150,7 +152,7 @@ internal fun ContactAssignment(
                 rows.forEach { row ->
                     val target = assignmentTarget(active, row, authority, team, objectId)
                     PageButton(row.clientsLabel(), idle && target != null) {
-                        if (target != null) actions.submit("assign", failure) { assign(target) }
+                        if (target != null) actions.submit("assign", saveFailure) { assign(target) }
                     }
                 }
                 val next = result.text("nextCursor")

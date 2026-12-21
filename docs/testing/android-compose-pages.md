@@ -462,7 +462,9 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   missing name, create it and check that the same address is assigned. Drop the
   assignment response after creation. Background the reader and reopen it. After
   the access checks pass, retry with the same request ID and original revision.
-  Check that only one location was created.
+  Check that only one location was created. The link failure must explain that
+  the assignment failed. Switch between Person, Business and Location and
+  confirm that each search is labelled for the selected record type.
 - Background Customer details and revoke transcript access. Return without a new
   session. Verify the contact is hidden. Repeat for a record’s Finance tab with
   only Finance access revoked, well before the old lease would have expired.

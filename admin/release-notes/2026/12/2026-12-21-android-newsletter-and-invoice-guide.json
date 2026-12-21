@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "Format newsletter text and choose a Mail attachment on Android",
   "changes": [
+    "When linking an address, the search field identifies the record type. If linking fails after creation, retry the link without creating another record.",
     "The Newsletter guide shows how to format selected words or add a link. The Mail guide explains how to check the invoice you’re sending to Finance."
   ]
 }
