@@ -29,7 +29,7 @@ internal class ExampleDev {
             "$session/history" -> """{"messages":[{"id":"start","kind":"user","text":"Prepare the proof."}],"hasMoreHistory":false}"""
             "$session/send" -> {
                 val input = JSONObject(requireNotNull(body))
-                messages.put(cardJson("id" to input.text("clientActionId"), "kind" to "user", "text" to input.text("message")))
+                messages.put(cardJson("id" to "nessie-" + input.text("clientActionId"), "kind" to "user", "text" to input.text("message")))
                 """{"delivered":true,"notifiedAgents":0,"steeredAt":"2026-12-18T09:30:00Z"}"""
             }
             "$coding/detail" -> """{"state":"native","identity":{"source":"codex","executorId":"studio","sessionId":"print"}}"""

@@ -14,7 +14,7 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { isDesktopApp } from '../../../lib/desktop'
 import { openExternalUrl } from '../../../lib/open-external-url'
-import { addWorkPage, deferredWork, expandWork, prependPage, refreshTimeline, rowKey } from './t3-local-history'
+import { addWorkPage, deferredWork, expandWork, prependPage, receivedT3Messages, refreshTimeline, rowKey } from './t3-local-history'
 import type { T3RespondPayload } from './T3RuntimeRequestCard'
 import {
   T3SessionSurface,
@@ -304,7 +304,7 @@ const T3LocalSessionViewInner = ({
     text: item.text,
     at: item.at,
   }))
-  const received = new Set(mergedItems.map(row => row.item.messageId))
+  const received = receivedT3Messages(mergedItems, serverMessages)
   const pendingSteers = localSteers.filter(item => !received.has(item.id)
     && (data?.bridgeReady || !serverMessages.some(message => message.kind === 'user' && message.text === item.text)))
 

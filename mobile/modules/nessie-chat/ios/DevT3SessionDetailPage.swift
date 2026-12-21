@@ -235,8 +235,9 @@ struct DevT3SessionDetailPage: View {
       }
       let result = try await api.get(path + "/send", "POST", body)
       guard result["delivered"].yes else { throw URLError(.badServerResponse) }
-      if !sent.contains(where: { $0.id == id }) {
-        sent.append(.object(["id": .string(id), "kind": .string("user"), "text": .string(text), "at": result["steeredAt"]]))
+      let messageID = "nessie-" + id
+      if !sent.contains(where: { $0.id == messageID }) {
+        sent.append(.object(["id": .string(messageID), "kind": .string("user"), "text": .string(text), "at": result["steeredAt"]]))
       }
       draft.clear()
     }

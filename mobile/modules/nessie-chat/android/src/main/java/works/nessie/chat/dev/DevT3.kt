@@ -159,7 +159,7 @@ private fun DevSession(
                     val result = session.post("$path/send", payload)
                     if (!result.optBoolean("delivered")) throw PageFailure("STEER_NOT_DELIVERED")
                     store.clear()
-                    sent = sent + DevSteer(actionId, text, result.text("steeredAt"),
+                    sent = sent + DevSteer("nessie-$actionId", text, result.text("steeredAt"),
                         result.optInt("notifiedAgents") > 0)
                     draft = ""
                     attempt = null
@@ -224,9 +224,7 @@ private fun DevSession(
             }
             val messages = data.rows("messages")
             val pending = sent.filter { local ->
-                messages.none { it.text("kind") == "user" && it.text("text").trim() == local.text &&
-                    (it.text("at") == local.at || (parseTime(it.text("at"))?.time ?: 0L) >=
-                        (parseTime(local.at)?.time ?: Long.MAX_VALUE)) }
+                messages.none { it.id == local.id }
             }
             var extras by remember(environment, path) { mutableStateOf(data.obj("expandedItems")) }
             val items = devExpandedRows(data, extras)

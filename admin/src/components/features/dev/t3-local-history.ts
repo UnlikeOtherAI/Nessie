@@ -104,3 +104,7 @@ export function expandWork(items: Row[], pages: WorkPages): Row[] {
   }
   return result
 }
+
+/** The dispatch id is echoed in the legacy message and the projected item feeds. */
+export const receivedT3Messages = (items: Row[], messages: { id: string }[]) =>
+  new Set([...items.map(row => row.item.messageId), ...messages.map(row => row.id)])

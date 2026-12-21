@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { addWorkPage, deferredWork, expandWork, prependPage, refreshTimeline } from '../src/components/features/dev/t3-local-history'
+import { addWorkPage, deferredWork, expandWork, prependPage, receivedT3Messages, refreshTimeline } from '../src/components/features/dev/t3-local-history'
 
 const row = (ordinal: number, sourceThreadId = 'local') => ({
   position: ordinal % 2, sourceThreadId, sourceItemId: String(ordinal), item: { ordinal },
@@ -48,4 +48,12 @@ test('a reconnect keeps visible items until the same environment catches up and 
     assert.deepEqual(restored.runtimeRequests, [])
   }
   assert.deepEqual(refreshTimeline(last, { ...waiting, environmentId: 'two' }).items, [])
+})
+
+test('a local send disappears on either form of its server echo, without hiding an identical later send', () => {
+  const item = { ...row(1), item: { messageId: 'nessie-1' } }
+  const received = receivedT3Messages([item], [{ id: 'nessie-2' }])
+  assert.equal(received.has('nessie-1'), true)
+  assert.equal(received.has('nessie-2'), true)
+  assert.equal(received.has('nessie-3'), false)
 })
