@@ -56,6 +56,10 @@ The projects themselves are ordinary `ProjectMember` rows.
    guest: `userScopes` and `resolveAccessibleScopes` leave out the team and the
    organisation ([disclosure-boundaries.md](disclosure-boundaries.md)).
 
+A direct chat's row sits in the team's home project, which its guest may not be in. Every
+read that says which project a room is in answers "Direct messages" for it, for everybody
+(`roomProjectName`, `channelOwningProject`).
+
 "Public" means public in the team, and for a guest public in one of their projects.
 A read that decides access without one of these fragments needs its own check with
 `isTeamGuest`.

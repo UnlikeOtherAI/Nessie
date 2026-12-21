@@ -35,6 +35,7 @@ export type AdmittedChannelRow = {
   team_id: string
   project_name: string
   project_channel_root: boolean
+  type: string
   updated_at: Date
   exact: boolean
 }
@@ -90,7 +91,7 @@ export const searchAdmittedChannels = async (
   return await prisma.$queryRaw<AdmittedChannelRow[]>(Prisma.sql`
     SELECT c.id, c.label, c.description, c.visibility::text AS visibility, c.team_id, c.updated_at,
            CASE WHEN ${full} THEN 'full' ELSE 'limited' END AS access,
-           p.name AS project_name, p.channel_root AS project_channel_root, ${exact} AS exact
+           p.name AS project_name, p.channel_root AS project_channel_root, c.type::text AS type, ${exact} AS exact
     FROM channels c
     JOIN projects p ON p.id = c.project_id
     WHERE c.organization_id = ${viewer.organizationId}::uuid
@@ -140,7 +141,8 @@ export const createChannelSearchGenerator = (prisma: PrismaClient): EntitySearch
         card: {
           ref: { kind: 'channel', id: row.id },
           title: row.label.slice(0, TITLE_MAX),
-          context: row.project_channel_root ? null : row.project_name.slice(0, TITLE_MAX),
+          // A direct chat is in no project: the one its row sits in is the team's own.
+          context: row.project_channel_root || row.type === 'dm' ? null : row.project_name.slice(0, TITLE_MAX),
           // A protected room the viewer is not in: its name, its project and the door to ask.
           state: row.access === 'limited' ? 'limited' : null,
           updatedAt: row.updated_at.toISOString(),

@@ -23,6 +23,12 @@ test('channel references and scoped lookup keys use actual owning project, never
   assert.match(formatChannelRef(projectless), /No project/)
 })
 
+test('a direct chat never names the project its row sits in', () => {
+  const direct = { ...projectGeneral, label: 'Ada', slug: null, type: 'dm' }
+  assert.equal(formatChannelRef(direct), '#Ada (Direct messages / Selected team)')
+  assert.equal(getScopedChannelSlug(direct), 'ada')
+})
+
 test('binding summaries preserve saved IDs when two rooms share General', () => {
   const standalone = {
     ...projectGeneral, id: 'standalone-general',
