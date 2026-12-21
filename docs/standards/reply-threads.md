@@ -439,7 +439,7 @@ own room.
 
 The first visible `stream.delta` fixes `replyStartedAt` for the run. Every
 later delta carries it and the final reply keeps it in metadata. Clients use
-that time for display order only. History cursors and read receipts still use
+that time for display order and the row's clock. History cursors and read receipts still use
 the actual send time. A new start for the same agent, requester and reply root
 replaces a stale bubble. A different reply root retains its own activity.
 

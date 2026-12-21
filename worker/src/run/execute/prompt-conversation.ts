@@ -15,7 +15,8 @@ import { loadMessageCards } from '../message-cards.js'
 import { loadClientsRecordCardNotes, recordCardApprovalId } from '../pa-tools/clients-record-card.js'
 import { unrestrictedMessagesOnly } from '../pa-tools/message-search-basis.js'
 import {
-  CONVERSATION_TURN_SELECT, readConversationWindows, roomConversationWhere, type ConversationScope, type ConversationTurnRow,
+  CONVERSATION_TURN_SELECT, readConversationWindows, roomConversationWhere,
+  type ConversationScope, type ConversationTurnRow,
 } from './conversation-rows.js'
 export { CONVERSATION_TURN_SELECT, roomConversationWhere, type ConversationScope,
   type ConversationTurnRow } from './conversation-rows.js'

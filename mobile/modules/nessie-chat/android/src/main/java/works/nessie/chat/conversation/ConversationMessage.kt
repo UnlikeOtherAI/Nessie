@@ -74,7 +74,7 @@ internal fun ConversationMessage(
             NessieReaction(emoji, entries.size, entries.any { it.text("userId") == session.route.user })
         } else emptyList()
     NessieMessageRow(
-        name, t.date(message.text("createdAt")),
+        name, t.date(message.transcriptTime()),
         {
             if (readable) NessiePressable({ showAuthor = true }) {
                 TranscriptAvatar(session, name, if (role == "assistant") agent else author, role == "assistant", message.text("userId"))

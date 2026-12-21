@@ -8,16 +8,10 @@ import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 import { createMockApi, EARLY_STEER, EARLY_THOUGHT_STEER, ids } from './mock-api.mjs'
 
 /**
- * Steering a working run, on screen (docs/standards/tech-and-run-budgets.md →
- * "A message reaches a working run"). A fixture suite: the real feed, bubble,
- * reply panel, thought-process dialog and composers over the real API client,
- * with `mock-api.mjs` answering `/api/**` and the runs driven the way the
- * thread stream drives them. It proves presentation; the worker and route
- * suites prove consumption. At 1280 px and at 390 px under a finger it pins:
- *
- * - composer hints, thought and chat steers, and the order of the live
- *   answer, successive follow-ups and Pause / Stop controls;
- * - the same run in the dialog, unread steers, reopening and withholding.
+ * The real chat UI and API client with simulated responses and stream events.
+ * Check the live and saved answer against two follow-ups, the reply panel,
+ * private steers and run controls at 1280 px and 390 px. The worker and route
+ * suites check what each run reads (docs/standards/working-run-messages.md).
  */
 
 const screenshots = process.env.NESSIE_THOUGHT_STEERING_SCREENS
@@ -241,13 +235,20 @@ const oneOnOne = async (browser, options, width) => {
   assert.ok(await before(chatRow, secondRow))
   assert.ok(await before(secondRow, bubble))
 
-  // Another exchange of the one-on-one room: Maxis reads it once this run ends.
   await row(ids.earlyAsk).getByTestId('reply-summary').click()
   await at(page).panel.waitFor()
   await at(page).panelEditor.waitFor()
   assert.equal(await placeholder(at(page).panelEditor), 'Message Maxis — it will see this after it finishes')
   await shot(page, '08-dm-other-thread', width)
 
+  const answer = api.publishAnswer(ids.runMain, 'September and October total €1,240.')
+  await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=dm-ended`)
+  await row(answer).waitFor()
+  assert.equal(await row(answer).locator('time').first().getAttribute('datetime'), '2026-10-12T08:54:00.000Z')
+  assert.ok(await before(row(ids.dmAsk), row(answer)) && await before(row(answer), chatRow))
+  assert.ok(await before(chatRow, secondRow))
+  assert.equal(await bubble.count(), 0)
+  await shot(page, '08-dm-completed', width)
   assert.deepEqual(api.state.unexpected, [])
   assert.deepEqual(errors, [])
   await context.close()
@@ -275,8 +276,7 @@ const endedFirst = async (browser, options, width) => {
   assert.equal(api.state.steers[0].id, sent.id)
   await shot(page, '09-dm-paused-row', width)
 
-  // Reloaded, with no run working: the pause notice the run left reopens its
-  // record, which still says why.
+  // The pause notice reopens the record after reload.
   await page.goto(`${ADMIN_URL}/e2e/thought-steering/index.html?case=dm-ended`)
   await page.locator('[data-message-feed]').waitFor()
   const fromNotice = await revealActions(page, width, ids.pauseNotice, 'paused before it produced an answer')

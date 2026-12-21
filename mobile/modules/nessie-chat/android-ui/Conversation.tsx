@@ -148,7 +148,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     setPanel({ kind: 'actions', id })
   }
 
-  const renderRow = (row: ChatRecord) => {
+  const renderRow = (row: ChatRecord, at: string) => {
     const id = string(row.id)
     const access = messageCommands(row, channel, api.userId, rootId, dmAgentId)
     if (row.role === 'system') {
@@ -183,7 +183,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
         person={person ? { ...rowAuthor, ...person } : rowAuthor}
         idOverride={authorId} label={author} size={34} />
     )
-    return <NessieMessageRow author={author} avatar={portrait} time={dateText(row.createdAt, true)}
+    return <NessieMessageRow author={author} avatar={portrait} time={dateText(at, true)}
       tag={guest ? chatText(palette, 'guest') : undefined}
       note={access.readable && row.editedAt != null ? chatText(palette, '(edited)') : undefined}
       trailing={access.readable ? <NessieIconButton icon="more" label={chatText(palette, 'Message actions')}
@@ -242,7 +242,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
       const divider = at.slice(0, 10) !== entries[index - 1]?.at.slice(0, 10) ? dateText(at, false) : ''
       return <View key={string(row.id)}>
         {divider ? <NessieTranscriptDivider label={divider} /> : null}
-        {renderRow(row)}
+        {renderRow(row, at)}
       </View>
     })}
     {pending.map(run => {

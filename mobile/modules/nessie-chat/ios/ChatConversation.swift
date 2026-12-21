@@ -138,7 +138,7 @@ struct ChatConversation: View {
             Text(event["summary"].text)
           }
           Spacer()
-          if let date = chatDate(m["createdAt"].text) { Text(ChatTranscript.clock(date)) }
+          if let date = chatDate(m.transcriptTime) { Text(ChatTranscript.clock(date)) }
         }.font(.caption).foregroundStyle(palette.textMuted).padding(.horizontal, 18).padding(.vertical, 4)
       }
     } else {
@@ -159,7 +159,7 @@ struct ChatConversation: View {
     let readOnly = channel["viewerCanPost"] == .flag(false)
     let actions = readable ? messageActions(m, readOnly: readOnly) : []
     return NessieMessageRow(
-      author: display, time: chatDate(m["createdAt"].text).map { ChatTranscript.clock($0) } ?? "",
+      author: display, time: chatDate(m.transcriptTime).map { ChatTranscript.clock($0) } ?? "",
       avatar: portrait, tag: tag, note: readable && m["editedAt"] != .null ? L("(edited)") : nil,
       isHighlighted: highlight == m.id, onAuthor: open,
       trailing: actions.isEmpty ? nil : AnyView(

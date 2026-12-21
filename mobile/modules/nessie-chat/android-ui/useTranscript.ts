@@ -2,12 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
 import type { ChatSession } from './session'
 import type { ConversationActivity } from './conversation-activity'
-import { type ChatRecord, mergeTranscript, record, records, refreshesNativeTranscript, startChatRun, string, transcriptPath } from './conversation-model'
+import {
+  type ChatRecord, mergeTranscript, record, records, refreshesNativeTranscript, startChatRun, string, transcriptPath,
+} from './conversation-model'
 
 type Transcript = { rows: ChatRecord[]; parent?: ChatRecord; cursor?: string; loaded: boolean }
 export type ThoughtEntry = { id: string; kind: string; content: string }
 type Run = {
-  id: string; root: string; text: string; agentId?: string; thoughts: ThoughtEntry[]; requester: string; replyStartedAt?: string
+  id: string; root: string; text: string; agentId?: string; thoughts: ThoughtEntry[]
+  requester: string; replyStartedAt?: string
 }
 
 function appendThought(list: ThoughtEntry[], packet: ChatRecord, kind: string): ThoughtEntry[] {

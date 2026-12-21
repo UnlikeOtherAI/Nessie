@@ -385,7 +385,8 @@ export const ChannelMessageFeed = ({
             if (item.kind === 'stream') {
               const { agent, name } = resolveAgentIdentity(item.entry.agentId)
               return <StreamingMessageRow agent={agent} displayName={name} entry={item.entry}
-                isDedicatedAgentConversation={isDedicatedAgentConversation} renderContent={renderContent} token={token} />
+                isDedicatedAgentConversation={isDedicatedAgentConversation}
+                renderContent={renderContent} token={token} />
             }
             if (item.message.deletedAt) {
               return index < lastMessageIndex ? <DeletedBubble key={item.message.id} /> : null

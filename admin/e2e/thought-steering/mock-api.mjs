@@ -259,6 +259,17 @@ export const createMockApi = () => {
     handle,
     state,
     messages: allMessages,
+    publishAnswer: (runId, content) => {
+      const target = runs[runId]
+      target.ended = true
+      target.run = { ...target.run, status: 'completed' }
+      const answer = message({
+        content, createdAt: at(59), messageId: id(303), postedByRunId: runId, threadId: target.threadId,
+      })
+      answer.metadata.replyStartedAt = at(54)
+      main[target.threadId].push(answer)
+      return answer.id
+    },
     // The run reads a thought steer at its next step: one `message` chunk where it read it.
     takeSteer: (runId, inputId, chunkId) => {
       const target = runs[runId]
