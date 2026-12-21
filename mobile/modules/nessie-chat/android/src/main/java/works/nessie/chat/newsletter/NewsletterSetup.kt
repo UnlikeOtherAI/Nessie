@@ -1,0 +1,126 @@
+package works.nessie.chat
+
+import androidx.compose.runtime.*
+import org.json.JSONObject
+import works.nessie.ui.*
+
+internal data class NewsletterFollowUp(val agentId: String, val source: String)
+
+internal fun newsletterFollowUp(overrideId: String, listAgent: String, defaultAgent: String): NewsletterFollowUp =
+    when {
+        overrideId.isNotBlank() -> NewsletterFollowUp(overrideId, "")
+        listAgent.isNotBlank() -> NewsletterFollowUp(listAgent, "fromList")
+        defaultAgent.isNotBlank() -> NewsletterFollowUp(defaultAgent, "fromDefault")
+        else -> NewsletterFollowUp("", "nobody")
+    }
+
+internal fun JSONObject.followUpFor(campaign: JSONObject, overrideId: String): NewsletterFollowUp {
+    val follow = obj("followUp")
+    return newsletterFollowUp(overrideId, follow.obj("byList").text(campaign.text("listId")), follow.text("defaultAgentId"))
+}
+
+internal fun newsletterMissingSteps(listReady: Boolean, senderReady: Boolean, subject: String, hasContent: Boolean) =
+    buildList {
+        if (!listReady) add("recipients")
+        if (!senderReady) add("sender")
+        if (subject.isBlank()) add("subject")
+        if (!hasContent) add("content")
+    }
+
+@Composable
+internal fun NewsletterSetup(
+    session: PageSession,
+    path: String,
+    route: String,
+    data: JSONObject,
+    options: JSONObject?,
+    actions: PageActions,
+    confirm: (String) -> Unit,
+) {
+    fun label(key: String) = newsletterCopy(session, key)
+    val failure = label("errors.notSaved")
+    val draft = data.text("status") == "draft"
+    val resend = !data.isNull("resend")
+    val sender = data.obj("sender")
+    val listId = data.text("listId")
+    val list = options?.rows("lists")?.firstOrNull { it.id == listId }
+    val listName = list?.clientMarketingLabel() ?: label("resend.theList")
+    val hasContent = data.optBoolean("hasContent")
+    var notice by remember(path) { mutableStateOf("") }
+    fun patch(field: String, value: Any?) {
+        actions.submit(field, failure) {
+            session.exchange(path, "PATCH", clientMarketingBody(field to value))
+            actions.refresh()
+        }
+    }
+
+    if (draft) {
+        for ((field, labelKey, limit) in listOf(Triple("name", "new.name", 120), Triple("fromName", "setup.senderName", 100),
+            Triple("subject", "setup.subjectLine", 200), Triple("previewText", "setup.previewText", 200))) {
+            key(field) { NewsletterSavedField(session, labelKey, data.text(field), limit, actions) { patch(field, it) } }
+        }
+    } else {
+        NessieValueRow(label("setup.senderName"), data.text("fromName"))
+        NessieValueRow(label("setup.subjectLine"), data.text("subject"))
+        if (data.text("previewText").isNotBlank()) NessieValueRow(label("setup.previewText"), data.text("previewText"))
+        NessieValueRow(label("setup.sender"), sender.text("address").ifEmpty { label("setup.chooseSender") })
+    }
+    if (resend) PageNote(label("setup.isResend"))
+    if (options != null) {
+        if (!resend) {
+            if (draft) ClientMarketingChoice(label("setup.recipients"), listId,
+                listOf("" to label("setup.chooseList")) + options.rows("lists").clientMarketingOptions()) {
+                patch("listId", it.ifEmpty { null })
+            } else NessieValueRow(label("setup.recipients"), listName)
+        }
+        if (draft) ClientMarketingChoice(label("setup.sender"), sender.text("connectionId"),
+            listOf("" to label("setup.chooseSender")) + options.rows("senders").map {
+                it.text("connectionId") to it.text("address")
+            }) { patch("senderConnectionId", it.ifEmpty { null }) }
+        if (options.rows("senders").isEmpty()) NewsletterSenderLink(session)
+        val agents = options.rows("agents").clientMarketingOptions()
+        val settings = options.obj("settings")
+        val inherited = settings.followUpFor(data, "")
+        val fallback = agents.firstOrNull { it.first == inherited.agentId }?.let {
+            newsletterCopy(session, "setup.followUp." + inherited.source, "name" to it.second)
+        } ?: label("setup.followUp.nobody")
+        val title = label("setup.followUp.title")
+        val agentId = data.text("agentId")
+        if (draft) ClientMarketingChoice(title, agentId, listOf("" to fallback) + agents) {
+            patch("agentId", it.ifEmpty { null })
+        } else NessieValueRow(title, if (agentId.isEmpty()) fallback else
+            agents.firstOrNull { it.first == agentId }?.second ?: label("setup.followUp.nobody"))
+        if (settings.text("postalAddress").isBlank()) {
+            PageNote(label("setup.noPostalAddress"))
+            PageButton(label("setup.noPostalAddressLink")) { session.open("$newsletterHome?tab=settings") }
+        }
+    }
+    if (draft) PageButton(label(if (hasContent) "setup.editEmail" else "setup.writeEmail")) {
+        session.open("$route/content")
+    }
+    val missing = newsletterMissingSteps(list != null || resend,
+        sender.text("connectionId").isNotEmpty() && data.text("fromName").isNotBlank(), data.text("subject"), hasContent)
+    PageButton(label("setup.sendTest"), missing.all { it == "recipients" } && actions.busy == null) {
+        actions.submit("test", failure) {
+            val result = session.post("$path/test", clientMarketingBody("language" to label("native.languageCode")))
+            notice = newsletterCopy(session, "setup.testSent", "email" to result.text("sentTo"))
+        }
+    }
+    if (notice.isNotEmpty()) PageNote(notice)
+    if (draft) {
+        if (options != null && missing.isNotEmpty()) PageNote(newsletterCopy(session, "setup.notReady",
+            "steps" to missing.joinToString { label("setup.steps.$it") }))
+        val ready = options != null && missing.isEmpty() && actions.busy == null
+        PageButton(label("setup.send"), ready) { confirm("send") }
+        PageButton(label("setup.schedule"), ready) { confirm("schedule") }
+    } else {
+        val count = data.obj("counts").optInt("recipients")
+        val category = android.icu.text.PluralRules.forLocale(session.copy.locale).select(count.toDouble())
+        val key = if (resend) "setup.scheduledNoticeResend" else "setup.scheduledNotice"
+        val plural = "${key}_$category"
+        PageNote(newsletterCopy(session, if (label(plural) == plural) key else plural,
+            "count" to java.text.NumberFormat.getIntegerInstance(session.copy.locale).format(count),
+            "list" to listName, "when" to session.copy.date(data.text("scheduledFor"))))
+        PageButton(label("setup.unschedule"), actions.busy == null) { confirm("unschedule") }
+    }
+}
