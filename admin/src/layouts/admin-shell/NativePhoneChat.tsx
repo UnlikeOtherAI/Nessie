@@ -383,7 +383,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections, highlightMessageId])
   if (admin && adminPage) return <Suspense fallback={null}>
-    <NativeAdmin key={scope.generation + routeKey} page={adminPage} publish={admin.publish} />
+    <NativeAdmin key={scope.generation + cleanPath} page={adminPage} publish={admin.publish} />
   </Suspense>
   return picker
     ? <Suspense fallback={null}>

@@ -4,6 +4,7 @@ import { NATIVE_ADMIN_PAGES, isComposePage, nativeAdminPage } from '@nessie/scre
 import { AdminPresentation, type AdminScreen } from '../src/lib/native-admin-presentation'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { isAndroidNativePage, isNativeAdminRoute, type NativeShellInfo } from '../src/lib/native-shell'
+import { instructionsOpened } from '../src/components/features/agent-store/review/review-instructions'
 import { programAccess } from '../src/components/features/native-admin/program-access'
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
 import { matchSurface } from '../src/navigation/surfaces'
@@ -166,4 +167,24 @@ test('native schedules accept only valid timestamps on the visible form', () => 
   }
   session.perform('1:1:' + JSON.stringify({ from: '0', ends: '60000' }))
   assert.deepEqual(calls, ['60000'])
+})
+
+test('review links keep the selected version, item and section separate', () => {
+  const id = '10101010-1111-4000-8000-010101010101'
+  const page = '/admin/advanced/agent-store-review/' + id
+  for (const query of ['tab=inside&group=instructions', 'tab=inside&item=' + id, 'tab=checks']) {
+    assert.equal(nativeAdminPage(page + '?' + query), 'storeSubmission')
+  }
+  for (const query of ['tab=manage', 'group=anything', 'group=documents&item=' + id,
+    'item=invalid', 'tab=inside&tab=checks', 'organizationId=' + id]) {
+    assert.equal(nativeAdminPage(page + '?' + query), undefined)
+  }
+})
+
+test('review approval requires opening every instruction item on this submission', () => {
+  const items = [{ id: 'a', kind: 'identity' }, { id: 'b', kind: 'working_rules' },
+    { id: 'c', kind: 'document' }] as const
+  assert.equal(instructionsOpened([], new Set()), false)
+  assert.equal(instructionsOpened(items, new Set(['a', 'c'])), false)
+  assert.equal(instructionsOpened(items, new Set(['a', 'b'])), true)
 })

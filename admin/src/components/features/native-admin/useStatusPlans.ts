@@ -4,8 +4,8 @@ import { useCreateStatusSchedule, useDeleteStatusSchedule } from '../../../facad
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { UserStatusRecord, UserStatusScheduleRecord } from '../../../lib/api-client'
 import type { AdminItem, AdminSheet, FormValues } from '../../../lib/native-admin-presentation'
-import { dayLabels, describeSchedule, groupStatusSchedules } from '../../../pages/settings/statuses/status-presentation'
-import { getTimeZoneOptions, WEEKDAYS } from '../../../pages/settings/statuses/status-schedule-options'
+import { dayLabels, describeSchedule, groupStatusSchedules } from '../statuses/status-presentation'
+import { getTimeZoneOptions, WEEKDAYS } from '../statuses/status-schedule-options'
 
 const hour = 3_600_000
 const timeOfDay = (value: string | undefined) => new Date(Number(value)).toTimeString().slice(0, 5)

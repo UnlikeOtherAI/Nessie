@@ -17,6 +17,7 @@ const Statuses = lazy(() => import('../../components/features/native-admin/Statu
 const StatusDetail = lazy(() => import('../../components/features/native-admin/StatusDetail'))
 const Program = lazy(() => import('../../components/features/native-admin/Program'))
 const AuditEntry = lazy(() => import('../../components/features/native-admin/AuditEntry'))
+const StoreSubmission = lazy(() => import('../../components/features/native-admin/StoreSubmission'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
@@ -39,18 +40,20 @@ function SuperUsers({ publish }: AdminPublisher) {
 const pages = {
   agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
-  statuses: Statuses, status: StatusDetail,
+  storeSubmission: StoreSubmission, statuses: Statuses, status: StatusDetail,
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
-const restricted = new Set<NativeAdminPage>(['superUsers', 'storeReview'])
+const restricted = new Set<NativeAdminPage>(['superUsers', 'storeReview', 'storeSubmission'])
 
 function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
   const { t: common } = useTranslation('common')
   const { t: shell } = useTranslation('shell')
   const { t: store } = useTranslation('agentStore')
-  if (page === 'storeReview') return <AdminContent title={store('review.title')} publish={publish}
+  if (page === 'storeReview' || page === 'storeSubmission') {
+    return <AdminContent title={store('review.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: store('review.notReviewer') }]} />
+  }
   return <AdminContent title={shell('adminNav.adminNavigation.items.superUsers')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
 }

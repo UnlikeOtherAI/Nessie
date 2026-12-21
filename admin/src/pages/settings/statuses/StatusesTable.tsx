@@ -3,7 +3,7 @@ import type { UserStatusRecord } from '../../../lib/api-client'
 import { Pill } from '../../../components/primitives/Pill'
 import { Switch } from '../../../components/primitives/Switch'
 import { DataTable } from '../../../components/shared/DataTable'
-import { describeStatusPlansBriefly } from './status-presentation'
+import { describeStatusPlansBriefly } from '../../../components/features/statuses/status-presentation'
 
 type StatusesTableProps = {
   emptyMessage: string

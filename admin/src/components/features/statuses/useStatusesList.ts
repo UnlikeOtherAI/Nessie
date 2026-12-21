@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { createListPageStore } from '../../../components/shared/list-page-state'
+import { createListPageStore } from '../../shared/list-page-state'
 import { useClientPagination } from '../../../facades/pagination/useClientPagination'
 import {
   useActivateStatus, useClearActiveStatus, useCreateStatus, useStatuses,

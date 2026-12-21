@@ -108,7 +108,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | Hosted |
 | `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | Hosted |
 | `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | Native |
-| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | Hosted |
+| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | Native |
 | `/admin/advanced/safeguarding` | `SafeguardingPage` | Hosted |
 | `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | Hosted |
 | `/admin/advanced/agent-templates` | `AgentTemplatesPage` | Hosted |

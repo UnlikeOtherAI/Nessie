@@ -3,7 +3,7 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pill, type PillTone } from '../../../primitives/Pill'
 import { useStoreDates } from '../agent-store-dates'
-import { findingSentenceKey } from './publish-view'
+import { findingSentenceKey, passage } from './publish-view'
 
 type PublishFindingRowProps = {
   /** Null on a reviewer's reading: a reviewer decides the submission, not a finding. */
@@ -23,13 +23,6 @@ const REQUIREMENT_TONE: Record<AgentStoreRequirement, PillTone> = {
   decide: 'warning',
   fix: 'danger',
   note: 'muted',
-}
-
-/** The passage a finding is about, with a little of what surrounds it. */
-const passage = (text: string, start: number, end: number): string => {
-  const from = Math.max(0, start - 80)
-  const to = Math.min(text.length, end + 80)
-  return `${from > 0 ? '…' : ''}${text.slice(from, to)}${to < text.length ? '…' : ''}`
 }
 
 /**

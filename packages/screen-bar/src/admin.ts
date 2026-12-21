@@ -18,6 +18,7 @@ export const NATIVE_ADMIN_PAGES = {
   status: '/admin/personal/status/:statusId',
   personalProgram: '/admin/personal/security/programs/:credentialId',
   auditEntry: '/admin/security/audit/:entryId',
+  storeSubmission: '/admin/advanced/agent-store-review/:versionId',
   storeReview: '/admin/advanced/agent-store-review',
   superUsers: '/admin/advanced/super-users',
 } as const
@@ -39,6 +40,17 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'storeSubmission') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'tab' && ['about', 'inside', 'checks'].includes(value)) continue
+      if (key === 'item' && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'group'
+        && ['instructions', 'learned', 'documents', 'checklists', 'schedules'].includes(value)) continue
+      return
+    }
+    return params.has('group') && params.has('item') ? undefined : page
+  }
   if (page === 'storeReview') {
     const status = params.get('status')
     return params.size === 1 && (status === 'waiting' || status === 'decided') ? page : undefined

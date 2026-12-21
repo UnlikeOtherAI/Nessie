@@ -7,7 +7,7 @@ import type { PageHeaderAction } from '../../components/shared/ResponsivePageHea
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { CreateStatusDialog } from './statuses/CreateStatusDialog'
 import { StatusesTable } from './statuses/StatusesTable'
-import { useStatusesList } from './statuses/useStatusesList'
+import { useStatusesList } from '../../components/features/statuses/useStatusesList'
 
 const StatusesList = ({ frame }: { frame: 'page' | 'section' }) => {
   const { t, statuses, pageRows, busy, open, actionError, quickAdd, changeActive, footer: pagination,

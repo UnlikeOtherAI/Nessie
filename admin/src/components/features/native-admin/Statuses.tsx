@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { toFormErrors } from '../../../facades/forms/form-errors'
 import { useCreateStatus } from '../../../facades/statuses/hooks'
 import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-admin-presentation'
-import { describeStatusPlansBriefly } from '../../../pages/settings/statuses/status-presentation'
-import { useStatusesList } from '../../../pages/settings/statuses/useStatusesList'
+import { describeStatusPlansBriefly } from '../statuses/status-presentation'
+import { useStatusesList } from '../statuses/useStatusesList'
 import { AdminContent, useAdminList } from './AdminContent'
 
 export default function Statuses({ publish }: AdminPublisher) {

@@ -1,9 +1,9 @@
-import type { AgentListingAppNeed, AgentListingDetail } from '@nessie/schemas'
+import type { AgentListingDetail } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Icon } from '../../primitives/icons'
 import { modelTierName } from '../model-tiers/tier-copy'
-import { comesWithRows, type ComesWithRow, type ListingGroup } from './listing-view'
+import { comesWithRows, listingAboutCopy, type ListingGroup } from './listing-view'
 
 type ListingAboutTabProps = {
   listing: AgentListingDetail
@@ -27,20 +27,7 @@ const APP_TONE: Record<AgentListingAppNeed['state'], string> = {
 export const ListingAboutTab = ({ listing, onOpenGroup }: ListingAboutTabProps) => {
   const { t } = useTranslation('agentStore')
   const { t: tiersT } = useTranslation('modelTiers')
-  const rowLabel: Record<ComesWithRow['kind'], string> = {
-    checklists: t('listing.comesChecklists'),
-    documents: t('listing.comesDocuments'),
-    examples: t('listing.comesExamples'),
-    instructions: t('listing.comesInstructions'),
-    lessons: t('listing.comesLessons'),
-    procedures: t('listing.comesProcedures'),
-    schedules: t('listing.comesSchedules'),
-  }
-  const appState: Record<AgentListingAppNeed['state'], string> = {
-    connectable: t('listing.appConnectable'),
-    connected: t('listing.appConnected'),
-    unavailable: t('listing.appUnavailable'),
-  }
+  const { rowLabel, appState } = listingAboutCopy(t)
   const nothingAsked = listing.needs.apps.length === 0 && listing.needs.grants.length === 0
   const hint = listing.modelHint
 

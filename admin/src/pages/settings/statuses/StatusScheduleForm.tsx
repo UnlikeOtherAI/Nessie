@@ -24,7 +24,7 @@ import {
   groupStatusSchedules,
   scheduleGroupKey,
   toIsoFromLocal,
-} from './status-presentation'
+} from '../../../components/features/statuses/status-presentation'
 
 type Props = {
   createSchedule: ReturnType<typeof useCreateStatusSchedule>
@@ -32,7 +32,7 @@ type Props = {
   selectedStatus: UserStatusRecord
 }
 
-import { WEEKDAYS, getTimeZoneOptions } from './status-schedule-options'
+import { WEEKDAYS, getTimeZoneOptions } from '../../../components/features/statuses/status-schedule-options'
 
 export const StatusScheduleForm = ({ createSchedule, deleteSchedule, selectedStatus }: Props) => {
   const { t, i18n } = useTranslation('settings')
