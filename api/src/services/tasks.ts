@@ -95,7 +95,7 @@ export const taskReadableBy = (
   }
 }
 
-const preloadTaskReadability = async (
+export const preloadTaskReadability = async (
   prisma: PrismaClient,
   viewer: TaskViewer,
   tickets: readonly { runId: string | null }[],

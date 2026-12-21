@@ -159,6 +159,20 @@ the team, `platform_mismatch` No machine with the right platform,
 cannot use a machine, and `no_machine` No machine can take it. Precedence,
 highest first: [S1 notes](../plans/2026-12-07-dev-on-t3/s1-notes.md#work-list-stages-and-paging), `dev-work-stage.ts`.
 
+The work list checks run disclosure in batches before computing stages. It
+resolves board names, columns and visible agents for the returned page only.
+The board and pin reads use the same placement rule as a single ticket,
+including the exact Linear route and state binding. A ticket detail limits
+native session reads to the session ids recorded on that ticket. Each match
+still needs the reader's session grant and the original machine binding.
+
+The session catalogue resolves current native access once per request. It
+reads at most one page per provider concurrently with T3 discovery, keeping
+the original section order and a cursor for each provider. Every continuation
+rechecks access. Catalogue and work-list scans only need the next cursor.
+The full session list retains its exact total. Directory reads select summary
+fields and leave screen frames and conversations for the session viewer.
+
 Reads of T3 state are bounded: a list or detail read refreshes at most four of
 the least recently checked links, and a database claim allows one sample per
 link per 30 seconds across API replicas (`dev-thread-refresh.ts`). A failed

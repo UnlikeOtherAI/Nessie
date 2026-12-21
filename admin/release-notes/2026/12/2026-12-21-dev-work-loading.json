@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Faster ticket and session lists in Dev",
+  "changes": [
+    "The work list loads board, column and agent names together for the tickets on the page.",
+    "Opening one ticket checks only its linked sessions. The session directory loads providers together and leaves screen and conversation data for the session viewer."
+  ]
+}

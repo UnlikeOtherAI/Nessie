@@ -35,6 +35,16 @@ dbTest('session paging reaches beyond 200 rows and reverses tied reported timest
     const allHosts = await listExecutorHostSessions(prisma, world.holderContext, undefined, { limit: 100 })
     assert.equal(allHosts.meta.total, 203)
     assert.deepEqual(allHosts.data, first.data)
+    const walk = await listExecutorHostSessions(prisma, world.holderContext, undefined, {
+      limit: 100, includeTotal: false,
+    })
+    assert.equal(walk.meta.total, undefined)
+    assert.equal(walk.meta.nextCursor, allHosts.meta.nextCursor)
+    assert.deepEqual(walk.data, allHosts.data)
+    const ticket = { sessionIds: [sessionIds[0]!, sessionIds[202]!], includeTotal: false }
+    const selected = await listExecutorHostSessions(prisma, world.holderContext, undefined, ticket)
+    assert.deepEqual(selected.data.map(row => row.sessionId), ticket.sessionIds)
+    assert.deepEqual((await listExecutorHostSessions(prisma, world.memberContext, undefined, ticket)).data, [])
     const otherReader = await listExecutorHostSessions(prisma, world.memberContext, world.executorId, { limit: 100 })
     assert.equal(otherReader.meta.total, 0)
     assert.deepEqual(otherReader.data, [])
