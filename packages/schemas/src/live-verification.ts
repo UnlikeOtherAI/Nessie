@@ -11,7 +11,8 @@ export const LiveVerificationUrlSchema = z.string().trim().max(2048).url().refin
 
 export const LiveVerificationTargetSchema = z.object({
   url: LiveVerificationUrlSchema.refine(value => new URL(value).pathname === '/'),
-  forgejoRepository: LiveVerificationUrlSchema.refine(value => /^\/[\w.-]+\/[\w.-]+$/u.test(new URL(value).pathname)).optional(),
+  forgejoRepository: LiveVerificationUrlSchema
+    .refine(value => /^\/[\w.-]+\/[\w.-]+$/u.test(new URL(value).pathname)).optional(),
   sandbox: z.object({ projectId: z.string().uuid(), boardId: z.string().uuid() }).strict().optional(),
 }).strict()
 

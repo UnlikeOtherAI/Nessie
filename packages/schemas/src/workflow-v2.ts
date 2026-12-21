@@ -31,7 +31,8 @@ export const ScenarioModelPlanSchema = z.object({
       ctx.addIssue({ code: 'custom', path: ['scenarios', i], message: 'Only the final scenario is the unconditional default' })
     const distinct = new Set(s.participants.map(p => p.model)).size
     if (quorum > s.participants.length || (guardRails.mode === 'block' &&
-      (s.participants.length < guardRails.minParticipants || guardRails.requireDistinctModels && distinct !== s.participants.length)))
+      (s.participants.length < guardRails.minParticipants ||
+        guardRails.requireDistinctModels && distinct !== s.participants.length)))
       ctx.addIssue({ code: 'custom', path: ['scenarios', i], message: 'Participants cannot meet policy' })
   })
 })
@@ -85,7 +86,8 @@ export const WorkflowNodeV2Schema = z.discriminatedUnion('type', [
   base.extend({ type: z.literal('human_approval'), question: name }),
   base.extend({ type: z.literal('board_action'), action: z.enum(['move_to_column', 'create_ticket']),
     overruleUncheckedEvals: z.boolean().optional(), overruleReason: z.string().max(4000).optional(),
-    fromStepId: id.optional(), assigneeAgentId: z.string().uuid().optional(), boardId: id.optional(), titleTemplate: name.optional(), detail: z.string().max(16000).optional() }),
+    fromStepId: id.optional(), assigneeAgentId: z.string().uuid().optional(), boardId: id.optional(),
+    titleTemplate: name.optional(), detail: z.string().max(16000).optional() }),
   base.extend({ type: z.literal('notify'), message: z.string().min(1).max(8000), destination: z.literal('project_chat_or_owner_dm') }),
   base.extend({ type: z.literal('hold'), reason: name }),
   base.extend({ type: z.literal('subworkflow'), revisionId: z.string().uuid() }),
@@ -106,8 +108,9 @@ export const WorkflowMonitorSchema = z.object({
   id, title: name, watches: z.array(id).min(1).refine(unique), intervalSeconds: z.number().int().min(60).max(86400),
 }).strict()
 export const WorkflowBindingV2Schema = z.object({
-  ticketId: z.string().uuid().optional(), projectId: z.string().uuid().optional(), boardId: z.string().uuid().optional(),
-  ticketType: name.optional(), repository: name.optional(), labels: z.array(name).max(50).optional(), trigger: WorkflowTriggerV2Schema.optional(),
+  ticketId: z.string().uuid().optional(), projectId: z.string().uuid().optional(),
+  boardId: z.string().uuid().optional(), ticketType: name.optional(), repository: name.optional(),
+  labels: z.array(name).max(50).optional(), trigger: WorkflowTriggerV2Schema.optional(),
 }).strict().refine(s => !s.ticketType || !!s.boardId, 'Ticket type needs a board')
 export type WorkflowBindingV2 = z.infer<typeof WorkflowBindingV2Schema>
 export type WorkflowNodeV2 = z.infer<typeof WorkflowNodeV2Schema>
@@ -201,7 +204,12 @@ export function isWorkflowBranch(branch: string) {
 export const WorkflowTicketPlanSchema = z.object({
   ticketId: z.string().uuid(), revisionId: z.string().uuid(), graph: WorkflowGraphV2Schema,
   unitLayout: z.record(z.string().uuid(), position).optional(),
-  workUnits: z.array(z.object({ id: z.string().uuid(), repository: name.refine(s => !!s.trim() && s === s.trim().toLowerCase()), branch: name.refine(isWorkflowBranch), workspace: name }).strict()).max(64),
+  workUnits: z.array(z.object({
+    id: z.string().uuid(),
+    repository: name.refine(s => !!s.trim() && s === s.trim().toLowerCase()),
+    branch: name.refine(isWorkflowBranch),
+    workspace: name,
+  }).strict()).max(64),
   dependencies: z.array(z.object({ from: z.string().uuid(), to: z.string().uuid(),
     requiredState: z.enum(['completed', 'merged', 'deployed', 'approved']) }).strict()).max(512),
 }).strict().superRefine(({ workUnits, dependencies, unitLayout }, ctx) => {
