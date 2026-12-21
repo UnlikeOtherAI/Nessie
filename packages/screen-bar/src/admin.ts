@@ -15,6 +15,7 @@ export const NATIVE_ADMIN_PAGES = {
   computerSessions: '/admin/computers/sessions',
   computerSession: '/admin/computers/:executorId/sessions/:sessionId',
   overview: '/admin/overview',
+  supervisedConversations: '/admin/people/:userId/conversations',
   teams: '/admin/teams',
   enterprise: '/admin/enterprise',
   billingCycles: '/admin/billing/cycles',
@@ -78,6 +79,9 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'supervisedConversations') {
+    return params.size === 1 && NATIVE_UUID_RE.test(params.get('conversation') ?? '') ? page : undefined
+  }
   if (page === 'template') {
     return params.size === 1 && ['team', 'listing', 'after', 'check', 'changes'].includes(params.get('tab') ?? '')
       ? page : undefined

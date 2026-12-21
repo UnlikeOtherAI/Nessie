@@ -37,6 +37,8 @@ export function createNativeAdminFixtures() {
           settings: { todosEnabled: true }, tools: { on: ['read'], off: ['write'] } },
       ], team: [{ from: 'lead', purpose: 'Find answers.', to: 'finder' }] } }
   const templateWrites = []
+  const supervision = { member: id(50), thread: id(51), hidden: id(52), message: id(53),
+    admin: true, reads: [], fileReads: [] }
   const templateChecks = []
   const changes = []
   let identity
@@ -49,6 +51,7 @@ export function createNativeAdminFixtures() {
       return base.respond({ fulfill(options) {
         const result = options.json ?? JSON.parse(options.body)
         result.data.user.superAdmin = true
+        result.data.user.roleIds = [supervision.admin ? 'owner' : 'member']
         result.data.user.safeguardingReviewer = access.reviewer
         identity = result.data
         return route.fulfill({ json: result })
@@ -81,6 +84,38 @@ export function createNativeAdminFixtures() {
         return route.fulfill({ status: 409, json: { error: { code: 'AGENT_TEMPLATE_CHANGED' } } })
       }
       return result(template)
+    }
+    const supervisor = '/api/v1/identity/people/' + supervision.member + '/supervision'
+    if (pathname.startsWith(supervisor + '/')) {
+      const thread = supervision.thread
+      const part = pathname.slice(supervisor.length)
+      const root = '/conversations/' + thread
+      supervision.reads.push(part)
+      if (part === '/conversations') return result({ truncated: false, items: [
+        { threadId: thread, channelId: id(54), title: 'Proof notes', roomLabel: 'One draft',
+          kind: 'agent', agents: [{ id: agent.id, name: agent.name }], readableFrom: date,
+          lastMessageAt: date, unchecked: true },
+      ] })
+      if (part === '/memories') return result({ memoryService: 'unavailable', items: [
+        { id: 'memo', text: 'Prefers concise notes.', agent: null, source: 'nessie', channelId: id(54), createdAt: date },
+      ] })
+      if (part === root + '/messages') {
+        const row = { role: 'assistant', agentId: agent.id, threadId: thread, createdAt: date, attachmentCount: 1 }
+        return result([
+          { ...row, id: supervision.message, content: 'An example proof.' },
+          { ...row, id: id(55), restricted: true, content: 'RESTRICTED SENTINEL' },
+          { ...row, id: id(56), deletedAt: date, content: 'DELETED SENTINEL' },
+        ], { hasMore: false, nextCursor: null, prevCursor: null })
+      }
+      if (part === root + '/messages/' + supervision.message + '/attachments') return result([{
+        id: id(57), organizationId: id(4), kind: 'document', filename: 'proof.txt', mime: 'text/plain',
+        sizeBytes: '5', createdAt: date, hasThumbnail: false,
+      }])
+      if (part === root + '/attachments/' + id(57)) {
+        supervision.fileReads.push(part)
+        return route.fulfill({ status: 200, body: 'Proof', contentType: 'text/plain' })
+      }
+      return route.fulfill({ status: 404 })
     }
     const reviews = '/api/v1/identity/safeguarding/cases'
     if (pathname === reviews || pathname.startsWith(reviews + '/')) {
@@ -161,5 +196,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, access, report, review, changes, templateWrites, templateChecks, respond }
+  return { agent, body, stats, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
 }

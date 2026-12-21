@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { NativeAdminPage } from '@nessie/screen-bar'
 import { useIsSuperAdmin } from '../../facades/auth/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useAdminNavViewer } from './admin-menu/useAdminNavViewer'
 import { adminNavItemTranslationKey, getAdminHomeDoorways, SUPER_USERS_PATH } from './admin-nav-items'
 import { AdminContent } from '../../components/features/native-admin/AdminContent'
@@ -26,6 +27,7 @@ const Templates = lazy(() => import('../../components/features/native-admin/Temp
 const Template = lazy(() => import('../../components/features/native-admin/Template'))
 const TemplateMember = lazy(() => import('../../components/features/native-admin/TemplateMember'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
+const SupervisedConversations = lazy(() => import('../../components/features/native-admin/SupervisedConversations'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
 const ToolFeedback = lazy(() => import('../../components/features/native-admin/ToolFeedback'))
@@ -60,6 +62,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  supervisedConversations: SupervisedConversations,
   templates: Templates, template: Template, newTemplateMember: TemplateMember, templateMember: TemplateMember,
   safeguarding: Safeguarding, safeguardingCase: Safeguarding,
   computerSessions: ComputerSessions, computerSession: ComputerSession,
@@ -104,7 +107,10 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
 }
 
 export default function NativeAdmin({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
+  const { startupSettled } = useAuthSession()
   const superAdmin = useIsSuperAdmin()
+  // The persisted snapshot can still carry a role revoked since the last launch.
+  if (startupSettled === false) return null
   if (restricted.has(page) && !superAdmin) return <Restricted page={page} publish={publish} />
   const Page = pages[page]
   return <Page publish={publish} />

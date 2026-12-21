@@ -14,7 +14,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
     nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
-      'safeguarding', 'safeguardingCase', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
+      'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
@@ -205,8 +205,33 @@ async function check(browser, platform, formFactor, width) {
     assert.deepEqual(Object.keys(fixtures.changes.at(-1)), ['pushQuietHours'])
     assert.equal(fixtures.changes.at(-1).pushQuietHours.start, '21:30')
     assert.equal(fixtures.changes.at(-1).pushQuietHours.end, '07:00')
+    const supervisor = fixtures.supervision
+    const conversations = ADMIN_URL + '/admin/people/' + supervisor.member + '/conversations?conversation='
+    supervisor.admin = false
+    await page.goto(conversations + supervisor.thread)
+    await visible('denied')
+    assert.deepEqual(supervisor.reads, [])
+    supervisor.admin = true
+    await page.goto(conversations + supervisor.hidden)
+    await visible('thread-0')
+    assert.deepEqual(supervisor.reads, ['/conversations'])
+    assert.equal(await page.evaluate(() => !!window.probe.screen.sheet), false)
+    await tap('memories')
+    await notice('memory-0')
+    await notice('service')
+    await page.goto(conversations + supervisor.thread)
+    await notice('message-0-file-0')
+    const projected = await page.evaluate(() => JSON.stringify(window.probe.screen))
+    assert.ok(projected.includes('An example proof.'))
+    assert.ok(!projected.includes('SENTINEL'))
+    assert.ok(!projected.includes(supervisor.thread))
+    await tap('message-0-file-0')
+    await page.waitForFunction(() => window.probe.filename === 'proof.txt' && window.probe.chunks.length)
+    assert.equal(supervisor.fileReads.length, 1)
+    assert.deepEqual(supervisor.reads.filter(part => part.endsWith('/attachments')),
+      ['/conversations/' + supervisor.thread + '/messages/' + supervisor.message + '/attachments'])
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,

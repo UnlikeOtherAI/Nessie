@@ -271,5 +271,5 @@ const server = createServer(async (incoming, response) => {
     response.end('Native tablet fixture failed')
   }
 })
-const host = clients || dev ? '127.0.0.1' : '0.0.0.0'
+const host = clients || dev || process.env.ADMIN_NATIVE_FIXTURE === '1' ? '127.0.0.1' : '0.0.0.0'
 server.listen(port, host, () => console.log(`Native tablet fixture: http://${host}:${server.address().port}`))

@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQueries, useQuery } from '@tanstack/react-query'
+import { AttachmentRecordSchema, type AttachmentRecord } from '@nessie/schemas'
 import type {
   ChannelSupervision,
   MemberSupervision,
@@ -12,6 +13,7 @@ import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { flattenThreadMessagePages, type ThreadMessagePage, type ThreadMessagePages } from '../threads/queries'
+import { supervisedFiles } from './files'
 import { supervisionKeys } from './keys'
 
 const memberPath = (userId: string): string => `/api/v1/identity/people/${encodeURIComponent(userId)}/supervision`
@@ -44,6 +46,7 @@ export const useSupervisedConversations = (userId: string, enabled = true) => {
     enabled: Boolean(teamId) && enabled,
     path: `${memberPath(userId)}/conversations`,
     queryKey: supervisionKeys.conversations(teamId, userId),
+    refetchOnMount: 'always', gcTime: 0,
     refetchInterval: 30_000,
   })
 }
@@ -54,6 +57,7 @@ export const useSupervisedConversationMessages = (userId: string, threadId: stri
   const query = useInfiniteQuery<ThreadMessagePage, Error, ThreadMessagePages, readonly unknown[], string | undefined>({
     enabled: Boolean(teamId && threadId),
     queryKey: supervisionKeys.messages(teamId, userId, threadId ?? ''),
+    refetchOnMount: 'always', gcTime: 0,
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) =>
       api.getPage<ThreadMessageRecord[]>(
@@ -73,7 +77,20 @@ export const useSupervisedMemories = (userId: string, enabled = true) => {
     enabled: Boolean(teamId) && enabled,
     path: `${memberPath(userId)}/memories`,
     queryKey: supervisionKeys.memories(teamId, userId),
+    refetchOnMount: 'always', gcTime: 0, refetchInterval: 30_000,
   })
+}
+
+export const useSupervisedFiles = (userId: string, threadId: string, messages: readonly string[]) => {
+  const api = useApiClient()
+  const teamId = useSessionTeamId()
+  const source = supervisedFiles(userId, threadId)
+  return useQueries({ queries: messages.map(id => ({
+    queryKey: supervisionKeys.files(teamId, userId, threadId, id),
+    enabled: Boolean(teamId && threadId && userId),
+    gcTime: 0, refetchOnMount: 'always' as const,
+    queryFn: () => api.get<AttachmentRecord[]>(source.listPath(id), AttachmentRecordSchema.array()),
+  })) })
 }
 
 const channelSupervisionQuery = (api: ReturnType<typeof useApiClient>, teamId: string, channelId: string) => ({

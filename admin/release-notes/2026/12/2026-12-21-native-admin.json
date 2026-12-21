@@ -13,6 +13,7 @@
     "Superusers can check system health, review usage by model or connection and group similar tool reports.",
     "Upload and download template packages, review changes and run the safety check before publishing.",
     "Superusers can add agents to a template, edit their instructions and choose who gives them work.",
+    "Team admins can read supervised conversations and see what agents remembered from them.",
     "Safeguarding reviewers can read cases and record a decision on their phone or tablet.",
     "Before deleting an agent, you can download its documents from the confirmation sheet."
   ]

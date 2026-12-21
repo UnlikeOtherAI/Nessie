@@ -23,6 +23,15 @@ test('template member links accept package keys and member ids, never extra navi
   assert.equal(nativeAdminPage(templates + 'ab?tab=publish'), undefined)
 })
 
+test('a supervisor alert can name only one specific thread', () => {
+  const id = '10101010-1111-4000-8000-010101010101'
+  const path = '/admin/people/' + id + '/conversations?conversation='
+  assert.equal(nativeAdminPage(path + id), 'supervisedConversations')
+  for (const suffix of ['other', id + '&conversation=' + id, id + '&team=other']) {
+    assert.equal(nativeAdminPage(path + suffix), undefined)
+  }
+})
+
 const ios: NativeShellInfo = { app: 'nessie', platform: 'ios', nativeStack: 1, chatPreview: 2,
   formFactor: 'phone', nativeAdmin: Object.keys(NATIVE_ADMIN_PAGES), chatApiOrigin: 'https://app.example' }
 const android: NativeShellInfo = { ...ios, platform: 'android', nativeStack: undefined, chatPreview: undefined,

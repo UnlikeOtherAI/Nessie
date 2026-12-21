@@ -28,6 +28,10 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 * Template members use the revision originally opened. Verify coordinator changes, stale saves, imported
   tools, documents, checklists, profile pictures, skill choices and removal without losing unrelated settings.
 
+* The supervisor reader only opens threads returned by the current supervision list. Test deep links to
+  missing threads, permission changes, withheld and deleted replies, supervised file paths and memories.
+  No normal channel endpoint or page assistant is available from this reader.
+
 ## Action checklist
 
 | Area | Actions and states to verify |
@@ -76,7 +80,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | Hosted |
 | `/admin/overview` | `OverviewPage` | Native |
 | `/admin/people` | `PeoplePage` | Hosted |
-| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | Hosted |
+| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | Native |
 | `/admin/teams` | `TeamsPage` | Native |
 | `/admin/teams/:teamId` | `TeamPage` | Hosted |
 | `/admin/phone-numbers` | `SmsNumbersPage` | Hosted |
