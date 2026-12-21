@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission, type HumanAuthorityDecision } from '@nessie/runtime'
+import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 
+import { HumanAuthorityDeferredError } from '../human-authority.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { createAgentMessage } from './agent-message.js'
 import {
@@ -58,6 +61,61 @@ test('a PA presence refuses to run when its exact binding no longer exists', asy
     () => assertPersonalAssistantPresenceRunPlacement(prisma, context),
     (error: unknown) => error instanceof PersonalAssistantPresencePlacementError,
   )
+})
+
+const allowed: HumanAuthorityDecision = { status: 'allowed', recheckBy: null, entitlements: { kind: 'uoa',
+  organizationId: 'company', organizationRole: 'guest', teamIds: ['team'], teamRoles: { team: 'guest' },
+  userId: principalUserId } }
+/** A turn as the worker holds it: signed in to a company, with this attempt's proof attached. */
+const companyTurn = async (
+  proof: HumanAuthorityDecision | { status: 'expired' },
+  { actorId = principalUserId, organizationId = id('4') } = {},
+): Promise<AuthorizedActionContext> => {
+  const admission = {
+    prepare: async () => ({ decision: allowed, receipt: {} }), consume: async () => proof,
+  } as unknown as HumanAuthorityAdmission
+  const { actorContext } = await prepareActorHumanAuthority(admission, {
+    actor: { actorId, actorType: 'user', roles: ['guest'] },
+    actionContext: { requestId: id('12'), teamId: id('6'), uoaIdentity: { subject: 'person', tokenVersion: 1,
+      organizationId: 'company', teamId: 'team', assuranceCredentialId: id('13') } },
+    tenant: { organizationId, teamId: id('6') },
+  } as unknown as AuthorizedActionContext)
+  assert.ok(actorContext)
+  return actorContext
+}
+/** The assistant is placed, and its owner has no local membership row, as in every company. */
+const placedByCompanyMember = {
+  agentBinding: { findFirst: async () => ({ id: id('14') }) },
+  organizationMember: { findFirst: async () => null },
+} as unknown as PrismaClient
+
+test('a company member asks their own assistant on the proof they hold, without a local row', async () => {
+  const actor = await companyTurn(allowed)
+  await assertPersonalAssistantPresenceRunPlacement(placedByCompanyMember, presenceContext(), actor)
+})
+
+test('an unanswered sign-in check keeps the question waiting instead of dropping it', async () => {
+  for (const status of ['unavailable', 'expired'] as const) {
+    const actor = await companyTurn({ status })
+    await assert.rejects(
+      () => assertPersonalAssistantPresenceRunPlacement(placedByCompanyMember, presenceContext(), actor),
+      (error: unknown) => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable',
+    )
+  }
+})
+
+test('no other proof stands in for the owner', async () => {
+  for (const actor of [
+    await companyTurn({ status: 'denied', interactionRequired: true }),
+    await companyTurn(allowed, { actorId: id('15') }),
+    await companyTurn(allowed, { organizationId: id('16') }),
+    undefined,
+  ]) {
+    await assert.rejects(
+      () => assertPersonalAssistantPresenceRunPlacement(placedByCompanyMember, presenceContext(), actor),
+      (error: unknown) => error instanceof PersonalAssistantPresencePlacementError,
+    )
+  }
 })
 
 test('a PA presence run stamps each reply with its principal', async () => {
