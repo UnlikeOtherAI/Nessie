@@ -151,6 +151,10 @@ handle recovery. Bind a pending action to the same user, organisation and
 team, and replay it only after the matching destination has painted. Never
 reuse an earlier selection after Back or a tab change.
 
+A slow hosted page can still acknowledge its first valid route after the
+connection timeout. Dismiss recovery when that happens. A failed or replaced
+document cannot dismiss recovery. Wait for a new load to start.
+
 Start the Android page watchdog on the first grant. Keep the web route live
 until Compose reports ready. Renewing credentials must not restart the timer.
 Request notification permission after handoff and respect a previous refusal.

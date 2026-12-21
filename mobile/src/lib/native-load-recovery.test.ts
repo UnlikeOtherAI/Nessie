@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isCancelledNativeLoad, isMainDocumentHttpError, reduceNativeLoadState } from './native-load-recovery'
+import { documentAfterSignal, isCancelledNativeLoad, isMainDocumentHttpError, reduceNativeLoadState } from './native-load-recovery'
+
+test('the active document may report its first valid route after the watchdog expires', () => {
+  const slow = documentAfterSignal('loading', 'timeout')
+  assert.equal(slow, 'timed-out')
+  assert.equal(documentAfterSignal(slow, 'route'), 'booted')
+  assert.equal(documentAfterSignal('booted', 'timeout'), 'booted')
+  const failed = documentAfterSignal(slow, 'error')
+  assert.equal(documentAfterSignal(failed, 'route'), 'failed')
+  assert.equal(documentAfterSignal('replaced', 'route'), 'replaced')
+})
 
 test('failure stays recoverable through load start/end until the admin boots', () => {
   const failed = reduceNativeLoadState('loading', 'fail')

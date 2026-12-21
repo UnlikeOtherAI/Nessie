@@ -34,8 +34,8 @@ team's launch appearance. The display snapshot cannot authorize a section or an 
    Open Account from the Channels overflow, switch availability to Away and
    activate In the studio. Reopen Account to check both settings, then switch
    availability to Auto and clear the status. The document count must stay fixed.
-4. Exercise retry after a failed document load. Rotate the phone and check that no stale page
-   occludes the web screen. Check the same steps in dark mode and with large text.
+4. Delay Admin by 35 seconds. The live route must clear Retry when it arrives. Fail the load
+   and retry manually. Check rotation, dark mode and large text without a stale overlay.
 5. When recording launch performance, distinguish the first frame, an actionable menu, and
    authenticated content. Compare like-for-like cold starts on the same device and build type.
    The fixture below does not measure the hybrid host.

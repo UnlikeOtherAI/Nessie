@@ -7,6 +7,7 @@
     "On Android, pan across a desktop newsletter preview, reopen the subject of a decided approval, and copy a test command when you create or rotate a channel webhook.",
     "Account and Channels show profile pictures and project artwork, including generated account pictures.",
     "Newsletter drafts save as you edit. Back offers to save or discard unfinished edits. Images keep their requested widths in the preview.",
+    "If a slow page opens after the connection warning appears, the warning clears automatically.",
     "Open Project settings from Channels. Check a webhook’s address hint, creator and last message before replacing its address."
   ]
 }

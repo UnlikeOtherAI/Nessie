@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type MutableRefObject } from 'react'
 import { AppState } from 'react-native'
 import { reportMobileFault } from './error-reporting'
-import { reduceNativeLoadState, type NativeLoadState } from './native-load-recovery'
+import { documentAfterSignal, reduceNativeLoadState, type NativeDocument, type NativeLoadState } from './native-load-recovery'
 
 // If the admin never reports itself mounted (it posts a `nessie:route` message on
 // boot) within this window after a load finishes, the WebView is blank/white —
@@ -50,8 +50,7 @@ export const useNativeBootRecovery = (
   const [loadState, dispatchLoad] = useReducer(reduceNativeLoadState, 'loading')
   const [initialLoadPending, setInitialLoadPending] = useState(true)
   const [entryReady, setEntryReady] = useState(false)
-  const loadFailed = useRef(false)
-  const adminBooted = useRef(false)
+  const document = useRef<NativeDocument>('loading')
   const bootRetries = useRef(0)
   const bootTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -65,34 +64,40 @@ export const useNativeBootRecovery = (
   const loadFreshWebView = useCallback((): void => {
     clearBootTimer()
     setEntryReady(false)
+    document.current = 'replaced'
     setReloadNonce((nonce) => nonce + 1)
   }, [clearBootTimer])
 
+  const noteTimeout = useCallback((): void => {
+    if (document.current !== 'loading') return
+    document.current = documentAfterSignal(document.current, 'timeout')
+    clearBootTimer()
+    setInitialLoadPending(false)
+    dispatchLoad('fail')
+  }, [clearBootTimer])
+
   const recoverBlankWebView = useCallback((): void => {
-    if (adminBooted.current || loadFailed.current) return
+    if (document.current !== 'loading') return
     if (bootRetries.current >= MAX_BOOT_RETRIES) {
       reportMobileFault('webview_boot_exhausted')
-      loadFailed.current = true
-      setInitialLoadPending(false)
-      dispatchLoad('fail')
+      noteTimeout()
       return
     }
     bootRetries.current += 1
     setReloadPath(currentPathRef.current)
     loadFreshWebView()
     setWebviewKey((key) => key + 1)
-  }, [currentPathRef, loadFreshWebView])
+  }, [currentPathRef, loadFreshWebView, noteTimeout])
 
   const noteLoadFailure = useCallback((): void => {
-    loadFailed.current = true
-    adminBooted.current = false
+    document.current = documentAfterSignal(document.current, 'error')
     clearBootTimer()
     setInitialLoadPending(false)
     dispatchLoad('fail')
   }, [clearBootTimer])
 
   const noteDocumentPreparing = useCallback((): void => {
-    if (loadFailed.current) return
+    if (document.current !== 'loading' && document.current !== 'replaced') return
     clearBootTimer()
     // A first accepted-release download uses the controller's four-minute
     // operation bound; the ordinary blank-document watchdog begins afterwards.
@@ -100,12 +105,12 @@ export const useNativeBootRecovery = (
   }, [clearBootTimer, noteLoadFailure])
 
   const noteEntryReady = useCallback((): void => {
-    if (!loadFailed.current) setEntryReady(true)
+    if (document.current === 'loading') setEntryReady(true)
   }, [])
 
   const markBooted = useCallback((): void => {
-    if (loadFailed.current) return
-    adminBooted.current = true
+    document.current = documentAfterSignal(document.current, 'route')
+    if (document.current !== 'booted') return
     setEntryReady(true)
     setInitialLoadPending(false)
     dispatchLoad('boot')
@@ -115,26 +120,23 @@ export const useNativeBootRecovery = (
 
   const noteLoadStart = useCallback((): void => {
     clearBootTimer()
-    loadFailed.current = false
-    adminBooted.current = false
+    document.current = 'loading'
     dispatchLoad('start')
     // A request can hang without an end/error callback. Bound the waiting UI.
-    bootTimer.current = setTimeout(noteLoadFailure, 30000)
-  }, [clearBootTimer, noteLoadFailure])
+    bootTimer.current = setTimeout(noteTimeout, 30000)
+  }, [clearBootTimer, noteTimeout])
 
   const noteLoadEnd = useCallback((): void => {
     // Page finished loading; give the admin a window to report itself mounted
     // before assuming the WebView is blank/white.
     clearBootTimer()
-    if (!adminBooted.current && !loadFailed.current) {
+    if (document.current === 'loading') {
       bootTimer.current = setTimeout(recoverBlankWebView, BOOT_TIMEOUT_MS)
     }
   }, [clearBootTimer, recoverBlankWebView])
 
   const fullRefreshWebView = useCallback((): void => {
     dispatchLoad('retry')
-    loadFailed.current = false
-    adminBooted.current = false
     bootRetries.current = 0
     setReloadPath(currentPathRef.current)
     loadFreshWebView()
@@ -156,9 +158,11 @@ export const useNativeBootRecovery = (
   }, [])
 
   const remountWebView = useCallback((): void => {
+    clearBootTimer()
+    document.current = 'replaced'
     setEntryReady(false)
     setWebviewKey((key) => key + 1)
-  }, [])
+  }, [clearBootTimer])
 
   return {
     loadState,
