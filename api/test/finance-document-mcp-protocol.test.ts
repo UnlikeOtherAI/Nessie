@@ -41,8 +41,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     }
   }
   const run = async (name: string, args: Record<string, unknown>, effect = 'read', client = writer) => {
-    const intent = args.intent as { action?: string } | undefined
-    const stage = intent?.action ? name + ' ' + intent.action : name
+    const stage = typeof args.action === 'string' ? name + ' ' + args.action : name
     return trace(stage, async () => {
       const result = await client.callTool({ name: 'nessie_tool_run_' + effect,
         arguments: { name: 'nessie_finance_' + name, arguments: args } }, undefined, { timeout: 60_000 })
@@ -59,7 +58,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
       `${answer.stage}: ${answer.value.code ?? 'unknown refusal'} ${JSON.stringify(answer.diagnostics)}`)
     return answer.value
   }
-  const recover = (key: string, action: string) => ok(run('operation_get', { ledgerId: f.ledgerId, key, action }))
+  const recover = (key: string, action: string) => ok(run('operation_get', { mode: 'native', ledgerId: f.ledgerId, key, action }))
   const decide = (action: string, proposalId: string, input: Record<string, unknown>, expect = 200) =>
     trace('signed decision ' + action, async () => {
       const answer = await f.person('POST', `/api/v1/finance/proposals/${proposalId}/decision`, input)
@@ -68,8 +67,8 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     })
   const approveEvidence = async (action: 'availability.record' | 'retention.extend',
     command: FinanceNativeLegalRecordCommand) => {
-    const args = { intent: { action, command } }
-    const result = await run('document_evidence_propose', args, 'write')
+    const args = { action, command }
+    const result = await run('document_propose', args, 'write')
     assert.equal(result.value.code, 'FINANCE_PERSON_REQUIRED', JSON.stringify(result.value))
     const pending = FinanceNativeEvidenceProposalSchema.parse(result.value.proposal)
     assert.equal(pending.status, 'pending')
@@ -87,7 +86,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     assert.equal(done.receipt.actor.agentId, null)
     assert.deepEqual(await ok(run('proposal_get', { proposalId: pending.id })), done)
     assert.deepEqual((await recover(command.key, operation)).receipt, done.receipt)
-    assert.deepEqual((await run('document_evidence_propose', args, 'write')).value.proposal, done)
+    assert.deepEqual((await run('document_propose', args, 'write')).value.proposal, done)
     return { receipt: done.receipt, replayed: false }
   }
   const recordEvidence = async (command: FinanceNativeLegalRecordCommand) => {
@@ -96,8 +95,8 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     assert.equal(statement.target.kind, 'document')
     const request = { contractVersion: 1, key: command.key, ledgerId: command.ledgerId, target: statement.target,
       referenceId: statement.referenceId, role: statement.role }
-    const args = { intent: { action: 'responsibility.request', command: request } }
-    const result = await run('document_evidence_propose', args, 'write')
+    const args = { action: 'responsibility.request', command: request }
+    const result = await run('document_propose', args, 'write')
     assert.equal(result.value.code, 'FINANCE_PERSON_REQUIRED', JSON.stringify(result.value))
     const pending = FinanceNativeEvidenceProposalSchema.parse(result.value.proposal)
     assert.equal(pending.review.role, statement.role)
@@ -119,7 +118,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     return { receipt: done.receipt, replayed: false }
   }
   const approve = async (action: string, command: { key: string }, subjectId: string) => {
-    const args = { intent: { action, command } }
+    const args = { action, command }
     const proposed = await run('document_propose', args, 'write')
     assert.equal(proposed.value.code, 'FINANCE_PERSON_REQUIRED', JSON.stringify(proposed.value))
     const pending = FinanceNativeDocumentProposalSchema.parse(proposed.value.proposal)
@@ -144,12 +143,12 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   const written = await f.person('PUT', `/api/v1/finance/drafts/${draft.draftId}`, draft)
   assert.equal(written.status, 200, JSON.stringify(written.body))
   const saved = FinanceDraftMutationResultSchema.parse(written.body?.data).receipt
-  const revision = await ok(run('draft_revision_get', { ledgerId: f.ledgerId, draftId: draft.draftId }))
+  const revision = await ok(run('draft_get', { mode: 'revision', ledgerId: f.ledgerId, draftId: draft.draftId }))
   assert.equal(revision.revision, saved.revision)
   const invoice = { key: randomUUID(), contractVersion: 1, ledgerId: f.ledgerId, draftId: draft.draftId,
     expectedDraftRevision: revision.revision, expectedDraftHash: revision.draftHash,
     issuer: f.issuer.configuration.reference, seriesId: f.invoiceSeries, facts: f.issuer.facts(issueDate) }
-  const preview = await ok(run('invoice_review', { command: invoice }))
+  const preview = await ok(run('billing_review', { mode: 'invoice', command: invoice }))
   assert.equal(preview.calculation.grossAmount, country === 'CZ' ? '93.17' : '92.40')
   const numbered = await approve('invoice.prepare', invoice, draft.draftId)
   const invoiceId = numbered.resultId
@@ -166,15 +165,15 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   assert.deepEqual(await freeze('invoice', invoiceId), frozen)
 
   const checkFile = async (kind: 'invoice' | 'credit', documentId: string, artifactId: string, hash: string) => {
-    const args = { ledgerId: f.ledgerId, documentId, kind, artifactId }
-    const pdf = await ok(run('document_pdf_get', args))
+    const args = { mode: 'pdf', ledgerId: f.ledgerId, documentId, kind, artifactId }
+    const pdf = await ok(run('document_get', args))
     const bytes = Buffer.from(pdf.base64, 'base64')
     assert.equal(pdf.mime, 'application/pdf')
     assert.equal(bytes.length, pdf.byteLength)
     assert.equal(bytes.subarray(0, 5).toString('ascii'), '%PDF-')
     assert.equal(createHash('sha256').update(bytes).digest('hex'), hash)
-    assert.equal((await run('document_pdf_get', args, 'read', reader)).value.scope, 'clients_read')
-    const crossed = await run('document_pdf_get', args, 'read', sibling)
+    assert.equal((await run('document_get', args, 'read', reader)).value.scope, 'clients_read')
+    const crossed = await run('document_get', args, 'read', sibling)
     assert.equal(crossed.error, true)
     assert.equal(crossed.value.base64, undefined)
   }
@@ -187,7 +186,8 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   await checkFile('invoice', invoiceId, issued.artifact.artifactId, issued.artifact.sha256)
   const invoiceRead = await ok(run('document_get', { kind: 'invoice', documentId: invoiceId, snapshot: { ledgerId: f.ledgerId } }))
   assert.equal(invoiceRead.document.value.id, invoiceId)
-  const creditReview = await ok(run('credit_review', { query: { ledgerId: f.ledgerId, originalInvoiceId: invoiceId } }))
+  const creditReview = await ok(run('billing_review', {
+    mode: 'credit', query: { ledgerId: f.ledgerId, originalInvoiceId: invoiceId } }))
   const credit = { key: randomUUID(), contractVersion: 1, ledgerId: f.ledgerId, issuer: invoice.issuer,
     originalInvoiceId: invoiceId, seriesId: f.creditSeries, issueDate, reason: 'Observed reduced price',
     expectedCorrectionSequence: creditReview.expectedCorrectionSequence,
@@ -212,7 +212,8 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
     ledgerId: f.ledgerId, statement, evidence, expectedAttemptRevision: 0 })
   const retained = await ok(run('preparation_get', { ledgerId: f.ledgerId, kind: 'invoice', documentId: invoiceId }))
   assert.equal(retained.preparation.state.retention.minimumRetainThrough, '2099-12-31')
-  const history = await ok(run('legal_evidence_list', { query: { ledgerId: f.ledgerId, target: statement.target } }))
+  const history = await ok(run('document_get', {
+    mode: 'evidence', query: { ledgerId: f.ledgerId, target: statement.target } }))
   const recordedExtension = history.records.find((record: { id: string }) => record.id === extension.receipt.resultId)
   assert.deepEqual(recordedExtension?.statement, statement)
   assert.deepEqual(recordedExtension?.source, evidence)
@@ -226,9 +227,7 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   }
   const request = { contractVersion: 1, key: randomUUID(), ledgerId: f.ledgerId,
     target: issued.command.preparation.target, referenceId: randomUUID(), role: 'transaction_responsible' }
-  const refused = await run('document_evidence_propose', { intent: {
-    action: 'responsibility.request', command: request,
-  } }, 'write')
+  const refused = await run('document_propose', { action: 'responsibility.request', command: request }, 'write')
   assert.equal(refused.error, true)
   assert.equal(refused.value.proposal, undefined)
 })

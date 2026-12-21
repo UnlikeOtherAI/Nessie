@@ -18,16 +18,22 @@ import { readFinanceTicketEvidenceFile } from './finance-ticket-evidence.js'
  */
 
 const id = z.string().uuid()
+/** A team can keep several companies and each draft belongs to one. Omitted, the team's default entity. */
+const entityId = z.string().uuid().optional()
+  .describe('Business entity `id` from nessie_finance_overview `entities`; omit for the default entity.')
+const entityRefOf = (input: { entityId?: unknown }) =>
+  input.entityId ? { entityId: id.parse(input.entityId) } : undefined
 const clientFacts = (client: FinanceClientRecord) =>
   [client.reference, client.role, client.displayName, client.contactFields, client.redactedKeys]
 
 const draftStillAdmitted = (session: FinanceToolSession, action: PolicyAction) =>
   session.beforeRelease(() => requireFinanceDraftAccess(session.context.prisma, session.actor, action))
 
-const readDraftFile = async (session: FinanceToolSession, draftId: string, attachmentId: string) => {
-  const { stream, attachment } = await session.finance.drafts().file(session.actor, draftId, attachmentId)
+const readDraftFile = async (session: FinanceToolSession, draftId: string, attachmentId: string,
+  entityRef?: { entityId: string }) => {
+  const { stream, attachment } = await session.finance.drafts().file(session.actor, draftId, attachmentId, entityRef)
   // The file's own source decides who may read it, so it is asked again just before the bytes leave.
-  session.beforeRelease(() => session.finance.drafts().fileMetadata(session.actor, draftId, attachmentId))
+  session.beforeRelease(() => session.finance.drafts().fileMetadata(session.actor, draftId, attachmentId, entityRef))
   const chunks: Buffer[] = []
   let size = 0
   try {
@@ -36,7 +42,7 @@ const readDraftFile = async (session: FinanceToolSession, draftId: string, attac
       size += bytes.length
       if (size > MCP_ATTACHMENT_MAX_BYTES) return { code: 'FINANCE_FILE_TOO_LARGE',
         error: 'This file is larger than a program can receive. The person can open it in Finance.',
-        page: await financePageUrl(session, 'draft', draftId) }
+        page: await financePageUrl(session, 'draft', draftId, entityRef?.entityId) }
       chunks.push(bytes)
     }
   } finally { stream.destroy() }
@@ -81,13 +87,14 @@ export const financeRecordTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_draft_list', title: 'List invoice drafts', effect: 'read',
     description: 'List the team’s saved invoice drafts, optionally for one client (authorityBindingId, '
-      + 'nativeObjectId and nativeRecordId together), with preview totals and what still blocks issue.',
-    inputSchema: { query: FinanceDraftInventoryQuerySchema.optional() },
+      + 'nativeObjectId and nativeRecordId together), with preview totals and what still blocks issue. '
+      + 'Pass `entityId` for another business entity’s drafts.',
+    inputSchema: { query: FinanceDraftInventoryQuerySchema.optional(), entityId },
     scopes: ['finance_read'],
     run: async (session, input) => {
       const query = FinanceDraftInventoryQuerySchema.parse(input.query ?? {})
       const inventory = await readCurrentSource(session,
-        () => session.finance.drafts().list(session.actor, query),
+        () => session.finance.drafts().list(session.actor, query, entityRefOf(input)),
         value => value.drafts.map(draft => [draft.id, draft.revision]))
       return { ...inventory, capabilities: await session.finance.drafts().capabilities(session.actor) }
     },
@@ -96,7 +103,8 @@ export const financeRecordTools = (): McpToolDefinition[] => [
     name: 'nessie_finance_draft_get', title: 'Read an invoice draft, receipt, revision or evidence file', effect: 'read',
     description: 'Read draft details: `mode` draft (default; pass `draftId`), receipt (pass `receiptKey` to check a save/delete), '
       + 'revision (pass `ledgerId` and `draftId` for content hash), evidence_list (pass `query` to find linkable files), '
-      + 'file (pass `draftId` and `attachmentId` for a linked file), or ticket_file (requires `boards_read`; pass `ticketId` and `attachmentId` to preview a ticket original with SHA-256).',
+      + 'file (pass `draftId` and `attachmentId` for a linked file), or ticket_file (requires `boards_read`; pass `ticketId` and `attachmentId` to preview a ticket original with SHA-256). '
+      + 'Pass `entityId` when the draft belongs to another business entity.',
     inputSchema: {
       mode: DraftReadModeSchema.optional(),
       draftId: id.optional(),
@@ -105,10 +113,12 @@ export const financeRecordTools = (): McpToolDefinition[] => [
       query: FinanceDraftEvidenceQuerySchema.optional(),
       attachmentId: id.optional(),
       ticketId: id.optional(),
+      entityId,
     },
     scopes: (input) => input.mode === 'ticket_file' ? ['finance_read', 'boards_read'] : ['finance_read'],
     run: async (session, input) => {
       const mode = DraftReadModeSchema.parse(input.mode ?? (input.receiptKey ? 'receipt' : 'draft'))
+      const entityRef = entityRefOf(input)
       if (mode === 'revision') {
         return guardFinance(session, [draftProposalView, invoiceProposalView], () =>
           readFinanceDraftRevision(session.context.prisma, session.actor,
@@ -121,7 +131,7 @@ export const financeRecordTools = (): McpToolDefinition[] => [
           value => value)
       }
       if (mode === 'file') {
-        return readDraftFile(session, id.parse(input.draftId), id.parse(input.attachmentId))
+        return readDraftFile(session, id.parse(input.draftId), id.parse(input.attachmentId), entityRef)
       }
       if (mode === 'ticket_file') {
         return readFinanceTicketEvidenceFile(session, { ticketId: input.ticketId, attachmentId: input.attachmentId })
@@ -129,37 +139,40 @@ export const financeRecordTools = (): McpToolDefinition[] => [
       if (mode === 'receipt') {
         if (!input.receiptKey) return { code: 'FINANCE_INVALID_REQUEST', error: 'Pass receiptKey when mode is receipt.' }
         draftStillAdmitted(session, 'view')
-        return session.finance.drafts().receipt(session.actor, id.parse(input.receiptKey))
+        return session.finance.drafts().receipt(session.actor, id.parse(input.receiptKey), entityRef)
       }
       if (!input.draftId) return { code: 'FINANCE_INVALID_REQUEST', error: 'Pass either draftId or receiptKey.' }
       draftStillAdmitted(session, 'view')
       const draft = await readCurrentSource(session,
-        () => session.finance.drafts().get(session.actor, id.parse(input.draftId)),
+        () => session.finance.drafts().get(session.actor, id.parse(input.draftId), entityRef),
         value => [value.id, value.revision])
-      return { draft, page: await financePageUrl(session, 'draft', draft.id) }
+      return { draft, page: await financePageUrl(session, 'draft', draft.id, entityRef?.entityId) }
     },
   }),
   financeTool({
     name: 'nessie_finance_draft_write', title: 'Save or delete an invoice draft', effect: 'write',
     effectForInput: ({ action }) => action === 'delete' ? 'delete' : 'write',
     description: 'Create/replace (`action`: save, default; requires `clients_read`; expectedRevision 0 creates) '
-      + 'or delete (`action`: delete, delete runner) a saved invoice draft. Use a new UUID `key` inside `draft`.',
+      + 'or delete (`action`: delete, delete runner) a saved invoice draft. Use a new UUID `key` inside `draft`. '
+      + 'Pass `entityId` to keep the draft in another business entity.',
     inputSchema: {
       action: DraftWriteActionSchema.optional(),
       draft: z.union([FinanceDraftWriteSchema, FinanceDraftDeleteSchema]),
+      entityId,
     },
     scopes: (input) => input.action === 'delete' ? ['finance_write'] : ['finance_write', 'clients_read'],
     run: async (session, input) => {
       const action = DraftWriteActionSchema.parse(input.action ?? 'save')
+      const entityRef = entityRefOf(input)
       if (action === 'delete') {
         const command = FinanceDraftDeleteSchema.parse(input.draft)
         draftStillAdmitted(session, 'revoke')
-        return session.finance.drafts().delete(session.actor, command)
+        return session.finance.drafts().delete(session.actor, command, entityRef)
       }
       const command = FinanceDraftWriteSchema.parse(input.draft)
       draftStillAdmitted(session, command.expectedRevision === 0 ? 'create' : 'edit')
-      const saved = await session.finance.drafts().save(session.actor, command)
-      return { ...saved, page: await financePageUrl(session, 'draft', command.draftId) }
+      const saved = await session.finance.drafts().save(session.actor, command, entityRef)
+      return { ...saved, page: await financePageUrl(session, 'draft', command.draftId, entityRef?.entityId) }
     },
   }),
 ]

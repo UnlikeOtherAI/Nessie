@@ -7,6 +7,9 @@ import { z } from 'zod'
 import { cashStatementCommands, FinanceCashEffectOperations } from '@nessie/schemas/finance-cash'
 
 import { readCashOverview } from '../../services/finance-cash-reports/service.js'
+import { protectFinanceEntityRead } from '../../services/finance-entities/access.js'
+import { resolveFinanceEntityKey } from '../../services/finance-entities/scope.js'
+import { listFinanceEntities } from '../../services/finance-entities/service.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { FINANCE_CASH_VIEW, financePageUrl, financeRefusal, financeTool, guardFinance, readCurrentSource,
   type FinanceToolSession } from './finance-access.js'
@@ -136,18 +139,47 @@ const attempt = async (run: () => Promise<unknown>) => {
   }
 }
 
-const overview = async (session: FinanceToolSession) => {
+type EntitySummary = {
+  id: string, name: string, legalName: string, countryCode: string, currency: string, isDefault: boolean
+}
+
+/** The team's business entities (companies), each with its own books, issuer, numbering and drafts. */
+const readEntities = async (session: FinanceToolSession) => {
+  const db = session.context.prisma
+  const list = await protectFinanceEntityRead(db, session.actor, () => listFinanceEntities(db, session.scope))
+  session.beforeRelease(() => protectFinanceEntityRead(db, session.actor, async () => undefined))
+  return {
+    defaultEntityId: list.defaultEntityId,
+    entities: list.entities.map((entity): EntitySummary => ({ id: entity.id, name: entity.name,
+      legalName: entity.legalName, countryCode: entity.countryCode, currency: entity.currency,
+      isDefault: entity.isDefault })),
+  }
+}
+
+const overview = async (session: FinanceToolSession, input: { entityId?: unknown }) => {
   const { finance, scope } = session
   const clientsLent = session.context.scopes.includes('clients_read')
+  const entities = await attempt(() => readEntities(session))
+  const entityId = input.entityId === undefined ? undefined : z.string().uuid().parse(input.entityId)
+  const listed = (entities as { entities?: EntitySummary[] }).entities ?? []
+  if (entityId && !listed.some(entity => entity.id === entityId)) {
+    return { code: 'FINANCE_ENTITY_NOT_FOUND', entities,
+      error: 'Pass an `id` from `entities`, or leave out entityId for the team’s default entity.' }
+  }
+  const entityKey = entityId
+    ? (await resolveFinanceEntityKey(session.context.prisma, scope, entityId)).entityKey : undefined
   return {
     ...scope,
-    page: await financePageUrl(session, 'home'),
+    ...(entityId ? { entityId } : {}),
+    page: await financePageUrl(session, 'home', undefined, entityId),
     mayPrepare: session.context.scopes.includes('finance_write'),
-    // The invoice ledger id and the native views this connection may use.
-    invoicing: await attempt(() => readCurrentSource(session, () => finance.native().readContext(session.actor),
+    entities,
+    // The invoice ledger id and the native views this connection may use, for the chosen entity.
+    invoicing: await attempt(() => readCurrentSource(session,
+      () => finance.native().readContext(session.actor, entityId ? { entityId } : undefined),
       value => [value.ledger, value.admittedActions])),
     cash: await attempt(() => guardFinance(session, FINANCE_CASH_VIEW,
-      () => readCashOverview(session.context.prisma, scope))),
+      () => readCashOverview(session.context.prisma, entityKey ? { ...scope, entityKey } : scope))),
     drafts: await attempt(() => readCurrentSource(session, () => finance.drafts().capabilities(session.actor),
       value => value)),
     clients: clientsLent ? await attempt(() => readCurrentSource(session,
@@ -160,9 +192,13 @@ const overview = async (session: FinanceToolSession) => {
 export const financeOverviewTools = (): McpToolDefinition[] => [
   financeTool({
     name: 'nessie_finance_overview', title: 'Read the Finance overview', effect: 'read',
-    description: 'Start here: the selected team’s cash balances, the invoice ledger id and what this connection may '
-      + 'read, draft permissions, the client source and the Finance address. Finance covers one team at a time.',
-    inputSchema: {},
+    description: 'Start here: the selected team’s business entities, cash balances, the invoice ledger id and what '
+      + 'this connection may read, draft permissions, the client source and the Finance address. Finance covers one '
+      + 'team at a time; pass `entityId` from `entities` for another company’s ledger and cash.',
+    inputSchema: {
+      entityId: z.string().uuid().optional()
+        .describe('Business entity `id` from `entities`; omit for the team’s default entity.'),
+    },
     scopes: ['finance_read'],
     run: overview,
   }),

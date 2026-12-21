@@ -66,9 +66,13 @@ export class FinanceSourceChanged extends Error {}
 
 /** The address where the person completes or checks something, or the bare path on a server with no origin. */
 export const financePageUrl = async (
-  session: Pick<FinanceToolSession, 'actor' | 'finance'>, page: FinancePageId, recordId?: string,
-): Promise<string> => `${((await session.finance.appUrl(session.actor)) ?? '').replace(/\/$/, '')}`
-  + financePagePath(page, recordId)
+  session: Pick<FinanceToolSession, 'actor' | 'finance'>, page: FinancePageId, recordId?: string, entityId?: string,
+): Promise<string> => {
+  const path = financePagePath(page, recordId)
+  // The page opens on the same business entity the program worked in, as the web's `entityId` link does.
+  const scoped = entityId ? `${path}${path.includes('?') ? '&' : '?'}entityId=${encodeURIComponent(entityId)}` : path
+  return `${((await session.finance.appUrl(session.actor)) ?? '').replace(/\/$/, '')}${scoped}`
+}
 
 /** The route boundary's admission for a read, repeated as one of the answer's release checks. */
 export const guardFinance = async <T>(session: FinanceToolSession,
