@@ -157,7 +157,8 @@
     "text": [
       "Öffnen Sie eine gesendete Kampagne. <strong>Übersicht</strong> zeigt, wie viele sie geöffnet, angeklickt, abbestellt und zurückgewiesen haben, jeweils im Vergleich zu Ihrem Durchschnitt, die ersten 24 Stunden, welche Links angeklickt wurden und warum Menschen gegangen sind. <strong>Empfänger</strong> listet jede Person und ihre Aktionen auf, und <strong>Anzeigen</strong> engt das ein, etwa auf alle, die nicht geöffnet haben.",
       "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl.",
-      "Klappen Sie einen Empfänger auf, um die Zustelldetails anzusehen oder seinen Kontakteintrag zu öffnen."
+      "Klappen Sie einen Empfänger auf, um die Zustelldetails anzusehen oder seinen Kontakteintrag zu öffnen.",
+      "Öffnen Sie eine geplante Kampagne, um die Empfänger zu prüfen und sich eine Testmail zu senden. Öffnen Sie im ursprünglichen Bericht einen erneuten Versand, um zu sehen, wer nachfasst."
     ],
     "figure": {
       "alt": "Der Bericht einer gesendeten Kampagne mit Kacheln für geöffnet, angeklickt, abbestellt und zurückgewiesen sowie einem Diagramm der ersten 24 Stunden.",

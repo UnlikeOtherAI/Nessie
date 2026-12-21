@@ -157,7 +157,8 @@
     "text": [
       "Buka kampanye yang sudah terkirim. <strong>Ikhtisar</strong> menampilkan berapa yang membuka, mengklik, berhenti berlangganan, dan email yang memantul, masing-masing dibandingkan rata-rata Anda, 24 jam pertama, tautan mana yang diklik, dan mengapa orang berhenti. <strong>Penerima</strong> mencantumkan setiap orang dan apa yang mereka lakukan, dan <strong>Tampilkan</strong> mempersempitnya, misalnya, ke semua orang yang tidak membuka.",
       "<strong>Kirim ulang…</strong> mengirim kampanye lagi kepada orang yang bergabung ke daftar sejak itu, atau kepada orang yang tidak membukanya. <strong>Buletin</strong> › <strong>Kinerja</strong> membandingkan semua kampanye Anda selama periode yang Anda pilih.",
-      "Perluas baris penerima untuk memeriksa detail pengiriman atau membuka data kontaknya."
+      "Perluas baris penerima untuk memeriksa detail pengiriman atau membuka data kontaknya.",
+      "Buka kampanye terjadwal untuk memeriksa penerima dan mengirim email uji kepada diri sendiri. Dari laporan awal, buka pengiriman ulang untuk melihat siapa yang menindaklanjuti."
     ],
     "figure": {
       "alt": "Laporan kampanye yang sudah terkirim, dengan kotak untuk yang dibuka, diklik, berhenti berlangganan, dan memantul, serta grafik 24 jam pertama.",

@@ -157,7 +157,8 @@
     "text": [
       "Apri una campagna inviata. <strong>Panoramica</strong> mostra quanti l’hanno aperta, cliccata, disiscritta e quanti non sono arrivati, ciascuno confrontato con la tua media; le prime 24 ore; quali link sono stati cliccati e perché le persone se ne sono andate. <strong>Destinatari</strong> elenca ogni persona e cosa ha fatto, e <strong>Mostra</strong> lo restringe, per esempio a tutti quelli che non l’hanno aperta.",
       "<strong>Reinvia…</strong> invia di nuovo la campagna alle persone entrate nell’elenco da allora, oppure a quelle che non l’hanno aperta. <strong>Newsletter</strong> › <strong>Rendimento</strong> confronta tutte le tue campagne in un periodo che scegli.",
-      "Espandi un destinatario per controllare i dettagli della consegna o aprire la sua scheda contatto."
+      "Espandi un destinatario per controllare i dettagli della consegna o aprire la sua scheda contatto.",
+      "Apri una campagna programmata per verificare i destinatari e inviarti un’email di prova. Dal rapporto originale, apri un nuovo invio per vedere chi si occupa del seguito."
     ],
     "figure": {
       "alt": "Il rapporto di una campagna inviata, con riquadri per aperte, cliccate, disiscritte e non arrivate, e un grafico delle prime 24 ore.",

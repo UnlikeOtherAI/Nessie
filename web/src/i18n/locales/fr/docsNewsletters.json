@@ -157,7 +157,8 @@
     "text": [
       "Ouvrez une campagne envoyée. <strong>Vue d’ensemble</strong> indique combien de personnes l’ont ouverte, cliquée, se sont désabonnées ou ont été refusées, chacun comparé à votre moyenne, les premières 24 heures, les liens sur lesquels on a cliqué et les raisons des désabonnements. <strong>Destinataires</strong> liste chaque personne et ce qu’elle a fait, et <strong>Afficher</strong> permet de restreindre la liste, par exemple à tous ceux qui n’ont pas ouvert.",
       "<strong>Renvoyer…</strong> envoie de nouveau la campagne aux personnes arrivées depuis dans la liste, ou à celles qui ne l’ont pas ouverte. <strong>Newsletter</strong> › <strong>Performances</strong> compare toutes vos campagnes sur une période que vous choisissez.",
-      "Dépliez la ligne d’un destinataire pour vérifier la livraison ou ouvrir sa fiche de contact."
+      "Dépliez la ligne d’un destinataire pour vérifier la livraison ou ouvrir sa fiche de contact.",
+      "Ouvrez une campagne programmée pour vérifier les destinataires et vous envoyer un e-mail de test. Depuis le rapport initial, ouvrez un renvoi pour voir qui assure le suivi."
     ],
     "figure": {
       "alt": "Le rapport d’une campagne envoyée, avec des vignettes pour les ouvertures, les clics, les désabonnements et les refus, et un graphique des 24 premières heures.",

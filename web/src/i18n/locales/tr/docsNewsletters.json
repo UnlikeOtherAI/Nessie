@@ -157,7 +157,8 @@
     "text": [
       "Gönderilmiş bir kampanyayı açın. <strong>Genel bakış</strong>, kaç kişinin açtığını, tıkladığını, aboneliğini iptal ettiğini ve geri döndüğünü; her birini ortalamanıza karşı, ilk 24 saati, hangi bağlantıların tıklandığını ve insanların neden ayrıldığını gösterir. <strong>Alıcılar</strong>, her kişiyi ve ne yaptığını listeler; <strong>Göster</strong> ise örneğin açmayan herkesi görecek şekilde daraltır.",
       "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır.",
-      "Teslimat ayrıntılarını incelemek veya kişi kaydını açmak için alıcının satırını genişletin."
+      "Teslimat ayrıntılarını incelemek veya kişi kaydını açmak için alıcının satırını genişletin.",
+      "Planlanmış bir kampanyayı açıp alıcıları kontrol edin ve kendinize bir deneme e-postası gönderin. Takibi kimin yapacağını görmek için ilk rapordan yeniden gönderilen bir kampanyayı açın."
     ],
     "figure": {
       "alt": "Gönderilmiş bir kampanyanın raporu; açılan, tıklanan, abonelikten çıkılan ve geri dönen için kutucuklar ve ilk 24 saatin bir grafiği.",

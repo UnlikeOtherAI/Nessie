@@ -157,7 +157,8 @@
     "text": [
       "Åbn en afsendt kampagne. <strong>Oversigt</strong> viser, hvor mange der åbnede, klikkede, afmeldte sig og fik bounce, hver sammenlignet med dit gennemsnit, de første 24 timer, hvilke links der blev klikket på, og hvorfor folk forlod. <strong>Modtagere</strong> lister hver person og hvad de gjorde, og <strong>Vis</strong> indsnævrer den til fx alle, der ikke åbnede.",
       "<strong>Send igen…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til personer, der ikke åbnede den. <strong>Nyhedsbrev</strong> › <strong>Resultater</strong> sammenligner alle dine kampagner over en periode, du vælger.",
-      "Fold en modtager ud for at se leveringsoplysningerne eller åbne kontaktkortet."
+      "Fold en modtager ud for at se leveringsoplysningerne eller åbne kontaktkortet.",
+      "Åbn en planlagt kampagne for at kontrollere modtagerne og sende dig selv en testmail. Åbn en genudsendelse fra den oprindelige rapport for at se, hvem der følger op."
     ],
     "figure": {
       "alt": "Rapporten for en afsendt kampagne med fliser for åbnet, klikket, afmeldt og bounced, og et diagram over de første 24 timer.",

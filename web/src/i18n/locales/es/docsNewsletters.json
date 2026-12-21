@@ -157,7 +157,8 @@
     "text": [
       "Abre una campaña enviada. <strong>Resumen</strong> muestra cuántos la abrieron, pulsaron, se dieron de baja y rebotaron, cada cifra frente a tu media, las primeras 24 horas, qué enlaces se pulsaron y por qué se fue la gente. <strong>Destinatarios</strong> enumera a cada persona y lo que hizo, y <strong>Mostrar</strong> lo acota a, por ejemplo, quienes no lo abrieron.",
       "<strong>Reenviar…</strong> envía de nuevo la campaña a las personas que se unieron a la lista después, o a quienes no la abrieron. <strong>Boletín</strong> › <strong>Rendimiento</strong> compara todas tus campañas en un periodo que elijas.",
-      "Despliega un destinatario para consultar los detalles de entrega o abrir su ficha de contacto."
+      "Despliega un destinatario para consultar los detalles de entrega o abrir su ficha de contacto.",
+      "Abre una campaña programada para revisar los destinatarios y enviarte un correo de prueba. Desde el informe original, abre un reenvío para ver quién se encarga del seguimiento."
     ],
     "figure": {
       "alt": "El informe de una campaña enviada, con mosaicos de abiertos, pulsados, bajas y rebotes, y un gráfico de las primeras 24 horas.",

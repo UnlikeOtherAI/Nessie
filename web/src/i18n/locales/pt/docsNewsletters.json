@@ -157,7 +157,8 @@
     "text": [
       "Abra uma campanha enviada. A <strong>Visão geral</strong> mostra quantos abriram, clicaram, cancelaram a subscrição e falharam, cada um comparado com a sua média, as primeiras 24 horas, que ligações foram clicadas e porque saíram as pessoas. Os <strong>Destinatários</strong> listam cada pessoa e o que fez, e <strong>Mostrar</strong> restringe a lista a, por exemplo, quem não abriu.",
       "<strong>Reenviar…</strong> envia a campanha de novo às pessoas que entraram na lista entretanto, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Desempenho</strong> compara todas as suas campanhas num período que escolher.",
-      "Expanda um destinatário para consultar os detalhes da entrega ou abrir a ficha de contacto."
+      "Expanda um destinatário para consultar os detalhes da entrega ou abrir a ficha de contacto.",
+      "Abra uma campanha agendada para verificar os destinatários e enviar um email de teste para si. No relatório original, abra um reenvio para ver quem faz o acompanhamento."
     ],
     "figure": {
       "alt": "O relatório de uma campanha enviada, com blocos para abertos, clicados, cancelamentos e falhas, e um gráfico das primeiras 24 horas.",

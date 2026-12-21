@@ -481,8 +481,8 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - Start a campaign and signup form from People. Verify the list, clear it, then try a list you lost.
   In Newsletter settings test sender addresses, alert and list agents, and pictures on page two.
 - With no sender available, open mailbox setup from a draft and from a signup form.
-  Expand a blocked signup and check the reason and flags. Expand recipients to check counts,
-  last activity, delivery failures, bounces, unsubscribe reasons and the linked contact.
+  Expand signups for blocks and flags, recipients for counts, activity, failures, bounces, opt-outs and contacts.
+  Check scheduled audience and test delivery, inherited agents, draft preview and links both ways between resends and originals.
 - Edit email → Text. Format the second repeated word. Add and remove a link. Test a quote, list,
   centred text and literal HTML paste. Reopen, preview and check toolbar labels in TalkBack at 140%.
   Pan the 640 dp Desktop preview. Phone resets to 360 dp. Check a 48 px portrait in both.

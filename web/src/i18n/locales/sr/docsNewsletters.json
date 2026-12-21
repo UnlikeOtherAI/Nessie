@@ -157,7 +157,8 @@
     "text": [
       "Otvorite poslatu kampanju. <strong>Pregled</strong> pokazuje koliko je ljudi otvorilo, kliknulo, odjavilo se i vratilo se nazad, svaki u poređenju sa vašim prosekom, prvih 24 sata, koji linkovi su kliknuti i zašto su ljudi otišli. <strong>Primaoci</strong> navode svaku osobu i šta je uradila, a <strong>Prikaži</strong> sužava prikaz na, recimo, sve koji nisu otvorili.",
       "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo ljudima koji su se od tada pridružili listi, ili ljudima koji je nisu otvorili. <strong>Bilten</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete.",
-      "Proširite red primaoca da biste proverili detalje isporuke ili otvorili zapis o kontaktu."
+      "Proširite red primaoca da biste proverili detalje isporuke ili otvorili zapis o kontaktu.",
+      "Otvorite zakazanu kampanju da biste proverili primaoce i poslali sebi probnu poruku. U prvobitnom izveštaju otvorite ponovno slanje da biste videli ko nastavlja komunikaciju."
     ],
     "figure": {
       "alt": "Izveštaj poslate kampanje, sa pločicama za otvoreno, kliknuto, odjavljeno i vraćeno, i grafikonom prvih 24 sata.",

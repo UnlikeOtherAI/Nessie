@@ -157,7 +157,8 @@
     "text": [
       "Öppna en skickad kampanj. <strong>Översikt</strong> visar hur många som öppnade, klickade, avregistrerade sig och studsade, var och en jämförd med ditt genomsnitt, de första 24 timmarna, vilka länkar som klickades och varför personer lämnade. <strong>Mottagare</strong> listar varje person och vad de gjorde, och <strong>Visa</strong> begränsar listan till exempel till alla som inte öppnade.",
       "<strong>Skicka igen…</strong> skickar kampanjen på nytt till personer som gått med i listan sedan dess, eller till personer som inte öppnade den. <strong>Nyhetsbrev</strong> › <strong>Resultat</strong> jämför alla dina kampanjer över en period du väljer.",
-      "Fäll ut en mottagare för att kontrollera leveransen eller öppna kontaktkortet."
+      "Fäll ut en mottagare för att kontrollera leveransen eller öppna kontaktkortet.",
+      "Öppna en schemalagd kampanj för att kontrollera mottagarna och skicka ett testmejl till dig själv. Öppna ett nytt utskick från den ursprungliga rapporten för att se vem som följer upp."
     ],
     "figure": {
       "alt": "En skickad kampanjs rapport, med brickor för öppnade, klickade, avregistrerade och studsade, och ett diagram över de första 24 timmarna.",

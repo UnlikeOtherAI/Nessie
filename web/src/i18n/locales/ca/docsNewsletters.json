@@ -157,7 +157,8 @@
     "text": [
       "Obre una campanya enviada. <strong>Visió general</strong> mostra quants l'han obert, han fet clic, s'han donat de baixa i han rebotat, cadascun comparat amb la teva mitjana, les primeres 24 hores, quins enllaços s'han clicat i per què se n'ha anat la gent. <strong>Destinataris</strong> enumera cada persona i què ha fet, i <strong>Mostra</strong> el redueix, per exemple, a tots els que no l'han obert.",
       "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries.",
-      "Desplega un destinatari per consultar els detalls del lliurament o obrir la seva fitxa de contacte."
+      "Desplega un destinatari per consultar els detalls del lliurament o obrir la seva fitxa de contacte.",
+      "Obre una campanya programada per comprovar els destinataris i enviar-te un correu de prova. Des de l’informe original, obre un reenviament per veure qui en fa el seguiment."
     ],
     "figure": {
       "alt": "L'informe d'una campanya enviada, amb blocs per a obertes, clicats, baixes i rebots, i un gràfic de les primeres 24 hores.",

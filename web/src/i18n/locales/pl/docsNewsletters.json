@@ -157,7 +157,8 @@
     "text": [
       "Otwórz wysłaną kampanię. <strong>Przegląd</strong> pokazuje, ile osób otworzyło, kliknęło, wypisało się i ile wiadomości się odbiło, każdą wartość w porównaniu z twoją średnią, pierwsze 24 godziny, które linki kliknięto i powody, dla których ludzie odeszli. <strong>Odbiorcy</strong> wymienia każdą osobę i to, co zrobiła, a <strong>Pokaż</strong> zawęża listę, na przykład do wszystkich, którzy nie otworzyli.",
       "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie.",
-      "Rozwiń wiersz odbiorcy, aby sprawdzić szczegóły dostarczenia lub otworzyć kartę kontaktu."
+      "Rozwiń wiersz odbiorcy, aby sprawdzić szczegóły dostarczenia lub otworzyć kartę kontaktu.",
+      "Otwórz zaplanowaną kampanię, aby sprawdzić odbiorców i wysłać sobie wiadomość testową. W pierwotnym raporcie otwórz ponowną wysyłkę, aby zobaczyć, kto odpowiada za dalszy kontakt."
     ],
     "figure": {
       "alt": "Raport wysłanej kampanii z kafelkami otwarć, kliknięć, wypisań i odbić oraz wykresem pierwszych 24 godzin.",

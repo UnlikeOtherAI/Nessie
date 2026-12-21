@@ -157,7 +157,8 @@
     "text": [
       "Odprite poslano kampanjo. <strong>Pregled</strong> prikazuje, koliko jih je odprlo, kliknilo, se odjavilo in koliko se jih je odbilo, vsako primerjano z vašim povprečjem, prvih 24 ur, kateri odseki so bili kliknjeni in zakaj so ljudje odstopili. <strong>Prejemniki</strong> našteva vsako osebo in kaj je naredila, <strong>Prikaži</strong> pa jo zoži na npr. vse, ki niso odprli.",
       "<strong>Ponovno pošlji…</strong> pošlje kampanjo znova ljudem, ki so se pridružili seznamu od takrat, ali ljudem, ki je niso odprli. <strong>E-novica</strong> › <strong>Uspešnost</strong> primerja vse vaše kampanje v obdobju, ki ga izberete.",
-      "Razširite vrstico prejemnika, da preverite podatke o dostavi ali odprete zapis stika."
+      "Razširite vrstico prejemnika, da preverite podatke o dostavi ali odprete zapis stika.",
+      "Odprite načrtovano kampanjo, preverite prejemnike in si pošljite preizkusno e-pošto. V prvotnem poročilu odprite ponovno pošiljanje, da vidite, kdo bo nadaljeval komunikacijo."
     ],
     "figure": {
       "alt": "Poročilo poslane kampanje s ploščicami za odprto, kliknjeno, odjavo in odbito, ter grafikon prvih 24 ur.",

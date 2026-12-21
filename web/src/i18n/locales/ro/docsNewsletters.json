@@ -157,7 +157,8 @@
     "text": [
       "Deschideți o campanie trimisă. <strong>Prezentare generală</strong> arată câți au deschis, au dat clic, s-au dezabonat și au fost respinși, fiecare comparat cu media dvs., primele 24 de ore, ce linkuri au fost apăsate și de ce au plecat oamenii. <strong>Destinatari</strong> listează fiecare persoană și ce a făcut, iar <strong>Afișați</strong> o restrânge, de exemplu, la toți cei care nu au deschis.",
       "<strong>Retrimite…</strong> trimite din nou campania celor care s-au alăturat listei între timp sau celor care nu au deschis-o. <strong>Buletin informativ</strong> › <strong>Performanță</strong> compară toate campaniile dvs. pe o perioadă aleasă.",
-      "Extinde rândul unui destinatar pentru a verifica detaliile livrării sau a deschide fișa de contact."
+      "Extinde rândul unui destinatar pentru a verifica detaliile livrării sau a deschide fișa de contact.",
+      "Deschide o campanie programată pentru a verifica destinatarii și a-ți trimite un e-mail de test. Din raportul inițial, deschide o retrimitere pentru a vedea cine continuă discuția."
     ],
     "figure": {
       "alt": "Raportul unei campanii trimise, cu plăci pentru deschise, clicuri, dezabonări și respingeri, și un grafic al primelor 24 de ore.",
