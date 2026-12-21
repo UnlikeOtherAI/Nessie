@@ -354,8 +354,10 @@ succeeds, stop retrying and verify that composing again does not repost it.
   clears its implicit personal week and people filter.
 - In a restored Dev menu, find ST-2 above ST-1 on both phone and tablet.
   Open each ticket directly and check its title, status and Back destination.
-  Open Builderella, Failing CI, DeepTest and Model
-  preferences in turn. Each should open its own hosted page in the selected team.
+  Open Builderella, Failing CI, DeepTest and Model preferences in turn.
+  Each should open a native screen in the selected team. Check the
+  [dashboard fixtures](dev-native.md#dashboard-checks) for fleet sign-in,
+  job results, ticket progress and agreement text.
 - Use `ANDROID_RESUME_FIXTURE=expire-sheet` and `ANDROID_TRANSCRIPT_DELAY_MS=5000`.
   Write part of an internal note in Casey Morgan's conversation and tap a
   notification for Calendar. POST to `/__android-expire` with `x-android-fixture`
