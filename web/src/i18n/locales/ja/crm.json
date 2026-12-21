@@ -56,7 +56,6 @@
   "start": {
     "title": "半日で始める",
     "steps": [
-      "<strong>Clients</strong>を開き、<strong>Clientsを1か月無料で試す</strong>を押します。",
       "<strong>管理</strong> › <strong>Clients</strong> › <strong>チャンネル</strong>で、<channels>ウェブサイトのチャットまたはFacebookページ</channels>を追加します。",
       "チャンネルにエージェントを配置し、<strong>承認待ちの下書き</strong>を選びます。そうすると、すべての返信が送信される前に確認できます。",
       "spreadsheetから<crm>連絡先を取り込み</crm>、常連のお客様をリストにまとめます。",

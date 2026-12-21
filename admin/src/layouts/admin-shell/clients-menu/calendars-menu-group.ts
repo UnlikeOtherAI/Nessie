@@ -1,6 +1,6 @@
 import { groupExpansionId, type SidebarMenuGroup, type SidebarMenuRow } from '../../../components/shared/sidebar-menu'
 
-/** The team calendar's page; it sits in Clients but outside `/comms`, so the Clients introduction never covers it. */
+/** The team calendar is listed under Clients and opens at its own address. */
 export const CALENDAR_PATH = '/calendar'
 
 /**

@@ -56,7 +56,6 @@
   "start": {
     "title": "Започнете за един следобед",
     "steps": [
-      "Отворете <strong>Clients</strong> и натиснете <strong>Опитайте Clients безплатно за един месец</strong>.",
       "Под <strong>Admin</strong> › <strong>Clients</strong> › <strong>Канали</strong> добавете <channels>чат за уебсайт или вашата Facebook страница</channels>.",
       "Поставете агент на канала и изберете <strong>Чернови за одобрение</strong>, за да виждате всеки отговор, преди да тръгне.",
       "<crm>Внесете контактите си</crm> от spreadsheet и сложете редовните клиенти в списък.",

@@ -41,7 +41,6 @@
   "start": {
     "title": "Ibda biċ-chat tal-websajt",
     "steps": [
-      "Iftaħ <strong>Clients</strong> u agħfas <strong>Ipprova Clients b’xejn għal xahar</strong>.",
       "Poġġi t-tweġibiet tiegħek f’folder wieħed fid-<strong>Dokumenti</strong>.",
       "Żid <channels>chat tal-websajt</channels>, agħżel l-aġent u dak il-folder, u waħħal linja kodiċi waħda fis-sit tiegħek.",
       "Ibda b’<strong>Abbozzi għall-approvazzjoni</strong> u aqra dak li jikteb l-aġent. Aqleb għal <strong>Iwieġeb awtomatikament</strong> meta tafdah."

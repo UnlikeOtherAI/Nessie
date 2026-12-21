@@ -56,7 +56,6 @@
   "start": {
     "title": "Kom igång på en eftermiddag",
     "steps": [
-      "Öppna <strong>Clients</strong> och tryck på <strong>Prova Clients gratis i en månad</strong>.",
       "Under <strong>Admin</strong> › <strong>Clients</strong> › <strong>Kanaler</strong> lägger du till en <channels>webbplatschatt eller din Facebook-sida</channels>.",
       "Sätt en agent på kanalen och välj <strong>Utkast för godkännande</strong>, så att du ser varje svar innan det går iväg.",
       "<crm>Importera dina kontakter</crm> från ett spreadsheet, och lägg de stamkunderna i en lista.",

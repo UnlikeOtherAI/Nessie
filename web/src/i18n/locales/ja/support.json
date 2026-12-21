@@ -41,7 +41,6 @@
   "start": {
     "title": "ウェブサイトのチャットから始める",
     "steps": [
-      "<strong>Clients</strong>を開き、<strong>Clientsを1か月無料で試す</strong>を押します。",
       "回答の元になる内容を、<strong>Documents</strong>の一つのフォルダーにまとめます。",
       "<channels>ウェブサイトのチャット</channels>を追加し、エージェントとそのフォルダーを選んで、コードを1行サイトに貼り付けます。",
       "まずは<strong>承認待ちの下書き</strong>で始め、エージェントが書く内容を確認します。信頼できるようになったら、<strong>自動で返信</strong>に切り替えます。"

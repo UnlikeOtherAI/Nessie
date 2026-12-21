@@ -41,7 +41,6 @@
   "start": {
     "title": "Web sitesi sohbetiyle başlayın",
     "steps": [
-      "<strong>Clients</strong>’ı açın ve <strong>Clients’ı bir ay ücretsiz deneyin</strong>’e basın.",
       "Yanıtlarınızı <strong>Belgeler</strong> içinde tek bir klasöre koyun.",
       "Bir <channels>web sitesi sohbeti</channels> ekleyin, ajanı ve o klasörü seçin ve sitenize tek satırlık bir kod yapıştırın.",
       "<strong>Onay için taslaklar</strong> ile başlayın ve ajanın yazdıklarını okuyun. Ona güvendiğinizde <strong>Otomatik yanıtlar</strong>’a geçin."

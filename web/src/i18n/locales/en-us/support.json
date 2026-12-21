@@ -41,7 +41,6 @@
   "start": {
     "title": "Start with the website chat",
     "steps": [
-      "Open <strong>Clients</strong> and press <strong>Try Clients free for a month</strong>.",
       "Put your answers in one folder in <strong>Documents</strong>.",
       "Add a <channels>website chat</channels>, choose the agent and that folder, and paste one line of code into your site.",
       "Start with <strong>Drafts for approval</strong> and read what the agent writes. Switch to <strong>Replies automatically</strong> when you trust it."

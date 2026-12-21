@@ -41,7 +41,6 @@
   "start": {
     "title": "Aloita verkkosivun chatista",
     "steps": [
-      "Avaa <strong>Clients</strong> ja paina <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>.",
       "Laita vastauksesi yhteen kansioon kohdassa <strong>Dokumentit</strong>.",
       "Lisää <channels>verkkosivun chat</channels>, valitse agentti ja kyseinen kansio ja liitä yksi koodirivi sivustollesi.",
       "Aloita roolilla <strong>Luonnokset hyväksyttäväksi</strong> ja lue, mitä agentti kirjoittaa. Vaihda rooliin <strong>Vastaa automaattisesti</strong>, kun luotat siihen."

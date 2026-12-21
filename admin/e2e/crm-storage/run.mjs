@@ -106,11 +106,17 @@ try {
     const setup = await createCommsPage(browser, fixture(true), width, height)
     try {
       await setup.page.goto(`${adminUrl}/comms/dashboard`)
-      await setup.page.getByTestId('clients-intro').waitFor()
-      await setup.page.getByTestId('clients-setup-guide').waitFor({ state: 'attached' })
-      await shot('clients-intro', setup.page)
-      await setup.page.getByTestId('clients-intro-start').click()
-      await setup.page.getByTestId('clients-setup-guide').waitFor()
+      if (before) await setup.page.getByTestId('clients-intro-start').click()
+      const guide = setup.page.getByTestId('clients-setup-guide')
+      await guide.waitFor()
+      const addChannel = guide.getByRole('button', { name: 'Add channel', exact: true })
+      if (!before) {
+        await addChannel.click()
+        await setup.page.getByTestId('add-channel-web').waitFor()
+        await setup.page.reload()
+        await addChannel.click({ trial: true })
+        assert.equal(await setup.page.getByTestId('clients-intro').count(), 0)
+      }
       if (!before) assert.equal(await setup.page.getByTestId('clients-setup-records').count(), 0)
       await shot('clients-setup', setup.page)
       const helpHeading = setup.page.getByText('Who does what', { exact: true })

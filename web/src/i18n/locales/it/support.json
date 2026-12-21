@@ -41,7 +41,6 @@
   "start": {
     "title": "Parti dalla chat del sito",
     "steps": [
-      "Apri <strong>Clienti</strong> e premi <strong>Prova Clienti gratis per un mese</strong>.",
       "Metti le tue risposte in una cartella di <strong>Documenti</strong>.",
       "Aggiungi una <channels>chat del sito</channels>, scegli l’agente e quella cartella, e incolla una riga di codice nel tuo sito.",
       "Inizia con <strong>Bozze da approvare</strong> e leggi cosa scrive l’agente. Passa a <strong>Risponde automaticamente</strong> quando ti fidi."

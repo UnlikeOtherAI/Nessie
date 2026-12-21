@@ -231,12 +231,16 @@ export const createCommsFixtures = ({ meta: withMeta = false, mailAccountIds } =
     if (pathname === '/api/v1/comms/sms/numbers' && method === 'GET') return json(route, [])
     // Two-way WhatsApp is not set up on the fixture server.
     if (pathname === '/api/v1/comms/whatsapp/status' && method === 'GET') return json(route, { configured: false })
+    if (pathname === '/api/v1/comms/apple-business/status' && method === 'GET') return json(route, { label: null })
     // The Support mailbox signs its emails; the template and Alex's details are the mail shell's.
     if (pathname === `/api/v1/identity/accounts/mailbox%3A${ids.endpoint}/signature` && method === 'GET') return json(route, {
       enabled: true, agentIdentity: 'agent', contactUserId: null, agentSubtitle: null,
     })
     // A channel with no agent that drafts or replies offers the agents Nessie provides; this team has none to hire.
     if (pathname === '/api/v1/agents/recruits' && method === 'GET') return json(route, { recruits: [] })
+    if (method === 'GET' && (pathname === '/api/v1/comms/calendars' || pathname === '/api/v1/comms/mail/accounts')) {
+      return shell.respond(route, request)
+    }
     if (!pathname.startsWith('/api/v1/comms/') || (mailAccountIds && pathname.startsWith('/api/v1/comms/mail/'))) {
       return shell.respond(route, request)
     }

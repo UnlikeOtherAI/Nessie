@@ -56,7 +56,6 @@
   "start": {
     "title": "Sāciet vienā pēcpusdienā",
     "steps": [
-      "Atveriet <strong>Klienti</strong> un nospiediet <strong>Izmēģiniet Klientus bez maksas uz mēnesi</strong>.",
       "Zem <strong>Admin</strong> › <strong>Klienti</strong> › <strong>Kanāli</strong> pievienojiet <channels>tīmekļa vietnes tērzēšanu vai savu Facebook lapu</channels>.",
       "Pievienojiet kanālam aģentu un izvēlieties <strong>Melnraksti apstiprināšanai</strong>, lai redzētu katru atbildi, pirms tā aiziet.",
       "<crm>Importējiet savus kontaktus</crm> no spreadsheet un ievietojiet pastāvīgos klientus sarakstā.",

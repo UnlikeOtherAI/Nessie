@@ -14,6 +14,7 @@ const server = await createServer({ root: ADMIN_ROOT, configFile: false,
   plugins: [react(), tailwindcss()],
   resolve: { dedupe: ['react', 'react-dom'], alias: {
     '@nessie/client-core': resolve(ADMIN_ROOT, '../packages/client-core/src/index.ts'),
+    '@nessie/schemas/team-interface': resolve(ADMIN_ROOT, '../packages/schemas/src/team-interface.ts'),
     '@nessie/schemas': resolve(ADMIN_ROOT, '../packages/schemas/src/index.ts'),
     '@nessie/executor-protocol': resolve(ADMIN_ROOT, '../executor/packages/protocol/src'),
     '@unlikeotherai/billing-statement-protocol': resolve(ADMIN_ROOT, '../packages/billing-statement-protocol/src/index.ts'),
@@ -79,38 +80,10 @@ try {
       if (!before && (shared || width === 390)) await rail.waitFor({ state: 'hidden' })
       receipts.push({ width, variant, headerToggle: width === 1280 && !before })
     }
-    await page.goto(ADMIN_URL + '/e2e/help-header/index.html?simple=1&assistantFixture=1&helpOpen=1&intro=1')
-    const intro = page.getByTestId('clients-intro')
-    await intro.waitFor()
-    const rail = page.locator('[data-testid="help-rail"]:visible:not([inert] *):not([hidden] *)')
-    await rail.waitFor()
-    await shot('clients-intro')
-    if (!before) {
-      const coversRail = await rail.evaluate((node) => {
-        const box = node.getBoundingClientRect()
-        const dialog = document.querySelector('[data-testid="clients-intro"]').closest('[role="dialog"]')
-        const scrim = dialog.parentElement
-        return scrim.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
-      })
-      assert.ok(coversRail, 'Clients introduction and its scrim cover the assistant')
-      for (let index = 0; index < 6; index += 1) {
-        await page.keyboard.press('Tab')
-        assert.ok(await intro.evaluate((node) => node.closest('[role="dialog"]').contains(document.activeElement)),
-          'Focus stays in the Clients decision')
-      }
-      await page.getByTestId('clients-intro-start').click()
-      await intro.waitFor({ state: 'hidden' })
-      await rail.waitFor()
-      await page.reload()
-      await intro.waitFor()
-      await page.keyboard.press('Escape')
-      await intro.waitFor({ state: 'hidden' })
-      await rail.waitFor()
-    }
     assert.deepEqual(errors, [])
-    receipts.push({ width, clientsIntro: !before, errors })
+    receipts.push({ width, errors })
     await context.close()
-    console.log((before ? 'Captured' : 'Passed') + ' help drawer and Clients popup at ' + width + 'px')
+    console.log((before ? 'Captured' : 'Passed') + ' help drawer at ' + width + 'px')
   }
   await writeFile(resolve(output, (before ? 'before' : 'after') + '-receipt.json'), JSON.stringify(receipts, null, 2))
 } finally { await browser?.close(); await server.close() }
