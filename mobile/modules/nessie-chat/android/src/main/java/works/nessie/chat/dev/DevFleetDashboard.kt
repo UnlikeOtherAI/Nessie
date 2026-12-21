@@ -239,8 +239,13 @@ private fun FleetRows(
 private fun JobSummary(session: PageSession, job: JSONObject, open: (() -> Unit)? = null) {
     val project = job.text("project_name").ifBlank { job.text("project") }
     val name = job.text("recipe").ifBlank { job.id.ifEmpty { job.text("job_id") } }
-    NessieListRow(name, subtitle = devDetails(project, job.obj("queue_reason").text("message")),
-        meta = session.devWord("build.phase", job.text("phase")),
+    val outcome = job.obj("outcome").text("type")
+    val group = if (outcome in setOf("succeeded", "failed", "timed_out")) "build.stepState" else "native.fleet.outcome"
+    val result = session.devWord(group, outcome)
+    val phase = session.devWord("build.phase", job.text("phase"))
+    val status = if (result.isNotEmpty() && job.text("phase") == "finished") result else devDetails(result, phase)
+    val subtitle = devDetails(project, job.obj("queue_reason").text("message"), job.obj("outcome").text("step"))
+    NessieListRow(name, subtitle = subtitle, meta = status,
         accessory = if (open == null) null else NessieRowAccessory.Chevron, onClick = open)
 }
 

@@ -102,12 +102,21 @@ struct DevFleetRows: View {
     }
   }
 
+  private func status(_ row: ChatValue) -> String {
+    let phase = devWord("build.phase", row["phase"].text)
+    let outcome = row["outcome"]["type"].text
+    if outcome.isEmpty { return phase }
+    let group = ["succeeded", "failed", "timed_out"].contains(outcome) ? "build.stepState" : "native.fleet.outcome"
+    let result = devWord(group, outcome)
+    return row["phase"].text == "finished" ? result : devDetails(result, phase)
+  }
+
   @ViewBuilder private func summary(_ row: ChatValue) -> some View {
     let id = row.id.isEmpty ? row["job_id"].text : row.id
     let title = row["recipe"].text.isEmpty ? id : row["recipe"].text
     let project = row["project_name"].text.isEmpty ? row["project"].text : row["project_name"].text
-    let subtitle = devDetails(project, row["queue_reason"]["message"].text)
-    let phase = devWord("build.phase", row["phase"].text)
+    let subtitle = devDetails(project, row["queue_reason"]["message"].text, row["outcome"]["step"].text)
+    let phase = status(row)
     if job == nil, valid(id, "job_") {
       NessieListRow(title, subtitle: subtitle, meta: phase, accessory: .chevron) { job = id }
     } else { NessieListRow(title, subtitle: subtitle, meta: phase) }

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import {
-  nativeDevSections, nativeStackForm, supportsNativeChat, supportsNativeDevStack,
+  isAndroidNativePage, nativeDevSections, nativeStackForm, supportsNativeChat, supportsNativeDevStack,
 } from '../src/lib/native-shell'
 import {
   NATIVE_DEV_ROUTES, NATIVE_DEV_SECTIONS, isNativeDevRoute, nativeDevQueryAllowed, nativeDevSectionOf,
@@ -92,6 +92,23 @@ test('the app draws only the tabs it has; the rest of a page stays on the page',
   assert.equal(nativeDevQueryAllowed('session', '?source=unknown'), false)
   assert.equal(isNativeDevRoute('/dev/machines?view=builds', new Set(['machines'])), false)
 })
+
+test('fleet detail and DeepTest only open in shells that support them', () => withWindow(() => {
+  const base = { app: 'nessie', platform: 'android', androidPages: 2, chatApiOrigin: 'https://app.example',
+    formFactor: 'phone' } as const
+  const previous = { ...base, nativeDev: ['session', 'fleets'] }
+  const current = { ...base, nativeDev: [...NATIVE_DEV_SECTIONS] }
+  const legacy = new Set(previous.nativeDev)
+  assert.equal(isNativeDevRoute('/dev/builderella', legacy), true)
+  assert.equal(isAndroidNativePage('/dev/builderella', previous), true)
+  for (const route of ['/dev/builderella?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    '/dev/deeptest', '/dev/deeptest/agreement']) {
+    assert.equal(isNativeDevRoute(route, legacy), false)
+    assert.equal(isAndroidNativePage(route, previous), false)
+    assert.equal(isAndroidNativePage(route, current), true)
+  }
+  assert.equal(isAndroidNativePage('/dev/deeptest?access=identity', current), false)
+}))
 
 test('a screen changing its own tab replaces the entry; a link elsewhere is a push', () => {
   assert.equal(replacesNativeDevLocation(`/dev/computers/${id}`, `/dev/computers/${id}?view=monitor`), true)

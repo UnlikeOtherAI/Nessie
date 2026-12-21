@@ -15,6 +15,7 @@ struct DevDeepTest: View {
   @State private var failed = false
   @State private var selected = ""
   @State private var revision = 0
+  @State private var directoryRevision = 0
 
   var body: some View {
     List {
@@ -55,6 +56,7 @@ struct DevDeepTest: View {
       guard api.isActive else { return }
       data = next
       directory = projects
+      directoryRevision += 1
       failed = false
       if projects?["projects"].items.contains(where: { $0.id == selected }) != true { selected = "" }
     } catch {
@@ -110,7 +112,7 @@ struct DevDeepTest: View {
         NessieListRow(row["name"].text, subtitle: devDetails(row["repository"]["label"].text, status),
                       accessory: .chevron) { selected = selected == row.id ? "" : row.id }
         if !selected.isEmpty && selected == row.id {
-          DevRemediation(api: api, project: row, revision: revision, open: open).id(row.id)
+          DevRemediation(api: api, project: row, revision: directoryRevision, open: open).id(row.id)
         }
       }
     } header: { Text(devText("deepTest.projects.label")) }
@@ -146,6 +148,10 @@ private struct DevRemediation: View {
   var body: some View {
     Group {
       NessieListRow(devText("deepTest.projects.open"), subtitle: totals)
+        .task(id: [String(visible && phase == .active), String(revision), String(retry)]) {
+          guard visible, phase == .active else { return }
+          await readTickets()
+        }
       if failed {
         NessieButton(devText("monitor.retry")) { retry += 1 }
       } else if let tickets {
@@ -159,20 +165,21 @@ private struct DevRemediation: View {
           }
         }
       } else { ProgressView() }
-    }.task(id: [String(visible && phase == .active), String(revision), String(retry)]) {
-      guard visible, phase == .active else { return }
-      do {
-        let value = try await api.get(deepRoot + "/projects/" + ClientsLink.segment(project.id))
-        try Task.checkCancellation()
-        guard api.isActive, value["project"].id == project.id else { throw URLError(.badServerResponse) }
-        var seen = Set<String>()
-        tickets = value["findings"].items.map { $0["ticket"] }.filter {
-          !$0["key"].text.isEmpty && seen.insert($0["key"].text).inserted
-        }
-        failed = false
-      } catch {
-        if !Task.isCancelled { tickets = nil; failed = true }
+    }
+  }
+
+  private func readTickets() async {
+    do {
+      let value = try await api.get(deepRoot + "/projects/" + ClientsLink.segment(project.id))
+      try Task.checkCancellation()
+      guard api.isActive, value["project"].id == project.id else { throw URLError(.badServerResponse) }
+      var seen = Set<String>()
+      tickets = value["findings"].items.map { $0["ticket"] }.filter {
+        !$0["key"].text.isEmpty && seen.insert($0["key"].text).inserted
       }
+      failed = false
+    } catch {
+      if !Task.isCancelled { tickets = nil; failed = true }
     }
   }
 }

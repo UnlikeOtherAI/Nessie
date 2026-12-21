@@ -250,5 +250,41 @@
     "fr": "Vérifier l’accès",
     "it": "Verifica accesso",
     "en-US": "Check access"
+  },
+  "native.fleet.outcome.cancelled": {
+    "en-GB": "Cancelled",
+    "cs": "Zrušeno",
+    "de": "Abgebrochen",
+    "es": "Cancelado",
+    "fr": "Annulé",
+    "it": "Annullato",
+    "en-US": "Cancelled"
+  },
+  "native.fleet.outcome.resource_exhausted": {
+    "en-GB": "Resources exhausted",
+    "cs": "Nedostatek prostředků",
+    "de": "Ressourcen erschöpft",
+    "es": "Recursos agotados",
+    "fr": "Ressources épuisées",
+    "it": "Risorse esaurite",
+    "en-US": "Resources exhausted"
+  },
+  "native.fleet.outcome.infra_interrupted": {
+    "en-GB": "Infrastructure failure",
+    "cs": "Výpadek infrastruktury",
+    "de": "Infrastrukturausfall",
+    "es": "Fallo de infraestructura",
+    "fr": "Panne d’infrastructure",
+    "it": "Errore di infrastruttura",
+    "en-US": "Infrastructure failure"
+  },
+  "native.fleet.outcome.rejected": {
+    "en-GB": "Rejected",
+    "cs": "Odmítnuto",
+    "de": "Abgelehnt",
+    "es": "Rechazado",
+    "fr": "Refusé",
+    "it": "Rifiutato",
+    "en-US": "Rejected"
   }
 }

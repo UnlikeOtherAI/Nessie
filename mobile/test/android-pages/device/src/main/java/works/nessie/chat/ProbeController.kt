@@ -48,8 +48,9 @@ internal class ProbeController {
         reader.updateAAD("request|$context".toByteArray())
         val input = JSONObject(String(reader.doFinal(bytes, 12, bytes.size - 12), Charsets.UTF_8))
         val status = if (input.text("token") == "demo") 200 else 401
-        val row = """{"id":"$job","project_name":"Print studio","phase":"queued","recipe":"Proof build",
-            "cancel_requested":$cancelled}"""
+        val row = cardJson("id" to job, "project_name" to "Print studio", "recipe" to "Proof build",
+            "phase" to if (cancelled) "finished" else "queued", "cancel_requested" to cancelled)
+        if (cancelled) row.put("outcome", cardJson("type" to "cancelled"))
         val text = if (status != 200) "" else when (input.text("path").substringBefore('?')) {
             "/whoami" -> """{"name":"Sky","fleet_id":"$fleet","principal_id":"print","role":"developer"}"""
             "/fleet" -> """{"fleet_id":"$fleet","running":1,"queued":1,"environments":0,
@@ -57,10 +58,10 @@ internal class ProbeController {
                 "reserved":{"cpu_milli":1000},"managed_ceiling":{"cpu_milli":4000}}]}"""
             "/jobs" -> "[$row]"
             "/queue" -> """{"entries":[{"job":$row}]}"""
-            "/jobs/$job" -> row
+            "/jobs/$job" -> row.toString()
             "/jobs/$job/logs" -> """{"entries":[{"step":"Proof","text":"Page one printed."}]}"""
             "/jobs/$job/artifacts" -> """[{"path":"preview.pdf","size":821}]"""
-            "/jobs/$job/cancel" -> { require(input.text("method") == "POST"); cancelled = true; row }
+            "/jobs/$job/cancel" -> { require(input.text("method") == "POST"); cancelled = true; row.toString() }
             else -> "[]"
         }
         val zipped = ByteArrayOutputStream()
