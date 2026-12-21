@@ -21,7 +21,8 @@
       "Egy csapat-postafiók, amelyről küldhet, az <strong>Admin</strong> › <strong>E-mail-címek</strong> alatt csatlakoztatva. A válaszok oda érkeznek vissza.",
       "Egy névjegylista a kiválasztott csapatban. Lásd: <lists>Névjegyek és CRM</lists>. A kampány ütemezése előtt ellenőrizd, hogy olvashatod-e a címzetteket, és küldhetsz-e a postafiókból.",
       "A postacíme a <strong>Hírlevél</strong> › <strong>Beállítások</strong> › <strong>Küldés</strong> alatt. Minden e-mail láblécében megjelenik.",
-      "A feladói címeket közvetlenül a hírlevél beállításaiban is kezelheted."
+      "A feladói címeket közvetlenül a hírlevél beállításaiban is kezelheted.",
+      "Ha nincs elérhető feladó, csatlakoztasson postafiókot a piszkozatból vagy a feliratkozási űrlapról."
     ]
   },
   "designs": {
@@ -155,7 +156,9 @@
     "title": "Hogyan teljesített egy kampány",
     "text": [
       "Nyisson meg egy elküldött kampányt. Az <strong>Áttekintés</strong> mutatja, hányan nyitották meg, kattintottak, iratkoztak le és pattantak vissza, mindegyiket az átlagához mérve, az első 24 órát, azt, mely linkekre kattintottak, és miért hagyták el az emberek. A <strong>Címzettek</strong> minden személyt felsorol és azt, mit tett, a <strong>Megjelenítés</strong> pedig leszűkíti például arra, aki nem nyitotta meg.",
-      "Az <strong>Újraküldés…</strong> a kampányt újra elküldi azoknak, akik azóta csatlakoztak a listához, vagy azoknak, akik nem nyitották meg. A <strong>Hírlevél</strong> › <strong>Teljesítmény</strong> az összes kampányát összehasonlítja egy Ön által választott időszakra."
+      "Az <strong>Újraküldés…</strong> a kampányt újra elküldi azoknak, akik azóta csatlakoztak a listához, vagy azoknak, akik nem nyitották meg. A <strong>Hírlevél</strong> › <strong>Teljesítmény</strong> az összes kampányát összehasonlítja egy Ön által választott időszakra.",
+      "Bontsa ki a címzett sorát a kézbesítési adatok megtekintéséhez vagy a névjegy megnyitásához.",
+      "Nyissa meg az ütemezett kampányt, ellenőrizze a címzetteket, és küldjön magának próbaüzenetet. Az eredeti jelentésből nyissa meg az újraküldést, és nézze meg, ki végzi az utánkövetést."
     ],
     "figure": {
       "alt": "Egy elküldött kampány jelentése, a megnyitás, kattintás, leiratkozás és visszapattanás csempéivel, valamint az első 24 óra diagramjával.",
@@ -177,7 +180,8 @@
       "A <strong>Hozzáadás a weboldalához</strong> részben nyomja meg a <strong>Kód másolása</strong> gombot, és illessze be a weboldalába, vagy ossza meg a Nessie által üzemeltetett <strong>Hivatkozás az űrlapra</strong> címet. Androidon erről a képernyőről is megoszthatja a közzétett hivatkozást."
     ],
     "after": [
-      "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést."
+      "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést.",
+      "Bontsa ki a letiltott feliratkozást, hogy lássa a letiltás okát."
     ]
   },
   "subscriberAlerts": {

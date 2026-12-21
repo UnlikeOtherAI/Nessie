@@ -288,7 +288,8 @@
     "after": [
       "En melding som ikke krever svar, for eksempel et takk, kan merkes <strong>Ingen svar nødvendig</strong> fra menyen sin, slik at samtalen slutter å telles som ventende.",
       "En første melding sendt fra <strong>Utboks</strong> venter under <strong>Utboks</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Innboks</strong>.",
-      "Hvis du administrerer samtalen og et vedlegg ikke lastes inn, kan du prøve på nytt fra meldingsmenyen."
+      "Hvis du administrerer samtalen og et vedlegg ikke lastes inn, kan du prøve på nytt fra meldingsmenyen.",
+      "På Android husker Nessie for hvert team hvordan du sorterer innboksen, og hvilke postbokser du har utvidet i Kanaler."
     ],
     "figure": {
       "alt": "En Facebook-samtale i Clients-innboksen etter Ta over, med Gjenoppta automatiske svar over meldingene og svarboksen under.",

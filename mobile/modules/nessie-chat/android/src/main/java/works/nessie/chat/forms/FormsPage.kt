@@ -63,7 +63,8 @@ internal fun FormsPage(session: PageSession) {
                 })
             }
             when (tab) {
-                personTab -> FormSubmissions(session, path, form, signup, actions)
+                personTab -> if (signup) NewsletterPeople(session, path, true, actions)
+                    else FormSubmissions(session, path, form, actions)
                 "embed" -> FormPublication(session, form, signup, actions)
                 else -> FormEditor(session, path, form, signup, actions)
             }
@@ -175,10 +176,12 @@ private fun FormEditor(session: PageSession, path: String, form: JSONObject, sig
         if (signup) session.copy.text("ClientsNewsletter", "forms.setup.sender.title")
         else formsCopy(session, "setup.notify.title"),
         form.obj(senderKey).text("connectionId"),
-        listOf("" to formsCopy(session, "setup.notify.choose")) + support.senders.map {
+        listOf("" to if (signup) newsletterCopy(session, "forms.setup.sender.choose")
+            else formsCopy(session, "setup.notify.choose")) + support.senders.map {
             it.text("connectionId") to it.text("address")
         },
     ) { patch(clientMarketingBody("${senderKey}ConnectionId" to it.ifEmpty { null })) }
+    if (signup && support.senders.isEmpty()) NewsletterSenderLink(session, signup = true)
     ClientMarketingChoice(formsCopy(session, "setup.language.title"), form.text("language"), formsLanguages) {
         patch(clientMarketingBody("language" to it))
     }

@@ -21,7 +21,8 @@
       "Sanduče tima za slanje, povezano pod <strong>Admin</strong> › <strong>Imejl adrese</strong>. Odgovori se vraćaju na njega.",
       "Popis kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Prije zakazivanja kampanje proverite možete li čitati primatelje i slati iz sandučića.",
       "Vaša poštanska adresa pod <strong>Bilten</strong> › <strong>Podešavanja</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog imejla.",
-      "Адресама пошиљалаца можете управљати и директно из подешавања билтена."
+      "Адресама пошиљалаца можете управљати и директно из подешавања билтена.",
+      "Ako nema dostupnog pošiljaoca, povežite poštansko sanduče iz nacrta ili obrasca za prijavu."
     ]
   },
   "designs": {
@@ -155,7 +156,9 @@
     "title": "Pogledajte kako je kampanja prošla",
     "text": [
       "Otvorite poslatu kampanju. <strong>Pregled</strong> pokazuje koliko je ljudi otvorilo, kliknulo, odjavilo se i vratilo se nazad, svaki u poređenju sa vašim prosekom, prvih 24 sata, koji linkovi su kliknuti i zašto su ljudi otišli. <strong>Primaoci</strong> navode svaku osobu i šta je uradila, a <strong>Prikaži</strong> sužava prikaz na, recimo, sve koji nisu otvorili.",
-      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo ljudima koji su se od tada pridružili listi, ili ljudima koji je nisu otvorili. <strong>Bilten</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete."
+      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo ljudima koji su se od tada pridružili listi, ili ljudima koji je nisu otvorili. <strong>Bilten</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete.",
+      "Proširite red primaoca da biste proverili detalje isporuke ili otvorili zapis o kontaktu.",
+      "Otvorite zakazanu kampanju da biste proverili primaoce i poslali sebi probnu poruku. U prvobitnom izveštaju otvorite ponovno slanje da biste videli ko nastavlja komunikaciju."
     ],
     "figure": {
       "alt": "Izveštaj poslate kampanje, sa pločicama za otvoreno, kliknuto, odjavljeno i vraćeno, i grafikonom prvih 24 sata.",
@@ -177,7 +180,8 @@
       "Pod <strong>Dodajte na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite ga na svoj sajt, ili podelite <strong>Link do obrasca</strong> koji Nessie hostuje. На Android-у са овог екрана можете да поделите и објављену везу."
     ],
     "after": [
-      "Svaka prijava se potvrđuje imejlom pre nego što se računa, pa niko ne može biti dodat zato što neko drugi ukuca njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava lažne ili sumnjive i može ponovo da pošalje potvrdu."
+      "Svaka prijava se potvrđuje imejlom pre nego što se računa, pa niko ne može biti dodat zato što neko drugi ukuca njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava lažne ili sumnjive i može ponovo da pošalje potvrdu.",
+      "Proširite blokiranu prijavu da biste videli razlog blokiranja."
     ]
   },
   "subscriberAlerts": {

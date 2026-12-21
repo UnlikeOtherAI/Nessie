@@ -21,7 +21,8 @@
       "Uma caixa de correio da equipa para enviar, ligada em <strong>Admin</strong> › <strong>Endereços de email</strong>. As respostas voltam para ela.",
       "Uma lista de contatos na equipe selecionada. Consulte <lists>Contatos e o CRM</lists>. Confira se você pode ler os destinatários e enviar pela caixa de correio antes de agendar uma campanha.",
       "A sua morada postal em <strong>Newsletter</strong> › <strong>Definições</strong> › <strong>Envio</strong>. Aparece no rodapé de cada email.",
-      "Também pode gerir os endereços de envio diretamente nas definições da newsletter."
+      "Também pode gerir os endereços de envio diretamente nas definições da newsletter.",
+      "Se não houver remetentes disponíveis, ligue uma caixa de correio a partir do rascunho ou do formulário de inscrição."
     ]
   },
   "designs": {
@@ -155,7 +156,9 @@
     "title": "Veja como correu uma campanha",
     "text": [
       "Abra uma campanha enviada. A <strong>Visão geral</strong> mostra quantos abriram, clicaram, cancelaram a subscrição e falharam, cada um comparado com a sua média, as primeiras 24 horas, que ligações foram clicadas e porque saíram as pessoas. Os <strong>Destinatários</strong> listam cada pessoa e o que fez, e <strong>Mostrar</strong> restringe a lista a, por exemplo, quem não abriu.",
-      "<strong>Reenviar…</strong> envia a campanha de novo às pessoas que entraram na lista entretanto, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Desempenho</strong> compara todas as suas campanhas num período que escolher."
+      "<strong>Reenviar…</strong> envia a campanha de novo às pessoas que entraram na lista entretanto, ou às que não a abriram. <strong>Newsletter</strong> › <strong>Desempenho</strong> compara todas as suas campanhas num período que escolher.",
+      "Expanda um destinatário para consultar os detalhes da entrega ou abrir a ficha de contacto.",
+      "Abra uma campanha agendada para verificar os destinatários e enviar um email de teste para si. No relatório original, abra um reenvio para ver quem faz o acompanhamento."
     ],
     "figure": {
       "alt": "O relatório de uma campanha enviada, com blocos para abertos, clicados, cancelamentos e falhas, e um gráfico das primeiras 24 horas.",
@@ -177,7 +180,8 @@
       "Em <strong>Acrescentar ao seu site</strong>, carregue em <strong>Copiar código</strong> e cole-o no seu site, ou partilhe a <strong>Ligação para o formulário</strong> que o Nessie aloja. No Android, também pode partilhar a ligação publicada neste ecrã."
     ],
     "after": [
-      "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação."
+      "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação.",
+      "Expanda uma inscrição bloqueada para ver o motivo."
     ]
   },
   "subscriberAlerts": {

@@ -46,9 +46,12 @@ android.buildTypes {
     }
 }
 `)
+// Expo's 512 MiB metaspace cap can exhaust the daemon during release lint
+// after the native modules compile. Keep lint enabled on the full app.
+const daemon = '"-Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfile.encoding=UTF-8"'
 // Keep the release graph out of a failed page compile. Gradle otherwise waits for
 // the browser and native dependencies to finish even after Kotlin reports errors.
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
   ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64'
 run(gradle + ' :nessie-chat:testDebugUnitTest')
-run(gradle + ' :app:assembleEmulator')
+run(gradle + ' ' + daemon + ' :app:assembleEmulator')

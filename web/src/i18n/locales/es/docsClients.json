@@ -288,7 +288,8 @@
     "after": [
       "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente.",
       "Un primer mensaje enviado desde la <strong>Bandeja de salida</strong> espera en <strong>Bandeja de salida</strong> › <strong>Enviados</strong>; cuando el cliente responde, la conversación aparece en la <strong>Bandeja de entrada</strong>.",
-      "Si gestionas la conversación y un archivo adjunto no se carga, vuelve a intentarlo desde el menú del mensaje."
+      "Si gestionas la conversación y un archivo adjunto no se carga, vuelve a intentarlo desde el menú del mensaje.",
+      "En Android, Nessie recuerda para cada equipo el orden de la bandeja de entrada y los buzones que has desplegado en Canales."
     ],
     "figure": {
       "alt": "Una conversación de Facebook en la bandeja de Clientes tras Tomar el control, con Reanudar respuestas automáticas encima de los mensajes y el cuadro de respuesta debajo.",

@@ -288,7 +288,8 @@
     "after": [
       "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând.",
       "Un prim mesaj trimis din <strong>Cutia de ieșire</strong> așteaptă în <strong>Cutia de ieșire</strong> › <strong>Trimis</strong>; când clientul răspunde, conversația apare în <strong>Căsuța de intrare</strong>.",
-      "Dacă gestionezi conversația și un atașament nu se încarcă, încearcă din nou din meniul mesajului."
+      "Dacă gestionezi conversația și un atașament nu se încarcă, încearcă din nou din meniul mesajului.",
+      "Pe Android, Nessie reține pentru fiecare echipă ordinea de sortare a mesajelor primite și căsuțele de e-mail extinse în Canale."
     ],
     "figure": {
       "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",

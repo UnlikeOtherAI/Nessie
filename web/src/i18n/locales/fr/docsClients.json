@@ -288,7 +288,8 @@
     "after": [
       "Un message qui n’appelle aucune réponse, comme un remerciement, peut être marqué <strong>Aucune réponse nécessaire</strong> depuis son menu : la conversation ne compte alors plus comme en attente.",
       "Un premier message envoyé depuis la <strong>Boîte d’envoi</strong> attend dans <strong>Boîte d’envoi</strong> › <strong>Envoyés</strong> ; dès que le client répond, la conversation apparaît dans la <strong>Boîte de réception</strong>.",
-      "Si vous gérez la conversation et qu’une pièce jointe ne se charge pas, réessayez depuis le menu du message."
+      "Si vous gérez la conversation et qu’une pièce jointe ne se charge pas, réessayez depuis le menu du message.",
+      "Sur Android, Nessie mémorise pour chaque équipe l’ordre de tri de votre boîte de réception et les boîtes mail que vous avez dépliées dans Canaux."
     ],
     "figure": {
       "alt": "Une conversation Facebook dans la boîte de réception Clients après Prendre le relais, avec Reprendre les réponses automatiques au-dessus des messages et la zone de réponse en dessous.",

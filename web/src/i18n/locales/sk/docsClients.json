@@ -288,7 +288,8 @@
     "after": [
       "Správu, ktorá nepotrebuje odpoveď, napríklad poďakovanie, možno z jej ponuky označiť ako <strong>Odpoveď nie je potrebná</strong>, takže konverzácia prestane počítať ako čakajúca.",
       "Prvá správa odoslaná zo sekcie <strong>Odchádzajúce</strong> čaká v sekcii <strong>Odchádzajúce</strong> › <strong>Odoslané</strong>; keď zákazník odpovie, konverzácia sa zobrazí v <strong>Schránke</strong>.",
-      "Ak spravujete konverzáciu a prílohu sa nepodarilo načítať, skúste to znova v ponuke správy."
+      "Ak spravujete konverzáciu a prílohu sa nepodarilo načítať, skúste to znova v ponuke správy.",
+      "V Androide si Nessie pre každý tím pamätá zoradenie doručenej pošty aj to, ktoré schránky ste rozbalili v Kanáloch."
     ],
     "figure": {
       "alt": "Konverzácia na Facebooku v schránke Clients po Prevziať, nad správami tlačidlo Obnoviť automatické odpovede a pod nimi pole na odpoveď.",

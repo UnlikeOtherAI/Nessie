@@ -21,7 +21,8 @@
       "Një kuti postare e ekipit për të dërguar, e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Përgjigjet kthehen te ajo.",
       "Një listë kontaktesh në ekipin tuaj të zgjedhur. Shihni <lists>Kontaktet dhe CRM-në</lists>. Kontrolloni që mund t’i lexoni marrësit dhe të dërgoni nga kutia postare para se të planifikoni një fushatë.",
       "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili.",
-      "Adresat e dërguesve mund t’i menaxhoni edhe drejtpërdrejt nga cilësimet e buletinit."
+      "Adresat e dërguesve mund t’i menaxhoni edhe drejtpërdrejt nga cilësimet e buletinit.",
+      "Nëse nuk ka dërgues të disponueshëm, lidhni një kuti postare nga drafti ose formulari i regjistrimit."
     ]
   },
   "designs": {
@@ -155,7 +156,9 @@
     "title": "Shihni si shkoi një fushatë",
     "text": [
       "Hapni një fushatë të dërguar. <strong>Përmbledhja</strong> shfaq sa hapën, klikuan, çregjistruan dhe u kthyen (bounce), secila krahasuar me mesatoren tuaj, 24 orët e para, cilat lidhje u klikuan dhe pse u larguan njerëzit. <strong>Marrësit</strong> liston çdo person dhe çfarë bëri, dhe <strong>Shfaq</strong> e ngushton, për shembull, te gjithë ata që nuk e hapën.",
-      "<strong>Ridërgo…</strong> e dërgon sërish fushatën te personat që u bashkuan me listën që atëherë, ose te ata që nuk e hapën. <strong>Buletini</strong> › <strong>Performanca</strong> krahason të gjitha fushatat tuaja gjatë një periudhe që zgjidhni."
+      "<strong>Ridërgo…</strong> e dërgon sërish fushatën te personat që u bashkuan me listën që atëherë, ose te ata që nuk e hapën. <strong>Buletini</strong> › <strong>Performanca</strong> krahason të gjitha fushatat tuaja gjatë një periudhe që zgjidhni.",
+      "Zgjeroni rreshtin e marrësit për të parë hollësitë e dorëzimit ose për të hapur kartelën e kontaktit.",
+      "Hapni një fushatë të planifikuar për të kontrolluar marrësit dhe për t’i dërguar vetes një email prove. Nga raporti fillestar, hapni një ridërgim për të parë se kush do të vazhdojë komunikimin."
     ],
     "figure": {
       "alt": "Raporti i një fushate të dërguar, me pllaka për hapjet, klikimet, çregjistrimet dhe bounce-et, dhe një grafik i 24 orëve të para.",
@@ -177,7 +180,8 @@
       "Te <strong>Shto në faqen tënde</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni në faqen tuaj të internetit, ose ndani <strong>Lidhjen e formularit</strong> që pret Nessie. Në Android mund ta ndani lidhjen e publikuar edhe nga ky ekran."
     ],
     "after": [
-      "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin."
+      "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin.",
+      "Zgjeroni një regjistrim të bllokuar për të parë arsyen."
     ]
   },
   "subscriberAlerts": {

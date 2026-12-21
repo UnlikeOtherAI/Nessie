@@ -43,9 +43,16 @@ internal fun ChannelsPage(
     var showRecent by remember(session.route.owner) { mutableStateOf(false) }
     val orderKey = session.route.preferenceKey("mail")
     val collapseKey = session.route.preferenceKey("collapsed")
-    var collapsed by remember { mutableStateOf(settings.getStringSet(collapseKey, emptySet()).orEmpty().toSet()) }
-    var order by remember { mutableStateOf(settings.getString(orderKey, "").orEmpty().split('|')) }
-    var expanded by remember { mutableStateOf(emptySet<String>()) }
+    val expansionKey = session.route.preferenceKey("expandedInbox")
+    var collapsed by remember(collapseKey) { mutableStateOf(settings.getStringSet(collapseKey, emptySet()).orEmpty().toSet()) }
+    var order by remember(orderKey) { mutableStateOf(settings.getString(orderKey, "").orEmpty().split('|')) }
+    var expanded by remember(expansionKey) {
+        mutableStateOf(settings.getStringSet(expansionKey, emptySet()).orEmpty().toSet())
+    }
+    fun toggleInbox(path: String) {
+        expanded = if (path in expanded) expanded - path else expanded + path
+        settings.edit().putStringSet(expansionKey, expanded).apply()
+    }
     var filter by remember { mutableStateOf("") }
     var showSearch by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf<DirectoryRow?>(null) }
@@ -201,7 +208,7 @@ internal fun ChannelsPage(
                         val expandable = filter.isBlank() && (row.children.isNotEmpty() || row.settings.isNotEmpty())
                         val isExpanded = if (project) row.path !in collapsed else row.path in expanded
                         DirectoryEntry(row, pictures, t, focus, if (expandable) isExpanded else null,
-                            { if (project) closeOrOpen(row.path) else expanded = if (isExpanded) expanded - row.path else expanded + row.path },
+                            { if (project) closeOrOpen(row.path) else toggleInbox(row.path) },
                             { open(row) }, { menu = row })
                         if (expandable && isExpanded) Column(Modifier.padding(start = NessieSpace.s16)) {
                             if (row.settings.isNotEmpty()) MailFolders(session, row, actions.version, focus)

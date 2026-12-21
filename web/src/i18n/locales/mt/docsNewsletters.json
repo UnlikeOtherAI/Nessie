@@ -21,7 +21,8 @@
       "Kaxxa tal-posta tat-tim biex tibgħat minnha, konnessa taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>. It-tweġibiet imorru lura lejha.",
       "Lista ta’ kuntatti fit-tim magħżul tiegħek. Ara <lists>Kuntatti u s-CRM</lists>. Iċċekkja li tista’ taqra lir-riċevituri u tibgħat mill-kaxxa tal-posta qabel tiskeda kampanja.",
       "L-indirizz postali tiegħek taħt <strong>Newsletter</strong> › <strong>Impostazzjonijiet</strong> › <strong>Tibgħit</strong>. Jiġi stampat fil-footer ta’ kull email.",
-      "Tista’ wkoll timmaniġġja l-indirizzi tal-mittenti direttament mis-settings tal-bullettin."
+      "Tista’ wkoll timmaniġġja l-indirizzi tal-mittenti direttament mis-settings tal-bullettin.",
+      "Jekk ma hemm ebda mittent disponibbli, qabbad kaxxa tal-posta mill-abbozz jew mill-formola tar-reġistrazzjoni."
     ]
   },
   "designs": {
@@ -155,7 +156,9 @@
     "title": "Ara kif marret kampanja",
     "text": [
       "Iftaħ kampanja mibgħuta. <strong>Ħarsa ġenerali</strong> juri kemm fetħu, kklikkjaw, ħarġu u ġew lura, kull wieħed kontra l-medja tiegħek, l-ewwel 24 siegħa, liema links kklikkjaw u għalfejn telqu n-nies. <strong>Riċevituri</strong> jelenka kull persuna u x’għamlet, u <strong>Uri</strong> jiddaqqas il-lista, pereżempju għal kulħadd li ma fetaħx.",
-      "<strong>Erġa’ ibgħat…</strong> jibgħat il-kampanja mill-ġdid lil nies li ngħaqdu mal-lista minn dakinhar, jew lil nies li ma fetħuhiex. <strong>Newsletter</strong> › <strong>Prestazzjoni</strong> iqabbel il-kampanji kollha tiegħek f’perjodu li tagħżel."
+      "<strong>Erġa’ ibgħat…</strong> jibgħat il-kampanja mill-ġdid lil nies li ngħaqdu mal-lista minn dakinhar, jew lil nies li ma fetħuhiex. <strong>Newsletter</strong> › <strong>Prestazzjoni</strong> iqabbel il-kampanji kollha tiegħek f’perjodu li tagħżel.",
+      "Espandi r-ringiela ta’ riċevitur biex tiċċekkja d-dettalji tal-kunsinna jew tiftaħ ir-rekord tal-kuntatt.",
+      "Iftaħ kampanja skedata biex tiċċekkja r-riċevituri u tibgħat email ta’ prova lilek innifsek. Mir-rapport oriġinali, iftaħ messaġġ mibgħut mill-ġdid biex tara min se jieħu ħsieb il-kuntatt li jmiss."
     ],
     "figure": {
       "alt": "Ir-rapport ta’ kampanja mibgħuta, bi tiles għal fetħu, kklikkjaw, ħarġu u ġew lura, u grafu tal-ewwel 24 siegħa.",
@@ -177,7 +180,8 @@
       "Fuq <strong>Żid mas-sit tiegħek</strong>, agħfas <strong>Ikkopja l-kodiċi</strong> u ipejstu fuq il-websajt tiegħek, jew aqsam il-<strong>Link għall-formola</strong> li Nessie jospita. Fuq Android tista’ wkoll taqsam il-link ippubblikat minn dan l-iskrin."
     ],
     "after": [
-      "Kull reġistrazzjoni tiġi kkonfermata b’email qabel tgħodd, sabiex ħadd ma jiżdied minn xi ħadd ieħor li jikteb l-indirizz tiegħu. It-tab <strong>Reġistrazzjonijiet</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista’ jibgħat mill-ġdid il-konferma."
+      "Kull reġistrazzjoni tiġi kkonfermata b’email qabel tgħodd, sabiex ħadd ma jiżdied minn xi ħadd ieħor li jikteb l-indirizz tiegħu. It-tab <strong>Reġistrazzjonijiet</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista’ jibgħat mill-ġdid il-konferma.",
+      "Espandi reġistrazzjoni mblukkata biex tara għaliex ġiet imblukkata."
     ]
   },
   "subscriberAlerts": {

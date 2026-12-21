@@ -21,7 +21,8 @@
       "Poštni predal ekipe, s katerega pošiljate, povezan pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Odgovori se vračajo vanj.",
       "Seznam stikov v izbrani ekipi. Glejte <lists>Stiki in CRM</lists>. Pred načrtovanjem kampanje preverite, ali lahko berete prejemnike in pošiljate iz nabiralnika.",
       "Vaš poštni naslov pod <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Pošiljanje</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila.",
-      "Naslove pošiljateljev lahko upravljate tudi neposredno v nastavitvah e-novic."
+      "Naslove pošiljateljev lahko upravljate tudi neposredno v nastavitvah e-novic.",
+      "Če ni na voljo nobenega pošiljatelja, povežite nabiralnik v osnutku ali prijavnem obrazcu."
     ]
   },
   "designs": {
@@ -155,7 +156,9 @@
     "title": "Oglejte si, kako je kampanja uspela",
     "text": [
       "Odprite poslano kampanjo. <strong>Pregled</strong> prikazuje, koliko jih je odprlo, kliknilo, se odjavilo in koliko se jih je odbilo, vsako primerjano z vašim povprečjem, prvih 24 ur, kateri odseki so bili kliknjeni in zakaj so ljudje odstopili. <strong>Prejemniki</strong> našteva vsako osebo in kaj je naredila, <strong>Prikaži</strong> pa jo zoži na npr. vse, ki niso odprli.",
-      "<strong>Ponovno pošlji…</strong> pošlje kampanjo znova ljudem, ki so se pridružili seznamu od takrat, ali ljudem, ki je niso odprli. <strong>E-novica</strong> › <strong>Uspešnost</strong> primerja vse vaše kampanje v obdobju, ki ga izberete."
+      "<strong>Ponovno pošlji…</strong> pošlje kampanjo znova ljudem, ki so se pridružili seznamu od takrat, ali ljudem, ki je niso odprli. <strong>E-novica</strong> › <strong>Uspešnost</strong> primerja vse vaše kampanje v obdobju, ki ga izberete.",
+      "Razširite vrstico prejemnika, da preverite podatke o dostavi ali odprete zapis stika.",
+      "Odprite načrtovano kampanjo, preverite prejemnike in si pošljite preizkusno e-pošto. V prvotnem poročilu odprite ponovno pošiljanje, da vidite, kdo bo nadaljeval komunikacijo."
     ],
     "figure": {
       "alt": "Poročilo poslane kampanje s ploščicami za odprto, kliknjeno, odjavo in odbito, ter grafikon prvih 24 ur.",
@@ -177,7 +180,8 @@
       "Pod <strong>Dodajte na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in jo prilepite na svoje spletno mesto ali delite <strong>Povezavo do obrazca</strong>, ki jo gosti Nessie. V Androidu lahko tudi na tem zaslonu delite objavljeno povezavo."
     ],
     "after": [
-      "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev."
+      "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev.",
+      "Razširite blokirano prijavo, da vidite razlog za blokado."
     ]
   },
   "subscriberAlerts": {

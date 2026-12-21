@@ -157,6 +157,8 @@ test('version two admits every Swift Clients pattern and Dev destination', () =>
     '/dev/machines?view=capacity', '/dev/computers/one?view=availability', '/dev/t3/one/two',
     '/comms/newsletter?tab=forms&newForm=1&list=50000000-0000-4000-8000-000000000001',
     '/comms/newsletter?new=1&list=50000000-0000-4000-8000-000000000001',
+    '/comms/newsletter/campaigns/50000000-0000-4000-8000-000000000001?tab=overview',
+    '/comms/newsletter/campaigns/50000000-0000-4000-8000-000000000001?tab=recipients',
     '/comms/newsletter/forms?new=1']) assert.ok(isComposePage(path), path)
   assert.ok(isComposePage('/dev', true))
   for (const path of ['/dev/deeptest', '/dev/machines?view=load', '/dev/one/two?source=unknown', '/dev/work?view=done&view=open',

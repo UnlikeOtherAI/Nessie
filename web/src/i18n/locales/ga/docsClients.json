@@ -288,7 +288,8 @@
     "after": [
       "Is féidir teachtaireacht nach dteastaíonn freagra uaithi, mar shampla buíochas, a mharcáil <strong>Níl freagra de dhíth</strong> óna roghchlár, ionas nach gcomhairítear an comhrá mar fhanacht a thuilleadh.",
       "An chéad teachtaireacht a sheoltar le <strong>Bosca Amach</strong>, fanann sí ag <strong>Bosca Amach</strong> › <strong>Seolta</strong> go dtí go bhfreagraíonn an cliant; ansin bogann an comhrá go dtí an <strong>Bosca isteach</strong>.",
-      "Má tá an comhrá á bhainistiú agat agus má theipeann ar iatán lódáil, bain triail eile as ó roghchlár na teachtaireachta."
+      "Má tá an comhrá á bhainistiú agat agus má theipeann ar iatán lódáil, bain triail eile as ó roghchlár na teachtaireachta.",
+      "Ar Android, cuimhníonn Nessie ar ord sórtála do bhosca isteach agus ar na boscaí poist a leathnaigh tú in Cainéil do gach foireann."
     ],
     "figure": {
       "alt": "Comhrá Facebook sa bhosca isteach Clients tar éis Tóg seilbh, le Atosaigh freagraí uathoibríocha os cionn na dteachtaireachtaí agus an bosca freagartha faoi.",

@@ -288,7 +288,8 @@
     "after": [
       "Ett meddelande som inte behöver något svar, till exempel ett tack, kan markeras <strong>Inget svar behövs</strong> från dess meny, så att konversationen slutar räknas som väntande.",
       "Ett första meddelande som skickats från <strong>Utkorg</strong> väntar under <strong>Utkorg</strong> › <strong>Skickade</strong>; när kunden svarar visas samtalet i <strong>Inkorg</strong>.",
-      "Om du hanterar konversationen och en bilaga inte läses in kan du försöka igen via meddelandets meny."
+      "Om du hanterar konversationen och en bilaga inte läses in kan du försöka igen via meddelandets meny.",
+      "På Android kommer Nessie ihåg hur du sorterar inkorgen och vilka brevlådor du har fällt ut i Kanaler för varje team."
     ],
     "figure": {
       "alt": "En Facebook-konversation i Clients-inkorgen efter Ta över, med Återuppta automatiska svar ovanför meddelandena och svarsrutan under.",

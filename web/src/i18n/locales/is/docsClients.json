@@ -288,7 +288,8 @@
     "after": [
       "Skilaboð sem þurfa ekkert svar, eins og þakkir, er hægt að merkja <strong>Ekkert svar þarf</strong> úr valmynd þess, þannig að samtalið hættir að teljast til biðlistans.",
       "Fyrstu skilaboð sem send eru úr hlutanum <strong>Útsendingarhólf</strong> bíða undir <strong>Útsendingarhólf</strong> › <strong>Sent</strong>; um leið og viðskiptavinurinn svarar birtist samtalið í hlutanum <strong>Pósthólf</strong>.",
-      "Ef þú hefur umsjón með samtalinu og viðhengi hleðst ekki skaltu reyna aftur í valmynd skilaboðanna."
+      "Ef þú hefur umsjón með samtalinu og viðhengi hleðst ekki skaltu reyna aftur í valmynd skilaboðanna.",
+      "Í Android man Nessie fyrir hvert teymi hvernig þú raðar innhólfinu og hvaða pósthólf þú stækkaðir í Rásum."
     ],
     "figure": {
       "alt": "Facebook-samtal í pósthólfi Viðskiptavina eftir Taka yfir, með Halda áfram sjálfvirkum svörum fyrir ofan skilaboðin og svarreitnum undir.",

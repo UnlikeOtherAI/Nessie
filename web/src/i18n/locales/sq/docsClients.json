@@ -288,7 +288,8 @@
     "after": [
       "Një mesazh që nuk kërkon përgjigje, si një faleminderit, mund të shënohet <strong>Nuk nevojitet përgjigje</strong> nga menuja e tij, që biseda të mos numërohet më si në pritje.",
       "Mesazhi i parë i dërguar nga <strong>Kutia e daljes</strong> pret te <strong>Kutia e daljes</strong> › <strong>Dërguar</strong>; sapo klienti përgjigjet, biseda shfaqet te <strong>Kutia hyrëse</strong>.",
-      "Nëse menaxhoni bisedën dhe bashkëngjitja nuk ngarkohet, provoni sërish nga menyja e mesazhit."
+      "Nëse menaxhoni bisedën dhe bashkëngjitja nuk ngarkohet, provoni sërish nga menyja e mesazhit.",
+      "Në Android, Nessie mban mend për çdo ekip renditjen e mesazheve hyrëse dhe kutitë postare që keni zgjeruar te Kanalet."
     ],
     "figure": {
       "alt": "Një bisedë në Facebook në kutinë e Klientëve pas Merr përsipër, me Rifillo përgjigjet automatike mbi mesazhet dhe kutinë e përgjigjes poshtë.",

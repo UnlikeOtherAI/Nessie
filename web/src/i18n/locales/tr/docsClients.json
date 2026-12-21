@@ -288,7 +288,8 @@
     "after": [
       "Bir teşekkür gibi yanıt gerektirmeyen bir ileti, menüsünden <strong>Yanıt gerekmiyor</strong> olarak işaretlenebilir; böylece konuşma artık bekleyen olarak sayılmaz.",
       "<strong>Outbox</strong>’tan gönderilen ilk mesaj <strong>Outbox</strong> › <strong>Gönderildi</strong> bölümünde bekler; müşteri yanıt verdiğinde konuşma <strong>Gelen kutusu</strong>’nda görünür.",
-      "Konuşmayı yönetiyorsanız ve bir ek yüklenmezse mesaj menüsünden yeniden deneyin."
+      "Konuşmayı yönetiyorsanız ve bir ek yüklenmezse mesaj menüsünden yeniden deneyin.",
+      "Android’de Nessie, her ekip için gelen kutusu sıralamanızı ve Kanallar’da genişlettiğiniz posta kutularını hatırlar."
     ],
     "figure": {
       "alt": "Devral’dan sonra Clients gelen kutusunda bir Facebook konuşması; iletilerin üstünde Otomatik yanıtları sürdür ve altında yanıt kutusu.",

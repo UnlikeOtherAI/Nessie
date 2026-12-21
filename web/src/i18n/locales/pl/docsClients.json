@@ -288,7 +288,8 @@
     "after": [
       "Wiadomość, która nie wymaga odpowiedzi, na przykład podziękowanie, można oznaczyć z jej menu jako <strong>Nie wymaga odpowiedzi</strong>, dzięki czemu rozmowa przestaje liczyć się jako oczekująca.",
       "Pierwsza wiadomość wysłana ze <strong>Skrzynki wychodzącej</strong> czeka w sekcji <strong>Skrzynka wychodząca</strong> › <strong>Wysłane</strong>; gdy klient odpowie, rozmowa pojawi się w <strong>Skrzynce</strong>.",
-      "Jeśli zarządzasz rozmową i załącznik się nie wczytał, spróbuj ponownie z menu wiadomości."
+      "Jeśli zarządzasz rozmową i załącznik się nie wczytał, spróbuj ponownie z menu wiadomości.",
+      "Na Androidzie Nessie zapamiętuje dla każdego zespołu kolejność sortowania wiadomości w skrzynce odbiorczej oraz skrzynki rozwinięte w Kanałach."
     ],
     "figure": {
       "alt": "Rozmowa na Facebooku w skrzynce Clients po przejęciu, z przyciskiem Wznów automatyczne odpowiedzi nad wiadomościami i polem odpowiedzi pod nimi.",

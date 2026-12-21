@@ -288,7 +288,8 @@
     "after": [
       "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>Nije potreban odgovor</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje.",
       "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>.",
-      "Ako upravljate razgovorom i privitak se ne učita, pokušajte ponovno iz izbornika poruke."
+      "Ako upravljate razgovorom i privitak se ne učita, pokušajte ponovno iz izbornika poruke.",
+      "Na Androidu Nessie za svaki tim pamti redoslijed razvrstavanja dolaznih poruka i koje ste poštanske sandučiće proširili u Kanalima."
     ],
     "figure": {
       "alt": "Facebook razgovor u sandučiću Clients nakon Preuzmi razgovor, s Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
