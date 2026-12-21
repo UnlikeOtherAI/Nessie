@@ -319,3 +319,52 @@ test('the activity connection subscribes once to the authenticated owner for pri
     { kind: 'user', organizationId, userId }, { kind: 'organization', organizationId },
   ])
 })
+
+test('a live scope keeps its snapshot without replaying unrelated catch-up reads', async () => {
+  await withSocketGlobals(() => {
+    let snapshots = 0
+    let reads = 0
+    let dashboardReads = 0
+    const scope = { channelIds: [channelId], dashboardIds: [], organizationId, userId: otherChannelId }
+    const board = { channelIds: [], dashboardIds: [dashboardId], organizationId }
+    const shell = subscribeAgentActivity('continuity', {
+      scope, onState: () => undefined,
+      onSnapshot: () => { snapshots++ },
+      onMessage: message => { if (message.type === 'subscribed') reads++ },
+    })
+    const socket = sockets[0]!
+    const ack = (scopes: unknown[]) => socket.deliver({ type: 'subscribed', scopes, snapshot: { agents: [] } })
+    const shared = unionActivityScopes([scope, board])
+    socket.accept()
+    ack(unionActivityScopes([scope]))
+    const panel = subscribeAgentActivity('continuity', {
+      scope: board, onState: () => undefined,
+      onMessage: message => { if (message.type === 'subscribed') dashboardReads++ },
+    })
+    try {
+      ack(shared)
+      ack([...shared].reverse())
+      assert.deepEqual([reads, dashboardReads, snapshots], [1, 1, 3])
+      ack(shared.filter(entry => entry.kind !== 'user'))
+      ack(shared)
+      assert.deepEqual([reads, dashboardReads, snapshots], [3, 1, 5], 'lost and restored private scope')
+      ack(unionActivityScopes([scope]))
+      ack(shared)
+      assert.deepEqual([reads, dashboardReads, snapshots], [3, 3, 7], 'lost and restored dashboard')
+      shell.setScope({ ...scope, channelIds: [] })
+      ack(shared)
+      assert.equal(reads, 4, 'a changed request catches up even if another subscriber holds the old scope')
+      socket.deliver({ type: 'error', code: 'AUTHORITY_UNAVAILABLE', message: 'unavailable' })
+      ack(shared)
+      assert.deepEqual([reads, dashboardReads, snapshots], [5, 4, 9])
+      const replacement = subscribeAgentActivity('rotated', {
+        scope: board, onState: () => undefined, onMessage: () => undefined,
+      })
+      try {
+        sockets[1]!.accept()
+        sockets[1]!.deliver({ type: 'subscribed', scopes: shared, snapshot: { agents: [] } })
+        assert.deepEqual([reads, dashboardReads, snapshots], [6, 5, 10], 'a new socket always recovers')
+      } finally { replacement.unsubscribe() }
+    } finally { panel.unsubscribe(); shell.unsubscribe() }
+  })
+})

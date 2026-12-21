@@ -28,25 +28,35 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
   const originalLedgerPublicUrl = process.env.LEDGER_PUBLIC_URL
   globalThis.fetch = (async () => ledgerResponse()) as typeof fetch
   process.env.LEDGER_PUBLIC_URL = 'https://ledger.example'
+  const reads = { subscriptions: 0, agentReloads: 0, attribution: 0 }
   const seenTeamIds: Array<string | null> = []
   const app = Fastify({ logger: false })
   const prisma = {
-    organization: { findUnique: async () => ({ externalOrgId: null }) },
+    organization: { findUnique: async () => {
+      reads.attribution++
+      return { externalOrgId: null }
+    } },
     organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
     user: { findUnique: async () => ({ displayName: 'Person' }) },
     team: { findFirst: async () => ({ name: 'Agent team' }) },
     modelSubscriptionAgentGrant: { findUnique: async () => null },
     agent: {
-      findUnique: async () => ({ systemManaged: false }),
+      findUnique: async () => {
+        reads.agentReloads++
+        return { systemManaged: false }
+      },
       findFirst: async ({ where }: { where: { id: string } }) => {
         if (where.id === '11111111-1111-4111-8111-111111111111') {
-          return { id: where.id, teamId: 'team-agent' }
+          return { id: where.id, teamId: 'team-agent', systemManaged: false }
         }
         return null
       },
     },
     inferenceModel: { findMany: async () => [] },
-    modelSubscription: { findMany: async () => [] },
+    modelSubscription: { findMany: async () => {
+      reads.subscriptions++
+      return []
+    } },
     // The person's own local options are read for the resolved team.
     scopedSetting: {
       findMany: async ({ where }: { where: { OR?: Array<{ scope: string; teamId?: string }> } }) => {
@@ -79,6 +89,7 @@ test('an editing agent id resolves its own team, and a foreign agent is not disc
     })
     assert.equal(foreign.statusCode, 404)
     assert.equal(foreign.json().error.code, 'AGENT_NOT_FOUND')
+    assert.deepEqual(reads, { subscriptions: 1, agentReloads: 0, attribution: 0 })
   } finally {
     await app.close()
     globalThis.fetch = originalFetch

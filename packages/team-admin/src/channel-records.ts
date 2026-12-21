@@ -34,6 +34,17 @@ type ChannelWithProject = Channel & {
   }
 }
 
+/**
+ * The project a room says it is in. A direct chat belongs to its people: its row
+ * sits in the team's home project, which a guest may not be in, so that
+ * project's name is never sent.
+ */
+export const roomProjectName = (
+  channel: Pick<Channel, 'type'>,
+  project: { channelRoot: boolean; name: string } | null | undefined,
+): string | null =>
+  channel.type === 'dm' && project && !project.channelRoot ? 'Direct messages' : project?.name ?? null
+
 type ThreadLastMessageRow = {
   thread_id: string
   last_message_at: Date | null
@@ -376,7 +387,7 @@ export const mapChannelRecord = async (
     organizationId: parseOrganizationId(channel.organizationId),
     scope: channel.systemChannelType === 'client_channel' ? 'clients' : project?.channelRoot ? 'standalone' : 'project',
     projectId: project ? parseProjectId(project.id) : null,
-    projectName: project?.name ?? null,
+    projectName: roomProjectName(channel, project),
     teamId: parseTeamId(channel.teamId),
     teamName: team.externalTeamId ? viewer.teamName ?? null : team.name,
     unreadCount,

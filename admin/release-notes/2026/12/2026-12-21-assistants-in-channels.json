@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Bring your assistant into a channel again",
+  "changes": [
+    "You can add your Personal Assistant to a channel again. In teams that sign in through UnlikeOtherAI this stopped with \"An unexpected error occurred\".",
+    "A direct chat no longer says it belongs to a project. Guests could see the name of a project they were not invited to there."
+  ]
+}

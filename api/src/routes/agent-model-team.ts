@@ -39,8 +39,8 @@ export const resolveAgentModelTeam = async (
   actorContext: AuthorizedActionContext,
   reply: FastifyReply,
   agentId: string | undefined,
-): Promise<{ teamId: string | null } | null> => {
-  if (!agentId) return { teamId: actorContext.tenant.teamId ?? null }
+): Promise<{ teamId: string | null; systemManaged: boolean } | null> => {
+  if (!agentId) return { teamId: actorContext.tenant.teamId ?? null, systemManaged: false }
   const agent = await deps.prisma.agent.findFirst({
     select: { id: true, systemManaged: true, teamId: true },
     where: {
@@ -57,5 +57,6 @@ export const resolveAgentModelTeam = async (
     return null
   }
   // A global built-in's private chooser uses the person's selected team.
-  return { teamId: agent.teamId ?? (agent.systemManaged ? actorContext.tenant.teamId ?? null : null) }
+  return { systemManaged: agent.systemManaged,
+    teamId: agent.teamId ?? (agent.systemManaged ? actorContext.tenant.teamId ?? null : null) }
 }

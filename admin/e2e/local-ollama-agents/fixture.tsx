@@ -33,6 +33,8 @@ const AGENT_ONLINE = '00000000-0000-4000-8000-0000000000a1'
 const AGENT_OFFLINE = '00000000-0000-4000-8000-0000000000a2'
 const AGENT_UNKNOWN = '00000000-0000-4000-8000-0000000000a3'
 const AGENT_BUILTIN = '00000000-0000-4000-8000-0000000000a4'
+const DESIGNER = '00000000-0000-4000-8000-0000000000a5'
+const CLOUD_BUILTIN = '00000000-0000-4000-8000-0000000000a6'
 
 type Host = LocalInferenceHost
 
@@ -266,7 +268,13 @@ const Presence = () => (
       <p>Offline local agent <AgentAvailability agentId={AGENT_OFFLINE} canRepair localBindingId="binding-offline" provider="local/ollama" /></p>
       <p>Private ChatGPT agent <AgentAvailability agentId={AGENT_ONLINE} canRepair provider="executor/chatgpt" /></p>
       <p>Private PA choice <AgentAvailability agentId={AGENT_BUILTIN} canRepair={false}
-        provider="openrouter" systemManaged /></p>
+        provider="openrouter" builtin={{ systemManaged: true, agentKind: 'personal_assistant', systemSlug: null }} /></p>
+      <AgentAvailability agentId={DESIGNER} canRepair={false}
+        builtin={{ systemManaged: true, agentKind: 'shared', systemSlug: 'agent-designer' }} />
+      <AgentAvailability agentId={CLOUD_BUILTIN} canRepair={false}
+        builtin={{ systemManaged: true, agentKind: 'shared', systemSlug: 'dashboard-designer' }} />
+      {/* The same PA in a shared channel must not borrow the private selection from cache. */}
+      <div data-testid="shared-pa"><AgentAvailability agentId={AGENT_BUILTIN} canRepair={false} /></div>
     </div>
     <div className="border-t border-[color:var(--sep)] pt-3" data-testid="agent-detail">
       <h3 className="font-medium">Unknown local agent</h3>

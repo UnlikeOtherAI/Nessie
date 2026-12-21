@@ -1,4 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useOverlayLayerCovered } from '../../navigation/overlay-layer'
 /**
  * `/projects/:projectId/dashboards` — a project's dashboards, listed.
  *
@@ -28,6 +29,7 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
   const { t } = useTranslation('projects')
   const navigate = useOpenRoute()
   const dashboardsQuery = useDashboards(projectId)
+  const covered = useOverlayLayerCovered()
   const dashboards = dashboardsQuery.data
   const createDashboard = useCreateDashboard()
   const canCreate = useCanModifyProject(projectId)
@@ -123,7 +125,7 @@ export const ProjectDashboardsTab = ({ projectId }: ProjectDashboardsTabProps) =
           ) : (
             <div className="project-nav-grid">
               {filtered.map((dashboard) => (
-                <DashboardPreviewTile dashboardId={dashboard.id} key={dashboard.id}
+                <DashboardPreviewTile active={!covered} dashboardId={dashboard.id} key={dashboard.id}
                   title={dashboard.title} to={href(dashboard.id)} />
               ))}
             </div>

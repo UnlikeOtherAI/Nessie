@@ -76,7 +76,7 @@ export const AgentPageIntro = ({ agent, builtIn, canEdit, tabs }: AgentPageIntro
             canRepair={canEdit}
             localBindingId={agent.localInferenceBindingId}
             provider={agent.provider}
-            systemManaged={agent.systemManaged}
+            builtin={agent}
           />
           <p className="min-w-0 text-sm text-[color:var(--tx2)]">
             {role ? <span className="text-[color:var(--tx)]">{role}</span> : null}

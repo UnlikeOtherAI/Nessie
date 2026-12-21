@@ -39,37 +39,55 @@ const announcementVisibilityWhere = (teamIds?: string[]): Prisma.UserAlertWhereI
     { channel: { is: { teamId: { in: teamIds } } } },
   ] }
 
-/** Distinct alert kinds present for this recipient, used to prune the 25-arm visibility OR in SQL. */
+/** Group in PostgreSQL. Prisma distinct would send the recipient's entire history to the API. */
 const loadPresentAlertKinds = async (
   prisma: PrismaClient | Prisma.TransactionClient,
   where: Prisma.UserAlertWhereInput,
-): Promise<UserAlertKind[] | undefined> => {
-  if (typeof prisma.userAlert?.findMany !== 'function') return undefined
-  const rows = await prisma.userAlert.findMany({
-    where,
-    distinct: ['kind'],
-    select: { kind: true },
-  })
-  return [...new Set(rows.map((row) => row.kind))]
+): Promise<UserAlertKind[]> => {
+  const rows = await prisma.userAlert.groupBy({ by: ['kind'], where })
+  return rows.map(row => row.kind)
+}
+
+/** The same set of kinds limits both authority lookups and the final visibility predicate. */
+const alertReadScope = async (
+  prisma: PrismaClient, input: ReaderInput, unreadOnly: boolean,
+) => {
+  const recipient = {
+    organizationId: input.organizationId, userId: input.userId, ...(unreadOnly ? { readAt: null } : {}),
+  }
+  const [reader, presentKinds] = await Promise.all([
+    resolveReader(prisma, input),
+    loadPresentAlertKinds(prisma, recipient),
+  ])
+  if (presentKinds.length === 0) return null
+  const needsBilling = presentKinds.includes('billing_attention') || presentKinds.includes('billing_funding_request')
+  const [sectionFilter, billing] = await Promise.all([
+    sectionAlertFilter(prisma, input, presentKinds),
+    reader.currentAuthority && needsBilling ? input.reader?.loadBillingAuthority?.() : undefined,
+  ])
+  const currentAuthority = reader.currentAuthority && billing ? { ...reader.currentAuthority, ...billing }
+    : reader.currentAuthority
+  const visible: Prisma.UserAlertWhereInput = {
+    AND: [
+      visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
+      sectionFilter,
+      announcementVisibilityWhere(reader.currentTeamIds),
+      ...(unreadOnly ? [{ readAt: null }] : []),
+    ],
+  }
+  return { recipient, visible, presentKinds }
 }
 
 export const listUserAlerts = async (
   prisma: PrismaClient,
-  input: {
-    sourceActor?: AlertReaderInput['sourceActor']
-    organizationId: string
-    userId: string
+  input: ReaderInput & {
     cursor?: string
     direction?: PaginationDirection
     limit?: number
     unreadOnly?: boolean
     /** Count every matching record for `meta.total`. Only the full Alerts page asks; the bell does not. */
     includeTotal?: boolean
-    currentTeamIds?: string[]
-    reader?: AlertReader
     personNames?: (ids: readonly string[]) => Promise<ReadonlyMap<string, string | null>>
-    /** The reader's selected team (`visibleUserAlertWhere`): the bell is that team's. */
-    teamId: string
   },
 ): Promise<{
   // The paged-list contract: `data` IS the page of records and `meta` carries
@@ -82,18 +100,9 @@ export const listUserAlerts = async (
   meta: PaginationMeta
 }> => {
   const limit = resolvePageLimit(input.limit)
-  const recipientWhere: Prisma.UserAlertWhereInput = {
-    organizationId: input.organizationId,
-    userId: input.userId,
-    ...(input.unreadOnly ? { readAt: null } : {}),
-  }
-  const [{ currentAuthority, currentTeamIds }, sectionFilter, presentKinds] = await Promise.all([
-    resolveReader(prisma, input),
-    sectionAlertFilter(prisma, input),
-    loadPresentAlertKinds(prisma, recipientWhere),
-  ])
+  const scope = await alertReadScope(prisma, input, !!input.unreadOnly)
   const parsed = decodeKeysetCursor(input.cursor)
-  if (presentKinds && presentKinds.length === 0) {
+  if (!scope) {
     const empty = buildPage({
       direction: input.direction,
       hasCursor: Boolean(parsed),
@@ -103,19 +112,13 @@ export const listUserAlerts = async (
     })
     return { data: [], meta: empty.meta }
   }
-  const conditions: Prisma.UserAlertWhereInput[] = [
-    visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }), sectionFilter,
-    announcementVisibilityWhere(currentTeamIds),
-    ...(input.unreadOnly ? [{ readAt: null }] : []),
-  ]
-
   // The total is counted against the same filters before the cursor is applied;
   // run it alongside the page read when requested so both share one round trip.
   const [total, rows] = await Promise.all([
-    input.includeTotal ? prisma.userAlert.count({ where: { AND: conditions } }) : Promise.resolve(undefined),
+    input.includeTotal ? prisma.userAlert.count({ where: scope.visible }) : Promise.resolve(undefined),
     readVisibleAlertPage(prisma, {
-      recipient: recipientWhere,
-      visible: { AND: conditions },
+      recipient: scope.recipient,
+      visible: scope.visible,
       cursor: parsed,
       backwards: input.direction === 'backward',
       take: limit + 1,
@@ -182,33 +185,19 @@ export const getAttentionSummary = async (
   knowledge: AttentionSummarySection
   unreadCount: number
 }> => {
-  const [{ currentAuthority, currentTeamIds }, sectionFilter, presentKinds] = await Promise.all([
-    resolveReader(prisma, input),
-    sectionAlertFilter(prisma, input),
-    loadPresentAlertKinds(prisma, {
-      organizationId: input.organizationId,
-      userId: input.userId,
-      readAt: null,
-    }),
-  ])
-  if (presentKinds && presentKinds.length === 0) {
+  const scope = await alertReadScope(prisma, input, true)
+  // Only Board and Docs badges need individual alert ids for their version stamps.
+  if (!scope || !scope.presentKinds.includes('task_assigned') && !scope.presentKinds.includes('knowledge_published')) {
     return {
       assignedWork: { projects: {}, total: 0, versions: {} },
       knowledge: { projects: {}, total: 0, versions: {} },
-      unreadCount: 0,
+      unreadCount: scope ? await prisma.userAlert.count({ where: scope.visible }) : 0,
     }
   }
   // One pass over the visibility predicate answers both the unread count and
   // the two surface sections: every unread visible row, by id, kind and project.
   const rows = await prisma.userAlert.findMany({
-    where: {
-      AND: [
-        visibleUserAlertWhere({ ...input, currentAuthority, onlyKinds: presentKinds }),
-        sectionFilter,
-        announcementVisibilityWhere(currentTeamIds),
-      ],
-      readAt: null,
-    },
+    where: scope.visible,
     select: { id: true, kind: true, projectId: true, task: alertInclude.task },
   })
   const assignedWork: AttentionSummaryAccumulator = {
@@ -264,7 +253,7 @@ export const markUserAlertsRead = async (
     }),
   ])
   const currentAuthority = admitted ? { ...admitted, ...input.billingAuthority } : undefined
-  if (presentKinds && presentKinds.length === 0) {
+  if (presentKinds.length === 0) {
     return { read: 0, unreadCount: 0, readAt: new Date(), readAlerts: [] }
   }
   const surfaceWhere: Prisma.UserAlertWhereInput | null = input.surface

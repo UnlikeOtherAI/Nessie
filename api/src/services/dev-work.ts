@@ -1,4 +1,4 @@
-import { Prisma, type AgentTicketWork, type DevThreadLink, type PrismaClient } from '@prisma/client'
+import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
 import { buildVisibleAgentWhere, selectedTeamIdOf } from '@nessie/db'
 import { linkedSession, type SecretResolver } from '@nessie/mcp-manage'
 import { ticketWorkSessionOriginsOf, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
@@ -6,9 +6,9 @@ import { DEV_STAGE_REASONS, isAdminActor, type AuthorizedActionContext, type Dev
   type DevWorkListQuery,
   type DevWorkSession } from '@nessie/schemas'
 import { projectTaskVisibilityWhere, readTicketActorDisplay, repositoryFeedbackEventWhere,
-  resolveProjectTaskDetailPlacement, loadTicketWorkThreadGate, type ProjectTaskVisibility } from '@nessie/team-admin'
+  readTaskBoardLocations, loadTicketWorkThreadGate, type ProjectTaskVisibility } from '@nessie/team-admin'
 import { z } from 'zod'
-import { taskReadableBy, taskViewerOf } from './tasks.js'
+import { preloadTaskReadability, taskViewerOf } from './tasks.js'
 import { ticketWorkViewerEntitlements } from './ticket-work-viewer.js'
 import { devWorkStage } from './dev-work-stage.js'
 import { loadNativeDevSessions } from './dev-native-sessions.js'
@@ -18,12 +18,18 @@ import { repositoryFeedbackEvent, repositoryFeedbackTriggerWhere } from './repos
 const checks = z.object({ passed: z.number(), failed: z.number(), pending: z.number() })
 const delivery = z.object({ hold: z.object({}).nullish(), reviewSessionId: z.string().optional() })
 const cursor = z.tuple([z.boolean(), z.string().datetime(), z.string().uuid()])
+const workFields = {
+  projectId: true, agentId: true, executorId: true, sessionIds: true, sessionOrigins: true,
+  pullRequestUrl: true, lastChecks: true, lastPrState: true, deliveryReceipt: true,
+  status: true, startedAt: true, endedAt: true, updatedAt: true, awaitingAnswerAt: true,
+} satisfies Prisma.AgentTicketWorkSelect
+type WorkSummary = Prisma.AgentTicketWorkGetPayload<{ select: typeof workFields }>
 type SortKey = z.infer<typeof cursor>
 const key = (item: DevWorkItem): SortKey => [item.stage === 'needs_you', item.updatedAt, item.taskId]
 const compare = (a: SortKey, b: SortKey) => Number(b[0]) - Number(a[0]) || b[1].localeCompare(a[1])
   || a[2].localeCompare(b[2])
 
-const pullRequestOf = (work?: AgentTicketWork): DevPullRequest | null => {
+const pullRequestOf = (work?: WorkSummary): DevPullRequest | null => {
   if (!work?.pullRequestUrl || !URL.canParse(work.pullRequestUrl)) return null
   const url = new URL(work.pullRequestUrl)
   const number = Number(url.pathname.split('/').filter(Boolean).at(-1))
@@ -35,7 +41,7 @@ const pullRequestOf = (work?: AgentTicketWork): DevPullRequest | null => {
     ? 'pending' : c.passed ? 'passing' : null : null }
 }
 
-function workSessions(works: AgentTicketWork[], native: Map<string, DevWorkSession>) {
+function workSessions(works: WorkSummary[], native: Map<string, DevWorkSession>) {
   const sessions = new Map<string, DevWorkSession>()
   for (const work of works) {
     const origins = ticketWorkSessionOriginsOf(work.sessionOrigins)
@@ -69,22 +75,28 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     AND: [projectTaskVisibilityWhere(visibility)], ...(taskId ? { id: taskId } : { OR: [{ agentWork: { some: {} } },
       { events: { some: { eventType: 'dev_start_refused' } } },
       { id: { in: links.map(link => link.taskId) } }] }) },
-    include: { project: { select: { id: true, name: true } }, externalLink: { select: { externalKey: true } },
+    select: { id: true, projectId: true, runId: true, status: true, title: true, updatedAt: true, boardId: true,
+      archivedAt: true, assigneeAgentId: true, assigneeUserId: true,
+      project: { select: { id: true, name: true } }, externalLink: { select: { externalKey: true } },
       events: { where: { eventType: { in: ['dev_start_admitted', 'dev_start_refused'] } },
+        select: { payload: true, createdAt: true },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 1 },
-      agentWork: { orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] } } })
-  const canRead = taskReadableBy(prisma, viewer)
+      agentWork: { select: workFields, orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }] } } })
+  const canRead = await preloadTaskReadability(prisma, viewer, candidates)
   const tasks = []
   for (const task of candidates) if (task.project && await canRead(task)) tasks.push(task)
-  const native = !taskId || tasks.some(task => task.agentWork.some(work => work.sessionIds.length))
-    ? await loadNativeDevSessions(prisma, actor) : { readable: new Map<string, DevWorkSession>(), other: [] }
+  const sessionIds = taskId ? tasks.flatMap(task => task.agentWork.flatMap(work => work.sessionIds)) : undefined
   const visible = new Map(tasks.map(task => [task.id, task.projectId]))
   const readableLinks = links.filter(link => visible.get(link.taskId) === link.projectId)
   // Restrict the projection to already-readable tickets. Never return a local path, subscription,
   // principal, publisher, provider instance, raw policy, prompt or token.
-  const writers = visible.size ? await prisma.$queryRaw<Array<{
-    id: string; taskId: string; source: string; lineage: NonNullable<DevWorkSession['lineage']>
-  }>>`SELECT task_id AS "taskId", source, CASE WHEN source = 't3' THEN id::text ELSE session_id END AS id,
+  const [native, environments, writers] = await Promise.all([
+    loadNativeDevSessions(prisma, actor, sessionIds),
+    readableLinks.length ? prisma.devEnvironment.findMany({ where: { ...scope,
+      id: { in: [...new Set(readableLinks.map(link => link.environmentId))] } } }) : [],
+    visible.size ? prisma.$queryRaw<Array<{
+      id: string; taskId: string; source: string; lineage: NonNullable<DevWorkSession['lineage']>
+    }>>`SELECT task_id AS "taskId", source, CASE WHEN source = 't3' THEN id::text ELSE session_id END AS id,
     jsonb_build_object('workId', work_id, 'generation', generation, 'requestKey', request_key,
       'repository', coalesce(intent#>>'{repository,repository}', ''), 'branch', branch, 'base', intent#>>'{repository,base}',
       'threadId', session_id, 'parentThreadId', parent_thread_id, 'head', pr_head,
@@ -93,10 +105,9 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
         THEN nullif(observed->>'executedModel', 'unknown') ELSE observed->>'model' END,
       'observedEffort', CASE WHEN source <> 't3' OR observed ? 'executedModel' THEN nullif(observed->>'effort', 'unknown') END, 'active', released_at IS NULL AND withdrawn_at IS NULL) AS lineage
     FROM dev_ticket_writers WHERE team_id = ${teamId}::uuid AND organization_id = ${scope.organizationId}::uuid
-      AND task_id IN (${Prisma.join([...visible.keys()].map(id => Prisma.sql`${id}::uuid`))})` : []
+      AND task_id IN (${Prisma.join([...visible.keys()].map(id => Prisma.sql`${id}::uuid`))})` : [],
+  ])
   const bySession = new Map(writers.map(w => [[w.taskId, w.source, w.id].join('/'), w.lineage]))
-  const environments = await prisma.devEnvironment.findMany({ where: { ...scope,
-    id: { in: [...new Set(readableLinks.map(link => link.environmentId))] } } })
   const envMachines = new Map(await Promise.all(environments.map(async env => [env.id,
     env.instanceId && env.machineId ? await verifiedDevEnvironmentMachine(prisma, env, env.instanceId, env.machineId)
       : null] as const)))
@@ -107,16 +118,20 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     group.push(link)
     byTask.set(link.taskId, group)
   }
-  const machines = await prisma.executor.findMany({ where: { organizationId: scope.organizationId,
-    id: { in: [...[...envMachines.values()].flatMap(id => id ? [id] : []),
-      ...[...native.readable.values()].flatMap(s => s.machine?.id ? [s.machine.id] : [])] } },
-    select: { id: true, label: true, devPausedAt: true, devPausedUntil: true } })
+  const machineIds = new Set([...envMachines.values()].flatMap(id => id ? [id] : []))
+  for (const session of native.readable.values()) if (session.machine?.id) machineIds.add(session.machine.id)
+  const instances = environments.flatMap(e => e.instanceId ? [e.instanceId] : [])
+  const [machines, owners] = await Promise.all([
+    machineIds.size ? prisma.executor.findMany({ where: { organizationId: scope.organizationId,
+      id: { in: [...machineIds] } }, select: { id: true, label: true, devPausedAt: true, devPausedUntil: true } }) : [],
+    instances.length ? prisma.mcpServerInstance.findMany({ where: { installedBy: viewer.userId,
+      id: { in: instances } }, select: { id: true } }) : [],
+  ])
   const now = new Date()
   const pausedMachines = new Set(machines.filter(m => m.devPausedAt && (!m.devPausedUntil || m.devPausedUntil > now))
     .map(m => m.id))
-  const owners = await prisma.mcpServerInstance.findMany({ where: { installedBy: viewer.userId,
-    id: { in: environments.flatMap(e => e.instanceId ? [e.instanceId] : []) } }, select: { id: true } })
-  const owned = new Set(environments.filter(e => owners.some(i => i.id === e.instanceId)).map(e => e.id))
+  const ownedInstances = new Set(owners.map(i => i.id))
+  const owned = new Set(environments.filter(e => e.instanceId && ownedInstances.has(e.instanceId)).map(e => e.id))
   const byMachine = new Map(machines.map(({ id, label }) => [id, { id, label }]))
   const machineByEnv = new Map([...envMachines].map(([envId, id]) => [envId, id ? byMachine.get(id) : null]))
   const rows: { task: (typeof candidates)[number]; item: DevWorkItem;
@@ -206,18 +221,22 @@ async function readDevWorkPage(prisma: PrismaClient, resolver: SecretResolver, a
   const { rows, other, byTask } = await readDevWorkRows(prisma, resolver, actor, visibility, query.view, taskId)
   const { page, nextCursor } = paginate(rows, query)
   const teamId = selectedTeamIdOf(actor.tenant)
-  const viewer = taskViewerOf(actor)
+  const agentByTask = new Map(page.map(({ task }) =>
+    [task.id, task.agentWork[0]?.agentId ?? byTask.get(task.id)?.[0]?.agentId]))
+  const agentIds = [...new Set([...agentByTask.values()].flatMap(id => id ? [id] : []))]
+  const [locations, agents] = await Promise.all([
+    readTaskBoardLocations(prisma, page.map(({ task }) => task)),
+    agentIds.length ? prisma.agent.findMany({ where: { AND: [buildVisibleAgentWhere({
+      organizationId: actor.tenant.organizationId, teamId, userId: taskViewerOf(actor).userId,
+    }), { id: { in: agentIds } }] }, select: { id: true, name: true } }) : [],
+  ])
+  const byAgent = new Map(agents.map(agent => [agent.id, agent]))
   for (const { task, item } of page) {
-    const location = await resolveProjectTaskDetailPlacement(prisma, task)
-    if (location) {
-      item.board = await prisma.board.findUnique({ where: { id: location.boardId }, select: { id: true, name: true } })
-      item.column = location.columnId ? (await prisma.boardColumn.findUnique({ where: { id: location.columnId },
-        select: { name: true } }))?.name ?? null : null
-    }
-    const agentId = task.agentWork[0]?.agentId ?? byTask.get(task.id)?.[0]?.agentId
-    if (agentId) item.agent = await prisma.agent.findFirst({ where: { AND: [buildVisibleAgentWhere({
-      organizationId: actor.tenant.organizationId, teamId, userId: viewer.userId }), { id: agentId }] },
-      select: { id: true, name: true } })
+    const location = locations.get(task.id)
+    item.board = location?.board ?? null
+    item.column = location?.column ?? null
+    const agentId = agentByTask.get(task.id)
+    item.agent = agentId ? byAgent.get(agentId) ?? null : null
   }
   return { rows: page, other, nextCursor }
 }
@@ -245,7 +264,7 @@ export async function readDevDetail(prisma: PrismaClient, resolver: SecretResolv
   }
   const work = await prisma.agentTicketWork.findFirst({ where: { taskId, organizationId, projectId: item.project.id },
     orderBy: { updatedAt: 'desc' },
-    include: { thread: { select: { channelId: true } } } })
+    select: { threadId: true, thread: { select: { channelId: true } } } })
   const gate = work && await loadTicketWorkThreadGate(prisma, { threadId: work.threadId, organizationId,
     teamId: selectedTeamIdOf(actor.tenant), userId: actor.actor.actorId, uoaIdentity: actor.actionContext.uoaIdentity,
     isOrganizationAdmin: isAdminActor(actor), liveEntitlements: await ticketWorkViewerEntitlements(prisma, actor) })

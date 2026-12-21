@@ -29,15 +29,17 @@ const DashboardWidgetSlot = ({
   compact = false,
   editable,
   frozen,
+  readsEnabled,
   widget,
 }: {
   compact?: boolean
   editable: boolean
   frozen: boolean
+  readsEnabled: boolean
   widget: DashboardWidgetRecord
 }) => {
   const { t } = useTranslation('dashboards')
-  const { data: projection, refetch } = useWidgetData(widget.id, { compact })
+  const { data: projection, refetch } = useWidgetData(widget.id, { compact, enabled: readsEnabled })
   const refreshWidget = useRefreshWidgetData()
   const retry = () => {
     if (compact) {
@@ -126,6 +128,7 @@ export const DashboardCanvas = ({
   layout,
   onLayoutChange,
   onLayoutCommit,
+  readsEnabled = true,
   widgetKinds,
 }: {
   changedWidgetIds?: ReadonlySet<string>
@@ -137,6 +140,7 @@ export const DashboardCanvas = ({
   onLayoutChange?: (layout: DashboardLayout) => void
   /** The end of a person's drag or resize — what edit mode saves. */
   onLayoutCommit?: (layout: DashboardLayout) => void
+  readsEnabled?: boolean
   widgetKinds: Map<string, DashboardWidgetKind>
 }) => {
   const { t } = useTranslation('dashboards')
@@ -199,7 +203,8 @@ export const DashboardCanvas = ({
         {dashboard.widgets.map((widget) => (
           <div key={widget.id} data-dashboard-widget-id={widget.id}
             className={changedWidgetIds?.has(widget.id) ? 'rounded-[var(--radius-lg)] outline outline-2 outline-[color:var(--accent)]' : undefined}>
-            <DashboardWidgetSlot compact={compact} editable={editable && !frozen} frozen={frozen} widget={widget} />
+            <DashboardWidgetSlot compact={compact} editable={editable && !frozen} frozen={frozen}
+              readsEnabled={readsEnabled} widget={widget} />
           </div>
         ))}
       </DashboardGrid>

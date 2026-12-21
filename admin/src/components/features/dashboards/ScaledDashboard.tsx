@@ -69,6 +69,8 @@ type ScaledDashboardProps = {
   /** Shortest the frame may be, so an empty dashboard is still a target. */
   minHeight?: number
   onOpen: () => void
+  /** A retained project grid keeps its picture while the full dashboard covers it. */
+  readsEnabled?: boolean
 }
 
 export const ScaledDashboard = ({
@@ -82,6 +84,7 @@ export const ScaledDashboard = ({
   maxScale = 0.48,
   minHeight = 128,
   onOpen,
+  readsEnabled = true,
 }: ScaledDashboardProps) => {
   const frameRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLDivElement | null>(null)
@@ -161,6 +164,7 @@ export const ScaledDashboard = ({
           compact
           dashboard={dashboard}
           layout={dashboard.layout}
+          readsEnabled={readsEnabled}
           widgetKinds={widgetKinds}
         />
       </div>

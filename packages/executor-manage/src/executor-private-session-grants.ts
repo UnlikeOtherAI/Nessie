@@ -40,12 +40,18 @@ export const boundSharedSessionGrant = async (db: Client, viewer: {
     originalOwnerGeneration: { not: null }, session: { executor: { organizationId: viewer.organizationId } },
   }, select: { executorId: true, sessionId: true, grantedByUserId: true,
     grantedByUoaSubject: true, originalOwnerGeneration: true } })
+  if (!grants.length) return none
+  const admissions = await db.executorPrivateSessionAdmission.findMany({
+    where: { OR: grants.map(grant => ({
+      executorId: grant.executorId, sessionId: grant.sessionId, generationId: grant.originalOwnerGeneration!,
+    })) },
+    select: { executorId: true, sessionId: true, generationId: true, ownerKey: true },
+  })
+  const bySession = new Map(admissions.map(row => [row.executorId + '/' + row.sessionId, row]))
   const admitted: Prisma.ExecutorHostSessionWhereInput[] = []
   for (const grant of grants) {
-    const session = await db.executorPrivateSessionAdmission.findFirst({ where: {
-      executorId: grant.executorId, sessionId: grant.sessionId, generationId: grant.originalOwnerGeneration!,
-    }, select: { ownerKey: true } })
-    if (!session) continue
+    const session = bySession.get(grant.executorId + '/' + grant.sessionId)
+    if (!session || session.generationId !== grant.originalOwnerGeneration) continue
     admitted.push({ executorId: grant.executorId, sessionId: grant.sessionId, ownerKey: session.ownerKey,
       executor: { pairingOwnerUserId: grant.grantedByUserId!, pairingOwner: { uoaSub: grant.grantedByUoaSubject! },
         privateSessionOwner: { is: { generationId: grant.originalOwnerGeneration!, invalidatedAt: null,

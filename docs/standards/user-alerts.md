@@ -102,8 +102,12 @@ that names none. Coverage: `packages/db/test/user-alert-visibility-postgres.test
 
 ## Reading the bell
 
-The bell polls `GET /api/v1/messaging/alerts?limit=8` and `GET /api/v1/messaging/alerts/summary`, so
-each read is kept to one pass over the visibility predicate:
+The closed bell polls `GET /api/v1/messaging/alerts/summary`. This still admits
+the reader and materialises missing announcements. Pointer entry or keyboard
+focus warms the eight-row page. Only the open menu polls
+`GET /api/v1/messaging/alerts?limit=8`. Both reads use the same 15-second
+interval and receive live invalidations. The full Alerts page and family
+alerts retain their own readers. Each read makes one pass over visibility.
 
 - **One admission per request.** `admitAlertReader` consumes the request's
   human-authority receipt once; the same decision gives `visibleUserAlertWhere`
@@ -120,9 +124,16 @@ each read is kept to one pass over the visibility predicate:
   the limit on the recipient's own rows (one index range), applies the
   predicate to that window by id, and widens the window until the page is full
   or the rows run out, so the page is the one a single limited query returns.
-- **The summary is one query.** Every unread visible row is read once by id,
-  kind and project; its length is `unreadCount` and the Board/Docs sections
-  come from the same rows.
+- **The list and summary share a visibility query.** PostgreSQL first groups
+  the recipient's rows by kind, applying the unread filter when requested.
+  An empty result ends the read. The same kinds bound section-policy reads
+  and the final visibility predicate. A billing kind requires a fresh UOA
+  decision on every read that can include it, even for a previously read
+  notice in the full list. A failure hides the financial notices.
+- **The summary makes one pass over visible rows.** When there are assignments
+  or published documents, the summary reads ids, kinds and projects for the
+  Board and Docs version stamps. Otherwise PostgreSQL counts the visible rows
+  directly. Both paths apply the same membership, lifecycle and team filters.
 - **Every predicate arm names a tenant.** Each arm filters its resource by the
   resource's own `organizationId`, or — where the resource has none (triggers,
   calls, automatic-membership rules, Agent Store versions) — by the reader's

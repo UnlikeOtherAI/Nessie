@@ -19,23 +19,24 @@ export const listSubscriptionModelOptions = async (
   input: { organizationId: string; userId: string | null | undefined;
     subscriptionSecrets?: SubscriptionSecretStore | null; cachedOnly?: boolean },
 ): Promise<AgentModelOption[]> => {
-  if (!input.userId) return []
+  const userId = input.userId
+  if (!userId) return []
   const subscriptions = await listUserSubscriptions(
     { prisma, secretStore: null },
-    { organizationId: input.organizationId, userId: input.userId },
+    { organizationId: input.organizationId, userId },
   )
   const perProviderCount = new Map<string, number>()
   for (const row of subscriptions) {
     perProviderCount.set(row.provider, (perProviderCount.get(row.provider) ?? 0) + 1)
   }
-  const options: AgentModelOption[] = []
-  for (const subscription of subscriptions) {
+  const readAccount = async (subscription: (typeof subscriptions)[number]): Promise<AgentModelOption[]> => {
+    const options: AgentModelOption[] = []
     const adapter = requireSubscriptionAdapter(subscription.provider)
     // The account label only earns its place when a person actually has two
     // accounts at one provider; otherwise it is noise beside every row.
     const showAccount = (perProviderCount.get(subscription.provider) ?? 0) > 1
     const catalog = await readSubscriptionModels({ prisma, secretStore: input.subscriptionSecrets ?? null }, {
-      organizationId: input.organizationId, subscriptionId: subscription.id, expectedOwnerUserId: input.userId,
+      organizationId: input.organizationId, subscriptionId: subscription.id, expectedOwnerUserId: userId,
       cacheOnly: input.cachedOnly,
     })
     for (const model of catalog.models.filter((row) => row.availability !== 'unavailable')) {
@@ -54,6 +55,15 @@ export const listSubscriptionModelOptions = async (
         source: 'subscription',
       })
     }
+    return options
+  }
+  // Discovery can call the provider. Bound simultaneous account reads and keep
+  // the original provider and creation order even when a later account wins.
+  const batchSize = 4
+  const options: AgentModelOption[] = []
+  for (let start = 0; start < subscriptions.length; start += batchSize) {
+    const batch = subscriptions.slice(start, start + batchSize)
+    options.push(...(await Promise.all(batch.map(readAccount))).flat())
   }
   return options
 }

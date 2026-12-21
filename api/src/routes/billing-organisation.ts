@@ -1,8 +1,12 @@
 import { getUoaBillingAccess } from '../services/uoa-billing-access.js'
 import type { FastifyInstance } from 'fastify'
 import { createApiResponse, parseInput } from '../lib/api.js'
-import { getUoaBillingOrganisationCapabilities, getUoaBillingOrganisationOverview } from '../services/uoa-billing-organisation.js'
-import { UoaBillingError, type UoaBillingClientDeps } from '../services/uoa-billing-client.js'
+import {
+  loadUoaBillingOrganisationCapabilities, loadUoaBillingOrganisationOverview,
+} from '../services/uoa-billing-organisation.js'
+import {
+  createUoaOrganisationBillingClient, UoaBillingError, type UoaBillingClientDeps,
+} from '../services/uoa-billing-client.js'
 import { billingPresentation, sendBillingError } from './billing-request.js'
 import { StatementQuerySchema } from './billing-request-schemas.js'
 import type { RouteDeps } from './types.js'
@@ -48,15 +52,15 @@ export const registerBillingOrganisationRoutes = (
     try {
       reply.header('Cache-Control', 'private, no-store')
       const presentation = { ...upstream, ...billingPresentation(query.locale, deps.uoaAssuranceResolver) }
-      const admission = await getUoaBillingOrganisationCapabilities(deps.prisma, actor, presentation)
+      const client = await createUoaOrganisationBillingClient(deps.prisma, actor, presentation)
+      const admission = await loadUoaBillingOrganisationCapabilities(client)
       if (!admission.capabilities.can_manage_billing || !admission.capabilities.can_view_billing) {
         throw new UoaBillingError('UOA_BILLING_FORBIDDEN', 'Only organisation owners and admins can view billing.', 403)
       }
       let generation: bigint | undefined
       try { generation = await reserveUoaBillingAttentionGeneration(deps.prisma, actor) }
       catch { request.log.warn('Organisation billing notification ordering unavailable') }
-      const source = await getUoaBillingOrganisationOverview(deps.prisma, actor, query.month,
-        presentation)
+      const source = await loadUoaBillingOrganisationOverview(client, query.month)
       if (source.sections.attention?.state === 'confirmed' && generation !== undefined) {
         try {
           await reconcileUoaBillingAttentionAlerts(deps.prisma, actor, source.sections.attention.data,

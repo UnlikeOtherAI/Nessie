@@ -10,6 +10,7 @@ import {
 import { devTaskPath } from '../../lib/dev-session-path'
 import { parseSseEventData } from '../../lib/sse'
 import { withQueryParams } from '../../lib/url'
+import { useApiClient } from '../../providers/ApiClientProvider'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { DEEP_CRM_APP_PATH } from '../integrations/keys'
 import { useEventStream } from '../realtime/event-stream'
@@ -48,14 +49,28 @@ const parseAlertEventData = (frame: { data?: string }): Record<string, unknown> 
   return parsed.type === 'event' && isRecord(parsed.data) ? parsed.data : parsed
 }
 
-export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) => {
-  const limit = options?.limit ?? 50
-  const unreadOnly = options?.unreadOnly ?? false
-  return useApiQuery<AlertsListResponse>({
-    path: withQueryParams('/api/v1/messaging/alerts', { limit, unread: unreadOnly }),
-    queryKey: alertKeys.list(limit, unreadOnly),
-    refetchInterval: ATTENTION_REFRESH_MS,
+const alertList = (limit: number, unreadOnly: boolean) => ({
+  path: withQueryParams('/api/v1/messaging/alerts', { limit, unread: unreadOnly }),
+  queryKey: alertKeys.list(limit, unreadOnly),
+  refetchInterval: ATTENTION_REFRESH_MS,
+})
+
+export const useAlerts = (options?: { limit?: number; unreadOnly?: boolean }) =>
+  useApiQuery<AlertsListResponse>(alertList(options?.limit ?? 50, options?.unreadOnly ?? false))
+
+/** The summary owns the closed badge. Only the open menu needs a polling observer. */
+export const useBellAlerts = (limit: number, open: boolean) => {
+  const api = useApiClient()
+  const client = useQueryClient()
+  const { path, queryKey, refetchInterval } = alertList(limit, false)
+  const options = { queryKey, staleTime: ATTENTION_REFRESH_MS, gcTime: ATTENTION_REFRESH_MS }
+  const rows = useApiQuery<AlertsListResponse>({
+    ...options, path, refetchInterval, enabled: open, subscribed: open,
   })
+  const warm = () => {
+    if (!open) void client.prefetchQuery({ ...options, queryFn: () => api.get<AlertsListResponse>(path) })
+  }
+  return { rows, warm }
 }
 
 export const useMarkAlertsRead = () =>

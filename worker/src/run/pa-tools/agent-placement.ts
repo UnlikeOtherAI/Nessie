@@ -164,7 +164,7 @@ export const runAgentBindChannelTool = async (
   // its members' alone, so it stamps like any directory read.
   const placed = await context.prisma.channel.findUnique({
     where: { id: args.channelId },
-    select: { id: true, label: true, slug: true, type: true, visibility: true, ...channelReferenceProjectSelect },
+    select: { id: true, label: true, slug: true, visibility: true, ...channelReferenceProjectSelect },
   })
   if (placed) recordChannelDirectoryRead(context, [{ ...placed, id: args.channelId }])
 

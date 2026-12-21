@@ -17,23 +17,38 @@ export type HostSessionId = { executorId: string; sessionId: string }
 export const sessionNotFound = () => new ExecutorError(EXECUTOR_ERROR_CODES.NOT_FOUND, 'Session not found.')
 type Client = PrismaClient | Prisma.TransactionClient
 
-export const sessionSummary = (session: ExecutorHostSession) => ExecutorCodingSessionSummarySchema.omit({
+/** Session directories have no use for terminal frames, conversations or view authority. */
+export const sessionSummarySelect = {
+  ownerKey: true, sessionId: true, title: true, agent: true, root: true, status: true, reportedAt: true,
+  turn: true, totalCostUsd: true, lastTurnEndedAt: true, transcriptSummary: true,
+  pendingKind: true, pendingCount: true, pendingAnswerable: true, pendingSince: true,
+} satisfies Prisma.ExecutorHostSessionSelect
+
+type SummaryRow = Prisma.ExecutorHostSessionGetPayload<{ select: typeof sessionSummarySelect }>
+const summarySchema = ExecutorCodingSessionSummarySchema.omit({
   ownerKey: true,
-}).parse({
-  ...(session.ownerKey === EXISTING_CODING_SESSION_OWNER_KEY ? { origin: 'external' } : {}),
-  sessionId: session.sessionId, title: session.title, agent: session.agent, root: session.root,
-  status: session.status, updatedAt: session.reportedAt.toISOString(),
-  ...(session.turn === null ? {} : { turn: session.turn }),
-  ...(session.totalCostUsd === null ? {} : { totalCostUsd: session.totalCostUsd }),
-  ...(session.lastTurnEndedAt ? { lastTurnEndedAt: session.lastTurnEndedAt.toISOString() } : {}),
-  ...(sessionPending(session) ? { pending: sessionPending(session) } : {}),
-  ...ExecutorTranscriptSummarySchema.safeParse(session.transcriptSummary).data,
 })
+
+export const sessionSummary = (session: SummaryRow) => {
+  const pending = sessionPending(session)
+  return summarySchema.parse({
+    ...(session.ownerKey === EXISTING_CODING_SESSION_OWNER_KEY ? { origin: 'external' } : {}),
+    sessionId: session.sessionId, title: session.title, agent: session.agent, root: session.root,
+    status: session.status, updatedAt: session.reportedAt.toISOString(),
+    ...(session.turn === null ? {} : { turn: session.turn }),
+    ...(session.totalCostUsd === null ? {} : { totalCostUsd: session.totalCostUsd }),
+    ...(session.lastTurnEndedAt ? { lastTurnEndedAt: session.lastTurnEndedAt.toISOString() } : {}),
+    ...(pending ? { pending } : {}),
+    ...(session.transcriptSummary === null ? {}
+      : ExecutorTranscriptSummarySchema.safeParse(session.transcriptSummary).data),
+  })
+}
 
 /** The stored pending summary, or null when the session waits on nobody. */
 export const sessionPending = (
   session: Pick<ExecutorHostSession, 'pendingKind' | 'pendingCount' | 'pendingAnswerable' | 'pendingSince'>,
 ): ExecutorSessionPendingSummary | null => {
+  if (session.pendingKind === null) return null
   const parsed = ExecutorSessionPendingSummarySchema.safeParse({
     kind: session.pendingKind, count: session.pendingCount,
     answerable: session.pendingAnswerable, since: session.pendingSince?.toISOString(),
@@ -64,9 +79,10 @@ export const sessionGrantWhere = async (
   actor?: AuthorizedActionContext,
 ): Promise<Prisma.ExecutorHostSessionWhereInput> => {
   const userId = viewer.userId
-  const team = await executorInSelectedTeamWhere(prisma, viewer)
-  const organization = await prisma.organization.findUnique({ where: { id: viewer.organizationId },
-    select: { externalOrgId: true } })
+  const [team, organization] = await Promise.all([
+    executorInSelectedTeamWhere(prisma, viewer),
+    prisma.organization.findUnique({ where: { id: viewer.organizationId }, select: { externalOrgId: true } }),
+  ])
   if (!organization || (organization.externalOrgId !== null
     && (!organization.externalOrgId || organization.externalOrgId !== organization.externalOrgId.trim()))) {
     return { sessionId: { in: [] } }
@@ -80,11 +96,13 @@ export const sessionGrantWhere = async (
     user: { uoaSub: reference?.uoaSub ?? null },
   }
   const subject = actor?.actionContext.uoaIdentity?.subject ?? reference?.uoaSub ?? null
-  const shared = organization.externalOrgId
-    ? await boundSharedSessionGrant(prisma, viewer, subject) : { shares: { some: { userId } } }
-  const owner = organization.externalOrgId
-    ? await boundOwnerSessionGrant(prisma, viewer, subject, actor)
-    : { executor: { pairingOwnerUserId: userId, pairingOwner: { uoaSub: null } } }
+  const [shared, owner] = await Promise.all([
+    organization.externalOrgId
+      ? boundSharedSessionGrant(prisma, viewer, subject) : { shares: { some: { userId } } },
+    organization.externalOrgId
+      ? boundOwnerSessionGrant(prisma, viewer, subject, actor)
+      : { executor: { pairingOwnerUserId: userId, pairingOwner: { uoaSub: null } } },
+  ])
   return {
     // Original T3 mappings use the prospective/continuity catalog authority.
     // Pairing ownership and legacy native shares must never disclose them.

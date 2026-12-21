@@ -27,10 +27,11 @@ test('an inbox card mounts on approach or focus and keeps its draft when it leav
     IntersectionObserver: Observer })
   const pane = React.createRef<HTMLDivElement>()
   const Card = ({ id }: { id: string }) => {
-    const [ref, seen, reveal] = useSeenInViewport<HTMLElement>({
+    const [ref, seen, reveal, nearby] = useSeenInViewport<HTMLElement>({
       initiallySeen: id === 'first', root: pane, rootMargin: '300px 0px',
+      trackVisibility: id === 'preview',
     })
-    return <article id={id} ref={ref} onFocusCapture={reveal}>
+    return <article id={id} ref={ref} onFocusCapture={reveal} data-nearby={nearby}>
       <button>{id}</button>{seen ? <textarea /> : null}
     </article>
   }
@@ -53,6 +54,18 @@ test('an inbox card mounts on approach or focus and keeps its draft when it leav
     assert.equal(watching.size, 0)
     await React.act(async () => intersect(false))
     assert.equal(document.querySelector<HTMLTextAreaElement>('#near textarea')!.value, 'Plan for Friday')
+    await React.act(async () => root.render(<div id="pane" ref={pane}><Card key="preview" id="preview" /></div>))
+    const preview = document.getElementById('preview')!
+    const show = watching.get('preview')!
+    await React.act(async () => show(true))
+    assert.equal(preview.dataset.nearby, 'true')
+    const canvas = preview.querySelector('textarea')
+    assert.ok(canvas)
+    await React.act(async () => show(false))
+    assert.equal(preview.dataset.nearby, 'false')
+    assert.equal(preview.querySelector('textarea'), canvas, 'leaving the viewport pauses reads without remounting')
+    await React.act(async () => preview.querySelector('button')!.focus())
+    assert.equal(preview.dataset.nearby, 'true')
     Reflect.deleteProperty(globalThis, 'IntersectionObserver')
     await React.act(async () => root.render(<Card id="unsupported" />))
     assert.ok(document.querySelector('#unsupported textarea'))

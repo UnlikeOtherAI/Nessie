@@ -7,6 +7,7 @@ import { useProjectRecentPages } from '../../../facades/knowledge/recent-pages-h
 import { useCanModifyProject } from '../../../facades/projects/administration'
 import { useProjectMembers } from '../../../facades/projects/hooks'
 import { useTasks } from '../../../facades/tasks/hooks'
+import { useOverlayLayerCovered } from '../../../navigation/overlay-layer'
 import { DashboardPreviewTile } from './DashboardPreviewTile'
 import {
   RECENT_PAGE_LIMIT,
@@ -44,6 +45,7 @@ export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigati
   const { data: tasks = [] } = useTasks(projectId)
   const { data: pages = [] } = useProjectRecentPages(projectId, RECENT_PAGE_LIMIT)
   const { data: dashboards = [] } = useDashboards(projectId)
+  const covered = useOverlayLayerCovered()
   const canManageMembers = useCanModifyProject(projectId)
 
   const tiles = projectNavigationTiles({
@@ -59,14 +61,14 @@ export const ProjectNavigationTiles = ({ className, projectId }: ProjectNavigati
 
   return (
     <nav aria-label={t('navigation.sections')} className={['project-nav-grid', className ?? ''].join(' ')}>
-      {tiles.map((tile) => <Tile key={tile.key} tile={tile} />)}
+      {tiles.map((tile) => <Tile active={!covered} key={tile.key} tile={tile} />)}
     </nav>
   )
 }
 
-const Tile = ({ tile }: { tile: ProjectNavigationTile }) => {
+const Tile = ({ active, tile }: { active: boolean; tile: ProjectNavigationTile }) => {
   if (tile.dashboardId && tile.to) {
-    return <DashboardPreviewTile dashboardId={tile.dashboardId} title={tile.label} to={tile.to} />
+    return <DashboardPreviewTile active={active} dashboardId={tile.dashboardId} title={tile.label} to={tile.to} />
   }
 
   const Icon = tile.icon

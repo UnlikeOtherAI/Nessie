@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import { listExecutorHostSessions, ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
+import { isUuid } from '@nessie/team-admin'
 import { DevSessionStateSchema, type AuthorizedActionContext, type DevWorkSession } from '@nessie/schemas'
 
 type Report = Awaited<ReturnType<typeof listExecutorHostSessions>>['data'][number]
@@ -17,18 +18,26 @@ function nativeSession(report: Report): DevWorkSession {
     watchPath: `/dev/${report.executorId}/${encodeURIComponent(report.sessionId)}` }
 }
 
-export async function loadNativeDevSessions(prisma: PrismaClient, actor: AuthorizedActionContext) {
+export async function loadNativeDevSessions(
+  prisma: PrismaClient, actor: AuthorizedActionContext, ticketSessionIds?: string[],
+) {
   const readable = new Map<string, DevWorkSession>()
   const other: DevWorkSession[] = []
+  const sessionIds = ticketSessionIds && [...new Set(ticketSessionIds.filter(isUuid))]
+  if (sessionIds?.length === 0) return { readable, other }
   let cursor: string | undefined
   do {
-    const page = await listExecutorHostSessions(prisma, actor, undefined, { cursor, limit: 100 })
+    const page = await listExecutorHostSessions(prisma, actor, undefined, {
+      cursor, limit: 100, includeTotal: false, sessionIds,
+    })
     const ids = page.data.map(x => x.sessionId)
     const work = ids.length ? await prisma.agentTicketWork.findMany({
       where: { organizationId: actor.tenant.organizationId,
       sessionIds: { hasSome: ids } }, select: { sessionIds: true, executorId: true, sessionOrigins: true } }) : []
-    const attached = new Set(work.flatMap(w => w.sessionIds.map(id =>
-      (ticketWorkSessionOriginsOf(w.sessionOrigins)[id]?.executorId ?? w.executorId ?? '') + '/' + id)))
+    const attached = new Set(work.flatMap(w => {
+      const origins = ticketWorkSessionOriginsOf(w.sessionOrigins)
+      return w.sessionIds.map(id => (origins[id]?.executorId ?? w.executorId ?? '') + '/' + id)
+    }))
     for (const row of page.data) {
       const session = nativeSession(row)
       const key = row.executorId + '/' + row.sessionId

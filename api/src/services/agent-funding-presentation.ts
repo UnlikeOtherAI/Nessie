@@ -2,7 +2,9 @@ import { ExecutorInferenceSourceSchema, LOCAL_CLI_ENGINES, LocalCliEngineSchema,
   type AgentModelOption } from '@nessie/schemas'
 import type { PrismaClient } from '@prisma/client'
 import { listSubscriptionModelOptions } from '@nessie/team-admin'
-import { parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore } from '@nessie/model-subscriptions'
+import {
+  parseSubscriptionProviderColumn, findSubscriptionAdapter, type SubscriptionSecretStore,
+} from '@nessie/model-subscriptions'
 import type { RouteDeps } from '../routes/types.js'
 import { readCurrentUoaTeamDirectory } from './uoa-directory-refresh.js'
 
@@ -41,11 +43,6 @@ export const fundingDisplayNames = async (prisma: PrismaClient, actor: Authorize
   return { fundingOwnerName: supplier?.displayName ?? undefined, fundingTeamName: team?.name ?? undefined }
 }
 
-/**
- * The names are display-only attribution. A refused or unavailable UOA read
- * leaves them off; it must never hide the reader's own model choice, which is
- * the doorway a broken local or personal choice is repaired from.
- */
 /** Named as the local options name it (local-inference-model-options.ts), from the binding's snapshot. */
 const localProviderName = (snapshot: unknown): string => {
   const facts = snapshot && typeof snapshot === 'object'
@@ -55,24 +52,42 @@ const localProviderName = (snapshot: unknown): string => {
   return facts.identitySource === 'owner_configuration' ? 'OpenAI API' : 'Local Ollama'
 }
 
+/**
+ * The names are display-only attribution. A refused or unavailable UOA read
+ * leaves them off; it must never hide the reader's own model choice, which is
+ * the doorway a broken local or personal choice is repaired from.
+ */
 const optionalDisplayNames = (...args: Parameters<typeof fundingDisplayNames>) =>
   fundingDisplayNames(...args).catch(() => ({}))
 
-export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
-  input: { agentId: string; systemManaged: boolean; teamId: string | null;
-    subscriptionSecrets?: SubscriptionSecretStore | null },
-  deps: FundingDisplayDeps) => {
+type FundingInput = {
+  agentId: string
+  systemManaged: boolean
+  teamId: string | null
+  subscriptionSecrets?: SubscriptionSecretStore | null
+}
+
+const readFundingSelection = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  input: FundingInput, deps: FundingDisplayDeps) => {
   const userId = actor.actor.actorId
   const organizationId = actor.tenant.organizationId
-  const [grant, options, ownNames, sharedAgent] = await Promise.all([
+  // Only a displayed subscription needs attribution. The selected plan and the
+  // options often name the same person, within this one actor and team.
+  const names = new Map<string, ReturnType<typeof optionalDisplayNames>>()
+  const namesFor = (supplierUserId: string) => {
+    const pending = names.get(supplierUserId)
+    if (pending) return pending
+    const result = optionalDisplayNames(prisma, actor, { supplierUserId, teamId: input.teamId }, deps)
+    names.set(supplierUserId, result)
+    return result
+  }
+  const [grant, options] = await Promise.all([
     prisma.modelSubscriptionAgentGrant.findUnique({ where: { organizationId_agentId_scopeUserId: {
       organizationId, agentId: input.agentId, scopeUserId: input.systemManaged ? userId : '',
     } } }),
     listSubscriptionModelOptions(prisma, { organizationId, userId, subscriptionSecrets: input.subscriptionSecrets }),
-    optionalDisplayNames(prisma, actor, { supplierUserId: userId, teamId: input.teamId }, deps),
-    input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
-      select: { modelTier: true } }) : null,
   ])
+  const ownNames = options.length ? namesFor(userId) : {}
   // A built-in's private local choice is named by the binding it activated.
   const localBinding = grant?.localInferenceBindingId ? await prisma.agentLocalInferenceBinding.findFirst({
     where: { id: grant.localInferenceBindingId, organizationId, agentId: input.agentId, scopeUserId: userId },
@@ -100,10 +115,32 @@ export const readAgentModelFunding = async (prisma: PrismaClient, actor: Authori
     source: 'subscription', selectionDisabled: !options.some((option) =>
       option.modelSubscriptionId === subscriptionId && option.model === named.model),
     modelSubscriptionId: subscriptionId,
-    ...await optionalDisplayNames(prisma, actor, { supplierUserId: named.supplierUserId, teamId: input.teamId }, deps),
+    ...await namesFor(named.supplierUserId),
   } : null
+  const attribution = await ownNames
   return { current, currentLocalBindingId: localBinding?.id ?? null, currentTier,
-    sharedTier: sharedAgent?.modelTier ?? null, version: grant?.version ?? null,
+    version: grant?.version ?? null,
     canRevoke: grant?.supplierUserId === userId,
-    options: options.map((option): AgentModelOption => ({ ...option, ...ownNames })) }
+    options: options.map((option): AgentModelOption => ({ ...option, ...attribution })) }
+}
+
+export const readAgentModelFunding = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  input: FundingInput, deps: FundingDisplayDeps) => {
+  const [selection, sharedAgent] = await Promise.all([
+    readFundingSelection(prisma, actor, input, deps),
+    input.systemManaged ? prisma.agent.findUnique({ where: { id: input.agentId },
+      select: { modelTier: true } }) : null,
+  ])
+  return { ...selection, sharedTier: sharedAgent?.modelTier ?? null }
+}
+
+export const listAgentSubscriptionOptions = async (prisma: PrismaClient, actor: AuthorizedActionContext,
+  input: FundingInput, deps: FundingDisplayDeps): Promise<AgentModelOption[]> => {
+  const { current, options } = await readFundingSelection(prisma, actor, input, deps)
+  // Keep the disabled exact assignment when the viewer cannot select it.
+  if (current?.source === 'subscription' && !options.some((option) =>
+    option.modelSubscriptionId === current.modelSubscriptionId && option.model === current.model)) {
+    return [...options, current]
+  }
+  return options
 }

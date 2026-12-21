@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Faster unread counts for busy inboxes",
+  "changes": [
+    "The Alerts badge can count unread notices without loading every matching row. Board and Docs badges still track changes to individual assignments and publications.",
+    "Alerts checks billing access when the list or unread count could include a billing notice. Opening the organisation billing overview also takes fewer database requests."
+  ]
+}
