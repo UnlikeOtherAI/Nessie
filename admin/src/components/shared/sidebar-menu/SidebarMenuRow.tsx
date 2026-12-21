@@ -1,10 +1,11 @@
 import { MenuRowContent } from '../../../lib/interface/catalogue.generated'
 import { bindMenuEntry, type EntryContent, type MenuControl } from '../interface/menu-entry'
 import { ScreenSlots } from '../interface/ScreenSlots'
-import type { PointerEvent, ReactNode } from 'react'
+import type { FocusEvent, MouseEvent, PointerEvent, ReactNode, TouchEvent } from 'react'
 import { Link } from 'react-router-dom'
 
 import { prewarmRowHandlers } from '../../../navigation/prewarm'
+import { preloadRouteScreenCode } from '../../../navigation/screen-code'
 import { Icon, type IconName } from '../../primitives/icons'
 import { sidebarAriaCurrent } from '../row-a11y'
 import { rowHasDisclosure, rowHasStartDisclosure, type SidebarMenuListShape, useSidebarMenu } from './context'
@@ -177,7 +178,8 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     }}</ScreenSlots>
   )
 
-  const prewarmHandlers = row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm) : undefined
+  const prewarmHandlers = row.prewarm ? prewarmRowHandlers(prewarm, row.prewarm)
+    : row.to && !row.disabled ? prewarmRowHandlers(preloadRouteScreenCode, row.to) : undefined
   const gestures = contextAction.gestures ?? row.gestures
   const pressProps = {
     ...gestures,
@@ -188,7 +190,18 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
     'data-menu-part': 'link',
     'data-testid': row.testId,
     title: row.title,
-    ...prewarmHandlers,
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      gestures?.onFocus?.(event)
+      prewarmHandlers?.onFocus()
+    },
+    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
+      gestures?.onMouseEnter?.(event)
+      if (row.to && !row.disabled) preloadRouteScreenCode(row.to)
+    },
+    onTouchStart: (event: TouchEvent<HTMLElement>) => {
+      gestures?.onTouchStart?.(event)
+      prewarmHandlers?.onTouchStart()
+    },
     onPointerDown: (event: PointerEvent<HTMLElement>) => {
       gestures?.onPointerDown?.(event)
       prewarmHandlers?.onPointerDown?.()

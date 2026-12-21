@@ -11,6 +11,32 @@ const strings = z.record(z.string())
 const verification = { state: 'not-required', mode: 'manual', url: null, qrImage: null, expiresAt: null,
   provider: 'Twilio', detail: 'No separate hosted identity requirement is established by this supported regulation' }
 
+// A service can own several numbers on this page. Share its two provider reads
+// within this directory request only, and filter membership before projecting it.
+const directoryServices = (deps: SmsDomainDeps, organizationId: string, selected?: Set<string | null>) => {
+  const read = async (serviceSid: string) => {
+    const [service, members] = await Promise.all([
+      smsReadMessagingService(deps.provider, serviceSid),
+      smsListServiceNumbers(deps.provider, serviceSid),
+    ])
+    const visible = selected ?? new Set((await deps.prisma.smsNumber.findMany({
+      where: { organizationId, serviceSid }, select: { providerSid: true },
+    })).map(row => row.providerSid))
+    return {
+      serviceName: service.friendly_name,
+      serviceNumbers: members.filter(member => visible.has(member.sid)).map(member => member.phone_number),
+    }
+  }
+  const services = new Map<string, ReturnType<typeof read>>()
+  return (serviceSid: string) => {
+    const existing = services.get(serviceSid)
+    if (existing) return existing
+    const result = read(serviceSid)
+    services.set(serviceSid, result)
+    return result
+  }
+}
+
 /** The acquisition view keeps organization legal evidence and can limit allocated numbers to one team. */
 export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
   teams: { id: string; name: string }[], teamId?: string, acquisitionTeamId?: string) => {
@@ -22,25 +48,18 @@ export const readSmsDirectory = async (deps: SmsDomainDeps, actor: SmsActor,
     } } } : {}),
   }, include: { business: true, allocations: { where: { endedAt: null }, include: {
     voiceBinding: { include: { agent: { select: { id: true, name: true } } } },
-    endpoint: { include: { agentAccess: { include: { agent: true }, orderBy: { updatedAt: 'desc' }, take: 1 } } },
+    endpoint: { include: { agentAccess: { select: { mode: true, agent: { select: { id: true, name: true } } },
+      orderBy: { updatedAt: 'desc' }, take: 1 } } },
   } }, operations: { where: { kind: { in: ['acquire', 'release', 'routing'] } },
     orderBy: { createdAt: 'desc' }, take: 1 } } })
+  const readService = directoryServices(deps, actor.organizationId,
+    teamId || acquisitionTeamId ? new Set(numbers.map(number => number.providerSid)) : undefined)
   const projectedNumbers = await Promise.all(numbers.map(async (number) => {
     const allocation = number.allocations[0], agent = allocation?.endpoint.agentAccess[0]?.agent
     const voice = allocation?.voiceBinding
     const business = strings.parse(number.business.details)
-    let serviceName = '', serviceNumbers: string[] = []
-    if (number.serviceSid && number.accountSid === deps.provider.config.accountSid) {
-      const service = await smsReadMessagingService(deps.provider, number.serviceSid)
-      const members = await smsListServiceNumbers(deps.provider, number.serviceSid)
-      serviceName = service.friendly_name
-      // Cross-team membership details stay private in a selected-team projection.
-      const visible = teamId || acquisitionTeamId ? numbers : await deps.prisma.smsNumber.findMany({ where: {
-        organizationId: actor.organizationId, serviceSid: number.serviceSid,
-      } })
-      serviceNumbers = members.filter((member) => visible.some((entry) => entry.providerSid === member.sid))
-        .map((member) => member.phone_number)
-    }
+    const { serviceName, serviceNumbers } = number.serviceSid && number.accountSid === deps.provider.config.accountSid
+      ? await readService(number.serviceSid) : { serviceName: '', serviceNumbers: [] }
     const candidates = !teamId && number.serviceSid
       ? await deps.readDestinationCandidates?.({ numberId: number.id, serviceSid: number.serviceSid }) ?? [] : []
     return SmsNumberSchema.parse({

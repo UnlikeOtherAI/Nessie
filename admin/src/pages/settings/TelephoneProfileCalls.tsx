@@ -4,12 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { TelephoneCallHistory } from '../../components/features/voice/TelephoneCallHistory'
 import { telephoneCallStatusLabel } from '../../components/features/voice/telephone-call-status'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
-import { useTelephoneCalls } from '../../facades/voice/telephone-calls'
+import type { useTelephoneCalls } from '../../facades/voice/telephone-calls'
 
 /** A verified participant can reach their own call history without number-manager access. */
-export const TelephoneProfileCalls = () => {
+export const TelephoneProfileCalls = ({ calls }: { calls: ReturnType<typeof useTelephoneCalls> }) => {
   const { t, i18n } = useTranslation('sms')
-  const calls = useTelephoneCalls(true)
   const [historyCallId, setHistoryCallId] = useState<string | null>(null)
   const date = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en-GB', {
     dateStyle: 'medium', timeStyle: 'short',

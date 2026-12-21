@@ -78,6 +78,10 @@ export const ProjectView = () => {
   // connect request, it remains addressable until the reader closes it.
   const requestedTaskId = new URLSearchParams(location.search).get('task')
   const taskQuery = usePresentedTask(requestedTaskId ?? undefined)
+  // Start the dialog module alongside the entitled read, including a direct link.
+  useEffect(() => {
+    if (requestedTaskId) TaskDialog.preload()
+  }, [requestedTaskId])
   // Only a successful response for this exact URL may drive navigation. The
   // cache can retain data while a refetch is rejected, but access never does.
   const requestedTask = !taskQuery.isError && requestedTaskId === taskQuery.data?.id
@@ -474,6 +478,7 @@ export const ProjectView = () => {
             projectId={projectId}
             readOnly={taskIsInProject && requestedTask?.viewerCanEdit === false}
             task={taskIsInProject ? requestedTask : null}
+            detailQuery={taskIsInProject ? taskQuery : undefined}
             taskColumnId={taskIsInProject ? taskColumnId : undefined}
           />
         </Suspense>

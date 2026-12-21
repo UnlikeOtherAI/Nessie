@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { ApiClientProvider, createApiClient } from '@nessie/client-core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -8,11 +10,11 @@ import { MemoryRouter } from 'react-router-dom'
 
 import { WorkflowDesignerHeader } from '../src/components/features/workflow-designer/WorkflowDesignerHeader.js'
 import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail.js'
+import { extractWorkflowSaveError } from '../src/facades/workflows/save-error.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
 import { WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
 import {
   buildValidatedWorkflowPayload,
-  extractWorkflowSaveError,
   validateWorkflowCanvasNodes,
 } from '../src/lib/workflow-designer/validate-nodes.js'
 import type { WorkflowCanvasNode } from '../src/lib/workflow-designer/types.js'
@@ -177,28 +179,27 @@ test('WorkflowTemplateDetail does not duplicate the column workflow title and st
   await i18n.changeLanguage('en-US')
   await i18n.loadNamespaces(['workflows', 'common'])
 
+  const detail = createElement(WorkflowTemplateDetail, {
+    canEdit: true,
+    installations: [],
+    isInstalling: false,
+    onEdit: () => undefined,
+    onInstall: () => undefined,
+    onSelectInstallation: () => undefined,
+    template: {
+      createdAt: '2026-12-20T10:00:00.000Z',
+      graph: { steps: [{ id: 's1', title: 'Fetch', type: 'tool' }] },
+      id: 'wf-1',
+      name: 'Daily Digest',
+      organizationId: 'org-1',
+      updatedAt: '2026-12-20T10:00:00.000Z',
+      version: 1,
+    },
+  })
   const html = renderToStaticMarkup(
-    createElement(
-      I18nextProvider,
-      { i18n },
-      createElement(WorkflowTemplateDetail, {
-        canEdit: true,
-        installations: [],
-        isInstalling: false,
-        onEdit: () => undefined,
-        onInstall: () => undefined,
-        onSelectInstallation: () => undefined,
-        template: {
-          createdAt: '2026-12-20T10:00:00.000Z',
-          graph: { steps: [{ id: 's1', title: 'Fetch', type: 'tool' }] },
-          id: 'wf-1',
-          name: 'Daily Digest',
-          organizationId: 'org-1',
-          updatedAt: '2026-12-20T10:00:00.000Z',
-          version: 1,
-        },
-      }),
-    ),
+    createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(ApiClientProvider, { client: createApiClient({ baseUrl: '' }) },
+        createElement(I18nextProvider, { i18n }, detail))),
   )
 
   assert.doesNotMatch(html, /<h2[^>]*>[\s\S]*Daily Digest/)

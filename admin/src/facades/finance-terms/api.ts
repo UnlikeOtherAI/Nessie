@@ -7,11 +7,13 @@ import {
   resolveFinanceTermsLanguage,
   type AcceptFinanceTermsRequest,
   type AcceptFinanceTermsResponse,
-  type FinanceTermsLanguage,
   type FinanceTermsStatus,
 } from '@nessie/schemas/finance-terms'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useOptionalAuthSession } from '../../providers/AuthSessionProvider'
+import { financeTermsKeys, financeTermsStatusKey } from './keys'
+
+export { financeTermsStatusKey } from './keys'
 
 export type {
   AcceptFinanceTermsRequest,
@@ -24,12 +26,6 @@ export type {
 } from '@nessie/schemas/finance-terms'
 
 const TERMS_BASE = '/api/v1/finance/terms'
-
-export const financeTermsStatusKey = (
-  userId: string | undefined,
-  organizationId: string | undefined,
-  language: FinanceTermsLanguage = 'en',
-) => ['finance', 'terms', 'status', userId ?? 'anonymous', organizationId ?? 'none', language] as const
 
 export type CollectedAcceptanceContext = {
   clientTimezone: string
@@ -106,6 +102,6 @@ export function useMarkFinanceTermsAccepted(uiLocale?: string) {
         }
         : undefined
     ))
-    void queryClient.invalidateQueries({ queryKey: ['finance', 'terms', 'status'] })
+    void queryClient.invalidateQueries({ queryKey: financeTermsKeys.status })
   }
 }

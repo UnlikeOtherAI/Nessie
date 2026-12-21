@@ -1,5 +1,5 @@
 import { routeParams } from '../lib/request-input.js'
-import { guestRosterSubjects, teamRosterDeps } from '@nessie/team-admin'
+import { guestRosterSubjects, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor } from '@nessie/schemas'
@@ -348,7 +348,7 @@ export const registerUserRoutes = (
           const onlySubjects = await guestRosterSubjects(prisma, { teamId: selectedTeamId, subject: identity.subject })
           image = onlySubjects && !onlySubjects.includes(person.uoaSub) ? null
             : await fetchUoaTeamPersonAvatar({ ...target, subject: person.uoaSub },
-              await teamRosterDeps(target, identity, onlySubjects, { assuranceResolver: deps.uoaAssuranceResolver }))
+              await withUoaRosterSubjectAssertion(target, identity, { assuranceResolver: deps.uoaAssuranceResolver }))
         }
       } else {
         const uoaSub = await resolveUoaAvatarSubject(prisma, {

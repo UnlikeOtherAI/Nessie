@@ -12,17 +12,12 @@ import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createApiResponse, sendApiError } from '../lib/api.js'
 import { createFinanceNativeRouteBoundary, parseFinanceNativeTransport as parse } from './finance-native-boundary.js'
 import {
-  isFinanceNativePermissionRefusal,
-  prepareFinanceNativeAccess,
-  type FinanceNativeRequirement,
-  type PreparedFinanceNativeAccess,
-} from '../services/finance-native-access.js'
-import {
   createFinanceEntity,
   getFinanceEntity,
   listFinanceEntities,
   updateFinanceEntity,
 } from '../services/finance-entities/service.js'
+import { protectFinanceEntityRead } from '../services/finance-entities/access.js'
 import { FinanceEntityError } from '../services/finance-entities/scope.js'
 import {
   createDefaultCountryFinanceRegistry,
@@ -38,14 +33,6 @@ const entitiesPath = '/api/v1/finance/entities'
 const idParams = z.object({ id: z.string().uuid() }).strict()
 const listQuery = z.object({ includeArchived: z.enum(['true', 'false']).optional() }).strict()
 const viewAccess = [{ resourceType: 'finance_cash', action: 'view' }] as const
-const entityViewCandidates: readonly FinanceNativeRequirement[] = [
-  { resourceType: 'finance_cash', action: 'view' },
-  { resourceType: 'finance_draft', action: 'view' },
-  { resourceType: 'finance_invoice', action: 'view' },
-  { resourceType: 'finance_credit', action: 'view' },
-  { resourceType: 'finance_issuer', action: 'view' },
-  { resourceType: 'finance_settlement', action: 'view' },
-]
 const writeAccess = [
   { resourceType: 'finance_cash', action: 'view' },
   { resourceType: 'finance_cash', action: 'create' },
@@ -80,32 +67,8 @@ export function registerFinanceEntityRoutes(
       return work(actor, protect)
     })
 
-  const protectEntityRead = async <T>(actor: AuthorizedActionContext, action: () => Promise<T>): Promise<T> => {
-    let granted: PreparedFinanceNativeAccess | null = null
-    let lastPermissionRefusal: unknown = null
-    for (const requirement of entityViewCandidates) {
-      try {
-        granted = await prepareFinanceNativeAccess(deps.prisma, actor, requirement)
-        break
-      } catch (error) {
-        if (isFinanceNativePermissionRefusal(error)) {
-          lastPermissionRefusal = error
-          continue
-        }
-        throw error
-      }
-    }
-    if (!granted) throw lastPermissionRefusal
-    await granted.recheckDelivery(deps.prisma)
-    try {
-      const result = await action()
-      await granted.recheckDelivery(deps.prisma)
-      return result
-    } catch (error) {
-      await granted.recheckDelivery(deps.prisma)
-      throw error
-    }
-  }
+  const protectEntityRead = <T>(actor: AuthorizedActionContext, action: () => Promise<T>): Promise<T> =>
+    protectFinanceEntityRead(deps.prisma, actor, action)
 
   app.get(entitiesPath, (request, reply) => run(request, reply, false, async (actor) => {
     const query = parse(listQuery, request.query, reply)

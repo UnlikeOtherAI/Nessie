@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import { listActiveTeamPeople } from '../src/guest-roster.js'
 import { createLivePersonDisplayResolver, type LivePersonDisplayResolver } from '../src/live-person-display.js'
 import type { UoaRosterDeps } from '../src/uoa-org-roster.js'
 
@@ -18,9 +19,8 @@ const boundStore = (rows = references): DisplayPrisma => ({
   } },
   team: { findFirst: async (query: unknown) => {
     assert.deepEqual(query, { where: { id: 'team-local', externalOrgId: 'org-upstream',
-      project: { organizationId: 'org-local' }, externalTeamId: { not: null } }, select: { externalTeamId: true,
-      guestSetups: { where: { user: { uoaSub: 'viewer' } }, select: { userId: true } } } })
-    return { externalTeamId: 'team-upstream', guestSetups: [] }
+      project: { organizationId: 'org-local' }, externalTeamId: { not: null } }, select: { externalTeamId: true } })
+    return { externalTeamId: 'team-upstream' }
   } },
   user: { findMany: async (query: unknown) => {
     assert.deepEqual(query, { where: { id: { in: rows.map(row => row.id).sort() } },
@@ -48,16 +48,19 @@ const withSettings = async (run: () => Promise<void>) => {
   }
 }
 
-const transport = (respond: (subjects: string[]) => Response): UoaRosterDeps => ({
+// Every read here is made as the signed-in person: UnlikeOtherAI answers Nessie alone only in
+// organisations Nessie created.
+const transport = (respond: (subjects: string[]) => Response, status = 'all'): UoaRosterDeps => ({
   assuranceResolver: async scope => {
     assert.equal(scope.subject, identity.subject)
     assert.equal(scope.assuranceCredentialId, identity.assuranceCredentialId)
     return 'fixture-confidential-assurance'
   },
   resolveHost: async () => ['93.184.216.34'],
-  fetchImpl: async url => {
+  fetchImpl: async (url, init) => {
     assert.equal(url.pathname, '/org/organisations/org-upstream/teams/team-upstream/members')
-    assert.equal(url.searchParams.get('status'), 'all')
+    assert.equal(url.searchParams.get('status'), status)
+    assert.ok(new Headers(init?.headers as Record<string, string>).get('x-uoa-subject-assertion'))
     const subjects = (url.searchParams.get('subject_ids') ?? '').split(',')
     assert.ok(subjects.length <= 100)
     return respond(subjects)
@@ -106,6 +109,23 @@ test('exact-team display reads batch only requested subjects and reject upstream
     assert.equal(calls, 3)
     const invalid = createLivePersonDisplayResolver(transport(() => Response.json({ data: [{ subject: 'outsider' }] })))
     await assert.rejects(invalid.resolve(boundStore(), input), /invalid subject/)
+  })
+})
+
+test('a guest reads the team roster as themselves, naming the people they work with', async () => {
+  await withSettings(async () => {
+    const prisma = { user: {
+      findFirst: async () => ({ id: 'guest' }),
+      findMany: async () => [{ id: 'one', uoaSub: 'subject-one' }, { id: 'guest', uoaSub: 'viewer' }],
+    } } as unknown as Parameters<typeof listActiveTeamPeople>[0]
+    const asked: string[][] = []
+    const people = await listActiveTeamPeople(prisma, { teamId: 'team-local', identity,
+      team: { externalOrgId: 'org-upstream', externalTeamId: 'team-upstream' } }, transport(subjects => {
+      asked.push(subjects)
+      return response('Someone in the project')
+    }, 'ACTIVE'))
+    assert.deepEqual(asked, [['subject-one', 'viewer']])
+    assert.deepEqual(people.map(person => person.displayName), ['Someone in the project'])
   })
 })
 

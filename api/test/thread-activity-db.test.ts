@@ -6,7 +6,9 @@ import { PrismaClient } from '@prisma/client'
 import { encodeKeysetCursor } from '@nessie/schemas'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 
-import { listThreadActivity, markThreadActivityRead, ThreadActivityReadChangedError } from '../src/services/thread-activity.js'
+import {
+  countUnreadThreadActivity, listThreadActivity, markThreadActivityRead, ThreadActivityReadChangedError,
+} from '../src/services/thread-activity.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -102,7 +104,9 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     await post(general.thread.id, { minute: 54, rootMessageId: deletedRoot.id })
     await prisma.message.update({ where: { id: deletedRoot.id }, data: { deletedAt: at(55) } })
     const followed = [a.id, b.id, c.id, ...plain, foreign.id, hidden.id, ownOnly.id, withheldRoot.id, deletedRoot.id]
-    await prisma.messageThreadFollow.createMany({ data: followed.map(rootMessageId => ({ rootMessageId, userId: viewer })) })
+    await prisma.messageThreadFollow.createMany({
+      data: followed.map(rootMessageId => ({ rootMessageId, userId: viewer })),
+    })
 
     const personDisplays = { resolve: async () => [] } as unknown as LivePersonDisplayResolver
     const list = (input: { cursor?: string; limit?: number; unreadOnly?: boolean } = {}) => listThreadActivity(prisma, {
@@ -151,6 +155,19 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     assert.deepEqual(beyond.data.items, [])
     assert.equal(beyond.data.unreadTotal, 7, 'a page past the end still reports the total')
     const scope = { organizationId, teamId: team.id, userId: viewer }
+    let badgeRechecks = 0
+    const badge = prisma.$extends({ query: { message: { async findMany({ args, query }) {
+      assert.equal(args.select?.content, undefined, 'the badge never fetches message bodies')
+      assert.equal(args.select?.user, undefined, 'the badge never fetches authors')
+      if (args.where?.id) {
+        assert.ok(args.where.thread, 'the badge repeats the room access check')
+        assert.ok(args.select?.basisScopes && args.select.disclosureSources)
+        badgeRechecks++
+      }
+      return query(args)
+    } } } }) as unknown as PrismaClient
+    assert.equal(await countUnreadThreadActivity(badge, scope), unread.data.unreadTotal)
+    assert.equal(badgeRechecks, 1)
     const memberId = (await prisma.channelMember.findUniqueOrThrow({
       where: { channelId_userId: { channelId: general.channel.id, userId: viewer } },
     })).id
@@ -162,13 +179,16 @@ dbTest('thread activity lists entitled followed conversations, pages them in SQL
     assert.deepEqual(caughtUp.data.items, [])
     assert.equal(caughtUp.data.unreadTotal, 0, 'an empty unread page still reports the total')
 
+    assert.equal(await countUnreadThreadActivity(badge, scope), 0)
     await post(general.thread.id, { minute: 60, rootMessageId: a.id })
     assert.equal((await list({ unreadOnly: true })).data.unreadTotal, 1)
+    assert.equal(await countUnreadThreadActivity(badge, scope), 1)
     const member = { channelId: general.channel.id, userId: viewer }
     await prisma.channelMember.delete({ where: { channelId_userId: member } })
     const afterLeaving = await list({ unreadOnly: true })
     assert.equal(afterLeaving.data.unreadTotal, 0)
     assert.deepEqual(afterLeaving.data.items, [])
+    assert.equal(await countUnreadThreadActivity(badge, scope), 0)
     await prisma.channelMember.create({ data: member })
     assert.equal((await list({ unreadOnly: true })).data.unreadTotal, 0)
 
@@ -253,6 +273,25 @@ for (const change of ['arrival', 'new-basis', 'changed-basis', 'hidden-count', '
         assert.equal(JSON.stringify(page).includes('canary-2'), false, 'private reply content never leaves the read')
       }
       assert.equal(preflight, true)
+      if (change === 'hydration' || change === 'continuous') {
+        // The badge only selects unread rows. Give it two unread replies so
+        // losing both during the two admissions must fail closed.
+        await prisma.messageConversationReadState.deleteMany({ where: { rootMessageId: root.id, userId: viewer } })
+        await prisma.messageBasisScope.deleteMany({ where: { messageId: { in: [newer!.id, older.id] } } })
+        let checks = 0
+        const badgeRace = prisma.$extends({ query: { message: { async findMany({ args, query }) {
+          if (args.where?.id) {
+            if (checks === 0) await hide(newer!.id)
+            else if (change === 'continuous') await hide(older.id)
+            checks++
+          }
+          return query(args)
+        } } } }) as unknown as PrismaClient
+        const count = () => countUnreadThreadActivity(badgeRace, { organizationId, teamId: team.id, userId: viewer })
+        if (change === 'continuous') await assert.rejects(count, ThreadActivityReadChangedError)
+        else assert.equal(await count(), 1)
+        assert.equal(checks, 2)
+      }
     } finally {
       await prisma.organization.delete({ where: { id: organizationId } }).catch(() => undefined)
       await prisma.user.deleteMany({ where: { id: { in: [viewer, other] } } })

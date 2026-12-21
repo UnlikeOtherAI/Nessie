@@ -317,6 +317,13 @@ an epic's tickets. Readability is always the caller's callback — the API's
 
 ## The ticket dialog
 
+Opening a ticket from a project or conversation refreshes its entitled detail.
+The dialog takes the hierarchy, source conversation and epic chip from that
+same response. Its code can load in parallel. A new selection absent from the
+response and picker, such as a prefilled epic on a new ticket, still gets its
+own read. Reopening the ticket checks access again, including on a board that
+stayed mounted. A failed check closes access to the ticket and its source.
+
 - **Epic field** (`TaskEpicField`): the home board's epics through the one
   search, open ones first; a failed, cancelled or archived one shown but not
   offered (H5); and *No epic*. The current epic is a chip with its mark and

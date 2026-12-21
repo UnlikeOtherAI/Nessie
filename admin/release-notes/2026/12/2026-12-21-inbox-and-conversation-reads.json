@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Faster inbox, batch job setup and phone number lists",
+  "changes": [
+    "The Channels inbox checks unread counts and finds the latest unread message together. The Threads badge can update without downloading reply text or author names.",
+    "Conversation lists load ticket and document links with the conversation, saving a second lookup.",
+    "When you set up a batch job, Nessie checks your computers and online models at the same time.",
+    "Phone numbers that share a messaging service now load its details once. We also fixed sign-in checks that could prevent phone owners and Check access from loading."
+  ]
+}

@@ -3,7 +3,7 @@ import type { EpicProgress, EpicSummary } from '@nessie/schemas'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
 import { resolveHomeBoardId } from '../../../../facades/boards/resolve-home-board'
 import { useBoardTaskTypes } from '../../../../facades/task-types/hooks'
-import { type TaskRecord, usePresentedTask } from '../../../../facades/tasks/hooks'
+import type { PresentedTask } from '../../../../facades/tasks/hooks'
 
 export type TaskDialogHierarchy = {
   /** The ticket's home board, whose types and epics the dialog offers; null until known. */
@@ -32,7 +32,7 @@ export const useTaskDialogHierarchy = (input: {
   homeBoardId: string | null
   /** The Create menu's ticket, before a board is chosen: no board yet, not the default. */
   waitingForBoard: boolean
-  task: TaskRecord | null | undefined
+  task: PresentedTask | undefined
   typeId: string | null
 }): TaskDialogHierarchy => {
   const active = input.enabled ?? true
@@ -41,8 +41,7 @@ export const useTaskDialogHierarchy = (input: {
     ? resolveHomeBoardId(boardsQuery.data, input.homeBoardId)
     : null
   const typesQuery = useBoardTaskTypes(active ? input.projectId : null, boardId)
-  const detail = usePresentedTask(active ? input.task?.id : undefined)
-  const record = detail.data?.id === input.task?.id ? detail.data : null
+  const record = active ? input.task : null
   return {
     boardId,
     draftIsEpic: (typesQuery.data ?? []).find((type) => type.id === input.typeId)?.role === 'epic',

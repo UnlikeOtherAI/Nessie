@@ -18,7 +18,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react'
-import { useAgentRealtime } from '../facades/agents/realtime'
+import { useDashboardSubscription } from '../facades/dashboards/subscription'
 import type { RealtimeConnectionState } from '../facades/agents/realtime-snapshot'
 
 type DashboardRealtimeApi = {
@@ -48,10 +48,10 @@ export const DashboardRealtimeProvider = ({ children }: PropsWithChildren) => {
       }
     }
   }, [])
-  const realtime = useAgentRealtime({ dashboardIds })
+  const connectionState = useDashboardSubscription(dashboardIds)
   const value = useMemo<DashboardRealtimeApi>(
-    () => ({ connectionState: realtime.connectionState, register }),
-    [realtime.connectionState, register],
+    () => ({ connectionState, register }),
+    [connectionState, register],
   )
 
   return (

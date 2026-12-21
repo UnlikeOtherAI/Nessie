@@ -2,8 +2,8 @@ import type { PrismaClient } from '@prisma/client'
 import { invalidateUoaLiveCaches } from '@nessie/runtime'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { UserRecord } from '../contracts/users-presence.js'
-import { asTeamPerson, guestRosterSubjects, listTeamMembers, teamRosterDeps, UoaRosterIdentityError,
-  UoaRosterUnavailableError, type UoaRosterDeps } from '@nessie/team-admin'
+import { asTeamPerson, guestRosterSubjects, listTeamMembers, UoaRosterIdentityError, UoaRosterUnavailableError,
+  withUoaRosterSubjectAssertion, type UoaRosterDeps } from '@nessie/team-admin'
 import { listUoaUsersForTeam } from './users.js'
 
 /** Resolve one changed subject under its reader's original, exact selected-team proof. */
@@ -26,7 +26,7 @@ export const readUoaDirectoryPerson = async (
   if (onlySubjects && !onlySubjects.includes(input.subject)) return null
   const page = await listTeamMembers(target,
     { subjectIds: [input.subject], status: 'ACTIVE', limit: 100, includeGuests: true },
-    await teamRosterDeps(target, input.identity, onlySubjects, deps))
+    await withUoaRosterSubjectAssertion(target, input.identity, deps))
   if (page.meta.hasMore || page.items.some((person) => person.uoaSub !== input.subject) || page.items.length > 1) {
     throw new UoaRosterUnavailableError('UnlikeOtherAI returned an invalid exact-person response.')
   }

@@ -81,7 +81,11 @@ tools do not expand paired external MCP credentials' existing scopes; paired
 MCP execution needs a separately defined scope.
 The native tool contracts are in [task-set agent tools](task-set-agent-tools.md).
 
-The processor picker reuses available models and approved local bindings.
+After checking the responsible person's access, the processor picker loads
+organisation models, personal plans and local bindings concurrently. The local
+list joins active bindings to the person's live agents that still select them
+and to unrevoked hosts in their custody in the same organisation. Paused and
+offline hosts stay visible with the reason they cannot run work.
 Selection pins the local binding revision/model digest or subscription epoch.
 Only an explicit processor edit repins it. Each dispatch revalidates authority,
 source access, destination/custodian and dependencies. A machine processing a

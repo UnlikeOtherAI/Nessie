@@ -38,7 +38,13 @@ test('the ordinary agent list keeps the shared non-system visibility fragment in
   })
 })
 
-test('scope=all adds the whole system tier without widening the ordinary tier', async () => {
+// Nessie Support is reachable only from a support conversation.
+const visibleSystemTier = {
+  organizationId, systemManaged: true,
+  OR: [{ systemSlug: null }, { systemSlug: { not: 'nessie-support' } }],
+}
+
+test('scope=all adds system agents except Nessie Support without widening the ordinary tier', async () => {
   // Deliberately NOT channel-gated: a global agent is app-provided, holds no
   // tenant secrets, and its per-user home DM does not exist until that person's
   // next login — so gating the tier on a binding made the Agent Designer
@@ -51,7 +57,7 @@ test('scope=all adds the whole system tier without widening the ordinary tier', 
     siteAgentInstallation: { isNot: { conversationEnabled: false } },
     OR: [
       buildVisibleAgentWhere({ organizationId, teamId, userId }),
-      { organizationId, systemManaged: true },
+      visibleSystemTier,
     ],
   })
 })
@@ -64,6 +70,6 @@ test('an owner’s widening arms never reach past a deletion', async () => {
   assert.equal(where.deletedAt, null)
   assert.deepEqual(where.OR.slice(1), [
     { systemManaged: false, AND: [agentInTeamWhere(teamId, userId)] },
-    { organizationId, systemManaged: true },
+    visibleSystemTier,
   ])
 })

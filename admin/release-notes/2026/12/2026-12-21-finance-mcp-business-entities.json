@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Connected programs can work with every business entity in Finance",
+  "changes": [
+    "A connected program now sees the team's business entities in the Finance overview and can list, read, save and delete invoice drafts in any of them, not only the default company. Links it sends open the same company."
+  ]
+}

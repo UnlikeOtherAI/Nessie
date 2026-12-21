@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 
 /**
  * Whether an element has come into view yet. Once it has, the answer stays
@@ -10,19 +10,24 @@ import { useEffect, useRef, useState } from 'react'
  * the browser has no `IntersectionObserver` (a test DOM) everything counts as
  * seen, so nothing waits for an observer that will never call.
  */
-export const useSeenInViewport = <T extends Element>() => {
+export const useSeenInViewport = <T extends Element>({
+  initiallySeen = false,
+  root,
+  rootMargin,
+}: { initiallySeen?: boolean; root?: RefObject<Element | null>; rootMargin?: string } = {}) => {
   const ref = useRef<T | null>(null)
-  const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined')
+  const [seen, setSeen] = useState(() => initiallySeen || typeof IntersectionObserver === 'undefined')
 
   useEffect(() => {
     const node = ref.current
     if (seen || !node) return undefined
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) setSeen(true)
-    })
+    }, { root: root?.current, rootMargin })
     observer.observe(node)
     return () => observer.disconnect()
-  }, [seen])
+  }, [root, rootMargin, seen])
 
-  return [ref, seen] as const
+  // Keyboard focus can arrive before the observer reports the scroll.
+  return [ref, seen, () => setSeen(true)] as const
 }

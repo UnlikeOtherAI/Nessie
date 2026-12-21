@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { ActivityBody, ActivityList } from '../lib/interface/catalogue.generated'
 import { ScreenSlots } from '../components/shared/interface/ScreenSlots'
@@ -38,6 +38,7 @@ export const ThreadsPage = () => {
   const { toggleUnreadOnly, unreadOnly } = useThreadInboxUnreadOnly()
   const list = useThreadActivityPage(unreadOnly)
   const activity = list.query
+  const listViewport = useRef<HTMLDivElement>(null)
   const { data: agents = [] } = useAgents()
   const { data: channels = [] } = useChannels()
   const { data: users = [] } = useUsers()
@@ -70,7 +71,7 @@ export const ThreadsPage = () => {
         <ScreenSlots layout={ActivityList}>{{
           filter: <ScreenHeader actions={headerActions} title={t('threads.title')} />,
           list: (
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="min-h-0 flex-1 overflow-y-auto p-4" ref={listViewport}>
               <ScreenSlots layout={ActivityBody}>{{
                 status: <>
                   {activity.isLoading ? <Skeleton className="py-8" label={t('threads.loading')} variant="feed" /> : null}
@@ -83,13 +84,15 @@ export const ThreadsPage = () => {
                 </>,
                 items: (
                   <div className="grid gap-5">
-                    {me ? items.map((item) => (
+                    {me ? items.map((item, index) => (
                       <ThreadInboxCard
                         activity={item}
                         agents={agents}
                         channels={channels}
                         currentUser={{...me.user,displayName:userDisplayLabel(me.user.displayName)}}
+                        first={index === 0}
                         key={item.rootMessageId}
+                        listViewport={listViewport}
                         token={token}
                         users={users}
                         // A conversation opens as itself; a reply in a room's General

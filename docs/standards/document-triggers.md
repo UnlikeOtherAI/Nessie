@@ -272,7 +272,7 @@ delivery's transaction:
    The agent's conversation list folds these threads under **Documents**, as
    it folds work threads under Tickets: the conversation record carries
    `document: { pageId }` from the thread's metadata
-   (`documentReviewThreadRefOf`, `agent-conversation-tickets.ts`).
+   (`documentReviewThreadRefOf`, `agent-conversation-projection.ts`).
    A ticket's document lands here when that ticket's work is not live for the
    agent, does not follow documents, or was steered by nobody who may, and
    the kickoff names the ticket and says which. A ticket work wake the seam

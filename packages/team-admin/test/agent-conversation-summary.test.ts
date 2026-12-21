@@ -10,6 +10,8 @@ const at = new Date('2026-10-15T12:00:00Z')
 const rows = [6, 7, 8, 9].map((n) => ({
   id: id(n), agentId: input.agentId, title: `Conversation ${n}`, startedByUserId: input.userId,
   createdAt: at, updatedAt: at,
+  metadata: n === 8 ? { taskId: id(20), triggerId: id(21), internal: 'private raw field' }
+    : n === 7 ? { pageId: id(22), triggerId: id(23) } : null,
   channel: { id: input.channelId, label: 'CTO', type: 'dm', systemChannelType: null,
     team: { project: { channelRoot: true, name: 'Channels' } }, agentBindings: [] },
 }))
@@ -27,10 +29,10 @@ const fixture = (visible = true) => {
       args.where.systemManaged ? null : ({ id: input.agentId }),
       count: async () => visible ? 1 : 0 },
     thread: { findMany: async (args: { select: { metadata?: boolean }; where: { id?: { in: string[] } } }) => {
-      if (args.select.metadata) return [
-        { id: id(8), metadata: { taskId: id(20), triggerId: id(21) } },
-        { id: id(7), metadata: { pageId: id(22), triggerId: id(23) } },
-      ]
+      if (args.where.id?.in) {
+        assert.ok('channel' in args.select, 'page hydration must not re-read thread identity or metadata alone')
+        assert.equal(args.select.metadata, true)
+      } else assert.equal(args.select.metadata, undefined, 'candidate selection carries keys alone')
       selections.push(args.where)
       // Each participation arm, then the page's own rows by id.
       const ids = args.where.id?.in
@@ -81,6 +83,8 @@ test('summary shares full reader ordering, cursor, unread and grouping without r
     assert.equal(summary.data[0]?.unreadCount, 3)
     assert.deepEqual(summary.data[0]?.ticket, { taskId: id(20) })
     assert.deepEqual(summary.data[1]?.document, { pageId: id(22) })
+    assert.equal(JSON.stringify(summary).includes('private raw field'), false)
+    assert.equal(JSON.stringify(full).includes('private raw field'), false)
     assert.equal(full.data[0]?.lastMessagePreview, 'Sensitive preview')
     assert.equal(summaryFixture.sql.length, 2, 'only activity and unread aggregates, beside the spoken probe')
     assert.equal(fullFixture.sql.length, 5, 'full browser still enriches previews, active runs and outcomes')

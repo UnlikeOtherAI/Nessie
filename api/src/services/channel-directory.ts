@@ -19,15 +19,14 @@ import {
   asTeamPerson,
   channelTeamInclude,
   ensureDefaultThread,
-  guestRosterSubjects,
   listTeamMembers,
   loadLastMessageAtByThread,
   loadUnreadCountsByThread,
   TeamMembershipSnapshotError,
-  teamRosterDeps,
   isGroupDm,
   mapChannelRecord,
   UoaRosterIdentityError,
+  withUoaRosterSubjectAssertion,
   type LivePersonDisplayResolver,
   type UoaRosterDeps,
 } from '@nessie/team-admin'
@@ -127,9 +126,7 @@ const activeBoundRosterIds = async (
   const bySubject = new Map(users.map(user => [user.uoaSub!, user.id]))
   const subjects = [...bySubject.keys()].sort()
   const target = { externalOrgId, externalTeamId: team.externalTeamId }
-  const onlySubjects = await guestRosterSubjects(prisma,
-    { teamId: viewer.teamId, subject: actor.actionContext.uoaIdentity.subject })
-  const deps = await teamRosterDeps(target, actor.actionContext.uoaIdentity, onlySubjects,
+  const deps = await withUoaRosterSubjectAssertion(target, actor.actionContext.uoaIdentity,
     { ...viewer.uoaRosterTransport, assuranceResolver: resolver })
   const activeIds = new Set<string>()
   for (let index = 0; index < subjects.length; index += 100) {

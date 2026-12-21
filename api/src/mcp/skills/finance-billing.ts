@@ -15,9 +15,11 @@ export const financeBillingSkill: SectionSkill = {
     'invoice or credit `documentId` ← nessie_finance_document_list',
     'settlement `settlementId` ← nessie_finance_settlement_get',
     'invoice ledger `ledgerId` ← nessie_finance_overview',
+    'business entity `entityId` ← nessie_finance_overview',
   ],
   rules: [
     'Saving a draft does not issue an invoice. Find draft actions here. Discard drafts with the delete runner.',
+    'Each business entity has its own ledger, issuer and drafts. For a company other than the default, pass its `entityId` to nessie_finance_overview and to every draft tool.',
     'Review facts with nessie_finance_billing_review before requesting approval. Find the applicable proposal tool in the billing section.',
     'The person approves every issuance, evidence, mail, issuer, settlement, allocation, refund and dispute proposal in Finance.',
     'Previewing a ticket original (nessie_finance_draft_get with `mode` ticket_file) also needs `boards_read`; reading a mail attempt (nessie_finance_billing_review with `mode` mail_attempt) needs `mail_read`.',

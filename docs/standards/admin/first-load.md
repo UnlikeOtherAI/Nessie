@@ -55,6 +55,21 @@ node scripts/lint-admin-first-load.mjs --why admin/src/<file> # which import cha
 
 ## How to load something on demand
 
+Work routes in `router-lazy-pages.ts` use `lazyModule`. It takes the same
+module shape as React's `lazy` and shares the `earlyLoad` implementation
+with `lazyDoorway`. Register the actual element in `lazyElement`. The sidebar
+can then start just the matched screen's import on intent. The router starts
+the same import when it commits a new match, including Back. Registering the
+initial route tree starts no imports. Access gates still own the first render
+and each feature still owns its data reads. The wide rail follows the first
+detail specified by `contextualList` when it preloads a section root. A
+phone opens the list itself and skips that detail.
+
+For a catalogue of authenticated images, defer the request that obtains the
+object URL. Native image lazy loading alone lets the browser defer decoding
+but still downloads every blob. App cards use `useSeenInViewport` and keep
+the icon mounted once it has appeared.
+
 Use `lazyDoorway` from `admin/src/hooks/lazy-doorway.ts`, not `React.lazy`
 directly. It adds a `preload()` that starts the download early and only once,
 and it renders at once when the code is already there. Plain `React.lazy`

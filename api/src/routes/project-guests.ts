@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto'
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import {
   CreateGuestInvitationBodySchema,
-  isAdminActor,
   isUoaGuestRole,
   SetGuestProjectsBodySchema,
   UOA_GUEST_ROLE,
@@ -34,6 +33,7 @@ import {
   type UoaRosterDeps,
 } from '../services/uoa-org-roster.js'
 import { uoaTeamMembershipDirectory } from '../services/uoa-team-memberships.js'
+import { requireTeamAdministrator } from './automatic-membership-access.js'
 import { sendMemberManagementError } from './member-management-errors.js'
 import { requireRosterTeam, TeamTargetSchema, type TargetTeam } from './team-target-query.js'
 import type { RouteDeps } from './types.js'
@@ -64,21 +64,12 @@ export const registerProjectGuestRoutes = (
   rosterDeps = { assuranceResolver: deps.uoaAssuranceResolver, ...rosterDeps }
   const { prisma, requireActorContext } = deps
 
-  /**
-   * The caller, the team on screen, and a signed relay to UOA as that caller.
-   * `manager` refuses anyone but a team owner or admin before anything else:
-   * changing or ending a guest's access starts here, before UOA is asked.
-   */
-  // The caller and the team, read here without asking UnlikeOtherAI anything.
-  const localTarget = async (request: FastifyRequest, reply: FastifyReply, manager?: string): Promise<{
+  // The caller and the team on screen, read here without asking UnlikeOtherAI anything.
+  const localTarget = async (request: FastifyRequest, reply: FastifyReply): Promise<{
     actorContext: AuthorizedActionContext; team: TargetTeam
   } | null> => {
     const actorContext = requireActorContext(request, reply)
     if (!actorContext) return null
-    if (manager && !isAdminActor(actorContext)) {
-      sendApiError(reply, 403, 'FORBIDDEN', manager)
-      return null
-    }
     const query = parseInput(TeamTargetSchema, request.query ?? {}, reply, 'query')
     if (!query) return null
     const team = await requireRosterTeam(deps, actorContext, reply, { teamId: query.team })
@@ -101,9 +92,21 @@ export const registerProjectGuestRoutes = (
       throw error
     }
   }
-  const target = async (request: FastifyRequest, reply: FastifyReply, manager?: string) => {
-    const local = await localTarget(request, reply, manager)
+  const target = async (request: FastifyRequest, reply: FastifyReply) => {
+    const local = await localTarget(request, reply)
     return local ? withSubject(request, reply, local) : null
+  }
+  /**
+   * Changing or ending what a guest reaches starts in Nessie, so whether this
+   * person manages the team is settled first, by UnlikeOtherAI: a team's owners
+   * and admins are often ordinary members of the organisation, and the session
+   * carries only the organisation role.
+   */
+  const managerTarget = async (request: FastifyRequest, reply: FastifyReply) => {
+    const local = await localTarget(request, reply)
+    if (!local) return null
+    return await requireTeamAdministrator(deps, local.actorContext, local.team.teamId, reply, rosterDeps)
+      ? local : null
   }
 
   const audit = (
@@ -228,7 +231,7 @@ export const registerProjectGuestRoutes = (
     const body = parseInput(SetGuestProjectsBodySchema, request.body, reply)
     if (!body) return reply
     // Changing what a guest reaches is the team managers' call, as inviting one is.
-    const context = await target(request, reply, "Only team owners and admins can change a guest's projects.")
+    const context = await managerTarget(request, reply)
     if (!context) return reply
     const { actorContext, team } = context
     const result = await setGuestProjects(prisma, {
@@ -249,7 +252,8 @@ export const registerProjectGuestRoutes = (
 
   app.delete<{ Params: { uoaSub: string } }>('/api/v1/identity/team/guests/:uoaSub', async (request, reply) => {
     // Access ends locally before UOA is asked, so only a team manager may start it.
-    const context = await target(request, reply, 'Only team owners and admins can remove a guest.')
+    const managed = await managerTarget(request, reply)
+    const context = managed && await withSubject(request, reply, managed)
     if (!context) return reply
     const { actorContext, team, subjectDeps } = context
     const { uoaSub } = request.params

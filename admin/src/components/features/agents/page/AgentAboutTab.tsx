@@ -258,7 +258,8 @@ const ModelSection = ({
   const { t } = useTranslation('agentPage')
   const { t: setupT } = useTranslation('agentSetup')
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const [optionsOpen, setOptionsOpen] = useState(false)
+  // Keep the controls and their pending edits mounted after the first reveal.
+  const [optionsOpen, setOptionsOpen] = useState<boolean | undefined>(undefined)
   // The Personal Assistant's telephone voice is an organisation owner or admin's to choose.
   const voiceReadOnly = readOnly && !(builtIn && agent.agentKind === 'personal_assistant' && isOrganizationAdmin)
   return (
@@ -274,7 +275,7 @@ const ModelSection = ({
         data-testid="agent-model-more"
         label={setupT('advancedForm.more')}
         onOpenChange={setOptionsOpen}
-        open={optionsOpen}
+        open={optionsOpen ?? false}
       >
         <div className="grid gap-5">
           <AgentModelFields
@@ -286,7 +287,9 @@ const ModelSection = ({
           />
           <div className="grid gap-3">
             <h3 className="text-sm font-medium text-[color:var(--tx)]">{t('settings.telephoneTitle')}</h3>
-            <AgentTelephoneVoiceSettings agentId={agent.id} readOnly={voiceReadOnly} />
+            {optionsOpen !== undefined ? (
+              <AgentTelephoneVoiceSettings agentId={agent.id} readOnly={voiceReadOnly} />
+            ) : null}
           </div>
         </div>
       </Disclosure>
