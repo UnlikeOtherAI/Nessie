@@ -369,30 +369,44 @@ test('the same turn in a General thread does reach the engagement model', async 
   assert.deepEqual(fixture.modelCalls, ['chat'])
 })
 
-test('a queued policy or direct mention cannot read room history after the original author loses access', async () => {
-  for (const policy of [true, false]) {
-    const { deps, payload: queued, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
-    const payload = structuredClone(queued) as OrchestrateDecideJobPayload
-    payload.actorContext.actionContext.uoaIdentity = {
-      subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 3, assuranceCredentialId: MESSAGE_ID,
+for (const signIn of ['local', 'uoa']) {
+  test(`queued policy and mention windows recheck the ${signIn} author's room access`, async () => {
+    for (const policy of [true, false]) {
+      const { deps, payload: queued, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
+      const payload = structuredClone(queued) as OrchestrateDecideJobPayload
+      if (!policy) payload.agentMentions = [{ type: 'agent', agentId: reporter.id }] as never
+      let roomReads = 0
+      if (signIn === 'uoa') {
+        payload.actorContext.actionContext.uoaIdentity = {
+          subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 3, assuranceCredentialId: MESSAGE_ID,
+        }
+        const decision = { status: 'allowed', recheckBy: null, entitlements: {
+          kind: 'uoa', userId: STARTER_ID, organizationId: ORGANIZATION_ID, organizationRole: 'member',
+          teamIds: [TEAM_ID], teamRoles: { team: 'member' },
+        } }
+        deps.humanAuthorityAdmission = Object.assign(async () => decision, {
+          prepare: async () => ({ decision, receipt: {} }), consume: async () => decision,
+        }) as unknown as OrchestrateDecideDeps['humanAuthorityAdmission']
+      }
+      Object.assign(deps.prisma.channel, { findUnique: async () => ({
+        organizationId: ORGANIZATION_ID, type: 'standard', visibility: 'private', systemChannelType: null,
+        decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: policy },
+      }) })
+      Object.assign(deps.prisma.thread, { findFirst: async () => { roomReads++; return null } })
+      Object.assign(deps.prisma.message, { findMany: async () => assert.fail('history read after room revocation') })
+      await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
+      assert.equal(roomReads, 1)
+      assert.deepEqual(modelCalls, [])
     }
-    if (!policy) payload.agentMentions = [{ type: 'agent', agentId: reporter.id }] as never
-    let roomReads = 0
-    const decision = { status: 'allowed', recheckBy: null, entitlements: {
-      kind: 'uoa', userId: STARTER_ID, organizationId: ORGANIZATION_ID, organizationRole: 'member',
-      teamIds: [TEAM_ID], teamRoles: { team: 'member' },
-    } }
-    deps.humanAuthorityAdmission = Object.assign(async () => decision, {
-      prepare: async () => ({ decision, receipt: {} }), consume: async () => decision,
-    }) as unknown as OrchestrateDecideDeps['humanAuthorityAdmission']
-    Object.assign(deps.prisma.channel, { findUnique: async () => ({
-      organizationId: ORGANIZATION_ID, type: 'standard', visibility: 'private', systemChannelType: null,
-      decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: policy },
-    }) })
-    Object.assign(deps.prisma.thread, { findFirst: async () => { roomReads++; return null } })
-    Object.assign(deps.prisma.message, { findMany: async () => assert.fail('history read after room revocation') })
-    await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
-    assert.equal(roomReads, 1)
-    assert.deepEqual(modelCalls, [])
-  }
+  })
+}
+
+test('a queued local mention cannot read history as another author', async () => {
+  const { deps, payload: queued, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
+  const payload = structuredClone(queued) as OrchestrateDecideJobPayload
+  payload.agentMentions = [{ type: 'agent', agentId: reporter.id }] as never
+  payload.actorContext.actor.actorId = OTHER_MEMBER_ID
+  Object.assign(deps.prisma.message, { findMany: async () => assert.fail('history read under the wrong author') })
+  await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
+  assert.deepEqual(modelCalls, [])
 })

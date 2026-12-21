@@ -151,8 +151,9 @@ and raw human author, independently of the recent-message window. A queued
 trigger cannot lose its author's disclosure boundary just because later
 conversation pushes it outside that window; delegated and legacy triggers keep
 their explicit or unknown source authors rather than borrowing a later speaker.
-Queued decision windows recheck the original person's UOA authority before
-filtering history. This includes direct mentions and private conversations.
+Queued policy and direct mention decisions verify the original message author
+and current room access before loading history for both local and UOA accounts.
+Private conversation windows use the same live authority for filtering.
 A missing process-local receipt is prepared from the captured identity.
 Denial or an unavailable identity service defers the decision without using
 another login or treating the history as empty.

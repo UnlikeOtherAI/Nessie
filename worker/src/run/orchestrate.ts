@@ -340,9 +340,8 @@ export const executeOrchestrateDecideJob = async (
   }
   // The queue can outlive room membership. Policy and mention windows
   // require the same author and room check as ordinary engagement.
-  const signedReader = actorContext.actor.actorType === 'user' && !!actorContext.actionContext.uoaIdentity
-  if (usePolicy ? signedReader
-    : !answeredCard && !sentBack && oneOnOne && deps.decisionClient && triggerMessage?.channelDecision == null) {
+  if (usePolicy
+    || (!answeredCard && !sentBack && oneOnOne && deps.decisionClient && triggerMessage?.channelDecision == null)) {
     await authorizeEngagement()
   }
   let decisions = answeredCard ?? sentBack ?? (triggerMessage && oneOnOne
@@ -408,7 +407,7 @@ export const executeOrchestrateDecideJob = async (
     const structuralDecisions = decisions
       ?? (agentMentions?.length ? resolveMentionedAgentDecisions(channelAgents, agentMentions) : null)
     if (!usePolicy && !structuralDecisions && payload.selectedMentionUserIds?.length) return
-    if (!usePolicy && (!structuralDecisions || signedReader)) await authorizeEngagement()
+    if (!usePolicy) await authorizeEngagement()
     const decisionContext = await loadOrchestrationContext(
       deps, payload, channel, replyRootContextId, usePolicy, triggerMessage?.createdAt,
     )
