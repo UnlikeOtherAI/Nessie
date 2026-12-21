@@ -20,7 +20,7 @@ internal class TranscriptPictures(private val session: PageSession) {
         val lock = synchronized(reads) { reads.getOrPut(path) { Mutex() } }
         return lock.withLock {
             pictures.get(path) ?: try {
-                session.avatar(path).takeUnless { it.startsWith("data:image/svg+xml") }.orEmpty()
+                session.avatar(path)
                     .also { pictures.put(path, it) }
             } catch (error: CancellationException) {
                 throw error
@@ -37,8 +37,8 @@ internal val LocalTranscriptPictures = staticCompositionLocalOf<TranscriptPictur
 internal fun personPicturePaths(identity: JSONObject?, userId: String): List<String> = buildList {
     val id = segment(identity?.id.orEmpty().ifBlank { userId })
     val sub = segment(identity?.text("uoaSub").orEmpty())
-    if (id.isNotEmpty()) add("/api/v1/identity/users/$id/avatar?format=raster")
-    if (sub.isNotEmpty()) add("/api/v1/identity/team/members/$sub/avatar?format=raster")
+    if (id.isNotEmpty()) add("/api/v1/identity/users/$id/avatar")
+    if (sub.isNotEmpty()) add("/api/v1/identity/team/members/$sub/avatar")
     addAll(attachmentPicturePaths(identity))
 }
 

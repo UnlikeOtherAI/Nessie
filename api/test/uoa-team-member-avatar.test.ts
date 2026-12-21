@@ -220,32 +220,6 @@ test('a roster member’s avatar is relayed to any member of the team', async ()
   })
 })
 
-test('a bitmap-only member picker gets WebP for the same authorized SVG without changing the original', async () => {
-  await withUoaEnv(async () => {
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><circle fill="red" cx="32" cy="32" r="24"/></svg>'
-    const app = makeApp(
-      actorContextFor(['member']),
-      relayDeps([], (call) => isAvatarCall(call)
-        ? new Response(svg, { headers: { 'content-type': 'image/svg+xml', 'x-uoa-avatar-source': 'generated' } })
-        : rosterResponse(call)),
-    )
-    try {
-      const url = '/api/v1/identity/team/members/usr_grace/avatar'
-      const raster = await app.inject({ method: 'GET', url: url + '?format=raster' })
-      assert.equal(raster.statusCode, 200)
-      assert.equal(raster.headers['content-type'], 'image/webp')
-      assert.equal(raster.headers['x-uoa-avatar-source'], 'generated')
-      assert.equal(raster.headers['cache-control'], 'private, max-age=300')
-      assert.equal(raster.rawPayload.toString('ascii', 8, 12), 'WEBP')
-      const original = await app.inject({ method: 'GET', url })
-      assert.match(String(original.headers['content-type']), /^image\/svg\+xml/)
-      assert.equal(original.body, svg)
-    } finally {
-      await app.close()
-    }
-  })
-})
-
 test('a subject outside the roster is a 404 and never reaches the avatar endpoint', async () => {
   await withUoaEnv(async () => {
     const calls: StubCall[] = []

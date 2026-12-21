@@ -495,6 +495,6 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   last message. Cancel a rotation, then rotate and
   confirm the old address is invalid. Never include a webhook in a screenshot.
 - Open Account and Channels with generated and uploaded portraits. Check the
-  raster request on the authorized identity relay, the project's picture or emoji,
+  SVG from the authorized identity relay, the project's picture or emoji,
   and the agent's portrait. Another person's assistant must not expose a portrait.
   From the project menu, open Project settings and check the selected project.
