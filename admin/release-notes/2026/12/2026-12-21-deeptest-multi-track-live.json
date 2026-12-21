@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "DeepTest: parallel security, Decepticon and architecture reviews, live WebSocket updates and database reports",
+  "changes": [
+    "Security projects now let you pick any combination of Security review, Decepticon, and Architecture tracks when creating a project or starting a new review, running all selected tracks in parallel.",
+    "Project pages now connect over WebSocket to stream independent per-track progress updates, per-track pause/resume/cancel controls, and live finding announcements as issues are discovered.",
+    "Added a Reports tab backed by the DeepTest database API so HTML, JSON, Markdown and PDF reports can be generated per track, previewed inline in a sandboxed viewer, or downloaded."
+  ]
+}

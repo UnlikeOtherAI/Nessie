@@ -262,11 +262,18 @@
       "label": "Bezpečnostní kontrola",
       "findings": "Nálezy",
       "checked": "Co bylo zkontrolováno",
-      "reviews": "Kontroly"
+      "reviews": "Kontroly",
+      "reports": "Zprávy"
     },
     "progress": "Hotové kontroly",
     "progressCount": "{{done}} z {{total}}",
-    "runningNote": "Nálezy se zobrazují níže, jakmile je DeepTest potvrdí. Stránku můžete opustit; kontrola běží dál."
+    "runningNote": "Nálezy se zobrazují níže, jakmile je DeepTest potvrdí. Stránku můžete opustit; kontrola běží dál.",
+    "launchTitle": "Spustit kontrolu pro {{project}}",
+    "launchAction_one": "Spustit 1 větev",
+    "launchAction_few": "Spustit {{count}} větve paralelně",
+    "launchAction_many": "Spustit {{count}} větví paralelně",
+    "launchAction_other": "Spustit {{count}} větví paralelně",
+    "startFailed": "Kontrolu se nepodařilo spustit."
   },
   "findings": {
     "label": "Nálezy",
@@ -328,7 +335,8 @@
     "empty": {
       "title": "Zatím žádné kontroly",
       "text": "Každá kontrola tohoto repozitáře je uvedena zde."
-    }
+    },
+    "tracks": "Větve"
   },
   "finding": {
     "lines": "Řádky {{from}}–{{to}}",
@@ -450,6 +458,84 @@
     "stops": {
       "title": "Tady náhled končí",
       "text": "Ukázkové projekty nemají nástěnku, členy ani nastavení. Skutečný bezpečnostní projekt je má jako každý jiný projekt."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Větve kontroly",
+    "pickerHelp": "Vyberte libovolnou kombinaci větví. Vybrané větve běží paralelně se samostatnými živými aktualizacemi.",
+    "atLeastOne": "Vyberte alespoň jednu větev kontroly.",
+    "findingsCount_one": "1 nález",
+    "findingsCount_few": "{{count}} nálezy",
+    "findingsCount_many": "{{count}} nálezů",
+    "findingsCount_other": "{{count}} nálezů",
+    "scopeMode": "Rozsah kontroly",
+    "scopeFull": "Úplná kontrola (všechny zahrnuté soubory)",
+    "scopePartial": "Částečná kontrola (od commitu / větve)",
+    "changedSince": "Výchozí commit nebo větev",
+    "partialBadge": "Částečná · od {{ref}}",
+    "security": {
+      "label": "Bezpečnostní kontrola",
+      "description": "Audit zranitelností a ochran kódu"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Autonomní penetrační testování",
+      "configTitle": "Nastavení Decepticon (volitelné)",
+      "configHelp": "Ponechte prázdné pro výchozí nastavení řídicí roviny.",
+      "target": "Cílová URL nebo host",
+      "workspace": "Cesta k pracovnímu prostoru",
+      "instruction": "Instrukce",
+      "instructionPlaceholder": "Zaměřit se na autentizaci a autorizaci API",
+      "approveRoe": "Schválení RoE SHA-256"
+    },
+    "architecture": {
+      "label": "Architektura",
+      "description": "Kontrola architektury systému a závislostí"
+    },
+    "control": {
+      "pause": "Pozastavit",
+      "resume": "Pokračovat",
+      "retry": "Opakovat",
+      "cancel": "Zrušit"
+    }
+  },
+  "live": {
+    "connected": "Živě (WS)",
+    "reconnecting": "Připojování",
+    "announcementsTitle_one": "1 nový nález oznámen živě",
+    "announcementsTitle_few": "{{count}} nové nálezy oznámeny živě",
+    "announcementsTitle_many": "{{count}} nových nálezů oznámeno živě",
+    "announcementsTitle_other": "{{count}} nových nálezů oznámeno živě",
+    "clear": "Vymazat",
+    "findingToastTitle": "Nový nález DeepTest"
+  },
+  "reports": {
+    "label": "Zprávy",
+    "track": "Větev",
+    "allTracks": "Všechny větve",
+    "format": "Formát",
+    "status": "Stav",
+    "size": "Velikost",
+    "created": "Vytvořeno",
+    "actions": "Akce",
+    "generate": "Vygenerovat zprávu",
+    "view": "Zobrazit",
+    "download": "Stáhnout",
+    "close": "Zavřít",
+    "loading": "Načítání zprávy z databáze…",
+    "pdfInlineNote": "Zprávy PDF nelze zobrazit přímo zde. Pro otevření souboru použijte Stáhnout.",
+    "generateFailed": "Požadavek na zprávu se nezdařil.",
+    "previewFailed": "Zprávu se nepodařilo načíst.",
+    "downloadFailed": "Zprávu se nepodařilo stáhnout.",
+    "state": {
+      "requested": "Ve frontě",
+      "rendering": "Generuje se",
+      "ready": "Připraveno",
+      "failed": "Selhalo"
+    },
+    "empty": {
+      "title": "Zatím žádné zprávy",
+      "text": "Zprávy HTML a JSON se automaticky ukládají do databáze po dokončení každé větve, nebo si můžete zprávu vygenerovat výše."
     }
   }
 }

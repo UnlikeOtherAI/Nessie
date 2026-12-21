@@ -259,11 +259,16 @@
       "label": "Revisión de seguridad",
       "findings": "Hallazgos",
       "checked": "Qué se revisó",
-      "reviews": "Revisiones"
+      "reviews": "Revisiones",
+      "reports": "Informes"
     },
     "progress": "Comprobaciones realizadas",
     "progressCount": "{{done}} de {{total}}",
-    "runningNote": "Los hallazgos aparecen abajo a medida que DeepTest los confirma. Puedes salir de esta página; la revisión sigue en marcha."
+    "runningNote": "Los hallazgos aparecen abajo a medida que DeepTest los confirma. Puedes salir de esta página; la revisión sigue en marcha.",
+    "launchTitle": "Iniciar una revisión para {{project}}",
+    "launchAction_one": "Iniciar 1 pista",
+    "launchAction_other": "Iniciar {{count}} pistas en paralelo",
+    "startFailed": "No se pudo iniciar la revisión."
   },
   "findings": {
     "label": "Hallazgos",
@@ -325,7 +330,8 @@
     "empty": {
       "title": "Todavía no hay revisiones",
       "text": "Aquí aparece cada revisión de este repositorio."
-    }
+    },
+    "tracks": "Pistas"
   },
   "finding": {
     "lines": "Líneas {{from}}–{{to}}",
@@ -447,6 +453,80 @@
     "stops": {
       "title": "La vista previa termina aquí",
       "text": "Los proyectos de ejemplo no tienen tablero, miembros ni configuración. Un proyecto de seguridad real los tiene, como cualquier otro proyecto."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Pistas de revisión",
+    "pickerHelp": "Elija cualquier combinación. Las pistas seleccionadas se ejecutan en paralelo con actualizaciones independientes en vivo.",
+    "atLeastOne": "Seleccione al menos una pista de revisión.",
+    "findingsCount_one": "1 hallazgo",
+    "findingsCount_other": "{{count}} hallazgos",
+    "scopeMode": "Alcance de revisión",
+    "scopeFull": "Revisión completa (todos los archivos incluidos)",
+    "scopePartial": "Revisión parcial (desde commit / rama)",
+    "changedSince": "Commit o rama base",
+    "partialBadge": "Parcial · desde {{ref}}",
+    "security": {
+      "label": "Revisión de seguridad",
+      "description": "Auditoría de vulnerabilidades y defensas del código"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Pruebas adversariales autónomas",
+      "configTitle": "Configuración de Decepticon (opcional)",
+      "configHelp": "Deje en blanco para usar los valores predeterminados del plano de control.",
+      "target": "URL o host objetivo",
+      "workspace": "Ruta del espacio de trabajo",
+      "instruction": "Instrucción",
+      "instructionPlaceholder": "Enfocarse en autenticación y autorización de API",
+      "approveRoe": "Aprobar RoE SHA-256"
+    },
+    "architecture": {
+      "label": "Arquitectura",
+      "description": "Revisión de arquitectura del sistema y dependencias"
+    },
+    "control": {
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "retry": "Reintentar",
+      "cancel": "Cancelar"
+    }
+  },
+  "live": {
+    "connected": "En vivo (WS)",
+    "reconnecting": "Reconectando",
+    "announcementsTitle_one": "1 nuevo hallazgo anunciado en vivo",
+    "announcementsTitle_other": "{{count}} nuevos hallazgos anunciados en vivo",
+    "clear": "Limpiar",
+    "findingToastTitle": "Nuevo hallazgo de DeepTest"
+  },
+  "reports": {
+    "label": "Informes",
+    "track": "Pista",
+    "allTracks": "Todas las pistas",
+    "format": "Formato",
+    "status": "Estado",
+    "size": "Tamaño",
+    "created": "Creado",
+    "actions": "Acciones",
+    "generate": "Generar informe",
+    "view": "Ver",
+    "download": "Descargar",
+    "close": "Cerrar",
+    "loading": "Cargando informe desde la base de datos…",
+    "pdfInlineNote": "Los informes PDF no se muestran en línea aquí. Use Descargar para abrir el archivo.",
+    "generateFailed": "No se pudo solicitar el informe.",
+    "previewFailed": "No se pudo cargar el informe.",
+    "downloadFailed": "No se pudo descargar el informe.",
+    "state": {
+      "requested": "En cola",
+      "rendering": "Generando",
+      "ready": "Listo",
+      "failed": "Fallido"
+    },
+    "empty": {
+      "title": "Aún no hay informes",
+      "text": "Los informes HTML y JSON se guardan automáticamente en la base de datos al finalizar cada pista, o puede generar uno arriba."
     }
   }
 }

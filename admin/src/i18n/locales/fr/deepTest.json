@@ -259,11 +259,16 @@
       "label": "Examen de sécurité",
       "findings": "Constats",
       "checked": "Ce qui a été vérifié",
-      "reviews": "Examens"
+      "reviews": "Examens",
+      "reports": "Rapports"
     },
     "progress": "Vérifications effectuées",
     "progressCount": "{{done}} sur {{total}}",
-    "runningNote": "Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme. Vous pouvez quitter cette page ; l’examen continue."
+    "runningNote": "Les constats apparaissent ci-dessous au fur et à mesure que DeepTest les confirme. Vous pouvez quitter cette page ; l’examen continue.",
+    "launchTitle": "Démarrer une analyse pour {{project}}",
+    "launchAction_one": "Démarrer 1 piste",
+    "launchAction_other": "Démarrer {{count}} pistes en parallèle",
+    "startFailed": "Impossible de démarrer l’analyse."
   },
   "findings": {
     "label": "Constats",
@@ -325,7 +330,8 @@
     "empty": {
       "title": "Pas encore d’examen",
       "text": "Chaque examen de ce dépôt est listé ici."
-    }
+    },
+    "tracks": "Pistes"
   },
   "finding": {
     "lines": "Lignes {{from}}–{{to}}",
@@ -447,6 +453,80 @@
     "stops": {
       "title": "L’aperçu s’arrête ici",
       "text": "Les projets d’exemple n’ont ni tableau, ni membres, ni paramètres. Un vrai projet de sécurité en a, comme tout autre projet."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Pistes d’analyse",
+    "pickerHelp": "Choisissez n’importe quelle combinaison. Les pistes sélectionnées s’exécutent en parallèle avec des mises à jour en direct indépendantes.",
+    "atLeastOne": "Sélectionnez au moins une piste d’analyse.",
+    "findingsCount_one": "1 constat",
+    "findingsCount_other": "{{count}} constats",
+    "scopeMode": "Périmètre de l’analyse",
+    "scopeFull": "Analyse complète (tous les fichiers inclus)",
+    "scopePartial": "Analyse partielle (depuis un commit / une branche)",
+    "changedSince": "Commit ou branche de base",
+    "partialBadge": "Partielle · depuis {{ref}}",
+    "security": {
+      "label": "Revue de sécurité",
+      "description": "Audit des vulnérabilités et garde-fous du code"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Tests adversariaux autonomes",
+      "configTitle": "Engagement Decepticon (facultatif)",
+      "configHelp": "Laisser vide pour utiliser les valeurs par défaut du plan de contrôle.",
+      "target": "URL ou hôte cible",
+      "workspace": "Chemin de l’espace de travail",
+      "instruction": "Instruction",
+      "instructionPlaceholder": "Se concentrer sur l’authentification et l’autorisation API",
+      "approveRoe": "Approuver le SHA-256 RoE"
+    },
+    "architecture": {
+      "label": "Architecture",
+      "description": "Revue de l’architecture système et des dépendances"
+    },
+    "control": {
+      "pause": "Pause",
+      "resume": "Reprendre",
+      "retry": "Réessayer",
+      "cancel": "Annuler"
+    }
+  },
+  "live": {
+    "connected": "En direct (WS)",
+    "reconnecting": "Reconnexion",
+    "announcementsTitle_one": "1 nouveau constat annoncé en direct",
+    "announcementsTitle_other": "{{count}} nouveaux constats annoncés en direct",
+    "clear": "Effacer",
+    "findingToastTitle": "Nouveau constat DeepTest"
+  },
+  "reports": {
+    "label": "Rapports",
+    "track": "Piste",
+    "allTracks": "Toutes les pistes",
+    "format": "Format",
+    "status": "Statut",
+    "size": "Taille",
+    "created": "Créé",
+    "actions": "Actions",
+    "generate": "Générer un rapport",
+    "view": "Afficher",
+    "download": "Télécharger",
+    "close": "Fermer",
+    "loading": "Chargement du rapport depuis la base de données…",
+    "pdfInlineNote": "Les rapports PDF ne peuvent pas être affichés ici. Utilisez Télécharger pour ouvrir le fichier.",
+    "generateFailed": "Impossible de demander le rapport.",
+    "previewFailed": "Impossible de charger le rapport.",
+    "downloadFailed": "Impossible de télécharger le rapport.",
+    "state": {
+      "requested": "En file",
+      "rendering": "Génération",
+      "ready": "Prêt",
+      "failed": "Échec"
+    },
+    "empty": {
+      "title": "Aucun rapport pour l’instant",
+      "text": "Les rapports HTML et JSON sont enregistrés automatiquement en base de données à la fin de chaque piste, ou générez-en un ci-dessus."
     }
   }
 }

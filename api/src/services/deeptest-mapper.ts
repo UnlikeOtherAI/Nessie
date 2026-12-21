@@ -2,7 +2,11 @@ import type {
   DeepTestCoverageSummary,
   DeepTestFindingRow,
   DeepTestInvestigation,
+  DeepTestJob,
+  DeepTestJobTrack,
+  DeepTestReportRow,
   DeepTestRequirementRow,
+  DeepTestReviewTrack,
   UoaOrgContractAgreement,
   UoaOrgContractDocument,
   UoaSelfKycStatus,
@@ -14,9 +18,12 @@ import type {
   DeepTestCodeExcerptSchema,
   DeepTestConfidenceSchema,
   DeepTestCoverageSchema,
+  DeepTestFindingAnnouncementSchema,
   DeepTestFindingDetailSchema,
   DeepTestFindingSummarySchema,
   DeepTestIdentityCheckSchema,
+  DeepTestReportSchema,
+  DeepTestReviewPartSchema,
   DeepTestReviewSchema,
   DeepTestReviewStateSchema,
   DeepTestSeveritySchema,
@@ -30,9 +37,12 @@ type Severity = z.infer<typeof DeepTestSeveritySchema>
 type Confidence = z.infer<typeof DeepTestConfidenceSchema>
 type ReviewState = z.infer<typeof DeepTestReviewStateSchema>
 type Review = z.infer<typeof DeepTestReviewSchema>
+type ReviewPart = z.infer<typeof DeepTestReviewPartSchema>
 type FindingSummary = z.infer<typeof DeepTestFindingSummarySchema>
 type FindingDetail = z.infer<typeof DeepTestFindingDetailSchema>
+type FindingAnnouncement = z.infer<typeof DeepTestFindingAnnouncementSchema>
 type Coverage = z.infer<typeof DeepTestCoverageSchema>
+type Report = z.infer<typeof DeepTestReportSchema>
 type TicketProgress = z.infer<typeof DeepTestTicketProgressSchema>
 type CodeExcerpt = z.infer<typeof DeepTestCodeExcerptSchema>
 
@@ -114,6 +124,70 @@ export const mapTaskStatusToTicketProgress = (status: string | null | undefined)
   return 'todo'
 }
 
+export const mapJobTrackToPart = (track: DeepTestJobTrack): ReviewPart => {
+  const decepticonStage =
+    track.track === 'decepticon'
+      ? (typeof track.decepticon?.detail?.stage === 'string'
+          ? track.decepticon.detail.stage
+          : track.decepticon?.status ?? null)
+      : null
+  const total =
+    track.obligations.total > 0
+      ? track.obligations.total
+      : track.track === 'decepticon'
+        ? 100
+        : 0
+  const done =
+    track.obligations.total > 0
+      ? track.obligations.done
+      : track.track === 'decepticon'
+        ? Math.round(Math.max(0, Math.min(1, track.completion)) * 100)
+        : 0
+  return {
+    kind: track.track,
+    investigationId: track.investigation_id,
+    state: mapReviewState(track.status),
+    done,
+    total: Math.max(total, done),
+    completion: Math.max(0, Math.min(1, track.completion)),
+    findings: track.findings.total,
+    statusReason: track.status_reason ?? null,
+    decepticonStage,
+  }
+}
+
+export const mapJobToReview = (
+  job: DeepTestJob,
+  fallback: {
+    id: string
+    branch: string
+    commit: string | null
+    startedAt: string
+    finishedAt: string | null
+    state: string
+  },
+): Review => {
+  const parts = job.tracks.map(mapJobTrackToPart)
+  const scopeKind =
+    job.partial?.kind === 'partial' || job.scope?.changed_since || job.scope?.changed_paths?.length
+      ? ('partial' as const)
+      : ('full' as const)
+  return {
+    id: job.id || fallback.id,
+    jobId: job.id,
+    tracks: job.selected_tracks,
+    scopeKind,
+    changedSince: job.partial?.changed_since ?? job.scope?.changed_since ?? null,
+    branch: job.source.ref || fallback.branch,
+    commit: job.source.revision?.slice(0, 12) || fallback.commit || 'HEAD',
+    startedAt: job.started_at || job.created_at || fallback.startedAt,
+    finishedAt: job.finished_at ?? fallback.finishedAt,
+    findings: job.findings_total,
+    state: mapReviewState(job.status || fallback.state),
+    parts,
+  }
+}
+
 export const mapInvestigationToReview = (
   inv: DeepTestInvestigation,
   fallback: {
@@ -123,23 +197,75 @@ export const mapInvestigationToReview = (
     startedAt: string
     finishedAt: string | null
     state: string
+    jobId?: string | null
+    tracks?: DeepTestReviewTrack[]
   },
   findingCount: number,
 ): Review => {
   const state = mapReviewState(inv.status || fallback.state)
   const total = inv.progress?.obligations?.total ?? inv.coverage?.obligations?.total ?? 0
   const done = inv.progress?.obligations?.terminal ?? inv.coverage?.obligations?.terminal ?? 0
+  const tracks: DeepTestReviewTrack[] = fallback.tracks?.length ? fallback.tracks : ['security']
   return {
-    id: inv.id || fallback.id,
+    id: fallback.jobId || inv.id || fallback.id,
+    jobId: fallback.jobId ?? null,
+    tracks,
     branch: inv.source?.metadata?.ref || fallback.branch,
     commit: inv.source?.revision?.slice(0, 12) || fallback.commit || 'HEAD',
     startedAt: inv.started_at || inv.created_at || fallback.startedAt,
     finishedAt: inv.completed_at ?? fallback.finishedAt,
     findings: findingCount,
     state,
-    parts: [{ kind: 'security', done, total: Math.max(total, done) }],
+    parts: tracks.map((kind) => ({
+      kind,
+      investigationId: inv.id || fallback.id,
+      state,
+      done: kind === tracks[0] ? done : 0,
+      total: kind === tracks[0] ? Math.max(total, done) : 0,
+    })),
   }
 }
+
+export const mapReport = (row: DeepTestReportRow): Report => ({
+  id: row.id,
+  investigationId: row.investigation_id,
+  jobId: row.job_id ?? null,
+  track: row.track ?? null,
+  format: row.format,
+  status: row.status,
+  contentType: row.content_type ?? null,
+  sizeBytes: row.size_bytes ?? null,
+  digest: row.digest ?? null,
+  error: row.error ?? null,
+  createdAt: row.created_at,
+  completedAt: row.completed_at ?? null,
+})
+
+export const mapFindingAnnouncement = (raw: {
+  event_seq: number
+  event_type: 'finding.proposed' | 'finding.validated' | 'finding.rejected' | 'finding.updated'
+  at: string
+  job_id: string | null
+  track: DeepTestReviewTrack | null
+  investigation_id: string
+  finding_id: string
+  title: string
+  severity: string | null
+  status: string
+  subjects?: Array<{ kind: string; key: string }>
+}): FindingAnnouncement => ({
+  eventSeq: raw.event_seq,
+  eventType: raw.event_type,
+  at: raw.at,
+  jobId: raw.job_id ?? null,
+  track: raw.track ?? null,
+  investigationId: raw.investigation_id,
+  findingId: raw.finding_id,
+  title: raw.title,
+  severity: mapSeverity(raw.severity),
+  status: raw.status,
+  where: raw.subjects?.[0]?.key || 'repository',
+})
 
 const firstLocation = (finding: DeepTestFindingRow): string => {
   const ev = finding.evidence?.[0]
@@ -152,12 +278,15 @@ const firstLocation = (finding: DeepTestFindingRow): string => {
 export const mapFindingSummary = (
   finding: DeepTestFindingRow,
   ticket: { id: string; key: string; progress: TicketProgress } | null,
+  trackOverride?: DeepTestReviewTrack,
 ): FindingSummary => ({
   id: finding.id,
   title: finding.title,
   severity: mapSeverity(finding.severity),
   confidence: mapConfidence(finding),
   where: firstLocation(finding),
+  ...(trackOverride || finding.track ? { track: (trackOverride ?? finding.track) as DeepTestReviewTrack } : {}),
+  ...(finding.job_id !== undefined ? { jobId: finding.job_id } : {}),
   ticket,
 })
 
@@ -188,6 +317,7 @@ const splitParagraphs = (value: string | null | undefined, fallback: string): st
 export const mapFindingDetail = (
   finding: DeepTestFindingRow,
   ticket: { id: string; key: string; progress: TicketProgress } | null,
+  trackOverride?: DeepTestReviewTrack,
 ): FindingDetail => {
   const severity = mapSeverity(finding.severity)
   const scoreMap: Record<Severity, { exploitability: number; exposure: number; impact: number }> = {
@@ -219,7 +349,7 @@ export const mapFindingDetail = (
   }
 
   return {
-    ...mapFindingSummary(finding, ticket),
+    ...mapFindingSummary(finding, ticket, trackOverride),
     statement: finding.statement?.trim() || finding.title,
     rule: finding.requirement_key || finding.category || 'security',
     foundAt: finding.created_at || new Date().toISOString(),

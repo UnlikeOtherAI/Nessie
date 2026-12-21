@@ -61,6 +61,10 @@ export type AgreementDocument = {
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const
 export type Severity = (typeof SEVERITIES)[number]
 
+/** Parallel review tracks a job can run (any 1, 2, or all 3). */
+export const REVIEW_TRACKS = ['security', 'decepticon', 'architecture'] as const
+export type ReviewPartKind = (typeof REVIEW_TRACKS)[number]
+
 /**
  * How sure DeepTest is, scored apart from severity: shown working, strong
  * evidence without a demonstration, or a pattern it could not check.
@@ -79,10 +83,13 @@ export type FindingTicket = { key: string; progress: TicketProgress }
 export type FindingSummary = {
   confidence: Confidence
   id: string
+  jobId?: string | null
   severity: Severity
   /** Every finding is a ticket on the project's board; null only until it is written. */
   ticket: FindingTicket | null
   title: string
+  /** Which review track found this issue. */
+  track?: ReviewPartKind
   /** The first place it was found, as `path:line`. */
   where: string
 }
@@ -130,26 +137,82 @@ export type ReviewState = 'failed' | 'finished' | 'preparing' | 'running' | 'sto
 /** Why a review cannot continue without somebody: DeepTest can no longer read the repository. */
 export type StuckReason = 'access'
 
-export type ReviewPartKind = 'architecture' | 'security'
-
-/** One kind of check within a review, with how far it has got. */
-export type ReviewPart = { done: number; kind: ReviewPartKind; total: number }
+/** One parallel track within a review, with its own independent progress and state. */
+export type ReviewPart = {
+  completion?: number
+  decepticonStage?: string | null
+  done: number
+  findings?: number
+  investigationId?: string
+  kind: ReviewPartKind
+  state?: ReviewState
+  statusReason?: string | null
+  total: number
+}
 
 export type Review = {
   branch: string
+  changedSince?: string | null
   commit: string
   finishedAt: string | null
   findings: number
   id: string
+  jobId?: string | null
   parts: readonly ReviewPart[]
+  scopeKind?: 'full' | 'partial'
   startedAt: string
   state: ReviewState
   stuck?: StuckReason
+  tracks?: readonly ReviewPartKind[]
+}
+
+export type DeepTestReport = {
+  completedAt: string | null
+  contentType: string | null
+  createdAt: string
+  digest: string | null
+  error: string | null
+  format: string
+  id: string
+  investigationId: string
+  jobId?: string | null
+  sizeBytes: number | null
+  status: 'failed' | 'ready' | 'rendering' | 'requested'
+  track?: ReviewPartKind | null
+}
+
+export type FindingAnnouncement = {
+  at: string
+  eventSeq: number
+  eventType: 'finding.proposed' | 'finding.rejected' | 'finding.updated' | 'finding.validated'
+  findingId: string
+  investigationId: string
+  jobId: string | null
+  severity: Severity
+  status: string
+  title: string
+  track: ReviewPartKind | null
+  where: string
+}
+
+export type ReviewLaunchConfig = {
+  decepticon?: {
+    approveRoe?: string
+    instruction?: string
+    target?: string
+    workspace?: string
+  }
+  scope?: {
+    changedSince?: string
+  }
+  tracks: ReviewPartKind[]
 }
 
 export type RepositoryHost = 'git' | 'github' | 'gitlab'
 
 export type SecurityProject = {
+  defaultTracks?: readonly ReviewPartKind[]
+  decepticonTarget?: string | null
   id: string
   name: string
   /** Findings whose fix no review has verified yet, by severity. */
@@ -191,8 +254,18 @@ export type AccessPerson = {
 /** Share of a review's checks that are done, 0 to 1. */
 export const reviewProgress = (review: Review): number => {
   const total = review.parts.reduce((sum, part) => sum + part.total, 0)
-  if (total === 0) return 0
+  if (total === 0) {
+    if (!review.parts.length) return 0
+    const avg = review.parts.reduce((sum, part) => sum + (part.completion ?? 0), 0) / review.parts.length
+    return Math.max(0, Math.min(1, avg))
+  }
   return review.parts.reduce((sum, part) => sum + part.done, 0) / total
+}
+
+export const partProgress = (part: ReviewPart): number => {
+  if (typeof part.completion === 'number') return Math.max(0, Math.min(1, part.completion))
+  if (part.total <= 0) return part.state === 'finished' ? 1 : 0
+  return Math.max(0, Math.min(1, part.done / part.total))
 }
 
 export const openFindingCount = (project: SecurityProject): number =>

@@ -1,22 +1,28 @@
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '../../primitives/Button'
 import { Card } from '../../shared/Card'
-import { reviewProgress, type Review } from './deep-test-model'
-import { useDeepTestWords } from './deep-test-words'
+import { partProgress, reviewProgress, type Review, type ReviewPartKind } from './deep-test-model'
+import { ReviewStatePill, TrackPill, useDeepTestWords } from './deep-test-words'
+
+type ReviewProgressProps = {
+  busy?: boolean
+  onControl?: (input: { action: 'cancel' | 'pause' | 'resume' | 'retry-blocked'; track?: ReviewPartKind }) => void
+  review: Review
+}
 
 /**
- * How far a running review has got, as one bar over every kind of check the
- * engine runs. It answers the one question a person has while it runs: is it
- * moving, and how much is left. Which kind of check is ahead changes nothing
- * they would do, so the kinds are not told apart. Before the checks are
- * counted there is no bar, only the note.
+ * Parallel per-track progress for a multi-track review (Security review, Decepticon, Architecture).
+ * Each selected track updates independently over WebSocket and can be controlled individually or together.
  */
-export const ReviewProgress = ({ review }: { review: Review }) => {
+export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgressProps) => {
   const { t } = useTranslation('deepTest')
   const words = useDeepTestWords()
   const total = review.parts.reduce((sum, part) => sum + part.total, 0)
   const done = review.parts.reduce((sum, part) => sum + part.done, 0)
   const label = t('review.progress')
+  const overallPct = Math.round(reviewProgress(review) * 100)
+
   return (
     <Card variant="section">
       <div className="grid gap-4" data-testid="deep-test-review-progress">
@@ -25,16 +31,104 @@ export const ReviewProgress = ({ review }: { review: Review }) => {
             <div className="flex items-baseline justify-between gap-3 text-sm">
               <span className="font-medium text-[color:var(--tx)]">{label}</span>
               <span className="tabular-nums text-[color:var(--tx2)]">
-                {t('review.progressCount', { done: words.number(done), total: words.number(total) })}
+                {t('review.progressCount', { done: words.number(done), total: words.number(total) })} ({overallPct}%)
               </span>
             </div>
-            <div aria-label={label} aria-valuemax={total} aria-valuemin={0} aria-valuenow={done}
-              className="h-2 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]" role="progressbar">
-              <div className="h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-300"
-                style={{ width: `${Math.round(reviewProgress(review) * 100)}%` }} />
+            <div
+              aria-label={label}
+              aria-valuemax={total}
+              aria-valuemin={0}
+              aria-valuenow={done}
+              className="h-2 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]"
+              role="progressbar"
+            >
+              <div
+                className="h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-300"
+                style={{ width: `${overallPct}%` }}
+              />
             </div>
           </div>
         ) : null}
+
+        {review.parts.length > 0 ? (
+          <div className="grid gap-3 md:grid-cols-3" data-testid="deep-test-track-cards">
+            {review.parts.map((part) => {
+              const pct = Math.round(partProgress(part) * 100)
+              const trackState = part.state ?? review.state
+              const canPause = trackState === 'running' || trackState === 'stuck'
+              const canResume = trackState === 'stuck'
+              const canRetry = trackState === 'stuck' || trackState === 'failed'
+              const canCancel = trackState === 'preparing' || trackState === 'running' || trackState === 'stuck'
+
+              return (
+                <div
+                  key={part.kind}
+                  className="grid gap-2 rounded-lg border border-[color:var(--sep)] bg-[color:var(--bg)] p-3"
+                  data-testid={`deep-test-track-card-${part.kind}`}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <TrackPill track={part.kind} />
+                    <ReviewStatePill state={trackState} />
+                  </div>
+                  <div className="grid gap-1">
+                    <div className="flex items-baseline justify-between text-xs text-[color:var(--tx2)]">
+                      <span>
+                        {part.kind === 'decepticon' && part.decepticonStage
+                          ? part.decepticonStage
+                          : part.total > 0
+                            ? t('review.progressCount', {
+                                done: words.number(part.done),
+                                total: words.number(part.total),
+                              })
+                            : words.reviewState(trackState).label}
+                      </span>
+                      <span className="tabular-nums font-medium">{pct}%</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-[color:var(--overlay)]">
+                      <div
+                        className="h-full rounded-full bg-[color:var(--accent)] transition-[width] duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[color:var(--tx3)]">
+                    <span>
+                      {t('tracks.findingsCount', { count: part.findings ?? 0 })}
+                    </span>
+                    {onControl && review.jobId ? (
+                      <div className="flex flex-wrap gap-1.5">
+                        {canPause ? (
+                          <Button disabled={busy} onClick={() => onControl({ action: 'pause', track: part.kind })} size="sm">
+                            {t('tracks.control.pause')}
+                          </Button>
+                        ) : null}
+                        {canResume ? (
+                          <Button disabled={busy} onClick={() => onControl({ action: 'resume', track: part.kind })} size="sm">
+                            {t('tracks.control.resume')}
+                          </Button>
+                        ) : null}
+                        {canRetry ? (
+                          <Button disabled={busy} onClick={() => onControl({ action: 'retry-blocked', track: part.kind })} size="sm">
+                            {t('tracks.control.retry')}
+                          </Button>
+                        ) : null}
+                        {canCancel ? (
+                          <Button disabled={busy} onClick={() => onControl({ action: 'cancel', track: part.kind })} size="sm">
+                            {t('tracks.control.cancel')}
+                          </Button>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </div>
+                  {part.statusReason ? (
+                    <p className="text-xs text-[color:var(--tx3)]">{part.statusReason}</p>
+                  ) : null}
+                </div>
+              )
+            })}
+          </div>
+        ) : null}
+
         <p className="text-sm text-[color:var(--tx2)]">{t('review.runningNote')}</p>
       </div>
     </Card>

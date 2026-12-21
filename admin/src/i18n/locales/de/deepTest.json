@@ -256,11 +256,16 @@
       "label": "Sicherheitsprüfung",
       "findings": "Befunde",
       "checked": "Was geprüft wurde",
-      "reviews": "Prüfungen"
+      "reviews": "Prüfungen",
+      "reports": "Berichte"
     },
     "progress": "Erledigte Prüfungen",
     "progressCount": "{{done}} von {{total}}",
-    "runningNote": "Befunde erscheinen unten, sobald DeepTest sie bestätigt. Sie können diese Seite verlassen; die Prüfung läuft weiter."
+    "runningNote": "Befunde erscheinen unten, sobald DeepTest sie bestätigt. Sie können diese Seite verlassen; die Prüfung läuft weiter.",
+    "launchTitle": "Prüfung für {{project}} starten",
+    "launchAction_one": "1 Spur starten",
+    "launchAction_other": "{{count}} Spuren parallel starten",
+    "startFailed": "Die Prüfung konnte nicht gestartet werden."
   },
   "findings": {
     "label": "Befunde",
@@ -322,7 +327,8 @@
     "empty": {
       "title": "Noch keine Prüfungen",
       "text": "Jede Prüfung dieses Repositorys steht hier."
-    }
+    },
+    "tracks": "Spuren"
   },
   "finding": {
     "lines": "Zeilen {{from}}–{{to}}",
@@ -444,6 +450,80 @@
     "stops": {
       "title": "Hier endet die Vorschau",
       "text": "Die Beispielprojekte haben kein Board, keine Mitglieder und keine Einstellungen. Ein echtes Sicherheitsprojekt hat sie wie jedes andere Projekt."
+    }
+  },
+  "tracks": {
+    "pickerTitle": "Prüfspuren",
+    "pickerHelp": "Wählen Sie eine beliebige Kombination. Ausgewählte Spuren laufen parallel mit separaten Live-Updates.",
+    "atLeastOne": "Wählen Sie mindestens eine Prüfspur aus.",
+    "findingsCount_one": "1 Befund",
+    "findingsCount_other": "{{count}} Befunde",
+    "scopeMode": "Prüfumfang",
+    "scopeFull": "Vollständige Prüfung (alle enthaltenen Dateien)",
+    "scopePartial": "Teilprüfung (seit Commit / Branch)",
+    "changedSince": "Basis-Commit oder Branch",
+    "partialBadge": "Teilweise · seit {{ref}}",
+    "security": {
+      "label": "Sicherheitsprüfung",
+      "description": "Code-Schwachstellen- und Schutz-Audit"
+    },
+    "decepticon": {
+      "label": "Decepticon",
+      "description": "Autonomes adversarielles Testen",
+      "configTitle": "Decepticon-Einsatz (optional)",
+      "configHelp": "Leer lassen für die Standardwerte der Steuerungsebene.",
+      "target": "Ziel-URL oder Host",
+      "workspace": "Arbeitsbereichspfad",
+      "instruction": "Anweisung",
+      "instructionPlaceholder": "Fokus auf Authentifizierung und API-Autorisierung",
+      "approveRoe": "RoE-SHA-256 genehmigen"
+    },
+    "architecture": {
+      "label": "Architektur",
+      "description": "Prüfung der System- und Abhängigkeitsarchitektur"
+    },
+    "control": {
+      "pause": "Pausieren",
+      "resume": "Fortsetzen",
+      "retry": "Wiederholen",
+      "cancel": "Abbrechen"
+    }
+  },
+  "live": {
+    "connected": "Live (WS)",
+    "reconnecting": "Verbindet neu",
+    "announcementsTitle_one": "1 neuer Befund live gemeldet",
+    "announcementsTitle_other": "{{count}} neue Befunde live gemeldet",
+    "clear": "Leeren",
+    "findingToastTitle": "Neuer DeepTest-Befund"
+  },
+  "reports": {
+    "label": "Berichte",
+    "track": "Spur",
+    "allTracks": "Alle Spuren",
+    "format": "Format",
+    "status": "Status",
+    "size": "Größe",
+    "created": "Erstellt",
+    "actions": "Aktionen",
+    "generate": "Bericht erstellen",
+    "view": "Ansehen",
+    "download": "Herunterladen",
+    "close": "Schließen",
+    "loading": "Bericht wird aus der Datenbank geladen…",
+    "pdfInlineNote": "PDF-Berichte können hier nicht direkt angezeigt werden. Nutzen Sie Herunterladen.",
+    "generateFailed": "Bericht konnte nicht angefordert werden.",
+    "previewFailed": "Bericht konnte nicht geladen werden.",
+    "downloadFailed": "Bericht konnte nicht heruntergeladen werden.",
+    "state": {
+      "requested": "In Warteschlange",
+      "rendering": "Wird erstellt",
+      "ready": "Bereit",
+      "failed": "Fehlgeschlagen"
+    },
+    "empty": {
+      "title": "Noch keine Berichte",
+      "text": "HTML- und JSON-Berichte werden nach Abschluss jeder Spur automatisch in der Datenbank gespeichert, oder Sie erstellen oben einen."
     }
   }
 }
