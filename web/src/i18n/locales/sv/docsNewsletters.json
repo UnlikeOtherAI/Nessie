@@ -21,7 +21,8 @@
       "En teampostlåda att skicka från, ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar går tillbaka dit.",
       "En kontaktlista i det valda teamet. Se <lists>Kontakter och CRM</lists>. Kontrollera att du kan läsa mottagarna och skicka från brevlådan innan du schemalägger en kampanj.",
       "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande.",
-      "Du kan också hantera avsändaradresser direkt i inställningarna för nyhetsbrevet."
+      "Du kan också hantera avsändaradresser direkt i inställningarna för nyhetsbrevet.",
+      "Om ingen avsändare är tillgänglig kan du ansluta en brevlåda från utkastet eller registreringsformuläret."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Se hur en kampanj gick",
     "text": [
       "Öppna en skickad kampanj. <strong>Översikt</strong> visar hur många som öppnade, klickade, avregistrerade sig och studsade, var och en jämförd med ditt genomsnitt, de första 24 timmarna, vilka länkar som klickades och varför personer lämnade. <strong>Mottagare</strong> listar varje person och vad de gjorde, och <strong>Visa</strong> begränsar listan till exempel till alla som inte öppnade.",
-      "<strong>Skicka igen…</strong> skickar kampanjen på nytt till personer som gått med i listan sedan dess, eller till personer som inte öppnade den. <strong>Nyhetsbrev</strong> › <strong>Resultat</strong> jämför alla dina kampanjer över en period du väljer."
+      "<strong>Skicka igen…</strong> skickar kampanjen på nytt till personer som gått med i listan sedan dess, eller till personer som inte öppnade den. <strong>Nyhetsbrev</strong> › <strong>Resultat</strong> jämför alla dina kampanjer över en period du väljer.",
+      "Fäll ut en mottagare för att kontrollera leveransen eller öppna kontaktkortet."
     ],
     "figure": {
       "alt": "En skickad kampanjs rapport, med brickor för öppnade, klickade, avregistrerade och studsade, och ett diagram över de första 24 timmarna.",
@@ -177,7 +179,8 @@
       "Under <strong>Lägg till på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in den på din webbplats, eller delar <strong>Länk till formuläret</strong> som Nessie är värd för. På Android kan du även dela den publicerade länken från den här skärmen."
     ],
     "after": [
-      "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen."
+      "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen.",
+      "Fäll ut en blockerad anmälan för att se orsaken."
     ]
   },
   "subscriberAlerts": {

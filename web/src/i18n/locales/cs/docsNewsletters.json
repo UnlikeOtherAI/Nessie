@@ -21,7 +21,8 @@
       "Týmovou schránku, ze které se odesílá, připojenou v <strong>Admin</strong> › <strong>E-mailové adresy</strong>. Odpovědi se do ní vracejí.",
       "Seznam kontaktů ve vybraném týmu. Viz <lists>Kontakty a CRM</lists>. Před naplánováním kampaně ověřte, že můžete číst příjemce a odesílat ze schránky.",
       "Svou poštovní adresu v <strong>Newsletter</strong> › <strong>Nastavení</strong> › <strong>Odesílání</strong>. Vytiskne se v zápatí každého e-mailu.",
-      "Adresy pro odesílání můžete spravovat i přímo v nastavení newsletteru."
+      "Adresy pro odesílání můžete spravovat i přímo v nastavení newsletteru.",
+      "Pokud není k dispozici žádný odesílatel, připojte schránku přímo z konceptu nebo přihlašovacího formuláře."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Podívejte se, jak kampaň dopadla",
     "text": [
       "Otevřete odeslanou kampaň. <strong>Přehled</strong> ukazuje, kolik lidí ji otevřelo, na co klikli, kolik se odhlásilo a kolik se jich vrátilo jako nedoručitelné, každé porovnané s vaším průměrem, prvních 24 hodin, na které odkazy se klikalo a proč lidé odešli. <strong>Příjemci</strong> vypisují každého člověka a to, co udělal, a <strong>Zobrazit</strong> to zúží třeba na všechny, kdo neotevřeli.",
-      "<strong>Odeslat znovu…</strong> pošle kampaň znovu lidem, kteří se od té doby k seznamu připojili, nebo lidem, kteří ji neotevřeli. <strong>Newsletter</strong> › <strong>Výsledky</strong> porovnává všechny vaše kampaně za období, které zvolíte."
+      "<strong>Odeslat znovu…</strong> pošle kampaň znovu lidem, kteří se od té doby k seznamu připojili, nebo lidem, kteří ji neotevřeli. <strong>Newsletter</strong> › <strong>Výsledky</strong> porovnává všechny vaše kampaně za období, které zvolíte.",
+      "Rozbalte příjemce a prohlédněte si podrobnosti o doručení nebo otevřete jeho záznam v kontaktech."
     ],
     "figure": {
       "alt": "Přehled odeslané kampaně s dlaždicemi pro otevřené, prokliknuté, odhlášené a vrácené e-maily a grafem prvních 24 hodin.",
@@ -177,7 +179,8 @@
       "Na záložce <strong>Přidat na váš web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte ho na svůj web, nebo sdílejte <strong>Odkaz na formulář</strong>, který hostuje Nessie. Na Androidu můžete na této obrazovce také sdílet odkaz na zveřejněný formulář."
     ],
     "after": [
-      "Každá přihláška se před započtením potvrzuje e-mailem, takže nikoho nepřidá, že by někdo jiný napsal jeho adresu. Záložka <strong>Přihlášky</strong> ukazuje každou z nich, označuje jednorázové nebo podezřelé a může potvrzovací e-mail poslat znovu."
+      "Každá přihláška se před započtením potvrzuje e-mailem, takže nikoho nepřidá, že by někdo jiný napsal jeho adresu. Záložka <strong>Přihlášky</strong> ukazuje každou z nich, označuje jednorázové nebo podezřelé a může potvrzovací e-mail poslat znovu.",
+      "Rozbalte zablokované přihlášení k odběru a zjistěte důvod zablokování."
     ]
   },
   "subscriberAlerts": {

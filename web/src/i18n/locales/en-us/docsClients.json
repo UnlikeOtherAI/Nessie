@@ -288,7 +288,8 @@
     "after": [
       "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting.",
       "A first message sent from the <strong>Outbox</strong> waits under <strong>Outbox</strong> › <strong>Sent</strong>; once the customer replies, the conversation appears in the <strong>Inbox</strong>.",
-      "If an attachment fails to load and you manage the conversation, open the message menu and choose Retry."
+      "If an attachment fails to load and you manage the conversation, open the message menu and choose Retry.",
+      "On Android, Nessie remembers your inbox sort order and which mailboxes you expanded in Channels for each team."
     ],
     "figure": {
       "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",

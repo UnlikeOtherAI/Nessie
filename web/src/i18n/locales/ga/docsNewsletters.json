@@ -21,7 +21,8 @@
       "Bosca poist foirne chun seoladh uaidh, nasctha faoi <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong>. Téann freagraí ar ais chuige.",
       "Liosta teagmhálaithe i d’fhoireann roghnaithe. Féach <lists>Teagmhálaithe agus an CRM</lists>. Seiceáil gur féidir leat na faighteoirí a léamh agus seoladh ón mbosca poist sula sceidealaíonn tú feachtas.",
       "Do sheoladh poist faoi <strong>Nuachlitir</strong> › <strong>Socruithe</strong> › <strong>Seoladh</strong>. Priontáiltear é i bhun gach ríomhphoist.",
-      "Is féidir leat seoltaí seoltóirí a bhainistiú go díreach ó shocruithe na nuachtlitreach freisin."
+      "Is féidir leat seoltaí seoltóirí a bhainistiú go díreach ó shocruithe na nuachtlitreach freisin.",
+      "Mura bhfuil seoltóir ar fáil, ceangail bosca poist ón dréacht nó ón bhfoirm chlárúcháin."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Féach ar an mbealach a d’éirigh le feachtas",
     "text": [
       "Oscail feachtas seolta. Taispeánann <strong>Forbhreathnú</strong> cé mhéad a d’oscail, a chliceáil, a d’éirigh as agus a seachadadh ar ais, gach ceann acu i gcomparáid le do mheán, na chéad 24 uair an chloig, na naisc a cliceáladh agus cén fáth ar imigh daoine. Liostálann <strong>Faighteoirí</strong> gach duine agus cad a rinne siad, agus cúngaíonn <strong>Taispeáin</strong> é go, mar shampla, gach duine nár oscail é.",
-      "Seolann <strong>Seol arís…</strong> an feachtas arís chuig daoine a chuaigh isteach sa liosta ó shin, nó chuig daoine nár oscail é. Déanann <strong>Nuachlitir</strong> › <strong>Feidhmíocht</strong> comparáid idir do chuid feachtas go léir thar thréimhse a roghnaíonn tú."
+      "Seolann <strong>Seol arís…</strong> an feachtas arís chuig daoine a chuaigh isteach sa liosta ó shin, nó chuig daoine nár oscail é. Déanann <strong>Nuachlitir</strong> › <strong>Feidhmíocht</strong> comparáid idir do chuid feachtas go léir thar thréimhse a roghnaíonn tú.",
+      "Leathnaigh ró an fhaighteora chun sonraí an tseachadta a sheiceáil nó taifead an teagmhálaí a oscailt."
     ],
     "figure": {
       "alt": "Tuarascáil feachtais sheolta, le tíleanna do na daoine a d’oscail, a chliceáil, a d’éirigh as agus a seachadadh ar ais, agus cairt de na chéad 24 uair an chloig.",
@@ -177,7 +179,8 @@
       "Ar <strong>Cuir le do shuíomh</strong>, brúigh <strong>Cóipeáil cód</strong> agus greamaigh isteach i do shuíomh gréasáin é, nó roinn an <strong>Nasc chuig an bhfoirm</strong> a óstálann Nessie. Ar Android, is féidir leat an nasc foilsithe a roinnt ón scáileán seo freisin."
     ],
     "after": [
-      "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís."
+      "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís.",
+      "Leathnaigh clárúchán a cuireadh faoi bhac chun an chúis a fheiceáil."
     ]
   },
   "subscriberAlerts": {

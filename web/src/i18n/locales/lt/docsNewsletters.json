@@ -21,7 +21,8 @@
       "Komandos pašto dėžutė, iš kurios siųsti, prijungta skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Atsakymai grįžta į ją.",
       "Pasirinktos komandos kontaktų sąrašas. Žr. <lists>Kontaktai ir CRM</lists>. Prieš suplanuodami kampaniją patikrinkite, ar galite skaityti gavėjus ir siųsti iš pašto dėžutės.",
       "Jūsų pašto adresas skiltyje <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> › <strong>Siuntimas</strong>. Jis spausdinamas kiekvieno laiško poraštėje.",
-      "Siuntėjo adresus taip pat galite tvarkyti tiesiai iš naujienlaiškio nustatymų."
+      "Siuntėjo adresus taip pat galite tvarkyti tiesiai iš naujienlaiškio nustatymų.",
+      "Jei nėra galimo siuntėjo, prijunkite pašto dėžutę juodraštyje arba prenumeratos formoje."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Pažiūrėkite, kaip sekėsi kampanijai",
     "text": [
       "Atidarykite išsiųstą kampaniją. <strong>Apžvalga</strong> rodo, kiek atidarė, paspaudė, atsisakė ir kiek grįžo, kiekvieną palyginus su jūsų vidurkiu, pirmąsias 24 valandas, kurios nuorodos buvo paspaustos ir kodėl žmonės išėjo. <strong>Gavėjai</strong> išvardija kiekvieną asmenį ir ką jis padarė, o <strong>Rodyti</strong> susiaurina sąrašą, tarkime, iki visų, kurie neatidarė.",
-      "<strong>Siųsti iš naujo…</strong> išsiunčia kampaniją dar kartą žmonėms, kurie nuo tada prisijungė prie sąrašo, arba žmonėms, kurie jos neatidarė. <strong>Naujienlaiškis</strong> › <strong>Rezultatai</strong> palygina visas jūsų kampanijas pasirinktu laikotarpiu."
+      "<strong>Siųsti iš naujo…</strong> išsiunčia kampaniją dar kartą žmonėms, kurie nuo tada prisijungė prie sąrašo, arba žmonėms, kurie jos neatidarė. <strong>Naujienlaiškis</strong> › <strong>Rezultatai</strong> palygina visas jūsų kampanijas pasirinktu laikotarpiu.",
+      "Išskleiskite gavėjo eilutę, kad peržiūrėtumėte pristatymo informaciją arba atvertumėte kontakto kortelę."
     ],
     "figure": {
       "alt": "Išsiųstos kampanijos ataskaita su plytelėmis atidarymams, paspaudimams, atsisakymams ir grąžinimams bei pirmųjų 24 valandų diagrama.",
@@ -177,7 +179,8 @@
       "Skiltyje <strong>Pridėti į savo svetainę</strong> paspauskite <strong>Kopijuoti kodą</strong> ir įklijuokite jį į savo svetainę arba bendrinkite <strong>Nuorodą į formą</strong>, kurią talpina „Nessie“. „Android“ įrenginyje paskelbta nuoroda galite dalytis ir šiame ekrane."
     ],
     "after": [
-      "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo."
+      "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo.",
+      "Išskleiskite užblokuotą prenumeratos užklausą, kad pamatytumėte priežastį."
     ]
   },
   "subscriberAlerts": {

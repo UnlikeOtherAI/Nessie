@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Keep your inbox view and check newsletter delivery on Android",
+  "changes": [
+    "Nessie remembers the inbox sort order and expanded mailboxes for each account and team.",
+    "Expand a newsletter recipient to see opens, clicks, delivery problems and unsubscribe details. Open their contact record from the same row.",
+    "Expand a signup to see any warnings and why it was blocked. If no sender is available, connect a mailbox from the campaign draft or signup form."
+  ]
+}

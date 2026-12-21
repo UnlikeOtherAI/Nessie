@@ -288,7 +288,8 @@
     "after": [
       "Ziņu, kas nav jāatbild, piemēram, pateicību, var atzīmēt kā <strong>Atbilde nav vajadzīga</strong> no tās izvēlnes, tāpēc saruna vairs neskaitās kā gaidoša.",
       "Pirmā ziņa, kas nosūtīta no sadaļas <strong>Izejošās ziņas</strong>, gaida sadaļā <strong>Izejošās ziņas</strong> › <strong>Nosūtīts</strong>; kad klients atbild, saruna parādās sadaļā <strong>Iesūtne</strong>.",
-      "Ja pārvaldāt sarunu un pielikumu neizdodas ielādēt, mēģiniet vēlreiz ziņojuma izvēlnē."
+      "Ja pārvaldāt sarunu un pielikumu neizdodas ielādēt, mēģiniet vēlreiz ziņojuma izvēlnē.",
+      "Android ierīcē Nessie katrai komandai atceras iesūtnes kārtošanas secību un sadaļā Kanāli izvērstās pastkastes."
     ],
     "figure": {
       "alt": "Facebook saruna Klientu iesūtnē pēc Pārņemt, virs ziņām poga Atsākt automātiskās atbildes un atbildes lodziņš apakšā.",

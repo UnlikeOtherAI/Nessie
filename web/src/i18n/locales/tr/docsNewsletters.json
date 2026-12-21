@@ -21,7 +21,8 @@
       "Göndermek için, <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> altında bağlanmış bir ekip posta kutusu. Yanıtlar oraya döner.",
       "A contact list içinde sizin selected ekip. gör <lists>Contacts ve CRM</lists>. Kontrol edin that siz ebilir read recipients ve send şuradan mailbox before siz schedule bir campaign.",
       "<strong>Bülten</strong> › <strong>Ayarlar</strong> › <strong>Gönderim</strong> altında posta adresiniz. Her e-postanın altbilgisinde yazar.",
-      "Gönderen adreslerini doğrudan bülten ayarlarından da yönetebilirsiniz."
+      "Gönderen adreslerini doğrudan bülten ayarlarından da yönetebilirsiniz.",
+      "Kullanılabilir gönderen yoksa taslaktan veya kayıt formundan bir posta kutusu bağlayın."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Bir kampanyanın nasıl gittiğini görün",
     "text": [
       "Gönderilmiş bir kampanyayı açın. <strong>Genel bakış</strong>, kaç kişinin açtığını, tıkladığını, aboneliğini iptal ettiğini ve geri döndüğünü; her birini ortalamanıza karşı, ilk 24 saati, hangi bağlantıların tıklandığını ve insanların neden ayrıldığını gösterir. <strong>Alıcılar</strong>, her kişiyi ve ne yaptığını listeler; <strong>Göster</strong> ise örneğin açmayan herkesi görecek şekilde daraltır.",
-      "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır."
+      "<strong>Yeniden gönder…</strong>, kampanyayı o zamandan beri listeye katılan kişilere ya da açmayanlara yeniden gönderir. <strong>Bülten</strong> › <strong>Performans</strong>, seçtiğiniz bir dönemde tüm kampanyalarınızı karşılaştırır.",
+      "Teslimat ayrıntılarını incelemek veya kişi kaydını açmak için alıcının satırını genişletin."
     ],
     "figure": {
       "alt": "Gönderilmiş bir kampanyanın raporu; açılan, tıklanan, abonelikten çıkılan ve geri dönen için kutucuklar ve ilk 24 saatin bir grafiği.",
@@ -177,7 +179,8 @@
       "<strong>Sitenize ekleyin</strong> altında <strong>Kodu kopyala</strong>’ya basın ve web sitenize yapıştırın ya da Nessie’nin barındırdığı <strong>Forma bağlantı</strong>’yı paylaşın. Android’de yayımlanan bağlantıyı bu ekrandan da paylaşabilirsiniz."
     ],
     "after": [
-      "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir."
+      "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir.",
+      "Neden engellendiğini görmek için engellenen kaydı genişletin."
     ]
   },
   "subscriberAlerts": {

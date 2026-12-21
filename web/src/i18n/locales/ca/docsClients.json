@@ -288,7 +288,8 @@
     "after": [
       "Un missatge que no necessita resposta, com un agraïment, es pot marcar com a <strong>No cal respondre</strong> des del seu menú, de manera que la conversa deixa de comptar com a pendent.",
       "El primer missatge enviat des de la <strong>Safata de sortida</strong> espera a <strong>Safata de sortida</strong> › <strong>Enviats</strong>; quan el client respon, la conversa apareix a la <strong>Safata d'entrada</strong>.",
-      "Si gestioneu la conversa i no es carrega un fitxer adjunt, torneu-ho a provar des del menú del missatge."
+      "Si gestioneu la conversa i no es carrega un fitxer adjunt, torneu-ho a provar des del menú del missatge.",
+      "A Android, Nessie recorda per a cada equip l’ordre de la safata d’entrada i les bústies que has desplegat a Canals."
     ],
     "figure": {
       "alt": "Una conversa de Facebook a la safata de Clients després de Pren el control, amb Reprèn les respostes automàtiques sobre els missatges i la caixa de resposta a sota.",

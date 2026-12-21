@@ -288,7 +288,8 @@
     "after": [
       "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada como <strong>Não é necessária resposta</strong> no seu menu, para que a conversa deixe de contar como pendente.",
       "Uma primeira mensagem enviada a partir da <strong>Caixa de saída</strong> fica em <strong>Caixa de saída</strong> › <strong>Enviadas</strong>; quando o cliente responde, a conversa aparece na <strong>Caixa de entrada</strong>.",
-      "Se gere a conversa e um anexo não carregar, tente novamente no menu da mensagem."
+      "Se gere a conversa e um anexo não carregar, tente novamente no menu da mensagem.",
+      "No Android, a Nessie memoriza para cada equipa a ordenação da caixa de entrada e as caixas de correio que expandiu em Canais."
     ],
     "figure": {
       "alt": "Uma conversa do Facebook na caixa de entrada de Clientes depois de Assumir, com Retomar respostas automáticas acima das mensagens e a caixa de resposta por baixo.",

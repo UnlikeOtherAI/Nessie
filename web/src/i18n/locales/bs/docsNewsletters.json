@@ -21,7 +21,8 @@
       "Sanduče tima s kojeg se šalje, povezano pod <strong>Admin</strong> › <strong>Adrese e-pošte</strong>. Odgovori se vraćaju na njega.",
       "Spisak kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Provjerite da možete čitati primaoce i slati iz sandučića prije zakazivanja kampanje.",
       "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Štampa se u podnožju svakog e-maila.",
-      "Adresama pošiljaoca možete upravljati i direktno iz postavki biltena."
+      "Adresama pošiljaoca možete upravljati i direktno iz postavki biltena.",
+      "Ako nema dostupnog pošiljaoca, povežite poštanski sandučić iz nacrta ili obrasca za prijavu."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Pogledajte kako je kampanja prošla",
     "text": [
       "Otvorite poslatu kampanju. <strong>Pregled</strong> prikazuje koliko ih je otvorilo, kliknulo, odjavilo se i odbijeno, svako u poređenju s vašim prosjekom, prvih 24 sata, koji linkovi su kliknuti i zašto su ljudi otišli. <strong>Primaoci</strong> navodi svaku osobu i šta je uradila, a <strong>Prikaži</strong> sužava prikaz na, recimo, sve koji nisu otvorili.",
-      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo osobama koje su se od tada pridružile spisku, ili osobama koje je nisu otvorile. <strong>Newsletter</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete."
+      "<strong>Pošalji ponovo…</strong> šalje kampanju ponovo osobama koje su se od tada pridružile spisku, ili osobama koje je nisu otvorile. <strong>Newsletter</strong> › <strong>Učinak</strong> upoređuje sve vaše kampanje u periodu koji izaberete.",
+      "Proširite red primaoca da provjerite detalje dostave ili otvorite zapis kontakta."
     ],
     "figure": {
       "alt": "Izvještaj poslate kampanje, s pločicama za otvoreno, kliknuto, odjavljeno i odbijeno, i grafikonom prvih 24 sata.",
@@ -177,7 +179,8 @@
       "Na <strong>Dodaj na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga u svoju web stranicu, ili podijelite <strong>Link do formulara</strong> koji Nessie hostuje. Na Androidu s ovog ekrana možete podijeliti i objavljeni link."
     ],
     "after": [
-      "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu."
+      "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu.",
+      "Proširite blokiranu prijavu da vidite razlog blokiranja."
     ]
   },
   "subscriberAlerts": {

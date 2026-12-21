@@ -21,7 +21,8 @@
       "En teampostkasse at sende fra, forbundet under <strong>Admin</strong> › <strong>Mailadresser</strong>. Svar sendes tilbage til den.",
       "En kontaktliste i dit valgte team. Se <lists>Kontakter og CRM</lists>. Kontrollér, at du kan læse modtagerne og sende fra postkassen, før du planlægger en kampagne.",
       "Din postadresse under <strong>Nyhedsbrev</strong> › <strong>Indstillinger</strong> › <strong>Afsendelse</strong>. Den trykkes i sidefoden på hver mail.",
-      "Du kan også administrere afsenderadresser direkte fra nyhedsbrevets indstillinger."
+      "Du kan også administrere afsenderadresser direkte fra nyhedsbrevets indstillinger.",
+      "Hvis der ikke er en tilgængelig afsender, kan du tilknytte en postkasse fra kladden eller tilmeldingsformularen."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Se hvordan en kampagne gik",
     "text": [
       "Åbn en afsendt kampagne. <strong>Oversigt</strong> viser, hvor mange der åbnede, klikkede, afmeldte sig og fik bounce, hver sammenlignet med dit gennemsnit, de første 24 timer, hvilke links der blev klikket på, og hvorfor folk forlod. <strong>Modtagere</strong> lister hver person og hvad de gjorde, og <strong>Vis</strong> indsnævrer den til fx alle, der ikke åbnede.",
-      "<strong>Send igen…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til personer, der ikke åbnede den. <strong>Nyhedsbrev</strong> › <strong>Resultater</strong> sammenligner alle dine kampagner over en periode, du vælger."
+      "<strong>Send igen…</strong> sender kampagnen igen til personer, der er kommet på listen siden, eller til personer, der ikke åbnede den. <strong>Nyhedsbrev</strong> › <strong>Resultater</strong> sammenligner alle dine kampagner over en periode, du vælger.",
+      "Fold en modtager ud for at se leveringsoplysningerne eller åbne kontaktkortet."
     ],
     "figure": {
       "alt": "Rapporten for en afsendt kampagne med fliser for åbnet, klikket, afmeldt og bounced, og et diagram over de første 24 timer.",
@@ -177,7 +179,8 @@
       "Under <strong>Føj til din side</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, eller deler <strong>Link til formularen</strong>, som Nessie hoster. På Android kan du også dele det offentliggjorte link fra denne skærm."
     ],
     "after": [
-      "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen."
+      "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen.",
+      "Fold en blokeret tilmelding ud for at se årsagen."
     ]
   },
   "subscriberAlerts": {

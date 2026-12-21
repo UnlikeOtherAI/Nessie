@@ -288,7 +288,8 @@
     "after": [
       "En besked, der ikke kræver et svar, fx et tak, kan markeres <strong>Intet svar nødvendigt</strong> fra dens menu, så samtalen holder op med at tælle som ventende.",
       "En første besked sendt fra <strong>Udbakke</strong> venter under <strong>Udbakke</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Indbakke</strong>.",
-      "Hvis du administrerer samtalen, kan du prøve at hente en manglende vedhæftet fil igen fra beskedens menu."
+      "Hvis du administrerer samtalen, kan du prøve at hente en manglende vedhæftet fil igen fra beskedens menu.",
+      "På Android husker Nessie for hvert team, hvordan du sorterer indbakken, og hvilke postkasser du har foldet ud i Kanaler."
     ],
     "figure": {
       "alt": "En Facebook-samtale i Clients-indbakken efter Overtag, med Genoptag automatiske svar over beskederne og svarfeltet under.",

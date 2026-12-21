@@ -21,7 +21,8 @@
       "Wspólną skrzynkę zespołu, z której wysyłasz, podłączoną w <strong>Administracja</strong> › <strong>Adresy e-mail</strong>. Odpowiedzi wracają do niej.",
       "Lista kontaktów w wybranym zespole. Zobacz <lists>Kontakty i CRM</lists>. Sprawdź, że możesz odczytać odbiorców i wysyłać z skrzynki pocztowej przed zaplanowaniem kampanii.",
       "Twój adres pocztowy w <strong>Newsletter</strong> › <strong>Ustawienia</strong> › <strong>Wysyłanie</strong>. Jest drukowany w stopce każdego e-maila.",
-      "Adresami nadawców możesz też zarządzać bezpośrednio w ustawieniach newslettera."
+      "Adresami nadawców możesz też zarządzać bezpośrednio w ustawieniach newslettera.",
+      "Jeśli nie ma dostępnego nadawcy, połącz skrzynkę pocztową w wersji roboczej lub w formularzu zapisu."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Zobacz, jak poszła kampania",
     "text": [
       "Otwórz wysłaną kampanię. <strong>Przegląd</strong> pokazuje, ile osób otworzyło, kliknęło, wypisało się i ile wiadomości się odbiło, każdą wartość w porównaniu z twoją średnią, pierwsze 24 godziny, które linki kliknięto i powody, dla których ludzie odeszli. <strong>Odbiorcy</strong> wymienia każdą osobę i to, co zrobiła, a <strong>Pokaż</strong> zawęża listę, na przykład do wszystkich, którzy nie otworzyli.",
-      "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie."
+      "<strong>Wyślij ponownie…</strong> wysyła kampanię ponownie do osób, które dołączyły do listy od tego czasu, albo do tych, którzy jej nie otworzyli. <strong>Newsletter</strong> › <strong>Skuteczność</strong> porównuje wszystkie twoje kampanie w wybranym okresie.",
+      "Rozwiń wiersz odbiorcy, aby sprawdzić szczegóły dostarczenia lub otworzyć kartę kontaktu."
     ],
     "figure": {
       "alt": "Raport wysłanej kampanii z kafelkami otwarć, kliknięć, wypisań i odbić oraz wykresem pierwszych 24 godzin.",
@@ -177,7 +179,8 @@
       "W sekcji <strong>Dodaj do swojej strony</strong> naciśnij <strong>Kopiuj kod</strong> i wklej go na swoją stronę, albo udostępnij <strong>Link do formularza</strong>, który hostuje Nessie. Na Androidzie możesz też udostępnić opublikowany link z tego ekranu."
     ],
     "after": [
-      "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie."
+      "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie.",
+      "Rozwiń zablokowane zgłoszenie, aby poznać przyczynę blokady."
     ]
   },
   "subscriberAlerts": {

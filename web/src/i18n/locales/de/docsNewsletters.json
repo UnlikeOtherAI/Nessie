@@ -21,7 +21,8 @@
       "Ein Team-Postfach zum Senden, verbunden unter <strong>Admin</strong> › <strong>E-Mail-Adressen</strong>. Antworten gehen dorthin zurück.",
       "Eine Kontaktliste im ausgewählten Team. Siehe <lists>Kontakte und das CRM</lists>. Prüfen Sie vor dem Planen einer Kampagne, ob Sie die Empfänger lesen und vom Postfach aus senden dürfen.",
       "Ihre Postanschrift unter <strong>Newsletter</strong> › <strong>Einstellungen</strong> › <strong>Versand</strong>. Sie steht in der Fußzeile jeder E-Mail.",
-      "Du kannst die Absenderadressen auch direkt in den Newsletter-Einstellungen verwalten."
+      "Du kannst die Absenderadressen auch direkt in den Newsletter-Einstellungen verwalten.",
+      "Wenn kein Absender verfügbar ist, verbinden Sie direkt im Entwurf oder im Anmeldeformular ein Postfach."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Sehen, wie eine Kampagne gelaufen ist",
     "text": [
       "Öffnen Sie eine gesendete Kampagne. <strong>Übersicht</strong> zeigt, wie viele sie geöffnet, angeklickt, abbestellt und zurückgewiesen haben, jeweils im Vergleich zu Ihrem Durchschnitt, die ersten 24 Stunden, welche Links angeklickt wurden und warum Menschen gegangen sind. <strong>Empfänger</strong> listet jede Person und ihre Aktionen auf, und <strong>Anzeigen</strong> engt das ein, etwa auf alle, die nicht geöffnet haben.",
-      "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl."
+      "<strong>Erneut senden…</strong> schickt die Kampagne noch einmal an Personen, die seither der Liste beigetreten sind, oder an Personen, die sie nicht geöffnet haben. <strong>Newsletter</strong> › <strong>Leistung</strong> vergleicht alle Ihre Kampagnen über einen Zeitraum Ihrer Wahl.",
+      "Klappen Sie einen Empfänger auf, um die Zustelldetails anzusehen oder seinen Kontakteintrag zu öffnen."
     ],
     "figure": {
       "alt": "Der Bericht einer gesendeten Kampagne mit Kacheln für geöffnet, angeklickt, abbestellt und zurückgewiesen sowie einem Diagramm der ersten 24 Stunden.",
@@ -177,7 +179,8 @@
       "Drücken Sie unter <strong>Auf Ihre Website übernehmen</strong> auf <strong>Code kopieren</strong> und fügen Sie ihn in Ihre Website ein, oder teilen Sie den <strong>Link zum Formular</strong>, den Nessie hostet. Unter Android können Sie auf dieser Seite auch den veröffentlichten Link teilen."
     ],
     "after": [
-      "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden."
+      "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden.",
+      "Klappen Sie eine blockierte Anmeldung auf, um den Grund zu sehen."
     ]
   },
   "subscriberAlerts": {

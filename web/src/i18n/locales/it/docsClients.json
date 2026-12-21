@@ -288,7 +288,8 @@
     "after": [
       "Un messaggio che non richiede risposta, come un ringraziamento, può essere contrassegnato come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione smette di contare come in attesa.",
       "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>.",
-      "Se gestisci la conversazione e un allegato non si carica, riprova dal menu del messaggio."
+      "Se gestisci la conversazione e un allegato non si carica, riprova dal menu del messaggio.",
+      "Su Android, Nessie ricorda per ogni team come hai ordinato la posta in arrivo e quali caselle hai espanso in Canali."
     ],
     "figure": {
       "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi risposte automatiche sopra i messaggi e la casella di risposta sotto.",

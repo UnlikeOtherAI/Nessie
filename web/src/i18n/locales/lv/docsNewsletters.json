@@ -21,7 +21,8 @@
       "Komandas pastkaste, no kuras sūtīt, savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Atbildes nonāk tajā.",
       "Atlasītās komandas kontaktu saraksts. Skatiet <lists>Kontakti un CRM</lists>. Pirms kampaņas ieplānošanas pārbaudiet, vai varat lasīt adresātus un sūtīt no pastkastes.",
       "Jūsu pasta adrese sadaļā <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> › <strong>Sūtīšana</strong>. Tā tiek drukāta katra e-pasta kājenē.",
-      "Sūtītāja adreses varat pārvaldīt arī tieši jaunumu vēstules iestatījumos."
+      "Sūtītāja adreses varat pārvaldīt arī tieši jaunumu vēstules iestatījumos.",
+      "Ja nav pieejams neviens sūtītājs, pievienojiet pastkasti no melnraksta vai pieteikšanās veidlapas."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Redziet, kā kampaņa veicās",
     "text": [
       "Atveriet nosūtītu kampaņu. <strong>Pārskats</strong> rāda, cik atvēra, noklikšķināja, atteicās un kuriem neizdevās piegādāt, katru salīdzinājumā ar jūsu vidējo, pirmās 24 stundas, kuras saites tika noklikšķinātas un kāpēc cilvēki aizgāja. <strong>Saņēmēji</strong> uzskaita katru personu un to, ko viņi darīja, un <strong>Rādīt</strong> to sašaurina, piemēram, līdz visiem, kas neatvēra.",
-      "<strong>Nosūtīt atkārtoti…</strong> sūta kampaņu vēlreiz cilvēkiem, kas kopš tā laika pievienojās sarakstam, vai tiem, kas to neatvēra. <strong>Jaunumu vēstule</strong> › <strong>Rezultāti</strong> salīdzina visas jūsu kampaņas izvēlētā periodā."
+      "<strong>Nosūtīt atkārtoti…</strong> sūta kampaņu vēlreiz cilvēkiem, kas kopš tā laika pievienojās sarakstam, vai tiem, kas to neatvēra. <strong>Jaunumu vēstule</strong> › <strong>Rezultāti</strong> salīdzina visas jūsu kampaņas izvēlētā periodā.",
+      "Izvērsiet saņēmēja rindu, lai apskatītu piegādes informāciju vai atvērtu kontaktpersonas kartīti."
     ],
     "figure": {
       "alt": "Nosūtītas kampaņas pārskats ar kartītēm atvērtajiem, noklikšķinātajiem, atteikušajiem un neizdevušos piegādēm un pirmo 24 stundu diagrammu.",
@@ -177,7 +179,8 @@
       "Sadaļā <strong>Pievienot savai vietnei</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet to savā tīmekļa vietnē vai dalieties ar <strong>Saiti uz veidlapu</strong>, ko mitina Nessie. Android ierīcē publicēto saiti varat kopīgot arī šajā ekrānā."
     ],
     "after": [
-      "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz."
+      "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz.",
+      "Izvērsiet bloķēto pieteikumu, lai skatītu bloķēšanas iemeslu."
     ]
   },
   "subscriberAlerts": {

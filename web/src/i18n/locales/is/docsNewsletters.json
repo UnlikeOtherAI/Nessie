@@ -21,7 +21,8 @@
       "Sameiginlegt pósthólf teymisins til að senda úr, tengt undir <strong>Stjórnun</strong> › <strong>Netföng</strong>. Svör fara aftur þangað.",
       "Tengiliðalisti í völdu teyminu þínu. Sjá <lists>tengiliði og CRM</lists>. Athugaðu að þú getir lesið viðtakendur og sent úr pósthólfinu áður en þú tímasetur herferð.",
       "Póstfangið þitt undir <strong>Fréttabréf</strong> › <strong>Stillingar</strong> › <strong>Sending</strong>. Það er prentað í fótinn á hverjum tölvupósti.",
-      "Þú getur líka stjórnað netföngum sendenda beint í stillingum fréttabréfsins."
+      "Þú getur líka stjórnað netföngum sendenda beint í stillingum fréttabréfsins.",
+      "Ef enginn sendandi er tiltækur geturðu tengt pósthólf úr drögunum eða skráningareyðublaðinu."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Sjáðu hvernig herferð gekk",
     "text": [
       "Opnaðu senda herferð. <strong>Yfirlit</strong> sýnir hversu margir opnuðu, smelltu, afskráðu sig og fengu hafnað, hvert þeirra borið saman við meðaltalið þitt, fyrstu 24 klukkustundirnar, hvaða tenglar voru smelltir og hvers vegna fólk hætti. <strong>Móttakendur</strong> listar hverja manneskju og hvað hún gerði, og <strong>Sýna</strong> þrengir það til dæmis að öllum sem opnuðu ekki.",
-      "<strong>Senda aftur…</strong> sendir herferðina aftur til fólks sem bættist á listann síðan, eða til fólks sem opnaði hana ekki. <strong>Fréttabréf</strong> › <strong>Árangur</strong> ber saman allar herferðir þínar á tímabili sem þú velur."
+      "<strong>Senda aftur…</strong> sendir herferðina aftur til fólks sem bættist á listann síðan, eða til fólks sem opnaði hana ekki. <strong>Fréttabréf</strong> › <strong>Árangur</strong> ber saman allar herferðir þínar á tímabili sem þú velur.",
+      "Opnaðu línu viðtakanda til að skoða upplýsingar um afhendingu eða opna tengiliðaspjaldið."
     ],
     "figure": {
       "alt": "Skýrsla senda herferðar, með reitum fyrir opnað, smellt, afskráð og hafnað, og línuriti af fyrstu 24 klukkustundunum.",
@@ -177,7 +179,8 @@
       "Undir <strong>Bæta á vefsíðuna þína</strong> ýtirðu á <strong>Afrita kóða</strong> og límir hann inn á vefsíðuna þína, eða deilir <strong>Tengli á eyðublaðið</strong> sem Nessie hýsir. Í Android geturðu líka deilt birta tenglinum af þessum skjá."
     ],
     "after": [
-      "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur."
+      "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur.",
+      "Opnaðu skráningu sem var stöðvuð til að sjá ástæðuna."
     ]
   },
   "subscriberAlerts": {

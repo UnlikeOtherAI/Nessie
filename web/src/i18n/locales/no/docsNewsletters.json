@@ -21,7 +21,8 @@
       "En teampostboks å sende fra, koblet til under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar sendes tilbake dit.",
       "En kontaktliste i det valgte teamet ditt. Se <lists>Kontakter og CRM</lists>. Kontroller at du kan lese mottakerne og sende fra postkassen før du planlegger en kampanje.",
       "Din postadresse under <strong>Nyhetsbrev</strong> › <strong>Innstillinger</strong> › <strong>Sending</strong>. Den skrives ut i bunnteksten på hver e-post.",
-      "Du kan også administrere avsenderadresser direkte fra innstillingene for nyhetsbrevet."
+      "Du kan også administrere avsenderadresser direkte fra innstillingene for nyhetsbrevet.",
+      "Hvis ingen avsendere er tilgjengelige, kan du koble til en postboks fra utkastet eller påmeldingsskjemaet."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Se hvordan en kampanje gikk",
     "text": [
       "Åpne en sendt kampanje. <strong>Oversikt</strong> viser hvor mange som åpnet, klikket, meldte seg av og fikk e-posten returnert, hver målt mot gjennomsnittet ditt, de første 24 timene, hvilke lenker som ble klikket, og hvorfor folk dro. <strong>Mottakere</strong> lister hver person og hva de gjorde, og <strong>Vis</strong> begrenser listen til for eksempel alle som ikke åpnet.",
-      "<strong>Send på nytt…</strong> sender kampanjen igjen til personer som ble med på listen siden, eller til personer som ikke åpnet den. <strong>Nyhetsbrev</strong> › <strong>Resultater</strong> sammenligner alle kampanjene dine over en periode du velger."
+      "<strong>Send på nytt…</strong> sender kampanjen igjen til personer som ble med på listen siden, eller til personer som ikke åpnet den. <strong>Nyhetsbrev</strong> › <strong>Resultater</strong> sammenligner alle kampanjene dine over en periode du velger.",
+      "Utvid en mottaker for å se leveringsdetaljene eller åpne kontaktkortet."
     ],
     "figure": {
       "alt": "Rapporten for en sendt kampanje, med flis for åpnet, klikket, meldt av og returnert, og et diagram over de første 24 timene.",
@@ -177,7 +179,8 @@
       "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for. På Android kan du også dele den publiserte lenken fra denne skjermen."
     ],
     "after": [
-      "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt."
+      "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt.",
+      "Utvid en blokkert påmelding for å se årsaken."
     ]
   },
   "subscriberAlerts": {

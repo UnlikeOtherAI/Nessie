@@ -21,7 +21,8 @@
       "Een teampostbus om vanuit te versturen, gekoppeld onder <strong>Admin</strong> › <strong>E-mailadressen</strong>. Antwoorden gaan daarnaartoe terug.",
       "Een contactlijst in je geselecteerde team. Zie <lists>Contacten en de CRM</lists>. Controleer of je de ontvangers kunt lezen en vanuit de mailbox kunt verzenden voordat je een campagne plant.",
       "Je postadres onder <strong>Nieuwsbrief</strong> › <strong>Instellingen</strong> › <strong>Verzenden</strong>. Het wordt afgedrukt in de voettekst van elke e-mail.",
-      "Je kunt afzenderadressen ook rechtstreeks beheren vanuit de instellingen van de nieuwsbrief."
+      "Je kunt afzenderadressen ook rechtstreeks beheren vanuit de instellingen van de nieuwsbrief.",
+      "Als er geen afzender beschikbaar is, koppel je een postvak vanuit het concept of het aanmeldformulier."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Zie hoe een campagne het deed",
     "text": [
       "Open een verzonden campagne. <strong>Overzicht</strong> toont hoeveel mensen hebben geopend, geklikt, zich hebben afgemeld en zijn teruggekaatst, elk afgezet tegen je gemiddelde, de eerste 24 uur, op welke links is geklikt en waarom mensen zijn vertrokken. <strong>Ontvangers</strong> toont elke persoon en wat hij heeft gedaan, en <strong>Tonen</strong> beperkt de lijst tot bijvoorbeeld iedereen die niet heeft geopend.",
-      "<strong>Opnieuw versturen…</strong> stuurt de campagne opnieuw naar mensen die sindsdien op de lijst zijn gekomen, of naar mensen die haar niet hebben geopend. <strong>Nieuwsbrief</strong> › <strong>Resultaten</strong> vergelijkt al je campagnes over een periode die je kiest."
+      "<strong>Opnieuw versturen…</strong> stuurt de campagne opnieuw naar mensen die sindsdien op de lijst zijn gekomen, of naar mensen die haar niet hebben geopend. <strong>Nieuwsbrief</strong> › <strong>Resultaten</strong> vergelijkt al je campagnes over een periode die je kiest.",
+      "Klap een ontvanger uit om de bezorggegevens te bekijken of de contactkaart te openen."
     ],
     "figure": {
       "alt": "Het rapport van een verzonden campagne, met tegels voor geopend, geklikt, afgemeld en teruggekaatst, en een grafiek van de eerste 24 uur.",
@@ -177,7 +179,8 @@
       "Druk bij <strong>Aan je site toevoegen</strong> op <strong>Code kopiëren</strong> en plak die in je website, of deel de <strong>Link naar het formulier</strong> die Nessie host. Op Android kun je de gepubliceerde link ook vanaf dit scherm delen."
     ],
     "after": [
-      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen."
+      "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen.",
+      "Klap een geblokkeerde aanmelding uit om de reden te zien."
     ]
   },
   "subscriberAlerts": {

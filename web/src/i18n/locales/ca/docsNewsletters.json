@@ -21,7 +21,8 @@
       "Una bústia de l'equip des de la qual enviar, connectada a <strong>Admin</strong> › <strong>Adreces de correu</strong>. Les respostes hi tornen.",
       "Una llista de contactes de l'equip seleccionat. Consulta <lists>Contactes i el CRM</lists>. Comprova que puguis llegir els destinataris i enviar des de la bústia abans de programar una campanya.",
       "La teva adreça postal a <strong>Butlletí</strong> › <strong>Configuració</strong> › <strong>Enviament</strong>. S'imprimeix al peu de cada correu electrònic.",
-      "També pots gestionar les adreces d’enviament directament des de la configuració del butlletí."
+      "També pots gestionar les adreces d’enviament directament des de la configuració del butlletí.",
+      "Si no hi ha cap remitent disponible, connecta una bústia des de l’esborrany o el formulari de subscripció."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Mira com ha anat una campanya",
     "text": [
       "Obre una campanya enviada. <strong>Visió general</strong> mostra quants l'han obert, han fet clic, s'han donat de baixa i han rebotat, cadascun comparat amb la teva mitjana, les primeres 24 hores, quins enllaços s'han clicat i per què se n'ha anat la gent. <strong>Destinataris</strong> enumera cada persona i què ha fet, i <strong>Mostra</strong> el redueix, per exemple, a tots els que no l'han obert.",
-      "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries."
+      "<strong>Torna a enviar…</strong> envia la campanya de nou a les persones que s'han unit a la llista des de llavors, o a les que no l'han obert. <strong>Butlletí</strong> › <strong>Rendiment</strong> compara totes les teves campanyes durant un període que tries.",
+      "Desplega un destinatari per consultar els detalls del lliurament o obrir la seva fitxa de contacte."
     ],
     "figure": {
       "alt": "L'informe d'una campanya enviada, amb blocs per a obertes, clicats, baixes i rebots, i un gràfic de les primeres 24 hores.",
@@ -177,7 +179,8 @@
       "A <strong>Afegeix-lo a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa'l a la teva web, o comparteix l'<strong>Enllaç al formulari</strong> que aloja Nessie. A Android també podeu compartir l’enllaç publicat des d’aquesta pantalla."
     ],
     "after": [
-      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació."
+      "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació.",
+      "Desplega una subscripció bloquejada per veure’n el motiu."
     ]
   },
   "subscriberAlerts": {

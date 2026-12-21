@@ -21,7 +21,8 @@
       "A team mailbox to send from, connected under <strong>Admin</strong> › <strong>Email addresses</strong>. Replies go back to it.",
       "A contact list in your selected team. See <lists>Contacts and the CRM</lists>. Check that you can read the recipients and send from the mailbox before you schedule a campaign.",
       "Your postal address under <strong>Newsletter</strong> › <strong>Settings</strong> › <strong>Sending</strong>. It is printed in the footer of every email.",
-      "You can also manage sender addresses directly from Newsletter settings."
+      "You can also manage sender addresses directly from Newsletter settings.",
+      "If no sender is available, connect a mailbox from the draft or signup form."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "See how a campaign did",
     "text": [
       "Open a sent campaign. <strong>Overview</strong> shows how many opened, clicked, unsubscribed and bounced, each against your average, the first 24 hours, which links were clicked and why people left. <strong>Recipients</strong> lists each person and what they did, and <strong>Show</strong> narrows it to, say, everyone who did not open.",
-      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose."
+      "<strong>Resend…</strong> sends the campaign again to people who joined the list since, or to people who did not open it. <strong>Newsletter</strong> › <strong>Performance</strong> compares all your campaigns over a period you choose.",
+      "Expand a recipient to check delivery details or open their contact record."
     ],
     "figure": {
       "alt": "A sent campaign's report, with tiles for opened, clicked, unsubscribed and bounced, and a chart of the first 24 hours.",
@@ -177,7 +179,8 @@
       "On <strong>Add to your site</strong>, press <strong>Copy code</strong> and paste it into your website, or share the <strong>Link to the form</strong> that Nessie hosts. On Android, you can also share the published link from this screen."
     ],
     "after": [
-      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again."
+      "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again.",
+      "Expand a blocked signup to see why it was blocked."
     ]
   },
   "subscriberAlerts": {

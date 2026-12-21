@@ -455,16 +455,13 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - Visit nine ordinary rooms and a DM. Reopen Channels and choose **Recent channels**.
   Verify the newest eight rooms in order, no DM or repeats, and no room locked in
   the current directory. Switch teams. Check that no previous team’s entries appear.
-- Give two signed-in accounts the same name. In Account, verify both email addresses
-  and the available photos, both before and after opening a hosted destination.
-- In People and in Inbox → Customer details, assign an address. Search Locations
-  for Quay. Load the second ten and choose Quay studio 11. Search again for a
-  missing name, create it and check that the same address is assigned. Drop the
-  assignment response after creation. Background the reader and reopen it. After
-  the access checks pass, retry with the same request ID and original revision.
-  Check that only one location was created. The link failure must explain that
-  the assignment failed. Switch between Person, Business and Location and
-  confirm that each search is labelled for the selected record type.
+- In Account, check same-name users’ emails and photos before and after a hosted visit.
+- Choose Oldest in Inbox and expand a mailbox in Channels. Reopen All and relaunch. Verify both choices per team.
+- From People and Inbox → Customer details, assign an address. Check the Person, Business
+  and Location search labels. Search Locations for Quay. Load ten more and choose Quay studio 11.
+  Create a missing location. Drop the assignment response, check the failure message,
+  background the reader and return. After the access checks, retry with the original request ID
+  and revision. Verify one location and the correct assignment.
 - Background Customer details and revoke transcript access. Return without a new
   session. Verify the contact is hidden. Repeat for a record’s Finance tab with
   only Finance access revoked, well before the old lease would have expired.
@@ -483,6 +480,9 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   endpoint read and check that Retry and Open in web are both available.
 - Start a campaign and signup form from People. Verify the list, clear it, then try a list you lost.
   In Newsletter settings test sender addresses, alert and list agents, and pictures on page two.
+- With no sender available, open mailbox setup from a draft and from a signup form.
+  Expand a blocked signup and check the reason and flags. Expand recipients to check counts,
+  last activity, delivery failures, bounces, unsubscribe reasons and the linked contact.
 - Edit email → Text. Format the second repeated word. Add and remove a link. Test a quote, list,
   centred text and literal HTML paste. Reopen, preview and check toolbar labels in TalkBack at 140%.
   Pan the 640 dp Desktop preview. Phone resets to 360 dp. Check a 48 px portrait in both.

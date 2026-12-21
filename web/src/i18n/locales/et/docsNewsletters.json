@@ -21,7 +21,8 @@
       "Meeskonna postkast, millelt saata, ühendatud jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong>. Vastused tulevad sinna tagasi.",
       "Kontaktide loend sinu valitud meeskonnas. Vaata <lists>Kontakte ja CRM-i</lists>. Enne kampaania ajastamist kontrolli, et saad adressaate lugeda ja postkastist saata.",
       "Sinu postiaadress jaotises <strong>Uudiskiri</strong> › <strong>Seaded</strong> › <strong>Saatmine</strong>. See trükitakse iga e-kirja jalusesse.",
-      "Saatja aadresse saad hallata ka otse uudiskirja seadetest."
+      "Saatja aadresse saad hallata ka otse uudiskirja seadetest.",
+      "Kui ühtegi saatjat pole saadaval, ühenda postkast mustandis või liitumisvormil."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Vaata, kuidas kampaania läks",
     "text": [
       "Ava saadetud kampaania. <strong>Ülevaade</strong> näitab, mitu avasid, klõpsas, loobus ja põrkas tagasi, iga näitaja võrdluses sinu keskmisega, esimesed 24 tundi, millistel linkidel klõpsati ja miks inimesed lahkusid. <strong>Saajad</strong> loetleb iga inimese ja tema tegevuse, ning <strong>Näita</strong> piirab selle näiteks kõigile, kes ei avanud.",
-      "<strong>Saada uuesti…</strong> saadab kampaania uuesti inimestele, kes liitusid loendiga pärast seda, või inimestele, kes seda ei avanud. <strong>Uudiskiri</strong> › <strong>Tulemused</strong> võrdleb kõiki sinu kampaaniaid valitud ajavahemiku jooksul."
+      "<strong>Saada uuesti…</strong> saadab kampaania uuesti inimestele, kes liitusid loendiga pärast seda, või inimestele, kes seda ei avanud. <strong>Uudiskiri</strong> › <strong>Tulemused</strong> võrdleb kõiki sinu kampaaniaid valitud ajavahemiku jooksul.",
+      "Laienda saaja rida, et vaadata kohaletoimetamise üksikasju või avada kontaktikaart."
     ],
     "figure": {
       "alt": "Saadetud kampaania aruanne, kus on plaadid avamiste, klõpsude, loobumiste ja tagasipõrgete kohta ning esimese 24 tunni diagramm.",
@@ -177,7 +179,8 @@
       "Jaotises <strong>Lisa oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi see oma veebilehele või jaga linki <strong>Vormi link</strong>, mida Nessie majutab. Androidis saate avaldatud linki jagada ka sellelt kuvalt."
     ],
     "after": [
-      "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata."
+      "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata.",
+      "Laienda blokeeritud liitumist, et näha blokeerimise põhjust."
     ]
   },
   "subscriberAlerts": {

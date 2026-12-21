@@ -21,7 +21,8 @@
       "O cutie poștală a echipei de pe care să trimiteți, conectată sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>. Răspunsurile se întorc acolo.",
       "O listă de contacte din echipa selectată. Consultați <lists>Contacts și CRM</lists>. Verificați dacă puteți citi destinatarii și trimiteți din căsuța poștală înainte de a programa o campanie.",
       "Adresa dvs. poștală sub <strong>Buletin informativ</strong> › <strong>Setări</strong> › <strong>Se trimite</strong>. Apare în subsolul fiecărui e-mail.",
-      "Poți gestiona adresele expeditorilor și direct din setările buletinului informativ."
+      "Poți gestiona adresele expeditorilor și direct din setările buletinului informativ.",
+      "Dacă nu există un expeditor disponibil, conectează o căsuță de e-mail din ciornă sau din formularul de înscriere."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Vedeți cum a mers o campanie",
     "text": [
       "Deschideți o campanie trimisă. <strong>Prezentare generală</strong> arată câți au deschis, au dat clic, s-au dezabonat și au fost respinși, fiecare comparat cu media dvs., primele 24 de ore, ce linkuri au fost apăsate și de ce au plecat oamenii. <strong>Destinatari</strong> listează fiecare persoană și ce a făcut, iar <strong>Afișați</strong> o restrânge, de exemplu, la toți cei care nu au deschis.",
-      "<strong>Retrimite…</strong> trimite din nou campania celor care s-au alăturat listei între timp sau celor care nu au deschis-o. <strong>Buletin informativ</strong> › <strong>Performanță</strong> compară toate campaniile dvs. pe o perioadă aleasă."
+      "<strong>Retrimite…</strong> trimite din nou campania celor care s-au alăturat listei între timp sau celor care nu au deschis-o. <strong>Buletin informativ</strong> › <strong>Performanță</strong> compară toate campaniile dvs. pe o perioadă aleasă.",
+      "Extinde rândul unui destinatar pentru a verifica detaliile livrării sau a deschide fișa de contact."
     ],
     "figure": {
       "alt": "Raportul unei campanii trimise, cu plăci pentru deschise, clicuri, dezabonări și respingeri, și un grafic al primelor 24 de ore.",
@@ -177,7 +179,8 @@
       "La <strong>Adăugați pe site-ul dvs.</strong>, apăsați <strong>Copiați codul</strong> și lipiți-l pe site-ul dvs. web, sau trimiteți <strong>Link către formular</strong> găzduit de Nessie. Pe Android, puteți distribui linkul publicat și de pe acest ecran."
     ],
     "after": [
-      "Fiecare înscriere este confirmată prin e-mail înainte să conteze, astfel încât nimeni nu este adăugat pentru că altcineva și-a scris adresa. Fila <strong>Înscrieri</strong> arată fiecare înscriere, semnalează adresele de unică folosință sau suspecte și poate retrimite confirmarea."
+      "Fiecare înscriere este confirmată prin e-mail înainte să conteze, astfel încât nimeni nu este adăugat pentru că altcineva și-a scris adresa. Fila <strong>Înscrieri</strong> arată fiecare înscriere, semnalează adresele de unică folosință sau suspecte și poate retrimite confirmarea.",
+      "Extinde o înscriere blocată pentru a vedea motivul."
     ]
   },
   "subscriberAlerts": {

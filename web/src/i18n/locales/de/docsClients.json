@@ -288,7 +288,8 @@
     "after": [
       "Eine Nachricht, die keine Antwort braucht, etwa ein Dankeschön, lässt sich über ihr Menü als <strong>Keine Antwort nötig</strong> markieren; die Unterhaltung zählt dann nicht mehr als wartend.",
       "Eine erste Nachricht aus der <strong>Outbox</strong> wartet unter <strong>Outbox</strong> › <strong>Gesendet</strong>; sobald der Kunde antwortet, erscheint die Unterhaltung im <strong>Posteingang</strong>.",
-      "Wenn du die Unterhaltung verwaltest und ein Anhang nicht lädt, kannst du es über das Nachrichtenmenü erneut versuchen."
+      "Wenn du die Unterhaltung verwaltest und ein Anhang nicht lädt, kannst du es über das Nachrichtenmenü erneut versuchen.",
+      "Unter Android merkt sich Nessie für jedes Team, wie Sie den Posteingang sortieren und welche Postfächer Sie unter „Kanäle“ aufgeklappt haben."
     ],
     "figure": {
       "alt": "Eine Facebook-Unterhaltung im Clients-Posteingang nach Übernehmen, mit Automatische Antworten fortsetzen über den Nachrichten und dem Antwortfeld darunter.",

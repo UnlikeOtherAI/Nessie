@@ -21,7 +21,8 @@
       "Una casella di posta del team da cui inviare, collegata in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Le risposte vi tornano.",
       "Un elenco di contatti nel tuo team selezionato. Vedi <lists>Contatti e il CRM</lists>. Verifica che puoi leggere i destinatari e inviare dal mailbox prima di programmare una campagna.",
       "Il tuo indirizzo postale in <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Invio</strong>. Viene stampato nel piè di pagina di ogni email.",
-      "Puoi anche gestire gli indirizzi dei mittenti direttamente dalle impostazioni della newsletter."
+      "Puoi anche gestire gli indirizzi dei mittenti direttamente dalle impostazioni della newsletter.",
+      "Se non è disponibile alcun mittente, collega una casella di posta dalla bozza o dal modulo di iscrizione."
     ]
   },
   "designs": {
@@ -155,7 +156,8 @@
     "title": "Vedere come è andata una campagna",
     "text": [
       "Apri una campagna inviata. <strong>Panoramica</strong> mostra quanti l’hanno aperta, cliccata, disiscritta e quanti non sono arrivati, ciascuno confrontato con la tua media; le prime 24 ore; quali link sono stati cliccati e perché le persone se ne sono andate. <strong>Destinatari</strong> elenca ogni persona e cosa ha fatto, e <strong>Mostra</strong> lo restringe, per esempio a tutti quelli che non l’hanno aperta.",
-      "<strong>Reinvia…</strong> invia di nuovo la campagna alle persone entrate nell’elenco da allora, oppure a quelle che non l’hanno aperta. <strong>Newsletter</strong> › <strong>Rendimento</strong> confronta tutte le tue campagne in un periodo che scegli."
+      "<strong>Reinvia…</strong> invia di nuovo la campagna alle persone entrate nell’elenco da allora, oppure a quelle che non l’hanno aperta. <strong>Newsletter</strong> › <strong>Rendimento</strong> confronta tutte le tue campagne in un periodo che scegli.",
+      "Espandi un destinatario per controllare i dettagli della consegna o aprire la sua scheda contatto."
     ],
     "figure": {
       "alt": "Il rapporto di una campagna inviata, con riquadri per aperte, cliccate, disiscritte e non arrivate, e un grafico delle prime 24 ore.",
@@ -177,7 +179,8 @@
       "In <strong>Aggiungi al tuo sito</strong>, premi <strong>Copia codice</strong> e incollalo nel tuo sito, oppure condividi il <strong>Link al modulo</strong> che Nessie ospita. Su Android puoi anche condividere il link pubblicato da questa schermata."
     ],
     "after": [
-      "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché qualcun altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette, e può inviare di nuovo la conferma."
+      "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché qualcun altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette, e può inviare di nuovo la conferma.",
+      "Espandi un’iscrizione bloccata per scoprirne il motivo."
     ]
   },
   "subscriberAlerts": {

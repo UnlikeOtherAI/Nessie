@@ -288,7 +288,8 @@
     "after": [
       "Viesti, joka ei vaadi vastausta, kuten kiitos, voidaan merkitä valikosta kohdalla <strong>Vastausta ei tarvita</strong>, jolloin keskustelu lakkaa laskemasta odottavaksi.",
       "Kohdasta <strong>Lähtevät</strong> lähetetty ensimmäinen viesti odottaa kohdassa <strong>Lähtevät</strong> › <strong>Lähetetty</strong>; kun asiakas vastaa, keskustelu näkyy kohdassa <strong>Postilaatikko</strong>.",
-      "Jos hallinnoit keskustelua eikä liite lataudu, yritä uudelleen viestin valikosta."
+      "Jos hallinnoit keskustelua eikä liite lataudu, yritä uudelleen viestin valikosta.",
+      "Androidissa Nessie muistaa tiimikohtaisesti saapuneiden viestien lajittelujärjestyksen ja Kanavat-osiossa laajentamasi postilaatikot."
     ],
     "figure": {
       "alt": "Facebook-keskustelu Clients-postilaatikossa Ota haltuun -toiminnon jälkeen, Jatka automaattisia vastauksia viestien yläpuolella ja vastauskenttä alla.",
