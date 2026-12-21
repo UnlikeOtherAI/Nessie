@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client'
 import {
-  parseAgentId, parseChannelId, parseThreadId, type AgentConversationSummary,
+  documentReviewThreadRefOf, parseAgentId, parseChannelId, parseThreadId, ticketWorkThreadRefOf,
+  type AgentConversationSummary,
 } from '@nessie/schemas'
 
 import { CONVERSATION_SOURCE_LABELS, type ConversationSourceView } from './agent-conversation-source-view.js'
@@ -22,6 +23,7 @@ export const conversationThreadSelect = {
   agentId: true,
   title: true,
   startedByUserId: true,
+  metadata: true,
   createdAt: true,
   channel: {
     select: {
@@ -104,6 +106,9 @@ export const projectConversationSummary = (input: {
     },
     lastActivityAt: input.lastActivityAt,
     unreadCount: input.unreadCount,
+    // Only the typed grouping references leave the entitled page. Raw metadata stays here.
+    ticket: ticketWorkThreadRefOf(row.metadata),
+    document: documentReviewThreadRefOf(row.metadata),
     source: isGeneral ? null : input.sourceView?.source ?? null,
     createdAt: row.createdAt.toISOString(),
   }

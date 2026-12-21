@@ -19,6 +19,17 @@ a working Call history button. History loads only when opened. Check monthly
 usage in Admin → Phone numbers → Calls against the same record. Use the local
 telephone fixture for all actions that would place, transfer or end a call.
 
+## Phone number directory
+
+For two numbers on one messaging service, expect one service lookup and one
+membership lookup per directory read. Both start together. Check that another
+team's number stays out of the team and acquisition views, even if it belongs
+to the same service. Destination choices still belong to individual numbers.
+The organisation and team directories use the API's original sign-in proof
+when looking up personal owners in the corresponding live roster. Test
+missing proof separately from a directory without personal owners, which
+needs no member lookup.
+
 ## Generated text and privacy
 
 `GET /api/v1/comms/voice/telephone/calls/:callId/history` requires current selected-team

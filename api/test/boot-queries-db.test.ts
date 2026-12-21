@@ -140,7 +140,8 @@ const seed = async (prisma: PrismaClient) => {
   await prisma.run.create({ data: { agentId: pa.id, threadId: otherPaDm.generalId, status: 'running',
     createdAt: at(42) } })
 
-  return { admin, agent, conversation, latestConversationMessage, dm, organization, other, pa, privateRoom, publicRoom, teamA, teamB, viewer,
+  return { admin, agent, conversation, latestConversationMessage, dm, organization, other, pa,
+    privateRoom, publicRoom, teamA, teamB, viewer,
     viewerPaDm: viewerPaDm.id, threads: [
     publicRoom.generalId, privateRoom.generalId, dm.generalId, conversation.id, otherDm.generalId,
     teamBDm.generalId, viewerPaDm.generalId, otherPaDm.generalId,
@@ -306,8 +307,17 @@ databaseTest('boot reads answer as before, inside the same visibility', async (t
     const afterJoin = (offset: number) => new Date(join.createdAt.getTime() + offset)
     const newMessages = new Map<string, string>()
     for (const [index, thread] of conversations.entries()) {
-      const message = await prisma.message.create({ data: { threadId: thread.id, role: 'assistant', agentId: fixture.agent.id,
-        content: `New update ${index + 1}`, createdAt: afterJoin(index + 1) } })
+      const createdAt = afterJoin(index + 1)
+      const message = await prisma.message.create({ data: {
+        id: '00000000' + randomUUID().slice(8), threadId: thread.id, role: 'assistant', agentId: fixture.agent.id,
+        content: `New update ${index + 1}`, createdAt,
+      } })
+      // The keyset index finds this higher id first. It is the viewer's own
+      // message and cannot supply the preview of the unread row it ties.
+      await prisma.message.create({ data: {
+        id: 'ffffffff' + randomUUID().slice(8), threadId: thread.id, role: 'user', userId: input.userId,
+        content: 'Own message', createdAt,
+      } })
       newMessages.set(thread.id, message.id)
     }
     assert.deepEqual((await listThreadMessages(prisma, main.id)).data, [])

@@ -6,7 +6,6 @@ import { personDmKey } from '@nessie/schemas'
 import type { LivePersonDisplayResolver } from '@nessie/team-admin'
 
 import { listUnreadChannelMessages, listUnreadDirectMessages } from '../src/services/unread-direct-messages.js'
-import { answerRoomCountedThreads } from './fixtures/room-counted-threads.js'
 
 const organizationId = '00000000-0000-4000-8000-000000000001'
 const projectId = '00000000-0000-4000-8000-000000000002'
@@ -195,19 +194,17 @@ const makePrisma = (options: {
       findMany: async () => [],
     },
     $queryRaw: async (query: { sql: string; values?: unknown[] }) => {
-      const counted = answerRoomCountedThreads(query)
-      if (counted) return counted
-      if (query.sql.includes('unread_count')) {
-        return [
-          { thread_id: dmThreadId, unread_count: BigInt(unreadCount) },
-          { thread_id: standardThreadId, unread_count: 7n },
-        ]
-      }
       assert.doesNotMatch(query.sql, /last_message_at/, 'the inbox never computes sidebar recency')
       assert.match(query.sql, /message_conversation_read_states/)
-      assert.match(query.sql, /CROSS JOIN LATERAL/)
-      assert.match(query.sql, /LIMIT 1/)
-      return unreadCount > 0 ? [{ message_id: unreadMessageId, thread_id: dmThreadId }] : []
+      assert.match(query.sql, /message_unread_marks/)
+      assert.match(query.sql, /work_kind/, 'only threads counted towards the room')
+      assert.match(query.sql, /COUNT\(\*\) AS unread_count/)
+      assert.match(query.sql, /MAX\(m.created_at\) AS newest_at/)
+      assert.match(query.sql, /m.created_at = u.newest_at/)
+      assert.match(query.sql, /ORDER BY m.id DESC/)
+      return unreadCount > 0
+        ? [{ message_id: unreadMessageId, thread_id: dmThreadId, unread_count: BigInt(unreadCount) }]
+        : []
     },
   } as unknown as PrismaClient
 }

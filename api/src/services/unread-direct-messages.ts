@@ -18,18 +18,19 @@ import {
   type LivePersonDisplayResolver,
 } from '@nessie/team-admin'
 import {
-  loadRoomCountedThreadIds, messageReadStateJoins, unreadMessagePredicate,
+  loadRoomCountedThreadIds, messageReadStateJoins, roomCountedThreadSql, unreadMessagePredicate,
 } from '@nessie/team-admin/feed-visibility'
 
 import { acknowledgeUnreadMessages } from './bulk-message-read.js'
 import { buildChannelListWhere } from './channels.js'
 import { evaluateMessageReadAccess } from './message-read-access.js'
 import { listReadableChannelThreadIds } from './message-read-state.js'
-import { listThreadActivity, markThreadActivityRead } from './thread-activity.js'
+import { countUnreadThreadActivity, markThreadActivityRead } from './thread-activity.js'
 
 type UnreadMessageRow = {
   message_id: string
   thread_id: string
+  unread_count: bigint
 }
 
 const UnreadMessageRecordSchema = UnreadDirectMessageRecordSchema.extend({
@@ -53,36 +54,45 @@ const previewMessageInclude = {
 } satisfies Prisma.MessageInclude
 
 /**
- * The unread inbox is a projection of the existing channel read
- * cursors, not a second unread store. A conversation cursor takes precedence
- * for replies; the container cursor remains the safe baseline for every other
- * message.
+ * The message a person opens and the count beside it must use the same
+ * cursors. Group by thread, then use its keyset index to break ties only
+ * at the newest unread timestamp. A read message at that instant must not
+ * displace an unread one. Only ids and counts cross the database boundary.
  */
-const findLatestUnreadMessageByThread = async (
+const loadUnreadPreviews = async (
   prisma: PrismaClient,
-  input: { threadIds: string[]; userId: string },
-): Promise<Map<string, string>> => {
-  if (input.threadIds.length === 0) return new Map()
-
-  // Newest first per thread on the thread keyset index, stopping at the first
-  // unread row, instead of sorting every message of every thread.
+  threadIds: string[],
+  userId: string,
+): Promise<Map<string, UnreadMessageRow>> => {
+  if (!threadIds.length) return new Map()
   const rows = await prisma.$queryRaw<UnreadMessageRow[]>(Prisma.sql`
-    SELECT t.id AS thread_id, latest.message_id
-    FROM "threads" t
-    JOIN "channel_members" cm ON cm.channel_id = t.channel_id AND cm.user_id = ${input.userId}::uuid
+    WITH rooms AS (
+      SELECT t.id AS thread_id, cm.id, cm.created_at
+      FROM threads t
+      JOIN channel_members cm ON cm.channel_id = t.channel_id AND cm.user_id = ${userId}::uuid
+      WHERE t.id IN (${Prisma.join(threadIds.map((id) => Prisma.sql`${id}::uuid`))})
+        AND ${roomCountedThreadSql('t')}
+    ), unread AS (
+      SELECT m.thread_id, COUNT(*) AS unread_count, MAX(m.created_at) AS newest_at
+      FROM rooms cm
+      JOIN messages m ON m.thread_id = cm.thread_id
+      ${messageReadStateJoins(userId)}
+      WHERE ${unreadMessagePredicate(userId)}
+      GROUP BY m.thread_id
+    )
+    SELECT u.thread_id, latest.message_id, u.unread_count
+    FROM unread u
+    JOIN rooms cm ON cm.thread_id = u.thread_id
     CROSS JOIN LATERAL (
-      SELECT m.id AS message_id
-      FROM "messages" m
-      ${messageReadStateJoins(input.userId)}
-      WHERE m.thread_id = t.id
-        AND ${unreadMessagePredicate(input.userId)}
-      ORDER BY m.created_at DESC, m.id DESC
+      SELECT m.id AS message_id FROM messages m
+      ${messageReadStateJoins(userId)}
+      WHERE m.thread_id = u.thread_id AND m.created_at = u.newest_at
+        AND ${unreadMessagePredicate(userId)}
+      ORDER BY m.id DESC
       LIMIT 1
     ) latest
-    WHERE t.id IN (${Prisma.join(input.threadIds.map((id) => Prisma.sql`${id}::uuid`))})
   `)
-
-  return new Map(rows.map((row) => [row.thread_id, row.message_id]))
+  return new Map(rows.map(row => [row.thread_id, row]))
 }
 
 /**
@@ -116,27 +126,22 @@ const listUnreadChannels = async (
   const candidateThreadIds = channelId && channels.length > 0
     ? await listReadableChannelThreadIds(prisma, channelId, input) ?? []
     : channels.flatMap((channel) => channel.threads.map((thread) => thread.id))
-  // A room's unread is its own threads' (`roomCountedThreadSql`): an agent DM's
-  // workspaces raise no notice of their own, their news does under its card.
-  const roomThreadIds = await loadRoomCountedThreadIds(prisma, candidateThreadIds)
-  const threadIds = candidateThreadIds.filter((id) => roomThreadIds.has(id))
-  const unreadByThread = await loadUnreadCountsByThread(prisma, threadIds, input.userId)
+  const unreadByThread = await loadUnreadPreviews(prisma, candidateThreadIds, input.userId)
   return channels.flatMap((channel) => {
     const dmUserId = resolveDmUserId(channel, input.userId)
     const defaultThreadId = channel.threads.find((thread) => !thread.agentId)?.id
     const unreadThreads = channel.threads.flatMap(({ id }) => {
-      const count = unreadByThread.get(id) ?? 0
-      return count > 0 ? [{ id, count }] : []
+      const row = unreadByThread.get(id)
+      return row ? [{ id, count: Number(row.unread_count), messageId: row.message_id }] : []
     })
-    if (channelId) return unreadThreads.map(({ id, count }) => ({
-      dmUserId, id: channel.id, label: channel.label, previewThreadIds: [id], unreadCount: count,
+    if (channelId) return unreadThreads.map(({ messageId, count }) => ({
+      dmUserId, id: channel.id, label: channel.label, previewIds: [messageId], unreadCount: count,
     }))
-    const previewThreadIds = directOnly
-      ? unreadThreads.filter((thread) => thread.id === defaultThreadId).map((thread) => thread.id)
-      : unreadThreads.map((thread) => thread.id)
+    const previewIds = unreadThreads.flatMap(thread =>
+      !directOnly || thread.id === defaultThreadId ? [thread.messageId] : [])
     const unreadCount = unreadThreads.reduce((total, thread) => total + thread.count, 0)
-    return previewThreadIds.length > 0
-      ? [{ dmUserId, id: channel.id, label: channel.label, previewThreadIds, unreadCount }]
+    return previewIds.length > 0
+      ? [{ dmUserId, id: channel.id, label: channel.label, previewIds, unreadCount }]
       : []
   })
 }
@@ -149,16 +154,12 @@ const listUnreadMessages = async (
   personDisplays?: LivePersonDisplayResolver,
 ): Promise<UnreadMessageRecord[]> => {
   const unreadChannels = await listUnreadChannels(prisma, input, directOnly, channelId)
-  const latestMessageIdByThread = await findLatestUnreadMessageByThread(prisma, {
-    threadIds: unreadChannels.flatMap((channel) => channel.previewThreadIds),
-    userId: input.userId,
-  })
-  if (latestMessageIdByThread.size === 0) return []
+  if (!unreadChannels.length) return []
 
   const dmUserIds = [...new Set(unreadChannels.flatMap((channel) => (channel.dmUserId ? [channel.dmUserId] : [])))]
   const [messages, dmPeople] = await Promise.all([
     prisma.message.findMany({
-      where: { id: { in: [...latestMessageIdByThread.values()] } },
+      where: { id: { in: unreadChannels.flatMap(channel => channel.previewIds) } },
       select: {
         id: true,
         threadId: true,
@@ -191,9 +192,8 @@ const listUnreadMessages = async (
   const items = await Promise.all(
     unreadChannels.map(async (channel) => {
       let message: (typeof messages)[number] | undefined
-      for (const threadId of channel.previewThreadIds) {
-        const id = latestMessageIdByThread.get(threadId)
-        const candidate = id ? messagesById.get(id) : undefined
+      for (const id of channel.previewIds) {
+        const candidate = messagesById.get(id)
         if (candidate && (!message || candidate.createdAt > message.createdAt
           || (candidate.createdAt.getTime() === message.createdAt.getTime() && candidate.id > message.id))) {
           message = candidate
@@ -333,14 +333,9 @@ export const listChannelsInboxUnread = async (
   viewer: UnreadMessageViewer,
   personDisplays?: LivePersonDisplayResolver,
 ): Promise<ChannelsInboxUnreadResponse> => {
-  const [unreadRecords, threadActivity] = await Promise.all([
+  const [unreadRecords, threadsUnreadTotal] = await Promise.all([
     listUnreadChannelMessages(prisma, viewer, undefined, personDisplays),
-    listThreadActivity(prisma, {
-      ...viewer,
-      ...(personDisplays ? { personDisplays } : {}),
-      limit: 1,
-      unreadOnly: true,
-    }),
+    countUnreadThreadActivity(prisma, viewer),
   ])
 
   const channelIds = [...new Set(unreadRecords.map((record) => record.channelId))]
@@ -430,7 +425,7 @@ export const listChannelsInboxUnread = async (
     projectsUnreadTotal: projects.reduce((sum, item) => sum + item.unreadCount, 0),
     directUnreadTotal: direct.reduce((sum, item) => sum + item.unreadCount, 0),
     sharedUnreadTotal: shared.reduce((sum, item) => sum + item.unreadCount, 0),
-    threadsUnreadTotal: threadActivity.data.unreadTotal,
+    threadsUnreadTotal,
   })
 }
 
