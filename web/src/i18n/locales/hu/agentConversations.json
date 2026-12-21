@@ -21,7 +21,8 @@
       "Egy ügynök oldalán: <strong>Beszélgetés megnyitása</strong>.",
       "Egy csatornában írja be a <strong>@</strong> jelet, majd az ügynök nevét.",
       "Az ügynök felhívásához nyissa meg a vele folytatott beszélgetést a kiválasztott csapatban, és nyomja meg a hívás gombot. A leirat mentéséhez jogosultság szükséges ahhoz, hogy üzenetet küldjön ebbe a beszélgetésbe.",
-      "A kedvencek között azok a személyek, ügynökök és szobák jelennek meg, amelyekhez hozzáfér a kiválasztott csapatban."
+      "A kedvencek között azok a személyek, ügynökök és szobák jelennek meg, amelyekhez hozzáfér a kiválasztott csapatban.",
+      "A csatornák listájában a projekt neve melletti menüből nyithatja meg a projekt beállításait."
     ]
   },
   "start": {

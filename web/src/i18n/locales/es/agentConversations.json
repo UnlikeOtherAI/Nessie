@@ -21,7 +21,8 @@
       "En la página de un agente, <strong>Abrir conversación</strong>.",
       "En un canal, escribe <strong>@</strong> y el nombre del agente.",
       "Para llamar a un agente, abre su conversación en el equipo seleccionado y pulsa el botón de llamada. Para guardar la transcripción necesitas permiso para publicar en esa conversación.",
-      "Tus favoritos muestran las personas, los agentes y las salas a los que tienes acceso en el equipo seleccionado."
+      "Tus favoritos muestran las personas, los agentes y las salas a los que tienes acceso en el equipo seleccionado.",
+      "En la lista de canales, abre el menú junto al nombre del proyecto para acceder a su configuración."
     ]
   },
   "start": {

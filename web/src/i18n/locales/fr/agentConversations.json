@@ -21,7 +21,8 @@
       "Sur la page d’un agent, <strong>Ouvrir la conversation</strong>.",
       "Dans un canal, tapez <strong>@</strong> suivi du nom de l’agent.",
       "Pour appeler un agent, ouvrez sa conversation dans l’équipe sélectionnée et utilisez le bouton d’appel. Pour enregistrer la transcription, vous devez pouvoir publier dans cette conversation.",
-      "Vos favoris affichent les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée."
+      "Vos favoris affichent les personnes, les agents et les salons auxquels vous avez accès dans l’équipe sélectionnée.",
+      "Dans la liste des canaux, ouvrez le menu à côté du nom du projet pour accéder à ses paramètres."
     ]
   },
   "start": {

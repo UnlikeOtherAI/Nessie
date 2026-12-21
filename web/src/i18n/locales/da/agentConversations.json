@@ -21,7 +21,8 @@
       "På en agents side: <strong>Åbn samtale</strong>.",
       "I en kanal skriver du <strong>@</strong> og agentens navn.",
       "Hvis du vil ringe til en agent, skal du åbne samtalen med agenten i det valgte team og bruge opkaldsknappen. Du skal have lov til at skrive i samtalen for at gemme udskriften der.",
-      "Dine favoritter viser de personer, agenter og rum, du har adgang til i det valgte team."
+      "Dine favoritter viser de personer, agenter og rum, du har adgang til i det valgte team.",
+      "Åbn menuen ved siden af projektets navn på kanallisten for at gå til projektets indstillinger."
     ]
   },
   "start": {

@@ -21,7 +21,8 @@
       "A la pàgina d'un agent, <strong>Obre la conversa</strong>.",
       "En un canal, escriu <strong>@</strong> i el nom de l'agent.",
       "Per trucar a un agent, obre la conversa amb ell a l’equip seleccionat i prem el botó de trucada. Per desar la transcripció, cal que tinguis permís per publicar en aquella conversa.",
-      "Als preferits hi veuràs les persones, els agents i les sales als quals tens accés a l’equip seleccionat."
+      "Als preferits hi veuràs les persones, els agents i les sales als quals tens accés a l’equip seleccionat.",
+      "A la llista de canals, obre el menú que hi ha al costat del nom del projecte per accedir a la configuració."
     ]
   },
   "start": {

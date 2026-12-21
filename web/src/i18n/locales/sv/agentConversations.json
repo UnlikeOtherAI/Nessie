@@ -21,7 +21,8 @@
       "På agentens sida, <strong>Öppna konversation</strong>.",
       "I en kanal skriver du <strong>@</strong> och agentens namn.",
       "Om du vill ringa en agent öppnar du samtalet med agenten i det valda teamet och använder samtalsknappen. Du behöver rätt att skriva i samtalet för att kunna spara utskriften där.",
-      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet."
+      "Dina favoriter visar de personer, agenter och rum som du har åtkomst till i det valda teamet.",
+      "Öppna menyn bredvid projektnamnet i kanallistan och välj projektinställningar."
     ]
   },
   "start": {
