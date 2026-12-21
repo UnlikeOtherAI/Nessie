@@ -53,7 +53,8 @@ dbTest('account checks and phone owners ask the API for the original proof and f
       businessId: id, businessName: 'Sales', applicationId: id, teamId: actor.tenant.teamId, teamName: 'Team',
       agentId: null, agentName: null, automaticReplies: false, personalOwnerSubject: identity.subject,
       status: 'active', monthlyQuote: null, routingReady: true, registrationReady: true, serviceName: 'Service',
-      serviceNumbers: [], smartEncoding: true, validityPeriod: 36000, destinations: [], canManage: true, operation: null,
+      serviceNumbers: [], smartEncoding: true, validityPeriod: 36000,
+      destinations: [], canManage: true, operation: null,
     })
     const directory = { businesses: [], numbers: [number], applications: [], teams: [] }
     await namePersonalNumbers(deps, actor, { ...directory, numbers: [] })
