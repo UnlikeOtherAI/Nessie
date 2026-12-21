@@ -481,10 +481,10 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   After approval or rejection, verify the subject link still works without decision
   controls. Invalid subject IDs must not create a navigation action. Fail the reply
   endpoint read and check that Retry and Open in web are both available.
-- In Newsletter → Edit email, open a Text block. Format only the second occurrence
-  of a repeated word. Apply and remove a link. Add a quote, a two-line list and a
-  centred paragraph. Save and reopen. Check the preview, then paste literal HTML.
-  Check each toolbar label with TalkBack and repeat in a narrow pane at 140% text.
+- Start a campaign and signup form from People. Verify the list, clear it, then try a list you lost.
+  In Newsletter settings test sender addresses, alert and list agents, and pictures on page two.
+- Edit email → Text. Format the second repeated word. Add and remove a link. Test a quote, list,
+  centred text and literal HTML paste. Reopen, preview and check toolbar labels in TalkBack at 140%.
   Pan the 640 dp Desktop preview. Phone resets to 360 dp. Check a 48 px portrait in both.
   With no pictures folder, choose it from the editor. Check pending edits save first.
   During a delayed autosave tap Done and type again. Reopen and verify the last edit.

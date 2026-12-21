@@ -153,6 +153,8 @@ test('version two admits every Swift Clients pattern and Dev destination', () =>
   assert.ok(routes.length >= 45, 'read the Swift route list')
   for (const path of [...routes, '/dev/work', '/dev/work/one', '/dev/work/one/sessions/two',
     '/dev/machines?view=capacity', '/dev/computers/one?view=availability', '/dev/t3/one/two',
+    '/comms/newsletter?tab=forms&newForm=1&list=50000000-0000-4000-8000-000000000001',
+    '/comms/newsletter?new=1&list=50000000-0000-4000-8000-000000000001',
     '/comms/newsletter/forms?new=1']) assert.ok(isComposePage(path), path)
   assert.ok(isComposePage('/dev', true))
   for (const path of ['/dev', '/dev/machines?view=load', '/dev/computers/one', '/dev/work?view=done&view=open',

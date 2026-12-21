@@ -6,6 +6,15 @@ import org.junit.Test
 class NewsletterSavingTest {
     private val initial = NewsletterSnapshot("before", "Proofs", "This week")
 
+    @Test fun onlyCurrentListsCanBeSelectedWhenCreatingACampaignOrSignupForm() {
+        val lists = listOf("a" to "Studio", "b" to "News")
+        assertEquals("a", newsletterAudience("a", null, lists))
+        assertEquals("b", newsletterAudience("a", "b", lists))
+        assertEquals("", newsletterAudience("a", "", lists))
+        assertEquals("", newsletterAudience("absent", null, lists))
+        assertEquals("", newsletterAudience("a", "b", lists.take(1)))
+    }
+
     @Test fun autosavePatchesOnlyEditedMetadata() {
         assertEquals(emptyMap<String, String>(), initial.copy(body = "new").changedFields(initial))
         assertEquals(mapOf("subject" to "Issue 2"), initial.copy(subject = "Issue 2").changedFields(initial))
