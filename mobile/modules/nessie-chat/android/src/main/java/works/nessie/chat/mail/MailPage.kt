@@ -196,7 +196,11 @@ private fun MailDestination(
                 MailThread(session, account, selected, tail[2], folder, actions)
             else -> MailList(session, selected, accounts, folder, actions, pagination, reading, onRead)
         }
-        PageButton(session.mail("mail.refresh")) { actions.refresh() }
+        // A composing account owns its recovery controls. A directory refresh
+        // cannot retry a draft read or check a send receipt.
+        if (tail.getOrNull(2) != "compose" || selected?.optBoolean("canCompose") != true) {
+            PageButton(session.mail("mail.refresh")) { actions.refresh() }
+        }
     }
 }
 

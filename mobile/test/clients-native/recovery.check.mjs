@@ -93,5 +93,12 @@ export async function checkRecovery(origin) {
     const result = await (await write(agent + '/conversations', start)).json()
     assert.equal(result.data.conversation.id, recovery.thread)
   }
-  assert.equal((await read(agent + '/conversation-summaries')).length, 1)
+  const [latest] = await read(agent + '/conversation-summaries?channelId=' + recovery.dm + '&limit=15')
+  assert.equal(latest.id, recovery.thread)
+  assert.equal(latest.agentId, recovery.agent)
+  assert.equal(latest.isGeneral, false)
+  const preference = origin + '/api/v1/agents/channels/' + recovery.dm + '/conversation-start'
+  await write(preference, { startWithLatestConversation: true }, 'PATCH')
+  const directory = await read(origin + '/api/v1/messaging/channels')
+  assert.equal(directory.find(item => item.id === recovery.dm).startWithLatestConversation, true)
 }

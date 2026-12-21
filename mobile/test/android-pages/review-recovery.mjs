@@ -14,7 +14,9 @@ export function androidRecovery(ids, mailbox) {
   const channel = { id: dm, type: 'dm', name: 'Studio helper', teamId: ids.team,
     viewerIsMember: true, viewerCanPost: true, isGroupDm: false }
   const helper = { id: agent, name: 'Studio helper', channelIds: [dm] }
-  const summary = () => ({ id: thread, title: attempt?.message, channel, unreadCount: marked ? 0 : 1 })
+  const room = () => ({ ...channel, startWithLatestConversation: latest })
+  const summary = () => ({ id: thread, agentId: agent, isGeneral: false,
+    title: attempt?.message, channel: room(), unreadCount: marked ? 0 : 1 })
   const status = () => ({ dm, thread, agent, conversation: ids.conversation, inbound: ids.inbound,
     action, retried, submissions, segments, question: attempt?.message, latest, reads, marked })
   const handle = (path, method, query, request, route, json, shared) => {
@@ -46,7 +48,7 @@ export function androidRecovery(ids, mailbox) {
       ] } : row) }))
     }
     if (path === messaging + '/channels/' + dm) {
-      return json({ channel: { ...channel, startWithLatestConversation: latest }, viewerIsMember: true })
+      return json({ channel: room(), viewerIsMember: true })
     }
     if (path === agents) return json([helper])
     if (path === agents + '/channels/' + dm + '/conversation-start' && method === 'PATCH') {
@@ -81,5 +83,5 @@ export function androidRecovery(ids, mailbox) {
     }
     return false
   }
-  return { handle, status }
+  return { handle, status, room }
 }

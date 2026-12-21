@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTabsTest {
+    @Test fun latestEntryRequiresAnOrdinaryConversationWithTheSameRoomAndAgent() {
+        val thread = "846babe9-0635-4674-b3ce-5bf8f8345522"
+        val entry = DirectEntry("studio", "general")
+        assertTrue(entry.accepts("room", "room", "studio", thread, false))
+        assertFalse(entry.accepts("room", "other", "studio", thread, false))
+        assertFalse(entry.accepts("room", "room", "other", thread, false))
+        assertFalse(entry.accepts("room", "room", "studio", thread, true))
+        assertFalse(entry.accepts("room", "room", "studio", "bad", false))
+        assertFalse(entry.copy(general = thread).accepts("room", "room", "studio", thread, false))
+    }
+
     @Test fun aLinkCannotActivateAnUnavailableSectionOrReplaceAReply() {
         val controls = listOf("conversations", "messages", "files")
         assertEquals("messages", selectedConversationTab("conversations", controls, false))

@@ -25,10 +25,11 @@ internal fun MailSendStatus(
 ) {
     var status by remember(action) { mutableStateOf(initial) }
     var undoUntil by remember(action) { mutableLongStateOf(deadline) }
-    fun checkAgain() {
-        status = "checking"
-        actions.refresh()
-    }
+    // A reconnect invalidates the mailbox directory, not an already checked
+    // send action. Only the explicit control should recheck a terminal result.
+    var checkVersion by remember(action) { mutableIntStateOf(0) }
+    var checkFailed by remember(action) { mutableStateOf(false) }
+    fun checkAgain() { checkVersion++ }
     when (status) {
         "delivery_unknown", "update_unknown" -> {
             val update = status == "update_unknown"
@@ -36,7 +37,9 @@ internal fun MailSendStatus(
             if (update && account.source == "gmail") {
                 CardLink(session, session.mail("compose.openGmailDraft"), GMAIL_DRAFTS_URL)
             }
-            if (action.isNotEmpty()) PageButton(session.copy("Refresh"), actions.busy == null) { checkAgain() }
+            if (checkFailed) NessieErrorState(session.copy("mail.verifyDraftFailed"),
+                layout = NessieStateLayout.Inline, onRetry = ::checkAgain)
+            else if (action.isNotEmpty()) PageButton(session.copy("Refresh"), actions.busy == null) { checkAgain() }
             PageButton(session.mail(if (update) "mail.newEmail" else "compose.checkedSent"), actions.busy == null) {
                 actions.submit("acknowledge", session.copy("mail.saveDraftFailed")) { finish(true) }
             }
@@ -47,7 +50,8 @@ internal fun MailSendStatus(
         else -> PageNote(session.mail("compose.queued"))
     }
     if (action.isEmpty()) return
-    LaunchedEffect(action, actions.version) {
+    LaunchedEffect(action, checkVersion, LocalGrantRevision.current) {
+        checkFailed = false
         try {
             while (true) {
                 val result = session.readMailSendAction(account, action)
@@ -69,7 +73,8 @@ internal fun MailSendStatus(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            status = "checking"
+            if (status !in setOf("delivery_unknown", "update_unknown")) status = "checking"
+            else checkFailed = true
         }
     }
     if (status in setOf("held", "sending") && undoUntil > System.currentTimeMillis()) {

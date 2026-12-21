@@ -26,7 +26,7 @@ export function androidChannels() {
     { id: randomUUID(), rootMessageId: parent, role: 'user', author, content: 'Ready to print.',
       createdAt: new Date().toISOString(), threadId: thread, channelId: room, attachmentCount: 0 },
   ]
-  return function respond(route, request, { user, team }, role = 'member', direct) {
+  return function respond(route, request, { user, team }, role = 'member', direct, recoveryRoom) {
     const { pathname, searchParams } = new URL(request.url())
     const result = data => { void route.fulfill({ json: { data } }); return true }
     const denied = () => {
@@ -59,7 +59,11 @@ export function androidChannels() {
     }
     const projected = () => ({ ...channel, teamId: team, viewerCanManage: true,
       viewerCanManageAgents: role === 'org', viewerCanConfigureAnnouncements: role !== 'member' })
-    if (pathname === api + '/channels') return result([{ ...projected(), personalAssistantPresences: presences }])
+    if (pathname === api + '/channels') {
+      const rooms = [{ ...projected(), personalAssistantPresences: presences }]
+      if (recoveryRoom) rooms.push(recoveryRoom)
+      return result(rooms)
+    }
     if (pathname === roomPath + '/personal-assistant') {
       if (!['POST', 'DELETE'].includes(request.method())) return denied()
       presences = presences.filter(person => person.principalUserId !== user)

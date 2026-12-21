@@ -396,11 +396,14 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   Check the first message and return to the list. Search for part of the question,
   clear the search, swipe the unread row to mark it read and change the preference
   for reopening the latest conversation. Check the saved question and preference.
+  Open Channels and tap Studio helper. Verify that the thread opens directly.
+  On a tablet choose the same agent in the sidebar to see the list again.
+  Turn the preference off and verify that the next directory tap shows the list.
 - Open `/comms/conversations/<conversation>`. Retry the failed attachment in
   the message menu. Check that the refreshed message no longer offers Retry.
 - Compose in Operations inbox using a synthetic address ending in `.invalid`.
   The service returns an uncertain result. Reopen the composer, refresh the
-  status, and check that submissions stays at one. Simulate checking Sent
+  status with the single Refresh button and check that submissions stays at one. Simulate checking Sent
   and choose the acknowledgement action. The new message should be blank.
 - Set `mail-draft-html` or `mail-draft-attachment` and reopen the test Gmail draft.
   Check that the editor, Save and Send are absent. The attachment case should

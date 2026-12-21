@@ -182,9 +182,18 @@ private fun ConversationIdeas(
     val name = if (agent.text("agentKind") == "personal_assistant") copy("Personal Assistant") else agent.conversationLabel()
     NessieEmptyState(copy("Talk with %@", name), message = copy("Start a new conversation for each subject."))
     NessieSection(title = copy("Try asking")) {
-        val questions = conversationIdeas(ideas.value.orEmpty(), copy("What can you help me with?"))
-        questions.forEach { question ->
-            NessieListRow(question, titleLines = Int.MAX_VALUE, onClick = if (enabled) ({ onAsk(question) }) else null)
+        // A tap immediately sends this text. Do not replace a tappable generic
+        // question under the user's finger while the actual suggestions load.
+        if (ideas.loading && ideas.value == null) {
+            NessieSpinner(label = copy("Loading…"))
+        } else {
+            val questions = conversationIdeas(ideas.value.orEmpty(), copy("What can you help me with?"))
+            questions.forEachIndexed { index, question ->
+                key(index, question) {
+                    NessieListRow(question, titleLines = Int.MAX_VALUE,
+                        onClick = if (enabled) ({ onAsk(question) }) else null)
+                }
+            }
         }
     }
 }

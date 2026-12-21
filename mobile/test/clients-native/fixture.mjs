@@ -141,7 +141,7 @@ export function createNativeClientsFixture() {
       const recovery = drafts.handle(pathname, method, request, json, error)
       if (recovery !== false) return recovery
     }
-    if (channels?.(route, request, ids, roomRole, direct)) return
+    if (channels?.(route, request, ids, roomRole, direct, recoveryCases?.room())) return
     const products = '/api/v1/integrations/products'
     const runs = products + '/deep-water/research-runs'
     if (work && method === 'GET' && pathname === products) {
