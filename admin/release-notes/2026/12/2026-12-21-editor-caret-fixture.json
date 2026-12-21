@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "Check where typing continues in table cells",
   "changes": [
-    "The editor test now checks both short and multiline text fields in a browser environment that supports caret positioning."
+    "The editor test now checks focus and caret position for short and multiline text fields.",
+    "The mail ticket test waits for the project list to update before checking that a project has lost write access."
   ]
 }

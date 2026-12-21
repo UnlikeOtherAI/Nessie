@@ -3,11 +3,8 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act, createElement as h } from 'react'
 import type { TableColumn } from '@nessie/schemas'
-import { initializeLocalization } from '../src/i18n/i18n.js'
 import { CellEditor } from '../src/components/features/tables/grid/CellEditor'
 import { installTestGlobals } from './support/install-test-globals'
-
-await initializeLocalization()
 
 const columnFor = (format: 'plain' | 'multiline'): TableColumn => ({
   id: '7e000000-0000-4000-8000-000000000001',
@@ -46,7 +43,7 @@ test('an editor opened by a typed key keeps the caret after that key, for short 
         assert.ok(field, `${format}: the editor renders a field`)
         assert.equal(field.tagName, tag)
         assert.equal(field.value, 'b', `${format}: the field opens holding the key`)
-        assert.equal(window.document.activeElement, field, `${format}: the field takes focus`)
+        assert.ok(window.document.activeElement === field, `${format}: the field takes focus`)
         // Before the fix a long-text box opened with the caret at 0, so every key typed
         // after the first went in front of it ("b", then "r", "a" was saved as "arb").
         assert.equal(field.selectionStart, 1, `${format}: the caret sits after the key`)
