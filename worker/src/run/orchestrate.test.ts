@@ -33,10 +33,7 @@ test('a personal-assistant DM always answers a human turn in the main chat', () 
 })
 
 test('a personal-assistant DM does not reply to an assistant-authored turn', () => {
-  assert.deepEqual(
-    resolveSystemDmDecisions('personal_assistant', 'assistant', [personalAssistant]),
-    [],
-  )
+  assert.deepEqual(resolveSystemDmDecisions('personal_assistant', 'assistant', [personalAssistant]), [])
 })
 
 test('shared channels remain on the model-judged engagement path', () => {
@@ -327,9 +324,7 @@ const decideFixture = (thread: { agentId: string | null; startedByUserId: string
       projectMember: { findMany: async () => [] },
       agent: { findMany: async () => [] },
       knowledgeSpace: { findMany: async () => [] },
-      // The claim/run/task/enqueue unit is `@nessie/db`'s and has its own
-      // Postgres suite; here it only has to record that a reply decision got
-      // as far as claiming a slot.
+      // Delegated turns below replace this counter with the pending-message writer.
       $transaction: async () => {
         transactions.push(1)
         return { kind: 'pended' as const }
@@ -435,7 +430,9 @@ test('a delegated mention retains the sending agent and rechecks the recorded pe
         organizationId: ORGANIZATION_ID, type: 'standard', visibility: 'private', systemChannelType: null,
         decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true },
       }) })
-      Object.assign(deps.prisma, { agentBinding: { findMany: async () => [{ agentId: reporter.id, principalUserId: null }] } })
+      Object.assign(deps.prisma, {
+        agentBinding: { findMany: async () => [{ agentId: reporter.id, principalUserId: null }] },
+      })
     }
     const original = structuredClone(payload.actorContext)
     let reads = 0
@@ -462,10 +459,25 @@ test('a delegated mention retains the sending agent and rechecks the recorded pe
       assert.equal(transactions.length, 0)
       assert.deepEqual(modelCalls, [])
     } else if (state === 'valid' || state === 'uoa' || state === 'uoa-policy') {
+      // Exercise dispatch and serialization. An occupied slot writes exactly the
+      // actor a later run will receive, even if the caller's input is untouched.
+      const pending: { actorContext: unknown; interactive: boolean; launchParentRunId: string }[] = []
+      const tx = {
+        $executeRaw: async () => 1, taskEvent: { findFirst: async () => null },
+        message: { findUniqueOrThrow: async () => ({ role: 'user',
+          metadata: { delegatedFromRunId: parentId, delegatedByAgentId: source } }) },
+        run: { findUnique: async () => ({ id: parentId }),
+          findFirst: async ({ where }: { where: { status?: unknown } }) => where.status ? { id: 'busy' } : null },
+        runThreadPendingMessage: { findFirst: async () => null,
+          create: async ({ data }: { data: typeof pending[number] }) => pending.push(data) },
+      }
+      Object.assign(deps.prisma, { $transaction: (work: (db: typeof tx) => Promise<unknown>) => work(tx) })
       await executeOrchestrateDecideJob(deps, payload)
       assert.ok(reads > 0)
-      assert.equal(transactions.length, 1)
-      assert.deepEqual(payload.actorContext, original)
+      assert.equal(pending.length, 1)
+      assert.equal(pending[0]!.interactive, false)
+      assert.equal(pending[0]!.launchParentRunId, parentId)
+      assert.deepEqual(pending[0]!.actorContext, original)
     } else {
       await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
       assert.equal(reads, 0)
@@ -477,7 +489,8 @@ test('a delegated mention retains the sending agent and rechecks the recorded pe
 test('a removed policy trigger finishes without reading history or retrying a deleted message', async () => {
   const { deps, payload, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
   Object.assign(deps.prisma.channel, { findUnique: async () => ({
-    organizationId: ORGANIZATION_ID, type: 'standard', decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true },
+    organizationId: ORGANIZATION_ID, type: 'standard',
+    decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true },
   }) })
   Object.assign(deps.prisma.message, { findUnique: async () => null,
     findMany: async () => assert.fail('history read after trigger deletion') })

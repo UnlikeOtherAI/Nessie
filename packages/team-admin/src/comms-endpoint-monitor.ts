@@ -25,6 +25,7 @@ export const authorizeCommsEndpointReader = async (
   userId: string,
   resolveEntitlements: typeof resolveLiveEntitlementDecision = resolveLiveEntitlementDecision,
   namedMonitor = false,
+  selectedTeamId?: string,
 ): Promise<'allowed' | 'denied' | 'unavailable'> => {
   const endpoint = await prisma.commsEndpoint.findUnique({
     where: { id: endpointId },
@@ -46,6 +47,7 @@ export const authorizeCommsEndpointReader = async (
   })
   if (
     !endpoint
+    || (selectedTeamId !== undefined && endpoint.teamId !== selectedTeamId)
     || (namedMonitor && endpoint.monitorUserId !== userId)
     || !['active', 'read_only'].includes(endpoint.status)
     || !sharedMailboxIsActive(endpoint)
@@ -57,8 +59,9 @@ export const authorizeCommsEndpointReader = async (
     userId,
   })
   if (decision.status !== 'allowed') return decision.status
+  const memberMayRead = endpoint.audience === 'team' || endpoint.grantRequired
   if (decision.entitlements.kind === 'uoa') {
-    return (endpoint.audience === 'team' || endpoint.grantRequired || isAdminRole(decision.entitlements.organizationRole))
+    return (memberMayRead || isAdminRole(decision.entitlements.organizationRole))
       && decision.entitlements.teamIds.includes(endpoint.teamId) ? 'allowed' : 'denied'
   }
   const organizationMember = await prisma.organizationMember.findUnique({
@@ -68,7 +71,7 @@ export const authorizeCommsEndpointReader = async (
     select: { role: true, deactivatedAt: true },
   })
   if (!organizationMember || organizationMember.deactivatedAt
-    || (endpoint.audience !== 'team' && !endpoint.grantRequired && !isAdminRole(organizationMember.role))) return 'denied'
+    || (!memberMayRead && !isAdminRole(organizationMember.role))) return 'denied'
   const membership = await prisma.teamMember.findUnique({
     where: { teamId_userId: { teamId: endpoint.teamId, userId } },
     select: { id: true },
@@ -113,9 +116,12 @@ export const prepareCommsEndpointMonitor = async (
     } })
     if (!current || current.organizationId !== endpoint.organizationId || current.teamId !== endpoint.teamId
       || current.monitorUserId !== endpoint.monitorUserId
-      || current.monitorAuthorityRevision !== endpoint.monitorAuthorityRevision || !['active', 'read_only'].includes(current.status)
+      || current.monitorAuthorityRevision !== endpoint.monitorAuthorityRevision
+      || !['active', 'read_only'].includes(current.status)
       || !sharedMailboxIsActive(current)
-      || ![designator, endpoint.monitorUserId!].every(id => current.grants.some(grant => grant.userId === id))) return 'denied'
+      || ![designator, endpoint.monitorUserId!].every(id => current.grants.some(grant => grant.userId === id))) {
+      return 'denied'
+    }
     let source
     try { source = await consume(tx, current.monitorAuthorizationOrigin) } catch (error) {
       if (error instanceof CommsSourceAuthorityError) return error.status
