@@ -41,7 +41,6 @@
   "start": {
     "title": "Zacznij od czatu na stronie",
     "steps": [
-      "Otwórz <strong>Clients</strong> i naciśnij <strong>Wypróbuj Clients za darmo przez miesiąc</strong>.",
       "Umieść swoje odpowiedzi w jednym folderze w <strong>Dokumentach</strong>.",
       "Dodaj <channels>czat na stronie</channels>, wybierz agenta i ten folder i wklej jedną linijkę kodu do swojej strony.",
       "Zacznij od opcji <strong>Szkice do zatwierdzenia</strong> i czytaj, co pisze agent. Gdy mu zaufasz, przełącz na <strong>Odpowiada automatycznie</strong>."

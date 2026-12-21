@@ -265,7 +265,6 @@
   "before": {
     "title": "Înainte de a începe",
     "items": [
-      "Prima dată când deschideți Clienți, vi se propune <strong>Încercați Clienți gratuit o lună</strong>. Nu se taxează nimic până alegeți un plan.",
       "Conversațiile sosesc după ce un canal este conectat. Oricine din echipă poate conecta unul, pentru sine sau pentru echipă; vedeți <channels>Canalele cu clienții</channels>."
     ]
   },

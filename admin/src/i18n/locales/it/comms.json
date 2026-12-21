@@ -797,25 +797,6 @@
     "within": "Rispondi entro {{count}} minuti"
   },
   "setup": {
-    "intro": {
-      "title": "Clienti",
-      "lead": "Ogni conversazione con i clienti in un unico posto, gestita dal tuo team o dai tuoi agenti.",
-      "inbox": {
-        "title": "Una sola casella",
-        "body": "I messaggi da email, Facebook, Instagram, SMS e WhatsApp arrivano insieme, ognuno con tutta la storia di chi scrive."
-      },
-      "agents": {
-        "title": "Agenti che rispondono",
-        "body": "Gli agenti usano i documenti e le risposte salvate del team per aiutare su richiesta o preparare risposte. Le email attendono sempre che una persona prema Invia; sugli altri canali puoi consentire risposte automatiche."
-      },
-      "records": {
-        "title": "Con chi stai parlando",
-        "body": "Contatti, aziende e fasi della pipeline, conservati in DeepCRM e collegati automaticamente al tuo team."
-      },
-      "trial": "Prova Clienti gratis per un mese",
-      "back": "Indietro",
-      "trialNote": "Il primo mese è gratuito. Non viene addebitato nulla finché non scegli un piano."
-    },
     "guide": {
       "lead": "Collega un canale e decidi chi risponde.",
       "channel": {

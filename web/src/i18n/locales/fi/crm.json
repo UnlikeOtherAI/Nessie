@@ -56,7 +56,6 @@
   "start": {
     "title": "Aloita iltapäivässä",
     "steps": [
-      "Avaa <strong>Clients</strong> ja paina <strong>Kokeile Clientsia ilmaiseksi kuukauden</strong>.",
       "Lisää kohdassa <strong>Ylläpito</strong> › <strong>Clients</strong> › <strong>Kanavat</strong> <channels>verkkosivun chat tai Facebook-sivusi</channels>.",
       "Aseta agentti kanavalle ja valitse <strong>Luonnokset hyväksyttäväksi</strong>, jolloin näet jokaisen vastauksen ennen lähettämistä.",
       "<crm>Tuo kontaktisi</crm> spreadsheetistä ja laita vakioasiakkaat listaan.",

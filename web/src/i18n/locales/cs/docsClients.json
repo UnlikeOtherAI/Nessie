@@ -265,7 +265,6 @@
   "before": {
     "title": "Než začnete",
     "items": [
-      "Když Klienty poprvé otevřete, nabídnou <strong>Vyzkoušet Klienty zdarma na měsíc</strong>. Dokud nezvolíte tarif, nic se neúčtuje.",
       "Konverzace přicházejí, jakmile je kanál připojen. Kanál může připojit kdokoli v týmu, pro sebe nebo pro tým; viz <channels>Zákaznické kanály</channels>."
     ]
   },

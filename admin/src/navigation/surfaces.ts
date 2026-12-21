@@ -313,8 +313,7 @@ export const SURFACES: Surface[] = [
     // view; `calendar` narrows it to one calendar kept in Nessie and `account`
     // names the reader's own account the menu opened; `schedule` and `guest`
     // are a doorway's request for a meeting, consumed once
-    // (docs/standards/team-calendar.md). It belongs to Clients but lives
-    // outside `/comms`, so the Clients introduction never covers it.
+    // (docs/standards/team-calendar.md). The Clients sidebar lists it at /calendar.
     depth: 1,
     fillsViewport: true,
     intent: { consume: ['schedule', 'guest'], state: ['view', 'day', 'people', 'length', 'calendar', 'account'] },

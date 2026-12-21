@@ -41,7 +41,6 @@
   "start": {
     "title": "Start med chat på nettsiden",
     "steps": [
-      "Åpne <strong>Clients</strong> og trykk på <strong>Prøv Clients gratis i en måned</strong>.",
       "Legg svarene dine i én mappe i <strong>Dokumenter</strong>.",
       "Legg til en <channels>chat på nettsiden</channels>, velg agenten og den mappen, og lim inn én kodelinje på nettsiden din.",
       "Start med <strong>Utkast til godkjenning</strong> og les hva agenten skriver. Bytt til <strong>Svarer automatisk</strong> når du stoler på den."

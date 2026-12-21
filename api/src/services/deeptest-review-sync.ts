@@ -1,0 +1,170 @@
+import type { DeepTestInvestigation } from '@nessie/runtime'
+
+import {
+  optionalDeepTestClient,
+  type DeepTestServiceDeps,
+  type ResolvedDeepTestContext,
+} from './deeptest-access.js'
+
+const DEFAULT_PACK = 'software-security'
+
+export type SyncableProject = {
+  id: string
+  securityProject: { repositoryUrl: string; repositoryLabel: string; branch: string } | null
+  securityProjectReviews: Array<{
+    id: string
+    investigationId: string
+    branch: string
+    commit: string | null
+    startedAt: Date
+    finishedAt: Date | null
+    state: string
+  }>
+}
+
+export const canonicalRepoUrl = (host: 'git' | 'github' | 'gitlab', repository: string): string => {
+  const trimmed = repository.trim()
+  if (host === 'github') {
+    if (/^https?:\/\//i.test(trimmed)) return trimmed
+    return `https://github.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
+  }
+  if (host === 'gitlab') {
+    if (/^https?:\/\//i.test(trimmed)) return trimmed
+    return `https://gitlab.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
+  }
+  return trimmed
+}
+
+export const normalizeRepoKey = (value: string | null | undefined): string =>
+  (value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, '')
+    .replace(/^[^/@]+@/, '')
+    .replace(/\.git$/i, '')
+    .replace(/\/+$/, '')
+
+/**
+ * DeepTest2's git connector sets `source.display_name` to the last two path
+ * segments (e.g. `owner/repo` for GitHub/GitLab URLs or `host/repo` for single-segment URLs).
+ */
+export const repoShortKey = (value: string | null | undefined): string => {
+  const normalized = normalizeRepoKey(value).replace(/:/g, '/')
+  const parts = normalized.split('/').filter(Boolean)
+  return parts.length >= 2 ? parts.slice(-2).join('/') : normalized
+}
+
+export const syncReviewSnapshot = async (
+  deps: DeepTestServiceDeps,
+  reviewId: string,
+  prev: { state: string; commit: string | null; finishedAt: Date | null },
+  inv: Pick<DeepTestInvestigation, 'status' | 'source' | 'finished_at' | 'completed_at'>,
+): Promise<void> => {
+  const nextState = inv.status || prev.state
+  const nextCommit = inv.source?.revision?.slice(0, 64) ?? prev.commit
+  const rawFinished = inv.finished_at ?? inv.completed_at ?? null
+  const nextFinished = rawFinished ? new Date(rawFinished) : prev.finishedAt
+  if (
+    nextState === prev.state
+    && nextCommit === prev.commit
+    && nextFinished?.getTime() === prev.finishedAt?.getTime()
+  ) return
+  await deps.prisma.securityProjectReview
+    .update({
+      where: { id: reviewId },
+      data: { state: nextState, commit: nextCommit, finishedAt: nextFinished },
+    })
+    .catch(() => undefined)
+}
+
+export const adoptMatchingInvestigations = async (
+  deps: DeepTestServiceDeps,
+  ctx: ResolvedDeepTestContext,
+  projects: SyncableProject[],
+): Promise<void> => {
+  const client = optionalDeepTestClient(deps)
+  if (!client?.listInvestigations || projects.length === 0) return
+  const remote = await client.listInvestigations(ctx.deepTestCall).catch(() => [])
+  if (remote.length === 0) return
+
+  const byExact = new Map<string, SyncableProject>()
+  const byShort = new Map<string, SyncableProject | null>()
+  const registerShort = (key: string, project: SyncableProject) => {
+    if (!key) return
+    const existing = byShort.get(key)
+    if (existing === undefined) byShort.set(key, project)
+    else if (existing !== project) byShort.set(key, null)
+  }
+
+  for (const project of projects) {
+    if (!project.securityProject) continue
+    for (const candidate of [project.securityProject.repositoryUrl, project.securityProject.repositoryLabel]) {
+      const exact = normalizeRepoKey(candidate)
+      if (exact) byExact.set(exact, project)
+      registerShort(repoShortKey(candidate), project)
+    }
+  }
+
+  const projectIds = projects.map((project) => project.id)
+  const existingKeys = new Set<string>()
+  for (const project of projects) {
+    for (const review of project.securityProjectReviews) {
+      existingKeys.add(`${project.id}:${review.investigationId}`)
+    }
+  }
+  if (typeof deps.prisma.securityProjectReview.findMany === 'function') {
+    const persisted = await deps.prisma.securityProjectReview
+      .findMany({
+        where: { projectId: { in: projectIds } },
+        select: { projectId: true, investigationId: true },
+      })
+      .catch(() => [])
+    for (const row of persisted) {
+      existingKeys.add(`${row.projectId}:${row.investigationId}`)
+    }
+  }
+
+  for (const inv of remote) {
+    const exactKey = normalizeRepoKey(inv.source?.display_name)
+    const shortKey = repoShortKey(inv.source?.display_name)
+    const matched = byExact.get(exactKey) ?? byShort.get(shortKey) ?? null
+    if (!matched?.securityProject) continue
+    const compositeKey = `${matched.id}:${inv.id}`
+    if (existingKeys.has(compositeKey)) continue
+    existingKeys.add(compositeKey)
+
+    const startedAt = inv.started_at
+      ? new Date(inv.started_at)
+      : inv.created_at
+        ? new Date(inv.created_at)
+        : new Date()
+    const finishedAt = inv.finished_at
+      ? new Date(inv.finished_at)
+      : inv.completed_at
+        ? new Date(inv.completed_at)
+        : null
+    const branch = inv.source?.ref || matched.securityProject.branch
+    const commit = inv.source?.revision?.slice(0, 64) ?? null
+    const state = inv.status || 'preparing'
+    const created = await deps.prisma.securityProjectReview
+      .create({
+        data: {
+          projectId: matched.id,
+          organizationId: ctx.organizationId,
+          investigationId: inv.id,
+          packName: inv.pack?.name || DEFAULT_PACK,
+          branch,
+          commit,
+          state,
+          startedByUserId: ctx.userId,
+          startedAt,
+          finishedAt,
+        },
+      })
+      .catch(() => null)
+    if (created) {
+      matched.securityProjectReviews.unshift(created)
+      matched.securityProjectReviews.sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
+    }
+  }
+}

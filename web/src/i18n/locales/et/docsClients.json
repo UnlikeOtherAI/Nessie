@@ -265,7 +265,6 @@
   "before": {
     "title": "Enne alustamist",
     "items": [
-      "Esimesel Klientide avamisel pakutakse <strong>Proovi Kliente tasuta kuu aega</strong>. Midagi ei arvestata enne, kui valid paketi.",
       "Vestlused saabuvad, kui kanal on ühendatud. Igaüks meeskonnas saab ühendada kanali, nii enda kui ka meeskonna jaoks; vaata <channels>Kliendikanaleid</channels>."
     ]
   },

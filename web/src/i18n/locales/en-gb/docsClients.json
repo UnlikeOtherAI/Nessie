@@ -265,7 +265,6 @@
   "before": {
     "title": "Before you start",
     "items": [
-      "The first time you open Clients, it offers <strong>Try Clients free for a month</strong>. Nothing is charged until you choose a plan.",
       "Conversations arrive once a channel is connected. Anyone in the team can connect one, for themselves or for the team; see <channels>Customer channels</channels>."
     ]
   },

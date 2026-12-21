@@ -56,7 +56,6 @@
   "start": {
     "title": "Démarrer en un après-midi",
     "steps": [
-      "Ouvrez <strong>Clients</strong> et appuyez sur <strong>Essayer Clients gratuitement pendant un mois</strong>.",
       "Sous <strong>Admin</strong> › <strong>Clients</strong> › <strong>Canaux</strong>, ajoutez un <channels>chat de site web ou votre page Facebook</channels>.",
       "Affectez un agent au canal et choisissez <strong>Brouillons à approuver</strong>, afin de voir chaque réponse avant son envoi.",
       "<crm>Importez vos contacts</crm> depuis un spreadsheet, et placez les habitués dans une liste.",
