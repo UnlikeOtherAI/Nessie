@@ -66,6 +66,9 @@ accounts".
   agents the viewer may see are listed — `buildVisibleAgentWhere`, the agents
   list's own rule.
 - **Check access composes the runtime's evaluators; it never restates them.**
+  The capability read and the diagnostic each ask UOA for current platform
+  authority with the original sign-in proof. Both use the API instance's
+  assurance resolver. An unavailable proof returns 503 and never grants access.
   `GET /api/v1/identity/accounts/:id/access-check?agentId=&context=direct|unattended|channel:<id>`
   answers six steps in order — signed in, what the provider permits, the
   agent's grant, its own tools, whether a run asked from there reaches this

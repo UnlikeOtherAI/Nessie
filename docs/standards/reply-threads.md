@@ -75,6 +75,13 @@ and disclosure checks using the request's admitted human authority. If a
 selected message loses access, the read retries once; continued changes return
 HTTP 409 so a later read can recover without exposing stale content.
 
+The Channels inbox asks for the Threads total alone. It applies the same
+admission, newest unread pair recheck and retry rule. It skips reply counts,
+message text and author display lookups. Room previews and their unread counts
+come from the same database statement and read cursors. Workspace threads in
+an agent DM remain outside the room total. Disclosure checks still decide
+whether a preview can show text and link to a particular conversation.
+
 A `Thread` whose `agent_id` is set is a **conversation with that agent** — a
 second, isolated context inside the same room, with its own model window, its
 own run slot and its own title

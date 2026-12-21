@@ -50,7 +50,7 @@ export const readSmsStatus = async (deps: SmsAuthorityDeps, sms: CommsSmsRuntime
 
 export const readSmsAdminDirectory = async (deps: SmsAuthorityDeps, runtime: CommsSmsRuntime,
   context: AuthorizedActionContext, actor: SmsActor, selectedTeamId?: string) =>
-  namePersonalNumbers(deps.prisma, context, await readSmsDirectory(runtime, actor,
+  namePersonalNumbers(deps, context, await readSmsDirectory(runtime, actor,
     await teamNames(deps, context, selectedTeamId), undefined, selectedTeamId), selectedTeamId)
 
 export const readSmsTeamDirectory = async (deps: SmsAuthorityDeps, runtime: CommsSmsRuntime,
@@ -63,7 +63,7 @@ export const readSmsTeamDirectory = async (deps: SmsAuthorityDeps, runtime: Comm
   }
   const directory = await readSmsDirectory(runtime, await createSmsActor(deps, actor),
     await teamNames(deps, actor, teamId), teamId)
-  const named = await namePersonalNumbers(deps.prisma, actor, directory, teamId)
+  const named = await namePersonalNumbers(deps, actor, directory, teamId)
   return { ...named, numbers: named.numbers.map((number) => ({ ...number,
     canManage: permissions.canManageTeam && permissions.isTeamMember && permissions.teamId === teamId,
   })) }
