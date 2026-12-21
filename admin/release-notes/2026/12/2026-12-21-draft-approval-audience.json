@@ -3,6 +3,7 @@
   "title": "Show who can read drafts before setup approval",
   "changes": [
     "A job can stay private while everyone on the team can read its Outbox drafts. Setup cards now explain that difference before you approve. A temporary worker cannot use a specialist’s approval.",
+    "Outbox checks the reviewed email recipients before making a document link public. If someone has opted out, the draft stays in review.",
     "When deciding whether to reply in a channel, Nessie checks the original author’s access so the agent can use the conversation history they can read."
   ]
 }

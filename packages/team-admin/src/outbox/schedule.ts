@@ -14,10 +14,9 @@ import {
 } from '@nessie/schemas'
 
 import { OutboxError, type OutboxScope } from './errors.js'
-import { outboxEmailAddressingFor, outboxEmailRecipients } from './email-addressing.js'
+import { reviewOutboxDelivery } from './reviewed-delivery.js'
 import { outboxMessageFor } from './message.js'
-import { checkReviewedRecipients } from './followup-transport.js'
-import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, requireOutboxStatus } from './rows.js'
+import { lockOutboxItem, requireOutboxRevision, requireOutboxStatus } from './rows.js'
 
 /**
  * Sending later (docs/standards/clients-outbox.md → "Scheduling"). A person
@@ -58,13 +57,7 @@ export const scheduleOutboxItem = async (
     throw new OutboxError('OUTBOX_SCHEDULE_TOO_FAR', 'A message can be scheduled at most 90 days ahead')
   }
   const words = outboxMessageFor(OutboxChannelSchema.parse(row.channel), input.message)
-  const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
-  const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
-  const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
-  await checkReviewedRecipients(tx, row, scope.userId, endpointId, recipients)
-  if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
-    throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
-  }
+  const { addressing, recipients } = await reviewOutboxDelivery(tx, scope, row, input.message)
   const captured = await capture(tx, scope, input.actor)
   if (captured.decision.status !== 'allowed' || !captured.origin) {
     throw new OutboxError('OUTBOX_NOT_AUTHORIZED', 'Your current sign-in could not authorize a later send')

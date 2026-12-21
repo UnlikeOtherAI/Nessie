@@ -1,10 +1,11 @@
 import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links'
-import { EmailMediaError } from '@nessie/team-admin/email-media'
+import { EmailMediaError, hasEmailBodyMedia } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate,
   OutboxListQuery } from '@nessie/schemas'
 import {
+  admitOutboxMediaPublication,
   claimOutboxItemForSend,
   loadOutboxItem,
   outboxAnswerableItems,
@@ -144,7 +145,11 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
   }
   await requireSender(deps, actor, scope, row, input.message)
   if (row.channel !== 'email') return
-  await prepareActorEmailMedia(deps, actor, outboxMessageFor('email', input.message).body, person)
+  const body = outboxMessageFor('email', input.message).body
+  const beforePublish = hasEmailBodyMedia(body)
+    ? () => deps.prisma.$transaction(tx => admitOutboxMediaPublication(tx, scope, id, input))
+    : undefined
+  await prepareActorEmailMedia(deps, actor, body, person, beforePublish)
     .catch((error: unknown) => {
       if (!(error instanceof EmailMediaError)) throw error
       throw new OutboxError('OUTBOX_SEND_FAILED', error.message, { failure: 'media', refusals: error.refusals })

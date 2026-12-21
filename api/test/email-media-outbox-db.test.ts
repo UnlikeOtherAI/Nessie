@@ -87,6 +87,24 @@ databaseTest('Outbox Send now shares a team document, and a scheduled copy refus
     try {
       await check('willShare')
       assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
+      const suppression = await prisma.newsletterSuppression.create({ data: {
+        organizationId, teamId, email: 'blocked@example.test', kind: 'unsubscribed', scopeKey: 'all',
+      } })
+      for (const action of ['send', 'schedule']) {
+        const blocked = await post(`/api/v1/comms/outbox/items/${sendNow!.id}/${action}`, {
+          expectedRevision: 0, message: { ...message, cc: 'blocked@example.test' },
+          ...(action === 'schedule' ? { sendAt: new Date(Date.now() + 120_000).toISOString() } : {}),
+        })
+        assert.equal(blocked.statusCode, 409, blocked.body)
+        assert.match(blocked.body, /OUTBOX_SEND_FAILED/)
+        assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
+        const held = await prisma.outboxItem.findUniqueOrThrow({ where: { id: sendNow!.id } })
+        assert.equal(held.status, 'to_review')
+        assert.equal(held.sendKey, null)
+        assert.equal(held.scheduleId, null)
+        assert.equal(messages.length, 0)
+      }
+      await prisma.newsletterSuppression.delete({ where: { id: suppression.id } })
       const sent = await post(`/api/v1/comms/outbox/items/${sendNow!.id}/send`, { expectedRevision: 0, message })
       assert.equal(sent.statusCode, 200, sent.body)
       assert.equal(sent.json().data.status, 'sent')
