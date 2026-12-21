@@ -5,6 +5,7 @@ import Foundation
 struct FinanceRoute: Equatable {
   enum Section: String, CaseIterable {
     case monthEnd
+    case ledger
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -18,6 +19,7 @@ struct FinanceRoute: Equatable {
   var page: Int { Int(params["page"] ?? "") ?? 1 }
   var title: String {
     if section == .monthEnd { return financeCopy("cashReports.monthEnd") }
+    if section == .ledger { return financeCopy("ledger.title") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -57,6 +59,9 @@ struct FinanceRoute: Equatable {
       if let month = query["month"], FinanceMonth(month) == nil { return nil }
       section = .monthEnd
       recordID = nil
+    } else if let ledger = LedgerAddress(path: path, params: query) {
+      section = .ledger
+      recordID = ledger.journal
     } else if path == "/finance/live/cash/operations", only("key", "entityId") {
       section = .cashLookup
       recordID = query["key"]?.lowercased()

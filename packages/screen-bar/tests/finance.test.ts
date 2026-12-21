@@ -14,6 +14,18 @@ test('monthEnd checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/month-end?month=2025-12&month=2025-11'), null)
 })
 
+test('ledger checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/general-ledger'), 'ledger')
+  assert.equal(nativeFinanceSection('/finance/live/general-ledger/journals/new'), 'ledger')
+  assert.equal(nativeFinanceSection('/finance/live/general-ledger/history?throughSequence=4'), 'ledger')
+  assert.equal(nativeFinanceSection('/finance/live/general-ledger/sources?kind=native_document'), 'ledger')
+  assert.equal(nativeFinanceSection('/admin/finance?section=ledger&add=account'), 'ledger')
+  assert.equal(nativeFinanceSection('/finance/live/general-ledger/journals/other'), null)
+  assert.equal(nativeFinanceSection('/finance/live/general-ledger/sources?kind=other'), null)
+  assert.equal(nativeFinanceSection('/finance/live/general-ledger/history?before=01'), null)
+  assert.equal(nativeFinanceSection('/admin/finance?section=ledger&add=other'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

@@ -8,6 +8,15 @@ precondition(FinanceRoute("/finance/live/month-end?month=2024-02")?.section == .
 precondition(FinanceRoute("/finance/live/month-end?month=0000-01") == nil)
 precondition(FinanceRoute("/finance/live/month-end?month=2025-13") == nil)
 precondition(FinanceRoute("/finance/live/month-end?month=2025-12&month=2025-11") == nil)
+precondition(FinanceRoute("/finance/live/general-ledger")?.section == .ledger)
+precondition(FinanceRoute("/finance/live/general-ledger/journals/new")?.section == .ledger)
+precondition(FinanceRoute("/finance/live/general-ledger/history?throughSequence=4")?.section == .ledger)
+precondition(FinanceRoute("/finance/live/general-ledger/sources?kind=native_document")?.section == .ledger)
+precondition(FinanceRoute("/admin/finance?section=ledger&add=account")?.section == .ledger)
+precondition(FinanceRoute("/finance/live/general-ledger/journals/other") == nil)
+precondition(FinanceRoute("/finance/live/general-ledger/sources?kind=other") == nil)
+precondition(FinanceRoute("/finance/live/general-ledger/history?before=01") == nil)
+precondition(FinanceRoute("/admin/finance?section=ledger&add=other") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)
@@ -54,6 +63,32 @@ precondition(timeHours("7", extras: ["Weekend": "-2"]) == nil)
 precondition(timeHours("7", extras: ["Weekend": "1.111"]) == nil)
 let source = ChatValue.object(["id": .string(id), "currency": .string("GBP"), "title": .string("Business")])
 let other = "7f2dfca1-4737-410e-9519-a33f9523c492"
+let ledgerRoot = "/finance/live/general-ledger"
+precondition(FinanceRoute(ledgerRoot + "/journals/" + id + "?throughSequence=123")?.recordID == id)
+precondition(FinanceRoute(ledgerRoot + "/sources?from=2026-02-29") == nil)
+precondition(FinanceRoute(ledgerRoot + "/history?from=2026-02-28&until=2026-01-31") == nil)
+let books = ChatValue.object(["canWrite": .flag(true), "accounts": .array([source, .object(["id": .string(other)])]),
+                              "book": .object(["currency": .string("GBP"), "opensOn": .string("2025-01-01"),
+                                               "closedThrough": .string("2026-10-31")])])
+var journal = LedgerPosting(today: "2026-11-01")
+journal.memo = "Travel"
+journal.lines[0].account = id
+journal.lines[1].account = other
+journal.lines[0].amount = "10.50"
+journal.lines[1].amount = "10.51"
+precondition(journal.command(books, source: .null, matches: []) == nil)
+journal.lines[1].amount = "10,5"
+precondition(journal.command(books, source: .null, matches: []) != nil)
+precondition(journal.entries(accounts: [id, other], currency: "GBP", expected: "12.30") == nil)
+let prior = ChatValue.object(["date": .string("2026-10-14"), "postingAmount": .string("10.50"),
+                              "ref": .object(["kind": .string("cash_entry"), "id": .string(id)])])
+precondition(journal.command(books, source: prior, matches: []) == nil)
+journal.priorReason = "Late receipt"
+precondition(journal.command(books, source: prior, matches: [])?["kind"] as? String == "adjustment")
+precondition(journal.command(books, source: prior, matches: [prior]) == nil)
+journal.alias = "separate"
+journal.separateReason = "Different train"
+precondition(journal.command(books, source: prior, matches: [prior]) != nil)
 let page = ChatValue.object(["write": .flag(true), "area": .string("transactions"), "selectedAccount": source])
 var transfer = CashEntry(action: "transfer", page: page, today: "2026-12-21")
 precondition(transfer.allowed(page))

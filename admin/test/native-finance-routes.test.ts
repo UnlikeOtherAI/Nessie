@@ -19,6 +19,16 @@ test('Finance requires the installed capability, the work app and the selected A
     assert.equal(isAndroidNativePage('/finance', { ...android, ...home, formFactor: 'tablet' }), true)
     assert.equal(isNativeFinanceRoute('/finance/live?entityId=uk', { ...ios, ...home }), true)
     assert.equal(isAndroidNativePage('/finance/live?entityId=uk', { ...android, ...home }), true)
+    for (const [address, section] of [
+      ['/finance/live/month-end?month=2026-11', 'monthEnd'],
+      ['/finance/live/general-ledger/sources?kind=native_refund', 'ledger'],
+      ['/admin/finance?section=ledger&add=account', 'ledger'],
+    ] as const) {
+      assert.equal(isNativeFinanceRoute(address, { ...ios, nativeFinance: [section] }), true)
+      assert.equal(isAndroidNativePage(address, { ...android, nativeFinance: [section] }), true)
+      assert.equal(isNativeFinanceRoute(address, ios), false)
+      assert.equal(isAndroidNativePage(address, android), false)
+    }
     const pathname = '/finance/live/cash/receipts'
     const address = pathname + '?tab=review&page=2'
     assert.equal(nativeStackScopeOf(pathname), 'finance')

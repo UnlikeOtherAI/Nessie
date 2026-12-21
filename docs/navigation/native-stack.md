@@ -306,6 +306,12 @@ The phone tab root `/finance` keeps the section menu. Its Finance row opens
 column. An explicit entity is resolved within the selected team's active
 businesses before loading its ledger. A missing selection never loads the
 default business instead.
+A ledger record opened with `throughSequence` keeps that version when following
+a reversal. The ledger settings tab uses the same module and admission checks
+at `/admin/finance?section=ledger`. A month-end link carries only the selected
+month and optional business selector. Payroll inclusion is an explicit choice
+for a download and does not travel in a link.
+
 Unsupported addresses, old binaries and explicit web presentation keep the
 hosted page. A Finance section in the menu alone confers no access.
 

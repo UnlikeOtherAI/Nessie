@@ -8,6 +8,7 @@ import java.util.Date
 internal class ExampleFinance {
     private val identifier = "47a557e7-e55f-40e8-9744-851f96676f1d"
     private val cash = ExampleCash()
+    private val ledger = ExampleLedger()
     private var state = "sent"
     private var reason: String? = null
     private var revision = 1
@@ -36,6 +37,7 @@ internal class ExampleFinance {
         }
         if (!path.startsWith("$FINANCE_API/")) return null
         val data = JSONObject().put("organizationId", "org").put("teamId", "team")
+        if (path.startsWith("$FINANCE_API/general-ledger")) return ledger.answer(path, body, data)
         when (path.substringBefore('?').removePrefix("$FINANCE_API/")) {
             "terms/status" -> {
                 val digest = "a".repeat(64)
@@ -73,11 +75,10 @@ internal class ExampleFinance {
                 check(link.getString("ticketId") == identifier && link.getString("attachmentId") == identifier)
                 data.put("month", "2026-11").put("attachmentId", identifier)
             }
-            "general-ledger/close-review" -> data.put("from", "2026-01-01").put("until", "2026-11-30").put("pending", 4)
             "cash/reports/overview" -> data.put("through", "2026-12-20").put("balances", JSONArray()
                 .put(JSONObject().put("currency", "GBP").put("amount", "1542.09"))
                 .put(JSONObject().put("currency", "EUR").put("amount", "-15.50")))
-            "general-ledger", "drafts/capabilities", "native/context" -> throw PageFailure("HTTP_403")
+            "drafts/capabilities", "native/context" -> throw PageFailure("HTTP_403")
             OWN_RECEIPTS, EXPENSE_REVIEW -> {
                 val facts = JSONObject().put("label", "Rail to Leeds").put("date", "2026-12-19")
                     .put("merchant", "Station").put("paidBy", "employee")

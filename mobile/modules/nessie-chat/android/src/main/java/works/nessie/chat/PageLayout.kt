@@ -76,7 +76,7 @@ private fun PageContent(session: PageSession, work: DevOpenWork?) {
         root == "account-menu" -> AccountPage(session)
         root == "alerts" -> AlertsPage(session)
         root == "dev" -> DevPage(session, work)
-        root == "finance" -> FinancePage(session)
+        root == "finance" || session.uri.path == "/admin/finance" -> FinancePage(session)
         root == "calendar" -> CalendarPage(session)
         root == "mail" -> MailPage(session)
         root == "threads" -> ThreadsPage(session)

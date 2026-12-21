@@ -2,6 +2,7 @@
  * A new screen gets a new capability so old builds keep their working presenter. */
 export const NATIVE_FINANCE_SECTIONS = [
   'monthEnd',
+  'ledger',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -17,6 +18,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   if ((path === '/finance/live' || path === '/finance') && only('entityId')) return 'home'
   if (path === '/finance/live/month-end' && only('month', 'entityId')
     && (!params.has('month') || /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(params.get('month') ?? ''))) return 'monthEnd'
+  if (path && ledgerAddress(path, params, only)) return 'ledger'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -63,6 +65,34 @@ function cashList(path: string, params: URLSearchParams, only: (...names: string
     && (!params.has('status') || ['posted', 'unposted', 'voided', 'all'].includes(params.get('status') ?? ''))
     && ['categoryId', 'tagId', 'schedule'].every(k => !params.has(k) || financeId(params.get(k)))
     && ['since', 'until'].every(k => !params.has(k) || /^\d{4}-\d{2}-\d{2}$/.test(params.get(k) ?? ''))
+}
+
+const ledgerRoot = '/finance/live/general-ledger'
+const sourceKinds = ['cash_entry', 'native_document', 'native_settlement', 'native_refund', 'payable_bill', 'payable_adjustment']
+
+function ledgerAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  if (path === '/admin/finance') return only('section', 'add', 'entityId') && params.get('section') === 'ledger'
+    && (!params.has('add') || params.get('add') === 'account')
+  if (path !== ledgerRoot && !path.startsWith(ledgerRoot + '/')) return false
+  const area = path.slice(ledgerRoot.length)
+  const hasId = (key: string) => !params.has(key) || financeId(params.get(key))
+  if (!area) return only('proposal', 'entityId') && hasId('proposal')
+  if (['/accounts', '/accounts/new', '/close', '/journals/new'].includes(area)) return only('entityId')
+  const dates = ['from', 'until']
+  for (const key of dates) {
+    const date = params.get(key)
+    if (date != null && (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
+      || new Date(date).toISOString().slice(0, 10) !== date)) return false
+  }
+  if ((params.get('from') ?? '') > (params.get('until') ?? '9999-12-31')) return false
+  for (const key of ['throughSequence', 'before']) {
+    if (params.has(key) && !/^[1-9]\d{0,17}$/.test(params.get(key) ?? '')) return false
+  }
+  const common = [...dates, 'throughSequence', 'entityId']
+  if (area === '/sources') return only(...common, 'kind', 'after', 'selected')
+    && sourceKinds.includes(params.get('kind') ?? 'cash_entry') && hasId('after') && hasId('selected')
+  return (area === '/history' || (area.startsWith('/journals/') && financeId(area.slice('/journals/'.length))))
+    && only(...common, 'before', 'accountId') && hasId('accountId')
 }
 
 const financeId = (value: string | null) =>

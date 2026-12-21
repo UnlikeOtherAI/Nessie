@@ -31,6 +31,24 @@ capture real pay, email codes or tax data in a screenshot.
   Compare the invoice totals and due dates with the web view. Deny one source
   and verify that the other sources remain available.
 
+## General ledger
+
+- Open the chart of accounts and the Ledger setup tab in Finance settings.
+  Check book setup, adding an account and following an account to its activity.
+  Filter dates, page through activity and follow a reversal in both directions.
+- Post a balanced journal in the fixture. Change one credit by a penny and
+  verify posting is disabled. Check a receipt from a closed period, the need
+  for an adjustment reason, foreign currency conversion, a matched payment
+  and the separate payment option.
+- Review a proposal as its approver. Verify the account, currency, source,
+  posted amounts and any close coverage. Decline one proposal, approve another
+  and check its saved record under the returned journal sequence. Simulate
+  a lost response and confirm the app re-reads the original decision.
+- Check a pinned report against a newer journal and verify that a pinned
+  journal cannot be reversed. With close permission, check the pending count
+  before acknowledging it. Change the coverage or journal sequence in another
+  session and verify that the earlier acknowledgement cannot close the period.
+
 ## Month end
 
 - Check the previous month using the team's business date, including a January
@@ -107,6 +125,7 @@ The Android pages test application includes offline data at
 Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
-`/movements` and `/suppliers`. This checks Compose interaction
-without production credentials. Check the
-host, authenticated API, system camera and document providers separately.
+`/movements`, `/suppliers`, `/lookup` and `/month`. Open `/ledger`, `/history`,
+`/sources` and `/close` for the general ledger. This checks Compose interaction
+without production credentials. Check the host, authenticated API, system
+camera and document providers separately.
