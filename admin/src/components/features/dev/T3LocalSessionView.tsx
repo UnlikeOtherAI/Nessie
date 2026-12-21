@@ -158,7 +158,9 @@ const T3LocalSessionViewInner = ({
       const keys = new Set(refreshed.items.map(rowKey))
       const workPages = Object.fromEntries(Object.entries(previous.workPages ?? {}).filter(([key]) => keys.has(key)))
       for (const page of Object.values(workPages)) for (const row of page.rows) keys.add(rowKey(row))
-      const hydratedItems = Object.fromEntries(Object.entries(previous.hydratedItems ?? {}).filter(([key]) => keys.has(key)))
+      const hydratedItems = Object.fromEntries(
+        Object.entries(previous.hydratedItems ?? {}).filter(([key]) => keys.has(key)),
+      )
       return { ...refreshed, workPages, hydratedItems }
     },
     refetchInterval: q => {
@@ -297,7 +299,10 @@ const T3LocalSessionViewInner = ({
     : (data?.thread?.modelSelection?.model ?? session?.model ?? null)
   const openExternalHref = data?.environmentId ? localThreadUrl(data.environmentId, sessionId) : null
 
-  const mergedItems = useMemo(() => expandWork(data?.items ?? [], data?.workPages ?? {}), [data?.items, data?.workPages])
+  const mergedItems = useMemo(
+    () => expandWork(data?.items ?? [], data?.workPages ?? {}),
+    [data?.items, data?.workPages],
+  )
   const serverMessages: T3LocalMessageItem[] = (data?.messages ?? []).map(item => ({
     id: item.id,
     kind: item.kind === 'user' || item.kind === 'assistant' || item.kind === 'tool' ? item.kind : 'status',

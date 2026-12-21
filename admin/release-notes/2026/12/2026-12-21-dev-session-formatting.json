@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Dev session code checks",
+  "changes": [
+    "Reformatted the session history and navigation code to pass the line-length check. This has no visible effect."
+  ]
+}

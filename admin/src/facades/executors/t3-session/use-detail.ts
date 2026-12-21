@@ -7,7 +7,9 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { createBrowserSessionDetailProducer } from './producer'
 
-type DetailRead = { opening: object; result: ExecutorSessionDetailResolution } | { opening: object; failed: true; temporary: boolean }
+type DetailRead =
+  | { opening: object; result: ExecutorSessionDetailResolution }
+  | { opening: object; failed: true; temporary: boolean }
 const sources: readonly string[] = ['t3', 'codex', 'claude', 'terminal'] satisfies ExecutorSessionDetailSource[]
 
 /** A source query is an assertion. Unknown hints fail closed instead of selecting a native fallback. */
