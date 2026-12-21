@@ -106,6 +106,10 @@ Removing a guest deletes their project, room and document-space rows first and t
 ends the UOA membership, so it does not wait for UOA. A full member is never turned
 into a guest; remove them and invite them again.
 
+UOA answers whether someone may remove a guest or change their projects, live and
+for that team. The organisation role in the session does not decide it: a team's
+admin is often an ordinary member of the organisation.
+
 People see a **Guest** label wherever the person is named: messages, mentions, the
 people list, and a project's People page.
 

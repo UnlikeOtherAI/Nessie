@@ -161,18 +161,52 @@ test('a refused guest invitation leaves nothing stored', async () => {
   })
 })
 
-test('only a team owner or admin changes or removes a guest', async () => {
+const guestId = '00000000-0000-4000-8000-0000000000b1'
+const change = { method: 'PUT' as const, url: `/api/v1/identity/team/guests/${guestId}/projects`,
+  payload: { projectIds: [shared] } }
+const removal = { method: 'DELETE' as const, url: '/api/v1/identity/team/guests/usr_alex' }
+
+/** UnlikeOtherAI's live roster: one guest, and whether the person asking manages the team. */
+const guestRoster = (manages: boolean) => json({
+  data: [{ userId: 'usr_alex', teamRole: 'guest', status: 'ACTIVE', name: 'Alex' }],
+  meta: { hasMore: false },
+  permissions: { addMember: manages, removeMember: manages },
+})
+
+test('only someone who manages the team changes or removes a guest', async () => {
   await withUoaEnv(async () => {
-    const store: Store = { invitations: [] }
-    const app = await makeGuestApp(actorContextFor(['member']), store,
-      forbidUpstream('a member never reaches UnlikeOtherAI to remove a guest'))
+    // The organisation role a session carries does not decide it, either way.
+    for (const organisationRole of ['member', 'admin']) {
+      const calls: StubCall[] = []
+      const app = await makeGuestApp(actorContextFor([organisationRole]), { invitations: [] },
+        rosterDeps(calls, () => guestRoster(false)))
+      try {
+        for (const request of [change, removal]) {
+          const response = await app.inject(request)
+          assert.equal(response.statusCode, 403, response.body)
+          assert.equal(response.json().error.code, 'TEAM_ADMIN_REQUIRED')
+        }
+        assert.ok(calls.every((call) => call.method === 'GET'), 'nothing is asked for beyond the permission')
+        assert.ok(calls.every((call) => call.subjectAssertion), 'UnlikeOtherAI answers for the person asking')
+      } finally {
+        await app.close()
+      }
+    }
+  })
+})
+
+test('a team admin who is an ordinary organisation member removes a guest', async () => {
+  await withUoaEnv(async () => {
+    const calls: StubCall[] = []
+    const app = await makeGuestApp(actorContextFor(['member']), { invitations: [] },
+      rosterDeps(calls, (call) => call.method === 'DELETE' ? json({ ok: true }) : guestRoster(true)))
     try {
-      const change = await app.inject({ method: 'PUT',
-        url: '/api/v1/identity/team/guests/00000000-0000-4000-8000-0000000000b1/projects',
-        payload: { projectIds: [shared] } })
-      assert.equal(change.statusCode, 403)
-      const removal = await app.inject({ method: 'DELETE', url: '/api/v1/identity/team/guests/usr_alex' })
-      assert.equal(removal.statusCode, 403)
+      const response = await app.inject(removal)
+      assert.equal(response.statusCode, 200, response.body)
+      const removed = calls.filter((call) => call.method === 'DELETE')
+      assert.equal(removed.length, 1)
+      assert.match(removed[0]?.url ?? '', /\/members\/usr_alex/)
+      assert.ok(removed[0]?.subjectAssertion, 'UnlikeOtherAI decides as the person removing them')
     } finally {
       await app.close()
     }

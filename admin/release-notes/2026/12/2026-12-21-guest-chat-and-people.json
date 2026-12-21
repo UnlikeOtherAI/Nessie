@@ -4,6 +4,7 @@
   "changes": [
     "Guests can read and send messages in their projects' channels in every team. In some teams this stopped with \"You do not have permission to do that\".",
     "Guests see the names and pictures of the people in their projects. A project's people page no longer shows nobody.",
-    "Guests see who is online only among the people they work with."
+    "Guests see who is online only among the people they work with.",
+    "Team owners and admins can remove a guest and change a guest's projects. Before, this worked only for people who also run the organisation."
   ]
 }
