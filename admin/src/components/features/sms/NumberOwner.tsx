@@ -1,11 +1,8 @@
+import { useNumberOwner } from './useNumberOwner'
 import { Skeleton } from '../../primitives/Skeleton'
 import { useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
 import type { SmsNumber } from '../../../facades/sms/contracts'
-import { useSmsAction } from '../../../facades/sms/hooks'
-import { useFullTeamRoster } from '../../../facades/users/team-members'
-import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import type { Recipient } from '../../../lib/channel-compose-recipients'
 import { ContextMenu, type ContextMenuItem } from '../../overlays/ContextMenu'
 import { useContextMenu } from '../../overlays/useContextMenu'
@@ -19,29 +16,11 @@ import { smsErrorMessage } from '../../../facades/sms/error-message'
 
 /** Team or one exclusive personal owner; changing scope clears both responder choices. */
 export const NumberOwner = ({ number }: { number: SmsNumber }) => {
-  const { t } = useTranslation('sms')
-  const { me, token } = useAuthSession()
-  const roster = useFullTeamRoster(number.teamId, 'ACTIVE', number.canManage)
-  const action = useSmsAction()
+  const { t, roster, me, token, action, meInTeam, label, locked, people, setOwner } = useNumberOwner(number)
   const menu = useContextMenu()
   const trigger = useRef<HTMLButtonElement>(null)
   const [choosing, setChoosing] = useState(false)
   const [recipients, setRecipients] = useState<Recipient[]>([])
-  const meInTeam = roster.data?.find((person) => person.userId === me?.user.id)
-  const owner = number.personalOwnerSubject
-  const label = owner ? t('numberPersonalOwner', {
-    name: number.personalOwnerName ?? t('memberUnavailable'),
-  }) : t('numberTeamOwner')
-  const setOwner = (subject: string | null) => {
-    if (subject === owner) return
-    action.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id + '/owner',
-      body: { ownerSubject: subject, revision: number.revision } })
-  }
-  const locked = Boolean(owner)
-  const people = (roster.data ?? []).filter((person) => person.uoaSub !== meInTeam?.uoaSub)
-    .map((person) => ({ id: person.uoaSub,
-      uoaSub: person.uoaSub, displayName: person.displayName ?? person.uoaSub,
-      email: person.email }))
   const selected = people.find((person) => person.id === recipients[0]?.id)
   const items: ContextMenuItem[] = [
     { kind: 'item', id: 'team', label: t('numberTeamOwner'), onSelect: () => setOwner(null) },

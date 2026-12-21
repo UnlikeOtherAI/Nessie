@@ -7,7 +7,7 @@ import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-
 import { useTabParam } from '../../../navigation/useTabParam'
 import { agentStoreErrorCode } from '../agent-store/agent-store-errors'
 import { useStoreDates } from '../agent-store/agent-store-dates'
-import { findingSentenceKey, orderFindings, passage } from '../agent-store/publish/publish-view'
+import { useStoreFindings } from './StoreFindings'
 import { instructionsOpened } from '../agent-store/review/review-instructions'
 import { AdminContent, useAdminList } from './AdminContent'
 import { useListingReader } from './useListingReader'
@@ -71,37 +71,16 @@ function Submission({ data, publish }: AdminPublisher & { data: AgentStoreSubmis
   else items.push(...(tab === 'about' ? reader.about() : reader.checkItems()))
   items.push(...decision.items)
   let sheet: AdminSheet | undefined = decision.sheet
-  const [visible, setVisible] = useState<ReadonlySet<string>>(new Set())
+  const findings = useStoreFindings()
   if (item) {
-    const close = () => { setVisible(new Set()); update(search => search.delete('item')) }
+    const close = () => { findings.reset(); update(search => search.delete('item')) }
     const body: AdminItem[] = []
     sheet = { title: item.title, close, items: body }
     if (!content) {
       body.push(...state(detail, t('listing.itemLoadError')) ?? [{ id: 'loading', kind: 'loading' as const }])
     } else {
-      const fold = (id: string, show: string, text: string, hide = show) => {
-        body.push({ id, kind: 'button', label: visible.has(id) ? hide : show, run: () => {
-          const next = new Set(visible)
-          if (!next.delete(id)) next.add(id)
-          setVisible(next)
-        } })
-        if (visible.has(id)) body.push({ id: id + '-text', kind: 'row', label: text })
-      }
-      const requirements = {
-        fix: t('publish.requirementFix'), decide: t('publish.requirementDecide'), note: t('publish.requirementNote'),
-      }
       if (content.findings.length) body.push({ id: 'heading', kind: 'row', label: t('review.keptHeading') })
-      for (const finding of orderFindings(content.findings)) {
-        const { id, decision: kept } = finding
-        const info = [requirements[finding.requirement], t('publish.line', { line: finding.line })]
-        if (kept) info.push(t(kept.byViewer ? 'publish.keptByYou' : 'publish.keptBySomeone',
-          { date: dates.date(kept.keptAt) }))
-        body.push({ id, kind: 'row', detail: info.join(' · '),
-          label: t(`finding.${findingSentenceKey(finding.detector, 'reviewer')}`, { match: finding.match ?? '' }) })
-        fold(id + '-passage', t('publish.showPassage'), passage(content.text, finding.start, finding.end),
-          t('publish.hidePassage'))
-        if (finding.rationale) fold(id + '-reason', t('publish.whyFlagged'), finding.rationale)
-      }
+      body.push(...findings.rows(content.findings, content.text))
       body.push({ id: 'text', kind: 'code', label: item.title, value: content.text,
         copy: common('copy'), copied: common('copied') })
     }

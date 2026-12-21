@@ -5,6 +5,12 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  teamPhoneNumber: '/admin/teams/:teamId/phone-numbers/:numberId',
+  phoneNumber: '/admin/phone-numbers/:numberId',
+  phoneNumbers: '/admin/phone-numbers',
+  google: '/admin/personal/google',
+  apps: '/admin/apps',
+  agentPublish: '/admin/agents/:agentId/publish',
   agentMailbox: '/admin/agents/:agentId/mailbox',
   agentTodo: '/admin/agents/:agentId/todos/:todoId',
   agentTodoTemplate: '/admin/agents/:agentId/todo-templates/:templateId',
@@ -82,6 +88,39 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'google') {
+    if (params.size === 1 && params.get('connected') === 'google') return page
+    if (params.size === 2 && params.get('provider') === 'google'
+      && /^[a-z_]{1,40}$/.test(params.get('error') ?? '')) return page
+    return
+  }
+  if (page === 'phoneNumbers') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'tab' && ['numbers', 'applications', 'calls'].includes(value)) continue
+      if (key === 'uoa_billing' && ['recurring_addon_success', 'recurring_addon_cancel'].includes(value)) continue
+      return
+    }
+    return page
+  }
+  if (page === 'apps') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'tier' && (value === 'integrations' || value === 'all')) continue
+      if (key === 'filter' && (value === 'all' || value === 'installed')) continue
+      return
+    }
+    return page
+  }
+  if (page === 'agentPublish') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'item' && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'show' && (value === 'prepared' || value === 'changes')) continue
+      return
+    }
+    return page
+  }
   if (page === 'agentMailbox') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1 || !value) return

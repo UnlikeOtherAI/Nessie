@@ -25,6 +25,17 @@ in the Admin menu keep their existing native Clients routes. Check those entries
   makes no case requests, a refused detail never loads messages and a decision defaults to keeping the
   conversation withheld. Verify removed messages, release, history and a second reviewer's conflict.
 
+* Google uses the shared external consent flow. Check provider cancellation, permissions that have
+  not been approved, the return notice and incoming mailbox transfers with a test account.
+
+* Phone number details check the selected team before reading team data. Managers can change ownership and text and voice destinations. Team number pages also include calls, transfers, call history and prepaid credit reservations. A held payment continues in Add number.
+
+* Apps shares its search results, categories and installed filters with the web catalogue. Opening a
+  connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
+
+* From the Agent Store, prepare a listing for each available audience. Check excluded documents, picture
+  consent, source changes, edits, the passage requirement, resubmission, taking back a review and discarding a draft.
+
 * Template members use the revision originally opened. Verify coordinator changes, stale saves, imported
   tools, documents, checklists, profile pictures, skill choices and removal without losing unrelated settings.
 
@@ -62,14 +73,14 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/agents/new` | `NewAgentPage` | Hosted |
 | `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | Native |
 | `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | Native |
-| `/admin/agents/:agentId/publish` | `AgentPublishPage` | Hosted |
+| `/admin/agents/:agentId/publish` | `AgentPublishPage` | Native |
 | `/admin/agents/:agentId` | `AgentDetailPage` | Hosted |
 | `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Native |
 | `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | Native |
 | `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | Native |
 | `/admin/agent-store` | `AgentStorePage` | Native |
 | `/admin/agent-store/:slug` | `AgentListingPage` | Native |
-| `/admin/apps` | `AppsPage` | Hosted |
+| `/admin/apps` | `AppsPage` | Native |
 | `/admin/apps/:slug` | `AppDetailPage` | Hosted |
 | `/admin/apps/integrations/:slug` | `IntegrationPage` | Hosted |
 | `/admin/computers` | `ComputersPage` | Hosted |
@@ -87,11 +98,11 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | Native |
 | `/admin/teams` | `TeamsPage` | Native |
 | `/admin/teams/:teamId` | `TeamPage` | Hosted |
-| `/admin/phone-numbers` | `SmsNumbersPage` | Hosted |
+| `/admin/phone-numbers` | `SmsNumbersPage` | Native |
 | `/admin/phone-numbers/new` | `SmsAddNumberPage` | Hosted |
 | `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | Hosted |
-| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | Hosted |
-| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | Hosted |
+| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | Native |
+| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | Native |
 | `/admin/email-addresses` | `EmailAddressesPage` | Hosted |
 | `/admin/email-addresses/new` | `AddEmailAddressPage` | Hosted |
 | `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Hosted |
@@ -140,7 +151,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/appearance` | `AppearancePage` | Hosted |
 | `/admin/personal/status` | `StatusesPage` | Native |
 | `/admin/personal/status/:statusId` | `StatusDetailPage` | Native |
-| `/admin/personal/google` | `GooglePage` | Hosted |
+| `/admin/personal/google` | `GooglePage` | Native |
 | `/admin/personal/google/:accountId` | `GoogleAccountPage` | Hosted |
 | `/admin/personal/hubspot` | `RedirectRoute` | Redirect to Apps |
 | `/admin/personal/accounts` | `ConnectionsPage` | Hosted |

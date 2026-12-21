@@ -109,6 +109,13 @@ export const isOpenExternalMessage = (message: NativeShellMessage): message is O
 
 type OpenUrl = (url: string) => Promise<unknown>
 
+// The only email destination offered by Admin. Keep arbitrary recipients and
+// prefilled messages out of the page-to-shell command.
+export const openShellExternalUrl = (url: string, config: CallExternalUrlConfig, openUrl: OpenUrl): boolean =>
+  url === 'mailto:support@nessie.works'
+    ? launchExternalUrl(url, openUrl)
+    : openAllowedCallExternalUrl(url, config, openUrl)
+
 /** Open an allowlisted call URL without exposing arbitrary URL launching to the page. */
 export const openAllowedCallExternalUrl = (
   url: string,
@@ -119,12 +126,16 @@ export const openAllowedCallExternalUrl = (
     console.warn('[mobile] blocked non-allowlisted external call URL')
     return false
   }
+  return launchExternalUrl(url, openUrl)
+}
+
+function launchExternalUrl(url: string, openUrl: OpenUrl): boolean {
   try {
     void openUrl(url).catch(() => {
-      console.warn('[mobile] could not open allowlisted external call URL')
+      console.warn('[mobile] could not open allowlisted external URL')
     })
   } catch {
-    console.warn('[mobile] could not open allowlisted external call URL')
+    console.warn('[mobile] could not open allowlisted external URL')
   }
   return true
 }

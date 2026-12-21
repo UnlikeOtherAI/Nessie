@@ -1,8 +1,7 @@
-import type { AgentStoreAudience, AgentStoreGateBlocker, AgentStoreVersionDetail } from '@nessie/schemas'
-import { useTranslation } from 'react-i18next'
+import type { AgentStoreAudience, AgentStoreVersionDetail } from '@nessie/schemas'
+import { usePublishSummary } from './usePublishSummary'
 import { Notice } from '../../../primitives/Notice'
 import { Select } from '../../../shared/FormControls'
-import { removedTotal } from './publish-view'
 
 type PublishStripProps = {
   busy: boolean
@@ -17,23 +16,7 @@ type PublishStripProps = {
  * Every number is the server's; the screen computes none of them.
  */
 export const PublishStrip = ({ busy, onAudienceChange, onPrepareAgain, version }: PublishStripProps) => {
-  const { t } = useTranslation('agentStore')
-  const { gate } = version
-  const audienceLabel: Record<AgentStoreAudience, string> = {
-    global: t('publish.audienceGlobal'),
-    organization: t('publish.audienceOrganization'),
-    team: t('publish.audienceTeam'),
-  }
-  const failure = version.failure
-    ? {
-      agent_gone: t('publish.failureAgentGone'),
-      internal: t('publish.failureInternal'),
-      model_unavailable: t('publish.failureModel'),
-      over_limit: t('publish.failureLimit'),
-      source_unreadable: t('publish.failureSource'),
-    }[version.failure]
-    : null
-
+  const { t, gate, audienceLabel, failure, included, removed, todo, ready, blockerLabel } = usePublishSummary(version)
   if (version.status === 'failed') {
     return (
       <Notice data-testid="publish-strip-failed" role="alert" tone="danger">
@@ -67,27 +50,6 @@ export const PublishStrip = ({ busy, onAudienceChange, onPrepareAgain, version }
       </div>
     )
   }
-
-  const included = version.items.filter((item) => item.included).length
-  const removed = removedTotal(version.removed)
-  const todo = [
-    gate.toFix > 0 ? t('publish.stripToFix', { count: gate.toFix }) : null,
-    gate.toDecide > 0 ? t('publish.stripToDecide', { count: gate.toDecide }) : null,
-    gate.unchecked > 0 ? t('publish.stripUnchecked', { count: gate.unchecked }) : null,
-  ].filter(Boolean)
-  const ready = {
-    global: t('publish.stripReadyGlobal'),
-    organization: t('publish.stripReadyOrganization'),
-    team: t('publish.stripReadyTeam'),
-  }[version.audience]
-  const blockerLabel = (blocker: AgentStoreGateBlocker): string => ({
-    audience_not_allowed: t('publish.gateAudience'),
-    findings_to_decide: t('publish.gateToDecide', { count: gate.toDecide }),
-    findings_to_fix: t('publish.gateToFix', { count: gate.toFix }),
-    listing_incomplete: t('publish.gateListing'),
-    still_preparing: t('publish.gateStillPreparing'),
-    unchecked_items: t('publish.gateUnchecked'),
-  }[blocker])
 
   return (
     <div

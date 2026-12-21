@@ -1,3 +1,4 @@
+import { createPublishFixtures } from './native-publish-fixtures.mjs'
 import { createMailboxFixtures } from './native-mailbox-fixtures.mjs'
 import { createTodoFixtures } from './native-todo-fixtures.mjs'
 import { createTabletNavigationFixtures } from './tablet-sidebar-fixtures.mjs'
@@ -45,12 +46,17 @@ export function createNativeAdminFixtures() {
   const changes = []
   let identity
   const stats = { exports: 0, deletes: 0 }
+  const publishing = createPublishFixtures({ id, date, agent })
   const mail = createMailboxFixtures({ id, date, agent })
   const todos = createTodoFixtures({ agent, id, date, user })
   const path = '/api/v1/agents/' + agent.id
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
+    if (publishing.active) {
+      const handled = publishing.respond(request, result)
+      if (handled) return handled
+    }
     if (mail.enabled) {
       const handled = mail.respond(request, result)
       if (handled) return handled
@@ -208,5 +214,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, todos, mail, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
+  return { agent, body, stats, todos, mail, publishing, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
 }

@@ -6,6 +6,10 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkPhoneNumbers } from './phone-numbers.mjs'
+import { checkGoogle } from './google.mjs'
+import { checkApps } from './apps.mjs'
+import { checkPublishing } from './publishing.mjs'
 import { checkMailbox } from './mailbox.mjs'
 import { checkTodos } from './todos.mjs'
 import { checkTemplates } from './templates.mjs'
@@ -15,7 +19,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -251,8 +255,14 @@ async function check(browser, platform, formFactor, width) {
     await checkTodos({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     fixtures.todos.active = false
     await checkMailbox({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
+    fixtures.mail.enabled = false
+    await checkPublishing({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
+    fixtures.publishing.active = false
+    await checkApps({ page, tap, visible, command, send, notice, base: ADMIN_URL })
+    await checkGoogle({ page, tap, visible, command, notice, base: ADMIN_URL })
+    await checkPhoneNumbers({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders, publishing, Apps, Google consent, phone numbers')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults,
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,

@@ -1,9 +1,7 @@
+import { useNumberDestination } from './useNumberDestination'
 import { useRef, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'lucide-react'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
-import { useAgents } from '../../../facades/agents/hooks'
-import { useSmsAction, useSmsAgentCandidates } from '../../../facades/sms/hooks'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
 import type { SmsErrorDetail } from '../../../facades/sms/error-message'
 import type { SmsNumber } from '../../../facades/sms/contracts'
@@ -56,37 +54,11 @@ const DestinationChoice = ({ title, description, selectedId, selectedLabel, none
 
 /** Number detail owns both destinations; changing one never mutates the other. */
 export const NumberDestination = ({ number }: { number: SmsNumber }) => {
-  const textsOnly = 'texts-only'
-  const { t } = useTranslation('sms')
+  const { t, textsOnly, agents, candidates, smsAction, voiceAction, choices, personal, personalAssistant, chooseSms, chooseVoice } = useNumberDestination(number)
   const { token } = useAuthSession()
-  const agents = useAgents()
-  const candidates = useSmsAgentCandidates(number.teamId ?? '', number.id, number.canManage)
-  const smsAction = useSmsAction()
-  const voiceAction = useSmsAction()
-  const choices = (agents.data ?? []).filter((agent) => agent.id === number.agentId
-    || agent.id === number.voiceAgentId
-    || candidates.data?.agents.some((candidate) => candidate.agentId === agent.id))
-  const personal = Boolean(number.personalOwnerSubject)
-  const personalAssistant = t('voicePersonalAssistantNamed', {
-    name: number.personalOwnerName ?? t('memberUnavailable'),
-  })
   const face = (id: string | null) => id && id !== textsOnly
     ? <AgentAvatar agent={choices.find((agent) => agent.id === id)} agentId={id} token={token} size="xs" />
     : <CommsIcon className="h-6 w-6 shrink-0" />
-  const chooseSms = (agentId: string | null) => {
-    if (agentId === number.agentId && (number.automaticReplies || !personal && !agentId)) return
-    smsAction.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id,
-      body: { agentId, mode: agentId || personal ? 'auto' : 'on_request', revision: number.revision,
-        prepaidConsent: Boolean(agentId || personal) } })
-  }
-  const chooseVoice = (agentId: string | null) => {
-    if (agentId === null && !number.personalOwnerSubject) return
-    const allowed = agentId !== textsOnly
-    const selectedAgentId = allowed ? agentId : null
-    if (!voiceAction.isError && allowed === number.voiceAllowed && selectedAgentId === number.voiceAgentId) return
-    voiceAction.mutate({ path: 'teams/' + number.teamId + '/numbers/' + number.id + '/voice-agent',
-      body: { agentId: selectedAgentId, allowed, revision: number.revision } })
-  }
   return <>
     <SmsQuery query={candidates}>{() => <SmsQuery query={agents}>{() => <>
       {number.smsCapable && <DestinationChoice title={t('incomingDestination')} description={t('incomingVerifiedOnly')}

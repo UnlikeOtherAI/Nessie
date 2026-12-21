@@ -9,7 +9,12 @@ import { adminNavItemTranslationKey, getAdminHomeDoorways, SUPER_USERS_PATH } fr
 import { AdminContent } from '../../components/features/native-admin/AdminContent'
 import type { AdminItem, AdminPublisher } from '../../lib/native-admin-presentation'
 
+const Apps = lazy(() => import('../../components/features/native-admin/Apps'))
+const Google = lazy(() => import('../../components/features/native-admin/Google'))
+const PhoneNumbers = lazy(() => import('../../components/features/native-admin/PhoneNumbers'))
+const PhoneNumber = lazy(() => import('../../components/features/native-admin/PhoneNumber'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
+const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
 const TodoDetail = lazy(() => import('../../components/features/native-admin/TodoDetail'))
 const AgentHistory = lazy(() => import('../../components/features/native-admin/AgentHistory'))
@@ -64,12 +69,16 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  teamPhoneNumber: PhoneNumber,
+  phoneNumber: PhoneNumber,
+  phoneNumbers: PhoneNumbers,
+  google: Google,
   supervisedConversations: SupervisedConversations,
   templates: Templates, template: Template, newTemplateMember: TemplateMember, templateMember: TemplateMember,
   safeguarding: Safeguarding, safeguardingCase: Safeguarding,
   computerSessions: ComputerSessions, computerSession: ComputerSession,
-  agentMailbox: AgentMailbox, agentTodo: TodoDetail, agentTodoTemplate: TodoDetail,
-  agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
+  agentPublish: AgentPublish, agentMailbox: AgentMailbox, agentTodo: TodoDetail, agentTodoTemplate: TodoDetail,
+  apps: Apps, agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
   siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
   agentStore: AgentStore, storeListing: StoreListing, storeSubmission: StoreSubmission,

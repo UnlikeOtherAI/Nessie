@@ -371,3 +371,51 @@ test('agent mailbox deep links require one scoped conversation for message selec
     assert.equal(nativeAdminPage(base + query), undefined)
   }
 })
+
+test('publishing opens only a specific agent and a valid item and review mode', () => {
+  const id = '10101010-1111-4000-8000-010101010101'
+  const path = '/admin/agents/' + id + '/publish'
+  for (const tail of ['', '?item=' + id, '?show=prepared', '?show=changes&item=' + id]) {
+    assert.equal(nativeAdminPage(path + tail), 'agentPublish')
+  }
+  for (const tail of ['?item=abc', '?show=source', '?show=prepared&show=changes', '?agentId=' + id, '?audience=global']) {
+    assert.equal(nativeAdminPage(path + tail), undefined)
+  }
+})
+
+test('the Apps catalogue accepts only its two filters without connection intents', () => {
+  for (const tail of ['', '?tier=all&filter=installed', '?tier=integrations', '?filter=all']) {
+    assert.equal(nativeAdminPage('/admin/apps' + tail), 'apps')
+  }
+  for (const tail of ['?filter=inactive', '?tier=unknown', '?filter=all&filter=installed', '?connect=true', '?teamId=other']) {
+    assert.equal(nativeAdminPage('/admin/apps' + tail), undefined)
+  }
+})
+
+test('Google consent only accepts its own result and never carries authorization data in Admin', () => {
+  const path = '/admin/personal/google'
+  for (const suffix of ['', '?connected=google', '?error=access_denied&provider=google']) {
+    assert.equal(nativeAdminPage(path + suffix), 'google')
+  }
+  for (const suffix of ['?connected=microsoft', '?connected=google&state=x', '?code=123', '?error=access_denied&provider=slack']) {
+    assert.equal(nativeAdminPage(path + suffix), undefined)
+  }
+})
+
+test('the number list admits its own checkout returns and no payment authority', () => {
+  const path = '/admin/phone-numbers'
+  for (const query of ['?tab=numbers', '?tab=calls', '?tab=applications&uoa_billing=recurring_addon_cancel',
+    '?uoa_billing=recurring_addon_success']) assert.equal(nativeAdminPage(path + query), 'phoneNumbers')
+  for (const query of ['?tab=calls&tab=numbers', '?uoa_billing=checkout_complete', '?operation=123', '?tab=unknown']) {
+    assert.equal(nativeAdminPage(path + query), undefined)
+  }
+})
+
+test('individual phone numbers require a complete team and number address', () => {
+  const id = '10101010-5555-4000-8000-010101010101'
+  const team = '/admin/teams/' + id + '/phone-numbers/'
+  assert.equal(nativeAdminPage(team + id), 'teamPhoneNumber')
+  assert.equal(nativeAdminPage('/admin/phone-numbers/' + id), 'phoneNumber')
+  for (const path of [team, team + 'new', team + id + '?teamId=' + id, team + id + '/settings',
+    '/admin/teams/other/phone-numbers/' + id]) assert.equal(nativeAdminPage(path), undefined)
+})

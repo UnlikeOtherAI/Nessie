@@ -1,4 +1,5 @@
-import type { AgentStoreItemGroup, AgentStoreVersionItem } from '@nessie/schemas'
+import { usePublishLabels } from './usePublishSummary'
+import type { AgentStoreVersionItem } from '@nessie/schemas'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon, type IconName } from '../../../primitives/icons'
@@ -37,22 +38,7 @@ const MARK_COLOUR: Record<PublishItemMark, string> = {
  */
 export const PublishItemRows = ({ items, onSelect, renderInline, selectedId }: PublishItemRowsProps) => {
   const { t } = useTranslation('agentStore')
-  const groupLabel: Record<AgentStoreItemGroup, string> = {
-    checklists: t('publish.groupChecklists'),
-    documents: t('publish.groupDocuments'),
-    instructions: t('publish.groupInstructions'),
-    learned: t('publish.groupLearned'),
-    listing: t('publish.groupListing'),
-    schedules: t('publish.groupSchedules'),
-  }
-  const markLabel: Record<PublishItemMark, string> = {
-    busy: t('publish.markBusy'),
-    clean: t('publish.markClean'),
-    decide: t('publish.markDecide'),
-    excluded: t('publish.markExcluded'),
-    fix: t('publish.markFix'),
-    unprepared: t('publish.markUnprepared'),
-  }
+  const { groupLabel, markLabel } = usePublishLabels()
 
   return (
     // Its own height, at the top: beside a taller panel the groups must not spread to fill the row.

@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict'
+
+export async function checkPhoneNumbers({ page, tap, visible, command, send, notice, base, fixtures }) {
+  const path = base + '/admin/phone-numbers'
+  const id = '10101010-5555-4000-8000-010101010101'
+  const application = {
+    id, country: 'GB', businessId: id, revision: 4, numberType: 'mobile', status: 'reviewing',
+    fields: {}, documentIds: [], requirements: [], issues: [], submittedAt: null, numberId: null,
+    updatedAt: '2026-12-21T10:00:00Z', validUntil: null, history: [],
+    verification: { state: 'not-required', mode: 'manual', url: null, qrImage: null, expiresAt: null, provider: '', detail: '' },
+  }
+  const directory = { businesses: [], applications: [application], numbers: [], teams: [] }
+  const months = []
+  const writes = []
+  let reads = 0
+  await page.route('**/api/v1/comms/sms-administration/status', route => route.fulfill({ json: { data: {
+    configured: true, quotation: 'available', hostedIdentity: 'unavailable', geoPermissionManagement: 'console',
+  } } }))
+  await page.route('**/api/v1/comms/sms-administration/directory', route => {
+    reads++
+    return route.fulfill({ json: { data: directory } })
+  })
+  await page.route('**/api/v1/comms/voice/telephone/usage?*', route => {
+    const month = new URL(route.request().url()).searchParams.get('month')
+    months.push(month)
+    return route.fulfill({ json: { month, people: [] } })
+  })
+  await page.route('**/api/v1/comms/sms-administration/applications/*/cancel', route => {
+    writes.push(route.request().postDataJSON())
+    application.status = 'cancelled'
+    return route.fulfill({ json: { data: { id } } })
+  })
+  fixtures.supervision.admin = false
+  await page.goto(path)
+  await visible('denied')
+  assert.equal(reads, 0)
+  fixtures.supervision.admin = true
+  await page.goto(path + '?tab=calls')
+  await visible('empty')
+  assert.ok(months.length)
+  assert.equal(reads, 0)
+  const next = await page.evaluate(() => window.probe.screen.items.find(row => row.id === 'month').choices[13].id)
+  await tap('month', next)
+  await page.waitForFunction(next => window.probe.screen.items.some(row => row.id === 'month' && row.selected === next)
+    && window.probe.screen.items.some(row => row.id === 'empty'), next)
+  assert.equal(months.at(-1), next)
+  await tap('tab', 'applications')
+  await tap('application-0', 'cancel')
+  await notice('warning')
+  await tap('keep')
+  await command('application-0', 'cancel')
+  assert.deepEqual(writes, [])
+  await tap('application-0', 'cancel')
+  await tap('confirm')
+  await page.waitForFunction(() => !window.probe.screen.sheet
+    && window.probe.screen.items.some(row => row.id === 'application-0' && !row.choices))
+  assert.deepEqual(writes, [{ revision: 4 }])
+  const team = '44444444-4444-4444-8444-444444444444'
+  const number = { id, revision: 2, number: '+442079460018', name: 'Studio', description: '',
+    country: 'GB', businessId: id, businessName: 'Maple', applicationId: id, teamId: team,
+    teamName: 'Delivery', agentId: null, agentName: null, automaticReplies: false,
+    voiceAllowed: true, status: 'active', monthlyQuote: null, routingReady: true, registrationReady: true,
+    serviceName: '', serviceNumbers: [], smartEncoding: false, validityPeriod: 30, destinations: [],
+    canManage: true, operation: null }
+  directory.numbers.push(number)
+  directory.teams.push({ id: team, name: number.teamName })
+  const teams = []
+  await page.route('**/api/v1/comms/sms-administration/teams/*', route => {
+    teams.push(new URL(route.request().url()).pathname.split('/').at(-1))
+    return route.fulfill({ json: { data: directory } })
+  })
+  const root = '**/api/v1/comms/sms-administration/'
+  await page.route(root + 'teams/*/numbers/*/agent-candidates', route =>
+    route.fulfill({ json: { data: { agents: [] } } }))
+  await page.route('**/api/v1/comms/voice/telephone/calls', route => route.fulfill({ json: { calls: [] } }))
+  await page.route(root + 'numbers/*/settings', route => {
+    const body = route.request().postDataJSON()
+    writes.push(body)
+    Object.assign(number, body, { revision: number.revision + 1 })
+    return route.fulfill({ json: { data: { id } } })
+  })
+  await page.route(root + 'teams/*/numbers/*/prepaid', route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: {
+      data: { incoming: 'active', outgoing: 'unavailable', reservedCredits: '3' },
+    } })
+    writes.push(route.request().postDataJSON())
+    return route.fulfill({ json: { data: { id } } })
+  })
+  const submit = async (id, fields) => {
+    const next = await command(id)
+    await send({ ...next, value: next.value + ':' + JSON.stringify(fields) })
+  }
+  const teamPath = selected => base + '/admin/teams/' + selected + '/phone-numbers/' + id
+  await page.goto(teamPath(id))
+  await visible('denied')
+  assert.deepEqual(teams, [])
+  await page.goto(path + '/' + id)
+  await tap('release')
+  await notice('warning')
+  await tap('cancel')
+  await tap('edit')
+  await submit('name-0', { 'name-0': 'Proofs', 'description-0': '' })
+  await page.waitForFunction(() => window.probe.screen.title === 'Proofs')
+  assert.deepEqual(writes.at(-1), { name: 'Proofs', description: '', teamId: team, revision: 2 })
+  await tap('done')
+  await page.goto(teamPath(team))
+  await visible('no-calls')
+  await submit('reserve', { 'credits-0': '0' })
+  await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'credits-0' && row.error))
+  assert.equal(writes.length, 2)
+  await submit('reserve', { 'credits-0': '2.5' })
+  await visible('reserved')
+  assert.equal(writes.at(-1).reserveCredits, '2.5')
+  assert.equal(writes.at(-1).authorizeAgent, false)
+  assert.equal(writes.at(-1).revision, 3)
+  assert.deepEqual([...new Set(teams)], [team])
+}

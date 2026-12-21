@@ -4,15 +4,11 @@ import { BrandGlyph } from '../brand-marks'
 import type { BrandMarkName } from '../../../lib/brand-marks'
 import { CATALOGUE_CARD_CLASS, CATALOGUE_GRID_CLASS } from '../../shared/catalogue/catalogue-grid'
 import { CONNECTOR_ACCOUNT_IDS, type IntegrationSlug } from '@nessie/schemas'
-import { INTEGRATION_GROUPS, integrationPath } from './integrations-shelf'
+import { integrationPath } from './integrations-shelf'
 import { VouchedAppsSection } from './VouchedAppsSection'
 import { AppIcon } from './AppIcon'
 import { appText } from '../../../i18n/apps'
-import { useSlackPostingEnabled } from '../../../facades/connections/hooks'
-
-const integrationGroupText = (group: string): string => appText(`integrations.groups.${group}`)
-const integrationName = (slug: IntegrationSlug): string => appText(`integrations.items.${slug}.name`)
-const integrationDescription = (slug: IntegrationSlug): string => appText(`integrations.items.${slug}.description`)
+import { useIntegrationCards } from './useIntegrationCards'
 
 // A service with no mark of its own in the icon set (Linear) is drawn by what
 // it is for.
@@ -40,14 +36,7 @@ const connectorShelfIcons: Partial<Record<IntegrationSlug, string>> = {
 type IntegrationsShelfProps = { onBrowseAll: () => void; query: string }
 
 export const IntegrationsShelf = ({ onBrowseAll, query }: IntegrationsShelfProps) => {
-  const slackPosting = useSlackPostingEnabled()
-  const term = query.trim().toLocaleLowerCase()
-  const items = INTEGRATION_GROUPS.flatMap(group => group.items.map(({ slug }) => ({
-    slug, name: integrationName(slug), category: integrationGroupText(group.id),
-    description: slug === 'slack' && !slackPosting
-      ? appText('integrations.items.slack.descriptionPostingOff') : integrationDescription(slug),
-  }))).filter(item => [item.name, item.slug, item.category, item.description]
-    .some(text => text.toLocaleLowerCase().includes(term)))
+  const items = useIntegrationCards(query)
   return (
     <>
       {items.length > 0 && (
