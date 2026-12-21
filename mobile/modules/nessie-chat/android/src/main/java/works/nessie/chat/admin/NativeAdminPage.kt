@@ -57,8 +57,17 @@ internal fun NativeAdminPage(session: PageSession) {
                 key(item.id) { AdminControl(item, drafts, send) }
             }
             if (sheet != null) {
-                NessieSheet(sheet.text("title"), true, { send(sheet.optInt("close")) }) {
-                    sheet.rows("items").forEach { item -> key(item.id) { AdminControl(item, drafts, send) } }
+                val uploading = remember(session.route.owner) { mutableStateOf(false) }
+                NessieSheet(sheet.text("title"), true, { if (!uploading.value) send(sheet.optInt("close")) }) {
+                    sheet.rows("items").forEach { item ->
+                        key(item.id) {
+                            if (item.text("kind") == "templateUpload") {
+                                AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
+                            } else if (!uploading.value || item.text("kind") != "button") {
+                                AdminControl(item, drafts, send)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -71,6 +80,11 @@ private class AdminCommands(
     private val items: List<JSONObject>,
     private val drafts: Map<String, String>,
 ) {
+    fun imported(item: JSONObject, receipt: JSONObject) {
+        val command = item.optInt("run")
+        if (command > 0) session.emit("admin", "$revision:$command:$receipt")
+    }
+
     operator fun invoke(command: Int, clock: Date? = null) {
         if (command <= 0) return
         val form = items.find { it.text("kind") == "submit" && it.optInt("run") == command }?.text("form")

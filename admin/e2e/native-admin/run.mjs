@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkTemplates } from './templates.mjs'
 import { createNativeAdminFixtures } from '../navigation/native-admin-fixtures.mjs'
 
 function installBridge({ platform, formFactor }) {
@@ -13,7 +14,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
     nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
-      'safeguarding', 'safeguardingCase', 'telemetry', 'notifications', 'templateMember', 'newTemplateMember'],
+      'safeguarding', 'safeguardingCase', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
@@ -46,6 +47,12 @@ async function check(browser, platform, formFactor, width) {
   const fixtures = createNativeAdminFixtures()
   const errors = []
   const page = await context.newPage()
+  const failedScripts = []
+  page.on('requestfailed', request => {
+    if (request.resourceType() === 'script' && request.failure()?.errorText !== 'net::ERR_ABORTED') {
+      failedScripts.push([new URL(request.url()).pathname, request.failure()?.errorText])
+    }
+  })
   page.setDefaultTimeout(35_000)
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(startMailReaderSession, 'en-GB')
@@ -96,7 +103,11 @@ async function check(browser, platform, formFactor, width) {
     await tap('confirm')
     await page.waitForFunction(() => !window.probe.screen.sheet && window.probe.screen.items.some(row => row.id === 'empty'))
     assert.equal(fixtures.stats.deletes, 1)
-    const visit = address => page.goto(ADMIN_URL + '/admin/advanced/' + address, { waitUntil: 'domcontentloaded' })
+    const visit = async address => {
+      await page.goto(ADMIN_URL + '/admin/advanced/' + address, { waitUntil: 'domcontentloaded', timeout: 120_000 })
+      // Separate the cold Vite module load from the deadline for a control on a mounted screen.
+      await page.waitForFunction(() => !!window.probe?.owner, undefined, { timeout: 90_000 })
+    }
     const visible = id => page.waitForFunction(id => window.probe.screen.items?.some(row => row.id === id), id)
     await visit('tool-feedback')
     await visible('denied')
@@ -104,53 +115,15 @@ async function check(browser, platform, formFactor, width) {
     await visible('denied')
     await visit('telemetry')
     await visible('denied')
+    await visit('agent-templates')
+    await visible('denied')
+    await visit('agent-templates/desk?tab=after')
+    await visible('denied')
     await visit('agent-templates/desk/agents/finder')
     await visible('denied')
     assert.equal(fixtures.access.protectedReads, 0)
     fixtures.access.operator = true
-    const submitMember = async values => {
-      const action = await command('save')
-      const fields = await page.evaluate(() => Object.fromEntries(window.probe.screen.items
-        .filter(item => item.form === 'member' && item.value !== undefined).map(item => [item.id, item.value])))
-      await send({ ...action, value: action.value + ':' + JSON.stringify({ ...fields, ...values }) })
-    }
-    await visit('agent-templates/desk/agents/lead')
-    await visible('save')
-    assert.equal(await page.evaluate(() => window.probe.screen.items.some(row => row.id === 'remove')), false)
-    await visit('agent-templates/desk/agents/finder')
-    await tap('settings')
-    await visible('setting-todosEnabled')
-    await tap('tools')
-    await visible('tools-toolsOn')
-    await tap('remove')
-    await notice('warning')
-    await tap('cancel-remove')
-    await page.waitForFunction(() => !window.probe.screen.sheet)
-    assert.deepEqual(fixtures.templateWrites, [])
-    await submitMember({ name: 'Researcher' })
-    await visible('invalid')
-    const edit = fixtures.templateWrites[0]
-    assert.equal(edit.revision, 4)
-    const finder = edit.package.agents.find(item => item.id === 'finder')
-    assert.equal(finder.name, 'Researcher')
-    assert.deepEqual(finder.tools, { on: ['read'], off: ['write'] })
-    assert.deepEqual(finder.settings, { todosEnabled: true })
-    await visit('agent-templates/desk/add-agent')
-    await submitMember({})
-    await visible('invalid')
-    assert.equal(fixtures.templateWrites.length, 1)
-    await tap('add-link')
-    await visible('purpose-1')
-    await tap('unlink-0')
-    await page.waitForFunction(() => !window.probe.screen.items.some(item => item.id === 'purpose-0'))
-    await tap('from-1', 'lead')
-    await page.waitForFunction(() => window.probe.screen.items.some(item => item.id === 'from-1' && item.selected === 'lead'))
-    await submitMember({ name: 'Proofreader', role: 'Proofreading', instructions: 'Check spelling.', 'purpose-1': 'Review.' })
-    await page.waitForFunction(() => window.probe.screen.items.some(item => item.id === 'invalid')
-      && !window.probe.screen.items.some(item => item.error))
-    const added = fixtures.templateWrites[1]
-    assert.equal(added.revision, 4)
-    assert.deepEqual(added.package.team.at(-1), { from: 'lead', to: 'proofreader', purpose: 'Review.' })
+    await checkTemplates({ page, visit, visible, tap, command, send, notice, fixtures })
     await visit('health')
     await visible('unavailable')
     await tap('redraw')
@@ -235,8 +208,9 @@ async function check(browser, platform, formFactor, width) {
     assert.deepEqual(errors, [])
     console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits')
   } catch (error) {
-    console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2),
+    console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
+        scripts: performance.getEntriesByType('resource').length, ready: document.readyState,
         items: window.probe?.screen?.items?.map(item => item.id),
         sheet: window.probe?.screen?.sheet?.items?.map(item => item.id), text: document.body.innerText.slice(0, 90) })))
     throw error

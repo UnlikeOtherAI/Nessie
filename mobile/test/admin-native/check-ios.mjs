@@ -17,7 +17,7 @@ try {
   run([...simulator, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(dir, 'NessieUI.swiftmodule'),
     ...components.map(file => join(ui, file))])
   const files = ['ChatAPI', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan',
-    'ChatPath', 'Clients/ClientsRoute', 'NativeAdminPage']
+    'ChatPath', 'Clients/ClientsRoute', 'NativeAdminPage', 'AdminTemplateUpload']
   run([...simulator, '-typecheck', '-I', dir, ...files.map(name => join(ios, name + '.swift')),
     here('../chat-api-renewal/PresentationStubs.swift'), here('Shell.swift')])
   console.log('SwiftUI Admin controls and session checked against NessieUI')

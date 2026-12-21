@@ -25,6 +25,8 @@ export const NATIVE_ADMIN_PAGES = {
   status: '/admin/personal/status/:statusId',
   personalProgram: '/admin/personal/security/programs/:credentialId',
   auditEntry: '/admin/security/audit/:entryId',
+  templates: '/admin/advanced/agent-templates',
+  template: '/admin/advanced/agent-templates/:key',
   newTemplateMember: '/admin/advanced/agent-templates/:key/add-agent',
   templateMember: '/admin/advanced/agent-templates/:key/agents/:memberId',
   storeSubmission: '/admin/advanced/agent-store-review/:versionId',
@@ -76,6 +78,10 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'template') {
+    return params.size === 1 && ['team', 'listing', 'after', 'check', 'changes'].includes(params.get('tab') ?? '')
+      ? page : undefined
+  }
   if (page === 'telemetry') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return

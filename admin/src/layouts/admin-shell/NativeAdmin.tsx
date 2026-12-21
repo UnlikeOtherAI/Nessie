@@ -22,6 +22,8 @@ const AuditEntry = lazy(() => import('../../components/features/native-admin/Aud
 const AgentStore = lazy(() => import('../../components/features/native-admin/AgentStore'))
 const StoreListing = lazy(() => import('../../components/features/native-admin/StoreListing'))
 const StoreSubmission = lazy(() => import('../../components/features/native-admin/StoreSubmission'))
+const Templates = lazy(() => import('../../components/features/native-admin/Templates'))
+const Template = lazy(() => import('../../components/features/native-admin/Template'))
 const TemplateMember = lazy(() => import('../../components/features/native-admin/TemplateMember'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
@@ -58,7 +60,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
-  newTemplateMember: TemplateMember, templateMember: TemplateMember,
+  templates: Templates, template: Template, newTemplateMember: TemplateMember, templateMember: TemplateMember,
   safeguarding: Safeguarding, safeguardingCase: Safeguarding,
   computerSessions: ComputerSessions, computerSession: ComputerSession,
   agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
@@ -71,7 +73,8 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
-  'newTemplateMember', 'templateMember', 'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth', 'telemetry',
+  'templates', 'template', 'newTemplateMember', 'templateMember',
+  'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth', 'telemetry',
 ])
 
 function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
@@ -88,7 +91,7 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
     return <AdminContent title={operations(page === 'opsHealth' ? 'health.title' : 'telemetry.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
   }
-  if (page === 'templateMember' || page === 'newTemplateMember') {
+  if (page === 'templates' || page === 'template' || page === 'templateMember' || page === 'newTemplateMember') {
     return <AdminContent title={store('templates.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: store('templates.notSuperUser') }]} />
   }

@@ -11,7 +11,8 @@ import {
 } from '@nessie/schemas/agent-packages'
 
 import { getBaseUrl } from '../../lib/api-client'
-import { saveBrowserDownloadBlob } from '../../lib/uploads'
+import { readTeamContentContext } from '../../lib/team-content-context'
+import { saveDownloadBlob } from '../../lib/uploads'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useMutation } from '../../providers/useContentMutation'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
@@ -60,6 +61,9 @@ const useTemplateWrite = <TInput>(
     onSuccess: (detail, _vars, { queryClient }) => rememberTemplate(queryClient, detail),
   })
 
+export const useCreateAgentTemplate = () =>
+  useTemplateWrite<AgentPackage>((api, pkg) => api.put(templatePath(pkg.key), { package: pkg, revision: 0 }))
+
 export const useSaveAgentTemplate = (key: string) =>
   useTemplateWrite<{ package: AgentPackage; revision: number }>((api, input) => api.put(templatePath(key), input))
 
@@ -91,6 +95,17 @@ const parseApiFailure = (payload: unknown, status: number, fallback: string) => 
   )
 }
 
+/** Device uploads send the import receipt. Refetch the replacement through this installation's query client. */
+export const useRefreshImportedTemplate = () => {
+  const client = useQueryClient()
+  return (key: string) => {
+    void client.invalidateQueries({ queryKey: agentTemplateKeys.detail(key) })
+    void client.invalidateQueries({ queryKey: agentTemplateKeys.list })
+    void client.invalidateQueries({ queryKey: recruitKeys.all })
+    void client.invalidateQueries({ queryKey: specialistTeamKeys.all })
+  }
+}
+
 export const useUploadAgentTemplate = () => {
   const { token } = useAuthSession()
   const queryClient = useQueryClient()
@@ -118,13 +133,15 @@ export const agentTemplateProblems = (error: unknown): string[] => {
 }
 
 const savePackageZip = async (path: string, token: string | null, fileName: string): Promise<void> => {
+  const context = readTeamContentContext()
   const response = await fetch(`${getBaseUrl()}${path}`, {
+    signal: context.signal,
     headers: token ? { authorization: `Bearer ${token}` } : {},
   })
   if (!response.ok) {
     throw parseApiFailure(await response.json().catch(() => null), response.status, 'The package could not be downloaded')
   }
-  saveBrowserDownloadBlob(await response.blob(), fileName)
+  await saveDownloadBlob(await response.blob(), fileName, context)
 }
 
 export const useDownloadAgentTemplate = () => {

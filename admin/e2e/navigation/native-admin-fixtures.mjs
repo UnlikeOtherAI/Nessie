@@ -37,6 +37,7 @@ export function createNativeAdminFixtures() {
           settings: { todosEnabled: true }, tools: { on: ['read'], off: ['write'] } },
       ], team: [{ from: 'lead', purpose: 'Find answers.', to: 'finder' }] } }
   const templateWrites = []
+  const templateChecks = []
   const changes = []
   let identity
   const stats = { exports: 0, deletes: 0 }
@@ -59,6 +60,18 @@ export function createNativeAdminFixtures() {
       if (changes.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST' } } })
       identity.user.preferences = { ...identity.user.preferences, ...patch }
       return result(identity)
+    }
+    if (pathname === '/api/v1/agents/agent-templates') {
+      access.protectedReads++
+      return result({ templates: [{ key: 'desk', name: 'Lead', summary: template.draft.summary, placement: 'store',
+        interface: 'work', agentCount: 2, origin: 'added', live: 'none', hasUnpublishedChanges: true, updatedAt: date }] })
+    }
+    if (pathname === '/api/v1/agents/agent-templates/desk/check' && request.method() === 'POST') {
+      templateChecks.push(request.postDataJSON())
+      template.check = { state: 'clean', units: [], subjectKind: 'agent_package', id: id(17),
+        subjectId: id(18), completedAt: date, createdAt: date, digest: 'a'.repeat(64),
+        model: null, rubricVersion: 1, scannerVersion: 1 }
+      return result(template)
     }
     if (pathname === '/api/v1/agents/agent-templates/desk') {
       access.protectedReads++
@@ -148,5 +161,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, access, report, review, changes, templateWrites, respond }
+  return { agent, body, stats, access, report, review, changes, templateWrites, templateChecks, respond }
 }

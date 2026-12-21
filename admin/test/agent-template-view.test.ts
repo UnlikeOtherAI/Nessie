@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { templateListing, templateNotes } from '../src/components/features/agent-templates/template-offer.js'
+import { newTemplatePackage } from '../src/components/features/agent-templates/new-template-package.js'
 import { packageWithMember, validateTemplatePackage } from '../src/components/features/agent-templates/template-member.js'
 import { AGENT_PACKAGE_FORMAT, AgentPackageSchema, type AgentPackage } from '@nessie/schemas/agent-packages'
 
@@ -187,4 +189,29 @@ test('adding an agent never overwrites a namesake or saves an unreachable team m
   assert.equal(new Set(next.agents.map(item => item.id)).size, next.agents.length)
   assert.equal(next.agents.at(-1)?.pageSkills, undefined)
   assert.ok(validateTemplatePackage(next).problems?.length)
+})
+
+test('template drafts keep their notes and accept only configured setup steps for the store', () => {
+  const draft = templateNotes(team(), '  Sign in  ', 'Talk to the lead')
+  const edited = templateListing(draft, {
+    teamInterface: 'family', age: 18, summary: ' Recheck sources ', offeredTo: 'everyone',
+    purpose: 'incorrect placement', setupSteps: ['unknown'],
+  })
+  assert.equal(edited.purpose, undefined)
+  assert.equal(edited.setupSteps, undefined)
+  assert.equal(edited.summary, 'Recheck sources')
+  assert.equal(edited.install, 'Sign in')
+  assert.equal(edited.minimumAge, 18)
+  assert.equal(edited.interface, 'family')
+  const without = templateNotes(edited, '', ' ')
+  assert.ok(!('install' in without) && !('afterImport' in without))
+  assert.equal(edited.afterImport, 'Talk to the lead')
+})
+
+test('a new sub-agent starts with one lead and its summary as purpose', () => {
+  const parsed = newTemplatePackage({ name: 'Desk', role: 'Lead', summary: 'Reviews research.',
+    instructions: 'Check every source.', placement: 'sub_agent', key: 'desk' })
+  assert.ok(parsed.success)
+  assert.equal(parsed.data.purpose, parsed.data.summary)
+  assert.equal(parsed.data.agents[0]?.id, parsed.data.lead)
 })

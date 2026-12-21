@@ -5,6 +5,7 @@ struct NativeAdminPage: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let action: ChatAction
+  @State private var uploading = false
   @State private var drafts: [String: String] = [:]
 
   private var words: NessieStrings {
@@ -50,11 +51,13 @@ struct NativeAdminPage: View {
     .nessieSheet(sheet?.title ?? "", isPresented: Binding(
       get: { sheet != nil },
       set: { shown in
-        if !shown, let snapshot = api.adminScreen { send(snapshot.screen.sheet?.close, in: snapshot) }
+        if !shown, !uploading, let snapshot = api.adminScreen { send(snapshot.screen.sheet?.close, in: snapshot) }
       })
     ) {
       if let snapshot = api.adminScreen, let current = snapshot.screen.sheet {
-        ForEach(current.items) { item in control(item, in: snapshot) }
+        ForEach(current.items) { item in
+          control(item, in: snapshot).disabled(uploading && item.kind != .templateUpload)
+        }.interactiveDismissDisabled(uploading)
       }
     }
     .onChange(of: sheet != nil) { _, _ in
@@ -115,6 +118,15 @@ struct NativeAdminPage: View {
     }
   }
 
+  private func templateUpload(_ item: AdminSnapshot.Item) -> some View {
+    AdminTemplateUpload(api: api, item: item, busy: $uploading) { receipt in
+      guard let current = api.adminScreen, let command = current.screen.sheet?.items.first(where: {
+        $0.id == item.id && $0.kind == .templateUpload
+      })?.run else { return }
+      action("admin", "\(current.revision):\(command):" + receipt)
+    }
+  }
+
   @ViewBuilder private func control(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
     let send: (Int?) -> Void = { self.send($0, in: snapshot) }
     let label = item.label ?? ""
@@ -138,6 +150,8 @@ struct NativeAdminPage: View {
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
     case .code:
       AdminCopyField(item: item).nessiePageMargin()
+    case .templateUpload:
+      templateUpload(item)
     case .button, .submit:
       NessieButton(
         label, variant: item.primary == true ? (item.danger == true ? .tinted : .primary) : .secondary,

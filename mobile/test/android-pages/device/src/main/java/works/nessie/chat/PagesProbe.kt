@@ -34,6 +34,7 @@ class PagesProbe : ComponentActivity() {
                 "dev" -> "/dev"
                 "admin" -> when (intent.data?.path) {
                     "/sessions" -> "/admin/computers/sessions"
+                    "/templates" -> "/admin/advanced/agent-templates"
                     "/notifications" -> "/admin/personal/notifications"
                     else -> "/admin/agents"
                 }

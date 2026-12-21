@@ -116,7 +116,7 @@ struct AdminSnapshot: Decodable {
   }
 
   enum Kind: String, Decodable {
-    case row, button, notice, empty, loading, tabs, chips, select, pager, message
+    case row, button, templateUpload, notice, empty, loading, tabs, chips, select, pager, message
     case field, area, toggle, submit, code, time, dateTime, switchRow, clock
   }
 
@@ -125,7 +125,7 @@ struct AdminSnapshot: Decodable {
     let kind: Kind
     let label, detail, meta, tone, selected: String?
     let form, value, error, placeholder, copy, copied: String?
-    let portrait: String?
+    let portrait, submit, progress: String?
     let required: Bool?
     let limit: Int?
     let danger, primary, disabled, avatar, checked: Bool?

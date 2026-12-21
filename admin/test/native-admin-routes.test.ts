@@ -16,6 +16,11 @@ test('template member links accept package keys and member ids, never extra navi
     assert.equal(nativeAdminPage(templates + tail), undefined)
   }
   assert.equal(nativeAdminPage(templates + 'ab/agents/c'), 'templateMember')
+  for (const tab of ['team', 'listing', 'after', 'check', 'changes']) {
+    assert.equal(nativeAdminPage(templates + 'ab?tab=' + tab), 'template')
+  }
+  assert.equal(nativeAdminPage(templates + 'ab?tab=team&tab=check'), undefined)
+  assert.equal(nativeAdminPage(templates + 'ab?tab=publish'), undefined)
 })
 
 const ios: NativeShellInfo = { app: 'nessie', platform: 'ios', nativeStack: 1, chatPreview: 2,

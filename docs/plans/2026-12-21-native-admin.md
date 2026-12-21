@@ -121,8 +121,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | Native |
 | `/admin/advanced/safeguarding` | `SafeguardingPage` | Native |
 | `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | Native |
-| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | Hosted |
-| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | Hosted |
+| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | Native |
+| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | Native |
 | `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | Native |
 | `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | Native |
 | `/admin/advanced/push` | `PushCredentialsPage` | Hosted |

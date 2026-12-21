@@ -17,6 +17,16 @@ internal class ExampleAdmin {
     private var revision = 1
 
     fun screen(path: String): JSONObject {
+        if (path == "/admin/advanced/agent-templates") {
+            val screen = JSONObject("""{"title":"Agent templates","items":[
+                {"id":"upload","kind":"button","label":"Upload package","run":15,"primary":true},
+                {"id":"desk","kind":"row","label":"Proofreader","detail":"Review a draft","avatar":true}]}""")
+            if (confirming) screen.put("sheet", JSONObject("""{"title":"Upload package","close":6,"items":[
+                {"id":"package","kind":"templateUpload","label":"Package file","detail":"Choose a ZIP file.",
+                 "submit":"Upload","progress":"Uploading…","error":"Could not upload the package.","run":16},
+                {"id":"cancel","kind":"button","label":"Cancel","run":6}]}"""))
+            return cardJson("path" to path, "revision" to revision, "screen" to screen)
+        }
         if (path == "/admin/personal/notifications") {
             val items = org.json.JSONArray()
                 .put(cardJson("id" to "quiet", "kind" to "switchRow", "label" to "Quiet hours",
@@ -83,6 +93,8 @@ internal class ExampleAdmin {
             "9" -> detail = true
             "10" -> detail = false
             "11" -> attempts++
+            "15" -> confirming = true
+            "16" -> confirming = false
             "13" -> quiet = !quiet
             "14" -> if (quiet) starts = command.substringAfter(':').toLong()
             "6" -> confirming = false
