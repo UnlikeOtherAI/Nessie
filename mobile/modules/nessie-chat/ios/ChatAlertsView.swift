@@ -101,7 +101,115 @@ import SwiftUI
     }
   }
 
-  private func describe(_ alert: ChatValue) -> String {
+  var body: some View {
+    VStack(spacing: 0) {
+      HStack(spacing: 8) {
+        Button {
+          unreadOnly.toggle()
+        } label: {
+          let label = unreadOnly
+            ? L("Show all")
+            : (unreadCount > 0 ? String(format: L("Unread only (%lld)"), Int64(unreadCount)) : L("Unread only"))
+          Text(label)
+            .font(.subheadline.weight(unreadOnly ? .semibold : .regular))
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(unreadOnly ? palette.selection : palette.surface, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(unreadOnly ? palette.text : palette.textMuted)
+
+        Spacer(minLength: 8)
+
+        Button(L("Mark all read")) { markAllRead() }
+          .font(.subheadline.weight(.medium))
+          .foregroundStyle(palette.link)
+          .disabled(unreadCount == 0 || markingAll)
+      }
+      .padding(.horizontal, 16).padding(.vertical, 8)
+      .background(palette.controlSurface)
+      Divider().overlay(palette.divider)
+
+      List {
+        if let problem {
+          Button(problem + " · " + L("Try again")) { Task { await load() } }
+            .foregroundStyle(palette.danger)
+            .listRowBackground(palette.surface)
+        } else if !loaded {
+          ProgressView().tint(palette.link).frame(maxWidth: .infinity)
+            .listRowBackground(palette.surface)
+        } else if alerts.isEmpty {
+          Text(L(unreadOnly ? "No unread alerts" : "No alerts yet"))
+            .foregroundStyle(palette.textMuted)
+            .listRowBackground(palette.surface)
+        }
+
+        ForEach(alerts, id: \.id) { alert in
+          let unread = alert["readAt"] == .null
+          let invite = alert["kind"].text == "team_invitation" ? alert["metadata"] : .null
+          VStack(alignment: .leading, spacing: 6) {
+            Button { openAlert(alert) } label: {
+              HStack(alignment: .top, spacing: 10) {
+                Circle()
+                  .fill(unread ? palette.contentAccent : Color.clear)
+                  .frame(width: 8, height: 8)
+                  .padding(.top, 6)
+                VStack(alignment: .leading, spacing: 4) {
+                  Text(describe(alert))
+                    .font(.subheadline.weight(unread ? .semibold : .regular))
+                    .foregroundStyle(unread ? palette.text : palette.textMuted)
+                    .multilineTextAlignment(.leading)
+                  Text(palette.relative(alert["createdAt"].text))
+                    .font(.caption)
+                    .foregroundStyle(palette.textMuted)
+                }
+                Spacer(minLength: 8)
+              }
+              .frame(minHeight: 44)
+              .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if invite != .null && !invite["inviteId"].text.isEmpty {
+              let inviteID = invite["inviteId"].text
+              HStack {
+                Spacer().frame(width: 18)
+                Button(acceptingInviteID == inviteID ? L("Accepting…") : L("Accept")) {
+                  acceptInvitation(invite, alertID: alert.id)
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(palette.contentOnAccent)
+                .padding(.horizontal, 12).padding(.vertical, 6)
+                .background(palette.contentAccent, in: Capsule())
+                .buttonStyle(.plain)
+                .disabled(acceptingInviteID != nil)
+              }
+            }
+            if let err = inviteErrors[alert.id] {
+              Text(err).font(.caption).foregroundStyle(palette.danger).padding(.leading, 18)
+            }
+          }
+          .listRowBackground(palette.surface)
+        }
+
+        if hasMore && nextCursor != nil {
+          Button(L("Load more")) { Task { await load(append: true) } }
+            .disabled(loadingMore)
+            .listRowBackground(palette.surface)
+        }
+      }
+      .listStyle(.plain)
+      .listRowSeparatorTint(palette.divider)
+      .scrollContentBackground(.hidden)
+      .background(palette.surface)
+    }
+    .background { palette.surface.ignoresSafeArea(edges: .bottom) }
+    .task(id: [api.owner, String(unreadOnly)]) { await load() }
+    .refreshable { await load() }
+  }
+}
+
+private extension ChatAlertsView {
+  func describe(_ alert: ChatValue) -> String {
     let kind = alert["kind"].text
     let actor = alert["actorDisplayName"].text.isEmpty ? L("Someone") : alert["actorDisplayName"].text
     switch kind {
@@ -295,111 +403,5 @@ import SwiftUI
       }
       return ch.isEmpty ? String(format: L("%@ mentioned you"), actor) : String(format: L("%@ mentioned you in %@"), actor, ch)
     }
-  }
-
-  var body: some View {
-    VStack(spacing: 0) {
-      HStack(spacing: 8) {
-        Button {
-          unreadOnly.toggle()
-        } label: {
-          let label = unreadOnly
-            ? L("Show all")
-            : (unreadCount > 0 ? String(format: L("Unread only (%lld)"), Int64(unreadCount)) : L("Unread only"))
-          Text(label)
-            .font(.subheadline.weight(unreadOnly ? .semibold : .regular))
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(unreadOnly ? palette.selection : palette.surface, in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .foregroundStyle(unreadOnly ? palette.text : palette.textMuted)
-
-        Spacer(minLength: 8)
-
-        Button(L("Mark all read")) { markAllRead() }
-          .font(.subheadline.weight(.medium))
-          .foregroundStyle(palette.link)
-          .disabled(unreadCount == 0 || markingAll)
-      }
-      .padding(.horizontal, 16).padding(.vertical, 8)
-      .background(palette.controlSurface)
-      Divider().overlay(palette.divider)
-
-      List {
-        if let problem {
-          Button(problem + " · " + L("Try again")) { Task { await load() } }
-            .foregroundStyle(palette.danger)
-            .listRowBackground(palette.surface)
-        } else if !loaded {
-          ProgressView().tint(palette.link).frame(maxWidth: .infinity)
-            .listRowBackground(palette.surface)
-        } else if alerts.isEmpty {
-          Text(L(unreadOnly ? "No unread alerts" : "No alerts yet"))
-            .foregroundStyle(palette.textMuted)
-            .listRowBackground(palette.surface)
-        }
-
-        ForEach(alerts, id: \.id) { alert in
-          let unread = alert["readAt"] == .null
-          let invite = alert["kind"].text == "team_invitation" ? alert["metadata"] : .null
-          VStack(alignment: .leading, spacing: 6) {
-            Button { openAlert(alert) } label: {
-              HStack(alignment: .top, spacing: 10) {
-                Circle()
-                  .fill(unread ? palette.contentAccent : Color.clear)
-                  .frame(width: 8, height: 8)
-                  .padding(.top, 6)
-                VStack(alignment: .leading, spacing: 4) {
-                  Text(describe(alert))
-                    .font(.subheadline.weight(unread ? .semibold : .regular))
-                    .foregroundStyle(unread ? palette.text : palette.textMuted)
-                    .multilineTextAlignment(.leading)
-                  Text(palette.relative(alert["createdAt"].text))
-                    .font(.caption)
-                    .foregroundStyle(palette.textMuted)
-                }
-                Spacer(minLength: 8)
-              }
-              .frame(minHeight: 44)
-              .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-
-            if invite != .null && !invite["inviteId"].text.isEmpty {
-              let inviteID = invite["inviteId"].text
-              HStack {
-                Spacer().frame(width: 18)
-                Button(acceptingInviteID == inviteID ? L("Accepting…") : L("Accept")) {
-                  acceptInvitation(invite, alertID: alert.id)
-                }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(palette.contentOnAccent)
-                .padding(.horizontal, 12).padding(.vertical, 6)
-                .background(palette.contentAccent, in: Capsule())
-                .buttonStyle(.plain)
-                .disabled(acceptingInviteID != nil)
-              }
-            }
-            if let err = inviteErrors[alert.id] {
-              Text(err).font(.caption).foregroundStyle(palette.danger).padding(.leading, 18)
-            }
-          }
-          .listRowBackground(palette.surface)
-        }
-
-        if hasMore && nextCursor != nil {
-          Button(L("Load more")) { Task { await load(append: true) } }
-            .disabled(loadingMore)
-            .listRowBackground(palette.surface)
-        }
-      }
-      .listStyle(.plain)
-      .listRowSeparatorTint(palette.divider)
-      .scrollContentBackground(.hidden)
-      .background(palette.surface)
-    }
-    .background { palette.surface.ignoresSafeArea(edges: .bottom) }
-    .task(id: [api.owner, String(unreadOnly)]) { await load() }
-    .refreshable { await load() }
   }
 }

@@ -34,6 +34,11 @@ final class ChatSessions: ObservableObject {
     }
   }
 
+  static func clearCachedHome() {
+    ChannelsHomeCache.shared.clearAll()
+    Task { await DevSnapshots.shared.clear() }
+  }
+
   func retireScope(_ generation: String) {
     ChatSeeds.shared.clear(generation)
     if drafts?.scope.generation == generation { retire("") }
@@ -59,10 +64,7 @@ public final class NessieChatModule: Module {
       await NativeSessionUpgrade.prepare(admin: admin, api: api)
     }
     Function("hasCachedHome") { (origin: String) -> Bool in ChannelsHomeCache.shared.hasLastActive(endpoint: origin) }
-    Function("clearCachedHome") {
-      ChannelsHomeCache.shared.clearAll()
-      Task { await DevSnapshots.shared.clear() }
-    }
+    Function("clearCachedHome") { ChatSessions.clearCachedHome() }
     Function("readStartupTheme") { () -> String? in ChannelsHomeCache.shared.readStartupTheme() }
     Function("saveStartupTheme") { (json: String) in ChannelsHomeCache.shared.saveStartupTheme(json) }
     Function("readStartupTabs") { () -> String? in ChannelsHomeCache.shared.readStartupTabs() }
@@ -490,10 +492,6 @@ func repliesLabel(_ count: Int) -> String {
   localizedChat.withLock { $0.replies(count) }
 }
 
-func chatLocale() -> Locale {
-  localizedChat.withLock { $0.locale }
-}
+func chatLocale() -> Locale { localizedChat.withLock { $0.locale } }
 
-func chatLanguageName() -> String {
-  localizedChat.withLock { $0.languageName }
-}
+func chatLanguageName() -> String { localizedChat.withLock { $0.languageName } }
