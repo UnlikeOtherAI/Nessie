@@ -16,6 +16,8 @@ import type { McpToolContext } from './tool-context.js'
  * refusal names `nessie_team_list`, which says what to pass.
  */
 
+export type McpTeamAccessMode = 'all' | 'selected' | 'fixed'
+
 export type McpConnection = {
   /**
    * The tool context in one team, after the person's access to it was proved
@@ -25,6 +27,7 @@ export type McpConnection = {
   contextIn: (team: AgentConnectionTeam | null, section: ConfigurableTeamSection | null) =>
     Promise<{ context: McpToolContext } | McpRefusal>
   teams: AgentConnectionTeam[]
+  teamAccess?: McpTeamAccessMode
   listTeams?: () => Promise<AgentConnectionTeam[]>
   resourceOrigin?: string
   pathTeamId?: string
@@ -74,7 +77,7 @@ export const selectConnectionTeam = (
   }
 }
 
-export const teamListTool = (teams: AgentConnectionTeam[]) => ({
+export const teamListTool = (teams: AgentConnectionTeam[], teamAccess?: McpTeamAccessMode) => ({
   description:
     'List the teams this connection reaches. Each team keeps its own projects, boards, documents and '
     + 'customers; when there is more than one, every other tool takes the `teamId` of the team it '
@@ -82,6 +85,7 @@ export const teamListTool = (teams: AgentConnectionTeam[]) => ({
   name: 'nessie_team_list',
   title: 'List connected teams',
   run: () => ({
+    ...(teamAccess ? { teamAccess } : {}),
     teams: teams.map((team) => ({ home: team.home, id: team.publicId ?? team.teamId, name: team.name })),
   }),
 })

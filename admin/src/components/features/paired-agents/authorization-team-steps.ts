@@ -56,3 +56,17 @@ export const homeTeamToReturnTo = (me: MeResponse | null, homeTeamRefs: string[]
   if (homeTeamRefs.some((ref) => here.has(ref))) return null
   return teamsFromMe(me).find((team) => !team.account && homeTeamRefs.includes(team.teamId)) ?? null
 }
+
+/** How many of the person's teams are outside the current or already-connected set. */
+export const countOtherProgramTeams = (
+  me: MeResponse | null,
+  connectedTeamIds: readonly string[] = [],
+): number => {
+  const connected = new Set(connectedTeamIds)
+  return teamsFromMe(me).filter((team) => {
+    if (connected.size > 0) {
+      return !connected.has(team.teamId) && (!team.avatarTeamId || !connected.has(team.avatarTeamId))
+    }
+    return !team.active && team.teamId !== me?.context.teamId && team.avatarTeamId !== me?.context.teamId
+  }).length
+}

@@ -14,7 +14,7 @@ import { Dialog } from '../../shared/Dialog'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { AuthorizationTeamsProgress } from './AuthorizationTeamsProgress'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
-import { pendingTeamLabel } from './authorization-team-steps'
+import { countOtherProgramTeams, pendingTeamLabel } from './authorization-team-steps'
 import { hasMailScope } from './paired-agent-presentation'
 import { MailboxChoices, useMailboxSelection } from './MailboxChoices'
 import { PairingDecision, useGrantedScopes, usePairingTenantReady, useTeamAvatarConsent } from './PairingDecision'
@@ -127,6 +127,7 @@ export const AuthorizeProgramDialog = ({
     || (stepping && (steps.state.kind === 'working' || steps.state.kind === 'leaving'))
   const choosingMail = stepping && steps.state.kind === 'choosing-mail'
   const currentTeam = activeTeam(me)?.label
+  const otherTeamCount = useMemo(() => countOtherProgramTeams(me), [me])
 
   if (standalone && pending.isPending) return <EntryHold identity={openingTeamIdentity({ me })} />
 
@@ -194,7 +195,7 @@ export const AuthorizeProgramDialog = ({
             note={t('pairedAgents.verifyRedirect', { host: pending.data.redirectHost })}
             teamAvatar={teamAvatar.choice}
           >
-            {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} />}
+            {pending.data.resourceTeamId ? <p>{t('pairedAgents.singleTeam', { team: pending.data.resourceTeamId })}</p> : <AuthorizeProgramTeams all={allTeams} currentTeam={currentTeam ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} otherTeamCount={otherTeamCount} />}
           </PairingDecision>
         ) : null}
 
