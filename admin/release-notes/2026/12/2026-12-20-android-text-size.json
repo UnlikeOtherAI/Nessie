@@ -12,8 +12,6 @@
     "Dictate a message with your team’s voice model when local dictation is off. Review the transcript before sending.",
     "If Nessie can’t preserve a Gmail draft’s formatting or attachments, you can open Gmail to finish it. An unconfirmed update also offers a fresh email.",
     "Edit an email proposed by an agent and check the team signature before sending. Mail rechecks access when you return to the app.",
-    "Reopen a recent channel from the Channels menu. In Account, check the email address before switching between accounts with the same name.",
-    "In Customer details, see more matches or create a new record when assigning an address. Mail now opens links and phone numbers in plain text and quoted replies.",
     "Personal Assistant calls started in the web workspace inside the Android app now use the same native audio service as calls started in chat."
   ]
 }

@@ -48,7 +48,8 @@
     "title": "Työskentele henkilön tietueen parissa",
     "text": [
       "Avaa joku kohdasta <strong>Henkilöt</strong>. <strong>Yleiskatsaus</strong> näyttää, keitä he ovat, heidän seurantansa, viimeisimmän muistiinpanon ja suhteensa. <strong>Aikajana</strong> on historia: paina <strong>Lisää muistiinpano</strong> tai <strong>Kirjaa vuorovaikutus</strong> puhelulle, tapaamiselle tai sähköpostille. <strong>Keskustelut</strong> listaa kaikki keskustelut heidän kanssaan kanavittain, ja <strong>Tiedot</strong> sisältää heidän kenttänsä. Napauta iPhonessa <strong>Edit</strong>, muokkaa kenttiä ja napauta sitten <strong>Save</strong>.",
-      "Paina <strong>Lisää seuranta</strong>, jos haluat tehdä jotain myöhemmin. Se näkyy kohdassa <strong>Asiakkaat</strong> › <strong>Tasks</strong>."
+      "Paina <strong>Lisää seuranta</strong>, jos haluat tehdä jotain myöhemmin. Se näkyy kohdassa <strong>Asiakkaat</strong> › <strong>Tasks</strong>.",
+      "Kun liität osoitteen tietueeseen, voit näyttää lisää hakutuloksia tai luoda tietueen suoraan haussa."
     ],
     "figure": {
       "alt": "Henkilön tietue CRM:ssä, tietoineen, elinkaaren vaiheineen, seurantoineen ja viimeisimpine muistiinpanoineen.",
