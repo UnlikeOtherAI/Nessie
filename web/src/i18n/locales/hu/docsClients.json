@@ -366,7 +366,8 @@
       "Töltse ki saját aláírási adatait a <strong>Beállításai</strong> › <strong>Profil</strong> menüpontban.",
       "A szervezet adminisztrátorai mindenki számára, a csapatadminisztrátorok a saját csapatuknak adhatnak hozzá aláírásokat. A csapatban használt aláírást a profiljában vagy levélíráskor választhatja ki.",
       "Ha a kézbesítésről nincs visszaigazolás, újabb levél írása előtt nézd meg az elküldött leveleket a levelezőszolgáltatódnál.",
-      "Ha a piszkozat nem szerkeszthető biztonságosan, vagy a módosítás nincs megerősítve, új levél írása előtt ellenőrizd a Gmailben."
+      "Ha a piszkozat nem szerkeszthető biztonságosan, vagy a módosítás nincs megerősítve, új levél írása előtt ellenőrizd a Gmailben.",
+      "Az ügynök által javasolt e-mailben válaszd a Szerkesztés lehetőséget. Küldés előtt ellenőrizd a címzetteket és az aláírást."
     ]
   },
   "translate": {

@@ -11,6 +11,7 @@
     "In Clients, conversation managers can retry failed attachments. If a mail provider can’t confirm delivery, check Sent before writing another message.",
     "Dictate a message with your team’s voice model when local dictation is off. Review the transcript before sending.",
     "If Nessie can’t preserve a Gmail draft’s formatting or attachments, you can open Gmail to finish it. An unconfirmed update also offers a fresh email.",
+    "Edit an email proposed by an agent and check the team signature before sending. Mail rechecks access when you return to the app.",
     "Personal Assistant calls started in the web workspace inside the Android app now use the same native audio service as calls started in chat."
   ]
 }
