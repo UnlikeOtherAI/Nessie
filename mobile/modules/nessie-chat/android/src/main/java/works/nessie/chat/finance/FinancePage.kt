@@ -1,0 +1,129 @@
+package works.nessie.chat
+
+import android.os.SystemClock
+import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
+import works.nessie.ui.*
+
+internal const val FINANCE_API = "/api/v1/finance"
+internal fun PageSession.finance(key: String, vararg args: Pair<String, Any?>) = copy.text("Finance", key, *args)
+
+internal suspend fun PageSession.financeRead(path: String, body: JSONObject? = null): JSONObject {
+    val data = page("$FINANCE_API/$path", body).getJSONObject("data")
+    require(data.text("organizationId") == route.organization && data.text("teamId") == route.team)
+    return data
+}
+
+internal data class FinanceAdmission(val sessionId: String, val terms: JSONObject)
+
+internal suspend fun PageSession.financeAdmission(): FinanceAdmission {
+    val me = get("/api/auth/me")
+    val context = me.getJSONObject("context")
+    val sections = context.optJSONArray("allowedSections")
+    if (me.obj("user").id != route.user || context.text("teamId") != route.team ||
+        context.text("organizationId") != route.organization || context.text("teamInterface") == "family" ||
+        (sections != null && (0 until sections.length()).none { sections.optString(it) == "finance" })
+    ) throw PageFailure("HTTP_403")
+    val language = if (copy.locale.language == "cs") "cs" else "en"
+    val status = get("$FINANCE_API/terms/status?locale=$language")
+    require(validFinanceTerms(status, language))
+    return FinanceAdmission(me.obj("session").text("sessionId"), status)
+}
+
+@Composable
+internal fun FinancePage(session: PageSession) {
+    key(session.route.owner, session.route.address) {
+        FinanceFileHost(session) { AdmittedFinancePage(session) }
+    }
+}
+
+@Composable
+private fun AdmittedFinancePage(session: PageSession) {
+    val visibility = visibleReadKey()
+    if (visibility == null) {
+        NessieSpinner(label = session.finance("cash.loading"))
+        return
+    }
+    key(session.route.owner, session.route.address, LocalGrantRevision.current, visibility) {
+        val actions = rememberActions()
+        val read = readPageWithPolicy(session.route.owner, actions.version, true) { session.financeAdmission() }
+        val admitted = read.value
+        when {
+            read.failed -> FinanceScreen(session, session.finance("title"), actions) {
+                NessieErrorState(session.finance(if (read.denied) "cash.denied" else "terms.loadError"),
+                    onRetry = actions::refresh)
+            }
+            admitted == null || read.loading -> NessieSpinner(label = session.finance("cash.loading"))
+            !admitted.terms.getBoolean("accepted") -> FinanceTerms(session, admitted.terms.obj("document"), actions)
+            session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "details" ->
+                FinancePayrollDetails(session)
+            session.uri.path?.startsWith("$EMPLOYEE/payslips/") == true ||
+                (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "payslips") ->
+                FinancePayslips(session)
+            else -> FinanceReceipts(session, admitted.sessionId)
+        }
+    }
+}
+
+@Composable
+internal fun FinanceScreen(
+    session: PageSession, title: String, actions: PageActions, content: @Composable () -> Unit,
+) {
+    NessieScreen(surface = NessieScreenSurface.Grouped, topBar = {
+        NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
+    }, onRefresh = { if (actions.busy == null) actions.refresh() }) {
+        LocalFinanceFiles.current.problem?.let {
+            NessieErrorState(session.finance(it), layout = NessieStateLayout.Inline)
+        }
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+        content()
+    }
+}
+
+/** Requests have 30 seconds from dispatch. Renew at 25s, clearing the previous data on
+ * refusal or expiry even if the replacement has not yet arrived. */
+@Composable
+internal fun <T : Any> FinanceRead(
+    session: PageSession, actions: PageActions, load: suspend () -> T,
+    content: @Composable (T, () -> Boolean) -> Unit,
+) {
+    key(actions.version) {
+        var value by remember { mutableStateOf<T?>(null) }
+        var expiry by remember { mutableLongStateOf(0L) }
+        var failure by remember { mutableStateOf<String?>(null) }
+        val current = { session.active() && SystemClock.elapsedRealtime() < expiry }
+        LaunchedEffect(expiry) {
+            val deadline = expiry
+            delay((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+            if (expiry == deadline) value = null
+        }
+        LaunchedEffect(Unit) {
+            while (session.active()) {
+                val start = SystemClock.elapsedRealtime()
+                try {
+                    val next = checkNotNull(withTimeoutOrNull(30_000L) { load() })
+                    check(session.active() && SystemClock.elapsedRealtime() < start + 30_000L)
+                    expiry = start + 30_000L
+                    value = next
+                    delay((start + 25_000L - SystemClock.elapsedRealtime()).coerceAtLeast(0))
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    value = null
+                    failure = if (error is PageFailure && error.code == "HTTP_403") "cash.denied" else "cash.unavailable"
+                    break
+                }
+            }
+        }
+        val data = value
+        val error = failure
+        when {
+            error != null -> NessieErrorState(session.finance(error), onRetry = actions::refresh)
+            data != null && current() -> content(data, current)
+            else -> NessieSpinner(label = session.finance("cash.loading"))
+        }
+    }
+}

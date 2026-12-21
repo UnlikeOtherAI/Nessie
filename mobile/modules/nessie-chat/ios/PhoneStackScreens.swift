@@ -267,13 +267,15 @@ final class ChatScreenController: UIHostingController<AnyView> {
     render()
     if let clientsRoute {
       navigationItem.title = clientsRoute.defaultTitle
+    } else if let route = FinanceRoute(path) {
+      navigationItem.title = route.title
     } else if let devRoute = DevRoute(path: path) {
       navigationItem.title = devRoute.defaultTitle
     } else {
       apply(state)
     }
     observation = bar.$state.dropFirst().sink { [weak self] next in
-      guard let self, !self.isClients, !self.isDev else { return }
+      guard let self, !self.isClients, !self.isDev, FinanceRoute(self.path) == nil else { return }
       self.apply(next)
     }
   }
@@ -308,6 +310,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
     if isClients {
       // A Clients address is drawn by its section; it reads no conversation directory.
       let page = ClientsPage(api: api, path: path, action: send)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      api.authorizationFailed = { send("renew", "") }
+      return
+    }
+    if let route = FinanceRoute(path) {
+      let page = FinancePage(api: api, route: route, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
       api.authorizationFailed = { send("renew", "") }

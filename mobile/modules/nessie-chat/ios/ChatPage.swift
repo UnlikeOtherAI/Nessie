@@ -51,6 +51,7 @@ struct ChatPageIdentity {
       }
     }
     if let clients = ClientsRoute(path: path) { return clients.defaultTitle }
+    if let finance = FinanceRoute(path) { return finance.title }
     if let dev = DevRoute(path: path) { return dev.defaultTitle }
     if parts == ["threads"] { return L("Threads") }
     if parts == ["unread-messages"] { return L("Unread messages") }

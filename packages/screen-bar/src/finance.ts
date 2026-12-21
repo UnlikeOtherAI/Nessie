@@ -1,0 +1,34 @@
+/** Both the installed app and the hosted shell must recognise a Finance address.
+ * A new screen gets a new capability so old builds keep their working presenter. */
+export const NATIVE_FINANCE_SECTIONS = ['receipts', 'expenseReview', 'ownPayslips', 'ownDetails'] as const
+export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
+
+export function nativeFinanceSection(address: string): NativeFinanceSection | null {
+  if (/[#\\\u0000-\u001f]/.test(address)) return null
+  const [path, search] = address.split(/\?(.*)/s, 2)
+  const params = new URLSearchParams(search)
+  const only = (...keys: string[]) => {
+    for (const name of params.keys()) if (!keys.includes(name) || params.getAll(name).length !== 1) return false
+    return true
+  }
+  const page = params.get('page') ?? '1'
+  const validPage = /^[1-9]\d{0,6}$/.test(page) && Number(page) <= 1_000_000
+  if (path === '/finance/live/me' && params.get('tab') === 'details' && only('tab', 'entityId')) return 'ownDetails'
+  if (path === '/finance/live/me' && params.get('tab') === 'payslips' && only('tab', 'entityId')) return 'ownPayslips'
+  if (path?.startsWith('/finance/live/me/payslips/') && only()
+    && financeId(path.slice('/finance/live/me/payslips/'.length))) return 'ownPayslips'
+  if (path === '/finance/live/me' && only('page', 'tab', 'entityId') && validPage
+    && (!params.has('tab') || params.get('tab') === 'receipts')) return 'receipts'
+  if (path === '/finance/live/cash/receipts' && params.get('tab') === 'review' && validPage
+    && only('tab', 'page', 'submission', 'entityId')
+    && (!params.has('submission') || financeId(params.get('submission')))) return 'expenseReview'
+  if (path?.startsWith('/finance/live/me/receipts/')) {
+    const id = path.slice('/finance/live/me/receipts/'.length)
+    if (id === 'new' && only('draft') && (!params.has('draft') || financeId(params.get('draft')))) return 'receipts'
+    if (financeId(id) && only()) return 'receipts'
+  }
+  return null
+}
+
+const financeId = (value: string | null) =>
+  value !== null && /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(value)

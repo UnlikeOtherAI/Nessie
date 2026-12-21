@@ -28,7 +28,11 @@ class PagesProbe : ComponentActivity() {
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct)
         setContent {
-            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: if (intent.data?.host == "dev") "/dev" else "/launch")) }
+            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
+                "dev" -> "/dev"
+                "finance" -> if (intent.data?.path == "/review") "/finance/live/cash/receipts?tab=review" else EMPLOYEE
+                else -> "/launch"
+            })) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
             val path = history.last()
@@ -86,6 +90,7 @@ private class ExampleTeam(
     private val guest: Boolean, private val direct: String?,
 ) {
     private val dev = ExampleDev()
+    private val finance = ExampleFinance()
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
     private var decision = "pending"
@@ -150,6 +155,7 @@ private class ExampleTeam(
             else -> throw PageFailure("RENDER_FAILED")
         }
         val path = options.getValue("path")
+        finance.answer(path, options["body"])?.let { return it }
         dev.answer(path, options["body"])?.let { return it }
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
@@ -171,7 +177,8 @@ private class ExampleTeam(
                 """{"context":{"teamId":"team","allowedSections":["channels"]},"user":{"id":"me","displayName":"Jamie"}}"""
             } else if (guest) {
                 """{"context":{"teamId":"team","standing":"guest"},"user":{"id":"me","displayName":"Jamie"}}"""
-            } else """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
+            } else """{"context":{"teamId":"team","organizationId":"org"},"session":{"sessionId":"sample"},
+                "user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
             "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
             "/api/v1/workflows/workflow-installations" ->
                 """[{"id":"flow","workflowTemplateId":"template","status":"${if (paused) "paused" else "active"}"}]"""

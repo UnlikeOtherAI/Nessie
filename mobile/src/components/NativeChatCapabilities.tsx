@@ -66,6 +66,7 @@ export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']
     hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
     nativeClients: nativeClientsSections, nativeDev: nativeDevSections, chatApiOrigin,
   }),
+  nativeFinance: readNativeClientsSections(installedChat?.financeSections),
   ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS] } : {}),
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {

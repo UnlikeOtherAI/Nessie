@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Receipts and payslips on iOS and Android",
+  "changes": [
+    "Open My pay and expenses to photograph a receipt, check the details and send it to bookkeeping. Reviewers can accept a receipt or return it with a reason.",
+    "Open Payslips and confirm your identity to view a pay period, check deductions or save a copy.",
+    "In My details, check your employment and tax information, request a correction or withdraw a pending request."
+  ]
+}

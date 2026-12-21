@@ -1,0 +1,29 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = fileURLToPath(new URL('../../../', import.meta.url))
+const test = join(root, 'mobile/test/finance-native')
+const ios = join(root, 'mobile/modules/nessie-chat/ios')
+const source = name => join(ios, name + '.swift')
+const sources = dir => readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.swift')).map(f => join(dir, f))
+const work = mkdtempSync(join(tmpdir(), 'finance-native-'))
+const run = (tool, args) => execFileSync(tool, args, { stdio: 'inherit' })
+try {
+  const executable = join(work, 'finance')
+  run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
+    join(test, 'main.swift'), '-o', executable])
+  run(executable, [])
+  const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()
+  const flags = ['swiftc', '-swift-version', '5', '-sdk', sdk, '-target', 'arm64-apple-ios17.0-simulator']
+  run('xcrun', [...flags, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(work, 'NessieUI.swiftmodule'),
+    ...sources(join(root, 'packages/mobile-ui/ios/Sources/NessieUI'))])
+  run('xcrun', [...flags, '-typecheck', '-I', work, ...sources(join(ios, 'Finance')),
+    ...['ChatAPI', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
+      'NativeCompanionSupport'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
+    join(test, 'TypecheckStubs.swift')])
+} finally {
+  rmSync(work, { recursive: true, force: true })
+}

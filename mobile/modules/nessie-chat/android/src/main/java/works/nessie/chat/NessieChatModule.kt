@@ -51,6 +51,7 @@ class NessieChatModule : Module() {
         Function("clientBlockId") { UUID.randomUUID().toString() }
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
         Constant("dictationVersion") { 1 }
+        Constant("financeSections") { listOf("receipts", "expenseReview", "ownPayslips", "ownDetails") }
         AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
             dictation.transcribe(key, pcm, promise)
         }
@@ -307,6 +308,10 @@ class NessieChatModule : Module() {
             val target = requireNotNull(grant.origin.resolve(path))
             require(sameOrigin(target, grant.origin) && target.encodedPath.startsWith("/api/"))
             val builder = Request.Builder().url(target).header("Authorization", "Bearer ${grant.token}")
+            if (method == "GET" && target.encodedPath in setOf("/api/v1/finance/me/receipts",
+                    "/api/v1/finance/expense-review") && target.queryParameter("id") != null) {
+                builder.header("x-nessie-employee-receipt-history", "1")
+            }
             if (method != "GET") builder.header("Origin", grant.origin.toString().removeSuffix("/"))
             if (kind == "stream") {
                 builder.header("Accept", "text/event-stream")

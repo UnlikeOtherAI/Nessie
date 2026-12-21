@@ -295,7 +295,20 @@ The installed shell supplies the admin origin for native previews and public
 links. The Google channel setup return is tied to the admitted document's origin
 and team prefix.
 
-### Native Dev addresses
+### Native Finance addresses
+
+The installed module publishes `nativeFinance` separately from navigation tabs.
+Only advertise routes the installed module implements. The hosted shell checks
+the work app, API origin and full address against this list. SwiftUI uses the
+system stack on iPhone and iPad. Android uses Compose pages version 2.
+Unsupported addresses, old binaries and explicit web presentation keep the
+hosted page. A Finance section in the menu alone confers no access.
+
+Keep `packages/screen-bar/src/finance.ts`, Swift `FinanceRoute` and Android's
+module constants and destination selector aligned. Check each addition with
+the [native Finance flows](../testing/finance-native.md).
+
+## Native Dev addresses
 
 A build that hands Clients over can hand Dev over the same way. It advertises
 the Dev screens it draws as `nativeDev`; the page claims the stack for every

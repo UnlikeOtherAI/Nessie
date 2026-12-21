@@ -30,6 +30,7 @@ export type NativeShellInfo = {
    * Clients in a stack. Android draws them over the page, in the chat preview.
    */
   nativeDev?: string[]
+  nativeFinance?: string[]
   appIcon: AppIconVariant | null
   bottomInset: number
   clientId: string
@@ -131,6 +132,9 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
   const clients = info.platform === 'ios' && info.app === 'nessie'
     && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
     && sections.length > 0 && info.chatApiOrigin
+  const financeSections = readNativeClientsSections(info.nativeFinance)
+  const finance = (clients && info.formFactor !== 'large-phone-landscape')
+    || (info.androidPages === 2 && info.platform === 'android' && info.app === 'nessie' && info.chatApiOrigin)
   const devSections = readNativeClientsSections(info.nativeDev)
   const previewPages = info.platform === 'android' && info.app === 'nessie' && info.formFactor === 'phone'
     && info.chatPreview && info.chatApiOrigin
@@ -146,6 +150,7 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     ...(info.chatPreview || clients ? { chatApiOrigin: info.chatApiOrigin } : {}),
     ...(clients ? { nativeClients: sections } : {}),
     ...(dev ? { nativeDev: devSections } : {}),
+    ...(finance && financeSections.length ? { nativeFinance: financeSections } : {}),
   }
   return `
 window.__nessieLocalDictation = true;

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { hasAllowedNativeQuery, isAndroidPage, isComposePage, nativeFinanceSection } from '../src/index'
+
+const id = '3441514d-03fb-45cf-ab75-57957511db56'
+const review = '/finance/live/cash/receipts?tab=review'
+const employee = '/finance/live/me'
+
+test('Finance submission routes stay distinct from the cash book', () => {
+  for (const [path, name] of [
+    [employee + '?tab=details', 'ownDetails'],
+    [employee + '?tab=payslips', 'ownPayslips'], [employee + '/payslips/' + id, 'ownPayslips'],
+    [employee, 'receipts'], [employee + '?tab=receipts&page=2', 'receipts'],
+    [employee + '/receipts/new?draft=' + id, 'receipts'], [employee + '/receipts/' + id, 'receipts'],
+    [review, 'expenseReview'], [review + '&page=2', 'expenseReview'],
+    [review + '&submission=' + id, 'expenseReview'],
+  ] as const) {
+    assert.equal(nativeFinanceSection(path), name, path)
+    const [address, search = ''] = path.split('?')
+    assert.ok(address)
+    assert.equal(hasAllowedNativeQuery(address, search, false), true, path)
+    assert.equal(isComposePage(path), true, path)
+    assert.equal(isAndroidPage(path), false, path)
+  }
+})
+
+test('an ambiguous address never opens a different expense or a new submission', () => {
+  for (const path of [
+    review + '&tab=review', review + '&submission=', review + '&submission=..', review + '&page=0',
+    employee + '/payslips/invalid', employee + '?tab=payslips&page=1', employee + '?page=1&page=2', employee + '?page=1000001', employee + '?organizationId=elsewhere',
+    employee + '/receipts/new?draft=wrong', employee + '/receipts/new?draft=' + id + '&draft=' + id,
+    employee + '/receipts/%2f', employee + '/receipts/../new', employee + '#top', employee + '/receipts//new',
+  ]) {
+    assert.equal(nativeFinanceSection(path), null, path)
+    assert.equal(isComposePage(path), false, path)
+  }
+})

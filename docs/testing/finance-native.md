@@ -1,0 +1,54 @@
+# Finance in the mobile apps
+
+Use a work team with test payroll and receipts. Do not send real expenses or
+capture real pay, email codes or tax data in a screenshot.
+
+## Entry and access
+
+- Open Finance from the tab bar and from Clients on a fixed-tab shell. On iPad
+  check the menu column and the detail stack. Back should restore the prior
+  address and filters. Check deep links with the app both running and closed.
+- Check an older shell with no `nativeFinance`, a shell supporting a subset and
+  a current one. Unsupported paths and queries keep their hosted presenter.
+  Exercise malformed record IDs, duplicate parameters and an explicit web route.
+- Check a family team, a missing Finance entitlement, revoked access, and an
+  organisation admin who switches between two work teams. No previous page,
+  draft or file selection should follow the switch.
+- With terms outstanding, scroll through all clauses, check each acknowledgement
+  and accept. Try declining, retrying after failure and changing the terms
+  version mid-read. Background the app and return. Pause the network during a
+  renewal and confirm the old page disappears within 30 seconds of its read.
+
+## My pay and expenses
+
+- From `/finance/live/me`, add a receipt using the camera and repeat with
+  a file. Cancel the picker, deny camera access and test a file over 10 MiB.
+  Check a saved draft after a restart. Explicitly opt in to reading the receipt,
+  correct the result, pick who paid and submit. Drop the response and check
+  the outcome without sending the same receipt twice.
+- In Receipts → Receipts to check, open the same submission. Return it with
+  a reason, correct and resend as the employee. Check previous submissions
+  and the original file from both accounts. Accept it once, then open the
+  resulting cash book receipt. Try reviewing a stale revision.
+- Open Payslips from the employee page and from an issued payslip link.
+  Check the email challenge, resend, second factor when required and an
+  incorrect code. Compare period, employer, job, earnings, deductions,
+  liabilities and net pay with the web document. Save a copy. Leave the view
+  open until verification expires and check that confirmation replaces it.
+- Under My details, check each employment and its tax and insurance facts.
+  Send a change with an effective date. Its category should be unavailable
+  for a second request until the first is withdrawn or reviewed. Check a
+  declined request and its reason.
+
+## Focused checks
+
+Run the screen-bar tests, the mobile shell tests and the Admin native route
+tests. Run `node interface/finance-strings.mjs --check` for all seven app
+locales. On macOS, `node mobile/test/finance-native/run.mjs` exercises the Swift
+route parser and type-checks the Finance views and NessieUI against the simulator
+SDK with a small host stub. Also build the real apps before release.
+
+The Android pages test application includes offline data at
+`nessie-pages-probe://finance` and `nessie-pages-probe://finance/review`.
+This checks Compose interaction without production credentials. Check the
+host, authenticated API, system camera and document providers separately.

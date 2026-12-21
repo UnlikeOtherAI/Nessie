@@ -185,6 +185,10 @@ final class ChatAPI: ObservableObject {
     else { throw CancellationError() }
     var request = URLRequest(url: url)
     request.httpMethod = method
+    if method == "GET", ["/api/v1/finance/me/receipts", "/api/v1/finance/expense-review"].contains(url.path),
+      URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains(where: { $0.name == "id" }) == true {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-employee-receipt-history")
+    }
     if method != "GET" { request.setValue(endpoint.absoluteString, forHTTPHeaderField: "Origin") }
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     return request
