@@ -20,7 +20,8 @@
     "items": [
       "Un buzón de equipo desde el que enviar, conectado en <strong>Admin</strong> › <strong>Direcciones de correo</strong>. Las respuestas vuelven a él.",
       "Una lista de contactos en el equipo seleccionado. Consulta <lists>Contactos y el CRM</lists>. Comprueba que puedes leer los destinatarios y enviar desde el buzón antes de programar una campaña.",
-      "Tu dirección postal en <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Envío</strong>. Aparece en el pie de cada correo."
+      "Tu dirección postal en <strong>Boletín</strong> › <strong>Ajustes</strong> › <strong>Envío</strong>. Aparece en el pie de cada correo.",
+      "También puedes gestionar las direcciones de envío directamente desde la configuración del boletín."
     ]
   },
   "designs": {

@@ -20,7 +20,8 @@
     "items": [
       "Komandos pašto dėžutė, iš kurios siųsti, prijungta skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong>. Atsakymai grįžta į ją.",
       "Pasirinktos komandos kontaktų sąrašas. Žr. <lists>Kontaktai ir CRM</lists>. Prieš suplanuodami kampaniją patikrinkite, ar galite skaityti gavėjus ir siųsti iš pašto dėžutės.",
-      "Jūsų pašto adresas skiltyje <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> › <strong>Siuntimas</strong>. Jis spausdinamas kiekvieno laiško poraštėje."
+      "Jūsų pašto adresas skiltyje <strong>Naujienlaiškis</strong> › <strong>Nustatymai</strong> › <strong>Siuntimas</strong>. Jis spausdinamas kiekvieno laiško poraštėje.",
+      "Siuntėjo adresus taip pat galite tvarkyti tiesiai iš naujienlaiškio nustatymų."
     ]
   },
   "designs": {

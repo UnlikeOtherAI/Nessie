@@ -20,7 +20,8 @@
     "items": [
       "Një kuti postare e ekipit për të dërguar, e lidhur te <strong>Admin</strong> › <strong>Adresat e emailit</strong>. Përgjigjet kthehen te ajo.",
       "Një listë kontaktesh në ekipin tuaj të zgjedhur. Shihni <lists>Kontaktet dhe CRM-në</lists>. Kontrolloni që mund t’i lexoni marrësit dhe të dërgoni nga kutia postare para se të planifikoni një fushatë.",
-      "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili."
+      "Adresa juaj postare te <strong>Buletini</strong> › <strong>Cilësimet</strong> › <strong>Dërgimi</strong>. Shtypet në fundin e çdo emaili.",
+      "Adresat e dërguesve mund t’i menaxhoni edhe drejtpërdrejt nga cilësimet e buletinit."
     ]
   },
   "designs": {

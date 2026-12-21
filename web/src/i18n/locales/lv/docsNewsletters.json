@@ -20,7 +20,8 @@
     "items": [
       "Komandas pastkaste, no kuras sūtīt, savienota sadaļā <strong>Admin</strong> › <strong>E-pasta adreses</strong>. Atbildes nonāk tajā.",
       "Atlasītās komandas kontaktu saraksts. Skatiet <lists>Kontakti un CRM</lists>. Pirms kampaņas ieplānošanas pārbaudiet, vai varat lasīt adresātus un sūtīt no pastkastes.",
-      "Jūsu pasta adrese sadaļā <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> › <strong>Sūtīšana</strong>. Tā tiek drukāta katra e-pasta kājenē."
+      "Jūsu pasta adrese sadaļā <strong>Jaunumu vēstule</strong> › <strong>Iestatījumi</strong> › <strong>Sūtīšana</strong>. Tā tiek drukāta katra e-pasta kājenē.",
+      "Sūtītāja adreses varat pārvaldīt arī tieši jaunumu vēstules iestatījumos."
     ]
   },
   "designs": {

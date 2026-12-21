@@ -20,7 +20,8 @@
     "items": [
       "Uma caixa de correio da equipa para enviar, ligada em <strong>Admin</strong> › <strong>Endereços de email</strong>. As respostas voltam para ela.",
       "Uma lista de contatos na equipe selecionada. Consulte <lists>Contatos e o CRM</lists>. Confira se você pode ler os destinatários e enviar pela caixa de correio antes de agendar uma campanha.",
-      "A sua morada postal em <strong>Newsletter</strong> › <strong>Definições</strong> › <strong>Envio</strong>. Aparece no rodapé de cada email."
+      "A sua morada postal em <strong>Newsletter</strong> › <strong>Definições</strong> › <strong>Envio</strong>. Aparece no rodapé de cada email.",
+      "Também pode gerir os endereços de envio diretamente nas definições da newsletter."
     ]
   },
   "designs": {

@@ -20,7 +20,8 @@
     "items": [
       "Una casella di posta del team da cui inviare, collegata in <strong>Admin</strong> › <strong>Indirizzi email</strong>. Le risposte vi tornano.",
       "Un elenco di contatti nel tuo team selezionato. Vedi <lists>Contatti e il CRM</lists>. Verifica che puoi leggere i destinatari e inviare dal mailbox prima di programmare una campagna.",
-      "Il tuo indirizzo postale in <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Invio</strong>. Viene stampato nel piè di pagina di ogni email."
+      "Il tuo indirizzo postale in <strong>Newsletter</strong> › <strong>Impostazioni</strong> › <strong>Invio</strong>. Viene stampato nel piè di pagina di ogni email.",
+      "Puoi anche gestire gli indirizzi dei mittenti direttamente dalle impostazioni della newsletter."
     ]
   },
   "designs": {

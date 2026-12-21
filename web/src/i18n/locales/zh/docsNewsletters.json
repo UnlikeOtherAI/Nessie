@@ -20,7 +20,8 @@
     "items": [
       "一个用于发送的团队邮箱，需在<strong>管理后台</strong> › <strong>电子邮箱地址</strong>下连接。回复会返回到该邮箱。",
       "所选团队中的联系人列表。请参阅 <lists>Contacts and the CRM</lists>。安排活动前，确认你可以读取收件人并从该邮箱发送邮件。",
-      "在<strong>新闻简报</strong> › <strong>设置</strong> › <strong>发送</strong>下填写你的邮寄地址。它会印在每封电子邮件的页脚中。"
+      "在<strong>新闻简报</strong> › <strong>设置</strong> › <strong>发送</strong>下填写你的邮寄地址。它会印在每封电子邮件的页脚中。",
+      "你也可以直接通过简报设置管理发件人地址。"
     ]
   },
   "designs": {

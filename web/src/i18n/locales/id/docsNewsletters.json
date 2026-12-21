@@ -20,7 +20,8 @@
     "items": [
       "Sebuah kotak surat tim untuk mengirim, yang terhubung di <strong>Admin</strong> › <strong>Alamat email</strong>. Balasan dikirim kembali ke sana.",
       "Daftar kontak di tim yang Anda pilih. Lihat <lists>Kontak dan CRM</lists>. Pastikan Anda dapat membaca penerima dan mengirim dari kotak surat sebelum menjadwalkan kampanye.",
-      "Alamat pos Anda di <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Pengiriman</strong>. Alamat itu dicetak di bagian bawah setiap email."
+      "Alamat pos Anda di <strong>Buletin</strong> › <strong>Pengaturan</strong> › <strong>Pengiriman</strong>. Alamat itu dicetak di bagian bawah setiap email.",
+      "Anda juga dapat mengelola alamat pengirim langsung dari pengaturan buletin."
     ]
   },
   "designs": {

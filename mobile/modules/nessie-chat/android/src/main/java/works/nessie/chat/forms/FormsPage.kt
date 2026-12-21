@@ -38,7 +38,7 @@ internal fun FormsPage(session: PageSession) {
         if (identifier.isEmpty()) {
             var creating by remember { mutableStateOf(session.uri.getQueryParameter("new") == "1") }
             PageButton(formsCopy(session, "newForm"), actions.busy == null) { creating = !creating }
-            if (creating) FormCreate(session, root, home, signup, actions)
+            if (creating) FormCreate(session, signup, actions)
             val rows = form.rows("forms")
             if (rows.isEmpty() && !creating) NessieEmptyState(formsCopy(session, "firstTime.title"))
             NessieSection {
@@ -89,20 +89,29 @@ internal fun FormsPage(session: PageSession) {
 
 internal fun formsCopy(session: PageSession, key: String) = session.copy.text("ClientsForms", key)
 
+/** Route preferences never grant access to a list. An explicit choice, including
+ * clearing the preselection, takes precedence over the entry point. */
+internal fun newsletterAudience(requested: String, chosen: String?, options: List<Pair<String, String>>) =
+    (chosen ?: requested).takeIf { id -> options.any { it.first == id } }.orEmpty()
+
 @Composable
-private fun FormCreate(session: PageSession, root: String, home: String, signup: Boolean, actions: PageActions) {
+internal fun FormCreate(session: PageSession, signup: Boolean, actions: PageActions) {
+    val root = if (signup) "$signupApi/forms" else "$clientMarketingApi/contact-forms"
+    val home = if (signup) signupHome else formsHome
     val lists = readPage(root, actions.version) { session.get("$clientMarketingApi/contact-lists").rows("lists") }
     var name by remember { mutableStateOf("") }
-    var list by remember { mutableStateOf("") }
-    var language by remember { mutableStateOf(session.copy.locale.toLanguageTag()) }
+    var chosen by remember(session.route.address) { mutableStateOf<String?>(null) }
+    val options = lists.value.orEmpty().filter { signup || it.optBoolean("consentRequired") }.clientMarketingOptions()
+    val list = newsletterAudience(if (signup) session.clientsParam("list") else "", chosen, options)
+    var language by remember {
+        mutableStateOf(if (signup) newsletterCopy(session, "native.languageCode") else session.copy.locale.toLanguageTag())
+    }
+    fun label(key: String) = if (signup) newsletterCopy(session, "forms.new.$key") else formsCopy(session, "new.$key")
     if (lists.failed) NessieErrorState(formsCopy(session, "loadFailedOne"), onRetry = actions::refresh)
-    ClientMarketingField(formsCopy(session, "new.name"), name, { name = it.take(120) })
-    ClientMarketingChoice(formsCopy(session, "new.language"), language, formsLanguages) { language = it }
-    ClientMarketingChoice(
-        formsCopy(session, "new.list"), list, listOf("" to formsCopy(session, "new.ownListUnnamed")) +
-            lists.value.orEmpty().filter { signup || it.optBoolean("consentRequired") }.clientMarketingOptions(),
-    ) { list = it }
-    PageButton(formsCopy(session, "new.create"), lists.value != null && name.isNotBlank() && actions.busy == null) {
+    ClientMarketingField(if (signup) newsletterCopy(session, "new.name") else formsCopy(session, "new.name"), name, { name = it.take(120) })
+    ClientMarketingChoice(label("language"), language, formsLanguages) { language = it }
+    ClientMarketingChoice(label("list"), list, listOf("" to label("ownListUnnamed")) + options) { chosen = it }
+    PageButton(label("create"), lists.value != null && !lists.failed && !lists.loading && name.isNotBlank() && actions.busy == null) {
         actions.submit("create", formsCopy(session, "loadFailedOne")) {
             val created = session.post(root, clientMarketingBody(
                 "name" to name.trim(), "listId" to list.ifEmpty { null }, "language" to language,

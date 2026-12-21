@@ -20,7 +20,8 @@
     "items": [
       "En teampostlåda att skicka från, ansluten under <strong>Admin</strong> › <strong>E-postadresser</strong>. Svar går tillbaka dit.",
       "En kontaktlista i det valda teamet. Se <lists>Kontakter och CRM</lists>. Kontrollera att du kan läsa mottagarna och skicka från brevlådan innan du schemalägger en kampanj.",
-      "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande."
+      "Din postadress under <strong>Nyhetsbrev</strong> › <strong>Inställningar</strong> › <strong>Utskick</strong>. Den skrivs ut i sidfoten på varje e-postmeddelande.",
+      "Du kan också hantera avsändaradresser direkt i inställningarna för nyhetsbrevet."
     ]
   },
   "designs": {

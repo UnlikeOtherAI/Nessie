@@ -20,7 +20,8 @@
     "items": [
       "O cutie poștală a echipei de pe care să trimiteți, conectată sub <strong>Admin</strong> › <strong>Adrese de e-mail</strong>. Răspunsurile se întorc acolo.",
       "O listă de contacte din echipa selectată. Consultați <lists>Contacts și CRM</lists>. Verificați dacă puteți citi destinatarii și trimiteți din căsuța poștală înainte de a programa o campanie.",
-      "Adresa dvs. poștală sub <strong>Buletin informativ</strong> › <strong>Setări</strong> › <strong>Se trimite</strong>. Apare în subsolul fiecărui e-mail."
+      "Adresa dvs. poștală sub <strong>Buletin informativ</strong> › <strong>Setări</strong> › <strong>Se trimite</strong>. Apare în subsolul fiecărui e-mail.",
+      "Poți gestiona adresele expeditorilor și direct din setările buletinului informativ."
     ]
   },
   "designs": {

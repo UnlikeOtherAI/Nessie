@@ -20,7 +20,8 @@
     "items": [
       "Poštová schránka tímu, z ktorej sa odosiela, pripojená pod <strong>Admin</strong> › <strong>E-mailové adresy</strong>. Odpovede sa vracajú do nej.",
       "Zoznam kontaktov vo vybranom tíme. Pozrite si <lists>Kontakty a CRM</lists>. Pred naplánovaním kampane skontrolujte, či môžete čítať príjemcov a odosielať zo schránky.",
-      "Vašu poštovú adresu pod <strong>Newsletter</strong> › <strong>Nastavenia</strong> › <strong>Odosielanie</strong>. Vytlačí sa v pätičke každého e-mailu."
+      "Vašu poštovú adresu pod <strong>Newsletter</strong> › <strong>Nastavenia</strong> › <strong>Odosielanie</strong>. Vytlačí sa v pätičke každého e-mailu.",
+      "Adresy odosielateľov môžete spravovať aj priamo v nastaveniach newslettera."
     ]
   },
   "designs": {

@@ -20,7 +20,8 @@
     "items": [
       "Sandučić tima s kojeg šaljete, povezan pod <strong>Administracija</strong> › <strong>Adrese e-pošte</strong>. Odgovori se vraćaju na njega.",
       "Popis kontakata u odabranom timu. Pogledajte <lists>Kontakti i CRM</lists>. Prije zakazivanja kampanje provjerite možete li čitati primatelje i slati iz sandučića.",
-      "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Ispisuje se u podnožju svake e-poruke."
+      "Vaša poštanska adresa pod <strong>Newsletter</strong> › <strong>Postavke</strong> › <strong>Slanje</strong>. Ispisuje se u podnožju svake e-poruke.",
+      "Adresama pošiljatelja možete upravljati i izravno iz postavki biltena."
     ]
   },
   "designs": {

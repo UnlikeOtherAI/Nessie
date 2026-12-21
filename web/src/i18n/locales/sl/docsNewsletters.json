@@ -20,7 +20,8 @@
     "items": [
       "Poštni predal ekipe, s katerega pošiljate, povezan pod <strong>Admin</strong> › <strong>E-poštni naslovi</strong>. Odgovori se vračajo vanj.",
       "Seznam stikov v izbrani ekipi. Glejte <lists>Stiki in CRM</lists>. Pred načrtovanjem kampanje preverite, ali lahko berete prejemnike in pošiljate iz nabiralnika.",
-      "Vaš poštni naslov pod <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Pošiljanje</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila."
+      "Vaš poštni naslov pod <strong>E-novica</strong> › <strong>Nastavitve</strong> › <strong>Pošiljanje</strong>. Natisnjen je v nogi vsakega e-poštnega sporočila.",
+      "Naslove pošiljateljev lahko upravljate tudi neposredno v nastavitvah e-novic."
     ]
   },
   "designs": {

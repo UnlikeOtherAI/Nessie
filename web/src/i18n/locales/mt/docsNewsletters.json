@@ -20,7 +20,8 @@
     "items": [
       "Kaxxa tal-posta tat-tim biex tibgħat minnha, konnessa taħt <strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong>. It-tweġibiet imorru lura lejha.",
       "Lista ta’ kuntatti fit-tim magħżul tiegħek. Ara <lists>Kuntatti u s-CRM</lists>. Iċċekkja li tista’ taqra lir-riċevituri u tibgħat mill-kaxxa tal-posta qabel tiskeda kampanja.",
-      "L-indirizz postali tiegħek taħt <strong>Newsletter</strong> › <strong>Impostazzjonijiet</strong> › <strong>Tibgħit</strong>. Jiġi stampat fil-footer ta’ kull email."
+      "L-indirizz postali tiegħek taħt <strong>Newsletter</strong> › <strong>Impostazzjonijiet</strong> › <strong>Tibgħit</strong>. Jiġi stampat fil-footer ta’ kull email.",
+      "Tista’ wkoll timmaniġġja l-indirizzi tal-mittenti direttament mis-settings tal-bullettin."
     ]
   },
   "designs": {
