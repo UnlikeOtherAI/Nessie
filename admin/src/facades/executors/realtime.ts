@@ -5,6 +5,7 @@ import type { ExecutorComputerRecord, ExecutorSessionChanged, ExecutorStatusChan
 import { subscribeAgentActivity } from '../agents/activity-socket'
 import type { WsServerMessage } from '../agents/realtime-snapshot'
 import type { DevTaskPage, DevTaskRow } from './dev-tasks'
+import { devKeys } from '../dev/keys'
 import { executorKeys } from './keys'
 import { setExecutorLiveUpdates } from './live-updates'
 
@@ -86,6 +87,7 @@ export const applyExecutorRealtimeMessage = (queryClient: QueryClient, message: 
   }
   if (message.type === 'subscribed'
     || (message.type === 'event' && message.event === 'executor.inventory.changed')) {
+    void queryClient.invalidateQueries({ queryKey: devKeys.all })
     // Live-only presence has no replay log. Re-read after every handshake to
     // recover disconnects and permission changes, including a removed assignment.
     void queryClient.invalidateQueries({ queryKey: executorKeys.all })

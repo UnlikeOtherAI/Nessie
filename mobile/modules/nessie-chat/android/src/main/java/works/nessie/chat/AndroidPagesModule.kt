@@ -61,6 +61,7 @@ class AndroidPagesModule : Module() {
                 AndroidSessionStart.clear(requireNotNull(appContext.reactContext))
                 ConversationMoves.retire()
                 AgentCalls.retire()
+                DevSnapshots.clear(requireNotNull(appContext.reactContext))
                 ChannelsLaunchCache.clear(requireNotNull(appContext.reactContext))
             }
             update.apply()
@@ -75,6 +76,8 @@ class AndroidPagesModule : Module() {
             AndroidSessionStart.clear(requireNotNull(appContext.reactContext), generation)
             ConversationMoves.retire(generation)
             AgentCalls.retire(generation)
+            // A document can retire on normal navigation. Keep scoped snapshots across reloads.
+            DevSnapshots.retire(generation)
             ChannelsLaunchCache.retire(requireNotNull(appContext.reactContext), generation)
         }
         View(AndroidPageView::class) {

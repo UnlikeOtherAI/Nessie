@@ -138,7 +138,7 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   const untitled = t('localT3.untitled')
 
   const { query: local } = useLocalT3Sessions()
-  const t3 = local.isSuccess ? partitionT3Sessions(local.data, now) : null
+  const t3 = local.data ? partitionT3Sessions(local.data, now) : null
   const hasT3 = Boolean(t3 && t3.all.some(row => row.section !== 'archived'))
   const menu = useContextMenu()
   const focus = useRef<HTMLElement | null>(null)
@@ -229,7 +229,7 @@ export const SessionCatalogSidebar = ({ host, sections, tasks, now, query, more 
   // Native reported sources (Codex, Claude, Terminal):
   // - Multiple sources -> separate section per source underneath Work, chronologically newest on top.
   // - Single native-only source -> preserve Working / Settled grouping.
-  if (query.isPending || query.isError) {
+  if ((query.isPending || query.isError) && !tasks.length) {
     if (!hasT3) {
       groups.push({
         id: 'session-catalog-state',

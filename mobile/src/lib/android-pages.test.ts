@@ -54,7 +54,7 @@ test('a refreshed session can open a native address without assuming a different
       assert.equal(returningMenu(path), 'comms')
     }
     assert.equal(returningSection('/dev/work?view=done', tablet), 'dev')
-    assert.equal(returningSection('/dev/machines?view=builds', tablet), undefined)
+    assert.equal(returningSection('/dev/machines?view=builds', tablet), 'dev')
     assert.equal(returningSection('/dev/work?teamId=other', tablet), undefined)
     assert.equal(returningTab('admin'), undefined)
     assert.equal(returningMenu('/channels/inbox/all'), undefined)
@@ -151,13 +151,15 @@ test('version two admits every Swift Clients pattern and Dev destination', () =>
   const source = readFileSync(fileURLToPath(file.href), 'utf8')
   const routes = [...source.matchAll(/\(\.\w+, "(\/[^"]+)"\)/g)].map(match => match[1]!.replace(/:\w+/g, 'one'))
   assert.ok(routes.length >= 45, 'read the Swift route list')
-  for (const path of [...routes, '/dev/work', '/dev/work/one', '/dev/work/one/sessions/two',
+  for (const path of [...routes, '/dev', '/dev/machines?view=builds', '/dev/computers/one', '/dev/computers/one?view=sessions',
+    '/dev/one/two?source=claude', '/dev/failing-ci', '/dev/model-preferences', '/dev/builderella', '/dev/builds/one',
+    '/dev/work', '/dev/work/one', '/dev/work/one/sessions/two',
     '/dev/machines?view=capacity', '/dev/computers/one?view=availability', '/dev/t3/one/two',
     '/comms/newsletter?tab=forms&newForm=1&list=50000000-0000-4000-8000-000000000001',
     '/comms/newsletter?new=1&list=50000000-0000-4000-8000-000000000001',
     '/comms/newsletter/forms?new=1']) assert.ok(isComposePage(path), path)
   assert.ok(isComposePage('/dev', true))
-  for (const path of ['/dev', '/dev/machines?view=load', '/dev/computers/one', '/dev/work?view=done&view=open',
+  for (const path of ['/dev/deeptest', '/dev/machines?view=load', '/dev/one/two?source=unknown', '/dev/work?view=done&view=open',
     '/comms//inbox', '/comms/accounts/%2e%2e', '/comms/customers/%00', '/comms/accounts/one/other']) {
     assert.equal(isComposePage(path), false, path)
   }

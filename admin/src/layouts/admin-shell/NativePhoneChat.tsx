@@ -43,7 +43,7 @@ const roomInfo = NATIVE_INFO_RE
 const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i')
 export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
-  return isAndroidNativePage(path) || isNativeClientsRoute(clean) || isNativeDevRoute(clean)
+  return isAndroidNativePage(path) || isNativeClientsRoute(clean) || isNativeDevRoute(path)
     || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
     || isNativeInboxPath(clean)
@@ -333,7 +333,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         // The slot names an existing HttpOnly cookie. Imported sessions may never refresh it.
         ...(onAndroidPage && sessionMode === 'renewable' ? { resumeSlot: readCurrentAccountSlot() ?? '' } : {}),
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections?.json ?? '', sheetFor,
-        ...(clients || isAndroidNativePage(path) ? {
+        ...(clients || isNativeDevRoute(path) || isAndroidNativePage(path) ? {
           routeBase: currentTeamPath(),
           teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
         } : {}),

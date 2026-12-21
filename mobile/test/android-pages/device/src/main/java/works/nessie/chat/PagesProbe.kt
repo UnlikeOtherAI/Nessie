@@ -28,7 +28,7 @@ class PagesProbe : ComponentActivity() {
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct)
         setContent {
-            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: "/launch")) }
+            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: if (intent.data?.host == "dev") "/dev" else "/launch")) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
             val path = history.last()
@@ -85,6 +85,7 @@ private class ExampleTeam(
     private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
     private val guest: Boolean, private val direct: String?,
 ) {
+    private val dev = ExampleDev()
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
     private var decision = "pending"
@@ -149,6 +150,7 @@ private class ExampleTeam(
             else -> throw PageFailure("RENDER_FAILED")
         }
         val path = options.getValue("path")
+        dev.answer(path, options["body"])?.let { return it }
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         val data = when (path.substringBefore('?')) {

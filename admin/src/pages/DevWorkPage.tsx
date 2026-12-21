@@ -62,7 +62,7 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
           <div className="grid min-w-0 gap-6">
             <TabBar ariaLabel={t('work.views')} items={VIEWS.map(value => ({ value, label: t(`work.view.${value}`) }))}
               onChange={setView} value={view} />
-            <QueryState errorLabel={t('work.loadError')} loadingLabel={t('work.loading')} query={work}>
+            <QueryState errorLabel={t('work.loadError')} loadingLabel={t('work.loading')} query={{ ...work, isError: work.isError && !work.data }}>
               {() => <DevWorkTable empty={t(`work.empty.${view}`)} items={items} loading={false} />}
             </QueryState>
             {view === 'open' && !noComputers ? (

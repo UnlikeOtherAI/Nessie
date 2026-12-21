@@ -1,4 +1,6 @@
+import { devSnapshot } from '../../lib/dev-snapshots'
 import {
+  ExecutorSessionViewResponseSchema,
   ExecutorCodingSessionCloseAcceptedSchema,
   ExecutorCodingSessionListResponseSchema,
   type ExecutorCodingSessionCloseBody,
@@ -24,13 +26,19 @@ import { createExecutorSessionTransport } from './session-transport'
  */
 export const EXECUTOR_CODING_SESSIONS_RECHECK_MS = 20_000
 
+export const sessionViewSnapshot = (executorId: string, sessionId: string) =>
+  devSnapshot(executorKeys.sessionView(executorId, sessionId), ExecutorSessionViewResponseSchema, view => ({
+    ...view, canInteract: false, canShare: false, online: false, screen: null,
+    conversation: view.conversation ? { ...view.conversation, requests: [] } : null,
+  }))
+
 export const useExecutorSessionView = (executorId: string, sessionId: string) =>
   useApiQuery({
     queryKey: executorKeys.sessionView(executorId, sessionId),
     queryFn: (apiClient) => createExecutorSessionTransport(apiClient, executorId, sessionId).view(),
     enabled: Boolean(executorId && sessionId),
     placeholderData: undefined,
-    gcTime: 0,
+    ...sessionViewSnapshot(executorId, sessionId),
     retry: false,
     refetchInterval: (query) => query.state.data?.transcriptVersion === 2 ? 5_000 : 1_000,
   })

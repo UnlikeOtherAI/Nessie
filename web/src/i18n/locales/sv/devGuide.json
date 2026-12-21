@@ -162,7 +162,7 @@
       "<strong>Maskiner</strong>: läs <strong>Kapacitet</strong> för teamets maskiner, dina datorer och datorer som delats med dig, och se T3 Code-anslutningarna.",
       "En maskin: under <strong>Tillgänglighet</strong> anger du vad maskinen är, timmarna för kodsessioner och byggen, <strong>Sessioner samtidigt</strong> och <strong>Låna ut till teamet</strong>, eller trycker på <strong>Pausa allt arbete</strong> eller <strong>Återuppta arbetet</strong>. Varje val sparas när du gör det. Timmarna använder den tidszon som visas under dagarna."
     ],
-    "pages": "Maskinens flikar <strong>Övervakning</strong> och <strong>Sessioner</strong>, <strong>Belastning i realtid</strong> under <strong>Maskiner</strong>, <strong>Misslyckad CI</strong> och en session som Nessie Computer kör själv öppnas i appen som samma sidor som webbläsaren visar. Tillbaka tar dig dit du var. En telefon som hålls på tvären visar hela Dev som sidor. Ärendena, maskinerna och vem som får ändra dem är desamma som i webbläsaren.",
+    "pages": "På webben, i iOS och på Android visar Dev sessioner och meddelanden som sparats på den här enheten medan anslutningen återställs. Du kan skicka meddelanden igen när Nessie har bekräftat din åtkomst.",
     "android": "På Android öppnar du Mer och väljer Dev för att granska ärenden, läsa sessionsloggar eller ändra när en dator är tillgänglig. Öppna ett ärende eller en programmeringssession från Dev-menyn. Ärenden som väntar på ditt svar visas först."
   },
   "words": {

@@ -162,7 +162,7 @@
       "<strong>Strojevi</strong>: pročitajte <strong>Kapacitet</strong> timskih strojeva, vaših računala i računala podijeljenih s vama te pogledajte veze s T3 Codeom.",
       "Stroj: pod <strong>Dostupnost</strong> postavite što je stroj, sate za programske sesije i buildove, <strong>Sesija odjednom</strong> i <strong>Posudi timu</strong> ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki se odabir sprema čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
     ],
-    "pages": "Kartice <strong>Nadzor</strong> i <strong>Sesije</strong> stroja, <strong>Opterećenje uživo</strong> na stranici <strong>Strojevi</strong>, <strong>CI koji ne prolazi</strong> i sesija koju Nessie Computer pokreće sam otvaraju se unutar aplikacije kao iste stranice koje prikazuje preglednik. Natrag vas vraća ondje gdje ste bili. Telefon okrenut vodoravno prikazuje cijeli Dev kao stranice. Zadaci, strojevi i tko ih smije mijenjati isti su kao u pregledniku.",
+    "pages": "Na webu, iOS-u i Androidu Dev tijekom ponovnog povezivanja prikazuje sesije i poruke spremljene na ovom uređaju. Poruke možete ponovno slati nakon provjere pristupa.",
     "android": "Na Androidu otvorite Više i odaberite Dev da biste pregledali tikete, pročitali zapisnike sesija ili promijenili dostupnost računala. Iz izbornika Dev otvorite zadatak ili sesiju programiranja. Prvo se prikazuju zadaci koji čekaju vaš odgovor."
   },
   "words": {

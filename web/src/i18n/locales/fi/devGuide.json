@@ -162,7 +162,7 @@
       "<strong>Koneet</strong>: lue <strong>Kapasiteetti</strong> tiimin koneille, omille tietokoneillesi ja sinulle jaetuille tietokoneille ja katso T3 Code -yhteydet.",
       "Kone: kohdassa <strong>Saatavuus</strong> aseta, mikä kone on, koodausistuntojen ja koonteja varten olevat tunnit, <strong>Istuntoja kerralla</strong> ja <strong>Lainaa tiimille</strong>, tai paina <strong>Keskeytä kaikki työ</strong> tai <strong>Jatka työtä</strong>. Jokainen valinta tallentuu heti, kun teet sen. Tunnit käyttävät päivien alla näkyvää aikavyöhykettä."
     ],
-    "pages": "Koneen <strong>Seuranta</strong>- ja <strong>Istunnot</strong>-välilehdet, <strong>Reaaliaikainen kuormitus</strong> kohdassa <strong>Koneet</strong>, <strong>Epäonnistuva CI</strong> ja istunto, jota Nessie Computer ajaa itse, avautuvat sovelluksessa samoina sivuina, jotka selain näyttää. Takaisin vie sinut sinne, missä olit. Vaaka-asennossa pidetty puhelin näyttää koko Devin sivuina. Tiketit, koneet ja se, kuka niitä saa muuttaa, ovat samat kuin selaimessa.",
+    "pages": "Verkossa sekä iOS- ja Android-sovelluksissa Dev näyttää tälle laitteelle tallennetut istunnot ja viestit, kun yhteyttä muodostetaan uudelleen. Voit lähettää viestejä taas, kun käyttöoikeutesi on vahvistettu.",
     "android": "Avaa Androidissa Lisää ja valitse Dev. Voit tarkastella tikettejä, lukea istuntolokeja tai muuttaa koneen käytettävyyttä. Avaa tehtävä tai ohjelmointi-istunto Dev-valikosta. Vastaustasi odottavat tehtävät näkyvät ensin."
   },
   "words": {

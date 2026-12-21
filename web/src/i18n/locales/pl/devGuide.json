@@ -162,7 +162,7 @@
       "<strong>Machines</strong>: sprawdź <strong>Capacity</strong> (Pojemność) maszyn zespołu, twoich komputerów i komputerów udostępnionych tobie oraz zobacz połączenia T3 Code.",
       "Maszyna: w <strong>Availability</strong> (Dostępność) ustaw, czym jest maszyna, godziny sesji programistycznych i kompilacji, <strong>Sessions at once</strong> (Sesje jednocześnie) i <strong>Lend to the team</strong> (Użycz zespołowi) albo naciśnij <strong>Pause all work</strong> (Wstrzymaj całą pracę) lub <strong>Resume work</strong> (Wznów pracę). Każdy wybór zapisuje się od razu. Godziny używają strefy czasowej widocznej pod dniami."
     ],
-    "pages": "Karty <strong>Monitor</strong> (Monitorowanie) i <strong>Sessions</strong> (Sesje) maszyny, <strong>Live load</strong> (Obciążenie na żywo) w <strong>Machines</strong>, <strong>Failing CI</strong> (Nieudane CI) oraz sesja, którą Nessie Computer uruchamia sam, otwierają się w aplikacji jako te same strony, które pokazuje przeglądarka. Wstecz cofa cię do poprzedniego miejsca. Telefon trzymany poziomo pokazuje cały Dev jako strony. Zgłoszenia, maszyny i to, kto może je zmieniać, są takie same jak w przeglądarce.",
+    "pages": "W przeglądarce oraz na iOS i Androidzie podczas ponownego łączenia Dev wyświetla sesje i wiadomości zapisane na tym urządzeniu. Po potwierdzeniu dostępu przez Nessie możesz znów wysyłać wiadomości.",
     "android": "Na Androidzie otwórz Więcej i wybierz Dev, aby przejrzeć zgłoszenia, przeczytać dzienniki sesji lub zmienić dostępność komputera. Z menu Dev otwórz zgłoszenie lub sesję programowania. Najpierw zobaczysz zgłoszenia czekające na Twoją odpowiedź."
   },
   "words": {

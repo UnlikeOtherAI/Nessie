@@ -25,8 +25,14 @@ internal fun DevPage(session: PageSession, menu: DevOpenWork?) {
     if (parts.firstOrNull() != "dev") return
     key(session.route.owner, session.route.address) {
         when {
-            (parts.size == 1 || parts == listOf("dev", "work")) &&
-                keys.all { it == "view" } && view in setOf(null, "open", "done") -> DevWork(session, view, menu)
+            parts.size == 1 && menu == null -> ReturningMenu(session, "dev", devOpenWork(session))
+            parts.size == 1 || parts == listOf("dev", "work") -> DevWork(session, view, menu)
+            parts == listOf("dev", "failing-ci") -> DevCI(session)
+            parts == listOf("dev", "builderella") -> DevFleets(session)
+            parts == listOf("dev", "model-preferences") -> DevModels(session)
+            parts.size == 3 && parts[1] == "builds" -> DevBuilds(session, parts[2])
+            parts == listOf("dev", "machines") && view == "builds" -> DevBuilds(session, null)
+            parts == listOf("dev", "machines") && view == "monitor" -> DevMonitor(session, null)
             parts.size == 3 && parts[1] == "work" && keys.isEmpty() -> DevTicket(session, parts[2])
             parts.size == 5 && parts[1] == "work" && parts[3] == "sessions" && keys.isEmpty() ->
                 DevLog(session, parts[4])
@@ -34,7 +40,10 @@ internal fun DevPage(session: PageSession, menu: DevOpenWork?) {
                 DevMachines(session)
             parts.size == 3 && parts[1] == "computers" && keys == setOf("view") && view == "availability" ->
                 DevMachine(session, parts[2])
+            parts.size == 3 && parts[1] == "computers" -> DevMonitor(session, parts[2])
             parts.size == 4 && parts[1] == "t3" && keys.isEmpty() -> DevT3(session, parts[2], parts[3])
+            parts.size == 3 && session.uri.getQueryParameter("source") == "local-t3" -> DevT3(session, parts[1], parts[2])
+            parts.size == 3 -> DevComputerSession(session, parts[1], parts[2])
         }
     }
 }
@@ -56,10 +65,10 @@ internal fun DevScreen(
 internal fun devRead(
     session: PageSession, path: String, actions: PageActions, interval: (JSONObject) -> Long? = { null },
 ): Read<JSONObject> {
-    val read = readPageWithPolicy(session.route.owner to path, actions.version, clearOnAccessLoss = true) {
+    val read = devSnapshotRead(session, path, actions.version) {
         session.get(path)
     }
-    val pause = read.value?.let(interval)
+    val pause = if (read.failed) 5_000L else read.value?.let(interval)
     LaunchedEffect(path, actions.version, pause, read.loading) {
         if (pause != null && !read.loading) {
             delay(pause)
@@ -128,8 +137,8 @@ internal fun DevResumeRows(session: PageSession, work: DevOpenWork, path: String
                 }
             }
         }
-        DevOtherSessions(session, data.rows("other"), work.actions)
     }
+    DevCatalog(session, work.actions)
 }
 
 @Composable
@@ -160,8 +169,8 @@ private fun DevWork(session: PageSession, view: String?, menu: DevOpenWork?) {
                         accessory = NessieRowAccessory.Chevron, onClick = { session.open(devTicketPath(id)) })
                 }
             }
-            if (chosen == "open" && menu == null) DevOtherSessions(session, data.rows("other"), actions)
         }
+        if (chosen == "open" && menu == null) DevCatalog(session, actions)
     }
 }
 
@@ -172,6 +181,7 @@ internal fun DevLog(session: PageSession, id: String) {
     val read = devRead(session, path, actions) {
         if (it.obj("session").text("state") in setOf("working", "starting", "waiting")) 4_000L else null
     }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val item = read.value?.obj("session")
     var older by remember(id) { mutableStateOf(emptyList<JSONObject>()) }
     var earlier by remember(id) { mutableStateOf<String?>(null) }
@@ -188,12 +198,12 @@ internal fun DevLog(session: PageSession, id: String) {
             if (cursor.isNotEmpty()) NessieButton(session.dev("log.earlier"), enabled = actions.busy == null,
                 onClick = {
                     actions.submit(cursor, session.dev("log.loadError")) {
-                        val result = session.get(cardQuery(path, "before" to cursor))
+                        val result = DevSnapshots.earlierLog(context, session, path, cursor)
                         older = result.rows("entries") + older
                         earlier = result.text("olderCursor")
                     }
                 })
-            val entries = (older + data.rows("entries")).distinctBy { it.id.ifBlank { it.toString() } }
+            val entries = (older + data.rows("entries")).associateBy { it.id.ifBlank { it.toString() } }.values
             if (entries.isEmpty()) NessieText(session.dev("log.empty"))
             entries.forEach { entry -> key(entry.id.ifBlank { entry.toString() }) { DevLogRow(session, entry) } }
         }
