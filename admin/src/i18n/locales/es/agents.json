@@ -91,7 +91,8 @@
     "deleteWarning": "Esta acción no se puede deshacer. Se eliminarán las carpetas de documentos y los archivos de {{name}}. El agente saldrá de todos los canales, se eliminarán sus activadores y se detendrá el trabajo en curso. Los mensajes y las referencias anteriores mostrarán «Agente retirado».",
     "downloadZip": "Descargar ZIP",
     "preparingZip": "Preparando ZIP…",
-    "zipStarted": "Se ha iniciado la descarga del ZIP.",
+    "zipStarted": "Antes de eliminar el agente, comprueba que puedes abrir el archivo ZIP guardado.",
+    "downloadAgain": "Volver a descargar",
     "downloadFailed": "No se ha podido descargar el ZIP. El agente y sus documentos no se han eliminado.",
     "downloadLimit": "El ZIP admite hasta 500 elementos y 60 MiB de contenido de archivos. Antes de eliminar, descarga los documentos en grupos más pequeños desde Documentos."
   },

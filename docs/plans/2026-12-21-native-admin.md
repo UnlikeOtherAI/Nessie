@@ -46,11 +46,11 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | Hosted |
 | `/admin/agents/:agentId/publish` | `AgentPublishPage` | Hosted |
 | `/admin/agents/:agentId` | `AgentDetailPage` | Hosted |
-| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Hosted |
-| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | Hosted |
+| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Native |
+| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | Native |
 | `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | Hosted |
 | `/admin/agent-store` | `AgentStorePage` | Native |
-| `/admin/agent-store/:slug` | `AgentListingPage` | Hosted |
+| `/admin/agent-store/:slug` | `AgentListingPage` | Native |
 | `/admin/apps` | `AppsPage` | Hosted |
 | `/admin/apps/:slug` | `AppDetailPage` | Hosted |
 | `/admin/apps/integrations/:slug` | `IntegrationPage` | Hosted |

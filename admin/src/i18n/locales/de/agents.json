@@ -91,7 +91,8 @@
     "deleteWarning": "Dies lässt sich nicht rückgängig machen. Die Dokumentordner und Dateien von {{name}} werden gelöscht. Der Agent wird aus allen Kanälen entfernt, seine Auslöser werden gelöscht und laufende Arbeiten gestoppt. Bei bisherigen Nachrichten und Verweisen steht „Stillgelegter Agent“.",
     "downloadZip": "ZIP herunterladen",
     "preparingZip": "ZIP wird vorbereitet…",
-    "zipStarted": "ZIP-Download gestartet.",
+    "zipStarted": "Prüfen Sie vor dem Löschen des Agenten, ob Sie die gespeicherte ZIP-Datei öffnen können.",
+    "downloadAgain": "Erneut herunterladen",
     "downloadFailed": "Die ZIP-Datei konnte nicht heruntergeladen werden. Der Agent und seine Dokumente wurden nicht gelöscht.",
     "downloadLimit": "Die ZIP-Datei unterstützt bis zu 500 Einträge und 60 MiB Dateiinhalt. Laden Sie die Dokumente vor dem Löschen in kleineren Gruppen unter Dokumente herunter."
   },

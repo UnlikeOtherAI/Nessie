@@ -5,7 +5,10 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  agentHistory: '/admin/agents/:agentId/communications',
+  agentExchange: '/admin/agents/:agentId/communications/:communicationId',
   agentStore: '/admin/agent-store',
+  storeListing: '/admin/agent-store/:slug',
   siteAgents: '/admin/site-agents',
   newSiteAgent: '/admin/site-agents/new',
   siteAgent: '/admin/site-agents/:installationId',
@@ -26,6 +29,17 @@ export const NATIVE_ADMIN_PAGES = {
 
 export type NativeAdminPage = keyof typeof NATIVE_ADMIN_PAGES
 
+const slugPattern = /^[a-z0-9][a-z0-9_-]{0,199}$/i
+
+function segmentMatches(pattern: string, value = ''): boolean {
+  if (pattern === ':slug') return slugPattern.test(value)
+  if (pattern === ':communicationId') {
+    const id = /^(?:delegation|mailbox)(?::|%3[aA])(.+)$/.exec(value)?.[1]
+    return !!id && NATIVE_UUID_RE.test(id)
+  }
+  return pattern.startsWith(':') ? NATIVE_UUID_RE.test(value) : value === pattern
+}
+
 export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (!address.startsWith('/admin/') || /[#\\\u0000-\u001f]/.test(address)) return
   const [path, query] = address.split(/\?(.*)/s, 2)
@@ -36,8 +50,7 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
     if (!template.includes(':')) return false
     const parts = path.split('/')
     const pattern = template.split('/')
-    return pattern.length === parts.length && pattern.every((part, index) =>
-      part.startsWith(':') ? NATIVE_UUID_RE.test(parts[index] ?? '') : parts[index] === part)
+    return pattern.length === parts.length && pattern.every((part, index) => segmentMatches(part, parts[index]))
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
@@ -47,14 +60,19 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if (key === 'view' && ['browse', 'yours'].includes(value)) continue
       if (key === 'audience' && ['all', 'global', 'team', 'organization'].includes(value)) continue
       if (key === 'forChannel' && NATIVE_UUID_RE.test(value)) continue
-      if (key === 'install' && /^[a-z0-9][a-z0-9_-]{0,199}$/i.test(value)) continue
+      if (key === 'install' && slugPattern.test(value)) continue
       return
     }
     return params.get('view') === 'yours' && params.has('install') ? undefined : page
   }
-  if (page === 'storeSubmission') {
+  if (page === 'storeSubmission' || page === 'storeListing') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return
+      if (page === 'storeListing') {
+        if (key === 'tab' && ['versions', 'manage'].includes(value)) continue
+        if (key === 'install' && value === path.split('/').at(-1)) continue
+        if (key === 'add' && value === 'true') continue
+      }
       if (key === 'tab' && ['about', 'inside', 'checks'].includes(value)) continue
       if (key === 'item' && NATIVE_UUID_RE.test(value)) continue
       if (key === 'group'

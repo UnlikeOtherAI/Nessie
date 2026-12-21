@@ -14,6 +14,7 @@ export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
   | Field | Submission
+  | { kind: 'message'; label: string; meta: string; value: string; copy: string }
   | { kind: 'code'; label: string; value: string; copy: string; copied: string }
   | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }
   | { kind: 'empty'; label: string; detail?: string }

@@ -21,7 +21,8 @@ test('Admin is native only on matching installed shells and the declared team ro
   })
   try {
     for (const [id, pattern] of Object.entries(NATIVE_ADMIN_PAGES)) {
-      const path = pattern.replace(/:[^/]+/g, '10101010-1111-4000-8000-010101010101')
+      const idValue = '10101010-1111-4000-8000-010101010101'
+      const path = pattern.replace(':communicationId', 'mailbox%3A' + idValue).replace(/:[^/]+/g, idValue)
       assert.equal(matchSurface(path)?.surface.root, '/admin')
       assert.equal(nativeAdminPage(path), id)
       assert.ok(isComposePage(path))
@@ -199,4 +200,28 @@ test('the Agent Store accepts scoped channel returns and listing installation on
     'audience=team&audience=global', 'install=%2Fprivate']) {
     assert.equal(nativeAdminPage(root + query), undefined)
   }
+})
+
+test('listing links scope the install form to the visible listing and keep reviewer routes separate', () => {
+  const address = '/admin/agent-store/story-editor'
+  for (const suffix of ['', '?add=true', '?tab=versions', '?tab=manage', '?tab=about&install=story-editor',
+    '?tab=inside&group=learned', '?tab=inside&item=10101010-1111-4000-8000-010101010101']) {
+    assert.equal(nativeAdminPage(address + suffix), 'storeListing')
+  }
+  for (const suffix of ['%2Fmore', '/more', '?install=unknown', '?group=listing', '?add=other', '?tab=checks&tab=inside']) {
+    assert.equal(nativeAdminPage(address + suffix), undefined)
+  }
+  assert.equal(nativeAdminPage('/admin/advanced/agent-store-review/10101010-1111-4000-8000-010101010101?tab=manage'), undefined)
+})
+
+test('agent history accepts direct and encoded exchange keys only for the selected agent', () => {
+  const id = '10101010-1111-4000-8000-010101010101'
+  const path = '/admin/agents/' + id + '/communications/'
+  for (const key of ['mailbox:', 'delegation:', 'mailbox%3a', 'delegation%3A']) {
+    assert.equal(nativeAdminPage(path + key + id), 'agentExchange')
+  }
+  for (const key of ['', 'mailbox%253A', 'unknown:', 'delegation%2F', 'mailbox:bad']) {
+    assert.equal(nativeAdminPage(path + key + id), undefined)
+  }
+  assert.equal(nativeAdminPage(path + 'mailbox:' + id + '?team=other'), undefined)
 })

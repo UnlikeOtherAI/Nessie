@@ -91,7 +91,8 @@
     "deleteWarning": "This can’t be undone. The document folders and files for {{name}} will be deleted. The agent will leave every channel, its triggers will be deleted and its current work will stop. Past messages and references will show “Retired Agent”.",
     "downloadZip": "Download ZIP",
     "preparingZip": "Preparing ZIP…",
-    "zipStarted": "ZIP download started.",
+    "zipStarted": "Before deleting the agent, check that you can open the saved ZIP file.",
+    "downloadAgain": "Download again",
     "downloadFailed": "The ZIP could not be downloaded. Your agent and its documents have not been deleted.",
     "downloadLimit": "The ZIP supports up to 500 items and 60 MiB of file content. Download the documents in smaller groups from Docs before deleting."
   },

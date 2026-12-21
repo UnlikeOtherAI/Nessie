@@ -97,6 +97,20 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 }
             }))
         }
+        "message" -> {
+            val context = LocalContext.current
+            val value = item.text("value")
+            NessieMessageRow(
+                label, item.text("meta"),
+                { NessieAvatar(label, icon = NessieIconName.Bot, shape = NessieAvatarShape.Tile) },
+                text = value,
+                menu = listOf(listOf(NessieMenuItem(item.text("copy")) {
+                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(
+                        ClipData.newPlainText(label, value),
+                    )
+                })),
+            )
+        }
         "toggle" -> NessieSwitchRow(
             label, (drafts[item.id] ?: item.text("value")).toBoolean(), { drafts[item.id] = it.toString() },
             detail = detail, isBusy = item.optBoolean("disabled"),

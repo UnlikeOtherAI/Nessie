@@ -26,7 +26,8 @@ internal class ExampleAdmin {
                 {"kind":"toggle","id":"conversation","label":"Conversations","form":"setup","value":"false"},
                 {"kind":"area","id":"instructions","label":"Instructions","form":"setup","value":""},
                 {"kind":"submit","id":"save","label":"Save setup","primary":true,"form":"setup","run":8}"""
-            detail -> """{"kind":"row","id":"agent","label":"Studio assistant","detail":"Illustrator"},
+            detail -> """{"kind":"message","id":"agent","label":"Studio assistant","meta":"12:15",
+                "value":"The illustrations are ready.","copy":"Copy"},
                 {"kind":"dateTime","id":"starts","form":"plan","label":"Starts","value":"1797854400000"},
                 {"kind":"time","id":"until","form":"plan","label":"End time","value":"1797858000000"},
                 {"kind":"submit","id":"schedule","label":"Add schedule","form":"plan","run":12},
@@ -39,13 +40,13 @@ internal class ExampleAdmin {
                 "detail":"Illustrator · Active · Owned by Jo Smith","choices":[
                 {"id":"delete","label":"Delete Studio assistant","danger":true,"run":5}]}"""
         }
-        val failure = if (attempts > 1) """{"kind":"notice","id":"started","tone":"success",
-            "label":"Download started."},""" else if (!downloadFailed) "" else """{"kind":"notice","id":"failed","tone":"danger",
+        val failure = if (attempts > 1) """{"kind":"notice","id":"started",
+            "label":"Before deleting the agent, check that you can open the saved ZIP file."},""" else if (!downloadFailed) "" else """{"kind":"notice","id":"failed","tone":"danger",
             "label":"Couldn’t download the ZIP. Nothing has been deleted. Try again before deleting if you want to keep the documents."},"""
-        val downloadLabel = if (downloadFailed) "Try download again" else "Download documents (ZIP)"
+        val downloadLabel = if (attempts > 1) "Download again" else if (downloadFailed) "Try download again" else "Download documents (ZIP)"
         val sheet = if (!confirming) "" else ""","sheet":{"title":"Delete Studio assistant?","close":6,"items":[
             {"kind":"notice","id":"warning","tone":"warning","label":"This can’t be undone. The document folders and files for Studio assistant will be deleted. The agent will leave every channel, its triggers will be deleted and its current work will stop. Past messages and references will show “Retired Agent”."},
-            $failure{"kind":"button","id":"download","label":"$downloadLabel","run":11},
+            {"kind":"button","id":"download","label":"$downloadLabel","run":11},$failure
             {"kind":"button","id":"confirm","danger":true,"primary":true,"label":"Delete agent","run":7},
             {"kind":"button","id":"cancel","label":"Cancel","run":6}]}"""
         val screen = JSONObject("""{"title":"Agents","items":[$tabs,$items]$sheet}""")

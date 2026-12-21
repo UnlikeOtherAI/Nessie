@@ -115,6 +115,11 @@ struct NativeAdminPage: View {
           }
         }.disabled(item.disabled == true).nessiePageMargin()
       }
+    case .message:
+      NessieMessageRow(
+        author: label, time: item.meta ?? "", avatar: NessieAvatar(name: label, icon: .bot, shape: .tile),
+        text: item.value ?? "",
+        menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
     case .code:
       AdminCopyField(item: item).nessiePageMargin()
     case .button, .submit:

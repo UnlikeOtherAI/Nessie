@@ -91,7 +91,8 @@
     "deleteWarning": "Questa azione è irreversibile. Le cartelle dei documenti e i file di {{name}} verranno eliminati. L’agente verrà rimosso da tutti i canali, i suoi attivatori verranno eliminati e il lavoro in corso si interromperà. I messaggi e i riferimenti precedenti mostreranno “Agente ritirato”.",
     "downloadZip": "Scarica ZIP",
     "preparingZip": "Preparazione dello ZIP…",
-    "zipStarted": "Download dello ZIP avviato.",
+    "zipStarted": "Prima di eliminare l’agente, verifica di poter aprire il file ZIP salvato.",
+    "downloadAgain": "Scarica di nuovo",
     "downloadFailed": "Impossibile scaricare lo ZIP. L’agente e i suoi documenti non sono stati eliminati.",
     "downloadLimit": "Lo ZIP supporta fino a 500 elementi e 60 MiB di contenuti dei file. Prima di eliminare, scarica i documenti in gruppi più piccoli da Documenti."
   },

@@ -9,6 +9,8 @@ import { AdminContent } from '../../components/features/native-admin/AdminConten
 import type { AdminItem, AdminPublisher } from '../../lib/native-admin-presentation'
 
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
+const AgentHistory = lazy(() => import('../../components/features/native-admin/AgentHistory'))
+const AgentExchange = lazy(() => import('../../components/features/native-admin/AgentExchange'))
 const SiteAgents = lazy(() => import('../../components/features/native-admin/SiteAgents'))
 const SiteAgentEditor = lazy(() => import('../../components/features/native-admin/SiteAgentEditor'))
 const BillingCycles = lazy(() => import('../../components/features/native-admin/BillingCycles'))
@@ -18,6 +20,7 @@ const StatusDetail = lazy(() => import('../../components/features/native-admin/S
 const Program = lazy(() => import('../../components/features/native-admin/Program'))
 const AuditEntry = lazy(() => import('../../components/features/native-admin/AuditEntry'))
 const AgentStore = lazy(() => import('../../components/features/native-admin/AgentStore'))
+const StoreListing = lazy(() => import('../../components/features/native-admin/StoreListing'))
 const StoreSubmission = lazy(() => import('../../components/features/native-admin/StoreSubmission'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
@@ -39,9 +42,11 @@ function SuperUsers({ publish }: AdminPublisher) {
 }
 
 const pages = {
-  agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
+  agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
+  siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
-  agentStore: AgentStore, storeSubmission: StoreSubmission, statuses: Statuses, status: StatusDetail,
+  agentStore: AgentStore, storeListing: StoreListing, storeSubmission: StoreSubmission,
+  statuses: Statuses, status: StatusDetail,
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }

@@ -16,7 +16,9 @@ const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS
 // desktop navigation fixtures or their generated workspace dependencies.
 const { createProjectShortcutFixtures, ids } = projectShortcuts
   ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : {}
-const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
+const fixtures = process.env.ADMIN_NATIVE_FIXTURE === '1'
+  ? (await import('../../../admin/e2e/navigation/native-admin-fixtures.mjs')).createNativeAdminFixtures()
+  : dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
   : clients ? createNativeClientsFixture() : projectIcons ? await (await import('../../../admin/e2e/appearance/project-icons-fixture.mjs')).createProjectIconsFixture()
   : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
   identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })

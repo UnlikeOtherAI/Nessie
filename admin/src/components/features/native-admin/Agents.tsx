@@ -69,8 +69,9 @@ function useAgentRemoval() {
       label: t(overLimit ? 'list.downloadLimit' : 'list.downloadDocumentsFailed') })
     items.push({ kind: 'button', id: 'download', disabled: disabled || overLimit, run: () => void submit(true),
       label: download.isPending ? t('list.preparingZip')
+        : download.isSuccess ? t('list.downloadAgain')
         : t(download.isError && !overLimit ? 'list.retryDocumentsZip' : 'list.downloadDocumentsZip') })
-    if (download.isSuccess) items.push({ kind: 'notice', id: 'started', label: t('list.zipStarted'), tone: 'success' })
+    if (download.isSuccess) items.push({ kind: 'notice', id: 'started', label: t('list.zipStarted') })
     if (remove.isError) items.push({ kind: 'notice', id: 'delete-error', tone: 'danger',
       label: formErrorMessage(remove.error, t('list.deleteFailed')) })
     items.push(
