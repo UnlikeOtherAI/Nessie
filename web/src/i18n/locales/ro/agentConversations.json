@@ -177,7 +177,7 @@
     "title": "Schimbați direcția cât timp lucrează",
     "steps": [
       "Scrieți în conversație cât timp agentul încă lucrează. Caseta de mesaje spune că <strong>el citește asta la următorul pas</strong>.",
-      "Trimiteți. Agentul preia mesajul dvs. înainte de următorul pas și se ajustează, fără să înceapă de la capăt.",
+      "Trimiteți. Agentul preia mesajul dvs. înainte de următorul pas și se ajustează, fără să înceapă de la capăt. Răspunsul rămâne pe loc, iar mesajele noi apar sub el. Dacă răspundeți într-un fir la un mesaj mai vechi, agentul ține cont și de acel mesaj.",
       "Ca să-i spuneți ceva doar agentului, scrieți în procesul lui de gândire. Mesajul este <strong>păstrat în procesul său de gândire</strong>, nu publicat în conversație, iar dvs. puteți vedea unde l-a citit agentul."
     ],
     "notes": [

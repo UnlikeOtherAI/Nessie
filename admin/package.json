@@ -168,7 +168,7 @@
     "test:e2e:landing-entry": "node e2e/landing-entry/run.mjs",
     "test:linear-managed": "node scripts/run-tests.mjs unit test/linear-board-draft.test.ts test/managed-board-moves.test.ts test/create-menu-ticket.test.ts",
     "test:e2e:linear-managed": "node e2e/linear-managed/run.mjs",
-    "test:thought-steering": "node scripts/run-tests.mjs unit test/thought-timeline.test.ts test/thinking-message-entry.test.ts test/thought-process-reopen.test.ts",
+    "test:thought-steering": "node scripts/run-tests.mjs unit test/thinking-helpers.test.ts test/feed-streams.test.ts test/thought-timeline.test.ts test/thinking-message-entry.test.ts test/thought-process-reopen.test.ts",
     "test:e2e:tool-feedback": "node e2e/tool-feedback/capture.mjs && node e2e/tool-feedback/routed.mjs",
     "test:kelpie": "node --test --import tsx test/kelpie-composer.test.ts",
     "test:e2e:kelpie": "node e2e/kelpie/run.mjs",

@@ -8,6 +8,7 @@ import { TicketWriters } from '../../src/components/features/dev/work/TicketWrit
 import { initializeLocalization } from '../../src/i18n/i18n'
 import { DevSidebarNav } from '../../src/layouts/admin-shell/DevSidebarNav'
 import { PhoneNavigationProvider } from '../../src/layouts/admin-shell/PhoneNavigationProvider'
+import { bindDevSnapshots } from '../../src/lib/dev-snapshots'
 import { activateTeamContent, readTeamContentContext } from '../../src/lib/team-content-context'
 import { LocalBackProvider } from '../../src/navigation/LocalBackContext'
 import { OverlayLayerProvider } from '../../src/navigation/overlay-layer'
@@ -80,6 +81,9 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const { pathname, search } = new URL(raw, window.location.origin)
   if (new URL(raw, window.location.origin).origin === window.location.origin
     && (pathname.startsWith('/__nessie_locales/') || pathname.startsWith('/admin-assets/'))) return staticFetch(input, init)
+  if (params.has('restore') && pathname.startsWith('/api/v1/executors/') && sessionStorage.getItem('hold-dev')) {
+    await new Promise<void>(resolve => window.addEventListener('resume-dev', () => resolve(), { once: true }))
+  }
   const result = await answer(pathname + search, init)
   return result instanceof Response ? result : new Response(JSON.stringify(result), {
     headers: { 'content-type': 'application/json' }, status: 200,
@@ -123,6 +127,11 @@ const Fixture = () => {
 const entry = new URL(params.get('path') ?? '/dev', window.location.origin)
 const client = createApiClient({ baseUrl: '', token: 'dev-work-fixture' })
 const queries = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+if (params.has('restore')) {
+  const cache = bindDevSnapshots(queries, readTeamContentContext())
+  cache.activate('fixture')
+  window.addEventListener('pagehide', cache.flush)
+}
 const root = document.querySelector('#root')
 if (!(root instanceof HTMLElement)) throw new Error('Dev work fixture root is missing.')
 document.documentElement.dataset.theme = params.get('theme') ?? 'nessie'

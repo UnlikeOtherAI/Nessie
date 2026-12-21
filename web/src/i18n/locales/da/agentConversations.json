@@ -177,7 +177,7 @@
     "title": "Skift kurs, mens den arbejder",
     "steps": [
       "Skriv i samtalen, mens agenten stadig arbejder. Beskedfeltet siger <strong>den læser dette ved sit næste trin</strong>.",
-      "Send den. Agenten tager din besked, før sit næste trin, og justerer sig uden at starte forfra.",
+      "Send den. Agenten tager din besked, før sit næste trin, og justerer sig uden at starte forfra. Svaret bliver stående, og dine nye beskeder vises nedenunder. Svarer du på en ældre besked i en tråd, tager agenten også højde for den.",
       "Vil du sige noget til agenten alene, skriv i stedet i dens tankeproces. Beskeden <strong>gemmes i dens tankeproces</strong> i stedet for at blive sendt til samtalen, og du kan se, hvor agenten læste den."
     ],
     "notes": [

@@ -143,3 +143,12 @@ enum ChatTranscriptScrollMath {
     return min(max(savedOffsetY, minY), maxY)
   }
 }
+
+// Display order is independent of the send time used by history and read receipts.
+extension ChatValue {
+  var replyStartedAt: String {
+    self["role"].text == "assistant" ? self["metadata"]["replyStartedAt"].text : ""
+  }
+
+  var transcriptTime: String { replyStartedAt.isEmpty ? self["createdAt"].text : replyStartedAt }
+}

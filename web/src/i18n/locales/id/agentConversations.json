@@ -177,7 +177,7 @@
     "title": "Ubah arah selagi bekerja",
     "steps": [
       "Ketik dalam percakapan selagi agen masih bekerja. Kotak pesan akan menyebutkan <strong>agen membacanya pada langkah berikutnya</strong>.",
-      "Kirim. Agen menangkap pesan Anda sebelum langkah berikutnya dan menyesuaikan diri, tanpa mengulang dari awal.",
+      "Kirim. Agen menangkap pesan Anda sebelum langkah berikutnya dan menyesuaikan diri, tanpa mengulang dari awal. Jawaban tetap di tempatnya dan pesan baru Anda muncul di bawahnya. Jika Anda membalas pesan lama dalam utas, agen juga mempertimbangkan pesan tersebut.",
       "Untuk mengatakan sesuatu hanya kepada agen, tulislah di proses berpikirnya. Pesan itu <strong>disimpan dalam proses berpikirnya</strong> dan tidak diposting ke percakapan, dan Anda dapat melihat di mana agen membacanya."
     ],
     "notes": [

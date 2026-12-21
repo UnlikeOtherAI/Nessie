@@ -61,7 +61,8 @@ export const CASES: Record<string, FixtureCase> = {
   // A one-on-one room: Maxis works in the main chat for the one person in it.
   dm: {
     channel: room(id('4'), DM_THREAD, 'Maxis', 'dm'),
-    pending: [live(RUN_MAIN, null)],
+    pending: [{ ...live(RUN_MAIN, null), content: 'I found 41 receipts. I’m checking two possible duplicates.',
+      replyStartedAt: '2026-10-12T08:54:00.000Z' }],
     threadId: DM_THREAD,
     users: [user(ME, 'Ondřej Rafaj', [id('4')])],
   },

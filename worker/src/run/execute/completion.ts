@@ -224,6 +224,8 @@ export const completeRunExecution = async (
         const earlier = context.oneOnOnePlan?.earlier
         const extraMetadata = {
           ...(input.messageMetadata ?? {}),
+          ...(!delegatedOwnerId && context.replyStartedAt
+            ? { replyStartedAt: context.replyStartedAt, postedByRunId: context.run.id } : {}),
           ...(!delegatedOwnerId && input.notificationSummary ? { notificationSummary: input.notificationSummary } : {}),
           ...(doorway ? { mailSurfaceDoorway: doorway.pointer } : {}),
           ...(activeTodo ? { todoRef: { todoId: activeTodo.id } } : {}),

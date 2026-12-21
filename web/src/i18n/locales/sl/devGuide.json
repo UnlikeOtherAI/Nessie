@@ -162,7 +162,7 @@
       "<strong>Naprave</strong>: preberite <strong>Zmogljivost</strong> za naprave ekipe, svoje računalnike in računalnike, deljene z vami, ter si oglejte povezave T3 Code.",
       "Naprava: pod <strong>Razpoložljivost</strong> nastavite, kaj naprava je, ure za programerske seje in gradnje, <strong>Seje hkrati</strong> in <strong>Posodi ekipi</strong>, ali pritisnite <strong>Začasno ustavi vse delo</strong> ali <strong>Nadaljuj delo</strong>. Vsaka izbira se shrani, ko jo naredite. Ure uporabljajo časovni pas, prikazan pod dnevi."
     ],
-    "pages": "Zavihka <strong>Nadzor</strong> in <strong>Seje</strong> naprave, <strong>Obremenitev v živo</strong> pod <strong>Naprave</strong>, <strong>Neuspešni CI</strong> in seja, ki jo Nessie Computer izvaja sam, se v aplikaciji odprejo kot enake strani, kot jih prikazuje brskalnik. Nazaj vas vrne tja, kjer ste bili. Telefon, držan vodoravno, prikaže ves Dev kot strani. Naloge, naprave in to, kdo jih sme spreminjati, so enaki kot v brskalniku.",
+    "pages": "V spletu ter v sistemih iOS in Android Dev med vnovičnim povezovanjem prikaže seje in sporočila, shranjena v tej napravi. Ko Nessie potrdi vaš dostop, lahko spet pošiljate sporočila.",
     "android": "V Androidu odprite Več in izberite Dev, da pregledate zahtevke, preberete dnevnike sej ali spremenite razpoložljivost računalnika. V meniju Dev odprite opravilo ali programsko sejo. Najprej so prikazana opravila, ki čakajo na vaš odgovor."
   },
   "words": {

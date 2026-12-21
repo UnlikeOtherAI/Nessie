@@ -177,7 +177,7 @@
     "title": "Promijenite pravac dok radi",
     "steps": [
       "Pišite u razgovoru dok agent još radi. Polje za poruku kaže <strong>čita ovo na sljedećem koraku</strong>.",
-      "Pošaljite. Agent preuzima vašu poruku prije sljedećeg koraka i prilagođava se, bez ponovnog početka.",
+      "Pošaljite. Agent preuzima vašu poruku prije sljedećeg koraka i prilagođava se, bez ponovnog početka. Odgovor ostaje na mjestu, a nove poruke se pojavljuju ispod njega. Ako u niti odgovorite na stariju poruku, agent uzima u obzir i tu poruku.",
       "Da nešto kažete samo agentu, pišite umjesto u toku njegovog razmišljanja. Ta poruka se <strong>čuva u toku razmišljanja</strong> umjesto da se objavi u razgovoru, a vidite i gdje ju je agent pročitao."
     ],
     "notes": [

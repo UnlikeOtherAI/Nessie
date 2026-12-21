@@ -4,7 +4,7 @@ import { kelpieBrowserFromMessage } from '@nessie/runtime/kelpie'
 import { investigationNote } from './investigation-note.js'
 import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContextSchema } from '@nessie/schemas'
 import { ticketReferenceNote } from '../ticket-reference.js'
-import type { Prisma, PrismaClient } from '@prisma/client'
+import type { PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
 import { partitionByDisclosure, WITHHELD_MESSAGE_PLACEHOLDER,
   type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
@@ -15,13 +15,17 @@ import { describeAttachments, loadInlineImages, loadMessageAttachments } from '.
 import { loadMessageCards } from '../message-cards.js'
 import { loadClientsRecordCardNotes, recordCardApprovalId } from '../pa-tools/clients-record-card.js'
 import { unrestrictedMessagesOnly } from '../pa-tools/message-search-basis.js'
-import { conversationWindowSize } from './conversation-window.js'
+import {
+  CONVERSATION_TURN_SELECT, readConversationWindows, roomConversationWhere,
+  type ConversationScope, type ConversationTurnRow,
+} from './conversation-rows.js'
+export { CONVERSATION_TURN_SELECT, roomConversationWhere, type ConversationScope,
+  type ConversationTurnRow } from './conversation-rows.js'
 import { watermarkAfter, type ConversationWatermark } from './conversation-watermark.js'
 import { conversationTurnLineage } from './private-conversation-lineage.js'
 import type { InvestigationCitation, StoredConversationMessage } from './conversation-types.js'
 import { coverProviderInputComponent } from './provenanced-provider-input.js'
 import { redactMessageContent } from '../message-redaction.js'
-import { ticketWorkConversationWhere } from './ticket-work-setup.js'
 import { withMessageNotes } from './message-notes.js'
 import { threadLabelOf, withThreadLabel } from './thread-token.js'
 import { channelWebhookNote } from './channel-webhook-note.js'
@@ -80,18 +84,6 @@ export const toPersonTurn = (
 }, adapter, message.contextSourceReceipts)
 
 /** Where a run's conversation is: its container thread, narrowed for a `ticket.work` run. */
-export type ConversationScope = {
-  threadId: string
-  /** An automatic email reply reads only its provider arrival, never old chat or arriving private turns. */
-  withholdConversation?: boolean
-  /**
-   * A `ticket.work` run's agent: the conversation is then only that agent's
-   * own replies and the steer messages people who can edit the board wrote in
-   * the work thread (`ticketWorkConversationWhere`).
-   */
-  ticketWorkAgentId?: string
-}
-
 /**
  * How every read of a run's conversation is admitted: the window it opens
  * with and each message that arrives while it works (`conversation-arrivals.ts`)
@@ -319,96 +311,6 @@ export const readSettledCard = async (
     reader.consumedSources.add({ scopeType: 'channel', scopeId: channel.id })
   }
   return admitted.content
-}
-
-/** What a run reads of each message in its conversation. */
-export const CONVERSATION_TURN_SELECT = {
-  id: true,
-  content: true,
-  createdAt: true,
-  role: true,
-  rootMessageId: true,
-  threadId: true,
-  agentId: true,
-  metadata: true,
-  onBehalfOfUserId: true,
-  userId: true,
-  // Live agent name — resolved via the FK join at run time, so an agent
-  // rename is always reflected and no stale name is ever baked into the
-  // prompt path.
-  agent: { select: { name: true } },
-  basisScopes: { select: { scopeType: true, scopeId: true } },
-  disclosureSources: { select: { sourceAuthorUserId: true, sourceChannelId: true } },
-  thread: {
-    select: {
-      channel: { select: { id: true, systemChannelType: true, type: true, visibility: true } },
-    },
-  },
-} satisfies Prisma.MessageSelect
-
-export type ConversationTurnRow = Prisma.MessageGetPayload<{ select: typeof CONVERSATION_TURN_SELECT }>
-
-/**
- * Every message a run reads of its conversation: the container thread, every
- * reply thread in it included, less `system` rows — a PA scheduled kickoff
- * prompt and the like, which never leak into a transcript; the run receives
- * its own prompt directly. A `ticket.work` run is narrowed to its own work.
- */
-export const roomConversationWhere = (scope: ConversationScope) => ({
-  threadId: scope.threadId,
-  deletedAt: null,
-  AND: [
-    {
-      OR: [
-        { role: { not: 'system' as const } },
-        { role: 'system' as const, metadata: { path: ['kind'], equals: 'coding_session_steered' } },
-      ],
-    },
-    ...(scope.ticketWorkAgentId ? [ticketWorkConversationWhere(scope.ticketWorkAgentId)] : []),
-  ],
-  ...(scope.withholdConversation ? { id: { in: [] as string[] } } : {}),
-})
-
-/**
- * The turns a run reads, before disclosure: two windows, one transcript.
- *
- * The *room window* is the run's conversation (`roomConversationWhere`).
- * A run answering in a reply thread also reads that *exchange window*: the
- * root, its replies, and a main-chat message that answered one of its cards (a
- * typed reply to a waiting card stays where the person wrote it, and the run
- * that card resumes must still read it). The room window alone would drop the
- * exchange in any busy room; the exchange alone is blind to the room. A
- * `ticket.work` run narrows both alike.
- *
- * Each window is sized from its own count (`conversation-window.ts`), so each
- * keeps its first message between advances. The union is deduplicated by id
- * and ordered by time; a tie keeps the order the reads returned.
- */
-const readConversationWindows = async (
-  prisma: PrismaClient,
-  input: ConversationScope & { exchangeRootMessageId?: string | undefined },
-): Promise<ConversationTurnRow[]> => {
-  const room = roomConversationWhere(input)
-  const readWindow = async (where: Prisma.MessageWhereInput) => {
-    const total = await prisma.message.count({ where })
-    const newestFirst = await prisma.message.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      select: CONVERSATION_TURN_SELECT,
-      take: conversationWindowSize(total),
-    })
-    return newestFirst.reverse()
-  }
-  const root = input.exchangeRootMessageId
-  const exchange = root ? [{ id: root }, { rootMessageId: root }] : null
-  const [roomTurns, exchangeTurns] = await Promise.all([
-    readWindow(room),
-    exchange
-      ? readWindow({ ...room, OR: [...exchange, { agentCardResponses: { some: { message: { OR: exchange } } } }] })
-      : Promise.resolve([]),
-  ])
-  const byId = new Map([...roomTurns, ...exchangeTurns].map((turn) => [turn.id, turn] as const))
-  return [...byId.values()].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
 }
 
 /**

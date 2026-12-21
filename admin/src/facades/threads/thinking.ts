@@ -31,6 +31,7 @@ export type ThinkingEntry = {
 // thought process, anchored where the reply will land (`rootMessageId` null =
 // top level in the channel).
 export type PendingStreamMessage = {
+  replyStartedAt?: string
   cardPreviews?: StreamCardPreviewEvent[]
   agentId: string
   content: string
@@ -278,6 +279,19 @@ export const toThinkingLines = (
   return maxLines > 0 ? lines.slice(-maxLines) : lines
 }
 
+// A newer start in the same exchange supersedes a missed terminator.
+// Separate reply roots, requesters and autonomous work remain independent.
+const sameExchange = (a: PendingStreamMessage, b: PendingStreamMessage) =>
+  Boolean(a.steeringRequesterUserId) && a.steeringRequesterUserId === b.steeringRequesterUserId &&
+  a.agentId === b.agentId && a.rootMessageId === b.rootMessageId
+
+export const startPendingRun = (current: PendingStreamMessage[], next: PendingStreamMessage) => {
+  if (current.some((run) => run.runId === next.runId)) {
+    return current.map((run) => run.runId === next.runId ? { ...run, cardPreviews: undefined } : run)
+  }
+  return [...current.filter((run) => !sameExchange(run, next)), next]
+}
+
 /**
  * Reconcile local pending runs with the REST bootstrap, which is the authority
  * on what is still running:
@@ -340,7 +354,12 @@ export const reconcileThreadThinking = (
     })
   }
 
-  return reconciled
+  // The snapshot is oldest first. A start received while it was loading wins.
+  const byId = new Map(reconciled.map((run) => [run.runId, run]))
+  const ordered = liveRuns.flatMap((run) => byId.get(run.runId) ?? [])
+  const protectedRuns = reconciled.filter((run) => protectedRunIds.has(run.runId))
+  const active = [...ordered, ...protectedRuns].reduce(startPendingRun, [] as PendingStreamMessage[])
+  return reconciled.filter((run) => active.some((entry) => entry.runId === run.runId))
 }
 
 // Runs whose reply will land in one reply thread (the thread panel's surface).

@@ -1,3 +1,4 @@
+import { devSnapshot } from '../../../lib/dev-snapshots'
 import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -13,7 +14,7 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { isDesktopApp } from '../../../lib/desktop'
 import { openExternalUrl } from '../../../lib/open-external-url'
-import { addWorkPage, deferredWork, expandWork, prependPage, refreshTimeline, rowKey, type WorkPages } from './t3-local-history'
+import { addWorkPage, deferredWork, expandWork, prependPage, receivedT3Messages, refreshTimeline, rowKey } from './t3-local-history'
 import type { T3RespondPayload } from './T3RuntimeRequestCard'
 import {
   T3SessionSurface,
@@ -110,7 +111,14 @@ const InterruptResultSchema = z.object({ interrupted: z.boolean() })
 const RespondResultSchema = z.object({ responded: z.boolean() })
 const RpcResultSchema = z.object({ result: z.unknown() })
 
-type LocalDetail = z.infer<typeof LocalT3DetailSchema>
+// Expanded work and full item bodies belong to the same environment and thread as the timeline.
+const LoadedSession = LocalT3DetailSchema.extend({
+  workPages: z.record(z.string(), z.object({
+    initial: z.string(), next: z.string().nullable(), rows: z.array(ProjectedItemSchema),
+  })).optional(),
+  hydratedItems: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+})
+type LocalDetail = z.infer<typeof LoadedSession>
 
 const T3LocalSessionViewInner = ({
   executorId,
@@ -130,20 +138,28 @@ const T3LocalSessionViewInner = ({
   const [chosenProvider, setChosenProvider] = useState<{ provider: string; model?: string } | null>(null)
   const [localSteers, setLocalSteers] = useState<T3LocalMessageItem[]>([])
   const [sendError, setSendError] = useState<string | null>(null)
-  const [workPages, setWorkPages] = useState<WorkPages>({})
   const [loadingEarlier, setLoadingEarlier] = useState(false)
   const [historyError, setHistoryError] = useState<string | null>(null)
-  const [hydratedItems, setHydratedItems] = useState<Record<string, Record<string, unknown>>>({})
   const pendingActionRef = useRef<{ text: string; id: string } | null>(null)
 
   const basePath = `/api/v1/executors/${encodeURIComponent(executorId)}/t3-sessions/${encodeURIComponent(sessionId)}`
   const queryKey = executorKeys.localT3SessionDetail(context.generation, executorId, sessionId)
   const query = useQuery({
     queryKey,
-    gcTime: 0,
+    ...devSnapshot(queryKey, LoadedSession, value => ({
+      ...value, canSend: false, runtimeRequests: [],
+      session: value.session && { ...value.session, canOrganize: false },
+    })),
     queryFn: async (): Promise<LocalDetail> => {
       const current = await api.get(basePath, LocalT3DetailSchema)
-      return refreshTimeline(client.getQueryData<LocalDetail>(queryKey), current)
+      const previous = client.getQueryData<LocalDetail>(queryKey)
+      const refreshed = refreshTimeline<LocalDetail>(previous, current)
+      if (!previous?.environmentId || previous.environmentId !== refreshed.environmentId) return refreshed
+      const keys = new Set(refreshed.items.map(rowKey))
+      const workPages = Object.fromEntries(Object.entries(previous.workPages ?? {}).filter(([key]) => keys.has(key)))
+      for (const page of Object.values(workPages)) for (const row of page.rows) keys.add(rowKey(row))
+      const hydratedItems = Object.fromEntries(Object.entries(previous.hydratedItems ?? {}).filter(([key]) => keys.has(key)))
+      return { ...refreshed, workPages, hydratedItems }
     },
     refetchInterval: q => {
       const runs = q.state.data?.runs ?? []
@@ -153,7 +169,8 @@ const T3LocalSessionViewInner = ({
     refetchIntervalInBackground: false,
   })
 
-  const data = query.isError ? undefined : query.data
+  const data = query.data
+  const live = query.isSuccess && query.isFetchedAfterMount && !query.isPaused
   const activeRunId = useMemo(() => {
     const runs = data?.runs ?? []
     for (let i = runs.length - 1; i >= 0; i--) {
@@ -232,7 +249,9 @@ const T3LocalSessionViewInner = ({
       }
       const page = await api.get(`${basePath}/history?${qs.toString()}`, HistoryPageSchema)
       if (original) {
-        setWorkPages(prev => addWorkPage(prev, original, cursor, page))
+        client.setQueryData<LocalDetail>(queryKey, current =>
+          current && current.environmentId === data?.environmentId
+            ? { ...current, workPages: addWorkPage(current.workPages ?? {}, original, cursor, page) } : current)
       } else {
         client.setQueryData<LocalDetail>(queryKey, current => current?.environmentId === data?.environmentId
           && current ? prependPage(current, cursor, page) : current)
@@ -248,7 +267,10 @@ const T3LocalSessionViewInner = ({
     const qs = new URLSearchParams({ itemId })
     const { item } = await api.get(`${basePath}/items?${qs.toString()}`, ItemResponseSchema)
     if (!item || item.id !== itemId) throw new Error(dev('detail.historyFailed'))
-    setHydratedItems(prev => ({ ...prev, [`${sourceThreadId}:${itemId}`]: item }))
+    client.setQueryData<LocalDetail>(queryKey, current =>
+      current && current.environmentId === data?.environmentId ? {
+        ...current, hydratedItems: { ...current.hydratedItems, [sourceThreadId + ':' + itemId]: item },
+      } : current)
   }
 
   const inspect = async (kind: 'diff' | 'workspace') => {
@@ -263,7 +285,7 @@ const T3LocalSessionViewInner = ({
   const section = session && resolveSection(session, Date.now())
   const statusLabel = section === 'archived' ? dev('t3Organize.archived') : section === 'settled'
     ? dev('t3Organize.settled') : section === 'snoozed' ? dev('t3Session.shelves.snoozed') : undefined
-  const canControl = data?.bridgeReady && data.canSend
+  const canControl = live && data?.bridgeReady && data.canSend
   const activeProvider = chosenProvider?.provider
     ?? data?.thread?.modelSelection?.instanceId
     ?? data?.thread?.providerInstanceId
@@ -275,14 +297,14 @@ const T3LocalSessionViewInner = ({
     : (data?.thread?.modelSelection?.model ?? session?.model ?? null)
   const openExternalHref = data?.environmentId ? localThreadUrl(data.environmentId, sessionId) : null
 
-  const mergedItems = useMemo(() => expandWork(data?.items ?? [], workPages), [data?.items, workPages])
+  const mergedItems = useMemo(() => expandWork(data?.items ?? [], data?.workPages ?? {}), [data?.items, data?.workPages])
   const serverMessages: T3LocalMessageItem[] = (data?.messages ?? []).map(item => ({
     id: item.id,
     kind: item.kind === 'user' || item.kind === 'assistant' || item.kind === 'tool' ? item.kind : 'status',
     text: item.text,
     at: item.at,
   }))
-  const received = new Set(mergedItems.map(row => row.item.messageId))
+  const received = receivedT3Messages(mergedItems, serverMessages)
   const pendingSteers = localSteers.filter(item => !received.has(item.id)
     && (data?.bridgeReady || !serverMessages.some(message => message.kind === 'user' && message.text === item.text)))
 
@@ -298,7 +320,7 @@ const T3LocalSessionViewInner = ({
       title={data?.thread?.title || session?.title || dev('t3Session.defaultTitle')}
       projectTitle={session?.projectTitle}
       statusLabel={statusLabel}
-      organizeAction={session?.canOrganize && data ? {
+      organizeAction={live && session?.canOrganize && data ? {
         id: 'organize', kind: 'custom', collapse: 'never', priority: 80, trailing: true,
         label: dev('t3Organize.menu', { title: session.title }),
         render: measuring => measuring ? <span className="inline-block size-11" aria-hidden /> :
@@ -314,7 +336,7 @@ const T3LocalSessionViewInner = ({
       messages={serverMessages}
       pendingSteers={pendingSteers}
       items={mergedItems}
-      hydratedItems={hydratedItems}
+      hydratedItems={data?.hydratedItems ?? {}}
       runtimeRequests={data?.runtimeRequests ?? []}
       hasMoreHistory={hasMoreHistory}
       loadingEarlier={loadingEarlier}
@@ -329,13 +351,13 @@ const T3LocalSessionViewInner = ({
       onInterrupt={canControl ? () => interrupt.mutate() : undefined}
       bridgeReady={Boolean(data?.bridgeReady)}
       bridgeError={query.isError ? dev('detail.historyFailed') : data?.bridgeError ?? null}
-      onInspect={data?.bridgeReady ? inspect : undefined}
+      onInspect={live && data?.bridgeReady ? inspect : undefined}
       providers={data?.providers ?? []}
       selectedProvider={activeProvider}
       selectedModel={activeModel}
       onSelectProvider={(provider, model) => setChosenProvider({ provider, model })}
       launchingAgentName={data?.launchingAgent?.name ?? null}
-      canSend={Boolean(data?.canSend)}
+      canSend={live && Boolean(data?.canSend)}
       sendError={sendError}
       draft={draft}
       onDraftChange={value => {
@@ -348,7 +370,7 @@ const T3LocalSessionViewInner = ({
       onOpenComputer={() => void openRoute(`/dev/computers/${encodeURIComponent(executorId)}`)}
       onSend={() => {
         const text = draft.trim()
-        if (!text || !data?.canSend) return
+        if (!live || !text || !data?.canSend) return
         if (!pendingActionRef.current || pendingActionRef.current.text !== text) {
           const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
             ? crypto.randomUUID()

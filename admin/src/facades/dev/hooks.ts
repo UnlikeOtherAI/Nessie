@@ -1,3 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { displayBuildReport } from './builds'
+import { devSnapshot } from '../../lib/dev-snapshots'
 import {
   BUILD_EVIDENCE_HEADER,
   DevEnvironmentSchema,
@@ -10,6 +13,8 @@ import {
   DevSessionLogSchema,
   DevWorkDetailSchema,
   DevWorkListSchema,
+  type DevSessionLog,
+  type DevWorkSession,
   type DevEnvironmentCreate,
   type DevEnvironmentUpdate,
   type DevMachineSettingsUpdate,
@@ -25,11 +30,19 @@ const LIVE_RECHECK_MS = 10_000
 const LOG_RECHECK_MS = 4_000
 const useContextKey = () => String(useTeamContentContext().generation)
 
+const displaySession = (row: DevWorkSession) => ({
+  ...row, organize: row.organize && { ...row.organize, canOrganize: false },
+})
+
 export const useDevWork = (view: 'open' | 'done' = 'open') => {
   const context = useContextKey()
   return useApiQuery({
     queryFn: (api) => api.get(`/api/v1/executors/dev/work?view=${view}`, DevWorkListSchema),
     queryKey: devKeys.work(context, view),
+    ...devSnapshot(devKeys.work(context, view), DevWorkListSchema, list => ({
+      ...list, other: list.other.map(displaySession),
+      items: list.items.map(item => ({ ...item, sessions: item.sessions.map(displaySession) })),
+    })),
     refetchInterval: view === 'open' ? LIVE_RECHECK_MS : false,
     refetchIntervalInBackground: false,
   })
@@ -42,17 +55,38 @@ export const useDevTicket = (taskId: string) => {
     queryFn: (api) => api.get(`/api/v1/executors/dev/work/${taskId}`, DevWorkDetailSchema,
       { [BUILD_EVIDENCE_HEADER]: '1' }),
     queryKey: devKeys.ticket(context, taskId),
+    ...devSnapshot(devKeys.ticket(context, taskId), DevWorkDetailSchema, ticket => ({
+      ...ticket, sessions: ticket.sessions.map(displaySession),
+      builds: ticket.builds && displayBuildReport(ticket.builds),
+    })),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,
   })
 }
 
+// The wire limits each page to 200 entries. A restored log owns the pages the reader already opened.
+const LoadedLog = DevSessionLogSchema.extend({ entries: DevSessionLogSchema.shape.entries.element.array() })
+const mergeLog = (previous: DevSessionLog | undefined, next: DevSessionLog): DevSessionLog => {
+  const first = next.entries[0]
+  if (!previous || !first || !next.olderCursor || previous.session.id !== next.session.id) return next
+  const overlap = previous.entries.findIndex(entry => entry.id === first.id)
+  if (overlap < 0) return next
+  return { ...next, olderCursor: previous.olderCursor, entries: [...previous.entries.slice(0, overlap), ...next.entries] }
+}
+
 export const useDevSessionLog = (sessionId: string) => {
-  const context = useContextKey()
+  const client = useQueryClient()
+  const key = devKeys.sessionLog(useContextKey(), sessionId)
   return useApiQuery({
     enabled: Boolean(sessionId),
-    queryFn: (api) => api.get(`/api/v1/executors/dev/sessions/${encodeURIComponent(sessionId)}/log`, DevSessionLogSchema),
-    queryKey: devKeys.sessionLog(context, sessionId),
+    queryFn: async (api) => {
+      const latest = await api.get(`/api/v1/executors/dev/sessions/${encodeURIComponent(sessionId)}/log`, DevSessionLogSchema)
+      return mergeLog(client.getQueryData<DevSessionLog>(key), latest)
+    },
+    queryKey: key,
+    ...devSnapshot(key, LoadedLog, log => ({
+      ...log, session: displaySession(log.session),
+    })),
     refetchInterval: (query) => {
       const state = query.state.data?.session.state
       return state === 'working' || state === 'starting' || state === 'waiting' ? LOG_RECHECK_MS : false
@@ -61,24 +95,33 @@ export const useDevSessionLog = (sessionId: string) => {
   })
 }
 
-export const useDevSessionLogOlder = (sessionId: string) =>
-  useApiMutation({
+export const useDevSessionLogOlder = (sessionId: string) => {
+  const key = devKeys.sessionLog(useContextKey(), sessionId)
+  return useApiMutation({
     mutationFn: (api, before: string) =>
       api.get(`/api/v1/executors/dev/sessions/${encodeURIComponent(sessionId)}/log?before=${encodeURIComponent(before)}`, DevSessionLogSchema),
+    onSuccess: (page, before, { queryClient }) => {
+      queryClient.setQueryData<DevSessionLog>(key, current => {
+        if (!current || current.olderCursor !== before || page.session.id !== current.session.id) return current
+        const entries = new Map([...page.entries, ...current.entries].map(entry => [entry.id, entry]))
+        return { ...current, entries: [...entries.values()], olderCursor: page.olderCursor }
+      })
+    },
   })
+}
 
 export const useT3Computers = (enabled: boolean) => {
   const context = useContextKey()
   const query = useApiQuery({
     queryKey: devKeys.t3Computers(context),
     enabled,
-    gcTime: 0,
+    ...devSnapshot(devKeys.t3Computers(context), T3ComputersSchema),
     retry: false,
     queryFn: (api) => api.get('/api/v1/executors/dev/machines/t3-connect', T3ComputersSchema),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,
   })
-  return enabled && !query.isError && !query.isPlaceholderData ? query.data ?? [] : []
+  return enabled && !query.isPlaceholderData ? query.data ?? [] : []
 }
 
 export const useDevMachines = (enabled = true) => {
@@ -87,6 +130,9 @@ export const useDevMachines = (enabled = true) => {
     enabled,
     queryFn: (api) => api.get('/api/v1/executors/dev/machines', DevMachinesResponseSchema),
     queryKey: devKeys.machines(context),
+    ...devSnapshot(devKeys.machines(context), DevMachinesResponseSchema, data => ({
+      ...data, machines: data.machines.map(row => ({ ...row, viewer: { ...row.viewer, canManage: false } })),
+    })),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,
   })
@@ -133,6 +179,7 @@ export const useDevPlacement = (taskId: string) => {
     enabled: Boolean(taskId),
     queryFn: (api) => api.get(`/api/v1/executors/dev/placement/${taskId}`, DevPlacementViewSchema),
     queryKey: devKeys.placement(context, taskId),
+    ...devSnapshot(devKeys.placement(context, taskId), DevPlacementViewSchema, data => ({ ...data, canEdit: false })),
   })
 }
 
@@ -151,6 +198,7 @@ export const useDevEnvironments = (enabled = true) => {
     enabled,
     queryFn: (api) => api.get('/api/v1/executors/dev/environments', DevEnvironmentsResponseSchema),
     queryKey: devKeys.environments(context),
+    ...devSnapshot(devKeys.environments(context), DevEnvironmentsResponseSchema),
   })
 }
 

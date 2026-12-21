@@ -1,3 +1,4 @@
+import { devSnapshot } from '../../lib/dev-snapshots'
 import { useQueries, useQuery } from '@tanstack/react-query'
 import { useSyncExternalStore } from 'react'
 import { ApiClientError } from '@nessie/client-core'
@@ -29,7 +30,7 @@ const monitorOptions = (api: ReturnType<typeof useApiClient>, executorId: string
     refetchInterval: EXECUTOR_MONITOR_UPLOAD_INTERVAL_MS,
     refetchIntervalInBackground: false,
     staleTime: 0,
-    gcTime: 0,
+    ...devSnapshot(executorKeys.monitor(executorId), ExecutorMonitorViewSchema, row => ({ ...row, stale: true })),
 })
 
 export const useExecutorMonitor = (executorId: string, enabled = true) => {

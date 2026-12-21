@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { addWorkPage, deferredWork, expandWork, prependPage, refreshTimeline } from '../src/components/features/dev/t3-local-history'
+import { addWorkPage, deferredWork, expandWork, prependPage, receivedT3Messages, refreshTimeline } from '../src/components/features/dev/t3-local-history'
 
 const row = (ordinal: number, sourceThreadId = 'local') => ({
   position: ordinal % 2, sourceThreadId, sourceItemId: String(ordinal), item: { ordinal },
@@ -35,4 +35,25 @@ test('work expands in its own range and follows its own cursor after conversatio
   const expanded = expandWork(items, last)
   assert.deepEqual(expanded.map(item => item.item.ordinal), [1, 2, 3, 4, 5, 6])
   assert.equal(deferredWork(expanded[1]!), null)
+})
+
+test('a reconnect keeps visible items until the same environment catches up and never restores control', () => {
+  const last = { environmentId: 'one', snapshotSequence: 8, bridgeReady: true, canSend: true,
+    items: [row(1), row(2)], runtimeRequests: [{ id: 'a' }], hasMoreHistory: false }
+  const waiting = { ...last, bridgeReady: false, bridgeError: 'offline', items: [] }
+  for (const incoming of [waiting, { ...last, snapshotSequence: 7, items: [row(1)] }]) {
+    const restored = refreshTimeline(last, incoming)
+    assert.deepEqual(restored.items, last.items)
+    assert.equal(restored.canSend, false)
+    assert.deepEqual(restored.runtimeRequests, [])
+  }
+  assert.deepEqual(refreshTimeline(last, { ...waiting, environmentId: 'two' }).items, [])
+})
+
+test('a local send disappears on either form of its server echo, without hiding an identical later send', () => {
+  const item = { ...row(1), item: { messageId: 'nessie-1' } }
+  const received = receivedT3Messages([item], [{ id: 'nessie-2' }])
+  assert.equal(received.has('nessie-1'), true)
+  assert.equal(received.has('nessie-2'), true)
+  assert.equal(received.has('nessie-3'), false)
 })

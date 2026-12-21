@@ -177,7 +177,7 @@
     "title": "Endre kurs mens den jobber",
     "steps": [
       "Skriv i samtalen mens agenten fortsatt jobber. Meldingsboksen sier <strong>den leser dette ved neste steg</strong>.",
-      "Send det. Agenten tar med seg meldingen din før neste steg og justerer seg, uten å starte på nytt.",
+      "Send det. Agenten tar med seg meldingen din før neste steg og justerer seg, uten å starte på nytt. Svaret blir stående, og de nye meldingene dine vises under det. Hvis du svarer på en eldre melding i en tråd, tar agenten også hensyn til den.",
       "For å si noe til agenten alene, skriv i tankeprosessen i stedet. Meldingen <strong>lagres i tankeprosessen</strong> i stedet for å legges ut i samtalen, og du kan se hvor agenten leste den."
     ],
     "notes": [

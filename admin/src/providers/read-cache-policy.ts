@@ -1,3 +1,4 @@
+import { DEV_CACHE_KEY } from '../lib/dev-snapshots'
 import { sha256Hex } from '../lib/sha256-hex'
 import { hashKey, type QueryClient, type QueryKey } from '@tanstack/react-query'
 import {
@@ -218,6 +219,9 @@ export const retireSessionReadSnapshot = (
     const key = scopedContentStorageKey(READ_CACHE_KEY, { key: teamContentKey({
       apiOrigin, userId: parsed.data.sub, organizationId: parsed.data.org, teamId: parsed.data.team,
     }) })
-    if (key) storage().removeItem(key)
+    if (key) {
+      storage().removeItem(key)
+      storage().removeItem(key.slice(0, -READ_CACHE_KEY.length) + DEV_CACHE_KEY)
+    }
   } catch { /* Optional storage or malformed deletion hints cannot block session recovery. */ }
 }

@@ -177,7 +177,7 @@
     "title": "Ibdel id-direzzjoni waqt li jaħdem",
     "steps": [
       "Ikteb fil-konversazzjoni waqt li l-aġent għadu jaħdem. Il-kaxxa tal-messaġġ tgħid <strong>hu jaqra dan fil-pass li jmiss tiegħu</strong>.",
-      "Ibgħat. L-aġent jieħu l-messaġġ tiegħek qabel il-pass li jmiss tiegħu u jaġġustja, mingħajr ma jibda mill-ġdid.",
+      "Ibgħat. L-aġent jieħu l-messaġġ tiegħek qabel il-pass li jmiss tiegħu u jaġġustja, mingħajr ma jibda mill-ġdid. It-tweġiba tibqa’ f’postha u l-messaġġi l-ġodda tiegħek jidhru taħtha. Jekk twieġeb għal messaġġ antik f’konversazzjoni sekondarja, l-aġent iqis ukoll dak il-messaġġ.",
       "Biex tgħid xi ħaġa lill-aġent waħdu, ikteb fil-proċess tal-ħsieb tiegħu minflok. Dak il-messaġġ <strong>jinżamm fil-proċess tal-ħsieb tiegħu</strong> minflok ma jiġi ppubblikat fil-konversazzjoni, u tista’ tara fejn l-aġent qara."
     ],
     "notes": [

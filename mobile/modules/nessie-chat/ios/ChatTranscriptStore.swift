@@ -209,10 +209,16 @@ struct ChatLiveRun: Identifiable, Hashable {
   var agent: String
   var root: String
   var text = ""
+  var replyStartedAt = ""
   var thoughts: [ChatThought] = []
   var previews: [ChatCardPreview] = []
   var requester = ""
   var stopping = false
+
+  func supersedes(_ earlier: ChatLiveRun) -> Bool {
+    id != earlier.id && !requester.isEmpty && requester == earlier.requester &&
+      agent == earlier.agent && root == earlier.root
+  }
 }
 
 struct ChatLiveDocument: Identifiable, Hashable {
@@ -289,12 +295,21 @@ final class ChatLiveState: ObservableObject {
       if let index = runs.firstIndex(where: { $0.id == id }) {
         runs[index].previews = []
       } else {
-        runs.append(ChatLiveRun(
+        let next = ChatLiveRun(
           id: id, agent: data["agentId"].text, root: data["rootMessageId"].text,
-          requester: data["steeringRequesterUserId"].text))
+          requester: data["steeringRequesterUserId"].text)
+        for old in runs where next.supersedes(old) {
+          finished.insert(old.id)
+          seenChunks[old.id] = nil
+          startedAt[old.id] = nil
+        }
+        runs = runs.filter { !next.supersedes($0) } + [next]
       }
     case "stream.delta":
-      if let index = runs.firstIndex(where: { $0.id == id }) { runs[index].text += data["content"].text }
+      if let index = runs.firstIndex(where: { $0.id == id }) {
+        if runs[index].replyStartedAt.isEmpty { runs[index].replyStartedAt = data["replyStartedAt"].text }
+        runs[index].text += data["content"].text
+      }
     case "stream.reasoning":
       let text = data["content"].text
       if !text.isEmpty { append(thought(data, kind: "reasoning", text: text), to: id) }
@@ -390,9 +405,11 @@ final class ChatLiveState: ObservableObject {
       }
       if run.thoughts.count > 40 { run.thoughts.removeFirst(run.thoughts.count - 40) }
       run.previews = previews(item["cardPreviews"].items)
+      next.removeAll { run.supersedes($0) }
       next.append(run)
     }
     for run in runs where !present.contains(run.id) && (startedAt[run.id] ?? .distantPast) >= requestedAt {
+      next.removeAll { run.supersedes($0) }
       next.append(run)
     }
     if runs != next { runs = next }

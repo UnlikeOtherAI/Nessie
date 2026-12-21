@@ -177,7 +177,7 @@
     "title": "Change course while it works",
     "steps": [
       "Type in the conversation while the agent is still working. The message box says <strong>it reads this at its next step</strong>.",
-      "Send it. The agent picks your message up before its next step and adjusts, without starting over.",
+      "Send it. The agent picks your message up before its next step and adjusts, without starting over. The reply stays in place and your new messages appear below it. If you reply to an older message in a thread, the agent also takes that message into account.",
       "To say something to the agent alone, write in its thought process instead. That message is <strong>kept in its thought process</strong> rather than posted to the conversation, and you can see where the agent read it."
     ],
     "notes": [

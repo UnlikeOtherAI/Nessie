@@ -75,6 +75,7 @@ const EXACT_DB_TEST_OWNER = {
   'automatic-membership-rate-limit': 'db-orchestration',
   'automatic-membership-stranded-claim': 'db-orchestration',
   'compaction-replay': 'db-orchestration',
+  'company-room-assistant': 'db-orchestration',
   'connected-app-turn': 'db-orchestration',
   'core-instruction-recovery': 'db-orchestration',
   'entity-links': 'db-orchestration',

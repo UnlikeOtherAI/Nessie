@@ -177,7 +177,7 @@
     "title": "Cambia de rumbo mientras trabaja",
     "steps": [
       "Escribe en la conversación mientras el agente sigue trabajando. El cuadro de mensaje dice <strong>lo leerá en su próximo paso</strong>.",
-      "Envíalo. El agente recoge tu mensaje antes de su siguiente paso y se ajusta, sin empezar de nuevo.",
+      "Envíalo. El agente recoge tu mensaje antes de su siguiente paso y se ajusta, sin empezar de nuevo. La respuesta se queda en su sitio y tus nuevos mensajes aparecen debajo. Si respondes en un hilo a un mensaje anterior, el agente también lo tiene en cuenta.",
       "Para decirle algo solo al agente, escríbelo en su proceso de pensamiento. Ese mensaje se <strong>guarda en su proceso de pensamiento</strong> en lugar de publicarse en la conversación, y puedes ver en qué punto lo leyó el agente."
     ],
     "notes": [

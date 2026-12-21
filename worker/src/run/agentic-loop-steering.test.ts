@@ -263,7 +263,7 @@ test('a re-entered batch takes nothing; what arrived joins once its calls are an
       deliveries += 1
       stateAtDelivery.push(stateWith([]))
       return []
-    }, { steeringWaiting: async () => { probes += 1; return true } }),
+    }, { steeringWaiting: async () => { probes += 1; return false } }),
     dispatchesInOrder: () => true,
     executeTool,
     initialMessages,
@@ -272,7 +272,7 @@ test('a re-entered batch takes nothing; what arrived joins once its calls are an
     tools: [],
   })
   assert.equal(finished.finalText, 'done')
-  assert.equal(probes, 0, 'a re-entered batch is never deferred: its calls are already in the transcript')
+  assert.equal(probes, 1, 'only the final answer probes, never the re-entered batch')
   assert.equal(deliveries, 1, 'never on the pass that re-enters a batch, but at the next iteration top')
   assert.equal(stateAtDelivery[0]!.messages.at(-1)?.role, 'tool', 'after the re-entered call was answered')
 })
@@ -346,4 +346,46 @@ test('an advisory effort reminder keeps accepting what arrives until completion'
   assert.equal(result.iterations, 9)
   assert.equal(deliveries, 9, 'every iteration top can receive what arrived, beyond the effort target')
   assert.equal(result.finalText, 'done')
+})
+
+test('a steer that arrives while the draft is reviewed changes that same run’s one answer', async () => {
+  const { coverProviderInputComponent } = await import('./execute/provenanced-provider-input.js')
+  const seen: ProviderMessage[][] = []
+  const published: string[] = []
+  let waiting = false
+  const result = await runAgenticLoop({
+    budget: budget(), executeTool, initialMessages, tools: [],
+    callbacks: { ...callbacks(), onTextDelta: async text => { published.push(text) } },
+    arrivals: arrivals(async stateWith => {
+      if (!waiting) return []
+      waiting = false
+      const turns = ['za říjen taky', 'v eurech pls'].map(content =>
+        coverProviderInputComponent({ content, role: 'user' }, 'steering_message'))
+      assert.equal(stateWith(turns).messages.at(-3)?.content, 'September only')
+      return turns
+    }, { steeringWaiting: async () => waiting }),
+    reviewCompletion: async () => {
+      waiting = seen.length === 1
+      return { needsFollowUp: false, reason: 'ready', invocations: [] }
+    },
+    runInference: async messages => {
+      seen.push([...messages])
+      return inference([], seen.length === 1 ? 'September only' : 'September and October in euros')
+    },
+  })
+  assert.equal(result.iterations, 2)
+  assert.deepEqual(seen[1]!.slice(-2).map(m => m.content), ['za říjen taky', 'v eurech pls'])
+  assert.deepEqual(published, ['September and October in euros'])
+})
+
+test('an unavailable probe or an unclaimed steer leaves the answer intact', async () => {
+  for (const steeringWaiting of [async () => true, async () => { throw new Error('probe unavailable') }]) {
+    const result = await runAgenticLoop({
+      arrivals: arrivals(async () => [], { steeringWaiting }),
+      budget: budget(), callbacks: callbacks(), executeTool, initialMessages, tools: [],
+      runInference: async () => finalTurn(),
+    })
+    assert.equal(result.iterations, 1)
+    assert.equal(result.finalText, 'done')
+  }
 })

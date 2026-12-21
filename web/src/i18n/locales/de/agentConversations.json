@@ -177,7 +177,7 @@
     "title": "Den Kurs während der Arbeit ändern",
     "steps": [
       "Schreiben Sie in die Unterhaltung, während der Agent noch arbeitet. Das Eingabefeld sagt dann <strong>er liest das bei seinem nächsten Schritt</strong>.",
-      "Senden Sie es. Der Agent nimmt Ihre Nachricht vor seinem nächsten Schritt auf und passt sich an, ohne neu zu beginnen.",
+      "Senden Sie es. Der Agent nimmt Ihre Nachricht vor seinem nächsten Schritt auf und passt sich an, ohne neu zu beginnen. Die Antwort bleibt an ihrem Platz. Ihre neuen Nachrichten erscheinen darunter. Wenn Sie in einem Thread auf eine ältere Nachricht antworten, berücksichtigt der Agent auch diese Nachricht.",
       "Um dem Agenten allein etwas zu sagen, schreiben Sie stattdessen in seinen Denkverlauf. Diese Nachricht wird <strong>im Denkverlauf gespeichert</strong> und nicht in die Unterhaltung geschrieben; Sie sehen außerdem, an welcher Stelle der Agent sie gelesen hat."
     ],
     "notes": [

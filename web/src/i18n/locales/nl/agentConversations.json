@@ -177,7 +177,7 @@
     "title": "Verander koers terwijl hij werkt",
     "steps": [
       "Typ in het gesprek terwijl de agent nog werkt. In het berichtvak staat <strong>hij leest dit bij zijn volgende stap</strong>.",
-      "Verstuur het. De agent neemt je bericht op vóór zijn volgende stap en past zich aan, zonder opnieuw te beginnen.",
+      "Verstuur het. De agent neemt je bericht op vóór zijn volgende stap en past zich aan, zonder opnieuw te beginnen. Het antwoord blijft op zijn plek en je nieuwe berichten verschijnen eronder. Als je in een thread op een ouder bericht reageert, houdt de agent ook rekening met dat bericht.",
       "Wil je iets alleen aan de agent zeggen, schrijf het dan in zijn denkproces. Dat bericht wordt <strong>in zijn denkproces bewaard</strong> in plaats van in het gesprek geplaatst, en je ziet waar de agent het heeft gelezen."
     ],
     "notes": [

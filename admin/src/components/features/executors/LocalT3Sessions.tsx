@@ -38,7 +38,7 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   const navigate = useOpenRoute()
   const now = useNow(15_000)
   const { query, update } = useLocalT3Sessions(executorId)
-  if (query.isError) return (
+  if (query.isError && !query.data) return (
     <div role="alert" className="flex items-center gap-3">
       {t('sessions.error')}
       <button className="admin-button admin-button-secondary" type="button"

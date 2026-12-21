@@ -36,17 +36,19 @@ test('every Dev address belongs to the screen that draws it', () => {
     ['/dev/machines', 'machines'],
     [`/dev/computers/${id}`, 'machine'],
     [`/dev/computers/${id}?view=availability`, 'machine'],
-    // The page keeps failing CI and a session Nessie Computer runs itself; Dev's root is its menu on a phone.
-    ['/dev', null],
-    ['/dev/failing-ci', null],
-    [`/dev/${id}/${id}`, null],
+    ['/dev', 'menu'],
+    ['/dev/failing-ci', 'failingCI'],
+    ['/dev/builderella', 'fleets'],
+    ['/dev/model-preferences', 'models'],
+    ['/dev/deeptest', null],
+    [`/dev/${id}/${id}`, 'session'],
     [`/dev/work/${id}/sessions`, null],
     ['/comms/inbox', null],
   ]
   for (const [path, section] of cases) assert.equal(nativeDevSectionOf(path, false), section, path)
   // Beside a list column the root is the Work page, and the app draws it.
   assert.equal(nativeDevSectionOf('/dev', true), 'work')
-  assert.equal(nativeDevSectionOf('/dev/failing-ci', true), null)
+  assert.equal(nativeDevSectionOf('/dev/failing-ci', true), 'failingCI')
 })
 
 test('the page and the iOS build use the same screen names and addresses', () => {
@@ -59,7 +61,7 @@ test('the page and the iOS build use the same screen names and addresses', () =>
   const router = readFileSync(join(import.meta.dirname, '../src/router-dev-routes.tsx'), 'utf8')
   for (const { section, path } of patterns) {
     // The app's `:name` segments are the router's own, so an address the router drops cannot stay native.
-    assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id), true), section, path)
+    assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id), section !== 'menu'), section, path)
     const routed = path.replace(/:task\b/, ':taskId').replace(/:session\b/, ':sessionId').replace(/:machine\b/, ':executorId')
     assert.ok(router.includes(`path: '${routed}'`), `${routed} is a route`)
   }
@@ -73,19 +75,19 @@ test('the app draws only the tabs it has; the rest of a page stays on the page',
     ['/dev/work', ''], ['/dev/work', '?view=done'], ['/dev/work', '?view=open'], [`/dev/work/${id}`, ''],
     [`/dev/work/${id}/sessions/${id}`, ''], ['/dev/machines', ''], ['/dev/machines', '?view=capacity'],
     [`/dev/computers/${id}`, '?view=availability'],
-  ] as const) assert.equal(presents(path, search), true, path + search)
-  for (const [path, search] of [
-    // A computer's page opens on its monitor.
     [`/dev/computers/${id}`, ''], [`/dev/computers/${id}`, '?view=monitor'], [`/dev/computers/${id}`, '?view=sessions'],
     ['/dev/machines', '?view=builds'], ['/dev/builds/job_00000000000000000000000000000001', ''],
-    ['/dev/machines', '?view=monitor'], ['/dev/work', '?view=other'], ['/dev/work', '?view=done&x=1'],
+    ['/dev/machines', '?view=monitor'], ['/dev/work', '?source=codex'], ['/dev/failing-ci', ''],
+    ['/dev/builderella', ''], ['/dev/model-preferences', ''],
+  ] as const) assert.equal(presents(path, search), true, path + search)
+  for (const [path, search] of [
+    ['/dev/builderella', '?fleet=example'], ['/dev/work', '?view=other'], ['/dev/work', '?view=done&x=1'],
     [`/dev/work/${id}`, '?x=1'], [`/dev/work/${id}/sessions/${id}`, '?before=1'],
     [`/dev/computers/${id}`, '?view=availability&view=monitor'],
   ] as const) assert.equal(presents(path, search), false, path + search)
-  assert.equal(nativeDevQueryAllowed('machine', ''), false)
-  // The Swift matcher states the same rule; keep its table in step with this one.
-  assert.match(swift, /case \.machine: return onlyView && view == "availability"/)
-  assert.match(swift, /case \.machines: return onlyView && \(view == nil \|\| view == "capacity"\)/)
+  assert.equal(nativeDevQueryAllowed('machine', ''), true)
+  assert.equal(nativeDevQueryAllowed('session', '?source=unknown'), false)
+  assert.equal(isNativeDevRoute('/dev/machines?view=builds', new Set(['machines'])), false)
 })
 
 test('a screen changing its own tab replaces the entry; a link elsewhere is a push', () => {

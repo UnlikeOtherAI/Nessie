@@ -177,7 +177,7 @@
     "title": "Muuta suuntaa sen työskennellessä",
     "steps": [
       "Kirjoita keskusteluun, kun agentti on yhä työssä. Viestikenttä kertoo, että se <strong>lukee tämän seuraavassa vaiheessaan</strong>.",
-      "Lähetä viesti. Agentti ottaa viestisi huomioon ennen seuraavaa vaihettaan ja mukautuu sen mukaan aloittamatta alusta.",
+      "Lähetä viesti. Agentti ottaa viestisi huomioon ennen seuraavaa vaihettaan ja mukautuu sen mukaan aloittamatta alusta. Vastaus pysyy paikallaan, ja uudet viestisi näkyvät sen alla. Jos vastaat ketjussa aiempaan viestiin, agentti ottaa myös sen huomioon.",
       "Jos haluat sanoa jotakin pelkälle agentille, kirjoita sen ajatteluprosessiin. Viesti <strong>säilyy ajatteluprosessissa</strong> eikä lähety keskusteluun, ja näet, missä kohdassa agentti sen luki."
     ],
     "notes": [

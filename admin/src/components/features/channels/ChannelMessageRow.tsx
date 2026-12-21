@@ -18,7 +18,7 @@ import { MessageAuthorAvatar } from './MessageAuthorAvatar'
 import { canDeleteTicketWorkCard, messageDeleteConsequence, type MessageDeleteConsequence } from './message-delete'
 import type { ResolveReactorName } from './ReactionPills'
 import type { DisclosureDuration } from './RestrictedMessageCard'
-import { formatClock, getDisplayName } from './channel-feed'
+import { formatClock, getDisplayName, transcriptTime } from './channel-feed'
 import { personalAssistantDisplayName } from './personal-assistant-presence'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from './channel-participants'
 import { postedRunOf, type PostedRun } from './posted-run'
@@ -329,7 +329,9 @@ export const ChannelMessageRow = ({
               {personalAssistantPresence ? 'PA' : t('messageFeed.agentRole')}
             </span>
           ) : null}
-          <span className="text-xs text-[color:var(--tx3)]">{formatClock(message.createdAt)}</span>
+          <time className="text-xs text-[color:var(--tx3)]" dateTime={transcriptTime(message)}>
+            {formatClock(transcriptTime(message))}
+          </time>
           {watchStatus ? (
             <span className="text-xs text-[color:var(--tx3)]">{t('messageFeed.checkedLast', {
               runs: watchStatus.runCount,

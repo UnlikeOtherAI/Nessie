@@ -177,7 +177,7 @@
     "title": "Mainiet virzienu, kamēr tas strādā",
     "steps": [
       "Rakstiet sarunā, kamēr aģents vēl strādā. Ziņu lodziņā ir teikts <strong>tas to nolasīs nākamajā solī</strong>.",
-      "Nosūtiet. Aģents pieņem jūsu ziņu pirms nākamā soļa un pielāgojas, nesākot no jauna.",
+      "Nosūtiet. Aģents pieņem jūsu ziņu pirms nākamā soļa un pielāgojas, nesākot no jauna. Atbilde paliek savā vietā, un jaunās ziņas parādās zem tās. Ja pavedienā atbildat uz agrāku ziņu, aģents ņem vērā arī šo ziņu.",
       "Lai kaut ko pateiktu tikai aģentam, rakstiet tā domāšanas procesā. Ziņa tiek <strong>saglabāta tā domāšanas procesā</strong>, nevis publicēta sarunā, un jūs redzat, kur aģents to nolasīja."
     ],
     "notes": [

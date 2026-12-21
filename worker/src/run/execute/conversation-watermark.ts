@@ -12,6 +12,8 @@
  * the mark — is still read, once.
  */
 export type ConversationWatermark = {
+  /** Recent top-level ids already present in the transcript, including older reply roots. */
+  roots?: string[]
   /** The newest `createdAt` read, ISO. */
   at: string
   /** Every message read whose `createdAt` is within the overlap of `at`. */
@@ -21,7 +23,7 @@ export type ConversationWatermark = {
 /** How far before the mark a read starts: longer than any message's own write. */
 export const WATERMARK_OVERLAP_MS = 30_000
 
-type ReadRow = { createdAt: Date; id: string }
+type ReadRow = { createdAt: Date; id: string; rootMessageId?: string | null }
 
 /** The mark after these rows were read; the previous one when nothing was. */
 export const watermarkAfter = (
@@ -32,7 +34,10 @@ export const watermarkAfter = (
   const read = new Map((previous?.read ?? []).map((entry) => [entry.id, Date.parse(entry.at)] as const))
   for (const row of rows) read.set(row.id, row.createdAt.getTime())
   const newest = Math.max(previous ? Date.parse(previous.at) : 0, ...[...read.values()])
+  const roots = new Set(previous?.roots)
+  for (const row of rows) if (row.rootMessageId === null) roots.add(row.id)
   return {
+    ...(roots.size ? { roots: [...roots].slice(-80) } : {}),
     at: new Date(newest).toISOString(),
     read: [...read.entries()]
       .filter(([, at]) => at >= newest - WATERMARK_OVERLAP_MS)

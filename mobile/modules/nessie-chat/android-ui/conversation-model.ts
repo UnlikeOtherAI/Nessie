@@ -112,3 +112,27 @@ export function messageCommands(message: ChatRecord, channel: ChatRecord, userId
     thought: readable ? string(record(message.metadata).postedByRunId) : '',
   }
 }
+
+type Exchange = { id: string; root: string; requester: string; agentId?: string }
+
+export function startChatRun<T extends Exchange>(runs: T[], next: T): T[] {
+  if (runs.some(run => run.id === next.id)) return runs
+  return [...runs.filter(run => !next.requester || run.requester !== next.requester ||
+    run.agentId !== next.agentId || run.root !== next.root), next]
+}
+
+export function transcriptEntries<T extends { id: string; text: string; replyStartedAt?: string }>(
+  messages: ChatRecord[], runs: T[],
+) {
+  const completed = new Set<string>()
+  const rows = messages.map(row => {
+    const meta = record(row.metadata)
+    const started = row.role === 'assistant' && string(meta.replyStartedAt)
+    if (started) completed.add(string(meta.postedByRunId))
+    return { row, at: started || string(row.createdAt) }
+  })
+  const pending = runs.filter(run => !completed.has(run.id))
+  const replies = pending.filter(run => run.text).map(run => ({ run, at: run.replyStartedAt || 'Z' }))
+  const entries = [...rows, ...replies].sort((a, b) => a.at.localeCompare(b.at))
+  return { entries, pending }
+}

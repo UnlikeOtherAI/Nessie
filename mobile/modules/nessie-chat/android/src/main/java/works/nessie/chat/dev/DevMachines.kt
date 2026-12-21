@@ -77,7 +77,7 @@ private fun DevComputerDoorway(session: PageSession) {
     }
 }
 
-private fun devMachineLoad(session: PageSession, machine: JSONObject): String {
+internal fun devMachineLoad(session: PageSession, machine: JSONObject): String {
     val load = machine.obj("load")
     val cpu = load.optDouble("cpu")
     val used = load.optDouble("memoryUsedBytes")

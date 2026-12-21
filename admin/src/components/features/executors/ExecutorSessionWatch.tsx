@@ -3,13 +3,17 @@ import { EXECUTOR_TRANSCRIPT_VERSION, type ExecutorSessionConversation } from '@
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 
+import { devSnapshot } from '../../../lib/dev-snapshots'
+import { executorKeys } from '../../../facades/executors/keys'
+import { TranscriptSchema } from '../../../facades/executors/use-session-transcript'
+import { ExecutorTranscript } from './ExecutorTranscript'
 import { Notice } from '../../primitives/Notice'
 import { Pill } from '../../primitives/Pill'
 import { QueryState } from '../../shared/QueryState'
 import { formatRelativeTime } from '../../../i18n/formatters'
 import { ScreenHeader } from '../../shared/ScreenHeader'
 import {
-  useCloseExecutorCodingSession, useExecutorCodingSessions, useExecutorSessionView,
+  sessionViewSnapshot, useCloseExecutorCodingSession, useExecutorCodingSessions, useExecutorSessionView,
 } from '../../../facades/executors/coding-sessions'
 import { useExecutorAccess } from '../../../facades/executors/hooks'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
@@ -56,7 +60,8 @@ const NativeExecutorSessionWatch = ({
   const [closeFailed, setCloseFailed] = useState(false)
   const view = useExecutorSessionView(executorId, sessionId)
   const toolRoot = useRef<HTMLDivElement>(null)
-  useSessionSiteAgent(toolRoot, executorId, sessionId, view.isError ? undefined : view.data)
+  const live = view.isSuccess && view.isFetchedAfterMount && !view.isPaused
+  useSessionSiteAgent(toolRoot, executorId, sessionId, live ? view.data : undefined)
   const session = view.data?.session
   const streaming = view.data?.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION
   const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
@@ -68,7 +73,7 @@ const NativeExecutorSessionWatch = ({
   const coding = useExecutorCodingSessions(executorId, canManage)
   const record = coding.data?.sessions.find((candidate) => candidate.sessionId === sessionId)
   const closable = Boolean(
-    coding.data?.canClose && record && record.origin !== 'external'
+    live && canManage && !coding.isError && coding.data?.canClose && record && record.origin !== 'external'
     && record.status !== 'closed' && record.status !== 'failed',
   )
   const close = useCloseExecutorCodingSession(executorId)
@@ -97,7 +102,7 @@ const NativeExecutorSessionWatch = ({
             onSelect: onClose,
             priority: 90,
           }] : []),
-          ...(view.data?.canShare ? [{
+          ...(live && view.data?.canShare ? [{
             id: 'share-session',
             kind: 'button' as const,
             label: dev('chat.share'),
@@ -110,7 +115,7 @@ const NativeExecutorSessionWatch = ({
         title={session?.title ?? t('session.title')}
       />
       <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-[var(--page-gutter)] py-4">
-        <QueryState query={view} loadingVariant="detail"
+        <QueryState query={{ ...view, isError: view.isError && !view.data }} loadingVariant="detail"
           loadingLabel={t('session.loading')} errorLabel={t('session.error')}>
           {() => view.data ? (
             <>
@@ -167,7 +172,7 @@ const NativeExecutorSessionWatch = ({
               {(streaming || view.data.conversation) && session?.agent !== 'terminal' ? <ExecutorConversation
                 key={JSON.stringify([executorId, sessionId, view.data.canInteract === true])}
                 conversation={view.data.conversation ?? unavailableComposer}
-                canInteract={view.data.canInteract === true}
+                canInteract={live && view.data.canInteract === true}
                 streaming={streaming}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
                 computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
@@ -182,7 +187,7 @@ const NativeExecutorSessionWatch = ({
           ) : null}
         </QueryState>
       </div>
-      {view.data?.canShare ? (
+      {live && view.data?.canShare ? (
         <ExecutorSessionSharing
           executorId={executorId}
           onClose={() => setSharing(false)}
@@ -200,15 +205,23 @@ export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
   const [query] = useSearchParams()
   const sourceParam = query.get('source')
   const isLocalT3 = sourceParam === 'local-t3' || pathname.startsWith('/dev/t3/')
-  const detail = useSessionDetail(props.executorId, props.sessionId, isLocalT3 ? 't3' : sourceParam)
+  const detail = useSessionDetail(props.executorId, props.sessionId, isLocalT3 ? 't3' : sourceParam, !isLocalT3)
   const { t } = useTranslation('executors')
   const { t: common } = useTranslation('common')
   if (isLocalT3) {
     return <T3LocalSessionView executorId={props.executorId} sessionId={props.sessionId} onBack={props.onBack} />
   }
   if (detail.result?.state === 'native') return <NativeExecutorSessionWatch key={detail.key} {...props} />
+  // While admission is pending, present text only. No reader, site agent or composer is mounted.
+  const cached = !detail.result && (!detail.failed || detail.temporary)
+    ? sessionViewSnapshot(props.executorId, props.sessionId).initialData() : undefined
+  const session = cached?.session.sessionId === props.sessionId
+    && (!sourceParam || sourceParam === cached.session.agent) ? cached : undefined
+  const page = session?.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION
+    ? devSnapshot(executorKeys.sessionTranscript(props.executorId, props.sessionId), TranscriptSchema).initialData()
+    : undefined
   return <div className="flex h-full min-h-0 flex-col">
-    <ScreenHeader backLabel={props.backLabel} onBack={props.onBack} title={t('session.title')} />
+    <ScreenHeader backLabel={props.backLabel} onBack={props.onBack} title={session?.session.title ?? t('session.title')} />
     <div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto px-[var(--page-gutter)] py-4">
       {detail.result ? <T3SessionDetail key={detail.key} detail={detail} /> : detail.failed ? <>
         <Notice role="alert" tone="danger">{t('session.error')}</Notice>
@@ -216,7 +229,8 @@ export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
           onClick={detail.retry} type="button">
           {common('retry')}
         </button>
-      </> : <p role="status">{t('session.loading')}</p>}
+      </> : !session && <p role="status">{t('session.loading')}</p>}
+      {session && <ExecutorTranscript legacy={session.conversation?.messages ?? []} events={page?.events} />}
     </div>
   </div>
 }

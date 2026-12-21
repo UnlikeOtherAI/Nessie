@@ -177,7 +177,7 @@
     "title": "Ndryshoni drejtimin ndërsa punon",
     "steps": [
       "Shkruani në bisedë ndërsa agjenti është ende duke punuar. Kutia e mesazheve thotë <strong>e lexon në hapin e radhës</strong>.",
-      "Dërgojeni. Agjenti e merr mesazhin tuaj para hapit të radhës dhe e rregullon punën, pa filluar nga e para.",
+      "Dërgojeni. Agjenti e merr mesazhin tuaj para hapit të radhës dhe e rregullon punën, pa filluar nga e para. Përgjigjja qëndron në vend dhe mesazhet e reja shfaqen poshtë saj. Nëse i përgjigjeni një mesazhi të mëparshëm në një diskutim të veçantë, agjenti merr parasysh edhe atë mesazh.",
       "Për t’i thënë diçka vetëm agjentit, shkruani në procesin e tij të të menduarit. Ai mesazh <strong>mbahet në procesin e të menduarit</strong> në vend që të publikohet në bisedë, dhe mund të shihni se ku e lexoi agjenti."
     ],
     "notes": [

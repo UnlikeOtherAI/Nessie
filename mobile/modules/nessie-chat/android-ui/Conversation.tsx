@@ -18,7 +18,7 @@ import { ThreadAccess, TicketWorkComposer } from './TicketWorkComposer'
 import { ThoughtLog } from './ThoughtLog'
 import type { ConversationActivity } from './conversation-activity'
 import { canComposeMessage, type ChatRecord, label, messageCommands, messageReactions, messageRoot, number, record,
-  roomThreadPath, string } from './conversation-model'
+  roomThreadPath, string, transcriptEntries } from './conversation-model'
 import { useChatForeground } from './foreground'
 import type { ChatSession } from './session'
 import { chatText } from './strings'
@@ -74,6 +74,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
   const draftKey = composerDraftKey(channelId, threadId, rootId)
   const displayed = rows.filter(row => row.id !== parent?.id)
   if (parent) displayed.unshift(parent)
+  const { entries, pending } = transcriptEntries(displayed, runs.filter(run => run.id && run.root === (rootId ?? '')))
   const message = panel && panel.kind !== 'thought' ? displayed.find(row => row.id === panel.id) : undefined
   const commands = message ? messageCommands(message, channel, api.userId, rootId, dmAgentId) : undefined
   const navigate = (destination: string) => action('navigate', destination)
@@ -147,7 +148,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     setPanel({ kind: 'actions', id })
   }
 
-  const renderRow = (row: ChatRecord) => {
+  const renderRow = (row: ChatRecord, at: string) => {
     const id = string(row.id)
     const access = messageCommands(row, channel, api.userId, rootId, dmAgentId)
     if (row.role === 'system') {
@@ -182,7 +183,7 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
         person={person ? { ...rowAuthor, ...person } : rowAuthor}
         idOverride={authorId} label={author} size={34} />
     )
-    return <NessieMessageRow author={author} avatar={portrait} time={dateText(row.createdAt, true)}
+    return <NessieMessageRow author={author} avatar={portrait} time={dateText(at, true)}
       tag={guest ? chatText(palette, 'guest') : undefined}
       note={access.readable && row.editedAt != null ? chatText(palette, '(edited)') : undefined}
       trailing={access.readable ? <NessieIconButton icon="more" label={chatText(palette, 'Message actions')}
@@ -228,15 +229,23 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
     {!loaded && !error ? <ActivityIndicator style={styles.loading} color={palette.link} /> : null}
     {cursor ? <ChatButton palette={palette} label={chatText(palette, 'Earlier messages')}
       disabled={loadingEarlier} onPress={() => { followLatest.current = false; void loadEarlier() }} /> : null}
-    {displayed.map((row, index) => {
-      const day = string(row.createdAt).slice(0, 10)
-      const divider = day !== string(displayed[index - 1]?.createdAt).slice(0, 10) ? dateText(row.createdAt, false) : ''
+    {entries.map((entry, index) => {
+      if ('run' in entry) {
+        const { run } = entry
+        const agent = agents.find(candidate => candidate.id === run.agentId) ?? { id: run.agentId }
+        return <NessieMessageRow key={run.id} author={label(agent) || chatText(palette, 'Assistant')} time=""
+          avatar={<ChatIdentityTile api={api} palette={palette} kind="agent" agent={agent} viewerId={api.userId} size={34} />}>
+          <InlineChatMarkdown text={run.text} palette={palette} />
+        </NessieMessageRow>
+      }
+      const { row, at } = entry
+      const divider = at.slice(0, 10) !== entries[index - 1]?.at.slice(0, 10) ? dateText(at, false) : ''
       return <View key={string(row.id)}>
         {divider ? <NessieTranscriptDivider label={divider} /> : null}
-        {renderRow(row)}
+        {renderRow(row, at)}
       </View>
     })}
-    {runs.filter(run => run.id && run.root === (rootId ?? '')).map(run => {
+    {pending.map(run => {
       const runAgent = run.agentId ? agents.find(candidate => candidate.id === run.agentId)
         ?? { id: run.agentId } : undefined
       return <View key={run.id} style={styles.run}>
@@ -252,7 +261,6 @@ function Transcript({ api, channel, threadId, rootId, palette, action, agents, p
             void messageMutation(() => api.request(`/api/v1/agents/runs/${encodeURIComponent(run.id)}/cancel`, 'POST', {}))
           }} />
         </View>
-        {run.text ? <InlineChatMarkdown text={run.text} palette={palette} /> : null}
       </View>
     })}
   </>

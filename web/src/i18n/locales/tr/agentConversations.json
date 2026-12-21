@@ -177,7 +177,7 @@
     "title": "Çalışırken yönü değiştirin",
     "steps": [
       "Ajan hâlâ çalışırken sohbete yazın. Mesaj kutusu <strong>bunu bir sonraki adımında okuyacak</strong> der.",
-      "Gönderin. Ajan mesajınızı bir sonraki adımından önce alır ve baştan başlamadan yönünü ayarlar.",
+      "Gönderin. Ajan mesajınızı bir sonraki adımından önce alır ve baştan başlamadan yönünü ayarlar. Yanıt yerinde kalır ve yeni mesajlarınız altında görünür. Bir mesaj dizisinde eski bir mesajı yanıtlarsanız ajan o mesajı da dikkate alır.",
       "Ajanla yalnızca onunla konuşmak için, bunun yerine onun düşünce sürecine yazın. Bu mesaj sohbete gönderilmez, <strong>düşünce sürecinde saklanır</strong> ve ajanın onu nerede okuduğunu görebilirsiniz."
     ],
     "notes": [

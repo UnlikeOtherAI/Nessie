@@ -16,14 +16,17 @@ enum DevSection: String, CaseIterable {
   case machine
   /// `/dev/:executorId/:threadId?source=local-t3`
   case t3Session
+  case menu
+  case session
+  case build
+  case failingCI
+  case models
+  case fleets
 
   static var nativeSections: [String] { allCases.map(\.rawValue) }
 }
 
 /// A Dev address the app draws: which screen owns it, and the address taken apart.
-///
-/// The Machines pages keep tabs the app does not draw (live load, a computer's own
-/// sessions). Those are the same address with another `view`, and stay on the web.
 struct DevRoute: Equatable {
   let section: DevSection
   /// The full address as the page navigated to it, query included.
@@ -36,9 +39,13 @@ struct DevRoute: Equatable {
   init?(path: String) {
     guard path.hasPrefix("/"), !ChatPath.pathname(path).contains("//"), !path.contains("#") else { return nil }
     let parts = ChatPath.parts(path)
-    guard let section = Self.section(of: parts) else { return nil }
+    guard !parts.contains(where: { part in
+      guard let value = part.removingPercentEncoding else { return true }
+      return value == "." || value == ".." || value.contains("\\") || value.contains(where: { $0.isNewline })
+    }), let section = Self.section(of: parts) else { return nil }
     var query: [String: String] = [:]
-    for item in URLComponents(string: path)?.queryItems ?? [] where query[item.name] == nil {
+    for item in URLComponents(string: path)?.queryItems ?? [] {
+      guard query[item.name] == nil else { return nil }
       query[item.name] = item.value ?? ""
     }
     guard Self.draws(section, query) else { return nil }
@@ -62,7 +69,13 @@ struct DevRoute: Equatable {
     case .sessionLog: return devText("log.title")
     case .machines: return devText("machines.title")
     case .machine: return devText("machines.columns.machine")
-    case .t3Session: return "T3 Session"
+    case .t3Session: return devText("t3Session.defaultTitle")
+    case .menu: return devText("title")
+    case .session: return devText("chat.title")
+    case .build: return devText("build.name")
+    case .failingCI: return devText("dashboard.ci")
+    case .models: return devText("modelPreferences.title")
+    case .fleets: return devText("builderella.title")
     }
   }
 
@@ -72,7 +85,7 @@ struct DevRoute: Equatable {
     ticket(taskID) + "/sessions/" + ClientsLink.segment(sessionID)
   }
 
-  /// A computer's page on one of its tabs. Only `availability` is drawn by the app.
+  /// A computer opens on the requested tab.
   static func machine(_ machineID: String, view: String = "availability") -> String {
     "/dev/computers/" + ClientsLink.segment(machineID) + "?view=" + view
   }
@@ -81,18 +94,25 @@ struct DevRoute: Equatable {
     let routes: [(DevSection, String)] = [
       // The page sends the root as a screen only where the list has a column of its own.
       (.work, "/dev"),
+      (.menu, "/dev"),
       (.work, "/dev/work"),
       (.ticket, "/dev/work/:task"),
       (.sessionLog, "/dev/work/:task/sessions/:session"),
       (.machines, "/dev/machines"),
       (.machine, "/dev/computers/:machine"),
       (.t3Session, "/dev/t3/:machine/:session"),
+      (.build, "/dev/builds/:buildId"),
+      (.failingCI, "/dev/failing-ci"),
+      (.models, "/dev/model-preferences"),
+      (.fleets, "/dev/builderella"),
+      (.session, "/dev/:machine/:session")
     ]
     return routes.map { ($0.0, $0.1.split(separator: "/")) }
   }()
 
   private static func section(of parts: [String]) -> DevSection? {
-    patterns.first { pattern in
+    if parts.count == 3, ["t3", "deeptest", "machines"].contains(parts[1]) { return nil }
+    return patterns.first { pattern in
       parts.count == pattern.parts.count && zip(pattern.parts, parts).allSatisfy {
         $0.hasPrefix(":") || $0 == $1
       }
@@ -102,13 +122,19 @@ struct DevRoute: Equatable {
   /// Whether the app draws this screen for this query. Mirrors `nativeDevQueryAllowed`.
   private static func draws(_ section: DevSection, _ query: [String: String]) -> Bool {
     let view = query["view"]
-    let onlyView = query.keys.allSatisfy { $0 == "view" }
+    let source = query["source"]
+    if section == .fleets { return query.isEmpty }
+    guard query.keys.allSatisfy({ $0 == "view" || $0 == "source" }) else { return false }
+    if section == .session {
+      return view == nil && (source == nil || ["codex", "claude", "terminal", "local-t3"].contains(source ?? ""))
+    }
+    if let source, !["all", "t3", "codex", "claude"].contains(source)
+      || !(section == .work || (section == .machine && view == "sessions")) { return false }
     switch section {
-    case .work: return onlyView && (view == nil || view == "open" || view == "done")
-    case .ticket, .sessionLog: return query.isEmpty
-    case .machines: return onlyView && (view == nil || view == "capacity")
-    case .machine: return onlyView && view == "availability"
-    case .t3Session: return query.isEmpty
+    case .work: return view == nil || view == "open" || view == "done"
+    case .machines: return view == nil || view == "capacity" || view == "monitor" || view == "builds"
+    case .machine: return view == nil || view == "monitor" || view == "sessions" || view == "availability"
+    default: return query.isEmpty
     }
   }
 }

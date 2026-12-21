@@ -1,3 +1,4 @@
+import { resumeT3Lists } from '../src/lib/resume-t3-lists'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { T3LocalSessionRow, T3SessionList } from '@nessie/schemas'
@@ -79,4 +80,21 @@ test('partitionT3Sessions preserves T3 mobile sections, sorting, project badges 
   assert.equal(formatT3RelativeTime('2026-12-15T00:09:00.000Z', now), '1m')
   assert.equal(formatT3RelativeTime('2026-12-14T21:10:00.000Z', now), '3h')
   assert.equal(formatT3WorkingDuration('2026-12-15T00:04:00.000Z', now), '6m')
+})
+
+test('a renewing feed retains the newest list within one environment without retaining write access', () => {
+  const feed = { ...list('Maxis', 'env', [row('current', '2026-12-13T17:02:00.000Z')]),
+    snapshotSequence: '18446744073709551619' }
+  const outdated = { ...list('Maxis', 'env', []), snapshotSequence: '18446744073709551618' }
+  for (const reply of [outdated, { ...outdated, snapshot: null }]) {
+    const saved = resumeT3Lists([feed], [reply])[0]
+    assert.equal(saved?.snapshot?.rows[0]?.id, 'current')
+    assert.equal(saved?.snapshot?.rows[0]?.canOrganize, false)
+    assert.equal(saved?.snapshotSequence, feed.snapshotSequence)
+  }
+  for (const current of [list('Maxis', 'other', []), { ...outdated, enabled: false },
+    { ...outdated, available: false }, { ...outdated, serviceOnly: true },
+    { ...outdated, snapshotSequence: '18446744073709551620' }]) {
+    assert.deepEqual(resumeT3Lists([feed], [current]), [current])
+  }
 })

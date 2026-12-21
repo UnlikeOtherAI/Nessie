@@ -51,7 +51,8 @@ runDatabaseTest('thought and chat steers are read together, in arrival order, on
   const started = await h.startRun(room, 'Sort last quarter\'s receipts into business and personal.')
   const ids: Record<string, string> = {}
   h.script(
-    [catalogTurn('Going through the receipts.', 'thought-order-catalog'), { text: 'Q3 and Q4 sorted.' }],
+    [catalogTurn('Going through the receipts.', 'thought-order-catalog'), { text: 'Q3 and Q4 sorted.' },
+      { text: 'Q3 and Q4 sorted, including travel.' }],
     async (_body, index) => {
       if (index === 0) {
         ids['chat'] = await h.sendWhileWorking(room, { content: CHAT })
@@ -63,7 +64,7 @@ runDatabaseTest('thought and chat steers are read together, in arrival order, on
           content: LAST, createdAt: new Date(sentAt + 1_000), userId: requester,
         })
       }
-      // Written while the run gives its final answer, after its last boundary.
+      // Written during the proposed answer, before the final steering check.
       if (index === 1) ids['late'] = await h.thoughtSteer(started.runId, { content: LATE, userId: requester })
     },
   )
@@ -71,19 +72,20 @@ runDatabaseTest('thought and chat steers are read together, in arrival order, on
   await h.executeRunJob(h.pipeline.deps, started.payload, { attempt: 1, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })).status, 'completed')
-  assert.equal(h.requests.length, 2)
+  assert.equal(h.requests.length, 3)
   const next = h.requests[1]!
   const at = [STEERING_INSTRUCTION.slice(0, 40), FIRST, CHAT, LAST].map((text) => next.indexOf(text))
   assert.ok(at.every((position) => position >= 0), 'the framing and all three steers are in the next request')
   assert.deepEqual([...at].sort((a, b) => a - b), at, 'framed once, then in the order they were written')
-  assert.ok(h.requests.every((request) => !request.includes(LATE)))
+  assert.ok(!next.includes(LATE))
+  assert.equal(h.requests[2]!.split(LATE).length, 2, 'the last steer is read exactly once')
 
   // One chunk per steer, in arrival order, each pointing where it came from.
   const chunks = await messageChunks(h.prisma, started.runId)
   assert.deepEqual(chunks.map((chunk) => [chunk.content, chunk.messageId]), [
-    [FIRST, null], [CHAT, ids['chat']], [LAST, null],
+    [FIRST, null], [CHAT, ids['chat']], [LAST, null], [LATE, null],
   ])
-  for (const [key, chunk] of [['first', chunks[0]!], ['last', chunks[2]!]] as const) {
+  for (const [key, chunk] of [['first', chunks[0]!], ['last', chunks[2]!], ['late', chunks[3]!]] as const) {
     const input = await inputOf(h.prisma, ids[key]!)
     assert.ok(input.takenAt, `${key} is marked read`)
     assert.equal(input.chunkId, chunk.id, `${key} names the chunk it was read as`)
@@ -94,22 +96,18 @@ runDatabaseTest('thought and chat steers are read together, in arrival order, on
     { chunkId: chunks[0]!.id.toString(), messageId: null, runId: started.runId },
     { chunkId: chunks[1]!.id.toString(), messageId: ids['chat'], runId: started.runId },
     { chunkId: chunks[2]!.id.toString(), messageId: null, runId: started.runId },
+    { chunkId: chunks[3]!.id.toString(), messageId: null, runId: started.runId },
   ])
   // Only the chat message carries the working marker; a thought steer has none to carry.
   assert.equal(await working(h.prisma, room, ids['chat']!), 1)
 
-  // The run's end: what it read at its last boundary stays read; what came
-  // after is marked finished, never drained into a run of its own.
+  // Delivery cleanup preserves every read, including the last boundary.
   await h.deliver(started.runId)
-  for (const key of ['first', 'last']) {
+  for (const key of ['first', 'last', 'late']) {
     const input = await inputOf(h.prisma, ids[key]!)
     assert.ok(input.takenAt)
     assert.equal(input.droppedAt, null, `${key} was read, so it never gets both outcomes`)
   }
-  const late = await inputOf(h.prisma, ids['late']!)
-  assert.equal(late.takenAt, null)
-  assert.ok(late.droppedAt)
-  assert.equal(late.dropReason, 'finished')
   assert.equal(await h.prisma.run.count({ where: { threadId: room.threadId } }), 1)
 })
 
