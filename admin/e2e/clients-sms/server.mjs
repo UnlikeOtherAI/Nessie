@@ -20,10 +20,11 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost')
     const path = url.pathname
-    const json = (data, status = 200) => {
+    const direct = (body, status = 200) => {
       res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' })
-      res.end(JSON.stringify({ data }))
+      res.end(JSON.stringify(body))
     }
+    const json = (data, status = 200) => direct({ data }, status)
     try {
       let raw = ''
       for await (const chunk of req) {
@@ -171,18 +172,18 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
         throw Object.assign(new Error('Telephone action unavailable.'), { status: 409 })
       }
       if (path === '/api/v1/comms/voice/telephone/usage' && req.method === 'GET') {
-        return json({ month: url.searchParams.get('month'), people: voiceCalls.length ? [{
+        return direct({ month: url.searchParams.get('month'), people: voiceCalls.length ? [{
           subject: 'alex-uoa-subject', calls: voiceCalls.length, connectedSeconds: 61,
           billedMinutes: 2, phoneCredits: '1.5', unsettledCalls: 0,
         }] : [] })
       }
       if (path === '/api/v1/comms/voice/telephone/calls') {
-        if (req.method === 'GET') return json({ calls: voiceCalls })
+        if (req.method === 'GET') return direct({ calls: voiceCalls })
         if (req.method === 'POST') {
           const source = sms.state.numbers.find((number) => number.id === body.numberId)
           if (!source?.voiceAllowed) throw Object.assign(new Error('Calls are off.'), { status: 409 })
           const existing = voiceCalls.find((call) => call.idempotencyKey === body.idempotencyKey)
-          if (existing) return json({ id: existing.id, state: existing.status })
+          if (existing) return direct({ id: existing.id, state: existing.status })
           const call = { id: crypto.randomUUID(), idempotencyKey: body.idempotencyKey,
             direction: 'outbound', fromNumber: source.number, toNumber: body.to,
             status: 'ringing', billingState: 'reserved', dispatchState: 'accepted',
@@ -190,14 +191,14 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
             agentId: source.voiceAgentId, historyAvailable: true, transfer: null,
             participantSubject: 'alex-uoa-subject', durationSeconds: null, consumedCredits: null }
           voiceCalls.unshift(call)
-          return json({ id: call.id, state: call.status })
+          return direct({ id: call.id, state: call.status })
         }
       }
       const callPath = /^\/api\/v1\/comms\/voice\/telephone\/calls\/([^/]+)\/(history|transfer|end)$/.exec(path)
       if (callPath) {
         const call = voiceCalls.find((entry) => entry.id === callPath[1])
         if (!call) throw Object.assign(new Error('Call not found.'), { status: 404 })
-        if (callPath[2] === 'history' && req.method === 'GET') return json({ id: call.id,
+        if (callPath[2] === 'history' && req.method === 'GET') return direct({ id: call.id,
           status: call.status, startedAt: call.createdAt, endedAt: call.endedAt,
           callerTranscriptAvailable: false, transcriptKind: 'assistant_generated_text',
           playbackVerified: false, truncated: false, entries: [{ id: 'agent-speech', role: 'assistant',
@@ -208,11 +209,11 @@ export const startSmsMockServer = async ({ port, publicOrigin }) => {
           call.transfer ??= { id: crypto.randomUUID(), to: body.to, state: 'dialing',
             status: 'ringing', billingState: 'reserved', deadline: new Date(Date.now() + 30_000).toISOString(),
             createdAt: new Date().toISOString() }
-          return json(call.transfer)
+          return direct(call.transfer)
         }
         if (callPath[2] === 'end' && req.method === 'POST') {
           call.status = 'completed'; call.endedAt = new Date().toISOString()
-          return json({ id: call.id, status: call.status })
+          return direct({ id: call.id, status: call.status })
         }
       }
       if (path.startsWith('/api/v1/comms/sms-administration/endpoints/') && path.endsWith('/inbox-access') && req.method === 'POST') {

@@ -31,11 +31,11 @@ export const useSmsStatus = (enabled = true) =>
  */
 export const useSmsConfigured = (): boolean => useSmsStatus().data?.configured === true
 
-export const useSmsDirectory = (teamId?: string) => {
+export const useSmsDirectory = (teamId?: string, enabled = true) => {
   const canManage = useIsOrganizationAdmin()
   const configured = useSmsConfigured()
   return useApiQuery<z.output<typeof DirectorySchema>>({
-    enabled: configured && (Boolean(teamId) || canManage),
+    enabled: enabled && configured && (Boolean(teamId) || canManage),
     path: teamId ? `/api/v1/comms/sms-administration/teams/${encodeURIComponent(teamId)}` : '/api/v1/comms/sms-administration/directory',
     queryKey: smsKeys.directory(teamId),
     refetchInterval: 10_000,

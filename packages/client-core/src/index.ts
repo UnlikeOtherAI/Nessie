@@ -1,6 +1,7 @@
 // HTTP client + shared API types.
 export {
   createApiClient,
+  directResponse,
   ApiClientError,
   type ApiClient,
   type ApiClientConfig,

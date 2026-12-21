@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CHAT_MESSAGE_MAX_CHARS } from '@nessie/schemas'
 import type {
@@ -25,6 +25,7 @@ import { OversizePasteDialog } from '../../components/shared/OversizePasteDialog
 import { useResearchComposerButton } from '../../components/features/deep-water/useResearchComposerButton'
 import { mentionableUsers } from '../../components/features/channels/mention-invite'
 import { useChannelMentions } from '../../components/features/channels/workspace/useChannelMentions'
+import { useSeenInViewport } from '../../hooks/useSeenInViewport'
 import { splitThreadInboxMessages } from './thread-inbox-presentation'
 
 type ThreadInboxCardProps = {
@@ -49,60 +50,17 @@ const channelContextLabel = (channel: ChannelRecord | undefined, fallback: strin
 // message feed and composer. That keeps reply-thread permissions, reactions,
 // attachments and rich text identical to their channel counterparts.
 export const ThreadInboxCard = ({
-  activity,
-  agents,
-  channels,
-  currentUser,
-  token,
-  users,
-  onOpen,
-}: ThreadInboxCardProps) => {
+  first,
+  listViewport,
+  ...props
+}: ThreadInboxCardProps & { first: boolean; listViewport: RefObject<HTMLDivElement | null> }) => {
+  const { activity, channels, onOpen } = props
   const { t } = useTranslation('channels')
   const channel = channels.find((entry) => entry.id === activity.channelId) ?? null
-  const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
-  const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
-  const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
-  const channelUsers = useMemo(
-    () => users.filter((user) => user.channelIds.includes(activity.channelId)),
-    [activity.channelId, users],
-  )
-  const mentionUsers = useMemo(() => mentionableUsers(users), [users])
-  const { mentionEntities, renderContent } = useChannelMentions({
-    activeChannel: channel,
-    agents,
-    channels,
-    mentionUsers,
-  })
-  const inboxMessages = useMemo(
-    () => splitThreadInboxMessages(
-      rootQuery.data?.message,
-      repliesQuery.data ?? [],
-      activity.replyCount,
-    ),
-    [activity.replyCount, repliesQuery.data, rootQuery.data],
-  )
-  const getSendExtras = useCallback(
-    () => ({ alsoSendToChannel, rootMessageId: activity.rootMessageId }),
-    [activity.rootMessageId, alsoSendToChannel],
-  )
-  const composer = useChannelComposer({
-    activeChannel: channel,
-    // The row's own thread, not the room's General one: an inbox card renders
-    // one reply thread, and that thread may live in a conversation.
-    activeThreadId: activity.threadId,
-    currentUserId: currentUser.id,
-    draftKey: replyComposerDraftKey(activity.rootMessageId),
-    getSendExtras,
-    loadedMessages: repliesQuery.isPlaceholderData ? undefined : repliesQuery.data,
-  })
-  // Research started from this card's composer comes back under its reply thread.
-  const researchButton = useResearchComposerButton(composer.message, {
-    origin: {
-      channelId: activity.channelId,
-      kind: 'thread',
-      rootMessageId: activity.rootMessageId,
-      threadId: activity.threadId,
-    },
+  // The first conversation can fetch immediately. Keep every heading and action
+  // available, and never unmount a composer once its card has been reached.
+  const [card, seen, reveal] = useSeenInViewport<HTMLElement>({
+    initiallySeen: first, root: listViewport, rootMargin: '300px 0px',
   })
   const markRead = useMarkThreadRead(activity.threadId)
   const markCardRead = () => markRead.mutate({
@@ -117,13 +75,9 @@ export const ThreadInboxCard = ({
     label: t('threadInbox.markRead'),
     onPress: markCardRead,
   })
-  const messageActions = useChannelMessageActions(activity.threadId)
-  const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
-  const isLoading = rootQuery.isLoading || repliesQuery.isLoading
-  const hasFailed = rootQuery.isError || repliesQuery.isError
 
   return (
-    <article
+    <article ref={card} onFocusCapture={seen ? undefined : reveal}
       className={[
         'overflow-hidden rounded-xl border bg-[color:var(--surface)] shadow-sm',
         activity.unread
@@ -182,6 +136,67 @@ export const ThreadInboxCard = ({
         </div>
       </div>
 
+      {seen ? <ThreadInboxBody {...props} channel={channel} /> : <div aria-hidden className="h-72" />}
+    </article>
+  )
+}
+
+const ThreadInboxBody = ({
+  activity, agents, channels, currentUser, token, users, onOpen, channel,
+}: ThreadInboxCardProps & { channel: ChannelRecord | null }) => {
+  const { t } = useTranslation('channels')
+  const rootQuery = useThreadMessage(activity.threadId, activity.rootMessageId)
+  const repliesQuery = useThreadReplies(activity.threadId, activity.rootMessageId)
+  const [alsoSendToChannel, setAlsoSendToChannel] = useState(false)
+  const channelUsers = useMemo(
+    () => users.filter((user) => user.channelIds.includes(activity.channelId)),
+    [activity.channelId, users],
+  )
+  const mentionUsers = useMemo(() => mentionableUsers(users), [users])
+  const { mentionEntities, renderContent } = useChannelMentions({
+    activeChannel: channel,
+    agents,
+    channels,
+    mentionUsers,
+  })
+  const inboxMessages = useMemo(
+    () => splitThreadInboxMessages(
+      rootQuery.data?.message,
+      repliesQuery.data ?? [],
+      activity.replyCount,
+    ),
+    [activity.replyCount, repliesQuery.data, rootQuery.data],
+  )
+  const getSendExtras = useCallback(
+    () => ({ alsoSendToChannel, rootMessageId: activity.rootMessageId }),
+    [activity.rootMessageId, alsoSendToChannel],
+  )
+  const composer = useChannelComposer({
+    activeChannel: channel,
+    // The row's own thread, not the room's General one: an inbox card renders
+    // one reply thread, and that thread may live in a conversation.
+    activeThreadId: activity.threadId,
+    currentUserId: currentUser.id,
+    draftKey: replyComposerDraftKey(activity.rootMessageId),
+    getSendExtras,
+    loadedMessages: repliesQuery.isPlaceholderData ? undefined : repliesQuery.data,
+  })
+  // Research started from this card's composer comes back under its reply thread.
+  const researchButton = useResearchComposerButton(composer.message, {
+    origin: {
+      channelId: activity.channelId,
+      kind: 'thread',
+      rootMessageId: activity.rootMessageId,
+      threadId: activity.threadId,
+    },
+  })
+  const messageActions = useChannelMessageActions(activity.threadId)
+  const agentMap = useMemo(() => new Map(agents.map((agent) => [agent.id, agent])), [agents])
+  const isLoading = rootQuery.isLoading || repliesQuery.isLoading
+  const hasFailed = rootQuery.isError || repliesQuery.isError
+
+  return (
+    <>
       {isLoading ? (
         <Skeleton className="p-5" count={2} variant="feed" />
       ) : null}
@@ -321,6 +336,6 @@ export const ThreadInboxCard = ({
         }}
         onSendAsFile={composer.sendAsFile}
       />
-    </article>
+    </>
   )
 }

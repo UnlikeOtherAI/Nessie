@@ -14,7 +14,7 @@ import { useTabParam } from '../../../../navigation/useTabParam'
 import { formErrorMessage } from '../../../../facades/forms/form-errors'
 import { useTicketDestination } from '../../../../facades/boards/ticket-destination-hooks'
 import { useProjectBoards } from '../../../../facades/boards/hooks'
-import { type TaskRecord, useTransitionTask, useUpdateTask } from '../../../../facades/tasks/hooks'
+import { type TaskRecord, usePresentedTask, useTransitionTask, useUpdateTask } from '../../../../facades/tasks/hooks'
 import { draftKey, useDraft } from '../../../../hooks/useDraft'
 import { SaveStatus } from '../../../shared/SaveStatus'
 import { isArchivedStatus } from './kanban-config'
@@ -47,6 +47,8 @@ type TaskDialogProps = {
   onClose: () => void
   // When set, the dialog edits this task; otherwise it creates a new one.
   task?: TaskRecord | null
+  /** An open route or conversation already owns this ticket's fresh access check. */
+  detailQuery?: ReturnType<typeof usePresentedTask>
   // Create-mode context: pin the new task to a project / board / iteration.
   // Without a project the dialog asks where the ticket goes (project, then
   // board) and remembers the answer — the Create menu's Ticket opens it so.
@@ -73,6 +75,7 @@ const TaskDialogEditor = ({
   open,
   onClose,
   task,
+  detailQuery,
   projectId,
   boardId,
   taskColumnId,
@@ -203,12 +206,15 @@ const TaskDialogEditor = ({
     setDraft(openedRef.current.baseline)
     resetAutosave(openedRef.current.baseline, openedRef.current.taskColumnId ?? null)
   }, [open, resetAutosave, setDraft, task?.id])
+  const ownDetail = usePresentedTask(open && !detailQuery ? task?.id : undefined)
+  const presentation = detailQuery ?? ownDetail
+  const record = !presentation.isError && presentation.data?.id === task?.id ? presentation.data : undefined
   const hierarchy = useTaskDialogHierarchy({
     enabled: open,
     projectId: fieldsProjectId,
     homeBoardId,
     waitingForBoard: pickDestination && !destination.boardId,
-    task,
+    task: record,
     typeId,
   })
 
@@ -412,7 +418,7 @@ const TaskDialogEditor = ({
           {isEdit && task ? (
             <>
               <TaskEvalsSection canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
-              <TaskClientConversationLine taskId={task.id} />
+              {record && !presentation.isFetching ? <TaskClientConversationLine task={record} /> : null}
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               <RelatedPanel groups={['ticket.presented_in']} seed={{ kind: 'ticket', id: task.id }} />
               {task.type?.role === 'epic' ? (
