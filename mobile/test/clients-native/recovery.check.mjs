@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+import { draftId } from '../android-pages/mail-recovery.mjs'
+import { mailAccountIds } from './journeys.mjs'
+
+export async function checkRecovery(origin) {
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const control = action => fetch(origin + '/__clients-fixture', {
+    method: 'POST', headers: { 'x-clients-fixture': action },
+  })
+  const mail = origin + '/api/v1/comms/mail'
+  const account = mail + '/accounts/gmail/' + mailAccountIds.gmail
+  const draft = account + '/drafts/' + draftId
+  const status = mail + '/send-actions/' + draftId
+  const read = async path => (await (await fetch(path, { headers })).json()).data
+  const write = (path, body, method = 'POST') => fetch(path, { method, headers, body: JSON.stringify(body) })
+  assert.equal((await read(draft)).action.state, 'draft')
+  await control('mail-draft-gone')
+  assert.equal((await fetch(draft, { headers })).status, 404)
+  await control('mail-draft-offline')
+  assert.equal((await fetch(draft, { headers })).status, 503)
+  await control('mail-source-gone')
+  assert.equal((await fetch(account + '/threads/thread-1', { headers })).status, 404)
+  await control('mail-restore')
+  const saved = await (await write(draft, { body: 'My changes' }, 'PATCH')).json()
+  assert.equal((await read(draft)).body, 'My changes')
+  assert.equal((await write(account + '/send', { draftId, expectedFingerprint: saved.data.contentFingerprint })).status, 502)
+  assert.equal((await read(status)).state, 'held')
+  assert.equal((await fetch(draft, { headers })).status, 404)
+  assert.equal((await write(status + '/undo', {})).status, 200)
+  assert.equal((await read(status)).state, 'undone')
+  assert.equal((await (await fetch(origin + '/__clients-fixture')).json()).mailDraft.submissions, 1)
+  const [room] = await read(origin + '/api/v1/messaging/channels')
+  const path = origin + '/api/v1/messaging/threads/' + room.defaultThreadId + '/messages'
+  const [message] = await read(path)
+  const toggle = () => write(path + '/' + message.id + '/reactions', { emoji: '🎨' })
+  assert.equal((await toggle()).status, 200)
+  assert.equal((await read(path))[0].reactions[0].emoji, '🎨')
+  await toggle()
+  assert.deepEqual((await read(path))[0].reactions, [])
+}

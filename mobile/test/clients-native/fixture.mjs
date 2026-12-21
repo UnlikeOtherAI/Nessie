@@ -1,3 +1,4 @@
+import { draftRecovery } from '../android-pages/mail-recovery.mjs'
 import { randomUUID } from 'node:crypto'
 import { androidChannels } from '../android-pages/channels.mjs'
 import { androidWork, studioChat, proofAttachments } from '../android-pages/work.mjs'
@@ -18,6 +19,7 @@ export function createNativeClientsFixture() {
   const form = { ...sampleForm }
   let channels = process.env.ANDROID_CHANNELS_FIXTURE === '1' ? androidChannels() : null
   let work = channels && process.env.ANDROID_WORK_FIXTURE === '1' ? androidWork(form) : null
+  let drafts = work && draftRecovery(mailAccountIds.gmail)
   let journeys = createClientJourneys()
   let marker = randomUUID()
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
@@ -53,7 +55,10 @@ export function createNativeClientsFixture() {
     if (method === 'POST' && action === 'reset') {
       journeys = createClientJourneys()
       if (channels) channels = androidChannels()
-      if (work) work = androidWork(form)
+      if (work) {
+        work = androidWork(form)
+        drafts = draftRecovery(mailAccountIds.gmail)
+      }
       marker = randomUUID()
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
@@ -103,10 +108,10 @@ export function createNativeClientsFixture() {
       loseMeetingReceipt = true
     } else if (method === 'POST' && ['research-budget', 'research-identity', 'research-readonly', 'research-finished'].includes(action)) {
       researchCase = action.slice(9)
-    } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
+    } else if (method !== 'GET' && !(method === 'POST' && (drafts?.control(action) || firstEmail.control(action)))) return { status: 400, data: {} }
     return { status: 200, data: { marker, replies, notes: notes.size, denied, dashboardQueueReads, grants: [...grants],
       direct: direct && { copies: direct.copies.size, requests: direct.requests, posts: direct.posts },
-      firstEmail: firstEmail.state(), ...journeys.state() } }
+      firstEmail: firstEmail.state(), mailDraft: drafts?.state(), ...journeys.state() } }
   }
   const respond = async (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
@@ -118,6 +123,10 @@ export function createNativeClientsFixture() {
     const isProtected = pathname === '/api/auth/me' || /^\/api\/v1\/(?:identity\/accounts|comms|messaging\/threads)(\/|$)/.test(pathname)
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
+    }
+    if (drafts) {
+      const recovery = drafts.handle(pathname, method, request, json, error)
+      if (recovery !== false) return recovery
     }
     if (channels?.(route, request, ids, roomRole, direct)) return
     const products = '/api/v1/integrations/products'

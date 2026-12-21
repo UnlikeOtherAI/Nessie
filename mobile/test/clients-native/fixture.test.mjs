@@ -1,3 +1,4 @@
+import { checkRecovery } from './recovery.check.mjs'
 import { mailAccountIds } from './journeys.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -249,7 +250,7 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.ok((await read(submissions)).submissions[0].readAt)
 })
 
-test('Android can reopen scheduled hours and reach both published sharing targets', async t => {
+test('Android fixture covers scheduled hours, sharing, reaction toggles and Mail recovery', async t => {
   const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
   const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
   const read = async path => (await (await fetch(origin + '/api/v1/' + path, { headers })).json()).data
@@ -267,6 +268,7 @@ test('Android can reopen scheduled hours and reach both published sharing target
   assert.equal((await read('comms/website-chat/' + widget.id)).key, 'studio-chat')
   const form = (await read('comms/newsletter/forms')).forms[0]
   assert.equal((await read('comms/newsletter/forms/' + form.id)).title, 'Subscribe to Studio news')
+  await checkRecovery(origin)
 })
 
 test('only the first native directory read waits while the socket remains active', async t => {

@@ -170,10 +170,13 @@ for these checks. Use the synthetic account, never a customer account.
 - In print-studio, browse reactions, search for a name and a glyph and choose
   one. Check that an existing reaction still toggles and a read-only row cannot
   post a reaction.
-- Edit a saved Mail draft or reply. Reopen it after removing its provider
-  draft or original message. Confirm that the local form remains hidden. Try
-  a temporary failure and Retry. Verify the original text returns. Check an
-  interrupted send against its existing action before attempting another send.
+- Edit the fixture Gmail draft at
+  `/channels/inbox/mail/gmail/10000000-0000-4000-8000-000000000001/compose?draftId=7d000000-1111-4000-8000-000000000066`.
+  Leave, set `mail-draft-gone` or `mail-draft-offline` and reopen. Keep the
+  local text hidden. Set `mail-restore`, tap Retry and check your text returns.
+  Repeat with a reply to Launch checklist and `mail-source-gone`. Send the
+  synthetic draft. A 502 simulates losing the acknowledgement of a held send.
+  Reopen the draft, choose Undo and check `mailDraft.submissions` stays at one.
 - In hosted Channels, use the Personal Assistant header call action. Deny
   microphone permission once, grant it and call again. Verify native mute,
   captions, background audio and notification hangup. Change team during a

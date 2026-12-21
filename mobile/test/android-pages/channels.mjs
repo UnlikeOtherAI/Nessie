@@ -126,6 +126,15 @@ export function androidChannels() {
       void route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
       return true
     }
+    if (request.method() === 'POST' && pathname.endsWith('/reactions')) {
+      const message = messages.find(row => pathname === base + '/messages/' + row.id + '/reactions')
+      const emoji = request.postDataJSON().emoji
+      if (!message || !emoji || !channel.viewerCanPost) return denied()
+      const prior = message.reactions ?? []
+      const remaining = prior.filter(entry => entry.userId !== user || entry.emoji !== emoji)
+      message.reactions = remaining.length === prior.length ? [...remaining, { userId: user, emoji }] : remaining
+      return result({ message })
+    }
     if (pathname === base + '/messages' && request.method() === 'POST') {
       const body = request.postDataJSON()
       const prior = messages.find(m => m.id === body.clientMessageId)
