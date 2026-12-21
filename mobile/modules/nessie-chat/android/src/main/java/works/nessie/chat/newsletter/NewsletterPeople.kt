@@ -16,7 +16,7 @@ internal fun marketingRecordPath(reference: JSONObject): String? {
     val parts = listOf("provider", "teamKey", "recordId").map { reference.text(it) }
     if (parts.first() !in setOf("deepcrm", "hubspot") ||
         parts.any { it.isBlank() || it == "." || it == ".." }) return null
-    return "/comms/customers/" + parts.joinToString("/", transform = ::segment)
+    return "/comms/customers/" + parts.joinToString("/") { segment(it) }
 }
 
 @Composable
@@ -39,47 +39,54 @@ internal fun NewsletterPeople(session: PageSession, path: String, signup: Boolea
     ClientMarketingField(label("search"), search, { search = it.take(200) })
     PageButton(label("search")) { query = search.trim() }
     key(base, filter, query, LocalGrantRevision.current) {
-        var notice by remember { mutableStateOf("") }
-        var cursor by remember(actions.version) { mutableStateOf("") }
-        var previous by remember(actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-        val read = readPageWithPolicy(cursor to actions.version, actions.version, clearOnAccessLoss = true) {
-            session.get(clientMarketingQuery(base, "filter" to filter, "q" to query, "cursor" to cursor))
+        NewsletterPeoplePage(session, base, signup, filter, query, actions)
+    }
+}
+
+@Composable
+private fun NewsletterPeoplePage(
+    session: PageSession, base: String, signup: Boolean, filter: String, query: String, actions: PageActions,
+) {
+    var notice by remember { mutableStateOf("") }
+    var cursor by remember(actions.version) { mutableStateOf("") }
+    var previous by remember(actions.version) { mutableStateOf(emptyList<JSONObject>()) }
+    val read = readPageWithPolicy(cursor to actions.version, actions.version, clearOnAccessLoss = true) {
+        session.get(clientMarketingQuery(base, "filter" to filter, "q" to query, "cursor" to cursor))
+    }
+    if (read.failed) NessieErrorState(formsCopy(session, "loadFailedOne"), onRetry = { actions.refresh() })
+    if (read.loading) NessieSpinner(label = session.copy("Loading…"))
+    if (read.accessLost) {
+        LaunchedEffect(Unit) {
+            previous = emptyList()
+            notice = ""
         }
-        if (read.failed) NessieErrorState(formsCopy(session, "loadFailedOne"), onRetry = actions::refresh)
-        if (read.loading) NessieSpinner(label = session.copy("Loading…"))
-        if (read.accessLost) {
-            LaunchedEffect(Unit) {
-                previous = emptyList()
-                notice = ""
-            }
-            return@key
-        }
-        if (notice.isNotEmpty()) PageNote(notice)
-        val rows = (previous + read.value?.rows("rows").orEmpty()).distinctBy { it.id }
-        if (read.value != null && rows.isEmpty()) NessieEmptyState(label("empty"))
-        NessieSection {
-            for (row in rows) key(row.id) {
-                val name = row.clientMarketingLabel()
-                val state = if (signup) label("states." + row.text("state"))
-                    else newsletterCopy(session, "outcomes." + row.text("outcome"))
-                var expanded by remember { mutableStateOf(false) }
-                NessieDisclosure(name, expanded, { expanded = it }, detail = state) {
-                    PageNote(row.text("email"))
-                    if (signup) SignupDetails(session, base, row, actions) { notice = it }
-                    else RecipientDetails(session, row)
-                    marketingRecordPath(row.obj("record"))?.let { target ->
-                        PageButton(newsletterCopy(session, "recipients.openContact", "name" to name)) {
-                            session.open(target)
-                        }
+        return
+    }
+    if (notice.isNotEmpty()) PageNote(notice)
+    val rows = (previous + read.value?.rows("rows").orEmpty()).distinctBy { it.id }
+    if (read.value != null && rows.isEmpty()) NessieEmptyState(newsletterCopy(session, if (signup) "forms.signups.empty" else "recipients.empty"))
+    NessieSection {
+        for (row in rows) key(row.id) {
+            val name = row.clientMarketingLabel()
+            val state = if (signup) newsletterCopy(session, "forms.signups.states." + row.text("state"))
+                else newsletterCopy(session, "outcomes." + row.text("outcome"))
+            var expanded by remember { mutableStateOf(false) }
+            NessieDisclosure(name, expanded, { expanded = it }, detail = state) {
+                PageNote(row.text("email"))
+                if (signup) SignupDetails(session, base, row, actions) { notice = it }
+                else RecipientDetails(session, row)
+                marketingRecordPath(row.obj("record"))?.let { target ->
+                    PageButton(newsletterCopy(session, "recipients.openContact", "name" to name)) {
+                        session.open(target)
                     }
                 }
             }
         }
-        val next = read.value?.obj("meta")?.text("nextCursor").orEmpty()
-        if (next.isNotEmpty() && next != cursor) PageButton(newsletterCopy(session, "recipients.more"), !read.loading) {
-            previous = rows
-            cursor = next
-        }
+    }
+    val next = read.value?.obj("meta")?.text("nextCursor").orEmpty()
+    if (next.isNotEmpty() && next != cursor) PageButton(newsletterCopy(session, "recipients.more"), !read.loading) {
+        previous = rows
+        cursor = next
     }
 }
 
@@ -94,7 +101,7 @@ private fun RecipientDetails(session: PageSession, row: JSONObject) {
     if (last.isNotEmpty()) NessieValueRow(label("recipients.lastActivity"), session.copy.date(last))
     val failure = row.text("failure")
     if (failure.isNotBlank() && row.text("outcome") in listOf("failed", "bounced")) {
-        PageNote(newsletterFailureKey(failure)?.let(::label) ?: failure)
+        PageNote(newsletterFailureKey(failure)?.let { label(it) } ?: failure)
     }
     val bounce = row.text("bounce")
     if (bounce.isNotEmpty()) PageNote(label("recipients.bounce.$bounce"))
