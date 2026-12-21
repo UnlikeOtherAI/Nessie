@@ -55,6 +55,7 @@ export async function checkRecovery(origin) {
   assert.equal((await write(status + '/undo', {})).status, 200)
   assert.equal((await read(status)).state, 'undone')
   assert.equal((await (await fetch(origin + '/__clients-fixture')).json()).mailDraft.submissions, 1)
+  const { recovery } = await (await control('android-recovery')).json()
   const voice = origin + '/api/v1/messaging/voice'
   assert.equal((await read(voice + '/capability')).available, true)
   const speech = await write(voice + '/transcriptions', { audioBase64: 'AAA=', idempotencyKey: draftId, locale: 'en' })
@@ -68,7 +69,6 @@ export async function checkRecovery(origin) {
   await toggle()
   assert.deepEqual((await read(path))[0].reactions, [])
 
-  const { recovery } = await (await control('android-recovery')).json()
   const smtp = mail + '/accounts/mailbox/' + mailAccountIds.operations
   const refused = await write(smtp + '/send', { idempotencyKey: recovery.action })
   assert.equal(refused.status, 409)
