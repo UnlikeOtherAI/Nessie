@@ -13,7 +13,8 @@ export const requireReadableOutcomeJob = async (
   const { job, viewer } = result
   if (job.rootRunId && !await canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements, runId: job.rootRunId,
+    sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity,
+    liveEntitlements: viewer.entitlements, runId: job.rootRunId,
   })) throw new OutcomeJobError('OUTCOME_JOB_NOT_FOUND', 'Job not found.', 404)
   const lead = await prisma.agent.findFirst({ where: {
     id: job.leadAgentId, organizationId: viewer.organizationId, deletedAt: null,

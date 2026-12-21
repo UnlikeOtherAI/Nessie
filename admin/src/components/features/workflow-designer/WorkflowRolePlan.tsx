@@ -68,7 +68,9 @@ export function WorkflowRolePlan({ plan, onChange, upstream }: {
       onChange={e => edit(p => { p.guardRails.requireDistinctModels = e.target.checked })} /> {t('v2.distinct')}</label>
     <label>{t('v2.family')}
       <select multiple value={policy.crossFamilyAgainstStepIds}
-        onChange={e => edit(p => { p.guardRails.crossFamilyAgainstStepIds = Array.from(e.target.selectedOptions, o => o.value) })}>
+        onChange={e => edit(p => {
+          p.guardRails.crossFamilyAgainstStepIds = Array.from(e.target.selectedOptions, o => o.value)
+        })}>
         {upstream.map(n => <option key={n.id} value={n.id}>{n.title}</option>)}
       </select>
     </label>

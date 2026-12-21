@@ -48,9 +48,10 @@ export const withTriggerPlacement = (prisma: PrismaStub): PrismaStub => {
   const triggers = prisma.agentTrigger as {
     create?: (input: { data: Record<string, unknown> }) => Promise<{ id: string }>
     findUnique?: unknown
+    findUniqueOrThrow?: unknown
   } | undefined
   const create = triggers?.create
-  if (!create || triggers?.findUnique || prisma.$queryRaw) return prisma
+  if (!create || triggers?.findUnique || triggers?.findUniqueOrThrow || prisma.$queryRaw) return prisma
   const rows = new Map<string, Record<string, unknown>>()
   return {
     ...prisma,
@@ -59,9 +60,14 @@ export const withTriggerPlacement = (prisma: PrismaStub): PrismaStub => {
       create: async (input: { data: Record<string, unknown> }) => {
         const saved = await create(input)
         rows.set(saved.id, { reportThreadId: null, ...input.data, ...saved })
-        return saved
+        return { id: saved.id }
       },
       findUnique: async ({ where }: { where: { id: string } }) => rows.get(where.id) ?? null,
+      findUniqueOrThrow: async ({ where }: { where: { id: string } }) => {
+        const row = rows.get(where.id)
+        assert.ok(row, 'Expected to read the trigger created in this transaction')
+        return row
+      },
     },
     $queryRaw: async (query: { sql: string; values: string[] }) => {
       assert.match(query.sql, /SELECT id FROM agent_triggers WHERE id = .+ FOR NO KEY UPDATE/)

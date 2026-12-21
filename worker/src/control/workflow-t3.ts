@@ -26,7 +26,8 @@ function evidence(unit: WorkUnit) {
   const head = (unit.pullRequest as { headSha?: string } | null)?.headSha
   return (Array.isArray(unit.evidence) ? unit.evidence : []).filter(item => {
     const e = item as Record<string, unknown>
-    return e?.headSha === head && e.workUnit === unit.id && e.generation === unit.generation && e.repo === unit.repository
+    return e?.headSha === head && e.workUnit === unit.id
+      && e.generation === unit.generation && e.repo === unit.repository
   }) as unknown as Evidence[]
 }
 
@@ -45,7 +46,8 @@ export async function dispatchWorkflowT3(input: WorkflowT3Input): Promise<Workfl
     trigger: { is: { enabled: true, status: 'active', type: 'ticket_changed', retiredAt: null } },
   }, select: { id: true, projectId: true, agentId: true, task: { select: { assigneeAgentId: true } },
     trigger: { select: { id: true, launchRevision: true, agentId: true, config: true, targetChannelId: true } } } })
-  if (!work?.trigger?.targetChannelId || work.agentId !== work.task.assigneeAgentId || work.trigger.agentId !== work.agentId)
+  if (!work?.trigger?.targetChannelId || work.agentId !== work.task.assigneeAgentId
+    || work.trigger.agentId !== work.agentId)
     return wait('ticket_assignment_required')
   const { agentId, projectId, trigger } = work
   const config = TicketChangedStoredConfigSchema.safeParse(trigger.config)
@@ -61,7 +63,8 @@ export async function dispatchWorkflowT3(input: WorkflowT3Input): Promise<Workfl
     const target = resolveWorkflowDefaultWorkUnit(routes)
     if (!target) return wait('work_unit_required')
     const branch = 'nessie/' + taskId + '/' + id
-    units.push(await db.workUnit.upsert({ where: { workflowRunId_repository_branch: { workflowRunId: id, repository: target.repository, branch } },
+    units.push(await db.workUnit.upsert({
+      where: { workflowRunId_repository_branch: { workflowRunId: id, repository: target.repository, branch } },
       create: { workflowRunId: id, branch, repository: target.repository, workspace: target.workspace }, update: {} }))
   }
   if (!units.length) return wait('work_unit_required')
@@ -137,7 +140,9 @@ export async function dispatchWorkflowT3(input: WorkflowT3Input): Promise<Workfl
         } else if (!evidence(prior).some(e => e.passed && (edge.requiredState === 'merged' ? e.merged :
           e.environment === (edge.requiredState === 'deployed' ? 'staging' : 't3_review')))) return wait('t3_session')
       }
-      const turn = writer && await db.devTicketTurn.findUnique({ where: { writerId_requestKey: { writerId: writer.id, requestKey: key } } })
+      const turn = writer && await db.devTicketTurn.findUnique({
+        where: { writerId_requestKey: { writerId: writer.id, requestKey: key } }
+      })
       if (writer && turn && observed && turn.runId === observed.runId && turn.runId === writer.lastRunId) {
         if (observed.status === 'completed') return { state: 'completed', output: {
           workUnit: unit.id, session: writer.id, runId: turn.runId, model: observed.model, family,

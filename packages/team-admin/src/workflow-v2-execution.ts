@@ -81,7 +81,9 @@ export type WorkflowAttempt = {
   revisionId?: string
   visit?: string[]
   perform: (node: WorkflowNodeV2, document: Record<string, unknown>, previous: WorkflowNodeResult | undefined,
-    frame: { path: string[]; cursor: WorkflowCursor; visit: string[]; documents: Map<string, Record<string, unknown>> }) => Promise<WorkflowNodeResult>
+    frame: {
+      path: string[]; cursor: WorkflowCursor; visit: string[]; documents: Map<string, Record<string, unknown>>
+    }) => Promise<WorkflowNodeResult>
 }
 
 /** One dispatch drains independent waves. Only a fresh dispatch revisits waits.
@@ -121,7 +123,9 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
           steps: snapshots, run: { ...live.run as object, loops: cursor.loops,
             ...(input.revisionId ? { workflowRevision: input.revisionId } : {}) } })
       }
-      const decisions = await Promise.all([...documents.values()].map(doc => evaluateWorkflowGate(node, workflowPredicate(doc))))
+      const decisions = await Promise.all(
+        [...documents.values()].map(doc => evaluateWorkflowGate(node, workflowPredicate(doc)))
+      )
       const blocked = decisions.find(r => r?.state === 'failed') ?? decisions.find(r => r?.state === 'waiting')
       if (blocked) return blocked
       const first = decisions[0]
@@ -149,7 +153,9 @@ export async function executeWorkflowAttempt(input: WorkflowAttempt): Promise<'w
           persist: () => input.persist(cursor) })
         return { state, outcome: 'subworkflow' }
       }
-      const performed = await input.perform(node, document, previous[node.id], { path, cursor, visit: nextVisit, documents })
+      const performed = await input.perform(node, document, previous[node.id], {
+        path, cursor, visit: nextVisit, documents
+      })
       return stamp ? { ...performed, deploymentStamp: stamp, deployed } : performed
     }))
     for (const [i, result] of outcomes.entries()) {

@@ -1,10 +1,13 @@
 import { Prisma } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import { pinnedFetch } from '@nessie/runtime'
-import { DeliveryShaSchema, HumanAuthorizationOriginSchema, LiveVerificationAuthorityChangeSchema, LiveVerificationCheckSchema, LiveVerificationEvalSchema,
+import {
+  DeliveryShaSchema, HumanAuthorizationOriginSchema, LiveVerificationAuthorityChangeSchema,
+  LiveVerificationCheckSchema, LiveVerificationEvalSchema,
   LiveVerificationTargetSchema } from '@nessie/schemas'
 import {
-  canManageLiveVerification, changeTicketLiveVerificationAuthority, checkTicketLiveVerification, findAccessibleTask, hasConnectedDelivery, liveVerificationSandboxWhere, projectInTeamWhere,
+  canManageLiveVerification, changeTicketLiveVerificationAuthority, checkTicketLiveVerification,
+  findAccessibleTask, hasConnectedDelivery, liveVerificationSandboxWhere, projectInTeamWhere,
   readTicketVerification, runSandboxTicketChallenge,
 } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
@@ -87,7 +90,9 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
       })
       if (!project) return 'not_found'
       if (!await canManageLiveVerification(tx, owner)) return 'forbidden'
-      if (sandbox && !await tx.board.count({ where: liveVerificationSandboxWhere(teamId, sandbox.projectId, sandbox.boardId) })) {
+      if (sandbox && !await tx.board.count({
+        where: liveVerificationSandboxWhere(teamId, sandbox.projectId, sandbox.boardId)
+      })) {
         return 'sandbox_invalid'
       }
       const required = project.liveVerificationRequired || target !== null
@@ -128,7 +133,8 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
             AND: [channelInTeamWhere(teamId, teamViewerOf(access.actorContext))] } } } },
         select: { id: true, name: true }, orderBy: [{ name: 'asc' }, { id: 'asc' }],
       }) : undefined
-    const evals = await prisma.taskEval.findMany({ where: { taskId: params.taskId, liveVerification: { not: Prisma.DbNull } },
+    const evals = await prisma.taskEval.findMany({
+      where: { taskId: params.taskId, liveVerification: { not: Prisma.DbNull } },
       select: { id: true, title: true, liveVerification: true }, orderBy: { sequence: 'asc' } })
     return createApiResponse({
       projectId: ticket.projectId, environment: ticket.target?.url ?? null,

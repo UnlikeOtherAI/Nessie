@@ -15,7 +15,9 @@ type Tester = NonNullable<LiveVerificationProof['tester']>
 export async function canManageLiveVerification(tx: Prisma.TransactionClient, actor: TaskActor) {
   if (!actor.userId || !actor.teamId || actor.origin?.kind !== 'session' || actor.agentId) return false
   const team = await tx.team.findFirst({ where: { id: actor.teamId, project: { organizationId: actor.organizationId },
-    systemManaged: false }, select: { externalTeamId: true, project: { select: { organization: { select: { externalOrgId: true } } } } } })
+    systemManaged: false },
+    select: { externalTeamId: true, project: { select: { organization: { select: { externalOrgId: true } } } } }
+  })
   if (!team) return false
   if (team.project.organization.externalOrgId) {
     if (!team.externalTeamId || !actor.humanAuthorityContext) return false
@@ -63,10 +65,14 @@ function historicalAssignee(tx: Prisma.TransactionClient, taskId: string,
 async function isProjectTestingAgent(tx: Prisma.TransactionClient, ticket: Ticket, teamId: string, agentId: string) {
   return !!await tx.agent.count({ where: { id: agentId, organizationId: ticket.organizationId,
     visibility: 'team', deletedAt: null, agentKind: 'shared', OR: [{ teamId }, { teamId: null }] } })
-    && !!await tx.project.count({ where: { id: ticket.projectId, archivedAt: null, AND: [agentBoundProjectWhere(agentId, teamId)] } })
+    && !!await tx.project.count({
+      where: { id: ticket.projectId, archivedAt: null, AND: [agentBoundProjectWhere(agentId, teamId)] }
+    })
 }
 
-export async function canRecordLiveVerification(tx: Prisma.TransactionClient, ticket: Ticket, teamId: string, tester: Tester) {
+export async function canRecordLiveVerification(
+  tx: Prisma.TransactionClient, ticket: Ticket, teamId: string, tester: Tester
+) {
   if (tester.kind === 'user') {
     return !await tx.task.count({ where: { id: ticket.id, assigneeUserId: tester.userId } })
       && !await historicalAssignee(tx, ticket.id, 'assigneeUserId', tester.userId)
@@ -118,11 +124,13 @@ export async function changeTicketLiveVerificationAuthority(prisma: PrismaClient
       if (!authority.tester) return 'saved'
       delete authority.tester
     }
-    if (wakeOrigin?.organizationId === actor.organizationId && wakeOrigin.teamId === teamId && wakeOrigin.userId === userId) {
+    if (wakeOrigin?.organizationId === actor.organizationId
+      && wakeOrigin.teamId === teamId && wakeOrigin.userId === userId) {
       authority.wakeOrigin = wakeOrigin
     }
     await tx.task.update({ where: { id: taskId }, data: { liveVerificationAuthority: authority } })
-    const { wakeOrigin: _privateOrigin, ...publicAuthority } = authority
+    const publicAuthority = { ...authority }
+    delete publicAuthority.wakeOrigin
     await tx.taskEvent.create({ data: { taskId, eventType: 'live_verification_authority_changed',
       payload: { action: change.action, by: userId, origin: { kind: 'session' }, authority: publicAuthority } } })
     return 'saved'

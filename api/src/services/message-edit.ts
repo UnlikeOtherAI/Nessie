@@ -38,7 +38,8 @@ export const updateMessage = async (
 ): Promise<UpdateMessageResult> => {
   const existing = await prisma.message.findFirst({
     where: { id: input.messageId, threadId: input.threadId },
-    select: { id: true, content: true, userId: true, role: true, deletedAt: true, metadata: true, requiresConfirmation: true,
+    select: { id: true, content: true, userId: true, role: true, deletedAt: true,
+      metadata: true, requiresConfirmation: true,
       thread: { select: { channel: { select: {
         id: true, organizationId: true, teamId: true, type: true, systemChannelType: true,
         adminOnlyPosting: true, organization: { select: { externalOrgId: true } },

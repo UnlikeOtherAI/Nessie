@@ -9,8 +9,8 @@ export const SavedTaskCardSchema = TaskRecordSchema.pick({
   id: true, organizationId: true, projectId: true, boardId: true, iterationId: true,
   parentTaskId: true, parentPosition: true, type: true, status: true, priority: true,
   dueDate: true, archivedAt: true, title: true, assigneeUserId: true, assigneeAgentId: true,
-  ownerUserId: true, labels: true, commentCount: true, attachmentCount: true, evalProgress: true, liveVerificationState: true,
-  createdAt: true, updatedAt: true,
+  ownerUserId: true, labels: true, commentCount: true, attachmentCount: true,
+  evalProgress: true, liveVerificationState: true, createdAt: true, updatedAt: true,
 })
 export const SavedBoardCardSchema = SavedTaskCardSchema.merge(BoardTaskRecordSchema.pick({
   columnId: true, position: true,

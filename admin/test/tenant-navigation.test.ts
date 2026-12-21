@@ -268,7 +268,10 @@ test('OrgPortal leaves the portal host through the shared policy', () => {
   // switch, which read as "no address" and sent every pick to the canonical
   // origin (seen on production, 2026-10-06).
   assert.match(portal,
-    /fetchTeamHostUrl\(\s*createSessionAuthClient\(readCurrentToken\(\), sessionAuth\), team\.teamId, \{ throwOnError: true \}/)
+    new RegExp(
+      /fetchTeamHostUrl\(\s*createSessionAuthClient\(readCurrentToken\(\), sessionAuth\), /.source
+      + /team\.teamId, \{ throwOnError: true \}/.source,
+    ))
   assert.doesNotMatch(portal, /useApiClient/)
 })
 

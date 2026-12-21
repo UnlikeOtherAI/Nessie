@@ -23,7 +23,7 @@ const columnFor = (format: 'plain' | 'multiline'): TableColumn => ({
   removedBy: null,
   kind: 'text',
   options: { format },
-} as unknown as TableColumn
+} as unknown as TableColumn)
 
 /** Open an editor that already holds the key that started editing. */
 const open = async (format: 'plain' | 'multiline') => {

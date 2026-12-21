@@ -54,7 +54,8 @@ export async function selectWorkflowReview(request: ReviewRequest, writer: Ticke
           if (effort !== 'inherit' && (!m.effortOptionId || !m.efforts.includes(effort))) return []
           const family = monitorProvider(p.driver)
           if (exclusions?.families.includes(family) || exclusions?.models.includes(m.model)) return []
-          return [{ choiceId: p.choiceId, model: m.model, preferred: family === policy.provider && m.model === policy.model,
+          return [{ choiceId: p.choiceId, model: m.model,
+            preferred: family === policy.provider && m.model === policy.model,
             options: m.effortOptionId && effort !== 'inherit' ? [{ id: m.effortOptionId, value: effort }] : [] }]
         }))
         const selected = offered.find(o => o.preferred) ?? offered[0]

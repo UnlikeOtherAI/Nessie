@@ -80,7 +80,9 @@ const resolveWorkflowBindingScope = (
   context: WorkflowBindingContext & { taintedRefs: ReadonlySet<string> },
 ): unknown => {
   if (reference.kind === 'live') {
-    return redactWorkflowSecretValues(getPathValue(context.live?.[reference.scope], reference.path), context.taintedRefs)
+    return redactWorkflowSecretValues(
+      getPathValue(context.live?.[reference.scope], reference.path),
+      context.taintedRefs)
   }
   if (reference.kind === 'workflow') {
     const source =

@@ -26,7 +26,8 @@ test('the page editor is a borderless writing canvas with descriptive placeholde
   assert.match(editor, /\? t\('publish'\)/)
   assert.match(editor, /label: isDraftSaving \? t\('saving'\) : t\('saveDraft'\)/)
   assert.match(editor, /const isDraftSaving = isSaving && pendingAction === 'draft'/)
-  assert.match(editor, /const isPrimarySaving = isCreatePublish \? \(isSaving && pendingAction !== 'draft'\) : isSaving/)
+  assert.match(editor,
+    /const isPrimarySaving = isCreatePublish \? \(isSaving && pendingAction !== 'draft'\) : isSaving/)
   assert.match(editor, /mode === 'create' && createAction === 'publish' && publishOnCreate\.current/)
   assert.match(editor, /createAction = 'publish'/)
   assert.match(styles, /\.kb-reader,\s*\.kb-editor-body\s*\{[^}]*container-type: inline-size/)

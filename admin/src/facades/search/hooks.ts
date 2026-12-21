@@ -145,7 +145,8 @@ export const useEntitySearch = (
     hits,
     invalidCursor,
     isFetchingMore: result.isFetchingNextPage,
-    isLoading: requested.length >= MIN_QUERY_LENGTH && (!current || result.isLoading || (ready && result.isFetching && !matched)),
+    isLoading: requested.length >= MIN_QUERY_LENGTH
+      && (!current || result.isLoading || (ready && result.isFetching && !matched)),
     loadMore: () => { if (result.hasNextPage && !result.isFetchingNextPage) void result.fetchNextPage() },
     restart: () => { void queryClient.resetQueries({ queryKey }) },
   }

@@ -7,7 +7,9 @@ import { deliverAuthorizedSignal } from './workflow-ticket-events.js'
 
 /** The signed event is a wake-up, never a successful check. A repository can
  * have several outstanding PRs, so resolve a ticket only from its exact PR. */
-export async function dispatchRepositoryWorkflow(db: PrismaClient, input: unknown, admission?: HumanAuthorityAdmission) {
+export async function dispatchRepositoryWorkflow(
+  db: PrismaClient, input: unknown, admission?: HumanAuthorityAdmission
+) {
   const event = WorkflowRepositoryEventSchema.parse(input)
   const receipt = await db.agentTriggerDelivery.findFirst({
     where: { id: event.deliveryId, triggerId: event.triggerId, payload: { path: ['fingerprint'], equals: event.fingerprint } },
@@ -42,7 +44,8 @@ export async function dispatchRepositoryWorkflow(db: PrismaClient, input: unknow
   const ticketId = linked?.taskId ?? (number === source.pr ? source.ticketId : undefined)
   if (!ticketId || !number || (event.action === 'checks_completed' && event.headSha !== (linked?.prHead ?? source.head))) return
   const ticket = await db.task.findFirst({ where: { id: ticketId, organizationId, projectId, archivedAt: null },
-    select: { id: true, projectId: true, boardId: true, organizationId: true, typeId: true, labels: { select: { labelId: true } } } })
+    select: { id: true, projectId: true, boardId: true, organizationId: true, typeId: true,
+      labels: { select: { labelId: true } } } })
   if (!ticket) return
   const board = await resolveTaskHomeBoard(db, ticket)
   return deliverAuthorizedSignal(db, organizationId, teamId, {

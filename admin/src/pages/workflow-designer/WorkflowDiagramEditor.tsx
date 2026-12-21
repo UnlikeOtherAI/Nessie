@@ -27,7 +27,9 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
   }), [graph, t])
   const current = graph.nodes.find(n => n.id === selected)
   const monitor = graph.monitors.find(m => m.id === selected)
-  const viewport = useWorkflowViewport({ canvasRef, nodes, onBackgroundClick: () => { select(null); setOrigin(undefined) } })
+  const viewport = useWorkflowViewport({
+    canvasRef, nodes, onBackgroundClick: () => { select(null); setOrigin(undefined) }
+  })
   const { fit } = viewport
   useEffect(() => {
     if (!canvasRef.current || typeof ResizeObserver === 'undefined') return
@@ -110,7 +112,10 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
         </select>
         {units ? <button type="button" disabled={disabled || graph.nodes.length >= 64} onClick={() => {
           const node = { ...newNode('t3_session', t('v2.workUnit')), id: crypto.randomUUID() }
-          change({ ...graph, nodes: [...graph.nodes, node], layout: { ...graph.layout, [node.id]: viewport.getInsertionPoint(0) } })
+          change({
+            ...graph, nodes: [...graph.nodes, node],
+            layout: { ...graph.layout, [node.id]: viewport.getInsertionPoint(0) }
+          })
           select(node.id)
         }}>+ {t('v2.workUnit')}</button> : <>
         <select disabled={disabled} aria-label={t('addStep')} value="" onChange={e => {
@@ -140,8 +145,11 @@ export function WorkflowDiagramEditor({ graph, change, context, disabled, units,
         <button type="button" aria-label={t('closeStepSettings')} onClick={() => select(null)}>×</button>
       </header>
       {current && units && <WorkflowUnitInspector editor={units} id={current.id} connect={connect} remove={remove} />}
-      {current && !units && <WorkflowV2Inspector key={current.id} node={current} graph={graph} connect={connect} remove={remove}
-        context={context} revisions={revisions} change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })} />}
+      {current && !units && <WorkflowV2Inspector key={current.id} node={current} graph={graph}
+        connect={connect} remove={remove}
+        context={context} revisions={revisions}
+        change={next => change({ ...graph, nodes: graph.nodes.map(n => n.id === current.id ? next : n) })}
+      />}
       {monitor && <button type="button" onClick={remove}>{t('v2.remove')}</button>}
       {monitor && <fieldset>
         <legend>{t('v2.monitor_progress')}</legend>

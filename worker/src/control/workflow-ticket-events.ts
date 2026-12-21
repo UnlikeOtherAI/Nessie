@@ -41,7 +41,8 @@ export async function dispatchWorkflowTicketEvent(prisma: PrismaClient, job: Tri
   if (['created', 'assigned'].includes(eventType) && task.assignmentEventId === deliveryId &&
     (assigneeAgentId || assigneeUserId) && !task.assigneeAgent?.deletedAt) {
     triggers.push({ kind: 'ticket_assigned', ...(assigneeAgentId ? { agentId: assigneeAgentId } : {}),
-      ...(assigneeUserId ? { userId: assigneeUserId } : {}), ...(task.assigneeAgent ? { role: task.assigneeAgent.role } : {}) })
+      ...(assigneeUserId ? { userId: assigneeUserId } : {}),
+      ...(task.assigneeAgent ? { role: task.assigneeAgent.role } : {}) })
   }
   if (eventType === 'column_entered' && task.columnEventId === deliveryId) {
     const move = ColumnEnteredTaskEventPayloadSchema.safeParse(event.payload)
@@ -77,7 +78,8 @@ export async function prepareWorkflowSignal(prisma: PrismaClient, organizationId
   const actor: AuthorizedActionContext = {
     actor: { actorId: proof.userId, actorType: 'user' },
     tenant: { organizationId: proof.organizationId, teamId: proof.teamId },
-    actionContext: { requestId: deliveryId, effectiveUserId: proof.userId, teamId: proof.teamId, uoaIdentity: proof.uoaIdentity },
+    actionContext: { requestId: deliveryId, effectiveUserId: proof.userId,
+      teamId: proof.teamId, uoaIdentity: proof.uoaIdentity },
   }
   // Roles come exclusively from current admission, never a saved role.
   try {
@@ -93,7 +95,8 @@ export async function prepareWorkflowSignal(prisma: PrismaClient, organizationId
     if (e instanceof HumanAuthorityDeferredError && e.authorityStatus === 'denied') return lapse()
     throw e
   }
-  if (!isWorkflowAdmin(actor) || ticketId && !await findAccessibleTask(prisma, workflowViewer(actor), ticketId)) return lapse()
+  if (!isWorkflowAdmin(actor)
+    || ticketId && !await findAccessibleTask(prisma, workflowViewer(actor), ticketId)) return lapse()
   if (projectId && !await canModifyProject(prisma, workflowViewer(actor), projectId)) return lapse()
   return { actor, grantId: installation.grantId }
 }

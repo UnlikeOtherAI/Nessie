@@ -62,7 +62,8 @@ export async function runSandboxTicketChallenge(prisma: PrismaClient, key: strin
     const ticket = await readTicketVerification(tx, challenge.taskId)
     const sandbox = ticket?.target?.sandbox
     if (!sandbox || ticket.projectId !== challenge.projectId
-      || ticket.targetRevision !== challenge.targetRevision || ticket.liveVerificationRevision !== challenge.evalRevision
+      || ticket.targetRevision !== challenge.targetRevision
+      || ticket.liveVerificationRevision !== challenge.evalRevision
       || ticket.archivedAt || !isLiveVerificationCheckStatus(ticket)) return false
     const declaration = await tx.taskEval.findFirst({ where: { id: challenge.evalId, taskId: challenge.taskId },
       select: { liveVerification: true } })

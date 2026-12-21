@@ -191,7 +191,10 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     if (receipt) {
       if (receipt.digest !== digest) throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This prepare key was used for different input')
       const result = receipt.result as unknown as OutboxPrepareResult
-      return { ...result, replayed: true, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
+      return {
+        ...result, replayed: true,
+        request: { ...result.request, created: false, cardMessageId: request.cardMessageId }
+      }
     }
   }
   const addresses = input.channel === 'email' ? input.messages.flatMap(m =>
