@@ -125,7 +125,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/push` | `PushCredentialsPage` | Hosted |
 | `/admin/advanced/debug` | `SessionDebugPage` | Hosted |
 | `/admin/personal/profile` | `SettingsProfilePage` | Hosted |
-| `/admin/personal/notifications` | `NotificationsPage` | Hosted |
+| `/admin/personal/notifications` | `NotificationsPage` | Native |
 | `/admin/personal/appearance` | `AppearancePage` | Hosted |
 | `/admin/personal/status` | `StatusesPage` | Native |
 | `/admin/personal/status/:statusId` | `StatusDetailPage` | Native |

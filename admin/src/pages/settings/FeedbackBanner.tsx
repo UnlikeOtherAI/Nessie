@@ -1,6 +1,7 @@
 import { Notice } from '../../components/primitives/Notice'
 
-export type SettingsFeedback = { kind: 'success' | 'error'; message: string }
+import type { SettingsFeedback } from '../../components/shared/settings-feedback'
+export type { SettingsFeedback } from '../../components/shared/settings-feedback'
 
 /**
  * Inline success/error banner shared across settings pages. `role="alert"` so

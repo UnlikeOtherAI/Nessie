@@ -15,10 +15,14 @@ struct NativeAdminPage: View {
     return strings
   }
 
-  private func send(_ command: Int?, in snapshot: AdminSnapshot) {
+  private func send(_ command: Int?, in snapshot: AdminSnapshot, clock: Date? = nil) {
     guard let command, api.isActive, api.adminScreen?.revision == snapshot.revision else { return }
     let items = snapshot.screen.sheet?.items ?? snapshot.screen.items
     let key = "\(snapshot.revision):\(command)"
+    if let clock {
+      action("admin", key + ":" + String(Int64((clock.timeIntervalSince1970 * 1_000).rounded())))
+      return
+    }
     guard let form = items.first(where: { $0.kind == .submit && $0.run == command })?.form else {
       action("admin", key)
       return
@@ -37,7 +41,7 @@ struct NativeAdminPage: View {
     NessieScreen {
       if let snapshot = api.adminScreen, snapshot.path == api.path {
         ForEach(snapshot.screen.items) { item in
-          control(item) { send($0, in: snapshot) }
+          control(item, in: snapshot)
         }
       } else {
         NessieSpinner()
@@ -50,7 +54,7 @@ struct NativeAdminPage: View {
       })
     ) {
       if let snapshot = api.adminScreen, let current = snapshot.screen.sheet {
-        ForEach(current.items) { item in control(item) { send($0, in: snapshot) } }
+        ForEach(current.items) { item in control(item, in: snapshot) }
       }
     }
     .onChange(of: sheet != nil) { _, _ in
@@ -114,7 +118,23 @@ struct NativeAdminPage: View {
     }
   }
 
-  @ViewBuilder private func control(_ item: AdminSnapshot.Item, send: @escaping (Int?) -> Void) -> some View {
+  @ViewBuilder private func preference(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
+    let label = item.label ?? ""
+    if item.kind == .switchRow {
+      NessieSwitchRow(label, detail: item.detail, isOn: Binding(
+        get: { item.checked == true },
+        set: { if $0 != item.checked { send(item.run, in: snapshot) } }
+      )).disabled(item.run == nil || item.run == 0)
+    } else if let raw = item.value, let milliseconds = Double(raw) {
+      NessieDateField(label, selection: Binding(
+        get: { Date(timeIntervalSince1970: milliseconds / 1_000) },
+        set: { send(item.run, in: snapshot, clock: $0) }
+      ), mode: .time).nessiePageMargin()
+    }
+  }
+
+  @ViewBuilder private func control(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
+    let send: (Int?) -> Void = { self.send($0, in: snapshot) }
     let label = item.label ?? ""
     let options = item.choices ?? []
     let selection = Binding<String>(
@@ -123,6 +143,8 @@ struct NativeAdminPage: View {
         if value != item.selected { send(options.first { $0.id == value }?.run) }
       })
     switch item.kind {
+    case .switchRow, .clock:
+      preference(item, in: snapshot)
     case .row:
       listRow(item, label: label, options: options, send: send)
     case .time, .dateTime, .field, .area, .toggle:

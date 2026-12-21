@@ -273,3 +273,28 @@ test('operator telemetry accepts only its own breakdowns, independently of billi
     assert.equal(nativeAdminPage(path + '?' + query), undefined)
   }
 })
+
+test('instant preferences accept only current, enabled switches and valid times', () => {
+  const page = new AdminPresentation('/admin/personal/notifications')
+  const actions: (string | number)[] = []
+  let wire = ''
+  page.connect(snapshot => { wire = snapshot })
+  page.publish({ title: 'Notifications', items: [
+    { id: 'safety', kind: 'switchRow', checked: true, label: 'Always on' },
+    { id: 'enabled', kind: 'switchRow', checked: false, label: 'Quiet hours', run: () => actions.push('quiet') },
+    { id: 'clock', kind: 'clock', label: 'End', value: '0', run: time => actions.push(time) },
+  ] })
+
+  const { revision, screen } = JSON.parse(wire)
+  assert.equal(screen.items[0].run, undefined)
+  const toggle = revision + ':' + screen.items[1].run
+  const clock = revision + ':' + screen.items[2].run
+  for (const invalid of ['1:0', '1:3', toggle + ':0', clock, clock + ':12:01', clock + ':1.1',
+    clock + ':9999999999999999']) page.perform(invalid)
+  assert.deepEqual(actions, [])
+  page.perform(toggle)
+  page.perform(clock + ':60000')
+  page.publish({ title: 'Notifications', items: [] })
+  page.perform(clock + ':70000')
+  assert.deepEqual(actions, ['quiet', 60000])
+})

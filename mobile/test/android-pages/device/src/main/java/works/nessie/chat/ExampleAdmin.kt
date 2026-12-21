@@ -12,9 +12,22 @@ internal class ExampleAdmin {
     private val downloadFailed get() = attempts == 1
     private var detail = false
     private var saved: String? = null
+    private var quiet = false
+    private var starts = 1797854400000L
     private var revision = 1
 
     fun screen(path: String): JSONObject {
+        if (path == "/admin/personal/notifications") {
+            val items = org.json.JSONArray()
+                .put(cardJson("id" to "quiet", "kind" to "switchRow", "label" to "Quiet hours",
+                    "checked" to quiet, "run" to 13))
+            if (quiet) items.put(cardJson("id" to "start", "kind" to "clock", "label" to "Start",
+                "value" to starts.toString(), "run" to 14))
+            items.put(cardJson("id" to "safety", "kind" to "switchRow", "label" to "Safety",
+                "checked" to true, "detail" to "Always on"))
+            return cardJson("path" to path, "revision" to revision,
+                "screen" to cardJson("title" to "Notifications", "items" to items))
+        }
         if (path.startsWith("/admin/computers/")) {
             val viewer = if (path.substringBefore('?') == "/admin/computers/sessions") "catalog" else "detail"
             return cardJson("path" to path, "revision" to revision,
@@ -70,6 +83,8 @@ internal class ExampleAdmin {
             "9" -> detail = true
             "10" -> detail = false
             "11" -> attempts++
+            "13" -> quiet = !quiet
+            "14" -> if (quiet) starts = command.substringAfter(':').toLong()
             "6" -> confirming = false
             "12" -> {
                 val values = JSONObject(command.substringAfter(':'))

@@ -29,7 +29,7 @@ import { claimError } from '../../../lib/claimed-errors'
  * Parents section, where it speaks of parents and children (`family-shell` →
  * `supervision.alertKinds.*`).
  */
-export const SupervisorAlertKindsSection = ({ preferences, updatePreferences }: {
+export const useSupervisorAlertKinds = ({ preferences, updatePreferences }: {
   preferences: UserPreferences
   updatePreferences: ReturnType<typeof useUpdatePreferences>
 }) => {
@@ -40,7 +40,6 @@ export const SupervisorAlertKindsSection = ({ preferences, updatePreferences }: 
   const word = (key: string) => family
     ? t(`supervision.alertKinds.${key}`, { ns: 'family-shell' })
     : t(`notifications.supervision.${key}`, { ns: 'settings' })
-  if (!isAdmin || !ready) return null
   const chosen = supervisorAlertKindsOf(preferences.supervisorAlertKinds)
   const toggle = (kind: SupervisorConcernKind, on: boolean) => {
     const next = SUPERVISOR_CONCERN_KINDS.filter((candidate) =>
@@ -53,6 +52,15 @@ export const SupervisorAlertKindsSection = ({ preferences, updatePreferences }: 
       },
     })
   }
+  return { visible: isAdmin && ready, chosen, failure, word, toggle }
+}
+
+export const SupervisorAlertKindsSection = ({ preferences, updatePreferences }: {
+  preferences: UserPreferences
+  updatePreferences: ReturnType<typeof useUpdatePreferences>
+}) => {
+  const { visible, chosen, failure, word, toggle } = useSupervisorAlertKinds({ preferences, updatePreferences })
+  if (!visible) return null
   return (
     <SettingsGroup description={word('description')} title={word('title')}>
       <div className="settings-group-inset grid gap-1 py-2" data-testid="supervisor-alert-kinds">

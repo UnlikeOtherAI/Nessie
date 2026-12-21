@@ -26,6 +26,8 @@ export function createNativeAdminFixtures() {
     discovered: 'The account picker lists addresses', effort: 'Two steps', agentId: agent.id, userId: null,
     teamId: id(7), organizationId: id(4), voiceSessionId: null, runId: null, createdAt: date,
     embeddingStatus: 'indexed', embeddingModel: null, similarity: null }
+  const changes = []
+  let identity
   const stats = { exports: 0, deletes: 0 }
   const path = '/api/v1/agents/' + agent.id
   const respond = (route, request) => {
@@ -36,8 +38,16 @@ export function createNativeAdminFixtures() {
         const result = options.json ?? JSON.parse(options.body)
         result.data.user.superAdmin = true
         result.data.user.safeguardingReviewer = access.reviewer
+        identity = result.data
         return route.fulfill({ json: result })
       } }, request)
+    }
+    if (pathname === '/api/auth/me/preferences' && request.method() === 'PATCH' && identity) {
+      const patch = request.postDataJSON()
+      changes.push(patch)
+      if (changes.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST' } } })
+      identity.user.preferences = { ...identity.user.preferences, ...patch }
+      return result(identity)
     }
     const reviews = '/api/v1/identity/safeguarding/cases'
     if (pathname === reviews || pathname.startsWith(reviews + '/')) {
@@ -118,5 +128,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, access, report, review, respond }
+  return { agent, body, stats, access, report, review, changes, respond }
 }

@@ -52,9 +52,7 @@ internal fun NativeAdminPage(session: PageSession) {
             }
             // A local function reference compares equal across recompositions even when its
             // captured command table changed. Give callbacks the identity of this snapshot.
-            val send: (Int) -> Unit = remember(session, revision) {
-                { command -> if (command > 0) sendAdminCommand(session, revision, active, drafts, command) }
-            }
+            val send = remember(session, revision) { AdminCommands(session, revision, active, drafts) }
             screen.rows("items").forEach { item ->
                 key(item.id) { AdminControl(item, drafts, send) }
             }
@@ -67,26 +65,32 @@ internal fun NativeAdminPage(session: PageSession) {
     }
 }
 
-private fun sendAdminCommand(
-    session: PageSession,
-    revision: Int,
-    items: List<JSONObject>,
-    drafts: Map<String, String>,
-    command: Int,
+private class AdminCommands(
+    private val session: PageSession,
+    private val revision: Int,
+    private val items: List<JSONObject>,
+    private val drafts: Map<String, String>,
 ) {
-    val form = items.find { it.text("kind") == "submit" && it.optInt("run") == command }?.text("form")
-    val payload = if (form == null) "" else {
-        val values = JSONObject()
-        items.filter { it.text("form") == form && it.has("value") }.forEach {
-            values.put(it.id, drafts[it.id] ?: it.text("value"))
+    operator fun invoke(command: Int, clock: Date? = null) {
+        if (command <= 0) return
+        val form = items.find { it.text("kind") == "submit" && it.optInt("run") == command }?.text("form")
+        val payload = when {
+            clock != null -> ":${clock.time}"
+            form == null -> ""
+            else -> {
+                val values = JSONObject()
+                items.filter { it.text("form") == form && it.has("value") }.forEach {
+                    values.put(it.id, drafts[it.id] ?: it.text("value"))
+                }
+                ":$values"
+            }
         }
-        ":$values"
+        session.emit("admin", "$revision:$command$payload")
     }
-    session.emit("admin", "$revision:$command$payload")
 }
 
 @Composable
-private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, send: (Int) -> Unit) {
+private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, send: AdminCommands) {
     val label = item.text("label")
     val detail = item.text("detail").ifEmpty { null }
     val choices = item.rows("choices")
@@ -125,9 +129,17 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 })),
             )
         }
+        "switchRow" -> NessieSwitchRow(
+            label, item.optBoolean("checked"), { if (it != item.optBoolean("checked")) send(run) },
+            detail = detail, lockedReason = if (run == 0) detail.orEmpty() else null,
+        )
+        "clock" -> NessiePageMargin {
+            val value = item.text("value").toLongOrNull() ?: return@NessiePageMargin
+            NessieDateField(label, Date(value), { send(run, it) }, mode = NessieDateMode.Time)
+        }
         "toggle" -> NessieSwitchRow(
             label, (drafts[item.id] ?: item.text("value")).toBoolean(), { drafts[item.id] = it.toString() },
-            detail = detail, isBusy = item.optBoolean("disabled"),
+            detail = detail, lockedReason = if (item.optBoolean("disabled")) detail.orEmpty() else null,
         )
         "time", "dateTime" -> NessiePageMargin {
             val value = (drafts[item.id] ?: item.text("value")).toLongOrNull() ?: return@NessiePageMargin

@@ -117,7 +117,7 @@ struct AdminSnapshot: Decodable {
 
   enum Kind: String, Decodable {
     case row, button, notice, empty, loading, tabs, chips, select, pager, message
-    case field, area, toggle, submit, code, time, dateTime
+    case field, area, toggle, submit, code, time, dateTime, switchRow, clock
   }
 
   struct Item: Decodable, Identifiable {
@@ -127,7 +127,7 @@ struct AdminSnapshot: Decodable {
     let form, value, error, placeholder, copy, copied: String?
     let required: Bool?
     let limit: Int?
-    let danger, primary, disabled, avatar: Bool?
+    let danger, primary, disabled, avatar, checked: Bool?
     let run, page, pageCount, previous, next: Int?
     let choices: [Choice]?
   }

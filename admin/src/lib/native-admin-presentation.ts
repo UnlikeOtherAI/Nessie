@@ -13,6 +13,8 @@ type Choice = { id: string; label: string; run: Command; danger?: boolean }
 export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
+  | { kind: 'switchRow'; label: string; detail?: string; checked: boolean; run?: Command }
+  | { kind: 'clock'; label: string; value: string; run: (milliseconds: number) => void }
   | Field | Submission
   | { kind: 'message'; label: string; meta: string; value: string; copy: string }
   | { kind: 'code'; label: string; value: string; copy: string; copied: string }
@@ -78,6 +80,11 @@ export class AdminPresentation implements AdminPublisher {
     const actions: ((payload?: string) => void)[] = []
     const controls = (items: AdminItem[]) => items.map(item => {
       if ((item.kind === 'button' || item.kind === 'submit') && item.disabled) return { ...item, run: undefined }
+      if (item.kind === 'clock') return { ...item, run: actions.push(payload => {
+        if (!payload || !/^-?\d{1,16}$/.test(payload)) return
+        const milliseconds = Number(payload)
+        if (Number.isFinite(new Date(milliseconds).getTime())) item.run(milliseconds)
+      }) }
       if (item.kind === 'submit') return { ...item, run: actions.push(payload => submitForm(items, item, payload)) }
       return item
     })

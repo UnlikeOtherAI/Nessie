@@ -32,7 +32,11 @@ class PagesProbe : ComponentActivity() {
         setContent {
             val start = when (intent.data?.host) {
                 "dev" -> "/dev"
-                "admin" -> if (intent.data?.path == "/sessions") "/admin/computers/sessions" else "/admin/agents"
+                "admin" -> when (intent.data?.path) {
+                    "/sessions" -> "/admin/computers/sessions"
+                    "/notifications" -> "/admin/personal/notifications"
+                    else -> "/admin/agents"
+                }
                 else -> "/launch"
             }
             val admin = remember { ExampleAdmin() }

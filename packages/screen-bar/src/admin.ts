@@ -20,6 +20,7 @@ export const NATIVE_ADMIN_PAGES = {
   billingCycles: '/admin/billing/cycles',
   billingInvoices: '/admin/billing/invoices',
   program: '/admin/security/programs/:credentialId',
+  notifications: '/admin/personal/notifications',
   statuses: '/admin/personal/status',
   status: '/admin/personal/status/:statusId',
   personalProgram: '/admin/personal/security/programs/:credentialId',

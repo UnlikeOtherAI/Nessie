@@ -13,6 +13,9 @@ for (const name of ['core/android/build.gradle.kts', 'core/native/CMakeLists.txt
   'scripts/native/generate-browser-contract.mjs', 'packages/shared/package.json', 'pnpm-lock.yaml']) {
   if (!existsSync('vendor/kelpie/' + name)) throw new Error('Include the full pinned Kelpie submodule. Missing ' + name)
 }
+if (!existsSync('executor/packaging/session-engine/source.mjs')) {
+  throw new Error('Include the pinned executor submodule for the schemas build.')
+}
 if (existsSync('mobile/android') || existsSync('mobile/google-services.json')) {
   throw new Error('Use a clean source archive without generated files or signing material')
 }

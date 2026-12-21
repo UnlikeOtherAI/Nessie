@@ -13,7 +13,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
     nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
-      'safeguarding', 'safeguardingCase', 'telemetry'],
+      'safeguarding', 'safeguardingCase', 'telemetry', 'notifications'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
@@ -171,8 +171,24 @@ async function check(browser, platform, formFactor, width) {
     await page.waitForFunction(() => window.probe?.screen?.sessionView === 'detail')
     await page.goBack()
     await page.waitForFunction(() => window.probe.screen.sessionView === 'catalog' && location.search === '?source=codex')
+    await page.goto(ADMIN_URL + '/admin/personal/notifications', { waitUntil: 'domcontentloaded' })
+    await tap('pushEnabled')
+    await visible('preference-error')
+    assert.deepEqual(fixtures.changes, [{ pushEnabled: false }])
+    assert.equal(await page.evaluate(() => window.probe.screen.items.find(row => row.id === 'pushEnabled').checked), true)
+    await tap('quiet')
+    await visible('start')
+    await page.waitForFunction(() => !window.probe.screen.items.some(row => row.id === 'saving'))
+    const changeTime = await command('start')
+    const nextTime = await page.evaluate(() => new Date(2024, 0, 1, 21, 30).getTime())
+    await send({ ...changeTime, value: changeTime.value + ':' + nextTime })
+    await page.waitForFunction(next => window.probe.screen.items.some(row => row.id === 'start'
+      && Number(row.value) === next) && !window.probe.screen.items.some(row => row.id === 'saving'), nextTime)
+    assert.deepEqual(Object.keys(fixtures.changes.at(-1)), ['pushQuietHours'])
+    assert.equal(fixtures.changes.at(-1).pushQuietHours.start, '21:30')
+    assert.equal(fixtures.changes.at(-1).pushQuietHours.end, '07:00')
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,

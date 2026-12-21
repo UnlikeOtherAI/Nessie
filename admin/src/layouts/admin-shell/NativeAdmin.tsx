@@ -26,6 +26,7 @@ const StoreReview = lazy(() => import('../../components/features/native-admin/St
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
 const ToolFeedback = lazy(() => import('../../components/features/native-admin/ToolFeedback'))
+const Notifications = lazy(() => import('../../components/features/native-admin/Notifications'))
 const Safeguarding = lazy(() => import('../../components/features/native-admin/Safeguarding'))
 const Telemetry = lazy(() => import('../../components/features/native-admin/Telemetry'))
 const OpsHealth = lazy(() => import('../../components/features/native-admin/OpsHealth'))
@@ -62,7 +63,7 @@ const pages = {
   siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
   agentStore: AgentStore, storeListing: StoreListing, storeSubmission: StoreSubmission,
-  statuses: Statuses, status: StatusDetail,
+  notifications: Notifications, statuses: Statuses, status: StatusDetail,
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
   toolFeedback: ToolFeedback, feedbackReport: ToolFeedback, opsHealth: OpsHealth, telemetry: Telemetry,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
