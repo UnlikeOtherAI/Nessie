@@ -29,7 +29,8 @@ async function deliveryBasis(db: Prisma.TransactionClient,
   const { work, sha } = await readLiveDeliveryWork(db, ticket.id, ticket.projectId)
   if (workId && work?.id !== workId) return null
   if (work && sha) return { work: work.status === 'active' ? work : null, workId: work.id, mergedSha: sha, mergeAttestationId: undefined }
-  const attestation = workId || await hasConnectedDelivery(db, ticket.id, ticket.projectId) ? undefined : ticket.authority?.merge
+  const attestation = workId || await hasConnectedDelivery(db, ticket.id, ticket.projectId)
+    ? undefined : ticket.authority?.merge
   return attestation && ticket.target?.forgejoRepository && attestation.pullRequestUrl.toLowerCase().startsWith(
     ticket.target.forgejoRepository.toLowerCase() + '/pulls/',
   ) ? { work: work?.status === 'active' ? work : null, workId: work?.id, mergedSha: attestation.mergedSha, mergeAttestationId: attestation.id } : null
@@ -157,7 +158,9 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
       }
       if (declaration?.method !== 'http_get') {
         const observation = observations.get(evalRow.id)
-          if (observation) proof.flows.push({ ...observation, title: evalRow.title, detail: redactDetectedSecrets(observation.detail) })
+          if (observation) proof.flows.push({
+            ...observation, title: evalRow.title, detail: redactDetectedSecrets(observation.detail)
+          })
         else complete = false
         continue
       }
@@ -220,7 +223,9 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
     if (!isLiveVerificationCheckStatus(current) || current.status === 'in_progress' && !sameBasis) return 'review_required'
 
     await input.validateSource?.(tx)
-    proof.flows = proof.flows.map(flow => ({ ...flow, title: redactDetectedSecrets(flow.title), detail: redactDetectedSecrets(flow.detail) }))
+    proof.flows = proof.flows.map(flow => ({
+      ...flow, title: redactDetectedSecrets(flow.title), detail: redactDetectedSecrets(flow.detail)
+    }))
     const note = deploymentNote ?? proof.flows.filter(flow => flow.outcome === 'failed').map(flow => `${flow.title}\n${flow.detail}`).join('\n\n')
     await tx.task.update({ where: { id: ticket.id }, data: {
       liveVerificationRequired: true, liveVerification: proof,

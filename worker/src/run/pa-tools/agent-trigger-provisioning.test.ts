@@ -214,6 +214,7 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
   const run = async (room: { id: string; label: string; type: string; visibility: string } | null) => {
     const sink = createConsumedSourceSink()
     const lookups: unknown[] = []
+    const announcementLookups: unknown[] = []
     const context = {
       ...buildContext('owner', {
         agent: {
@@ -228,9 +229,14 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
           }),
         },
         channel: {
-          findFirst: async (input: { where: unknown }) => {
-            lookups.push(input.where)
-            return room
+          findFirst: async (input: { where: unknown; select: { label?: boolean; dmKey?: boolean } }) => {
+            if (input.select.label) {
+              lookups.push(input.where)
+              return room
+            }
+            // Conversation announcements check for an agent DM without reading its name.
+            announcementLookups.push({ where: input.where, dmKey: input.select.dmKey })
+            return null
           },
         },
         agentBinding: { findFirst: async () => ({ id: 'binding-1' }) },
@@ -267,6 +273,9 @@ test('agent_trigger_create names, and stamps, only a room the caller can see', a
       targetThreadId: THREAD_ID,
       type: 'manual',
     })
+    assert.deepEqual(announcementLookups, [{
+      where: { id: TARGET_CHANNEL_ID, deletedAt: null, archivedAt: null }, dmKey: true,
+    }])
     return { detail: result.outputPreview.split('\n')[1], lookups, scopes: sink.list() }
   }
 

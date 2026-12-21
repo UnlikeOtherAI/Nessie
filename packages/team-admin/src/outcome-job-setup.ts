@@ -162,7 +162,10 @@ const verifySetupCardResponse = async (
   }
   const card = await prisma.agentCard.findUnique({
     where: { id: revision.approvalCardId },
-    include: { responseMessage: { select: { userId: true, deletedAt: true, threadId: true, role: true } }, run: { select: { outcomeJobId: true } } },
+    include: {
+      responseMessage: { select: { userId: true, deletedAt: true, threadId: true, role: true } },
+      run: { select: { outcomeJobId: true } }
+    },
   })
   const prepared = PreparedApproval.safeParse(card?.preparedActions)
   if (!card || card.organizationId !== job.organizationId || card.threadId !== job.originThreadId
@@ -197,7 +200,8 @@ export const isApprovedOutcomeDraftAssignment = async (prisma: OutcomeJobDb, inp
   if (scope.destination?.kind !== 'external' || scope.destination.ref !== 'clients_outbox'
     || !scope.allowedActions.includes(input.toolName)) return false
   try {
-    if (!revision.approvalCardId || input.responseCardId && input.responseCardId !== revision.approvalCardId) return false
+    if (!revision.approvalCardId
+      || input.responseCardId && input.responseCardId !== revision.approvalCardId) return false
     const responseId = input.responseCardId ? input.messageId : (await prisma.agentCard.findUnique({
       where: { id: revision.approvalCardId }, select: { responseMessageId: true },
     }))?.responseMessageId
