@@ -1,6 +1,10 @@
 import { z } from 'zod'
 import { CommsConversationDetailSchema, CommsMessageSchema } from './customer-comms.js'
 
+// A sender may have hundreds of original conversations. Bound one response
+// while keeping each conversation's existing 40-message window and cursor.
+export const COMMS_SENDER_ACTIVITY_BATCH_SIZE = 20
+
 export const CommsSenderMessageSchema = CommsMessageSchema.extend({ conversationId: z.string().uuid() })
 export const CommsSenderDetailSchema = z.object({
   identityId: z.string().uuid(),

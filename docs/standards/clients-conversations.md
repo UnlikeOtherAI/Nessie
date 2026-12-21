@@ -38,6 +38,23 @@ The focused database checks are
 `packages/team-admin/test/outbox-inbox-membership-db.test.ts` and the
 first-send case in `api/test/comms-inbox-postgres.test.ts`.
 
+## Sender activity
+
+The sender reader opens all original activity histories. Each email page
+checks the source conversations together after selecting the messages. Missing
+access to any source refuses the page. Reopening it advances the read cursor
+only if the page contains a newer message.
+
+`GET /api/v1/comms/conversations/:id/sender/activity` accepts `identityId`,
+an optional `endpointId` and up to 20 comma-separated, distinct `threadIds`.
+The server intersects the requested IDs with this sender's history and checks
+the live room and mailbox permissions for each candidate. Only this request
+shares those checks. Each returned `{threadId, page}` uses the ordinary thread
+message projection, disclosure checks and cursor. A missing thread gets no
+page. The reader handles a missing page as an error for that history alone.
+Older messages use the original thread route. The sender opens no extra
+streams and shares one ten-second foreground timer across the histories.
+
 ## MCP
 
 The tools run in the selected team with the same channel access as the Inbox.

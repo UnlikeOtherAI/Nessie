@@ -64,6 +64,15 @@ lists/cards, reply summaries and unread DM inbox together. The headless
 `pnpm --filter @nessie/admin test:e2e:unread-badges` evaluation checks chat reads,
 sibling reply badges and Classic/Tree conversation lists on desktop and phone.
 
+The shell handles each read acknowledgement once for both the Channels menu
+and the open inbox. If the socket and notification stream announce the same
+new message during the read it started, that read covers both deliveries.
+A different message during a read still schedules a final refresh. New posts
+refresh the directory, totals and the affected room's detail, search and files.
+Access notices also refresh private room availability. An unknown room keeps
+the broader room refresh. Access changes and recovery after a gap keep their
+own invalidations.
+
 ## Container threads as conversations
 
 The Threads inbox pages followed activity in SQL and hydrates message bodies

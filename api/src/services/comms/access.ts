@@ -147,34 +147,62 @@ export const eligibleCommsResponders = async (
   return users.filter((user) => granted.has(user.id))
 }
 
+const conversationRead = (actor: AuthorizedActionContext, visible: Prisma.CommsEndpointWhereInput) => ({
+  where: {
+    organizationId: actor.tenant.organizationId,
+    streams: { some: {}, every: { stream: { endpoint: visible } } },
+  },
+  include: {
+    streams: { include: { stream: { include: { endpoint: {
+      include: {
+        mailboxConnection: { select: { status: true, teamId: true, organizationId: true } },
+        gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
+        whatsAppConnection: { select: { subscribedAt: true } },
+        metaPageConnection: { select: { status: true } },
+        smsAllocations: { where: { endedAt: null }, select: { number: {
+          select: { status: true, routingReady: true, registrationReady: true },
+        } } },
+        grants: { where: { userId: actor.actor.actorId } },
+      },
+    } } } } },
+  },
+}) satisfies Prisma.CommsConversationFindManyArgs
+
+type Conversation = Prisma.CommsConversationGetPayload<ReturnType<typeof conversationRead>>
+
 export const loadCommsConversationAccess = async (
   prisma: Prisma.TransactionClient,
   actor: AuthorizedActionContext,
   conversationId: string,
 ) => {
-  const visible = await visibleCommsEndpointWhere(prisma, actor)
-  const conversation = await prisma.commsConversation.findFirst({
-    where: {
-      id: conversationId,
-      organizationId: actor.tenant.organizationId,
-      streams: { some: {}, every: { stream: { endpoint: visible } } },
-    },
-    include: {
-      streams: { include: { stream: { include: { endpoint: {
-        include: {
-          mailboxConnection: { select: { status: true, teamId: true, organizationId: true } },
-          gmailConnection: { select: { status: true, ownerUserId: true, teamId: true, providerAccountId: true } },
-          whatsAppConnection: { select: { subscribedAt: true } },
-          metaPageConnection: { select: { status: true } },
-          smsAllocations: { where: { endedAt: null }, select: { number: {
-            select: { status: true, routingReady: true, registrationReady: true },
-          } } },
-          grants: { where: { userId: actor.actor.actorId } },
-        },
-      } } } } },
-    },
-  })
-  if (!conversation) return null
+  const { where, include } = conversationRead(actor, await visibleCommsEndpointWhere(prisma, actor))
+  const row = await prisma.commsConversation.findFirst({ where: { ...where, id: conversationId }, include })
+  return row ? projectConversationAccess(prisma, actor, row) : null
+}
+
+/** Recheck every source on the sender page together, after selecting the email window.
+ * Missing rows stay missing in their original positions so a lost grant refuses the read.
+ */
+export const loadCommsConversationAccesses = async (
+  prisma: Prisma.TransactionClient,
+  actor: AuthorizedActionContext,
+  ids: string[],
+) => {
+  if (!ids.length) return []
+  const { where, include } = conversationRead(actor, await visibleCommsEndpointWhere(prisma, actor))
+  const rows = await prisma.commsConversation.findMany({ where: { ...where, id: { in: ids } }, include })
+  const byId = new Map(rows.map(row => [row.id, row]))
+  const outbox = new Map<string, Promise<boolean>>()
+  return Promise.all(ids.map(id => {
+    const row = byId.get(id)
+    return row ? projectConversationAccess(prisma, actor, row, outbox) : null
+  }))
+}
+
+const projectConversationAccess = async (
+  prisma: Prisma.TransactionClient, actor: AuthorizedActionContext, conversation: Conversation,
+  outbox = new Map<string, Promise<boolean>>(),
+) => {
   const endpoints = conversation.streams.map(link => link.stream.endpoint)
   const personal = endpoints.some(endpoint => endpoint.audience === 'personal' && !isPrivateOutboxBinding(endpoint.externalAccountId))
   const canHandle = endpoints.every(endpoint => endpoint.audience === 'team'
@@ -187,7 +215,10 @@ export const loadCommsConversationAccess = async (
     if (endpoint.status !== 'active' || endpoint.provider !== 'email') return false
     if (isPrivateOutboxBinding(endpoint.externalAccountId)) {
       if (endpoint.personalOwnerUserId !== actor.actor.actorId) return false
-      return Boolean(await privateOutboxSource(prisma, endpoint, actor.actor.actorId).catch(() => null))
+      const ready = outbox.get(endpoint.id)
+        ?? privateOutboxSource(prisma, endpoint, actor.actor.actorId).then(Boolean, () => false)
+      outbox.set(endpoint.id, ready)
+      return ready
     }
     return sharedMailboxIsActive(endpoint)
   }))
