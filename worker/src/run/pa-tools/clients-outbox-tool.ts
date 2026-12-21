@@ -174,7 +174,7 @@ export const runClientsMessagePrepareTool = async (
       + `Outbox for “${prepared.request.title}”, from ${args.privateFrom ?? channelName(channel)}. Nothing was sent; a person reviews `
       + 'each one and sends it now or at a time they choose.'
   return { outputPreview: `${JSON.stringify(result)}\n${sentence}${prepared.refused.length > 0
-    ? ' Fix the refused ones and prepare them again with this requestId.' : ''}`,
+    ? ' Leave blocked addresses out. Retry only corrected entries with this requestId and a new batch key.' : ''}`,
   workReceipts: prepared.replayed ? [] : outboxReceipts(prepared.created, prepared.replaced) }
 }
 

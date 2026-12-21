@@ -5,6 +5,10 @@ import { parseGoalMetadata, readGoalRow, createConversationGoal, initialGoalBudg
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { dispatchGoalContinuation, settleGoalTurn } from '../../src/run/outcome-jobs/goal-dispatch.js'
+import { createRunContextController } from '../../src/run/execute/context-controller.js'
+import { claimRunForExecution, loadRunContext, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
+import { coverProviderInputComponent } from '../../src/run/execute/provenanced-provider-input.js'
+import { outboxReceipts } from '../../src/run/work-receipts.js'
 import { runDatabaseTest } from './support.js'
 import { checkpointSearchEvidence } from '../checkpoint-search-evidence.fixture.js'
 
@@ -208,12 +212,13 @@ for (const terminal of ['completed', 'failed', 'cancelled'] as const) {
   })
 }
 
-for (const success of [false, true]) runDatabaseTest(
-  `a turn with only ${success ? 'an empty Outbox retry' : 'refused tools'} counts toward the goal no-progress limit`,
+for (const outcome of ['refused', 'replayed', 'created'] as const) runDatabaseTest(
+  `goal progress follows a new Outbox receipt when the batch was ${outcome}`,
   async () => {
     const pipeline = await startMockPipeline({ workers: 0 })
     const { prisma } = pipeline
-    const scope = await seedScope(prisma, 'goal-refusals')
+    const success = outcome !== 'refused'
+    const scope = await seedScope(prisma, 'goal-' + outcome)
     const runIds: string[] = []
     try {
       const source = await seedRun(prisma, scope, 'Prepare a draft.')
@@ -223,6 +228,16 @@ for (const success of [false, true]) runDatabaseTest(
         contextStrategy: 'agent_managed', contextPolicyRevision: 'agent-managed:1',
       } })
       await pipeline.enqueueRun(source.payload)
+      if (success) await withRunExecutorFence(source.runId, async () => {
+        assert.equal((await claimRunForExecution(prisma, source.runId)).claimed, true)
+        const context = await loadRunContext(pipeline.prisma, source.payload)
+        assert(context)
+        const controller = await createRunContextController(pipeline.deps, source.payload, context)
+        const created = [{ id: randomUUID(), address: 'venue@example.test' }]
+        controller.workLog.record('clients_message_prepare',
+          outcome === 'created' ? outboxReceipts(created, []) : [], undefined)
+        await controller.prepare([coverProviderInputComponent({ role: 'user', content: 'Prepare a draft.' }, 'direct_prompt')])
+      })
       const goal = await createConversationGoal(prisma, source.payload.actorContext, {
         sourceRunId: source.runId, spec: { schemaVersion: 1, objective: 'Prepare an introduction',
           criteria: [{ id: 'draft', requirement: 'Save a draft for review', required: true }] },
@@ -234,7 +249,7 @@ for (const success of [false, true]) runDatabaseTest(
       await prisma.run.update({ where: { id: source.runId }, data: { status: 'completed' } })
       await settleGoalTurn(prisma, source.payload, { toolCalls: success ? 2 : 1 })
       const row = await readGoalRow(prisma, goal.owner)
-      assert.equal(parseGoalMetadata(row.goalMetadata)?.noProgressTurns, 1)
+      assert.equal(parseGoalMetadata(row.goalMetadata)?.noProgressTurns, outcome === 'created' ? 0 : 1)
     } finally {
       try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }
       finally { await pipeline.stop() }

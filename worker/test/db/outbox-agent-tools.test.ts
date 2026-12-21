@@ -53,7 +53,10 @@ databaseTest('preparing adds one message per person, sends nothing and keeps eve
   await withOutreachAgent(async (fixture) => {
     const run = await context(fixture, { userId: fixture.managerId })
     const batch = { messages: MESSAGES, request: 'Pubs within ten miles', idempotencyKey: 'original' }
-    const output = (await runClientsMessagePrepareTool(run, batch)).outputPreview
+    const firstBatch = await runClientsMessagePrepareTool(run, batch)
+    const output = firstBatch.outputPreview
+    assert.deepEqual(firstBatch.workReceipts?.map(r => r.targetKey),
+      JSON.parse(output.split('\n')[0]!).items.map((item: { id: string }) => 'outbox:' + item.id))
     const receipt = await runClientsMessagePrepareTool({ ...run, toolCallId: randomUUID() }, batch)
     const details = JSON.parse(receipt.outputPreview.split('\n')[0]!)
     assert.equal(details.added, 0)
