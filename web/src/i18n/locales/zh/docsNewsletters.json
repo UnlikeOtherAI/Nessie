@@ -169,7 +169,7 @@
       "前往<strong>新闻简报</strong> › <strong>注册表单</strong>，然后按下<strong>新建注册表单</strong>。",
       "在<strong>人员加入到</strong>下选择人们加入的列表——或让表单使用其自己的新列表——并选择<strong>语言</strong>。按下<strong>创建表单</strong>。",
       "在<strong>表单</strong>选项卡上，撰写表单的说明文字，如需要可添加名字或姓氏字段，选择<strong>外观</strong>，并选择确认邮件从哪个邮箱发出。",
-      "在<strong>添加到你的网站</strong>中，按下<strong>复制代码</strong>并粘贴到你的网站中，或分享 Nessie 托管的<strong>表单链接</strong>。在 Android 上，可从“嵌入”选项卡分享已发布的链接。"
+      "在<strong>添加到你的网站</strong>中，按下<strong>复制代码</strong>并粘贴到你的网站中，或分享 Nessie 托管的<strong>表单链接</strong>。在 Android 上，你还可以从此屏幕分享已发布的链接。"
     ],
     "after": [
       "每次注册都需先通过电子邮件确认才会生效，因此不会有人借由他人输入自己的地址而被添加。<strong>注册</strong>选项卡会显示每一条注册，标记一次性或可疑的注册，并可以重新发送确认邮件。"
