@@ -3,15 +3,15 @@
 This is the plan for binding native receivables to the typed Finance proposal
 service (`api/src/services/finance-proposals.ts`, first published at
 `8ca0b9f5d3` on `t3/finance-mcp-parity-review`). For received money,
-`nessie_finance_settlement_review` captures the exact debtor and payer source
-versions. `nessie_finance_native_propose` accepts `settlement.record` with the
+`nessie_finance_billing_review` (`mode` settlement) captures the exact debtor and payer source
+versions. `nessie_finance_settlement_propose` accepts `settlement.record` with the
 same command key and reviewed facts. In Finance, open **Recorded receipts**
 to find pending proposals, or follow the link to the exact proposal. The
 approver reviews the amount, date, payer, original debtor and statement
 reference. Confirmation records one settlement and returns its ledger receipt
 under the command key. The recorded receipt can then be allocated in Finance.
 
-`nessie_finance_issuer_propose` takes an `issuer.configure` or `series.create`
+`nessie_finance_document_propose` takes an `issuer.configure` or `series.create`
 intent using the original operation key. The person reviews it in **Finance →
 Issuer and numbering**. Saving creates an issuer version. Creating a series
 records the first unused number without assigning it to a document. Use
@@ -20,17 +20,17 @@ version or series. The original paired grant and the approver's current issuer
 administration permission both apply at commit.
 
 Read the saved draft hash with `nessie_finance_draft_get` (`mode` revision). Use
-`nessie_finance_invoice_review` to resolve the draft's exact sources or
-`nessie_finance_credit_review` to read the original invoice and prior credits.
+`nessie_finance_billing_review` (`mode` invoice) to resolve the draft's exact sources or
+`nessie_finance_billing_review` (`mode` credit) to read the original invoice and prior credits.
 `nessie_finance_document_propose` opens `invoice.prepare`, `credit.prepare`,
 `invoice.issue` and `credit.issue` proposals. The preparation doorway is the
 saved draft for an invoice and the original invoice for a credit. The numbered
 preparation is the doorway for the separate finalization decision. Recover
 each receipt by proposal ID and check the result against the real document or
-preparation. `nessie_finance_document_pdf_get` returns the retained PDF and
+preparation. `nessie_finance_document_get` (`mode` pdf) returns the retained PDF and
 SHA-256 under current Finance, Clients, and original file authority.
 
-Use `nessie_finance_application_propose` with `allocation.create`,
+Use `nessie_finance_settlement_propose` with `allocation.create`,
 `allocation.reverse` or `refund.record`. Read the original source capacity or
 invoice balance for the current ledger sequence first. The proposal retains
 the source and original debtor, the transaction amount and date, and the
@@ -41,15 +41,15 @@ these pending decisions in **Recorded receipts** or follow the returned link.
 If the ledger changes after review, read the current capacity and submit a
 fresh proposal. Approval never sends money to a bank.
 
-On an issued invoice, use `nessie_finance_dispute_get` for its recorded
+On an issued invoice, use `nessie_finance_document_get` (`mode` disputes) for its recorded
 dispute history and current ledger sequence. Use
-`nessie_finance_dispute_propose` to propose recording dated component
+`nessie_finance_settlement_propose` to propose recording dated component
 amounts or resolving an exact retained dispute. The approver reviews the
 original debtor, amounts, date and reported source on the invoice.
 
 For reviewed client grouping on an issued invoice or credit note, use
-`nessie_finance_association_review` and keep its review hash with the
-current association revision when calling `nessie_finance_association_propose`.
+`nessie_finance_billing_review` (`mode` association) and keep its review hash with the
+current association revision when calling `nessie_finance_settlement_propose`.
 The owning document shows both the previous and proposed grouping. The
 original debtor, document evidence and recorded balance remain tied to the
 issued document. If the ledger or reviewed Clients record changes, a fresh
@@ -104,8 +104,8 @@ the review inside it, so they need up to 30 seconds.
 
 ## Mail send
 
-`nessie_finance_document_mail_review` reads the recipient and eligible team
-mailboxes for the chosen frozen PDF. `nessie_finance_document_mail_propose`
+`nessie_finance_billing_review` (`mode` mail) reads the recipient and eligible team
+mailboxes for the chosen frozen PDF. `nessie_finance_document_propose`
 retains the exact sender, recipient, subject, message and attachment. The
 person finds it on the numbered preparation and chooses **Send**. Before SMTP,
 the final dispatch transaction revalidates the original grant and claims the

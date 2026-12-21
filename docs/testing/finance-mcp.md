@@ -8,7 +8,7 @@ check both. The rules are in [paired agents](../standards/paired-agents.md#finan
 - Remote MCP: `POST /mcp`, section `finance`, called through
   `nessie_tool_run_read`, `_write` or `_delete`.
 - The credential needs `finance_read`; preparation also needs `finance_write`.
-  Each must be requested by name and approved by the person granting access. Client tools and `nessie_finance_draft_save` also need
+  Each must be requested by name and approved by the person granting access. Client tools and `nessie_finance_draft_write` also need
   `clients_read`.
 - Every call also needs the person's current selected-team
   membership and Finance Access rules, exactly as the Finance screen does.
@@ -74,11 +74,11 @@ Use the proposal ID to recover the committed line after approval.
 
 | Operation | Class | Tool or page |
 | --- | --- | --- |
-| Category or tag create, rename, archive, restore | Program | `nessie_finance_label_save` |
+| Category or tag create, rename, archive, restore | Program | `nessie_finance_classification_save` |
 | Movement split and tags | Program | `nessie_finance_classification_save` |
 | Reporting settings, exchange rate | Program | `nessie_finance_reporting_save` |
 | Report export | Program | `nessie_finance_report_export` |
-| Invoice draft save, delete | Program | `nessie_finance_draft_save`, `_delete` |
+| Invoice draft save, delete | Program | `nessie_finance_draft_write` (`action` save or delete) |
 | Client create and change | Program, with `clients_write` | the Clients CRM record tools |
 | Supplier bill, credit, payment, payment reversal, credit reversal or void | Proposed | `nessie_finance_payable_propose` and the supplier or bill page |
 | Issuer configuration, number series, reconcile | Handoff | issuer page |
@@ -173,7 +173,7 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
   cash book → View**, access to any protected report sources, and a live
   `finance_read` permission for a paired program. In Finance, open
   **Transactions → Look up a Finance operation**. For a program, call
-  `nessie_finance_cash_operation_get` with the exact original key. It returns
+  `nessie_finance_operation_get` (`mode` cash_operation) with the exact original key. It returns
   the recorded time and a typed reference, without commands, documents,
   original files or contents. For legacy cash keys with no typed target, an
   ambiguous key, a different team or denied access, it gives the same

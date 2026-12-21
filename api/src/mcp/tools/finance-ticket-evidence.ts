@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { draftFailure, FinanceDraftError } from '../../services/finance-drafts/errors.js'
-import { financeTool } from './finance-access.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
 
 const id = z.string().uuid().transform(value => value.toLowerCase())
@@ -44,12 +43,3 @@ export const readFinanceTicketEvidenceFile = (session: Parameters<Parameters<typ
       byteLength: size, sha256, base64: bytes.toString('base64') }
   })
 }
-
-export const financeTicketEvidenceTool = () => financeTool({
-  name: 'nessie_finance_draft_evidence_file_get', title: 'Preview a ticket original for a draft', effect: 'read',
-  description: 'Read a ticket file before linking it to a draft, with its bytes and SHA-256. '
-    + 'Pass the exact ticket and attachment UUIDs. Requires Read Finance and Read boards, '
-    + 'current access to the source, and a stored original up to 10 MiB.',
-  inputSchema: request.shape, scopes: ['finance_read', 'boards_read'],
-  run: (session, raw) => readFinanceTicketEvidenceFile(session, raw),
-})

@@ -165,15 +165,15 @@ const documentJourney = (country: 'GB' | 'CZ') => test(
   assert.deepEqual(await freeze('invoice', invoiceId), frozen)
 
   const checkFile = async (kind: 'invoice' | 'credit', documentId: string, artifactId: string, hash: string) => {
-    const args = { ledgerId: f.ledgerId, documentId, kind, artifactId }
-    const pdf = await ok(run('document_pdf_get', args))
+    const args = { mode: 'pdf', ledgerId: f.ledgerId, documentId, kind, artifactId }
+    const pdf = await ok(run('document_get', args))
     const bytes = Buffer.from(pdf.base64, 'base64')
     assert.equal(pdf.mime, 'application/pdf')
     assert.equal(bytes.length, pdf.byteLength)
     assert.equal(bytes.subarray(0, 5).toString('ascii'), '%PDF-')
     assert.equal(createHash('sha256').update(bytes).digest('hex'), hash)
-    assert.equal((await run('document_pdf_get', args, 'read', reader)).value.scope, 'clients_read')
-    const crossed = await run('document_pdf_get', args, 'read', sibling)
+    assert.equal((await run('document_get', args, 'read', reader)).value.scope, 'clients_read')
+    const crossed = await run('document_get', args, 'read', sibling)
     assert.equal(crossed.error, true)
     assert.equal(crossed.value.base64, undefined)
   }
