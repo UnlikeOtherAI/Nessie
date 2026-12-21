@@ -132,3 +132,10 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/usage` | `PersonalUsagePage` | Hosted |
 | `/admin/personal/security` | `PersonalSecurityRedirect` | Redirect to Security with incoming state |
 | `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | Hosted |
+
+## Focused checks
+
+Run the Admin shell tests, including `admin/test/native-admin-routes.test.ts`, and the mobile shell and origin tests.
+On a Mac with Xcode, `node mobile/test/admin-native/check-ios.mjs` checks the production SwiftUI controls
+against NessieUI. The Android pages probe opens `nessie-pages-probe://admin` for offline list, sheet and form
+checks. Verify the signed-in app on each platform for navigation, entitlements, exports and mutations.
