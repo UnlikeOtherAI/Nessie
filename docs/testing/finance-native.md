@@ -40,6 +40,10 @@ capture real pay, email codes or tax data in a screenshot.
 - Freeze the period with a source filter active. Only the dates and optional
   reporting currency belong in the command. Download both CSV and JSON.
   Check that a reader without export rights sees neither action.
+- In reporting preferences, preview a known pair and a date without a rate.
+  Correct a saved rate and verify that both revisions remain visible. A stale
+  revision must never update the newer value. Check that February 29 cannot
+  be selected as the annual start and that read-only access hides save actions.
 - Run a trial balance, profit and loss, balance sheet and prior earnings.
   Open a posting from each and check its account, mode and book sequence.
   Change dates and check the old sequence and account are cleared. Verify
@@ -146,7 +150,7 @@ Use `/home` for a bookkeeper with two entities and `/missing` for a removed enti
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
 `/movements`, `/entry`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and
-`/statements` for the same November activity. Open `/ledger`, `/history`,
+`/statements` for the same November activity and `/rates` for exchange rates. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction
 without production credentials. Check the host, authenticated API, system
 camera and document providers separately.

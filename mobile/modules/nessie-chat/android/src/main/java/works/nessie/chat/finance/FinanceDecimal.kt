@@ -1,6 +1,6 @@
 package works.nessie.chat
 
-private val decimal = Regex("""-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,8})?""")
+private val decimal = Regex("""-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,12})?""")
 
 internal fun financeDecimal(value: String, scale: Int, signed: Boolean = false): String? {
     val raw = value.replace(',', '.')

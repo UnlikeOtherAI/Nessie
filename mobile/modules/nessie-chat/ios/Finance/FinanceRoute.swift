@@ -9,6 +9,7 @@ struct FinanceRoute: Equatable {
     case movement
     case labels
     case reports
+    case reporting
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -26,6 +27,7 @@ struct FinanceRoute: Equatable {
     if section == .movement { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.movement") }
     if section == .labels { return financeCopy("bankSettings.tabs.labels") }
     if section == .reports { return financeCopy("menu.reports") }
+    if section == .reporting { return financeCopy("reporting.settings") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -76,6 +78,10 @@ struct FinanceRoute: Equatable {
       recordID = nil
     } else if path == "/finance/live/cash/reports", ReportAddress.valid(query) {
       section = .reports
+      recordID = nil
+    } else if path == "/admin/finance", query["section"] == "reporting",
+      only("section", "entityId", "ratePage", "rateFrom", "rateTo", "rateDate"), RateSelection.valid(query) {
+      section = .reporting
       recordID = nil
     } else if path == "/finance/live/cash/operations", only("key", "entityId") {
       section = .cashLookup

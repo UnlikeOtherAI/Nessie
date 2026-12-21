@@ -62,6 +62,48 @@ internal class ExampleCash {
         if (status == "auto") data.put("selectedReceiptStatus", "unposted")
     }
 
+    private var year = JSONObject().put("currency", "GBP").put("timezone", "Europe/London")
+        .put("yearStartMonth", 4).put("yearStartDay", 6)
+    private var yearRevision = 1
+    private val rates = mutableListOf(JSONObject().put("from", "GBP").put("to", "EUR")
+        .put("date", "2026-11-02").put("rate", "1.15").put("source", "Sample bank").put("revision", 1)
+        .put("id", UUID.randomUUID().toString()))
+    fun preferences(path: String, body: String?, data: JSONObject) {
+        if (body == null) {
+            data.put("settings", year).put("settingsRevision", yearRevision).put("canEdit", true)
+                .put("page", 1).put("total", rates.size).put("rates", JSONArray(rates.mapIndexed { index, row ->
+                    JSONObject().put("record", row).put("current", index == 0)
+                }))
+            return
+        }
+        val request = JSONObject(body)
+        if (path.endsWith("/conversion")) {
+            val money = request.getJSONObject("money")
+            val rate = rates.first()
+            val preview = JSONObject()
+            if (request.text("to") == money.text("currency")) preview.put("status", "same_currency").put("money", money)
+            else if (rate.text("from") == money.text("currency") && rate.text("to") == request.text("to") &&
+                rate.text("date") == request.text("date")) {
+                val value = money.text("amount").toBigDecimal() * rate.text("rate").toBigDecimal()
+                preview.put("status", "converted").put("rate", rate).put("money", JSONObject()
+                    .put("currency", request.text("to")).put("amount", value.toPlainString()))
+            } else preview.put("status", "missing_rate")
+            data.put("conversion", preview)
+            return
+        }
+        val command = request.getJSONObject("command")
+        val result = UUID.randomUUID().toString()
+        if (command.text("action") == "settings") {
+            check(command.getInt("expectedRevision") == yearRevision)
+            year = command.getJSONObject("settings")
+            yearRevision++
+        } else {
+            check(command.text("expectedRateId") == rates.first().id)
+            rates.add(0, command.put("revision", rates.size + 1).put("id", result))
+        }
+        data.put("key", request.getString("key")).put("resultId", result)
+    }
+
     private var frozen: JSONObject? = null
     fun report(path: String, body: String?, data: JSONObject) {
         if (body != null) {

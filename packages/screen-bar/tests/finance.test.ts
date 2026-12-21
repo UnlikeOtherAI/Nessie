@@ -47,6 +47,12 @@ test('reports checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/cash/reports?view=accounting&activityPage=2'), null)
 })
 
+test('reporting checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/admin/finance?section=reporting&rateFrom=EUR&rateDate=2026-12-21'), 'reporting')
+  assert.equal(nativeFinanceSection('/admin/finance?section=reporting&ratePage=0'), null)
+  assert.equal(nativeFinanceSection('/admin/finance?section=reporting&rateFrom=XYZ'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

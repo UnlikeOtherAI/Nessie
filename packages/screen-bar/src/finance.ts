@@ -6,6 +6,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'movement',
   'labels',
   'reports',
+  'reporting',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -29,6 +30,12 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     && only('proposal', 'entityId') && financeId(params.get('proposal'))) return 'movement'
   if (path === '/admin/finance' && params.get('section') === 'labels' && only('section', 'entityId')) return 'labels'
   if (path === '/finance/live/cash/reports' && reportAddress(params, only)) return 'reports'
+  if (path === '/admin/finance' && params.get('section') === 'reporting'
+    && only('section', 'entityId', 'ratePage', 'rateFrom', 'rateTo', 'rateDate')
+    && validFinancePage(params.get('ratePage')) && orderedDays(params, 'rateDate')
+    && ['rateFrom', 'rateTo'].every(key => !params.has(key) || financeCurrencies.includes(params.get(key) ?? ''))) {
+    return 'reporting'
+  }
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -76,14 +83,15 @@ function cashList(path: string, params: URLSearchParams, only: (...names: string
     && ['since', 'until'].every(k => !params.has(k) || /^\d{4}-\d{2}-\d{2}$/.test(params.get(k) ?? ''))
 }
 
+const financeCurrencies = ['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD', 'PLN', 'HUF', 'RON', 'DKK', 'SEK', 'BGN']
+
 function reportAddress(params: URLSearchParams, only: (...keys: string[]) => boolean) {
   const cash = (params.get('view') ?? 'cash') === 'cash'
   const common = ['entityId', 'view', cash ? 'since' : 'from', 'until']
   if (!orderedDays(params, cash ? 'since' : 'from')) return false
   if (cash) {
-    const currencies = ['GBP', 'EUR', 'USD', 'CZK', 'JPY', 'KWD', 'PLN', 'HUF', 'RON', 'DKK', 'SEK', 'BGN']
     return only(...common, 'currency', 'sourceCurrency', 'page', 'flow')
-      && ['currency', 'sourceCurrency'].every(key => !params.has(key) || currencies.includes(params.get(key) ?? ''))
+      && ['currency', 'sourceCurrency'].every(key => !params.has(key) || financeCurrencies.includes(params.get(key) ?? ''))
       && ['receipts', 'payments', 'transfers'].includes(params.get('flow') ?? 'receipts')
       && validFinancePage(params.get('page'))
   }
