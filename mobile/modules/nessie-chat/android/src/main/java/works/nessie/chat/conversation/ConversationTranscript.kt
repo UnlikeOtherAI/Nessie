@@ -116,10 +116,13 @@ internal class ConversationTranscriptState {
         val before = runs.keys
         val active = session.get("${route.threadApi}/thinking").rows("runs")
         if (admitted != accessEpoch || stream != reconnect || withdrawn) return
+        // Starts that raced the request win. Within the oldest-first snapshot,
+        // let a newer entry replace an earlier one for the same exchange.
+        val startedDuringRead = runs.filterKeys { it !in before }
         for (run in active) {
             val id = run.text("runId")
             if (id.isEmpty() || id in finishedRuns) continue
-            if (runs.any { (key, live) -> key != id && key !in before && live.sameExchange(run) }) continue
+            if (startedDuringRead.any { (key, live) -> key != id && live.sameExchange(run) }) continue
             val current = JSONObject((runs[id] ?: run).toString())
             val seen = chunks.getOrPut(id) { mutableSetOf() }
             val entries = run.rows("entries").filter { it.id.isEmpty() || seen.add(it.id) }
