@@ -4,7 +4,7 @@ import { createLivePersonDisplayResolver, createSystemAuthoredReply } from '@nes
 import { createUoaHumanAdmission } from '@nessie/runtime'
 import assert from 'node:assert/strict'
 import type { MockScenario } from '@nessie/mock-llm'
-import { AgentCardSpecSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { AgentCardSpecSchema, PERSON_MESSAGE_AUTHORSHIP, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 import { assertGlobalQueuesQuiet, runDatabaseTest } from './support.js'
 
 process.env['NESSIE_MODEL_PROVIDER'] = 'openai'
@@ -192,15 +192,26 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     }), ...answer('Waiting for the librarian.')])
     const specialist = await assignmentFrom(managerWork.targetRunId, 'specialist')
     const { delegatedDraftRequester } = await import('../../src/run/delegation/chat-requester.js')
-    const queued = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
-      payload: { path: ['runId'], equals: specialist.targetRunId } } })
-    const child = RunExecuteJobPayloadSchema.parse(queued.payload)
-    const proof = (toolName: string) => delegatedDraftRequester(prisma, child.actorContext, {
-      organizationId: scope.organizationId, teamId: scope.teamId, agentId: member.specialistAgentId,
-      runId: specialist.targetRunId, rootRunId: approvalRun.id, toolName,
-    })
+    const proof = async (toolName: string, runId = specialist.targetRunId) => {
+      const queued = await prisma.queueJob.findFirstOrThrow({ where: { topic: 'run.execute',
+        payload: { path: ['runId'], equals: runId } } })
+      const child = RunExecuteJobPayloadSchema.parse(queued.payload)
+      return delegatedDraftRequester(prisma, child.actorContext, {
+        organizationId: scope.organizationId, teamId: scope.teamId, agentId: child.agentId,
+        runId, rootRunId: approvalRun.id, toolName,
+      })
+    }
     assert.equal((await proof('clients_message_prepare'))?.userId, scope.userId)
     assert.equal(await proof('clients_message_revise'), null, 'only the accepted action is available')
+    // A typed acceptance uses the person's composer message as the card response.
+    await prisma.message.update({ where: { id: acceptance.id },
+      data: { metadata: { authorship: PERSON_MESSAGE_AUTHORSHIP } } })
+    const { readOwnTurnMessages } = await import('../../src/run/pa-tools/own-chat-turn.js')
+    assert(await readOwnTurnMessages(prisma, { id: approvalRun.id, threadId: seeded.threadId, messageId: acceptance.id },
+      scope.agentId, scope.userId))
+    assert.equal(await proof('clients_message_revise'), null, 'typing the answer cannot expand the approved scope')
+    assert.equal((await proof('clients_message_prepare'))?.userId, scope.userId)
+    await prisma.message.update({ where: { id: acceptance.id }, data: { metadata: acceptance.metadata! } })
     await prisma.message.update({ where: { id: acceptance.id }, data: { deletedAt: new Date() } })
     assert.equal(await proof('clients_message_prepare'), null, 'a withdrawn response cannot release a draft')
     await prisma.message.update({ where: { id: acceptance.id }, data: { deletedAt: null } })
@@ -211,8 +222,13 @@ runDatabaseTest('one approved outcome team returns through the original chat aft
     const temporary = await assignmentFrom(specialist.targetRunId, 'temporary')
     await execute(temporary.targetRunId, answer('Verified: preserve current access and use the durable queue.'))
     const specialistReturn = await continuationOf(specialist.targetRunId)
+    assert.equal((await proof('clients_message_prepare', specialistReturn.id))?.userId, scope.userId,
+      'a returning specialist uses its own assignment even when the worker returns on the same run')
+    assert.equal(await proof('clients_message_revise', specialistReturn.id), null)
     await execute(specialistReturn.id, answer('The implementation must preserve access and reuse the durable queue.'))
     const managerReturn = await continuationOf(managerWork.targetRunId)
+    assert.equal(await proof('clients_message_prepare', managerReturn.id), null,
+      'a returning lead cannot borrow the specialist’s approved scope')
     await execute(managerReturn.id, [call('outcome_job_finish', { jobId: job.id }),
       ...answer('Verified plan: preserve access, reuse the durable queue, and test the complete return path.')])
     const frontDelivery = await continuationOf(approvalRun.id)

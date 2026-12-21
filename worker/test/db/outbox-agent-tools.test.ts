@@ -132,10 +132,17 @@ databaseTest('a note sent back is read and rewritten by the agent that prepared 
     const card = JSON.parse(read.split('\n')[0]!).items.find((item: { id: string }) => item.id === first!.id)
     assert.equal(card.canChange, true)
     assert.equal(card.canSend, false)
-    const revised = (await runClientsMessageReviseTool({ ...run, toolCallId: randomUUID() }, { messages: [
+    const rewrite = { idempotencyKey: 'rev-1', messages: [
       { body: 'Dobrý den, pane Nováku, přijďte ochutnat naše pivo — bez závazků.', itemId: first!.id },
-    ] })).outputPreview
-    assert.match(revised, /back in To review/u)
+    ] }
+    const revised = await runClientsMessageReviseTool({ ...run, toolCallId: randomUUID() }, rewrite)
+    assert.match(revised.outputPreview, /back in To review/u)
+    assert.equal(revised.workReceipts?.[0]?.kind, 'changed')
+    const later = await context(fixture, { userId: fixture.managerId })
+    const replay = await runClientsMessageReviseTool(later, rewrite)
+    assert.deepEqual(JSON.parse(replay.outputPreview.split('\n')[0]!),
+      { revised: [], refused: [], replayed: [first!.id] })
+    assert.deepEqual(replay.workReceipts, [])
     const back = await fixture.prisma.outboxItem.findUniqueOrThrow({ where: { id: first!.id } })
     assert.equal(back.status, 'to_review')
     assert.ok(back.rewrittenAt)

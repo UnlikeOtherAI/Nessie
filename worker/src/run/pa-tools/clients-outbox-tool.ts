@@ -214,10 +214,11 @@ export const runClientsMessageReviseTool = async (
   const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),
     parsed.data.messages, new Date(), { writableEndpoints, checks,
       key: parsed.data.idempotencyKey ?? callKey(context, input) }))
-  const { refused } = result
+  const { refused, replayed } = result
   const sentence = result.revised.length === 0 ? 'Nothing was rewritten.'
     : `${result.revised.length} rewritten ${result.revised.length === 1 ? 'message is' : 'messages are'} back in `
       + 'To review, beside the person’s note. Nothing was sent.'
-  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused })}\n${sentence}`,
+  const retry = replayed.length ? ' Earlier revisions are listed under replayed. No new change was made to them.' : ''
+  return { outputPreview: `${JSON.stringify({ revised: result.revised, refused, replayed })}\n${sentence}${retry}`,
     workReceipts: outboxReceipts([], result.revised) }
 }

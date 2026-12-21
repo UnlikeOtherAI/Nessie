@@ -32,7 +32,7 @@ test('planning, intentional additional sends, explicit replace, replay and histo
     f.prisma.$transaction(tx => reviseOutboxItems(tx, scope,
       [{ itemId, expectedRevision: 0, subject: 'Hello', body }], new Date(), { key, writableEndpoints }))
   assert.deepEqual((await revise('Changed', 'edit')).revised, [itemId])
-  assert.deepEqual((await revise('Changed', 'edit')).revised, [itemId])
+  assert.deepEqual(await revise('Changed', 'edit'), { revised: [], refused: [], replayed: [itemId] })
   assert.equal((await revise('Changed', 'edit', [])).refused.length, 1)
   await assert.rejects(revise('Different', 'edit'), /different input/)
   assert.equal((await revise('Old revision', 'new-edit')).refused.length, 1)

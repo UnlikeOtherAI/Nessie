@@ -309,8 +309,9 @@ export const reviseOutboxItems = async (
     requestId?: string
     address?: string
   } = {},
-): Promise<{ revised: string[]; refused: Array<{ itemId: string; reason: string }> }> => {
+): Promise<{ revised: string[]; replayed: string[]; refused: Array<{ itemId: string; reason: string }> }> => {
   const revised: string[] = []
+  const replayed: string[] = []
   const refused: Array<{ itemId: string; reason: string }> = []
   if (options.key) await bindMutation(tx, scope, options.key, 'revise', digestOf(revisions))
   // Lock in stable order when two batches overlap, before checking revision or replay.
@@ -350,7 +351,7 @@ export const reviseOutboxItems = async (
         itemId_key: { itemId: revision.itemId, key: options.key },
       } })
       if (receipt) {
-        if (receipt.digest === digest) revised.push(revision.itemId)
+        if (receipt.digest === digest) replayed.push(revision.itemId)
         else refused.push({ itemId: revision.itemId, reason: 'this revision key was used for different input' })
         continue
       }
@@ -388,5 +389,5 @@ export const reviseOutboxItems = async (
         { data: { itemId: revision.itemId, key: options.key, digest } })
     } else refused.push({ itemId: revision.itemId, reason: 'a person answered it meanwhile' })
   }
-  return { refused, revised }
+  return { refused, revised, replayed }
 }

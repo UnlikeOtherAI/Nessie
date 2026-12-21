@@ -177,11 +177,11 @@ const verifySetupCardResponse = async (
   }
 }
 
-// A system-authored card reply is not a typed request. Its exact current setup
-// and the person who accepted it must still be verifiable for a specialist draft.
+// A typed acceptance and a button press authorize exactly the same scope.
+// Later owner turns also require the original approval to remain verifiable.
 export const isApprovedOutcomeDraftAssignment = async (prisma: OutcomeJobDb, input: {
   jobId: string; organizationId: string; threadId: string; userId: string; messageId: string
-  coordinatorAgentId: string; targetAgentId: string; toolName: string
+  coordinatorAgentId: string; targetAgentId: string; toolName: string; responseCardId: string | null
 }): Promise<boolean> => {
   const job = await prisma.outcomeJob.findFirst({ where: { id: input.jobId, organizationId: input.organizationId,
     originThreadId: input.threadId, requesterUserId: input.userId, status: 'working' } })
@@ -197,7 +197,12 @@ export const isApprovedOutcomeDraftAssignment = async (prisma: OutcomeJobDb, inp
   if (scope.destination?.kind !== 'external' || scope.destination.ref !== 'clients_outbox'
     || !scope.allowedActions.includes(input.toolName)) return false
   try {
-    await verifySetupCardResponse(prisma, job, revision, input.messageId)
+    if (!revision.approvalCardId || input.responseCardId && input.responseCardId !== revision.approvalCardId) return false
+    const responseId = input.responseCardId ? input.messageId : (await prisma.agentCard.findUnique({
+      where: { id: revision.approvalCardId }, select: { responseMessageId: true },
+    }))?.responseMessageId
+    if (!responseId) return false
+    await verifySetupCardResponse(prisma, job, revision, responseId)
     return true
   } catch (error) {
     if (error instanceof OutcomeJobError && error.code === 'OUTCOME_JOB_APPROVAL_PROOF_INVALID') return false

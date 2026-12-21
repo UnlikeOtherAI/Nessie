@@ -28,45 +28,54 @@ export const delegatedDraftRequester = async (
     || actor.actionContext.purpose !== 'agent.specialist_delegation'
     || actor.actionContext.effectiveUserId !== userId
     || actor.tenant.organizationId !== organizationId || actor.tenant.teamId !== teamId) return null
+  // A specialist returning from a child is both that child's coordinator and
+  // the target of its own assignment. Only the latter identifies its authority.
+  const current = await prisma.run.findFirst({
+    where: { id: runId, agentId, delegationRootRunId: rootRunId, cancelRequestedAt: null },
+    select: { delegationInvocationId: true, continuationOfRunId: true, outcomeJobId: true },
+  })
+  if (!current || !current.delegationInvocationId && (!current.continuationOfRunId || current.outcomeJobId)) return null
   const assignment = await prisma.agentDelegation.findFirst({
     where: {
-      organizationId, rootRunId, requestingUserId: userId,
-      OR: [
-        { targetRunId: runId, targetAgentId: agentId, status: 'working' },
-        { continuationRunId: runId, coordinatorAgentId: agentId, deliveredAt: { not: null } },
-      ],
+      organizationId, rootRunId, requestingUserId: userId, outcomeJobId: current.outcomeJobId,
+      ...(current.delegationInvocationId
+        ? { id: current.delegationInvocationId, targetRunId: runId, targetAgentId: agentId, status: 'working' }
+        : { continuationRunId: runId, parentRunId: current.continuationOfRunId!, coordinatorAgentId: agentId,
+          deliveredAt: { not: null } }),
       rootRun: {
         authorityCapturePending: false, delegationInvocationId: null, launchParentRunId: null,
+        outcomeJobId: current.outcomeJobId,
         ticketWorkId: null, cancelRequestedAt: null,
         status: { in: ['running', 'completed'] },
         thread: { channel: buildAccessibleChannelWhere({ organizationId, teamId, userId }) },
       },
     },
-    select: { outcomeJobId: true, kind: true, coordinatorAgentId: true, targetAgentId: true,
+    select: { kind: true, coordinatorAgentId: true,
       rootRun: { select: { id: true, agentId: true, threadId: true, triggerMessageId: true,
         authorizationOrigin: true, outcomeJobId: true } } },
   })
-  const root = assignment?.rootRun
-  if (!root?.triggerMessageId) return null
+  if (!assignment?.rootRun.triggerMessageId) return null
+  const root = assignment.rootRun
+  const messageId = assignment.rootRun.triggerMessageId
   const origin = AuthorizedActionContextSchema.safeParse(root.authorizationOrigin)
   if (!origin.success || origin.data.actor.actorType !== 'user' || origin.data.actionContext.purpose
     || !matchesCapturedHumanAuthority(origin.data, actor)) return null
-  const turn = await readOwnTurnMessages(prisma, {
-    id: root.id, threadId: root.threadId, messageId: root.triggerMessageId,
-  }, root.agentId, userId)
-  if (!turn) {
-    // Only the exact acceptance of this specialist's current job is an alternative
-    // to a typed request. A schedule, a replay or a mixed turn cannot take this path.
-    if (!root.outcomeJobId || assignment?.outcomeJobId !== root.outcomeJobId
-      || assignment.kind !== 'specialist' || !assignment.targetAgentId) return null
+  const proof = { userId, threadId: root.threadId, messageId }
+  if (current.outcomeJobId) {
+    // A typed acceptance carries ordinary authorship too. The job's approved
+    // audience and action must constrain every turn, including a later reopen.
+    if (assignment.kind !== 'specialist' || !current.delegationInvocationId) return null
     const chain = await readTurnChain(prisma, root.id)
-    const proof = { userId, threadId: root.threadId, messageId: root.triggerMessageId }
-    if (chain.length !== 1 || chain[0]!.drainedMessageIds.some(id => id !== proof.messageId)
+    if (chain.length !== 1 || chain[0]!.drainedMessageIds.some(id => id !== messageId)
       || !turnLeadsToOwnMessage(chain, { ...proof, agentId: root.agentId })
-      || (await steeredMessageIdsOfRun(prisma, root.id)).length
-      || !await isApprovedOutcomeDraftAssignment(prisma, { ...proof, organizationId, jobId: root.outcomeJobId, toolName: input.toolName,
-        coordinatorAgentId: assignment.coordinatorAgentId, targetAgentId: assignment.targetAgentId })) return null
-  }
+      || (await steeredMessageIdsOfRun(prisma, root.id)).length) return null
+    const response = await prisma.agentCard.findUnique({ where: { responseMessageId: messageId }, select: { id: true } })
+    if (!response && !await readOwnTurnMessages(prisma, { id: root.id, ...proof }, root.agentId, userId)) return null
+    if (!await isApprovedOutcomeDraftAssignment(prisma, {
+      ...proof, organizationId, jobId: current.outcomeJobId, toolName: input.toolName,
+      coordinatorAgentId: assignment.coordinatorAgentId, targetAgentId: agentId, responseCardId: response?.id ?? null,
+    })) return null
+  } else if (!await readOwnTurnMessages(prisma, { id: root.id, ...proof }, root.agentId, userId)) return null
   if (!await runTriggerContributorsAreCurrent(prisma, root.id)) return null
-  return { [draftAuthority]: true, userId, messageId: root.triggerMessageId }
+  return { [draftAuthority]: true, userId, messageId }
 }
