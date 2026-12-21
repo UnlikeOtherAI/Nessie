@@ -111,11 +111,6 @@ export const useAgentRealtime = (input: {
       if (threadIdRef.current) {
         void queryClient.invalidateQueries({ queryKey: agentCardKeys.waitingIn(threadIdRef.current) })
       }
-      setRecords(snapshotToRecords(message.snapshot))
-      queryClient.setQueryData<AgentRecord[] | undefined>(
-        agentKeys.all,
-        (current) => mergeAgentSnapshot(current, message.snapshot),
-      )
       return
     }
 
@@ -393,6 +388,13 @@ export const useAgentRealtime = (input: {
 
     const subscription = subscribeAgentActivity(token, {
       onMessage: (message) => handlerRef.current(message),
+      onSnapshot: (snapshot) => {
+        setRecords(snapshotToRecords(snapshot))
+        queryClient.setQueryData<AgentRecord[] | undefined>(
+          agentKeys.all,
+          (current) => mergeAgentSnapshot(current, snapshot),
+        )
+      },
       onState: setConnectionState,
       scope: scopeRef.current,
     })
@@ -402,7 +404,7 @@ export const useAgentRealtime = (input: {
       subscriptionRef.current = null
       subscription.unsubscribe()
     }
-  }, [organizationId, token])
+  }, [organizationId, queryClient, token])
 
   useEffect(() => {
     subscriptionRef.current?.setScope(scope)

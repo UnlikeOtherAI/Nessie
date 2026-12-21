@@ -1,3 +1,4 @@
+import { ApiClientError } from '@nessie/client-core'
 import {
   DeepTestAccessResponseSchema,
   DeepTestFindingDetailSchema,
@@ -25,6 +26,9 @@ export const useDeepTestAccess = (enabled = true) =>
     enabled,
     queryFn: (api) => api.get('/api/v1/integrations/deeptest/access', DeepTestAccessResponseSchema),
     queryKey: deepTestKeys.access,
+    // The API client already tried session renewal. A final refusal must not
+    // start a second renewal cycle before the access screen can respond.
+    retry: (count, error) => count < 1 && !(error instanceof ApiClientError && [401, 403].includes(error.status)),
     refetchOnWindowFocus: true,
     staleTime: 15_000,
   })

@@ -195,6 +195,12 @@ try {
   await page.getByTestId('agent-list').getByText('Local model offline').waitFor()
   await page.getByTestId('agent-list').getByText('ChatGPT ready').first().waitFor()
   assert.equal(await page.getByTestId('agent-list').getByText('ChatGPT ready').count(), 2)
+  assert.equal(await page.getByTestId('shared-pa').locator('[data-local-model-state]').count(), 0)
+  const reads = await page.evaluate(() => window.localOllamaFixtureCalls
+    .filter(call => call.path.endsWith('/availability')).map(call => call.path.split('/')[4]))
+  assert.ok(reads.includes('00000000-0000-4000-8000-0000000000a4'), 'resolve the private PA')
+  assert.ok(reads.includes('00000000-0000-4000-8000-0000000000a5'), 'resolve the private Agent Designer')
+  assert.ok(!reads.includes('00000000-0000-4000-8000-0000000000a6'), 'skip the cloud-only built-in')
   await page.getByTestId('agent-detail').getByText('Local model availability unknown').waitFor()
   await page.screenshot({ fullPage: true, path: resolve(screenshots, 'agent-presence-states.png') })
 

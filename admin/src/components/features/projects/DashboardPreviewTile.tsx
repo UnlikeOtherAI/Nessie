@@ -1,6 +1,6 @@
-import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDashboard } from '../../../facades/dashboards/hooks'
+import { useSeenInViewport } from '../../../hooks/useSeenInViewport'
 import { prewarmRowHandlers, usePrewarm } from '../../../navigation/prewarm'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { ScaledDashboard } from '../dashboards/ScaledDashboard'
@@ -18,7 +18,8 @@ import { QueryState } from '../../shared/QueryState'
  * gives the frame a floor so a row of nothing but dashboards still has a
  * readable one.
  */
-export const DashboardPreviewTile = ({ dashboardId, title, to }: {
+export const DashboardPreviewTile = ({ active, dashboardId, title, to }: {
+  active: boolean
   dashboardId: string
   title: string
   to: string
@@ -26,9 +27,11 @@ export const DashboardPreviewTile = ({ dashboardId, title, to }: {
   const { t } = useTranslation('projects')
   const navigate = useOpenRoute()
   const prewarm = usePrewarm()
-  const query = useDashboard(dashboardId)
-  const dashboard = query.data
-  const frameRef = useRef<HTMLDivElement | null>(null)
+  const [frameRef, seen, reveal, nearby] = useSeenInViewport<HTMLDivElement>({
+    rootMargin: '160px', trackVisibility: true,
+  })
+  const query = useDashboard(dashboardId, active && nearby)
+  const dashboard = seen && query.data?.id === dashboardId ? query.data : undefined
 
   // The rectangle the full-screen dashboard grows out of, handed over in
   // `location.state` — the framework's own channel for a navigation's
@@ -56,6 +59,7 @@ export const DashboardPreviewTile = ({ dashboardId, title, to }: {
       className="project-nav-tile"
       data-dashboard="true"
       data-tone="insight"
+      onFocusCapture={reveal}
       ref={frameRef}
       {...prewarmRowHandlers(prewarm, to)}
     >
@@ -65,6 +69,7 @@ export const DashboardPreviewTile = ({ dashboardId, title, to }: {
           dashboard={dashboard}
           fill
           onOpen={open}
+          readsEnabled={active && nearby}
         />
       ) : query.isError ? (
         <QueryState className="scaled-dashboard p-4" errorLabel={t('dashboardDetail.loadError')}

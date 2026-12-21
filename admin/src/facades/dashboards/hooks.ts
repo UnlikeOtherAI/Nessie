@@ -86,17 +86,18 @@ export const useDashboards = (projectId: string | undefined) => {
   })
 }
 
-export const useDashboard = (dashboardId: string | undefined) =>
+export const useDashboard = (dashboardId: string | undefined, enabled = true) =>
   useApiQuery<DashboardDetailRecord>({
-    enabled: Boolean(dashboardId),
+    enabled: enabled && Boolean(dashboardId),
     keepPrevious: true,
     queryFn: (api) => fetchDashboard(api, dashboardId ?? ''),
     queryKey: dashboardKeys.detail(dashboardId),
   })
 
-export const useWidgetData = (widgetId: string, options?: { compact?: boolean }) => {
+export const useWidgetData = (widgetId: string, options?: { compact?: boolean; enabled?: boolean }) => {
   const suffix = options?.compact ? '?compact=true' : ''
   return useApiQuery<DashboardWidgetProjection>({
+    enabled: options?.enabled ?? true,
     keepPrevious: true,
     path: `/api/v1/integrations/dashboard-widgets/${widgetId}/data${suffix}`,
     queryKey: dashboardKeys.widgetDataView(widgetId, suffix),

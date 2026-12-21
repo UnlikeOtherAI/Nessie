@@ -102,8 +102,12 @@ that names none. Coverage: `packages/db/test/user-alert-visibility-postgres.test
 
 ## Reading the bell
 
-The bell polls `GET /api/v1/messaging/alerts?limit=8` and `GET /api/v1/messaging/alerts/summary`, so
-each read is kept to one pass over the visibility predicate:
+The closed bell polls `GET /api/v1/messaging/alerts/summary`. This still admits
+the reader and materialises missing announcements. Pointer entry or keyboard
+focus warms the eight-row page. Only the open menu polls
+`GET /api/v1/messaging/alerts?limit=8`. Both reads use the same 15-second
+interval and receive live invalidations. The full Alerts page and family
+alerts retain their own readers. Each read makes one pass over visibility.
 
 - **One admission per request.** `admitAlertReader` consumes the request's
   human-authority receipt once; the same decision gives `visibleUserAlertWhere`
