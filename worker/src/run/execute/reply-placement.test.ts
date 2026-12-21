@@ -360,6 +360,7 @@ test('the room window is the container thread whether or not the run answers in 
   const topLevel = fakeWindowPrisma(room)
   await readWindows(topLevel.prisma)
   assert.deepEqual(topLevel.read, [{ take: 27, where: ROOM_WHERE }])
+  assert.deepEqual(topLevel.rootReads, [{ ...ROOM_WHERE, OR: [{ id: 'chat-3' }] }])
 
   const threaded = fakeWindowPrisma(room)
   await readWindows(threaded.prisma, 'chat-3')
@@ -374,13 +375,14 @@ test('a threaded run also reads its exchange window, sized by its own count', as
       at: 1 + index, content: `reply ${index}`, id: `reply-${index}`, rootMessageId: ROOT_MESSAGE_ID,
     })),
   ]
-  const { counted, prisma, read } = fakeWindowPrisma([...exchange, ...mainChatTurns(22, 45)])
+  const { counted, prisma, read, rootReads } = fakeWindowPrisma([...exchange, ...mainChatTurns(22, 45)])
   await readWindows(prisma, ROOT_MESSAGE_ID)
   assert.deepEqual(read.find((window) => isExchange(window.where)), { take: 25, where: exchangeWhere(ROOT_MESSAGE_ID) })
   assert.deepEqual(read.find((window) => !isExchange(window.where)), { take: 27, where: ROOM_WHERE })
   // Each window is sized from a count of the same messages it then reads.
   const shapes = (wheres: object[]) => wheres.map((where) => JSON.stringify(where)).sort()
   assert.deepEqual(shapes(counted), shapes(read.map((window) => window.where)))
+  assert.deepEqual(rootReads, [{ ...ROOM_WHERE, OR: [{ id: ROOT_MESSAGE_ID }] }])
   assert.equal(read.length, 2)
 })
 
@@ -414,9 +416,10 @@ test('a reply under a root sixty messages back reads the root and its replies', 
   assert.equal(window.at(-1)?.content, trigger.content)
   assert.equal(window.length, 23)
 
-  // Without the root, the same run would be blind to the exchange it answers.
+  // A reply in the room window recovers its root, but only the exchange brings back the early reply.
   const roomOnly = await readWindows(fakeWindowPrisma([root, earlyReply, ...mainChatTurns(58, 2), trigger]).prisma)
-  assert.ok(!roomOnly.some((turn) => turn.content === root.content))
+  assert.equal(roomOnly[0]?.content, root.content)
+  assert.ok(!roomOnly.some((turn) => turn.content === earlyReply.content))
 })
 
 for (const restricted of [false, true]) {

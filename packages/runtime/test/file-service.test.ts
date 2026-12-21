@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { Readable } from 'node:stream'
 import test from 'node:test'
+import { currentCharge, type UsageRow } from './attachment-usage.fixture.js'
 
 import type { PrismaClient } from '@prisma/client'
 
@@ -30,15 +31,6 @@ const makeStorage = (): Storage & { blobs: Map<string, Buffer> } => {
       blobs.delete(key)
     },
   }
-}
-
-type UsageRow = {
-  organizationId: string
-  projectId: string | null
-  teamId: string | null
-  spaceId: string | null
-  uploaderId: string | null
-  deltaBytes: bigint
 }
 
 type BudgetRow = { scopeType: string; scopeId: string; storageLimitBytes: bigint | null }
@@ -102,6 +94,7 @@ const makePrisma = (budgets: BudgetRow[] = []) => {
       },
     },
     storageUsageEvent: {
+      findFirst: currentCharge(usage),
       create: async ({ data }: { data: UsageRow }) => {
         usage.push(data)
         return data

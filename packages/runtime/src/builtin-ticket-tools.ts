@@ -147,7 +147,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   },
   {
     id: 'ticket_verify_live', category: 'projects', label: 'Verify Live Delivery', personalAssistantOnly: true, projectDelegatedOnly: true,
-    summary: 'Check the deployed revision and record live verification for a ticket assigned to you as tester.', safe: false,
+    summary: 'Verify the deployed revision for a ticket assigned to you as tester.', safe: false,
     description: 'First read ticket_evals_read, then call without observations to confirm the deployment. Run declared observed flows at that environment and submit exact outcomes with the returned deployed SHA. Only an independent, assigned project agent may verify. For a mutation use the declared sandbox ticket check. Report a block only for its declared human click, hardware or external credential. A block keeps the ticket open.',
     parameters: { type: 'object', properties: { ticketId: UUID, check: { type: 'object', properties: {
       expectedDeployedSha: { type: 'string' }, observations: { type: 'array', maxItems: 100, items: { type: 'object', properties: {

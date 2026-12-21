@@ -104,7 +104,10 @@ export class PgQueueProvider implements QueueProvider {
           AND status = 'processing'
       `,
       [claim.id, claim.attempt],
-    )
+    ).catch((error: unknown) => {
+      captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'ack_failed' })
+      throw error
+    })
 
     return this.settled('acknowledge', claim, result.rowCount ?? 0)
   }
@@ -119,7 +122,7 @@ export class PgQueueProvider implements QueueProvider {
   async nack(
     claim: QueueJobClaim,
     disposition?: string | QueueNackDisposition,
-    legacyOptions: { retryAfterMs?: number } = {},
+    legacyOptions: { retryAfterMs?: number; reportDeadLetter?: boolean } = {},
   ): Promise<boolean> {
     const { options, reason } = typeof disposition === 'object'
       ? legacyNackArguments(disposition)
@@ -155,7 +158,7 @@ export class PgQueueProvider implements QueueProvider {
       captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'nack_failed' })
       throw error
     })
-    if (result.rows[0]?.status === 'dead') {
+    if (result.rows[0]?.status === 'dead' && legacyOptions.reportDeadLetter !== false) {
       captureNodeFault(new Error('Queue job exhausted its attempts'), {
         component: 'runtime', phase: 'queue', faultCode: 'job_dead_lettered',
       })
@@ -184,7 +187,14 @@ export class PgQueueProvider implements QueueProvider {
         [claim.id],
       )
       .then((result) => result.rows[0])
-      .catch(() => undefined)
+      .catch((error: unknown) => {
+        captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'settlement_lookup_failed' })
+        return null
+      })
+    if (observed === null) {
+      logQueueError('Could not look up the current claim after a refused queue settlement.')
+      return false
+    }
 
     // Only a row that a successor now holds says anything about concurrent
     // execution. A row that is gone was swept or deleted, and saying "alongside

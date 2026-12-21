@@ -57,7 +57,7 @@ const fixture = async (mode: 'project' | 'private' | 'team' | 'pa' = 'project') 
     guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     message: { findMany: async () => [message] },
-    project: { findUnique: async () => ({ teamId, visibility: 'public', members: [] }) },
+    project: { findUnique: async () => ({ teamId, visibility: 'public', members: [], teams: [] }) },
     team: { findFirst: async () => ({ id: teamId }) }, thread: { findUnique: async () => ({ channelId, channel }) },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => member, findFirst: async () => member },
@@ -93,7 +93,9 @@ test('the real read gate refuses revoked, substituted, unrelated and cross-team 
   for (const mutate of [
     (f: Example) => { f.agent.toolPolicy.dev_builds = false },
     (f: Example) => { f.prisma.agentBinding.count = async () => 0 },
-    (f: Example) => { f.prisma.project.findUnique = async () => ({ teamId, visibility: 'protected', members: [] }) },
+    (f: Example) => {
+      f.prisma.project.findUnique = async () => ({ teamId, visibility: 'protected', members: [], teams: [] })
+    },
     (f: Example) => { f.prisma.channel.count = async () => 0 },
     (f: Example) => { f.prisma.toolRegistryEntry.count = async () => 1 },
     (f: Example) => { f.channel.owningTeamId = randomUUID() },

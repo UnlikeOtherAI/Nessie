@@ -155,7 +155,9 @@ const createTriggerHarness = (
     // clause decides whether this failure is new — so it cannot go through the
     // Prisma model API. Capture its bound values in the order the SQL binds
     // them: detail, reason, status.
-    $queryRaw: async (query: { strings?: string[]; values?: unknown[] } | TemplateStringsArray, ...parameters: unknown[]) => {
+    $queryRaw: async (
+      query: { strings?: string[]; values?: unknown[] } | TemplateStringsArray, ...parameters: unknown[]
+    ) => {
       if ('raw' in query) {
         if (query.join('').includes('FROM agent_triggers')) {
           assert.match(query.join(''), /SELECT id FROM agent_triggers WHERE id = ::uuid FOR NO KEY UPDATE/)

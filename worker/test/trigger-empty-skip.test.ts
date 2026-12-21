@@ -232,7 +232,9 @@ const makeSweepPrisma = (opts: {
       findFirst: async () => null,
     },
     task: { create: async () => ({ id: TASK_ID }) },
-    $queryRaw: async (query: { strings?: string[]; values?: unknown[] } | TemplateStringsArray, ...parameters: unknown[]) => {
+    $queryRaw: async (
+      query: { strings?: string[]; values?: unknown[] } | TemplateStringsArray, ...parameters: unknown[]
+    ) => {
       if ('raw' in query) {
         if (query.join('').includes('FROM agent_triggers')) {
           assert.match(query.join(''), /SELECT id FROM agent_triggers WHERE id = ::uuid FOR NO KEY UPDATE/)

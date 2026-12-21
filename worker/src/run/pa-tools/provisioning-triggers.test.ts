@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
+import { withTriggerPlacement } from './provisioning-fixture.js'
 import { runAgentTriggerCreateTool } from './provisioning.js'
 
 const ORGANIZATION_ID = '90a00000-0000-4000-8000-000000000001'
@@ -79,7 +80,7 @@ const makeContext = (
     agentId: 'personal-assistant-1',
     agentKind: 'personal_assistant',
     channel: { id: CHANNEL_ID, organizationId: ORGANIZATION_ID, owningTeamId: TEAM_ID },
-    prisma: prisma as unknown as BuiltinToolRuntimeContext['prisma'],
+    prisma: withTriggerPlacement(prisma) as unknown as BuiltinToolRuntimeContext['prisma'],
     realtimeTransport: {},
     run: { id: 'run-1', interactive: true, messageId: 'message-1', threadId: THREAD_ID },
     runContext: { soleReaderUserId: USER_ID },
