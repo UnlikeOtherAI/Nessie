@@ -8,6 +8,7 @@ const employee = '/finance/live/me'
 
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
+    ['/finance', 'home'], ['/finance/live', 'home'], ['/finance/live?entityId=uk', 'home'],
     [employee + '?tab=time&period=' + id, 'time'], ['/finance/live/payroll/time?department=' + id, 'time'],
     [employee + '?tab=details', 'ownDetails'],
     [employee + '?tab=payslips', 'ownPayslips'], [employee + '/payslips/' + id, 'ownPayslips'],
@@ -20,13 +21,15 @@ test('Finance submission routes stay distinct from the cash book', () => {
     const [address, search = ''] = path.split('?')
     assert.ok(address)
     assert.equal(hasAllowedNativeQuery(address, search, false), true, path)
-    assert.equal(isComposePage(path), true, path)
+    assert.equal(isComposePage(path), path !== '/finance', path)
+    assert.equal(isComposePage(path, true), true, path)
     assert.equal(isAndroidPage(path), false, path)
   }
 })
 
 test('an ambiguous address never opens a different expense or a new submission', () => {
   for (const path of [
+    '/finance?teamId=other', '/finance/live?entityId=a&entityId=b', '/finance/live?tab=drafts',
     review + '&tab=review', review + '&submission=', review + '&submission=..', review + '&page=0',
     employee + '?tab=time&department=' + id, '/finance/live/payroll/time?person=x',
     employee + '/payslips/invalid', employee + '?tab=payslips&page=1', employee + '?page=1&page=2', employee + '?page=1000001', employee + '?organizationId=elsewhere',

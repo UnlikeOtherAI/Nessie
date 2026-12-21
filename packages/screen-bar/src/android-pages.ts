@@ -36,7 +36,7 @@ export function isComposePage(address: string, besideList = false): boolean {
       return decoded === '.' || decoded === '..' || /[\\\u0000-\u001f]/.test(decoded)
     })) return false
   } catch { return false }
-  if (nativeFinanceSection(address)) return true
+  if (nativeFinanceSection(address)) return path !== '/finance' || besideList
   if (isComposeSheet(address)) return true
   if (path === '/comms/newsletter/forms' && query === 'new=1') return true
   // Only the Compose inbox reads a search term from its own route. Older

@@ -198,14 +198,14 @@ private suspend fun resolveRecordFinance(
 
 
 @Composable
-private fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSummary) {
+internal fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSummary, team: Boolean = false) {
     fun text(key: String) = session.copy.text("ClientsRecordFinance", key)
     fun money(currency: String, value: BigDecimal) = NumberFormat.getNumberInstance(session.copy.locale).apply {
         minimumFractionDigits = recordFinanceScales.getValue(currency)
         maximumFractionDigits = minimumFractionDigits
     }.format(value)
     NessieSection(title = text("recordedTitle")) {
-        PageNote(text("clientFilter"))
+        PageNote(if (team) session.finance("financeNativeSummary.teamFilter") else text("clientFilter"))
         PageNote(text("coverage"))
         if (summary.amounts.isEmpty()) PageNote(text("empty"))
         (summary.amounts.keys + summary.net.orEmpty().keys).sorted().forEach { currency ->
@@ -218,7 +218,7 @@ private fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSu
                 NessieListRow(title = text("netPosition"), meta = money(currency, it[currency] ?: BigDecimal.ZERO))
             }
         }
-        PageNote(text(if (summary.net == null) "netUnavailable" else "netBasis"))
+        if (!team) PageNote(text(if (summary.net == null) "netUnavailable" else "netBasis"))
         PageNote(session.copy.text("ClientsRecordFinance", "asOf", "date" to session.copy.date(summary.knownThrough)))
         PageNote(text("scheduleTitle"))
         val schedule = summary.schedule

@@ -220,6 +220,7 @@ export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolea
     && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0
 
 export const isNativeFinanceRoute = (address: string, info = readNativeShellInfo()): boolean => {
+  if (address.split('?')[0] === '/finance' && info?.formFactor !== 'ipad') return false
   const section = nativeFinanceSection(address)
   return section !== null && supportsNativeFinanceStack(info) && info?.nativeFinance?.includes(section) === true
 }

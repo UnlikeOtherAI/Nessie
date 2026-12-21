@@ -3,6 +3,10 @@ import Foundation
 func financeCopy(_ key: String) -> String { key }
 
 let id = "902e1ab8-8846-407e-88b6-548dfc982a82"
+precondition(FinanceRoute("/finance/live?entityId=uk")?.section == .home)
+precondition(FinanceRoute("/finance")?.section == .home)
+precondition(FinanceRoute("/finance/live?entityId=a&entityId=b") == nil)
+precondition(FinanceRoute("/finance/live?teamId=other") == nil)
 precondition(FinanceRoute("/finance/live/me?tab=time&period=" + id)?.section == .time)
 precondition(FinanceRoute("/finance/live/payroll/time?department=" + id)?.section == .time)
 precondition(FinanceRoute("/finance/live/payroll/time?person=me") == nil)

@@ -31,6 +31,20 @@ internal class ExampleFinance {
                 data.put("accepted", true).put("acceptedVersion", "1").put("currentVersion", "1")
                     .put("termsContentSha256", digest).put("document", document)
             }
+            "entities" -> {
+                fun entity(id: String, name: String, slug: String) = JSONObject(data.toString())
+                    .put("id", id).put("name", name).put("slug", slug).put("countryCode", "GB")
+                    .put("currency", "GBP").put("archivedAt", JSONObject.NULL)
+                val rows = JSONArray().put(entity(identifier, "Maple Studio", "maple"))
+                    .put(entity("33aeee0b-08e2-4058-b2e4-80f402f5ab7d", "Cedar Studio", "cedar"))
+                data.put("entities", rows).put("defaultEntityId", identifier)
+            }
+            "cash" -> data.put("area", "preferences").put("page", 1).put("write", true).put("reconcile", true)
+            "cash/reports/home" -> data.put("started", true).put("awaitingEntry", 2).put("unmatchedLines", 1)
+            "cash/reports/overview" -> data.put("through", "2026-12-20").put("balances", JSONArray()
+                .put(JSONObject().put("currency", "GBP").put("amount", "1542.09"))
+                .put(JSONObject().put("currency", "EUR").put("amount", "-15.50")))
+            "general-ledger", "drafts/capabilities", "native/context" -> throw PageFailure("HTTP_403")
             OWN_RECEIPTS, EXPENSE_REVIEW -> {
                 val facts = JSONObject().put("label", "Rail to Leeds").put("date", "2026-12-19")
                     .put("merchant", "Station").put("paidBy", "employee")

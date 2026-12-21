@@ -3,7 +3,9 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const locales = ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']
 const uses = {
-  finance: ['terms', 'employee', 'cash', 'menu.receipts', 'title'],
+  finance: ['cashReports', 'terms', 'employee', 'cash', 'menu', 'title', 'entities', 'compliance.actions.openCompliance',
+    'ledger.title', 'headerActions.newInvoice'],
+  financeNativeSummary: ['*'],
   financePayroll: [
     'personNumber', 'from', 'department', 'unassigned', 'basePay', 'frequency', 'weekly', 'monthly', 'country',
     'needsTerms', 'details', 'payslip', 'notFound', 'unavailable', 'correction', 'download', 'downloadFailed',

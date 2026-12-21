@@ -3,7 +3,7 @@ import Foundation
 /// Keep in step with packages/screen-bar/src/finance.ts. Never interpret an unknown query
 /// as an unfiltered list or a malformed record address as a new submission.
 struct FinanceRoute: Equatable {
-  enum Section: String, CaseIterable { case receipts, expenseReview, ownPayslips, ownDetails, time }
+  enum Section: String, CaseIterable { case receipts, expenseReview, ownPayslips, ownDetails, time, home }
 
   let section: Section
   let path: String
@@ -14,6 +14,7 @@ struct FinanceRoute: Equatable {
   var creating: Bool { path == "/finance/live/me/receipts/new" }
   var page: Int { Int(params["page"] ?? "") ?? 1 }
   var title: String {
+    if section == .home { return financeCopy("title") }
     if section == .time { return financeCopy("payrollTime.title") }
     if section == .ownDetails { return financeCopy("financePayroll.details.title") }
     if section == .ownPayslips { return financeCopy(recordID == nil ? "employee.payslips" : "financePayroll.payslip") }
@@ -37,7 +38,10 @@ struct FinanceRoute: Equatable {
     }
     self.path = path
     params = query
-    if Self.timeRoute(path, query: query) {
+    if ["/finance", "/finance/live"].contains(path), only("entityId") {
+      section = .home
+      recordID = nil
+    } else if Self.timeRoute(path, query: query) {
       section = .time
       recordID = nil
     } else if path == "/finance/live/me", query["tab"] == "details", only("tab", "entityId") {

@@ -23,7 +23,8 @@ try {
     ...sources(join(root, 'packages/mobile-ui/ios/Sources/NessieUI'))])
   run('xcrun', [...flags, '-typecheck', '-I', work, ...sources(join(ios, 'Finance')),
     ...['ChatAPI', 'ChatWire', 'ChatAvatarImages', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
-      'NativeCompanionSupport'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
+      'NativeCompanionSupport', 'ClientsRecordFinanceAccess', 'ClientsRecordFinanceSummary',
+      'ClientsRecordFinanceSchedule'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
     join(test, 'TypecheckStubs.swift')])
 } finally {
   rmSync(work, { recursive: true, force: true })

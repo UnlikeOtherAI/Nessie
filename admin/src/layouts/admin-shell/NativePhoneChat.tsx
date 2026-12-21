@@ -44,7 +44,8 @@ const roomInfo = NATIVE_INFO_RE
 const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i')
 export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
-  return isAndroidNativePage(path) || isNativeFinanceRoute(path) || isNativeClientsRoute(clean) || isNativeDevRoute(path)
+  return isAndroidNativePage(path) || isNativeFinanceRoute(path)
+    || isNativeClientsRoute(clean) || isNativeDevRoute(path)
     || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
     || isNativeInboxPath(clean)

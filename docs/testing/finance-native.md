@@ -19,6 +19,18 @@ capture real pay, email codes or tax data in a screenshot.
   version mid-read. Background the app and return. Pause the network during a
   renewal and confirm the old page disappears within 30 seconds of its read.
 
+## Finance home
+
+- Open the tab menu on a phone, then open Finance. On a tablet, keep the
+  section menu beside the overview. Switch between two entities and check
+  the issuer and compliance links. An archived or missing entity in a link
+  must never open another entity's balances.
+- Try a new team, a team with only employee access and one with separate
+  cash and invoicing rights. Check the setup actions, the link to My pay and
+  expenses, unposted receipts, unmatched bank lines and each currency balance.
+  Compare the invoice totals and due dates with the web view. Deny one source
+  and verify that the other sources remain available.
+
 ## My pay and expenses
 
 - From `/finance/live/me`, add a receipt using the camera and repeat with
@@ -64,6 +76,7 @@ SDK with a small host stub. Also build the real apps before release.
 
 The Android pages test application includes offline data at
 `nessie-pages-probe://finance` and `nessie-pages-probe://finance/review`.
+Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. This checks Compose interaction
 without production credentials. Check the

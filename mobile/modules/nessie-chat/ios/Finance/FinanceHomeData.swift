@@ -1,0 +1,120 @@
+import Foundation
+
+struct FinanceEntities {
+  let rows: [ChatValue]
+  let id: String?
+  let invalid: Bool
+  let visible: Bool
+
+  init(_ page: ChatValue, requested: String?, session: FinanceSession) throws {
+    visible = page != .null
+    let active = page["entities"].items.filter { $0["archivedAt"] == .null }
+    let scope = FinanceTeamRead(session: session)
+    guard page == .null || (scope.selected(page) && page["entities"] == .array(page["entities"].items)),
+      Set(active.map(\.id)).count == active.count,
+      active.allSatisfy({ scope.selected($0) && UUID(uuidString: $0.id) != nil && !$0["slug"].text.isEmpty })
+    else { throw URLError(.badServerResponse) }
+    rows = active
+    if let requested {
+      let key = requested.trimmingCharacters(in: .whitespacesAndNewlines)
+      let matches = active.filter { $0.id == key || $0["slug"].text == key }
+      id = matches.count == 1 ? matches.first?.id : nil
+      invalid = id == nil
+    } else {
+      id = active.first(where: { $0.id == page["defaultEntityId"].text })?.id ?? active.first?.id
+      invalid = false
+    }
+  }
+
+  func path(_ address: String) -> String {
+    guard let id else { return address }
+    return address + (address.contains("?") ? "&" : "?") + "entityId=" + id
+  }
+}
+
+/// Each source admits the viewer independently. A denied cash book must never hide a permitted payroll desk.
+private struct HomeSource {
+  let data: ChatValue
+  let failed: Bool
+  static let absent = Self(data: .null, failed: false)
+
+  static func read(_ session: FinanceSession, _ path: String, enabled: Bool = true) async throws -> Self {
+    guard enabled else { return .absent }
+    do {
+      let data = try await session.scoped(path)
+      return Self(data: data, failed: false)
+    } catch let error as ChatFailure where error.status == 403 {
+      return .absent
+    } catch {
+      try Task.checkCancellation()
+      return Self(data: .null, failed: true)
+    }
+  }
+}
+
+struct FinanceHomeData {
+  let entities: FinanceEntities
+  let failed: Bool
+  let settings: ChatValue
+  let context: ChatValue
+  let drafts: ChatValue
+  let cash: ChatValue
+  let overview: ChatValue
+  let ledger: ChatValue
+  let started: Bool
+
+  var canSetIssuer: Bool { allows("issuer", "admin") }
+  var first: Bool { !started && !failed && (settings["write"].yes || settings["reconcile"].yes || canSetIssuer) }
+  var own: Bool {
+    settings == .null && ledger == .null && drafts == .null && context["admittedActions"].items.isEmpty
+  }
+  var balances: Bool {
+    context["ledger"] != .null && ["invoice", "credit", "settlement"].allSatisfy { allows($0) }
+  }
+
+  func allows(_ resource: String, _ action: String = "view") -> Bool {
+    context["admittedActions"].items.contains {
+      $0["resourceType"].text == "finance_" + resource && $0["action"].text == action
+    }
+  }
+
+  static func load(_ session: FinanceSession) async throws -> Self {
+    async let entities = HomeSource.read(session, "entities")
+    async let settings = HomeSource.read(session, "cash?area=preferences&page=1&search=")
+    async let ledger = HomeSource.read(session, "general-ledger")
+    async let caps = HomeSource.read(session, "drafts/capabilities")
+    let source = try await entities
+    let selection = try FinanceEntities(source.data, requested: session.route.params["entityId"], session: session)
+    let valid = !selection.invalid && !source.failed
+    async let native = HomeSource.read(session, selection.path("native/context"), enabled: valid)
+    let prefs = try await settings
+    let permitted = prefs.data != .null
+    async let home = HomeSource.read(session, "cash/reports/home", enabled: permitted)
+    async let overview = HomeSource.read(session, "cash/reports/overview", enabled: permitted)
+    let access = try await caps
+    async let inventory = HomeSource.read(session, selection.path("drafts?limit=1"),
+                                          enabled: valid && access.data != .null)
+    let (context, cash, report, books, drafts) = try await (native, home, overview, ledger, inventory)
+    let inputs = [source, prefs, access, context, cash, report, books, drafts]
+    try validate(prefs.data, context.data, cash.data, report.data, selection)
+    let started = cash.data["started"].yes || context.data["ledger"] != .null
+      || books.data["book"] != .null || !drafts.data["drafts"].items.isEmpty
+    return Self(entities: selection, failed: inputs.contains(where: \.failed),
+                settings: prefs.data, context: context.data, drafts: access.data, cash: cash.data,
+                overview: report.data, ledger: books.data, started: started)
+  }
+
+  private static func validate(
+    _ prefs: ChatValue, _ context: ChatValue, _ cash: ChatValue, _ report: ChatValue, _ selection: FinanceEntities
+  ) throws {
+    guard prefs == .null || (prefs["area"].text == "preferences" && prefs["page"] == .number(1)),
+      context == .null || (context["contractVersion"] == .number(1)
+        && (selection.id == nil || selection.id == context["entity"].id)
+        && (context["ledger"] == .null || UUID(uuidString: context["ledger"].id) != nil)),
+      cash == .null || (cash["started"] == .flag(cash["started"].yes) &&
+        ["awaitingEntry", "unmatchedLines"].allSatisfy { (0...Int(Int32.max)).contains(cash[$0].count) &&
+          cash[$0] == .number(Double(cash[$0].count)) }),
+      report == .null || (report["balances"] == .array(report["balances"].items) && !report["through"].text.isEmpty)
+    else { throw URLError(.badServerResponse) }
+  }
+}

@@ -18,7 +18,15 @@ struct ClientsFinanceInventory {
   let records: [String: ChatValue]
 }
 
-extension ClientsFinanceRead {
+protocol FinanceSummarySource {
+  func read(_ path: String, _ body: [String: Any]?) async throws -> ChatValue
+  func selected(_ value: ChatValue) -> Bool
+  func check() throws
+}
+
+extension ClientsFinanceRead: FinanceSummarySource {}
+
+extension FinanceSummarySource {
   func snapshot(_ point: ChatValue) -> [String: String] {
     Dictionary(uniqueKeysWithValues: ["ledgerId", "throughSequence", "knownThrough", "effectiveThrough"]
       .map { ($0, point[$0].text) })
@@ -34,11 +42,13 @@ extension ClientsFinanceRead {
       && ["principal", "associations", "payments", "credits", "refunds"].allSatisfy { coverage[$0].text == "complete" }
   }
 
-  func inventory(_ kind: String, client: ClientsFinanceClient, ledgerId: String, basis: String,
+  func inventory(_ kind: String, client: ClientsFinanceClient?, ledgerId: String, basis: String,
     at fixedPoint: ChatValue? = nil) async throws -> ClientsFinanceInventory {
     let settlement = kind == "settlement"
-    let filter: [String: Any] = ["basis": basis, "client": client.reference]
-    let reference = ChatValue.object(client.reference.mapValues(ChatValue.string))
+    let filter: Any
+    if let client { filter = ["basis": basis, "client": client.reference] as [String: Any] } else { filter = NSNull() }
+    let reference = client.map { ChatValue.object($0.reference.mapValues(ChatValue.string)) }
+    let expected = reference.map { ChatValue.object(["basis": .string(basis), "client": $0]) } ?? .null
     var records = [String: ChatValue]()
     var cursor: String?
     var cursors = Set<String>()
@@ -56,7 +66,7 @@ extension ClientsFinanceRead {
         (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(received["knownThrough"].text)) != nil,
         received["knownThrough"] == received["effectiveThrough"], point == nil || received == point,
         coverage["point"] == received, source.count == 64, identity == nil || source == identity,
-        response["filter"] == .object(["basis": .string(basis), "client": reference])
+        case .object(let fields) = response, fields["filter"] == expected
       else { throw ClientsFinanceProblem.changed }
       point = received
       identity = source
@@ -71,7 +81,7 @@ extension ClientsFinanceRead {
         let value = settlement ? row["value"] : row
         guard UUID(uuidString: value.id) != nil, records[value.id] == nil,
           settlement || value["kind"].text == kind, validLedger(value["authority"]["ledger"], ledgerId),
-          (basis == "economic_debtor" ? value["economicDebtor"] : value["association"]["client"]) == reference
+          reference == nil || (basis == "economic_debtor" ? value["economicDebtor"] : value["association"]["client"]) == reference
         else { throw ClientsFinanceProblem.changed }
         records[value.id] = value
       }
@@ -90,7 +100,7 @@ extension ClientsFinanceRead {
   }
 
   // At most 1,000 records of 18 integer digits and 3 fractional digits fit exactly in Decimal.
-  static let scales = ["USD": 2, "EUR": 2, "GBP": 2, "CZK": 2, "JPY": 0, "KWD": 3]
+  static var scales: [String: Int] { ["USD": 2, "EUR": 2, "GBP": 2, "CZK": 2, "JPY": 0, "KWD": 3] }
   func amount(_ money: ChatValue, _ currency: String) throws -> Decimal {
     let value = money["amount"].text
     guard let scale = Self.scales[currency], money["currency"].text == currency,
@@ -101,13 +111,13 @@ extension ClientsFinanceRead {
     return result
   }
 
-  func summary(_ client: ClientsFinanceClient, ledgerId: String, canSchedule: Bool) async throws -> ClientsFinanceSummary {
+  func summary(_ client: ClientsFinanceClient?, ledgerId: String, canSchedule: Bool) async throws -> ClientsFinanceSummary {
     let invoices = try await inventory("invoice", client: client, ledgerId: ledgerId, basis: "reviewed_association")
     let point = invoices.point
     var totals = [String: ClientsFinanceBalance]()
     for (id, invoice) in invoices.records {
-      let path = Self.query("/api/v1/finance/native/invoices/" + id + "/balance", snapshot(point))
-      let read = try await self.read(path)
+      let path = ClientsFinanceRead.query("/api/v1/finance/native/invoices/" + id + "/balance", snapshot(point))
+      let read = try await self.read(path, nil)
       let balance = read["balance"]
       let currency = invoice["calculation"]["currency"].text
       guard completeCoverage(read["coverage"], point), read["document"]["value"] == invoice,
@@ -126,7 +136,9 @@ extension ClientsFinanceRead {
       totals[currency, default: .init()].credits += credits
     }
     let net: [String: Decimal]?
-    do { net = try await netPosition(client, invoices: invoices, totals: totals) }
+    do {
+      if let client { net = try await netPosition(client, invoices: invoices, totals: totals) } else { net = nil }
+    }
     catch ClientsFinanceProblem.unavailable {
       // These extra inventories establish debtor net position independently of reviewed invoice balances.
       try check()

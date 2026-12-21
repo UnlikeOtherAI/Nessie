@@ -12,6 +12,13 @@ test('Finance requires the installed capability, the work app and the selected A
     const info = { app: 'nessie', chatApiOrigin: origin, formFactor: 'phone', nativeFinance: ['expenseReview'] }
     const ios = { ...info, platform: 'ios', nativeClients: ['inbox'] }
     const android = { ...info, platform: 'android', androidPages: 2 as const }
+    const home = { nativeFinance: ['home'] }
+    assert.equal(isNativeFinanceRoute('/finance', { ...ios, ...home }), false)
+    assert.equal(isAndroidNativePage('/finance', { ...android, ...home }), false)
+    assert.equal(isNativeFinanceRoute('/finance', { ...ios, ...home, formFactor: 'ipad' }), true)
+    assert.equal(isAndroidNativePage('/finance', { ...android, ...home, formFactor: 'tablet' }), true)
+    assert.equal(isNativeFinanceRoute('/finance/live?entityId=uk', { ...ios, ...home }), true)
+    assert.equal(isAndroidNativePage('/finance/live?entityId=uk', { ...android, ...home }), true)
     const pathname = '/finance/live/cash/receipts'
     const address = pathname + '?tab=review&page=2'
     assert.equal(nativeStackScopeOf(pathname), 'finance')
