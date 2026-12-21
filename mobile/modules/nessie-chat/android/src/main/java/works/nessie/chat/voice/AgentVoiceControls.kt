@@ -25,8 +25,10 @@ internal fun rememberAgentVoiceAction(
             actions.submit("agent-call", failed) {
                 check(granted)
                 val api = session.provisionCall(context, agent.id, route.thread)
-                if (session.active()) AgentCalls.start(context,
-                    AgentCall(session.route.generation, agent.conversationLabel(), t, api))
+                if (!session.active()) return@submit
+                val call = AgentCall(session.route.generation, agent.conversationLabel(), t, api)
+                // Retirement can race the final publication of a provisioned call.
+                if (AgentCalls.start(context, call) && !session.active()) call.stop()
             }
         }
     }

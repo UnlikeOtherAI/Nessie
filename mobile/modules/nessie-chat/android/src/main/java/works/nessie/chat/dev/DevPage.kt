@@ -217,8 +217,9 @@ private fun DevLogRow(session: PageSession, entry: JSONObject) {
         val output = tool.text("output")
         var expanded by remember { mutableStateOf(false) }
         if (output.isNotBlank()) {
-            NessieButton(session.dev("log.output"), onClick = { expanded = !expanded })
-            if (expanded) SelectionContainer { NessieText(output) }
+            NessieDisclosure(session.dev("log.output"), expanded, { expanded = it }) {
+                SelectionContainer { NessieText(output, role = NessieTextRole.Mono) }
+            }
         }
     }
 }

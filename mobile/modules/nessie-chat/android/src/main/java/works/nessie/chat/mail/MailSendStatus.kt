@@ -1,0 +1,77 @@
+package works.nessie.chat
+
+import androidx.compose.runtime.*
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import org.json.JSONObject
+import works.nessie.ui.*
+
+/** A mailbox may return an action with a failure, even though SMTP has already begun. */
+internal fun smtpReceiptId(source: String, code: String?, raw: String?): String? {
+    if (source != "mailbox" || code != "DELIVERY_UNKNOWN") return null
+    // An unidentifiable outcome still blocks resending, but can't be polled.
+    return raw?.takeIf { id ->
+        runCatching { java.util.UUID.fromString(id).toString().equals(id, ignoreCase = true) }.getOrDefault(false)
+    }.orEmpty()
+}
+
+@Composable
+internal fun MailSendStatus(
+    session: PageSession, account: AndroidMailAccount, actions: PageActions,
+    action: String, initial: String, deadline: Long,
+    release: suspend () -> Unit, finish: suspend (Boolean) -> Unit,
+) {
+    var status by remember(action) { mutableStateOf(initial) }
+    var undoUntil by remember(action) { mutableLongStateOf(deadline) }
+    fun checkAgain() {
+        status = "checking"
+        actions.refresh()
+    }
+    when (status) {
+        "delivery_unknown" -> {
+            PageNote(session.mail("compose.deliveryUnconfirmed"))
+            if (action.isNotEmpty()) PageButton(session.copy("Refresh"), actions.busy == null) { checkAgain() }
+            PageButton(session.mail("compose.checkedSent"), actions.busy == null) {
+                actions.submit("acknowledge", session.copy("mail.saveDraftFailed")) { finish(true) }
+            }
+        }
+        "failed" -> NessieErrorState(session.copy("Delivery failed"), layout = NessieStateLayout.Inline,
+            onRetry = ::checkAgain)
+        "checking" -> NessieErrorState(session.mail("compose.deliveryCheck"), onRetry = ::checkAgain)
+        else -> PageNote(session.mail("compose.queued"))
+    }
+    if (action.isEmpty()) return
+    LaunchedEffect(action, actions.version) {
+        try {
+            while (true) {
+                val result = session.readMailSendAction(account, action)
+                undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
+                status = result.text("state")
+                when (status) {
+                    "sent" -> { finish(false); break }
+                    "cancelled", "draft", "undone" -> { release(); break }
+                    "ready" -> {
+                        if (account.source != "mailbox") { status = "checking"; break }
+                        release()
+                        break
+                    }
+                    "failed", "delivery_unknown" -> break
+                    "sending", "dispatching", "held", "updating" -> delay(2_000)
+                    else -> { status = "checking"; break }
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            status = "checking"
+        }
+    }
+    if (status in setOf("held", "sending") && undoUntil > System.currentTimeMillis()) {
+        PageButton(session.mail("compose.undoSend"), actions.busy == null) {
+            actions.submit("undo", session.mail("compose.undoFailed")) {
+                session.post("$MAIL_API/send-actions/" + segment(action) + "/undo", JSONObject())
+                release()
+            }
+        }
+    }
+}

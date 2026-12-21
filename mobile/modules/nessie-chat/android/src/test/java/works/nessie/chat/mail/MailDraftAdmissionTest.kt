@@ -20,6 +20,15 @@ class MailDraftAdmissionTest {
         assertEquals("", mailProviderDraftId("", "route"))
     }
 
+    @Test fun mailboxUncertaintyPreventsResendEvenWithoutAPollableId() {
+        val id = "aa9ef115-cc8f-45f2-b14c-153120cfe86e"
+        assertEquals(id, smtpReceiptId("mailbox", "DELIVERY_UNKNOWN", id))
+        assertEquals("", smtpReceiptId("mailbox", "DELIVERY_UNKNOWN", null))
+        assertEquals("", smtpReceiptId("mailbox", "DELIVERY_UNKNOWN", "../wrong"))
+        assertEquals(null, smtpReceiptId("gmail", "DELIVERY_UNKNOWN", id))
+        assertEquals(null, smtpReceiptId("mailbox", "INVALID_RECIPIENT", id))
+    }
+
     @Test fun requiresBothSourceIdentifiersWhenKnown() {
         assertTrue(matchesMailSource("provider-id", "<original>", "provider-id", "<original>"))
         assertFalse(matchesMailSource("provider-id", "<original>", "another", "<original>"))

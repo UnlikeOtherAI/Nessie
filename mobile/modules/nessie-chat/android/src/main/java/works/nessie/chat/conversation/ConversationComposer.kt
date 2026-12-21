@@ -70,8 +70,14 @@ internal fun rememberConversationDraft(session: PageSession, route: Conversation
     }
 }
 
-internal suspend fun conversationCreateThread(session: PageSession, channel: String, agent: String): String {
-    val result = session.post("/api/v1/agents/${segment(agent)}/conversations", JSONObject().put("channelId", channel))
+internal data class ConversationStarter(val question: String, val id: String = UUID.randomUUID().toString())
+
+internal suspend fun conversationCreateThread(
+    session: PageSession, channel: String, agent: String, starter: ConversationStarter? = null,
+): String {
+    val body = JSONObject().put("channelId", channel)
+    if (starter != null) body.put("message", starter.question).put("clientMessageId", starter.id)
+    val result = session.post("/api/v1/agents/${segment(agent)}/conversations", body)
     return result.obj("conversation").id.takeIf { it.isNotEmpty() } ?: throw PageFailure("CONVERSATION_UNAVAILABLE")
 }
 

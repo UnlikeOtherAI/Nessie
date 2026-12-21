@@ -191,10 +191,13 @@ class NessieChatModule : Module() {
     }
 
     private fun endLaunch() {
-        if (launchSession != null) OutboxEdits.clear()
-        launchSession?.owner?.let(::retire)
-        launchSession?.parentOwner?.let(::retire)
+        val previous = launchSession ?: return
         launchSession = null
+        previous.owner?.let(::retire)
+        previous.parentOwner?.let(::retire)
+        // A hosted session owns a different generation, even for the same team.
+        AgentCalls.retire(previous.grant.getValue("generation"))
+        OutboxEdits.clear()
     }
 
     private fun admit(data: Map<String, String>, origin: String, renewed: Boolean = false) {

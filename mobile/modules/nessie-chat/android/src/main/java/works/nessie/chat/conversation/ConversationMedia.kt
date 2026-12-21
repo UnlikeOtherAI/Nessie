@@ -85,6 +85,7 @@ internal fun ConversationThreads(
     agents: List<JSONObject>,
     home: Boolean,
     revision: Int,
+    canWrite: Boolean = channel.optBoolean("viewerCanPost", true),
 ) {
     val actions = rememberActions()
     val copy = session.copy
@@ -96,21 +97,94 @@ internal fun ConversationThreads(
         if (bound.size > 1) NessieListRow(agent.conversationLabel(), isSelected = selected == agent.id,
             onClick = { selected = agent.id })
     }
-    if (selected.isNotEmpty() && channel.optBoolean("viewerCanPost", true)) {
-        NessieButton(copy("New conversation"), {
-            actions.submit("create", copy("Could not start a conversation. Please try again.")) {
-                val thread = conversationCreateThread(session, route.channel, selected)
-                session.open(route.copy(thread = thread).threadPath)
-            }
-        }, enabled = actions.busy == null, variant = NessieButtonVariant.Primary)
-    }
-    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     if (selected.isEmpty()) {
         NessieEmptyState(copy("No conversations yet"))
         return
     }
-    if (home) ConversationSummaryList(session, route, selected, revision, "conversation.ongoing",
-        listOf("bound" to "only"), display = 5)
-    ConversationSummaryList(session, route, selected, revision, "conversation.chats",
-        if (home) listOf("bound" to "exclude") else emptyList(), emptyKey = "No conversations yet")
+    var input by remember(route.channel, selected) { mutableStateOf("") }
+    var query by remember(route.channel, selected) { mutableStateOf("") }
+    var pending by remember(route.channel, selected) { mutableStateOf<ConversationStarter?>(null) }
+    fun start(starter: ConversationStarter?) {
+        if (!canWrite || actions.busy != null) return
+        val target = selected
+        pending = starter
+        actions.submitRecovering("create", { error ->
+            val code = (error as? PageFailure)?.code?.removePrefix("HTTP_")?.toIntOrNull()
+            if (code != null && code in 400..499 && code !in setOf(401, 408, 429)) pending = null
+            copy("Could not start a conversation. Please try again.")
+        }) {
+            val thread = conversationCreateThread(session, route.channel, target, starter)
+            pending = null
+            session.open(route.copy(thread = thread).threadPath)
+        }
+    }
+    if (home) {
+        NessieSearchField(input, { input = it }, placeholder = copy("Search conversations"))
+        LaunchedEffect(input) {
+            if (input.isNotBlank()) delay(250)
+            query = input.trim()
+        }
+    }
+    if (canWrite) {
+        NessieButton(copy("New conversation"), { start(null) }, enabled = actions.busy == null,
+            variant = NessieButtonVariant.Primary)
+    }
+    actions.error?.let { error ->
+        val retry = pending?.takeIf { canWrite }
+        if (retry == null) NessieErrorState(error, layout = NessieStateLayout.Inline)
+        else NessieErrorState(error, layout = NessieStateLayout.Inline, onRetry = { start(retry) })
+    }
+    val ongoing = if (home) ConversationSummaryList(session, route, selected, revision, "conversation.ongoing",
+        listOf("bound" to "only"), display = 5, search = query, allowMarkRead = true) else ConversationResults.Empty
+    val chats = ConversationSummaryList(session, route, selected, revision, "conversation.chats",
+        if (home) listOf("bound" to "exclude") else emptyList(), search = query, allowMarkRead = home,
+        emptyKey = if (home) null else "No conversations yet")
+    if (!home || query != input.trim()) return
+    if (ongoing == ConversationResults.Empty && chats == ConversationResults.Empty) {
+        when {
+            query.isNotEmpty() -> NessieEmptyState(copy("No conversations match your search"))
+            !canWrite -> NessieEmptyState(copy("No conversations yet"))
+            else -> ConversationIdeas(session, route, bound.first { it.id == selected }, actions.busy == null) { question ->
+                start(pending?.takeIf { it.question == question } ?: ConversationStarter(question))
+            }
+        }
+    } else if (query.isEmpty() && (ongoing == ConversationResults.Items || chats == ConversationResults.Items)) {
+        var latest by remember(route.channel, selected, channel.optBoolean("startWithLatestConversation")) {
+            mutableStateOf(channel.optBoolean("startWithLatestConversation"))
+        }
+        NessieSwitchRow(copy("Start with the latest conversation"), latest, { value ->
+            actions.submit("latest", copy("Couldn't save this choice. Try again.")) {
+                val response = session.exchange("/api/v1/agents/channels/${segment(route.channel)}/conversation-start",
+                    "PATCH", JSONObject().put("startWithLatestConversation", value))
+                latest = response.getJSONObject("data").getBoolean("startWithLatestConversation")
+            }
+        }, isBusy = actions.busy == "latest")
+    }
+}
+
+internal fun conversationIdeas(questions: List<String>, fallback: String): List<String> =
+    questions.filter { it.isNotBlank() && ChatSecretScan.capture(it) == null }
+        .takeIf { it.size == 3 } ?: listOf(fallback)
+
+@Composable
+private fun ConversationIdeas(
+    session: PageSession, route: ConversationRoute, agent: JSONObject, enabled: Boolean, onAsk: (String) -> Unit,
+) {
+    val copy = session.copy
+    val path = conversationQuery("/api/v1/agents/${segment(agent.id)}/conversation-suggestions", "channelId" to route.channel)
+    val ideas = readPageWithPolicy(path, 0, clearOnAccessLoss = true) {
+        val questions = session.get(path).optJSONArray("questions")
+        (0 until (questions?.length() ?: 0)).mapNotNull { index ->
+            questions?.opt(index) as? String
+        }
+    }
+    if (ideas.accessLost) return
+    val name = if (agent.text("agentKind") == "personal_assistant") copy("Personal Assistant") else agent.conversationLabel()
+    NessieEmptyState(copy("Talk with %@", name), message = copy("Start a new conversation for each subject."))
+    NessieSection(title = copy("Try asking")) {
+        val questions = conversationIdeas(ideas.value.orEmpty(), copy("What can you help me with?"))
+        questions.forEach { question ->
+            NessieListRow(question, titleLines = Int.MAX_VALUE, onClick = if (enabled) ({ onAsk(question) }) else null)
+        }
+    }
 }

@@ -313,54 +313,18 @@ internal fun MailCompose(
             if (actions.busy == null) actions.submit("draft", session.copy("mail.saveDraftFailed")) { save() }
         }
     }
-    if (sendId.isNotEmpty()) {
-        if (sendingStatus == "failed" || sendingStatus == "delivery_unknown") {
-            NessieErrorState(session.copy("Delivery failed"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
-        } else if (sendingStatus == "checking") {
-            NessieErrorState(session.mail("compose.deliveryCheck"), onRetry = actions::refresh)
-        } else PageNote(session.mail("compose.queued"))
+    if (sendId.isNotEmpty() || sendingStatus == "delivery_unknown") {
         val expected = sendId
-        LaunchedEffect(expected, actions.version) {
-            while (sendId == expected) {
-                val status = try {
-                    val result = session.readMailSendAction(account, expected)
-                    if (sendId != expected) break
-                    undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
-                    result.text("state")
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    sendingStatus = "checking"
-                    break
+        MailSendStatus(session, account, actions, expected, sendingStatus, undoUntil,
+            release = { if (expected == sendId) releaseSend() },
+            finish = { acknowledged ->
+                if (expected == sendId) {
+                    store.clear()
+                    if (acknowledged) session.open(clientsQuery(account.path + "/compose",
+                        mapOf("compose" to UUID.randomUUID().toString(), "folder" to folder)))
+                    else session.emit("back")
                 }
-                sendingStatus = status
-                when (status) {
-                    "sent" -> {
-                        try { store.clear(); session.emit("back") }
-                        catch (cancelled: CancellationException) { throw cancelled }
-                        catch (_: Exception) { sendingStatus = "checking" }
-                        break
-                    }
-                    "cancelled", "draft", "undone" -> {
-                        try { releaseSend() }
-                        catch (cancelled: CancellationException) { throw cancelled }
-                        catch (_: Exception) { sendingStatus = "checking" }
-                        break
-                    }
-                    "failed", "delivery_unknown" -> break
-                    "sending", "dispatching", "held", "updating", "ready" -> Unit
-                    else -> { sendingStatus = "checking"; break }
-                }
-                delay(2_000)
-            }
-        }
-        if (sendingStatus in setOf("held", "sending") && undoUntil > System.currentTimeMillis())
-            PageButton(session.mail("compose.undoSend"), actions.busy == null) {
-                actions.submit("undo", session.mail("compose.undoFailed")) {
-                    session.post("$MAIL_API/send-actions/" + segment(expected) + "/undo", JSONObject())
-                    if (sendId == expected) releaseSend()
-                }
-            }
+            })
         return
     }
     if (pendingSend == null) {
@@ -440,7 +404,15 @@ internal fun MailCompose(
             } catch (error: Exception) {
                 val failure = error as? PageFailure
                 val status = failure?.code?.removePrefix("HTTP_")?.toIntOrNull()
-                if (mailSendRejected(status, failure?.detail?.text("code"), retrying)) {
+                val code = failure?.detail?.text("code")
+                val action = smtpReceiptId(account.source, code, failure?.details?.text("actionId"))
+                if (action != null) {
+                    sendId = action
+                    sendingStatus = if (action.isEmpty()) "delivery_unknown" else "checking"
+                    store.save(frozen.put("actionId", action).put("status", sendingStatus))
+                    return@submit
+                }
+                if (mailSendRejected(status, code, retrying)) {
                     store.save(freeze())
                     pendingSend = null
                     admissionRetry++
@@ -454,7 +426,7 @@ internal fun MailCompose(
             undoUntil = parseTime(result.text("sendAfter"))?.time ?: 0L
             sendingStatus = result.text("status")
             when (sendingStatus) {
-                "held", "sending" -> {
+                "held", "sending", "dispatching", "cancelled" -> {
                     val action = result.text("actionId")
                     check(action.isNotEmpty())
                     store.save(frozen.put("actionId", action).put("status", sendingStatus).put("undoUntil", undoUntil))
