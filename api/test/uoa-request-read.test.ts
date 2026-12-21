@@ -401,14 +401,16 @@ test('selected-team admission requires an admitted exact binding, not local role
   team.organizationWide = true
   assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: [] }), false)
   assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, externalTeamIds: undefined }), false)
-  // A guest of this exact team is admitted once their memberships were set up for the invitation
-  // they accepted; a team UOA listed without a role is not admitted at all.
+  // A guest of this exact team is admitted once their memberships were set up for the standing they
+  // hold now, never for an earlier one; a team UOA listed without a role is not admitted at all.
   team.organizationWide = false
-  const guest = { ...allowed, role: 'member', teamRoles: { [identity.teamId]: 'guest' } }
+  const guest = { ...allowed, role: 'member', teamRoles: { [identity.teamId]: 'guest' },
+    guest: { standingId: 'standing-now' } }
   assert.equal(await admitsUoaSelectedTeam(prisma, input, guest), false)
   setUp = 1
   assert.equal(await admitsUoaSelectedTeam(prisma, input, guest), true)
-  assert.deepEqual(setups[1], { where: { id, guestSetups: { some: { userId: id, standingId: { not: null } } } } })
+  assert.deepEqual(setups[1], { where: { id, guestSetups: { some: { userId: id, standingId: 'standing-now' } } } })
+  assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...guest, guest: undefined }), false)
   setUp = 0
   assert.equal(await admitsUoaSelectedTeam(prisma, input, { ...allowed, teamRoles: {} }), false)
   assert.equal(await admitsUoaSelectedTeam(prisma, input,
