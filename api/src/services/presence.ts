@@ -213,13 +213,17 @@ const buildEntry = (
 export const listOrganizationPresence = async (
   prisma: PrismaClient,
   organizationId: string,
+  /** Only these people; null is everybody. */
+  userIds: string[] | null = null,
 ): Promise<OrgPresenceEntry[]> => {
   const now = Date.now()
+  const people = userIds ? { userId: { in: userIds } } : {}
   const [rows, statuses] = await Promise.all([
-    prisma.userPresence.findMany({ where: { organizationId } }),
+    prisma.userPresence.findMany({ where: { organizationId, ...people } }),
     prisma.userStatus.findMany({
       where: {
         organizationId,
+        ...people,
         OR: [{ isActive: true }, { schedules: { some: { enabled: true } } }],
       },
       include: { schedules: true, rules: true },
@@ -242,9 +246,9 @@ export const listOrganizationPresence = async (
   }
 
   const rowByUser = new Map(rows.map((row) => [row.userId, row]))
-  const userIds = new Set<string>([...rowByUser.keys(), ...activeStatusByUser.keys()])
+  const present = new Set<string>([...rowByUser.keys(), ...activeStatusByUser.keys()])
 
-  return [...userIds].map((uid) =>
+  return [...present].map((uid) =>
     buildEntry(uid, rowByUser.get(uid) ?? null, activeStatusByUser.get(uid) ?? null, now),
   )
 }

@@ -11,7 +11,7 @@ import {
   type UoaRosterPage,
 } from './uoa-org-roster.js'
 import { createLiveOrganizationCache, liveCacheKey } from '@nessie/runtime'
-import { asTeamPerson, teamRosterDeps } from '@nessie/team-admin'
+import { asTeamPerson, withUoaRosterSubjectAssertion } from '@nessie/team-admin'
 
 const DEFAULT_TTL_MS = 30_000
 const DEFAULT_MAX_ENTRIES = 100
@@ -62,7 +62,7 @@ const defaultLoadPage = (
   if (input.externalTeamId) {
     const team = { externalOrgId: input.externalOrgId, externalTeamId: input.externalTeamId }
     const page = await listTeamMembers(team, { ...query, includeGuests: true },
-      await teamRosterDeps(team, input.identity, input.onlySubjects ?? null, deps))
+      await withUoaRosterSubjectAssertion(team, input.identity, deps))
     return { ...page, items: page.items.map(asTeamPerson) }
   }
   return listOrganisationMembers(input.externalOrgId, query,

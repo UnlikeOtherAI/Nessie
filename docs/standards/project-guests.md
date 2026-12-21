@@ -16,13 +16,17 @@ UnlikeOtherAI holds the fact: the person's live role in that exact team is `gues
 (`isUoaGuestRole`, `isGuestActor`). Someone can be a member of one team and a guest
 in another.
 
-UnlikeOtherAI answers a guest's `/org/me` and nothing under
-`/org/organisations/:orgId`: no team, roster or management read made as a guest
+UnlikeOtherAI answers a guest's `/org/me` and almost nothing under
+`/org/organisations/:orgId`: no team, whole roster or management read made as a guest
 succeeds. So a read for a guest of the session's team takes the standing from
 `/org/me` (`readUoaOrganizationRoleContext(...).guest`) and treats them as a member
 who manages nothing (`resolveSelectedTeamManagement`, `organizationLiveSummary`).
-Names of people a guest may see come from Nessie's own UOA access
-(`live-person-display.ts`), never from the guest's.
+The exception is people Nessie names: UOA answers a guest with the
+name and picture of anybody in the team Nessie asks for by subject, and never with a
+list. So every name a guest is shown is read as the guest, like anyone's
+(`withUoaRosterSubjectAssertion`), for people Nessie has already decided they may see
+(`guestColleagues`). Never read them as Nessie itself: UOA answers a product without a
+person only in organisations that product created, and a team can belong to another one's.
 
 Nessie keeps two small records, neither with a name, an email address or a role:
 
