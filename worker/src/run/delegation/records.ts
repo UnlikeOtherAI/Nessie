@@ -3,7 +3,7 @@ import type { AgentDelegation, Prisma, PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { resolveChannelOwningTeamId } from '@nessie/db'
 import {
-  DEV_SECTION_SCOPE, insertMessageBasis, insertMessageDisclosureSources, resolveDisclosureViewer, viewerSatisfiesBasis,
+  insertMessageBasis, insertMessageDisclosureSources, resolveDisclosureViewer, viewerSatisfiesBasis,
 } from '@nessie/runtime'
 import {
   BasisScopeSchema, PrivateConversationSourceSchema,
@@ -142,15 +142,15 @@ export const assertDelegationLineageReadable = async (
       organizationId: record.organizationId,
     })
     : null
+  const requiredScopes = [...lineage.basis, ...lineage.privateSources.map(({ sourceChannelId }) =>
+    ({ scopeType: 'channel', scopeId: sourceChannelId }))]
   const viewer = await resolveDisclosureViewer(prisma, record.organizationId, record.requestingUserId ?? undefined, {
     agentId: record.requestingUserId ? undefined : actor.actor.actorId,
     teamId,
-    requiredScopes: lineage.basis.some(scope => scope.scopeType === DEV_SECTION_SCOPE) ? lineage.basis : undefined,
+    requiredScopes,
     uoaIdentity: actor.actionContext.uoaIdentity, liveEntitlements,
   })
-  if (!viewerSatisfiesBasis(lineage.basis, viewer)
-    || !viewerSatisfiesBasis(lineage.privateSources.map(({ sourceChannelId }) =>
-      ({ scopeType: 'channel', scopeId: sourceChannelId })), viewer)) {
+  if (!viewerSatisfiesBasis(requiredScopes, viewer)) {
     throw new DelegationReadDenied('The requesting person can no longer read the sources for this assignment.')
   }
 }

@@ -21,6 +21,7 @@ import type { ZodError } from 'zod'
 
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { assertRunWriteReleasable } from '../execute/requester-authority.js'
+import { delegatedDraftRequester } from '../delegation/chat-requester.js'
 import { resolveEffectiveUserId, resolveRunTeamId } from './access.js'
 import { type ChannelChecks, agentClientChannels, channelName, chooseAgentChannel, stampClientsRead } from './clients-conversations.js'
 import { postOutboxRequestCard } from './outbox-request-card.js'
@@ -71,19 +72,25 @@ const scopeOf = (context: BuiltinToolRuntimeContext) => ({
  * team's to read (`teamAudienceBeyondTeamReadable`: the team, its public
  * projects and rooms, its team-readable agents), or the person whose live turn
  * this is must be in that team and able to read every other source right now
- * (`assertRunWriteReleasable`). A schedule, a trigger or a delegated child has
- * nobody behind it, so for those only the team's own material goes in. The
- * Personal Assistant's own conversation stays its owner's, as the
- * private-conversation gate leaves it.
+ * (`assertRunWriteReleasable`). A specialist can trace the same person through
+ * the original chat delivery. Scheduled and unattended work still uses only
+ * team-readable material.
  */
-export const assertOutboxSourcesShareable = (context: BuiltinToolRuntimeContext, toolName: string): Promise<void> =>
-  assertRunWriteReleasable(context, { toolName, surface: 'the Outbox', outcome: 'nothing was prepared' })
+export const assertOutboxSourcesShareable = async (context: BuiltinToolRuntimeContext, toolName: string) => {
+  const draftRequester = await delegatedDraftRequester(context.prisma, context.actorContext, {
+    ...scopeOf(context), runId: context.run.id, rootRunId: context.runContext?.run?.delegationRootRunId,
+  })
+  await assertRunWriteReleasable(context, {
+    toolName, surface: 'the Outbox', outcome: 'nothing was prepared', draftRequester,
+  })
+  return draftRequester?.userId ?? null
+}
 
 const prepareReviewedEmailBodies = async (context: BuiltinToolRuntimeContext, toolName: string,
-  bodies: readonly string[]): Promise<void> => {
+  bodies: readonly string[]) => {
   const media = agentEmailMedia(context, 'review')
   for (const body of bodies) await media.admit(body)
-  await assertOutboxSourcesShareable(context, toolName)
+  const requesterId = await assertOutboxSourcesShareable(context, toolName)
   // A file or page can move while the approval is checked. A new audience or
   // private author needs its own admission before a rendition becomes public.
   const fingerprint = () => hashJsonValue([context.consumedSources?.list() ?? [],
@@ -94,6 +101,7 @@ const prepareReviewedEmailBodies = async (context: BuiltinToolRuntimeContext, to
       throw new Error('Not prepared. The media’s source changed. Read it again before preparing.')
     }
   })
+  return requesterId
 }
 
 export const runClientsMessagePrepareTool = async (
@@ -103,7 +111,8 @@ export const runClientsMessagePrepareTool = async (
   if (!parsed.success) throw new Error(invalidInput(parsed.error))
   const args = parsed.data
   const mediaBodies = args.messages.map(message => message.body).filter(hasEmailBodyMedia)
-  if (!mediaBodies.length) await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID)
+  let delegatedUserId = mediaBodies.length ? null
+    : await assertOutboxSourcesShareable(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID)
   const checks: ChannelChecks = new Map()
   const ownerUserId = resolveEffectiveUserId(context)
   const senderContext = { ...scopeOf(context), runId: context.run.id, threadId: context.run.threadId,
@@ -119,7 +128,7 @@ export const runClientsMessagePrepareTool = async (
     'You were not added to an SMS or email channel, so there is no account a message could leave from.', checks)
   if (mediaBodies.length) {
     if (privateFrom) await resolveAgentDraftFrom(context.prisma, senderContext, privateFrom)
-    await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID,
+    delegatedUserId = await prepareReviewedEmailBodies(context, CLIENTS_MESSAGE_PREPARE_TOOL_ID,
       channel.provider === 'email' ? mediaBodies : [])
   }
   stampClientsRead(context, [channel])
@@ -133,6 +142,7 @@ export const runClientsMessagePrepareTool = async (
   })
   const prepared = await context.prisma.$transaction((tx) => prepareOutboxItems(tx, {
     ...senderContext, channel: channel.provider, endpointId: channel.endpointId, messages, privateFrom,
+    requestedByUserId: delegatedUserId ?? senderContext.requestedByUserId,
     ...(readableEndpointIds ? { readableEndpointIds } : {}),
     now: new Date(), idempotencyKey: batchKey, recheck: checks.get(channel.endpointId),
     request: args.requestId ? { id: args.requestId } : { title: args.request!,

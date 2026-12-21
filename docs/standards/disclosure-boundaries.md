@@ -207,7 +207,15 @@ Facts not restated there:
   not replied yet is therefore still protected at every metadata read path.
 - Basis vocabulary is `user | channel | team | project | organization | agent`.
   `agent:<id>` means exactly the people who pass the shared live agent-visibility
-  predicate. A destination implies agents bound to its channel; those ids are
+  predicate. Job discovery, job reads, replies and specialist assignments
+  use the same selected-team rule. An active owner or administrator can read
+  a shared agent without a channel binding. Private agents still require
+  ownership. Check the current role on each read, including older replies.
+  New jobs only look up agents eligible to join a specialist team. A spawned
+  child may appear in an older job's sources and still needs a live check.
+  Resolve the scopes cited by a turn, brief or checkpoint for its original
+  reader, including mailbox and project access outside their memberships.
+  A destination implies agents bound to its channel; those ids are
   loaded once into the run context so `runReplyIsRestricted` stays synchronous
   on every streamed delta. Tool-posted messages resolve the bindings of their
   own target channel instead.

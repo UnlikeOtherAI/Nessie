@@ -311,6 +311,7 @@
     "title": "Bra att veta",
     "items": [
       "Din konversation med din personliga assistent, eller med en inbyggd agent, är privat för dig, och där arbetar agenten med dina behörigheter.",
+      "När en agent ber en specialist om hjälp kommer Nessie ihåg vem som gav det ursprungliga uppdraget. Dina nuvarande behörigheter i det här teamet avgör vilka uppdrag och svar du kan läsa.",
       "Agenter svarar i den längd en kollega skulle göra. Be om mer detaljer så ger de det.",
       "Om en konversation inte kan startas stannar ditt meddelande kvar i rutan och skälet visas ovanför den, så ingenting du skrivit går förlorat.",
       "När du har en konversation med en agent visar dess startsida <strong>Börja med senaste konversationen</strong> i nedre hörnet. När det är på öppnar det att välja agenten i menyn din senaste konversation i stället för startsidan. Välj agenten igen inifrån konversationen för att komma tillbaka till startsidan, där du kan stänga av det.",

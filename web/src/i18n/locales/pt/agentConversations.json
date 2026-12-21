@@ -311,6 +311,7 @@
     "title": "Bom saber",
     "items": [
       "A sua conversa com o Assistente Pessoal, ou com um agente integrado, é privada para si, e aí o agente trabalha com as suas permissões.",
+      "Quando um agente pede ajuda a um especialista, o Nessie lembra-se de quem fez o pedido inicial. As suas permissões atuais nesta equipa determinam que tarefas e respostas pode ler.",
       "Os agentes respondem com a extensão que um colega usaria. Peça mais detalhe e eles dão-no.",
       "Se uma conversa não puder ser iniciada, a sua mensagem fica na caixa e o motivo aparece por cima, para que nada do que escreveu se perca.",
       "Depois de ter uma conversa com um agente, a página de abertura mostra <strong>Começar com a conversa mais recente</strong> no canto inferior. Com a opção ativa, escolher o agente no menu abre a sua conversa mais recente em vez da página de abertura. Escolha o agente de novo a partir da própria conversa para voltar à página de abertura, onde a pode desativar.",

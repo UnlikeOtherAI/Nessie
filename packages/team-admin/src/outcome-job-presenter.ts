@@ -1,6 +1,5 @@
 import { getGoal } from './goal-service.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
 import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvider,
   loadSpaceViewer, mapSpace, spaceInclude, viewerHoldsPageShare } from '@nessie/knowledge'
 import { canUserReadDisclosureBasis, canUserReadRunDerivedRecord,
@@ -31,7 +30,7 @@ const artifactForViewer = async (
   if (!basis.success) return null
   if (artifact.producedByRunId && !await canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
+    sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
     runId: artifact.producedByRunId,
   })) return null
   if (basis.data.length) {
@@ -39,14 +38,14 @@ const artifactForViewer = async (
       select: { channelId: true } })
     if (!origin || !await canUserReadDisclosureBasis(prisma, {
       organizationId: viewer.organizationId, userId: viewer.userId,
-      uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
+      sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
       agentId: artifact.producedByAgentId ?? artifact.job.leadAgentId,
       basis: basis.data, channelId: origin.channelId, messageId: null,
     })) return null
   }
   const disclosureViewer = await resolveDisclosureViewer(prisma, viewer.organizationId, viewer.userId, {
     teamId: viewer.teamId,
-    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
+    sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements,
   })
   let href: string | undefined
   if (artifact.kind === 'document') {
@@ -117,7 +116,7 @@ export const getOutcomeJobRecord = async (
   ])
   const canReadRun = (runId: string) => canUserReadRunDerivedRecord(prisma, {
     organizationId: viewer.organizationId, userId: viewer.userId,
-    uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements, runId,
+    sourceActor: context, uoaIdentity: context.actionContext.uoaIdentity, liveEntitlements: viewer.entitlements, runId,
   })
   const setupReadable = await canReadOutcomeSetup(prisma, context, revision)
   const proposal = setupReadable && revision ? OutcomeJobSetupProposalSchema.parse(revision.proposal) : null
@@ -158,7 +157,7 @@ export const getOutcomeJobRecord = async (
     artifactForViewer(prisma, context, viewer, artifact, options))))
     .filter((artifact): artifact is NonNullable<typeof artifact> => artifact !== null)
   const ordinaryLead = lead && !lead.systemManaged && await prisma.agent.findFirst({ where: {
-    id: lead.id, organizationId: job.organizationId, AND: [buildVisibleAgentWhere(viewer)],
+    id: lead.id, organizationId: job.organizationId, AND: [viewer.agentWhere],
   }, select: { id: true } })
   const editor = await resolveSpecialistViewer(prisma, context)
   const systemLead = lead?.systemManaged ?? false

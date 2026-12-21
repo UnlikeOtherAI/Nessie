@@ -311,6 +311,7 @@
     "title": "Dobro je znati",
     "items": [
       "Vaš razgovor s Personal Assistantom ili s ugrađenim agentom privatan je samo vama, a u njemu agent radi s vašim dopuštenjima.",
+      "Kada agent zatraži pomoć stručnjaka, Nessie pamti tko je uputio izvorni zahtjev. Vaše trenutačne ovlasti u ovom timu određuju koje zadatke i odgovore možete čitati.",
       "Agenti odgovaraju u opsegu koji bi odgovorio kolega. Zatražite više detalja i dobit ćete ih.",
       "Ako razgovor ne može započeti, vaša poruka ostaje u okviru, a razlog se prikazuje iznad nje, pa se ništa što ste napisali ne gubi.",
       "Kad imate razgovor s agentom, njegova početna stranica u donjem kutu prikazuje <strong>Počni s posljednjim razgovorom</strong>. Kad je to uključeno, odabir agenta u izborniku otvara vaš posljednji razgovor umjesto početne stranice. Ponovno odaberite agenta unutar tog razgovora da se vratite na početnu stranicu, gdje to možete isključiti.",

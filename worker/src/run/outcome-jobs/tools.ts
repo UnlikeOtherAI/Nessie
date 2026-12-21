@@ -160,10 +160,12 @@ export const runOutcomeJobDiscoverTool = async (
     inspectDesignerWorkSystems(context.prisma, {
       isOrganizationAdmin: member.isOrganizationAdmin,
       organizationId: member.organizationId, teamId: member.teamId, userId: member.userId,
-      uoaIdentity: member.actorContext.actionContext.uoaIdentity,
+      sourceActor: member.actorContext, uoaIdentity: member.actorContext.actionContext.uoaIdentity,
     }, args.projectId ? { projectId: args.projectId } : {}),
+    // Spawned workers cannot be enlisted as specialists. Reading their records
+    // here would tie the job and every later reply to their lifetime.
     listAgentsForUser(context.prisma, member.userId, member.organizationId, member.teamId,
-      member.isOrganizationAdmin, false, member.actorContext),
+      member.isOrganizationAdmin, false, member.actorContext, { topLevelOnly: true }),
     listOutcomeJobProfileOptions(context.prisma, member.actorContext, args.jobId),
   ])
   for (const agent of agents) sink.add({ scopeType: 'agent', scopeId: agent.id })

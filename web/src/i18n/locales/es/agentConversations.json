@@ -311,6 +311,7 @@
     "title": "Conviene saber",
     "items": [
       "Tu conversación con tu Asistente personal, o con un agente integrado, es privada para ti, y allí el agente trabaja con tus permisos.",
+      "Cuando un agente pide ayuda a un especialista, Nessie recuerda quién hizo la solicitud original. Tus permisos actuales en este equipo determinan qué tareas y respuestas puedes leer.",
       "Los agentes responden con la extensión que daría un compañero. Si pides más detalle, lo dan.",
       "Si no se puede iniciar una conversación, tu mensaje se queda en el cuadro y el motivo aparece encima, para que no se pierda nada de lo que escribiste.",
       "Una vez que tienes una conversación con un agente, su página de inicio muestra <strong>Empezar con la última conversación</strong> en la esquina inferior. Con esa opción activada, elegir el agente en el menú abre tu última conversación en lugar de la página de inicio. Elige otra vez el agente desde dentro de esa conversación para volver a la página de inicio, donde puedes desactivarla.",

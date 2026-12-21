@@ -44,9 +44,10 @@ export const authorizeContextSources = async (
   const dev = { scopeType: DEV_SECTION_SCOPE, scopeId: teamId }
   const needsDev = receipts.some(receipt => receipt.basis.some(scope =>
     scope.scopeType === dev.scopeType && scope.scopeId === teamId))
-  // Resolve cited public projects alongside Dev, including for a non-member.
+  // A carried brief or checkpoint may cite a project, mailbox or connector
+  // outside the default membership list even when it contains no Dev data.
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
-    teamId, liveEntitlements, needsDev && effectiveUserId ? receipts.flatMap(receipt => receipt.basis) : undefined)
+    teamId, liveEntitlements, effectiveUserId ? receipts.flatMap(receipt => receipt.basis) : undefined)
   if (viewer.kind === 'denied') throw new Error('Context authority was revoked')
   // A team trigger can continue using its own admitted tool result. This never
   // gives an agent Dev access to a transcript, a delegated brief or another run.

@@ -27,7 +27,7 @@ and `OutboxItem`.
 
 - **Request**: what a person asked an agent for, like "Pubs within ten miles"
   (`OutboxRequest`). It belongs to its agent and team, and remembers the
-  conversation it came from (`threadId`), the live person whose turn it was
+  conversation it came from (`threadId`), the person who asked for it
   (`requestedByUserId`), and its card (`cardMessageId`).
 - **Item**: one prepared message to one address (`OutboxItem`). It holds the
   agent's version (`agentSubject`, `agentBody`) and the words as they will go
@@ -283,16 +283,18 @@ conversation, a private agent's material, a document's — is released by
 (`assertOutboxSourcesShareable`, `requester-authority.ts`): the person whose
 own live turn the run serves is a member of the channel's team and can read
 every such source right now, read again at the write with their live
-entitlements. Who wrote a private conversation does not matter: a channel the
-person is in is theirs to read. Otherwise `clients_message_prepare` and
-`clients_message_revise` refuse, naming the kind of source: a run nobody is
-live in (a schedule, a trigger, a delegated child), a person who cannot read
-it, a person outside the team, or an entitlement check that could not answer.
+entitlements. A specialist or returning coordinator can also prepare or
+revise a draft for that person when the assignment leads back to their
+verified chat trigger. New requests keep that person's `requestedByUserId`.
+This grants no right to send or schedule. A schedule, unattended trigger or
+assignment without that proof still requires team-readable sources.
+If the person cannot read a source, has left the team or cannot be verified,
+`clients_message_prepare` and `clients_message_revise` refuse.
 Nothing is prepared, and every release and refusal is audited as
 `disclosure.write_release`. The Personal Assistant's own conversation stays its
 owner's and needs no release.
 A run whose sources are all the team's prepares, live or not.
-`clients_batch_propose` is decided the same way
+`clients_batch_propose` still requires a live turn to release restricted sources
 ([outreach agent tools](outreach.md#agent-tools)).
 
 The Tools switches alone do not grant channel access. Save the shared agent's

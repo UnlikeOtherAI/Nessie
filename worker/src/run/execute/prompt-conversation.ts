@@ -6,9 +6,10 @@ import { readInvestigation, ClientsEmailRequestSchema, WireframeAuthoringContext
 import { ticketReferenceNote } from '../ticket-reference.js'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { hashJsonValue } from '@deep/agent'
-import { partitionByDisclosure, resolveRoomSharedMessages, withDevSectionAccess, WITHHELD_MESSAGE_PLACEHOLDER,
+import { partitionByDisclosure, WITHHELD_MESSAGE_PLACEHOLDER,
   type DisclosureViewer, type FileService, type ProviderImage, type ProviderMessage } from '@nessie/runtime'
 import { createConsumedSourceSink, type BasisScope, type ConsumedSourceSink } from './disclosure-basis.js'
+import { roomSharedTurns, withRunSourceAccess } from './disclosure-viewer.js'
 import { sourceReceiptFromSink } from './context-source-receipt.js'
 import { describeAttachments, loadInlineImages, loadMessageAttachments } from '../message-attachments.js'
 import { loadMessageCards } from '../message-cards.js'
@@ -77,43 +78,6 @@ export const toPersonTurn = (
   role: 'user',
   ...(message.images?.length ? { images: message.images } : {}),
 }, adapter, message.contextSourceReceipts)
-
-/**
- * The window's turns shared into its room, and who shared each
- * (`resolveRoomSharedMessages`) — asked only for a viewer who reads the room:
- * a member of it, or anyone in the organisation for an open room (public, not
- * a DM, not a system conversation). An autonomous viewer reads no shared post.
- */
-const roomSharedTurns = async (
-  prisma: PrismaClient,
-  organizationId: string,
-  viewer: DisclosureViewer,
-  sourceActor: AuthorizedActionContext | undefined,
-  turns: ReadonlyArray<{
-    agentId: string | null
-    basisScopes: ReadonlyArray<{ scopeId: string; scopeType: string }>
-    disclosureSources: ReadonlyArray<{ sourceAuthorUserId: string | null; sourceChannelId: string }>
-    id: string
-    thread: { channel: { id: string; systemChannelType: string | null; type: string; visibility: string } }
-  }>,
-): Promise<Map<string, string>> => {
-  const restricted = turns.filter((turn) => turn.basisScopes.length > 0)
-  const channel = restricted[0]?.thread.channel
-  if (!channel || (viewer.kind !== 'user' && viewer.kind !== 'agent')) return new Map()
-  const openRoom = channel.visibility === 'public' && channel.type === 'standard' && !channel.systemChannelType
-  const member = viewer.scopes.some((scope) => scope.scopeType === 'channel' && scope.scopeId === channel.id)
-  if (!openRoom && !member) return new Map()
-  return resolveRoomSharedMessages(prisma, {
-    channelId: channel.id, sourceActor,
-    messages: restricted.map((turn) => ({
-      agentId: turn.agentId,
-      basis: turn.basisScopes,
-      disclosureSources: turn.disclosureSources,
-      messageId: turn.id,
-    })),
-    organizationId,
-  })
-}
 
 /** Where a run's conversation is: its container thread, narrowed for a `ticket.work` run. */
 export type ConversationScope = {
@@ -197,7 +161,7 @@ const admitConversationSources = async (
   // Disclosure predicate. A turn the viewer cannot satisfy becomes a fixed
   // server-authored placeholder rather than vanishing: a silent gap makes the
   // model invent continuity across a hole it cannot see.
-  const viewer = await withDevSectionAccess(prisma, input.viewer, ordered.flatMap(turn => turn.basisScopes))
+  const viewer = await withRunSourceAccess(prisma, input.viewer, ordered.flatMap(turn => turn.basisScopes))
   const partitioned = partitionByDisclosure(ordered, viewer)
   // A post shared into this room is the room's to read: someone who reads the
   // room reads it here even when it is beyond their own reach, and its lineage

@@ -1,6 +1,5 @@
 import { prepareSpecialistAuthorizer, consumeSpecialistAuthorizer, type SpecialistAuthorityDeps } from './saved-specialist-authority.js'
 import type { PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere } from '@nessie/db'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { OutcomeJobError, requireOutcomeJob, type OutcomeJobDb } from './outcome-job-authority.js'
 import { resolveLiveProfileRoute } from './outcome-job-profiles.js'
@@ -18,7 +17,7 @@ const assertJobSystemInvocation = async (
   }
   const coordinator = await prisma.agent.findFirst({
     where: { id: input.coordinatorAgentId, organizationId: viewer.organizationId, deletedAt: null,
-      OR: [{ systemManaged: true }, { AND: [buildVisibleAgentWhere(viewer)] }] },
+      OR: [{ systemManaged: true }, { AND: [viewer.agentWhere] }] },
   })
   const target = await prisma.agent.findFirst({
     where: { id: input.targetAgentId, organizationId: viewer.organizationId,
@@ -64,7 +63,7 @@ export const assertOutcomeJobSpecialistInvocation = async (
   if (!member) throw new OutcomeJobError('OUTCOME_JOB_SPECIALIST_UNAVAILABLE', 'This job has no approved specialist assignment.')
   const target = await prisma.agent.findFirst({
     where: { id: member.specialistAgentId, organizationId: viewer.organizationId, deletedAt: null,
-      AND: [buildVisibleAgentWhere(viewer)] },
+      AND: [viewer.agentWhere] },
   })
   if (!target || target.systemManaged || target.ownerUserId !== member.targetOwnerUserId) {
     throw new OutcomeJobError('OUTCOME_JOB_SPECIALIST_UNAVAILABLE', 'The specialist is no longer available.')
@@ -118,7 +117,7 @@ export const listOutcomeJobSpecialists = async (
   if (!job.approvedSetupRevisionId) return []
   const readableCoordinator = await prisma.agent.findFirst({ where: {
     id: input.coordinatorAgentId, organizationId: viewer.organizationId, deletedAt: null,
-    OR: [{ systemManaged: true, id: job.leadAgentId }, { AND: [buildVisibleAgentWhere(viewer)] }],
+    OR: [{ systemManaged: true, id: job.leadAgentId }, { AND: [viewer.agentWhere] }],
   }, select: { id: true } })
   if (!readableCoordinator) return []
   const members = await prisma.outcomeJobSpecialist.findMany({
@@ -133,7 +132,7 @@ export const listOutcomeJobSpecialists = async (
     if (target.organizationId !== viewer.organizationId || target.deletedAt
       || target.ownerUserId !== member.targetOwnerUserId) continue
     const readable = await prisma.agent.findFirst({ where: { id: target.id,
-      AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true } })
+      AND: [viewer.agentWhere] }, select: { id: true } })
     if (!readable || !await editor.canEdit(target)) continue
     visible.push(member)
   }

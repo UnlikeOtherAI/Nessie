@@ -311,6 +311,7 @@
     "title": "Bon à savoir",
     "items": [
       "Votre conversation avec votre Assistant personnel, ou avec un agent intégré, vous est privée, et l’agent y travaille avec vos droits.",
+      "Quand un agent fait appel à un spécialiste, Nessie garde en mémoire qui a fait la demande initiale. Vos droits actuels dans cette équipe déterminent les tâches et les réponses que vous pouvez consulter.",
       "Les agents répondent avec la longueur qu’aurait un collègue. Demandez plus de détails et ils en donnent.",
       "Si une conversation ne peut pas démarrer, votre message reste dans la zone de saisie et la raison s’affiche au-dessus, de sorte que rien de ce que vous avez écrit n’est perdu.",
       "Une fois que vous avez une conversation avec un agent, sa page d’accueil affiche <strong>Commencer par la dernière conversation</strong> dans le coin inférieur. Lorsque cette option est activée, choisir l’agent dans le menu ouvre votre dernière conversation au lieu de la page d’accueil. Pour revenir à la page d’accueil, choisissez à nouveau l’agent depuis cette conversation ; vous pourrez alors désactiver l’option.",

@@ -1,7 +1,7 @@
 import { captureHumanAuthorityReference } from '@nessie/runtime'
 import { randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
-import { buildVisibleAgentWhere, resolveChannelOwningTeamId } from '@nessie/db'
+import { resolveChannelOwningTeamId } from '@nessie/db'
 
 import { z } from 'zod'
 import { OutcomeJobSetupProposalSchema, type AuthorizedActionContext,
@@ -75,7 +75,7 @@ export const proposeOutcomeJobSetup = async (
       if (!agent) throw new OutcomeJobError('OUTCOME_JOB_AGENT_REFERENCE', 'An agent is unavailable.', 404)
       if (agent.systemManaged && agent.id === job.leadAgentId && agentId === member.coordinatorAgentId) continue
       const visible = await prisma.agent.findFirst({
-        where: { id: agent.id, AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true },
+        where: { id: agent.id, AND: [viewer.agentWhere] }, select: { id: true },
       })
       if (agent.systemManaged || !visible || !await editor.canEdit(agent)) {
         throw new OutcomeJobError('OUTCOME_JOB_ENLISTMENT_DENIED', 'Editing both agents is required.', 403)
@@ -263,11 +263,11 @@ const applyApprovedOutcomeJobSetup = async (
       prisma.agent.findFirst({ where: { id: coordinatorAgentId, organizationId: job.organizationId,
         deletedAt: null } }),
       prisma.agent.findFirst({ where: { id: specialistAgentId, organizationId: job.organizationId,
-        deletedAt: null, AND: [buildVisibleAgentWhere(viewer)] } }),
+        deletedAt: null, AND: [viewer.agentWhere] } }),
     ])
     if (!coordinator || (coordinator.systemManaged && coordinator.id !== job.leadAgentId)
       || (!coordinator.systemManaged && !await prisma.agent.findFirst({
-        where: { id: coordinator.id, AND: [buildVisibleAgentWhere(viewer)] }, select: { id: true },
+        where: { id: coordinator.id, AND: [viewer.agentWhere] }, select: { id: true },
       })) || (!coordinator.systemManaged && !await editor.canEdit(coordinator))) {
       throw new OutcomeJobError('OUTCOME_JOB_COORDINATOR_UNAVAILABLE', 'An approved coordinator is missing.', 409)
     }
