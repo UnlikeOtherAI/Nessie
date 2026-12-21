@@ -123,7 +123,7 @@ import SwiftUI
     case "executor_session":
       let eid = alert["executorId"].text
       let sid = alert["executorSession"]["sessionId"].text
-      return !eid.isEmpty && !sid.isEmpty ? "/dev/computers/" + eid + "/tasks/" + sid : "/dev"
+      return !eid.isEmpty && !sid.isEmpty ? "/dev/" + ClientsLink.segment(eid) + "/" + ClientsLink.segment(sid) : "/dev"
     case "trigger_machine_access":
       let tid = alert["triggerId"].text
       return tid.isEmpty ? nil : "/admin/automations/triggers/" + tid + "#machine-access"

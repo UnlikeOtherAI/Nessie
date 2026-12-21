@@ -1,0 +1,241 @@
+package works.nessie.chat
+
+import android.content.Context
+import android.util.AtomicFile
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.security.MessageDigest
+
+private val transientFields = setOf("token", "credential", "proof", "ownerKey", "secret", "authorization",
+    "accessToken", "screen", "stop", "requests", "runtimeRequests")
+private val liveControls = setOf("canSend", "canManage", "canInteract", "canShare", "canOrganize", "canEdit",
+    "canInterrupt", "canClose", "canPause", "canConfigure", "canStart", "answerable", "viewerOwns")
+
+private fun display(value: Any?): Any? = when (value) {
+    is JSONArray -> JSONArray().also { result -> for (i in 0 until value.length()) result.put(display(value.opt(i))) }
+    is JSONObject -> JSONObject().also { result ->
+        if (value.has("rootNames") || value.has("transcriptVersion") || value.has("bridgeReady")) result.put("restored", true)
+        value.keys().forEach { k ->
+            if (k !in transientFields) result.put(k, if (k in liveControls) false else display(value.opt(k)))
+        }
+    }
+    else -> value
+}
+
+internal object DevSnapshots {
+    private const val DAY = 86_400_000L
+    private const val LIMIT = 32 * 1024 * 1024
+    private fun root(context: Context) = File(context.noBackupFilesDir, "dev-v1")
+    private var generation: String? = null
+    private val requests = mutableMapOf<String, Any>()
+
+    @Synchronized fun retire(retired: String) {
+        if (generation != retired) return
+        generation = null
+        requests.clear()
+    }
+
+    @Synchronized fun clear(context: Context) {
+        generation = null
+        requests.clear()
+        root(context).listFiles()?.forEach { it.delete() }
+    }
+
+    private fun file(context: Context, route: PageRoute, path: String): File {
+        val key = JSONArray(listOf(route.origin, route.user, route.organization, route.team, path)).toString()
+        val hash = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
+        return File(root(context), hash)
+    }
+
+    @Synchronized private fun load(target: File): JSONObject? = runCatching {
+        if (target.length() !in 1L..LIMIT.toLong() ||
+            System.currentTimeMillis() - target.lastModified() !in 0L until DAY) return null
+        JSONObject(AtomicFile(target).readFully().decodeToString())
+    }.getOrNull()
+
+    @Synchronized private fun save(target: File, data: JSONObject) {
+        runCatching {
+            val bytes = (display(data) as JSONObject).toString().toByteArray()
+            if (bytes.size > LIMIT || (target.exists() && bytes.contentEquals(target.readBytes()))) return
+            val dir = requireNotNull(target.parentFile)
+            dir.mkdirs()
+            val file = AtomicFile(target)
+            val output = file.startWrite()
+            try {
+                output.write(bytes)
+                file.finishWrite(output)
+            } catch (error: Exception) {
+                file.failWrite(output)
+                throw error
+            }
+            var total = 0L
+            dir.listFiles()?.sortedByDescending { it.lastModified() }?.forEachIndexed { index, entry ->
+                total += entry.length()
+                if (total > LIMIT || index >= 128 || System.currentTimeMillis() - entry.lastModified() >= DAY) {
+                    entry.delete()
+                }
+            }
+        }
+    }
+
+    suspend fun read(context: Context, session: PageSession, path: String) = withContext(Dispatchers.IO) {
+        if (session.active()) load(file(context, session.route, path)) else null
+    }
+
+    suspend fun fetch(context: Context, session: PageSession, path: String,
+        request: suspend () -> JSONObject): JSONObject = withContext(Dispatchers.IO) {
+        val target = file(context, session.route, path)
+        val ticket = Any()
+        synchronized(this@DevSnapshots) {
+            if (!session.active()) throw CancellationException()
+            generation = session.route.generation
+            requests[target.name] = ticket
+        }
+        try {
+            val fresh = request()
+            synchronized(this@DevSnapshots) {
+                if (!session.active()) throw CancellationException()
+                val combined = devRefresh(path, load(target), fresh)
+                if (requests[target.name] === ticket) save(target, combined)
+                combined
+            }
+        } catch (failure: PageFailure) {
+            synchronized(this@DevSnapshots) {
+                if ((failure.accessLost || failure.code == "HTTP_410") && session.active()) {
+                    if (failure.code == "HTTP_401") clear(context) else AtomicFile(target).delete()
+                    if (path.contains("/view?conversation=")) {
+                        val transcript = file(context, session.route, path.substringBefore("/view?") + "/transcript")
+                        AtomicFile(transcript).delete()
+                        requests.remove(transcript.name)
+                    }
+                    requests.remove(target.name)
+                }
+            }
+            throw failure
+        } finally {
+            synchronized(this@DevSnapshots) {
+                if (requests[target.name] === ticket) requests.remove(target.name)
+            }
+        }
+    }
+
+    suspend fun earlierLog(context: Context, session: PageSession, path: String, cursor: String): JSONObject {
+        val page = session.get(cardQuery(path, "before" to cursor))
+        withContext(Dispatchers.IO) {
+            synchronized(this@DevSnapshots) {
+                val target = file(context, session.route, path)
+                val current = load(target) ?: return@synchronized
+                if (session.active() && current.text("olderCursor") == cursor && current.obj("session").id == page.obj("session").id) {
+                    current.put("entries", devJoin(page.rows("entries"), current.rows("entries")))
+                    current.put("olderCursor", page.opt("olderCursor"))
+                    save(target, current)
+                }
+            }
+        }
+        return page
+    }
+
+    suspend fun earlier(context: Context, session: PageSession, path: String, cursor: String, env: String) {
+        val page = session.get(cardQuery("$path/history", "cursor" to cursor))
+        withContext(Dispatchers.IO) {
+            synchronized(this@DevSnapshots) {
+                val target = file(context, session.route, path)
+                val current = load(target) ?: return@synchronized
+                if (!session.active() || current.text("historyCursor") != cursor ||
+                    current.text("environmentId") != env) return@synchronized
+                for (name in listOf("items", "messages")) {
+                    current.put(name, devJoin(page.rows(name), current.rows(name)))
+                }
+                current.put("historyCursor", page.opt("nextCursor")).put("hasMoreHistory", page.optBoolean("hasMoreHistory"))
+                save(target, current)
+            }
+        }
+    }
+}
+
+private fun rowKey(row: JSONObject) = row.id.ifEmpty { row.text("sourceThreadId") + ":" + row.text("sourceItemId") }
+private fun devJoin(first: List<JSONObject>, last: List<JSONObject>) =
+    JSONArray((first + last).asReversed().distinctBy(::rowKey).asReversed())
+
+internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): JSONObject {
+    if (previous == null) return next
+    if (path.endsWith("/log")) {
+        val older = previous.rows("entries")
+        val entries = next.rows("entries")
+        val first = entries.firstOrNull() ?: return next
+        val overlap = older.indexOfFirst { it.id == first.id }
+        if (overlap < 0 || next.text("olderCursor").isBlank() ||
+            previous.obj("session").id != next.obj("session").id) return next
+        return next.put("olderCursor", previous.opt("olderCursor")).put("entries", devJoin(older.take(overlap), entries))
+    }
+    if (path.endsWith("/transcript")) {
+        val prior = if (previous.optLong("cursor") <= next.optLong("cursor"))
+            previous.rows("events").filter { it.optLong("seq") > next.optLong("oldest") } else emptyList()
+        val seen = prior.lastOrNull()?.optLong("seq") ?: next.optLong("oldest")
+        return next.put("events", JSONArray(prior + next.rows("events").filter { it.optLong("seq") > seen }))
+    }
+    if (path.contains("/machines/t3-sessions")) {
+        for (list in next.rows("data")) {
+            if (!list.optBoolean("enabled") || !list.optBoolean("available") || list.optBoolean("serviceOnly") ||
+                !list.isNull("snapshot")) continue
+            val old = previous.rows("data").find { it.text("executorId") == list.text("executorId") } ?: continue
+            if (old.optBoolean("enabled") && old.optBoolean("available") && !old.optBoolean("serviceOnly")) {
+                list.put("snapshot", old.opt("snapshot")).put("refreshing", true)
+            }
+        }
+        return next
+    }
+    if (!path.contains("/t3-sessions/") || previous.text("environmentId").isEmpty() ||
+        next.text("environmentId") != previous.text("environmentId") || next.text("threadId") != previous.text("threadId")) return next
+    if (next.text("bridgeError").isNotEmpty() && !next.optBoolean("bridgeReady") && next.rows("messages").isEmpty()) {
+        return previous.put("bridgeError", next.text("bridgeError"))
+    }
+    if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence")) return previous
+    if (!next.optBoolean("hasMoreHistory")) return next
+    val fields = listOf("items", "messages")
+    val primary = fields.firstOrNull { next.rows(it).isNotEmpty() } ?: return next
+    for (field in fields) {
+        val fresh = next.rows(field)
+        val first = fresh.firstOrNull()?.let(::rowKey) ?: continue
+        val old = previous.rows(field)
+        val overlap = old.indexOfFirst { rowKey(it) == first }
+        if (overlap < 0 && field == primary) return next
+        if (overlap > 0) next.put(field, devJoin(old.take(overlap), fresh))
+    }
+    return next.put("historyCursor", previous.opt("historyCursor"))
+        .put("hasMoreHistory", previous.optBoolean("hasMoreHistory"))
+}
+
+@Composable
+internal fun devSnapshotRead(
+    session: PageSession, path: String, version: Int, cacheOnly: Boolean = false, request: suspend () -> JSONObject,
+): Read<JSONObject> {
+    val context = LocalContext.current
+    var read by remember(session.route.owner, path) { mutableStateOf(Read<JSONObject>()) }
+    LaunchedEffect(session.route.owner, path, version, cacheOnly, LocalGrantRevision.current) {
+        if (read.value == null) {
+            val cached = DevSnapshots.read(context, session, path)
+            if (cached != null && session.active()) read = Read(value = cached)
+        }
+        if (cacheOnly) {
+            read = read.copy(loading = false)
+            return@LaunchedEffect
+        }
+        read = read.copy(loading = true, failed = false)
+        read = try {
+            Read(value = DevSnapshots.fetch(context, session, path, request), loading = false)
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (error: Exception) {
+            if (error is PageFailure && error.code == "HTTP_410") Read(loading = false, failed = true, accessLost = true)
+            else read.copy(value = display(read.value) as? JSONObject).failedRead(error, true) { read = it; delay(RENEWAL_TIMEOUT_MS) }
+        }
+    }
+    return read
+}

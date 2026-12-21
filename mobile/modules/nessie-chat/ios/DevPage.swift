@@ -1,8 +1,7 @@
+import NessieUI
 import SwiftUI
 
-/// A Dev address, drawn by the screen that owns it. Dev is the tickets being developed,
-/// the coding sessions working them and the machines they run on; the page keeps the
-/// parts the app does not draw yet (live load, a computer's own sessions, failing CI).
+/// The installed Dev destination. Reads are tied to its grant, address and foreground lifetime.
 struct DevPage: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
@@ -18,6 +17,7 @@ struct DevPage: View {
         ClientsUnavailableView()
       }
     }
+    .id(path)
     .id(ObjectIdentifier(api))
     // Reads follow the screen only while it is the one in front.
     .environment(\.nativeClientsPageVisible, visible)
@@ -35,11 +35,36 @@ struct DevPage: View {
 
   @ViewBuilder private func page(_ route: DevRoute) -> some View {
     switch route.section {
-    case .work: DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
+    case .work, .menu:
+      if route.parts.count == 1 && UIDevice.current.userInterfaceIdiom == .phone {
+        DevMenu(api: api, navigate: navigate)
+      } else {
+        DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
+      }
+    case .build: DevBuilds(api: api, id: route.value(2), navigate: navigate)
+    case .ci: DevCI(api: api, navigate: navigate)
+    case .models: DevModels(api: api)
+    case .fleets: DevFleets(api: api, open: { action("present-web", $0) })
+    case .session:
+      if route.query["source"] == "local-t3" {
+        DevT3SessionDetailPage(api: api, executorID: route.value(1), threadID: route.value(2), navigate: navigate)
+      } else {
+        DevComputerSession(api: api, machine: route.value(1), session: route.value(2), source: route.query["source"])
+      }
     case .ticket: DevTicketPage(api: api, taskID: route.value(2), navigate: navigate)
     case .sessionLog: DevSessionLogPage(api: api, sessionID: route.value(4))
-    case .machines: DevMachinesPage(api: api, navigate: navigate)
-    case .machine: DevMachinePage(api: api, machineID: route.value(2), navigate: navigate)
+    case .machines:
+      switch route.query["view"] {
+      case "monitor": DevMonitor(api: api, machine: nil, navigate: navigate)
+      case "builds": DevBuilds(api: api, id: nil, navigate: navigate)
+      default: DevMachinesPage(api: api, navigate: navigate)
+      }
+    case .machine:
+      if route.query["view"] == "availability" {
+        DevMachinePage(api: api, machineID: route.value(2), navigate: navigate)
+      } else {
+        DevMonitor(api: api, machine: route.value(2), navigate: navigate)
+      }
     case .t3Session:
       DevT3SessionDetailPage(
         api: api,
@@ -99,9 +124,9 @@ struct DevWorkPage: View {
             }
           }
         }
-        if view == "open" {
-          DevLocalT3WorkSections(api: api, other: data["other"].items, revision: revision, navigate: navigate)
-        }
+      }
+      if view == "open" {
+        DevCatalog(api: api, machine: nil, revision: revision, navigate: navigate)
       }
     }
     .refreshable { revision += 1 }

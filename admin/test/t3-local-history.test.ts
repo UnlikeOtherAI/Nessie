@@ -36,3 +36,16 @@ test('work expands in its own range and follows its own cursor after conversatio
   assert.deepEqual(expanded.map(item => item.item.ordinal), [1, 2, 3, 4, 5, 6])
   assert.equal(deferredWork(expanded[1]!), null)
 })
+
+test('a reconnect keeps visible items until the same environment catches up and never restores control', () => {
+  const last = { environmentId: 'one', snapshotSequence: 8, bridgeReady: true, canSend: true,
+    items: [row(1), row(2)], runtimeRequests: [{ id: 'a' }], hasMoreHistory: false }
+  const waiting = { ...last, bridgeReady: false, bridgeError: 'offline', items: [] }
+  for (const incoming of [waiting, { ...last, snapshotSequence: 7, items: [row(1)] }]) {
+    const restored = refreshTimeline(last, incoming)
+    assert.deepEqual(restored.items, last.items)
+    assert.equal(restored.canSend, false)
+    assert.deepEqual(restored.runtimeRequests, [])
+  }
+  assert.deepEqual(refreshTimeline(last, { ...waiting, environmentId: 'two' }).items, [])
+})

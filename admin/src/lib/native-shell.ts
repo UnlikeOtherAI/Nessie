@@ -174,6 +174,15 @@ export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
 }
 
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
+  if (address.startsWith('/dev') && info?.androidPages === 2 && !info.nativeDev?.includes('session')) {
+    const [path, search] = address.split('?')
+    const view = new URLSearchParams(search).get('view')
+    if (path === '/dev' && info.formFactor !== 'tablet') return false
+    if (path === '/dev/machines' && view && view !== 'capacity') return false
+    if (path?.startsWith('/dev/computers/') && view !== 'availability') return false
+    if (!/^\/dev(?:\/(?:work|t3|machines|computers)(?:\/|$)|$)/.test(path ?? '')) return false
+    if (new URLSearchParams(search).has('source')) return false
+  }
   return supportsAndroidPages(info) && (info?.androidPages === 2
     ? isComposePage(address, info.formFactor === 'tablet') : isAndroidPage(address))
 }

@@ -15,12 +15,16 @@ let examples: [(String, DevSection)] = [
 for (address, expected) in examples {
   precondition(DevRoute(path: address)?.section == expected, address)
 }
-// The page keeps these: failing CI, a native session's own screen, and the tabs of the
-// Machines pages the app does not draw.
 for address in [
   "/dev/machines?view=builds", "/dev/builds/job_00000000000000000000000000000001",
   "/dev/failing-ci", "/dev/" + task + "/" + task, "/dev/machines?view=monitor",
   "/dev/computers/" + task, "/dev/computers/" + task + "?view=monitor", "/dev/computers/" + task + "?view=sessions",
+  "/dev/work?source=codex", "/dev/model-preferences", "/dev/builderella?fleet=test", "/dev/t3/" + task + "/thread",
+] {
+  precondition(DevRoute(path: address) != nil, address)
+}
+for address in [
+  "/dev/deeptest", "/dev/machines?view=unknown", "/dev/work?source=unknown", "/dev/work?view=open&view=done",
   "/dev/work?view=open&x=1", "/dev/work/" + task + "?x=1", "/dev//work", "/dev/work#top", "/comms/inbox",
 ] {
   precondition(DevRoute(path: address) == nil, address)
@@ -60,3 +64,28 @@ precondition(!settings.valid)
 
 precondition(DevWeekHours().valid && DevWeekHours().hours.count == 5)
 precondition(DevClock.time(DevClock.date("07:05")) == "07:05" && DevClock.time(DevClock.date("23:59")) == "23:59")
+
+let view = value("""
+  {"canInteract":true,"screen":{"ansi":"private"},"conversation":{"requests":[{"id":"r"}]},
+   "canSend":true,"canOrganize":true,"stop":{"proof":"private"},"canEdit":true}
+  """).devDisplay
+precondition(!view["canInteract"].yes && !view["canSend"].yes && !view["canOrganize"].yes && !view["canEdit"].yes)
+precondition(view["screen"] == .null && view["stop"] == .null && view["conversation"]["requests"] == .null)
+let prior = value("""
+  {"environmentId":"one","threadId":"a","snapshotSequence":8,"messages":[{"id":"m1"},{"id":"m2"}],
+   "historyCursor":"earlier","hasMoreHistory":true,"canSend":true}
+  """)
+let latest = value("""
+  {"environmentId":"one","threadId":"a","snapshotSequence":9,"messages":[{"id":"m2","text":"edited"},{"id":"m3"}],
+   "historyCursor":"later","hasMoreHistory":true}
+  """)
+let route = "/api/v1/executors/a/t3-sessions/t"
+let merged = DevSync.refresh(prior, latest, path: route)
+precondition(merged["messages"].items.map(\.id) == ["m1", "m2", "m3"])
+precondition(merged["messages"].items[1]["text"].text == "edited" && merged["historyCursor"].text == "earlier")
+precondition(DevSync.refresh(merged, prior, path: route)["snapshotSequence"].count == 9)
+let changed = latest.devReplacing(["environmentId": .string("other")])
+precondition(DevSync.refresh(prior, changed, path: route) == changed)
+let events = DevSync.refresh(value(#"{"cursor":3,"events":[{"seq":1},{"seq":2},{"seq":3}]}"#),
+  value(#"{"cursor":4,"oldest":1,"events":[{"seq":3},{"seq":4}]}"#), path: "/session/transcript")
+precondition(events["events"].items.map { $0["seq"].count } == [2, 3, 4])

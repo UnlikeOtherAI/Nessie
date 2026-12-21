@@ -1,6 +1,7 @@
 import type { AndroidHandoff } from '../lib/use-android-start'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
+import { NATIVE_DEV_SECTIONS } from '@nessie/screen-bar'
 import { AndroidPage, AndroidPageLayers, hasAndroidPages, retireAndroidScope } from './AndroidPages'
 import { AndroidAdmissions, isComposePage } from '../lib/android-pages'
 import { requireOptionalNativeModule } from 'expo-modules-core'
@@ -77,6 +78,7 @@ export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']
     hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
     nativeClients: nativeClientsSections, nativeDev: nativeDevSections, chatApiOrigin,
   }),
+  ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS] } : {}),
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (hasNativeStack) chatModule?.stackMessage?.(JSON.stringify(message))

@@ -1,3 +1,4 @@
+import { devSnapshot } from '../../../lib/dev-snapshots'
 import { useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -140,7 +141,10 @@ const T3LocalSessionViewInner = ({
   const queryKey = executorKeys.localT3SessionDetail(context.generation, executorId, sessionId)
   const query = useQuery({
     queryKey,
-    gcTime: 0,
+    ...devSnapshot(queryKey, LocalT3DetailSchema, value => ({
+      ...value, canSend: false, runtimeRequests: [],
+      session: value.session && { ...value.session, canOrganize: false },
+    })),
     queryFn: async (): Promise<LocalDetail> => {
       const current = await api.get(basePath, LocalT3DetailSchema)
       return refreshTimeline(client.getQueryData<LocalDetail>(queryKey), current)
@@ -153,7 +157,8 @@ const T3LocalSessionViewInner = ({
     refetchIntervalInBackground: false,
   })
 
-  const data = query.isError ? undefined : query.data
+  const data = query.data
+  const live = query.isSuccess && query.isFetchedAfterMount && !query.isPaused
   const activeRunId = useMemo(() => {
     const runs = data?.runs ?? []
     for (let i = runs.length - 1; i >= 0; i--) {
@@ -263,7 +268,7 @@ const T3LocalSessionViewInner = ({
   const section = session && resolveSection(session, Date.now())
   const statusLabel = section === 'archived' ? dev('t3Organize.archived') : section === 'settled'
     ? dev('t3Organize.settled') : section === 'snoozed' ? dev('t3Session.shelves.snoozed') : undefined
-  const canControl = data?.bridgeReady && data.canSend
+  const canControl = live && data?.bridgeReady && data.canSend
   const activeProvider = chosenProvider?.provider
     ?? data?.thread?.modelSelection?.instanceId
     ?? data?.thread?.providerInstanceId
@@ -298,7 +303,7 @@ const T3LocalSessionViewInner = ({
       title={data?.thread?.title || session?.title || dev('t3Session.defaultTitle')}
       projectTitle={session?.projectTitle}
       statusLabel={statusLabel}
-      organizeAction={session?.canOrganize && data ? {
+      organizeAction={live && session?.canOrganize && data ? {
         id: 'organize', kind: 'custom', collapse: 'never', priority: 80, trailing: true,
         label: dev('t3Organize.menu', { title: session.title }),
         render: measuring => measuring ? <span className="inline-block size-11" aria-hidden /> :
@@ -329,13 +334,13 @@ const T3LocalSessionViewInner = ({
       onInterrupt={canControl ? () => interrupt.mutate() : undefined}
       bridgeReady={Boolean(data?.bridgeReady)}
       bridgeError={query.isError ? dev('detail.historyFailed') : data?.bridgeError ?? null}
-      onInspect={data?.bridgeReady ? inspect : undefined}
+      onInspect={live && data?.bridgeReady ? inspect : undefined}
       providers={data?.providers ?? []}
       selectedProvider={activeProvider}
       selectedModel={activeModel}
       onSelectProvider={(provider, model) => setChosenProvider({ provider, model })}
       launchingAgentName={data?.launchingAgent?.name ?? null}
-      canSend={Boolean(data?.canSend)}
+      canSend={live && Boolean(data?.canSend)}
       sendError={sendError}
       draft={draft}
       onDraftChange={value => {
@@ -348,7 +353,7 @@ const T3LocalSessionViewInner = ({
       onOpenComputer={() => void openRoute(`/dev/computers/${encodeURIComponent(executorId)}`)}
       onSend={() => {
         const text = draft.trim()
-        if (!text || !data?.canSend) return
+        if (!live || !text || !data?.canSend) return
         if (!pendingActionRef.current || pendingActionRef.current.text !== text) {
           const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
             ? crypto.randomUUID()

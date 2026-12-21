@@ -162,7 +162,7 @@
       "<strong>Machines</strong>: leia a <strong>Capacity</strong> (Capacidade) das máquinas da equipa, dos seus computadores e dos computadores partilhados consigo, e veja as ligações do T3 Code.",
       "Uma máquina: em <strong>Availability</strong> (Disponibilidade), defina o que a máquina é, o horário das sessões de programação e das compilações, <strong>Sessions at once</strong> (Sessões em simultâneo) e <strong>Lend to the team</strong> (Emprestar à equipa), ou carregue em <strong>Pause all work</strong> (Pausar todo o trabalho) ou <strong>Resume work</strong> (Retomar o trabalho). Cada escolha fica guardada quando a faz. O horário usa o fuso horário indicado por baixo dos dias."
     ],
-    "pages": "Os separadores <strong>Monitor</strong> (Monitorização) e <strong>Sessions</strong> (Sessões) de uma máquina, <strong>Live load</strong> (Carga em direto) em <strong>Machines</strong>, <strong>Failing CI</strong> (CI com falhas) e uma sessão que o próprio Nessie Computer executa abrem-se na aplicação como as mesmas páginas que o navegador mostra. Voltar leva-o de volta ao sítio onde estava. Um telemóvel na horizontal mostra todo o Dev como páginas. Os tickets, as máquinas e quem os pode alterar são os mesmos que no navegador.",
+    "pages": "Na Web, no iOS e no Android, o Dev mostra as sessões e mensagens guardadas neste dispositivo enquanto restabelece a ligação. Pode voltar a enviar mensagens assim que a Nessie confirmar o seu acesso.",
     "android": "No Android, abra Mais e selecione Dev para consultar os pedidos, ler os registos das sessões ou alterar a disponibilidade de um computador. Abra um pedido ou uma sessão de programação no menu Dev. Os pedidos que aguardam a sua resposta aparecem primeiro."
   },
   "words": {

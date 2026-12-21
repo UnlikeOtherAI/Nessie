@@ -1,3 +1,4 @@
+import { bindDevSnapshots } from '../lib/dev-snapshots'
 import { createReadQueryCache, purgeLegacyReadSnapshots } from '../lib/read-query-cache'
 import { isCurrentTeamContent, readTeamContentContext, scopedContentStorageKey } from '../lib/team-content-context'
 import { createAdminQueryClient } from './QueryProvider'
@@ -31,5 +32,12 @@ export const createTeamQueryState = () => {
       },
     }),
   })
-  return { cache, client, context }
+  const dev = bindDevSnapshots(client, context)
+  return { client, context, cache: {
+    ...cache,
+    activate(scope: string) { dev.activate(scope); cache.activate(scope) },
+    clear() { dev.clear(); cache.clear() },
+    flush() { dev.flush(); cache.flush() },
+    stop() { dev.flush(); cache.stop() },
+  } }
 }

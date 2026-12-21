@@ -15,11 +15,14 @@ const flat = (object, prefix = '') => Object.entries(object).flatMap(([key, valu
 // Whole groups of the admin's `dev` namespace the native screens draw.
 const GROUPS = ['work', 'ticket', 'workStage', 'stageReason', 'admission', 'sessionState', 'sessionWaiting',
   'sessionRole', 'sessionSource', 'sessionAnswerIn', 'pull', 'platform', 'machineKind', 'machines',
-  'availability', 'pauseAll', 'placement', 'log', 't3', 'doorway']
+  'availability', 'pauseAll', 'placement', 'log', 't3', 'doorway', 't3Session', 't3Organize', 'newSession',
+  'ciPage', 'build', 'builderella', 'modelPreferences', 'monitor', 'dashboard', 'chat', 'request', 'nav', 'detail']
 const SINGLE = ['title', 'monitor.retry', 'monitor.notFound']
 // Keys from another namespace, stored under `<namespace>.<key>`.
-const FOREIGN = [['executors', 'catalog.monitor'], ['executors', 'sessions.list'], ['executors', 'catalog.computerView'],
-  ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers']]
+const FOREIGN = ['all', 'codex', 'claude', 't3', 'terminal'].map(name => ['executors', 'catalog.sources.' + name])
+FOREIGN.push(['executors', 'catalog.source'], ['executors', 'localT3.untitled'], ['executors', 'catalog.more'],
+  ['common', 'save'], ['common', 'cancel'], ['executors', 'catalog.monitor'], ['executors', 'sessions.list'], ['executors', 'catalog.computerView'],
+  ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers'])
 // Words only the native screens need.
 const NATIVE = {
   // A computer's own sessions, as one of three tabs on a phone: the web's "Computer sessions" does not fit.

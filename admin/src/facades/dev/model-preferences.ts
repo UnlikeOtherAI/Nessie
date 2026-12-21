@@ -1,3 +1,4 @@
+import { devSnapshot } from '../../lib/dev-snapshots'
 import {
   DevModelPreferencesResponseSchema,
   type DevModelPreferencesResponse,
@@ -16,6 +17,7 @@ export const useDevModelPreferences = (enabled = true) => {
     enabled,
     queryFn: (api) => api.get('/api/v1/executors/dev/model-preferences', DevModelPreferencesResponseSchema),
     queryKey: devKeys.modelPreferences(context),
+    ...devSnapshot(devKeys.modelPreferences(context), DevModelPreferencesResponseSchema, data => ({ ...data, canEdit: false })),
   })
 }
 

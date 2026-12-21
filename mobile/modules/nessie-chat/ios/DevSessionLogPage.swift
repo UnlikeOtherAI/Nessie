@@ -29,7 +29,7 @@ struct DevSessionLogPage: View {
       ) { data in
         let session = data["session"]
         let cursor = readOlder ? olderCursor : data["olderCursor"].text
-        let entries = older + data["entries"].items
+        let entries = DevSync.join(older, data["entries"].items).items
         Section {
           HStack(spacing: 8) {
             DevWords.sessionPill(session)
@@ -74,7 +74,7 @@ struct DevSessionLogPage: View {
     Task { @MainActor in
       defer { olderPending = false }
       do {
-        let page = try await api.get(ClientsLink.api(path, ["before": cursor]))
+        let page = try await DevSnapshots.shared.earlierLog(api, path: path, cursor: cursor)
         guard api.isActive else { return }
         older = page["entries"].items + older
         olderCursor = page["olderCursor"].text

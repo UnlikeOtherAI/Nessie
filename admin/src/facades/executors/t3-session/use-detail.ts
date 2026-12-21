@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ExecutorSessionDetailResolution, ExecutorSessionDetailSource } from '@nessie/schemas/t3-session/detail'
+import { useQueryClient } from '@tanstack/react-query'
+import { forgetDevSnapshot } from '../../../lib/dev-snapshots'
+import { executorKeys } from '../keys'
 import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { createBrowserSessionDetailProducer } from './producer'
@@ -8,7 +11,8 @@ type DetailRead = { opening: object; result: ExecutorSessionDetailResolution } |
 const sources: readonly string[] = ['t3', 'codex', 'claude', 'terminal'] satisfies ExecutorSessionDetailSource[]
 
 /** A source query is an assertion. Unknown hints fail closed instead of selecting a native fallback. */
-export const useSessionDetail = (executorId: string, sessionId: string, source: string | null) => {
+export const useSessionDetail = (executorId: string, sessionId: string, source: string | null, enabled = true) => {
+  const client = useQueryClient()
   const api = useApiClient()
   const context = useTeamContentContext()
   const producer = useMemo(() => createBrowserSessionDetailProducer(api, context), [api, context])
@@ -23,15 +27,27 @@ export const useSessionDetail = (executorId: string, sessionId: string, source: 
   const opening = useMemo(() => ({ attempt, context, key, producer, request, validHint }),
     [attempt, context, key, producer, request, validHint])
   useEffect(() => {
-    if (!validHint || !context.key) return
+    if (!enabled || !validHint || !context.key) return
     const controller = new AbortController()
     const signal = AbortSignal.any([controller.signal, context.signal])
     setRead(undefined)
+    const withdraw = () => {
+      const key = executorKeys.sessionView(request.executorId, request.sessionId)
+      forgetDevSnapshot(context, key)
+      forgetDevSnapshot(context, executorKeys.sessionTranscript(request.executorId, request.sessionId))
+      client.removeQueries({ queryKey: key })
+    }
     void producer.resolveExecutorSessionDetail(request, signal).then((result) => {
-      if (!signal.aborted) setRead({ opening, result })
-    }, () => { if (!signal.aborted) setRead({ opening, failed: true }) })
+      if (signal.aborted) return
+      if (result.state !== 'native') withdraw()
+      setRead({ opening, result })
+    }, (error: unknown) => {
+      if (signal.aborted) return
+      if ([401, 403, 404, 410].includes((error as { status?: number })?.status ?? 0)) withdraw()
+      setRead({ opening, failed: true })
+    })
     return () => controller.abort()
-  }, [context, opening, producer, request, validHint])
+  }, [client, context, enabled, opening, producer, request, validHint])
   const current = read?.opening === opening ? read : undefined
   return { producer, request, context, key,
     result: current && 'result' in current ? current.result : undefined,

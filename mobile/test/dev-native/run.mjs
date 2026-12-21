@@ -14,7 +14,7 @@ const source = name => join(ios, name + '.swift')
 const dir = mkdtempSync(join(tmpdir(), 'dev-native-'))
 try {
   const executable = join(dir, 'dev')
-  execFileSync('swiftc', ['-swift-version', '5', source('DevRoute'), source('DevSettings'), source('ChatPath'),
+  execFileSync('swiftc', ['-swift-version', '5', source('DevRoute'), source('DevSync'), source('DevSettings'), source('ChatPath'),
     source('ChatWire'), source('Clients/ClientsRoute'), here('ModelStubs.swift'), here('main.swift'),
     '-o', executable], { stdio: 'inherit' })
   execFileSync(executable, [], { stdio: 'inherit' })

@@ -8,6 +8,8 @@ type Timeline = {
   historyCursor?: string | null
   environmentId: string | null
   bridgeReady: boolean
+  snapshotSequence?: number | null
+  bridgeError?: string | null
 }
 type Page = { items: Row[]; nextCursor: string | null; hasMoreHistory: boolean }
 
@@ -21,6 +23,15 @@ function join(earlier: Row[], later: Row[]) {
 }
 
 export function refreshTimeline<T extends Timeline>(previous: T | undefined, current: T): T {
+  if (previous?.bridgeReady && previous.environmentId && previous.environmentId === current.environmentId) {
+    if (current.bridgeError && !current.bridgeReady && !current.items.length) {
+      return { ...previous, bridgeError: current.bridgeError, canSend: false, runtimeRequests: [] }
+    }
+    if (current.snapshotSequence != null && previous.snapshotSequence != null
+      && current.snapshotSequence < previous.snapshotSequence) {
+      return { ...previous, canSend: false, runtimeRequests: [] }
+    }
+  }
   if (!previous?.bridgeReady || !current.bridgeReady || previous.environmentId !== current.environmentId
     || !current.hasMoreHistory || !current.items.length) return current
   const first = rowKey(current.items[0]!)

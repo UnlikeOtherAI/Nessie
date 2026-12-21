@@ -1,3 +1,4 @@
+import { devSnapshot } from '../../lib/dev-snapshots'
 import { useQueryClient } from '@tanstack/react-query'
 import { GitHubCiConnectionSchema, GitHubCiReportSchema, type GitHubCiQuery } from '@nessie/schemas'
 import { useApiQuery } from '../shared/api-hooks'
@@ -9,6 +10,7 @@ export const useGitHubCiConnection = (enabled = true) =>
     path: '/api/v1/executors/dev/github-ci/connection',
     queryKey: githubCiKeys.connection,
     schema: GitHubCiConnectionSchema,
+    ...devSnapshot(githubCiKeys.connection, GitHubCiConnectionSchema),
     staleTime: 30_000,
   })
 
@@ -49,7 +51,7 @@ export const useGitHubCiReport = (query: GitHubCiQuery, enabled = true) => {
         GitHubCiReportSchema.parse(await api.post('/api/v1/executors/dev/github-ci/pull-requests', query)),
       ),
     queryKey: githubCiKeys.report(query.repositories, query.perRepository, query.sort),
-    refetchOnWindowFocus: true,
+    ...devSnapshot(githubCiKeys.report(query.repositories, query.perRepository, query.sort), GitHubCiReportSchema),
     retry: false,
     staleTime: 60_000,
   })

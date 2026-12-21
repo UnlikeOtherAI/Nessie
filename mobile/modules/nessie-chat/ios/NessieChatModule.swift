@@ -59,7 +59,10 @@ public final class NessieChatModule: Module {
       await NativeSessionUpgrade.prepare(admin: admin, api: api)
     }
     Function("hasCachedHome") { (origin: String) -> Bool in ChannelsHomeCache.shared.hasLastActive(endpoint: origin) }
-    Function("clearCachedHome") { ChannelsHomeCache.shared.clearAll() }
+    Function("clearCachedHome") {
+      ChannelsHomeCache.shared.clearAll()
+      Task { await DevSnapshots.shared.clear() }
+    }
     Function("readStartupTheme") { () -> String? in ChannelsHomeCache.shared.readStartupTheme() }
     Function("saveStartupTheme") { (json: String) in ChannelsHomeCache.shared.saveStartupTheme(json) }
     Function("readStartupTabs") { () -> String? in ChannelsHomeCache.shared.readStartupTabs() }

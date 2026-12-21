@@ -54,7 +54,7 @@ export const DevTicketPage = () => {
         wrapTitle
       />
       <PageBody>
-        <QueryState errorLabel={t('ticket.loadError')} loadingLabel={t('ticket.loading')} query={ticket}>
+        <QueryState errorLabel={t('ticket.loadError')} loadingLabel={t('ticket.loading')} query={{ ...ticket, isError: ticket.isError && !ticket.data }}>
           {() => data ? (
             <div className="grid min-w-0 gap-8" data-testid="dev-ticket">
               <LiveVerificationPanel taskId={taskId} />

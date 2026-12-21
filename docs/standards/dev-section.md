@@ -534,37 +534,47 @@ and provider, take the lowest window (low below 15%, some below 50%, otherwise p
 
 ## In the phone apps
 
-The iPhone and iPad apps draw five Dev screens natively. Android draws the same
-five where it draws its other native pages: in the chat preview
-(`EXPO_PUBLIC_NATIVE_CHAT_PREVIEW=1`), on a phone. Every other Dev page is the
-page, shown as a web screen in the same stack, so nothing is unreachable.
+The installed app advertises its Dev destinations in `nativeDev`. SwiftUI uses
+`DevRoute` and Compose uses the shared `@nessie/screen-bar` matcher before
+`DevPage`. The old Android preview and older installed versions retain their
+own capability lists. A phone opens the Dev menu at `/dev`. A tablet with
+a sidebar opens Work. Switching a machine tab replaces the same entry.
 
-| Address | Screen | iOS (`mobile/modules/nessie-chat/ios`) | Android (`android-ui/dev`) |
-| --- | --- | --- | --- |
-| `/dev/work`, and `/dev` beside an iPad's list column | Work | `DevWorkPage` (`DevPage.swift`) | `AndroidDevWork` |
-| `/dev/work/:taskId` | A ticket, with where it runs | `DevTicketPage.swift` | `AndroidDevTicket` |
-| `/dev/work/:taskId/sessions/:sessionId` | A T3 Code session's log | `DevSessionLogPage.swift` | `AndroidDevSessionLog` |
-| `/dev/machines` (`view` absent or `capacity`) | Machines: capacity and T3 Code environments | `DevMachinesPage.swift` | `AndroidDevMachines` |
-| `/dev/computers/:id?view=availability` | A machine: pause and availability | `DevMachinePage.swift` | `AndroidDevMachine` |
+| Destination | SwiftUI | Compose |
+| --- | --- | --- |
+| Work and the session catalogue | DevWorkPage, DevCatalog | DevWork, DevCatalog |
+| Ticket, placement and session log | DevTicketPage, DevSessionLogPage | DevTicket, DevLog |
+| Local T3 session | DevT3SessionDetailPage | DevT3 |
+| Computer session and new session | DevComputerSession, DevStart | DevComputerSession, DevStart |
+| Capacity and availability | DevMachinesPage, DevMachinePage | DevMachines, DevMachine |
+| Live load and machine sessions | DevMonitor | DevMonitor |
+| Builds and build detail | DevBuilds | DevBuilds |
+| Failing CI and model preferences | DevCI, DevModels | DevCI, DevModels |
+| Builderella fleet selection | DevFleets | DevFleets |
 
-- **The page routes; the app draws.** Three tables name the same addresses and
-  the same query rule: `NATIVE_DEV_ROUTES` and `nativeDevQueryAllowed`
-  (`admin/src/navigation/native-dev-routes.ts`), `DevRoute` (iOS) and
-  `parseDevRoute` (Android). Their tests read each other's source, so a screen
-  added on one side fails until the others have it.
-- **Handoff.** A build advertises its screens as
-  `window.__nessieNativeShell.nativeDev`. A regular iOS build hands Dev over the
-  way it hands Clients over ([the native stack](../navigation/native-stack.md)):
-  every Dev page is in the app's stack, the five above as native screens, the
-  rest as web screens. That holds on an upright phone and on an iPad; a phone
-  held sideways shows Dev as pages, because only Clients has a column of its own
-  there. On an iPad the first detail beside the list is Work, so `/dev` itself is
-  the app's there and the menu's on a phone.
-- **Tabs the app does not draw** are the same address with another `view`:
-  Machines › Live load, a machine's Monitor and Sessions. A computer's page with
-  no `view` is its monitor, so it stays the page's; a row on the native Machines
-  screen opens `?view=availability`. Choosing such a tab on a native screen
-  replaces the entry with the page.
+The signed Builderella dashboard and DeepTest pages use the web presenter.
+
+### Resuming Dev
+
+The browser binds `dev-snapshots.ts` to the admitted team query client. Each
+read opts in with its schema. The origin, person, organisation and team
+identify the store. A generation limits live writes to the current document.
+A single timer coalesces updates, with an immediate flush on page hide.
+The browser keeps up to 96 records within 2.5 million characters. Native
+`DevSnapshots` stores up to 128 records and 32 MiB in protected iOS cache
+files or Android private storage excluded from backups. All three discard
+snapshots after 24 hours. Missing or unreadable storage leaves live reads working.
+
+Reopening a session can paint saved text while the app confirms access.
+A cached view cannot submit input, answer requests or supply a build stop
+proof. The computer detail endpoint must confirm the identity before a new
+conversation read. Version 2 transcripts resume after the saved cursor.
+Local T3 history joins overlapping pages by source thread and item, within
+one environment. A stale sequence cannot replace a newer timeline. A
+temporary outage retains readable history. An authoritative refusal drops
+the corresponding saved read. Foreground refresh and the web socket
+reconnect check for missed changes.
+
 - **Reads and writes** are the page's own endpoints, with the page's own pace:
   lists re-read every 10 seconds while the screen is in front, a log every 4
   seconds while its session works, and a pull reads at once. A switch or a choice
@@ -579,10 +589,6 @@ page, shown as a web screen in the same stack, so nothing is unreachable.
   `android-ui/dev/strings.generated.ts`, is built from the catalogue by
   `node interface/compile.mjs`. `pnpm lint:navigation-surfaces` fails when either
   is behind; `pnpm lint:translations` checks the catalogue.
-- **Still the page's:** Dev's menu (the page's menu model, drawn by the shell's
-  list like every section's), Failing CI, a session Nessie Computer runs itself,
-  New session, Live load, Builds and the build detail. The native Machines
-  segments open the web monitor and Builds even with no connected computer.
 
 ## Boundaries and where each is enforced
 
