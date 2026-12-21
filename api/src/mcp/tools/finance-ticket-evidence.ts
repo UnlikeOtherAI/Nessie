@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
 import { draftFailure, FinanceDraftError } from '../../services/finance-drafts/errors.js'
+import type { financeTool } from './finance-access.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from './task-activity.js'
 
 const id = z.string().uuid().transform(value => value.toLowerCase())
