@@ -129,45 +129,29 @@ export const resolveBoardPlacement = (
   return first ? { columnId: first.id, position: null } : null
 }
 
-/**
- * Resolve the board and column for a task detail route.
- *
- * This deliberately shares the board-listing placement rule. A task whose
- * explicit board has disappeared is unresolved; it must never be shown in a
- * neighbouring board just because that is the project's default. `boardId:
- * null` is the established default-board contract.
- */
-export const resolveProjectTaskDetailPlacement = async (
-  prisma: Pick<Prisma.TransactionClient, 'board' | 'taskBoardPlacement'>,
-  task: {
-    id: string
-    projectId: string | null
-    boardId: string | null
-    status: string
-    archivedAt: string | Date | null
-  },
-): Promise<TaskBoardDetailPlacement> => {
-  if (!task.projectId) return null
-  const board = await prisma.board.findFirst({
-    where: {
-      projectId: task.projectId,
-      ...(task.boardId ? { id: task.boardId } : { isDefault: true }),
-    },
-    select: {
-      id: true,
-      managedSourceId: true,
-      managedSource: { select: { linearBoardConfig: true } },
-      columns: { select: { id: true, category: true, position: true, stateBindings: true } },
-    },
-  })
-  if (!board) return null
+type DetailTask = {
+  id: string
+  projectId: string | null
+  boardId: string | null
+  status: string
+  archivedAt: string | Date | null
+}
+type DetailDatabase = Pick<Prisma.TransactionClient, 'board' | 'taskBoardPlacement'>
+const detailBoard = {
+  id: true, managedSourceId: true, managedSource: { select: { linearBoardConfig: true } },
+  columns: { select: { id: true, category: true, position: true, stateBindings: true } },
+} satisfies Prisma.BoardSelect
+const detailPin = {
+  columnId: true, position: true, sourceId: true,
+  task: { select: { externalLink: { select: { sourceId: true, remoteStateId: true,
+    remoteProjectKnown: true, remoteProjectId: true } } } },
+} satisfies Prisma.TaskBoardPlacementSelect
 
-  const pin = await prisma.taskBoardPlacement.findUnique({
-    where: { taskId_boardId: { taskId: task.id, boardId: board.id } },
-    select: { columnId: true, position: true, sourceId: true,
-      task: { select: { externalLink: { select: { sourceId: true, remoteStateId: true,
-        remoteProjectKnown: true, remoteProjectId: true } } } } },
-  })
+const detailPlacement = (
+  task: DetailTask,
+  board: Prisma.BoardGetPayload<{ select: typeof detailBoard }>,
+  pin: Prisma.TaskBoardPlacementGetPayload<{ select: typeof detailPin }> | null,
+): NonNullable<TaskBoardDetailPlacement> => {
   const config = parseLinearBoardConfig(board.managedSource?.linearBoardConfig)
   if (board.managedSourceId && config) {
     const link = pin?.task.externalLink
@@ -186,6 +170,63 @@ export const resolveProjectTaskDetailPlacement = async (
     columnId: placement?.columnId ?? null,
     position: placement?.position ?? null,
   }
+}
+
+/**
+ * Resolve the board and column for a task detail route.
+ *
+ * This deliberately shares the board-listing placement rule. A task whose
+ * explicit board has disappeared is unresolved; it must never be shown in a
+ * neighbouring board just because that is the project's default. `boardId:
+ * null` is the established default-board contract.
+ */
+export const resolveProjectTaskDetailPlacement = async (
+  prisma: DetailDatabase, task: DetailTask,
+): Promise<TaskBoardDetailPlacement> => {
+  if (!task.projectId) return null
+  const board = await prisma.board.findFirst({
+    where: { projectId: task.projectId, ...(task.boardId ? { id: task.boardId } : { isDefault: true }) },
+    select: detailBoard,
+  })
+  if (!board) return null
+  const pin = await prisma.taskBoardPlacement.findUnique({
+    where: { taskId_boardId: { taskId: task.id, boardId: board.id } }, select: detailPin,
+  })
+  return detailPlacement(task, board, pin)
+}
+
+/** Names for an admitted page of tickets, with the same pin and Linear rules as a single ticket. */
+export const readTaskBoardLocations = async (prisma: DetailDatabase, tasks: readonly DetailTask[]) => {
+  const locations = new Map<string, { board: { id: string; name: string }; column: string | null }>()
+  const filters = tasks.flatMap(task => task.projectId
+    ? [{ projectId: task.projectId, ...(task.boardId ? { id: task.boardId } : { isDefault: true }) }] : [])
+  if (!filters.length) return locations
+  const boards = await prisma.board.findMany({
+    where: { OR: filters },
+    select: { ...detailBoard, projectId: true, isDefault: true, name: true,
+      columns: { select: { ...detailBoard.columns.select, name: true } } },
+  })
+  const explicit = new Map(boards.map(board => [board.id, board]))
+  const defaults = new Map(boards.filter(board => board.isDefault).map(board => [board.projectId, board]))
+  const placed = tasks.flatMap(task => {
+    if (!task.projectId) return []
+    const board = task.boardId ? explicit.get(task.boardId) : defaults.get(task.projectId)
+    return board?.projectId === task.projectId ? [{ task, board }] : []
+  })
+  if (!placed.length) return locations
+  const pins = await prisma.taskBoardPlacement.findMany({
+    where: { OR: placed.map(({ task, board }) => ({ taskId: task.id, boardId: board.id })) },
+    select: { ...detailPin, taskId: true },
+  })
+  const byTask = new Map(pins.map(pin => [pin.taskId, pin]))
+  for (const { task, board } of placed) {
+    const { columnId } = detailPlacement(task, board, byTask.get(task.id) ?? null)
+    locations.set(task.id, {
+      board: { id: board.id, name: board.name },
+      column: board.columns.find(column => column.id === columnId)?.name ?? null,
+    })
+  }
+  return locations
 }
 
 /**

@@ -12,6 +12,7 @@ import {
   moveProjectTaskToColumn,
   resolveBoardPlacement,
   resolveProjectTaskDetailPlacement,
+  readTaskBoardLocations,
   resolveTaskHomeBoard,
   transitionProjectTask,
   updateBoard,
@@ -170,6 +171,13 @@ runDatabaseTest('a board shows only its own tickets', async () => {
       (await listBoardTasks(prisma, second, { limit: 50 })).tasks.map((task) => task.id),
       [own.id],
     )
+    const unpinned = await prisma.task.findUniqueOrThrow({ where: { id: seeded.taskId } })
+    const missing = { ...own, id: randomUUID(), boardId: randomUUID() }
+    const wrongProject = { ...own, id: randomUUID(), projectId: randomUUID() }
+    const locations = await readTaskBoardLocations(prisma, [own, unpinned, missing, wrongProject])
+    assert.equal(locations.size, 2)
+    assert.deepEqual(locations.get(own.id)?.board, { id: second.id, name: second.name })
+    assert.equal(locations.get(unpinned.id)?.board.id, defaultBoard.id)
     assert.deepEqual(
       (await listBoardTasks(prisma, defaultBoard, { limit: 50 })).tasks.map((task) => task.id),
       [seeded.taskId],
@@ -200,6 +208,7 @@ runDatabaseTest('task detail resolves the same board placement the board renders
     const rendered = (await listBoardTasks(prisma, board, { limit: 50 })).tasks
       .find((candidate) => candidate.id === seeded.taskId)
     assert.ok(rendered)
+    assert.equal((await readTaskBoardLocations(prisma, [task])).get(task.id)?.column, inProgress.name)
     assert.deepEqual(await resolveProjectTaskDetailPlacement(prisma, task), {
       boardId: board.id,
       columnId: rendered.columnId,
