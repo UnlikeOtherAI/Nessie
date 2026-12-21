@@ -250,7 +250,9 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
         : [],
       // Who here is a guest from outside the team (docs/standards/project-guests.md), so colleagues know who reads.
       guestTeamId && userIds.length > 0
-        ? prisma.guestSetup.findMany({ where: { teamId: guestTeamId, userId: { in: userIds } }, select: { userId: true } })
+        ? prisma.guestSetup.findMany({
+          where: { teamId: guestTeamId, userId: { in: userIds } }, select: { userId: true }
+        })
         : [],
       canReadMirroredRoster
         ? listSelectedTeamPeople(prisma, {

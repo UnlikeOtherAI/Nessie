@@ -21,12 +21,15 @@ import {
 export { repositoryFeedbackDependencies } from './repository-feedback-records.js'
 export { lockFeedbackAdmission } from './repository-feedback-delivery.js'
 
-async function forgejoDeliveryReceipt(tx: Prisma.TransactionClient, writer: TicketWriter, remote: RepositoryFeedbackSnapshot) {
+async function forgejoDeliveryReceipt(
+  tx: Prisma.TransactionClient, writer: TicketWriter, remote: RepositoryFeedbackSnapshot
+) {
   if (writer.intent.repository.provider !== 'forgejo') return {}
   const { deliveryReceipt } = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId },
     select: { deliveryReceipt: true } })
   const receipt = deliveryReceipt && !Array.isArray(deliveryReceipt) && typeof deliveryReceipt === 'object' ? deliveryReceipt : {}
-  const { forgejoLiveMerge: _previous, ...retained } = receipt
+  const retained = { ...receipt }
+  delete retained['forgejoLiveMerge']
   const sha = remote.state === 'merged' && DeliveryShaSchema.safeParse(remote.mergeCommit).data
   return { deliveryReceipt: { ...retained,
     ...(sha ? { forgejoLiveMerge: { sha, pullRequestUrl: writerPullRequestUrl(writer) } } : {}) } }
@@ -144,8 +147,12 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
         launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,
         status: 'delivered', deliveredAt: new Date() } })
       await recordFeedbackEvent(tx, writer, claim.repositoryTriggerId, payload)
-      if (writer.workUnitId) await tx.workUnit.updateMany({ where: { id: writer.workUnitId, generation: writer.generation,
-        pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(), prSeenAt: new Date() } })
+      if (writer.workUnitId) await tx.workUnit.updateMany({
+        where: {
+          id: writer.workUnitId, generation: writer.generation, pullRequestUrl: writerPullRequestUrl(writer)
+        },
+        data: { lastPrState: remote.state.toUpperCase(), prSeenAt: new Date() }
+      })
       else await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
         pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(),
         prSeenAt: new Date(), ...await forgejoDeliveryReceipt(tx, writer, remote) } })

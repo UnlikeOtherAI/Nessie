@@ -11,7 +11,9 @@ import { providersFor } from './dev-ticket-workspace.js'
 import { monitorProvider } from './dev-ticket-placement.js'
 import { publisher, reconcilePull } from './dev-ticket-pull-request.js'
 
-export const reviewInput = z.object({ sessionId: z.string().uuid(), head: sha, workflowRequestId: z.string().uuid().optional() }).strict()
+export const reviewInput = z.object({
+  sessionId: z.string().uuid(), head: sha, workflowRequestId: z.string().uuid().optional()
+}).strict()
 const result = z.object({
   key: z.string().uuid(), head: sha,
   verdict: z.enum(['approved', 'changes_requested']),
@@ -31,7 +33,9 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   const request = await forge(route)
   const verify = () => reconcilePull(writer, route, { sessionId: writer.id, head }, request, async () => false)
   const { pullRequestUrl: url } = await verify()
-  const transaction = async (save?: (receipt: z.infer<typeof deliveryReceipt>, tx: Prisma.TransactionClient) => Promise<void>) => {
+  const transaction = async (
+    save?: (receipt: z.infer<typeof deliveryReceipt>, tx: Prisma.TransactionClient) => Promise<void>
+  ) => {
     await revalidate()
     return db.$transaction(async tx => {
       await currentWriter(tx, writer, link, routes, true)
@@ -47,7 +51,9 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       if (save) await save(receipt, tx)
       else if (!workflow && (!receipt.reviewKey || receipt.reviewSessionId)) invalidateReview(receipt)
       if (unit && !workflow) await tx.workUnit.update({ where: { id: unit.id }, data: { deliveryReceipt: receipt } })
-      else if (!workflow) await tx.agentTicketWork.update({ where: { id: writer.workId }, data: { deliveryReceipt: receipt } })
+      else if (!workflow) await tx.agentTicketWork.update({
+        where: { id: writer.workId }, data: { deliveryReceipt: receipt }
+      })
       return receipt
     })
   }
@@ -59,7 +65,8 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
   const catalogue = await client.capabilities()
   const allowed = providersFor(route, catalogue)
   const candidates = catalogue.providers.filter(p => p && allowed.includes(p.providerInstanceId)
-    && (!slot || slot.instanceId === p.providerInstanceId) && monitorProvider(p.driverKind) === target.provider && !p.constraints.length
+    && (!slot || slot.instanceId === p.providerInstanceId)
+    && monitorProvider(p.driverKind) === target.provider && !p.constraints.length
     && p.models.some(model => model?.id === target.model))
   const instanceId = candidates[0]?.providerInstanceId
   if (!instanceId || candidates.length !== 1) throw stale()
@@ -117,7 +124,8 @@ export async function reviewTicket(db: PrismaClient, writer: TicketWriter, link:
       policy: policy.versionId, head: findings.length ? null : head } }
     receipt.openFindings = Object.fromEntries(findings.map((finding, i) => [sessionId + ':' + i, digest(finding)]))
     await recordUnitReview(tx, writer, {
-      head, provider, model, effort: run.effort ?? undefined, policyRevision: policy.versionId, sessionId, runId: run.runId,
+      head, provider, model, effort: run.effort ?? undefined,
+      policyRevision: policy.versionId, sessionId, runId: run.runId,
       number, attempt: turn, passed: !reviewBlocksDelivery(receipt, sessionId, head, turn),
     })
   })
