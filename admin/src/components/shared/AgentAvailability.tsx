@@ -39,20 +39,25 @@ type AgentAvailabilityProps = {
 
 // Skip the query observer and expiry clock altogether for cloud-only rows.
 // Older, partial directory records still need the server to resolve the choice.
-export const AgentAvailability = (props: AgentAvailabilityProps) => {
+export const availabilitySource = (props: AgentAvailabilityProps) => {
   const { builtin, localBindingId, provider } = props
   const isLocal = provider === 'local/ollama' || provider === 'executor/chatgpt' || Boolean(localBindingId)
   const mayHaveChoice = builtin?.systemManaged && (builtin.agentKind === undefined
     || builtin.systemSlug === undefined || isPersonalInferenceBuiltin(builtin))
-  if (!isLocal && !mayHaveChoice) return null
+  return isLocal || mayHaveChoice ? { isLocal } : null
+}
+
+export const AgentAvailability = (props: AgentAvailabilityProps) => {
+  const source = availabilitySource(props)
+  if (!source) return null
+  const { isLocal } = source
   return <AvailabilityBadge {...props} isLocal={isLocal} />
 }
 
-const AvailabilityBadge = ({
+export const useAvailabilityLabel = ({
   agentId,
   builtin,
   canRepair,
-  className,
   compact = false,
   isLocal,
   provider,
@@ -91,6 +96,15 @@ const AvailabilityBadge = ({
   // Sharing is the computer owner's switch, not something the agent's settings can repair.
   const repair = (!compact || repairInCompact) && state !== 'online' && (canRepair || builtin?.systemManaged) && shown !== 'notShared'
 
+  return { state, label, repair }
+}
+
+const AvailabilityBadge = (props: AgentAvailabilityProps & { isLocal: boolean }) => {
+  const { t } = useTranslation('agents')
+  const { agentId, className, compact } = props
+  const result = useAvailabilityLabel(props)
+  if (!result) return null
+  const { state, label, repair } = result
   return (
     <span className={[
       'inline-flex shrink-0 items-center gap-1.5 text-xs text-[color:var(--tx3)]', className,

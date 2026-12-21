@@ -12,6 +12,7 @@ type StreamEvent = { owner: string; id: string; event: string; cursor: string; d
 type Transport = {
   admit(grant: Grant, origin: string): void
   accounts?(owner: string, wire: string): void
+  adminScreen?(owner: string, wire: string): void
   retire(owner: string): void
   perform(owner: string, id: string, options: Record<string, string>): Promise<string>
   cancel(owner: string, id: string): void
@@ -238,6 +239,7 @@ function retire(owner: string) {
 export const androidChatModule = transport && {
   /** The Dev screens this build draws natively (android-ui/dev), advertised to the page. */
   devSections: [...DEV_SECTIONS],
+  adminScreen: transport.adminScreen ? (owner: string, wire: string) => transport.adminScreen?.(owner, wire) : undefined,
   admit(grant: Grant, origin: string) {
     if (!nativeChatApiOrigin(origin, origin)) return
     const scope = JSON.stringify([origin, grant.generation, grant.userId, grant.organizationId, grant.teamId])

@@ -8,6 +8,7 @@ type ChatModule = {
   retire(owner: string): void
   retireScope(generation: string): void
   accounts(owner: string, data: string): void
+  adminScreen?(owner: string, wire: string): void
   sharedChannelsHomeVersion?: number
   /** One system navigation stack for every phone screen (ios/PhoneStack.swift). */
   phoneStackVersion?: number

@@ -386,6 +386,7 @@
     "figureCaption": "Sub-agen: diagram menunjukkan siapa memberi pekerjaan kepada siapa."
   },
   "delete": {
+    "mobile": "Di iOS dan Android, buka menu di samping nama agen untuk menemukan opsi hapus.",
     "title": "Hapus agen",
     "text": "Buka <strong>Admin</strong> → <strong>Agen</strong> di tim agen tersebut. Anda dapat menghapus agen Anda sendiri; pemilik dan admin organisasi juga dapat menghapus agen bersama. Gunakan tombol hapus pada barisnya, atau buka agen → <strong>Lanjutan</strong> → <strong>Hapus agen ini</strong>. Konfirmasi menawarkan <strong>Unduh ZIP</strong> agar Anda dapat menyimpan dokumennya terlebih dahulu. ZIP mencakup berkas yang diunggah, teks dokumen, spreadsheet, dan folder, hingga 500 item dan 60 MiB isi berkas. Jika unduhan gagal, agen dan dokumennya tetap ada. Pilih <strong>Hapus agen</strong> untuk menghapus agen beserta folder dokumennya, menghapus pemicunya, dan membatalkan eksekusi yang sedang berjalan. Pesan dan referensi sebelumnya tetap ada di bawah <strong>Agen yang Sudah Dihapus</strong>."
   },

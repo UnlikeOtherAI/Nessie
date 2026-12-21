@@ -75,6 +75,7 @@ private fun PageContent(session: PageSession, work: DevOpenWork?) {
     when {
         root == "account-menu" -> AccountPage(session)
         root == "alerts" -> AlertsPage(session)
+        root == "admin" -> NativeAdminPage(session)
         root == "dev" -> DevPage(session, work)
         root == "calendar" -> CalendarPage(session)
         root == "mail" -> MailPage(session)

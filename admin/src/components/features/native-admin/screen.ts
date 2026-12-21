@@ -1,0 +1,96 @@
+/** Native controls hold only opaque command numbers. Their handlers stay with the
+ * mounted data source and cannot be invoked by another route, team or revision. */
+export type Command = () => void
+export type FormValues = Readonly<Record<string, string>>
+type Field = {
+  kind: 'field' | 'area' | 'toggle'
+  label: string; form: string; value: string; detail?: string; required?: boolean; error?: string
+  placeholder?: string; limit?: number; disabled?: boolean
+}
+type Submission = { kind: 'submit'; label: string; form: string; run: (values: FormValues) => void
+  primary?: boolean; danger?: boolean; disabled?: boolean }
+type Choice = { id: string; label: string; run: Command; danger?: boolean }
+export type AdminItem = { id: string } & (
+  | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; run?: Command; danger?: boolean; choices?: Choice[] }
+  | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
+  | Field | Submission
+  | { kind: 'code'; label: string; value: string; copy: string; copied: string }
+  | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }
+  | { kind: 'empty'; label: string; detail?: string }
+  | { kind: 'loading'; label?: string }
+  | { kind: 'tabs' | 'chips' | 'select'; label: string; selected: string; choices: Choice[] }
+  | { kind: 'pager'; page: number; pageCount: number; next?: Command; previous?: Command }
+)
+export type AdminSheet = { title: string; items: AdminItem[]; close: Command }
+export type AdminScreen = { title: string; items: AdminItem[]; sheet?: AdminSheet }
+export type AdminPublisher = { publish: (screen: AdminScreen) => void }
+
+function isField(item: AdminItem): item is Field & { id: string } {
+  return item.kind === 'field' || item.kind === 'area' || item.kind === 'toggle'
+}
+
+// Only the declared fields on the visible form may be submitted, including unchanged values.
+function submitForm(items: AdminItem[], item: Submission, payload?: string) {
+  if (!payload) return
+  const fields = items.filter(isField).filter(field => field.form === item.form)
+  let input: unknown
+  try { input = JSON.parse(payload) } catch { return }
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== fields.length) return
+  const values: Record<string, string> = {}
+  for (const field of fields) {
+    if (!Object.hasOwn(input, field.id)) return
+    const value: unknown = (input as Record<string, unknown>)[field.id]
+    if (typeof value !== 'string' || (field.limit !== undefined && value.length > field.limit)
+      || (field.kind === 'toggle' && value !== 'true' && value !== 'false')
+      || (field.disabled && value !== field.value)) return
+    values[field.id] = value
+  }
+  item.run(values)
+}
+
+export class AdminPresentation implements AdminPublisher {
+  private wire = ''
+  private revision = 0
+  private actions: ((payload?: string) => void)[] = []
+  private send?: (wire: string) => void
+
+  constructor(readonly path: string, readonly scope?: { routeKey: string; generation: string }) {}
+
+  connect(send: (wire: string) => void) {
+    this.send = send
+    if (this.wire) send(this.snapshot())
+    return () => { if (this.send === send) this.send = undefined }
+  }
+
+  private snapshot() {
+    return JSON.stringify({ path: this.path, revision: this.revision, screen: JSON.parse(this.wire) })
+  }
+
+  publish = (screen: AdminScreen) => {
+    const actions: ((payload?: string) => void)[] = []
+    const controls = (items: AdminItem[]) => items.map(item => {
+      if ((item.kind === 'button' || item.kind === 'submit') && item.disabled) return { ...item, run: undefined }
+      if (item.kind === 'submit') return { ...item, run: actions.push(payload => submitForm(items, item, payload)) }
+      return item
+    })
+    const wire = JSON.stringify({
+      title: screen.title, items: screen.sheet
+        ? JSON.parse(JSON.stringify(screen.items, (_key, value: unknown) => typeof value === 'function' ? 0 : value))
+        : controls(screen.items),
+      sheet: screen.sheet && { ...screen.sheet, items: controls(screen.sheet.items) },
+    }, (_key, value: unknown) => typeof value === 'function' ? actions.push(payload => { if (payload === undefined) value() }) : value)
+    this.actions = actions
+    if (wire === this.wire) return
+    this.wire = wire
+    this.revision++
+    this.send?.(this.snapshot())
+  }
+
+  perform(value: string) {
+    if (!this.send) return
+    const match = /^(\d+):(\d+)(?::(.*))?$/s.exec(value)
+    if (!match || Number(match[1]) !== this.revision) return
+    const key = Number(match[2])
+    if (Number.isSafeInteger(key) && key > 0) this.actions[key - 1]?.(match[3])
+  }
+}

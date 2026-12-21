@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Manage agents and review Admin tasks in the mobile apps",
+  "changes": [
+    "On iOS and Android, use native controls to filter the Agents list, open team settings and check notices in Overview.",
+    "Set up a site agent, copy its installation code and manage host authorization. Enterprise admins can also check their custom domain’s DNS records.",
+    "Before deleting an agent, you can download its documents from the confirmation sheet."
+  ]
+}

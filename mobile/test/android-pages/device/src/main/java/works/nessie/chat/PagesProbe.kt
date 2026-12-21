@@ -4,7 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import works.nessie.ui.LocalNessiePalette
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +30,13 @@ class PagesProbe : ComponentActivity() {
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct)
         setContent {
-            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: if (intent.data?.host == "dev") "/dev" else "/launch")) }
+            val start = when (intent.data?.host) {
+                "dev" -> "/dev"
+                "admin" -> "/admin/agents"
+                else -> "/launch"
+            }
+            val admin = remember { ExampleAdmin() }
+            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: start)) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
             val path = history.last()
@@ -39,7 +47,7 @@ class PagesProbe : ComponentActivity() {
             }
             val copy = words?.takeIf { it.launch == (path == "/launch") } ?: return@setContent
             PagesTheme(copy, emptyMap()) {
-                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Box(Modifier.fillMaxSize().background(LocalNessiePalette.current.surface).safeDrawingPadding()) {
                     key(path) {
                         if (path == "/launch") {
                             ReturningHome(launch) { event, target ->
@@ -51,6 +59,7 @@ class PagesProbe : ComponentActivity() {
                             val session = remember(revision) {
                                 PageSession(PageRoute("test", path, "team", "me", "org", revision,
                                     generation = "test", origin = "https://example.invalid",
+                                    adminScreen = if (path == "/admin/agents") admin.screen(path) else null,
                                     sections = direct?.let {
                                         JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
                                             {"id":"messages","label":"Messages","role":"choice"},
@@ -64,6 +73,9 @@ class PagesProbe : ComponentActivity() {
                                     if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target
+                                    } else if (id == "admin") {
+                                        admin.respond(target)
+                                        revision++
                                     } else if (id == "renew") revision++
                                     else if (id in setOf("back", "close", "confirm", "present-web")) back()
                                 }

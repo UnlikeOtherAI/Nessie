@@ -3,7 +3,9 @@ import {
   NATIVE_ROOM_RE, NATIVE_UUID_RE,
 } from '@nessie/screen-bar'
 import type { ChannelPanel } from '../../lib/interface/catalogue.generated'
-import { nativeStackForm, readNativeShellInfo, supportsConversationSections, type NativeShellInfo } from '../../lib/native-shell'
+import {
+  isNativeAdminRoute, nativeStackForm, readNativeShellInfo, supportsConversationSections, type NativeShellInfo,
+} from '../../lib/native-shell'
 export { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, isNativeInboxPath } from '@nessie/screen-bar'
 
 const nativeRoomTab = (tab: string, shell: NativeShellInfo | null): boolean => {
@@ -16,6 +18,7 @@ const nativeRoomTab = (tab: string, shell: NativeShellInfo | null): boolean => {
 }
 
 function acceptsQuery(path: string, search: string, shell: NativeShellInfo | null): boolean {
+  if (path.startsWith('/admin/')) return isNativeAdminRoute(path + search, shell)
   const besideList = nativeStackForm(shell, 'dev') === 'pad' || shell?.formFactor === 'tablet'
   const room = NATIVE_ROOM_RE.test(path)
   const info = NATIVE_INFO_RE.test(path)

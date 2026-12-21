@@ -91,3 +91,44 @@ struct ChatFailure: LocalizedError {
     return (400..<500).contains(status) && ![408, 429].contains(status)
   }
 }
+
+/// Only screen data crosses the bridge. The mounted route owns its commands.
+struct AdminSnapshot: Decodable {
+  struct Screen: Decodable {
+    let title: String
+    let items: [Item]
+    let sheet: Sheet?
+  }
+
+  struct Sheet: Decodable {
+    let title: String
+    let items: [Item]
+    let close: Int
+  }
+
+  struct Choice: Decodable, Identifiable {
+    let id, label: String
+    let run: Int
+    let danger: Bool?
+  }
+
+  struct Item: Decodable, Identifiable {
+    enum Kind: String, Decodable {
+      case row, button, notice, empty, loading, tabs, chips, select, pager, field, area, toggle, submit, code
+    }
+
+    let id: String
+    let kind: Kind
+    let label, detail, meta, tone, selected: String?
+    let form, value, error, placeholder, copy, copied: String?
+    let required: Bool?
+    let limit: Int?
+    let danger, primary, disabled, avatar: Bool?
+    let run, page, pageCount, previous, next: Int?
+    let choices: [Choice]?
+  }
+
+  let path: String
+  let revision: Int
+  let screen: Screen
+}

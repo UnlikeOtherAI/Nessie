@@ -2,11 +2,12 @@ import { nativeKelpieClientId } from '../../lib/native-kelpie'
 import { useNativeKelpieAvailable } from '../../hooks/useNativeKelpieAvailable'
 import { useNativeKelpiePresentation } from '../../facades/kelpie/useNativeKelpiePresentation'
 import { buildChannelMessagePath } from '@nessie/schemas'
-import { ANDROID_PAGE_HANDOFF_MS } from '@nessie/screen-bar'
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { ANDROID_PAGE_HANDOFF_MS, nativeAdminPage } from '@nessie/screen-bar'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { AdminPresentation } from '../../components/features/native-admin/screen'
 import { useLocation } from 'react-router-dom'
 import {
-  isAndroidNativePage, nativeClientsSections, nativeStackForm, readNativeShellInfo,
+  isAndroidNativePage, isNativeAdminRoute, nativeClientsSections, nativeStackForm, readNativeShellInfo,
   supportsNativeChat, supportsNativeClientsStack,
   supportsAndroidPages, supportsConversationSections, supportsNativeDevStack,
 } from '../../lib/native-shell'
@@ -32,6 +33,7 @@ import {
 import { isNativeClientsRoute, replacesNativeClientsLocation } from '../../navigation/native-clients-routes'
 import { isNativeDevRoute, replacesNativeDevLocation } from '../../navigation/native-dev-routes'
 
+const NativeAdmin = lazy(() => import('./NativeAdmin'))
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
 
@@ -43,7 +45,7 @@ const roomInfo = NATIVE_INFO_RE
 const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i')
 export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
-  return isAndroidNativePage(path) || isNativeClientsRoute(clean) || isNativeDevRoute(path)
+  return isNativeAdminRoute(path) || isAndroidNativePage(path) || isNativeClientsRoute(clean) || isNativeDevRoute(path)
     || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
     || isNativeInboxPath(clean)
@@ -135,6 +137,9 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const routeKey = !home && isRoute ? location.key : cleanPath
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
+  const adminPage = isRoute && isNativeAdminRoute(path, shell) ? nativeAdminPage(path) : undefined
+  const admin = useMemo(() => adminPage ? new AdminPresentation(path, { routeKey, generation: scope.generation }) : null,
+    [adminPage, path, routeKey, scope.generation])
   const [published, setPublished] = useState<{
     routeKey: string; generation: string; model: ChannelPanel; json: string
   } | null>(null)
@@ -178,8 +183,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   useLayoutEffect(() => {
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
     const clients = isNativeClientsRoute(path)
-    const canAdmit = () => supportsNativeChat() || isAndroidNativePage(path) || isNativeClientsRoute(path)
-      || isNativeDevRoute(path)
+    const canAdmit = () => admin ? isNativeAdminRoute(path) : supportsNativeChat() || isAndroidNativePage(path)
+      || isNativeClientsRoute(path) || isNativeDevRoute(path)
     if (scope.key !== teamContentKey({ apiOrigin: getBaseUrl() || window.location.origin, userId,
       organizationId, teamId }) || !canAdmit()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin
@@ -191,6 +196,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       scope.signal.addEventListener('abort', () => post({ owner, retireScope: scope.generation }), { once: true })
     }
     let retired = false
+    let disconnectAdmin: (() => void) | undefined
     let watchdog: ReturnType<typeof setTimeout> | undefined
     let backPending = false
     const isCurrentOwner = () => !retired && current.current.routeKey === routeKey
@@ -198,6 +204,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     const retire = () => {
       if (retired) return
       retired = true
+      disconnectAdmin?.()
       setBrowserThread(previous => previous?.owner === owner ? null : previous)
       clearTimeout(watchdog)
       onAndroidPage?.(null)
@@ -208,6 +215,10 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         navigation, routeAddress, routeState, locationKey, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
+      if (info.id === 'admin' && admin && routeAddress === path && typeof info.value === 'string') {
+        admin.perform(info.value)
+        return
+      }
       if (info.id === 'browser-thread') {
         if (browserClientId && uuidPattern.test(info.value)) setBrowserThread({ owner, thread: info.value })
         else setBrowserThread(previous => previous?.owner === owner ? null : previous)
@@ -348,6 +359,10 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     const replay = () => {
       const token = current.current.token
       if (token) sendToken.current?.(token)
+      disconnectAdmin?.()
+      disconnectAdmin = admin?.connect(adminScreen => {
+        if (isCurrentOwner()) post({ owner, adminScreen })
+      })
     }
     replay()
     window.addEventListener('nessie:native-chat-ready', replay)
@@ -360,11 +375,14 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     }
   }, [
     path, cleanPath, routeKey, isRoute, signedIn, userId, teamId, organizationId,
-    sessionMode, readCurrentAccountSlot, home, scope, browserClientId, highlightMessageId, onAndroidPage, sheetFor,
+    sessionMode, readCurrentAccountSlot, home, scope, browserClientId, highlightMessageId, onAndroidPage, sheetFor, admin,
   ])
   useEffect(() => {
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections, highlightMessageId])
+  if (admin && adminPage) return <Suspense fallback={null}>
+    <NativeAdmin key={scope.generation + routeKey} page={adminPage} publish={admin.publish} />
+  </Suspense>
   return picker
     ? <Suspense fallback={null}>
         <NativeConversationSections key={cleanPath} path={cleanPath}

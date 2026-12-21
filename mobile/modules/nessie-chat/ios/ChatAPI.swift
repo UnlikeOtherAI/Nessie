@@ -3,6 +3,8 @@ import Foundation
 
 final class ChatAPI: ObservableObject {
   @Published private(set) var sections: ChannelPanel?
+  @Published var adminScreen: AdminSnapshot?
+  let isAdminPage: Bool
   @Published var accounts: [ChatValue] = []
   private var preparation: Task<ChatDirectory, Error>?
   private(set) var preparedDirectory: ChatDirectory?
@@ -46,6 +48,7 @@ final class ChatAPI: ObservableObject {
       let generation = grant["generation"], !generation.isEmpty,
       let token = grant["token"], !token.isEmpty
     else { return nil }
+    isAdminPage = grant["adminPage"] != nil && path.hasPrefix("/admin/")
     self.sections = Self.sectionModel(grant)
     teamDirectoryJSON = grant["teams"] ?? "[]"
     self.teams =

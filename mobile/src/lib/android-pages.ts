@@ -96,7 +96,7 @@ export function androidPageTab(
   const area = address?.split(/[/?]/, 2)[1]
   const section = area === 'alerts' || area === 'threads' || area === 'unread-messages'
     ? 'channels' : area === 'mail' || area === 'calendar' ? 'comms' : area
-  if (section !== 'channels' && section !== 'comms' && section !== 'dev') return index
+  if (section !== 'channels' && section !== 'comms' && section !== 'dev' && section !== 'admin') return index
   const next = tabs.findIndex(tab => tab.key === section)
   return next === -1 ? index : next
 }

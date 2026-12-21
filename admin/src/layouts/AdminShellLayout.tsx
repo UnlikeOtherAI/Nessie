@@ -156,6 +156,7 @@ const AuthenticatedAdminShellLayout = () => {
   const nativeChatRoute = androidPage
     || ((phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search));
   const showNativeChat = !billingAccess.held && nativeChatRoute
+    && (!shell.pathname.startsWith('/admin/') || sectionFeatures.enabled('admin'))
     && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
   useLayoutEffect(() => {
     webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;

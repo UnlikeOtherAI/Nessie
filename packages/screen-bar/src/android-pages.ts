@@ -1,3 +1,4 @@
+import { nativeAdminPage } from './admin'
 import { nativeClientsSectionOf } from './clients'
 import { devSectionForLayout } from './dev'
 import { hasAllowedNativeQuery, isNativeInboxPath, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './chat-location'
@@ -35,7 +36,7 @@ export function isComposePage(address: string, besideList = false): boolean {
       return decoded === '.' || decoded === '..' || /[\\\u0000-\u001f]/.test(decoded)
     })) return false
   } catch { return false }
-  if (isComposeSheet(address)) return true
+  if (nativeAdminPage(address) || isComposeSheet(address)) return true
   if (path === '/comms/newsletter/forms' && query === 'new=1') return true
   // Only the Compose inbox reads a search term from its own route. Older
   // presenters keep their installed query contract.

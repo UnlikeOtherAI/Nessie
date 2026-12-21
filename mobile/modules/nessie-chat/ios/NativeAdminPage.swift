@@ -1,0 +1,172 @@
+import NessieUI
+import SwiftUI
+
+struct NativeAdminPage: View {
+  @EnvironmentObject private var palette: ChatPalette
+  @ObservedObject var api: ChatAPI
+  let action: ChatAction
+  @State private var drafts: [String: String] = [:]
+
+  private var words: NessieStrings {
+    var strings = palette.conversationStrings
+    strings.previous = L("Previous")
+    strings.next = L("Next")
+    strings.pageOf = L("Page %1$lld of %2$lld").replacingOccurrences(of: "lld", with: "d")
+    return strings
+  }
+
+  private func send(_ command: Int?, in snapshot: AdminSnapshot) {
+    guard let command, api.isActive, api.adminScreen?.revision == snapshot.revision else { return }
+    let items = snapshot.screen.sheet?.items ?? snapshot.screen.items
+    let key = "\(snapshot.revision):\(command)"
+    guard let form = items.first(where: { $0.kind == .submit && $0.run == command })?.form else {
+      action("admin", key)
+      return
+    }
+    var values: [String: String] = [:]
+    for field in items where field.form == form && field.value != nil {
+      values[field.id] = drafts[field.id] ?? field.value
+    }
+    if let data = try? JSONEncoder().encode(values) {
+      action("admin", key + ":" + String(decoding: data, as: UTF8.self))
+    }
+  }
+
+  var body: some View {
+    let sheet = api.adminScreen?.screen.sheet
+    NessieScreen {
+      if let snapshot = api.adminScreen, snapshot.path == api.path {
+        ForEach(snapshot.screen.items) { item in
+          control(item) { send($0, in: snapshot) }
+        }
+      } else {
+        NessieSpinner()
+      }
+    }
+    .nessieSheet(sheet?.title ?? "", isPresented: Binding(
+      get: { sheet != nil },
+      set: { shown in
+        if !shown, let snapshot = api.adminScreen { send(snapshot.screen.sheet?.close, in: snapshot) }
+      })
+    ) {
+      if let snapshot = api.adminScreen, let current = snapshot.screen.sheet {
+        ForEach(current.items) { item in control(item) { send($0, in: snapshot) } }
+      }
+    }
+    .onChange(of: sheet != nil) { _, _ in
+      let keep = Set(api.adminScreen?.screen.items.map(\.id) ?? [])
+      drafts = drafts.filter { keep.contains($0.key) }
+    }
+    .nessieTheme(palette.conversationTheme)
+    .environment(\.nessieStrings, words)
+    .navigationBarTitleDisplayMode(.inline)
+    .accessibilityIdentifier("nessie.native.admin")
+  }
+
+  @ViewBuilder private func control(_ item: AdminSnapshot.Item, send: @escaping (Int?) -> Void) -> some View {
+    let label = item.label ?? ""
+    let options = item.choices ?? []
+    let selection = Binding<String>(
+      get: { item.selected ?? "" },
+      set: { value in
+        if value != item.selected { send(options.first { $0.id == value }?.run) }
+      })
+    switch item.kind {
+    case .row:
+      HStack(spacing: NessieSpace.s4) {
+        NessieListRow(
+          label, subtitle: item.detail, meta: item.meta,
+          leading: item.avatar == true ? .avatar(NessieAvatar(name: label)) : .none,
+          accessory: item.run == nil ? .none : .chevron,
+          destructive: item.danger == true, titleLines: .max, subtitleLines: .max,
+          action: item.run.map { command in { send(command) } })
+        if !options.isEmpty {
+          NessieMoreButton(items: options.map { choice in
+            NessieMenuItem(choice.label, destructive: choice.danger == true) { send(choice.run) }
+          })
+        }
+      }
+    case .field, .area, .toggle:
+      let value = Binding<String>(
+        get: { drafts[item.id] ?? item.value ?? "" },
+        set: { text in if text.utf16.count <= (item.limit ?? .max) { drafts[item.id] = text } })
+      if item.kind == .toggle {
+        NessieSwitchRow(label, detail: item.detail, isOn: Binding(
+          get: { value.wrappedValue == "true" }, set: { value.wrappedValue = String($0) }))
+          .disabled(item.disabled == true)
+      } else {
+        NessieFormField(label, isRequired: item.required == true, help: item.detail, error: item.error) {
+          if item.kind == .area {
+            NessieTextArea(item.placeholder ?? "", text: value, hasError: item.error != nil)
+          } else {
+            NessieTextField(item.placeholder ?? "", text: value, hasError: item.error != nil)
+          }
+        }.disabled(item.disabled == true).nessiePageMargin()
+      }
+    case .code:
+      AdminCopyField(item: item).nessiePageMargin()
+    case .button, .submit:
+      NessieButton(
+        label, variant: item.primary == true ? .primary : .secondary,
+        destructive: item.danger == true, fullWidth: true
+      ) { send(item.run) }
+      .disabled(item.disabled == true)
+      .nessiePageMargin()
+    case .empty:
+      NessieEmptyState(label, message: item.detail)
+    case .notice:
+      NessieNotice(label, tone: item.tone.flatMap(NessieTone.init(rawValue:)) ?? .info).nessiePageMargin()
+    case .loading:
+      NessieSpinner(item.label)
+    case .tabs:
+      NessieTabStrip(selection: selection, tabs: options.map { NessieTab($0.id, $0.label) })
+        .accessibilityLabel(label)
+    case .chips:
+      NessieChipStrip {
+        ForEach(options) { option in
+          NessieChip(option.label, isSelected: option.id == item.selected) { selection.wrappedValue = option.id }
+        }
+      }
+      .accessibilityLabel(label)
+    case .select:
+      NessieFormField(label) {
+        NessieSelect(label, selection: selection, options: options.map { NessieOption($0.id, $0.label) })
+      }.nessiePageMargin()
+    case .pager:
+      NessiePager(
+        page: item.page ?? 1, pageCount: item.pageCount, hasNext: item.next != nil,
+        onPrevious: { send(item.previous) }, onNext: { send(item.next) })
+    }
+  }
+}
+
+extension AdminSnapshot {
+  static func receive(owner: String, wire: String) {
+    guard let snapshot = try? JSONDecoder().decode(AdminSnapshot.self, from: Data(wire.utf8)) else { return }
+    DispatchQueue.main.async {
+      guard let api = ChatSessions.shared.sessions[owner], api.isActive, api.isAdminPage,
+        snapshot.path == api.path, snapshot.revision > (api.adminScreen?.revision ?? 0) else { return }
+      api.adminScreen = snapshot
+    }
+  }
+}
+
+private struct AdminCopyField: View {
+  let item: AdminSnapshot.Item
+  @State private var copied = false
+
+  var body: some View {
+    NessieFormField(item.label ?? "") {
+      NessieCodeBlock(item.value ?? "")
+      NessieButton((copied ? item.copied : item.copy) ?? "", variant: .secondary) {
+        UIPasteboard.general.string = item.value
+        copied = true
+      }
+      .task(id: copied) {
+        guard copied else { return }
+        try? await Task.sleep(for: .seconds(2))
+        if !Task.isCancelled { copied = false }
+      }
+    }
+  }
+}

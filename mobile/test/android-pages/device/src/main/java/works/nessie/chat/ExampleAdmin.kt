@@ -1,0 +1,71 @@
+package works.nessie.chat
+
+import org.json.JSONObject
+
+/** The same command contract as the hosted data source, with no network or account. */
+internal class ExampleAdmin {
+    private var tab = "agents"
+    private var filter = "shared"
+    private var confirming = false
+    private var deleted = false
+    private var downloadFailed = false
+    private var detail = false
+    private var saved: String? = null
+    private var revision = 1
+
+    fun screen(path: String): JSONObject {
+        val tabs = """{"kind":"tabs","id":"home","selected":"$tab","label":"Agents","choices":[
+            {"id":"agents","label":"Agents","run":1},{"id":"sites","label":"Site agents","run":2}]}"""
+        val filters = """{"kind":"chips","id":"scope","label":"Filter","selected":"$filter","choices":[
+            {"id":"mine","label":"Mine","run":3},{"id":"shared","label":"Shared","run":4}]}"""
+        val items = when {
+            tab == "sites" && saved != null -> JSONObject().put("id", "saved").put("kind", "notice")
+                .put("label", saved).put("tone", "success").toString()
+            tab == "sites" -> """{"kind":"field","id":"name","label":"Name","form":"setup","required":true,"value":""},
+                {"kind":"toggle","id":"conversation","label":"Conversations","form":"setup","value":"false"},
+                {"kind":"area","id":"instructions","label":"Instructions","form":"setup","value":""},
+                {"kind":"submit","id":"save","label":"Save setup","primary":true,"form":"setup","run":8}"""
+            detail -> """{"kind":"row","id":"agent","label":"Studio assistant","detail":"Illustrator"},
+                {"kind":"button","id":"return","label":"Back to agents","run":10}"""
+            filter == "mine" -> """$filters,{"id":"private","kind":"row","label":"Editor","detail":"Private"}"""
+            deleted -> """$filters,{"id":"empty","kind":"empty","label":"No shared agents"}"""
+            else -> """$filters,{"kind":"row","id":"description",
+                "label":"Agents that work in shared channels, built and run by your team."},
+                {"id":"proof","kind":"row","label":"Studio assistant","avatar":true,"run":9,
+                "detail":"Illustrator · Active · Jo Smith","choices":[
+                {"id":"delete","label":"Delete Studio assistant","danger":true,"run":5}]}"""
+        }
+        val failure = if (!downloadFailed) "" else """{"kind":"notice","id":"failed","tone":"danger",
+            "label":"The ZIP could not be downloaded. Your agent and its documents have not been deleted."},"""
+        val sheet = if (!confirming) "" else ""","sheet":{"title":"Delete Studio assistant?","close":6,"items":[
+            {"kind":"notice","id":"warning","tone":"warning","label":"Studio assistant will be removed from every channel, its triggers deleted and current runs cancelled. Its document folders and files will be deleted. Past messages and references will identify it as “Retired Agent”."},
+            {"kind":"button","id":"download","label":"Download ZIP","run":11},$failure
+            {"kind":"button","id":"confirm","danger":true,"primary":true,"label":"Delete agent","run":7},
+            {"kind":"button","id":"cancel","label":"Cancel","run":6}]}"""
+        val screen = JSONObject("""{"title":"Agents","items":[$tabs,$items]$sheet}""")
+        return JSONObject().put("path", path).put("revision", revision).put("screen", screen)
+    }
+
+    fun respond(event: String) {
+        if (event.substringBefore(':') != revision.toString()) return
+        val command = event.substringAfter(':')
+        when (command.substringBefore(':')) {
+            "1" -> tab = "agents"
+            "2" -> tab = "sites"
+            "3" -> filter = "mine"
+            "4" -> filter = "shared"
+            "5" -> { confirming = true; downloadFailed = false }
+            "9" -> detail = true
+            "10" -> detail = false
+            "11" -> downloadFailed = true
+            "6" -> confirming = false
+            "8" -> {
+                val values = JSONObject(command.substringAfter(':'))
+                saved = values.getString("name") + " · " + values.getString("conversation") + " · " +
+                    values.getString("instructions")
+            }
+            "7" -> if (confirming) { confirming = false; deleted = true }
+        }
+        revision++
+    }
+}

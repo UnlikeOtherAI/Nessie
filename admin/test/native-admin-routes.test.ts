@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { NATIVE_ADMIN_PAGES, isComposePage, nativeAdminPage } from '@nessie/screen-bar'
+import { AdminPresentation, type AdminScreen } from '../src/components/features/native-admin/screen'
+import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
+import { isAndroidNativePage, isNativeAdminRoute, type NativeShellInfo } from '../src/lib/native-shell'
+import { matchSurface } from '../src/navigation/surfaces'
+
+const ios: NativeShellInfo = { app: 'nessie', platform: 'ios', nativeStack: 1, chatPreview: 2,
+  formFactor: 'phone', nativeAdmin: Object.keys(NATIVE_ADMIN_PAGES), chatApiOrigin: 'https://app.example' }
+const android: NativeShellInfo = { ...ios, platform: 'android', nativeStack: undefined, chatPreview: undefined,
+  androidPages: 2 }
+
+test('Admin is native only on matching installed shells and the declared team routes', () => {
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true, value: { location: { origin: 'https://app.example' } },
+  })
+  try {
+    for (const [id, pattern] of Object.entries(NATIVE_ADMIN_PAGES)) {
+      const path = pattern.replace(/:[^/]+/g, '10101010-1111-4000-8000-010101010101')
+      assert.equal(matchSurface(path)?.surface.root, '/admin')
+      assert.equal(nativeAdminPage(path), id)
+      assert.ok(isComposePage(path))
+      for (const shell of [ios, { ...ios, formFactor: 'ipad' }, android, { ...android, formFactor: 'tablet' }]) {
+        assert.ok(isNativeAdminRoute(path, shell))
+        assert.equal(isAndroidNativePage(path, shell), shell.platform === 'android')
+        const location = { pathname: path, search: '', hash: '' }
+        assert.ok(canPresentNativeChatLocation(path, location, 'PUSH', null, shell))
+        assert.equal(canPresentNativeChatLocation(path,
+          { ...location, state: { interfaceChatPresenter: 'web' } }, 'PUSH', null, shell), false)
+        for (const change of [{ chatApiOrigin: 'https://other.example' }, { nativeAdmin: [] },
+          { nativeAdmin: undefined }, { app: 'family' }]) {
+          assert.equal(isNativeAdminRoute(path, { ...shell, ...change }), false)
+        }
+      }
+      assert.equal(isNativeAdminRoute(path, { ...ios, nativeStack: undefined }), false)
+      assert.equal(isNativeAdminRoute(path, { ...android, androidPages: 1 }), false)
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'window', original)
+    else Reflect.deleteProperty(globalThis, 'window')
+  }
+})
+
+test('Admin keeps the shared menu and only takes queries the page understands', () => {
+  assert.equal(nativeAdminPage('/admin/agents?scope=built-in&cursor=a%2Fb&page=1&limit=25'), 'agents')
+  for (const path of ['/admin', '/settings', '/admin/site-agents/:installationId', '/admin/agents?page=Infinity', '/admin/agents?team=other', '/admin/agents?scope=mine&scope=shared',
+    '/admin/agents?scope=unknown', '/admin/agents#edit', '/admin/advanced/super-users?agentCard=1',
+    '/admin/../agents', '//admin/agents', '/admin/agents/extra/unknown', '/admin/agents?organizationId=other']) {
+    assert.equal(nativeAdminPage(path), undefined, path)
+    assert.equal(isComposePage(path), false, path)
+  }
+})
+
+test('only live commands on the latest uncovered screen run, including after a bridge replay', () => {
+  const source = new AdminPresentation('/admin/agents')
+  const wire: string[] = []
+  const calls: string[] = []
+  const row = (name: string): AdminScreen => ({
+    title: 'Agents', items: [{ kind: 'row', id: name, label: name, run: () => calls.push(name) }],
+  })
+  source.publish(row('One'))
+  const disconnect = source.connect(payload => wire.push(payload))
+  source.publish(row('One'))
+  assert.equal(wire.length, 1)
+  source.perform('1:1')
+  source.publish(row('Two'))
+  source.perform('1:1')
+  for (const bad of ['2:0', '2:2', '1:1:2', '2:1x', 'toString', '2:-1']) source.perform(bad)
+  assert.deepEqual(calls, ['One'])
+  source.perform('2:1')
+  source.publish({ ...row('Two'), sheet: {
+    title: 'Confirm', close: () => calls.push('close'),
+    items: [{ id: 'disabled', label: 'Wait', kind: 'button', disabled: true, run: () => calls.push('disabled') },
+      { id: 'confirm', label: 'OK', kind: 'button', run: () => calls.push('confirm') }],
+  } })
+  const snapshot = JSON.parse(wire.at(-1)!)
+  assert.equal(snapshot.path, '/admin/agents')
+  assert.equal(snapshot.screen.items[0].run, 0)
+  assert.equal(snapshot.screen.sheet.items[0].run, undefined)
+  source.perform('2:1')
+  source.perform('3:' + snapshot.screen.sheet.items[1].run)
+  disconnect()
+  source.perform('3:' + snapshot.screen.sheet.close)
+  assert.deepEqual(calls, ['One', 'Two', 'confirm'])
+  const reconnect = source.connect(payload => wire.push(payload))
+  assert.equal(wire.at(-1), wire.at(-2))
+  source.perform('3:' + snapshot.screen.sheet.close)
+  reconnect()
+  assert.equal(calls.at(-1), 'close')
+})
+
+test('form commands validate the complete current form and reject unrelated fields or stale scopes', () => {
+  const source = new AdminPresentation('/admin/site-agents/new')
+  const saved: unknown[] = []
+  const publications: string[] = []
+  const disconnect = source.connect(wire => publications.push(wire))
+  source.publish({ title: 'Setup', items: [
+    { kind: 'field', form: 'setup', id: 'name', label: 'Name', limit: 12, value: '' },
+    { kind: 'toggle', form: 'setup', id: 'enabled', label: 'Enabled', value: 'false' },
+    { kind: 'field', form: 'other', id: 'tenant', label: 'Tenant', value: '' },
+    { kind: 'submit', form: 'setup', id: 'save', label: 'Save', run: values => saved.push(values) },
+  ] })
+  const key = '1:' + JSON.parse(publications[0]!).screen.items[3].run
+  const input = { name: 'Příliš: žluť', enabled: 'true' }
+  source.perform(key)
+  source.perform(key + ':{')
+  for (const bad of [null, [], 'a', {}, { name: 'A' }, { ...input, tenant: 'x' }, { ...input, teamId: 'x' },
+    { ...input, name: 'a'.repeat(13) }, { ...input, enabled: 'yes' }, { ...input, name: 0 }]) {
+    source.perform(key + ':' + JSON.stringify(bad))
+  }
+  assert.deepEqual(saved, [])
+  source.perform(key + ':' + JSON.stringify(input))
+  disconnect()
+  source.perform(key + ':' + JSON.stringify(input))
+  assert.deepEqual(saved, [input])
+})

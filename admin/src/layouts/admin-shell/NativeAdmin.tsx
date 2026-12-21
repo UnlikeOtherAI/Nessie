@@ -1,0 +1,48 @@
+import { lazy } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { NativeAdminPage } from '@nessie/screen-bar'
+import { useIsSuperAdmin } from '../../facades/auth/hooks'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
+import { useAdminNavViewer } from './admin-menu/useAdminNavViewer'
+import { adminNavItemTranslationKey, getAdminHomeDoorways, SUPER_USERS_PATH } from './admin-nav-items'
+import { AdminContent } from '../../components/features/native-admin/AdminContent'
+import type { AdminItem, AdminPublisher } from '../../components/features/native-admin/screen'
+
+const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
+const SiteAgents = lazy(() => import('../../components/features/native-admin/SiteAgents'))
+const SiteAgentEditor = lazy(() => import('../../components/features/native-admin/SiteAgentEditor'))
+const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
+const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
+const Overview = lazy(() => import('../../components/features/native-admin/Overview'))
+
+function SuperUsers({ publish }: AdminPublisher) {
+  const { t } = useTranslation('shell')
+  const viewer = useAdminNavViewer()
+  const open = useOpenRoute()
+  const links = getAdminHomeDoorways(SUPER_USERS_PATH, viewer)
+  const items: AdminItem[] = (links?.destinations ?? []).map(item => ({
+    id: item.path, kind: 'row', label: t(adminNavItemTranslationKey(item.path) ?? item.label),
+    detail: item.linkDescriptionKey ? t(item.linkDescriptionKey)
+      : item.scopeHint ? t(`adminNav.adminNavigation.scopes.${item.scopeHint}`) : undefined,
+    run: () => void open(item.path),
+  }))
+  return <AdminContent title={t('adminNav.adminNavigation.items.superUsers')} items={items} publish={publish} />
+}
+
+const pages = {
+  agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
+  overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
+}
+const restricted = new Set<NativeAdminPage>(['superUsers'])
+
+export default function NativeAdmin({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
+  const superAdmin = useIsSuperAdmin()
+  const { t } = useTranslation('common')
+  const { t: shell } = useTranslation('shell')
+  if (restricted.has(page) && !superAdmin) {
+    return <AdminContent title={shell('adminNav.adminNavigation.items.superUsers')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: t('superAdminAccessRequired') }]} />
+  }
+  const Page = pages[page]
+  return <Page publish={publish} />
+}

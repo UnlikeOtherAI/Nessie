@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Platform } from 'react-native'
-import { NATIVE_DEV_SECTIONS } from '@nessie/screen-bar'
+import { NATIVE_ADMIN_PAGES, NATIVE_DEV_SECTIONS } from '@nessie/screen-bar'
 import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { nativeChatApiOrigin } from '../lib/native-chat-origin'
@@ -67,6 +67,7 @@ export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']
     nativeClients: nativeClientsSections, nativeDev: nativeDevSections, chatApiOrigin,
   }),
   ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS] } : {}),
+  ...(chatModule?.adminScreen ? { nativeAdmin: Object.keys(NATIVE_ADMIN_PAGES) } : {}),
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (hasNativeStack) chatModule?.stackMessage?.(JSON.stringify(message))

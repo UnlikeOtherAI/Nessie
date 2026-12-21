@@ -1,0 +1,160 @@
+package works.nessie.chat
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.key
+import org.json.JSONObject
+import works.nessie.ui.*
+
+/** The route owns the translated screen data and the set of currently available actions. */
+@Composable
+internal fun NativeAdminPage(session: PageSession) {
+    val drafts = remember(session.route.owner) { mutableStateMapOf<String, String>() }
+    val snapshot = session.route.adminScreen
+    val screen = snapshot?.obj("screen")
+    val title = screen?.text("title") ?: session.copy("Loading…")
+    NessieScreen(topBar = {
+        NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
+    }) {
+        if (snapshot == null || screen == null) {
+            NessieSpinner()
+        } else {
+            val revision = snapshot.optInt("revision")
+            val sheet = screen.optJSONObject("sheet")
+            val active = (sheet ?: screen).rows("items")
+            LaunchedEffect(sheet != null) {
+                drafts.keys.retainAll(screen.rows("items").map { it.id }.toSet())
+            }
+            fun send(command: Int) {
+                if (command <= 0) return
+                val form = active.find { it.text("kind") == "submit" && it.optInt("run") == command }?.text("form")
+                val payload = if (form == null) "" else {
+                    val values = JSONObject()
+                    active.filter { it.text("form") == form && it.has("value") }.forEach {
+                        values.put(it.id, drafts[it.id] ?: it.text("value"))
+                    }
+                    ":$values"
+                }
+                session.emit("admin", "$revision:$command$payload")
+            }
+            screen.rows("items").forEach { item ->
+                key(item.id) { AdminControl(item, drafts, ::send) }
+            }
+            if (sheet != null) {
+                NessieSheet(sheet.text("title"), true, { send(sheet.optInt("close")) }) {
+                    sheet.rows("items").forEach { item -> key(item.id) { AdminControl(item, drafts, ::send) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, send: (Int) -> Unit) {
+    val label = item.text("label")
+    val detail = item.text("detail").ifEmpty { null }
+    val choices = item.rows("choices")
+    val selected = item.text("selected")
+    val run = item.optInt("run")
+    val danger = item.optBoolean("danger")
+    fun select(id: String) {
+        if (selected != id) choices.find { it.id == id }?.let { send(it.optInt("run")) }
+    }
+    when (item.text("kind")) {
+        "row" -> Row(verticalAlignment = Alignment.CenterVertically) {
+            NessieListRow(
+                label, Modifier.weight(1f), subtitle = detail, meta = item.text("meta").ifEmpty { null },
+                leading = if (item.optBoolean("avatar")) NessieRowLeading.Avatar(label) else null,
+                destructive = danger, accessory = if (run > 0) NessieRowAccessory.Chevron else null,
+                titleLines = Int.MAX_VALUE, subtitleLines = Int.MAX_VALUE,
+                onClick = if (run > 0) ({ send(run) }) else null,
+            )
+            if (choices.isNotEmpty()) NessieMoreButton(listOf(choices.map { option ->
+                NessieMenuItem(option.text("label"), destructive = option.optBoolean("danger")) {
+                    send(option.optInt("run"))
+                }
+            }))
+        }
+        "toggle" -> NessieSwitchRow(
+            label, (drafts[item.id] ?: item.text("value")).toBoolean(), { drafts[item.id] = it.toString() },
+            detail = detail, isBusy = item.optBoolean("disabled"),
+        )
+        "field", "area" -> NessiePageMargin {
+            val error = item.text("error").ifEmpty { null }
+            val value = drafts[item.id] ?: item.text("value")
+            fun edit(next: String) {
+                if (!item.optBoolean("disabled") && next.length <= item.optInt("limit", Int.MAX_VALUE)) {
+                    drafts[item.id] = next
+                }
+            }
+            NessieFormField(label, isRequired = item.optBoolean("required"), help = detail, error = error) {
+                if (item.text("kind") == "area") {
+                    NessieTextArea(value, ::edit, item.text("placeholder"), hasError = error != null)
+                } else {
+                    NessieTextField(value, ::edit, item.text("placeholder"), hasError = error != null)
+                }
+            }
+        }
+        "code" -> NessiePageMargin {
+            val context = LocalContext.current
+            val value = item.text("value")
+            val copied = remember(value) { mutableStateOf(false) }
+            LaunchedEffect(copied.value) {
+                if (copied.value) {
+                    delay(2000)
+                    copied.value = false
+                }
+            }
+            NessieFormField(label) {
+                NessieCodeBlock(value)
+                NessieButton(item.text(if (copied.value) "copied" else "copy"), {
+                    context.getSystemService(ClipboardManager::class.java)?.let {
+                        it.setPrimaryClip(ClipData.newPlainText(label, value))
+                        copied.value = true
+                    }
+                }, variant = NessieButtonVariant.Secondary)
+            }
+        }
+        "button", "submit" -> NessiePageMargin {
+            NessieButton(
+                label, { send(run) }, destructive = danger, fullWidth = true, enabled = !item.optBoolean("disabled"),
+                variant = if (item.optBoolean("primary")) NessieButtonVariant.Primary else NessieButtonVariant.Secondary,
+            )
+        }
+        "empty" -> NessieEmptyState(label, message = detail)
+        "notice" -> NessiePageMargin {
+            NessieNotice(label, tone = when (item.text("tone")) {
+                "warning" -> NessieTone.Warning
+                "danger" -> NessieTone.Danger
+                "success" -> NessieTone.Success
+                else -> NessieTone.Info
+            })
+        }
+        "loading" -> NessieSpinner(label = label.ifEmpty { null })
+        "tabs" -> NessieTabStrip(selected, ::select, choices.map { NessieTab(it.id, it.text("label")) })
+        "chips" -> NessieChipStrip {
+            choices.forEach { option ->
+                NessieChip(option.text("label"), isSelected = selected == option.id, onClick = { select(option.id) })
+            }
+        }
+        "select" -> NessiePageMargin {
+            NessieFormField(label) {
+                NessieSelect(label, selected, ::select, choices.map { NessieOption(it.id, it.text("label")) })
+            }
+        }
+        "pager" -> NessiePager(
+            item.optInt("page"), item.has("next"), { send(item.optInt("previous")) },
+            { send(item.optInt("next")) }, pageCount = item.optInt("pageCount"),
+        )
+    }
+}

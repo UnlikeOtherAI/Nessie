@@ -1,0 +1,134 @@
+# Native Admin
+
+The Admin menu at `/admin` uses the shared native menu column. On wider layouts it opens the default destination.
+The route inventory below follows the web router, including the older personal addresses. The Clients entries
+in the Admin menu keep their existing native Clients routes. Check those entries from Admin as well.
+
+## Delivery and verification
+
+* **Native** means SwiftUI and Compose presenters are wired. It does not certify device parity.
+* **Hosted** keeps the current route accessible while its native implementation is pending.
+* **Redirect** must keep resolving through the existing navigation framework. Verify the final destination.
+* The installed app and the hosted shell must both recognise a route. The shell resolves the exact address,
+  access, queries, translated copy and available operations. Native controls collect drafts and render the
+  result. The current team generation, page owner and revision must match before a command can run.
+* The hosted client still supplies the controller. These screens require the signed-in document and a matching
+  app binary. A missing presenter, unsupported query or older app keeps the existing screen.
+* On both platforms exercise the menu and deep links, Back, team switching, rotation, loading, denied access,
+  errors and retries. Check each action from its entry point, including sheets, native downloads and cancellation.
+  A local fixture covers rendering, not live permissions or persistence. Keep the PR in draft until verified.
+
+## Action checklist
+
+| Area | Actions and states to verify |
+| --- | --- |
+| Agents | Mine, Shared and Built-in, pagination, status, owner, repair, open, create, designer, download ZIP, cancel and delete. |
+| Site agents | List, create and retry with one installation ID, edit conversation settings and instructions, copy snippet, open linked agent, authorise or disable host identity, cancel and delete. |
+| Agent details and store | Setup, access, models, tools, permissions, instructions, tasks, mailbox, history, browse, hire, publish and review. |
+| Apps and computers | Browse, install, connect, configure and revoke. Check pairing, access, availability, active and past sessions. |
+| Automations | Schedules, triggers, batch jobs, workflow editor entry points and return paths. Check specialist canvas behaviour separately. |
+| Overview and organisation | Open each actionable warning. Check team access, pagination and member counts, roster, invitations, supervision, team overrides, custom domain, DNS proof, testing and removal. |
+| Phones, mail and connections | Provisioning, applications, assignments, account consent, provider returns, errors and removal. |
+| Models, usage, finance and billing | Access, overrides, model settings, usage filters, billing hold, credits, cycle and invoice details, document export. |
+| Security and advanced | Audit, paired programs, keys, tools, reviews and archive, browser settings, platform access, models, pricing, telemetry, skills, health, feedback, templates, announcements, safeguarding, push and debug. Check each elevated permission before loading data. |
+| Personal | Profile, preferences, status, notifications, Google and other accounts, computers, usage, security and old links. |
+
+## Route inventory
+
+| Route | Web owner | Presentation |
+| --- | --- | --- |
+| `/admin/agents` | `AgentsPage` | Native |
+| `/admin/site-agents` | `SiteAgentsPage` | Native |
+| `/admin/site-agents/new` | `NewSiteAgentPage` | Native |
+| `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | Native |
+| `/admin/agents/new` | `NewAgentPage` | Hosted |
+| `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | Hosted |
+| `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | Hosted |
+| `/admin/agents/:agentId/publish` | `AgentPublishPage` | Hosted |
+| `/admin/agents/:agentId` | `AgentDetailPage` | Hosted |
+| `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Hosted |
+| `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | Hosted |
+| `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | Hosted |
+| `/admin/agent-store` | `AgentStorePage` | Hosted |
+| `/admin/agent-store/:slug` | `AgentListingPage` | Hosted |
+| `/admin/apps` | `AppsPage` | Hosted |
+| `/admin/apps/:slug` | `AppDetailPage` | Hosted |
+| `/admin/apps/integrations/:slug` | `IntegrationPage` | Hosted |
+| `/admin/computers` | `ComputersPage` | Hosted |
+| `/admin/computers/sessions` | `ExecutorSessionsPage` | Hosted |
+| `/admin/computers/:executorId` | `ComputerDetailPage` | Hosted |
+| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Hosted |
+| `/admin/automations` | `AutomationsPage` | Hosted |
+| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Hosted |
+| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | Hosted |
+| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | Hosted |
+| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | Hosted |
+| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | Hosted |
+| `/admin/overview` | `OverviewPage` | Native |
+| `/admin/people` | `PeoplePage` | Hosted |
+| `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | Hosted |
+| `/admin/teams` | `TeamsPage` | Native |
+| `/admin/teams/:teamId` | `TeamPage` | Hosted |
+| `/admin/phone-numbers` | `SmsNumbersPage` | Hosted |
+| `/admin/phone-numbers/new` | `SmsAddNumberPage` | Hosted |
+| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | Hosted |
+| `/admin/phone-numbers/:numberId` | `SmsNumberPage` | Hosted |
+| `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | Hosted |
+| `/admin/email-addresses` | `EmailAddressesPage` | Hosted |
+| `/admin/email-addresses/new` | `AddEmailAddressPage` | Hosted |
+| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Hosted |
+| `/admin/enterprise` | `EnterprisePage` | Native |
+| `/admin/organisation` | `OrganizationPage` | Hosted |
+| `/admin/models` | `ModelsPage` | Hosted |
+| `/admin/connections` | `CompanyConnectionsPage` | Hosted |
+| `/admin/connections/:accountId` | `CompanyAccountPage` | Hosted |
+| `/admin/keys` | `KeysPage` | Redirect to Security → Access keys |
+| `/admin/usage` | `UsagePage` | Hosted |
+| `/admin/finance` | `FinanceSettingsPage` | Hosted |
+| `/admin/billing` | `BillingPage` | Hosted |
+| `/admin/billing/cycles` | `BillingCyclesPage` | Hosted |
+| `/admin/billing/invoices` | `BillingInvoicesPage` | Hosted |
+| `/admin/security` | `AdminSecurityPage` | Hosted |
+| `/admin/security/audit/:entryId` | `AuditEntryPage` | Hosted |
+| `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | Hosted |
+| `/admin/advanced/tools` | `ToolsPage` | Hosted |
+| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | Hosted |
+| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | Hosted |
+| `/admin/advanced/super-users` | `SuperUsersPage` | Native |
+| `/admin/advanced/access-rules` | `PolicyPage` | Hosted |
+| `/admin/advanced/announcements` | `AnnouncementsPage` | Hosted |
+| `/admin/advanced/pricing` | `ModelPricingPage` | Hosted |
+| `/admin/advanced/models` | `SuperModelsPage` | Hosted |
+| `/admin/advanced/model-profiles` | `ModelProfilesPage` | Hosted |
+| `/admin/advanced/telemetry` | `TelemetryPage` | Hosted |
+| `/admin/advanced/skills` | `PlatformSkillsPage` | Hosted |
+| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | Hosted |
+| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | Hosted |
+| `/admin/advanced/health` | `OpsHealthPage` | Hosted |
+| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | Hosted |
+| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | Hosted |
+| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | Hosted |
+| `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | Hosted |
+| `/admin/advanced/safeguarding` | `SafeguardingPage` | Hosted |
+| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | Hosted |
+| `/admin/advanced/agent-templates` | `AgentTemplatesPage` | Hosted |
+| `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | Hosted |
+| `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | Hosted |
+| `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | Hosted |
+| `/admin/advanced/push` | `PushCredentialsPage` | Hosted |
+| `/admin/advanced/debug` | `SessionDebugPage` | Hosted |
+| `/admin/personal/profile` | `SettingsProfilePage` | Hosted |
+| `/admin/personal/notifications` | `NotificationsPage` | Hosted |
+| `/admin/personal/appearance` | `AppearancePage` | Hosted |
+| `/admin/personal/status` | `StatusesPage` | Hosted |
+| `/admin/personal/status/:statusId` | `StatusDetailPage` | Hosted |
+| `/admin/personal/google` | `GooglePage` | Hosted |
+| `/admin/personal/google/:accountId` | `GoogleAccountPage` | Hosted |
+| `/admin/personal/hubspot` | `RedirectRoute` | Redirect to Apps |
+| `/admin/personal/accounts` | `ConnectionsPage` | Hosted |
+| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | Hosted |
+| `/admin/personal/computers` | `YourComputersPage` | Hosted |
+| `/admin/personal/keys` | `SecretsPage` | Redirect to Security → Access keys |
+| `/admin/personal/usage` | `PersonalUsagePage` | Hosted |
+| `/admin/personal/security` | `PersonalSecurityRedirect` | Redirect to Security with incoming state |
+| `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | Hosted |

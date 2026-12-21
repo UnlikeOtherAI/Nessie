@@ -1,3 +1,5 @@
+import { nativeAdminPage } from '@nessie/screen-bar'
+
 /** The installed build chooses the credential audience. The loaded page can only confirm it. */
 export function nativeChatApiOrigin(adminUrl: string, configured?: string): string | undefined {
   try {
@@ -23,6 +25,8 @@ export function nativeChatGrant(
     if (typeof value !== 'string' || !value) return undefined
     grant[key] = value
   }
+  const page = nativeAdminPage(grant.path ?? '')
+  if (page) grant.adminPage = page
   for (const key of ['teams', 'messageLinkEntry', 'sections', 'highlightMessageId']) {
     if (typeof payload[key] === 'string') grant[key] = payload[key]
   }

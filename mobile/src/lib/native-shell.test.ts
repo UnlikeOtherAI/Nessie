@@ -384,3 +384,21 @@ test('iOS enables native Channels and the unified stack by default across dev, d
     false,
   )
 })
+
+test('only installed Admin pages on an admitted shell reach the hosted route coordinator', () => {
+  const base: NativeShellInfo = {
+    appIcon: null, bottomInset: 34, clientId: 'client-id', formFactor: 'phone', pendingPushPath: null,
+    platform: 'ios', voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback', app: 'nessie', nativeAdmin: ['agents', 'unknown', 'agents'],
+    nativeStack: true, chatPreview: true, chatApiOrigin: 'https://api.example',
+  }
+  const read = (override: Partial<NativeShellInfo>) => (runShellScript(nativeShellInfoScript({
+    ...base, ...override,
+  })).window.__nessieNativeShell as Record<string, unknown>).nativeAdmin
+  assert.deepEqual(read({}), ['agents'])
+  assert.deepEqual(read({ platform: 'android', androidPages: 2, formFactor: 'tablet' }), ['agents'])
+  assert.equal(read({ platform: 'android', androidPages: true }), undefined)
+  assert.equal(read({ app: 'family' }), undefined)
+  assert.equal(read({ nativeStack: false }), undefined)
+  assert.equal(read({ chatApiOrigin: undefined }), undefined)
+})

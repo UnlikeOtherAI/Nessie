@@ -1,0 +1,41 @@
+import { NATIVE_UUID_RE } from './chat-location'
+
+/** Only addresses with an installed native presenter and a matching data source.
+ * The Admin menu itself uses MenuColumn. Client tools use the Clients registry.
+ * Older binaries never claim a page added in a later version of this list. */
+export const NATIVE_ADMIN_PAGES = {
+  agents: '/admin/agents',
+  siteAgents: '/admin/site-agents',
+  newSiteAgent: '/admin/site-agents/new',
+  siteAgent: '/admin/site-agents/:installationId',
+  overview: '/admin/overview',
+  teams: '/admin/teams',
+  enterprise: '/admin/enterprise',
+  superUsers: '/admin/advanced/super-users',
+} as const
+
+export type NativeAdminPage = keyof typeof NATIVE_ADMIN_PAGES
+
+export function nativeAdminPage(address: string): NativeAdminPage | undefined {
+  if (!address.startsWith('/admin/') || /[#\\\u0000-\u001f]/.test(address)) return
+  const [path, query] = address.split(/\?(.*)/s, 2)
+  if (!path) return
+  const page = (Object.keys(NATIVE_ADMIN_PAGES) as NativeAdminPage[]).find(id => {
+    const template = NATIVE_ADMIN_PAGES[id]
+    if (template === path) return !template.includes(':')
+    if (!template.includes(':')) return false
+    const parts = path.split('/')
+    const pattern = template.split('/')
+    return pattern.length === parts.length && pattern.every((part, index) =>
+      part.startsWith(':') ? NATIVE_UUID_RE.test(parts[index] ?? '') : parts[index] === part)
+  })
+  if (!page || !query) return page
+  const params = new URLSearchParams(query)
+  for (const [key, value] of params) {
+    if (page !== 'agents' || !value || params.getAll(key).length !== 1
+      || !['scope', 'limit', 'cursor', 'page', 'direction', 'trail'].includes(key)) return
+    if ((key === 'page' || key === 'limit') && !/^\d{1,9}$/.test(value)) return
+    if (key === 'scope' && !['mine', 'shared', 'built-in'].includes(value)) return
+  }
+  return page
+}

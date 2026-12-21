@@ -1,24 +1,10 @@
 import { Skeleton } from '../../components/primitives/Skeleton'
 import { OverviewList } from '../../components/features/overview/OverviewList'
-import {
-  creditsRow,
-  overviewRow,
-  uncheckedCopy,
-  type OverviewRow,
-} from '../../components/features/overview/overview-rows'
-import { useOverviewCopy } from '../../components/features/overview/useOverviewCopy'
+import { useOverview } from '../../components/features/overview/useOverview'
 import { Notice } from '../../components/primitives/Notice'
 import { EmptyState } from '../../components/shared/EmptyState'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
-import { useAdminOverview } from '../../facades/admin-overview/hooks'
-import { useIsOrganizationAdmin } from '../../facades/auth/hooks'
-import { useUoaBillingCapability } from '../../facades/billing/hooks'
-import { useUoaOrganisationBilling } from '../../facades/billing/organisation'
-import { useOrganizationAdministration } from '../../facades/organization/hooks'
-import { useTeams } from '../../facades/projects/hooks'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useTranslation } from 'react-i18next'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 
 /**
@@ -31,34 +17,10 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
  * on Agents.
  */
 export const OverviewPage = () => {
-  const { text, t } = useOverviewCopy()
-  const { t: billingText } = useTranslation('billing')
   const open = useOpenRoute()
-  const { me } = useAuthSession()
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const administration = useOrganizationAdministration()
-  const isAdmin = isOrganizationAdmin || (me?.user.roleIds.includes('admin') ?? false)
-  const allowed = isAdmin || administration === 'allowed'
-  const overview = useAdminOverview(allowed)
-  const teams = useTeams()
-  const billing = useUoaBillingCapability()
-  const credits = useUoaOrganisationBilling()
-
-  const teamName = (teamId: string) => teams.data?.find((team) => team.id === teamId)?.name
-    ?? t('overview.teamPlaceholder')
-  const credit = billing.isSuccess && billing.data.canManageBilling && credits.isSuccess
-    ? creditsRow(credits.data?.sections.attention) : null
-  const rows: OverviewRow[] = [
-    ...(overview.data?.items ?? []).map((item) => overviewRow(item, teamName)),
-    ...(credit ? [credit] : []),
-  ]
-  const unchecked = uncheckedCopy(overview.data?.unavailable ?? [])
-  const attention = credits.data?.sections.attention
-  const canReadBilling = billing.isSuccess && billing.data.canManageBilling
-  const billingPending = me?.auth.providerType === 'uoa'
-    && (billing.isPending || (canReadBilling && credits.isPending))
-  const billingUnchecked = me?.auth.providerType === 'uoa' && (billing.isError
-    || (canReadBilling && !credits.isPending && (credits.isError || attention?.state !== 'confirmed')))
+  const {
+    text, t, billingText, allowed, administration, overview, unchecked, billingUnchecked, attention, billingPending, rows,
+  } = useOverview()
 
   return (
     <SettingsPanel
