@@ -24,6 +24,10 @@ on the same team, viewport and browser engine.
 
 - Open Apps and scroll to the last card. Only visible cards should request
   their authenticated icons. Scrolling back must keep loaded icons.
+- Leave the bell closed across a refresh interval. Only the summary should
+  poll. Focus the button and open the menu. Check that it shares one list
+  request, still updates on read and shows Retry on refusal. The invitation
+  fixture covers the closed badge, focus, opening and live invalidation.
 - Press a sidebar row, revisit it and use Back. A downloaded route should
   render on its first pass. Verify both static and parameterised siblings.
 - Check Threads in the Channels menu, switch to Admin, then return. The

@@ -16,7 +16,7 @@ import { alertsBadgeCount, billingReminderCovers } from '../../facades/billing/a
 import {
   navigateToAlert,
   useAlertEvents,
-  useAlerts,
+  useBellAlerts,
   useAttentionSummary,
   useMarkAlertsRead,
   type UserAlertRecord,
@@ -54,7 +54,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const navigate = useOpenRoute()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const rows = useAlerts({ limit: DROPDOWN_ALERT_COUNT })
+  const { rows, warm } = useBellAlerts(DROPDOWN_ALERT_COUNT, open)
   const summary = useAttentionSummary()
   const markRead = useMarkAlertsRead()
   const acceptInvitation = useAcceptTeamInvitation()
@@ -100,6 +100,8 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
           .join(' ')}
         data-focus-muted={focusModeEnabled ? 'true' : undefined}
         onClick={() => setOpen((value) => !value)}
+        onFocus={warm}
+        onPointerEnter={warm}
         ref={triggerRef}
         title={t('alerts.title')}
         type="button"
