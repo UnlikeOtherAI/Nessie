@@ -8,7 +8,7 @@ import { resolvePersonalInferenceHostPrincipal,
 import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentModelOption } from '@nessie/schemas'
 import { LOCAL_INFERENCE_ENABLED_SETTING_KEY, resolveScopedSetting } from '@nessie/runtime'
 import { localInferenceHostTeamScope } from './local-inference-team-scope.js'
-import { enteredModelContexts, modelContext } from './local-inference-model-context.js'
+import { modelContext } from './local-inference-model-context.js'
 
 /**
  * The model picker only sees observations from the caller's own live host.
@@ -41,22 +41,26 @@ export const listLocalInferenceModelOptions = async (
     orderBy: { createdAt: 'asc' },
     take: 100,
     select: { id: true, inventory: true, transport: true, role: true, personalProfileId: true, personalTeamId: true,
+      modelContexts: { select: { modelName: true, contextTokens: true } },
       cliEngine: true, cliProfileId: true, executorId: true, cliWithdrawnAt: true },
   })
-  // A Claude Code or Codex choice is named for the computer it runs on.
-  const computers = hosts.some((host) => host.role === 'local_cli') ? await localInferenceHostComputers(prisma, {
-    hostIds: hosts.filter((host) => host.role === 'local_cli').map((host) => host.id),
-    organizationId: input.organizationId }) : new Map<string, { label: string }>()
-
-  const agent = input.agentId ? await prisma.agent.findFirst({ where: {
-    id: input.agentId, deletedAt: null,
-    OR: [{ organizationId: input.organizationId, ownerUserId: input.userId, visibility: 'private',
-      teamId: input.teamId ?? '' }, { systemManaged: true, AND: [
-        { OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
-        { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
-  }, select: { id: true } }) : null
-  const teamApproval = input.teamId && hosts.some(host => host.cliEngine === 'codex' && host.cliProfileId)
-    ? await readTeamCodexApproval(prisma, { organizationId: input.organizationId, teamId: input.teamId }) : null
+  if (!hosts.length) return []
+  const cliIds = hosts.filter((host) => host.role === 'local_cli').map((host) => host.id)
+  const needsAgent = input.config && input.teamId && hosts.some(host =>
+    host.role === 'chatgpt' && host.personalTeamId === input.teamId)
+  const [computers, agent, teamApproval] = await Promise.all([
+    cliIds.length ? localInferenceHostComputers(prisma, { hostIds: cliIds, organizationId: input.organizationId })
+      : new Map<string, { label: string }>(),
+    needsAgent && input.agentId ? prisma.agent.findFirst({ where: {
+      id: input.agentId, deletedAt: null,
+      OR: [{ organizationId: input.organizationId, ownerUserId: input.userId, visibility: 'private',
+        teamId: input.teamId }, { systemManaged: true, AND: [
+          { OR: [{ organizationId: input.organizationId }, { organizationId: null }] },
+          { OR: [{ agentKind: 'personal_assistant' }, { agentKind: 'shared', systemSlug: 'agent-designer' }] }] }],
+    }, select: { id: true } }) : null,
+    input.teamId && hosts.some(host => host.cliEngine === 'codex' && host.cliProfileId)
+      ? readTeamCodexApproval(prisma, { organizationId: input.organizationId, teamId: input.teamId }) : null,
+  ])
   const options = await Promise.all(hosts.map(async (host): Promise<AgentModelOption[]> => {
     if (host.role === 'chatgpt') {
       if (!input.config || !input.teamId || (!agent && !input.privateCreate)
@@ -104,7 +108,7 @@ export const listLocalInferenceModelOptions = async (
             contextWindowTokens: modelContext(model, new Map()) ?? undefined,
           }] : [])
     }
-    const entered = await enteredModelContexts(prisma, host.id)
+    const entered = new Map(host.modelContexts.map(row => [row.modelName, row.contextTokens]))
     return inventory.data.flatMap((model) => {
       if (!isExecutorLocalWeightsSource(model) || model.cliEngine || model.remoteHost !== null
         || model.remoteModel !== null || !model.capabilities.includes('text')) return []

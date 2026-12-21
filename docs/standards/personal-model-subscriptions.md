@@ -12,6 +12,13 @@ device-code sign-in**, and a **DeepSeek API key charged to that person's own
 topped-up or granted API balance** — and the agents **they own** run on it
 instead of the organization's Ledger credits. Rules that must not drift:
 
+- **One catalogue per picker request.** An existing agent's picker reads
+  the viewer's plans once alongside local options for the effective user.
+  It reuses the agent's admitted team and built-in status. Only visible plan
+  options and the exact current assignment need supplier names. Name lookups
+  are shared only within that request, for that supplier and team. Account
+  discovery runs four accounts at a time in list order and retains each
+  account's live owner, credential and restriction checks.
 - **A link is Nessie's own grant.** Never read, import, or accept a vendor
   CLI's stored credentials (`~/.codex/auth.json`, `~/.grok/auth.json`, keychain
   items): providers rotate refresh tokens and invalidate the previous one, so
