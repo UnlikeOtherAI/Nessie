@@ -339,7 +339,7 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
           {
             ...state.project,
             securityProject: state.securityProject,
-            securityProjectReviews: state.reviews,
+            securityProjectReviews: [...state.reviews],
             members: state.members.map((m) => ({ ...m, user: users.get(m.userId) })),
           },
         ]
@@ -351,8 +351,8 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
         return {
           ...state.project,
           securityProject: state.securityProject,
-          securityProjectReviews: state.reviews,
-          securityFindingTickets: state.tickets,
+          securityProjectReviews: [...state.reviews],
+          securityFindingTickets: [...state.tickets],
           members: state.members.map((m) => ({ ...m, user: users.get(m.userId) })),
         }
       },
