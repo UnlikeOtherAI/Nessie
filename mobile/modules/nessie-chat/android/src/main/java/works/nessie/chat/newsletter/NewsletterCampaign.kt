@@ -47,11 +47,13 @@ internal fun NewsletterCampaign(
         NewsletterSetup(session, path, route, data, detail.value, actions) { confirm = it }
     } else {
         if (data.text("subject").isNotBlank()) PageNote(data.text("subject"))
-        var recipients by remember(path) { mutableStateOf(session.clientsParam("tab") == "recipients") }
-        PageButton(label(if (recipients) "report.tabs.overview" else "report.tabs.recipients")) {
-            recipients = !recipients
+        val tab = if (session.clientsParam("tab") == "recipients") "recipients" else "overview"
+        NessiePageMargin {
+            NessieSegmentedControl(label("home.title"), tab, { next ->
+                if (next != tab) session.open(clientsQuery(route, session.clientsQueryValues() + ("tab" to next)))
+            }, listOf("overview", "recipients").map { NessieOption(it, label("report.tabs.$it")) })
         }
-        if (recipients) NewsletterPeople(session, path, false, actions)
+        if (tab == "recipients") NewsletterPeople(session, path, false, actions)
         else NewsletterCampaignMetrics(session, data, detail.value, actions)
         if (status in listOf("paused", "sending")) detail.value?.let { authorization ->
             val paused = data.obj("paused")
