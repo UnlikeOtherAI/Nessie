@@ -38,7 +38,7 @@ export function nativeDevQueryAllowed(section: NativeDevSection, search: string)
   const view = query.get('view')
   const source = query.get('source')
   if (query.getAll('view').length > 1 || query.getAll('source').length > 1) return false
-  if (section === 'fleets') return query.size === 0 || (query.size === 1 && Boolean(query.get('fleet')))
+  if (section === 'fleets') return query.size === 0
   if ([...query.keys()].some(name => name !== 'view' && name !== 'source')) return false
   if (section === 'session') return !query.has('view') && (source === null
     || ['codex', 'claude', 'terminal', 'local-t3'].includes(source))

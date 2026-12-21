@@ -44,7 +44,7 @@ struct DevPage: View {
     case .build: DevBuilds(api: api, id: route.value(2), navigate: navigate)
     case .ci: DevCI(api: api, navigate: navigate)
     case .models: DevModels(api: api)
-    case .fleets: DevFleets(api: api, open: { action("present-web", $0) })
+    case .fleets: DevFleets(api: api, open: navigate)
     case .session:
       if route.query["source"] == "local-t3" {
         DevT3SessionDetailPage(api: api, executorID: route.value(1), threadID: route.value(2), navigate: navigate)

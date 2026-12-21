@@ -118,7 +118,7 @@ internal fun DevFleets(session: PageSession) {
             if (data.rows("data").isEmpty()) NessieNotice(session.dev("builderella.connect"))
             data.rows("data").forEach { fleet ->
                 NessieListRow(fleet.text("label"), subtitle = fleet.text("fleetId"), accessory = NessieRowAccessory.Chevron,
-                    onClick = { session.emit("present-web", cardQuery("/dev/builderella", "fleet" to fleet.text("fleetId"))) })
+                    onClick = { session.open(cardQuery("/dev/builderella", "fleet" to fleet.text("fleetId"))) })
             }
         }
     }

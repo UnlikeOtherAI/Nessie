@@ -19,12 +19,12 @@ for address in [
   "/dev/machines?view=builds", "/dev/builds/job_00000000000000000000000000000001",
   "/dev/failing-ci", "/dev/" + task + "/" + task, "/dev/machines?view=monitor",
   "/dev/computers/" + task, "/dev/computers/" + task + "?view=monitor", "/dev/computers/" + task + "?view=sessions",
-  "/dev/work?source=codex", "/dev/model-preferences", "/dev/builderella?fleet=test", "/dev/t3/" + task + "/thread",
+  "/dev/work?source=codex", "/dev/model-preferences", "/dev/builderella", "/dev/t3/" + task + "/thread",
 ] {
   precondition(DevRoute(path: address) != nil, address)
 }
 for address in [
-  "/dev/deeptest", "/dev/machines?view=unknown", "/dev/work?source=unknown", "/dev/work?view=open&view=done",
+  "/dev/builderella?fleet=test", "/dev/deeptest", "/dev/machines?view=unknown", "/dev/work?source=unknown", "/dev/work?view=open&view=done",
   "/dev/work?view=open&x=1", "/dev/work/" + task + "?x=1", "/dev//work", "/dev/work#top", "/comms/inbox",
 ] {
   precondition(DevRoute(path: address) == nil, address)
@@ -106,3 +106,17 @@ let disabled = value(#"[{"executorId":"m","enabled":false,"available":true,"snap
 precondition(DevSync.refresh(feed, disabled, path: feedPath) == disabled)
 let other = value(#"[{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"1","snapshot":{"environmentId":"different","rows":[]}}]"#)
 precondition(DevSync.refresh(feed, other, path: feedPath) == other)
+
+let anchor = value("""
+  {"sourceThreadId":"a","sourceItemId":"m2","item":{"ordinal":2,"deferredWork":{"cursor":"more","lastOrdinal":4}}}
+  """)
+let expandedPage = value("""
+  {"items":[{"sourceThreadId":"a","sourceItemId":"m4","item":{"ordinal":4}},
+            {"sourceThreadId":"other","sourceItemId":"m3","item":{"ordinal":3}},
+            {"sourceThreadId":"a","sourceItemId":"m5","item":{"ordinal":5}}],"nextCursor":null}
+  """)
+let withWork = DevExpanded.apply(expandedPage, row: anchor, cursor: "more",
+                                 to: latest.devReplacing(["items": .array([anchor])]))
+let resumedWork = DevSync.refresh(withWork, latest.devReplacing(["items": .array([anchor])]), path: route)
+precondition(DevExpanded.rows(resumedWork).map(DevSync.key) == ["a:m2", "a:m4"])
+precondition(DevExpanded.workCursor(anchor, resumedWork["expandedItems"][anchor.devItemKey]).isEmpty)

@@ -126,6 +126,26 @@ internal object DevSnapshots {
         }
     }
 
+    suspend fun expand(
+        context: Context, session: PageSession, path: String, environment: String, row: JSONObject, cursor: String,
+    ): JSONObject {
+        val id = row.text("sourceItemId")
+        val address = if (cursor.isEmpty()) cardQuery("$path/items", "itemId" to id) else
+            cardQuery("$path/history", "view" to "work", "throughEntryId" to id, "cursor" to cursor)
+        val result = session.get(address)
+        if (cursor.isEmpty() && result.obj("item").id != id) throw PageFailure("ITEM_MISMATCH")
+        withContext(Dispatchers.IO) {
+            synchronized(this@DevSnapshots) {
+                val target = file(context, session.route, path)
+                val stored = load(target) ?: return@synchronized
+                if (session.active() && stored.text("environmentId") == environment) {
+                    save(target, stored.put("expandedItems", devExpand(stored.obj("expandedItems"), row, cursor, result)))
+                }
+            }
+        }
+        return result
+    }
+
     suspend fun earlierLog(context: Context, session: PageSession, path: String, cursor: String): JSONObject {
         val page = session.get(cardQuery(path, "before" to cursor))
         withContext(Dispatchers.IO) {
@@ -160,9 +180,9 @@ internal object DevSnapshots {
     }
 }
 
-private fun rowKey(row: JSONObject) = row.id.ifEmpty { row.text("sourceThreadId") + ":" + row.text("sourceItemId") }
+internal fun devItemKey(row: JSONObject) = row.id.ifEmpty { row.text("sourceThreadId") + ":" + row.text("sourceItemId") }
 private fun devJoin(first: List<JSONObject>, last: List<JSONObject>) =
-    JSONArray((first + last).asReversed().distinctBy(::rowKey).asReversed())
+    JSONArray((first + last).asReversed().distinctBy(::devItemKey).asReversed())
 
 internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): JSONObject {
     if (previous == null) return next
@@ -204,14 +224,15 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
         return previous.put("bridgeError", next.text("bridgeError"))
     }
     if (!next.isNull("snapshotSequence") && next.optLong("snapshotSequence") < previous.optLong("snapshotSequence")) return previous
+    next.put("expandedItems", previous.opt("expandedItems"))
     if (!next.optBoolean("hasMoreHistory")) return next
     val fields = listOf("items", "messages")
     val primary = fields.firstOrNull { next.rows(it).isNotEmpty() } ?: return next
     for (field in fields) {
         val fresh = next.rows(field)
-        val first = fresh.firstOrNull()?.let(::rowKey) ?: continue
+        val first = fresh.firstOrNull()?.let(::devItemKey) ?: continue
         val old = previous.rows(field)
-        val overlap = old.indexOfFirst { rowKey(it) == first }
+        val overlap = old.indexOfFirst { devItemKey(it) == first }
         if (overlap < 0 && field == primary) return next
         if (overlap > 0) next.put(field, devJoin(old.take(overlap), fresh))
     }

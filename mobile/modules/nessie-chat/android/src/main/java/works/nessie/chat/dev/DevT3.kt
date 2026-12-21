@@ -228,7 +228,8 @@ private fun DevSession(
                     (it.text("at") == local.at || (parseTime(it.text("at"))?.time ?: 0L) >=
                         (parseTime(local.at)?.time ?: Long.MAX_VALUE)) }
             }
-            val items = data.rows("items")
+            var extras by remember(environment, path) { mutableStateOf(data.obj("expandedItems")) }
+            val items = devExpandedRows(data, extras)
             val requests = if (canSend && data.optBoolean("bridgeReady")) data.rows("runtimeRequests")
                 .filter { it.text("status") == "pending" }.map { it.id }.toSet() else emptySet()
             if (items.isEmpty() && messages.isEmpty() && pending.isEmpty()) {
@@ -236,7 +237,12 @@ private fun DevSession(
             }
             if (items.isNotEmpty()) items.forEach { row ->
                 key(row.text("sourceThreadId"), row.text("sourceItemId")) {
-                    DevT3Item(session, path, row, requests, actions)
+                    DevT3Item(session, path, row, requests, actions, extras.obj(devItemKey(row))) { cursor ->
+                        actions.submit("expand", session.dev("detail.historyFailed")) {
+                            val result = DevSnapshots.expand(context, session, path, environment, row, cursor)
+                            extras = devExpand(extras, row, cursor, result)
+                        }
+                    }
                 }
             } else messages.forEach { message ->
                 DevT3Message(session, message.text("text"), message.text("at"), message.text("kind") == "user", "")

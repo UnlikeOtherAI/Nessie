@@ -97,6 +97,21 @@ actor DevSnapshots {
     }
   }
 
+  func expand(_ api: ChatAPI, path: String, environment: ChatValue, row: ChatValue,
+              cursor: String) async throws -> ChatValue {
+    let id = row["sourceItemId"].text
+    let address = cursor.isEmpty ? ClientsLink.api(path + "/items", ["itemId": id])
+      : ClientsLink.api(path + "/history", ["view": "work", "throughEntryId": id, "cursor": cursor])
+    let response = try await api.get(address)
+    try Task.checkCancellation()
+    guard api.isActive else { throw CancellationError() }
+    if cursor.isEmpty && response["item"].id != id { throw URLError(.badServerResponse) }
+    if let stored = read(api, path), stored["environmentId"] == environment {
+      save(DevExpanded.apply(response, row: row, cursor: cursor, to: stored), to: file(api, path))
+    }
+    return response
+  }
+
   func earlierLog(_ api: ChatAPI, path: String, cursor: String) async throws -> ChatValue {
     let page = try await api.get(ClientsLink.api(path, ["before": cursor]))
     try Task.checkCancellation()

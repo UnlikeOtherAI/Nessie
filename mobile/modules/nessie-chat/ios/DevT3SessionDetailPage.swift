@@ -112,7 +112,7 @@ struct DevT3SessionDetailPage: View {
   }
 
   @ViewBuilder private var timeline: some View {
-    let items = detail["items"].items
+    let items = DevExpanded.rows(detail)
     let messages = detail["messages"].items
     let known = Set(messages.map(\.id) + items.map { $0["item"]["messageId"].text })
     let pending = Set(detail["runtimeRequests"].items.filter { $0["status"].text == "pending" }.map(\.id))
@@ -129,8 +129,14 @@ struct DevT3SessionDetailPage: View {
         if items.isEmpty {
           ForEach(messages, id: \.id) { message in bubble(message) }
         } else {
-          ForEach(items, id: \.self) { row in
-            DevT3Item(api: api, path: path, row: row, pending: pending, enabled: canSend && !busy) { body in
+          ForEach(items, id: \.devItemKey) { row in
+            let extra = detail["expandedItems"][row.devItemKey]
+            let cursor = DevExpanded.workCursor(row, extra)
+            if !cursor.isEmpty {
+              NessieButton(devText("detail.loadWork")) { expand(row, cursor: cursor) }.disabled(busy)
+            }
+            DevT3Item(load: { expand(row, cursor: "") }, bodyItem: extra["body"],
+                      row: row, pending: pending, enabled: canSend && !busy) { body in
               perform("t3Session.requests.failed") {
                 let result = try await api.get(path + "/respond", "POST", body)
                 guard result["responded"].yes else { throw URLError(.badServerResponse) }
@@ -194,6 +200,17 @@ struct DevT3SessionDetailPage: View {
       try await devOrganize(api, path: path, action: action, name: action == "create_group" ? group : nil)
       group = ""
       drawer = ""
+    }
+  }
+
+  private func expand(_ row: ChatValue, cursor: String) {
+    let environment = detail["environmentId"]
+    perform("detail.historyFailed") {
+      let response = try await DevSnapshots.shared.expand(api, path: path, environment: environment,
+                                                           row: row, cursor: cursor)
+      if detail != .null && detail["environmentId"] == environment {
+        detail = DevExpanded.apply(response, row: row, cursor: cursor, to: detail)
+      }
     }
   }
 

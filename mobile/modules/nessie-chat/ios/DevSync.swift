@@ -1,6 +1,8 @@
 import Foundation
 
 extension ChatValue {
+  var devItemKey: String { DevSync.key(self) }
+
   var devJSON: Any {
     switch self {
     case .object(let fields): return fields.mapValues(\.devJSON)
@@ -92,6 +94,7 @@ enum DevSync {
     }
     guard path.contains("/t3-sessions/"), prior["environmentId"] != .null,
       prior["environmentId"] == next["environmentId"], prior["threadId"] == next["threadId"] else { return next }
+    let next = next.devReplacing(["expandedItems": prior["expandedItems"]])
     if !next["bridgeReady"].yes, !next["bridgeError"].text.isEmpty, next["messages"].items.isEmpty {
       return prior.devDisplay.devReplacing(["bridgeError": next["bridgeError"]])
     }
@@ -111,5 +114,58 @@ enum DevSync {
       }
     }
     return next.devReplacing(merged)
+  }
+}
+
+/// Extra pages stay inside the thread's access boundary. A changed work cursor invalidates
+/// the old range. Never duplicate a row already supplied by the primary timeline.
+enum DevExpanded {
+  static func workCursor(_ row: ChatValue, _ extra: ChatValue) -> String {
+    let cursor = row["item"]["deferredWork"]["cursor"].text
+    return !cursor.isEmpty && extra["initial"].text == cursor ? extra["next"].text : cursor
+  }
+
+  static func rows(_ detail: ChatValue) -> [ChatValue] {
+    let primary = detail["items"].items
+    let extras = detail["expandedItems"]
+    guard extras != .null else { return primary }
+    var known = Set(primary.map(DevSync.key))
+    var result: [ChatValue] = []
+    for row in primary {
+      let extra = extras[DevSync.key(row)]
+      let work = row["item"]["deferredWork"]
+      result.append(row)
+      if !work["cursor"].text.isEmpty && work["cursor"] == extra["initial"] {
+        result += extra["rows"].items.filter { known.insert(DevSync.key($0)).inserted }
+      }
+    }
+    return result
+  }
+
+  static func apply(_ response: ChatValue, row: ChatValue, cursor: String, to detail: ChatValue) -> ChatValue {
+    var values: [String: ChatValue] = [:]
+    if case .object(let fields) = detail["expandedItems"] { values = fields }
+    let key = DevSync.key(row)
+    var extra: [String: ChatValue] = [:]
+    if case .object(let fields) = values[key] { extra = fields }
+    if cursor.isEmpty {
+      guard response["item"].id == row["sourceItemId"].text else { return detail }
+      extra["body"] = response["item"]
+    } else {
+      let work = row["item"]["deferredWork"]
+      let previous = extra["initial"] == work["cursor"] ? extra["rows"]?.items ?? [] : []
+      let page = response["items"].items.filter { entry in
+        let ordinal = entry["item"]["ordinal"]
+        return entry["sourceThreadId"] == row["sourceThreadId"] && ordinal != .null &&
+          ordinal.count >= row["item"]["ordinal"].count && ordinal.count <= work["lastOrdinal"].count
+      }
+      extra["initial"] = work["cursor"]
+      extra["next"] = response["nextCursor"]
+      extra["rows"] = .array(DevSync.join(page, previous).items.sorted {
+        $0["item"]["ordinal"].count < $1["item"]["ordinal"].count
+      })
+    }
+    values[key] = .object(extra)
+    return detail.devReplacing(["expandedItems": .object(values)])
   }
 }

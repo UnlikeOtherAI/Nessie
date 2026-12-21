@@ -63,31 +63,21 @@ struct DevT3Drawer: View {
 }
 
 struct DevT3Item: View {
-  let api: ChatAPI
-  let path: String
+  let load: () -> Void
+  let bodyItem: ChatValue
   let row: ChatValue
   let pending: Set<String>
   let enabled: Bool
   let respond: ([String: Any]) -> Void
-  @State private var full: ChatValue?
-  @State private var failed = false
   @State private var expanded = false
 
   var body: some View {
-    let item = full ?? row["item"]
+    let item = bodyItem == .null ? row["item"] : bodyItem
     let kind = item["type"].text
     let id = item.id.isEmpty ? row["sourceItemId"].text : item.id
     let omitted = ["textOmitted", "outputOmitted", "filesOmitted", "promptOmitted", "resultOmitted"].contains { item[$0].yes }
     if omitted {
-      NessieButton(devText(failed ? "monitor.retry" : "detail.loadItem")) {
-        Task {
-          do {
-            let data = try await api.get(ClientsLink.api(path + "/items", ["itemId": id]))["item"]
-            guard data.id == id else { throw URLError(.badServerResponse) }
-            full = data
-          } catch { failed = true }
-        }
-      }
+      NessieButton(devText("detail.loadItem")) { load() }
     } else if ["approval_request", "user_input_request", "secret_request"].contains(kind) {
       let request = item["requestId"].text.isEmpty ? id : item["requestId"].text
       if kind == "secret_request" { NessieNotice(devDetails(item["label"].text, item["reason"].text)) }

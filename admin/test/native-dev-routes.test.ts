@@ -78,10 +78,10 @@ test('the app draws only the tabs it has; the rest of a page stays on the page',
     [`/dev/computers/${id}`, ''], [`/dev/computers/${id}`, '?view=monitor'], [`/dev/computers/${id}`, '?view=sessions'],
     ['/dev/machines', '?view=builds'], ['/dev/builds/job_00000000000000000000000000000001', ''],
     ['/dev/machines', '?view=monitor'], ['/dev/work', '?source=codex'], ['/dev/failing-ci', ''],
-    ['/dev/builderella', '?fleet=example'], ['/dev/model-preferences', ''],
+    ['/dev/builderella', ''], ['/dev/model-preferences', ''],
   ] as const) assert.equal(presents(path, search), true, path + search)
   for (const [path, search] of [
-    ['/dev/work', '?view=other'], ['/dev/work', '?view=done&x=1'],
+    ['/dev/builderella', '?fleet=example'], ['/dev/work', '?view=other'], ['/dev/work', '?view=done&x=1'],
     [`/dev/work/${id}`, '?x=1'], [`/dev/work/${id}/sessions/${id}`, '?before=1'],
     [`/dev/computers/${id}`, '?view=availability&view=monitor'],
   ] as const) assert.equal(presents(path, search), false, path + search)

@@ -123,7 +123,7 @@ struct DevRoute: Equatable {
   private static func draws(_ section: DevSection, _ query: [String: String]) -> Bool {
     let view = query["view"]
     let source = query["source"]
-    if section == .fleets { return query.isEmpty || (query.count == 1 && query["fleet"]?.isEmpty == false) }
+    if section == .fleets { return query.isEmpty }
     guard query.keys.allSatisfy({ $0 == "view" || $0 == "source" }) else { return false }
     if section == .session {
       return view == nil && (source == nil || ["codex", "claude", "terminal", "local-t3"].contains(source ?? ""))

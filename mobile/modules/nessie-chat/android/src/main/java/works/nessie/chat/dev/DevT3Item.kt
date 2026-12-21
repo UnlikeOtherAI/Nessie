@@ -66,21 +66,21 @@ internal fun DevInspect(session: PageSession, path: String, diff: Boolean, actio
 }
 
 @Composable
-internal fun DevT3Item(session: PageSession, path: String, row: JSONObject, pending: Set<String>, actions: PageActions) {
-    var hydrated by remember(row.toString()) { mutableStateOf<JSONObject?>(null) }
-    val item = hydrated ?: row.obj("item")
+internal fun DevT3Item(
+    session: PageSession, path: String, row: JSONObject, pending: Set<String>, actions: PageActions,
+    extra: JSONObject, expand: (String) -> Unit,
+) {
+    val item = extra.optJSONObject("body") ?: row.obj("item")
     val kind = item.text("type")
     val id = item.id.ifEmpty { row.text("sourceItemId") }
     val omitted = listOf("textOmitted", "outputOmitted", "filesOmitted", "promptOmitted", "resultOmitted")
         .any { item.optBoolean(it) }
+    val initial = row.obj("item").obj("deferredWork").text("cursor")
+    val cursor = if (initial.isNotEmpty() && initial == extra.text("initial")) extra.text("next") else initial
+    if (cursor.isNotEmpty()) NessieButton(session.dev("detail.loadWork"), enabled = actions.busy == null,
+        onClick = { expand(cursor) })
     when {
-        omitted -> NessieButton(session.dev("detail.loadItem"), enabled = actions.busy == null, onClick = {
-            actions.submit(id, session.dev("detail.historyFailed")) {
-                val result = session.get(cardQuery("$path/items", "itemId" to id)).obj("item")
-                if (result.id != id) throw PageFailure("ITEM_MISMATCH")
-                hydrated = result
-            }
-        })
+        omitted -> NessieButton(session.dev("detail.loadItem"), enabled = actions.busy == null, onClick = { expand("") })
         kind in setOf("approval_request", "user_input_request", "secret_request") -> {
             val request = item.text("requestId").ifBlank { id }
             if (kind == "secret_request") NessieNotice(devDetails(item.text("label"), item.text("reason")))
@@ -155,6 +155,41 @@ private fun DevT3Prompt(session: PageSession, item: JSONObject, request: String,
             NessieButton(session.dev("t3Session.requests.dismiss"), enabled = enabled, onClick = {
                 send(cardJson("kind" to "dismiss", "requestId" to request))
             })
+        }
+    }
+}
+
+// A deferred page is valid only for its original anchor and range in this thread.
+internal fun devExpand(extras: JSONObject, row: JSONObject, cursor: String, response: JSONObject): JSONObject {
+    val key = devItemKey(row)
+    val extra = JSONObject(extras.obj(key).toString())
+    if (cursor.isEmpty()) extra.put("body", response.obj("item"))
+    else {
+        val work = row.obj("item").obj("deferredWork")
+        val previous = if (extra.text("initial") == work.text("cursor")) extra.rows("rows") else emptyList()
+        val range = row.obj("item").optLong("ordinal")..work.optLong("lastOrdinal")
+        val page = response.rows("items").filter {
+            it.text("sourceThreadId") == row.text("sourceThreadId") &&
+                !it.obj("item").isNull("ordinal") && it.obj("item").optLong("ordinal") in range
+        }
+        extra.put("initial", work.text("cursor")).put("next", response.opt("nextCursor"))
+        extra.put("rows", JSONArray((previous + page).distinctBy(::devItemKey).sortedBy { it.obj("item").optLong("ordinal") }))
+    }
+    return JSONObject(extras.toString()).put(key, extra)
+}
+
+internal fun devExpandedRows(data: JSONObject, extras: JSONObject): List<JSONObject> {
+    val primary = data.rows("items")
+    if (extras.length() == 0) return primary
+    val known = primary.map(::devItemKey).toMutableSet()
+    return buildList {
+        for (row in primary) {
+            add(row)
+            val initial = row.obj("item").obj("deferredWork").text("cursor")
+            val extra = extras.obj(devItemKey(row))
+            if (initial.isNotBlank() && initial == extra.text("initial")) {
+                addAll(extra.rows("rows").filter { known.add(devItemKey(it)) })
+            }
         }
     }
 }
