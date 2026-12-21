@@ -228,7 +228,8 @@ export const SiteAgentDetailPage = () => {
       {!access.allowed ? <AccessMessage isAdmin={access.isAdmin} /> :
         <QueryState query={query} loadingLabel={t('loading')} errorLabel={t('loadError')}>
           {() => query.data
-            ? <SiteAgentEditor key={query.data.id} onDeleted={() => void navigate(home, { replace: true })} row={query.data} />
+            ? <SiteAgentEditor key={query.data.id}
+              onDeleted={() => void navigate(home, { replace: true })} row={query.data} />
             : null}
         </QueryState>}
     </PageBody>

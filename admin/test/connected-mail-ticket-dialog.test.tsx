@@ -47,7 +47,9 @@ const { CreateTicketFromMailDialog } = await import('../src/components/features/
 restoreAfterImport()
 
 const ORG_ID = '11111111-1111-4111-8111-111111111111'
-const makeProject = (id: string, name: string, overrides: { archivedAt?: string | null; viewerCanWrite?: boolean } = {}) => ({
+const makeProject = (
+  id: string, name: string, overrides: { archivedAt?: string | null; viewerCanWrite?: boolean } = {}
+) => ({
   id,
   name,
   avatarEmoji: null,

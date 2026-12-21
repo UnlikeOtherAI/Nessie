@@ -256,7 +256,9 @@ export function WorkflowV2Page() {
       {execution.status === 'failed' && <span>{t('editorV2.retryHint')}</span>}
       {controls.map(([command, states]) => states.some(s => s === execution.status) &&
         <button key={command} type="button" onClick={() => void perform(async () => {
-          await call(command, { runId: execution.id, expectedVersion: execution.version, idempotencyKey: crypto.randomUUID() })
+          await call(command, {
+            runId: execution.id, expectedVersion: execution.version, idempotencyKey: crypto.randomUUID()
+          })
           setExecution(await call<Execution>('workflow_run_get', { runId: execution.id }))
         })}>{t('v2.' + command)}</button>)}
       {Object.entries(execution.results).map(([nodeId, result]) => {
