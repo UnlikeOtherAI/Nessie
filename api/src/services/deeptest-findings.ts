@@ -29,7 +29,9 @@ export const getSecurityFindingDetail = async (
     throw new DeepTestServiceError(404, 'FINDING_NOT_FOUND', 'Finding not found in this project.')
   }
   const tickets = ticketMapFor(project.securityFindingTickets)
-  const track = finding.track ?? resolveTrackForInvestigationId(project.securityProjectReviews, finding.investigation_id)
+  const track =
+    finding.track
+    ?? resolveTrackForInvestigationId(project.securityProjectReviews, finding.investigation_id)
   return {
     finding: mapFindingDetail(finding, tickets.get(finding.id) ?? null, track),
     projectName: project.name,

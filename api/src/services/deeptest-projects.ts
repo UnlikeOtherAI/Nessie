@@ -1,12 +1,7 @@
-import {
-  AT_REST_SECRET_PURPOSE,
-  decryptWithKeyRing,
-  encryptWithKeyRing,
-  type DeepTestFindingRow,
-  type DeepTestReportRow,
-  type DeepTestReviewTrack,
-  type EncryptedParts,
-  type EncryptionKeyRing,
+import type {
+  DeepTestFindingRow,
+  DeepTestReportRow,
+  DeepTestReviewTrack,
 } from '@nessie/runtime'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { createProjectInTransaction } from '@nessie/team-admin'
@@ -17,11 +12,17 @@ import {
   loadContractAndAccess,
   loadWaitingProjects,
   optionalDeepTestClient,
-  requireDeepTestClient,
   resolveDeepTestContext,
   type DeepTestServiceDeps,
   type ResolvedDeepTestContext,
 } from './deeptest-access.js'
+import {
+  canonicalRepoUrl,
+  encryptGitToken,
+  normalizeTracks,
+  triggerReviewJob,
+  type ReviewLaunchOptions,
+} from './deeptest-launch.js'
 import {
   mapCoverage,
   mapFindingSummary,
@@ -32,189 +33,9 @@ import {
   mapTaskStatusToTicketProgress,
 } from './deeptest-mapper.js'
 
-const DEFAULT_PACK = 'software-security'
+export type { ReviewLaunchOptions }
+
 const VALID_TRACKS = new Set<DeepTestReviewTrack>(['security', 'decepticon', 'architecture'])
-
-const normalizeTracks = (raw: readonly string[] | null | undefined): DeepTestReviewTrack[] => {
-  const valid = (raw ?? []).filter((t): t is DeepTestReviewTrack => VALID_TRACKS.has(t as DeepTestReviewTrack))
-  return valid.length ? [...new Set(valid)] : ['security']
-}
-
-const canonicalRepoUrl = (host: 'git' | 'github' | 'gitlab', repository: string): string => {
-  const trimmed = repository.trim()
-  if (host === 'github') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
-    return `https://github.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
-  }
-  if (host === 'gitlab') {
-    if (/^https?:\/\//i.test(trimmed)) return trimmed
-    return `https://gitlab.com/${trimmed.replace(/^\/+/, '').replace(/\.git$/i, '')}.git`
-  }
-  return trimmed
-}
-
-const encryptGitToken = (ring: EncryptionKeyRing, token: string): string =>
-  JSON.stringify(encryptWithKeyRing(ring, AT_REST_SECRET_PURPOSE.deepTestGitToken, token))
-
-const decryptGitToken = (ring: EncryptionKeyRing, payload: string | null): string | undefined => {
-  if (!payload) return undefined
-  const parts = JSON.parse(payload) as EncryptedParts
-  return decryptWithKeyRing(ring, AT_REST_SECRET_PURPOSE.deepTestGitToken, parts).plaintext
-}
-
-export type ReviewLaunchOptions = {
-  tracks?: DeepTestReviewTrack[]
-  decepticon?: {
-    target?: string
-    workspace?: string
-    instruction?: string
-    approveRoe?: string
-  }
-  scope?: {
-    changedSince?: string
-  }
-}
-
-const triggerReviewJob = async (
-  deps: DeepTestServiceDeps,
-  ctx: ResolvedDeepTestContext,
-  project: {
-    id: string
-    name: string
-    repositoryUrl: string
-    branch: string
-    encryptedGitToken: string | null
-    defaultTracks?: string[]
-    decepticonTarget?: string | null
-    decepticonWorkspace?: string | null
-  },
-  options: ReviewLaunchOptions = {},
-) => {
-  const client = requireDeepTestClient(deps)
-  const rawToken = decryptGitToken(deps.encryptionKeyRing, project.encryptedGitToken)
-  const credentialRef = rawToken
-    ? (await client.storeSourceCredential(ctx.deepTestCall, rawToken)).credential_ref
-    : undefined
-  const tracks = normalizeTracks(options.tracks ?? project.defaultTracks)
-
-  if (client.createJob) {
-    const decepticonTarget = options.decepticon?.target ?? project.decepticonTarget ?? undefined
-    const decepticonWorkspace = options.decepticon?.workspace ?? project.decepticonWorkspace ?? undefined
-    const decepticonPayload = tracks.includes('decepticon')
-      ? {
-          ...(decepticonTarget ? { target: decepticonTarget } : {}),
-          ...(decepticonWorkspace ? { workspace: decepticonWorkspace } : {}),
-          ...(options.decepticon?.instruction ? { instruction: options.decepticon.instruction } : {}),
-          ...(options.decepticon?.approveRoe ? { approve_roe: options.decepticon.approveRoe } : {}),
-        }
-      : undefined
-    const job = await client.createJob(ctx.deepTestCall, {
-      name: `${project.name} (${project.branch})`,
-      source: {
-        kind: 'git',
-        url: project.repositoryUrl,
-        ref: project.branch,
-        ...(credentialRef ? { credential_ref: credentialRef } : {}),
-      },
-      tracks,
-      ...(options.scope?.changedSince ? { scope: { changed_since: options.scope.changedSince } } : {}),
-      ...(decepticonPayload && Object.keys(decepticonPayload).length ? { decepticon: decepticonPayload } : {}),
-      autostart: true,
-    })
-
-    const primaryInvestigationId = job.tracks[0]?.investigation_id ?? job.id
-    const trackInvestigations = Object.fromEntries(job.tracks.map((t) => [t.track, t.investigation_id]))
-
-    await deps.prisma.$transaction(async (tx) => {
-      await tx.securityProjectReview.create({
-        data: {
-          projectId: project.id,
-          organizationId: ctx.organizationId,
-          investigationId: primaryInvestigationId,
-          jobId: job.id,
-          tracks,
-          trackInvestigations,
-          packName: tracks.join(','),
-          branch: project.branch,
-          commit: job.source.revision?.slice(0, 64) ?? null,
-          state: job.status || 'preparing',
-          startedByUserId: ctx.userId,
-          startedAt: job.started_at ? new Date(job.started_at) : new Date(),
-        },
-      })
-      await tx.securityProject.update({
-        where: { projectId: project.id },
-        data: {
-          latestInvestigationId: primaryInvestigationId,
-          latestJobId: job.id,
-          defaultTracks: tracks,
-          ...(decepticonTarget ? { decepticonTarget } : {}),
-          ...(decepticonWorkspace ? { decepticonWorkspace } : {}),
-        },
-      })
-    })
-    return {
-      investigationId: primaryInvestigationId,
-      jobId: job.id,
-      tracks,
-      status: job.status,
-    }
-  }
-
-  // Fallback for legacy single-investigation clients (e.g. legacy test mocks)
-  const packs = await client.listPacks(ctx.deepTestCall).catch(() => [])
-  const preferredPack =
-    packs.find((p) => p.name === DEFAULT_PACK)?.name ??
-    packs.find((p) => p.name === 'software-architecture')?.name ??
-    packs[0]?.name
-  const pack = preferredPack
-    ? ({ kind: 'installed', name: preferredPack } as const)
-    : ({
-        kind: 'topic',
-        requirement: `Perform a thorough security and architecture vulnerability review of ${project.name}`,
-      } as const)
-
-  const created = await client.createInvestigation(ctx.deepTestCall, {
-    pack,
-    source: {
-      kind: 'git',
-      url: project.repositoryUrl,
-      ref: project.branch,
-      ...(credentialRef ? { credential_ref: credentialRef } : {}),
-    },
-    mode: 'complete',
-    title: `${project.name} (${project.branch})`,
-  })
-  const started = await client.startInvestigation(ctx.deepTestCall, created.id).catch(() => created)
-
-  await deps.prisma.$transaction(async (tx) => {
-    await tx.securityProjectReview.create({
-      data: {
-        projectId: project.id,
-        organizationId: ctx.organizationId,
-        investigationId: started.id,
-        tracks,
-        trackInvestigations: { [tracks[0]!]: started.id },
-        packName: preferredPack ?? 'topic',
-        branch: project.branch,
-        commit: started.source?.revision?.slice(0, 64) ?? null,
-        state: started.status || 'preparing',
-        startedByUserId: ctx.userId,
-        startedAt: started.started_at ? new Date(started.started_at) : new Date(),
-      },
-    })
-    await tx.securityProject.update({
-      where: { projectId: project.id },
-      data: { latestInvestigationId: started.id },
-    })
-  })
-  return {
-    investigationId: started.id,
-    jobId: null,
-    tracks,
-    status: started.status,
-  }
-}
 
 export const collectOwnedInvestigationIds = (
   reviews: Array<{ investigationId: string; trackInvestigations?: unknown }>,
@@ -644,112 +465,9 @@ export const startSecurityReview = async (
   )
 }
 
-export const listSecurityProjectReports = async (
-  deps: DeepTestServiceDeps,
-  actorContext: AuthorizedActionContext,
-  requestId: string,
-  projectId: string,
-  track?: DeepTestReviewTrack,
-) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const client = requireDeepTestClient(deps)
-  const latest = project.securityProjectReviews[0]
-  if (!latest) return []
-  if (latest.jobId && client.listJobReports) {
-    const rows = await client.listJobReports(ctx.deepTestCall, latest.jobId, track ? { track } : undefined)
-    return rows.map(mapReport)
-  }
-  if (client.listInvestigationReports) {
-    const rows = await client.listInvestigationReports(ctx.deepTestCall, latest.investigationId)
-    return rows.map(mapReport)
-  }
-  return []
-}
-
-export const requestSecurityProjectReport = async (
-  deps: DeepTestServiceDeps,
-  actorContext: AuthorizedActionContext,
-  requestId: string,
-  projectId: string,
-  input: { format: 'html' | 'json' | 'markdown' | 'pdf'; track?: DeepTestReviewTrack },
-) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const client = requireDeepTestClient(deps)
-  const latest = project.securityProjectReviews[0]
-  if (!latest) {
-    throw new DeepTestServiceError(409, 'NO_ACTIVE_REVIEW', 'Start a review before requesting reports.')
-  }
-  if (latest.jobId && client.requestJobReports) {
-    const res = await client.requestJobReports(ctx.deepTestCall, latest.jobId, input)
-    return res.reports.map(mapReport)
-  }
-  if (client.requestInvestigationReport) {
-    const rep = await client.requestInvestigationReport(ctx.deepTestCall, latest.investigationId, {
-      format: input.format,
-    })
-    return [mapReport(rep)]
-  }
-  throw new DeepTestServiceError(503, 'REPORTS_UNAVAILABLE', 'DeepTest report generation is not supported by this client.')
-}
-
-export const readSecurityProjectReport = async (
-  deps: DeepTestServiceDeps,
-  actorContext: AuthorizedActionContext,
-  requestId: string,
-  projectId: string,
-  reportId: string,
-  mode: 'content' | 'download',
-) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const client = requireDeepTestClient(deps)
-  // Verify the report belongs to one of this project's reviews before streaming its bytes.
-  const latest = project.securityProjectReviews[0]
-  const projectReports = latest
-    ? latest.jobId && client.listJobReports
-      ? await client.listJobReports(ctx.deepTestCall, latest.jobId)
-      : client.listInvestigationReports
-        ? await client.listInvestigationReports(ctx.deepTestCall, latest.investigationId)
-        : []
-    : []
-  const ownedIds = collectOwnedInvestigationIds(project.securityProjectReviews)
-  const matched = projectReports.find((r) => r.id === reportId && ownedIds.has(r.investigation_id))
-  if (!matched) {
-    throw new DeepTestServiceError(404, 'REPORT_NOT_FOUND', 'Report not found in this security project.')
-  }
-  const fn = mode === 'download' ? client.downloadReport : client.getReportContent
-  if (!fn) {
-    throw new DeepTestServiceError(503, 'REPORTS_UNAVAILABLE', 'DeepTest report retrieval is not supported by this client.')
-  }
-  return fn(ctx.deepTestCall, reportId)
-}
-
-export const controlSecurityProjectReview = async (
-  deps: DeepTestServiceDeps,
-  actorContext: AuthorizedActionContext,
-  requestId: string,
-  projectId: string,
-  input: { action: 'pause' | 'resume' | 'cancel' | 'retry-blocked'; track?: DeepTestReviewTrack; reason?: string },
-) => {
-  const ctx = await resolveDeepTestContext(deps, actorContext, requestId)
-  const project = await requireAuthorizedSecurityProject(deps, ctx, projectId)
-  const client = requireDeepTestClient(deps)
-  const latest = project.securityProjectReviews[0]
-  if (!latest?.jobId || !client.controlJob) {
-    throw new DeepTestServiceError(409, 'JOB_CONTROL_UNAVAILABLE', 'No controllable multi-track review job found.')
-  }
-  const job = await client.controlJob(ctx.deepTestCall, latest.jobId, input.action, {
-    ...(input.track ? { track: input.track } : {}),
-    ...(input.reason ? { reason: input.reason } : {}),
-  })
-  return mapJobToReview(job, {
-    id: latest.jobId,
-    branch: latest.branch,
-    commit: latest.commit,
-    startedAt: latest.startedAt.toISOString(),
-    finishedAt: latest.finishedAt?.toISOString() ?? null,
-    state: latest.state,
-  })
-}
+export {
+  controlSecurityProjectReview,
+  listSecurityProjectReports,
+  readSecurityProjectReport,
+  requestSecurityProjectReport,
+} from './deeptest-reports.js'
