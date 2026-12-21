@@ -10,12 +10,28 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import org.json.JSONObject
 
+/** The native process can outlive the observing React runtime. Queue only the
+ * coarse failure category and a random receipt, never account or call data. */
+internal class VoiceCallFaults {
+    private val pending = linkedMapOf<String, String>()
+
+    @Synchronized fun record(code: String) {
+        if (pending.size >= 32) pending.remove(pending.keys.first())
+        pending[java.util.UUID.randomUUID().toString()] = code
+    }
+
+    @Synchronized fun snapshot() = pending.map { (id, code) -> mapOf("id" to id, "code" to code) }
+    @Synchronized fun acknowledge(id: String) { pending.remove(id) }
+}
+
+private val faults = VoiceCallFaults()
 private val hostedCall = MutableStateFlow<AgentCall?>(null)
 @Volatile private var terminalState = voiceSnapshot(null)
 
-internal fun finishHostedCall(call: AgentCall, failed: Boolean) {
+internal fun finishHostedCall(call: AgentCall, fault: String?) {
     if (hostedCall.value !== call) return
-    terminalState = voiceSnapshot(call, if (failed) "failed" else "idle")
+    if (fault != null) faults.record(fault)
+    terminalState = voiceSnapshot(call, if (fault != null) "failed" else "idle", fault)
     hostedCall.value = null
 }
 
@@ -44,8 +60,8 @@ class HostedVoiceCallModule : Module() {
         OnDestroy { observer?.cancel() }
 
         Function("getActiveCallState") { hostedCall.value?.let { voiceSnapshot(it) } ?: terminalState }
-        Function("getPendingCallFaults") { emptyList<Map<String, String>>() }
-        Function("acknowledgeCallFault") { _: String -> Unit }
+        Function("getPendingCallFaults") { faults.snapshot() }
+        Function("acknowledgeCallFault") { id: String -> faults.acknowledge(id) }
 
         AsyncFunction("startCall") { provisioning: Map<String, String> ->
             val activity = requireNotNull(appContext.currentActivity)
@@ -64,7 +80,11 @@ class HostedVoiceCallModule : Module() {
             val call = AgentCall(provisioning.getValue("generation"), provisioning.getValue("agentName"),
                 PageCopy.read(context, activity.resources.configuration.locales[0].toLanguageTag(), false), api,
                 hostedOwner = owner)
-            check(AgentCalls.start(context, call))
+            val started = try { AgentCalls.start(context, call) } catch (error: Exception) {
+                faults.record("controller")
+                throw error
+            }
+            check(started)
             hostedCall.value = call
         }.runOnQueue(Queues.MAIN)
 
@@ -80,7 +100,7 @@ class HostedVoiceCallModule : Module() {
     }
 }
 
-private fun voiceSnapshot(call: AgentCall?, result: String? = null): Map<String, Any?> {
+private fun voiceSnapshot(call: AgentCall?, result: String? = null, fault: String? = null): Map<String, Any?> {
     val state = call?.state?.value
     val phase = result ?: when {
         state == null -> "idle"
@@ -94,10 +114,11 @@ private fun voiceSnapshot(call: AgentCall?, result: String? = null): Map<String,
         "ownerKey" to call?.hostedOwner,
         "phase" to phase,
         "muted" to (active && state?.muted == true),
+        "fault" to fault,
         "error" to if (phase == "failed") "call_start_failed" else null,
         "agentName" to call?.name?.takeIf { active },
         "startedAt" to state?.startedAt?.takeIf { active },
         "liveAssistantText" to state?.caption.orEmpty().takeIf { active }.orEmpty(),
-        "assistantSpeaking" to false,
+        "assistantSpeaking" to (phase == "live" && state?.speaking == true),
     )
 }

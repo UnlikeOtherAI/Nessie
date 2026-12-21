@@ -13,8 +13,10 @@ import java.util.UUID
 internal data class AgentAudioState(
     val live: Boolean = false, val held: Boolean = false, val muted: Boolean = false,
     val ending: Boolean = false, val caption: String = "",
-    val startedAt: Long? = null,
-)
+    val startedAt: Long? = null, val speaking: Boolean = false,
+) {
+    fun finishTurn() = copy(speaking = false, caption = "")
+}
 
 internal class AgentCall(
     val generation: String, val name: String, val words: PageCopy, val api: VoiceApi,
@@ -93,18 +95,26 @@ class AgentCallService : Service() {
         else if (running == null) {
             running = call
             scope.launch {
-                var failed = false
+                var fault: String? = null
+                var foreground = false
                 try {
                     startForeground(3742, notification(call))
+                    foreground = true
                     withContext(Dispatchers.IO) { if (!call.end.isCompleted) AgentLiveSession(applicationContext, call).run() }
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) {
-                    failed = !call.end.isCompleted
-                    if (failed && call.hostedOwner == null) AgentCalls.failure.value = call.generation
+                catch (error: Exception) {
+                    if (!call.end.isCompleted) {
+                        fault = when {
+                            !foreground -> "controller"
+                            error is VoiceAudioFailure -> "audio"
+                            else -> "connection"
+                        }
+                        if (call.hostedOwner == null) AgentCalls.failure.value = call.generation
+                    }
                 }
                 finally {
                     AgentCalls.current.compareAndSet(call, null)
-                    finishHostedCall(call, failed)
+                    finishHostedCall(call, fault)
                     running = null
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     stopSelf()
