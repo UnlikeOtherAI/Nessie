@@ -65,6 +65,9 @@ export function androidWork(form) {
     { id: randomUUID(), kind: 'team', name: 'Studio reviews', projectId: null, mine: false, canChange: false, events: [] },
   ]
   const reviewId = randomUUID()
+  const personalId = randomUUID()
+  const log = { id: randomUUID(), source: 't3', title: 'Check paper samples', role: 'reviewer', state: 'waiting',
+    waiting: { kind: 'approval' }, machine: { label: machine.label }, model: 'Studio model' }
   const accounts = [{ id: randomUUID(), provider: 'google', account: 'alex@studio.invalid', state: 'connected' }]
   const meetings = []
   const statusId = randomUUID()
@@ -105,8 +108,9 @@ export function androidWork(form) {
     const dev = '/api/v1/executors/dev/work'
     if (pathname === dev) return reply({ items: searchParams.get('view') === 'done' ? [done] : [open, waiting] })
     for (const item of [open, waiting, done]) {
-      if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: [] })
+      if (pathname === dev + '/' + item.taskId) return reply({ ...item, sessions: item === waiting ? [log] : [] })
     }
+    if (pathname === '/api/v1/executors/dev/sessions/' + log.id + '/log') return reply({ session: log, entries: [] })
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return reply([])
     if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [machine] })
     if (pathname === '/api/v1/executors/' + machine.id + '/dev-settings' && request.method() === 'PUT') {
@@ -154,8 +158,12 @@ export function androidWork(form) {
             { id: 'n0', title: review.title, start: review.start, end: review.end, allDay: false,
               people: review.attendees }],
       }))
-      const weekCalendars = calendars.map(calendar => calendar.name === 'Studio reviews'
-        ? { ...calendar, events: [review] } : calendar)
+      const personal = { id: personalId, title: 'Check ink samples', start: at(13), end: at(14), allDay: false,
+        everyone: false, attendees: [ids.user] }
+      const weekCalendars = calendars.map(calendar => {
+        if (calendar.kind === 'person') return { ...calendar, events: [personal] }
+        return calendar.name === 'Studio reviews' ? { ...calendar, events: [review] } : calendar
+      })
       return reply({ from, to, roster, people, calendars: weekCalendars, items: [] })
     }
     if (pathname === formPath) return reply(form)

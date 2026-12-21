@@ -165,11 +165,19 @@ for these checks. Use the synthetic account, never a customer account.
 - Open Studio computer in Dev → Machines. In Availability, search for New York,
   select it, save, leave and reopen. Check that America/New_York is selected.
 - Open Studio chat under Clients → Accounts. Share the installation code and
-  inspect the Android chooser, then cancel. Repeat on Studio news → Embed with
+  inspect the Android chooser, then cancel. Repeat on Studio news → Add to your site with
   the published signup link. Do not send the test content to another person.
-- In print-studio, browse reactions, search for a name and a glyph and choose
-  one. Check that an existing reaction still toggles and a read-only row cannot
-  post a reaction.
+- In print-studio type a few words, then choose + → Emoji. Browse by category,
+  choose a skin tone and search for “hand”. Check that choosing a hand appends
+  its variant to the draft without posting it. Reopen the draft. Choose the same
+  variant as a reaction to an existing message. Check that the chip toggles,
+  a glyph search resolves the same variant and a read-only row cannot react.
+- Select only Sofia under People and focus your personal calendar. Alex's lane
+  should include Check ink samples exactly once, even though that event only
+  appears in the calendar collection. Open it to edit, go Back, then Show all.
+  Sofia should still be selected. Focus Studio reviews with only Alex selected.
+  Check that Sofia is visible, her private event still says Busy and the
+  read-only Studio holidays calendar has no Add event action.
 - Edit the fixture Gmail draft at
   `/channels/inbox/mail/gmail/10000000-0000-4000-8000-000000000001/compose?draftId=7d000000-1111-4000-8000-000000000066`.
   Leave, set `mail-draft-gone` or `mail-draft-offline` and reopen. Keep the
@@ -177,12 +185,14 @@ for these checks. Use the synthetic account, never a customer account.
   Repeat with a reply to Launch checklist and `mail-source-gone`. Send the
   synthetic draft. A 502 simulates losing the acknowledgement of a held send.
   Reopen the draft, choose Undo and check `mailDraft.submissions` stays at one.
-- In hosted Channels, use the Personal Assistant header call action. Deny
+- In hosted Channels, place and end a targeted agent call. Without reloading
+  the workspace, use the Personal Assistant header call action. Deny
   microphone permission once, grant it and call again. Verify native mute,
   captions, background audio and notification hangup. Change team during a
   call and check that the old call ends without showing captions to the new team.
 - In Dev → Work, select Done, open Approve the colour proof and press Back.
-  The completed item should still be visible. Open shows Check the print layout.
+  The completed item should still be visible. In Open, choose Review the paper stock.
+  Open Check paper samples. The role and the approval request should both be visible in the log.
 - Set `ANDROID_REFRESH_DELAY_MS=5500` and tap a native destination while the
   cached directory is visible. Check the first frame of the destination, including
   on the first read of the full language catalogue. A visible loading state or
@@ -348,7 +358,9 @@ succeeds, stop retrying and verify that composing again does not repost it.
   should follow the outline without clipping the text. Repeat with a grouped
   arrow and diamond using a non-zero child origin and with a custom arc.
 - Set the Clients fixture action to `page-mail`. Open Alex's mailbox, tap Next and open
-  Budget. Reconnect or change its flag. The list should still show Budget and Previous.
+  Budget. Start at phone width and check both the toolbar and system Back. Each must
+  return to Budget and Previous. Repeat on a tablet. Reconnect or change its flag.
+  The list should still show Budget and Previous.
   With `ANDROID_RESUME_FIXTURE=expire-sheet`, POST to `/__android-expire` with the header
   `x-android-fixture` set to `expire-mail`. Refresh Mail and wait for renewal after the
   accounts read returns 401. Resize the Mail surface below

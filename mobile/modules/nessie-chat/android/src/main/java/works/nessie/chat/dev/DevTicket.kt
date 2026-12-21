@@ -67,14 +67,16 @@ internal fun DevTicket(session: PageSession, id: String) {
     }
 }
 
+internal fun PageSession.devSessionStatus(item: JSONObject): String =
+    devWord("sessionWaiting", item.obj("waiting").text("kind"))
+        .ifBlank { devWord("sessionState", item.text("state")) }
+
 @Composable
 internal fun DevSessionRow(session: PageSession, item: JSONObject, target: String) {
-    val waiting = item.obj("waiting").text("kind")
     NessieListRow(item.text("title"), subtitle = devDetails(
         session.devWord("sessionRole", item.text("role")), session.devWord("sessionSource", item.text("source")),
         item.obj("machine").text("label"), item.text("model"),
-    ), meta = if (waiting.isEmpty()) session.devWord("sessionState", item.text("state"))
-        else session.devWord("sessionWaiting", waiting),
+    ), meta = session.devSessionStatus(item),
         accessory = if (target.isBlank()) null else NessieRowAccessory.Chevron,
         onClick = if (target.isBlank()) null else ({ session.open(target) }))
 }

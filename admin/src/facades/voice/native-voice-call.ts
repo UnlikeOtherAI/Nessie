@@ -7,11 +7,8 @@ import type { VoiceCallState } from './voice-call-client'
 /**
  * The same call, placed by the phone instead of the browser.
  *
- * On a phone the header call button hands off to the native module, which
- * places a real CallKit call: it rings, it appears on the lock screen, it
- * survives the app going away, and it routes to AirPods and CarPlay like any
- * other call. The SPA's only jobs are minting the device credential once and
- * rendering what the native side reports.
+ * The page provisions the device credential and mirrors the call. The phone
+ * keeps audio running through CallKit on iOS or the foreground service on Android.
  */
 
 const NATIVE_VOICE_CALL_STATE_EVENT = 'nessie:native-voice-call-state'

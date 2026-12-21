@@ -80,7 +80,9 @@ internal fun CalendarDayTimeline(
     }
     val focused = calendars.firstOrNull { it.id == focus }
     val personal = focused?.takeIf { it.text("kind") == "person" }
-    val personalEvents = personal?.rows("events").orEmpty().associateBy { it.id }
+    // The calendar is authoritative for editable events. The availability projection
+    // can omit events when a connected account is unavailable.
+    val personalEvents = personal?.rows("events").orEmpty().associateBy(::eventKey)
     val visiblePeople = if (focus == null) people else people.filter { focused?.includesPerson(it) == true }
     for (person in visiblePeople) {
         val first = entries.size
@@ -103,10 +105,13 @@ internal fun CalendarDayTimeline(
                 if (zone.isNotBlank() && zone != java.util.TimeZone.getDefault().id) add(zone.replace('_', ' '))
             }
         }
-        for (event in person.rows("events")) {
+        val projected = person.rows("events")
+        val events = if (personal == null) projected else
+            projected.filterNot { eventKey(it) in personalEvents } + personalEvents.values
+        for (event in events) {
             if (account != null && event.text("connectionId") != account) continue
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue
-            val personalEvent = personalEvents[event.id]
+            val personalEvent = personalEvents[eventKey(event)]
             if (personal != null && personalEvent != null) {
                 entries.add(TimelineEntry(interval, session.eventTitle(personalEvent), NessieTone.Accent,
                     personalEvent, personal, name, CalendarSelection("calendars", personal.id, eventKey(personalEvent))))
@@ -127,7 +132,7 @@ internal fun CalendarDayTimeline(
     }
     for (calendar in calendars) {
         if (focus != null && calendar.id != focus) continue
-        if (calendar == personal) continue
+        if (calendar == personal && visiblePeople.isNotEmpty()) continue
         val first = entries.size
         for (event in calendar.rows("events")) {
             val interval = calendarEventInterval(event)?.intersect(day) ?: continue

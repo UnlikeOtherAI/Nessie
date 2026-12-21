@@ -13,6 +13,18 @@ export async function checkRecovery(origin) {
   const status = mail + '/send-actions/' + draftId
   const read = async path => (await (await fetch(path, { headers })).json()).data
   const write = (path, body, method = 'POST') => fetch(path, { method, headers, body: JSON.stringify(body) })
+  const dev = origin + '/api/v1/executors/dev'
+  const waiting = (await read(dev + '/work?view=open')).items.find(item => item.stage === 'needs_you')
+  const [reviewer] = (await read(dev + '/work/' + waiting.taskId)).sessions
+  const { session } = await read(dev + '/sessions/' + reviewer.id + '/log')
+  assert.equal(session.waiting.kind, 'approval')
+  assert.equal(session.role, 'reviewer')
+
+  const week = await read(origin + '/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
+  const event = week.calendars.find(row => row.kind === 'person').events[0]
+  assert.equal(event.title, 'Check ink samples')
+  assert.equal(week.people.find(person => person.self).events.some(row => row.id === event.id), false)
+
   assert.equal((await read(draft)).action.state, 'draft')
   await control('mail-draft-gone')
   assert.equal((await fetch(draft, { headers })).status, 404)

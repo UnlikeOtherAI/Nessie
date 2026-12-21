@@ -432,7 +432,7 @@ internal fun ConversationTranscript(
             message = if (conversationTicketCanDelete(channel, message)) copy("conversation.deleteTicketCard") else null)
     }
     reacting?.let { message ->
-        ConversationReactionPicker(copy, actions.busy != null, { reacting = null }) { emoji ->
+        ConversationEmojiPicker(copy, actions.busy != null, { reacting = null }, reaction = true) { emoji ->
             actions.submit(message.id, copy("Try again")) {
                 session.post("${route.threadApi}/messages/${segment(message.id)}/reactions",
                     JSONObject().put("emoji", emoji))

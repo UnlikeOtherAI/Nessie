@@ -13,7 +13,9 @@ current account can read the event again. Drop the editor if that read confirms 
 Outbox polls while visible and retains edits and the pending save identity per item and viewer in the active team
 session. Retire those entries on loss of access, a team change or session retirement.
 
-Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
+Mail opens a thread selected from the inbox within the same owner on phones and tablets.
+Direct thread links still open their own route. From 540 dp of available content width,
+the reader sits beside the thread list. Removing
 a thread closes the reader and refreshes the list. Personal mailbox excerpts, project tickets,
 Finance files and questions to team agents require confirmation before sharing.
 Swipe actions and selection use the same mailbox and folder grouping. A live refresh

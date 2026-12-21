@@ -143,7 +143,7 @@ internal fun JSONObject.confirmedMailThreads(): Set<String> {
 internal fun MailThreadRows(
     session: PageSession, rows: List<JSONObject>, accounts: List<JSONObject>, account: AndroidMailAccount?,
     folder: String?, cursor: String?, batch: MailBatch, actions: PageActions,
-    reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
+    reading: MailSelectionId?, onRead: (MailSelectionId?) -> Unit,
 ) {
     val copy = session.copy
     val readable = accounts.filter { it.optBoolean("canRead") }.map { it.androidMailAccount() }.toSet()
@@ -178,7 +178,7 @@ internal fun MailThreadRows(
                     val confirmed = group.filterTo(mutableSetOf()) { it.thread in updated }
                     batch.confirmed(confirmed, action)
                     if (reading != null && reading in confirmed && action in setOf("archive", "trash", "move")) {
-                        onRead?.invoke(null)
+                        onRead(null)
                     }
                     check(confirmed.size == group.size)
                 }
@@ -258,8 +258,7 @@ internal fun MailThreadRows(
                 isEmphasized = row.optBoolean("unread"),
                 onClick = if (!enabled) null else ({
                     if (editing) batch.choose(if (chosen) refreshed - id else refreshed + (id to page.getValue(id)))
-                    else if (onRead != null) onRead(id)
-                    else session.open(clientsQuery(id.account.path + "/threads/" + segment(id.thread), mapOf("folder" to id.folder)))
+                    else onRead(id)
                 }),
             )
         }

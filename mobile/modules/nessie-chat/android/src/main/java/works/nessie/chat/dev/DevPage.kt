@@ -178,7 +178,7 @@ internal fun DevLog(session: PageSession, id: String) {
     DevScreen(session, item?.text("title")?.ifBlank { null } ?: session.dev("log.title"), actions) {
         DevReadResult(session, read, actions, "log.loadError") { data ->
             if (item != null) {
-                NessieText(devDetails(session.devWord("sessionState", item.text("state")),
+                NessieText(devDetails(session.devSessionStatus(item), session.devWord("sessionRole", item.text("role")),
                     item.obj("machine").text("label"), item.text("model")))
                 CardLink(session, session.dev("ticket.openInT3"),
                     item.text("openUrl").takeIf { it.startsWith("https://") }.orEmpty())

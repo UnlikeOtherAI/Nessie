@@ -111,6 +111,7 @@ internal fun MailPage(session: PageSession) {
                             }
                             actions.refresh()
                         }
+                        PageButton(session.mail("mail.refresh")) { actions.refresh() }
                     }
                 }
             } catch (cancelled: CancellationException) {
@@ -141,8 +142,11 @@ internal fun MailPage(session: PageSession) {
         val split = list && maxWidth >= 540.dp
         Row(Modifier.fillMaxSize()) {
             if (split || reading == null) Box(Modifier.weight(if (reading == null) 1f else 0.42f)) {
-                MailDestination(session, actions, directory, tail, account, query, folder, pagination, reading,
-                    if (split) ({ selection = it }) else null)
+                // Width changes the layout only. Pushing a new page here would retire the
+                // owner of the cursor trail, selection and filter state on a phone.
+                MailDestination(session, actions, directory, tail, account, query, folder, pagination, reading) {
+                    selection = it
+                }
             }
             if (reading != null && permission != null) key(reading) {
                 Box(Modifier.weight(0.58f)) {
@@ -153,6 +157,7 @@ internal fun MailPage(session: PageSession) {
                             if (selection == reading) selection = null
                             actions.refresh()
                         }
+                        PageButton(session.mail("mail.refresh")) { actions.refresh() }
                     }
                 }
             }
@@ -164,7 +169,7 @@ internal fun MailPage(session: PageSession) {
 private fun MailDestination(
     session: PageSession, actions: PageActions, directory: Read<List<JSONObject>>, tail: List<String>,
     account: AndroidMailAccount, query: Map<String, String?>, folder: String?,
-    pagination: MailPagination, reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
+    pagination: MailPagination, reading: MailSelectionId?, onRead: (MailSelectionId?) -> Unit,
 ) {
     ClientsNativeScreen(session, session.mail("mail.mail"), actions, directory, session.mail("mail.accountsError")) {
         val accounts = directory.value.orEmpty()
@@ -222,7 +227,7 @@ private fun mailAccountTitle(row: JSONObject) = row.text("label").ifEmpty { row.
 @Composable
 private fun MailList(
     session: PageSession, selected: JSONObject?, accounts: List<JSONObject>, folder: String?, actions: PageActions,
-    pagination: MailPagination, reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
+    pagination: MailPagination, reading: MailSelectionId?, onRead: (MailSelectionId?) -> Unit,
 ) {
     val account = selected?.androidMailAccount()
     val route = account?.path ?: "/channels/inbox/all"
