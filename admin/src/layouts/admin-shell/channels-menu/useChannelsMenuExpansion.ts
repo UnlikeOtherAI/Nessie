@@ -8,6 +8,7 @@ import { useChannelsInboxUnread, useMarkChannelsInboxRead } from '../../../facad
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { mailPath, useConnectedMailAccounts, useConnectedMailSummary } from '../../../facades/mail/hooks'
 import { connectedMailSettingsPath } from '../../../facades/mail/settings-path'
+import { useThreadActivity } from '../../../facades/threads/activity-hooks'
 import { getCookie, getStoredJson, setCookie, setStoredJson } from '../../../lib/storage'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { usePersonalSettingsPath } from '../../../navigation/usePersonalSettingsPath'
@@ -86,6 +87,9 @@ export const useChannelsMenuExpansion = ({
   const openRoute = useOpenRoute()
   const personalSettingsPath = usePersonalSettingsPath()
   const inboxUnreadQuery = useChannelsInboxUnread()
+  // The inbox summary already includes the same disclosure-filtered count.
+  // Keep the independent Threads read available if that summary fails.
+  const activity = useThreadActivity({ enabled: inboxUnreadQuery.isError && !inboxUnreadQuery.data })
   const markInboxRead = useMarkChannelsInboxRead()
   const mailAllowed = useSectionFeatures().enabled('comms')
   const mailAccountsQuery = useConnectedMailAccounts(mailAllowed)
@@ -278,5 +282,9 @@ export const useChannelsMenuExpansion = ({
     tMail,
   ])
 
-  return { collapsedProjectIds: collapsedWithInbox, controller }
+  return {
+    collapsedProjectIds: collapsedWithInbox,
+    controller,
+    threadsUnreadCount: inboxUnreadQuery.data?.threadsUnreadTotal ?? activity.data?.unreadTotal ?? 0,
+  }
 }

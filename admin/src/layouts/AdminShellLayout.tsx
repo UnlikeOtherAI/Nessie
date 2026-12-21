@@ -1,5 +1,5 @@
 import {
-  isAndroidNativePage, isReactNativeWebView, nativeTeamInterface, readNativeShellInfo, supportsNativeChat,
+  isAndroidNativePage, isReactNativeWebView, readNativeShellInfo, supportsNativeChat,
 } from '../lib/native-shell'
 import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
 import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
@@ -8,24 +8,14 @@ import {
   BillingAccessHold, BillingAccessNotice, useBillingAccessReminder,
 } from '../components/shared/BillingAccessNotice'
 import { alertsBadgeCount } from '../facades/billing/access-view'
-import { SectionFeatureGate } from './admin-shell/SectionFeatureGate'
 import { useSectionFeatures } from '../providers/useSectionFeatures'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useRedirect } from '../navigation/redirect'
-import { HostedBrowserEntry } from './tenant/HostedBrowserEntry'
-import { EntryHold, useEntryDeparting } from '../providers/EntryStageProvider'
-import { openingTeamIdentity } from '../lib/opening-team'
-import { AdminContentFrameProvider } from '../components/shared/AdminContentFrame';
 import { CollapsedPickerPresentation } from '../components/primitives/ChannelPanelHost';
 import { NativeChannelPanel } from '../components/shared/interface/NativeChannelPanel';
-import { adminContentFrame } from './admin-shell/admin-content-frame';
-import { TeamQueryProvider } from '../providers/TeamQueryProvider'
-import { BrowserFloatProvider } from './admin-shell/BrowserFloatProvider'
-import { NativeNavigationTabsBridge } from '../bridges/NativeNavigationTabsBridge'
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, useLocation, useNavigationType, useOutlet } from 'react-router-dom';
-import { useTeamInterface } from '../facades/team/interface';
+import { useLocation, useNavigationType, useOutlet } from 'react-router-dom';
 import { DashboardRealtimeProvider } from '../providers/DashboardRealtimeProvider';
 import { KnowledgeProviderDoorway, ShellKnowledgeProvider } from './admin-shell/ShellKnowledgeProvider';
 import { lazyDoorway, preloadWhenIdle } from '../hooks/lazy-doorway';
@@ -33,7 +23,6 @@ import { preloadConversationScreenCode } from '../navigation/screen-code';
 import { isDesktopApp } from '../lib/desktop';
 import { useNativePadStack, useNativeSplitStack, useNativeStack, useNativeStackList } from '../navigation/native-stack';
 import { NativeListColumn } from './admin-shell/NativeListColumn';
-import { NativeTeamEntry } from './admin-shell/NativeTeamEntry';
 import {
   useMobileLayout, useNativeAndroidApp, useNativeIPadApp, useNativeLargePhoneLandscapeApp,
   useNativePhoneApp, useNativeTabletSidebarApp, useNativeTabletToolbarApp, useNavigationLayout,
@@ -43,26 +32,19 @@ import { PresenceProvider } from '../providers/PresenceProvider';
 import { PushSurfacePresenceHeartbeat } from '../bridges/PushSurfacePresenceHeartbeat';
 import { AttentionDisplayManager } from '../bridges/AttentionDisplayManager';
 import { ToastProvider } from '../providers/ToastProvider';
-import { useTeamContentContext } from '../providers/useTeamContentContext';
 import { useAuthSession } from '../providers/AuthSessionProvider';
 import { MobileNavDrawer } from './admin-shell/MobileNavDrawer';
-import { LocalBackProvider } from '../navigation/LocalBackContext';
-import { signInContinuationState } from '../lib/sign-in-continuation';
 import { MobileTabBar } from './admin-shell/MobileTabBar';
-const HelpPageTools = lazy(() => import('./admin-shell/HelpPageTools').then((m) => ({ default: m.HelpPageTools })));
+import { AdminShellEntry } from './AdminShellEntry';
 const ClientsIntroGate = lazy(() => import('./admin-shell/ClientsIntroGate').then((m) => ({ default: m.ClientsIntroGate })));
 import { PhoneNavigationViewport } from './admin-shell/PhoneNavigationViewport';
 import { useAppViewport } from '../navigation/app-viewport';
 import { SeededRoute, useShellRoutes } from '../navigation/SeededRoute';
 import { SHELL_MAIN_ID, SkipToContentLink } from '../navigation/SkipToContentLink';
 import { isPhoneTabRoot, phoneTabRootHasContextualList } from '../navigation/phone-navigation';
-import { PhoneNavigationProvider } from './admin-shell/PhoneNavigationProvider';
 import { NativeCreationBridge } from './admin-shell/NativeCreationBridge';
 import { NativeSearchOverlay } from './admin-shell/NativeSearchOverlay';
 import { NativeChromeThemeBridge } from '../bridges/NativeChromeThemeBridge';
-import { DeviceTimeZoneBridge } from '../bridges/DeviceTimeZoneBridge';
-import { PageOpenBridge } from '../bridges/PageOpenBridge';
-import { MandatoryActionsDoorway } from './admin-shell/MandatoryActionsDoorway';
 import { ResizableSidebar } from './admin-shell/ResizableSidebar';
 import { SidebarDialogs } from './admin-shell/SidebarDialogs';
 import { NativeProjectShortcuts } from '../bridges/NativeProjectShortcuts';
@@ -81,7 +63,7 @@ import { useScreenBar } from '../navigation/useScreenBar';
 import { SHELL_LAYER_KEY } from '@nessie/screen-bar';
 import { TeamSwitcher } from './admin-shell/TeamSwitcher';
 import { useAttentionSummary } from '../facades/alerts/summary';
-import { useThreadActivity, useThreadActivityEvents } from '../facades/threads/activity-hooks';
+import { useThreadActivityEvents } from '../facades/threads/activity-hooks';
 import { useRealtimeGapRecovery } from '../facades/realtime/realtime-gap';
 import { useCommsRealtime } from '../facades/comms/realtime';
 import { useDeepWaterRunEvents } from '../facades/deep-water/events';
@@ -93,14 +75,11 @@ import { teamsFromMe } from '../lib/teams';
 import { buildShellItems } from './admin-shell/shell-items';
 import { useRecentChannels } from './admin-shell/useRecentChannels';
 import { ShellStateProvider, type ShellState } from '../providers/ShellStateContext';
-import { SiteAgentHostProvider } from '../providers/SiteAgentHostProvider';
 import { SiteAgentFallbackRail } from '../components/shared/SiteAgentFallbackRail';
 import { SiteAgentGlobalRail } from '../components/shared/SiteAgentGlobalRail';
 export type { ShellActions } from './admin-shell/types';
 
-// Feature code the shell mounts but does not need for its first frame
-// (docs/standards/admin/first-load.md): the agent quick look opens on a press,
-// and the three bridges render nothing.
+// Defer quick look and the nonvisual bridges (docs/standards/admin/first-load.md).
 const AgentDetailDrawer = lazyDoorway(() =>
   import('../components/features/agents/AgentDetailDrawer').then((module) => module.AgentDetailDrawer));
 const MessageNotificationBridge = lazyDoorway(() =>
@@ -112,86 +91,11 @@ const DevSessionNotificationBridge = lazyDoorway(() =>
 const BillingAttentionRefresh = lazyDoorway(() =>
   import('../components/features/billing/BillingAttentionRefresh').then((module) => module.BillingAttentionRefresh));
 
-// A phone has room for one primary decision at a time. Its tab root therefore
-// renders the tab's existing contextual navigation as the page, while tablet
-// and desktop keep that navigation beside the selected detail. The root set
-// lives in phone-navigation (isPhoneTabRoot) next to the transition screen
-// model and Back destinations so the three cannot drift.
+// Keep data hooks behind the session, team and departure gates.
+export const AdminShellLayout = () => (
+  <AdminShellEntry><AuthenticatedAdminShellLayout /></AdminShellEntry>
+);
 
-export const AdminShellLayout = () => {
-  const { me, sessionState } = useAuthSession();
-  const contentContext = useTeamContentContext();
-  const location = useLocation();
-  const departing = useEntryDeparting();
-  const family = useTeamInterface() === 'family';
-  // A document opened on a Documents address needs that section's provider for
-  // its first frame, so it loads beside the session rather than after it.
-  const opensDocuments = location.pathname.startsWith('/knowledge-base');
-  useEffect(() => {
-    if (opensDocuments) KnowledgeProviderDoorway.preload();
-  }, [opensDocuments]);
-
-  // The document is leaving for a team's own address (providers/EntryStageProvider.tsx).
-  // The session it leaves with is already the destination's, so mounting the
-  // shell here would read a whole team's data for a page nobody will see.
-  if (departing) return null;
-
-  if (sessionState === 'bootstrap') {
-    return <Navigate to="/bootstrap" replace />;
-  }
-
-  if (sessionState === 'loading' || (sessionState === 'authenticated' && !contentContext.key)) {
-    return <EntryHold identity={openingTeamIdentity({ me })} />;
-  }
-
-  if (sessionState !== 'authenticated' || !me) {
-    // A program's sign-in link is carried through /login and back
-    // (lib/sign-in-continuation.ts); every other arrival starts over.
-    return <Navigate to="/login" replace state={signInContinuationState(location)} />;
-  }
-
-  // A remembered session can arrive from the other app. Resolve the correct
-  // team before mounting its navigation, team queries or content.
-  const appInterface = nativeTeamInterface();
-  if (appInterface && appInterface !== (family ? 'family' : 'work')) {
-    return <NativeTeamEntry key={appInterface} me={me} teamInterface={appInterface} />;
-  }
-
-  return (
-    <SectionFeatureGate><HostedBrowserEntry>
-    <TeamQueryProvider key={contentContext.generation}>
-      <NativeNavigationTabsBridge />
-    {/* A popped-out browser outlives the page it came from, within the team. */}
-    <BrowserFloatProvider>
-    <LocalBackProvider>
-      {/* One persistent provider for the whole authenticated shell: its
-          route-history ledger, the shared Back doorway, the web tab bar, and
-          the native phone bridge must never fork per-route state. */}
-      <PhoneNavigationProvider>
-        {/* The shell owns the Admin menu, so it answers the shared page
-            frame's questions about it (components/shared/AdminContentFrame). */}
-        <AdminContentFrameProvider value={adminContentFrame}>
-          {/* The person's time zone follows this device until they choose one (person-settings.md). */}
-          <DeviceTimeZoneBridge />
-          {/* A family's own frame is the family layout route (family/shell), with no Help rail. */}
-          {!family && <MandatoryActionsDoorway />}
-          {/* Takes the person to a page they asked an agent for (help-and-navigation.md). */}
-          {!family && <PageOpenBridge />}
-          {family ? <Outlet /> : <SiteAgentHostProvider>
-            <AuthenticatedAdminShellLayout /><Suspense fallback={null}><HelpPageTools /></Suspense>
-          </SiteAgentHostProvider>}
-        </AdminContentFrameProvider>
-      </PhoneNavigationProvider>
-    </LocalBackProvider>
-    </BrowserFloatProvider>
-    </TeamQueryProvider>
-    </HostedBrowserEntry></SectionFeatureGate>
-  );
-};
-
-// Keep authenticated data hooks out of the loading tree. In particular,
-// useAdminShell starts several API queries; mounting it while an expired access
-// token is being restored can create competing refresh-token rotations.
 const AuthenticatedAdminShellLayout = () => {
   const location = useLocation();
   const navigationType = useNavigationType();
@@ -208,10 +112,7 @@ const AuthenticatedAdminShellLayout = () => {
   const searchAllowed = me?.context.allowedSections?.includes('search') !== false;
   const navigate = useOpenRoute();
   const recents = useRecentChannels();
-  // Overlays are portalled to the document (components/overlays/OverlayPortal.tsx),
-  // so `.focus-mode > .admin-shell` — which is what repaints the work surface
-  // monochrome — no longer reaches them. Mirror the mode onto the body so an
-  // open dialog stays with the surface it was opened from.
+  // Portalled overlays live outside the shell and follow focus mode through the body.
   useEffect(() => {
     document.body.classList.toggle('overlays-focus-mode', focusModeEnabled);
     return () => document.body.classList.remove('overlays-focus-mode');
@@ -228,15 +129,11 @@ const AuthenticatedAdminShellLayout = () => {
   useAppViewport();
   const attention = useAttentionSummary();
   const alertsBadge = alertsBadgeCount(attention.data?.unreadCount ?? 0, billingReminder);
-  const threadActivity = useThreadActivity();
   useThreadActivityEvents();
-  // Mounted once for the whole shell: a `realtime.gap` frame says this
-  // connection's replay was cut short, and the answer is one REST bootstrap for
-  // every surface reading from it, not one per subscriber.
+  // One REST bootstrap per gap in the shared event stream.
   useRealtimeGapRecovery();
   useCommsRealtime();
-  // Once for the whole shell: a DeepWater research changed, so every card,
-  // list row and brief showing it re-reads it for this viewer. Nothing polls.
+  // One listener keeps research cards, lists and briefs in sync.
   useDeepWaterRunEvents();
   // And a team's DeepCRM changed: an open Access tab or app page reads it again.
   useDeepCrmProductEvents();
@@ -380,7 +277,7 @@ const AuthenticatedAdminShellLayout = () => {
     layerKey: SHELL_LAYER_KEY,
   });
   const { sidebarSection, secNavElement, drawerNavElement, rootListElement } = buildShellNavigation({
-    shell, attentionCountByProjectId, threadUnreadCount: threadActivity.data?.unreadTotal ?? 0,
+    shell, attentionCountByProjectId,
   });
   const nativeChannelsHome = supportsNativeChat() && readNativeShellInfo()?.channelsHome === 1;
   const nativePadChannelsHome = padStack && sidebarSection === 'channels' && nativeChannelsHome;
@@ -433,7 +330,6 @@ const AuthenticatedAdminShellLayout = () => {
       ) : null}
     </main>
   );
-
 
   // Root content is the section's contextual list when one exists; /search
   // and /dashboards are full outlet pages with no secondary sidebar, so their

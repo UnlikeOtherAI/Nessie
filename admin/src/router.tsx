@@ -12,6 +12,7 @@ import { preloadWhenIdle } from './hooks/lazy-doorway'
 import { consumeDesktopPendingPath } from './lib/desktop'
 import { readNativePendingPushPath } from './lib/native-shell'
 import { usePhoneLayout } from './navigation/mobile-shell'
+import { preloadMatchedScreens, registerScreenElement, registerScreenRoutes } from './navigation/screen-code'
 import { AdminShellLayout } from './layouts/AdminShellLayout'
 import { RootLayout } from './layouts/RootLayout'
 import { RedirectRoute } from './navigation/RedirectRoute'
@@ -24,148 +25,32 @@ import { LoginRoute } from './pages/LoginRoute'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { RouteErrorPage } from './pages/RouteErrorPage'
 import {
-  AgentDetailPage,
-  AgentListingPage,
-  AgentPublishPage,
-  AgentStorePage,
-  AgentStoreReviewPage,
-  AgentTemplateAgentPage,
-  AgentTemplatePage,
-  AgentTemplatesPage,
-  PlatformSkillsPage,
-  ToolFeedbackPage,
-  AgentStoreSubmissionPage,
-  SafeguardingCasePage,
-  SafeguardingPage,
-  SupervisedConversationsPage,
-  AgentCommunicationPage,
-  AgentCommunicationHistoryPage,
-  AgentTodoDetailPage,
-  AgentMailboxPage,
-  AgentsPage,
-  SiteAgentsPage,
-  NewSiteAgentPage,
-  SiteAgentDetailPage,
-  AlertsPage,
-  AnnouncementsPage,
-  AppDetailPage,
-  AppearancePage,
-  AppsPage,
-  AuditEntryPage,
-  AutomationsPage,
-  BillingPage,
-  BillingCyclesPage,
-  BillingInvoicesPage,
-  BoardSettingsPage,
-  ChannelConversationComposePage,
-  ChannelsInboxTriagePage,
-  ChannelsPage,
-  CompanyAccountPage,
-  CompanyConnectionsPage,
-  ComputersPage,
-  ConnectedMailPage,
-  ConnectionsPage,
-  ComputerDetailPage,
-  SecurityProjectPage,
-  SecurityProjectFindingPage,
-  FinanceSettingsPage,
-  TablePage,
-  TableRowPage,
-  TablesDeletedPage,
-  TablesImportPage,
-  TablesPage,
-  ExecutorSessionPage,
-  ExecutorSessionsPage,
-  FeedbackPage,
-  IntegrationPage,
-  KeysPage,
-  KnowledgeBasePage,
-  ModelPricingPage,
-  ModelsPage,
-  ModelProfilesPage,
-  SuperModelsPage,
-  NewAgentPage,
-  NewsPage,
-  NotificationsPage,
-  OpsHealthPage,
-  OrganizationPage,
-  EnterprisePage,
-  AdminSecurityPage,
-  OrganizationPairedAgentDetailPage,
-  PersonalSecurityRedirect,
-  OverviewPage,
-  PairedAgentDetailPage,
-  PeoplePage,
-  GooglePage,
-  GoogleAccountPage,
-  PersonalAccountPage,
-  PersonalUsagePage,
-  PolicyPage,
-  ProjectDashboardPage,
-  ProjectDirectoryPage,
-  SharedBoardPage,
-  ProjectView,
-  ProjectsIndexPage,
-  PushCredentialsPage,
-  SearchPage,
-  SecretsPage,
-  SecurityPage,
-  SessionDebugPage,
-  SuperUsersPage,
-  CloudBrowserSettingsPage,
-  SettingsProfilePage,
-  StatusDetailPage,
-  StatusesPage,
-  TaskSetCreatePage,
-  TaskSetDetailPage,
-  TeamPage,
-  SmsNumbersPage, SmsNumberPage,
-  SmsAddNumberPage, SmsApplicationPage, SmsTeamNumberPage,
-  EmailAddressesPage, AddEmailAddressPage, EmailAddressAccountPage,
-  TeamsPage,
-  TelemetryPage,
-  ThreadsPage,
-  TeamCalendarPage,
-  ToolDetailPage,
-  ToolsPage,
-  TriggerDetailPage,
-  UnreadMessagesPage,
-  UsagePage,
-  WorkflowDesignerPage,
-  YourComputersPage,
-  preloadChannelsPage,
+  AgentDetailPage, AgentListingPage, AgentPublishPage, AgentStorePage, AgentStoreReviewPage,
+  AgentTemplateAgentPage, AgentTemplatePage, AgentTemplatesPage, PlatformSkillsPage, ToolFeedbackPage,
+  AgentStoreSubmissionPage, SafeguardingCasePage, SafeguardingPage, SupervisedConversationsPage,
+  AgentCommunicationPage, AgentCommunicationHistoryPage, AgentTodoDetailPage, AgentMailboxPage, AgentsPage,
+  SiteAgentsPage, NewSiteAgentPage, SiteAgentDetailPage, AlertsPage, AnnouncementsPage, AppDetailPage,
+  AppearancePage, AppsPage, AuditEntryPage, AutomationsPage, BillingPage, BillingCyclesPage, BillingInvoicesPage,
+  BoardSettingsPage, ChannelConversationComposePage, ChannelsInboxTriagePage, ChannelsPage, CompanyAccountPage,
+  CompanyConnectionsPage, ComputersPage, ConnectedMailPage, ConnectionsPage, ComputerDetailPage,
+  SecurityProjectPage, SecurityProjectFindingPage, FinanceSettingsPage, TablePage, TableRowPage, TablesDeletedPage,
+  TablesImportPage, TablesPage, ExecutorSessionPage, ExecutorSessionsPage, FeedbackPage, IntegrationPage, KeysPage,
+  KnowledgeBasePage, ModelPricingPage, ModelsPage, ModelProfilesPage, SuperModelsPage, NewAgentPage, NewsPage,
+  NotificationsPage, OpsHealthPage, OrganizationPage, EnterprisePage, AdminSecurityPage,
+  OrganizationPairedAgentDetailPage, PersonalSecurityRedirect, OverviewPage, PairedAgentDetailPage, PeoplePage,
+  GooglePage, GoogleAccountPage, PersonalAccountPage, PersonalUsagePage, PolicyPage, ProjectDashboardPage,
+  ProjectDirectoryPage, SharedBoardPage, ProjectView, ProjectsIndexPage, PushCredentialsPage, SearchPage,
+  SecretsPage, SecurityPage, SessionDebugPage, SuperUsersPage, CloudBrowserSettingsPage, SettingsProfilePage,
+  StatusDetailPage, StatusesPage, TaskSetCreatePage, TaskSetDetailPage, TeamPage, SmsNumbersPage, SmsNumberPage,
+  SmsAddNumberPage, SmsApplicationPage, SmsTeamNumberPage, EmailAddressesPage, AddEmailAddressPage,
+  EmailAddressAccountPage, TeamsPage, TelemetryPage, ThreadsPage, TeamCalendarPage, ToolDetailPage, ToolsPage,
+  TriggerDetailPage, UnreadMessagesPage, UsagePage, WorkflowDesignerPage, YourComputersPage, preloadChannelsPage,
 } from './router-lazy-pages'
 
-// Every screen below loads on demand. The names imported eagerly above are
-// what a session needs before, or instead of, a screen: the shell and layout
-// roots (`RootLayout`, `AdminShellLayout`, `FamilyShellLayout`), the auth gate
-// (`LoginRoute`, `BootstrapPage`; the provider callback completes on
-// `LoginRoute` itself), the catch-all (`NotFoundPage`) and the error screen
-// (`RouteErrorPage`, which is what a screen that failed to load shows).
-// Everything else is behind `React.lazy` in `router-lazy-pages.ts`, so the
-// first download stops shipping the conversation, the workflow designer, the
-// agent designer, every settings tab and every governance page before a
-// reader opens one (docs/standards/admin/first-load.md;
-// docs/plans/2026-09-05-admin-architecture-review/audit/05-pages-routing.md
-// F1, audit/09-boundary-errors-tests.md F5).
-//
-// The conversation screen (`ChannelsPage`) is lazy too, but it is where almost
-// every session lands, so its code is asked for ahead of its route
-// (`preloadChannelsPage`): by `main.tsx` when the document opens in Channels,
-// by `ConversationCodeWhenIdle` below from every other work screen, and by a
-// prewarmed navigation into Channels (`navigation/prewarm.ts`). Code that has
-// arrived renders without this boundary's fallback.
-//
-// `suspended` is the one Suspense boundary: it lives here, not in
-// `RootLayout`/`AdminShellLayout`, so a suspended screen still lands inside
-// the same container the settle
-// (docs/navigation/verification-and-settle.md §12) measures for its `h1`,
-// and the fallback is the shared `Skeleton` so a loading chunk reads like a
-// loading screen, never a jump in the push/pop motion (§3).
-// The fallback is marked so the navigation e2e suite's "settled" wait can
-// tell a loading chunk from a landed screen: the layer animation finishes
-// before the chunk arrives, and a check that reads the screen at that moment
-// would read the Skeleton (e2e/navigation/lib/freeze.mjs).
+// Only the shell, auth gate, not-found and error screens are eager. Work
+// screens share an intent loader with their route (docs/standards/admin/first-load.md).
+// Keep the one Suspense boundary inside the measured page. The marked fallback
+// lets PageArrival distinguish a pending chunk from a settled destination.
 const routeLoading = (variant: SkeletonVariant): ReactElement => <RouteLoading variant={variant} />
 
 // `beside` mounts with the screen, so only once the screen's code has arrived.
@@ -190,7 +75,7 @@ const ConversationCodeWhenIdle = () => {
 
 const lazyElement = (Component: ComponentType, variant: SkeletonVariant, superAdminOnly = false): ReactElement => {
   const page = suspended(Component, variant, <ConversationCodeWhenIdle />)
-  return superAdminOnly ? <SuperAdminRoute>{page}</SuperAdminRoute> : page
+  return registerScreenElement(superAdminOnly ? <SuperAdminRoute>{page}</SuperAdminRoute> : page, Component)
 }
 
 
@@ -219,6 +104,11 @@ const ContextualListRoute = ({ to }: { to: string }) => {
   const phoneLayout = usePhoneLayout()
   return phoneLayout ? null : <RedirectRoute to={to} />
 }
+
+const contextualList = (to: string) => ({
+  element: <ContextualListRoute to={to} />,
+  handle: { splitDestination: to },
+})
 
 export const createAppRouter = (basename = '/') => {
   const router = createBrowserRouter([
@@ -375,7 +265,7 @@ export const createAppRouter = (basename = '/') => {
       { path: '/projects/:projectId/docs/spaces/:spaceId/items/*', element: lazyElement(ProjectView, 'board') },
       { path: '/knowledge-base/views/:productView', element: lazyElement(KnowledgeBasePage, 'list') },
       // ── Communication ────────────────────────────────────────────────────
-      { path: '/comms', element: <ContextualListRoute to="/comms/dashboard" /> },
+      { path: '/comms', ...contextualList('/comms/dashboard') },
       ...createClientsRoutes(lazyElement),
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
@@ -386,7 +276,7 @@ export const createAppRouter = (basename = '/') => {
       { path: '/mail/:source/:accountId/compose', element: lazyElement(ConnectedMailPage, 'feed') },
 
       // ── Admin: the rail's section ─────────────────────────────────────────
-      { path: '/admin', element: <ContextualListRoute to="/admin/agents" /> },
+      { path: '/admin', ...contextualList('/admin/agents') },
       // Agents — everyone's first group: agents, apps, computers, automations.
       { path: '/admin/agents', element: lazyElement(AgentsPage, 'list') },
       { path: '/admin/site-agents', element: lazyElement(SiteAgentsPage, 'list') },
@@ -523,7 +413,7 @@ export const createAppRouter = (basename = '/') => {
         element: lazyElement(PairedAgentDetailPage, 'detail'),
       },
       // The avatar menu opens only Your settings.
-      { path: '/settings', element: <ContextualListRoute to="/settings/profile" /> },
+      { path: '/settings', ...contextualList('/settings/profile') },
       { path: '/settings/profile', element: lazyElement(SettingsProfilePage, 'detail') },
       { path: '/settings/notifications', element: lazyElement(NotificationsPage, 'detail') },
       { path: '/settings/appearance', element: lazyElement(AppearancePage, 'detail') },
@@ -568,5 +458,14 @@ export const createAppRouter = (basename = '/') => {
   },
   ], { basename })
   setAdminFaultRoutes(router.routes)
+  registerScreenRoutes(router.routes)
+  // Start the download before React schedules the destination render. A direct
+  // entry still waits for the auth gate, as do all of the screen's data reads.
+  let previous = router.state.matches
+  router.subscribe(({ matches }) => {
+    if (matches === previous) return
+    previous = matches
+    preloadMatchedScreens(matches)
+  })
   return router
 }

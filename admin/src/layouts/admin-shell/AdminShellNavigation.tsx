@@ -18,12 +18,11 @@ const sidebarPlaceholder = <Skeleton variant="list" count={9} />
 type ShellNavigationOptions = {
   shell: ReturnType<typeof useAdminShell>
   attentionCountByProjectId: Map<string, number>
-  threadUnreadCount: number
 }
 
 /** One section selection supplies the pinned column, phone root and drawer. */
 export const buildShellNavigation = ({
-  shell, attentionCountByProjectId, threadUnreadCount,
+  shell, attentionCountByProjectId,
 }: ShellNavigationOptions) => {
   // The DM's read-only trigger can live at an Admin address with that section
   // closed. Keep Channels beside it and underneath it on the phone stack.
@@ -75,7 +74,6 @@ export const buildShellNavigation = ({
         visibleSidebarProjects={shell.visibleSidebarProjects}
         visibleStarredEntries={shell.visibleStarredEntries}
         standaloneChannels={shell.standaloneChannels}
-        threadsUnreadCount={threadUnreadCount}
         unreadMessageCount={shell.unreadMessageCount}
       />
     </Suspense>

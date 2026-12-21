@@ -1,13 +1,6 @@
 import { useId } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import {
-  faAws,
-  faCloudflare,
-  faGithub,
-  faMeta,
-  faMicrosoft,
-} from '@fortawesome/free-brands-svg-icons'
 import type { DevModelVendor } from '@nessie/schemas/dev-model-preferences'
+import { aws, cloudflare, github, meta, microsoft } from './vendor-marks'
 
 const ANTHROPIC_RAYS = Array.from({ length: 12 }, (_, index) => {
   const angle = (index * Math.PI) / 6 + 0.09
@@ -21,11 +14,11 @@ const ANTHROPIC_RAYS = Array.from({ length: 12 }, (_, index) => {
 
 const brandIconFor = (slugOrName: string) => {
   const lower = slugOrName.toLowerCase()
-  if (lower.includes('llama') || lower.includes('meta')) return faMeta
-  if (lower.includes('github') || lower.includes('copilot')) return faGithub
-  if (lower.includes('bedrock') || lower.includes('nova') || lower.includes('aws')) return faAws
-  if (lower.includes('phi') || lower.includes('azure') || lower.includes('microsoft')) return faMicrosoft
-  if (lower.includes('cloudflare')) return faCloudflare
+  if (lower.includes('llama') || lower.includes('meta')) return meta
+  if (lower.includes('github') || lower.includes('copilot')) return github
+  if (lower.includes('bedrock') || lower.includes('nova') || lower.includes('aws')) return aws
+  if (lower.includes('phi') || lower.includes('azure') || lower.includes('microsoft')) return microsoft
+  if (lower.includes('cloudflare')) return cloudflare
   return null
 }
 
@@ -136,7 +129,9 @@ export const ModelVendorLogo = ({
   if (brandIcon) {
     return (
       <span aria-hidden="true" className={boxClass}>
-        <FontAwesomeIcon className="h-[18px] w-[18px]" icon={brandIcon} />
+        <svg className="h-[18px] w-[18px]" fill="currentColor" viewBox={brandIcon.viewBox}>
+          <path d={brandIcon.path} />
+        </svg>
       </span>
     )
   }
