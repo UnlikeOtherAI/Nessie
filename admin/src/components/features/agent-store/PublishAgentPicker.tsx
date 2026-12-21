@@ -32,41 +32,7 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
   const navigate = useOpenRoute()
   const { token } = useAuthSession()
   const [query, setQuery] = useState('')
-  const { data, isError, isPending } = usePublishableAgents(open)
-  const needle = query.trim().toLowerCase()
-  // A built-in agent is nobody's to publish, so it is not offered here at all;
-  // the store lists those itself. Every other agent stays, with its reason.
-  const own = useMemo(
-    () => (data?.agents ?? []).filter((agent) => agent.notPublishableReason !== 'built_in'),
-    [data],
-  )
-  const agents = useMemo(
-    () => own.filter((agent) =>
-      needle.length === 0
-      || agent.name.toLowerCase().includes(needle)
-      || agent.role.toLowerCase().includes(needle)),
-    [own, needle],
-  )
-  const reasonLabel: Record<AgentStoreNotPublishableReason, string> = {
-    built_in: t('doorway.notPublishableBuiltIn'),
-    external_product: t('doorway.notPublishableExternal'),
-    helper: t('doorway.notPublishableHelper'),
-    local_model: t('doorway.notPublishableLocal'),
-    not_yours_to_edit: t('doorway.notPublishableNotYours'),
-  }
-  const stateLine = (agent: AgentStorePublishableAgent): string => {
-    if (!agent.publishable && agent.notPublishableReason) return reasonLabel[agent.notPublishableReason]
-    if (agent.openVersionStatus === 'in_review') return t('mine.stateInReview')
-    if (agent.openVersionStatus) return t('mine.stateDraft')
-    if (agent.listingStatus === 'listed') {
-      if (agent.listingAudience === 'global') return t('mine.stateListedGlobal')
-      return agent.listingAudience === 'organization'
-        ? t('mine.stateListedOrganization')
-        : t('mine.stateListedTeam')
-    }
-    return agent.role
-  }
-
+  const { list: { isError, isPending }, own, agents, stateLine, needle } = usePublishChoices(open, query)
   return (
     <Dialog onClose={onClose} open={open} size="md" title={t('picker.title')}>
       <div className="grid gap-3" data-testid="publish-agent-picker">
@@ -123,4 +89,45 @@ export const PublishAgentPicker = ({ onClose, open }: PublishAgentPickerProps) =
       </div>
     </Dialog>
   )
+}
+
+export function usePublishChoices(open: boolean, query: string) {
+  const { t } = useTranslation('agentStore')
+  const list = usePublishableAgents(open)
+  const { data } = list
+  const needle = query.trim().toLowerCase()
+  // A built-in agent is nobody's to publish, so it is not offered here at all;
+  // the store lists those itself. Every other agent stays, with its reason.
+  const own = useMemo(
+    () => (data?.agents ?? []).filter((agent) => agent.notPublishableReason !== 'built_in'),
+    [data],
+  )
+  const agents = useMemo(
+    () => own.filter((agent) =>
+      needle.length === 0
+      || agent.name.toLowerCase().includes(needle)
+      || agent.role.toLowerCase().includes(needle)),
+    [own, needle],
+  )
+  const reasonLabel: Record<AgentStoreNotPublishableReason, string> = {
+    built_in: t('doorway.notPublishableBuiltIn'),
+    external_product: t('doorway.notPublishableExternal'),
+    helper: t('doorway.notPublishableHelper'),
+    local_model: t('doorway.notPublishableLocal'),
+    not_yours_to_edit: t('doorway.notPublishableNotYours'),
+  }
+  const stateLine = (agent: AgentStorePublishableAgent): string => {
+    if (!agent.publishable && agent.notPublishableReason) return reasonLabel[agent.notPublishableReason]
+    if (agent.openVersionStatus === 'in_review') return t('mine.stateInReview')
+    if (agent.openVersionStatus) return t('mine.stateDraft')
+    if (agent.listingStatus === 'listed') {
+      if (agent.listingAudience === 'global') return t('mine.stateListedGlobal')
+      return agent.listingAudience === 'organization'
+        ? t('mine.stateListedOrganization')
+        : t('mine.stateListedTeam')
+    }
+    return agent.role
+  }
+
+  return { own, agents, stateLine, needle, list }
 }

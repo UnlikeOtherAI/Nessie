@@ -17,6 +17,7 @@ const Statuses = lazy(() => import('../../components/features/native-admin/Statu
 const StatusDetail = lazy(() => import('../../components/features/native-admin/StatusDetail'))
 const Program = lazy(() => import('../../components/features/native-admin/Program'))
 const AuditEntry = lazy(() => import('../../components/features/native-admin/AuditEntry'))
+const AgentStore = lazy(() => import('../../components/features/native-admin/AgentStore'))
 const StoreSubmission = lazy(() => import('../../components/features/native-admin/StoreSubmission'))
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
@@ -40,7 +41,7 @@ function SuperUsers({ publish }: AdminPublisher) {
 const pages = {
   agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
-  storeSubmission: StoreSubmission, statuses: Statuses, status: StatusDetail,
+  agentStore: AgentStore, storeSubmission: StoreSubmission, statuses: Statuses, status: StatusDetail,
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }

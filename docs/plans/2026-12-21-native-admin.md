@@ -49,7 +49,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Hosted |
 | `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | Hosted |
 | `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | Hosted |
-| `/admin/agent-store` | `AgentStorePage` | Hosted |
+| `/admin/agent-store` | `AgentStorePage` | Native |
 | `/admin/agent-store/:slug` | `AgentListingPage` | Hosted |
 | `/admin/apps` | `AppsPage` | Hosted |
 | `/admin/apps/:slug` | `AppDetailPage` | Hosted |

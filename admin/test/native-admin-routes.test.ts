@@ -188,3 +188,15 @@ test('review approval requires opening every instruction item on this submission
   assert.equal(instructionsOpened(items, new Set(['a', 'c'])), false)
   assert.equal(instructionsOpened(items, new Set(['a', 'b'])), true)
 })
+
+test('the Agent Store accepts scoped channel returns and listing installation only from Browse', () => {
+  const root = '/admin/agent-store?'
+  for (const query of ['view=yours', 'view=browse&audience=team', 'audience=organization&install=design-team',
+    'forChannel=10101010-1111-4000-8000-010101010101']) {
+    assert.equal(nativeAdminPage(root + query), 'agentStore')
+  }
+  for (const query of ['install=..', 'view=yours&install=design-team', 'forChannel=other', 'teamId=other',
+    'audience=team&audience=global', 'install=%2Fprivate']) {
+    assert.equal(nativeAdminPage(root + query), undefined)
+  }
+})

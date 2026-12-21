@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  agentStore: '/admin/agent-store',
   siteAgents: '/admin/site-agents',
   newSiteAgent: '/admin/site-agents/new',
   siteAgent: '/admin/site-agents/:installationId',
@@ -40,6 +41,17 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'agentStore') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'view' && ['browse', 'yours'].includes(value)) continue
+      if (key === 'audience' && ['all', 'global', 'team', 'organization'].includes(value)) continue
+      if (key === 'forChannel' && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'install' && /^[a-z0-9][a-z0-9_-]{0,199}$/i.test(value)) continue
+      return
+    }
+    return params.get('view') === 'yours' && params.has('install') ? undefined : page
+  }
   if (page === 'storeSubmission') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return

@@ -1,4 +1,4 @@
-import type { AgentListingDetail } from '@nessie/schemas'
+import type { AgentListingAppNeed, AgentListingDetail } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { Icon } from '../../primitives/icons'
