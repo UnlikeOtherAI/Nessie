@@ -16,16 +16,20 @@ export class DeepTestApiError extends Error {
 
 export type DeepTestInvestigation = {
   id: string
+  name?: string
   status: string
+  status_reason?: string | null
   source?: {
     kind?: string
     display_name?: string
+    ref?: string | null
     revision?: string | null
     metadata?: { ref?: string | null } | null
   } | null
-  pack?: { name?: string; version?: string } | null
+  pack?: { name?: string; version?: string; digest?: string; title?: string } | null
   created_at?: string
   started_at?: string | null
+  finished_at?: string | null
   completed_at?: string | null
   coverage?: DeepTestCoverageSummary | null
   progress?: DeepTestProgressSummary | null
@@ -33,17 +37,27 @@ export type DeepTestInvestigation = {
 
 export type DeepTestCoverageSummary = {
   artifacts?: {
+    discovered?: number
     total?: number
     in_scope?: number
     context?: number
     excluded?: number
     accounted?: number
+    unclaimed?: number
   }
   obligations?: {
     total?: number
     terminal?: number
     by_status?: Record<string, number>
+    reused?: number
+    completion?: number
   }
+  requirements?: Array<{
+    key: string
+    title?: string
+    total?: number
+    by_status?: Record<string, number>
+  }>
   by_requirement?: Array<{
     key: string
     title?: string
@@ -56,7 +70,9 @@ export type DeepTestCoverageSummary = {
 
 export type DeepTestProgressSummary = {
   obligations?: { total?: number; terminal?: number; by_status?: Record<string, number> }
-  work_items?: { total?: number; by_status?: Record<string, number> }
+  work_items?: { total?: number; by_status?: Record<string, number>; by_kind?: Record<string, number> }
+  executions?: { total?: number; running?: number; by_status?: Record<string, number> }
+  findings?: { total?: number; by_status?: Record<string, number>; by_severity?: Record<string, number> }
 }
 
 export type DeepTestFindingRow = {
@@ -72,6 +88,7 @@ export type DeepTestFindingRow = {
   recommendation?: string | null
   requirement_key?: string | null
   created_at?: string
+  subjects?: Array<{ id?: string; kind?: string; key?: string }>
   evidence?: Array<{
     id?: string
     role?: string
@@ -86,6 +103,7 @@ export type DeepTestFindingRow = {
     } | null
     excerpt?: string | null
     content?: string | null
+    summary?: string | null
   }>
   review?: {
     verdict?: string | null
@@ -120,6 +138,7 @@ export type DeepTestClient = {
     },
   ) => Promise<DeepTestInvestigation>
   startInvestigation: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestInvestigation>
+  listInvestigations?: (ctx: DeepTestClientCallContext) => Promise<DeepTestInvestigation[]>
   getInvestigation: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestInvestigation>
   listFindings: (ctx: DeepTestClientCallContext, investigationId: string) => Promise<DeepTestFindingRow[]>
   getFinding: (ctx: DeepTestClientCallContext, findingId: string) => Promise<DeepTestFindingRow>
@@ -183,6 +202,14 @@ export const createDeepTestClient = (
       request(ctx, 'POST', '/v1/investigations', body),
     startInvestigation: (ctx, investigationId) =>
       request(ctx, 'POST', `/v1/investigations/${encodeURIComponent(investigationId)}/start`, {}),
+    listInvestigations: async (ctx) => {
+      const page = await request<{ items?: DeepTestInvestigation[] }>(
+        ctx,
+        'GET',
+        '/v1/investigations?limit=100',
+      )
+      return Array.isArray(page?.items) ? page.items : []
+    },
     getInvestigation: (ctx, investigationId) =>
       request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}`),
     listFindings: async (ctx, investigationId) => {
@@ -198,12 +225,13 @@ export const createDeepTestClient = (
     getCoverage: (ctx, investigationId) =>
       request(ctx, 'GET', `/v1/investigations/${encodeURIComponent(investigationId)}/coverage`),
     listRequirements: async (ctx, investigationId) => {
-      const page = await request<{ items: DeepTestRequirementRow[] }>(
+      // DeepTest2 returns a raw array for `/requirements`; tolerate a paged envelope too.
+      const raw = await request<DeepTestRequirementRow[] | { items?: DeepTestRequirementRow[] }>(
         ctx,
         'GET',
         `/v1/investigations/${encodeURIComponent(investigationId)}/requirements?limit=500`,
       )
-      return Array.isArray(page?.items) ? page.items : []
+      return Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : []
     },
     listPacks: (ctx) => request(ctx, 'GET', '/v1/packs'),
   }

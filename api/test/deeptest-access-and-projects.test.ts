@@ -138,17 +138,49 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
     startInvestigation: async () => ({
       id: 'inv-1',
       status: 'running',
-      source: { revision: 'deadbeef12345678', metadata: { ref: 'main' } },
+      source: { kind: 'git', display_name: 'git.northwind.test/payments', ref: 'main', revision: 'deadbeef12345678' },
       started_at: '2026-12-20T12:00:00.000Z',
     }),
-    getInvestigation: async () => ({
-      id: 'inv-1',
-      status: 'completed',
-      source: { revision: 'deadbeef12345678', metadata: { ref: 'main' } },
-      started_at: '2026-12-20T12:00:00.000Z',
-      completed_at: '2026-12-20T12:05:00.000Z',
-      progress: { obligations: { total: 4, terminal: 4 } },
-    }),
+    listInvestigations: async () => [
+      {
+        id: 'inv-1',
+        status: 'completed',
+        source: { kind: 'git', display_name: 'git.northwind.test/payments', ref: 'main', revision: 'deadbeef12345678' },
+        started_at: '2026-12-20T12:00:00.000Z',
+        finished_at: '2026-12-20T12:05:00.000Z',
+      },
+      {
+        id: 'inv-external-2',
+        status: 'running',
+        source: { kind: 'git', display_name: 'git.northwind.test/payments', ref: 'release', revision: 'cafebabe99990000' },
+        started_at: '2026-12-20T12:10:00.000Z',
+      },
+    ],
+    getInvestigation: async (_ctx, investigationId) =>
+      investigationId === 'inv-external-2'
+        ? {
+            id: 'inv-external-2',
+            status: 'running',
+            source: { kind: 'git', display_name: 'git.northwind.test/payments', ref: 'release', revision: 'cafebabe99990000' },
+            started_at: '2026-12-20T12:10:00.000Z',
+            coverage: {
+              artifacts: { discovered: 10, in_scope: 8, context: 1, excluded: 1, accounted: 6 },
+              obligations: { total: 4, by_status: { satisfied: 2, violated: 1, open: 1 } },
+              requirements: [{ key: 'auth.webhook-signature', title: 'Webhook signature verification', total: 2, by_status: { satisfied: 1, violated: 1 } }],
+            },
+            progress: { findings: { total: 1 } },
+          }
+        : {
+            id: 'inv-1',
+            status: 'completed',
+            source: { kind: 'git', display_name: 'git.northwind.test/payments', ref: 'main', revision: 'deadbeef12345678' },
+            started_at: '2026-12-20T12:00:00.000Z',
+            finished_at: '2026-12-20T12:05:00.000Z',
+            coverage: {
+              artifacts: { discovered: 10, in_scope: 8, context: 1, excluded: 1, accounted: 8 },
+              obligations: { total: 4, by_status: { satisfied: 3, violated: 1 } },
+            },
+          },
     listFindings: async () => [
       {
         id: 'find-1',
@@ -161,19 +193,22 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
         recommendation: 'Verify HMAC signature before parsing JSON.',
         requirement_key: 'auth.webhook-signature',
         created_at: '2026-12-20T12:04:00.000Z',
-        evidence: [
-          {
-            artifact_path: 'src/webhook.ts',
-            verification: 'verified',
-            locator: { path: 'src/webhook.ts', start_line: 12, end_line: 18 },
-            excerpt: 'app.post("/hook", (req) => handle(req.body))',
-          },
-        ],
+        subjects: [{ id: 'sub-1', kind: 'file', key: 'src/webhook.ts' }],
       },
     ],
-    getFinding: async () => (await deepTestClient.listFindings({} as any, 'inv-1'))[0]!,
+    getFinding: async () => ({
+      ...(await deepTestClient.listFindings({} as any, 'inv-1'))[0]!,
+      evidence: [
+        {
+          artifact_path: 'src/webhook.ts',
+          verification: 'verified',
+          locator: { path: 'src/webhook.ts', start_line: 12, end_line: 18 },
+          summary: 'app.post("/hook", (req) => handle(req.body))',
+        },
+      ],
+    }),
     getCoverage: async () => ({
-      artifacts: { total: 10, in_scope: 8, context: 1, excluded: 1, accounted: 8 },
+      artifacts: { discovered: 10, in_scope: 8, context: 1, excluded: 1, accounted: 8 },
       limitations: [],
     }),
     listRequirements: async () => [
@@ -293,9 +328,17 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
       },
     },
     securityProjectReview: {
+      findMany: async () =>
+        state.reviews.map((r) => ({ projectId: r.projectId, investigationId: r.investigationId })),
       create: async ({ data }: any) => {
-        state.reviews.unshift({ id: 'rev-1', ...data, finishedAt: null })
-        return state.reviews[0]
+        const row = { id: `rev-${state.reviews.length + 1}`, finishedAt: null, ...data }
+        state.reviews.unshift(row)
+        return row
+      },
+      update: async ({ where, data }: any) => {
+        const row = state.reviews.find((r) => r.id === where.id)
+        if (row) Object.assign(row, data)
+        return row
       },
     },
     task: {
@@ -389,10 +432,20 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
     (err: any) => err.code === 'SECURITY_PROJECT_NOT_FOUND' && err.statusCode === 404,
   )
 
-  // 6. Verified member Alice reads project detail, finding detail, and creates a real Board ticket.
+  // 6. Verified member Alice reads project detail (which adopts external DeepTest2 jobs and syncs snapshots),
+  //    finding detail, and creates a real Board ticket.
   const detail = await getSecurityProjectDetail(deps, actorFor(ALICE_ID, 'uoa-alice'), 'req-8', PROJECT_ID)
+  assert.equal(detail.reviews.length, 2)
+  assert.equal(detail.reviews[0]?.id, 'inv-external-2')
+  assert.equal(detail.reviews[0]?.branch, 'release')
+  assert.equal(detail.reviews[0]?.parts[0]?.done, 3)
+  assert.equal(detail.reviews[0]?.parts[0]?.total, 4)
+  assert.equal(detail.reviews[1]?.id, 'inv-1')
+  assert.equal(detail.reviews[1]?.finishedAt, '2026-12-20T12:05:00.000Z')
   assert.equal(detail.findings.length, 1)
+  assert.equal(detail.findings[0]?.where, 'src/webhook.ts')
   assert.equal(detail.project.open.high, 1)
+  assert.equal(detail.coverage?.files.total, 10)
   assert.equal(detail.coverage?.files.checked, 8)
   const findingDetail = await getSecurityFindingDetail(
     deps,
@@ -402,6 +455,7 @@ test('DeepTest service enforces UOA KYC + org contract, isolates security projec
     'find-1',
   )
   assert.equal(findingDetail.finding.evidence[0]?.verified, true)
+  assert.equal(findingDetail.finding.evidence[0]?.lines[0], 'app.post("/hook", (req) => handle(req.body))')
   const ticket = await ensureSecurityFindingTicket(
     deps,
     actorFor(ALICE_ID, 'uoa-alice'),

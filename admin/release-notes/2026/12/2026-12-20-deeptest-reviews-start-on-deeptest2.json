@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "title": "DeepTest reviews start on the live DeepTest2 service",
+  "title": "DeepTest reviews and live job sync on DeepTest2",
   "changes": [
-    "Starting a review on a DeepTest security project now creates the investigation on DeepTest2 with the name it requires, and the project page reads each review's requirements correctly."
+    "Starting a review on a DeepTest security project creates the investigation with the request shape DeepTest2 expects, adopts matching DeepTest2 investigations into the project, syncs live progress, coverage, requirements, and findings, and polls running jobs automatically."
   ]
 }

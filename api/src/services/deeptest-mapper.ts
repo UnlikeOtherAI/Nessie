@@ -127,15 +127,29 @@ export const mapInvestigationToReview = (
   findingCount: number,
 ): Review => {
   const state = mapReviewState(inv.status || fallback.state)
-  const total = inv.progress?.obligations?.total ?? inv.coverage?.obligations?.total ?? 0
-  const done = inv.progress?.obligations?.terminal ?? inv.coverage?.obligations?.terminal ?? 0
+  const ob = inv.coverage?.obligations ?? inv.progress?.obligations
+  const obByStatus = ob?.by_status ?? {}
+  const terminalFromStatus =
+    (obByStatus.satisfied ?? 0)
+    + (obByStatus.violated ?? 0)
+    + (obByStatus.inconclusive ?? 0)
+    + (obByStatus.not_applicable ?? 0)
+    + (obByStatus.waived ?? 0)
+  const wi = inv.progress?.work_items
+  const wiDone =
+    (wi?.by_status?.done ?? 0)
+    + (wi?.by_status?.completed ?? 0)
+    + (wi?.by_status?.failed ?? 0)
+    + (wi?.by_status?.cancelled ?? 0)
+  const total = ob?.total ?? wi?.total ?? 0
+  const done = ob?.terminal ?? (terminalFromStatus > 0 ? terminalFromStatus : wiDone)
   return {
     id: inv.id || fallback.id,
-    branch: inv.source?.metadata?.ref || fallback.branch,
+    branch: inv.source?.ref || inv.source?.metadata?.ref || fallback.branch,
     commit: inv.source?.revision?.slice(0, 12) || fallback.commit || 'HEAD',
     startedAt: inv.started_at || inv.created_at || fallback.startedAt,
-    finishedAt: inv.completed_at ?? fallback.finishedAt,
-    findings: findingCount,
+    finishedAt: inv.finished_at ?? inv.completed_at ?? fallback.finishedAt,
+    findings: Math.max(findingCount, inv.progress?.findings?.total ?? 0),
     state,
     parts: [{ kind: 'security', done, total: Math.max(total, done) }],
   }
@@ -145,8 +159,10 @@ const firstLocation = (finding: DeepTestFindingRow): string => {
   const ev = finding.evidence?.[0]
   const path = ev?.artifact_path || ev?.path || ev?.locator?.path || ''
   const line = ev?.locator?.start_line ?? ev?.locator?.lines?.[0]
-  if (!path) return finding.requirement_key || 'repository'
-  return line ? `${path}:${line}` : path
+  if (path) return line ? `${path}:${line}` : path
+  const subjectKey = finding.subjects?.[0]?.key?.trim()
+  if (subjectKey) return subjectKey
+  return finding.requirement_key || 'repository'
 }
 
 export const mapFindingSummary = (
@@ -168,7 +184,7 @@ const mapEvidenceExcerpts = (finding: DeepTestFindingRow): CodeExcerpt[] =>
       const path = item.artifact_path || item.path || item.locator?.path || 'unknown'
       const startLine = Math.max(1, item.locator?.start_line ?? item.locator?.lines?.[0] ?? 1)
       const endLine = item.locator?.end_line ?? item.locator?.lines?.[1]
-      const rawText = item.excerpt || item.content || ''
+      const rawText = item.excerpt || item.content || item.summary || ''
       const lines = rawText ? rawText.split(/\r?\n/) : ['(verified reference in repository snapshot)']
       return {
         path,
@@ -241,6 +257,7 @@ export const mapCoverage = (
 ): Coverage | null => {
   if (!coverage && requirements.length === 0) return null
   const artifacts = coverage?.artifacts ?? {}
+  const coverageReqs = coverage?.requirements ?? coverage?.by_requirement ?? []
   const rules =
     requirements.length > 0
       ? requirements.map((req) => {
@@ -257,7 +274,7 @@ export const mapCoverage = (
             undecided,
           }
         })
-      : (coverage?.by_requirement ?? []).map((req) => {
+      : coverageReqs.map((req) => {
           const byStatus = req.by_status ?? {}
           const passed = byStatus.satisfied ?? byStatus.passed ?? 0
           const problems = byStatus.violated ?? byStatus.failed ?? 0
@@ -277,9 +294,14 @@ export const mapCoverage = (
     ...(coverage?.gaps ?? []).map((gap) => gap.message || gap.reason || '').filter(Boolean),
   ]
 
+  const discoveredTotal =
+    artifacts.discovered
+    ?? artifacts.total
+    ?? (artifacts.in_scope ?? 0) + (artifacts.context ?? 0) + (artifacts.excluded ?? 0)
+
   return {
     files: {
-      total: artifacts.total ?? 0,
+      total: discoveredTotal,
       checked: artifacts.accounted ?? artifacts.in_scope ?? 0,
       context: artifacts.context ?? 0,
       leftOut: artifacts.excluded ?? 0,
