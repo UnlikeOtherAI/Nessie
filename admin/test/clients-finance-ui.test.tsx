@@ -62,6 +62,8 @@ const mount = async (options: { picker?: boolean; crm?: boolean; filter?: boolea
   const calls: string[] = []
   const api = { get: async (path: string) => {
     calls.push(path)
+    if (path === '/api/v1/finance/entities') return { organizationId: binding.organizationId,
+      teamId: binding.teamId, entities: [], defaultEntityId: null }
     if (path === '/api/v1/finance/native/context') throw new ApiClientError('Native not configured', 'UNAVAILABLE', 503)
     if (path.startsWith('/api/v1/finance/clients/create-admission?'))
       throw new ApiClientError('Not admitted', 'FINANCE_CLIENT_UNSUPPORTED', 409, { state: 'unsupported' })
@@ -144,7 +146,8 @@ test('same shared context shows only permitted CRM context and truthful unavaila
     assert.equal(ui.text().includes('private_email'), false)
     assert.equal(ui.text().includes('Zero outstanding'), false)
     assert.ok(ui.calls.every(path => path.startsWith('/api/v1/finance/clients')
-      || path === '/api/v1/finance/drafts/capabilities' || path === '/api/v1/finance/native/context'))
+      || path === '/api/v1/finance/entities' || path === '/api/v1/finance/drafts/capabilities'
+      || path === '/api/v1/finance/native/context'), JSON.stringify(ui.calls))
     assert.ok(ui.calls.find(path => path.includes('authorityBindingId=' + binding.authorityBindingId)))
   } finally { await ui.close() }
 })

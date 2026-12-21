@@ -110,6 +110,10 @@ const contextualList = (to: string) => ({
   handle: { splitDestination: to },
 })
 
+const clientsList = contextualList('/comms/dashboard')
+const adminList = contextualList('/admin/agents')
+const settingsList = contextualList('/settings/profile')
+
 export const createAppRouter = (basename = '/') => {
   const router = createBrowserRouter([
   {
@@ -265,7 +269,7 @@ export const createAppRouter = (basename = '/') => {
       { path: '/projects/:projectId/docs/spaces/:spaceId/items/*', element: lazyElement(ProjectView, 'board') },
       { path: '/knowledge-base/views/:productView', element: lazyElement(KnowledgeBasePage, 'list') },
       // ── Communication ────────────────────────────────────────────────────
-      { path: '/comms', ...contextualList('/comms/dashboard') },
+      { path: '/comms', element: clientsList.element, handle: clientsList.handle },
       ...createClientsRoutes(lazyElement),
       { path: '/mail', element: lazyElement(ConnectedMailPage, 'feed') },
       { path: '/mail/:source/:accountId', element: lazyElement(ConnectedMailPage, 'feed') },
@@ -276,7 +280,7 @@ export const createAppRouter = (basename = '/') => {
       { path: '/mail/:source/:accountId/compose', element: lazyElement(ConnectedMailPage, 'feed') },
 
       // ── Admin: the rail's section ─────────────────────────────────────────
-      { path: '/admin', ...contextualList('/admin/agents') },
+      { path: '/admin', element: adminList.element, handle: adminList.handle },
       // Agents — everyone's first group: agents, apps, computers, automations.
       { path: '/admin/agents', element: lazyElement(AgentsPage, 'list') },
       { path: '/admin/site-agents', element: lazyElement(SiteAgentsPage, 'list') },
@@ -413,7 +417,7 @@ export const createAppRouter = (basename = '/') => {
         element: lazyElement(PairedAgentDetailPage, 'detail'),
       },
       // The avatar menu opens only Your settings.
-      { path: '/settings', ...contextualList('/settings/profile') },
+      { path: '/settings', element: settingsList.element, handle: settingsList.handle },
       { path: '/settings/profile', element: lazyElement(SettingsProfilePage, 'detail') },
       { path: '/settings/notifications', element: lazyElement(NotificationsPage, 'detail') },
       { path: '/settings/appearance', element: lazyElement(AppearancePage, 'detail') },
