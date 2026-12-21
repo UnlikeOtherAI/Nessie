@@ -118,7 +118,7 @@ export const checkAgentEmailBodyMedia = async (deps: AgentMediaReadDeps, input: 
   (await validateEmailBodyMedia(deps, input)).status
 
 export const prepareAgentEmailBodyMedia = (
-  deps: AgentMediaReadDeps & EmailPicturePublishDeps, input: AgentMediaInput, beforePublish?: () => void,
+  deps: AgentMediaReadDeps & EmailPicturePublishDeps, input: AgentMediaInput, beforePublish?: () => void | Promise<void>,
 ) => prepareEmailBodyMedia(deps, input, beforePublish)
 
 export const prepareEmailBodyMedia = async (

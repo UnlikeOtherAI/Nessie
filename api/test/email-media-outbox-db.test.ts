@@ -6,7 +6,9 @@ import { loadConfig } from '@nessie/config'
 import { disconnectPrismaClient } from '@nessie/db'
 import type { FileService } from '@nessie/runtime'
 import { DOCUMENT_PUBLIC_LINK_PATHS, formatEmailDocumentAddress } from '@nessie/schemas'
-import { createLivePersonDisplayResolver, prepareOutboxItems, type ConnectedMailDeps } from '@nessie/team-admin'
+import {
+  admitOutboxScheduleMediaPublication, createLivePersonDisplayResolver, prepareOutboxItems, type ConnectedMailDeps,
+} from '@nessie/team-admin'
 import { revokeDocumentPublicLink } from '@nessie/team-admin/document-public-links'
 import Fastify from 'fastify'
 
@@ -84,9 +86,33 @@ databaseTest('Outbox Send now shares a team document, and a scheduled copy refus
       assert.equal(res.statusCode, 200, res.body)
       assert.deepEqual(res.json().data, { documents: [{ pageId: page.id, title: page.title, state }], refusals: [] })
     }
+    const checkHeld = async () => {
+      assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
+      const held = await prisma.outboxItem.findUniqueOrThrow({ where: { id: sendNow!.id } })
+      assert.equal(held.status, 'to_review')
+      assert.equal(held.revision, 0)
+      assert.equal(held.sendKey, null)
+      assert.equal(held.scheduleId, null)
+      assert.equal(messages.length, 0)
+    }
     try {
       await check('willShare')
-      assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
+      await assert.rejects(prisma.$transaction(tx => admitOutboxScheduleMediaPublication(tx,
+        { organizationId, teamId, userId: memberId }, sendNow!.id, {
+          actor: actor(organizationId, f.outsiderId, teamId), expectedRevision: 0, message,
+          now: new Date(), sendAt: new Date(Date.now() + 120_000),
+        })), { code: 'OUTBOX_NOT_AUTHORIZED' })
+      await checkHeld()
+      for (const [offset, reason] of [
+        [-60_000, 'OUTBOX_SCHEDULE_IN_PAST'], [91 * 86_400_000, 'OUTBOX_SCHEDULE_TOO_FAR'],
+      ] as const) {
+        const refused = await post(`/api/v1/comms/outbox/items/${sendNow!.id}/schedule`, {
+          expectedRevision: 0, message, sendAt: new Date(Date.now() + offset).toISOString(),
+        })
+        assert.equal(refused.statusCode, 400, refused.body)
+        assert.ok(refused.body.includes(reason), refused.body)
+        await checkHeld()
+      }
       const suppression = await prisma.newsletterSuppression.create({ data: {
         organizationId, teamId, email: 'blocked@example.test', kind: 'unsubscribed', scopeKey: 'all',
       } })
@@ -97,12 +123,7 @@ databaseTest('Outbox Send now shares a team document, and a scheduled copy refus
         })
         assert.equal(blocked.statusCode, 409, blocked.body)
         assert.match(blocked.body, /OUTBOX_SEND_FAILED/)
-        assert.equal(await prisma.documentPublicLink.count({ where: { pageId: page.id } }), 0)
-        const held = await prisma.outboxItem.findUniqueOrThrow({ where: { id: sendNow!.id } })
-        assert.equal(held.status, 'to_review')
-        assert.equal(held.sendKey, null)
-        assert.equal(held.scheduleId, null)
-        assert.equal(messages.length, 0)
+        await checkHeld()
       }
       await prisma.newsletterSuppression.delete({ where: { id: suppression.id } })
       const sent = await post(`/api/v1/comms/outbox/items/${sendNow!.id}/send`, { expectedRevision: 0, message })

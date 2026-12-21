@@ -6,6 +6,7 @@ import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxIte
   OutboxListQuery } from '@nessie/schemas'
 import {
   admitOutboxMediaPublication,
+  admitOutboxScheduleMediaPublication,
   claimOutboxItemForSend,
   loadOutboxItem,
   outboxAnswerableItems,
@@ -136,7 +137,8 @@ const requireSender = async (deps: OutboxDeps, actor: AuthorizedActionContext, s
  * answer is a refusal naming it.
  */
 const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope,
-  id: string, input: OutboxItemUpdate, person?: EmailMediaPerson): Promise<void> => {
+  id: string, input: OutboxItemUpdate, person?: EmailMediaPerson,
+  schedule?: { now: Date; sendAt: Date }): Promise<void> => {
   const row = await loadOutboxItem(deps.prisma, scope, id)
   requireOutboxStatus(row, ['to_review', 'scheduled'])
   requireOutboxRevision(row, input.expectedRevision)
@@ -147,7 +149,9 @@ const admitOutboxSend = async (deps: OutboxDeps, actor: AuthorizedActionContext,
   if (row.channel !== 'email') return
   const body = outboxMessageFor('email', input.message).body
   const beforePublish = hasEmailBodyMedia(body)
-    ? () => deps.prisma.$transaction(tx => admitOutboxMediaPublication(tx, scope, id, input))
+    ? () => deps.prisma.$transaction(tx => schedule
+      ? admitOutboxScheduleMediaPublication(tx, scope, id, { ...input, actor, ...schedule })
+      : admitOutboxMediaPublication(tx, scope, id, input))
     : undefined
   await prepareActorEmailMedia(deps, actor, body, person, beforePublish)
     .catch((error: unknown) => {
@@ -187,8 +191,8 @@ export const scheduleOutboxItemSend = async (
   deps: OutboxDeps, actor: AuthorizedActionContext, scope: OutboxScope, id: string, input: OutboxItemSchedule,
   now: Date = new Date(), person?: EmailMediaPerson,
 ): Promise<OutboxItem> => {
-  await admitOutboxSend(deps, actor, scope, id, input, person)
-  await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
-    expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))
+  const schedule = { now, sendAt: new Date(input.sendAt) }
+  await admitOutboxSend(deps, actor, scope, id, input, person, schedule)
+  await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { ...input, actor, ...schedule }))
   return readOutboxItem(deps, actor, scope, id)
 }
