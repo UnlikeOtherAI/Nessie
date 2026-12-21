@@ -15,6 +15,16 @@ private fun Uri.proposalQuery(): Map<String, String> {
     return names.associateWith { checkNotNull(getQueryParameter(it)).also { value -> check(value.isNotEmpty()) } }
 }
 
+// Edit preserves a partial form. The card service omits cleared fields,
+// including optional recipients. Never restore them from the card defaults.
+internal fun mailProposalFields(read: (String) -> Any?): Map<String, String> =
+    listOf("to", "cc", "bcc", "subject", "body").associate { name ->
+        val value = read(name) ?: ""
+        check(value is String)
+        val key = if (name == "body" || name == "subject") name else name + "Text"
+        key to value
+    }
+
 /** The server-owned edit action pins the sender and reply. Never trust recipient
  * fields, sender identity or reply metadata supplied on a deep link. */
 internal suspend fun PageSession.mailProposal(
@@ -39,11 +49,5 @@ internal suspend fun PageSession.mailProposal(
     val resolution = card.obj("resolution")
     check(resolution.text("actionKey") == "edit")
     val values = resolution.getJSONObject("values")
-    val form = JSONObject()
-    for (name in listOf("to", "cc", "bcc", "subject", "body")) {
-        val value = values.get(name)
-        check(value is String)
-        form.put(if (name == "body" || name == "subject") name else name + "Text", value)
-    }
-    return MailProposal(form, reference.text("inReplyTo"))
+    return MailProposal(JSONObject(mailProposalFields(values::opt)), reference.text("inReplyTo"))
 }

@@ -69,7 +69,9 @@ export async function checkRecovery(origin) {
   assert.equal((await read(voice + '/capability')).available, true)
   const card = await read(origin + '/api/v1/agents/agent-cards/' + recovery.proposal)
   assert.equal(card.actions[0].href, '/channels/inbox/mail/mailbox/' + mailAccountIds.operations + '/compose?folder=INBOX')
-  assert.equal(card.resolution.values.subject, 'Proposed proof')
+  assert.deepEqual(card.resolution.values, {
+    to: 'proofs@example.invalid', subject: 'Proposed proof', body: 'Please check the trim.',
+  })
   assert.equal(card.mailCompose.accountId, mailAccountIds.operations)
   const signature = origin + '/api/v1/comms/email-signature'
   const proofSignature = (await read(signature + '/catalog')).templates[1]

@@ -29,7 +29,7 @@ export function androidRecovery(ids, mailbox) {
     if (path === agents + '/agent-cards/' + proposal && method === 'GET') return json({
       cardId: proposal, mailCompose: { source: 'mailbox', accountId: mailbox, folder: 'INBOX' },
       actions: [{ key: 'edit', href: '/channels/inbox/mail/mailbox/' + mailbox + '/compose?folder=INBOX' }],
-      resolution: { actionKey: 'edit', values: { to: 'proofs@example.invalid', cc: '', bcc: '',
+      resolution: { actionKey: 'edit', values: { to: 'proofs@example.invalid',
         subject: 'Proposed proof', body: 'Please check the trim.' } },
     })
     if (path === signature) return json({ template: standard })

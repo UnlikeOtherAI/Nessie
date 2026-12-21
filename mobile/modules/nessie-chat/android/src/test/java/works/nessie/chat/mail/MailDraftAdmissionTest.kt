@@ -48,6 +48,13 @@ class MailDraftAdmissionTest {
         assertFalse(mailIdentifier("../card"))
     }
 
+    @Test fun preservesOnlyTheResolvedProposalAndLeavesClearedFieldsEmpty() {
+        val saved = mapOf("to" to "review@example.invalid", "body" to "Please review.")
+        assertEquals(mapOf("toText" to "review@example.invalid", "ccText" to "", "bccText" to "",
+            "subject" to "", "body" to "Please review."), mailProposalFields(saved::get))
+        assertTrue(runCatching { mailProposalFields { 123 } }.isFailure)
+    }
+
     @Test fun requiresBothSourceIdentifiersWhenKnown() {
         assertTrue(matchesMailSource("provider-id", "<original>", "provider-id", "<original>"))
         assertFalse(matchesMailSource("provider-id", "<original>", "another", "<original>"))

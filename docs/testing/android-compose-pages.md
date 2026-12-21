@@ -424,7 +424,9 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   Restore the fixture with `mail-restore`.
 - Open the Operations mailbox at `/channels/inbox/mail/mailbox/<account>/compose?folder=INBOX&agentCard=<proposal>`
   with the proposal ID returned by the fixture. Check recipient, subject and
-  body before editing. Repeat with a saved card whose Edit link uses the old
+  body before editing. Clear Cc and Bcc on a card that supplied them. Both
+  must stay empty when Edit opens Mail, even when the response omits the keys.
+  Repeat with a saved card whose Edit link uses the old
   `/mail/mailbox/` prefix. Changing the account, repeating the folder or using
   a path different from the card’s own Edit link must hide the proposal.
   Choose Proof desk for the team and check the address and Studio extension 3.
