@@ -44,12 +44,18 @@ internal fun MailSendStatus(
                 actions.submit("acknowledge", session.copy("mail.saveDraftFailed")) { finish(true) }
             }
         }
+        "discarded" -> {
+            PageNote(session.mail("mail.draftGone"))
+            PageButton(session.mail("mail.newEmail"), actions.busy == null) {
+                actions.submit("new", session.copy("mail.saveDraftFailed")) { finish(true) }
+            }
+        }
         "failed" -> NessieErrorState(session.copy("Delivery failed"), layout = NessieStateLayout.Inline,
             onRetry = ::checkAgain)
         "checking" -> NessieErrorState(session.mail("compose.deliveryCheck"), onRetry = ::checkAgain)
         else -> PageNote(session.mail("compose.queued"))
     }
-    if (action.isEmpty()) return
+    if (action.isEmpty() || status == "discarded") return
     LaunchedEffect(action, checkVersion, LocalGrantRevision.current) {
         checkFailed = false
         try {
@@ -65,7 +71,7 @@ internal fun MailSendStatus(
                         release()
                         break
                     }
-                    "failed", "delivery_unknown", "update_unknown" -> break
+                    "failed", "discarded", "delivery_unknown", "update_unknown" -> break
                     "sending", "dispatching", "held", "updating" -> delay(2_000)
                     else -> { status = "checking"; break }
                 }

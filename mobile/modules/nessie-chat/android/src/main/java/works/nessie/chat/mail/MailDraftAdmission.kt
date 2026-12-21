@@ -23,7 +23,13 @@ internal suspend fun PageSession.recoverMailSendReceipt(
     account: AndroidMailAccount, receipt: JSONObject,
 ): JSONObject {
     if (receipt.text("actionId").isNotEmpty()) return receipt
-    val actionId = receipt.optJSONObject("outgoing")?.text("draftId").orEmpty()
+    val actionId = receipt.optJSONObject("outgoing")?.text("draftId").orEmpty().ifEmpty {
+        // The provider locks an in-flight replacement before touching Gmail.
+        // Check for an unconfirmed update even if the app closed during PATCH.
+        receipt.text("verifyUpdate").takeIf {
+            account.source == "gmail" && it == receipt.text("draftId")
+        }.orEmpty()
+    }
     if (actionId.isEmpty()) return receipt
     // Provider sends use the draft action ID even when the POST response is lost.
     val action = readMailSendAction(account, actionId)
@@ -43,7 +49,7 @@ internal fun mailProviderDraftId(savedDraftId: String?, routeDraftId: String): S
 
 internal data class MailComposeSeed(
     val form: JSONObject, val receipt: JSONObject, val source: JSONObject? = null,
-    val unsupportedFiles: List<JSONObject>? = null,
+    val unsupportedFiles: List<JSONObject>? = null, val proposal: MailProposal? = null,
 )
 
 internal fun canEditGmailDraft(editable: Boolean, fingerprints: List<String>): Boolean =
@@ -71,6 +77,7 @@ internal suspend fun loadMailComposeSeed(
     // Delivery can consume the provider draft. The frozen request or action
     // receipt must be resolved before admitting an editable form again.
     if (receipt.hasMailSendReceipt()) return MailComposeSeed(form ?: JSONObject(), receipt)
+    val proposal = session.mailProposal(account, folder, thread)
     val draftId = receipt.mailProviderDraftId(draftRoute)
     val draft = if (draftId.isNotEmpty()) {
         val path = segment(draftId)
@@ -92,6 +99,7 @@ internal suspend fun loadMailComposeSeed(
         }
         live
     } else null
+    if (proposal != null) return MailComposeSeed(form ?: draft ?: proposal.fields, receipt, proposal = proposal)
     val message = if (thread.isNotEmpty()) {
         val path = segment(thread)
         check(path.isNotEmpty())

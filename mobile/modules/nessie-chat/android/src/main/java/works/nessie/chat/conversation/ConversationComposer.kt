@@ -269,7 +269,7 @@ internal fun ConversationComposer(
                 tools = true
             },
             accessory = {
-                dictation?.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+                dictation?.let { DictationFeedback(it, copy) }
                 if (waitingForCopies && !draft.sending) {
                     NessieErrorState(
                         copy("Posted here. Direct delivery is unconfirmed. Retry to finish sending without duplicating the post."),

@@ -36,6 +36,18 @@ class MailDraftAdmissionTest {
         assertFalse(canEditGmailDraft(true, listOf("proof", "")))
     }
 
+    @Test fun previewUsesEscapedFieldsAndOmitsEmptyLines() {
+        val text = "**Studio**\n\\{FULL\\_NAME\\}\n{PHONE}\n{EMAIL}"
+        val values = mapOf("FULL_NAME" to "Maya", "EMAIL" to "maya@example.invalid")
+        assertEquals("**Studio**\nMaya\nmaya@example.invalid", resolveSignature(text, values))
+    }
+
+    @Test fun proposedMailUsesOnlyCompleteIdentifiers() {
+        assertTrue(mailIdentifier("5E26541C-70D7-428F-AC50-4C47254AD157"))
+        assertFalse(mailIdentifier("1-1-1-1-1"))
+        assertFalse(mailIdentifier("../card"))
+    }
+
     @Test fun requiresBothSourceIdentifiersWhenKnown() {
         assertTrue(matchesMailSource("provider-id", "<original>", "provider-id", "<original>"))
         assertFalse(matchesMailSource("provider-id", "<original>", "another", "<original>"))

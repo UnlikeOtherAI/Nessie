@@ -21,12 +21,14 @@ export function draftRecovery(connectionId) {
         case 'mail-source-gone': hideSource = true; break
         case 'mail-draft-html': restriction = 'html'; break
         case 'mail-draft-attachment': restriction = 'attachment'; break
+        case 'mail-draft-discarded': action.state = 'discarded'; break
+        case 'mail-patch-uncertain': restriction = 'unknown-patch'; break
         case 'mail-draft-uncertain': action.state = 'update_unknown'; break
         case 'mail-restore':
           refusal = 0
           hideSource = false
           restriction = ''
-          if (action.state === 'update_unknown') action.state = 'draft'
+          if (['update_unknown', 'discarded'].includes(action.state)) action.state = 'draft'
           break
         default: return false
       }
@@ -40,6 +42,10 @@ export function draftRecovery(connectionId) {
         if (refusal || !['draft', 'update_unknown'].includes(action.state)) return error(refusal || 404, 'NOT_AVAILABLE', 'Draft unavailable')
         if (method === 'GET') return json({ ...content, action, editable: restriction !== 'html',
           attachments: restriction === 'attachment' ? [{ filename: 'Colour proof.pdf' }] : [] })
+        if (method === 'PATCH' && restriction === 'unknown-patch' && action.state === 'draft') {
+          action.state = 'update_unknown'
+          return error(409, 'DRAFT_NOT_SENDABLE', 'Unconfirmed update')
+        }
         if (action.state !== 'draft' || restriction) return error(409, 'DRAFT_NOT_SENDABLE', 'Inspect Gmail')
         if (method === 'PATCH') {
           content = request.postDataJSON()

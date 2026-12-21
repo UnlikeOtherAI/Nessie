@@ -89,6 +89,9 @@ internal fun MailPage(session: PageSession) {
     val directory = readPageWithPolicy(directoryKey, actions.version, clearOnAccessLoss = true) {
         session.page("$MAIL_API/accounts").rows("data")
     }
+    // A suspended stream can miss a change without disconnecting. Refresh the
+    // directory and all visible list/reader panes through their shared version.
+    RefreshVisiblePage(session, directory.loading || actions.busy != null, refresh = actions::refresh)
     val pagination = remember(session.route.owner, session.route.address, directory.denied) { MailPagination() }
     val readable = directory.value?.filter { it.optBoolean("canRead") }?.map { it.androidMailAccount() }?.toSet()
     val latestPagination by rememberUpdatedState(pagination)

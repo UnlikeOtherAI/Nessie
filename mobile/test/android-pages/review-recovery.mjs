@@ -10,6 +10,12 @@ const mail = '/api/v1/comms/mail'
 
 export function androidRecovery(ids, mailbox) {
   let attempt, retried = false, latest = false, submissions = 0, reads = 0, marked = false
+  const proposal = '567a75e5-1ebb-4379-8cd7-f19af2197583'
+  const signature = '/api/v1/comms/email-signature'
+  const standard = { id: '20000000-0000-4000-8000-000000000010', name: 'Studio', bodyMarkdown: 'Studio · {EMAIL}' }
+  const proofs = { id: '20000000-0000-4000-8000-000000000011', name: 'Proof desk',
+    bodyMarkdown: '**Proof desk**\n{PHONE}\n{EMAIL}', design: { divider: true, smallPrint: 'Studio copies only' } }
+  let signatureId = null
   let segments = 0
   const channel = { id: dm, type: 'dm', name: 'Studio helper', teamId: ids.team,
     viewerIsMember: true, viewerCanPost: true, isGroupDm: false }
@@ -18,8 +24,24 @@ export function androidRecovery(ids, mailbox) {
   const summary = () => ({ id: thread, agentId: agent, isGeneral: false,
     title: attempt?.message, channel: room(), unreadCount: marked ? 0 : 1 })
   const status = () => ({ dm, thread, agent, conversation: ids.conversation, inbound: ids.inbound,
-    action, retried, submissions, segments, question: attempt?.message, latest, reads, marked })
+    action, proposal, signatureId, retried, submissions, segments, question: attempt?.message, latest, reads, marked })
   const handle = (path, method, query, request, route, json, shared) => {
+    if (path === agents + '/agent-cards/' + proposal && method === 'GET') return json({
+      cardId: proposal, mailCompose: { source: 'mailbox', accountId: mailbox, folder: 'INBOX' },
+      actions: [{ key: 'edit', href: '/mail/mailbox/' + mailbox + '/compose?folder=INBOX' }],
+      resolution: { actionKey: 'edit', values: { to: 'proofs@example.invalid', cc: '', bcc: '',
+        subject: 'Proposed proof', body: 'Please check the trim.' } },
+    })
+    if (path === signature) return json({ template: standard })
+    if (path === signature + '/catalog') return json({ canChoose: true, signatureId, templates: [standard, proofs] })
+    if (path === signature + '/choice' && method === 'PUT') {
+      signatureId = request.postDataJSON().signatureId
+      return json({ signatureId })
+    }
+    if (path.startsWith(signature + '/values/')) return json({ values: { PHONE: 'Studio extension 3' } })
+    if (path.startsWith('/api/v1/identity/accounts/') && path.endsWith('/signature')) {
+      return json({ enabled: true, canManage: true })
+    }
     if (path === messaging + '/voice/capability' && method === 'GET') return json({ available: true })
     if (path === messaging + '/voice/transcriptions' && method === 'POST') {
       const { audioBase64, idempotencyKey, locale } = request.postDataJSON()

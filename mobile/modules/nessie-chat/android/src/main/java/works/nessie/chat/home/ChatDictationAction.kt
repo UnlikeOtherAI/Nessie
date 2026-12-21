@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -139,12 +140,24 @@ internal class PageDictation(private val publish: (String, String) -> Unit) {
 
 internal val LocalPageDictation = staticCompositionLocalOf<PageDictation?> { null }
 
-internal data class DictationControl(val action: NessieBarAction, val error: String?, val active: Boolean)
+internal data class DictationControl(val action: NessieBarAction, val error: String?, val active: Boolean,
+    val recording: Boolean, val busy: Boolean)
 
 @Composable
-internal fun ChatDictationAction(session: PageSession, onTranscript: (String) -> Unit) {
-    val control = rememberDictationControl(session, onTranscript) ?: return
-    with(control.action) { NessieIconButton(icon, label, onClick, enabled = enabled) }
+internal fun DictationFeedback(control: DictationControl, copy: PageCopy) {
+    if (control.busy) NessieSpinner(label = copy("Loading…"))
+    else if (control.recording) {
+        val start = remember { android.os.SystemClock.elapsedRealtime() }
+        var seconds by remember { mutableLongStateOf(0) }
+        LaunchedEffect(start) {
+            while (true) {
+                delay(1_000)
+                seconds = (android.os.SystemClock.elapsedRealtime() - start) / 1_000
+            }
+        }
+        NessieText(String.format(copy.locale, "%d:%02d", seconds / 60, seconds % 60),
+            role = NessieTextRole.Mono)
+    }
     control.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
 }
 
@@ -215,5 +228,5 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
                 }
             }
         }
-    return DictationControl(action, error, recording || busy)
+    return DictationControl(action, error, recording || busy, recording, busy)
 }

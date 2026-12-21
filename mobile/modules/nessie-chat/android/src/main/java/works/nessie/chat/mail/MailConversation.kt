@@ -181,6 +181,7 @@ internal fun MailCompose(
         PageButton(session.copy("Refresh")) { admissionRetry++ }
         return
     }
+    val fields = receipt.optJSONObject("form") ?: initial.value?.proposal?.fields
     val self = grant.text("address")
     val originalTo = recipients(message?.optJSONArray("to").mailRecipients()).filterNot { it.equals(self, true) }
     val from = message?.let { recipients(it.text("replyTo").ifEmpty { it.text("from") }).firstOrNull() }.orEmpty()
@@ -188,19 +189,19 @@ internal fun MailCompose(
     val replyTo = if (mode == "replyAll") (listOfNotNull(primary) + originalTo).distinctBy { it.lowercase() }
         else listOfNotNull(primary ?: originalTo.firstOrNull())
     var to by remember(address) {
-        mutableStateOf(receipt.optJSONObject("form")?.text("toText") ?: session.uri.getQueryParameter("to") ?: if (message != null && mode != "forward") {
+        mutableStateOf(fields?.text("toText") ?: session.uri.getQueryParameter("to") ?: if (message != null && mode != "forward") {
             replyTo.joinToString(", ")
         } else seed.optJSONArray("to").mailRecipients())
     }
     var cc by remember(address) {
         val replyCc = recipients(message?.optJSONArray("cc").mailRecipients())
             .filterNot { candidate -> candidate.equals(self, true) || replyTo.any { it.equals(candidate, true) } }
-        mutableStateOf(receipt.optJSONObject("form")?.text("ccText") ?: if (mode == "replyAll") replyCc.distinctBy { it.lowercase() }.joinToString(", ")
+        mutableStateOf(fields?.text("ccText") ?: if (mode == "replyAll") replyCc.distinctBy { it.lowercase() }.joinToString(", ")
         else seed.optJSONArray("cc").mailRecipients())
     }
-    var bcc by remember(address) { mutableStateOf(receipt.optJSONObject("form")?.text("bccText") ?: seed.optJSONArray("bcc").mailRecipients()) }
+    var bcc by remember(address) { mutableStateOf(fields?.text("bccText") ?: seed.optJSONArray("bcc").mailRecipients()) }
     var subject by remember(address) {
-        mutableStateOf(receipt.optJSONObject("form")?.text("subject") ?: session.uri.getQueryParameter("subject") ?: (message?.text("subject")?.ifBlank { null } ?: seed.text("subject")).let {
+        mutableStateOf(fields?.text("subject") ?: session.uri.getQueryParameter("subject") ?: (message?.text("subject")?.ifBlank { null } ?: seed.text("subject")).let {
             when {
                 message == null || it.isEmpty() -> it
                 mode == "forward" -> if (it.startsWith("Fwd:", true)) it else "Fwd: $it"
@@ -215,9 +216,9 @@ internal fun MailCompose(
             "\n\n---------- ${session.copy("Forward")} ----------\n" +
                 "${session.copy("From")}: ${message.text("from")}\n${session.copy("Subject")}: ${message.text("subject")}\n\n$text"
         } else if (message == null) seed.text("body") else ""
-        mutableStateOf(receipt.optJSONObject("form")?.text("body") ?: session.uri.getQueryParameter("body") ?: initialText)
+        mutableStateOf(fields?.text("body") ?: session.uri.getQueryParameter("body") ?: initialText)
     }
-    var signature by remember(address) { mutableStateOf(seed.optBoolean("includeSignature", true)) }
+    var signature by remember(address) { mutableStateOf(seed.opt("includeSignature") as? Boolean) }
     var rich by remember(address) { mutableStateOf(seed.text("format") != "plain") }
     var draftId by remember(address) { mutableStateOf(receipt.mailProviderDraftId(draftRoute)) }
     var createKey by remember(address) { mutableStateOf(receipt.text("createKey").ifEmpty { UUID.randomUUID().toString() }) }
@@ -241,7 +242,11 @@ internal fun MailCompose(
     val pickFile = rememberMailFilePicker(session, actions, onUploaded = ::attach)
     val pickMedia = rememberMailFilePicker(session, actions, media = true, onUploaded = ::attach)
     val enabled = actions.busy == null && sendId.isEmpty() && pendingSend == null
-    val ready = enabled && recipients(to).isNotEmpty() && body.isNotBlank()
+    val call by AgentCalls.current.collectAsState()
+    val mic = if (enabled && call == null) rememberDictationControl(session) {
+        body = listOf(body, it).filter(String::isNotBlank).joinToString(" ")
+    } else null
+    val ready = enabled && mic?.active != true && recipients(to).isNotEmpty() && body.isNotBlank()
 
     fun payload(): JSONObject = JSONObject().put("to", JSONArray(recipients(to)))
         .put("cc", JSONArray(recipients(cc))).put("bcc", JSONArray(recipients(bcc)))
@@ -253,6 +258,10 @@ internal fun MailCompose(
         .apply {
             if (draftRoute.isNotEmpty() && account.source == "gmail") put("retainedAttachmentFingerprints",
                 JSONArray(attachments.map { it.text("fingerprint") }.filter(String::isNotEmpty)))
+            initial.value?.proposal?.let { proposal ->
+                if (thread.isNotEmpty()) put("providerThreadId", thread)
+                if (proposal.inReplyTo.isNotEmpty()) put("inReplyTo", proposal.inReplyTo)
+            }
             if (message != null && mode != "forward") {
                 put("providerThreadId", thread)
                 message.text("messageId").takeIf(String::isNotEmpty)?.let { put("inReplyTo", it) }
@@ -273,7 +282,9 @@ internal fun MailCompose(
     }
 
     suspend fun releaseSend() {
-        store.save(freeze().put("draftId", "").put("createKey", UUID.randomUUID().toString()))
+        val next = freeze()
+        if (!receipt.has("verifyUpdate")) next.put("draftId", "").put("createKey", UUID.randomUUID().toString())
+        store.save(next)
         admissionRetry++
         pendingSend = null
         sendingStatus = ""
@@ -286,9 +297,21 @@ internal fun MailCompose(
         val current = draftId
         val path = account.endpoint + "/drafts"
         // Persist the creation key before any request that can create a draft.
-        store.save(freeze())
-        val result = if (current.isEmpty()) session.post(path, outgoing.put("idempotencyKey", createKey))
-        else session.exchange("$path/${segment(current)}", "PATCH", outgoing).obj("data")
+        val updatingGmail = current.isNotEmpty() && account.source == "gmail"
+        store.save(freeze().apply { if (updatingGmail) put("verifyUpdate", current) })
+        val result = try {
+            if (current.isEmpty()) session.post(path, outgoing.put("idempotencyKey", createKey))
+            else session.exchange("$path/${segment(current)}", "PATCH", outgoing).obj("data")
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            if (!updatingGmail) throw failure
+            // The provider may have replaced the bytes. Recheck its action
+            // before allowing further edits or continuing to Send.
+            admissionRetry++
+            throw failure
+        }
+        if (updatingGmail) store.save(freeze())
         if (current.isEmpty()) {
             check(result.id.isNotEmpty())
             draftId = result.id
@@ -313,13 +336,14 @@ internal fun MailCompose(
     }
     if (store.editFailed && enabled) NessieErrorState(session.copy("mail.saveDraftFailed"),
         layout = NessieStateLayout.Inline, onRetry = { store.enqueueEdit(form) })
-    LaunchedEffect(address, snapshot, pendingSend, sendId) {
+    LaunchedEffect(address, snapshot, pendingSend, sendId, mic?.active) {
         if (providerDraft && ready && snapshot != admittedSnapshot && snapshot != savedSnapshot) {
             delay(1_500)
             if (actions.busy == null) actions.submit("draft", session.copy("mail.saveDraftFailed")) { save() }
         }
     }
     if (sendId.isNotEmpty() || sendingStatus == "delivery_unknown") {
+        LaunchedEffect(sendId) { actions.clearError() }
         val expected = sendId
         MailSendStatus(session, account, actions, expected, sendingStatus, undoUntil,
             release = { if (expected == sendId) releaseSend() },
@@ -345,14 +369,16 @@ internal fun MailCompose(
             if (rich && enabled) EmailBodyEditor(session, label, body) { body = it }
             else NessieTextArea(body, { body = it }, label, enabled = enabled)
         }
-        val call by AgentCalls.current.collectAsState()
         if (enabled) {
-            if (call == null) ChatDictationAction(session) { body = listOf(body, it).filter(String::isNotBlank).joinToString(" ") }
+            mic?.let {
+                NessieIconButton(it.action.icon, it.action.label, it.action.onClick, enabled = it.action.enabled)
+                DictationFeedback(it, session.copy)
+            }
             NessieChipStrip {
                 NessieChip(session.copy(if (rich) "Rich" else "Plain"), isSelected = rich, onClick = { rich = !rich })
-                NessieChip(session.copy("Signature"), isSelected = signature, onClick = { signature = !signature })
             }
         }
+        MailSignature(session, account, grant, actions, signature, enabled && mic?.active != true) { signature = it }
         if (savedSnapshot == snapshot) PageNote(session.copy("Draft saved"))
         attachments.forEach { file ->
             NessieAttachmentPill(file.text("filename").ifEmpty { file.text("name") },

@@ -36,6 +36,14 @@ export async function checkRecovery(origin) {
   assert.equal((await read(draft)).editable, false)
   await control('mail-draft-attachment')
   assert.equal((await read(draft)).attachments[0].fingerprint, undefined)
+  await control('mail-restore')
+  await control('mail-patch-uncertain')
+  assert.equal((await write(draft, { body: 'Unconfirmed' }, 'PATCH')).status, 409)
+  assert.equal((await read(status)).state, 'update_unknown')
+  await control('mail-draft-discarded')
+  assert.equal((await read(status)).state, 'discarded')
+  assert.equal((await fetch(draft, { headers })).status, 404)
+  await control('mail-restore')
   await control('mail-draft-uncertain')
   assert.equal((await read(status)).state, 'update_unknown')
   assert.equal((await read(draft)).action.state, 'update_unknown')
@@ -58,6 +66,13 @@ export async function checkRecovery(origin) {
   const { recovery } = await (await control('android-recovery')).json()
   const voice = origin + '/api/v1/messaging/voice'
   assert.equal((await read(voice + '/capability')).available, true)
+  const card = await read(origin + '/api/v1/agents/agent-cards/' + recovery.proposal)
+  assert.equal(card.resolution.values.subject, 'Proposed proof')
+  assert.equal(card.mailCompose.accountId, mailAccountIds.operations)
+  const signature = origin + '/api/v1/comms/email-signature'
+  const proofSignature = (await read(signature + '/catalog')).templates[1]
+  assert.equal((await write(signature + '/choice', { signatureId: proofSignature.id }, 'PUT')).status, 200)
+  assert.equal((await read(signature + '/catalog')).signatureId, proofSignature.id)
   const speech = await write(voice + '/transcriptions', { audioBase64: 'AAA=', idempotencyKey: draftId, locale: 'en' })
   assert.equal((await speech.json()).data.transcript, 'Check the paper weight')
   const [room] = await read(origin + '/api/v1/messaging/channels')

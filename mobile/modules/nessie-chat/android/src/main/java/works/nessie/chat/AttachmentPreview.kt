@@ -104,6 +104,11 @@ private fun decodeAttachment(file: File, fullResolution: Boolean): Bitmap {
     return checkNotNull(BitmapFactory.decodeFile(file.path, options))
 }
 
+internal suspend fun PageSession.signatureImage(path: String, cache: File): Bitmap =
+    previewAttachment(path, cache, previewByteLimit) { file ->
+        previewDecoding.withLock { withContext(Dispatchers.IO) { decodeAttachment(file, false) } }
+    }
+
 private data class RenderedAttachment(val bitmap: Bitmap, val pages: Int = 1)
 
 private fun renderPdfPage(file: File, number: Int): RenderedAttachment {

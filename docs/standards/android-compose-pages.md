@@ -13,8 +13,9 @@ A new grant revision restarts the read. If no revision arrives within 12 seconds
 and the same route is still active, offer retry. A 403 or 404 clears the snapshot
 immediately. This handling never resubmits a write.
 
-Inline Calendar and Mail editors defer direct-launch notifications until dismissal. Calendar
-refreshes on return to the foreground. Contacts refreshes every 15 seconds while visible and
+Inline Calendar and Mail editors defer direct-launch notifications until dismissal.
+On return to the foreground, refresh Calendar and recheck Mail’s account directory and
+visible list and thread, even if the change stream is still connected. Contacts refreshes every 15 seconds while visible and
 idle. During credential renewal, keep the Calendar editor mounted and block saves until the
 current account can read the event again. Drop the editor if that read confirms access loss.
 Outbox polls while visible and retains edits and the pending save identity per item and viewer in the active team
@@ -170,7 +171,13 @@ transcript into the originating draft. Never send the draft automatically.
 
 Only edit an existing Gmail draft when the live provider marks it editable and
 every attachment has a stable fingerprint. Otherwise point to Gmail. Keep an
-unconfirmed draft update distinct from an unconfirmed delivery.
+unconfirmed draft update distinct from an unconfirmed delivery. Before a Gmail
+replacement, checkpoint its action ID. Reconcile failures before editing again.
+A discarded action ends the draft and offers a new email.
+For an agent's mail proposal, match the resolved edit action to the requested
+card, account, folder and thread before applying any fields. Load the signature
+choice from the team catalogue. Keep the message override separate from the
+team choice and mailbox default.
 For Mail, check the action ID, provider and connection before accepting its
 status. A confirmed undo releases the receipt and rotates the request keys.
 For Dev steering, use the admitted link and the original client action ID

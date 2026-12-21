@@ -287,6 +287,11 @@ team agent question. Cancel each confirmation before accepting it. A channel lin
 excerpt should work without confirmation. At 900 dp with the sidebar at 40%, archive the
 thread and check that Budget remains visible in the inbox. Reset the fixture to restore the row.
 
+With a Mail thread open, put Nessie in the background. Use `disable-mail` without
+sending a change event. On return check the directory and thread requests, then
+verify the message is gone and Open settings is available. Use `enable-mail` and
+return again. Open the thread and repeat on a phone and from a direct link.
+
 Open Calendar, tap Sofia Rossi and check that her week opens. Return from background and
 check the request log for a fresh calendar read. Repeat with a draft and an expired token.
 Confirm that the draft survives renewal, then revoke access and check that it disappears.
@@ -411,6 +416,15 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   to simulate a provider update without confirmation. Check that the update
   warning and New email replace the retry loop, including with a frozen send.
   Verify New email opens an empty form. Reset with `mail-restore`.
+- Use `mail-patch-uncertain` before changing an existing Gmail draft. On Save
+  or autosave, the editor must give way to the update warning without another
+  write. Set `mail-draft-discarded` and refresh. Expect a missing draft notice
+  and New email, with no endless retry. Restore the fixture with `mail-restore`.
+- Open the Operations mailbox at `/mail/mailbox/<account>/compose?folder=INBOX&agentCard=<proposal>`
+  with the proposal ID returned by the fixture. Check recipient, subject and
+  body before editing. Changing the folder or account must hide the proposal.
+  Choose Proof desk for the team and check the address and Studio extension 3.
+  Turn the signature off for one email and check the saved team choice persists.
 - Open a writable conversation or Mail composer. With local dictation missing,
   tap the microphone and compare the setup and team choices. Cancel and verify
   no segment reached the fixture. Choose the team, grant microphone access,

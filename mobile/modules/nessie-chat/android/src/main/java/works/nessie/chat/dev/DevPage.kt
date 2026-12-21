@@ -212,7 +212,12 @@ private fun DevLogRow(session: PageSession, entry: JSONObject) {
     NessieCard {
         NessieCardHeader(tool.text("name").ifBlank { session.devWord("log.kind", kind) },
             eyebrow = devDetails(date, if (entry.optBoolean("truncated")) session.dev("log.shortened") else ""),
-            status = session.devWord("log.tool", tool.text("status")).ifBlank { null })
+            status = session.devWord("log.tool", tool.text("status")).ifBlank { null },
+            tone = when (tool.text("status")) {
+                "failed" -> NessieTone.Danger
+                "succeeded" -> NessieTone.Success
+                else -> NessieTone.Info
+            })
         SelectionContainer { CardText(entry.text("text")) }
         val output = tool.text("output")
         var expanded by remember { mutableStateOf(false) }
