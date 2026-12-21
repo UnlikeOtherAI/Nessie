@@ -14,6 +14,7 @@ const server = await createServer({ root: ADMIN_ROOT, configFile: false,
   plugins: [react(), tailwindcss()],
   resolve: { dedupe: ['react', 'react-dom'], alias: {
     '@nessie/client-core': resolve(ADMIN_ROOT, '../packages/client-core/src/index.ts'),
+    '@nessie/schemas/team-interface': resolve(ADMIN_ROOT, '../packages/schemas/src/team-interface.ts'),
     '@nessie/schemas': resolve(ADMIN_ROOT, '../packages/schemas/src/index.ts'),
     '@nessie/executor-protocol': resolve(ADMIN_ROOT, '../executor/packages/protocol/src'),
     '@unlikeotherai/billing-statement-protocol': resolve(ADMIN_ROOT, '../packages/billing-statement-protocol/src/index.ts'),
