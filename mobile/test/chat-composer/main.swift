@@ -97,8 +97,13 @@ let restored = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder
 check(restored == first, "an attempt survives being stored")
 var opening = first
 opening.targetThreadId = project
+opening.nativeBrowserClientId = "bbbbbbbb-0000-4000-8000-000000000088"
 let restoredOpening = try! JSONDecoder().decode(ChatSendAttempt.self, from: JSONEncoder().encode(opening))
 check(restoredOpening.targetThreadId == project, "opening target thread survives restart")
+check(ChatSendReconciliation.requestBody(restoredOpening)["nativeBrowserClientId"] as? String
+  == opening.nativeBrowserClientId, "a retry retains the original browser document")
+check(ChatSendReconciliation.requestBody(first)["nativeBrowserClientId"] == nil,
+      "a send without a browser leaves the choice to Nessie")
 check(
   canonical(ChatSendReconciliation.requestBody(first)) == canonical(ChatSendReconciliation.requestBody(restored)),
   "a retry after a restart repeats the same request")

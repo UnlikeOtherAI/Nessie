@@ -53,6 +53,7 @@ enum ChatSendReconciliation {
       body["alsoSendToChannel"] = attempt.alsoSendToChannel
     }
     if attempt.requiresConfirmation { body["requiresConfirmation"] = true }
+    if let client = attempt.nativeBrowserClientId { body["nativeBrowserClientId"] = client }
     if let device = attempt.kelpieDeviceId { body["kelpieDeviceId"] = device }
     return body
   }

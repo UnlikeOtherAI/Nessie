@@ -2,7 +2,7 @@
   "intro": "Wenn ein Agent einen Browser nutzt – um auf einer Website zu buchen, zu bestellen, zu veröffentlichen oder etwas nachzuschlagen –, können Sie jeden Schritt aus der Unterhaltung heraus verfolgen, den Browser in einem eigenen Fenster behalten, während Sie etwas anderes tun, und jederzeit übernehmen. Der Agent wartet, solange Sie die Kontrolle haben, und macht weiter, sobald Sie sie zurückgeben.",
   "desktop": {
     "title": "Kelpie auf deinem Computer",
-    "text": "Lassen Sie Nessie auf Ihrem Mac oder Windows-PC geöffnet und angemeldet, damit der Agent dort Kelpie verwenden kann. Sie können die Anfrage auch von einem anderen Gerät aus senden, zum Beispiel vom Smartphone. Auf dem Mac können Sie Kelpie auch über „Fenster“ → „Browser öffnen“ starten. Im Kontomenü der Desktop-App steht „Browser auf diesem Gerät öffnen“ neben „Diktat“. Auf dem Mac findest du beide Befehle auch unter Nessie → Werkzeuge."
+    "text": "Nessie verwendet zuerst den integrierten Browser dieser App, dann einen Computer, auf dem du bei Nessie angemeldet bist, und erst danach den kostenpflichtigen Cloud-Browser. Auf dem Computer kann sich ein Fenster öffnen, auch wenn du die Anfrage im Web stellst. Lassen Sie Nessie auf Ihrem Mac oder Windows-PC geöffnet und angemeldet, damit der Agent dort Kelpie verwenden kann. Sie können die Anfrage auch von einem anderen Gerät aus senden, zum Beispiel vom Smartphone. Auf dem Mac können Sie Kelpie auch über „Fenster“ → „Browser öffnen“ starten. Im Kontomenü der Desktop-App steht „Browser auf diesem Gerät öffnen“ neben „Diktat“. Auf dem Mac findest du beide Befehle auch unter Nessie → Werkzeuge."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Bevor Sie beginnen",
+    "title": "Vor der Nutzung des Cloud-Browsers",
     "steps": [
       "Ein Superuser der gesamten Nessie-Instanz richtet das gemeinsame Browserbase-Konto unter <strong>Superuser → Cloud-Browser</strong> ein. Sie benötigen keinen API-Schlüssel. Ihr Prepaid-Guthaben finden Sie unter <strong>Abrechnung</strong>. Browserzeit wird pro angefangener Minute zum Preis in den Browsereinstellungen berechnet. Nessie übernimmt die feste monatliche Grundgebühr.",
       "Wenn der Browser meldet, dass die Abrechnung geklärt werden muss, wählen Sie <strong>Abrechnung öffnen</strong> oder wenden Sie sich an die Administration Ihrer Organisation.",

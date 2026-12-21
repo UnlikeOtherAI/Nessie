@@ -2,7 +2,7 @@
   "intro": "Ko agent uporabi brskalnik – da rezervira, naroči, objavi ali poišče nekaj na spletnem mestu –, lahko vsak korak spremljate iz pogovora, brskalnik držite v lastnem oknu, medtem ko delate kaj drugega, in kadar koli prevzamete nadzor. Agent čaka, medtem ko imate nadzor, in nadaljuje, ko ga vrnete.",
   "desktop": {
     "title": "Uporaba brskalnika Kelpie v vašem računalniku",
-    "text": "Nessie pustite odprto in prijavljeno v računalniku Mac ali Windows, da lahko agent tam uporablja Kelpie. Zahtevo lahko pošljete iz druge naprave, tudi telefona. V Macu lahko Kelpie odprete tudi prek Okno → Odpri brskalnik. V meniju računa v namizni aplikaciji je možnost za odpiranje brskalnika poleg narekovanja. Na Macu sta obe možnosti tudi v meniju Nessie → Orodja."
+    "text": "Nessie najprej uporabi brskalnik v tej aplikaciji, nato računalnik, v katerem ste prijavljeni v Nessie, in šele nazadnje plačljivi brskalnik v oblaku. V računalniku se lahko odpre okno, tudi če zahtevo pošljete prek spleta. Nessie pustite odprto in prijavljeno v računalniku Mac ali Windows, da lahko agent tam uporablja Kelpie. Zahtevo lahko pošljete iz druge naprave, tudi telefona. V Macu lahko Kelpie odprete tudi prek Okno → Odpri brskalnik. V meniju računa v namizni aplikaciji je možnost za odpiranje brskalnika poleg narekovanja. Na Macu sta obe možnosti tudi v meniju Nessie → Orodja."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Preden začnete",
+    "title": "Pred uporabo brskalnika v oblaku",
     "steps": [
       "Superuporabnik celotne namestitve Nessie nastavi skupni račun Browserbase v razdelku <strong>Superuporabniki → Brskalniki v oblaku</strong>. Ključa API ne potrebujete. Predplačniško stanje preverite v razdelku <strong>Obračunavanje</strong>. Čas v brskalniku se obračuna za vsako začeto minuto po ceni, prikazani v nastavitvah brskalnika. Fiksno mesečno naročnino plača Nessie.",
       "Če brskalnik sporoči, da obračunavanje zahteva pozornost, izberite <strong>Odpri obračunavanje</strong> ali se obrnite na skrbnika svoje organizacije.",

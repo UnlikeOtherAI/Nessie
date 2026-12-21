@@ -13,7 +13,7 @@ import { HELPING_HAND_TOOL_IDS } from '../tool-policy.js'
  */
 export const holdStartupTools = (catalog: ToolCatalog, options: { liveRequester: boolean }): void => {
   const startup = ['system_tool_feedback',
-    ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS] : [])]
+    ...(options.liveRequester ? [MEMORY_SAVE_TOOL_ID, ...HELPING_HAND_TOOL_IDS, 'kelpie_browsers'] : [])]
   catalog.execute({ action: 'load',
     operationIds: [...catalog.snapshot().activeIds, ...startup.filter((id) => catalog.hasOperation(id))] })
 }

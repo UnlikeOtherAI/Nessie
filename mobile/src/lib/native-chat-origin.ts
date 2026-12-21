@@ -26,6 +26,10 @@ export function nativeChatGrant(
   for (const key of ['teams', 'messageLinkEntry', 'sections', 'highlightMessageId']) {
     if (typeof payload[key] === 'string') grant[key] = payload[key]
   }
+  if (typeof payload.nativeBrowserClientId === 'string'
+    && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(payload.nativeBrowserClientId)) {
+    grant.nativeBrowserClientId = payload.nativeBrowserClientId
+  }
   if (typeof payload.resumeSlot === 'string' && /^(?:[a-f0-9]{16})?$/.test(payload.resumeSlot)) {
     grant.resumeSlot = payload.resumeSlot
   }

@@ -94,7 +94,7 @@ export const BROWSER_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     summary: 'Open and use a cloud browser. This one switch covers every browser verb.',
     description:
       'Open a real Chrome browser in the cloud and navigate to an HTTPS URL. '
-      + 'For requests from a native Nessie app, use kelpie_browsers action=open on the sending device unless the person asks for cloud browsing. '
+      + 'On live requests use kelpie_browsers action=open first when available, even on web. Use cloud only when requested or no suitable personal browser is available. '
       + 'Use it when a page needs to be interacted with rather than just read — '
       + 'a site that needs clicking through, a form, an app behind a UI. For '
       + 'simply reading a public page, web_fetch is cheaper and faster. '

@@ -2,7 +2,7 @@
   "intro": "Kur një agjent përdor një shfletues — për të rezervuar, porositur, postuar ose kërkuar diçka në një faqe interneti — mund të shikoni çdo hap nga biseda, ta mbani shfletuesin në një dritare të vetën ndërsa bëni diçka tjetër, dhe të merrni drejtimin në çdo moment. Agjenti pret ndërsa e keni ju kontrollin dhe vazhdon kur ia ktheni.",
   "desktop": {
     "title": "Përdorni Kelpie në kompjuterin tuaj",
-    "text": "Lëreni Nessie të hapur dhe identifikuar në Mac ose PC-në tuaj Windows që agjenti të mund të përdorë Kelpie atje. Kërkesën mund ta dërgoni nga një pajisje tjetër, përfshirë telefonin. Në Mac mund ta hapni Kelpie edhe nga Dritarja → Hap shfletuesin. Në menunë e llogarisë së aplikacionit për kompjuter, hapja e shfletuesit gjendet pranë diktimit. Në Mac, të dyja gjenden edhe te Nessie → Veglat."
+    "text": "Nessie përdor fillimisht shfletuesin e integruar në këtë aplikacion, pastaj një kompjuter ku keni hyrë në Nessie dhe në fund shfletuesin me pagesë në renë kompjuterike. Në kompjuter mund të hapet një dritare edhe nëse e dërgoni kërkesën nga uebi. Lëreni Nessie të hapur dhe identifikuar në Mac ose PC-në tuaj Windows që agjenti të mund të përdorë Kelpie atje. Kërkesën mund ta dërgoni nga një pajisje tjetër, përfshirë telefonin. Në Mac mund ta hapni Kelpie edhe nga Dritarja → Hap shfletuesin. Në menunë e llogarisë së aplikacionit për kompjuter, hapja e shfletuesit gjendet pranë diktimit. Në Mac, të dyja gjenden edhe te Nessie → Veglat."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Para se të filloni",
+    "title": "Para se të përdorni shfletuesin në renë kompjuterike",
     "steps": [
       "Një superpërdorues i gjithë instancës Nessie konfiguron llogarinë e përbashkët Browserbase te <strong>Superpërdoruesit → Shfletuesit në re</strong>. Nuk ju duhet çelës API. Kontrolloni gjendjen e parapaguar te <strong>Faturimi</strong>. Koha në shfletues faturohet për çdo minutë të filluar, me çmimin e shfaqur te cilësimet e shfletuesit. Nessie paguan abonimin mujor fiks.",
       "Nëse shfletuesi njofton se faturimi kërkon vëmendje, zgjidhni <strong>Hap faturimin</strong> ose kontaktoni administratorin e organizatës suaj.",

@@ -2,7 +2,7 @@
   "intro": "Wanneer een agent een browser gebruikt — om te boeken, te bestellen, te plaatsen of iets op een website op te zoeken — kun je elke stap in het gesprek volgen, de browser in een eigen venster laten staan terwijl je iets anders doet, en op elk moment de controle overnemen. De agent wacht terwijl jij de controle hebt en gaat verder wanneer je hem teruggeeft.",
   "desktop": {
     "title": "Kelpie gebruiken op je computer",
-    "text": "Laat Nessie op je Mac of Windows-pc open en ingelogd zodat de agent Kelpie daar kan gebruiken. Je kunt de aanvraag vanaf een ander apparaat versturen, ook vanaf je telefoon. Op Mac kun je Kelpie ook openen via Venster → Browser openen. In het accountmenu van de desktopapp staat ‘Browser openen’ naast ‘Dicteren’. Op de Mac staan beide ook onder Nessie → Hulpmiddelen."
+    "text": "Nessie gebruikt eerst de ingebouwde browser van deze app, daarna een computer waarop je bij Nessie bent ingelogd en pas als laatste de betaalde cloudbrowser. Er kan een venster op die computer opengaan, ook als je het verzoek via het web verstuurt. Laat Nessie op je Mac of Windows-pc open en ingelogd zodat de agent Kelpie daar kan gebruiken. Je kunt de aanvraag vanaf een ander apparaat versturen, ook vanaf je telefoon. Op Mac kun je Kelpie ook openen via Venster → Browser openen. In het accountmenu van de desktopapp staat ‘Browser openen’ naast ‘Dicteren’. Op de Mac staan beide ook onder Nessie → Hulpmiddelen."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Voordat je begint",
+    "title": "Voordat je de cloudbrowser gebruikt",
     "steps": [
       "Een supergebruiker van de hele Nessie-installatie stelt het gedeelde Browserbase-account in onder <strong>Supergebruikers → Cloudbrowsers</strong>. Je hebt geen API-sleutel nodig. Bekijk je prepaidtegoed onder <strong>Facturering</strong>. Browsertijd wordt per begonnen minuut in rekening gebracht tegen de prijs in de browserinstellingen. Nessie betaalt het vaste maandabonnement.",
       "Als de browser meldt dat de facturering aandacht nodig heeft, kies dan <strong>Facturering openen</strong> of neem contact op met de beheerder van je organisatie.",

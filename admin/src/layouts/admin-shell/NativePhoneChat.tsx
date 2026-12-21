@@ -1,3 +1,6 @@
+import { nativeKelpieClientId } from '../../lib/native-kelpie'
+import { useNativeKelpieAvailable } from '../../hooks/useNativeKelpieAvailable'
+import { useNativeKelpiePresentation } from '../../facades/kelpie/useNativeKelpiePresentation'
 import { buildChannelMessagePath } from '@nessie/schemas'
 import { ANDROID_PAGE_HANDOFF_MS } from '@nessie/screen-bar'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -113,6 +116,9 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
 }) {
   const shell = useNativeShellInfo()
+  const browserClientId = useNativeKelpieAvailable() ? nativeKelpieClientId() : null
+  const [browserThread, setBrowserThread] = useState<{ owner: string; thread: string } | null>(null)
+  useNativeKelpiePresentation(browserThread?.thread, browserClientId)
   const { token, me, refreshAccessToken, refreshSession, sessionMode,
     listSignedInAccounts, switchAccount, readCurrentAccountSlot } = useAuthSession()
   const { toggleFocusMode, updating } = useFocusMode()
@@ -192,6 +198,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     const retire = () => {
       if (retired) return
       retired = true
+      setBrowserThread(previous => previous?.owner === owner ? null : previous)
       clearTimeout(watchdog)
       onAndroidPage?.(null)
       post({ owner, retire: true })
@@ -201,6 +208,11 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         navigation, routeAddress, routeState, locationKey, openAccountInWeb, select, teams } = current.current
       const info = (e as CustomEvent<{ owner: string; id: string; value: string }>).detail
       if (!isCurrentOwner() || info?.owner !== owner) return
+      if (info.id === 'browser-thread') {
+        if (browserClientId && uuidPattern.test(info.value)) setBrowserThread({ owner, thread: info.value })
+        else setBrowserThread(previous => previous?.owner === owner ? null : previous)
+        return
+      }
       if (info.id === 'ready') {
         clearTimeout(watchdog)
         onAndroidPage?.(routeKey)
@@ -325,6 +337,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
           routeBase: currentTeamPath(),
           teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
         } : {}),
+        ...(browserClientId ? { nativeBrowserClientId: browserClientId } : {}),
         ...(highlightMessageId ? { highlightMessageId } : {}),
         messageLinkEntry: new URL(currentAppFolder() + '/login', sharedBrowserOrigin() ?? window.location.origin).href,
         teams: JSON.stringify(current.current.teams.map(({ teamId: id, label, avatarImageUrl: image }) =>
@@ -345,7 +358,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     }
   }, [
     path, cleanPath, routeKey, isRoute, signedIn, userId, teamId, organizationId,
-    sessionMode, readCurrentAccountSlot, home, scope, highlightMessageId, onAndroidPage, sheetFor,
+    sessionMode, readCurrentAccountSlot, home, scope, browserClientId, highlightMessageId, onAndroidPage, sheetFor,
   ])
   useEffect(() => {
     if (token) sendToken.current?.(token)

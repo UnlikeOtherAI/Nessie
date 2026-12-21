@@ -2,7 +2,7 @@
   "intro": "Kad agent koristi preglednik — za rezervaciju, narudžbu, objavu ili pretragu nečega na web-stranici — svaki korak možete pratiti iz razgovora, držati preglednik u vlastitom prozoru dok radite nešto drugo i preuzeti upravljanje u bilo kojem trenutku. Agent čeka dok vi imate kontrolu i nastavlja kad mu je vratite.",
   "desktop": {
     "title": "Kelpie na vašem računalu",
-    "text": "Ostavite Nessie otvoren i prijavljen na svom Macu ili Windows PC-ju kako biste agentu dopustili korištenje Kelpieja. Zahtjev možete poslati s drugog uređaja, uključujući telefon. Na Macu možete otvoriti Kelpie i putem Window → Open Browser. U izborniku računa u aplikaciji za računalo opcija za otvaranje preglednika nalazi se pokraj diktiranja. Na Macu su obje opcije i pod Nessie → Alati."
+    "text": "Nessie prvo koristi ugrađeni preglednik u ovoj aplikaciji, zatim računalo na kojem ste prijavljeni u Nessie i tek onda plaćeni preglednik u oblaku. Na računalu se može otvoriti prozor čak i kad zahtjev pošaljete s weba. Ostavite Nessie otvoren i prijavljen na svom Macu ili Windows PC-ju kako biste agentu dopustili korištenje Kelpieja. Zahtjev možete poslati s drugog uređaja, uključujući telefon. Na Macu možete otvoriti Kelpie i putem Window → Open Browser. U izborniku računa u aplikaciji za računalo opcija za otvaranje preglednika nalazi se pokraj diktiranja. Na Macu su obje opcije i pod Nessie → Alati."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Prije nego što počnete",
+    "title": "Prije upotrebe preglednika u oblaku",
     "steps": [
       "Superkorisnik cijele instance Nessie postavlja zajednički račun Browserbase u odjeljku <strong>Superkorisnici → Preglednici u oblaku</strong>. Ne trebate API ključ. Provjerite unaprijed plaćeni saldo u odjeljku <strong>Naplata</strong>. Vrijeme u pregledniku naplaćuje se za svaku započetu minutu po cijeni prikazanoj u postavkama preglednika. Nessie plaća fiksnu mjesečnu pretplatu.",
       "Ako preglednik javi da naplata zahtijeva pozornost, odaberite <strong>Otvori naplatu</strong> ili se obratite administratoru svoje organizacije.",

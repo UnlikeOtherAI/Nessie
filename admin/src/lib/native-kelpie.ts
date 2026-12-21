@@ -17,10 +17,19 @@ export const nativeKelpieInstallationId = (subject?: string | null): string | un
   standby && standby.nonce === nativeKelpieNonce() && standby.subject === subject ? standby.installationId : undefined
 export const nativeKelpieClientId = (): string | null => {
   const nonce = nativeKelpieNonce()
+  if (!nonce) return null
   const info = NativeKelpieCapabilitySchema.safeParse((window as KelpieWindow).__nessieNativeKelpiePresentation)
   if (!nonce || !info.success || info.data.nonce !== nonce) return null
   if (client?.nonce !== nonce) client = { nonce, id: crypto.randomUUID() }
   return client.id
+}
+
+// Capture when composing the durable attempt. A retry keeps this document even after a reload.
+export const nativeBrowserContext = (subject?: string | null) => {
+  const nativeBrowserClientId = nativeKelpieClientId()
+  if (!nativeBrowserClientId) return {}
+  const installation = nativeKelpieInstallationId(subject)
+  return { nativeBrowserClientId, ...(installation ? { nativeBrowserInstallationId: installation.toLowerCase() } : {}) }
 }
 
 export const NATIVE_KELPIE_OPEN_EVENT = 'nessie:kelpie-open'
