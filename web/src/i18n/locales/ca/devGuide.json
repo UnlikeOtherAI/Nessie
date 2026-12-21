@@ -162,7 +162,7 @@
       "<strong>Machines</strong>: llegeix <strong>Capacity</strong> de les màquines de l’equip, dels teus ordinadors i dels ordinadors compartits amb tu, i mira les connexions de T3 Code.",
       "Una màquina: a <strong>Availability</strong>, defineix què és la màquina, les hores per a sessions de programació i compilacions, <strong>Sessions at once</strong> i <strong>Lend to the team</strong>, o prem <strong>Pause all work</strong> o <strong>Resume work</strong>. Cada canvi es desa quan el fas. Les hores usen el fus horari que es mostra sota els dies."
     ],
-    "pages": "Al web, a iOS i a Android, Dev mostra les sessions i els missatges desats en aquest dispositiu mentre es torna a connectar. Quan es comprovi el teu accés, podràs tornar a enviar missatges.",
+    "pages": "Al web, a iOS i a Android, Dev mostra les sessions i els missatges desats en aquest dispositiu mentre es torna a connectar. Quan es comprovi el teu accés, podràs tornar a enviar missatges. A iOS i Android, obriu Builderella per consultar els registres de compilació o DeepTest per seguir els tiquets existents.",
     "android": "A Android, obriu Més i trieu Dev per consultar els tiquets, llegir els registres de les sessions o canviar la disponibilitat d’una màquina. Obriu un tiquet o una sessió de programació des del menú Dev. Primer apareixen els tiquets que esperen una resposta vostra."
   },
   "words": {

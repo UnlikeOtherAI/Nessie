@@ -174,6 +174,10 @@ export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
 }
 
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
+  if (info?.androidPages === 2 && !info.nativeDev?.includes('fleetDashboard')
+    && /^\/dev\/builderella\/?\?/.test(address)) return false
+  if (info?.androidPages === 2 && !info.nativeDev?.includes('deepTest')
+    && /^\/dev\/deeptest(?:[/?]|$)/.test(address)) return false
   if (address.startsWith('/dev') && info?.androidPages === 2 && !info.nativeDev?.includes('session')) {
     const [path, search] = address.split('?')
     const view = new URLSearchParams(search).get('view')

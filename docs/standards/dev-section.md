@@ -550,9 +550,20 @@ a sidebar opens Work. Switching a machine tab replaces the same entry.
 | Live load and machine sessions | DevMonitor | DevMonitor |
 | Builds and build detail | DevBuilds | DevBuilds |
 | Failing CI and model preferences | DevCI, DevModels | DevCI, DevModels |
-| Builderella fleet selection | DevFleets | DevFleets |
+| Builderella fleets, dashboard, jobs and logs | DevFleets, DevFleetPanel | DevFleets, FleetPanel |
+| DeepTest access, agreement and ticket progress | DevDeepTest | DevDeepTest |
 
-The signed Builderella dashboard and DeepTest pages use the web presenter.
+Both mobile apps open a selected fleet at `/dev/builderella?fleet=flt_…`.
+They refresh the saved fleet directory before accepting a token and check the
+controller’s identity and the signed-in role before showing controls. The
+controller exchange uses the same encrypted envelope as the web dashboard.
+Tokens stay in memory for the selected connection. Controller responses,
+including build logs, are excluded from Dev snapshots.
+
+DeepTest reads access and agreement status live. Project and ticket progress
+require a verified identity, a signed agreement and an unlocked response.
+The identity and signing flow opens the hosted form. Neither access details
+nor project responses enter the Dev cache.
 
 ### Resuming Dev
 

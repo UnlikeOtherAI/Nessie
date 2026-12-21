@@ -21,7 +21,9 @@ enum DevSection: String, CaseIterable {
   case build
   case failingCI
   case models
-  case fleets
+  case fleetDashboard
+  case deepTest
+  case deepAgreement
 
   static var nativeSections: [String] { allCases.map(\.rawValue) }
 }
@@ -75,7 +77,9 @@ struct DevRoute: Equatable {
     case .build: return devText("build.name")
     case .failingCI: return devText("dashboard.ci")
     case .models: return devText("modelPreferences.title")
-    case .fleets: return devText("builderella.title")
+    case .fleetDashboard: return devText("builderella.title")
+    case .deepTest: return devText("nav.deepTest")
+    case .deepAgreement: return devText("deepTest.agreement.title")
     }
   }
 
@@ -104,14 +108,19 @@ struct DevRoute: Equatable {
       (.build, "/dev/builds/:buildId"),
       (.failingCI, "/dev/failing-ci"),
       (.models, "/dev/model-preferences"),
-      (.fleets, "/dev/builderella"),
+      (.deepTest, "/dev/deeptest"),
+      (.deepAgreement, "/dev/deeptest/agreement"),
+      (.fleetDashboard, "/dev/builderella"),
       (.session, "/dev/:machine/:session")
     ]
     return routes.map { ($0.0, $0.1.split(separator: "/")) }
   }()
 
   private static func section(of parts: [String]) -> DevSection? {
-    if parts.count == 3, ["t3", "deeptest", "machines"].contains(parts[1]) { return nil }
+    if parts.count == 3 {
+      if ["t3", "machines"].contains(parts[1]) { return nil }
+      if parts[1] == "deeptest", parts[2] != "agreement" { return nil }
+    }
     return patterns.first { pattern in
       parts.count == pattern.parts.count && zip(pattern.parts, parts).allSatisfy {
         $0.hasPrefix(":") || $0 == $1
@@ -123,7 +132,11 @@ struct DevRoute: Equatable {
   private static func draws(_ section: DevSection, _ query: [String: String]) -> Bool {
     let view = query["view"]
     let source = query["source"]
-    if section == .fleets { return query.isEmpty }
+    if section == .fleetDashboard {
+      if query.isEmpty { return true }
+      guard query.count == 1, let id = query["fleet"], id.count == 36, id.hasPrefix("flt_") else { return false }
+      return id.dropFirst(4).allSatisfy { "0123456789abcdef".contains($0) }
+    }
     guard query.keys.allSatisfy({ $0 == "view" || $0 == "source" }) else { return false }
     if section == .session {
       return view == nil && (source == nil || ["codex", "claude", "terminal", "local-t3"].contains(source ?? ""))

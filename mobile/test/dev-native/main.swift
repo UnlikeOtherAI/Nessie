@@ -4,6 +4,9 @@ import Foundation
 let task = "0a1b2c3d-0000-4000-8000-00000000000a"
 let examples: [(String, DevSection)] = [
   ("/dev", .work),
+  ("/dev/deeptest", .deepTest),
+  ("/dev/deeptest/agreement", .deepAgreement),
+  ("/dev/builderella?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", .fleetDashboard),
   ("/dev/work", .work),
   ("/dev/work?view=done", .work),
   ("/dev/work/" + task, .ticket),
@@ -24,7 +27,8 @@ for address in [
   precondition(DevRoute(path: address) != nil, address)
 }
 for address in [
-  "/dev/builderella?fleet=test", "/dev/deeptest", "/dev/machines?view=unknown",
+  "/dev/builderella?fleet=test", "/dev/deeptest?kyc=return", "/dev/deeptest/agreement?sign=1",
+  "/dev/builderella?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&fleet=x", "/dev/machines?view=unknown",
   "/dev/work?source=unknown", "/dev/work?view=open&view=done",
   "/dev/work?view=open&x=1", "/dev/work/" + task + "?x=1", "/dev//work", "/dev/work#top", "/comms/inbox"
 ] {

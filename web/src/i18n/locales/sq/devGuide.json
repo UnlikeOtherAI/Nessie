@@ -162,7 +162,7 @@
       "<strong>Makinat</strong>: lexoni <strong>Kapaciteti</strong> për makinat e ekipit, kompjuterët tuaj dhe kompjuterët e ndarë me ju, dhe shihni lidhjet e T3 Code.",
       "Një makinë: te <strong>Disponueshmëria</strong>, caktoni çfarë është makina, orët për seancat e kodimit dhe build-et, <strong>Seanca njëherësh</strong> dhe <strong>Huazo ekipit</strong>, ose shtypni <strong>Pauzo gjithë punën</strong> ose <strong>Vazhdo punën</strong>. Çdo zgjedhje ruhet kur e bëni. Orët përdorin zonën kohore që shfaqet nën ditët."
     ],
-    "pages": "Në ueb, iOS dhe Android, Dev shfaq seancat dhe mesazhet e ruajtura në këtë pajisje gjatë rilidhjes. Mund të dërgosh përsëri mesazhe pasi Nessie të konfirmojë qasjen tënde.",
+    "pages": "Në ueb, iOS dhe Android, Dev shfaq seancat dhe mesazhet e ruajtura në këtë pajisje gjatë rilidhjes. Mund të dërgosh përsëri mesazhe pasi Nessie të konfirmojë qasjen tënde. Në iOS dhe Android, hapni Builderella për të parë regjistrat e kompilimit ose DeepTest për të ndjekur kërkesat ekzistuese.",
     "android": "Në Android, hapni Më shumë dhe zgjidhni Dev për të parë kërkesat, për të lexuar regjistrat e sesioneve ose për të ndryshuar disponueshmërinë e një kompjuteri. Hapni një kërkesë ose një seancë programimi nga menyja Dev. Kërkesat që presin përgjigjen tuaj shfaqen të parat."
   },
   "words": {

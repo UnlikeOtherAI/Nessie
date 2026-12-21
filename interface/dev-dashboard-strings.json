@@ -1,0 +1,254 @@
+{
+  "native.fleet.token": {
+    "en-GB": "Builderella token",
+    "cs": "Token Builderelly",
+    "de": "Builderella-Token",
+    "es": "Token de Builderella",
+    "fr": "Jeton Builderella",
+    "it": "Token Builderella",
+    "en-US": "Builderella token"
+  },
+  "native.fleet.connect": {
+    "en-GB": "Sign in",
+    "cs": "Přihlásit se",
+    "de": "Anmelden",
+    "es": "Iniciar sesión",
+    "fr": "Se connecter",
+    "it": "Accedi",
+    "en-US": "Sign in"
+  },
+  "native.fleet.disconnect": {
+    "en-GB": "Sign out of Builderella",
+    "cs": "Odhlásit se z Builderelly",
+    "de": "Bei Builderella abmelden",
+    "es": "Cerrar sesión en Builderella",
+    "fr": "Se déconnecter de Builderella",
+    "it": "Esci da Builderella",
+    "en-US": "Sign out of Builderella"
+  },
+  "native.fleet.denied": {
+    "en-GB": "Check your Builderella token and try again.",
+    "cs": "Zkontrolujte token Builderelly a zkuste to znovu.",
+    "de": "Prüfe dein Builderella-Token und versuche es erneut.",
+    "es": "Comprueba tu token de Builderella e inténtalo de nuevo.",
+    "fr": "Vérifiez votre jeton Builderella et réessayez.",
+    "it": "Controlla il token Builderella e riprova.",
+    "en-US": "Check your Builderella token and try again."
+  },
+  "native.fleet.unavailable": {
+    "en-GB": "The controller is unavailable. Check your connection and retry.",
+    "cs": "Řadič není dostupný. Zkontrolujte připojení a zkuste to znovu.",
+    "de": "Der Controller ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+    "es": "El controlador no está disponible. Comprueba tu conexión y vuelve a intentarlo.",
+    "fr": "Le contrôleur est indisponible. Vérifiez votre connexion et réessayez.",
+    "it": "Il controller non è disponibile. Controlla la connessione e riprova.",
+    "en-US": "The controller is unavailable. Check your connection and retry."
+  },
+  "native.fleet.view": {
+    "en-GB": "View",
+    "cs": "Zobrazení",
+    "de": "Ansicht",
+    "es": "Vista",
+    "fr": "Vue",
+    "it": "Vista",
+    "en-US": "View"
+  },
+  "native.fleet.overview": {
+    "en-GB": "Overview",
+    "cs": "Přehled",
+    "de": "Übersicht",
+    "es": "Resumen",
+    "fr": "Vue d’ensemble",
+    "it": "Panoramica",
+    "en-US": "Overview"
+  },
+  "native.fleet.jobs": {
+    "en-GB": "Jobs",
+    "cs": "Úlohy",
+    "de": "Aufträge",
+    "es": "Trabajos",
+    "fr": "Tâches",
+    "it": "Attività",
+    "en-US": "Jobs"
+  },
+  "native.fleet.queue": {
+    "en-GB": "Queue",
+    "cs": "Fronta",
+    "de": "Warteschlange",
+    "es": "Cola",
+    "fr": "File d’attente",
+    "it": "Coda",
+    "en-US": "Queue"
+  },
+  "native.fleet.services": {
+    "en-GB": "Services",
+    "cs": "Služby",
+    "de": "Dienste",
+    "es": "Servicios",
+    "fr": "Services",
+    "it": "Servizi",
+    "en-US": "Services"
+  },
+  "native.fleet.projects": {
+    "en-GB": "Projects",
+    "cs": "Projekty",
+    "de": "Projekte",
+    "es": "Proyectos",
+    "fr": "Projets",
+    "it": "Progetti",
+    "en-US": "Projects"
+  },
+  "native.fleet.compatibility": {
+    "en-GB": "Compatibility",
+    "cs": "Kompatibilita",
+    "de": "Kompatibilität",
+    "es": "Compatibilidad",
+    "fr": "Compatibilité",
+    "it": "Compatibilità",
+    "en-US": "Compatibility"
+  },
+  "native.fleet.machines": {
+    "en-GB": "Machines",
+    "cs": "Počítače",
+    "de": "Computer",
+    "es": "Equipos",
+    "fr": "Machines",
+    "it": "Computer",
+    "en-US": "Machines"
+  },
+  "native.fleet.logs": {
+    "en-GB": "Logs",
+    "cs": "Protokoly",
+    "de": "Protokolle",
+    "es": "Registros",
+    "fr": "Journaux",
+    "it": "Log",
+    "en-US": "Logs"
+  },
+  "native.fleet.artifacts": {
+    "en-GB": "Artifacts",
+    "cs": "Artefakty",
+    "de": "Artefakte",
+    "es": "Artefactos",
+    "fr": "Artefacts",
+    "it": "Artefatti",
+    "en-US": "Artifacts"
+  },
+  "native.fleet.empty": {
+    "en-GB": "Nothing to show here yet.",
+    "cs": "Zatím tu nic není.",
+    "de": "Hier gibt es noch nichts anzuzeigen.",
+    "es": "Aún no hay nada que mostrar.",
+    "fr": "Aucun élément à afficher pour le moment.",
+    "it": "Ancora nessun elemento da mostrare.",
+    "en-US": "Nothing to show here yet."
+  },
+  "native.fleet.online": {
+    "en-GB": "Online",
+    "cs": "Online",
+    "de": "Online",
+    "es": "En línea",
+    "fr": "En ligne",
+    "it": "Online",
+    "en-US": "Online"
+  },
+  "native.fleet.offline": {
+    "en-GB": "Offline",
+    "cs": "Offline",
+    "de": "Offline",
+    "es": "Sin conexión",
+    "fr": "Hors ligne",
+    "it": "Offline",
+    "en-US": "Offline"
+  },
+  "native.fleet.back": {
+    "en-GB": "Back",
+    "cs": "Zpět",
+    "de": "Zurück",
+    "es": "Volver",
+    "fr": "Retour",
+    "it": "Indietro",
+    "en-US": "Back"
+  },
+  "native.fleet.confirm": {
+    "en-GB": "Confirm",
+    "cs": "Potvrdit",
+    "de": "Bestätigen",
+    "es": "Confirmar",
+    "fr": "Confirmer",
+    "it": "Conferma",
+    "en-US": "Confirm"
+  },
+  "native.fleet.cancel": {
+    "en-GB": "Cancel job",
+    "cs": "Zrušit úlohu",
+    "de": "Auftrag abbrechen",
+    "es": "Cancelar trabajo",
+    "fr": "Annuler la tâche",
+    "it": "Annulla attività",
+    "en-US": "Cancel job"
+  },
+  "native.fleet.unpin": {
+    "en-GB": "Unpin job",
+    "cs": "Odepnout úlohu",
+    "de": "Auftrag lösen",
+    "es": "Desfijar trabajo",
+    "fr": "Détacher la tâche",
+    "it": "Rimuovi attività dai preferiti",
+    "en-US": "Unpin job"
+  },
+  "native.fleet.renew": {
+    "en-GB": "Renew service",
+    "cs": "Prodloužit službu",
+    "de": "Dienst verlängern",
+    "es": "Renovar servicio",
+    "fr": "Renouveler le service",
+    "it": "Rinnova servizio",
+    "en-US": "Renew service"
+  },
+  "native.fleet.finish": {
+    "en-GB": "End service",
+    "cs": "Ukončit službu",
+    "de": "Dienst beenden",
+    "es": "Finalizar servicio",
+    "fr": "Arrêter le service",
+    "it": "Termina servizio",
+    "en-US": "End service"
+  },
+  "native.fleet.drain": {
+    "en-GB": "Stop accepting jobs",
+    "cs": "Přestat přijímat úlohy",
+    "de": "Keine Aufträge mehr annehmen",
+    "es": "Dejar de aceptar trabajos",
+    "fr": "Ne plus accepter de tâches",
+    "it": "Smetti di accettare attività",
+    "en-US": "Stop accepting jobs"
+  },
+  "native.fleet.resume": {
+    "en-GB": "Accept jobs",
+    "cs": "Přijímat úlohy",
+    "de": "Aufträge annehmen",
+    "es": "Aceptar trabajos",
+    "fr": "Accepter des tâches",
+    "it": "Accetta attività",
+    "en-US": "Accept jobs"
+  },
+  "native.fleet.error": {
+    "en-GB": "Unable to refresh. Try again.",
+    "cs": "Obnovení se nezdařilo. Zkuste to znovu.",
+    "de": "Aktualisierung fehlgeschlagen. Versuche es erneut.",
+    "es": "No se pudo actualizar. Inténtalo de nuevo.",
+    "fr": "Actualisation impossible. Réessayez.",
+    "it": "Aggiornamento non riuscito. Riprova.",
+    "en-US": "Unable to refresh. Try again."
+  },
+  "native.fleet.access": {
+    "en-GB": "Check access",
+    "cs": "Zkontrolovat přístup",
+    "de": "Zugriff prüfen",
+    "es": "Comprobar acceso",
+    "fr": "Vérifier l’accès",
+    "it": "Verifica accesso",
+    "en-US": "Check access"
+  }
+}

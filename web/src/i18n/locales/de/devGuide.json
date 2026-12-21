@@ -162,7 +162,7 @@
       "<strong>Rechner</strong>: Lesen Sie die <strong>Kapazität</strong> für Teamrechner, Ihre Computer und mit Ihnen geteilte Computer und sehen Sie die T3-Code-Verbindungen.",
       "Ein Rechner: Legen Sie unter <strong>Verfügbarkeit</strong> fest, was der Rechner ist, die Zeiten für Coding-Sitzungen und Builds, <strong>Gleichzeitige Sitzungen</strong> und <strong>An das Team verleihen</strong>, oder drücken Sie <strong>Alle Arbeit pausieren</strong> oder <strong>Arbeit fortsetzen</strong>. Jede Auswahl wird sofort gespeichert. Die Zeiten gelten in der Zeitzone, die unter den Tagen steht."
     ],
-    "pages": "Im Web sowie unter iOS und Android zeigt Dev beim Wiederverbinden die auf diesem Gerät gespeicherten Sitzungen und Nachrichten an. Sobald dein Zugriff bestätigt ist, kannst du wieder Nachrichten senden.",
+    "pages": "Im Web sowie unter iOS und Android zeigt Dev beim Wiederverbinden die auf diesem Gerät gespeicherten Sitzungen und Nachrichten an. Sobald dein Zugriff bestätigt ist, kannst du wieder Nachrichten senden. Öffne unter iOS und Android Builderella, um Build-Protokolle zu lesen, oder DeepTest, um bestehende Tickets zu verfolgen.",
     "android": "Öffnen Sie unter Android „Mehr“ und wählen Sie „Dev“, um Tickets und Sitzungsprotokolle zu lesen oder die Verfügbarkeit eines Rechners zu ändern. Öffne im Dev-Menü ein Ticket oder eine Programmiersitzung. Tickets, die auf deine Antwort warten, stehen oben."
   },
   "words": {

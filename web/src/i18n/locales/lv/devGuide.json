@@ -162,7 +162,7 @@
       "<strong>Machines</strong>: izlasiet komandas mašīnu, jūsu datoru un ar jums kopīgoto datoru <strong>Capacity</strong> un apskatiet T3 Code savienojumus.",
       "Mašīna: sadaļā <strong>Availability</strong> iestatiet, kas ir mašīna, stundas kodēšanas sesijām un būvējumiem, <strong>Sessions at once</strong> un <strong>Lend to the team</strong> vai nospiediet <strong>Pause all work</strong> vai <strong>Resume work</strong>. Katra izvēle tiek saglabāta uzreiz. Stundām tiek izmantota laika josla, kas parādīta zem dienām."
     ],
-    "pages": "Tīmeklī, iOS un Android ierīcēs Dev savienojuma atjaunošanas laikā rāda šajā ierīcē saglabātās sesijas un ziņojumus. Pēc piekļuves tiesību pārbaudes atkal varēsiet sūtīt ziņojumus.",
+    "pages": "Tīmeklī, iOS un Android ierīcēs Dev savienojuma atjaunošanas laikā rāda šajā ierīcē saglabātās sesijas un ziņojumus. Pēc piekļuves tiesību pārbaudes atkal varēsiet sūtīt ziņojumus. iOS un Android ierīcēs atveriet Builderella, lai apskatītu būvējumu žurnālus, vai DeepTest, lai sekotu esošajiem pieteikumiem.",
     "android": "Android ierīcē atveriet sadaļu Vairāk un izvēlieties Dev, lai skatītu pieteikumus, lasītu sesiju žurnālus vai mainītu datora pieejamību. Izvēlnē Dev atveriet uzdevumu vai programmēšanas sesiju. Vispirms tiek rādīti uzdevumi, kas gaida jūsu atbildi."
   },
   "words": {

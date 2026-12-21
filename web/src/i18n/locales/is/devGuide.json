@@ -162,7 +162,7 @@
       "<strong>Machines</strong>: lestu <strong>Capacity</strong> fyrir vélar teymisins, tölvurnar þínar og tölvur sem deilt er með þér, og skoðaðu T3 Code-tengingarnar.",
       "Vél: undir <strong>Availability</strong> stillirðu hvað vélin er, tímana fyrir forritunarlotur og smíðar, <strong>Sessions at once</strong> og <strong>Lend to the team</strong>, eða ýtir á <strong>Pause all work</strong> eða <strong>Resume work</strong>. Hver valkostur vistast um leið og þú velur hann. Tímar fylgja tímabeltinu sem sýnt er undir dögunum."
     ],
-    "pages": "Á vefnum, í iOS og Android sýnir Dev lotur og skilaboð sem vistuð eru í þessu tæki á meðan tengingin er endurheimt. Þú getur sent skilaboð aftur þegar Nessie hefur staðfest aðganginn þinn.",
+    "pages": "Á vefnum, í iOS og Android sýnir Dev lotur og skilaboð sem vistuð eru í þessu tæki á meðan tengingin er endurheimt. Þú getur sent skilaboð aftur þegar Nessie hefur staðfest aðganginn þinn. Í iOS og Android skaltu opna Builderella til að skoða byggingarskrár eða DeepTest til að fylgjast með málum sem þegar hafa verið skráð.",
     "android": "Á Android skaltu opna Meira og velja Dev til að skoða verkbeiðnir, lesa lotuskrár eða breyta því hvenær tölva er tiltæk. Opnaðu verkbeiðni eða forritunarlotu í Dev-valmyndinni. Verkbeiðnir sem bíða eftir svari frá þér birtast fyrst."
   },
   "words": {

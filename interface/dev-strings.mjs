@@ -28,6 +28,7 @@ FOREIGN.push(['executors', 'catalog.source'], ['executors', 'localT3.untitled'],
   ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers'])
 // Words only the native screens need.
 const NATIVE = {
+  ...JSON.parse(readFileSync(join(root, 'interface/dev-dashboard-strings.json'), 'utf8')),
   // A computer's own sessions, as one of three tabs on a phone: the web's "Computer sessions" does not fit.
   'native.machine.sessions': {
     'en-GB': 'Sessions', 'en-US': 'Sessions', cs: 'Relace', de: 'Sitzungen', es: 'Sesiones', fr: 'Sessions',
@@ -55,6 +56,12 @@ const put = (key, locale, value) => {
 }
 for (const locale of LOCALES) {
   const dev = Object.fromEntries(flat(read(locale, 'dev')))
+  for (const [key, value] of flat(read(locale, 'deepTest'))) {
+    if (/^(?:reviewState|ticket|severity|home\.tabs|projects|access\.agreement|access\.you|access\.people\.state|agreement)\./.test(key)
+      || key === 'access.people.title') {
+      put('deepTest.' + key, locale, value)
+    }
+  }
   for (const [key, value] of Object.entries(dev)) {
     if (GROUPS.some(group => key.startsWith(group + '.')) || SINGLE.includes(key)) put(key, locale, value)
   }

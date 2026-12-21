@@ -162,7 +162,7 @@
       "<strong>Maskiner</strong>: læs <strong>Kapacitet</strong> for teammaskiner, dine computere og computere delt med dig, og se T3 Code-forbindelserne.",
       "En maskine: under <strong>Tilgængelighed</strong> indstiller du, hvad maskinen er, timerne til kodesessioner og builds, <strong>Sessioner ad gangen</strong> og <strong>Lån ud til teamet</strong>, eller du trykker på <strong>Sæt alt arbejde på pause</strong> eller <strong>Genoptag arbejdet</strong>. Hvert valg gemmes, når du træffer det. Timerne bruger den tidszone, der vises under dagene."
     ],
-    "pages": "På nettet og i apps til iOS og Android viser Dev sessioner og beskeder, der er gemt på denne enhed, mens forbindelsen genoprettes. Du kan sende beskeder igen, når din adgang er bekræftet.",
+    "pages": "På nettet og i apps til iOS og Android viser Dev sessioner og beskeder, der er gemt på denne enhed, mens forbindelsen genoprettes. Du kan sende beskeder igen, når din adgang er bekræftet. På iOS og Android kan du åbne Builderella for at se buildlogfiler eller DeepTest for at følge eksisterende sager.",
     "android": "På Android skal du åbne Mere og vælge Dev for at se sager, læse sessionslogfiler eller ændre en maskines tilgængelighed. Åbn en opgave eller en kodningssession fra Dev-menuen. Opgaver, der venter på dit svar, står først."
   },
   "words": {

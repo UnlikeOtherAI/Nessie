@@ -162,7 +162,7 @@
       "<strong>Stroje</strong>: prečítajte si <strong>Kapacita</strong> pre tímové stroje, vaše počítače a počítače zdieľané s vami a pozrite si pripojenia T3 Code.",
       "Stroj: v časti <strong>Dostupnosť</strong> nastavte, čo stroj je, hodiny pre programátorské relácie a zostavy, <strong>Relácie naraz</strong> a <strong>Požičať tímu</strong>, alebo stlačte <strong>Pozastaviť všetku prácu</strong> alebo <strong>Obnoviť prácu</strong>. Každá voľba sa uloží hneď, ako ju urobíte. Hodiny používajú časové pásmo zobrazené pod dňami."
     ],
-    "pages": "Na webe, v systéme iOS aj v Androide sa počas obnovovania pripojenia v časti Vývoj zobrazia relácie a správy uložené v tomto zariadení. Po overení prístupu môžete znova posielať správy.",
+    "pages": "Na webe, v systéme iOS aj v Androide sa počas obnovovania pripojenia v časti Vývoj zobrazia relácie a správy uložené v tomto zariadení. Po overení prístupu môžete znova posielať správy. V systémoch iOS a Android otvorte Builderella na zobrazenie denníkov zostavenia alebo DeepTest na sledovanie existujúcich tiketov.",
     "android": "V Androide otvorte Viac a vyberte Dev. Môžete si pozrieť tikety, prečítať záznamy relácií a zmeniť dostupnosť počítača. V ponuke Dev otvorte úlohu alebo programovaciu reláciu. Najprv sa zobrazia úlohy, ktoré čakajú na vašu odpoveď."
   },
   "words": {

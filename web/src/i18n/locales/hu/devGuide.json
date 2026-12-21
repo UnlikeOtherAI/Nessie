@@ -162,7 +162,7 @@
       "<strong>Gépek</strong>: olvassa el a csapat gépeinek, a saját számítógépeinek és a megosztott számítógépeknek a <strong>Kapacitás</strong> adatát, és nézze meg a T3 Code-kapcsolatokat.",
       "Egy gép: az <strong>Elérhetőség</strong> alatt állítsa be, mi a gép, a kódolási munkamenetek és buildek óráit, az <strong>Egyidejű munkamenetek</strong> számát és a <strong>Kölcsönadás a csapatnak</strong> beállítást, vagy nyomja meg a <strong>Minden munka szüneteltetése</strong> vagy a <strong>Munka folytatása</strong> gombot. Minden választás azonnal mentődik. Az órák a napok alatt látható időzónában értendők."
     ],
-    "pages": "A weben, iOS-en és Androidon a Dev az újracsatlakozás közben megjeleníti az eszközön mentett munkameneteket és üzeneteket. A hozzáférés ellenőrzése után újra küldhetsz üzeneteket.",
+    "pages": "A weben, iOS-en és Androidon a Dev az újracsatlakozás közben megjeleníti az eszközön mentett munkameneteket és üzeneteket. A hozzáférés ellenőrzése után újra küldhetsz üzeneteket. iOS-en és Androidon a Builderella alkalmazásban nézheti meg a buildnaplókat, a DeepTestben pedig a meglévő jegyeket követheti.",
     "android": "Androidon nyissa meg a Továbbiak menüt, majd válassza a Dev lehetőséget. Itt ellenőrizheti a jegyeket, elolvashatja a munkamenetek naplóit, és módosíthatja egy gép elérhetőségét. A Dev menüből megnyithatsz egy feladatot vagy programozási munkamenetet. A válaszodra váró feladatok jelennek meg először."
   },
   "words": {

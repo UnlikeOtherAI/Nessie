@@ -162,7 +162,7 @@
       "<strong>Mašine</strong>: pročitajte <strong>Kapacitet</strong> za timske mašine, vaše računare i računare podeljene s vama, i pogledajte T3 Code veze.",
       "Mašina: pod <strong>Dostupnost</strong> podesite šta je mašina, sate za sesije kodiranja i buildove, <strong>Sesija odjednom</strong> i <strong>Pozajmi timu</strong>, ili pritisnite <strong>Pauziraj sav rad</strong> ili <strong>Nastavi rad</strong>. Svaki izbor se čuva čim ga napravite. Sati koriste vremensku zonu prikazanu ispod dana."
     ],
-    "pages": "На вебу, iOS-у и Android-у, Dev током поновног повезивања приказује сесије и поруке сачуване на овом уређају. Када Nessie потврди ваш приступ, можете поново да шаљете поруке.",
+    "pages": "На вебу, iOS-у и Android-у, Dev током поновног повезивања приказује сесије и поруке сачуване на овом уређају. Када Nessie потврди ваш приступ, можете поново да шаљете поруке. На iOS-у и Android-у отворите Builderella да прегледате евиденцију изградње или DeepTest да пратите постојеће тикете.",
     "android": "На Android-у отворите „Још“ и изаберите Dev да прегледате тикете, прочитате евиденцију сесија или промените доступност рачунара. Из менија Dev отворите задатак или сесију програмирања. Прво се приказују задаци који чекају ваш одговор."
   },
   "words": {
