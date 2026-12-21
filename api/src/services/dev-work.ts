@@ -119,7 +119,7 @@ async function readDevWorkRows(prisma: PrismaClient, resolver: SecretResolver | 
     byTask.set(link.taskId, group)
   }
   const machineIds = new Set([...envMachines.values()].flatMap(id => id ? [id] : []))
-  for (const session of native.readable.values()) if (session.machine) machineIds.add(session.machine.id)
+  for (const session of native.readable.values()) if (session.machine?.id) machineIds.add(session.machine.id)
   const instances = environments.flatMap(e => e.instanceId ? [e.instanceId] : [])
   const [machines, owners] = await Promise.all([
     machineIds.size ? prisma.executor.findMany({ where: { organizationId: scope.organizationId,

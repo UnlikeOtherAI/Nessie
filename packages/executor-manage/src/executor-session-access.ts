@@ -39,7 +39,8 @@ export const sessionSummary = (session: SummaryRow) => {
     ...(session.totalCostUsd === null ? {} : { totalCostUsd: session.totalCostUsd }),
     ...(session.lastTurnEndedAt ? { lastTurnEndedAt: session.lastTurnEndedAt.toISOString() } : {}),
     ...(pending ? { pending } : {}),
-    ...(session.transcriptSummary === null ? {} : ExecutorTranscriptSummarySchema.safeParse(session.transcriptSummary).data),
+    ...(session.transcriptSummary === null ? {}
+      : ExecutorTranscriptSummarySchema.safeParse(session.transcriptSummary).data),
   })
 }
 
