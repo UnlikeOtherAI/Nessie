@@ -23,6 +23,7 @@ test('Finance requires the installed capability, the work app and the selected A
       ['/finance/live/month-end?month=2026-11', 'monthEnd'],
       ['/finance/live/general-ledger/sources?kind=native_refund', 'ledger'],
       ['/admin/finance?section=ledger&add=account', 'ledger'],
+      ['/finance/live/clients?role=person', 'customers'],
       ['/admin/finance', 'banks'],
       ['/admin/finance?bankReturn=75b2e2fe-30d3-4231-8d9c-9effa94b0788', 'banks'],
       ['/admin/finance?section=labels', 'labels'],

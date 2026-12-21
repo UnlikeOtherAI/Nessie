@@ -95,6 +95,7 @@ private struct FinanceAdmission: View {
           case .payables: Payables(session: session)
           case .bank: FinanceBank(session: session)
           case .banks: BankConnections(session: session)
+          case .customers: FinanceCustomers(session: session)
           case .cashLookup: CashLookup(session: session)
           case .cashEdit: CashEditor(session: session)
           case .cash: FinanceCashList(session: session)
@@ -138,6 +139,7 @@ private struct FinanceAdmission: View {
 /// the original 30 seconds. A refused, late or cancelled read never prolongs access.
 struct FinanceRead<Value, Content: View>: View {
   let session: FinanceSession
+  var retireOnRenewal = false
   let load: () async throws -> Value
   @ViewBuilder let content: (Value, @escaping () -> Bool, @escaping () -> Void) -> Content
   @State private var value: Value?
@@ -172,6 +174,7 @@ struct FinanceRead<Value, Content: View>: View {
   @MainActor private func run() async {
     errorKey = nil
     while session.active && !Task.isCancelled {
+      if retireOnRenewal { value = nil; expiry = .now }
       let start = ContinuousClock.now
       do {
         let next = try await load()

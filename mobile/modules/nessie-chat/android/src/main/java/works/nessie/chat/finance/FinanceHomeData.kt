@@ -42,12 +42,15 @@ internal data class FinanceHomeData(
     val balances get() = ledgerId != null && listOf("invoice", "credit", "settlement").all { allows(it) }
 }
 
-private data class HomeSource(val data: JSONObject? = null, val failed: Boolean = false)
+internal data class HomeSource(val data: JSONObject? = null, val failed: Boolean = false)
 
-private suspend fun PageSession.source(path: String, enabled: Boolean = true): HomeSource {
+internal suspend fun PageSession.source(path: String, enabled: Boolean = true) =
+    source(enabled) { financeRead(path) }
+
+internal suspend fun source(enabled: Boolean, load: suspend () -> JSONObject): HomeSource {
     if (!enabled) return HomeSource()
     return try {
-        HomeSource(financeRead(path))
+        HomeSource(load())
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (error: Exception) {
@@ -68,7 +71,9 @@ internal suspend fun PageSession.financeHome() = coroutineScope {
     val home = async { source("cash/reports/home", prefs != null) }
     val overview = async { source("cash/reports/overview", prefs != null) }
     val access = capabilities.await().data
-    val inventory = async { source(selection.path("drafts?limit=1"), valid && access != null) }
+    val inventory = async {
+        source(valid && access != null) { draftInventory(selection.path("drafts?limit=1"), 1) }
+    }
     val context = native.await().data
     val cash = home.await().data
     val report = overview.await().data

@@ -9,7 +9,7 @@ struct ClientsFinanceScheduleGroup {
 extension FinanceSummarySource {
   /// A partial forecast never becomes a dated total. Match every contribution to the same invoice
   /// and recorded dispute prefix before accepting reconciled, per-currency amounts.
-  func schedule(_ client: ClientsFinanceClient?, invoices: ClientsFinanceInventory,
+  func schedule(_ client: (any FinanceClientIdentity)?, invoices: ClientsFinanceInventory,
     totals: [String: ClientsFinanceBalance]) async throws -> [ClientsFinanceScheduleGroup] {
     let point = invoices.point
     let filter: Any

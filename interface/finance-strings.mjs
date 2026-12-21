@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const locales = ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']
 const uses = {
-  finance: ['bank', 'bankHistory',
+  finance: ['access.title', 'live', 'drafts.clientDrafts', 'drafts.allDrafts',
+    'bank', 'bankHistory',
     'ledgerStatements',
     'ledger', 'bankSettings', 'reporting',
     'cancel', 'evidence',

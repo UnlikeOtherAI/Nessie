@@ -320,6 +320,11 @@ the Statements tab identifies a statement. On either line tab it identifies
 a bank line. Supplier bills use the supplier ID in the path and the bill ID
 in the query. All three views check record ownership on the selected team.
 
+Client links carry the team, current CRM binding and two separately escaped
+record identifiers. Validate the source and the viewer’s visible contact
+fields again on each page. Read the saved Finance association separately,
+so a changed CRM binding cannot replace the client on a financial record.
+
 Unsupported addresses, old binaries and explicit web presentation keep the
 hosted page. A Finance section in the menu alone confers no access.
 

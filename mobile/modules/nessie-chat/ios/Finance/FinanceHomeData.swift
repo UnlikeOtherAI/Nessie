@@ -33,15 +33,19 @@ struct FinanceEntities {
 }
 
 /// Each source admits the viewer independently. A denied cash book must never hide a permitted payroll desk.
-private struct HomeSource {
+struct HomeSource {
   let data: ChatValue
   let failed: Bool
   static let absent = Self(data: .null, failed: false)
 
   static func read(_ session: FinanceSession, _ path: String, enabled: Bool = true) async throws -> Self {
+    try await read(enabled: enabled) { try await session.scoped(path) }
+  }
+
+  static func read(enabled: Bool, load: () async throws -> ChatValue) async throws -> Self {
     guard enabled else { return .absent }
     do {
-      let data = try await session.scoped(path)
+      let data = try await load()
       return Self(data: data, failed: false)
     } catch let error as ChatFailure where error.status == 403 {
       return .absent
@@ -92,8 +96,9 @@ struct FinanceHomeData {
     async let home = HomeSource.read(session, "cash/reports/home", enabled: permitted)
     async let overview = HomeSource.read(session, "cash/reports/overview", enabled: permitted)
     let access = try await caps
-    async let inventory = HomeSource.read(session, selection.path("drafts?limit=1"),
-                                          enabled: valid && access.data != .null)
+    async let inventory = HomeSource.read(enabled: valid && access.data != .null) {
+      try await session.draftInventory(selection.path("drafts?limit=1"), limit: 1)
+    }
     let (context, cash, report, books, drafts) = try await (native, home, overview, ledger, inventory)
     let inputs = [source, prefs, access, context, cash, report, books, drafts]
     try validate(prefs.data, context.data, cash.data, report.data, selection)

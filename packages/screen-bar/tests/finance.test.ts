@@ -96,6 +96,22 @@ test('banks checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/admin/finance?section=unknown'), null)
 })
 
+test('Finance client records preserve opaque identifiers', () => {
+  const id = '4c755bde-0aa8-4cc5-8bf1-8abed71edd91'
+  const root = '/finance/live/clients/deepcrm/' + id + '/' + id + '/businesses/'
+  assert.equal(nativeFinanceSection(root + 'a%2Fb%2Bc'), 'customers')
+  for (const bad of ['.', '%2E%2E', 'a/b', '%2', 'a%00', 'x'.repeat(201)]) {
+    assert.equal(nativeFinanceSection(root + bad), null)
+  }
+})
+
+test('customers checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/clients'), 'customers')
+  assert.equal(nativeFinanceSection('/finance/live/clients?role=person'), 'customers')
+  assert.equal(nativeFinanceSection('/finance/live/clients?role=broken'), null)
+  assert.equal(nativeFinanceSection('/finance/live/clients/deepcrm/bad'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

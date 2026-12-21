@@ -71,6 +71,7 @@ private fun AdmittedFinancePage(session: PageSession) {
             session.uri.path?.startsWith(CASH_ROOT + "suppliers/") == true && session.uri.pathSegments.size == 5 -> Payables(session)
             session.uri.pathSegments.getOrNull(3) == "reconciliation" -> FinanceBank(session)
             session.uri.path == "/admin/finance" && (session.uri.getQueryParameter("section") ?: "banks") == "banks" -> BankConnections(session)
+            session.uri.pathSegments.getOrNull(2) == "clients" -> FinanceCustomers(session)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)
@@ -116,7 +117,7 @@ internal fun FinanceScreen(
  * refusal or expiry even if the replacement has not yet arrived. */
 @Composable
 internal fun <T : Any> FinanceRead(
-    session: PageSession, actions: PageActions, load: suspend () -> T,
+    session: PageSession, actions: PageActions, load: suspend () -> T, retireOnRenewal: Boolean = false,
     content: @Composable (T, () -> Boolean) -> Unit,
 ) {
     key(actions.version) {
@@ -131,6 +132,10 @@ internal fun <T : Any> FinanceRead(
         }
         LaunchedEffect(Unit) {
             while (session.active()) {
+                if (retireOnRenewal) {
+                    value = null
+                    expiry = 0L
+                }
                 val start = SystemClock.elapsedRealtime()
                 try {
                     val next = checkNotNull(withTimeoutOrNull(30_000L) { load() })

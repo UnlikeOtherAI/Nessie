@@ -24,13 +24,18 @@ class PagesProbe : ComponentActivity() {
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
         val direct = intent.getStringExtra("direct")
+        val financeScope = intent.data?.host == "finance"
+        val team = if (financeScope) SAMPLE_FINANCE_TEAM else "team"
+        val organization = if (financeScope) SAMPLE_FINANCE_ORG else "org"
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
-            intent.getBooleanExtra("guest", false), direct)
+            intent.getBooleanExtra("guest", false), direct, team, organization)
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
                 "finance" -> when (intent.data?.path) {
+                    "/customers" -> CUSTOMER_ROOT
+                    "/old-source" -> "$CUSTOMER_ROOT/deepcrm/$team/$SAMPLE_FINANCE_ORG/firms/old"
                     "/banks" -> "/admin/finance"
                     "/return" -> "/admin/finance?bankReturn=" + SAMPLE_BANK
                     "/rates" -> "/admin/finance?section=reporting&rateFrom=GBP&rateTo=EUR&rateDate=2026-11-02"
@@ -89,7 +94,7 @@ class PagesProbe : ComponentActivity() {
                         } else {
                             var revision by remember { mutableIntStateOf(1) }
                             val session = remember(revision) {
-                                PageSession(PageRoute("test", path, "team", "me", "org", revision,
+                                PageSession(PageRoute("test", path, team, "me", organization, revision,
                                     generation = "test", origin = "https://example.invalid",
                                     sections = direct?.let {
                                         JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
@@ -97,7 +102,7 @@ class PagesProbe : ComponentActivity() {
                                             {"id":"triggers","label":"Triggers","role":"choice","disabled":${it == "disabled"}},
                                             {"id":"files","label":"Files","role":"choice"}]}""")
                                     },
-                                    teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))).also {
+                                    teams = listOf(JSONObject().put("id", team).put("name", "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
                                     },
                                     copy, { history.last() == path }, responses::request) { id, target ->
@@ -124,9 +129,10 @@ class PagesProbe : ComponentActivity() {
 private class ExampleTeam(
     private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
     private val guest: Boolean, private val direct: String?,
+    private val team: String, private val organization: String,
 ) {
     private val dev = ExampleDev()
-    private val finance = ExampleFinance()
+    private val finance = ExampleFinance(team, organization)
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
     private var decision = "pending"
@@ -213,7 +219,7 @@ private class ExampleTeam(
                 """{"context":{"teamId":"team","allowedSections":["channels"]},"user":{"id":"me","displayName":"Jamie"}}"""
             } else if (guest) {
                 """{"context":{"teamId":"team","standing":"guest"},"user":{"id":"me","displayName":"Jamie"}}"""
-            } else """{"context":{"teamId":"team","organizationId":"org"},"session":{"sessionId":"sample"},
+            } else """{"context":{"teamId":"$team","organizationId":"$organization"},"session":{"sessionId":"sample"},
                 "user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
             "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
             "/api/v1/workflows/workflow-installations" ->

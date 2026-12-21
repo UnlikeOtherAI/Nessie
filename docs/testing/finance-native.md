@@ -216,6 +216,11 @@ The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 Use `/bank`, `/line`, `/statement` and `/csv` for bank reconciliation. The
 sample CSV response recognises the four-column header and returns the
 fixture line. Use `/banks` and `/return` for offline connection states.
+Use `/customers` for a business and a person. Search by name, check the empty
+result and clear the filter. Open Cedar & Co and confirm the slash and plus
+sign in its record ID survive. The email should be visible and the redacted
+phone number absent. With `/old-source` check that the changed binding
+offers a new selection and the old record’s Finance links remain scoped.
 Use `/bills`, `/supplier` and `/bill` for supplier payments.
 Use `/templates` and `/schedules` for the rail fare and travel pass. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction

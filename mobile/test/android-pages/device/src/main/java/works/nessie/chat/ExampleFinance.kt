@@ -5,7 +5,7 @@ import org.json.JSONObject
 import java.util.Date
 
 /** Offline receipts for phone and tablet checks. Every decision must use the displayed revision. */
-internal class ExampleFinance {
+internal class ExampleFinance(private val team: String, private val organization: String) {
     private val identifier = "47a557e7-e55f-40e8-9744-851f96676f1d"
     private val cash = ExampleCash()
     private val connections = ExampleConnections()
@@ -25,7 +25,7 @@ internal class ExampleFinance {
 
     fun answer(path: String, body: String?): String? {
         if (path.startsWith("/api/v1/tasks/")) {
-            val ticket = JSONObject().put("organizationId", "org").put("id", identifier).put("title", "November travel")
+            val ticket = JSONObject().put("organizationId", organization).put("id", identifier).put("title", "November travel")
             val attachment = JSONObject().put("id", identifier).put("taskId", identifier).put("filename", "rail.pdf")
             val pending = JSONObject(attachment.toString()).put("id", "77ebda0b-9989-4286-9efd-6673464f162f")
                 .put("filename", "pending.pdf").put("external", JSONObject().put("status", "pending"))
@@ -38,7 +38,7 @@ internal class ExampleFinance {
             return JSONObject().put("data", result).toString()
         }
         if (!path.startsWith("$FINANCE_API/")) return null
-        val data = JSONObject().put("organizationId", "org").put("teamId", "team")
+        val data = JSONObject().put("organizationId", organization).put("teamId", team)
         if (path.startsWith("$FINANCE_API/general-ledger")) return ledger.answer(path, body, data)
         when (path.substringBefore('?').removePrefix("$FINANCE_API/")) {
             "terms/status" -> {
@@ -94,7 +94,17 @@ internal class ExampleFinance {
             "cash/reports/overview" -> data.put("through", "2026-12-20").put("balances", JSONArray()
                 .put(JSONObject().put("currency", "GBP").put("amount", "1542.09"))
                 .put(JSONObject().put("currency", "EUR").put("amount", "-15.50")))
-            "drafts/capabilities", "native/context" -> throw PageFailure("HTTP_403")
+            "clients", "clients/capabilities", "clients/resolve" -> exampleCustomers(path, data)
+            "drafts/capabilities" -> data.put("contractVersion", 1).put("actions",
+                JSONObject().put("create", true).put("edit", true).put("revoke", true))
+            "drafts" -> data.put("drafts", JSONArray()).put("nextAfterId", JSONObject.NULL)
+                .put("financialMeaning", "draft_intent_only").put("coverage", "exhausted")
+            "native/context" -> {
+                val entity = android.net.Uri.parse(path).getQueryParameter("entityId") ?: identifier
+                data.put("contractVersion", 1).put("effects", "unavailable").put("customerAvailability", "not_asserted")
+                    .put("entity", JSONObject().put("id", entity)).put("ledger", JSONObject.NULL)
+                    .put("admittedActions", JSONArray().put(JSONObject().put("resourceType", "finance_invoice").put("action", "view")))
+            }
             OWN_RECEIPTS, EXPENSE_REVIEW -> {
                 val facts = JSONObject().put("label", "Rail to Leeds").put("date", "2026-12-19")
                     .put("merchant", "Station").put("paidBy", "employee")

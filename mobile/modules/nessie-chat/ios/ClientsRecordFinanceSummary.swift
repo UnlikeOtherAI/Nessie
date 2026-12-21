@@ -42,7 +42,7 @@ extension FinanceSummarySource {
       && ["principal", "associations", "payments", "credits", "refunds"].allSatisfy { coverage[$0].text == "complete" }
   }
 
-  func inventory(_ kind: String, client: ClientsFinanceClient?, ledgerId: String, basis: String,
+  func inventory(_ kind: String, client: (any FinanceClientIdentity)?, ledgerId: String, basis: String,
     at fixedPoint: ChatValue? = nil) async throws -> ClientsFinanceInventory {
     let settlement = kind == "settlement"
     let filter: Any
@@ -110,7 +110,7 @@ extension FinanceSummarySource {
     return result
   }
 
-  func summary(_ client: ClientsFinanceClient?, ledgerId: String, canSchedule: Bool) async throws -> ClientsFinanceSummary {
+  func summary(_ client: (any FinanceClientIdentity)?, ledgerId: String, canSchedule: Bool) async throws -> ClientsFinanceSummary {
     let invoices = try await inventory("invoice", client: client, ledgerId: ledgerId, basis: "reviewed_association")
     let point = invoices.point
     var totals = [String: ClientsFinanceBalance]()
@@ -153,7 +153,7 @@ extension FinanceSummarySource {
     return .init(point: point, balances: totals, net: net, schedule: schedule)
   }
 
-  func netPosition(_ client: ClientsFinanceClient, invoices: ClientsFinanceInventory,
+  func netPosition(_ client: any FinanceClientIdentity, invoices: ClientsFinanceInventory,
     totals: [String: ClientsFinanceBalance]) async throws -> [String: Decimal]? {
     let ref = ChatValue.object(client.reference.mapValues(ChatValue.string))
     guard invoices.records.values.allSatisfy({ $0["economicDebtor"] == ref }) else { return nil }

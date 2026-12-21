@@ -12,6 +12,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'payables',
   'bank',
   'banks',
+  'customers',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -60,6 +61,9 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     && only('section', 'entityId', 'bankReturn') && (!params.has('bankReturn') || financeId(params.get('bankReturn')))) {
     return 'banks'
   }
+  if (path === '/finance/live/clients' && only('role', 'entityId')
+    && ['business', 'person'].includes(params.get('role') ?? 'business')) return 'customers'
+  if (path?.startsWith('/finance/live/clients/') && only('entityId') && customerAddress(path)) return 'customers'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -93,6 +97,17 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     if (financeId(id) && only()) return 'receipts'
   }
   return null
+}
+
+function customerAddress(path: string) {
+  const parts = path.split('/')
+  if (parts.length !== 9 || parts[4] !== 'deepcrm' || !financeId(parts[5] ?? null) || !financeId(parts[6] ?? null)) return false
+  try {
+    return parts.slice(7).every(segment => {
+      const id = decodeURIComponent(segment)
+      return id.length > 0 && id.length <= 200 && id !== '.' && id !== '..' && !/[\u0000-\u001f\u007f-\u009f]/.test(id)
+    })
+  } catch { return false }
 }
 
 function bankAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
