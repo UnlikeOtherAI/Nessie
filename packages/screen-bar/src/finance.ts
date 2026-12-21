@@ -7,6 +7,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'labels',
   'reports',
   'reporting',
+  'bookReceipt',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -36,6 +37,12 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     && ['rateFrom', 'rateTo'].every(key => !params.has(key) || financeCurrencies.includes(params.get(key) ?? ''))) {
     return 'reporting'
   }
+  const receiptRoot = '/finance/live/cash/receipts'
+  if (path === receiptRoot + '/edit/receipt' && validFinancePage(params.get('page'))
+    && cashList(receiptRoot, params, only)) return 'bookReceipt'
+  if (path?.startsWith(receiptRoot + '/') && financeId(path.slice(receiptRoot.length + 1))
+    && only('entityId', 'proposal', 'page') && validFinancePage(params.get('page'))
+    && (!params.has('proposal') || financeId(params.get('proposal')))) return 'bookReceipt'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {

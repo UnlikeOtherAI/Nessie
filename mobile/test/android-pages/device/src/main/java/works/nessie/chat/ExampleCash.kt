@@ -7,13 +7,14 @@ import java.util.UUID
 
 /** Exercise account lifecycle and currency handling without touching a real cash book. */
 internal class ExampleCash {
+    val book = ExampleReceipt()
     private val primary = "fe4f0882-19c1-4738-b67b-85f41d8df721"
     private val accounts = mutableListOf(
         account(primary, "Trading", "GBP", "1542.09"),
         account("77ebda0b-9989-4286-9efd-6673464f162f", "Euro", "EUR", "-15.50"),
     )
     private val receipts = listOf("Train", "Lunch", "Taxi").mapIndexed { index, name ->
-        account(UUID.randomUUID().toString(), name, "GBP", listOf("23.40", "9.15", "18.00")[index])
+        account(if (index == 0) SAMPLE_RECEIPT else UUID.randomUUID().toString(), name, "GBP", listOf("23.40", "9.15", "18.00")[index])
             .put("receiptStatus", if (index == 2) "posted" else "unposted")
     }
     private val entry = "4917d146-eda0-43bd-96f7-83f57ef98d94"
@@ -191,8 +192,10 @@ internal class ExampleCash {
             check(command.text("entryId") == entry && command.text("receiptId") == receipts.first().id)
             check(command.getInt("expectedRevision") == 1)
             linked = receipts.first().id
+            book.save(command)
             return entry
         }
+        if (command.text("receiptId") == SAMPLE_RECEIPT || command.text("action") == "receipt") return book.save(command)
         if (command.text("action") == "account") {
             val money = command.obj("opening")
             val id = UUID.randomUUID().toString()

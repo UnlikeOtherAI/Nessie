@@ -112,9 +112,13 @@ struct CashSave: View {
   @State private var done = false
   @State private var error: String?
   @State private var pending: String?
+  @State private var duplicate: String?
 
   var body: some View {
     if let error { NessieErrorState(financeCopy(error), layout: .inline) }
+    if let duplicate {
+      NessieButton(cashCopy("receiptLines.openKept")) { if current() { session.open(cashReceipts + duplicate) } }
+    }
     if let pending {
       NessieButton(cashCopy("operationLookup"), fullWidth: true) {
         if current() { session.open("/finance/live/cash/operations?key=" + pending) }
@@ -130,6 +134,7 @@ struct CashSave: View {
     guard !done, !busy, pending == nil, current(), let command else { return }
     busy = true
     error = nil
+    duplicate = nil
     Task {
       defer { busy = false }
       var key: String?
@@ -140,6 +145,10 @@ struct CashSave: View {
         if current() { saved(result["resultId"].text) }
       } catch {
         self.error = cashFailure(error)
+        if self.error == "cash.duplicateReceipt", let details = (error as? ChatFailure)?.details,
+          FinanceTeamRead(session: session).selected(details), UUID(uuidString: details["receiptId"].text) != nil {
+          duplicate = details["receiptId"].text
+        }
         if self.error == "employee.uncertain" { pending = key }
       }
     }

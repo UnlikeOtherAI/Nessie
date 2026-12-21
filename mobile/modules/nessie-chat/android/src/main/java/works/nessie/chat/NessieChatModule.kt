@@ -52,7 +52,7 @@ class NessieChatModule : Module() {
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
         Constant("dictationVersion") { 1 }
         Constant("financeSections") {
-            listOf("receipts", "reporting", "reports", "labels", "movement", "ledger", "monthEnd", "expenseReview", "ownPayslips", "ownDetails", "time", "home", "cash", "cashEdit", "cashLookup")
+            listOf("receipts", "bookReceipt", "reporting", "reports", "labels", "movement", "ledger", "monthEnd", "expenseReview", "ownPayslips", "ownDetails", "time", "home", "cash", "cashEdit", "cashLookup")
         }
         AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
             dictation.transcribe(key, pcm, promise)
@@ -313,6 +313,10 @@ class NessieChatModule : Module() {
             if (method == "GET" && target.encodedPath in setOf("/api/v1/finance/me/receipts",
                     "/api/v1/finance/expense-review") && target.queryParameter("id") != null) {
                 builder.header("x-nessie-employee-receipt-history", "1")
+            }
+            if (method == "GET" && target.encodedPath.startsWith("/api/v1/finance/cash/receipts/") &&
+                financeId(target.pathSegments.last())) {
+                builder.header("x-nessie-finance-receipt-detail", "3")
             }
             if (method != "GET") builder.header("Origin", grant.origin.toString().removeSuffix("/"))
             if (kind == "stream") {

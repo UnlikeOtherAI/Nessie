@@ -10,6 +10,7 @@ struct FinanceRoute: Equatable {
     case labels
     case reports
     case reporting
+    case bookReceipt
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -28,6 +29,7 @@ struct FinanceRoute: Equatable {
     if section == .labels { return financeCopy("bankSettings.tabs.labels") }
     if section == .reports { return financeCopy("menu.reports") }
     if section == .reporting { return financeCopy("reporting.settings") }
+    if section == .bookReceipt { return financeCopy(recordID == nil ? "cash.action.receipt" : "cash.receiptDetails") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -83,6 +85,14 @@ struct FinanceRoute: Equatable {
       only("section", "entityId", "ratePage", "rateFrom", "rateTo", "rateDate"), RateSelection.valid(query) {
       section = .reporting
       recordID = nil
+    } else if path == "/finance/live/cash/receipts/edit/receipt",
+      Self.cashList("/finance/live/cash/receipts", query: query) != nil {
+      section = .bookReceipt
+      recordID = nil
+    } else if path.hasPrefix("/finance/live/cash/receipts/"), only("page", "proposal", "entityId") {
+      if let proposal = query["proposal"], UUID(uuidString: proposal) == nil { return nil }
+      section = .bookReceipt
+      recordID = String(path.dropFirst("/finance/live/cash/receipts/".count)).lowercased()
     } else if path == "/finance/live/cash/operations", only("key", "entityId") {
       section = .cashLookup
       recordID = query["key"]?.lowercased()

@@ -8,6 +8,7 @@ const uses = {
     'cancel', 'evidence',
     'cashReports', 'terms', 'employee', 'cash', 'menu', 'title', 'entities', 'compliance.actions.openCompliance',
     'headerActions.newInvoice', 'cashLabels', 'cashEffects', 'payables', 'bankSettings.tabs'],
+  common: ['save'],
   channels: ['child.approvalGate.approve', 'child.approvalGate.statusPending', 'child.approvalGate.statusApproved',
     'child.approvalGate.statusRejected', 'child.approvalGate.statusCancelled', 'child.approvalGate.statusExpired'],
   emailTriggerReplies: ['decline'],

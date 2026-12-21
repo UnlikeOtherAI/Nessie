@@ -61,6 +61,10 @@ internal class ExampleFinance {
                 data.put("key", path.substringAfterLast('/')).put("committedAt", wireTime(Date()))
                     .put("effect", JSONObject().put("action", "account").put("target", target))
             }
+            "cash/receipts/$SAMPLE_RECEIPT/proposals" -> return JSONObject().put("data", JSONArray()).toString()
+            "cash/receipts/$SAMPLE_RECEIPT", "cash/receipts/$SAMPLE_RECEIPT/category",
+            "cash/receipts/$SAMPLE_RECEIPT/category-suggestion",
+            "cash/receipt-matches/receipt/$SAMPLE_RECEIPT" -> cash.book.read(path, data)
             "cash" -> cash.answer(path, body, data)
             "cash/effect-proposals" -> return JSONObject().put("data", JSONArray()).toString()
             "cash/labels", "cash/transactions/4917d146-eda0-43bd-96f7-83f57ef98d94/classification",

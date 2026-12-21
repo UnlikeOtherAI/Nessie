@@ -24,7 +24,6 @@ internal fun FinanceReceiptForm(
     var loaded by remember { mutableStateOf(false) }
     var finished by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf<String?>(null) }
-    var scanKey by remember { mutableStateOf("cash.scanConsent") }
     val ready = loaded && !finished && !files.busy && actions.busy == null
 
     LaunchedEffect(store) {
@@ -38,7 +37,6 @@ internal fun FinanceReceiptForm(
         if (ready && original != null && row == null && !draft.uncertain) {
             draft = draft.replace(original)
             files.selection = null
-            scanKey = "cash.scanConsent"
             failure = null
         }
     }
@@ -87,26 +85,6 @@ internal fun FinanceReceiptForm(
             }
         }
     }
-    fun scan(source: ReceiptSource) {
-        if (!current() || !ready) return
-        scanKey = "cash.scanState.reading"
-        actions.submitRecovering("scan", { error ->
-            scanKey = if ((error as? PageFailure)?.detail?.text("code") == "FINANCE_CASH_RECEIPT_CREDITS")
-                "cash.receiptCredits" else "cash.scanState.manual"
-            session.finance(scanKey)
-        }) {
-            val input = withContext(Dispatchers.Default) { source.wire() }
-            val facts = session.financeRead("$OWN_RECEIPTS/scan", input).obj("facts")
-            if (draft.source === source) {
-                if (facts.text("supplier").isEmpty() && facts.text("date").isEmpty() && facts.isNull("money")) {
-                    scanKey = "cash.scanState.manual"
-                } else {
-                    draft = draft.fill(facts)
-                    scanKey = "cash.scanState.review"
-                }
-            }
-        }
-    }
     NessiePageMargin {
         Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s16)) {
             if (!loaded) NessieSpinner(label = session.finance("cash.loading"))
@@ -116,19 +94,7 @@ internal fun FinanceReceiptForm(
                     variant = NessieButtonVariant.Primary, fullWidth = true)
             } else {
                 if (row == null) {
-                    NessieButton(session.finance("cash.photographReceipt"), { files.photograph() },
-                        fullWidth = true, enabled = ready)
-                    NessieButton(session.finance("cash.chooseOriginal"), { files.pick() }, fullWidth = true, enabled = ready)
-                    draft.source?.let { file ->
-                        NessieAttachmentPill(file.name)
-                        if (file.mime != "application/xml") FinanceOriginalPreview(session, file)
-                        if (file.mime != "application/xml") {
-                            NessieText(session.finance(scanKey))
-                            if (scanKey != "cash.scanState.review") {
-                                NessieButton(session.finance("cash.scanDetails"), { scan(file) }, enabled = ready)
-                            }
-                        }
-                    }
+                    ReceiptCapture(session, actions, "$OWN_RECEIPTS/scan", draft, ready, current) { draft = it }
                 }
                 if (row != null || draft.source != null) {
                     ReceiptFields(session, draft, ready) { field, value -> draft = draft.edit(field, value) }
@@ -142,8 +108,8 @@ internal fun FinanceReceiptForm(
 }
 
 @Composable
-private fun ReceiptFields(
-    session: PageSession, draft: ReceiptDraft, enabled: Boolean, change: (String, String) -> Unit,
+internal fun ReceiptFields(
+    session: PageSession, draft: ReceiptDraft, enabled: Boolean, personal: Boolean = true, change: (String, String) -> Unit,
 ) {
     for (field in listOf("merchant", "date", "amount", "vatAmount", "description")) {
         val label = session.finance("cash.$field")
@@ -157,9 +123,52 @@ private fun ReceiptFields(
         NessieSelect(session.finance("cash.choose"), draft["currency"], { change("currency", it) },
             receiptCurrencies.map { NessieOption(it, it) }, enabled = enabled)
     }
-    NessieFormField(session.finance("employee.whoPaid"), isRequired = true) {
+    if (personal) NessieFormField(session.finance("employee.whoPaid"), isRequired = true) {
         NessieSelect(session.finance("cash.choose"), draft["paidBy"], { change("paidBy", it) },
             listOf(NessieOption("employee", session.finance("employee.personal")),
                 NessieOption("company", session.finance("employee.company"))), enabled = enabled)
+    }
+}
+
+@Composable
+internal fun ReceiptCapture(
+    session: PageSession, actions: PageActions, path: String, draft: ReceiptDraft, ready: Boolean,
+    current: () -> Boolean, update: (ReceiptDraft) -> Unit,
+) {
+    val files = LocalFinanceFiles.current
+    val latest by rememberUpdatedState(draft)
+    var scanKey by remember(draft.source) { mutableStateOf("cash.scanConsent") }
+    fun scan(source: ReceiptSource) {
+        if (!current() || !ready) return
+        scanKey = "cash.scanState.reading"
+        actions.submitRecovering("scan", { error ->
+            scanKey = if ((error as? PageFailure)?.detail?.text("code") == "FINANCE_CASH_RECEIPT_CREDITS")
+                "cash.receiptCredits" else "cash.scanState.manual"
+            session.finance(scanKey)
+        }) {
+            val input = withContext(Dispatchers.Default) { source.wire() }
+            val facts = session.financeRead(path, input).obj("facts")
+            if (current() && latest.source === source) {
+                if (facts.text("supplier").isEmpty() && facts.text("date").isEmpty() && facts.isNull("money")) {
+                    scanKey = "cash.scanState.manual"
+                } else {
+                    update(latest.fill(facts))
+                    scanKey = "cash.scanState.review"
+                }
+            }
+        }
+    }
+    NessieButton(session.finance("cash.photographReceipt"), { files.photograph() },
+        fullWidth = true, enabled = ready)
+    NessieButton(session.finance("cash.chooseOriginal"), { files.pick() }, fullWidth = true, enabled = ready)
+    draft.source?.let { file ->
+        NessieAttachmentPill(file.name)
+        if (file.mime != "application/xml") FinanceOriginalPreview(session, file)
+        if (file.mime != "application/xml") {
+            NessieText(session.finance(scanKey))
+            if (scanKey != "cash.scanState.review") {
+                NessieButton(session.finance("cash.scanDetails"), { scan(file) }, enabled = ready)
+            }
+        }
     }
 }

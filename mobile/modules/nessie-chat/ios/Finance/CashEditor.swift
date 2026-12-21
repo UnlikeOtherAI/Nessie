@@ -164,6 +164,10 @@ func cashFailure(_ error: Error) -> String {
   let keys = [
     "FINANCE_CASH_DUPLICATE_SUPPLIER": "duplicateSupplier",
     "FINANCE_CASH_SUPPLIER_REFERENCE_CONFLICT": "supplierReferenceConflict",
+    "FINANCE_CASH_DUPLICATE_RECEIPT": "duplicateReceipt",
+    "FINANCE_CASH_RECEIPT_LINE_TOTAL": "receiptLineTotal",
+    "FINANCE_CASH_RECEIPT_FILE": "receiptFile",
+    "FINANCE_CASH_RECEIPT_UPGRADE_REQUIRED": "receiptLines.upgradeRequired",
     "FINANCE_CASH_MATCHED_RECEIPT": "matchedReceipt",
     "FINANCE_CASH_RECEIPT_CURRENCY": "receiptCurrency",
     "FINANCE_CASH_CLOSED_PERIOD": "closedPeriod",

@@ -81,15 +81,21 @@ struct FinanceReceiptDraft: Codable, Equatable {
   }
 
   var facts: [String: Any]? {
+    guard ["company", "employee"].contains(self["paidBy"]), var fields = bookFacts else { return nil }
+    fields["paidBy"] = self["paidBy"]
+    return fields
+  }
+
+  var bookFacts: [String: Any]? {
     let currency = self["currency"]
     let scale = currency == "JPY" ? 0 : currency == "KWD" ? 3 : 2
     let label = self["description"].trimmingCharacters(in: .whitespacesAndNewlines)
     let merchant = self["merchant"].trimmingCharacters(in: .whitespacesAndNewlines)
     guard !label.isEmpty, label.utf16.count <= 240, merchant.utf16.count <= 240, !self["date"].isEmpty,
-      Self.currencies.contains(currency), ["company", "employee"].contains(self["paidBy"]),
+      Self.currencies.contains(currency),
       let total = financeDecimal(self["amount"], scale: scale, signed: true) else { return nil }
     var data: [String: Any] = [
-      "label": label, "date": self["date"], "paidBy": self["paidBy"],
+      "label": label, "date": self["date"],
       "money": ["currency": currency, "amount": total], "merchant": NSNull(), "vatAmount": NSNull()
     ]
     if !merchant.isEmpty { data["merchant"] = merchant }

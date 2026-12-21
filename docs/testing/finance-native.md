@@ -67,6 +67,21 @@ capture real pay, email codes or tax data in a screenshot.
   before acknowledging it. Change the coverage or journal sequence in another
   session and verify that the earlier acknowledgement cannot close the period.
 
+## Cash book receipts
+
+- Open a saved receipt and its original, edit the supplier and number, and
+  check the previous facts in history. Try a duplicate upload and open the
+  existing receipt only if it belongs to the same team.
+- Add a line with inclusive VAT, correct it and remove it. Check that a
+  difference from the original amount blocks posting and matching. Check
+  the history after linking and unlinking an existing expense with a reason.
+- With a sample image, request a category suggestion, compare any differences
+  in date or amount and choose a category. Verify there is no automatic model
+  request without consent. Test XML, missing categories and read-only access.
+- Verify the separate posting and voiding permissions, stale approvals and
+  the correction date on posted receipts. Reconciled entries and supplier
+  bills must keep their restrictions.
+
 ## Month end
 
 - Check the previous month using the team's business date, including a January
@@ -149,7 +164,7 @@ The Android pages test application includes offline data at
 Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
-`/movements`, `/entry`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and
+`/movements`, `/entry`, `/book`, `/upload`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and
 `/statements` for the same November activity and `/rates` for exchange rates. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction
 without production credentials. Check the host, authenticated API, system

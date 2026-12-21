@@ -33,7 +33,11 @@ internal data class ReceiptDraft(
         return copy(values = values + fields.filter { (key, value) -> key !in edited && value.isNotEmpty() })
     }
 
-    fun facts(): JSONObject? {
+    fun facts(): JSONObject? = if (get("paidBy") in setOf("company", "employee")) {
+        bookFacts()?.put("paidBy", get("paidBy"))
+    } else null
+
+    fun bookFacts(): JSONObject? {
         val currency = get("currency")
         val scale = when (currency) { "JPY" -> 0; "KWD" -> 3; else -> 2 }
         val total = financeDecimal(get("amount"), scale, true) ?: return null
@@ -41,8 +45,8 @@ internal data class ReceiptDraft(
         val merchant = get("merchant").trim()
         val vat = get("vatAmount")
         if (description.length !in 1..240 || merchant.length > 240 || get("date").isEmpty() ||
-            currency !in receiptCurrencies || get("paidBy") !in setOf("company", "employee")) return null
-        return JSONObject().put("label", description).put("date", get("date")).put("paidBy", get("paidBy"))
+            currency !in receiptCurrencies) return null
+        return JSONObject().put("label", description).put("date", get("date"))
             .put("merchant", merchant.takeIf { it.isNotEmpty() } ?: JSONObject.NULL)
             .put("money", JSONObject().put("amount", total).put("currency", currency))
             .put("vatAmount", if (vat.isEmpty()) JSONObject.NULL else financeDecimal(vat, 3, false) ?: return null)

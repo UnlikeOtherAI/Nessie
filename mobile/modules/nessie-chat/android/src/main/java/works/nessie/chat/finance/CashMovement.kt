@@ -101,6 +101,10 @@ internal fun CashSave(
     val actions = rememberActions()
     var done by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<String?>(null) }
+    var duplicate by remember { mutableStateOf<String?>(null) }
+    duplicate?.let { id ->
+        NessieButton(session.cashText("receiptLines.openKept"), { if (current()) session.open(CASH_RECEIPTS + id) })
+    }
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     when {
         pending != null -> NessieButton(session.cashText("operationLookup"), {
@@ -109,10 +113,15 @@ internal fun CashSave(
         done -> NessieNotice(session.cashText("saved"), tone = NessieTone.Success)
         else -> NessieButton(title, {
             if (command != null && current()) {
+                duplicate = null
                 var reserved: String? = null
                 actions.submitRecovering("save", { error ->
                     val failure = cashFailure(error)
                     if (failure == "employee.uncertain") pending = reserved
+                    val details = (error as? PageFailure)?.details
+                    if (failure == "cash.duplicateReceipt" && details != null &&
+                        details.text("organizationId") == session.route.organization && details.text("teamId") == session.route.team &&
+                        financeId(details.text("receiptId"))) duplicate = details.text("receiptId")
                     session.finance(failure)
                 }) {
                     val result = operation.submit(session, path, command, current, reserved = { reserved = it }) {
