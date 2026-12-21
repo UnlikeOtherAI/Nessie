@@ -29,6 +29,13 @@ class MailDraftAdmissionTest {
         assertEquals(null, smtpReceiptId("mailbox", "INVALID_RECIPIENT", id))
     }
 
+    @Test fun gmailMustRoundTripTheBodyAndEveryLiveAttachment() {
+        assertTrue(canEditGmailDraft(true, emptyList()))
+        assertTrue(canEditGmailDraft(true, listOf("proof", "estimate")))
+        assertFalse(canEditGmailDraft(false, emptyList()))
+        assertFalse(canEditGmailDraft(true, listOf("proof", "")))
+    }
+
     @Test fun requiresBothSourceIdentifiersWhenKnown() {
         assertTrue(matchesMailSource("provider-id", "<original>", "provider-id", "<original>"))
         assertFalse(matchesMailSource("provider-id", "<original>", "another", "<original>"))

@@ -167,14 +167,20 @@ internal fun MailCompose(
     val initial = readPageWithPolicy(admissionKey, 0, clearOnAccessLoss = true) {
         snapshotFlow { actions.busy }.first { it == null }
         val receipt = session.recoverMailSendReceipt(account, store.read())
-        val (seed, message) = loadMailComposeSeed(session, account, receipt, draftRoute, thread, reply, folder)
-        Triple(seed, receipt, message)
+        loadMailComposeSeed(session, account, receipt, draftRoute, thread, reply, folder)
     }
     if (initial.failed) {
         NessieErrorState(session.copy("mail.verifyDraftFailed"), onRetry = { admissionRetry++ })
         return
     }
-    val (seed, receipt, message) = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
+    val (seed, receipt, message, unsupported) = initial.value ?: run { NessieSpinner(label = session.copy("Loading…")); return }
+    if (unsupported != null) {
+        PageNote(session.mail("compose.unsupportedDraft"))
+        for (file in unsupported) NessieAttachmentPill(file.text("filename"))
+        CardLink(session, session.mail("compose.openGmailDraft"), GMAIL_DRAFTS_URL)
+        PageButton(session.copy("Refresh")) { admissionRetry++ }
+        return
+    }
     val self = grant.text("address")
     val originalTo = recipients(message?.optJSONArray("to").mailRecipients()).filterNot { it.equals(self, true) }
     val from = message?.let { recipients(it.text("replyTo").ifEmpty { it.text("from") }).firstOrNull() }.orEmpty()

@@ -1,18 +1,18 @@
-import type { DictationSegments } from '../../../native/dictation/transcription'
+import { DictationSegments } from '../../../native/dictation/transcription'
 import { isDictationStatus, type DictationRequest } from '../../../native/dictation/contract'
 import { DictationCapture } from './dictation-capture'
 
 /**
- * The native chat composer's doorway to the phone's on-device dictation. The recognizer, the model setup and the
+ * The native chat composer's doorway to the phone's dictation. The recognizer, the model setup and the
  * saved choice (`enabled`) all live in `local-dictation.ts`; the native recorder and its segment rule live in the
- * `nessie-dictation` module. This file only lets SwiftUI (`ios/ChatDictation.swift`) drive that same flow, the way
+ * `nessie-dictation` module. This file lets SwiftUI and Compose drive that same flow, the way
  * `NativeDictation.tsx` and the hosted composer do, so there is one engine, one dictionary and one history.
  *
  * Swift sends a command and gets one reply; what follows a Stop (the transcript, or a failure) and anything that
  * ends a recording on its own (an interruption, the hour limit, a recognizer that fell behind) arrives as an event.
  * No audio and no transcript ever leave the phone through this file: the text goes back to the composer that asked.
  */
-export type ChatDictationCommand = 'status' | 'setup' | 'start' | 'stop' | 'cancel'
+export type ChatDictationCommand = 'status' | 'setup' | 'start' | 'startTeam' | 'stop' | 'cancel'
 export type ChatDictationMessage = { id: string; command: ChatDictationCommand }
 
 export type ChatDictationFailure =
@@ -29,6 +29,8 @@ export type ChatDictationDeps = {
   local: (request: DictationRequest) => Promise<unknown>
   foreground: () => boolean
   segments: () => DictationSegments
+  permission?: () => Promise<void>
+  teamSegment?: (id: string, pcm: string) => Promise<string>
   reply: (id: string, value: Record<string, unknown>) => void
   event: (value: ChatDictationEvent) => void
 }
@@ -57,13 +59,13 @@ export class NativeChatDictation {
   /** One command from Swift. A reply is always sent, so a request never waits for its own timeout. */
   async handle({ id, command }: ChatDictationMessage): Promise<void> {
     try {
-      this.deps.reply(id, await this.run(command))
+      this.deps.reply(id, await this.run(command, id))
     } catch (error) {
       this.deps.reply(id, { error: dictationFailure(error) })
     }
   }
 
-  private async run(command: ChatDictationCommand): Promise<Record<string, unknown>> {
+  private async run(command: ChatDictationCommand, id: string): Promise<Record<string, unknown>> {
     if (command === 'status') {
       const status = await this.deps.local({ action: 'status' })
       if (!isDictationStatus(status)) throw new Error('failed')
@@ -83,11 +85,18 @@ export class NativeChatDictation {
       void this.finish()
       return {}
     }
-    // Recording that cannot be recognised is never started: the saved choice is read again here.
-    const status = await this.deps.local({ action: 'status' })
-    if (!isDictationStatus(status) || status.phase !== 'ready' || !status.enabled) return { error: 'not_ready' }
-    const generation = ++this.generation
-    const started = await this.capture.start(async () => undefined)
+    const generation = this.generation
+    const team = this.deps.teamSegment
+    if (command === 'startTeam') {
+      if (!team) return { error: 'unavailable' }
+    } else {
+      const status = await this.deps.local({ action: 'status' })
+      if (!isDictationStatus(status) || status.phase !== 'ready' || !status.enabled) return { error: 'not_ready' }
+    }
+    if (generation !== this.generation) return { error: 'cancelled' }
+    if (this.finishing) return { error: 'busy' }
+    const started = await this.capture.start(this.deps.permission ?? (async () => undefined),
+      command === 'startTeam' && team ? () => new DictationSegments({ team: pcm => team(id, pcm) }) : undefined)
     if (!started) return { error: this.deps.foreground() ? 'busy' : 'background' }
     if (generation !== this.generation) return { error: 'cancelled' }
     return {}
@@ -102,7 +111,8 @@ export class NativeChatDictation {
     this.controller = controller
     try {
       const recording = await this.capture.stop()
-      if (!recording || generation !== this.generation) return
+      if (generation !== this.generation) return
+      if (!recording) throw new Error('interrupted')
       const result = await recording.segments.finish(recording.tail, controller.signal)
       if (controller.signal.aborted || generation !== this.generation) return
       this.deps.event({ type: 'finished', text: result.transcript })

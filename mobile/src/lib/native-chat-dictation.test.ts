@@ -24,7 +24,12 @@ const harness = (status: DictationStatus = ready) => {
     if (request.action === 'transcribe') return { transcript: [request.prefix, request.audioBase64 ? 'tail' : ''].filter(Boolean).join(' ') }
     return {}
   }
+  const uploads: Array<[string, number]> = []
   const dictation = new NativeChatDictation({
+    teamSegment: async (id, audio) => {
+      uploads.push([id, audio.length])
+      return uploads.length === 1 ? 'team' : 'tail'
+    },
     microphone: {
       startRecording: () => startRecording(), stopRecording: () => stopRecording(),
       cancelRecording: async () => { cancels += 1 },
@@ -35,11 +40,11 @@ const harness = (status: DictationStatus = ready) => {
     reply: (id, value) => replies.push({ id, value }),
     event: (value) => events.push(value),
   })
-  const send = (command: 'status' | 'setup' | 'start' | 'stop' | 'cancel', id: string = command) =>
+  const send = (command: 'status' | 'setup' | 'start' | 'startTeam' | 'stop' | 'cancel', id: string = command) =>
     dictation.handle({ id, command })
   const settle = () => new Promise((resolve) => setTimeout(resolve, 20))
   return {
-    dictation, replies, events, requests, send, settle, cancels: () => cancels,
+    dictation, replies, events, requests, send, settle, uploads, cancels: () => cancels,
     status: (value: DictationStatus) => { current = value },
     background: () => { foreground = false },
     microphone: (start: typeof startRecording, stop?: typeof stopRecording) => {
@@ -82,6 +87,30 @@ test('Stop completes one core session with the segments and the tail, and the te
   const actions = h.requests.map((request) => request.action)
   assert.deepEqual(actions.filter((action) => action !== 'status'),
     ['transcribeSegment', 'beginTranscription', 'transcribe', 'cancelTranscription'])
+})
+
+test('team recording keeps its capture ID across segments and skips the local recognizer', async () => {
+  const h = harness({ ...ready, enabled: false })
+  h.microphone(async () => undefined, async () => ({ tail: pcm(16000), segments: 1 }))
+  await h.send('startTeam', 'one-composer')
+  h.dictation.segment({ audioBase64: pcm(32000), index: 0 })
+  await h.send('stop')
+  await h.settle()
+  assert.deepEqual(h.uploads, [['one-composer', pcm(32000).length], ['one-composer', pcm(16000).length]])
+  assert.deepEqual(h.events, [{ type: 'finished', text: 'team tail' }])
+  assert.deepEqual(h.requests, [])
+  await h.send('start')
+  assert.equal(h.replies.at(-1)?.value.error, 'not_ready')
+})
+
+test('cancelling team dictation never submits the open segment or inserts a transcript', async () => {
+  const h = harness()
+  await h.send('startTeam')
+  await h.send('cancel')
+  await h.send('stop')
+  await h.settle()
+  assert.deepEqual(h.uploads, [])
+  assert.deepEqual(h.events, [])
 })
 
 test('a second Stop while recognition is running does not finish twice', async () => {

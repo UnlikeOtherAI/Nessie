@@ -6,6 +6,8 @@ import kotlinx.coroutines.delay
 import org.json.JSONObject
 import works.nessie.ui.*
 
+internal const val GMAIL_DRAFTS_URL = "https://mail.google.com/mail/u/0/#drafts"
+
 /** A mailbox may return an action with a failure, even though SMTP has already begun. */
 internal fun smtpReceiptId(source: String, code: String?, raw: String?): String? {
     if (source != "mailbox" || code != "DELIVERY_UNKNOWN") return null
@@ -28,10 +30,14 @@ internal fun MailSendStatus(
         actions.refresh()
     }
     when (status) {
-        "delivery_unknown" -> {
-            PageNote(session.mail("compose.deliveryUnconfirmed"))
+        "delivery_unknown", "update_unknown" -> {
+            val update = status == "update_unknown"
+            PageNote(session.mail(if (update) "compose.updateUnconfirmed" else "compose.deliveryUnconfirmed"))
+            if (update && account.source == "gmail") {
+                CardLink(session, session.mail("compose.openGmailDraft"), GMAIL_DRAFTS_URL)
+            }
             if (action.isNotEmpty()) PageButton(session.copy("Refresh"), actions.busy == null) { checkAgain() }
-            PageButton(session.mail("compose.checkedSent"), actions.busy == null) {
+            PageButton(session.mail(if (update) "mail.newEmail" else "compose.checkedSent"), actions.busy == null) {
                 actions.submit("acknowledge", session.copy("mail.saveDraftFailed")) { finish(true) }
             }
         }
@@ -55,7 +61,7 @@ internal fun MailSendStatus(
                         release()
                         break
                     }
-                    "failed", "delivery_unknown" -> break
+                    "failed", "delivery_unknown", "update_unknown" -> break
                     "sending", "dispatching", "held", "updating" -> delay(2_000)
                     else -> { status = "checking"; break }
                 }

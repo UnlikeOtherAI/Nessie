@@ -41,10 +41,13 @@ internal fun JSONObject.mailProviderDraftId(routeDraftId: String): String =
 internal fun mailProviderDraftId(savedDraftId: String?, routeDraftId: String): String =
     savedDraftId ?: routeDraftId
 
-internal fun JSONObject.matchesEditableMailDraft(draftId: String, accountId: String): Boolean {
-    val action = optJSONObject("action") ?: return false
-    return action.id == draftId && action.text("connectionId") == accountId && action.text("state") == "draft"
-}
+internal data class MailComposeSeed(
+    val form: JSONObject, val receipt: JSONObject, val source: JSONObject? = null,
+    val unsupportedFiles: List<JSONObject>? = null,
+)
+
+internal fun canEditGmailDraft(editable: Boolean, fingerprints: List<String>): Boolean =
+    editable && fingerprints.none(String::isBlank)
 
 internal fun JSONObject.mailSourceMessage(thread: String, reply: String, original: JSONObject?): JSONObject {
     check(id == thread)
@@ -63,18 +66,31 @@ internal fun matchesMailSource(sourceId: String, messageId: String, candidateId:
 internal suspend fun loadMailComposeSeed(
     session: PageSession, account: AndroidMailAccount, receipt: JSONObject,
     draftRoute: String, thread: String, reply: String, folder: String?,
-): Pair<JSONObject, JSONObject?> {
+): MailComposeSeed {
     val form = receipt.optJSONObject("form")
     // Delivery can consume the provider draft. The frozen request or action
     // receipt must be resolved before admitting an editable form again.
-    if (receipt.hasMailSendReceipt()) return (form ?: JSONObject()) to null
+    if (receipt.hasMailSendReceipt()) return MailComposeSeed(form ?: JSONObject(), receipt)
     val draftId = receipt.mailProviderDraftId(draftRoute)
     val draft = if (draftId.isNotEmpty()) {
         val path = segment(draftId)
         check(path.isNotEmpty())
-        session.get("${account.endpoint}/drafts/$path").also {
-            check(it.matchesEditableMailDraft(draftId, account.id))
+        val live = session.get("${account.endpoint}/drafts/$path")
+        val action = live.getJSONObject("action")
+        check(action.id == draftId && action.text("connectionId") == account.id)
+        if (account.source == "gmail" && action.text("state") == "update_unknown") {
+            return MailComposeSeed(JSONObject(), receipt.put("actionId", draftId).put("status", "update_unknown"))
         }
+        check(action.text("state") == "draft")
+        // Validate the provider's representation even when local edits exist.
+        // A missing fingerprint would otherwise turn a retained file into a removal.
+        if (account.source == "gmail") {
+            val files = live.rows("attachments")
+            if (!canEditGmailDraft(live.optBoolean("editable"), files.map { it.text("fingerprint") })) {
+                return MailComposeSeed(JSONObject(), receipt, unsupportedFiles = files)
+            }
+        }
+        live
     } else null
     val message = if (thread.isNotEmpty()) {
         val path = segment(thread)
@@ -82,5 +98,5 @@ internal suspend fun loadMailComposeSeed(
         val source = session.get(clientsQuery("${account.endpoint}/threads/$path", mapOf("folder" to folder)))
         source.mailSourceMessage(thread, reply, form?.optJSONObject("original"))
     } else null
-    return (form ?: draft ?: JSONObject()) to message
+    return MailComposeSeed(form ?: draft ?: JSONObject(), receipt, message)
 }

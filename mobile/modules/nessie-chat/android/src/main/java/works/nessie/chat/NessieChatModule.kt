@@ -51,6 +51,9 @@ class NessieChatModule : Module() {
         Function("clientBlockId") { UUID.randomUUID().toString() }
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
         Constant("dictationVersion") { 1 }
+        AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
+            dictation.transcribe(key, pcm, promise)
+        }
         Function("dictationConnected") { connected: Boolean -> dictation.connect(connected) }
         Function("dictationReply") { id: String, json: String -> dictation.reply(id, json) }
         Function("dictationEvent") { json: String -> dictation.event(json) }
