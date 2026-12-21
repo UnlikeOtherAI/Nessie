@@ -16,7 +16,7 @@ internal class ExampleAdmin {
 
     fun screen(path: String): JSONObject {
         if (path.startsWith("/admin/computers/")) {
-            val viewer = if (path == "/admin/computers/sessions") "catalog" else "detail"
+            val viewer = if (path.substringBefore('?') == "/admin/computers/sessions") "catalog" else "detail"
             return cardJson("path" to path, "revision" to revision,
                 "screen" to cardJson("title" to "Sessions", "sessionView" to viewer, "items" to org.json.JSONArray()))
         }

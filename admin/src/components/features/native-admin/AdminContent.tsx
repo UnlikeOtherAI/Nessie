@@ -13,12 +13,12 @@ export function AdminContent({ publish, ...screen }: AdminPublisher & AdminScree
 export function useAdminList() {
   const { t } = useTranslation('common')
   const state = (query: { isPending: boolean; isError: boolean; refetch: () => unknown },
-    message = t('forms.actionFailed')): AdminItem[] | null => {
-    if (query.isPending) return [{ id: 'loading', kind: 'loading', label: t('loading') }]
+    message = t('forms.actionFailed'), prefix = ''): AdminItem[] | null => {
+    if (query.isPending) return [{ id: prefix + 'loading', kind: 'loading', label: t('loading') }]
     if (!query.isError) return null
     return [
-      { id: 'error', kind: 'notice', tone: 'danger', label: message },
-      { id: 'retry', kind: 'button', label: t('retry'), run: () => { void query.refetch() } },
+      { id: prefix + 'error', kind: 'notice', tone: 'danger', label: message },
+      { id: prefix + 'retry', kind: 'button', label: t('retry'), run: () => { void query.refetch() } },
     ]
   }
   const footer = (list: PaginationFooterProps): AdminItem[] => {

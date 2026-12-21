@@ -13,7 +13,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
     nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
-      'safeguarding', 'safeguardingCase'],
+      'safeguarding', 'safeguardingCase', 'telemetry'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
@@ -102,6 +102,8 @@ async function check(browser, platform, formFactor, width) {
     await visible('denied')
     await visit('health')
     await visible('denied')
+    await visit('telemetry')
+    await visible('denied')
     assert.equal(fixtures.access.protectedReads, 0)
     fixtures.access.operator = true
     await visit('health')
@@ -117,6 +119,16 @@ async function check(browser, platform, formFactor, width) {
     await tap('group')
     await visible('explanation')
     assert.ok(new URL(page.url()).searchParams.get('similarTo') === fixtures.report.id)
+    await visit('telemetry')
+    await visible('token-model')
+    await visible('connector-connectorType')
+    await visible('file-upload')
+    await visible('outcome-completed')
+    await tap('by', 'run')
+    await visible('token-runId')
+    await tap('connectorBy', 'operation')
+    await visible('connector-operation')
+    await visible('token-runId')
     const caseAddress = 'safeguarding/' + fixtures.review.id
     await visit('safeguarding')
     await visible('denied')
@@ -148,12 +160,19 @@ async function check(browser, platform, formFactor, width) {
       { decision: 'closed_no_action', note: 'Checked the example.', conversation: 'keep_withheld' },
     ])
     const computers = ADMIN_URL + '/admin/computers/'
-    await page.goto(computers + 'sessions?source=codex', { waitUntil: 'domcontentloaded' })
+    await page.goto(computers + 'sessions', { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => window.probe?.screen?.sessionView === 'catalog')
-    await page.goto(computers + fixtures.agent.id + '/sessions/print?source=codex', { waitUntil: 'domcontentloaded' })
+    const navigate = value => page.evaluate(path => window.probe.act(window.probe.owner, 'navigate', path), value)
+    const historyLength = await page.evaluate(() => history.length)
+    await navigate('/admin/computers/sessions?source=codex')
+    await page.waitForFunction(() => window.probe.path?.endsWith('/sessions?source=codex'))
+    assert.equal(await page.evaluate(() => history.length), historyLength)
+    await navigate('/admin/computers/' + fixtures.agent.id + '/sessions/print?source=codex')
     await page.waitForFunction(() => window.probe?.screen?.sessionView === 'detail')
+    await page.goBack()
+    await page.waitForFunction(() => window.probe.screen.sessionView === 'catalog' && location.search === '?source=codex')
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, safeguarding, computer sessions')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,

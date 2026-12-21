@@ -264,3 +264,12 @@ test('the Safeguarding queue and an individual case accept distinct addresses', 
   for (const path of [item + '?status=open', base + '?status=waiting', base + '?status=open&status=decided',
     base + '/other', base + '?caseId=123', base + '?team=another']) assert.equal(nativeAdminPage(path), undefined)
 })
+
+test('operator telemetry accepts only its own breakdowns, independently of billing', () => {
+  const path = '/admin/advanced/telemetry'
+  assert.equal(nativeAdminPage(path + '?by=run&connectorBy=operation'), 'telemetry')
+  assert.equal(nativeAdminPage(path + '?connectorBy=channel'), 'telemetry')
+  for (const query of ['by=operation', 'connectorBy=run', 'by=channel&by=provider', 'billing_mode=live']) {
+    assert.equal(nativeAdminPage(path + '?' + query), undefined)
+  }
+})

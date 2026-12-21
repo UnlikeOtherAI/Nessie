@@ -325,7 +325,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
       if (info.id === 'navigate' && info.value !== routeAddress
         && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
         if (isRoute && (replacesNativeClientsLocation(cleanPath, info.value)
-          || replacesNativeDevLocation(cleanPath, info.value))) {
+          || replacesNativeDevLocation(cleanPath, info.value)
+          || (cleanPath === '/admin/computers/sessions' && nativeAdminPage(info.value) === 'computerSessions'))) {
           void open(info.value, { replace: true, state: routeState })
         } else if (cleanPath === '/channels/new') void open(info.value, { replace: true })
         else {

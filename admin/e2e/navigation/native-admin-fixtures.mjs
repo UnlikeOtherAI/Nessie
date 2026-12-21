@@ -61,6 +61,24 @@ export function createNativeAdminFixtures() {
       }
       return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
     }
+    const ledger = '/api/v1/billing-platform/ledger/'
+    if (pathname.startsWith(ledger)) {
+      access.protectedReads++
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      const key = searchParams.get('groupBy')
+      const tokens = { totalTokens: 23, totalInputTokens: 20, totalOutputTokens: 3, totalEstimatedCost: 1,
+        totalUnpricedTokens: 0, breakdowns: [{ key, inputTokens: 20, outputTokens: 3, totalTokens: 23,
+          estimatedCost: 1, unpricedTokens: 0 }] }
+      const fixtures = {
+        'tokens/summary': tokens,
+        'tokens/monthly-estimate': { daysElapsed: 1, daysInMonth: 31, projectedMonthlyCost: 31 },
+        'tokens/by-outcome': { outcomes: [{ outcome: 'completed', runCount: 1, totalTokens: 23, estimatedCost: 1 }] },
+        'files/summary': { currentAttachmentCount: 1, currentStoredBytes: 100, uploadBytes: 100, downloadBytes: 0,
+          totalTransferEvents: 1, totalTransferBytes: 100, breakdowns: [{ key: 'upload', bytes: 100, events: 1 }] },
+        'connectors/summary': { totalCalls: 1, totalCost: 0, breakdowns: [{ key, calls: 1, cost: 0 }] },
+      }
+      if (Object.hasOwn(fixtures, pathname.slice(ledger.length))) return result(fixtures[pathname.slice(ledger.length)])
+    }
     const health = '/api/v1/billing-platform/ops/health'
     const feedback = '/api/v1/billing-platform/ops/tool-feedback'
     const redraw = '/api/v1/agents/super/agent-portraits/redraw'

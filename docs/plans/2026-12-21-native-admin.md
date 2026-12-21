@@ -107,7 +107,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/pricing` | `ModelPricingPage` | Hosted |
 | `/admin/advanced/models` | `SuperModelsPage` | Hosted |
 | `/admin/advanced/model-profiles` | `ModelProfilesPage` | Hosted |
-| `/admin/advanced/telemetry` | `TelemetryPage` | Hosted |
+| `/admin/advanced/telemetry` | `TelemetryPage` | Native |
 | `/admin/advanced/skills` | `PlatformSkillsPage` | Hosted |
 | `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | Hosted |
 | `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | Hosted |

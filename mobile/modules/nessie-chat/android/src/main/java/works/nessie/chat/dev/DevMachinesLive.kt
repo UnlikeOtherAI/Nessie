@@ -6,10 +6,15 @@ import works.nessie.ui.*
 
 @Composable
 internal fun DevCatalog(session: PageSession, actions: PageActions, machine: String? = null) {
-    var source by remember(machine) { mutableStateOf(session.uri.getQueryParameter("source")
+    var source by remember(machine, session.route.address) { mutableStateOf(session.uri.getQueryParameter("source")
         ?.takeIf { it in setOf("all", "codex", "claude", "t3") } ?: "all") }
     DevChoice(session.dev("executors.catalog.source"), source, listOf("all", "t3", "codex", "claude")
-        .map { it to session.dev("executors.catalog.sources.$it") }, true) { source = it }
+        .map { it to session.dev("executors.catalog.sources.$it") }, true) { next ->
+        if (session.uri.path == "/admin/computers/sessions") {
+            if (next != source) session.open(if (next == "all") "/admin/computers/sessions"
+                else "/admin/computers/sessions?source=$next")
+        } else source = next
+    }
     if (source in setOf("all", "t3")) DevOtherSessions(session, machine, actions)
     if (source == "t3") return
     fun address(provider: String = "", cursor: String = "") =

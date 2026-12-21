@@ -29,6 +29,7 @@ export const NATIVE_ADMIN_PAGES = {
   toolFeedback: '/admin/advanced/tool-feedback',
   feedbackReport: '/admin/advanced/tool-feedback/:reportId',
   opsHealth: '/admin/advanced/health',
+  telemetry: '/admin/advanced/telemetry',
   safeguarding: '/admin/advanced/safeguarding',
   safeguardingCase: '/admin/advanced/safeguarding/:caseId',
   superUsers: '/admin/advanced/super-users',
@@ -67,6 +68,15 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'telemetry') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'by' && ['model', 'provider', 'channel', 'run'].includes(value)) continue
+      if (key === 'connectorBy' && ['type', 'agent', 'channel', 'connector', 'operation'].includes(value)) continue
+      return
+    }
+    return page
+  }
   if (page === 'computerSessions' || page === 'computerSession') {
     const sources = page === 'computerSessions' ? ['all', 't3', 'codex', 'claude']
       : ['codex', 'claude', 'terminal', 'local-t3']

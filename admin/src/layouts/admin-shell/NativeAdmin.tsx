@@ -27,6 +27,7 @@ const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
 const ToolFeedback = lazy(() => import('../../components/features/native-admin/ToolFeedback'))
 const Safeguarding = lazy(() => import('../../components/features/native-admin/Safeguarding'))
+const Telemetry = lazy(() => import('../../components/features/native-admin/Telemetry'))
 const OpsHealth = lazy(() => import('../../components/features/native-admin/OpsHealth'))
 const Overview = lazy(() => import('../../components/features/native-admin/Overview'))
 
@@ -63,11 +64,11 @@ const pages = {
   agentStore: AgentStore, storeListing: StoreListing, storeSubmission: StoreSubmission,
   statuses: Statuses, status: StatusDetail,
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
-  toolFeedback: ToolFeedback, feedbackReport: ToolFeedback, opsHealth: OpsHealth,
+  toolFeedback: ToolFeedback, feedbackReport: ToolFeedback, opsHealth: OpsHealth, telemetry: Telemetry,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
-  'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth',
+  'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth', 'telemetry',
 ])
 
 function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
@@ -80,8 +81,8 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
     return <AdminContent title={feedback('title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: feedback('superusersOnly') }]} />
   }
-  if (page === 'opsHealth') {
-    return <AdminContent title={operations('health.title')} publish={publish}
+  if (page === 'opsHealth' || page === 'telemetry') {
+    return <AdminContent title={operations(page === 'opsHealth' ? 'health.title' : 'telemetry.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
   }
   if (page === 'storeReview' || page === 'storeSubmission') {
