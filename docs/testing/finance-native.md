@@ -67,6 +67,24 @@ capture real pay, email codes or tax data in a screenshot.
   before acknowledging it. Change the coverage or journal sequence in another
   session and verify that the earlier acknowledgement cannot close the period.
 
+## Bank statements and connections
+
+- Open reconciliation from a cash account. Check that the account stays
+  selected across all three tabs and the import form. Import a UTF-8 CSV
+  by file and by paste. Review an invalid header, a duplicate, a header
+  with no lines and a file larger than 512 KB before saving a valid file.
+- Match a £23.40 withdrawal with a £20 ticket and £3.40 seat. Remove the
+  seat and check that the match is disabled. Save the pair and inspect
+  the before and after entries in history. Remove the match and check
+  that both cash entries are still present.
+- Close a balanced statement. Verify the locked line, then reopen with
+  a reason, correct the balance and compare the original CSV with history.
+  Check that a stale proposal cannot change a newer match or statement.
+- In bank settings, check a pending connection owned by someone else.
+  Only the owner can continue the consent flow. Return to your own pending
+  connection, check the refreshed balances and cancel a disconnect.
+  Use the provider sandbox for the external consent round trip.
+
 ## Suppliers and unpaid bills
 
 - Open an unpaid bill from the supplier list, from a cash entry and from
@@ -195,6 +213,9 @@ The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
 `/movements`, `/entry`, `/book`, `/upload`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and
 `/statements` for the same November activity and `/rates` for exchange rates.
+Use `/bank`, `/line`, `/statement` and `/csv` for bank reconciliation. The
+sample CSV response recognises the four-column header and returns the
+fixture line. Use `/banks` and `/return` for offline connection states.
 Use `/bills`, `/supplier` and `/bill` for supplier payments.
 Use `/templates` and `/schedules` for the rail fare and travel pass. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction

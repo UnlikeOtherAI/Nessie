@@ -312,6 +312,14 @@ at `/admin/finance?section=ledger`. A month-end link carries only the selected
 month and optional business selector. Payroll inclusion is an explicit choice
 for a download and does not travel in a link.
 
+The default Finance settings tab at `/admin/finance` belongs to bank
+connections. A `bankReturn` ID is a hint to check the caller’s pending consent
+with the server. Never take a connection status from a link. The cash book
+opens reconciliation at `/finance/live/cash/reconciliation`. A record ID on
+the Statements tab identifies a statement. On either line tab it identifies
+a bank line. Supplier bills use the supplier ID in the path and the bill ID
+in the query. All three views check record ownership on the selected team.
+
 Unsupported addresses, old binaries and explicit web presentation keep the
 hosted page. A Finance section in the menu alone confers no access.
 

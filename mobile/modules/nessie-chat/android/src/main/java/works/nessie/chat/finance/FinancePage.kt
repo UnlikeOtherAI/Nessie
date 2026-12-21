@@ -69,6 +69,8 @@ private fun AdmittedFinancePage(session: PageSession) {
             session.uri.path?.startsWith(CASH_ROOT + "receipts/") == true -> CashReceiptPage(session)
             session.uri.pathSegments.getOrNull(3) in listOf("templates", "schedules") -> CashPlans(session)
             session.uri.path?.startsWith(CASH_ROOT + "suppliers/") == true && session.uri.pathSegments.size == 5 -> Payables(session)
+            session.uri.pathSegments.getOrNull(3) == "reconciliation" -> FinanceBank(session)
+            session.uri.path == "/admin/finance" && (session.uri.getQueryParameter("section") ?: "banks") == "banks" -> BankConnections(session)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)

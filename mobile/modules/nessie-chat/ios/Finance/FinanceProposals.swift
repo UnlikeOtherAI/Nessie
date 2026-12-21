@@ -15,6 +15,7 @@ struct FinanceProposalFeed<Review: View>: View {
   let canApprove: (ChatValue) -> Bool
   let label: (ChatValue) -> String
   let open: (String) -> Void
+  var include: (ChatValue) -> Bool = { _ in true }
   @ViewBuilder let review: (ChatValue, @escaping () -> Bool) -> Review
   @State private var busy = false
   @State private var uncertain: String?
@@ -70,7 +71,8 @@ struct FinanceProposalFeed<Review: View>: View {
       } catch let error as ChatFailure where error.status == 403 { return [] }
     }
     guard rows.allSatisfy(matches), Set(rows.map(\.id)).count == rows.count else { throw URLError(.badServerResponse) }
-    return rows
+    if target != nil, !rows.allSatisfy(include) { throw URLError(.badServerResponse) }
+    return rows.filter(include)
   }
 
   private func decide(_ row: ChatValue, approve: Bool, allowed: @escaping () -> Bool, reload: @escaping () -> Void) {

@@ -7,11 +7,16 @@ struct ReceiptSource: Codable, Equatable {
   let bytes: Data
   static let limit = 10 * 1024 * 1024
 
-  init(name: String, data: Data) throws {
+  init(name: String, data: Data, csv: Bool = false) throws {
     guard !name.isEmpty, name.utf16.count <= 240, (1...Self.limit).contains(data.count) else {
       throw CocoaError(.fileReadTooLarge)
     }
-    if data.starts(with: "%PDF-".utf8) {
+    if csv {
+      guard name.lowercased().hasSuffix(".csv"), data.count <= 512 * 1024 else {
+        throw CocoaError(.fileReadCorruptFile)
+      }
+      mime = "text/csv"
+    } else if data.starts(with: "%PDF-".utf8) {
       mime = "application/pdf"
     } else if data.starts(with: [0xff, 0xd8, 0xff]) {
       mime = "image/jpeg"
@@ -29,12 +34,13 @@ struct ReceiptSource: Codable, Equatable {
     return prefix.first == 60
   }
 
-  static func read(_ url: URL) throws -> Self {
+  static func read(_ url: URL, csv: Bool = false) throws -> Self {
     let access = url.startAccessingSecurityScopedResource()
     defer { if access { url.stopAccessingSecurityScopedResource() } }
     let handle = try FileHandle(forReadingFrom: url)
     defer { try? handle.close() }
-    return try Self(name: url.lastPathComponent, data: handle.read(upToCount: limit + 1) ?? Data())
+    let data = try handle.read(upToCount: (csv ? 512 * 1024 : limit) + 1) ?? Data()
+    return try Self(name: url.lastPathComponent, data: data, csv: csv)
   }
 
   var payload: [String: String] {

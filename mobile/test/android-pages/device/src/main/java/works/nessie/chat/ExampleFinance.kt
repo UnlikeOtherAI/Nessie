@@ -8,6 +8,7 @@ import java.util.Date
 internal class ExampleFinance {
     private val identifier = "47a557e7-e55f-40e8-9744-851f96676f1d"
     private val cash = ExampleCash()
+    private val connections = ExampleConnections()
     private val payables = ExamplePayables()
     private val ledger = ExampleLedger()
     private var state = "sent"
@@ -67,6 +68,11 @@ internal class ExampleFinance {
             "cash/receipts/$SAMPLE_RECEIPT", "cash/receipts/$SAMPLE_RECEIPT/category",
             "cash/receipts/$SAMPLE_RECEIPT/category-suggestion",
             "cash/receipt-matches/receipt/$SAMPLE_RECEIPT" -> cash.book.read(path, data)
+            "bank-connections", "bank-connections/directory", "bank-connections/$SAMPLE_BANK/finish",
+            "bank-connections/$SAMPLE_BANK/refresh", "bank-connections/$SAMPLE_BANK/disconnect" -> connections.answer(path, data)
+            "cash/statements/review" -> cash.bank.review(JSONObject(requireNotNull(body)), data)
+            "cash/bank-lines/$SAMPLE_LINE/proposals", "cash/statement-import-proposals",
+            "cash/statements/$SAMPLE_STATEMENT/proposals",
             "cash/payables/proposals" -> return JSONObject().put("data", JSONArray()).toString()
             "cash/payables", "cash/payables/unpaid", "cash/payables/payment-entries" -> payables.answer(path, body, data)
             "cash" -> cash.answer(path, body, data)

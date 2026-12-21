@@ -9,6 +9,9 @@ private const val TEMPLATE = "2917d146-eda0-43bd-96f7-83f57ef98d94"
 private const val MOVEMENT = "4917d146-eda0-43bd-96f7-83f57ef98d94"
 
 internal class ExamplePlans {
+    var lastEntry: JSONObject? = null
+        private set
+
     private fun row(id: String, title: String) = JSONObject().put("id", id).put("title", title)
         .put("account", "Trading").put("accountId", "fe4f0882-19c1-4738-b67b-85f41d8df721")
         .put("currency", "GBP").put("amount", "-23.40")
@@ -36,7 +39,11 @@ internal class ExamplePlans {
     fun save(input: JSONObject): String {
         val action = input.getString("action")
         if (action == "entry") {
-            check(input.getString("description") == "Train" && input.getString("amount") == "-23.40")
+            val amount = input.getString("amount")
+            check(input.getString("accountId") == template.getString("accountId"))
+            check(financeDecimal(amount, 2, signed = true) != null)
+            lastEntry = row(MOVEMENT, input.getString("description")).put("amount", amount)
+                .put("date", input.getString("date")).put("matched", false).put("kind", "entry").put("canReverse", true)
             return MOVEMENT
         }
         if (input.has("templateId") || action == "createTemplate") {

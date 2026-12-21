@@ -3,11 +3,12 @@ import { readFileSync, writeFileSync } from 'node:fs'
 
 const locales = ['cs', 'de', 'en-GB', 'en-US', 'es', 'fr', 'it']
 const uses = {
-  finance: ['ledgerStatements',
-    'ledger', 'bankSettings.settings', 'reporting',
+  finance: ['bank', 'bankHistory',
+    'ledgerStatements',
+    'ledger', 'bankSettings', 'reporting',
     'cancel', 'evidence',
     'cashReports', 'terms', 'employee', 'cash', 'menu', 'title', 'entities', 'compliance.actions.openCompliance',
-    'headerActions.newInvoice', 'cashLabels', 'cashEffects', 'payables', 'bankSettings.tabs'],
+    'headerActions.newInvoice', 'cashLabels', 'cashEffects', 'payables'],
   common: ['save'],
   channels: ['child.approvalGate.approve', 'child.approvalGate.statusPending', 'child.approvalGate.statusApproved',
     'child.approvalGate.statusRejected', 'child.approvalGate.statusCancelled', 'child.approvalGate.statusExpired'],

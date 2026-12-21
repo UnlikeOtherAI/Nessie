@@ -10,6 +10,8 @@ export const NATIVE_FINANCE_SECTIONS = [
   'bookReceipt',
   'cashPlans',
   'payables',
+  'bank',
+  'banks',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -53,6 +55,11 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     if (financeId(path.slice(supplierRoot.length)) && only('page', 'bill', 'proposal', 'entityId')
       && ['bill', 'proposal'].every(key => !params.has(key) || financeId(params.get(key)))) return 'payables'
   }
+  if (path && bankAddress(path, params, only)) return 'bank'
+  if (path === '/admin/finance' && (params.get('section') ?? 'banks') === 'banks'
+    && only('section', 'entityId', 'bankReturn') && (!params.has('bankReturn') || financeId(params.get('bankReturn')))) {
+    return 'banks'
+  }
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -86,6 +93,18 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     if (financeId(id) && only()) return 'receipts'
   }
   return null
+}
+
+function bankAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  const match = /^\/finance\/live\/cash\/reconciliation(?:\/([^/]+))?$/.exec(path)
+  const tab = params.get('tab') ?? 'unmatched'
+  if (!match || !['unmatched', 'matched', 'statements'].includes(tab) || !validFinancePage(params.get('page'))
+    || (params.get('search') ?? '').length > 160) return false
+  if (!['proposal', 'account', 'statement'].every(key => !params.has(key) || financeId(params.get(key)))) return false
+  const common = ['tab', 'account', 'entityId']
+  if (match[1] === 'import') return only(...common)
+  if (match[1]) return financeId(match[1]) && only(...common, 'proposal')
+  return only(...common, 'page', 'search', 'proposal', ...(tab !== 'statements' ? ['statement'] : []))
 }
 
 function cashPlanAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {

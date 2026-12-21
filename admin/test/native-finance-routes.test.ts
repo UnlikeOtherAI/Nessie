@@ -23,6 +23,15 @@ test('Finance requires the installed capability, the work app and the selected A
       ['/finance/live/month-end?month=2026-11', 'monthEnd'],
       ['/finance/live/general-ledger/sources?kind=native_refund', 'ledger'],
       ['/admin/finance?section=ledger&add=account', 'ledger'],
+      ['/admin/finance', 'banks'],
+      ['/admin/finance?bankReturn=75b2e2fe-30d3-4231-8d9c-9effa94b0788', 'banks'],
+      ['/admin/finance?section=labels', 'labels'],
+      ['/admin/finance?section=reporting', 'reporting'],
+      ['/finance/live/cash/reconciliation/import?tab=unmatched', 'bank'],
+      ['/finance/live/cash/suppliers/bills?since=2026-11-01', 'payables'],
+      ['/finance/live/cash/schedules?search=Rail', 'cashPlans'],
+      ['/finance/live/cash/receipts/edit/receipt', 'bookReceipt'],
+      ['/finance/live/cash/reports?view=accounting', 'reports'],
     ] as const) {
       assert.equal(isNativeFinanceRoute(address, { ...ios, nativeFinance: [section] }), true)
       assert.equal(isAndroidNativePage(address, { ...android, nativeFinance: [section] }), true)

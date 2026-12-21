@@ -80,6 +80,22 @@ test('payables checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/cash/suppliers/bills?until=2025-01-01&since=2025-01-02'), null)
 })
 
+test('bank checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/cash/reconciliation'), 'bank')
+  assert.equal(nativeFinanceSection('/finance/live/cash/reconciliation/import?tab=matched'), 'bank')
+  assert.equal(nativeFinanceSection('/finance/live/cash/reconciliation?tab=statements&page=2'), 'bank')
+  assert.equal(nativeFinanceSection('/finance/live/cash/reconciliation?tab=invalid'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/reconciliation?account=wrong'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/reconciliation/import?proposal=bad'), null)
+})
+
+test('banks checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/admin/finance'), 'banks')
+  assert.equal(nativeFinanceSection('/admin/finance?section=banks'), 'banks')
+  assert.equal(nativeFinanceSection('/admin/finance?bankReturn=unknown'), null)
+  assert.equal(nativeFinanceSection('/admin/finance?section=unknown'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

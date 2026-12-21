@@ -13,6 +13,8 @@ struct FinanceRoute: Equatable {
     case bookReceipt
     case cashPlans
     case payables
+    case bank
+    case banks
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -34,6 +36,8 @@ struct FinanceRoute: Equatable {
     if section == .bookReceipt { return financeCopy(recordID == nil ? "cash.action.receipt" : "cash.receiptDetails") }
     if section == .cashPlans { return financeCopy("menu." + cashArea) }
     if section == .payables { return financeCopy(recordID == nil ? "payables.unpaidBills" : "payables.bills") }
+    if section == .bank { return financeCopy(path.hasSuffix("/import") ? "cash.action.import" : "cash.reconciliation") }
+    if section == .banks { return financeCopy("bankSettings.tabs.banks") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -76,6 +80,13 @@ struct FinanceRoute: Equatable {
     } else if let ledger = LedgerAddress(path: path, params: query) {
       section = .ledger
       recordID = ledger.journal
+    } else if let bank = BankAddress(path: path, params: query) {
+      section = .bank
+      recordID = bank.record
+    } else if path == "/admin/finance", (query["section"] ?? "banks") == "banks",
+      only("section", "entityId", "bankReturn") {
+      section = .banks
+      recordID = query["bankReturn"]?.lowercased()
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1

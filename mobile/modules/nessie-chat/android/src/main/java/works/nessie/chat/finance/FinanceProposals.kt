@@ -15,6 +15,7 @@ internal fun FinanceProposalFeed(
     session: PageSession, path: String, title: String, target: String?, current: () -> Boolean,
     refresh: () -> Unit, accepts: (JSONObject) -> Boolean, canApprove: (JSONObject) -> Boolean,
     label: (JSONObject) -> String, open: (String) -> Unit,
+    include: (JSONObject) -> Boolean = { true },
     review: @Composable (JSONObject, () -> Boolean) -> Unit,
 ) {
     val actions = rememberActions()
@@ -35,7 +36,8 @@ internal fun FinanceProposalFeed(
             response.rows().also { require(it.size == response.length()) }
         }
         require(rows.all(::matches) && rows.map { it.id }.distinct().size == rows.size)
-        rows
+        if (target != null) require(rows.all(include))
+        rows.filter(include)
     }) { rows, valid ->
         val allowed = { valid() && current() }
         if (target != null) {

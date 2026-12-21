@@ -31,6 +31,8 @@ class PagesProbe : ComponentActivity() {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
                 "finance" -> when (intent.data?.path) {
+                    "/banks" -> "/admin/finance"
+                    "/return" -> "/admin/finance?bankReturn=" + SAMPLE_BANK
                     "/rates" -> "/admin/finance?section=reporting&rateFrom=GBP&rateTo=EUR&rateDate=2026-11-02"
                     "/templates" -> CASH_ROOT + "templates"
                     "/schedules" -> CASH_ROOT + "schedules"
@@ -48,6 +50,10 @@ class PagesProbe : ComponentActivity() {
                     "/lookup" -> CASH_ROOT + "operations?key=de4f0882-19c1-4738-b67b-85f41d8df721"
                     "/accounts" -> CASH_ROOT + "accounts"
                     "/movements" -> CASH_ROOT + "transactions"
+                    "/bank" -> BANK_ROOT
+                    "/line" -> BANK_ROOT + "/" + SAMPLE_LINE
+                    "/statement" -> BANK_ROOT + "/" + SAMPLE_STATEMENT + "?tab=statements"
+                    "/csv" -> BANK_ROOT + "/import?account=fe4f0882-19c1-4738-b67b-85f41d8df721"
                     "/bills" -> SUPPLIER_ROOT + "bills"
                     "/supplier" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER
                     "/bill" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER + "?bill=" + SAMPLE_BILL

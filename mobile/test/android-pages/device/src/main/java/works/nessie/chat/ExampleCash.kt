@@ -8,6 +8,7 @@ import java.util.UUID
 /** Exercise account lifecycle and currency handling without touching a real cash book. */
 internal class ExampleCash {
     val book = ExampleReceipt()
+    val bank = ExampleBank()
     private val plans = ExamplePlans()
     private val primary = "fe4f0882-19c1-4738-b67b-85f41d8df721"
     private val accounts = mutableListOf(
@@ -48,12 +49,13 @@ internal class ExampleCash {
         val status = uri.getQueryParameter("receiptStatus")
         val search = uri.getQueryParameter("search").orEmpty()
         val rows = when (area) {
+            "reconciliation" -> bank.rows(uri)
             "suppliers" -> listOf(JSONObject().put("id", SAMPLE_SUPPLIER).put("title", "Rail").put("reference", "R-115"))
             "templates", "schedules" -> plans.rows(area, uri, data)
             "accounts" -> accounts.filter { uri.getQueryParameter("activeOnly") != "true" || !it.getBoolean("archived") }
             "receipts" -> receipts.filter { status == null || it.text("receiptStatus") == (if (status == "auto") "unposted" else status) }
             "transactions" -> if (selected == null || selected == primary) listOf(
-                account("4917d146-eda0-43bd-96f7-83f57ef98d94", "Train", "GBP", "-23.40")
+                plans.lastEntry ?: account(entry, "Train", "GBP", "-23.40")
                     .put("accountId", primary).put("account", "Trading").put("matched", false).put("kind", "entry")
                     .put("canReverse", linked == null).put("receiptId", linked),
             ) else emptyList()
@@ -146,6 +148,7 @@ internal class ExampleCash {
     }
 
     fun detail(path: String, body: String?, data: JSONObject) {
+        val amount = plans.lastEntry?.text("amount") ?: "-23.40"
         if (path.contains("/receipt-matches/")) {
             data.put("source", "entry").put("sourceId", entry).put("page", 1).put("hasNext", false)
                 .put("candidates", JSONArray().put(JSONObject(receipts.first().toString()).put("receiptRevision", book.revision)))
@@ -157,7 +160,7 @@ internal class ExampleCash {
             val result = if (path.endsWith("/labels")) saveLabel(command) else {
                 check(command.getInt("expectedRevision") == revision)
                 val parts = command.rows("splits")
-                if (parts.isNotEmpty()) check(parts.sumOf { it.text("amount").toBigDecimal() }.compareTo("-23.40".toBigDecimal()) == 0)
+                if (parts.isNotEmpty()) check(parts.sumOf { it.text("amount").toBigDecimal() }.compareTo(amount.toBigDecimal()) == 0)
                 current?.let { history.add(0, it) }
                 revision++
                 val tags = command.getJSONArray("tagIds")
@@ -172,7 +175,7 @@ internal class ExampleCash {
         }
         data.put("write", true).put("labels", JSONArray(labels)).put("transfer", false).put("entryId", entry)
             .put("history", JSONArray(history)).put("current", current ?: JSONObject.NULL)
-            .put("money", JSONObject().put("currency", "GBP").put("amount", "-23.40"))
+            .put("money", JSONObject().put("currency", "GBP").put("amount", amount))
     }
 
     private fun saveLabel(command: JSONObject): String {
@@ -191,6 +194,7 @@ internal class ExampleCash {
     }
 
     private fun save(command: JSONObject): String {
+        if (command.text("action").startsWith("statement") || command.text("action") == "matchGroup") return bank.save(command)
         if (command.has("templateId") || command.has("scheduleId") ||
             command.text("action") in listOf("createTemplate", "schedule", "entry")) return plans.save(command)
         if (command.text("action") == "matchReceipt") {

@@ -27,17 +27,22 @@ internal class ReceiptSource(val name: String, val mime: String, val bytes: Byte
         .put("original", Base64.encodeToString(bytes, Base64.NO_WRAP))
 
     companion object {
-        fun read(name: String, input: InputStream): ReceiptSource {
+        fun read(name: String, input: InputStream, csv: Boolean = false): ReceiptSource {
             require(name.isNotBlank() && name.length <= 240)
+            val limit = if (csv) 512 * 1024 else RECEIPT_LIMIT
             val out = ByteArrayOutputStream()
             val buffer = ByteArray(16 * 1024)
             while (true) {
                 val count = input.read(buffer)
                 if (count == -1) break
-                require(count <= RECEIPT_LIMIT - out.size())
+                require(count <= limit - out.size())
                 out.write(buffer, 0, count)
             }
             val data = out.toByteArray()
+            if (csv) {
+                require(data.isNotEmpty() && name.endsWith(".csv", ignoreCase = true))
+                return ReceiptSource(name, "text/csv", data)
+            }
             fun starts(vararg values: Int) = values.indices.all { i ->
                 i < data.size && (data[i].toInt() and 255) == values[i]
             }
@@ -63,6 +68,7 @@ internal class FinanceFiles {
     var busy by mutableStateOf(false)
     var confirm by mutableStateOf<(() -> Unit)?>(null)
     var pick: () -> Unit = {}
+    var pickCsv: () -> Unit = {}
     var photograph: () -> Unit = {}
     var save: (String, String) -> Unit = { _, _ -> }
 }
@@ -80,7 +86,7 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
     var destination by remember { mutableStateOf<CompletableDeferred<Uri?>?>(null) }
     var photo by remember { mutableStateOf<File?>(null) }
     DisposableEffect(Unit) { onDispose { photo?.delete() } }
-    fun select(load: () -> ReceiptSource) {
+    fun select(csv: Boolean = false, load: () -> ReceiptSource) {
         files.busy = true
         files.problem = null
         scope.launch {
@@ -90,12 +96,15 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                files.problem = "cash.receiptFile"
+                files.problem = if (csv) "bank.fileType" else "cash.receiptFile"
             } finally { files.busy = false }
         }
     }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && session.active()) select { readReceipt(context, uri) }
+    }
+    val csv = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && session.active()) select(csv = true) { readReceipt(context, uri, csv = true) }
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
         val file = photo
@@ -167,6 +176,11 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
         }
     }
     SideEffect {
+        files.pickCsv = {
+            try {
+                csv.launch(arrayOf("text/csv", "text/plain", "application/csv", "application/vnd.ms-excel"))
+            } catch (_: Exception) { files.problem = "bank.fileType" }
+        }
         files.pick = {
             try {
                 pick.launch(arrayOf("image/jpeg", "image/png", "application/pdf", "application/xml", "text/xml"))
@@ -181,11 +195,11 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
     CompositionLocalProvider(LocalFinanceFiles provides files, content = content)
 }
 
-private fun readReceipt(context: Context, uri: Uri): ReceiptSource {
+private fun readReceipt(context: Context, uri: Uri, csv: Boolean = false): ReceiptSource {
     require(uri.scheme == "content")
     val resolver = context.contentResolver
     val filename = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
         if (it.moveToFirst()) it.getString(0) else null
     }
-    return requireNotNull(resolver.openInputStream(uri)).use { ReceiptSource.read(requireNotNull(filename), it) }
+    return requireNotNull(resolver.openInputStream(uri)).use { ReceiptSource.read(requireNotNull(filename), it, csv) }
 }

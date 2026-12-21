@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 /// The system picker can take the app out of the foreground. Keep its result outside the
 /// short-lived read, and only consume it after re-admitting this route.
 @MainActor final class FinanceFiles: ObservableObject {
+  @Published var csv = false
   @Published var picking = false
   @Published var camera = false
   @Published var failed = false
@@ -12,8 +13,9 @@ import UniformTypeIdentifiers
   func read(_ result: Result<URL, Error>) {
     guard case .success(let url) = result else { return }
     failed = false
+    let csv = self.csv
     Task {
-      do { selection = try await Task.detached { try ReceiptSource.read(url) }.value } catch { failed = true }
+      do { selection = try await Task.detached { try ReceiptSource.read(url, csv: csv) }.value } catch { failed = true }
     }
   }
 }
@@ -23,7 +25,8 @@ struct FinanceFileHost: ViewModifier {
 
   func body(content: Content) -> some View {
     content.environmentObject(files)
-      .fileImporter(isPresented: $files.picking, allowedContentTypes: [.pdf, .jpeg, .png, .xml],
+      .fileImporter(isPresented: $files.picking,
+                    allowedContentTypes: files.csv ? [.commaSeparatedText] : [.pdf, .jpeg, .png, .xml],
                     onCompletion: files.read)
       .sheet(isPresented: $files.camera) { ReceiptCamera(files: files) }
   }
