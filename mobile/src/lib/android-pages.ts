@@ -1,6 +1,14 @@
 import { ANDROID_PAGE_HANDOFF_MS, isComposePage, isComposeSheet } from '@nessie/screen-bar'
 export { isAndroidPage, isComposePage } from '@nessie/screen-bar'
 
+/** A mounted Channels page owns its read deadline and Retry. Keep cached taps
+ * and push acknowledgement behind the later directory-ready signal. */
+export function androidMountTimedOut(
+  page: { owner: string; address: string }, activeOwner?: string, mountedDirectory?: string,
+) {
+  return activeOwner === page.owner && !(page.address === '/channels' && mountedDirectory === page.owner)
+}
+
 /** Native menu roots are local to restoration. Admin owns its normal menu once mounted. */
 export function returningTab(key: string | undefined) {
   switch (key) {

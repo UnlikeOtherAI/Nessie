@@ -51,6 +51,9 @@ class NessieChatModule : Module() {
         Function("clientBlockId") { UUID.randomUUID().toString() }
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
         Constant("dictationVersion") { 1 }
+        AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
+            dictation.transcribe(key, pcm, promise)
+        }
         Function("dictationConnected") { connected: Boolean -> dictation.connect(connected) }
         Function("dictationReply") { id: String, json: String -> dictation.reply(id, json) }
         Function("dictationEvent") { json: String -> dictation.event(json) }
@@ -191,10 +194,13 @@ class NessieChatModule : Module() {
     }
 
     private fun endLaunch() {
-        if (launchSession != null) OutboxEdits.clear()
-        launchSession?.owner?.let(::retire)
-        launchSession?.parentOwner?.let(::retire)
+        val previous = launchSession ?: return
         launchSession = null
+        previous.owner?.let(::retire)
+        previous.parentOwner?.let(::retire)
+        // A hosted session owns a different generation, even for the same team.
+        AgentCalls.retire(previous.grant.getValue("generation"))
+        OutboxEdits.clear()
     }
 
     private fun admit(data: Map<String, String>, origin: String, renewed: Boolean = false) {

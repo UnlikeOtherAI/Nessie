@@ -50,7 +50,7 @@
       "Di <strong>Sebelum mereka menulis</strong>, tentukan apakah akan meminta nama dan email, dan apakah pengunjung harus menyetujui ketentuan Anda.",
       "Di <strong>Siapa yang menjawab</strong>, tambahkan orang yang membalas, pilih agen yang menjawab pengunjung, dan, di bawah <strong>Menjawab dari folder ini</strong>, folder Dokumen yang boleh dijawab agen. Instruksi agen untuk obrolan ini juga diatur di sana. Tanpa folder, setiap obrolan diteruskan ke tim Anda.",
       "Di <strong>Jaga keamanannya</strong>, tambahkan situs Anda di bawah <strong>Situs web yang diizinkan</strong> dan atur pada berapa balasan otomatis per hari pengelola obrolan diberi tahu. Agen tetap menjawab.",
-      "Di <strong>Pasang di situs web Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan baris itu ke situs Anda, tepat sebelum tag penutup body."
+      "Di <strong>Pasang di situs web Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan baris itu ke situs Anda, tepat sebelum tag penutup body. Di Android, bagikan kode pemasangan kepada pengembang situs Anda."
     ],
     "after": [
       "Halaman menampilkan <strong>Aktif di …</strong> setelah gelembung dimuat di situs Anda. Pesan masuk ke kotak masuk Klien.",

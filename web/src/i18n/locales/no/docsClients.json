@@ -247,8 +247,8 @@
     "title": "Slik finner du den",
     "items": [
       "Åpne <strong>Clients</strong> på datamaskinen for å se <strong>Dashboard</strong>. På iPhone trykker du på <strong>Clients</strong> i fanelinjen eller under <strong>More</strong> og velger deretter en side fra menyen. Hvis et svar på Android ikke er bekreftet, åpner du samtalen på nytt og sjekker leveringen før du sender svaret igjen.",
-      "På Android fornyer Nessie påloggingen din automatisk. Hvis du ser et valg for å prøve på nytt, trykker du på det for å laste inn siden på nytt. Hvis du ikke får bekreftet at møtet er opprettet, bør du sjekke kalenderen før du sender invitasjonene på nytt.",
-      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong>. Delen er sammenfoldet som standard og husker valget ditt på denne enheten. På Android vises navnet på den valgte kalenderen eller kontoen over knappen for å vise alle kalendere.",
+      "På Android fornyer Nessie påloggingen din automatisk. Hvis du ser et valg for å prøve på nytt, trykker du på det for å laste inn siden på nytt. Hvis du ikke får bekreftet at møtet er opprettet, bør du sjekke kalenderen før du sender invitasjonene på nytt. Du kan endre skriftstørrelsen eller visningsstørrelsen i Android-innstillingene uten å lukke utkastet.",
+      "Åpne <strong>Calendars</strong> rett over <strong>Outbox</strong>. Delen er sammenfoldet som standard og husker valget ditt på denne enheten. På Android vises navnet på den valgte kalenderen eller kontoen over knappen for å vise alle kalendere. Den delte kalenderen viser deltakerne. Vis alle gjenoppretter personfilteret.",
       "Clients-menyen har <strong>Innboks</strong> med <strong>Alle</strong>, <strong>Mine</strong> og <strong>Ikke tildelt</strong>, deretter én rad per kanal under <strong>Kontoer</strong> og én per trinn under <strong>Livssyklus</strong>. De personlige kanalene dine er merket med <strong>Bare deg</strong>, og plusstegnet ved siden av <strong>Innboks</strong> åpner <strong>Legg til kanal</strong>.",
       "<strong>Oppgaver</strong>, øverst i menyen, lister oppfølgingene teamet ditt må gjøre.",
       "Innstillinger for hele teamet ligger under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Lagrede svar</strong> og <strong>Språk og oversettelse</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "En melding som ikke krever svar, for eksempel et takk, kan merkes <strong>Ingen svar nødvendig</strong> fra menyen sin, slik at samtalen slutter å telles som ventende.",
-      "En første melding sendt fra <strong>Utboks</strong> venter under <strong>Utboks</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Innboks</strong>."
+      "En første melding sendt fra <strong>Utboks</strong> venter under <strong>Utboks</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Innboks</strong>.",
+      "Hvis du administrerer samtalen og et vedlegg ikke lastes inn, kan du prøve på nytt fra meldingsmenyen."
     ],
     "figure": {
       "alt": "En Facebook-samtale i Clients-innboksen etter Ta over, med Gjenoppta automatiske svar over meldingene og svarboksen under.",
@@ -347,7 +348,7 @@
       "Bruk <strong>Sett inn</strong> i <strong>Clients</strong> › <strong>Ny e-post</strong>, et e-postutkast i <strong>Utboks</strong>, en e-post åpnet med <strong>Lag utkast med KI</strong>, eller når du skriver i <strong>Innboks</strong> fra en tilkoblet postboks.",
       "Åpne søkefiltrene i e-posten på Android for å finne meldinger etter avsender, mottaker, emne eller dato. Du kan skrive inn hele emnet med mellomrom.",
       "Sveip på en e-post i listen for å merke den som lest eller ulest, arkivere den eller se flere handlinger.",
-      "På Android kan du velge tråder på flere sider og utføre én handling på alle. Hvis du mister tilgangen til en postkasse, kan du åpne innstillingene for den fra E-post. Hvis handlingen bare lykkes delvis, kan du prøve på nytt for trådene som fortsatt er valgt.",
+      "På Android kan du velge tråder på flere sider og utføre én handling på alle. Hvis du mister tilgangen til en postkasse, kan du åpne innstillingene for den fra E-post. Hvis handlingen bare lykkes delvis, kan du prøve på nytt for trådene som fortsatt er valgt. E-post sjekker kilden før et utkast åpnes på nytt. Prøv igjen hvis kontrollen mislykkes.",
       "På Android markerer du tekst i en formatert e-post og trykker på en formateringsknapp. Trykk på et vedlegg for å forhåndsvise en PDF, et bilde eller teksten i et Office-dokument. På nettbrett med bred skjerm åpnes meldingen ved siden av listen.",
       "Åpne Mer i en e-posttråd for å dele en lenke i en kanal, spørre en agent eller opprette en sak i et prosjekt. Du kan også sende et egnet vedlegg til Økonomi. Sjekk hvem som kan se det du kopierer fra den private postkassen din."
     ],
@@ -363,7 +364,10 @@
       "En eier eller administrator i organisasjonen setter opp bunnteksten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Start fra en design, eller bruk <strong>Endre design</strong>, og velg deretter oppsett, logo, aksentfarge, skillelinje, lenket banner og småtrykk. Velg et bilde i signaturopplysningene for å bruke <strong>Legg til lenke</strong> eller <strong>Beskriv bildet</strong>. Slå på <strong>Bruk på alle e-postadresser</strong> for å gjøre den til firmaets standard. Hver adresse kan gjøre sitt eget valg under <strong>Bruk firmasignaturen</strong>.",
       "Bruk signaturbilder under 100 KB hvis mulig. Opplastingsgrensen er 500 KB per bilde.",
       "Fyll inn dine egne signaturopplysninger under <strong>Dine innstillinger</strong> › <strong>Profil</strong>.",
-      "Organisasjonsadministratorer kan legge til signaturer for alle, og teamadministratorer kan legge til signaturer for sitt eget team. Velg signaturen din for teamet i profilen din eller når du skriver en e-post."
+      "Organisasjonsadministratorer kan legge til signaturer for alle, og teamadministratorer kan legge til signaturer for sitt eget team. Velg signaturen din for teamet i profilen din eller når du skriver en e-post.",
+      "Hvis leveringen ikke er bekreftet, sjekk sendt e-post hos e-postleverandøren før du skriver en ny melding.",
+      "Hvis utkastet ikke kan redigeres trygt eller endringen ikke er bekreftet, bør du sjekke utkastet i Gmail før du begynner på en ny e-post.",
+      "Velg Rediger i e-postforslaget fra agenten. Sjekk mottakerne og signaturen før du sender."
     ]
   },
   "translate": {

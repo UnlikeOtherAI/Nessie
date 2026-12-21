@@ -169,7 +169,7 @@
       "Idite na <strong>Newsletter</strong> › <strong>Formulari za prijavu</strong> i pritisnite <strong>Novi formular za prijavu</strong>.",
       "Izaberite spisak kojem se ljudi pridružuju pod <strong>Ljudi se pridružuju</strong> — ili dozvolite da formular ima svoj novi spisak — i <strong>Jezik</strong>. Pritisnite <strong>Kreiraj formular</strong>.",
       "Na kartici <strong>Formular</strong>, napišite šta formular kaže, dodajte polje za ime ili prezime ako želite, izaberite <strong>Izgled</strong>, i izaberite sanduče s kojeg dolazi e-mail za potvrdu.",
-      "Na <strong>Dodaj na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga u svoju web stranicu, ili podijelite <strong>Link do formulara</strong> koji Nessie hostuje."
+      "Na <strong>Dodaj na svoju web stranicu</strong>, pritisnite <strong>Kopiraj kod</strong> i nalijepite ga u svoju web stranicu, ili podijelite <strong>Link do formulara</strong> koji Nessie hostuje. Na Androidu s ovog ekrana možete podijeliti i objavljeni link."
     ],
     "after": [
       "Svaka prijava se potvrđuje e-poštom prije nego što se računa, pa nikog ne dodaje neko drugi koji upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive, i može ponovo poslati potvrdu."

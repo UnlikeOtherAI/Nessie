@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -84,6 +85,8 @@ internal fun ConversationTicketThreads(
         filters = listOf("work" to "ticket", "projectId" to project), restrictToRoom = false, emptyKey = "No conversations yet")
 }
 
+internal enum class ConversationResults { Pending, Empty, Items }
+
 @Composable
 internal fun ConversationSummaryList(
     session: PageSession,
@@ -95,18 +98,25 @@ internal fun ConversationSummaryList(
     restrictToRoom: Boolean = true,
     display: Int = 15,
     emptyKey: String? = null,
-) {
+    search: String = "",
+    allowMarkRead: Boolean = false,
+): ConversationResults {
     val actions = rememberActions()
     val copy = session.copy
     val base = "/api/v1/agents/${segment(agent)}/conversation-summaries"
-    val args = filters + listOf("channelId" to route.channel.takeIf { restrictToRoom }.orEmpty(), "limit" to "15")
+    val args = filters + listOf("channelId" to route.channel.takeIf { restrictToRoom }.orEmpty(), "limit" to "15", "q" to search)
     val path = conversationQuery(base, *args.toTypedArray())
     var shown by remember(path) { mutableIntStateOf(display) }
     var extra by remember(path, revision, LocalGrantRevision.current) { mutableStateOf(emptyList<JSONObject>()) }
     var next by remember(path, revision, LocalGrantRevision.current) { mutableStateOf<String?>(null) }
     val read = readPage(path, revision + actions.version) { session.page(path) }
     val rows = (read.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
-    if (emptyKey == null && rows.isEmpty() && !read.loading && !read.failed) return
+    val state = when {
+        rows.isNotEmpty() -> ConversationResults.Items
+        read.failed || read.loading || read.value?.optJSONArray("data") == null -> ConversationResults.Pending
+        else -> ConversationResults.Empty
+    }
+    if (emptyKey == null && state == ConversationResults.Empty) return state
     NessieSection(title = copy(title)) {
         ConversationReadStatus(session, read, actions)
         actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
@@ -118,17 +128,30 @@ internal fun ConversationSummaryList(
             val source = conversationSourceTitle(copy, kind)
             val icon = conversationSourceIcon(kind)
             val unread = row.optInt("unreadCount").coerceAtLeast(0)
-            NessieConversationRow(label, preview = row.text("lastMessagePreview").ifBlank { null },
-                time = copy.date(row.text("lastActivityAt")).ifEmpty { null },
-                sourceIcon = icon, sourceLabel = source.takeIf { icon != null && it.isNotBlank() },
-                isSelected = route.thread == row.id, unreadCount = unread,
-                unreadLabel = if (unread > 0) copy("%lld unread", unread) else null,
-                runningLabel = if (row.optJSONObject("activeRun") != null) copy("Running") else null,
-                failedLabel = if (row.text("lastRunOutcome") == "failed") copy("Failed") else null) {
-                if (segment(row.id).isNotEmpty() && segment(destination).isNotEmpty()) {
-                    session.open(route.copy(channel = destination, thread = row.id).threadPath)
+            val content: @Composable () -> Unit = {
+                NessieConversationRow(label, preview = row.text("lastMessagePreview").ifBlank { null },
+                    time = copy.date(row.text("lastActivityAt")).ifEmpty { null },
+                    sourceIcon = icon, sourceLabel = source.takeIf { icon != null && it.isNotBlank() },
+                    isSelected = route.thread == row.id, unreadCount = unread,
+                    unreadLabel = if (unread > 0) copy("%lld unread", unread) else null,
+                    runningLabel = if (row.optJSONObject("activeRun") != null) copy("Running") else null,
+                    failedLabel = if (row.text("lastRunOutcome") == "failed") copy("Failed") else null) {
+                    if (segment(row.id).isNotEmpty() && segment(destination).isNotEmpty()) {
+                        session.open(route.copy(channel = destination, thread = row.id).threadPath)
+                    }
                 }
             }
+            if (allowMarkRead && unread > 0 && destination == route.channel && actions.busy == null) {
+                NessieSwipeRow(leading = emptyList(), trailing = listOf(
+                    NessieSwipeAction(copy("Mark all as read"), NessieIconName.Mail) {
+                        actions.submit("read", copy("Try again")) {
+                            session.post("/api/v1/messaging/channels/unread/read", JSONObject()
+                                .put("channelIds", JSONArray().put(destination)).put("threadId", row.id))
+                            actions.refresh()
+                        }
+                    },
+                ), content = content)
+            } else content()
         }
         val cursor = next ?: conversationNext(read.value)
         if (shown < rows.size || cursor.isNotEmpty()) {
@@ -143,4 +166,5 @@ internal fun ConversationSummaryList(
             }, title = copy("conversation.showMore"))
         }
     }
+    return state
 }

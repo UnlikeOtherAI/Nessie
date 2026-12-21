@@ -59,7 +59,8 @@ export class DictationSegments {
   private readonly controller = new AbortController()
 
   /** `recognized` receives the joined text of every segment recognized so far, for a live preview. */
-  constructor(private readonly request: Request, private readonly maxPending = 2,
+  constructor(private readonly request: Request | { team: (pcm: string) => Promise<string> },
+    private readonly maxPending = 2,
     private readonly recognized?: (text: string) => void) {}
 
   /** Throws when recognition has fallen behind or failed; audio is never dropped silently. */
@@ -76,7 +77,9 @@ export class DictationSegments {
     this.pending += 1
     this.chain = this.chain.then(async () => {
       if (this.failure || this.controller.signal.aborted) return
-      const value = await this.request({ action: 'transcribeSegment', audioBase64 })
+      const value = typeof this.request === 'function'
+        ? await this.request({ action: 'transcribeSegment', audioBase64 })
+        : { text: await this.request.team(audioBase64) }
       if (!value || typeof value !== 'object' || !('text' in value) || typeof value.text !== 'string') {
         throw new Error('transcription')
       }
@@ -95,6 +98,12 @@ export class DictationSegments {
       if (signal.aborted) throw new Error('cancelled')
       if (this.failure) throw this.failure
       const prefix = joinTranscripts(this.texts)
+      // A team model sees only the captured PCM, never the local dictionary or history.
+      if (typeof this.request !== 'function') {
+        const tail = tailBase64 ? await this.request.team(tailBase64) : ''
+        if (signal.aborted || this.controller.signal.aborted) throw new Error('cancelled')
+        return { transcript: joinTranscripts([prefix, tail]) }
+      }
       if (!tailBase64) {
         if (!prefix) return { transcript: '' }
         // Every sample has already been recognized: complete with silence-free text only.

@@ -169,7 +169,7 @@
       "Gå til <strong>Nyhetsbrev</strong> › <strong>Påmeldingsskjemaer</strong> og trykk på <strong>Nytt påmeldingsskjema</strong>.",
       "Velg listen folk blir med på under <strong>Folk melder seg på</strong> – eller la skjemaet ha sin egen nye liste – og <strong>Språk</strong>. Trykk på <strong>Opprett skjema</strong>.",
       "På fanen <strong>Skjema</strong> skriver du hva skjemaet sier, legger til et felt for fornavn eller etternavn hvis du vil, velger et <strong>Utseende</strong>, og velger postboksen bekreftelsen kommer fra.",
-      "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for."
+      "Under <strong>Legg til på nettstedet ditt</strong> trykker du på <strong>Kopier kode</strong> og limer den inn på nettstedet ditt, eller deler <strong>Lenke til skjemaet</strong> som Nessie er vert for. På Android kan du også dele den publiserte lenken fra denne skjermen."
     ],
     "after": [
       "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt."

@@ -247,8 +247,8 @@
     "title": "Gdje ga pronaći",
     "items": [
       "Na računalu otvorite <strong>Clients</strong> da biste vidjeli <strong>Dashboard</strong>. Na iPhoneu dodirnite <strong>Clients</strong> na traci s karticama ili pod <strong>More</strong>, a zatim odaberite stranicu iz izbornika. Ako odgovor na Androidu nije potvrđen, ponovno otvorite razgovor i provjerite isporuku prije ponovnog slanja.",
-      "Na Androidu Nessie automatski obnavlja vašu sesiju. Ako se prikaže mogućnost ponovnog pokušaja, dodirnite je za ponovno učitavanje stranice. Ako ne dobijete potvrdu da je sastanak zakazan, provjerite kalendar prije ponovnog slanja pozivnica.",
-      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju. Na Androidu se naziv odabranog kalendara ili računa prikazuje iznad gumba za prikaz svih kalendara.",
+      "Na Androidu Nessie automatski obnavlja vašu sesiju. Ako se prikaže mogućnost ponovnog pokušaja, dodirnite je za ponovno učitavanje stranice. Ako ne dobijete potvrdu da je sastanak zakazan, provjerite kalendar prije ponovnog slanja pozivnica. Veličinu fonta ili prikaza možete promijeniti u postavkama Androida bez zatvaranja skice.",
+      "Otvorite <strong>Calendars</strong> odmah iznad <strong>Outbox</strong>. Odjeljak je prema zadanim postavkama sklopljen i pamti vaš odabir na ovom uređaju. Na Androidu se naziv odabranog kalendara ili računa prikazuje iznad gumba za prikaz svih kalendara. Dijeljeni kalendar prikazuje sudionike. Prikaži sve vraća filtar osoba.",
       "Izbornik Clients ima <strong>Sandučić</strong> s <strong>Sve</strong>, <strong>Moji</strong> i <strong>Nedodijeljeno</strong>, zatim po jedan redak za svaki kanal pod <strong>Računi</strong> i po jedan za svaku fazu pod <strong>Životni ciklus</strong>. Vaši osobni kanali označeni su s <strong>Samo vi</strong>, a gumb + pored <strong>Sandučić</strong> otvara <strong>Dodaj kanal</strong>.",
       "<strong>Zadaci</strong>, na vrhu izbornika, popisuje naknadne radnje koje vaš tim treba obaviti.",
       "Postavke za cijeli tim nalaze se pod <strong>Administracija</strong> › <strong>Clients</strong>: <strong>Kanali</strong>, <strong>Spremljeni odgovori</strong> i <strong>Jezici i prijevod</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>Nije potreban odgovor</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje.",
-      "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>."
+      "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>.",
+      "Ako upravljate razgovorom i privitak se ne učita, pokušajte ponovno iz izbornika poruke."
     ],
     "figure": {
       "alt": "Facebook razgovor u sandučiću Clients nakon Preuzmi razgovor, s Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
@@ -347,7 +348,7 @@
       "Upotrijebite <strong>Umetni</strong> u <strong>Clients</strong> › <strong>Nova e-poruka</strong>, pri nacrtu e-poruke u <strong>Odlaznoj pošti</strong>, pri e-poruci otvorenoj s <strong>Napiši nacrt s AI-jem</strong> ili pri pisanju u <strong>Pristigloj pošti</strong> iz povezanog sandučića.",
       "U pošti na Androidu otvorite filtre pretraživanja da biste pronašli poruke prema pošiljatelju, primatelju, predmetu ili datumu. Možete unijeti cijeli predmet s razmacima.",
       "Prijeđite prstom preko poruke na popisu da biste je označili kao pročitanu ili nepročitanu, arhivirali je ili vidjeli više radnji.",
-      "Na Androidu možete odabrati razgovore na više stranica i primijeniti istu radnju na sve. Ako nemate pristup poštanskom sandučiću, otvorite njegove postavke u Pošti. Ako radnja uspije samo djelomično, ponovite je samo za razgovore koji su ostali odabrani.",
+      "Na Androidu možete odabrati razgovore na više stranica i primijeniti istu radnju na sve. Ako nemate pristup poštanskom sandučiću, otvorite njegove postavke u Pošti. Ako radnja uspije samo djelomično, ponovite je samo za razgovore koji su ostali odabrani. Pošta provjerava izvor prije ponovnog otvaranja skice. Ako provjera ne uspije, pokušajte ponovno.",
       "Na Androidu označite tekst u oblikovanoj e-poruci pa dodirnite gumb za oblikovanje. Dodirnite privitak za pretpregled PDF-a, slike ili teksta dokumenta sustava Office. Na tabletu sa širokim zaslonom poruka se otvara pokraj popisa.",
       "U razgovoru e-poštom otvorite Više da biste podijelili poveznicu u kanalu, pitali agenta ili izradili prijavu u projektu. Odgovarajući privitak možete poslati u Financije. Provjerite tko će vidjeti sadržaj koji kopirate iz privatnog poštanskog sandučića."
     ],
@@ -363,7 +364,10 @@
       "Vlasnik ili administrator organizacije postavlja podnožje u <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili upotrijebite <strong>Promijeni dizajn</strong>, zatim odaberite izgled, logotip, boju naglaska, razdjelnik, povezani banner i sitni tisak. U pojedinostima potpisa odaberite sliku da biste upotrijebili <strong>Dodaj poveznicu</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svim adresama e-pošte</strong> da bi potpis bio zadani potpis tvrtke. Svaka adresa može sama odabrati pod <strong>Koristi potpis tvrtke</strong>.",
       "Kad god je moguće, upotrijebite slike za potpis manje od 100 KB. Ograničenje prijenosa je 500 KB po slici.",
       "Upišite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
-      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte."
+      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte.",
+      "Ako isporuka nije potvrđena, prije pisanja nove poruke provjerite poslanu poštu kod svog pružatelja usluge.",
+      "Ako se skica ne može sigurno urediti ili izmjena nije potvrđena, provjerite je na Gmailu prije nego što počnete pisati novu poruku.",
+      "Na e-poruci koju predlaže agent odaberite Uredi. Prije slanja provjerite primatelje i potpis."
     ]
   },
   "translate": {

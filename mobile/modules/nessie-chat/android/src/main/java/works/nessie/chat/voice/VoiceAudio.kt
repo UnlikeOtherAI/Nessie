@@ -34,9 +34,19 @@ internal class VoiceAudio(context: Context, private val call: AgentCall) {
     private val focus = if (Build.VERSION.SDK_INT >= 26) AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         .setAudioAttributes(attributes).setOnAudioFocusChangeListener(listener).build() else null
 
+    fun start(scope: CoroutineScope, send: (ByteArray) -> Unit) {
+        try {
+            startCapture(scope, send)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            throw VoiceAudioFailure(error)
+        }
+    }
+
     @SuppressLint("MissingPermission")
     @Suppress("DEPRECATION")
-    fun start(scope: CoroutineScope, send: (ByteArray) -> Unit) {
+    private fun startCapture(scope: CoroutineScope, send: (ByteArray) -> Unit) {
         val grant = if (Build.VERSION.SDK_INT >= 26) audio.requestAudioFocus(requireNotNull(focus))
             else audio.requestAudioFocus(listener, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         check(grant == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
@@ -63,7 +73,7 @@ internal class VoiceAudio(context: Context, private val call: AgentCall) {
             val buffer = ByteArray(1280)
             while (isActive) {
                 val count = microphone.read(buffer, 0, buffer.size)
-                check(count > 0)
+                if (count <= 0) throw VoiceAudioFailure()
                 val state = call.state.value
                 if (!state.muted && !state.held && !state.ending && state.live) send(buffer.copyOf(count))
             }
@@ -73,7 +83,7 @@ internal class VoiceAudio(context: Context, private val call: AgentCall) {
                 var offset = 0
                 while (isActive && turn == epoch && !call.state.value.held && offset < bytes.size) {
                     val count = track.write(bytes, offset, minOf(1920, bytes.size - offset), AudioTrack.WRITE_NON_BLOCKING)
-                    check(count >= 0)
+                    if (count < 0) throw VoiceAudioFailure()
                     offset += count
                     if (count == 0) delay(8)
                 }
@@ -87,6 +97,7 @@ internal class VoiceAudio(context: Context, private val call: AgentCall) {
 
     @Synchronized fun interrupt() {
         epoch++
+        call.update { it.finishTurn() }
         player?.let { runCatching { it.pause(); it.flush(); it.play() } }
     }
 
@@ -105,3 +116,5 @@ internal class VoiceAudio(context: Context, private val call: AgentCall) {
         focused = false
     }
 }
+
+internal class VoiceAudioFailure(cause: Exception? = null) : Exception(cause)

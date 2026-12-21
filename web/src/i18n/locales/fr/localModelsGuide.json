@@ -211,7 +211,8 @@
     "text": [
       "Dans l’app Nessie native, ouvrez <strong>Admin</strong> › <strong>AI models</strong> › <strong>Voice and audio</strong>. Si <strong>Local English dictation</strong> est disponible sur votre appareil, téléchargez son modèle et autorisez l’accès au microphone lorsque vous enregistrez pour la première fois. Utilisez le microphone dans une conversation pour dicter et revoir le texte avant de l’envoyer.",
       "Sur les versions Mac et Windows avec <strong>Nessie Dictation</strong> dans le menu de l’avatar, choisissez-le pour ouvrir la fenêtre de dictée. Sur Mac, vous pouvez aussi regarder sous <strong>Nessie</strong> › <strong>Tools</strong> pour <strong>Dictation</strong>. Utilisez une app native pour configurer la dictée locale depuis le navigateur.",
-      "La reconnaissance s’exécute sur votre appareil. Un téléchargement continue pendant que l’app est ouverte et reprend lorsque vous la rouvrez. L’app vérifie les fichiers avant de rendre le modèle disponible."
+      "La reconnaissance s’exécute sur votre appareil. Un téléchargement continue pendant que l’app est ouverte et reprend lorsque vous la rouvrez. L’app vérifie les fichiers avant de rendre le modèle disponible.",
+      "Si la dictée locale est désactivée sur Android, le modèle de l’équipe envoie l’enregistrement au service de reconnaissance vocale de l’équipe. Relisez le texte avant l’envoi."
     ]
   },
   "article": {

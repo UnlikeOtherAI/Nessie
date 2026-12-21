@@ -6,6 +6,7 @@ import { NativeChatDictation, type ChatDictationEvent, type ChatDictationMessage
 /** The half of the `NessieChat` module that carries dictation (ios/ChatDictationBridge.swift). */
 export type ChatDictationModule = {
   dictationVersion?: number
+  transcribeTeamSegment?(id: string, pcm: string): Promise<string>
   dictationConnected?(connected: boolean): void
   dictationReply?(id: string, json: string): void
   dictationEvent?(json: string): void
@@ -16,7 +17,7 @@ const isMessage = (value: unknown): value is ChatDictationMessage => {
   if (!value || typeof value !== 'object') return false
   const message = value as Record<string, unknown>
   return typeof message.id === 'string' && message.id.length <= 64
-    && ['status', 'setup', 'start', 'stop', 'cancel'].includes(String(message.command))
+    && ['status', 'setup', 'start', 'startTeam', 'stop', 'cancel'].includes(String(message.command))
 }
 
 /**
@@ -32,6 +33,7 @@ export const installNativeChatDictation = (chat: ChatDictationModule | null): ((
     local: localDictation,
     foreground: () => AppState.currentState === 'active',
     segments: () => localDictationSegments(),
+    teamSegment: chat.transcribeTeamSegment?.bind(chat),
     reply: (id, value) => dictationReply.call(chat, id, JSON.stringify(value)),
     event: (value: ChatDictationEvent) => dictationEvent.call(chat, JSON.stringify(value)),
   })
@@ -42,7 +44,7 @@ export const installNativeChatDictation = (chat: ChatDictationModule | null): ((
     dictationMicrophone.addListener('recordingInterrupted', () => controller.interrupted()),
   ]
   const app = AppState.addEventListener('change', (state) => {
-    if (state === 'background') void controller.cancel().catch(() => undefined)
+    if (state === 'background') controller.interrupted()
   })
   dictationConnected.call(chat, true)
   return () => {

@@ -50,7 +50,7 @@
       "Sous <strong>Avant qu’ils n’écrivent</strong>, décidez si vous demandez un nom et un e-mail, et si les visiteurs doivent accepter vos conditions.",
       "Sous <strong>Qui répond</strong>, ajoutez les personnes qui répondent, choisissez l’agent qui répond aux visiteurs et, sous <strong>Réponses à partir de ces dossiers</strong>, les dossiers de Documents à partir desquels il peut répondre. Les instructions de l’agent pour ce chat se règlent là aussi. Sans dossier, chaque chat revient à votre équipe.",
       "Sous <strong>Assurez la sécurité</strong>, ajoutez votre site sous <strong>Sites web autorisés</strong> et définissez à partir de combien de réponses automatiques par jour les gestionnaires du chat sont prévenus. L’agent continue de répondre.",
-      "Sous <strong>Installez-le sur votre site web</strong>, appuyez sur <strong>Copier le code</strong> et collez la ligne dans votre site, juste avant la balise de fermeture du corps de page."
+      "Sous <strong>Installez-le sur votre site web</strong>, appuyez sur <strong>Copier le code</strong> et collez la ligne dans votre site, juste avant la balise de fermeture du corps de page. Sur Android, partagez le code d’installation avec la personne qui développe votre site."
     ],
     "after": [
       "La page affiche <strong>En ligne sur …</strong> une fois que la bulle se charge sur votre site. Les messages arrivent dans la boîte de réception Clients.",

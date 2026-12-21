@@ -54,7 +54,7 @@ internal class AgentLiveSession(context: Context, private val call: AgentCall) {
                 }
             }
         } finally {
-            call.update { it.copy(ending = true, live = false) }
+            call.update { it.finishTurn().copy(ending = true, live = false) }
             socket?.cancel()
             signals.close()
             audio.release()
@@ -160,7 +160,7 @@ internal class AgentLiveSession(context: Context, private val call: AgentCall) {
             liveHistory(config)?.let { check(socket?.send(it) == true) }
             seeded = true
         }
-        call.update { it.copy(live = true) }
+        call.update { it.copy(live = true, startedAt = it.startedAt ?: System.currentTimeMillis()) }
         if (!capturing) {
             capturing = true
             audio.start(scope) { bytes ->
@@ -176,11 +176,19 @@ internal class AgentLiveSession(context: Context, private val call: AgentCall) {
         if (caption.isNotBlank()) call.update { it.copy(caption = caption.takeLast(512)) }
         for (part in data.obj("modelTurn").rows("parts")) {
             val item = part.obj("inlineData")
-            if (item.text("mimeType").startsWith("audio/pcm") && item.text("data").isNotEmpty())
-                audio.play(Base64.decode(item.getString("data"), Base64.DEFAULT))
+            if (item.text("mimeType").startsWith("audio/pcm") && item.text("data").isNotEmpty()) {
+                val pcm = Base64.decode(item.getString("data"), Base64.DEFAULT)
+                if (pcm.isNotEmpty()) {
+                    call.update { if (it.held || it.ending || it.speaking) it else it.copy(speaking = true) }
+                    audio.play(pcm)
+                }
+            }
         }
         if (data.optBoolean("interrupted")) audio.interrupt()
-        if (data.optBoolean("turnComplete") || data.optBoolean("interrupted")) transcript.turnComplete()
+        if (data.optBoolean("turnComplete") || data.optBoolean("interrupted")) {
+            call.update { it.finishTurn() }
+            transcript.turnComplete()
+        }
     }
 
     private fun dispatch(scope: CoroutineScope, function: JSONObject) {

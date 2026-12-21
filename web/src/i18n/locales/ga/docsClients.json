@@ -247,8 +247,8 @@
     "title": "Cá bhfaighear é",
     "items": [
       "Ar ríomhaire, oscail <strong>Clients</strong> chun <strong>Dashboard</strong> a fheiceáil. Ar iPhone, tapáil <strong>Clients</strong> ar bharra na gcluaisíní nó faoi <strong>More</strong>, ansin roghnaigh leathanach ón roghchlár. Mura bhfuil freagra deimhnithe ar Android, oscail an comhrá arís agus seiceáil an seachadadh sula seolann tú arís é.",
-      "Ar Android, déanann Nessie do sheisiún a athnuachan go huathoibríoch. Má fheiceann tú an rogha triail eile a bhaint as, tapáil í chun an leathanach a athlódáil. Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís.",
-      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Ar Android, feictear ainm an fhéilire nó an chuntais roghnaithe os cionn an chnaipe a thaispeánann gach féilire.",
+      "Ar Android, déanann Nessie do sheisiún a athnuachan go huathoibríoch. Má fheiceann tú an rogha triail eile a bhaint as, tapáil í chun an leathanach a athlódáil. Mura bhfaigheann tú deimhniú gur cruthaíodh an cruinniú, seiceáil d’fhéilire sula seolfaidh tú na cuirí arís. Is féidir leat an clómhéid nó an méid taispeána a athrú i socruithe Android gan do dhréacht a dhúnadh.",
+      "Oscail <strong>Calendars</strong> díreach os cionn <strong>Outbox</strong>. Bíonn an rannán fillte de réir réamhshocraithe agus cuimhníonn sé ar do rogha ar an ngléas seo. Ar Android, feictear ainm an fhéilire nó an chuntais roghnaithe os cionn an chnaipe a thaispeánann gach féilire. Taispeánann an féilire comhroinnte na rannpháirtithe. Cuireann Taispeáin uile an scagaire daoine ar ais.",
       "Tá <strong>Bosca isteach</strong> sa roghchlár Clients le <strong>Gach</strong>, <strong>Liomsa</strong> agus <strong>Neamhshannta</strong>, agus ansin líne amháin do gach cainéal faoi <strong>Cuntais</strong> agus ceann amháin do gach céim faoi <strong>Saolré</strong>. Tá do chainéil phearsanta marcáilte <strong>Tusa amháin</strong>, agus oscann an + in aice le <strong>Bosca isteach</strong> <strong>Cuir cainéal leis</strong>.",
       "Liostálann <strong>Tascanna</strong>, ag barr an roghchláir, na leanúintí a chaithfidh d’fhoireann a dhéanamh.",
       "Socruithe don fhoireann ar fad faoi <strong>Admin</strong> › <strong>Clients</strong>: <strong>Cainéil</strong>, <strong>Freagraí sábháilte</strong> agus <strong>Teangacha & aistriúchán</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Is féidir teachtaireacht nach dteastaíonn freagra uaithi, mar shampla buíochas, a mharcáil <strong>Níl freagra de dhíth</strong> óna roghchlár, ionas nach gcomhairítear an comhrá mar fhanacht a thuilleadh.",
-      "An chéad teachtaireacht a sheoltar le <strong>Bosca Amach</strong>, fanann sí ag <strong>Bosca Amach</strong> › <strong>Seolta</strong> go dtí go bhfreagraíonn an cliant; ansin bogann an comhrá go dtí an <strong>Bosca isteach</strong>."
+      "An chéad teachtaireacht a sheoltar le <strong>Bosca Amach</strong>, fanann sí ag <strong>Bosca Amach</strong> › <strong>Seolta</strong> go dtí go bhfreagraíonn an cliant; ansin bogann an comhrá go dtí an <strong>Bosca isteach</strong>.",
+      "Má tá an comhrá á bhainistiú agat agus má theipeann ar iatán lódáil, bain triail eile as ó roghchlár na teachtaireachta."
     ],
     "figure": {
       "alt": "Comhrá Facebook sa bhosca isteach Clients tar éis Tóg seilbh, le Atosaigh freagraí uathoibríocha os cionn na dteachtaireachtaí agus an bosca freagartha faoi.",
@@ -347,7 +348,7 @@
       "Úsáid <strong>Cuir isteach</strong> in <strong>Clients</strong> › <strong>Ríomhphost nua</strong>, dréacht ríomhphoist sa <strong>Bosca Amach</strong>, ríomhphost a osclaítear le <strong>Dréachtaigh le AI</strong>, nó nuair a chumann tú i <strong>Bosca isteach</strong> ó bhosca poist nasctha.",
       "Sa phost ar Android, oscail na scagairí cuardaigh chun teachtaireachtaí a aimsiú de réir seoltóra, faighteora, ábhair nó dáta. Is féidir leat an t-ábhar iomlán a chur isteach, na spásanna san áireamh.",
       "Svaidhpeáil ríomhphost sa liosta chun é a mharcáil mar léite nó neamhléite, é a chur sa chartlann nó tuilleadh gníomhartha a fheiceáil.",
-      "Ar Android, roghnaigh snáitheanna ar roinnt leathanach agus cuir gníomh amháin i bhfeidhm orthu go léir. Mura bhfuil teacht agat ar bhosca poist, oscail a shocruithe sa Phost. Mura n-éiríonn leis an ngníomh ach go páirteach, bain triail eile as ar na snáitheanna atá fós roghnaithe.",
+      "Ar Android, roghnaigh snáitheanna ar roinnt leathanach agus cuir gníomh amháin i bhfeidhm orthu go léir. Mura bhfuil teacht agat ar bhosca poist, oscail a shocruithe sa Phost. Mura n-éiríonn leis an ngníomh ach go páirteach, bain triail eile as ar na snáitheanna atá fós roghnaithe. Seiceálann an ríomhphost an fhoinse sula n-osclaítear dréacht arís. Má theipeann ar an seiceáil, bain triail eile as.",
       "Ar Android, roghnaigh téacs i ríomhphost formáidithe agus tapáil cnaipe formáidithe. Tapáil ceangaltán chun réamhamharc a fháil ar PDF, ar íomhá nó ar théacs doiciméid Office. Ar tháibléad le scáileán leathan, osclaítear an teachtaireacht taobh leis an liosta.",
       "I snáithe ríomhphoist, oscail Tuilleadh chun nasc a roinnt i gcainéal, ceist a chur ar ghníomhaire nó ticéad tionscadail a chruthú. Is féidir leat ceangaltán oiriúnach a sheoladh chuig Airgeadas freisin. Seiceáil cé a fheicfidh an méid a chóipeálann tú ó do bhosca poist príobháideach."
     ],
@@ -363,7 +364,10 @@
       "Socraíonn úinéir nó riarthóir na heagraíochta an bun-tuairisc in <strong>Admin</strong> › <strong>Seoltaí ríomhphoist</strong> › <strong>Sínithe ríomhphoist</strong>. Tosaigh ó dhearadh nó úsáid <strong>Athraigh dearadh</strong>, ansin roghnaigh leagan amach, lógó, dath aicinne, scoilteán, meirge nasctha agus clóchló beag. Roghnaigh pictiúr sna sonraí síniú chun <strong>Cuir nasc leis</strong> nó <strong>Déan cur síos ar an bpictiúr</strong> a úsáid. Cas <strong>Úsáid ar gach seoladh ríomhphoist</strong> air chun é a dhéanamh mar réamhshocrú na cuideachta. Is féidir le gach seoladh a rogha féin a dhéanamh faoi <strong>Úsáid síniú na cuideachta</strong>.",
       "Úsáid íomhánna sínithe faoi 100 KB más féidir. Is é 500 KB an teorainn uaslódála in aghaidh na híomhá.",
       "Líon isteach do shonraí síniú féin in <strong>Do shocruithe</strong> › <strong>Próifíl</strong>.",
-      "Is féidir le riarthóirí na heagraíochta sínithe a chur leis do chách agus le riarthóirí foirne sínithe a chur leis dá bhfoireann féin. Roghnaigh do shíniú don fhoireann i do phróifíl nó agus ríomhphost á scríobh agat."
+      "Is féidir le riarthóirí na heagraíochta sínithe a chur leis do chách agus le riarthóirí foirne sínithe a chur leis dá bhfoireann féin. Roghnaigh do shíniú don fhoireann i do phróifíl nó agus ríomhphost á scríobh agat.",
+      "Mura bhfuil an seachadadh deimhnithe, seiceáil na teachtaireachtaí seolta i do sheirbhís ríomhphoist sula scríobhann tú teachtaireacht eile.",
+      "Mura féidir an dréacht a chur in eagar go sábháilte nó mura bhfuil an t-athrú deimhnithe, seiceáil an dréacht in Gmail sula dtosaíonn tú ríomhphost nua.",
+      "Roghnaigh Cuir in eagar sa ríomhphost a mhol an gníomhaire. Seiceáil na faighteoirí agus an síniú sula seolann tú é."
     ]
   },
   "translate": {

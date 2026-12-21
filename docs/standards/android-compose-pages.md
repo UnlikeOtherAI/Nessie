@@ -1,19 +1,29 @@
 # Android Compose pages
 
+Font and display size changes belong to the current activity. Keep the route
+and live draft while the system updates the view configuration. Retiring a
+restored session ends its calls, including on a handoff to a hosted session.
+Use the original send action to check an uncertain mailbox delivery. A
+delivery-unknown response without an action ID still requires checking Sent
+before starting another message.
+
 When a read returns 401, keep it in the loading state while the existing renewal
 request runs. Sensitive readers immediately withdraw the previous snapshot.
 A new grant revision restarts the read. If no revision arrives within 12 seconds
 and the same route is still active, offer retry. A 403 or 404 clears the snapshot
 immediately. This handling never resubmits a write.
 
-Inline Calendar and Mail editors defer direct-launch notifications until dismissal. Calendar
-refreshes on return to the foreground. Contacts refreshes every 15 seconds while visible and
+Inline Calendar and Mail editors defer direct-launch notifications until dismissal.
+On return to the foreground, refresh Calendar and recheck Mail’s account directory and
+visible list and thread, even if the change stream is still connected. Contacts refreshes every 15 seconds while visible and
 idle. During credential renewal, keep the Calendar editor mounted and block saves until the
 current account can read the event again. Drop the editor if that read confirms access loss.
 Outbox polls while visible and retains edits and the pending save identity per item and viewer in the active team
 session. Retire those entries on loss of access, a team change or session retirement.
 
-Mail keeps its thread list beside the reader from 540 dp of available content width. Removing
+Mail opens a thread selected from the inbox within the same owner on phones and tablets.
+Direct thread links still open their own route. From 540 dp of available content width,
+the reader sits beside the thread list. Removing
 a thread closes the reader and refreshes the list. Personal mailbox excerpts, project tickets,
 Finance files and questions to team agents require confirmation before sharing.
 Swipe actions and selection use the same mailbox and folder grouping. A live refresh
@@ -123,6 +133,10 @@ address. A creation sheet owns a child grant. Only the child takes input while
 the parent stays mounted. Closing the matching child restores that parent.
 Navigating elsewhere retires both grants. The menu watchdog stays paused during
 cookie rotation, including while committing the response to the cookie store.
+During direct startup the first Channels frame stops the mount watchdog for
+that owner. Keep the cached menu interactive until the live directory or Retry
+paints. Only then acknowledge a push. The directory has a 30-second read
+deadline and can recover in Compose without starting Admin.
 On a 401, refresh once for both current owners. Validate the account slot,
 identity and section access again, keep the owner IDs and generation stable,
 and advance the credential revision. Never replay a write automatically.
@@ -148,6 +162,28 @@ that hides a sensitive reader must not release a retained edit.
 Use the private draft store to record uncertain writes before sending. Scope
 each receipt to the origin, account, organisation, team and destination. Restore
 the frozen payload or look up the server action before creating a new request.
+Use the existing microphone and segment queue for dictation in chat and Mail.
+A ready, enabled local recognizer needs no network. With local dictation turned
+off, check the selected team’s voice capability. If local setup is incomplete,
+explain where audio goes and require the person to choose the team service.
+Request microphone permission from the owning composer before starting capture.
+Wait for the same page to resume and its window to regain focus. Do not treat the
+permission activity as an interruption of an active recording. Offer the app’s
+settings after denial. Stop and report an interruption on recorder failure,
+a change of input device or system silencing. Quiet speech is a valid recording.
+Bind each segment to its recording and page owner. Only insert a complete
+transcript into the originating draft. Never send the draft automatically.
+
+Only edit an existing Gmail draft when the live provider marks it editable and
+every attachment has a stable fingerprint. Otherwise point to Gmail. Keep an
+unconfirmed draft update distinct from an unconfirmed delivery. Before a Gmail
+replacement, checkpoint its action ID. Reconcile failures before editing again.
+A discarded action ends the draft and offers a new email.
+For an agent's mail proposal, accept the current `/channels/inbox/mail/` and
+older `/mail/` links. Match the exact path and resolved edit action to the requested
+card, account, folder and thread before applying any fields. Load the signature
+choice from the team catalogue. Keep the message override separate from the
+team choice and mailbox default.
 For Mail, check the action ID, provider and connection before accepting its
 status. A confirmed undo releases the receipt and rotates the request keys.
 For Dev steering, use the admitted link and the original client action ID

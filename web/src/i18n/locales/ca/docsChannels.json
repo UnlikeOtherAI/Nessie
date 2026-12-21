@@ -50,7 +50,7 @@
       "A <strong>Abans que escriguin</strong>, decideix si demanes un nom i un correu electrònic, i si els visitants han d'acceptar les teves condicions.",
       "A <strong>Qui respon</strong>, afegeix les persones que contesten, tria l'agent que respon els visitants i, sota <strong>Respon des d'aquestes carpetes</strong>, les carpetes de Documents des de les quals pot respondre. Allà també es fixen les instruccions de l'agent per a aquest xat. Sense cap carpeta, cada xat va a l'equip.",
       "A <strong>Mantén-lo segur</strong>, afegeix la teva web sota <strong>Llocs web permesos</strong> i defineix a partir de quantes respostes automàtiques al dia s’avisa els gestors del xat. L’agent continua responent.",
-      "A <strong>Posa-ho a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa la línia a la teva web, just abans de l'etiqueta de tancament del body."
+      "A <strong>Posa-ho a la teva web</strong>, prem <strong>Copia el codi</strong> i enganxa la línia a la teva web, just abans de l'etiqueta de tancament del body. A Android, compartiu el codi d’instal·lació amb qui us desenvolupa el web."
     ],
     "after": [
       "La pàgina mostra <strong>En línia a …</strong> quan la bombolla es carrega a la teva web. Els missatges arriben a la safata de Clients.",

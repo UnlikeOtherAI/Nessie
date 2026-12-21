@@ -109,7 +109,7 @@
     "steps": [
       "Under <strong>Hva denne maskinen er</strong> velger du <strong>En personlig datamaskin</strong> (eierens arbeid kommer først) eller <strong>En teammaskin</strong> (satt av til teamets arbeid; saker går hit først).",
       "Under <strong>Kodeøkter</strong> slår <strong>Agenter får jobbe med saker her</strong> saksarbeidet på eller av.",
-      "Under <strong>Når</strong> velger du <strong>Når som helst</strong>, <strong>Bare i disse timene</strong> eller <strong>Ikke i disse timene</strong>, huker deretter av dagene og angir hver dags tider og <strong>Tidssone</strong>. Vil du bruke en jobbmaskin om natten og i helgene, velger du <strong>Ikke i disse timene</strong> og legger inn arbeidstiden din.",
+      "Under <strong>Når</strong> velger du <strong>Når som helst</strong>, <strong>Bare i disse timene</strong> eller <strong>Ikke i disse timene</strong>, huker deretter av dagene og angir hver dags tider og <strong>Tidssone</strong>. Vil du bruke en jobbmaskin om natten og i helgene, velger du <strong>Ikke i disse timene</strong> og legger inn arbeidstiden din. På Android kan du søke etter tidssone med bynavnet.",
       "Under <strong>Hvor mange samtidig</strong> angir du <strong>Økter samtidig</strong>: det høyeste antallet kodeøkter som får kjøre samtidig på maskinen, hjelpeøkter medregnet.",
       "På en personlig datamaskin slår du på <strong>Lån ut til teamet</strong> for å la teamets saker kjøre på den i timene ovenfor.",
       "Under <strong>Bygg</strong> avgjør <strong>Bygg får kjøre på denne maskinen</strong> og dens egne timer om teamets bygg og tester får kjøre der."

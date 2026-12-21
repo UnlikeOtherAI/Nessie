@@ -3,8 +3,8 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab,
-  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
+  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidMountTimedOut,
+  androidPageColumns, androidPageTab, isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
   recordNativeDestination, returningCreation, returningMenu, returningSection, returningTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'
@@ -16,6 +16,16 @@ test('a late cached menu starts one native restore while a live page keeps its p
   assert.equal(androidLaunchFallback(false, true, true, false, false), null)
   assert.equal(androidLaunchFallback(true, false, false, false, false), null)
   assert.deepEqual(androidLaunchFallback(false, false, false, false, false), { native: false, delay: 700 })
+})
+
+test('a mounted directory waits for its own read, without excusing another missing native frame', () => {
+  const page = { owner: 'new', address: '/channels' }
+  assert.equal(androidMountTimedOut(page, 'new', 'new'), false)
+  assert.equal(androidMountTimedOut(page, 'old'), false)
+  assert.equal(androidMountTimedOut(page, undefined), false)
+  assert.equal(androidMountTimedOut(page, 'new'), true)
+  assert.equal(androidMountTimedOut(page, 'new', 'old'), true)
+  assert.equal(androidMountTimedOut({ ...page, address: '/dev' }, 'new', 'new'), true)
 })
 
 test('Channels creation menu actions reach the native forms before Admin starts', () => {
@@ -159,6 +169,10 @@ test('version two accepts channel, message, research and mail links without wide
     '/channels/inbox/mail/gmail/' + id + '?folder=all&subject=Budget%20review',
     '/channels/inbox/all?query=from%3Aalex', '/channels/inbox/mail/gmail/' + id + '?folder=all&query=proof',
     '/mail/compose', '/mail/gmail/' + id + '/provider-thread?folder=all',
+    '/mail/gmail/' + id + '/compose?threadId=proof&agentCard=' + id,
+    '/channels/inbox/mail/gmail/' + id + '/compose?threadId=proof&agentCard=' + id,
+    '/channels/inbox/mail/mailbox/' + id + '/compose?folder=INBOX&agentCard=' + id,
+    '/mail/mailbox/' + id + '/compose?folder=INBOX&agentCard=' + id,
     '/channels/inbox/mail/gmail/' + id + '/compose?compose=' + id,
     '/channels/inbox/mail/compose', '/channels/inbox/mail/gmail/' + id + '/threads/m?reply=1',
     '/unread-messages?channelId=' + id, '/threads?research=new', room, room + '/info/members/add',
@@ -168,6 +182,10 @@ test('version two accepts channel, message, research and mail links without wide
   }
   for (const path of [room + '?tab=unknown', room + '?message=42', room + '?agentCard=one', '/threads?research=42',
     '/channels/inbox/all?from=alex&other=1',
+    '/channels/inbox/mail/mailbox/' + id + '/compose?agentCard=' + id + '&folder=a&folder=b',
+    '/channels/inbox/mail/gmail/' + id + '/compose?agentCard=' + id + '&agentCard=' + id,
+    '/mail/gmail/' + id + '/compose?agentCard=' + id + '&to=other',
+    '/channels/inbox/mail/gmail/' + id + '/compose?agentCard=' + id + '&draftId=' + id,
     '/channels/inbox/all?query=a&other=b', '/mail/unknown/' + id + '/provider-thread',
     '/channels/inbox/mail/unknown/' + id, '/channels/inbox/mail/compose?bogus=1']) {
     assert.equal(isComposePage(path), false, path)

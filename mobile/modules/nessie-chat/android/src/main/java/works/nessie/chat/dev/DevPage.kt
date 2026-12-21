@@ -178,7 +178,7 @@ internal fun DevLog(session: PageSession, id: String) {
     DevScreen(session, item?.text("title")?.ifBlank { null } ?: session.dev("log.title"), actions) {
         DevReadResult(session, read, actions, "log.loadError") { data ->
             if (item != null) {
-                NessieText(devDetails(session.devWord("sessionState", item.text("state")),
+                NessieText(devDetails(session.devSessionStatus(item), session.devWord("sessionRole", item.text("role")),
                     item.obj("machine").text("label"), item.text("model")))
                 CardLink(session, session.dev("ticket.openInT3"),
                     item.text("openUrl").takeIf { it.startsWith("https://") }.orEmpty())
@@ -212,13 +212,19 @@ private fun DevLogRow(session: PageSession, entry: JSONObject) {
     NessieCard {
         NessieCardHeader(tool.text("name").ifBlank { session.devWord("log.kind", kind) },
             eyebrow = devDetails(date, if (entry.optBoolean("truncated")) session.dev("log.shortened") else ""),
-            status = session.devWord("log.tool", tool.text("status")).ifBlank { null })
+            status = session.devWord("log.tool", tool.text("status")).ifBlank { null },
+            tone = when (tool.text("status")) {
+                "failed" -> NessieTone.Danger
+                "succeeded" -> NessieTone.Success
+                else -> NessieTone.Info
+            })
         SelectionContainer { CardText(entry.text("text")) }
         val output = tool.text("output")
         var expanded by remember { mutableStateOf(false) }
         if (output.isNotBlank()) {
-            NessieButton(session.dev("log.output"), onClick = { expanded = !expanded })
-            if (expanded) SelectionContainer { NessieText(output) }
+            NessieDisclosure(session.dev("log.output"), expanded, { expanded = it }) {
+                SelectionContainer { NessieText(output, role = NessieTextRole.Mono) }
+            }
         }
     }
 }

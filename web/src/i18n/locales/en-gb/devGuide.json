@@ -109,7 +109,7 @@
     "steps": [
       "Under <strong>What this machine is</strong>, choose <strong>A personal computer</strong> (its owner's work comes first) or <strong>A team machine</strong> (kept for the team's work; tickets go here first).",
       "Under <strong>Coding sessions</strong>, <strong>Agents may work on tickets here</strong> turns ticket work on or off.",
-      "Under <strong>When</strong>, choose <strong>Any time</strong>, <strong>Only during these hours</strong> or <strong>Not during these hours</strong>, then tick the days and set each day's times and the <strong>Time zone</strong>. To use a work computer at night and at weekends, choose <strong>Not during these hours</strong> and enter your working hours.",
+      "Under <strong>When</strong>, choose <strong>Any time</strong>, <strong>Only during these hours</strong> or <strong>Not during these hours</strong>, then tick the days and set each day's times and the <strong>Time zone</strong>. To use a work computer at night and at weekends, choose <strong>Not during these hours</strong> and enter your working hours. On Android, find your time zone by city.",
       "Under <strong>How many at once</strong>, set <strong>Sessions at once</strong>: the most coding sessions that may run on the machine together, helpers included.",
       "On a personal computer, switch on <strong>Lend to the team</strong> to let team tickets run on it during the hours above.",
       "Under <strong>Builds</strong>, <strong>Builds may run on this machine</strong> and its own hours decide whether the team's builds and tests may run there."

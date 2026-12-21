@@ -109,7 +109,7 @@
     "steps": [
       "在 <strong>What this machine is</strong>（这台机器是什么）下，选择 <strong>A personal computer</strong>（个人电脑：所有者的工作优先）或 <strong>A team machine</strong>（团队机器：专供团队工作，工单优先分到这里）。",
       "在 <strong>Coding sessions</strong> 下，<strong>Agents may work on tickets here</strong>（智能体可在此处理工单）用于开启或关闭工单工作。",
-      "在 <strong>When</strong>（时间）下，选择 <strong>Any time</strong>（任何时间）、<strong>Only during these hours</strong>（仅在这些时段）或 <strong>Not during these hours</strong>（这些时段之外），然后勾选日期，设置每天的时间和 <strong>Time zone</strong>（时区）。要在夜间和周末使用工作电脑，选择 <strong>Not during these hours</strong> 并填写你的工作时间。",
+      "在 <strong>When</strong>（时间）下，选择 <strong>Any time</strong>（任何时间）、<strong>Only during these hours</strong>（仅在这些时段）或 <strong>Not during these hours</strong>（这些时段之外），然后勾选日期，设置每天的时间和 <strong>Time zone</strong>（时区）。要在夜间和周末使用工作电脑，选择 <strong>Not during these hours</strong> 并填写你的工作时间。在 Android 上，可按城市搜索时区。",
       "在 <strong>How many at once</strong>（同时多少个）下设置 <strong>Sessions at once</strong>（同时会话数）：这台机器上可同时运行的编程会话上限，含辅助会话。",
       "在个人电脑上，开启 <strong>Lend to the team</strong>（借给团队），让团队工单在上述时段在它上面运行。",
       "在 <strong>Builds</strong> 下，<strong>Builds may run on this machine</strong>（允许在此机器构建）及其单独的时段决定团队的构建和测试能否在那里运行。"

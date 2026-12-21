@@ -109,7 +109,7 @@
     "steps": [
       "Kohdassa <strong>Mikä tämä kone on</strong> valitse <strong>Henkilökohtainen tietokone</strong> (omistajan työ tulee ensin) tai <strong>Tiimin kone</strong> (varattu tiimin työlle; tiketit menevät ensin tänne).",
       "Kohdassa <strong>Koodausistunnot</strong> kytkin <strong>Agentit saavat työstää tikettejä täällä</strong> ottaa tikettityön käyttöön tai pois.",
-      "Kohdassa <strong>Milloin</strong> valitse <strong>Milloin tahansa</strong>, <strong>Vain näinä aikoina</strong> tai <strong>Ei näinä aikoina</strong>, rastita päivät ja aseta kunkin päivän kellonajat sekä <strong>Aikavyöhyke</strong>. Jos haluat käyttää työkonetta öisin ja viikonloppuisin, valitse <strong>Ei näinä aikoina</strong> ja syötä työaikasi.",
+      "Kohdassa <strong>Milloin</strong> valitse <strong>Milloin tahansa</strong>, <strong>Vain näinä aikoina</strong> tai <strong>Ei näinä aikoina</strong>, rastita päivät ja aseta kunkin päivän kellonajat sekä <strong>Aikavyöhyke</strong>. Jos haluat käyttää työkonetta öisin ja viikonloppuisin, valitse <strong>Ei näinä aikoina</strong> ja syötä työaikasi. Androidissa voit etsiä aikavyöhykkeen kaupungin nimellä.",
       "Kohdassa <strong>Montako kerralla</strong> aseta <strong>Istuntoja kerralla</strong>: suurin määrä koodausistuntoja, jotka saavat pyöriä koneella yhtä aikaa, apuistunnot mukaan lukien.",
       "Henkilökohtaisella tietokoneella kytke <strong>Lainaa tiimille</strong>, jos tiimin tiketit saavat pyöriä sillä yllä olevina aikoina.",
       "Kohdassa <strong>Koonnit</strong> kytkin <strong>Koonteja saa ajaa tällä koneella</strong> ja sen omat ajat päättävät, saavatko tiimin koonnit ja testit pyöriä siellä."

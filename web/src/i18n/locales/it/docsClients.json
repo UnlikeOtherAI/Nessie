@@ -247,8 +247,8 @@
     "title": "Dove trovarlo",
     "items": [
       "Sul computer, apri <strong>Clienti</strong> per vedere la <strong>Panoramica</strong>. Su iPhone, tocca <strong>Clienti</strong> nella barra dei pannelli o sotto <strong>Altro</strong>, poi scegli una pagina dal menu. Se su Android manca la conferma di una risposta, riapri la conversazione e verifica la consegna prima di inviarla di nuovo.",
-      "Su Android, Nessie rinnova automaticamente la sessione. Se compare l’opzione per riprovare, toccala per ricaricare la pagina. Se non ricevi conferma della creazione della riunione, controlla il calendario prima di inviare di nuovo gli inviti.",
-      "Apri <strong>Calendari</strong>, subito sopra <strong>Posta in uscita</strong>. La sezione è chiusa per impostazione predefinita e ricorda la tua scelta su questo dispositivo. Su Android, il nome del calendario o dell’account selezionato appare sopra il pulsante per mostrare tutti i calendari.",
+      "Su Android, Nessie rinnova automaticamente la sessione. Se compare l’opzione per riprovare, toccala per ricaricare la pagina. Se non ricevi conferma della creazione della riunione, controlla il calendario prima di inviare di nuovo gli inviti. Puoi cambiare le dimensioni del carattere o degli elementi sullo schermo nelle impostazioni di Android senza chiudere la bozza.",
+      "Apri <strong>Calendari</strong>, subito sopra <strong>Posta in uscita</strong>. La sezione è chiusa per impostazione predefinita e ricorda la tua scelta su questo dispositivo. Su Android, il nome del calendario o dell’account selezionato appare sopra il pulsante per mostrare tutti i calendari. Il calendario condiviso mostra i partecipanti. Mostra tutto ripristina il filtro delle persone.",
       "Il menu Clienti ha <strong>Posta in arrivo</strong> con <strong>Tutte</strong>, <strong>Mie</strong> e <strong>Non assegnate</strong>, poi una riga per canale sotto <strong>Account</strong> e una per fase sotto <strong>Ciclo di vita</strong>. I tuoi canali personali sono contrassegnati con <strong>Solo tu</strong>, e il + accanto a <strong>Posta in arrivo</strong> apre <strong>Aggiungi canale</strong>.",
       "<strong>Attività</strong>, in cima al menu, elenca i seguiti che il tuo team deve fare.",
       "Le impostazioni per l’intero team si trovano in <strong>Admin</strong> › <strong>Clienti</strong>: <strong>Canali</strong>, <strong>Risposte salvate</strong> e <strong>Lingue e traduzione</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Un messaggio che non richiede risposta, come un ringraziamento, può essere contrassegnato come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione smette di contare come in attesa.",
-      "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>."
+      "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>.",
+      "Se gestisci la conversazione e un allegato non si carica, riprova dal menu del messaggio."
     ],
     "figure": {
       "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi risposte automatiche sopra i messaggi e la casella di risposta sotto.",
@@ -347,7 +348,7 @@
       "<strong>Inserisci</strong> è disponibile in <strong>Clienti</strong> › <strong>Nuova email</strong>, in una bozza nella <strong>Posta in uscita</strong>, in un’email aperta con <strong>Scrivi una bozza con l’IA</strong>, oppure quando scrivi in <strong>Posta in arrivo</strong> da una casella collegata.",
       "Nella posta su Android, apri i filtri di ricerca per trovare i messaggi per mittente, destinatario, oggetto o data. Puoi inserire l’intero oggetto, spazi inclusi.",
       "Scorri con il dito su un’email nell’elenco per contrassegnarla come letta o non letta, archiviarla o vedere altre azioni.",
-      "Su Android, seleziona conversazioni su più pagine e scegli un’azione per tutte. Se perdi l’accesso a una casella, apri le sue impostazioni da Posta. Se l’azione riesce solo in parte, riprova solo per le conversazioni che restano selezionate.",
+      "Su Android, seleziona conversazioni su più pagine e scegli un’azione per tutte. Se perdi l’accesso a una casella, apri le sue impostazioni da Posta. Se l’azione riesce solo in parte, riprova solo per le conversazioni che restano selezionate. Prima di riaprire una bozza, Posta verifica la fonte. Se la verifica non riesce, tocca Riprova.",
       "Su Android, seleziona il testo in un’email formattata e tocca un pulsante di formattazione. Tocca un allegato per visualizzare l’anteprima di un PDF, di un’immagine o del testo di un documento di Office. Sui tablet con schermo largo, il messaggio si apre accanto all’elenco.",
       "In una conversazione email, apri Altro per condividere un link in un canale, fare una domanda a un agente o creare un ticket di progetto. Puoi anche inviare un allegato compatibile a Finanze. Controlla chi potrà vedere ciò che copi dalla tua casella privata."
     ],
@@ -363,7 +364,10 @@
       "Un proprietario o amministratore dell’organizzazione configura il piè di pagina in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firme email</strong>. Parti da un modello o usa <strong>Cambia modello</strong>, poi scegli impaginazione, logo, colore di accento, separatore, banner con link e note in piccolo. Seleziona un’immagine nei dati della firma per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>. Attiva <strong>Usa per tutti gli indirizzi e-mail</strong> per renderla la firma predefinita dell’azienda. Ogni indirizzo può fare una scelta propria in <strong>Usa la firma aziendale</strong>.",
       "Se possibile, usa immagini di meno di 100 KB per la firma. Il limite di caricamento è di 500 KB per immagine.",
       "Compila i tuoi dati nella firma in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>.",
-      "Gli amministratori dell’organizzazione possono aggiungere firme per tutti e quelli del team per il proprio team. Scegli la firma per il team nel tuo profilo o mentre scrivi un’email."
+      "Gli amministratori dell’organizzazione possono aggiungere firme per tutti e quelli del team per il proprio team. Scegli la firma per il team nel tuo profilo o mentre scrivi un’email.",
+      "Se la consegna non è confermata, controlla la posta inviata presso il tuo provider prima di scrivere un’altra email.",
+      "Se non puoi modificare la bozza in sicurezza o l’aggiornamento non è confermato, controllala in Gmail prima di iniziare una nuova email.",
+      "Scegli Modifica nell’email proposta dall’agente. Controlla i destinatari e la firma prima di inviarla."
     ]
   },
   "translate": {

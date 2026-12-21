@@ -247,8 +247,8 @@
     "title": "Di mana menemukannya",
     "items": [
       "Di komputer, buka <strong>Clients</strong> untuk melihat <strong>Dashboard</strong>. Di iPhone, ketuk <strong>Clients</strong> di bilah tab atau di dalam <strong>More</strong>, lalu pilih halaman dari menu. Jika balasan di Android belum dikonfirmasi, buka lagi percakapan dan periksa status pengirimannya sebelum mengirim ulang.",
-      "Di Android, Nessie memperbarui sesi masuk Anda secara otomatis. Jika opsi untuk mencoba lagi muncul, ketuk opsi tersebut untuk memuat ulang halaman. Jika Anda belum menerima konfirmasi bahwa rapat berhasil dibuat, periksa kalender sebelum mengirim ulang undangan.",
-      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Di Android, nama kalender atau akun yang dipilih muncul di atas tombol untuk menampilkan semua kalender.",
+      "Di Android, Nessie memperbarui sesi masuk Anda secara otomatis. Jika opsi untuk mencoba lagi muncul, ketuk opsi tersebut untuk memuat ulang halaman. Jika Anda belum menerima konfirmasi bahwa rapat berhasil dibuat, periksa kalender sebelum mengirim ulang undangan. Anda dapat mengubah ukuran font atau tampilan di setelan Android tanpa menutup draf.",
+      "Buka <strong>Calendars</strong> tepat di atas <strong>Outbox</strong>. Bagian ini tertutup secara default dan mengingat pilihan Anda di perangkat ini. Di Android, nama kalender atau akun yang dipilih muncul di atas tombol untuk menampilkan semua kalender. Kalender bersama menampilkan peserta. Tampilkan semua memulihkan filter orang.",
       "Menu Klien memiliki <strong>Kotak masuk</strong> dengan <strong>Semua</strong>, <strong>Milik saya</strong>, dan <strong>Belum ditugaskan</strong>, lalu satu baris per saluran di bawah <strong>Akun</strong> dan satu baris per tahap di bawah <strong>Siklus hidup</strong>. Saluran pribadi Anda ditandai <strong>Hanya Anda</strong>, dan tombol + di samping <strong>Kotak masuk</strong> membuka <strong>Tambah saluran</strong>.",
       "<strong>Tugas</strong>, di bagian atas menu, mencantumkan tindak lanjut yang harus dikerjakan tim Anda.",
       "Pengaturan untuk seluruh tim ada di <strong>Admin</strong> › <strong>Klien</strong>: <strong>Saluran</strong>, <strong>Balasan tersimpan</strong>, dan <strong>Bahasa & terjemahan</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Pesan yang tidak memerlukan jawaban, seperti ucapan terima kasih, dapat ditandai <strong>Tidak perlu balasan</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu.",
-      "Pesan pertama yang dikirim dari <strong>Kotak Keluar</strong> menunggu di <strong>Kotak Keluar</strong> › <strong>Terkirim</strong>; begitu pelanggan membalas, percakapan muncul di <strong>Kotak masuk</strong>."
+      "Pesan pertama yang dikirim dari <strong>Kotak Keluar</strong> menunggu di <strong>Kotak Keluar</strong> › <strong>Terkirim</strong>; begitu pelanggan membalas, percakapan muncul di <strong>Kotak masuk</strong>.",
+      "Jika Anda mengelola percakapan dan lampiran gagal dimuat, coba lagi dari menu pesan."
     ],
     "figure": {
       "alt": "Percakapan Facebook di kotak masuk Klien setelah Ambil alih, dengan Lanjutkan balasan otomatis di atas pesan dan kotak balasan di bawahnya.",
@@ -347,7 +348,7 @@
       "Gunakan <strong>Sisipkan</strong> di <strong>Clients</strong> › <strong>Email baru</strong>, draf email di <strong>Outbox</strong>, email yang dibuka dengan <strong>Susun dengan AI</strong>, atau saat menulis di <strong>Kotak Masuk</strong> dari kotak surat yang terhubung.",
       "Di email pada Android, buka filter pencarian untuk menemukan pesan berdasarkan pengirim, penerima, subjek, atau tanggal. Anda dapat mengetik seluruh subjek beserta spasinya.",
       "Geser email di daftar untuk menandainya sebagai sudah atau belum dibaca, mengarsipkannya, atau melihat tindakan lainnya.",
-      "Di Android, pilih percakapan di beberapa halaman, lalu pilih satu tindakan untuk semuanya. Jika Anda kehilangan akses ke kotak surat, buka pengaturannya dari Email. Jika tindakan hanya berhasil sebagian, coba lagi hanya pada percakapan yang masih dipilih.",
+      "Di Android, pilih percakapan di beberapa halaman, lalu pilih satu tindakan untuk semuanya. Jika Anda kehilangan akses ke kotak surat, buka pengaturannya dari Email. Jika tindakan hanya berhasil sebagian, coba lagi hanya pada percakapan yang masih dipilih. Email memeriksa sumber sebelum membuka kembali draf. Jika pemeriksaan gagal, ketuk Coba lagi.",
       "Di Android, pilih teks dalam email berformat kaya, lalu ketuk tombol pemformatan. Ketuk lampiran untuk melihat pratinjau PDF, gambar, atau teks dokumen Office. Di tablet berlayar lebar, pesan terbuka di samping daftar.",
       "Di percakapan email, buka Lainnya untuk membagikan tautan di saluran, bertanya kepada agen, atau membuat tiket proyek. Lampiran yang memenuhi syarat juga dapat dikirim ke Keuangan. Periksa siapa yang dapat melihat konten yang Anda salin dari kotak surat pribadi."
     ],
@@ -363,7 +364,10 @@
       "Pemilik atau admin organisasi menyiapkan footer di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan email</strong>. Mulai dari desain atau pakai <strong>Ubah desain</strong>, lalu pilih tata letak, logo, warna aksen, pembatas, banner tertaut, dan teks kecil. Pilih gambar dalam detail tanda tangan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>. Aktifkan <strong>Gunakan di setiap alamat email</strong> agar menjadi default perusahaan. Setiap alamat dapat membuat pilihannya sendiri di bawah <strong>Gunakan tanda tangan perusahaan</strong>.",
       "Jika memungkinkan, gunakan gambar tanda tangan di bawah 100 KB. Batas unggahan adalah 500 KB per gambar.",
       "Isi detail tanda tangan Anda di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
-      "Admin organisasi dapat menambahkan tanda tangan untuk semua orang, sedangkan admin tim dapat menambahkannya untuk tim sendiri. Pilih tanda tangan untuk tim ini di profil Anda atau saat menulis email."
+      "Admin organisasi dapat menambahkan tanda tangan untuk semua orang, sedangkan admin tim dapat menambahkannya untuk tim sendiri. Pilih tanda tangan untuk tim ini di profil Anda atau saat menulis email.",
+      "Jika pengiriman belum dikonfirmasi, periksa folder Terkirim di layanan email Anda sebelum menulis pesan lain.",
+      "Jika draf tidak dapat diedit dengan aman atau perubahan belum dikonfirmasi, periksa draf di Gmail sebelum memulai email baru.",
+      "Pilih Edit pada email yang disarankan agen. Periksa penerima dan tanda tangan sebelum mengirim."
     ]
   },
   "translate": {

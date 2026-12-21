@@ -109,7 +109,7 @@
     "steps": [
       "Di <strong>Apa mesin ini</strong>, pilih <strong>Komputer pribadi</strong> (pekerjaan pemiliknya didahulukan) atau <strong>Mesin tim</strong> (disediakan untuk pekerjaan tim; tiket pergi ke sini lebih dulu).",
       "Di <strong>Sesi coding</strong>, <strong>Agen boleh mengerjakan tiket di sini</strong> menyalakan atau mematikan pekerjaan tiket.",
-      "Di <strong>Kapan</strong>, pilih <strong>Kapan saja</strong>, <strong>Hanya selama jam ini</strong>, atau <strong>Tidak selama jam ini</strong>, lalu centang harinya, atur waktu tiap hari dan <strong>Zona waktu</strong>. Untuk memakai komputer kerja pada malam hari dan akhir pekan, pilih <strong>Tidak selama jam ini</strong> dan masukkan jam kerja Anda.",
+      "Di <strong>Kapan</strong>, pilih <strong>Kapan saja</strong>, <strong>Hanya selama jam ini</strong>, atau <strong>Tidak selama jam ini</strong>, lalu centang harinya, atur waktu tiap hari dan <strong>Zona waktu</strong>. Untuk memakai komputer kerja pada malam hari dan akhir pekan, pilih <strong>Tidak selama jam ini</strong> dan masukkan jam kerja Anda. Di Android, cari zona waktu berdasarkan kota.",
       "Di <strong>Berapa sekaligus</strong>, atur <strong>Sesi sekaligus</strong>: jumlah maksimum sesi coding yang boleh berjalan bersamaan di mesin, termasuk sesi pembantu.",
       "Di komputer pribadi, nyalakan <strong>Pinjamkan ke tim</strong> agar tiket tim bisa berjalan di sana selama jam di atas.",
       "Di <strong>Build</strong>, <strong>Build boleh berjalan di mesin ini</strong> dan jamnya sendiri menentukan apakah build dan pengujian tim boleh berjalan di sana."

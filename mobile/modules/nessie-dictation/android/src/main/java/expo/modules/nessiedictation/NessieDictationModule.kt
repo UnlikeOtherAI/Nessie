@@ -6,8 +6,14 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
+import android.media.AudioRouting
 import android.media.MediaRecorder
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.util.Base64
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
@@ -35,7 +41,7 @@ class NessieDictationModule : Module() {
         // `recordingSegment` { audioBase64, index }: one closed segment, in order, emitted before
         // stopRecording resolves. `recordingLimit`: the hour is reached and capture has ended;
         // stopRecording still returns the tail.
-        Events("recordingSegment", "recordingLimit")
+        Events("recordingSegment", "recordingLimit", "recordingInterrupted")
         AsyncFunction("request") { action: String, value: String, session: String ->
             val context = requireNotNull(appContext.reactContext)
             DictationCore.request(DictationCore.database(context.filesDir), action, value, session)
@@ -87,8 +93,25 @@ class NessieDictationModule : Module() {
             error("microphone")
         }
     }
+    // A route callback may race Stop or belong to an earlier capture.
+    private fun interrupt(session: Capture) {
+        synchronized(captureLock) {
+            if (capture !== session || session.cancelled || !session.running.compareAndSet(true, false)) return
+            session.failed = true
+            session.cancelled = true
+            if (session.ready.count == 0L) sendEvent("recordingInterrupted", emptyMap<String, Any>())
+        }
+        try { session.recorder?.stop() } catch (_: Exception) { }
+    }
+
     private fun record(session: Capture) {
+        var input: Int? = null
+        val routing = AudioRouting.OnRoutingChangedListener { device ->
+            val next = device.routedDevice?.id
+            if (input != null && input != next) interrupt(session) else input = next
+        }
         try {
+            val audio = requireNotNull(appContext.reactContext).getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val size = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             check(size > 0)
             val recorder = AudioRecord(MediaRecorder.AudioSource.MIC, 16000,
@@ -100,6 +123,8 @@ class NessieDictationModule : Module() {
                 recorder.startRecording()
                 check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING)
             }
+            input = recorder.routedDevice?.id
+            recorder.addOnRoutingChangedListener(routing, Handler(Looper.getMainLooper()))
             session.ready.countDown()
             val segments = PcmSegmenter { segment ->
                 // Emitted on this worker, so every segment precedes stopRecording's result.
@@ -109,23 +134,41 @@ class NessieDictationModule : Module() {
                 }
             }
             val buffer = ShortArray(maxOf(1, size / 2))
+            var nextCheck = 0L
             while (session.running.get()) {
                 val count = recorder.read(buffer, 0, buffer.size)
                 if (!session.running.get()) break
                 check(count > 0)
+                // A competing recorder or the system privacy switch can give
+                // us silent buffers instead of failing read(). Silence in the
+                // room itself is valid and never stops dictation.
+                val now = SystemClock.elapsedRealtime()
+                if (now >= nextCheck) {
+                    nextCheck = now + 500L
+                    if (audio.isMicrophoneMute || (Build.VERSION.SDK_INT >= 29 &&
+                            recorder.activeRecordingConfiguration?.isClientSilenced == true)) {
+                        interrupt(session)
+                        break
+                    }
+                }
                 if (!segments.push(buffer, count)) {
                     if (!session.cancelled) sendEvent("recordingLimit", emptyMap<String, Any>())
                     break
                 }
             }
             if (!session.cancelled) session.tail = segments.tail() else segments.clear()
-        } catch (_: Exception) { if (!session.cancelled) session.failed = true }
-        finally {
+        } catch (_: Exception) {
+            interrupt(session)
+        } finally {
             session.ready.countDown()
+            try { session.recorder?.removeOnRoutingChangedListener(routing) } catch (_: Exception) { }
             try { session.recorder?.stop() } catch (_: Exception) { }
             session.recorder?.release(); session.recorder = null
             session.running.set(false)
             DictationMicrophone.release(session)
+            synchronized(captureLock) {
+                if (capture === session && session.failed) capture = null
+            }
         }
     }
     private fun stop(session: Capture) {

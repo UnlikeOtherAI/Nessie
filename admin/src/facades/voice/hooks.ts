@@ -16,6 +16,7 @@ import {
   endNativeCall,
   handOffCallToNative,
   isNativeVoiceCallShell,
+  nativeVoiceCallPlatform,
   setNativeCallMuted,
   useNativeVoiceCallState,
 } from './native-voice-call'
@@ -142,22 +143,14 @@ export const useVoiceCall = () => {
   }
 }
 
-/**
- * The Personal Assistant call, placed natively where the shell can.
- *
- * One hook, so the page holds one call object regardless of where the call
- * actually runs: inside the mobile app the button hands off to CallKit and this
- * mirrors what native reports; everywhere else it is the browser call,
- * unchanged. Two hooks would put the branch in the page, and the branch would
- * drift.
- */
+/** One set of controls follows the transport selected for the current call. */
 export const usePersonalAssistantCall = () => {
   const apiClient = useApiClient()
   const browser = useVoiceCall()
   const context = useTeamContentContext()
   const nativeState = useNativeVoiceCallState()
   const [handOffError, setHandOffError] = useState<string | null>(null)
-  const [browserTarget, setBrowserTarget] = useState(false)
+  const [browserTarget, setBrowserTarget] = useState<TeamContentContext | null>(null)
   const native = isNativeVoiceCallShell()
 
   const api = useMemo(() => createVoiceApi(apiClient, context), [apiClient, context])
@@ -166,7 +159,9 @@ export const usePersonalAssistantCall = () => {
     setHandOffError(null)
     let faultCode = 'native_voice_provisioning'
     try {
-      const installationId = await api.ensureNativeInstallation('ios', 'iPhone')
+      const platform = nativeVoiceCallPlatform()
+      if (!platform) throw new Error('The native voice bridge is unavailable.')
+      const installationId = await api.ensureNativeInstallation(platform, platform === 'android' ? 'Android' : 'iPhone')
       assertCurrentTeamContent(context)
       const token = await api.mintDeviceToken(installationId)
       faultCode = 'native_voice_bridge_handoff'
@@ -195,26 +190,22 @@ export const usePersonalAssistantCall = () => {
     ? { ...nativeCallState, phase: 'failed', error: handOffError }
     : nativeCallState
 
-  if (!native || browserTarget) return {
-    ...browser,
-    start: async (target?: { agentId: string; threadId: string }) => {
-      if (target) setBrowserTarget(true)
-      await browser.start(target)
-    },
+  if (!native) return browser
+
+  // The workspace can outlive the conversation. A targeted call needs the
+  // browser's agent and thread parameters only for that call.
+  const start = async (target?: { agentId: string; threadId: string }): Promise<void> => {
+    setBrowserTarget(target ? context : null)
+    if (target) await browser.start(target)
+    else await startNative()
   }
+  if (browserTarget === context) return { ...browser, start }
 
   return {
     end: async (): Promise<void> => endNativeCall(context),
     isActive: state.phase !== 'idle' && state.phase !== 'failed',
     setMuted: (muted: boolean): void => setNativeCallMuted(muted, context),
-    start: async (target?: { agentId: string; threadId: string }): Promise<void> => {
-      if (target) {
-        setBrowserTarget(true)
-        await browser.start(target)
-      } else {
-        await startNative()
-      }
-    },
+    start,
     state,
   }
 }

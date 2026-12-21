@@ -247,8 +247,8 @@
     "title": "Nerede bulunur",
     "items": [
       "Bilgisayarda <strong>Dashboard</strong> sayfasını görmek için <strong>Clients</strong> bölümünü açın. iPhone’da sekme çubuğunda veya <strong>More</strong> altında <strong>Clients</strong> seçeneğine dokunun, ardından menüden bir sayfa seçin. Android’de yanıtın gönderildiği doğrulanmadıysa konuşmayı yeniden açın ve yanıtı tekrar göndermeden önce teslim durumunu kontrol edin.",
-      "Android’de Nessie oturumunuzu otomatik olarak yeniler. Yeniden deneme seçeneği görünürse sayfayı tekrar yüklemek için bu seçeneğe dokunun. Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin.",
-      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Android’de seçili takvimin veya hesabın adı tüm takvimleri gösteren düğmenin üzerinde görünür.",
+      "Android’de Nessie oturumunuzu otomatik olarak yeniler. Yeniden deneme seçeneği görünürse sayfayı tekrar yüklemek için bu seçeneğe dokunun. Toplantının oluşturulduğuna dair onay almazsanız davetleri yeniden göndermeden önce takviminizi kontrol edin. Taslağınızı kapatmadan Android ayarlarından yazı tipi veya görüntü boyutunu değiştirebilirsiniz.",
+      "<strong>Outbox</strong> bölümünün hemen üzerindeki <strong>Calendars</strong> bölümünü açın. Bölüm varsayılan olarak kapalıdır ve bu cihazdaki seçiminizi hatırlar. Android’de seçili takvimin veya hesabın adı tüm takvimleri gösteren düğmenin üzerinde görünür. Paylaşılan takvim katılımcıları gösterir. Tümünü göster, kişi filtrenizi geri yükler.",
       "Clients menüsünde <strong>Gelen kutusu</strong> altında <strong>Tümü</strong>, <strong>Benim</strong> ve <strong>Atanmamış</strong> bulunur; ardından <strong>Hesaplar</strong> altında her kanal için bir satır ve <strong>Yaşam döngüsü</strong> altında her aşama için bir satır. Kişisel kanallarınız <strong>Yalnızca siz</strong> olarak işaretlenir ve <strong>Gelen kutusu</strong>’nun yanındaki + simgesi <strong>Kanal ekle</strong>’yi açar.",
       "Menünün üstündeki <strong>Görevler</strong>, ekibinizin yapması gereken takipleri listeler.",
       "Tüm ekip için ayarlar <strong>Yönetici</strong> › <strong>Clients</strong> altındadır: <strong>Kanallar</strong>, <strong>Kayıtlı yanıtlar</strong> ve <strong>Diller ve çeviri</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Bir teşekkür gibi yanıt gerektirmeyen bir ileti, menüsünden <strong>Yanıt gerekmiyor</strong> olarak işaretlenebilir; böylece konuşma artık bekleyen olarak sayılmaz.",
-      "<strong>Outbox</strong>’tan gönderilen ilk mesaj <strong>Outbox</strong> › <strong>Gönderildi</strong> bölümünde bekler; müşteri yanıt verdiğinde konuşma <strong>Gelen kutusu</strong>’nda görünür."
+      "<strong>Outbox</strong>’tan gönderilen ilk mesaj <strong>Outbox</strong> › <strong>Gönderildi</strong> bölümünde bekler; müşteri yanıt verdiğinde konuşma <strong>Gelen kutusu</strong>’nda görünür.",
+      "Konuşmayı yönetiyorsanız ve bir ek yüklenmezse mesaj menüsünden yeniden deneyin."
     ],
     "figure": {
       "alt": "Devral’dan sonra Clients gelen kutusunda bir Facebook konuşması; iletilerin üstünde Otomatik yanıtları sürdür ve altında yanıt kutusu.",
@@ -347,7 +348,7 @@
       "<strong>Clients</strong> › <strong>Yeni e-posta</strong> bölümünde <strong>Ekle</strong>, <strong>Outbox</strong> içindeki bir e-posta taslağı, <strong>Yapay zekâ ile taslak yaz</strong> ile açılan bir e-posta ya da bağlı bir posta kutusundan <strong>Gelen Kutusu</strong> içinde yazarken kullanın.",
       "Android’de posta arama filtrelerini açarak iletileri gönderene, alıcıya, konuya veya tarihe göre bulabilirsiniz. Konunun tamamını boşluklarla birlikte girebilirsiniz.",
       "Listedeki bir e-postayı okundu veya okunmadı olarak işaretlemek, arşivlemek ya da diğer işlemleri görmek için yana kaydırın.",
-      "Android’de birden çok sayfadaki ileti dizilerini seçip hepsine tek bir işlem uygulayabilirsiniz. Bir posta kutusuna erişiminizi kaybederseniz Posta’dan o kutunun ayarlarını açın. İşlem kısmen başarılı olursa yalnızca seçili kalan ileti dizileri için yeniden deneyin.",
+      "Android’de birden çok sayfadaki ileti dizilerini seçip hepsine tek bir işlem uygulayabilirsiniz. Bir posta kutusuna erişiminizi kaybederseniz Posta’dan o kutunun ayarlarını açın. İşlem kısmen başarılı olursa yalnızca seçili kalan ileti dizileri için yeniden deneyin. Posta, taslağı yeniden açmadan önce kaynağı kontrol eder. Kontrol başarısız olursa Yeniden dene’ye dokunun.",
       "Android’de biçimlendirilmiş bir e-postada metni seçip bir biçimlendirme düğmesine dokunun. PDF’yi, görseli veya Office belgesindeki metni önizlemek için eke dokunun. Geniş ekranlı tabletlerde ileti listenin yanında açılır.",
       "E-posta yazışmasında Diğer'i açarak bir kanalda bağlantı paylaşabilir, bir temsilciye soru sorabilir veya projede kayıt oluşturabilirsiniz. Uygun bir eki Finans bölümüne de gönderebilirsiniz. Özel posta kutunuzdan kopyaladığınız içeriği kimlerin görebileceğini kontrol edin."
     ],
@@ -363,7 +364,10 @@
       "Kuruluşun sahibi ya da yöneticisi, alt bilgiyi <strong>Yönetici</strong> › <strong>E-posta adresleri</strong> › <strong>E-posta imzaları</strong> bölümünde ayarlar. Bir tasarımla başlayın ya da <strong>Tasarımı değiştir</strong> seçeneğini kullanın; ardından düzeni, logoyu, vurgu rengini, ayırıcıyı, bağlantılı afişi ve küçük yazıyı seçin. İmza ayrıntılarında bir resmi seçerek <strong>Bağlantı ekle</strong> ya da <strong>Resmi açıklayın</strong> seçeneğini kullanın. Şirket varsayılanı yapmak için <strong>Tüm e-posta adreslerinde kullan</strong> seçeneğini açın. Her adres, <strong>Şirket imzasını kullan</strong> altında kendi seçimini yapabilir.",
       "Mümkünse imza görsellerini 100 KB altında tutun. Yükleme sınırı görsel başına 500 KB’dir.",
       "<strong>Ayarlarınız</strong> › <strong>Profil</strong> bölümünde kendi imza bilgilerinizi doldurun.",
-      "Kuruluş yöneticileri herkes için, ekip yöneticileri ise kendi ekipleri için imza ekleyebilir. Ekibiniz için kullanacağınız imzayı profilinizden veya e-posta yazarken seçin."
+      "Kuruluş yöneticileri herkes için, ekip yöneticileri ise kendi ekipleri için imza ekleyebilir. Ekibiniz için kullanacağınız imzayı profilinizden veya e-posta yazarken seçin.",
+      "Teslim onaylanmadıysa yeni bir ileti yazmadan önce e-posta sağlayıcınızdaki gönderilen iletileri kontrol edin.",
+      "Taslak güvenle düzenlenemiyorsa veya değişiklik doğrulanmadıysa yeni bir e-posta yazmadan önce taslağı Gmail’de kontrol edin.",
+      "Aracının önerdiği e-postada Düzenle’yi seçin. Göndermeden önce alıcıları ve imzayı kontrol edin."
     ]
   },
   "translate": {

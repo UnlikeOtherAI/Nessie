@@ -247,8 +247,8 @@
     "title": "Gdzie to znaleźć",
     "items": [
       "Na komputerze otwórz <strong>Clients</strong>, aby zobaczyć <strong>Dashboard</strong>. Na iPhonie stuknij <strong>Clients</strong> na pasku kart lub w menu <strong>More</strong>, a następnie wybierz stronę z menu. Jeśli brakuje potwierdzenia wysłania odpowiedzi na Androidzie, wróć do rozmowy i sprawdź stan doręczenia przed ponownym wysłaniem.",
-      "Na Androidzie Nessie automatycznie odnawia sesję. Jeśli pojawi się opcja ponowienia próby, dotknij jej, aby ponownie wczytać stronę. Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń.",
-      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Na Androidzie nazwa wybranego kalendarza lub konta pojawia się nad przyciskiem wyświetlania wszystkich kalendarzy.",
+      "Na Androidzie Nessie automatycznie odnawia sesję. Jeśli pojawi się opcja ponowienia próby, dotknij jej, aby ponownie wczytać stronę. Jeśli nie otrzymasz potwierdzenia utworzenia spotkania, sprawdź kalendarz przed ponownym wysłaniem zaproszeń. W ustawieniach Androida możesz zmienić rozmiar czcionki lub wyświetlanych elementów bez zamykania wersji roboczej.",
+      "Otwórz sekcję <strong>Calendars</strong> tuż nad <strong>Outbox</strong>. Sekcja jest domyślnie zwinięta i zapamiętuje Twój wybór na tym urządzeniu. Na Androidzie nazwa wybranego kalendarza lub konta pojawia się nad przyciskiem wyświetlania wszystkich kalendarzy. Udostępniony kalendarz pokazuje uczestników. Opcja Pokaż wszystko przywraca filtr osób.",
       "Menu Clients ma <strong>Skrzynkę</strong> z <strong>Wszystkie</strong>, <strong>Moje</strong> i <strong>Nieprzydzielone</strong>, a potem jeden wiersz na kanał w sekcji <strong>Konta</strong> oraz jeden na etap w sekcji <strong>Cykl życia</strong>. Twoje osobiste kanały są oznaczone jako <strong>Tylko ty</strong>, a znak + obok <strong>Skrzynka</strong> otwiera <strong>Dodaj kanał</strong>.",
       "<strong>Zadania</strong>, na górze menu, wymienia kontakty, które twój zespół ma obsłużyć.",
       "Ustawienia dla całego zespołu są w <strong>Administracja</strong> › <strong>Clients</strong>: <strong>Kanały</strong>, <strong>Zapisane odpowiedzi</strong> i <strong>Języki i tłumaczenie</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Wiadomość, która nie wymaga odpowiedzi, na przykład podziękowanie, można oznaczyć z jej menu jako <strong>Nie wymaga odpowiedzi</strong>, dzięki czemu rozmowa przestaje liczyć się jako oczekująca.",
-      "Pierwsza wiadomość wysłana ze <strong>Skrzynki wychodzącej</strong> czeka w sekcji <strong>Skrzynka wychodząca</strong> › <strong>Wysłane</strong>; gdy klient odpowie, rozmowa pojawi się w <strong>Skrzynce</strong>."
+      "Pierwsza wiadomość wysłana ze <strong>Skrzynki wychodzącej</strong> czeka w sekcji <strong>Skrzynka wychodząca</strong> › <strong>Wysłane</strong>; gdy klient odpowie, rozmowa pojawi się w <strong>Skrzynce</strong>.",
+      "Jeśli zarządzasz rozmową i załącznik się nie wczytał, spróbuj ponownie z menu wiadomości."
     ],
     "figure": {
       "alt": "Rozmowa na Facebooku w skrzynce Clients po przejęciu, z przyciskiem Wznów automatyczne odpowiedzi nad wiadomościami i polem odpowiedzi pod nimi.",
@@ -347,7 +348,7 @@
       "Użyj <strong>Wstaw</strong> w <strong>Clients</strong> › <strong>Nowy e-mail</strong>, przy szkicu e-maila w <strong>Skrzynce wychodzącej</strong>, przy e-mailu otwartym przez <strong>Napisz szkic z AI</strong> albo podczas pisania w <strong>Skrzynce odbiorczej</strong> z podłączonej skrzynki.",
       "W poczcie na Androidzie otwórz filtry wyszukiwania, aby znaleźć wiadomości według nadawcy, odbiorcy, tematu lub daty. Możesz wpisać cały temat ze spacjami.",
       "Przesuń palcem po wiadomości na liście, aby oznaczyć ją jako przeczytaną lub nieprzeczytaną, zarchiwizować ją albo zobaczyć więcej działań.",
-      "Na Androidzie możesz zaznaczyć wątki na kilku stronach i wykonać jedną czynność na wszystkich. Jeśli utracisz dostęp do skrzynki, otwórz jej ustawienia w sekcji Poczta. Jeśli operacja powiedzie się tylko częściowo, ponów ją tylko dla wątków, które pozostały zaznaczone.",
+      "Na Androidzie możesz zaznaczyć wątki na kilku stronach i wykonać jedną czynność na wszystkich. Jeśli utracisz dostęp do skrzynki, otwórz jej ustawienia w sekcji Poczta. Jeśli operacja powiedzie się tylko częściowo, ponów ją tylko dla wątków, które pozostały zaznaczone. Przed ponownym otwarciem wersji roboczej Poczta sprawdza źródło. Jeśli to się nie uda, dotknij Ponów próbę.",
       "Na Androidzie zaznacz tekst w sformatowanej wiadomości e-mail i stuknij przycisk formatowania. Stuknij załącznik, aby wyświetlić podgląd pliku PDF, obrazu lub tekstu dokumentu pakietu Office. Na tablecie z szerokim ekranem wiadomość otwiera się obok listy.",
       "W wątku e-mail otwórz menu Więcej, aby udostępnić link na kanale, zapytać agenta lub utworzyć zgłoszenie w projekcie. Odpowiedni załącznik możesz też wysłać do Finansów. Sprawdź, kto zobaczy treści skopiowane z prywatnej skrzynki."
     ],
@@ -363,7 +364,10 @@
       "Właściciel lub administrator organizacji konfiguruje stopkę w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpisy e-mail</strong>. Zacznij od projektu albo użyj <strong>Zmień projekt</strong>, a potem wybierz układ, logo, kolor akcentu, separator, połączony baner i drobny druk. Wybierz obraz w danych podpisu, aby użyć <strong>Dodaj link</strong> lub <strong>Opisz obraz</strong>. Włącz <strong>Używaj we wszystkich adresach e-mail</strong>, aby ustawić go jako domyślny podpis firmy. Każdy adres może wybrać własne ustawienie w <strong>Używaj podpisu firmowego</strong>.",
       "W miarę możliwości używaj w podpisie obrazów mniejszych niż 100 KB. Limit przesyłania wynosi 500 KB na obraz.",
       "Uzupełnij swoje dane w podpisie w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>.",
-      "Administratorzy organizacji mogą dodawać podpisy dla wszystkich, a administratorzy zespołu dla swojego zespołu. Wybierz podpis dla tego zespołu w profilu lub podczas pisania wiadomości."
+      "Administratorzy organizacji mogą dodawać podpisy dla wszystkich, a administratorzy zespołu dla swojego zespołu. Wybierz podpis dla tego zespołu w profilu lub podczas pisania wiadomości.",
+      "Jeśli brakuje potwierdzenia dostarczenia, przed napisaniem kolejnej wiadomości sprawdź folder wysłanych u dostawcy poczty.",
+      "Jeśli nie można bezpiecznie edytować wersji roboczej lub zmiana nie została potwierdzona, sprawdź ją w Gmailu przed napisaniem nowej wiadomości.",
+      "W wiadomości zaproponowanej przez agenta wybierz Edytuj. Przed wysłaniem sprawdź odbiorców i podpis."
     ]
   },
   "translate": {

@@ -1,3 +1,4 @@
+import { checkRecovery } from './recovery.check.mjs'
 import { mailAccountIds } from './journeys.mjs'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -213,13 +214,23 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
   const directory = await read('/api/v1/comms/calendars')
   assert.equal(directory.accounts[0].account, 'alex@studio.invalid')
-  assert.deepEqual(week.calendars, directory.calendars)
-  assert.equal(week.calendars.find(calendar => !calendar.canChange).name, 'Studio holidays')
+  assert.deepEqual(week.calendars.map(calendar => ({ ...calendar, events: [] })), directory.calendars)
+  const holidays = week.calendars.find(calendar => calendar.name === 'Studio holidays')
+  assert.equal(holidays.canChange, false)
+  assert.deepEqual(holidays.events, [])
+  const personal = week.calendars.find(calendar => calendar.kind === 'person')
+  assert.equal(personal.mine, true)
   assert.equal(week.people.length, 2)
   assert.ok(week.people[1].userId)
   assert.equal(week.roster[1].displayName, 'Sofia Rossi')
   assert.equal(week.people[1].displayName, week.roster[1].displayName)
   assert.equal(week.people[1].events[0].title, undefined)
+  const [self, colleague] = week.people
+  const filteredWeek = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09&people=' + self.userId)
+  assert.deepEqual(filteredWeek.people.map(person => person.userId), [self.userId])
+  const review = filteredWeek.calendars.find(calendar => calendar.name === 'Studio reviews').events[0]
+  assert.deepEqual(review.attendees, [colleague.userId])
+  assert.equal(week.people.find(person => person.self).userId, self.userId)
   await fetch(origin + '/__clients-fixture', { method: 'POST', headers: { 'x-clients-fixture': 'lose-meeting-receipt' } })
   const meeting = { title: 'Review paper', start: '2026-11-05T12:00:00Z', end: '2026-11-05T13:00:00Z', guests: [] }
   assert.equal((await fetch(origin + '/api/v1/comms/calendar/meetings', {
@@ -237,6 +248,46 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
   assert.equal((await mark()).status, 200)
   assert.equal((await read('/api/v1/comms/contact-forms')).forms[0].counts.unread, 0)
   assert.ok((await read(submissions)).submissions[0].readAt)
+})
+
+test('Android fixture covers scheduled hours, sharing, reaction toggles and Mail recovery', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_WORK_FIXTURE: '1' })
+  const headers = { authorization: 'Bearer connected-mail-e2e-token', 'content-type': 'application/json' }
+  const read = async path => (await (await fetch(origin + '/api/v1/' + path, { headers })).json()).data
+  const machine = async () => (await read('executors/dev/machines')).machines[0]
+  const { id, settings: { sessions } } = await machine()
+  assert.equal(sessions.hours.hours.timeZone, 'Europe/London')
+  sessions.hours.hours.timeZone = 'America/New_York'
+  const save = await fetch(origin + '/api/v1/executors/' + id + '/dev-settings', {
+    method: 'PUT', headers, body: JSON.stringify({ sessions }),
+  })
+  assert.equal(save.status, 200)
+  assert.deepEqual((await machine()).settings.sessions, sessions)
+  const widget = (await read('comms/endpoints')).endpoints.find(row => row.provider === 'web')
+  assert.ok(widget.canManage)
+  assert.equal((await read('comms/website-chat/' + widget.id)).key, 'studio-chat')
+  const form = (await read('comms/newsletter/forms')).forms[0]
+  assert.equal((await read('comms/newsletter/forms/' + form.id)).title, 'Subscribe to Studio news')
+  await checkRecovery(origin)
+})
+
+test('only the first native directory read waits while the socket remains active', async t => {
+  const origin = await startFixture(t, { ANDROID_CHANNELS_FIXTURE: '1', ANDROID_DIRECTORY_DELAY_MS: '30' })
+  const directory = () => new Promise((resolve, reject) => {
+    get(origin + '/api/v1/messaging/channels', { headers: { authorization: 'Bearer connected-mail-e2e-token' } },
+      response => {
+        let body = ''
+        response.setEncoding('utf8')
+        response.on('data', chunk => { body += chunk })
+        response.on('error', reject)
+        response.on('end', () => resolve(body))
+      }).on('error', reject)
+  })
+  const first = await directory()
+  assert.ok(first.startsWith(' '))
+  assert.deepEqual(JSON.parse(first).data.map(row => row.id), JSON.parse(await directory()).data.map(row => row.id))
+  const state = await (await fetch(origin + '/__tablet-state')).json()
+  assert.deepEqual(state.launchEvents.map(row => row.event), ['directory', 'directory-resumed', 'directory'])
 })
 
 test('a visible Dev shortcut can lose access at native refresh', { timeout: 30000 }, async t => {

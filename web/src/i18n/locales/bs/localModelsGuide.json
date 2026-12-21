@@ -211,7 +211,8 @@
     "text": [
       "U izvornoj aplikaciji Nessie otvorite <strong>Admin</strong> › <strong>AI modeli</strong> › <strong>Glas i zvuk</strong>. Ako je <strong>Lokalno diktiranje na engleskom</strong> dostupno na vašem uređaju, preuzmite njegov model i pri prvom snimanju dozvolite pristup mikrofonu. Koristite mikrofon u razgovoru da diktirate, a zatim pregledajte tekst prije slanja.",
       "U izdanjima za Mac i Windows koja u meniju avatara imaju <strong>Nessie Dictation</strong>, izaberite ga da otvorite prozor za diktiranje. Na Macu možete potražiti i <strong>Nessie</strong> › <strong>Tools</strong> › <strong>Dictation</strong>. Za postavljanje lokalnog diktiranja iz preglednika koristite izvornu aplikaciju.",
-      "Prepoznavanje se odvija na vašem uređaju. Preuzimanje se nastavlja dok je aplikacija otvorena i nastavlja kada je ponovo otvorite. Aplikacija provjerava datoteke prije nego što model učini dostupnim."
+      "Prepoznavanje se odvija na vašem uređaju. Preuzimanje se nastavlja dok je aplikacija otvorena i nastavlja kada je ponovo otvorite. Aplikacija provjerava datoteke prije nego što model učini dostupnim.",
+      "Kada je lokalno diktiranje na Androidu isključeno, timski model šalje snimak servisu tima za prepoznavanje govora. Pregledajte tekst prije slanja."
     ]
   },
   "article": {

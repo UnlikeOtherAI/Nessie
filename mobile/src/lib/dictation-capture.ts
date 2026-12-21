@@ -27,14 +27,14 @@ export class DictationCapture {
   get recording() { return this.phase === 'recording' }
   private set(phase: Phase) { this.phase = phase; this.changed(phase) }
   private drop() { this.current?.cancel(); this.current = null }
-  async start(permission: () => Promise<void>): Promise<boolean> {
+  async start(permission: () => Promise<void>, segments = this.segments): Promise<boolean> {
     if (this.phase !== 'idle' || !this.foreground()) return false
     const generation = ++this.generation
     this.set('starting')
     try {
       await permission()
       if (generation !== this.generation || !this.foreground()) return false
-      this.current = this.segments(); this.expected = 0
+      this.current = segments(); this.expected = 0
       await this.microphone.startRecording()
       if (generation !== this.generation) return false
       if (!this.foreground()) { await this.cancel(); return false }

@@ -282,7 +282,7 @@ internal fun ConversationPage(session: PageSession) {
                         ConversationTicketThreads(session, route, agent.id, project, organisationRevision)
                     tab != "messages" && route.root.isEmpty() ->
                         ConversationPanel(session, route, channel, agent, agents, tab, move, access, actions)
-                    agentHome -> ConversationThreads(session, route, channel, listOfNotNull(agent), true, organisationRevision)
+                    agentHome -> ConversationThreads(session, route, channel, listOfNotNull(agent), true, organisationRevision, canWrite)
                     route.thread.isNotEmpty() -> {
                         val portraits = remember(session) { TranscriptPictures(session) }
                         CompositionLocalProvider(LocalTranscriptPictures provides portraits) {

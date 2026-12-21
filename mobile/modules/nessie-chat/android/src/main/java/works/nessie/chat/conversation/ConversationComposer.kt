@@ -70,8 +70,14 @@ internal fun rememberConversationDraft(session: PageSession, route: Conversation
     }
 }
 
-internal suspend fun conversationCreateThread(session: PageSession, channel: String, agent: String): String {
-    val result = session.post("/api/v1/agents/${segment(agent)}/conversations", JSONObject().put("channelId", channel))
+internal data class ConversationStarter(val question: String, val id: String = UUID.randomUUID().toString())
+
+internal suspend fun conversationCreateThread(
+    session: PageSession, channel: String, agent: String, starter: ConversationStarter? = null,
+): String {
+    val body = JSONObject().put("channelId", channel)
+    if (starter != null) body.put("message", starter.question).put("clientMessageId", starter.id)
+    val result = session.post("/api/v1/agents/${segment(agent)}/conversations", body)
     return result.obj("conversation").id.takeIf { it.isNotEmpty() } ?: throw PageFailure("CONVERSATION_UNAVAILABLE")
 }
 
@@ -263,7 +269,7 @@ internal fun ConversationComposer(
                 tools = true
             },
             accessory = {
-                dictation?.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+                dictation?.let { DictationFeedback(it, copy) }
                 if (waitingForCopies && !draft.sending) {
                     NessieErrorState(
                         copy("Posted here. Direct delivery is unconfirmed. Retry to finish sending without duplicating the post."),
@@ -330,9 +336,19 @@ internal fun ConversationComposer(
     if (browser && top) ConversationBrowser(session, route.thread, device?.id,
         choose = { device = it; browser = false }, close = { browser = false })
     if (recording) VoiceNoteSheet(session, draft) { recording = false }
+    var emoji by remember(draft) { mutableStateOf(false) }
+    if (emoji) ConversationEmojiPicker(copy, false, { emoji = false }, reaction = false) { glyph ->
+        if (draft.attempt == null && actions.busy == null && audience == null) {
+            draft.text += glyph
+            draft.save()
+        }
+        emoji = false
+    }
     NessieSheet(copy("conversation.tools"), tools, { tools = false }) {
         Column {
             NessieListRow(copy("conversation.attachFiles"), onClick = { tools = false; pickFiles.launch(arrayOf("*/*")) })
+            NessieListRow(copy("Emoji"), leading = NessieRowLeading.Icon(NessieIconName.Smile),
+                onClick = { tools = false; emoji = true })
             if (recipients == null && activeCall == null && draft.files.size < 10) NessieListRow(copy("Record voice message"),
                 leading = NessieRowLeading.Icon(NessieIconName.Microphone), onClick = { tools = false; recording = true })
             NessieListRow(copy("Mention person or agent"), onClick = { trigger("@") })

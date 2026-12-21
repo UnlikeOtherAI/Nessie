@@ -260,8 +260,20 @@ internal fun InboxMessage(
     val deleted = message.optBoolean("deletedByCustomer")
     val sender = message.text("authorLabel").ifEmpty { message.text("senderLabel") }
         .ifBlank { if (incoming) conversation.text("customerLabel") else session.copy("Member") }
-    val menu = if (deleted || createTicket == null) emptyList()
-        else listOf(listOf(NessieMenuItem(session.inbox("tickets.createFromMessage"), onClick = createTicket)))
+    val menu = buildList {
+        if (!deleted && createTicket != null) {
+            add(NessieMenuItem(session.inbox("tickets.createFromMessage"), onClick = createTicket))
+        }
+        if (!deleted && permissions.optBoolean("canManage") && segment(message.id).isNotEmpty() &&
+            message.rows("attachments").any { it.text("fetch") == "failed" }) {
+            add(NessieMenuItem(session.inbox("attachments.retry"), enabled = actions.busy == null) {
+                actions.submit("attachments", session.inbox("tickets.retry")) {
+                    session.post("/api/v1/comms/messages/${segment(message.id)}/attachments/retry", JSONObject())
+                    actions.refresh()
+                }
+            })
+        }
+    }.let { if (it.isEmpty()) emptyList() else listOf(it) }
     val provider = conversation.rows("streams").firstOrNull { it.id == message.text("streamId") }
         ?.text("provider") ?: conversation.text("provider")
     val occurred = message.text("occurredAt")

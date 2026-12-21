@@ -109,7 +109,7 @@
     "steps": [
       "V časti <strong>Čo je tento stroj</strong> vyberte <strong>Osobný počítač</strong> (práca jeho vlastníka má prednosť) alebo <strong>Tímový stroj</strong> (vyhradený pre prácu tímu; tikety idú najprv sem).",
       "V časti <strong>Programátorské relácie</strong> voľba <strong>Agenti tu smú pracovať na tiketoch</strong> prácu na tiketoch zapína alebo vypína.",
-      "V časti <strong>Kedy</strong> vyberte <strong>Kedykoľvek</strong>, <strong>Iba v týchto hodinách</strong> alebo <strong>Mimo týchto hodín</strong>, potom označte dni a nastavte časy pre každý deň a <strong>Časové pásmo</strong>. Ak chcete pracovný počítač využívať v noci a cez víkendy, vyberte <strong>Mimo týchto hodín</strong> a zadajte svoj pracovný čas.",
+      "V časti <strong>Kedy</strong> vyberte <strong>Kedykoľvek</strong>, <strong>Iba v týchto hodinách</strong> alebo <strong>Mimo týchto hodín</strong>, potom označte dni a nastavte časy pre každý deň a <strong>Časové pásmo</strong>. Ak chcete pracovný počítač využívať v noci a cez víkendy, vyberte <strong>Mimo týchto hodín</strong> a zadajte svoj pracovný čas. Na Androide vyhľadajte časové pásmo podľa mesta.",
       "V časti <strong>Koľko naraz</strong> nastavte <strong>Relácie naraz</strong>: najvyšší počet programátorských relácií, ktoré smú na stroji bežať súčasne, vrátane pomocných.",
       "Na osobnom počítači zapnite <strong>Požičať tímu</strong>, aby na ňom v uvedených hodinách mohli bežať tímové tikety.",
       "V časti <strong>Zostavy</strong> voľba <strong>Na tomto stroji smú bežať zostavy</strong> a jej vlastné hodiny určujú, či tam smú bežať zostavy a testy tímu."

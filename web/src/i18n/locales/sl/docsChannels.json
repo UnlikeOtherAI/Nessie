@@ -50,7 +50,7 @@
       "V razdelku <strong>Preden napišejo</strong> odločite, ali naj vprašate za ime in e-pošto ter ali morajo obiskovalci privolite v vaše pogoje.",
       "V razdelku <strong>Kdo odgovarja</strong> dodajte osebe, ki odgovarjajo, izberite agenta, ki odgovarja obiskovalcem, in pod <strong>Odgovarja iz teh map</strong> mape v Dokumentih, iz katerih sme odgovarjati. Tam se nastavijo tudi agentova navodila za ta klepet. Brez mape gre vsak klepet vaši ekipi.",
       "V razdelku <strong>Zaščitite</strong> dodajte svoje spletno mesto pod <strong>Dovoljena spletna mesta</strong> in nastavite, pri koliko samodejnih odgovorih na dan so upravitelji klepeta obveščeni. Agent odgovarja naprej.",
-      "V razdelku <strong>Postavite na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in prilepite vrstico na svoje spletno mesto, tik pred zaključno oznako body."
+      "V razdelku <strong>Postavite na svoje spletno mesto</strong> pritisnite <strong>Kopiraj kodo</strong> in prilepite vrstico na svoje spletno mesto, tik pred zaključno oznako body. V Androidu delite namestitveno kodo z razvijalcem spletnega mesta."
     ],
     "after": [
       "Stran prikaže <strong>V živo na …</strong>, ko se mehurček naloži na vašem spletnem mestu. Sporočila prispejo v nabiralnik Clients.",

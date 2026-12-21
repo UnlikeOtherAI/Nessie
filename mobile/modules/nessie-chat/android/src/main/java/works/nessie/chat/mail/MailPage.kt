@@ -84,9 +84,14 @@ internal fun MailPage(session: PageSession) {
     val actions = rememberActions()
     val grantRevision = LocalGrantRevision.current
     var accessEpoch by remember(session.route.owner) { mutableIntStateOf(0) }
-    val directory = readPageWithPolicy(session.route.owner to accessEpoch, actions.version, clearOnAccessLoss = true) {
+    val composeGrant = grantRevision.takeIf { tail.getOrNull(2) == "compose" }
+    val directoryKey = Triple(session.route.owner, accessEpoch, composeGrant)
+    val directory = readPageWithPolicy(directoryKey, actions.version, clearOnAccessLoss = true) {
         session.page("$MAIL_API/accounts").rows("data")
     }
+    // A suspended stream can miss a change without disconnecting. Refresh the
+    // directory and all visible list/reader panes through their shared version.
+    RefreshVisiblePage(session, directory.loading || actions.busy != null, refresh = actions::refresh)
     val pagination = remember(session.route.owner, session.route.address, directory.denied) { MailPagination() }
     val readable = directory.value?.filter { it.optBoolean("canRead") }?.map { it.androidMailAccount() }?.toSet()
     val latestPagination by rememberUpdatedState(pagination)
@@ -139,8 +144,11 @@ internal fun MailPage(session: PageSession) {
         val split = list && maxWidth >= 540.dp
         Row(Modifier.fillMaxSize()) {
             if (split || reading == null) Box(Modifier.weight(if (reading == null) 1f else 0.42f)) {
-                MailDestination(session, actions, directory, tail, account, query, folder, pagination, reading,
-                    if (split) ({ selection = it }) else null)
+                // Width changes the layout only. Pushing a new page here would retire the
+                // owner of the cursor trail, selection and filter state on a phone.
+                MailDestination(session, actions, directory, tail, account, query, folder, pagination, reading) {
+                    selection = it
+                }
             }
             if (reading != null && permission != null) key(reading) {
                 Box(Modifier.weight(0.58f)) {
@@ -151,6 +159,7 @@ internal fun MailPage(session: PageSession) {
                             if (selection == reading) selection = null
                             actions.refresh()
                         }
+                        PageButton(session.mail("mail.refresh")) { actions.refresh() }
                     }
                 }
             }
@@ -162,7 +171,7 @@ internal fun MailPage(session: PageSession) {
 private fun MailDestination(
     session: PageSession, actions: PageActions, directory: Read<List<JSONObject>>, tail: List<String>,
     account: AndroidMailAccount, query: Map<String, String?>, folder: String?,
-    pagination: MailPagination, reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
+    pagination: MailPagination, reading: MailSelectionId?, onRead: (MailSelectionId?) -> Unit,
 ) {
     ClientsNativeScreen(session, session.mail("mail.mail"), actions, directory, session.mail("mail.accountsError")) {
         val accounts = directory.value.orEmpty()
@@ -190,7 +199,11 @@ private fun MailDestination(
                 MailThread(session, account, selected, tail[2], folder, actions)
             else -> MailList(session, selected, accounts, folder, actions, pagination, reading, onRead)
         }
-        PageButton(session.mail("mail.refresh")) { actions.refresh() }
+        // A composing account owns its recovery controls. A directory refresh
+        // cannot retry a draft read or check a send receipt.
+        if (tail.getOrNull(2) != "compose" || selected?.optBoolean("canCompose") != true) {
+            PageButton(session.mail("mail.refresh")) { actions.refresh() }
+        }
     }
 }
 
@@ -220,7 +233,7 @@ private fun mailAccountTitle(row: JSONObject) = row.text("label").ifEmpty { row.
 @Composable
 private fun MailList(
     session: PageSession, selected: JSONObject?, accounts: List<JSONObject>, folder: String?, actions: PageActions,
-    pagination: MailPagination, reading: MailSelectionId?, onRead: ((MailSelectionId?) -> Unit)?,
+    pagination: MailPagination, reading: MailSelectionId?, onRead: (MailSelectionId?) -> Unit,
 ) {
     val account = selected?.androidMailAccount()
     val route = account?.path ?: "/channels/inbox/all"

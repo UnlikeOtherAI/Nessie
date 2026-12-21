@@ -50,7 +50,7 @@
       "Jaotises <strong>Enne kui nad kirjutavad</strong> otsusta, kas küsida nime ja e-posti aadressit ning kas külastajad peavad nõustuma sinu tingimustega.",
       "Jaotises <strong>Kes vastavad</strong> lisa inimesed, kes vastavad, vali agent, kes külastajatele vastab, ja jaotises <strong>Vasta nendest kaustadest</strong> dokumentide kaustad, millest ta tohib vastata. Seal seatakse ka agendi juhised selle vestluse jaoks. Kausta puudumisel läheb iga vestlus sinu meeskonnale.",
       "Jaotises <strong>Hoia see turvaline</strong> lisa oma veebileht jaotisse <strong>Lubatud veebilehed</strong> ja määra, mitme automaatse vastuse juures päevas vestluse haldajaid teavitatakse. Agent vastab edasi.",
-      "Jaotises <strong>Pane see oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi rida oma lehele, vahetult enne sulgevat body-silti."
+      "Jaotises <strong>Pane see oma veebilehele</strong> vajuta <strong>Kopeeri kood</strong> ja kleebi rida oma lehele, vahetult enne sulgevat body-silti. Androidis jagage paigalduskoodi veebiarendajaga."
     ],
     "after": [
       "Lehel ilmub <strong>Elav …</strong>, kui mull on sinu lehel laetud. Sõnumid jõuavad Klientide postkasti.",

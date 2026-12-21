@@ -63,7 +63,8 @@ export function AndroidDevT3SessionDetail({
     setLoadingEarlier(false)
     pendingActionRef.current = null
     previous.current = []
-    return () => { generation.current++ }
+    const activeGeneration = generation.current
+    return () => { generation.current = activeGeneration + 1 }
   }, [api, executorId, threadId])
 
   const data = record(read.value)

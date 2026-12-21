@@ -169,7 +169,7 @@
       "Buka <strong>Buletin</strong> › <strong>Formulir pendaftaran</strong> dan tekan <strong>Formulir pendaftaran baru</strong>.",
       "Pilih daftar tempat orang bergabung di bawah <strong>Orang bergabung</strong> — atau biarkan formulir memiliki daftar baru sendiri — dan <strong>Bahasa</strong>. Tekan <strong>Buat formulir</strong>.",
       "Di tab <strong>Formulir</strong>, tulis apa yang dikatakan formulir, tambahkan kolom nama depan atau nama belakang jika Anda menginginkannya, pilih <strong>Tampilan</strong>, dan pilih kotak surat asal email konfirmasi.",
-      "Di <strong>Tambahkan ke situs Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan ke situs web Anda, atau bagikan <strong>Tautan ke formulir</strong> yang di-host oleh Nessie."
+      "Di <strong>Tambahkan ke situs Anda</strong>, tekan <strong>Salin kode</strong> dan tempelkan ke situs web Anda, atau bagikan <strong>Tautan ke formulir</strong> yang di-host oleh Nessie. Di Android, Anda juga dapat membagikan tautan yang sudah dipublikasikan dari layar ini."
     ],
     "after": [
       "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetikkan alamatnya. Tab <strong>Pendaftaran</strong> menampilkan setiap pendaftaran, menandai yang berasal dari email sekali pakai atau mencurigakan, dan dapat mengirim ulang email konfirmasi."

@@ -247,8 +247,8 @@
     "title": "Dónde encontrarlo",
     "items": [
       "En el ordenador, abre <strong>Clientes</strong> para ver el <strong>Panel</strong>. En el iPhone, toca <strong>Clientes</strong> en la barra de pestañas o en <strong>Más</strong> y elige una página del menú. Si no recibes confirmación de una respuesta en Android, vuelve a abrir la conversación y comprueba la entrega antes de enviarla de nuevo.",
-      "En Android, Nessie renueva tu sesión automáticamente. Si aparece la opción de volver a intentarlo, tócala para recargar la página. Si no se confirma la creación de una reunión, revisa tu calendario antes de volver a enviar las invitaciones.",
-      "Abre <strong>Calendarios</strong>, justo encima de <strong>Bandeja de salida</strong>. La sección está contraída de forma predeterminada y recuerda tu elección en este dispositivo. En Android, el nombre del calendario o de la cuenta que has elegido aparece encima del botón para mostrar todos los calendarios.",
+      "En Android, Nessie renueva tu sesión automáticamente. Si aparece la opción de volver a intentarlo, tócala para recargar la página. Si no se confirma la creación de una reunión, revisa tu calendario antes de volver a enviar las invitaciones. Puedes cambiar el tamaño de la letra o de los elementos de la pantalla en los ajustes de Android sin cerrar el borrador.",
+      "Abre <strong>Calendarios</strong>, justo encima de <strong>Bandeja de salida</strong>. La sección está contraída de forma predeterminada y recuerda tu elección en este dispositivo. En Android, el nombre del calendario o de la cuenta que has elegido aparece encima del botón para mostrar todos los calendarios. El calendario compartido muestra a los asistentes. Mostrar todo restablece el filtro de personas.",
       "El menú de Clientes tiene <strong>Bandeja de entrada</strong> con <strong>Todas</strong>, <strong>Mías</strong> y <strong>Sin asignar</strong>, luego una fila por canal bajo <strong>Cuentas</strong> y una por fase bajo <strong>Ciclo de vida</strong>. Tus canales personales aparecen marcados con <strong>Solo tú</strong>, y el + junto a <strong>Bandeja de entrada</strong> abre <strong>Añadir canal</strong>.",
       "<strong>Tareas</strong>, en la parte superior del menú, enumera los seguimientos que tiene que hacer tu equipo.",
       "Los ajustes de todo el equipo están en <strong>Admin</strong> › <strong>Clientes</strong>: <strong>Canales</strong>, <strong>Respuestas guardadas</strong> e <strong>Idiomas y traducción</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente.",
-      "Un primer mensaje enviado desde la <strong>Bandeja de salida</strong> espera en <strong>Bandeja de salida</strong> › <strong>Enviados</strong>; cuando el cliente responde, la conversación aparece en la <strong>Bandeja de entrada</strong>."
+      "Un primer mensaje enviado desde la <strong>Bandeja de salida</strong> espera en <strong>Bandeja de salida</strong> › <strong>Enviados</strong>; cuando el cliente responde, la conversación aparece en la <strong>Bandeja de entrada</strong>.",
+      "Si gestionas la conversación y un archivo adjunto no se carga, vuelve a intentarlo desde el menú del mensaje."
     ],
     "figure": {
       "alt": "Una conversación de Facebook en la bandeja de Clientes tras Tomar el control, con Reanudar respuestas automáticas encima de los mensajes y el cuadro de respuesta debajo.",
@@ -347,7 +348,7 @@
       "<strong>Insertar</strong> está disponible en <strong>Clientes</strong> › <strong>Nuevo correo</strong>, en un borrador de correo de la <strong>Bandeja de salida</strong>, en un correo abierto con <strong>Redactar con IA</strong> o al redactar en <strong>Bandeja de entrada</strong> desde un buzón conectado.",
       "En el correo de Android, abre los filtros de búsqueda para encontrar mensajes por remitente, destinatario, asunto o fecha. Puedes escribir el asunto completo con espacios.",
       "Desliza un correo en la lista para marcarlo como leído o no leído, archivarlo o ver más acciones.",
-      "En Android, selecciona conversaciones en varias páginas y elige una acción para todas. Si pierdes el acceso a un buzón, abre su configuración desde Correo. Si la acción se completa solo en parte, vuelve a intentarlo con los hilos que siguen seleccionados.",
+      "En Android, selecciona conversaciones en varias páginas y elige una acción para todas. Si pierdes el acceso a un buzón, abre su configuración desde Correo. Si la acción se completa solo en parte, vuelve a intentarlo con los hilos que siguen seleccionados. Correo comprueba el origen antes de volver a abrir un borrador. Si falla la comprobación, pulsa Reintentar.",
       "En Android, selecciona texto en un correo con formato y toca un botón de formato. Toca un archivo adjunto para ver una vista previa de un PDF, una imagen o el texto de un documento de Office. En una tableta de pantalla ancha, el mensaje se abre junto a la lista.",
       "En un hilo de correo, abre Más para compartir un enlace en un canal, preguntar a un agente o crear un ticket de proyecto. Si hay un archivo adjunto compatible, puedes enviarlo a Finanzas. Comprueba quién podrá ver lo que copies de tu buzón privado."
     ],
@@ -363,7 +364,10 @@
       "Un propietario o administrador de la organización configura el pie en <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firmas de correo</strong>. Parte de un diseño o usa <strong>Cambiar el diseño</strong>, y luego elige una disposición, un logotipo, un color de acento, un separador, un banner enlazado y la letra pequeña. Selecciona una imagen en los datos de la firma para usar <strong>Añadir enlace</strong> o <strong>Describir la imagen</strong>. Activa <strong>Usar en todas las direcciones de correo</strong> para que sea la firma predeterminada de la empresa. Cada dirección puede elegir lo suyo en <strong>Usar la firma de la empresa</strong>.",
       "Usa imágenes de firma de menos de 100 KB siempre que puedas. El límite de subida es de 500 KB por imagen.",
       "Rellena tus propios datos de firma en <strong>Tus ajustes</strong> › <strong>Perfil</strong>.",
-      "Los administradores de la organización pueden añadir firmas para todos y los de equipo, para su propio equipo. Elige tu firma para ese equipo en tu perfil o al redactar un correo."
+      "Los administradores de la organización pueden añadir firmas para todos y los de equipo, para su propio equipo. Elige tu firma para ese equipo en tu perfil o al redactar un correo.",
+      "Si no se ha confirmado la entrega, revisa la carpeta de enviados de tu proveedor antes de escribir otro correo.",
+      "Si no puedes editar el borrador de forma segura o no se confirma la actualización, revísalo en Gmail antes de empezar otro correo.",
+      "Elige Editar en el correo que propone el agente. Revisa los destinatarios y la firma antes de enviarlo."
     ]
   },
   "translate": {

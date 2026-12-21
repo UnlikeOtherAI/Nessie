@@ -247,8 +247,8 @@
     "title": "Wo Sie es finden",
     "items": [
       "Öffnen Sie am Computer <strong>Klienten</strong>, um zur <strong>Übersicht</strong> zu gelangen. Tippen Sie auf dem iPhone in der Tableiste oder unter <strong>Mehr</strong> auf <strong>Klienten</strong> und wählen Sie eine Seite aus dem Menü. Fehlt unter Android die Bestätigung für eine Antwort, öffnen Sie die Unterhaltung erneut und prüfen Sie die Zustellung, bevor Sie die Antwort noch einmal senden.",
-      "Unter Android erneuert Nessie deine Anmeldung automatisch. Wenn du die Option für einen erneuten Versuch siehst, tippe darauf, um die Seite neu zu laden. Wenn die Erstellung eines Termins nicht bestätigt wurde, prüfe deinen Kalender, bevor du die Einladungen erneut sendest.",
-      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong>. Der Bereich ist standardmäßig eingeklappt und merkt sich Ihre Auswahl auf diesem Gerät. Unter Android steht der Name des ausgewählten Kalenders oder Kontos über der Schaltfläche zum Anzeigen aller Kalender.",
+      "Unter Android erneuert Nessie deine Anmeldung automatisch. Wenn du die Option für einen erneuten Versuch siehst, tippe darauf, um die Seite neu zu laden. Wenn die Erstellung eines Termins nicht bestätigt wurde, prüfe deinen Kalender, bevor du die Einladungen erneut sendest. Du kannst die Schriftgröße oder die Anzeigegröße in den Android-Einstellungen ändern, ohne den Entwurf zu schließen.",
+      "Öffnen Sie <strong>Kalender</strong> direkt über <strong>Postausgang</strong>. Der Bereich ist standardmäßig eingeklappt und merkt sich Ihre Auswahl auf diesem Gerät. Unter Android steht der Name des ausgewählten Kalenders oder Kontos über der Schaltfläche zum Anzeigen aller Kalender. Ein geteilter Kalender zeigt die Teilnehmenden. „Alle anzeigen“ stellt den Personenfilter wieder her.",
       "Das Menü Clients enthält <strong>Posteingang</strong> mit <strong>Alle</strong>, <strong>Meine</strong> und <strong>Nicht zugewiesen</strong>, darunter eine Zeile pro Kanal unter <strong>Konten</strong> und eine pro Phase unter <strong>Lebenszyklus</strong>. Ihre persönlichen Kanäle sind mit <strong>Nur Sie</strong> markiert, und das + neben <strong>Posteingang</strong> öffnet <strong>Kanal hinzufügen</strong>.",
       "<strong>Aufgaben</strong>, oben im Menü, listet die Nachfassaktionen auf, die Ihr Team erledigen muss.",
       "Einstellungen für das ganze Team finden Sie unter <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanäle</strong>, <strong>Gespeicherte Antworten</strong> und <strong>Sprachen & Übersetzung</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Eine Nachricht, die keine Antwort braucht, etwa ein Dankeschön, lässt sich über ihr Menü als <strong>Keine Antwort nötig</strong> markieren; die Unterhaltung zählt dann nicht mehr als wartend.",
-      "Eine erste Nachricht aus der <strong>Outbox</strong> wartet unter <strong>Outbox</strong> › <strong>Gesendet</strong>; sobald der Kunde antwortet, erscheint die Unterhaltung im <strong>Posteingang</strong>."
+      "Eine erste Nachricht aus der <strong>Outbox</strong> wartet unter <strong>Outbox</strong> › <strong>Gesendet</strong>; sobald der Kunde antwortet, erscheint die Unterhaltung im <strong>Posteingang</strong>.",
+      "Wenn du die Unterhaltung verwaltest und ein Anhang nicht lädt, kannst du es über das Nachrichtenmenü erneut versuchen."
     ],
     "figure": {
       "alt": "Eine Facebook-Unterhaltung im Clients-Posteingang nach Übernehmen, mit Automatische Antworten fortsetzen über den Nachrichten und dem Antwortfeld darunter.",
@@ -347,7 +348,7 @@
       "Verwenden Sie <strong>Einfügen</strong> in <strong>Kunden</strong> › <strong>Neue E-Mail</strong>, einen E-Mail-Entwurf im <strong>Postausgang</strong>, eine E-Mail, die mit <strong>Mit KI entwerfen</strong> geöffnet wurde, oder wenn Sie in <strong>Posteingang</strong> aus einem verbundenen Postfach schreiben.",
       "Öffnen Sie in Mail auf Android die Suchfilter, um Nachrichten nach Absender, Empfänger, Betreff oder Datum zu suchen. Sie können den gesamten Betreff mit Leerzeichen eingeben.",
       "Wische in der Liste über eine E-Mail, um sie als gelesen oder ungelesen zu markieren, sie zu archivieren oder weitere Aktionen anzuzeigen.",
-      "Unter Android kannst du Unterhaltungen auf mehreren Seiten auswählen und eine Aktion auf alle anwenden. Wenn du keinen Zugriff auf ein Postfach hast, öffne seine Einstellungen direkt in Mail. Wenn die Aktion nur teilweise gelingt, wiederhole sie nur für die weiterhin ausgewählten Unterhaltungen.",
+      "Unter Android kannst du Unterhaltungen auf mehreren Seiten auswählen und eine Aktion auf alle anwenden. Wenn du keinen Zugriff auf ein Postfach hast, öffne seine Einstellungen direkt in Mail. Wenn die Aktion nur teilweise gelingt, wiederhole sie nur für die weiterhin ausgewählten Unterhaltungen. Vor dem erneuten Öffnen eines Entwurfs prüft Mail die Quelle. Schlägt das fehl, tippen Sie auf „Erneut versuchen“.",
       "Markiere unter Android Text in einer formatierten E-Mail und tippe auf eine Formatierungsschaltfläche. Tippe auf einen Anhang, um eine PDF-Datei, ein Bild oder den Text eines Office-Dokuments anzusehen. Auf einem Tablet mit breitem Bildschirm öffnet sich die Nachricht neben der Liste.",
       "Öffne in einem E-Mail-Verlauf „Mehr“, um einen Link in einem Kanal zu teilen, einen Agenten zu fragen oder ein Projektticket zu erstellen. Geeignete Anhänge kannst du an Finanzen senden. Prüfe, wer Inhalte sehen kann, die du aus deinem privaten Postfach kopierst."
     ],
@@ -363,7 +364,10 @@
       "Ein Inhaber oder Admin der Organisation richtet die Fußzeile unter <strong>Verwaltung</strong> › <strong>E-Mail-Adressen</strong> › <strong>E-Mail-Signaturen</strong> ein. Beginnen Sie mit einem Design oder verwenden Sie <strong>Design ändern</strong>, dann wählen Sie Layout, Logo, Akzentfarbe, Trennlinie, verlinktes Banner und Kleingedrucktes. Wählen Sie in den Signaturangaben ein Bild aus, um <strong>Link hinzufügen</strong> oder <strong>Bild beschreiben</strong> zu verwenden. Schalten Sie <strong>Für alle E-Mail-Adressen verwenden</strong> ein, damit sie zur Firmenvorgabe wird. Jede Adresse kann unter <strong>Firmensignatur verwenden</strong> eine eigene Wahl treffen.",
       "Verwende möglichst Signaturbilder unter 100 KB. Pro Bild kannst du höchstens 500 KB hochladen.",
       "Tragen Sie Ihre eigenen Signaturangaben unter <strong>Deine Einstellungen</strong> › <strong>Profil</strong> ein.",
-      "Organisationsadmins können Signaturen für alle hinzufügen, Teamadmins für ihr eigenes Team. Wählen Sie Ihre Signatur für dieses Team im Profil oder beim Schreiben einer E-Mail."
+      "Organisationsadmins können Signaturen für alle hinzufügen, Teamadmins für ihr eigenes Team. Wählen Sie Ihre Signatur für dieses Team im Profil oder beim Schreiben einer E-Mail.",
+      "Ist die Zustellung unklar, prüfe den Ordner für gesendete Nachrichten bei deinem Anbieter, bevor du eine weitere E-Mail schreibst.",
+      "Lässt sich ein Entwurf nicht sicher bearbeiten oder ist die Änderung unbestätigt, prüfe ihn in Gmail, bevor du eine neue E-Mail beginnst.",
+      "Wähle bei der vom Agenten vorgeschlagenen E-Mail „Bearbeiten“. Prüfe vor dem Senden die Empfänger und die Signatur."
     ]
   },
   "translate": {

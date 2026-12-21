@@ -44,7 +44,7 @@
       "Jei kanalas atrodo tuščias, jame atverkite <strong>Neperskaityti pranešimai</strong> ir raskite pokalbius su neperskaitytais pranešimais.",
       "Bendrą agentą į kanalą pridėkite iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Privatūs agentai veikia tik savininko privačiame pokalbyje.",
       "Pažymėkite agentą su <strong>@</strong>, kad jį ko nors paklaustumėte. Kanale su kitais žmonėmis jis atsako atsakymų gijoje po jūsų žinute, kad pagrindinis pokalbis liktų skaitomas; pokalbyje tik su jumis jis atsako pagrindiniame pokalbyje.",
-      "Kol jis dirba pagal žinutę, ta žinutė gauna 👀 reakciją.",
+      "Kol jis dirba pagal žinutę, ta žinutė gauna 👀 reakciją. „Android“ įrenginyje atverkite reakcijas į žinutę ir naršykite arba ieškokite jaustukų. Norėdami į juodraštį įterpti jaustuką, palieskite + ir pasirinkite Emoji. Abiem atvejais galite pasirinkti kategoriją ir odos atspalvį.",
       "Be paminėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong> nustato kanalo pasirinkimus: kokias reakcijas agentai gali naudoti ir kokie sprendimai veda prie tolesnio darbo.",
       "Kai agentas pažymi jus su <strong>@</strong> arba paskelbia kortelę, kurioje nurodyta, kad atsakyti turite jūs, gaunate įrašą savo varpelyje ir tokį patį pranešimą į savo įrenginius, kaip ir tada, kai jus pažymi žmogus. <strong>Nustatymai › Pranešimai › Paminėjimai</strong> įjungia ar išjungia pranešimą į įrenginius. Jį sustabdo ir kanalo nutildymas; įrašas varpelyje lieka."
     ]
@@ -321,7 +321,7 @@
     "title": "Balso skambučiai su agentu",
     "intro": "Pradėkite tiesioginį balso pokalbį su agentu iš pokalbio antraštės. Garsas siunčiamas tiesiogiai tarp jūsų įrenginio ir Fish Audio, OpenAI arba Google, o teksto transkripcija įrašoma pokalbyje.",
     "steps": [
-      "Atidarykite pokalbį su norimu agentu ir paspauskite skambučio mygtuką antraštėje.",
+      "Atidarykite pokalbį su norimu agentu ir paspauskite skambučio mygtuką antraštėje. „Android“ įrenginyje leiskite programai skambučio metu naudoti mikrofoną.",
       "Apie → Modelis → Daugiau parinkčių → Balsas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Skambučio metu naudokite Grįžti į pokalbį, kad matytumėte patvirtinimus, korteles ar atsakymus nenutraukdami garso."
     ],

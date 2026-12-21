@@ -169,7 +169,7 @@
       "Gå til <strong>Nyhedsbrev</strong> › <strong>Tilmeldingsformularer</strong>, og tryk på <strong>Ny tilmeldingsformular</strong>.",
       "Vælg den liste, folk tilmelder sig under <strong>Folk tilmelder sig</strong> — eller lad formularen have sin egen nye liste — og <strong>Sprog</strong>. Tryk på <strong>Opret formular</strong>.",
       "På fanen <strong>Formular</strong> skriver du, hvad formularen siger, tilføjer et felt til for- eller efternavn, hvis du vil have det, vælger et <strong>Udseende</strong> og vælger den postkasse, bekræftelsesmailen kommer fra.",
-      "Under <strong>Føj til din side</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, eller deler <strong>Link til formularen</strong>, som Nessie hoster."
+      "Under <strong>Føj til din side</strong> trykker du på <strong>Kopiér kode</strong> og indsætter den på din hjemmeside, eller deler <strong>Link til formularen</strong>, som Nessie hoster. På Android kan du også dele det offentliggjorte link fra denne skærm."
     ],
     "after": [
       "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen."

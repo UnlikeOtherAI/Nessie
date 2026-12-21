@@ -50,7 +50,7 @@
       "In <strong>Before they write</strong>, decide whether to ask for a name and email, and whether visitors must agree to your terms.",
       "In <strong>Who answers</strong>, add the people who reply, choose the agent that answers visitors and, under <strong>Answers from these folders</strong>, the Documents folders it may answer from. The agent’s instructions for this chat are set there too. Without a folder, every chat goes to your team.",
       "In <strong>Keep it safe</strong>, add your site under <strong>Allowed websites</strong> and set at how many automatic replies a day the chat’s managers are told. The agent keeps answering.",
-      "In <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site, just before the closing body tag."
+      "In <strong>Put it on your website</strong>, press <strong>Copy code</strong> and paste the line into your site, just before the closing body tag. On Android, share the installation code with your developer."
     ],
     "after": [
       "The page shows <strong>Live on …</strong> once the bubble loads on your site. Messages arrive in the Clients inbox.",

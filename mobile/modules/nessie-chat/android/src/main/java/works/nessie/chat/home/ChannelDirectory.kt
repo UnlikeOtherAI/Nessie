@@ -23,6 +23,7 @@ internal data class DirectoryRow(
     val settings: String = "",
     val canSend: Boolean = false,
     val locked: Boolean = false,
+    val latest: DirectEntry? = null,
 )
 internal data class DirectoryGroup(
     val title: String, val rows: List<DirectoryRow>, val create: String? = null, val empty: String? = null,
@@ -99,6 +100,7 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     }.sortedBy { it.text("createdAt") }
     val members = users.await().associateBy { it.id }
     val roster = agents.await()
+    val personal = assistant.await()
     val projectMap = projects.await().associateBy { it.id }.toMutableMap()
     val visible = (channels + locked.await()).filter { it.text("type") != "dm" }.distinctBy { it.id }
     visible.forEach { room ->
@@ -113,7 +115,8 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
         val person = item.text("dmUserId")
         val dm = item.text("type") == "dm"
         val isAssistant = item.text("systemChannelType") == "personal_assistant"
-        val agent = if (dm && person.isEmpty() && !item.optBoolean("isGroupDm")) roster.find { a ->
+        val direct = directAgent(item, roster, personal)
+        val agent = direct ?: if (dm && person.isEmpty() && !item.optBoolean("isGroupDm")) roster.find { a ->
             a.id == item.text("agentId") || a.rows("channels").any { it.id == id || it.text("channelId") == id }
         } else null
         val inaccessible = id !in regular
@@ -131,7 +134,9 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
             dm -> NessieIconName.Person
             else -> NessieIconName.Channel
         }, item.optInt("unreadCount"), if (inaccessible) null else star, id,
-            presence = live[person].orEmpty(), locked = inaccessible)
+            presence = live[person].orEmpty(), locked = inaccessible,
+            latest = if (direct != null && item.optBoolean("startWithLatestConversation") && !inaccessible)
+                DirectEntry(direct.id, item.text("defaultThreadId")) else null)
     }
     val favoritesByKey = linkedMapOf<Star, DirectoryRow>()
     val shared = mutableListOf<DirectoryRow>()
@@ -154,7 +159,6 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     }
     val direct = mutableListOf<DirectoryRow>()
     val dms = channels.filter { it.text("type") == "dm" }
-    val personal = assistant.await()
     if (dms.none { it.text("systemChannelType") == "personal_assistant" }) {
         val id = personal.obj("agent").id
         val row = DirectoryRow(personal.obj("agent").directoryName.ifEmpty { t("Assistant") },
@@ -250,6 +254,20 @@ private fun inboxRows(copy: PageCopy, inbox: JSONObject, accounts: List<JSONObje
 
 internal suspend fun PageSession.openDirectoryItem(row: DirectoryRow) {
     val path = row.path
+    // Selecting the same agent from its open thread returns to its list.
+    if (row.latest != null && uri.path?.startsWith("$path/threads/") != true) {
+        // Use one activity-ordered page across ongoing work and ordinary chats.
+        // An unavailable summary list still leaves the agent's home reachable.
+        val latest = homeOptional {
+            val endpoint = "/api/v1/agents/${segment(row.latest.agent)}/conversation-summaries"
+            val summaries = page(conversationQuery(endpoint, "channelId" to row.roomId, "limit" to "15"))
+            summaries.rows("data").firstOrNull { item ->
+                row.latest.accepts(row.roomId, item.obj("channel").id, item.text("agentId"),
+                    item.id, item.opt("isGeneral") as? Boolean)
+            }?.id
+        }
+        return open(if (latest == null) path else "$path/threads/${segment(latest)}")
+    }
     if (path.startsWith("/")) return open(path)
     val id = segment(path.substringAfter(':'))
     val result = when (path.substringBefore(':')) {

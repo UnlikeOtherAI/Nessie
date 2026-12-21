@@ -50,7 +50,7 @@
       "Under <strong>Før de skriver</strong> bestemmer du om du vil be om navn og e-post, og om besøkende må godta vilkårene dine.",
       "Under <strong>Hvem svarer</strong> legger du til personene som svarer, velger agenten som svarer besøkende, og under <strong>Svarer fra disse mappene</strong> de mappene i Dokumenter agenten kan svare fra. Agentens instruksjoner for denne chatten settes også der. Uten en mappe går hver chat til teamet ditt.",
       "Under <strong>Hold den trygg</strong> legger du til nettstedet ditt under <strong>Tillatte nettsteder</strong>, og angir ved hvor mange automatiske svar per dag chattens administratorer får beskjed. Agenten fortsetter å svare.",
-      "Under <strong>Legg den på nettsiden din</strong> trykker du på <strong>Kopier kode</strong> og limer linjen inn på nettstedet ditt, rett før avslutningstaggen for body."
+      "Under <strong>Legg den på nettsiden din</strong> trykker du på <strong>Kopier kode</strong> og limer linjen inn på nettstedet ditt, rett før avslutningstaggen for body. På Android kan du dele installasjonskoden med nettutvikleren din."
     ],
     "after": [
       "Siden viser <strong>Live på …</strong> når boblen er lastet inn på nettstedet ditt. Meldinger kommer inn i Clients-innboksen.",

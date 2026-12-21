@@ -50,7 +50,7 @@
       "Sadaļā <strong>Pirms viņi raksta</strong> izlemiet, vai prasīt vārdu un e-pastu un vai apmeklētājiem jāpiekrīt jūsu noteikumiem.",
       "Sadaļā <strong>Kas atbild</strong> pievienojiet cilvēkus, kas atbild, izvēlieties aģentu, kas atbild apmeklētājiem, un zem <strong>Atbild no šīm mapēm</strong> — Dokumentu mapes, no kurām tas drīkst atbildēt. Tur iestata arī aģenta norādījumus šai tērzēšanai. Bez mapes katra tērzēšana nonāk pie jūsu komandas.",
       "Sadaļā <strong>Nodrošiniet</strong> pievienojiet savu vietni zem <strong>Atļautās tīmekļa vietnes</strong> un iestatiet, pie cik automātiskām atbildēm dienā paziņot tērzēšanas pārvaldniekiem. Aģents turpina atbildēt.",
-      "Sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindu savā vietnē, tieši pirms aizverošā body taga."
+      "Sadaļā <strong>Ievietojiet savā tīmekļa vietnē</strong> nospiediet <strong>Kopēt kodu</strong> un ielīmējiet rindu savā vietnē, tieši pirms aizverošā body taga. Android ierīcē kopīgojiet instalēšanas kodu ar vietnes izstrādātāju."
     ],
     "after": [
       "Lapa rāda <strong>Tiešraidē …</strong>, kad burbulis ielādējas jūsu vietnē. Ziņas nonāk Klientu iesūtnē.",

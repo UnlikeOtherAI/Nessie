@@ -247,8 +247,8 @@
     "title": "Så hittar du det",
     "items": [
       "Öppna <strong>Clients</strong> på datorn för att se <strong>Dashboard</strong>. På iPhone trycker du på <strong>Clients</strong> i flikraden eller under <strong>More</strong> och väljer sedan en sida i menyn. Om du saknar bekräftelse på ett svar i Android öppnar du konversationen igen och kontrollerar leveransen innan du skickar om svaret.",
-      "På Android förnyar Nessie din inloggning automatiskt. Om du ser ett alternativ för att försöka igen trycker du på det för att läsa in sidan på nytt. Om du inte får någon bekräftelse på att mötet har skapats bör du kontrollera kalendern innan du skickar inbjudningarna igen.",
-      "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten. På Android visas namnet på den valda kalendern eller det valda kontot ovanför knappen för att visa alla kalendrar.",
+      "På Android förnyar Nessie din inloggning automatiskt. Om du ser ett alternativ för att försöka igen trycker du på det för att läsa in sidan på nytt. Om du inte får någon bekräftelse på att mötet har skapats bör du kontrollera kalendern innan du skickar inbjudningarna igen. Du kan ändra teckenstorleken eller visningsstorleken i Android-inställningarna utan att stänga utkastet.",
+      "Öppna <strong>Calendars</strong> precis ovanför <strong>Outbox</strong>. Avsnittet är hopfällt från början och kommer ihåg ditt val på den här enheten. På Android visas namnet på den valda kalendern eller det valda kontot ovanför knappen för att visa alla kalendrar. Den delade kalendern visar deltagarna. Visa alla återställer personfiltret.",
       "Clients-menyn har <strong>Inkorg</strong> med <strong>Alla</strong>, <strong>Mina</strong> och <strong>Ej tilldelade</strong>, sedan en rad per kanal under <strong>Konton</strong> och en per steg under <strong>Livscykel</strong>. Dina personliga kanaler är markerade med <strong>Endast du</strong>, och plustecknet bredvid <strong>Inkorg</strong> öppnar <strong>Lägg till kanal</strong>.",
       "<strong>Uppgifter</strong>, överst i menyn, listar de uppföljningar ditt team måste göra.",
       "Inställningar för hela teamet finns under <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanaler</strong>, <strong>Sparade svar</strong> och <strong>Språk och översättning</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Ett meddelande som inte behöver något svar, till exempel ett tack, kan markeras <strong>Inget svar behövs</strong> från dess meny, så att konversationen slutar räknas som väntande.",
-      "Ett första meddelande som skickats från <strong>Utkorg</strong> väntar under <strong>Utkorg</strong> › <strong>Skickade</strong>; när kunden svarar visas samtalet i <strong>Inkorg</strong>."
+      "Ett första meddelande som skickats från <strong>Utkorg</strong> väntar under <strong>Utkorg</strong> › <strong>Skickade</strong>; när kunden svarar visas samtalet i <strong>Inkorg</strong>.",
+      "Om du hanterar konversationen och en bilaga inte läses in kan du försöka igen via meddelandets meny."
     ],
     "figure": {
       "alt": "En Facebook-konversation i Clients-inkorgen efter Ta över, med Återuppta automatiska svar ovanför meddelandena och svarsrutan under.",
@@ -347,7 +348,7 @@
       "Använd <strong>Infoga</strong> i <strong>Clients</strong> › <strong>Nytt mejl</strong>, ett mejlutkast i <strong>Utkorg</strong>, ett mejl som öppnats med <strong>Skriv utkast med AI</strong> eller när du skriver i <strong>Inkorg</strong> från en ansluten brevlåda.",
       "Öppna sökfiltren i e-posten på Android för att hitta meddelanden efter avsändare, mottagare, ämne eller datum. Du kan skriva in hela ämnet med blanksteg.",
       "Svep på ett mejl i listan för att markera det som läst eller oläst, arkivera det eller se fler åtgärder.",
-      "På Android kan du välja trådar på flera sidor och utföra samma åtgärd på alla. Om du förlorar åtkomsten till en brevlåda öppnar du dess inställningar i E-post. Om åtgärden bara lyckas delvis kan du försöka igen för de trådar som fortfarande är markerade.",
+      "På Android kan du välja trådar på flera sidor och utföra samma åtgärd på alla. Om du förlorar åtkomsten till en brevlåda öppnar du dess inställningar i E-post. Om åtgärden bara lyckas delvis kan du försöka igen för de trådar som fortfarande är markerade. E-post kontrollerar källan innan ett utkast öppnas igen. Försök igen om kontrollen misslyckas.",
       "Markera text i ett formaterat mejl på Android och tryck på en formateringsknapp. Tryck på en bilaga för att förhandsgranska en PDF, en bild eller texten i ett Office-dokument. På en surfplatta med bred skärm öppnas meddelandet bredvid listan.",
       "Öppna Mer i en e-posttråd för att dela en länk i en kanal, fråga en agent eller skapa ett ärende i ett projekt. Du kan även skicka en lämplig bilaga till Ekonomi. Kontrollera vem som kan se det du kopierar från din privata brevlåda."
     ],
@@ -363,7 +364,10 @@
       "En ägare eller administratör i organisationen ställer in sidfoten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Börja från en design eller använd <strong>Ändra design</strong> och välj sedan layout, logotyp, accentfärg, avdelare, länkad banner och småtryck. Markera en bild i signaturuppgifterna för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>. Slå på <strong>Använd på alla e-postadresser</strong> för att göra den till företagets standard. Varje adress kan göra sitt eget val under <strong>Använd företagets signatur</strong>.",
       "Använd om möjligt signaturbilder under 100 KB. Uppladdningsgränsen är 500 KB per bild.",
       "Fyll i dina egna signaturuppgifter under <strong>Dina inställningar</strong> › <strong>Profil</strong>.",
-      "Organisationsadministratörer kan lägga till signaturer för alla och teamadministratörer för sitt eget team. Välj din signatur för teamet i din profil eller när du skriver ett mejl."
+      "Organisationsadministratörer kan lägga till signaturer för alla och teamadministratörer för sitt eget team. Välj din signatur för teamet i din profil eller när du skriver ett mejl.",
+      "Om leveransen inte har bekräftats ska du kontrollera skickade meddelanden hos din e-postleverantör innan du skriver ett nytt.",
+      "Om utkastet inte kan redigeras säkert eller ändringen inte har bekräftats bör du kontrollera utkastet i Gmail innan du börjar skriva ett nytt mejl.",
+      "Välj Redigera i agentens mejlförslag. Kontrollera mottagarna och signaturen innan du skickar."
     ]
   },
   "translate": {

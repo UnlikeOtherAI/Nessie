@@ -26,6 +26,14 @@ internal fun matchesDirectThread(
 ) = room.isNotEmpty() && thread.isNotEmpty() && agent.isNotEmpty() && thread != general &&
     room == recordRoom && thread == recordThread && agent == recordAgent && isGeneral == false
 
+/** Only directory taps can request a preferred entry. Explicit thread, message
+ * and Back targets must keep their own destinations. */
+internal data class DirectEntry(val agent: String, val general: String) {
+    fun accepts(room: String, recordRoom: String, recordAgent: String, id: String, isGeneral: Boolean?) =
+        matchesDirectThread(room, id, general, agent, recordRoom, id, recordAgent, isGeneral) &&
+            runCatching { UUID.fromString(id).toString().equals(id, true) }.getOrDefault(false)
+}
+
 internal fun directRecord(
     route: ConversationRoute, room: JSONObject?, agent: JSONObject?, record: JSONObject?,
 ): JSONObject? = record?.takeIf {

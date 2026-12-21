@@ -90,11 +90,12 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
     return () => { current = false; clearInterval(timer) }
   }, [visible])
   useEffect(() => {
-    const interruption = Platform.OS === 'ios' ? dictationMicrophone.addListener('recordingInterrupted', () => {
+    const interruption = dictationMicrophone.addListener('recordingInterrupted', () => {
+      if (Platform.OS === 'android' && !capture.recording) return
       generation.current += 1; keyboardId.current = null
       transcription.current?.abort()
       void capture.cancel().finally(() => setFailed(true)).catch(() => undefined)
-    }) : null
+    })
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background') {
         generation.current += 1
@@ -106,7 +107,7 @@ export const NativeDictation = ({ standalone = false }: { standalone?: boolean }
       }
     })
     return () => {
-      subscription.remove(); interruption?.remove()
+      subscription.remove(); interruption.remove()
       transcription.current?.abort()
       void capture.cancel().catch(() => undefined)
     }

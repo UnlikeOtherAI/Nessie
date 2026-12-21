@@ -50,7 +50,7 @@
       "Pod <strong>Pre nego što napišu</strong>, odlučite da li da tražite ime i imejl, i da li posetioci moraju da prihvate vaše uslove.",
       "Pod <strong>Ko odgovara</strong>, dodajte osobe koje odgovaraju, izaberite agenta koji odgovara posetiocima i, pod <strong>Odgovara iz ovih fascikli</strong>, fascikle iz Dokumenata iz kojih sme da odgovara. Tamo se podešavaju i agentova uputstva za ovaj razgovor. Bez fascikle, svaki razgovor ide vašem timu.",
       "Pod <strong>Držite ga bezbednim</strong>, dodajte svoj sajt pod <strong>Dozvoljeni sajtovi</strong> i podesite pri koliko automatskih odgovora dnevno se obaveštavaju upravnici ćaskanja. Agent nastavlja da odgovara.",
-      "Pod <strong>Postavite ga na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite red u svoj sajt, odmah pre zatvarajuće oznake body."
+      "Pod <strong>Postavite ga na svoj sajt</strong>, pritisnite <strong>Kopiraj kod</strong> i nalepite red u svoj sajt, odmah pre zatvarajuće oznake body. На Android-у поделите инсталациони кôд са програмером сајта."
     ],
     "after": [
       "Stranica prikazuje <strong>Uživo na …</strong> kada se balončić učita na vašem sajtu. Poruke stižu u inbox Klijenata.",

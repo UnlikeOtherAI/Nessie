@@ -44,7 +44,7 @@
       "Má tá cuma fholamh ar chainéal, oscail <strong>Teachtaireachtaí neamhléite</strong> sa chainéal chun comhráite le teachtaireachtaí neamhléite a aimsiú.",
       "Cuir gníomhaire comhroinnte le cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Gníomhairí</strong>. Ní oibríonn gníomhairí príobháideacha ach i gcomhrá príobháideach a n-úinéara.",
       "Luaigh an gníomhaire le <strong>@</strong> chun rud a iarraidh air. I gcainéal le daoine eile, freagraíonn sé sa snáithe freagartha faoi do theachtaireacht, ionas go mbeidh an phríomhchomhrá inléite; i gcomhrá a bhfuil tú féin ann amháin, freagraíonn sé sa phríomhchomhrá.",
-      "Agus é ag obair ó theachtaireacht, bíonn freagairt 👀 ar an teachtaireacht sin.",
+      "Agus é ag obair ó theachtaireacht, bíonn freagairt 👀 ar an teachtaireacht sin. Ar Android, oscail na frithghníomhartha ar theachtaireacht chun emoji a bhrabhsáil nó a chuardach. Chun emoji a chur leis an dréacht, tapáil + agus roghnaigh Emoji. Is féidir leat catagóir agus ton craicinn a roghnú sa dá áit.",
       "Gan luaíocht, déanann Jev, samhail chinnidh Nessie, breithiúnas an gá gníomhaire ar theachtaireacht ar bith. Socraíonn <strong>Sonraí</strong> → <strong>Conas a fhreagraíonn gníomhairí</strong> na roghanna don chainéal: cad iad na freagairtí a fhéadann gníomhairí a úsáid, agus cad iad na cinntí a threoraíonn chuig obair leantach.",
       "Nuair a luann gníomhaire thú le <strong>@</strong>, nó nuair a phostálann sé cárta a ainmníonn thú chun freagra a thabhairt, faigheann tú iontráil i do chloigín agus an fógra céanna ar do ghléasanna is a fhaigheann tú nuair a luann duine thú. Casann <strong>Socruithe › Fógraí › Luanna</strong> an fógra ar na gléasanna air nó as. Stopann balbhú an chainéil é freisin; fanann an iontráil i do chloigín."
     ]
@@ -321,7 +321,7 @@
     "title": "Glaonna gutha le gníomhaire",
     "intro": "Tosaigh comhrá gutha beo le gníomhaire ó cheanntásc an chomhrá. Téann an fhuaim díreach idir do ghléas agus Fish Audio, OpenAI nó Google, agus sruthaítear an tras-scríbhinn téacs isteach sa chomhrá.",
     "steps": [
-      "Oscail comhrá leis an ngníomhaire is mian leat glaoch air agus brúigh an cnaipe glaonna sa cheanntásc.",
+      "Oscail comhrá leis an ngníomhaire is mian leat glaoch air agus brúigh an cnaipe glaonna sa cheanntásc. Ar Android, lig don aip an micreafón a úsáid don ghlao.",
       "Maidir leis → Samhail → Tuilleadh roghanna → Guth — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Úsáid Ar ais go dtí an comhrá le linn glaonna chun ceaduithe, cártaí nó freagraí a fheiceáil gan an glao a bhriseadh."
     ],

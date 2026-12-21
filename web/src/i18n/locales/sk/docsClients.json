@@ -247,8 +247,8 @@
     "title": "Kde to nájdete",
     "items": [
       "Na počítači otvorte <strong>Clients</strong> a zobrazí sa <strong>Dashboard</strong>. Na iPhone klepnite na <strong>Clients</strong> na lište kariet alebo v ponuke <strong>More</strong> a potom z ponuky vyberte stránku. Ak v Androide chýba potvrdenie o odoslaní odpovede, znova otvorte konverzáciu a pred ďalším odoslaním overte doručenie.",
-      "V Androide Nessie automaticky obnoví vaše prihlásenie. Ak sa zobrazí možnosť zopakovať pokus, ťuknutím na ňu znova načítate stránku. Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár.",
-      "Otvorte sekciu <strong>Calendars</strong> priamo nad <strong>Outbox</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. V Androide sa názov vybraného kalendára alebo účtu zobrazuje nad tlačidlom na zobrazenie všetkých kalendárov.",
+      "V Androide Nessie automaticky obnoví vaše prihlásenie. Ak sa zobrazí možnosť zopakovať pokus, ťuknutím na ňu znova načítate stránku. Ak nedostanete potvrdenie o vytvorení schôdzky, pred opätovným odoslaním pozvánok skontrolujte kalendár. V nastaveniach Androidu môžete zmeniť veľkosť písma alebo zobrazenia bez zatvorenia konceptu.",
+      "Otvorte sekciu <strong>Calendars</strong> priamo nad <strong>Outbox</strong>. Sekcia je predvolene zbalená a na tomto zariadení si pamätá vašu voľbu. V Androide sa názov vybraného kalendára alebo účtu zobrazuje nad tlačidlom na zobrazenie všetkých kalendárov. Zdieľaný kalendár zobrazí účastníkov. Voľba Zobraziť všetko obnoví filter osôb.",
       "Ponuka Clients má <strong>Schránku</strong> so <strong>Všetko</strong>, <strong>Moje</strong> a <strong>Nepriradené</strong>, potom jeden riadok pre každý kanál pod <strong>Účty</strong> a jeden pre každú fázu pod <strong>Životným cyklom</strong>. Osobné kanály sú označené <strong>Iba vy</strong> a znamienko + vedľa <strong>Schránky</strong> otvára <strong>Pridať kanál</strong>.",
       "<strong>Úlohy</strong> v hornej časti ponuky vypisuje nadväzujúce kroky, ktoré musí váš tím urobiť.",
       "Nastavenia pre celý tím sú pod <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanály</strong>, <strong>Uložené odpovede</strong> a <strong>Jazyky a preklad</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Správu, ktorá nepotrebuje odpoveď, napríklad poďakovanie, možno z jej ponuky označiť ako <strong>Odpoveď nie je potrebná</strong>, takže konverzácia prestane počítať ako čakajúca.",
-      "Prvá správa odoslaná zo sekcie <strong>Odchádzajúce</strong> čaká v sekcii <strong>Odchádzajúce</strong> › <strong>Odoslané</strong>; keď zákazník odpovie, konverzácia sa zobrazí v <strong>Schránke</strong>."
+      "Prvá správa odoslaná zo sekcie <strong>Odchádzajúce</strong> čaká v sekcii <strong>Odchádzajúce</strong> › <strong>Odoslané</strong>; keď zákazník odpovie, konverzácia sa zobrazí v <strong>Schránke</strong>.",
+      "Ak spravujete konverzáciu a prílohu sa nepodarilo načítať, skúste to znova v ponuke správy."
     ],
     "figure": {
       "alt": "Konverzácia na Facebooku v schránke Clients po Prevziať, nad správami tlačidlo Obnoviť automatické odpovede a pod nimi pole na odpoveď.",
@@ -347,7 +348,7 @@
       "Použite <strong>Vložiť</strong> v <strong>Clients</strong> › <strong>Nový e-mail</strong>, pri koncepte e-mailu v <strong>Odchádzajúce</strong>, pri e-maile otvorenom cez <strong>Napísať s AI</strong>, alebo pri písaní v <strong>Doručená pošta</strong> z pripojenej schránky.",
       "V pošte na Androide otvorte filtre vyhľadávania a vyhľadajte správy podľa odosielateľa, príjemcu, predmetu alebo dátumu. Môžete zadať celý predmet vrátane medzier.",
       "Potiahnutím prsta po e-maile v zozname ho môžete označiť ako prečítaný alebo neprečítaný, archivovať ho alebo zobraziť ďalšie akcie.",
-      "V Androide môžete vybrať vlákna na viacerých stránkach a vykonať s nimi jednu akciu. Ak stratíte prístup k schránke, otvorte jej nastavenia priamo v pošte. Ak sa akcia podarí len čiastočne, zopakujte ju iba pre vlákna, ktoré zostali vybrané.",
+      "V Androide môžete vybrať vlákna na viacerých stránkach a vykonať s nimi jednu akciu. Ak stratíte prístup k schránke, otvorte jej nastavenia priamo v pošte. Ak sa akcia podarí len čiastočne, zopakujte ju iba pre vlákna, ktoré zostali vybrané. Pred opätovným otvorením konceptu pošta overí zdroj. Ak sa to nepodarí, skúste to znova.",
       "V Androide vyberte text vo formátovanom e-maile a klepnite na tlačidlo formátovania. Klepnutím na prílohu zobrazíte ukážku PDF súboru, obrázka alebo textu dokumentu balíka Office. Na tablete so širokou obrazovkou sa správa otvorí vedľa zoznamu.",
       "Vo vlákne e-mailov otvorte ponuku Viac. Môžete zdieľať odkaz v kanáli, opýtať sa agenta alebo vytvoriť tiket v projekte. Vhodnú prílohu môžete poslať do Financií. Overte si, kto uvidí obsah skopírovaný zo súkromnej schránky."
     ],
@@ -363,7 +364,10 @@
       "Vlastník alebo správca organizácie nastaví pätičku v <strong>Admin</strong> › <strong>E-mailové adresy</strong> › <strong>E-mailové podpisy</strong>. Začnite z dizajnu alebo použite <strong>Zmeniť dizajn</strong>, potom zvoľte rozloženie, logo, farbu zvýraznenia, oddeľovač, prepojený banner a drobný text. V údajoch podpisu vyberte obrázok a použite <strong>Pridať odkaz</strong> alebo <strong>Opísať obrázok</strong>. Zapnite <strong>Používať pri každej e-mailovej adrese</strong>, aby bol predvoleným firemným podpisom. Každá adresa si môže zvoliť vlastnú možnosť pod <strong>Používať firemný podpis</strong>.",
       "Ak je to možné, používajte v podpise obrázky menšie ako 100 KB. Limit nahrávania je 500 KB na obrázok.",
       "Údaje svojho podpisu vyplňte v <strong>Vaše nastavenia</strong> › <strong>Profil</strong>.",
-      "Správcovia organizácie môžu pridávať podpisy pre všetkých a správcovia tímu pre svoj tím. Podpis pre tento tím si vyberte v profile alebo pri písaní e-mailu."
+      "Správcovia organizácie môžu pridávať podpisy pre všetkých a správcovia tímu pre svoj tím. Podpis pre tento tím si vyberte v profile alebo pri písaní e-mailu.",
+      "Ak doručenie nie je potvrdené, pred napísaním ďalšej správy skontrolujte odoslanú poštu u svojho poskytovateľa.",
+      "Ak sa koncept nedá bezpečne upraviť alebo zmena nie je potvrdená, skontrolujte ho v Gmaile, skôr než začnete písať nový e-mail.",
+      "V e-maile, ktorý navrhol agent, vyberte Upraviť. Pred odoslaním skontrolujte príjemcov a podpis."
     ]
   },
   "translate": {

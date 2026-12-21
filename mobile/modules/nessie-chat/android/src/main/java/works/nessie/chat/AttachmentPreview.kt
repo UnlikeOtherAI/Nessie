@@ -104,6 +104,11 @@ private fun decodeAttachment(file: File, fullResolution: Boolean): Bitmap {
     return checkNotNull(BitmapFactory.decodeFile(file.path, options))
 }
 
+internal suspend fun PageSession.signatureImage(path: String, cache: File): Bitmap =
+    previewAttachment(path, cache, previewByteLimit) { file ->
+        previewDecoding.withLock { withContext(Dispatchers.IO) { decodeAttachment(file, false) } }
+    }
+
 private data class RenderedAttachment(val bitmap: Bitmap, val pages: Int = 1)
 
 private fun renderPdfPage(file: File, number: Int): RenderedAttachment {
@@ -228,8 +233,7 @@ internal fun PageAttachment(
             } else Intent(Intent.ACTION_VIEW).setDataAndType(uri, contentType)
             intent.clipData = ClipData.newRawUri(name, uri)
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            if (session.active()) context.startActivity(Intent.createChooser(intent, name)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (session.active()) context.openSystemChooser(intent, name)
         }
     }
     val preview: () -> Unit = { if (kind != null) open = true else openFile(false) }

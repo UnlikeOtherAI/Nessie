@@ -50,7 +50,7 @@
       "V časti <strong>Predtým, než napíšu</strong> rozhodnite, či sa má pýtať meno a e-mail a či musia návštevníci súhlasiť s vašimi podmienkami.",
       "V časti <strong>Kto odpovedá</strong> pridajte ľudí, ktorí odpovedajú, vyberte agenta, ktorý odpovedá návštevníkom, a pod <strong>Odpovedá z týchto priečinkov</strong> priečinky Dokumentov, z ktorých môže odpovedať. Nastavujú sa tam aj pokyny agenta pre tento chat. Bez priečinka ide každý chat k vášmu tímu.",
       "V časti <strong>Chráňte to</strong> pridajte svoju stránku pod <strong>Povolené webové stránky</strong> a nastavte, pri koľkých automatických odpovediach za deň dostanú správcovia četu upozornenie. Agent odpovedá ďalej.",
-      "V časti <strong>Umiestnite to na svoju webovú stránku</strong> stlačte <strong>Kopírovať kód</strong> a vložte riadok na svoju stránku tesne pred uzatvárajúcu značku body."
+      "V časti <strong>Umiestnite to na svoju webovú stránku</strong> stlačte <strong>Kopírovať kód</strong> a vložte riadok na svoju stránku tesne pred uzatvárajúcu značku body. Na Androide môžete zdieľať inštalačný kód s vývojárom webu."
     ],
     "after": [
       "Stránka zobrazí <strong>Živé na …</strong>, keď sa bublina načíta na vašej stránke. Správy prichádzajú do schránky Clients.",

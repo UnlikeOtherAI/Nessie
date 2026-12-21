@@ -109,7 +109,7 @@
     "steps": [
       "Pod <strong>Kaj je ta naprava</strong> izberite <strong>Osebni računalnik</strong> (lastnikovo delo ima prednost) ali <strong>Naprava ekipe</strong> (namenjena delu ekipe; naloge gredo najprej sem).",
       "Pod <strong>Programerske seje</strong> možnost <strong>Agenti smejo tukaj delati naloge</strong> vklopi ali izklopi delo na nalogah.",
-      "Pod <strong>Kdaj</strong> izberite <strong>Kadar koli</strong>, <strong>Samo v teh urah</strong> ali <strong>Zunaj teh ur</strong>, nato označite dneve ter nastavite čase za vsak dan in <strong>Časovni pas</strong>. Če želite službeni računalnik uporabljati ponoči in ob koncih tedna, izberite <strong>Zunaj teh ur</strong> in vnesite svoj delovni čas.",
+      "Pod <strong>Kdaj</strong> izberite <strong>Kadar koli</strong>, <strong>Samo v teh urah</strong> ali <strong>Zunaj teh ur</strong>, nato označite dneve ter nastavite čase za vsak dan in <strong>Časovni pas</strong>. Če želite službeni računalnik uporabljati ponoči in ob koncih tedna, izberite <strong>Zunaj teh ur</strong> in vnesite svoj delovni čas. V Androidu poiščite časovni pas po mestu.",
       "Pod <strong>Koliko hkrati</strong> nastavite <strong>Seje hkrati</strong>: največje število programerskih sej, ki smejo na napravi teči skupaj, vključno s pomožnimi.",
       "Na osebnem računalniku vklopite <strong>Posodi ekipi</strong>, da se naloge ekipe lahko izvajajo na njem v zgornjih urah.",
       "Pod <strong>Gradnje</strong> možnost <strong>Gradnje smejo teči na tej napravi</strong> in njene lastne ure določajo, ali smejo tam teči gradnje in testi ekipe."

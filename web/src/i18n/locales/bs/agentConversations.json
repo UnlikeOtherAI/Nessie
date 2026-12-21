@@ -44,7 +44,7 @@
       "Ako kanal izgleda prazno, otvorite <strong>Nepročitane poruke</strong> u kanalu da pronađete razgovore s nepročitanim porukama.",
       "Dodajte zajedničkog agenta na kanal iz <strong>Detalja</strong> kanala → <strong>Agenti</strong>. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Spomenite agenta s <strong>@</strong> da mu nešto pitate. Na kanalu s drugim osobama odgovara u niti odgovora ispod vaše poruke, pa glavni tok ostaje pregledan; u razgovoru samo s vama odgovara u glavnom toku.",
-      "Dok radi na osnovu neke poruke, ta poruka dobija reakciju 👀.",
+      "Dok radi na osnovu neke poruke, ta poruka dobija reakciju 👀. Na Androidu otvorite reakcije na poruku da pregledate ili potražite emotikone. Da dodate emoji u nacrt, dodirnite + i odaberite Emoji. Na oba mjesta možete odabrati kategoriju i ton kože.",
       "Bez spominjanja, Jev, odlučivački model Nessieja, procjenjuje treba li poruci uopšte agent. <strong>Detalji</strong> → <strong>Kako agenti odgovaraju</strong> podešavaju te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode ka daljem radu.",
       "Kad vas agent spomene s <strong>@</strong> ili objavi karticu na kojoj ste imenovani da odgovorite, dobijate unos u svom zvonu i isto obavještenje na svojim uređajima kao kad vas spomene osoba. <strong>Postavke › Obavještenja › Spominjanja</strong> uključuje ili isključuje obavještenje na uređajima. Utišavanje kanala ga također zaustavlja; unos u zvonu ostaje."
     ]
@@ -321,7 +321,7 @@
     "title": "Glasovni pozivi s agentom",
     "intro": "Započnite glasovni razgovor uživo s agentom iz zaglavlja razgovora. Zvuk ide direktno između vašeg uređaja i Fish Audio, OpenAI-ja ili Googlea, dok se tekstualni transkript bilježi u razgovoru.",
     "steps": [
-      "Otvorite razgovor s agentom kojeg želite pozvati i pritisnite dugme za poziv u zaglavlju.",
+      "Otvorite razgovor s agentom kojeg želite pozvati i pritisnite dugme za poziv u zaglavlju. Na Androidu dozvolite aplikaciji pristup mikrofonu za poziv.",
       "O agentu → Model → Više opcija → Glas — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Koristite Nazad na razgovor tokom poziva kako biste pregledali odobrenja, kartice ili odgovore bez prekidanja poziva."
     ],

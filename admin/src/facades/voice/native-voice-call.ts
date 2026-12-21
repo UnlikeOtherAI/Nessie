@@ -7,11 +7,8 @@ import type { VoiceCallState } from './voice-call-client'
 /**
  * The same call, placed by the phone instead of the browser.
  *
- * On a phone the header call button hands off to the native module, which
- * places a real CallKit call: it rings, it appears on the lock screen, it
- * survives the app going away, and it routes to AirPods and CarPlay like any
- * other call. The SPA's only jobs are minting the device credential once and
- * rendering what the native side reports.
+ * The page provisions the device credential and mirrors the call. The phone
+ * keeps audio running through CallKit on iOS or the foreground service on Android.
  */
 
 const NATIVE_VOICE_CALL_STATE_EVENT = 'nessie:native-voice-call-state'
@@ -30,7 +27,7 @@ type NativeVoiceCallState = {
 
 type NativeVoiceWindow = Window & {
   ReactNativeWebView?: { postMessage: (data: string) => void }
-  __nessieNativeShell?: { scopedVoiceCall?: boolean }
+  __nessieNativeShell?: { scopedVoiceCall?: boolean; platform?: string }
 }
 
 const IDLE: NativeVoiceCallState = {
@@ -51,11 +48,15 @@ const IDLE: NativeVoiceCallState = {
  * same header button, so asking the shell rather than assuming is what keeps it
  * working there instead of failing into nothing.
  */
-export const isNativeVoiceCallShell = (): boolean => {
-  if (typeof window === 'undefined') return false
+export const nativeVoiceCallPlatform = (): 'android' | 'ios' | null => {
+  if (typeof window === 'undefined') return null
   const shell = window as NativeVoiceWindow
-  return 'ReactNativeWebView' in shell && shell.__nessieNativeShell?.scopedVoiceCall === true
+  if (!shell.ReactNativeWebView || shell.__nessieNativeShell?.scopedVoiceCall !== true) return null
+  const platform = shell.__nessieNativeShell.platform
+  return platform === 'android' || platform === 'ios' ? platform : null
 }
+
+export const isNativeVoiceCallShell = (): boolean => nativeVoiceCallPlatform() !== null
 
 const post = (message: Record<string, unknown>): void => {
   if (typeof window === 'undefined') return
@@ -97,7 +98,10 @@ export const useNativeVoiceCallState = (): NativeVoiceCallState => {
   const context = useTeamContentContext()
   const [snapshot, setSnapshot] = useState<{ context: TeamContentContext; state: NativeVoiceCallState } | null>(null)
   useEffect(() => {
-    if (!context.key) return
+    if (!context.key) {
+      if (nativeVoiceCallPlatform() === 'android') post({ type: 'nessie:voice-call-observe' })
+      return
+    }
     const onState = (event: Event): void => {
       const state = (event as CustomEvent<NativeVoiceCallState & { ownerKey: string }>).detail
       if (isCurrentTeamContent(context) && state?.ownerKey === context.key) setSnapshot({ context, state })
@@ -107,8 +111,13 @@ export const useNativeVoiceCallState = (): NativeVoiceCallState => {
       if (isNativeVoiceCallShell()) postForCaller(context, { type: 'nessie:voice-call-observe' })
     }
     window.addEventListener('nessie:native-shell-info', observe)
+    const retire = () => {
+      if (nativeVoiceCallPlatform() === 'android') post({ type: 'nessie:voice-call-observe' })
+    }
+    context.signal.addEventListener('abort', retire, { once: true })
     observe()
     return () => {
+      context.signal.removeEventListener('abort', retire)
       window.removeEventListener('nessie:native-shell-info', observe)
       window.removeEventListener(NATIVE_VOICE_CALL_STATE_EVENT, onState)
     }

@@ -211,7 +211,8 @@
     "text": [
       "Avaa alkuperäisessä Nessie-sovelluksessa <strong>Järjestelmänvalvoja</strong> › <strong>AI-mallit</strong> › <strong>Ääni ja ääni</strong>. Jos <strong>paikallinen englannin sanelu</strong> on saatavilla laitteessasi, lataa sen malli ja salli mikrofonin käyttö, kun tallennat ensimmäisen kerran. Käytä mikrofonia keskustelussa tekstin sanelemiseen ja tarkistamiseen ennen lähettämistä.",
       "Mac- ja Windows-versioissa avatar-valikossa on <strong>Nessie Dictation</strong>. Valitse se avataksesi saneluikkunan. Macissa voit myös etsiä <strong>Nessie</strong> › <strong>Työkalut</strong> -kohdasta <strong>Sanelu</strong>. Käytä natiivisovellusta paikallisen sanelun määrittämiseen selaimesta.",
-      "Tunnistus toimii laitteellasi. Lataus jatkuu, kun sovellus on auki, ja jatkuu, kun avaat sen uudelleen. Sovellus tarkistaa tiedostot ennen mallin julkaisemista."
+      "Tunnistus toimii laitteellasi. Lataus jatkuu, kun sovellus on auki, ja jatkuu, kun avaat sen uudelleen. Sovellus tarkistaa tiedostot ennen mallin julkaisemista.",
+      "Kun paikallinen sanelu on pois käytöstä Androidissa, tiimin malli lähettää tallenteen tiimin puheentunnistuspalveluun. Tarkista teksti ennen lähettämistä."
     ]
   },
   "article": {

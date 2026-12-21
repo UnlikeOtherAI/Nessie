@@ -50,7 +50,7 @@
       "V části <strong>Než napíšou</strong> rozhodněte, zda se má ptát na jméno a e-mail, a zda musí návštěvníci souhlasit s vašimi podmínkami.",
       "V části <strong>Kdo odpovídá</strong> přidejte lidi, kteří odpovídají, vyberte agenta, který odpovídá návštěvníkům, a pod <strong>Odpovídá z těchto složek</strong> složky Dokumentů, ze kterých smí odpovídat. Tam se nastavují i pokyny agenta pro tento chat. Bez složky jde každý chat vašemu týmu.",
       "V části <strong>Zabezpečení</strong> přidejte svůj web pod <strong>Povolené weby</strong> a nastavte, při kolika automatických odpovědích za den dostanou správci chatu upozornění. Agent odpovídá dál.",
-      "V části <strong>Umístěte na svůj web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte řádek na svůj web těsně před uzavírací značku body."
+      "V části <strong>Umístěte na svůj web</strong> stiskněte <strong>Kopírovat kód</strong> a vložte řádek na svůj web těsně před uzavírací značku body. Na Androidu můžete instalační kód sdílet s vývojářem webu."
     ],
     "after": [
       "Stránka ukáže <strong>Živě na …</strong>, jakmile se bublina na vašem webu načte. Zprávy přicházejí do schránky Klientů.",

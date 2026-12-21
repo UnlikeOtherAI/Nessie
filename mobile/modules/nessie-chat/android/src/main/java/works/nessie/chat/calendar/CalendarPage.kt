@@ -45,7 +45,8 @@ internal fun CalendarPage(session: PageSession) {
     val first = if (week) monday else day
     val count = if (week) 7 else 1
     val path = clientsQuery("/api/v1/comms/calendar/team-week", mapOf(
-        "from" to wireTime(first.time), "to" to wireTime(first.shiftDays(count).time), "people" to query["people"],
+        "from" to wireTime(first.time), "to" to wireTime(first.shiftDays(count).time),
+        "people" to query["people"].takeIf { query["calendar"] == null || query["account"] != null },
     ))
     var draft by remember(session.route.address) { mutableStateOf<AndroidCalendarDraft?>(null) }
     // A 401 starts same-owner credential renewal. Preserve the open editor while that

@@ -44,7 +44,7 @@
       "Wenn ein Kanal leer aussieht, öffne dort <strong>Ungelesene Nachrichten</strong>, um die Unterhaltungen mit ungelesenen Nachrichten zu finden.",
       "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agents</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
       "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihm eine Frage zu stellen. In einem Kanal mit anderen Personen antwortet er im Antwortfaden unter Ihrer Nachricht, damit der Hauptverlauf lesbar bleibt; in einer Unterhaltung nur mit Ihnen antwortet er im Hauptverlauf.",
-      "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion.",
+      "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion. Öffnen Sie unter Android die Reaktionen einer Nachricht, um Emojis zu durchsuchen oder gezielt zu finden. Um ein Emoji in den Entwurf einzufügen, tippen Sie auf + und dann auf Emoji. In beiden Fällen können Sie Kategorie und Hautton wählen.",
       "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Antworten der Agents</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
       "Wenn ein Agent Sie mit <strong>@</strong> erwähnt oder eine Karte sendet, auf die Sie antworten sollen, erhalten Sie einen Eintrag in Ihrer Glocke und dieselbe Benachrichtigung auf Ihren Geräten wie bei der Erwähnung durch eine Person. <strong>Einstellungen › Benachrichtigungen › Erwähnungen</strong> schaltet die Benachrichtigung auf den Geräten ein oder aus. Auch das Stummschalten des Kanals beendet sie; der Eintrag in Ihrer Glocke bleibt."
     ]
@@ -321,7 +321,7 @@
     "title": "Sprachanrufe mit einem Agenten",
     "intro": "Starten Sie ein Live-Sprachgespräch mit einem Agenten direkt über die Kopfzeile der Unterhaltung. Audio fließt direkt zwischen Ihrem Gerät und Fish Audio, OpenAI oder Google, während das Texttranskript in den Chat gestreamt wird.",
     "steps": [
-      "Öffnen Sie eine Unterhaltung mit dem gewünschten Agenten und drücken Sie auf die Anrufschaltfläche in der Kopfzeile.",
+      "Öffnen Sie eine Unterhaltung mit dem gewünschten Agenten und drücken Sie auf die Anrufschaltfläche in der Kopfzeile. Erlauben Sie der Android-App für den Anruf den Zugriff auf das Mikrofon.",
       "Über → Modell → Weitere Optionen → Stimme — Fish Audio (Live 3) / OpenAI (gpt-live-1.1) / Google (gemini-4-live)",
       "Verwenden Sie während des Anrufs Zurück zum Chat, um Genehmigungen, Karten oder Antworten im Hauptchat zu prüfen, ohne die Leitung zu trennen."
     ],

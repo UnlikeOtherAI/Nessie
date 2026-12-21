@@ -1,6 +1,8 @@
+import { draftRecovery } from '../android-pages/mail-recovery.mjs'
 import { randomUUID } from 'node:crypto'
+import { androidRecovery } from '../android-pages/review-recovery.mjs'
 import { androidChannels } from '../android-pages/channels.mjs'
-import { androidWork, proofAttachments } from '../android-pages/work.mjs'
+import { androidWork, studioChat, proofAttachments } from '../android-pages/work.mjs'
 import { createFirstEmail } from './first-email.mjs'
 import { createClientJourneys, mailAccountIds } from './journeys.mjs'
 
@@ -18,7 +20,9 @@ export function createNativeClientsFixture() {
   const form = { ...sampleForm }
   let channels = process.env.ANDROID_CHANNELS_FIXTURE === '1' ? androidChannels() : null
   let work = channels && process.env.ANDROID_WORK_FIXTURE === '1' ? androidWork(form) : null
+  let drafts = work && draftRecovery(mailAccountIds.gmail)
   let journeys = createClientJourneys()
+  let recoveryCases
   let marker = randomUUID()
   let firstEmail = createFirstEmail(marker, journeys.base.ids)
   let sessionOrganization
@@ -52,8 +56,12 @@ export function createNativeClientsFixture() {
   const control = (method, action) => {
     if (method === 'POST' && action === 'reset') {
       journeys = createClientJourneys()
+      recoveryCases = undefined
       if (channels) channels = androidChannels()
-      if (work) work = androidWork(form)
+      if (work) {
+        work = androidWork(form)
+        drafts = draftRecovery(mailAccountIds.gmail)
+      }
       marker = randomUUID()
       firstEmail = createFirstEmail(marker, journeys.base.ids)
       grants.clear()
@@ -75,6 +83,8 @@ export function createNativeClientsFixture() {
       replies = 0
       dashboardQueueReads = 0
       failNextDashboardQueue = false
+    } else if (work && method === 'POST' && action === 'android-recovery') {
+      recoveryCases = androidRecovery(journeys.base.ids, mailAccountIds.operations)
     } else if (method === 'POST' && action === 'fail-next-dashboard-queue') {
       failNextDashboardQueue = true
     } else if (method === 'POST' && ['deny-forms', 'allow-forms'].includes(action)) {
@@ -103,10 +113,10 @@ export function createNativeClientsFixture() {
       loseMeetingReceipt = true
     } else if (method === 'POST' && ['research-budget', 'research-identity', 'research-readonly', 'research-finished'].includes(action)) {
       researchCase = action.slice(9)
-    } else if (method !== 'GET' && !(method === 'POST' && firstEmail.control(action))) return { status: 400, data: {} }
+    } else if (method !== 'GET' && !(method === 'POST' && (drafts?.control(action) || firstEmail.control(action)))) return { status: 400, data: {} }
     return { status: 200, data: { marker, replies, notes: notes.size, denied, dashboardQueueReads, grants: [...grants],
       direct: direct && { copies: direct.copies.size, requests: direct.requests, posts: direct.posts },
-      firstEmail: firstEmail.state(), ...journeys.state() } }
+      firstEmail: firstEmail.state(), mailDraft: drafts?.state(), recovery: recoveryCases?.status(), ...journeys.state() } }
   }
   const respond = async (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
@@ -119,7 +129,19 @@ export function createNativeClientsFixture() {
     if (isProtected && request.headers().authorization !== 'Bearer connected-mail-e2e-token') {
       return error(401, 'UNAUTHORIZED', 'Fixture sign-in required')
     }
-    if (channels?.(route, request, ids, roomRole, direct)) return
+    const shared = async transform => base.respond({ fulfill: options => {
+      const { data } = JSON.parse(options.body)
+      return json(transform(data))
+    } }, request)
+    if (recoveryCases) {
+      const outcome = recoveryCases.handle(pathname, method, searchParams, request, route, json, shared)
+      if (outcome !== false) return outcome
+    }
+    if (drafts) {
+      const recovery = drafts.handle(pathname, method, request, json, error)
+      if (recovery !== false) return recovery
+    }
+    if (channels?.(route, request, ids, roomRole, direct, recoveryCases?.room())) return
     const products = '/api/v1/integrations/products'
     const runs = products + '/deep-water/research-runs'
     if (work && method === 'GET' && pathname === products) {
@@ -157,13 +179,12 @@ export function createNativeClientsFixture() {
         return error(503, 'DASHBOARD_QUEUE_UNAVAILABLE', 'The queue is temporarily unavailable')
       }
     }
-    const shared = async transform => base.respond({ fulfill: options => {
-      const { data } = JSON.parse(options.body)
-      return json(transform(data))
-    } }, request)
     if (pathname === '/api/v1/comms/email/conversations') return method === 'POST'
       ? firstEmail.post(request.postDataJSON(), json, error) : error(405, 'METHOD_NOT_ALLOWED', 'POST required')
     if (firstEmail.active() && pathname === '/api/v1/comms/endpoints' && method === 'GET') return shared(firstEmail.endpoints)
+    if (work && method === 'GET' && pathname === '/api/v1/comms/endpoints') {
+      return shared(data => ({ ...data, endpoints: [...data.endpoints, studioChat] }))
+    }
     if (disabledMail && method === 'GET' && pathname === '/api/v1/comms/mail/accounts') {
       return shared(rows => rows.map(row => row.id === mailAccountIds.gmail
         ? { ...row, canRead: false, canCompose: false, status: 'disabled' } : row))

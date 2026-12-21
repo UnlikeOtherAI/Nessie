@@ -169,7 +169,7 @@
       "Gå till <strong>Nyhetsbrev</strong> › <strong>Anmälningsformulär</strong> och tryck på <strong>Nytt anmälningsformulär</strong>.",
       "Välj listan personer går med i under <strong>Personer går med</strong> — eller låt formuläret ha sin egen nya lista — och <strong>Språk</strong>. Tryck på <strong>Skapa formulär</strong>.",
       "På fliken <strong>Formulär</strong> skriver du vad formuläret säger, lägger till ett fält för för- eller efternamn om du vill, väljer en <strong>Utseende</strong> och väljer vilken postlåda bekräftelsemejlet kommer från.",
-      "Under <strong>Lägg till på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in den på din webbplats, eller delar <strong>Länk till formuläret</strong> som Nessie är värd för."
+      "Under <strong>Lägg till på din webbplats</strong> trycker du på <strong>Kopiera kod</strong> och klistrar in den på din webbplats, eller delar <strong>Länk till formuläret</strong> som Nessie är värd för. På Android kan du även dela den publicerade länken från den här skärmen."
     ],
     "after": [
       "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen."

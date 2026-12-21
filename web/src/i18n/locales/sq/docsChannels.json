@@ -50,7 +50,7 @@
       "Te <strong>Para se të shkruajnë</strong>, vendosni nëse do të kërkoni një emër dhe email, dhe nëse vizitorët duhet të pranojnë kushtet tuaja.",
       "Te <strong>Kush përgjigjet</strong>, shtoni personat që përgjigjen, zgjidhni agjentin që u përgjigjet vizitorëve dhe, te <strong>Përgjigjet nga këto dosje</strong>, dosjet e Dokumenteve nga të cilat mund të përgjigjet. Udhëzimet e agjentit për këtë bisedë caktohen gjithashtu aty. Pa dosje, çdo bisedë shkon te ekipi juaj.",
       "Te <strong>Mbajeni të sigurt</strong>, shtoni faqen tuaj te <strong>Faqet e lejuara</strong> dhe caktoni në sa përgjigje automatike në ditë njoftohen menaxherët e bisedës. Agjenti vazhdon të përgjigjet.",
-      "Te <strong>Vendoseni në faqen tuaj</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni rreshtin në faqen tuaj, pak përpara etiketës së mbylljes së trupit."
+      "Te <strong>Vendoseni në faqen tuaj</strong>, shtypni <strong>Kopjo kodin</strong> dhe ngjiteni rreshtin në faqen tuaj, pak përpara etiketës së mbylljes së trupit. Në Android, ndajeni kodin e instalimit me zhvilluesin e faqes."
     ],
     "after": [
       "Faqja shfaq <strong>Aktiv në …</strong> pasi flluska ngarkohet në faqen tuaj. Mesazhet arrijnë në kutinë hyrëse të Klientëve.",

@@ -247,8 +247,8 @@
     "title": "Waar je het vindt",
     "items": [
       "Open op de computer <strong>Clients</strong> om het <strong>Dashboard</strong> te bekijken. Tik op de iPhone op <strong>Clients</strong> in de tabbladbalk of onder <strong>More</strong> en kies een pagina uit het menu. Is een antwoord op Android nog niet bevestigd, open dan het gesprek opnieuw en controleer de bezorging voordat je het weer verstuurt.",
-      "Op Android vernieuwt Nessie automatisch je sessie. Als je de optie ziet om het opnieuw te proberen, tik je erop om de pagina opnieuw te laden. Als je geen bevestiging krijgt dat de vergadering is aangemaakt, kijk dan in je agenda voordat je de uitnodigingen opnieuw verstuurt.",
-      "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong>. De sectie is standaard ingeklapt en onthoudt je keuze op dit apparaat. Op Android staat de naam van de gekozen agenda of het gekozen account boven de knop om alle agenda’s te tonen.",
+      "Op Android vernieuwt Nessie automatisch je sessie. Als je de optie ziet om het opnieuw te proberen, tik je erop om de pagina opnieuw te laden. Als je geen bevestiging krijgt dat de vergadering is aangemaakt, kijk dan in je agenda voordat je de uitnodigingen opnieuw verstuurt. Je kunt de lettergrootte of de weergavegrootte in de Android-instellingen wijzigen zonder je concept te sluiten.",
+      "Open <strong>Calendars</strong> direct boven <strong>Outbox</strong>. De sectie is standaard ingeklapt en onthoudt je keuze op dit apparaat. Op Android staat de naam van de gekozen agenda of het gekozen account boven de knop om alle agenda’s te tonen. Een gedeelde agenda toont de deelnemers. Alles tonen herstelt je personenfilter.",
       "Het menu Clients heeft <strong>Inbox</strong> met <strong>Alle</strong>, <strong>Mijn</strong> en <strong>Niet toegewezen</strong>, daarna één rij per kanaal onder <strong>Accounts</strong> en één per fase onder <strong>Levensfase</strong>. Je persoonlijke kanalen zijn gemarkeerd met <strong>Alleen jij</strong>, en de + naast <strong>Inbox</strong> opent <strong>Kanaal toevoegen</strong>.",
       "<strong>Taken</strong>, bovenaan het menu, toont de vervolgacties die je team moet doen.",
       "Instellingen voor het hele team staan onder <strong>Admin</strong> › <strong>Clients</strong>: <strong>Kanalen</strong>, <strong>Opgeslagen antwoorden</strong> en <strong>Talen & vertaling</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Een bericht dat geen antwoord nodig heeft, zoals een bedankje, kun je via het menu markeren als <strong>Geen antwoord nodig</strong>, zodat het gesprek niet langer als wachtend telt.",
-      "Een eerste bericht dat uit de <strong>Outbox</strong> is verstuurd, wacht onder <strong>Outbox</strong> › <strong>Verzonden</strong>; zodra de klant antwoordt, verschijnt het gesprek in de <strong>Inbox</strong>."
+      "Een eerste bericht dat uit de <strong>Outbox</strong> is verstuurd, wacht onder <strong>Outbox</strong> › <strong>Verzonden</strong>; zodra de klant antwoordt, verschijnt het gesprek in de <strong>Inbox</strong>.",
+      "Als je het gesprek beheert en een bijlage niet laadt, kun je het opnieuw proberen via het berichtmenu."
     ],
     "figure": {
       "alt": "Een Facebook-gesprek in de Clients-inbox na Overnemen, met Automatisch antwoorden hervatten boven de berichten en het antwoordvak eronder.",
@@ -347,7 +348,7 @@
       "Gebruik <strong>Invoegen</strong> in <strong>Clients</strong> › <strong>Nieuwe e-mail</strong>, een e-mailconcept in de <strong>Outbox</strong>, een e-mail die je opent met <strong>Met AI concipiëren</strong>, of wanneer je in <strong>Postvak IN</strong> opstelt vanuit een gekoppelde mailbox.",
       "Open de zoekfilters in Mail op Android om te zoeken op afzender, ontvanger, onderwerp of datum. Je kunt het hele onderwerp inclusief spaties invoeren.",
       "Veeg over een e-mail in de lijst om die als gelezen of ongelezen te markeren, te archiveren of meer acties te bekijken.",
-      "Op Android kun je gesprekken op meerdere pagina’s selecteren en er in één keer een actie op uitvoeren. Als je geen toegang meer hebt tot een postvak, open je de instellingen ervan vanuit Mail. Als de actie maar deels lukt, probeer je het opnieuw voor de gesprekken die geselecteerd blijven.",
+      "Op Android kun je gesprekken op meerdere pagina’s selecteren en er in één keer een actie op uitvoeren. Als je geen toegang meer hebt tot een postvak, open je de instellingen ervan vanuit Mail. Als de actie maar deels lukt, probeer je het opnieuw voor de gesprekken die geselecteerd blijven. Mail controleert de bron voordat een concept opnieuw opent. Tik op Opnieuw proberen als dit mislukt.",
       "Selecteer op Android tekst in een opgemaakte e-mail en tik op een opmaakknop. Tik op een bijlage voor een voorbeeld van een pdf, een afbeelding of de tekst van een Office-document. Op een tablet met een breed scherm opent het bericht naast de lijst.",
       "Open Meer in een e-mailgesprek om een link in een kanaal te delen, een agent iets te vragen of een projectticket te maken. Je kunt ook een geschikte bijlage naar Financiën sturen. Controleer wie kan zien wat je uit je privépostvak kopieert."
     ],
@@ -363,7 +364,10 @@
       "Een eigenaar of beheerder van de organisatie stelt de voettekst in via <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>E-mailhandtekeningen</strong>. Begin met een ontwerp of gebruik <strong>Ontwerp wijzigen</strong>, en kies dan een indeling, logo, accentkleur, scheidingslijn, gekoppelde banner en kleine lettertjes. Selecteer een afbeelding in de handtekeninggegevens om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken. Zet <strong>Gebruiken op elk e-mailadres</strong> aan om die de standaard van het bedrijf te maken. Elk adres kan een eigen keuze maken onder <strong>Bedrijfshandtekening gebruiken</strong>.",
       "Gebruik waar mogelijk afbeeldingen van minder dan 100 KB voor je handtekening. De uploadlimiet is 500 KB per afbeelding.",
       "Vul je eigen handtekeninggegevens in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
-      "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail."
+      "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail.",
+      "Is de bezorging niet bevestigd, controleer dan de verzonden berichten bij je e-mailprovider voordat je nog een bericht schrijft.",
+      "Kun je een concept niet veilig bewerken of is de wijziging niet bevestigd? Controleer het concept in Gmail voordat je een nieuwe e-mail begint.",
+      "Kies Bewerken bij de e-mail die de agent voorstelt. Controleer de ontvangers en de handtekening voordat je de e-mail verstuurt."
     ]
   },
   "translate": {

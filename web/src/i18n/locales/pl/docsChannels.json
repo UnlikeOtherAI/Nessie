@@ -50,7 +50,7 @@
       "W sekcji <strong>Zanim napiszą</strong> zdecyduj, czy pytać o imię i adres e-mail oraz czy odwiedzający muszą zaakceptować twoje warunki.",
       "W sekcji <strong>Kto odpowiada</strong> dodaj osoby, które odpowiadają, wybierz agenta, który odpowiada odwiedzającym, a w sekcji <strong>Odpowiada z tych folderów</strong> — foldery Dokumentów, z których może odpowiadać. Tam ustawia się też instrukcje agenta dla tego czatu. Bez folderu każdy czat trafia do twojego zespołu.",
       "W sekcji <strong>Zadbaj o bezpieczeństwo</strong> dodaj swoją stronę do <strong>Dozwolonych stron</strong> i ustaw, przy ilu automatycznych odpowiedziach dziennie osoby zarządzające czatem dostają powiadomienie. Agent odpowiada dalej.",
-      "W sekcji <strong>Umieść na swojej stronie</strong> naciśnij <strong>Kopiuj kod</strong> i wklej linijkę do swojej strony, tuż przed zamknięciem znacznika body."
+      "W sekcji <strong>Umieść na swojej stronie</strong> naciśnij <strong>Kopiuj kod</strong> i wklej linijkę do swojej strony, tuż przed zamknięciem znacznika body. Na Androidzie udostępnij kod instalacyjny twórcy witryny."
     ],
     "after": [
       "Strona pokazuje <strong>Na żywo od …</strong>, gdy dymek wczyta się na twojej stronie. Wiadomości trafiają do skrzynki Clients.",

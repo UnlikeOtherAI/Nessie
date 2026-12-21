@@ -247,8 +247,8 @@
     "title": "Unde îl găsiți",
     "items": [
       "Pe computer, deschideți <strong>Clients</strong> pentru a vedea <strong>Dashboard</strong>. Pe iPhone, atingeți <strong>Clients</strong> în bara de file sau în <strong>More</strong>, apoi alegeți o pagină din meniu. Dacă nu ai primit confirmarea unui răspuns pe Android, redeschide conversația și verifică livrarea înainte de a-l retrimite.",
-      "Pe Android, Nessie îți reînnoiește automat sesiunea. Dacă apare opțiunea de a încerca din nou, atinge-o pentru a reîncărca pagina. Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile.",
-      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Pe Android, numele calendarului sau al contului selectat apare deasupra butonului pentru afișarea tuturor calendarelor.",
+      "Pe Android, Nessie îți reînnoiește automat sesiunea. Dacă apare opțiunea de a încerca din nou, atinge-o pentru a reîncărca pagina. Dacă nu primești confirmarea că întâlnirea a fost creată, verifică-ți calendarul înainte de a retrimite invitațiile. Poți schimba dimensiunea fontului sau a elementelor de pe ecran în setările Android fără să închizi ciorna.",
+      "Deschideți <strong>Calendars</strong>, chiar deasupra secțiunii <strong>Outbox</strong>. Secțiunea este restrânsă implicit și reține alegerea dvs. pe acest dispozitiv. Pe Android, numele calendarului sau al contului selectat apare deasupra butonului pentru afișarea tuturor calendarelor. Calendarul partajat afișează participanții. Afișează tot restabilește filtrul de persoane.",
       "Meniul Clienți are <strong>Căsuța de intrare</strong> cu <strong>Toate</strong>, <strong>Ale mele</strong> și <strong>Neatribuit</strong>, apoi câte un rând pentru fiecare canal sub <strong>Conturi</strong> și câte unul pentru fiecare etapă sub <strong>Ciclu de viață</strong>. Canalele dvs. personale sunt marcate cu <strong>Doar dvs.</strong>, iar semnul + de lângă <strong>Căsuța de intrare</strong> deschide <strong>Adăugați canal</strong>.",
       "<strong>Sarcini</strong>, în partea de sus a meniului, listează urmăririle pe care trebuie să le facă echipa dvs.",
       "Setările pentru întreaga echipă se află sub <strong>Admin</strong> › <strong>Clienți</strong>: <strong>Canale</strong>, <strong>Răspunsuri salvate</strong> și <strong>Limbi și traducere</strong>."
@@ -287,7 +287,8 @@
     ],
     "after": [
       "Un mesaj care nu cere răspuns, precum un mulțumesc, poate fi marcat cu <strong>Nu este nevoie de răspuns</strong> din meniul său, astfel încât conversația nu mai este numărată ca așteptând.",
-      "Un prim mesaj trimis din <strong>Cutia de ieșire</strong> așteaptă în <strong>Cutia de ieșire</strong> › <strong>Trimis</strong>; când clientul răspunde, conversația apare în <strong>Căsuța de intrare</strong>."
+      "Un prim mesaj trimis din <strong>Cutia de ieșire</strong> așteaptă în <strong>Cutia de ieșire</strong> › <strong>Trimis</strong>; când clientul răspunde, conversația apare în <strong>Căsuța de intrare</strong>.",
+      "Dacă gestionezi conversația și un atașament nu se încarcă, încearcă din nou din meniul mesajului."
     ],
     "figure": {
       "alt": "O conversație de Facebook în căsuța Clienți după Preia, cu Reia răspunsurile automate deasupra mesajelor și caseta de răspuns dedesubt.",
@@ -347,7 +348,7 @@
       "Folosiți <strong>Inserare</strong> în <strong>Clienți</strong> › <strong>E-mail nou</strong>, o ciornă de e-mail din <strong>Cutia de ieșire</strong>, un e-mail deschis cu <strong>Redactează cu AI</strong> sau când compuneți în <strong>Mesaje primite</strong> dintr-o căsuță conectată.",
       "În aplicația de e-mail pe Android, deschide filtrele de căutare pentru a găsi mesaje după expeditor, destinatar, subiect sau dată. Poți introduce tot subiectul, inclusiv spațiile.",
       "Glisează pe un e-mail din listă pentru a-l marca drept citit sau necitit, a-l arhiva sau a vedea mai multe acțiuni.",
-      "Pe Android, selectează conversații de pe mai multe pagini și alege o acțiune pentru toate. Dacă pierzi accesul la o căsuță poștală, deschide setările acesteia din Poștă. Dacă acțiunea reușește doar parțial, repet-o doar pentru conversațiile care au rămas selectate.",
+      "Pe Android, selectează conversații de pe mai multe pagini și alege o acțiune pentru toate. Dacă pierzi accesul la o căsuță poștală, deschide setările acesteia din Poștă. Dacă acțiunea reușește doar parțial, repet-o doar pentru conversațiile care au rămas selectate. Aplicația de e-mail verifică sursa înainte să redeschidă o ciornă. Dacă verificarea eșuează, încearcă din nou.",
       "Pe Android, selectați textul dintr-un e-mail formatat și atingeți un buton de formatare. Atingeți un atașament pentru a previzualiza un PDF, o imagine sau textul unui document Office. Pe o tabletă cu ecran lat, mesajul se deschide lângă listă.",
       "Într-o conversație prin e-mail, deschide Mai multe pentru a distribui un link pe un canal, a întreba un agent sau a crea un tichet de proiect. Poți trimite un atașament compatibil și la Finanțe. Verifică cine poate vedea ce copiezi din căsuța poștală privată."
     ],
@@ -363,7 +364,10 @@
       "Un proprietar sau administrator al organizației configurează subsolul în <strong>Admin</strong> › <strong>Adrese de e-mail</strong> › <strong>Semnături de e-mail</strong>. Porniți de la un design sau folosiți <strong>Schimbă designul</strong>, apoi alegeți un aspect, un logo, culoarea de accent, separatorul, un banner cu link și textul mărunt. Selectați o imagine în detaliile semnăturii ca să folosiți <strong>Adaugă link</strong> sau <strong>Descrieți imaginea</strong>. Activați <strong>Folosiți pe fiecare adresă de e-mail</strong> ca să devină implicită pentru companie. Fiecare adresă își poate face propria alegere sub <strong>Folosește semnătura companiei</strong>.",
       "Folosește imagini de semnătură sub 100 KB, dacă este posibil. Limita de încărcare este de 500 KB pentru fiecare imagine.",
       "Completați-vă detaliile proprii de semnătură în <strong>Setările dvs.</strong> › <strong>Profil</strong>.",
-      "Administratorii organizației pot adăuga semnături pentru toți, iar administratorii echipei pentru propria echipă. Alege semnătura pentru această echipă în profil sau când scrii un e-mail."
+      "Administratorii organizației pot adăuga semnături pentru toți, iar administratorii echipei pentru propria echipă. Alege semnătura pentru această echipă în profil sau când scrii un e-mail.",
+      "Dacă livrarea nu este confirmată, verifică mesajele trimise în serviciul tău de e-mail înainte de a scrie alt mesaj.",
+      "Dacă nu poți edita schița în siguranță sau modificarea nu este confirmată, verifică schița în Gmail înainte de a începe un e-mail nou.",
+      "Alege Editează în e-mailul propus de agent. Verifică destinatarii și semnătura înainte de trimitere."
     ]
   },
   "translate": {
