@@ -1,12 +1,12 @@
 {
   "intro": "When an agent uses a browser — to book, order, post or look something up on a website — you can watch every step from the conversation, keep the browser in a window of its own while you do something else, and take over at any moment. The agent waits while you have control and carries on when you hand it back.",
   "desktop": {
-    "title": "Use Kelpie on your computer",
-    "text": "Leave Nessie open and signed in on your Mac or Windows PC to let the agent use Kelpie there. You can send the request from another device, including your phone. On Mac, you can also open Kelpie from Window → Open Browser. In the desktop app’s account menu, Open browser on this device is beside Dictation. On Mac, both are also in Nessie → Tools."
+    "title": "Use the browser on your computer",
+    "text": "Nessie tries this app’s built-in browser first, then a computer where you’re signed in to Nessie. Even a request from the web can open a window on that computer. The paid cloud browser comes last. You don’t need to pair devices or install a separate browser. Leave Nessie open and signed in on your Mac or Windows PC to let the agent browse there. You can send the request from another device, including your phone. On Mac, you can also open the browser from Window → Open Browser. In the desktop app’s account menu, Open browser on this device is beside Dictation. On Mac, both are also in Nessie → Tools."
   },
   "computer": {
     "steps": [
-      "In the message box, open <strong>Choose a browser</strong> and press <strong>Use</strong> beside your computer. Check the selected browser before sending the request. The choice applies to messages you send in that conversation.",
+      "To choose a particular computer, open <strong>Choose a browser</strong> in the message box and press <strong>Use</strong> beside it. Your choice applies to messages you send in that conversation.",
       "If your computer is missing, offline or signed out, open Nessie or Kelpie on it and sign in with the same UnlikeOtherAI account. Open the picker again to check whether the computer is available. The agent needs a ready text model on that computer to extract information with local AI.",
       "To switch computers, reopen the picker and choose another. <strong>Clear browser choice</strong> removes the selection for future messages. Use <strong>Activity in this conversation</strong> to check a browser job or press <strong>Stop</strong> while it is working."
     ]
@@ -21,11 +21,11 @@
     ]
   },
   "before": {
-    "title": "Before you start",
+    "title": "Before using the cloud browser",
     "steps": [
       "A Nessie instance superuser sets up the shared Browserbase account under <strong>Super users → Cloud browsers</strong>. You do not need an API key. Check your prepaid balance in <strong>Billing</strong>. Browser time is billed per started minute at the price shown in browser settings. Nessie pays the fixed monthly subscription.",
       "If the browser says billing needs attention, choose <strong>Open Billing</strong> or contact your organization administrator.",
-      "Switch on <strong>Browser</strong> on the agent’s <strong>Access</strong> tab. An agent without it never opens a browser.",
+      "Switch on <strong>Browser</strong> on the agent’s <strong>Access</strong> tab to allow paid cloud browsing.",
       "Sign in once to the accounts the agent should use, as described under <signIn>Sign-ins and passwords</signIn>."
     ]
   },

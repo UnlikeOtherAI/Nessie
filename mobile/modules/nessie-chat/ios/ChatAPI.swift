@@ -22,6 +22,7 @@ final class ChatAPI: ObservableObject {
   let owner: String
   @Published private(set) var path: String
   private(set) var highlightMessageID: String?
+  let nativeBrowserClientID: String?
   let userID: String
   let teamID: String
   let organizationID: String
@@ -52,6 +53,7 @@ final class ChatAPI: ObservableObject {
     self.owner = owner
     self.path = path
     self.highlightMessageID = grant["highlightMessageId"].flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
+    nativeBrowserClientID = grant["nativeBrowserClientId"]
     self.userID = user
     self.teamID = team
     let scope = ChatDraftScope(
@@ -124,6 +126,7 @@ final class ChatAPI: ObservableObject {
     var grant = ["owner": owner, "path": path, "generation": generation, "userId": userID,
       "teamId": teamID, "organizationId": organizationID, "token": token,
       "messageLinkEntry": messageLinkEntry?.absoluteString ?? "", "teams": teamDirectoryJSON]
+    grant["nativeBrowserClientId"] = nativeBrowserClientID
     grant["adminOrigin"] = adminOrigin?.absoluteString
     grant["teamGoogleReviewURL"] = teamGoogleReviewURL?.absoluteString
     guard let page = ChatAPI(grant, endpoint.absoluteString, drafts: drafts) else { return nil }

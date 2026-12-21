@@ -68,6 +68,7 @@ export const combineExecutorToolsets = (machines: Machine[]): ExecutorToolset =>
     },
     descriptors,
     handledNames: new Set(descriptors.map((descriptor) => descriptor.toolName)),
+    kelpieComputerIds: machines.flatMap(machine => machine.toolset.kelpieComputerIds ?? []),
     machines: machines.map(({ executorId, label, toolset }) => ({
       executorId, label, toolNames: toolset.handledNames, repositorySetup: Boolean(toolset.repositorySetup),
     })),

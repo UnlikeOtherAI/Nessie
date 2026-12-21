@@ -203,6 +203,7 @@ internal fun ConversationComposer(
                         mentionTargets(members.value.orEmpty(), users, roomAgents, channel, session.route.user, copy("Personal Assistant"))
                     } else candidates
                     val request = conversationAttempt(draft, route, channel, session.route.user, available)
+                    session.route.nativeBrowserClientId?.let { request.put("nativeBrowserClientId", it) }
                     if (top) device?.let { request.put("kelpieDeviceId", it.id) }
                     if (resolveNew != null) {
                         val (channelId, threadId) = resolveNew()

@@ -102,6 +102,11 @@ internal fun ConversationPage(session: PageSession) {
     val agent = if (channel?.text("type") == "dm" && channel.optBoolean("isGroupDm"))
         agents.singleOrNull { it.conversationServes(address.channel) } else dmAgent
     val route = address.copy(thread = address.thread.ifEmpty { channel?.text("defaultThreadId").orEmpty() })
+    DisposableEffect(session.route.owner, route.thread, session.route.nativeBrowserClientId) {
+        val enabled = session.route.nativeBrowserClientId != null
+        if (enabled) session.emit("browser-thread", route.thread)
+        onDispose { if (enabled) session.emit("browser-thread") }
+    }
     val agentHome = address.thread.isEmpty() && dmAgent != null && session.route.highlightMessageId.isEmpty() &&
         session.uri.getQueryParameter("message").isNullOrEmpty() && session.uri.getQueryParameter("messageId").isNullOrEmpty()
     val organisationRevision = conversationOrganisationRevision(session, route.channel, agent != null)

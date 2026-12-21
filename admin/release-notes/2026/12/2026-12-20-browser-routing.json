@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Agents use your signed-in Nessie browser before paid cloud browsing",
+  "changes": [
+    "A browser request from the web can open a window on a Mac or Windows PC where you have Nessie open and signed in. No extra pairing is needed.",
+    "First messages and replies now carry the built-in browser choice. Agents can use a second desktop for separate research while keeping your original tab for the task.",
+    "Fixed two problems that prevented agents from opening the built-in browser, including one that affected requests from Macs."
+  ]
+}

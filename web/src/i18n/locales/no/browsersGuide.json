@@ -2,7 +2,7 @@
   "intro": "Når en agent bruker en nettleser – for å booke, bestille, publisere eller slå opp noe på en nettside – kan du følge hvert steg fra samtalen, holde nettleseren i et eget vindu mens du gjør noe annet, og ta over når som helst. Agenten venter mens du har kontrollen, og fortsetter når du gir den tilbake.",
   "desktop": {
     "title": "Bruk Kelpie på datamaskinen din",
-    "text": "La Nessie være åpen og innlogget på Mac- eller Windows-PC-en din for å la agenten bruke Kelpie der. Du kan sende forespørselen fra en annen enhet, også telefonen. På Mac kan du også åpne Kelpie fra Vindu → Åpne nettleser. I kontomenyen i skrivebordsappen finner du Åpne nettleser ved siden av Diktering. På Mac ligger begge også under Nessie → Verktøy."
+    "text": "Nessie bruker først den innebygde nettleseren i denne appen, deretter en datamaskin der du er logget på Nessie, og til slutt den betalte nettleseren i skyen. Et vindu kan åpnes på datamaskinen selv om du sender forespørselen fra nettet. La Nessie være åpen og innlogget på Mac- eller Windows-PC-en din for å la agenten bruke Kelpie der. Du kan sende forespørselen fra en annen enhet, også telefonen. På Mac kan du også åpne Kelpie fra Vindu → Åpne nettleser. I kontomenyen i skrivebordsappen finner du Åpne nettleser ved siden av Diktering. På Mac ligger begge også under Nessie → Verktøy."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Før du begynner",
+    "title": "Før du bruker nettleseren i skyen",
     "steps": [
       "En superbruker for hele Nessie-instansen setter opp den felles Browserbase-kontoen under <strong>Superbrukere → Nettlesere i skyen</strong>. Du trenger ingen API-nøkkel. Se den forhåndsbetalte saldoen under <strong>Fakturering</strong>. Nettlesertid faktureres per påbegynt minutt til prisen som vises i nettleserinnstillingene. Nessie betaler det faste månedsabonnementet.",
       "Hvis nettleseren sier at faktureringen krever oppfølging, velger du <strong>Åpne fakturering</strong> eller kontakter administratoren i organisasjonen din.",

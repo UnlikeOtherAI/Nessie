@@ -2,7 +2,7 @@
   "intro": "Nuair a úsáideann gníomhaire brabhsálaí — chun áirithint a dhéanamh, ordú a chur, postáil nó rud a chuardach ar láithreán gréasáin — is féidir leat gach céim a fheiceáil ón gcomhrá, an brabhsálaí a choinneáil i bhfuinneog dá chuid féin agus tú ag déanamh rud eile, agus seilbh a ghlacadh ag am ar bith. Fanann an gníomhaire agus tusa i seilbh, agus leanann sé ar aghaidh nuair a thugann tú ar ais é.",
   "desktop": {
     "title": "Úsáid Kelpie ar do ríomhaire",
-    "text": "Fág Nessie oscailte agus sínithe isteach ar do Mac nó ríomhaire Windows chun ligean don ghníomhaire Kelpie a úsáid ansin. Is féidir leat an t-iarratas a sheoladh ó ghléas eile, do ghuthán san áireamh. Ar Mac, is féidir leat Kelpie a oscailt freisin ó Window → Open Browser. I roghchlár cuntais na haipe deisce, tá an rogha chun an brabhsálaí a oscailt in aice leis an deachtú. Ar Mac, tá an dá rogha faoi Nessie → Uirlisí freisin."
+    "text": "Úsáideann Nessie an brabhsálaí san aip seo ar dtús, ansin ríomhaire a bhfuil tú sínithe isteach in Nessie air, agus an brabhsálaí íoctha sa néal ar deireadh. Seans go n-osclófar fuinneog ar an ríomhaire fiú má sheolann tú an t-iarratas ón ngréasán. Fág Nessie oscailte agus sínithe isteach ar do Mac nó ríomhaire Windows chun ligean don ghníomhaire Kelpie a úsáid ansin. Is féidir leat an t-iarratas a sheoladh ó ghléas eile, do ghuthán san áireamh. Ar Mac, is féidir leat Kelpie a oscailt freisin ó Window → Open Browser. I roghchlár cuntais na haipe deisce, tá an rogha chun an brabhsálaí a oscailt in aice leis an deachtú. Ar Mac, tá an dá rogha faoi Nessie → Uirlisí freisin."
   },
   "computer": {
     "steps": [
@@ -21,7 +21,7 @@
     ]
   },
   "before": {
-    "title": "Sula dtosaíonn tú",
+    "title": "Sula n-úsáideann tú an brabhsálaí sa néal",
     "steps": [
       "Socraíonn forúsáideoir don ásc iomlán Nessie an cuntas comhroinnte Browserbase faoi <strong>Forúsáideoirí → Brabhsálaithe néil</strong>. Ní theastaíonn eochair API uait. Féach ar d’iarmhéid réamhíoctha faoi <strong>Billeáil</strong>. Gearrtar táille ar am brabhsálaí in aghaidh gach nóiméid a thosaítear, ag an bpraghas a thaispeántar i socruithe an bhrabhsálaí. Íocann Nessie an síntiús míosúil seasta.",
       "Má deir an brabhsálaí gur gá aird a thabhairt ar an mbilleáil, roghnaigh <strong>Oscail Billeáil</strong> nó déan teagmháil le riarthóir d’eagraíochta.",

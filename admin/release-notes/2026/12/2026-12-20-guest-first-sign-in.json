@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Guests get in after signing in",
+  "changes": [
+    "A guest invited to a project now opens Nessie after signing in, instead of stopping at \"Your access could not be checked right now\"."
+  ]
+}
