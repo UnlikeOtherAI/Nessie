@@ -349,8 +349,9 @@ export const useChannelComposer = ({
         if (!options.ownsSendLock) sendInFlightRef.current = false
       }
     },
-    [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret, sendMessage,
-      getSendExtras, subject, setDraft, requiresConfirmation, recordPendingInvites, setOptimisticMessages, t],
+    [activeChannel, attachments, clearDraft, deliver, deliverDirectCopies, draft, draftKey, interceptSecret,
+      sendMessage, getSendExtras, subject, setDraft, requiresConfirmation, recordPendingInvites,
+      setOptimisticMessages, t],
   )
 
   const mentionGate = useMentionInviteGate({

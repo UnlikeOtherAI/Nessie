@@ -118,7 +118,8 @@ export const useSendMessageToThread = () =>
         clientMessageId: input.clientMessageId,
         content: input.content,
         ...(input.nativeBrowserClientId ? { nativeBrowserClientId: input.nativeBrowserClientId } : {}),
-        ...(input.nativeBrowserInstallationId ? { nativeBrowserInstallationId: input.nativeBrowserInstallationId } : {}),
+        ...(input.nativeBrowserInstallationId
+          ? { nativeBrowserInstallationId: input.nativeBrowserInstallationId } : {}),
         ...(input.kelpieDeviceId ? { kelpieDeviceId: input.kelpieDeviceId } : {}),
         ...(input.directTextRecipientId ? { directTextRecipientId: input.directTextRecipientId } : {}),
         ...(input.creditBudgetIntent ? { creditBudgetIntent: input.creditBudgetIntent } : {}),

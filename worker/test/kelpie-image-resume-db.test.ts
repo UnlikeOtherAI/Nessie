@@ -7,8 +7,8 @@ import test, { type TestContext } from 'node:test'
 import type { ProviderMessage } from '@nessie/runtime'
 import { KELPIE_BROWSERS_TOOL_ID, KELPIE_BROWSER_TOOL_ID, KELPIE_JOB_TOOL_ID } from '@nessie/runtime'
 import { PERSON_MESSAGE_AUTHORSHIP } from '@nessie/schemas'
-import { claimKelpieConnection, completeKelpiePresentation, createKelpieJob, pendingKelpiePresentations, pollKelpieCommands,
-  recordKelpieEvent, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
+import { claimKelpieConnection, completeKelpiePresentation, createKelpieJob, pendingKelpiePresentations,
+  pollKelpieCommands, recordKelpieEvent, trustedKelpieImageReference } from '@nessie/runtime/kelpie'
 import { resolveLiveEntitlementDecision } from '../../packages/runtime/src/uoa-live-entitlements.js'
 import { kelpieFixture } from '../../packages/runtime/test/kelpie-fixture.js'
 import { renderPromptImages, type ToolImageSource } from '../src/run/message-attachments.js'

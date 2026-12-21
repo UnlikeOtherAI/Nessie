@@ -62,7 +62,9 @@ export const requireResearchTab = async (context: BuiltinToolRuntimeContext, own
   if (!ring || !input.researchJobId || !input.tabId || !input.tabVersion) {
     throw new Error('Include the tabs.new researchJobId and both returned tab pins for this read.')
   }
-  const row = await readKelpieJobRecord(context.prisma, { owner, teamId: teamIdFor(context), jobId: input.researchJobId })
+  const row = await readKelpieJobRecord(context.prisma, {
+    owner, teamId: teamIdFor(context), jobId: input.researchJobId,
+  })
   const invalid = new Error('This research tab is unavailable or has changed.')
   if (row.thread_id !== context.run.threadId || row.agent_id !== context.agentId || row.device_id !== deviceId
     || row.requester_user_id !== requesterId(context) || row.operation !== 'control' || row.state !== 'completed') throw invalid
@@ -179,7 +181,8 @@ export const resolveBrowserRoute = async (context: BuiltinToolRuntimeContext, ow
 // Never dispatch a private tool under a cloud grant. The normal tool path checks
 // its own live grant, team and disclosure policy on the following invocation.
 export const preferPersonalBrowser = async (context: BuiltinToolRuntimeContext): Promise<boolean> => {
-  if (!context.run.interactive || !context.run.messageId || context.actorContext.actionContext.agentCredentialId) return false
+  if (!context.run.interactive || !context.run.messageId
+    || context.actorContext.actionContext.agentCredentialId) return false
   if (context.actorContext.actor.actorType !== 'user' && !context.actorContext.actionContext.effectiveUserId) return false
   const allowed = context.resolvedBuiltinToolIds
   const person = requesterId(context)

@@ -28,8 +28,10 @@ test('the Expo grant contains only the admitted Swift string fields', () => {
     assert.equal(nativeChatGrant({ ...grant, resumeSlot: slot }, admin, api, source)?.resumeSlot, undefined)
   }
   const clientId = 'aaaaaaaa-0000-4000-8000-000000000001'
-  assert.equal(nativeChatGrant({ ...grant, nativeBrowserClientId: clientId }, admin, api, source)?.nativeBrowserClientId, clientId)
-  assert.equal(nativeChatGrant({ ...grant, nativeBrowserClientId: 'bad' }, admin, api, source)?.nativeBrowserClientId, undefined)
+  assert.equal(nativeChatGrant({ ...grant, nativeBrowserClientId: clientId }, admin, api, source)
+    ?.nativeBrowserClientId, clientId)
+  assert.equal(nativeChatGrant({ ...grant, nativeBrowserClientId: 'bad' }, admin, api, source)
+    ?.nativeBrowserClientId, undefined)
   const review = 'https://admin.test/team/settings/google?reviewChannel=team'
   const reviewGrant = nativeChatGrant({ ...grant, teamGoogleReviewURL: review }, admin, api, source)
   assert.equal(reviewGrant?.teamGoogleReviewURL, review)
