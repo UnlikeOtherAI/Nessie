@@ -209,7 +209,8 @@
       "Ha Ön az a személy, akinek jóvá kell hagynia, de nem látja azt a beszélgetést, a kártya a Személyi asszisztensének beszélgetésében is megjelenik.",
       "Az Ön saját Gmail-fiókjából érkező e-mailek esetén a <strong>Jóváhagyás, és ne kérdezzen újra</strong> vagy az <strong>E-mail küldése előtt ne kérdezzen</strong> (<strong>mai napra</strong>, <strong>30 napra</strong> vagy <strong>amíg ki nem kapcsolom</strong>) szabályt ment. Ezt a <strong>Csatlakoztatott fiókok</strong> menüpontban visszavonhatja. Soha nem vonatkozik ütemezésre vagy automatizálásra.",
       "Külön jóváhagyási lista nincs. A kártyák mindig abban a beszélgetésben vannak, amelyből származnak.",
-      "A jóváhagyási vagy engedélykérő kártyára a kártyán lévő vezérlőkkel válaszoljon, iPhone-on ugyanúgy, mint a weben. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg."
+      "A jóváhagyási vagy engedélykérő kártyára a kártyán lévő vezérlőkkel válaszoljon, iPhone-on ugyanúgy, mint a weben. Ha egy kártya arra kéri, hogy jelentkezzen be egy szolgáltatónál, azt a kártyáról tegye meg.",
+      "A közzétételi kártyáról a döntés után is megnyithatod az oldalt vagy a teendőlistát."
     ],
     "figureAlt": "Egy Ügynöktervező-kártya, amely értékesítési ügynököt javasol, Elfogadás, Szerkesztés és Elutasítás gombokkal",
     "figureCaption": "A kártya egy helyen tartalmazza a kérdést és a választ."

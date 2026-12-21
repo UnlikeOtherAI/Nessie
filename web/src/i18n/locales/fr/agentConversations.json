@@ -209,7 +209,8 @@
       "Si vous êtes la personne qui doit approuver mais ne pouvez pas voir cette conversation, la carte arrive aussi dans votre conversation avec l’Assistant personnel.",
       "Pour les e-mails envoyés depuis votre propre Gmail, <strong>Approuver sans redemander</strong> ou <strong>Ne plus demander avant d’envoyer un e-mail</strong> (<strong>pour aujourd’hui</strong>, <strong>pendant 30 jours</strong> ou <strong>jusqu’à désactivation</strong>) enregistre une règle. Vous pouvez la retirer dans <strong>Comptes connectés</strong>. Elle ne s’applique jamais à une planification ni à une automatisation.",
       "Il n’existe pas de liste séparée des approbations. Elles se trouvent toujours dans la conversation dont elles sont issues.",
-      "Répondez à une carte d’approbation ou d’autorisation avec les commandes de la carte elle-même, sur iPhone comme sur le web. Si une carte vous demande de vous connecter à un fournisseur, faites-le depuis la carte."
+      "Répondez à une carte d’approbation ou d’autorisation avec les commandes de la carte elle-même, sur iPhone comme sur le web. Si une carte vous demande de vous connecter à un fournisseur, faites-le depuis la carte.",
+      "Vous pouvez ouvrir la page ou la liste de tâches depuis la carte de publication, même après avoir pris votre décision."
     ],
     "figureAlt": "Une carte de l’Agent Designer proposant un agent commercial, avec les boutons Accepter, Modifier et Refuser",
     "figureCaption": "Une carte réunit la question et la réponse au même endroit."
