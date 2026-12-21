@@ -296,17 +296,19 @@ export const KnowledgeProvider = ({
     let current: KnowledgePageRecord | undefined = target
     while (current && !visited.has(current.id)) {
       visited.add(current.id)
-      path.unshift(current.id)
+      path.push(current.id)
       current = current.parentPageId ? pagesById.get(current.parentPageId) : undefined
     }
-    if (path.length > 1) navigation.openPagePath(path)
+    if (path.length > 1) navigation.openPagePath(path.reverse())
   }, [navigation, openPageId, pagesById])
 
   const pagesByParent = useMemo(() => {
     const map = new Map<string | null, KnowledgePageRecord[]>()
     for (const page of pages) {
       const key = page.parentPageId ?? null
-      map.set(key, [...(map.get(key) ?? []), page])
+      const siblings = map.get(key)
+      if (siblings) siblings.push(page)
+      else map.set(key, [page])
     }
     for (const list of map.values()) {
       list.sort((left, right) => left.position - right.position || left.title.localeCompare(right.title))
@@ -335,15 +337,14 @@ export const KnowledgeProvider = ({
     sessionProjectId: me?.context.projectId,
   })
 
+  // Replacing history state on the same route does not leave the space.
+  const { pathname, search } = location
+  const reportedSpace = activeProductView ? undefined : selectedSpaceId
   useEffect(() => {
-    reportPushSurface(
-      activeProductView || !selectedSpaceId
-        ? null
-        : { kind: 'knowledge_space', spaceId: selectedSpaceId },
-      location,
-    )
-    return () => reportPushSurface(null, location)
-  }, [activeProductView, location, selectedSpaceId])
+    const route = { pathname, search }
+    reportPushSurface(reportedSpace ? { kind: 'knowledge_space', spaceId: reportedSpace } : null, route)
+    return () => reportPushSurface(null, route)
+  }, [pathname, reportedSpace, search])
 
   const refetchSpacesQuery = spaceId ? spaceQuery.refetch
     : projectId ? projectDocumentsQuery.refetch : spacesQuery.query.refetch

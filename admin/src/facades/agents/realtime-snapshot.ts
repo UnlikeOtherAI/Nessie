@@ -39,22 +39,27 @@ export const resolveWebSocketUrl = (token: string): string => {
 export const mergeAgentSnapshot = (
   agents: AgentRecord[] | undefined,
   snapshot: WsSnapshot,
-): AgentRecord[] | undefined =>
-  agents?.map((agent) => {
-    const next = snapshot.agents.find((candidate) => candidate.agentId === agent.id)
-    if (!next) {
-      return agent
-    }
+): AgentRecord[] | undefined => {
+  if (!agents?.length || !snapshot.agents.length) return agents
+  const byId = new Map(snapshot.agents.map((row) => [row.agentId, row]))
+  return agents.map((agent) => {
+    const next = byId.get(agent.id)
+    if (!next) return agent
 
+    const lastActivityAt = next.currentToolStartedAt ?? next.since ?? agent.lastActivityAt
+    if (agent.currentRunId === next.currentRunId && agent.currentToolName === next.currentToolName
+      && agent.currentToolStartedAt === next.currentToolStartedAt && agent.lastActivityAt === lastActivityAt
+      && agent.status === next.status) return agent
     return {
       ...agent,
       currentRunId: next.currentRunId,
       currentToolName: next.currentToolName,
       currentToolStartedAt: next.currentToolStartedAt,
-      lastActivityAt: next.currentToolStartedAt ?? next.since ?? agent.lastActivityAt,
+      lastActivityAt,
       status: next.status,
     }
   })
+}
 
 export const snapshotToRecords = (snapshot: WsSnapshot): Record<string, AgentRealtimeRecord> =>
   Object.fromEntries(

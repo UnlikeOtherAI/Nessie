@@ -12,7 +12,7 @@ import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-con
 // subscribers share a socket?", "does a scope change re-send once?" — are
 // answerable with a stub socket, no React and no query client.
 
-import { WsServerMessageSchema } from '@nessie/schemas'
+import { WsServerMessageSchema, type WsSnapshot } from '@nessie/schemas'
 import { streamRetryDelayMs } from '../threads/stream-retry'
 import {
   resolveWebSocketUrl,
@@ -29,7 +29,10 @@ export type ActivityScope = {
 }
 
 export type ActivitySubscriber = {
+  /** Events plus catch-up on the first acknowledgement, a scope change or a gap. */
   onMessage: (message: WsServerMessage) => void
+  /** The agent snapshot can change on any acknowledgement, even without a gap. */
+  onSnapshot?: (snapshot: WsSnapshot) => void
   onState: (state: RealtimeConnectionState) => void
   scope: ActivityScope
 }
@@ -89,6 +92,28 @@ export const unionActivityScopes = (scopes: ActivityScope[]): ActivityScopeFrame
 }
 
 const subscribers = new Set<ActivitySubscriber>()
+
+// All scope fields are scalar. The server and client need not serialize them
+// in the same order. Compare the full identity, including any team qualifier.
+const scopeKey = (scope: object) => JSON.stringify(scope, Object.keys(scope).sort())
+
+/** A different panel joining a live socket is not a reconnect for its peers. */
+const deliverAcknowledgement = (
+  message: Extract<WsServerMessage, { type: 'subscribed' }>,
+  acknowledged: WeakMap<ActivitySubscriber, string>,
+) => {
+  const admitted = new Set(message.scopes.map(scopeKey))
+  for (const subscriber of subscribers) {
+    const requested = unionActivityScopes([subscriber.scope]).map(scopeKey)
+    const complete = requested.length > 0 && requested.every((key) => admitted.has(key))
+    const identity = JSON.stringify(requested)
+    const continued = complete && acknowledged.get(subscriber) === identity
+    if (complete) acknowledged.set(subscriber, identity)
+    else acknowledged.delete(subscriber)
+    subscriber.onSnapshot?.(message.snapshot)
+    if (!continued) subscriber.onMessage(message)
+  }
+}
 
 let socket: WebSocket | null = null
 let activeToken: string | null = null
@@ -183,6 +208,9 @@ function connect(): void {
   publishState('connecting')
 
   const opened = new WebSocket(resolveWebSocketUrl(token))
+  // The same subscriber can survive a reconnect or a token rotation. Its
+  // acknowledgement belongs only to this particular transport.
+  let acknowledged = new WeakMap<ActivitySubscriber, string>()
   socket = opened
   const retire = () => {
     if (socket === opened) { activeToken = null; teardown() }
@@ -210,15 +238,23 @@ function connect(): void {
 
   opened.addEventListener('message', (event) => {
     if (socket !== opened || !isCurrentTeamContent(context)) return
-    const parsed = WsServerMessageSchema.safeParse(
-      JSON.parse((event as MessageEvent).data as string),
-    )
+    let payload: unknown
+    try {
+      payload = JSON.parse((event as MessageEvent).data as string)
+    } catch {
+      acknowledged = new WeakMap()
+      return
+    }
+    const parsed = WsServerMessageSchema.safeParse(payload)
+    if (!parsed.success || parsed.data.type === 'error') acknowledged = new WeakMap()
     if (!parsed.success) return
     if (parsed.data.type === 'subscribed') {
       // Server-acknowledged handshake — safe to reset backoff.
       reconnectAttempts = 0
       handshakeTimer = clearTimer(handshakeTimer)
       publishState('connected')
+      deliverAcknowledgement(parsed.data, acknowledged)
+      return
     }
     for (const subscriber of subscribers) subscriber.onMessage(parsed.data)
   })

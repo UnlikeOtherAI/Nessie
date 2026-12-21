@@ -37,6 +37,22 @@ on the same team, viewport and browser engine.
   cache replacement and team retirement. Permission changes still invalidate
   immediately. A mounted dashboard adds socket scope and resynchronises after
   acknowledgement. Only the shell processes ordinary activity events.
+  In `agent-activity-socket.test.ts`, a second subscriber changes the union.
+  Existing subscribers with identical, fully acknowledged scopes still get
+  the agent snapshot. Their catch-up reads run on first subscription, changed
+  or refused scopes, recovery from an error and every new connection.
+- Fill a project with more dashboards than fit in one window. The list and
+  Overview should request details and compact widget data near the viewport
+  or on keyboard focus. Open a dashboard and deliver a live update. The full
+  view must refresh without fetching the previews behind it. Back should
+  retain the tile and refresh stale previews as they come into view. Include
+  two dashboards with a shared source.
+- The local model fixture checks the Personal Assistant, Agent Designer,
+  cloud-only built-ins and a private choice already in cache when a shared
+  conversation opens. The shared view must never show the private choice.
+- Open a deep document link and check sibling order, the selected path and
+  Back. In DeepTest a final access refusal after normal session renewal
+  ends the read. A transient service failure still gets one retry.
 
 ## Sidebar and unread DMs
 

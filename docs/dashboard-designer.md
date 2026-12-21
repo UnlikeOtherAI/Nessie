@@ -175,6 +175,13 @@ layout, locks, filters, executive insights, source-note visibility, and
 presentation styling are all therefore updated in place on one persistent
 dashboard rather than producing replacement artifacts.
 
+On project Overview and in Dashboards, the title of every tile is available
+immediately. Its detail and compact widget reads start near the viewport or
+on keyboard focus. A covered grid keeps the mounted pictures while its
+queries are disabled. Live updates still invalidate them. Back and scrolling
+bring stale previews up to date as they become visible, including other
+dashboards that use the same source.
+
 The dashboard page subscribes to those committed revisions and renders the
 current layout while viewing. In edit mode the layout saves at the end of each
 drag or resize, sending `If-Match` with the revision it was edited from; a
