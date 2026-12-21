@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Faster model choices for agents",
+  "changes": [
+    "Opening an agent’s model picker checks each connected plan once and loads models from your computers alongside your plans.",
+    "When you have several accounts, Nessie checks them together and keeps them in the same order."
+  ]
+}

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import type { AuthorizedActionContext } from '@nessie/schemas'
-import { fundingDisplayNames, readAgentModelFunding } from '../src/services/agent-funding-presentation.js'
+import {
+  fundingDisplayNames, listAgentSubscriptionOptions, readAgentModelFunding,
+} from '../src/services/agent-funding-presentation.js'
 const localDeps: Parameters<typeof fundingDisplayNames>[3] = { personDisplays: {
   invalidateOrganization() {}, resolve: async () => { throw new Error('Unexpected UOA display read') },
 } }
@@ -27,17 +29,22 @@ test('funding attribution resolves the exact supplier once and maps the current 
 
  test('the model picker sees only a disabled exact foreign assignment, never its private catalogue', async () => {
   const organizationId = randomUUID(), userId = randomUUID(), subscriptionId = randomUUID()
+  const supplierUserId = randomUUID()
+  const named: string[] = []
   const prisma = {
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     organizationMember: { findUnique: async () => ({ deactivatedAt: null }) },
-    user: { findUnique: async () => ({ displayName: 'Supplier' }) },
+    user: { findUnique: async ({ where }: { where: { id: string } }) => {
+      named.push(where.id)
+      return { displayName: 'Supplier' }
+    } },
     team: { findFirst: async () => ({ name: 'FullSend' }) },
     modelSubscription: { findMany: async ({ where }: { where: { userId: string } }) => {
       assert.equal(where.userId, userId, 'only the caller own catalogue is queried')
       return []
     } },
     modelSubscriptionAgentGrant: { findUnique: async () => ({
-      supplierUserId: randomUUID(), subscriptionId, model: 'kimi-for-coding', provider: 'subscription/kimi',
+      supplierUserId, subscriptionId, model: 'kimi-for-coding', provider: 'subscription/kimi',
       version: randomUUID(), accountLabel: 'PRIVATE LABEL',
     }) },
   }
@@ -53,6 +60,12 @@ test('funding attribution resolves the exact supplier once and maps the current 
   assert.equal(result.canRevoke, false)
   assert.deepEqual(result.options, [])
   assert.doesNotMatch(JSON.stringify(result), /PRIVATE LABEL/)
+  assert.deepEqual(named, [supplierUserId])
+  const picker = await listAgentSubscriptionOptions(prisma as never, actor, {
+    agentId: randomUUID(), systemManaged: false, teamId: randomUUID(),
+  }, localDeps)
+  assert.deepEqual(picker, [result.current])
+  assert.deepEqual(named, [supplierUserId, supplierUserId], 'no attribution cache crosses requests')
 })
 
 test("a built-in presents its shared tier beside the reader's obsolete private grant", async () => {
@@ -80,6 +93,10 @@ test("a built-in presents its shared tier beside the reader's obsolete private g
   assert.equal(result.canRevoke, true)
   assert.equal(result.sharedTier, 'high')
   assert.equal(result.currentTier, null)
+  const picker = await listAgentSubscriptionOptions({ ...prisma, agent: undefined } as never, actor, {
+    agentId, systemManaged: true, teamId: null,
+  }, localDeps)
+  assert.deepEqual(picker, [result.current])
 })
 
 test('a refused UOA name lookup still shows the reader their own local Personal Assistant choice', async () => {
