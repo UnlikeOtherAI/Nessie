@@ -17,7 +17,11 @@ export function createNativeAdminFixtures() {
     deletedAt: null, createdAt: date, updatedAt: date, sourceRef: 'fixture', visibilityReason: 'private',
     policyChainTrace: [] }
   const body = 'A blue map of Reykjavík.\n'
-  const access = { operator: false, protectedReads: 0, redraws: 0 }
+  const access = { operator: false, protectedReads: 0, redraws: 0, reviewer: false, caseReads: 0,
+    conversationReads: 0, refuseCase: true, decisions: [] }
+  const review = { id: id(8), teamName: 'Example team', ageBand: null, reason: 'Review example',
+    openedAt: date, status: 'open', decision: null, decidedAt: null, withheld: true,
+    laterJudgements: 0, decisionNote: null, releasedAt: null, events: [] }
   const report = { id: id(6), title: 'Choose an address', tools: ['mail'], expected: 'An address selector',
     discovered: 'The account picker lists addresses', effort: 'Two steps', agentId: agent.id, userId: null,
     teamId: id(7), organizationId: id(4), voiceSessionId: null, runId: null, createdAt: date,
@@ -31,8 +35,31 @@ export function createNativeAdminFixtures() {
       return base.respond({ fulfill(options) {
         const result = options.json ?? JSON.parse(options.body)
         result.data.user.superAdmin = true
+        result.data.user.safeguardingReviewer = access.reviewer
         return route.fulfill({ json: result })
       } }, request)
+    }
+    const reviews = '/api/v1/identity/safeguarding/cases'
+    if (pathname === reviews || pathname.startsWith(reviews + '/')) {
+      access.caseReads++
+      if (!access.reviewer) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (pathname === reviews) return result({ uncheckedRuns: 1,
+        items: searchParams.get('status') === review.status ? [review] : [] })
+      const item = reviews + '/' + review.id
+      if (pathname === item && !access.refuseCase) return result(review)
+      if (pathname === item + '/conversation') {
+        access.conversationReads++
+        return result({ truncated: true, items: [{ id: id(9), speaker: { kind: 'member' },
+          createdAt: date, deleted: true, content: 'Example message.' }] })
+      }
+      if (pathname === item + '/decision' && request.method() === 'POST') {
+        const submission = request.postDataJSON()
+        access.decisions.push(submission)
+        Object.assign(review, { decision: submission.decision, status: 'decided', decisionNote: submission.note,
+          decidedAt: date, withheld: submission.conversation === 'keep_withheld' })
+        return result(review)
+      }
+      return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
     }
     const health = '/api/v1/billing-platform/ops/health'
     const feedback = '/api/v1/billing-platform/ops/tool-feedback'
@@ -73,5 +100,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, access, report, respond }
+  return { agent, body, stats, access, report, review, respond }
 }

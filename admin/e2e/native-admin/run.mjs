@@ -12,7 +12,8 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession'],
+    nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+      'safeguarding', 'safeguardingCase'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
@@ -116,13 +117,43 @@ async function check(browser, platform, formFactor, width) {
     await tap('group')
     await visible('explanation')
     assert.ok(new URL(page.url()).searchParams.get('similarTo') === fixtures.report.id)
+    const caseAddress = 'safeguarding/' + fixtures.review.id
+    await visit('safeguarding')
+    await visible('denied')
+    await visit(caseAddress)
+    await visible('denied')
+    assert.equal(fixtures.access.caseReads, 0)
+    fixtures.access.reviewer = true
+    await visit(caseAddress)
+    await visible('error')
+    assert.equal(fixtures.access.conversationReads, 0)
+    fixtures.access.refuseCase = false
+    await visit('safeguarding')
+    await visible('unchecked')
+    await tap(fixtures.review.id)
+    await visible('message-0')
+    assert.equal(fixtures.access.conversationReads, 1)
+    const submit = async note => {
+      const next = await command('submit')
+      await send({ ...next, value: next.value + ':' + JSON.stringify({ note }) })
+    }
+    await submit(' ')
+    await visible('choose')
+    assert.deepEqual(fixtures.access.decisions, [])
+    await tap('decision', 'closed_no_action')
+    await visible('help')
+    await submit('  Checked the example.  ')
+    await visible('decided')
+    assert.deepEqual(fixtures.access.decisions, [
+      { decision: 'closed_no_action', note: 'Checked the example.', conversation: 'keep_withheld' },
+    ])
     const computers = ADMIN_URL + '/admin/computers/'
     await page.goto(computers + 'sessions?source=codex', { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => window.probe?.screen?.sessionView === 'catalog')
     await page.goto(computers + fixtures.agent.id + '/sessions/print?source=codex', { waitUntil: 'domcontentloaded' })
     await page.waitForFunction(() => window.probe?.screen?.sessionView === 'detail')
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, computer sessions')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, safeguarding, computer sessions')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,

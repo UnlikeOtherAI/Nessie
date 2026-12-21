@@ -29,6 +29,8 @@ export const NATIVE_ADMIN_PAGES = {
   toolFeedback: '/admin/advanced/tool-feedback',
   feedbackReport: '/admin/advanced/tool-feedback/:reportId',
   opsHealth: '/admin/advanced/health',
+  safeguarding: '/admin/advanced/safeguarding',
+  safeguardingCase: '/admin/advanced/safeguarding/:caseId',
   superUsers: '/admin/advanced/super-users',
 } as const
 
@@ -112,9 +114,9 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
     }
     return params.has('group') && params.has('item') ? undefined : page
   }
-  if (page === 'storeReview') {
+  if (page === 'storeReview' || page === 'safeguarding') {
     const status = params.get('status')
-    return params.size === 1 && (status === 'waiting' || status === 'decided') ? page : undefined
+    return params.size === 1 && (status === (page === 'safeguarding' ? 'open' : 'waiting') || status === 'decided') ? page : undefined
   }
   if (page === 'billingCycles' || page === 'billingInvoices') {
     const mode = params.get('billing_mode')

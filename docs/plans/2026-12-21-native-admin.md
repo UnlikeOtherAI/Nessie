@@ -21,6 +21,10 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 * Computer sessions use the installed Dev catalogue and viewer. Verify source filters, local T3, session
   admission and permissions, and returning to Admin. Cloud T3 detail links still use the hosted viewer.
 
+* Safeguarding requires both platform flags. Test with synthetic cases only. Confirm that a non-reviewer
+  makes no case requests, a refused detail never loads messages and a decision defaults to keeping the
+  conversation withheld. Verify removed messages, release, history and a second reviewer's conflict.
+
 ## Action checklist
 
 | Area | Actions and states to verify |
@@ -112,8 +116,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | Native |
 | `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | Native |
 | `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | Native |
-| `/admin/advanced/safeguarding` | `SafeguardingPage` | Hosted |
-| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | Hosted |
+| `/admin/advanced/safeguarding` | `SafeguardingPage` | Native |
+| `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | Native |
 | `/admin/advanced/agent-templates` | `AgentTemplatesPage` | Hosted |
 | `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | Hosted |
 | `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | Hosted |

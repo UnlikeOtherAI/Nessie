@@ -26,6 +26,7 @@ const StoreReview = lazy(() => import('../../components/features/native-admin/St
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
 const ToolFeedback = lazy(() => import('../../components/features/native-admin/ToolFeedback'))
+const Safeguarding = lazy(() => import('../../components/features/native-admin/Safeguarding'))
 const OpsHealth = lazy(() => import('../../components/features/native-admin/OpsHealth'))
 const Overview = lazy(() => import('../../components/features/native-admin/Overview'))
 
@@ -44,16 +45,17 @@ function SuperUsers({ publish }: AdminPublisher) {
 }
 
 function ComputerSessions({ publish }: AdminPublisher) {
-  const { t } = useTranslation('executors')
-  return <AdminContent publish={publish} title={t('sessions.title')} sessionView="catalog" items={[]} />
+  const { t: computers } = useTranslation('executors')
+  return <AdminContent publish={publish} title={computers('sessions.title')} sessionView="catalog" items={[]} />
 }
 
 function ComputerSession({ publish }: AdminPublisher) {
-  const { t } = useTranslation('executors')
-  return <AdminContent publish={publish} title={t('session.title')} sessionView="detail" items={[]} />
+  const { t: computers } = useTranslation('executors')
+  return <AdminContent publish={publish} title={computers('session.title')} sessionView="detail" items={[]} />
 }
 
 const pages = {
+  safeguarding: Safeguarding, safeguardingCase: Safeguarding,
   computerSessions: ComputerSessions, computerSession: ComputerSession,
   agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
   siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,

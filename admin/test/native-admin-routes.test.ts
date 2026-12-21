@@ -254,3 +254,13 @@ test('computer session links preserve the provider and use only supported native
     assert.equal(nativeAdminPage(path), undefined, path)
   }
 })
+
+test('the Safeguarding queue and an individual case accept distinct addresses', () => {
+  const base = '/admin/advanced/safeguarding'
+  const item = base + '/10101010-1111-4000-8000-010101010101'
+  assert.equal(nativeAdminPage(base + '?status=open'), 'safeguarding')
+  assert.equal(nativeAdminPage(base + '?status=decided'), 'safeguarding')
+  assert.equal(nativeAdminPage(item), 'safeguardingCase')
+  for (const path of [item + '?status=open', base + '?status=waiting', base + '?status=open&status=decided',
+    base + '/other', base + '?caseId=123', base + '?team=another']) assert.equal(nativeAdminPage(path), undefined)
+})
