@@ -51,9 +51,9 @@ export const FindingsTable = ({ empty, findings, onOpen }: FindingsTableProps) =
       {presentTracks.length > 0 ? (
         <div className="flex flex-wrap items-center gap-2" data-testid="deep-test-findings-track-filter">
           <Button
+            compact
             onClick={() => setTrackFilter('all')}
-            size="sm"
-            variant={trackFilter === 'all' ? 'primary' : 'default'}
+            variant={trackFilter === 'all' ? 'primary' : undefined}
           >
             {t('reports.allTracks')} ({findings.length})
           </Button>
@@ -62,9 +62,9 @@ export const FindingsTable = ({ empty, findings, onOpen }: FindingsTableProps) =
             return (
               <Button
                 key={track}
+                compact
                 onClick={() => setTrackFilter(track)}
-                size="sm"
-                variant={trackFilter === track ? 'primary' : 'default'}
+                variant={trackFilter === track ? 'primary' : undefined}
               >
                 {words.track(track).label} ({count})
               </Button>

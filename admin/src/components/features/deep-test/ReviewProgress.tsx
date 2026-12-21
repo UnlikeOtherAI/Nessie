@@ -98,22 +98,22 @@ export const ReviewProgress = ({ busy = false, onControl, review }: ReviewProgre
                     {onControl && review.jobId ? (
                       <div className="flex flex-wrap gap-1.5">
                         {canPause ? (
-                          <Button disabled={busy} onClick={() => onControl({ action: 'pause', track: part.kind })} size="sm">
+                          <Button compact disabled={busy} onClick={() => onControl({ action: 'pause', track: part.kind })}>
                             {t('tracks.control.pause')}
                           </Button>
                         ) : null}
                         {canResume ? (
-                          <Button disabled={busy} onClick={() => onControl({ action: 'resume', track: part.kind })} size="sm">
+                          <Button compact disabled={busy} onClick={() => onControl({ action: 'resume', track: part.kind })}>
                             {t('tracks.control.resume')}
                           </Button>
                         ) : null}
                         {canRetry ? (
-                          <Button disabled={busy} onClick={() => onControl({ action: 'retry-blocked', track: part.kind })} size="sm">
+                          <Button compact disabled={busy} onClick={() => onControl({ action: 'retry-blocked', track: part.kind })}>
                             {t('tracks.control.retry')}
                           </Button>
                         ) : null}
                         {canCancel ? (
-                          <Button disabled={busy} onClick={() => onControl({ action: 'cancel', track: part.kind })} size="sm">
+                          <Button compact disabled={busy} onClick={() => onControl({ action: 'cancel', track: part.kind })}>
                             {t('tracks.control.cancel')}
                           </Button>
                         ) : null}

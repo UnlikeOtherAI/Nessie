@@ -200,12 +200,12 @@ export const ReportsTab = ({
               report.status === 'ready' && !example ? (
                 <div className="flex justify-end gap-2">
                   {onLoadReportContent ? (
-                    <Button onClick={() => void openPreview(report)} size="sm">
+                    <Button compact onClick={() => void openPreview(report)}>
                       {t('reports.view')}
                     </Button>
                   ) : null}
                   {onDownloadReport ? (
-                    <Button onClick={() => void handleDownload(report.id)} size="sm">
+                    <Button compact onClick={() => void handleDownload(report.id)}>
                       {t('reports.download')}
                     </Button>
                   ) : null}
@@ -230,11 +230,11 @@ export const ReportsTab = ({
           <div className="grid gap-3" data-testid="deep-test-report-preview-dialog">
             <div className="flex justify-end gap-2">
               {onDownloadReport ? (
-                <Button onClick={() => void handleDownload(preview.reportId)} size="sm">
+                <Button compact onClick={() => void handleDownload(preview.reportId)}>
                   {t('reports.download')}
                 </Button>
               ) : null}
-              <Button onClick={() => setPreview(null)} size="sm">
+              <Button compact onClick={() => setPreview(null)}>
                 {t('reports.close')}
               </Button>
             </div>

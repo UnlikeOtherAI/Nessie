@@ -183,7 +183,7 @@ export const SecurityReviewPage = ({
                     {t('live.announcementsTitle', { count: announcements.length })}
                   </span>
                   {onClearAnnouncements ? (
-                    <Button onClick={onClearAnnouncements} size="sm">{t('live.clear')}</Button>
+                    <Button compact onClick={onClearAnnouncements}>{t('live.clear')}</Button>
                   ) : null}
                 </div>
                 <div className="grid gap-1.5">
