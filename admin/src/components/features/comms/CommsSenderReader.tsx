@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { CommsSenderMessage } from '@nessie/schemas'
 import { QueryState } from '../../shared/QueryState'
-import { useCommsSender } from '../../../facades/comms/senders'
+import { useCommsSender, useSenderActivityReader } from '../../../facades/comms/senders'
 import { useCommsEndpoints, useRetryCommsFiles } from '../../../facades/comms/hooks'
 import { useThreadMessages } from '../../../facades/threads/hooks'
 import type { ThreadMessageRecord } from '../../../lib/api-client'
@@ -24,15 +24,20 @@ type SenderActivityPage = {
   loadEarlier: () => Promise<unknown>
 }
 
-const CommsSenderActivity = ({ threadId, report }: {
+const CommsSenderActivity = ({ threadId, report, readNewest }: {
+  readNewest: ReturnType<typeof useSenderActivityReader>
   threadId: string; report: (threadId: string, page: SenderActivityPage | null) => void
 }) => {
-  const { data, hasNextPage, isFetchingNextPage, isError, fetchNextPage }
-    = useThreadMessages(threadId, { refetchInterval: 10_000 })
-  const snapshot = useMemo(() => ({ messages: data, hasEarlier: Boolean(hasNextPage),
+  const { data, hasNextPage, isFetchingNextPage, isError, isRefetchError, fetchNextPage }
+    = useThreadMessages(threadId, { readNewest })
+  // A missing first page can mean that room access was withdrawn. Hide
+  // its old projection until a successful refresh. A failed older cursor
+  // still leaves the current page in place for retry.
+  const snapshot = useMemo(() => ({
+    messages: isRefetchError ? [] : data, hasEarlier: !isRefetchError && Boolean(hasNextPage),
     loading: isFetchingNextPage, error: isError,
     loadEarlier: () => fetchNextPage({ throwOnError: true }),
-  }), [data, hasNextPage, isFetchingNextPage, isError, fetchNextPage])
+  }), [data, hasNextPage, isFetchingNextPage, isError, isRefetchError, fetchNextPage])
   useEffect(() => { report(threadId, snapshot) }, [report, snapshot, threadId])
   useEffect(() => () => report(threadId, null), [report, threadId])
   return null
@@ -45,6 +50,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
   const query = useCommsSender(anchorId, identityId, endpointId)
   const endpoints = useCommsEndpoints()
   const detail = query.data?.pages[0]
+  const readNewest = useSenderActivityReader(anchorId, identityId, endpointId, detail?.activities)
   const draft = useCommsSenderDraft(identityId, endpointId)
   const selected = draft.draft.selection.map((item) => item.id)
   const [activityPages, setActivityPages] = useState<Record<string, SenderActivityPage>>({})
@@ -100,7 +106,7 @@ export const CommsSenderReader = ({ anchorId, identityId, endpointId }: {
     <QueryState loadingVariant="feed" errorLabel={t('reader.error')} loadingLabel={t('reader.loading')} query={query}>
       {() => detail ? <>
         {detail.activities.map((activity) => <CommsSenderActivity key={activity.threadId}
-          threadId={activity.threadId} report={reportActivity} />)}
+          threadId={activity.threadId} readNewest={readNewest} report={reportActivity} />)}
         <div className="comms-reader-header flex h-14 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-[var(--page-gutter)]">
           <CustomerIdentityTile name={detail.sources[0]?.customerLabel ?? name}
             pictureUrl={detail.sources[0]?.pictureUrl} seed={detail.sources[0]?.customerSeed ?? identityId} size={32} />

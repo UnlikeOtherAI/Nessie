@@ -53,6 +53,7 @@ export const threadMessagesInfiniteQueryOptions = (
   apiClient: ApiClient,
   threadId: string,
   rootMessageId?: string,
+  readNewest?: (id: string) => Promise<ThreadMessagePage>,
 ) => infiniteQueryOptions<
   ThreadMessagePage,
   Error,
@@ -65,8 +66,9 @@ export const threadMessagesInfiniteQueryOptions = (
   getNextPageParam: (lastPage) =>
     lastPage.meta?.hasMore ? lastPage.meta.nextCursor ?? undefined : undefined,
   initialPageParam: undefined as string | undefined,
-  queryFn: ({ pageParam }) =>
-    fetchThreadMessages(apiClient, threadId, pageParam, rootMessageId),
+  queryFn: ({ pageParam }) => !rootMessageId && pageParam === undefined && readNewest
+    ? readNewest(threadId)
+    : fetchThreadMessages(apiClient, threadId, pageParam, rootMessageId),
   queryKey: rootMessageId
     ? threadKeys.repliesOf(threadId, rootMessageId)
     : threadKeys.messages(threadId),

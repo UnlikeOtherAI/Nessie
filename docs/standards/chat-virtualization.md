@@ -8,6 +8,14 @@ owns plain-flow anchors, asynchronous growth and follow for short histories. The
 own cursor loading, failures, retry and the short-page continuation rule; they
 yield size compensation to the virtual transcript. A viewport resize retains the
 prior bottom pin, including soft-keyboard changes that leave scrollTop unchanged.
+When loading earlier messages in plain flow, the reader keeps the original
+message at the same offset even if a new row is partly visible above it.
+Controls such as Show more can appear after the first layout. The reader's
+own scroll starts a new anchor, but the scroll event caused by an adjustment
+keeps the previous key.
+In a windowed history the virtualizer measures the messages. Removing the
+Earlier messages control also changes where the list starts, so the transcript
+accounts for that separate change while keeping the same reading position.
 
 The existing scroll element remains the owner. The transcript finds that owner,
 accounts for content before it, and renders only the visible range plus six rows

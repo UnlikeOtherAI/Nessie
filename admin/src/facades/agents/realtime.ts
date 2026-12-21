@@ -9,7 +9,7 @@ import { appConnectionRequestKeys } from '../app-connection-requests/keys'
 import { invalidateAgentTodo, invalidateAgentTodosForRun } from '../agent-todos/realtime'
 import { invalidateApprovalRealtime } from '../approvals/realtime'
 import { knowledgeKeys } from '../knowledge/keys'
-import { channelKeys } from '../channels/keys'
+import { refreshMessageReads } from '../channels/message-refresh'
 import { refreshLiveQueries } from '../realtime/coalesced-refresh'
 import { dashboardKeys } from '../dashboards/keys'
 import { personalAssistantKeys } from '../personal-assistant/keys'
@@ -267,12 +267,7 @@ export const useAgentRealtime = (input: {
 
     if (message.event === 'message.new') {
       if (message.data.agentId) invalidateAgentCaches(message.data.agentId)
-      refreshLiveQueries(queryClient, { queryKey: channelKeys.all })
-      if (message.data.threadId === threadIdRef.current) {
-        refreshLiveQueries(queryClient, {
-          queryKey: threadKeys.messages(message.data.threadId),
-        })
-      }
+      refreshMessageReads(queryClient, message.data, message.data.threadId === threadIdRef.current)
       return
     }
 
@@ -362,7 +357,7 @@ export const useAgentRealtime = (input: {
       // This listener owns cache coherence independently of notification
       // preference. A muted user still needs their sidebar/app badge to move.
       if (message.event === 'message.reply') {
-        refreshLiveQueries(queryClient, { queryKey: channelKeys.all })
+        refreshMessageReads(queryClient, message.data, true)
       } else {
         queryClient.setQueryData<ThreadMessagePages>(
           threadKeys.messages(message.data.threadId),
@@ -374,10 +369,8 @@ export const useAgentRealtime = (input: {
             ? { ...detail, message: patchRootMessageReplyMeta(detail.message, message.data) }
             : detail),
         )
+        refreshLiveQueries(queryClient, { queryKey: threadKeys.messages(message.data.threadId) })
       }
-      refreshLiveQueries(queryClient, {
-        queryKey: threadKeys.messages(message.data.threadId),
-      })
       refreshLiveQueries(queryClient, {
         queryKey: threadKeys.repliesOf(message.data.threadId, message.data.rootMessageId),
       })

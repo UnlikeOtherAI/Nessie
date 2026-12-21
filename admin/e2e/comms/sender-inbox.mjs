@@ -17,13 +17,13 @@ const capture = async (fixture, path) => {
   })
   return result
 }
-const senderFixture = async () => {
+const senderFixture = async (count = 12) => {
   const fixture = createCommsFixtures()
   const { ids } = fixture
   const original = await capture(fixture, `/api/v1/comms/conversations/${ids.conversation}`)
   const me = await capture(fixture, '/api/auth/me')
   const source = original.conversation
-  const messages = Array.from({ length: 12 }, (_, index) => ({
+  const messages = Array.from({ length: count }, (_, index) => ({
     ...original.messages.at(-1), id: `bbbbbbbb-bbbb-4bbb-8bbb-${String(index + 1).padStart(12, '0')}`,
     conversationId: ids.conversation, occurredAt: new Date(Date.UTC(2026, 9, 10, 10, index)).toISOString(),
     body: `Email ${index + 1}: Please look into our launch questions.\n` + 'Here are the details of this request.\n'.repeat(6),
@@ -32,6 +32,7 @@ const senderFixture = async () => {
   const threadIds = [threadId, ...Array.from({ length: 14 }, (_, index) =>
     `eeeeeeee-eeee-4eee-8eee-${String(index + 1).padStart(12, '0')}`)]
   const readThreads = new Set()
+  const batches = []
   const threadStreams = []
   let agentReply = false
   let activity = false
@@ -77,18 +78,26 @@ const senderFixture = async () => {
           conversationId: message.conversationId, subject: `Launch question ${index + 1}`,
           occurredAt: message.occurredAt, replyTarget: index === 0 })) })
     }
-    const activityId = threadIds.find((id) => url.pathname === `/api/v1/messaging/threads/${id}/messages`)
-    if (activityId) {
-      readThreads.add(activityId)
-      if (activityId !== threadId) return json(route, [])
-      const rows = (await capture(fixture, url.pathname)).map((row) => ({ ...row, createdAt: '2026-10-10T13:00:00.000Z' }))
-      if (agentReply) rows.push({ ...rows.at(-1), id: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd9', metadata: {},
-        content: 'Prepared answer after investigation.', role: 'assistant', createdAt: '2026-10-10T13:01:00.000Z' })
-      return json(route, rows)
+    if (url.pathname === `/api/v1/comms/conversations/${ids.conversation}/sender/activity`) {
+      assert.equal(url.searchParams.get('identityId'), ids.identity)
+      const group = url.searchParams.get('threadIds').split(',')
+      assert(group.every(id => threadIds.includes(id)))
+      batches.push(group)
+      const pages = []
+      for (const id of group) {
+        readThreads.add(id)
+        const history = id === threadId ? await capture(fixture, `/api/v1/messaging/threads/${id}/messages`) : []
+        const rows = history.map(row => ({ ...row, createdAt: '2026-10-10T13:00:00.000Z' }))
+        if (agentReply && id === threadId) rows.push({ ...rows.at(-1), id: 'dddddddd-dddd-4ddd-8ddd-ddddddddddd9',
+          metadata: {}, content: 'Prepared answer after investigation.', role: 'assistant',
+          createdAt: '2026-10-10T13:01:00.000Z' })
+        pages.push({ threadId: id, page: { data: rows, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
+      }
+      return json(route, { pages })
     }
     return fixture.respond(route, request)
   }
-  return { ...fixture, respond, messages, requests, readThreads, threadStreams,
+  return { ...fixture, respond, messages, requests, readThreads, threadStreams, batches,
     addAgentReply: () => { agentReply = true }, loseNextReplyResponse: () => { loseResponse = true },
     rejectNextRecovery: () => { rejectRetry = true },
     addMessage: () => { arrival++; liveMessages = [...liveMessages, {
@@ -171,6 +180,7 @@ try {
     assert.deepEqual(fixture.requests[0].selection, { kind: 'all' })
     fixture.addAgentReply()
     await page.getByText('Prepared answer after investigation.', { exact: true }).waitFor()
+    assert.equal(fixture.batches[0]?.length, 15, 'the sender opens the original activity in one request')
     assert.equal(fixture.readThreads.size, 15, 'all original activity histories load without starving ordinary requests')
     assert.deepEqual(fixture.threadStreams, [], 'fifteen email threads do not open fifteen persistent connections')
     await page.getByRole('button', { name: 'Earlier messages', exact: true }).scrollIntoViewIfNeeded()
@@ -202,6 +212,25 @@ try {
     assert.equal(overflow, false, 'the phone reader fits without horizontal scrolling')
     await context.close()
     console.log(`PASS sender inbox ${width}px: grouping, chronological chat, bottom, all/selected requests, reload, original approval card`)
+    // The last two older emails remove the paging button and can reveal
+    // overflow controls. Cover the 40-row boundary and an already windowed list.
+    for (const count of [42, 67]) {
+      const mail = await senderFixture(count)
+      const history = await createCommsPage(browser, mail, width, 900)
+      activePage = history.page
+      await activePage.goto(`${adminUrl}/comms/inbox`, { waitUntil: 'domcontentloaded' })
+      await activePage.locator('.comms-queue-row').first().click()
+      const earlier = activePage.getByRole('button', { name: 'Earlier messages', exact: true })
+      await earlier.scrollIntoViewIfNeeded()
+      const email = (index) => activePage.locator(`[data-email-message="${mail.messages[index].id}"]`)
+      const position = () => email(2).evaluate((element) => element.getBoundingClientRect().top)
+      const previous = await position()
+      await earlier.click()
+      await email(0).waitFor()
+      await activePage.waitForTimeout(150)
+      assert(Math.abs(await position() - previous) < 2, `message stays in place after loading ${count} rows`)
+      await history.context.close()
+    }
   }
 } catch (error) {
   if (activePage && !activePage.isClosed()) {

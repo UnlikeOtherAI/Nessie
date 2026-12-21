@@ -1,3 +1,5 @@
+import { refreshMessageReads } from '../src/facades/channels/message-refresh.js'
+import { channelKeys } from '../src/facades/channels/keys.js'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
@@ -136,4 +138,46 @@ test('a cancelled or retired read never reopens a query', async () => {
       if (action === 'remove') assert.equal(list.client.getQueryState(filters.queryKey)?.isInvalidated, false)
     } finally { list.close() }
   }
+})
+
+test('the socket and notification stream share the same in-flight message, but the next one still wins', async () => {
+  const list = await observedUnreadList()
+  const refresh = (id: string) => refreshLiveQueries(list.client, { queryKey: threadKeys.unreadMessages }, id)
+  try {
+    refresh('one')
+    refresh('one')
+    list.release()
+    await tick()
+    assert.equal(list.requests(), 1)
+    refresh('two')
+    refresh('three')
+    refresh('two')
+    assert.equal(list.requests(), 2)
+    list.release()
+    await tick()
+    assert.equal(list.requests(), 3)
+    list.release()
+    await tick()
+    refresh('three')
+    assert.equal(list.requests(), 4, 'a later replay can repair a stale or failed cache')
+    list.release()
+  } finally { list.close() }
+})
+
+test('message reads refresh only the matching room, shared totals and open feed', () => {
+  const client = new QueryClient()
+  const shared = [channelKeys.all, channelKeys.inboxUnread, channelKeys.inboxThreads(), channelKeys.navigation]
+  const room = (id: string) => [channelKeys.files(id), channelKeys.detail(id), channelKeys.messageSearch(id, 'query')]
+  const untouched = [channelKeys.locked, channelKeys.webhooks('one'), threadKeys.messages('other'), ...room('other')]
+  const changed = [...shared, ...room('one'), threadKeys.messages('thread')]
+  try {
+    for (const key of [...untouched, ...changed]) client.setQueryData(key, 1)
+    refreshMessageReads(client, { channelId: 'one', threadId: 'thread', messageId: 'message', role: 'user' }, true)
+    for (const key of changed) assert.equal(client.getQueryState(key)?.isInvalidated, true, String(key))
+    for (const key of untouched) assert.equal(client.getQueryState(key)?.isInvalidated, false, String(key))
+    refreshMessageReads(client, { role: 'system', threadId: 'other' }, false)
+    assert.equal(client.getQueryState(channelKeys.locked)?.isInvalidated, true, 'access notices refresh private rooms')
+    assert.equal(client.getQueryState(threadKeys.messages('other'))?.isInvalidated, false, 'unopened feed')
+    for (const key of room('other')) assert.equal(client.getQueryState(key)?.isInvalidated, true, String(key))
+  } finally { client.clear() }
 })

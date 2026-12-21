@@ -35,8 +35,17 @@ submitted instruction stays frozen after a lost response; **Retry instruction**
 recovers its receipt using the same payload and request key before allowing edits. The
 reader pages all original source activity threads and refreshes their durable
 messages every ten seconds while foregrounded, without opening a persistent
-connection per email thread. It shares the
-existing attachment viewer and source-specific retry permissions.
+connection per email thread. The first pages travel together in groups of
+up to 20. Each history keeps its own query and older cursor. The browser
+journey requires all 15 fixture histories in one initial request and a new
+reply on refresh. It checks the message position after paging from 40 to
+42 emails and from 65 to 67 as well as in short histories. The reader shares
+the existing attachment viewer and source-specific retry permissions.
+
+`comms-sender-activity-postgres.test.ts` compares the grouped pages with
+ordinary message reads, including a withheld message, current access, the
+reader's own send keys and an older cursor. It checks a removed room, a lost
+team membership, an unrelated thread and invalid or oversized requests.
 
 The agent reads those references with `clients_read(messageId)`. Explicit email
 reads emit a version 3 reply receipt, allowing a reviewed reply to an older email.

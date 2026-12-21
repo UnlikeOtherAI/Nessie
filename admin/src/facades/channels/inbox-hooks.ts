@@ -8,17 +8,9 @@ import {
 import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { useMutation } from '../../providers/useContentMutation'
-import { useEventStream } from '../realtime/event-stream'
-import { refreshLiveQueries } from '../realtime/coalesced-refresh'
 import { useApiQuery } from '../shared/api-hooks'
 import { threadKeys } from '../threads/keys'
 import { channelKeys } from './keys'
-
-const INBOX_SSE_EVENTS = new Set([
-  'message.created', 'message.updated', 'message.deleted', 'message.reply.created',
-  'thread.created', 'thread.updated', 'thread.read', 'channel.read', 'channel.created',
-  'channel.updated', 'channel.member.added', 'channel.member.removed', 'unread.updated',
-])
 
 export type ChannelsInboxThreadItem = {
   channelId: string
@@ -43,18 +35,6 @@ export type ChannelsInboxThreadsPage = {
 }
 
 export const useChannelsInboxUnread = ({ enabled = true }: { enabled?: boolean } = {}) => {
-  const queryClient = useQueryClient()
-  useEventStream({
-    enabled,
-    onFrame: (frame) => {
-      if (!frame.event || !INBOX_SSE_EVENTS.has(frame.event)) return
-      if (frame.event === 'thread.read' || frame.event === 'channel.read' || frame.event === 'unread.updated') {
-        refreshLiveQueries(queryClient, { queryKey: channelKeys.inboxUnread })
-        return
-      }
-      void queryClient.invalidateQueries({ queryKey: channelKeys.inboxUnread })
-    },
-  })
   return useApiQuery<ChannelsInboxUnreadResponse>({
     enabled,
     path: '/api/v1/messaging/channels/inbox/unread',

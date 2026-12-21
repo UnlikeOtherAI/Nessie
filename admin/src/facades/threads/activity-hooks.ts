@@ -7,6 +7,7 @@ import { usePagedList } from '../pagination/usePagedList'
 import { createCoalescedRefresh, refreshLiveQueries } from '../realtime/coalesced-refresh'
 import { useEventStream } from '../realtime/event-stream'
 import { threadKeys } from './keys'
+import { channelKeys } from '../channels/keys'
 import { invalidateThreadReadProjections } from './read-invalidation'
 
 export type ThreadActivity = {
@@ -118,6 +119,12 @@ export const useThreadActivity = ({
   }
 }
 
+const INBOX_SSE_EVENTS = new Set([
+  'message.created', 'message.updated', 'message.deleted', 'message.reply.created',
+  'thread.created', 'thread.updated', 'channel.read', 'channel.created',
+  'channel.updated', 'channel.member.added', 'channel.member.removed', 'unread.updated',
+])
+
 const ACTIVITY_EVENTS = new Set(['alert.created', 'message.deleted', 'message.reply', 'message.reply.meta'])
 const UNREAD_MESSAGE_EVENTS = new Set(['message.deleted', 'message.new', 'message.reply'])
 
@@ -134,7 +141,12 @@ export const useThreadActivityEvents = (): void => {
       if (!frame.event) return
       if (frame.event === 'thread.read') {
         const read = parseThreadReadEvent(frame.data)
-        if (!read) return
+        // One shell subscription serves the menu and the open inbox. A valid
+        // read already refreshes the inbox through invalidateThreadReadProjections.
+        if (!read) {
+          refreshLiveQueries(queryClient, { queryKey: channelKeys.inboxUnread })
+          return
+        }
         invalidateThreadReadProjections(queryClient, read.threadId, read.rootMessageId)
         refreshLiveQueries(queryClient, {
           predicate: (query) => query.queryKey.length > 3,
@@ -154,6 +166,11 @@ export const useThreadActivityEvents = (): void => {
         }
         if (needsRefresh) refreshLiveQueries(queryClient, { queryKey: threadKeys.activityRoot })
         return
+      }
+      if (INBOX_SSE_EVENTS.has(frame.event)) {
+        const filters = { queryKey: channelKeys.inboxUnread }
+        if (frame.event === 'channel.read' || frame.event === 'unread.updated') refreshLiveQueries(queryClient, filters)
+        else void queryClient.invalidateQueries(filters)
       }
       if (ACTIVITY_EVENTS.has(frame.event)) refreshActivity()
       if (UNREAD_MESSAGE_EVENTS.has(frame.event)) {
