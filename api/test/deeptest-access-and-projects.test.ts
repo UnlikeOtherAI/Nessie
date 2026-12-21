@@ -660,6 +660,15 @@ test('multi-track jobs (security, decepticon, architecture), DB reports API, and
 
   const mockPrisma: any = {
     $transaction: async (fn: any) => fn(mockPrisma),
+    organization: {
+      findUnique: async () => ({ id: ORG_ID, name: 'Northwind Ltd', externalOrgId: 'uoa-org-1' }),
+    },
+    team: {
+      findUnique: async () => ({ id: TEAM_ID, externalTeamId: 'uoa-team-1' }),
+    },
+    user: {
+      findUnique: async () => ({ id: ALICE_ID, displayName: 'Alice', email: 'alice@test', uoaSub: 'uoa-alice' }),
+    },
     project: { findFirst: async () => projectRecord },
     securityProjectReview: {
       create: async ({ data }: any) => {
