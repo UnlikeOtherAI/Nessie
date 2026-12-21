@@ -45,6 +45,8 @@ dbTest('a guest lists, opens, joins and creates rooms in their projects, and has
   const { prisma, organizationId, teamId, guest, inside, outside } = team
   const listed = await listChannelsForUser(prisma, guest, organizationId, { selectedTeamId: teamId })
   assert.deepEqual(listed.map((row) => row.id).sort(), [inside.channelId, team.ownDirect.channelId].sort())
+  assert.equal(listed.find((row) => row.id === team.ownDirect.channelId)?.projectName, 'Direct messages',
+    'a direct chat never names the project its row sits in')
 
   const { getVisibleChannel } = createChannelViewerAccess(prisma)
   for (const room of [inside, team.ownDirect]) {

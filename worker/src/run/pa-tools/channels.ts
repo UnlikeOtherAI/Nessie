@@ -36,6 +36,7 @@ const toChannelRef = (channel: ChannelRecord) => {
   }
   return {
     label: channel.label,
+    type: channel.type,
     slug: channel.slug,
     project: { id: channel.projectId, name: channel.projectName, channelRoot: channel.scope === 'standalone' },
     team: { name: channel.teamName },
@@ -61,7 +62,6 @@ export const runChannelListTool = async (
       id: true,
       label: true,
       slug: true,
-      type: true,
       visibility: true,
       topic: true,
       archivedAt: true,
@@ -83,7 +83,7 @@ export const runChannelListTool = async (
   const lines = channels.map((channel, index) =>
     `${index + 1}. ${formatChannelRef(channel)} | channelId=${channel.id} | visibility=${channel.visibility}`
     + ` | projectId=${channelOwningProject(channel)?.id ?? 'none'}`
-    + ` | scope=${channel.project?.channelRoot ? 'standalone' : channel.project ? 'project' : 'none'}`
+    + ` | scope=${channel.project?.channelRoot ? 'standalone' : channelOwningProject(channel) ? 'project' : 'none'}`
     + ` | slug=${getScopedChannelSlug(channel)}`
     + ` | archived=${channel.archivedAt ? 'yes' : 'no'}`
     + (channel.topic ? ` | topic="${channel.topic}"` : ''),
@@ -135,7 +135,6 @@ export const runChannelFindTool = async (
       id: true,
       label: true,
       slug: true,
-      type: true,
       visibility: true,
       ...channelReferenceProjectSelect,
       team: { select: { name: true } },

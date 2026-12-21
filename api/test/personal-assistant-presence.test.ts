@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
+import { Prisma, PrismaClient } from '@prisma/client'
 import {
   addPersonalAssistantPresence,
   createLivePersonDisplayResolver,
@@ -272,4 +272,43 @@ dbTest('a PA presence is a viewer-relative participant projection, never an agen
     await prisma.user.deleteMany({ where: { id: { in: [ownerUserId, peerUserId] } } })
     await prisma.$disconnect()
   }
+})
+
+/** A company-managed organisation has no local member rows; the placing request's proof stands in for one. */
+dbTest('a company member puts their assistant in a room on their own proof only', async (t) => {
+  const prisma = new PrismaClient()
+  const run = randomUUID()
+  const organization = await prisma.organization.create({ data: { name: `pa-company-${run}`, externalOrgId: `org-${run}` } })
+  const organizationId = organization.id
+  const people = await Promise.all(['placer', 'colleague'].map((name) => prisma.user.create({
+    data: { email: `${name}-${run}@test.local`, displayName: name, uoaSub: `${name}-${run}` },
+  })))
+  const [placer, colleague] = [people[0]!, people[1]!]
+  t.after(async () => {
+    try {
+      await prisma.channel.deleteMany({ where: { organizationId } })
+      await prisma.agent.deleteMany({ where: { organizationId } })
+      await prisma.organization.delete({ where: { id: organizationId } })
+      await prisma.user.deleteMany({ where: { id: { in: people.map((person) => person.id) } } })
+    } finally { await prisma.$disconnect() }
+  })
+  const project = await prisma.project.create({ data: { name: 'Harbour', organizationId } })
+  const team = await prisma.team.create({ data: { name: 'Team', projectId: project.id } })
+  const channel = await prisma.channel.create({ data: {
+    label: 'general', organizationId, projectId: project.id, slug: `general-${run}`, teamId: team.id,
+    members: { createMany: { data: people.map((person) => ({ userId: person.id })) } },
+  } })
+  const agentId = await ensurePersonalAssistantAgent(prisma, organizationId)
+  const proof = (person: typeof placer, externalOrgId = `org-${run}`) => ({
+    actor: { actorType: 'user', actorId: person.id }, tenant: { organizationId, teamId: team.id },
+    actionContext: { requestId: 'place', uoaIdentity: { subject: person.uoaSub, organizationId: externalOrgId } },
+  })
+  const place = (placementAuthorizer: Prisma.InputJsonValue | typeof Prisma.DbNull) => prisma.agentBinding.create({
+    data: { agentId, channelId: channel.id, principalUserId: placer.id, placementAuthorizer },
+  })
+  const refused = /require a live channel-organization member/
+  await assert.rejects(place(Prisma.DbNull), refused, 'nobody confirmed this person')
+  await assert.rejects(place(proof(colleague)), refused, 'a colleague confirmed somebody else')
+  await assert.rejects(place(proof(placer, 'another-company')), refused, 'confirmed by another company')
+  assert.equal((await place(proof(placer))).principalUserId, placer.id)
 })
