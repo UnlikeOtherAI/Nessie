@@ -21,6 +21,23 @@ class NewsletterSavingTest {
         assertEquals(mapOf("subject" to "Studio review"), merged.changedFields(received))
     }
 
+    @Test fun doneCanJoinAnAutosaveWithoutStartingASecondWriter() {
+        var editor = initial.copy(subject = "First")
+        var saved = initial
+        var leaving = false
+        val requests = mutableListOf<String>()
+        writeNewsletterEdits({ leaving }, { editor }, { saved }) { sent ->
+            requests.add(sent.subject)
+            if (!leaving) {
+                leaving = true
+                editor = editor.copy(subject = "Second")
+            }
+            saved = sent
+        }
+        assertEquals(listOf("First", "Second"), requests)
+        assertEquals(editor, saved)
+    }
+
     @Test fun doneDrainsLaterEditsButOrdinaryAutosaveReturnsAfterOneReceipt() {
         val first = initial.copy(body = "one")
         val second = first.copy(subject = "two")
@@ -28,7 +45,7 @@ class NewsletterSavingTest {
             var editor = first
             var saved = initial
             val requests = mutableListOf<NewsletterSnapshot>()
-            writeNewsletterEdits(done, { editor }, { saved }) { sent ->
+            writeNewsletterEdits({ done }, { editor }, { saved }) { sent ->
                 requests.add(sent)
                 editor = second
                 saved = sent

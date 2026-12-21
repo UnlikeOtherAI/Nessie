@@ -9,12 +9,20 @@ import works.nessie.ui.*
 
 @Composable
 internal fun NewsletterContentAssets(
-    session: PageSession, actions: PageActions, allowUpload: Boolean,
+    session: PageSession, actions: PageActions,
+    canChoose: Boolean = false, chooseFolder: (() -> Unit)? = null,
 ): List<JSONObject> {
     val resolver = LocalContext.current.contentResolver
     val settings = readPage("newsletter-asset-settings", actions.version) { session.get("$newsletterApi/settings") }
     if (settings.failed) NessieErrorState(newsletterCopy(session, "campaign.notFound"), onRetry = actions::refresh)
-    val folder = settings.value?.obj("picturesFolder") ?: return emptyList()
+    val value = settings.value ?: return emptyList()
+    val folder = value.optJSONObject("picturesFolder")
+    if (folder == null) {
+        if (chooseFolder != null && !settings.failed) {
+            PageButton(newsletterCopy(session, "settings.pictures.choose"), canChoose) { chooseFolder() }
+        }
+        return emptyList()
+    }
     val space = segment(folder.text("spaceId"))
     val parent = folder.text("pageId")
     if (space.isEmpty() || segment(parent).isEmpty()) return emptyList()
@@ -25,7 +33,7 @@ internal fun NewsletterContentAssets(
         }
     }
     if (read.failed) NessieErrorState(newsletterCopy(session, "campaign.notFound"), onRetry = actions::refresh)
-    if (!allowUpload) return read.value.orEmpty()
+    if (chooseFolder == null) return read.value.orEmpty()
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) actions.submit("newsletter-picture", newsletterCopy(session, "native.pictureLimit")) {
             val file = clientsImageFile(resolver, uri, 25L * 1024 * 1024)

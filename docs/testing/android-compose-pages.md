@@ -485,11 +485,11 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   of a repeated word. Apply and remove a link. Add a quote, a two-line list and a
   centred paragraph. Save and reopen. Check the preview, then paste literal HTML.
   Check each toolbar label with TalkBack and repeat in a narrow pane at 140% text.
-  On a phone switch Preview to Desktop. Pan to both edges of the 640 dp email.
-  Return to Phone. Check the 360 dp viewport starts at the leading edge and a
-  48 px portrait stays narrow at both sizes. Edit a subject during a delayed save.
-  Reopen to check the latest text. Fail the write and try toolbar and device Back.
-  Check Save, Discard and Cancel. Type during Done and verify one tap saves both edits.
+  Pan the 640 dp Desktop preview. Phone resets to 360 dp. Check a 48 px portrait in both.
+  With no pictures folder, choose it from the editor. Check pending edits save first.
+  During a delayed autosave tap Done and type again. Reopen and verify the last edit.
+  Fail a save. Try Save, Discard and Cancel from toolbar and device Back.
+  Schedule elsewhere with Preview off. Renew the session. Check the latest read-only email.
   Force a 409. Cancel reload, fail it, then confirm it and save against the new revision.
 - In a test room, create a webhook. Check both copy actions on a disposable
   device without recording the address. Identify the hook by hint, creator and

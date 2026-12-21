@@ -26,10 +26,10 @@ internal data class NewsletterSnapshot(val body: String, val subject: String, va
     )
 }
 
-/** Only Done promises to return after all edits land. Regular autosaves let
+/** Done or opening settings can join an autosave in progress. Regular autosaves let
  * the next keystroke start its own debounce after the current receipt. */
 internal inline fun writeNewsletterEdits(
-    done: Boolean,
+    shouldDrain: () -> Boolean,
     snapshot: () -> NewsletterSnapshot,
     saved: () -> NewsletterSnapshot,
     write: (NewsletterSnapshot) -> Unit,
@@ -38,7 +38,7 @@ internal inline fun writeNewsletterEdits(
         val sent = snapshot()
         if (sent == saved()) return
         write(sent)
-    } while (done)
+    } while (shouldDrain())
 }
 
 @Composable

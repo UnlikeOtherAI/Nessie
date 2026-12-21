@@ -33,6 +33,17 @@ internal fun NewsletterContent(
         return
     }
     val readOnly = campaign.text("status") != "draft" || session.uri.getQueryParameter("preview") == "1"
+    val writable by rememberUpdatedState(ready && !readOnly)
+    val grant by rememberUpdatedState(LocalGrantRevision.current)
+    if (readOnly) {
+        // Scheduling from another session can replace a draft while Preview is off.
+        // Use the admitted campaign, never the previous local editor contents.
+        val assets = if (campaign.optJSONObject("sendContext") == null) {
+            NewsletterContentAssets(session, actions)
+        } else emptyList()
+        NewsletterPreview(session, campaign, initial, campaign.text("subject"), campaign.text("previewText"), assets, actions)
+        return
+    }
     var document by remember(path) { mutableStateOf(initial) }
     var revision by remember(path) { mutableIntStateOf(campaign.optInt("contentRevision")) }
     var saved by remember(path) {
@@ -44,7 +55,7 @@ internal fun NewsletterContent(
     var intro by remember(path) { mutableStateOf(saved.intro) }
     var history by remember(path) { mutableStateOf(emptyList<NewsletterDraft>()) }
     var future by remember(path) { mutableStateOf(emptyList<NewsletterDraft>()) }
-    var preview by remember(path) { mutableStateOf(readOnly) }
+    var preview by remember(path) { mutableStateOf(false) }
     var template by remember(path) { mutableStateOf("") }
     fun label(key: String) = newsletterCopy(session, key)
     fun draft() = NewsletterDraft(document, subject, intro)
@@ -64,16 +75,27 @@ internal fun NewsletterContent(
     fun snapshot() = NewsletterSnapshot(document.toString(), subject, intro)
     val current = snapshot()
     val dirty = current != saved
-    val writable by rememberUpdatedState(ready && !readOnly)
-    val grant by rememberUpdatedState(LocalGrantRevision.current)
-    fun save(done: Boolean, asTemplate: Boolean = false) {
-        if (!writable || actions.busy != null) return
+    // A tap during an autosave joins its writer. The destination only applies to that
+    // attempt, so a failed save cannot navigate after a later, unrelated retry.
+    var afterSave by remember(path) { mutableStateOf<String?>(null) }
+    val canFinish = ready && afterSave == null && (actions.busy == null || actions.busy == "save")
+    fun save(destination: String? = null, asTemplate: Boolean = false) {
+        if (!writable || afterSave != null) return
+        if (actions.busy != null) {
+            if (actions.busy == "save" && destination != null) afterSave = destination
+            return
+        }
+        afterSave = destination
         val startGrant = grant
         val templateName = template.trim()
         val templateContent = document
         failed = false
-        actions.submitRecovering("save", { failed = true; label("errors.notSaved") }) {
-            writeNewsletterEdits(done, ::snapshot, { saved }) { sent ->
+        actions.submitRecovering("save", {
+            afterSave = null
+            failed = true
+            label("errors.notSaved")
+        }) {
+            writeNewsletterEdits({ afterSave != null }, ::snapshot, { saved }) { sent ->
                 check(writable && startGrant == grant)
                 if (saved.body != sent.body) {
                     val next = session.exchange("$path/content", "PUT", clientMarketingBody(
@@ -102,9 +124,9 @@ internal fun NewsletterContent(
                 ))
                 if (template.trim() == templateName) template = ""
             }
-            if (done && snapshot() == saved && writable && startGrant == grant) {
-                session.open("$newsletterHome/campaigns/$id")
-            }
+            val target = afterSave
+            afterSave = null
+            if (target != null && snapshot() == saved && writable && startGrant == grant) session.open(target)
         }
     }
     fun reload() {
@@ -122,22 +144,18 @@ internal fun NewsletterContent(
             reloaded(latest)
         }
     }
-    if (!readOnly) {
-        NewsletterSaving(session, exit, actions, current, dirty, ready && !confirmReload, failed) { save(false) }
-        NessieConfirm(confirmReload, label("builder.reload"),
-            label(if (dirty) "native.discard" else "builder.reload"), label("actions.cancel"),
-            onConfirm = { confirmReload = false; reload() }, onDismiss = { confirmReload = false })
+    NewsletterSaving(session, exit, actions, current, dirty, ready && !confirmReload, failed) { save() }
+    NessieConfirm(confirmReload, label("builder.reload"),
+        label(if (dirty) "native.discard" else "builder.reload"), label("actions.cancel"),
+        onConfirm = { confirmReload = false; reload() }, onDismiss = { confirmReload = false })
+    val assets = NewsletterContentAssets(session, actions, canFinish) {
+        save("$newsletterHome?tab=settings")
     }
-    val assets = if (!readOnly || campaign.optJSONObject("sendContext") == null && preview) {
-        NewsletterContentAssets(session, actions, allowUpload = !readOnly)
-    } else emptyList()
-    if (!readOnly && NewsletterDesigner(session, draft(), assets, actions.busy == null, ::replace)) return
-    if (!readOnly) NessieSwitchRow(label("actions.preview"), preview, { preview = it })
+    if (NewsletterDesigner(session, draft(), assets, actions.busy == null, ::replace)) return
+    NessieSwitchRow(label("actions.preview"), preview, { preview = it })
     if (preview) {
         NewsletterPreview(session, campaign, document, subject, intro, assets, actions)
-    }
-    if (readOnly) return
-    if (!preview) {
+    } else {
         NewsletterReplaceContent(session, actions) { replace(draft().applying(it)) }
         ClientMarketingField(label("setup.subjectLine"), subject, { subject = it.take(200) })
         ClientMarketingField(label("setup.previewText"), intro, { intro = it.take(200) })
@@ -163,11 +181,11 @@ internal fun NewsletterContent(
             edit(JSONObject(document.toString()).put("content", JSONArray(it)))
         }
     }
-    PageButton(label("native.save"), dirty && ready && actions.busy == null) { save(false) }
-    PageButton(label("builder.done"), ready && actions.busy == null) { save(true) }
+    PageButton(label("native.save"), dirty && ready && actions.busy == null) { save() }
+    PageButton(label("builder.done"), canFinish) { save("$newsletterHome/campaigns/$id") }
     PageButton(label("builder.reload"), ready && actions.busy == null) { confirmReload = true }
     ClientMarketingField(label("template.name"), template, { template = it.take(120) })
-    PageButton(label("builder.saveTemplate"), template.isNotBlank() && ready && actions.busy == null) { save(false, true) }
+    PageButton(label("builder.saveTemplate"), template.isNotBlank() && ready && actions.busy == null) { save(asTemplate = true) }
 }
 
 @Composable
