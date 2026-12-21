@@ -3,8 +3,8 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidMountTimedOut, androidPageColumns, androidPageTab,
-  isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
+  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidMountTimedOut,
+  androidPageColumns, androidPageTab, isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
   recordNativeDestination, returningCreation, returningMenu, returningSection, returningTab,
 } from './android-pages'
 import { nativeShellInfoScript, type NativeShellInfo } from './native-shell'

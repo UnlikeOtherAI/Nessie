@@ -106,9 +106,10 @@ test('advertises scoped Android calling only when the module is available', () =
       authCallbackUrl: 'nessie://auth/callback',
       app: 'nessie',
     }))
-    assert.partialDeepStrictEqual(window.__nessieNativeShell, {
-      platform: 'android', scopedVoiceCall: available, voiceCall: false,
-    })
+    const shell = window.__nessieNativeShell as Record<string, unknown>
+    assert.equal(shell.platform, 'android')
+    assert.equal(shell.scopedVoiceCall, available)
+    assert.equal(shell.voiceCall, false)
   }
 })
 
