@@ -86,8 +86,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/usage` | `UsagePage` | Hosted |
 | `/admin/finance` | `FinanceSettingsPage` | Hosted |
 | `/admin/billing` | `BillingPage` | Hosted |
-| `/admin/billing/cycles` | `BillingCyclesPage` | Hosted |
-| `/admin/billing/invoices` | `BillingInvoicesPage` | Hosted |
+| `/admin/billing/cycles` | `BillingCyclesPage` | Native |
+| `/admin/billing/invoices` | `BillingInvoicesPage` | Native |
 | `/admin/security` | `AdminSecurityPage` | Hosted |
 | `/admin/security/audit/:entryId` | `AuditEntryPage` | Hosted |
 | `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | Hosted |

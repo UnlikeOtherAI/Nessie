@@ -11,6 +11,8 @@ export const NATIVE_ADMIN_PAGES = {
   overview: '/admin/overview',
   teams: '/admin/teams',
   enterprise: '/admin/enterprise',
+  billingCycles: '/admin/billing/cycles',
+  billingInvoices: '/admin/billing/invoices',
   superUsers: '/admin/advanced/super-users',
 } as const
 
@@ -31,6 +33,10 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'billingCycles' || page === 'billingInvoices') {
+    const mode = params.get('billing_mode')
+    return params.size === 1 && (mode === 'live' || mode === 'sandbox') ? page : undefined
+  }
   for (const [key, value] of params) {
     if (page !== 'agents' || !value || params.getAll(key).length !== 1
       || !['scope', 'limit', 'cursor', 'page', 'direction', 'trail'].includes(key)) return

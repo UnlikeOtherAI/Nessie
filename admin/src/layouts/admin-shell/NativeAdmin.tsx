@@ -11,6 +11,8 @@ import type { AdminItem, AdminPublisher } from '../../components/features/native
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const SiteAgents = lazy(() => import('../../components/features/native-admin/SiteAgents'))
 const SiteAgentEditor = lazy(() => import('../../components/features/native-admin/SiteAgentEditor'))
+const BillingCycles = lazy(() => import('../../components/features/native-admin/BillingCycles'))
+const BillingInvoices = lazy(() => import('../../components/features/native-admin/BillingInvoices'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
 const Overview = lazy(() => import('../../components/features/native-admin/Overview'))
@@ -31,6 +33,7 @@ function SuperUsers({ publish }: AdminPublisher) {
 
 const pages = {
   agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
+  billingCycles: BillingCycles, billingInvoices: BillingInvoices,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>(['superUsers'])

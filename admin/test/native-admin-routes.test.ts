@@ -45,7 +45,10 @@ test('Admin is native only on matching installed shells and the declared team ro
 
 test('Admin keeps the shared menu and only takes queries the page understands', () => {
   assert.equal(nativeAdminPage('/admin/agents?scope=built-in&cursor=a%2Fb&page=1&limit=25'), 'agents')
-  for (const path of ['/admin', '/settings', '/admin/site-agents/:installationId', '/admin/agents?page=Infinity', '/admin/agents?team=other', '/admin/agents?scope=mine&scope=shared',
+  assert.equal(nativeAdminPage('/admin/billing/invoices?billing_mode=sandbox'), 'billingInvoices')
+  assert.equal(nativeAdminPage('/admin/billing/cycles?billing_mode=live'), 'billingCycles')
+  for (const path of ['/admin/billing/cycles?billing_mode=unknown',
+    '/admin/billing/invoices?billing_mode=live&billing_mode=sandbox', '/admin', '/settings', '/admin/site-agents/:installationId', '/admin/agents?page=Infinity', '/admin/agents?team=other', '/admin/agents?scope=mine&scope=shared',
     '/admin/agents?scope=unknown', '/admin/agents#edit', '/admin/advanced/super-users?agentCard=1',
     '/admin/../agents', '//admin/agents', '/admin/agents/extra/unknown', '/admin/agents?organizationId=other']) {
     assert.equal(nativeAdminPage(path), undefined, path)

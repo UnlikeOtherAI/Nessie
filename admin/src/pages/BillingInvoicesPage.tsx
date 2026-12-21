@@ -1,86 +1,12 @@
 import { Skeleton } from '../components/primitives/Skeleton'
-import type { OrganisationInvoices, OrganisationInvoice } from '../facades/billing/organisation-types'
-import { downloadBillingInvoiceDocument } from '../facades/billing/document-download'
-import { useBillingInvoiceReads } from '../facades/billing/document-reads'
-import { formatCreditCount } from '../facades/billing/credit-display'
-import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import { ApiClientError } from '@nessie/client-core'
-
-
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useAuthSession } from '../providers/AuthSessionProvider'
-import { useTeamContentContext } from '../providers/useTeamContentContext'
-
-const currentMonth = () => new Date().toISOString().slice(0, 7)
+import { formatCreditCount } from '../facades/billing/credit-display'
+import { useBillingInvoices } from '../facades/billing/useBillingInvoices'
 
 export const BillingInvoicesPage = () => {
-  const { t, i18n } = useTranslation('billing')
-  const { token } = useAuthSession()
-  const teamContext = useTeamContentContext()
-  const [month, setMonth] = useState(currentMonth)
-  const [cursor, setCursor] = useState<string | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
-  const { capability, scopeKey, canRead, list, detail, billingMode } = useBillingInvoiceReads(month, cursor, selectedId)
-  const [pages, setPages] = useState<{
-    key: string; invoices: OrganisationInvoices['invoices']
-  }>({ key: '', invoices: [] })
-  const [downloading, setDownloading] = useState(false)
-  const [downloadError, setDownloadError] = useState(false)
-  const key = `${scopeKey}:${month}`
-  const viewKey = `${key}:${selectedId ?? ''}`
-  const currentView = useRef(viewKey)
-  currentView.current = viewKey
-  const invoices = pages.key === key ? pages.invoices : []
-
-  useEffect(() => {
-    setCursor(null)
-    setSelectedId(null)
-    setPages({ key, invoices: [] })
-  }, [key])
-  useEffect(() => {
-    setDownloading(false)
-    setDownloadError(false)
-  }, [viewKey])
-  useEffect(() => {
-    if (!list.data || selectedId) return
-    const page = list.data
-    setPages((prior) => {
-      const previous = cursor === null || prior.key !== key ? [] : prior.invoices
-      const existing = new Set(page.invoices.map((item) => item.invoice_id))
-      return { key, invoices: [...previous.filter((item) => !existing.has(item.invoice_id)),
-        ...page.invoices] }
-    })
-  }, [cursor, key, list.data, selectedId])
-
-  const download = async (invoice: OrganisationInvoice) => {
-    if (!token || !invoice.document || downloading) return
-    const context = teamContext
-    const requestedView = viewKey
-    setDownloading(true)
-    setDownloadError(false)
-    try {
-      const blob = await downloadBillingInvoiceDocument(
-        invoice.invoice_id, invoice.document.document_id, { token, context, billingMode },
-      )
-      if (currentView.current !== requestedView) return
-      const href = URL.createObjectURL(blob)
-      const anchor = document.createElement('a')
-      anchor.href = href
-      anchor.download = `invoice-${invoice.invoice_id.replace(/[^A-Za-z0-9_-]/g, '_')}.pdf`
-      anchor.click()
-      window.setTimeout(() => URL.revokeObjectURL(href), 30_000)
-    } catch {
-      if (!context.signal.aborted && currentView.current === requestedView) setDownloadError(true)
-    } finally {
-      if (!context.signal.aborted && currentView.current === requestedView) setDownloading(false)
-    }
-  }
-
-  const invoice = selectedId ? detail.data : null
-  const historyPending = !selectedId && list.error instanceof ApiClientError
-    && list.error.code === 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
+  const { t, i18n, month, setMonth, setCursor, selectedId, setSelectedId, capability, canRead, list, detail, billingMode,
+    invoices, downloading, downloadError, download, invoice, historyPending } = useBillingInvoices()
   return <section className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('invoices.title')} />
     <PageBody>
