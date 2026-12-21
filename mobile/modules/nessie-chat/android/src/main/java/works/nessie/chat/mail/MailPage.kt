@@ -111,7 +111,6 @@ internal fun MailPage(session: PageSession) {
                             }
                             actions.refresh()
                         }
-                        PageButton(session.mail("mail.refresh")) { actions.refresh() }
                     }
                 }
             } catch (cancelled: CancellationException) {
