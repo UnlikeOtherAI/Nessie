@@ -96,6 +96,24 @@ struct NativeAdminPage: View {
     }
   }
 
+  private func listRow(
+    _ item: AdminSnapshot.Item, label: String, options: [AdminSnapshot.Choice], send: @escaping (Int?) -> Void
+  ) -> some View {
+    HStack(spacing: NessieSpace.s4) {
+      NessieListRow(
+        label, subtitle: item.detail, meta: item.meta,
+        leading: item.avatar == true ? .avatar(NessieAvatar(name: label)) : .none,
+        accessory: item.run == nil ? .none : .chevron,
+        destructive: item.danger == true, titleLines: .max, subtitleLines: .max,
+        action: item.run.map { command in { send(command) } })
+      if !options.isEmpty {
+        NessieMoreButton(items: options.map { choice in
+          NessieMenuItem(choice.label, destructive: choice.danger == true) { send(choice.run) }
+        })
+      }
+    }
+  }
+
   @ViewBuilder private func control(_ item: AdminSnapshot.Item, send: @escaping (Int?) -> Void) -> some View {
     let label = item.label ?? ""
     let options = item.choices ?? []
@@ -106,19 +124,7 @@ struct NativeAdminPage: View {
       })
     switch item.kind {
     case .row:
-      HStack(spacing: NessieSpace.s4) {
-        NessieListRow(
-          label, subtitle: item.detail, meta: item.meta,
-          leading: item.avatar == true ? .avatar(NessieAvatar(name: label)) : .none,
-          accessory: item.run == nil ? .none : .chevron,
-          destructive: item.danger == true, titleLines: .max, subtitleLines: .max,
-          action: item.run.map { command in { send(command) } })
-        if !options.isEmpty {
-          NessieMoreButton(items: options.map { choice in
-            NessieMenuItem(choice.label, destructive: choice.danger == true) { send(choice.run) }
-          })
-        }
-      }
+      listRow(item, label: label, options: options, send: send)
     case .time, .dateTime, .field, .area, .toggle:
       formField(item, label: label)
     case .message:

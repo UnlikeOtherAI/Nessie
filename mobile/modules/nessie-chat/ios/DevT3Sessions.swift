@@ -93,7 +93,8 @@ private struct DevReportedSessions: View {
       let session = ClientsLink.segment(row["sessionId"].text)
       NessieListRow(row["title"].text, subtitle: devDetails(row["executorLabel"].text, row["model"].text),
                     meta: DevTime.relative(row["updatedAt"].text), accessory: .chevron) {
-        navigate("/dev/\(machine)/\(session)?source=" + provider)
+        let target = api.isAdminPage ? "/admin/computers/\(machine)/sessions/\(session)" : "/dev/\(machine)/\(session)"
+        navigate(target + "?source=" + ClientsLink.segment(provider))
       }
     }
     let cursor = section["nextCursor"].text

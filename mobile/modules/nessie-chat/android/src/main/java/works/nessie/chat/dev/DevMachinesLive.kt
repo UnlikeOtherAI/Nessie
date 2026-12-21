@@ -26,7 +26,11 @@ internal fun DevCatalog(session: PageSession, actions: PageActions, machine: Str
                         val seen = mutableSetOf<String>()
                         @Composable fun page(rows: JSONObject, index: Int) {
                             for (row in rows.rows("rows")) {
-                                val path = "/dev/${segment(row.text("executorId"))}/${segment(row.text("sessionId"))}?source=$provider"
+                                val computer = segment(row.text("executorId"))
+                                val identifier = segment(row.text("sessionId"))
+                                val target = if (session.uri.pathSegments.firstOrNull() == "admin")
+                                    "/admin/computers/$computer/sessions/$identifier" else "/dev/$computer/$identifier"
+                                val path = "$target?source=${segment(provider)}"
                                 if (!seen.add(path)) continue
                                 NessieListRow(row.text("title"), subtitle = devDetails(row.text("executorLabel"), row.text("model")),
                                     meta = session.copy.date(row.text("updatedAt")), accessory = NessieRowAccessory.Chevron,

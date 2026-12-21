@@ -308,9 +308,10 @@ final class ChatScreenController: UIHostingController<AnyView> {
       self.action(self, id, value)
     }
     if api.isAdminPage {
-      let page = NativeAdminPage(api: api, action: send).id(api.owner)
+      let page = AdminPageRoot(api: api, action: send).id(api.owner)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      api.authorizationFailed = { send("renew", "") }
       adminTitle = api.$adminScreen.sink { [weak self] snapshot in
         self?.navigationItem.title = snapshot?.screen.title ?? L("Loading…")
       }
@@ -433,5 +434,18 @@ final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
   func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
     topBackdrop.update(rail)
+  }
+}
+
+private struct AdminPageRoot: View {
+  @ObservedObject var api: ChatAPI
+  let action: ChatAction
+
+  @ViewBuilder var body: some View {
+    if api.adminScreen?.screen.sessionView != nil, api.adminScreen?.path == api.path {
+      DevPage(api: api, path: api.path, action: action)
+    } else {
+      NativeAdminPage(api: api, action: action)
+    }
   }
 }

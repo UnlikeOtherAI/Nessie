@@ -5,6 +5,7 @@
     "On iOS and Android, use native controls to filter the Agents list, open team settings and check notices in Overview.",
     "Set up a site agent, copy its installation code and manage host authorization. Enterprise admins can also check their custom domain’s DNS records.",
     "Review billing cycles and invoices, check paired programs and their permissions, and set personal status schedules.",
+    "Open the computer session list from Admin and filter by source.",
     "Search an agent’s conversation history and read exchanges with other agents.",
     "Browse the Agent Store, inspect what each version includes and add agents to your team.",
     "Store reviewers can read submissions and ask for changes, approve or reject them.",

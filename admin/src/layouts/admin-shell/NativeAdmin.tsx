@@ -43,7 +43,18 @@ function SuperUsers({ publish }: AdminPublisher) {
   return <AdminContent title={t('adminNav.adminNavigation.items.superUsers')} items={items} publish={publish} />
 }
 
+function ComputerSessions({ publish }: AdminPublisher) {
+  const { t } = useTranslation('executors')
+  return <AdminContent publish={publish} title={t('sessions.title')} sessionView="catalog" items={[]} />
+}
+
+function ComputerSession({ publish }: AdminPublisher) {
+  const { t } = useTranslation('executors')
+  return <AdminContent publish={publish} title={t('session.title')} sessionView="detail" items={[]} />
+}
+
 const pages = {
+  computerSessions: ComputerSessions, computerSession: ComputerSession,
   agents: Agents, agentHistory: AgentHistory, agentExchange: AgentExchange,
   siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,

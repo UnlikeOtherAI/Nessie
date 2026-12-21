@@ -44,10 +44,15 @@ internal fun DevPage(session: PageSession, menu: DevOpenWork?) {
                 DevMachine(session, parts[2])
             parts.size == 3 && parts[1] == "computers" -> DevMonitor(session, parts[2])
             parts.size == 4 && parts[1] == "t3" && keys.isEmpty() -> DevT3(session, parts[2], parts[3])
-            parts.size == 3 && session.uri.getQueryParameter("source") == "local-t3" -> DevT3(session, parts[1], parts[2])
-            parts.size == 3 -> DevComputerSession(session, parts[1], parts[2])
+            parts.size == 3 -> ComputerSessionViewer(session, parts[1], parts[2])
         }
     }
+}
+
+@Composable
+internal fun ComputerSessionViewer(session: PageSession, machine: String, identifier: String) {
+    if (session.uri.getQueryParameter("source") == "local-t3") DevT3(session, machine, identifier)
+    else DevComputerSession(session, machine, identifier)
 }
 
 @Composable

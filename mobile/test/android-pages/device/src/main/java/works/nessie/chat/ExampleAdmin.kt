@@ -15,6 +15,11 @@ internal class ExampleAdmin {
     private var revision = 1
 
     fun screen(path: String): JSONObject {
+        if (path.startsWith("/admin/computers/")) {
+            val viewer = if (path == "/admin/computers/sessions") "catalog" else "detail"
+            return cardJson("path" to path, "revision" to revision,
+                "screen" to cardJson("title" to "Sessions", "sessionView" to viewer, "items" to org.json.JSONArray()))
+        }
         val tabs = """{"kind":"tabs","id":"home","selected":"$tab","label":"Agents","choices":[
             {"id":"agents","label":"Agents","run":1},{"id":"sites","label":"Site agents","run":2}]}"""
         val filters = """{"kind":"chips","id":"scope","label":"Filter","selected":"$filter","choices":[

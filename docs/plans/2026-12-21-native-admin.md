@@ -18,6 +18,9 @@ in the Admin menu keep their existing native Clients routes. Check those entries
   errors and retries. Check each action from its entry point, including sheets, native downloads and cancellation.
   A local fixture covers rendering, not live permissions or persistence. Keep the PR in draft until verified.
 
+* Computer sessions use the installed Dev catalogue and viewer. Verify source filters, local T3, session
+  admission and permissions, and returning to Admin. Cloud T3 detail links still use the hosted viewer.
+
 ## Action checklist
 
 | Area | Actions and states to verify |
@@ -55,9 +58,9 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/apps/:slug` | `AppDetailPage` | Hosted |
 | `/admin/apps/integrations/:slug` | `IntegrationPage` | Hosted |
 | `/admin/computers` | `ComputersPage` | Hosted |
-| `/admin/computers/sessions` | `ExecutorSessionsPage` | Hosted |
+| `/admin/computers/sessions` | `ExecutorSessionsPage` | Native |
 | `/admin/computers/:executorId` | `ComputerDetailPage` | Hosted |
-| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Hosted |
+| `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Native |
 | `/admin/automations` | `AutomationsPage` | Hosted |
 | `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Hosted |
 | `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | Hosted |

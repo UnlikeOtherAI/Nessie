@@ -32,7 +32,7 @@ class PagesProbe : ComponentActivity() {
         setContent {
             val start = when (intent.data?.host) {
                 "dev" -> "/dev"
-                "admin" -> "/admin/agents"
+                "admin" -> if (intent.data?.path == "/sessions") "/admin/computers/sessions" else "/admin/agents"
                 else -> "/launch"
             }
             val admin = remember { ExampleAdmin() }
@@ -59,7 +59,7 @@ class PagesProbe : ComponentActivity() {
                             val session = remember(revision) {
                                 PageSession(PageRoute("test", path, "team", "me", "org", revision,
                                     generation = "test", origin = "https://example.invalid",
-                                    adminScreen = if (path == "/admin/agents") admin.screen(path) else null,
+                                    adminScreen = if (path.startsWith("/admin/")) admin.screen(path) else null,
                                     sections = direct?.let {
                                         JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
                                             {"id":"messages","label":"Messages","role":"choice"},

@@ -24,6 +24,20 @@ internal fun NativeAdminPage(session: PageSession) {
     val snapshot = session.route.adminScreen
     val screen = snapshot?.obj("screen")
     val title = screen?.text("title") ?: session.copy("Loading…")
+    when (screen?.text("sessionView")) {
+        "catalog" -> if (session.uri.pathSegments == listOf("admin", "computers", "sessions")) {
+            val actions = rememberActions()
+            DevScreen(session, title, actions) { DevCatalog(session, actions) }
+            return
+        }
+        "detail" -> {
+            val parts = session.uri.pathSegments
+            if (parts.size == 5 && parts.take(2) == listOf("admin", "computers") && parts[3] == "sessions") {
+                ComputerSessionViewer(session, parts[2], parts[4])
+                return
+            }
+        }
+    }
     NessieScreen(topBar = {
         NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
     }) {

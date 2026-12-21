@@ -23,7 +23,11 @@ export type AdminItem = { id: string } & (
   | { kind: 'pager'; page: number; pageCount: number; next?: Command; previous?: Command }
 )
 export type AdminSheet = { title: string; items: AdminItem[]; close: Command }
-export type AdminScreen = { title: string; items: AdminItem[]; sheet?: AdminSheet }
+export type AdminScreen = {
+  title: string; items: AdminItem[]; sheet?: AdminSheet
+  /** Reuse the installed session views with the original address, grant and back stack. */
+  sessionView?: 'catalog' | 'detail'
+}
 export type AdminPublisher = { publish: (screen: AdminScreen) => void }
 
 function isField(item: AdminItem): item is Field & { id: string } {
@@ -78,7 +82,7 @@ export class AdminPresentation implements AdminPublisher {
       return item
     })
     const wire = JSON.stringify({
-      title: screen.title, items: screen.sheet
+      title: screen.title, sessionView: screen.sessionView, items: screen.sheet
         ? JSON.parse(JSON.stringify(screen.items, (_key, value: unknown) => typeof value === 'function' ? 0 : value))
         : controls(screen.items),
       sheet: screen.sheet && { ...screen.sheet, items: controls(screen.sheet.items) },

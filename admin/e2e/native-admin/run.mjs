@@ -12,7 +12,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth'],
+    nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
@@ -116,8 +116,13 @@ async function check(browser, platform, formFactor, width) {
     await tap('group')
     await visible('explanation')
     assert.ok(new URL(page.url()).searchParams.get('similarTo') === fixtures.report.id)
+    const computers = ADMIN_URL + '/admin/computers/'
+    await page.goto(computers + 'sessions?source=codex', { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(() => window.probe?.screen?.sessionView === 'catalog')
+    await page.goto(computers + fixtures.agent.id + '/sessions/print?source=codex', { waitUntil: 'domcontentloaded' })
+    await page.waitForFunction(() => window.probe?.screen?.sessionView === 'detail')
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, computer sessions')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,

@@ -237,3 +237,20 @@ test('system tool feedback carries valid report filters between the list and det
     assert.equal(nativeAdminPage(base + '?' + bad), undefined)
   }
 })
+
+test('computer session links preserve the provider and use only supported native viewers', () => {
+  const list = '/admin/computers/sessions'
+  const machine = '/admin/computers/10101010-1111-4000-8000-010101010101/sessions/'
+  const detail = machine + 'thread%3A19'
+  for (const source of ['all', 't3', 'codex', 'claude']) {
+    assert.equal(nativeAdminPage(list + '?source=' + source), 'computerSessions')
+  }
+  for (const source of ['codex', 'claude', 'terminal', 'local-t3']) {
+    assert.equal(nativeAdminPage(detail + '?source=' + source), 'computerSession')
+  }
+  for (const path of [list + '?source=terminal', list + '?source=t3&source=all', machine + '%2e%2e',
+    machine + '%2Fnext', machine + '%', machine + '%00', detail + '?source=t3', detail + '?view=monitor',
+    '/admin/computers/bad/sessions/a', detail + '?source=claude&team=other']) {
+    assert.equal(nativeAdminPage(path), undefined, path)
+  }
+})

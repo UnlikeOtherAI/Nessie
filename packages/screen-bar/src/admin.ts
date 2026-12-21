@@ -12,6 +12,8 @@ export const NATIVE_ADMIN_PAGES = {
   siteAgents: '/admin/site-agents',
   newSiteAgent: '/admin/site-agents/new',
   siteAgent: '/admin/site-agents/:installationId',
+  computerSessions: '/admin/computers/sessions',
+  computerSession: '/admin/computers/:executorId/sessions/:sessionId',
   overview: '/admin/overview',
   teams: '/admin/teams',
   enterprise: '/admin/enterprise',
@@ -35,6 +37,12 @@ export type NativeAdminPage = keyof typeof NATIVE_ADMIN_PAGES
 const slugPattern = /^[a-z0-9][a-z0-9_-]{0,199}$/i
 
 function segmentMatches(pattern: string, value = ''): boolean {
+  if (pattern === ':sessionId') {
+    try {
+      const id = decodeURIComponent(value)
+      return id.length > 0 && id.length <= 512 && !['.', '..'].includes(id) && !/[/\\?#\u0000-\u001f\u007f]/.test(id)
+    } catch { return false }
+  }
   if (pattern === ':slug') return slugPattern.test(value)
   if (pattern === ':communicationId') {
     const id = /^(?:delegation|mailbox)(?::|%3[aA])(.+)$/.exec(value)?.[1]
@@ -57,6 +65,11 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'computerSessions' || page === 'computerSession') {
+    const sources = page === 'computerSessions' ? ['all', 't3', 'codex', 'claude']
+      : ['codex', 'claude', 'terminal', 'local-t3']
+    return params.size === 1 && sources.includes(params.get('source') ?? '') ? page : undefined
+  }
   if (page === 'toolFeedback' || page === 'feedbackReport') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return

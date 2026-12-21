@@ -94,10 +94,13 @@ struct ChatFailure: LocalizedError {
 
 /// Only screen data crosses the bridge. The mounted route owns its commands.
 struct AdminSnapshot: Decodable {
+  enum SessionView: String, Decodable { case catalog, detail }
+
   struct Screen: Decodable {
     let title: String
     let items: [Item]
     let sheet: Sheet?
+    let sessionView: SessionView?
   }
 
   struct Sheet: Decodable {
