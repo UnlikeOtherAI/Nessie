@@ -8,11 +8,11 @@ import { MemoryRouter } from 'react-router-dom'
 
 import { WorkflowDesignerHeader } from '../src/components/features/workflow-designer/WorkflowDesignerHeader.js'
 import { WorkflowTemplateDetail } from '../src/components/features/workflows/WorkflowTemplateDetail.js'
+import { extractWorkflowSaveError } from '../src/facades/workflows/save-error.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
 import { WorkflowCanvasStructureError } from '../src/lib/workflow-designer/graph-serialization.js'
 import {
   buildValidatedWorkflowPayload,
-  extractWorkflowSaveError,
   validateWorkflowCanvasNodes,
 } from '../src/lib/workflow-designer/validate-nodes.js'
 import type { WorkflowCanvasNode } from '../src/lib/workflow-designer/types.js'

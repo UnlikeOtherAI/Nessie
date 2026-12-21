@@ -1,5 +1,6 @@
 import { uncertainCashOperations } from '../src/facades/finance-cash/uncertain-operations'
 import assert from 'node:assert/strict'
+import { installDeviceWindow } from './support/device-window'
 import { test, type TestContext } from 'node:test'
 import type { ApiClient } from '@nessie/client-core'
 import type { FinanceCashCommand } from '@nessie/schemas/finance-cash'
@@ -12,14 +13,14 @@ const confirm: FinanceCashCommand = { action: 'postScheduled', scheduleId: '8d41
 const admittedDevice = (t: TestContext) => {
   activateTeamContent({ apiOrigin: '', userId: 'synthetic', organizationId: 'org', teamId: crypto.randomUUID() })
   const values = new Map<string, string>()
-  Object.assign(globalThis, { window: { localStorage: {
+  installDeviceWindow(t, { localStorage: {
     get length() { return values.size },
     key: (index: number) => [...values.keys()][index] ?? null,
     getItem: (key: string) => values.get(key) ?? null,
     setItem: (key: string, value: string) => { values.set(key, value) },
     removeItem: (key: string) => { values.delete(key) },
-  } } })
-  t.after(() => { Reflect.deleteProperty(globalThis, 'window'); retireTeamContent() })
+  } })
+  t.after(retireTeamContent)
   return values
 }
 

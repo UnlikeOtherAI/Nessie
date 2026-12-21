@@ -4,7 +4,7 @@ import { act, createElement as h, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { createMemoryRouter, Outlet, RouterProvider, type Blocker } from 'react-router-dom'
 import { JSDOM } from 'jsdom'
-import { useLeaveGuard } from '../src/hooks/useLeaveGuard'
+import { useLeaveGuard } from '../src/providers/useLeaveGuard'
 import { LeaveGuardProvider } from '../src/providers/LeaveGuardProvider'
 import { installTestGlobals } from './support/install-test-globals.js'
 

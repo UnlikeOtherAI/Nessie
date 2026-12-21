@@ -25,10 +25,8 @@ import {
   storeWorkflowDraft,
 } from '../../lib/workflow-designer/draft-storage'
 import { WorkflowCanvasStructureError, type WorkflowPreservedStep } from '../../lib/workflow-designer/graph-serialization'
-import {
-  buildValidatedWorkflowPayload,
-  extractWorkflowSaveError,
-} from '../../lib/workflow-designer/validate-nodes'
+import { extractWorkflowSaveError } from '../../facades/workflows/save-error'
+import { buildValidatedWorkflowPayload } from '../../lib/workflow-designer/validate-nodes'
 import { parseWorkflowTemplate } from '../../lib/workflow-designer/template-parsing'
 import type {
   WorkflowCanvasNode,

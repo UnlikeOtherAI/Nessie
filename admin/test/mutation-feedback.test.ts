@@ -117,8 +117,9 @@ const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
   'components/features/agent-portraits/AgentPortraitsSettings.tsx':
     'Hands both style writes to PortraitStylePanel, whose useAutosave catches a rejected save and shows '
     + '"could not save" under the picker; a refused redraw start renders startRedraw.isError in PortraitRedrawOffer.',
-  'components/features/agent-portraits/PlatformPortraitRedrawSection.tsx':
-    'The one-off redraw renders start.isError as an inline alert under its counts.',
+  'facades/executors/useT3OrganizeSiteAgent.ts':
+    'The page tool returns the typed refusal from mutateT3Session to its caller. The facade maps transport failures '
+    + 'to not_sent or unknown, and the tool reports page_retired if the target went away.',
   'components/features/comms/newsletter/SetupRows.tsx':
     'Each row hands its write to SavedSelect or SavedTextField (SavedFields.tsx), which catches the rejection and '
     + 'says the refusal under the control that made it.',
@@ -176,7 +177,7 @@ const showsMutationNotices = (source: string): boolean => {
   const displayed = [...source.matchAll(guardPattern)]
     .filter((guard) => {
       const notice = source.slice(guard.index + guard[0].length)
-      return /^\s*(?:<Notice\b|<p\b[^<>]*\brole=["']alert["'])/.test(notice)
+      return /^\s*(?:\(\s*)?(?:<(?:Notice|FormError)\b|<p\b[^<>]*\brole=["']alert["'])/.test(notice)
     })
     .flatMap((guard) => [...guard[1]!.matchAll(/(\w+)\.isError/g)].map((part) => part[1]))
   return calls.length > 0 && calls.length === [...source.matchAll(/\.mutate(?:Async)?\(/g)].length
@@ -185,6 +186,9 @@ const showsMutationNotices = (source: string): boolean => {
 
 test('an inline notice must belong to the mutation that can fail', () => {
   assert.ok(showsMutationNotices('save.mutate(value); {save.isError && <Notice />}'))
+  assert.ok(showsMutationNotices('save.mutate(value); {save.isError ? <FormError /> : null}'))
+  assert.ok(showsMutationNotices('save.mutate(value); {save.isError ? (\n<p role="alert"/> ) : null}'))
+  assert.ok(!showsMutationNotices('save.mutate(value); {settings.isError ? <FormError /> : null}'))
   assert.ok(showsMutationNotices('add.mutate(value); bind.mutate(id); '
     + '{add.isError || bind.isError ? <p role="alert"/> : null}'))
   assert.ok(!showsMutationNotices('save.mutate(value); {save.isError && <p role="note"/>}'))

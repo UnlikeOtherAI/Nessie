@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { KNOWLEDGE_ICONS, KnowledgeGlyph } from '../knowledge-icons'
 import { useTranslation } from 'react-i18next'
-import { useLeaveGuard } from '../../../../hooks/useLeaveGuard'
+import { useLeaveGuard } from '../../../../providers/useLeaveGuard'
 import {
   useIndexingRefresh,
   useStorageUsage,

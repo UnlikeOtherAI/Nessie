@@ -1,5 +1,5 @@
 import { type KnowledgePageRecord, type KnowledgeVersionRecord } from '../../../facades/knowledge/hooks'
-import { knowledgeKeys } from '../../../facades/knowledge/keys'
+import { knowledgeVersionKeys } from '../../../facades/knowledge/keys'
 import { useApiQuery } from '../../../facades/shared/api-hooks'
 import { withQueryParams } from '../../../lib/url'
 
@@ -8,7 +8,7 @@ export const usePinnedFileVersion = (
 ) => {
   const exact = useApiQuery<KnowledgeVersionRecord>({
     enabled: Boolean(versionId),
-    queryKey: [...knowledgeKeys.versions(pageId), versionId, draftRevision],
+    queryKey: knowledgeVersionKeys.pinned(pageId, versionId, draftRevision),
     path: withQueryParams(`/api/v1/knowledge/pages/${pageId}/versions/${versionId}`, { draftRevision }),
     retry: false,
   })

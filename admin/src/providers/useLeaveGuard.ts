@@ -1,7 +1,7 @@
 import { useEffect, useId, useLayoutEffect, useMemo } from 'react'
 import type { Blocker } from 'react-router-dom'
-import { useLeaveGuardContext } from '../providers/LeaveGuardProvider'
-import { IDLE_BLOCKER } from '../providers/leave-guard-registry'
+import { useLeaveGuardContext } from './LeaveGuardProvider'
+import { IDLE_BLOCKER } from './leave-guard-registry'
 
 /**
  * Asks before the reader walks away from work that is still in flight.
