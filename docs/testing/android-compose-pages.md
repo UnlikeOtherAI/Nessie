@@ -420,7 +420,8 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   or autosave, the editor must give way to the update warning without another
   write. Set `mail-draft-discarded` and refresh. Expect a missing draft notice
   and New email. Repeat with a fresh link to the discarded Gmail draft and no
-  local receipt. A plain 404 with no matching action must still hide all edits.
+  local receipt. The fixture returns `502 PROVIDER_FAILED` after provider deletion.
+  Repeat with `mail-draft-gone` to cover a missing content row. A plain 404 with no matching action must still hide all edits.
   Restore the fixture with `mail-restore`.
 - Open the Operations mailbox at `/channels/inbox/mail/mailbox/<account>/compose?folder=INBOX&agentCard=<proposal>`
   with the proposal ID returned by the fixture. Check recipient, subject and
@@ -448,3 +449,23 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - On a test account with calling enabled, start a native Assistant call before
   Admin loads. Open a hosted destination and switch teams. Check that audio
   and the ongoing notification end when the original session retires.
+
+### Returning to work on Android
+
+- Visit nine ordinary rooms and a DM. Reopen Channels and choose **Recent channels**.
+  Verify the newest eight rooms in order, no DM or repeats, and no room locked in
+  the current directory. Switch teams. Check that no previous team’s entries appear.
+- Give two signed-in accounts the same name. In Account, verify both email addresses
+  and the available photos, both before and after opening a hosted destination.
+- In People and in Inbox → Customer details, assign an address. Search Locations
+  for Quay. Load the second ten and choose Quay studio 11. Search again for a
+  missing name, create it and check that the same address is assigned. Drop the
+  assignment response after creation. Retry must not create a second location.
+- Background Customer details and revoke transcript access. Return without a new
+  session. Verify the contact is hidden. Repeat for a record’s Finance tab with
+  only Finance access revoked, well before the old lease would have expired.
+- Open plain mail and expand its quoted history. Verify both web links and a phone
+  number. The phone number must open the dialler without placing a call. Verify a
+  mail link pre-fills a draft only in a writable mailbox. In HTML mail and a campaign
+  preview, check headings, long text, links, artwork, 140% text and TalkBack order.
+  Both bodies scroll with the page. Verify no remote image request before consent.

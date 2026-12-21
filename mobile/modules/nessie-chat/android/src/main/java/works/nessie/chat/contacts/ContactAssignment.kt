@@ -1,0 +1,144 @@
+package works.nessie.chat
+
+import androidx.compose.runtime.*
+import org.json.JSONObject
+import java.util.UUID
+import works.nessie.ui.*
+
+internal data class AssignmentTarget(val kind: String, val provider: String, val objectId: String, val recordId: String) {
+    fun wire() = clientsBody("kind" to kind, "provider" to provider, "objectId" to objectId, "recordId" to recordId)
+}
+
+internal fun assignmentTarget(
+    kind: String, row: JSONObject, authority: JSONObject, team: String, objectId: String,
+): AssignmentTarget? {
+    val person = kind == "person"
+    val record = if (person) row.obj("key") else row
+    val provider = record.text("provider")
+    if (authority.text("provider") != provider || authority.text("teamId") != team) return null
+    if (person && !matchesRecordTeam(team, provider, record.text("teamId"), authority.text("teamId"),
+            authority.text("provider"), authority.text("externalTeamId"))) return null
+    if (!person && record.text("teamId").ifBlank { team } != team) return null
+    val recordId = if (person) record.text("recordId") else record.id
+    val type = if (person) objectId else record.text("objectId")
+    if (objectId.isNotBlank() && type != objectId) return null
+    if (segment(type).isEmpty() || segment(recordId).isEmpty()) return null
+    return AssignmentTarget(kind, provider, type, recordId)
+}
+
+@Composable
+internal fun ContactAssignment(
+    session: PageSession, actions: PageActions, contact: JSONObject, identity: JSONObject,
+    authority: JSONObject, close: () -> Unit,
+) {
+    val team = session.route.team
+    val provider = authority.text("provider")
+    val failure = session.inbox("crm.assignment.crmFailed")
+    val current = identity.optJSONObject("assignment")
+    var created by remember { mutableStateOf<AssignmentTarget?>(null) }
+    var attempt by remember { mutableStateOf<Pair<AssignmentTarget?, String>?>(null) }
+    suspend fun assign(target: AssignmentTarget?) {
+        val request = attempt?.takeIf { it.first == target } ?: (target to UUID.randomUUID().toString())
+        attempt = request
+        val expected = current?.let {
+            AssignmentTarget(it.text("kind"), it.text("provider"), it.text("objectId"), it.text("recordId")).wire()
+        }
+        val result = session.clientsWrite(contactApi(contact.id) + "/identities/" + segment(identity.id) + "/assignment",
+            "PUT", clientsBody("requestId" to request.second, "expectedRevision" to contact.optInt("revision"),
+                "expectedTarget" to expected, "target" to target?.wire()))
+        close()
+        val resultId = result.text("contactId")
+        if (resultId.isNotEmpty() && resultId != contact.id) session.open(contactPath(resultId))
+        else actions.refresh()
+    }
+    val idle = actions.busy == null
+    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    // Creation and assignment have independent receipts. A failed second step must
+    // never put the person back into a form that creates a second record.
+    created?.let { target ->
+        PageButton(session.copy("Try again"), idle) { actions.submit("assign", failure) { assign(target) } }
+        return
+    }
+    if (current != null) PageButton(session.contacts("assignment.unlink"), idle) {
+        actions.submit("assign", failure) { assign(null) }
+    }
+    val grant = LocalGrantRevision.current
+    val catalog = readPageWithPolicy(Triple(team, provider, grant), actions.version, clearOnAccessLoss = true) {
+        session.get("$CLIENTS_API/crm-profiles/" + segment(provider) + "/" + segment(team) + "/catalog")
+            .also { require(it.text("provider") == provider && it.text("teamId") == team) }
+    }
+    ClientsRead(session, catalog, actions, failure) { data ->
+        val objects = data.obj("mapping").obj("objects")
+        var kind by remember { mutableStateOf("person") }
+        var search by remember { mutableStateOf("") }
+        var query by remember { mutableStateOf("") }
+        var creating by remember { mutableStateOf(false) }
+        val location = objects.text("location")
+        val kinds = listOf("person", "business") + listOfNotNull("location".takeIf { location.isNotBlank() })
+        val active = if (kind in kinds) kind else "person"
+        val objectId = objects.text(active).ifBlank {
+            if (active == "person" && provider == "deepcrm") data.rows("objects")
+                .firstOrNull { it.text("key") == authority.text("objectType") }?.id.orEmpty() else ""
+        }
+        val family = when (active) {
+            "person" -> "contacts"
+            "business" -> "businesses"
+            else -> "objects"
+        }
+        val scope = ClientsRecordScope(family, provider, team, if (active == "location") location else "")
+        if (creating) {
+            PageButton(session.copy("Back"), idle) { creating = false }
+            RecordEditor(session, actions, scope, null, initialName = query,
+                draftContext = "assignment/" + identity.id) { id, type ->
+                val target = AssignmentTarget(active, provider, type, id)
+                created = target
+                assign(target)
+            }
+            return@ClientsRead
+        }
+        ClientsPicker(session.contacts("assignment.assign"), active, kinds.map {
+            it to session.records("profiles.roles.$it")
+        }) { if (idle) kind = it }
+        ClientsField(session.inbox("crm.assignment.search"), search) { search = it }
+        PageButton(session.contacts("contacts.search"), idle) { query = search.trim() }
+        if (query.isNotEmpty() && query == search.trim()) {
+            val label = when (active) {
+                "person" -> "newPerson"
+                "business" -> "newBusiness"
+                else -> "newLocation"
+            }
+            PageButton(session.inbox("crm.assignment.$label", "name" to query), idle) { creating = true }
+        }
+        key(active, query, objectId, grant) {
+            var earlier by remember { mutableStateOf(emptyList<JSONObject>()) }
+            var cursor by remember { mutableStateOf("") }
+            val page = readPageWithPolicy(cursor, actions.version, clearOnAccessLoss = true) {
+                val path = if (active == "person") "$CLIENTS_API/customers" else "$CLIENTS_API/crm-records/$family"
+                session.get(clientsQuery(path, "teamId" to team, "query" to query, "cursor" to cursor,
+                    "limit" to if (active == "person") "" else "10", "objectId" to scope.objectId))
+            }
+            ClientsRead(session, page, actions, failure) { result ->
+                val rows = earlier + result.rows("records")
+                if (rows.isEmpty()) PageNote(session.inbox("crm.assignment.noResults"))
+                rows.forEach { row ->
+                    val target = assignmentTarget(active, row, authority, team, objectId)
+                    PageButton(row.clientsLabel(), idle && target != null) {
+                        if (target != null) actions.submit("assign", failure) { assign(target) }
+                    }
+                }
+                val next = result.text("nextCursor")
+                if (next.isNotBlank() && next != cursor) {
+                    val more = when (active) {
+                        "person" -> "morePeople"
+                        "business" -> "moreBusinesses"
+                        else -> "moreLocations"
+                    }
+                    PageButton(session.inbox("crm.assignment.$more"), idle && !page.loading) {
+                        earlier = rows
+                        cursor = next
+                    }
+                }
+            }
+        }
+    }
+}

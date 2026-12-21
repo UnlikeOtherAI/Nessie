@@ -30,6 +30,7 @@ internal fun RecordEditor(
     record: JSONObject?,
     initialName: String = "",
     initialValues: JSONObject = JSONObject(),
+    draftContext: String = "",
     onSaved: suspend (String, String) -> Unit,
 ) {
     val read = readPage(session.route.owner to scope.base, actions.version) {
@@ -40,7 +41,7 @@ internal fun RecordEditor(
         val base = scope.copy(kind = schema.text("kind").ifEmpty { scope.kind }, objectId = objectId).base
         var result by remember(base, record?.id) { mutableStateOf<JSONObject?>(null) }
         val context = JSONArray(listOf("crm", schema.text("provider"), schema.text("authorityId"),
-            schema.text("authorityBinding"), objectId, session.route.address, record?.id.orEmpty())).toString()
+            schema.text("authorityBinding"), objectId, draftContext.ifEmpty { session.route.address }, record?.id.orEmpty())).toString()
         val store = rememberClientDraftStore(session, context)
         val saved = readPage(store, 0) { if (record == null) store.read() else JSONObject() }
         if (saved.failed) NessieErrorState(session.records("create.keepOpen"))

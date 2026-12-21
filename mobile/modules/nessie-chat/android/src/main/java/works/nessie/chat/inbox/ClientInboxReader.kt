@@ -7,6 +7,7 @@ import works.nessie.ui.*
 
 @Composable
 internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean, actions: PageActions) {
+    val visibility = if (client) visibleReadKey() ?: return else Unit
     val route = "/comms/conversations/" + segment(id)
     val base = "$CLIENT_CONVERSATIONS/${segment(id)}"
     val query = session.clientsQueryValues()
@@ -17,7 +18,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
     val grant = LocalGrantRevision.current
     var invalidation by remember(path) { mutableIntStateOf(0) }
     var activity by remember(path) { mutableIntStateOf(0) }
-    val read = readPageWithPolicy(Triple(path, grant, invalidation), actions.version + activity, clearOnAccessLoss = true) {
+    val read = readPageWithPolicy(listOf(path, grant, invalidation, visibility), actions.version + activity, clearOnAccessLoss = true) {
         session.get(path)
     }
     if (!client && !read.accessLost) InboxLive(session, path, 10_000L, read.loading || actions.busy != null) { activity++ }
@@ -61,7 +62,7 @@ internal fun ClientInboxReader(session: PageSession, id: String, client: Boolean
         subtitle = subject.takeIf { it.isNotBlank() && name.isNotBlank() && it != name }) {
         if (value == null) return@ClientsNativeScreen
         if (client) {
-            InboxClientDetails(session, base, conversation, actions)
+            key(visibility) { InboxClientDetails(session, base, conversation, actions) }
             return@ClientsNativeScreen
         }
         val anchor = ticketAnchor
@@ -189,7 +190,7 @@ private fun InboxClientDetails(session: PageSession, base: String, conversation:
         return
     }
     val path = "/api/v1/comms/contacts/$contactId"
-    val read = readPage(path to LocalGrantRevision.current, actions.version) { session.get(path) }
+    val read = readPageWithPolicy(path to LocalGrantRevision.current, actions.version, clearOnAccessLoss = true) { session.get(path) }
     if (read.failed) NessieErrorState(session.inbox("tickets.retry"), onRetry = actions::refresh)
     val contact = read.value?.obj("contact") ?: return
     if (contact.text("teamId") != session.route.team) return

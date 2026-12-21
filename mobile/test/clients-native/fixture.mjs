@@ -248,7 +248,7 @@ export function createNativeClientsFixture() {
           replyTo: 'proofs@example.invalid', attachments: proofAttachments(pathname, row.id) } : {}),
         body: row.body + (row.bodyFormat === 'html'
         ? '<p><a href="mailto:proof+print@studio.invalid?subject=Colour%20proof&amp;body=Hello%20Casey">Email the studio</a></p>'
-        : '\r\n> Please check the print budget.') })),
+        : '\r\nhttps://example.invalid/proof or +1 202-555-0123\r\n> Please check the print budget. https://example.invalid/quote') })),
     }))
     if (await journeys.handle(route, request, shared) !== false) return
     if (pathname === '/api/auth/me') return shared(me => {

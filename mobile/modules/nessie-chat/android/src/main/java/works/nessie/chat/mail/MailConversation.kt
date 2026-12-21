@@ -87,14 +87,12 @@ internal fun MailThread(
                     openSeededDraft(message, "resend", draft)
                 }
                 val raw = message.text("body")
+                val composeLink: ((MailLink) -> Unit)? = if (!grant.optBoolean("canCompose")) null else { link ->
+                    openSeededDraft(message, "mailto", link)
+                }
                 if (message.text("bodyFormat") == "html") {
-                    MailReading(
-                        session, raw, message.id, message.optBoolean("blockedRemoteContent"),
-                        onCompose = if (!grant.optBoolean("canCompose")) null else { link ->
-                            openSeededDraft(message, "mailto", link)
-                        },
-                    )
-                } else PlainMailReading(session, raw)
+                    MailReading(session, raw, message.id, message.optBoolean("blockedRemoteContent"), composeLink)
+                } else PlainMailReading(session, raw, composeLink)
                 val zip = message.text("downloadZipPath")
                 if (zip.startsWith("$endpoint/messages/")) PageButton(session.copy("Download All (.zip)"), actions.busy == null) {
                     saveFile(zip, "attachments.zip")

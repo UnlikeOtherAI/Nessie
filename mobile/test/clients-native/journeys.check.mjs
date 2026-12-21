@@ -82,6 +82,20 @@ export async function checkDirectory({ read, request }, teamId) {
   assert.equal(person.label, 'Casey Morgan')
   assert.equal(person.identities[0].assignment.recordId, row.id)
   assert.deepEqual((await read(directory + cursor)).records, second.records)
+  const pick = endpoint + '?' + new URLSearchParams({ teamId, objectId: row.objectId, limit: 10, query: 'Quay' })
+  const matches = await read(pick)
+  assert.equal(matches.records.length, 10)
+  const more = await read(pick + '&cursor=' + encodeURIComponent(matches.nextCursor))
+  assert.equal(more.records[0].displayName, 'Quay studio 11')
+  const personPath = '/api/v1/comms/contacts/' + person.id
+  const assign = personPath + '/identities/' + person.identities[0].id + '/assignment'
+  const target = recordId => ({ kind: 'location', provider: row.provider, objectId: row.objectId, recordId })
+  const input = { requestId: '07777777-7777-4777-8777-777777777777', expectedRevision: person.revision,
+    expectedTarget: target(row.id), target: target(more.records[0].id) }
+  assert.equal((await request(assign, 'PUT', input)).status, 200)
+  assert.equal((await request(assign, 'PUT', input)).status, 200)
+  assert.equal((await request(assign, 'PUT', { ...input, target: null })).status, 409)
+  assert.equal((await read(personPath)).contact.identities[0].assignment.label, 'Quay studio 11')
 }
 
 export async function checkOutbox({ read, request, control, state }) {

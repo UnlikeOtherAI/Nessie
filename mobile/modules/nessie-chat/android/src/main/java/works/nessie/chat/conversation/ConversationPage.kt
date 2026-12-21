@@ -79,6 +79,8 @@ internal fun ConversationPage(session: PageSession) {
     }
     val restricted = detail.value?.text("access") == "limited"
     val room = detail.value?.optJSONObject("channel")
+    if (!restricted && room != null && room.id == address.channel && room.text("type") != "dm" &&
+        !room.optBoolean("isGroupDm")) RememberChannelVisit(session, room.id)
     // The single-room endpoint projects the access record. Principal-bound
     // assistants are projected by the channel directory, as in ChatDirectory.
     val needsPresences = room != null && room.id == address.channel &&

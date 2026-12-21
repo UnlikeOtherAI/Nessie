@@ -29,6 +29,14 @@ class MailDraftAdmissionTest {
         assertEquals(null, smtpReceiptId("mailbox", "INVALID_RECIPIENT", id))
     }
 
+    @Test fun aDiscardedGmailDraftMayFailAtTheProviderOrInTheLocalLookup() {
+        assertTrue(verifyMissingGmailAction("gmail", "HTTP_404", null))
+        assertTrue(verifyMissingGmailAction("gmail", "HTTP_502", "PROVIDER_FAILED"))
+        assertFalse(verifyMissingGmailAction("gmail", "HTTP_403", "PROVIDER_FAILED"))
+        assertFalse(verifyMissingGmailAction("gmail", "HTTP_502", null))
+        assertFalse(verifyMissingGmailAction("microsoft", "HTTP_404", null))
+    }
+
     @Test fun gmailMustRoundTripTheBodyAndEveryLiveAttachment() {
         assertTrue(canEditGmailDraft(true, emptyList()))
         assertTrue(canEditGmailDraft(true, listOf("proof", "estimate")))

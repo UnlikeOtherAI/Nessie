@@ -1,37 +1,23 @@
 package works.nessie.chat
 
-import android.graphics.BitmapFactory
-import android.util.Base64
 import androidx.compose.runtime.*
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.painter.BitmapPainter
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import works.nessie.ui.*
 
-/** Shell pictures are inert raster data. Remote and authenticated URLs do not go through an image loader. */
+/** Only the signed-in account directory may supply an external HTTPS photo.
+ * Embedded shell and transcript pictures continue to be data only. */
 @Composable
-internal fun menuPicture(value: String): BitmapPainter? {
-    if (value.length !in 24..7_000_000 || !value.startsWith("data:image/") || !value.contains(";base64,")) return null
-    val source = value.substringAfter(";base64,")
-    return produceState<BitmapPainter?>(null, source) {
-        this.value = null
-        this.value = withContext(Dispatchers.Default) {
-            runCatching {
-                val bytes = Base64.decode(source, Base64.DEFAULT)
-                val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
-                check(options.outWidth in 1..8192 && options.outHeight in 1..8192)
-                options.inJustDecodeBounds = false
-                options.inSampleSize = 1
-                while (maxOf(options.outWidth, options.outHeight) / options.inSampleSize > 160) options.inSampleSize *= 2
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)?.let { BitmapPainter(it.asImageBitmap()) }
-            }.getOrNull()
-        }
-    }.value
+internal fun menuPicture(value: String, account: Boolean = false): BitmapPainter? {
+    val public = account && value.startsWith("https://")
+    if (!public && !value.startsWith("data:image/")) return null
+    return key(value, public) {
+        produceState<BitmapPainter?>(null) {
+            this.value = readingImage(value, public, 160)?.let { BitmapPainter(it) }
+        }.value
+    }
 }
 
 private data class AccountData(val user: JSONObject, val statuses: List<JSONObject>, val presence: JSONObject?)
@@ -68,8 +54,10 @@ internal fun AccountPage(session: PageSession) {
                 onClick = { session.open("/login?intent=add-account") })
             session.route.accounts.forEach { row ->
                 val user = row.obj("user")
-                val label = user.text("displayName")
-                NessieListRow(label, leading = NessieRowLeading.Avatar(label),
+                val email = user.text("email")
+                val label = user.text("displayName").ifBlank { email }
+                NessieListRow(label, subtitle = email.takeIf { it.isNotBlank() && it != label },
+                    leading = NessieRowLeading.Avatar(label, menuPicture(user.text("avatarUrl"), account = true)),
                     onClick = { session.emit("switch-account", user.id) })
             }
         }

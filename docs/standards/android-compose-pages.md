@@ -178,7 +178,19 @@ Only edit an existing Gmail draft when the live provider marks it editable and
 every attachment has a stable fingerprint. Otherwise point to Gmail. Keep an
 unconfirmed draft update distinct from an unconfirmed delivery. Before a Gmail
 replacement, checkpoint its action ID. Reconcile failures before editing again.
-A discarded action ends the draft and offers a new email.
+A discarded action ends the draft and offers a new email. If Gmail content
+is missing (404 or 502 PROVIDER_FAILED), first verify the scoped action. A
+provider error alone never establishes discard or permits editing.
+
+Display email and campaign bodies in the page's native text flow. Treat markup
+as inert input. Only an explicit per-message decision enables remote images.
+Preview links stay inactive. Use the dialler for phone numbers in mail.
+
+Keep the eight most recent ordinary room IDs per signed-in team. Resolve their
+names and access through the live directory. Customer details and Finance need
+new authorised reads after the page resumes, even on the same credential.
+Assigning an address reuses the team record editor. Keep the creation receipt
+separate from the assignment request so retrying cannot create a second record.
 For an agent's mail proposal, accept the current `/channels/inbox/mail/` and
 older `/mail/` links. Match the exact path and resolved edit action to the requested
 card, account, folder and thread before applying any fields. Load the signature

@@ -52,6 +52,9 @@ internal data class MailComposeSeed(
     val unsupportedFiles: List<JSONObject>? = null, val proposal: MailProposal? = null,
 )
 
+internal fun verifyMissingGmailAction(source: String, failure: String, reason: String?) =
+    source == "gmail" && (failure == "HTTP_404" || (failure == "HTTP_502" && reason == "PROVIDER_FAILED"))
+
 internal fun canEditGmailDraft(editable: Boolean, fingerprints: List<String>): Boolean =
     editable && fingerprints.none(String::isBlank)
 
@@ -87,7 +90,7 @@ internal suspend fun loadMailComposeSeed(
         } catch (failure: PageFailure) {
             // A discarded Gmail action can outlive its provider draft. Only
             // its scoped status can distinguish that case from an ordinary 404.
-            if (failure.code != "HTTP_404" || account.source != "gmail") throw failure
+            if (!verifyMissingGmailAction(account.source, failure.code, failure.detail?.text("code"))) throw failure
             val state = session.readMailSendAction(account, draftId).text("state")
             if (state !in setOf("discarded", "update_unknown")) throw failure
             return MailComposeSeed(JSONObject(), receipt.put("actionId", draftId).put("status", state))
