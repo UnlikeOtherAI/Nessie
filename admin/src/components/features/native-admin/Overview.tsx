@@ -1,7 +1,7 @@
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useOverview } from '../overview/useOverview'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher } from './screen'
+import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 
 export default function Overview({ publish }: AdminPublisher) {
   const { text, t, billingText, allowed, administration, overview, unchecked, billingUnchecked, attention,

@@ -6,13 +6,15 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAdminNavViewer } from './admin-menu/useAdminNavViewer'
 import { adminNavItemTranslationKey, getAdminHomeDoorways, SUPER_USERS_PATH } from './admin-nav-items'
 import { AdminContent } from '../../components/features/native-admin/AdminContent'
-import type { AdminItem, AdminPublisher } from '../../components/features/native-admin/screen'
+import type { AdminItem, AdminPublisher } from '../../lib/native-admin-presentation'
 
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const SiteAgents = lazy(() => import('../../components/features/native-admin/SiteAgents'))
 const SiteAgentEditor = lazy(() => import('../../components/features/native-admin/SiteAgentEditor'))
 const BillingCycles = lazy(() => import('../../components/features/native-admin/BillingCycles'))
 const BillingInvoices = lazy(() => import('../../components/features/native-admin/BillingInvoices'))
+const AuditEntry = lazy(() => import('../../components/features/native-admin/AuditEntry'))
+const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
 const Overview = lazy(() => import('../../components/features/native-admin/Overview'))
@@ -34,17 +36,21 @@ function SuperUsers({ publish }: AdminPublisher) {
 const pages = {
   agents: Agents, siteAgents: SiteAgents, siteAgent: SiteAgentEditor, newSiteAgent: SiteAgentEditor,
   billingCycles: BillingCycles, billingInvoices: BillingInvoices,
+  auditEntry: AuditEntry, storeReview: StoreReview,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
-const restricted = new Set<NativeAdminPage>(['superUsers'])
+const restricted = new Set<NativeAdminPage>(['superUsers', 'storeReview'])
 
 export default function NativeAdmin({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
   const superAdmin = useIsSuperAdmin()
-  const { t } = useTranslation('common')
+  const { t: common } = useTranslation('common')
   const { t: shell } = useTranslation('shell')
+  const { t: store } = useTranslation('agentStore')
   if (restricted.has(page) && !superAdmin) {
+    if (page === 'storeReview') return <AdminContent title={store('review.title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: store('review.notReviewer') }]} />
     return <AdminContent title={shell('adminNav.adminNavigation.items.superUsers')} publish={publish}
-      items={[{ kind: 'empty', id: 'denied', label: t('superAdminAccessRequired') }]} />
+      items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
   }
   const Page = pages[page]
   return <Page publish={publish} />

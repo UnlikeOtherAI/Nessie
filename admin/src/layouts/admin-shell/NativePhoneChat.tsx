@@ -4,7 +4,7 @@ import { useNativeKelpiePresentation } from '../../facades/kelpie/useNativeKelpi
 import { buildChannelMessagePath } from '@nessie/schemas'
 import { ANDROID_PAGE_HANDOFF_MS, nativeAdminPage } from '@nessie/screen-bar'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { AdminPresentation } from '../../components/features/native-admin/screen'
+import { AdminPresentation } from '../../lib/native-admin-presentation'
 import { useLocation } from 'react-router-dom'
 import {
   isAndroidNativePage, isNativeAdminRoute, nativeClientsSections, nativeStackForm, readNativeShellInfo,
@@ -138,7 +138,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const adminPage = isRoute && isNativeAdminRoute(path, shell) ? nativeAdminPage(path) : undefined
-  const admin = useMemo(() => adminPage ? new AdminPresentation(path, { routeKey, generation: scope.generation }) : null,
+  const admin = useMemo(() =>
+    adminPage ? new AdminPresentation(path, { routeKey, generation: scope.generation }) : null,
     [adminPage, path, routeKey, scope.generation])
   const [published, setPublished] = useState<{
     routeKey: string; generation: string; model: ChannelPanel; json: string
@@ -375,7 +376,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     }
   }, [
     path, cleanPath, routeKey, isRoute, signedIn, userId, teamId, organizationId,
-    sessionMode, readCurrentAccountSlot, home, scope, browserClientId, highlightMessageId, onAndroidPage, sheetFor, admin,
+    sessionMode, readCurrentAccountSlot, home, scope, browserClientId, highlightMessageId, onAndroidPage, sheetFor,
+    admin,
   ])
   useEffect(() => {
     if (token) sendToken.current?.(token)

@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PAGE_SIZE_OPTIONS } from '@nessie/schemas'
 import type { PaginationFooterProps } from '../../shared/PaginationFooter'
-import type { AdminItem, AdminPublisher, AdminScreen } from './screen'
+import type { AdminItem, AdminPublisher, AdminScreen } from '../../../lib/native-admin-presentation'
 
 /** Mounted in place of the route's web view. Publish only a committed render. */
 export function AdminContent({ publish, ...screen }: AdminPublisher & AdminScreen) {

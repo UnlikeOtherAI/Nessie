@@ -4,7 +4,7 @@ import { useSiteAgentInstallations } from '../../../facades/site-agents/hooks'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher } from './screen'
+import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 import { useAgentTabs } from './useAgentTabs'
 
 export default function SiteAgents({ publish }: AdminPublisher) {

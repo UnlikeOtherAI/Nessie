@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { NATIVE_ADMIN_PAGES, isComposePage, nativeAdminPage } from '@nessie/screen-bar'
-import { AdminPresentation, type AdminScreen } from '../src/components/features/native-admin/screen'
+import { AdminPresentation, type AdminScreen } from '../src/lib/native-admin-presentation'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { isAndroidNativePage, isNativeAdminRoute, type NativeShellInfo } from '../src/lib/native-shell'
 import { matchSurface } from '../src/navigation/surfaces'
@@ -47,7 +47,9 @@ test('Admin keeps the shared menu and only takes queries the page understands', 
   assert.equal(nativeAdminPage('/admin/agents?scope=built-in&cursor=a%2Fb&page=1&limit=25'), 'agents')
   assert.equal(nativeAdminPage('/admin/billing/invoices?billing_mode=sandbox'), 'billingInvoices')
   assert.equal(nativeAdminPage('/admin/billing/cycles?billing_mode=live'), 'billingCycles')
+  assert.equal(nativeAdminPage('/admin/advanced/agent-store-review?status=decided'), 'storeReview')
   for (const path of ['/admin/billing/cycles?billing_mode=unknown',
+    '/admin/advanced/agent-store-review?status=all', '/admin/security/audit/invalid',
     '/admin/billing/invoices?billing_mode=live&billing_mode=sandbox', '/admin', '/settings', '/admin/site-agents/:installationId', '/admin/agents?page=Infinity', '/admin/agents?team=other', '/admin/agents?scope=mine&scope=shared',
     '/admin/agents?scope=unknown', '/admin/agents#edit', '/admin/advanced/super-users?agentCard=1',
     '/admin/../agents', '//admin/agents', '/admin/agents/extra/unknown', '/admin/agents?organizationId=other']) {

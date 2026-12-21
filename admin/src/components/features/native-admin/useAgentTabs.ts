@@ -1,5 +1,5 @@
 import { useAgentsHomeTabs } from '../agents/AgentsHomeTabs'
-import type { AdminItem } from './screen'
+import type { AdminItem } from '../../../lib/native-admin-presentation'
 
 export function useAgentTabs(): AdminItem {
   const { items, label, pathname, onChange } = useAgentsHomeTabs()

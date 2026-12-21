@@ -1,6 +1,6 @@
 import { useTeamsList } from '../settings/useTeamsList'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher } from './screen'
+import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 
 export default function Teams({ publish }: AdminPublisher) {
   const { t, teams, pageRows, footer, open, describe } = useTeamsList()

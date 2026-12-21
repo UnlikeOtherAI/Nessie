@@ -13,7 +13,7 @@ import { canEditAgentRecord, useAgentEditViewer } from '../agents/agent-edit-aut
 import { AGENT_LIST_TABS } from '../agents/agents-list-tabs'
 import { useAgentsList } from '../agents/useAgentsList'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher, AdminSheet } from './screen'
+import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-admin-presentation'
 import { useAgentTabs } from './useAgentTabs'
 
 type Status = Pick<NonNullable<ReturnType<typeof useAvailabilityLabel>>, 'label' | 'repair'>
@@ -21,7 +21,9 @@ type Status = Pick<NonNullable<ReturnType<typeof useAvailabilityLabel>>, 'label'
 function Availability({ agent, canRepair, isLocal, report }: {
   agent: AgentRecord; canRepair: boolean; isLocal: boolean; report: (id: string, status: Status) => void
 }) {
-  const result = useAvailabilityLabel({ agentId: agent.id, builtin: agent, provider: agent.provider, isLocal, canRepair })
+  const result = useAvailabilityLabel({
+    agentId: agent.id, builtin: agent, provider: agent.provider, isLocal, canRepair,
+  })
   const label = result?.label ?? ''
   const repair = !!result?.repair
   useLayoutEffect(() => { report(agent.id, { label, repair }) }, [agent.id, label, repair, report])
@@ -59,14 +61,16 @@ function useAgentRemoval() {
         busy.current = false
       }
     }
+    const overLimit = download.error instanceof RangeError
     const items: AdminItem[] = [
-      { kind: 'notice', id: 'warning', tone: 'warning', label: t('list.deleteBody', { name: agent.name }) },
-      { kind: 'button', id: 'download', label: t(download.isPending ? 'list.preparingZip' : 'list.downloadZip'),
-        run: () => void submit(true), disabled },
+      { kind: 'notice', id: 'warning', tone: 'warning', label: t('list.deleteWarning', { name: agent.name }) },
     ]
-    if (download.isSuccess) items.push({ kind: 'notice', id: 'started', label: t('list.zipStarted'), tone: 'success' })
     if (download.isError) items.push({ kind: 'notice', id: 'download-error', tone: 'danger',
-      label: t(download.error instanceof RangeError ? 'list.downloadLimit' : 'list.downloadFailed') })
+      label: t(overLimit ? 'list.downloadLimit' : 'list.downloadDocumentsFailed') })
+    items.push({ kind: 'button', id: 'download', disabled: disabled || overLimit, run: () => void submit(true),
+      label: download.isPending ? t('list.preparingZip')
+        : t(download.isError && !overLimit ? 'list.retryDocumentsZip' : 'list.downloadDocumentsZip') })
+    if (download.isSuccess) items.push({ kind: 'notice', id: 'started', label: t('list.zipStarted'), tone: 'success' })
     if (remove.isError) items.push({ kind: 'notice', id: 'delete-error', tone: 'danger',
       label: formErrorMessage(remove.error, t('list.deleteFailed')) })
     items.push(
@@ -108,8 +112,9 @@ export default function Agents({ publish }: AdminPublisher) {
   if (!pending) for (const agent of list.items) {
     const name = agentDisplayName(agent, t)
     const owner = agent.systemManaged ? t('ownership.providedByNessie')
-      : !agent.owner ? t('overhaul.managedByTeam') : memberDisplayName(agent.owner.displayName)
-        ?? t('ownership.unnamedMember')
+      : !agent.owner ? t('overhaul.managedByTeam') : t('ownership.ownedByNamed', {
+        name: memberDisplayName(agent.owner.displayName) ?? t('ownership.unnamedMember'),
+      })
     const local = availabilitySource({
       provider: agent.provider, builtin: agent, localBindingId: agent.localInferenceBindingId,
       agentId: agent.id, canRepair: false,

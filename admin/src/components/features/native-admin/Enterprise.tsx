@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useCurrentOrganization } from '../../../facades/organization/hooks'
 import { useDomainSettings } from '../settings/useDomainSettings'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher, AdminSheet } from './screen'
+import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-admin-presentation'
 
 export default function Enterprise({ publish }: AdminPublisher) {
   const { t } = useTranslation('settings')

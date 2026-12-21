@@ -11,7 +11,7 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { validateSiteAgent, type SiteAgentFieldErrors } from '../site-agents/validation'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher, AdminSheet, FormValues } from './screen'
+import type { AdminItem, AdminPublisher, AdminSheet, FormValues } from '../../../lib/native-admin-presentation'
 import { useHostIdentity } from './useHostIdentity'
 
 const home = '/admin/site-agents'

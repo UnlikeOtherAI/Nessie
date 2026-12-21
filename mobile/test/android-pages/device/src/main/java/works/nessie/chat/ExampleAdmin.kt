@@ -32,14 +32,15 @@ internal class ExampleAdmin {
             else -> """$filters,{"kind":"row","id":"description",
                 "label":"Agents that work in shared channels, built and run by your team."},
                 {"id":"proof","kind":"row","label":"Studio assistant","avatar":true,"run":9,
-                "detail":"Illustrator · Active · Jo Smith","choices":[
+                "detail":"Illustrator · Active · Owned by Jo Smith","choices":[
                 {"id":"delete","label":"Delete Studio assistant","danger":true,"run":5}]}"""
         }
         val failure = if (!downloadFailed) "" else """{"kind":"notice","id":"failed","tone":"danger",
-            "label":"The ZIP could not be downloaded. Your agent and its documents have not been deleted."},"""
+            "label":"Couldn’t download the ZIP. Nothing has been deleted. Try again before deleting if you want to keep the documents."},"""
+        val downloadLabel = if (downloadFailed) "Try download again" else "Download documents (ZIP)"
         val sheet = if (!confirming) "" else ""","sheet":{"title":"Delete Studio assistant?","close":6,"items":[
-            {"kind":"notice","id":"warning","tone":"warning","label":"Studio assistant will be removed from every channel, its triggers deleted and current runs cancelled. Its document folders and files will be deleted. Past messages and references will identify it as “Retired Agent”."},
-            {"kind":"button","id":"download","label":"Download ZIP","run":11},$failure
+            {"kind":"notice","id":"warning","tone":"warning","label":"This can’t be undone. The document folders and files for Studio assistant will be deleted. The agent will leave every channel, its triggers will be deleted and its current work will stop. Past messages and references will show “Retired Agent”."},
+            $failure{"kind":"button","id":"download","label":"$downloadLabel","run":11},
             {"kind":"button","id":"confirm","danger":true,"primary":true,"label":"Delete agent","run":7},
             {"kind":"button","id":"cancel","label":"Cancel","run":6}]}"""
         val screen = JSONObject("""{"title":"Agents","items":[$tabs,$items]$sheet}""")

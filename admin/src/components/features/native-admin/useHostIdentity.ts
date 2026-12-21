@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useConfigureSiteAgentHostIdentity, useSiteAgentHostIdentity } from '../../../facades/site-agents/host-identity'
 import { validateHostIdentityInput } from '../site-agents/validation'
 import { useAdminList } from './AdminContent'
-import type { AdminItem, FormValues } from './screen'
+import type { AdminItem, FormValues } from '../../../lib/native-admin-presentation'
 
 export function useHostIdentity(id: string) {
   const { t } = useTranslation('siteAgents')

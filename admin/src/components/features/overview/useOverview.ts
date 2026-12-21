@@ -44,6 +44,7 @@ export const useOverview = () => {
     || (canReadBilling && !credits.isPending && (credits.isError || attention?.state !== 'confirmed')))
 
   return {
-    text, t, billingText, allowed, administration, overview, unchecked, billingUnchecked, attention, billingPending, rows,
+    text, t, billingText, allowed, administration, overview, unchecked, billingUnchecked,
+    attention, billingPending, rows,
   }
 }

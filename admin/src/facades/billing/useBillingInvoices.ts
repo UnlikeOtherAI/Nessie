@@ -71,6 +71,7 @@ export const useBillingInvoices = () => {
   const invoice = selectedId ? detail.data : null
   const historyPending = !selectedId && list.error instanceof ApiClientError
     && list.error.code === 'BILLING_ADDON_HISTORY_RECONCILIATION_REQUIRED'
-  return { t, i18n, month, setMonth, setCursor, selectedId, setSelectedId, capability, canRead, list, detail, billingMode,
+  return { t, i18n, month, setMonth, setCursor, selectedId, setSelectedId, capability, canRead,
+    list, detail, billingMode,
     invoices, downloading, downloadError, download, invoice, historyPending }
 }

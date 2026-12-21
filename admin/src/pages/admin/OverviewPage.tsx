@@ -19,7 +19,8 @@ import { useOpenRoute } from '../../navigation/useOpenRoute'
 export const OverviewPage = () => {
   const open = useOpenRoute()
   const {
-    text, t, billingText, allowed, administration, overview, unchecked, billingUnchecked, attention, billingPending, rows,
+    text, t, billingText, allowed, administration, overview, unchecked, billingUnchecked,
+    attention, billingPending, rows,
   } = useOverview()
 
   return (

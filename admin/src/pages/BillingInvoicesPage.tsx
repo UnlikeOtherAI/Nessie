@@ -5,7 +5,8 @@ import { formatCreditCount } from '../facades/billing/credit-display'
 import { useBillingInvoices } from '../facades/billing/useBillingInvoices'
 
 export const BillingInvoicesPage = () => {
-  const { t, i18n, month, setMonth, setCursor, selectedId, setSelectedId, capability, canRead, list, detail, billingMode,
+  const { t, i18n, month, setMonth, setCursor, selectedId, setSelectedId, capability, canRead,
+    list, detail, billingMode,
     invoices, downloading, downloadError, download, invoice, historyPending } = useBillingInvoices()
   return <section className="flex h-full min-h-0 flex-col">
     <ScreenHeader title={t('invoices.title')} />

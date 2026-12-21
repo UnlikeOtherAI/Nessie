@@ -1,7 +1,7 @@
 import { useBillingInvoices } from '../../../facades/billing/useBillingInvoices'
 import { formatCreditCount } from '../../../facades/billing/credit-display'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher } from './screen'
+import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 
 type Invoices = ReturnType<typeof useBillingInvoices>
 

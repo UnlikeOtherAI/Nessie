@@ -128,7 +128,11 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
         "button", "submit" -> NessiePageMargin {
             NessieButton(
                 label, { send(run) }, destructive = danger, fullWidth = true, enabled = !item.optBoolean("disabled"),
-                variant = if (item.optBoolean("primary")) NessieButtonVariant.Primary else NessieButtonVariant.Secondary,
+                variant = when {
+                    !item.optBoolean("primary") -> NessieButtonVariant.Secondary
+                    danger -> NessieButtonVariant.Tinted
+                    else -> NessieButtonVariant.Primary
+                },
             )
         }
         "empty" -> NessieEmptyState(label, message = detail)

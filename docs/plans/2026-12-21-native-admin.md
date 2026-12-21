@@ -89,7 +89,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/billing/cycles` | `BillingCyclesPage` | Native |
 | `/admin/billing/invoices` | `BillingInvoicesPage` | Native |
 | `/admin/security` | `AdminSecurityPage` | Hosted |
-| `/admin/security/audit/:entryId` | `AuditEntryPage` | Hosted |
+| `/admin/security/audit/:entryId` | `AuditEntryPage` | Native |
 | `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | Hosted |
 | `/admin/advanced/tools` | `ToolsPage` | Hosted |
 | `/admin/advanced/tools/:toolId` | `ToolDetailPage` | Hosted |
@@ -107,7 +107,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/health` | `OpsHealthPage` | Hosted |
 | `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | Hosted |
 | `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | Hosted |
-| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | Hosted |
+| `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | Native |
 | `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | Hosted |
 | `/admin/advanced/safeguarding` | `SafeguardingPage` | Hosted |
 | `/admin/advanced/safeguarding/:caseId` | `SafeguardingCasePage` | Hosted |

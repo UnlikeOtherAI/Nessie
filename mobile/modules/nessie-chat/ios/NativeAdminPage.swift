@@ -107,7 +107,7 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).nessiePageMargin()
     case .button, .submit:
       NessieButton(
-        label, variant: item.primary == true ? .primary : .secondary,
+        label, variant: item.primary == true ? (item.danger == true ? .tinted : .primary) : .secondary,
         destructive: item.danger == true, fullWidth: true
       ) { send(item.run) }
       .disabled(item.disabled == true)

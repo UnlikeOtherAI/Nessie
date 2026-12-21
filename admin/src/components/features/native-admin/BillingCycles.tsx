@@ -1,7 +1,7 @@
 import { stateKeys, useBillingCycles } from '../../../facades/billing/useBillingCycles'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { AdminContent, useAdminList } from './AdminContent'
-import type { AdminItem, AdminPublisher } from './screen'
+import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 
 type Cycles = ReturnType<typeof useBillingCycles>
 
@@ -53,7 +53,8 @@ function cycleDetails({ cycle, t, utcDate, credits, pendingDocument, download, d
   if (voided) items.push({ kind: 'notice', id: 'void', label: t('cycles.voidedNoDue') })
   for (const total of cycle.totals) {
     if (!voided) row('total-' + total.currency, t('cycles.totals', {
-      subscription: total.subscription.display, usage: total.usage_charge.display, credits: total.credits_applied.display,
+      subscription: total.subscription.display, usage: total.usage_charge.display,
+      credits: total.credits_applied.display,
       due: total.total_due.display, paid: total.total_paid.display, outstanding: total.outstanding.display,
     }))
     if (total.customer_credit_due) row('due-' + total.currency,
