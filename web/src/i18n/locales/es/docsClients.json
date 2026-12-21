@@ -287,7 +287,8 @@
     ],
     "after": [
       "Un mensaje que no necesita respuesta, como un agradecimiento, puede marcarse como <strong>No requiere respuesta</strong> desde su menú, de modo que la conversación deje de contar como pendiente.",
-      "Un primer mensaje enviado desde la <strong>Bandeja de salida</strong> espera en <strong>Bandeja de salida</strong> › <strong>Enviados</strong>; cuando el cliente responde, la conversación aparece en la <strong>Bandeja de entrada</strong>."
+      "Un primer mensaje enviado desde la <strong>Bandeja de salida</strong> espera en <strong>Bandeja de salida</strong> › <strong>Enviados</strong>; cuando el cliente responde, la conversación aparece en la <strong>Bandeja de entrada</strong>.",
+      "Si gestionas la conversación y un archivo adjunto no se carga, vuelve a intentarlo desde el menú del mensaje."
     ],
     "figure": {
       "alt": "Una conversación de Facebook en la bandeja de Clientes tras Tomar el control, con Reanudar respuestas automáticas encima de los mensajes y el cuadro de respuesta debajo.",
@@ -363,7 +364,8 @@
       "Un propietario o administrador de la organización configura el pie en <strong>Admin</strong> › <strong>Direcciones de correo</strong> › <strong>Firmas de correo</strong>. Parte de un diseño o usa <strong>Cambiar el diseño</strong>, y luego elige una disposición, un logotipo, un color de acento, un separador, un banner enlazado y la letra pequeña. Selecciona una imagen en los datos de la firma para usar <strong>Añadir enlace</strong> o <strong>Describir la imagen</strong>. Activa <strong>Usar en todas las direcciones de correo</strong> para que sea la firma predeterminada de la empresa. Cada dirección puede elegir lo suyo en <strong>Usar la firma de la empresa</strong>.",
       "Usa imágenes de firma de menos de 100 KB siempre que puedas. El límite de subida es de 500 KB por imagen.",
       "Rellena tus propios datos de firma en <strong>Tus ajustes</strong> › <strong>Perfil</strong>.",
-      "Los administradores de la organización pueden añadir firmas para todos y los de equipo, para su propio equipo. Elige tu firma para ese equipo en tu perfil o al redactar un correo."
+      "Los administradores de la organización pueden añadir firmas para todos y los de equipo, para su propio equipo. Elige tu firma para ese equipo en tu perfil o al redactar un correo.",
+      "Si no se ha confirmado la entrega, revisa la carpeta de enviados de tu proveedor antes de escribir otro correo."
     ]
   },
   "translate": {

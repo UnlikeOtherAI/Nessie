@@ -287,7 +287,8 @@
     ],
     "after": [
       "En besked, der ikke kræver et svar, fx et tak, kan markeres <strong>Intet svar nødvendigt</strong> fra dens menu, så samtalen holder op med at tælle som ventende.",
-      "En første besked sendt fra <strong>Udbakke</strong> venter under <strong>Udbakke</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Indbakke</strong>."
+      "En første besked sendt fra <strong>Udbakke</strong> venter under <strong>Udbakke</strong> › <strong>Sendt</strong>; når kunden svarer, vises samtalen i <strong>Indbakke</strong>.",
+      "Hvis du administrerer samtalen, kan du prøve at hente en manglende vedhæftet fil igen fra beskedens menu."
     ],
     "figure": {
       "alt": "En Facebook-samtale i Clients-indbakken efter Overtag, med Genoptag automatiske svar over beskederne og svarfeltet under.",
@@ -363,7 +364,8 @@
       "En ejer eller administrator i organisationen opsætter sidefoden under <strong>Admin</strong> › <strong>E-mailadresser</strong> › <strong>E-mailsignaturer</strong>. Start fra et design, eller brug <strong>Skift design</strong>, og vælg derefter layout, logo, accentfarve, skillelinje, linket banner og småt tryk. Markér et billede i signaturoplysningerne for at bruge <strong>Tilføj link</strong> eller <strong>Beskriv billedet</strong>. Slå <strong>Brug på alle e-mailadresser</strong> til for at gøre den til firmaets standard. Hver adresse kan træffe sit eget valg under <strong>Brug firmasignaturen</strong>.",
       "Brug om muligt signaturbilleder under 100 KB. Du kan uploade op til 500 KB pr. billede.",
       "Udfyld dine egne signaturoplysninger under <strong>Dine indstillinger</strong> › <strong>Profil</strong>.",
-      "Organisationens administratorer kan tilføje signaturer til alle, og teamets administratorer kan tilføje dem til deres team. Vælg din signatur til teamet i din profil eller mens du skriver en e-mail."
+      "Organisationens administratorer kan tilføje signaturer til alle, og teamets administratorer kan tilføje dem til deres team. Vælg din signatur til teamet i din profil eller mens du skriver en e-mail.",
+      "Hvis leveringen ikke er bekræftet, skal du tjekke sendt post hos din mailudbyder, før du skriver en ny mail."
     ]
   },
   "translate": {

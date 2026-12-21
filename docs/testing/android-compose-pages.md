@@ -386,3 +386,24 @@ succeeds, stop retrying and verify that composing again does not repost it.
   at one tenth of the slide. Check a radial master with an off-centre focus and a
   rectangle with a separate linear fill. In the Outbox, paste a subject surrounded by U+FEFF, edit
   the body and save. An unchanged server-normalized result must not trigger a conflict.
+
+## Agent conversations, attachments and uncertain email
+
+With the Channels and Work fixtures enabled, POST to `/__clients-fixture`
+with `x-clients-fixture: android-recovery`. The response includes `recovery`.
+
+- Open `/channels/<dm>` from the returned data. Choose a suggested question.
+  Check the first message and return to the list. Search for part of the question,
+  clear the search, swipe the unread row to mark it read and change the preference
+  for reopening the latest conversation. Check the saved question and preference.
+- Open `/comms/conversations/<conversation>`. Retry the failed attachment in
+  the message menu. Check that the refreshed message no longer offers Retry.
+- Compose in Operations inbox using a synthetic address ending in `.invalid`.
+  The service returns an uncertain result. Reopen the composer, refresh the
+  status, and check that submissions stays at one. Simulate checking Sent
+  and choose the acknowledgement action. The new message should be blank.
+- In Dev open the waiting session log. Expand and collapse Output using TalkBack.
+  Check the focus and disclosure action in both states and compare the columns.
+- On a test account with calling enabled, start a native Assistant call before
+  Admin loads. Open a hosted destination and switch teams. Check that audio
+  and the ongoing notification end when the original session retires.

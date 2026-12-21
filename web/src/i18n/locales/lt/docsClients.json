@@ -287,7 +287,8 @@
     ],
     "after": [
       "Žinutę, kuriai atsakyti nereikia, pavyzdžiui padėką, galima pažymėti <strong>Atsakymas nereikalingas</strong> iš jos meniu, todėl pokalbis nebeskaičiuojamas kaip laukiantis.",
-      "Pirma žinutė, išsiųsta iš skilties <strong>Siuntimo dėžutė</strong>, laukia skiltyje <strong>Siuntimo dėžutė</strong> › <strong>Išsiųsta</strong>; kai klientas atsako, pokalbis atsiranda skiltyje <strong>Gautieji</strong>."
+      "Pirma žinutė, išsiųsta iš skilties <strong>Siuntimo dėžutė</strong>, laukia skiltyje <strong>Siuntimo dėžutė</strong> › <strong>Išsiųsta</strong>; kai klientas atsako, pokalbis atsiranda skiltyje <strong>Gautieji</strong>.",
+      "Jei valdote pokalbį ir nepavyko įkelti priedo, bandykite dar kartą iš žinutės meniu."
     ],
     "figure": {
       "alt": "Facebook pokalbis Klientų gautuosiuose po Perėmimo, virš žinučių — Tęsti automatinius atsakymus, o po jomis — atsakymo langelis.",
@@ -363,7 +364,8 @@
       "Organizacijos savininkas ar administratorius nustato poraštę skiltyje <strong>Administravimas</strong> › <strong>El. pašto adresai</strong> › <strong>El. pašto parašai</strong>. Pradėkite nuo dizaino arba naudokite <strong>Keisti dizainą</strong>, tada pasirinkite išdėstymą, logotipą, akcento spalvą, skyriklį, susietą banerį ir smulkų tekstą. Parašo duomenyse pasirinkite paveikslėlį, kad galėtumėte naudoti <strong>Pridėti nuorodą</strong> arba <strong>Aprašyti paveikslėlį</strong>. Įjunkite <strong>Naudoti visuose el. pašto adresuose</strong>, kad tai taptų įmonės numatytuoju parašu. Kiekvienas adresas gali pasirinkti savo variantą skiltyje <strong>Naudoti įmonės parašą</strong>.",
       "Jei įmanoma, paraše naudokite mažesnius nei 100 KB vaizdus. Vieno vaizdo įkėlimo riba yra 500 KB.",
       "Savo parašo duomenis įrašykite skiltyje <strong>Jūsų nustatymai</strong> › <strong>Profilis</strong>.",
-      "Organizacijos administratoriai gali pridėti parašus visiems, o komandos administratoriai – savo komandai. Šiai komandai skirtą parašą pasirinkite savo profilyje arba rašydami laišką."
+      "Organizacijos administratoriai gali pridėti parašus visiems, o komandos administratoriai – savo komandai. Šiai komandai skirtą parašą pasirinkite savo profilyje arba rašydami laišką.",
+      "Jei pristatymas nepatvirtintas, prieš rašydami kitą laišką patikrinkite išsiųstus laiškus savo pašto tarnyboje."
     ]
   },
   "translate": {

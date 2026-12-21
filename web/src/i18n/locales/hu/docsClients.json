@@ -287,7 +287,8 @@
     ],
     "after": [
       "Olyan üzenet, amely nem igényel választ, például egy köszönet, a menüjéből megjelölhető a <strong>Nincs szükség válaszra</strong> jelöléssel, így a beszélgetés nem számít többé várakozónak.",
-      "Az első üzenet, amelyet a <strong>Kimenő üzenetek</strong> menüből küldtek el, a <strong>Kimenő üzenetek</strong> › <strong>Elküldve</strong> alatt vár; amint az ügyfél válaszol, a beszélgetés megjelenik a <strong>Postafiók</strong> menüben."
+      "Az első üzenet, amelyet a <strong>Kimenő üzenetek</strong> menüből küldtek el, a <strong>Kimenő üzenetek</strong> › <strong>Elküldve</strong> alatt vár; amint az ügyfél válaszol, a beszélgetés megjelenik a <strong>Postafiók</strong> menüben.",
+      "Ha te kezeled a beszélgetést, az üzenet menüjéből újra megpróbálhatod betölteni a mellékletet."
     ],
     "figure": {
       "alt": "Egy Facebook-beszélgetés a Clients postafiókban az Átvétel után, az üzenetek felett az Automatikus válaszok folytatása gombbal, alatta a válaszmezővel.",
@@ -363,7 +364,8 @@
       "A szervezet tulajdonosa vagy adminisztrátora az <strong>Admin</strong> › <strong>E-mail-címek</strong> › <strong>E-mail-aláírások</strong> menüpontban állítja be az aláírás láblécét. Kezdje egy sablonból, vagy használja a <strong>Dizájn módosítása</strong> lehetőséget, majd válasszon elrendezést, logót, kiemelő színt, elválasztót, linkelt bannert és apró betűs szöveget. Az aláírás adatai között jelöljön ki egy képet, ha használni szeretné a <strong>Hivatkozás hozzáadása</strong> vagy a <strong>Kép leírása</strong> funkciót. Kapcsolja be a <strong>Használat minden e-mail-címen</strong> lehetőséget, hogy ez legyen a céges alapértelmezés. Minden cím saját döntést hozhat a <strong>Céges aláírás használata</strong> alatt.",
       "Lehetőleg 100 KB-nál kisebb képeket használj az aláírásban. Képenként legfeljebb 500 KB tölthető fel.",
       "Töltse ki saját aláírási adatait a <strong>Beállításai</strong> › <strong>Profil</strong> menüpontban.",
-      "A szervezet adminisztrátorai mindenki számára, a csapatadminisztrátorok a saját csapatuknak adhatnak hozzá aláírásokat. A csapatban használt aláírást a profiljában vagy levélíráskor választhatja ki."
+      "A szervezet adminisztrátorai mindenki számára, a csapatadminisztrátorok a saját csapatuknak adhatnak hozzá aláírásokat. A csapatban használt aláírást a profiljában vagy levélíráskor választhatja ki.",
+      "Ha a kézbesítésről nincs visszaigazolás, újabb levél írása előtt nézd meg az elküldött leveleket a levelezőszolgáltatódnál."
     ]
   },
   "translate": {

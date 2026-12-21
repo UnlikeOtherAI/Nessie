@@ -287,7 +287,8 @@
     ],
     "after": [
       "Uma mensagem que não precisa de resposta, como um agradecimento, pode ser marcada como <strong>Não é necessária resposta</strong> no seu menu, para que a conversa deixe de contar como pendente.",
-      "Uma primeira mensagem enviada a partir da <strong>Caixa de saída</strong> fica em <strong>Caixa de saída</strong> › <strong>Enviadas</strong>; quando o cliente responde, a conversa aparece na <strong>Caixa de entrada</strong>."
+      "Uma primeira mensagem enviada a partir da <strong>Caixa de saída</strong> fica em <strong>Caixa de saída</strong> › <strong>Enviadas</strong>; quando o cliente responde, a conversa aparece na <strong>Caixa de entrada</strong>.",
+      "Se gere a conversa e um anexo não carregar, tente novamente no menu da mensagem."
     ],
     "figure": {
       "alt": "Uma conversa do Facebook na caixa de entrada de Clientes depois de Assumir, com Retomar respostas automáticas acima das mensagens e a caixa de resposta por baixo.",
@@ -363,7 +364,8 @@
       "Um proprietário ou administrador da organização configura o rodapé em <strong>Admin</strong> › <strong>Endereços de email</strong> › <strong>Assinaturas de email</strong>. Comece por um modelo ou use <strong>Alterar modelo</strong>, depois escolha um esquema, logótipo, cor de destaque, separador, banner com ligação e texto legal. Selecione uma imagem nos dados da assinatura para usar <strong>Adicionar ligação</strong> ou <strong>Descrever a imagem</strong>. Ative <strong>Usar em todos os endereços de email</strong> para a tornar a predefinição da empresa. Cada endereço pode fazer a sua escolha em <strong>Usar a assinatura da empresa</strong>.",
       "Sempre que possível, utilize imagens de assinatura com menos de 100 KB. O limite de carregamento é de 500 KB por imagem.",
       "Preencha os seus próprios dados de assinatura em <strong>As suas definições</strong> › <strong>Perfil</strong>.",
-      "Os administradores da organização podem adicionar assinaturas para todos e os administradores de equipa para a sua equipa. Escolha a sua assinatura para esta equipa no perfil ou ao escrever um e-mail."
+      "Os administradores da organização podem adicionar assinaturas para todos e os administradores de equipa para a sua equipa. Escolha a sua assinatura para esta equipa no perfil ou ao escrever um e-mail.",
+      "Se a entrega não estiver confirmada, consulte a pasta de enviados do seu fornecedor de e-mail antes de escrever outra mensagem."
     ]
   },
   "translate": {

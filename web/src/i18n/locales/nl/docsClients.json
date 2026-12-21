@@ -287,7 +287,8 @@
     ],
     "after": [
       "Een bericht dat geen antwoord nodig heeft, zoals een bedankje, kun je via het menu markeren als <strong>Geen antwoord nodig</strong>, zodat het gesprek niet langer als wachtend telt.",
-      "Een eerste bericht dat uit de <strong>Outbox</strong> is verstuurd, wacht onder <strong>Outbox</strong> › <strong>Verzonden</strong>; zodra de klant antwoordt, verschijnt het gesprek in de <strong>Inbox</strong>."
+      "Een eerste bericht dat uit de <strong>Outbox</strong> is verstuurd, wacht onder <strong>Outbox</strong> › <strong>Verzonden</strong>; zodra de klant antwoordt, verschijnt het gesprek in de <strong>Inbox</strong>.",
+      "Als je het gesprek beheert en een bijlage niet laadt, kun je het opnieuw proberen via het berichtmenu."
     ],
     "figure": {
       "alt": "Een Facebook-gesprek in de Clients-inbox na Overnemen, met Automatisch antwoorden hervatten boven de berichten en het antwoordvak eronder.",
@@ -363,7 +364,8 @@
       "Een eigenaar of beheerder van de organisatie stelt de voettekst in via <strong>Admin</strong> › <strong>E-mailadressen</strong> › <strong>E-mailhandtekeningen</strong>. Begin met een ontwerp of gebruik <strong>Ontwerp wijzigen</strong>, en kies dan een indeling, logo, accentkleur, scheidingslijn, gekoppelde banner en kleine lettertjes. Selecteer een afbeelding in de handtekeninggegevens om <strong>Link toevoegen</strong> of <strong>Afbeelding beschrijven</strong> te gebruiken. Zet <strong>Gebruiken op elk e-mailadres</strong> aan om die de standaard van het bedrijf te maken. Elk adres kan een eigen keuze maken onder <strong>Bedrijfshandtekening gebruiken</strong>.",
       "Gebruik waar mogelijk afbeeldingen van minder dan 100 KB voor je handtekening. De uploadlimiet is 500 KB per afbeelding.",
       "Vul je eigen handtekeninggegevens in bij <strong>Jouw instellingen</strong> › <strong>Profiel</strong>.",
-      "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail."
+      "Organisatiebeheerders kunnen handtekeningen toevoegen voor iedereen en teambeheerders voor hun eigen team. Kies je handtekening voor dit team in je profiel of tijdens het schrijven van een e-mail.",
+      "Is de bezorging niet bevestigd, controleer dan de verzonden berichten bij je e-mailprovider voordat je nog een bericht schrijft."
     ]
   },
   "translate": {

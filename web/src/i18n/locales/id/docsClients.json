@@ -287,7 +287,8 @@
     ],
     "after": [
       "Pesan yang tidak memerlukan jawaban, seperti ucapan terima kasih, dapat ditandai <strong>Tidak perlu balasan</strong> dari menunya, sehingga percakapan berhenti dihitung sebagai menunggu.",
-      "Pesan pertama yang dikirim dari <strong>Kotak Keluar</strong> menunggu di <strong>Kotak Keluar</strong> › <strong>Terkirim</strong>; begitu pelanggan membalas, percakapan muncul di <strong>Kotak masuk</strong>."
+      "Pesan pertama yang dikirim dari <strong>Kotak Keluar</strong> menunggu di <strong>Kotak Keluar</strong> › <strong>Terkirim</strong>; begitu pelanggan membalas, percakapan muncul di <strong>Kotak masuk</strong>.",
+      "Jika Anda mengelola percakapan dan lampiran gagal dimuat, coba lagi dari menu pesan."
     ],
     "figure": {
       "alt": "Percakapan Facebook di kotak masuk Klien setelah Ambil alih, dengan Lanjutkan balasan otomatis di atas pesan dan kotak balasan di bawahnya.",
@@ -363,7 +364,8 @@
       "Pemilik atau admin organisasi menyiapkan footer di <strong>Admin</strong> › <strong>Alamat email</strong> › <strong>Tanda tangan email</strong>. Mulai dari desain atau pakai <strong>Ubah desain</strong>, lalu pilih tata letak, logo, warna aksen, pembatas, banner tertaut, dan teks kecil. Pilih gambar dalam detail tanda tangan untuk memakai <strong>Tambahkan tautan</strong> atau <strong>Deskripsikan gambar</strong>. Aktifkan <strong>Gunakan di setiap alamat email</strong> agar menjadi default perusahaan. Setiap alamat dapat membuat pilihannya sendiri di bawah <strong>Gunakan tanda tangan perusahaan</strong>.",
       "Jika memungkinkan, gunakan gambar tanda tangan di bawah 100 KB. Batas unggahan adalah 500 KB per gambar.",
       "Isi detail tanda tangan Anda di <strong>Pengaturan Anda</strong> › <strong>Profil</strong>.",
-      "Admin organisasi dapat menambahkan tanda tangan untuk semua orang, sedangkan admin tim dapat menambahkannya untuk tim sendiri. Pilih tanda tangan untuk tim ini di profil Anda atau saat menulis email."
+      "Admin organisasi dapat menambahkan tanda tangan untuk semua orang, sedangkan admin tim dapat menambahkannya untuk tim sendiri. Pilih tanda tangan untuk tim ini di profil Anda atau saat menulis email.",
+      "Jika pengiriman belum dikonfirmasi, periksa folder Terkirim di layanan email Anda sebelum menulis pesan lain."
     ]
   },
   "translate": {

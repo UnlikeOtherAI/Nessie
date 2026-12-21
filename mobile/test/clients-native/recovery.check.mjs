@@ -16,7 +16,8 @@ export async function checkRecovery(origin) {
   const dev = origin + '/api/v1/executors/dev'
   const waiting = (await read(dev + '/work?view=open')).items.find(item => item.stage === 'needs_you')
   const [reviewer] = (await read(dev + '/work/' + waiting.taskId)).sessions
-  const { session } = await read(dev + '/sessions/' + reviewer.id + '/log')
+  const { session, entries } = await read(dev + '/sessions/' + reviewer.id + '/log')
+  assert.match(entries[0].tool.output, /Cover +10/)
   assert.equal(session.waiting.kind, 'approval')
   assert.equal(session.role, 'reviewer')
 
@@ -49,4 +50,31 @@ export async function checkRecovery(origin) {
   assert.equal((await read(path))[0].reactions[0].emoji, '🎨')
   await toggle()
   assert.deepEqual((await read(path))[0].reactions, [])
+
+  const { recovery } = await (await control('android-recovery')).json()
+  const smtp = mail + '/accounts/mailbox/' + mailAccountIds.operations
+  const refused = await write(smtp + '/send', { idempotencyKey: recovery.action })
+  assert.equal(refused.status, 409)
+  const failure = (await refused.json()).error
+  assert.equal(failure.code, 'DELIVERY_UNKNOWN')
+  const receipt = await read(mail + '/send-actions/' + failure.details.actionId)
+  assert.equal(receipt.connectionId, mailAccountIds.operations)
+  assert.equal(receipt.state, 'delivery_unknown')
+
+  const conversation = origin + '/api/v1/comms/conversations/' + recovery.conversation
+  const fetchState = async () => (await read(conversation)).messages
+    .find(item => item.id === recovery.inbound).attachments[0].fetch
+  assert.equal(await fetchState(), 'failed')
+  await write(origin + '/api/v1/comms/messages/' + recovery.inbound + '/attachments/retry', {})
+  assert.equal(await fetchState(), 'pending')
+
+  const agent = origin + '/api/v1/agents/' + recovery.agent
+  const { questions } = await read(agent + '/conversation-suggestions?channelId=' + recovery.dm)
+  const start = { message: questions[0], channelId: recovery.dm, clientMessageId: recovery.action }
+  assert.deepEqual(await read(agent + '/conversation-summaries'), [])
+  for (let n = 0; n < 2; n++) {
+    const result = await (await write(agent + '/conversations', start)).json()
+    assert.equal(result.data.conversation.id, recovery.thread)
+  }
+  assert.equal((await read(agent + '/conversation-summaries')).length, 1)
 }

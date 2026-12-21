@@ -287,7 +287,8 @@
     ],
     "after": [
       "Správu, ktorá nepotrebuje odpoveď, napríklad poďakovanie, možno z jej ponuky označiť ako <strong>Odpoveď nie je potrebná</strong>, takže konverzácia prestane počítať ako čakajúca.",
-      "Prvá správa odoslaná zo sekcie <strong>Odchádzajúce</strong> čaká v sekcii <strong>Odchádzajúce</strong> › <strong>Odoslané</strong>; keď zákazník odpovie, konverzácia sa zobrazí v <strong>Schránke</strong>."
+      "Prvá správa odoslaná zo sekcie <strong>Odchádzajúce</strong> čaká v sekcii <strong>Odchádzajúce</strong> › <strong>Odoslané</strong>; keď zákazník odpovie, konverzácia sa zobrazí v <strong>Schránke</strong>.",
+      "Ak spravujete konverzáciu a prílohu sa nepodarilo načítať, skúste to znova v ponuke správy."
     ],
     "figure": {
       "alt": "Konverzácia na Facebooku v schránke Clients po Prevziať, nad správami tlačidlo Obnoviť automatické odpovede a pod nimi pole na odpoveď.",
@@ -363,7 +364,8 @@
       "Vlastník alebo správca organizácie nastaví pätičku v <strong>Admin</strong> › <strong>E-mailové adresy</strong> › <strong>E-mailové podpisy</strong>. Začnite z dizajnu alebo použite <strong>Zmeniť dizajn</strong>, potom zvoľte rozloženie, logo, farbu zvýraznenia, oddeľovač, prepojený banner a drobný text. V údajoch podpisu vyberte obrázok a použite <strong>Pridať odkaz</strong> alebo <strong>Opísať obrázok</strong>. Zapnite <strong>Používať pri každej e-mailovej adrese</strong>, aby bol predvoleným firemným podpisom. Každá adresa si môže zvoliť vlastnú možnosť pod <strong>Používať firemný podpis</strong>.",
       "Ak je to možné, používajte v podpise obrázky menšie ako 100 KB. Limit nahrávania je 500 KB na obrázok.",
       "Údaje svojho podpisu vyplňte v <strong>Vaše nastavenia</strong> › <strong>Profil</strong>.",
-      "Správcovia organizácie môžu pridávať podpisy pre všetkých a správcovia tímu pre svoj tím. Podpis pre tento tím si vyberte v profile alebo pri písaní e-mailu."
+      "Správcovia organizácie môžu pridávať podpisy pre všetkých a správcovia tímu pre svoj tím. Podpis pre tento tím si vyberte v profile alebo pri písaní e-mailu.",
+      "Ak doručenie nie je potvrdené, pred napísaním ďalšej správy skontrolujte odoslanú poštu u svojho poskytovateľa."
     ]
   },
   "translate": {

@@ -287,7 +287,8 @@
     ],
     "after": [
       "Eine Nachricht, die keine Antwort braucht, etwa ein Dankeschön, lässt sich über ihr Menü als <strong>Keine Antwort nötig</strong> markieren; die Unterhaltung zählt dann nicht mehr als wartend.",
-      "Eine erste Nachricht aus der <strong>Outbox</strong> wartet unter <strong>Outbox</strong> › <strong>Gesendet</strong>; sobald der Kunde antwortet, erscheint die Unterhaltung im <strong>Posteingang</strong>."
+      "Eine erste Nachricht aus der <strong>Outbox</strong> wartet unter <strong>Outbox</strong> › <strong>Gesendet</strong>; sobald der Kunde antwortet, erscheint die Unterhaltung im <strong>Posteingang</strong>.",
+      "Wenn du die Unterhaltung verwaltest und ein Anhang nicht lädt, kannst du es über das Nachrichtenmenü erneut versuchen."
     ],
     "figure": {
       "alt": "Eine Facebook-Unterhaltung im Clients-Posteingang nach Übernehmen, mit Automatische Antworten fortsetzen über den Nachrichten und dem Antwortfeld darunter.",
@@ -363,7 +364,8 @@
       "Ein Inhaber oder Admin der Organisation richtet die Fußzeile unter <strong>Verwaltung</strong> › <strong>E-Mail-Adressen</strong> › <strong>E-Mail-Signaturen</strong> ein. Beginnen Sie mit einem Design oder verwenden Sie <strong>Design ändern</strong>, dann wählen Sie Layout, Logo, Akzentfarbe, Trennlinie, verlinktes Banner und Kleingedrucktes. Wählen Sie in den Signaturangaben ein Bild aus, um <strong>Link hinzufügen</strong> oder <strong>Bild beschreiben</strong> zu verwenden. Schalten Sie <strong>Für alle E-Mail-Adressen verwenden</strong> ein, damit sie zur Firmenvorgabe wird. Jede Adresse kann unter <strong>Firmensignatur verwenden</strong> eine eigene Wahl treffen.",
       "Verwende möglichst Signaturbilder unter 100 KB. Pro Bild kannst du höchstens 500 KB hochladen.",
       "Tragen Sie Ihre eigenen Signaturangaben unter <strong>Deine Einstellungen</strong> › <strong>Profil</strong> ein.",
-      "Organisationsadmins können Signaturen für alle hinzufügen, Teamadmins für ihr eigenes Team. Wählen Sie Ihre Signatur für dieses Team im Profil oder beim Schreiben einer E-Mail."
+      "Organisationsadmins können Signaturen für alle hinzufügen, Teamadmins für ihr eigenes Team. Wählen Sie Ihre Signatur für dieses Team im Profil oder beim Schreiben einer E-Mail.",
+      "Ist die Zustellung unklar, prüfe den Ordner für gesendete Nachrichten bei deinem Anbieter, bevor du eine weitere E-Mail schreibst."
     ]
   },
   "translate": {

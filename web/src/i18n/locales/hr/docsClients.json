@@ -287,7 +287,8 @@
     ],
     "after": [
       "Poruka koja ne traži odgovor, primjerice zahvala, može se označiti s <strong>Nije potreban odgovor</strong> iz njezina izbornika, pa razgovor prestaje ubrajati kao čekanje.",
-      "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>."
+      "Prva poruka poslana iz odjeljka <strong>Odlazna pošta</strong> čeka u odjeljku <strong>Odlazna pošta</strong> › <strong>Poslano</strong>; kada klijent odgovori, razgovor se pojavljuje u odjeljku <strong>Sandučić</strong>.",
+      "Ako upravljate razgovorom i privitak se ne učita, pokušajte ponovno iz izbornika poruke."
     ],
     "figure": {
       "alt": "Facebook razgovor u sandučiću Clients nakon Preuzmi razgovor, s Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
@@ -363,7 +364,8 @@
       "Vlasnik ili administrator organizacije postavlja podnožje u <strong>Administracija</strong> › <strong>Adrese e-pošte</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili upotrijebite <strong>Promijeni dizajn</strong>, zatim odaberite izgled, logotip, boju naglaska, razdjelnik, povezani banner i sitni tisak. U pojedinostima potpisa odaberite sliku da biste upotrijebili <strong>Dodaj poveznicu</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svim adresama e-pošte</strong> da bi potpis bio zadani potpis tvrtke. Svaka adresa može sama odabrati pod <strong>Koristi potpis tvrtke</strong>.",
       "Kad god je moguće, upotrijebite slike za potpis manje od 100 KB. Ograničenje prijenosa je 500 KB po slici.",
       "Upišite svoje podatke za potpis u <strong>Vaše postavke</strong> › <strong>Profil</strong>.",
-      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte."
+      "Administratori organizacije mogu dodavati potpise za sve, a administratori tima za svoj tim. Odaberite potpis za taj tim u profilu ili pri pisanju e-pošte.",
+      "Ako isporuka nije potvrđena, prije pisanja nove poruke provjerite poslanu poštu kod svog pružatelja usluge."
     ]
   },
   "translate": {

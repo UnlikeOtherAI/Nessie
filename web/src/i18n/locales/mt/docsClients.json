@@ -287,7 +287,8 @@
     ],
     "after": [
       "Messaġġ li ma jeħtieġx tweġiba, bħal ringrazzjament, jista’ jiġi mmarkat <strong>Ma teħtieġx tweġiba</strong> mill-menu tiegħu, sabiex il-konversazzjoni ma tibqax tgħodd bħala li qed tistenna.",
-      "L-ewwel messaġġ mibgħut mill-<strong>Outbox</strong> jistenna taħt <strong>Outbox</strong> › <strong>Mibgħut</strong>; hekk kif il-klijent iwieġeb, il-konverżazzjoni tidher fl-<strong>Inbox</strong>."
+      "L-ewwel messaġġ mibgħut mill-<strong>Outbox</strong> jistenna taħt <strong>Outbox</strong> › <strong>Mibgħut</strong>; hekk kif il-klijent iwieġeb, il-konverżazzjoni tidher fl-<strong>Inbox</strong>.",
+      "Jekk tmexxi l-konverżazzjoni u l-anness ma jitgħabbiex, erġa’ pprova mill-menu tal-messaġġ."
     ],
     "figure": {
       "alt": "Konversazzjoni fuq Facebook fl-inbox tal-Clients wara Ħu l-kontroll, b’Erġa’ tibda t-tweġibiet awtomatiċi fuq il-messaġġi u l-kaxxa tat-tweġiba taħtha.",
@@ -363,7 +364,8 @@
       "Is-sid jew l-amministratur tal-organizzazzjoni jistabbilixxi l-footer f’<strong>Amministrazzjoni</strong> › <strong>Indirizzi tal-email</strong> › <strong>Firem tal-email</strong>. Ibda minn disinn jew uża <strong>Ibdel id-disinn</strong>, imbagħad agħżel id-dispożizzjoni, il-logo, il-kulur tal-aċċent, id-diviżur, il-banner imqabbad u t-tipa żgħira. Agħżel stampa fid-dettalji tal-firma biex tuża <strong>Żid link</strong> jew <strong>Iddeskrivi l-istampa</strong>. Ixgħel <strong>Uża f’kull indirizz tal-email</strong> biex issir id-default tal-kumpanija. Kull indirizz jista’ jagħmel l-għażla tiegħu taħt <strong>Uża l-firma tal-kumpanija</strong>.",
       "Fejn possibbli, uża stampi tal-firma iżgħar minn 100 KB. Il-limitu għat-tlugħ huwa ta’ 500 KB għal kull stampa.",
       "Imla d-dettalji tal-firma tiegħek f’<strong>Is-settings tiegħek</strong> › <strong>Profil</strong>.",
-      "L-amministraturi tal-organizzazzjoni jistgħu jżidu firem għal kulħadd, u l-amministraturi tat-tim jistgħu jżiduhom għat-tim tagħhom. Agħżel il-firma tiegħek għal dan it-tim fil-profil tiegħek jew waqt li tikteb email."
+      "L-amministraturi tal-organizzazzjoni jistgħu jżidu firem għal kulħadd, u l-amministraturi tat-tim jistgħu jżiduhom għat-tim tagħhom. Agħżel il-firma tiegħek għal dan it-tim fil-profil tiegħek jew waqt li tikteb email.",
+      "Jekk il-kunsinna mhix ikkonfermata, iċċekkja l-posta mibgħuta għand il-fornitur tiegħek qabel tikteb messaġġ ieħor."
     ]
   },
   "translate": {

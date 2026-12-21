@@ -287,7 +287,8 @@
     ],
     "after": [
       "Ett meddelande som inte behöver något svar, till exempel ett tack, kan markeras <strong>Inget svar behövs</strong> från dess meny, så att konversationen slutar räknas som väntande.",
-      "Ett första meddelande som skickats från <strong>Utkorg</strong> väntar under <strong>Utkorg</strong> › <strong>Skickade</strong>; när kunden svarar visas samtalet i <strong>Inkorg</strong>."
+      "Ett första meddelande som skickats från <strong>Utkorg</strong> väntar under <strong>Utkorg</strong> › <strong>Skickade</strong>; när kunden svarar visas samtalet i <strong>Inkorg</strong>.",
+      "Om du hanterar konversationen och en bilaga inte läses in kan du försöka igen via meddelandets meny."
     ],
     "figure": {
       "alt": "En Facebook-konversation i Clients-inkorgen efter Ta över, med Återuppta automatiska svar ovanför meddelandena och svarsrutan under.",
@@ -363,7 +364,8 @@
       "En ägare eller administratör i organisationen ställer in sidfoten under <strong>Admin</strong> › <strong>E-postadresser</strong> › <strong>E-postsignaturer</strong>. Börja från en design eller använd <strong>Ändra design</strong> och välj sedan layout, logotyp, accentfärg, avdelare, länkad banner och småtryck. Markera en bild i signaturuppgifterna för att använda <strong>Lägg till länk</strong> eller <strong>Beskriv bilden</strong>. Slå på <strong>Använd på alla e-postadresser</strong> för att göra den till företagets standard. Varje adress kan göra sitt eget val under <strong>Använd företagets signatur</strong>.",
       "Använd om möjligt signaturbilder under 100 KB. Uppladdningsgränsen är 500 KB per bild.",
       "Fyll i dina egna signaturuppgifter under <strong>Dina inställningar</strong> › <strong>Profil</strong>.",
-      "Organisationsadministratörer kan lägga till signaturer för alla och teamadministratörer för sitt eget team. Välj din signatur för teamet i din profil eller när du skriver ett mejl."
+      "Organisationsadministratörer kan lägga till signaturer för alla och teamadministratörer för sitt eget team. Välj din signatur för teamet i din profil eller när du skriver ett mejl.",
+      "Om leveransen inte har bekräftats ska du kontrollera skickade meddelanden hos din e-postleverantör innan du skriver ett nytt."
     ]
   },
   "translate": {

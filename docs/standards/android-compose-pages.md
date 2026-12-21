@@ -1,5 +1,12 @@
 # Android Compose pages
 
+Font and display size changes belong to the current activity. Keep the route
+and live draft while the system updates the view configuration. Retiring a
+restored session ends its calls, including on a handoff to a hosted session.
+Use the original send action to check an uncertain mailbox delivery. A
+delivery-unknown response without an action ID still requires checking Sent
+before starting another message.
+
 When a read returns 401, keep it in the loading state while the existing renewal
 request runs. Sensitive readers immediately withdraw the previous snapshot.
 A new grant revision restarts the read. If no revision arrives within 12 seconds

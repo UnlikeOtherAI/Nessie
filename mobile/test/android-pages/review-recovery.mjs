@@ -1,0 +1,77 @@
+// Opt-in synthetic responses. No provider or worker call leaves this service.
+const dm = '1df43817-6dae-47ba-ae14-ac7f796ee8bd'
+const agent = 'ac2acfbf-4b93-4649-afb6-3bc7b3714119'
+const thread = '846babe9-0635-4674-b3ce-5bf8f8345522'
+const action = 'e8b0956c-4b4e-481c-8b99-4011512c28f7'
+const questions = ['Which proofs need approval?', 'What changed today?', 'How can I prepare a print run?']
+const messaging = '/api/v1/messaging'
+const agents = '/api/v1/agents'
+const mail = '/api/v1/comms/mail'
+
+export function androidRecovery(ids, mailbox) {
+  let attempt, retried = false, latest = false, submissions = 0, reads = 0, marked = false
+  const channel = { id: dm, type: 'dm', name: 'Studio helper', teamId: ids.team,
+    viewerIsMember: true, viewerCanPost: true, isGroupDm: false }
+  const helper = { id: agent, name: 'Studio helper', channelIds: [dm] }
+  const summary = () => ({ id: thread, title: attempt?.message, channel, unreadCount: marked ? 0 : 1 })
+  const status = () => ({ dm, thread, agent, conversation: ids.conversation, inbound: ids.inbound,
+    action, retried, submissions, question: attempt?.message, latest, reads, marked })
+  const handle = (path, method, query, request, route, json, shared) => {
+    if (path === mail + '/accounts/mailbox/' + mailbox + '/send' && method === 'POST') {
+      submissions++
+      return route.fulfill({ status: 409, json: { error: { code: 'DELIVERY_UNKNOWN',
+        message: 'Check Sent', details: { actionId: action } } } })
+    }
+    if (path === mail + '/send-actions/' + action && method === 'GET') {
+      reads++
+      return json({ id: action, source: 'mailbox', connectionId: mailbox, state: 'delivery_unknown' })
+    }
+    if (path === '/api/v1/comms/messages/' + ids.inbound + '/attachments/retry' && method === 'POST') {
+      retried = true
+      return json({ accepted: true })
+    }
+    if (path === '/api/v1/comms/conversations/' + ids.conversation && method === 'GET') {
+      return shared(data => ({ ...data, conversation: { ...data.conversation,
+        permissions: { ...data.conversation.permissions, canManage: true } },
+      messages: data.messages.map(row => row.id === ids.inbound ? { ...row, attachments: [
+        { kind: 'file', name: 'Studio proof.pdf', fetch: retried ? 'pending' : 'failed' },
+      ] } : row) }))
+    }
+    if (path === messaging + '/channels/' + dm) {
+      return json({ channel: { ...channel, startWithLatestConversation: latest }, viewerIsMember: true })
+    }
+    if (path === agents) return json([helper])
+    if (path === agents + '/channels/' + dm + '/conversation-start' && method === 'PATCH') {
+      latest = request.postDataJSON().startWithLatestConversation
+      return json({ startWithLatestConversation: latest })
+    }
+    if (path === agents + '/' + agent + '/conversation-suggestions' && query.get('channelId') === dm) {
+      return json({ questions })
+    }
+    if (path === agents + '/' + agent + '/conversation-summaries') {
+      return json(attempt && query.get('bound') !== 'only' && attempt.message.includes(query.get('q') || '')
+        ? [summary()] : [])
+    }
+    if (path === agents + '/' + agent + '/conversations' && method === 'POST') {
+      const body = request.postDataJSON()
+      if (body.channelId !== dm || !questions.includes(body.message) || !body.clientMessageId
+          || (attempt && attempt.clientMessageId !== body.clientMessageId)) {
+        return route.fulfill({ status: 400, json: { error: { code: 'INVALID_START' } } })
+      }
+      attempt = body
+      return json({ conversation: summary() })
+    }
+    if (path === '/api/v1/tasks/threads/' + thread + '/ticket-work') return json(null)
+    if (path === agents + '/threads/' + thread + '/conversation') return json(summary())
+    if (path === messaging + '/channels/unread/read' && method === 'POST') {
+      if (request.postDataJSON().threadId === thread) marked = true
+      return json({})
+    }
+    if (path === messaging + '/threads/' + thread + '/messages') {
+      return json(attempt ? [{ id: attempt.clientMessageId, threadId: thread, channelId: dm, role: 'user',
+        author: { id: ids.user, displayName: 'Jamie' }, content: attempt.message, createdAt: new Date().toISOString() }] : [])
+    }
+    return false
+  }
+  return { handle, status }
+}

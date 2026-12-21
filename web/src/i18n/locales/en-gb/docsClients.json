@@ -287,7 +287,8 @@
     ],
     "after": [
       "A message that needs no answer, such as a thank you, can be marked <strong>No reply needed</strong> from its menu, so the conversation stops counting as waiting.",
-      "A first message sent from the <strong>Outbox</strong> waits under <strong>Outbox</strong> › <strong>Sent</strong>; once the customer replies, the conversation appears in the <strong>Inbox</strong>."
+      "A first message sent from the <strong>Outbox</strong> waits under <strong>Outbox</strong> › <strong>Sent</strong>; once the customer replies, the conversation appears in the <strong>Inbox</strong>.",
+      "If an attachment fails to load and you manage the conversation, open the message menu and choose Retry."
     ],
     "figure": {
       "alt": "A Facebook conversation in the Clients inbox after Take over, with Resume auto replies above the messages and the reply box underneath.",
@@ -363,7 +364,8 @@
       "An organisation owner or admin sets up the footer in <strong>Admin</strong> › <strong>Email addresses</strong> › <strong>Email signatures</strong>. Start from a design or use <strong>Change design</strong>, then choose a layout, logo, accent colour, divider, linked banner and small print. Select a picture in the signature details to use <strong>Add link</strong> or <strong>Describe the picture</strong>. Turn on <strong>Use on every email address</strong> to make it the company default. Each address can make its own choice under <strong>Use the company signature</strong>.",
       "Use signature pictures under 100 KB where possible. The upload limit is 500 KB per picture.",
       "Fill in your own signature details in <strong>Your settings</strong> › <strong>Profile</strong>.",
-      "Organisation admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email."
+      "Organisation admins can add signatures for everyone. Team admins can add signatures for their own team. Choose your signature for the team in your profile or while composing an email.",
+      "If delivery is unconfirmed, check Sent with your email provider before writing another message."
     ]
   },
   "translate": {

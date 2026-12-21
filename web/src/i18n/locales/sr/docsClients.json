@@ -287,7 +287,8 @@
     ],
     "after": [
       "Poruka kojoj nije potreban odgovor, kao što je zahvalnica, može se u svom meniju označiti sa <strong>Nije potreban odgovor</strong>, pa razgovor prestaje da se broji kao čekajući.",
-      "Prva poruka poslata iz odeljka <strong>Odlazna pošta</strong> čeka u odeljku <strong>Odlazna pošta</strong> › <strong>Poslato</strong>; kada kupac odgovori, razgovor se pojavljuje u odeljku <strong>Inbox</strong>."
+      "Prva poruka poslata iz odeljka <strong>Odlazna pošta</strong> čeka u odeljku <strong>Odlazna pošta</strong> › <strong>Poslato</strong>; kada kupac odgovori, razgovor se pojavljuje u odeljku <strong>Inbox</strong>.",
+      "Ако управљате разговором и прилог се не учита, покушајте поново из менија поруке."
     ],
     "figure": {
       "alt": "Razgovor na Facebook-u u inboxu Klijenata posle Preuzmi razgovor, sa Nastavi automatske odgovore iznad poruka i poljem za odgovor ispod.",
@@ -363,7 +364,8 @@
       "Vlasnik ili administrator organizacije podešava podnožje u <strong>Admin</strong> › <strong>Imejl adrese</strong> › <strong>Potpisi e-pošte</strong>. Počnite od dizajna ili koristite <strong>Promeni dizajn</strong>, zatim izaberite raspored, logotip, akcentnu boju, razdelnik, povezani baner i sitan tekst. Izaberite sliku u podacima potpisa da biste koristili <strong>Dodaj link</strong> ili <strong>Opiši sliku</strong>. Uključite <strong>Koristi na svakoj imejl adresi</strong> da potpis postane podrazumevani za kompaniju. Svaka adresa može sama da izabere pod <strong>Koristi potpis kompanije</strong>.",
       "Кад год је могуће, користите слике за потпис мање од 100 KB. Ограничење за отпремање је 500 KB по слици.",
       "Unesite svoje podatke za potpis u <strong>Vaša podešavanja</strong> › <strong>Profil</strong>.",
-      "Administratori organizacije mogu da dodaju potpise za sve, a administratori tima za svoj tim. Izaberite potpis za taj tim u profilu ili dok pišete e-poruku."
+      "Administratori organizacije mogu da dodaju potpise za sve, a administratori tima za svoj tim. Izaberite potpis za taj tim u profilu ili dok pišete e-poruku.",
+      "Ако испорука није потврђена, пре писања нове поруке проверите послату пошту код свог добављача услуге."
     ]
   },
   "translate": {

@@ -287,7 +287,8 @@
     ],
     "after": [
       "Sõnumi puhul, mis ei vaja vastust, näiteks tänukiri, võid selle menüüst märkida <strong>Vastus pole vajalik</strong>, nii et vestlus lõpetab ootamise loendamise.",
-      "Esimene sõnum, mis saadeti jaotisest <strong>Väljuv kast</strong>, ootab jaotises <strong>Väljuv kast</strong> › <strong>Saadetud</strong>; kui klient vastab, ilmub vestlus jaotisesse <strong>Postkast</strong>."
+      "Esimene sõnum, mis saadeti jaotisest <strong>Väljuv kast</strong>, ootab jaotises <strong>Väljuv kast</strong> › <strong>Saadetud</strong>; kui klient vastab, ilmub vestlus jaotisesse <strong>Postkast</strong>.",
+      "Kui haldad vestlust ja manus ei laadi, proovi sõnumi menüüst uuesti."
     ],
     "figure": {
       "alt": "Facebooki vestlus Klientide postkastis pärast nupu Võta üle vajutamist, sõnumite kohal Jätka automaatseid vastuseid ja all vastuste kast.",
@@ -363,7 +364,8 @@
       "Organisatsiooni omanik või administraator seadistab allkirja jaotises <strong>Admin</strong> › <strong>E-posti aadressid</strong> › <strong>Meiliallkirjad</strong>. Alusta kujundusest või kasuta <strong>Muuda kujundust</strong>, seejärel vali paigutus, logo, rõhuvärv, eraldusjoon, lingitud bänner ja väiksema kirjaga tekst. Allkirja andmete juures vali pilt, et kasutada <strong>Lisa link</strong> või <strong>Kirjelda pilti</strong>. Lülita sisse <strong>Kasuta kõigil e-posti aadressidel</strong>, et sellest saaks ettevõtte vaikeallkiri. Iga aadress saab oma valiku teha jaotises <strong>Kasuta ettevõtte allkirja</strong>.",
       "Võimaluse korral kasuta alla 100 KB suuruseid allkirjapilte. Üleslaadimise piir on 500 KB pildi kohta.",
       "Täida oma allkirja andmed jaotises <strong>Sinu seaded</strong> › <strong>Profiil</strong>.",
-      "Organisatsiooni administraatorid saavad lisada allkirju kõigile ja tiimi administraatorid oma tiimile. Vali selle tiimi allkiri oma profiilis või meili kirjutades."
+      "Organisatsiooni administraatorid saavad lisada allkirju kõigile ja tiimi administraatorid oma tiimile. Vali selle tiimi allkiri oma profiilis või meili kirjutades.",
+      "Kui kohaletoimetamine pole kinnitatud, vaata enne uue kirja kirjutamist oma meiliteenuse saadetud kirjade kausta."
     ]
   },
   "translate": {

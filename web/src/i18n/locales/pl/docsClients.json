@@ -287,7 +287,8 @@
     ],
     "after": [
       "Wiadomość, która nie wymaga odpowiedzi, na przykład podziękowanie, można oznaczyć z jej menu jako <strong>Nie wymaga odpowiedzi</strong>, dzięki czemu rozmowa przestaje liczyć się jako oczekująca.",
-      "Pierwsza wiadomość wysłana ze <strong>Skrzynki wychodzącej</strong> czeka w sekcji <strong>Skrzynka wychodząca</strong> › <strong>Wysłane</strong>; gdy klient odpowie, rozmowa pojawi się w <strong>Skrzynce</strong>."
+      "Pierwsza wiadomość wysłana ze <strong>Skrzynki wychodzącej</strong> czeka w sekcji <strong>Skrzynka wychodząca</strong> › <strong>Wysłane</strong>; gdy klient odpowie, rozmowa pojawi się w <strong>Skrzynce</strong>.",
+      "Jeśli zarządzasz rozmową i załącznik się nie wczytał, spróbuj ponownie z menu wiadomości."
     ],
     "figure": {
       "alt": "Rozmowa na Facebooku w skrzynce Clients po przejęciu, z przyciskiem Wznów automatyczne odpowiedzi nad wiadomościami i polem odpowiedzi pod nimi.",
@@ -363,7 +364,8 @@
       "Właściciel lub administrator organizacji konfiguruje stopkę w <strong>Administracja</strong> › <strong>Adresy e-mail</strong> › <strong>Podpisy e-mail</strong>. Zacznij od projektu albo użyj <strong>Zmień projekt</strong>, a potem wybierz układ, logo, kolor akcentu, separator, połączony baner i drobny druk. Wybierz obraz w danych podpisu, aby użyć <strong>Dodaj link</strong> lub <strong>Opisz obraz</strong>. Włącz <strong>Używaj we wszystkich adresach e-mail</strong>, aby ustawić go jako domyślny podpis firmy. Każdy adres może wybrać własne ustawienie w <strong>Używaj podpisu firmowego</strong>.",
       "W miarę możliwości używaj w podpisie obrazów mniejszych niż 100 KB. Limit przesyłania wynosi 500 KB na obraz.",
       "Uzupełnij swoje dane w podpisie w <strong>Twoje ustawienia</strong> › <strong>Profil</strong>.",
-      "Administratorzy organizacji mogą dodawać podpisy dla wszystkich, a administratorzy zespołu dla swojego zespołu. Wybierz podpis dla tego zespołu w profilu lub podczas pisania wiadomości."
+      "Administratorzy organizacji mogą dodawać podpisy dla wszystkich, a administratorzy zespołu dla swojego zespołu. Wybierz podpis dla tego zespołu w profilu lub podczas pisania wiadomości.",
+      "Jeśli brakuje potwierdzenia dostarczenia, przed napisaniem kolejnej wiadomości sprawdź folder wysłanych u dostawcy poczty."
     ]
   },
   "translate": {

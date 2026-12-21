@@ -287,7 +287,8 @@
     ],
     "after": [
       "Un messaggio che non richiede risposta, come un ringraziamento, può essere contrassegnato come <strong>Nessuna risposta necessaria</strong> dal suo menu, così la conversazione smette di contare come in attesa.",
-      "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>."
+      "Un primo messaggio inviato dalla <strong>Outbox</strong> resta in <strong>Outbox</strong> › <strong>Inviati</strong>; quando il cliente risponde, la conversazione compare nella <strong>Inbox</strong>.",
+      "Se gestisci la conversazione e un allegato non si carica, riprova dal menu del messaggio."
     ],
     "figure": {
       "alt": "Una conversazione Facebook nella casella Clienti dopo Prendi in carico, con Riprendi risposte automatiche sopra i messaggi e la casella di risposta sotto.",
@@ -363,7 +364,8 @@
       "Un proprietario o amministratore dell’organizzazione configura il piè di pagina in <strong>Admin</strong> › <strong>Indirizzi email</strong> › <strong>Firme email</strong>. Parti da un modello o usa <strong>Cambia modello</strong>, poi scegli impaginazione, logo, colore di accento, separatore, banner con link e note in piccolo. Seleziona un’immagine nei dati della firma per usare <strong>Aggiungi link</strong> o <strong>Descrivi l’immagine</strong>. Attiva <strong>Usa per tutti gli indirizzi e-mail</strong> per renderla la firma predefinita dell’azienda. Ogni indirizzo può fare una scelta propria in <strong>Usa la firma aziendale</strong>.",
       "Se possibile, usa immagini di meno di 100 KB per la firma. Il limite di caricamento è di 500 KB per immagine.",
       "Compila i tuoi dati nella firma in <strong>Le tue impostazioni</strong> › <strong>Profilo</strong>.",
-      "Gli amministratori dell’organizzazione possono aggiungere firme per tutti e quelli del team per il proprio team. Scegli la firma per il team nel tuo profilo o mentre scrivi un’email."
+      "Gli amministratori dell’organizzazione possono aggiungere firme per tutti e quelli del team per il proprio team. Scegli la firma per il team nel tuo profilo o mentre scrivi un’email.",
+      "Se la consegna non è confermata, controlla la posta inviata presso il tuo provider prima di scrivere un’altra email."
     ]
   },
   "translate": {
