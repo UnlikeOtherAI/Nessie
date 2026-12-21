@@ -28,7 +28,10 @@ try {
       '/settings/accounts?tab=browsers')
     assert.equal(await picker.getByRole('button', { name: 'Use Travel phone', exact: true }).isDisabled(), true)
     assert.equal(await picker.getByRole('button', { name: 'Use Home Windows PC', exact: true }).isDisabled(), true)
-    assert.ok((await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).boundingBox()).height >= 44)
+    const useMac = picker.getByRole('button', { name: 'Use Studio Mac', exact: true })
+    // Measure the hit target once the dialog has finished opening.
+    await useMac.click({ trial: true })
+    assert.ok((await useMac.boundingBox()).height >= 44)
     await page.screenshot({ path: resolve(screenshots, `picker-${width}.png`), fullPage: true })
     await picker.getByRole('button', { name: 'Use Studio Mac', exact: true }).click()
     await picker.waitFor({ state: 'hidden' })
