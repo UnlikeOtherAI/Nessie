@@ -17,11 +17,42 @@ export function createNativeAdminFixtures() {
     deletedAt: null, createdAt: date, updatedAt: date, sourceRef: 'fixture', visibilityReason: 'private',
     policyChainTrace: [] }
   const body = 'A blue map of Reykjavík.\n'
+  const access = { operator: false, protectedReads: 0, redraws: 0 }
+  const report = { id: id(6), title: 'Choose an address', tools: ['mail'], expected: 'An address selector',
+    discovered: 'The account picker lists addresses', effort: 'Two steps', agentId: agent.id, userId: null,
+    teamId: id(7), organizationId: id(4), voiceSessionId: null, runId: null, createdAt: date,
+    embeddingStatus: 'indexed', embeddingModel: null, similarity: null }
   const stats = { exports: 0, deletes: 0 }
   const path = '/api/v1/agents/' + agent.id
   const respond = (route, request) => {
     const { pathname, searchParams } = new URL(request.url())
     const result = (data, meta) => route.fulfill({ json: { data, meta } })
+    if (pathname === '/api/auth/me' && access.operator) {
+      return base.respond({ fulfill(options) {
+        const result = options.json ?? JSON.parse(options.body)
+        result.data.user.superAdmin = true
+        return route.fulfill({ json: result })
+      } }, request)
+    }
+    const health = '/api/v1/billing-platform/ops/health'
+    const feedback = '/api/v1/billing-platform/ops/tool-feedback'
+    const redraw = '/api/v1/agents/super/agent-portraits/redraw'
+    if ([health, feedback, feedback + '/' + report.id, redraw].includes(pathname)) {
+      access.protectedReads++
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (pathname === feedback) return result({ reports: [report], total: 1, semanticAvailable: true })
+      if (pathname === feedback + '/' + report.id) return result(report)
+      if (pathname === redraw) {
+        if (request.method() === 'POST') access.redraws++
+        return result({ agents: 2, listingPortraits: 1, kept: 3 })
+      }
+      return result({
+        worker: { status: 'up', activeRunners: 2, lastHeartbeatAt: date, heartbeatAgeSeconds: 3 },
+        queue: { pending: 3, processing: 2, done: 1, dead: 0 }, deadJobs: [], deadLetters: { count: 0, recent: [] },
+        rateLimit: { deploymentWide: { available: false, source: 'rate_limit_buckets', buckets: [] },
+          thisInstance: { bootedAt: date, checks: 10, limited: 4, storeErrors: 0, limitedByBucket: {} } },
+      })
+    }
     if (request.method() === 'GET') {
       if (pathname === '/api/v1/agents') {
         const tab = searchParams.get('listTab')
@@ -42,5 +73,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { agent, body, stats, respond }
+  return { agent, body, stats, access, report, respond }
 }

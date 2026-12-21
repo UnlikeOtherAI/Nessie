@@ -24,6 +24,9 @@ export const NATIVE_ADMIN_PAGES = {
   auditEntry: '/admin/security/audit/:entryId',
   storeSubmission: '/admin/advanced/agent-store-review/:versionId',
   storeReview: '/admin/advanced/agent-store-review',
+  toolFeedback: '/admin/advanced/tool-feedback',
+  feedbackReport: '/admin/advanced/tool-feedback/:reportId',
+  opsHealth: '/admin/advanced/health',
   superUsers: '/admin/advanced/super-users',
 } as const
 
@@ -54,6 +57,21 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   })
   if (!page || !query) return page
   const params = new URLSearchParams(query)
+  if (page === 'toolFeedback' || page === 'feedbackReport') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'query' && value.length <= 500) continue
+      if (key === 'tool' && value.length <= 100) continue
+      if (key === 'status' && ['all', 'pending', 'indexed', 'failed'].includes(value)) continue
+      if (key === 'sort' && ['newest', 'oldest', 'similarity'].includes(value)) continue
+      if (key === 'similarTo' && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'minimumSimilarity' && value.trim() && Number(value) >= 0 && Number(value) <= 1) continue
+      if (key === 'page' && /^[1-9]\d{0,8}$/.test(value)) continue
+      if (key === 'limit' && /^[1-9]\d{0,2}$/.test(value) && Number(value) <= 100) continue
+      return
+    }
+    return page
+  }
   if (page === 'agentStore') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return

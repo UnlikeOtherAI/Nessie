@@ -12,7 +12,8 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents'], ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
+    nativeAdmin: ['agents', 'toolFeedback', 'feedbackReport', 'opsHealth'],
+    ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
   window.probe = { chunks: [], screen: {}, act(owner, id, value) {
@@ -22,7 +23,7 @@ function installBridge({ platform, formFactor }) {
   window.ReactNativeWebView = { postMessage(raw) {
     const message = JSON.parse(raw)
     if (message.type === 'nessie:chat-preview') {
-      if (message.token && message.path?.startsWith('/admin/agents')) probe.owner = message.owner
+      if (message.token && message.path?.startsWith('/admin/')) probe.owner = message.owner
       if (message.adminScreen && message.owner === probe.owner) {
         Object.assign(probe, JSON.parse(message.adminScreen))
         queueMicrotask(() => probe.act(message.owner, 'ready', ''))
@@ -94,8 +95,29 @@ async function check(browser, platform, formFactor, width) {
     await tap('confirm')
     await page.waitForFunction(() => !window.probe.screen.sheet && window.probe.screen.items.some(row => row.id === 'empty'))
     assert.equal(fixtures.stats.deletes, 1)
+    const visit = address => page.goto(ADMIN_URL + '/admin/advanced/' + address, { waitUntil: 'domcontentloaded' })
+    const visible = id => page.waitForFunction(id => window.probe.screen.items?.some(row => row.id === id), id)
+    await visit('tool-feedback')
+    await visible('denied')
+    await visit('health')
+    await visible('denied')
+    assert.equal(fixtures.access.protectedReads, 0)
+    fixtures.access.operator = true
+    await visit('health')
+    await visible('unavailable')
+    await tap('redraw')
+    await notice('charge')
+    await tap('cancel')
+    await page.waitForFunction(() => !window.probe.screen.sheet)
+    assert.equal(fixtures.access.redraws, 0)
+    await visit('tool-feedback')
+    await tap(fixtures.report.id)
+    await visible('expected')
+    await tap('group')
+    await visible('explanation')
+    assert.ok(new URL(page.url()).searchParams.get('similarTo') === fixtures.report.id)
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2),
       await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,

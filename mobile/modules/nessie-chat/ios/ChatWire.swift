@@ -112,12 +112,12 @@ struct AdminSnapshot: Decodable {
     let danger: Bool?
   }
 
-  struct Item: Decodable, Identifiable {
-    enum Kind: String, Decodable {
-      case row, button, notice, empty, loading, tabs, chips, select, pager, message
-      case field, area, toggle, submit, code, time, dateTime
-    }
+  enum Kind: String, Decodable {
+    case row, button, notice, empty, loading, tabs, chips, select, pager, message
+    case field, area, toggle, submit, code, time, dateTime
+  }
 
+  struct Item: Decodable, Identifiable {
     let id: String
     let kind: Kind
     let label, detail, meta, tone, selected: String?

@@ -27,8 +27,8 @@ struct NativeAdminPage: View {
     for field in items where field.form == form && field.value != nil {
       values[field.id] = drafts[field.id] ?? field.value
     }
-    if let data = try? JSONEncoder().encode(values) {
-      action("admin", key + ":" + String(decoding: data, as: UTF8.self))
+    if let data = try? JSONEncoder().encode(values), let payload = String(data: data, encoding: .utf8) {
+      action("admin", key + ":" + payload)
     }
   }
 
@@ -63,6 +63,39 @@ struct NativeAdminPage: View {
     .accessibilityIdentifier("nessie.native.admin")
   }
 
+  @ViewBuilder private func formField(_ item: AdminSnapshot.Item, label: String) -> some View {
+    if item.kind == .time || item.kind == .dateTime {
+      NessieDateField(
+        label,
+        selection: Binding(
+          get: {
+            let milliseconds = Double(drafts[item.id] ?? item.value ?? "") ?? 0
+            return Date(timeIntervalSince1970: milliseconds / 1_000)
+          },
+          set: { drafts[item.id] = String(Int64(($0.timeIntervalSince1970 * 1_000).rounded())) }
+        ),
+        mode: item.kind == .time ? .time : .dateTime
+      ).disabled(item.disabled == true).nessiePageMargin()
+    } else {
+      let value = Binding<String>(
+        get: { drafts[item.id] ?? item.value ?? "" },
+        set: { text in if text.utf16.count <= (item.limit ?? .max) { drafts[item.id] = text } })
+      if item.kind == .toggle {
+        NessieSwitchRow(label, detail: item.detail, isOn: Binding(
+          get: { value.wrappedValue == "true" }, set: { value.wrappedValue = String($0) }))
+          .disabled(item.disabled == true)
+      } else {
+        NessieFormField(label, isRequired: item.required == true, help: item.detail, error: item.error) {
+          if item.kind == .area {
+            NessieTextArea(item.placeholder ?? "", text: value, hasError: item.error != nil)
+          } else {
+            NessieTextField(item.placeholder ?? "", text: value, hasError: item.error != nil)
+          }
+        }.disabled(item.disabled == true).nessiePageMargin()
+      }
+    }
+  }
+
   @ViewBuilder private func control(_ item: AdminSnapshot.Item, send: @escaping (Int?) -> Void) -> some View {
     let label = item.label ?? ""
     let options = item.choices ?? []
@@ -86,35 +119,8 @@ struct NativeAdminPage: View {
           })
         }
       }
-    case .time, .dateTime:
-      NessieDateField(
-        label,
-        selection: Binding(
-          get: {
-            let milliseconds = Double(drafts[item.id] ?? item.value ?? "") ?? 0
-            return Date(timeIntervalSince1970: milliseconds / 1_000)
-          },
-          set: { drafts[item.id] = String(Int64(($0.timeIntervalSince1970 * 1_000).rounded())) }
-        ),
-        mode: item.kind == .time ? .time : .dateTime
-      ).disabled(item.disabled == true).nessiePageMargin()
-    case .field, .area, .toggle:
-      let value = Binding<String>(
-        get: { drafts[item.id] ?? item.value ?? "" },
-        set: { text in if text.utf16.count <= (item.limit ?? .max) { drafts[item.id] = text } })
-      if item.kind == .toggle {
-        NessieSwitchRow(label, detail: item.detail, isOn: Binding(
-          get: { value.wrappedValue == "true" }, set: { value.wrappedValue = String($0) }))
-          .disabled(item.disabled == true)
-      } else {
-        NessieFormField(label, isRequired: item.required == true, help: item.detail, error: item.error) {
-          if item.kind == .area {
-            NessieTextArea(item.placeholder ?? "", text: value, hasError: item.error != nil)
-          } else {
-            NessieTextField(item.placeholder ?? "", text: value, hasError: item.error != nil)
-          }
-        }.disabled(item.disabled == true).nessiePageMargin()
-      }
+    case .time, .dateTime, .field, .area, .toggle:
+      formField(item, label: label)
     case .message:
       NessieMessageRow(
         author: label, time: item.meta ?? "", avatar: NessieAvatar(name: label, icon: .bot, shape: .tile),

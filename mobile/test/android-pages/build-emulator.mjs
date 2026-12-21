@@ -54,4 +54,4 @@ const daemon = '"-Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfil
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
   ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64'
 run(gradle + ' :nessie-chat:testDebugUnitTest')
-run(gradle + ' ' + daemon + ' :app:assembleEmulator')
+if (!process.argv.includes('--unit-tests-only')) run(gradle + ' ' + daemon + ' :app:assembleEmulator')

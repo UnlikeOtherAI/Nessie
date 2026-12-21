@@ -225,3 +225,15 @@ test('agent history accepts direct and encoded exchange keys only for the select
   }
   assert.equal(nativeAdminPage(path + 'mailbox:' + id + '?team=other'), undefined)
 })
+
+test('system tool feedback carries valid report filters between the list and detail', () => {
+  const base = '/admin/advanced/tool-feedback'
+  const id = '10101010-1111-4000-8000-010101010101'
+  const suffix = '?similarTo=' + id + '&query=sign+in&tool=mail&sort=similarity&page=2&limit=50&status=indexed'
+  assert.equal(nativeAdminPage(base + suffix), 'toolFeedback')
+  assert.equal(nativeAdminPage(base + '/' + id + suffix), 'feedbackReport')
+  for (const bad of ['page=0', 'team=other', 'limit=101', 'similarTo=any', 'status=private', 'sort=all',
+    'status=failed&status=pending', 'minimumSimilarity=2', 'query=' + 'a'.repeat(501)]) {
+    assert.equal(nativeAdminPage(base + '?' + bad), undefined)
+  }
+})

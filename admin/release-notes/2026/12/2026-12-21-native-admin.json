@@ -8,6 +8,7 @@
     "Search an agent’s conversation history and read exchanges with other agents.",
     "Browse the Agent Store, inspect what each version includes and add agents to your team.",
     "Store reviewers can read submissions and ask for changes, approve or reject them.",
+    "Superusers can check system health and group similar tool reports.",
     "Before deleting an agent, you can download its documents from the confirmation sheet."
   ]
 }

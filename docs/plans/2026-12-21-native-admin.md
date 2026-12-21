@@ -104,9 +104,9 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/skills` | `PlatformSkillsPage` | Hosted |
 | `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | Hosted |
 | `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | Hosted |
-| `/admin/advanced/health` | `OpsHealthPage` | Hosted |
-| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | Hosted |
-| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | Hosted |
+| `/admin/advanced/health` | `OpsHealthPage` | Native |
+| `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | Native |
+| `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | Native |
 | `/admin/advanced/agent-store-review` | `AgentStoreReviewPage` | Native |
 | `/admin/advanced/agent-store-review/:versionId` | `AgentStoreSubmissionPage` | Native |
 | `/admin/advanced/safeguarding` | `SafeguardingPage` | Hosted |
@@ -129,7 +129,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | Hosted |
 | `/admin/personal/computers` | `YourComputersPage` | Hosted |
 | `/admin/personal/keys` | `SecretsPage` | Redirect to Security → Access keys |
-| `/admin/personal/usage` | `PersonalUsagePage` | Hosted |
+| `/admin/personal/usage` | `PersonalUsagePage` | Redirect to Billing |
 | `/admin/personal/security` | `PersonalSecurityRedirect` | Redirect to Security with incoming state |
 | `/admin/personal/security/programs/:credentialId` | `PairedAgentDetailPage` | Native |
 
@@ -139,3 +139,12 @@ Run the Admin shell tests, including `admin/test/native-admin-routes.test.ts`, a
 On a Mac with Xcode, `node mobile/test/admin-native/check-ios.mjs` checks the production SwiftUI controls
 against NessieUI. The Android pages probe opens `nessie-pages-probe://admin` for offline list, sheet and form
 checks. Verify the signed-in app on each platform for navigation, entitlements, exports and mutations.
+
+With the locked dependencies and Admin dependencies built, run `node admin/e2e/native-admin/run.mjs`.
+It starts the existing Vite harness and exercises the production router with simulated iOS and Android shells
+on phone and tablet. It checks dismissal, stale actions, permissions, list filters, health and tool feedback.
+It opens a generated ZIP and compares its bytes with the fixture document. This cannot verify an OS file picker.
+
+For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tablet fixture server.
+It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
+the archive and check that it contains `First proof.md`. Cancelling the sheet should keep the agent.

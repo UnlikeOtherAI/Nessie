@@ -25,6 +25,8 @@ const StoreSubmission = lazy(() => import('../../components/features/native-admi
 const StoreReview = lazy(() => import('../../components/features/native-admin/StoreReview'))
 const Teams = lazy(() => import('../../components/features/native-admin/Teams'))
 const Enterprise = lazy(() => import('../../components/features/native-admin/Enterprise'))
+const ToolFeedback = lazy(() => import('../../components/features/native-admin/ToolFeedback'))
+const OpsHealth = lazy(() => import('../../components/features/native-admin/OpsHealth'))
 const Overview = lazy(() => import('../../components/features/native-admin/Overview'))
 
 function SuperUsers({ publish }: AdminPublisher) {
@@ -48,14 +50,27 @@ const pages = {
   agentStore: AgentStore, storeListing: StoreListing, storeSubmission: StoreSubmission,
   statuses: Statuses, status: StatusDetail,
   auditEntry: AuditEntry, storeReview: StoreReview, program: Program, personalProgram: Program,
+  toolFeedback: ToolFeedback, feedbackReport: ToolFeedback, opsHealth: OpsHealth,
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
-const restricted = new Set<NativeAdminPage>(['superUsers', 'storeReview', 'storeSubmission'])
+const restricted = new Set<NativeAdminPage>([
+  'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth',
+])
 
 function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublisher) {
   const { t: common } = useTranslation('common')
   const { t: shell } = useTranslation('shell')
   const { t: store } = useTranslation('agentStore')
+  const { t: feedback } = useTranslation('toolFeedback')
+  const { t: operations } = useTranslation('operations')
+  if (page === 'toolFeedback' || page === 'feedbackReport') {
+    return <AdminContent title={feedback('title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: feedback('superusersOnly') }]} />
+  }
+  if (page === 'opsHealth') {
+    return <AdminContent title={operations('health.title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
+  }
   if (page === 'storeReview' || page === 'storeSubmission') {
     return <AdminContent title={store('review.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: store('review.notReviewer') }]} />
