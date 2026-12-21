@@ -209,11 +209,15 @@ export const resolveConversationDecisions = (input: {
 
 export const executeOrchestrateDecideJob = async (
   deps: OrchestrateDecideDeps,
-  payload: OrchestrateDecideJobPayload,
+  ingress: OrchestrateDecideJobPayload,
 ): Promise<void> => {
   // The handler starts here the moment its queue claim succeeds; the run this
   // decision creates carries the instant for `run.stages`.
   const decideClaimedAt = new Date()
+  // Admission and later disclosure refreshes both install the reader's roles.
+  // Keep those on one decision copy. Dispatch always receives the original agent.
+  const payload = ingress.actorContext.actor.actorType === 'user'
+    ? ingress : { ...ingress, actorContext: structuredClone(ingress.actorContext) }
   const {
     actorContext,
     agentMentions,
@@ -289,7 +293,7 @@ export const executeOrchestrateDecideJob = async (
   if (readTicketReference(triggerMessage.metadata)) {
     if (!triggerMessage.rootMessageId || triggerMessage.threadId !== threadId || agentMentions?.length !== 1) return
     const decisions = resolveMentionedAgentDecisions(channelAgents, agentMentions)
-    await dispatchOrchestratorDecisions(deps, payload, channel, decisions, null, decideClaimedAt)
+    await dispatchOrchestratorDecisions(deps, ingress, channel, decisions, null, decideClaimedAt)
     return
   }
 
@@ -332,10 +336,8 @@ export const executeOrchestrateDecideJob = async (
     if (!userId || triggerMessage.userId !== userId) throw new HumanAuthorityDeferredError('denied')
     const live = await createWorkerHumanAuthority(deps, actorContext)()
     if (live.status !== 'allowed') throw new HumanAuthorityDeferredError('denied')
-    // The room check refreshes the person's roles. Never install them on an agent.
-    const reader = person ? actorContext : { ...actorContext, actionContext: { ...actorContext.actionContext } }
     await assertChatRoomAccess(deps.prisma, { userId, organizationId, teamId, channelId, threadId },
-      reader, live.entitlements)
+      actorContext, live.entitlements)
   }
   // The queue can outlive room membership. Policy and mention windows
   // require the same author and room check as ordinary engagement.
@@ -404,8 +406,11 @@ export const executeOrchestrateDecideJob = async (
   if (!decisions || usePolicy) {
     const structuralDecisions = decisions
       ?? (agentMentions?.length ? resolveMentionedAgentDecisions(channelAgents, agentMentions) : null)
-    if (!usePolicy && !structuralDecisions && payload.selectedMentionUserIds?.length) return
-    if (!usePolicy) await authorizeEngagement(!!structuralDecisions)
+    if (!usePolicy) {
+      if (!structuralDecisions?.length
+        && (payload.selectedMentionUserIds?.length || actorContext.actor.actorType === 'agent')) return
+      await authorizeEngagement(Boolean(structuralDecisions?.length))
+    }
     const decisionContext = await loadOrchestrationContext(
       deps, payload, channel, replyRootContextId, usePolicy, triggerMessage.createdAt,
     )
@@ -476,5 +481,5 @@ export const executeOrchestrateDecideJob = async (
     decisions = answerInMainChat(decisions)
   }
 
-  await dispatchOrchestratorDecisions(deps, payload, channel, decisions, policyAuthorizer, decideClaimedAt)
+  await dispatchOrchestratorDecisions(deps, ingress, channel, decisions, policyAuthorizer, decideClaimedAt)
 }

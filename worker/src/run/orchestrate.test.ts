@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { channelInTeamWhere } from '@nessie/db'
 import {
   DEFAULT_CHANNEL_DECISION_POLICY, parseAgentId, parseUserId, type OrchestrateDecideJobPayload,
 } from '@nessie/schemas'
@@ -371,6 +372,19 @@ test('the same turn in a General thread does reach the engagement model', async 
   assert.deepEqual(fixture.modelCalls, ['chat'])
 })
 
+const admitUoaReader = (deps: OrchestrateDecideDeps, payload: OrchestrateDecideJobPayload) => {
+  payload.actorContext.actionContext.uoaIdentity = {
+    subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 3, assuranceCredentialId: MESSAGE_ID,
+  }
+  const decision = { status: 'allowed', recheckBy: null, entitlements: {
+    kind: 'uoa', userId: STARTER_ID, organizationId: ORGANIZATION_ID, organizationRole: 'admin',
+    teamIds: [TEAM_ID], teamRoles: { [TEAM_ID]: 'admin' },
+  } }
+  deps.humanAuthorityAdmission = Object.assign(async () => decision, {
+    prepare: async () => ({ decision, receipt: {} }), consume: async () => decision,
+  }) as unknown as OrchestrateDecideDeps['humanAuthorityAdmission']
+}
+
 for (const signIn of ['local', 'uoa']) {
   test(`queued policy and mention windows recheck the ${signIn} author's room access`, async () => {
     for (const policy of [true, false]) {
@@ -378,18 +392,7 @@ for (const signIn of ['local', 'uoa']) {
       const payload = structuredClone(queued) as OrchestrateDecideJobPayload
       if (!policy) payload.agentMentions = [{ type: 'agent', agentId: reporter.id }] as never
       let roomReads = 0
-      if (signIn === 'uoa') {
-        payload.actorContext.actionContext.uoaIdentity = {
-          subject: 'person', organizationId: 'org', teamId: 'team', tokenVersion: 3, assuranceCredentialId: MESSAGE_ID,
-        }
-        const decision = { status: 'allowed', recheckBy: null, entitlements: {
-          kind: 'uoa', userId: STARTER_ID, organizationId: ORGANIZATION_ID, organizationRole: 'member',
-          teamIds: [TEAM_ID], teamRoles: { team: 'member' },
-        } }
-        deps.humanAuthorityAdmission = Object.assign(async () => decision, {
-          prepare: async () => ({ decision, receipt: {} }), consume: async () => decision,
-        }) as unknown as OrchestrateDecideDeps['humanAuthorityAdmission']
-      }
+      if (signIn === 'uoa') admitUoaReader(deps, payload)
       Object.assign(deps.prisma.channel, { findUnique: async () => ({
         organizationId: ORGANIZATION_ID, type: 'standard', visibility: 'private', systemChannelType: null,
         decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: policy },
@@ -415,23 +418,37 @@ test('a queued local mention cannot read history as another author', async () =>
 
 test('a delegated mention retains the sending agent and rechecks the recorded person, parent and room', async () => {
   const parentId = '00000000-0000-4000-8000-0000000000b0'
-  for (const state of ['valid', 'wrong-agent', 'missing-parent', 'wrong-person', 'revoked-room']) {
-    const { deps, payload: queued, transactions } = decideFixture({ agentId: null, startedByUserId: null })
+  for (const state of [
+    'valid', 'uoa', 'uoa-policy', 'unbound', 'wrong-agent', 'missing-parent', 'wrong-person', 'revoked-room',
+  ]) {
+    const { deps, payload: queued, transactions, modelCalls } = decideFixture({ agentId: null, startedByUserId: null })
     const payload = structuredClone(queued) as OrchestrateDecideJobPayload
     const source = parseAgentId(researcher.id)
     payload.actorContext.actor = { actorId: source, actorType: 'agent', roles: ['system'] }
     payload.actorContext.actionContext.agentId = source
     payload.actorContext.actionContext.effectiveUserId = parseUserId(STARTER_ID)
-    payload.agentMentions = [{ type: 'agent', agentId: parseAgentId(reporter.id) }]
+    const target = state === 'unbound' ? OTHER_MEMBER_ID : reporter.id
+    payload.agentMentions = [{ type: 'agent', agentId: parseAgentId(target) }]
+    if (state === 'uoa' || state === 'uoa-policy') admitUoaReader(deps, payload)
+    if (state === 'uoa-policy') {
+      Object.assign(deps.prisma.channel, { findUnique: async () => ({
+        organizationId: ORGANIZATION_ID, type: 'standard', visibility: 'private', systemChannelType: null,
+        decisionPolicy: { ...DEFAULT_CHANNEL_DECISION_POLICY, enabled: true },
+      }) })
+      Object.assign(deps.prisma, { agentBinding: { findMany: async () => [{ agentId: reporter.id, principalUserId: null }] } })
+    }
+    const original = structuredClone(payload.actorContext)
     let reads = 0
-    Object.assign(deps.prisma, { run: { findFirst: async ({ where }: { where: { id: string; agentId: string } }) => {
-      assert.equal(where.id, parentId)
-      assert.equal(where.agentId, source)
+    Object.assign(deps.prisma, { run: { findFirst: async ({ where }: { where: unknown }) => {
+      assert.deepEqual(where, { id: parentId, agentId: source,
+        agent: { organizationId: ORGANIZATION_ID, deletedAt: null, OR: [{ teamId: TEAM_ID }, { teamId: null }] },
+        thread: { channel: { organizationId: ORGANIZATION_ID, ...channelInTeamWhere(TEAM_ID, null) } } })
       return state === 'missing-parent' ? null : { id: parentId }
     } } })
     Object.assign(deps.prisma.message, {
       findUnique: async () => ({
         id: MESSAGE_ID, role: 'user', rootMessageId: null, threadId: THREAD_ID,
+        basisScopes: [{ scopeType: 'user', scopeId: STARTER_ID }],
         userId: state === 'wrong-person' ? OTHER_MEMBER_ID : STARTER_ID,
         thread: { agentId: null, startedByUserId: null },
         metadata: { delegatedFromRunId: parentId, delegatedByAgentId: state === 'wrong-agent' ? reporter.id : source },
@@ -439,11 +456,16 @@ test('a delegated mention retains the sending agent and rechecks the recorded pe
       findMany: async () => { reads++; return [] },
     })
     if (state === 'revoked-room') Object.assign(deps.prisma.thread, { findFirst: async () => null })
-    if (state === 'valid') {
+    if (state === 'unbound') {
+      await executeOrchestrateDecideJob(deps, payload)
+      assert.equal(reads, 0)
+      assert.equal(transactions.length, 0)
+      assert.deepEqual(modelCalls, [])
+    } else if (state === 'valid' || state === 'uoa' || state === 'uoa-policy') {
       await executeOrchestrateDecideJob(deps, payload)
       assert.ok(reads > 0)
       assert.equal(transactions.length, 1)
-      assert.deepEqual(payload.actorContext.actor, { actorId: source, actorType: 'agent', roles: ['system'] })
+      assert.deepEqual(payload.actorContext, original)
     } else {
       await assert.rejects(executeOrchestrateDecideJob(deps, payload), HumanAuthorityDeferredError)
       assert.equal(reads, 0)
