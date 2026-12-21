@@ -3,11 +3,14 @@ import {
   DeepTestFindingDetailSchema,
   DeepTestProjectDetailResponseSchema,
   DeepTestProjectsResponseSchema,
-  DeepTestReportSchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 
-import type { ReviewLaunchConfig, ReviewPartKind } from '../../components/features/deep-test/deep-test-model'
+import type {
+  DeepTestReport,
+  ReviewLaunchConfig,
+  ReviewPartKind,
+} from '../../components/features/deep-test/deep-test-model'
 import { getBaseUrl } from '../../lib/api-client'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { deepTestKeys } from './keys'
@@ -23,9 +26,9 @@ const FindingPageResponseSchema = z.object({
 })
 export type DeepTestFindingPagePayload = z.infer<typeof FindingPageResponseSchema>
 
-const ReportsResponseSchema = z.object({
-  reports: z.array(DeepTestReportSchema),
-})
+type ReportsResponse = {
+  reports: DeepTestReport[]
+}
 
 export const useDeepTestAccess = (enabled = true) =>
   useApiQuery<DeepTestAccessPayload>({
@@ -176,11 +179,11 @@ export const useControlSecurityReview = (projectId: string) =>
 
 export const useRequestSecurityReport = (projectId: string) =>
   useApiMutation<
-    z.infer<typeof ReportsResponseSchema>,
+    ReportsResponse,
     { format: 'html' | 'json' | 'markdown' | 'pdf'; track?: ReviewPartKind }
   >({
     mutationFn: (api, body) =>
-      api.post<z.infer<typeof ReportsResponseSchema>>(
+      api.post<ReportsResponse>(
         `/api/v1/integrations/deeptest/projects/${encodeURIComponent(projectId)}/reports`,
         body,
       ),
