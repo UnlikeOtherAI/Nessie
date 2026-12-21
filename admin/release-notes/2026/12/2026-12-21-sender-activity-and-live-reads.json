@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Fewer requests when reading conversations",
+  "changes": [
+    "The Clients inbox loads a sender’s activity histories together. Older messages, reviewed replies and drafts stay in the same conversation.",
+    "Loading older messages on a phone keeps the message you were reading in place as Show more buttons appear.",
+    "Channels avoids repeating the same refresh when a message arrives through both live updates and notifications."
+  ]
+}

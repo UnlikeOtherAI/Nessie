@@ -221,13 +221,29 @@ const WindowedTranscript = <T,>({
       }
       if (windowed && index !== undefined) virtualizer.scrollToIndex(index, { align: 'start' })
       restore()
-      if (crossed && windowed) requestAnimationFrame(() => {
-        if (root.isConnected && initialScope.current === scopeKey) restore()
-        transitionAnchor.current = null
-      })
+      // The first measurement of a newly windowed row can mount its
+      // overflow controls. Restore after that measurement has committed.
+      if (crossed && windowed) {
+        const settle = () => {
+          if (root.isConnected && initialScope.current === scopeKey && transitionAnchor.current === view.key) restore()
+        }
+        requestAnimationFrame(() => {
+          settle()
+          requestAnimationFrame(() => {
+            settle()
+            if (transitionAnchor.current === view.key) transitionAnchor.current = null
+          })
+        })
+      }
     }
     if (!windowed || view.pinned) transitionAnchor.current = null
-    if (!windowed) plainView.current = readView()
+    if (!windowed) {
+      // A prepend can leave the end of a new row above the original reader
+      // position. Keep the original key while those rows finish measuring
+      // (for example, two new Show more buttons in a narrow mail reader).
+      plainView.current = !view.pinned && view.key && keyIndex.has(view.key)
+        ? { ...view, top: owner.scrollTop } : readView()
+    }
   }, [follow, items, keyIndex, owner, readView, root, scopeKey, scrollToEnd, virtualizer, windowed])
 
   useEffect(() => {
@@ -267,8 +283,21 @@ const WindowedTranscript = <T,>({
   useLayoutEffect(() => {
     if (!root) return
     if (!owner || !windowed) return
+    let previousMargin = margin
     const measureMargin = () => {
       const offset = root.getBoundingClientRect().top - owner.getBoundingClientRect().top + owner.scrollTop
+      // The virtualizer accounts for new rows. A disappearing Earlier
+      // messages control is outside the list and changes its origin too.
+      const delta = offset - previousMargin
+      previousMargin = offset
+      const anchor = prependAnchor.current
+      if (delta && anchor && !transitionAnchor.current) {
+        requestAnimationFrame(() => {
+          if (!root.isConnected || prependAnchor.current !== anchor) return
+          owner.scrollTop += delta
+          prependOffset.current = owner.scrollTop
+        })
+      }
       setElements((current) => current.margin === offset ? current : { ...current, margin: offset })
     }
     measureMargin()
@@ -276,7 +305,7 @@ const WindowedTranscript = <T,>({
     observer.observe(owner)
     if (root.parentElement) observer.observe(root.parentElement)
     return () => observer.disconnect()
-  }, [owner, root, windowed])
+  }, [margin, owner, root, windowed])
 
   useLayoutEffect(() => {
     if (!owner) return
@@ -294,16 +323,17 @@ const WindowedTranscript = <T,>({
   useEffect(() => {
     if (!owner) return
     const release = () => { prependAnchor.current = null; prependOffset.current = null }
+    const interact = () => { release(); transitionAnchor.current = null }
     const moved = () => {
       if (prependOffset.current !== null && Math.abs(owner.scrollTop - prependOffset.current) > 2) release()
       else if (prependAnchor.current) prependOffset.current = owner.scrollTop
     }
     owner.addEventListener('scroll', moved, { passive: true })
     const events = ['wheel', 'touchmove', 'pointerdown', 'keydown'] as const
-    for (const event of events) owner.addEventListener(event, release, { passive: true })
+    for (const event of events) owner.addEventListener(event, interact, { passive: true })
     return () => {
       owner.removeEventListener('scroll', moved)
-      for (const event of events) owner.removeEventListener(event, release)
+      for (const event of events) owner.removeEventListener(event, interact)
     }
   }, [owner])
 
@@ -317,7 +347,8 @@ const WindowedTranscript = <T,>({
       if (follow && owner.scrollHeight - owner.scrollTop - owner.clientHeight <= 80) pinned.current = true
       else if (owner.scrollTop < previousTop) pinned.current = false
       previousTop = owner.scrollTop
-      if (!windowed) plainView.current = readView()
+      // A scroll event from restoring our own anchor is not reader movement.
+      if (!windowed && plainView.current?.top !== owner.scrollTop) plainView.current = readView()
     }
     const observer = new ResizeObserver(() => {
       const changed = owner.clientHeight !== previousHeight
@@ -327,7 +358,11 @@ const WindowedTranscript = <T,>({
         const view = plainView.current
         const row = [...root.querySelectorAll<HTMLElement>(':scope > [data-transcript-key]')]
           .find((entry) => entry.dataset.transcriptKey === view.key)
-        if (row) owner.scrollTop += row.getBoundingClientRect().top - owner.getBoundingClientRect().top - view.offset
+        if (row) {
+          owner.scrollTop += row.getBoundingClientRect().top - owner.getBoundingClientRect().top - view.offset
+          plainView.current = { ...view, top: owner.scrollTop }
+          return
+        }
       }
       if (!windowed) plainView.current = readView()
     })

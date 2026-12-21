@@ -68,17 +68,16 @@ export const serializeCommsMessageRows = async (
   prisma: PrismaClient, organizationId: string, page: readonly CommsMessageRow[],
   outboxTeamId?: string | null,
 ): Promise<CommsMessage[]> => {
-  const users = await prisma.user.findMany({
-    where: { id: { in: [...new Set(page.flatMap((row) => row.authorUserId ? [row.authorUserId] : []))] } },
-    select: { id: true, displayName: true },
-  })
-  const agentIds = [...new Set(page.flatMap((row) => row.authorAgentId ? [row.authorAgentId] : []))]
-  const agents = agentIds.length === 0 ? [] : await prisma.agent.findMany({
-    where: { id: { in: agentIds } },
-    select: { id: true, name: true },
-  })
+  const userIds = [...new Set(page.flatMap(row => row.authorUserId ? [row.authorUserId] : []))]
+  const agentIds = [...new Set(page.flatMap(row => row.authorAgentId ? [row.authorAgentId] : []))]
   const outbound = page.filter(row => row.kind === 'outbound').map(row => row.id)
-  const [attachments, items] = await Promise.all([
+  const [users, agents, attachments, items] = await Promise.all([
+    userIds.length ? prisma.user.findMany({
+      where: { id: { in: userIds } }, select: { id: true, displayName: true },
+    }) : [],
+    agentIds.length ? prisma.agent.findMany({
+      where: { id: { in: agentIds } }, select: { id: true, name: true },
+    }) : [],
     loadCommsMessageAttachments(prisma, organizationId, page),
     outboxTeamId && outbound.length ? prisma.outboxItem.findMany({
       where: { organizationId, teamId: outboxTeamId, status: 'sent', messageId: { in: outbound } },

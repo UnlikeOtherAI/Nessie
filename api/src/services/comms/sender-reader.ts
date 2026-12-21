@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { commsAutomationOff, CommsSenderDetailSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { commsReplyLimit, commsReplyWindow } from '@nessie/team-admin'
 import { loadCommsSenderScope } from './sender-scope.js'
-import { loadCommsConversationAccess } from './access.js'
+import { loadCommsConversationAccesses } from './access.js'
 import { serializeCommsMessageRows } from './message-page.js'
 import { readCommsSenderActivity } from './sender-activity.js'
 import { commsConversationSummary } from './conversation-summary.js'
@@ -40,7 +40,10 @@ export const readCommsSender = async (
   ])
   const page = rows.slice(0, 200).reverse()
   const ids = [...new Set([input.anchorId, ...page.map((row) => row.conversationId)])]
-  const accesses = await Promise.all(ids.map((id) => loadCommsConversationAccess(prisma, actor, id)))
+  const [accesses, serialized] = await Promise.all([
+    loadCommsConversationAccesses(prisma, actor, ids),
+    serializeCommsMessageRows(prisma, actor.tenant.organizationId, page, actor.tenant.teamId),
+  ])
   // A grant/identity change between the page and source read refuses the whole read.
   if (accesses.some((access) => !access || access.conversation.streams.some(({ stream }) =>
     stream.identityId !== input.identityId))) return null
@@ -55,14 +58,14 @@ export const readCommsSender = async (
         author: 'person', humanAgentTag: false, now: new Date() }), replyLimit: commsReplyLimit(stream.endpoint.provider),
     })),
   }] : [])
-  const serialized = await serializeCommsMessageRows(prisma, actor.tenant.organizationId, page, actor.tenant.teamId)
   // Only conversations actually represented on this page are opened. A later intake is never marked.
   if (options.markRead !== false && page.length) await prisma.$executeRaw(Prisma.sql`
     INSERT INTO comms_conversation_reads (conversation_id, user_id, last_read_at)
     SELECT conversation_id, ${actor.actor.actorId}::uuid, max(created_at) FROM comms_messages
     WHERE id = ANY(${page.map((row) => row.id)}::uuid[]) GROUP BY conversation_id
     ON CONFLICT (conversation_id, user_id) DO UPDATE
-    SET last_read_at = greatest(comms_conversation_reads.last_read_at, excluded.last_read_at)
+    SET last_read_at = excluded.last_read_at
+    WHERE comms_conversation_reads.last_read_at < excluded.last_read_at
   `)
   const oldest = page[0]
   return CommsSenderDetailSchema.parse({ identityId: input.identityId, emailCount, sources,
