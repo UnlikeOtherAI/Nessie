@@ -59,7 +59,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
     assert.match(response.headers.get('content-type') ?? '', /^text\/csv/)
     assert.equal(response.headers.get('cache-control'), 'private, no-store')
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes)
-    const paired = await run('read', 'file_get', { kind: 'statement', recordId: id })
+    const paired = await run('read', 'receipt_get', { mode: 'file', kind: 'statement', recordId: id })
     assert.equal(paired.error, false, JSON.stringify(paired.data))
     assert.deepEqual(csvFile.parse(paired.data), { filename, mime: 'text/csv', byteLength: bytes.length,
       base64: bytes.toString('base64') })
@@ -213,7 +213,7 @@ dbTest('signed bank originals preserve published storage and charge only a commi
   assert.equal(FinanceCashPageSchema.parse(detail.body?.data).rows[0]?.statement?.filename, 'statement.csv')
 
   const sibling = await connect(f.tokens.sibling)
-  assert.equal((await run('read', 'file_get', { kind: 'statement', recordId: publishedId }, sibling)).error, true)
+  assert.equal((await run('read', 'receipt_get', { mode: 'file', kind: 'statement', recordId: publishedId }, sibling)).error, true)
   const view = await prisma.policyRule.findFirstOrThrow({ where: { scopeId: teamId, resourceType: 'finance_cash',
     action: 'view', bindings: { some: { actorId: userId } } } })
   const originalStream = files.openStream.bind(files)
@@ -227,6 +227,6 @@ dbTest('signed bank originals preserve published storage and charge only a commi
     assert.equal(withdrawn.status, 403)
     assert.doesNotMatch(await withdrawn.text(), /Printed, original/)
     assert.equal(intercepted.mock.callCount(), 1)
-    assert.equal((await run('read', 'file_get', { kind: 'statement', recordId: publishedId })).error, true)
+    assert.equal((await run('read', 'receipt_get', { mode: 'file', kind: 'statement', recordId: publishedId })).error, true)
   } finally { await prisma.policyRule.update({ where: { id: view.id }, data: { effect: 'allow' } }) }
 })

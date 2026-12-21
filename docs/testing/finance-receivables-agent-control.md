@@ -19,7 +19,7 @@ records the first unused number without assigning it to a document. Use
 version or series. The original paired grant and the approver's current issuer
 administration permission both apply at commit.
 
-Read the saved draft hash with `nessie_finance_draft_revision_get`. Use
+Read the saved draft hash with `nessie_finance_draft_get` (`mode` revision). Use
 `nessie_finance_invoice_review` to resolve the draft's exact sources or
 `nessie_finance_credit_review` to read the original invoice and prior credits.
 `nessie_finance_document_propose` opens `invoice.prepare`, `credit.prepare`,

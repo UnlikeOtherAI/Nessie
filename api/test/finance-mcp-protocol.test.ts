@@ -370,7 +370,7 @@ test('paired Finance discovers, recovers and verifies a receipt over Streamable 
   assert.equal(malformed.isError, true)
   const validationError = malformed.content[0]
   assert.ok(validationError?.type === 'text')
-  assert.match(validationError.text, /input validation/i)
+  assert.equal(JSON.parse(validationError.text).code, 'MCP_TOOL_INPUT_INVALID', validationError.text)
   assert.equal((await run(writer, 'read', tools.changes, { key: upload.key })).data.committed, false)
 
   dropUploadResponse = true

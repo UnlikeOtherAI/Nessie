@@ -113,7 +113,7 @@ Policy is the person's `finance_*` Access rule. `r` is `finance_read`, `w` is
 | `receipt_category_suggest` | write | r w | cash view and edit | the configured model's reading or the reason a suggestion is unavailable. A separate `categoriseReceipt` accepts or changes the category. |
 | `receipt_match_list` | read | r w | cash view, link | match candidates |
 | `statement_review` | read | r w | cash view, link | parsed rows and problems; nothing imported |
-| `file_get` | read | r | cash view | receipt or statement original; no public address |
+| `receipt_get` (`mode` file) | read | r | cash view | receipt or statement original; no public address |
 | `classification_get` | read | r | cash view | categories, tags, split and history |
 | `label_save` | write | w | cash create | receipt of the change |
 | `classification_save` | write | w | cash create | receipt of the change |

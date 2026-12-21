@@ -47,7 +47,7 @@ test('approved Finance sends keep observed SMTP acceptance and never repeat an u
     const draft = f.invoiceInput('88.00', date)
     const written = await f.person('PUT', `/api/v1/finance/drafts/${draft.draftId}`, draft)
     assert.equal(written.status, 200, JSON.stringify(written.body))
-    const revision = await ok(run('draft_revision_get', { ledgerId: f.ledgerId, draftId: draft.draftId }))
+    const revision = await ok(run('draft_get', { mode: 'revision', ledgerId: f.ledgerId, draftId: draft.draftId }))
     const numbered = await f.person('POST', '/api/v1/finance/native/invoices/prepare', { contractVersion: 1,
       key: randomUUID(), ledgerId: f.ledgerId, draftId: draft.draftId, expectedDraftRevision: revision.revision,
       expectedDraftHash: revision.draftHash, issuer: f.issuer.configuration.reference,
