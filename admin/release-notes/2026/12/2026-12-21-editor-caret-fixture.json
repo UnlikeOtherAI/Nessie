@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Check where typing continues in table cells",
+  "changes": [
+    "The editor test now checks both short and multiline text fields in a browser environment that supports caret positioning."
+  ]
+}
