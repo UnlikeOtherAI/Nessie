@@ -31,7 +31,7 @@ test('the fallback answers every reply in the main chat and leaves reactions alo
 })
 
 test('a reference to an earlier message keeps a top-level answer in the main chat', async () => {
-  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['thread', 0.86] })
+  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['link', 0.86] })
   const room = windowPrisma()
   const decisions = await decide({ decisionClient: judge.client, prisma: room.prisma }, 'wait wat was the launch date again??')
 
@@ -44,6 +44,7 @@ test('a reference to an earlier message keeps a top-level answer in the main cha
   assert.deepEqual(Object.keys(asked.questions), ['response', 'reaction', 'earlier', 'reference', 'previous_reply'])
   // The exchange immediately above the latest message is where a reply already
   // sits, so only the turns before it are offered as "earlier".
+  assert.deepEqual(Object.keys(asked.questions.reference!.criteria), ['mention', 'link'])
   assert.deepEqual(Object.keys(asked.questions.earlier!.criteria), ['none', 'm1', 'm2'])
   assert.match(asked.questions.earlier!.criteria.m1!, /^The person: launch je 12\. října/)
   assert.match(asked.questions.earlier!.criteria.m2!, /^The agent: Noted/)
@@ -53,7 +54,7 @@ test('a reference to an earlier message keeps a top-level answer in the main cha
 })
 
 test('the judgement is pinned once, with what Jev read as its lineage', async () => {
-  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['thread', 0.86] })
+  const judge = jev({ response: ['reply', 0.93], earlier: ['m1', 0.9], reference: ['link', 0.86] })
   const room = windowPrisma()
   await decide({ decisionClient: judge.client, prisma: room.prisma }, 'wait wat was the launch date again??')
 
@@ -83,7 +84,7 @@ test('a link keeps the answer in the main chat and names the earlier message', a
 })
 
 test('an unsure reference choice mentions the earlier message in words', async () => {
-  const judge = jev({ response: ['reply', 0.9], earlier: ['m1', 0.9], reference: ['thread', 0.6] })
+  const judge = jev({ response: ['reply', 0.9], earlier: ['m1', 0.9], reference: ['link', 0.6] })
   const decisions = await decide({ decisionClient: judge.client, prisma: windowPrisma().prisma }, 'the launch thing again?')
 
   assert.deepEqual(decisions, [{
@@ -116,7 +117,7 @@ test('a request to do something is done and marked, not written about', async ()
 })
 
 test('every uncertain choice ends in a written answer in the main chat', async () => {
-  const judge = jev({ response: ['acknowledge', 0.6], earlier: ['m1', 0.7], reference: ['thread', 0.95] })
+  const judge = jev({ response: ['acknowledge', 0.6], earlier: ['m1', 0.7], reference: ['link', 0.95] })
   const decisions = await decide({ decisionClient: judge.client, prisma: windowPrisma().prisma }, 'hmm')
 
   assert.deepEqual(decisions, [{ action: 'reply', agentId: AGENT_ID, replyPlacement: 'channel' }])

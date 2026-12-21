@@ -404,8 +404,8 @@ from `decideOneOnOneTurn`):
 - **reference** — how the answer points there: `mention`, in the main chat and
   in words; `link`, in the main chat with `metadata.messageRef` drawn as a chip
   that jumps to the earlier message (`MessageRefChip`, resolved from the
-  reader's own feed). A model suggestion of `thread` becomes a link. Only
-  explicitly replying to a message opens its separate exchange. The original
+  reader's own feed). Only the person's explicit reply to a message opens a
+  separate exchange. The original
   message and replies remain part of the wider conversation.
 
 Every choice below 0.8 falls back — to a written reply, no earlier message,

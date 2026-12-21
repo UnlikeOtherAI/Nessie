@@ -50,7 +50,7 @@ test('Jev is asked about the reply, the reaction, and which earlier message — 
   assert.deepEqual(Object.keys(asked.questions.earlier!.criteria), ['none', 'm1', 'm2'])
   assert.equal(asked.questions.earlier!.criteria.m1, 'The person: rozpočet na Q4 je 42k, nezapomeň')
   assert.equal(asked.questions.earlier!.criteria.m2, 'The agent: Noted: the Q4 budget is 42k.')
-  assert.deepEqual(Object.keys(asked.questions.reference!.criteria), ['mention', 'link', 'thread'])
+  assert.deepEqual(Object.keys(asked.questions.reference!.criteria), ['mention', 'link'])
   assert.equal(asked.state.latest_message, 'kolik ze to bylo?? budget')
   // The caller's patience travels with the request.
   assert.equal(asked.timeoutMs, 1_500)
@@ -81,10 +81,10 @@ test('a confident pick of an earlier message carries how to point at it', async 
 })
 
 test('work and an earlier message are independent answers', async () => {
-  const { client } = stub({ response: ['act', 0.9], earlier: ['m2', 0.9], reference: ['thread', 0.9] })
+  const { client } = stub({ response: ['act', 0.9], earlier: ['m2', 0.9], reference: ['link', 0.9] })
   const result = await judge(client, 'tak to zaúčtuj jak jsme se bavili')
 
-  assert.deepEqual(result.judgement, { shape: 'act', earlier: { messageId: 'e2', reference: 'thread' } })
+  assert.deepEqual(result.judgement, { shape: 'act', earlier: { messageId: 'e2', reference: 'link' } })
 })
 
 test('the threshold is inclusive and every uncertain choice falls back', async () => {
@@ -99,21 +99,21 @@ test('the threshold is inclusive and every uncertain choice falls back', async (
   const unsure = stub({
     response: ['acknowledge', 0.79],
     earlier: ['m1', 0.79],
-    reference: ['thread', 0.99],
+    reference: ['link', 0.99],
   })
   // An unsure acknowledgement is an answer, and an unsure earlier pick is none.
   assert.deepEqual((await judge(unsure.client, 'jj')).judgement, { shape: 'reply' })
 })
 
 test('an earlier pick with an unsure reference is mentioned in words', async () => {
-  const { client } = stub({ response: ['reply', 0.9], earlier: ['m1', 0.9], reference: ['thread', 0.5] })
+  const { client } = stub({ response: ['reply', 0.9], earlier: ['m1', 0.9], reference: ['link', 0.5] })
   assert.deepEqual((await judge(client, 'the budget thing')).judgement, {
     shape: 'reply', earlier: { messageId: 'e1', reference: 'mention' },
   })
 })
 
 test('choosing none is not going back', async () => {
-  const { client } = stub({ response: ['reply', 0.9], earlier: ['none', 0.95], reference: ['thread', 0.95] })
+  const { client } = stub({ response: ['reply', 0.9], earlier: ['none', 0.95], reference: ['link', 0.95] })
   assert.deepEqual((await judge(client, 'ok and next?')).judgement, { shape: 'reply' })
 })
 

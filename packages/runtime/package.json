@@ -61,6 +61,7 @@
     "test:owned-catalog": "node --test --test-concurrency=1 --import tsx test/owned-catalog-host-admission.test.ts test/url-safety-pinning.test.ts test/url-safety-redirect-policy.test.ts",
     "test:product-awareness": "node --test --import tsx test/product-awareness-wire.test.ts",
     "test:platform-skills": "node --test --test-concurrency=1 --import tsx test/builtin-tool-summaries.test.ts test/tool-catalog.test.ts test/tool-catalog-dynamic.test.ts test/tool-catalog-search.test.ts test/catalog-content-evaluation.test.ts",
+    "test:thought-steering": "node --test --import tsx test/one-on-one-decisions.test.ts",
     "test:conversation-actions": "node --test --test-concurrency=1 --import tsx test/run-decisions.test.ts test/builtin-tool-summaries.test.ts",
     "test:kelpie": "node --test --test-concurrency=1 --import tsx test/kelpie-*.test.ts test/browser-control-tool.test.ts",
     "test:linear-managed": "node --test --test-concurrency=1 --import tsx test/uoa-live-entitlements.test.ts",

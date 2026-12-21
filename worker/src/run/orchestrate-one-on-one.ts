@@ -155,12 +155,11 @@ const decisionsFor = (
   const earlier = judgement.earlier
   // Only the person's explicit reply opens a side exchange. A reference
   // inferred from their words can link back without moving the conversation.
-  const reference = earlier?.reference === 'thread' ? 'link' : earlier?.reference
   return [{
     action: 'reply',
     ...identity,
     replyPlacement: trigger.rootMessageId ? 'thread' : 'channel',
-    ...(earlier && reference ? { earlierMessageId: earlier.messageId, earlierReference: reference } : {}),
+    ...(earlier ? { earlierMessageId: earlier.messageId, earlierReference: earlier.reference } : {}),
     ...(judgement.shape === 'act' ? { acknowledgeWhenDone: true } : {}),
   }]
 }

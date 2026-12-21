@@ -377,3 +377,15 @@ test('a steer that arrives while the draft is reviewed changes that same run’s
   assert.deepEqual(seen[1]!.slice(-2).map(m => m.content), ['za říjen taky', 'v eurech pls'])
   assert.deepEqual(published, ['September and October in euros'])
 })
+
+test('an unavailable probe or an unclaimed steer leaves the answer intact', async () => {
+  for (const steeringWaiting of [async () => true, async () => { throw new Error('probe unavailable') }]) {
+    const result = await runAgenticLoop({
+      arrivals: arrivals(async () => [], { steeringWaiting }),
+      budget: budget(), callbacks: callbacks(), executeTool, initialMessages, tools: [],
+      runInference: async () => finalTurn(),
+    })
+    assert.equal(result.iterations, 1)
+    assert.equal(result.finalText, 'done')
+  }
+})

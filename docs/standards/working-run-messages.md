@@ -252,7 +252,7 @@ receipt on replay. A message for a different reply root keeps its own exchange.
   its thought process, the people's rows and any unread steer included.
 
 Focused verification: export `DATABASE_URL`, `TZ=UTC` and the CI test encryption
-ring, then run `pnpm exec turbo run test:thought-steering --filter=@nessie/worker
+ring, then run `pnpm exec turbo run test:thought-steering --filter=@nessie/runtime --filter=@nessie/worker
 --concurrency=2`, followed by the same task for `@nessie/api` and `@nessie/admin`.
 The worker's global-poller suites require an exclusive migrated database; keep
 the API and worker runs sequential. The local headless

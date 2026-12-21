@@ -119,7 +119,7 @@ export const resolveLoopCompletion = async (input: {
   // A person can write during the final inference or its review. Keep the draft
   // in the transcript and continue only if the steer actually committed. A
   // failed claim must not keep asking the provider the same question forever.
-  if (input.appendArrivals && await input.steeringWaiting?.()) {
+  if (input.appendArrivals && await input.steeringWaiting?.().catch(() => false)) {
     if (await input.cancelled()) return { kind: 'cancelled' }
     const draft = messages.length
     appendAnswer()
