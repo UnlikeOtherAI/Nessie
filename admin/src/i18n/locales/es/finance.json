@@ -2220,6 +2220,7 @@
     "heading": "Condiciones y aviso legal de Finanzas y del agente CFO",
     "versionBadge": "Versión {{version}}",
     "scrollRegionLabel": "Texto completo de las condiciones de Finanzas y CFO",
+    "documentDigest": "{{date}} · SHA-256: {{hash}}",
     "fullTermsHeading": "Condiciones vinculantes completas",
     "scrollToBottomHint": "Desplácese hasta el final de las condiciones para habilitar la aceptación.",
     "acknowledgementsHeading": "Confirme las cuatro declaraciones para continuar",

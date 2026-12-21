@@ -2220,6 +2220,7 @@
     "heading": "Nutzungsbedingungen und rechtlicher Hinweis für Finance & CFO-Agent",
     "versionBadge": "Version {{version}}",
     "scrollRegionLabel": "Vollständige Nutzungsbedingungen für Finance und CFO",
+    "documentDigest": "{{date}} · SHA-256: {{hash}}",
     "fullTermsHeading": "Vollständige verbindliche Bedingungen",
     "scrollToBottomHint": "Scrollen Sie zum Ende der obigen Bedingungen, um die Zustimmung zu aktivieren.",
     "acknowledgementsHeading": "Bestätigen Sie alle vier Aussagen, um fortzufahren",

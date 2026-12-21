@@ -2220,6 +2220,7 @@
     "heading": "Finance & CFO Agent Terms and Legal Disclaimer",
     "versionBadge": "Version {{version}}",
     "scrollRegionLabel": "Full Finance and CFO terms and conditions",
+    "documentDigest": "{{date}} · SHA-256: {{hash}}",
     "fullTermsHeading": "Full binding terms and conditions",
     "scrollToBottomHint": "Scroll to the bottom of the terms above to enable acceptance.",
     "acknowledgementsHeading": "Confirm all four statements to continue",
