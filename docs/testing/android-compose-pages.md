@@ -489,11 +489,11 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   Return to Phone. Check the 360 dp viewport starts at the leading edge and a
   48 px portrait stays narrow at both sizes. Edit a subject during a delayed save.
   Reopen to check the latest text. Fail the write and try toolbar and device Back.
-  Check Save, Discard and Cancel. No edit should disappear without a decision.
+  Check Save, Discard and Cancel. Type during Done and verify one tap saves both edits.
+  Force a 409. Cancel reload, fail it, then confirm it and save against the new revision.
 - In a test room, create a webhook. Check both copy actions on a disposable
   device without recording the address. Identify the hook by hint, creator and
-  last message. Cancel a rotation, then rotate and
-  confirm the old address is invalid. Never include a webhook in a screenshot.
+  last message. Cancel, then rotate. Check the old address stops working. Keep it out of screenshots.
 - Open Account and Channels with generated and uploaded portraits. Check the
   SVG from the authorized identity relay, the project's picture or emoji,
   and the agent's portrait. Another person's assistant must not expose a portrait.

@@ -25,6 +25,7 @@ internal fun NewsletterContent(
     actions: PageActions,
     exit: NewsletterExit,
     ready: Boolean,
+    reloaded: (JSONObject) -> Unit,
 ) {
     val initial = campaign.optJSONObject("content")
     if (initial == null) {
@@ -37,6 +38,7 @@ internal fun NewsletterContent(
     var saved by remember(path) {
         mutableStateOf(NewsletterSnapshot(initial.toString(), campaign.text("subject"), campaign.text("previewText")))
     }
+    var confirmReload by remember(path) { mutableStateOf(false) }
     var failed by remember(path) { mutableStateOf(false) }
     var subject by remember(path) { mutableStateOf(saved.subject) }
     var intro by remember(path) { mutableStateOf(saved.intro) }
@@ -71,25 +73,27 @@ internal fun NewsletterContent(
         val templateContent = document
         failed = false
         actions.submitRecovering("save", { failed = true; label("errors.notSaved") }) {
-            val sent = snapshot()
-            if (saved.body != sent.body) {
-                val next = session.exchange("$path/content", "PUT", clientMarketingBody(
-                    "baseRevision" to revision, "content" to JSONObject(sent.body),
-                )).getJSONObject("data")
-                revision = next.getInt("contentRevision")
-                saved = saved.copy(body = sent.body)
-            }
-            val changes = sent.changedFields(saved)
-            if (changes.isNotEmpty()) {
+            writeNewsletterEdits(done, ::snapshot, { saved }) { sent ->
                 check(writable && startGrant == grant)
-                val updated = session.exchange(path, "PATCH", JSONObject(changes)).getJSONObject("data")
-                saved = saved.copy(
-                    subject = if ("subject" in changes) updated.text("subject") else saved.subject,
-                    intro = if ("previewText" in changes) updated.text("previewText") else saved.intro,
-                )
-                val reconciled = snapshot().reconcile(sent, saved)
-                subject = reconciled.subject
-                intro = reconciled.intro
+                if (saved.body != sent.body) {
+                    val next = session.exchange("$path/content", "PUT", clientMarketingBody(
+                        "baseRevision" to revision, "content" to JSONObject(sent.body),
+                    )).getJSONObject("data")
+                    revision = next.getInt("contentRevision")
+                    saved = saved.copy(body = sent.body)
+                }
+                val changes = sent.changedFields(saved)
+                if (changes.isNotEmpty()) {
+                    check(writable && startGrant == grant)
+                    val updated = session.exchange(path, "PATCH", JSONObject(changes)).getJSONObject("data")
+                    saved = saved.copy(
+                        subject = if ("subject" in changes) updated.text("subject") else saved.subject,
+                        intro = if ("previewText" in changes) updated.text("previewText") else saved.intro,
+                    )
+                    val reconciled = snapshot().reconcile(sent, saved)
+                    subject = reconciled.subject
+                    intro = reconciled.intro
+                }
             }
             if (asTemplate) {
                 check(writable && startGrant == grant)
@@ -103,7 +107,27 @@ internal fun NewsletterContent(
             }
         }
     }
-    if (!readOnly) NewsletterSaving(session, exit, actions, current, dirty, ready, failed) { save(false) }
+    fun reload() {
+        val startGrant = grant
+        val before = snapshot()
+        actions.submitRecovering("reload", { error ->
+            if (error.accessLost) actions.refresh()
+            session.copy("Try again")
+        }) {
+            val latest = session.get(path)
+            // A failed read, new authorization or a keystroke after confirmation
+            // must leave the old editor and revision untouched.
+            check(latest.id == id && latest.optJSONObject("content") != null && latest.getInt("contentRevision") >= 0)
+            check(startGrant == grant && writable && snapshot() == before)
+            reloaded(latest)
+        }
+    }
+    if (!readOnly) {
+        NewsletterSaving(session, exit, actions, current, dirty, ready && !confirmReload, failed) { save(false) }
+        NessieConfirm(confirmReload, label("builder.reload"),
+            label(if (dirty) "native.discard" else "builder.reload"), label("actions.cancel"),
+            onConfirm = { confirmReload = false; reload() }, onDismiss = { confirmReload = false })
+    }
     val assets = if (!readOnly || campaign.optJSONObject("sendContext") == null && preview) {
         NewsletterContentAssets(session, actions, allowUpload = !readOnly)
     } else emptyList()
@@ -141,6 +165,7 @@ internal fun NewsletterContent(
     }
     PageButton(label("native.save"), dirty && ready && actions.busy == null) { save(false) }
     PageButton(label("builder.done"), ready && actions.busy == null) { save(true) }
+    PageButton(label("builder.reload"), ready && actions.busy == null) { confirmReload = true }
     ClientMarketingField(label("template.name"), template, { template = it.take(120) })
     PageButton(label("builder.saveTemplate"), template.isNotBlank() && ready && actions.busy == null) { save(false, true) }
 }

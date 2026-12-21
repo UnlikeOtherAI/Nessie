@@ -20,4 +20,20 @@ class NewsletterSavingTest {
         assertEquals(NewsletterSnapshot("second", "Studio review", "April"), merged)
         assertEquals(mapOf("subject" to "Studio review"), merged.changedFields(received))
     }
+
+    @Test fun doneDrainsLaterEditsButOrdinaryAutosaveReturnsAfterOneReceipt() {
+        val first = initial.copy(body = "one")
+        val second = first.copy(subject = "two")
+        for (done in listOf(true, false)) {
+            var editor = first
+            var saved = initial
+            val requests = mutableListOf<NewsletterSnapshot>()
+            writeNewsletterEdits(done, { editor }, { saved }) { sent ->
+                requests.add(sent)
+                editor = second
+                saved = sent
+            }
+            assertEquals(if (done) listOf(first, second) else listOf(first), requests)
+        }
+    }
 }

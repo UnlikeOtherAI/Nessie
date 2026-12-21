@@ -298,4 +298,7 @@ saving. Retain the returned body revision even if the metadata write fails.
 Send only changed metadata fields and preserve edits made during a write.
 On a failed save, wait for an explicit retry. Both Back controls must offer
 to save or discard unsaved changes, and a queued notification waits for the
-writer. Never release an old write into a new owner or grant.
+writer. Never release an old write into a new owner or grant. Done drains edits
+made during a save before returning. A confirmed reload replaces the body,
+metadata, undo history and base revision together after a successful read.
+Keep local edits if the read fails or the person keeps typing.

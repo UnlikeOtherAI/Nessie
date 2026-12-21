@@ -26,6 +26,21 @@ internal data class NewsletterSnapshot(val body: String, val subject: String, va
     )
 }
 
+/** Only Done promises to return after all edits land. Regular autosaves let
+ * the next keystroke start its own debounce after the current receipt. */
+internal inline fun writeNewsletterEdits(
+    done: Boolean,
+    snapshot: () -> NewsletterSnapshot,
+    saved: () -> NewsletterSnapshot,
+    write: (NewsletterSnapshot) -> Unit,
+) {
+    do {
+        val sent = snapshot()
+        if (sent == saved()) return
+        write(sent)
+    } while (done)
+}
+
 @Composable
 internal fun NewsletterSaving(
     session: PageSession, exit: NewsletterExit, actions: PageActions,
