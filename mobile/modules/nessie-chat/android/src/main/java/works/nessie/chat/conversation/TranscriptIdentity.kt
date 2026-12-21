@@ -20,7 +20,8 @@ internal class TranscriptPictures(private val session: PageSession) {
         val lock = synchronized(reads) { reads.getOrPut(path) { Mutex() } }
         return lock.withLock {
             pictures.get(path) ?: try {
-                session.avatar(path).also { pictures.put(path, it) }
+                session.avatar(path).takeUnless { it.startsWith("data:image/svg+xml") }.orEmpty()
+                    .also { pictures.put(path, it) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -36,10 +37,22 @@ internal val LocalTranscriptPictures = staticCompositionLocalOf<TranscriptPictur
 internal fun personPicturePaths(identity: JSONObject?, userId: String): List<String> = buildList {
     val id = segment(identity?.id.orEmpty().ifBlank { userId })
     val sub = segment(identity?.text("uoaSub").orEmpty())
+    if (id.isNotEmpty()) add("/api/v1/identity/users/$id/avatar?format=raster")
+    if (sub.isNotEmpty()) add("/api/v1/identity/team/members/$sub/avatar?format=raster")
+    addAll(attachmentPicturePaths(identity))
+}
+
+internal fun agentPicturePaths(identity: JSONObject?, viewer: String): List<String> {
+    val hidden = listOf("personalAssistantPrincipalId", "onBehalfOfUserId").any {
+        val owner = identity?.text(it).orEmpty()
+        owner.isNotEmpty() && owner != viewer
+    }
+    return if (hidden) emptyList() else attachmentPicturePaths(identity)
+}
+
+internal fun attachmentPicturePaths(identity: JSONObject?): List<String> {
     val attachment = segment(identity?.text("avatarAttachmentId").orEmpty())
-    if (id.isNotEmpty()) add("/api/v1/identity/users/$id/avatar")
-    else if (sub.isNotEmpty()) add("/api/v1/identity/team/members/$sub/avatar")
-    if (attachment.isNotEmpty()) add("/api/attachments/$attachment")
+    return listOfNotNull("/api/attachments/$attachment".takeIf { attachment.isNotEmpty() })
 }
 
 @Composable
@@ -58,13 +71,7 @@ internal fun TranscriptAvatar(
     size: NessieAvatarSize = NessieAvatarSize.Md,
 ) {
     val cache = LocalTranscriptPictures.current
-    val attachment = segment(identity?.text("avatarAttachmentId").orEmpty())
-    val hidden = isAgent && listOf("personalAssistantPrincipalId", "onBehalfOfUserId").any {
-        val owner = identity?.text(it).orEmpty()
-        owner.isNotEmpty() && owner != session.route.user
-    }
-    val paths = if (!isAgent) personPicturePaths(identity, userId)
-        else listOfNotNull("/api/attachments/$attachment".takeIf { !hidden && attachment.isNotEmpty() })
+    val paths = if (isAgent) agentPicturePaths(identity, session.route.user) else personPicturePaths(identity, userId)
     key(paths, cache) {
         val picture = rememberPersonPicture(cache, paths)
         NessieAvatar(label, image = menuPicture(picture), icon = if (isAgent) NessieIconName.Bot else null,

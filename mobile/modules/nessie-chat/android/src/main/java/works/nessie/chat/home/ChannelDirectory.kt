@@ -24,6 +24,7 @@ internal data class DirectoryRow(
     val canSend: Boolean = false,
     val locked: Boolean = false,
     val latest: DirectEntry? = null,
+    val portrait: DirectoryPortrait? = null,
 )
 internal data class DirectoryGroup(
     val title: String, val rows: List<DirectoryRow>, val create: String? = null, val empty: String? = null,
@@ -135,6 +136,12 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
             else -> NessieIconName.Channel
         }, item.optInt("unreadCount"), if (inaccessible) null else star, id,
             presence = live[person].orEmpty(), locked = inaccessible,
+            portrait = when {
+                !dm || inaccessible -> null
+                agent != null -> directoryAgent(agent, route.user)
+                person.isNotEmpty() -> directoryPerson(members[person], person)
+                else -> null
+            },
             latest = if (direct != null && item.optBoolean("startWithLatestConversation") && !inaccessible)
                 DirectEntry(direct.id, item.text("defaultThreadId")) else null)
     }
@@ -148,7 +155,7 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
         val selected = all.filter { it.star in stars }
         fun group(children: List<DirectoryRow>) = DirectoryRow(project.directoryName,
             "/projects/" + segment(project.id), NessieIconName.Folder, children.sumOf { it.unread }, key,
-            children = children)
+            children = children, portrait = directoryProject(project))
         if (key in stars) favoritesByKey[key] = group(all) else {
             if (selected.isNotEmpty()) favoritesByKey[requireNotNull(selected.first().star)] = group(selected)
             if (selected.size < all.size || all.isEmpty()) projectRows += group(all - selected.toSet())
@@ -162,7 +169,8 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
     if (dms.none { it.text("systemChannelType") == "personal_assistant" }) {
         val id = personal.obj("agent").id
         val row = DirectoryRow(personal.obj("agent").directoryName.ifEmpty { t("Assistant") },
-            "assistant", NessieIconName.Bot, star = id.takeIf(String::isNotEmpty)?.let { Star("agent", it) })
+            "assistant", NessieIconName.Bot, portrait = directoryAgent(personal.obj("agent"), route.user),
+            star = id.takeIf(String::isNotEmpty)?.let { Star("agent", it) })
         if (row.star in stars) favoritesByKey[requireNotNull(row.star)] = row else direct += row
     }
     for (dm in dms.sortedBy { when {
@@ -183,7 +191,8 @@ internal suspend fun PageSession.directory(): ChannelDirectory = coroutineScope 
         val person = (if (star.type == "user") members[star.id] else roster.find { it.id == star.id }) ?: continue
         val row = DirectoryRow(person.directoryName, star.type + ":" + star.id,
             if (star.type == "user") NessieIconName.Person else NessieIconName.Bot, star = star,
-            presence = live[star.id].orEmpty())
+            presence = live[star.id].orEmpty(),
+            portrait = if (star.type == "user") directoryPerson(person, star.id) else directoryAgent(person, route.user))
         if (star in stars) favoritesByKey[star] = row else direct.add(minOf(1, direct.size), row)
     }
     val mailboxes = accounts.await()

@@ -21,7 +21,7 @@ internal fun ConversationWebhooks(session: PageSession, route: ConversationRoute
     var removing by remember(path) { mutableStateOf("") }
     var rotating by remember(path) { mutableStateOf("") }
     var revealed by remember(path) { mutableStateOf("") }
-    var copied by remember(revealed) { mutableStateOf(false) }
+    var copied by remember(revealed) { mutableStateOf("") }
     ConversationReadStatus(session, read, actions)
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     NessieButton(t("Create webhook"), { name = ""; editing = "" }, enabled = actions.busy == null)
@@ -60,22 +60,32 @@ internal fun ConversationWebhooks(session: PageSession, route: ConversationRoute
         }
     }, onDismiss = { removing = "" })
     val rotate = rotating
-    NessieConfirm(rotate.isNotEmpty(), t("New address"), t("New address"), t("Cancel"), onConfirm = {
-        actions.submit(rotate, t("Try again")) {
-            revealed = session.post("$path/${segment(rotate)}/new-url", JSONObject()).text("url")
-            actions.refresh()
-        }
-    }, onDismiss = { rotating = "" })
+    NessieConfirm(rotate.isNotEmpty(), t("Give this webhook a new address?"), t("New address"), t("Cancel"),
+        message = t("The current webhook URL will stop working immediately."), onConfirm = {
+            actions.submit(rotate, t("Try again")) {
+                revealed = session.post("$path/${segment(rotate)}/new-url", JSONObject()).text("url")
+                actions.refresh()
+            }
+        }, onDismiss = { rotating = "" })
     NessieSheet(t("Webhook URL"), revealed.isNotEmpty(), { revealed = "" }) {
         NessieText(revealed, selectable = true)
-        NessieButton(t(if (copied) "Copied" else "Copy URL"), {
+        fun copy(label: String, content: String) {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText(t("Webhook URL"), revealed)
+            val clip = ClipData.newPlainText(t(label), content)
             clip.description.extras = PersistableBundle().apply {
                 putBoolean("android.content.extra.IS_SENSITIVE", true)
             }
             clipboard.setPrimaryClip(clip)
-            copied = true
-        })
+            copied = label
+        }
+        fun title(label: String) = t(if (copied == label) "Copied" else label)
+        NessieButton(title("Copy URL"), { copy("Copy URL", revealed) })
+        NessieButton(title("Copy test command"), { copy("Copy test command", webhookTestCommand(revealed)) })
     }
+}
+
+/** A one-time URL is data even when pasted into a shell. */
+internal fun webhookTestCommand(url: String): String {
+    val quoted = url.replace("'", "'\"'\"'")
+    return """curl -X POST '$quoted' -H 'Content-Type: application/json' -d '{"content":"Hello"}'"""
 }

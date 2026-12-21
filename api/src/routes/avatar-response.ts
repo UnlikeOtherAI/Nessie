@@ -1,5 +1,7 @@
 import type { FastifyReply } from 'fastify'
 
+import { renderImageThumbnail } from '@nessie/runtime'
+
 import { sendApiError } from '../lib/api.js'
 import type { UoaAvatarImage } from '../services/uoa-avatar.js'
 
@@ -15,10 +17,23 @@ import type { UoaAvatarImage } from '../services/uoa-avatar.js'
 export const AVATAR_CACHE_CONTROL = 'private, max-age=300'
 
 /** Relay image bytes with the download hardening the browser needs. */
-export const sendAvatarImage = (
+export const sendAvatarImage = async (
   reply: FastifyReply,
-  image: UoaAvatarImage,
-): FastifyReply => {
+  original: UoaAvatarImage,
+): Promise<FastifyReply> => {
+  // The authorized relay owns both variants. Use a distinct URL for bitmap-only clients
+  // so a cached WebP never replaces the original artwork for web or iOS.
+  let image = original
+  const query = reply.request.query
+  if (image.contentType === 'image/svg+xml' && query && typeof query === 'object'
+    && 'format' in query && query.format === 'raster') {
+    const thumbnail = await renderImageThumbnail(image.body, { vector: true })
+    if (!thumbnail) {
+      sendApiError(reply, 502, 'UOA_AVATAR_UNAVAILABLE', 'The profile picture could not be rendered')
+      return reply
+    }
+    image = { ...image, contentType: thumbnail.mime, body: thumbnail.data }
+  }
   reply.header(
     'content-type',
     image.contentType === 'image/svg+xml'

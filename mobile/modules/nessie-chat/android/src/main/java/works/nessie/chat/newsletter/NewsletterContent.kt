@@ -4,7 +4,9 @@ import android.text.Html
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -263,7 +265,11 @@ private fun NewsletterPreview(
                 NessieSegmentedControl(newsletterCopy(session, "preview.widthLabel"), narrow, { phone = it },
                     listOf(NessieOption(true, newsletterCopy(session, "preview.width.phone")),
                         NessieOption(false, newsletterCopy(session, "preview.width.desktop"))))
-                NativeEmailBody(session, html, Modifier.widthIn(max = if (narrow) 360.dp else 640.dp))
+                key(narrow) {
+                    // Measure the email at the requested viewport even inside a narrower pane.
+                    val viewport = Modifier.horizontalScroll(rememberScrollState()).width(if (narrow) 360.dp else 640.dp)
+                    NativeEmailBody(session, html, viewport)
+                }
             }
         }
     }

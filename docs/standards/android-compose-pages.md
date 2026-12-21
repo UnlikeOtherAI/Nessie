@@ -278,3 +278,11 @@ Reauthorize the conversation, address and CRM authority before offering the
 original assignment again. Never reconstruct its preconditions from a later
 contact revision. Mail Finance actions must identify the selected message
 and attachment and never switch files when the reader refreshes.
+
+## Directory pictures
+
+Request `?format=raster` on authenticated identity avatars. Authorized SVG
+responses use the existing bounded WebP thumbnail renderer. Original reads
+and uploaded photos keep their original format. Keep portrait bytes scoped to
+the live grant and out of the launch cache. The directory can open while
+artwork loads. Use the same assistant privacy rule as the transcript.

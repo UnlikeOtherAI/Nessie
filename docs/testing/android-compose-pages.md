@@ -478,8 +478,18 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
   attachment index and personal-mailbox confirmation. Refresh before confirming.
   Removing the selected file must close the sheet without substituting another.
 - On pending page and to-do template approvals, open the subject before deciding.
-  Invalid subject IDs must not create a navigation action.
+  After approval or rejection, verify the subject link still works without decision
+  controls. Invalid subject IDs must not create a navigation action. Fail the reply
+  endpoint read and check that Retry and Open in web are both available.
 - In Newsletter → Edit email, open a Text block. Format only the second occurrence
   of a repeated word. Apply and remove a link. Add a quote, a two-line list and a
   centred paragraph. Save and reopen. Check the preview, then paste literal HTML.
   Check each toolbar label with TalkBack and repeat in a narrow pane at 140% text.
+  On a phone switch Preview to Desktop. Pan to both edges of the 640 dp email.
+  Switch back to Phone and check that the 360 dp image starts at the leading edge.
+- In a test room, create a webhook. Check both copy actions on a disposable
+  device without recording the address. Cancel a rotation, then rotate and
+  confirm the old address is invalid. Never include a webhook in a screenshot.
+- Open Account and Channels with generated and uploaded portraits. Check the
+  raster request on the authorized identity relay, the project's picture or emoji,
+  and the agent's portrait. Another person's assistant must not expose a portrait.
