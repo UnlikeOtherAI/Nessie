@@ -1,5 +1,6 @@
 package works.nessie.ui.gallery
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -10,18 +11,24 @@ import works.nessie.ui.NessieDateField
 import works.nessie.ui.NessieDateMode
 import works.nessie.ui.NessieFormField
 import works.nessie.ui.NessieIconName
+import works.nessie.ui.NessieInlineField
+import works.nessie.ui.NessieMenuItem
 import works.nessie.ui.NessieOption
+import works.nessie.ui.NessieRichTextBar
 import works.nessie.ui.NessieRichTextCommand
 import works.nessie.ui.NessieRichTextEditor
 import works.nessie.ui.NessieRichTextLabels
+import works.nessie.ui.NessieRichTextStyle
 import works.nessie.ui.NessieSearchField
 import works.nessie.ui.NessieSegmentedControl
 import works.nessie.ui.NessieSelect
 import works.nessie.ui.NessieStepper
 import works.nessie.ui.NessieTab
 import works.nessie.ui.NessieTabStrip
+import works.nessie.ui.NessieText
 import works.nessie.ui.NessieTextArea
 import works.nessie.ui.NessieTextField
+import works.nessie.ui.rememberNessieRichTextState
 import java.util.Date
 
 /** A fixed moment, so the date fields read the same in every picture. */
@@ -54,7 +61,7 @@ internal val richTextExampleLabels = NessieRichTextLabels(
             NessieRichTextCommand.Strike -> "Strikethrough"
         }
     },
-    linkUrl = "Link URL", save = "Save", cancel = "Cancel",
+    linkUrl = "Link URL", save = "Save", format = "Formatting", attach = "Attach",
 )
 
 @Composable
@@ -67,6 +74,8 @@ internal fun InputsPage() {
         mutableStateOf("Customer asked for the invoice to be split across two cost centres.")
     }
     var message by remember { mutableStateOf("## Follow-up\nThanks for the **review**.\n- Send the final invoice") }
+    var recipient by remember { mutableStateOf("ana@example.com") }
+    val letter = rememberNessieRichTextState()
     var query by remember { mutableStateOf("invoice") }
     var priority by remember { mutableStateOf<String?>("normal") }
     var owner by remember { mutableStateOf<String?>(null) }
@@ -91,8 +100,29 @@ internal fun InputsPage() {
     Specimen("NessieTextArea", "Grows from its minimum to its maximum, then scrolls.") {
         NessieTextArea(notes, { notes = it }, "Add a note")
     }
-    Specimen("NessieRichTextEditor", "Select text to format it or add a link.") {
+    Specimen("NessieInlineField", "A line of a letter's heading, edited in place, with no box.", bleeds = true) {
+        Column {
+            NessieInlineField("To", recipient, { recipient = it })
+            NessieInlineField("From") { NessieText("robin@example.com") }
+        }
+    }
+    Specimen("NessieRichTextEditor", "As tall as what is written. A field formats itself.") {
         NessieRichTextEditor(message, { message = it }, "Message", richTextExampleLabels)
+    }
+    Specimen("NessieRichTextEditor · page", "The body of a letter. The screen shows a NessieRichTextBar for it.") {
+        NessieRichTextEditor(
+            message,
+            { message = it },
+            "Message",
+            richTextExampleLabels,
+            style = NessieRichTextStyle.Page,
+            state = letter,
+        )
+    }
+    Specimen("NessieRichTextBar", "Above the keyboard while a page is edited: formatting and files.", bleeds = true) {
+        val files = listOf(NessieMenuItem("Document", NessieIconName.File, onClick = {}))
+        NessieRichTextBar(letter, richTextExampleLabels, attachments = files)
+        NessieRichTextBar(letter, richTextExampleLabels, attachments = files, showsCommands = true)
     }
     Specimen("NessieSearchField", "Filters the list under it as you type.") {
         NessieSearchField(query, { query = it }, placeholder = "Search tickets")

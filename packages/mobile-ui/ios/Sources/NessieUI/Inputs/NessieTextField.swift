@@ -153,6 +153,72 @@ public struct NessieTextArea: View {
   }
 }
 
+/// One line of a letter's heading, or of any page that is edited in place: a muted label, then the
+/// value, over a rule. It has no box and runs to the edges of the page.
+public struct NessieInlineField<Content: View>: View {
+  @FocusState private var focused: Bool
+  private let label: String
+  private let text: Binding<String>?
+  private let onFocusChange: (Bool) -> Void
+  private let content: Content
+
+  /// `content` is what stands after the label when it is not text to type: a fact, or a menu.
+  public init(_ label: String, @ViewBuilder content: () -> Content) {
+    self.label = label
+    self.text = nil
+    self.onFocusChange = { _ in }
+    self.content = content()
+  }
+
+  /// Return leaves the field and pasted line breaks become spaces, so the value is always one line.
+  private func line(_ text: Binding<String>) -> Binding<String> {
+    Binding(
+      get: { text.wrappedValue },
+      set: { value in
+        let lines = value.components(separatedBy: .newlines)
+        if lines.count > 1 && lines.joined() == text.wrappedValue {
+          focused = false
+        } else {
+          text.wrappedValue = lines.joined(separator: " ")
+        }
+      })
+  }
+
+  public var body: some View {
+    VStack(spacing: NessieSpace.s0) {
+      HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s8) {
+        Text(label).nessieText(.body, .inkMuted).lineLimit(1).accessibilityHidden(text != nil)
+        if let text {
+          TextField("", text: line(text), axis: .vertical)
+            .focused($focused)
+            .nessieText(.body, .ink)
+            .accessibilityLabel(label)
+        } else {
+          content
+        }
+      }
+      .padding(.vertical, NessieSpace.s12)
+      .frame(maxWidth: .infinity, minHeight: NessieSize.controlRegular, alignment: .leading)
+      .contentShape(Rectangle())
+      .onTapGesture { focused = text != nil }
+      NessieDivider()
+    }
+    .padding(.horizontal, NessieSpace.s16)
+    .onChange(of: focused) { _, isFocused in onFocusChange(isFocused) }
+  }
+}
+
+extension NessieInlineField where Content == EmptyView {
+  /// The line with text to type. Long text wraps and the line grows. Keyboard and content type are set
+  /// on it with the usual SwiftUI modifiers.
+  public init(_ label: String, text: Binding<String>, onFocusChange: @escaping (Bool) -> Void = { _ in }) {
+    self.label = label
+    self.text = text
+    self.onFocusChange = onFocusChange
+    self.content = EmptyView()
+  }
+}
+
 /// The search field above a list. It filters as the person types; the list below shows the result.
 public struct NessieSearchField: View {
   @Environment(\.nessiePalette) private var palette

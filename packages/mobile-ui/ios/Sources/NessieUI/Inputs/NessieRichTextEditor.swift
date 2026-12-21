@@ -1,24 +1,24 @@
 import SwiftUI
-import UIKit
 
 public enum NessieRichTextCommand: String, CaseIterable {
   case bold, italic, heading2, heading3, bulletList, numberedList, quote, inlineCode, codeBlock, link
 
-  fileprivate var symbol: String {
+  /// The headings are written out: H2, H3.
+  fileprivate var icon: NessieIconName? {
     switch self {
-    case .bold: "bold"
-    case .italic: "italic"
-    case .heading2, .heading3: ""
-    case .bulletList: "list.bullet"
-    case .numberedList: "list.number"
-    case .quote: "text.quote"
-    case .inlineCode: "chevron.left.forwardslash.chevron.right"
-    case .codeBlock: "curlybraces"
-    case .link: "link"
+    case .bold: .bold
+    case .italic: .italic
+    case .heading2, .heading3: nil
+    case .bulletList: .list
+    case .numberedList: .numberedList
+    case .quote: .quote
+    case .inlineCode: .code
+    case .codeBlock: .codeBlock
+    case .link: .link
     }
   }
 
-  fileprivate var key: String {
+  var key: String {
     switch self {
     case .heading2: "h2"
     case .heading3: "h3"
@@ -31,238 +31,192 @@ public struct NessieRichTextLabels {
   let command: (NessieRichTextCommand) -> String
   let linkURL: String
   let save: String
-  let cancel: String
+  let format: String
+  let attach: String
 
-  public init(command: @escaping (NessieRichTextCommand) -> String, linkURL: String, save: String, cancel: String) {
+  /// `format` and `attach` name the two buttons of `NessieRichTextBar`; `save` finishes a link.
+  public init(
+    command: @escaping (NessieRichTextCommand) -> String, linkURL: String, save: String, format: String,
+    attach: String
+  ) {
     self.command = command
     self.linkURL = linkURL
     self.save = save
-    self.cancel = cancel
+    self.format = format
+    self.attach = attach
   }
 }
 
-/// Edits the stored email Markdown using the native text selection.
+public enum NessieRichTextStyle: Sendable {
+  /// A labelled field in a form, with its formatting row above it.
+  case field
+  /// The body of a letter or a document: no label, no frame and no row. The screen shows a
+  /// `NessieRichTextBar` above the keyboard while the text is edited.
+  case page
+}
+
+/// Edits the stored email Markdown using the native text selection. It is as tall as what is written:
+/// the screen around it scrolls, never the text inside it.
 public struct NessieRichTextEditor: View {
-  public init(_ title: String, text: Binding<String>, labels: NessieRichTextLabels) {
+  @StateObject private var own = NessieRichTextState()
+  @Binding private var words: String
+  private let title: String
+  private let labels: NessieRichTextLabels
+  private let style: NessieRichTextStyle
+  private let shared: NessieRichTextState?
+
+  /// Pass the `state` that the screen's `NessieRichTextBar` uses. A field formats itself and needs none.
+  public init(
+    _ title: String, text: Binding<String>, labels: NessieRichTextLabels, style: NessieRichTextStyle = .field,
+    state: NessieRichTextState? = nil
+  ) {
     self.title = title
     self._words = text
     self.labels = labels
+    self.style = style
+    self.shared = state
   }
 
-  @Binding var words: String
-  let title: String
-  let labels: NessieRichTextLabels
-  @StateObject private var controller = RichTextFormatting()
-  @State private var link = ""
-  @State private var linking = false
   public var body: some View {
-    NessieFormField(title) {
-      ScrollView(.horizontal) {
-        HStack(spacing: NessieSpace.s4) {
-          ForEach(NessieRichTextCommand.allCases, id: \.self) { command in
-            Button {
-              if command == .link {
-                controller.rememberSelection()
-                link = controller.linkDestination
-                linking = true
-              } else {
-                controller.apply(command.key)
-              }
-            } label: {
-              if command == .heading2 || command == .heading3 {
-                Text(command.key.uppercased()).font(.headline)
-              } else {
-                Image(systemName: command.symbol)
-              }
+    let state = shared ?? own
+    Group {
+      switch style {
+      case .field:
+        NessieFormField(title) {
+          ScrollView(.horizontal, showsIndicators: false) { RichTextCommands(state: state, labels: labels) }
+          RichTextField(words: $words, state: state, title: title)
+        }
+      case .page:
+        RichTextView(words: $words, editor: state, title: title, minHeight: NessieSize.controlRegular * 2)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .overlay(alignment: .topLeading) {
+            if words.isEmpty {
+              Text(title).nessieText(.body, .inkSubtle).allowsHitTesting(false).accessibilityHidden(true)
             }
-            .accessibilityLabel(labels.command(command))
-            .accessibilityAddTraits(controller.pending == command.key ? .isSelected : [])
-            .buttonStyle(.bordered)
-            .tint(controller.pending == command.key ? Color.accentColor : Color.secondary)
           }
-        }
       }
-      if linking {
-        TextField(labels.linkURL, text: $link).keyboardType(.URL).textInputAutocapitalization(.never)
-        HStack {
-          Button(labels.save) { controller.apply("link", href: link); linking = false }
-            .disabled(!controller.allowed(link))
-          Button(labels.cancel) { linking = false }
-        }
-      }
-      RichTextView(words: $words, editor: controller, title: title).frame(minHeight: 140, maxHeight: 320)
+    }
+    .modifier(RichTextLinkSheet(state: state, labels: labels))
+    // The keyboard and the bar take their room after the caret is placed.
+    .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+      state.revealCaret()
     }
   }
 }
 
-@MainActor private final class RichTextFormatting: NSObject, ObservableObject, UITextViewDelegate {
-  weak var view: UITextView?
-  var save: ((String) -> Void)?
-  var model = NessieRichMarkdown("")
-  @Published var pending = ""
-  private var requestedSelection: NSRange?
-  private var applying = false
-  private var keyboardEdit: (range: NSRange, text: String)?
-
-  func bind(_ text: String, to view: UITextView) {
-    self.view = view
-    if view.markedTextRange == nil && text != model.source as String { display(text) }
-  }
-
-  private func display(_ source: String, range: NSRange? = nil) {
-    guard let view else { return }
-    let selection = range ?? model.sourceRange(view.selectedRange)
-    let next = NessieRichMarkdown(source)
-    applying = true
-    keyboardEdit = nil
-    model = next
-    view.attributedText = next.rendered
-    let lower = next.displayOffset(selection.location)
-    let upper = next.displayOffset(NSMaxRange(selection))
-    view.selectedRange = NSRange(location: lower, length: max(0, upper - lower))
-    applying = false
-  }
-
-  func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-    keyboardEdit = (range, text)
-    return true
-  }
-
-  func textViewDidChange(_ textView: UITextView) {
-    guard !applying, textView.markedTextRange == nil else { return }
-    let old = model.rendered.string, new = textView.text ?? ""
-    if old == new { return }
-    // Work in characters first so an IME composition or emoji never splits a UTF-16 surrogate.
-    let same = zip(old, new).prefix { $0 == $1 }.count
-    let oldTail = old.dropFirst(same), newTail = new.dropFirst(same)
-    let end = zip(oldTail.reversed(), newTail.reversed()).prefix { $0 == $1 }.count
-    var visibleEdit = NSRange(location: old.prefix(same).utf16.count, length: oldTail.dropLast(end).utf16.count)
-    var input = String(newTail.dropLast(end))
-    if let edit = keyboardEdit, NSMaxRange(edit.range) <= (old as NSString).length,
-      (old as NSString).replacingCharacters(in: edit.range, with: edit.text) == new {
-      visibleEdit = edit.range; input = edit.text
-    }
-    let change = model.literalEdit(visibleEdit, input: input, marker: markers(pending))
-    if !input.isEmpty { pending = "" }
-    replace(change.range, with: change.text, selection: NSRange(location: change.caret, length: 0))
-  }
-
-  func rememberSelection() { requestedSelection = view?.selectedRange }
-  var linkDestination: String {
-    guard let view, let span = enclosing("link", model.sourceRange(view.selectedRange)) else { return "" }
-    let start = NSMaxRange(span.content) + 2
-    return model.source.substring(with: NSRange(location: start, length: max(0, NSMaxRange(span.outer) - start - 1)))
-      .trimmingCharacters(in: CharacterSet(charactersIn: "<>"))
-  }
-  func allowed(_ href: String) -> Bool {
-    if href.isEmpty {
-      guard let view else { return false }
-      return enclosing("link", model.sourceRange(requestedSelection ?? view.selectedRange)) != nil
-    }
-    return NessieRichMarkdown.link(href) != nil
-  }
-  private func markers(_ kind: String) -> String? {
-    switch kind {
-    case "bold": return "**"
-    case "italic": return "*"
-    case "inlineCode": return "\u{0060}"
-    default: return nil
-    }
-  }
-  private func enclosing(_ kind: String, _ range: NSRange) -> NessieRichMarkdown.Span? {
-    model.spans.first {
-      $0.type == kind && $0.content.location <= range.location && NSMaxRange($0.content) >= NSMaxRange(range)
-    }
-  }
-  func apply(_ kind: String, href: String = "") {
-    guard let view, view.markedTextRange == nil else { return }
-    let chosen = kind == "link" ? requestedSelection ?? view.selectedRange : view.selectedRange
-    requestedSelection = nil
-    let range = model.sourceRange(chosen)
-    let selected = model.source.substring(with: range)
-    if kind == "link" {
-      let existing = enclosing(kind, range)
-      let caption = existing.map { model.source.substring(with: $0.content) } ?? (selected.isEmpty ? href : selected)
-      let target = href.contains("(") || href.contains(")") ? "<" + href + ">" : href
-      let markup = href.isEmpty ? caption : "[" + caption + "](" + target + ")"
-      replace(existing?.outer ?? range, with: markup)
-    } else if let existing = enclosing(kind, range) {
-      let content = model.source.substring(with: existing.content)
-      let selection = NSRange(location: existing.outer.location, length: content.utf16.count)
-      replace(existing.outer, with: content, selection: selection)
-    } else if let delimiter = markers(kind) {
-      if selected.isEmpty {
-        pending = pending == kind ? "" : kind
-      } else {
-        replace(range, with: delimiter + selected + delimiter,
-          selection: NSRange(location: range.location + delimiter.utf16.count, length: range.length))
-      }
-    } else {
-      applyBlock(kind, range: range)
-    }
-    view.becomeFirstResponder()
-  }
-
-  private func blockStyle(_ kind: String) -> (pattern: String, prefix: (Int) -> String) {
-    switch kind {
-    case "h2": return ("^## ", { _ in "## " })
-    case "h3": return ("^### ", { _ in "### " })
-    case "quote": return ("^> ", { _ in "> " })
-    case "numberedList": return (#"^\d+\. "#, { "\($0 + 1). " })
-    default: return (#"^[-*+] "#, { _ in "- " })
-    }
-  }
-
-  private func applyBlock(_ kind: String, range: NSRange) {
-    let block = model.source.lineRange(for: range)
-    let text = model.source.substring(with: block)
-    let finalBreak = text.hasSuffix("\n")
-    let content = finalBreak ? String(text.dropLast()) : text
-    let result: String
-    if kind == "codeBlock" {
-      let fence = String(repeating: "\u{0060}", count: 3)
-      result = fence + "\n" + content + "\n" + fence
-    } else {
-      let lines = content.components(separatedBy: "\n")
-      let style = blockStyle(kind)
-      let remove = lines.allSatisfy { $0.range(of: style.pattern, options: .regularExpression) != nil }
-      result = lines.enumerated().map { index, line in
-        let bare = line.replacingOccurrences(of: #"^(#{1,6}|>|[-*+]|\d+\.) "#, with: "", options: .regularExpression)
-        return remove ? bare : style.prefix(index) + bare
-      }.joined(separator: "\n")
-    }
-    let caret = block.location + (kind == "codeBlock" ? 4 + content.utf16.count : result.utf16.count)
-    replace(block, with: result + (finalBreak ? "\n" : ""), selection: NSRange(location: caret, length: 0))
-  }
-
-  private func replace(_ range: NSRange, with replacement: String, selection: NSRange? = nil) {
-    let source = model.source.replacingCharacters(in: range, with: replacement)
-    display(source, range: selection ?? NSRange(location: range.location + replacement.utf16.count, length: 0))
-    save?(source)
-  }
-}
-
-private struct RichTextView: UIViewRepresentable {
+private struct RichTextField: View {
   @Binding var words: String
-  let editor: RichTextFormatting
+  @ObservedObject var state: NessieRichTextState
   let title: String
-  func makeUIView(context: Context) -> UITextView {
-    let view = UITextView()
-    view.backgroundColor = .clear
-    view.font = .preferredFont(forTextStyle: .body)
-    view.adjustsFontForContentSizeCategory = true
-    view.isScrollEnabled = true
-    view.delegate = editor
-    view.accessibilityLabel = title
-    return view
+
+  var body: some View {
+    RichTextView(words: $words, editor: state, title: title, minHeight: NessieSize.controlRegular * 3)
+      .padding(.vertical, NessieSpace.s12)
+      .modifier(NessieFieldChrome(focused: state.isFocused, hasError: false))
   }
-  func updateUIView(_ view: UITextView, context: Context) {
-    let binding = _words
-    editor.save = { binding.wrappedValue = $0 }
-    editor.bind(words, to: view)
+}
+
+/// The formatting buttons themselves, for the row of a field and for the bar of a page.
+private struct RichTextCommands: View {
+  @Environment(\.nessiePalette) private var palette
+  @ObservedObject var state: NessieRichTextState
+  let labels: NessieRichTextLabels
+
+  var body: some View {
+    HStack(spacing: NessieSpace.s0) {
+      ForEach(NessieRichTextCommand.allCases, id: \.self) { command in
+        let active = state.pending == command.key
+        Button { state.choose(command) } label: {
+          Group {
+            if let icon = command.icon {
+              NessieIcon(icon)
+            } else {
+              Text(command.key.uppercased()).nessieText(.bodyStrong)
+            }
+          }
+          .foregroundStyle(active ? palette.link : palette.ink)
+          .frame(width: NessieSize.controlCompact, height: NessieSize.controlCompact)
+          .background(active ? palette.accentSoft : .clear, in: Circle())
+          .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.nessieFade)
+        .accessibilityLabel(labels.command(command))
+        .accessibilityAddTraits(active ? .isSelected : [])
+      }
+    }
   }
-  static func dismantleUIView(_ view: UITextView, coordinator: ()) {
-    (view.delegate as? RichTextFormatting)?.save = nil
-    view.delegate = nil
+}
+
+private struct RichTextLinkSheet: ViewModifier {
+  @ObservedObject var state: NessieRichTextState
+  let labels: NessieRichTextLabels
+
+  func body(content: Content) -> some View {
+    content.nessieSheet(
+      labels.command(.link), isPresented: $state.linking,
+      confirm: NessieSheetAction(labels.save, disabled: !state.allowed(state.href), action: state.applyLink)
+    ) {
+      NessieTextField(labels.linkURL, text: $state.href)
+        .keyboardType(.URL)
+        .textInputAutocapitalization(.never)
+        .autocorrectionDisabled()
+        .nessiePageMargin()
+    }
+  }
+}
+
+/// The tools of a page being written, on a pill above the keyboard: formatting, and what can be
+/// attached. Pin it with `safeAreaInset(edge: .bottom)` and only while the editor's state `isFocused`.
+public struct NessieRichTextBar: View {
+  @Environment(\.nessiePalette) private var palette
+  @State private var showsCommands: Bool
+  private let state: NessieRichTextState
+  private let labels: NessieRichTextLabels
+  private let attachments: [NessieMenuItem]
+
+  /// `showsCommands` opens the bar with the formatting buttons out. With no `attachments` there is no paperclip.
+  public init(
+    _ state: NessieRichTextState, labels: NessieRichTextLabels, attachments: [NessieMenuItem] = [],
+    showsCommands: Bool = false
+  ) {
+    self.state = state
+    self.labels = labels
+    self.attachments = attachments
+    self._showsCommands = State(initialValue: showsCommands)
+  }
+
+  public var body: some View {
+    HStack(spacing: NessieSpace.s4) {
+      NessieIconButton(.textFormat, label: labels.format, variant: showsCommands ? .tinted : .plain) {
+        showsCommands.toggle()
+      }
+      .accessibilityAddTraits(showsCommands ? .isSelected : [])
+      if showsCommands {
+        ScrollView(.horizontal, showsIndicators: false) { RichTextCommands(state: state, labels: labels) }
+          .frame(height: NessieSize.touchTarget)
+          .transition(.opacity)
+      }
+      if !attachments.isEmpty {
+        NessieMenu(items: attachments) {
+          NessieIcon(.attachment, size: .lg)
+            .foregroundStyle(palette.ink)
+            .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(labels.attach)
+      }
+    }
+    .padding(.horizontal, NessieSpace.s8)
+    .background(palette.surfaceRaised, in: Capsule())
+    .background(palette.surface, in: Capsule())
+    .clipShape(Capsule())
+    .overlay { Capsule().strokeBorder(palette.border, lineWidth: NessieSize.borderWidth) }
+    .nessieElevation(.floating)
+    .frame(maxWidth: NessieSize.readableWidth, alignment: .trailing)
+    .frame(maxWidth: .infinity)
+    .padding(.horizontal, NessieSpace.s16)
+    .padding(.vertical, NessieSpace.s8)
+    .nessieAnimation(NessieMotion.fast, value: showsCommands)
   }
 }

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { TextInput, View } from 'react-native'
 import type { TextInputProps, ViewStyle } from 'react-native'
 import type { IconName } from '../theme/icons.generated'
-import { NessieIcon, NessiePressable, NessieText } from '../theme/primitives'
+import { NessieDivider, NessieIcon, NessiePressable, NessieText } from '../theme/primitives'
 import { useNessiePalette, useNessieStrings } from '../theme/theme'
 import { opacity, radius, size, space, typeScale } from '../theme/tokens.generated'
 import type { Palette } from '../theme/tokens.generated'
@@ -172,6 +172,55 @@ export function NessieTextArea(props: {
           },
         ]}
       />
+    </View>
+  )
+}
+
+/**
+ * One line of a letter's heading, or of any page that is edited in place: a muted label, then the
+ * value, over a rule. It has no box and runs to the edges of the page. Give it a `value` to type, or
+ * children for what stands after the label when it is not text to type: a fact, or a menu. Long text
+ * wraps and the line grows; the keyboard's action key leaves it, so the value never holds a line break.
+ */
+export function NessieInlineField(
+  props: Pick<TextInputProps, 'keyboardType' | 'autoCapitalize' | 'autoComplete' | 'autoCorrect'> & {
+    label: string
+    onFocusChange?: (focused: boolean) => void
+    disabled?: boolean
+  } & ({ value: string; onChangeText: (value: string) => void } | { children: ReactNode }),
+) {
+  const palette = useNessiePalette()
+  return (
+    <View style={{ paddingHorizontal: space.s16 }}>
+      <View style={{ minHeight: size.controlRegular, flexDirection: 'row', gap: space.s8, paddingVertical: space.s12 }}>
+        <NessieText color="inkMuted" numberOfLines={1}>
+          {props.label}
+        </NessieText>
+        {'value' in props ? (
+          <TextInput
+            multiline
+            scrollEnabled={false}
+            submitBehavior="blurAndSubmit"
+            returnKeyType="next"
+            value={props.value}
+            onChangeText={(value) => props.onChangeText(value.replace(/[\r\n]+/g, ' '))}
+            keyboardType={props.keyboardType}
+            autoCapitalize={props.autoCapitalize}
+            autoComplete={props.autoComplete}
+            autoCorrect={props.autoCorrect}
+            selectionColor={palette.link}
+            cursorColor={palette.link}
+            editable={!props.disabled}
+            accessibilityLabel={props.label}
+            onFocus={() => props.onFocusChange?.(true)}
+            onBlur={() => props.onFocusChange?.(false)}
+            style={[typeScale.body, { flex: 1, padding: 0, color: palette.ink }]}
+          />
+        ) : (
+          <View style={{ flex: 1 }}>{props.children}</View>
+        )}
+      </View>
+      <NessieDivider />
     </View>
   )
 }

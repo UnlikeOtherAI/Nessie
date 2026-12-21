@@ -6,6 +6,9 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case accessRules
   case agentStore
   case aiModels
+  case alignCenter
+  case alignLeft
+  case alignRight
   case announcements
   case appearance
   case apps
@@ -23,6 +26,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case automations
   case back
   case barChart
+  case bold
   case book
   case bookmark
   case bot
@@ -49,6 +53,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case closeCircle
   case cloudUpload
   case code
+  case codeBlock
   case columns
   case columnsTwo
   case computer
@@ -98,10 +103,12 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case image
   case inbox
   case info
+  case italic
   case key
   case layers
   case lifecycleStage
   case link
+  case linkRemove
   case list
   case listTree
   case loader
@@ -124,9 +131,11 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case newsletter
   case note
   case notifications
+  case numberedList
   case organisation
   case packageCheck
   case paperclip
+  case paperPlane
   case pause
   case pencil
   case pencilLine
@@ -142,6 +151,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case pointer
   case pricing
   case qr
+  case quote
   case radioOff
   case radioOn
   case redo
@@ -170,16 +180,19 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case star
   case starFilled
   case stop
+  case strikethrough
   case sun
   case team
   case telemetry
   case terminal
   case textBlock
+  case textFormat
   case thumbsUp
   case tools
   case trash
   case trendingUp
   case unassigned
+  case underline
   case unfold
   case upload
   case userMinus
@@ -195,6 +208,9 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .accessRules: return "checklist"
     case .agentStore: return "bag"
     case .aiModels: return "cpu"
+    case .alignCenter: return "text.aligncenter"
+    case .alignLeft: return "text.alignleft"
+    case .alignRight: return "text.alignright"
     case .announcements: return "megaphone"
     case .appearance: return "paintpalette"
     case .apps: return "square.grid.2x2"
@@ -212,6 +228,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .automations: return "arrow.triangle.branch"
     case .back: return "chevron.backward"
     case .barChart: return "chart.bar"
+    case .bold: return "bold"
     case .book: return "book"
     case .bookmark: return "bookmark"
     case .bot: return "brain.head.profile"
@@ -238,6 +255,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .closeCircle: return "xmark.circle.fill"
     case .cloudUpload: return "icloud.and.arrow.up"
     case .code: return "chevron.left.forwardslash.chevron.right"
+    case .codeBlock: return "curlybraces"
     case .columns: return "rectangle.split.2x1"
     case .columnsTwo: return "rectangle.split.2x1"
     case .computer: return "desktopcomputer"
@@ -287,10 +305,12 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .image: return "photo"
     case .inbox: return "tray"
     case .info: return "info.circle.fill"
+    case .italic: return "italic"
     case .key: return "key"
     case .layers: return "square.3.stack.3d"
     case .lifecycleStage: return "flag"
     case .link: return "link"
+    case .linkRemove: return "scissors"
     case .list: return "list.bullet"
     case .listTree: return "list.bullet.indent"
     case .loader: return "arrow.triangle.2.circlepath"
@@ -313,9 +333,11 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .newsletter: return "newspaper"
     case .note: return "note.text"
     case .notifications: return "bell"
+    case .numberedList: return "list.number"
     case .organisation: return "building.2"
     case .packageCheck: return "shippingbox"
     case .paperclip: return "paperclip"
+    case .paperPlane: return "paperplane.fill"
     case .pause: return "pause.fill"
     case .pencil: return "pencil"
     case .pencilLine: return "square.and.pencil"
@@ -331,6 +353,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .pointer: return "cursorarrow"
     case .pricing: return "tag"
     case .qr: return "qrcode"
+    case .quote: return "text.quote"
     case .radioOff: return "circle"
     case .radioOn: return "largecircle.fill.circle"
     case .redo: return "arrow.uturn.forward"
@@ -359,16 +382,19 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .star: return "star"
     case .starFilled: return "star.fill"
     case .stop: return "stop.fill"
+    case .strikethrough: return "strikethrough"
     case .sun: return "sun.max"
     case .team: return "person.3"
     case .telemetry: return "chart.xyaxis.line"
     case .terminal: return "terminal"
     case .textBlock: return "text.alignleft"
+    case .textFormat: return "textformat"
     case .thumbsUp: return "hand.thumbsup"
     case .tools: return "wrench.and.screwdriver"
     case .trash: return "trash"
     case .trendingUp: return "chart.line.uptrend.xyaxis"
     case .unassigned: return "person.crop.circle.badge.questionmark"
+    case .underline: return "underline"
     case .unfold: return "chevron.up.chevron.down"
     case .upload: return "square.and.arrow.up"
     case .userMinus: return "person.badge.minus"
