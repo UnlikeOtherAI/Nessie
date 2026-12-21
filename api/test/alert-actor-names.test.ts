@@ -16,6 +16,7 @@ const read = (
     teamSectionRule: { findMany: async () => [] },
     organization: { findUnique: async () => ({ externalOrgId: null }) },
     userAlert: {
+      groupBy: async () => [{ kind: row.kind }],
       count: async () => 1,
       findMany: async ({ include, select }: { include?: Record<string, unknown>; select?: unknown }) => {
         // The page's window of the reader's own rows, then the visible rows of that window.
