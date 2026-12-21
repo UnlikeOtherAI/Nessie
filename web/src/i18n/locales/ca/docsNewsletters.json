@@ -90,7 +90,8 @@
   "blocks": {
     "title": "Els blocs",
     "text": [
-      "El constructor té 31 blocs en sis grups. Arrossega'n un al correu o prem-lo per afegir-lo després del bloc seleccionat. Selecciona un bloc al correu per canviar-ne les paraules i la configuració."
+      "El constructor té 31 blocs en sis grups. Arrossega'n un al correu o prem-lo per afegir-lo després del bloc seleccionat. Selecciona un bloc al correu per canviar-ne les paraules i la configuració.",
+      "En un bloc de text, selecciona les paraules i fes servir la barra d’eines per donar-los format o afegir-hi un enllaç."
     ],
     "terms": [
       {

@@ -90,7 +90,8 @@
   "blocks": {
     "title": "A blokkok",
     "text": [
-      "A szerkesztőben hat csoportban 31 blokk van. Húzzon egyet az e-mailbe, vagy nyomja meg, hogy a kijelölt blokk után kerüljön be. Jelöljön ki egy blokkot az e-mailben a szövegének és beállításainak módosításához."
+      "A szerkesztőben hat csoportban 31 blokk van. Húzzon egyet az e-mailbe, vagy nyomja meg, hogy a kijelölt blokk után kerüljön be. Jelöljön ki egy blokkot az e-mailben a szövegének és beállításainak módosításához.",
+      "Jelölje ki a szavakat egy szövegblokkban, majd az eszköztáron formázza őket vagy adjon hozzá hivatkozást."
     ],
     "terms": [
       {

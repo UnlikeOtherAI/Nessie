@@ -90,7 +90,8 @@
   "blocks": {
     "title": "Blokkene",
     "text": [
-      "Redigeringsverktøyet har 31 blokker i seks grupper. Dra én inn i e-posten, eller trykk på den for å legge den til etter blokken du har valgt. Velg en blokk i e-posten for å endre ordene og innstillingene."
+      "Redigeringsverktøyet har 31 blokker i seks grupper. Dra én inn i e-posten, eller trykk på den for å legge den til etter blokken du har valgt. Velg en blokk i e-posten for å endre ordene og innstillingene.",
+      "Merk ord i en tekstblokk og bruk verktøylinjen til å formatere dem eller legge til en lenke."
     ],
     "terms": [
       {

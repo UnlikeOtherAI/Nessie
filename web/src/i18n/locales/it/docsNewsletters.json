@@ -90,7 +90,8 @@
   "blocks": {
     "title": "I blocchi",
     "text": [
-      "L’editor ha 31 blocchi in sei gruppi. Trascinane uno nell’email, oppure premilo per aggiungerlo dopo il blocco selezionato. Seleziona un blocco nell’email per cambiarne il testo e le impostazioni."
+      "L’editor ha 31 blocchi in sei gruppi. Trascinane uno nell’email, oppure premilo per aggiungerlo dopo il blocco selezionato. Seleziona un blocco nell’email per cambiarne il testo e le impostazioni.",
+      "In un blocco di testo, seleziona le parole e usa la barra degli strumenti per formattarle o aggiungere un link."
     ],
     "terms": [
       {

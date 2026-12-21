@@ -90,7 +90,8 @@
   "blocks": {
     "title": "Lohkot",
     "text": [
-      "Editorissa on 31 lohkoa kuudessa ryhmässä. Vedä yksi sähköpostiin tai paina sitä lisätäksesi sen valitun lohkon jälkeen. Valitse lohko sähköpostissa muuttaaksesi sen sanoja ja asetuksia."
+      "Editorissa on 31 lohkoa kuudessa ryhmässä. Vedä yksi sähköpostiin tai paina sitä lisätäksesi sen valitun lohkon jälkeen. Valitse lohko sähköpostissa muuttaaksesi sen sanoja ja asetuksia.",
+      "Valitse tekstilohkosta sanat ja muotoile niitä tai lisää linkki työkalurivillä."
     ],
     "terms": [
       {

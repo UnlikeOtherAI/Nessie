@@ -90,7 +90,8 @@
   "blocks": {
     "title": "Bloky",
     "text": [
-      "Editor má 31 bloků v šesti skupinách. Přetáhněte blok do e-mailu, nebo ho stiskněte a přidá se za vybraný blok. Stisknutím bloku v e-mailu změníte jeho text a nastavení."
+      "Editor má 31 bloků v šesti skupinách. Přetáhněte blok do e-mailu, nebo ho stiskněte a přidá se za vybraný blok. Stisknutím bloku v e-mailu změníte jeho text a nastavení.",
+      "V textovém bloku označte slova a na panelu nástrojů zvolte formátování nebo vložte odkaz."
     ],
     "terms": [
       {

@@ -90,7 +90,8 @@
   "blocks": {
     "title": "Blokkene",
     "text": [
-      "Editoren har 31 blokke i seks grupper. Træk en ind i mailen, eller tryk på den for at tilføje den efter den valgte blok. Vælg en blok i mailen for at ændre dens ord og indstillinger."
+      "Editoren har 31 blokke i seks grupper. Træk en ind i mailen, eller tryk på den for at tilføje den efter den valgte blok. Vælg en blok i mailen for at ændre dens ord og indstillinger.",
+      "Markér ord i en tekstblok, og brug værktøjslinjen til at formatere dem eller tilføje et link."
     ],
     "terms": [
       {
