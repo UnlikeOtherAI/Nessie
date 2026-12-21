@@ -56,11 +56,15 @@ export async function checkNewsletterDraft({ read, request }) {
   assert.equal(draft.sender, null)
   const content = draft.content
   content.content[0].props.text = 'Studio proofs approved'
+  const html = '<p style="text-align:center"><a href="https://example.org"><strong>Review</strong></a> proofs</p>'
+  content.content[1].props.html = html
   const edit = { baseRevision: draft.contentRevision, content }
   const written = await request(path + '/content', 'PUT', edit)
   assert.equal(written.status, 200)
   assert.equal((await written.json()).data.contentRevision, draft.contentRevision + 1)
   assert.equal((await request(path + '/content', 'PUT', edit)).status, 409)
-  assert.equal((await read(path)).content.content[0].props.text, 'Studio proofs approved')
+  const [heading, paragraph] = (await read(path)).content.content
+  assert.equal(heading.props.text, 'Studio proofs approved')
+  assert.equal(paragraph.props.html, html)
   assert.equal((await request(path + '/send', 'POST', {})).status, 403)
 }

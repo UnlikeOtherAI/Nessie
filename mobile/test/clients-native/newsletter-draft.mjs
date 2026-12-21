@@ -14,7 +14,10 @@ export function createNewsletterDraft() {
     previewText: '', fromName: 'Example Studio', agentId: null, sender: null, listId: null, counts: null,
     createdAt: at, updatedAt: at, sentAt: null, scheduledFor: null, completedAt: null, paused: null, resend: null, contentRevision: 1 }
   const content = { root: { props: { accentColor: '#4f46e5', backgroundColor: '#f3f4f6', fontFamily: 'Inter', textColor: '#1f2937' } },
-    content: [{ type: 'Heading', props: { id: 'Heading-studio', align: 'left', level: 'h1', text: 'Studio proofs' } }] }
+    content: [
+      { type: 'Heading', props: { id: 'Heading-studio', align: 'left', level: 'h1', text: 'Studio proofs' } },
+      { type: 'Text', props: { id: 'Text-studio', html: '<p>Review <em>studio</em> proofs</p>' } },
+    ] }
   return (route, request) => {
     const { pathname } = new URL(request.url())
     const json = data => route.fulfill({ json: { data } })
@@ -43,12 +46,17 @@ export function createNewsletterDraft() {
     if (method === 'PUT' && pathname === path + '/content') {
       const input = request.postDataJSON()
       if (input?.baseRevision !== summary.contentRevision) return error(409, 'NEWSLETTER_CONTENT_CONFLICT')
-      // This journey changes one heading. Refuse an unrelated block or changed style.
-      const heading = input.content?.content?.[0]?.props?.text
-      const block = content.content[0]
-      if (typeof heading !== 'string' || !isDeepStrictEqual(input.content, { root: content.root,
-        content: [{ ...block, props: { ...block.props, text: heading } }] })) return error(400, 'INVALID_CONTENT')
-      block.props.text = heading
+      const [heading, paragraph] = content.content
+      const text = input.content?.content?.[0]?.props?.text
+      const html = input.content?.content?.[1]?.props?.html
+      if (typeof text !== 'string' || typeof html !== 'string' || !isDeepStrictEqual(input.content, {
+        root: content.root, content: [
+          { ...heading, props: { ...heading.props, text } },
+          { ...paragraph, props: { ...paragraph.props, html } },
+        ],
+      })) return error(400, 'INVALID_CONTENT')
+      heading.props.text = text
+      paragraph.props.html = html
       summary.updatedAt = new Date().toISOString()
       return json({ contentRevision: ++summary.contentRevision })
     }

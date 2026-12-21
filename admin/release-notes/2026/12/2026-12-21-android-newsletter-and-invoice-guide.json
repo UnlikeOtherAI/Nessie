@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Format newsletter text and choose a Mail attachment on Android",
+  "changes": [
+    "The Newsletter guide shows how to format selected words or add a link. The Mail guide explains how to check the invoice you’re sending to Finance."
+  ]
+}
