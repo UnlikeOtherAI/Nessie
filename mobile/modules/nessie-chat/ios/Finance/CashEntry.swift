@@ -2,7 +2,7 @@ import Foundation
 
 /// The original account remains the edit fence even when its read lease renews.
 struct CashEntry {
-  let action: String
+  var action: String
   let fixed: ChatValue
   var values: [String: String]
   var picks = [String: ChatValue]()
@@ -79,6 +79,7 @@ struct CashEntry {
       var fields: [String: Any] = ["action": action, "accountId": account.id, "date": date,
                                    "description": description, "amount": total]
       if action == "entry" {
+        if !value("category").isEmpty { fields["categoryId"] = value("category") }
         fields["supplierId"] = picks["supplier"].map { $0.id as Any } ?? NSNull()
         fields["receiptId"] = picks["receipt"].map { $0.id as Any } ?? NSNull()
         return fields

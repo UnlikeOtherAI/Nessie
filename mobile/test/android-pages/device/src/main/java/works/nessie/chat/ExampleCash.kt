@@ -8,6 +8,7 @@ import java.util.UUID
 /** Exercise account lifecycle and currency handling without touching a real cash book. */
 internal class ExampleCash {
     val book = ExampleReceipt()
+    private val plans = ExamplePlans()
     private val primary = "fe4f0882-19c1-4738-b67b-85f41d8df721"
     private val accounts = mutableListOf(
         account(primary, "Trading", "GBP", "1542.09"),
@@ -47,6 +48,7 @@ internal class ExampleCash {
         val status = uri.getQueryParameter("receiptStatus")
         val search = uri.getQueryParameter("search").orEmpty()
         val rows = when (area) {
+            "templates", "schedules" -> plans.rows(area, uri, data)
             "accounts" -> accounts.filter { uri.getQueryParameter("activeOnly") != "true" || !it.getBoolean("archived") }
             "receipts" -> receipts.filter { status == null || it.text("receiptStatus") == (if (status == "auto") "unposted" else status) }
             "transactions" -> if (selected == null || selected == primary) listOf(
@@ -188,6 +190,8 @@ internal class ExampleCash {
     }
 
     private fun save(command: JSONObject): String {
+        if (command.has("templateId") || command.has("scheduleId") ||
+            command.text("action") in listOf("createTemplate", "schedule", "entry")) return plans.save(command)
         if (command.text("action") == "matchReceipt") {
             check(command.text("entryId") == entry && command.text("receiptId") == receipts.first().id)
             check(command.getInt("expectedRevision") == 1)

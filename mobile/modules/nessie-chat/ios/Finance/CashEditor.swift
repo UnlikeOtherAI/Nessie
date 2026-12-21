@@ -55,7 +55,7 @@ private struct CashEditorContent: View {
         NessieErrorState(cashCopy(page["write"].yes ? "conflict" : "denied"), retry: refresh)
       } else {
         if draft.fixed != .null { NessieNotice(draft.fixed["title"].text) }
-        fields
+        CashEditorFields(session: session, draft: $draft, allowed: { current() && !busy }, changed: clearError)
         if let duplicate {
           NessieButton(cashCopy("openExistingSupplier"), fullWidth: true) {
             if current() { session.open("/finance/live/cash/suppliers/" + duplicate) }
@@ -69,66 +69,9 @@ private struct CashEditorContent: View {
     .nessiePageMargin()
   }
 
-  private func value(_ key: String) -> Binding<String> {
-    Binding(get: { draft.values[key] ?? "" }, set: {
-      if current() && !busy { draft.values[key] = $0; clearError() }
-    })
-  }
-
   private func clearError() {
     errorKey = nil
     duplicate = nil
-  }
-
-  private func text(_ key: String, required: Bool = true, currency: String = "") -> some View {
-    let label = cashCopy(key) + (currency.isEmpty ? "" : " (" + currency + ")")
-    return NessieFormField(label, isRequired: required) { NessieTextField(label, text: value(key)) }
-  }
-
-  private func choice(_ key: String, area: String, required: Bool = false, exclude: String? = nil) -> some View {
-    CashRecordChoice(session: session, field: key, area: area, selected: draft.picks[key],
-                     required: required, exclude: exclude) { row in
-      if current() && !busy { draft.pick(key, row); clearError() }
-    }
-  }
-
-  @ViewBuilder private var fields: some View {
-    switch draft.action {
-    case "account":
-      text("name")
-      NessieFormField(cashCopy("currency"), isRequired: true) {
-        NessieSelect(cashCopy("choose"), selection: value("currency"),
-                     options: FinanceReceiptDraft.currencies.map { NessieOption($0, $0) })
-      }
-      FinanceDayInput(label: cashCopy("date"), value: value("date"), required: true)
-      text("opening")
-    case "supplier":
-      text("name")
-      text("reference", required: false)
-      NessieNotice(cashCopy("supplierReferenceHelp"))
-    case "renameAccount": text("name")
-    case "archiveAccount": NessieNotice(cashCopy("archiveHint"))
-    case "entry", "transfer":
-      if draft.fixed == .null { choice("account", area: "accounts", required: true) }
-      if draft.action == "transfer", draft.account != .null {
-        choice("destination", area: "accounts", required: true, exclude: draft.account.id)
-      }
-      FinanceDayInput(label: cashCopy("date"), value: value("date"), required: true)
-      text("description")
-      text("amount", currency: draft.source)
-      if draft.action == "entry" {
-        NessieNotice(cashCopy("signedHint"))
-        choice("supplier", area: "suppliers")
-        choice("receipt", area: "receipts")
-      } else {
-        if draft.foreign {
-          text("receivedAmount", currency: draft.target)
-          NessieNotice(cashCopy("receivedAmountHelp"))
-        }
-        text("feeAmount", required: false, currency: draft.source)
-      }
-    default: EmptyView()
-    }
   }
 
   private func submit() {

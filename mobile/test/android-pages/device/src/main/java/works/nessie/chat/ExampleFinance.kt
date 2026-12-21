@@ -61,6 +61,7 @@ internal class ExampleFinance {
                 data.put("key", path.substringAfterLast('/')).put("committedAt", wireTime(Date()))
                     .put("effect", JSONObject().put("action", "account").put("target", target))
             }
+            "cash/schedules/$SAMPLE_SCHEDULE/proposals",
             "cash/receipts/$SAMPLE_RECEIPT/proposals" -> return JSONObject().put("data", JSONArray()).toString()
             "cash/receipts/$SAMPLE_RECEIPT", "cash/receipts/$SAMPLE_RECEIPT/category",
             "cash/receipts/$SAMPLE_RECEIPT/category-suggestion",

@@ -67,6 +67,19 @@ capture real pay, email codes or tax data in a screenshot.
   before acknowledging it. Change the coverage or journal sequence in another
   session and verify that the earlier acknowledgement cannot close the period.
 
+## Transaction templates and scheduled entries
+
+- Save an expense template, open it and change the amount on a single
+  transaction. Reopen the template to confirm the defaults did not change.
+  Archive it and check that the transaction is still available.
+- Schedule a monthly transfer on the 31st. Compare both short-month rules
+  and verify that changing the end date or count truncates the preview.
+  Check the received currency, fees and time zone.
+- Open a due occurrence, change its description and post once. Check the
+  journal of occurrences, skip a date and pause. Resume with and without
+  skipping earlier dates. Reopen an old proposal after a revision change.
+  Terminal schedules must expose no changes.
+
 ## Cash book receipts
 
 - Open a saved receipt and its original, edit the supplier and number, and
@@ -165,7 +178,8 @@ Use `/home` for a bookkeeper with two entities and `/missing` for a removed enti
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
 `/movements`, `/entry`, `/book`, `/upload`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and
-`/statements` for the same November activity and `/rates` for exchange rates. Open `/ledger`, `/history`,
+`/statements` for the same November activity and `/rates` for exchange rates.
+Use `/templates` and `/schedules` for the rail fare and travel pass. Open `/ledger`, `/history`,
 `/sources` and `/close` for the general ledger. This checks Compose interaction
 without production credentials. Check the host, authenticated API, system
 camera and document providers separately.

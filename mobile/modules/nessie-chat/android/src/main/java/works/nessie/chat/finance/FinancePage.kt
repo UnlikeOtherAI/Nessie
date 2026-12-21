@@ -67,6 +67,7 @@ private fun AdmittedFinancePage(session: PageSession) {
             session.uri.path == CASH_ROOT + "reports" -> FinanceReports(session)
             session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "reporting" -> CashReporting(session)
             session.uri.path?.startsWith(CASH_ROOT + "receipts/") == true -> CashReceiptPage(session)
+            session.uri.pathSegments.getOrNull(3) in listOf("templates", "schedules") -> CashPlans(session)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)

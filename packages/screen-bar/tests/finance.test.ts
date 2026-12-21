@@ -60,6 +60,18 @@ test('bookReceipt checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/cash/receipts/unknown'), null)
 })
 
+test('cashPlans checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/cash/templates/' + id + '/edit/use'), 'cashPlans')
+  assert.equal(nativeFinanceSection('/finance/live/cash/schedules/' + id + '/edit/skipSchedule'), 'cashPlans')
+  assert.equal(nativeFinanceSection('/finance/live/cash/templates/' + id + '/edit/skipSchedule'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/templates/edit/createTemplate'), 'cashPlans')
+  assert.equal(nativeFinanceSection('/finance/live/cash/schedules?search=pay&page=2'), 'cashPlans')
+  assert.equal(nativeFinanceSection('/finance/live/cash/schedules/edit/schedule'), 'cashPlans')
+  assert.equal(nativeFinanceSection('/finance/live/cash/schedules/edit/postScheduled'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/templates/edit/editTemplate'), null)
+  assert.equal(nativeFinanceSection('/finance/live/cash/schedules?account=unknown'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

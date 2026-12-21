@@ -95,7 +95,12 @@ private fun CashEditorContent(
 }
 
 @Composable
-private fun CashEditorFields(session: PageSession, draft: CashEntry, enabled: Boolean, update: (CashEntry) -> Unit) {
+internal fun CashEditorFields(session: PageSession, draft: CashEntry, enabled: Boolean, update: (CashEntry) -> Unit,
+    mode: String = "",
+) {
+    val template = mode in listOf("createTemplate", "editTemplate")
+    val schedule = mode in listOf("schedule", "editSchedule", "postScheduled")
+    val pickAccounts = mode != "editSchedule" && mode != "postScheduled"
     val action = draft.action
     @Composable fun field(name: String, required: Boolean = true, currency: String = "") {
         val label = session.cashText(name) + if (currency.isNotEmpty()) " ($currency)" else ""
@@ -124,25 +129,35 @@ private fun CashEditorFields(session: PageSession, draft: CashEntry, enabled: Bo
         "renameAccount" -> field("name")
         "archiveAccount" -> NessieNotice(session.cashText("archiveHint"))
         "entry", "transfer" -> {
-            if (draft.fixed == null) CashRecordChoice(session, "account", "accounts", draft.account, enabled, required = true) {
+            if (pickAccounts && draft.fixed == null) CashRecordChoice(session, "account", "accounts", draft.account, enabled, required = true) {
                 update(draft.pick("account", it))
             }
-            if (action == "transfer" && draft.account != null) {
+            if (pickAccounts && action == "transfer" && draft.account != null) {
                 CashRecordChoice(session, "destination", "accounts", draft.picks["destination"], enabled,
                     required = true, exclude = draft.account?.id) { update(draft.pick("destination", it)) }
             }
-            date()
+            if (!template && mode != "postScheduled") date()
             field("description")
-            field("amount", currency = draft.source)
+            field("amount", required = !template, currency = draft.source)
             if (action == "entry") {
                 NessieNotice(session.cashText("signedHint"))
-                CashRecordChoice(session, "supplier", "suppliers", draft.picks["supplier"], enabled) {
+                if (!schedule) CashRecordChoice(session, "supplier", "suppliers", draft.picks["supplier"], enabled) {
                     update(draft.pick("supplier", it))
                 }
-                CashRecordChoice(session, "receipt", "receipts", draft.picks["receipt"], enabled) {
+                if (!schedule && !template) CashRecordChoice(session, "receipt", "receipts", draft.picks["receipt"], enabled) {
                     update(draft.pick("receipt", it))
                 }
-            } else {
+                if (template || mode == "use") {
+                    FinanceRead(session, rememberActions(), { session.financeRead("cash/labels") }) { data, valid ->
+                        val labels = data.rows("labels").filter { it.text("group") == "category" && !it.optBoolean("archived") }
+                        val options = labels.map { NessieOption(it.id, it.text("name")) }
+                        NessieFormField(session.cashText("category")) {
+                            NessieSelect(session.cashText("choose"), draft["category"], { update(draft.change("category", it)) },
+                                listOf(NessieOption("", session.cashText("none"))) + options, enabled = enabled && valid())
+                        }
+                    }
+                }
+            } else if (!template) {
                 if (draft.foreign) {
                     field("receivedAmount", currency = draft.target)
                     NessieNotice(session.cashText("receivedAmountHelp"))

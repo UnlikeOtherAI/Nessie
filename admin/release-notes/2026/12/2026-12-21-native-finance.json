@@ -8,6 +8,7 @@
     "Open a cash transaction to link a receipt, split the amount between categories or review earlier changes to its tags.",
     "Follow a report total to the transaction or journal behind it. Download the figures as CSV or JSON.",
     "Check a receipt against the original, review line items and VAT, and record the expense or link an existing transaction.",
+    "Reuse a transaction template or preview the next dates on a schedule. Review each due entry before recording it.",
     "In Month end, review outstanding items, link a ticket attachment and download the working papers your team allows you to see.",
     "Open My pay and expenses to photograph a receipt, check the details and send it to bookkeeping. Reviewers can accept a receipt or return it with a reason.",
     "Open Payslips and confirm your identity to view a pay period, check deductions or save a copy.",

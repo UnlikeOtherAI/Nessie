@@ -36,6 +36,12 @@ precondition(FinanceRoute("/finance/live/cash/receipts/edit/receipt?status=poste
 precondition(FinanceRoute("/finance/live/cash/receipts/4917d146-eda0-43bd-96f7-83f57ef98d94")?.section == .bookReceipt)
 precondition(FinanceRoute("/finance/live/cash/receipts/edit/receipt?tab=review") == nil)
 precondition(FinanceRoute("/finance/live/cash/receipts/unknown") == nil)
+precondition(FinanceRoute("/finance/live/cash/templates/edit/createTemplate")?.section == .cashPlans)
+precondition(FinanceRoute("/finance/live/cash/schedules?search=pay&page=2")?.section == .cashPlans)
+precondition(FinanceRoute("/finance/live/cash/schedules/edit/schedule")?.section == .cashPlans)
+precondition(FinanceRoute("/finance/live/cash/schedules/edit/postScheduled") == nil)
+precondition(FinanceRoute("/finance/live/cash/templates/edit/editTemplate") == nil)
+precondition(FinanceRoute("/finance/live/cash/schedules?account=unknown") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)
@@ -149,6 +155,22 @@ precondition(FinanceMonth("2026-01")?.previous == "2025-12")
 precondition(FinanceMonth("2026-12")?.models.count == 29)
 precondition(FinanceMonth("2027-01")?.models == ["internal"])
 precondition(FinanceRoute("/finance/live/cash/accounts?search=A+B%2BC")?.params["search"] == "A B+C")
+let templates = "/finance/live/cash/templates/" + id
+let scheduled = "/finance/live/cash/schedules/" + id
+precondition(FinanceRoute(templates + "/edit/use")?.recordID == id)
+precondition(FinanceRoute(scheduled + "/edit/skipSchedule")?.recordID == id)
+precondition(FinanceRoute(templates + "/edit/skipSchedule") == nil)
+var cadence = CashCadence()
+precondition(cadence.preview("2024-01-31", original: .null) == ["2024-01-31", "2024-02-29", "2024-03-31"])
+cadence.shortMonth = "skip"
+precondition(cadence.preview("2024-01-31", original: .null) == ["2024-01-31", "2024-03-31", "2024-05-31"])
+cadence.unit = "year"
+cadence.end = "count"
+cadence.count = "2"
+precondition(cadence.preview("2024-02-29", original: .null) == ["2024-02-29", "2028-02-29"])
+cadence.end = "date"
+cadence.until = "2024-01-01"
+precondition(cadence.command(date: "2024-02-29") == nil)
 let exchange = RateSelection(["rateFrom": "JPY", "rateTo": "EUR", "rateDate": "2026-12-21"])
 precondition(exchange.command("0.000000000001", source: "Daily", previous: .null) != nil)
 precondition(exchange.command("0.0000000000001", source: "Daily", previous: .null) == nil)

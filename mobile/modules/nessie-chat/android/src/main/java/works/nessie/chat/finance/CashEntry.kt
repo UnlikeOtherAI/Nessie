@@ -85,6 +85,7 @@ internal data class CashEntry(
                 command.put("accountId", from.id).put("date", get("date")).put("description", label("description") ?: return null)
                     .put("amount", amount("amount", source, action == "entry") ?: return null)
                 if (action == "entry") {
+                    if (get("category").isNotEmpty()) command.put("categoryId", get("category"))
                     command.put("receiptId", picks["receipt"]?.id ?: JSONObject.NULL)
                     command.put("supplierId", picks["supplier"]?.id ?: JSONObject.NULL)
                 } else {

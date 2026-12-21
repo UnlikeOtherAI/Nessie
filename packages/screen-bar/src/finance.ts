@@ -8,6 +8,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'reports',
   'reporting',
   'bookReceipt',
+  'cashPlans',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -43,6 +44,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   if (path?.startsWith(receiptRoot + '/') && financeId(path.slice(receiptRoot.length + 1))
     && only('entityId', 'proposal', 'page') && validFinancePage(params.get('page'))
     && (!params.has('proposal') || financeId(params.get('proposal')))) return 'bookReceipt'
+  if (path && cashPlanAddress(path, params, only)) return 'cashPlans'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -76,6 +78,21 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     if (financeId(id) && only()) return 'receipts'
   }
   return null
+}
+
+function cashPlanAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  const match = /^\/finance\/live\/cash\/(templates|schedules)(?:\/([^/]+?))?(?:\/edit\/([^/]+))?$/.exec(path)
+  if (!match || !validFinancePage(params.get('page')) || (params.get('search') ?? '').length > 160) return false
+  const [, area, id, edit] = match
+  const template = area === 'templates'
+  if (id != null && !financeId(id)) return false
+  if (!only('page', 'search', 'entityId', ...(template ? [] : ['account', 'proposal']))) return false
+  if (params.has('proposal') && (!id || !financeId(params.get('proposal')))) return false
+  if (params.has('account') && !financeId(params.get('account'))) return false
+  if (!edit) return true
+  if (!id) return edit === (template ? 'createTemplate' : 'schedule')
+  return (template ? ['editTemplate', 'archiveTemplate', 'use'] : ['editSchedule', 'postScheduled', 'stopSchedule',
+    'pauseSchedule', 'resumeSchedule', 'skipSchedule']).includes(edit)
 }
 
 function cashList(path: string, params: URLSearchParams, only: (...names: string[]) => boolean) {
