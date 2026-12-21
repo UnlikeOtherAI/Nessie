@@ -189,7 +189,8 @@ export const sendOutboxClaim = async (
       return true
     } catch (error) {
       if (error instanceof OutboxError) {
-        claimRefusal = error.code === 'OUTBOX_RECIPIENTS_INVALID' ? 'ADDRESS_INVALID' : 'CONVERSATION_CHANGED'
+        claimRefusal = error.code === 'OUTBOX_RECIPIENTS_INVALID' || error.details?.failure === 'address'
+          ? 'ADDRESS_INVALID' : 'CONVERSATION_CHANGED'
         return false
       }
       throw error

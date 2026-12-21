@@ -109,7 +109,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
           parentEvidenceId: parent.evidenceRef }, 'ambiguous-' + action)
         assert.equal(ambiguous.success, false)
       }
-      const innerMiss = await inline.controller.execute(routed, 'inner-past-end')
+      const innerMiss = await inline.executeContextView(routed, 'inner-past-end')
       assert.equal(innerMiss.success, false)
       assert.equal(JSON.parse(innerMiss.output).code, 'evidence_range_past_end')
       const outerMiss = await controller.execute({ ...routed, parentEvidenceId: parent.evidenceRef }, 'past-end')

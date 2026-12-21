@@ -418,7 +418,10 @@ test('first contact rechecks all reviewed recipients before scheduling and after
     sendAt: new Date(now.getTime() + 60_000) }, f.capture))
   const scope = { teamId: f.team.id, organizationId: f.organization.id, listId: null }
   await addNewsletterSuppression(f.prisma, { ...scope, email: 'copy@example.test', kind: 'bounced' })
-  await assert.rejects(schedule('Copy@example.test'), refusal('OUTBOX_RECIPIENTS_INVALID'))
+  const mixed = await f.prepare([f.message('COPY@example.test'), f.message('eligible@example.test')])
+  assert.deepEqual(mixed.created.map(row => row.address), ['eligible@example.test'])
+  assert.deepEqual(mixed.refused.map(row => row.address), ['copy@example.test'])
+  await assert.rejects(schedule('Copy@example.test'), { code: 'OUTBOX_SEND_FAILED', details: { failure: 'address' } })
   const { scheduleId } = await schedule('other@example.test')
   const claim = await f.prisma.$transaction(tx => claimScheduledOutboxSend(tx, { itemId: id, scheduleId,
     now: new Date(now.getTime() + 120_000) }))

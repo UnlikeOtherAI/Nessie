@@ -121,7 +121,7 @@ export async function checkOutboxReply(tx: Prisma.TransactionClient, input: {
 
 export async function checkOutboxEmailRecipients(tx: Prisma.TransactionClient, teamId: string, emails: readonly string[]) {
   if ((await newsletterSkippedEmails(tx, { emails, listId: null, teamId })).size) {
-    throw new OutboxError('OUTBOX_RECIPIENTS_INVALID', 'An email recipient has unsubscribed or bounced')
+    throw new OutboxError('OUTBOX_SEND_FAILED', 'An email recipient has unsubscribed or bounced', { failure: 'address' })
   }
 }
 

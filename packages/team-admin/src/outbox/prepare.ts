@@ -10,6 +10,7 @@ import {
   type OutboxRevision,
 } from '@nessie/schemas'
 
+import { newsletterSkippedEmails } from '../newsletter-suppression.js'
 import { smsStartAddress } from '../comms-sms-start.js'
 import { OutboxError } from './errors.js'
 import { prepareOutboxReplyBinding } from './followup-transport.js'
@@ -135,14 +136,13 @@ const bindMutation = async (tx: Tx, scope: OutboxAgentScope, key: string, operat
 
 // Serialize prospect batches across the writer's requests. Keep the lookup within
 // the same authoring channel, including drafts that later changed From address.
-async function priorFirstContacts(tx: Tx, input: OutboxPrepareInput) {
+async function priorFirstContacts(tx: Tx, input: OutboxPrepareInput, addresses: string[]) {
   if (input.channel !== 'email' || input.messages.some(m => m.inReplyToMessageId || m.replacesItemId)) {
     throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED', 'Use firstContactOnly for new emails')
   }
   const { agentId, endpointId, teamId, organizationId } = input
   const key = JSON.stringify(['outbox-first-contact', teamId, agentId, endpointId])
   await tx.$queryRaw(Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`)
-  const addresses = input.messages.flatMap(m => outboxAddress('email', m.to.address) ?? [])
   return tx.outboxItem.findMany({ where: { organizationId, teamId, endpointId, channel: 'email',
     request: { agentId, organizationId, teamId }, recipientAddress: { in: addresses } },
     select: { recipientAddress: true }, distinct: ['recipientAddress'] })
@@ -194,9 +194,12 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
       return { ...result, replayed: true, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
     }
   }
+  const addresses = input.channel === 'email' ? input.messages.flatMap(m =>
+    m.replacesItemId ? [] : outboxAddress('email', m.to.address) ?? []) : []
   if (input.firstContactOnly) {
-    for (const prior of await priorFirstContacts(tx, input)) seen.add(prior.recipientAddress)
+    for (const prior of await priorFirstContacts(tx, input, addresses)) seen.add(prior.recipientAddress)
   }
+  const suppressed = await newsletterSkippedEmails(tx, { teamId: input.teamId, listId: null, emails: addresses })
   const duplicates: string[] = []
   const refused: OutboxPrepareResult['refused'] = []
   const rows: Prisma.OutboxItemCreateManyInput[] = []
@@ -232,6 +235,10 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     const deliberate = message.intentId && !input.firstContactOnly && !input.implicitIntentIds?.has(message.intentId)
     if (deliberate ? intents.has(message.intentId!) : seen.has(address)) {
       duplicates.push(address)
+      continue
+    }
+    if (suppressed.has(address)) {
+      refused.push({ address, reason: 'This address cannot receive email from this team. Leave it out of this batch.' })
       continue
     }
     const evidence = unknownEvidence(message)
