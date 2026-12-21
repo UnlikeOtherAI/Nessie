@@ -16,7 +16,7 @@ import {
 import { OutboxError, type OutboxScope } from './errors.js'
 import { outboxEmailAddressingFor, outboxEmailRecipients } from './email-addressing.js'
 import { outboxMessageFor } from './message.js'
-import { checkReviewedFollowup } from './followup-transport.js'
+import { checkReviewedRecipients } from './followup-transport.js'
 import { lockOutboxItem, outboxSendableEndpoints, requireOutboxRevision, requireOutboxStatus } from './rows.js'
 
 /**
@@ -61,7 +61,7 @@ export const scheduleOutboxItem = async (
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
   const recipients = addressing && outboxEmailRecipients(addressing, row.recipientAddress)
   const endpointId = addressing?.emailSenderEndpointId ?? row.endpointId
-  await checkReviewedFollowup(tx, row, scope.userId, endpointId, recipients)
+  await checkReviewedRecipients(tx, row, scope.userId, endpointId, recipients)
   if (!(await outboxSendableEndpoints(tx, scope, [endpointId])).has(endpointId)) {
     throw new OutboxError('OUTBOX_SENDER_UNAVAILABLE', 'You cannot send from this channel')
   }

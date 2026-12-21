@@ -135,13 +135,16 @@ export const runClientsMessagePrepareTool = async (
   const batchKey = args.idempotencyKey ?? callKey(context, input)
   const readableEndpointIds = args.messages.some(message => message.inReplyToMessageId)
     ? (await agentClientChannels(context, 'read')).map(channel => channel.endpointId) : undefined
+  const implicitIntentIds = new Set<string>()
   const messages = args.messages.map((message, index) => {
     if (message.intentId || message.replacesItemId || !(args.planningToken || args.idempotencyKey)) return message
     const intentId = createHash('sha256').update(JSON.stringify([batchKey, index])).digest('hex')
+    implicitIntentIds.add(intentId)
     return { ...message, intentId }
   })
   const prepared = await context.prisma.$transaction((tx) => prepareOutboxItems(tx, {
     ...senderContext, channel: channel.provider, endpointId: channel.endpointId, messages, privateFrom,
+    firstContactOnly: args.firstContactOnly, implicitIntentIds,
     requestedByUserId: delegatedUserId ?? senderContext.requestedByUserId,
     ...(readableEndpointIds ? { readableEndpointIds } : {}),
     now: new Date(), idempotencyKey: batchKey, recheck: checks.get(channel.endpointId),
@@ -158,18 +161,21 @@ export const runClientsMessagePrepareTool = async (
     }
   }
   const result = {
-    added: prepared.created.length, items: prepared.created, replaced: prepared.replaced,
-      duplicates: prepared.duplicates, outbox: outboxRequestPath(prepared.request.id),
+    added: prepared.replayed ? 0 : prepared.created.length, items: prepared.created,
+    replayed: Boolean(prepared.replayed), replaced: prepared.replayed ? [] : prepared.replaced,
+    duplicates: prepared.duplicates, outbox: outboxRequestPath(prepared.request.id),
     refused: prepared.refused, requestId: prepared.request.id,
   }
-  const sentence = prepared.created.length === 0
+  const sentence = prepared.replayed
+    ? 'This is the receipt for an earlier batch. No drafts were added or changed. Count each item ID only once.'
+    : prepared.created.length === 0
     ? prepared.replaced.length ? `${prepared.replaced.length} existing draft(s) updated for review.` : 'Nothing new was added.'
     : `${prepared.created.length} ${prepared.created.length === 1 ? 'message waits' : 'messages wait'} in Clients › `
       + `Outbox for “${prepared.request.title}”, from ${args.privateFrom ?? channelName(channel)}. Nothing was sent; a person reviews `
       + 'each one and sends it now or at a time they choose.'
   return { outputPreview: `${JSON.stringify(result)}\n${sentence}${prepared.refused.length > 0
     ? ' Fix the refused ones and prepare them again with this requestId.' : ''}`,
-  workReceipts: outboxReceipts(prepared.created, prepared.replaced) }
+  workReceipts: prepared.replayed ? [] : outboxReceipts(prepared.created, prepared.replaced) }
 }
 
 export const runClientsMessageReviseTool = async (

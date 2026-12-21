@@ -165,6 +165,7 @@
       "Rediģējiet vārdus, ja vēlaties, un pēc tam nosūtiet, ieplānojiet to vai atstājiet personai, kas atbild šim kanālam."
     ],
     "after": [
+      "Sūtīšana tiek apturēta, ja kāds saņēmējs ir atteicies no visiem komandas jaunumiem vai ja vēstule uz viņa adresi ir atgriezta pastāvīgas piegādes kļūdas dēļ.",
       "Vārdi nepareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> ar piezīmi. Aģents to izlasa ar <strong>Read The Outbox</strong> un atgriež pārrakstījumu, atzīmētu kā <strong>Pārrakstīts</strong>.",
       "Nepareizi pierādījumi, piemēram, nepareiza rinda vai uzņēmums? Pārrakstīšana maina tematu, tekstu un iemeslu. Lai aizstātu pierādījumus, nospiediet <strong>Skip</strong> un lūdziet aģentam jaunu pieprasījumu. Lūdziet tam iemeslā nosaukt veco ziņu. Vecais pieprasījums jau glabā šo adresi, un vecais melnraksts paliek sadaļā <strong>Skipped</strong>.",
       "Kad klients atbild, atveriet viņa sarunu sadaļā <strong>Clients</strong>, lai <followUp>sagatavotu turpmāko atbildi Outbox</followUp>."

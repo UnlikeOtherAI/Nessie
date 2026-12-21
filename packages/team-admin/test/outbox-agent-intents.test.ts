@@ -19,6 +19,7 @@ test('planning, intentional additional sends, explicit replace, replay and histo
   const [first, concurrent] = await Promise.all([prepare({ idempotencyKey: 'batch' }), prepare({ idempotencyKey: 'batch' })])
   const itemId = first.created[0]!.id
   assert.deepEqual(first.created, concurrent.created)
+  assert.equal([first, concurrent].filter(r => r.replayed).length, 1)
   assert.equal(first.request.id, concurrent.request.id)
   const request = { id: first.request.id }
   const second = await prepare({ request, messages: [{ ...message, intentId: 'follow-up' }] })
@@ -100,4 +101,24 @@ test('an owner names a private From and the authoring agent revises that draft f
   assert.equal(after.sentAt, null)
   assert.equal(after.scheduledFor, null)
   assert.equal(await f.prisma.mailboxConnectionAgentAccess.count({ where: { connectionId: mailbox.id } }), 0)
+})
+
+test('daily and catch-up requests by the same writer cannot reserve one prospect twice', async t => {
+  const f = await outboxFixture(t)
+  const prepare = (title: string, address: string, options: Partial<OutboxPrepareInput> = {}) =>
+    f.prisma.$transaction(tx => prepareOutboxItems(tx, {
+      organizationId: f.organization.id, teamId: f.team.id, agentId: f.agent.id,
+      request: { title }, channel: 'email', endpointId: f.email.id, firstContactOnly: true,
+      requestedByUserId: null, runId: randomUUID(), threadId: null, now: new Date(),
+      messages: [f.message(address, { intentId: title })], ...options,
+    }))
+  const results = await Promise.all([prepare('Daily', 'First@example.test'), prepare('Catch-up', 'first@example.test')])
+  assert.equal(results.flatMap(r => r.created).length, 1)
+  assert.deepEqual(results.flatMap(r => r.duplicates), ['first@example.test'])
+  const request = { id: results.find(r => r.created.length)!.request.id }
+  const retry = await prepare('chunk-2', 'first@example.test', {
+    request, firstContactOnly: false, implicitIntentIds: new Set(['chunk-2']),
+  })
+  assert.deepEqual(retry.duplicates, ['first@example.test'])
+  assert.equal((await prepare('Separate', 'first@example.test', { firstContactOnly: false })).created.length, 1)
 })

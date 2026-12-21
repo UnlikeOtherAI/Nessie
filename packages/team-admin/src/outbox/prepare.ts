@@ -31,6 +31,9 @@ export type OutboxPrepareInput = OutboxAgentScope & {
   endpointId: string
   channel: OutboxChannel
   privateFrom?: DraftFromSelection
+  firstContactOnly?: boolean
+  /** Derived batch positions preserve old receipt digests but never authorize a second send. */
+  implicitIntentIds?: ReadonlySet<string>
   request: { id: string } | { title: string; planningToken?: string; allowLegacyReplay?: boolean }
   idempotencyKey?: string
   recheck?: (tx: Tx) => Promise<boolean>
@@ -44,10 +47,11 @@ export type OutboxPrepareInput = OutboxAgentScope & {
 }
 
 export type OutboxPrepareResult = {
+  replayed?: true
   request: { id: string; title: string; threadId: string | null; cardMessageId: string | null; created: boolean }
   created: Array<{ id: string; address: string }>
   replaced: string[]
-  /** Already in the request, or twice in this call. */
+  /** Already in scope, or twice in this call. */
   duplicates: string[]
   /** Not added, and why, in words the agent can act on. */
   refused: Array<{ address: string; reason: string }>
@@ -129,10 +133,25 @@ const bindMutation = async (tx: Tx, scope: OutboxAgentScope, key: string, operat
   }
 }
 
+// Serialize prospect batches across the writer's requests. Keep the lookup within
+// the same authoring channel, including drafts that later changed From address.
+async function priorFirstContacts(tx: Tx, input: OutboxPrepareInput) {
+  if (input.channel !== 'email' || input.messages.some(m => m.inReplyToMessageId || m.replacesItemId)) {
+    throw new OutboxError('OUTBOX_CHANNEL_UNSUPPORTED', 'Use firstContactOnly for new emails')
+  }
+  const { agentId, endpointId, teamId, organizationId } = input
+  const key = JSON.stringify(['outbox-first-contact', teamId, agentId, endpointId])
+  await tx.$queryRaw(Prisma.sql`SELECT 1 FROM pg_advisory_xact_lock(hashtextextended(${key}, 0))`)
+  const addresses = input.messages.flatMap(m => outboxAddress('email', m.to.address) ?? [])
+  return tx.outboxItem.findMany({ where: { organizationId, teamId, endpointId, channel: 'email',
+    request: { agentId, organizationId, teamId }, recipientAddress: { in: addresses } },
+    select: { recipientAddress: true }, distinct: ['recipientAddress'] })
+}
+
 export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Promise<OutboxPrepareResult> => {
   const senderIdentity = input.privateFrom ? [input.privateFrom.ownerUserId, input.privateFrom.address] : []
   const digest = digestOf([input.endpointId, input.request, 'title' in input.request ? input.runId : null,
-    input.messages, ...senderIdentity])
+    input.messages, ...senderIdentity, ...(input.firstContactOnly ? [{ firstContactOnly: true }] : [])])
   if (input.idempotencyKey) await bindMutation(tx, input, input.idempotencyKey, 'prepare', digest)
   const request = await requestFor(tx, input)
   await tx.$queryRaw(Prisma.sql`SELECT id FROM outbox_requests WHERE id = ${request.id}::uuid FOR UPDATE`)
@@ -172,8 +191,11 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
     if (receipt) {
       if (receipt.digest !== digest) throw new OutboxError('OUTBOX_REVISION_CONFLICT', 'This prepare key was used for different input')
       const result = receipt.result as unknown as OutboxPrepareResult
-      return { ...result, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
+      return { ...result, replayed: true, request: { ...result.request, created: false, cardMessageId: request.cardMessageId } }
     }
+  }
+  if (input.firstContactOnly) {
+    for (const prior of await priorFirstContacts(tx, input)) seen.add(prior.recipientAddress)
   }
   const duplicates: string[] = []
   const refused: OutboxPrepareResult['refused'] = []
@@ -207,7 +229,8 @@ export const prepareOutboxItems = async (tx: Tx, input: OutboxPrepareInput): Pro
       refused.push({ address, reason: 'This send intent already has different content. Replace its item explicitly.' })
       continue
     }
-    if (message.intentId ? intents.has(message.intentId) : seen.has(address)) {
+    const deliberate = message.intentId && !input.firstContactOnly && !input.implicitIntentIds?.has(message.intentId)
+    if (deliberate ? intents.has(message.intentId!) : seen.has(address)) {
       duplicates.push(address)
       continue
     }

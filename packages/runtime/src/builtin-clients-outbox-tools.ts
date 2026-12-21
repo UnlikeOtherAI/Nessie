@@ -98,6 +98,9 @@ export const OUTBOX_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     label: 'Prepare Client Messages',
     parameters: {
       properties: {
+        firstContactOnly: { type: 'boolean', description: 'Set true on every batch of new prospects, including '
+          + 'scheduled work and catch-up. Skip primary addresses you already drafted for on this team email channel '
+          + 'across all your Outbox requests. Also check other correspondence and exclusions before drafting.' },
         planningToken: { type: 'string', description: 'Stable identifier for a new plan in this run.' },
         idempotencyKey: { type: 'string', description: 'Reuse this batch key only for identical input.' },
         endpointId: { description: 'The writable Clients channel for the draft. Choose one when several match.',

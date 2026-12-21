@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { createConversationGoal, initialGoalBudget, runContinuationContextSelect, updateGoal,
+import { parseGoalMetadata, readGoalRow, createConversationGoal, initialGoalBudget, runContinuationContextSelect, updateGoal,
   reserveRootToolCall, settleRootToolCall } from '@nessie/team-admin'
 import { cleanupScope, seedRun, seedScope, startMockPipeline } from '../../test-harness/pipeline.js'
 import { returnDelegationResults } from '../../src/run/delegation/return.js'
@@ -207,3 +207,32 @@ for (const terminal of ['completed', 'failed', 'cancelled'] as const) {
     }
   })
 }
+
+runDatabaseTest('a turn with only refused tools counts toward the goal no-progress limit', async () => {
+  const pipeline = await startMockPipeline({ workers: 0 })
+  const { prisma } = pipeline
+  const scope = await seedScope(prisma, 'goal-refusals')
+  const runIds: string[] = []
+  try {
+    const source = await seedRun(prisma, scope, 'Prepare a draft.')
+    runIds.push(source.runId)
+    await prisma.run.update({ where: { id: source.runId }, data: {
+      triggerMessageId: source.messageId, goalBudgetState: initialGoalBudget(),
+      contextStrategy: 'agent_managed', contextPolicyRevision: 'agent-managed:1',
+    } })
+    await pipeline.enqueueRun(source.payload)
+    const goal = await createConversationGoal(prisma, source.payload.actorContext, {
+      sourceRunId: source.runId, spec: { schemaVersion: 1, objective: 'Prepare an introduction',
+        criteria: [{ id: 'draft', requirement: 'Save a draft for review', required: true }] },
+    })
+    await prisma.toolCall.create({ data: { runId: source.runId, agentId: source.payload.agentId,
+      toolName: 'clients_message_prepare', inputSummary: 'Introduction', success: false, startedAt: new Date() } })
+    await prisma.run.update({ where: { id: source.runId }, data: { status: 'completed' } })
+    await settleGoalTurn(prisma, source.payload, { toolCalls: 1 })
+    const row = await readGoalRow(prisma, goal.owner)
+    assert.equal(parseGoalMetadata(row.goalMetadata)?.noProgressTurns, 1)
+  } finally {
+    try { await cleanupScope(prisma, pipeline.pool, scope, runIds) }
+    finally { await pipeline.stop() }
+  }
+})

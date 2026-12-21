@@ -165,6 +165,7 @@
       "Editați cuvintele dacă doriți, apoi trimiteți-l, programați-l sau lăsați-l persoanei care răspunde pe acel canal."
     ],
     "after": [
+      "Trimiterea se oprește dacă un destinatar s-a dezabonat de la toate buletinele informative ale echipei sau dacă mesajele către adresa sa au fost respinse definitiv.",
       "Cuvinte greșite? <strong>Trimiteți înapoi agentului…</strong> cu o notă. Agentul o citește cu <strong>Read The Outbox</strong> și returnează o rescriere marcată <strong>Rescris</strong>.",
       "Dovezi greșite, cum ar fi rândul greșit sau compania greșită? O rescrie schimbă subiectul, textul și motivul. Pentru a înlocui dovezile, apăsați <strong>Skip</strong> și solicitați agentului o înlocuire într-o nouă solicitare. Cereți-i să numească mesajul vechi în motivul său. Vechea solicitare deține deja adresa respectivă, iar versiunea nefinalizată rămâne sub <strong>Skipped</strong>.",
       "Când clientul răspunde, deschideți conversația în <strong>Clients</strong> la <followUp>pregătiți-vă urmărirea în Outbox</followUp>."

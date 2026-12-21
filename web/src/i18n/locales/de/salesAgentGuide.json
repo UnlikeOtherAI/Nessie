@@ -165,6 +165,7 @@
       "Ändern Sie den Wortlaut, wenn Sie möchten, und senden Sie die Nachricht, planen Sie sie oder überlassen Sie sie der Person, die diesen Kanal beantwortet."
     ],
     "after": [
+      "Der Versand stoppt, wenn sich ein Empfänger von allen Newslettern des Teams abgemeldet hat oder eine E-Mail an seine Adresse dauerhaft unzustellbar war.",
       "Der Wortlaut ist falsch? <strong>An Agenten zurücksenden…</strong> mit einer Notiz. Der Agent liest sie mit <strong>Read The Outbox</strong> und liefert eine Neufassung, die als <strong>Umgeschrieben</strong> markiert ist.",
       "Sind die Belege falsch, etwa die falsche Zeile oder das falsche Unternehmen? Beim Umschreiben werden Betreff, Text und Begründung geändert. Um die Belege zu ersetzen, wählen Sie <strong>Überspringen</strong> und bitten Sie den Agent in einer neuen Anfrage um einen Ersatz. Bitten Sie ihn, die alte Nachricht in der Begründung zu nennen. Die alte Anfrage enthält diese Adresse bereits; der alte Entwurf bleibt unter <strong>Übersprungen</strong>.",
       "Wenn der Kunde antwortet, öffnen Sie seine Unterhaltung unter <strong>Kunden</strong>, um <followUp>Ihre Nachfassaktion im Outbox vorzubereiten</followUp>."

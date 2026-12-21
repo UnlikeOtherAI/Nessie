@@ -52,8 +52,14 @@ const context = async (fixture: OutreachAgentFixture, input: { userId?: string |
 databaseTest('preparing adds one message per person, sends nothing and keeps every word as written', async () => {
   await withOutreachAgent(async (fixture) => {
     const run = await context(fixture, { userId: fixture.managerId })
-    const output = (await runClientsMessagePrepareTool(run, { messages: MESSAGES, request: 'Pubs within ten miles' }))
-      .outputPreview
+    const batch = { messages: MESSAGES, request: 'Pubs within ten miles', idempotencyKey: 'original' }
+    const output = (await runClientsMessagePrepareTool(run, batch)).outputPreview
+    const receipt = await runClientsMessagePrepareTool({ ...run, toolCallId: randomUUID() }, batch)
+    const details = JSON.parse(receipt.outputPreview.split('\n')[0]!)
+    assert.equal(details.added, 0)
+    assert.equal(details.replayed, true)
+    assert.deepEqual(details.items, JSON.parse(output.split('\n')[0]!).items)
+    assert.deepEqual(receipt.workReceipts, [])
     assert.match(output, /4 messages wait in Clients › Outbox/u)
     assert.match(output, /Nothing was sent/u)
     const items = await fixture.prisma.outboxItem.findMany({ where: { organizationId: fixture.organizationId },
@@ -76,7 +82,7 @@ databaseTest('preparing adds one message per person, sends nothing and keeps eve
       .outputPreview).body, items[0]!.body)
 
     const replay = (await runClientsMessagePrepareTool({ ...run, toolCallId: randomUUID() },
-      { messages: MESSAGES.slice(0, 2),
+      { messages: MESSAGES.slice(0, 2), idempotencyKey: 'different-chunk',
       requestId: items[0]!.requestId! })).outputPreview
     assert.match(replay, /Nothing new was added/u, 'the same run adds to its own request, without repeats')
   })

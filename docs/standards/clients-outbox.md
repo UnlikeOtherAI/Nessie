@@ -477,7 +477,11 @@ Before the first customer reply, use `sent.messageId` from `clients_outbox_read`
 use the latest eligible customer message on that stream. Preparation checks the account and recipient.
 Sending checks the anchor and conversation revision again.
 
-Start a plan with `clients_message_prepare`, a title and a stable `planningToken` for that run. Add later batches by the returned `requestId`. Reuse the batch's `idempotencyKey` only for identical input. An explicit `intentId` identifies one intended send in that request. Give a deliberate second send to the same address its own intent. Older calls retain their request and address replay fences.
+Start a plan with `clients_message_prepare`, a title and a stable `planningToken` for that run. Add later batches by the returned `requestId`. Reuse the batch's `idempotencyKey` only for identical input. An explicit `intentId` identifies one intended send in that request. Give a deliberate second send to the same address its own intent. A generated batch position never requests an additional send. Replaying an identical prepare returns the prior item IDs with zero additions and no new work receipts.
+
+For prospect lists set `firstContactOnly` on every new email batch, including scheduled and catch-up runs. This agent-only option compares normalized original primary addresses across requests by this writer on the same team channel. It includes skipped and previously sent items. A transaction lock serializes competing batches. Check prior correspondence, key accounts and other channels separately. Never infer contact eligibility from an empty Outbox lookup.
+
+The same team-wide unsubscribe and hard bounce checks apply to initial Outbox emails and follow-ups, including additional To and Cc recipients. Check the reviewed addresses before scheduling or sending and again at transport admission.
 
 To replace an existing draft, pass its original request ID, `replacesItemId` and `expectedRevision`, or use `clients_message_revise` with those last two fields. Both require the preparing agent's authority on the selected sending channel. Cancel a schedule or reopen a skipped item through the review surface first. A sending or sent item retains its reviewed words.
 

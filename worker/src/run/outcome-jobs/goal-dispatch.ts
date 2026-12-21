@@ -34,8 +34,12 @@ export const settleGoalTurn = async (prisma: PrismaClient, payload: RunExecuteJo
       'cancelled'].includes(row.status)) return
     if (goal.settledRunIds.includes(run.id)) return
     const awaitingHelpers = await goalHasPendingHelpers(tx, goal.budgetRootRunId)
-    const next = accountGoalTurn(goal, { runId: run.id, toolCalls: input.toolCalls,
-      stateChanged: false, // Explicit waits and dispatched tools are the structural progress receipts.
+    // Attempted tools include refusals and failed reads. Only successful calls count as activity.
+    const successful = input.toolCalls > 0 && await tx.toolCall.findFirst({
+      where: { runId: run.id, success: true }, select: { id: true },
+    })
+    const next = accountGoalTurn(goal, { runId: run.id, toolCalls: successful ? 1 : 0,
+      stateChanged: false,
       registeredWait: Boolean(goal.suspension) || awaitingHelpers })
     await writeGoalMetadata(tx, owner, next, row.goalRevision)
     if (!awaitingHelpers && goalView(owner, row.status, next).state === 'active') await enqueueGoalDispatch(tx, {

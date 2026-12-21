@@ -165,6 +165,7 @@
       "Sunting kata-katanya jika Anda mau, lalu kirim, jadwalkan, atau serahkan kepada orang yang menjawab saluran itu."
     ],
     "after": [
+      "Pengiriman berhenti jika salah satu penerima berhenti berlangganan semua buletin tim atau jika email ke alamatnya ditolak secara permanen.",
       "Kata-katanya salah? <strong>Kirim kembali ke agen…</strong> dengan catatan. Agen membacanya dengan <strong>Read The Outbox</strong> dan mengembalikan tulisan ulang yang ditandai <strong>Ditulis ulang</strong>.",
       "Bukti salah, seperti baris atau perusahaan yang salah? Penulisan ulang mengubah subjek, teks, dan alasan. Untuk mengganti bukti, tekan <strong>Lewati</strong> lalu minta agen pengganti dalam permintaan baru. Minta agen menyebutkan pesan lama dalam alasannya. Permintaan lama sudah menyimpan alamat tersebut, dan draf lama tetap berada di bawah <strong>Dilewati</strong>.",
       "Saat pelanggan membalas, buka percakapan mereka di <strong>Klien</strong> untuk <followUp>menyiapkan tindak lanjut di Kotak keluar</followUp>."

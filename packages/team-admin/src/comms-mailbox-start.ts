@@ -1,3 +1,4 @@
+import type { CommsReplyClaimInput } from './comms-reply-admission.js'
 import { privateOutboxSource } from './outbox/private-email-senders.js'
 import { sharedMailboxIsActive } from './comms-endpoint-monitor.js'
 import { resolveEmailBodyMedia } from './email-media-resolve.js'
@@ -7,7 +8,8 @@ import { CommsMailboxReplyError, sendCommsMailboxFirstMessage,
 import type { ConnectedMailDeps } from './connected-mail.js'
 import { CommsEmailStartInputSchema, ConnectedMailComposeInputSchema } from '@nessie/schemas'
 
-type StartInput = Omit<CommsMailboxReplyInput, 'conversationId' | 'streamId' | 'inReplyToMessageId'
+type StartInput = Pick<CommsReplyClaimInput, 'admitOutboxClaim'> & Omit<CommsMailboxReplyInput,
+  'conversationId' | 'streamId' | 'inReplyToMessageId'
   | 'expectedRevision' | 'expectedSendFenceRevision' | 'coveredMessageIds' | 'replyCoverage' | 'author'> & {
   endpointId: string; teamId: string; to: string; additionalTo?: string[]; cc?: string[]
   subject: string; author: { kind: 'person'; userId: string }
@@ -60,7 +62,7 @@ export const startCommsMailboxConversation = async (
   const conversation = await prisma.commsConversation.findUniqueOrThrow({ where: { id: opened.conversationId },
     select: { revision: true, sendFenceRevision: true } })
   try {
-    const sent = await sendCommsMailboxFirstMessage(prisma, { ...input, ...opened,
+    const sent = await sendCommsMailboxFirstMessage(prisma, { ...input, ...opened, reviewedPrimary: input.to,
       expectedRevision: conversation.revision, expectedSendFenceRevision: conversation.sendFenceRevision }, deps)
     return { ...opened, ...sent, existing: false }
   } catch (error) {

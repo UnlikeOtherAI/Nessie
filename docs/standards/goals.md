@@ -25,7 +25,7 @@ Completion names every required criterion and a persisted answer, verified
 artifact or successful tool receipt. Unresolved required waits prohibit closure.
 The ordinary `finishOutcomeJob` path refuses goal-mode jobs so it cannot cancel
 access waits to manufacture success. No file is required for a text deliverable.
-The structural no-progress limit is two consecutive turns with no tool call,
+The structural no-progress limit is two consecutive turns with no successful tool call,
 admitted state change or registered wait; it needs explicit user direction to
 resume. It is not a semantic judgement about the answer.
 

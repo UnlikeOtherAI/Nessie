@@ -141,12 +141,13 @@ const sendCommsMailboxMessage = async (
     } }))) {
     throw changed()
   }
-  const latest = input.coveredMessageIds || input.admitOutboxClaim ? null : await prisma.commsMessage.findFirst({
+  const reviewedReply = input.inReplyToMessageId !== null && input.admitOutboxClaim
+  const latest = input.coveredMessageIds || reviewedReply ? null : await prisma.commsMessage.findFirst({
     where: { conversationId: input.conversationId, streamId: input.streamId, kind: 'inbound',
       ...(input.author.kind === 'agent' ? { noReplyNeededAt: null, importedAt: null } : {}) },
     orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }], select: { id: true },
   })
-  if (!input.admitOutboxClaim && !input.coveredMessageIds && latest?.id !== replyingTo?.id) throw changed()
+  if (!reviewedReply && !input.coveredMessageIds && latest?.id !== replyingTo?.id) throw changed()
   if (input.coveredMessageIds) {
     if (!replyingTo || !input.coveredMessageIds.includes(replyingTo.id)
       || new Set(input.coveredMessageIds).size !== input.coveredMessageIds.length) throw changed()
@@ -281,4 +282,6 @@ export const sendCommsMailboxFirstMessage = (prisma: PrismaClient,
     author: { kind: 'person'; userId: string }
     additionalTo?: string[]
     cc?: string[]
+    reviewedPrimary?: string
+    admitOutboxClaim?: (tx: Prisma.TransactionClient, channelClaimed: boolean) => Promise<boolean>
   }, deps: ConnectedMailDeps) => sendCommsMailboxMessage(prisma, { ...input, inReplyToMessageId: null }, deps)

@@ -165,6 +165,7 @@
       "Rediger ordene hvis du vil, og send den deretter, planlegg den, eller la den ligge for personen som svarer på den kanalen."
     ],
     "after": [
+      "Sendingen stopper hvis en mottaker har meldt seg av alle nyhetsbrevene fra teamet, eller hvis e-post til adressen har blitt avvist permanent.",
       "Feil ordlyd? <strong>Send tilbake til agent…</strong> med et notat. Agenten leser det med <strong>Read The Outbox</strong> og returnerer en omskriving merket <strong>Omskrevet</strong>.",
       "Er beviset feil, for eksempel feil rad eller feil virksomhet? En omskriving endrer emnet, teksten og begrunnelsen. Hvis du vil erstatte beviset, trykker du på <strong>Hopp over</strong> og ber agenten om en erstatning i en ny forespørsel. Be den nevne den gamle meldingen i begrunnelsen. Den gamle forespørselen har allerede den adressen, og det gamle utkastet blir liggende under <strong>Hoppet over</strong>.",
       "Når kunden svarer, åpner du samtalen i <strong>Clients</strong> for å <followUp>klargjøre oppfølgingen i Utboks</followUp>."

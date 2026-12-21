@@ -20,6 +20,7 @@ import {
   settleStaleOutboxClaims,
 } from '../src/outbox/deliver.js'
 import { recordOutboxDeliveryReport } from '../src/outbox/delivery-report.js'
+import { addNewsletterSuppression } from '../src/newsletter-suppression.js'
 import { OutboxError } from '../src/outbox/errors.js'
 import { reviseOutboxItems } from '../src/outbox/prepare.js'
 import { listOutboxItems, outboxRequestView, outboxSummary } from '../src/outbox/reads.js'
@@ -405,4 +406,26 @@ test('content checkpoints serialize editors, replay their own retries and freeze
   assert.equal(reopened.status, 'to_review')
   await edit('After failed send', reopened.revision)
   assert.equal((await checkpoints()).find(row => row.version === final.version)?.body, 'Final')
+})
+
+test('first contact rechecks all reviewed recipients before scheduling and after claim', async t => {
+  const f = await outboxFixture(t)
+  const { created } = await f.prepare([f.message('first@example.test')])
+  const id = created[0]!.id
+  const now = new Date()
+  const schedule = (cc: string) => f.prisma.$transaction(tx => scheduleOutboxItem(tx, f.scope(), id, {
+    actor: f.actor, expectedRevision: 0, message: { body: 'Hi', subject: 'Hello', cc }, now,
+    sendAt: new Date(now.getTime() + 60_000) }, f.capture))
+  const scope = { teamId: f.team.id, organizationId: f.organization.id, listId: null }
+  await addNewsletterSuppression(f.prisma, { ...scope, email: 'copy@example.test', kind: 'bounced' })
+  await assert.rejects(schedule('Copy@example.test'), refusal('OUTBOX_RECIPIENTS_INVALID'))
+  const { scheduleId } = await schedule('other@example.test')
+  const claim = await f.prisma.$transaction(tx => claimScheduledOutboxSend(tx, { itemId: id, scheduleId,
+    now: new Date(now.getTime() + 120_000) }))
+  assert.ok(claim)
+  await addNewsletterSuppression(f.prisma, { ...scope, email: 'FIRST@example.test', kind: 'unsubscribed' })
+  const answer = await sendOutboxClaim(f.prisma, claim, { authorize: async () => true, email: null, sms: null })
+  assert.deepEqual(answer, { kind: 'refused', code: 'ADDRESS_INVALID' })
+  assert.deepEqual(await settleOutboxSend(f.prisma, claim, answer), { status: 'to_review', failure: 'address' })
+  assert.equal(await f.prisma.commsMessage.count({ where: { clientRequestId: claim.sendKey } }), 0)
 })

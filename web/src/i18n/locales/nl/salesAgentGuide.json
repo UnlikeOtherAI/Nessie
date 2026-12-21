@@ -165,6 +165,7 @@
       "Wijzig de woorden als je wilt, en verstuur het daarna, plan het in, of laat het aan de persoon die dat kanaal beantwoordt."
     ],
     "after": [
+      "Het verzenden stopt als een ontvanger zich voor alle nieuwsbrieven van het team heeft afgemeld of als e-mail naar dat adres permanent is geweigerd.",
       "Woorden fout? <strong>Terugsturen naar agent…</strong> met een notitie. De agent leest die met <strong>Read The Outbox</strong> en stuurt een herschrijving terug die als <strong>Herschreven</strong> wordt gemarkeerd.",
       "Is het bewijs verkeerd, bijvoorbeeld de verkeerde rij of het verkeerde bedrijf? Een herschrijving wijzigt onderwerp, tekst en reden. Druk op <strong>Overslaan</strong> en vraag de agent in een nieuw verzoek om vervanging om het bewijs te vervangen. Vraag hem het oude bericht in zijn reden te noemen. Het oude verzoek bevat dat adres al en het oude concept blijft onder <strong>Overgeslagen</strong> staan.",
       "Open wanneer de klant antwoordt diens gesprek in <strong>Clients</strong> om <followUp>je vervolgactie in de Outbox voor te bereiden</followUp>."
