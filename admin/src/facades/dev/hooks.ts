@@ -71,7 +71,10 @@ const mergeLog = (previous: DevSessionLog | undefined, next: DevSessionLog): Dev
   if (!previous || !first || !next.olderCursor || previous.session.id !== next.session.id) return next
   const overlap = previous.entries.findIndex(entry => entry.id === first.id)
   if (overlap < 0) return next
-  return { ...next, olderCursor: previous.olderCursor, entries: [...previous.entries.slice(0, overlap), ...next.entries] }
+  return {
+    ...next, olderCursor: previous.olderCursor,
+    entries: [...previous.entries.slice(0, overlap), ...next.entries],
+  }
 }
 
 export const useDevSessionLog = (sessionId: string) => {
