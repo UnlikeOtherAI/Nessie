@@ -1,4 +1,4 @@
-import { AppState, PermissionsAndroid, Platform } from 'react-native'
+import { AppState } from 'react-native'
 import { dictationMicrophone } from '../../modules/nessie-dictation'
 import { localDictation, localDictationSegments } from './local-dictation'
 import { NativeChatDictation, type ChatDictationEvent, type ChatDictationMessage } from './native-chat-dictation'
@@ -33,11 +33,6 @@ export const installNativeChatDictation = (chat: ChatDictationModule | null): ((
     local: localDictation,
     foreground: () => AppState.currentState === 'active',
     segments: () => localDictationSegments(),
-    permission: Platform.OS === 'android' ? async () => {
-      const mic = PermissionsAndroid.PERMISSIONS.RECORD_AUDIO
-      if (!await PermissionsAndroid.check(mic)
-        && await PermissionsAndroid.request(mic) !== PermissionsAndroid.RESULTS.GRANTED) throw new Error('permission')
-    } : undefined,
     teamSegment: chat.transcribeTeamSegment?.bind(chat),
     reply: (id, value) => dictationReply.call(chat, id, JSON.stringify(value)),
     event: (value: ChatDictationEvent) => dictationEvent.call(chat, JSON.stringify(value)),

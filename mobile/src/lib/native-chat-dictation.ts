@@ -10,7 +10,8 @@ import { DictationCapture } from './dictation-capture'
  *
  * Swift sends a command and gets one reply; what follows a Stop (the transcript, or a failure) and anything that
  * ends a recording on its own (an interruption, the hour limit, a recognizer that fell behind) arrives as an event.
- * No audio and no transcript ever leave the phone through this file: the text goes back to the composer that asked.
+ * Local capture stays on the phone. An explicitly selected team recording uses the page that started it
+ * to transcribe each segment and returns the joined transcript only to that composer.
  */
 export type ChatDictationCommand = 'status' | 'setup' | 'start' | 'startTeam' | 'stop' | 'cancel'
 export type ChatDictationMessage = { id: string; command: ChatDictationCommand }
@@ -29,7 +30,6 @@ export type ChatDictationDeps = {
   local: (request: DictationRequest) => Promise<unknown>
   foreground: () => boolean
   segments: () => DictationSegments
-  permission?: () => Promise<void>
   teamSegment?: (id: string, pcm: string) => Promise<string>
   reply: (id: string, value: Record<string, unknown>) => void
   event: (value: ChatDictationEvent) => void
@@ -95,7 +95,7 @@ export class NativeChatDictation {
     }
     if (generation !== this.generation) return { error: 'cancelled' }
     if (this.finishing) return { error: 'busy' }
-    const started = await this.capture.start(this.deps.permission ?? (async () => undefined),
+    const started = await this.capture.start(async () => undefined,
       command === 'startTeam' && team ? () => new DictationSegments({ team: pcm => team(id, pcm) }) : undefined)
     if (!started) return { error: this.deps.foreground() ? 'busy' : 'background' }
     if (generation !== this.generation) return { error: 'cancelled' }

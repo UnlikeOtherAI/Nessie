@@ -1,5 +1,8 @@
 package works.nessie.chat
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import expo.modules.kotlin.Promise
 import kotlinx.coroutines.CancellationException
@@ -8,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -95,7 +99,7 @@ internal class PageDictation(private val publish: (String, String) -> Unit) {
     }
     suspend fun record(
         session: PageSession, chosen: Boolean, choose: suspend (Boolean) -> DictationRoute,
-        started: () -> Unit,
+        authorize: suspend () -> Unit, started: () -> Unit,
     ): String = coroutineScope {
         val id = session.route.owner
         val completion = CompletableDeferred<JSONObject>()
@@ -117,6 +121,12 @@ internal class PageDictation(private val publish: (String, String) -> Unit) {
             if (!completion.isActive) throw CancellationException()
             val route = dictationRoute(phase, enabled, available, chosen)
             val selection = if (route == DictationRoute.Ask) choose(phase != "unsupported") else route
+            // The permission activity pauses the host. Open the capture only
+            // once it returns and this same composer owns the window again.
+            if (selection == DictationRoute.Local || selection == DictationRoute.Team) {
+                authorize()
+                if (!completion.isActive || !session.active()) throw CancellationException()
+            }
             when (selection) {
                 DictationRoute.Local -> command(id, "start")
                 DictationRoute.Team -> command(id, "startTeam",
@@ -174,8 +184,26 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
     var question by remember(owner) { mutableStateOf<CompletableDeferred<DictationRoute>?>(null) }
     var canSetUp by remember(owner) { mutableStateOf(false) }
     val presented = LocalPagePresented.current
+    val focused by rememberUpdatedState(pageCanAcknowledge())
+    var permission by remember(owner) { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
+    val microphone = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        permission?.complete(it)
+    }
+    suspend fun authorize() {
+        val result = CompletableDeferred<Boolean>()
+        permission = result
+        try {
+            microphone.launch(Manifest.permission.RECORD_AUDIO)
+            if (!result.await()) throw PageFailure("permission")
+            withTimeoutOrNull(3_000) { snapshotFlow { focused }.first { it } }
+                ?: throw PageFailure("interrupted")
+        } finally {
+            if (permission === result) permission = null
+        }
+    }
     DisposableEffect(owner, session.route.revision, presented) {
         onDispose {
+            permission?.cancel()
             question?.complete(DictationRoute.Cancel)
             recorder.retire(owner)
         }
@@ -207,7 +235,7 @@ internal fun rememberDictationControl(session: PageSession, onTranscript: (Strin
                             question = choice
                             try { choice.await().also { teamChosen = it == DictationRoute.Team } }
                             finally { question = null }
-                        }) { recording = true; busy = false }
+                        }, authorize = { authorize() }) { recording = true; busy = false }
                         if (session.active() && words.isNotBlank()) answer(words)
                     }
                 } catch (cancel: CancellationException) { throw cancel }

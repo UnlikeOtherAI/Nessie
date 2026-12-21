@@ -166,6 +166,9 @@ Use the existing microphone and segment queue for dictation in chat and Mail.
 A ready, enabled local recognizer needs no network. With local dictation turned
 off, check the selected team’s voice capability. If local setup is incomplete,
 explain where audio goes and require the person to choose the team service.
+Request microphone permission from the owning composer before starting capture.
+Wait for the same page to resume and its window to regain focus. Do not treat the
+permission activity as an interruption of an active recording.
 Bind each segment to its recording and page owner. Only insert a complete
 transcript into the originating draft. Never send the draft automatically.
 

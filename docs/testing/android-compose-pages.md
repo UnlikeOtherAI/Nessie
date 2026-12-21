@@ -428,8 +428,10 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - Open a writable conversation or Mail composer. With local dictation missing,
   tap the microphone and compare the setup and team choices. Cancel and verify
   no segment reached the fixture. Choose the team, grant microphone access,
-  record for at least one second and stop. The synthetic transcript should appear
-  once, unsent. Repeat with permission denied and with an interruption. A ready,
+  check the timer starts without a second tap, record for at least one second
+  and stop. The synthetic transcript should appear
+  once, unsent. A denial should name the missing permission. Background the app
+  while recording and verify the interruption leaves the draft intact. A ready,
   enabled local recognizer must never increment the fixture’s segment count.
 - In Dev open the waiting session log. Choose Earlier. Preparing paper should
   appear and Earlier should disappear on the terminal page. Expand and collapse Output using TalkBack.
