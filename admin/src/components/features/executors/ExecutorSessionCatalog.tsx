@@ -51,12 +51,12 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const untitled = t('localT3.untitled')
 
   const t3All = useMemo(
-    () => (localT3.isSuccess ? collectT3Sessions(localT3.data, now) : []),
-    [localT3.data, localT3.isSuccess, now],
+    () => (localT3.data ? collectT3Sessions(localT3.data, now) : []),
+    [localT3.data, now],
   )
   const t3Partition = useMemo(
-    () => (localT3.isSuccess ? partitionT3Sessions(localT3.data, now) : null),
-    [localT3.data, localT3.isSuccess, now],
+    () => (localT3.data ? partitionT3Sessions(localT3.data, now) : null),
+    [localT3.data, now],
   )
 
   const isDevWork = home === 'dev' && !executorId

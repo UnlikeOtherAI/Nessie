@@ -124,7 +124,7 @@ export const ExecutorConversation = ({
   const blocked = draftBlocked || !online
   return <section className="grid min-w-0 gap-5" aria-label={t('chat.title')}>
     {conversation.truncated ? <p className="text-xs text-[color:var(--tx3)]">{t('chat.recent', { computer: computerLabel })}</p> : null}
-    {streaming ? <QueryState query={transcript} loadingLabel={t('chat.transcript.loading')}
+    {streaming ? <QueryState query={{ ...transcript, isError: transcript.isError && !transcript.data }} loadingLabel={t('chat.transcript.loading')}
       errorLabel={t('chat.transcript.error')}>
       {() => <>
         {transcript.data?.oldest

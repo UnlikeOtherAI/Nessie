@@ -1,3 +1,6 @@
+import { resumeT3Lists } from '../../lib/resume-t3-lists'
+import { devSnapshot } from '../../lib/dev-snapshots'
+import { useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { T3SessionListsSchema, type T3SessionList } from '@nessie/schemas'
 import { useApiClient } from '../../providers/ApiClientProvider'
@@ -12,15 +15,24 @@ export const useLocalT3Sessions = (executorId?: string, enabled = true) => {
   const client = useQueryClient()
   const prefix = executorKeys.localT3SessionsRoot(context.generation)
   const computerFilter = executorId ? `?executorId=${encodeURIComponent(executorId)}` : ''
+  const queryKey = executorKeys.localT3Sessions(context.generation, executorId)
+  const waiting = useRef(false)
   const query = useQuery({
     enabled,
-    queryKey: executorKeys.localT3Sessions(context.generation, executorId),
-    queryFn: async () => withT3OrganizeQueryReplies(client, context.generation,
-      await api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema)),
-    refetchInterval: query => query.state.data?.some(
-      list => list.enabled && list.available && !list.serviceOnly && !list.snapshot,
-    ) ? 3000 : 10_000,
-    refetchIntervalInBackground: false, gcTime: 0, placeholderData: undefined,
+    queryKey,
+    ...devSnapshot(queryKey, T3SessionListsSchema, lists => lists.map(list => ({
+      ...list, snapshot: list.snapshot && {
+        ...list.snapshot, rows: list.snapshot.rows.map(row => ({ ...row, canOrganize: false })),
+      },
+    }))),
+    queryFn: async () => {
+      const incoming = await api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema)
+      waiting.current = incoming.some(list => list.enabled && list.available && !list.serviceOnly && !list.snapshot)
+      const previous = client.getQueryData<T3SessionList[]>(queryKey)
+      return withT3OrganizeQueryReplies(client, context.generation, resumeT3Lists(previous, incoming))
+    },
+    refetchInterval: () => waiting.current ? 3000 : 10_000,
+    refetchIntervalInBackground: false, placeholderData: undefined,
   })
   const update = useMutation({
     mutationFn: (enabled: boolean) => api.put(`/api/v1/executors/${executorId}/t3-sessions`, { enabled }),

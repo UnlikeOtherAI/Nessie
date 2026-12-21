@@ -29,7 +29,7 @@ internal fun alertDestination(alert: JSONObject): String? {
         "executor_folder_sync" -> if (computer.isEmpty()) "/admin/computers" else "/admin/computers/$computer?tab=sync"
         "executor_session" -> {
             val session = nested("executorSession", "sessionId")
-            if (computer.isEmpty() || session.isEmpty()) "/dev" else "/dev/computers/$computer/tasks/$session"
+            if (computer.isEmpty() || session.isEmpty()) "/dev" else "/dev/$computer/$session"
         }
         "trigger_machine_access", "trigger_health" -> trigger.takeIf { it.isNotEmpty() }?.let {
             "/admin/automations/triggers/$it" + if (alert.text("kind") == "trigger_health") "" else "#machine-access"

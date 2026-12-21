@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import type { DevLogEntry } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -63,8 +63,6 @@ export const DevSessionLogPage = () => {
   const { t, i18n } = useTranslation('dev')
   const log = useDevSessionLog(sessionId)
   const olderRead = useDevSessionLogOlder(sessionId)
-  // Earlier pages a person asked for, kept while the newest page re-reads itself.
-  const [older, setOlder] = useState<{ entries: DevLogEntry[]; cursor: string | null } | null>(null)
   const locale = i18n.resolvedLanguage ?? i18n.language
   const data = log.data
   const session = data?.session
@@ -76,15 +74,10 @@ export const DevSessionLogPage = () => {
     target: { sessionId, taskId }, title: session.title, computer: session.machine.label,
     state: session.organize, working: ['working', 'starting', 'waiting'].includes(session.state),
   } : null
-  const olderCursor = older ? older.cursor : data?.olderCursor ?? null
-  const entries = [...(older?.entries ?? []), ...(data?.entries ?? [])]
+  const olderCursor = data?.olderCursor
+  const entries = data?.entries ?? []
   const loadOlder = () => {
-    if (!olderCursor) return
-    olderRead.mutate(olderCursor, {
-      onSuccess: page => setOlder(current => ({
-        entries: [...page.entries, ...(current?.entries ?? [])], cursor: page.olderCursor,
-      })),
-    })
+    if (olderCursor && !olderRead.isPending) olderRead.mutate(olderCursor)
   }
   return (
     <div ref={root} className="flex h-full min-h-0 flex-col">
@@ -103,7 +96,7 @@ export const DevSessionLogPage = () => {
         wrapTitle
       />
       <PageBody>
-        <QueryState errorLabel={t('log.loadError')} loadingLabel={t('log.loading')} query={log}>
+        <QueryState errorLabel={t('log.loadError')} loadingLabel={t('log.loading')} query={{ ...log, isError: log.isError && !log.data }}>
           {() => data ? (
             <div className="grid min-w-0 gap-5" data-testid="dev-session-log">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[color:var(--tx2)]">

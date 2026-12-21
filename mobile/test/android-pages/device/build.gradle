@@ -13,7 +13,7 @@ android {
     sourceSets.main.java.srcDir '../../../modules/nessie-chat/android/src/main/java'
 }
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    exclude '**/*Module.kt', '**/MailAttachmentFiles.kt'
+    exclude '**/*Module.kt', '**/MailAttachmentFiles.kt', '**/AvatarImage.kt'
 }
 apply from: '../../../modules/nessie-chat/android/page-copy.gradle'
 dependencies {

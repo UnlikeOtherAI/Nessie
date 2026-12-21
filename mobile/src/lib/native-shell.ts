@@ -134,7 +134,8 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
   const devSections = readNativeClientsSections(info.nativeDev)
   const previewPages = info.platform === 'android' && info.app === 'nessie' && info.formFactor === 'phone'
     && info.chatPreview && info.chatApiOrigin
-  const dev = ((clients && info.formFactor !== 'large-phone-landscape') || previewPages) && devSections.length > 0
+  const dev = ((clients && info.formFactor !== 'large-phone-landscape') || previewPages
+    || (info.androidPages === 2 && info.app === 'nessie' && info.platform === 'android' && info.chatApiOrigin)) && devSections.length > 0
   const chatCapabilities = {
     ...(info.androidPages && info.platform === 'android' && info.app === 'nessie' && info.chatApiOrigin
       && (info.formFactor === 'phone' || (info.androidPages === 2 && info.formFactor !== 'ipad'))

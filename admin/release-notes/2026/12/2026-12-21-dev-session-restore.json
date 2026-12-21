@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "Return to coding sessions in Dev",
+  "changes": [
+    "Dev shows recent sessions and messages from this device while it reconnects. Live controls return once Nessie confirms access.",
+    "On iOS and Android, open a computer’s sessions, check live load, follow builds and failing checks, or edit model preferences from Dev.",
+    "On mobile, owners can share a session with a viewer, remove access or close a session from the conversation.",
+    "Coding session alerts now open the session on both mobile platforms."
+  ]
+}

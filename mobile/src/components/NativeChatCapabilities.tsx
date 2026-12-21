@@ -1,0 +1,87 @@
+import { useEffect } from 'react'
+import { Platform } from 'react-native'
+import { NATIVE_DEV_SECTIONS } from '@nessie/screen-bar'
+import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
+import { ADMIN_URL, APP_VARIANT } from '../app-variant'
+import { nativeChatApiOrigin } from '../lib/native-chat-origin'
+import {
+  nativeChatShellCapabilities, readNativeClientsSections, resolveChatPreviewEnabled, type NativeShellInfo,
+} from '../lib/native-shell'
+import type { NativeStackMessage } from '../lib/native-stack'
+import { hasAndroidPages } from './AndroidPages'
+
+export type ColumnBounds = { left: number; top: number; width: number; height: number }
+export type Destination = {
+  generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
+  depth?: number; clientsStack?: boolean; apiOrigin?: string
+}
+export type Admission = {
+  owner: string; path: string; generation: string; routeKey?: string; sheetFor?: string; hasSections?: boolean
+}
+export type Column = {
+  generation?: string; routeKey?: string; kind: 'panel' | 'menu'; owner: string; epoch: number
+  revision: number; json: string; bounds: ColumnBounds
+}
+
+export type Grant = {
+  owner: string; path: string; generation: string; userId: string; token: string
+  teamId: string; organizationId: string; apiOrigin: string; teamGoogleReviewURL?: string; sections?: string
+}
+export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
+const installedChat = APP_VARIANT.id === 'nessie' && chatApiOrigin ? getChatModule() : null
+export const chatPreviewEnabled = resolveChatPreviewEnabled({
+  installed: Boolean(installedChat && !hasAndroidPages),
+  platform: Platform.OS,
+  dev: __DEV__,
+  releaseChannel: process.env.EXPO_PUBLIC_RELEASE_CHANNEL,
+  envValue: process.env.EXPO_PUBLIC_NATIVE_CHAT_PREVIEW,
+})
+/**
+ * The app presents the page's screens, web ones included, in a system navigation
+ * stack (modules/nessie-chat/ios/PhoneStack.swift): every screen on an iPhone, the
+ * detail beside its own list column on an iPad. The stack reduces the page's
+ * messages itself, so they are handed to it one by one in the order they came.
+ */
+const hasNativeStack = Platform.OS === 'ios' && installedChat?.phoneStackVersion === 1
+  && typeof installedChat.stackMessage === 'function'
+/**
+ * The Clients sections this build draws natively (modules/nessie-chat/ios/Clients).
+ * Only a build with the native stack pushes them, so none are offered without it.
+ */
+const nativeClientsSections = hasNativeStack
+  && (chatPreviewEnabled || typeof installedChat?.admitClients === 'function')
+  ? readNativeClientsSections(installedChat?.clientsSections) : []
+/**
+ * The Dev screens this build draws natively: pushed by the same stack as Clients on iOS
+ * (modules/nessie-chat/ios/DevRoute.swift), drawn over the page in Android's preview (android-ui/dev).
+ */
+const nativeDevSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
+  ? readNativeClientsSections(installedChat?.devSections) : []
+export const androidPages = Boolean(hasAndroidPages && installedChat)
+export const chatModule = chatPreviewEnabled || nativeClientsSections.length || androidPages ? installedChat : null
+export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => ({
+  androidPages: androidPages && formFactor !== 'ipad' ? 2 as const : false,
+  ...nativeChatShellCapabilities({
+    formFactor, chatPreview: chatPreviewEnabled, hasNativeStack,
+    hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
+    nativeClients: nativeClientsSections, nativeDev: nativeDevSections, chatApiOrigin,
+  }),
+  ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS] } : {}),
+})
+export const sendNativeStack = (message: NativeStackMessage): void => {
+  if (hasNativeStack) chatModule?.stackMessage?.(JSON.stringify(message))
+}
+export const presentsCreation = (path: string) => {
+  const clean = path.split('?')[0] ?? ''
+  return clean === '/channels/new' || clean === '/compose/channel' || clean === '/compose/project'
+    || clean === '/compose/ticket' || clean === '/compose/clients-contacts' || clean === '/compose/clients-list'
+    || clean === '/compose/clients-channel' || clean === '/compose/clients-intro'
+}
+export const presentsSheet = (path: string) => path === '/account-menu' || presentsCreation(path)
+export const Screen = chatModule ? getChatScreen() : null
+export const hasCreationPresenter = Boolean(chatModule?.presentCreation && chatModule.addListener)
+
+export function NativeCreationPresentation({ owner, palette }: { owner: string; palette: Record<string, string> }) {
+  useEffect(() => { chatModule?.presentCreation?.(owner, palette) }, [owner, palette])
+  return null
+}
