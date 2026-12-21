@@ -8,6 +8,14 @@ const employee = '/finance/live/me'
 
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
+    ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],
+    ['/finance/live/cash/accounts/edit/account', 'cashEdit'],
+    ['/finance/live/cash/transactions/edit/transfer', 'cashEdit'],
+    ['/finance/live/cash/accounts/' + id + '/edit/renameAccount', 'cashEdit'],
+    ['/finance/live/cash/suppliers/edit/supplier', 'cashEdit'],
+    ['/finance/live/cash/accounts', 'cash'], ['/finance/live/cash/accounts/' + id + '?page=2', 'cash'],
+    ['/finance/live/cash/receipts?status=unposted', 'cash'], ['/finance/live/cash/suppliers?search=A%26B', 'cash'],
+    ['/finance/live/cash/transactions?schedule=' + id + '&categoryId=' + id, 'cash'],
     ['/finance', 'home'], ['/finance/live', 'home'], ['/finance/live?entityId=uk', 'home'],
     [employee + '?tab=time&period=' + id, 'time'], ['/finance/live/payroll/time?department=' + id, 'time'],
     [employee + '?tab=details', 'ownDetails'],
@@ -29,6 +37,11 @@ test('Finance submission routes stay distinct from the cash book', () => {
 
 test('an ambiguous address never opens a different expense or a new submission', () => {
   for (const path of [
+    '/finance/live/cash/operations?key=bad', '/finance/live/cash/operations?key=' + id + '&key=' + id,
+    '/finance/live/cash/accounts/edit/archiveAccount', '/finance/live/cash/transactions/edit/account',
+    '/finance/live/cash/accounts/other/edit/entry', '/finance/live/cash/suppliers/edit/supplier/edit/supplier',
+    '/finance/live/cash/receipts?status=wrong', '/finance/live/cash/transactions?tagId=no',
+    '/finance/live/cash/accounts/other', '/finance/live/cash/suppliers?categoryId=' + id,
     '/finance?teamId=other', '/finance/live?entityId=a&entityId=b', '/finance/live?tab=drafts',
     review + '&tab=review', review + '&submission=', review + '&submission=..', review + '&page=0',
     employee + '?tab=time&department=' + id, '/finance/live/payroll/time?person=x',

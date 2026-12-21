@@ -100,10 +100,9 @@ extension FinanceSummarySource {
   }
 
   // At most 1,000 records of 18 integer digits and 3 fractional digits fit exactly in Decimal.
-  static var scales: [String: Int] { ["USD": 2, "EUR": 2, "GBP": 2, "CZK": 2, "JPY": 0, "KWD": 3] }
   func amount(_ money: ChatValue, _ currency: String) throws -> Decimal {
     let value = money["amount"].text
-    guard let scale = Self.scales[currency], money["currency"].text == currency,
+    guard let scale = financeScales[currency], money["currency"].text == currency,
       value.range(of: #"\A(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,3})?\z"#, options: .regularExpression) != nil,
       (value.split(separator: ".").dropFirst().first?.count ?? 0) <= scale,
       let result = Decimal(string: value, locale: Locale(identifier: "en_US_POSIX"))

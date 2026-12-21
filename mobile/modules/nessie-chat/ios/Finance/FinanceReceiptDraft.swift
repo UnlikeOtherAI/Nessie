@@ -43,7 +43,7 @@ struct ReceiptSource: Codable, Equatable {
 }
 
 struct FinanceReceiptDraft: Codable, Equatable {
-  static let currencies = ["GBP", "EUR", "USD", "CZK", "JPY", "KWD", "PLN", "HUF", "RON", "DKK", "SEK", "BGN"]
+  static let currencies = financeCurrencies
   var values = [String: String]()
   var source: ReceiptSource?
   var edited = Set<String>()

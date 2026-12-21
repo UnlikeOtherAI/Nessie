@@ -83,6 +83,9 @@ private struct FinanceAdmission: View {
           case .receipts, .expenseReview: FinanceReceipts(session: session)
           case .ownPayslips: FinancePayslips(session: session)
           case .ownDetails: FinancePayrollDetails(session: session)
+          case .cashLookup: CashLookup(session: session)
+          case .cashEdit: CashEditor(session: session)
+          case .cash: FinanceCashList(session: session)
           case .home: FinanceHome(session: session)
           case .time: FinanceTime(session: session)
           }

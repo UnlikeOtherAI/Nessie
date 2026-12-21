@@ -87,17 +87,7 @@ struct FinanceReceiptForm: View {
   private var fields: some View {
     Group {
       field("merchant")
-      NessieFormField(financeCopy("cash.date"), isRequired: true) {
-        let format = DateFormatter.financeDay
-        if draft["date"].isEmpty {
-          NessieButton(financeCopy("cash.choose"), fullWidth: true) { draft["date"] = format.string(from: Date()) }
-        } else {
-          NessieDateField(financeCopy("cash.date"), selection: Binding(
-            get: { format.date(from: draft["date"]) ?? Date() },
-            set: { draft["date"] = format.string(from: $0) }
-          ))
-        }
-      }
+      FinanceDayInput(label: financeCopy("cash.date"), value: value("date"), required: true)
       field("amount", required: true)
       field("vatAmount")
       field("description", required: true)

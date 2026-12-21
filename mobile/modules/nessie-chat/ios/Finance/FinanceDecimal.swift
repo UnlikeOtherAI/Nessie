@@ -1,5 +1,10 @@
 import Foundation
 
+let financeCurrencies = ["GBP", "EUR", "USD", "CZK", "JPY", "KWD", "PLN", "HUF", "RON", "DKK", "SEK", "BGN"]
+let financeScales = Dictionary(uniqueKeysWithValues: financeCurrencies.map {
+  ($0, $0 == "JPY" ? 0 : $0 == "KWD" ? 3 : 2)
+})
+
 func financeDecimal(_ raw: String, scale: Int, signed: Bool = false) -> String? {
   let value = raw.replacingOccurrences(of: ",", with: ".")
   let digits = value.hasPrefix("-") && signed ? String(value.dropFirst()) : value

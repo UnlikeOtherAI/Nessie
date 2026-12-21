@@ -8,9 +8,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import works.nessie.ui.*
 
 @Composable
@@ -148,21 +145,12 @@ internal fun FinanceReceiptForm(
 private fun ReceiptFields(
     session: PageSession, draft: ReceiptDraft, enabled: Boolean, change: (String, String) -> Unit,
 ) {
-    val format = remember { SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).apply { isLenient = false } }
     for (field in listOf("merchant", "date", "amount", "vatAmount", "description")) {
         val label = session.finance("cash.$field")
-        NessieFormField(label, isRequired = field in setOf("date", "amount", "description")) {
-            if (field == "date") {
-                val value = runCatching { format.parse(draft[field]) }.getOrNull() ?: Date()
-                if (draft[field].isEmpty()) {
-                    NessieButton(session.finance("cash.choose"), { change(field, format.format(value)) },
-                        fullWidth = true, enabled = enabled)
-                } else {
-                    LocalDateTimeRow(session.copy, label, value, { if (enabled) change(field, format.format(it)) })
-                }
-            } else {
-                NessieTextField(draft[field], { change(field, it) }, label, enabled = enabled)
-            }
+        if (field == "date") {
+            FinanceDayInput(session, label, draft[field], { change(field, it) }, enabled = enabled)
+        } else NessieFormField(label, isRequired = field in setOf("amount", "description")) {
+            NessieTextField(draft[field], { change(field, it) }, label, enabled = enabled)
         }
     }
     NessieFormField(session.finance("cash.currency"), isRequired = true) {

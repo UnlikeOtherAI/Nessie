@@ -3,7 +3,9 @@ import Foundation
 /// Keep in step with packages/screen-bar/src/finance.ts. Never interpret an unknown query
 /// as an unfiltered list or a malformed record address as a new submission.
 struct FinanceRoute: Equatable {
-  enum Section: String, CaseIterable { case receipts, expenseReview, ownPayslips, ownDetails, time, home }
+  enum Section: String, CaseIterable {
+    case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
+  }
 
   let section: Section
   let path: String
@@ -14,6 +16,9 @@ struct FinanceRoute: Equatable {
   var creating: Bool { path == "/finance/live/me/receipts/new" }
   var page: Int { Int(params["page"] ?? "") ?? 1 }
   var title: String {
+    if section == .cashLookup { return financeCopy("cash.operationLookup") }
+    if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
+    if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
     if section == .home { return financeCopy("title") }
     if section == .time { return financeCopy("payrollTime.title") }
     if section == .ownDetails { return financeCopy("financePayroll.details.title") }
@@ -41,6 +46,15 @@ struct FinanceRoute: Equatable {
     if ["/finance", "/finance/live"].contains(path), only("entityId") {
       section = .home
       recordID = nil
+    } else if path == "/finance/live/cash/operations", only("key", "entityId") {
+      section = .cashLookup
+      recordID = query["key"]?.lowercased()
+    } else if let edit = Self.editor(path, query: query) {
+      section = .cashEdit
+      recordID = edit.count == 2 ? edit.last : nil
+    } else if let cash = Self.cashList(path, query: query) {
+      section = .cash
+      recordID = cash.count == 2 ? cash.last : nil
     } else if Self.timeRoute(path, query: query) {
       section = .time
       recordID = nil
@@ -69,6 +83,47 @@ struct FinanceRoute: Equatable {
       recordID = String(path.dropFirst("/finance/live/me/receipts/".count))
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  var cashArea: String { String(path.split(separator: "/").dropFirst(3).first ?? "") }
+
+  var cashAction: String { String(path.split(separator: "/").last ?? "") }
+
+  private static func editor(_ path: String, query: [String: String]) -> [String]? {
+    let parts = path.components(separatedBy: "/edit/")
+    guard parts.count == 2, let cash = cashList(parts[0], query: query) else { return nil }
+    let actions: [String]
+    switch cash.first {
+    case "accounts" where cash.count == 2:
+      actions = ["entry", "transfer", "renameAccount", "archiveAccount", "reactivateAccount"]
+    case "accounts": actions = ["account"]
+    case "transactions": actions = ["entry", "transfer"]
+    case "suppliers": actions = ["supplier"]
+    default: return nil
+    }
+    return actions.contains(parts[1]) ? cash : nil
+  }
+
+  private static func cashList(_ path: String, query: [String: String]) -> [String]? {
+    let root = "/finance/live/cash/"
+    guard path.hasPrefix(root) else { return nil }
+    let parts = path.dropFirst(root.count).split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+    guard let area = parts.first, ["accounts", "transactions", "receipts", "suppliers"].contains(area),
+      parts.count == 1 || (parts.count == 2 && area == "accounts") else { return nil }
+    for (key, value) in query {
+      switch key {
+      case "page", "entityId": continue
+      case "search" where value.utf16.count <= 160: continue
+      case "since", "until":
+        guard value.range(of: #"\A[0-9]{4}-[0-9]{2}-[0-9]{2}\z"#, options: .regularExpression) != nil
+        else { return nil }
+      case "status" where area == "receipts" && ["unposted", "posted", "voided", "all"].contains(value): continue
+      case "categoryId", "tagId", "schedule":
+        guard area == "transactions", UUID(uuidString: value) != nil else { return nil }
+      default: return nil
+      }
+    }
+    return parts
   }
 
   private static func timeRoute(_ path: String, query: [String: String]) -> Bool {

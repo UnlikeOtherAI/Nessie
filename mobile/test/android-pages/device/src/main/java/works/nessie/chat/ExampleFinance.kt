@@ -7,6 +7,7 @@ import java.util.Date
 /** Offline receipts for phone and tablet checks. Every decision must use the displayed revision. */
 internal class ExampleFinance {
     private val identifier = "47a557e7-e55f-40e8-9744-851f96676f1d"
+    private val cash = ExampleCash()
     private var state = "sent"
     private var reason: String? = null
     private var revision = 1
@@ -39,7 +40,17 @@ internal class ExampleFinance {
                     .put(entity("33aeee0b-08e2-4058-b2e4-80f402f5ab7d", "Cedar Studio", "cedar"))
                 data.put("entities", rows).put("defaultEntityId", identifier)
             }
-            "cash" -> data.put("area", "preferences").put("page", 1).put("write", true).put("reconcile", true)
+            "cash/operations/capability" -> data.put("available", true)
+            "cash/operations/de4f0882-19c1-4738-b67b-85f41d8df721" -> {
+                val target = JSONObject().put("kind", "account").put("id", "fe4f0882-19c1-4738-b67b-85f41d8df721")
+                data.put("key", path.substringAfterLast('/')).put("committedAt", wireTime(Date()))
+                    .put("effect", JSONObject().put("action", "account").put("target", target))
+            }
+            "cash" -> cash.answer(path, body, data)
+            "cash/effect-proposals" -> return JSONObject().put("data", JSONArray()).toString()
+            "cash/labels" -> data.put("labels", JSONArray().put(JSONObject().put("id", identifier)
+                .put("group", "category").put("name", "Fares").put("kind", "expense")))
+            "expense-review/count" -> data.put("pending", 1)
             "cash/reports/home" -> data.put("started", true).put("awaitingEntry", 2).put("unmatchedLines", 1)
             "cash/reports/overview" -> data.put("through", "2026-12-20").put("balances", JSONArray()
                 .put(JSONObject().put("currency", "GBP").put("amount", "1542.09"))

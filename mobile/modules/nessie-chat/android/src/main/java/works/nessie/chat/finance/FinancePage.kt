@@ -58,6 +58,11 @@ private fun AdmittedFinancePage(session: PageSession) {
             }
             admitted == null || read.loading -> NessieSpinner(label = session.finance("cash.loading"))
             !admitted.terms.getBoolean("accepted") -> FinanceTerms(session, admitted.terms.obj("document"), actions)
+            session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
+            session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
+                CashEditor(session)
+            session.uri.path?.startsWith(CASH_ROOT) == true &&
+                session.uri.getQueryParameter("tab") != "review" -> FinanceCashList(session)
             session.uri.path in listOf("/finance", "/finance/live") -> FinanceHome(session)
             session.uri.path == "/finance/live/payroll/time" ||
                 (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "time") ->

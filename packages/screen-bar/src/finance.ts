@@ -1,6 +1,8 @@
 /** Both the installed app and the hosted shell must recognise a Finance address.
  * A new screen gets a new capability so old builds keep their working presenter. */
-export const NATIVE_FINANCE_SECTIONS = ['receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home'] as const
+export const NATIVE_FINANCE_SECTIONS = [
+  'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
+] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
 
 export function nativeFinanceSection(address: string): NativeFinanceSection | null {
@@ -21,6 +23,16 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   }
   const page = params.get('page') ?? '1'
   const validPage = /^[1-9]\d{0,6}$/.test(page) && Number(page) <= 1_000_000
+  if (path === '/finance/live/cash/operations' && only('key', 'entityId')
+    && (!params.has('key') || financeId(params.get('key')))) return 'cashLookup'
+  const [owner, edit, ...trailing] = path?.split('/edit/') ?? []
+  if (owner && edit && !trailing.length && validPage && cashList(owner, params, only)) {
+    const allowed = owner.endsWith('/accounts') ? ['account'] : owner.endsWith('/suppliers') ? ['supplier']
+      : owner.endsWith('/transactions') ? ['entry', 'transfer']
+      : owner.includes('/accounts/') ? ['entry', 'transfer', 'renameAccount', 'archiveAccount', 'reactivateAccount'] : []
+    if (allowed.includes(edit)) return 'cashEdit'
+  }
+  if (path && validPage && cashList(path, params, only)) return 'cash'
   if (path === '/finance/live/me' && params.get('tab') === 'details' && only('tab', 'entityId')) return 'ownDetails'
   if (path === '/finance/live/me' && params.get('tab') === 'payslips' && only('tab', 'entityId')) return 'ownPayslips'
   if (path?.startsWith('/finance/live/me/payslips/') && only()
@@ -36,6 +48,18 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     if (financeId(id) && only()) return 'receipts'
   }
   return null
+}
+
+function cashList(path: string, params: URLSearchParams, only: (...names: string[]) => boolean) {
+  const match = /^\/finance\/live\/cash\/(accounts|transactions|receipts|suppliers)(?:\/([^/]+))?$/.exec(path)
+  if (!match || (match[2] && (match[1] !== 'accounts' || !financeId(match[2])))) return false
+  const allowed = ['page', 'search', 'since', 'until', 'entityId']
+  if (match[1] === 'transactions') allowed.push('categoryId', 'tagId', 'schedule')
+  if (match[1] === 'receipts') allowed.push('status')
+  return only(...allowed) && (params.get('search') ?? '').length <= 160
+    && (!params.has('status') || ['posted', 'unposted', 'voided', 'all'].includes(params.get('status') ?? ''))
+    && ['categoryId', 'tagId', 'schedule'].every(k => !params.has(k) || financeId(params.get(k)))
+    && ['since', 'until'].every(k => !params.has(k) || /^\d{4}-\d{2}-\d{2}$/.test(params.get(k) ?? ''))
 }
 
 const financeId = (value: string | null) =>

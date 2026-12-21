@@ -4,7 +4,7 @@ import android.os.SystemClock
 import org.json.JSONObject
 import java.math.BigDecimal
 
-internal val recordFinanceScales = mapOf("USD" to 2, "EUR" to 2, "GBP" to 2, "CZK" to 2, "JPY" to 0, "KWD" to 3)
+internal val recordFinanceScales = receiptCurrencies.associateWith { when (it) { "JPY" -> 0; "KWD" -> 3; else -> 2 } }
 private const val FINANCE_NATIVE = "/api/v1/finance/native"
 
 internal data class RecordFinanceAmounts(

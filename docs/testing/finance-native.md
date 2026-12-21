@@ -31,6 +31,22 @@ capture real pay, email codes or tax data in a screenshot.
   Compare the invoice totals and due dates with the web view. Deny one source
   and verify that the other sources remain available.
 
+## Cash book
+
+- Open accounts, transactions, suppliers and receipts. Search for a name with
+  a space and an ampersand. Page through results, try date ranges, categories,
+  tags, receipt states and a scheduled entry filter. Clear each filter.
+- Open one account. Verify its opening and closing balances, then rename,
+  archive and restore it. Try a stale rename, a read-only account and a new
+  account with a signed opening balance. Check which actions are available.
+- Enter an expense with a supplier and receipt. Start a transfer to another
+  currency. The same account cannot be both ends of a transfer. A second
+  currency requires a received amount in that currency. Check precision,
+  negative amounts and the optional fee.
+- Disconnect after a write. Use the operation key to check the recorded
+  result without sending the command again. Switch teams before a response
+  and check that no previous team's record, amount or operation key appears.
+
 ## My pay and expenses
 
 - From `/finance/live/me`, add a receipt using the camera and repeat with
@@ -78,6 +94,7 @@ The Android pages test application includes offline data at
 `nessie-pages-probe://finance` and `nessie-pages-probe://finance/review`.
 Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
-`/time` (staff) under the Finance host. This checks Compose interaction
+`/time` (staff) under the Finance host. For the cash book use `/accounts`,
+`/movements` and `/suppliers`. This checks Compose interaction
 without production credentials. Check the
 host, authenticated API, system camera and document providers separately.
