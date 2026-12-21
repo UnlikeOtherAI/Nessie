@@ -4,7 +4,7 @@ const jobId = { type: 'string', format: 'uuid', description: 'The outcome job id
 
 export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
-    id: 'outcome_job_open', category: 'agents', label: 'Open Outcome Job',
+    id: 'outcome_job_open', requiresLiveRequester: true, category: 'agents', label: 'Open Outcome Job',
     summary: 'Resume a job from an earlier turn in this conversation.',
     description: 'On a later request about a job, find the requester’s still-readable jobs in this '
       + 'conversation. Omit jobId to list or select one. An exact jobId must still belong to this '
@@ -16,7 +16,7 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     } } },
   },
   {
-    id: 'outcome_job_start', category: 'agents', label: 'Start Outcome Job',
+    id: 'outcome_job_start', requiresLiveRequester: true, category: 'agents', label: 'Start Outcome Job',
     summary: 'Track an outcome in this conversation with one accountable lead.',
     description: 'Create an outcome job for the person’s request in this conversation. Choose a concise title and '
       + 'state the requested result, not an inferred task category. Select the current agent when it can own the '
@@ -163,7 +163,7 @@ export const OUTCOME_JOB_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     } } },
   },
   {
-    id: 'outcome_job_stop', category: 'agents', label: 'Stop Outcome Job',
+    id: 'outcome_job_stop', requiresLiveRequester: true, category: 'agents', label: 'Stop Outcome Job',
     summary: 'Stop an unfinished job and its pending branches on the requester’s instruction.',
     description: 'Use when the requester explicitly stops or declines the proposed job in its original '
       + 'conversation. The server checks live ownership and source access, cancels pending work, and '

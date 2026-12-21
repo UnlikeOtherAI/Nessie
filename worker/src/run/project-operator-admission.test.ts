@@ -278,8 +278,13 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
     [...live, ...sharedOnly, ...retained, 'agent_design_discover', 'project_setup_read', 'app_connect_request',
-      'nessie_help', 'nessie_open_page', 'nessie_report_offer'].sort(),
+      'nessie_help', 'nessie_open_page', 'nessie_report_offer',
+      'create_goal', 'outcome_job_open', 'outcome_job_start', 'outcome_job_stop'].sort(),
   )
+  for (const verb of ['create_goal', 'outcome_job_open', 'outcome_job_start', 'outcome_job_stop']) {
+    assert.equal(allowed(verb, { liveRequester: false }, { [verb]: true }), false, verb)
+    assert.equal(allowed(verb, { liveRequester: true }, { [verb]: true }), true, verb)
+  }
   assert.equal(allowed('project_setup_read', { liveRequester: true }, null, 'personal_assistant'), false)
   const manager = { identityToolIds: new Set(['project_setup_read']) }
   assert.equal(allowed('project_setup_read', { ...manager, liveRequester: true }), true)

@@ -38,10 +38,27 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         hash: hashJsonValue('Preserve this assignment.') })
       const controller = await createRunContextController(pipeline.deps, seeded.payload, context)
       await controller.prepare([cover({ role: 'user', content: 'Preserve this assignment.' }, 'direct_prompt')])
-      const evidence = { output: 'available text '.repeat(5000) + 'TAIL Ω-009' }
+      const evidence = { output: 'available text 🍎 '.repeat(5000) + 'TAIL Ω-009' }
       const evidenceId = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
         payload: evidence, sourceReceipts: [currentContextSourceReceipt(context)] })
       const content = JSON.stringify(evidence)
+      const pastEnd = { action: 'evidence', evidenceId, offset: content.length + 1 }
+      const before = await readContextView(pipeline.prisma, seeded.runId)
+      const miss = await controller.execute(pastEnd, 'bad-page')
+      assert.equal(miss.success, false)
+      const failure = JSON.parse(miss.output)
+      assert.equal(failure.code, 'evidence_range_past_end')
+      assert.equal(failure.totalLength, content.length)
+      assert.equal('nextOffset' in failure || 'text' in failure, false)
+      assert.deepEqual(await readContextView(pipeline.prisma, seeded.runId), before)
+      const [bad, eof] = await Promise.all([
+        controller.execute(pastEnd, 'stale-cursor'),
+        controller.execute({ ...pastEnd, offset: content.length }, 'exact-end'),
+      ])
+      assert.equal(bad.success, false)
+      assert.equal(eof.success, true)
+      assert.equal(JSON.parse(eof.output).nextOffset, null)
+      assert.equal(JSON.parse(eof.output).text, '')
       const head = JSON.parse((await controller.execute({ action: 'evidence', evidenceId }, 'head')).output)
       assert.equal(head.text, content.slice(0, 4000))
       assert.equal(head.nextOffset, 4000)
@@ -85,6 +102,18 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
       assert([...directory.refs, ...nextPage.refs].includes(child.evidenceRef))
 
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef }, 'wrong-scope'), /absent/)
+      const routed = { ...pastEnd, evidenceId: child.evidenceRef, offset: 1_000_000 }
+      await assert.rejects(controller.execute(routed, 'wrong-scope-range'), /absent/)
+      for (const action of ['evidence', 'evidence_directory']) {
+        const ambiguous = await controller.execute({ ...routed, action, assignmentId: seeded.runId,
+          parentEvidenceId: parent.evidenceRef }, 'ambiguous-' + action)
+        assert.equal(ambiguous.success, false)
+      }
+      const innerMiss = await inline.controller.execute(routed, 'inner-past-end')
+      assert.equal(innerMiss.success, false)
+      assert.equal(JSON.parse(innerMiss.output).code, 'evidence_range_past_end')
+      const outerMiss = await controller.execute({ ...routed, parentEvidenceId: parent.evidenceRef }, 'past-end')
+      assert.equal(outerMiss.success, false)
       const returned = JSON.parse((await controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
         parentEvidenceId: parent.evidenceRef, offset: start }, 'returned-tail')).output)
       assert(returned.text.includes('TAIL Ω-009'))
@@ -164,6 +193,7 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
           parentEvidenceId: parent.evidenceRef }, 'peer-inline'), /absent/)
       })
       await pipeline.prisma.message.update({ where: { id: seeded.messageId }, data: { deletedAt: new Date() } })
+      await assert.rejects(controller.execute(pastEnd, 'revoked-range'), /revoked/)
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId, offset: start }, 'revoked'), /revoked/)
     })
   } finally {

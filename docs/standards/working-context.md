@@ -335,6 +335,14 @@ must name the same physical run and the storage key derived from the outer call
 ID. A caller cannot supply an arbitrary run or context key. Expanded JSON sources
 can supply exact spans through the same managed-edit validator.
 
+For evidence pages, start at zero and follow the returned `nextOffset` for that
+specific original. An exact-end offset is a successful empty page. Past the end,
+an authorized read returns `success: false` with `evidence_range_past_end` and
+the serialized length. This result supplies no text or end marker and changes
+no working view. Choose a single route for a page or a directory. An invalid
+request can be corrected in the same run. Source, integrity and lease checks
+still apply before any bytes or length are released.
+
 Context inspection also paginates: `offset` selects complete group metadata and
 `sourceOffset` selects exact span-source metadata, with at most sixteen of each
 per response. `nextOffset` and `nextSourceOffset` expose the remaining inventory.
