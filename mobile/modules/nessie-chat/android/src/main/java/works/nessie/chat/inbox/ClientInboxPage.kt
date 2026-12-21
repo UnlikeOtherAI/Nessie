@@ -1,6 +1,8 @@
 package works.nessie.chat
 
+import android.content.Context
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -33,6 +35,9 @@ private val states = listOf("open", "all", "needs_reply", "waiting_on_customer",
 private val views = listOf("all", "mine", "assigned", "unassigned")
 private val orders = listOf("waiting", "newest", "oldest")
 
+internal fun inboxOrder(requested: String?, saved: String?): String =
+    requested?.takeIf { it in orders } ?: saved?.takeIf { it in orders } ?: "waiting"
+
 @Composable
 internal fun InboxChoice(label: String, entries: List<Pair<String, () -> Unit>>) {
     NessieMenu(listOf(entries.map { (name, action) -> NessieMenuItem(title = name, onClick = action) }), label) {
@@ -45,10 +50,15 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
     val query = session.clientsQueryValues()
     val state = query["state"].takeIf { it in states } ?: "open"
     val view = query["view"].takeIf { it in views } ?: "all"
-    val sort = query["sort"].takeIf { it in orders } ?: "waiting"
+    val context = LocalContext.current
+    val preferences = remember(context) { context.getSharedPreferences("clients-inbox", Context.MODE_PRIVATE) }
+    val orderKey = session.route.preferenceKey("sort")
+    var sort by remember(orderKey, query["sort"]) {
+        mutableStateOf(inboxOrder(query["sort"], preferences.getString(orderKey, null)))
+    }
     var search by remember(query["search"]) { mutableStateOf(query["search"].orEmpty()) }
     val grant = LocalGrantRevision.current
-    var depth by remember(query, grant, actions.version) { mutableIntStateOf(1) }
+    var depth by remember(query, sort, grant, actions.version) { mutableIntStateOf(1) }
     var activity by remember(query) { mutableIntStateOf(0) }
     val args = mutableMapOf<String, String?>("state" to state.takeUnless { it == "all" }, "view" to view,
         "sort" to sort, "groupBy" to "sender".takeIf { query["lifecycle"] == null },
@@ -75,7 +85,8 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
     val endpoints = readPage(CLIENT_ENDPOINTS, actions.version) { session.get(CLIENT_ENDPOINTS) }
     var composing by remember(query) { mutableStateOf(false) }
 
-    fun filter(key: String, value: String?) = session.open(clientsQuery("/comms/inbox", query + (key to value)))
+    val filters = if ("sort" in query) query + ("sort" to sort) else query
+    fun filter(key: String, value: String?) = session.open(clientsQuery("/comms/inbox", filters + (key to value)))
     fun label(value: String) = session.inbox(when (value) {
         "all" -> "filters.allStates"
         "open" -> "filters.open"
@@ -104,7 +115,12 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
         NessieDisclosure(session.copy("inbox.filters"), expanded, { expanded = it }, detail = summary.joinToString(" · ")) {
             InboxChoice(session.inbox("views.$view"), views.map { item -> session.inbox("views.$item") to { filter("view", item) } })
             InboxChoice(label(state), states.map { item -> label(item) to { filter("state", item.takeUnless { it == "open" }) } })
-            InboxChoice(session.inbox("sort.$sort"), orders.map { item -> session.inbox("sort.$item") to { filter("sort", item.takeUnless { it == "waiting" }) } })
+            InboxChoice(session.inbox("sort.$sort"), orders.map { item ->
+                session.inbox("sort.$item") to {
+                    sort = item
+                    preferences.edit().putString(orderKey, item).apply()
+                }
+            })
             NessieSwitchRow(session.inbox("filters.unreplied"), query["unreplied"] == "true", onChange = { on ->
                 filter("unreplied", "true".takeIf { on })
             })
@@ -144,7 +160,7 @@ private fun InboxQueue(session: PageSession, actions: PageActions) {
                 accessibilityLabel = spoken.filter(String::isNotBlank).joinToString(", "),
                 onClick = {
                     session.open(clientsQuery("/comms/conversations/" + segment(row.id),
-                        query + ("sender" to row.text("senderIdentityId"))))
+                        filters + ("sender" to row.text("senderIdentityId"))))
                 })
         }
         if (read.loading) NessieSpinner(label = session.copy("Loading…"))

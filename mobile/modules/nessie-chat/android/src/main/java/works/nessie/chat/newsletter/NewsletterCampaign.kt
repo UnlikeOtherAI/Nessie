@@ -58,6 +58,7 @@ internal fun NewsletterCampaign(
                 listOf("" to label("setup.chooseSender")) + options.rows("senders").map {
                     it.text("connectionId") to it.text("address")
                 }) { patch("senderConnectionId", it.ifEmpty { null }) }
+            if (options.rows("senders").isEmpty()) NewsletterSenderLink(session)
             ClientMarketingChoice(label("setup.followUp.title"), data.text("agentId"),
                 listOf("" to label("setup.followUp.nobody")) + options.rows("agents").clientMarketingOptions()) {
                 patch("agentId", it.ifEmpty { null })
@@ -81,13 +82,37 @@ internal fun NewsletterCampaign(
         PageButton(label("setup.schedule"), ready && actions.busy == null) { confirm = "schedule" }
     } else {
         PageButton(label("actions.viewEmail")) { session.open("$route/content?preview=1") }
-        NewsletterCampaignMetrics(session, path, data, detail.value, actions)
+        if (data.text("subject").isNotBlank()) PageNote(data.text("subject"))
         if (status == "scheduled") {
+            val senders = readPage("scheduled-senders" to path, actions.version) {
+                session.get("$newsletterApi/senders").rows("senders")
+            }
+            if (senders.value?.isEmpty() == true) NewsletterSenderLink(session)
+            if (senders.failed) NessieErrorState(label("campaign.notFound"), onRetry = actions::refresh)
             PageNote(session.copy.date(data.text("scheduledFor")))
             PageButton(label("setup.unschedule"), actions.busy == null) { confirm = "unschedule" }
+        } else {
+            var recipients by remember(path) { mutableStateOf(session.clientsParam("tab") == "recipients") }
+            PageButton(label(if (recipients) "report.tabs.overview" else "report.tabs.recipients")) {
+                recipients = !recipients
+            }
+            if (recipients) NewsletterPeople(session, path, false, actions)
+            else NewsletterCampaignMetrics(session, data, detail.value, actions)
         }
-        if (detail.value?.text("status") == "required" && status in listOf("paused", "sending")) {
-            PageButton(label("resume.action"), actions.busy == null) { confirm = "resume" }
+        if (status in listOf("paused", "sending")) detail.value?.let { authorization ->
+            val paused = data.obj("paused")
+            val reason = paused.text("reason")
+            if (authorization.text("status") == "required") {
+                PageNote(label("resume.required"))
+                PageButton(label("resume.action"), actions.busy == null && authorization.optInt("pendingRecipients") > 0 &&
+                    !authorization.optBoolean("deliveryInProgress") && sender.text("connectionId").isNotBlank()) {
+                    confirm = "resume"
+                }
+            } else if (authorization.text("status") != "active") PageNote(label("resume.unavailable"))
+            else if (reason.isNotEmpty()) {
+                PageNote(newsletterCopy(session, "report.paused.$reason", "when" to session.copy.date(paused.text("until"))))
+                if (reason == "senderUnavailable") NewsletterSenderLink(session)
+            }
         }
         val resend = detail.value?.obj("resendAudience")
         if (status == "sent" && resend != null && resend.optInt("newPeople") + resend.optInt("unopened") > 0) {
@@ -104,7 +129,6 @@ internal fun NewsletterCampaign(
 @Composable
 private fun NewsletterCampaignMetrics(
     session: PageSession,
-    path: String,
     data: JSONObject,
     report: JSONObject?,
     actions: PageActions,
@@ -188,35 +212,6 @@ private fun NewsletterCampaignMetrics(
                     tone = if (field == "opens") NessieTone.Info else NessieTone.Success)
             }
         }
-    }
-    var showing by remember(path) { mutableStateOf(false) }
-    PageButton(newsletterCopy(session, "report.tabs.recipients")) { showing = !showing }
-    if (!showing) return
-    var filter by remember { mutableStateOf("all") }
-    var search by remember { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
-    var cursor by remember(filter, query, actions.version) { mutableStateOf("") }
-    var earlier by remember(filter, query, actions.version) { mutableStateOf(emptyList<JSONObject>()) }
-    val read = readPage(listOf(path, filter, query, cursor), actions.version) {
-        session.get(clientMarketingQuery("$path/recipients", "filter" to filter, "q" to query, "cursor" to cursor))
-    }
-    ClientMarketingChoice(newsletterCopy(session, "recipients.filterLabel"), filter,
-        listOf("all", "opened", "unopened", "clicked", "bounced", "unsubscribed").map {
-            it to newsletterCopy(session, "recipients.filters.$it")
-        }) { filter = it }
-    ClientMarketingField(newsletterCopy(session, "recipients.search"), search, { search = it.take(200) })
-    PageButton(newsletterCopy(session, "recipients.search")) { query = search.trim() }
-    if (read.failed) NessieErrorState(newsletterCopy(session, "campaign.notFound"), onRetry = actions::refresh)
-    if (read.loading) NessieSpinner(label = session.copy("Loading…"))
-    val rows = (earlier + read.value?.rows("rows").orEmpty()).distinctBy { it.id }
-    if (read.value != null && rows.isEmpty()) NessieEmptyState(newsletterCopy(session, "recipients.empty"))
-    rows.forEach {
-        NessieValueRow(it.clientMarketingLabel(), newsletterCopy(session, "outcomes." + it.text("outcome")))
-    }
-    val next = read.value?.obj("meta")?.text("nextCursor").orEmpty()
-    if (next.isNotEmpty() && next != cursor) PageButton(newsletterCopy(session, "recipients.more")) {
-        earlier = rows
-        cursor = next
     }
 }
 
