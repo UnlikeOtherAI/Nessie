@@ -10,7 +10,7 @@ const uses = {
     'employer', 'payslipWorkerName', 'payNumber', 'jobTitle', 'period', 'payOn', 'gross', 'net',
     'earning', 'deduction', 'employerLiability', 'calculated', 'payslipFromProvider', 'entered',
   ],
-  payrollTime: ['title'],
+  payrollTime: ['*'],
   payrollPolicy: ['fields'],
 }
 const strings = {}
@@ -29,6 +29,7 @@ for (const locale of locales) {
     const url = new URL('../admin/src/i18n/locales/' + locale + '/' + ns + '.json', import.meta.url)
     const data = JSON.parse(readFileSync(url, 'utf8'))
     for (const key of keys) {
+      if (key === '*') { add(data, ns, locale); continue }
       add(key.split('.').reduce((obj, field) => obj?.[field], data), ns === 'finance' ? key : ns + '.' + key, locale)
     }
   }

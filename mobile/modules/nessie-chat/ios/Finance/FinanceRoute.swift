@@ -3,7 +3,7 @@ import Foundation
 /// Keep in step with packages/screen-bar/src/finance.ts. Never interpret an unknown query
 /// as an unfiltered list or a malformed record address as a new submission.
 struct FinanceRoute: Equatable {
-  enum Section: String, CaseIterable { case receipts, expenseReview, ownPayslips, ownDetails }
+  enum Section: String, CaseIterable { case receipts, expenseReview, ownPayslips, ownDetails, time }
 
   let section: Section
   let path: String
@@ -14,6 +14,7 @@ struct FinanceRoute: Equatable {
   var creating: Bool { path == "/finance/live/me/receipts/new" }
   var page: Int { Int(params["page"] ?? "") ?? 1 }
   var title: String {
+    if section == .time { return financeCopy("payrollTime.title") }
     if section == .ownDetails { return financeCopy("financePayroll.details.title") }
     if section == .ownPayslips { return financeCopy(recordID == nil ? "employee.payslips" : "financePayroll.payslip") }
     if creating { return financeCopy("cash.action.receipt") }
@@ -36,7 +37,10 @@ struct FinanceRoute: Equatable {
     }
     self.path = path
     params = query
-    if path == "/finance/live/me", query["tab"] == "details", only("tab", "entityId") {
+    if Self.timeRoute(path, query: query) {
+      section = .time
+      recordID = nil
+    } else if path == "/finance/live/me", query["tab"] == "details", only("tab", "entityId") {
       section = .ownDetails
       recordID = nil
     } else if path == "/finance/live/me", query["tab"] == "payslips", only("tab", "entityId") {
@@ -61,5 +65,14 @@ struct FinanceRoute: Equatable {
       recordID = String(path.dropFirst("/finance/live/me/receipts/".count))
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  private static func timeRoute(_ path: String, query: [String: String]) -> Bool {
+    let own = path == "/finance/live/me" && query["tab"] == "time"
+    guard own || path == "/finance/live/payroll/time" else { return false }
+    let ids = own ? ["period", "person"] : ["period", "person", "department"]
+    return query.allSatisfy { key, value in
+      key == "entityId" || (own && key == "tab") || (ids.contains(key) && UUID(uuidString: value) != nil)
+    }
   }
 }

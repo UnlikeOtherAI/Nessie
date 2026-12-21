@@ -71,6 +71,7 @@ struct FinanceReceiptForm: View {
     if let file = draft.source {
       NessieAttachmentPill(name: file.filename)
       if file.mime != "application/xml" {
+        FinanceOriginalPreview(file: file).id(file.bytes)
         Text(financeCopy(scanKey.isEmpty ? "cash.scanConsent" : scanKey)).nessieText(.body, .inkMuted)
         if scanKey != "cash.scanState.review" {
           NessieButton(financeCopy("cash.scanDetails"), action: scan)

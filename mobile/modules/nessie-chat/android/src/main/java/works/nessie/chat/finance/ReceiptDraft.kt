@@ -33,17 +33,10 @@ internal data class ReceiptDraft(
         return copy(values = values + fields.filter { (key, value) -> key !in edited && value.isNotEmpty() })
     }
 
-    private fun amount(value: String, scale: Int, signed: Boolean): String? {
-        val raw = value.replace(',', '.')
-        if (!decimal.matches(raw) || raw.substringAfter('.', "").length > scale ||
-            (raw.startsWith('-') && (!signed || raw.none { it in '1'..'9' }))) return null
-        return raw
-    }
-
     fun facts(): JSONObject? {
         val currency = get("currency")
         val scale = when (currency) { "JPY" -> 0; "KWD" -> 3; else -> 2 }
-        val total = amount(get("amount"), scale, true) ?: return null
+        val total = financeDecimal(get("amount"), scale, true) ?: return null
         val description = get("description").trim()
         val merchant = get("merchant").trim()
         val vat = get("vatAmount")
@@ -52,14 +45,13 @@ internal data class ReceiptDraft(
         return JSONObject().put("label", description).put("date", get("date")).put("paidBy", get("paidBy"))
             .put("merchant", merchant.takeIf { it.isNotEmpty() } ?: JSONObject.NULL)
             .put("money", JSONObject().put("amount", total).put("currency", currency))
-            .put("vatAmount", if (vat.isEmpty()) JSONObject.NULL else amount(vat, 3, false) ?: return null)
+            .put("vatAmount", if (vat.isEmpty()) JSONObject.NULL else financeDecimal(vat, 3, false) ?: return null)
     }
 
     fun serialize(): ByteArray = JSONObject().put("values", JSONObject(values)).put("edited", JSONArray(edited.toList()))
         .put("source", source?.wire()).put("key", key).put("uncertain", uncertain).toString().toByteArray()
 
     companion object {
-        private val decimal = Regex("""-?(0|[1-9][0-9]{0,17})(\.[0-9]{1,3})?""")
 
         fun initial(id: String?, row: JSONObject?): ReceiptDraft {
             val facts = row?.obj("facts")

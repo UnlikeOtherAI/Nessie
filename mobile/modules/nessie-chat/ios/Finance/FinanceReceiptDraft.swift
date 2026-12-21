@@ -80,18 +80,6 @@ struct FinanceReceiptDraft: Codable, Equatable {
     }
   }
 
-  private func amount(_ raw: String, scale: Int, signed: Bool) -> String? {
-    let value = raw.replacingOccurrences(of: ",", with: ".")
-    let digits = value.hasPrefix("-") && signed ? String(value.dropFirst()) : value
-    let parts = digits.split(separator: ".", omittingEmptySubsequences: false)
-    guard parts.count <= 2, let whole = parts.first, (1...18).contains(whole.count),
-      whole.count == 1 || !whole.hasPrefix("0"), parts.count == 1 || (!parts[1].isEmpty && parts[1].count <= scale),
-      parts.allSatisfy({ $0.allSatisfy { "0123456789".contains($0) } }),
-      !value.hasPrefix("-") || digits.contains(where: { "123456789".contains($0) })
-    else { return nil }
-    return value
-  }
-
   var facts: [String: Any]? {
     let currency = self["currency"]
     let scale = currency == "JPY" ? 0 : currency == "KWD" ? 3 : 2
@@ -99,14 +87,14 @@ struct FinanceReceiptDraft: Codable, Equatable {
     let merchant = self["merchant"].trimmingCharacters(in: .whitespacesAndNewlines)
     guard !label.isEmpty, label.utf16.count <= 240, merchant.utf16.count <= 240, !self["date"].isEmpty,
       Self.currencies.contains(currency), ["company", "employee"].contains(self["paidBy"]),
-      let total = amount(self["amount"], scale: scale, signed: true) else { return nil }
+      let total = financeDecimal(self["amount"], scale: scale, signed: true) else { return nil }
     var data: [String: Any] = [
       "label": label, "date": self["date"], "paidBy": self["paidBy"],
       "money": ["currency": currency, "amount": total], "merchant": NSNull(), "vatAmount": NSNull()
     ]
     if !merchant.isEmpty { data["merchant"] = merchant }
     if !self["vatAmount"].isEmpty {
-      guard let vat = amount(self["vatAmount"], scale: 3, signed: false) else { return nil }
+      guard let vat = financeDecimal(self["vatAmount"], scale: 3, signed: false) else { return nil }
       data["vatAmount"] = vat
     }
     return data

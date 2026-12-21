@@ -106,7 +106,9 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
     fun capture() {
         if (!session.active()) return
         try {
-            val file = File.createTempFile("expense-", ".jpg", context.cacheDir)
+            val folder = File(context.cacheDir, "finance-camera")
+            check(folder.isDirectory || folder.mkdirs())
+            val file = File.createTempFile("expense-", ".jpg", folder)
             photo = file
             camera.launch(FileProvider.getUriForFile(context, context.packageName + ".FileSystemFileProvider", file))
         } catch (_: Exception) {

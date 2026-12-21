@@ -40,6 +40,20 @@ capture real pay, email codes or tax data in a screenshot.
   for a second request until the first is withdrawn or reviewed. Check a
   declined request and its reason.
 
+## Time and absences
+
+- Open Time and absences from My pay and expenses. Select an open period,
+  change a day's normal and extra hours and confirm the period. Check the
+  24-hour limit across all hour types and a date outside the current terms.
+- From Finance → Time and absences, select a department and a pay number.
+  Compare totals with that person's days. As a manager, set missing rates,
+  record paid and unpaid leave, approve hours and check the import link.
+  Open the same period as a read-only viewer, then as a manager after locking
+  the period. Both should have no edit or approve controls.
+- Change the pay period elsewhere and submit the old version. Refresh before
+  making any more edits. Disconnect after sending an edit and check the
+  resulting day before retrying.
+
 ## Focused checks
 
 Run the screen-bar tests, the mobile shell tests and the Admin native route
@@ -50,5 +64,7 @@ SDK with a small host stub. Also build the real apps before release.
 
 The Android pages test application includes offline data at
 `nessie-pages-probe://finance` and `nessie-pages-probe://finance/review`.
-This checks Compose interaction without production credentials. Check the
+The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
+`/time` (staff) under the Finance host. This checks Compose interaction
+without production credentials. Check the
 host, authenticated API, system camera and document providers separately.

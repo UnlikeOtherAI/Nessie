@@ -1,6 +1,6 @@
 /** Both the installed app and the hosted shell must recognise a Finance address.
  * A new screen gets a new capability so old builds keep their working presenter. */
-export const NATIVE_FINANCE_SECTIONS = ['receipts', 'expenseReview', 'ownPayslips', 'ownDetails'] as const
+export const NATIVE_FINANCE_SECTIONS = ['receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time'] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
 
 export function nativeFinanceSection(address: string): NativeFinanceSection | null {
@@ -10,6 +10,13 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   const only = (...keys: string[]) => {
     for (const name of params.keys()) if (!keys.includes(name) || params.getAll(name).length !== 1) return false
     return true
+  }
+  const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
+  if (ownTime || path === '/finance/live/payroll/time') {
+    if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
+      return null
+    }
+    return ['period', 'person', 'department'].every(key => !params.has(key) || financeId(params.get(key))) ? 'time' : null
   }
   const page = params.get('page') ?? '1'
   const validPage = /^[1-9]\d{0,6}$/.test(page) && Number(page) <= 1_000_000

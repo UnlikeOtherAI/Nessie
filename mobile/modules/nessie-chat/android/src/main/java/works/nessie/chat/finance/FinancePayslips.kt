@@ -41,7 +41,7 @@ internal fun FinancePayslips(session: PageSession) {
                 NessieEmptyState(session.payroll("notFound"))
             } else FinanceVerified(session, actions, data.text("verifiedUntil"), current) { valid ->
                 if (id != null) FinancePayslipDocument(session, data.obj("view"), "me/payslips/$id", valid)
-                else NessieSection(session.finance("employee.payslips")) {
+                else NessieSection(title = session.finance("employee.payslips")) {
                     for (row in data.rows("rows")) {
                         val subtitle = if (row.optBoolean("adjustment")) session.payroll("correction") else null
                         NessieListRow(session.period(row), subtitle = subtitle, accessory = NessieRowAccessory.Chevron,
@@ -59,7 +59,7 @@ internal fun FinancePayslipDocument(
 ) {
     val locale = session.copy.locale
     val adjustment = slip.optBoolean("adjustment")
-    NessieSection(session.payroll(if (adjustment) "correction" else "payslip")) {
+    NessieSection(title = session.payroll(if (adjustment) "correction" else "payslip")) {
         NessieValueRow(session.payroll("net"), financeAmount(slip, locale, slip.text("net")))
         slip.text("employer").takeIf { it.isNotBlank() }?.let { NessieValueRow(session.payroll("employer"), it) }
         slip.text("workerName").takeIf { it.isNotBlank() }?.let {
@@ -73,7 +73,7 @@ internal fun FinancePayslipDocument(
     }
     for (kind in listOf("earning", "deduction", "employerLiability")) {
         val lines = slip.rows("lines").filter { it.text("kind") == kind }
-        if (lines.isNotEmpty()) NessieSection(session.payroll(kind)) {
+        if (lines.isNotEmpty()) NessieSection(title = session.payroll(kind)) {
             for (line in lines) NessieValueRow(line.text("label"), financeAmount(slip, locale, line.text("amount")))
         }
     }

@@ -14,6 +14,7 @@ const run = (tool, args) => execFileSync(tool, args, { stdio: 'inherit' })
 try {
   const executable = join(work, 'finance')
   run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
+    source('Finance/FinanceDecimal'),
     join(test, 'main.swift'), '-o', executable])
   run(executable, [])
   const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()
@@ -21,7 +22,7 @@ try {
   run('xcrun', [...flags, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(work, 'NessieUI.swiftmodule'),
     ...sources(join(root, 'packages/mobile-ui/ios/Sources/NessieUI'))])
   run('xcrun', [...flags, '-typecheck', '-I', work, ...sources(join(ios, 'Finance')),
-    ...['ChatAPI', 'ChatWire', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
+    ...['ChatAPI', 'ChatWire', 'ChatAvatarImages', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
       'NativeCompanionSupport'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
     join(test, 'TypecheckStubs.swift')])
 } finally {

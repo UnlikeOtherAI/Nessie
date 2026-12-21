@@ -58,6 +58,9 @@ private fun AdmittedFinancePage(session: PageSession) {
             }
             admitted == null || read.loading -> NessieSpinner(label = session.finance("cash.loading"))
             !admitted.terms.getBoolean("accepted") -> FinanceTerms(session, admitted.terms.obj("document"), actions)
+            session.uri.path == "/finance/live/payroll/time" ||
+                (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "time") ->
+                FinanceTime(session)
             session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "details" ->
                 FinancePayrollDetails(session)
             session.uri.path?.startsWith("$EMPLOYEE/payslips/") == true ||

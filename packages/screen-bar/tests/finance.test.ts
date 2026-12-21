@@ -8,6 +8,7 @@ const employee = '/finance/live/me'
 
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
+    [employee + '?tab=time&period=' + id, 'time'], ['/finance/live/payroll/time?department=' + id, 'time'],
     [employee + '?tab=details', 'ownDetails'],
     [employee + '?tab=payslips', 'ownPayslips'], [employee + '/payslips/' + id, 'ownPayslips'],
     [employee, 'receipts'], [employee + '?tab=receipts&page=2', 'receipts'],
@@ -27,6 +28,7 @@ test('Finance submission routes stay distinct from the cash book', () => {
 test('an ambiguous address never opens a different expense or a new submission', () => {
   for (const path of [
     review + '&tab=review', review + '&submission=', review + '&submission=..', review + '&page=0',
+    employee + '?tab=time&department=' + id, '/finance/live/payroll/time?person=x',
     employee + '/payslips/invalid', employee + '?tab=payslips&page=1', employee + '?page=1&page=2', employee + '?page=1000001', employee + '?organizationId=elsewhere',
     employee + '/receipts/new?draft=wrong', employee + '/receipts/new?draft=' + id + '&draft=' + id,
     employee + '/receipts/%2f', employee + '/receipts/../new', employee + '#top', employee + '/receipts//new',

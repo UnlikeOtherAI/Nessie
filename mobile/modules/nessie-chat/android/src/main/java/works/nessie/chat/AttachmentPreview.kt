@@ -9,6 +9,8 @@ import android.graphics.ImageDecoder
 import android.graphics.pdf.PdfRenderer
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -108,6 +110,39 @@ internal suspend fun PageSession.signatureImage(path: String, cache: File): Bitm
     previewAttachment(path, cache, previewByteLimit) { file ->
         previewDecoding.withLock { withContext(Dispatchers.IO) { decodeAttachment(file, false) } }
     }
+
+/** A bounded, offline preview for originals selected through the system file picker. */
+@Composable
+internal fun FinanceOriginalPreview(session: PageSession, source: ReceiptSource) {
+    val cache = LocalContext.current.cacheDir
+    key(source) {
+        var page by remember { mutableIntStateOf(1) }
+        var retry by remember { mutableIntStateOf(0) }
+        var failure by remember(page, retry) { mutableStateOf(false) }
+        var rendered by remember(page, retry) { mutableStateOf<RenderedAttachment?>(null) }
+        LaunchedEffect(page, retry) {
+            try {
+                rendered = previewDecoding.withLock {
+                    withContext(Dispatchers.IO) {
+                        val file = File.createTempFile("receipt-", ".tmp", cache)
+                        try {
+                            file.writeBytes(source.bytes)
+                            if (source.mime == "application/pdf") renderPdfPage(file, page)
+                            else RenderedAttachment(decodeAttachment(file, false))
+                        } finally { file.delete() }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) { failure = true }
+        }
+        val result = rendered
+        NessieAttachmentPreview(source.name, result?.let { remember(it) { it.bitmap.asImageBitmap() } },
+            session.finance("cash.loading"), Modifier.fillMaxWidth().aspectRatio(1f),
+            error = session.finance("cash.receiptFile").takeIf { failure }, onRetry = { retry++ },
+            page = page, pageCount = result?.pages ?: 1, onPageChange = { page = it })
+    }
+}
 
 private data class RenderedAttachment(val bitmap: Bitmap, val pages: Int = 1)
 

@@ -1,5 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.CAMERA" />
     <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Nessie Pages">
+        <provider android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.FileSystemFileProvider"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/receipt_paths" />
+        </provider>
         <activity android:name="works.nessie.chat.PagesProbe" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

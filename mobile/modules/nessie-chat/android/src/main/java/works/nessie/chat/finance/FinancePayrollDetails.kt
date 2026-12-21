@@ -52,7 +52,7 @@ private fun FinanceEmployment(session: PageSession, actions: PageActions, job: J
         }
     }
     val number = job.text("employeeNumber")
-    NessieSection(job.text("employer").ifEmpty { session.payroll("personNumber", "number" to number) }) {
+    NessieSection(title = job.text("employer").ifEmpty { session.payroll("personNumber", "number" to number) }) {
         NessieValueRow(session.payroll("payNumber"), number)
         job.text("payslipName").takeIf { it.isNotEmpty() }?.let {
             NessieValueRow(session.payroll("details.category.name"), it)
@@ -93,10 +93,10 @@ private fun FinanceEmploymentTerms(session: PageSession, term: JSONObject, tax: 
         NessieValueRow(session.payroll("frequency"), session.payroll(term.text("frequency")))
         NessieValueRow(session.payroll("country"), term.text("country"))
     }
-    if (tax.isNotEmpty()) NessieSection(session.payroll("details.tax")) {
+    if (tax.isNotEmpty()) NessieSection(title = session.payroll("details.tax")) {
         for (fact in tax) {
             val key = "payrollPolicy.fields." + term.text("country") + "." + fact.text("key")
-            val raw = fact.opt("value")
+            val raw = fact.opt("value") ?: continue
             val fallback = when (raw) {
                 true -> session.payroll("details.yes")
                 false -> session.payroll("details.no")
@@ -114,7 +114,7 @@ private fun FinanceEmploymentTerms(session: PageSession, term: JSONObject, tax: 
 internal fun FinanceChangeRequest(session: PageSession, request: JSONObject) {
     val decision = request.text("decision").ifEmpty { "pending" }
     val locale = session.copy.locale
-    NessieSection(session.payroll("details.category." + request.text("category"))) {
+    NessieSection(title = session.payroll("details.category." + request.text("category"))) {
         request.text("correction").takeIf { it.isNotEmpty() }?.let {
             NessieValueRow(session.payroll("details.correction"), it)
         }

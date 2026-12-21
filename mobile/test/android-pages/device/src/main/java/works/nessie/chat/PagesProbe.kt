@@ -30,7 +30,14 @@ class PagesProbe : ComponentActivity() {
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
-                "finance" -> if (intent.data?.path == "/review") "/finance/live/cash/receipts?tab=review" else EMPLOYEE
+                "finance" -> when (intent.data?.path) {
+                    "/review" -> "/finance/live/cash/receipts?tab=review"
+                    "/time" -> "/finance/live/payroll/time"
+                    "/hours" -> "$EMPLOYEE?tab=time"
+                    "/payslips" -> "$EMPLOYEE?tab=payslips"
+                    "/details" -> "$EMPLOYEE?tab=details"
+                    else -> EMPLOYEE
+                }
                 else -> "/launch"
             })) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }

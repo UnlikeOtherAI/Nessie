@@ -124,6 +124,7 @@ internal fun FinanceReceiptForm(
                     NessieButton(session.finance("cash.chooseOriginal"), { files.pick() }, fullWidth = true, enabled = ready)
                     draft.source?.let { file ->
                         NessieAttachmentPill(file.name)
+                        if (file.mime != "application/xml") FinanceOriginalPreview(session, file)
                         if (file.mime != "application/xml") {
                             NessieText(session.finance(scanKey))
                             if (scanKey != "cash.scanState.review") {

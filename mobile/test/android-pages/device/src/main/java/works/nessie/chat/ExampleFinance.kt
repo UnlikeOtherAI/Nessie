@@ -10,6 +10,10 @@ internal class ExampleFinance {
     private var state = "sent"
     private var reason: String? = null
     private var revision = 1
+    private var version = 1
+    private val hours = JSONObject().put("date", "2026-11-19").put("termId", identifier)
+        .put("changedAt", wireTime(Date())).put("state", "entered")
+        .put("hours", JSONObject().put("normalHours", "7.5").put("extraHours", JSONArray()))
     private val until = wireTime(Date(System.currentTimeMillis() + 300_000))
     private var request: JSONObject? = null
     private val period get() = JSONObject().put("id", identifier).put("startOn", "2026-11-01")
@@ -67,7 +71,36 @@ internal class ExampleFinance {
             }
             "me/details/requests/$identifier/$identifier/withdraw" ->
                 checkNotNull(request).put("decision", "withdrawn").put("resolvedAt", wireTime(Date()))
-            "me/time" -> data.put("own", true).put("periods", JSONArray())
+            "me/time", "payroll/time" -> {
+                val own = path.startsWith("$FINANCE_API/me/")
+                if (body != null) {
+                    val request = JSONObject(body)
+                    val command = request.getJSONObject("command")
+                    check(command.getInt("version") == version && command.getString("employeeId") == identifier)
+                    check(command.getString("periodId") == identifier && financeId(request.getString("key")))
+                    when (val action = command.getString("action")) {
+                        "hours", "day" -> {
+                            check((action == "hours") == own)
+                            hours.put("date", command.getString("date")).put("state", "entered")
+                                .put("hours", command.getJSONObject("hours")).put("leave", command.opt("leave"))
+                        }
+                        "confirm" -> { check(own); hours.put("state", "confirmed") }
+                        "prepare" -> { check(!own); hours.put("state", "approved") }
+                        else -> error("unexpected action")
+                    }
+                    version++
+                    data.put("key", request.getString("key")).put("id", identifier)
+                } else {
+                    val chosen = period.put("currency", "GBP").put("version", version).put("locked", false)
+                    val rates = JSONObject().put("normal", "20").put("extra",
+                        JSONArray().put(JSONObject().put("kind", "Weekend").put("rate", "30")))
+                    val term = JSONObject().put("id", identifier).put("rates", rates).put("effectiveOn", "2026-01-01")
+                    val person = JSONObject().put("id", identifier).put("number", "32")
+                        .put("terms", JSONArray().put(term)).put("days", JSONArray().put(hours))
+                    data.put("own", own).put("manager", !own).put("periods", JSONArray().put(period))
+                        .put("period", chosen).put("people", JSONArray().put(person))
+                }
+            }
             else -> throw PageFailure("HTTP_404")
         }
         return JSONObject().put("data", data).toString()
