@@ -7,7 +7,7 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { createBrowserSessionDetailProducer } from './producer'
 
-type DetailRead = { opening: object; result: ExecutorSessionDetailResolution } | { opening: object; failed: true }
+type DetailRead = { opening: object; result: ExecutorSessionDetailResolution } | { opening: object; failed: true; temporary: boolean }
 const sources: readonly string[] = ['t3', 'codex', 'claude', 'terminal'] satisfies ExecutorSessionDetailSource[]
 
 /** A source query is an assertion. Unknown hints fail closed instead of selecting a native fallback. */
@@ -43,13 +43,28 @@ export const useSessionDetail = (executorId: string, sessionId: string, source: 
       setRead({ opening, result })
     }, (error: unknown) => {
       if (signal.aborted) return
-      if ([401, 403, 404, 410].includes((error as { status?: number })?.status ?? 0)) withdraw()
-      setRead({ opening, failed: true })
+      const status = (error as { status?: number })?.status
+      const temporary = status == null || status === 0 || status === 408 || status === 429 || status >= 500
+      if (!temporary) withdraw()
+      setRead({ opening, failed: true, temporary })
     })
     return () => controller.abort()
   }, [client, context, enabled, opening, producer, request, validHint])
   const current = read?.opening === opening ? read : undefined
-  return { producer, request, context, key,
+  const temporary = Boolean(current && 'failed' in current && current.temporary)
+  useEffect(() => {
+    if (!enabled || !temporary) return
+    const resume = () => { if (!context.signal.aborted) retry(value => value + 1) }
+    const timer = setTimeout(resume, 5_000)
+    window.addEventListener('online', resume)
+    window.addEventListener('focus', resume)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('online', resume)
+      window.removeEventListener('focus', resume)
+    }
+  }, [context, enabled, temporary])
+  return { producer, request, context, key, temporary,
     result: current && 'result' in current ? current.result : undefined,
     failed: !validHint || (current && 'failed' in current),
     retry: () => retry((value) => value + 1),

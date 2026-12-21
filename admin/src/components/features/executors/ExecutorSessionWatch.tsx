@@ -60,7 +60,8 @@ const NativeExecutorSessionWatch = ({
   const [closeFailed, setCloseFailed] = useState(false)
   const view = useExecutorSessionView(executorId, sessionId)
   const toolRoot = useRef<HTMLDivElement>(null)
-  useSessionSiteAgent(toolRoot, executorId, sessionId, view.isError ? undefined : view.data)
+  const live = view.isSuccess && view.isFetchedAfterMount && !view.isPaused
+  useSessionSiteAgent(toolRoot, executorId, sessionId, live ? view.data : undefined)
   const session = view.data?.session
   const streaming = view.data?.transcriptVersion === EXECUTOR_TRANSCRIPT_VERSION
   const computerLabel = view.data?.executorLabel ?? dev('chat.remoteComputer')
@@ -72,7 +73,7 @@ const NativeExecutorSessionWatch = ({
   const coding = useExecutorCodingSessions(executorId, canManage)
   const record = coding.data?.sessions.find((candidate) => candidate.sessionId === sessionId)
   const closable = Boolean(
-    coding.data?.canClose && record && record.origin !== 'external'
+    live && canManage && !coding.isError && coding.data?.canClose && record && record.origin !== 'external'
     && record.status !== 'closed' && record.status !== 'failed',
   )
   const close = useCloseExecutorCodingSession(executorId)
@@ -101,7 +102,7 @@ const NativeExecutorSessionWatch = ({
             onSelect: onClose,
             priority: 90,
           }] : []),
-          ...(view.data?.canShare ? [{
+          ...(live && view.data?.canShare ? [{
             id: 'share-session',
             kind: 'button' as const,
             label: dev('chat.share'),
@@ -171,7 +172,7 @@ const NativeExecutorSessionWatch = ({
               {(streaming || view.data.conversation) && session?.agent !== 'terminal' ? <ExecutorConversation
                 key={JSON.stringify([executorId, sessionId, view.data.canInteract === true])}
                 conversation={view.data.conversation ?? unavailableComposer}
-                canInteract={view.data.canInteract === true && !view.isError && !view.isPaused}
+                canInteract={live && view.data.canInteract === true}
                 streaming={streaming}
                 online={view.data.online} executorId={executorId} sessionId={sessionId}
                 computerLabel={computerLabel} program={EXECUTOR_CODING_AGENT_LABELS[view.data.session.agent]}
@@ -186,7 +187,7 @@ const NativeExecutorSessionWatch = ({
           ) : null}
         </QueryState>
       </div>
-      {view.data?.canShare ? (
+      {live && view.data?.canShare ? (
         <ExecutorSessionSharing
           executorId={executorId}
           onClose={() => setSharing(false)}
@@ -212,7 +213,7 @@ export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
   }
   if (detail.result?.state === 'native') return <NativeExecutorSessionWatch key={detail.key} {...props} />
   // While admission is pending, present text only. No reader, site agent or composer is mounted.
-  const cached = !detail.result && !detail.failed
+  const cached = !detail.result && (!detail.failed || detail.temporary)
     ? sessionViewSnapshot(props.executorId, props.sessionId).initialData() : undefined
   const session = cached?.session.sessionId === props.sessionId
     && (!sourceParam || sourceParam === cached.session.agent) ? cached : undefined
@@ -228,8 +229,8 @@ export const ExecutorSessionWatch = (props: ExecutorSessionWatchProps) => {
           onClick={detail.retry} type="button">
           {common('retry')}
         </button>
-      </> : session ? <ExecutorTranscript legacy={session.conversation?.messages ?? []} events={page?.events} />
-        : <p role="status">{t('session.loading')}</p>}
+      </> : !session && <p role="status">{t('session.loading')}</p>}
+      {session && <ExecutorTranscript legacy={session.conversation?.messages ?? []} events={page?.events} />}
     </div>
   </div>
 }

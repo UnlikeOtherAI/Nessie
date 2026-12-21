@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { displayBuildReport } from './builds'
 import { devSnapshot } from '../../lib/dev-snapshots'
 import {
   BUILD_EVIDENCE_HEADER,
@@ -13,6 +14,7 @@ import {
   DevWorkDetailSchema,
   DevWorkListSchema,
   type DevSessionLog,
+  type DevWorkSession,
   type DevEnvironmentCreate,
   type DevEnvironmentUpdate,
   type DevMachineSettingsUpdate,
@@ -28,12 +30,19 @@ const LIVE_RECHECK_MS = 10_000
 const LOG_RECHECK_MS = 4_000
 const useContextKey = () => String(useTeamContentContext().generation)
 
+const displaySession = (row: DevWorkSession) => ({
+  ...row, organize: row.organize && { ...row.organize, canOrganize: false },
+})
+
 export const useDevWork = (view: 'open' | 'done' = 'open') => {
   const context = useContextKey()
   return useApiQuery({
     queryFn: (api) => api.get(`/api/v1/executors/dev/work?view=${view}`, DevWorkListSchema),
     queryKey: devKeys.work(context, view),
-    ...devSnapshot(devKeys.work(context, view), DevWorkListSchema),
+    ...devSnapshot(devKeys.work(context, view), DevWorkListSchema, list => ({
+      ...list, other: list.other.map(displaySession),
+      items: list.items.map(item => ({ ...item, sessions: item.sessions.map(displaySession) })),
+    })),
     refetchInterval: view === 'open' ? LIVE_RECHECK_MS : false,
     refetchIntervalInBackground: false,
   })
@@ -46,7 +55,10 @@ export const useDevTicket = (taskId: string) => {
     queryFn: (api) => api.get(`/api/v1/executors/dev/work/${taskId}`, DevWorkDetailSchema,
       { [BUILD_EVIDENCE_HEADER]: '1' }),
     queryKey: devKeys.ticket(context, taskId),
-    ...devSnapshot(devKeys.ticket(context, taskId), DevWorkDetailSchema),
+    ...devSnapshot(devKeys.ticket(context, taskId), DevWorkDetailSchema, ticket => ({
+      ...ticket, sessions: ticket.sessions.map(displaySession),
+      builds: ticket.builds && displayBuildReport(ticket.builds),
+    })),
     refetchInterval: LIVE_RECHECK_MS,
     refetchIntervalInBackground: false,
   })
@@ -73,7 +85,7 @@ export const useDevSessionLog = (sessionId: string) => {
     },
     queryKey: key,
     ...devSnapshot(key, LoadedLog, log => ({
-      ...log, session: { ...log.session, organize: log.session.organize && { ...log.session.organize, canOrganize: false } },
+      ...log, session: displaySession(log.session),
     })),
     refetchInterval: (query) => {
       const state = query.state.data?.session.state

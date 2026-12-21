@@ -7,6 +7,7 @@ import works.nessie.ui.*
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.ui.platform.LocalContext
 import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 
@@ -55,16 +56,18 @@ internal fun DevComputerSession(session: PageSession, machine: String, id: Strin
             receive(response)
         }
     }
-    LaunchedEffect(pending, actions.version) {
+    LaunchedEffect(pending, session.route.owner, LocalGrantRevision.current) {
         val action = pending
-        if (action.isEmpty()) return@LaunchedEffect
-        delay(1_500L)
-        try {
-            val response = session.get("$base/actions/$action")
-            if (response.id == action) receive(response)
-        } catch (error: PageFailure) {
-            receipt = "outcome_unknown"
-            if (error.accessLost) pending = ""
+        while (action.isNotBlank() && pending == action && session.active()) {
+            delay(2_000L)
+            try {
+                val response = session.get("$base/actions/$action")
+                if (response.id == action) receive(response)
+            } catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) {
+                receipt = "outcome_unknown"
+                if (error is PageFailure && error.code in setOf("HTTP_403", "HTTP_404", "HTTP_410")) pending = ""
+            }
         }
     }
     DevScreen(session, data.obj("session").text("title").ifBlank { session.dev("chat.title") }, actions, bottomBar = {
@@ -80,6 +83,9 @@ internal fun DevComputerSession(session: PageSession, machine: String, id: Strin
     }) {
         DevReadResult(session, read, actions, "chat.error") {
             CardText(computer)
+            if (!data.optBoolean("restored") && !read.failed) {
+                DevSessionAccess(session, machine, id, base, data.optBoolean("canShare"), actions)
+            }
             if (data.optInt("transcriptVersion") == 2) {
                 DevTranscript(session, actions, "$base/transcript", data.optBoolean("restored"))
             } else if (!data.isNull("conversation")) {

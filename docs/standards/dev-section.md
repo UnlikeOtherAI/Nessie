@@ -567,7 +567,10 @@ snapshots after 24 hours. Missing or unreadable storage leaves live reads workin
 
 Reopening a session can paint saved text while the app confirms access.
 A cached view cannot submit input, answer requests or supply a build stop
-proof. The computer detail endpoint must confirm the identity before a new
+proof. Viewer addresses and the pairing owner's close key are always read
+live. Session owners can add and remove read-only viewers. The Close action
+requires the computer's current permission and a matching open session.
+The computer detail endpoint must confirm the identity before a new
 conversation read. Version 2 transcripts resume after the saved cursor.
 Local T3 history joins overlapping pages by source thread and item, within
 one environment. A stale sequence cannot replace a newer timeline. A

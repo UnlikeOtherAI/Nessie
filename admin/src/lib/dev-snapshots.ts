@@ -139,11 +139,14 @@ export function bindDevSnapshots(client: QueryClient, context: TeamContentContex
     if (action.type === 'error') {
       const status = (action.error as { status?: number })?.status
       if (status === 401) store.clear()
-      else if (project && (status === 403 || status === 404 || status === 410)) {
-        store.forget(identity(query.queryKey, context))
-        if (query.queryKey[2] === 'session-view') {
-          store.forget(identity([...query.queryKey.slice(0, 4), 'transcript'], context))
-          store.forget(identity(query.queryKey.slice(0, 4), context))
+      if (project && status !== undefined && [401, 403, 404, 410].includes(status)) {
+        const prefix = query.queryKey[2] === 'session-view' ? query.queryKey.slice(0, 4) : query.queryKey
+        store.forget(identity(prefix, context))
+        if (prefix[2] === 'session-view') store.forget(identity([...prefix, 'transcript'], context))
+        // An active observer can keep returning its previous data after a failed background read.
+        for (const record of client.getQueryCache().findAll({ queryKey: prefix, exact: prefix[2] !== 'session-view' })) {
+          if (record !== query) void record.cancel({ silent: true })
+          record.setState({ data: undefined, dataUpdatedAt: 0, status: 'error', error: action.error })
         }
       }
     } else if (project && action.type === 'success') {

@@ -35,6 +35,10 @@ struct DevComputerSession: View {
         let chat = data["conversation"]
         let computer = data["executorLabel"].text
         NessieListRow(data["session"]["title"].text, subtitle: computer)
+        if !data["restored"].yes {
+          DevSessionAccess(api: api, machine: machine, session: session, base: base, canShare: data["canShare"].yes,
+                           revision: revision, refresh: { revision += 1 })
+        }
         if data["transcriptVersion"].count == 2 {
           DevRead(api: api, path: base + "/transcript", loadingKey: "detail.loading",
                   errorKey: "chat.error", revision: revision,
@@ -69,8 +73,12 @@ struct DevComputerSession: View {
           guard !Task.isCancelled, value.id == id else { return }
           receive(value)
         } catch {
-          if !Task.isCancelled { receipt = "outcome_unknown" }
-          return
+          guard !Task.isCancelled else { return }
+          receipt = "outcome_unknown"
+          if let status = (error as? ChatFailure)?.status, [403, 404, 410].contains(status) {
+            pendingID = nil
+            return
+          }
         }
       }
     }

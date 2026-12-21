@@ -4,6 +4,7 @@ import androidx.compose.runtime.*
 import org.json.JSONObject
 import works.nessie.ui.*
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import java.util.UUID
 
@@ -24,11 +25,12 @@ internal fun DevStart(session: PageSession, machine: String) {
             "refused", "unavailable" -> attempt = null
         }
     }
-    LaunchedEffect(pending, status.id) {
+    LaunchedEffect(pending, status.id, LocalGrantRevision.current) {
         while (pending && session.active()) {
             delay(2_000L)
             try { receive(session.get("$base/starts/${segment(status.id)}")) }
-            catch (error: PageFailure) { if (error.accessLost) break }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (error: Exception) { if (error.accessLost) break }
         }
     }
     NessieButton(session.dev("newSession.action"), onClick = { expanded = !expanded })

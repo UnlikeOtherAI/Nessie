@@ -76,10 +76,18 @@ enum DevSync {
     }
     if path.contains("/machines/t3-sessions") {
       return .array(next.items.map { list in
-        guard list["enabled"].yes, list["available"].yes, !list["serviceOnly"].yes, list["snapshot"] == .null,
+        guard list["enabled"].yes, list["available"].yes, !list["serviceOnly"].yes,
           let previous = prior.items.first(where: { $0["executorId"] == list["executorId"] }),
-          previous["enabled"].yes, previous["available"].yes, !previous["serviceOnly"].yes else { return list }
-        return list.devReplacing(["snapshot": previous["snapshot"], "refreshing": .flag(true)])
+          previous["enabled"].yes, previous["available"].yes, !previous["serviceOnly"].yes,
+          previous["snapshot"] != .null else { return list }
+        if list["snapshot"] != .null {
+          guard previous["snapshot"]["environmentId"] == list["snapshot"]["environmentId"],
+            let prior = Decimal(string: previous["snapshotSequence"].text),
+            let next = Decimal(string: list["snapshotSequence"].text), prior > next else { return list }
+        }
+        return list.devReplacing(["snapshot": previous["snapshot"].devDisplay, "refreshing": .flag(true),
+                                  "snapshotSequence": previous["snapshotSequence"],
+                                  "snapshotRevision": previous["snapshotRevision"]])
       })
     }
     guard path.contains("/t3-sessions/"), prior["environmentId"] != .null,

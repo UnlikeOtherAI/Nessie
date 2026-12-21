@@ -1,3 +1,4 @@
+import { resumeT3Lists } from '../../lib/resume-t3-lists'
 import { devSnapshot } from '../../lib/dev-snapshots'
 import { useRef } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -7,20 +8,6 @@ import { useMutation } from '../../providers/useContentMutation'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { executorKeys } from './keys'
 import { withT3OrganizeQueryReplies } from './t3-organize'
-
-
-/** A renewable feed can be admitted before the computer has published its first snapshot. */
-export function resumeT3Lists(previous: T3SessionList[] | undefined, incoming: T3SessionList[]) {
-  return incoming.map(list => {
-    if (!list.enabled || !list.available || list.serviceOnly || list.snapshot) return list
-    const old = previous?.find(row => row.executorId === list.executorId)
-    if (!old?.snapshot || !old.enabled || !old.available || old.serviceOnly) return list
-    const waiting = { ...list, snapshot: {
-      ...old.snapshot, rows: old.snapshot.rows.map(row => ({ ...row, canOrganize: false })),
-    } }
-    return waiting
-  })
-}
 
 export const useLocalT3Sessions = (executorId?: string, enabled = true) => {
   const api = useApiClient()

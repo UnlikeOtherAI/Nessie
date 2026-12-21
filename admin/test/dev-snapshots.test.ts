@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { DEV_CACHE_KEY, devStore } from '../src/lib/dev-snapshots'
+import { QueryClient } from '@tanstack/react-query'
+import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context'
+import { DEV_CACHE_KEY, bindDevSnapshots, devSnapshot, devStore } from '../src/lib/dev-snapshots'
 
 function fixture() {
   const rows = new Map<string, string>()
@@ -62,4 +64,41 @@ test('quota pressure retains recent sessions and forgetting a denied read surviv
   assert.deepEqual(restart.read('new'), { messages: ['hello'] })
   restart.forget('new')
   assert.equal(open().read('new'), undefined)
+})
+
+test('denied reads remove active and saved conversation and transcript data together', async t => {
+  const disk = new Map<string, string>()
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage: {
+    getItem: (key: string) => disk.get(key) ?? null,
+    setItem: (key: string, value: string) => disk.set(key, value),
+    removeItem: (key: string) => disk.delete(key),
+  } } })
+  activateTeamContent({ apiOrigin: 'https://example.test', userId: 'u', organizationId: 'o', teamId: 't' })
+  const client = new QueryClient()
+  const store = bindDevSnapshots(client, readTeamContentContext())
+  t.after(() => {
+    store.clear()
+    client.clear()
+    retireTeamContent()
+    Reflect.deleteProperty(globalThis, 'window')
+  })
+  store.activate('scope')
+  const view = ['executors', 'machine', 'session-view', 'session']
+  const transcript = [...view, 'transcript']
+  const options = (queryKey: string[]) => ({
+    ...devSnapshot(queryKey, { parse: (data: unknown) => String(data) }), queryKey, retry: false,
+  })
+  for (const queryKey of [view, transcript]) {
+    await client.fetchQuery({ ...options(queryKey), queryFn: async () => 'saved' })
+    assert.equal(options(queryKey).initialData(), 'saved')
+  }
+  store.flush()
+  await assert.rejects(client.fetchQuery({ ...options(view), queryFn: async () => {
+    throw Object.assign(new Error('access lost'), { status: 403 })
+  } }))
+  for (const queryKey of [view, transcript]) {
+    assert.equal(client.getQueryData(queryKey), undefined)
+    assert.equal(options(queryKey).initialData(), undefined)
+  }
+  assert.equal(disk.size, 0)
 })

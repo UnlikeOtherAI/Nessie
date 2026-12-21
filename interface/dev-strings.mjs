@@ -16,10 +16,13 @@ const flat = (object, prefix = '') => Object.entries(object).flatMap(([key, valu
 const GROUPS = ['work', 'ticket', 'workStage', 'stageReason', 'admission', 'sessionState', 'sessionWaiting',
   'sessionRole', 'sessionSource', 'sessionAnswerIn', 'pull', 'platform', 'machineKind', 'machines',
   'availability', 'pauseAll', 'placement', 'log', 't3', 'doorway', 't3Session', 't3Organize', 'newSession',
-  'ciPage', 'build', 'builderella', 'modelPreferences', 'monitor', 'dashboard', 'chat', 'request', 'nav', 'detail']
+  'ciPage', 'build', 'builderella', 'modelPreferences', 'monitor', 'dashboard', 'chat', 'request', 'nav', 'detail', 'watch']
 const SINGLE = ['title', 'monitor.retry', 'monitor.notFound']
 // Keys from another namespace, stored under `<namespace>.<key>`.
 const FOREIGN = ['all', 'codex', 'claude', 't3', 'terminal'].map(name => ['executors', 'catalog.sources.' + name])
+for (const key of ['description', 'email', 'add', 'remove', 'error', 'loading', 'loadError', 'private', 'doorway']) {
+  FOREIGN.push(['executors', 'sharing.' + key])
+}
 FOREIGN.push(['executors', 'catalog.source'], ['executors', 'localT3.untitled'], ['executors', 'catalog.more'],
   ['common', 'save'], ['common', 'cancel'], ['executors', 'catalog.monitor'], ['executors', 'sessions.list'], ['executors', 'catalog.computerView'],
   ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers'])

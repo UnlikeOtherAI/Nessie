@@ -183,12 +183,18 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
     }
     if (path.contains("/machines/t3-sessions")) {
         for (list in next.rows("data")) {
-            if (!list.optBoolean("enabled") || !list.optBoolean("available") || list.optBoolean("serviceOnly") ||
-                !list.isNull("snapshot")) continue
+            if (!list.optBoolean("enabled") || !list.optBoolean("available") || list.optBoolean("serviceOnly")) continue
             val old = previous.rows("data").find { it.text("executorId") == list.text("executorId") } ?: continue
-            if (old.optBoolean("enabled") && old.optBoolean("available") && !old.optBoolean("serviceOnly")) {
-                list.put("snapshot", old.opt("snapshot")).put("refreshing", true)
+            if (!old.optBoolean("enabled") || !old.optBoolean("available") || old.optBoolean("serviceOnly") ||
+                old.isNull("snapshot")) continue
+            if (!list.isNull("snapshot")) {
+                if (old.obj("snapshot").text("environmentId") != list.obj("snapshot").text("environmentId")) continue
+                val priorSequence = old.text("snapshotSequence").toBigIntegerOrNull() ?: continue
+                val nextSequence = list.text("snapshotSequence").toBigIntegerOrNull() ?: continue
+                if (nextSequence >= priorSequence) continue
             }
+            list.put("snapshot", display(old.opt("snapshot"))).put("refreshing", true)
+                .put("snapshotSequence", old.opt("snapshotSequence")).put("snapshotRevision", old.opt("snapshotRevision"))
         }
         return next
     }

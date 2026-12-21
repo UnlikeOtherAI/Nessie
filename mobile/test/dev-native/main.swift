@@ -89,3 +89,20 @@ precondition(DevSync.refresh(prior, changed, path: route) == changed)
 let events = DevSync.refresh(value(#"{"cursor":3,"events":[{"seq":1},{"seq":2},{"seq":3}]}"#),
   value(#"{"cursor":4,"oldest":1,"events":[{"seq":3},{"seq":4}]}"#), path: "/session/transcript")
 precondition(events["events"].items.map { $0["seq"].count } == [2, 3, 4])
+
+let feedPath = "/api/v1/executors/dev/machines/t3-sessions"
+let feed = value("""
+  [{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"18446744073709551619",
+    "snapshot":{"environmentId":"env","rows":[{"id":"first","canOrganize":true}]}}]
+  """)
+let behind = value("""
+  [{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"18446744073709551618",
+    "snapshot":{"environmentId":"env","rows":[]}}]
+  """)
+let retained = DevSync.refresh(feed, behind, path: feedPath).items[0]
+precondition(retained["snapshot"]["rows"].items.first?.id == "first")
+precondition(!retained["snapshot"]["rows"].items[0]["canOrganize"].yes)
+let disabled = value(#"[{"executorId":"m","enabled":false,"available":true,"snapshot":null}]"#)
+precondition(DevSync.refresh(feed, disabled, path: feedPath) == disabled)
+let other = value(#"[{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"1","snapshot":{"environmentId":"different","rows":[]}}]"#)
+precondition(DevSync.refresh(feed, other, path: feedPath) == other)
