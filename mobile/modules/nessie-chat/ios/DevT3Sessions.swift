@@ -39,10 +39,10 @@ struct DevCatalog: View {
         every: { data in
           data.items.contains { $0["enabled"].yes && $0["available"].yes &&
             ($0["snapshot"] == .null || $0["refreshing"].yes) } ? .seconds(3) : .seconds(10)
-        }
-      ) { data in
+        },
+      content: { data in
         DevThreads(api: api, lists: data.items, navigate: navigate) { changes += 1 }
-      }
+      })
     }
     if filter != "t3" {
       DevReportedSessions(api: api, machine: machine, source: filter, revision: revision, navigate: navigate)
@@ -61,12 +61,13 @@ private struct DevReportedSessions: View {
 
   private func path(_ provider: String? = nil, cursor: String? = nil) -> String {
     ClientsLink.api("/api/v1/executors/executor-sessions/catalog", [
-      "source": source, "limit": "100", "executorId": machine, "pageSource": provider, "cursor": cursor,
+      "source": source, "limit": "100", "executorId": machine, "pageSource": provider, "cursor": cursor
     ])
   }
 
   var body: some View {
-    DevRead(api: api, path: path(), loadingKey: "work.loading", errorKey: "work.loadError", revision: revision) { data in
+    DevRead(api: api, path: path(), loadingKey: "work.loading", errorKey: "work.loadError",
+            revision: revision) { data in
       ForEach(data["sections"].items.filter { $0["availability"].text == "reported" }, id: \.self) { section in
         let provider = section["source"].text
         if !section["rows"].items.isEmpty {
@@ -74,11 +75,11 @@ private struct DevReportedSessions: View {
             page(section, provider: provider, position: 0)
             ForEach(Array((cursors[provider] ?? []).enumerated()), id: \.element) { index, cursor in
               DevRead(api: api, path: path(provider, cursor: cursor), loadingKey: "work.loading",
-                      errorKey: "work.loadError", revision: revision, every: { _ in nil }) { more in
+                      errorKey: "work.loadError", revision: revision, every: { _ in nil }, content: { more in
                 if let next = more["sections"].items.first(where: { $0["source"].text == provider }) {
                   page(next, provider: provider, position: index + 1)
                 }
-              }
+              })
             }
           } header: { Text(devWord("executors.catalog.sources", provider)) }
         }
@@ -199,7 +200,8 @@ private struct DevCatalogRow: View {
             Button(devOrganizeTitle(action)) {
               Task {
                 do {
-                  try await devOrganize(api, path: "/api/v1/executors/" + ClientsLink.segment(item.computer["executorId"].text)
+                  let machine = ClientsLink.segment(item.computer["executorId"].text)
+                  try await devOrganize(api, path: "/api/v1/executors/" + machine
                     + "/t3-sessions/" + ClientsLink.segment(row.id), action: action)
                   problem = nil
                 } catch { problem = devText("t3Organize.unknown.body") }

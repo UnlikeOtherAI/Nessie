@@ -31,7 +31,7 @@ struct DevComputerSession: View {
     List {
       DevRead(api: api, path: base + "/view?conversation=1&source=" + (source ?? ""),
               loadingKey: "detail.loading", errorKey: "chat.error", revision: revision,
-              every: { _ in .seconds(5) }, request: resolve) { data in
+              every: { _ in .seconds(5) }, request: resolve, content: { data in
         let chat = data["conversation"]
         let computer = data["executorLabel"].text
         NessieListRow(data["session"]["title"].text, subtitle: computer)
@@ -42,14 +42,16 @@ struct DevComputerSession: View {
         if data["transcriptVersion"].count == 2 {
           DevRead(api: api, path: base + "/transcript", loadingKey: "detail.loading",
                   errorKey: "chat.error", revision: revision,
-                  every: { $0["more"].yes ? .milliseconds(100) : .seconds(5) }, cacheOnly: data["restored"].yes) { page in
+                  every: { $0["more"].yes ? .milliseconds(100) : .seconds(5) },
+                  cacheOnly: data["restored"].yes, content: { page in
             ForEach(DevTranscript.rows(page), id: \.id) { entry in
               message(entry["role"].text, kind: entry["kind"].text, text: entry["text"].text)
             }
-          }
+          })
         } else if chat != .null {
           ForEach(chat["messages"].items, id: \.id) { row in
-            message(row["role"].text, kind: "", text: row["parts"].items.map { $0["text"].text }.joined(separator: "\n"))
+            message(row["role"].text, kind: "",
+                    text: row["parts"].items.map { $0["text"].text }.joined(separator: "\n"))
           }
         } else if !data["screen"]["ansi"].text.isEmpty {
           Text(data["screen"]["ansi"].text).font(.body.monospaced()).textSelection(.enabled)
@@ -60,7 +62,7 @@ struct DevComputerSession: View {
         } else {
           NessieNotice(devText(data["online"].yes ? "chat.readOnly" : "monitor.offline", ["computer": computer]))
         }
-      }
+      })
     }
     .navigationTitle(devText("chat.title"))
     .refreshable { revision += 1 }
@@ -121,8 +123,7 @@ struct DevComputerSession: View {
     busy = true
     let id = UUID().uuidString.lowercased()
     var body: [String: Any] = ["id": id, "kind": kind]
-    if let answer { body["answer"] = answer }
-    else if kind != "interrupt" { body["message"] = draft }
+    if let answer { body["answer"] = answer } else if kind != "interrupt" { body["message"] = draft }
     Task {
       defer { busy = false }
       do {
@@ -205,8 +206,12 @@ struct DevAnswer: View {
       NessieListRow(label, subtitle: option["description"].text,
                     isEmphasized: values(question).contains(label)) {
         let current = selections[question.id] ?? []
-        if !question["multiSelect"].yes { custom[question.id] = ""; selections[question.id] = [label] }
-        else { selections[question.id] = current.contains(label) ? current.filter { $0 != label } : current + [label] }
+        if !question["multiSelect"].yes {
+          custom[question.id] = ""
+          selections[question.id] = [label]
+        } else {
+          selections[question.id] = current.contains(label) ? current.filter { $0 != label } : current + [label]
+        }
       }
     }
     if question["allowCustomAnswer"].yes {

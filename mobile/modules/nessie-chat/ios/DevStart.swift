@@ -24,11 +24,10 @@ struct DevStart: View {
       NessieButton(devText("newSession.action")) { expanded.toggle() }
       if expanded {
         DevRead(api: api, path: base + "/start-options", loadingKey: "machines.loading",
-                errorKey: "machines.loadError", every: { _ in .seconds(20) }) { data in
+                errorKey: "machines.loadError", every: { _ in .seconds(20) }, content: { data in
           let reason = data["unavailable"].text
-          if !reason.isEmpty { NessieNotice(devWord("newSession.unavailable", reason)) }
-          else { form(data) }
-        }
+          if !reason.isEmpty { NessieNotice(devWord("newSession.unavailable", reason)) } else { form(data) }
+        })
         if let error { NessieNotice(error, tone: .danger) }
         let state = status["state"].text
         if state == "waiting_approval" || state == "starting" {
@@ -79,13 +78,14 @@ struct DevStart: View {
       }
       NessieTextField(devText("newSession.promptPlaceholder"), text: $prompt)
       NessieButton(devText("newSession.start")) { start(root) }
-        .disabled(root.isEmpty || prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || prompt.count > 32_000)
+        .disabled(root.isEmpty || prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
+                    prompt.count > 32_000)
     }.disabled(locked || data["restored"].yes)
   }
 
   private func start(_ root: String) {
     var body = ["agent": agent, "root": root, "prompt": prompt, "message": devText("newSession.message", [
-      "agent": agent, "computer": machine, "folder": root, "prompt": prompt,
+      "agent": agent, "computer": machine, "folder": root, "prompt": prompt
     ])]
     if !subpath.isEmpty { body["path"] = subpath }
     if !model.isEmpty { body["model"] = model }
@@ -97,8 +97,9 @@ struct DevStart: View {
     error = nil
     Task {
       defer { busy = false }
-      do { receive(try await api.get(base + "/starts", "POST", body)) }
-      catch { self.error = devText("newSession.sendFailed") }
+      do {
+        receive(try await api.get(base + "/starts", "POST", body))
+      } catch { self.error = devText("newSession.sendFailed") }
     }
   }
 

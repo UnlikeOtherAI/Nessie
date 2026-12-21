@@ -42,8 +42,9 @@ private struct DevRepositories: View {
         ForEach(Array(Set(selected.repositories + matches)).sorted(), id: \.self) { name in
           let chosen = selected.repositories.contains(name)
           NessieListRow(name, meta: chosen ? "✓" : nil, isEmphasized: chosen) {
-            if chosen { options?.repositories.removeAll { $0 == name } }
-            else if selected.repositories.count < 200 { options?.repositories.append(name) }
+            if chosen {
+              options?.repositories.removeAll { $0 == name }
+            } else if selected.repositories.count < 200 { options?.repositories.append(name) }
           }
         }
         Picker(devText("ciPage.sort"), selection: Binding(get: { selected.sort }, set: { options?.sort = $0 })) {
@@ -51,8 +52,7 @@ private struct DevRepositories: View {
         }
         Stepper(devText("ciPage.perRepository") + " · " + String(selected.perRepository), value: Binding(
           get: { selected.perRepository }, set: { options?.perRepository = $0 }), in: 1...20)
-        if selected.repositories.isEmpty { NessieNotice(devText("ciPage.chooseDescription")) }
-        else { report(selected) }
+        if selected.repositories.isEmpty { NessieNotice(devText("ciPage.chooseDescription")) } else { report(selected) }
       }
     }
     .onAppear {
@@ -84,15 +84,16 @@ private struct DevRepositories: View {
                    every: { _ in .seconds(60) }, request: {
       try await api.get(address, "POST", ["repositories": selected.repositories,
         "sort": selected.sort, "perRepository": selected.perRepository])
-    }) { data in
-      if data["incomplete"].yes { NessieNotice(devText("ciPage.incomplete")) }
-      else if data["pullRequests"].items.isEmpty { NessieNotice(devText("ciPage.clear")) }
+    }, content: { data in
+      if data["incomplete"].yes {
+        NessieNotice(devText("ciPage.incomplete"))
+      } else if data["pullRequests"].items.isEmpty { NessieNotice(devText("ciPage.clear")) }
       ForEach(data["pullRequests"].items, id: \.self) { pull in
         if let url = URL(string: pull["url"].text), url.scheme == "https", url.host == "github.com" {
           Link(destination: url) { NessieListRow(pull["title"].text, subtitle: pull["repository"].text) }
         }
       }
-    }
+    })
   }
 }
 
@@ -114,7 +115,7 @@ struct DevModels: View {
   var body: some View {
     List {
       DevRead(api: api, path: path, loadingKey: "work.loading", errorKey: "modelPreferences.loadError",
-              revision: revision, every: { _ in nil }) { data in
+              revision: revision, every: { _ in nil }, content: { data in
         let current = draft ?? data
         let rows = current["rows"].items
         let editable = data["canEdit"].yes && !saving
@@ -150,7 +151,7 @@ struct DevModels: View {
             change(current, rows + [.object([
               "id": .string(UUID().uuidString), "modelSlug": .string(""), "workTypeCustom": .string(""),
               "presetKey": .null, "presetVersion": .null, "editedFromDefault": .flag(false), "workTypeKey": .null,
-              "effort": .null, "maxEffort": .null, "notes": .string(""),
+              "effort": .null, "maxEffort": .null, "notes": .string("")
             ])])
           }
           if draft != nil {
@@ -159,11 +160,13 @@ struct DevModels: View {
           }
           NessieButton(devText("modelPreferences.actions.resetDefaults")) { reset = true }
             .confirmationDialog(devText("modelPreferences.actions.resetDefaults"), isPresented: $reset) {
-              Button(devText("modelPreferences.actions.resetDefaults"), role: .destructive) { save(current, reset: true) }
+              Button(devText("modelPreferences.actions.resetDefaults"), role: .destructive) {
+                save(current, reset: true)
+              }
             }
         }
         if draft == nil { Section(devText("modelPreferences.preview.title")) { Text(data["compiled"]["prompt"].text) } }
-      }
+      })
     }.navigationTitle(devText("modelPreferences.title")).refreshable { revision += 1 }
   }
 
@@ -187,7 +190,8 @@ struct DevModels: View {
 }
 
 private func devWorkType(_ row: ChatValue) -> String {
-  row["workTypeKey"] == .null ? row["workTypeCustom"].text : devWord("modelPreferences.workTypes", row["workTypeKey"].text)
+  row["workTypeKey"] == .null ? row["workTypeCustom"].text
+      : devWord("modelPreferences.workTypes", row["workTypeKey"].text)
 }
 
 private struct DevModelFields: View {

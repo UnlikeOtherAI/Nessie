@@ -10,7 +10,7 @@ let examples: [(String, DevSection)] = [
   ("/dev/work/" + task + "/sessions/" + task, .sessionLog),
   ("/dev/machines", .machines),
   ("/dev/machines?view=capacity", .machines),
-  ("/dev/computers/" + task + "?view=availability", .machine),
+  ("/dev/computers/" + task + "?view=availability", .machine)
 ]
 for (address, expected) in examples {
   precondition(DevRoute(path: address)?.section == expected, address)
@@ -19,13 +19,14 @@ for address in [
   "/dev/machines?view=builds", "/dev/builds/job_00000000000000000000000000000001",
   "/dev/failing-ci", "/dev/" + task + "/" + task, "/dev/machines?view=monitor",
   "/dev/computers/" + task, "/dev/computers/" + task + "?view=monitor", "/dev/computers/" + task + "?view=sessions",
-  "/dev/work?source=codex", "/dev/model-preferences", "/dev/builderella", "/dev/t3/" + task + "/thread",
+  "/dev/work?source=codex", "/dev/model-preferences", "/dev/builderella", "/dev/t3/" + task + "/thread"
 ] {
   precondition(DevRoute(path: address) != nil, address)
 }
 for address in [
-  "/dev/builderella?fleet=test", "/dev/deeptest", "/dev/machines?view=unknown", "/dev/work?source=unknown", "/dev/work?view=open&view=done",
-  "/dev/work?view=open&x=1", "/dev/work/" + task + "?x=1", "/dev//work", "/dev/work#top", "/comms/inbox",
+  "/dev/builderella?fleet=test", "/dev/deeptest", "/dev/machines?view=unknown",
+  "/dev/work?source=unknown", "/dev/work?view=open&view=done",
+  "/dev/work?view=open&x=1", "/dev/work/" + task + "?x=1", "/dev//work", "/dev/work#top", "/comms/inbox"
 ] {
   precondition(DevRoute(path: address) == nil, address)
 }
@@ -51,7 +52,7 @@ let sent = try JSONSerialization.data(withJSONObject: settings.sessions.json, op
 let back = DevUseSetting((try? JSONDecoder().decode(ChatValue.self, from: sent)) ?? .null)
 precondition(back == settings.sessions, "a use round-trips through its own JSON")
 let off = try JSONSerialization.data(withJSONObject: settings.builds.json, options: [.sortedKeys])
-precondition(String(decoding: off, as: UTF8.self) == #"{"enabled":false,"hours":null}"#)
+precondition(String(data: off, encoding: .utf8) == #"{"enabled":false,"hours":null}"#)
 
 settings.sessions.week?.hours["mon"] = DevDayHours(start: "20:00", end: "07:00")
 precondition(!settings.valid, "a day that ends before it starts waits")
@@ -104,7 +105,10 @@ precondition(retained["snapshot"]["rows"].items.first?.id == "first")
 precondition(!retained["snapshot"]["rows"].items[0]["canOrganize"].yes)
 let disabled = value(#"[{"executorId":"m","enabled":false,"available":true,"snapshot":null}]"#)
 precondition(DevSync.refresh(feed, disabled, path: feedPath) == disabled)
-let other = value(#"[{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"1","snapshot":{"environmentId":"different","rows":[]}}]"#)
+let other = value("""
+  [{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"1",
+    "snapshot":{"environmentId":"different","rows":[]}}]
+  """)
 precondition(DevSync.refresh(feed, other, path: feedPath) == other)
 
 let anchor = value("""
@@ -120,3 +124,11 @@ let withWork = DevExpanded.apply(expandedPage, row: anchor, cursor: "more",
 let resumedWork = DevSync.refresh(withWork, latest.devReplacing(["items": .array([anchor])]), path: route)
 precondition(DevExpanded.rows(resumedWork).map(DevSync.key) == ["a:m2", "a:m4"])
 precondition(DevExpanded.workCursor(anchor, resumedWork["expandedItems"][anchor.devItemKey]).isEmpty)
+
+let alert = value("""
+  {"kind":"executor_session","executorId":"studio","executorSession":{"sessionId":"paper/one"}}
+  """)
+let target = ChatAlertRoute.destination(alert)
+precondition(target == "/dev/studio/paper%2Fone")
+precondition(target.flatMap { DevRoute(path: $0) }?.value(2) == "paper/one")
+precondition(ChatAlertRoute.destination(value(#"{"kind":"executor_session"}"#)) == "/dev")

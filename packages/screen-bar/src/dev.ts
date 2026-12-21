@@ -4,7 +4,7 @@
  * advertises the ones it has in `window.__nessieNativeShell.nativeDev`.
  */
 export const NATIVE_DEV_SECTIONS = ['work', 'ticket', 'sessionLog', 'machines', 'machine', 't3Session',
-  'menu', 'session', 'build', 'ci', 'models', 'fleets'] as const
+  'menu', 'session', 'build', 'failingCI', 'models', 'fleets'] as const
 export type NativeDevSection = typeof NATIVE_DEV_SECTIONS[number]
 
 const ID = '[^/?#]+'
@@ -20,7 +20,7 @@ export const NATIVE_DEV_ROUTES: ReadonlyArray<{ section: NativeDevSection; patte
   { section: 'machine', pattern: new RegExp(`^/dev/computers/${ID}/?$`) },
   { section: 't3Session', pattern: new RegExp(`^/dev/t3/${ID}/${ID}/?$`) },
   { section: 'build', pattern: new RegExp('^/dev/builds/' + ID + '/?$') },
-  { section: 'ci', pattern: /^\/dev\/failing-ci\/?$/ },
+  { section: 'failingCI', pattern: /^\/dev\/failing-ci\/?$/ },
   { section: 'models', pattern: /^\/dev\/model-preferences\/?$/ },
   { section: 'fleets', pattern: /^\/dev\/builderella\/?$/ },
   { section: 'session', pattern: new RegExp('^/dev/(?!work/|t3/|deeptest/|machines/|computers/|builds/)' + ID + '/' + ID + '/?$') },

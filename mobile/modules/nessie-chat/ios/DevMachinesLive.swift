@@ -51,8 +51,7 @@ struct DevMachineTabs: View {
 
   var body: some View {
     Picker(devText("machines.views"), selection: Binding(get: { current }, set: { next in
-      if let machine { navigate(DevRoute.machine(machine, view: next)) }
-      else { navigate("/dev/machines?view=" + next) }
+      if let machine { navigate(DevRoute.machine(machine, view: next)) } else { navigate("/dev/machines?view=" + next) }
     })) {
       if machine != nil {
         Text(devText("native.machine.sessions")).tag("sessions")
@@ -91,9 +90,9 @@ struct DevMonitor: View {
               }
               DevRead(api: api, path: "/api/v1/executors/" + ClientsLink.segment(row.id) + "/monitor",
                       loadingKey: "machines.loading", errorKey: "monitor.unavailable",
-                      revision: revision, every: { _ in .seconds(5) }) { result in
+                      revision: revision, every: { _ in .seconds(5) }, content: { result in
                 readings(result["snapshot"])
-              }
+              })
             }
           }
         }
@@ -104,8 +103,7 @@ struct DevMonitor: View {
   }
 
   @ViewBuilder private func readings(_ data: ChatValue) -> some View {
-    if data == .null { NessieNotice(devText("monitor.unavailable")) }
-    else {
+    if data == .null { NessieNotice(devText("monitor.unavailable")) } else {
       NessieListRow(data["processor"].text, subtitle: DevWords.load(.object(["load": data])))
       if case .number(let gpu) = data["gpu"] { NessieListRow(devText("monitor.gpu"), meta: "\(Int(gpu))%") }
       if case .number(let disk) = data["diskUsedBytes"], case .number(let total) = data["diskTotalBytes"], total > 0 {
@@ -159,7 +157,7 @@ struct DevBuilds: View {
       if id == nil { DevMachineTabs(machine: nil, current: "builds", navigate: navigate) }
       if !result.isEmpty { NessieNotice(devWord("build.result", result)) }
       DevRead(api: api, path: path, loadingKey: "machines.loading", errorKey: "machines.loadError",
-              revision: revision, every: { _ in .seconds(5) }) { data in
+              revision: revision, every: { _ in .seconds(5) }, content: { data in
         let status = data["status"].text
         if status != "live" { NessieNotice(devWord("build", status)) }
         if status == "live", data["jobs"].items.isEmpty { NessieNotice(devText("build.empty")) }
@@ -183,7 +181,7 @@ struct DevBuilds: View {
         ForEach(data["workers"].items, id: \.id) { worker in
           NessieListRow(worker["label"].text, subtitle: devWord("build.worker", worker["state"].text))
         }
-      }
+      })
     }
     .navigationTitle(devText("machines.columns.builds"))
     .refreshable { revision += 1 }
@@ -201,8 +199,9 @@ struct DevBuilds: View {
         proof["confirmed"] = true
         Task {
           defer { busy = false; confirming = false; revision += 1 }
-          do { result = try await api.get(path + "/stop", "POST", proof)["result"].text }
-          catch { result = "unconfirmed" }
+          do {
+            result = try await api.get(path + "/stop", "POST", proof)["result"].text
+          } catch { result = "unconfirmed" }
         }
       }.disabled(busy)
     } else {

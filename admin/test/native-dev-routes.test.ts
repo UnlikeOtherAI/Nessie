@@ -37,7 +37,7 @@ test('every Dev address belongs to the screen that draws it', () => {
     [`/dev/computers/${id}`, 'machine'],
     [`/dev/computers/${id}?view=availability`, 'machine'],
     ['/dev', 'menu'],
-    ['/dev/failing-ci', 'ci'],
+    ['/dev/failing-ci', 'failingCI'],
     ['/dev/builderella', 'fleets'],
     ['/dev/model-preferences', 'models'],
     ['/dev/deeptest', null],
@@ -48,7 +48,7 @@ test('every Dev address belongs to the screen that draws it', () => {
   for (const [path, section] of cases) assert.equal(nativeDevSectionOf(path, false), section, path)
   // Beside a list column the root is the Work page, and the app draws it.
   assert.equal(nativeDevSectionOf('/dev', true), 'work')
-  assert.equal(nativeDevSectionOf('/dev/failing-ci', true), 'ci')
+  assert.equal(nativeDevSectionOf('/dev/failing-ci', true), 'failingCI')
 })
 
 test('the page and the iOS build use the same screen names and addresses', () => {

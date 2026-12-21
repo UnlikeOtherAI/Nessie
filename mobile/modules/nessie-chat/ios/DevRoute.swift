@@ -19,7 +19,7 @@ enum DevSection: String, CaseIterable {
   case menu
   case session
   case build
-  case ci
+  case failingCI
   case models
   case fleets
 
@@ -73,7 +73,7 @@ struct DevRoute: Equatable {
     case .menu: return devText("title")
     case .session: return devText("chat.title")
     case .build: return devText("build.name")
-    case .ci: return devText("dashboard.ci")
+    case .failingCI: return devText("dashboard.ci")
     case .models: return devText("modelPreferences.title")
     case .fleets: return devText("builderella.title")
     }
@@ -102,10 +102,10 @@ struct DevRoute: Equatable {
       (.machine, "/dev/computers/:machine"),
       (.t3Session, "/dev/t3/:machine/:session"),
       (.build, "/dev/builds/:buildId"),
-      (.ci, "/dev/failing-ci"),
+      (.failingCI, "/dev/failing-ci"),
       (.models, "/dev/model-preferences"),
       (.fleets, "/dev/builderella"),
-      (.session, "/dev/:machine/:session"),
+      (.session, "/dev/:machine/:session")
     ]
     return routes.map { ($0.0, $0.1.split(separator: "/")) }
   }()

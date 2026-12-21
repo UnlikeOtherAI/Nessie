@@ -100,8 +100,7 @@ private struct DevSessionViewers: View {
     }
     .task(id: revision) {
       loadFailed = false
-      do { viewers = try await api.get(path).items }
-      catch { if !Task.isCancelled { loadFailed = true } }
+      do { viewers = try await api.get(path).items } catch { if !Task.isCancelled { loadFailed = true } }
     }
   }
 

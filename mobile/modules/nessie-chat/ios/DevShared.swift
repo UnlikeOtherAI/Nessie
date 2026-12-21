@@ -156,7 +156,7 @@ enum DevWords {
     let until = now["changesAt"].text
     return [
       reason.isEmpty ? devText("placement.notFree") : devWord("admission", reason),
-      until.isEmpty ? nil : devText("placement.until", ["time": DevTime.change(until)]),
+      until.isEmpty ? nil : devText("placement.until", ["time": DevTime.change(until)])
     ].compactMap { $0 }.joined(separator: " · ")
   }
 
@@ -176,8 +176,8 @@ enum DevWords {
     return parts.isEmpty ? devText("machines.noReading") : parts.joined(separator: " · ")
   }
 
-  static func osSymbol(_ os: String) -> String {
-    switch os {
+  static func osSymbol(_ platform: String) -> String {
+    switch platform {
     case "macos": return "apple.logo"
     case "windows": return "pc"
     case "linux": return "server.rack"
@@ -206,7 +206,7 @@ struct DevRead<Content: View>: View {
   /// How long to wait before reading again, given the last answer; nil to stop.
   var every: (ChatValue) -> Duration? = { _ in .seconds(10) }
   var cacheOnly = false
-  var request: (() async throws -> ChatValue)? = nil
+  var request: (() async throws -> ChatValue)?
   @ViewBuilder let content: (ChatValue) -> Content
   @Environment(\.nativeClientsPageVisible) private var visible
   @State private var result: (key: ClientsReadKey, value: Result<ChatValue, Error>)?
@@ -337,7 +337,7 @@ struct DevDoorway: View {
         Text(devText("doorway.body")).fixedSize(horizontal: false, vertical: true)
         // The button names the place, so a person knows they are leaving Dev.
         Button(devText("common.setupDoorway.action", ["place": [
-          devText("shell.navigation.admin"), devText("shell.adminNav.adminNavigation.groups.computers"),
+          devText("shell.navigation.admin"), devText("shell.adminNav.adminNavigation.groups.computers")
         ].joined(separator: " › ")])) { navigate("/admin/computers") }
           .buttonStyle(.borderedProminent)
       }

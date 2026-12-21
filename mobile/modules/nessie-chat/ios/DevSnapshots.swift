@@ -10,6 +10,11 @@ actor DevSnapshots {
   private let manager = FileManager.default
   private let day: TimeInterval = 86_400
   private let maxBytes = 32 * 1024 * 1024
+  private struct Record {
+    let url: URL
+    let modified: Date
+    let bytes: Int
+  }
   private var tickets: [String: UUID] = [:]
 
   private func file(_ api: ChatAPI, _ path: String) -> URL {
@@ -47,16 +52,16 @@ actor DevSnapshots {
       try bytes.write(to: url, options: [.atomic, .completeFileProtection])
       let keys: Set<URLResourceKey> = [.contentModificationDateKey, .fileSizeKey]
       let files = try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
-      let records = files.compactMap { entry -> (URL, Date, Int)? in
+      let records = files.compactMap { entry -> Record? in
         guard let info = try? entry.resourceValues(forKeys: keys), let date = info.contentModificationDate,
           let size = info.fileSize else { return nil }
-        return (entry, date, size)
-      }.sorted { $0.1 > $1.1 }
+        return Record(url: entry, modified: date, bytes: size)
+      }.sorted { $0.modified > $1.modified }
       var total = 0
       for (index, record) in records.enumerated() {
-        total += record.2
-        if total > maxBytes || index >= 128 || -record.1.timeIntervalSinceNow >= day {
-          try? manager.removeItem(at: record.0)
+        total += record.bytes
+        if total > maxBytes || index >= 128 || -record.modified.timeIntervalSinceNow >= day {
+          try? manager.removeItem(at: record.url)
         }
       }
     } catch { /* A full disk or locked device cannot prevent a live read. */ }
@@ -70,8 +75,7 @@ actor DevSnapshots {
     defer { if tickets[url.path] == ticket { tickets[url.path] = nil } }
     do {
       let value: ChatValue
-      if let request { value = try await request() }
-      else if path.hasSuffix("/transcript") {
+      if let request { value = try await request() } else if path.hasSuffix("/transcript") {
         let cursor = read(api, path)?["cursor"].count ?? 0
         value = try await api.get(path + "?after=" + String(cursor))
       } else { value = try await api.get(path) }
@@ -119,7 +123,7 @@ actor DevSnapshots {
     if let current = read(api, path), current["olderCursor"].text == cursor,
       current["session"].id == page["session"].id {
       let merged = current.devReplacing([
-        "entries": DevSync.join(page["entries"].items, current["entries"].items), "olderCursor": page["olderCursor"],
+        "entries": DevSync.join(page["entries"].items, current["entries"].items), "olderCursor": page["olderCursor"]
       ])
       save(merged, to: file(api, path))
     }

@@ -42,7 +42,7 @@ struct DevPage: View {
         DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
       }
     case .build: DevBuilds(api: api, id: route.value(2), navigate: navigate)
-    case .ci: DevCI(api: api, navigate: navigate)
+    case .failingCI: DevCI(api: api, navigate: navigate)
     case .models: DevModels(api: api)
     case .fleets: DevFleets(api: api, open: navigate)
     case .session:
@@ -109,8 +109,7 @@ struct DevWorkPage: View {
         loadingKey: "work.loading",
         errorKey: "work.loadError",
         revision: revision,
-        every: { _ in view == "open" ? .seconds(10) : nil }
-      ) { data in
+        every: { _ in view == "open" ? .seconds(10) : nil }, content: { data in
         let items = data["items"].items
         if items.isEmpty && view == "open" {
           DevFirstWork(api: api, navigate: navigate)
@@ -124,7 +123,7 @@ struct DevWorkPage: View {
             }
           }
         }
-      }
+      })
       if view == "open" {
         DevCatalog(api: api, machine: nil, revision: revision, navigate: navigate)
       }
@@ -146,14 +145,13 @@ private struct DevFirstWork: View {
       path: "/api/v1/executors/dev/machines",
       loadingKey: "work.loading",
       errorKey: "work.loadError",
-      every: { _ in nil }
-    ) { data in
+      every: { _ in nil }, content: { data in
       if data["machines"].items.isEmpty {
         DevDoorway(navigate: navigate)
       } else {
         Section { Text(devText("work.empty.open")) }
       }
-    }
+    })
   }
 }
 
@@ -168,7 +166,7 @@ private struct DevWorkRow: View {
     return [
       agent.isEmpty ? nil : agent,
       sessions.isEmpty ? devText("work.notStarted") : devCount("work.sessions", sessions.count),
-      machines.isEmpty ? nil : machines.joined(separator: ", "),
+      machines.isEmpty ? nil : machines.joined(separator: ", ")
     ].compactMap { $0 }.joined(separator: " · ")
   }
 
@@ -212,7 +210,7 @@ struct DevSessionRow: View {
     VStack(alignment: .leading, spacing: 4) {
       Text([
         devWord("sessionRole", session["role"].text), devWord("sessionSource", session["source"].text),
-        DevTime.relative(session["updatedAt"].text),
+        DevTime.relative(session["updatedAt"].text)
       ].filter { !$0.isEmpty }.joined(separator: " · "))
         .font(.caption).foregroundStyle(palette.textMuted)
       Text(session["title"].text).font(.headline).fixedSize(horizontal: false, vertical: true)

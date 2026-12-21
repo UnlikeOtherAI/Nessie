@@ -136,12 +136,12 @@ struct DevT3SessionDetailPage: View {
               NessieButton(devText("detail.loadWork")) { expand(row, cursor: cursor) }.disabled(busy)
             }
             DevT3Item(load: { expand(row, cursor: "") }, bodyItem: extra["body"],
-                      row: row, pending: pending, enabled: canSend && !busy) { body in
+                      row: row, pending: pending, enabled: canSend && !busy, respond: { body in
               perform("t3Session.requests.failed") {
                 let result = try await api.get(path + "/respond", "POST", body)
                 guard result["responded"].yes else { throw URLError(.badServerResponse) }
               }
-            }
+            })
           }
         }
         ForEach(sent.filter { !known.contains($0.id) }, id: \.id) { message in bubble(message) }
@@ -190,8 +190,7 @@ struct DevT3SessionDetailPage: View {
     errorKey = nil
     Task { @MainActor in
       defer { busy = false }
-      do { try await action(); revision += 1 }
-      catch { errorKey = key }
+      do { try await action(); revision += 1 } catch { errorKey = key }
     }
   }
 
@@ -237,7 +236,8 @@ struct DevT3SessionDetailPage: View {
       guard result["delivered"].yes else { throw URLError(.badServerResponse) }
       let messageID = "nessie-" + id
       if !sent.contains(where: { $0.id == messageID }) {
-        sent.append(.object(["id": .string(messageID), "kind": .string("user"), "text": .string(text), "at": result["steeredAt"]]))
+        sent.append(.object(["id": .string(messageID), "kind": .string("user"),
+                             "text": .string(text), "at": result["steeredAt"]]))
       }
       draft.clear()
     }

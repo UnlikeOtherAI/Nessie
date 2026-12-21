@@ -25,13 +25,16 @@ extension ChatValue {
     case .array(let rows): return .array(rows.map(\.devDisplay))
     case .object(let fields):
       var saved = fields
-      if fields["rootNames"] != nil || fields["transcriptVersion"] != nil || fields["bridgeReady"] != nil { saved["restored"] = .flag(true) }
+      if fields["rootNames"] != nil || fields["transcriptVersion"] != nil || fields["bridgeReady"] != nil {
+        saved["restored"] = .flag(true)
+      }
       for name in ["token", "credential", "proof", "ownerKey", "secret", "authorization", "screen",
                    "accessToken", "stop", "runtimeRequests", "requests"] {
         saved[name] = nil
       }
       for name in ["canSend", "canInteract", "canManage", "canShare", "canOrganize", "canEdit",
-                   "canInterrupt", "canClose", "canPause", "canConfigure", "canStart", "answerable", "viewerOwns"] where saved[name] != nil {
+                   "canInterrupt", "canClose", "canPause", "canConfigure", "canStart",
+                   "answerable", "viewerOwns"] where saved[name] != nil {
         saved[name] = .flag(false)
       }
       return .object(saved.mapValues(\.devDisplay))
@@ -55,7 +58,7 @@ enum DevSync {
     current.devReplacing([
       "messages": join(page["messages"].items, current["messages"].items),
       "items": join(page["items"].items, current["items"].items),
-      "historyCursor": page["nextCursor"], "hasMoreHistory": page["hasMoreHistory"],
+      "historyCursor": page["nextCursor"], "hasMoreHistory": page["hasMoreHistory"]
     ])
   }
 
@@ -105,7 +108,7 @@ enum DevSync {
     guard next["hasMoreHistory"].yes, let first = next[field].items.first,
       prior[field].items.contains(where: { key($0) == key(first) }) else { return next }
     var merged: [String: ChatValue] = [
-      "historyCursor": prior["historyCursor"], "hasMoreHistory": prior["hasMoreHistory"],
+      "historyCursor": prior["historyCursor"], "hasMoreHistory": prior["hasMoreHistory"]
     ]
     for name in ["messages", "items"] {
       let latest = next[name].items

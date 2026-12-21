@@ -20,13 +20,15 @@ struct DevT3Drawer: View {
         if kind == "terminal" {
           Text(devText("t3Session.drawers.computerSession", ["machine": detail["machineLabel"].text, "id": thread]))
             .textSelection(.enabled)
-          NessieButton(devText("t3Session.drawers.openComputer")) { navigate(DevRoute.machine(machine, view: "sessions")) }
+          NessieButton(devText("t3Session.drawers.openComputer")) {
+            navigate(DevRoute.machine(machine, view: "sessions"))
+          }
         } else {
           let diff = kind == "branches"
           let workspace = detail["thread"]["worktreePath"].text
           if diff {
             Text(item["branch"].text.isEmpty ? devText("t3Session.drawers.defaultBranch") : item["branch"].text)
-            if item["pullRequestCount"].count > 0 {
+            if item["pullRequestCount"].count >= 1 {
               Text(devCount("t3Session.drawers.prCount", item["pullRequestCount"].count))
             }
           } else { Text(workspace.isEmpty ? item["projectTitle"].text : workspace) }
@@ -55,7 +57,9 @@ struct DevT3Drawer: View {
         let text = data.text.isEmpty ? data["diff"].text : data.text
         inspection = text.isEmpty ? devText("t3Session.drawers.emptyDiff") : text
       } else {
-        let files = data["entries"].items.prefix(120).map { $0["path"].text.isEmpty ? $0["name"].text : $0["path"].text }
+        let files = data["entries"].items.prefix(120).map {
+          $0["path"].text.isEmpty ? $0["name"].text : $0["path"].text
+        }
         inspection = files.isEmpty ? devText("t3Session.drawers.noFiles") : files.joined(separator: "\n")
       }
     } catch { inspection = devText("t3Session.drawers.loadFailed") }
@@ -75,13 +79,15 @@ struct DevT3Item: View {
     let item = bodyItem == .null ? row["item"] : bodyItem
     let kind = item["type"].text
     let id = item.id.isEmpty ? row["sourceItemId"].text : item.id
-    let omitted = ["textOmitted", "outputOmitted", "filesOmitted", "promptOmitted", "resultOmitted"].contains { item[$0].yes }
+    let omitted = ["textOmitted", "outputOmitted", "filesOmitted", "promptOmitted", "resultOmitted"]
+      .contains { item[$0].yes }
     if omitted {
       NessieButton(devText("detail.loadItem")) { load() }
     } else if ["approval_request", "user_input_request", "secret_request"].contains(kind) {
       let request = item["requestId"].text.isEmpty ? id : item["requestId"].text
-      if kind == "secret_request" { NessieNotice(devDetails(item["label"].text, item["reason"].text)) }
-      else if pending.contains(request) && enabled {
+      if kind == "secret_request" {
+        NessieNotice(devDetails(item["label"].text, item["reason"].text))
+      } else if pending.contains(request) && enabled {
         DevT3Prompt(item: item, request: request, respond: respond)
       } else { DevNote(text: item["prompt"].text) }
     } else if kind == "user_message" || kind == "assistant_message" {
@@ -130,9 +136,13 @@ private struct DevT3Prompt: View {
         let current = answers[question.id] ?? []
         ForEach(question["options"].items, id: \.self) { option in
           let value = option["value"].text.isEmpty ? option["label"].text : option["value"].text
-          NessieListRow(option["label"].text, subtitle: option["description"].text, isEmphasized: current.contains(value)) {
-            if !question["multiSelect"].yes { answers[question.id] = [value] }
-            else { answers[question.id] = current.contains(value) ? current.filter { $0 != value } : current + [value] }
+          NessieListRow(option["label"].text, subtitle: option["description"].text,
+                        isEmphasized: current.contains(value)) {
+            if !question["multiSelect"].yes {
+              answers[question.id] = [value]
+            } else {
+              answers[question.id] = current.contains(value) ? current.filter { $0 != value } : current + [value]
+            }
           }
         }
         if !question["multiSelect"].yes || question["options"].items.isEmpty {
@@ -144,8 +154,7 @@ private struct DevT3Prompt: View {
         var values: [String: Any] = [:]
         for question in questions {
           let answers = self.answers[question.id] ?? []
-          if question["multiSelect"].yes { values[question.id] = answers }
-          else { values[question.id] = answers.first }
+          if question["multiSelect"].yes { values[question.id] = answers } else { values[question.id] = answers.first }
         }
         respond(["kind": "respond", "requestId": request, "answers": values])
       }
