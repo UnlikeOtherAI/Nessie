@@ -18,8 +18,8 @@ On return to the foreground, refresh Calendar and recheck Mail’s account direc
 visible list and thread, even if the change stream is still connected. Contacts refreshes every 15 seconds while visible and
 idle. During credential renewal, keep the Calendar editor mounted and block saves until the
 current account can read the event again. Drop the editor if that read confirms access loss.
-Outbox polls while visible and retains edits and the pending save identity per item and viewer in the active team
-session. Retire those entries on loss of access, a team change or session retirement.
+Outbox polls while visible. Edits save themselves; an unsaved edit and the pending save identity stay per item and
+viewer in the active team session. Retire those entries on loss of access, a team change or session retirement.
 
 Mail opens a thread selected from the inbox within the same owner on phones and tablets.
 Direct thread links still open their own route. From 540 dp of available content width,

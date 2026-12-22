@@ -58,4 +58,11 @@ that retry restores the affected controls. Check same-page Outbox and
 Newsletter filters with a renewed grant, and switch Newsletter content between
 editing and preview while a local edit is pending.
 
+Open an Outbox email on an iPhone. It must fill the screen without the tab bar.
+Type until the text is longer than the screen: the page scrolls, the caret stays
+above the keyboard and the signature moves down with the text. Tap To, leave Cc
+empty and tap the message; Cc must go away. Use the formatting bar and the
+paperclip above the keyboard. Open an email prepared from an address you do not
+answer on, press Send and choose your own address.
+
 Run `node --test mobile/test/clients-native/fixture.test.mjs` to check the loopback HTTP fixture independently. Run `node mobile/test/clients-routes/run.mjs` on a Swift host for Clients route parsing and query preservation. Run `node mobile/test/clients-record-finance/run.mjs` for the Finance authority-change regression after integrating the recovered Finance sources. The standalone Swift sources under `mobile/test/clients-outreach`, `mobile/test/clients-settings-field-recovery` and `mobile/test/contact-form-detail` cover the recovered editor and read-state regressions.

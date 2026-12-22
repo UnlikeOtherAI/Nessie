@@ -218,9 +218,12 @@ for these checks. Use the synthetic account, never a customer account.
 - In Clients → Contact forms, open Studio enquiries. Check the form fields before
   opening Messages. The first read receipt fails. Check that only marking the
   message read is reported as failed. Retry in place, then check the unread
-  count. In Outbox, edit a draft
-  through a failed refresh and check that a repeated word can be formatted
-  independently of its other occurrences.
+  count. In Outbox, open an email. Check that it fills the phone without the tab bar, that a
+  long message grows the page instead of scrolling inside a box, and that the signature sits
+  directly below it. Tap To and check that Cc appears, then leaves when it stays empty. Tap the
+  message, use the formatting bar and the paperclip above the keyboard, and go Back without
+  saving; the edit must be there on return. Edit through a failed refresh and check that a
+  repeated word can be formatted independently of its other occurrences.
 Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
 directory request and room response. Record the visible screen separately. A response
 timestamp alone cannot establish the time at which a person could use the screen.
@@ -307,8 +310,8 @@ the first column. Use `reset` to restore the synthetic accounts between journeys
 
 | Scenario | Check in the app |
 | --- | --- |
-| `lose-outbox-receipt` | Edit the Studio proofreader message and save. The server commits and returns 503. Check the fetched text against the local draft. No conflict or second PATCH should be required. Repeat with `advance-outbox` before Save to see a real conflict. |
-| `race-outbox-patch` | Open the item after arming this case. Change the message and confirm Send. A second editor changes it between PATCH and its response. Keep the local words available to reapply and verify `dispatchAttempts` remains zero. |
+| `lose-outbox-receipt` | Edit the Studio proofreader message and wait for it to save. The server commits and returns 503. Check the fetched text against the local draft. No conflict or second PATCH should be required. Repeat with `advance-outbox` before the pause that saves to see a real conflict. |
+| `race-outbox-patch` | Open the item after arming this case. Change the message and press Send. A second editor changes it between PATCH and its response. Keep the local words available to reapply and verify `dispatchAttempts` remains zero. |
 | `lose-meeting-receipt` | Schedule a meeting. The service records it but returns 502. Check the calendar from the retained editor. The meeting must appear once. |
 | `fail-rsvp` | Open Launch checklist. Check the time, room and organiser. Accept once to see a failure, then retry to see the conflict with Paper samples. Reopen to check the accepted response. |
 | `room-member` | In print-studio, add and remove your assistant. Alex’s assistant must remain present. Check that the agent placement actions are absent. |
@@ -392,7 +395,7 @@ succeeds, stop retrying and verify that composing again does not repost it.
 - Open a presentation with two inherited gradient stops at 10%. Check the sharp transition
   at one tenth of the slide. Check a radial master with an off-centre focus and a
   rectangle with a separate linear fill. In the Outbox, paste a subject surrounded by U+FEFF, edit
-  the body and save. An unchanged server-normalized result must not trigger a conflict.
+  the body and wait for it to save. An unchanged server-normalized result must not trigger a conflict.
 
 ## Agent conversations, attachments and uncertain email
 

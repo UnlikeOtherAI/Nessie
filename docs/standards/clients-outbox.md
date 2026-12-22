@@ -53,7 +53,37 @@ lock (`lockOutboxItem`). A newer revision is refused
 channel and the failure codes are SQL `CHECK` constraints.
 
 Each list is a view: To review, Scheduled, With the agent, Sent (sent and
-sending), Skipped (`outboxViewOfStatus`).
+sending), Won’t send (`outboxViewOfStatus`). The button that puts a message there
+says **Don’t send**. The stored status, the `?view=` value and the MCP action
+keep `skipped` and `skip`.
+
+## On a phone
+
+A prepared message fills the phone: no cards, no borders and no tab bar
+(`isFullScreenTaskRoute`). A tablet keeps its list and navigation beside it.
+SwiftUI (`ClientsOutreachReader`) and Compose (`OutboxReader`) follow the same
+rules:
+
+- The top bar holds Back, **More** and a paper plane that sends at once.
+- To, Cc, From, Subject and the message are lines separated by hairlines. Cc
+  shows when it has an address or while the address rows are being edited, and
+  leaves again if it stays empty.
+- The message grows with its text and the page scrolls. The signature follows
+  directly under it and cannot be edited there.
+- Formatting and the paperclip appear above the keyboard while the message has
+  the focus.
+- Edits save themselves after a pause, on Back and before Send. A save whose
+  answer was lost is recognised when the message is read again, so it is not
+  reported as another person's edit.
+- **More** holds Schedule, Send back to agent, Track opens, the signature
+  choice, Undo my edits, Revision history, Why this message and Don’t send.
+- A notice appears only when something needs attention or the message can no
+  longer be edited. The list already says that a message waits for review.
+- Senders come from `/api/v1/comms/outbox/email-senders`, as on the web. That
+  list includes the reader's own private mailboxes, which
+  `/api/v1/comms/endpoints` leaves out. If the draft's From is an address the
+  reader cannot send from, Send offers their own addresses. Only a reader with
+  no address at all is told who can send it.
 
 ## Who may do what
 
@@ -83,7 +113,7 @@ same functions.
   senders and editable first-message email drafts in the selected team. `outbox_set_sender` saves
   the From address and an optional Markdown signature on up to 50 reviewed drafts. A stale revision
   rolls back the whole selection. Each message stays in To review until the owner sends it.
-- **Edit, Skip, Review again, Cancel schedule and Send back** need a responder
+- **Edit, Don’t send, Review again, Cancel schedule and Send back** need a responder
   or manager grant on the channel the item was prepared on, or being the person whose request it
   answers (`outboxAnswerableWhere`, checked under the item's lock by
   `lockOutboxItem`). Anyone else who reads it is refused
