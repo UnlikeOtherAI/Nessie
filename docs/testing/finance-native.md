@@ -54,7 +54,9 @@ capture real pay, email codes or tax data in a screenshot.
   Leave the disputed amount blank, then try an explicit zero. Reject amounts
   above either available balance and a disputed part above the allocation.
 - Reverse an allocation in full. Keep the original visible and prevent a
-  second reversal. Record an observed refund and verify that it changes
+  second reversal. Enter the refund reference, amount and date in different
+  orders. Check each value survives edits to the other fields. Go back from
+  review to edit, then cancel. Record a refund and verify that it changes
   available money without reducing the invoice balance. Compare earlier
   effective and known times in UTC. An incomplete read must show an error.
 - Interrupt each confirmation. Try another action on the same ledger.
@@ -96,6 +98,12 @@ capture real pay, email codes or tax data in a screenshot.
 
 ## Business settings
 
+- Open `/employers`. Check that Maple uses day 28 until the future version
+  takes effect. Change to weekly and check that day 8 cannot be saved.
+  Create an employer. Add a department and remove Design. Both people must
+  move to a different department. In `/preferences`, toggle the second
+  approval, add a deduction, edit its effective date, and check that saving
+  a difference above 100% is blocked. Check both tabs with read-only access.
 - In the offline `/access` probe, change Robin from cash book reader to
   bookkeeper, then clear the role. In payroll, keep manager and add approver.
   Select Operations and save. Check that only Operations is selected after

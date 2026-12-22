@@ -141,10 +141,16 @@ internal fun LedgerDenied(scope: LedgerScope) {
     }
 }
 
+internal fun PageSession.settingsAddress(section: String, employer: String = ""): String {
+    val params = mapOf("section" to if (section == "banks") "" else section,
+        "entityId" to uri.getQueryParameter("entityId").orEmpty(), "employer" to employer).filterValues { it.isNotEmpty() }
+    return if (params.isEmpty()) "/admin/finance" else clientsQuery("/admin/finance", params)
+}
+
 @Composable
 internal fun FinanceSettingsTabs(session: PageSession, section: String, current: () -> Boolean) {
     val tabs = listOf("entities", "banks", "reporting", "labels", "issuer", "ledger", "access", "employers", "payroll")
     NessieTabStrip(section, {
-        if (current()) session.open(if (it == "banks") "/admin/finance" else "/admin/finance?section=" + it)
+        if (current()) session.open(session.settingsAddress(it))
     }, tabs.map { NessieTab(it, session.finance("bankSettings.tabs." + it)) })
 }

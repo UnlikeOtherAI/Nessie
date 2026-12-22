@@ -116,6 +116,14 @@ private struct BusinessRow: View {
   }
 }
 
+func businessCountries() -> [NessieOption<String>] {
+  let locale = chatLocale()
+  let options = invoiceCountries.map { spec in
+    (spec.code, (locale.localizedString(forRegionCode: spec.code) ?? spec.code) + " (" + spec.code + ")")
+  }
+  return options.sorted { $0.1.localizedCompare($1.1) == .orderedAscending }.map { NessieOption($0.0, $0.1) }
+}
+
 private struct BusinessForm: View {
   let first: Bool
   let save: ([String: Any]) -> Void
@@ -132,20 +140,12 @@ private struct BusinessForm: View {
     values["currency"] ?? invoiceCountries.first { $0.code == country }?.currency ?? "GBP"
   }
 
-  private var countries: [NessieOption<String>] {
-    let locale = chatLocale()
-    let options = invoiceCountries.map { spec in
-      (spec.code, (locale.localizedString(forRegionCode: spec.code) ?? spec.code) + " (" + spec.code + ")")
-    }
-    return options.sorted { $0.1.localizedCompare($1.1) == .orderedAscending }.map { NessieOption($0.0, $0.1) }
-  }
-
   var body: some View {
     NessieSection(businessCopy("addTitle")) {
       field("name", required: true)
       let region = businessCopy("fields.country")
       NessieFormField(region, isRequired: true) {
-        NessieSelect(region, selection: $country, options: countries)
+        NessieSelect(region, selection: $country, options: businessCountries())
       }
       let type = businessCopy("fields.kind")
       NessieFormField(type, isRequired: true) {

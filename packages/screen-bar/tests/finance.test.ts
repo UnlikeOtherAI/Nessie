@@ -195,6 +195,13 @@ test('access checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/admin/finance?section=access&person=abc'), null)
 })
 
+test('payrollSetup checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/admin/finance?section=payroll'), 'payrollSetup')
+  assert.equal(nativeFinanceSection('/admin/finance?section=employers&employer=new'), 'payrollSetup')
+  assert.equal(nativeFinanceSection('/admin/finance?section=employers&employer=bad'), null)
+  assert.equal(nativeFinanceSection('/admin/finance?section=payroll&employer=new'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

@@ -23,6 +23,7 @@ struct FinanceRoute: Equatable {
     case compliance
     case businesses
     case access
+    case payrollSetup
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -61,6 +62,7 @@ struct FinanceRoute: Equatable {
     if section == .compliance { return financeCopy("compliance.title") }
     if section == .businesses { return financeCopy("entities.title") }
     if section == .access { return financeCopy("access.title") }
+    if section == .payrollSetup { return financeCopy("payrollSetup." + (params["section"] ?? "payroll")) }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -128,12 +130,9 @@ struct FinanceRoute: Equatable {
       ["deadlines", "registers", "catalogue"].contains(query["tab"] ?? "deadlines") {
       section = .compliance
       recordID = nil
-    } else if path == "/admin/finance", query["section"] == "entities", only("section", "entityId") {
-      section = .businesses
-      recordID = nil
-    } else if path == "/admin/finance", query["section"] == "access", only("section", "entityId") {
-      section = .access
-      recordID = nil
+    } else if path == "/admin/finance", let settings = Self.settings(query) {
+      section = settings.0
+      recordID = settings.1
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1
@@ -142,6 +141,20 @@ struct FinanceRoute: Equatable {
       recordID = personal.1
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  private static func settings(_ query: [String: String]) -> (Section, String?)? {
+    func only(_ keys: String...) -> Bool { query.keys.allSatisfy(keys.contains) }
+    if query["section"] == "employers", only("section", "entityId", "employer") {
+      return (.payrollSetup, query["employer"] == "new" ? nil : query["employer"])
+    }
+    guard only("section", "entityId") else { return nil }
+    switch query["section"] {
+    case "entities": return (.businesses, nil)
+    case "access": return (.access, nil)
+    case "payroll": return (.payrollSetup, nil)
+    default: return nil
+    }
   }
 
   private static func commercial(_ path: String, query: [String: String]) -> (Section, String?)? {

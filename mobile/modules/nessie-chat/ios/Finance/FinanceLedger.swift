@@ -151,6 +151,14 @@ struct LedgerDenied: View {
   }
 }
 
+extension FinanceSession {
+  func settingsAddress(_ section: String, employer: String = "") -> String {
+    financePath("/admin/finance", [
+      "section": section == "banks" ? "" : section, "entityId": route.params["entityId"] ?? "", "employer": employer
+    ])
+  }
+}
+
 struct FinanceSettingsTabs: View {
   let session: FinanceSession
   let section: String
@@ -158,7 +166,7 @@ struct FinanceSettingsTabs: View {
   private let tabs = ["entities", "banks", "reporting", "labels", "issuer", "ledger", "access", "employers", "payroll"]
   var body: some View {
     NessieTabStrip(selection: Binding(get: { section }, set: {
-      if current() { session.open(financePath("/admin/finance", ["section": $0 == "banks" ? "" : $0])) }
+      if current() { session.open(session.settingsAddress($0)) }
     }), tabs: tabs.map { NessieTab($0, financeCopy("bankSettings.tabs." + $0)) })
   }
 }
