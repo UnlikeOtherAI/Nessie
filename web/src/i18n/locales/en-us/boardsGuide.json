@@ -97,6 +97,13 @@
       "If you close the dialog before creating the ticket, your draft is kept for next time."
     ]
   },
+  "ticketNumbers": {
+    "title": "Ticket numbers",
+    "text": [
+      "Every ticket has a number in its project, shown after the project's abbreviation: <strong>ERP-42</strong> is ticket 42 in the project ERP. Any ticket search finds it by the whole key, by the number alone or by part of the title.",
+      "Nessie picks the abbreviation. To change it, open the project's <strong>Settings</strong> → <strong>General</strong> → <strong>Abbreviation</strong>. It has 2 to 10 letters or digits, and no two projects in a team share one. The keys you see change; ticket numbers and links stay the same."
+    ]
+  },
   "assign": {
     "title": "Assign it to a person or an agent",
     "text": [
@@ -177,6 +184,20 @@
       "To put a ticket in an epic, choose the <strong>Epic</strong> in the ticket, or drag its card onto the epic's card.",
       "An epic shows <strong>Tickets in this epic</strong> and how many are done. <strong>Add ticket</strong> creates a new one inside it; <strong>Add existing…</strong> brings in a ticket already on the board.",
       "An epic cannot be inside another epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependencies",
+    "text": [
+      "A dependency says that a ticket waits for another one. A ticket can depend on several others and several can depend on it, also across projects in your team."
+    ],
+    "steps": [
+      "Open the ticket and find <strong>Depends on</strong>.",
+      "Choose <strong>Add dependency</strong>, search by title or number and pick a ticket. Repeat for each one.",
+      "To take one away, choose <strong>Remove</strong> beside it (a cross on a phone)."
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> lists the tickets that depend on this one, and a card on the board shows how many unfinished tickets it waits for. Nessie refuses a dependency that would make a circle and says why. A dependency informs people and agents; it does not stop anyone moving a ticket."
     ]
   },
   "labels": {

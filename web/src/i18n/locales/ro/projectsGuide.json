@@ -66,6 +66,12 @@
       "Schimbați-l în <strong>Setări</strong> → <strong>General</strong> → <strong>Vizibilitate</strong>. Pagina spune ce înseamnă schimbarea imediat ce o faceți."
     ]
   },
+  "sharedTeams": {
+    "title": "Proiecte partajate cu altă echipă",
+    "text": [
+      "Când un panou dintr-un proiect este partajat cu altă echipă, imaginea mică a acelei echipe apare lângă numele proiectului în liste și în partea de sus a proiectului. Un panou primit arată imaginea echipei de la care provine."
+    ]
+  },
   "agents": {
     "title": "Agenți într-un proiect",
     "text": [

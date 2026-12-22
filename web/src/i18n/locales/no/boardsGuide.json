@@ -97,6 +97,13 @@
       "Hvis du lukker dialogen før du oppretter saken, lagres utkastet ditt til neste gang."
     ]
   },
+  "ticketNumbers": {
+    "title": "Saksnumre",
+    "text": [
+      "Hver sak har et nummer i prosjektet sitt, vist etter prosjektets forkortelse: <strong>ERP-42</strong> er sak 42 i prosjektet ERP. Ethvert søk etter saker finner den på hele nøkkelen, på nummeret alene eller på en del av tittelen.",
+      "Nessie velger forkortelsen. Du endrer den i prosjektets <strong>Innstillinger</strong> → <strong>Generelt</strong> → <strong>Forkortelse</strong>. Den har 2 til 10 bokstaver eller sifre, og to prosjekter i et team kan ikke ha den samme. Nøklene du ser, endres; saksnumre og lenker forblir de samme."
+    ]
+  },
   "assign": {
     "title": "Tildel den til en person eller en agent",
     "text": [
@@ -177,6 +184,20 @@
       "For å legge en sak i en epic velger du <strong>Epic</strong> i saken, eller drar kortet inn over epicens kort.",
       "En epic viser <strong>Saker i denne epicen</strong> og hvor mange som er ferdige. <strong>Legg til sak</strong> oppretter en ny inni den; <strong>Legg til eksisterende…</strong> henter inn en sak som allerede er på tavlen.",
       "En epic kan ikke ligge inni en annen epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Avhengigheter",
+    "text": [
+      "En avhengighet sier at en sak venter på en annen. En sak kan avhenge av flere andre, og flere kan avhenge av den, også på tvers av prosjekter i teamet ditt."
+    ],
+    "steps": [
+      "Åpne saken og finn <strong>Avhenger av</strong>.",
+      "Velg <strong>Legg til avhengighet</strong>, søk på tittel eller nummer og velg en sak. Gjenta for hver av dem.",
+      "Velg <strong>Fjern</strong> ved siden av for å ta bort en (et kryss på telefonen)."
+    ],
+    "after": [
+      "<strong>Venter på denne saken</strong> viser sakene som avhenger av denne, og et kort på tavlen viser hvor mange uferdige saker det venter på. Nessie avviser en avhengighet som ville dannet en sirkel, og sier hvorfor. En avhengighet informerer mennesker og agenter; den hindrer ingen i å flytte en sak."
     ]
   },
   "labels": {

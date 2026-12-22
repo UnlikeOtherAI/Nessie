@@ -66,6 +66,12 @@
       "<strong>Ayarlar</strong> → <strong>Genel</strong> → <strong>Görünürlük</strong> bölümünde değiştirin. Sayfa, değişikliği yaptığınız anda ne anlama geldiğini söyler."
     ]
   },
+  "sharedTeams": {
+    "title": "Başka bir ekiple paylaşılan projeler",
+    "text": [
+      "Bir projedeki pano başka bir ekiple paylaşıldığında, o ekibin küçük resmi listelerde proje adının yanında ve projenin üst kısmında görünür. Aldığınız bir pano, geldiği ekibin resmini gösterir."
+    ]
+  },
   "agents": {
     "title": "Bir projedeki ajanlar",
     "text": [

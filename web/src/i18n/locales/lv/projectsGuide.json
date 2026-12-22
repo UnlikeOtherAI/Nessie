@@ -66,6 +66,12 @@
       "Mainiet to sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong> → <strong>Redzamība</strong>. Lapa saka, ko izmaiņa nozīmē, tiklīdz to veicat."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekti, kas kopīgoti ar citu komandu",
+    "text": [
+      "Ja projekta dēlis ir kopīgots ar citu komandu, šīs komandas mazais attēls parādās blakus projekta nosaukumam sarakstos un projekta augšdaļā. Saņemts dēlis rāda tās komandas attēlu, no kuras tas nāk."
+    ]
+  },
   "agents": {
     "title": "Aģenti projektā",
     "text": [

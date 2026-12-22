@@ -66,6 +66,12 @@
       "Spremenite v <strong>Nastavitve</strong> → <strong>Splošno</strong> → <strong>Vidnost</strong>. Stran pove, kaj pomeni sprememba, takoj ko jo naredite."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekti v skupni rabi z drugo ekipo",
+    "text": [
+      "Ko je tabla projekta v skupni rabi z drugo ekipo, se mala slika te ekipe prikaže ob imenu projekta na seznamih in na vrhu projekta. Prejeta tabla prikazuje sliko ekipe, od katere prihaja."
+    ]
+  },
   "agents": {
     "title": "Agenti v projektu",
     "text": [

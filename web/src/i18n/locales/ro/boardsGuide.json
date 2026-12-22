@@ -97,6 +97,13 @@
       "Dacă închideți fereastra înainte să creați tichetul, ciorna dvs. este păstrată pentru data următoare."
     ]
   },
+  "ticketNumbers": {
+    "title": "Numerele tichetelor",
+    "text": [
+      "Fiecare tichet are un număr în proiectul său, afișat după abrevierea proiectului: <strong>ERP-42</strong> este tichetul 42 din proiectul ERP. Orice căutare de tichete îl găsește după cheia întreagă, doar după număr sau după o parte din titlu.",
+      "Nessie alege abrevierea. Pentru a o modifica, deschideți <strong>Settings</strong> în proiect → <strong>General</strong> → <strong>Abbreviation</strong>. Are între 2 și 10 litere sau cifre, iar două proiecte dintr-o echipă nu pot avea aceeași abreviere. Cheile pe care le vedeți se schimbă; numerele tichetelor și linkurile rămân aceleași."
+    ]
+  },
   "assign": {
     "title": "Atribuiți-l unei persoane sau unui agent",
     "text": [
@@ -177,6 +184,20 @@
       "Ca să puneți un tichet într-un epic, alegeți <strong>Epic</strong> din tichet sau trageți cardul lui peste cardul epicului.",
       "Un epic arată <strong>Tichetele din acest epic</strong> și câte dintre ele sunt finalizate. <strong>Adăugați tichet</strong> creează unul nou în interiorul lui; <strong>Adăugați existent…</strong> aduce un tichet deja existent pe panou.",
       "Un epic nu poate fi în interiorul altui epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependențe",
+    "text": [
+      "O dependență spune că un tichet așteaptă alt tichet. Un tichet poate depinde de mai multe altele și mai multe pot depinde de el, inclusiv între proiectele echipei dumneavoastră."
+    ],
+    "steps": [
+      "Deschideți tichetul și găsiți <strong>Depends on</strong>.",
+      "Alegeți <strong>Add dependency</strong>, căutați după titlu sau număr și selectați un tichet. Repetați pentru fiecare.",
+      "Pentru a elimina o dependență, alegeți <strong>Remove</strong> lângă ea (o cruce pe telefon)."
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> enumeră tichetele care depind de acesta, iar un card de pe panou arată câte tichete neterminate așteaptă. Nessie refuză o dependență care ar forma un cerc și spune de ce. O dependență informează oamenii și agenții; nu împiedică pe nimeni să mute un tichet."
     ]
   },
   "labels": {

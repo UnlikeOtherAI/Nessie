@@ -66,6 +66,12 @@
       "Ubah di <strong>Pengaturan</strong> → <strong>Umum</strong> → <strong>Visibilitas</strong>. Halaman menjelaskan arti perubahan itu segera setelah Anda membuatnya."
     ]
   },
+  "sharedTeams": {
+    "title": "Proyek yang dibagikan dengan tim lain",
+    "text": [
+      "Saat sebuah papan di proyek dibagikan dengan tim lain, gambar kecil tim itu muncul di samping nama proyek dalam daftar dan di bagian atas proyek. Papan yang Anda terima menampilkan gambar tim asalnya."
+    ]
+  },
   "agents": {
     "title": "Agen dalam proyek",
     "text": [

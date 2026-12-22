@@ -66,6 +66,12 @@
       "Ändern Sie es unter <strong>Einstellungen</strong> → <strong>Allgemein</strong> → <strong>Sichtbarkeit</strong>. Die Seite erklärt, was die Änderung bedeutet, sobald Sie sie vornehmen."
     ]
   },
+  "sharedTeams": {
+    "title": "Mit einem anderen Team geteilte Projekte",
+    "text": [
+      "Wenn ein Board eines Projekts mit einem anderen Team geteilt ist, erscheint das kleine Bild dieses Teams neben dem Projektnamen in Listen und oben im Projekt. Ein erhaltenes Board zeigt das Bild des Teams, von dem es stammt."
+    ]
+  },
   "agents": {
     "title": "Agenten in einem Projekt",
     "text": [

@@ -97,6 +97,13 @@
       "Jei uždarote langą prieš sukurdami užduotį, jūsų juodraštis išsaugomas kitam kartui."
     ]
   },
+  "ticketNumbers": {
+    "title": "Užduočių numeriai",
+    "text": [
+      "Kiekviena užduotis turi numerį savo projekte, rodomą po projekto santrumpos: <strong>ERP-42</strong> yra projekto ERP 42 užduotis. Bet kuri užduočių paieška ją randa pagal visą raktą, vien pagal numerį arba pagal pavadinimo dalį.",
+      "Santrumpą parenka Nessie. Norėdami ją pakeisti, atidarykite projekto <strong>Nustatymai</strong> → <strong>Bendra</strong> → <strong>Santrumpa</strong>. Ją sudaro nuo 2 iki 10 raidžių arba skaitmenų, ir du vienos komandos projektai negali turėti tokios pačios. Pasikeičia rodomi raktai; užduočių numeriai ir nuorodos lieka tie patys."
+    ]
+  },
   "assign": {
     "title": "Priskirkite žmogui ar agentui",
     "text": [
@@ -177,6 +184,20 @@
       "Norėdami įdėti užduotį į epą, užduotyje pasirinkite <strong>Epas</strong> arba vilkite jos kortelę ant epo kortelės.",
       "Epe rodomos <strong>Šiame epe esančios užduotys</strong> ir kiek jų atlikta. <strong>Pridėti užduotį</strong> sukuria naują jame; <strong>Pridėti esamą…</strong> įtraukia užduotį, jau esančią lentoje.",
       "Epas negali būti kito epo viduje."
+    ]
+  },
+  "dependencies": {
+    "title": "Priklausomybės",
+    "text": [
+      "Priklausomybė reiškia, kad užduotis laukia kitos užduoties. Užduotis gali priklausyti nuo kelių kitų, ir kelios gali priklausyti nuo jos, taip pat tarp jūsų komandos projektų."
+    ],
+    "steps": [
+      "Atidarykite užduotį ir raskite <strong>Priklauso nuo</strong>.",
+      "Pasirinkite <strong>Pridėti priklausomybę</strong>, ieškokite pagal pavadinimą arba numerį ir pasirinkite užduotį. Pakartokite kiekvienai.",
+      "Norėdami pašalinti priklausomybę, šalia jos pasirinkite <strong>Pašalinti</strong> (telefone – kryželis)."
+    ],
+    "after": [
+      "<strong>Laukia šios užduoties</strong> išvardija užduotis, kurios priklauso nuo šios, o kortelė lentoje rodo, kelių nebaigtų užduočių ji laukia. Nessie atmeta priklausomybę, kuri sudarytų ratą, ir paaiškina kodėl. Priklausomybė informuoja žmones ir agentus; ji niekam netrukdo perkelti užduoties."
     ]
   },
   "labels": {

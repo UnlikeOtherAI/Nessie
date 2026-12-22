@@ -97,6 +97,13 @@
       "Ef þú lokar glugganum áður en verkmiðinn er búinn til er drögunum haldið fyrir næst."
     ]
   },
+  "ticketNumbers": {
+    "title": "Númer verkmiða",
+    "text": [
+      "Hver verkmiði hefur númer í sínu verkefni sem birtist á eftir skammstöfun verkefnisins: <strong>ERP-42</strong> er verkmiði 42 í verkefninu ERP. Öll leit að verkmiðum finnur hann eftir öllum lyklinum, númerinu einu eða hluta af titlinum.",
+      "Nessie velur skammstöfunina. Til að breyta henni opnarðu <strong>Settings</strong> verkefnisins → <strong>General</strong> → <strong>Abbreviation</strong>. Hún er 2 til 10 bókstafir eða tölustafir og tvö verkefni í sama teymi geta ekki haft þá sömu. Lyklarnir sem þú sérð breytast; númer verkmiða og tenglar haldast óbreytt."
+    ]
+  },
   "assign": {
     "title": "Úthlutaðu manneskju eða umboðsmanni",
     "text": [
@@ -177,6 +184,20 @@
       "Til að setja verkmiða í yfirflokk velurðu <strong>Yfirflokk</strong> í verkmiðanum, eða dregur spjald hans yfir spjald yfirflokksins.",
       "Yfirflokkur sýnir <strong>Verkmiða í þessum yfirflokki</strong> og hversu margir eru búnir. <strong>Bæta við verkmiða</strong> býr til nýjan inni í honum; <strong>Bæta við því sem er til…</strong> færir inn verkmiða sem þegar er á borðinu.",
       "Yfirflokkur getur ekki verið inni í öðrum yfirflokki."
+    ]
+  },
+  "dependencies": {
+    "title": "Tengsl milli verkmiða",
+    "text": [
+      "Tengsl segja að einn verkmiði bíði eftir öðrum. Verkmiði getur beðið eftir mörgum öðrum og margir geta beðið eftir honum, líka á milli verkefna í teyminu þínu."
+    ],
+    "steps": [
+      "Opnaðu verkmiðann og finndu <strong>Depends on</strong>.",
+      "Veldu <strong>Add dependency</strong>, leitaðu eftir titli eða númeri og veldu verkmiða. Endurtaktu fyrir hvern og einn.",
+      "Til að taka tengsl burt velurðu <strong>Remove</strong> við hliðina (kross í síma)."
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> sýnir verkmiðana sem bíða eftir þessum og spjaldið á borðinu sýnir hve mörgum ókláruðum verkmiðum það bíður eftir. Nessie hafnar tengslum sem myndu mynda hring og segir hvers vegna. Tengsl upplýsa fólk og gervigreindarfulltrúa; þau hindra engan í að færa verkmiða."
     ]
   },
   "labels": {
