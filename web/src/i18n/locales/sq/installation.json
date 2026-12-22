@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Ekzekutoni Nessie në makinën tuaj",
     "intro": "Për të lidhur një kompjuter me një ekip ekzistues, <computers>instaloni Nessie Computer</computers>. Për të ekzekutuar të gjithë platformën, ndiqni hapat më poshtë.",
-    "prepare": "Instaloni Git, Bash dhe Docker me Compose v2. Para se të filloni, kontrolloni te <guide>udhëzuesi i konfigurimit</guide> qasjen te paketat dhe konfigurimin.",
     "open": "Kur shërbimet të jenë gati, hapni <app>Nessie</app> në këtë makinë. Përdorni lidhjen private të konfigurimit nga API-ja për të krijuar llogarinë e parë të pronarit. Mos e ekspozoni këtë instalim lokal në internetin publik.",
     "production": "Vendosja në një server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Prodhimi është ndryshe dhe nuk ndikohet nga ky rregull. Kontejneri i API-së dëgjon brenda në <code>5554</code> (përcaktuar me <code>NESSIE_API_PORT</code>) dhe përcjellësi push në <code>5556</code>, të dy pas reverse proxy."
     }
   },
-  "development": {
-    "intro": "Ndërtimi nga kodi burimor kërkon qasje te paketat private deep.agent dhe remember.ninja. Për kërkesat paraprake, përdorni <guide>udhëzuesin e konfigurimit</guide>."
-  },
   "postgres": {
     "heading": "Postgres dhe kërkesa për pgvector",
     "extensions": "Vetë migrimet krijojnë tri zgjerime — <code>vector</code>, <code>pg_trgm</code> dhe <code>pgcrypto</code> — prandaj roli që i ekzekuton duhet të lejohet të krijojë zgjerime. Në një Postgres të menaxhuar, kontrolloni këtë para çdo gjëje tjetër.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Vendosja me Docker Compose",
-    "intro": "Skedari Compose i prodhimit është specifik për Nessie Cloud. Ai kërkon varësi private ndërtimi, rrjete të jashtme dhe kredenciale shërbimesh. Shqyrtoni <guide>kërkesat e vendosjes</guide> para se ta përshtatni për infrastrukturën tuaj.",
     "lint": "Dockerfile-t e prodhimit ekzekutojnë lint për secilën paketë para ndërtimit, ndaj dështimi i lint pengon ndërtimin.",
     "reconcile": {
       "heading": "Hapi reconcile është i detyrueshëm",

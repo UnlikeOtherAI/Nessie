@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Executa Nessie a la teva màquina",
     "intro": "Per connectar un ordinador a un equip existent, <computers>instal·la Nessie Computer</computers>. Per executar tota la plataforma, segueix els passos següents.",
-    "prepare": "Instal·la Git, Bash i Docker amb Compose v2. Abans de començar, consulta la <guide>guia de configuració</guide> per a l’accés als paquets i la configuració.",
     "open": "Quan els serveis estiguin a punt, obre <app>Nessie</app> en aquesta màquina. Fes servir l’enllaç privat de configuració de l’API per crear el primer compte de propietari. No exposis aquesta instal·lació local a la internet pública.",
     "production": "Desplegament en un servidor",
     "items": [
@@ -39,9 +38,6 @@
       "production": "En producció la regla és diferent i no canvia. El contenidor de l’API escolta internament al port <code>5554</code> (fixat amb <code>NESSIE_API_PORT</code>) i el relé push al <code>5556</code>, tots dos darrere del proxy invers."
     }
   },
-  "development": {
-    "intro": "Compilar des del codi font requereix accés als paquets privats deep.agent i remember.ninja. Consulta els requisits previs a la <guide>guia de configuració</guide>."
-  },
   "postgres": {
     "heading": "Postgres i el requisit de pgvector",
     "extensions": "Les migracions creen tres extensions: <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code>. Per tant, el rol que les executa ha de tenir permís per crear extensions. En un Postgres gestionat, és el primer que cal comprovar.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Desplegar amb Docker Compose",
-    "intro": "El fitxer Compose de producció és específic de Nessie Cloud. Requereix dependències de compilació privades, xarxes externes i credencials de serveis. Revisa els <guide>requisits de desplegament</guide> abans d’adaptar-lo a la teva infraestructura.",
     "lint": "Els Dockerfile de producció executen les comprovacions de cada paquet abans de compilar-lo, de manera que qualsevol error en aquestes comprovacions també fa fallar la compilació.",
     "reconcile": {
       "heading": "El pas de reconciliació és obligatori",

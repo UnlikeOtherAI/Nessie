@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Kör Nessie på din egen maskin",
     "intro": "För att ansluta en dator till ett befintligt team <computers>installerar du Nessie Computer</computers>. För att köra hela plattformen följer du stegen nedan.",
-    "prepare": "Installera Git, Bash och Docker med Compose v2. Läs i <guide>konfigurationsguiden</guide> om paketåtkomst och konfiguration innan du börjar.",
     "open": "När tjänsterna är redo öppnar du <app>Nessie</app> på den här maskinen. Skapa det första ägarkontot med den privata konfigurationslänken från API:et. Exponera inte den här lokala installationen mot det publika internet.",
     "production": "Driftsätta på en server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "I produktion gäller en annan regel, som inte påverkas av detta. API-containern lyssnar internt på <code>5554</code> (låst med <code>NESSIE_API_PORT</code>) och push-vidarebefordraren på <code>5556</code>. Båda ligger bakom den omvända proxyn."
     }
   },
-  "development": {
-    "intro": "För att bygga från källkod krävs åtkomst till de privata paketen deep.agent och remember.ninja. Förutsättningarna finns i <guide>konfigurationsguiden</guide>."
-  },
   "postgres": {
     "heading": "Postgres och kravet på pgvector",
     "extensions": "Migreringarna skapar själva tre tillägg – <code>vector</code>, <code>pg_trgm</code> och <code>pgcrypto</code> – så rollen som kör dem måste ha rätt att skapa tillägg. Kontrollera detta först i en hanterad Postgres-tjänst.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Driftsätt med Docker Compose",
-    "intro": "Compose-filen för produktion är specifik för Nessie Cloud. Den kräver privata byggberoenden, externa nätverk och inloggningsuppgifter till tjänster. Gå igenom <guide>driftsättningskraven</guide> innan du anpassar den till din infrastruktur.",
     "lint": "Produktions-Dockerfilerna kör lint för varje paket före bygget. Ett lintfel gör därför att bygget misslyckas.",
     "reconcile": {
       "heading": "Steget reconcile är obligatoriskt",

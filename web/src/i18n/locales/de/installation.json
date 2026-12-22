@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Nessie auf dem eigenen Rechner betreiben",
     "intro": "Um einen Computer mit einem bestehenden Team zu verbinden, <computers>installieren Sie Nessie Computer</computers>. Um die gesamte Plattform zu betreiben, folgen Sie den Schritten unten.",
-    "prepare": "Installieren Sie Git, Bash und Docker mit Compose v2. Prüfen Sie vor dem Start in der <guide>Einrichtungsanleitung</guide> den Paketzugriff und die Konfiguration.",
     "open": "Sobald die Dienste bereit sind, öffnen Sie <app>Nessie</app> auf diesem Rechner. Erstellen Sie über den privaten Einrichtungslink der API das erste Inhaberkonto. Machen Sie diese lokale Installation nicht über das öffentliche Internet erreichbar.",
     "production": "Bereitstellung auf einem Server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Für die Produktion gilt diese Regel nicht; dort bleibt alles unverändert. Der API-Container lauscht intern auf <code>5554</code> (festgelegt über <code>NESSIE_API_PORT</code>) und das Push-Relay auf <code>5556</code>. Beide befinden sich hinter dem Reverse-Proxy."
     }
   },
-  "development": {
-    "intro": "Für den Build aus dem Quellcode benötigen Sie Zugriff auf die privaten Pakete deep.agent und remember.ninja. Die Voraussetzungen finden Sie in der <guide>Einrichtungsanleitung</guide>."
-  },
   "postgres": {
     "heading": "Postgres und die pgvector-Anforderung",
     "extensions": "Die Migrationen erstellen drei Erweiterungen selbst: <code>vector</code>, <code>pg_trgm</code> und <code>pgcrypto</code>. Die ausführende Datenbankrolle muss deshalb Erweiterungen erstellen dürfen. Bei einem verwalteten Postgres sollten Sie das zuerst prüfen.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Mit Docker Compose bereitstellen",
-    "intro": "Die Compose-Datei für die Produktion ist speziell auf Nessie Cloud zugeschnitten. Sie benötigt private Build-Abhängigkeiten, externe Netzwerke und Zugangsdaten für Dienste. Prüfen Sie die <guide>Anforderungen an die Bereitstellung</guide>, bevor Sie sie an Ihre Infrastruktur anpassen.",
     "lint": "Die Produktions-Dockerfiles führen vor dem Erstellen jedes Pakets dessen Lint-Prüfung aus. Ein Lint-Fehler lässt daher auch den Build fehlschlagen.",
     "reconcile": {
       "heading": "Der Schritt reconcile ist erforderlich",

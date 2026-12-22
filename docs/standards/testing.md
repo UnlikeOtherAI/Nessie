@@ -214,7 +214,7 @@ passed (or hit a matching cache key). No build runs while tests import its
 output. What a leg skips because it already passed is in
 [Turbo's cache in CI](#turbos-cache-in-ci).
 
-The CI install action shares installed workspace packages through GitHub Actions storage. An exact hit skips the frozen install and its private-package preparation. The key covers the runner platform, Node version, dependency declarations, lockfiles, patches and install configuration. Editing test scripts keeps the cache warm. Workspace install hooks force a fresh install because they can read source or generate files outside the cached directories. On a miss, pnpm can reuse its package store and pinned tool download. Once main saves an install, branches with the same inputs can restore it. A new lockfile used only on one branch warms that branch until it lands on main.
+The CI install action shares installed workspace packages through GitHub Actions storage. An exact hit skips the frozen install and its pinned package preparation. The key covers the runner platform, Node version, dependency declarations, lockfiles, patches and install configuration. Editing test scripts keeps the cache warm. Workspace install hooks force a fresh install because they can read source or generate files outside the cached directories. On a miss, pnpm can reuse its package store and pinned tool download. Once main saves an install, branches with the same inputs can restore it. A new lockfile used only on one branch warms that branch until it lands on main.
 
 The lightweight `prepare-api-tests` job runs in parallel with `build` with no
 workspace compilation: it checks out `api/prisma`, runs

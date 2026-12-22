@@ -15,7 +15,6 @@ WORKDIR /manifests
 RUN --mount=type=bind,target=/src \
   cd /src && find . -maxdepth 4 \( \
       -name "package.json" -o -name "pnpm-lock.yaml" -o -name "pnpm-workspace.yaml" \
-      -o -path "./scripts/with-private-package-tokens.sh" \
       -o -path "*/patches/*" \
     \) ! -path "*/node_modules/*" ! -path "./.git/*" -type f \
     -exec cp --parents -p {} /manifests \;
@@ -26,8 +25,6 @@ WORKDIR /app
 
 # openssl + ca-certificates: Prisma's query engine needs libssl to load, and the
 # slim base omits it (otherwise Prisma warns and falls back to the wrong engine).
-# git fetches the pinned private Deep.Agent and remember.ninja packages through
-# BuildKit secrets that never enter an image layer.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends openssl ca-certificates git libarchive-tools \
   && rm -rf /var/lib/apt/lists/*
@@ -38,12 +35,8 @@ RUN corepack enable
 # BuildKit caches `pnpm install` (~6-7m) across every normal source-only commit.
 COPY --from=manifests /manifests/ ./
 
-RUN --mount=type=secret,id=deep_agent_read_token,required=true \
-  --mount=type=secret,id=remember_read_token,required=true \
-  --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
-  DEEP_AGENT_READ_TOKEN="$(cat /run/secrets/deep_agent_read_token)" \
-  REMEMBER_READ_TOKEN="$(cat /run/secrets/remember_read_token)" \
-  scripts/with-private-package-tokens.sh pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store \
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+  pnpm install --frozen-lockfile --store-dir=/root/.local/share/pnpm/store \
     --filter='!@nessie/mobile' --filter='!@nessie/desktop' --filter='!@nessie/gateway'
 
 # Copy only the Prisma schema before generating the client so BuildKit caches

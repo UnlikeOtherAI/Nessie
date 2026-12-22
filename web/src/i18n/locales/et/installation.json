@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Käitage Nessie't oma masinas",
     "intro": "Arvuti ühendamiseks olemasoleva meeskonnaga <computers>paigalda Nessie Computer</computers>. Kogu platvormi käitamiseks järgi allolevaid samme.",
-    "prepare": "Paigalda Git, Bash ja Docker koos Compose v2-ga. Enne alustamist vaata <guide>seadistusjuhendist</guide>, mida on vaja pakettidele juurdepääsuks ja seadistamiseks.",
     "open": "Kui teenused on valmis, ava selles masinas <app>Nessie</app>. Esimese omanikukonto loomiseks kasuta API privaatset seadistuslinki. Hoia see kohalik paigaldus avalikust internetist eemal.",
     "production": "Juurutamine serverisse",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Tootmiskeskkonnale see reegel ei kehti. API konteiner kuulab sisemiselt pordil <code>5554</code> (määratud väärtusega <code>NESSIE_API_PORT</code>) ja tõukesõnumite vahendus pordil <code>5556</code>; mõlemad asuvad pöördpuhverserveri taga."
     }
   },
-  "development": {
-    "intro": "Lähtekoodist ehitamiseks on vaja juurdepääsu privaatsetele pakettidele deep.agent ja remember.ninja. Eeltingimused leiad <guide>seadistusjuhendist</guide>."
-  },
   "postgres": {
     "heading": "Postgres ja pgvectori nõue",
     "extensions": "Migratsioonid loovad ise kolm laiendust — <code>vector</code>, <code>pg_trgm</code> ja <code>pgcrypto</code> — seega peab neid käivitaval rollil olema luba laiendusi luua. Hallatava Postgresi puhul kontrollige seda enne kõike muud.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Juurutamine Docker Compose'iga",
-    "intro": "Tootmise Compose'i fail on mõeldud konkreetselt Nessie Cloudile. See nõuab privaatseid ehitussõltuvusi, väliseid võrke ja teenuste mandaate. Enne selle kohandamist oma taristule vaata üle <guide>juurutamise nõuded</guide>.",
     "lint": "Tootmiskeskkonna Dockerfile'id käivitavad iga paketi lintimise enne selle ehitamist, nii et lintimise viga peatab ehituse.",
     "reconcile": {
       "heading": "Kooskõlastamise samm on kohustuslik",

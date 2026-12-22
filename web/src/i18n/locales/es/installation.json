@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Ejecuta Nessie en tu propia máquina",
     "intro": "Para conectar un ordenador a un equipo existente, <computers>instala Nessie Computer</computers>. Para ejecutar toda la plataforma, sigue los pasos siguientes.",
-    "prepare": "Instala Git, Bash y Docker con Compose v2. Antes de empezar, consulta en la <guide>guía de configuración</guide> el acceso a los paquetes y la configuración.",
     "open": "Cuando los servicios estén listos, abre <app>Nessie</app> en esta máquina. Usa el enlace privado de configuración de la API para crear la primera cuenta de propietario. No expongas esta instalación local a la internet pública.",
     "production": "Despliegue en un servidor",
     "items": [
@@ -39,9 +38,6 @@
       "production": "En producción se aplica otra configuración que esta regla no modifica. El contenedor de la API escucha internamente en <code>5554</code> (fijado con <code>NESSIE_API_PORT</code>) y el servicio de notificaciones push en <code>5556</code>, ambos detrás del proxy inverso."
     }
   },
-  "development": {
-    "intro": "Compilar desde el código fuente requiere acceso a los paquetes privados deep.agent y remember.ninja. Consulta los requisitos previos en la <guide>guía de configuración</guide>."
-  },
   "postgres": {
     "heading": "Postgres y el requisito de pgvector",
     "extensions": "Las propias migraciones crean tres extensiones —<code>vector</code>, <code>pg_trgm</code> y <code>pgcrypto</code>—, por lo que el rol que las ejecuta debe tener permiso para crear extensiones. En un Postgres gestionado, comprueba esto antes de nada.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Desplegar con Docker Compose",
-    "intro": "El archivo Compose de producción es específico de Nessie Cloud. Requiere dependencias de compilación privadas, redes externas y credenciales de servicios. Revisa los <guide>requisitos de despliegue</guide> antes de adaptarlo a tu infraestructura.",
     "lint": "Los Dockerfile de producción ejecutan el lint de cada paquete antes de compilarlo, por lo que un fallo de lint hace fallar la compilación.",
     "reconcile": {
       "heading": "El paso reconcile es obligatorio",

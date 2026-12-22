@@ -165,8 +165,6 @@ jobs:
             ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('TURBO_API={0}', env.TURBO_API) || '' }}
             ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('TURBO_TEAM={0}', env.TURBO_TEAM) || '' }}
           secrets: |
-            "deep_agent_read_token=${{ secrets.DEEP_AGENT_READ_TOKEN }}"
-            "remember_read_token=${{ secrets.REMEMBER_READ_TOKEN }}"
             "sentry_auth_token=${{ secrets.NESSIE_SENTRY_AUTH_TOKEN }}"
             ${{ (steps.local_cache.outputs.enabled == 'true' || steps.turbo.outcome == 'success') && format('turbo_token={0}', env.TURBO_TOKEN) || '' }}
           cache-from: ${{ steps.local_cache.outputs.cache_from }}

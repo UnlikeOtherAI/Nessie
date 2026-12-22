@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Spustite Nessie na vlastnom počítači",
     "intro": "Ak chcete pripojiť počítač k existujúcemu tímu, <computers>nainštalujte Nessie Computer</computers>. Ak chcete spustiť celú platformu, postupujte podľa krokov nižšie.",
-    "prepare": "Nainštalujte Git, Bash a Docker s Compose v2. Skôr než začnete, pozrite si v <guide>návode na nastavenie</guide> prístup k balíkom a konfiguráciu.",
     "open": "Keď sú služby pripravené, otvorte na tomto počítači <app>Nessie</app>. Cez súkromný nastavovací odkaz z API vytvorte prvý účet vlastníka. Túto lokálnu inštaláciu nesprístupňujte z verejného internetu.",
     "production": "Nasadenie na server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produkcia sa riadi inak a toto pravidlo ju nemení. Kontajner API interne počúva na porte <code>5554</code> (nastavenom cez <code>NESSIE_API_PORT</code>) a služba push oznámení na <code>5556</code>; obe sú za reverzným proxy serverom."
     }
   },
-  "development": {
-    "intro": "Zostavenie zo zdrojového kódu vyžaduje prístup k súkromným balíkom deep.agent a remember.ninja. Predpoklady nájdete v <guide>návode na nastavenie</guide>."
-  },
   "postgres": {
     "heading": "Postgres a požiadavka na pgvector",
     "extensions": "Samotné migrácie vytvárajú tri rozšírenia — <code>vector</code>, <code>pg_trgm</code> a <code>pgcrypto</code> — preto rola, ktorá ich spúšťa, musí mať oprávnenie vytvárať rozšírenia. V spravovanom Postgrese to overte ako prvé.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Nasadenie pomocou Docker Compose",
-    "intro": "Produkčný súbor Compose je určený špecificky pre Nessie Cloud. Vyžaduje súkromné závislosti zostavenia, externé siete a prihlasovacie údaje služieb. Pred prispôsobením vlastnej infraštruktúre si prečítajte <guide>požiadavky na nasadenie</guide>.",
     "lint": "Produkčné Dockerfile pred zostavením každého balíka spúšťajú lint, takže jeho zlyhanie znamená zlyhanie zostavenia.",
     "reconcile": {
       "heading": "Krok reconcile je povinný",

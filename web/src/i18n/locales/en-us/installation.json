@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Run Nessie on your own machine",
     "intro": "To connect a computer to an existing team, <computers>install Nessie Computer</computers>. To run the whole platform, follow the steps below.",
-    "prepare": "Install Git, Bash and Docker with Compose v2. Check the <guide>setup guide</guide> for package access and configuration before you start.",
     "open": "Once the services are ready, open <app>Nessie</app> on this machine. Use the private setup link from the API to create the first owner account. Keep this local installation off the public internet.",
     "production": "Deploying on a server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Production is a different matter and is unchanged by that rule. The API container listens internally on <code>5554</code> (pinned with <code>NESSIE_API_PORT</code>) and the push relay on <code>5556</code>, both behind the reverse proxy."
     }
   },
-  "development": {
-    "intro": "Building from source requires access to the private deep.agent and remember.ninja packages. Use the <guide>setup guide</guide> for the prerequisites."
-  },
   "postgres": {
     "heading": "Postgres, and the pgvector requirement",
     "extensions": "Three extensions are created by the migrations themselves — <code>vector</code>, <code>pg_trgm</code> and <code>pgcrypto</code> — so the role that runs them must be allowed to create extensions. On a managed Postgres that is the thing to check before anything else.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Deploying with Docker Compose",
-    "intro": "The production Compose file is specific to Nessie Cloud. It requires private build dependencies, external networks and service credentials. Review the <guide>deployment requirements</guide> before adapting it to your infrastructure.",
     "lint": "The production Dockerfiles run each package’s lint before building it, so a lint failure is a build failure.",
     "reconcile": {
       "heading": "The reconcile step is not optional",

@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Keyrðu Nessie á eigin vél",
     "intro": "Til að tengja tölvu við teymi sem er þegar til skaltu <computers>setja upp Nessie Computer</computers>. Til að keyra allan vettvanginn skaltu fylgja skrefunum hér að neðan.",
-    "prepare": "Settu upp Git, Bash og Docker með Compose v2. Skoðaðu <guide>uppsetningarleiðbeiningarnar</guide> um aðgang að pökkum og stillingar áður en þú byrjar.",
     "open": "Þegar þjónusturnar eru tilbúnar skaltu opna <app>Nessie</app> á þessari vél. Notaðu einkatengilinn fyrir uppsetningu frá API-inu til að stofna fyrsta eigandaaðganginn. Hafðu þessa staðbundnu uppsetningu ekki aðgengilega á opna internetinu.",
     "production": "Uppsetning á netþjóni",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Framleiðsluumhverfið er undantekning frá þeirri reglu og hún breytir því ekki. API-gámurinn hlustar innanhúss á <code>5554</code> (fest með <code>NESSIE_API_PORT</code>) og tilkynningamiðlarinn á <code>5556</code>; báðir eru fyrir aftan öfugan milliþjón."
     }
   },
-  "development": {
-    "intro": "Til að smíða úr frumkóða þarf aðgang að einkapökkunum deep.agent og remember.ninja. Forkröfurnar eru í <guide>uppsetningarleiðbeiningunum</guide>."
-  },
   "postgres": {
     "heading": "Postgres og krafa um pgvector",
     "extensions": "Yfirfærslurnar búa sjálfar til þrjár viðbætur — <code>vector</code>, <code>pg_trgm</code> og <code>pgcrypto</code> — svo hlutverkið sem keyrir þær verður að mega búa til viðbætur. Í stýrðum Postgres skaltu kanna þetta fyrst.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Uppsetning með Docker Compose",
-    "intro": "Compose-skráin fyrir framleiðsluumhverfið er sérsniðin að Nessie Cloud. Hún krefst lokaðra smíðaháðleika, ytri neta og aðgangsupplýsinga fyrir þjónustur. Farðu yfir <guide>uppsetningarkröfurnar</guide> áður en þú aðlagar hana að þínum innviðum.",
     "lint": "Docker-skrár framleiðsluumhverfis keyra lint-athugun hvers pakka áður en hann er smíðaður, svo lint-villa stöðvar smíðina.",
     "reconcile": {
       "heading": "Samræmingarskrefið er nauðsynlegt",

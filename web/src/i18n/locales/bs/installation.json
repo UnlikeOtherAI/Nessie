@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Pokrenite Nessie na vlastitom računaru",
     "intro": "Da povežete računar s postojećim timom, <computers>instalirajte Nessie Computer</computers>. Da pokrenete cijelu platformu, slijedite korake u nastavku.",
-    "prepare": "Instalirajte Git, Bash i Docker s Compose v2. Prije početka provjerite pristup paketima i konfiguraciju u <guide>vodiču za postavljanje</guide>.",
     "open": "Kada usluge budu spremne, otvorite <app>Nessie</app> na ovom računaru. Pomoću privatne veze za postavljanje iz API-ja kreirajte prvi vlasnički nalog. Ne izlažite ovu lokalnu instalaciju javnom internetu.",
     "production": "Postavljanje na server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produkcija je drugačija i ovo pravilo na nju ne utiče. API kontejner interno sluša na portu <code>5554</code> (postavljenom preko <code>NESSIE_API_PORT</code>), a relej za push obavijesti na portu <code>5556</code>; oba su iza obrnutog proxyja."
     }
   },
-  "development": {
-    "intro": "Izgradnja iz izvornog koda zahtijeva pristup privatnim paketima deep.agent i remember.ninja. Preduslove pogledajte u <guide>vodiču za postavljanje</guide>."
-  },
   "postgres": {
     "heading": "Postgres i zahtjev za pgvector",
     "extensions": "Same migracije kreiraju tri proširenja — <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code> — pa uloga koja ih pokreće mora imati dozvolu za kreiranje proširenja. Na upravljanom Postgresu to prvo provjerite.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Postavljanje uz Docker Compose",
-    "intro": "Produkcijska Compose datoteka namijenjena je posebno za Nessie Cloud. Zahtijeva privatne zavisnosti za izgradnju, vanjske mreže i pristupne podatke za usluge. Pregledajte <guide>zahtjeve za postavljanje</guide> prije nego što je prilagodite svojoj infrastrukturi.",
     "lint": "Produkcijski Dockerfileovi pokreću lint svake komponente prije njene izgradnje, pa greška linta znači i neuspjelu izgradnju.",
     "reconcile": {
       "heading": "Korak reconcile je obavezan",

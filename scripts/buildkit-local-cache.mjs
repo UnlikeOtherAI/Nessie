@@ -101,9 +101,8 @@ function collectManifestInputs(repoRoot, currentDir, relParts, results) {
     if (!entry.isFile()) continue
     const relPath = posix.join(...relParts, entry.name)
     const isManifest = MANIFEST_FILENAMES.has(entry.name)
-    const isPrivateTokenHelper = relPath === 'scripts/with-private-package-tokens.sh'
     const isPatch = relParts.includes('patches')
-    if (isManifest || isPrivateTokenHelper || isPatch) {
+    if (isManifest || isPatch) {
       results.add(relPath)
     }
   }

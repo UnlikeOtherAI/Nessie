@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Execute o Nessie na sua própria máquina",
     "intro": "Para ligar um computador a uma equipa existente, <computers>instale o Nessie Computer</computers>. Para executar a plataforma completa, siga os passos abaixo.",
-    "prepare": "Instale o Git, o Bash e o Docker com Compose v2. Antes de começar, consulte no <guide>guia de configuração</guide> o acesso aos pacotes e a configuração.",
     "open": "Quando os serviços estiverem prontos, abra o <app>Nessie</app> nesta máquina. Use a ligação privada de configuração da API para criar a primeira conta de proprietário. Não exponha esta instalação local à Internet pública.",
     "production": "Implementar num servidor",
     "items": [
@@ -39,9 +38,6 @@
       "production": "A produção é outra questão e não é alterada por essa regra. O contentor da API escuta internamente na <code>5554</code> (fixada com <code>NESSIE_API_PORT</code>) e o retransmissor de push na <code>5556</code>, ambos atrás do proxy inverso."
     }
   },
-  "development": {
-    "intro": "Compilar a partir do código-fonte requer acesso aos pacotes privados deep.agent e remember.ninja. Consulte os pré-requisitos no <guide>guia de configuração</guide>."
-  },
   "postgres": {
     "heading": "Postgres, e o requisito pgvector",
     "extensions": "As três extensões são criadas pelas próprias migrações — <code>vector</code>, <code>pg_trgm</code> e <code>pgcrypto</code> — por isso o papel que as executa tem de poder criar extensões. Num Postgres gerido, é isso que deve verificar antes de tudo o resto.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Implementar com o Docker Compose",
-    "intro": "O ficheiro Compose de produção é específico do Nessie Cloud. Requer dependências de compilação privadas, redes externas e credenciais de serviços. Reveja os <guide>requisitos de implementação</guide> antes de o adaptar à sua infraestrutura.",
     "lint": "Os Dockerfiles de produção executam o lint de cada pacote antes de o compilar, por isso uma falha de lint é uma falha de compilação.",
     "reconcile": {
       "heading": "O passo de reconciliação não é opcional",

@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Kjør Nessie på din egen maskin",
     "intro": "For å koble en datamaskin til et eksisterende team <computers>installerer du Nessie Computer</computers>. Følg trinnene nedenfor for å kjøre hele plattformen.",
-    "prepare": "Installer Git, Bash og Docker med Compose v2. Sjekk <guide>oppsettveiledningen</guide> for pakketilgang og konfigurasjon før du begynner.",
     "open": "Når tjenestene er klare, åpner du <app>Nessie</app> på denne maskinen. Bruk den private oppsettlenken fra API-et til å opprette den første eierkontoen. Hold denne lokale installasjonen borte fra det offentlige internettet.",
     "production": "Distribuere på en server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produksjon er annerledes og påvirkes ikke av denne regelen. API-containeren lytter internt på <code>5554</code> (låst med <code>NESSIE_API_PORT</code>) og push-tjenesten på <code>5556</code>, begge bak den omvendte proxyen."
     }
   },
-  "development": {
-    "intro": "Bygging fra kildekoden krever tilgang til de private pakkene deep.agent og remember.ninja. Se <guide>oppsettveiledningen</guide> for forutsetningene."
-  },
   "postgres": {
     "heading": "Postgres og kravet om pgvector",
     "extensions": "Tre utvidelser opprettes av migreringene selv: <code>vector</code>, <code>pg_trgm</code> og <code>pgcrypto</code>. Rollen som kjører dem, må derfor ha tillatelse til å opprette utvidelser. I en administrert Postgres er dette det første du bør kontrollere.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Installere med Docker Compose",
-    "intro": "Compose-filen for produksjon er spesifikk for Nessie Cloud. Den krever private byggeavhengigheter, eksterne nettverk og påloggingsopplysninger for tjenester. Gå gjennom <guide>distribusjonskravene</guide> før du tilpasser den til din egen infrastruktur.",
     "lint": "Produksjons-Dockerfile-filene kjører lint for hver pakke før den bygges, så en lint-feil gir byggefeil.",
     "reconcile": {
       "heading": "Reconcile-trinnet er påkrevd",

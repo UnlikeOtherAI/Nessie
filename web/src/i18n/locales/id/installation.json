@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Jalankan Nessie di mesin Anda sendiri",
     "intro": "Untuk menghubungkan komputer ke tim yang sudah ada, <computers>instal Nessie Computer</computers>. Untuk menjalankan seluruh platform, ikuti langkah-langkah di bawah.",
-    "prepare": "Instal Git, Bash, dan Docker dengan Compose v2. Periksa <guide>panduan penyiapan</guide> untuk akses paket dan konfigurasi sebelum memulai.",
     "open": "Setelah layanan siap, buka <app>Nessie</app> di mesin ini. Gunakan tautan penyiapan privat dari API untuk membuat akun pemilik pertama. Jangan membuka instalasi lokal ini ke internet publik.",
     "production": "Men-deploy di server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produksi berbeda dan tidak berubah oleh aturan tersebut. Kontainer API mendengarkan secara internal pada <code>5554</code> (ditetapkan melalui <code>NESSIE_API_PORT</code>) dan relay push pada <code>5556</code>, keduanya di belakang reverse proxy."
     }
   },
-  "development": {
-    "intro": "Membangun dari kode sumber memerlukan akses ke paket privat deep.agent dan remember.ninja. Lihat <guide>panduan penyiapan</guide> untuk prasyaratnya."
-  },
   "postgres": {
     "heading": "Postgres dan persyaratan pgvector",
     "extensions": "Tiga ekstensi dibuat oleh migrasi itu sendiri—<code>vector</code>, <code>pg_trgm</code>, dan <code>pgcrypto</code>—sehingga peran yang menjalankannya harus diizinkan membuat ekstensi. Pada Postgres terkelola, periksa hal ini terlebih dahulu.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Menerapkan dengan Docker Compose",
-    "intro": "Berkas Compose produksi dibuat khusus untuk Nessie Cloud. Berkas ini memerlukan dependensi build privat, jaringan eksternal, dan kredensial layanan. Tinjau <guide>persyaratan deployment</guide> sebelum menyesuaikannya dengan infrastruktur Anda.",
     "lint": "Dockerfile produksi menjalankan lint setiap paket sebelum membangunnya, sehingga kegagalan lint menggagalkan build.",
     "reconcile": {
       "heading": "Langkah reconcile wajib dijalankan",

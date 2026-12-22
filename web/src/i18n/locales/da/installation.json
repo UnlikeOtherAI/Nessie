@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Kør Nessie på din egen maskine",
     "intro": "For at forbinde en computer til et eksisterende team skal du <computers>installere Nessie Computer</computers>. Følg trinnene nedenfor for at køre hele platformen.",
-    "prepare": "Installér Git, Bash og Docker med Compose v2. Se <guide>opsætningsvejledningen</guide> om pakkeadgang og konfiguration, før du går i gang.",
     "open": "Når tjenesterne er klar, skal du åbne <app>Nessie</app> på denne maskine. Brug det private opsætningslink fra API’et til at oprette den første ejerkonto. Hold denne lokale installation væk fra det offentlige internet.",
     "production": "Udrulning på en server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produktion følger en anden regel. API-containeren lytter internt på <code>5554</code> (fastsat med <code>NESSIE_API_PORT</code>), og push-relæet på <code>5556</code>; begge ligger bag reverse proxyen."
     }
   },
-  "development": {
-    "intro": "At bygge fra kildekoden kræver adgang til de private pakker deep.agent og remember.ninja. Se forudsætningerne i <guide>opsætningsvejledningen</guide>."
-  },
   "postgres": {
     "heading": "Postgres og kravet om pgvector",
     "extensions": "Migreringerne opretter selv tre udvidelser — <code>vector</code>, <code>pg_trgm</code> og <code>pgcrypto</code> — så rollen, der kører dem, skal have tilladelse til at oprette udvidelser. På en administreret Postgres er det det første, du skal kontrollere.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Udrul med Docker Compose",
-    "intro": "Compose-filen til produktion er specifik for Nessie Cloud. Den kræver private build-afhængigheder, eksterne netværk og loginoplysninger til tjenester. Gennemgå <guide>udrulningskravene</guide>, før du tilpasser den til din infrastruktur.",
     "lint": "Produktions-Dockerfiles kører lint for hver pakke, før den bygges, så en lintfejl får bygningen til at fejle.",
     "reconcile": {
       "heading": "Reconcile-trinnet er påkrævet",

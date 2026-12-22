@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Rulați Nessie pe propriul computer",
     "intro": "Pentru a conecta un computer la o echipă existentă, <computers>instalați Nessie Computer</computers>. Pentru a rula întreaga platformă, urmați pașii de mai jos.",
-    "prepare": "Instalați Git, Bash și Docker cu Compose v2. Înainte de a începe, consultați <guide>ghidul de configurare</guide> pentru accesul la pachete și configurare.",
     "open": "Când serviciile sunt gata, deschideți <app>Nessie</app> pe acest computer. Folosiți linkul privat de configurare din API pentru a crea primul cont de proprietar. Nu expuneți această instalare locală la internetul public.",
     "production": "Implementarea pe un server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Producția este altceva și nu se schimbă prin această regulă. Containerul API ascultă intern pe <code>5554</code> (fixat cu <code>NESSIE_API_PORT</code>), iar releul de push pe <code>5556</code>, ambele în spatele reverse proxy-ului."
     }
   },
-  "development": {
-    "intro": "Construirea din codul sursă necesită acces la pachetele private deep.agent și remember.ninja. Consultați cerințele preliminare în <guide>ghidul de configurare</guide>."
-  },
   "postgres": {
     "heading": "Postgres și cerința pgvector",
     "extensions": "Trei extensii sunt create de chiar migrările — <code>vector</code>, <code>pg_trgm</code> și <code>pgcrypto</code> —, așa că rolul care le rulează trebuie să aibă voie să creeze extensii. Pe un Postgres gestionat, acesta este lucrul de verificat înainte de orice altceva.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Implementarea cu Docker Compose",
-    "intro": "Fișierul Compose de producție este specific pentru Nessie Cloud. Necesită dependențe de build private, rețele externe și date de autentificare pentru servicii. Consultați <guide>cerințele de implementare</guide> înainte de a-l adapta la propria infrastructură.",
     "lint": "Dockerfile-urile de producție rulează lint-ul fiecărui pachet înainte de a-l construi, deci o eroare de lint este o eroare de build.",
     "reconcile": {
       "heading": "Pasul de reconciliere nu este opțional",

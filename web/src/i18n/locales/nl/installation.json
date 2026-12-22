@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Nessie op je eigen computer draaien",
     "intro": "Wil je een computer met een bestaand team verbinden, <computers>installeer dan Nessie Computer</computers>. Volg de onderstaande stappen om het hele platform te draaien.",
-    "prepare": "Installeer Git, Bash en Docker met Compose v2. Controleer voordat je begint de <guide>installatiegids</guide> voor pakkettoegang en configuratie.",
     "open": "Open <app>Nessie</app> op deze computer zodra de diensten klaar zijn. Gebruik de privé-installatielink van de API om het eerste eigenaarsaccount te maken. Houd deze lokale installatie van het openbare internet af.",
     "production": "Implementeren op een server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Voor productie geldt dit niet. De API-container luistert intern op <code>5554</code> (vastgelegd met <code>NESSIE_API_PORT</code>) en de pushrelay op <code>5556</code>, beide achter de reverse proxy."
     }
   },
-  "development": {
-    "intro": "Voor bouwen vanuit de broncode heb je toegang nodig tot de privépakketten deep.agent en remember.ninja. Zie de <guide>installatiegids</guide> voor de vereisten."
-  },
   "postgres": {
     "heading": "Postgres en de vereiste pgvector-extensie",
     "extensions": "De migraties maken zelf drie extensies aan: <code>vector</code>, <code>pg_trgm</code> en <code>pgcrypto</code>. De rol die ze uitvoert moet daarom extensies mogen aanmaken. Controleer dit als eerste bij een beheerde Postgres-instantie.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Installeren met Docker Compose",
-    "intro": "Het Compose-bestand voor productie is specifiek voor Nessie Cloud. Het vereist privé-buildafhankelijkheden, externe netwerken en inloggegevens voor diensten. Bekijk de <guide>implementatievereisten</guide> voordat je het aan je eigen infrastructuur aanpast.",
     "lint": "De productie-Dockerfiles voeren de lintcontrole van elk pakket uit voordat ze het bouwen. Een lintfout betekent dus dat de build mislukt.",
     "reconcile": {
       "heading": "De reconcile-stap is verplicht",

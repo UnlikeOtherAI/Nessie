@@ -44,6 +44,9 @@ test('the README and the setup guide use the same checkout, launcher and readine
   }
   assert.ok(guide.includes(checkout))
   assert.ok(guide.includes('http://localhost:5455/api/health/ready'))
-  assert.ok(guide.includes('deep.agent') && guide.includes('remember.ninja'))
+  for (const requirement of ['Git', 'Bash', 'curl', 'Node.js 24', 'pnpm 10.22.0', 'Docker Compose v2']) {
+    assert.ok(guide.includes(requirement), requirement)
+  }
+  assert.doesNotMatch(guide, /private (build dependencies|deep.agent)|package access/)
   assert.doesNotMatch(guide, /docker-compose\.prod\.yml up|\.env\.prod\.example|infrastructure\/terraform/)
 })

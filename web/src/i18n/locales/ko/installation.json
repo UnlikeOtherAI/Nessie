@@ -2,7 +2,6 @@
   "needs": {
     "heading": "내 컴퓨터에서 Nessie 실행하기",
     "intro": "컴퓨터를 기존 팀에 연결하려면 <computers>Nessie Computer를 설치</computers>하세요. 전체 플랫폼을 운영하려면 아래 단계를 따르세요.",
-    "prepare": "Git, Bash, Compose v2가 포함된 Docker를 설치하세요. 시작하기 전에 <guide>설정 안내서</guide>에서 패키지 액세스와 구성을 확인하세요.",
     "open": "서비스가 준비되면 이 컴퓨터에서 <app>Nessie</app>를 여세요. API의 비공개 설정 링크를 사용해 첫 번째 소유자 계정을 만드세요. 이 로컬 설치는 공개 인터넷에 노출하지 마세요.",
     "production": "서버에 배포하기",
     "items": [
@@ -39,9 +38,6 @@
       "production": "프로덕션에는 이 규칙이 적용되지 않으며 설정도 변경되지 않습니다. API 컨테이너는 내부적으로 <code>5554</code>(<code>NESSIE_API_PORT</code>로 고정), 푸시 릴레이는 <code>5556</code>에서 수신하며 둘 다 리버스 프록시 뒤에 있습니다."
     }
   },
-  "development": {
-    "intro": "소스에서 빌드하려면 비공개 deep.agent 및 remember.ninja 패키지에 대한 액세스 권한이 필요합니다. 필수 조건은 <guide>설정 안내서</guide>를 참고하세요."
-  },
   "postgres": {
     "heading": "Postgres와 pgvector 요구 사항",
     "extensions": "마이그레이션이 <code>vector</code>, <code>pg_trgm</code>, <code>pgcrypto</code> 세 확장을 직접 생성하므로 이를 실행하는 역할에 확장 생성 권한이 있어야 합니다. 관리형 Postgres에서는 무엇보다 먼저 이 권한을 확인하세요.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Docker Compose로 배포하기",
-    "intro": "프로덕션 Compose 파일은 Nessie Cloud 전용입니다. 비공개 빌드 종속성, 외부 네트워크, 서비스 자격 증명이 필요합니다. 자체 인프라에 맞게 수정하기 전에 <guide>배포 요구 사항</guide>을 검토하세요.",
     "lint": "프로덕션 Dockerfile은 각 패키지를 빌드하기 전에 린트를 실행하므로 린트가 실패하면 빌드도 실패합니다.",
     "reconcile": {
       "heading": "reconcile 단계는 필수입니다",

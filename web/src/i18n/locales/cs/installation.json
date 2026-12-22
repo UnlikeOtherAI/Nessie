@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Provozujte Nessie na vlastním počítači",
     "intro": "Chcete-li připojit počítač ke stávajícímu týmu, <computers>nainstalujte Nessie Computer</computers>. Chcete-li provozovat celou platformu, postupujte podle kroků níže.",
-    "prepare": "Nainstalujte Git, Bash a Docker s Compose v2. Než začnete, projděte si v <guide>příručce k nastavení</guide> přístup k balíčkům a konfiguraci.",
     "open": "Až budou služby připravené, otevřete na tomto počítači <app>Nessie</app>. Pomocí soukromého instalačního odkazu z API vytvořte první účet vlastníka. Tuto místní instalaci nevystavujte do veřejného internetu.",
     "production": "Nasazení na server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produkce se řídí jinak a toto pravidlo se na ni nevztahuje. Kontejner API naslouchá interně na portu <code>5554</code> (nastaveném pomocí <code>NESSIE_API_PORT</code>) a přenosový uzel push zpráv na portu <code>5556</code>; oba jsou za reverzní proxy."
     }
   },
-  "development": {
-    "intro": "Sestavení ze zdrojového kódu vyžaduje přístup k soukromým balíčkům deep.agent a remember.ninja. Předpoklady najdete v <guide>příručce k nastavení</guide>."
-  },
   "postgres": {
     "heading": "Postgres a požadavek na pgvector",
     "extensions": "Migrace samy vytvářejí tři rozšíření — <code>vector</code>, <code>pg_trgm</code> a <code>pgcrypto</code> — takže role, která migrace spouští, musí mít oprávnění rozšíření vytvářet. U spravované služby Postgres si to ověřte jako první.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Nasazení pomocí Docker Compose",
-    "intro": "Produkční soubor Compose je určen přímo pro Nessie Cloud. Vyžaduje soukromé závislosti pro sestavení, externí sítě a přihlašovací údaje ke službám. Než ho upravíte pro svou infrastrukturu, projděte si <guide>požadavky na nasazení</guide>.",
     "lint": "Produkční Dockerfile před sestavením každého balíčku spouštějí jeho lint. Chyba lintu proto znamená neúspěšné sestavení.",
     "reconcile": {
       "heading": "Krok reconcile je povinný",

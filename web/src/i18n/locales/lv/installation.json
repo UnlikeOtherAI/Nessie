@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Darbiniet Nessie savā datorā",
     "intro": "Lai datoru pievienotu esošai komandai, <computers>instalējiet Nessie Computer</computers>. Lai darbinātu visu platformu, izpildiet tālāk norādītos soļus.",
-    "prepare": "Instalējiet Git, Bash un Docker ar Compose v2. Pirms sākat, <guide>iestatīšanas rokasgrāmatā</guide> pārbaudiet, kā piekļūt pakotnēm un kā tās konfigurēt.",
     "open": "Kad pakalpojumi ir gatavi, atveriet šajā datorā <app>Nessie</app>. Lai izveidotu pirmo īpašnieka kontu, izmantojiet privāto iestatīšanas saiti no API. Nepadariet šo vietējo instalāciju pieejamu publiskajā internetā.",
     "production": "Izvietošana serverī",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Ražošanas vidē šis noteikums nemaina konfigurāciju. API konteiners iekšēji klausās portā <code>5554</code> (to fiksē <code>NESSIE_API_PORT</code>), bet pašpiegādes paziņojumu pārsūtītājs — portā <code>5556</code>; abi atrodas aiz reversā starpniekservera."
     }
   },
-  "development": {
-    "intro": "Lai veidotu no pirmkoda, nepieciešama piekļuve privātajām pakotnēm deep.agent un remember.ninja. Priekšnosacījumus skatiet <guide>iestatīšanas rokasgrāmatā</guide>."
-  },
   "postgres": {
     "heading": "Postgres un prasība izmantot pgvector",
     "extensions": "Migrācijas pašas izveido trīs paplašinājumus — <code>vector</code>, <code>pg_trgm</code> un <code>pgcrypto</code> — tāpēc lomai, kas izpilda migrācijas, jābūt tiesībām tos izveidot. Pārvaldītā Postgres vidē tas ir pirmais, kas jāpārbauda.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Izvietošana ar Docker Compose",
-    "intro": "Ražošanas Compose fails ir paredzēts tieši Nessie Cloud. Tam nepieciešamas privātas būvēšanas atkarības, ārēji tīkli un pakalpojumu akreditācijas dati. Pirms pielāgojat to savai infrastruktūrai, pārskatiet <guide>izvietošanas prasības</guide>.",
     "lint": "Ražošanas Dockerfile pirms pakotnes izveides palaiž tās linteri, tāpēc lintera kļūda pārtrauc attēla izveidi.",
     "reconcile": {
       "heading": "Reconcile darbība ir obligāta",

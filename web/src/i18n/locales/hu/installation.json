@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Futtasd a Nessie-t a saját gépeden",
     "intro": "Ha egy számítógépet meglévő csapathoz szeretnél csatlakoztatni, <computers>telepítsd a Nessie Computert</computers>. A teljes platform futtatásához kövesd az alábbi lépéseket.",
-    "prepare": "Telepítsd a Gitet, a Basht és a Dockert a Compose v2-vel. Kezdés előtt nézd meg a <guide>beállítási útmutatóban</guide> a csomaghozzáférést és a konfigurációt.",
     "open": "Ha a szolgáltatások készen állnak, nyisd meg a <app>Nessie</app>-t ezen a gépen. Az API-tól kapott privát beállítási linkkel hozd létre az első tulajdonosi fiókot. Ezt a helyi telepítést ne tedd elérhetővé a nyilvános internetről.",
     "production": "Telepítés szerverre",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Éles környezetben ez a szabály nem változtat semmin. Az API-konténer belső portja <code>5554</code> (a <code>NESSIE_API_PORT</code> rögzíti), a push-átjátszóé pedig <code>5556</code>; mindkettő a fordított proxy mögött van."
     }
   },
-  "development": {
-    "intro": "A forráskódból való fordításhoz hozzáférés kell a privát deep.agent és remember.ninja csomagokhoz. Az előfeltételeket a <guide>beállítási útmutatóban</guide> találod."
-  },
   "postgres": {
     "heading": "Postgres és a pgvector követelménye",
     "extensions": "A migrációk maguk hozzák létre a három bővítményt — <code>vector</code>, <code>pg_trgm</code> és <code>pgcrypto</code> —, ezért az ezeket futtató szerepkörnek jogosultnak kell lennie bővítmények létrehozására. Felügyelt Postgres esetén ezt ellenőrizze elsőként.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Telepítés Docker Compose használatával",
-    "intro": "Az éles Compose-fájl kifejezetten a Nessie Cloudhoz készült. Privát fordítási függőségeket, külső hálózatokat és szolgáltatási hitelesítő adatokat igényel. Mielőtt a saját infrastruktúrádhoz igazítod, nézd át a <guide>telepítési követelményeket</guide>.",
     "lint": "Az éles Dockerfile-ok minden csomagnál a lintelést futtatják az építés előtt, ezért lintelési hiba esetén az építés is meghiúsul.",
     "reconcile": {
       "heading": "A reconcile lépés nem hagyható ki",

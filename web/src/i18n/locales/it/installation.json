@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Esegui Nessie sulla tua macchina",
     "intro": "Per collegare un computer a un team esistente, <computers>installa Nessie Computer</computers>. Per eseguire l’intera piattaforma, segui i passaggi qui sotto.",
-    "prepare": "Installa Git, Bash e Docker con Compose v2. Prima di iniziare, controlla nella <guide>guida alla configurazione</guide> l’accesso ai pacchetti e la configurazione.",
     "open": "Quando i servizi sono pronti, apri <app>Nessie</app> su questa macchina. Usa il link di configurazione privato fornito dall’API per creare il primo account proprietario. Non esporre questa installazione locale all’internet pubblica.",
     "production": "Distribuzione su un server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "La produzione segue regole diverse e non è modificata da questa impostazione. Il container API ascolta internamente sulla porta <code>5554</code> (fissata con <code>NESSIE_API_PORT</code>) e il relay push sulla <code>5556</code>, entrambi dietro il reverse proxy."
     }
   },
-  "development": {
-    "intro": "La compilazione dai sorgenti richiede l’accesso ai pacchetti privati deep.agent e remember.ninja. Consulta la <guide>guida alla configurazione</guide> per i prerequisiti."
-  },
   "postgres": {
     "heading": "Postgres e il requisito pgvector",
     "extensions": "Le migrazioni creano tre estensioni: <code>vector</code>, <code>pg_trgm</code> e <code>pgcrypto</code>. Il ruolo che le esegue deve quindi avere il permesso di creare estensioni. Su un Postgres gestito, verifica questo requisito prima di ogni altra cosa.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Distribuzione con Docker Compose",
-    "intro": "Il file Compose di produzione è specifico per Nessie Cloud. Richiede dipendenze di build private, reti esterne e credenziali dei servizi. Esamina i <guide>requisiti di distribuzione</guide> prima di adattarlo alla tua infrastruttura.",
     "lint": "I Dockerfile di produzione eseguono il lint di ogni pacchetto prima di compilarlo, quindi un errore di lint causa un errore di compilazione.",
     "reconcile": {
       "heading": "Il passaggio reconcile è obbligatorio",

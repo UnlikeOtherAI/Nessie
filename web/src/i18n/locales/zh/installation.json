@@ -2,7 +2,6 @@
   "needs": {
     "heading": "在自己的机器上运行 Nessie",
     "intro": "要将计算机连接到现有团队，请<computers>安装 Nessie Computer</computers>。要运行整个平台，请按以下步骤操作。",
-    "prepare": "安装 Git、Bash 以及带 Compose v2 的 Docker。开始之前，请查阅<guide>设置指南</guide>了解软件包访问权限和配置。",
     "open": "服务就绪后，在本机打开 <app>Nessie</app>。使用 API 提供的私密设置链接创建第一个所有者账户。请勿将此本地安装暴露到公共互联网。",
     "production": "部署到服务器",
     "items": [
@@ -39,9 +38,6 @@
       "production": "生产环境则是另一回事，不受上述规则影响。API 容器在内部监听 <code>5554</code>（通过 <code>NESSIE_API_PORT</code> 固定），推送中继监听 <code>5556</code>，两者都位于反向代理之后。"
     }
   },
-  "development": {
-    "intro": "从源代码构建需要访问私有的 deep.agent 和 remember.ninja 软件包。前提条件请参阅<guide>设置指南</guide>。"
-  },
   "postgres": {
     "heading": "Postgres 与 pgvector 要求",
     "extensions": "迁移本身会创建三个扩展——<code>vector</code>、<code>pg_trgm</code> 和 <code>pgcrypto</code>——因此执行迁移的角色必须被允许创建扩展。在托管的 Postgres 上，这是需要首先检查的事项。",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "使用 Docker Compose 部署",
-    "intro": "生产环境的 Compose 文件专用于 Nessie Cloud。它需要私有构建依赖项、外部网络和服务凭据。将其改用于你的基础设施之前，请先查看<guide>部署要求</guide>。",
     "lint": "生产环境的 Dockerfile 会在构建每个包之前运行该包的 lint，因此 lint 失败即构建失败。",
     "reconcile": {
       "heading": "reconcile 步骤不可跳过",

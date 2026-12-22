@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Pokrenite Nessie na sopstvenoj mašini",
     "intro": "Da biste povezali računar sa postojećim timom, <computers>instalirajte Nessie Computer</computers>. Da biste pokrenuli celu platformu, pratite korake u nastavku.",
-    "prepare": "Instalirajte Git, Bash i Docker sa Compose v2. Pre nego što počnete, u <guide>uputstvu za podešavanje</guide> proverite pristup paketima i konfiguraciju.",
     "open": "Kada usluge budu spremne, otvorite <app>Nessie</app> na ovoj mašini. Preko privatnog linka za podešavanje iz API-ja napravite prvi nalog vlasnika. Ne izlažite ovu lokalnu instalaciju javnom internetu.",
     "production": "Postavljanje na server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produkcija je druga priča i ne menja je to pravilo. API kontejner sluša interno na <code>5554</code> (zakačen sa <code>NESSIE_API_PORT</code>), a push posrednik na <code>5556</code>, oba iza reverznog proksija."
     }
   },
-  "development": {
-    "intro": "Izgradnja iz izvornog koda zahteva pristup privatnim paketima deep.agent i remember.ninja. Preduslove pronađite u <guide>uputstvu za podešavanje</guide>."
-  },
   "postgres": {
     "heading": "Postgres i zahtev za pgvector",
     "extensions": "Tri ekstenzije kreiraju same migracije — <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code> — pa uloga koja ih pokreće mora smeti da kreira ekstenzije. Na upravljanom Postgres-u to je prva stvar koju treba proveriti.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Postavljanje sa Docker Compose-om",
-    "intro": "Produkcioni Compose fajl namenjen je konkretno za Nessie Cloud. Zahteva privatne zavisnosti za izgradnju, spoljne mreže i akreditive za usluge. Pre nego što ga prilagodite svojoj infrastrukturi, pregledajte <guide>zahteve za postavljanje</guide>.",
     "lint": "Produkcioni Dockerfile-ovi pokreću lint svakog paketa pre nego što ga izgrade, pa je neuspeh lint-a neuspeh izgradnje.",
     "reconcile": {
       "heading": "Korak uskladištenja nije opcion",

@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Paleiskite Nessie savo kompiuteryje",
     "intro": "Norėdami prijungti kompiuterį prie esamos komandos, <computers>įdiekite Nessie Computer</computers>. Norėdami paleisti visą platformą, atlikite toliau nurodytus veiksmus.",
-    "prepare": "Įdiekite Git, Bash ir Docker su Compose v2. Prieš pradėdami <guide>sąrankos vadove</guide> patikrinkite, kaip gauti prieigą prie paketų ir juos sukonfigūruoti.",
     "open": "Kai paslaugos bus parengtos, šiame kompiuteryje atverkite <app>Nessie</app>. Pirmajai savininko paskyrai sukurti naudokite privačią sąrankos nuorodą iš API. Neleiskite, kad šis vietinis diegimas būtų pasiekiamas iš viešojo interneto.",
     "production": "Diegimas serveryje",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produkcinės aplinkos ši taisyklė nekeičia. API konteineris viduje klauso per <code>5554</code> (nustatytą naudojant <code>NESSIE_API_PORT</code>), o pranešimų perdavimo tarnyba – per <code>5556</code>; abu yra už atvirkštinio tarpinio serverio."
     }
   },
-  "development": {
-    "intro": "Kuriant iš pirminio kodo reikia prieigos prie privačių deep.agent ir remember.ninja paketų. Išankstinius reikalavimus rasite <guide>sąrankos vadove</guide>."
-  },
   "postgres": {
     "heading": "Postgres ir pgvector reikalavimas",
     "extensions": "Migracijos pačios sukuria tris plėtinius – <code>vector</code>, <code>pg_trgm</code> ir <code>pgcrypto</code>, todėl jas vykdančiam vaidmeniui reikia teisės kurti plėtinius. Valdomoje Postgres aplinkoje pirmiausia patikrinkite būtent tai.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Diegimas naudojant Docker Compose",
-    "intro": "Produkcinis Compose failas skirtas konkrečiai Nessie Cloud. Jam reikia privačių kūrimo priklausomybių, išorinių tinklų ir paslaugų prisijungimo duomenų. Prieš pritaikydami jį savo infrastruktūrai, peržiūrėkite <guide>diegimo reikalavimus</guide>.",
     "lint": "Produkciniai Dockerfile prieš kurdami kiekvieną paketą tikrina jo lint taisykles, todėl lint klaida nutraukia kūrimą.",
     "reconcile": {
       "heading": "Suderinimo veiksmas yra būtinas",

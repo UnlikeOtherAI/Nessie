@@ -222,7 +222,7 @@
     "test:finance-native-agent": "node --test --test-concurrency=1 --import tsx src/run/finance-native-tools.test.ts src/run/execute/finance-routing.test.ts"
   },
   "dependencies": {
-    "@deep/agent": "github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
+    "@deep/agent": "git+https://github.com/UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent",
     "@kreuzberg/node": "4.10.2",
     "@nessie/agent-mail": "workspace:*",
     "@nessie/board-source-providers": "workspace:*",
@@ -251,7 +251,7 @@
     "@nessie/team-admin": "workspace:*",
     "@nessie/team-data": "workspace:*",
     "@prisma/client": "^6.19.3",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning",
+    "@remember-ninja/learning": "git+https://github.com/UnlikeOtherAI/remember.ninja-learning.git#174e73c4205c23eda92b5d3fb4dae1ef0db334f6",
     "@unlikeotherai/kelpie-shared": "0.1.7",
     "cron-parser": "^5.10.7",
     "mammoth": "^1.13.0",

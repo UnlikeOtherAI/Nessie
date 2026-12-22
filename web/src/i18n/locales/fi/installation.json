@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Aja Nessietä omalla koneellasi",
     "intro": "Jos haluat yhdistää tietokoneen olemassa olevaan tiimiin, <computers>asenna Nessie Computer</computers>. Koko alustaa ajaaksesi noudata alla olevia vaiheita.",
-    "prepare": "Asenna Git, Bash ja Docker sekä Compose v2. Tarkista ennen aloittamista <guide>käyttöönotto-oppaasta</guide> pakettien käyttöoikeudet ja määritykset.",
     "open": "Kun palvelut ovat valmiina, avaa <app>Nessie</app> tällä koneella. Luo ensimmäinen omistajatili rajapinnan antamalla yksityisellä käyttöönottolinkillä. Pidä tämä paikallinen asennus poissa julkisesta internetistä.",
     "production": "Käyttöönotto palvelimella",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Tuotanto on eri asia, eikä tämä sääntö muuta sitä. Rajapintakontti kuuntelee sisäisesti porttia <code>5554</code> (<code>NESSIE_API_PORT</code>-arvo on lukittu) ja ilmoitusten välityspalvelu porttia <code>5556</code>; molemmat ovat käänteisen välityspalvelimen takana."
     }
   },
-  "development": {
-    "intro": "Lähdekoodista rakentaminen edellyttää pääsyä yksityisiin deep.agent- ja remember.ninja-paketteihin. Katso esivaatimukset <guide>käyttöönotto-oppaasta</guide>."
-  },
   "postgres": {
     "heading": "Postgres ja pgvector-vaatimus",
     "extensions": "Migraatiot luovat itse kolme laajennusta — <code>vector</code>, <code>pg_trgm</code> ja <code>pgcrypto</code> — joten ne suorittavalla roolilla täytyy olla oikeus luoda laajennuksia. Hallitussa Postgres-palvelussa tämä kannattaa tarkistaa ennen kaikkea muuta.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Käyttöönotto Docker Composella",
-    "intro": "Tuotannon Compose-tiedosto on tehty nimenomaan Nessie Cloudia varten. Se edellyttää yksityisiä koontiriippuvuuksia, ulkoisia verkkoja ja palvelujen tunnistetietoja. Käy <guide>käyttöönoton vaatimukset</guide> läpi ennen kuin sovitat sen omaan infrastruktuuriisi.",
     "lint": "Tuotannon Dockerfile-tiedostot suorittavat kunkin paketin lint-tarkistukset ennen rakentamista, joten lint-virhe estää rakentamisen.",
     "reconcile": {
       "heading": "Täsmäytysvaihe on pakollinen",

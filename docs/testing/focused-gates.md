@@ -11,7 +11,7 @@
 See also [App Release Agent](app-release-agent.md), [rich email, document links and signatures](focused-gates/rich-email.md),
 [Stripe, UOA and billing](billing-evaluation.md) and [private-agent creation and chat recovery](../standards/agent-communications.md#creation-verification).
 
-Lifecycle-disabled private Git dependencies: [scoped preparation](private-git-preparation.md).
+Lifecycle-disabled Git dependencies: [scoped preparation](private-git-preparation.md).
 The tooling gate is `node --test scripts/private-git-package-build.test.mjs`;
 it runs real compiler canaries without invoking package lifecycle hooks.
 
@@ -50,10 +50,10 @@ Shared UOA team archive: [authority, source withdrawal and signed-out recovery c
   iMessage until the server owns its switch and Personal Assistant authority.
   Export `DATABASE_URL` for both invocations; these unit gates do not open a database.
 
-Remember Git preparation: run `pnpm --filter @remember-ninja/learning test:install`
-in Remember, then the focused `@nessie/memory` `test:remember-protocol` Turbo gate
-with `DATABASE_URL` exported. Production image checks verify the compiler-free
-app, admin and web install stages; see [private Git dependencies](../standards/build-and-release.md#private-git-dependencies).
+Run `pnpm test:install` in the standalone Remember client repository, then
+run the `@nessie/memory` `test:remember-protocol` Turbo gate with
+`DATABASE_URL` exported. Verify the app, admin and web install stages
+using the [public Git dependencies](../standards/build-and-release.md#public-git-dependencies).
 
 Photo input, private-source recovery and read-only CRM hours follow [photo and CRM gates](focused-gates/photo-and-crm.md).
 

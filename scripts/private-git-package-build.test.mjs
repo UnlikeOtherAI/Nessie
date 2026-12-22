@@ -24,7 +24,7 @@ function git(directory, args, input) {
   return result.stdout.trim()
 }
 
-function fixture() {
+function fixture({ standalone = false } = {}) {
   const root = mkdtempSync(join(artifacts, 'case-'))
   const cacheRoot = join(root, '.artifacts/cache')
   mkdirSync(cacheRoot, { recursive: true })
@@ -54,6 +54,14 @@ function fixture() {
     }, include: ['src/**/*.ts'] }),
     'packages/target/src/index.ts': 'export const result: number = 17\n',
   }
+  const packagePrefix = standalone ? '' : 'packages/target/'
+  if (standalone) {
+    for (const [path, content] of Object.entries(source)) {
+      if (!path.startsWith('packages/target/')) continue
+      source[path.slice('packages/target/'.length)] = content
+      delete source[path]
+    }
+  }
   const objects = {}
   for (const [path, content] of Object.entries(source)) objects[path] = git(repository, ['hash-object', '-w', '--stdin'], content)
   function tree(prefix = '') {
@@ -65,12 +73,12 @@ function fixture() {
   }
   const sourceTree = tree()
   const commit = git(repository, ['commit-tree', sourceTree, '-m', 'Synthetic source only'])
-  const recipe = { name: manifest.name, path: 'packages/target', repository: 'synthetic:no-fetch',
+  const recipe = { name: manifest.name, path: standalone ? '' : 'packages/target', repository: 'https://github.com/example/target.git',
     cache: 'synthetic.git', commit, builder: 'scripts/build.mjs', builderBlob: objects['scripts/build.mjs'], configuration: {} }
   const installed = join(root, 'node_modules/@fixture/target')
   mkdirSync(join(installed, 'src'), { recursive: true })
-  writeFileSync(join(installed, 'package.json'), source['packages/target/package.json'])
-  writeFileSync(join(installed, 'src/index.ts'), source['packages/target/src/index.ts'])
+  writeFileSync(join(installed, 'package.json'), source[`${packagePrefix}package.json`])
+  writeFileSync(join(installed, 'src/index.ts'), source[`${packagePrefix}src/index.ts`])
   writeFileSync(join(root, 'package.json'), source['package.json'])
   mkdirSync(join(root, 'native'), { recursive: true })
   writeFileSync(join(root, 'native/package.json'), source['packages/native/package.json'])
@@ -81,7 +89,7 @@ function fixture() {
       process.platform === 'win32' ? 'junction' : 'dir')
   }
   writeFileSync(join(root, 'pnpm-lock.yaml'), yaml.stringify({ packages: {
-    [`${manifest.name}@synthetic`]: { resolution: { commit, path: recipe.path, repo: recipe.repository, type: 'git' } },
+    [`${manifest.name}@synthetic`]: { resolution: { ...(standalone ? {} : { path: recipe.path }), tarball: `https://codeload.github.com/example/target/tar.gz/${commit}` } },
   } }))
   const replaceSource = () => {
     const path = 'packages/target/src/index.ts'
@@ -113,6 +121,15 @@ test('compiler-only preparation produces real declarations/runtime without runni
     assert(!existsSync(join(path, 'UNRELATED-HOOK')), path)
   }
   assert(!readdirSync(dirname(first.receipt)).includes('package.json'), 'Upstream root manifest must not be extracted')
+})
+
+test('standalone client prepares from a root archive without a subdirectory', async () => {
+  const setup = fixture({ standalone: true })
+  mkdirSync(join(setup.installed, 'node_modules'))
+  preparePrivateGitPackage(setup)
+  const mod = await import(pathToFileURL(join(setup.installed, 'dist/index.js')).href)
+  assert.equal(mod.result, 17)
+  assert(!existsSync(join(setup.installed, 'UNRELATED-HOOK')))
 })
 
 test('changed lock pin is rejected before compilation', () => {

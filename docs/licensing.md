@@ -45,8 +45,11 @@ Contributions to this repository use the same terms and conversion period
 as the rest of the platform. UnlikeOtherAI may request a contributor
 agreement for substantial contributions or work on behalf of an organisation.
 
-Separate repositories such as [Nessie Computer](https://github.com/UnlikeOtherAI/nessie-computer)
-and third-party packages retain their own licences. The admin bundle includes
+The [Remember client](https://github.com/UnlikeOtherAI/remember.ninja-learning)
+uses the Nessie Source License. Its server is a separate service.
+Separate repositories such as [Deep Agent](https://github.com/UnlikeOtherAI/deep.agent)
+and [Nessie Computer](https://github.com/UnlikeOtherAI/nessie-computer)
+and third-party packages have their own terms. The admin bundle includes
 [the MIT notice for Ionic Core](../admin/public/licenses/ionic.txt).
 
 This summary is for guidance. The [full licence](../LICENSE) governs.

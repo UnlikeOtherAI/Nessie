@@ -174,7 +174,7 @@ const IMAGE_INPUTS = {
   admin: [...new Set([...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'native/dictation/transcription.ts', 'admin/', 'api/prisma/', 'executor/packages/protocol/', ...CLOSURES.admin])],
   web: [...new Set([...T3_CONTRACT_INPUTS, 'web/', 'executor/packages/protocol/', ...CLOSURES.web])],
 };
-const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE', 'scripts/with-private-package-tokens.sh',
+const IMAGE_BUILD_FILES = ['.dockerignore', 'executor/LICENSE',
   'scripts/turbo-scoped.mjs', 'scripts/with-turbo-cache.mjs', 'scripts/verify-billing-protocol-vendor.mjs'];
 const IMAGE_BUILD_PREFIXES = ['scripts/lint-', 'scripts/report-raw-ui-strings'];
 

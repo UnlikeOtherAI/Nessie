@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Uruchom Nessie na własnym komputerze",
     "intro": "Aby połączyć komputer z istniejącym zespołem, <computers>zainstaluj Nessie Computer</computers>. Aby uruchomić całą platformę, wykonaj poniższe kroki.",
-    "prepare": "Zainstaluj Git, Bash i Docker z Compose v2. Zanim zaczniesz, sprawdź w <guide>przewodniku konfiguracji</guide> dostęp do pakietów i ustawienia.",
     "open": "Gdy usługi będą gotowe, otwórz <app>Nessie</app> na tym komputerze. Użyj prywatnego linku konfiguracyjnego z API, aby utworzyć pierwsze konto właściciela. Nie udostępniaj tej lokalnej instalacji w publicznym internecie.",
     "production": "Wdrażanie na serwerze",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produkcji ta zasada nie zmienia. Kontener API nasłuchuje wewnętrznie na <code>5554</code> (ustawionym przez <code>NESSIE_API_PORT</code>), a przekaźnik push na <code>5556</code>; oba działają za odwrotnym proxy."
     }
   },
-  "development": {
-    "intro": "Budowanie ze źródeł wymaga dostępu do prywatnych pakietów deep.agent i remember.ninja. Wymagania wstępne znajdziesz w <guide>przewodniku konfiguracji</guide>."
-  },
   "postgres": {
     "heading": "Postgres i wymagane rozszerzenie pgvector",
     "extensions": "Trzy rozszerzenia są tworzone przez same migracje — <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code> — dlatego wykonująca je rola musi mieć uprawnienie do tworzenia rozszerzeń. W zarządzanym Postgresie sprawdź to w pierwszej kolejności.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Wdrażanie za pomocą Docker Compose",
-    "intro": "Produkcyjny plik Compose jest przeznaczony konkretnie dla Nessie Cloud. Wymaga prywatnych zależności budowania, zewnętrznych sieci i poświadczeń usług. Zanim dostosujesz go do własnej infrastruktury, przejrzyj <guide>wymagania wdrożeniowe</guide>.",
     "lint": "Produkcyjne pliki Dockerfile uruchamiają lint każdego pakietu przed jego zbudowaniem, więc błąd lint powoduje błąd budowania.",
     "reconcile": {
       "heading": "Krok reconcile jest obowiązkowy",

@@ -325,58 +325,25 @@ checkout path; local candidate procedures live in the
 - GitHub Actions reads the app signing key from the `direct-download-release` environment, builds the APK on its own runner, and checks its SHA-256 certificate fingerprint before the emulator install. The app signing certificate is `B6:23:2D:20:5D:9B:19:1F:6A:94:74:CF:89:91:83:AA:31:3D:18:73:E8:9C:1D:DC:27:3A:13:06:FF:08:88:70`. Keep an owner-controlled backup of the keystore and password outside the repository; losing this key breaks updates to direct installs.
 - A separate Play upload key is reserved for future `.aab` uploads. The Play Console app exists, but no release has been uploaded. Before the first Play release, transfer an encrypted copy of the app signing key to Play App Signing, verify its displayed certificate matches the direct APK, then upload an AAB signed with the upload key. This keeps direct and Play installs update-compatible. See [mobile builds](../running-the-apps/mobile.md#android).
 
-## Private Git dependencies
+## Public Git dependencies
 
-Two packages install from pinned commits of private repositories: `@deep/agent`
-(`UnlikeOtherAI/deep.agent`, in `@nessie/worker`) and
-`@remember-ninja/learning` (`UnlikeOtherAI/remember.ninja`, in `@nessie/worker`
-and `@nessie/memory`). Both build their `dist` in their own `prepare` script
-during the install. Locally your own SSH access fetches them. CI and Docker
-fetch them over HTTPS with the repository-specific credentials below.
+Nessie installs `@deep/agent`, `@deep/identity` and `@deep/memory` from
+[deep.agent](https://github.com/UnlikeOtherAI/deep.agent) and
+`@remember-ninja/learning` from the standalone
+[Remember client](https://github.com/UnlikeOtherAI/remember.ninja-learning).
+The client contains the service contract and signing code. The server runs
+separately and its repository is never needed for a Nessie build.
 
-A lifecycle-disabled local install leaves those packages source-only. Use the
-[scoped pinned-source preparation](../testing/private-git-preparation.md) to
-produce their legitimate exports without enabling unrelated lifecycle hooks.
+Use the full commit IDs in the package manifests, root pnpm overrides and
+lockfile. The overrides keep the transitive Deep Agent packages on public
+HTTPS URLs. CI and the production images use the same frozen install as a
+local checkout. They need access to GitHub’s public archives and the npm
+registry without any package tokens or SSH keys.
 
-| Repository secret | Recommended token | Install path |
-| --- | --- | --- |
-| `DEEP_AGENT_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/deep.agent` only |
-| `REMEMBER_READ_TOKEN` | fine-grained, Contents: Read-only | `UnlikeOtherAI/remember.ninja` only |
-
-For a new read-only credential, select resource owner `UnlikeOtherAI`, "Only select
-repositories" and a 90-day expiry. Rotate it before expiry. Store it in the
-Forgejo repository Actions secrets for `UnlikeOtherAI/Nessie` on
-`build1.unlikeotherai.com`.
-Never widen the deep.agent token, and never commit, log, persist
-in an image layer or expose a token at runtime.
-
-On 4 November 2026, the owner authorized reusing Nessie's existing server GitHub
-credential for `REMEMBER_READ_TOKEN`. That credential has broader permissions
-than the recommended read-only token. The pinned Remember commit was readable
-with it and the CI install succeeded. `DEEP_AGENT_READ_TOKEN` was unchanged.
-Deploy keys are disabled by the organization's GitHub policy.
-
-`scripts/with-private-package-tokens.sh` is the only place either token is
-used. It rewrites each repository's SSH URL to HTTPS and answers Git's password
-prompt per repository path (`credential.useHttpPath`), so each token reaches
-only its own repository; `scripts/with-private-package-tokens.test.sh` checks
-that. The `install-dependencies` action runs every CI install through it, and
-the three Dockerfiles mount both tokens as BuildKit secrets
-(`deep_agent_read_token`, `remember_read_token`) for the install step only;
-the CI image builds and Deploy pass both.
-
-A missing secret stops the install before any fetch: the action reports
-`Missing <NAME> secret` on the run summary, and the script exits naming the
-variable. A frozen install resolves every pinned Git entry in the lockfile, so
-every image needs both tokens even when its filter skips the packages.
-
-Remember's learning package has its own workspace boundary and lockfile.
-Git preparation installs that package's dependencies without installing sibling
-workspaces, including Remember's SQLite-backed CLI. Keep this package-local
-boundary when advancing the pin; production image installs do not need Python,
-make or g++ to compile that unrelated CLI dependency. Remember's
-`pnpm --filter @remember-ninja/learning test:install` checks a clean Git consumer
-and frozen reinstall with a sibling that fails if prepared.
+For lifecycle-disabled installs use the
+[scoped pinned-source preparation](../testing/private-git-preparation.md).
+When changing a pin, review its compiler and configuration, update the
+preparation recipe and verify a frozen install with an empty store.
 
 The Dev coding-session engine's executor-local SQLite state is independent of
 Remember's CLI. Removing the CLI build dependency does not change session

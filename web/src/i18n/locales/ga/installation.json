@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Rith Nessie ar do mheaisín féin",
     "intro": "Chun ríomhaire a nascadh le foireann atá ann cheana, <computers>suiteáil Nessie Computer</computers>. Chun an t-ardán iomlán a rith, lean na céimeanna thíos.",
-    "prepare": "Suiteáil Git, Bash agus Docker le Compose v2. Seiceáil an <guide>treoir socraithe</guide> maidir le rochtain ar phacáistí agus cumraíocht sula dtosaíonn tú.",
     "open": "Nuair a bheidh na seirbhísí réidh, oscail <app>Nessie</app> ar an meaisín seo. Úsáid an nasc socraithe príobháideach ón API chun an chéad chuntas úinéara a chruthú. Coinnigh an tsuiteáil áitiúil seo as an idirlíon poiblí.",
     "production": "Imscaradh ar fhreastalaí",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Tá an timpeallacht táirgthe difriúil agus ní athraíonn an riail sin í. Éisteann coimeádán an API go hinmheánach ar <code>5554</code> (socraithe le <code>NESSIE_API_PORT</code>) agus an t-athsheachadán brú ar <code>5556</code>, iad araon taobh thiar den seachfhreastalaí droim ar ais."
     }
   },
-  "development": {
-    "intro": "Teastaíonn rochtain ar na pacáistí príobháideacha deep.agent agus remember.ninja chun tógáil ón mbunchód. Úsáid an <guide>treoir socraithe</guide> le haghaidh na réamhriachtanas."
-  },
   "postgres": {
     "heading": "Postgres agus an riachtanas pgvector",
     "extensions": "Cruthaíonn na haistrithe féin trí shíneadh — <code>vector</code>, <code>pg_trgm</code> agus <code>pgcrypto</code> — mar sin ní mór cead síntí a chruthú a bheith ag an ról a ritheann iad. Ar Postgres bainistithe, seiceáil é sin ar dtús.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Imscaradh le Docker Compose",
-    "intro": "Baineann an comhad Compose táirgthe go sonrach le Nessie Cloud. Teastaíonn spleáchais tógála phríobháideacha, líonraí seachtracha agus dintiúir seirbhíse uaidh. Déan athbhreithniú ar na <guide>riachtanais imscartha</guide> sula gcuireann tú in oiriúint do do bhonneagar é.",
     "lint": "Ritheann Dockerfiles na timpeallachta táirgthe lint gach pacáiste sula dtógann siad é, mar sin is teip tógála í teip lint.",
     "reconcile": {
       "heading": "Tá an chéim réitigh riachtanach",

@@ -22,7 +22,7 @@ nodeLinker: hoisted
 
 # pnpm 10 patch application changes process cwd while hoisted copies run on workers.
 # Serialize dependency builds so patches cannot overlap those relative-path copies.
-# See docs/standards/build-and-release.md#private-git-dependencies.
+# See docs/standards/build-and-release.md#public-git-dependencies.
 childConcurrency: 1
 
 # The executor also uses Zod 3. Give the Claude SDK its required Zod 4

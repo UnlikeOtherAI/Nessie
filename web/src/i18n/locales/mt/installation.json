@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Ħaddem Nessie fuq il-magna tiegħek",
     "intro": "Biex tqabbad kompjuter ma’ tim eżistenti, <computers>installa Nessie Computer</computers>. Biex tħaddem il-pjattaforma kollha, segwi l-passi hawn taħt.",
-    "prepare": "Installa Git, Bash u Docker b’Compose v2. Qabel tibda, iċċekkja l-<guide>gwida tas-setup</guide> dwar l-aċċess għall-pakketti u l-konfigurazzjoni.",
     "open": "Ladarba s-servizzi jkunu lesti, iftaħ <app>Nessie</app> fuq din il-magna. Uża l-link privat tas-setup mill-API biex toħloq l-ewwel kont ta’ sid. Żomm din l-installazzjoni lokali barra mill-internet pubbliku.",
     "production": "Deployment fuq server",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Il-produzzjoni hija differenti u dik ir-regola ma tbiddilhiex. Il-kontenitur tal-API jisma’ internament fuq <code>5554</code> (iffissat b’<code>NESSIE_API_PORT</code>) u r-relay push fuq <code>5556</code>, it-tnejn wara r-reverse proxy."
     }
   },
-  "development": {
-    "intro": "Biex tibni mis-sors għandek bżonn aċċess għall-pakketti privati deep.agent u remember.ninja. Uża l-<guide>gwida tas-setup</guide> għall-prerekwiżiti."
-  },
   "postgres": {
     "heading": "Postgres u r-rekwiżit ta’ pgvector",
     "extensions": "Il-migrazzjonijiet joħolqu tliet estensjonijiet — <code>vector</code>, <code>pg_trgm</code> u <code>pgcrypto</code> — għalhekk ir-rwol li jħaddimhom irid ikollu permess joħloq estensjonijiet. Fuq Postgres immaniġġjat, din hija l-ewwel ħaġa li għandek tiċċekkja.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Skjerament b’Docker Compose",
-    "intro": "Il-fajl Compose tal-produzzjoni huwa speċifiku għal Nessie Cloud. Jeħtieġ dipendenzi tal-bini privati, netwerks esterni u kredenzjali tas-servizzi. Irrevedi r-<guide>rekwiżiti tad-deployment</guide> qabel tadattah għall-infrastruttura tiegħek.",
     "lint": "Id-Dockerfiles tal-produzzjoni jħaddmu l-lint ta’ kull pakkett qabel jibnuh, għalhekk żball fil-lint ifisser żball fil-build.",
     "reconcile": {
       "heading": "Il-pass reconcile huwa obbligatorju",

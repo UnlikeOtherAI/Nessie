@@ -6,6 +6,12 @@ charges are separate. [Nessie Cloud](https://nessie.works/#pricing) runs the
 infrastructure for you. [Nessie Computer](https://nessie.works/docs/executor-setup)
 connects a machine to an existing installation.
 
+The optional Remember service stores learned memories. Without it, Nessie
+still saves explicit personal preferences locally. To connect a service,
+configure `NESSIE_REMEMBER_URL`, `NESSIE_REMEMBER_SECRET` and
+`NESSIE_API_PUBLIC_URL` as described in [Pairing](standards/agent-memories.md#pairing).
+The installer includes the client only.
+
 ## Before you start
 
 For a local installation use Linux or macOS with Bash, Git, curl, Node.js 24,
@@ -14,14 +20,10 @@ pnpm 10.22.0 and a running Docker engine with Compose v2 supporting
 `NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` to two available ports and use
 the printed address. Run as the same non-root user each time. Use a fresh checkout and a shell without deployment credentials.
 
-**Source builds require read access to two private GitHub repositories.**
-The pinned packages come from `UnlikeOtherAI/deep.agent` and
-`UnlikeOtherAI/remember.ninja`. The lockfile uses Git over SSH. Your Git
-client must be able to fetch both repositories.
-If you lack access, [ask about installation access](mailto:hello@nessie.works?subject=Nessie%20self-hosting%20access)
-before starting. The application licence does not confer access to other
-repositories. Never put a token in a clone URL, a settings file in this
-checkout or a support message.
+The installer downloads pinned public packages over HTTPS, including
+[Deep Agent](https://github.com/UnlikeOtherAI/deep.agent) and the
+[Remember client](https://github.com/UnlikeOtherAI/remember.ninja-learning).
+You do not need GitHub credentials or a Remember account.
 
 ## Install and start
 

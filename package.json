@@ -73,6 +73,8 @@
   },
   "pnpm": {
     "overrides": {
+      "@deep/agent>@deep/identity": "git+https://github.com/UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity",
+      "@deep/agent>@deep/memory": "git+https://github.com/UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory",
       "react-dom": "19.2.4",
       "@types/react-dom": "19.2.7",
       "@firebase/firestore>@grpc/grpc-js": "1.14.7",

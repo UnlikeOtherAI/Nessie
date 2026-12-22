@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Nessie’yi kendi makinenizde çalıştırın",
     "intro": "Bir bilgisayarı mevcut bir ekibe bağlamak için <computers>Nessie Computer’ı kurun</computers>. Platformun tamamını çalıştırmak için aşağıdaki adımları izleyin.",
-    "prepare": "Git, Bash ve Compose v2 ile Docker’ı kurun. Başlamadan önce paket erişimi ve yapılandırma için <guide>kurulum talimatlarını</guide> kontrol edin.",
     "open": "Hizmetler hazır olduğunda bu makinede <app>Nessie</app>’yi açın. İlk sahip hesabını oluşturmak için API’nin verdiği özel kurulum bağlantısını kullanın. Bu yerel kurulumu herkese açık internete açmayın.",
     "production": "Sunucuya dağıtım",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Üretim ayrı bir konudur ve bu kuralla değişmez. API konteyneri iç olarak <code>5554</code>’te dinler (<code>NESSIE_API_PORT</code> ile sabitlenir) ve anlık bildirim aktarıcısı <code>5556</code>’da; ikisi de ters vekilin arkasındadır."
     }
   },
-  "development": {
-    "intro": "Kaynak koddan derlemek için özel deep.agent ve remember.ninja paketlerine erişim gerekir. Ön koşullar için <guide>kurulum talimatlarını</guide> kullanın."
-  },
   "postgres": {
     "heading": "Postgres ve pgvector gereksinimi",
     "extensions": "Üç uzantı geçişlerin kendisi tarafından oluşturulur — <code>vector</code>, <code>pg_trgm</code> ve <code>pgcrypto</code> — bu nedenle onları çalıştıran rolün uzantı oluşturmasına izin verilmelidir. Yönetilen bir Postgres’te, başka her şeyden önce kontrol edilmesi gereken budur.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Docker Compose ile dağıtmak",
-    "intro": "Üretim Compose dosyası Nessie Cloud’a özeldir. Özel derleme bağımlılıkları, harici ağlar ve hizmet kimlik bilgileri gerektirir. Kendi altyapınıza uyarlamadan önce <guide>dağıtım gereksinimlerini</guide> inceleyin.",
     "lint": "Üretim Dockerfile’ları, her paketi derlemeden önce o paketin lint’ini çalıştırır; bu nedenle bir lint hatası bir derleme hatasıdır.",
     "reconcile": {
       "heading": "Uzlaştırma adımı isteğe bağlı değildir",

@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Zaženite Nessie na svojem računalniku",
     "intro": "Če želite računalnik povezati z obstoječo ekipo, <computers>namestite Nessie Computer</computers>. Če želite zagnati celotno platformo, sledite spodnjim korakom.",
-    "prepare": "Namestite Git, Bash in Docker s Compose v2. Preden začnete, v <guide>navodilih za nastavitev</guide> preverite dostop do paketov in konfiguracijo.",
     "open": "Ko so storitve pripravljene, na tem računalniku odprite <app>Nessie</app>. Z zasebno povezavo za nastavitev iz API-ja ustvarite prvi račun lastnika. Te lokalne namestitve ne izpostavljajte javnemu internetu.",
     "production": "Namestitev na strežnik",
     "items": [
@@ -39,9 +38,6 @@
       "production": "Produkcija je drugačna zadeva in na to pravilo ne vpliva. Vsebnik API se interno posluša na <code>5554</code> (pripeto z <code>NESSIE_API_PORT</code>), posredniški strežnik za potisna obvestila pa na <code>5556</code>, oboje za obratnim posrednikom."
     }
   },
-  "development": {
-    "intro": "Za gradnjo iz izvorne kode potrebujete dostop do zasebnih paketov deep.agent in remember.ninja. Predpogoje najdete v <guide>navodilih za nastavitev</guide>."
-  },
   "postgres": {
     "heading": "Postgres in zahteva pgvector",
     "extensions": "Tri razširitve ustvarijo same migracije – <code>vector</code>, <code>pg_trgm</code> in <code>pgcrypto</code> –, zato mora imeti vloga, ki jih izvaja, dovoljenje za ustvarjanje razširitev. Pri upravljanem Postgresu je to prva stvar, ki jo preverite.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Namestitev z Docker Compose",
-    "intro": "Produkcijska datoteka Compose je namenjena posebej za Nessie Cloud. Zahteva zasebne odvisnosti za gradnjo, zunanja omrežja in poverilnice storitev. Preden jo prilagodite svoji infrastrukturi, preglejte <guide>zahteve za namestitev</guide>.",
     "lint": "Produkcijske Dockerfile datoteke pred gradnjo vsakega paketa zaženejo njegov lint, zato je napaka lint-a napaka gradnje.",
     "reconcile": {
       "heading": "Korak reconcile ni neobvezen",

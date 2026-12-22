@@ -35,10 +35,9 @@ threshold, organisations need a [paid annual commercial licence](mailto:hello@ne
 
 ### Start on one machine
 
-The source build requires read access to two private dependencies,
-`deep.agent` and `remember.ninja`. [Check the prerequisites](docs/self-hosting.md)
-before running these commands on Linux or macOS with Git, Bash, Node.js 24,
-pnpm 10.22.0 and Docker Compose v2.
+Use Linux or macOS with Git, Bash, curl, Node.js 24, pnpm 10.22.0 and
+a running Docker engine with Compose v2. The [setup guide](docs/self-hosting.md)
+covers ports, storage and optional services. No GitHub credentials are needed.
 
 ```sh
 git clone --recurse-submodules https://github.com/UnlikeOtherAI/Nessie.git Nessie

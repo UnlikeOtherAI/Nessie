@@ -140,7 +140,6 @@ export const InstallationPage = () => {
   const links = linkTags({
     app: 'http://localhost:5455',
     computers: '/docs/executor-setup',
-    guide: `${repositoryUrl}/blob/main/docs/self-hosting.md`,
   })
   return (
     <>
@@ -158,9 +157,8 @@ export const InstallationPage = () => {
       <h3 id="local-development">{copy.needs.heading}</h3>
       <p><Rich tags={links} text={copy.needs.intro} /></p>
       <ol>
-        <li><Rich tags={links} text={copy.needs.prepare} /> Node.js 24 · pnpm 10.22.0</li>
+        <li>Linux / macOS · Git · Bash · curl · Node.js 24 · pnpm 10.22.0 · Docker Compose v2</li>
         <li>
-          <Rich tags={links} text={copy.development.intro} />
           <Sample>{`git clone --recurse-submodules ${repositoryUrl}.git Nessie
 cd Nessie
 bash scripts/self-host.sh`}</Sample>
@@ -197,7 +195,7 @@ bash scripts/self-host.sh`}</Sample>
       <Configuration copy={copy.configuration} />
 
       <h2 id="docker-compose">{copy.compose.heading}</h2>
-      <p><Rich tags={links} text={copy.compose.intro} /></p>
+      <p><a href={`${repositoryUrl}/blob/main/docs/self-hosting.md`}>{hosting.install}</a></p>
       <p>{copy.compose.lint}</p>
 
       <h3 id="reconcile">{copy.compose.reconcile.heading}</h3>

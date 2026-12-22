@@ -2,7 +2,6 @@
   "needs": {
     "heading": "Faire tourner Nessie sur votre propre machine",
     "intro": "Pour connecter un ordinateur à une équipe existante, <computers>installez Nessie Computer</computers>. Pour faire tourner toute la plateforme, suivez les étapes ci-dessous.",
-    "prepare": "Installez Git, Bash et Docker avec Compose v2. Avant de commencer, consultez le <guide>guide de configuration</guide> pour l’accès aux paquets et la configuration.",
     "open": "Une fois les services prêts, ouvrez <app>Nessie</app> sur cette machine. Utilisez le lien de configuration privé fourni par l’API pour créer le premier compte propriétaire. N’exposez pas cette installation locale à l’internet public.",
     "production": "Déployer sur un serveur",
     "items": [
@@ -39,9 +38,6 @@
       "production": "La production n’est pas concernée par cette règle. Le conteneur API écoute en interne sur <code>5554</code> (fixé par <code>NESSIE_API_PORT</code>) et le relais push sur <code>5556</code>, tous deux derrière le proxy inverse."
     }
   },
-  "development": {
-    "intro": "La compilation à partir des sources nécessite l’accès aux paquets privés deep.agent et remember.ninja. Consultez le <guide>guide de configuration</guide> pour les prérequis."
-  },
   "postgres": {
     "heading": "Postgres et le prérequis pgvector",
     "extensions": "Les migrations créent elles-mêmes trois extensions : <code>vector</code>, <code>pg_trgm</code> et <code>pgcrypto</code>. Le rôle qui les exécute doit donc pouvoir créer des extensions. Avec un Postgres géré, vérifiez ce point en premier.",
@@ -68,7 +64,6 @@
   },
   "compose": {
     "heading": "Déployer avec Docker Compose",
-    "intro": "Le fichier Compose de production est propre à Nessie Cloud. Il nécessite des dépendances de compilation privées, des réseaux externes et des identifiants de services. Passez en revue les <guide>exigences de déploiement</guide> avant de l’adapter à votre infrastructure.",
     "lint": "Les Dockerfiles de production exécutent le lint de chaque paquet avant sa compilation ; toute erreur de lint fait donc échouer la compilation.",
     "reconcile": {
       "heading": "L’étape reconcile est obligatoire",
