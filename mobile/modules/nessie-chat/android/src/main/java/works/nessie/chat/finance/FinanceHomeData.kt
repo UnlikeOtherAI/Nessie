@@ -58,7 +58,7 @@ internal suspend fun source(enabled: Boolean, load: suspend () -> JSONObject): H
     }
 }
 
-internal suspend fun PageSession.financeHome() = coroutineScope {
+internal suspend fun PageSession.financeHome(includeReports: Boolean = true) = coroutineScope {
     val entities = async { source("entities") }
     val preferences = async { source("cash?area=preferences&page=1&search=") }
     val ledger = async { source("general-ledger") }
@@ -68,11 +68,11 @@ internal suspend fun PageSession.financeHome() = coroutineScope {
     val valid = !selection.invalid && !list.failed
     val native = async { source(selection.path("native/context"), valid) }
     val prefs = preferences.await().data
-    val home = async { source("cash/reports/home", prefs != null) }
-    val overview = async { source("cash/reports/overview", prefs != null) }
+    val home = async { source("cash/reports/home", includeReports && prefs != null) }
+    val overview = async { source("cash/reports/overview", includeReports && prefs != null) }
     val access = capabilities.await().data
     val inventory = async {
-        source(valid && access != null) { draftInventory(selection.path("drafts?limit=1"), 1) }
+        source(includeReports && valid && access != null) { draftInventory(selection.path("drafts?limit=1"), 1) }
     }
     val context = native.await().data
     val cash = home.await().data

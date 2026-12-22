@@ -75,7 +75,12 @@ capture real pay, email codes or tax data in a screenshot.
 
 ## Finance home
 
-- Open the tab menu on a phone, then open Finance. On a tablet, keep the
+- On a phone, open Finance from Clients or its tab and select Overview.
+  Return to the menu and open My pay and expenses. Deny cash, payroll
+  and sales separately. Verify the matching groups disappear while the
+  remaining links work. With only draft access, Invoices should open drafts.
+  A payroll exporter without cash access should still see Month end.
+  On a tablet, keep the
   section menu beside the overview. Switch between two entities and check
   the issuer and compliance links. An archived or missing entity in a link
   must never open another entity's balances.
@@ -302,7 +307,8 @@ SDK with a small host stub. Also build the real apps before release.
 
 The Android pages test application includes offline data at
 `nessie-pages-probe://finance` and `nessie-pages-probe://finance/review`.
-Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
+Use `/menu` for native navigation and `/menu-missing` to check that selecting
+Overview never falls back to another business. Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
 `/movements`, `/entry`, `/book`, `/upload`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and

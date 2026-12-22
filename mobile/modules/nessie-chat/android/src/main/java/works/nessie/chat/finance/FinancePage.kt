@@ -17,7 +17,7 @@ internal suspend fun PageSession.financeRead(path: String, body: JSONObject? = n
     return data
 }
 
-internal data class FinanceAdmission(val sessionId: String, val terms: JSONObject)
+internal data class FinanceAdmission(val sessionId: String, val terms: JSONObject, val superAdmin: Boolean)
 
 internal suspend fun PageSession.financeAdmission(): FinanceAdmission {
     val me = get("/api/auth/me")
@@ -30,7 +30,7 @@ internal suspend fun PageSession.financeAdmission(): FinanceAdmission {
     val language = if (copy.locale.language == "cs") "cs" else "en"
     val status = get("$FINANCE_API/terms/status?locale=$language")
     require(validFinanceTerms(status, language))
-    return FinanceAdmission(me.obj("session").text("sessionId"), status)
+    return FinanceAdmission(me.obj("session").text("sessionId"), status, me.obj("user").optBoolean("superAdmin"))
 }
 
 @Composable
@@ -90,6 +90,8 @@ private fun AdmittedFinancePage(session: PageSession) {
                 CashEditor(session)
             session.uri.path?.startsWith(CASH_ROOT) == true &&
                 session.uri.getQueryParameter("tab") != "review" -> FinanceCashList(session)
+            session.uri.path == "/finance" && LocalPagePalette.current["besideList"] != "true" ->
+                FinanceMenu(session, admitted.superAdmin)
             session.uri.path in listOf("/finance", "/finance/live") -> FinanceHome(session, admitted.sessionId)
             session.uri.path == "/finance/live/payroll/time" ||
                 (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "time") ->

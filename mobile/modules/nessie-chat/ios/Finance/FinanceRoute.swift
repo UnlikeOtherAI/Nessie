@@ -4,6 +4,7 @@ import Foundation
 /// as an unfiltered list or a malformed record address as a new submission.
 struct FinanceRoute: Equatable {
   enum Section: String, CaseIterable {
+    case menu
     case monthEnd
     case ledger
     case movement
@@ -73,7 +74,7 @@ struct FinanceRoute: Equatable {
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
-    if section == .home { return financeCopy("title") }
+    if section == .home || section == .menu { return financeCopy("title") }
     if section == .time { return financeCopy("payrollTime.title") }
     if section == .ownDetails { return financeCopy("financePayroll.details.title") }
     if section == .ownPayslips { return financeCopy(recordID == nil ? "employee.payslips" : "financePayroll.payslip") }
@@ -111,7 +112,7 @@ struct FinanceRoute: Equatable {
     self.path = path
     params = query
     if ["/finance", "/finance/live"].contains(path), only("entityId") {
-      section = .home
+      section = path == "/finance" ? .menu : .home
       recordID = nil
     } else if path == "/finance/live/month-end", only("month", "entityId") {
       if let month = query["month"], FinanceMonth(month) == nil { return nil }

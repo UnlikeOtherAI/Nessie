@@ -1,6 +1,7 @@
 /** Both the installed app and the hosted shell must recognise a Finance address.
  * A new screen gets a new capability so old builds keep their working presenter. */
 export const NATIVE_FINANCE_SECTIONS = [
+  'menu',
   'monthEnd',
   'ledger',
   'movement',
@@ -27,7 +28,7 @@ export const NATIVE_FINANCE_SECTIONS = [
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
 
-export function nativeFinanceSection(address: string): NativeFinanceSection | null {
+export function nativeFinanceSection(address: string, besideList = false): NativeFinanceSection | null {
   if (/[#\\\u0000-\u001f]/.test(address)) return null
   const [path, search] = address.split(/\?(.*)/s, 2)
   const params = new URLSearchParams(search)
@@ -35,7 +36,8 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     for (const name of params.keys()) if (!keys.includes(name) || params.getAll(name).length !== 1) return false
     return true
   }
-  if ((path === '/finance/live' || path === '/finance') && only('entityId')) return 'home'
+  if (path === '/finance' && only('entityId')) return besideList ? 'home' : 'menu'
+  if (path === '/finance/live' && only('entityId')) return 'home'
   if (path === '/finance/live/month-end' && only('month', 'entityId')
     && (!params.has('month') || /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(params.get('month') ?? ''))) return 'monthEnd'
   if (path && ledgerAddress(path, params, only)) return 'ledger'

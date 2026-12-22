@@ -175,7 +175,7 @@ export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
 }
 
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
-  const finance = nativeFinanceSection(address)
+  const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')
   if (finance && !info?.nativeFinance?.includes(finance)) return false
   if (info?.androidPages === 2 && !info.nativeDev?.includes('fleetDashboard')
     && /^\/dev\/builderella\/?\?/.test(address)) return false
@@ -220,8 +220,7 @@ export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolea
     && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0
 
 export const isNativeFinanceRoute = (address: string, info = readNativeShellInfo()): boolean => {
-  if (address.split('?')[0] === '/finance' && info?.formFactor !== 'ipad') return false
-  const section = nativeFinanceSection(address)
+  const section = nativeFinanceSection(address, info?.formFactor === 'ipad')
   return section !== null && supportsNativeFinanceStack(info) && info?.nativeFinance?.includes(section) === true
 }
 

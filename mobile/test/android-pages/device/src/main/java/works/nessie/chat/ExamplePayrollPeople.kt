@@ -26,6 +26,7 @@ internal class ExamplePayrollPeople {
     private val period = JSONObject().put("id", SAMPLE_PERIOD).put("startOn", "2026-11-01").put("endOn", "2026-11-30")
         .put("payOn", "2026-11-30").put("status", "finalized").put("version", 3).put("currency", "GBP")
     private val runs = ExamplePayrollRuns(period)
+    val timePeriod get() = runs.timePeriod
     private var revision = "a".repeat(64)
     private val values = JSONObject().put("nicCategory", "A")
     private val evidence = JSONObject()

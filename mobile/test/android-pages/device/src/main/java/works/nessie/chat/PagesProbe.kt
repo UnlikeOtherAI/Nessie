@@ -102,6 +102,8 @@ class PagesProbe : ComponentActivity() {
                     "/supplier" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER
                     "/bill" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER + "?bill=" + SAMPLE_BILL
                     "/suppliers" -> CASH_ROOT + "suppliers"
+                    "/menu" -> "/finance"
+                    "/menu-missing" -> "/finance?entityId=retired"
                     "/home" -> "/finance/live"
                     "/missing" -> "/finance/live?entityId=removed"
                     "/review" -> "/finance/live/cash/receipts?tab=review"

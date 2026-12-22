@@ -65,7 +65,7 @@ internal fun PayrollEntryForm(scope: PayrollScope, person: String, entry: JSONOb
         scope.PayField("source", source) { source = it }
         if (scope.runVersion != version) NessieNotice(scope.label("changed"))
         NessieButton(scope.label("saveAmounts"), {
-            if (valid && scale != null) {
+            if (valid) {
                 val rows = JSONArray(lines.map {
                     JSONObject().put("kind", it.kind).put("label", it.label.trim()).put("amount", financeDecimal(it.amount, scale, true))
                 })

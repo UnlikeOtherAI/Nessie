@@ -301,9 +301,11 @@ The installed module publishes `nativeFinance` separately from navigation tabs.
 Only advertise routes the installed module implements. The hosted shell checks
 the work app, API origin and full address against this list. SwiftUI uses the
 system stack on iPhone and iPad. Android uses Compose pages version 2.
-The phone tab root `/finance` keeps the section menu. Its Finance row opens
-`/finance/live`. In a tablet split view, both addresses can own the detail
-column. An explicit entity is resolved within the selected team's active
+The phone tab root `/finance` uses the native menu when the app advertises
+`menu`. Overview opens `/finance/live`. The menu checks cash, sales, payroll,
+client and settings access independently and keeps the business selection on
+every link. Older phones keep the hosted menu. In a tablet split view, both
+addresses use the native `home` capability in the detail column. An explicit entity is resolved within the selected team's active
 businesses before loading its ledger. A missing selection never loads the
 default business instead.
 A ledger record opened with `throughSequence` keeps that version when following

@@ -21,7 +21,7 @@ internal class ExampleFinance(private val team: String, private val organization
     private var reason: String? = null
     private var revision = 1
     private var version = 1
-    private val hours = JSONObject().put("date", "2026-11-19").put("termId", identifier)
+    private val hours = JSONObject().put("date", "2026-12-19").put("termId", SAMPLE_TERM)
         .put("changedAt", wireTime(Date())).put("state", "entered")
         .put("hours", JSONObject().put("normalHours", "7.5").put("extraHours", JSONArray()))
     private val until = wireTime(Date(System.currentTimeMillis() + 300_000))
@@ -156,7 +156,7 @@ internal class ExampleFinance(private val team: String, private val organization
                     val request = JSONObject(body)
                     val command = request.getJSONObject("command")
                     check(command.getInt("version") == version && command.getString("employeeId") == identifier)
-                    check(command.getString("periodId") == identifier && financeId(request.getString("key")))
+                    check(command.getString("periodId") == SAMPLE_DRAFT_RUN && financeId(request.getString("key")))
                     when (val action = command.getString("action")) {
                         "hours", "day" -> {
                             check((action == "hours") == own)
@@ -170,13 +170,13 @@ internal class ExampleFinance(private val team: String, private val organization
                     version++
                     data.put("key", request.getString("key")).put("id", identifier)
                 } else {
-                    val chosen = period.put("currency", "GBP").put("version", version).put("locked", false)
+                    val chosen = staff.timePeriod.put("version", version)
                     val rates = JSONObject().put("normal", "20").put("extra",
                         JSONArray().put(JSONObject().put("kind", "Weekend").put("rate", "30")))
-                    val term = JSONObject().put("id", identifier).put("rates", rates).put("effectiveOn", "2026-01-01")
+                    val term = JSONObject().put("id", SAMPLE_TERM).put("rates", rates).put("effectiveOn", "2026-01-01")
                     val person = JSONObject().put("id", identifier).put("number", "32")
                         .put("terms", JSONArray().put(term)).put("days", JSONArray().put(hours))
-                    data.put("own", own).put("manager", !own).put("periods", JSONArray().put(period))
+                    data.put("own", own).put("manager", !own).put("periods", JSONArray().put(chosen))
                         .put("period", chosen).put("people", JSONArray().put(person))
                 }
             }

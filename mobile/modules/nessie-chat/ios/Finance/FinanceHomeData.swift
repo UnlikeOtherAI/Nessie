@@ -82,7 +82,7 @@ struct FinanceHomeData {
     }
   }
 
-  static func load(_ session: FinanceSession) async throws -> Self {
+  static func load(_ session: FinanceSession, includeReports: Bool = true) async throws -> Self {
     async let entities = HomeSource.read(session, "entities")
     async let settings = HomeSource.read(session, "cash?area=preferences&page=1&search=")
     async let ledger = HomeSource.read(session, "general-ledger")
@@ -92,11 +92,11 @@ struct FinanceHomeData {
     let valid = !selection.invalid && !source.failed
     async let native = HomeSource.read(session, selection.path("native/context"), enabled: valid)
     let prefs = try await settings
-    let permitted = prefs.data != .null
+    let permitted = includeReports && prefs.data != .null
     async let home = HomeSource.read(session, "cash/reports/home", enabled: permitted)
     async let overview = HomeSource.read(session, "cash/reports/overview", enabled: permitted)
     let access = try await caps
-    async let inventory = HomeSource.read(enabled: valid && access.data != .null) {
+    async let inventory = HomeSource.read(enabled: includeReports && valid && access.data != .null) {
       try await session.draftInventory(selection.path("drafts?limit=1"), limit: 1)
     }
     let (context, cash, report, books, drafts) = try await (native, home, overview, ledger, inventory)

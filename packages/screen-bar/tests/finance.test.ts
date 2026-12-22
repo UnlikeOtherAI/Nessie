@@ -255,7 +255,7 @@ test('Finance submission routes stay distinct from the cash book', () => {
     ['/finance/live/cash/accounts', 'cash'], ['/finance/live/cash/accounts/' + id + '?page=2', 'cash'],
     ['/finance/live/cash/receipts?status=unposted', 'cash'], ['/finance/live/cash/suppliers?search=A%26B', 'cash'],
     ['/finance/live/cash/transactions?schedule=' + id + '&categoryId=' + id, 'cash'],
-    ['/finance', 'home'], ['/finance/live', 'home'], ['/finance/live?entityId=uk', 'home'],
+    ['/finance', 'menu'], ['/finance?entityId=uk', 'menu'], ['/finance/live', 'home'], ['/finance/live?entityId=uk', 'home'],
     [employee + '?tab=time&period=' + id, 'time'], ['/finance/live/payroll/time?department=' + id, 'time'],
     [employee + '?tab=details', 'ownDetails'],
     [employee + '?tab=payslips', 'ownPayslips'], [employee + '/payslips/' + id, 'ownPayslips'],
@@ -268,7 +268,7 @@ test('Finance submission routes stay distinct from the cash book', () => {
     const [address, search = ''] = path.split('?')
     assert.ok(address)
     assert.equal(hasAllowedNativeQuery(address, search, false), true, path)
-    assert.equal(isComposePage(path), path !== '/finance', path)
+    assert.equal(isComposePage(path), true, path)
     assert.equal(isComposePage(path, true), true, path)
     assert.equal(isAndroidPage(path), false, path)
   }

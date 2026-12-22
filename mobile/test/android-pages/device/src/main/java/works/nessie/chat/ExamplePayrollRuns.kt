@@ -15,6 +15,7 @@ internal class ExamplePayrollRuns(private val finished: JSONObject) {
         .put("currency", "GBP").put("employerId", SAMPLE_PERSON)
     private val periods = mutableListOf(draft, finished.put("employerId", SAMPLE_PERSON))
     val list get() = JSONArray(periods)
+    val timePeriod get() = JSONObject(draft.toString()).put("adjustment", false).put("locked", draft.text("status") != "draft")
     private val entries = mutableMapOf(SAMPLE_PERIOD to exampleEntry(SAMPLE_PAYSLIP))
     private val history = mutableMapOf<String, MutableList<JSONObject>>()
     private val payments = mutableMapOf<String, JSONObject>()
@@ -83,7 +84,7 @@ internal class ExamplePayrollRuns(private val finished: JSONObject) {
                         .put("previewToken", token)
                 } else {
                     check(input.text("previewToken") == token && parts.last() == "apply")
-                    val entry = exampleEntry(UUID.randomUUID().toString())
+                    val entry = exampleEntry(UUID.randomUUID().toString()).put("sourceReference", run.text("payOn"))
                     entries[run.id] = entry
                     run.put("version", run.getInt("version") + 1).put("attention", "approve")
                     JSONObject().put("key", input.getString("key")).put("id", entry.id)

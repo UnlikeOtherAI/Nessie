@@ -68,6 +68,7 @@ private struct FinanceAdmission: View {
   let action: ChatAction
   @State private var status: ChatValue?
   @State private var sessionID = ""
+  @State private var superAdmin = false
   @State private var retry = 0
   @State private var errorKey: String?
 
@@ -110,7 +111,9 @@ private struct FinanceAdmission: View {
             case .cashLookup: CashLookup(session: session)
             case .cashEdit: CashEditor(session: session)
             case .cash: FinanceCashList(session: session)
-            case .home: FinanceHome(session: session)
+            case .menu where UIDevice.current.userInterfaceIdiom != .pad:
+              FinanceMenu(session: session, superAdmin: superAdmin)
+            case .home, .menu: FinanceHome(session: session)
             case .time: FinanceTime(session: session)
             }
           }.modifier(FinanceGuide(route: route))
@@ -135,6 +138,7 @@ private struct FinanceAdmission: View {
         context["organizationId"].text == api.organizationID, context["teamInterface"].text != "family",
         context["allowedSections"] == .null || context["allowedSections"].items.contains(.string("finance"))
       else { errorKey = "cash.denied"; return }
+      superAdmin = profile["user"]["superAdmin"].yes
       sessionID = profile["session"]["sessionId"].text
       let language = chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en"
       let result = try await api.get("/api/v1/finance/terms/status?locale=" + language)
