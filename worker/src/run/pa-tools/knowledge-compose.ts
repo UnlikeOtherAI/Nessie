@@ -14,7 +14,6 @@ import { versionDisclosureFromConsumedSources } from './knowledge-basis.js'
 import { storeMarkdownDocument } from './knowledge-document-io.js'
 import { publishSavedDocument } from './knowledge-document-publication.js'
 import { createWorkerKnowledgeProvider } from './knowledge-provider.js'
-import { openDestinationSpace } from './knowledge-space-catalogue.js'
 import { prepareBoardResearchDossier } from '../board-research-dossier.js'
 
 const MAX_BODY_CHARS = 200_000
@@ -102,28 +101,26 @@ export const runKbDocumentComposeTool = async (
       where: { id: session.sessionId },
     })
     : null
-  const requestedSpaceId = stored?.overrideSpaceId ?? input.spaceId
+  const spaceId = stored?.overrideSpaceId ?? input.spaceId
   const parentPageId = stored?.overrideSpaceId
     ? stored.overrideParentPageId
     : input.parentPageId ?? null
+  if (!spaceId) {
+    throw new Error('spaceId is required.')
+  }
 
-  const dossier = requestedSpaceId
-    ? await prepareBoardResearchDossier(context, { taskId: input.taskId, spaceId: requestedSpaceId })
-    : null
+  const dossier = await prepareBoardResearchDossier(context, { taskId: input.taskId, spaceId })
   const provider = dependencies.provider ?? createWorkerKnowledgeProvider(context,
     dossier ? { boardResearchDossier: dossier } : undefined)
   const principal = buildSpaceViewerPrincipal(context)
-  const { viewer } = await resolveKnowledgeAccessViewers(context)
-  const space = await openDestinationSpace(context, { provider, spaceId: requestedSpaceId, viewer })
-    .catch(async (error: unknown) => {
-      // The document is written again under another call, in a window of its own.
-      if (context.toolCallId) await recorder?.finalize(context.toolCallId, 'save_failed')
-      throw error
-    })
-  const spaceId = space.id
+  const space = await provider.getSpace(organizationId, spaceId)
+  if (!space) {
+    throw new Error(`Knowledge space not found: ${spaceId}`)
+  }
   if (principal.actorType === 'agent' && space.sensitivityTier === 'restricted') {
     throw new Error('Agents may not write to a restricted knowledge space.')
   }
+  const { viewer } = await resolveKnowledgeAccessViewers(context)
   if (!canWriteSpace(space, viewer)) {
     throw new Error('You do not have write access to this knowledge space.')
   }

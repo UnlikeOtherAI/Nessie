@@ -5,10 +5,8 @@ Put them at the top of the project's own space: the `Project Documents` that
 documents, where the project cannot read them. Use exactly these titles. Nessie
 looks for `project-brief.md` to know the project has been through this.
 
-Call `kb_list` right before you write, even if you called it earlier: the
-space's id does not carry over from one answered card to the next. Write them
-with `kb_document_compose`, where the title is the name without
-`.md`. If the document exists, change it with `kb_document_edit` and keep
+Write them with `kb_document_compose`: the title is the name without `.md`, and
+the text goes in `markdown`. If the document exists, change it with `kb_document_edit` and keep
 what people wrote. Each one is a draft until a person publishes it: call
 `kb_publish_request` for each and say they are waiting.
 

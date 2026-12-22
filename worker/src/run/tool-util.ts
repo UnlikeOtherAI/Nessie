@@ -72,8 +72,8 @@ export const truncateToolResult = (
  * Arguments the model can put right from the message alone. The refusal says
  * nothing about whether the tool works, so it is never counted toward switching
  * the tool off for the run (`circuit-breaker.ts`): three documents written in
- * one batch with the same wrong space would otherwise end the writing before
- * the model has read a single answer.
+ * one batch with the text under a wrong name would otherwise end the writing
+ * before the model has read a single answer.
  */
 export class ToolArgumentsError extends Error {}
 

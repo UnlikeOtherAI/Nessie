@@ -231,10 +231,10 @@ them. The prompt supplies the real home id whenever that read set is present.
 `kb_list` with no arguments names each project space's project and marks this
 conversation's; when a person is asking and that project has no Docs space yet,
 it makes it, as opening Docs does (`knowledge-space-catalogue.ts`).
-`kb_document_compose` and `kb_draft_write` answer a missing or unknown `spaceId`
-with that same list (`openDestinationSpace`), and the refusal does not count
-toward switching the tool off: several documents written in one batch with a
-wrong space cost one more turn, not the documents.
+`kb_document_compose` without a field it requires is answered with the missing
+name, the unknown one and the names it takes (`requireDeclaredArguments`). The
+refusal does not count toward switching the tool off, so several documents
+written in one batch with the text under a wrong name cost one more turn.
 `kb_page_read` pins a `versionId`, returns bounded text plus `nextOffset`, and
 requires both for continuation so one read cannot mix revisions.
 `kb_page_versions` lists a page's saved versions, newest first, fifty a call with
