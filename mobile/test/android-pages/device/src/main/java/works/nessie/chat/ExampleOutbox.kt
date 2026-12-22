@@ -13,8 +13,8 @@ internal class ExampleOutbox(private val fault: String?) {
         JSONObject("""{"id":"$id","revision":1,"contentVersion":1,"channel":"email","status":"to_review","canChange":true,
             "canSend":true,"endpointId":"${if (id == first) "colleague" else "studio"}",
             "from":"${if (id == first) "robin@example.invalid" else "studio@example.invalid"}","requestId":"proofs",
-            "requestTitle":"Spring proofs","agent":{"id":"studio","label":"Studio agent"},"trackingAllowed":true,
-            "recipient":{"label":"$name","address":"${name.substringBefore(' ').lowercase()}@example.invalid"},
+            "requestTitle":"Spring proofs","agent":{"id":"studio","name":"Studio agent"},"trackingAllowed":true,
+            "recipient":{"name":"$name","seed":"$name","address":"${name.substringBefore(' ').lowercase()}@example.invalid"},
             "reason":"The proof was approved but the paper is not chosen yet.",
             "findings":[{"text":"Two earlier runs used recycled stock."}],
             "evidence":[{"id":"brief","label":"Print brief","detail":"Studio","href":"/documents/shared/brief"}]}""")
