@@ -66,17 +66,20 @@ private struct PreparationInventory: View {
   let books: FinanceBooks
   let address: PreparationAddress
   let current: () -> Bool
+  @State private var showing = false
 
   var body: some View {
     if let id = address.origin.values.first {
       NessieSection {
         let label = address.kind == "invoice" ? draftCopy("title") : financeSummaryCopy("invoices")
         let path = address.kind == "invoice" ? DraftAddress.root : "/finance/live/invoices"
-        NessieListRow(label, subtitle: id, accessory: .chevron) {
-          if current() { session.open(books.entities.path(path + "/" + id)) }
-        }
-        NessieButton(financeCopy("operations.audit.clearFilters")) {
-          if current() { session.open(books.entities.path(address.inventory)) }
+        NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: label, isExpanded: $showing) {
+          NessieListRow(label, subtitle: id, accessory: .chevron) {
+            if current() { session.open(books.entities.path(path + "/" + id)) }
+          }
+          NessieButton(financeCopy("operations.audit.clearFilters")) {
+            if current() { session.open(books.entities.path(address.inventory)) }
+          }
         }
       }
     }

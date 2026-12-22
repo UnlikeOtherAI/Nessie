@@ -2121,6 +2121,7 @@
     "deadlines": {
       "intro": "Plazos legales generados según la jurisdicción de cada entidad y recordatorios propios.",
       "addTitle": "Añadir plazo personalizado",
+      "emptyMobile": "Aún no hay plazos. En Filtros · Calendario, comprueba la entidad y el ejercicio fiscal y genera el calendario de plazos legales.",
       "empty": "Aún no hay plazos. Selecciona una entidad y genera el calendario legal.",
       "dueOn": "Vence el {{due}}",
       "adjustedFrom": "Vence {{due}} (legal {{statutory}} · {{by}})",

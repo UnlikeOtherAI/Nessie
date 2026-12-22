@@ -84,6 +84,7 @@
     "title": "Rekeningen controleren en transacties corrigeren",
     "steps": [
       "Open <strong>Financiën</strong> › <strong>Rekeningen</strong> en kies <strong>Rekening toevoegen</strong>. Vul de naam, valuta, openingsdatum en het beginsaldo in. Gebruik voor nieuwe boekingen een actieve rekening.",
+      "Open op je telefoon de filters om de periode te wijzigen of de zoekopdracht te wissen. Open de lijst met bedrijven in het financiële overzicht om van bedrijf te wisselen.",
       "Open een rekening om de transacties te bekijken. Stel <strong>Tot en met</strong> in om het saldo op die boekingsdatum te zien. Kies <strong>Rekening beheren</strong> om de rekening te hernoemen, te archiveren of weer te activeren. Beëindig de resterende schema's voordat je archiveert. De rekening behoudt haar geschiedenis en saldo.",
       "Open vanuit de rekening of via <strong>Transacties</strong> de boeking die je wilt corrigeren. Verwijder eerst een eventuele koppeling met een bankafschrift en controleer bij een overboeking beide rekeningen. Kies <strong>Transactie storneren</strong> of <strong>Overboeking storneren</strong> en vul de datum en reden in. Bij het storneren van een overboeking worden beide boekingen gecompenseerd. Komt de transactie uit een bon, open dan de bon om die te corrigeren.",
       "Beoordeel aanvragen van gekoppelde programma’s onder <strong>Kasboekgoedkeuringen</strong>.",

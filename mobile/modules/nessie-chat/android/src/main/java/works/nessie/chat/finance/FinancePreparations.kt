@@ -63,12 +63,15 @@ private fun PreparationInventory(session: PageSession, books: FinanceBooks, addr
     if (origin != null) NessieSection {
         val label = if (invoice) session.draftText("title") else session.summaryText("invoices")
         val path = if (invoice) DRAFT_ROOT else "/finance/live/invoices"
-        NessieListRow(label, subtitle = origin, accessory = NessieRowAccessory.Chevron, onClick = {
-            if (current()) session.open(books.entities.path("$path/$origin"))
-        })
-        NessieButton(session.finance("operations.audit.clearFilters"), {
-            if (current()) session.open(books.entities.path(address.inventory))
-        })
+        var showing by remember { mutableStateOf(false) }
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }, detail = label) {
+            NessieListRow(label, subtitle = origin, accessory = NessieRowAccessory.Chevron, onClick = {
+                if (current()) session.open(books.entities.path("$path/$origin"))
+            })
+            NessieButton(session.finance("operations.audit.clearFilters"), {
+                if (current()) session.open(books.entities.path(address.inventory))
+            })
+        }
     }
     val paging = address.paging
     FinanceRead(session, rememberActions(), {

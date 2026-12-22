@@ -9,6 +9,7 @@ struct BankConnections: View {
   let session: FinanceSession
   @Environment(\.openURL) private var openURL
   @State private var picker = false
+  @State private var activity = false
   @State private var selected = ""
   @State private var attempted = false
   @State private var confirm = false
@@ -40,6 +41,7 @@ struct BankConnections: View {
         }
       })
       .disabled(busy)
+      .onChange(of: selected) { _, _ in activity = false }
       .onAppear {
         guard !attempted, let id = session.route.recordID else { return }
         attempted = true
@@ -126,14 +128,16 @@ struct BankConnections: View {
       }
     }
     let rows = data["transactions"].items
-    NessieSection(connectionCopy("activity")) {
-      if !data["transactionsReady"].yes { NessieNotice(connectionCopy("preparing")) } else {
-        if rows.isEmpty { NessieNotice(connectionCopy("noActivity")) }
-        ForEach(rows.indices, id: \.self) { index in
-          let row = rows[index]
-          let parts = [financeDate(row["date"].text), row["account"].text, money(row, key: "amount")]
-          let pending = row["pending"].yes ? " · " + connectionCopy("pendingPayment") : ""
-          NessieListRow(row["description"].text, subtitle: parts.joined(separator: " · ") + pending)
+    NessieSection {
+      NessieDisclosure(connectionCopy("activity"), isExpanded: $activity) {
+        if !data["transactionsReady"].yes { NessieNotice(connectionCopy("preparing")) } else {
+          if rows.isEmpty { NessieNotice(connectionCopy("noActivity")) }
+          ForEach(rows.indices, id: \.self) { index in
+            let row = rows[index]
+            let parts = [financeDate(row["date"].text), row["account"].text, money(row, key: "amount")]
+            let pending = row["pending"].yes ? " · " + connectionCopy("pendingPayment") : ""
+            NessieListRow(row["description"].text, subtitle: parts.joined(separator: " · ") + pending)
+          }
         }
       }
     }

@@ -2121,6 +2121,7 @@
     "deadlines": {
       "intro": "Scadenze legali generate dalla giurisdizione di ciascuna entità e promemoria personalizzati.",
       "addTitle": "Aggiungi scadenza personalizzata",
+      "emptyMobile": "Nessuna scadenza. In Filtri · Calendario, verifica l’entità e l’anno fiscale, poi genera il calendario delle scadenze di legge.",
       "empty": "Nessuna scadenza. Seleziona un’entità e genera il calendario legale.",
       "dueOn": "Scadenza {{due}}",
       "adjustedFrom": "Scadenza {{due}} (legale {{statutory}} · {{by}})",

@@ -84,6 +84,7 @@
     "title": "Pregledajte račune i ispravite transakcije",
     "steps": [
       "Otvorite <strong>Financije</strong> › <strong>Računi</strong> i odaberite <strong>Dodaj račun</strong>. Unesite naziv, valutu, datum početka i početni saldo. Za nove unose koristite aktivni račun.",
+      "Na telefonu otvorite filtre da biste promijenili razdoblje ili očistili pretragu. Za promjenu tvrtke otvorite popis poslovnih subjekata u pregledu financija.",
       "Otvorite račun da pregledate njegove transakcije. Postavite <strong>Do</strong> da vidite saldo na taj datum knjiženja. Odaberite <strong>Upravljaj računom</strong> za preimenovanje, arhiviranje ili ponovnu aktivaciju. Prije arhiviranja završite preostale rasporede. Račun zadržava svoju povijest i saldo.",
       "S računa ili iz <strong>Transakcije</strong> otvorite unos koji želite ispraviti. Prvo uklonite svako poklapanje s izvodom banke, provjeravajući oba računa kod prijenosa. Odaberite <strong>Storniraj transakciju</strong> ili <strong>Storniraj prijenos</strong> i unesite datum i razlog. Storno prijenosa poništava oba unosa. Ako je transakcija nastala iz potvrde, otvorite potvrdu da je ispravite.",
       "Zahtjeve povezanih programa pregledajte u odjeljku <strong>Odobrenja blagajničke knjige</strong>.",

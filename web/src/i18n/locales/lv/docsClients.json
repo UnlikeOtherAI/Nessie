@@ -84,6 +84,7 @@
     "title": "Pārskatīt kontus un labot darījumus",
     "steps": [
       "Atveriet <strong>Finanses</strong> › <strong>Konti</strong> un izvēlieties <strong>Pievienot kontu</strong>. Ievadiet tā nosaukumu, valūtu, sākuma datumu un sākuma atlikumu. Jaunus ierakstus veidojiet aktīvā kontā.",
+      "Tālrunī atveriet filtrus, lai mainītu datumu diapazonu vai notīrītu meklēšanas lauku. Lai pārslēgtos uz citu uzņēmumu, finanšu pārskatā atveriet uzņēmumu sarakstu.",
       "Atveriet kontu, lai pārskatītu tā darījumus. Iestatiet <strong>Līdz</strong>, lai redzētu tā atlikumu uz norādīto ieraksta datumu. Izvēlieties <strong>Pārvaldīt kontu</strong>, lai to pārdēvētu, arhivētu vai atkal aktivizētu. Pirms arhivēšanas izbeidziet visus tā atlikušos grafikus. Kontā saglabājas tā vēsture un atlikums.",
       "No konta vai no <strong>Darījumi</strong> atveriet ierakstu, kuru vēlaties labot. Vispirms noņemiet jebkādu sasaisti ar bankas izrakstu, pārbaudot abus kontus, ja tas ir pārskaitījums. Izvēlieties <strong>Stornēt darījumu</strong> vai <strong>Stornēt pārskaitījumu</strong> un ievadiet datumu un iemeslu. Pārskaitījuma storno ar pretējiem ierakstiem kompensē abus ierakstus. Ja darījums radies no čeka, atveriet čeku, lai to labotu.",
       "Pievienoto programmu pieprasījumus pārskatiet sadaļā <strong>Kases grāmatas apstiprinājumi</strong>.",

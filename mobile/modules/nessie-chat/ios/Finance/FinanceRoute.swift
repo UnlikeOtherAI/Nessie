@@ -37,6 +37,13 @@ struct FinanceRoute: Equatable {
 
   var staff: Bool { section == .expenseReview }
   var creating: Bool { path == "/finance/live/me/receipts/new" }
+  // Missing receipt status means automatic selection. Clearing must explicitly request every status.
+  var clearedCashFilters: [String: String] {
+    var fields = params.filter { $0.key == "entityId" }
+    if cashArea == "receipts" { fields["status"] = "all" }
+    return fields
+  }
+
   var page: Int { Int(params["page"] ?? "") ?? 1 }
   var title: String {
     if section == .monthEnd { return financeCopy("cashReports.monthEnd") }

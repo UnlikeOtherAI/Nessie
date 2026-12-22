@@ -2121,6 +2121,7 @@
     "deadlines": {
       "intro": "Statutory deadlines generated from each entity’s jurisdiction, plus custom reminders.",
       "addTitle": "Add custom deadline",
+      "emptyMobile": "No deadlines yet. In Filters · Calendar, check the business and tax year, then generate the statutory calendar.",
       "empty": "No deadlines yet. Select an entity and generate the statutory calendar.",
       "dueOn": "Due {{due}}",
       "adjustedFrom": "Due {{due}} (statutory {{statutory}} · {{by}})",

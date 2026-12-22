@@ -77,17 +77,19 @@ struct Payables: View {
   }
 
   private func filters(_ open: @escaping (String) -> Void) -> some View {
-    NessieDisclosure(financeCopy("financeHelp.terms.filters"), isExpanded: $expanded) {
+    let detail = financeFilterPeriod(route.params["since"], route.params["until"])
+    return NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: detail, isExpanded: $expanded) {
       FinanceDayInput(label: cashCopy("from"), value: $since, required: false)
       FinanceDayInput(label: cashCopy("to"), value: $until, required: false)
       NessieButton(cashCopy("search")) {
-        open(financePath(route.path, ["since": since, "until": until]))
+        open(financePath(route.path, ["since": since, "until": until, "entityId": route.params["entityId"] ?? ""]))
       }.disabled(!until.isEmpty && since > until)
-      NessieButton(financeCopy("operations.audit.clearFilters")) { open(route.path) }
+      NessieButton(financeCopy("operations.audit.clearFilters")) {
+        open(financePath(route.path, route.params.filter { $0.key == "entityId" }))
+      }
     }.nessiePageMargin().onAppear {
       since = route.params["since"] ?? ""
       until = route.params["until"] ?? ""
-      expanded = !since.isEmpty || !until.isEmpty
     }
   }
 

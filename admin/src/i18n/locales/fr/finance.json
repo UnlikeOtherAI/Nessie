@@ -2121,6 +2121,7 @@
     "deadlines": {
       "intro": "Échéances légales générées selon la juridiction de chaque entité et rappels personnalisés.",
       "addTitle": "Ajouter une échéance personnalisée",
+      "emptyMobile": "Aucune échéance. Dans Filtres · Calendrier, vérifiez l’entité et l’année fiscale, puis générez le calendrier des échéances légales.",
       "empty": "Aucune échéance. Sélectionnez une entité et générez le calendrier légal.",
       "dueOn": "Échéance {{due}}",
       "adjustedFrom": "Échéance {{due}} (légale {{statutory}} · {{by}})",

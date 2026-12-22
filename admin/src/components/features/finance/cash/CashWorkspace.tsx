@@ -9,6 +9,7 @@ import {
 import { cashReceiptPath } from '../../../../facades/finance-cash/receipts'
 import { useSearchParamPatch } from '../../../../hooks/useUrlParams'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
+import { useMobileLayout } from '../../../../navigation/mobile-shell'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Icon } from '../../../primitives/icons'
 import { Notice } from '../../../primitives/Notice'
@@ -52,6 +53,14 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   })
   const open = useOpenRoute()
   const data = query.data
+  const mobile = useMobileLayout()
+  const receiptStatus = status ?? data?.selectedReceiptStatus ?? 'all'
+  const filterReceipts = mobile && area === 'receipts'
+  const statusFilter = area === 'receipts' && <TabBar role="radiogroup" touchTarget ariaLabel={t('cash.status')}
+    value={receiptStatus} onChange={value => update('status', value)}
+    items={(['unposted', 'posted', 'voided', 'all'] as const).map(value => ({
+      value, label: t(value === 'all' ? 'cashReports.allEntries' : 'cash.' + value),
+    }))} />
   const pendingReviews = usePendingReceiptReviews(area === 'receipts' && Boolean(data?.write))
   const model = data && cashWorkspaceModel(data, i18n.language, t)
   const account = data?.selectedAccount
@@ -64,6 +73,8 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   const rowActions = ['accounts', 'transactions', 'receipts', 'suppliers'].includes(area)
   const headerActions: PageHeaderAction[] = (model?.actions ?? []).map((a, index) => ({
     id: a.id, label: a.label, priority: 100 - index, primary: index === 0, onSelect: () => start(a.id),
+    icon: mobile && index === 0 ? 'plus' : undefined,
+    collapse: filterReceipts && index === 0 ? 'never' : 'auto',
   }))
   if (area === 'accounts' && data) headerActions.push({
     id: 'bankConnections', label: t('bankSettings.tabs.banks'), priority: 82,
@@ -88,11 +99,14 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
   return <FinanceInventoryScreen
     header={<FinanceFilterHeader
       tabs={area === 'suppliers' ? <SupplierTabs value="suppliers" /> : undefined}
-      count={[search, since || until, categoryId, tagId, area === 'transactions' && schedule.success].filter(Boolean).length}
+      count={[search, since || until, categoryId, tagId, area === 'transactions' && schedule.success,
+        filterReceipts && receiptStatus !== 'all'].filter(Boolean).length}
       onClear={() => patchParams({
-        search: null, since: null, until: null, categoryId: null, tagId: null, schedule: null, page: null
+        search: null, since: null, until: null, categoryId: null, tagId: null, schedule: null, page: null,
+        ...(filterReceipts && { status: 'all' }),
       })}
       filters={<>
+        {filterReceipts && statusFilter}
         {(accountId || area === 'transactions' || since || until) ? <CashListPeriod key={since + until} since={since} until={until}
           onApply={(from, to) => patchParams({ since: from || null, until: to || null })} /> : null}
         {area !== 'reports' ? <Input type="search" aria-label={t('cash.search')} placeholder={t('cash.search')}
@@ -108,11 +122,9 @@ function CashInventory({ area, accountId }: { area: FinanceCashArea; accountId?:
       onPageChange={next => patchParams({ page: String(next) })} /> : undefined}
   >
     {state?.cashSaved && <Notice role="status" tone="success">{t('cash.saved')}</Notice>}
-    {area === 'receipts' && <TabBar role="radiogroup" touchTarget ariaLabel={t('cash.status')}
-      value={status ?? data?.selectedReceiptStatus ?? 'all'} onChange={value => update('status', value)}
-      items={(['unposted', 'posted', 'voided', 'all'] as const).map(value => ({
-        value, label: t(value === 'all' ? 'cashReports.allEntries' : 'cash.' + value),
-      }))} />}
+    {filterReceipts ? receiptStatus !== 'all' && <p className="text-sm text-[color:var(--tx2)]">
+      {t('cash.status')} · {t('cash.' + receiptStatus)}
+    </p> : statusFilter}
     {query.isError && cashErrorKey(query.error) === 'denied' && <FinanceAccessDoorway />}
     {(query.isError || !data) && <BankFeedback error={query.error} retry={query.refetch} />}
     {data && !accountId && (area === 'accounts' || area === 'transactions') &&

@@ -62,16 +62,21 @@ private fun SettlementInventory(book: SettlementBook, route: SettlementAddress, 
         CustomerDirectory(session, rememberActions()) { row -> open(JSONObject(row.link.reference).toString()) }
         return
     }
+    var showing by remember { mutableStateOf(false) }
     NessieSection {
-        NessieNotice(session.payment(if (book.admitted.isEmpty()) "readOnlyIntro" else "inventoryIntro"))
         if (route.client != null) {
             DraftCustomer(session, route.client) { row, _ ->
-                NessieNotice(session.draftText("clientFilterNamed", "name" to row.name))
+                NessieValueRow(session.docText("filters.economic_debtor"), row.name)
             }
-            NessieNotice(session.payment("filtered"))
-            NessieButton(session.docText("filters.clear"), { open(null) })
         }
-        NessieButton(session.customer("chooseAgain"), { if (current()) choosing = true })
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }) {
+            NessieNotice(session.payment(if (book.admitted.isEmpty()) "readOnlyIntro" else "inventoryIntro"))
+            if (route.client != null) {
+                NessieNotice(session.payment("filtered"))
+                NessieButton(session.finance("operations.audit.clearFilters"), { open(null) })
+            }
+            NessieButton(session.customer("chooseAgain"), { if (current()) choosing = true })
+        }
     }
     if (book.admitted.isEmpty()) NessiePageMargin { NessieNotice(session.payment("states.effectsUnavailable")) }
     PaymentAction(PaymentOrder(book, PaymentOperation.Record), journal, current)

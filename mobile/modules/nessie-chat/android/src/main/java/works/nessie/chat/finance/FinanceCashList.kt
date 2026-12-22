@@ -61,17 +61,36 @@ internal fun FinanceCashList(session: PageSession) {
 @Composable
 private fun CashListActions(session: PageSession, route: CashLocation, page: JSONObject, open: (String) -> Unit) {
     val add = when (route.list) {
-        "accounts" -> listOf("account")
-        "transactions" -> listOf("entry", "transfer")
-        "receipts" -> listOf("receipt")
-        "suppliers" -> listOf("supplier")
-        else -> emptyList()
+        "accounts" -> "account"
+        "transactions" -> "entry"
+        "receipts" -> "receipt"
+        "suppliers" -> "supplier"
+        else -> null
     }
-    if (page.getBoolean("write") && !page.obj("selectedAccount").optBoolean("archived")) {
-        for (action in add) NessiePageMargin {
-            NessieButton(session.cashText("action." + action), {
-                open(clientsQuery(route.path + "/edit/" + action, route.params))
-            }, fullWidth = true)
+    val writable = page.getBoolean("write") && !page.obj("selectedAccount").optBoolean("archived")
+    if (writable && add != null) NessiePageMargin {
+        NessieButton(session.cashText("action.$add"), { open(clientsQuery(route.path + "/edit/" + add, route.params)) },
+            variant = NessieButtonVariant.Primary, fullWidth = true)
+    }
+    if (route.list == "transactions") NessieSection {
+        var showing by remember { mutableStateOf(false) }
+        val title = if (route.account == null) session.finance("common.header.moreActions")
+            else session.cashText("manageAccount")
+        NessieDisclosure(title, showing, { showing = it }) {
+            fun edit(name: String) = clientsQuery(route.path + "/edit/" + name, route.params)
+            if (writable) FinanceLink(session.cashText("action.transfer"), edit("transfer"), open)
+            if (route.account != null) {
+                FinanceLink(session.finance("menu.schedules"), CASH_ROOT + "schedules?account=" + route.account, open)
+                if (page.getBoolean("write")) {
+                    val change = if (writable) "archiveAccount" else "reactivateAccount"
+                    for (name in listOf("renameAccount", change)) {
+                        FinanceLink(session.cashText("action.$name"), edit(name), open)
+                    }
+                }
+            } else {
+                FinanceLink(session.finance("menu.templates"), CASH_ROOT + "templates", open)
+                FinanceLink(session.finance("menu.schedules"), CASH_ROOT + "schedules", open)
+            }
         }
     }
     if (route.account != null) return
@@ -93,10 +112,6 @@ private fun CashListActions(session: PageSession, route: CashLocation, page: JSO
         }
         "accounts" -> NessieSection { FinanceLink(session.finance("bankSettings.tabs.banks"), "/admin/finance", open) }
         "suppliers" -> NessieSection { FinanceLink(session.finance("payables.billsTab"), CASH_ROOT + "suppliers/bills", open) }
-        "transactions" -> NessieSection {
-            FinanceLink(session.finance("menu.templates"), CASH_ROOT + "templates", open)
-            FinanceLink(session.finance("menu.schedules"), CASH_ROOT + "schedules", open)
-        }
     }
 }
 
@@ -110,12 +125,6 @@ private fun CashAccount(session: PageSession, route: CashLocation, page: JSONObj
         NessieValueRow(session.cashText("opening"), financeAmount(row, locale, row.text("opening")))
         NessieValueRow(session.cashText(if ("until" in route.params) "balanceThrough" else "balance"), financeAmount(row, locale))
         FinanceLink(session.cashText("reconciliation"), CASH_ROOT + "reconciliation?tab=unmatched&account=" + row.id, open)
-        FinanceLink(session.finance("menu.schedules"), CASH_ROOT + "schedules?account=" + row.id, open)
-    }
-    if (page.getBoolean("write")) NessieSection(title = session.cashText("manageAccount")) {
-        for (action in listOf("renameAccount", if (archived) "reactivateAccount" else "archiveAccount")) {
-            FinanceLink(session.cashText("action." + action), clientsQuery(route.path + "/edit/" + action, route.params), open)
-        }
     }
 }
 

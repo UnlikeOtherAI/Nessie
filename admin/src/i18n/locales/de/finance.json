@@ -2121,6 +2121,7 @@
     "deadlines": {
       "intro": "Gesetzliche Fristen aus der jeweiligen Rechtsordnung sowie eigene Erinnerungen.",
       "addTitle": "Eigene Frist hinzufügen",
+      "emptyMobile": "Noch keine Fristen. Prüfen Sie unter Filter · Kalender die Geschäftseinheit und das Steuerjahr und erstellen Sie den Kalender mit den gesetzlichen Fristen.",
       "empty": "Noch keine Fristen. Wählen Sie eine Einheit und erstellen Sie den Kalender.",
       "dueOn": "Fällig am {{due}}",
       "adjustedFrom": "Fällig {{due}} (gesetzlich {{statutory}} · {{by}})",

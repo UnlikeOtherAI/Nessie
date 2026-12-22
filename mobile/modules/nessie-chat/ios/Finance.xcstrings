@@ -28091,6 +28091,59 @@
         }
       }
     },
+    "common.header.moreActions": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Další akce stránky"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Seitenaktionen"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More page actions"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More page actions"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More page actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más acciones de la página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres actions de la page"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altre azioni della pagina"
+          }
+        }
+      }
+    },
     "common.helpRail.guide": {
       "extractionState": "manual",
       "localizations": {
@@ -31850,6 +31903,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nessuna scadenza. Seleziona un’entità e genera il calendario legale."
+          }
+        }
+      }
+    },
+    "compliance.deadlines.emptyMobile": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zatím žádné termíny. V části Filtry · Kalendář zkontrolujte subjekt a zdaňovací období a vygenerujte kalendář zákonných termínů."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Fristen. Prüfen Sie unter Filter · Kalender die Geschäftseinheit und das Steuerjahr und erstellen Sie den Kalender mit den gesetzlichen Fristen."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No deadlines yet. In Filters · Calendar, check the business and tax year, then generate the statutory calendar."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No deadlines yet. In Filters · Calendar, check the business and tax year, then generate the statutory calendar."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No deadlines yet. In Filters · Calendar, check the business and tax year, then generate the statutory calendar."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay plazos. En Filtros · Calendario, comprueba la entidad y el ejercicio fiscal y genera el calendario de plazos legales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune échéance. Dans Filtres · Calendrier, vérifiez l’entité et l’année fiscale, puis générez le calendrier des échéances légales."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna scadenza. In Filtri · Calendario, verifica l’entità e l’anno fiscale, poi genera il calendario delle scadenze di legge."
           }
         }
       }

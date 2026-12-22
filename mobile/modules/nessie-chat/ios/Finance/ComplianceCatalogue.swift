@@ -22,6 +22,7 @@ struct ComplianceCatalogue: View {
   let session: FinanceSession
   let current: () -> Bool
   @State private var country = ""
+  @State private var showing = false
   @State private var expanded = Set<String>()
 
   var body: some View {
@@ -30,12 +31,15 @@ struct ComplianceCatalogue: View {
       let filtered = rows.filter { country.isEmpty || $0["countryCode"].text == country }
       let all = complianceCopy("catalogue.allCountries", ["count": String(rows.count)])
       NessieSection {
-        NessieFormField(complianceCopy("catalogue.countryFilter")) {
-          NessieSelect(all, selection: $country, options: [NessieOption("", all)] + rows.map {
-            NessieOption($0["countryCode"].text, $0["countryName"].text)
-          })
+        let name = country.isEmpty ? nil : filtered.first?["countryName"].text
+        NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: name, isExpanded: $showing) {
+          NessieFormField(complianceCopy("catalogue.countryFilter")) {
+            NessieSelect(all, selection: $country, options: [NessieOption("", all)] + rows.map {
+              NessieOption($0["countryCode"].text, $0["countryName"].text)
+            })
+          }
+          NessieNotice(complianceCopy("catalogue.showingCount", ["count": String(filtered.count)]))
         }
-        NessieNotice(complianceCopy("catalogue.showingCount", ["count": String(filtered.count)]))
       }
       ForEach(filtered.indices, id: \.self) { index in
         let row = filtered[index]

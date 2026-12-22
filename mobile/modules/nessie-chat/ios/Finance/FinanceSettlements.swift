@@ -64,6 +64,7 @@ private struct SettlementInventory: View {
   @ObservedObject var journal: PaymentJournal
   let current: () -> Bool
   @State private var choosing = false
+  @State private var showingFilters = false
   private var session: FinanceSession { book.session }
   private var client: String? { session.route.params["client"] }
 
@@ -76,15 +77,19 @@ private struct SettlementInventory: View {
       })
     } else {
       NessieSection {
-        NessieNotice(settlementCopy(book.admitted.isEmpty ? "readOnlyIntro" : "inventoryIntro"))
         if let fields = route.client {
           DraftCustomer(session: session, link: CustomerLink(reference: fields)) { row, _ in
-            NessieNotice(draftCopy("clientFilterNamed", ["name": row.name]))
+            NessieValueRow(documentCopy("filters.economic_debtor"), value: row.name)
           }
-          NessieNotice(settlementCopy("filtered"))
-          NessieButton(documentCopy("filters.clear")) { open(nil) }
         }
-        NessieButton(customerCopy("chooseAgain")) { if current() { choosing = true } }
+        NessieDisclosure(financeCopy("financeHelp.terms.filters"), isExpanded: $showingFilters) {
+          NessieNotice(settlementCopy(book.admitted.isEmpty ? "readOnlyIntro" : "inventoryIntro"))
+          if route.client != nil {
+            NessieNotice(settlementCopy("filtered"))
+            NessieButton(financeCopy("operations.audit.clearFilters")) { open(nil) }
+          }
+          NessieButton(customerCopy("chooseAgain")) { if current() { choosing = true } }
+        }
       }
       if book.admitted.isEmpty { NessieNotice(settlementCopy("states.effectsUnavailable")).nessiePageMargin() }
       PaymentAction(order: PaymentOrder(book: book, action: .record), journal: journal, current: current)

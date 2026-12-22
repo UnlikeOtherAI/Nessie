@@ -57,7 +57,13 @@ private struct ReportFilters: View {
   @State private var flow = ""
 
   var body: some View {
-    NessieDisclosure(reportCopy("period") + " · " + report.since + " – " + report.until, isExpanded: $expanded) {
+    let params = report.params
+    let detail = financeFilterDetail(
+      financeFilterPeriod(report.since, report.until),
+      params["currency"].map { reportCopy("reportingCurrency") + " " + $0 },
+      params["sourceCurrency"].map { cashCopy("currency") + " " + $0 }, params["flow"].map(reportCopy)
+    )
+    NessieDisclosure(reportCopy("period"), detail: detail, isExpanded: $expanded) {
       FinanceDayInput(label: cashCopy("from"), value: $since, required: true)
       FinanceDayInput(label: cashCopy("to"), value: $until, required: true)
       if !report.accounting {
@@ -86,7 +92,7 @@ private struct ReportFilters: View {
       currency = report.params["currency"] ?? ""
       source = report.params["sourceCurrency"] ?? ""
       flow = report.params["flow"] ?? ""
-      expanded = since > until || !source.isEmpty || !flow.isEmpty
+      expanded = since > until
     }
   }
 

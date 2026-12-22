@@ -29,6 +29,7 @@ extension FinanceSession {
 
 struct FinanceCashList: View {
   let session: FinanceSession
+  @State private var showingActions = false
   private var route: FinanceRoute { session.route }
   private var area: String { route.recordID == nil ? route.cashArea : "transactions" }
   private var root: String { "/finance/live/cash/" }
@@ -62,14 +63,33 @@ struct FinanceCashList: View {
   }
 
   @ViewBuilder private func actions(_ page: ChatValue, open: @escaping (String) -> Void) -> some View {
-    let add = ["accounts": ["account"], "transactions": ["entry", "transfer"],
-               "receipts": ["receipt"], "suppliers": ["supplier"]]
+    let add = ["accounts": "account", "transactions": "entry", "receipts": "receipt", "suppliers": "supplier"]
     let writable = page["write"].yes && !page["selectedAccount"]["archived"].yes
-    if writable {
-      ForEach(add[area] ?? [], id: \.self) { name in
-        NessieButton(cashCopy("action." + name), fullWidth: true) {
-          open(financePath(route.path + "/edit/" + name, route.params))
-        }.nessiePageMargin()
+    if writable, let name = add[area] {
+      NessieButton(cashCopy("action." + name), variant: .primary, fullWidth: true) {
+        open(financePath(route.path + "/edit/" + name, route.params))
+      }.nessiePageMargin()
+    }
+    if area == "transactions" {
+      NessieSection {
+        let title = route.recordID == nil ? financeCopy("common.header.moreActions") : cashCopy("manageAccount")
+        NessieDisclosure(title, isExpanded: $showingActions) {
+          if writable {
+            link(cashCopy("action.transfer"), financePath(route.path + "/edit/transfer", route.params), open)
+          }
+          if let id = route.recordID {
+            link(financeCopy("menu.schedules"), root + "schedules?account=" + id, open)
+            if page["write"].yes {
+              let change = writable ? "archiveAccount" : "reactivateAccount"
+              ForEach(["renameAccount", change], id: \.self) { name in
+                link(cashCopy("action." + name), financePath(route.path + "/edit/" + name, route.params), open)
+              }
+            }
+          } else {
+            link(financeCopy("menu.templates"), root + "templates", open)
+            link(financeCopy("menu.schedules"), root + "schedules", open)
+          }
+        }
       }
     }
     if route.recordID == nil {
@@ -82,11 +102,6 @@ struct FinanceCashList: View {
         NessieSection { link(financeCopy("bankSettings.tabs.banks"), "/admin/finance", open) }
       case "suppliers":
         NessieSection { link(financeCopy("payables.billsTab"), root + "suppliers/bills", open) }
-      case "transactions":
-        NessieSection {
-          link(financeCopy("menu.templates"), root + "templates", open)
-          link(financeCopy("menu.schedules"), root + "schedules", open)
-        }
       default: EmptyView()
       }
     }
@@ -116,14 +131,6 @@ struct FinanceCashList: View {
       NessieValueRow(cashCopy("opening"), value: financeAmount(row, amount: row["opening"].text))
       NessieValueRow(cashCopy(route.params["until"] == nil ? "balance" : "balanceThrough"), value: financeAmount(row))
       link(cashCopy("reconciliation"), root + "reconciliation?tab=unmatched&account=" + row.id, open)
-      link(financeCopy("menu.schedules"), root + "schedules?account=" + row.id, open)
-    }
-    if page["write"].yes {
-      NessieSection(cashCopy("manageAccount")) {
-        ForEach(["renameAccount", archived ? "reactivateAccount" : "archiveAccount"], id: \.self) { action in
-          link(cashCopy("action." + action), financePath(route.path + "/edit/" + action, route.params), open)
-        }
-      }
     }
   }
 

@@ -4,6 +4,8 @@ import SwiftUI
 struct PayrollPeople: View {
   let scope: PayrollScope
   @State private var search = ""
+  @State private var showing = false
+  @State private var actions = false
   private var route: FinanceRoute { scope.session.route }
   private var rows: [ChatValue] {
     let term = search.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -22,8 +24,10 @@ struct PayrollPeople: View {
     } else {
       if scope.book.allows("employee") {
         NessieSection {
-          NessieButton(payrollCopy("addPerson"), variant: .primary) { scope.open(peopleRoot + "/new") }
-          scope.link("importPeople", peopleRoot + "/import")
+          NessieDisclosure(financeCopy("common.header.moreActions"), isExpanded: $actions) {
+            scope.link("addPerson", peopleRoot + "/new")
+            scope.link("importPeople", peopleRoot + "/import")
+          }
         }
       }
       PayrollInbox(scope: scope, person: nil)
@@ -35,7 +39,10 @@ struct PayrollPeople: View {
     let people = rows
     let multiple = Set(people.map { $0["employerId"].text }).count > 1
     return NessieSection(payrollCopy("people")) {
-      payField("searchNumber", $search, required: false)
+      NessieDisclosure(payrollCopy("searchNumber"), detail: search, isExpanded: $showing) {
+        payField("searchNumber", $search, required: false)
+        if !search.isEmpty { NessieButton(financeCopy("operations.audit.clearFilters")) { search = "" } }
+      }
       if people.isEmpty { NessieEmptyState(payrollCopy(search.isEmpty ? "noPeople" : "noMatches")) }
       ForEach(people, id: \.id) { person in
         let active = person["terms"].items.first { !$0["superseded"].yes }

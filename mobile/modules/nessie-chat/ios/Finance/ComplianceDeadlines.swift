@@ -16,7 +16,7 @@ struct ComplianceDeadlines: View {
       if !scope.rows.isEmpty {
         NessieButton(complianceCopy("actions.addDeadline")) { editing = "new" }
       }
-      if items.isEmpty { NessieEmptyState(complianceCopy("deadlines.empty")) }
+      if items.isEmpty { NessieEmptyState(complianceCopy("deadlines.emptyMobile")) }
     }
     if editing == "new" {
       DeadlineForm(scope: scope, row: .null) { editing = "" }

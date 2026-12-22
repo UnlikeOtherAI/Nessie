@@ -2122,6 +2122,7 @@
     "deadlines": {
       "intro": "Zákonné termíny vygenerované podle jurisdikce subjektu a vlastní připomínky.",
       "addTitle": "Přidat vlastní termín",
+      "emptyMobile": "Zatím žádné termíny. V části Filtry · Kalendář zkontrolujte subjekt a zdaňovací období a vygenerujte kalendář zákonných termínů.",
       "empty": "Zatím žádné termíny. Vyberte subjekt a vygenerujte zákonný kalendář.",
       "dueOn": "Termín {{due}}",
       "adjustedFrom": "Termín {{due}} (zákonný {{statutory}} · {{by}})",

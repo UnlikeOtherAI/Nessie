@@ -25,13 +25,17 @@ internal fun ComplianceCatalogue(session: PageSession, current: () -> Boolean) {
     FinanceRead(session, rememberActions(), { ComplianceRead.catalogue(session) }, failureKey = ::complianceFailure) { rows, valid ->
         val filtered = rows.filter { country.isEmpty() || it.text("countryCode") == country }
         val all = session.compliance("catalogue.allCountries", "count" to rows.size)
+        var showing by remember { mutableStateOf(false) }
+        val name = if (country.isEmpty()) null else filtered.firstOrNull()?.text("countryName")
         NessieSection {
-            NessieFormField(session.compliance("catalogue.countryFilter")) {
-                NessieSelect(all, country, { country = it; expanded[it] = true }, listOf(NessieOption("", all)) + rows.map {
-                    NessieOption(it.text("countryCode"), it.text("countryName"))
-                })
+            NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }, detail = name) {
+                NessieFormField(session.compliance("catalogue.countryFilter")) {
+                    NessieSelect(all, country, { country = it; expanded[it] = true }, listOf(NessieOption("", all)) + rows.map {
+                        NessieOption(it.text("countryCode"), it.text("countryName"))
+                    })
+                }
+                NessieNotice(session.compliance("catalogue.showingCount", "count" to filtered.size))
             }
-            NessieNotice(session.compliance("catalogue.showingCount", "count" to filtered.size))
         }
         for (row in filtered) key(row.text("countryCode")) {
             val name = row.text("countryName") + " · " + row.text("currency")

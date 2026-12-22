@@ -57,6 +57,7 @@ export function CashSchedules({ recordId }: { recordId?: string }) {
       onBack={() => { void open(recordId ? cashSchedulePath() : '/finance') }}
       actions={actions.map((option, index) => ({
         id: option.id, label: option.label, priority: 100 - index, primary: index === 0,
+        icon: !recordId && index === 0 ? 'plus' : undefined,
         onSelect: () => {
           if (authorise()) void open(cashEditorPath(cashSchedulePath(recordId), option.id, location.search))
         },

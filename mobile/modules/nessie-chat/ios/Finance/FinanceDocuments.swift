@@ -80,6 +80,7 @@ private struct IssuedInventory: View {
   let read: IssuedRead
   let current: () -> Bool
   @State private var choosing = false
+  @State private var showingFilters = false
   private var session: FinanceSession { read.session }
   private var books: FinanceBooks { read.books }
   private var route: IssuedAddress { read.route }
@@ -130,20 +131,23 @@ private struct IssuedInventory: View {
     }
     NessieSection {
       if let client = route.client {
-        NessieNotice(documentCopy("filters.reviewed_association"))
         DraftCustomer(session: session, link: CustomerLink(reference: client)) { row, _ in
-          NessieNotice(draftCopy("clientFilterNamed", ["name": row.name]))
+          NessieValueRow(documentCopy("filters.reviewed_association"), value: row.name)
         }
-        NessieButton(documentCopy("filters.clear")) {
-          if current() { session.open(books.entities.path(base(nil, size))) }
+      }
+      NessieDisclosure(financeCopy("financeHelp.terms.filters"), isExpanded: $showingFilters) {
+        if route.client != nil {
+          NessieButton(documentCopy("filters.clear")) {
+            if current() { session.open(books.entities.path(base(nil, size))) }
+          }
+        } else { NessieNotice(documentCopy("filters.all")) }
+        NessieButton(customerCopy("chooseAgain")) { if current() { choosing = true } }
+        let title = financeCopy("common.pagination.itemsPerPage")
+        NessieFormField(title) {
+          NessieSelect(title, selection: selection, options: IssuedAddress.sizes.map {
+            NessieOption(String($0), String($0))
+          })
         }
-      } else { NessieNotice(documentCopy("filters.all")) }
-      NessieButton(customerCopy("chooseAgain")) { if current() { choosing = true } }
-      let title = financeCopy("common.pagination.itemsPerPage")
-      NessieFormField(title) {
-        NessieSelect(title, selection: selection, options: IssuedAddress.sizes.map {
-          NessieOption(String($0), String($0))
-        })
       }
     }
   }

@@ -3,6 +3,7 @@ import SwiftUI
 
 struct LedgerSources: View {
   let scope: LedgerScope
+  @State private var showing = false
   private var kind: String { scope.params["kind"] ?? "cash_entry" }
 
   var body: some View {
@@ -40,9 +41,11 @@ struct LedgerSources: View {
 
   private var filter: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s16) {
-      LedgerSelect(key: "sourceType", selection: Binding(get: { kind }, set: { move("kind", $0) }),
-                   options: LedgerAddress.kinds)
-      NessieNotice(ledgerCopy("sourceHelp"))
+      NessieDisclosure(ledgerCopy("sourceType"), detail: ledgerCopy(kind), isExpanded: $showing) {
+        LedgerSelect(key: "sourceType", selection: Binding(get: { kind }, set: { move("kind", $0) }),
+                     options: LedgerAddress.kinds)
+        NessieNotice(ledgerCopy("sourceHelp"))
+      }
       if let from = scope.params["from"], let until = scope.params["until"] {
         NessieNotice(from + " – " + until)
       }

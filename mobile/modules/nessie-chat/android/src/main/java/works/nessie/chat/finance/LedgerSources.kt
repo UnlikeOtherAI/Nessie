@@ -36,8 +36,11 @@ internal fun LedgerSources(scope: LedgerScope) {
             else NessiePageMargin { NessieNotice(session.ledger("errors.missing")) }
         } else {
             NessiePageMargin {
-                LedgerSelect(session, "sourceType", kind, ledgerSources) { move("kind", it) }
-                NessieNotice(session.ledger("sourceHelp"))
+                var showing by remember { mutableStateOf(false) }
+                NessieDisclosure(session.ledger("sourceType"), showing, { showing = it }, detail = session.ledger(kind)) {
+                    LedgerSelect(session, "sourceType", kind, ledgerSources) { move("kind", it) }
+                    NessieNotice(session.ledger("sourceHelp"))
+                }
                 val from = scope.params["from"]
                 val until = scope.params["until"]
                 if (from != null && until != null) NessieNotice("$from – $until")

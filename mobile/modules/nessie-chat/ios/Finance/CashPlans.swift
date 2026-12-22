@@ -63,7 +63,8 @@ struct CashPlans: View {
 
   @ViewBuilder private func list(_ address: CashPlanAddress, data: ChatValue,
                                  open: @escaping (String) -> Void) -> some View {
-    NessieDisclosure(financeCopy("financeHelp.terms.filters"), isExpanded: $showing) {
+    let detail = financeFilterDetail(data["selectedAccount"]["title"].text, route.params["search"])
+    NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: detail, isExpanded: $showing) {
       NessieFormField(cashCopy("search")) { NessieTextField(cashCopy("search"), text: $search) }
       if data["selectedAccount"] != .null {
         NessieValueRow(cashCopy("account"), value: data["selectedAccount"]["title"].text)
@@ -74,10 +75,11 @@ struct CashPlans: View {
         params["page"] = nil
         open(financePath(route.path, params))
       }.disabled(search.utf16.count > 160)
-      NessieButton(financeCopy("operations.audit.clearFilters")) { open(route.path) }
+      NessieButton(financeCopy("operations.audit.clearFilters")) {
+        open(financePath(route.path, route.params.filter { $0.key == "entityId" }))
+      }
     }.nessiePageMargin().onAppear {
       search = route.params["search"] ?? ""
-      showing = !search.isEmpty || route.params["account"] != nil
     }
     let rows = data["rows"].items
     if rows.isEmpty {

@@ -154,14 +154,17 @@ private fun BankConnectionDetail(
             NessieValueRow(item.text("name") + suffix, amount(item, "current"))
         }
     }
-    NessieSection(title = session.connection("activity")) {
-        val rows = snapshot.rows("transactions")
-        if (!snapshot.optBoolean("transactionsReady")) NessieNotice(session.connection("preparing"))
-        else if (rows.isEmpty()) NessieNotice(session.connection("noActivity"))
-        else for (item in rows) {
-            val parts = listOf(financeDay(item.text("date"), session.copy.locale), item.text("account"), amount(item, "amount"))
-            val pending = if (item.optBoolean("pending")) " · " + session.connection("pendingPayment") else ""
-            NessieListRow(item.text("description"), subtitle = parts.joinToString(" · ") + pending)
+    var activity by remember(row.id) { mutableStateOf(false) }
+    NessieSection {
+        NessieDisclosure(session.connection("activity"), activity, { activity = it }) {
+            val rows = snapshot.rows("transactions")
+            if (!snapshot.optBoolean("transactionsReady")) NessieNotice(session.connection("preparing"))
+            else if (rows.isEmpty()) NessieNotice(session.connection("noActivity"))
+            else for (item in rows) {
+                val parts = listOf(financeDay(item.text("date"), session.copy.locale), item.text("account"), amount(item, "amount"))
+                val pending = if (item.optBoolean("pending")) " · " + session.connection("pendingPayment") else ""
+                NessieListRow(item.text("description"), subtitle = parts.joinToString(" · ") + pending)
+            }
         }
     }
 }

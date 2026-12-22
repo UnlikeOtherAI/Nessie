@@ -84,6 +84,7 @@
     "title": "Számlák áttekintése és tranzakciók javítása",
     "steps": [
       "Nyissa meg a <strong>Pénzügyek</strong> › <strong>Számlák</strong> menüpontot, majd válassza a <strong>Számla hozzáadása</strong> lehetőséget. Adja meg a nevét, pénznemét, nyitónapját és nyitóegyenlegét. Új tételekhez aktív számlát használjon.",
+      "Telefonon nyissa meg a szűrőket az időszak módosításához vagy a keresés törléséhez. A pénzügyi áttekintésben a vállalkozások listáján válthat másik vállalkozásra.",
       "Nyisson meg egy számlát a tranzakcióinak áttekintéséhez. Az <strong>Eddig</strong> mezőben beállíthatja, hogy az egyenleg az adott könyvelési dátumig látszódjon. A <strong>Számla kezelése</strong> lehetőséggel átnevezheti, archiválhatja vagy visszaaktiválhatja a számlát. Archiválás előtt fejezze be a hátralévő ütemezéseket. A számla megtartja az előzményeit és az egyenlegét.",
       "A számláról vagy a <strong>Tranzakciók</strong> menüpontból nyissa meg a javítandó tételt. Először távolítsa el a banki kivonat párosítását, és átutalás esetén ellenőrizze mindkét számlát. Válassza a <strong>Tranzakció stornózása</strong> vagy az <strong>Átutalás stornózása</strong> lehetőséget, majd adja meg a dátumot és az okot. Az átutalás stornózása mindkét tételt ellensúlyozó könyvelési tétel. Ha a tranzakció bizonylatból származik, a javításhoz nyissa meg a bizonylatot.",
       "A csatlakoztatott programok kérelmeit a <strong>Pénztárkönyvi jóváhagyások</strong> részen ellenőrizze.",

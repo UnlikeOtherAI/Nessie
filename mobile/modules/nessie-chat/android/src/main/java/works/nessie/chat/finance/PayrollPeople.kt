@@ -11,8 +11,11 @@ internal fun PayrollPeople(scope: PayrollScope) {
         "$PEOPLE_ROOT/new" -> if (scope.book.allows("employee")) AddPerson(scope) else NessieNotice(scope.label("denied"))
         PEOPLE_ROOT -> {
             if (scope.book.allows("employee")) NessieSection {
-                NessieButton(scope.label("addPerson"), { scope.open("$PEOPLE_ROOT/new") }, variant = NessieButtonVariant.Primary)
-                scope.Link("importPeople", "$PEOPLE_ROOT/import")
+                var actions by remember { mutableStateOf(false) }
+                NessieDisclosure(scope.session.finance("common.header.moreActions"), actions, { actions = it }) {
+                    scope.Link("addPerson", "$PEOPLE_ROOT/new")
+                    scope.Link("importPeople", "$PEOPLE_ROOT/import")
+                }
             }
             PayrollInbox(scope, null)
             Directory(scope)
@@ -31,7 +34,11 @@ private fun Directory(scope: PayrollScope) {
     val people = scope.book.people.filter { payName(it).contains(search.trim(), ignoreCase = true) }
     val multiple = people.map { it.text("employerId") }.distinct().size > 1
     NessieSection(title = scope.label("people")) {
-        scope.PayField("searchNumber", search, required = false) { search = it }
+        var showing by remember { mutableStateOf(false) }
+        NessieDisclosure(scope.label("searchNumber"), showing, { showing = it }, detail = search.takeIf(String::isNotEmpty)) {
+            scope.PayField("searchNumber", search, required = false) { search = it }
+            if (search.isNotEmpty()) NessieButton(scope.session.finance("operations.audit.clearFilters"), { search = "" })
+        }
         if (people.isEmpty()) NessieEmptyState(scope.label(if (search.isEmpty()) "noPeople" else "noMatches"))
         for (person in people) {
             val active = person.rows("terms").firstOrNull { !it.optBoolean("superseded") }

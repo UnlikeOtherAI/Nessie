@@ -47,7 +47,12 @@ struct LedgerHistory: View {
   }
 
   private var filters: some View {
-    NessieDisclosure(financeCopy("financeHelp.terms.filters"), isExpanded: $expanded) {
+    let params = scope.params
+    let name = params["accountId"].map { id in
+      scope.accounts.first { $0.id == id }.map(ledgerName) ?? cashCopy("account")
+    }
+    let detail = financeFilterDetail(name, financeFilterPeriod(params["from"], params["until"]))
+    return NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: detail, isExpanded: $expanded) {
       NessieFormField(cashCopy("account")) {
         let choices = scope.accounts.map { NessieOption($0.id, ledgerName($0)) }
         NessieSelect(ledgerCopy("choose"), selection: $account,
@@ -64,7 +69,6 @@ struct LedgerHistory: View {
       account = scope.params["accountId"] ?? ""
       from = scope.params["from"] ?? ""
       until = scope.params["until"] ?? ""
-      expanded = !account.isEmpty || !from.isEmpty || !until.isEmpty
     }
   }
 

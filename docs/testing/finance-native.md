@@ -3,6 +3,20 @@
 Use a work team with test payroll and receipts. Do not send real expenses or
 capture real pay, email codes or tax data in a screenshot.
 
+## Compact phone controls
+
+- On the Finance overview, check the business name, country and currency before opening Business entities.
+  Switch business. Reopen the section to reach invoice settings and business management.
+- Search the cash book, bills, schedules, bank reconciliation and ledger history. Return from a record.
+  Check the applied values with Filters closed. Clearing a search keeps the business. For receipts, clear
+  the automatic Awaiting entry filter and verify that recorded receipts appear too.
+- On invoices, drafts, preparations and settlements, check the chosen client with Filters closed.
+  Open Filters to change client or page size. A missing or inaccessible client must still be reported.
+- On Compliance, verify that overdue and upcoming counts remain visible with the calendar closed.
+  Pick a business and year in Filters · Calendar. Switch to exports and filter by country.
+- On People on payroll, search by pay number, close the search and reopen it to clear it.
+  Open More page actions to add or import a person. Check the list with read-only payroll access too.
+
 ## Entry and access
 
 Run the [PostgreSQL Finance journey](finance-postgres-journey.md) on a

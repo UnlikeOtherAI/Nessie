@@ -19,6 +19,7 @@ import {
 import { useFinanceEntities } from '../../../../facades/finance-entities/api'
 import { withFinanceEntityParam } from '../../../../facades/finance-entities/active-entity'
 import { financeSettingsPath } from '../../../../navigation/finance-settings-paths'
+import { useMobileLayout } from '../../../../navigation/mobile-shell'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { useApiClient } from '../../../../providers/ApiClientProvider'
@@ -28,6 +29,7 @@ import { Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 import { PageBody } from '../../../shared/PageBody'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import { FinanceMobileDisclosure } from '../FinanceMobileDisclosure'
 import { FinanceReadState } from '../FinanceReadState'
 import { ComplianceDeadlinesPanel } from './ComplianceDeadlinesPanel'
 import { CountryExportsCataloguePanel } from './CountryExportsCataloguePanel'
@@ -41,6 +43,8 @@ type NoticeState = { kind: 'status'; text: string } | { kind: 'error'; key: Comp
 
 export function FinanceComplianceDashboard() {
   const { t } = useTranslation('finance')
+  const { t: help } = useTranslation('financeHelp')
+  const mobile = useMobileLayout()
   const api = useApiClient()
   const open = useOpenRoute()
   const [params, setParams] = useSearchParams()
@@ -61,6 +65,13 @@ export function FinanceComplianceDashboard() {
 
   const entities = (entitiesQuery.data?.entities ?? []).filter((e) => !e.archivedAt)
   const targetEntityId = selectedEntityId
+  const selected = entities.find(entity => entity.id === selectedEntityId)
+  const detail = selected ? selected.name + ' · ' + selected.countryCode
+    : hasEntityParam ? t('compliance.errors.invalid') : t('compliance.allEntities')
+  const showDashboard = !mobile || tab !== 'catalogue'
+  const manage = () => {
+    void open(withFinanceEntityParam(financeSettingsPath('entities'), selectedEntityId || null, entitySelectionInvalid))
+  }
 
   const runAction = async (work: () => Promise<string>): Promise<boolean> => {
     if (!dashboard.canUse() || pending.current) return false
@@ -139,62 +150,62 @@ export function FinanceComplianceDashboard() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-finance-compliance data-nessie-private>
       <ScreenHeader
-        actions={[
-          {
-            id: 'compliance-entities',
-            label: t('entities.actions.manage'),
-            priority: 1,
-            onSelect: () => { void open(withFinanceEntityParam(financeSettingsPath('entities'), selectedEntityId || null, entitySelectionInvalid)) },
-          },
-        ]}
+        actions={mobile ? [] : [{
+          id: 'compliance-entities', label: t('entities.actions.manage'), priority: 1, onSelect: manage,
+        }]}
+        wrapTitle
         onBack={() => { void open(withFinanceEntityParam('/finance', selectedEntityId || null, entitySelectionInvalid)) }}
-        subtitle={t('compliance.subtitle')}
+        subtitle={mobile ? undefined : t('compliance.subtitle')}
         title={t('compliance.title')}
       />
       <PageBody>
-        <div className="grid min-w-0 gap-5">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <FormField className="finance-field min-w-[220px]" label={t('compliance.fields.entityFilter')}>
-              <Select
-                disabled={busy}
-                value={entitySelectionInvalid ? '__invalid__' : selectedEntityId}
-                onChange={(event) => handleEntityChange(event.target.value)}
-              >
-                {entitySelectionInvalid ? (
-                  <option value="__invalid__" disabled hidden>{t('compliance.errors.invalid')}</option>
-                ) : null}
-                <option value="">{t('compliance.allEntities')}</option>
-                {entities.map((entity) => (
-                  <option key={entity.id} value={entity.id}>{entity.name} ({entity.countryCode})</option>
-                ))}
-              </Select>
-            </FormField>
-            <div className="flex flex-wrap items-end gap-2">
-              <FormField className="finance-field min-w-[110px]" label={t('compliance.fields.taxYear')}>
+        <div className="grid min-w-0 grid-cols-1 gap-5 [overflow-wrap:anywhere]">
+          {showDashboard && <FinanceMobileDisclosure
+            label={help('terms.filters') + ' · ' + t('compliance.actions.entityCalendar')} detail={detail}>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <FormField className="finance-field min-w-0 max-w-full md:min-w-[220px]" label={t('compliance.fields.entityFilter')}>
                 <Select
                   disabled={busy}
-                  value={String(taxYear)}
-                  onChange={(event) => setTaxYear(Number(event.target.value))}
+                  value={entitySelectionInvalid ? '__invalid__' : selectedEntityId}
+                  onChange={(event) => handleEntityChange(event.target.value)}
                 >
-                  {TAX_YEARS.map((year) => (
-                    <option key={year} value={String(year)}>{year}</option>
+                  {entitySelectionInvalid ? (
+                    <option value="__invalid__" disabled hidden>{t('compliance.errors.invalid')}</option>
+                  ) : null}
+                  <option value="">{t('compliance.allEntities')}</option>
+                  {entities.map((entity) => (
+                    <option key={entity.id} value={entity.id}>{entity.name} ({entity.countryCode})</option>
                   ))}
                 </Select>
               </FormField>
-              <Button
-                disabled={busy || !targetEntityId}
-                loading={busy}
-                onClick={handleSeed}
-                title={!targetEntityId ? t('compliance.actions.seedSelectEntityHint') : undefined}
-                variant="primary"
-              >
-                {t('compliance.actions.seedYear', { year: taxYear })}
-              </Button>
+              <div className="flex flex-wrap items-end gap-2">
+                <FormField className="finance-field min-w-[110px]" label={t('compliance.fields.taxYear')}>
+                  <Select
+                    disabled={busy}
+                    value={String(taxYear)}
+                    onChange={(event) => setTaxYear(Number(event.target.value))}
+                  >
+                    {TAX_YEARS.map((year) => (
+                      <option key={year} value={String(year)}>{year}</option>
+                    ))}
+                  </Select>
+                </FormField>
+                <Button
+                  disabled={busy || !selected || !dashboard.canUse()}
+                  loading={busy}
+                  onClick={handleSeed}
+                  title={!targetEntityId ? t('compliance.actions.seedSelectEntityHint') : undefined}
+                  variant="primary"
+                >
+                  {t('compliance.actions.seedYear', { year: taxYear })}
+                </Button>
+              </div>
             </div>
-          </div>
-          {!targetEntityId && (
-            <p className="text-xs text-[color:var(--tx3)]">{t('compliance.actions.seedSelectEntityHint')}</p>
-          )}
+            {!targetEntityId && (
+              <p className="text-xs text-[color:var(--tx3)]">{t('compliance.actions.seedSelectEntityHint')}</p>
+            )}
+            {mobile && <Button disabled={busy} variant="secondary" onClick={manage}>{t('entities.actions.manage')}</Button>}
+          </FinanceMobileDisclosure>}
 
           {notice?.kind === 'status' && (
             <p className="text-sm text-[color:var(--tx)]" role="status">{notice.text}</p>
@@ -205,9 +216,9 @@ export function FinanceComplianceDashboard() {
             </p>
           )}
 
-          {summary && (
+          {showDashboard && summary && (!mobile || kpis.some(kpi => kpi.value > 0)) && (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-compliance-kpis>
-              {kpis.map((kpi) => (
+              {kpis.filter(kpi => !mobile || kpi.value > 0).map((kpi) => (
                 <div key={kpi.key} className="admin-card grid gap-1 p-3">
                   <span className="text-xs text-[color:var(--tx2)]">{t(`compliance.kpis.${kpi.key}`)}</span>
                   <span

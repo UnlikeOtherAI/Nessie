@@ -54,10 +54,15 @@ private fun ReportFilters(report: ReportAddress, open: (String) -> Unit) {
     var currency by remember { mutableStateOf(report.params["currency"].orEmpty()) }
     var source by remember { mutableStateOf(report.params["sourceCurrency"].orEmpty()) }
     var flow by remember { mutableStateOf(report.params["flow"].orEmpty()) }
-    var expanded by remember { mutableStateOf(since > until || source.isNotEmpty() || flow.isNotEmpty()) }
-    val title = session.reportText("period") + " · " + report.since + " – " + report.until
+    var expanded by remember { mutableStateOf(since > until) }
+    val detail = financeFilterDetail(
+        session.filterPeriod(report.since, report.until),
+        report.params["currency"]?.let { session.reportText("reportingCurrency") + " " + it },
+        report.params["sourceCurrency"]?.let { session.cashText("currency") + " " + it },
+        report.params["flow"]?.let { session.reportText(it) },
+    )
     NessiePageMargin {
-        NessieDisclosure(title, expanded, { expanded = it }) {
+        NessieDisclosure(session.reportText("period"), expanded, { expanded = it }, detail = detail) {
             FinanceDayInput(session, session.cashText("from"), since, { since = it })
             FinanceDayInput(session, session.cashText("to"), until, { until = it })
             if (!report.accounting) {

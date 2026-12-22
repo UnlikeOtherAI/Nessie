@@ -55,16 +55,21 @@ private fun DraftInventory(
     if (invoices && books.allows("invoice")) InvoiceStages(session, books.entities, "drafts", current)
     if (create) NewFinanceDraft(session, sessionId, books, current, filter,
         if (invoices) session.finance("headerActions.newInvoice") else session.draftText("new"))
+    var showing by remember { mutableStateOf(false) }
     NessieSection {
-        NessieNotice(session.draftText("inventoryIntro"))
         if (filter != null) {
             DraftCustomer(session, filter) { row, _ ->
                 NessieNotice(session.draftText("clientFilterNamed", "name" to row.name))
             }
-            NessieNotice(session.draftText("savedNamesHint"))
-            NessieButton(session.draftText("all"), { if (current()) session.open(books.entities.path(DRAFT_ROOT)) })
         }
-        NessieButton(session.customer("chooseAgain"), { if (current()) choose() })
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }) {
+            NessieNotice(session.draftText("inventoryIntro"))
+            if (filter != null) {
+                NessieNotice(session.draftText("savedNamesHint"))
+                NessieButton(session.draftText("all"), { if (current()) session.open(books.entities.path(DRAFT_ROOT)) })
+            }
+            NessieButton(session.customer("chooseAgain"), { if (current()) choose() })
+        }
     }
     key(books.entities.id) {
         FinanceRead(session, rememberActions(), {

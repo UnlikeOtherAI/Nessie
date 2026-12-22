@@ -7,6 +7,17 @@ import java.util.Date
 import java.util.Locale
 import works.nessie.ui.*
 
+// Summarise the applied route, never edits still waiting for Search.
+internal fun financeFilterDetail(vararg parts: String?) =
+    parts.filterNotNull().filter(String::isNotEmpty).joinToString(" · ").takeIf(String::isNotEmpty)
+
+internal fun PageSession.filterPeriod(from: String?, until: String?): String? = when {
+    from != null && until != null -> financeDay(from, copy.locale) + " – " + financeDay(until, copy.locale)
+    from != null -> cashText("from") + " " + financeDay(from, copy.locale)
+    until != null -> cashText("to") + " " + financeDay(until, copy.locale)
+    else -> null
+}
+
 @Composable
 internal fun FinanceCashFilters(
     session: PageSession, route: CashLocation, page: JSONObject, open: (String) -> Unit,
@@ -20,10 +31,17 @@ internal fun FinanceCashFilters(
         mutableStateOf<Map<String, String>>(fields)
     }
     fun change(key: String, value: String) { values = values + (key to value) }
-    val count = route.params.keys.count { it != "entityId" && it != "page" }
+    val params = route.params
+    val status = params["status"] ?: page.text("selectedReceiptStatus")
+    val detail = financeFilterDetail(
+        status.takeIf { it in listOf("unposted", "posted", "voided") }?.let { session.cashText(it) },
+        session.filterPeriod(params["since"], params["until"]),
+        params["categoryId"]?.let { session.finance("cashLabels.category") },
+        params["tagId"]?.let { session.finance("cashLabels.tag") },
+        params["schedule"]?.let { session.finance("menu.schedules") }, params["search"],
+    )
     NessiePageMargin {
-        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it },
-            detail = count.takeIf { it > 0 }?.toString()) {
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }, detail = detail) {
             NessieTextField(values["search"].orEmpty(), { change("search", it.take(160)) }, session.cashText("search"))
             if (route.area == "receipts") {
                 val choices = listOf("unposted", "posted", "voided").map { NessieOption(it, session.cashText(it)) }
@@ -54,7 +72,8 @@ internal fun FinanceCashFilters(
             NessieButton(session.cashText("search"), { open(clientsQuery(route.path, values)) },
                 enabled = until.isEmpty() || since <= until, fullWidth = true)
             NessieButton(session.finance("operations.audit.clearFilters"), {
-                open(clientsQuery(route.path, route.params.filterKeys { it == "entityId" }))
+                val statusFilter = "all".takeIf { route.area == "receipts" }
+                open(clientsQuery(route.path, mapOf("entityId" to params["entityId"], "status" to statusFilter)))
             }, fullWidth = true)
         }
     }

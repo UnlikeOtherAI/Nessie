@@ -107,10 +107,12 @@ independent denials, cross-team and self-assignment refusal, and withdrawal on P
 
 
 
-The cash list workspace journey runs with `node admin/e2e/finance-journey/list-workspaces.mjs` on dictator.
-It drives the production router with a synthetic team at 1280 and 390 pixels. It covers editor links, reload,
-Stay and Discard, unapplied date changes, receipt status, bank and report panels, and cursor paging across a reload.
-Set `NAV_E2E_ADMIN_PORT` to an unused worktree port and `FINANCE_LIST_SHOTS_DIR` to capture the bank and report views.
+Run the Finance list journey with `node admin/e2e/finance-journey/list-workspaces.mjs`.
+It drives the production router with a synthetic team at 1280, 390 and 320 pixels. It checks business switching,
+calendar setup, overdue counts, country selection, payroll search and actions, narrow tables, and header fit.
+It also covers editor links, reload, Stay and Discard, unapplied date changes, receipt status and clearing,
+bank and report panels, and cursor paging across a reload.
+Set `NAV_E2E_ADMIN_PORT` to an unused worktree port and `FINANCE_LIST_SHOTS_DIR` to save screenshots.
 
 Cash editor links end in `/edit/:cashAction` under their owning list or account, schedule or template.
 The current team read determines which actions can open and submit. Private form values stay in memory.

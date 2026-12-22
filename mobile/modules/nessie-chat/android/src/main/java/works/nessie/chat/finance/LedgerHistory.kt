@@ -55,9 +55,14 @@ private fun HistoryFilters(scope: LedgerScope) {
     var account by remember { mutableStateOf(scope.params["accountId"].orEmpty()) }
     var from by remember { mutableStateOf(scope.params["from"].orEmpty()) }
     var until by remember { mutableStateOf(scope.params["until"].orEmpty()) }
-    var expanded by remember { mutableStateOf(listOf(account, from, until).any { it.isNotEmpty() }) }
+    val params = scope.params
+    val name = params["accountId"]?.let { id ->
+        scope.accounts.firstOrNull { it.id == id }?.let(::ledgerName) ?: session.cashText("account")
+    }
+    val detail = financeFilterDetail(name, session.filterPeriod(params["from"], params["until"]))
+    var expanded by remember { mutableStateOf(false) }
     NessiePageMargin {
-        NessieDisclosure(session.finance("financeHelp.terms.filters"), expanded, { expanded = it }) {
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), expanded, { expanded = it }, detail = detail) {
             NessieFormField(session.cashText("account")) {
                 val choices = scope.accounts.map { NessieOption(it.id, ledgerName(it)) }
                 NessieSelect(session.ledger("choose"), account, { account = it },

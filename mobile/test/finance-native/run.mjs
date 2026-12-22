@@ -30,7 +30,7 @@ try {
   run('xcrun', [...flags, ...library, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(work, 'NessieUI.swiftmodule'),
     ...sources(join(root, 'packages/mobile-ui/ios/Sources/NessieUI'))])
   const inputs = ['-I', work, ...sources(join(ios, 'Finance')),
-    ...['ChatAPI', 'ChatWire', 'ChatAvatarImages', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
+    ...['ChatAPI', 'ChatAPI+ReadCache', 'ChatReadCache', 'ChatWire', 'ChatAvatarImages', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
       'NativeCompanionSupport', 'ClientsRecordFinanceAccess', 'ClientsRecordFinanceSummary',
       'ClientsRecordFinanceSchedule'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
     join(test, 'TypecheckStubs.swift')]

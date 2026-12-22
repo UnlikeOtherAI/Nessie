@@ -33,14 +33,19 @@ internal fun FinanceCompliance(session: PageSession) {
                 if (entity.isNotEmpty()) query["entityId"] = entity
                 session.open(clientsQuery("/finance/live/compliance", query))
             }
-            ComplianceControls(desk) { open(tab, it) }
+            if (tab != "catalogue") ComplianceControls(desk) { open(tab, it) }
             if (actions.busy) NessieSpinner(label = session.finance("cash.loading"))
             if (actions.notice.isNotEmpty()) NessiePageMargin { NessieNotice(actions.notice) }
-            if (read.failure == null) NessieSection {
+            if (tab != "catalogue" && read.failure == null) {
                 val values = read.dashboard.obj("summary")
                 val fields = listOf("overdue" to "overdueCount", "dueSoon" to "dueWithin30DaysCount",
                     "changes" to "unacknowledgedChangesCount", "monitors" to "activeMonitorsCount")
-                for ((key, field) in fields) NessieValueRow(session.compliance("kpis.$key"), values.optInt(field).toString())
+                val visible = fields.filter { values.optInt(it.second) > 0 }
+                if (visible.isNotEmpty()) NessieSection {
+                    for ((key, field) in visible) {
+                        NessieValueRow(session.compliance("kpis.$key"), values.optInt(field).toString())
+                    }
+                }
             }
             NessieTabStrip(tab, { open(it, read.entity) }, tabs.map { NessieTab(it, session.compliance("tabs.$it")) })
             when {
@@ -59,24 +64,30 @@ private fun ComplianceControls(desk: ComplianceScope, select: (String) -> Unit) 
     val entity = desk.read.entity
     var year by remember { mutableStateOf("2026") }
     val all = session.compliance("allEntities")
+    var showing by remember { mutableStateOf(false) }
+    val name = desk.rows.firstOrNull { it.id == entity }?.let { it.text("name") + " · " + it.text("countryCode") }
+    val title = session.finance("financeHelp.terms.filters") + " · " + session.compliance("actions.entityCalendar")
     NessieSection {
-        NessieFormField(session.compliance("fields.entityFilter")) {
-            NessieSelect(all, entity, select, listOf(NessieOption("", all)) + desk.rows.map {
-                NessieOption(it.id, it.text("name") + " · " + it.text("countryCode"))
-            }, enabled = desk.enabled)
+        val detail = if (desk.read.entities.invalid) session.compliance("errors.invalid") else name ?: all
+        NessieDisclosure(title, showing, { showing = it }, detail = detail) {
+            NessieFormField(session.compliance("fields.entityFilter")) {
+                NessieSelect(all, entity, select, listOf(NessieOption("", all)) + desk.rows.map {
+                    NessieOption(it.id, it.text("name") + " · " + it.text("countryCode"))
+                }, enabled = desk.enabled)
+            }
+            NessieListRow(session.finance("entities.actions.manage"), accessory = NessieRowAccessory.Chevron, onClick = {
+                val path = "/admin/finance?section=entities" + if (entity.isEmpty()) "" else "&entityId=$entity"
+                if (desk.current() && desk.enabled) session.open(path)
+            })
+            val label = session.compliance("fields.taxYear")
+            NessieFormField(label) {
+                NessieSelect(label, year, { year = it }, listOf("2025", "2026", "2027").map { NessieOption(it, it) }, enabled = desk.enabled)
+            }
+            if (entity.isEmpty()) NessieNotice(session.compliance("actions.seedSelectEntityHint"))
+            NessieButton(session.compliance("actions.seedYear", "year" to year), {
+                if (entity.isNotEmpty()) desk.send("entities/$entity/obligations/seed", JSONObject().put("taxYear", year.toInt()), "seeded")
+            }, enabled = desk.enabled && entity.isNotEmpty() && desk.read.failure == null)
         }
-        NessieListRow(session.finance("entities.actions.manage"), accessory = NessieRowAccessory.Chevron, onClick = {
-            val path = "/admin/finance?section=entities" + if (entity.isEmpty()) "" else "&entityId=$entity"
-            if (desk.current() && desk.enabled) session.open(path)
-        })
-        val label = session.compliance("fields.taxYear")
-        NessieFormField(label) {
-            NessieSelect(label, year, { year = it }, listOf("2025", "2026", "2027").map { NessieOption(it, it) }, enabled = desk.enabled)
-        }
-        if (entity.isEmpty()) NessieNotice(session.compliance("actions.seedSelectEntityHint"))
-        NessieButton(session.compliance("actions.seedYear", "year" to year), {
-            if (entity.isNotEmpty()) desk.send("entities/$entity/obligations/seed", JSONObject().put("taxYear", year.toInt()), "seeded")
-        }, enabled = desk.enabled && entity.isNotEmpty() && desk.read.failure == null)
     }
 }
 

@@ -19,6 +19,7 @@ struct FinanceCompliance: View {
   let session: FinanceSession
   @StateObject private var actions = ComplianceActions()
   @State private var year = "2026"
+  @State private var showing = false
   private var tab: String { session.route.params["tab"] ?? "deadlines" }
   private var tabs: [String] { ["deadlines", "registers", "catalogue"] }
 
@@ -27,11 +28,11 @@ struct FinanceCompliance: View {
     FinanceRead(session: session, failureKey: complianceFailure, load: load) { read, current, refresh in
       let scope = ComplianceScope(read: read, actions: actions, current: current, refresh: refresh)
       NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { if !actions.busy { refresh() } } }, content: {
-        controls(scope)
+        if tab != "catalogue" { controls(scope) }
         if actions.busy { NessieSpinner(financeCopy("cash.loading")) }
         if !actions.notice.isEmpty { NessieNotice(actions.notice).nessiePageMargin() }
         if !actions.problem.isEmpty { NessieNotice(actions.problem, tone: .warning).nessiePageMargin() }
-        if read.failure == nil { summary(read.dashboard["summary"]) }
+        if tab != "catalogue", read.failure == nil { summary(read.dashboard["summary"]) }
         NessieTabStrip(selection: Binding(get: { tab }, set: { open($0, read.entity, current) }),
                        tabs: tabs.map { NessieTab($0, complianceCopy("tabs." + $0)) })
         if tab == "catalogue" {
@@ -58,32 +59,41 @@ struct FinanceCompliance: View {
     let options = scope.rows.map { NessieOption($0.id, $0.label + " · " + $0["countryCode"].text) }
     let all = complianceCopy("allEntities")
     return NessieSection {
-      NessieFormField(complianceCopy("fields.entityFilter")) {
-        NessieSelect(all, selection: choice, options: [NessieOption("", all)] + options)
-      }
-      NessieListRow(financeCopy("entities.actions.manage"), accessory: .chevron) {
-        if scope.current() {
-          session.open(financePath("/admin/finance", ["section": "entities", "entityId": entity]))
+      let name = scope.rows.first { $0.id == entity }.map { $0.label + " · " + $0["countryCode"].text }
+      let label = financeCopy("financeHelp.terms.filters") + " · " + complianceCopy("actions.entityCalendar")
+      let detail = scope.read.entities.invalid ? complianceCopy("errors.invalid") : name ?? all
+      NessieDisclosure(label, detail: detail, isExpanded: $showing) {
+        NessieFormField(complianceCopy("fields.entityFilter")) {
+          NessieSelect(all, selection: choice, options: [NessieOption("", all)] + options)
         }
+        NessieListRow(financeCopy("entities.actions.manage"), accessory: .chevron) {
+          if scope.current() {
+            session.open(financePath("/admin/finance", ["section": "entities", "entityId": entity]))
+          }
+        }
+        let yearLabel = complianceCopy("fields.taxYear")
+        NessieFormField(yearLabel) {
+          NessieSelect(yearLabel, selection: $year, options: ["2025", "2026", "2027"].map { NessieOption($0, $0) })
+        }
+        if entity.isEmpty { NessieNotice(complianceCopy("actions.seedSelectEntityHint")) }
+        NessieButton(complianceCopy("actions.seedYear", ["year": year])) {
+          guard !entity.isEmpty, let taxYear = Int(year) else { return }
+          scope.send("entities/" + entity + "/obligations/seed", ["taxYear": taxYear], "seeded")
+        }.disabled(entity.isEmpty || scope.read.failure != nil)
       }
-      let label = complianceCopy("fields.taxYear")
-      NessieFormField(label) {
-        NessieSelect(label, selection: $year, options: ["2025", "2026", "2027"].map { NessieOption($0, $0) })
-      }
-      if entity.isEmpty { NessieNotice(complianceCopy("actions.seedSelectEntityHint")) }
-      NessieButton(complianceCopy("actions.seedYear", ["year": year])) {
-        guard !entity.isEmpty, let taxYear = Int(year) else { return }
-        scope.send("entities/" + entity + "/obligations/seed", ["taxYear": taxYear], "seeded")
-      }.disabled(entity.isEmpty || scope.read.failure != nil)
     }
   }
 
-  private func summary(_ value: ChatValue) -> some View {
+  @ViewBuilder private func summary(_ value: ChatValue) -> some View {
     let keys = ["overdue", "dueSoon", "changes", "monitors"]
     let fields = ["overdueCount", "dueWithin30DaysCount", "unacknowledgedChangesCount", "activeMonitorsCount"]
-    return NessieSection {
-      ForEach(keys.indices, id: \.self) { index in
-        NessieValueRow(complianceCopy("kpis." + keys[index]), value: String(value[fields[index]].count))
+    let totals = fields.map { value[$0].count }
+    let visible = totals.indices.filter { totals[$0] > 0 }
+    if !visible.isEmpty {
+      NessieSection {
+        ForEach(visible, id: \.self) { index in
+          NessieValueRow(complianceCopy("kpis." + keys[index]), value: String(totals[index]))
+        }
       }
     }
   }

@@ -104,9 +104,10 @@ private fun PlanList(address: CashPlanAddress, data: JSONObject, open: (String) 
     val session = address.session
     var search by remember { mutableStateOf(address.params["search"].orEmpty()) }
     val filtered = "account" in address.params || "search" in address.params
-    var showing by remember { mutableStateOf(filtered) }
+    val detail = financeFilterDetail(data.obj("selectedAccount").text("title"), address.params["search"])
+    var showing by remember { mutableStateOf(false) }
     NessiePageMargin {
-        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }) {
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }, detail = detail) {
             NessieFormField(session.cashText("search")) {
                 NessieTextField(search, { search = it }, session.cashText("search"))
             }
@@ -115,7 +116,9 @@ private fun PlanList(address: CashPlanAddress, data: JSONObject, open: (String) 
                 val fields = (address.params - "page" + ("search" to search)).filterValues(String::isNotEmpty)
                 open(if (fields.isEmpty()) address.path else clientsQuery(address.path, fields))
             }, enabled = search.length <= 160)
-            NessieButton(session.finance("operations.audit.clearFilters"), { open(address.path) })
+            NessieButton(session.finance("operations.audit.clearFilters"), {
+                open(clientsQuery(address.path, "entityId" to address.params["entityId"].orEmpty()))
+            })
         }
     }
     val rows = data.rows("rows")

@@ -84,6 +84,7 @@
     "title": "Gennemgå konti og ret transaktioner",
     "steps": [
       "Åbn <strong>Økonomi</strong> › <strong>Konti</strong>, og vælg <strong>Tilføj konto</strong>. Angiv kontoens navn, valuta, åbningsdato og åbningssaldo. Brug en aktiv konto til nye posteringer.",
+      "Åbn filtrene på telefonen for at ændre perioden eller rydde søgningen. Du kan skifte virksomhed på listen over virksomheder i økonomioversigten.",
       "Åbn en konto for at gennemgå dens transaktioner. Sæt <strong>Til og med</strong> for at se saldoen pr. den valgte bogføringsdato. Vælg <strong>Administrer konto</strong> for at omdøbe, arkivere eller genaktivere den. Afslut kontoens resterende planlagte posteringer, før den arkiveres. Kontoen beholder sin historik og saldo.",
       "Åbn posteringen, du vil rette, fra kontoen eller fra <strong>Transaktioner</strong>. Fjern først eventuel kontoudtogsmatch, og kontrollér begge konti ved en overførsel. Vælg <strong>Modpostér transaktion</strong> eller <strong>Modpostér overførsel</strong>, og angiv dato og årsag. Modpostering af en overførsel modposterer begge poster. Hvis transaktionen stammer fra en kvittering, skal du åbne kvitteringen for at rette den.",
       "Gennemgå anmodninger fra tilsluttede programmer under <strong>Godkendelser i kassebogen</strong>.",

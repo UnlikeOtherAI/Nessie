@@ -3,6 +3,7 @@ import SwiftUI
 
 struct FinanceHome: View {
   let session: FinanceSession
+  @State private var showingEntities = false
 
   var body: some View {
     FinanceRead(session: session, load: load) { home, current, refresh in
@@ -25,20 +26,25 @@ struct FinanceHome: View {
     if entities.rows.isEmpty {
       NessieButton(financeCopy("entities.actions.add")) { if current() { session.open(manage) } }.nessiePageMargin()
     } else {
-      NessieFormField(financeCopy("entities.title")) {
-        NessieSelect(financeCopy("cash.choose"), selection: Binding(
-          get: { entities.id ?? "" },
-          set: { if current() { session.open("/finance/live?entityId=" + $0) } }
-        ), options: entities.rows.map {
-          NessieOption($0.id, $0.label + " · " + $0["countryCode"].text + " · " + $0["currency"].text)
-        })
-      }.nessiePageMargin()
+      let options = entities.rows.map {
+        NessieOption($0.id, $0.label + " · " + $0["countryCode"].text + " · " + $0["currency"].text)
+      }
+      let detail = options.first { $0.id == entities.id }?.title
       NessieSection {
-        if entities.id != nil {
-          link(financeCopy("entities.actions.invoiceSettings"), entities.path("/admin/finance?section=issuer"), current)
-          link(financeCopy("compliance.actions.openCompliance"), entities.path("/finance/live/compliance"), current)
+        NessieDisclosure(financeCopy("entities.title"), detail: detail, isExpanded: $showingEntities) {
+          if entities.rows.count > 1 || entities.id == nil {
+            NessieSelect(financeCopy("cash.choose"), selection: Binding(
+              get: { entities.id ?? "" },
+              set: { if current() { session.open("/finance/live?entityId=" + $0) } }
+            ), options: options)
+          }
+          if entities.id != nil {
+            link(financeCopy("entities.actions.invoiceSettings"),
+                 entities.path("/admin/finance?section=issuer"), current)
+            link(financeCopy("compliance.actions.openCompliance"), entities.path("/finance/live/compliance"), current)
+          }
+          link(financeCopy("entities.actions.manage"), entities.path(manage), current)
         }
-        link(financeCopy("entities.actions.manage"), entities.path(manage), current)
       }
     }
   }

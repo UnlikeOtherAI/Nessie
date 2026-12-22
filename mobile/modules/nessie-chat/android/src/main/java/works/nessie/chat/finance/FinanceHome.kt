@@ -36,20 +36,23 @@ private fun FinanceEntityStrip(session: PageSession, entities: FinanceEntities, 
         NessiePageMargin { NessieButton(session.finance("entities.actions.add"), { open(manage) }) }
         return
     }
-    NessiePageMargin {
-        NessieFormField(session.finance("entities.title")) {
-            NessieSelect(session.finance("cash.choose"), entities.id.orEmpty(), { open("/finance/live?entityId=" + it) },
-                entities.rows.map {
-                    NessieOption(it.id, it.text("name") + " · " + it.text("countryCode") + " · " + it.text("currency"))
-                })
-        }
-    }
+    var showing by remember { mutableStateOf(false) }
+    fun label(row: JSONObject) = row.text("name") + " · " + row.text("countryCode") + " · " + row.text("currency")
+    val detail = entities.rows.firstOrNull { it.id == entities.id }?.let(::label)
     NessieSection {
-        if (entities.id != null) {
-            FinanceLink(session.finance("entities.actions.invoiceSettings"), entities.path("/admin/finance?section=issuer"), open)
-            FinanceLink(session.finance("compliance.actions.openCompliance"), entities.path("/finance/live/compliance"), open)
+        NessieDisclosure(session.finance("entities.title"), showing, { showing = it }, detail = detail) {
+            if (entities.rows.size > 1 || entities.id == null) {
+                NessieSelect(session.finance("cash.choose"), entities.id.orEmpty(),
+                    { open("/finance/live?entityId=" + it) }, entities.rows.map { NessieOption(it.id, label(it)) })
+            }
+            if (entities.id != null) {
+                FinanceLink(session.finance("entities.actions.invoiceSettings"),
+                    entities.path("/admin/finance?section=issuer"), open)
+                FinanceLink(session.finance("compliance.actions.openCompliance"),
+                    entities.path("/finance/live/compliance"), open)
+            }
+            FinanceLink(session.finance("entities.actions.manage"), entities.path(manage), open)
         }
-        FinanceLink(session.finance("entities.actions.manage"), entities.path(manage), open)
     }
 }
 

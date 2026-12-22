@@ -1,6 +1,21 @@
 import NessieUI
 import SwiftUI
 
+// Summarise the applied route, never edits still waiting for Search.
+func financeFilterDetail(_ parts: String?...) -> String? {
+  let text = parts.compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+  return text.isEmpty ? nil : text
+}
+
+func financeFilterPeriod(_ from: String?, _ until: String?) -> String? {
+  switch (from, until) {
+  case let (start?, end?): return financeDate(start) + " – " + financeDate(end)
+  case let (start?, nil): return cashCopy("from") + " " + financeDate(start)
+  case let (nil, end?): return cashCopy("to") + " " + financeDate(end)
+  default: return nil
+  }
+}
+
 struct FinanceCashFilters: View {
   let session: FinanceSession
   let page: ChatValue
@@ -11,11 +26,15 @@ struct FinanceCashFilters: View {
 
   var body: some View {
     let params = route.params
-    let selected = ["search", "since", "until", "categoryId", "tagId", "schedule", "status"]
-      .compactMap { params[$0] }.count
-    NessieDisclosure(
-      financeCopy("financeHelp.terms.filters"), detail: selected == 0 ? nil : String(selected), isExpanded: $showing
-    ) {
+    let status = params["status"] ?? page["selectedReceiptStatus"].text
+    let detail = financeFilterDetail(
+      ["unposted", "posted", "voided"].contains(status) ? cashCopy(status) : nil,
+      financeFilterPeriod(params["since"], params["until"]),
+      params["categoryId"].map { _ in financeCopy("cashLabels.category") },
+      params["tagId"].map { _ in financeCopy("cashLabels.tag") },
+      params["schedule"].map { _ in financeCopy("menu.schedules") }, params["search"]
+    )
+    NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: detail, isExpanded: $showing) {
       NessieTextField(cashCopy("search"), text: field("search"))
       if route.cashArea == "receipts" {
         let options = ["unposted", "posted", "voided"].map { NessieOption($0, cashCopy($0)) }
@@ -37,14 +56,13 @@ struct FinanceCashFilters: View {
       NessieButton(cashCopy("search"), fullWidth: true) { open(financePath(route.path, values)) }
         .disabled(!valid)
       NessieButton(financeCopy("operations.audit.clearFilters"), fullWidth: true) {
-        open(financePath(route.path, params.filter { $0.key == "entityId" }))
+        open(financePath(route.path, route.clearedCashFilters))
       }
     }
     .nessiePageMargin()
     .onAppear {
       values = params.filter { $0.key != "page" }
       if route.cashArea == "receipts", params["status"] == nil {
-        let status = page["selectedReceiptStatus"].text
         values["status"] = status.isEmpty ? "all" : status
       }
     }

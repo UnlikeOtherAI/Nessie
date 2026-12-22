@@ -52,17 +52,19 @@ internal fun CustomerDirectory(
                 else session.open(clientsQuery(CUSTOMER_ROOT, mapOf("role" to it, "entityId" to entity)))
             },
                 listOf("business", "person").map { NessieTab(it, session.customer("roles." + it)) })
-            NessieSection {
+            var showing by remember { mutableStateOf(false) }
+            val fields: @Composable () -> Unit = {
                 NessieNotice(session.customer("searchHint"))
                 NessieTextField(search, { search = it }, session.customer("searchClients"))
-                NessieButton(session.cashText("search"), { reset(search) }, enabled = search.length <= 200)
-                if (query.isNotEmpty() || (!personOnly && role != "business")) {
-                    NessieButton(session.finance("operations.audit.clearFilters"), {
-                        reset("")
-                        if (choose != null && !personOnly) pickedRole = "business"
-                        else if (role != "business" && choose == null) session.open(withEntity(CUSTOMER_ROOT))
-                    })
+                NessieButton(session.cashText("search"), { reset(search); showing = false }, enabled = search.length <= 200)
+                if (query.isNotEmpty()) {
+                    NessieButton(session.finance("operations.audit.clearFilters"), { reset(""); showing = false })
                 }
+            }
+            NessieSection {
+                if (choose != null) fields()
+                else NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it },
+                    detail = query.takeIf(String::isNotEmpty)) { fields() }
             }
         }
         key(role, query, cursors) {

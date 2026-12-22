@@ -12,6 +12,7 @@ struct FinanceCustomers: View {
   var choose: ((CustomerRow) -> Void)?
   @State private var selectedRole = "business"
   @State private var search = ""
+  @State private var showing = false
   @State private var query = ""
   @State private var cursors = [String]()
   @State private var fence = ChatValue.null
@@ -66,7 +67,13 @@ struct FinanceCustomers: View {
 
   @ViewBuilder private var filters: some View {
     if !personOnly { tabs }
-    searchFields
+    NessieSection {
+      if choose != nil { searchFields } else {
+        NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: query, isExpanded: $showing) {
+          searchFields
+        }
+      }
+    }
   }
 
   private var tabs: some View {
@@ -79,20 +86,19 @@ struct FinanceCustomers: View {
   }
 
   private var searchFields: some View {
-    NessieSection {
+    Group {
       NessieNotice(customerCopy("searchHint"))
       NessieTextField(customerCopy("searchClients"), text: $search)
       NessieButton(cashCopy("search")) {
         reset()
         query = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        showing = false
       }.disabled(search.utf16.count > 200)
-      if !query.isEmpty || (role != "business" && !personOnly) {
+      if !query.isEmpty {
         NessieButton(financeCopy("operations.audit.clearFilters")) {
           reset()
           search = ""
-          if choose != nil {
-            selectedRole = "business"
-          } else if role != "business" { session.open(withEntity(CustomerAddress.root)) }
+          showing = false
         }
       }
     }

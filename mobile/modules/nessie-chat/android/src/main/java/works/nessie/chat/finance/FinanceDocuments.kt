@@ -97,6 +97,7 @@ private fun IssuedInventory(read: IssuedRead, current: () -> Boolean) {
         if (current()) session.open(books.entities.path(base(value, limit)))
     }
     var choosing by remember { mutableStateOf(false) }
+    var showing by remember { mutableStateOf(false) }
     if (choosing) {
         NessiePageMargin { NessieButton(session.draftText("cancel"), { choosing = false }) }
         CustomerDirectory(session, rememberActions()) { row -> open(JSONObject(row.link.reference).toString(), size) }
@@ -109,21 +110,24 @@ private fun IssuedInventory(read: IssuedRead, current: () -> Boolean) {
     }
     NessieSection {
         if (route.client != null) {
-            NessieNotice(session.docText("filters.reviewed_association"))
             DraftCustomer(session, route.client) { row, _ ->
-                NessieNotice(session.draftText("clientFilterNamed", "name" to row.name))
+                NessieValueRow(session.docText("filters.reviewed_association"), row.name)
             }
-            NessieButton(session.docText("filters.clear"), { open(null, size) })
-        } else NessieNotice(session.docText("filters.all"))
-        NessieButton(session.customer("chooseAgain"), { if (current()) choosing = true })
-        val label = session.finance("common.pagination.itemsPerPage")
-        NessieFormField(label) {
-            NessieSelect(label, size.toString(), {
-                if (current() && it.toInt() != size) {
-                    prefs.edit().putInt(preference, it.toInt()).apply()
-                    open(client, it.toInt())
-                }
-            }, documentSizes.map { NessieOption(it.toString(), it.toString()) })
+        }
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }) {
+            if (route.client != null) {
+                NessieButton(session.docText("filters.clear"), { open(null, size) })
+            } else NessieNotice(session.docText("filters.all"))
+            NessieButton(session.customer("chooseAgain"), { if (current()) choosing = true })
+            val label = session.finance("common.pagination.itemsPerPage")
+            NessieFormField(label) {
+                NessieSelect(label, size.toString(), {
+                    if (current() && it.toInt() != size) {
+                        prefs.edit().putInt(preference, it.toInt()).apply()
+                        open(client, it.toInt())
+                    }
+                }, documentSizes.map { NessieOption(it.toString(), it.toString()) })
+            }
         }
     }
     FinanceRead(session, rememberActions(), { read.inventory(size) }, failureKey = ::issuedFailure) { data, valid ->

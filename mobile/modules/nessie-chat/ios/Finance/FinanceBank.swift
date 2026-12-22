@@ -15,6 +15,7 @@ struct BankScope {
 
   func path(_ tab: String, record: String? = nil, statement: String? = nil) -> String {
     var fields = ["tab": tab]
+    fields["entityId"] = route.params["entityId"]
     fields["account"] = route.account
     fields["statement"] = statement
     return financePath(BankAddress.root + (record.map { "/" + $0 } ?? ""), fields)
@@ -70,19 +71,22 @@ private struct BankInventory: View {
   let scope: BankScope
   @State private var search = ""
   @State private var showing = false
+  @State private var tools = false
   private var route: BankAddress { scope.route }
 
   var body: some View {
     NessieTabStrip(selection: Binding(get: { route.tab }, set: { scope.open(scope.path($0)) }),
                    tabs: BankAddress.tabs.map { NessieTab($0, bankCopy($0)) })
     NessieSection {
-      if scope.write && !scope.data["selectedAccount"]["archived"].yes {
-        NessieButton(cashCopy("action.import"), variant: .primary, fullWidth: true) {
-          scope.open(scope.path(route.tab, record: "import"))
+      NessieDisclosure(financeCopy("common.header.moreActions"), isExpanded: $tools) {
+        if scope.write && !scope.data["selectedAccount"]["archived"].yes {
+          NessieButton(cashCopy("action.import"), variant: .primary, fullWidth: true) {
+            scope.open(scope.path(route.tab, record: "import"))
+          }
         }
-      }
-      NessieListRow(financeCopy("bankSettings.tabs.banks"), accessory: .chevron) {
-        scope.open("/admin/finance")
+        NessieListRow(financeCopy("bankSettings.tabs.banks"), accessory: .chevron) {
+          scope.open("/admin/finance")
+        }
       }
     }
     filters
@@ -113,7 +117,10 @@ private struct BankInventory: View {
   }
 
   private var filters: some View {
-    NessieDisclosure(financeCopy("financeHelp.terms.filters"), isExpanded: $showing) {
+    let detail = financeFilterDetail(scope.data["selectedAccount"]["title"].text,
+                                     route.params["statement"].map { _ in bankCopy("statement") },
+                                     route.params["search"])
+    return NessieDisclosure(financeCopy("financeHelp.terms.filters"), detail: detail, isExpanded: $showing) {
       if route.account != nil {
         NessieValueRow(cashCopy("account"), value: scope.data["selectedAccount"]["title"].text)
       }
@@ -128,11 +135,10 @@ private struct BankInventory: View {
         scope.open(financePath(BankAddress.root, params))
       }.disabled(search.utf16.count > 160)
       NessieButton(financeCopy("operations.audit.clearFilters")) {
-        scope.open(financePath(BankAddress.root, ["tab": route.tab]))
+        scope.open(financePath(BankAddress.root, ["tab": route.tab, "entityId": route.params["entityId"] ?? ""]))
       }
     }.nessiePageMargin().onAppear {
       search = route.params["search"] ?? ""
-      showing = !search.isEmpty || route.params["statement"] != nil || route.account != nil
     }
   }
 }

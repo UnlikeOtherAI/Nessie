@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "More room for Finance records on phones",
+  "changes": [
+    "Open Filters to change a date range or search. The selected business stays in place when you clear filters.",
+    "Receipts show which status you’re viewing. Clear the filters to see all receipts, including those already recorded.",
+    "Payroll details stack on narrow screens so you can read each record without scrolling sideways."
+  ]
+}

@@ -8,6 +8,7 @@ func draftCopy(_ key: String, _ fields: [String: String] = [:]) -> String {
 struct FinanceDrafts: View {
   let session: FinanceSession
   @State private var choosing = false
+  @State private var showingFilters = false
   private var params: [String: String] { session.route.params }
   private var invoices: Bool { params["tab"] == "drafts" }
   private var trail: [String] { params["trail"]?.components(separatedBy: ",") ?? [] }
@@ -53,15 +54,19 @@ struct FinanceDrafts: View {
                       title: invoices ? financeCopy("headerActions.newInvoice") : draftCopy("new"), current: current)
     }
     NessieSection {
-      NessieNotice(draftCopy("inventoryIntro"))
       if let filter {
         DraftCustomer(session: session, link: filter) { row, _ in
           NessieNotice(draftCopy("clientFilterNamed", ["name": row.name]))
         }
-        NessieNotice(draftCopy("savedNamesHint"))
-        NessieButton(draftCopy("all")) { if current() { session.open(path(DraftAddress.root)) } }
       }
-      NessieButton(customerCopy("chooseAgain")) { if current() { choosing = true } }
+      NessieDisclosure(financeCopy("financeHelp.terms.filters"), isExpanded: $showingFilters) {
+        NessieNotice(draftCopy("inventoryIntro"))
+        if filter != nil {
+          NessieNotice(draftCopy("savedNamesHint"))
+          NessieButton(draftCopy("all")) { if current() { session.open(path(DraftAddress.root)) } }
+        }
+        NessieButton(customerCopy("chooseAgain")) { if current() { choosing = true } }
+      }
     }
     let load = { try await read(books.entities) }
     FinanceRead(session: session, load: load) { page, valid, _ in

@@ -131,6 +131,7 @@ const E2E_FIXTURES: readonly FixtureSpec[] = [
   { env: 'NESSIE_TOOL_FEEDBACK_E2E_FIXTURE', inputs: { toolFeedback: 'e2e/tool-feedback/index.html', toolFeedbackRouted: 'e2e/tool-feedback/routed.html' } },
   { env: 'NESSIE_WORKFLOW_DESIGNER_E2E_FIXTURE', sourceAlias: true, optimizeDeps: ['e2e/workflow-designer/index.html'], inputs: { workflowDesigner: 'e2e/workflow-designer/index.html' } },
   { env: 'NESSIE_CRM_PERSON_E2E_FIXTURE', sourceAlias: true },
+  { env: 'NESSIE_FINANCE_LISTS_E2E_FIXTURE', sourceAlias: true, optimizeDeps: ['e2e/finance-journey/list-workspaces.html'] },
   { env: 'NESSIE_AGENT_EMAIL_E2E_FIXTURE', inputs: { agentEmail: 'e2e/agent-email/index.html' }, optimizeDeps: ['e2e/agent-email/index.html'], sourceAlias: true },
   { env: 'NESSIE_OUTBOX_E2E_FIXTURE', optimizeDeps: ['e2e/outbox/index.html'], sourceAlias: true },
   { env: 'NESSIE_EMAIL_MEDIA_E2E_FIXTURE', optimizeDeps: ['e2e/email-media/index.html'], sourceAlias: true },
@@ -221,6 +222,7 @@ export default defineConfig(({ command, mode }) => {
     resolve: {
       ...(useSourceAliases ? { alias: [
         ...schemasSourceAliases(),
+        { find: '@nessie/spreadsheet/csv-parser', replacement: resolve(__dirname, '../packages/spreadsheet/src/csv-parser.ts') },
         { find: '@nessie/error-reporting/browser', replacement: resolve(__dirname, '../packages/error-reporting/src/browser.ts') },
         { find: '@nessie/client-core', replacement: resolve(__dirname, '../packages/client-core/src/index.ts') },
         { find: '@nessie/executor-protocol', replacement: resolve(__dirname, '../executor/packages/protocol/src') },

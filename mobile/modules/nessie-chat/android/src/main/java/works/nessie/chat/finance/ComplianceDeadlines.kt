@@ -28,7 +28,7 @@ internal fun ComplianceDeadlines(desk: ComplianceScope) {
         if (desk.rows.isNotEmpty()) {
             NessieButton(session.compliance("actions.addDeadline"), { editing = "new" }, enabled = desk.enabled)
         }
-        if (items.isEmpty()) NessieEmptyState(session.compliance("deadlines.empty"))
+        if (items.isEmpty()) NessieEmptyState(session.compliance("deadlines.emptyMobile"))
     }
     if (editing == "new") DeadlineForm(desk, null) { editing = "" }
     for (row in items) key(row.id) {

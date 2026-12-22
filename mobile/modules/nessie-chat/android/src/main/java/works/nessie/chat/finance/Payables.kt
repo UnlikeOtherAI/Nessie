@@ -74,16 +74,19 @@ private fun PayableFilters(address: PayableAddress, open: (String) -> Unit) {
     val session = address.session
     var since by remember { mutableStateOf(address.since) }
     var until by remember { mutableStateOf(address.until) }
-    var showing by remember { mutableStateOf(since.isNotEmpty() || until.isNotEmpty()) }
+    val detail = session.filterPeriod(address.params["since"], address.params["until"])
+    var showing by remember { mutableStateOf(false) }
     NessiePageMargin {
-        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }) {
+        NessieDisclosure(session.finance("financeHelp.terms.filters"), showing, { showing = it }, detail = detail) {
             FinanceDayInput(session, session.cashText("from"), since, { since = it }, required = false)
             FinanceDayInput(session, session.cashText("to"), until, { until = it }, required = false)
             NessieButton(session.cashText("search"), {
-                val fields = mapOf("since" to since, "until" to until).filterValues { it.isNotEmpty() }
-                open(if (fields.isEmpty()) address.path else clientsQuery(address.path, fields))
+                open(clientsQuery(address.path, mapOf("since" to since, "until" to until,
+                    "entityId" to address.params["entityId"])))
             }, enabled = until.isEmpty() || since <= until)
-            NessieButton(session.finance("operations.audit.clearFilters"), { open(address.path) })
+            NessieButton(session.finance("operations.audit.clearFilters"), {
+                open(clientsQuery(address.path, "entityId" to address.params["entityId"].orEmpty()))
+            })
         }
     }
 }

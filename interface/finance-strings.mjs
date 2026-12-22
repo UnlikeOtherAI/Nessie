@@ -13,7 +13,7 @@ const uses = {
     'cashReports', 'terms', 'employee', 'cash', 'menu', 'title', 'entities', 'compliance',
     'headerActions.newInvoice', 'cashLabels', 'cashEffects', 'payables'],
   shell: ['navigation.comms'],
-  common: ['helpRail', 'save', 'pagination.itemsPerPage'],
+  common: ['helpRail', 'save', 'pagination.itemsPerPage', 'header.moreActions'],
   commsOutbox: ['history.version'],
   channels: ['child.approvalGate.needsApproval', 'child.approvalGate.approve', 'child.approvalGate.statusPending', 'child.approvalGate.statusApproved',
     'child.approvalGate.statusRejected', 'child.approvalGate.statusCancelled', 'child.approvalGate.statusExpired'],
