@@ -144,7 +144,9 @@ internal fun NewsletterContent(
             reloaded(latest)
         }
     }
-    NewsletterSaving(session, exit, actions, current, dirty, ready && !confirmReload, failed) { save() }
+    val campaignAddress = "$newsletterHome/campaigns/$id"
+    NewsletterSaving(session, exit, actions, current, dirty, ready && !confirmReload, failed,
+        campaignAddress, canFinish) { destination -> save(destination) }
     NessieConfirm(confirmReload, label("builder.reload"),
         label(if (dirty) "native.discard" else "builder.reload"), label("actions.cancel"),
         onConfirm = { confirmReload = false; reload() }, onDismiss = { confirmReload = false })
@@ -182,7 +184,7 @@ internal fun NewsletterContent(
         }
     }
     PageButton(label("native.save"), dirty && ready && actions.busy == null) { save() }
-    PageButton(label("builder.done"), canFinish) { save("$newsletterHome/campaigns/$id") }
+    PageButton(label("builder.done"), canFinish) { save(campaignAddress) }
     PageButton(label("builder.reload"), ready && actions.busy == null) { confirmReload = true }
     ClientMarketingField(label("template.name"), template, { template = it.take(120) })
     PageButton(label("builder.saveTemplate"), template.isNotBlank() && ready && actions.busy == null) { save(asTemplate = true) }

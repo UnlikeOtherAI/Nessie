@@ -209,14 +209,11 @@ for these checks. Use the synthetic account, never a customer account.
   the destination should replace the menu. Repeat a tap while the
   refresh is pending. Check for refresh, rotated and native content with no
   intervening document. Repeat at 12000 to exercise the ten-second timeout.
-- With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app. After
-  Channels loads, POST to the fixture's `/__android-expire` with the header
-  `x-android-fixture: expire-sheet`, then choose New channel. Both views
-  request projects, so arm the refusal only after the first one has loaded.
-  Type a name during the second refresh. Keep Create busy until the projects load.
-  There should be no error or retry button during renewal. The name and
-  parent directory must survive the 401. Dismiss the sheet and check that
-  the document count has stayed constant through both refreshes.
+- With `ANDROID_RESUME_FIXTURE=expire-sheet`, reopen the signed-in app. Wait for Channels
+  to load its projects, then POST to `/__android-expire` with `x-android-fixture: expire-sheet`.
+  Choose New channel. Type a name during renewal. Until projects load, Create should stay busy
+  without an error or Retry. The name and parent must survive the 401. Dismiss the sheet.
+  Check the document count stayed constant through both refreshes.
 - In Calendar, find Sofia Rossi by name. Compare the overlapping meetings and
   the busy-only interval. Open an event and go Back without leaving Calendar.
   Select a free interval, invite Sofia and check the invitation count.
@@ -229,17 +226,15 @@ for these checks. Use the synthetic account, never a customer account.
   message, use the formatting bar and the paperclip above the keyboard, and go Back without
   saving; the edit must be there on return. Edit through a failed refresh and check that a
   repeated word can be formatted independently of its other occurrences.
-Compare the fixture's `launchEvents` with `transcriptEvents` for the first authenticated
-directory request and room response. Record the visible screen separately. A response
-timestamp alone cannot establish the time at which a person could use the screen.
-Repeat with `denied` and `changed` to test a refused cookie and mismatched team. No
-directory read should precede the next document on either rejection path.
+Compare `launchEvents` and `transcriptEvents` for the first authenticated directory read and
+room response. Record when the screen becomes usable. With `denied` (refused cookie) and
+`changed` (team mismatch), expect no directory read before the next document.
 
-With native refresh enabled and a warm cache, restart the fixture with
-`ANDROID_DIRECTORY_DELAY_MS=16000`. Tap a cached room before the live directory
-arrives. Check that the document count stays flat past 12 seconds and the room
-opens once after `directory-resumed`. Repeat with 35000 ms. Expect native Retry
-at the directory deadline, then a successful retry without a hosted document.
+Warm a group with 105 rooms, some locked. Restart with `ANDROID_DIRECTORY_DELAY_MS=16000`.
+Check locked rows are absent. Tap the last unlocked room before the directory arrives. Expect
+no new document past 12 seconds and one open after `directory-resumed`. With 35000 ms expect
+native Retry at the directory deadline and successful retry without a hosted document.
+Repeat with over 512 KiB of shortcuts. Check the last project and the following Direct messages section.
 
 For a session without native refresh, set `ANDROID_DOCUMENT_DELAY_MS=16000` and tap the cached
 room before the first API read. The loading row must stay visible through the delay.
@@ -493,18 +488,13 @@ with `x-clients-fixture: android-recovery`. The response includes `recovery`.
 - With no sender available, open mailbox setup from a draft and from a signup form.
   Check signup blocks and flags, delivery, activity, bounces and opt-outs. Open a contact and go Back to Recipients.
   Check scheduled audience and test delivery, inherited agents, draft preview and links both ways between resends and originals.
-- Edit email → Text. Format the second repeated word. Add and remove a link. Test a quote, list,
-  centred text and literal HTML paste. Reopen, preview and check toolbar labels in TalkBack at 140%.
-  Pan the 640 dp Desktop preview. Phone resets to 360 dp. Check a 48 px portrait in both.
-  With no pictures folder, choose it from the editor. Check pending edits save first.
-  During a delayed autosave tap Done and type again. Reopen and verify the last edit.
-  Fail a save. Try Save, Discard and Cancel from toolbar and device Back.
+- Edit email → Text. Format a second repeated word. Add and remove a link. Test quotes, lists, centring and literal HTML paste.
+  Reopen at 140% with TalkBack. Check toolbar labels and a 48 px portrait in Desktop (pan 640 dp) and Phone (reset to 360 dp).
+  Choose an unset pictures folder from the editor. Check edits save first. Tap Done during autosave, type again and verify on reopen.
+  Press toolbar or device Back during autosave. Save joins the write. On failure, verify Save, Discard and Cancel.
+  From a direct editor link, verify a successful retry and Discard both open the campaign.
   Schedule elsewhere with Preview off. Renew the session. Check the latest read-only email.
   Force a 409. Cancel reload, fail it, then confirm it and save against the new revision.
-- In a test room, create a webhook. Check both copy actions on a disposable
-  device without recording the address. Identify the hook by hint, creator and
-  last message. Cancel, then rotate. Check the old address stops working. Keep it out of screenshots.
-- Open Account and Channels with generated and uploaded portraits. Check the
-  SVG from the authorized identity relay, the project's picture or emoji,
-  and the agent's portrait. Another person's assistant must not expose a portrait.
-  From the project menu, open Project settings and check the selected project.
+- Create a test webhook. Check both copy actions on a disposable device without recording the address.
+  Verify hint, creator and last message. Cancel, then rotate. Verify the old address fails. Never capture it.
+- In Account and Channels check generated SVGs, uploads, project art and agent portraits. Other users’ assistants hide portraits. Check the Project settings target.

@@ -4,6 +4,7 @@
       "title": "周りを見渡す",
       "text": [
         "チームのNessieアドレスを開くと、<strong>チャンネル</strong>から始まります。コンピューターでは左側のナビゲーションを、スマートフォンでは下部のタブを使ってエリア間を移動します。スマートフォンのブラウザーでは、タブが見えない場合は<strong>その他</strong>を確認します。 Android アプリを再び開くと、Nessie がログイン状態を確認している間に移動先を選べます。最近使ったチャンネルをタップします。Nessie が現在のアクセス権を確認すると、チャンネルが開きます。",
+        "Android では、起動時のメニューを下にスクロールすると、大きなグループのほかのチャンネルも表示できます。",
         "<strong>チャンネル</strong>に戻って<conversations>会話を続ける</conversations>、<strong>プロジェクト</strong>を開いて<projects>プロジェクトを見つける</projects>、または<strong>Docs</strong>を開いて<documents>ファイルを見つける</documents>ことができます。",
         "以前訪れた会話に戻るには<strong>最近のチャンネル</strong>を使います。コンピューターでは、上部バーの<strong>戻る</strong>と<strong>進む</strong>を使って移動履歴をたどります。"
       ]

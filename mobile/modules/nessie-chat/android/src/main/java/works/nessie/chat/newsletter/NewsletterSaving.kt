@@ -45,7 +45,7 @@ internal inline fun writeNewsletterEdits(
 internal fun NewsletterSaving(
     session: PageSession, exit: NewsletterExit, actions: PageActions,
     draft: NewsletterSnapshot, dirty: Boolean, ready: Boolean, failed: Boolean,
-    save: () -> Unit,
+    campaignAddress: String, canFinish: Boolean, save: (String?) -> Unit,
 ) {
     var leaving by remember(exit) { mutableStateOf(false) }
     val writing = actions.busy == "save"
@@ -61,24 +61,22 @@ internal fun NewsletterSaving(
     // The debounce is cancellable. The request itself lives in PageActions so typing
     // cannot cancel an in-flight PUT before its new base revision is recorded.
     val idle = actions.busy == null
-    LaunchedEffect(failed) { if (failed) leaving = false }
+    // A failed autosave pauses the debounce. Keep an open Back prompt available
+    // so the writer can retry, discard or return to the draft.
     LaunchedEffect(draft, dirty, ready, idle, failed, leaving) {
         if (leaving && !guarded) {
             leaving = false
-            session.emit("back")
+            session.open(campaignAddress)
         } else if (dirty && ready && idle && !failed && !leaving) {
             delay(800)
-            if (session.active()) save()
+            if (session.active()) save(null)
         }
     }
     if (leaving && guarded) {
         fun label(key: String) = newsletterCopy(session, key)
         NessieActions(label("native.unsaved"), true, { leaving = false }, listOf(
-            NessieMenuItem(label("native.save"), enabled = ready && idle) {
-                leaving = true
-                save()
-            },
-            NessieMenuItem(label("native.discard"), destructive = true, enabled = idle) { session.emit("back") },
+            NessieMenuItem(label("native.save"), enabled = canFinish) { save(campaignAddress) },
+            NessieMenuItem(label("native.discard"), destructive = true, enabled = idle) { session.open(campaignAddress) },
             NessieMenuItem(label("actions.cancel")) {},
         ))
     }

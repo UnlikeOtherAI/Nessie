@@ -28,7 +28,9 @@ internal data class DirectoryRow(
 )
 internal data class DirectoryGroup(
     val title: String, val rows: List<DirectoryRow>, val create: String? = null, val empty: String? = null,
-)
+) {
+    val entries get() = rows.asSequence().flatMap { sequenceOf(it) + it.children.asSequence() }
+}
 internal data class ChannelDirectory(
     val groups: List<DirectoryGroup>,
     val preferences: List<JSONObject>,
@@ -45,7 +47,7 @@ internal data class ChannelDirectory(
         else -> "favorites" in incomplete
     }
 
-    val allRows: List<DirectoryRow> get() = groups.flatMap { group -> group.rows.flatMap { listOf(it) + it.children } }
+    val allRows: List<DirectoryRow> get() = groups.flatMap { it.entries }
 }
 
 internal val JSONObject.directoryName: String get() = listOf("displayName", "label", "name", "title", "address", "email")

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Find channels in large teams and keep newsletter edits on Android",
+  "changes": [
+    "When you reopen Nessie, you can choose channels beyond the first 100 entries in a group while the directory loads.",
+    "If you go back while a newsletter draft is saving and the save fails, you can still retry, discard your changes or keep editing."
+  ]
+}

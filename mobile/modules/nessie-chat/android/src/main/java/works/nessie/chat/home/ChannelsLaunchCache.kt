@@ -11,9 +11,59 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import works.nessie.ui.*
+import java.io.BufferedReader
 import java.io.File
 
 private const val WEEK = 7L * 86_400_000
+private const val MENU_PAGE_BYTES = 512 * 1024
+
+internal fun DirectoryGroup.launchRows() = entries.filter {
+    !it.locked && it.readScope != "channel" && it.path.isNotBlank()
+}
+
+/** Keep each JSON array small without dropping the rest of a group or later sections. */
+internal fun Sequence<String>.menuPages(maxBytes: Int = MENU_PAGE_BYTES): Sequence<String> = sequence {
+    val page = StringBuilder("[")
+    var bytes = 2 // brackets
+    for (item in this@menuPages) {
+        val size = item.toByteArray().size
+        if (page.length > 1 && bytes + 1 + size > maxBytes) {
+            yield(page.append(']').toString())
+            page.setLength(1)
+            bytes = 2
+        }
+        if (page.length > 1) {
+            page.append(',')
+            bytes++
+        }
+        page.append(item)
+        bytes += size
+    }
+    if (page.length > 1) yield(page.append(']').toString())
+}
+
+private fun cachedRows(rows: JSONArray) = List(rows.length()) { i ->
+    val row = rows.getJSONObject(i)
+    DirectoryRow(row.text("label"), row.text("key"), NessieIconName.valueOf(row.text("icon")), row.optInt("count"))
+}
+
+/** Existing one-line menus remain usable on the first launch after updating. */
+private fun BufferedReader.readGroups(header: JSONObject): List<DirectoryGroup> {
+    if (header.has("groups")) return header.rows("groups").map {
+        DirectoryGroup(it.text("title"), cachedRows(it.getJSONArray("rows")))
+    }
+    return buildList {
+        while (true) {
+            val section = JSONObject(readLine() ?: break)
+            val rows = mutableListOf<DirectoryRow>()
+            val title = section.getString("title")
+            repeat(section.getInt("pages")) {
+                rows.addAll(cachedRows(JSONArray(checkNotNull(readLine()))))
+            }
+            add(DirectoryGroup(title, rows))
+        }
+    }
+}
 
 internal sealed interface LaunchChoice {
     data class Open(val row: DirectoryRow) : LaunchChoice
@@ -68,27 +118,32 @@ internal object ChannelsLaunchCache {
 
     suspend fun save(context: Context, session: PageSession, directory: ChannelDirectory) =
         withContext(Dispatchers.IO) {
-            val groups = JSONArray()
-            directory.groups.forEach { group ->
-                val rows = JSONArray()
-                // Only allow a previously seen entry to be selected. Resolve it against the next live response.
-                for (row in group.rows.flatMap { listOf(it) + it.children }.take(100)) {
-                    if (row.locked || row.readScope == "channel" || row.path.isBlank()) continue
-                    rows.put(JSONObject().put("label", row.title.take(200)).put("key", row.path)
-                        .put("icon", row.icon.name).put("count", row.unread))
-                }
-                if (rows.length() > 0) groups.put(JSONObject().put("title", group.title).put("rows", rows))
-            }
             val key = scope(session.route)
-            val bytes = JSONObject().put("scope", key).put("time", System.currentTimeMillis())
+            val header = JSONObject().put("scope", key).put("time", System.currentTimeMillis())
                 .put("language", session.copy.locale.toLanguageTag()).put("team", directory.teamName)
-                .put("groups", groups).toString().toByteArray()
+            // Prepare the display-only pages off the UI thread before taking the scope lock.
+            val lines = mutableListOf(header.toString().toByteArray())
+            for (group in directory.groups) {
+                val pages = group.launchRows().map { row ->
+                    JSONObject().put("label", row.title.take(200)).put("key", row.path)
+                        .put("icon", row.icon.name).put("count", row.unread).toString()
+                }.menuPages().map { it.toByteArray() }.toList()
+                if (pages.isEmpty()) continue
+                lines.add(JSONObject().put("title", group.title).put("pages", pages.size).toString().toByteArray())
+                lines.addAll(pages)
+            }
             synchronized(this@ChannelsLaunchCache) {
-                if (activeScope == key && session.active() && bytes.size <= 512 * 1024) {
+                if (activeScope == key && session.active()) {
                     val cache = file(context)
                     runCatching {
                         val stream = cache.startWrite()
-                        try { stream.write(bytes); cache.finishWrite(stream) }
+                        try {
+                            for (line in lines) {
+                                stream.write(line)
+                                stream.write('\n'.code)
+                            }
+                            cache.finishWrite(stream)
+                        }
                         catch (e: Exception) { cache.failWrite(stream); throw e }
                     }
                 }
@@ -100,23 +155,22 @@ internal object ChannelsLaunchCache {
             ?: return null
         val cache = file(context)
         return runCatching {
-            val data = JSONObject(cache.readFully().toString(Charsets.UTF_8))
-            val scope = data.getString("scope")
-            val fields = JSONArray(scope)
-            check(fields.length() == 4 && fields.getString(0) == origin && (1..3).all { fields.getString(it).isNotEmpty() })
-            check(System.currentTimeMillis() - data.getLong("time") in 0 until WEEK)
-            if (data.text("language") != language) return null
-            val groups = data.rows("groups").map { group ->
-                DirectoryGroup(group.text("title"), group.rows("rows").map { row ->
-                    DirectoryRow(row.text("label"), row.text("key"), NessieIconName.valueOf(row.text("icon")),
-                        row.optInt("count"))
-                })
-            }
-            check(groups.isNotEmpty())
-            if (activeScope == null) activeScope = scope
-            check(activeScope == scope)
-            CachedDirectory(scope, data.text("team"), groups)
+            cache.openRead().bufferedReader().use { reader -> readMenu(reader, origin, language) }
         }.getOrNull()
+    }
+
+    private fun readMenu(reader: BufferedReader, origin: String, language: String): CachedDirectory? {
+        val data = JSONObject(checkNotNull(reader.readLine()))
+        val scope = data.getString("scope")
+        val fields = JSONArray(scope)
+        check(fields.length() == 4 && fields.getString(0) == origin && (1..3).all { fields.getString(it).isNotEmpty() })
+        check(System.currentTimeMillis() - data.getLong("time") in 0 until WEEK)
+        if (data.text("language") != language) return null
+        val groups = reader.readGroups(data)
+        check(groups.isNotEmpty())
+        if (activeScope == null) activeScope = scope
+        check(activeScope == scope)
+        return CachedDirectory(scope, data.text("team"), groups)
     }
 }
 
