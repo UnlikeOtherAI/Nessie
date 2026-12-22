@@ -151,7 +151,8 @@ screens.
 Every REST answer is the ticket's whole list after the change. MCP needs
 `boards_read` to list and `boards_write` to change. A shared agent sees and links
 tickets of its channel's project; the Personal Assistant, those its person can
-read. A run on private ticket work sees its one ticket and no dependencies.
+read. A `ticket.work` run and a sponsored research run read dependencies and cannot
+change them. A run on private ticket work sees its one ticket and no dependencies.
 
 `nessie_project_list`, `nessie_project_get`, `nessie_project_create` and
 `nessie_project_update` carry `abbreviation`. Ticket answers carry `number` and

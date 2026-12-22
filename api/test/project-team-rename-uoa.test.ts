@@ -46,6 +46,8 @@ const makeApp = (options: {
 
   const prisma = {
     attachment: { findUnique: async () => null },
+    guestSetup: { count: async () => 0 },
+    resourceShare: { findMany: async () => [] },
     team: {
       findFirst: async () => ({
         externalOrgId: bound ? externalOrgId : null,
