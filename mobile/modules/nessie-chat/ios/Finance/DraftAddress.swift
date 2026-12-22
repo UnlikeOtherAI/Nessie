@@ -8,7 +8,8 @@ struct DraftAddress {
   init?(path: String, params: [String: String]) {
     if path.hasPrefix(Self.root + "/") {
       let value = String(path.dropFirst(Self.root.count + 1))
-      guard UUID(uuidString: value) != nil, params.keys.allSatisfy({ ["entityId", "tab"].contains($0) }),
+      guard UUID(uuidString: value) != nil, params.keys.allSatisfy({ ["entityId", "tab", "proposal"].contains($0) }),
+        params["proposal"] == nil || UUID(uuidString: params["proposal"] ?? "") != nil,
         ["parties", "document", "lines", "files"].contains(params["tab"] ?? "parties") else { return nil }
       id = value.lowercased()
       return

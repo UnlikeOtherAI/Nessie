@@ -167,7 +167,15 @@ private fun DraftEditor(snapshot: DraftSnapshot, valid: () -> Boolean, refresh: 
                     } else DraftFields(session, buffer, ::update, tab, editable, valid, { slot ->
                         editing.store(workspace, valid, buffer) { editing.picking = slot }
                     }, issues)
-                    val preview = editing.accepted?.optJSONObject("preview")
+                    val accepted = editing.accepted
+                    if (buffer.revision > 0 && !editing.pending && !editing.changed && !editing.busy &&
+                        editing.state != "conflict" && workspace.books.ledger != null && accepted != null) {
+                        key(buffer.revision) {
+                            CommercialDoorway(CommercialSource(session, workspace.sessionId, workspace.books, accepted, false),
+                                valid, refresh)
+                        }
+                    }
+                    val preview = accepted?.optJSONObject("preview")
                     if (tab == "lines" && preview != null) NessieSection(title = session.draftText("acceptedPreview")) {
                         NessieNotice(session.draftText("previewHint"))
                         for (key in listOf("netAmount", "taxAmount", "grossAmount")) {

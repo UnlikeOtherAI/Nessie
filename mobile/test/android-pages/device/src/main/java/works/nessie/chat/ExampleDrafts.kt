@@ -16,7 +16,18 @@ internal class ExampleDrafts(private val team: String, private val organization:
     private val records = mutableMapOf(SAMPLE_DRAFT to record(SAMPLE_DRAFT, initial(), 1),
         LOST_REPLY to record(LOST_REPLY, initial(), 1), OTHER_EDIT to record(OTHER_EDIT, initial(), 1))
 
+    val commercial by lazy { ExampleCommercial(records) }
+
     private fun initial(): JSONObject {
+        val vector = JSONObject().put("source", "Café/🚉").put("lines", JSONArray().put(true).put(JSONObject.NULL).put(1))
+            .put("amount", "12.30")
+        check(FinanceCommitment.hash("invoice.prepare", vector) ==
+            "6e36dc3fafb9cf00978067607b56d5e8f6404e7ed59de03abab303a549d7db97")
+        val invoice = JSONObject().draftSet("calculation.lines", JSONArray().put(
+            JSONObject().put("lineId", "rail").put("netAmount", "9007199254740993.40")))
+        val basis = JSONObject().put("priorCredits", JSONArray().put(
+            JSONObject().put("lineId", "rail").put("netAmount", "9007199254740993.39")))
+        check(CommercialFacts(true, JSONObject(), invoice, basis, emptyList()).capacity()?.get("rail") == "0.01")
         val client = JSONObject().put("teamId", team).put("organizationId", organization).put("provider", "deepcrm")
             .put("authorityBindingId", SAMPLE_BINDING).put("nativeObjectId", "firms").put("nativeRecordId", "cedar/uk+4")
         val draft = DraftContent().select("billTo", "business", client)

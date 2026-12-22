@@ -42,6 +42,7 @@ internal class ExampleFinance(private val team: String, private val organization
         val data = JSONObject().put("organizationId", organization).put("teamId", team)
         if (path.startsWith("$FINANCE_API/drafts") && !path.startsWith("$FINANCE_API/drafts/capabilities"))
             return drafts.answer(path, body)
+        if (path.startsWith("$FINANCE_API/native/")) return drafts.commercial.answer(path, body, data)
         if (path.startsWith("$FINANCE_API/general-ledger")) return ledger.answer(path, body, data)
         when (path.substringBefore('?').removePrefix("$FINANCE_API/")) {
             "terms/status" -> {
@@ -100,12 +101,6 @@ internal class ExampleFinance(private val team: String, private val organization
             "clients", "clients/capabilities", "clients/resolve" -> exampleCustomers(path, data)
             "drafts/capabilities" -> data.put("contractVersion", 1).put("actions",
                 JSONObject().put("create", true).put("edit", true).put("revoke", true))
-            "native/context" -> {
-                val entity = android.net.Uri.parse(path).getQueryParameter("entityId") ?: identifier
-                data.put("contractVersion", 1).put("effects", "unavailable").put("customerAvailability", "not_asserted")
-                    .put("entity", JSONObject().put("id", entity)).put("ledger", JSONObject.NULL)
-                    .put("admittedActions", JSONArray().put(JSONObject().put("resourceType", "finance_invoice").put("action", "view")))
-            }
             OWN_RECEIPTS, EXPENSE_REVIEW -> {
                 val facts = JSONObject().put("label", "Rail to Leeds").put("date", "2026-12-19")
                     .put("merchant", "Station").put("paidBy", "employee")

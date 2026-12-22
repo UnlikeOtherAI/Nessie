@@ -116,6 +116,8 @@ test('drafts checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/drafts'), 'drafts')
   assert.equal(nativeFinanceSection('/finance/live/invoices?tab=drafts'), 'drafts')
   assert.equal(nativeFinanceSection('/finance/live/drafts?limit=100'), 'drafts')
+  assert.equal(nativeFinanceSection('/finance/live/drafts/' + id + '?proposal=' + id), 'drafts')
+  assert.equal(nativeFinanceSection('/finance/live/drafts/' + id + '?proposal=bad'), null)
   assert.equal(nativeFinanceSection('/finance/live/drafts/new'), null)
   assert.equal(nativeFinanceSection('/finance/live/drafts?nativeObjectId=clients'), null)
   assert.equal(nativeFinanceSection('/finance/live/invoices?tab=drafts&client=x'), null)

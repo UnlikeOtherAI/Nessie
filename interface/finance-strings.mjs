@@ -13,10 +13,11 @@ const uses = {
   common: ['save'],
   channels: ['child.approvalGate.approve', 'child.approvalGate.statusPending', 'child.approvalGate.statusApproved',
     'child.approvalGate.statusRejected', 'child.approvalGate.statusCancelled', 'child.approvalGate.statusExpired'],
-  emailTriggerReplies: ['decline'],
+  emailTriggerReplies: ['decline', 'expires'],
   financeHelp: ['terms.filters'],
   operations: ['audit.clearFilters'],
   financeNativeSummary: ['*'],
+  financeNativeActions: ['*'],
   financePayroll: [
     'personNumber', 'from', 'department', 'unassigned', 'basePay', 'frequency', 'weekly', 'monthly', 'country',
     'needsTerms', 'details', 'payslip', 'notFound', 'unavailable', 'correction', 'download', 'downloadFailed',

@@ -92,6 +92,7 @@ internal class ReceiptStore(context: Context, route: PageRoute, sessionId: Strin
 
 internal class FinanceDeviceStore(
     context: Context, route: PageRoute, sessionId: String, key: String?, directory: String = "finance-invoice-drafts",
+    private val expires: Boolean = true,
 ) {
     private val folder = File(context.noBackupFilesDir, directory)
     private val file = if (key == null || sessionId.isBlank()) null else {
@@ -102,16 +103,24 @@ internal class FinanceDeviceStore(
 
     suspend fun read(): ByteArray? = withContext(Dispatchers.IO) {
         lock.withLock {
+            if (!expires) return@withLock file?.takeIf { it.baseFile.exists() }?.readFully()
             val minimum = System.currentTimeMillis() - 7 * 86_400_000L
             folder.listFiles()?.filter { it.lastModified() <= minimum }?.forEach { it.delete() }
             file?.takeIf { it.baseFile.lastModified() > minimum }?.readFully()
         }
     }
 
-    suspend fun write(bytes: ByteArray?) = withContext(Dispatchers.IO) {
+    suspend fun write(bytes: ByteArray?, compare: Boolean = false, expected: ByteArray? = null) = withContext(Dispatchers.IO) {
         lock.withLock {
             ensureActive()
-            if (file == null) return@withLock
+            if (file == null) {
+                if (compare) throw DraftStateError("storage")
+                return@withLock
+            }
+            if (compare) {
+                val stored = if (file.baseFile.exists()) file.readFully() else null
+                if (!stored.contentEquals(expected)) throw DraftStateError("mismatch")
+            }
             if (bytes == null) return@withLock file.delete()
             check(folder.isDirectory || folder.mkdirs())
             val output = file.startWrite()
@@ -122,6 +131,7 @@ internal class FinanceDeviceStore(
                 file.failWrite(output)
                 throw error
             }
+            if (compare && !file.readFully().contentEquals(bytes)) throw DraftStateError("storage")
         }
     }
 

@@ -135,12 +135,14 @@ actor FinanceDeviceStore {
     return SHA256.hash(data: Data(scope.joined(separator: "|").utf8)).map { String(format: "%02x", $0) }.joined()
   }
 
+  static let operations = FinanceDeviceStore(directory: "NessieFinanceOperations", lifetime: .infinity)
   private let folder: URL
+  private let lifetime: TimeInterval
 
-  init(directory: String) {
+  init(directory: String, lifetime: TimeInterval = 7 * 86400) {
+    self.lifetime = lifetime
     folder = URL.applicationSupportDirectory.appending(path: directory, directoryHint: .isDirectory)
   }
-  private let lifetime: TimeInterval = 7 * 86400
 
   func load(_ slot: String) -> FinanceReceiptDraft? {
     guard let bytes = try? read(slot) else { return nil }
@@ -148,11 +150,16 @@ actor FinanceDeviceStore {
   }
 
   func read(_ slot: String) throws -> Data? {
+    let url = folder.appending(path: slot)
+    if !lifetime.isFinite {
+      do {
+        return try Data(contentsOf: url)
+      } catch let failure as CocoaError where failure.code == .fileReadNoSuchFile { return nil }
+    }
     let files = try? FileManager.default.contentsOfDirectory(
       at: folder, includingPropertiesForKeys: [.contentModificationDateKey]
     )
     for url in files ?? [] where expired(url) { try? FileManager.default.removeItem(at: url) }
-    let url = folder.appending(path: slot)
     guard !expired(url) else { return nil }
     return try Data(contentsOf: url)
   }
@@ -165,6 +172,12 @@ actor FinanceDeviceStore {
 
   func write(_ slot: String, _ draft: FinanceReceiptDraft?) throws {
     try persist(slot, bytes: draft.map { try PropertyListEncoder().encode($0) })
+  }
+
+  func replace(_ slot: String, expected: Data?, bytes: Data) throws {
+    guard try read(slot) == expected else { throw DraftStateError("mismatch") }
+    try persist(slot, bytes: bytes)
+    guard try read(slot) == bytes else { throw DraftStateError("storage") }
   }
 
   func persist(_ slot: String, bytes: Data?) throws {

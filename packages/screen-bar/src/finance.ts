@@ -103,7 +103,8 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
 
 function draftAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
   if (path.startsWith('/finance/live/drafts/')) {
-    return financeId(path.slice('/finance/live/drafts/'.length)) && only('entityId', 'tab')
+    return financeId(path.slice('/finance/live/drafts/'.length)) && only('entityId', 'tab', 'proposal')
+      && (!params.has('proposal') || financeId(params.get('proposal')))
       && ['parties', 'document', 'lines', 'files'].includes(params.get('tab') ?? 'parties')
   }
   const tab = path === '/finance/live/invoices' && params.get('tab') === 'drafts'

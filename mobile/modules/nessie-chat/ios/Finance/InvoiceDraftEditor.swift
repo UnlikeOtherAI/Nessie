@@ -170,6 +170,10 @@ private struct DraftEditor: View {
       DraftFields(session: session, buffer: $buffer, tab: tab, editable: editable, current: current,
                   pick: choose, issues: issues)
     }
+    if buffer.revision > 0 && !pending && !changed && !busy && state != "conflict" && !workspace.books.ledger.isEmpty {
+      let source = CommercialSource(session: session, books: workspace.books, record: accepted, credit: false)
+      CommercialDoorway(source: source, current: current, refresh: refresh).id(buffer.revision)
+    }
     let preview = accepted["preview"]
     if tab == "lines", preview != .null {
       NessieSection(draftCopy("acceptedPreview")) {

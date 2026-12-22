@@ -242,6 +242,11 @@ Open `/drafts`, `/invoice-drafts`, `/draft` and `/draft-lines` to review a
 draft and its saved calculation. Change the terms in `/draft-recovery`
 to lose the first save response, or `/draft-conflict` to simulate an edit
 from another device. Use a fresh probe session for each scenario.
+In a fresh `/draft` review, select INV-, complete the supply, tax and
+retention questions and check the saved revision, parties and amounts.
+Prepare the document. The probe commits once and drops the reply. Check
+the outcome and verify the reserved number can be opened without a
+second preparation. A preparation is separate from issuance and delivery.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted
