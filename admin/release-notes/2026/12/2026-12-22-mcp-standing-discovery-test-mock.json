@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Fix Prisma section-policy mock in standing team discovery test",
+  "changes": [
+    "Added missing teamSectionRule and guestSetup stubs to the unit test Prisma mock in api/test/mcp-standing-team-discovery.test.ts (follow-up to PR #262)."
+  ]
+}
