@@ -103,7 +103,8 @@ export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error
     } })
   if (invalid || (image && !crop)) items.push({ id: 'bad-photo', kind: 'notice', tone: 'danger', label: fileHint })
   if (error) items.push({ id: 'save-error', kind: 'notice', tone: 'danger', label: error })
-  if (!crop) items.push({ id: 'edit-photo', kind: 'button', primary: true, label: t(logo ? 'organization.editLogo' : 'avatar.editPhoto'),
+  if (!crop) items.push({ id: 'edit-photo', kind: 'button', primary: true,
+    label: agentId ? common('crop.editImage') : t(logo ? 'organization.editLogo' : 'avatar.editPhoto'),
     disabled: disabled || !picked, run: () => read(crypto.randomUUID()) })
   else {
     const adjust = (id: string, label: string, initial: number, value: number, set: (n: number) => void): AdminItem =>

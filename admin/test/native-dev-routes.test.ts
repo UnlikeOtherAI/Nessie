@@ -143,9 +143,8 @@ test('a regular iOS build hands Dev over on an upright phone and an iPad, on the
   for (const route of ['/dev', '/dev/work', `/dev/work/${id}`, '/dev/machines', '/dev/failing-ci', `/dev/${id}/${id}`]) {
     assert.equal(nativeStackScopeOf(route, new Set(shell.nativeClients)), 'dev', route)
   }
-  for (const route of ['/admin/computers', '/channels']) {
-    assert.equal(nativeStackScopeOf(route, new Set(shell.nativeClients)), false, route)
-  }
+  assert.equal(nativeStackScopeOf('/admin/computers', new Set(shell.nativeClients)), 'admin')
+  assert.equal(nativeStackScopeOf('/channels', new Set(shell.nativeClients)), false)
   assert.equal(nativeStackScopeOf('/comms/inbox', new Set(shell.nativeClients)), 'clients')
   assert.equal(nativeStackScopeOf('/projects', new Set(shell.nativeClients)), 'projects')
   // A turned phone keeps Clients beside its list and shows Dev on the page.

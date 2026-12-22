@@ -9,6 +9,16 @@ import org.junit.Test
 class PageReadTest {
     private val current = Read(value = "previous", loading = false)
 
+    @Test fun financeSettingsPaintWithoutAnAdminSnapshot() {
+        val page = PageRoute("owner", "/admin/agents", "team", "user", "org", 1, adminPage = "agents")
+        assertTrue(page.waitingForAdmin)
+        for (address in listOf("/admin/finance", "/admin/finance?section=labels")) {
+            val finance = page.copy(address = address, adminPage = null)
+            assertFalse(finance.usesAdminScreen)
+            assertFalse(finance.waitingForAdmin)
+        }
+    }
+
     @Test fun meetingInvitationsAreNeverAutomaticallyRepeated() {
         val request = pageJsonBody("POST", "/api/v1/comms/calendar/meetings", "{}")
         assertTrue(request.isOneShot())

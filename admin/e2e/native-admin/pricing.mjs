@@ -23,7 +23,8 @@ export async function checkPricing({ page, tap, command, send, visible, notice, 
     }
     if (path.endsWith('/sync')) {
       rows = [published]
-      return route.fulfill({ json: { data: { publishedModels: 1, added: 1, updated: 0, ownerPriced: 0, repricedEvents: 0 } } })
+      const data = { publishedModels: 1, added: 1, updated: 0, ownerPriced: 0, repricedEvents: 0 }
+      return route.fulfill({ json: { data } })
     }
     rows = [{ ...published, ...request.postDataJSON(), profileId: 'custom' }]
     return route.fulfill({ json: { data: rows[0] } })

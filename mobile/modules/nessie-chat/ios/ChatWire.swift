@@ -147,7 +147,7 @@ struct AdminSnapshot: Decodable {
     let project, projectLabel, requiredMessage: String?
     let words: [String: String]?
     let fileId, mime, html: String?
-    let required, dateOnly, richText: Bool?
+    let required, dateOnly, richText, verbatim: Bool?
     let limit: Int?
     let danger, primary, disabled, avatar, checked, sensitive: Bool?
     let run, page, pageCount, previous, next: Int?

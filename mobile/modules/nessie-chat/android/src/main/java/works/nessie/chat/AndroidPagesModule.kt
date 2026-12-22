@@ -207,8 +207,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 }
                                 AndroidDestination(session)
                             }
-                            val waitingForAdmin = route.address.startsWith("/admin/") && route.adminScreen == null
-                            if (!waitingForAdmin && palette["waitForDirectory"] != "true") LaunchedEffect(id) {
+                            if (!route.waitingForAdmin && palette["waitForDirectory"] != "true") LaunchedEffect(id) {
                                 withFrameNanos { }
                                 session.emit("ready")
                             }

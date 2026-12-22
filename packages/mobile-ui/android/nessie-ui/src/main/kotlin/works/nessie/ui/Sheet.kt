@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -18,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -149,7 +151,14 @@ fun NessieSheet(
         skipPartiallyExpanded = true,
         confirmValueChange = { target -> target != SheetValue.Hidden || !busy },
     )
+    // Material reads the dialog's icon appearance when it creates the window.
+    // Keep the page bar visible above the sheet even as its content grows.
     ModalBottomSheet(
+        modifier = Modifier.statusBarsPadding(),
+        properties = ModalBottomSheetProperties(
+            isAppearanceLightStatusBars = !LocalNessieTheme.current.bar.isDark,
+            isAppearanceLightNavigationBars = !palette.isDark,
+        ),
         onDismissRequest = { if (!busy) onClose() },
         sheetState = state,
         shape = RoundedCornerShape(topStart = NessieRadius.xl, topEnd = NessieRadius.xl),

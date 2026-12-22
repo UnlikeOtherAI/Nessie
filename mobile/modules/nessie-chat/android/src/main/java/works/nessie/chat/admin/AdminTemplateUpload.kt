@@ -13,7 +13,7 @@ internal fun AdminTemplateUpload(
     val latest by rememberUpdatedState(completed)
     var selected by remember { mutableStateOf<AdminDocument?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
-    AdminFilePicker(item, arrayOf("application/zip", "application/x-zip-compressed"),
+    AdminFilePicker(session.copy, item, arrayOf("application/zip", "application/x-zip-compressed"),
         !busy.value, selected, failure) { document ->
         selected = document
         failure = if (document == null) item.text("error") else null

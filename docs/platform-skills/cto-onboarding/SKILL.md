@@ -11,6 +11,8 @@ Your output is a clean, one-page two-tier `development.md` setup in Knowledge Do
 
 Project `development.md` (and Project corrections) auto-load into `ticket.work` runs and `dev_thread_start` (preserving the strict project-only ticket writer audience fence); both Team and Project `development.md` auto-load into shared channel engineering runs and `coding_session_start` when published without restricted disclosure lineage. Use exact page title `development.md` (or `developer.md`); keep each doc concise (injection caps are 2,200 chars per doc / 4,200 chars total, with Project prioritized first).
 
+**What the project is comes first.** When the project has no `project-brief.md` and the person is starting it, offer `grill-me` before this skill: it settles who the project is for, the apps, scale and languages, and writes the brief, architecture and decisions. Then come back here for how to build it.
+
 ## 1. Explore before asking
 
 Inspect what already exists so you never ask for facts you can read:
@@ -36,4 +38,4 @@ Inspect what already exists so you never ask for facts you can read:
 
 ## 4. Hand off into real work
 
-List any opted-in human setup clicks (pairing computers, **Agent → Skills**, **Dev → Model Preferences**, triggers, or connectors), then move straight to the first real ticket or task.
+Check the work already in progress with `ticket_list` and `needsAttention: true`; deal with what it returns as `grill-me` section 6 describes. Then list any opted-in human setup clicks (pairing computers, **Agent → Skills**, **Dev → Model Preferences**, triggers, or connectors), then move straight to the first real ticket or task.

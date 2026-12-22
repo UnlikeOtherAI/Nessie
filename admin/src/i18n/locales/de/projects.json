@@ -1357,8 +1357,21 @@
         "title": "Entwicklungsleitfaden (development.md)",
         "description": "Veröffentlichen Sie development.md in den Projektdokumenten mit Repos, Tests, Zusagen und Review-Regeln.",
         "action": "Dokumente öffnen"
+      },
+      "project_brief": {
+        "title": "Projektinterview"
       }
     }
+  },
+  "kickoff": {
+    "title": "Dieses Projekt planen",
+    "description": "{{agent}} fragt Sie, für wen es gedacht ist, welche Plattformen es braucht, wie groß es werden muss, welche Sprachen es unterstützt und was es kosten darf, immer ein paar Fragen auf einmal. Jede davon können Sie überspringen. Die Antworten werden zu einem Projektbriefing, einem Entscheidungsprotokoll und, falls gewünscht, einer Architektur in den Docs dieses Projekts.",
+    "startedDescription": "Sie haben ein Interview mit {{agent}} begonnen. Gehen Sie zurück, um die übrigen Fragen zu beantworten.",
+    "start": "Befrag mich",
+    "continue": "Weiter",
+    "failed": "Das Interview konnte nicht geöffnet werden.",
+    "conversationTitle": "Projektinterview",
+    "message": "Befrag mich zu diesem Projekt. Stell mir deine Fragen auf Karten, ein paar auf einmal, und schreib die Antworten danach als Dokumente in dieses Projekt."
   },
   "operationalSignals": {
     "open": "Öffnen",
@@ -1367,12 +1380,24 @@
       "kinds": {
         "trigger_health": "Automatisierung gestoppt oder Neuautorisierung nötig",
         "waiting_machine": "Wartet auf einen Offline-Computer",
-        "approval": "Wartet auf Ihre Freigabe"
+        "approval": "Wartet auf Ihre Freigabe",
+        "stuck_ticket": "Bewegt sich nicht"
+      },
+      "stalls": {
+        "waiting_person": "Wartet auf die Antwort einer Person",
+        "waiting_machine": "Wartet auf einen Computer",
+        "blocked": "Wartet auf ein anderes Ticket",
+        "merged": "Zusammengeführt, aber noch In Arbeit",
+        "stopped": "Der Agent hat die Arbeit daran beendet",
+        "not_started": "Der Agent hat noch nicht begonnen",
+        "idle": "Nichts treibt es voran",
+        "quiet": "Keine Aktivität"
       },
       "actions": {
         "trigger_health": "Beheben",
         "waiting_machine": "Öffnen",
-        "approval": "Prüfen"
+        "approval": "Prüfen",
+        "stuck_ticket": "Öffnen"
       }
     },
     "pulse": {

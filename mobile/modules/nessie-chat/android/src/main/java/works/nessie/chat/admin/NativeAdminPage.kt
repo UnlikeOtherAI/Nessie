@@ -3,6 +3,8 @@ package works.nessie.chat
 import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -250,12 +252,19 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             if (area && item.optBoolean("richText") && enabled) {
                 EmailBodyEditor(send.session, label, value, change = edit)
             } else {
+                val keyboard = when {
+                    item.optBoolean("verbatim") || secure ->
+                        KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false)
+                    area -> KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+                    else -> KeyboardOptions.Default
+                }
                 NessieFormField(label, isRequired = item.optBoolean("required"), help = detail, error = error) {
                     if (area) {
-                        NessieTextArea(value, edit, item.text("placeholder"), hasError = error != null, enabled = enabled)
+                        NessieTextArea(value, edit, item.text("placeholder"), hasError = error != null,
+                            enabled = enabled, keyboardOptions = keyboard)
                     } else {
                         NessieTextField(value, edit, item.text("placeholder"), isSecure = secure,
-                            hasError = error != null, enabled = enabled)
+                            hasError = error != null, enabled = enabled, keyboardOptions = keyboard)
                     }
                 }
             }

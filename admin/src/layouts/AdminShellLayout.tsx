@@ -211,11 +211,13 @@ const AuthenticatedAdminShellLayout = ({ adminHost }: NativeAdminHost) => {
     || tabletToolbar || (nativeShell && !tabletSidebar && (nativePhoneApp || nativeIPadApp));
 
   // Capture the matched route as a concrete element. The phone transition
-  // keeps that element mounted while it leaves. Do not start a second set of Admin queries
-  // behind the native presenter. The watchdog enables the hosted route on a failed handoff.
-  const routeElement = useOutlet();
-  const outlet = androidPage && showNativeChat && shell.pathname.startsWith('/admin/')
-    ? <RouteLoading variant="detail" /> : routeElement;
+  // keeps that element mounted while it leaves.
+  const outlet = useOutlet();
+  // A viewport also seeds the parents of a deep link. Mounting one behind
+  // Android Admin would load the roster on a conversation link, for example.
+  // A failed handoff restores the whole web stack through the watchdog.
+  const androidAdmin = androidPage && showNativeChat && shell.pathname.startsWith('/admin/');
+  const adminPlaceholder = paintedAndroidRoute === location.key ? null : <RouteLoading variant="detail" />;
   // The shell's actions, the mobile drawer's open callback, and the header
   // shared bars and control slots reach every page — routed or seeded — as one
   // memoised context value (07-F10: three single-purpose contexts collapsed
@@ -327,7 +329,7 @@ const AuthenticatedAdminShellLayout = ({ adminHost }: NativeAdminHost) => {
       tabIndex={-1}
     >
       {/* A split stack opened on a native page has no web screen beneath it yet. */}
-      {showWebDetail ? (
+      {androidAdmin ? adminPlaceholder : showWebDetail ? (
         <PhoneNavigationViewport frozen={splitStack && showNativeChat && !androidPage} layout="split"
           pathname={shell.pathname} seed={seedScreen}>
           {outlet}
@@ -344,6 +346,7 @@ const AuthenticatedAdminShellLayout = ({ adminHost }: NativeAdminHost) => {
     : mainContent;
 
   const contentRegion = phoneLayout ? (
+    androidAdmin ? adminPlaceholder :
     showNativeChat && !keepWebStack && (!androidPage || paintedAndroidRoute === location.key) ? null :
     <>
       {!phoneRootUsesListAsPage && !showNativeChat ? (

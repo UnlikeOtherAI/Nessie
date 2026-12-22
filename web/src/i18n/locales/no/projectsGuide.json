@@ -33,10 +33,45 @@
       "Det nye prosjektet har én tavle, <strong>Hovedtavle</strong>, med kolonnene Å gjøre, Pågår, Gjennomgang og Ferdig, og sakstypene Feil, Funksjon og Epic. Gi nytt navn til eller endre hvilken som helst av dem; se <boards>Tavler og saker</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planlegg et nytt prosjekt med Forhør meg",
+    "text": [
+      "Et prosjekt er lettere å bygge når noen stiller de vanskelige spørsmålene først. CTO-agenten din, eller en annen agent som kjører prosjekter, kan intervjue deg og skrive svarene ned som dokumenter."
+    ],
+    "steps": [
+      "Åpne det nye prosjektet. <strong>Oversikten</strong> viser kortet <strong>Planlegg dette prosjektet</strong>.",
+      "Velg <strong>Forhør meg</strong>. En samtale åpnes i prosjektets kanal, og agenten spør hvor langt du vil gå: produkt og arkitektur, eller bare produkt.",
+      "Svar på kortene. Hvert kort har noen få spørsmål med foreslåtte svar og hva hvert svar vil bety. Velg ett, skriv ditt eget, eller si at du ikke vet ennå.",
+      "Les dokumentene agenten skriver i prosjektets <strong>Dokumenter</strong>: <code>project-brief.md</code>, <code>decisions.md</code> og, hvis dere snakket om arkitekturen, <code>architecture.md</code>. De er utkast til en person publiserer dem."
+    ],
+    "after": [
+      "Agenten leser først det prosjektet allerede har, og spør ikke om det igjen. Spørsmålene kan dekke hvem prosjektet er for (bare deg, selskapet ditt eller andre selskaper), plattformene (web, native apper, Flutter eller React Native), hvor mange som skal bruke det, språk, data og personvern, innlogging, penger og datoer.",
+      "Kortet forsvinner når prosjektet har et notat. <strong>Ikke nødvendig</strong> fjerner det for alle, og du kan hente det tilbake under <strong>Innstillinger</strong> → <strong>Generelt</strong>. Du kan også spørre agenten når som helst i en av prosjektets kanaler: “Forhør meg om dette prosjektet.”",
+      "Kortet vises bare når en agent som kjører prosjekter kan jobbe i en av prosjektets offentlige kanaler. Et prosjekt som er eldre enn 30 dager og allerede har saker, viser det ikke."
+    ]
+  },
   "overview": {
     "title": "Oversikten",
     "text": [
       "<strong>Oversikt</strong> er prosjektets forside. Flisene åpner <strong>Tavler</strong>, <strong>Dokumenter</strong>, <strong>Dashbord</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Innstillinger</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Saker som sluttet å bevege seg",
+    "text": [
+      "Nessie sjekker hver sak som er Pågår. De som ikke beveger seg, vises på <strong>Oversikten</strong> under <strong>Trenger din handling</strong>, med årsaken og hvor lenge det har vart:"
+    ],
+    "items": [
+      "<strong>Venter på at en person svarer</strong>: en agent har stilt et spørsmål eller trenger en godkjenning.",
+      "<strong>Venter på en annen sak</strong>: en sak den avhenger av, er ikke ferdig.",
+      "<strong>Slått sammen, men fortsatt Pågår</strong>: koden er slått sammen, men saken ble ikke lukket.",
+      "<strong>Agenten har ikke startet</strong> eller <strong>Agenten sluttet å jobbe med den</strong>: saken tilhører en agent, men ingen arbeid kjører.",
+      "<strong>Ingen går videre med den</strong>: en agent jobber med saken, men det har ikke skjedd noe på minst én time, og ingenting er planlagt.",
+      "<strong>Ingen aktivitet</strong>: ingen har rørt saken på tre dager."
+    ],
+    "after": [
+      "Når en agents egen sak blir stille, vekker Nessie agenten for å se på den. Agenten fortsetter så, spør noen, eller sier når den ser igjen.",
+      "En agent som kjører prosjektet, får vite hvor mange saker som har stoppet når du snakker med den i prosjektets kanaler. Spør den “Hvilke saker sitter fast?”, så leser den dem og løser det den kan."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dialogen Opprett et prosjekt med et navnefelt, et valg for synlighet satt til Offentlig og en knapp for Opprett prosjekt.",
       "caption": "Oppretting av et prosjekt."
+    },
+    "kickoff": {
+      "alt": "Oversikten for et nytt prosjekt med kortet Planlegg dette prosjektet og knappene Forhør meg og Ikke nødvendig",
+      "caption": "Et nytt prosjekt tilbyr intervjuet på Oversikten."
     },
     "people": {
       "alt": "Prosjektets innstillinger for personer: tre medlemmer med e-postadressene sine og en fjern-knapp, og under dem Legg til i dette prosjektet med en Legg til-knapp.",

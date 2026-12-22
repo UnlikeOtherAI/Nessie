@@ -8,7 +8,7 @@ struct AdminImagePicker: View {
   let item: AdminSnapshot.Item
   @Binding var busy: Bool
   let completed: (String) -> Void
-  @State private var file: URL?
+  @State private var file: AdminFileSelection?
   @State private var failure: String?
   @State private var image: Data?
 
@@ -21,7 +21,7 @@ struct AdminImagePicker: View {
       completed(#"{"picked":false}"#)
     }
       .task(id: file) {
-        guard let file else { return }
+        guard let file = file?.url else { return }
         busy = true
         defer { busy = false }
         do {
@@ -49,7 +49,7 @@ struct AdminImagePicker: View {
     defer { busy = false }
     var receipt = ["attempt": attempt]
     let page = api.path.split(separator: "?").first
-    if let image, let file, api.isActive, api.isAdminPage,
+    if let image, let file = file?.url, api.isActive, api.isAdminPage,
        let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType,
        ["image/png", "image/jpeg", "image/webp", "image/gif"].contains(mime) {
       if item.kind == .signatureImage, page == "/admin/email-addresses", image.count <= 500_000 {

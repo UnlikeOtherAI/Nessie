@@ -6,6 +6,16 @@ import org.junit.Test
 
 class WorkflowViewportTest {
     @Test
+    fun dropIncludesTheOutsideOfTheInputDotAndTheCard() {
+        val node = NessieWorkflowNode("sort", Offset(-50f, 40f), "Sort")
+        val inlet = node.anchor(null)
+        assertEquals(true, node.acceptsDrop(inlet - Offset(2f, 0f)))
+        assertEquals(true, node.acceptsDrop(inlet + Offset(50f, 0f)))
+        assertEquals(false, node.acceptsDrop(inlet - Offset(NessieSize.touchTarget.value, 0f)))
+        assertEquals(false, node.copy(input = false).acceptsDrop(inlet))
+    }
+
+    @Test
     fun zoomKeepsThePointBetweenTheFingersStationary() {
         val camera = WorkflowViewport(0.5f, Offset(14f, 23f))
         val screen = Offset(28f, 36f)

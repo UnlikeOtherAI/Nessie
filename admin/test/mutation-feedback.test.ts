@@ -65,6 +65,44 @@ const REASON = 'Swallowed before the app-wide MutationCache.onError default (aud
   + 'toFormErrors/formErrorMessage here, then delete this line.'
 
 const MUTATION_FEEDBACK_ALLOWLIST: Record<string, string> = {
+  'components/features/sms/useNumberCalls.ts':
+    'NumberCalls on the web and in Admin reads start.error and transfer.error next to the affected call.',
+  'components/features/sms/useNumberDestination.ts':
+    'NumberDestination and native NumberRouting show smsAction.error and voiceAction.error by destination.',
+  'components/features/sms/useNumberOwner.ts':
+    'NumberOwner and native NumberRouting show action.error under the owner choice.',
+  'components/features/sms/usePrepaidForm.ts':
+    'TeamNumberPrepaid and native NumberPrepaid read action.error for credit recovery or a billing error.',
+  'components/features/task-sets/useBatchJob.ts':
+    'TaskSetDetailPage and native Batch show action.error. Both editors await the update and show autosave failures.',
+  'components/features/usage/usePriceForm.ts':
+    'PricingDialog and native Pricing keep the editor open and show save.error below the rates.',
+  'pages/admin/EnterprisePage.tsx':
+    'useDomainSettings combines save, test and remove errors. DomainSettings renders that feedback in an alert.',
+  'pages/admin/native-admin/AgentInstructions.ts':
+    'Restore shows restoreFailed. Reconcile reads the HTTP status to distinguish a stale draft from denied access.',
+  'pages/admin/native-admin/AgentMemories.tsx':
+    'The setting has its own notice. The memory sheet displays edit, forget and reliability errors together.',
+  'pages/admin/native-admin/AppAccounts.tsx':
+    'Toolset failures are matched to the account ID. A failed disconnect stays in its confirmation sheet.',
+  'pages/admin/native-admin/BillingRegion.ts':
+    'useOrganisationRegion maps save.error to the region-error notice below the choices.',
+  'pages/admin/native-admin/Enterprise.tsx':
+    'useDomainSettings combines the three writes. Save errors appear in the sheet and other errors on the page.',
+  'pages/admin/native-admin/ModelProfiles.tsx':
+    'useProfileEditor awaits the write. The profile sheet displays refusal and offers retry for failed autosaves.',
+  'pages/admin/native-admin/OpsHealth.tsx':
+    'Refresh invalidates the health query, whose error offers retry. A failed redraw has a separate notice.',
+  'pages/admin/native-admin/ProfileTelephone.tsx':
+    'useTelephoneProfile picks the latest operation. Its errorKey appears in the number-error notice.',
+  'pages/admin/native-admin/SiteAgentEditor.tsx':
+    'The editor shows the active create or update error and keeps a failed removal in its confirmation sheet.',
+  'pages/admin/native-admin/StoreInstall.tsx':
+    'The install sheet displays install.error through agentStoreErrorMessage or the setup error.',
+  'pages/admin/native-admin/StoreListing.tsx':
+    'The confirmation sheet reads error from the active remove or withdraw action and keeps the reason for retry.',
+  'pages/admin/native-admin/SupervisedConversations.tsx':
+    'A failed download changes the selected attachment row to attachment.downloadFailed. The row can retry.',
   'pages/project/SharedBoardPage.tsx':
     'The ticket dialog renders save.isError as a FormError and stays open with the draft for a retry.',
   'pages/project/settings/BoardSharingSection.tsx':
@@ -180,9 +218,32 @@ const showsMutationNotices = (source: string): boolean => {
       return /^\s*(?:\(\s*)?(?:<(?:Notice|FormError)\b|<p\b[^<>]*\brole=["']alert["'])/.test(notice)
     })
     .flatMap((guard) => [...guard[1]!.matchAll(/(\w+)\.isError/g)].map((part) => part[1]))
+  // Native lists publish a notice instead of rendering JSX. Count only a
+  // labelled danger notice inserted directly under the mutation's own guard.
+  const nativeGuard = /\bif \((?:\w+ && )?(\w+\.isError(?: \|\| \w+\.isError)*)\)\s*/g
+  for (const guard of source.matchAll(nativeGuard)) {
+    const after = source.slice(guard.index + guard[0].length)
+    const insert = /^(?:\w+|\(sheet\?\.items \?\? items\))\.(?:push|unshift)\(\{([^{}]+)\}\)/.exec(after)
+    const row = insert?.[1]
+    if (row && /\bkind: 'notice'/.test(row) && /\btone: 'danger'/.test(row) && /\blabel:/.test(row)) {
+      for (const part of guard[1]!.matchAll(/(\w+)\.isError/g)) displayed.push(part[1])
+    }
+  }
   return calls.length > 0 && calls.length === [...source.matchAll(/\.mutate(?:Async)?\(/g)].length
     && calls.every((call) => displayed.includes(call[1]))
 }
+
+test('a native notice reports the failed write on the list or its open sheet', () => {
+  const row = "{ id: 'failed', kind: 'notice', tone: 'danger', label: message }"
+  const send = 'save.mutate(value); '
+  const report = 'if (save.isError) items.push(' + row + ')'
+  assert.ok(showsMutationNotices(send + report))
+  assert.ok(showsMutationNotices(send + 'if (save.isError) (sheet?.items ?? items).unshift(' + row + ')'))
+  assert.ok(!showsMutationNotices(send + report.replace('save.isError', 'query.isError')))
+  assert.ok(!showsMutationNotices(send + report.replace('danger', 'success')))
+  assert.ok(!showsMutationNotices(send + report.replace('if (', 'if (!')))
+  assert.ok(!showsMutationNotices(send + 'remove.mutate(id); ' + report))
+})
 
 test('an inline notice must belong to the mutation that can fail', () => {
   assert.ok(showsMutationNotices('save.mutate(value); {save.isError && <Notice />}'))

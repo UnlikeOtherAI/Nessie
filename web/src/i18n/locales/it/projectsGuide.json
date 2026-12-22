@@ -33,10 +33,45 @@
       "Il nuovo progetto ha una bacheca, <strong>Bacheca principale</strong>, con le colonne Da fare, In corso, Revisione e Completato, e i tipi di ticket Bug, Funzionalità ed Epic. Rinominale o cambiane una qualsiasi; vedi <boards>Bacheche e ticket</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Pianifica un nuovo progetto con Interrogami",
+    "text": [
+      "Un progetto si costruisce meglio quando qualcuno fa prima le domande difficili. Il tuo agente CTO, o un altro agente che gestisce i progetti, può intervistarti e scrivere le risposte come documenti."
+    ],
+    "steps": [
+      "Apri il nuovo progetto. <strong>Panoramica</strong> mostra la scheda <strong>Pianifica questo progetto</strong>.",
+      "Scegli <strong>Interrogami</strong>. Si apre una conversazione nel canale del progetto e l’agente ti chiede fino a dove vuoi arrivare: prodotto e architettura, oppure solo prodotto.",
+      "Rispondi alle schede. Ogni scheda ha alcune domande, con risposte suggerite e cosa significherebbe ciascuna. Scegline una, scrivi la tua o dì che non lo sai ancora.",
+      "Leggi i documenti che l’agente scrive nei <strong>Docs</strong> del progetto: <code>project-brief.md</code>, <code>decisions.md</code> e, se avete parlato di architettura, <code>architecture.md</code>. Sono bozze finché una persona non li pubblica."
+    ],
+    "after": [
+      "L’agente legge prima ciò che il progetto ha già e non ripete le domande su quello. Le domande possono riguardare per chi è il progetto (solo te, la tua azienda o altre aziende), le piattaforme (web, app native, Flutter o React Native), quante persone lo useranno, le lingue, i dati e la privacy, l’accesso, i soldi e le date.",
+      "La scheda scompare quando il progetto ha un brief. <strong>Non necessario</strong> la rimuove per tutti, e puoi riportarla in <strong>Impostazioni</strong> → <strong>Generali</strong>. Puoi anche chiedere all’agente in qualsiasi momento in uno dei canali del progetto: «Interrogami su questo progetto.»",
+      "La scheda compare solo se un agente che gestisce i progetti può lavorare in uno dei canali pubblici del progetto. Un progetto più vecchio di 30 giorni che ha già dei ticket non la mostra."
+    ]
+  },
   "overview": {
     "title": "La panoramica",
     "text": [
       "<strong>Overview</strong> è la pagina principale del progetto. I suoi tile aprono <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> e <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Ticket che si sono fermati",
+    "text": [
+      "Nessie controlla ogni ticket In corso. Quelli fermi sono elencati nella <strong>Panoramica</strong>, sotto <strong>Richiede la tua azione</strong>, con il motivo e da quanto tempo lo sono:"
+    ],
+    "items": [
+      "<strong>In attesa che una persona risponda</strong>: un agente ha fatto una domanda o ha bisogno di un’approvazione.",
+      "<strong>In attesa di un altro ticket</strong>: un ticket da cui dipende non è finito.",
+      "<strong>Unito, ma ancora In corso</strong>: il codice è unito, ma il ticket non è stato chiuso.",
+      "<strong>L’agente non ha ancora iniziato</strong> o <strong>L’agente ha smesso di lavorarci</strong>: il ticket appartiene a un agente, ma non c’è nessun lavoro in corso.",
+      "<strong>Niente lo sta facendo avanzare</strong>: un agente lavora al ticket, ma da almeno un’ora non è successo nulla e non c’è nulla in programma.",
+      "<strong>Nessuna attività</strong>: nessuno ha toccato il ticket da tre giorni."
+    ],
+    "after": [
+      "Quando il ticket di un agente si ferma, Nessie sveglia quell’agente perché lo guardi. L’agente poi continua, chiede a qualcuno o dice quando lo riguarderà.",
+      "L’agente che gestisce il progetto viene informato di quanti ticket si sono fermati quando gli parli nei canali del progetto. Chiedigli «Quali ticket sono bloccati?» e lui li legge e risolve ciò che può."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "La finestra Crea progetto con un campo Nome, una scelta di Visibilità impostata su Pubblico e un pulsante Crea progetto.",
       "caption": "Creazione di un progetto."
+    },
+    "kickoff": {
+      "alt": "La Panoramica di un nuovo progetto con la scheda Pianifica questo progetto e i pulsanti Interrogami e Non necessario",
+      "caption": "Un nuovo progetto propone l’intervista nella sua Panoramica."
     },
     "people": {
       "alt": "Le impostazioni Persone del progetto: tre membri con i loro indirizzi email e un pulsante di rimozione, e sotto di loro Aggiungi a questo progetto con un pulsante Aggiungi.",

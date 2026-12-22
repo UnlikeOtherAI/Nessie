@@ -1,6 +1,10 @@
 import { z } from 'zod'
 
+import { TicketStallReasonSchema } from './ticket-stalls.js'
+
 export const PROJECT_QUALITY_CHECK_IDS = [
+  // Drawn as the project's own "Plan this project" card, never as a missing-tool row.
+  'project_brief',
   'bug_tracking',
   'crash_reporting',
   'server_monitoring',
@@ -26,10 +30,13 @@ export type ProjectQualityCheckItem = z.infer<typeof ProjectQualityCheckItemSche
 
 export const ProjectDashboardActionItemSchema = z.object({
   id: z.string().min(1).max(120),
-  kind: z.enum(['trigger_health', 'waiting_machine', 'approval']),
+  kind: z.enum(['trigger_health', 'waiting_machine', 'approval', 'stuck_ticket']),
   tone: z.enum(['stopped', 'attention']),
   title: z.string().trim().min(1).max(200),
   detail: z.string().trim().max(240).optional(),
+  /** Set on a `stuck_ticket`: why it is not moving, and since when. */
+  reason: TicketStallReasonSchema.optional(),
+  since: z.string().datetime().optional(),
   href: z.string().trim().min(1).max(240),
 }).strict()
 export type ProjectDashboardActionItem = z.infer<typeof ProjectDashboardActionItemSchema>
@@ -70,6 +77,30 @@ export const ProjectCorrectionActionBodySchema = z.object({
 }).strict()
 export type ProjectCorrectionActionBody = z.infer<typeof ProjectCorrectionActionBodySchema>
 
+/**
+ * The project interview this viewer can start or continue
+ * (docs/standards/project-kickoff.md): with which agent, in which of the
+ * project's rooms, and what has to happen first.
+ */
+export const ProjectKickoffSchema = z.object({
+  agentId: z.string().uuid(),
+  agentName: z.string().min(1),
+  channelId: z.string().uuid(),
+  /** The agent is not in the room yet, and this viewer may add it. */
+  needsBinding: z.boolean(),
+  /** The viewer is not in the room yet, so could not answer there. */
+  needsJoin: z.boolean(),
+  /** The conversation this viewer already started. */
+  started: z.object({ channelId: z.string().uuid(), threadId: z.string().uuid() }).strict().nullable(),
+}).strict()
+export type ProjectKickoff = z.infer<typeof ProjectKickoffSchema>
+
+/**
+ * The start of the send key the interview's opening message carries. Pressing
+ * the button twice is then one conversation, and the server can say it began.
+ */
+export const projectKickoffSendKey = (projectId: string): string => `project-kickoff:${projectId}:`
+
 export const ProjectQualityReadinessSchema = z.object({
   projectId: z.string().uuid(),
   isSoftwareProject: z.boolean(),
@@ -83,6 +114,7 @@ export const ProjectQualityReadinessSchema = z.object({
   engineeringPulse: z.array(ProjectDashboardPulseItemSchema).max(12).default([]),
   pressure: z.array(ProjectDashboardPressureItemSchema).max(12).default([]),
   regressedCorrections: z.array(ProjectDashboardCorrectionItemSchema).max(8).default([]),
+  kickoff: ProjectKickoffSchema.nullable().default(null),
 }).strict()
 export type ProjectQualityReadiness = z.infer<typeof ProjectQualityReadinessSchema>
 

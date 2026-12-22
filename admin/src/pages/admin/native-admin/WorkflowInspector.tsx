@@ -40,6 +40,7 @@ export function WorkflowInspector({ frame, state, node, step, samples, outputs }
   const field = (key: string, label: string, placeholder?: string, area = false, warning?: string) =>
     textField('config-' + key + '-' + (key === 'expression' ? insertions : node.sourceId), label,
       readString(config, key), next => patch({ [key]: next }), {
+        verbatim: node.type === 'transform' || node.type === 'tool',
         placeholder, kind: area ? 'area' : 'field', error: !readString(config, key) ? warning : undefined,
       })
   if (remove) return <AdminContent {...frame} items={[]} sheet={{
@@ -58,7 +59,7 @@ export function WorkflowInspector({ frame, state, node, step, samples, outputs }
     items.push(textField('json-' + node.id, t('advancedJson'), json, value => {
       setJson(value)
       state.handleSelectedNodeConfigChange(value)
-    }, { kind: 'area', limit: 100_000, error: state.selectedNodeConfigError ?? undefined }))
+    }, { kind: 'area', verbatim: true, limit: 100_000, error: state.selectedNodeConfigError ?? undefined }))
   } else {
     items.push(textField('name-' + node.sourceId, t('stepName'), node.label, state.handleSelectedNodeLabelChange))
     const options = state.selectedNodeSourceOptions.map(source => {

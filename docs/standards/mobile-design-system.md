@@ -181,6 +181,10 @@ Use the proposed `NessieWorkflowCanvas` for both read-only diagrams and editable
 The Lists gallery shows a diagram. The workflow example pairs the editor with a step list.
 Keep configuration, validation and save state in the host. Pass only display labels, stable IDs,
 positions and links. Provide a way to select steps and choose destinations without dragging.
+Both halves of a destination's input dot accept drops. Leave room for all initial output rows when
+placing a step. Expression, source and JSON editors use the standard fields with automatic
+capitalisation and spelling correction disabled. Set `verbatim` on the Admin field. In other hosts
+use SwiftUI's input modifiers, Compose `keyboardOptions` or React Native `autoCapitalize` and `autoCorrect`.
 
 ## What is not in it
 

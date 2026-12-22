@@ -1357,8 +1357,21 @@
         "title": "Guía de ingeniería (development.md)",
         "description": "Publica development.md en los Documentos del proyecto con repositorios, pruebas, compromisos y reglas de revisión.",
         "action": "Abrir documentos"
+      },
+      "project_brief": {
+        "title": "Entrevista del proyecto"
       }
     }
+  },
+  "kickoff": {
+    "title": "Planifica este proyecto",
+    "description": "{{agent}} te pregunta para quién es, qué plataformas necesita, cuánto tiene que crecer, qué idiomas habla y cuánto puede costar, unas pocas preguntas a la vez. Puedes saltarte cualquiera. Las respuestas se convierten en un resumen del proyecto, un registro de decisiones y, si quieres, una arquitectura en los Documentos de este proyecto.",
+    "startedDescription": "Has empezado una entrevista con {{agent}}. Vuelve a ella para responder el resto de preguntas.",
+    "start": "Acribíllame a preguntas",
+    "continue": "Continuar",
+    "failed": "No se pudo abrir la entrevista.",
+    "conversationTitle": "Entrevista del proyecto",
+    "message": "Acribíllame a preguntas sobre este proyecto. Hazme tus preguntas en tarjetas, unas pocas a la vez, y luego redacta las respuestas como documentos en este proyecto."
   },
   "operationalSignals": {
     "open": "Abrir",
@@ -1367,12 +1380,24 @@
       "kinds": {
         "trigger_health": "Automatización detenida o requiere reautorización",
         "waiting_machine": "Esperando un equipo sin conexión",
-        "approval": "Esperando tu aprobación"
+        "approval": "Esperando tu aprobación",
+        "stuck_ticket": "Sin avance"
+      },
+      "stalls": {
+        "waiting_person": "Esperando a que una persona responda",
+        "waiting_machine": "Esperando a un ordenador",
+        "blocked": "Esperando a otro ticket",
+        "merged": "Fusionado, pero sigue En curso",
+        "stopped": "El agente dejó de trabajar en él",
+        "not_started": "El agente aún no ha empezado",
+        "idle": "Nada lo está moviendo",
+        "quiet": "Sin actividad"
       },
       "actions": {
         "trigger_health": "Corregir",
         "waiting_machine": "Abrir",
-        "approval": "Revisar"
+        "approval": "Revisar",
+        "stuck_ticket": "Abrir"
       }
     },
     "pulse": {

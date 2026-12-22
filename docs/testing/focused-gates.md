@@ -1,8 +1,8 @@
 # Focused verification gates
 
-**Self-hosting.** Follow [the local installation](../self-hosting.md) on a fresh machine with dependency access. Check the owner setup link, web app and proxied readiness response. Run `pnpm --filter @nessie/web test:ui` for the pricing, licence and installation links.
+**Self-hosting.** Follow [the local installation](../self-hosting.md) on a fresh machine without GitHub credentials. Check the owner setup link, web app and proxied readiness response. Run `pnpm --filter @nessie/web test:ui` for the pricing, licence and installation links.
 
-**Native Admin.** Follow the [route inventory and focused checks](../plans/2026-12-21-native-admin.md#focused-checks) for shell admission, Android and iOS.
+**Native Admin.** Follow the [route inventory and focused checks](../done/2026-12-21-native-admin.md#focused-checks) for shell admission, Android and iOS.
 
 **Android phones and tablets.** Use the [Compose launch and route checks](android-compose-pages.md) for WebView deferral, scoped grants, Channels, Clients, Calendar, Mail and Dev.
 

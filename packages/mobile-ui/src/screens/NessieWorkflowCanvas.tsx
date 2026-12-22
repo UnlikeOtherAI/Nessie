@@ -5,7 +5,8 @@ import { NessieIcon, NessieText } from '../theme/primitives'
 import type { IconName } from '../theme/icons.generated'
 import { toneFill, toneSoft, useNessiePalette, type NessieTone } from '../theme/theme'
 import { radius, size, space } from '../theme/tokens.generated'
-import { fit, scaled, screen, world, defaultCamera, type WorkflowCamera, type WorkflowPoint } from './workflowViewport'
+import { acceptsDrop, contains, fit, scaled, screen, world, defaultCamera,
+  type WorkflowCamera, type WorkflowPoint } from './workflowViewport'
 
 export type NessieWorkflowNode = {
   id: string; title: string; position: WorkflowPoint; detail?: string; icon?: IconName; tone?: NessieTone
@@ -35,10 +36,6 @@ const anchor = (node: NessieWorkflowNode, port?: number) => ({
 const delta = (a: WorkflowPoint, b: WorkflowPoint) => ({ x: a.x - b.x, y: a.y - b.y })
 const mid = (a: WorkflowPoint, b: WorkflowPoint) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
 const distance = (a: WorkflowPoint, b: WorkflowPoint) => Math.hypot(a.x - b.x, a.y - b.y)
-const contains = (node: NessieWorkflowNode, point: WorkflowPoint) => {
-  const { x, y } = delta(point, node.position)
-  return x >= 0 && x <= width && y >= 0 && y <= bounds(node).height
-}
 
 function hitPort(nodes: readonly NessieWorkflowNode[], point: WorkflowPoint) {
   for (const node of nodes) {
@@ -164,7 +161,7 @@ export function NessieWorkflowCanvas({ nodes, links, labels, onSelect, onMove, o
     const start = point(event.nativeEvent)
     const position = world(camera, start)
     gesture.current = { start, camera, source: onConnect && !panOnly ? hitPort(front, position) : null,
-      node: front.find(node => contains(node, position)) }
+      node: front.find(node => contains(bounds(node), position)) }
   }
   const change = (event: GestureResponderEvent) => {
     const current = gesture.current
@@ -204,7 +201,9 @@ export function NessieWorkflowCanvas({ nodes, links, labels, onSelect, onMove, o
     const { source, node, dragged } = current
     if (current.pinch) onCenter?.(world(camera, center))
     else if (source) {
-      const target = front.find(step => step.input !== false && contains(step, world(camera, end)))
+      const drop = world(camera, end)
+      const target = front.find(step => step.input !== false
+        && acceptsDrop(bounds(step), anchor(step), drop, size.touchTarget))
       if (!dragged || target) onConnect?.(source.node.id, source.index, dragged ? target!.id : null)
     } else if (dragged) {
       if (moving) onMove?.(moving.id, moving.position)

@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// One block of an agent card, drawn from the closed block vocabulary
@@ -49,7 +50,7 @@ struct NativeCardBlockView: View {
     case "chips":
       VStack(alignment: .leading, spacing: 2) {
         if !label.isEmpty { Text(label).bold() }
-        Text(field["items"].items.map(\.text).joined(separator: " Â· "))
+        Text(field["items"].items.map(\.text).joined(separator: " · "))
       }
     case "details":
       DisclosureGroup(field["summary"].text) {
@@ -91,7 +92,7 @@ struct NativeCardBlockView: View {
         }
       }
       ForEach(Array(field["edges"].items.enumerated()), id: \.offset) { _, edge in
-        Text(edge["from"].text + " â†’ " + edge["to"].text).font(.caption)
+        Text(edge["from"].text + " → " + edge["to"].text).font(.caption)
       }
     }
   }
@@ -142,15 +143,16 @@ struct NativeCardBlockView: View {
         if !open {
           if selected { Label(option.label, systemImage: "checkmark.circle.fill") }
         } else {
-          Button {
+          // What choosing it means is part of the question, so it is read before the answer is given.
+          NessieChoiceRow(
+            option.label, detail: option["description"].text, kind: multiple ? .multiple : .single,
+            isSelected: selected
+          ) {
             let next = model.choose(field, option: value, form)
             form = next
             if !multiple { answerQuickly(next) }
-          } label: {
-            Label(option.label, systemImage: selected ? "checkmark.circle.fill" : "circle")
           }
           .disabled(disabled)
-          .accessibilityAddTraits(selected ? .isSelected : [])
         }
       }
       ownAnswer

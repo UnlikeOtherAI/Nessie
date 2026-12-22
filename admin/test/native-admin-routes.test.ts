@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { NATIVE_ADMIN_PAGES, NATIVE_FINANCE_SECTIONS, isComposePage, nativeAdminPage } from '@nessie/screen-bar'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
-import { isAndroidNativePage, isNativeAdminRoute, isNativeFinanceRoute, type NativeShellInfo } from '../src/lib/native-shell'
+import { isAndroidNativePage, isNativeAdminRoute, isNativeFinanceRoute, nativeStackForm,
+  type NativeShellInfo } from '../src/lib/native-shell'
+import { nativeStackScopeOf } from '../src/navigation/native-stack'
 import { instructionsOpened } from '../src/components/features/agent-store/review/review-instructions'
 import { programAccess } from '../src/pages/admin/native-admin/program-access'
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
@@ -92,6 +94,11 @@ test('Admin is native only on matching installed shells and the declared team ro
         assert.ok(canPresentNativeChatLocation(pathname, { pathname, search, hash: '' }, 'PUSH', null, shell))
       }
     }
+    const wide = { ...ios, formFactor: 'large-phone-landscape', nativeClients: ['inbox'], nativeStack: undefined }
+    assert.equal(nativeStackForm(wide, nativeStackScopeOf('/admin')), 'phone')
+    assert.equal(nativeStackForm(wide, 'clients'), 'phone-split')
+    assert.equal(isNativeAdminRoute('/admin/agents', { ...wide, nativeClients: [] }), false)
+    assert.equal(isNativeAdminRoute('/admin/agents', { ...wide, chatPreview: undefined }), false)
     for (const [id, pattern] of Object.entries(NATIVE_ADMIN_PAGES)) {
       const idValue = '10101010-1111-4000-8000-010101010101'
       const path = pattern.replace(':key', 'paper-team').replace(':memberId', 'proof-reader')
@@ -99,7 +106,8 @@ test('Admin is native only on matching installed shells and the declared team ro
       assert.equal(matchSurface(path)?.surface.root, '/admin')
       assert.equal(nativeAdminPage(path), id)
       assert.ok(isComposePage(path))
-      for (const shell of [ios, { ...ios, formFactor: 'ipad' }, android, { ...android, formFactor: 'tablet' }]) {
+      assert.equal(nativeStackScopeOf(path), 'admin', path)
+      for (const shell of [ios, { ...ios, formFactor: 'ipad' }, wide, android, { ...android, formFactor: 'tablet' }]) {
         assert.ok(isNativeAdminRoute(path, shell))
         assert.equal(isAndroidNativePage(path, shell), shell.platform === 'android')
         const location = { pathname: path, search: '', hash: '' }

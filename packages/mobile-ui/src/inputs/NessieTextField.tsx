@@ -133,7 +133,7 @@ export function NessieTextField(
 }
 
 /** Several lines of text that grow with what is written, between a least and a most number of lines. */
-export function NessieTextArea(props: {
+export function NessieTextArea(props: Pick<TextInputProps, 'autoCapitalize' | 'autoCorrect'> & {
   placeholder: string
   value: string
   onChangeText: (value: string) => void
@@ -150,6 +150,8 @@ export function NessieTextArea(props: {
     <View style={[fieldChrome(palette, { focused, hasError, disabled: props.disabled }), { alignItems: 'flex-start' }]}>
       <TextInput
         multiline
+        autoCapitalize={props.autoCapitalize}
+        autoCorrect={props.autoCorrect}
         value={props.value}
         onChangeText={props.onChangeText}
         placeholder={props.placeholder}

@@ -70,8 +70,8 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_list', category: 'projects', label: 'List Tickets', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'List tickets in one project.', safe: true,
-    description: 'List tickets in one project: this channel’s project when projectId is omitted.',
-    parameters: { type: 'object', properties: { projectId: PROJECT_ID, status: { type: 'string', description: 'Optional ticket status.' }, present: PRESENT }, required: [] },
+    description: 'List tickets in one project: this channel’s project when projectId is omitted. needsAttention true returns only the tickets In progress that are not moving, longest standing first, each with the reason Nessie recorded: a person has to answer, a ticket it depends on is not finished, its pull request merged, its agent stopped or never started, nothing is running or planned, or nothing happened for days. The reason is a fact about the records, not a verdict: read the ticket and its comments, then decide whether it is really stuck and do what resolves it, or tell the person what only they can do.',
+    parameters: { type: 'object', properties: { projectId: PROJECT_ID, status: { type: 'string', description: 'Optional ticket status.' }, needsAttention: { type: 'boolean', description: 'Only tickets In progress that are not moving, with why. Use it to check on work under way.' }, present: PRESENT }, required: [] },
   },
   {
     id: 'ticket_search', category: 'projects', label: 'Search Tickets', personalAssistantOnly: true, projectDelegatedOnly: true,

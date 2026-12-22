@@ -35,6 +35,7 @@ import { truncate } from './tool-output.js'
 import { emailReplyKnowledgePageAllowed, emailReplyKnowledgeSpaceAllowed, emailReplyKnowledgeVersionAllowed } from './knowledge-email-reply-scope.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
 import { knowledgePageCaption, renderPageTree } from './knowledge-page-outline.js'
+import { listKnowledgeSpaces } from './knowledge-space-catalogue.js'
 import { announcePageRead } from './collaboration-presence.js'
 import {
   NO_FOLDERS_ON_THIS_CHANNEL,
@@ -48,7 +49,6 @@ export { resolveKnowledgeAccessViewers, type KnowledgeAccessViewers } from './kn
 
 const MAX_KB_SEARCH_LIMIT = 8
 const DEFAULT_KB_SEARCH_LIMIT = 5
-const MAX_LIST_SPACES = 50
 
 export const resolveKnowledgeDisclosureViewer = async (
   context: BuiltinToolRuntimeContext,
@@ -415,44 +415,7 @@ export const runKbListTool = async (
       reviewedInstructionAgentIds)
   }
 
-  if (!input.spaceId) {
-    // Unlike the human UI, an agent has no separate My Docs pin. Its catalogue
-    // must therefore include every space the effective principal can read,
-    // including their own personal space.
-    const scope = context.runContext?.emailTriggerReply?.scope
-    if (scope && !scope.projectId) {
-      return { inputSummary: 'spaces', outputPreview: 'No additional project documents were reviewed.', toolName: 'kb_list' }
-    }
-    // A website visitor's wake lists its channel's folders, and only the ones it may read.
-    const fence = websiteChatAnswerSpaceIds(context)
-    const candidates = fence
-      ? (await Promise.all(fence.map((id) => provider.getSpace(organizationId, id))))
-        .filter((space): space is KnowledgeSpaceRecord => space !== null && canReadSpace(space, viewer))
-      : (await provider.listSpaces({
-        includePersonal: !scope,
-        ...(scope ? { projectId: scope.projectId, excludeAgentOwned: true } : {}),
-        limit: MAX_LIST_SPACES,
-        organizationId,
-        viewer,
-      })).data
-    const spaces = candidates.filter(space => emailReplyKnowledgeSpaceAllowed(context, space))
-    if (spaces.length === 0) {
-      return {
-        inputSummary: 'spaces',
-        outputPreview: 'No knowledge-base spaces are accessible to you.',
-        toolName: 'kb_list',
-      }
-    }
-    // A catalogue says only which spaces the agent can reach; it does not put
-    // their contents in context. Recording it can add a personal user scope
-    // and withhold an ordinary shared-channel reply, so catalogue listing never
-    // contributes provenance. The task-scoped page-list path remains recorded.
-    const lines = spaces.map(
-      (space, index) => `${index + 1}. ${formatNessieResourceLink({ kind: 'space', id: space.id, name: space.name })} `
-        + `(spaceId=${space.id}, visibility=${space.visibility})`,
-    )
-    return { inputSummary: 'spaces', outputPreview: lines.join('\n'), toolName: 'kb_list' }
-  }
+  if (!input.spaceId) return listKnowledgeSpaces(context, viewer)
 
   const spaceId = input.spaceId
   const space = await provider.getSpace(organizationId, spaceId)

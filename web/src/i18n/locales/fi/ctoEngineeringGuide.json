@@ -9,7 +9,7 @@
   "where": {
     "title": "Mistä kukin osa löytyy",
     "items": [
-      "<strong>Agentti → Taidot</strong>: ota 13 sisäänrakennettua kehitystaitoa käyttöön tai poista ne käytöstä mille tahansa agentille.",
+      "<strong>Agentti → Taidot</strong>: ota 14 sisäänrakennettua kehitystaitoa käyttöön tai poista ne käytöstä mille tahansa agentille.",
       "<strong>Dokumentit</strong> ja <strong>Projekti → Dokumentit</strong>: julkaise koko tiimin ja projektikohtaiset <code>development.md</code>-kehityskirjat.",
       "<strong>Dev → Malliasetukset</strong>: valitse tiimillesi oletusmallit ja vaikeustasot koodaukseen ja katselmuksiin.",
       "<strong>Projekti → Yleiskatsaus</strong>: seuraa toimiasi vaativia asioita, aktiivista koodaustyötä, asiakas- ja kaatumispainetta, agenttien toistuvia virheitä sekä puuttuvia seurantatyökaluja.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Valitse agentillesi kehitystaidot",
     "text": [
-      "Nessie sisältää 13 sisäänrakennettua kehitystaitoa. Avaa agentti, siirry kohtaan <strong>Taidot</strong> ja valitse, miten kukin taito ladataan: <strong>Saatavilla</strong> (agentti lataa sen aina kun tehtävä vaatii sitä), <strong>Aina</strong> (ladataan jokaisella ajolla) tai <strong>Poissuljettu</strong> (pois päältä).",
+      "Nessie sisältää 14 sisäänrakennettua kehitystaitoa. Avaa agentti, siirry kohtaan <strong>Taidot</strong> ja valitse, miten kukin taito ladataan: <strong>Saatavilla</strong> (agentti lataa sen aina kun tehtävä vaatii sitä), <strong>Aina</strong> (ladataan jokaisella ajolla) tai <strong>Poissuljettu</strong> (pois päältä).",
       "Omistetulle CTO- tai pääkehitysagentille voit asettaa taidot <strong>Koodikatselmus</strong> (<code>code-review</code>) ja <strong>Kehitysretro</strong> (<code>retro</code>) tilaan <strong>Aina</strong>, jos haluat niiden olevan oletuksena aktiivisia, ja pitää muut tilassa <strong>Saatavilla</strong>, jotta keskustelut pysyvät selkeinä."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO-perehdytys</strong><br/><code>cto-onboarding</code>", "Käyttöönotto", "Tutkivan projektin arkistot, taulut ja dokumentit, kysyvän vain puuttuvat kysymykset ja laativan tai päivittävän tiimin ja projektin <code>development.md</code>-käsikirjat."],
+      ["<strong>Haasta minut</strong><br/><code>grill-me</code>", "Suunnittelu", "Haastattelee sinua koko uudesta projektista kysymyskorteilla ja kirjoittaa sen jälkeen projektin yhteenvedon, päätöslokin ja arkkitehtuurin sen Dokumentteihin."],
       ["<strong>Haasta dokumenttien kanssa</strong><br/><code>grill-with-docs</code>", "Suunnittelu", "Haastattelevan sinua perusteellisesti suunnittelun epäselvyyksien ratkaisemiseksi ennen koodausta olemassa oleviin dokumentteihin ja koodikantaan tukeutuen."],
       ["<strong>Määrittelyksi</strong><br/><code>to-spec</code>", "Suunnittelu", "Muuttavan yhtenäisen keskustelun tiiviiksi, testattavaksi tuotemäärittelyksi selkeine rajoineen ja esimerkkeineen."],
       ["<strong>Tiketeiksi</strong><br/><code>to-tickets</code>", "Suunnittelu", "Pilkkovan hyväksytyn määrittelyn pieniksi, erikseen varmennettaviksi pystysuuntaisiksi tiketeiksi projektitaululle."],
@@ -114,7 +115,7 @@
       "Ohjelmistoprojektit näyttävät rauhallisen, kohinattoman tilannekuvan suoraan kohdassa <strong>Projekti → Yleiskatsaus</strong>. Kun kaikki on vihreää, mikään ylimääräinen ei täytä näyttöä. Kortit ilmestyvät vain, kun jokin vaatii huomiotasi tai päätöksesi:"
     ],
     "items": [
-      "<strong>Vaatii toimiasi</strong>: keskeytetyt tai rikkinäiset automaatiot, offline-konetta odottavat tiketit sekä hyväksyntääsi odottavat pyynnöt.",
+      "<strong>Vaatii toimiasi</strong>: keskeytetyt tai rikkinäiset automaatiot, offline-konetta odottavat tiketit, pysähtyneet tiketit ja hyväksyntääsi odottavat pyynnöt.",
       "<strong>Reaaliaikainen kehityspulssi</strong>: aktiiviset koodausistunnot ja niissä käytettävä malli, katselmusta odottavat tiketit ja epäonnistuneet live-tarkistukset.",
       "<strong>Asiakas- ja tuotantopaine</strong>: avoimet Sentry-kaatumistiketit ja Clientsista linkitetyt asiakkaiden ilmoittamat ongelmat.",
       "<strong>Agentin toistuvat virheet</strong>: taantuneet kehityssäännöt, joissa on yhden napsautuksen toiminnot <strong>Merkitse pidetyksi</strong> ja <strong>Poista käytöstä</strong> suoraan kortissa.",

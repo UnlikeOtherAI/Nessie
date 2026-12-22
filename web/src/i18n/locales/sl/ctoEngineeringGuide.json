@@ -9,7 +9,7 @@
   "where": {
     "title": "Kje se nahaja posamezen del",
     "items": [
-      "<strong>Agent → Veščine</strong>: vklopite ali izklopite 13 vgrajenih razvojnih veščin za katerega koli agenta.",
+      "<strong>Agent → Veščine</strong>: vklopite ali izklopite 14 vgrajenih razvojnih veščin za katerega koli agenta.",
       "<strong>Dokumenti</strong> in <strong>Projekt → Dokumenti</strong>: objavite ekipne in projektne priročnike <code>development.md</code>.",
       "<strong>Razvoj → Nastavitve modelov</strong>: izberite privzete modele za kodiranje in preglede ter ravni truda za svojo ekipo.",
       "<strong>Projekt → Pregled</strong>: spremljajte, kaj zahteva vaše ukrepanje, aktivno razvojno delo, pritisk strank in sesutij, ponavljajoče se napake agentov ter manjkajoča orodja za sledljivost.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Izberite razvojne veščine za svojega agenta",
     "text": [
-      "Nessie vključuje 13 vgrajenih razvojnih veščin. Odprite agenta, pojdite na <strong>Veščine</strong> in izberite, kako se posamezna veščina naloži: <strong>Na voljo</strong> (agent jo naloži, ko jo naloga zahteva), <strong>Vedno</strong> (naložena pri vsakem zagonu) ali <strong>Izključeno</strong> (izklopljena).",
+      "Nessie vključuje 14 vgrajenih razvojnih veščin. Odprite agenta, pojdite na <strong>Veščine</strong> in izberite, kako se posamezna veščina naloži: <strong>Na voljo</strong> (agent jo naloži, ko jo naloga zahteva), <strong>Vedno</strong> (naložena pri vsakem zagonu) ali <strong>Izključeno</strong> (izklopljena).",
       "Za namenskega CTO ali vodilnega razvojnega agenta nastavite <strong>Pregled kode</strong> (<code>code-review</code>) in <strong>Razvojna retrospektiva</strong> (<code>retro</code>) na <strong>Vedno</strong>, če želite, da sta privzeto aktivni, preostale pa pustite na <strong>Na voljo</strong>, da pogovori ostanejo osredotočeni."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "Nastavitev",
         "Razišče repozitorije, table in dokumente projekta, zastavi le manjkajoča vprašanja ter pripravi ali posodobi ekipni in projektni priročnik <code>development.md</code>."
+      ],
+      [
+        "<strong>Izprašajte me</strong><br/><code>grill-me</code>",
+        "Načrtovanje",
+        "Vas izprašuje o čisto novem projektu prek kartic z vprašanji, nato pa v njegovih dokumentih zapiše opis projekta, dnevnik odločitev in arhitekturo."
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -166,7 +171,7 @@
       "Programski projekti na strani <strong>Projekt → Pregled</strong> prikazujejo miren pregled delovanja brez šuma. Ko je vse zeleno, zaslona ne obremenjuje nič odvečnega. Kartice se pojavijo le, ko nekaj potrebuje vašo pozornost ali odločitev:"
     ],
     "items": [
-      "<strong>Zahteva vaše ukrepanje</strong>: zaustavljene ali pokvarjene avtomatizacije, naloge, ki čakajo na računalnik brez povezave, in čakajoče odobritve.",
+      "<strong>Zahteva vaše ukrepanje</strong>: ustavljene ali pokvarjene avtomatizacije, naloge, ki čakajo na nepovezan računalnik, naloge, ki so se nehale premikati, in čakajoča odobritve, ki čakajo na vašo potrditev.",
       "<strong>Utrip razvoja v živo</strong>: aktivne seje kodiranja z uporabljenim modelom, naloge v čakanju na pregled in neuspešna preverjanja v živo.",
       "<strong>Pritisk strank in produkcije</strong>: odprte naloge sesutij iz Sentry in težave, ki so jih prijavile stranke in so povezane iz Clients.",
       "<strong>Ponavljajoče se napake agentov</strong>: pravila, ki so se ponovila, z dejanji <strong>Označi kot upoštevano</strong> in <strong>Upokoji</strong> z enim klikom neposredno na kartici.",

@@ -133,8 +133,6 @@ const recordFailedAttempt = async (
         runId: context.run.id,
       })
       await recordTicketWorkRunSpend(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
-      // A failed run still leaves the ticket assigned: check it again within the hour.
-      await armTicketWorkCheckBack(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
     } catch (ledgerError) {
       captureWorkerFault(ledgerError, 'usage_ledger', 'failed_run_spend_write_failed')
       console.error(
@@ -144,6 +142,8 @@ const recordFailedAttempt = async (
       )
     }
   }
+  // A failed run still leaves the ticket assigned, also one that never reached the model: check it within the hour.
+  await armTicketWorkCheckBack(deps.prisma, { actorContext: payload.actorContext, runId: context.run.id })
   // A supervised member's run that failed: what it judged still counts, and a
   // run that judged nothing is a failed check for the next run to catch up.
   if (context.supervision) {

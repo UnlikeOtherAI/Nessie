@@ -33,10 +33,45 @@
       "El projecte nou té un tauler, <strong>Tauler principal</strong>, amb les columnes Per fer, En curs, Revisió i Fet, i els tipus de tiquet Error, Funcionalitat i Èpica. Canvia el nom de qualsevol d'ells o modifica'ls; consulta <boards>Taulers i tiquets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planifica un projecte nou amb Pregunta’m",
+    "text": [
+      "Un projecte es construeix millor quan algú fa primer les preguntes difícils. El teu agent CTO, o un altre agent que gestioni projectes, pot entrevistar-te i escriure les respostes com a documents."
+    ],
+    "steps": [
+      "Obre el projecte nou. <strong>Visió general</strong> mostra la targeta <strong>Planifica aquest projecte</strong>.",
+      "Tria <strong>Pregunta’m</strong>. S’obre una conversa al canal del projecte, i l’agent et pregunta fins on vols arribar: producte i arquitectura, o només producte.",
+      "Respon les targetes. Cada targeta té unes quantes preguntes, amb respostes suggerides i el que significaria cadascuna. Escull-ne una, escriu la teva o digues que encara no ho saps.",
+      "Llegeix els documents que escriu l’agent als <strong>Documents</strong> del projecte: <code>project-brief.md</code>, <code>decisions.md</code> i, si heu parlat de l’arquitectura, <code>architecture.md</code>. Són esborranys fins que una persona els publiqui."
+    ],
+    "after": [
+      "L’agent primer llegeix el que el projecte ja té i no ho torna a preguntar. Les preguntes poden tractar per a qui és el projecte (només per a tu, per a la teva empresa o per a altres empreses), les plataformes (web, aplicacions natives, Flutter o React Native), quanta gent l’usarà, els idiomes, les dades i la privacitat, l’inici de sessió, els diners i les dates.",
+      "La targeta desapareix quan el projecte té un resum. <strong>No cal</strong> la treu per a tothom, i la pots tornar a activar a <strong>Configuració</strong> → <strong>General</strong>. També pots demanar-ho a l’agent en qualsevol moment, en un dels canals públics del projecte: «Pregunta’m a fons sobre aquest projecte.»",
+      "La targeta només es mostra quan un agent que gestiona projectes pot treballar en un dels canals públics del projecte. Un projecte de més de 30 dies que ja té tiquets no la mostra."
+    ]
+  },
   "overview": {
     "title": "La visió general",
     "text": [
       "<strong>Visió general</strong> és la pàgina principal del projecte. Les seves fitxes obren <strong>Taulers</strong>, <strong>Documents</strong>, <strong>Quadres de comandament</strong>, <strong>Canals</strong>, <strong>Persones</strong> i <strong>Configuració</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tiquets que han deixat d’avançar",
+    "text": [
+      "Nessie revisa cada tiquet En curs. Els que no avancen apareixen a <strong>Visió general</strong>, sota <strong>Necessita la teva acció</strong>, amb el motiu i el temps que fa que estan així:"
+    ],
+    "items": [
+      "<strong>Espera que una persona respongui</strong>: un agent ha fet una pregunta o necessita una aprovació.",
+      "<strong>Espera un altre tiquet</strong>: depèn d’un tiquet que encara no està acabat.",
+      "<strong>Fusionat, però encara En curs</strong>: el codi està fusionat, però el tiquet no s’ha tancat.",
+      "<strong>L’agent encara no ha començat</strong> o <strong>L’agent ha deixat de treballar-hi</strong>: el tiquet és d’un agent, però no hi ha cap feina en marxa.",
+      "<strong>Ningú no el fa avançar</strong>: un agent treballa en el tiquet, però durant almenys una hora no ha passat res i no hi ha res previst.",
+      "<strong>Sense activitat</strong>: ningú no ha tocat el tiquet durant tres dies."
+    ],
+    "after": [
+      "Quan el tiquet propi d’un agent es queda parat, Nessie desperta aquest agent perquè el miri. Després l’agent continua, pregunta a algú o diu quan el tornarà a mirar.",
+      "Quan parles amb un agent que gestiona el projecte en els seus canals, t’explica quants tiquets s’han aturat. Demana-li «Quins tiquets estan encallats?» i els llegirà i resoldrà els que pugui."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "El diàleg Crea un projecte amb un camp Nom, una opció de Visibilitat configurada a Pública i un botó Crea el projecte.",
       "caption": "Crear un projecte."
+    },
+    "kickoff": {
+      "alt": "La Visió general d’un projecte nou amb la targeta Planifica aquest projecte i els botons Pregunta’m i No cal",
+      "caption": "Un projecte nou ofereix l’entrevista a la seva Visió general."
     },
     "people": {
       "alt": "La configuració de Persones del projecte: tres membres amb les seves adreces de correu i un botó per eliminar, i a sota Afegeix a aquest projecte amb un botó Afegeix.",

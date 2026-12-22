@@ -33,10 +33,45 @@
       "Det nye projekt har én tavle, <strong>Hovedtavlen</strong>, med kolonnerne At gøre, I gang, Review og Færdig og tickettyperne Bug, Feature og Epic. Omdøb eller ændr en af dem; se <boards>Tavler og tickets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planlæg et nyt projekt med Spørg mig løs",
+    "text": [
+      "Et projekt er nemmere at bygge, når nogen stiller de svære spørgsmål først. Din CTO-agent, eller en anden agent der kører projekter, kan interviewe dig og skrive svarene op som dokumenter."
+    ],
+    "steps": [
+      "Åbn det nye projekt. <strong>Oversigten</strong> viser kortet <strong>Planlæg dette projekt</strong>.",
+      "Vælg <strong>Spørg mig løs</strong>. En samtale åbner i projektets kanal, og agenten spørger, hvor langt du vil gå: produkt og arkitektur, eller kun produkt.",
+      "Besvar kortene. Hvert kort har nogle få spørgsmål med foreslåede svar og en forklaring på, hvad hvert svar ville betyde. Vælg et, skriv dit eget, eller sig, at du ikke ved det endnu.",
+      "Læs dokumenterne, agenten skriver i projektets <strong>Docs</strong>: <code>project-brief.md</code>, <code>decisions.md</code> og, hvis I talte om arkitekturen, <code>architecture.md</code>. De er udkast, indtil en person udgiver dem."
+    ],
+    "after": [
+      "Agenten læser først det, projektet allerede har, og spørger ikke om det igen. Spørgsmålene kan dække, hvem projektet er til for (kun dig, din virksomhed eller andre virksomheder), platformene (web, native apps, Flutter eller React Native), hvor mange der skal bruge det, sprog, data og privatliv, login, penge og datoer.",
+      "Kortet forsvinder, når projektet har et oplæg. <strong>Ikke nødvendigt</strong> fjerner det for alle, og du kan hente det tilbage under <strong>Indstillinger</strong> → <strong>Generelt</strong>. Du kan også bede agenten om det når som helst i en af projektets kanaler: “Spørg mig løs om dette projekt.”",
+      "Kortet vises kun, når en agent der kører projekter, kan arbejde i en af projektets offentlige kanaler. Et projekt, der er ældre end 30 dage og allerede har tickets, viser det ikke."
+    ]
+  },
   "overview": {
     "title": "Oversigten",
     "text": [
       "<strong>Oversigt</strong> er projektets forside. Dets fliser åbner <strong>Tavler</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanaler</strong>, <strong>Personer</strong> og <strong>Indstillinger</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tickets, der holdt op med at bevæge sig",
+    "text": [
+      "Nessie tjekker hvert ticket I gang. De, der ikke bevæger sig, vises på <strong>Oversigten</strong> under <strong>Kræver din handling</strong>, med årsagen og hvor længe det har stået:"
+    ],
+    "items": [
+      "<strong>Venter på, at en person svarer</strong>: en agent har stillet et spørgsmål eller har brug for en godkendelse.",
+      "<strong>Venter på et andet ticket</strong>: et ticket, den afhænger af, er ikke færdigt.",
+      "<strong>Merget, men stadig I gang</strong>: koden er merget, men ticketet blev ikke lukket.",
+      "<strong>Agenten er ikke startet</strong> eller <strong>Agenten er holdt op med at arbejde på det</strong>: ticketet hører til en agent, men der kører intet arbejde.",
+      "<strong>Ingen arbejder på det</strong>: en agent arbejder på ticketet, men der er ikke sket noget i mindst en time, og intet er planlagt.",
+      "<strong>Ingen aktivitet</strong>: ingen har rørt ticketet i tre dage."
+    ],
+    "after": [
+      "Når en agents eget ticket bliver stille, vækker Nessie den agent for at kigge på det. Agenten fortsætter så, spørger nogen, eller siger, hvornår den kigger igen.",
+      "En agent, der kører projektet, får at vide, hvor mange tickets der er gået i stå, når du taler med den i projektets kanaler. Spørg den: “Hvilke tickets er gået i stå?”, så læser den dem og løser det, den kan."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dialogen Opret et projekt med et felt til Navn, et valg for Synlighed sat til Offentlig og en knap Opret projekt.",
       "caption": "Oprettelse af et projekt."
+    },
+    "kickoff": {
+      "alt": "Oversigten for et nyt projekt med kortet Planlæg dette projekt og knapperne Spørg mig løs og Ikke nødvendigt",
+      "caption": "Et nyt projekt tilbyder interviewet på sin Oversigt."
     },
     "people": {
       "alt": "Projektets indstillinger for Personer: tre medlemmer med deres e-mailadresser og en fjern-knap, og nedenfor dem Tilføj til dette projekt med en knap Tilføj.",

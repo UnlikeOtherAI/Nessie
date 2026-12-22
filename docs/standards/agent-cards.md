@@ -71,6 +71,15 @@ afterwards. Spec:
   press, typed reply, expiry sweep, run-cancel — is that same claim, so two
   presses, a press racing a typed reply, or a press racing the sweep have
   exactly one winner.
+- **A card is read as the model meant it, or refused with the place.**
+  `readCardPostInput` (`packages/schemas/src/agent-card-post-input.ts`) reads a
+  card, or a list inside it, that arrives as its JSON text. Anything else that
+  does not fit is refused with its path and reason
+  (`card.blocks.0.options.1.description: String must contain at most 200
+  character(s)`), never a bare "Invalid input", which left an agent repeating the
+  same card. The refusal is a `ToolArgumentsError`, so it never counts toward
+  switching `card_post` off for the run. The newsletter tool reads its blocks
+  through the same `forgiving-arguments.ts`.
 - **A page of web results is deliberately not one of these.** The search card
   (`present: true` on `web_search`) is presentational: nothing is pressed,
   nothing resolves, and every viewer sees the same thing, so it rides in the

@@ -400,6 +400,14 @@ inside the agent's documents (now Documents, opened from the page's Advanced tab
 Back left the agent instead of unwinding the open document. Wider layouts keep
 the page's own Back button beside the title.
 
+The installed Admin presenter keeps in-page actions for Back to space and Back to Advanced.
+Android asks the shared resolver to handle system Back while the page is still visible.
+UIKit reports a completed pop after removing the controller. For that event the Admin
+bridge calls `performRouteBack` so the visible parent receives its commands again.
+While Android waits for the first native Admin frame, the shell holds the detail placeholder
+outside the web viewport. This keeps a deep link from loading its parent pages underneath it.
+If the handoff fails, the watchdog restores the web stack with its parents.
+
 **Editor-owned conversations use `WorkspaceDrawer`.** The first adopter is
 `/projects/:projectId/dashboards/:dashboardId/designer`, reached from the
 dashboard header or **Ask the designer** in the project's Dashboards tab.

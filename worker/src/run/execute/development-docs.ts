@@ -14,6 +14,7 @@ export const DEVELOPMENT_DOCS_HEADER =
 
 export const ENGINEERING_SKILL_SLUGS = new Set([
   'cto-onboarding',
+  'grill-me',
   'grill-with-docs',
   'to-spec',
   'to-tickets',

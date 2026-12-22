@@ -4,6 +4,29 @@ The Admin menu at `/admin` uses the shared native menu column. On wider layouts 
 The route inventory below follows the web router, including the older personal addresses. The Clients entries
 in the Admin menu keep their existing native Clients routes. Check those entries from Admin as well.
 
+## Verification on 22 December 2026
+
+The packaged Admin checks exercised 34 journeys on each of five simulated shells. Android phone and
+tablet, iPhone, iPad and unfolded iPhone landscape each received all 89 Admin presentations. The tests
+check the signed-in controller and the data sent to the app. Finance uses a separate native presenter.
+
+On the installed Android emulator and iPhone simulator, a local sample team covered the following flows.
+
+* Open Admin, filter Agents, browse and edit documents, go back and use the list again. Retry an export
+  after a failed download, save it through the system picker and check the ZIP contents.
+* Choose an invalid workflow and retry with a valid file. Move and connect steps, type `input.palette`,
+  reopen the saved draft and remove and restore the connection. Retry a failed theme preview with the
+  same archive, check both logos and cancel.
+* Enter Finance from Admin. Verify that no bank settings load until all four statements are accepted.
+  Switch from Banks to Categories and tags and check the requests received by the fixture.
+
+On an iPhone Duo simulator with the shell from `ca07741805` and Admin from `fe9f64f97e`, Step settings
+kept its validation message and then the typed expression across rotation. Folding the phone preserved
+the editor. Back returned to Workflows. Back from an agent's documents returned to a usable Agents list.
+
+The checks used test data. They do not establish production provider consent, live payments, delivery
+of verification codes or behaviour on physical devices. The action checklist below is for repeat testing.
+
 ## Delivery and verification
 
 * **Native** means SwiftUI and Compose presenters are wired. It does not certify device parity.
@@ -99,7 +122,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Automations keeps trigger filters, batch jobs, workflow templates, installations, failed runs and step controls in the selected team. JSON imports use a document picker and the web parser. The designer opens a shared native canvas and step sheets. Sequential workflows use the web draft, validation, version-conflict and test-run handling. Version 2 uses the service capability, published revisions, grants, binding, execution and approval commands, ticket plans and work-unit dependencies.
 
-* Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The installed Finance screens own all nine sections of `/admin/finance`, including invoice appearance. Test entry from Admin on a build that advertises Finance independently.
+* Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The installed Finance screens own all nine sections of `/admin/finance`, including invoice appearance. [Test entry from Admin](../testing/finance-native.md) on a build that advertises Finance independently.
 
 * New agent shares its conversation, editable draft, capability choices, tool grants and creation
   action with the web app. If the conversation fails to open, retry uses the saved agent ID.
@@ -247,23 +270,48 @@ checks. Verify the signed-in app on each platform for navigation, entitlements, 
 
 With the locked dependencies and Admin dependencies built, run `node admin/e2e/native-admin/run.mjs`.
 It starts the existing Vite harness and exercises the production router with simulated iOS and Android shells
-on phone and tablet. For the packaged harness, build the Admin bundle with `NESSIE_API_PUBLIC_URL` set to
+on phone and tablet, including an unfolded iPhone in landscape. On that device, turn the
+phone while editing a step. Check that the draft remains open at full width, then use Back
+to return to the workflow. For the packaged harness, build the Admin bundle with `NESSIE_API_PUBLIC_URL` set to
 the fixture's direct API origin and use `NAV_E2E_ADMIN_MODE=preview`. The Computers pairing UI requires a
 public origin even when the browser's requests stay on the same host. The suite checks dismissal, stale actions, permissions, list filters, health and tool feedback.
 It opens a generated ZIP and compares its bytes with the fixture document. This cannot verify an OS file picker.
+The full run checks each layout against the native Admin registry. A destination counts after the shell
+receives a session view or a screen with content beyond a loading indicator. A missing presentation fails
+the run even when the URL changed. Pass a flow name such as `checkWorkflows` to repeat one check.
 
 For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tablet fixture server.
 It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
 the archive and check that it contains `First proof.md`. Cancelling the sheet should keep the agent.
 
+Change the agent's short description, then open Advanced → Documents → First proof. Check version history.
+Edit a line of Markdown and close the sheet after autosave. Confirm the new line in the reader.
+Use Back to space and Back to Advanced to move within the agent. Open the document again and use system
+Back. Android should return to the space, then Advanced, then Agents. On iOS a completed system pop
+returns to Agents. Verify the new description and switch between Mine and Shared on the returned list.
+
 To open the same fixture on Automations → Workflows, also set `ADMIN_NATIVE_TAB=workflows`. Put two JSON
 files in the device's Files app. Import `{}` first and check that the picker reports the missing name.
 Then choose the following file and import again. It should open a draft with one step. Return to the list
-and check that there is one copy. Restarting the fixture server clears these in-memory drafts.
+and check that there is one copy. Move the step in the designer, wait for the draft to save, then reopen
+it to check the position. The fixture honours the designer's version check. The browser test also
+simulates another editor saving first and verifies that loading their copy preserves it.
+Restarting the fixture server clears these in-memory drafts.
 
 ```json
 {"name":"Review artwork","graph":{"steps":[{"id":"review","type":"agent","title":"Check the colours"}]}}
 ```
+
+Add Transform. Type `input.palette` with the system keyboard and connect the first step to Transform.
+Drop on the outside half of the input dot. Wait for the draft to save and reopen the designer.
+Check the link, the positions and the exact case of the expression. Also test the destination picker
+by removing the connection and tapping the first step's output.
+
+To exercise the theme picker, start the same server with `ADMIN_NATIVE_TAB=appearance`. Copy
+`docs/examples/themes/skoda-dark.zip` into Files or Downloads. In Colours choose Upload Custom Theme,
+select the ZIP and wait for the simulated failure. Choose the same ZIP again. Check that the name and both
+logos appear, Upload becomes available and no theme is applied until you press it. Only the fixture archive
+can pass this preview. Restart the server to reset the first failed preview before testing another device.
 
 During an import the picker locks, but it must still accept the result for its active attempt. Test cancellation,
 a mismatched attempt, a delayed receipt after leaving the page, an unreadable file, retry and a successful import.

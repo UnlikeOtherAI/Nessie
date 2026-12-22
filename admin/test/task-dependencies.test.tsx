@@ -110,9 +110,7 @@ const mount = async (canEdit: boolean, api: Partial<ApiClient>) => {
         <I18nextProvider i18n={i18n}>
           <MemoryRouter initialEntries={[`/projects/${PROJECT}/board?task=${TASK}`]}>
             <TaskDependenciesSection
-              boardId={null}
-              canEdit={canEdit}
-              task={{ id: TASK, projectId: PROJECT } as never}
+              boardId={null} canEdit={canEdit} task={{ id: TASK, projectId: PROJECT } as never}
             />
           </MemoryRouter>
         </I18nextProvider>
