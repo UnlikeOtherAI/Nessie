@@ -13,9 +13,13 @@ export function adminFinance(identity) {
     if (pathname === '/api/v1/finance/terms/status') {
       return result({ accepted: stats.accepted, currentVersion: version, termsContentSha256: contentSha256,
         acceptedVersion: stats.accepted ? version : null,
+        acceptedAt: stats.accepted ? '2026-12-22T00:00:00Z' : null,
+        acceptanceId: stats.accepted ? '88a2674a-ff05-459d-a845-b8a11ef757fb' : null,
+        acceptanceDigestSha256: stats.accepted ? 'b'.repeat(64) : null,
         document: { version, language: searchParams.get('locale'), contentSha256, effectiveDate: '2026-12-22',
           topSummary: 'Test terms for the local Finance demo.',
-          clauses: [{ id: 'sample', heading: 'Sample team', body: 'This demo uses fictional accounts.' }] } })
+          clauses: [{ id: 'sample', jurisdiction: 'general', heading: 'Sample team',
+            body: 'This demo uses fictional accounts.' }] } })
     }
     if (pathname === '/api/v1/finance/terms/accept') {
       const input = request().postDataJSON()
