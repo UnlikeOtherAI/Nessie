@@ -70,7 +70,16 @@ export const exerciseRichOutbox = async ({
     const image = page.getByTestId('outbox-email').getByRole('img', { name: 'Fotka pivovaru', exact: true })
     assert.equal(await image.evaluate((node) => node.complete && node.naturalWidth > 0), true)
   })
-  await page.goto(`${ADMIN_URL}/comms/outbox/${item.id}`, { waitUntil: 'domcontentloaded' })
+  const [seen] = await Promise.all([
+    page.waitForResponse(response => response.request().method() === 'POST'
+      && new URL(response.url()).pathname === `/api/v1/comms/outbox/items/${item.id}/seen`),
+    page.goto(`${ADMIN_URL}/comms/outbox/${item.id}`, { waitUntil: 'domcontentloaded' }),
+  ])
+  assert.equal(seen.status(), 200, 'opening the email must save the seen mark')
+  const receipt = await prisma.outboxItemSeen.findUniqueOrThrow({
+    where: { itemId_userId: { itemId: item.id, userId } },
+  })
+  assert.equal(receipt.seenContentVersion, item.contentVersion)
   await page.getByTestId('markdown-document-card').filter({ hasText: 'Tasting guide' })
     .getByText('When you send this, anyone with the link can open it.').waitFor()
   await showsPicture()

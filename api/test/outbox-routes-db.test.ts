@@ -81,8 +81,8 @@ const world = async (t: test.TestContext) => {
       now: new Date(), organizationId: seed.organizationId, request: { title: 'Pubs within ten miles' },
       requestedByUserId: seed.manager.id, runId: null, teamId: seed.teamA, threadId }))
   const get = (url: string) => app.inject({ method: 'GET', url })
-  const send = (method: 'PATCH' | 'POST', url: string, payload: object) => app.inject({ method, url,
-    headers: { origin: ORIGIN }, payload })
+  const send = (method: 'PATCH' | 'POST', url: string, payload?: object, origin = ORIGIN) =>
+    app.inject({ method, url, headers: { origin }, ...(payload === undefined ? {} : { payload }) })
   const item = async (id: string): Promise<OutboxItem> =>
     OutboxItemSchema.parse((await get(`${ROOT}/items/${id}`)).json().data)
   return { agent, deps, as: (userId: string) => { current = actorFor(seed.organizationId, userId) }, get, item, prepare,
@@ -274,6 +274,36 @@ databaseTest('history pages share the parent read boundary and resolve authors w
   w.as(w.seed.outsider.id)
   assert.equal((await w.get(versions)).statusCode, 404)
   assert.equal((await w.get(versions + '/2')).statusCode, 404)
+})
+
+databaseTest('opening successive drafts accepts empty seen requests only from a permitted origin', async (t) => {
+  const w = await world(t)
+  const { created } = await w.prepare(['first@example.test', 'next@example.test'])
+  const first = `${ROOT}/items/${created[0]!.id}`
+  assert.equal((await w.send('POST', first + '/seen', {}, 'https://unrelated.example')).statusCode, 403)
+  assert.equal((await w.send('POST', first + '/seen', [])).statusCode, 400)
+  assert.equal((await w.send('PATCH', first, {})).statusCode, 400)
+  assert.equal((await w.send('POST', first + '/send', {})).statusCode, 400)
+  assert.equal((await w.send('POST', first + '/schedule', {})).statusCode, 400)
+  assert.equal((await w.item(created[0]!.id)).seen, false)
+
+  for (const { id } of created) {
+    const before = await w.item(id)
+    assert.equal(before.seen, false)
+    const path = `${ROOT}/items/${id}/seen`
+    // macOS and Windows webviews, then the JSON and bodyless forms from an allowed HTTPS origin.
+    for (const [origin, payload] of [
+      ['tauri://localhost', {}], ['http://tauri.localhost', {}], [ORIGIN, {}], [ORIGIN, undefined],
+    ] as const) {
+      const response = await w.send('POST', path, payload, origin)
+      assert.equal(response.statusCode, 200, response.body)
+      assert.deepEqual(response.json().data, { id, seen: true, contentVersion: before.contentVersion })
+    }
+    assert.deepEqual(await w.item(id), { ...before, seen: true })
+  }
+  const list = OutboxItemListSchema.parse((await w.get(`${ROOT}/items?view=to_review`)).json().data)
+  assert.equal(list.items.length, 2)
+  assert.ok(list.items.every(item => item.seen))
 })
 
 databaseTest('marking an Outbox item seen is per-user and resets on a newer agent revision', async (t) => {
