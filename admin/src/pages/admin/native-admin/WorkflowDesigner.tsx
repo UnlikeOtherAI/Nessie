@@ -10,14 +10,14 @@ import { useWorkflowGraphIo } from '../../workflow-designer/useWorkflowGraphIO'
 import { useWorkflowDesignerState } from '../../workflow-designer/useWorkflowDesignerState'
 import { useWorkflowTestRun } from '../../../components/features/workflow-designer/useWorkflowTestRun'
 import { classifierOutcomeLabel, readClassifierKind } from '../../../lib/workflow-designer/classifier'
-import { CANVAS_NODE_WIDTH, CANVAS_NODE_GAP_X, CANVAS_NODE_HANDLE_Y } from '../../../lib/workflow-designer/constants'
+import { CANVAS_NODE_WIDTH, CANVAS_NODE_GAP_X } from '../../../lib/workflow-designer/constants'
 import { getNodeOutputAnchor, isInvalidWorkflowConnection } from '../../../lib/workflow-designer/geometry'
 import type { WorkflowCanvasNode } from '../../../lib/workflow-designer/types'
 import type { AdminPublisher, AdminItem, AdminSheet } from '../../../lib/native-admin-presentation'
 import { AdminContent, useAdminList } from './AdminContent'
 import { useAccountSection } from './AccountSection'
 import { textField } from './AdminFields'
-import { workflowCanvas } from './WorkflowCanvas'
+import { workflowCanvas, workflowInsertionPoint } from './WorkflowCanvas'
 import WorkflowV2 from './WorkflowV2'
 import { WorkflowInspector } from './WorkflowInspector'
 
@@ -49,8 +49,7 @@ function Sequential({ publish, onCreated }: AdminPublisher & { onCreated: (id: s
   const nextInsertOffsetRef = useRef(0)
   const center = useRef({ x: 0, y: 0 })
   const state = useWorkflowDesignerState({ nextInsertOffsetRef, returnTo: location.pathname + location.search,
-    getInsertionPoint: offset => ({ x: Math.round(center.current.x - CANVAS_NODE_WIDTH / 2 + offset),
-      y: Math.round(center.current.y - CANVAS_NODE_HANDLE_Y + offset) }) })
+    getInsertionPoint: (_, nodes) => workflowInsertionPoint(center.current, nodes) })
   const graph = useWorkflowGraphIo({ ...state, templateId: location.pathname.split('/')[5],
     onCreated, nextInsertOffsetRef,
     isDraggingNode: false })
@@ -77,7 +76,8 @@ function Sequential({ publish, onCreated }: AdminPublisher & { onCreated: (id: s
   const describe = (node: WorkflowCanvasNode) => {
     const source = state.sourceLabels.get(node.id)
     const step = test.stepRunsByNodeId.get(node.id)
-    return [source && source !== node.label ? source : t(node.type), step && t('stepStatus.' + step.status)]
+    const type = source && source !== node.label ? source : t(node.type)
+    return [type !== node.label && type, step && t('stepStatus.' + step.status)]
       .filter(Boolean).join(' · ')
   }
   items.push(textField('name-' + graph.reload, t('workflowName'), state.workflowName, state.setWorkflowName),
@@ -149,8 +149,9 @@ function Sequential({ publish, onCreated }: AdminPublisher & { onCreated: (id: s
           show(undefined)
           if (!after) { state.addNodeFromItem(entry); return }
           const anchor = getNodeOutputAnchor(after, port)
+          const preferred = { x: anchor.x + CANVAS_NODE_GAP_X + CANVAS_NODE_WIDTH / 2, y: anchor.y }
           state.addNodeFromItem(entry, { afterNodeId: after.id, afterPort: port,
-            x: anchor.x + CANVAS_NODE_GAP_X, y: anchor.y - CANVAS_NODE_HANDLE_Y })
+            ...workflowInsertionPoint(preferred, nodes) })
         },
       })
       const create = group.createItem

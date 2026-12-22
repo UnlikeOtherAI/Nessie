@@ -3,9 +3,27 @@ import test from 'node:test'
 import { nativeAdminPage } from '@nessie/screen-bar'
 import { nativePresentationLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { readAdminFile } from '../src/pages/admin/native-admin/AdminFile'
+import { workflowInsertionPoint } from '../src/pages/admin/native-admin/WorkflowCanvas'
+import { CANVAS_NODE_HEIGHT, CANVAS_NODE_WIDTH } from '../src/lib/workflow-designer/constants'
+import { getNodeHeight } from '../src/lib/workflow-designer/geometry'
 import { AdminPresentation } from '../src/lib/native-admin-presentation'
 import { policyKeys } from '../src/facades/policy/keys'
 import { inferenceModelKeys } from '../src/facades/inference-models/keys'
+
+test('adding steps leaves existing cards and their classifier outlets visible', () => {
+  const center = { x: -80, y: 15 }
+  const point = workflowInsertionPoint(center, [])
+  const step = { ...point, id: 'a', label: 'Check', sourceId: 'check', config: {}, type: 'tool' as const }
+  const next = workflowInsertionPoint(center, [step])
+  assert.ok(next.y >= step.y + CANVAS_NODE_HEIGHT)
+  const third = workflowInsertionPoint(center, [{ ...step, ...next }, step])
+  assert.ok(third.y + CANVAS_NODE_HEIGHT <= step.y)
+  assert.deepEqual(workflowInsertionPoint(center, [{ ...step, x: step.x + CANVAS_NODE_WIDTH }]), point)
+  const branch = { ...step, type: 'classifier' as const }
+  const bottom = branch.y + getNodeHeight(branch)
+  const below = workflowInsertionPoint({ ...center, y: bottom }, [branch])
+  assert.ok(below.y >= bottom)
+})
 
 test('policy tabs and operator plan tabs have separate native addresses', () => {
   for (const query of ['', '?tab=audio', '?tab=models']) assert.equal(nativeAdminPage('/admin/models' + query), 'models')

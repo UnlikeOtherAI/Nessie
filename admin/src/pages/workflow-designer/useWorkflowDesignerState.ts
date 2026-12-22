@@ -40,7 +40,7 @@ export type StepPlacement = { afterNodeId?: string; afterPort?: string; x: numbe
 
 type UseWorkflowDesignerStateInput = {
   /** Where the next step lands — the middle of the view, stepped by `offset`. */
-  getInsertionPoint: (offset: number) => CanvasPoint
+  getInsertionPoint: (offset: number, nodes: readonly WorkflowCanvasNode[]) => CanvasPoint
   returnTo: string
   nextInsertOffsetRef: MutableRefObject<number>
 }
@@ -323,7 +323,7 @@ export const useWorkflowDesignerState = ({
       nextInsertOffsetRef.current =
         (nextInsertOffsetRef.current + CANVAS_NODE_INSERT_OFFSET) %
         (CANVAS_NODE_INSERT_OFFSET * CANVAS_NODE_INSERT_STEPS)
-      position = getInsertionPoint(offset)
+      position = getInsertionPoint(offset, nodes)
     }
     const nodeId = crypto.randomUUID()
 

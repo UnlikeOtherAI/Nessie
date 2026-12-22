@@ -1,10 +1,33 @@
 import { listWorkflowClassifierOutcomes } from '@nessie/schemas'
 import type { TFunction } from 'i18next'
 import { classifierOutcomeLabel, readClassifierKind } from '../../../lib/workflow-designer/classifier'
+import { CANVAS_NODE_GAP_Y, CANVAS_NODE_HEIGHT, CANVAS_NODE_WIDTH } from '../../../lib/workflow-designer/constants'
+import { getNodeHeight } from '../../../lib/workflow-designer/geometry'
 import type { WorkflowCanvasNode, WorkflowConnection } from '../../../lib/workflow-designer/types'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
 
 type Point = { x: number; y: number }
+
+/** Start in the visible column. Leave room for the existing cards, including classifier outcomes. */
+export function workflowInsertionPoint(center: Point, nodes: readonly WorkflowCanvasNode[]): Point {
+  const x = Math.round(center.x - CANVAS_NODE_WIDTH / 2)
+  const start = Math.round(center.y - CANVAS_NODE_HEIGHT / 2)
+  const column = nodes.filter(node => Math.abs(node.x - x) < CANVAS_NODE_WIDTH)
+    .sort((a, b) => a.y - b.y)
+  let below = start
+  let above = start
+  for (const node of column) {
+    const bottom = node.y + getNodeHeight(node)
+    if (below < bottom && below + CANVAS_NODE_HEIGHT > node.y) below = bottom + CANVAS_NODE_GAP_Y
+  }
+  for (const node of column.reverse()) {
+    if (above < node.y + getNodeHeight(node) && above + CANVAS_NODE_HEIGHT > node.y) {
+      above = node.y - CANVAS_NODE_HEIGHT - CANVAS_NODE_GAP_Y
+    }
+  }
+  return { x, y: below - start <= start - above ? below : above }
+}
+
 type Options = {
   t: TFunction<'workflows'>
   nodes: readonly WorkflowCanvasNode[]

@@ -5,11 +5,10 @@ import type { AdminItem, AdminSheet } from '../../../lib/native-admin-presentati
 import { useWorkflowDiagram } from '../../workflow-designer/WorkflowDiagramEditor'
 import { classifierOutcomeLabel, readClassifierKind } from '../../../lib/workflow-designer/classifier'
 import { nodeKinds } from '../../../lib/workflow-designer/graph-v2'
-import { CANVAS_NODE_HEIGHT, CANVAS_NODE_WIDTH } from '../../../lib/workflow-designer/constants'
 import { useAccountSection, type AccountFrame } from './AccountSection'
 import { AdminContent } from './AdminContent'
 import { pick, textField } from './AdminFields'
-import { workflowCanvas } from './WorkflowCanvas'
+import { workflowCanvas, workflowInsertionPoint } from './WorkflowCanvas'
 import { WorkflowV2Inspector } from './WorkflowV2Inspector'
 import type { WorkflowEditor } from './WorkflowV2'
 
@@ -65,7 +64,7 @@ export function WorkflowDiagram({ editor, frame, tail }: {
   const [adding, setAdding] = useState(false)
   const [required, requireState] = useState<typeof states[number]>('completed')
   const center = useRef({ x: 0, y: 0 })
-  const point = () => ({ x: center.current.x - CANVAS_NODE_WIDTH / 2, y: center.current.y - CANVAS_NODE_HEIGHT / 2 })
+  const point = () => workflowInsertionPoint(center.current, nodes)
   const close = () => { select(null); setAdding(false); setLink(''); setOrigin(undefined); requireState('completed') }
   const monitors = new Set(graph.monitors.map(entry => entry.id))
   const connections = [...diagram.connections, ...graph.loops.map(loop => ({
