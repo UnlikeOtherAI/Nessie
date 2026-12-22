@@ -228,17 +228,22 @@ fun NessieTextArea(
 @Composable
 fun NessieInlineField(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = NessieSize.controlRegular)
-                .padding(horizontal = NessieSpace.s16),
-            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
-        ) {
-            NessieText(label, Modifier.padding(vertical = NessieSpace.s12), color = NessieColorRole.InkMuted, maxLines = 1)
-            Box(Modifier.weight(1f).padding(vertical = NessieSpace.s12)) { content() }
-        }
+        InlineLine(label, content)
         NessieDivider(inset = NessieSpace.s16)
+    }
+}
+
+@Composable
+private fun InlineLine(label: String, content: @Composable () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = NessieSize.controlRegular)
+            .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s12),
+        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+    ) {
+        NessieText(label, color = NessieColorRole.InkMuted, maxLines = 1)
+        Box(Modifier.weight(1f)) { content() }
     }
 }
 
@@ -257,7 +262,8 @@ fun NessieInlineField(
     onFocusChange: (Boolean) -> Unit = {},
 ) {
     val palette = LocalNessiePalette.current
-    NessieInlineField(label, modifier) {
+    Column(modifier.fillMaxWidth()) {
+        // The label and the space around the words are part of the field, so a tap anywhere starts it.
         BasicTextField(
             value = value,
             onValueChange = { text -> onValueChange(text.replace(lineBreaks, " ")) },
@@ -269,7 +275,8 @@ fun NessieInlineField(
             textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
             keyboardOptions = keyboardOptions.copy(imeAction = ImeAction.Next),
             cursorBrush = SolidColor(palette.link),
-        )
+        ) { words -> InlineLine(label, words) }
+        NessieDivider(inset = NessieSpace.s16)
     }
 }
 

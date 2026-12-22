@@ -157,6 +157,7 @@ public struct NessieTextArea: View {
 /// value, over a rule. It has no box and runs to the edges of the page.
 public struct NessieInlineField<Content: View>: View {
   @FocusState private var focused: Bool
+  @State private var wantsEnd = false
   private let label: String
   private let text: Binding<String>?
   private let onFocusChange: (Bool) -> Void
@@ -186,8 +187,10 @@ public struct NessieInlineField<Content: View>: View {
 
   public var body: some View {
     VStack(spacing: NessieSpace.s0) {
-      HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s8) {
+      // An empty text field has no baseline to stand on.
+      HStack(alignment: text == nil ? .firstTextBaseline : .top, spacing: NessieSpace.s8) {
         Text(label).nessieText(.body, .inkMuted).lineLimit(1).accessibilityHidden(text != nil)
+          .allowsHitTesting(false)
         if let text {
           TextField("", text: line(text), axis: .vertical)
             .focused($focused)
@@ -199,11 +202,20 @@ public struct NessieInlineField<Content: View>: View {
       }
       .padding(.vertical, NessieSpace.s12)
       .frame(maxWidth: .infinity, minHeight: NessieSize.controlRegular, alignment: .leading)
-      .contentShape(Rectangle())
-      .onTapGesture { focused = text != nil }
+      // Behind the text, which places the caret itself where it is tapped.
+      .background {
+        if text != nil {
+          Color.clear.contentShape(Rectangle()).onTapGesture { (wantsEnd, focused) = (!focused, true) }
+        }
+      }
       NessieDivider()
     }
     .padding(.horizontal, NessieSpace.s16)
+    .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidBeginEditingNotification)) { note in
+      guard wantsEnd, let view = note.object as? UITextView else { return }
+      wantsEnd = false
+      view.selectedRange = NSRange(location: view.textStorage.length, length: 0)
+    }
     .onChange(of: focused) { _, isFocused in onFocusChange(isFocused) }
   }
 }

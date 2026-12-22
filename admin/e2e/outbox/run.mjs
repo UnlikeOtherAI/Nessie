@@ -121,7 +121,7 @@ try {
     await tab.locator('main').getByText('The Crown & Anchor').waitFor({ state: 'detached' })
     await see(tab, 'The George')
     await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
-    await see(tab, 'Nothing to review yet')
+    await see(tab, 'Nothing has been sent from the Outbox yet.')
     const outcome = tab.getByRole('combobox', { name: 'Email outcome' })
     await outcome.selectOption('bounced')
     await see(tab, 'The Bell')

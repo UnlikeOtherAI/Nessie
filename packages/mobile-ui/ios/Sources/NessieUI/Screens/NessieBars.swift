@@ -129,7 +129,8 @@ private struct NessieTopBarModifier: ViewModifier {
         ToolbarItem(placement: .topBarLeading) { leadingButton.nessieScope(.bar) }.nessiePlainBarItem()
         ToolbarItemGroup(placement: .topBarTrailing) {
           ForEach(actions.prefix(2)) { NessieBarButton(item: $0).nessieScope(.bar) }
-          if !overflow.isEmpty { NessieMoreButton(sections: overflow).nessieScope(.bar) }
+          // The menu's own icons take the tint, and the bar has none of the screen's.
+          if !overflow.isEmpty { NessieMoreButton(sections: overflow).nessieScope(.bar).tint(palette.ink) }
           if let primary { NessieBarButton(item: primary).nessieScope(.bar) }
         }
         .nessiePlainBarItem()

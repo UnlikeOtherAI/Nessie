@@ -192,8 +192,8 @@ export function NessieInlineField(
   const palette = useNessiePalette()
   return (
     <View style={{ paddingHorizontal: space.s16 }}>
-      <View style={{ minHeight: size.controlRegular, flexDirection: 'row', gap: space.s8, paddingVertical: space.s12 }}>
-        <NessieText color="inkMuted" numberOfLines={1}>
+      <View style={{ minHeight: size.controlRegular, flexDirection: 'row', gap: space.s8 }}>
+        <NessieText color="inkMuted" numberOfLines={1} style={{ paddingVertical: space.s12 }}>
           {props.label}
         </NessieText>
         {'value' in props ? (
@@ -214,10 +214,11 @@ export function NessieInlineField(
             accessibilityLabel={props.label}
             onFocus={() => props.onFocusChange?.(true)}
             onBlur={() => props.onFocusChange?.(false)}
-            style={[typeScale.body, { flex: 1, padding: 0, color: palette.ink }]}
+            // The space above and below the words is the field's own, so a tap there starts it too.
+            style={[typeScale.body, { flex: 1, padding: 0, paddingVertical: space.s12, color: palette.ink }]}
           />
         ) : (
-          <View style={{ flex: 1 }}>{props.children}</View>
+          <View style={{ flex: 1, paddingVertical: space.s12 }}>{props.children}</View>
         )}
       </View>
       <NessieDivider />

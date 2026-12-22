@@ -10,8 +10,8 @@ import works.nessie.ui.*
 
 /** What the reader opens over the message, one at a time. */
 internal enum class OutboxPanel(val title: String) {
-    Schedule("b.actions.schedule"),
-    SendBack("b.actions.sendBack"),
+    Schedule("b.schedule.confirm"),
+    SendBack("b.sendBack.submit"),
     History("b.history.title"),
     Reasons("b.brief.title"),
     Signature("s.library.myChoice"),

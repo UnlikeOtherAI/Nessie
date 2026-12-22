@@ -953,7 +953,8 @@ const Shell = (): React.JSX.Element => {
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen || display.androidKeyboardOpen ? 0 : Platform.OS === 'android'
           ? androidComposeClearance(display.insets.bottom, sideTabs || barHidden)
-          : barHidden ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header, nativeMoreOpen || teamPicker.open,
+          : barHidden ? 0 : getIphoneTabBarHostHeight(display.insets.bottom),
+        theme, stack, header, nativeMoreOpen || teamPicker.open,
       )}
       renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}

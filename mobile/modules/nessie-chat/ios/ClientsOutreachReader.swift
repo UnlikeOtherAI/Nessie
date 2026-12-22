@@ -108,14 +108,21 @@ struct ReachReader: View {
         NessieRichTextBar(editor, labels: .reach, attachments: attachments.menu)
       }
     }
+    .overlay(alignment: .topTrailing) { senderChoice }
     .nessieTopBar(title, overflow: overflow, primary: primary)
     .nessieSheet(panel.title, isPresented: $showsPanel, confirm: panelAction) { panelContent }
-    .nessieActions(
-      reachText("b.notice.chooseSender", ["from": item["from"].text]), isPresented: $choosesSender,
-      items: senders.map { row in
-        NessieMenuItem(id: row.id, row["address"].text) { edit.draft["senderEndpointId"] = .string(row.id) }
-      }, cancelTitle: reachText("r.actions.cancel"))
     .nessieAppearance(palette)
+  }
+
+  /// Stands right under Send, which it answers.
+  private var senderChoice: some View {
+    Color.clear
+      .frame(width: NessieSize.controlRegular, height: NessieSize.borderWidth)
+      .nessieActions(
+        reachText("b.notice.chooseSender", ["from": item["from"].text]), isPresented: $choosesSender,
+        items: senders.map { row in
+          NessieMenuItem(id: row.id, row["address"].text) { edit.draft["senderEndpointId"] = .string(row.id) }
+        }, cancelTitle: reachText("r.actions.cancel"))
   }
 
   private var notices: some View {

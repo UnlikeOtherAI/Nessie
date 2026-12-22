@@ -7,8 +7,8 @@ enum ReachReaderPanel {
 
   var title: String {
     switch self {
-    case .schedule: reachText("b.actions.schedule")
-    case .sendBack: reachText("b.actions.sendBack")
+    case .schedule: reachText("b.schedule.confirm")
+    case .sendBack: reachText("b.sendBack.submit")
     case .history: reachText("b.history.title")
     case .reasons: reachText("b.brief.title")
     case .signature: reachText("s.library.myChoice")
