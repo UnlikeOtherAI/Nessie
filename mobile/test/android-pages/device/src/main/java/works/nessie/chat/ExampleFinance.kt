@@ -10,6 +10,7 @@ internal class ExampleFinance(private val team: String, private val organization
     private val cash = ExampleCash()
     private val connections = ExampleConnections()
     private val compliance = ExampleCompliance(identifier)
+    private val businesses = ExampleBusinesses(identifier)
     private val drafts by lazy { ExampleDrafts(team, organization) }
     private val payables = ExamplePayables()
     private val ledger = ExampleLedger()
@@ -47,6 +48,7 @@ internal class ExampleFinance(private val team: String, private val organization
             return drafts.answer(path, body)
         if (path.startsWith("$FINANCE_API/compliance/") || path.startsWith("$FINANCE_API/registers/") ||
             path.endsWith("/obligations/seed")) return compliance.answer(path, body, data)
+        if (path == "$FINANCE_API/entities" || path.startsWith("$FINANCE_API/entities/")) return businesses.answer(path, body, data)
         if (path.startsWith("$FINANCE_API/native/")) return drafts.commercial.answer(path, body, data)
         if (path.startsWith("$FINANCE_API/general-ledger")) return ledger.answer(path, body, data)
         when (path.substringBefore('?').removePrefix("$FINANCE_API/")) {
@@ -57,14 +59,6 @@ internal class ExampleFinance(private val team: String, private val organization
                     .put("clauses", JSONArray().put(JSONObject().put("id", "one").put("heading", "One").put("body", "Sample")))
                 data.put("accepted", true).put("acceptedVersion", "1").put("currentVersion", "1")
                     .put("termsContentSha256", digest).put("document", document)
-            }
-            "entities" -> {
-                fun entity(id: String, name: String, slug: String) = JSONObject(data.toString())
-                    .put("id", id).put("name", name).put("slug", slug).put("countryCode", "GB")
-                    .put("currency", "GBP").put("archivedAt", JSONObject.NULL)
-                val rows = JSONArray().put(entity(identifier, "Maple Studio", "maple"))
-                    .put(entity("33aeee0b-08e2-4058-b2e4-80f402f5ab7d", "Cedar Studio", "cedar"))
-                data.put("entities", rows).put("defaultEntityId", identifier)
             }
             "cash/operations/capability" -> data.put("available", true)
             "cash/operations/de4f0882-19c1-4738-b67b-85f41d8df721" -> {

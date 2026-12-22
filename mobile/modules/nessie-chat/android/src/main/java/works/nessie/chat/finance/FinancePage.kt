@@ -79,6 +79,7 @@ private fun AdmittedFinancePage(session: PageSession) {
             session.uri.pathSegments.getOrNull(2) in setOf("invoices", "credits") -> FinanceDocuments(session, admitted.sessionId)
             session.uri.pathSegments.getOrNull(2) == "settlements" -> FinanceSettlements(session, admitted.sessionId)
             session.uri.path == "/finance/live/compliance" -> FinanceCompliance(session)
+            session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "entities" -> FinanceBusinesses(session)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)

@@ -101,6 +101,7 @@ private struct FinanceAdmission: View {
           case .documents: FinanceDocuments(session: session)
           case .settlements: FinanceSettlements(session: session)
           case .compliance: FinanceCompliance(session: session)
+          case .businesses: FinanceBusinesses(session: session)
           case .cashLookup: CashLookup(session: session)
           case .cashEdit: CashEditor(session: session)
           case .cash: FinanceCashList(session: session)

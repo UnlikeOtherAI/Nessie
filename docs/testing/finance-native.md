@@ -94,6 +94,17 @@ capture real pay, email codes or tax data in a screenshot.
   Change dates and check the old sequence and account are cleared. Verify
   missing books, mismatched team responses and empty accounts separately.
 
+## Business settings
+
+- Open `/businesses` or Manage entities from Finance. Check all active
+  businesses and the default badge. Open invoice settings and the
+  compliance calendar from a non-default business and check its ID.
+- Add a business. Switch country between GB and CZ. Check the currency
+  follows the country until edited. Enter a VAT number and check the
+  registered switch. Check a blank name, invalid currency and duplicate
+  name keep the form available. Check selecting a new default, then
+  archive only a disposable sample and verify it leaves the list.
+
 ## Compliance and registers
 
 - Open `/compliance` on the Android probe. With all businesses visible,

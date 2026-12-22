@@ -184,6 +184,12 @@ test('compliance checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/compliance?year=2026'), null)
 })
 
+test('businesses checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/admin/finance?section=entities'), 'businesses')
+  assert.equal(nativeFinanceSection('/admin/finance?section=entities&entityId=maple'), 'businesses')
+  assert.equal(nativeFinanceSection('/admin/finance?section=entities&add=1'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],
