@@ -18,7 +18,8 @@ import {
  */
 export const OutboxQueue = ({
   busyId, counts, criteria, exitingIds, firstTime, items, loading = false, nextPage, now,
-  onListRetry, onQuickSend, onQuickSkip, onSelectView, resize, selectedId, truncated = false,
+  onClearLifecycle, onClearRequest, onClearUnsent, onListRetry, onQuickSend, onQuickSkip, onSelectView,
+  requestTitle, resize, selectedId, stageLabel, truncated = false,
 }: {
   busyId?: string | undefined
   counts?: OutboxViewCounts | undefined
@@ -30,17 +31,23 @@ export const OutboxQueue = ({
   loading?: boolean
   nextPage?: { busy: boolean; open: () => void } | undefined
   now: number
+  onClearLifecycle?: (() => void) | undefined
+  onClearRequest?: (() => void) | undefined
+  onClearUnsent?: (() => void) | undefined
   onListRetry?: (() => void) | undefined
   onQuickSend?: ((item: OutboxItem) => void) | undefined
   onQuickSkip?: ((item: OutboxItem) => void) | undefined
   onSelectView: (view: OutboxView | null) => void
+  requestTitle?: string | undefined
   resize?: ColumnEdgeResize
   selectedId?: string
+  stageLabel?: string | undefined
   truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
   const navigate = useOpenRoute()
   const rows = outboxItemsIn(items, criteria)
+  const hasScopeChip = Boolean(criteria.request || criteria.unsent || criteria.lifecycle)
   return (
     <aside
       className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${
@@ -48,6 +55,55 @@ export const OutboxQueue = ({
       style={resize ? { width: resize.width } : undefined}
     >
       <OutboxCategoryBar counts={counts} criteria={criteria} onSelectView={onSelectView} />
+      {hasScopeChip ? (
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-[color:var(--sep)] px-3 py-1.5 text-xs text-[color:var(--tx2)]">
+          {criteria.unsent ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--bg2)] px-2.5 py-0.5 font-medium text-[color:var(--tx)]">
+              <span>{t('sales.unsent')}</span>
+              {onClearUnsent ? (
+                <button
+                  aria-label={t('filters.clear')}
+                  className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+                  onClick={onClearUnsent}
+                  type="button"
+                >
+                  ×
+                </button>
+              ) : null}
+            </span>
+          ) : null}
+          {criteria.lifecycle ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-[color:var(--bg2)] px-2.5 py-0.5 font-medium text-[color:var(--tx)]">
+              <span>{stageLabel ?? criteria.lifecycle}</span>
+              {onClearLifecycle ? (
+                <button
+                  aria-label={t('filters.clear')}
+                  className="text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+                  onClick={onClearLifecycle}
+                  type="button"
+                >
+                  ×
+                </button>
+              ) : null}
+            </span>
+          ) : null}
+          {criteria.request ? (
+            <span className="inline-flex min-w-0 max-w-full items-center gap-1 rounded-full bg-[color:var(--bg2)] px-2.5 py-0.5 font-medium text-[color:var(--tx)]">
+              <span className="truncate">{t('queue.requestChip', { request: requestTitle ?? t('menu.requests') })}</span>
+              {onClearRequest ? (
+                <button
+                  aria-label={t('filters.clear')}
+                  className="shrink-0 text-[color:var(--tx3)] hover:text-[color:var(--tx)]"
+                  onClick={onClearRequest}
+                  type="button"
+                >
+                  ×
+                </button>
+              ) : null}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         {onListRetry && <p role="alert" className="m-3 text-sm">{t('queue.unavailable')}{' '}
           <button type="button" className="text-[color:var(--lnk)] underline" onClick={onListRetry}>{t('history.retry')}</button>
@@ -56,7 +112,7 @@ export const OutboxQueue = ({
           <EmptyState className="m-3">{t('tracking.noMatches')}</EmptyState>
         ) : criteria.mine && rows.length === 0 ? (
           <EmptyState className="m-3">{t('empty.mine')}</EmptyState>
-        ) : firstTime && criteria.view === 'to_review' && rows.length === 0 ? (
+        ) : firstTime && rows.length === 0 ? (
           <EmptyState className="m-3" title={t('empty.firstTitle')}>{t('empty.firstBody')}</EmptyState>
         ) : rows.length === 0 ? (
           <EmptyState className="m-3">{criteria.lifecycle ? <>

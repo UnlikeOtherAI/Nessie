@@ -67,8 +67,8 @@ export const OutboxFiltersDialog = ({
         <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-medium text-[color:var(--tx)]">{comms('views.mine')}</span>
           <Switch
-            aria-label={comms('views.mine')}
             checked={Boolean(criteria.mine)}
+            label={comms('views.mine')}
             onChange={onToggleMine}
           />
         </div>
@@ -76,6 +76,7 @@ export const OutboxFiltersDialog = ({
         {requests.length > 0 || criteria.request ? (
           <FormField label={t('menu.requests')}>
             <select
+              aria-label={t('menu.requests')}
               className="admin-input w-full"
               onChange={(event) => onChangeRequest(event.target.value || undefined)}
               value={criteria.request ?? ''}
@@ -91,6 +92,7 @@ export const OutboxFiltersDialog = ({
         {criteria.view === 'sent' && !criteria.allStatuses ? (
           <FormField label={t('tracking.outcome')}>
             <select
+              aria-label={t('tracking.outcome')}
               className="admin-input w-full"
               onChange={(event) => {
                 const outcome = OutboxDeliveryFilterSchema.safeParse(event.target.value)

@@ -643,6 +643,11 @@
   align-items: stretch;
 }
 
+.outbox-row-actions[data-revealed='false'] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .outbox-row-action {
   display: inline-flex;
   width: 72px;
@@ -680,9 +685,12 @@
   touch-action: pan-y;
 }
 
-.outbox-row-surface:hover,
+.outbox-row-surface:hover {
+  background: color-mix(in srgb, var(--tx) 5%, var(--panel));
+}
+
 .outbox-row-surface[aria-current='page'] {
-  background: var(--overlay);
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
 }
 
 .outbox-row-surface[aria-current='page']::before {

@@ -98,7 +98,11 @@ export const OutboxQueueRow = ({
       data-outbox-item-id={item.id}
     >
       {actionCount > 0 ? (
-        <div className="outbox-row-actions">
+        <div
+          aria-hidden={!(offset < 0 || dragging)}
+          className="outbox-row-actions"
+          data-revealed={offset < 0 || dragging ? 'true' : 'false'}
+        >
           {canSkip ? (
             <button
               aria-label={t('actions.skip')}
@@ -108,6 +112,7 @@ export const OutboxQueueRow = ({
                 setOffset(0)
                 onQuickSkip?.(item)
               }}
+              tabIndex={offset < 0 || dragging ? 0 : -1}
               type="button"
             >
               <Icon name="x" size="sm" />
@@ -123,6 +128,7 @@ export const OutboxQueueRow = ({
                 setOffset(0)
                 onQuickSend?.(item)
               }}
+              tabIndex={offset < 0 || dragging ? 0 : -1}
               type="button"
             >
               <Icon name="rocket" size="sm" />
@@ -172,7 +178,7 @@ export const OutboxQueueRow = ({
             </span>
           ) : null}
           {bodyPreview ? (
-            <span className="line-clamp-2 block min-w-0 text-sm leading-5 text-[color:var(--tx2)]">
+            <span className="line-clamp-2 min-w-0 text-sm leading-5 text-[color:var(--tx2)]">
               {bodyPreview}
             </span>
           ) : null}

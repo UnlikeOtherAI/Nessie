@@ -287,7 +287,7 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
       const current = find(match[1]!)
       const next = { ...current, seen: true }
       items = items.map((entry) => (entry.id === current.id ? next : entry))
-      return { itemId: current.id, seen: true, seenContentVersion: current.contentVersion ?? 1 }
+      return { id: current.id, seen: true, contentVersion: current.contentVersion ?? 1 }
     } },
     { method: 'POST', pattern: /^\/send-all$/, handle: (_match, body) => {
       const input = parse(OutboxSendAllInputSchema, body, 'Send all')

@@ -93,8 +93,10 @@ export const OutboxScreen = ({
 
   const headerActions: PageHeaderAction[] = readerOnly ? [] : [
     {
+      collapse: 'never',
       id: 'outbox-toolbar-controls',
       kind: 'custom',
+      label: t('filters.open'),
       priority: 10,
       trailing: true,
       render: () => (
@@ -154,16 +156,24 @@ export const OutboxScreen = ({
             counts={counts}
             criteria={criteria}
             exitingIds={exitingIds}
-            firstTime={criteria.view === 'to_review' && !loading && !criteria.lifecycle && !criteria.unsent
+            firstTime={!loading && !criteria.delivery && !criteria.lifecycle && !criteria.unsent
               && !criteria.request && (totalCount ?? items.length) === 0}
             items={items}
             loading={loading}
             nextPage={nextPage}
             now={now}
+            onClearLifecycle={onClearLifecycle}
+            onClearRequest={() => onChangeRequest(undefined)}
+            onClearUnsent={onClearAllFilters}
             onListRetry={onListRetry}
             onQuickSend={onQuickSend}
             onQuickSkip={onQuickSkip}
             onSelectView={onSelectView}
+            requestTitle={criteria.request
+              ? (requests.find((entry) => entry.id === criteria.request)?.title
+                ?? items.find((entry) => entry.requestId === criteria.request)?.requestTitle
+                ?? undefined)
+              : undefined}
             resize={adjacentReader ? {
               max: widths.queueMax,
               min: QUEUE_WIDTH.min,
@@ -174,6 +184,7 @@ export const OutboxScreen = ({
               width: widths.queue,
             } : undefined}
             selectedId={selectedId}
+            stageLabel={stageLabel}
             truncated={truncated}
           />
         ) : null}
