@@ -245,11 +245,18 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                     send(item.optInt("run"))
                 }
             }
-            NessieFormField(label, isRequired = item.optBoolean("required"), help = detail, error = error) {
-                if (item.text("kind") == "area") {
-                    NessieTextArea(value, edit, item.text("placeholder"), hasError = error != null)
-                } else {
-                    NessieTextField(value, edit, item.text("placeholder"), isSecure = secure, hasError = error != null)
+            val enabled = !item.optBoolean("disabled")
+            val area = item.text("kind") == "area"
+            if (area && item.optBoolean("richText") && enabled) {
+                EmailBodyEditor(send.session, label, value, change = edit)
+            } else {
+                NessieFormField(label, isRequired = item.optBoolean("required"), help = detail, error = error) {
+                    if (area) {
+                        NessieTextArea(value, edit, item.text("placeholder"), hasError = error != null, enabled = enabled)
+                    } else {
+                        NessieTextField(value, edit, item.text("placeholder"), isSecure = secure,
+                            hasError = error != null, enabled = enabled)
+                    }
                 }
             }
         }

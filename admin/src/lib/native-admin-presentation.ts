@@ -5,7 +5,7 @@ export type FormValues = Readonly<Record<string, string>>
 type Field = {
   kind: 'field' | 'area' | 'toggle' | 'time' | 'dateTime'
   label: string; form: string; value: string; detail?: string; required?: boolean; error?: string
-  placeholder?: string; limit?: number; disabled?: boolean
+  placeholder?: string; limit?: number; disabled?: boolean; richText?: boolean
   /** Opt in to validated draft updates for settings that save as they change. */
   run?: (values: FormValues) => void
 }

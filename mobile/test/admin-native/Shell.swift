@@ -36,3 +36,10 @@ struct ChatFile: View {
   let file: ChatValue
   var body: some View { EmptyView() }
 }
+
+// The full app uses the translated email formatting commands from ClientsOutreachRichEditor.
+extension NessieRichTextLabels {
+  static var reach: NessieRichTextLabels {
+    NessieRichTextLabels(command: { $0.rawValue }, linkURL: "", save: "", format: "", attach: "")
+  }
+}

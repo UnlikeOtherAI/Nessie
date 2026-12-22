@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function checkSignatures({ page, base, visible, tap, notice }) {
+export async function checkSignatures({ page, base, visible, tap, notice, form }) {
   let admin = true
   const edited = []
   const path = '**/api/v1/comms/email-signature'
@@ -30,6 +30,17 @@ export async function checkSignatures({ page, base, visible, tap, notice }) {
   await tap('tabs', 'signature')
   await tap('design', 'simple')
   await visible('preview')
+  const editor = () => page.evaluate(() => window.probe.screen.items.find(row => row.id.startsWith('body-')))
+  const body = await editor()
+  assert.equal(body.richText, true)
+  const draft = '**Studio**\n{FULL_NAME}'
+  await form(body.id, { [body.id]: draft })
+  await page.waitForFunction(draft => window.probe.screen.items.some(row => row.value === draft), draft)
+  await tap('editor', 'raw')
+  await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'editor' && row.selected === 'raw'))
+  assert.equal((await editor()).richText, false)
+  assert.equal((await editor()).value, draft)
+  await tap('editor', 'visual')
   await tap('all')
   await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'all' && row.checked))
   await tap('upload-logo')
@@ -50,14 +61,14 @@ export async function checkSignatures({ page, base, visible, tap, notice }) {
   assert.equal(edited.length, 1)
   assert.equal(edited[0].design.logo.attachmentId, picture)
   assert.equal(edited[0].applyToAll, true)
-  assert.match(edited[0].bodyMarkdown, /\{FULL_NAME\}/)
+  assert.equal(edited[0].bodyMarkdown, draft)
   await tap('remove-logo')
   await tap('discard')
   await visible('remove-logo')
   admin = false
   await page.goto(url + '?tab=signature')
   await visible('library')
-  assert.ok(await page.evaluate(() => window.probe.screen.items.every(row => !['save', 'upload-logo'].includes(row.id))))
+  assert.ok(await page.evaluate(() => window.probe.screen.items.every(row => !['save', 'upload-logo', 'editor'].includes(row.id))))
   await tap('library', 'team')
   await visible('save')
   assert.equal(edited.length, 1)

@@ -18,7 +18,7 @@ export const AppBoardSourceAction = ({ setupSurface }: AppBoardSourceActionProps
   const navigate = useOpenRoute()
   const [open, setOpen] = useState(false)
   const { projects, checking, list } = useBoardSourceProjects(open)
-  const { t } = useTranslation('common')
+  const { t: common } = useTranslation('common')
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   if (!setupSurface) return null
@@ -45,7 +45,7 @@ export const AppBoardSourceAction = ({ setupSurface }: AppBoardSourceActionProps
         <div className="grid max-h-96 min-w-56 gap-1 overflow-y-auto p-1">
           {projects.length === 0 ? (
             <span className="px-2 py-1.5 text-sm text-[color:var(--tx3)]">
-              {checking || list.isPending ? t('loading') : appText('detail.noProjectsYet')}
+              {checking || list.isPending ? common('loading') : appText('detail.noProjectsYet')}
             </span>
           ) : (
             projects.map((project) => (

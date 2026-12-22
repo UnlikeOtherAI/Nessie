@@ -68,6 +68,7 @@ function Editor({ overview, target, onSaved, ...frame }: AccountFrame & {
   overview: SignatureOverview; target?: EditorTarget; onSaved: (id: string) => void
 }) {
   const open = useOpenRoute()
+  const [visual, display] = useState(true)
   const [revision, reset] = useState(0)
   const refresh = () => reset(i => i + 1)
   const model = useSignatureForm({ overview, target, onSaved: id => { refresh(); onSaved(id) } })
@@ -80,9 +81,15 @@ function Editor({ overview, target, onSaved, ...frame }: AccountFrame & {
   const title = 'name-' + key
   if (target && overview.canManage) items.push({ id: title, kind: 'field', form: title, value: name, disabled,
     label: t('library.name'), limit: 120, run: input => model.setDraftName(input[title]!) })
+  if (overview.canManage) items.push({ id: 'editor', kind: 'chips', label: t('editor.modeLabel'),
+    selected: visual ? 'visual' : 'raw', choices: [
+      { id: 'visual', label: t('editor.visual'), run: () => display(true) },
+      { id: 'raw', label: t('editor.raw'), run: () => display(false) },
+    ] })
   items.push({ id: body, form: body, kind: 'area', label: t('editor.ariaLabel'), value: bodyMarkdown, disabled,
-    placeholder: t('editor.placeholder'), detail: t('editor.hint'), limit: 20_000,
+    placeholder: t('editor.placeholder'), richText: visual && !disabled, limit: 20_000,
     run: input => setDraft(current => ({ ...current, bodyMarkdown: input[body]! })) })
+  if (overview.canManage) items.push({ id: 'fields-hint', kind: 'row', label: t('editor.hint') })
   if (overview.canManage && !saving) {
     const tokens = [{ key: 'FULL_NAME', label: t('fields.builtin.fullName') },
       { key: 'EMAIL', label: t('fields.builtin.email') }, ...overview.fields]

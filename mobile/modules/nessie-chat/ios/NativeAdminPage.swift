@@ -130,6 +130,8 @@ struct NativeAdminPage<Catalog: View>: View {
         NessieSwitchRow(label, detail: item.detail, isOn: Binding(
           get: { value.wrappedValue == "true" }, set: { value.wrappedValue = String($0) }))
           .disabled(item.disabled == true)
+      } else if item.kind == .area, item.richText == true, item.disabled != true {
+        NessieRichTextEditor(label, text: value, labels: .reach).nessiePageMargin()
       } else {
         NessieFormField(label, isRequired: item.required == true, help: item.detail, error: item.error) {
           if item.kind == .area {
