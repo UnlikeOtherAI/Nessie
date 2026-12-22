@@ -255,3 +255,9 @@ It opens a generated ZIP and compares its bytes with the fixture document. This 
 For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tablet fixture server.
 It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
 the archive and check that it contains `First proof.md`. Cancelling the sheet should keep the agent.
+
+During an import the picker locks, but it must still accept the result for its active attempt. Test cancellation,
+a mismatched attempt, a delayed receipt after leaving the page, an unreadable file, retry and a successful import.
+Repeat for a workflow, a theme, a phone document and a photo. No second selection should be needed.
+Verify that a paused computer still lists its last available T3 snapshot. A disabled local session list, a
+service-only computer and a request for a different computer must never display that snapshot.

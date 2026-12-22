@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Finish file uploads in Admin on iOS and Android",
+  "changes": [
+    "Import workflows and themes, upload images and provide phone number documents without having to pick the same file again.",
+    "See when a connected program has access to all your teams. You can also read recent sessions while a Nessie Computer is offline."
+  ]
+}
