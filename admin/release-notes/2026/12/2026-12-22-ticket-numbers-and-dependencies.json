@@ -9,5 +9,6 @@
     "Projects shared with another team show that team's picture in the Projects menu, in All projects and in the project itself.",
     "Paired programs and your assistant can read and change dependencies, set project abbreviations and find tickets by key.",
     "On iOS and Android, saving a ticket no longer moves it when its column did not change, and closing a ticket opened from a link no longer opens it again."
-  ]
+  ],
+  "pullRequest": 265
 }
