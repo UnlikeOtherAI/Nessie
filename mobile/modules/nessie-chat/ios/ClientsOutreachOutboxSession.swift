@@ -126,7 +126,13 @@ import Observation
     let task = Task {
       defer { if generation == owner { pending = nil } }
       do {
-        let latest = try await api.get(path, "PATCH", input)
+        let latest: ChatValue
+        do { latest = try await api.get(path, "PATCH", input) } catch {
+          // An answer that never came is asked for once more, with the same key, before anyone hears of it.
+          guard (error as? ChatFailure)?.refusedDefinitively != true else { throw error }
+          try await Task.sleep(for: .seconds(2))
+          latest = try await api.get(path, "PATCH", input)
+        }
         guard generation == owner && api.isActive else { throw CancellationError() }
         let result = try write.reconcile(latest, current: item, draft: draft, conflict: conflict)
         if !result.item["canChange"].yes { clear() }

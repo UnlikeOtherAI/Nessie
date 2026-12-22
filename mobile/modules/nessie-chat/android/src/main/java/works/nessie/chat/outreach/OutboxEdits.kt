@@ -6,7 +6,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import java.io.IOException
 import java.util.UUID
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
@@ -153,10 +155,17 @@ internal class OutboxEdit {
             }
         saving = true
         try {
-            val answer = session.exchange(path, "PATCH", clientMarketingBody(
+            val input = clientMarketingBody(
                 "expectedRevision" to write.revision, "message" to JSONObject(words),
                 "editSession" to sitting, "idempotencyKey" to write.key,
-            )).getJSONObject("data")
+            )
+            suspend fun send() = session.exchange(path, "PATCH", input).getJSONObject("data")
+            val answer = try { send() } catch (failure: IOException) {
+                // An answer that never came is asked for once more, with the same key, before anyone hears of it.
+                if (failure is PageFailure && failure.code.startsWith("HTTP_4")) throw failure
+                delay(RETRY_MS)
+                send()
+            }
             check(answer.id == item.id)
             val next = answer.outboxSnapshot()
             // What was typed stays as typed: the space after a word is not taken away under the caret.
@@ -172,6 +181,7 @@ internal class OutboxEdit {
 }
 
 private const val SITTING_MS = 300_000L
+private const val RETRY_MS = 2_000L
 
 internal object OutboxEdits {
     private var scope: String? = null

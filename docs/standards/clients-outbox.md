@@ -72,9 +72,10 @@ rules:
   directly under it and cannot be edited there.
 - Formatting and the paperclip appear above the keyboard while the message has
   the focus.
-- Edits save themselves after a pause, on Back and before Send. A save whose
-  answer was lost is recognised when the message is read again, so it is not
-  reported as another person's edit.
+- Edits save themselves after a pause, on Back and before Send. A save that got
+  no answer goes out once more after two seconds, with the same idempotency key,
+  before the person is told. If that is lost too, the saved words are recognised
+  when the message is read again and are not reported as another person's edit.
 - **More** holds Schedule, Send back to agent, Track opens, the signature
   choice, Undo my edits, Revision history, Why this message and Don’t send.
 - A notice appears only when something needs attention or the message can no
