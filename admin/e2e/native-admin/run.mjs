@@ -7,6 +7,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkTriggers } from './triggers.mjs'
 import { checkPeople } from './people.mjs'
 import { checkBilling } from './billing.mjs'
 import { checkOrganisation } from './organisation.mjs'
@@ -356,7 +357,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkPeople, checkBilling, checkOrganisation, checkSecurity, checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
+    const flows = [checkTriggers, checkPeople, checkBilling, checkOrganisation, checkSecurity, checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
       checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools, null]
     const requested = process.argv.slice(2)
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows

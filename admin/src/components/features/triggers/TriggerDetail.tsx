@@ -47,7 +47,7 @@ type TriggerDetailProps = {
   trigger: AgentTriggerRecord
 }
 
-export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerDetailProps) => {
+export function useTriggerFacts({ canManage = false, registry, trigger }: TriggerDetailProps) {
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
@@ -79,6 +79,49 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
   const acts = trigger.privateManualStart || Boolean(trigger.config?.managedMailSource) || trigger.type === 'ticket_changed' || trigger.type === 'document_changed'
     || internalEventFacts.length > 0 || emailFacts.length > 0 || watchFacts.length > 0
 
+  const facts = [
+    // Whose access its runs have: why it can, or cannot, read something.
+    ...(trigger.agentId && trigger.visibility
+      ? [{ label: t('visibility.label'), value: t(visibilityFact) }]
+      : []),
+    ...(source ? [
+      { label: t('repository.name'), value: source.host + '/' + source.repository + ' #' + source.pr + ' → ' + source.base },
+      { label: t('repository.sender'), value: source.actor + ' · ' + t(repositoryVerified(source) ? 'repository.verified' : 'repository.waiting') },
+      { label: t('repository.observed'), value: signals(source.observed) },
+      { label: t('repository.poll'), value: signals(REPOSITORY_SIGNALS.filter(signal => !source.observed.includes(signal))) },
+    ] : []),
+    ...(acts || source ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
+    ...(!trigger.done && trigger.status === 'active'
+      && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')
+      ? [
+          {
+            label: t('facts.nextRun'),
+            value: trigger.nextRunAt
+              ? `${formatTimestamp(trigger.nextRunAt)}${nextRunRelative ? ` · ${nextRunRelative}` : ''}`
+              : '—',
+          },
+        ]
+      : []),
+    ...(intake || trigger.privateManualStart || source ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
+    ...(eventNames.length > 0 && emailFacts.length === 0 && watchFacts.length === 0
+      ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
+      : []),
+    ...(getRollingStatusLabel(trigger)
+      ? [{ label: t('facts.quietRuns'), value: getRollingStatusLabel(trigger) }]
+      : []),
+    ...ticketFacts,
+    ...documentFacts,
+    ...internalEventFacts,
+    ...emailFacts,
+    ...watchFacts,
+  ]
+  return { t, facts, source, ticketPath, webhookBaseUrl, intake, signedWebhook, sentryWebhook,
+    managedEndpoint, agentName, privateReplies }
+}
+
+export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerDetailProps) => {
+  const { t, facts, source, ticketPath, webhookBaseUrl, intake, signedWebhook, sentryWebhook,
+    managedEndpoint, agentName, privateReplies } = useTriggerFacts({ canManage, registry, trigger })
   return (
     // `grid-cols-1` is a `minmax(0, 1fr)` column: an auto column grows to the
     // widest unbroken value (a webhook address), which pushed the page past a
@@ -101,40 +144,7 @@ export const TriggerDetail = ({ canManage = false, registry, trigger }: TriggerD
       <KeyValueList
         items={[
           { label: t('facts.target'), value: <TriggerTargetFact registry={registry} trigger={trigger} /> },
-          // Whose access its runs have: why it can, or cannot, read something.
-          ...(trigger.agentId && trigger.visibility
-            ? [{ label: t('visibility.label'), value: t(visibilityFact) }]
-            : []),
-          ...(source ? [
-            { label: t('repository.name'), value: source.host + '/' + source.repository + ' #' + source.pr + ' → ' + source.base },
-            { label: t('repository.sender'), value: source.actor + ' · ' + t(repositoryVerified(source) ? 'repository.verified' : 'repository.waiting') },
-            { label: t('repository.observed'), value: signals(source.observed) },
-            { label: t('repository.poll'), value: signals(REPOSITORY_SIGNALS.filter(signal => !source.observed.includes(signal))) },
-          ] : []),
-          ...(acts || source ? [] : [{ label: t('facts.schedule'), value: getScheduleSummary(trigger) }]),
-          ...(!trigger.done && trigger.status === 'active'
-            && (trigger.nextRunAt || trigger.type === 'scheduled' || trigger.type === 'interval')
-            ? [
-                {
-                  label: t('facts.nextRun'),
-                  value: trigger.nextRunAt
-                    ? `${formatTimestamp(trigger.nextRunAt)}${nextRunRelative ? ` · ${nextRunRelative}` : ''}`
-                    : '—',
-                },
-              ]
-            : []),
-          ...(intake || trigger.privateManualStart || source ? [] : [{ label: t('facts.lastFired'), value: formatTimestamp(trigger.lastFiredAt) }]),
-          ...(eventNames.length > 0 && emailFacts.length === 0 && watchFacts.length === 0
-            ? [{ label: t('facts.events'), value: eventNames.join(', ') }]
-            : []),
-          ...(getRollingStatusLabel(trigger)
-            ? [{ label: t('facts.quietRuns'), value: getRollingStatusLabel(trigger) }]
-            : []),
-          ...ticketFacts,
-          ...documentFacts,
-          ...internalEventFacts,
-          ...emailFacts,
-          ...watchFacts,
+          ...facts,
         ]}
       />
 

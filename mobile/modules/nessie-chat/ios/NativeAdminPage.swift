@@ -99,7 +99,11 @@ struct NativeAdminPage: View {
             let milliseconds = Double(drafts[item.id] ?? item.value ?? "") ?? 0
             return Date(timeIntervalSince1970: milliseconds / 1_000)
           },
-          set: { drafts[item.id] = String(Int64(($0.timeIntervalSince1970 * 1_000).rounded())) }
+          set: {
+            guard item.disabled != true else { return }
+            drafts[item.id] = String(Int64(($0.timeIntervalSince1970 * 1_000).rounded()))
+            send(item.run, in: snapshot)
+          }
         ),
         mode: item.kind == .time ? .time : .dateTime
       ).disabled(item.disabled == true).nessiePageMargin()
@@ -165,7 +169,7 @@ struct NativeAdminPage: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if [.smsEvidence, .teamAvatar, .profileAvatar, .themeArchive].contains(item.kind) {
+    if [.smsEvidence, .teamAvatar, .profileAvatar, .themeArchive, .workflowFile].contains(item.kind) {
       AdminDocumentPicker(api: api, item: item, busy: $uploading, completed: completed)
     } else if item.kind == .newsImage || item.kind == .signatureImage {
       AdminImagePicker(api: api, item: item, busy: $uploading, completed: completed)
@@ -230,13 +234,15 @@ struct NativeAdminPage: View {
         author: label, time: item.meta ?? "", avatar: NessieAvatar(name: label, icon: .bot, shape: .tile),
         text: item.value ?? "",
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
+    case .webhookSecret:
+      AdminWebhookSecret(api: api, item: item, busy: $uploading)
     case .keyReveal:
       AdminKeyReveal(api: api, item: item)
     case .code:
       AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar, .profileAvatar, .themeArchive:
+    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar, .profileAvatar, .themeArchive, .workflowFile:
       upload(item)
     case .button, .submit:
       NessieButton(

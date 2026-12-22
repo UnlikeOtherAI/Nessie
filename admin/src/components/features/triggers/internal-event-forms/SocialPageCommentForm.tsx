@@ -16,20 +16,25 @@ import { InternalEventInstructionsField, instructionsOf, withInstructions } from
  * `{ endpointId, mode, instructions? }`.
  */
 
-const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
+export const PROVIDER_NAMES: Readonly<Record<string, string>> = { facebook: 'Facebook', instagram: 'Instagram' }
 
 const modeOf = (values: Record<string, unknown>): SocialCommentMode => {
   const parsed = SocialCommentModeSchema.safeParse(values['mode'])
   return parsed.success ? parsed.data : 'suggest'
 }
 
-export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEventFormProps) => {
+export function useCommentChannels(values: InternalEventFormProps['values']) {
   const { t } = useTranslation('triggers')
   const endpoints = useCommsEndpoints()
   const channels = (endpoints.data?.endpoints ?? []).filter((endpoint) => endpoint.canManageAgents
     && SocialCommentProviderSchema.safeParse(endpoint.provider).success)
   const endpointId = typeof values['endpointId'] === 'string' ? values['endpointId'] : ''
   const mode = modeOf(values)
+  return { t, endpoints, channels, endpointId, mode }
+}
+
+export const SocialPageCommentForm = ({ errors, onChange, values }: InternalEventFormProps) => {
+  const { t, endpoints, channels, endpointId, mode } = useCommentChannels(values)
   // The mode is always posted: what the person sees chosen is what the trigger holds.
   const change = (next: Record<string, unknown>) => onChange({ mode, ...values, ...next })
   return (

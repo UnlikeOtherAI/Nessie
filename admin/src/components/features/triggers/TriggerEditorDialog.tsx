@@ -45,7 +45,7 @@ import { triggerSaveRefusal } from './trigger-save-refusal'
 import { Dialog } from '../../shared/Dialog'
 import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 
-type TriggerEditorDialogProps = {
+export type TriggerEditorDialogProps = {
   agents: AgentRecord[]
   channels: ChannelRecord[]
   defaultTarget?: DefaultTarget
@@ -71,18 +71,9 @@ type TriggerEditorDialogProps = {
   workflowTemplates: WorkflowTemplateRecord[]
 }
 
-export const TriggerEditorDialog = ({
-  agents,
-  channels,
-  defaultTarget,
-  draftId,
-  lockTarget = false,
-  onClose,
-  onSaved,
-  open,
-  trigger,
-  workflowInstallations,
-  workflowTemplates,
+export const useTriggerEditor = ({
+  agents, channels, defaultTarget, draftId, lockTarget = false, onClose, onSaved, open, trigger,
+  workflowInstallations, workflowTemplates,
 }: TriggerEditorDialogProps) => {
   const { t } = useTranslation('triggers')
   const { t: agentText } = useTranslation('agents')
@@ -101,7 +92,7 @@ export const TriggerEditorDialog = ({
   // A ticket or document trigger's server refusals, on the field each names.
   const [fieldErrors, setFieldErrors] = useState<TriggerFieldErrors>({})
 
-  const mode = trigger ? 'edit' : 'create'
+  const mode: 'edit' | 'create' = trigger ? 'edit' : 'create'
   const { eligibleAgents, form, selectedAgent, setForm, targetLocked, targetPin, templatesById, triggerDraft } =
     useTriggerEditorDraft({ agents, channels, defaultTarget, draftId, lockTarget, open, trigger,
       workflowInstallations, workflowTemplates })
@@ -174,9 +165,9 @@ export const TriggerEditorDialog = ({
     setForm, targetPin, workflowInstallations })
 
   // Existing email edits preserve their saved source and filter.
-  const payloadFor = (current: TriggerFormState, saved: AgentTriggerRecord | undefined = trigger) =>
+  const payloadFor = (current: TriggerFormState, saved = trigger, secret = webhookSigningSecret) =>
     buildSubmitPayload(catalogueOffered && !isEmail ? current : { ...current, internalEvent: undefined }, mode, saved,
-    mode === 'create' ? webhookSigningSecret : undefined, selectedAgent)
+    mode === 'create' ? secret : undefined, selectedAgent)
 
   const showInvalid = (result: Extract<BuildSubmitResult, { error: string }>) => {
     if (result.field) setFieldErrors({ [result.field]: result.error })
@@ -267,13 +258,17 @@ export const TriggerEditorDialog = ({
     onClose()
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  const handleSubmit = async (event?: FormEvent<HTMLFormElement>, secret?: string) => {
+    event?.preventDefault()
     // Enter flushes autosave. A signed conversion needs explicit secret submission.
     if (mode === 'edit') {
       edit.flush()
-      if (signedConversion && replacementValid && !signingSecretRejected && !isSubmitting) {
-        edit.save({ form, signingSecret: replacementSecret.trim() })
+      const signature = (secret ?? replacementSecret).trim()
+      const valid = secret === undefined ? replacementValid && !signingSecretRejected
+        : signature.length >= 16 && signature.length <= 2048
+      if (signedConversion && valid && !isSubmitting) {
+        setSigningSecretRejected(false)
+        edit.save({ form, signingSecret: signature })
       }
       return
     }
@@ -287,7 +282,7 @@ export const TriggerEditorDialog = ({
         defaultTarget?.targetKind === 'agent' ? defaultTarget.targetThreadId : undefined, conversation)
       return
     }
-    const result = payloadFor(form)
+    const result = payloadFor(form, trigger, secret)
     if ('error' in result) {
       showInvalid(result)
       return
@@ -358,11 +353,26 @@ export const TriggerEditorDialog = ({
   const webhookBaseUrl = getBaseUrl() || window.location.origin.replace(/\/$/, '')
   const webhookUrl = `${webhookBaseUrl}/api/triggers/webhook`
 
+  return { t, agentText, nameInputRef, webhookReconnect, replacementSecret, setReplacementSecret,
+    signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
+    setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
+    targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
+    isEmail, catalogueEvent, eventChannel, worksInProject, agentChannels, targetChannel, placement,
+    selectedWorkflowInstallation, emailSave, isSubmitting, savedTrigger, signedConversion, replacementValid,
+    edit, handleClose, handleSubmit, currentTriggerLabel, typeLocked, lockedTargetName, webhookUrl } as const
+}
+
+export const TriggerEditorDialog = (props: TriggerEditorDialogProps) => {
+  const { defaultTarget, open, workflowInstallations } = props
+  const { t, agentText, nameInputRef, webhookReconnect, replacementSecret, setReplacementSecret,
+    signingSecretRejected, setSigningSecretRejected, formError, setFormError, webhookSigningSecret,
+    setWebhookSigningSecret, joinChannelId, fieldErrors, mode, eligibleAgents, form, selectedAgent, setForm,
+    targetLocked, targetPin, templatesById, isTicketTrigger, privateTicket, isDocumentTrigger, catalogueOffered,
+    isEmail, catalogueEvent, eventChannel, worksInProject, agentChannels, targetChannel, placement,
+    selectedWorkflowInstallation, emailSave, isSubmitting, savedTrigger, signedConversion, replacementValid,
+    edit, handleClose, handleSubmit, currentTriggerLabel, typeLocked, lockedTargetName, webhookUrl } =
+    useTriggerEditor(props)
   return (
-    // `size="lg"` (640px) rather than a new size token for this dialog's
-    // original 680px panel — close enough, per the kit. The scrolling form
-    // sizes with `dvh`, the dynamic viewport a soft keyboard shrinks
-    // (docs/navigation/overview.md §12).
     <Dialog
       description={
         mode === 'edit'
@@ -411,7 +421,6 @@ export const TriggerEditorDialog = ({
             trigger={savedTrigger}
             workflowInstallations={workflowInstallations}
           />
-
           {form.triggerType === 'scheduled' ? (
             <ScheduledTriggerFields
               form={form}
@@ -419,11 +428,9 @@ export const TriggerEditorDialog = ({
               setForm={setForm}
             />
           ) : null}
-
           {form.triggerType === 'interval' ? (
             <IntervalTriggerFields form={form} setForm={setForm} />
           ) : null}
-
           {form.triggerType === 'webhook' ? (
             <WebhookTriggerFields mode={mode} trigger={savedTrigger} webhookUrl={webhookUrl}
               form={form} setForm={form.webhook?.source === 'untrusted'
@@ -435,7 +442,6 @@ export const TriggerEditorDialog = ({
                 setSecret: (value) => { setReplacementSecret(value); setSigningSecretRejected(false) },
               } : null} />
           ) : null}
-
           {form.triggerType === 'event' ? (
             <EventTriggerFields
               agentId={form.agentId}
@@ -451,7 +457,6 @@ export const TriggerEditorDialog = ({
               setForm={setForm}
             />
           ) : null}
-
           {isTicketTrigger ? (
             <TicketTriggerFields
               errors={fieldErrors}
@@ -461,7 +466,6 @@ export const TriggerEditorDialog = ({
               setForm={setForm}
             />
           ) : null}
-
           {isDocumentTrigger ? (
             <DocumentTriggerFields
               errors={fieldErrors}

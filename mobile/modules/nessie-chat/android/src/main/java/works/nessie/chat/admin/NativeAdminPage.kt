@@ -75,8 +75,10 @@ internal fun NativeAdminPage(session: PageSession) {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") in listOf("newsImage", "signatureImage")) {
                                 AdminImagePicker(session, item, uploading) { send.imported(item, it) }
-                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar", "themeArchive")) {
+                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar", "themeArchive", "workflowFile")) {
                                 AdminDocumentPicker(session, item, uploading) { send.imported(item, it) }
+                            } else if (item.text("kind") == "webhookSecret") {
+                                AdminWebhookSecret(session, item, uploading)
                             } else if (item.text("kind") == "keyReveal") {
                                 AdminKeyReveal(session, item)
                             } else if (item.text("kind") == "pushUpload") {
@@ -220,7 +222,12 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
         "time", "dateTime" -> NessiePageMargin {
             val value = (drafts[item.id] ?: item.text("value")).toLongOrNull() ?: return@NessiePageMargin
             NessieDateField(
-                label, Date(value), { if (!item.optBoolean("disabled")) drafts[item.id] = it.time.toString() },
+                label, Date(value), {
+                    if (!item.optBoolean("disabled")) {
+                        drafts[item.id] = it.time.toString()
+                        send(run)
+                    }
+                },
                 mode = if (item.text("kind") == "time") NessieDateMode.Time else NessieDateMode.DateTime,
             )
         }

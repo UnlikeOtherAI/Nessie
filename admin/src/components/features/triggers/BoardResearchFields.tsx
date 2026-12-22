@@ -20,7 +20,8 @@ type Props = {
 }
 
 /** The existing rule editor owns the explicit human opt-in. It never grants an agent more tools. */
-export const BoardResearchFields = ({ agentId, boardId, columns, value, onChange, error }: Props) => {
+export function useResearchChoices({ agentId, boardId, value, onChange }:
+  Pick<Props, 'agentId' | 'boardId' | 'value' | 'onChange'>) {
   const { t } = useTranslation('triggers')
   const { me, token } = useAuthSession()
   const enabled = Boolean(value)
@@ -37,6 +38,13 @@ export const BoardResearchFields = ({ agentId, boardId, columns, value, onChange
       && config.success && config.data.boardId === boardId
       && config.data.pickup?.columnIds.includes(value?.readyColumnId ?? '')
   })
+  const failed = crm.isError || agents.isError || rules.isError
+  return { t, token, enabled, patch, options, tools, readyRules, failed }
+}
+
+export const BoardResearchFields = ({ agentId, boardId, columns, value, onChange, error }: Props) => {
+  const { t, token, enabled, patch, options, tools, readyRules, failed } =
+    useResearchChoices({ agentId, boardId, value, onChange })
   return <TriggerFieldSection title={t('ticket.research.title')} hint={t('ticket.research.hint')}
     error={error} errorField="boardResearch">
     <SwitchRow checked={enabled} label={t('ticket.research.enable')}
@@ -82,7 +90,7 @@ export const BoardResearchFields = ({ agentId, boardId, columns, value, onChange
           onChange={on => patch({ crmReadRegistryEntryIds: on ? [...value.crmReadRegistryEntryIds, tool.registryEntryId]
             : value.crmReadRegistryEntryIds.filter(id => id !== tool.registryEntryId) })} /> : null}
       </div>)}
-      {crm.isError || agents.isError || rules.isError ? <p role="alert">{t('ticket.research.loadFailed')}</p> : null}
+      {failed ? <p role="alert">{t('ticket.research.loadFailed')}</p> : null}
       <p className="text-xs text-[color:var(--tx3)]">{t('ticket.research.indexing')}</p>
       <p className="text-xs text-[color:var(--tx3)]">{t('ticket.research.local')}</p>
     </div> : null}

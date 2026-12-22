@@ -92,6 +92,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * People chooses the local or provider roster using the organisation binding. Team defaults, per-person access, supervision and agent rules stay with the working team. Only the appropriate administration permission opens Everyone. Provider invitations, guest projects, automatic access and ownership confirmation retain their web checks.
 
+* Trigger detail shares the web editor, authorisation, deliveries and recovery actions. Only the visible native confirmation sheet can issue a webhook secret. The secret stays out of screen snapshots.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -150,7 +152,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/computers/:executorId` | `ComputerDetailPage` | Native |
 | `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Native |
 | `/admin/automations` | `AutomationsPage` | Hosted |
-| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Hosted |
+| `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Native |
 | `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | Native |
 | `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | Native |
 | `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | Hosted |

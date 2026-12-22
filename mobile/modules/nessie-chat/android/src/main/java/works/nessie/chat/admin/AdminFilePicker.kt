@@ -65,8 +65,10 @@ internal fun AdminDocumentPicker(
     val latest by rememberUpdatedState(completed)
     val profile = item.text("kind") == "profileAvatar"
     val avatar = item.text("kind") == "teamAvatar" || profile
+    val workflow = item.text("kind") == "workflowFile"
     val theme = item.text("kind") == "themeArchive"
     val types = when {
+        workflow -> arrayOf("application/json")
         theme -> arrayOf("application/zip", "application/x-zip-compressed")
         avatar -> arrayOf("image/png", "image/jpeg", "image/webp")
         else -> evidenceTypes
@@ -88,7 +90,9 @@ internal fun AdminDocumentPicker(
         busy.value = true
         try {
             val selected = checkNotNull(file)
-            if (theme) {
+            if (workflow) {
+                check(session.uri.path == "/admin/automations" && session.uri.getQueryParameter("tab") == "workflows")
+            } else if (theme) {
                 check(session.uri.path == "/admin/personal/appearance")
             } else if (profile) {
                 check(session.uri.path == "/admin/personal/profile" ||

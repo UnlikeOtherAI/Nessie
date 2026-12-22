@@ -305,3 +305,15 @@ test('People can select lists but cannot supply another team, role or ownership 
     assert.equal(nativeAdminPage(path + '?' + query), undefined)
   }
 })
+
+test('native trigger history keeps the trigger scope and rejects unrelated controls', () => {
+  const id = 'b1f62528-8f27-421b-b4f2-cf8c06347364'
+  const path = '/admin/automations/triggers/' + id
+  for (const query of ['', '?limit=25', '?direction=forward&cursor=abc&page=2&scope=' + id]) {
+    assert.equal(nativeAdminPage(path + query), 'trigger')
+  }
+  for (const query of ['?team=other', '?page=3&page=2', '?scope=other', '?canManage=true', '?secret=example']) {
+    assert.equal(nativeAdminPage(path + query), undefined)
+  }
+  assert.equal(nativeAdminPage('/admin/automations/triggers/other'), undefined)
+})

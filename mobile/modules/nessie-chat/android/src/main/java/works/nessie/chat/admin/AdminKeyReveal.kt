@@ -176,3 +176,59 @@ private fun KeyActions(session: PageSession, item: JSONObject) {
         }
     }
 }
+
+/** A one-time secret belongs to this visible trigger only. Never save it in drafts or send it to the shell. */
+@Composable
+internal fun AdminWebhookSecret(session: PageSession, item: JSONObject, busy: MutableState<Boolean>) {
+    if (session.uri.path != "/admin/automations/triggers/" + item.id ||
+        !item.id.matches(Regex("[a-fA-F0-9]{8}(-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}"))) return
+    val visibility = visibleReadKey() ?: return
+    if (!pageCanAcknowledge()) return
+    key(session.route.owner, visibility, item.id) {
+        val words = item.obj("words")
+        val context = LocalContext.current
+        var requested by remember { mutableStateOf(false) }
+        var failed by remember { mutableStateOf(false) }
+        var copied by remember { mutableStateOf(false) }
+        var value by remember { mutableStateOf<String?>(null) }
+        NessiePageMargin {
+            NessieFormField(item.text("label")) {
+                val secret = value
+                if (failed) NessieNotice(words.text("failed"), tone = NessieTone.Danger)
+                if (secret != null) {
+                    NessieCodeBlock(secret)
+                    NessieButton(words.text(if (copied) "copied" else "copy"), {
+                        val clip = ClipData.newPlainText(item.text("label"), secret)
+                        clip.description.extras = PersistableBundle().apply {
+                            putBoolean("android.content.extra.IS_SENSITIVE", true)
+                        }
+                        context.getSystemService(ClipboardManager::class.java)?.let {
+                            it.setPrimaryClip(clip)
+                            copied = true
+                        }
+                    }, variant = NessieButtonVariant.Secondary)
+                } else NessieButton(words.text("issue"), {
+                    busy.value = true
+                    failed = false
+                    requested = true
+                }, enabled = !busy.value)
+            }
+        }
+        DisposableEffect(Unit) { onDispose { busy.value = false } }
+        LaunchedEffect(requested) {
+            if (!requested) return@LaunchedEffect
+            try {
+                val result = session.post("/api/v1/workflows/triggers/" + item.id + "/webhook-secret", JSONObject())
+                value = (result.opt("secret") as? String)?.takeIf { it.isNotEmpty() }
+                failed = value == null
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                failed = true
+            } finally {
+                requested = false
+                busy.value = false
+            }
+        }
+    }
+}

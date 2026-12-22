@@ -8,7 +8,8 @@ import type { AdminItem } from '../../../lib/native-admin-presentation'
 import { useAccountSection, type AccountFrame } from './AccountSection'
 import { AdminContent, useAdminList } from './AdminContent'
 import { SectionAccess, TransferOwnership } from './PeopleAccess'
-import { Supervision, useSaveStatus } from './PeopleSupervision'
+import { Supervision } from './PeopleSupervision'
+import { useSaveStatus } from './useSaveStatus'
 
 type Props = AccountFrame & {
   member: ProviderPerson; canSupervise: boolean; scope: MemberRosterScope

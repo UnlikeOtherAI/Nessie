@@ -20,7 +20,7 @@ import { canRunTriggerNow, getTriggerHealthMessage, getTriggerTone, getTriggerTy
 import { ConfirmDialog } from '../components/shared/ConfirmDialog'
 import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
+import type { PageHeaderAction, PageHeaderButtonAction } from '../components/shared/ResponsivePageHeader'
 import { Notice } from '../components/primitives/Notice'
 import { Pill } from '../components/primitives/Pill'
 import { useIsOrganizationAdmin } from '../facades/auth/hooks'
@@ -44,11 +44,10 @@ import { useDeleteTrigger, useFireTrigger, usePauseTrigger, useReauthorizeTrigge
  * the page they can act on — and the page is read-only for them: no header
  * controls and no editor.
  */
-export const TriggerDetailPage = () => {
+export function useTriggerDetail(triggerId: string | undefined) {
   const { t } = useTranslation('triggers')
   const { t: shell } = useTranslation('shell')
   const navigate = useOpenRoute()
-  const { triggerId } = useParams<{ triggerId?: string }>()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const history = useTriggerDeliveries(triggerId)
   const triggerQuery = useTrigger(triggerId)
@@ -80,27 +79,7 @@ export const TriggerDetailPage = () => {
   const backToList = canOpenList ? () => void navigate('/admin/automations') : backToChannels
   const backLabel = canOpenList ? t('detail.backToAutomations') : shell('navigation.channels')
 
-  if (!trigger) {
-    // The header is rendered here too: loading, failure and not-found are
-    // states of this screen, and a phone with no header has no Back at all.
-    return (
-      <div className="flex h-full min-h-0 flex-col">
-        <ScreenHeader backLabel={backLabel} onBack={backToList} title={t('detail.trigger')} />
-        <QueryState loadingVariant="detail"
-          className="p-6"
-          emptyLabel={t('detail.notFound')}
-          errorLabel={isOrganizationAdmin
-            ? t('detail.loadFailed')
-            : t('detail.accessDenied')}
-          isEmpty
-          loadingLabel={t('detail.loading')}
-          query={triggerQuery}
-        >
-          {() => null}
-        </QueryState>
-      </div>
-    )
-  }
+  if (!trigger) return { t, triggerQuery, trigger, isOrganizationAdmin, backLabel, backToList } as const
 
   const feedbackOnly = trigger.repositoryFeedbackOnly === true
   const readOnly = !isOrganizationAdmin || manualStart || feedbackOnly
@@ -181,7 +160,7 @@ export const TriggerDetailPage = () => {
   }
 
   const source = readRepositorySource(trigger.config)
-  const actions: PageHeaderAction[] = readOnly ? [] : [
+  const actions: PageHeaderButtonAction[] = readOnly ? [] : [
     {
       icon: 'trash',
       id: 'delete-trigger',
@@ -232,6 +211,45 @@ export const TriggerDetailPage = () => {
     } satisfies PageHeaderAction] : []),
   ]
 
+  return { t, trigger, triggerQuery, isOrganizationAdmin, backLabel, backToList, actions, title,
+    feedbackOnly, manualStart,
+    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorizeTrigger, reauthorize, fireTrigger,
+    actionError, readOnly, registry, history, agents, channels, setEditorOpen, editorOpen, workflowInstallations,
+    workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger,
+    busy: pauseTrigger.isPending || resumeTrigger.isPending || reauthorizeTrigger.isPending
+      || fireTrigger.isPending || deleteTrigger.isPending } as const
+}
+
+export const TriggerDetailPage = () => {
+  const { triggerId } = useParams<{ triggerId?: string }>()
+  const state = useTriggerDetail(triggerId)
+  if (!state.trigger) {
+    const { t, triggerQuery, isOrganizationAdmin, backLabel, backToList } = state
+    // The header is rendered here too: loading, failure and not-found are
+    // states of this screen, and a phone with no header has no Back at all.
+    return (
+      <div className="flex h-full min-h-0 flex-col">
+        <ScreenHeader backLabel={backLabel} onBack={backToList} title={t('detail.trigger')} />
+        <QueryState loadingVariant="detail"
+          className="p-6"
+          emptyLabel={t('detail.notFound')}
+          errorLabel={isOrganizationAdmin
+            ? t('detail.loadFailed')
+            : t('detail.accessDenied')}
+          isEmpty
+          loadingLabel={t('detail.loading')}
+          query={triggerQuery}
+        >
+          {() => null}
+        </QueryState>
+      </div>
+    )
+  }
+
+  const { t, trigger, isOrganizationAdmin, backLabel, backToList, actions, title, feedbackOnly, manualStart,
+    status, typeLabel, healthMessage, needsTakeOver, canTakeOver, reauthorizeTrigger, reauthorize, fireTrigger,
+    actionError, readOnly, registry, history, agents, channels, setEditorOpen, editorOpen, workflowInstallations,
+    workflowTemplates, source, setConfirmDeleteOpen, confirmDeleteOpen, remove, deleteTrigger } = state
   return (
     <div className="flex h-full min-h-0 flex-col">
       <ScreenHeader

@@ -198,3 +198,74 @@ struct AdminKeyReveal: View {
     intent = nil
   }
 }
+
+/// Issue the one-time value inside the visible trigger sheet. It never enters the screen snapshot.
+struct AdminWebhookSecret: View {
+  let api: ChatAPI
+  let item: AdminSnapshot.Item
+  @Binding var busy: Bool
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var requested = false
+  @State private var value: String?
+  @State private var failed = false
+  @State private var copied = false
+
+  private func word(_ key: String) -> String { item.words?[key] ?? "" }
+
+  private var active: Bool {
+    !Task.isCancelled && scenePhase == .active && api.isActive && api.isAdminPage
+      && UUID(uuidString: item.id) != nil
+      && api.path.split(separator: "?").first.map(String.init) == "/admin/automations/triggers/" + item.id
+      && api.adminScreen?.screen.sheet?.items.contains { $0.id == item.id && $0.kind == .webhookSecret } == true
+  }
+
+  var body: some View {
+    NessieFormField(item.label ?? "") {
+      if let value {
+        NessieCodeBlock(value)
+        NessieButton(word(copied ? "copied" : "copy"), variant: .secondary) {
+          guard active else { return }
+          UIPasteboard.general.setItems([["public.utf8-plain-text": value]], options: [
+            .localOnly: true, .expirationDate: Date().addingTimeInterval(1_800)
+          ])
+          copied = true
+        }
+      } else {
+        if failed { NessieNotice(word("failed"), tone: .danger) }
+        NessieButton(word("issue")) {
+          guard active, !busy else { return }
+          busy = true
+          failed = false
+          requested = true
+        }.disabled(busy)
+      }
+    }
+    .privacySensitive()
+    .nessiePageMargin()
+    .task(id: requested) {
+      guard requested else { return }
+      defer {
+        busy = false
+        requested = false
+      }
+      guard active else { return }
+      do {
+        let result = try await api.get("/api/v1/workflows/triggers/" + item.id + "/webhook-secret", "POST", [:])
+        guard active else { return }
+        guard case .string(let secret) = result["secret"], !secret.isEmpty else { failed = true; return }
+        value = secret
+      } catch {
+        if active { failed = true }
+      }
+    }
+    .onChange(of: scenePhase) { _, phase in if phase != .active { clear() } }
+    .onDisappear { clear() }
+  }
+
+  private func clear() {
+    value = nil
+    copied = false
+    requested = false
+    busy = false
+  }
+}

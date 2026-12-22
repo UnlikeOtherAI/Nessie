@@ -17,10 +17,10 @@ type Choice = { id: string; label: string; run: Command; danger?: boolean }
 export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
-  | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar' | 'themeArchive';
+  | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar' | 'themeArchive' | 'workflowFile';
      checked?: boolean; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
     error: string; run: (receipt: unknown) => void }
-  | { kind: 'keyReveal'; label: string; words: Record<string, string> }
+  | { kind: 'keyReveal' | 'webhookSecret'; label: string; words: Record<string, string> }
   | { kind: 'pushUpload'; label: string; words: Record<string, string>
     submit: string; progress: string; error: string; run: Command }
   | { kind: 'browserSetup'; label: string; detail: string; placeholder: string; projectLabel: string; project: string
@@ -103,7 +103,7 @@ export class AdminPresentation implements AdminPublisher {
       if (item.kind === 'templateUpload' || item.kind === 'newsImage'
         || item.kind === 'signatureImage' || item.kind === 'smsEvidence'
         || item.kind === 'teamAvatar' || item.kind === 'profileAvatar'
-        || item.kind === 'themeArchive') return { ...item, run: actions.push(payload => {
+        || item.kind === 'themeArchive' || item.kind === 'workflowFile') return { ...item, run: actions.push(payload => {
         if (!payload) return
         let receipt: unknown
         try { receipt = JSON.parse(payload) } catch { return }

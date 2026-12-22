@@ -1,5 +1,5 @@
 import { AGENT_HOURS_DAYS, GUIDANCE_TEXT_MAX_LENGTH, SUPERVISION_AGE_BANDS } from '@nessie/schemas'
-import { useTranslation } from 'react-i18next'
+import { useSaveStatus } from './useSaveStatus'
 import { useSupervisionPanel } from '../../../components/features/supervision/SupervisionPanel'
 import { useAllowedAgentsPanel } from '../../../components/features/member-rules/AllowedAgentsPanel'
 import { defaultHours, timeZones, useAgentHoursPanel } from '../../../components/features/member-rules/AgentHoursPanel'
@@ -10,20 +10,6 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import type { AccountFrame } from './AccountSection'
 import { AdminContent, useAdminList } from './AdminContent'
 import { clock } from './wall-clock'
-
-export function useSaveStatus() {
-  const { t } = useTranslation('common')
-  return (id: string, save: { state: string; retry: () => void }, error: string | null): AdminItem[] => {
-    if (save.state === 'failed') return [
-      { id, kind: 'notice', tone: 'danger', label: error || t('autosave.failed') },
-      { id: id + '-retry', kind: 'button', label: t('autosave.retry'), run: save.retry },
-    ]
-    if (save.state === 'saved' || save.state === 'saving') return [
-      { id, kind: 'notice', label: t(save.state === 'saving' ? 'autosave.saving' : 'autosave.saved') },
-    ]
-    return []
-  }
-}
 
 export function Supervision({ member, ...frame }: AccountFrame & { member: RulesMember }) {
   const { userId, name } = member

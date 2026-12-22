@@ -1,10 +1,12 @@
 import { NATIVE_UUID_RE } from './chat-location'
+import { segmentMatches, paginationField, skillPagination, slugPattern } from './native-admin-path'
 
 /** Only addresses with an installed native presenter and a matching data source.
  * The Admin menu itself uses MenuColumn. Client tools use the Clients registry.
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  trigger: '/admin/automations/triggers/:triggerId',
   people: '/admin/people',
   billing: '/admin/billing',
   organisation: '/admin/organisation',
@@ -90,44 +92,6 @@ export const NATIVE_ADMIN_PAGES = {
 } as const
 
 export type NativeAdminPage = keyof typeof NATIVE_ADMIN_PAGES
-
-const slugPattern = /^[a-z0-9][a-z0-9_-]{0,199}$/i
-
-function segmentMatches(pattern: string, value = ''): boolean {
-  if (pattern === ':sessionId') {
-    try {
-      const id = decodeURIComponent(value)
-      return id.length > 0 && id.length <= 512 && !['.', '..'].includes(id) && !/[/\\?#\u0000-\u001f\u007f]/.test(id)
-    } catch { return false }
-  }
-  if (pattern === ':key' || pattern === ':memberId') {
-    const key = pattern === ':key'
-    return value.length >= (key ? 2 : 1) && value.length <= (key ? 40 : 30)
-      && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value)
-  }
-  if (pattern === ':slug') return slugPattern.test(value)
-  if (pattern === ':accountId') {
-    const id = /^(?:comms|mailbox|app|tickets|ai-plan|browser)(?::|%3[aA])(.+)$/.exec(value)?.[1]
-    return !!id && NATIVE_UUID_RE.test(id)
-  }
-  if (pattern === ':communicationId') {
-    const id = /^(?:delegation|mailbox)(?::|%3[aA])(.+)$/.exec(value)?.[1]
-    return !!id && NATIVE_UUID_RE.test(id)
-  }
-  return pattern.startsWith(':') ? NATIVE_UUID_RE.test(value) : value === pattern
-}
-
-function paginationField(field: string, value: string) {
-  if (field === 'cursor' && value && value.length <= 2048 && !/[\u0000-\u001f\u007f]/.test(value)) return true
-  if (field === 'direction' && ['forward', 'backward'].includes(value)) return true
-  if (field === 'page' && /^\d{1,9}$/.test(value)) return true
-  if (field === 'limit' && /^[1-9]\d{0,2}$/.test(value)) return true
-  return false
-}
-
-function skillPagination(key: string, value: string) {
-  return paginationField(key, value) || ((key === 'scope' || key === 'trail') && value.length <= 8192)
-}
 
 export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (!address.startsWith('/admin/') || /[#\\\u0000-\u001f]/.test(address)) return
@@ -373,6 +337,15 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if (key === 'automaticMembershipRule' && NATIVE_UUID_RE.test(value)) continue
       if (paginationField(key, value)) continue
       return
+    }
+    return page
+  }
+  if (page === 'trigger') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'scope' && value === path.split('/').at(-1)) continue
+      if (key === 'trail' && value.length <= 8192) continue
+      if (!paginationField(key, value)) return
     }
     return page
   }

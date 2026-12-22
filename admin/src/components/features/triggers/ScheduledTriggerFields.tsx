@@ -14,7 +14,7 @@ type ScheduledTriggerFieldsProps = {
   setForm: Dispatch<SetStateAction<TriggerFormState>>
 }
 
-const CRON_PRESETS = [
+export const CRON_PRESETS = [
   { key: 'hourly', cron: '0 * * * *' },
   { key: 'daily', cron: '0 9 * * *' },
   { key: 'weekdays', cron: '0 9 * * 1-5' },
