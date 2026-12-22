@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Betreiben Sie es dort, wo Ihre Daten liegen sollen.",
-        "text": "Unternehmenskunden können die Nessie-Plattform auf der Infrastruktur ihrer Organisation betreiben, eingerichtet und betreut von unserem Team. Installieren Sie Nessie Computer, um Ihren eigenen Rechner anzubinden."
+        "text": "Wählen Sie Nessie Cloud oder betreiben Sie die vollständige Plattform auf Ihren eigenen Servern."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Dateien · Ihr Storage-Bucket",
           "models": "Modelle · Ihre eigenen KI-Konten"
         },
-        "free": "Von Nessie eingerichtet und betreut"
+        "free": "Alle Funktionen, unbegrenzt viele Benutzer und Agents"
       }
     }
   },
   "pricing": {
     "kicker": "Preise",
-    "title": "Einfache Preise, die mit Ihrem Team wachsen.",
-    "text": "Sie zahlen pro Person und für den genutzten Speicher. KI-Mitarbeitende belegen keinen Platz – sie können Ihre eigenen KI-Konten oder Nessie-Guthaben nutzen.",
+    "title": "Wählen Sie, wo Nessie läuft.",
+    "text": "Nessie Cloud betreiben wir für Sie. Beim Self-Hosting kümmern Sie sich selbst um Server, Updates und Sicherungen.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "pro Nutzer / Monat" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Einladung anfordern"
     },
-    "selfHost": {
-      "title": "Enterprise-Hosting",
-      "text": "Unternehmenskunden können die Nessie-Plattform auf ihrer eigenen Infrastruktur betreiben; wir richten sie gemeinsam mit ihnen ein und betreuen sie. Schreiben Sie dafür an <email/>. Um Ihren eigenen Rechner anzubinden, installieren Sie Nessie Computer.",
-      "cta": "Kontakt zum Enterprise-Hosting"
-    },
     "byo": {
       "title": "Bringen Sie Ihre eigenen KI-Konten mit",
       "text": "Nutzen Sie für unterstützte Modelle Ihr eigenes KI-Abo oder zahlen Sie mit Nessie-Guthaben. Werkzeuge wie die Web-Recherche können auch mit Ihrem eigenen KI-Tarif Guthaben verbrauchen.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "E-Mail", "label": "eine echte Adresse für jeden Agenten, keine Bot-Anbindung" },
       { "value": "24/7", "label": "Agenten arbeiten weiter, während Ihre Leute sich erholen" },
-      { "value": "Ihre Wahl", "label": "der Infrastruktur für Enterprise-Hosting" }
+      { "value": "Ihre Wahl", "label": "beim Hosting-Anbieter" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP-API", "detail": "Bearer-Tokens, dieselbe API wie in den Apps" },
       "mcp": { "label": "mcp", "value": "MCP-Konnektoren", "detail": "Koppeln Sie Claude Code oder Codex, damit sie als Sie arbeiten" },
       "executors": { "label": "Computer", "value": "Nessie Computer", "detail": "macOS-, Linux- und Windows-Rechner" },
-      "data": { "label": "data", "value": "In der EU entwickelt", "detail": "Enterprise-Hosting auf Ihrer Infrastruktur" }
+      "data": { "label": "data", "value": "In der EU entwickelt", "detail": "Nessie auf Ihrer Infrastruktur hosten" }
     }
   },
   "finalCta": {

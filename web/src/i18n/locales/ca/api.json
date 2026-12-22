@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL base",
-    "origin": "Nessie Cloud serveix l'API a https://api.nessie.works. L'autoallotjament de la plataforma és per a clients empresarials; la seva URL base és l'origen en què el seu desplegament serveix l'API —l'operador la defineix com a <code>NESSIE_API_PUBLIC_URL</code>, i aquest mateix valor és el que usa l'API quan ha de generar una URL absoluta pròpia. A la instància que executem, és <code>https://api.nessie.works</code>; una instància de desenvolupament iniciada amb <code>pnpm dev</code> respon a <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud fa servir <code>https://api.nessie.works</code>. Quan l’allotgis tu, fes servir l’adreça de l’API definida a <code>NESSIE_API_PUBLIC_URL</code>. El valor predeterminat de <code>pnpm dev</code> és <code>http://localhost:5454</code>.",
     "cors": "L'aplicació web d'administració és un origen diferent de l'API, de manera que els clients del navegador estan subjectes a una llista blanca de CORS (<code>NESSIE_CORS_ORIGINS</code>). Les peticions d'un script o d'un servidor no tenen origen que comprovar i no hi són afectades."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Obtenir un testimoni",
       "session": "<code>POST /api/auth/session</code> crea una sessió. Respon amb el testimoni d'accés i la identitat del client, i defineix el testimoni de renovació com a cookie HTTP-only separada.",
-      "modes": "Fes servir el proveïdor d'identitat configurat en els desplegaments allotjats i empresarials. El mode local només accepta un correu electrònic i una contrasenya per a un compte local d'una organització sense cap vinculació d'identitat externa."
+      "modes": "Fes servir el proveïdor d'identitat configurat en els desplegaments al núvol i d’allotjament propi. El mode local només accepta un correu electrònic i una contrasenya per a un compte local d'una organització sense cap vinculació d'identitat externa."
     },
     "sso": {
       "heading": "Inici de sessió amb un proveïdor d'identitat",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Comprova la connexió amb l'API",
     "text": [
-      "Prova l'endpoint públic d'estat per comprovar l'amfitrió de l'API abans d'enviar un testimoni. Per a l'allotjament empresarial, substitueix-lo per l'amfitrió de l'API del teu desplegament."
+      "Prova l'endpoint públic d'estat per comprovar l'amfitrió de l'API abans d'enviar un testimoni. Quan l’allotgis tu, substitueix-lo per l'amfitrió de l'API del teu desplegament."
     ],
     "after": [
       "Després d'iniciar sessió, crida <code>GET /api/auth/me</code> amb el testimoni de portador de la sessió i comprova la identitat i l'equip retornats abans de llegir o escriure dades de l'equip. Conserva el testimoni de portador i la galeta de renovació a l'emmagatzematge privat del client. Per a una aplicació d'IA que utilitzi MCP, segueix <mcp>MCP i eines connectades</mcp>."

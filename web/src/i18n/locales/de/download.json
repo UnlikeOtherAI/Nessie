@@ -71,8 +71,8 @@
         "text": "Halten Sie die Dokumente Ihres Teams in einem Ordner auf Ihrem Computer."
       },
       "hosting": {
-        "title": "Enterprise-Hosting",
-        "text": "Unternehmenskunden können die gesamte Nessie-Plattform auf eigenen Servern betreiben, mit unserer Unterstützung."
+        "title": "Nessie selbst hosten",
+        "text": "Betreiben Sie die vollständige Plattform auf Ihrem eigenen Server. Hier finden Sie Lizenz und Installationsschritte."
       }
     }
   },

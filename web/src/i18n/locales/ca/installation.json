@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Allotja la plataforma en una infraestructura empresarial",
-    "intro": "Els clients empresarials poden desplegar la plataforma Nessie a la infraestructura de la seva organització. Per obtenir ajuda amb el desplegament, escriu a <email/>. Per permetre que els agents treballin a la teva màquina, <computers>instal·la Nessie Computer</computers> i connecta’l al teu equip.",
+    "heading": "Executa Nessie a la teva màquina",
+    "intro": "Per connectar un ordinador a un equip existent, <computers>instal·la Nessie Computer</computers>. Per executar tota la plataforma, segueix els passos següents.",
+    "prepare": "Instal·la Git, Bash i Docker amb Compose v2. Abans de començar, consulta la <guide>guia de configuració</guide> per a l’accés als paquets i la configuració.",
+    "open": "Quan els serveis estiguin a punt, obre <app>Nessie</app> en aquesta màquina. Fes servir l’enllaç privat de configuració de l’API per crear el primer compte de propietari. No exposis aquesta instal·lació local a la internet pública.",
+    "production": "Desplegament en un servidor",
     "items": [
       "<strong>PostgreSQL amb <code>pgvector</code>.</strong> És imprescindible i no es pot substituir: les migracions executen <code>CREATE EXTENSION vector</code> i creen columnes <code>vector(1024)</code>. En producció s’utilitza <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 i pnpm.</strong> Tots els Dockerfile de <code>infrastructure/docker/</code> parteixen de <code>node:22-slim</code>, i el repositori fixa el gestor de paquets al <code>package.json</code> de l’arrel (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Executar-ho en una màquina per desenvolupar",
-    "intro": "El repositori inclou un fitxer Compose amb només una base de dades, que és tot el que cal per al cicle de desenvolupament local.",
-    "afterInstall": "Aquest contenidor publica Postgres al port <code>55432</code>, amb l’usuari, la contrasenya i la base de dades anomenats <code>nessie</code>. Desa la cadena de connexió en un fitxer <code>.env</code> a l’arrel del repositori —l’script de desenvolupament de l’API el llegeix— i després aplica les migracions i compila el worker una vegada, perquè en mode local l’API carrega el worker des del seu <code>dist</code> compilat:",
+    "intro": "Compilar des del codi font requereix accés als paquets privats deep.agent i remember.ninja. Consulta els requisits previs a la <guide>guia de configuració</guide>.",
+    "afterInstall": "La base de dades de desenvolupament escolta al port 55432. Defineix <code>DATABASE_URL</code> per a les ordres següents.",
     "afterEnv": "<code>pnpm dev</code> executa l’API i l’administració en paral·lel amb recàrrega en calent, als ports 5454 i 5455. Comprova que l’API respon amb <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Desplegar amb Docker Compose",
-    "intro": "Copia <code>.env.prod.example</code> a <code>.env</code>, al costat de <code>docker-compose.prod.yml</code>, omple’l i després inicia la base de dades, compila, aplica les migracions i inicia els serveis. L’ordre és important: les migracions i les dades inicials s’apliquen amb la base de dades ja en marxa, abans que cap servei comenci a atendre peticions.",
+    "intro": "El fitxer Compose de producció és específic de Nessie Cloud. Requereix dependències de compilació privades, xarxes externes i credencials de serveis. Revisa els <guide>requisits de desplegament</guide> abans d’adaptar-lo a la teva infraestructura.",
     "lint": "Els Dockerfile de producció executen les comprovacions de cada paquet abans de compilar-lo, de manera que qualsevol error en aquestes comprovacions també fa fallar la compilació.",
     "reconcile": {
       "heading": "El pas de reconciliació és obligatori",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Una màquina o un núvol gestionat",
-    "proven": "La ruta Docker Compose d’un sol servidor descrita més amunt és l’única provada: és la que utilitza la producció del projecte, amb la base de dades, l’emmagatzematge d’objectes, l’API, el worker, l’administració i el lloc web com a contenidors darrere d’un proxy invers compartit.",
+    "proven": "Nessie Cloud executa la base de dades, l’emmagatzematge, l’API, el worker, l’administració i el lloc web darrere d’un proxy invers. Una instal·lació local és per fer-la servir en una sola màquina.",
     "enforced": "Escalar més enllà d’una màquina canvia tres coses, que es fan complir i no són simples recomanacions. Fora del mode <code>local</code>, Nessie executa l’API i el worker com a processos separats, i en pot executar diverses còpies. Per això rebutja qualsevol funció que assumeixi que un sol procés és propietari del disc de la màquina: l’emmagatzematge d’objectes al sistema de fitxers (error d’inici), les plantilles d’entorns d’execució amb el proveïdor <code>docker</code> (inactives, i l’aprovisionament falla explícitament) i les eines integrades <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (retornen un error que l’agent pot llegir). Cada rebuig indica l’opció, el mode i què cal utilitzar en comptes d’això.",
     "cloud": "Per al núvol gestionat, el repositori inclou un arbre de Terraform a <code>infrastructure/terraform/</code> per a Google Cloud: l’API com a servei Cloud Run amb almenys una instància —manté un client Postgres <code>LISTEN</code> persistent i executa tasques de manteniment, així que si s’escala a zero s’aturen les notificacions en temps real—; el worker com a grup de workers de Cloud Run, perquè no obre cap port i un servei mai no estaria preparat; una tasca de migració que condiciona cada desplegament; Cloud SQL per a PostgreSQL 17; i un bucket GCS accessible amb el backend compatible amb S3.",
     "unwalked": "<strong>Aquesta ruta està descrita, però no s’ha provat.</strong> El repositori ho deixa clar, igual que aquesta pàgina: no hi ha cap projecte de Google Cloud per a aquesta ruta; no s’ha planificat ni aplicat res de l’arbre en un projecte real; la càrrega multipart a GCS no s’ha provat amb cap bucket real; no s’ha validat el tipus de recurs del grup de workers; i el nombre de salts del proxy de confiança és provisional i s’ha de mesurar. Tampoc no s’hi modelen l’administració ni el lloc públic. Considera-la un punt de partida que cal verificar, no pas un desplegament admès.",

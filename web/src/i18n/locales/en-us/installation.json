@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Host the platform on enterprise infrastructure",
-    "intro": "Enterprise customers can deploy the Nessie platform on their organization’s infrastructure. For deployment help, write to <email/>. To let agents work on your own machine, <computers>install Nessie Computer</computers> and connect it to your team.",
+    "heading": "Run Nessie on your own machine",
+    "intro": "To connect a computer to an existing team, <computers>install Nessie Computer</computers>. To run the whole platform, follow the steps below.",
+    "prepare": "Install Git, Bash and Docker with Compose v2. Check the <guide>setup guide</guide> for package access and configuration before you start.",
+    "open": "Once the services are ready, open <app>Nessie</app> on this machine. Use the private setup link from the API to create the first owner account. Keep this local installation off the public internet.",
+    "production": "Deploying on a server",
     "items": [
       "<strong>PostgreSQL with <code>pgvector</code>.</strong> Not optional, and not substitutable — the migrations run <code>CREATE EXTENSION vector</code> and create <code>vector(1024)</code> columns. Production runs <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 and pnpm.</strong> Every Dockerfile in <code>infrastructure/docker/</code> builds on <code>node:22-slim</code>, and the repository pins its package manager in the root <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Running it on one machine, for development",
-    "intro": "The repository ships a Compose file with just a database in it, which is all the local loop needs.",
-    "afterInstall": "That container publishes Postgres on <code>55432</code> with the user, password and database all named <code>nessie</code>. Put the connection string in a <code>.env</code> at the repository root — the API’s dev script reads it — then apply the migrations and build the worker once, because in local mode the API loads the worker from its built <code>dist</code>:",
+    "intro": "Building from source requires access to the private deep.agent and remember.ninja packages. Use the <guide>setup guide</guide> for the prerequisites.",
+    "afterInstall": "The development database listens on port 55432. Set <code>DATABASE_URL</code> for the commands below.",
     "afterEnv": "<code>pnpm dev</code> runs the API and the admin in parallel with hot reload, on 5454 and 5455. Check the API answered with <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Deploying with Docker Compose",
-    "intro": "Copy <code>.env.prod.example</code> to <code>.env</code> beside <code>docker-compose.prod.yml</code> and fill it in, then bring the database up, build, migrate and start. The order matters: the migrations and the seeds run against a database that is already up, before any service is serving.",
+    "intro": "The production Compose file is specific to Nessie Cloud. It requires private build dependencies, external networks and service credentials. Review the <guide>deployment requirements</guide> before adapting it to your infrastructure.",
     "lint": "The production Dockerfiles run each package’s lint before building it, so a lint failure is a build failure.",
     "reconcile": {
       "heading": "The reconcile step is not optional",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "One machine, or a managed cloud",
-    "proven": "The single-host Docker Compose path above is the one that is proven: it is what the project’s own production runs, on a single server, with the database, object storage, API, worker, admin and site as containers behind a shared reverse proxy.",
+    "proven": "Nessie Cloud runs the database, storage, API, worker, admin and website behind a reverse proxy. A local installation is for use on one machine.",
     "enforced": "Scaling past one machine changes three things, all of which are enforced rather than advised. Outside <code>local</code> mode Nessie runs the API and the worker as separate processes, and as several copies of each, so any capability that assumes one process owns the machine’s disk is refused: filesystem object storage (a start-up failure), execution-environment templates with the <code>docker</code> provider (inert, and provisioning fails loudly), and the <code>file_read</code>, <code>file_write</code> and <code>file_glob</code> builtin tools (a failed tool result the agent can read). Each refusal names the setting, the mode, and what to use instead.",
     "cloud": "For a managed cloud the repository carries a Terraform tree in <code>infrastructure/terraform/</code> targeting Google Cloud: the API as a Cloud Run service with a minimum of one instance — it holds a persistent Postgres <code>LISTEN</code> client and runs maintenance sweeps, so scaling it to zero stops realtime delivery — the worker as a Cloud Run worker pool, because it binds no port and a Service would never become ready, a migrate job that gates every rollout, Cloud SQL for PostgreSQL 17, and a GCS bucket reached through the S3-compatible backend.",
     "unwalked": "<strong>That path is written, not walked.</strong> The repository says so plainly, and so does this page: no Google Cloud project exists for it, nothing in the tree has been planned or applied against a real project, the multipart upload path to GCS is untested against a real bucket, the worker-pool resource type is unvalidated, and the trusted-proxy hop count in it is a placeholder to be measured rather than a measurement. The admin and the public site are not modeled there at all. Treat it as a starting point you verify, not a supported deployment.",

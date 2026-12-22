@@ -1,5 +1,5 @@
 {
-  "intro": "Installieren Sie Nessie Computer auf dem Rechner, der die Arbeit erledigen soll, und zwar unter dem Konto, dem die benötigten Ordner und Programme gehören. Nessie Computer verbindet sich mit Ihrem Nessie-Team. Das Hosting der Nessie-Plattform selbst erfordert eine separate Enterprise-Einrichtung.",
+  "intro": "Installieren Sie Nessie Computer auf dem Rechner, der die Arbeit erledigen soll, und zwar unter dem Konto, dem die benötigten Ordner und Programme gehören. Nessie Computer verbindet sich mit Ihrem Nessie-Team. Das Hosting der Nessie-Plattform ist eine separate Installation.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installieren",
   "macos": {

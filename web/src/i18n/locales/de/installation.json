@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Plattform auf Enterprise-Infrastruktur hosten",
-    "intro": "Enterprise-Kunden können die Nessie-Plattform auf ihrer Organisationsinfrastruktur bereitstellen. Wenn Sie Hilfe bei der Bereitstellung benötigen, schreiben Sie an <email/>. Damit Agents auf Ihrem eigenen Rechner arbeiten können, <computers>installieren Sie Nessie Computer</computers> und verbinden Sie es mit Ihrem Team.",
+    "heading": "Nessie auf dem eigenen Rechner betreiben",
+    "intro": "Um einen Computer mit einem bestehenden Team zu verbinden, <computers>installieren Sie Nessie Computer</computers>. Um die gesamte Plattform zu betreiben, folgen Sie den Schritten unten.",
+    "prepare": "Installieren Sie Git, Bash und Docker mit Compose v2. Prüfen Sie vor dem Start in der <guide>Einrichtungsanleitung</guide> den Paketzugriff und die Konfiguration.",
+    "open": "Sobald die Dienste bereit sind, öffnen Sie <app>Nessie</app> auf diesem Rechner. Erstellen Sie über den privaten Einrichtungslink der API das erste Inhaberkonto. Machen Sie diese lokale Installation nicht über das öffentliche Internet erreichbar.",
+    "production": "Bereitstellung auf einem Server",
     "items": [
       "<strong>PostgreSQL mit <code>pgvector</code>.</strong> Nicht optional und nicht ersetzbar: Die Migrationen führen <code>CREATE EXTENSION vector</code> aus und erstellen Spalten vom Typ <code>vector(1024)</code>. In der Produktion läuft <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 und pnpm.</strong> Alle Dockerfiles in <code>infrastructure/docker/</code> basieren auf <code>node:22-slim</code>, und das Repository legt den Paketmanager in der obersten <code>package.json</code> fest (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Für die Entwicklung auf einem Rechner ausführen",
-    "intro": "Das Repository enthält eine Compose-Datei, die nur eine Datenbank startet. Das genügt für den lokalen Entwicklungsablauf.",
-    "afterInstall": "Der Container stellt Postgres auf Port <code>55432</code> bereit; Benutzer, Passwort und Datenbank heißen jeweils <code>nessie</code>. Tragen Sie die Verbindungszeichenfolge in eine <code>.env</code>-Datei im Stammverzeichnis des Repositorys ein – das Dev-Skript der API liest sie dort aus. Wenden Sie anschließend die Migrationen an und erstellen Sie den Worker einmal, da die API ihn im Modus local aus seinem erstellten <code>dist</code>-Verzeichnis lädt:",
+    "intro": "Für den Build aus dem Quellcode benötigen Sie Zugriff auf die privaten Pakete deep.agent und remember.ninja. Die Voraussetzungen finden Sie in der <guide>Einrichtungsanleitung</guide>.",
+    "afterInstall": "Die Entwicklungsdatenbank lauscht auf Port 55432. Setzen Sie <code>DATABASE_URL</code> für die folgenden Befehle.",
     "afterEnv": "<code>pnpm dev</code> startet API und Admin-Oberfläche parallel mit Hot Reload auf den Ports 5454 und 5455. Prüfen Sie, ob die API auf <code>GET /api/health</code> antwortet."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Mit Docker Compose bereitstellen",
-    "intro": "Kopieren Sie <code>.env.prod.example</code> als <code>.env</code> neben <code>docker-compose.prod.yml</code> und füllen Sie die Datei aus. Starten Sie dann die Datenbank, erstellen Sie die Images, wenden Sie die Migrationen an und starten Sie die Dienste. Die Reihenfolge ist wichtig: Migrationen und Seed-Daten werden auf einer bereits laufenden Datenbank ausgeführt, bevor irgendein Dienst Anfragen entgegennimmt.",
+    "intro": "Die Compose-Datei für die Produktion ist speziell auf Nessie Cloud zugeschnitten. Sie benötigt private Build-Abhängigkeiten, externe Netzwerke und Zugangsdaten für Dienste. Prüfen Sie die <guide>Anforderungen an die Bereitstellung</guide>, bevor Sie sie an Ihre Infrastruktur anpassen.",
     "lint": "Die Produktions-Dockerfiles führen vor dem Erstellen jedes Pakets dessen Lint-Prüfung aus. Ein Lint-Fehler lässt daher auch den Build fehlschlagen.",
     "reconcile": {
       "heading": "Der Schritt reconcile ist erforderlich",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Ein Rechner oder eine verwaltete Cloud",
-    "proven": "Der oben beschriebene Docker-Compose-Betrieb auf einem einzelnen Host ist der nachgewiesene Weg: So läuft auch die Produktion des Projekts auf einem einzigen Server. Datenbank, Objektspeicher, API, Worker, Admin-Oberfläche und Website laufen dort als Container hinter einem gemeinsamen Reverse-Proxy.",
+    "proven": "Nessie Cloud betreibt Datenbank, Speicher, API, Worker, Admin-Oberfläche und Website hinter einem Reverse-Proxy. Eine lokale Installation ist für die Nutzung auf einem Rechner gedacht.",
     "enforced": "Beim Betrieb auf mehreren Rechnern ändern sich drei Dinge. Alle drei werden technisch erzwungen und nicht nur empfohlen. Außerhalb des Modus <code>local</code> laufen API und Worker als getrennte Prozesse und jeweils in mehreren Kopien. Deshalb werden Funktionen abgelehnt, die voraussetzen, dass ein einzelner Prozess die Festplatte des Rechners besitzt: dateisystembasierter Objektspeicher (Fehler beim Start), Vorlagen für Ausführungsumgebungen mit dem Anbieter <code>docker</code> (inaktiv; die Bereitstellung schlägt mit einer klaren Fehlermeldung fehl) sowie die integrierten Werkzeuge <code>file_read</code>, <code>file_write</code> und <code>file_glob</code> (der Agent erhält ein lesbares Fehlerergebnis). Jede Ablehnung nennt die Einstellung, den Modus und die geeignete Alternative.",
     "cloud": "Für eine verwaltete Cloud enthält das Repository eine Terraform-Struktur für Google Cloud unter <code>infrastructure/terraform/</code>: die API als Cloud-Run-Dienst mit mindestens einer Instanz – sie hält einen dauerhaften Postgres-<code>LISTEN</code>-Client und führt Wartungsdurchläufe aus, daher würde eine Skalierung auf null die Echtzeit-Zustellung stoppen –, den Worker als Cloud-Run-Worker-Pool, da er keinen Port öffnet und ein Service nie den Bereitschaftsstatus erreichen würde, einen Migration-Job als Voraussetzung für jedes Rollout, Cloud SQL für PostgreSQL 17 und einen GCS-Bucket über das S3-kompatible Backend.",
     "unwalked": "<strong>Dieser Weg ist beschrieben, aber nicht erprobt.</strong> Das Repository sagt dies ausdrücklich, und diese Seite ebenso: Dafür gibt es kein Google-Cloud-Projekt. Nichts in diesem Verzeichnisbaum wurde für ein echtes Projekt geplant oder angewendet. Der Multipart-Upload zu GCS wurde nicht mit einem echten Bucket getestet, der Ressourcentyp des Worker-Pools ist nicht validiert, und die Anzahl der vertrauenswürdigen Proxy-Sprünge ist ein noch zu messender Platzhalter. Admin-Oberfläche und öffentliche Website sind dort überhaupt nicht modelliert. Betrachten Sie den Ansatz als Ausgangspunkt für eigene Überprüfungen, nicht als unterstütztes Deployment.",

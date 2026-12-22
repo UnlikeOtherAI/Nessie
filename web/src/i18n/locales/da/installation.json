@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Host platformen på enterprise-infrastruktur",
-    "intro": "Enterprisekunder kan implementere Nessie-platformen på deres organisations infrastruktur. Skriv til <email/> for hjælp til implementering. Hvis agenter skal arbejde på din egen maskine, skal du <computers>installere Nessie Computer</computers> og forbinde den til dit team.",
+    "heading": "Kør Nessie på din egen maskine",
+    "intro": "For at forbinde en computer til et eksisterende team skal du <computers>installere Nessie Computer</computers>. Følg trinnene nedenfor for at køre hele platformen.",
+    "prepare": "Installér Git, Bash og Docker med Compose v2. Se <guide>opsætningsvejledningen</guide> om pakkeadgang og konfiguration, før du går i gang.",
+    "open": "Når tjenesterne er klar, skal du åbne <app>Nessie</app> på denne maskine. Brug det private opsætningslink fra API’et til at oprette den første ejerkonto. Hold denne lokale installation væk fra det offentlige internet.",
+    "production": "Udrulning på en server",
     "items": [
       "<strong>PostgreSQL med <code>pgvector</code>.</strong> Det er påkrævet og kan ikke erstattes — migreringerne kører <code>CREATE EXTENSION vector</code> og opretter kolonner af typen <code>vector(1024)</code>. Produktion bruger <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 og pnpm.</strong> Alle Dockerfiles i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, og pakkemanageren er fastlåst i roden af <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Kør det på én maskine til udvikling",
-    "intro": "Repositoryet indeholder en Compose-fil med kun en database, hvilket er alt, den lokale udviklingsproces behøver.",
-    "afterInstall": "Containeren eksponerer Postgres på <code>55432</code>, og bruger, adgangskode og database hedder alle <code>nessie</code>. Læg forbindelsesstrengen i en <code>.env</code>-fil i repositoryets rod — API'ets udviklingsscript læser den — og anvend derefter migreringerne og byg workeren én gang. I lokal tilstand indlæser API'et workeren fra dens byggede <code>dist</code>:",
+    "intro": "At bygge fra kildekoden kræver adgang til de private pakker deep.agent og remember.ninja. Se forudsætningerne i <guide>opsætningsvejledningen</guide>.",
+    "afterInstall": "Udviklingsdatabasen lytter på port 55432. Sæt <code>DATABASE_URL</code> til kommandoerne nedenfor.",
     "afterEnv": "<code>pnpm dev</code> kører API'et og admin parallelt med hot reload på port 5454 og 5455. Kontrollér, at API'et svarer på <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Udrul med Docker Compose",
-    "intro": "Kopiér <code>.env.prod.example</code> til <code>.env</code> ved siden af <code>docker-compose.prod.yml</code>, udfyld den, og start derefter databasen, byg, migrér og start tjenesterne. Rækkefølgen er vigtig: migreringer og seed-data køres mod en database, der allerede er startet, før nogen tjeneste modtager trafik.",
+    "intro": "Compose-filen til produktion er specifik for Nessie Cloud. Den kræver private build-afhængigheder, eksterne netværk og loginoplysninger til tjenester. Gennemgå <guide>udrulningskravene</guide>, før du tilpasser den til din infrastruktur.",
     "lint": "Produktions-Dockerfiles kører lint for hver pakke, før den bygges, så en lintfejl får bygningen til at fejle.",
     "reconcile": {
       "heading": "Reconcile-trinnet er påkrævet",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Én maskine eller en administreret cloud",
-    "proven": "Docker Compose på én vært, som beskrevet ovenfor, er den afprøvede løsning: Det er den opsætning, projektets egen produktion bruger på én server med database, objektlager, API, worker, admin og hjemmeside som containere bag en delt reverse proxy.",
+    "proven": "Nessie Cloud kører database, lager, API, worker, admin og hjemmeside bag en reverse proxy. En lokal installation er til brug på én maskine.",
     "enforced": "Skalering til flere maskiner ændrer tre ting, og de håndhæves af systemet i stedet for blot at være anbefalinger. Uden for tilstanden <code>local</code> kører Nessie API og worker som separate processer og i flere kopier. Derfor afvises funktioner, der forudsætter, at én proces ejer maskinens disk: filsystembaseret objektlager (stopper ved opstart), skabeloner til eksekveringsmiljøer med udbyderen <code>docker</code> (inaktive, og klargøring fejler tydeligt) samt de indbyggede værktøjer <code>file_read</code>, <code>file_write</code> og <code>file_glob</code> (giver agenten et fejlet værktøjsresultat). Hver afvisning angiver indstillingen, tilstanden og hvad der skal bruges i stedet.",
     "cloud": "Til en administreret cloud indeholder repositoryet et Terraform-træ i <code>infrastructure/terraform/</code>, der er rettet mod Google Cloud: API'et som en Cloud Run-tjeneste med mindst én instans — den holder en vedvarende Postgres-<code>LISTEN</code>-forbindelse og kører vedligeholdelsesopgaver, så realtidslevering stopper, hvis den skaleres til nul — workeren som en Cloud Run-worker-pool, fordi den ikke åbner en port og derfor aldrig ville blive klar som en Service, et migreringsjob, der blokerer hver udrulning, Cloud SQL til PostgreSQL 17 og en GCS-bucket via den S3-kompatible backend.",
     "unwalked": "<strong>Den løsning er beskrevet, men ikke afprøvet.</strong> Repositoryet siger det tydeligt, og det gør denne side også: Der findes ikke noget Google Cloud-projekt til den, intet i træet er planlagt eller anvendt mod et rigtigt projekt, multipart-upload til GCS er ikke testet mod en rigtig bucket, worker-pool-ressourcetypen er ikke valideret, og antallet af betroede proxyhop er en pladsholder, der skal måles. Admin og den offentlige hjemmeside er heller ikke modelleret dér. Betragt løsningen som et udgangspunkt, du selv skal verificere, ikke som en understøttet installation.",
