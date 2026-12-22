@@ -1,8 +1,13 @@
 package works.nessie.chat
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import java.util.Date
 import org.json.JSONObject
@@ -12,9 +17,6 @@ import works.nessie.ui.*
 internal enum class OutboxPanel(val title: String) {
     Schedule("b.schedule.confirm"),
     SendBack("b.sendBack.submit"),
-    History("b.history.title"),
-    Reasons("b.brief.title"),
-    Signature("s.library.myChoice"),
     Sender("b.brief.from"),
 }
 
@@ -51,40 +53,191 @@ internal fun OutboxSenderPanel(session: PageSession, from: String, senders: List
     Column { for (row in senders) NessieChoiceRow(row.text("address"), isSelected = false, { choose(row.id) }) }
 }
 
-/** Why the agent prepared the message: its reason, what it found and where. */
+/** Inline bottom context under an Outbox email: revision history, agent reasoning,
+ * findings with source attribution, and tappable evidence/sources. */
 @Composable
-internal fun OutboxReasonsPanel(session: PageSession, item: JSONObject, open: (String) -> Unit) {
+internal fun OutboxContextSection(session: PageSession, item: JSONObject, path: String, open: (String) -> Unit) {
     val browser = LocalUriHandler.current
-    for (words in listOf(item.text("reason")) + item.rows("findings").map { it.text("text") }) {
-        if (words.isNotBlank()) NessiePageMargin { NessieText(words, selectable = true) }
+    val status = item.text("status")
+    val agent = item.obj("agent")
+    val hasAgent = !item.isNull("agent")
+    val agentName = if (hasAgent) agent.clientMarketingLabel() else ""
+    val rewriteNote = if (item.optBoolean("rewritten") && hasAgent && !item.isNull("sentBack")) {
+        item.obj("sentBack").text("note")
+    } else ""
+    val version = item.optInt("contentVersion", 1).coerceAtLeast(1)
+    val hasHistory = rewriteNote.isNotEmpty() || version > 1 || status in listOf("scheduled", "sending", "sent")
+    val reason = item.text("reason")
+    val findings = item.rows("findings")
+    val evidence = item.rows("evidence")
+    val hasContext = hasAgent || reason.isNotEmpty() || findings.isNotEmpty() || evidence.isNotEmpty()
+    if (!hasHistory && !hasContext) return
+
+    var historyOpen by remember(item.id) { mutableStateOf(false) }
+    var reasonOpen by remember(item.id) { mutableStateOf(true) }
+    var findingsOpen by remember(item.id) { mutableStateOf(true) }
+    var evidenceOpen by remember(item.id) { mutableStateOf(true) }
+    val evidenceTitles = remember(evidence) {
+        evidence.mapNotNull { entry -> entry.id.takeIf(String::isNotEmpty)?.let { it to entry.clientMarketingLabel() } }
+            .toMap()
     }
-    Column {
-        for (evidence in item.rows("evidence")) {
-            val link = evidence.text("href")
-            val follow: (() -> Unit)? = when {
-                link.startsWith("/") && !link.startsWith("//") -> ({ open(link) })
-                Uri.parse(link).scheme == "https" -> ({ runCatching { browser.openUri(link) } })
-                else -> null
+    val preparedTime = item.text("preparedAt").takeIf(String::isNotEmpty)?.let(session.copy::date).orEmpty()
+    val channelLabel = outreachCopy(session, "r.channels." + item.text("channel"))
+    val preparedSummary = when {
+        agentName.isNotEmpty() && preparedTime.isNotEmpty() -> outreachCopy(
+            session, "b.reader.via", "agent" to agentName, "channel" to channelLabel, "time" to preparedTime,
+        )
+        preparedTime.isNotEmpty() -> outreachCopy(
+            session, "b.followup.prepared", "channel" to channelLabel, "time" to preparedTime,
+        )
+        else -> agentName
+    }
+
+    Column(Modifier.padding(top = NessieSpace.s24, bottom = NessieSpace.s24)) {
+        if (hasHistory) {
+            NessieDivider()
+            NessieDisclosure(
+                title = outreachCopy(session, "b.history.title"),
+                isExpanded = historyOpen,
+                onToggle = { historyOpen = it },
+                detail = "v$version",
+            ) {
+                Column(
+                    Modifier.padding(bottom = NessieSpace.s8),
+                    verticalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+                ) {
+                    if (rewriteNote.isNotEmpty()) {
+                        NessiePageMargin {
+                            Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s6)) {
+                                NessieText(
+                                    outreachCopy(session, "b.notice.rewritten", "agent" to agentName),
+                                    role = NessieTextRole.Footnote,
+                                    color = NessieColorRole.InkMuted,
+                                )
+                                NessieInset { NessieText(rewriteNote, selectable = true) }
+                            }
+                        }
+                    }
+                    OutboxVersions(session, path)
+                }
             }
-            NessieListRow(evidence.clientMarketingLabel(), subtitle = evidence.text("detail").ifEmpty { null },
-                leading = NessieRowLeading.Icon(NessieIconName.Link),
-                accessory = if (follow == null) null else NessieRowAccessory.Chevron, onClick = follow)
+        }
+        if (hasContext) {
+            NessieDivider()
+            Column(
+                Modifier.padding(top = NessieSpace.s12, bottom = NessieSpace.s4),
+                verticalArrangement = Arrangement.spacedBy(NessieSpace.s4),
+            ) {
+                NessieSectionHeader(outreachCopy(session, "b.brief.title"))
+                if (preparedSummary.isNotEmpty()) {
+                    NessiePageMargin {
+                        NessieText(preparedSummary, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+                    }
+                }
+            }
+            if (reason.isNotEmpty()) {
+                val reasonTitle = if (agentName.isNotEmpty()) {
+                    outreachCopy(session, "b.brief.reasonBy", "agent" to agentName)
+                } else outreachCopy(session, "b.brief.title")
+                NessieDisclosure(reasonTitle, isExpanded = reasonOpen, onToggle = { reasonOpen = it }) {
+                    NessiePageMargin(Modifier.padding(bottom = NessieSpace.s12)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s12),
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            if (agentName.isNotEmpty()) NessieAvatar(agentName, size = NessieAvatarSize.Sm)
+                            NessieText(reason, Modifier.weight(1f), selectable = true)
+                        }
+                    }
+                }
+            }
+            if (findings.isNotEmpty()) {
+                NessieDisclosure(
+                    outreachCopy(session, "b.brief.findings"),
+                    isExpanded = findingsOpen,
+                    onToggle = { findingsOpen = it },
+                ) {
+                    NessiePageMargin(Modifier.padding(bottom = NessieSpace.s12)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s8)) {
+                            for (finding in findings) {
+                                val text = finding.text("text")
+                                if (text.isBlank()) continue
+                                val sourceTitle = evidenceTitles[finding.text("evidenceId")].orEmpty()
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+                                    verticalAlignment = Alignment.Top,
+                                ) {
+                                    NessieIcon(
+                                        NessieIconName.Check,
+                                        Modifier.padding(top = NessieSpace.s4),
+                                        size = NessieIconSize.Sm,
+                                        color = NessieColorRole.SuccessText,
+                                    )
+                                    Column(
+                                        Modifier.weight(1f),
+                                        verticalArrangement = Arrangement.spacedBy(NessieSpace.s2),
+                                    ) {
+                                        NessieText(text, selectable = true)
+                                        if (sourceTitle.isNotEmpty()) {
+                                            NessieText(
+                                                outreachCopy(session, "b.brief.source", "title" to sourceTitle),
+                                                role = NessieTextRole.Footnote,
+                                                color = NessieColorRole.InkMuted,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (evidence.isNotEmpty()) {
+                NessieDisclosure(
+                    outreachCopy(session, "b.brief.evidence", "count" to evidence.size),
+                    isExpanded = evidenceOpen,
+                    onToggle = { evidenceOpen = it },
+                ) {
+                    Column(Modifier.padding(bottom = NessieSpace.s12)) {
+                        for (entry in evidence) {
+                            val link = entry.text("href")
+                            val follow: (() -> Unit)? = when {
+                                link.startsWith("/") && !link.startsWith("//") -> ({ open(link) })
+                                Uri.parse(link).scheme == "https" -> ({ runCatching { browser.openUri(link) } })
+                                else -> null
+                            }
+                            val kind = entry.text("kind")
+                            val kindKey = "b.evidence.kinds.$kind"
+                            val kindLabel = if (kind.isNotEmpty()) {
+                                outreachCopy(session, kindKey).takeIf { it != kindKey }.orEmpty()
+                            } else ""
+                            val subtitle = listOf(kindLabel, entry.text("detail"))
+                                .filter(String::isNotBlank)
+                                .joinToString(" · ")
+                                .ifEmpty { null }
+                            NessieListRow(
+                                title = entry.clientMarketingLabel(),
+                                subtitle = subtitle,
+                                leading = NessieRowLeading.Icon(outboxEvidenceIcon(kind)),
+                                accessory = if (follow == null) null else NessieRowAccessory.Chevron,
+                                onClick = follow,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
-@Composable
-internal fun OutboxSignaturePanel(session: PageSession, signature: ComposerSignature, done: () -> Unit) {
-    fun choose(id: String) {
-        if (signature.idle) signature.choose(id)
-        done()
-    }
-    Column {
-        NessieChoiceRow(outreachCopy(session, "s.library.default"), signature.chosen.isEmpty(), { choose("") })
-        for (template in signature.choices) {
-            NessieChoiceRow(template.clientMarketingLabel(), signature.chosen == template.id, { choose(template.id) })
-        }
-    }
+private fun outboxEvidenceIcon(kind: String): NessieIconName = when (kind) {
+    "conversation" -> NessieIconName.Conversations
+    "dashboard" -> NessieIconName.Dashboard
+    "document" -> NessieIconName.FileText
+    "file" -> NessieIconName.File
+    "record" -> NessieIconName.Contacts
+    "research" -> NessieIconName.Search
+    else -> NessieIconName.Link
 }
 
 /** The saved versions of a message, newest first. One opens in place to show what it said. */

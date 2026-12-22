@@ -1,6 +1,10 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.async
@@ -64,6 +68,7 @@ internal class ComposerSignature(
     val choices = if (catalog.optBoolean("canChoose")) catalog.rows("templates") else emptyList()
     val chosen = catalog.text("signatureId")
     val active = value != null && value.configured && value.settings.optBoolean("enabled")
+    val canToggle = value != null && value.configured && value.settings.optBoolean("canManage")
     val canTurnOn = value != null && value.configured && !active && value.settings.optBoolean("canManage")
     val canAdd = value != null && !value.configured &&
         (catalog.optBoolean("canManageTeam") || value.overview.optBoolean("canManage"))
@@ -73,11 +78,14 @@ internal class ComposerSignature(
         reload()
     }
 
-    fun turnOn(done: () -> Unit = {}) = actions.submit("enable", session.mail("sig.mailbox.saveError")) {
-        session.exchange(requireNotNull(value).account, "PUT", clientMarketingBody("enabled" to true))
-        done()
-        reload()
-    }
+    fun setEnabled(enabled: Boolean, done: () -> Unit = {}) =
+        actions.submit("enable", session.mail("sig.mailbox.saveError")) {
+            session.exchange(requireNotNull(value).account, "PUT", clientMarketingBody("enabled" to enabled))
+            done()
+            reload()
+        }
+
+    fun turnOn(done: () -> Unit = {}) = setEnabled(true, done)
 
     fun add() = session.open("/admin/email-addresses?tab=signature")
 }
@@ -140,6 +148,65 @@ private fun SignatureFields(
             PageButton(session.mail("sig.compose.turnOn"), editable) { signature.turnOn { change?.invoke(true) } }
         }
         signature.canAdd -> PageButton(session.mail("sig.compose.addCompany"), editable, signature::add)
+    }
+}
+
+/** Inline signature controls and preview shown under an Outbox email. */
+@Composable
+internal fun OutboxSignatureSection(session: PageSession, signature: ComposerSignature, editable: Boolean) {
+    val hasControls = editable && (signature.canToggle || signature.choices.isNotEmpty() || signature.canAdd)
+    val hasPreview = signature.active && signature.value != null
+    val hasError = signature.failed || signature.error != null
+    if (!hasControls && !hasPreview && !hasError) return
+    Column(Modifier.padding(top = NessieSpace.s16), verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
+        if (hasError) {
+            NessiePageMargin {
+                NessieErrorState(
+                    signature.error ?: session.mail("sig.panel.loadError"),
+                    layout = NessieStateLayout.Inline,
+                    onRetry = signature.reload,
+                )
+            }
+        }
+        if (editable && signature.canToggle) {
+            NessieSwitchRow(
+                title = outreachCopy(session, "s.compose.toggle"),
+                value = signature.active,
+                onChange = { next -> if (signature.idle) signature.setEnabled(next) },
+                detail = outreachCopy(session, if (signature.active) "s.compose.included" else "s.compose.excluded"),
+                isBusy = !signature.idle,
+            )
+        }
+        if (editable && signature.choices.isNotEmpty() && (signature.active || !signature.canToggle)) {
+            val options = listOf(NessieOption("", outreachCopy(session, "s.library.default"))) +
+                signature.choices.map { NessieOption(it.id, it.clientMarketingLabel()) }
+            val choiceLabel = outreachCopy(session, "s.library.myChoice")
+            NessiePageMargin {
+                NessieFormField(choiceLabel) {
+                    NessieSelect(
+                        placeholder = choiceLabel,
+                        value = signature.chosen,
+                        onChange = { next -> if (signature.idle) signature.choose(next) },
+                        options = options,
+                        enabled = signature.idle,
+                    )
+                }
+            }
+        }
+        if (editable && signature.canAdd) {
+            NessiePageMargin {
+                NessieLink(outreachCopy(session, "s.compose.addCompany"), signature::add)
+            }
+        }
+        if (hasPreview) {
+            signature.value?.let { current ->
+                NessiePageMargin {
+                    Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
+                        SignaturePreview(session, current)
+                    }
+                }
+            }
+        }
     }
 }
 

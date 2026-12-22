@@ -92,17 +92,19 @@ struct ReachReader: View {
   }
 
   private var letter: some View {
-    NessieScreen(spacing: NessieSpace.s0, onRefresh: { await reload() }) {
+    NessieScreen(spacing: NessieSpace.s0, onRefresh: { await reload() }, content: {
       notices
       if admitted && item != .null {
         ReachLetter(
           api: api, item: item, draft: $edit.draft, address: $address, editable: editable, senders: senders,
           media: media, editor: editor, signature: signature, attachments: attachments,
-          reloadSignature: { Task { await loadSignature() } })
+          reloadSignature: { Task { await loadSignature() } }, navigate: navigate)
+        ReachOutboxContextSection(api: api, item: item, path: path, navigate: navigate)
+          .id(id)
       } else if error.isEmpty {
         NessieSkeleton(.detail)
       }
-    }
+    })
     .disabled(busy)
     .safeAreaInset(edge: .top, spacing: NessieSpace.s0) { if busy { NessieSpinner() } }
     .safeAreaInset(edge: .bottom, spacing: NessieSpace.s0) {
@@ -190,20 +192,7 @@ struct ReachReader: View {
   }
 
   private var emailOptions: [NessieMenuItem] {
-    var items = [tracking]
-    if !signature.choices.isEmpty {
-      items.append(NessieMenuItem(reachText("s.library.myChoice"), icon: .pencilLine) { show(.signature) })
-    }
-    if signature.canTurnOn {
-      items.append(NessieMenuItem(reachText("s.compose.turnOn"), icon: .pencilLine) {
-        Task { await signature.turnOn(api) }
-      })
-    } else if signature.canAdd {
-      items.append(NessieMenuItem(reachText("s.compose.addCompany"), icon: .pencilLine) {
-        navigate("/admin/email-addresses?tab=signature")
-      })
-    }
-    return items
+    [tracking]
   }
 
   private var tracking: NessieMenuItem {
@@ -213,26 +202,19 @@ struct ReachReader: View {
         navigate("/comms/email-tracking")
       }
     }
-    let on = item["trackingAllowed"] != .flag(false) && edit.draft["trackOpens"] != .flag(false)
-    return NessieMenuItem(label, icon: .eye, disabled: item["trackingAllowed"] == .flag(false), selected: on) {
-      edit.draft["trackOpens"] = .flag(!on)
+    let enabled = item["trackingAllowed"] != .flag(false) && edit.draft["trackOpens"] != .flag(false)
+    return NessieMenuItem(label, icon: .eye, disabled: item["trackingAllowed"] == .flag(false), selected: enabled) {
+      edit.draft["trackOpens"] = .flag(!enabled)
     }
   }
 
   private var reading: [NessieMenuItem] {
-    var items: [NessieMenuItem] = []
-    if editable && edit.editedByPerson {
-      items.append(NessieMenuItem(reachText("b.message.restore"), icon: .undo) {
+    guard editable && edit.editedByPerson else { return [] }
+    return [
+      NessieMenuItem(reachText("b.message.restore"), icon: .undo) {
         edit.draft.merge(item["agentMessage"].reachObject) { $1 }
-      })
-    }
-    if item["contentVersion"].count > 1 || ["scheduled", "sending", "sent"].contains(status) {
-      items.append(NessieMenuItem(reachText("b.history.title"), icon: .history) { show(.history) })
-    }
-    if !item["reason"].text.isEmpty || !item["findings"].items.isEmpty || !item["evidence"].items.isEmpty {
-      items.append(NessieMenuItem(reachText("b.brief.title"), icon: .circleHelp) { show(.reasons) })
-    }
-    return items
+      }
+    ]
   }
 
   private var refusal: NessieMenuItem {
@@ -259,7 +241,6 @@ struct ReachReader: View {
       NessieSheetAction(reachText("b.sendBack.submit"), disabled: blank(note) || busy, isLoading: busy) {
         perform("send-back")
       }
-    case .history, .reasons, .signature: nil
     }
   }
 
@@ -268,21 +249,13 @@ struct ReachReader: View {
     switch panel {
     case .schedule: ReachSchedulePanel(item: item, date: $edit.date)
     case .sendBack: ReachSendBackPanel(note: $note, everyWaiting: $every, others: others)
-    case .history: ReachVersions(api: api, path: path)
-    case .reasons:
-      ReachReasonsPanel(item: item) { href in showsPanel = false; navigate(href) }
-    case .signature:
-      ReachSignaturePanel(signature: signature) { choice in
-        Task {
-          await signature.choose(choice, api: api, address: sender?["address"].text ?? "")
-          showsPanel = false
-        }
-      }
     }
   }
+}
 
-  // MARK: - Reading and answering
+// MARK: - Reading and answering
 
+extension ReachReader {
   @MainActor private func follow() async {
     await reload()
     while !Task.isCancelled {

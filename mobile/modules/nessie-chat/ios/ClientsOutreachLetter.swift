@@ -18,6 +18,7 @@ struct ReachLetter: View {
   let signature: ReachSignatureState
   let attachments: ReachAttachments
   let reloadSignature: () -> Void
+  let navigate: (String) -> Void
   /// To, Cc and From stand together while one of them is edited.
   @State private var addressing = false
 
@@ -41,11 +42,6 @@ struct ReachLetter: View {
       if email { subject }
       VStack(alignment: .leading, spacing: NessieSpace.s24) {
         words
-        if !signature.error.isEmpty {
-          NessieErrorState(signature.error, layout: .inline, retry: reloadSignature)
-        } else if !signature.parts.isEmpty {
-          ReachSignatureText(api: api, signature: signature)
-        }
         ForEach(media["documents"].items, id: \.self) { document in
           NessieAttachmentPill(
             name: document.label, detail: reachText("share." + document["state"].text), icon: .document)
@@ -53,6 +49,13 @@ struct ReachLetter: View {
       }
       .padding(.top, NessieSpace.s16)
       .nessiePageMargin()
+      if email && ["to_review", "scheduled"].contains(item["status"].text) {
+        ReachOutboxSignatureSection(
+          api: api, signature: signature, address: fromAddress, editable: editable,
+          reload: reloadSignature, navigate: navigate
+        )
+        .padding(.top, NessieSpace.s16)
+      }
     }
     .nessieAnimation(value: showsCopy)
     .task(id: address) {

@@ -59,6 +59,8 @@ func reachOutboxScheduledTime(_ row: ChatValue) -> String? {
 
 /// Double paperplane icon for Send All in the top-right navigation bar.
 struct ReachOutboxDoublePaperplane: View {
+  @Environment(\.nessiePalette) private var palette
+
   var body: some View {
     ZStack {
       Image(systemName: "paperplane")
@@ -69,7 +71,19 @@ struct ReachOutboxDoublePaperplane: View {
         .font(.system(size: 13, weight: .medium))
         .offset(x: 3, y: -2)
     }
+    .foregroundStyle(palette.ink)
     .frame(width: 24, height: 24)
+  }
+}
+
+extension ToolbarContent {
+  @ToolbarContentBuilder
+  func reachPlainBarItem() -> some ToolbarContent {
+    if #available(iOS 26.0, *) {
+      sharedBackgroundVisibility(.hidden)
+    } else {
+      self
+    }
   }
 }
 
@@ -173,64 +187,88 @@ struct ReachOutboxRow: View {
   private var opened: Bool { !row["firstOpenedAt"].text.isEmpty }
   private var version: Int { max(1, row["contentVersion"].count) }
 
+  private enum Indicator: Hashable {
+    case rewriting, seen, tracked, version
+  }
+
+  private var indicators: [Indicator] {
+    var list: [Indicator] = []
+    if rewriting { list.append(.rewriting) }
+    if seen { list.append(.seen) }
+    if tracked { list.append(.tracked) }
+    list.append(.version)
+    return list
+  }
+
+  @ViewBuilder private func indicatorView(_ indicator: Indicator) -> some View {
+    switch indicator {
+    case .rewriting:
+      Image(systemName: NessieIconName.refresh.symbol)
+        .font(.system(size: 11, weight: .semibold))
+        .foregroundStyle(palette.warning)
+        .accessibilityLabel(reachText("b.row.rewriting"))
+    case .seen:
+      Image(systemName: NessieIconName.eye.symbol)
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(palette.inkSubtle)
+        .accessibilityLabel(reachText("b.row.seen"))
+    case .tracked:
+      Image(systemName: NessieIconName.telemetry.symbol)
+        .font(.system(size: 11, weight: .medium))
+        .foregroundStyle(opened ? palette.accent : palette.inkSubtle)
+        .accessibilityLabel(reachText(opened ? "b.tracking.imageLoaded" : "b.row.tracked"))
+    case .version:
+      Text("v\(version)")
+        .nessieText(.micro, .inkSubtle)
+        .monospacedDigit()
+    }
+  }
+
   var body: some View {
     Button(action: open) {
       NessieRowLayout {
         EmptyView()
       } content: {
-        VStack(alignment: .leading, spacing: NessieSpace.s2) {
-          HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s8) {
-            Text(title)
-              .nessieText(.bodyStrong, .ink)
-              .lineLimit(1)
-            if let scheduledTime {
-              Spacer(minLength: NessieSpace.s0)
-              Text(scheduledTime)
-                .nessieText(.caption, .inkSubtle)
-                .monospacedDigit()
+        HStack(alignment: .center, spacing: NessieSpace.s8) {
+          VStack(alignment: .leading, spacing: NessieSpace.s2) {
+            HStack(alignment: .firstTextBaseline, spacing: NessieSpace.s8) {
+              Text(title)
+                .nessieText(.bodyStrong, .ink)
+                .lineLimit(1)
+              if let scheduledTime {
+                Spacer(minLength: NessieSpace.s0)
+                Text(scheduledTime)
+                  .nessieText(.caption, .inkSubtle)
+                  .monospacedDigit()
+                  .lineLimit(1)
+              }
+            }
+            if !subject.isEmpty {
+              Text(subject)
+                .nessieText(.body, .ink)
                 .lineLimit(1)
             }
+            if !bodyPreview.isEmpty {
+              Text(bodyPreview)
+                .nessieText(.body, .inkMuted)
+                .lineLimit(2)
+                .multilineTextAlignment(.leading)
+            }
           }
-          if !subject.isEmpty {
-            Text(subject)
-              .nessieText(.body, .ink)
-              .lineLimit(1)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          VStack(spacing: NessieSpace.s0) {
+            Spacer(minLength: NessieSpace.s0)
+            ForEach(Array(indicators.enumerated()), id: \.element) { index, indicator in
+              if index > 0 { Spacer(minLength: NessieSpace.s2) }
+              indicatorView(indicator)
+            }
+            Spacer(minLength: NessieSpace.s0)
           }
-          if !bodyPreview.isEmpty {
-            Text(bodyPreview)
-              .nessieText(.body, .inkMuted)
-              .lineLimit(2)
-              .multilineTextAlignment(.leading)
-          }
+          .frame(minWidth: 20, maxHeight: .infinity)
         }
+        .fixedSize(horizontal: false, vertical: true)
       } trailing: {
-        HStack(spacing: NessieSpace.s8) {
-          VStack(spacing: NessieSpace.s2) {
-            if rewriting {
-              Image(systemName: NessieIconName.refresh.symbol)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(palette.warning)
-                .accessibilityLabel(reachText("b.row.rewriting"))
-            }
-            if seen {
-              Image(systemName: NessieIconName.eye.symbol)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(palette.inkSubtle)
-                .accessibilityLabel(reachText("b.row.seen"))
-            }
-            if tracked {
-              Image(systemName: NessieIconName.telemetry.symbol)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(opened ? palette.accent : palette.inkSubtle)
-                .accessibilityLabel(reachText(opened ? "b.tracking.imageLoaded" : "b.row.tracked"))
-            }
-            Text("v\(version)")
-              .nessieText(.micro, .inkSubtle)
-              .monospacedDigit()
-          }
-          .frame(minWidth: 20)
-          NessieIcon(.chevronRight, size: .sm, role: .inkSubtle)
-        }
+        NessieIcon(.chevronRight, size: .sm, role: .inkSubtle)
       }
     }
     .buttonStyle(.nessiePressable)

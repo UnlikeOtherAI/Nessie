@@ -189,7 +189,7 @@ internal fun OutboxReader(
     LaunchedEffect(edit.draft) { leaving = false }
     PageBackHandler(session, waits) { back() }
 
-    val more = OutboxMore(session, edit, editable, canSend, signature,
+    val more = OutboxMore(session, edit, editable, canSend,
         show = ::show, schedule = { withSender { show(OutboxPanel.Schedule) } }, skip = { perform("skip") })
     val recipient = item.obj("recipient").clientMarketingLabel()
     NessieScreen(
@@ -223,6 +223,7 @@ internal fun OutboxReader(
             retry = { actions.clearError(); adding.clearError(); refresh() }, perform = ::perform)
         OutboxLetter(session, edit, editable, senders, address, { address = it }, editor, signature, ::change)
         EmailReviewNotes(session, reviewed)
+        OutboxContextSection(session, item, path) { session.open(it) }
     }
     OutreachAttachmentSheet(session, attachments)
     val open = panel ?: return
@@ -239,9 +240,6 @@ internal fun OutboxReader(
         when (open) {
             OutboxPanel.Schedule -> OutboxSchedulePanel(session, item, date) { date = it }
             OutboxPanel.SendBack -> OutboxSendBackPanel(session, edit.note, { edit.note = it }, others, every) { every = it }
-            OutboxPanel.History -> OutboxVersions(session, path)
-            OutboxPanel.Reasons -> OutboxReasonsPanel(session, item) { panel = null; session.open(it) }
-            OutboxPanel.Signature -> OutboxSignaturePanel(session, signature) { panel = null }
             OutboxPanel.Sender -> OutboxSenderPanel(session, item.text("from"), senders) {
                 change("senderEndpointId", it)
                 panel = null

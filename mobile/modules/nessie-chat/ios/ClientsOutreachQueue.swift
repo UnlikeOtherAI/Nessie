@@ -120,31 +120,33 @@ struct ReachQueue: View {
       }
       .refreshable { await store.load(api, criteria: criteria) }
     }
-    .nessieTheme(palette.conversationTheme)
+    .nessieAppearance(palette)
     .navigationTitle(reachText("b.title"))
     .toolbar {
       ToolbarItemGroup(placement: .topBarTrailing) {
         if showSendAll {
           Button { confirmSendAll = true } label: {
             ReachOutboxDoublePaperplane()
+              .frame(minWidth: NessieSize.touchTarget, minHeight: NessieSize.touchTarget)
+              .contentShape(Rectangle())
           }
+          .buttonStyle(.nessieFade)
+          .nessieScope(.bar)
           .disabled(sendAllBusy || sendableCount == 0)
+          .opacity(sendAllBusy || sendableCount == 0 ? NessieOpacity.disabled : 1)
           .accessibilityLabel(reachText("b.sendAll.action"))
           .transition(.scale.combined(with: .opacity))
         }
-        Button { filtersOpen = true } label: {
-          ZStack(alignment: .topTrailing) {
-            Image(systemName: NessieIconName.filter.symbol)
-            if activeFilterCount > 0 {
-              Circle()
-                .fill(palette.conversationTheme.content.accent)
-                .frame(width: 7, height: 7)
-                .offset(x: 2, y: -2)
-            }
-          }
+        NessieIconButton(
+          .filter,
+          label: reachText("b.filters.open"),
+          badge: activeFilterCount > 0 ? activeFilterCount : nil
+        ) {
+          filtersOpen = true
         }
-        .accessibilityLabel(reachText("b.filters.open"))
+        .nessieScope(.bar)
       }
+      .reachPlainBarItem()
     }
     .animation(.nessie(), value: showSendAll)
     .nessieSheet(reachText("b.filters.title"), isPresented: $filtersOpen) {

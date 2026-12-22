@@ -191,7 +191,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                     Box(
                         Modifier
                             .align(Alignment.BottomEnd)
-                            .padding(end = NessieSize.touchTarget + NessieSpace.s4)
+                            .padding(end = NessieSize.touchTarget + NessieSpace.s4, bottom = NessieSize.borderWidth)
                             .height(NessieSize.barHeight),
                         contentAlignment = Alignment.Center,
                     ) {

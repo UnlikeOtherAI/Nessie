@@ -30,7 +30,10 @@ import SwiftUI
   }
   /// A person may pick one of the team's signatures as their own.
   var choices: [ChatValue] { catalog["canChoose"].yes ? catalog["templates"].items : [] }
-  var canTurnOn: Bool { configured && !settings["enabled"].yes && settings["canManage"].yes }
+  var selectedId: String { catalog["signatureId"].text }
+  var isEnabled: Bool { settings["enabled"].yes }
+  var canToggle: Bool { configured && settings != .null && settings["canManage"].yes }
+  var canTurnOn: Bool { configured && !isEnabled && settings["canManage"].yes }
   var canAdd: Bool { !configured && (catalog["canManageTeam"].yes || overview["canManage"].yes) }
   private var path: String { "/api/v1/identity/accounts/" + account + "/signature" }
 
@@ -49,11 +52,12 @@ import SwiftUI
       async let state = api.get(path)
       async let fields = api.get("/api/v1/comms/email-signature/values/" + api.userID)
       async let person = api.get("/api/auth/me")
-      let (opts, data, me) = try await (state, fields, person)
+      let (opts, data, accountUser) = try await (state, fields, person)
       guard request == read, !Task.isCancelled else { return }
       values = data["values"].reachObject.mapValues(\.text)
       values["EMAIL"] = address
-      values["FULL_NAME"] = me["auth"]["providerType"].text == "uoa" ? "" : me["user"]["displayName"].text
+      values["FULL_NAME"] = accountUser["auth"]["providerType"].text == "uoa"
+        ? "" : accountUser["user"]["displayName"].text
       settings = opts; error = ""
       parts = settings["enabled"].yes ? written() : []
     } catch {
@@ -72,13 +76,17 @@ import SwiftUI
     } catch { self.error = error.localizedDescription }
   }
 
-  func turnOn(_ api: ChatAPI) async {
-    guard !busy && canTurnOn else { return }
+  func setEnabled(_ enabled: Bool, api: ChatAPI) async {
+    guard !busy && canToggle && isEnabled != enabled else { return }
     busy = true; defer { busy = false }
     do {
-      settings = try await api.get(path, "PUT", ["enabled": true]); error = ""
+      settings = try await api.get(path, "PUT", ["enabled": enabled]); error = ""
       parts = settings["enabled"].yes ? written() : []
     } catch { self.error = error.localizedDescription }
+  }
+
+  func turnOn(_ api: ChatAPI) async {
+    await setEnabled(true, api: api)
   }
 
   private func written() -> [Part] {
@@ -113,6 +121,72 @@ import SwiftUI
       }
       return visible ? String(result) : nil
     }.joined(separator: "\n")
+  }
+}
+
+/// Inline signature controls and preview shown under an Outbox email.
+struct ReachOutboxSignatureSection: View {
+  let api: ChatAPI
+  let signature: ReachSignatureState
+  let address: String
+  let editable: Bool
+  let reload: () -> Void
+  let navigate: (String) -> Void
+
+  private var options: [NessieOption<String>] {
+    [NessieOption("", reachText("s.library.default"))]
+      + signature.choices.map { NessieOption($0.id, $0.label) }
+  }
+
+  private var hasContent: Bool {
+    !signature.error.isEmpty || !signature.parts.isEmpty
+      || (editable && (signature.canToggle || !signature.choices.isEmpty || signature.canAdd))
+  }
+
+  var body: some View {
+    if hasContent {
+      VStack(alignment: .leading, spacing: NessieSpace.s12) {
+        if !signature.error.isEmpty {
+          NessieErrorState(signature.error, layout: .inline, retry: reload)
+            .nessiePageMargin()
+        }
+        if editable && signature.canToggle {
+          NessieSwitchRow(
+            reachText("s.compose.toggle"),
+            detail: reachText(signature.isEnabled ? "s.compose.included" : "s.compose.excluded"),
+            isOn: Binding(
+              get: { signature.isEnabled },
+              set: { next in Task { await signature.setEnabled(next, api: api) } }
+            ),
+            isBusy: signature.busy
+          )
+        }
+        if editable && !signature.choices.isEmpty && (signature.isEnabled || !signature.canToggle) {
+          NessieFormField(reachText("s.library.myChoice")) {
+            NessieSelect(
+              reachText("s.library.myChoice"),
+              selection: Binding(
+                get: { signature.selectedId },
+                set: { next in Task { await signature.choose(next, api: api, address: address) } }
+              ),
+              options: options
+            )
+            .disabled(signature.busy)
+          }
+          .nessiePageMargin()
+        }
+        if editable && signature.canAdd {
+          NessieLink(reachText("s.compose.addCompany")) {
+            navigate("/admin/email-addresses?tab=signature")
+          }
+          .nessiePageMargin()
+        }
+        if signature.isEnabled && !signature.parts.isEmpty {
+          ReachSignatureText(api: api, signature: signature)
+            .nessiePageMargin()
+        }
+      }
+    }
   }
 }
 

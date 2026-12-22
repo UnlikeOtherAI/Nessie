@@ -89,14 +89,10 @@ internal fun OutboxLetter(
                 else -> NessieText(body, selectable = true)
             }
             if (email) OutreachPictures(session, body, if (editable) ({ change("body", it) }) else null)
-            if (signature.failed || signature.error != null) {
-                NessieErrorState(signature.error ?: session.mail("sig.panel.loadError"),
-                    layout = NessieStateLayout.Inline, onRetry = signature.reload)
-            }
-            if (email && signature.active) signature.value?.let {
-                Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) { SignaturePreview(session, it) }
-            }
         }
+    }
+    if (email && item.text("status") in listOf("to_review", "scheduled")) {
+        OutboxSignatureSection(session, signature, editable)
     }
 }
 

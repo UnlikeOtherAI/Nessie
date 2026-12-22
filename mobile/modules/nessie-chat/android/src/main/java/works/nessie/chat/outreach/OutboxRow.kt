@@ -188,94 +188,97 @@ internal fun OutboxRow(
         NessiePressable(onClick = onOpen) {
             NessieRowLayout(
                 trailing = {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(
-                            Modifier.widthIn(min = 20.dp),
-                            verticalArrangement = Arrangement.spacedBy(NessieSpace.s2),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            if (rewriting) {
-                                NessieIcon(
-                                    NessieIconName.Refresh,
-                                    size = NessieIconSize.Sm,
-                                    tint = palette.warning,
-                                    label = outreachCopy(session, "b.row.rewriting"),
-                                )
-                            }
-                            if (seen) {
-                                NessieIcon(
-                                    NessieIconName.Eye,
-                                    size = NessieIconSize.Sm,
-                                    color = NessieColorRole.InkSubtle,
-                                    label = outreachCopy(session, "b.row.seen"),
-                                )
-                            }
-                            if (tracked) {
-                                NessieIcon(
-                                    NessieIconName.Telemetry,
-                                    size = NessieIconSize.Sm,
-                                    tint = if (opened) palette.accent else palette.inkSubtle,
-                                    label = outreachCopy(
-                                        session, if (opened) "b.tracking.imageLoaded" else "b.row.tracked",
-                                    ),
-                                )
-                            }
-                            NessieText(
-                                "v$version",
-                                role = NessieTextRole.Micro,
-                                color = NessieColorRole.InkSubtle,
-                                maxLines = 1,
-                                tabularNumbers = true,
-                            )
-                        }
-                        NessieIcon(
-                            NessieIconName.ChevronRight,
-                            size = NessieIconSize.Sm,
-                            color = NessieColorRole.InkSubtle,
-                        )
-                    }
+                    NessieIcon(
+                        NessieIconName.ChevronRight,
+                        size = NessieIconSize.Sm,
+                        color = NessieColorRole.InkSubtle,
+                    )
                 },
             ) {
                 Row(
-                    Modifier.fillMaxWidth(),
+                    Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                     horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    NessieText(
-                        title,
-                        Modifier.weight(1f),
-                        role = NessieTextRole.BodyStrong,
-                        color = NessieColorRole.Ink,
-                        maxLines = 1,
-                    )
-                    if (scheduledTime != null) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NessieSpace.s2)) {
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            NessieText(
+                                title,
+                                Modifier.weight(1f),
+                                role = NessieTextRole.BodyStrong,
+                                color = NessieColorRole.Ink,
+                                maxLines = 1,
+                            )
+                            if (scheduledTime != null) {
+                                NessieText(
+                                    scheduledTime,
+                                    role = NessieTextRole.Caption,
+                                    color = NessieColorRole.InkSubtle,
+                                    maxLines = 1,
+                                    tabularNumbers = true,
+                                )
+                            }
+                        }
+                        if (subject.isNotEmpty()) {
+                            NessieText(
+                                subject,
+                                role = NessieTextRole.Body,
+                                color = NessieColorRole.Ink,
+                                maxLines = 1,
+                            )
+                        }
+                        if (preview.isNotEmpty()) {
+                            NessieText(
+                                preview,
+                                role = NessieTextRole.Body,
+                                color = NessieColorRole.InkMuted,
+                                maxLines = 2,
+                            )
+                        }
+                    }
+                    Column(
+                        Modifier.widthIn(min = 20.dp).fillMaxHeight(),
+                        verticalArrangement = Arrangement.SpaceEvenly,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (rewriting) {
+                            NessieIcon(
+                                NessieIconName.Refresh,
+                                size = NessieIconSize.Sm,
+                                tint = palette.warning,
+                                label = outreachCopy(session, "b.row.rewriting"),
+                            )
+                        }
+                        if (seen) {
+                            NessieIcon(
+                                NessieIconName.Eye,
+                                size = NessieIconSize.Sm,
+                                color = NessieColorRole.InkSubtle,
+                                label = outreachCopy(session, "b.row.seen"),
+                            )
+                        }
+                        if (tracked) {
+                            NessieIcon(
+                                NessieIconName.Telemetry,
+                                size = NessieIconSize.Sm,
+                                tint = if (opened) palette.accent else palette.inkSubtle,
+                                label = outreachCopy(
+                                    session, if (opened) "b.tracking.imageLoaded" else "b.row.tracked",
+                                ),
+                            )
+                        }
                         NessieText(
-                            scheduledTime,
-                            role = NessieTextRole.Caption,
+                            "v$version",
+                            role = NessieTextRole.Micro,
                             color = NessieColorRole.InkSubtle,
                             maxLines = 1,
                             tabularNumbers = true,
                         )
                     }
-                }
-                if (subject.isNotEmpty()) {
-                    NessieText(
-                        subject,
-                        role = NessieTextRole.Body,
-                        color = NessieColorRole.Ink,
-                        maxLines = 1,
-                    )
-                }
-                if (preview.isNotEmpty()) {
-                    NessieText(
-                        preview,
-                        role = NessieTextRole.Body,
-                        color = NessieColorRole.InkMuted,
-                        maxLines = 2,
-                    )
                 }
             }
         }

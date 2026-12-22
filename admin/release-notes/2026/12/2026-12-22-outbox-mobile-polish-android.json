@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Outbox email context, signature switch, and list polish on Android",
+  "changes": [
+    "Outbox emails show the company signature switch and signature selector right under the message body.",
+    "Agent reasoning, findings with source attribution, tappable evidence links, and revision history appear inline below the email instead of behind the More menu.",
+    "Outbox list right-hand row status indicators space evenly across the full row height."
+  ]
+}
