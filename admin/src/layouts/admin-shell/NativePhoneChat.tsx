@@ -29,7 +29,7 @@ import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 import {
   NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, canPresentHomeWebAddress,
-  conversationSectionRoute, isNativeInboxPath,
+  conversationSectionRoute, isNativeInboxPath, nativePresentationLocation,
 } from './native-chat-location'
 import { isNativeClientsRoute, replacesNativeClientsLocation } from '../../navigation/native-clients-routes'
 import { isNativeDevRoute, replacesNativeDevLocation } from '../../navigation/native-dev-routes'
@@ -74,7 +74,8 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const back = navigation?.resolveBackAction()
   const parent = back?.kind === 'route' ? back.to : null
-  const address = location.pathname + location.search + location.hash
+  const presented = nativePresentationLocation(location)
+  const address = presented.pathname + presented.search + presented.hash
   const info = useNativeShellInfo()
   const preview = supportsNativeChat(info)
   const androidPages = supportsAndroidPages(info)
@@ -141,7 +142,8 @@ export function NativePhoneChat({
   // A sheet opened over the current route keeps its grant across changes to
   // the underlying location. Its own close handler still owns dismissal.
   const routeKey = !home && isRoute ? location.key : cleanPath
-  const routeAddress = isRoute ? location.pathname + location.search + location.hash : undefined
+  const presented = nativePresentationLocation(location)
+  const routeAddress = isRoute ? presented.pathname + presented.search + presented.hash : undefined
   const scope = useSyncExternalStore(subscribeTeamContent, readTeamContentContext, readTeamContentContext)
   const adminPage = isRoute && isNativeAdminRoute(path, shell) ? nativeAdminPage(path) : undefined
   const admin = useMemo(() =>

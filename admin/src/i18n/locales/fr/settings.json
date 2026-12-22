@@ -86,6 +86,9 @@
     "codeRejected": "Impossible de vérifier le code. Vérifiez-le ou demandez-en un nouveau."
   },
   "avatar": {
+    "horizontal": "Position horizontale",
+    "vertical": "Position verticale",
+    "choosePhoto": "Choisissez une photo PNG, JPG ou WebP de 5 Mo maximum.",
     "saveFailed": "Impossible d’enregistrer la photo",
     "removeFailed": "Impossible de supprimer la photo",
     "cropperDescription": "Faites glisser pour repositionner, faites défiler ou utilisez le curseur pour zoomer. Le carré arrondi deviendra votre photo.",

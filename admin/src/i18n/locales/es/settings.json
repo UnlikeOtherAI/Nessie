@@ -86,6 +86,9 @@
     "codeRejected": "No se pudo verificar el código. Revísalo o solicita uno nuevo."
   },
   "avatar": {
+    "horizontal": "Posición horizontal",
+    "vertical": "Posición vertical",
+    "choosePhoto": "Elige una foto en formato PNG, JPG o WebP de hasta 5 MB.",
     "saveFailed": "No se pudo guardar la foto",
     "removeFailed": "No se pudo quitar la foto",
     "cropperDescription": "Arrastra para cambiar la posición, desplázate o usa el control para ampliar. El cuadrado redondeado será tu foto.",

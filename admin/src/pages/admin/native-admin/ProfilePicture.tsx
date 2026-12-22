@@ -1,0 +1,118 @@
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useProfilePicture } from '../../../components/features/settings/AvatarPanel'
+import { profileCrop } from '../../../components/shared/CircleImageCropper'
+import { uoaAvatarPath } from '../../../components/shared/UserAvatar'
+import type { AdminItem } from '../../../lib/native-admin-presentation'
+import { isCurrentTeamContent } from '../../../lib/team-content-context'
+import { userDisplayLabel } from '../../../lib/user-display-label'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
+import type { AccountFrame } from './AccountSection'
+import { AdminContent } from './AdminContent'
+import { readAdminFile } from './AdminFile'
+
+async function decode(file: File) {
+  const url = URL.createObjectURL(file)
+  try {
+    const image = new Image()
+    image.src = url
+    await image.decode()
+    if (!image.naturalWidth || !image.naturalHeight) return null
+    return image
+  } catch { return null } finally { URL.revokeObjectURL(url) }
+}
+
+function render(image: HTMLImageElement, zoom: number, x: number, y: number) {
+  const canvas = profileCrop(image, zoom, x, y)
+  if (!canvas) return null
+  const preview = document.createElement('canvas')
+  preview.width = preview.height = 160
+  const context = preview.getContext('2d')
+  if (!context) return null
+  context.drawImage(canvas, 0, 0, preview.width, preview.height)
+  return { canvas, value: preview.toDataURL('image/png').split(',')[1]! }
+}
+
+export function ProfilePicture(frame: AccountFrame) {
+  const { me, t, revision, managedByUoa, busy, hasCustom, hint, handleRemove, handleSave, error } = useProfilePicture()
+  const { t: common } = useTranslation('common')
+  const content = useTeamContentContext()
+  const [confirm, remove] = useState(false)
+  const [picked, mark] = useState(false)
+  const [attempt, read] = useState<string>()
+  const [invalid, fail] = useState(false)
+  const [image, setImage] = useState<HTMLImageElement | null>(null)
+  const [zoom, scale] = useState(1)
+  const [x, panX] = useState(0.5)
+  const [y, panY] = useState(0.5)
+  const [saving, setSaving] = useState(false)
+  const crop = useMemo(() => image && render(image, zoom, x, y), [image, zoom, x, y])
+  if (!me) return <AdminContent {...frame} items={[]} />
+  const disabled = busy || saving || !!attempt
+  const portrait = managedByUoa ? uoaAvatarPath({ userId: me.user.id }) + '?v=' + revision
+    : me.user.avatarAttachmentId ? '/api/attachments/' + encodeURIComponent(me.user.avatarAttachmentId) : undefined
+  const items: AdminItem[] = [{ id: 'photo-row', kind: 'row', label: userDisplayLabel(me.user.displayName),
+    avatar: true, portrait, detail: hint }]
+  if (confirm) {
+    const close = () => remove(false)
+    const title = t('avatar.removeConfirmationTitle')
+    return <AdminContent {...frame} sheet={{ title, close, items: [
+      { id: 'prompt', kind: 'notice', label: t('avatar.removeConfirmation', { title: t('avatar.title').toLowerCase() }) },
+      { id: 'remove', kind: 'button', label: t('avatar.remove'), danger: true, primary: true,
+        disabled, run: () => { close(); handleRemove() } },
+      { id: 'cancel', kind: 'button', label: t('common.cancel'), run: close },
+    ] }} />
+  }
+  if (hasCustom) items.push({ id: 'remove-photo', kind: 'button', danger: true, disabled,
+    label: t('avatar.remove'), run: () => remove(true) })
+  const fileHint = t('avatar.choosePhoto')
+  items.push({ id: 'photo-picker', kind: 'profileAvatar', selected: attempt, disabled,
+    label: t(hasCustom ? 'avatar.replacePhoto' : 'avatar.uploadPhoto'), detail: fileHint, error: fileHint,
+    run: receipt => {
+      if (!receipt || typeof receipt !== 'object' || saving || busy) return
+      if ('picked' in receipt && !attempt) {
+        setImage(null); mark(receipt.picked === true); fail(receipt.picked !== true)
+        return
+      }
+      if (!attempt || !('attempt' in receipt) || receipt.attempt !== attempt) return
+      const file = readAdminFile(receipt, 'profileAvatar')
+      if (!file) { fail(true); mark(false); read(undefined); return }
+      void decode(file).then(next => {
+        if (!isCurrentTeamContent(content)) return
+        read(undefined); mark(false); fail(!next); setImage(next)
+        scale(1); panX(0.5); panY(0.5)
+      })
+    } })
+  if (invalid || (image && !crop)) items.push({ id: 'bad-photo', kind: 'notice', tone: 'danger', label: fileHint })
+  if (error) items.push({ id: 'save-error', kind: 'notice', tone: 'danger', label: error })
+  if (!crop) items.push({ id: 'edit-photo', kind: 'button', primary: true, label: t('avatar.editPhoto'),
+    disabled: disabled || !picked, run: () => read(crypto.randomUUID()) })
+  else {
+    const adjust = (id: string, label: string, initial: number, value: number, set: (n: number) => void): AdminItem =>
+      ({ id, kind: 'select', label, selected: String(Math.round(value * 100)),
+        choices: Array.from({ length: 21 }, (_, index) => {
+          const percent = initial + index * (initial ? 10 : 5)
+          return { id: String(percent), label: percent + '%', run: () => set(percent / 100) }
+        }) })
+    items.push({ id: 'crop', kind: 'profilePreview', label: t('avatar.title'), value: crop.value })
+    if (disabled) items.push({ id: 'photo-saving', kind: 'loading' })
+    else {
+      items.push(adjust('zoom', common('crop.zoom'), 100, zoom, scale))
+      if (image && (zoom > 1 || image.naturalWidth > image.naturalHeight)) {
+        items.push(adjust('horizontal', t('avatar.horizontal'), 0, x, panX))
+      }
+      if (image && (zoom > 1 || image.naturalHeight > image.naturalWidth)) {
+        items.push(adjust('vertical', t('avatar.vertical'), 0, y, panY))
+      }
+      items.push({ id: 'save-photo', kind: 'button', label: t('avatar.savePhoto'), primary: true, run: () => {
+        setSaving(true)
+        crop.canvas.toBlob(blob => {
+          if (!isCurrentTeamContent(content)) return
+          if (!blob) { fail(true); setSaving(false); return }
+          void handleSave(blob).then(() => setImage(null), () => undefined).finally(() => setSaving(false))
+        }, 'image/png')
+      } })
+    }
+  }
+  return <AdminContent {...frame} items={items} />
+}

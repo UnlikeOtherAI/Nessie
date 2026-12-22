@@ -406,8 +406,8 @@ const AuthenticatedAdminShellLayout = ({ adminHost }: NativeAdminHost) => {
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
                 {nativeShell && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
-                {showNativeChat ? <NativePhoneChat path={presented.pathname + presented.search} logout={shell.logoutAndRedirect}
-                  adminHost={adminHost} onAdminFallback={setAdminFallback}
+                {showNativeChat ? <NativePhoneChat path={presented.pathname + presented.search}
+                  logout={shell.logoutAndRedirect} adminHost={adminHost} onAdminFallback={setAdminFallback}
                   onAndroidPage={androidPage ? setPaintedAndroidRoute : undefined} /> : null}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}

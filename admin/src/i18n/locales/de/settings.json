@@ -86,6 +86,9 @@
     "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
   },
   "avatar": {
+    "horizontal": "Horizontale Position",
+    "vertical": "Vertikale Position",
+    "choosePhoto": "Wähle ein PNG-, JPG- oder WebP-Foto mit höchstens 5 MB.",
     "saveFailed": "Foto konnte nicht gespeichert werden",
     "removeFailed": "Foto konnte nicht entfernt werden",
     "cropperDescription": "Zum Neupositionieren ziehen, zum Zoomen scrollen oder den Regler verwenden. Das abgerundete Quadrat wird zu deinem Foto.",

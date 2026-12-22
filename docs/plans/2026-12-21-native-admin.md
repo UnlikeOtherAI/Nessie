@@ -76,6 +76,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * A computer has Overview, Agents, People, Sessions, Activity and conditional Sync. The selected team, machine role and owner checks govern access. T3 import and execution reviews share verification and expiry rules. Desktop-only actions remain on the paired machine. Exercise live session viewers and grant expiry before sign-off.
 
+* Profile shares account, phone verification, signature, photo cropping and notification logic with the web app. The system file picker accepts PNG, JPG and WebP photos up to 5 MB. Zoom and position are discrete controls. The preview stays on device until Save. Verification codes use private entry and never enter the outgoing screen or route.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -192,7 +194,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | Native |
 | `/admin/advanced/push` | `PushCredentialsPage` | Native |
 | `/admin/advanced/debug` | `SessionDebugPage` | Native |
-| `/admin/personal/profile` | `SettingsProfilePage` | Hosted |
+| `/admin/personal/profile` | `SettingsProfilePage` | Native |
 | `/admin/personal/notifications` | `NotificationsPage` | Native |
 | `/admin/personal/appearance` | `AppearancePage` | Hosted |
 | `/admin/personal/status` | `StatusesPage` | Native |

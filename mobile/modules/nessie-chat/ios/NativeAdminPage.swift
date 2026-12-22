@@ -165,7 +165,7 @@ struct NativeAdminPage: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if item.kind == .smsEvidence || item.kind == .teamAvatar {
+    if item.kind == .smsEvidence || item.kind == .teamAvatar || item.kind == .profileAvatar {
       AdminDocumentPicker(api: api, item: item, busy: $uploading, completed: completed)
     } else if item.kind == .newsImage || item.kind == .signatureImage {
       AdminImagePicker(api: api, item: item, busy: $uploading, completed: completed)
@@ -213,6 +213,11 @@ struct NativeAdminPage: View {
       AdminListRow(api: api, item: item, label: label, options: options, send: send)
     case .time, .dateTime, .field, .secret, .area, .toggle:
       formField(item, label: label, in: snapshot)
+    case .profilePreview:
+      if api.path == "/admin/personal/profile", let value = item.value, value.utf8.count < 200_000,
+         let data = Data(base64Encoded: value), let photo = UIImage(data: data) {
+        NessieAvatar(name: item.label ?? "", image: Image(uiImage: photo), size: .xxl, shape: .tile)
+      }
     case .mailBody, .mailFile:
       AdminMailItem(api: api, item: item).nessiePageMargin()
     case .markdown:
@@ -227,7 +232,7 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar:
+    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar, .profileAvatar:
       upload(item)
     case .button, .submit:
       NessieButton(

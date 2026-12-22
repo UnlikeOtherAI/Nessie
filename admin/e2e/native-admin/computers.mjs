@@ -9,6 +9,7 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
   const stamp = '2026-10-06T10:00:00.000Z'
   const record = { authorizationRevision: 1, createdAt: stamp, id: executorId, label: 'Studio PC', profiles: ['workspace_sandbox'],
     scope: { kind: 'private', organizationId }, status: 'online', updatedAt: stamp }
+  let detailed = false
   const previews = []
   const claims = []
   const unexpected = []
@@ -18,7 +19,12 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
     const { pathname, searchParams } = new URL(request.url())
     const path = pathname.slice('/api/v1/executors'.length)
     if (request.method() === 'GET') {
-      if (!path) return route.fulfill({ json: { data: [] } })
+      if (!path) return reply(route, detailed ? [
+        { ...record, pairedByViewer: true, viewerAccess: { kind: 'owner' }, sharedWithTeam: false },
+      ] : [])
+      if (path === '/' + executorId + '/coding-sessions') return reply(route, { canClose: true, sessions: [] })
+      if (path === '/' + executorId + '/leases') return reply(route, [])
+      if (path === '/' + executorId + '/agents') return reply(route, [])
       if (path === '/executor-workspace-reviews/mine' || path === '/executor-sessions') return reply(route, [])
       if (path === '/folder-sync') return reply(route, { computers: [] })
       if (path === '/' + executorId) return reply(route, record)
@@ -57,6 +63,10 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
     unexpected.push(pathname)
     return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
   })
+  await page.route('**/api/v1/identity/accounts/**/agents', route => reply(route, {
+    agents: [], canManage: true, manageReason: null, rule: 'listed', subjectId: 'computer:' + executorId, toolsLabel: null,
+  }))
+  await page.route('**/api/v1/workflows/executors/*/standing-policies', route => reply(route, { policies: [] }))
   await page.goto(base + '/admin/personal/computers')
   await visible('install')
   await tap('help')
@@ -79,11 +89,14 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
   assert.deepEqual(claims, [])
   await page.goto(base + '/admin/computers?create=1&code=12345678')
   await notice('machine')
-  await page.waitForFunction(() => !location.search)
+  await page.waitForFunction(() => !location.search && window.probe.path === '/admin/computers')
+  assert.equal(await page.evaluate(() => window.probe.addresses.some(value => value.includes('12345678'))), false)
   assert.deepEqual(previews, ['01234567', '12345678'])
   assert.deepEqual(claims, [])
   assert.equal(await page.evaluate(() => JSON.stringify(window.probe.screen).includes('12345678')), false)
   await tap('connect')
+  await page.waitForFunction(() => window.probe.screen.sheet?.items.some(i => ['waiting', 'share', 'refusal'].includes(i.id)))
+  assert.equal(await page.evaluate(() => window.probe.screen.sheet.items.find(i => i.id === 'refusal')?.label), undefined)
   await notice('folders')
   assert.equal(claims.length, 1)
   assert.equal(claims[0].teamId, fixtures.teamId)
@@ -94,5 +107,19 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
   await tap('everyone')
   await page.waitForFunction(() => !window.probe.screen.sheet.items.some(item => item.id === 'skip'))
   await tap('close')
+  detailed = true
+  await page.goto(base + '/admin/computers/' + executorId)
+  await visible('now')
+  await visible('rename')
+  assert.equal(await page.evaluate(() => window.probe.screen.title), 'Studio PC')
+  await tap('tab', 'agents')
+  await visible('none')
+  await tap('tab', 'people')
+  await visible('everyone')
+  await tap('tab', 'activity')
+  await page.waitForFunction(() => window.probe.screen.items?.some(i => i.id === 'tab' && i.selected === 'activity'))
+  await tap('tab', 'overview')
+  await visible('now')
+  assert.equal(claims.length, 1)
   assert.deepEqual(unexpected, [])
 }

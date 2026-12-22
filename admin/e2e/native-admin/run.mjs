@@ -21,6 +21,7 @@ import { checkPricing } from './pricing.mjs'
 import { checkBatch } from './batch.mjs'
 import { checkPhoneNumbers } from './phone-numbers.mjs'
 import { checkGoogle } from './google.mjs'
+import { checkProfile } from './profile.mjs'
 import { checkComputers } from './computers.mjs'
 import { checkApps } from './apps.mjs'
 import { checkPublishing } from './publishing.mjs'
@@ -33,19 +34,24 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'computer', 'computers', 'personalComputers', 'team', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'profile', 'computer', 'computers', 'personalComputers', 'team', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
-  window.probe = { chunks: [], screen: {}, act(owner, id, value) {
+  window.probe = { addresses: [], chunks: [], screen: {}, act(owner, id, value) {
     dispatch('native-chat-navigation', { owner, id, value })
   } }
   const probe = window.probe
   window.ReactNativeWebView = { postMessage(raw) {
     const message = JSON.parse(raw)
     if (message.type === 'nessie:chat-preview') {
-      if (message.token && message.path?.startsWith('/admin/')) probe.owner = message.owner
+      if (message.destination) probe.addresses.push(message.destination.address)
+      if (message.token && message.path?.startsWith('/admin/') && probe.owner !== message.owner) {
+        probe.screen = {}
+        probe.path = null
+        probe.owner = message.owner
+      }
       if (message.adminScreen && message.owner === probe.owner) {
         Object.assign(probe, JSON.parse(message.adminScreen))
         // Delay the Android first frame to catch any duplicate hosted controller underneath it.
@@ -335,7 +341,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
+    const flows = [checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
       checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools, null]
     const requested = process.argv.slice(2)
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows

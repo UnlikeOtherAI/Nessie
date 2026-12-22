@@ -63,9 +63,10 @@ internal fun AdminDocumentPicker(
     var file by remember { mutableStateOf<AdminDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val latest by rememberUpdatedState(completed)
-    val avatar = item.text("kind") == "teamAvatar"
+    val profile = item.text("kind") == "profileAvatar"
+    val avatar = item.text("kind") == "teamAvatar" || profile
     val types = if (avatar) arrayOf("image/png", "image/jpeg", "image/webp") else evidenceTypes
-    val limit = if (avatar) 1024 * 1024 else 5_000_000
+    val limit = if (avatar && !profile) 1024 * 1024 else 5_000_000
     AdminFilePicker(item, types, !busy.value && !item.optBoolean("disabled"), file, error) {
         file = it
         error = if (it == null) item.text("error") else null
@@ -78,7 +79,9 @@ internal fun AdminDocumentPicker(
         busy.value = true
         try {
             val selected = checkNotNull(file)
-            if (avatar) {
+            if (profile) {
+                check(session.uri.path == "/admin/personal/profile")
+            } else if (avatar) {
                 check(session.uri.pathSegments == listOf("admin", "teams", item.text("fileId")))
             } else {
                 check(item.text("kind") == "smsEvidence")

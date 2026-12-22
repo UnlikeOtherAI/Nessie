@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
-export function readAdminFile(receipt: unknown, purpose: 'sms' | 'teamAvatar', sample = false) {
-  const limit = purpose === 'sms' ? 5_000_000 : 1_024 * 1_024
+export function readAdminFile(receipt: unknown, purpose: 'sms' | 'teamAvatar' | 'profileAvatar', sample = false) {
+  const limit = purpose === 'teamAvatar' ? 1_024 * 1_024 : 5_000_000
   const evidence = z.object({
     name: z.string().min(1).max(512),
     type: z.enum(['image/jpeg', 'image/png', 'application/pdf', 'image/webp']),

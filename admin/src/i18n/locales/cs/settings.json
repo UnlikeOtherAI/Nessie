@@ -86,6 +86,9 @@
     "codeRejected": "Kód se nepodařilo ověřit. Zkontrolujte ho nebo si vyžádejte nový."
   },
   "avatar": {
+    "horizontal": "Vodorovná poloha",
+    "vertical": "Svislá poloha",
+    "choosePhoto": "Vyberte fotku ve formátu PNG, JPG nebo WebP o velikosti do 5 MB.",
     "saveFailed": "Fotku se nepodařilo uložit",
     "removeFailed": "Fotku se nepodařilo odebrat",
     "cropperDescription": "Přetažením změňte polohu, posouváním nebo posuvníkem přibližte. Zaoblený čtverec bude vaší fotkou.",

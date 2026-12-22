@@ -18,9 +18,9 @@ type ReviewFrame = { frame: AccountFrame }
 export function Review({ frame, title, items, onClose, pending }: ReviewFrame & {
   title: string; items: AdminItem[]; onClose: () => void; pending: boolean
 }) {
-  const { t } = useTranslation('common')
+  const { t: common } = useTranslation('common')
   const close = () => { if (!pending) onClose() }
-  const exit: AdminItem = { id: 'exit', kind: 'button', label: t('close'), run: close, disabled: pending }
+  const exit: AdminItem = { id: 'exit', kind: 'button', label: common('close'), run: close, disabled: pending }
   return <AdminContent {...frame} sheet={{ title, items: [...items, exit], close }} />
 }
 

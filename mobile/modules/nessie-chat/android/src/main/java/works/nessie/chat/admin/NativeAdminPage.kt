@@ -75,7 +75,7 @@ internal fun NativeAdminPage(session: PageSession) {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") in listOf("newsImage", "signatureImage")) {
                                 AdminImagePicker(session, item, uploading) { send.imported(item, it) }
-                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar")) {
+                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar")) {
                                 AdminDocumentPicker(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") == "pushUpload") {
                                 AdminPushUpload(session, item, uploading) { send(item.optInt("run")) }
@@ -156,6 +156,12 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                     send(option.optInt("run"))
                 }
             }))
+        }
+        "profilePreview" -> if (send.session.uri.path == "/admin/personal/profile" && item.text("value").length < 200_000) {
+            NessiePageMargin {
+                NessieAvatar(label, image = menuPicture("data:image/png;base64," + item.text("value")),
+                    size = NessieAvatarSize.Xxl, shape = NessieAvatarShape.Tile)
+            }
         }
         "mailBody" -> NessiePageMargin {
             val html = item.text("html")

@@ -191,3 +191,22 @@ test('native computer sections limit session reviews to the computer that owns t
     assert.equal(nativeAdminPage(machine + query), undefined)
   }
 })
+
+test('only a single telephone challenge is consumed outside the native Profile address', () => {
+  const pathname = '/admin/personal/profile'
+  const hash = '#telephoneChallenge=10101010-5555-4000-8000-010101010101'
+  const location = { pathname, search: '', hash }
+  assert.equal(nativeAdminPage(pathname), 'profile')
+  assert.equal(nativePresentationLocation(location).hash, '')
+  assert.equal(location.hash, hash)
+  for (const value of [hash + '&team=other', hash + '&' + hash.slice(1), '#telephoneChallenge=garbage']) {
+    assert.equal(nativePresentationLocation({ ...location, hash: value }).hash, value)
+  }
+  assert.equal(nativeAdminPage(pathname + '?code=123456'), undefined)
+  assert.equal(nativeAdminPage(pathname + '?team=another'), undefined)
+  const file = { name: 'example.png', type: 'image/png', size: 1_100_000 }
+  assert.equal(readAdminFile(file, 'teamAvatar', true), null)
+  assert.equal(readAdminFile(file, 'profileAvatar', true)?.size, file.size)
+  assert.equal(readAdminFile({ ...file, type: 'application/pdf' }, 'profileAvatar', true), null)
+  assert.equal(readAdminFile({ ...file, size: 5_000_001 }, 'profileAvatar', true), null)
+})

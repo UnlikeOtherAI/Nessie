@@ -86,6 +86,9 @@
     "codeRejected": "Could not verify the code. Check it or request a new one."
   },
   "avatar": {
+    "horizontal": "Horizontal position",
+    "vertical": "Vertical position",
+    "choosePhoto": "Choose a PNG, JPG or WebP photo up to 5 MB.",
     "saveFailed": "Failed to save photo",
     "removeFailed": "Failed to remove photo",
     "cropperDescription": "Drag to reposition, scroll or use the slider to zoom. The rounded square becomes your photo.",

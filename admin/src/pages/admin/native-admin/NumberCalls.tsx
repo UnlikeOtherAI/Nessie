@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useTelephoneCallHistory } from '../../../facades/voice/telephone-calls'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
@@ -8,6 +9,24 @@ import { AdminContent, useAdminList } from './AdminContent'
 import type { NumberPage } from './NumberRouting'
 import { NumberPrepaid } from './NumberPrepaid'
 
+export function useCallHistorySheet(current: string | undefined, date: (value: string) => string, close: () => void) {
+  const { t } = useTranslation('sms')
+  const { state } = useAdminList()
+  const history = useTelephoneCallHistory(current ?? null)
+  if (current) {
+    const body: AdminItem[] = [{ id: 'scope', kind: 'notice', label: t('callHistoryScope') }]
+    const pending = state(history, t('callHistoryFailed'))
+    if (pending) body.push(...pending)
+    else if (history.data?.id === current) {
+      if (!history.data.entries.length) body.push({ id: 'empty', kind: 'empty', label: t('callHistoryEmpty') })
+      history.data.entries.forEach((entry, index) => body.push({ id: 'entry-' + index, kind: 'row',
+        label: entry.text, meta: date(entry.receivedAt) }))
+      if (history.data.truncated) body.push({ id: 'truncated', kind: 'notice', label: t('callHistoryTruncated') })
+    }
+    return { title: t('callHistory'), items: body, close }
+  }
+}
+
 export function NumberCalls({ number, ...screen }: NumberPage) {
   const { state } = useAdminList()
   const model = useNumberCalls(number)
@@ -15,7 +34,7 @@ export function NumberCalls({ number, ...screen }: NumberPage) {
     transferCallId, setTransferCallId, transferTo, setTransferTo, destination, setDestination } = model
   const current = forNumber.find(call => call.id === historyCallId && call.historyAvailable)
   const active = forNumber.find(call => call.id === transferCallId && !call.endedAt && call.status === 'in-progress' && !call.transfer)
-  const history = useTelephoneCallHistory(current?.id ?? null)
+  const historySheet = useCallHistorySheet(current?.id, date, () => setHistoryCallId(null))
   const items: AdminItem[] = [...screen.items, { id: 'calls', kind: 'row', label: t('callsTitle') }]
   let sheet = screen.sheet
   if (!number.voiceAllowed) items.push({ id: 'choose', kind: 'notice', label: t('callSelectResponder') })
@@ -53,18 +72,7 @@ export function NumberCalls({ number, ...screen }: NumberPage) {
     if (call.historyAvailable) items.push({ id: id + '-history', kind: 'button',
       label: t('callHistory'), run: () => setHistoryCallId(call.id) })
   })
-  if (current) {
-    const body: AdminItem[] = [{ id: 'scope', kind: 'notice', label: t('callHistoryScope') }]
-    const pending = state(history, t('callHistoryFailed'))
-    if (pending) body.push(...pending)
-    else if (history.data?.id === current.id) {
-      if (!history.data.entries.length) body.push({ id: 'empty', kind: 'empty', label: t('callHistoryEmpty') })
-      history.data.entries.forEach((entry, index) => body.push({ id: 'entry-' + index, kind: 'row',
-        label: entry.text, meta: date(entry.receivedAt) }))
-      if (history.data.truncated) body.push({ id: 'truncated', kind: 'notice', label: t('callHistoryTruncated') })
-    }
-    sheet = { title: t('callHistory'), items: body, close: () => setHistoryCallId(null) }
-  }
+  if (historySheet) sheet = historySheet
   if (active) {
     const close = () => { if (!transfer.isPending) setTransferCallId(null) }
     const body: AdminItem[] = [{ id: 'target', kind: 'field', form: 'transfer', value: transferTo, limit: 30,
