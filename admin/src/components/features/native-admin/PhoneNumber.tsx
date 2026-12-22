@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom'
 import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { useSmsDirectory, useSmsStatus } from '../../../facades/sms/hooks'
-import type { AdminItem, AdminPublisher, AdminSheet } from '../../../lib/native-admin-presentation'
+import type { AdminItem, AdminPublisher, AdminScreen, AdminSheet } from '../../../lib/native-admin-presentation'
 import { openExternalUrl } from '../../../lib/open-external-url'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -61,16 +61,27 @@ function NumberReader({ publish, teamId, id }: AdminPublisher & { teamId?: strin
 
 function ReleasedOperation({ number, ...screen }: NumberPage) {
   const operation = number.operation!
+  return <NumberOperation {...screen} operation={operation} number={number} />
+}
+
+export function NumberOperation({ operation, number, ...screen }: AdminPublisher & AdminScreen & {
+  operation: { id: string; kind: string; state: string }; number?: NumberPage['number']
+}) {
+  const extra = useOperationItems(operation, number)
+  return <AdminContent {...screen} items={[...screen.items, ...extra]} />
+}
+
+export function useOperationItems(operation: { id: string; kind: string; state: string }, number?: NumberPage['number']) {
   const state = useSmsOperation({ operation })
   const navigate = useOpenRoute()
   const errors = useSmsErrors()
-  const items = [...screen.items]
-  if (state?.payment) {
+  const items: AdminItem[] = []
+  if (state?.payment && number) {
     const params = new URLSearchParams({ country: number.country, application: number.applicationId,
       step: 'chooseNumber', operation: operation.id })
     items.push({ id: 'payment', kind: 'button', label: state.t('payment.title', { count: 1 }),
       run: () => void navigate('/admin/phone-numbers/new?' + params) })
-  } else if (state) {
+  } else if (state && !state.payment) {
     const { t, message, action, resumable } = state
     const path = 'operations/' + operation.id + '/'
     items.push({ id: 'operation', kind: 'notice', label: t(message) },
@@ -81,7 +92,7 @@ function ReleasedOperation({ number, ...screen }: NumberPage) {
       run: () => action.mutate({ path: path + 'resume' }) })
     items.push(...errors('operation-error', smsErrorMessage(action.error)))
   }
-  return <AdminContent {...screen} items={items} />
+  return items.map(item => ({ ...item, id: operation.id + '-' + item.id }))
 }
 
 function NumberSettings({ number, teams, ...screen }: NumberPage & { teams: { id: string; name: string }[] }) {

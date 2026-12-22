@@ -64,6 +64,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Email addresses combines personal mail and authorised team accounts. The signatures tab checks template permissions by scope, with native Markdown and preview, merge fields and private image uploads.
 
+* Add number and Applications use the same eligibility, address, document, revision, payment and recovery logic as the web wizard. The native file picker retains document bytes until explicit submission. Sample mode sends file metadata only. Identity verification and payments open their provider pages.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -133,8 +135,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/teams` | `TeamsPage` | Native |
 | `/admin/teams/:teamId` | `TeamPage` | Hosted |
 | `/admin/phone-numbers` | `SmsNumbersPage` | Native |
-| `/admin/phone-numbers/new` | `SmsAddNumberPage` | Hosted |
-| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | Hosted |
+| `/admin/phone-numbers/new` | `SmsAddNumberPage` | Native |
+| `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | Native |
 | `/admin/phone-numbers/:numberId` | `SmsNumberPage` | Native |
 | `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | Native |
 | `/admin/email-addresses` | `EmailAddressesPage` | Native |

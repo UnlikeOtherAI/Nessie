@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import android.net.Uri
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,10 +45,62 @@ internal fun AdminFilePicker(
         }
     }
     NessiePageMargin {
-        NessieFormField(item.text("label"), isRequired = item.text("kind") !in listOf("newsImage", "signatureImage"),
+        NessieFormField(item.text("label"), isRequired = item.text("kind") in listOf("templateUpload", "pushUpload"),
             help = item.text("detail"), error = error) {
             NessieButton(file?.name ?: item.text("label"), { picker.launch(mimeTypes) },
                 variant = NessieButtonVariant.Secondary, enabled = enabled && pending == null, fullWidth = true)
         }
+    }
+}
+
+private val evidenceTypes = arrayOf("application/pdf", "image/png", "image/jpeg")
+
+@Composable
+internal fun AdminEvidencePicker(
+    session: PageSession, item: JSONObject, busy: MutableState<Boolean>, completed: (JSONObject) -> Unit,
+) {
+    val resolver = LocalContext.current.contentResolver
+    var file by remember { mutableStateOf<AdminDocument?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val latest by rememberUpdatedState(completed)
+    AdminFilePicker(item, evidenceTypes, !busy.value && !item.optBoolean("disabled"), file, error) {
+        file = it
+        error = if (it == null) item.text("error") else null
+        latest(JSONObject().put("picked", it != null))
+    }
+    val attempt = item.text("selected")
+    LaunchedEffect(attempt) {
+        if (attempt.isEmpty()) return@LaunchedEffect
+        val result = JSONObject().put("attempt", attempt)
+        busy.value = true
+        try {
+            val selected = checkNotNull(file)
+            check(session.uri.pathSegments.take(2) == listOf("admin", "phone-numbers"))
+            withContext(Dispatchers.IO) {
+                val type = checkNotNull(resolver.getType(selected.uri))
+                require(type in evidenceTypes)
+                val data = ByteArrayOutputStream()
+                checkNotNull(resolver.openInputStream(selected.uri)).use { stream ->
+                    val buffer = ByteArray(32 * 1024)
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        require(data.size() + count <= 5_000_000)
+                        data.write(buffer, 0, count)
+                    }
+                }
+                result.put("name", selected.name).put("type", type).put("size", data.size().toString())
+                if (!item.optBoolean("checked")) {
+                    result.put("data", Base64.encodeToString(data.toByteArray(), Base64.NO_WRAP))
+                }
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            // A receipt without a file reports the failure to the application.
+        } finally {
+            busy.value = false
+        }
+        latest(result)
     }
 }

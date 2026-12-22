@@ -69,7 +69,8 @@ struct NativeAdminPage: View {
       guard let snapshot = api.adminScreen else { return }
       let fields = snapshot.screen.sheet?.items ?? snapshot.screen.items
       let secure = Set(fields.filter { $0.kind == .secret }.map { "secure:" + $0.id })
-      drafts = drafts.filter { !$0.key.hasPrefix("secure:") || secure.contains($0.key) }
+      let form = Set((snapshot.screen.items + fields).filter { $0.form != nil }.map { $0.id })
+      drafts = drafts.filter { secure.contains($0.key) || form.contains($0.key) }
       // Reconcile a keystroke sent while the previous revision was being replaced.
       if let changed = fields.first(where: {
         $0.form != nil && $0.run != nil && $0.value != nil && drafts[$0.id] != nil && drafts[$0.id] != $0.value
@@ -164,7 +165,9 @@ struct NativeAdminPage: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if item.kind == .newsImage || item.kind == .signatureImage {
+    if item.kind == .smsEvidence {
+      AdminEvidencePicker(api: api, item: item, busy: $uploading, completed: completed)
+    } else if item.kind == .newsImage || item.kind == .signatureImage {
       AdminImagePicker(api: api, item: item, busy: $uploading, completed: completed)
     } else {
       AdminTemplateUpload(api: api, item: item, busy: $uploading, completed: completed)
@@ -224,7 +227,7 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload, .newsImage, .signatureImage:
+    case .templateUpload, .newsImage, .signatureImage, .smsEvidence:
       upload(item)
     case .button, .submit:
       NessieButton(

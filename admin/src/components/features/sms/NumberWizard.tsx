@@ -5,7 +5,7 @@ import { NumberUseChoice } from './NumberUseChoice'
 import { NumberCountryPicker } from './NumberCountryPicker'
 import { smsCountryName } from '../../../facades/sms/display'
 import { useEffect, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Dialog } from '../../shared/Dialog'
 import { FormField } from '../../shared/FormField'
@@ -27,16 +27,16 @@ type Step = typeof steps[number]
 type Pending = { step?: Step; application?: string }
 
 /** Where an existing application for this business and country picks up. */
-const resumeStep = (status = 'draft') => status === 'approved' ? 'chooseNumber'
+export const resumeStep = (status = 'draft') => status === 'approved' ? 'chooseNumber'
   : ['draft', 'rejected'].includes(status) ? 'requirements' : 'review'
 
-export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
+export const useNumberWizard = () => {
   const { t, i18n } = useTranslation('sms')
   const directory = useSmsDirectory()
   const options = useSmsCountries()
   const action = useSmsAction()
-  const [footer, setFooter] = useState<HTMLDivElement | null>(null)
   const [params, setParams] = useSearchParams()
+  const location = useLocation()
   const locale = i18n.resolvedLanguage
   const countries = [...options.data ?? []].sort((left, right) =>
     smsCountryName(left.country, locale).localeCompare(smsCountryName(right.country, locale), locale))
@@ -95,7 +95,7 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
       updated.set('application', id)
       updated.set('step', next)
       return updated
-    }, { replace: true })
+    }, { replace: true, state: location.state })
   }
   // One business, or none, leaves nothing to decide: resume its application for this country or start one.
   const startFor = (businessId: string | null, numberType = type) => {
@@ -121,6 +121,22 @@ export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
     resetAction()
     focus.current?.focus(); focus.current?.scrollIntoView({ block: 'nearest' })
   }, [step, resetAction])
+  return {
+    t, countries, country, locale, stock, applicant, applicantId, setBusinessChoice, setCountry, step, setStep, usable,
+    type,
+    types, choice, setPreferredType, setPreferredUse, application, business, previousBusiness, startFor, nextCountry,
+    loading, focus, directory, action, options, offers, requirements, selected, blocked, approval, openPayment, params,
+  }
+}
+
+export const NumberWizard = ({ onClose }: { onClose: () => void }) => {
+  const [footer, setFooter] = useState<HTMLDivElement | null>(null)
+  const {
+    t, countries, country, locale, stock, applicant, applicantId, setBusinessChoice, setCountry, step, setStep, usable,
+    type,
+    types, choice, setPreferredType, setPreferredUse, application, business, previousBusiness, startFor, nextCountry,
+    loading, focus, directory, action, options, offers, requirements, selected, blocked, approval, openPayment, params,
+  } = useNumberWizard()
   const offerSelector = <>
     <NumberUseChoice use={choice.use} uses={choice.uses}
       unconfirmed={stock.some((row) => row.voice === null)} onChoose={setPreferredUse} />

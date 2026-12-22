@@ -52,7 +52,7 @@ export const BillingRegionChoice = (props: Props) => {
  * gone too: the page names the currency beside the balance instead. Unset, it is one button per region, each
  * choosing it at once, under the one thing to know before pressing.
  */
-const OrganisationRegion = ({ onSet, title, unsetNotice }: OrganisationProps) => {
+export const useOrganisationRegion = () => {
   const { t } = useTranslation('billing')
   const capability = useUoaBillingCapability()
   const region = useBillingRegion()
@@ -60,6 +60,11 @@ const OrganisationRegion = ({ onSet, title, unsetNotice }: OrganisationProps) =>
   const save = useSetBillingRegion()
   const detected = useDetectedBillingRegion(region.data)
   const error = billingActionErrorMessage(save.error)
+  return { t, capability, region, state, save, detected, error }
+}
+
+const OrganisationRegion = ({ onSet, title, unsetNotice }: OrganisationProps) => {
+  const { t, capability, region, state, save, detected, error } = useOrganisationRegion()
   if (state.kind === 'none' || (state.kind === 'view' && state.view.region)) return null
   const source = { isLoading: state.kind === 'loading', isError: state.kind === 'error',
     refetch: () => state.kind === 'error' && state.failed === 'capability' ? capability.refetch() : region.refetch() }

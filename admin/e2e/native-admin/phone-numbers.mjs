@@ -9,7 +9,9 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
     updatedAt: '2026-12-21T10:00:00Z', validUntil: null, history: [],
     verification: { state: 'not-required', mode: 'manual', url: null, qrImage: null, expiresAt: null, provider: '', detail: '' },
   }
-  const directory = { businesses: [], applications: [application], numbers: [], teams: [] }
+  const business = { id, revision: 1, name: 'Studio', country: 'GB', registration: '', address: '', city: '',
+    postalCode: '', website: '', representative: '', email: '', addresses: [], documents: [], archived: false }
+  const directory = { businesses: [business], applications: [application], numbers: [], teams: [] }
   const months = []
   const writes = []
   let reads = 0
@@ -45,6 +47,15 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
     && window.probe.screen.items.some(row => row.id === 'empty'), next)
   assert.equal(months.at(-1), next)
   await tap('tab', 'applications')
+  await tap('application-0')
+  await visible('submitted')
+  await tap('steps', 'review')
+  await visible('review')
+  await tap('cancel')
+  await notice('warning')
+  await tap('keep')
+  assert.deepEqual(writes, [])
+  await page.goto(path + '?tab=applications')
   await tap('application-0', 'cancel')
   await notice('warning')
   await tap('keep')
@@ -94,6 +105,7 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
     const next = await command(id)
     await send({ ...next, value: next.value + ':' + JSON.stringify(fields) })
   }
+  await checkWizard({ page, tap, visible, path, application, id })
   const teamPath = selected => base + '/admin/teams/' + selected + '/phone-numbers/' + id
   await page.goto(teamPath(id))
   await visible('denied')
@@ -118,4 +130,45 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
   assert.equal(writes.at(-1).authorizeAgent, false)
   assert.equal(writes.at(-1).revision, 3)
   assert.deepEqual([...new Set(teams)], [team])
+}
+
+async function checkWizard({ page, tap, visible, path, application, id }) {
+  const root = '**/api/v1/comms/sms-administration/'
+  const country = { country: 'GB', name: 'United Kingdom', state: 'ready', reason: '', numberType: 'mobile',
+    source: 'https://example.invalid/requirements', checkedAt: application.updatedAt, addressPolicy: 'worldwide',
+    applicationId: id, requirements: [] }
+  const numbers = ['+447700900111', '+447700900222'].map(number => ({ number, country: 'GB', numberType: 'mobile',
+    mobile: true, sms: true, voice: true, addressRequirements: 'none' }))
+  const monthlyQuote = { id: 'price', amount: '4.50', currency: 'GBP', expiresAt: '2099-01-01T00:00:00Z',
+    organizationId: id, country: 'GB', numberType: 'mobile', direction: 'monthly', carrier: null, mcc: null, mnc: null }
+  const reply = data => route => {
+    assert.equal(route.request().method(), 'GET')
+    return route.fulfill({ json: { data } })
+  }
+  await page.route(root + 'countries', reply([country]))
+  await page.route(root + 'countries/GB/choices', reply({ country: 'GB', incomplete: false,
+    types: [{ numberType: 'mobile', sms: true, voice: true, addressPolicy: 'worldwide' }] }))
+  await page.route(root + 'countries/GB/numbers', reply({ numbers, incomplete: false }))
+  await page.route(root + 'countries/GB?*', reply(country))
+  await page.route(root + 'applications/*/inventory?*', reply({ numbers, monthlyQuote,
+    quotation: 'available', messageQuotes: [] }))
+  const previous = application.status
+  application.status = 'approved'
+  await page.goto(path + '/new')
+  await tap('country')
+  await tap('GB')
+  await visible('eligibility')
+  await tap('next')
+  await visible('purchase')
+  const price = () => page.evaluate(() => window.probe.screen.items.find(item => item.id === 'purchase')?.label)
+  const single = await price()
+  await tap('select-' + numbers[1].number)
+  await visible('name-' + numbers[1].number)
+  assert.notEqual(await price(), single)
+  await tap('select-' + numbers[0].number)
+  await page.waitForFunction(number => !window.probe.screen.items.some(item => item.id === 'name-' + number),
+    numbers[0].number)
+  await tap('select-' + numbers[1].number)
+  await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'purchase' && row.disabled))
+  application.status = previous
 }

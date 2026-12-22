@@ -96,3 +96,22 @@ test('email lists, signature library and company connections use separate native
   assert.equal(nativeAdminPage(path + '?tab=signature&teamId=other'), undefined)
   assert.equal(nativeAdminPage(path + '?tab=signature&tab=addresses'), undefined)
 })
+
+test('phone applications only resume well-formed application, country and payment references', () => {
+  const root = '/admin/phone-numbers/'
+  const id = '10101010-5555-4000-8000-010101010101'
+  const other = '10101010-5555-4000-8000-010101010102'
+  const application = root + 'applications/' + id
+  const start = root + 'new?country=GB&application=' + id
+  for (const step of ['requirements', 'verification', 'review', 'chooseNumber']) {
+    assert.equal(nativeAdminPage(application + '?step=' + step), 'phoneApplication')
+    assert.equal(nativeAdminPage(start + '&business=' + id + '&step=' + step), 'newPhoneNumber')
+  }
+  assert.equal(nativeAdminPage(start + '&step=chooseNumber&operation=' + id + '%2C' + other), 'newPhoneNumber')
+  for (const bad of ['country=UK&country=DE', 'country=EU&teamId=' + id, 'country=a', 'business=x', 'step=pay',
+    'operation=' + id, 'country=GB&application=' + id + '&operation=' + id + ',' + id]) {
+    assert.equal(nativeAdminPage(root + 'new?' + bad), undefined)
+  }
+  assert.equal(nativeAdminPage(application + '?step=business'), undefined)
+  assert.equal(nativeAdminPage(application + '?step=review&step=requirements'), undefined)
+})

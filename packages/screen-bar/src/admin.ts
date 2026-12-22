@@ -5,6 +5,8 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  newPhoneNumber: '/admin/phone-numbers/new',
+  phoneApplication: '/admin/phone-numbers/applications/:applicationId',
   emailAddresses: '/admin/email-addresses',
   connections: '/admin/connections',
   newEmail: '/admin/email-addresses/new',
@@ -237,6 +239,25 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (page === 'newEmail') return params.size === 1 && params.get('clients') === '1' ? page : undefined
   if (page === 'emailAddresses') {
     return params.size === 1 && ['addresses', 'signature'].includes(params.get('tab') ?? '') ? page : undefined
+  }
+  if (page === 'phoneApplication') {
+    return params.size === 1 && ['requirements', 'verification', 'review', 'chooseNumber'].includes(params.get('step') ?? '')
+      ? page : undefined
+  }
+  if (page === 'newPhoneNumber') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'country' && /^[A-Z]{2}$/.test(value)) continue
+      if (['business', 'application'].includes(key) && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'step' && ['country', 'business', 'requirements', 'verification', 'review', 'chooseNumber']
+        .includes(value)) continue
+      if (key === 'operation' && params.has('country') && params.has('application')) {
+        const ids = value.split(',')
+        if (ids.every(id => NATIVE_UUID_RE.test(id)) && new Set(ids).size === ids.length) continue
+      }
+      return
+    }
+    return page
   }
   if (page === 'apps') {
     for (const [key, value] of params) {

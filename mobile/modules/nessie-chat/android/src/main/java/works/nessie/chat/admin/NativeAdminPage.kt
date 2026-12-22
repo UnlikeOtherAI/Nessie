@@ -55,7 +55,8 @@ internal fun NativeAdminPage(session: PageSession) {
             val send = remember(session, revision) { AdminCommands(session, revision, active, drafts) }
             LaunchedEffect(send) {
                 val secure = active.filter { it.text("kind") == "secret" }.map { "secure:" + it.id }.toSet()
-                drafts.keys.filter { it.startsWith("secure:") && it !in secure }.forEach { drafts.remove(it) }
+                val forms = (screen.rows("items") + active).filter { it.has("form") }.map { it.id }
+                drafts.keys.retainAll(secure + forms)
                 // Reconcile a keystroke sent during a revision change.
                 active.firstOrNull { item ->
                     item.has("form") && item.has("value") && item.optInt("run") > 0 &&
@@ -74,6 +75,8 @@ internal fun NativeAdminPage(session: PageSession) {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") in listOf("newsImage", "signatureImage")) {
                                 AdminImagePicker(session, item, uploading) { send.imported(item, it) }
+                            } else if (item.text("kind") == "smsEvidence") {
+                                AdminEvidencePicker(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") == "pushUpload") {
                                 AdminPushUpload(session, item, uploading) { send(item.optInt("run")) }
                             } else if (item.text("kind") == "browserSetup") {

@@ -3,9 +3,11 @@ import type { SmsApplication, SmsBusiness, SmsEligibility } from '../../../facad
 import { smsDocumentLabel } from '../../../facades/sms/requirement-display'
 import { smsCountryName } from '../../../facades/sms/display'
 
-export const NumberEligibility = ({ country, applicant, eligibility, approval }: {
+type Props = {
   country: string; applicant?: SmsBusiness; eligibility: SmsEligibility; approval?: SmsApplication
-}) => {
+}
+
+export const useNumberEligibility = ({ country, applicant, eligibility, approval }: Props) => {
   const { t, i18n } = useTranslation('sms')
   const policy = eligibility.addressPolicy
   const docs = eligibility.requirements.filter((row) => row.type === 'document')
@@ -16,6 +18,12 @@ export const NumberEligibility = ({ country, applicant, eligibility, approval }:
     ? 'expired' : approval?.status ?? eligibility.state
   const addressMessage = policy === 'domestic' ? (abroad ? 'needDomesticAddress' : 'domesticAddressRule')
     : policy === 'worldwide' ? (applicant?.country ? 'addressCountryAccepted' : 'worldwideBusinessAddress') : undefined
+  return { t, i18n, status, policy, docs, addressMessage }
+}
+
+export const NumberEligibility = (props: Props) => {
+  const { country, applicant, eligibility } = props
+  const { t, i18n, status, policy, docs, addressMessage } = useNumberEligibility(props)
   return <div className="grid gap-2 text-sm" aria-live="polite">
     <p className="font-medium">{t(`status.${status}`)}</p>
     {addressMessage && <p>{t(addressMessage, { country: smsCountryName(
