@@ -174,6 +174,12 @@ test('locked file pickers finish only the active read and reject a repeated sele
     bridge.perform(active + '{"picked":true}')
     bridge.perform(active + '{"attempt":"second","picked":false}')
     bridge.perform(active + '{"attempt":"second","name":"report"}')
+    bridge.perform(active + '{"attempt":"second","name":"duplicate"}')
+    publish('second')
+    bridge.perform(command() + '{"attempt":"second","name":"replayed"}')
     assert.deepEqual(received, [{ attempt: 'second', name: 'report' }], kind)
+    publish('third')
+    bridge.perform(command() + '{"attempt":"third","name":"retry"}')
+    assert.deepEqual(received.at(1), { attempt: 'third', name: 'retry' }, kind)
   }
 })

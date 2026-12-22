@@ -84,6 +84,7 @@ export class AdminPresentation implements AdminPublisher {
   private wire = ''
   private revision = 0
   private actions: ((payload?: string) => void)[] = []
+  private readonly completedReads = new Map<string, string>()
   private send?: (wire: string) => void
 
   constructor(readonly path: string, readonly scope?: { routeKey: string; generation: string }) {}
@@ -115,8 +116,14 @@ export class AdminPresentation implements AdminPublisher {
           if (!payload) return
           let receipt: unknown
           try { receipt = JSON.parse(payload) } catch { return }
-          if (attempt && (!receipt || typeof receipt !== 'object' || !('attempt' in receipt)
-            || receipt.attempt !== attempt || 'picked' in receipt)) return
+          if (attempt) {
+            if (!receipt || typeof receipt !== 'object' || !('attempt' in receipt)
+              || receipt.attempt !== attempt || 'picked' in receipt) return
+            // Native callbacks can repeat before React removes the pending read.
+            // Keep only its ID, never the file data, across intervening renders.
+            if (this.completedReads.get(item.id) === attempt) return
+            this.completedReads.set(item.id, attempt)
+          }
           item.run(receipt)
         }) }
       }
