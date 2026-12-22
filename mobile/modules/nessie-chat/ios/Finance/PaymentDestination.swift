@@ -11,7 +11,7 @@ struct PaymentDestination: View {
   var body: some View {
     let action = PaymentOperation.allocate
     if source.book.allows(action.rawValue) && source.book.books.allows("invoice") {
-      if selection != .null && selection["capacity"] == data["capacity"] {
+      if journal.available && selection != .null && selection["capacity"] == data["capacity"] {
         PaymentInvoices(source: source, data: selection, journal: journal, current: current)
         NessieButton(draftCopy("cancel")) { selection = .null }.disabled(journal.busy).nessiePageMargin()
       } else {

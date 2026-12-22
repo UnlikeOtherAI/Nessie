@@ -9,7 +9,7 @@ struct PaymentAction: View {
 
   var body: some View {
     if order.book.allows(order.action.rawValue) {
-      if editing {
+      if editing && journal.available {
         PaymentForm(order: order, journal: journal, current: current).id(order.key)
         NessieButton(draftCopy("cancel")) { editing = false }.disabled(journal.busy).nessiePageMargin()
       } else {
@@ -90,7 +90,7 @@ struct PaymentForm: View {
         NessieSection(settlementCopy("reviewTitle")) {
           PaymentFacts(book: order.book, action: action, command: intent.command, words: intent.review,
                        current: current)
-          NessieButton(draftCopy("cancel")) { self.intent = nil }
+          NessieButton(L("Back")) { self.intent = nil }
           NessieButton(settlementCopy("confirm"), variant: .primary) {
             guard current(), journal.available else { return }
             self.intent = nil
@@ -156,7 +156,7 @@ struct PaymentForm: View {
   private var directory: some View {
     let name = picker
     return Group {
-      NessieButton(draftCopy("cancel")) { picker = "" }.nessiePageMargin()
+      NessieButton(L("Back")) { picker = "" }.nessiePageMargin()
       FinanceCustomers(session: session, choose: { row in
         guard current(), picker == name, journal.available else { return }
         edit(name, .object(["label": .string(row.name), "reference": .reference(row.link.reference)]))

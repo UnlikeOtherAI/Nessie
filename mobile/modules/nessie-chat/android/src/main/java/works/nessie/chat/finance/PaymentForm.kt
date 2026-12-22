@@ -12,7 +12,7 @@ internal fun PaymentAction(order: PaymentOrder, journal: PaymentJournal, current
     if (!order.book.allows(order.action.action)) return
     val session = order.book.session
     var editing by remember(order.key) { mutableStateOf(false) }
-    if (editing) {
+    if (editing && journal.available) {
         key(order.key) { PaymentForm(order, journal, current) }
         NessiePageMargin { NessieButton(session.draftText("cancel"), { editing = false }, enabled = !journal.busy) }
     } else NessiePageMargin {
@@ -48,8 +48,11 @@ private class PaymentBuffer(private val store: FinanceDeviceStore, private val s
         catch (_: Exception) { storage = "storage" }
     }
 
-    fun change(value: JSONObject) {
+    fun change(name: String, next: Any?) {
         if (storage.isNotEmpty()) return
+        // An unchanged field can keep its callback across edits to other fields.
+        // Always patch the latest draft, including changes still being persisted.
+        val value = input?.draftSet(name, next) ?: return
         input = value
         saving = true
         val before = writer
@@ -87,7 +90,7 @@ internal fun PaymentForm(order: PaymentOrder, journal: PaymentJournal, current: 
         if (input == null || loading || !journal.available) return
         problem = ""
         intent = null
-        form.change(input.draftSet(name, value))
+        form.change(name, value)
     }
     when {
         form.storage.isNotEmpty() -> NessieNotice(
@@ -95,7 +98,7 @@ internal fun PaymentForm(order: PaymentOrder, journal: PaymentJournal, current: 
         input == null -> NessieSpinner(label = session.payment("states.pending"))
         picker.isNotEmpty() -> {
             val name = picker
-            NessiePageMargin { NessieButton(session.draftText("cancel"), { picker = "" }) }
+            NessiePageMargin { NessieButton(session.copy("Back"), { picker = "" }) }
             CustomerDirectory(session, rememberActions()) { row ->
                 if (current() && picker == name && journal.available) {
                     edit(name, JSONObject().put("label", row.name).put("reference", JSONObject(row.link.reference)))
@@ -105,7 +108,7 @@ internal fun PaymentForm(order: PaymentOrder, journal: PaymentJournal, current: 
         }
         exact != null && journal.available -> NessieSection(title = session.payment("reviewTitle")) {
             PaymentFacts(book, order.action, exact.command, exact.review, current)
-            NessieButton(session.draftText("cancel"), { intent = null })
+            NessieButton(session.copy("Back"), { intent = null })
             NessieButton(session.payment("confirm"), {
                 if (current() && journal.available) {
                     intent = null
@@ -115,7 +118,7 @@ internal fun PaymentForm(order: PaymentOrder, journal: PaymentJournal, current: 
         }
         else -> NessieSection(title = session.payment("actions." + order.action.action)) {
             val enabled = journal.available && !loading
-            PaymentEditor(order, input, enabled, ::edit) { if (current() && enabled) picker = it }
+            PaymentEditor(order, input, enabled, { name, value -> edit(name, value) }) { if (current() && enabled) picker = it }
             if (problem.isNotEmpty()) NessieNotice(session.payment("states.$problem"))
             if (loading) NessieSpinner(label = session.payment("states.pending"))
             NessieButton(session.payment("review"), {

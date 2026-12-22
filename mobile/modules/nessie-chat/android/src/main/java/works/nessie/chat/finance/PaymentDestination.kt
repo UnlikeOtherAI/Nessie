@@ -13,7 +13,7 @@ internal fun PaymentDestination(source: PaymentSource, data: JSONObject, journal
     val session = book.session
     var selection by remember { mutableStateOf<JSONObject?>(null) }
     val snapshot = selection
-    if (snapshot != null && snapshot.obj("capacity").financeSame(data.obj("capacity"))) {
+    if (journal.available && snapshot != null && snapshot.obj("capacity").financeSame(data.obj("capacity"))) {
         PaymentInvoices(source, snapshot, journal, current)
         NessiePageMargin { NessieButton(session.draftText("cancel"), { selection = null }, enabled = !journal.busy) }
     } else NessiePageMargin {
