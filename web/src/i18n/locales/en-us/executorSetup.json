@@ -1,5 +1,5 @@
 {
-  "intro": "Install Nessie Computer on the machine that will do the work, under the account that owns the folders and programs you want to use. It connects to your Nessie team. Hosting the Nessie platform itself is a separate enterprise setup.",
+  "intro": "Install Nessie Computer on the machine that will do the work, under the account that owns the folders and programs you want to use. It connects to your Nessie team. Hosting the Nessie platform is a separate installation.",
   "downloads": "Downloads",
   "guide": "Install Nessie Computer",
   "macos": {

@@ -1,15 +1,16 @@
 {
   "needs": {
-    "heading": "Hostujte platformu na podnikovej infraštruktúre",
-    "intro": "Podnikoví zákazníci môžu nasadiť platformu Nessie na infraštruktúre svojej organizácie. Ak potrebujete pomoc s nasadením, napíšte na <email/>. Ak chcete agentom umožniť pracovať na vlastnom počítači, <computers>nainštalujte Nessie Computer</computers> a pripojte ju k tímu.",
+    "heading": "Spustite Nessie na vlastnom počítači",
+    "intro": "Ak chcete pripojiť počítač k existujúcemu tímu, <computers>nainštalujte Nessie Computer</computers>. Ak chcete spustiť celú platformu, postupujte podľa krokov nižšie.",
+    "open": "Keď sú služby pripravené, otvorte na tomto počítači <app>Nessie</app>. Cez súkromný nastavovací odkaz z API vytvorte prvý účet vlastníka. Túto lokálnu inštaláciu nesprístupňujte z verejného internetu.",
+    "production": "Nasadenie na server",
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Je povinný a nedá sa nahradiť — migrácie spúšťajú <code>CREATE EXTENSION vector</code> a vytvárajú stĺpce <code>vector(1024)</code>. V produkcii beží <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 a pnpm.</strong> Každý Dockerfile v <code>infrastructure/docker/</code> vychádza z <code>node:22-slim</code> a repozitár určuje verziu správcu balíkov v koreňovom <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>Koncový bod modelu kompatibilný s OpenAI a kľúč k nemu.</strong> Používajú ho agenti aj embeddingy. Pozrite si nižšie časť „Konfigurácia inferencie“.",
       "<strong>Objektové úložisko kompatibilné s S3</strong> pre každé nasadenie okrem lokálneho vývojového. Mimo režimu <code>local</code> systém odmietne ukladanie nahraných súborov na lokálny disk a nespustí sa — pozrite si časť „Jeden počítač alebo spravovaný cloud“."
     ],
-    "tooling": "Pre kontajnerové nasadenie opísané nižšie potrebujete Docker a reverzný proxy server; pre služby dostupné z internetu aj doménu a TLS.",
-    "sizingGap": "Repozitár neuvádza požiadavky na hardvér — minimálny počet CPU, pamäť a disk pre daný počet ľudí — preto ich neuvádza ani táto stránka."
+    "tooling": "Pre kontajnerové nasadenie opísané nižšie potrebujete Docker a reverzný proxy server; pre služby dostupné z internetu aj doménu a TLS."
   },
   "components": {
     "heading": "Komponenty a ich vzájomné prepojenie",
@@ -31,24 +32,16 @@
       "worker": "Orchestrácia agentov a úloh na pozadí. Priebežne kontroluje front úloh a nepočúva na žiadnom porte."
     },
     "oneImage": "API a worker tvoria <strong>jeden obraz</strong>. Oba balíky sú úzko prepojené, preto <code>Dockerfile.app</code> zostaví celý celok naraz a kontajner workera prepíše príkaz na <code>node worker/dist/index.js</code>. V režime <code>local</code> samostatný kontajner workera neexistuje: API ho spúšťa vo vlastnom procese.",
-    "noRedis": "<strong>Redis sa nepoužíva.</strong> Front úloh aj prenos v reálnom čase využívajú Postgres zámerne — konfigurácia pre Google Cloud z rovnakého dôvodu odstraňuje moduly Pub/Sub a Redis.",
     "ports": {
       "heading": "Porty",
       "local": "Pri lokálnom vývoji API predvolene používa port <code>5454</code> a administrácia <code>5455</code>. Checkout môže použiť vlastnú dvojicu nastavením <code>NESSIE_API_PORT</code> a <code>NESSIE_ADMIN_PORT</code> v prostredí alebo v súbore <code>.env</code> repozitára; všetky nástroje v repozitári vrátane prehliadačových testov čítajú tie isté dve hodnoty. Dvojicu vyberte pred spustením a nemeňte ju: presun bežiacej služby na iný port spôsobí, že administrácia bude komunikovať s nesprávnym API.",
       "production": "Produkcia sa riadi inak a toto pravidlo ju nemení. Kontajner API interne počúva na porte <code>5554</code> (nastavenom cez <code>NESSIE_API_PORT</code>) a služba push oznámení na <code>5556</code>; obe sú za reverzným proxy serverom."
     }
   },
-  "development": {
-    "heading": "Spustenie na jednom počítači pre vývoj",
-    "intro": "Repozitár obsahuje súbor Compose iba s databázou, ktorá na lokálny vývoj stačí.",
-    "afterInstall": "Kontajner sprístupňuje Postgres na porte <code>55432</code>; používateľ, heslo aj databáza sa volajú <code>nessie</code>. Pripojovací reťazec vložte do súboru <code>.env</code> v koreňovom priečinku repozitára — vývojový skript API ho načíta. Potom použite migrácie a raz zostavte worker, pretože v lokálnom režime ho API načítava zo zostaveného priečinka <code>dist</code>:",
-    "afterEnv": "<code>pnpm dev</code> spustí API a administráciu paralelne s automatickým načítaním zmien na portoch 5454 a 5455. Overte odpoveď API pomocou <code>GET /api/health</code>."
-  },
   "postgres": {
     "heading": "Postgres a požiadavka na pgvector",
     "extensions": "Samotné migrácie vytvárajú tri rozšírenia — <code>vector</code>, <code>pg_trgm</code> a <code>pgcrypto</code> — preto rola, ktorá ich spúšťa, musí mať oprávnenie vytvárať rozšírenia. V spravovanom Postgrese to overte ako prvé.",
-    "vectorWidth": "Rozmer vektora je súčasťou schémy, nie nastavením. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> a <code>knowledge_page_chunks.embedding</code> sú stĺpce typu <code>vector(N)</code> a <code>N</code> je uvedené raz ako <code>EMBEDDING_DIMENSIONS</code> v <code>packages/schemas/src/embedding.ts</code> — momentálne 1024, prirodzený rozmer produkčného embeddingového modelu. Každá požiadavka na embedding posiela tento rozmer, takže poskytovateľ vracajúci iný rozmer ohlási chybu namiesto zápisu vektorov, ktoré by databáza odmietla. Prechod na model s iným rozmerom vyžaduje zmenu konštanty, migráciu meniacu typ troch stĺpcov a opätovné vytvorenie embeddingov: vektory rôznych rozmerov nemožno previesť, preto ich migrácia nastaví na null namiesto skrátenia.",
-    "sharedNetwork": "Ak Nessie prevádzkujete spolu s inými aplikáciami v zdieľanej sieti Docker, dajte jej databázovému kontajneru odlišný názov. Vlastná služba Compose projektu sa volá <code>nessie-postgres</code>, nikdy nie <code>postgres</code>, pretože názov služby sa v zdieľanej sieti stáva DNS aliasom a kolízia by spôsobila striedanie <code>postgres:5432</code> medzi dvoma databázami."
+    "vectorWidth": "Rozmer vektora je súčasťou schémy, nie nastavením. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> a <code>knowledge_page_chunks.embedding</code> sú stĺpce typu <code>vector(N)</code> a <code>N</code> je uvedené raz ako <code>EMBEDDING_DIMENSIONS</code> v <code>packages/schemas/src/embedding.ts</code> — momentálne 1024, prirodzený rozmer produkčného embeddingového modelu. Každá požiadavka na embedding posiela tento rozmer, takže poskytovateľ vracajúci iný rozmer ohlási chybu namiesto zápisu vektorov, ktoré by databáza odmietla. Prechod na model s iným rozmerom vyžaduje zmenu konštanty, migráciu meniacu typ troch stĺpcov a opätovné vytvorenie embeddingov: vektory rôznych rozmerov nemožno previesť, preto ich migrácia nastaví na null namiesto skrátenia."
   },
   "configuration": {
     "heading": "Konfigurácia",
@@ -67,12 +60,10 @@
       "model": "Kam smeruje inferencia. Pozrite nižšie.",
       "publicUrls": "Používajú sa na vytvorenie URI presmerovania OAuth mimo HTTP požiadavky. Bez prvej hodnoty API pri požiadavke ohlási chybu.",
       "storage": "Musí byť <code>s3</code>. Predvolená hodnota je <code>filesystem</code>, ktorá sa v režimoch <code>hosted</code> a <code>selfHosted</code> odmieta, takže nasadenie bez nastavenia sa nespustí namiesto zápisu súborov na disk nedostupný ostatným kontajnerom."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> obsahuje presný tvar všetkých nastavení aj zakomentované voliteľné bloky — objektové úložisko, úložisko tajomstiev, SSO a pripojenú poštu. Úplný prehľad vrátane všetkých voliteľných nastavení je v <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Nasadenie pomocou Docker Compose",
-    "intro": "Skopírujte <code>.env.prod.example</code> do <code>.env</code> vedľa <code>docker-compose.prod.yml</code>, vyplňte ho, potom spustite databázu, zostavte aplikáciu, vykonajte migrácie a spustite služby. Na poradí záleží: migrácie a inicializačné dáta sa aplikujú na už bežiacu databázu pred sprístupnením služieb.",
     "lint": "Produkčné Dockerfile pred zostavením každého balíka spúšťajú lint, takže jeho zlyhanie znamená zlyhanie zostavenia.",
     "reconcile": {
       "heading": "Krok reconcile je povinný",
@@ -124,18 +115,13 @@
   },
   "upgrading": {
     "heading": "Aktualizácia",
-    "steps": "Aktualizácia pozostáva z <code>prisma migrate deploy</code> nad existujúcou databázou, potom inicializačných dát a nakoniec <code>reconcile</code>. Ide o tie isté tri príkazy ako pri prvom nasadení.",
     "appUpdate": "V aplikácii Nessie otvorte ponuku svojho avatara → Aktualizovať. Dostupnú aktualizáciu tak znova otvoríte aj po voľbe Teraz nie. Po aktualizácii zostanete prihlásení do toho istého účtu.",
-    "tested": "Testuje sa postup skutočnej aktualizácie existujúceho nasadenia, nie iba nová databáza: CI obnoví snímku spred dvadsiatich migrácií, migruje ju na aktuálnu verziu, overí schému a vykoná základnú kontrolu hlavných tabuliek. Každé vydanie v tomto intervale je overeným východiskom aktualizácie. Priečinky migrácií sú po commite nemenné; lint zastaví zostavenie, ak sa niektorý premenuje, prečísluje, odstráni alebo zmení, pretože všetky tieto zásahy pokazia <code>migrate deploy</code> v databáze so zaznamenanou starou migráciou.",
-    "parked": "<strong>Jedna neúspešná migrácia zastaví všetky ďalšie nasadenia.</strong> <code>migrate deploy</code> sa zastaví pri prvej chybe a všetky ďalšie migrácie odmietne s <code>P3009</code>, takže inštalácia zostane na starej verzii, kým niekto problém ručne nevyrieši. Vlastná produkcia projektu takto celý deň odmietala nasadenia. Pred vyriešením treba overiť, že sa neúspešná migrácia naozaj vrátila späť — žiadny z vytváraných objektov nesmie existovať a všetko, čo menila, musí byť v pôvodnom stave — až potom ju možno označiť za vrátenú. Čiastočne použitú migráciu takto označiť nemožno.",
-    "backupGap": "Zálohovanie a obnovenie vlastného nasadenia cez Compose nie je v repozitári zdokumentované, preto táto stránka postup neuvádza."
+    "parked": "<strong>Jedna neúspešná migrácia zastaví všetky ďalšie nasadenia.</strong> <code>migrate deploy</code> sa zastaví pri prvej chybe a všetky ďalšie migrácie odmietne s <code>P3009</code>, takže inštalácia zostane na starej verzii, kým niekto problém ručne nevyrieši. Vlastná produkcia projektu takto celý deň odmietala nasadenia. Pred vyriešením treba overiť, že sa neúspešná migrácia naozaj vrátila späť — žiadny z vytváraných objektov nesmie existovať a všetko, čo menila, musí byť v pôvodnom stave — až potom ju možno označiť za vrátenú. Čiastočne použitú migráciu takto označiť nemožno."
   },
   "scaling": {
     "heading": "Jeden počítač alebo spravovaný cloud",
-    "proven": "Overená je vyššie uvedená cesta Docker Compose na jednom hostiteľovi: takto beží vlastná produkcia projektu na jednom serveri, kde databáza, objektové úložisko, API, worker, administrácia a web bežia v kontajneroch za spoločným reverzným proxy.",
+    "proven": "V Nessie Cloud bežia databáza, úložisko, API, worker, administrácia a web za reverzným proxy. Lokálna inštalácia je určená na používanie na jednom počítači.",
     "enforced": "Rozšírenie na viac počítačov mení tri veci, ktoré systém vynucuje. Mimo režimu <code>local</code> Nessie spúšťa API a worker ako samostatné procesy a vo viacerých kópiách, preto odmieta funkcie predpokladajúce, že jeden proces vlastní disk počítača: objektové úložisko v súborovom systéme (zlyhanie pri štarte), šablóny prostredia vykonávania s poskytovateľom <code>docker</code> (neaktívne, vytvorenie zlyhá s chybou) a vstavané nástroje <code>file_read</code>, <code>file_write</code> a <code>file_glob</code> (agent dostane výsledok s chybou). Každé odmietnutie uvádza nastavenie, režim a náhradu.",
-    "cloud": "Pre spravovaný cloud obsahuje repozitár konfiguráciu Terraform v <code>infrastructure/terraform/</code> pre Google Cloud: API ako službu Cloud Run s aspoň jednou inštanciou — drží trvalého klienta Postgres <code>LISTEN</code> a vykonáva údržbu, takže zníženie na nulu zastaví doručovanie v reálnom čase — worker ako Cloud Run worker pool, pretože nepočúva na porte a služba by nikdy nebola pripravená, migračnú úlohu podmieňujúcu každé nasadenie, Cloud SQL pre PostgreSQL 17 a bucket GCS dostupný cez úložisko kompatibilné s S3.",
-    "unwalked": "<strong>Tento postup je napísaný, ale nebol vyskúšaný.</strong> Repozitár aj táto stránka to uvádzajú otvorene: neexistuje preň projekt Google Cloud, nič z konfigurácie nebolo naplánované ani použité v skutočnom projekte, viacdielne nahrávanie do GCS nebolo overené na skutočnom buckete, typ zdroja worker pool nie je overený a počet dôveryhodných proxy je zástupná hodnota, ktorú treba zmerať. Administrácia a verejný web tu vôbec nie sú modelované. Berte to ako východisko na vlastné overenie, nie ako podporované nasadenie.",
     "dataPage": "Kde sa nachádzajú dáta nasadenia, čo softvér uchováva a čo zámerne nie, opisuje samostatná stránka: <eu>Vyrobené v EÚ a kde sú vaše dáta</eu>."
   },
   "hosted": {

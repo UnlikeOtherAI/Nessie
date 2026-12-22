@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Alap URL",
-    "origin": "A Nessie Cloud az API-t a https://api.nessie.works címen szolgálja ki. A platform saját üzemeltetése vállalati ügyfeleknek szól; annak alap URL-je az a forrás, amelyen a telepítésük az API-t kiszolgálja — az üzemeltető a <code>NESSIE_API_PUBLIC_URL</code> értékkel állítja be, és ugyanezt az értéket használja az API, amikor saját abszolút URL-t kell létrehoznia. Az általunk futtatott példányon ez a <code>https://api.nessie.works</code>; a <code>pnpm dev</code> parancsal indított fejlesztői példány a <code>http://localhost:5454</code> címen válaszol.",
+    "origin": "A Nessie Cloud a <code>https://api.nessie.works</code> címet használja. Saját üzemeltetésnél a <code>NESSIE_API_PUBLIC_URL</code> értékben beállított API-címet használd. A <code>pnpm dev</code> alapértelmezett címe <code>http://localhost:5454</code>.",
     "cors": "Az admin webalkalmazás más forrásból érkezik, mint az API, ezért a böngészős kliensekre CORS-engedélyezési lista vonatkozik (<code>NESSIE_CORS_ORIGINS</code>). A szkriptektől vagy szerverektől érkező kérések nem rendelkeznek ellenőrizhető forrással, ezért ezekre ez nem vonatkozik."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Token kérése",
       "session": "A <code>POST /api/auth/session</code> munkamenetet hoz létre. Válaszában a hozzáférési token és a hívó azonosítója érkezik, a megújítási token pedig külön, csak HTTP-n elérhető sütiben van beállítva.",
-      "modes": "Használd a beállított identitásszolgáltatót a hosztolt és vállalati telepítéseken. Helyi módban e-mail-címet és jelszót csak olyan helyi fiókhoz fogad el, amely külső identitáskapcsolat nélküli szervezetben van."
+      "modes": "Használd a beállított identitásszolgáltatót a felhős és a saját üzemeltetésű telepítéseken. Helyi módban e-mail-címet és jelszót csak olyan helyi fiókhoz fogad el, amely külső identitáskapcsolat nélküli szervezetben van."
     },
     "sso": {
       "heading": "Bejelentkezés identitásszolgáltatón keresztül",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "API-kapcsolat ellenőrzése",
     "text": [
-      "Próbáld ki a nyilvános állapotvégpontot az API-hoszt ellenőrzésére, mielőtt jogkivonatot küldenél. Vállalati hosztolásnál cseréld ki a telepítésed API-hosztjára."
+      "Próbáld ki a nyilvános állapotvégpontot az API-hoszt ellenőrzésére, mielőtt jogkivonatot küldenél. Saját üzemeltetésnél cseréld ki a telepítésed API-hosztjára."
     ],
     "after": [
       "Bejelentkezés után hívd meg a <code>GET /api/auth/me</code> útvonalat a munkamenet bearer jogkivonatával, és ellenőrizd a visszaadott identitást és csapatot, mielőtt csapatadatokat olvasnál vagy írnál. A bearer jogkivonatot és a megújítási sütit az ügyfeled privát tárhelyén tartsd. MCP-t használó MI-alkalmazásnál kövesd az <mcp>MCP és a kapcsolt eszközök</mcp> útmutatóját."

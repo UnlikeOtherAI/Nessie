@@ -24,7 +24,7 @@
     "@nessie/retrieval": "workspace:*",
     "@nessie/runtime": "workspace:*",
     "@nessie/schemas": "workspace:*",
-    "@remember-ninja/learning": "github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning",
+    "@remember-ninja/learning": "git+https://github.com/UnlikeOtherAI/remember.ninja-learning.git#174e73c4205c23eda92b5d3fb4dae1ef0db334f6",
     "pg": "^8.23.1"
   },
   "devDependencies": {

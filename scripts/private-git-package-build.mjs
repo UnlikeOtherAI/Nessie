@@ -58,7 +58,7 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
   assert.equal(git('rev-parse', `${recipe.commit}^{commit}`).toString().trim(), recipe.commit)
   const object = (path) => git('show', `${recipe.commit}:${path}`)
   assert.equal(git('rev-parse', `${recipe.commit}:${recipe.builder}`).toString().trim(), recipe.builderBlob,
-    'Unaudited private-package build script')
+    'Unaudited package build script')
   for (const [path, blob] of Object.entries(recipe.configuration)) {
     assert.equal(git('rev-parse', `${recipe.commit}:${path}`).toString().trim(), blob, 'Unaudited compiler config')
   }
@@ -68,31 +68,35 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
   const lockBytes = readFileSync(lockPath)
   const lock = require('yaml').parse(lockBytes.toString())
   const pin = Object.entries(lock.packages).filter(([key]) => key.startsWith(`${recipe.name}@`))
-  assert.equal(pin.length, 1, 'Expected one exact locked private package')
-  assert.deepEqual(pin[0][1].resolution,
-    { commit: recipe.commit, path: recipe.path, repo: recipe.repository, type: 'git' }, 'Dependency pin changed')
+  assert.equal(pin.length, 1, 'Expected one exact locked package')
+  const project = recipe.repository.match(/^https:\/\/github\.com\/([\w.-]+\/[\w.-]+)\.git$/)?.[1]
+  assert(project, 'Expected a public GitHub repository')
+  const tarball = `https://codeload.github.com/${project}/tar.gz/${recipe.commit}`
+  const resolution = recipe.path ? { path: recipe.path, tarball } : { tarball }
+  assert.deepEqual(pin[0][1].resolution, resolution, 'Dependency pin changed')
+  const prefix = recipe.path ? `${recipe.path}/` : ''
 
   const installed = within(root, realpathSync(join(root, 'node_modules', ...recipe.name.split('/'))))
   const manifestPath = join(installed, 'package.json')
   const manifestBytes = readFileSync(manifestPath)
-  const manifest = JSON.parse(object(`${recipe.path}/package.json`).toString())
+  const manifest = JSON.parse(object(`${prefix}package.json`).toString())
   assert.deepEqual(JSON.parse(manifestBytes.toString()), manifest, 'Installed package manifest differs from pinned source')
-  const listing = git('ls-tree', '-r', recipe.commit, '--', `${recipe.path}/src`).toString().trim().split('\n')
+  const listing = git('ls-tree', '-r', recipe.commit, '--', `${prefix}src`).toString().trim().split('\n')
   const inputs = listing.map((line) => {
     const [metadata, path] = line.split('\t')
     assert(metadata.startsWith('100644 blob '), 'Unsupported source file mode')
-    within(recipe.path, path)
+    within(recipe.path || '.', path)
     return path
   })
   assert(inputs.length > 0, 'Missing pinned compiler sources')
-  const sourcePaths = inputs.map((path) => path.slice(recipe.path.length + 1)).sort()
+  const sourcePaths = inputs.map((path) => path.slice(prefix.length)).sort()
   assert.deepEqual(files(join(installed, 'src')).map((path) => `src/${path}`), sourcePaths,
     'Installed source inventory differs from pinned source')
   const installedSourceHashes = {}
   const checkoutCRLF = []
   for (const path of inputs) {
     const original = object(path)
-    const current = readFileSync(join(installed, path.slice(recipe.path.length + 1)))
+    const current = readFileSync(join(installed, path.slice(prefix.length)))
     installedSourceHashes[path] = digest(current)
     if (current.equals(original)) continue
     const text = original.toString('utf8')
@@ -103,7 +107,7 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
   }
 
   const buildRoot = mkdtempSync(join(outputRoot, `${recipe.name.split('/')[1]}-`))
-  const selected = [...new Set([...inputs, `${recipe.path}/package.json`, `${recipe.path}/tsconfig.json`,
+  const selected = [...new Set([...inputs, `${prefix}package.json`, `${prefix}tsconfig.json`,
     recipe.builder, ...Object.keys(recipe.configuration)])]
   const sourceHashes = {}
   for (const path of selected) {
@@ -114,6 +118,8 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
     writeFileSync(join(buildRoot, path), bytes)
   }
   const packageRoot = join(buildRoot, recipe.path)
+  // A standalone package shares the build root. Use only one link there so
+  // the installed package cannot overwrite the compiler's dependency path.
   linkDirectory(within(root, realpathSync(join(root, 'node_modules'))), join(buildRoot, 'node_modules'))
   const nestedDependencies = join(installed, 'node_modules')
   if (buildTools) {
@@ -131,13 +137,13 @@ export function preparePrivateGitPackage({ root, cacheRoot, outputRoot, recipe, 
     }
     const declarations = within(root, realpathSync(join(buildTools.typeRoots, 'html-to-text')))
     linkDirectory(declarations, join(modules, '@types/html-to-text'))
-  } else if (existsSync(nestedDependencies)) {
+  } else if (recipe.path && existsSync(nestedDependencies)) {
     linkDirectory(within(root, realpathSync(nestedDependencies)), join(packageRoot, 'node_modules'))
   }
   const typescript = json(require.resolve('typescript/package.json'))
   assert.equal(typescript.version, '5.9.3', 'Use the reviewed Nessie compiler')
   const compilerArguments = ['-p', 'tsconfig.json']
-  assert(freemem() >= 10 * 1024 ** 3, 'Private-package compilation requires 10 GiB free RAM')
+  assert(freemem() >= 10 * 1024 ** 3, 'Package compilation requires 10 GiB free RAM')
   command(process.execPath, [join(buildRoot, recipe.builder), ...compilerArguments], {
     cwd: packageRoot, stdio: 'inherit',
     env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=5120' },

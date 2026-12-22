@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Bas-URL",
-    "origin": "Nessie Cloud serverar API:et på https://api.nessie.works. Att driva plattformen själv är till för företagskunder; dess bas-URL är den ursprungsadress där deras installation serverar API:et — operatören anger den som <code>NESSIE_API_PUBLIC_URL</code>, och samma värde är vad API:et använder när det behöver skapa en absolut URL av egen kraft. På instansen vi kör är det <code>https://api.nessie.works</code>; en utvecklingsinstans som startas med <code>pnpm dev</code> svarar på <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud använder <code>https://api.nessie.works</code>. När du driftar själv använder du API-adressen som anges i <code>NESSIE_API_PUBLIC_URL</code>. Standardadressen för <code>pnpm dev</code> är <code>http://localhost:5454</code>.",
     "cors": "Webbappen för admin har en annan origin än API:et, så webbläsarklienter omfattas av en CORS-tillåtlista (<code>NESSIE_CORS_ORIGINS</code>). Förfrågningar från ett skript eller en server har ingen origin att kontrollera och påverkas inte."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Så får du en token",
       "session": "<code>POST /api/auth/session</code> skapar en session. Den svarar med åtkomsttoken och anroparens identitet, och sätter förnyelsetoken som en separat HTTP-only-cookie.",
-      "modes": "Använd den konfigurerade identitetsleverantören i drift- och företagsinstallationer. Lokalt läge accepterar e-postadress och lösenord endast för ett lokalt konto i en organisation utan extern identitetskoppling."
+      "modes": "Använd den konfigurerade identitetsleverantören i molninstallationer och egendriftade installationer. Lokalt läge accepterar e-postadress och lösenord endast för ett lokalt konto i en organisation utan extern identitetskoppling."
     },
     "sso": {
       "heading": "Logga in via en identitetsleverantör",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Kontrollera din API-anslutning",
     "text": [
-      "Prova den offentliga hälsorutten för att kontrollera API-värden innan du skickar en token. För företagsdrift ersätter du den med din deployments API-värd."
+      "Prova den offentliga hälsorutten för att kontrollera API-värden innan du skickar en token. När du driftar själv ersätter du den med din installations API-värd."
     ],
     "after": [
       "Efter inloggning anropar du <code>GET /api/auth/me</code> med din sessionstoken som bearer och kontrollerar den returnerade identiteten och teamet innan du läser eller skriver teamdata. Förvara bearer-token och förnyelsecookien i klientens privata lagring. För en AI-app som använder MCP följer du <mcp>MCP och anslutna verktyg</mcp>."

@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Vyberte počítače a modely",
     "text": [
-      "Práca beží na strojoch, ktoré máte pod kontrolou. Na každý nainštalujte <strong>Nessie Computer</strong>, malú aplikáciu pre Mac, Windows a Linux, a pripojte ho k tímu. Spojenie do Nessie nadväzuje sám smerom von, takže vo svojej sieti nemusíte nič otvárať. Je to aplikácia pre vlastný počítač človeka alebo tímu. Prevádzka celej platformy Nessie na vlastnej infraštruktúre je samostatná služba pre veľké podniky."
+      "Práca beží na strojoch, ktoré máte pod kontrolou. Na každý nainštalujte <strong>Nessie Computer</strong>, malú aplikáciu pre Mac, Windows a Linux, a pripojte ho k tímu. Spojenie do Nessie nadväzuje sám smerom von, takže vo svojej sieti nemusíte nič otvárať. Samotná platforma môže bežať v Nessie Cloud alebo na vašich vlastných serveroch."
     ],
     "legend": [
       "<strong>Vy rozhodujete.</strong> Nastavujete hodiny, v ktorých stroj pracuje, koľko relácií beží naraz, ktoré priečinky a programy môže používať a ktorí agenti ho smú používať. <strong>Pozastaviť všetku prácu</strong> stroj zastaví okamžite.",

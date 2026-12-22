@@ -71,8 +71,8 @@
         "text": "Hold teamets dokumenter i en mappe på datamaskinen din."
       },
       "hosting": {
-        "title": "Drift for bedrifter",
-        "text": "Bedriftskunder kan kjøre hele Nessie-plattformen på egne servere, med støtte fra oss."
+        "title": "Drift Nessie selv",
+        "text": "Kjør hele plattformen på din egen server. Se lisensen og installasjonstrinnene."
       }
     }
   },

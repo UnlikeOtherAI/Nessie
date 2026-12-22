@@ -8,7 +8,7 @@
     "heading": "Adresa",
     "intro": "Pre Claude a ďalších vlastných klientov použite všeobecnú adresu MCP.",
     "summary": "Pri AI aplikácii, ktorá podporuje vzdialené MCP s OAuth, skopírujte túto adresu. Nessie otvorí prihlasovaciu a schvaľovaciu obrazovku, ktorá zobrazí aplikáciu a miesto vášho návratu.",
-    "apiAddress": "Použiť môžete aj <code>{{apiEndpoint}}</code>. Pri podnikovom nasadení skopírujte adresu servera v časti <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>."
+    "apiAddress": "Použiť môžete aj <code>{{apiEndpoint}}</code>. Pri vlastnom hostovaní skopírujte adresu servera v časti <strong>Vaše nastavenia › Zabezpečenie › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Prihláste sa svojím bežným účtom Nessie, vyberte tím a skontrolujte povolenia, ktoré udeľujete aplikácii ChatGPT. Vo vybranom tíme ju môžete požiadať, aby našla projekt, aktualizovala tiket, zobrazila zoznam dokumentov a prečítala ich, vytvorila alebo upravila koncept dokumentu, upravila tabuľku, vyhľadala záznam zákazníka, prečítala prijaté správy od zákazníkov alebo pripravila koncept newslettera. Môžete tiež pripraviť nadväzujúcu správu v odchádzajúcej pošte alebo vyhľadať kanál či existujúce telefónne číslo tímu.",

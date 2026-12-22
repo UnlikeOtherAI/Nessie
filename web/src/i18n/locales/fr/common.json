@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Développez votre équipe avec des employés IA",
-    "homeDescription": "Nessie dote votre équipe d’employés IA qui travaillent dans le même chat que vos collaborateurs. Ils trouvent de nouveaux marchés, développent des logiciels sur vos propres ordinateurs, mènent votre marketing avec des navigateurs à eux et répondent à vos clients à partir de vos documents. Une alternative européenne à Slack ; les entreprises clientes peuvent aussi l’exploiter sur leur propre infrastructure, avec notre accompagnement. Installez Nessie Computer pour connecter votre propre machine.",
+    "homeDescription": "Travaillez avec votre équipe et des agents IA au même endroit. Utilisez Nessie Cloud ou auto-hébergez Nessie sur votre propre infrastructure.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Auto-héberger Nessie",
+    "free": "L’auto-hébergement de la plateforme complète est gratuit pour un usage personnel et pour les organisations dont le chiffre d’affaires annuel mondial consolidé est inférieur ou égal à 10 millions d’euros.",
+    "included": "Toutes les fonctionnalités sont incluses, avec un nombre illimité d’utilisateurs et d’agents. Vous prenez en charge votre infrastructure et les services que vous utilisez.",
+    "commercial": "Au-delà de 10 millions d’euros, il vous faut une <licence>licence commerciale annuelle payante</licence>.",
+    "terms": "Vous ne pouvez pas proposer un produit ou un service commercial concurrent. Chaque version devient disponible sous licence Apache 2.0 au bout de deux ans. <terms>Lire la licence</terms>.",
+    "install": "Guide d’installation"
   },
   "nav": {
     "label": "Principal",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Fabriqué dans l’UE et résidence des données",
       "title": "Fabriqué dans l’UE, et là où vivent vos données",
-      "summary": "Où Nessie est conçu, où vivent vos données et ce que vous contrôlez dans un déploiement d’entreprise."
+      "summary": "Où Nessie est conçu, où vivent vos données et ce que vous contrôlez quand vous l’auto-hébergez."
     },
     "contact": {
       "navLabel": "Contact",

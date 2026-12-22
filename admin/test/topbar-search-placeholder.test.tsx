@@ -90,8 +90,8 @@ const uoaSession = (uoaTeams: NonNullable<MeResponse['uoaTeams']>): MeResponse =
   session: { issuedAt: '2026-12-20T00:00:00.000Z', sessionId: 'sess-1' },
   uoaTeams,
   user: {
-    displayName: 'Ondrej',
-    email: 'user-4@example.invalid',
+    displayName: 'Taylor',
+    email: 'taylor@example.com',
     id: 'user-1',
     roleIds: ['owner'],
     superAdmin: false,

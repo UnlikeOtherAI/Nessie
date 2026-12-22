@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Låt ditt team växa med AI-medarbetare",
-    "homeDescription": "Nessie ger ditt team AI-medarbetare som arbetar i samma chatt som dina kollegor. De hittar nya affärer, bygger programvara på dina egna datorer, driver din marknadsföring i egna webbläsare och svarar kunderna utifrån dina dokument. Ett europeiskt alternativ till Slack. Företagskunder kan också köra plattformen på sin egen infrastruktur, med vår support. Installera Nessie Computer för att ansluta din egen dator.",
+    "homeDescription": "Arbeta med ditt team och AI-agenter på ett ställe. Använd Nessie Cloud eller drifta Nessie på din egen infrastruktur.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Drifta Nessie själv",
+    "free": "Hela plattformen är gratis att drifta själv för privat bruk och för organisationer med en konsoliderad global årsomsättning på högst 10 miljoner €.",
+    "included": "Alla funktioner ingår, med obegränsat antal användare och agenter. Du står för din infrastruktur och de tjänster du använder.",
+    "commercial": "Över 10 miljoner € behöver du en <licence>betald årlig kommersiell licens</licence>.",
+    "terms": "Du får inte erbjuda en konkurrerande kommersiell produkt eller tjänst. Varje version blir tillgänglig under Apache 2.0 efter två år. <terms>Läs licensen</terms>.",
+    "install": "Installationsguide"
   },
   "nav": {
     "label": "Huvudmeny",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Byggt i EU och datalagring",
       "title": "Byggt i EU, och där dina data finns",
-      "summary": "Var Nessie byggs, var dina data finns och vad en företagsdriftsättning styr."
+      "summary": "Var Nessie byggs, var dina data finns och vad du styr över när du driftar själv."
     },
     "contact": {
       "navLabel": "Kontakt",

@@ -66,7 +66,7 @@ always-present system prompt. They import no scripts or executable assets.
 The corpus was authored for Nessie, with product claims checked against Git
 revision `1e389a88c` on 2026-10-12, including the dynamically authorised
 DeepCRM operation catalog. It uses the repository's
-[FSL-1.1-ALv2 licence](../../LICENSE), copyright 2026 UnlikeOtherAI. No text
+[Nessie Source License 1.0](../../LICENSE), copyright 2026 UnlikeOtherAI. No text
 from installed skills, hidden prompts or third-party skill packages is
 redistributed here.
 

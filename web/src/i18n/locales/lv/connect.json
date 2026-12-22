@@ -8,7 +8,7 @@
     "heading": "Adrese",
     "intro": "Claude un citiem pielāgotajiem klientiem izmantojiet vispārējo MCP adresi.",
     "summary": "AI lietotnei, kas atbalsta attālo MCP ar OAuth, nokopējiet šo adresi. Nessie atver pieteikšanās un apstiprināšanas ekrānu, kurā redzama lietotne un vieta, uz kuru atgriezīsieties.",
-    "apiAddress": "Varat izmantot arī <code>{{apiEndpoint}}</code>. Uzņēmuma izvietošanai nokopējiet servera adresi sadaļā <strong>Your settings › Security › Nessie MCP</strong>."
+    "apiAddress": "Varat izmantot arī <code>{{apiEndpoint}}</code>. Ja mitināt pats, nokopējiet servera adresi sadaļā <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Pierakstieties ar savu ierasto Nessie kontu, izvēlieties komandu un pārskatiet ChatGPT piešķirtās atļaujas. Izvēlētajā komandā varat lūgt atrast projektu, atjaunināt pieteikumu, parādīt dokumentu sarakstu un lasīt dokumentus, izveidot vai rediģēt dokumenta melnrakstu, rediģēt izklājlapu, atrast klienta ierakstu, izlasīt ienākošos klientu ziņojumus vai sagatavot jaunumu vēstules melnrakstu. Varat arī sagatavot turpmāku ziņojumu izsūtnē vai sameklēt kanālu vai tālruņa numuru, ko komanda jau izmanto.",

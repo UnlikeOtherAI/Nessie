@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Temel URL",
-    "origin": "Nessie Cloud, API’yi https://api.nessie.works adresinde sunar. Platformu kendi sunucunuzda barındırmak kurumsal müşteriler içindir; temel URL, dağıtımlarının API’yi sunduğu kökendir — işletici bunu <code>NESSIE_API_PUBLIC_URL</code> olarak ayarlar ve API kendi mutlak URL’sini oluşturmak zorunda kaldığında aynı değeri kullanır. Çalıştırdığımız örnekte bu <code>https://api.nessie.works</code>’tür; <code>pnpm dev</code> ile başlatılan bir geliştirme örneği ise <code>http://localhost:5454</code> adresinde yanıt verir.",
+    "origin": "Nessie Cloud <code>https://api.nessie.works</code> adresini kullanır. Kendi sunucunuzda barındırırken <code>NESSIE_API_PUBLIC_URL</code> içinde ayarlanan API adresini kullanın. <code>pnpm dev</code> için varsayılan adres <code>http://localhost:5454</code> adresidir.",
     "cors": "Yönetici web uygulaması API’den farklı bir kökende olduğu için tarayıcı istemcileri bir CORS izin listesine tabidir (<code>NESSIE_CORS_ORIGINS</code>). Bir betikten ya da sunucudan gelen istekte denetlenecek bir köken yoktur ve bunlar etkilenmez."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Belirteç almak",
       "session": "<code>POST /api/auth/session</code> bir oturum üretir. Erişim belirtecini ve çağıranın kimliğini yanıtlar; yenileme belirtecini ise ayrı bir HTTP-only çerez olarak ayarlar.",
-      "modes": "Kullanın configured identity provider üzerinde hosted ve enterprise deployments. Local mode accepts bir e-posta ve password only for bir local hesap içinde bir kuruluş olmadan bir external identity binding."
+      "modes": "Bulut ve kendi sunucunuzda barındırılan kurulumlarda yapılandırılmış kimlik sağlayıcısını kullanın. Yerel mod, yalnızca harici kimlik bağlantısı olmayan bir kuruluştaki yerel hesap için e-posta ve parola kabul eder."
     },
     "sso": {
       "heading": "Bir kimlik sağlayıcısı üzerinden oturum açma",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Kontrol edin sizin API connection",
     "text": [
-      "Deneyin herkese açık health endpoint içiçinde check API host before sending bir token. İçiçinde enterprise hosting, substitute sizin deployment’s API host."
+      "Bir belirteç göndermeden önce API sunucusunu kontrol etmek için herkese açık sağlık uç noktasını deneyin. Kendi sunucunuzda barındırıyorsanız kendi kurulumunuzun API sunucusunu kullanın."
     ],
     "after": [
       "Sonra signing içinde, call <code>GET /api/auth/me</code> ile sizin session bearer token ve check returned identity ve ekip before reading veya writing ekip data. Tutun bearer token ve renewal cookie içinde sizin client’s özel storage. İçiçinde bir AI app that uses MCP, follow <mcp>MCP ve connected tools</mcp>."

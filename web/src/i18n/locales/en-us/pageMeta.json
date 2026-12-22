@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Get started",
       "title": "Get started with Nessie",
-      "summary": "Sign in to Nessie Cloud, find your team, or deploy the Nessie platform on your organization’s infrastructure as an enterprise customer."
+      "summary": "Sign in to Nessie Cloud, find your team or install Nessie on your own server."
     },
     "api": {
       "navLabel": "API",

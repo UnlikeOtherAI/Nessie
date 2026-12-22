@@ -265,7 +265,7 @@
       "Who may merge is set by your repository’s rules and the delivery instructions you give the CTO. Nessie does not go around branch protection.",
       "The staging check compares the version staging reports with the one being approved. It needs a staging address in the workspace’s delivery policy; remove the step if you have no staging site.",
       "If a live check fails after a release, the ticket goes back to <strong>In progress</strong> with the reason. After a new release, choose <strong>Check again</strong>.",
-      "Workflows run on the hosted Nessie. You install only the Nessie Computer app on your machines. Running the Nessie platform itself on your own infrastructure is a separate enterprise arrangement."
+      "Workflows run on Nessie Cloud or on your self-hosted platform. To connect a machine, install Nessie Computer on it."
     ]
   }
 }

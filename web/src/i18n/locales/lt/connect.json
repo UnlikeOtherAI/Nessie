@@ -8,7 +8,7 @@
     "heading": "Adresas",
     "intro": "„Claude“ ir kitiems pasirinktiniams klientams naudokite bendrąjį MCP adresą.",
     "summary": "AI programoje, kuri palaiko nuotolinį MCP su OAuth, nukopijuokite šį adresą. Nessie atidaro prisijungimo ir patvirtinimo ekraną, kuriame rodoma programa ir vieta, į kurią grįšite.",
-    "apiAddress": "Taip pat galite naudoti <code>{{apiEndpoint}}</code>. Įmonės diegime nukopijuokite serverio adresą skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>."
+    "apiAddress": "Taip pat galite naudoti <code>{{apiEndpoint}}</code>. Kai talpinate patys, nukopijuokite serverio adresą skiltyje <strong>Jūsų nustatymai › Sauga › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Prisijunkite prie įprastos „Nessie“ paskyros, pasirinkite komandą ir peržiūrėkite „ChatGPT“ suteikiamus leidimus. Pasirinktoje komandoje galite paprašyti rasti projektą, atnaujinti užduoties kortelę, parodyti dokumentų sąrašą ir juos perskaityti, sukurti arba redaguoti dokumento juodraštį, redaguoti skaičiuoklę, rasti kliento įrašą, perskaityti klientų gautuosius laiškus ar parengti naujienlaiškio juodraštį. Taip pat galite parengti tolesnę žinutę siunčiamųjų laiškų aplanke arba rasti kanalą ar komandos jau naudojamą telefono numerį.",

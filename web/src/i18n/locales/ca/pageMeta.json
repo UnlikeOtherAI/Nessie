@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Comença",
       "title": "Comença amb Nessie",
-      "summary": "Inicia sessió a Nessie Cloud, troba el teu equip o desplega la plataforma Nessie a la infraestructura de la teva organització com a client empresarial."
+      "summary": "Inicia sessió a Nessie Cloud, troba el teu equip o instal·la Nessie al teu propi servidor."
     },
     "api": {
       "navLabel": "API",

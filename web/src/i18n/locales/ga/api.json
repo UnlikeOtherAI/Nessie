@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "BunURL",
-    "origin": "Freastalaíonn Nessie Cloud ar an API ag https://api.nessie.works. Is le haghaidh custaiméirí fiontair an féinóstáil ar an ardán; is é a bhunURL an bunús ar a ndéanann a imlonnú freastal ar an API — socraíonn an oibreoir é mar <code>NESSIE_API_PUBLIC_URL</code>, agus is é an luach céanna a úsáideann an API nuair a chaithfidh sé URL iomlán a chruthú dó féin. Ar an ásc a reáchtálaimid, is é sin <code>https://api.nessie.works</code>; freagraíonn ásc forbartha a thosaítear le <code>pnpm dev</code> ar <code>http://localhost:5454</code>.",
+    "origin": "Úsáideann Nessie Cloud <code>https://api.nessie.works</code>. Nuair a dhéanann tú féinóstáil, úsáid an seoladh API atá socraithe in <code>NESSIE_API_PUBLIC_URL</code>. Is é <code>http://localhost:5454</code> an réamhshocrú do <code>pnpm dev</code>.",
     "cors": "Is bunús difriúil é aip ghréasáin an riaracháin ón API, mar sin tá cliaint bhrabhsálaí faoi liosta ceadaithe CORS (<code>NESSIE_CORS_ORIGINS</code>). Níl bunús le seiceáil ag iarratais ó script nó ó fhreastalaí, agus ní théann siad i bhfeidhm air."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Comhartha a fháil",
       "session": "Cruthaíonn <code>POST /api/auth/session</code> seisiún. Freagraíonn sé leis an gcomhartha rochtana agus féiniúlacht an ghlaoiteora, agus socraíonn sé an comhartha athnuachana mar fhianán ar leith HTTP-only.",
-      "modes": "Úsáid an soláthraí aitheantais cumraithe ar imscaradh óstáilte agus fiontair. Glacann mód áitiúil le ríomhphost agus pasfhocal ach amháin do chuntas áitiúil in eagraíocht gan ceangal aitheantais seachtrach."
+      "modes": "Úsáid an soláthraí aitheantais cumraithe ar imscaradh scamaill agus ar imscaradh féinóstáilte. Glacann mód áitiúil le ríomhphost agus pasfhocal ach amháin do chuntas áitiúil in eagraíocht gan ceangal aitheantais seachtrach."
     },
     "sso": {
       "heading": "Logáil isteach trí sholáthraí féiniúlachta",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Seiceáil do cheangal API",
     "text": [
-      "Bain triail as críochphointe sláinte poiblí chun óstach an API a sheiceáil sula seolann tú comhartha. Maidir le hóstáil fiontraíochta, cuir óstach API d’imscartha in ionad an óstaigh."
+      "Bain triail as críochphointe sláinte poiblí chun óstach an API a sheiceáil sula seolann tú comhartha. Nuair a dhéanann tú féinóstáil, cuir óstach API d’imscartha in ionad an óstaigh."
     ],
     "after": [
       "Tar éis síniú isteach, glaoigh ar <code>GET /api/auth/me</code> le do chomhartha bearer seisiúin agus seiceáil an t-aitheantas agus an fhoireann a tugadh ar ais sula léann tú nó sula scríobhann tú sonraí foirne. Coinnigh an comhartha bearer agus an fianán athnuachana i stóráil phríobháideach do chliaint. Maidir le haip AI a úsáideann MCP, lean <mcp>MCP agus uirlisí nasctha</mcp>."

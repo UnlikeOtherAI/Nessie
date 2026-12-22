@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — kasvatage oma meeskonda AI-töötajatega",
-    "homeDescription": "Nessie annab teie meeskonnale AI-töötajad, kes töötavad samas vestluses teie inimestega. Nad leiavad uusi kliente ja tellimusi, kirjutavad tarkvara teie enda arvutites, viivad turunduse läbi oma brauserites ja vastavad klientidele teie dokumentide põhjal. Euroopa Slacki alternatiiv, mille platvormi saavad ettevõtted käitada ka oma taristus, meie toel. Paigaldage Nessie Computer, et ühendada oma arvuti.",
+    "homeDescription": "Töötage oma meeskonna ja AI-agentidega ühes kohas. Kasutage Nessie Cloudi või majutage Nessie ise oma taristus.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Majutage Nessie ise",
+    "free": "Kogu platvormi isemajutamine on tasuta isiklikuks kasutuseks ja organisatsioonidele, mille konsolideeritud ülemaailmne aastakäive on 10 miljonit eurot või vähem.",
+    "included": "Kõik funktsioonid on kaasas, kasutajate ja agentide arv on piiramatu. Teie kanda on taristu ja kasutatavate teenuste kulud.",
+    "commercial": "Üle 10 miljoni euro suuruse käibe korral on vaja <licence>tasulist aastast ärilitsentsi</licence>.",
+    "terms": "Te ei tohi pakkuda konkureerivat äritoodet ega -teenust. Iga versioon muutub kahe aasta pärast kättesaadavaks Apache 2.0 litsentsi all. <terms>Lugege litsentsi</terms>.",
+    "install": "Paigaldusjuhend"
   },
   "nav": {
     "label": "Peamine",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Loodud ELis ja andmete asukoht",
       "title": "ELis loodud ja teie andmete asukoht",
-      "summary": "Kus Nessie on loodud, kus teie andmed asuvad ja mida kontrollite ettevõtte juurutuses."
+      "summary": "Kus Nessie on loodud, kus teie andmed asuvad ja mida kontrollite ise majutades."
     },
     "contact": {
       "navLabel": "Kontakt",

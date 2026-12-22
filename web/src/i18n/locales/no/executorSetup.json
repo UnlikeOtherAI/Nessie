@@ -1,5 +1,5 @@
 {
-  "intro": "Installer Nessie Computer på maskinen som skal gjøre arbeidet, under kontoen som eier mappene og programmene du vil bruke. Den kobler seg til Nessie-teamet ditt. Hosting av selve Nessie-plattformen er et separat bedriftsoppsett.",
+  "intro": "Installer Nessie Computer på maskinen som skal gjøre arbeidet, under kontoen som eier mappene og programmene du vil bruke. Den kobler seg til Nessie-teamet ditt. Drift av selve Nessie-plattformen er en egen installasjon.",
   "downloads": "Nedlastinger",
   "guide": "Installer Nessie Computer",
   "macos": {

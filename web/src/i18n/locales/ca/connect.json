@@ -8,7 +8,7 @@
     "heading": "L'adreça",
     "intro": "Per a Claude i altres clients personalitzats, feu servir l’adreça MCP general.",
     "summary": "Per a una aplicació d'IA que admeti MCP remot amb OAuth, copia aquesta adreça. Nessie obre una pantalla d'inici de sessió i aprovació que mostra l'aplicació i on tornaràs.",
-    "apiAddress": "També pots fer servir <code>{{apiEndpoint}}</code>. En un desplegament empresarial, copia l'adreça del servidor a <strong>La teva configuració › Seguretat › Nessie MCP</strong>."
+    "apiAddress": "També pots fer servir <code>{{apiEndpoint}}</code>. Quan l’allotgis tu, copia l'adreça del servidor a <strong>La teva configuració › Seguretat › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Inicieu la sessió amb el vostre compte habitual de Nessie, trieu un equip i reviseu els permisos que concediu a ChatGPT. Dins d’aquest equip podeu demanar-li que trobi un projecte, actualitzi un tiquet, mostri la llista de documents i els llegeixi, creï o editi un esborrany de document, editi un full de càlcul, consulti la fitxa d’un client, llegeixi la bústia d’entrada de clients o prepari un esborrany de butlletí. També podeu preparar un missatge de seguiment a la safata de sortida o cercar un canal o un número de telèfon que l’equip ja utilitza.",

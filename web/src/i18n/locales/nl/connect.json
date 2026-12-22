@@ -8,7 +8,7 @@
     "heading": "Het adres",
     "intro": "Gebruik voor Claude en andere aangepaste clients het algemene MCP-adres.",
     "summary": "Kopieer dit adres voor een AI-app die externe MCP met OAuth ondersteunt. Nessie opent een scherm voor inloggen en goedkeuren waarop de app staat en waarnaar je terugkeert.",
-    "apiAddress": "Je kunt ook <code>{{apiEndpoint}}</code> gebruiken. Kopieer bij een enterprise-implementatie het serveradres in <strong>Je instellingen › Beveiliging › Nessie MCP</strong>."
+    "apiAddress": "Je kunt ook <code>{{apiEndpoint}}</code> gebruiken. Als je zelf host, kopieer je het serveradres in <strong>Je instellingen › Beveiliging › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Meld je aan met je gewone Nessie-account, kies een team en controleer de rechten die je ChatGPT geeft. Binnen dat team kun je vragen om een project te zoeken, een ticket bij te werken, documenten op te sommen en te lezen, een conceptdocument te maken of te bewerken, een spreadsheet te bewerken, een klantdossier op te zoeken, binnengekomen klantberichten te lezen of een nieuwsbrief in concept op te stellen. Je kunt ook een vervolgbericht in het postvak UIT voorbereiden of een kanaal of bestaand telefoonnummer van het team opzoeken.",

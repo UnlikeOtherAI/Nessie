@@ -24,7 +24,6 @@ function makeFixtureRepo() {
   write('package.json', '{"name":"root"}')
   write('pnpm-lock.yaml', 'lockfileVersion: 9.0')
   write('pnpm-workspace.yaml', 'packages:\n  - api\n  - admin\n  - web')
-  write('scripts/with-private-package-tokens.sh', '#!/bin/sh\nexec "$@"')
   write('api/package.json', '{"name":"@nessie/api"}')
   write('api/patches/zod@4.patch', 'patch-content')
   write('api/prisma/schema.prisma', 'datasource db { provider = "postgresql" }')

@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Bazinis URL",
-    "origin": "Nessie debesis API teikia adresu https://api.nessie.works. Platformos talpinimas savo serveriuose skirtas įmonių klientams; jos bazinis URL — tas šaltinis, kuriame jų diegimas teikia API. Operatorius nustato jį kaip <code>NESSIE_API_PUBLIC_URL</code>, ir ta pati reikšmė naudojama, kai API turi sugeneruoti savo absoliutų URL. Mūsų eksploatuojamame egzemplioriuje tai <code>https://api.nessie.works</code>; kūrimo egzemplioriuje, paleistame su <code>pnpm dev</code>, atsakoma adresu <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud naudoja <code>https://api.nessie.works</code>. Kai talpinate patys, naudokite API adresą, nustatytą <code>NESSIE_API_PUBLIC_URL</code>. Numatytasis <code>pnpm dev</code> adresas yra <code>http://localhost:5454</code>.",
     "cors": "Administravimo žiniatinklio programa yra kitas šaltinis nei API, todėl naršyklės klientams taikomas CORS leidžiamųjų sąrašas (<code>NESSIE_CORS_ORIGINS</code>). Skriptų ar serverių užklausos šaltinio neturi, todėl jų tai nepaveikia."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Kaip gauti žetoną",
       "session": "<code>POST /api/auth/session</code> sukuria sesiją. Ji atsako prieigos žetonu ir kreipiančiojo tapatybe bei nustato atnaujinimo žetoną atskiru slapuku, nepasiekiamu HTTP scenarijams.",
-      "modes": "Priglobtuose ir įmonės diegimuose naudokite sukonfigūruotą tapatybės teikėją. Vietiniu režimu el. paštas ir slaptažodis priimami tik vietinei paskyrai organizacijoje, nesusietoje su išorine tapatybe."
+      "modes": "Debesijos ir savarankiškai talpinamuose diegimuose naudokite sukonfigūruotą tapatybės teikėją. Vietiniu režimu el. paštas ir slaptažodis priimami tik vietinei paskyrai organizacijoje, nesusietoje su išorine tapatybe."
     },
     "sso": {
       "heading": "Prisijungimas per tapatybės teikėją",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Patikrinkite savo API ryšį",
     "text": [
-      "Prieš siųsdami žetoną pabandykite viešą sveikatos tikrinimo galinį tašką ir patikrinkite API prieglobą. Įmonės prieglobos atveju pakeiskite ją savo diegimo API priegloba."
+      "Prieš siųsdami žetoną pabandykite viešą sveikatos tikrinimo galinį tašką ir patikrinkite API prieglobą. Kai talpinate patys, pakeiskite ją savo diegimo API priegloba."
     ],
     "after": [
       "Prisijungę iškvieskite <code>GET /api/auth/me</code> su seanso bearer žetonu ir prieš skaitydami ar rašydami komandos duomenis patikrinkite grąžintą tapatybę ir komandą. Bearer žetoną ir atnaujinimo slapuką laikykite privačioje kliento saugykloje. Jei AI programa naudoja MCP, vadovaukitės <mcp>MCP ir prijungti įrankiai</mcp>."

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Faça crescer a sua equipa com colaboradores de IA",
-    "homeDescription": "O Nessie dá à sua equipa colaboradores de IA que trabalham no mesmo chat que as suas pessoas. Encontram novos negócios, desenvolvem software nos seus próprios computadores, tratam do marketing com navegadores próprios e respondem aos clientes a partir dos seus documentos. Uma alternativa europeia ao Slack; os clientes empresariais também a podem executar na sua própria infraestrutura, com o nosso apoio. Instale o Nessie Computer para ligar a sua própria máquina.",
+    "homeDescription": "Trabalhe com a sua equipa e com agentes de IA num só lugar. Use o Nessie Cloud ou aloje o Nessie na sua própria infraestrutura.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Aloje o Nessie por conta própria",
+    "free": "A plataforma completa pode ser autoalojada gratuitamente para uso pessoal e por organizações com um volume de negócios anual consolidado a nível mundial igual ou inferior a 10 milhões de euros.",
+    "included": "Todas as funcionalidades estão incluídas, com utilizadores e agentes ilimitados. Os custos da sua infraestrutura e dos serviços que utilizar ficam a seu cargo.",
+    "commercial": "Acima de 10 milhões de euros, precisa de uma <licence>licença comercial anual paga</licence>.",
+    "terms": "Não pode oferecer um produto ou serviço comercial concorrente. Cada versão fica disponível ao abrigo da Apache 2.0 após dois anos. <terms>Leia a licença</terms>.",
+    "install": "Guia de instalação"
   },
   "nav": {
     "label": "Principal",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Desenvolvida na UE e localização dos dados",
       "title": "Desenvolvida na UE e onde estão os seus dados",
-      "summary": "Onde é desenvolvido o Nessie, onde estão os seus dados e o que controla uma implementação empresarial."
+      "summary": "Onde é desenvolvido o Nessie, onde estão os seus dados e o que controla quando aloja a plataforma por conta própria."
     },
     "contact": {
       "navLabel": "Contacto",

@@ -237,8 +237,8 @@ No personal transcript bodies or credentials belong in reports or evidence.
 
 The public `UnlikeOtherAI/nessie-executor` repository owns local execution,
 contracts, the reused source, client runtime exports and release inputs. The
-private Nessie repository owns UOA admission, its metadata index, broker, gateway,
-notifications and Nessie presentation. The private repository advances the
+Nessie platform repository owns UOA admission, its metadata index, broker, gateway,
+notifications and Nessie presentation. The platform repository advances the
 executor gitlink after public integration. No Prisma/private dependency enters
 the public build; no second editable executor implementation enters Nessie.
 
@@ -282,7 +282,7 @@ Do not copy T3 web/mobile/desktop application trees into the executor.
 
 Keep the complete MIT copyright/permission/disclaimer with the included source
 and packaged notices; update `THIRD_PARTY_NOTICES.md` to this exact revision.
-Keep executor FSL-1.1-ALv2 notices and third-party licences distinct. Pin the
+Keep [Nessie Computer licence](../../../executor/LICENSE) notices and third-party licences distinct. Pin the
 resolved dependency graph, native assets and toolchain; audit SDK redistribution
 and native modules (`node-pty`, SQLite/Effect platform bindings, provider SDKs,
 optional browser/device/speech libraries). An upstream dependency range alone

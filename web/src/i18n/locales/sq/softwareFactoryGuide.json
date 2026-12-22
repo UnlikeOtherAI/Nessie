@@ -265,7 +265,7 @@
       "Kush mund të bashkojë përcaktohet nga rregullat e depos suaj dhe nga udhëzimet e dorëzimit që i jepni CTO. Nessie nuk e anashkalon mbrojtjen e degëve.",
       "Kontrolli staging krahason versionin që raporton staging me atë që po miratohet. Kërkon një adresë staging në politikën e dorëzimit të hapësirës së punës; hiqeni hapin nëse nuk keni faqe staging.",
       "Nëse një kontroll live dështon pas një publikimi, bileta kthehet te <strong>Në punë</strong> me arsyen. Pas një publikimi të ri, zgjidhni <strong>Kontrollo përsëri</strong>.",
-      "Rrjedhat e punës ekzekutohen në Nessie të strehuar. Instaloni vetëm aplikacionin Nessie Computer në makinat tuaja. Ekzekutimi i vetë platformës Nessie në infrastrukturën tuaj është një marrëveshje e veçantë për ndërmarrjet."
+      "Rrjedhat e punës ekzekutohen në Nessie Cloud ose në platformën që strehoni vetë. Për të lidhur një makinë, instaloni Nessie Computer në të."
     ]
   }
 }

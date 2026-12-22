@@ -265,7 +265,7 @@
       "Tko smije spajati određuju pravila vašeg repozitorija i upute za isporuku koje dajete CTO-u. Nessie ne zaobilazi zaštitu grana.",
       "Staging provjera uspoređuje verziju koju staging prijavljuje s onom koja se odobrava. Treba staging adresu u pravilima isporuke radnog prostora; ako nemate staging stranicu, uklonite korak.",
       "Ako provjera uživo ne prođe nakon objave, zadatak se vraća na <strong>U tijeku</strong> s razlogom. Nakon nove objave odaberite <strong>Provjeri ponovno</strong>.",
-      "Tijekovi rada rade na hostiranom Nessieju. Na svoje strojeve instalirate samo aplikaciju Nessie Computer. Pokretanje same platforme Nessie na vlastitoj infrastrukturi zasebno je poslovno rješenje."
+      "Tijekovi rada rade na Nessie Cloudu ili na platformi koju sami hostirate. Da biste povezali računalo, na njega instalirajte Nessie Computer."
     ]
   }
 }

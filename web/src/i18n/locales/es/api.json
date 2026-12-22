@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL base",
-    "origin": "Nessie Cloud sirve la API en https://api.nessie.works. Autoalojar la plataforma es para clientes empresariales; su URL base es el origen en el que su despliegue sirve la API: el operador la configura como <code>NESSIE_API_PUBLIC_URL</code>, y ese mismo valor es el que usa la API cuando necesita generar una URL absoluta propia. En la instancia que nosotros ejecutamos, es <code>https://api.nessie.works</code>; una instancia de desarrollo iniciada con <code>pnpm dev</code> responde en <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud usa <code>https://api.nessie.works</code>. Cuando lo autoalojes, usa la dirección de la API definida en <code>NESSIE_API_PUBLIC_URL</code>. La predeterminada de <code>pnpm dev</code> es <code>http://localhost:5454</code>.",
     "cors": "La aplicación web de administración tiene un origen distinto al de la API, así que los clientes del navegador están sujetos a una lista de permitidos de CORS (<code>NESSIE_CORS_ORIGINS</code>). Las solicitudes de un script o de un servidor no tienen origen que comprobar y no se ven afectadas."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Obtener un token",
       "session": "<code>POST /api/auth/session</code> crea una sesión. Responde con el token de acceso y la identidad del llamante, y establece el token de renovación como una cookie HTTP-only independiente.",
-      "modes": "Usa el proveedor de identidad configurado en las implementaciones alojadas y empresariales. El modo local acepta un correo y una contraseña solo para una cuenta local de una organización sin vinculación de identidad externa."
+      "modes": "Usa el proveedor de identidad configurado en las implementaciones en la nube y autoalojadas. El modo local acepta un correo y una contraseña solo para una cuenta local de una organización sin vinculación de identidad externa."
     },
     "sso": {
       "heading": "Iniciar sesión a través de un proveedor de identidad",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Comprueba tu conexión con la API",
     "text": [
-      "Prueba el endpoint público de estado para comprobar el host de la API antes de enviar un token. En un alojamiento empresarial, sustituye el host de la API por el de tu implementación."
+      "Prueba el endpoint público de estado para comprobar el host de la API antes de enviar un token. Cuando lo autoalojes, sustituye el host de la API por el de tu implementación."
     ],
     "after": [
       "Después de iniciar sesión, llama a <code>GET /api/auth/me</code> con tu token de portador de sesión y comprueba la identidad y el equipo devueltos antes de leer o escribir datos del equipo. Conserva el token de portador y la cookie de renovación en el almacenamiento privado de tu cliente. Si usas una aplicación de IA con MCP, consulta <mcp>MCP y herramientas conectadas</mcp>."

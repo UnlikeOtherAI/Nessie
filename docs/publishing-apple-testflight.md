@@ -124,11 +124,9 @@ EAS must be authenticated as an account with access to the Nessie App Store
 Connect record. Expo documents the [CI build flow](https://docs.expo.dev/build/building-on-ci/)
 and [automatic submissions](https://docs.expo.dev/build/automate-submissions/).
 
-The current workspace includes the private `deep.agent` Git dependency. A
-23 October 2026 EAS cloud build stopped during dependency installation because
-the EAS builder could not authenticate its SSH checkout. Configure private
-repository access on that builder before retrying the cloud route. The local
-Xcode route below uses the development Mac's existing dependency access.
+EAS and local Xcode builds install the same
+[public Git dependencies](standards/build-and-release.md#public-git-dependencies)
+over HTTPS.
 
 ### Internal development builds
 
@@ -395,8 +393,7 @@ On 27 October the `app-store-production` environment held the macOS
 certificate, installer and profile secrets and the two signing-identity
 variables, but not `APP_STORE_CONNECT_API_KEY_P8_BASE64`, its two key
 variables or `EXPO_TOKEN`, so the workflow cannot upload yet. Do not reuse
-credentials from another Apple team. The iOS job also needs an Expo access token and
-private `deep.agent` checkout access on the EAS builder.
+credentials from another Apple team. The iOS job also needs an Expo access token.
 
 ### Configure the `app-store-production` environment
 
@@ -448,6 +445,5 @@ page and attach the intended internal group if it is not already present.
 | Xcode validation reports a missing dSYM | Run `dsymutil`, compare UUIDs with `dwarfdump`, restage the archive, and validate again. |
 | Mac build shows the wrong bundle identifier or executor controls | Rebuild with `tauri:build:appstore`; do not upload the normal Tauri configuration. |
 | iOS EAS Prebuild cannot open `assets/icon.png` | Do not exclude `mobile/assets/*.png` in `.gitignore` or `.easignore`. EAS uses these files to generate the iOS app icons. |
-| iOS EAS build cannot clone private `deep.agent` | Give the EAS builder authorized SSH access to that repository, or archive locally with Xcode. A local developer SSH checkout does not grant cloud-builder access. |
 | iOS EAS submit cannot find the project or App Store record | Complete the one-time `eas init` and `eas.json` submit configuration, then verify the Expo/Apple account access. |
 | The iOS Actions job fails at `Require Expo access token` | Add an Expo personal access token as the protected environment's `EXPO_TOKEN` secret; do not use a local CLI session token. |

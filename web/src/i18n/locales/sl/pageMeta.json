@@ -75,7 +75,7 @@
     "installation": {
       "navLabel": "Začnite",
       "title": "Začnite z Nessie",
-      "summary": "Prijavite se v Nessie Cloud, poiščite svojo ekipo ali kot poslovna stranka namestite platformo Nessie na infrastrukturo svoje organizacije."
+      "summary": "Prijavite se v Nessie Cloud, poiščite svojo ekipo ali namestite Nessie na lasten strežnik."
     },
     "api": {
       "navLabel": "API",

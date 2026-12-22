@@ -265,7 +265,7 @@
       "Hver má sameina ræðst af reglum geymslunnar og leiðbeiningunum um afhendingu sem þú gefur CTO. Nessie fer ekki framhjá greinavernd.",
       "Staging-athugunin ber saman útgáfuna sem staging skilar við þá sem er samþykkt. Hún þarf staging-vistfang í afhendingarstefnu vinnusvæðisins; fjarlægðu skrefið ef þú ert ekki með staging-vef.",
       "Ef athugun í lifandi kerfi mistekst eftir útgáfu fer verkmiðinn aftur í <strong>Í vinnslu</strong> með ástæðunni. Eftir nýja útgáfu velur þú <strong>Check again</strong>.",
-      "Verkflæði keyra í hýstri Nessie-þjónustu. Þú setur bara upp Nessie Computer-appið á vélunum þínum. Að keyra Nessie-vettvanginn sjálfan á eigin innviðum er sérstakt fyrirkomulag fyrir fyrirtæki."
+      "Verkflæði keyra í Nessie Cloud eða á sjálfhýsta vettvanginum þínum. Til að tengja vél skaltu setja Nessie Computer upp á henni."
     ]
   }
 }

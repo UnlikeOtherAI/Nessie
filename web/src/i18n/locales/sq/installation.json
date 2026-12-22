@@ -1,15 +1,16 @@
 {
   "needs": {
-    "heading": "Hostoni platformën në infrastrukturë ndërmarrjeje",
-    "intro": "Klientët e ndërmarrjeve mund ta vendosin platformën Nessie në infrastrukturën e organizatës së tyre. Për ndihmë me vendosjen, shkruani te <email/>. Për t’i lejuar agjentët të punojnë në makinën tuaj, <computers>instaloni Nessie Computer</computers> dhe lidheni me ekipin tuaj.",
+    "heading": "Ekzekutoni Nessie në makinën tuaj",
+    "intro": "Për të lidhur një kompjuter me një ekip ekzistues, <computers>instaloni Nessie Computer</computers>. Për të ekzekutuar të gjithë platformën, ndiqni hapat më poshtë.",
+    "open": "Kur shërbimet të jenë gati, hapni <app>Nessie</app> në këtë makinë. Përdorni lidhjen private të konfigurimit nga API-ja për të krijuar llogarinë e parë të pronarit. Mos e ekspozoni këtë instalim lokal në internetin publik.",
+    "production": "Vendosja në një server",
     "items": [
       "<strong>PostgreSQL me <code>pgvector</code>.</strong> Është i domosdoshëm dhe nuk zëvendësohet — migrimet ekzekutojnë <code>CREATE EXTENSION vector</code> dhe krijojnë kolona <code>vector(1024)</code>. Prodhimi përdor <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 dhe pnpm.</strong> Çdo Dockerfile në <code>infrastructure/docker/</code> ndërtohet mbi <code>node:22-slim</code>, dhe depoja përcakton versionin e menaxherit të paketave në <code>package.json</code> në rrënjë (<code>pnpm@10.22.0</code>).",
       "<strong>Një endpoint modeli i pajtueshëm me OpenAI dhe një çelës për të.</strong> Si agjentët, ashtu edhe embeddings kalojnë përmes tij. Shihni «Konfigurimi i inferencës» më poshtë.",
       "<strong>Ruajtje objektesh e pajtueshme me S3</strong>, për çdo vendosje që nuk është ajo lokale për zhvilluesit. Ngarkimet në disk lokal refuzohen jashtë mënyrës <code>local</code>, dhe ky refuzim e pengon nisjen — shihni «Një makinë ose një cloud i menaxhuar»."
     ],
-    "tooling": "Docker dhe një reverse proxy nevojiten për mënyrën me kontejnerë të përshkruar më poshtë, ndërsa për çdo gjë të arritshme nga interneti duhen një domain dhe TLS.",
-    "sizingGap": "Përmasat e pajisjeve — CPU-ja, memoria dhe disku minimal për një numër të caktuar përdoruesish — nuk përcaktohen në depo, prandaj nuk përcaktohen as në këtë faqe."
+    "tooling": "Docker dhe një reverse proxy nevojiten për mënyrën me kontejnerë të përshkruar më poshtë, ndërsa për çdo gjë të arritshme nga interneti duhen një domain dhe TLS."
   },
   "components": {
     "heading": "Përbërësit dhe si lidhen me njëri-tjetrin",
@@ -31,24 +32,16 @@
       "worker": "Orkestrimi i agjentëve dhe ekzekutimet në sfond. Kontrollon radhën e punëve; nuk hap port."
     },
     "oneImage": "API-ja dhe worker janë <strong>një imazh i vetëm</strong>. Dy paketat janë të lidhura ngushtë, ndaj <code>Dockerfile.app</code> i ndërton të dyja një herë dhe kontejneri i worker zëvendëson komandën me <code>node worker/dist/index.js</code>. Në mënyrën <code>local</code> nuk ka kontejner worker: API-ja e ekzekuton worker brenda procesit të vet.",
-    "noRedis": "<strong>Nuk ka Redis.</strong> Radha e punëve dhe transporti në kohë reale mbështeten në Postgres me vendim të qëllimshëm — për të njëjtën arsye, pema Google Cloud heq modulet e Pub/Sub dhe Redis.",
     "ports": {
       "heading": "Portat",
       "local": "Në zhvillimin lokal, si parazgjedhje API-ja përdor <code>5454</code> dhe admin përdor <code>5455</code>. Një kopje e depos mund të përdorë çiftin e vet duke vendosur <code>NESSIE_API_PORT</code> dhe <code>NESSIE_ADMIN_PORT</code> në mjedis ose në <code>.env</code> të depos; çdo mjet në depo, përfshirë testet e shfletuesit, lexon të njëjtat dy vlera. Zgjidhni çiftin para nisjes dhe ruajeni: kalimi i një shërbimi aktiv në port tjetër bën që admin të komunikojë me API-në e gabuar.",
       "production": "Prodhimi është ndryshe dhe nuk ndikohet nga ky rregull. Kontejneri i API-së dëgjon brenda në <code>5554</code> (përcaktuar me <code>NESSIE_API_PORT</code>) dhe përcjellësi push në <code>5556</code>, të dy pas reverse proxy."
     }
   },
-  "development": {
-    "heading": "Ekzekutimi në një makinë për zhvillim",
-    "intro": "Depoja përfshin një skedar Compose vetëm me bazën e të dhënave, që mjafton për zhvillimin lokal.",
-    "afterInstall": "Ai kontejner publikon Postgres në <code>55432</code>, me përdoruesin, fjalëkalimin dhe bazën e të dhënave të quajtura <code>nessie</code>. Vendosni vargun e lidhjes në një <code>.env</code> në rrënjën e depos — skripti i zhvillimit të API-së e lexon aty — pastaj zbatoni migrimet dhe ndërtoni worker një herë, sepse në mënyrën lokale API-ja e ngarkon nga <code>dist</code> i ndërtuar:",
-    "afterEnv": "<code>pnpm dev</code> ekzekuton API-në dhe admin paralelisht me rifreskim automatik, në 5454 dhe 5455. Kontrolloni që API-ja përgjigjet me <code>GET /api/health</code>."
-  },
   "postgres": {
     "heading": "Postgres dhe kërkesa për pgvector",
     "extensions": "Vetë migrimet krijojnë tri zgjerime — <code>vector</code>, <code>pg_trgm</code> dhe <code>pgcrypto</code> — prandaj roli që i ekzekuton duhet të lejohet të krijojë zgjerime. Në një Postgres të menaxhuar, kontrolloni këtë para çdo gjëje tjetër.",
-    "vectorWidth": "Gjerësia e vektorit është pjesë e skemës, jo cilësim. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> dhe <code>knowledge_page_chunks.embedding</code> janë kolona <code>vector(N)</code>, dhe <code>N</code> përcaktohet një herë si <code>EMBEDDING_DIMENSIONS</code> në <code>packages/schemas/src/embedding.ts</code> — aktualisht 1024, gjerësia origjinale e modelit të embeddings në prodhim. Çdo kërkesë embedding dërgon atë gjerësi, ndaj një ofrues që përgjigjet me një tjetër dështon qartë në vend që të shkruajë vektorë që baza e të dhënave i refuzon. Kalimi në një model me gjerësi tjetër kërkon ndryshimin e konstantës, një migrim që ndryshon tipin e tri kolonave dhe krijimin e embeddings përsëri: vektorët me gjerësi të ndryshme nuk konvertohen, ndaj migrimi i vendos në null në vend që t’i shkurtojë.",
-    "sharedNetwork": "Nëse ekzekutoni Nessie krahas aplikacioneve të tjera në një rrjet të përbashkët Docker, jepini kontejnerit të bazës së të dhënave një emër të veçantë. Shërbimi Compose i projektit quhet <code>nessie-postgres</code> dhe kurrë <code>postgres</code>, sepse emri bëhet alias DNS në rrjetin e përbashkët dhe një përplasje bën që <code>postgres:5432</code> të alternojë mes dy bazave të të dhënave."
+    "vectorWidth": "Gjerësia e vektorit është pjesë e skemës, jo cilësim. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> dhe <code>knowledge_page_chunks.embedding</code> janë kolona <code>vector(N)</code>, dhe <code>N</code> përcaktohet një herë si <code>EMBEDDING_DIMENSIONS</code> në <code>packages/schemas/src/embedding.ts</code> — aktualisht 1024, gjerësia origjinale e modelit të embeddings në prodhim. Çdo kërkesë embedding dërgon atë gjerësi, ndaj një ofrues që përgjigjet me një tjetër dështon qartë në vend që të shkruajë vektorë që baza e të dhënave i refuzon. Kalimi në një model me gjerësi tjetër kërkon ndryshimin e konstantës, një migrim që ndryshon tipin e tri kolonave dhe krijimin e embeddings përsëri: vektorët me gjerësi të ndryshme nuk konvertohen, ndaj migrimi i vendos në null në vend që t’i shkurtojë."
   },
   "configuration": {
     "heading": "Konfigurimi",
@@ -67,12 +60,10 @@
       "model": "Ku dërgohet inferenca. Shihni më poshtë.",
       "publicUrls": "Përdoren për të krijuar URI ridrejtimi OAuth jashtë një kërkese HTTP. Pa të parën API-ja jep gabim gjatë kërkesës.",
       "storage": "Duhet të jetë <code>s3</code>. <code>filesystem</code> është parazgjedhja dhe refuzohet në mënyrat <code>hosted</code> dhe <code>selfHosted</code>, ndaj një vendosje pa këtë cilësim nuk niset, në vend që të shkruajë ngarkime në një disk që kontejnerët e tjerë nuk mund ta lexojnë."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> përmban formën e saktë të të gjithave, me blloqet opsionale — ruajtjen e objekteve, kasafortën e sekreteve, SSO dhe postën e lidhur — të komentuara në vend. Katalogu i plotë, me çdo cilësim opsional, është <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Vendosja me Docker Compose",
-    "intro": "Kopjoni <code>.env.prod.example</code> në <code>.env</code> pranë <code>docker-compose.prod.yml</code> dhe plotësojeni, pastaj nisni bazën e të dhënave, ndërtoni, migroni dhe nisni shërbimet. Rendi ka rëndësi: migrimet dhe të dhënat fillestare zbatohen në një bazë tashmë aktive, para se ndonjë shërbim të përgjigjet.",
     "lint": "Dockerfile-t e prodhimit ekzekutojnë lint për secilën paketë para ndërtimit, ndaj dështimi i lint pengon ndërtimin.",
     "reconcile": {
       "heading": "Hapi reconcile është i detyrueshëm",
@@ -124,18 +115,13 @@
   },
   "upgrading": {
     "heading": "Përmirësimi",
-    "steps": "Përmirësimi kryen <code>prisma migrate deploy</code> mbi bazën ekzistuese, pastaj të dhënat fillestare dhe më pas <code>reconcile</code>. Janë të njëjtat tre komanda si në vendosjen e parë.",
     "appUpdate": "Në aplikacionin Nessie, hapni menynë e avatarit tuaj → Përditëso për të rihapur një përditësim të disponueshëm, edhe pasi të keni zgjedhur Jo tani. Pas përditësimit, mbeteni të identifikuar në të njëjtën llogari.",
-    "tested": "Rruga testohet siç e ndjek një vendosje ekzistuese, jo mbi një bazë të re: CI rikthen një snapshot njëzet migrime prapa, e migron në versionin aktual, vërteton skemën dhe kryen një kontroll bazë mbi tabelat kryesore. Çdo version brenda asaj dritareje është një burim i provuar për përmirësim. Dosjet e migrimeve janë të pandryshueshme pas commit-it dhe lint e ndalon ndërtimin nëse njëra riemërtohet, rinumërohet, fshihet ose ndryshohet, sepse secila prej tyre prish <code>migrate deploy</code> për një bazë që e ka regjistruar tashmë rreshtin e vjetër.",
-    "parked": "<strong>Një migrim i dështuar bllokon çdo vendosje pas tij.</strong> <code>migrate deploy</code> ndalet te dështimi i parë dhe refuzon çdo migrim të mëvonshëm me <code>P3009</code>, ndaj instalimi mbetet në versionin e vjetër derisa dikush ta zgjidhë manualisht. Vetë prodhimi i projektit kaloi një ditë duke refuzuar çdo vendosje në këtë mënyrë. Për ta zgjidhur, së pari konfirmoni që migrimi i dështuar është kthyer realisht mbrapsht — asnjë objekt që krijon nuk duhet të ekzistojë dhe çdo gjë që ndryshon duhet të jetë në gjendjen fillestare — dhe vetëm atëherë shënojeni si të kthyer mbrapsht. Një migrim i zbatuar pjesërisht nuk mund të trajtohet kështu.",
-    "backupGap": "Rezervimi dhe rikthimi për vendosjen Compose të vetë-hostuar nuk dokumentohen në depo, ndaj kjo faqe nuk përshkruan një procedurë."
+    "parked": "<strong>Një migrim i dështuar bllokon çdo vendosje pas tij.</strong> <code>migrate deploy</code> ndalet te dështimi i parë dhe refuzon çdo migrim të mëvonshëm me <code>P3009</code>, ndaj instalimi mbetet në versionin e vjetër derisa dikush ta zgjidhë manualisht. Vetë prodhimi i projektit kaloi një ditë duke refuzuar çdo vendosje në këtë mënyrë. Për ta zgjidhur, së pari konfirmoni që migrimi i dështuar është kthyer realisht mbrapsht — asnjë objekt që krijon nuk duhet të ekzistojë dhe çdo gjë që ndryshon duhet të jetë në gjendjen fillestare — dhe vetëm atëherë shënojeni si të kthyer mbrapsht. Një migrim i zbatuar pjesërisht nuk mund të trajtohet kështu."
   },
   "scaling": {
     "heading": "Një makinë ose një cloud i menaxhuar",
-    "proven": "Mënyra Docker Compose me një host e përshkruar më sipër është e provuar: atë përdor vetë prodhimi i projektit, në një server të vetëm, me bazën e të dhënave, ruajtjen e objekteve, API-në, worker, admin dhe faqen si kontejnerë pas një reverse proxy të përbashkët.",
+    "proven": "Nessie Cloud e ekzekuton bazën e të dhënave, ruajtjen, API-në, worker-in, admin-in dhe faqen e internetit pas një reverse proxy. Instalimi lokal është për përdorim në një makinë.",
     "enforced": "Shtrirja në më shumë se një makinë ndryshon tri gjëra, të cilat zbatohen detyrimisht. Jashtë mënyrës <code>local</code>, Nessie ekzekuton API-në dhe worker si procese të veçanta dhe në disa kopje secilin, ndaj refuzohet çdo aftësi që supozon se një proces zotëron diskun e makinës: ruajtja e objekteve në filesystem (dështim gjatë nisjes), shabllonet e mjedisit të ekzekutimit me ofruesin <code>docker</code> (joaktive dhe krijimi dështon qartë), si dhe mjetet e integruara <code>file_read</code>, <code>file_write</code> dhe <code>file_glob</code> (rezultat i dështuar që agjenti mund ta lexojë). Çdo refuzim tregon cilësimin, mënyrën dhe alternativën.",
-    "cloud": "Për një cloud të menaxhuar depoja përmban një pemë Terraform në <code>infrastructure/terraform/</code> për Google Cloud: API-ja si shërbim Cloud Run me të paktën një instancë — ajo mban një klient të përhershëm Postgres <code>LISTEN</code> dhe kryen mirëmbajtje, ndaj ulja në zero ndalon dërgimin në kohë reale — worker si grup worker-ësh Cloud Run, sepse nuk hap port dhe një Service nuk do të bëhej gati, një punë migrimi që kontrollon çdo vendosje, Cloud SQL për PostgreSQL 17 dhe një bucket GCS përmes backend-it të pajtueshëm me S3.",
-    "unwalked": "<strong>Kjo rrugë është shkruar, por nuk është provuar.</strong> Depoja e thotë qartë, si edhe kjo faqe: nuk ekziston një projekt Google Cloud për të, asgjë në pemë nuk është planifikuar apo zbatuar në një projekt real, ngarkimi me shumë pjesë në GCS nuk është testuar me një bucket real, lloji i burimit worker-pool nuk është vërtetuar dhe numri i proxy-ve të besuara është një vlerë provizore që duhet matur. Admin dhe faqja publike nuk janë modeluar fare aty. Trajtojeni si pikënisje që duhet ta verifikoni, jo si vendosje të mbështetur.",
     "dataPage": "Ku ndodhen të dhënat e një vendosjeje, çfarë ruan softueri dhe çfarë nuk ruan me qëllim, shpjegohet në një faqe tjetër: <eu>Prodhuar në BE dhe ku ndodhen të dhënat tuaja</eu>."
   },
   "hosted": {

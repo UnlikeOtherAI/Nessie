@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Reáchtáil é san áit ar cheart do shonraí a bheith.",
-        "text": "Is féidir le custaiméirí fiontair ardán Nessie a rith ar bhonneagar a n-eagraíochta, agus déanann ár bhfoireann é a shocrú agus tacaíocht a thabhairt dó. Suiteáil Nessie Computer chun do mheaisín féin a nascadh."
+        "text": "Roghnaigh Nessie Cloud nó rith an t-ardán iomlán ar do fhreastalaithe féin."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Comhaid · do chiseán stórála",
           "models": "Samhlacha · do chuntais AI féin"
         },
-        "free": "Socraithe agus tacaithe ag foireann Nessie"
+        "free": "Gach gné, úsáideoirí agus gníomhairí gan teorainn"
       }
     }
   },
   "pricing": {
     "kicker": "Praghsanna",
-    "title": "Praghsanna simplí a fhásann le d’fhoireann.",
-    "text": "Íoc in aghaidh an duine agus as an stóras a úsáideann tú. Ní ghlacann fostaithe intleachta shaorga suíochán — is féidir leo do chuntais AI féin nó creidmheasanna Nessie a úsáid.",
+    "title": "Roghnaigh cá rithfear Nessie.",
+    "text": "Ritheann muidne Nessie Cloud duit. Nuair a dhéanann tú féinóstáil, tugann tú féin aire do do fhreastalaithe, nuashonruithe agus cúltacaí.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "€3", "unit": "in aghaidh an úsáideora / mí" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Iarr cuireadh"
     },
-    "selfHost": {
-      "title": "Óstáil fiontair",
-      "text": "Is féidir le custaiméirí fiontair ardán Nessie a rith ar a mbonneagar féin, agus déanaimid é a shocrú agus tacaíocht a thabhairt dó leo. Scríobh chuig <email/> chun é a eagrú. Chun do mheaisín féin a nascadh, suiteáil Nessie Computer.",
-      "cta": "Déan teagmháil linn faoi óstáil fiontair"
-    },
     "byo": {
       "title": "Tabhair do chuntais AI féin leat",
       "text": "Úsáid do shíntiús AI féin do shamhlacha tacaithe, nó íoc le creidmheasanna Nessie. Is féidir le huirlisí ar nós taighde gréasáin creidmheasanna a úsáid fós le do phlean AI féin.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "Ríomhphost", "label": "fíorsheoladh do gach gníomhaire, ní comhtháthú bota" },
       { "value": "24/7", "label": "coinníonn gníomhairí orthu ag obair agus do dhaoine ag scíth" },
-      { "value": "Do rogha", "label": "den bhonneagar le haghaidh óstála fiontair" }
+      { "value": "Do rogha", "label": "de sholáthraí óstála" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Comharthaí Bearer, an API céanna a úsáideann na haipeanna" },
       "mcp": { "label": "mcp", "value": "Naisc MCP", "detail": "Péireáil Claude Code nó Codex chun oibriú mar thusa" },
       "executors": { "label": "ríomhairí", "value": "Nessie Computer", "detail": "Meaisíní macOS, Linux agus Windows" },
-      "data": { "label": "sonraí", "value": "Déanta san Eoraip", "detail": "Óstáil fiontair ar do bhonneagar" }
+      "data": { "label": "sonraí", "value": "Déanta san Eoraip", "detail": "Óstáil Nessie ar do bhonneagar" }
     }
   },
   "finalCta": {

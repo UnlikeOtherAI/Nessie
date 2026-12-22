@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL de bază",
-    "origin": "Nessie Cloud servește API-ul la https://api.nessie.works. Găzduirea proprie a platformei este destinată clienților enterprise; URL-ul ei de bază este originea pe care o servește implementarea lor pentru API — operatorul o setează ca <code>NESSIE_API_PUBLIC_URL</code>, iar aceeași valoare este cea pe care o folosește API-ul când trebuie să creeze un URL absolut propriu. Pe instanța pe care o rulăm noi, acesta este <code>https://api.nessie.works</code>; o instanță de dezvoltare pornită cu <code>pnpm dev</code> răspunde la <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud folosește <code>https://api.nessie.works</code>. Când găzduiți platforma pe cont propriu, folosiți adresa API setată în <code>NESSIE_API_PUBLIC_URL</code>. Adresa implicită pentru <code>pnpm dev</code> este <code>http://localhost:5454</code>.",
     "cors": "Aplicația web de administrare are o origine diferită de cea a API-ului, deci clienții din browser sunt supuși unei liste de permisiuni CORS (<code>NESSIE_CORS_ORIGINS</code>). Cererile dintr-un script sau de pe un server nu au o origine de verificat și nu sunt afectate."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Obținerea unui token",
       "session": "<code>POST /api/auth/session</code> creează o sesiune. Răspunde cu tokenul de acces și identitatea apelantului și setează tokenul de reînnoire într-un cookie separat, HTTP-only.",
-      "modes": "Utilizați furnizorul de identitate configurat pentru implementările găzduite și de întreprindere. Modul local acceptă un e-mail și o parolă numai pentru un cont local dintr-o organizație fără o identitate externă."
+      "modes": "Utilizați furnizorul de identitate configurat pentru implementările din cloud și cele găzduite pe cont propriu. Modul local acceptă un e-mail și o parolă numai pentru un cont local dintr-o organizație fără o identitate externă."
     },
     "sso": {
       "heading": "Autentificarea printr-un furnizor de identitate",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Verificați-vă conexiunea API",
     "text": [
-      "Încercați punctul final de sănătate publică pentru a verifica gazda API înainte de a trimite un simbol. Pentru găzduirea companiei, înlocuiți gazda API a implementării dvs."
+      "Încercați punctul final de sănătate publică pentru a verifica gazda API înainte de a trimite un simbol. Când găzduiți platforma pe cont propriu, înlocuiți-o cu gazda API a implementării dvs."
     ],
     "after": [
       "După conectare, apelați <code>GET /api/auth/me</code> cu simbolul purtător de sesiune și verificați identitatea și echipa returnate înainte de a citi sau scrie datele echipei. Păstrați simbolul purtător și cookie-ul de reînnoire în spațiul de stocare privat al clientului dvs. Pentru o aplicație AI care utilizează MCP, urmați <mcp>MCP și instrumentele conectate</mcp>."

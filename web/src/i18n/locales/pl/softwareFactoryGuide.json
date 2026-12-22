@@ -265,7 +265,7 @@
       "O tym, kto może scalać, decydują reguły twojego repozytorium i instrukcje dostarczania, które dajesz CTO. Nessie nie omija ochrony gałęzi.",
       "Kontrola stagingu porównuje wersję zgłoszoną przez staging z wersją, która jest zatwierdzana. Potrzebuje adresu stagingu w polityce dostarczania przestrzeni roboczej; jeśli nie masz strony stagingu, usuń ten krok.",
       "Jeśli kontrola na żywo nie przejdzie po wydaniu, zgłoszenie wraca do <strong>W toku</strong> z podaniem powodu. Po nowym wydaniu wybierz <strong>Sprawdź ponownie</strong>.",
-      "Przepływy pracy działają w hostowanym Nessie. Na swoich maszynach instalujesz tylko aplikację Nessie Computer. Uruchomienie samej platformy Nessie na własnej infrastrukturze to osobna usługa dla dużych firm."
+      "Przepływy pracy działają w Nessie Cloud lub na platformie hostowanej samodzielnie. Aby połączyć maszynę, zainstaluj na niej Nessie Computer."
     ]
   }
 }

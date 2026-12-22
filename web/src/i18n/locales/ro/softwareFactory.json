@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Alegeți computerele și modelele",
     "text": [
-      "Lucrul rulează pe mașini pe care le controlați dumneavoastră. Instalați <strong>Nessie Computer</strong>, o aplicație mică pentru Mac, Windows și Linux, pe fiecare și conectați-o la echipă. Se conectează spre exterior, către Nessie, așa că nu trebuie să deschideți nimic în rețeaua dumneavoastră. Aceasta este aplicația pentru computerul unei persoane sau al unei echipe. Găzduirea întregii platforme Nessie pe propria infrastructură este un serviciu separat, pentru clienții enterprise."
+      "Lucrul rulează pe mașini pe care le controlați dumneavoastră. Instalați <strong>Nessie Computer</strong>, o aplicație mică pentru Mac, Windows și Linux, pe fiecare și conectați-o la echipă. Se conectează spre exterior, către Nessie, așa că nu trebuie să deschideți nimic în rețeaua dumneavoastră. Platforma în sine poate rula în Nessie Cloud sau pe propriile servere."
     ],
     "legend": [
       "<strong>Dumneavoastră decideți.</strong> Stabiliți orele în care lucrează o mașină, câte sesiuni rulează simultan, ce foldere și programe poate folosi și ce agenți o pot folosi. <strong>Pune pe pauză tot lucrul</strong> oprește imediat o mașină.",

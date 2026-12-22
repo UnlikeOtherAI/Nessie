@@ -4,6 +4,7 @@ import { faAndroid, faApple } from '@fortawesome/free-brands-svg-icons'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 
+import { selfHostHref } from '../../home/content'
 import { fill, useCopy } from '../../i18n/catalog'
 import { useLocale } from '../../i18n/locale-context'
 import { LocalLink } from '../../i18n/paths'
@@ -45,7 +46,7 @@ const guideLinks = [
   { href: '/docs/local-models', key: 'models' },
   { href: '/docs/development', key: 'development' },
   { href: '/docs/folder-sync', key: 'folderSync' },
-  { href: '/docs/installation', key: 'hosting' },
+  { href: selfHostHref, key: 'hosting' },
 ] as const
 
 export const Guides = () => {

@@ -13,7 +13,7 @@ description: >-
 
 ## Vocabulary & `executor/` submodule
 
-- User-visible copy says **Nessie Computer** ("Computers" in navigation), never "executor"; identifiers, routes, and tables keep `executor` ([vocabulary](../../../executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)). Installation copy distinguishes Nessie Computer on a person's machine from enterprise self-hosting of the Nessie platform.
+- User-visible copy says **Nessie Computer** ("Computers" in navigation), never "executor"; identifiers, routes, and tables keep `executor` ([vocabulary](../../../executor/docs/plans/2026-11-08-nessie-computer.md#2-vocabulary-user-visible-cli-help-uses-the-same-words)). Installation copy distinguishes Nessie Computer on a person's machine from self-hosting the complete Nessie platform.
 - Initialize the public `executor/` submodule with `git submodule update --init --recursive`; edit its own repository and advance the pin here per [executor extraction plan](../../../docs/plans/2026-11-05-executor-public-repository.md).
 
 ## T3 coding sessions & execution keys

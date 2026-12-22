@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Velg datamaskinene og modellene",
     "text": [
-      "Arbeidet kjører på maskiner du kontrollerer. Installer <strong>Nessie Computer</strong>, en liten app for Mac, Windows og Linux, på hver av dem, og koble den til teamet ditt. Den kobler seg ut til Nessie, så du trenger ikke åpne noe i nettverket ditt. Dette er appen for en persons eller et teams egen maskin. Å kjøre hele Nessie-plattformen på din egen infrastruktur er en egen tjeneste for bedriftskunder."
+      "Arbeidet kjører på maskiner du kontrollerer. Installer <strong>Nessie Computer</strong>, en liten app for Mac, Windows og Linux, på hver av dem, og koble den til teamet ditt. Den kobler seg ut til Nessie, så du trenger ikke åpne noe i nettverket ditt. Selve plattformen kan kjøre i Nessie Cloud eller på dine egne servere."
     ],
     "legend": [
       "<strong>Du bestemmer.</strong> Du setter hvilke timer en maskin jobber, hvor mange økter den kjører samtidig, hvilke mapper og programmer den kan bruke, og hvilke agenter som kan bruke den. <strong>Sett alt arbeid på pause</strong> stopper en maskin med en gang.",

@@ -1,5 +1,5 @@
 {
-  "intro": "Installeer Nessie Computer op de machine waarop het werk wordt uitgevoerd, onder het account dat eigenaar is van de mappen en programma’s die je wilt gebruiken. De app maakt verbinding met je Nessie-team. Het hosten van het Nessie-platform zelf is een afzonderlijke enterprise-configuratie.",
+  "intro": "Installeer Nessie Computer op de machine waarop het werk wordt uitgevoerd, onder het account dat eigenaar is van de mappen en programma’s die je wilt gebruiken. De app maakt verbinding met je Nessie-team. Het hosten van het Nessie-platform is een aparte installatie.",
   "downloads": "Downloads",
   "guide": "Nessie Computer installeren",
   "macos": {

@@ -388,6 +388,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/facades/kelpie/',
       'admin/src/facades/memory/',
       'admin/src/facades/messages/',
+      'admin/src/components/features/notifications/',
       'admin/src/facades/notifications/',
       'admin/src/facades/personal-assistant/',
       'admin/src/facades/platform-push/',
@@ -531,6 +532,7 @@ export const ADMIN_COMPONENTS = [
       'admin/src/facades/projects/',
       'admin/src/facades/related/',
       'admin/src/facades/search/',
+      'admin/src/components/features/statuses/',
       'admin/src/facades/statuses/',
       'admin/src/facades/tables/',
       'admin/src/facades/task-attachments/',
@@ -800,6 +802,8 @@ export const ADMIN_COMPONENT_IDS = ADMIN_COMPONENTS.map(component => component.i
 const COMPONENT_BY_ID = new Map(ADMIN_COMPONENTS.map(component => [component.id, component]))
 
 export const GLOBAL_ADMIN_TRIGGER_PATHS = [
+  // Native admin pages span account, agent, finance and team settings.
+  'admin/src/pages/admin/native-admin/',
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',

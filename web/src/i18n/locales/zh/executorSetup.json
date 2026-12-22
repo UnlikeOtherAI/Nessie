@@ -1,5 +1,5 @@
 {
-  "intro": "在将执行工作的计算机上安装 Nessie Computer，并使用拥有所需文件夹和程序的账户。它会连接到你的 Nessie 团队。托管 Nessie 平台本身是单独的企业设置。",
+  "intro": "在将执行工作的计算机上安装 Nessie Computer，并使用拥有所需文件夹和程序的账户。它会连接到你的 Nessie 团队。托管 Nessie 平台本身需要另行安装。",
   "downloads": "下载",
   "guide": "安装 Nessie Computer",
   "macos": {

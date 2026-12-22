@@ -109,7 +109,7 @@ session service is an acceptable substitute.
 ## Twenty substantial tranches
 
 `E` means the public `UnlikeOtherAI/nessie-executor` repository. `N` means the
-private Nessie repository. `F` means the future authorized T3 fork, never the
+Nessie platform repository. `F` means the future authorized T3 fork, never the
 read-only reference tree. Existing files are explicitly named; new directory
 families are disjoint. Unit/focused checks belonging to a family stay with its
 owner. T20 owns cross-boundary acceptance rather than all other workers' tests.

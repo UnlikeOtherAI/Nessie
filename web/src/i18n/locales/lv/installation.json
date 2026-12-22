@@ -1,15 +1,16 @@
 {
   "needs": {
-    "heading": "Mitiniet platformu uzņēmuma infrastruktūrā",
-    "intro": "Uzņēmumu klienti var izvietot Nessie platformu savā organizācijas infrastruktūrā. Lai saņemtu palīdzību ar izvietošanu, rakstiet uz <email/>. Lai aģenti varētu strādāt jūsu datorā, <computers>instalējiet Nessie Computer</computers> un pievienojiet to savai komandai.",
+    "heading": "Darbiniet Nessie savā datorā",
+    "intro": "Lai datoru pievienotu esošai komandai, <computers>instalējiet Nessie Computer</computers>. Lai darbinātu visu platformu, izpildiet tālāk norādītos soļus.",
+    "open": "Kad pakalpojumi ir gatavi, atveriet šajā datorā <app>Nessie</app>. Lai izveidotu pirmo īpašnieka kontu, izmantojiet privāto iestatīšanas saiti no API. Nepadariet šo vietējo instalāciju pieejamu publiskajā internetā.",
+    "production": "Izvietošana serverī",
     "items": [
       "<strong>PostgreSQL ar <code>pgvector</code>.</strong> Tas ir obligāts, un to nevar aizstāt — migrācijas izpilda <code>CREATE EXTENSION vector</code> un izveido <code>vector(1024)</code> kolonnas. Ražošanas vidē tiek izmantots <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 un pnpm.</strong> Katrs Dockerfile mapē <code>infrastructure/docker/</code> veido attēlu uz <code>node:22-slim</code> pamata, un repozitorija saknes <code>package.json</code> fiksē pakotņu pārvaldnieka versiju (<code>pnpm@10.22.0</code>).",
       "<strong>Ar OpenAI saderīgs modeļa galapunkts un tā piekļuves atslēga.</strong> Gan aģenti, gan iegultie vektori to izmanto. Skatiet sadaļu “Secināšanas konfigurēšana” zemāk.",
       "<strong>S3 saderīga objektu krātuve</strong> jebkurai izvietošanai, kas nav vietējā izstrādes vide. Ārpus <code>local</code> režīma augšupielāde lokālajā diskā tiek liegta, un šis liegums aptur lietotnes startēšanu, nevis tikai pasliktina darbību — skatiet sadaļu “Viens dators vai pārvaldīts mākonis”."
     ],
-    "tooling": "Konteineru izvietošanas ceļam, kas aprakstīts tālāk, nepieciešams Docker un reversais starpniekserveris. Visam, kam var piekļūt no interneta, vajadzīgs arī domēns un TLS.",
-    "sizingGap": "Repozitorijā nav norādītas aparatūras prasības — minimālais procesora kodolu skaits, atmiņa un diska vieta noteiktam cilvēku skaitam — tāpēc arī šajā lapā tās nav norādītas."
+    "tooling": "Konteineru izvietošanas ceļam, kas aprakstīts tālāk, nepieciešams Docker un reversais starpniekserveris. Visam, kam var piekļūt no interneta, vajadzīgs arī domēns un TLS."
   },
   "components": {
     "heading": "Komponenti un to sadarbība",
@@ -31,24 +32,16 @@
       "worker": "Aģentu darba koordinēšana un fona izpildes. Pārbauda uzdevumu rindu; neatver nevienu portu."
     },
     "oneImage": "API un darbinieks ir <strong>vienā attēlā</strong>. Abas pakotnes ir cieši saistītas, tāpēc <code>Dockerfile.app</code> vienreiz izveido visu kopumu, bet darbinieka konteiners aizstāj komandu ar <code>node worker/dist/index.js</code>. Režīmā <code>local</code> darbinieka konteinera nav: API izpilda darbinieku savā procesā.",
-    "noRedis": "<strong>Redis netiek izmantots.</strong> Gan uzdevumu rinda, gan reāllaika transports balstās uz Postgres — tā ir apzināta izvēle, nevis izlaidums; tā paša iemesla dēļ Google Cloud kokā ir izņemti Pub/Sub un Redis moduļi.",
     "ports": {
       "heading": "Porti",
       "local": "Vietējā izstrādes vidē API pēc noklusējuma darbojas portā <code>5454</code>, bet administrēšanas saskarne — portā <code>5455</code>. Katram darba kokam var iestatīt savu pāri, norādot <code>NESSIE_API_PORT</code> un <code>NESSIE_ADMIN_PORT</code> vidē vai repozitorija <code>.env</code> failā. Tās pašas vērtības nolasa visi repozitorija rīki, tostarp pārlūka testu komplekti. Izvēlieties portus pirms palaišanas un pēc tam tos nemainiet: ja palaistam servisam nomainīsiet portu, administrēšanas saskarne sazināsies ar nepareizo API.",
       "production": "Ražošanas vidē šis noteikums nemaina konfigurāciju. API konteiners iekšēji klausās portā <code>5554</code> (to fiksē <code>NESSIE_API_PORT</code>), bet pašpiegādes paziņojumu pārsūtītājs — portā <code>5556</code>; abi atrodas aiz reversā starpniekservera."
     }
   },
-  "development": {
-    "heading": "Darbināšana vienā datorā izstrādei",
-    "intro": "Repozitorijā ir Compose fails, kurā definēta tikai datu bāze — ar to pietiek vietējai izstrādei.",
-    "afterInstall": "Šis konteiners padara Postgres pieejamu portā <code>55432</code>; lietotājs, parole un datu bāze tiek saukti <code>nessie</code>. Repozitorija saknē izveidojiet <code>.env</code> failu un ievietojiet tajā savienojuma virkni — to nolasa API izstrādes komanda. Pēc tam lietojiet migrācijas un vienreiz izveidojiet darbinieku, jo režīmā local API ielādē darbinieku no izveidotās <code>dist</code> mapes:",
-    "afterEnv": "<code>pnpm dev</code> paralēli palaiž API un administrēšanas saskarni ar automātisku pārlādi 5454. un 5455. portā. Pārbaudiet, vai API atbild uz <code>GET /api/health</code>."
-  },
   "postgres": {
     "heading": "Postgres un prasība izmantot pgvector",
     "extensions": "Migrācijas pašas izveido trīs paplašinājumus — <code>vector</code>, <code>pg_trgm</code> un <code>pgcrypto</code> — tāpēc lomai, kas izpilda migrācijas, jābūt tiesībām tos izveidot. Pārvaldītā Postgres vidē tas ir pirmais, kas jāpārbauda.",
-    "vectorWidth": "Vektora dimensiju skaits ir shēmas daļa, nevis konfigurācijas iestatījums. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> un <code>knowledge_page_chunks.embedding</code> ir <code>vector(N)</code> kolonnas. Vērtība <code>N</code> ir definēta vienuviet — <code>EMBEDDING_DIMENSIONS</code> failā <code>packages/schemas/src/embedding.ts</code>. Pašlaik tā ir 1024, kas ir ražošanā izmantotā iegulšanas modeļa sākotnējais izmērs. Katrs iegulšanas pieprasījums norāda šo izmēru, tāpēc pakalpojuma sniedzējs, kas atbildētu ar cita izmēra vektoru, rada skaidru kļūdu, nevis saglabā datu bāzes noraidītus vektorus. Lai pārietu uz cita izmēra iegulšanas modeli, jāmaina šī konstante, jāizveido migrācija, kas pārveido visu trīs kolonnu tipus, un vektori jāģenerē no jauna: atšķirīga izmēra vektorus nevar pārveidot, tāpēc migrācija tos iestata kā null, nevis saīsina.",
-    "sharedNetwork": "Ja Nessie darbojas koplietotā Docker tīklā līdzās citām lietotnēm, piešķiriet tās datu bāzes konteineram unikālu nosaukumu. Projekta Compose servisam ir nosaukums <code>nessie-postgres</code>, nevis <code>postgres</code>, jo servisa nosaukums koplietotajā tīklā kļūst par DNS aizstājvārdu. Nosaukumu sadursmes gadījumā pieprasījumi uz <code>postgres:5432</code> tiktu pārmaiņus novirzīti uz divām datu bāzēm."
+    "vectorWidth": "Vektora dimensiju skaits ir shēmas daļa, nevis konfigurācijas iestatījums. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> un <code>knowledge_page_chunks.embedding</code> ir <code>vector(N)</code> kolonnas. Vērtība <code>N</code> ir definēta vienuviet — <code>EMBEDDING_DIMENSIONS</code> failā <code>packages/schemas/src/embedding.ts</code>. Pašlaik tā ir 1024, kas ir ražošanā izmantotā iegulšanas modeļa sākotnējais izmērs. Katrs iegulšanas pieprasījums norāda šo izmēru, tāpēc pakalpojuma sniedzējs, kas atbildētu ar cita izmēra vektoru, rada skaidru kļūdu, nevis saglabā datu bāzes noraidītus vektorus. Lai pārietu uz cita izmēra iegulšanas modeli, jāmaina šī konstante, jāizveido migrācija, kas pārveido visu trīs kolonnu tipus, un vektori jāģenerē no jauna: atšķirīga izmēra vektorus nevar pārveidot, tāpēc migrācija tos iestata kā null, nevis saīsina."
   },
   "configuration": {
     "heading": "Konfigurācija",
@@ -67,12 +60,10 @@
       "model": "Kur tiek nosūtīti secināšanas pieprasījumi. Skatiet zemāk.",
       "publicUrls": "Izmanto OAuth novirzīšanas URI izveidei ārpus HTTP pieprasījuma. Ja nav norādīta pirmā vērtība, API pieprasījuma brīdī rada kļūdu.",
       "storage": "Jāiestata <code>s3</code>. <code>filesystem</code> ir noklusējums, taču <code>hosted</code> un <code>selfHosted</code> režīmā tas ir aizliegts. Ja izvietošanā šo iestatījumu nenorāda, lietotne nepalaižas, nevis saglabā augšupielādes diskā, ko nevar nolasīt citi konteineri."
-    },
-    "example": "Failā <code>infrastructure/compose/.env.prod.example</code> redzama precīza visu šo iestatījumu forma; izvēles sadaļas — objektu krātuve, noslēpumu glabātuve, SSO un savienotais pasts — ir atstātas komentāros. Pilns katalogs ar visiem izvēles iestatījumiem ir pieejams failā <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Izvietošana ar Docker Compose",
-    "intro": "Nokopējiet <code>.env.prod.example</code> uz <code>.env</code> blakus failam <code>docker-compose.prod.yml</code> un aizpildiet to. Pēc tam palaidiet datu bāzi, izveidojiet attēlus, lietojiet migrācijas un startējiet servisus. Secība ir svarīga: migrācijas un sākotnējie dati jāielādē jau palaistā datu bāzē, pirms sāk darboties jebkurš serviss.",
     "lint": "Ražošanas Dockerfile pirms pakotnes izveides palaiž tās linteri, tāpēc lintera kļūda pārtrauc attēla izveidi.",
     "reconcile": {
       "heading": "Reconcile darbība ir obligāta",
@@ -124,18 +115,13 @@
   },
   "upgrading": {
     "heading": "Jaunināšana",
-    "steps": "Jaunināšanas laikā esošajā datu bāzē izpilda <code>prisma migrate deploy</code>, pēc tam ielādē sākotnējos datus un palaiž <code>reconcile</code>. Tās ir tās pašas trīs komandas, ko izmanto pirmajā izvietošanā.",
     "appUpdate": "Lietotnē Nessie atveriet sava avatāra izvēlni → Atjaunināt, lai atkārtoti atvērtu pieejamo atjauninājumu arī pēc izvēles Ne tagad. Pēc atjaunināšanas jūs joprojām esat pierakstījies tajā pašā kontā.",
-    "tested": "Jaunināšanas pārbaude atdarina esoša izvietojuma faktisko jaunināšanas ceļu, nevis sāk ar tukšu datu bāzi: CI atjauno momentuzņēmumu, kas izveidots pirms divdesmit migrācijām, atjaunina to līdz pašreizējai versijai, pārbauda shēmu un veic pamattabulu dūmu testu. Jebkurš laidiens šajā iepriekšējo migrāciju periodā ir pārbaudīts sākumpunkts. Pēc apstiprināšanas migrāciju mapes vairs nedrīkst mainīt. Linteris pārtrauc izveidi, ja mape tiek pārdēvēta, pārnumurēta, dzēsta vai mainīta, jo katra no šīm izmaiņām salauztu <code>migrate deploy</code> datu bāzē, kurā jau ir reģistrēta iepriekšējā versija.",
-    "parked": "<strong>Viena neveiksmīga migrācija aptur visas turpmākās izvietošanas.</strong> <code>migrate deploy</code> apstājas pie pirmās kļūdas un noraida visas nākamās migrācijas ar kļūdu <code>P3009</code>. Tāpēc instalācija paliek vecajā versijā, līdz kāds problēmu novērš manuāli. Projekta ražošanas vide šādi pavadīja dienu, noraidot katru izvietošanu. Pirms kļūmes novēršanas jāpārliecinās, ka migrācija patiešām ir atcelta: nevienam tās izveidotajam objektam nevajadzētu pastāvēt, un visam izmainītajam jābūt sākotnējā stāvoklī. Tikai tad atzīmējiet migrāciju kā atceltu. Ja migrācija tika lietota tikai daļēji, to nedrīkst atzīmēt kā atceltu.",
-    "backupGap": "Repozitorijā nav dokumentēta pašmitinātās Compose izvietošanas dublēšana un atjaunošana, tāpēc šajā lapā nav sniegta šāda procedūra."
+    "parked": "<strong>Viena neveiksmīga migrācija aptur visas turpmākās izvietošanas.</strong> <code>migrate deploy</code> apstājas pie pirmās kļūdas un noraida visas nākamās migrācijas ar kļūdu <code>P3009</code>. Tāpēc instalācija paliek vecajā versijā, līdz kāds problēmu novērš manuāli. Projekta ražošanas vide šādi pavadīja dienu, noraidot katru izvietošanu. Pirms kļūmes novēršanas jāpārliecinās, ka migrācija patiešām ir atcelta: nevienam tās izveidotajam objektam nevajadzētu pastāvēt, un visam izmainītajam jābūt sākotnējā stāvoklī. Tikai tad atzīmējiet migrāciju kā atceltu. Ja migrācija tika lietota tikai daļēji, to nedrīkst atzīmēt kā atceltu."
   },
   "scaling": {
     "heading": "Viens dators vai pārvaldīts mākonis",
-    "proven": "Iepriekš aprakstītā viena resursdatora Docker Compose izvietošana ir pārbaudīta: tā darbojas paša projekta ražošanas vidē uz viena servera, kur datu bāze, objektu krātuve, API, darbinieks, administrēšanas saskarne un vietne darbojas konteineros aiz kopīga reversā starpniekservera.",
+    "proven": "Nessie Cloud darbina datu bāzi, krātuvi, API, darbinieku, administrēšanas saskarni un vietni aiz reversā starpniekservera. Vietējā instalācija ir paredzēta lietošanai vienā datorā.",
     "enforced": "Mērogošana ārpus viena datora maina trīs lietas, kuras sistēma nepieļauj ignorēt. Ārpus <code>local</code> režīma Nessie darbina API un darbinieku atsevišķos procesos, turklāt katru no tiem var darbināt vairākās instancēs. Tāpēc tiek liegta jebkura iespēja, kas pieņem, ka viens process var piekļūt datora diskam: failu sistēmas objektu krātuve (lietotne nepalaižas), izpildvides veidnes ar <code>docker</code> nodrošinātāju (neaktīvas, un to izveide rada skaidru kļūdu), kā arī iebūvētie rīki <code>file_read</code>, <code>file_write</code> un <code>file_glob</code> (aģents saņem rīka kļūdas rezultātu). Katrs atteikums nosauc iestatījumu, režīmu un izmantojamo alternatīvu.",
-    "cloud": "Pārvaldītam mākonim repozitorijā ir Terraform konfigurācija mapē <code>infrastructure/terraform/</code>, kas paredzēta Google Cloud: API kā Cloud Run servisam ar vismaz vienu instanci — tai ir pastāvīgs Postgres <code>LISTEN</code> savienojums un tā veic uzturēšanas uzdevumus, tāpēc mērogošana līdz nullei aptur reāllaika ziņojumu piegādi; darbiniekam kā Cloud Run darbinieku pūlam, jo tas neatver portu un serviss nekad nekļūtu gatavs; migrāciju uzdevumam, kas ir katras izvēršanas priekšnosacījums; Cloud SQL for PostgreSQL 17; un GCS spainim, kam piekļūst, izmantojot S3 saderīgu aizmugursistēmu.",
-    "unwalked": "<strong>Šis ceļš ir aprakstīts, bet nav izmēģināts.</strong> To skaidri norāda gan repozitorijs, gan šī lapa: šim risinājumam nav izveidots Google Cloud projekts, konfigurācija nav plānota vai lietota īstā projektā, GCS vairāku daļu augšupielāde nav pārbaudīta īstā spainī, darbinieku pūla resursa tips nav validēts, bet uzticamo starpniekservera posmu skaits ir tikai nosakāms vietturis, nevis izmērīta vērtība. Administrēšanas saskarne un publiskā vietne tur vispār nav aprakstītas. Uztveriet šo konfigurāciju kā sākumpunktu, kas jāpārbauda, nevis kā atbalstītu izvietošanu.",
     "dataPage": "Atsevišķā lapā aprakstīts, kur atrodas izvietošanas dati, ko programmatūra glabā un ko apzināti neglabā: <eu>Ražots ES un kur atrodas jūsu dati</eu>."
   },
   "hosted": {

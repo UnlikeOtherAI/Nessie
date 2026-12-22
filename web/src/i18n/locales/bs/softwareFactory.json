@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Izaberite računare i modele",
     "text": [
-      "Posao se izvršava na mašinama koje vi kontrolišete. Instalirajte <strong>Nessie Computer</strong>, malu aplikaciju za Mac, Windows i Linux, na svaku i povežite je s timom. Ona sama uspostavlja vezu prema Nessieju, pa u svojoj mreži ne otvarate ništa. Ovo je aplikacija za lični ili timski računar. Hostovanje cijele Nessie platforme na vlastitoj infrastrukturi je zasebna usluga za velika preduzeća."
+      "Posao se izvršava na mašinama koje vi kontrolišete. Instalirajte <strong>Nessie Computer</strong>, malu aplikaciju za Mac, Windows i Linux, na svaku i povežite je s timom. Ona sama uspostavlja vezu prema Nessieju, pa u svojoj mreži ne otvarate ništa. Sama platforma može raditi u Nessie Cloudu ili na vašim serverima."
     ],
     "legend": [
       "<strong>Vi odlučujete.</strong> Postavljate sate u kojima mašina radi, koliko sesija istovremeno pokreće, koje fascikle i programe smije koristiti i koji agenti je smiju koristiti. <strong>Pauziraj sav rad</strong> odmah zaustavlja mašinu.",

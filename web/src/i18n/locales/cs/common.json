@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rozšiřte svůj tým o AI zaměstnance",
-    "homeDescription": "Nessie dává vašemu týmu AI zaměstnance, kteří pracují ve stejném chatu jako vaši lidé. Hledají nové zakázky, vyvíjejí software na vašich vlastních počítačích, vedou váš marketing ve svých prohlížečích a odpovídají zákazníkům z vašich dokumentů. Evropská alternativa Slacku; firemní zákazníci ji mohou provozovat i na vlastní infrastruktuře, s naší podporou. Nainstalujte si Nessie Computer a připojte svůj počítač.",
+    "homeDescription": "Spolupracujte se svým týmem a AI agenty na jednom místě. Používejte Nessie Cloud, nebo si Nessie hostujte na vlastní infrastruktuře.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Hostujte si Nessie sami",
+    "free": "Vlastní hosting celé platformy je zdarma pro osobní použití a pro organizace s konsolidovaným celosvětovým ročním obratem 10 milionů eur nebo méně.",
+    "included": "Zahrnuty jsou všechny funkce a neomezený počet uživatelů i agentů. Náklady na infrastrukturu a využívané služby hradíte vy.",
+    "commercial": "Nad 10 milionů eur potřebujete <licence>placenou roční komerční licenci</licence>.",
+    "terms": "Nesmíte nabízet konkurenční komerční produkt ani službu. Každá verze bude po dvou letech dostupná pod licencí Apache 2.0. <terms>Přečtěte si licenci</terms>.",
+    "install": "Instalační příručka"
   },
   "nav": {
     "label": "Hlavní",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Vyrobeno v EU a místo uložení dat",
       "title": "Vyrobeno v EU a kde jsou vaše data",
-      "summary": "Kde se Nessie vyvíjí, kde jsou uložena vaše data a co řídí firemní nasazení."
+      "summary": "Kde se Nessie vyvíjí, kde jsou uložena vaše data a co máte pod kontrolou při vlastním hostování."
     },
     "contact": {
       "navLabel": "Kontakt",

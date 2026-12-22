@@ -8,7 +8,7 @@
     "heading": "La dirección",
     "intro": "Para Claude y otros clientes personalizados, usa la dirección MCP general.",
     "summary": "Para una aplicación de IA compatible con MCP remoto mediante OAuth, copia esta dirección. Nessie abre una pantalla de inicio de sesión y aprobación que muestra la aplicación y el lugar al que volverás.",
-    "apiAddress": "También puedes usar <code>{{apiEndpoint}}</code>. En una implementación empresarial, copia la dirección del servidor en <strong>Tus ajustes › Seguridad › Nessie MCP</strong>."
+    "apiAddress": "También puedes usar <code>{{apiEndpoint}}</code>. Cuando lo autoalojes, copia la dirección del servidor en <strong>Tus ajustes › Seguridad › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Inicia sesión con tu cuenta habitual de Nessie, elige un equipo y revisa los permisos que concedes a ChatGPT. En ese equipo puedes pedirle que busque un proyecto, actualice un ticket, muestre la lista de documentos y los lea, cree o edite un borrador de documento, edite una hoja de cálculo, consulte la ficha de un cliente, lea la bandeja de entrada de clientes o prepare un borrador de boletín. También puedes preparar un mensaje de seguimiento en la bandeja de salida o buscar un canal o un número de teléfono que el equipo ya utiliza.",

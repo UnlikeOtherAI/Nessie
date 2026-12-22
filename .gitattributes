@@ -6,8 +6,6 @@ packages/billing-statement-protocol/** -text
 api/patches/*.patch text eol=lf whitespace=-space-before-tab,-blank-at-eol
 mobile/patches/query-string@7.1.3.patch text eol=lf
 packages/wireframes/patches/*.patch text eol=lf whitespace=-blank-at-eol
-scripts/with-private-package-tokens.sh text eol=lf
-scripts/with-private-package-tokens.test.sh text eol=lf
 # Ledger's published DeepWater tools/list, copied byte-for-byte and pinned by
 # SHA-256 in packages/mcp-manage/test/deep-water-ledger-contract.test.ts; keep
 # its LF bytes on every platform for the same reason.

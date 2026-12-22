@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Mulai",
       "title": "Mulai menggunakan Nessie",
-      "summary": "Login ke Nessie Cloud, temukan tim Anda, atau terapkan platform Nessie di infrastruktur organisasi sebagai pelanggan enterprise."
+      "summary": "Login ke Nessie Cloud, temukan tim Anda, atau instal Nessie di server Anda sendiri."
     },
     "api": {
       "navLabel": "API",

@@ -71,8 +71,8 @@
         "text": "Guarda los documentos de tu equipo en una carpeta de tu ordenador."
       },
       "hosting": {
-        "title": "Alojamiento empresarial",
-        "text": "Los clientes empresariales pueden ejecutar toda la plataforma Nessie en sus propios servidores, con nuestro apoyo."
+        "title": "Autoaloja Nessie",
+        "text": "Ejecuta la plataforma completa en tu propio servidor. Consulta la licencia y los pasos de instalación."
       }
     }
   },

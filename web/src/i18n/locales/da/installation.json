@@ -1,15 +1,16 @@
 {
   "needs": {
-    "heading": "Host platformen på enterprise-infrastruktur",
-    "intro": "Enterprisekunder kan implementere Nessie-platformen på deres organisations infrastruktur. Skriv til <email/> for hjælp til implementering. Hvis agenter skal arbejde på din egen maskine, skal du <computers>installere Nessie Computer</computers> og forbinde den til dit team.",
+    "heading": "Kør Nessie på din egen maskine",
+    "intro": "For at forbinde en computer til et eksisterende team skal du <computers>installere Nessie Computer</computers>. Følg trinnene nedenfor for at køre hele platformen.",
+    "open": "Når tjenesterne er klar, skal du åbne <app>Nessie</app> på denne maskine. Brug det private opsætningslink fra API’et til at oprette den første ejerkonto. Hold denne lokale installation væk fra det offentlige internet.",
+    "production": "Udrulning på en server",
     "items": [
       "<strong>PostgreSQL med <code>pgvector</code>.</strong> Det er påkrævet og kan ikke erstattes — migreringerne kører <code>CREATE EXTENSION vector</code> og opretter kolonner af typen <code>vector(1024)</code>. Produktion bruger <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 og pnpm.</strong> Alle Dockerfiles i <code>infrastructure/docker/</code> bygger på <code>node:22-slim</code>, og pakkemanageren er fastlåst i roden af <code>package.json</code> (<code>pnpm@10.22.0</code>).",
       "<strong>Et OpenAI-kompatibelt modelendpoint og en nøgle til det.</strong> Både agenter og embeddings bruger det. Se “Konfiguration af inferens” nedenfor.",
       "<strong>S3-kompatibelt objektlager</strong> til alle installationer bortset fra lokal udvikling. Uploads til lokal disk afvises uden for tilstanden <code>local</code>, og afvisningen stopper opstarten i stedet for at give en begrænset start — se “Én maskine eller en administreret cloud”."
     ],
-    "tooling": "Docker og en reverse proxy kræves til containeropsætningen længere nede. Alt, der skal kunne nås fra internettet, kræver også et domæne og TLS.",
-    "sizingGap": "Repositoryet angiver ikke hardwarekrav — minimum for CPU, hukommelse og disk ved et bestemt antal personer — så denne side angiver dem heller ikke."
+    "tooling": "Docker og en reverse proxy kræves til containeropsætningen længere nede. Alt, der skal kunne nås fra internettet, kræver også et domæne og TLS."
   },
   "components": {
     "heading": "Komponenterne, og hvordan de hænger sammen",
@@ -31,24 +32,16 @@
       "worker": "Agentorkestrering og baggrundskørsler. Henter jobs fra køen og åbner ingen port."
     },
     "oneImage": "API'et og workeren bruger <strong>ét image</strong>. Pakkerne hænger tæt sammen, så <code>Dockerfile.app</code> bygger dem samlet, og worker-containeren ændrer kommandoen til <code>node worker/dist/index.js</code>. I tilstanden <code>local</code> findes der ingen worker-container: API'et kører workeren indlejret i sin egen proces.",
-    "noRedis": "<strong>Der bruges ikke Redis.</strong> Jobkøen og realtidstransporten bygger begge på Postgres; det er et bevidst valg og ikke en forglemmelse. Af samme grund fjerner Google Cloud-træet sine Pub/Sub- og Redis-moduler.",
     "ports": {
       "heading": "Porte",
       "local": "Ved lokal udvikling bruger API'et som standard port <code>5454</code> og admin bruger <code>5455</code>. En checkout kan vælge sit eget portpar med <code>NESSIE_API_PORT</code> og <code>NESSIE_ADMIN_PORT</code> i miljøet eller i repositoryets <code>.env</code>; alle repositoryets værktøjer, også browsertestsuiterne, læser de samme værdier. Vælg portene før opstart, og behold dem: hvis en kørende tjeneste flyttes til en anden port, taler admin med det forkerte API.",
       "production": "Produktion følger en anden regel. API-containeren lytter internt på <code>5554</code> (fastsat med <code>NESSIE_API_PORT</code>), og push-relæet på <code>5556</code>; begge ligger bag reverse proxyen."
     }
   },
-  "development": {
-    "heading": "Kør det på én maskine til udvikling",
-    "intro": "Repositoryet indeholder en Compose-fil med kun en database, hvilket er alt, den lokale udviklingsproces behøver.",
-    "afterInstall": "Containeren eksponerer Postgres på <code>55432</code>, og bruger, adgangskode og database hedder alle <code>nessie</code>. Læg forbindelsesstrengen i en <code>.env</code>-fil i repositoryets rod — API'ets udviklingsscript læser den — og anvend derefter migreringerne og byg workeren én gang. I lokal tilstand indlæser API'et workeren fra dens byggede <code>dist</code>:",
-    "afterEnv": "<code>pnpm dev</code> kører API'et og admin parallelt med hot reload på port 5454 og 5455. Kontrollér, at API'et svarer på <code>GET /api/health</code>."
-  },
   "postgres": {
     "heading": "Postgres og kravet om pgvector",
     "extensions": "Migreringerne opretter selv tre udvidelser — <code>vector</code>, <code>pg_trgm</code> og <code>pgcrypto</code> — så rollen, der kører dem, skal have tilladelse til at oprette udvidelser. På en administreret Postgres er det det første, du skal kontrollere.",
-    "vectorWidth": "Vektorbredde er en del af skemaet, ikke en indstilling. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> og <code>knowledge_page_chunks.embedding</code> er kolonner af typen <code>vector(N)</code>. <code>N</code> er angivet ét sted som <code>EMBEDDING_DIMENSIONS</code> i <code>packages/schemas/src/embedding.ts</code> — lige nu 1024, som er den oprindelige bredde for den embeddingmodel, produktionen bruger. Hver embeddinganmodning sender denne bredde, så en udbyder, der svarer med en anden bredde, fejler tydeligt i stedet for at skrive vektorer, databasen afviser. Hvis du skifter til en embeddingmodel med en anden bredde, skal du ændre konstanten, skrive en migrering, der ændrer typen på de tre kolonner, og beregne embeddings igen. Vektorer med forskellige bredder kan ikke konverteres, så migreringen nulstiller dem i stedet for at afkorte dem.",
-    "sharedNetwork": "Hvis du kører Nessie sammen med andre programmer på et delt Docker-netværk, skal databasecontaineren have et særskilt navn. Projektets Compose-tjeneste hedder <code>nessie-postgres</code>, aldrig <code>postgres</code>, fordi tjenestenavnet bliver et DNS-alias på det delte netværk. Hvis navnet kolliderer, fordeles opslag af <code>postgres:5432</code> mellem to databaser."
+    "vectorWidth": "Vektorbredde er en del af skemaet, ikke en indstilling. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> og <code>knowledge_page_chunks.embedding</code> er kolonner af typen <code>vector(N)</code>. <code>N</code> er angivet ét sted som <code>EMBEDDING_DIMENSIONS</code> i <code>packages/schemas/src/embedding.ts</code> — lige nu 1024, som er den oprindelige bredde for den embeddingmodel, produktionen bruger. Hver embeddinganmodning sender denne bredde, så en udbyder, der svarer med en anden bredde, fejler tydeligt i stedet for at skrive vektorer, databasen afviser. Hvis du skifter til en embeddingmodel med en anden bredde, skal du ændre konstanten, skrive en migrering, der ændrer typen på de tre kolonner, og beregne embeddings igen. Vektorer med forskellige bredder kan ikke konverteres, så migreringen nulstiller dem i stedet for at afkorte dem."
   },
   "configuration": {
     "heading": "Konfiguration",
@@ -67,12 +60,10 @@
       "model": "Hvor inferens sendes hen. Se nedenfor.",
       "publicUrls": "Bruges til at oprette OAuth-redirect-URI'er uden for en HTTP-anmodning. API'et fejler, når de skal bruges, hvis den første mangler.",
       "storage": "Skal være <code>s3</code>. <code>filesystem</code> er standarden og afvises i tilstandene <code>hosted</code> og <code>selfHosted</code>. En installation, der ikke angiver en værdi, stopper derfor ved opstart i stedet for at gemme uploads på en disk, ingen anden container kan læse."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> viser præcis formatet for alle indstillingerne. Valgfrie blokke — objektlager, hemmelighedshvælv, SSO og tilknyttet mail — er kommenteret ud. Den fulde oversigt, også over valgfrie indstillinger, findes i <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Udrul med Docker Compose",
-    "intro": "Kopiér <code>.env.prod.example</code> til <code>.env</code> ved siden af <code>docker-compose.prod.yml</code>, udfyld den, og start derefter databasen, byg, migrér og start tjenesterne. Rækkefølgen er vigtig: migreringer og seed-data køres mod en database, der allerede er startet, før nogen tjeneste modtager trafik.",
     "lint": "Produktions-Dockerfiles kører lint for hver pakke, før den bygges, så en lintfejl får bygningen til at fejle.",
     "reconcile": {
       "heading": "Reconcile-trinnet er påkrævet",
@@ -124,18 +115,13 @@
   },
   "upgrading": {
     "heading": "Opgrader",
-    "steps": "En opgradering består af <code>prisma migrate deploy</code> mod den eksisterende database, derefter seed-data og så <code>reconcile</code>. Det er de samme tre kommandoer som ved den første udrulning.",
     "appUpdate": "Åbn din avatarmenu → Opdater i Nessie-appen for at åbne en tilgængelig opdatering igen, også efter at du har valgt Ikke nu. Efter opdateringen er du stadig logget ind på den samme konto.",
-    "tested": "Opgraderingsforløbet testes ud fra det forløb, en eksisterende udrulning faktisk følger, ikke mod en tom database: CI gendanner et snapshot fra tyve migreringer tidligere, migrerer det til den aktuelle version, validerer skemaet og kører en hurtig kontrol af kernetabellerne. Alle udgivelser inden for dette vindue er dermed afprøvede udgangspunkter for opgradering. Når en migreringsmappe først er indsendt, må den ikke ændres. Et linttrin stopper bygningen, hvis en mappe omdøbes, omnummereres, slettes eller ændres, da alle fire handlinger ødelægger <code>migrate deploy</code> for databaser, der allerede har registreret den gamle række.",
-    "parked": "<strong>Én fejlslagen migrering blokerer alle efterfølgende udrulninger.</strong> <code>migrate deploy</code> stopper ved den første fejl og afviser senere migreringer med <code>P3009</code>. Installationen bliver på den gamle version, indtil nogen rydder op manuelt. Projektets egen produktion afviste alle udrulninger på denne måde i en hel dag. Før du rydder op, skal du bekræfte, at den fejlslagne migrering faktisk blev rullet tilbage — objekter, den opretter, må ikke findes, og ændrede objekter skal have deres oprindelige form. Først derefter må den markeres som rullet tilbage. En migrering, der kun blev anvendt delvist, kan ikke behandles sådan.",
-    "backupGap": "Repositoryet dokumenterer ikke sikkerhedskopiering og gendannelse for en selvhostet Compose-installation, så denne side beskriver ingen fremgangsmåde."
+    "parked": "<strong>Én fejlslagen migrering blokerer alle efterfølgende udrulninger.</strong> <code>migrate deploy</code> stopper ved den første fejl og afviser senere migreringer med <code>P3009</code>. Installationen bliver på den gamle version, indtil nogen rydder op manuelt. Projektets egen produktion afviste alle udrulninger på denne måde i en hel dag. Før du rydder op, skal du bekræfte, at den fejlslagne migrering faktisk blev rullet tilbage — objekter, den opretter, må ikke findes, og ændrede objekter skal have deres oprindelige form. Først derefter må den markeres som rullet tilbage. En migrering, der kun blev anvendt delvist, kan ikke behandles sådan."
   },
   "scaling": {
     "heading": "Én maskine eller en administreret cloud",
-    "proven": "Docker Compose på én vært, som beskrevet ovenfor, er den afprøvede løsning: Det er den opsætning, projektets egen produktion bruger på én server med database, objektlager, API, worker, admin og hjemmeside som containere bag en delt reverse proxy.",
+    "proven": "Nessie Cloud kører database, lager, API, worker, admin og hjemmeside bag en reverse proxy. En lokal installation er til brug på én maskine.",
     "enforced": "Skalering til flere maskiner ændrer tre ting, og de håndhæves af systemet i stedet for blot at være anbefalinger. Uden for tilstanden <code>local</code> kører Nessie API og worker som separate processer og i flere kopier. Derfor afvises funktioner, der forudsætter, at én proces ejer maskinens disk: filsystembaseret objektlager (stopper ved opstart), skabeloner til eksekveringsmiljøer med udbyderen <code>docker</code> (inaktive, og klargøring fejler tydeligt) samt de indbyggede værktøjer <code>file_read</code>, <code>file_write</code> og <code>file_glob</code> (giver agenten et fejlet værktøjsresultat). Hver afvisning angiver indstillingen, tilstanden og hvad der skal bruges i stedet.",
-    "cloud": "Til en administreret cloud indeholder repositoryet et Terraform-træ i <code>infrastructure/terraform/</code>, der er rettet mod Google Cloud: API'et som en Cloud Run-tjeneste med mindst én instans — den holder en vedvarende Postgres-<code>LISTEN</code>-forbindelse og kører vedligeholdelsesopgaver, så realtidslevering stopper, hvis den skaleres til nul — workeren som en Cloud Run-worker-pool, fordi den ikke åbner en port og derfor aldrig ville blive klar som en Service, et migreringsjob, der blokerer hver udrulning, Cloud SQL til PostgreSQL 17 og en GCS-bucket via den S3-kompatible backend.",
-    "unwalked": "<strong>Den løsning er beskrevet, men ikke afprøvet.</strong> Repositoryet siger det tydeligt, og det gør denne side også: Der findes ikke noget Google Cloud-projekt til den, intet i træet er planlagt eller anvendt mod et rigtigt projekt, multipart-upload til GCS er ikke testet mod en rigtig bucket, worker-pool-ressourcetypen er ikke valideret, og antallet af betroede proxyhop er en pladsholder, der skal måles. Admin og den offentlige hjemmeside er heller ikke modelleret dér. Betragt løsningen som et udgangspunkt, du selv skal verificere, ikke som en understøttet installation.",
     "dataPage": "Hvor en installation opbevarer sine data, hvad softwaren gemmer, og hvad den bevidst ikke gemmer, beskrives på en separat side: <eu>Lavet i EU, og hvor dine data befinder sig</eu>."
   },
   "hosted": {

@@ -8,7 +8,7 @@
     "heading": "L-indirizz",
     "intro": "Għal Claude u klijenti personalizzati oħra, uża l-indirizz ġenerali tal-MCP.",
     "summary": "Għal app AI li tappoġġja MCP remot b’OAuth, ikkopja dan l-indirizz. Nessie tiftaħ skrin ta’ dħul u approvazzjoni li juri l-app u fejn se terġa’ lura.",
-    "apiAddress": "Tista’ tuża wkoll <code>{{apiEndpoint}}</code>. Għal deployment ta’ intrapriża, ikkopja l-indirizz tas-server f’<strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>."
+    "apiAddress": "Tista’ tuża wkoll <code>{{apiEndpoint}}</code>. Meta tospita int stess, ikkopja l-indirizz tas-server f’<strong>Settings tiegħek › Sigurtà › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Idħol bil-kont tas-soltu tiegħek ta’ Nessie, agħżel tim u ċċekkja l-permessi li tagħti lil ChatGPT. F’dak it-tim tista’ titolbu jsib proġett, jaġġorna biljett, jurik lista tad-dokumenti u jaqrahom, joħloq jew jeditja abbozz ta’ dokument, jeditja spreadsheet, ifittex rekord ta’ klijent, jaqra l-messaġġi li jkunu bagħtu l-klijenti jew iħejji abbozz ta’ bullettin. Tista’ wkoll tħejji messaġġ ta’ segwitu fil-kaxxa tal-ħruġ jew tfittex kanal jew numru tat-telefown li t-tim diġà juża.",

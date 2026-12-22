@@ -1,6 +1,6 @@
-# Scoped private Git package preparation
+# Scoped Git package preparation
 
-A frozen `pnpm install --ignore-scripts` fetches the lock-pinned private Git
+A frozen `pnpm install --ignore-scripts` fetches the lock-pinned public Git
 packages without generating their declared runtime/declaration exports. Do not
 enable every lifecycle script to repair those exports. pnpm 10.22's nested Git
 preparation can run unrelated root/native hooks despite consumer settings.
@@ -22,9 +22,8 @@ It prepares only `@deep/identity`, `@deep/memory`, `@deep/agent` and
 `@remember-ninja/learning`, in dependency order. It uses the installed Nessie
 TypeScript 5.9.3 compiler and the pinned repositories' audited compiler-only
 Node entrypoints, with a 5 GiB heap limit. No pnpm lifecycle, pack hook, upstream
-root script, native build, provider or vault operation runs. Local Git uses the
-person's existing repository access; the command introduces no credentials or
-global Git/npm configuration.
+root script, native build, provider or vault operation runs. Git fetches public commits
+over HTTPS without credentials or global configuration changes.
 
 `scripts/private-git-package-recipes.mjs` binds each repository, commit, package
 path, build-wrapper Git blob and shared compiler configuration. A changed lock

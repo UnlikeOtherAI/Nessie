@@ -265,7 +265,7 @@
       "Min jista’ jagħmel merge jiddeċiduh ir-regoli tar-repożitorju tiegħek u l-istruzzjonijiet tal-kunsinna li tagħti lis-CTO. Nessie ma jaqbiżx il-protezzjoni tal-fergħa.",
       "Il-kontroll ta’ staging iqabbel il-verżjoni li staging jirrapporta mal-verżjoni li qed tiġi approvata. Jeħtieġ indirizz ta’ staging fil-politika tal-kunsinna tal-workspace; neħħi l-pass jekk m’għandekx sit ta’ staging.",
       "Jekk verifika diretta tfalli wara rilaxx, il-biljett jerġa’ jmur f’<strong>Qed isir</strong> bir-raġuni. Wara rilaxx ġdid, agħżel <strong>Check again</strong>.",
-      "Il-workflows jaħdmu fuq Nessie ospitat. Int tinstalla biss l-app Nessie Computer fuq il-magni tiegħek. Li tħaddem il-pjattaforma ta’ Nessie nnifisha fuq l-infrastruttura tiegħek huwa arranġament separat għall-intrapriżi."
+      "Il-workflows jaħdmu fuq Nessie Cloud jew fuq il-pjattaforma li tospita int stess. Biex tqabbad magna, installa Nessie Computer fuqha."
     ]
   }
 }

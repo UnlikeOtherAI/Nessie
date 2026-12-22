@@ -1,15 +1,16 @@
 {
   "needs": {
-    "heading": "Host platform üzerinde enterprise infrastructure",
-    "intro": "Enterprise customers ebilir deploy Nessie platform üzerinde their kuruluş’s infrastructure. İçiçinde deployment yardım, write içiçinde <email/>. To let ajanlar çalışma üzerinde sizin own machine, <computers>install Nessie Computer</computers> ve connect it içiçinde sizin ekip.",
+    "heading": "Nessie’yi kendi makinenizde çalıştırın",
+    "intro": "Bir bilgisayarı mevcut bir ekibe bağlamak için <computers>Nessie Computer’ı kurun</computers>. Platformun tamamını çalıştırmak için aşağıdaki adımları izleyin.",
+    "open": "Hizmetler hazır olduğunda bu makinede <app>Nessie</app>’yi açın. İlk sahip hesabını oluşturmak için API’nin verdiği özel kurulum bağlantısını kullanın. Bu yerel kurulumu herkese açık internete açmayın.",
+    "production": "Sunucuya dağıtım",
     "items": [
       "<strong><code>pgvector</code> ile PostgreSQL.</strong> İsteğe bağlı değildir ve yerine bir şey konamaz — geçişler <code>CREATE EXTENSION vector</code> çalıştırır ve <code>vector(1024)</code> sütunları oluşturur. Üretim <code>pgvector/pgvector:pg17</code> çalıştırır.",
       "<strong>Node 22 ve pnpm.</strong> <code>infrastructure/docker/</code> içindeki her Dockerfile <code>node:22-slim</code> üzerine kurulur ve depo paket yöneticisini kök <code>package.json</code> içinde sabitler (<code>pnpm@10.22.0</code>).",
       "<strong>OpenAI uyumlu bir model uç noktası ve onun anahtarı.</strong> Ajanlar ve gömmeler ikisi de bundan geçer. Aşağıdaki “Çıkarımı yapılandırma” bölümüne bakın.",
       "<strong>S3 uyumlu nesne depolama</strong>, yerel geliştirici kurulumu dışındaki her dağıtım için. Yerel disktaki yüklemeler <code>local</code> modu dışında reddedilir ve bu ret, bozulmuş bir açılış değil, bir başlatma hatasıdır — bkz. “Tek bir makine ya da yönetilen bir bulut”."
     ],
-    "tooling": "Aşağıda anlatılan konteyner yolu için Docker ve bir ters vekil gerekir; internetten erişilebilen her şey için bir alan adı ve TLS gerekir.",
-    "sizingGap": "Belirli bir sayıda insan için donanım boyutlandırması — minimum CPU, bellek ve disk — depoda hiçbir yerde belirtilmez; bu nedenle bu sayfa da belirtmez."
+    "tooling": "Aşağıda anlatılan konteyner yolu için Docker ve bir ters vekil gerekir; internetten erişilebilen her şey için bir alan adı ve TLS gerekir."
   },
   "components": {
     "heading": "Bileşenler ve birbirine nasıl uyduğu",
@@ -31,24 +32,16 @@
       "worker": "Ajan düzenlemesi ve arka plan çalıştırmaları. İş kuyruğunu yoklar; bir bağlantı noktası bağlamaz."
     },
     "oneImage": "API ve worker <strong>tek bir imajdır</strong>. İki paket birbirine çok sıkı bağlıdır; bu nedenle <code>Dockerfile.app</code> tüm ekibi bir kez derler ve worker konteyneri komutu <code>node worker/dist/index.js</code> olarak geçersiz kılar. <code>local</code> modda hiçbir worker konteyneri yoktur: API, worker’ı kendi sürecinin içinde çalıştırır.",
-    "noRedis": "<strong>Redis yoktur.</strong> İş kuyruğu ve gerçek zamanlı aktarım, ihmal yüzünden değil, bir kararla ikisi de Postgres üzerinde çalışır — Google Cloud ağacı da aynı nedenle Pub/Sub ve Redis modüllerini siler.",
     "ports": {
       "heading": "Bağlantı noktaları",
       "local": "Yerel geliştirmede API varsayılan olarak <code>5454</code>’te, yönetici <code>5455</code>’tedir. Bir kopya, ortamda ya da depodaki <code>.env</code> dosyasında <code>NESSIE_API_PORT</code> ve <code>NESSIE_ADMIN_PORT</code> ayarlayarak kendi çiftini alabilir; depodaki her araç, tarayıcı test paketleri dâhil, aynı iki değeri okur. Başlatmadan önce çifti seçin ve onu tutun: çalışan bir hizmeti başka bir bağlantı noktasına taşımak, yöneticinin yanlış API ile konuşmasına yol açar.",
       "production": "Üretim ayrı bir konudur ve bu kuralla değişmez. API konteyneri iç olarak <code>5554</code>’te dinler (<code>NESSIE_API_PORT</code> ile sabitlenir) ve anlık bildirim aktarıcısı <code>5556</code>’da; ikisi de ters vekilin arkasındadır."
     }
   },
-  "development": {
-    "heading": "Geliştirme için tek bir makinede çalıştırmak",
-    "intro": "Depo, yalnızca bir veritabanı içeren bir Compose dosyasıyla birlikte gelir; yerel döngünün ihtiyacı olan tek şey budur.",
-    "afterInstall": "Bu konteyner Postgres’i <code>55432</code> üzerinden yayınlar; kullanıcı, parola ve veritabanı adı hepsi <code>nessie</code>’dir. Bağlantı dizgisini depo kökündeki bir <code>.env</code> dosyasına koyun — API’nin geliştirme betiği onu okur — ardından geçişleri uygulayın ve worker’ı bir kez derleyin; çünkü yerel modda API, worker’ı derlenmiş <code>dist</code> klasöründen yükler:",
-    "afterEnv": "<code>pnpm dev</code>, API’yi ve yöneticiyi 5454 ve 5455’te, sıcak yenilemeyle paralel çalıştırır. API’nin <code>GET /api/health</code> ile yanıt verdiğini kontrol edin."
-  },
   "postgres": {
     "heading": "Postgres ve pgvector gereksinimi",
     "extensions": "Üç uzantı geçişlerin kendisi tarafından oluşturulur — <code>vector</code>, <code>pg_trgm</code> ve <code>pgcrypto</code> — bu nedenle onları çalıştıran rolün uzantı oluşturmasına izin verilmelidir. Yönetilen bir Postgres’te, başka her şeyden önce kontrol edilmesi gereken budur.",
-    "vectorWidth": "Vektör genişliği, bir ayar değil, şemanın parçasıdır. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ve <code>knowledge_page_chunks.embedding</code>, <code>vector(N)</code> sütunlarıdır ve <code>N</code>, <code>packages/schemas/src/embedding.ts</code> içinde <code>EMBEDDING_DIMENSIONS</code> olarak bir kez belirtilir — şu an 1024, üretimin kullandığı gömme modelinin yerel genişliği. Her gömme isteği bu genişliği gönderir; bu nedenle başka bir genişlikte yanıt verecek bir sağlayıcı, veritabanının reddettiği vektörleri yazmak yerine yüksek sesle başarısız olur. Farklı genişlikte bir gömme modeline geçmek, bu sabiti değiştirmeyi, üç sütunu yeniden tipleyen bir geçiş yazmayı ve yeniden gömmeyi gerektirir: farklı genişlikteki vektörler dönüştürülemez, bu yüzden geçiş onları kesmek yerine boşaltır.",
-    "sharedNetwork": "Nessie’yi paylaşılan bir Docker ağında başka uygulamaların yanında çalıştırıyorsanız, veritabanı konteynerine ayrı bir ad verin. Projenin kendi Compose hizmeti <code>nessie-postgres</code> adını taşır ve asla <code>postgres</code> değildir; çünkü hizmet adı paylaşılan ağda bir DNS takma adı olur ve bir çakışma, <code>postgres:5432</code>’nin iki veritabanı arasında sırayla dönmesine yol açar."
+    "vectorWidth": "Vektör genişliği, bir ayar değil, şemanın parçasıdır. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ve <code>knowledge_page_chunks.embedding</code>, <code>vector(N)</code> sütunlarıdır ve <code>N</code>, <code>packages/schemas/src/embedding.ts</code> içinde <code>EMBEDDING_DIMENSIONS</code> olarak bir kez belirtilir — şu an 1024, üretimin kullandığı gömme modelinin yerel genişliği. Her gömme isteği bu genişliği gönderir; bu nedenle başka bir genişlikte yanıt verecek bir sağlayıcı, veritabanının reddettiği vektörleri yazmak yerine yüksek sesle başarısız olur. Farklı genişlikte bir gömme modeline geçmek, bu sabiti değiştirmeyi, üç sütunu yeniden tipleyen bir geçiş yazmayı ve yeniden gömmeyi gerektirir: farklı genişlikteki vektörler dönüştürülemez, bu yüzden geçiş onları kesmek yerine boşaltır."
   },
   "configuration": {
     "heading": "Yapılandırma",
@@ -67,12 +60,10 @@
       "model": "Çıkarımın nereye gideceği. Aşağıya bakın.",
       "publicUrls": "Bir HTTP isteği dışında OAuth yönlendirme URI’leri üretmek için kullanılır. API, ilki olmadan istek anında hata verir.",
       "storage": "<code>s3</code> olmalıdır. <code>filesystem</code> varsayılandır ve <code>hosted</code> ile <code>selfHosted</code> modda reddedilir; bu nedenle burada hiçbir şey ayarlamayan bir dağıtım, yüklemeleri başka hiçbir konteynerin okuyamayacağı bir diske yazmak yerine başlamaz."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code>, hepsinin tam biçimini; isteğe bağlı blokları — nesne depolama, sır kasası, SSO, bağlı posta — yerlerinde yorum satırı olarak içerir. İsteğe bağlı her ayarı içeren tam katalog <code>docs/deployment/configuration.md</code> dosyasıdır."
+    }
   },
   "compose": {
     "heading": "Docker Compose ile dağıtmak",
-    "intro": "<code>.env.prod.example</code> dosyasını <code>docker-compose.prod.yml</code> dosyasının yanındaki <code>.env</code> olarak kopyalayın ve doldurun; ardından veritabanını ayağa kaldırın, derleyin, geçirin ve başlatın. Sıra önemlidir: geçişler ve tohumlar, hiçbir hizmet yanıt vermeden önce, zaten ayakta olan bir veritabanına karşı çalışır.",
     "lint": "Üretim Dockerfile’ları, her paketi derlemeden önce o paketin lint’ini çalıştırır; bu nedenle bir lint hatası bir derleme hatasıdır.",
     "reconcile": {
       "heading": "Uzlaştırma adımı isteğe bağlı değildir",
@@ -124,18 +115,13 @@
   },
   "upgrading": {
     "heading": "Yükseltme",
-    "steps": "Bir yükseltme, mevcut veritabanına karşı <code>prisma migrate deploy</code>, ardından tohumlar, ardından <code>reconcile</code> çalıştırmaktır. İlk dağıtımla aynı üç komut.",
     "appUpdate": "Nessie uygulamasında avatar menünüzü → Güncelle seçeneğini açarak, Şimdi değil seçeneğini seçtikten sonra bile mevcut bir güncellemeyi yeniden açabilirsiniz. Güncellemeden sonra aynı hesaptaki oturumunuz açık kalır.",
-    "tested": "Yol, taze bir veritabanına karşı değil, mevcut bir dağıtımın gerçekten izlediği rota için sınanır: CI, yirmi geçiş geride alınmış bir anlık görüntüyü geri yükler, güncel başa geçirir, şemayı doğrular ve çekirdek tablolar üzerinde bir duman denetimi çalıştırır. Bu kayan pencere içindeki her sürüm, kanıtlanmış bir yükseltme kaynağıdır. Geçiş klasörleri işlendikten sonra değiştirilemez; bir lint adımı, biri yeniden adlandırılır, yeniden numaralandırılır, silinir ya da değiştirilirse derlemeyi başarısız kılar; çünkü dördü de eski satırı kaydetmiş bir veritabanı için <code>migrate deploy</code>’u bozar.",
-    "parked": "<strong>Tek bir başarısız geçiş, ondan sonraki her dağıtımı durdurur.</strong> <code>migrate deploy</code>, ilk hatada durur ve sonraki her geçişi <code>P3009</code> ile reddeder; bu nedenle kurulum, biri elle temizleyene kadar eski sürümde kalır. Projenin kendi üretimi bir gün boyunca her dağıtımı bu şekilde reddetti. Birini temizlemek, başarısız geçişin gerçekten geri alındığını doğrulamak anlamına gelir — oluşturduğu hiçbir nesne var olmamalı, değiştirdiği her şey özgün biçiminde kalmalıdır — ve yalnızca ondan sonra geri alındı olarak çözmek. Yarım uygulanmış bir geçiş aday değildir.",
-    "backupGap": "Kendi kendine barındırılan Compose dağıtımı için yedekleme ve geri yükleme depoda belgelenmemiştir; bu nedenle bu sayfa bunun için bir yordam anlatmaz."
+    "parked": "<strong>Tek bir başarısız geçiş, ondan sonraki her dağıtımı durdurur.</strong> <code>migrate deploy</code>, ilk hatada durur ve sonraki her geçişi <code>P3009</code> ile reddeder; bu nedenle kurulum, biri elle temizleyene kadar eski sürümde kalır. Projenin kendi üretimi bir gün boyunca her dağıtımı bu şekilde reddetti. Birini temizlemek, başarısız geçişin gerçekten geri alındığını doğrulamak anlamına gelir — oluşturduğu hiçbir nesne var olmamalı, değiştirdiği her şey özgün biçiminde kalmalıdır — ve yalnızca ondan sonra geri alındı olarak çözmek. Yarım uygulanmış bir geçiş aday değildir."
   },
   "scaling": {
     "heading": "Tek bir makine ya da yönetilen bir bulut",
-    "proven": "Yukarıdaki tek sunuculu Docker Compose yolu kanıtlanmış olandır: projenin kendi üretimi tam olarak bunu çalıştırır — tek bir sunucuda; veritabanı, nesne depolama, API, worker, yönetici ve site, paylaşılan bir ters vekilin arkasında konteynerler olarak.",
+    "proven": "Nessie Cloud; veritabanını, depolamayı, API’yi, worker’ı, yönetim panelini ve web sitesini bir ters vekil sunucunun arkasında çalıştırır. Yerel kurulum tek bir makinede kullanım içindir.",
     "enforced": "Tek bir makineyi aşmak üç şeyi değiştirir ve bunların hepsi tavsiye değil, zorunlu kılınır. <code>local</code> mod dışında Nessie, API’yi ve worker’ı ayrı süreçler olarak ve her birinin birden fazla kopyası olarak çalıştırır; bu nedenle makinenin diskine tek bir sürecin sahip olduğunu varsayan her yetenek reddedilir: dosya sistemi nesne depolama (bir başlatma hatası), <code>docker</code> sağlayıcılı yürütme ortamı şablonları (etkisiz ve sağlama yüksek sesle başarısız olur) ve <code>file_read</code>, <code>file_write</code> ve <code>file_glob</code> yerleşik araçları (ajanın okuyabildiği başarısız bir araç sonucu). Her ret, ayarı, kipi ve bunun yerine ne kullanılacağını adlandırır.",
-    "cloud": "Yönetilen bir bulut için depo, Google Cloud’u hedefleyen bir Terraform ağacı taşır: <code>infrastructure/terraform/</code> içinde API bir Cloud Run hizmeti olarak en az bir örnekle — kalıcı bir Postgres <code>LISTEN</code> istemcisi tutar ve bakım taramaları çalıştırır; sıfıra ölçeklemek gerçek zamanlı teslimi durdurur — worker bir Cloud Run worker havuzu olarak, çünkü bir bağlantı noktası bağlamaz ve bir Hizmet asla hazır olmazdı; her dağıtımı geçitleyen bir geçiş işi, Cloud SQL for PostgreSQL 17 ve S3 uyumlu arka uç üzerinden erişilen bir GCS kovası.",
-    "unwalked": "<strong>Bu yol yazılmıştır, ama yürünmemiştir.</strong> Depo bunu açıkça söyler; bu sayfa da öyle: bunun için bir Google Cloud projesi yoktur, ağaçtaki hiçbir şey gerçek bir projeye karşı planlanmamış ya da uygulanmamıştır, GCS’e çok parçalı yükleme yolu gerçek bir kovaya karşı sınanmamıştır, worker havuzu kaynak türü doğrulanmamıştır ve içindeki güvenilir vekil atlama sayısı, ölçülmüş bir değer değil, ölçülmesi gereken bir yer tutucudur. Yönetici ve herkese açık site orada hiç modellenmemiştir. Doğrulayacağınız bir başlangıç noktası olarak ele alın; desteklenen bir dağıtım olarak değil.",
     "dataPage": "Bir dağıtımın verisinin nerede yaşadığı, yazılımın neyi tuttuğu ve bilerek neyi tutmadığı ayrı bir sayfadadır: <eu>AB’de üretildi ve verileriniz nerede yaşar</eu>."
   },
   "hosted": {

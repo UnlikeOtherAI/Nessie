@@ -221,8 +221,8 @@ test('emailPlainText strips stored x-nessie-email styles, layout tables, and ent
     + '<table style="width:700px;border:0"><tr><td>IARC Live Rating Notice:&nbsp;Fermentea &#8212; Approved!</td></tr></table>'
   assert.equal(looksLikeEmailHtml(styled), true)
   assert.equal(emailPlainText(styled), 'IARC Live Rating Notice: Fermentea — Approved!')
-  assert.equal(looksLikeEmailHtml('<user-4@example.invalid> Update? 2 < 3 and 5 > 4'), false)
-  assert.equal(emailPlainText('<user-4@example.invalid> Don&#39;t stop!'), '<user-4@example.invalid> Don\'t stop!')
+  assert.equal(looksLikeEmailHtml('<taylor@example.com> Update? 2 < 3 and 5 > 4'), false)
+  assert.equal(emailPlainText('<taylor@example.com> Don&#39;t stop!'), '<taylor@example.com> Don\'t stop!')
   assert.equal(htmlToText('<style type="text/x-nessie-email">body{color:red}'), '')
   assert.equal(buildSnippet('<table style="width:700px;border:0"><tr><td>Hello world</td></tr></table>'), 'Hello world')
 })

@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Válassza ki a gépeket és a modelleket",
     "text": [
-      "A munka az Ön által irányított gépeken fut. Telepítse a <strong>Nessie Computer</strong> nevű kis alkalmazást minden Mac, Windows vagy Linux gépre, és csatlakoztassa a csapatához. Az alkalmazás kifelé csatlakozik a Nessie-hez, így a hálózatában nem kell semmit megnyitnia. Ez az alkalmazás egy személy vagy egy csapat saját gépéhez való. A teljes Nessie-platform saját infrastruktúrán történő üzemeltetése külön, vállalati ügyfeleknek szóló szolgáltatás."
+      "A munka az Ön által irányított gépeken fut. Telepítse a <strong>Nessie Computer</strong> nevű kis alkalmazást minden Mac, Windows vagy Linux gépre, és csatlakoztassa a csapatához. Az alkalmazás kifelé csatlakozik a Nessie-hez, így a hálózatában nem kell semmit megnyitnia. Maga a platform futhat a Nessie Cloudban vagy az Ön saját szerverein."
     ],
     "legend": [
       "<strong>Ön dönt.</strong> Beállítja, hány órában dolgozhat egy gép, hány munkamenetet futtat egyszerre, mely mappákat és programokat használhat, és mely ügynökök használhatják. A <strong>Minden munka szüneteltetése</strong> azonnal leállítja a gépet.",

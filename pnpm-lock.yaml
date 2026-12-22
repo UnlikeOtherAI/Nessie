@@ -5,6 +5,8 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@deep/agent>@deep/identity': git+https://github.com/UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity
+  '@deep/agent>@deep/memory': git+https://github.com/UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory
   react-dom: 19.2.4
   '@types/react-dom': 19.2.7
   '@firebase/firestore>@grpc/grpc-js': 1.14.7
@@ -1564,8 +1566,8 @@ importers:
         specifier: workspace:*
         version: link:../schemas
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
+        specifier: git+https://github.com/UnlikeOtherAI/remember.ninja-learning.git#174e73c4205c23eda92b5d3fb4dae1ef0db334f6
+        version: https://codeload.github.com/UnlikeOtherAI/remember.ninja-learning/tar.gz/174e73c4205c23eda92b5d3fb4dae1ef0db334f6
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -2116,8 +2118,8 @@ importers:
   worker:
     dependencies:
       '@deep/agent':
-        specifier: github:UnlikeOtherAI/deep.agent#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent
-        version: git+https://git@github.com:UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent
+        specifier: git+https://github.com/UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent
+        version: https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2#path:packages/agent
       '@kreuzberg/node':
         specifier: 4.10.2
         version: 4.10.2
@@ -2203,8 +2205,8 @@ importers:
         specifier: ^6.19.3
         version: 6.19.3(prisma@6.19.3(typescript@5.9.3))(typescript@5.9.3)
       '@remember-ninja/learning':
-        specifier: github:UnlikeOtherAI/remember.ninja#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
-        version: git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning
+        specifier: git+https://github.com/UnlikeOtherAI/remember.ninja-learning.git#174e73c4205c23eda92b5d3fb4dae1ef0db334f6
+        version: https://codeload.github.com/UnlikeOtherAI/remember.ninja-learning/tar.gz/174e73c4205c23eda92b5d3fb4dae1ef0db334f6
       '@sentry/node':
         specifier: 11.23.0
         version: 11.23.0(rollup@4.69.3)
@@ -2994,16 +2996,16 @@ packages:
     resolution: {integrity: sha512-gdkFe/Z4KU1q8Y5S3GYScXGcOnO56dgWwIs5+97Ij1VIKISItOIUlCXUq4VLbdnRclF+SSQ49sLsn3KeV111AA==}
     engines: {node: '>=20.19.0'}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent':
-    resolution: {commit: f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2, path: packages/agent, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/agent@https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2#path:packages/agent':
+    resolution: {path: packages/agent, tarball: https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2}
     version: 0.0.0
 
-  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
-    resolution: {commit: de90582cf450fba20a3c3e2a5d572df7f0512ab8, path: packages/identity, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/identity@https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/de90582cf450fba20a3c3e2a5d572df7f0512ab8#path:packages/identity':
+    resolution: {path: packages/identity, tarball: https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/de90582cf450fba20a3c3e2a5d572df7f0512ab8}
     version: 0.0.0
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory':
-    resolution: {commit: 3c4b978331391f5bca25cff5ae7475d70e03124f, path: packages/memory, repo: git@github.com:UnlikeOtherAI/deep.agent.git, type: git}
+  '@deep/memory@https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/3c4b978331391f5bca25cff5ae7475d70e03124f#path:packages/memory':
+    resolution: {path: packages/memory, tarball: https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/3c4b978331391f5bca25cff5ae7475d70e03124f}
     version: 0.0.0
 
   '@dnd-kit/abstract@0.4.0':
@@ -5261,8 +5263,8 @@ packages:
       react-redux:
         optional: true
 
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning':
-    resolution: {commit: ad037a89a4f0d0d6511ce9e75d2db732606baa3f, path: packages/learning, repo: git@github.com:UnlikeOtherAI/remember.ninja.git, type: git}
+  '@remember-ninja/learning@https://codeload.github.com/UnlikeOtherAI/remember.ninja-learning/tar.gz/174e73c4205c23eda92b5d3fb4dae1ef0db334f6':
+    resolution: {tarball: https://codeload.github.com/UnlikeOtherAI/remember.ninja-learning/tar.gz/174e73c4205c23eda92b5d3fb4dae1ef0db334f6}
     version: 0.1.0
 
   '@rolldown/pluginutils@1.0.0-rc.3':
@@ -12644,19 +12646,19 @@ snapshots:
 
   '@csstools/css-tokenizer@4.0.3': {}
 
-  '@deep/agent@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2&path:packages/agent':
+  '@deep/agent@https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/f0d8d1fc6f2cc8b92f81b3cabc17797b4034a7e2#path:packages/agent':
     dependencies:
-      '@deep/identity': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity
-      '@deep/memory': git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory
+      '@deep/identity': https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/de90582cf450fba20a3c3e2a5d572df7f0512ab8#path:packages/identity
+      '@deep/memory': https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/3c4b978331391f5bca25cff5ae7475d70e03124f#path:packages/memory
       html-to-text: 9.0.5
       ipaddr.js: 2.2.0
       zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
-  '@deep/identity@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#de90582cf450fba20a3c3e2a5d572df7f0512ab8&path:packages/identity':
+  '@deep/identity@https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/de90582cf450fba20a3c3e2a5d572df7f0512ab8#path:packages/identity':
     dependencies:
       zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
-  '@deep/memory@git+https://git@github.com:UnlikeOtherAI/deep.agent.git#3c4b978331391f5bca25cff5ae7475d70e03124f&path:packages/memory':
+  '@deep/memory@https://codeload.github.com/UnlikeOtherAI/deep.agent/tar.gz/3c4b978331391f5bca25cff5ae7475d70e03124f#path:packages/memory':
     dependencies:
       zod: 3.25.76(patch_hash=aee9e320424492990eb9b14ad7832dea8692aec36410c4c55f4817e58075f8c6)
 
@@ -15578,7 +15580,7 @@ snapshots:
       react: 19.2.4
       react-redux: 9.3.1(@types/react@19.2.18)(react@19.2.4)(redux@5.0.1)
 
-  '@remember-ninja/learning@git+https://git@github.com:UnlikeOtherAI/remember.ninja.git#ad037a89a4f0d0d6511ce9e75d2db732606baa3f&path:packages/learning':
+  '@remember-ninja/learning@https://codeload.github.com/UnlikeOtherAI/remember.ninja-learning/tar.gz/174e73c4205c23eda92b5d3fb4dae1ef0db334f6':
     dependencies:
       zod: 4.6.7(patch_hash=7a5e72db0560f1b3efc113d927019604f5e5c307620333986740dbae213038a6)
 

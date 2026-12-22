@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Hébergez-le là où vos données doivent vivre.",
-        "text": "Les entreprises peuvent exploiter la plateforme Nessie sur l’infrastructure de leur organisation, mise en place et accompagnée par notre équipe. Installez Nessie Computer pour connecter votre propre machine."
+        "text": "Choisissez Nessie Cloud ou faites tourner la plateforme complète sur vos propres serveurs."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Fichiers · votre espace de stockage",
           "models": "Modèles · vos propres comptes IA"
         },
-        "free": "Mis en place et accompagné par l’équipe Nessie"
+        "free": "Toutes les fonctionnalités, utilisateurs et agents illimités"
       }
     }
   },
   "pricing": {
     "kicker": "Tarifs",
-    "title": "Une tarification simple, qui grandit avec votre équipe.",
-    "text": "Vous payez par personne et pour le stockage utilisé. Les employés IA ne comptent pas comme un utilisateur — ils peuvent utiliser vos propres comptes IA ou des crédits Nessie.",
+    "title": "Choisissez où faire tourner Nessie.",
+    "text": "Nous exploitons Nessie Cloud pour vous. Si vous l’auto-hébergez, vous vous occupez de vos serveurs, des mises à jour et des sauvegardes.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "par utilisateur / mois" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Demander une invitation"
     },
-    "selfHost": {
-      "title": "Hébergement pour les entreprises",
-      "text": "Les entreprises peuvent exploiter la plateforme Nessie sur leur propre infrastructure ; nous la mettons en place et l’accompagnons avec elles. Écrivez à <email/> pour en convenir. Pour connecter votre machine, installez Nessie Computer.",
-      "cta": "Nous contacter pour l’hébergement d’entreprise"
-    },
     "byo": {
       "title": "Apportez vos propres comptes IA",
       "text": "Utilisez votre propre abonnement IA pour les modèles pris en charge, ou payez avec des crédits Nessie. Certains outils, comme la recherche web, peuvent tout de même consommer des crédits avec votre propre offre IA.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "E-mail", "label": "une vraie adresse pour chaque agent, pas une simple intégration de bot" },
       { "value": "24 h/24", "label": "les agents continuent de travailler pendant que vos équipes se reposent" },
-      { "value": "Votre choix", "label": "d’infrastructure pour l’hébergement en entreprise" }
+      { "value": "Votre choix", "label": "d’hébergeur" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "API HTTP", "detail": "Jetons Bearer, la même API que celle des applications" },
       "mcp": { "label": "mcp", "value": "Connecteurs MCP", "detail": "Appairez Claude Code ou Codex pour travailler en votre nom" },
       "executors": { "label": "ordinateurs", "value": "Nessie Computer", "detail": "Machines macOS, Linux et Windows" },
-      "data": { "label": "données", "value": "Fabriqué dans l’UE", "detail": "Hébergement en entreprise sur votre infrastructure" }
+      "data": { "label": "données", "value": "Fabriqué dans l’UE", "detail": "Hébergez Nessie sur votre infrastructure" }
     }
   },
   "finalCta": {

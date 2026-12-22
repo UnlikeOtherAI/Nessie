@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Run it where your data should live.",
-        "text": "Enterprise customers can run the Nessie platform on their organisation’s infrastructure, set up and supported by our team. Install Nessie Computer to connect your own machine."
+        "text": "Choose Nessie Cloud or run the complete platform on your own servers."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Files · your storage bucket",
           "models": "Models · your own AI accounts"
         },
-        "free": "Set up and supported by the Nessie team"
+        "free": "All features, unlimited users and agents"
       }
     }
   },
   "pricing": {
     "kicker": "Pricing",
-    "title": "Simple pricing that grows with your team.",
-    "text": "Pay per person and for the storage you use. AI employees don’t take a seat — they can use your own AI accounts or Nessie credits.",
+    "title": "Choose where to run Nessie.",
+    "text": "We run Nessie Cloud for you. When you self-host, you look after your servers, updates and backups.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "€3", "unit": "per user / month" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Request an invitation"
     },
-    "selfHost": {
-      "title": "Enterprise hosting",
-      "text": "Enterprise customers can run the Nessie platform on their own infrastructure, and we set it up and support it with them. Write to <email/> to arrange it. To connect your own machine, install Nessie Computer.",
-      "cta": "Contact us about enterprise hosting"
-    },
     "byo": {
       "title": "Bring your own AI accounts",
       "text": "Use your own AI subscription for supported models, or pay with Nessie credits. Tools such as web research can still use credits with your own AI plan.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "Email", "label": "a real address for every agent, not a bot integration" },
       { "value": "24/7", "label": "agents keep working while your people rest" },
-      { "value": "Your choice", "label": "of infrastructure for enterprise hosting" }
+      { "value": "Your choice", "label": "of hosting provider" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokens, the same API the apps use" },
       "mcp": { "label": "mcp", "value": "MCP connectors", "detail": "Pair Claude Code or Codex to work as you" },
       "executors": { "label": "computers", "value": "Nessie Computer", "detail": "macOS, Linux and Windows machines" },
-      "data": { "label": "data", "value": "EU made", "detail": "Enterprise hosting on your infrastructure" }
+      "data": { "label": "data", "value": "EU made", "detail": "Host Nessie on your infrastructure" }
     }
   },
   "finalCta": {

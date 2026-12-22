@@ -71,8 +71,8 @@
         "text": "Mějte dokumenty svého týmu ve složce na svém počítači."
       },
       "hosting": {
-        "title": "Firemní hosting",
-        "text": "Firemní zákazníci mohou celou platformu Nessie provozovat na vlastních serverech s naší podporou."
+        "title": "Hostujte si Nessie sami",
+        "text": "Provozujte celou platformu na vlastním serveru. Podívejte se na licenci a postup instalace."
       }
     }
   },

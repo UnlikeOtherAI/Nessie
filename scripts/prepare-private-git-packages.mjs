@@ -11,7 +11,7 @@ if (process.argv.length !== 2) throw new Error('This command takes no arguments;
 let buildTools
 for (const recipe of privateGitPackageRecipes) {
   // Memory the OS can hand over now, not just unused pages (macOS keeps released memory as inactive).
-  if (availableMemoryBytes() < 10 * 1024 ** 3) throw new Error('Private-package compilation requires 10 GiB of available RAM')
+  if (availableMemoryBytes() < 10 * 1024 ** 3) throw new Error('Package compilation requires 10 GiB of available RAM')
   if (recipe.name === '@deep/agent') buildTools = await preparePrivateGitBuildTools(root)
   console.log(JSON.stringify(preparePrivateGitPackage({
     root, recipe, cacheRoot: join(root, '.artifacts/private-package-preparation'),

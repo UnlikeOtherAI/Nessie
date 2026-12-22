@@ -3,7 +3,7 @@ name: nessie-build-release-deploy
 description: >-
   Nessie production deployment (Hetzner, exact-SHA promotion, credential-authority
   cutover), Docker/admin bundle budgets, desktop/macOS/Windows/Android/iOS builds
-  and signing, Executor package distribution & managed runtime custody, private Git
+  and signing, Executor package distribution & managed runtime custody, public Git
   dependencies, Sentry error reporting, local state, and dev ports. Use before
   touching builds, Dockerfiles, deployment, signing, mobile/desktop releases,
   migrations, or local state paths.
@@ -29,7 +29,7 @@ description: >-
 - **Backend image & desktop ordering:** Backend image installs `libarchive-tools` for Documents archive browsing/extraction ([knowledge-base requirements](../../../docs/knowledge-base-requirements.md)). Linux desktop workflow generates Prisma, builds `@nessie/executor` with workspace deps, and prepares packaged runtime before Tauri builds — keep aligned with Windows desktop workflow. Both executor and T3 source CI legs run `prepare:engine` after prerequisite builds (including cache hits). Run Windows executor service tests serially per [build and release](../../../docs/standards/build-and-release.md).
 - **Builderella captures:** Keep `builderella.toml` in Builderella captures so component submissions can verify their recipes.
 - **Native CI scope filter:** Native CI and auto-releases share the resolved dependency and build-input filter (including audited browser-only schema exports); unrelated lockfile records, test commands, docs, artwork generators, and other platforms' packaging do not rebuild native apps.
-- **Package manager & private Git deps:** Use **pnpm**; dependency patch/build steps stay serialized via `childConcurrency: 1`. Private Git dependency credentials and isolated preparation follow [private Git dependencies](../../../docs/standards/build-and-release.md#private-git-dependencies) (never widen, commit, or log credentials); lifecycle-disabled local installs use [scoped pinned-source preparation](../../../docs/testing/private-git-preparation.md).
+- **Package manager and Git dependencies** — Use **pnpm** with `childConcurrency: 1` to serialize patch and build steps. Fetch [pinned packages over public HTTPS](../../../docs/standards/build-and-release.md#public-git-dependencies). For lifecycle-disabled installs use [scoped pinned-source preparation](../../../docs/testing/private-git-preparation.md).
 
 ## Native apps, mobile & executor packages
 
