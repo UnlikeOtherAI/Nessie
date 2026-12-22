@@ -85,6 +85,8 @@ installation that already has the skill. Update it there.
   turns.
 - `worker/test/db/knowledge-space-catalogue.test.ts`: the agent finds the new
   project's Docs.
+- `admin/e2e/project-kickoff/documents.mjs` (a scripted model): the three
+  documents land in the new project's Docs and the offer goes.
 - `admin/e2e/project-kickoff/judgement.mjs` (a real model, on request): the whole
   interview, from the button to the documents.
 - `mobile/test/android-pages`: the interview and the list on Android, at

@@ -75,6 +75,12 @@ would not change the plan.
 - Stop when the open list is empty or they have had enough. Most projects need
   two to five cards. When they stop early, write up what you have and list the
   rest as open questions.
+- If they chose architecture, the list is not empty while any of these is
+  neither known, asked nor assumed on a card where they could correct it:
+  **where people use it** (web, native, Flutter, React Native), **how many
+  people** use it now and in a year, **which languages and countries**, **how
+  people sign in** and who sees what, **where the data lives**. Give them a card
+  of their own before you write anything.
 
 ## 4. Architecture, if they chose it
 

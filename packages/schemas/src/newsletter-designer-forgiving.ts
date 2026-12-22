@@ -12,7 +12,8 @@ import { describeIssues, plainIssues, readJsonText } from './forgiving-arguments
 
 const NO_BLOCK_FITS = 'not a block that goes here: its type is missing, unknown, or one this place does not hold'
 
-export const newsletterIssuesOf = (error: z.ZodError): string => describeIssues(plainIssues(error.issues, NO_BLOCK_FITS))
+export const newsletterIssuesOf = (error: z.ZodError): string =>
+  describeIssues(plainIssues(error.issues, NO_BLOCK_FITS))
 
 const STRUCTURES = ['blocks', 'block', 'style', 'into'] as const
 

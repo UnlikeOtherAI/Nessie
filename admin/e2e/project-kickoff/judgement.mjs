@@ -8,18 +8,17 @@
 // A new project's owner presses the button on Overview, the way its hook does,
 // and answers every card the agent posts: the first option of each question,
 // one question in their own words and one "I do not know". It prints the cards,
-// then the documents the project ends up with. Embeddings go to a local stub.
+// every refused tool call with its reason, then the documents the project ends
+// up with. `NESSIE_KICKOFF_MESSAGE` opens with other words, for instance to have
+// a slow model write the documents at once. Embeddings go to a local stub.
 import { PrismaClient } from '@prisma/client'
 import { startCardModel } from '../chat-surface/card-conversation-model.mjs'
 import { call } from '../navigation/lib/seed.mjs'
-import { isolateEnvironment, post, signIn, startSupportStack, waitFor } from '../nessie-support/stack.mjs'
+import { isolateEnvironment, post, startSupportStack, waitFor } from '../nessie-support/stack.mjs'
+import { startInterview } from './interview.mjs'
 
-const MESSAGES = {
-  en: 'Grill me about this project. Ask me your questions on cards, a few at a time, then write the answers up as documents in this project.',
-  cs: 'Vyzpovídej mě k tomuto projektu. Ptej se na kartách, vždy na pár věcí najednou, a odpovědi pak sepiš jako dokumenty v projektu.',
-}
 const language = process.env.NESSIE_KICKOFF_LANGUAGE ?? 'en'
-const ACTIVE = ['pending', 'running', 'waiting_approval', 'waiting_input']
+const message = process.env.NESSIE_KICKOFF_MESSAGE || undefined
 const MAX_CARDS = 9
 const modelEnv = { NESSIE_MODEL_BASE_URL: process.env.NESSIE_MODEL_BASE_URL, NESSIE_MODEL_NAME: process.env.NESSIE_MODEL_NAME }
 if (!modelEnv.NESSIE_MODEL_BASE_URL || !modelEnv.NESSIE_MODEL_NAME) {
@@ -27,21 +26,6 @@ if (!modelEnv.NESSIE_MODEL_BASE_URL || !modelEnv.NESSIE_MODEL_NAME) {
 }
 isolateEnvironment()
 const prisma = new PrismaClient()
-
-/** The seeded draft, published as it stands. Its review is a different evaluation. */
-async function publishSkill(slug) {
-  const skill = await prisma.platformSkill.findUniqueOrThrow({ where: { slug }, include: { category: true,
-    pages: { where: { kind: 'document' }, include: { versions: { orderBy: { versionNumber: 'desc' }, take: 1 } } } } })
-  const release = await prisma.platformSkillRelease.create({ data: {
-    skillId: skill.id, name: skill.name, description: skill.description, category: skill.category.name,
-    documents: Object.fromEntries(skill.pages.map((page) => [page.path, { pageId: page.id, versionId: page.versions[0].id }])),
-  } })
-  for (const page of skill.pages) {
-    await prisma.platformSkillPage.update({ where: { id: page.id },
-      data: { publishedVersionId: page.versions[0].id, status: 'published' } })
-  }
-  await prisma.platformSkill.update({ where: { id: skill.id }, data: { publishedReleaseId: release.id } })
-}
 
 /** What a person would press: the first option, their own words once, and once that they do not know. */
 function answer(card, round) {
@@ -58,7 +42,7 @@ function answer(card, round) {
       } else values[block.key] = block.mode === 'multiple' ? [block.options[0].value] : block.options[0].value
     } else if (block.type === 'input') {
       values[block.key] = block.input === 'checkbox' ? true : block.input === 'number' ? 40
-        : block.input === 'date' ? '2027-03-01' : 'A small team, three people.'
+        : block.input === 'date' ? '2027-03-01' : 'You decide, and write down that you assumed it.'
     }
   }
   return { values, ownAnswers }
@@ -68,31 +52,8 @@ let stack, stub
 try {
   stub = await startCardModel()
   stack = await startSupportStack(prisma, { ...modelEnv, NESSIE_EMBEDDING_BASE_URL: stub.url + '/v1' })
-  const { seed } = stack
-  // A local model answers slower than a session lasts, and signing in is rate limited: one sign-in serves five minutes.
-  let session
-  const token = async () => {
-    if (!session || session.until < Date.now()) {
-      session = { until: Date.now() + 5 * 60_000, value: await signIn(seed.petra, seed.home, seed.organizationId) }
-    }
-    return session.value
-  }
-  await publishSkill('grill-me')
-  const agent = await post('/api/v1/agents', await token(), { name: 'CTO', visibility: 'team',
-    role: 'Leads the team’s software projects: decides with people what to build and plans the work.' })
-  await prisma.agent.update({ where: { id: agent.id }, data: { recruitKey: 'cto' } })
-  const project = await post('/api/v1/tasks/projects', await token(), { name: 'Print portal', teamId: seed.home.id })
-  const readiness = async () => call(`/api/v1/tasks/projects/${project.id}/quality-readiness`, { token: await token() })
-  const { kickoff } = await readiness()
-  console.log('OFFER ' + JSON.stringify(kickoff))
-  if (!kickoff) throw new Error('Overview offers no interview for a new project')
-
-  const { agentId, channelId } = kickoff
-  if (kickoff.needsJoin) await post(`/api/v1/messaging/channels/${channelId}/join`, await token(), {})
-  if (kickoff.needsBinding) await post(`/api/v1/agents/${agentId}/bindings`, await token(), { channelId })
-  const { conversation } = await post(`/api/v1/agents/${agentId}/conversations`, await token(), { channelId,
-    clientMessageId: `project-kickoff:${project.id}:${language}:${channelId}`, message: MESSAGES[language], title: 'Project interview' })
-  const threadId = conversation.id
+  const interview = await startInterview(prisma, stack.seed, { language, message })
+  const { threadId, token } = interview
   const started = Date.now()
   const minutes = () => Math.round((Date.now() - started) / 6_000) / 10
 
@@ -101,8 +62,8 @@ try {
     const next = await waitFor(`card ${cards + 1} or the end`, async () => {
       const card = await prisma.agentCard.findFirst({ where: { threadId, status: 'open' }, orderBy: { createdAt: 'desc' } })
       if (card) return { card }
-      const runs = await prisma.run.findMany({ where: { threadId }, orderBy: { createdAt: 'desc' }, select: { id: true, status: true } })
-      return runs.length > 0 && !runs.some((run) => ACTIVE.includes(run.status)) && { runs }
+      const runs = await interview.finishedRuns()
+      return runs && { runs }
     }, 45 * 60_000)
     if (!next.card || cards >= MAX_CARDS) {
       console.log(`END after ${cards} cards, ${minutes()} min: ${JSON.stringify(next.runs ?? 'stopped at the limit')}`)
@@ -124,19 +85,16 @@ try {
 
   const messages = await prisma.message.findMany({ where: { threadId, role: 'assistant' }, orderBy: { createdAt: 'asc' },
     select: { content: true } })
-  console.log('\nWORDS\n' + messages.map(({ content }) => '• ' + content.replace(/\s+/g, ' ').slice(0, 500)).join('\n'))
-  const calls = await prisma.toolCall.findMany({ where: { run: { threadId } }, orderBy: { startedAt: 'asc' },
-    select: { toolName: true, success: true } })
+  console.log('\nWORDS\n' + messages.map(({ content }) => '• ' + content.replace(/\s+/g, ' ').slice(0, 1500)).join('\n'))
+  const calls = await interview.toolCalls()
   console.log('\nTOOLS ' + calls.map(({ toolName, success }) => toolName + (success === false ? ' (refused)' : '')).join(', '))
-  const pages = await prisma.knowledgePage.findMany({ where: { projectId: project.id, deletedAt: null },
-    select: { id: true, title: true, privateToAgentId: true } })
-  for (const page of pages) {
-    const version = await prisma.knowledgePageVersion.findFirstOrThrow({ where: { pageId: page.id },
-      orderBy: { versionNumber: 'desc' } })
-    const body = version.body ?? ''
-    console.log(`\nDOCUMENT ${page.title}${page.privateToAgentId ? ' (private to the agent)' : ''}, ${body.length} characters\n${body}`)
+  for (const { inputSummary, outputPreview, success, toolName } of calls) {
+    if (success === false) console.log(`REFUSED ${toolName} ${inputSummary?.slice(0, 300)}\n  → ${outputPreview?.slice(0, 600)}`)
   }
-  console.log('\nOVERVIEW NOW ' + JSON.stringify((await readiness()).kickoff))
+  for (const page of await interview.documents()) {
+    console.log(`\nDOCUMENT ${page.title}${page.space.ownerAgentId ? ' (in the agent’s own documents)' : ''}, ${page.body.length} characters\n${page.body}`)
+  }
+  console.log('\nOVERVIEW NOW ' + JSON.stringify(await interview.readKickoff()))
 } finally {
   await stack?.stop()
   await stub?.close()
