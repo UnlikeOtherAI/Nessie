@@ -1,106 +1,53 @@
+import type { OutboxView, OutboxViewCounts } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
-import { OUTBOX_UNSENT_VIEWS, OUTBOX_VIEWS, OutboxDeliveryFilterSchema } from '@nessie/schemas'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 
 import { ColumnEdgeResizer, type ColumnEdgeResize } from '../../../shared/ColumnEdgeResizer'
 import { EmptyState } from '../../../shared/EmptyState'
-import { FilterChipList } from '../FilterChipList'
 import { ReplacementStageLink } from '../ReplacementStageLink'
+import { OutboxCategoryBar } from './OutboxCategoryBar'
 import { OutboxQueueRow } from './OutboxQueueRow'
 import {
-  outboxItemPath, outboxItemsIn, outboxPath, type OutboxCriteria, type OutboxItem, type OutboxRequest, type OutboxView,
+  outboxItemPath, outboxItemsIn, outboxPath, type OutboxCriteria, type OutboxItem,
 } from '../../../../facades/comms/outbox-model'
 
 /**
- * The Outbox's list, in the Inbox queue's column: which list is on screen and
- * how many it holds, the request it is narrowed to as a chip that removes
- * itself, then the rows. Empty says what this list would hold, because the
- * next move differs: nothing to review means every message is answered;
- * nothing at all means no agent has prepared one yet.
+ * The Outbox's list: top category pills with real-time counts, then plain
+ * edge-to-edge Apple Mail-style rows with swipe quick actions and smooth
+ * single-row exit transitions.
  */
 export const OutboxQueue = ({
-  criteria, firstTime, items, loading = false, nextPage, now, onClearRequest, onToggleMine, onListRetry, requests,
-    resize,
-  selectedId, stageLabel, truncated = false,
+  busyId, counts, criteria, exitingIds, firstTime, items, loading = false, nextPage, now,
+  onListRetry, onQuickSend, onQuickSkip, onSelectView, resize, selectedId, truncated = false,
 }: {
+  busyId?: string | undefined
+  counts?: OutboxViewCounts | undefined
   criteria: OutboxCriteria
+  exitingIds?: ReadonlySet<string> | undefined
   /** No agent has prepared anything for this reader yet. */
   firstTime: boolean
-  loading?: boolean
-  /** Widens the list back to every request. */
-  onToggleMine?: (() => void) | undefined
-  onClearRequest: () => void
   items: readonly OutboxItem[]
+  loading?: boolean
+  nextPage?: { busy: boolean; open: () => void } | undefined
   now: number
-  requests: readonly OutboxRequest[]
+  onListRetry?: (() => void) | undefined
+  onQuickSend?: ((item: OutboxItem) => void) | undefined
+  onQuickSkip?: ((item: OutboxItem) => void) | undefined
+  onSelectView: (view: OutboxView | null) => void
   resize?: ColumnEdgeResize
   selectedId?: string
-  stageLabel?: string | undefined
-  nextPage?: { busy: boolean; open: () => void } | undefined
-  onListRetry?: (() => void) | undefined
   truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
-  const { t: comms } = useTranslation('comms')
   const navigate = useOpenRoute()
   const rows = outboxItemsIn(items, criteria)
-  const request = requests.find((entry) => entry.id === criteria.request)
-  // A request's name on every row says nothing once the list is that request.
-  const titles = new Map(requests.map((entry) => [entry.id, entry.title]))
-  const showRequest = !criteria.request && new Set(rows.map((item) => item.requestId)).size > 1
-  const grouped = Boolean(criteria.lifecycle || criteria.unsent)
-  const views = criteria.unsent ? OUTBOX_UNSENT_VIEWS : OUTBOX_VIEWS.filter(view => view !== 'skipped')
   return (
     <aside
       className={`relative flex h-full min-h-0 min-w-0 flex-col border-r border-[color:var(--sep)] bg-[color:var(--panel)] ${
         resize ? 'shrink-0' : 'w-full'}`}
       style={resize ? { width: resize.width } : undefined}
     >
-      <div className="comms-queue-header flex h-11 shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-3">
-        {grouped && <span className="min-w-0 flex-1 truncate text-sm font-semibold">
-          {criteria.unsent ? t('sales.unsent') : stageLabel ?? comms('navigation.lifecycle')}</span>}
-        {grouped ? <select aria-label={t('sales.all')} className="min-w-0 max-w-[55%] text-sm" value={criteria.allStatuses ? '' : criteria.view}
-          onChange={event => void navigate(outboxPath({ ...criteria, view: (event.target.value || 'to_review') as OutboxView,
-            allStatuses: !event.target.value }))}>
-          <option value="">{t('sales.all')}</option>
-          {views.map(view => <option key={view} value={view}>{t(`views.${view}`)}</option>)}
-        </select> : <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx3)]">{t(`views.${criteria.view}`)}</span>}
-        {onToggleMine && (
-          <button aria-pressed={Boolean(criteria.mine)} className="admin-button admin-button-secondary admin-button-compact"
-            onClick={onToggleMine} type="button">{comms('views.mine')}</button>
-        )}
-        {rows.length > 0 ? (
-          <span className="shrink-0 text-xs tabular-nums text-[color:var(--tx3)]">
-            {t('queue.count', { count: rows.length })}
-          </span>
-        ) : null}
-      </div>
-      {criteria.view === 'sent' && !criteria.allStatuses && (
-        <label className="flex shrink-0 items-center gap-2 border-b border-[color:var(--sep)] px-3 py-2 text-sm">
-          <span>{t('tracking.outcome')}</span>
-          <select className="min-w-0 flex-1" value={criteria.delivery ?? ''}
-            onChange={event => {
-              const outcome = OutboxDeliveryFilterSchema.safeParse(event.target.value)
-              void navigate(outboxPath({ ...criteria, delivery: outcome.success ? outcome.data : undefined }))
-            }}>
-            <option value="">{t('sales.all')}</option>
-            {OutboxDeliveryFilterSchema.options.map(outcome => <option key={outcome} value={outcome}>
-              {t(outcome === 'loaded' ? 'tracking.imageLoaded' : outcome === 'bounced' ? 'tracking.emailBounced'
-                : outcome === 'failed' ? 'tracking.otherBounce' : `tracking.${outcome}`)}
-            </option>)}
-          </select>
-        </label>
-      )}
-      {request || criteria.mine ? (
-        <FilterChipList
-          chips={[
-            ...(request ? [{ key: 'request', label: t('queue.requestChip', { request: request.title }) }] : []),
-            ...(criteria.mine ? [{ key: 'mine', label: comms('views.mine') }] : []),
-          ]}
-          className="shrink-0 border-b border-[color:var(--sep)] px-3 py-2"
-          onRemove={(key) => key === 'mine' ? onToggleMine?.() : onClearRequest()}
-        />
-      ) : null}
+      <OutboxCategoryBar counts={counts} criteria={criteria} onSelectView={onSelectView} />
       <div className="relative min-h-0 flex-1 overflow-y-auto" data-phone-root-scroll>
         {onListRetry && <p role="alert" className="m-3 text-sm">{t('queue.unavailable')}{' '}
           <button type="button" className="text-[color:var(--lnk)] underline" onClick={onListRetry}>{t('history.retry')}</button>
@@ -121,11 +68,13 @@ export const OutboxQueue = ({
           </> : criteria.unsent && criteria.allStatuses ? t('empty.unsent') : t(`empty.${criteria.view}`)}</EmptyState>
         ) : rows.map((item) => (
           <OutboxQueueRow
+            busy={busyId === item.id}
+            exiting={exitingIds?.has(item.id) === true}
             item={item}
             key={item.id}
             now={now}
-            requestTitle={showRequest && item.requestId ? titles.get(item.requestId) : undefined}
-            showStatus={Boolean(grouped && criteria.allStatuses)}
+            onQuickSend={onQuickSend}
+            onQuickSkip={onQuickSkip}
             selected={item.id === selectedId}
             to={outboxItemPath(item.id, criteria)}
           />

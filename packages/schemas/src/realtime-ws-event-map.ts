@@ -1,7 +1,11 @@
 import type { MailAccountUpdatedEvent, MailSendSettledEvent } from './mail-events.js'
 import type { BoardUpdatedEvent, DirectoryUpdatedEvent, PageOpenEvent, TaskActivityEvent } from './realtime-ws-payloads.js'
 import type { WsEventName } from './realtime-ws.js'
-import { type CommsUpdatedEvent, type CommsContactsUpdatedEvent } from './comms-realtime.js'
+import {
+  type CommsContactsUpdatedEvent,
+  type CommsOutboxUpdatedEvent,
+  type CommsUpdatedEvent,
+} from './comms-realtime.js'
 import { type ExecutorSessionChanged, type ExecutorStatusChanged } from './executor-realtime.js'
 import { type FolderSyncRealtimeUpdate } from '@nessie/executor-protocol/executor-folder-sync-person'
 import { type AgentId, type ChannelId, type RunId, type TaskId, type ThreadId, type UserId } from '@nessie/executor-protocol/ids'
@@ -14,6 +18,7 @@ import { type MessageReactionEvent } from './realtime-sse.js'
 export type WsEventMap = {
   'comms.updated': CommsUpdatedEvent
   'comms.contacts.updated': CommsContactsUpdatedEvent
+  'comms.outbox.updated': CommsOutboxUpdatedEvent
   'mail.changed': { accountId: string; source: 'mailbox' | 'gmail' | 'microsoft' }
   'mail.account.updated': MailAccountUpdatedEvent
   'mail.send.settled': MailSendSettledEvent

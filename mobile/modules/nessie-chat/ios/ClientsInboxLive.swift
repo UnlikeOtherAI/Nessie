@@ -78,7 +78,9 @@ import SwiftUI
             if item["type"].text == "subscribed" {
               delay = 1
               activity?.yield(())
-            } else if item["type"].text == "event" && ["comms.updated", "comms.contacts.updated", "message.created", "message.updated"].contains(item["event"].text) {
+            } else if item["type"].text == "event" && [
+              "comms.updated", "comms.contacts.updated", "comms.outbox.updated", "message.created", "message.updated",
+            ].contains(item["event"].text) {
               activity?.yield(())
             }
           }

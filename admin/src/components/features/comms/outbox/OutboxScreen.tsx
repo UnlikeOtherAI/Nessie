@@ -1,62 +1,75 @@
+import type { OutboxDeliveryFilter, OutboxView, OutboxViewCounts } from '@nessie/schemas'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getStoredJson, setStoredJson } from '../../../../lib/storage'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useOptionalColumnFit } from '../../../../navigation/useOptionalColumnFit'
+import { Icon } from '../../../primitives/icons'
+import { Notice } from '../../../primitives/Notice'
+import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
+import type { PageHeaderAction } from '../../../shared/ResponsivePageHeader'
 import type { EmailComposerMedia } from '../../../shared/email-composer/EmailComposer'
 import {
   inboxColumnWidths, QUEUE_AND_READER_MIN, QUEUE_WIDTH, QUEUE_WIDTH_KEY, storedColumnWidth,
 } from '../inbox-columns'
+import { OutboxDoublePaperplaneIcon } from './OutboxDoublePaperplaneIcon'
+import { OutboxFiltersDialog } from './OutboxFiltersDialog'
 import { OutboxQueue } from './OutboxQueue'
 import { OutboxReader, type OutboxReaderActions } from './OutboxReader'
 import {
-  outboxItemsIn, outboxOthersWaiting, type OutboxCriteria, type OutboxEmailSender, type OutboxItem, type OutboxRequest,
+  outboxActiveFilterCount, outboxItemCanQuickSend, outboxItemsIn, outboxOthersWaiting,
+  type OutboxCriteria, type OutboxEmailSender, type OutboxItem, type OutboxRequest,
 } from '../../../../facades/comms/outbox-model'
 
 /**
- * Clients › Outbox: the list beside the open message where both fit, as the
- * Inbox lays out, and one of them at a time on a phone with Back to the list.
- * The queue shares the Inbox's remembered width, so moving between the two
- * never moves the reader.
+ * Clients › Outbox: the list beside the open message where both fit, and one
+ * of them at a time on a phone. Top bar carries the animated double-paperplane
+ * Send All button (when To review or Scheduled is selected) and the graphical
+ * filter button opening the filters sheet.
  */
 export const OutboxScreen = ({
-  actionsFor, busyId, criteria, items, justSent, loading = false, media, now, onBack, onClearRequest, onToggleMine,
-    problem, requests,
-  selectedId, selectedItem, readerStatus, sendError, senders, signatureFor, stageLabel,
-    totalCount, truncated = false, nextPage, onListRetry,
+  actionsFor, busyId, counts, criteria, exitingIds, items, justSent, loading = false, media,
+  nextPage, now, onBack, onChangeDelivery, onChangeRequest, onClearAllFilters, onClearLifecycle,
+  onListRetry, onQuickSend, onQuickSkip, onSelectView, onSendAll, onToggleMine, problem,
+  queueNotice, readerStatus, requests, selectedId, selectedItem, sendAllBusy = false, sendError,
+  senders, signatureFor, stageLabel, totalCount, truncated = false,
 }: {
   actionsFor: (item: OutboxItem) => OutboxReaderActions
-  /** The company signature a waiting email will leave with, under its body. */
-  signatureFor?: (item: OutboxItem) => ReactNode
-  /** The message an answer is on its way for; its buttons wait. */
   busyId?: string
+  counts?: OutboxViewCounts | undefined
   criteria: OutboxCriteria
+  exitingIds?: ReadonlySet<string> | undefined
   items: readonly OutboxItem[]
   justSent?: string
-  /** The list has not answered yet. */
   loading?: boolean
   media?: EmailComposerMedia
+  nextPage?: { busy: boolean; open: () => void } | undefined
   now: number
-  /** Back from a message to its list, where the two do not fit side by side. */
   onBack: () => void
-  onToggleMine?: (() => void) | undefined
-  onClearRequest: () => void
-  /** Why the last answer on the open message was refused. */
+  onChangeDelivery: (delivery: OutboxDeliveryFilter | undefined) => void
+  onChangeRequest: (requestId: string | undefined) => void
+  onClearAllFilters: () => void
+  onClearLifecycle: () => void
+  onListRetry?: (() => void) | undefined
+  onQuickSend?: ((item: OutboxItem) => void) | undefined
+  onQuickSkip?: ((item: OutboxItem) => void) | undefined
+  onSelectView: (view: OutboxView | null) => void
+  onSendAll?: (() => Promise<void>) | undefined
+  onToggleMine: () => void
   problem?: string
+  queueNotice?: { tone: 'info' | 'danger' | 'success'; text: string } | null
+  readerStatus?: ReactNode
   requests: readonly OutboxRequest[]
   selectedId?: string
-  sendError?: unknown
   selectedItem?: OutboxItem | undefined
-  readerStatus?: ReactNode
-  stageLabel?: string | undefined
-  nextPage?: { busy: boolean; open: () => void } | undefined
-  onListRetry?: (() => void) | undefined
+  sendAllBusy?: boolean
+  sendError?: unknown
   senders?: readonly OutboxEmailSender[]
-  /** How many items the reader has in every list; none at all is the first-time Outbox. */
+  signatureFor?: (item: OutboxItem) => ReactNode
+  stageLabel?: string | undefined
   totalCount?: number
-  /** The list holds more than one read returns. */
   truncated?: boolean
 }) => {
   const { t } = useTranslation('commsOutbox')
@@ -64,33 +77,93 @@ export const OutboxScreen = ({
   const columnFit = useOptionalColumnFit(QUEUE_AND_READER_MIN)
   const [queueWidth, setQueueWidth] = useState(() =>
     storedColumnWidth(getStoredJson(QUEUE_WIDTH_KEY), QUEUE_WIDTH.fallback))
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [confirmSendAll, setConfirmSendAll] = useState(false)
   const adjacentReader = layout === 'split' && columnFit.fits === true
   const widths = inboxColumnWidths({ available: columnFit.width ?? 0, context: null, queue: queueWidth })
   const selected = selectedItem
   const showQueue = !selectedId || adjacentReader
   const readerOnly = Boolean(selectedId && !adjacentReader)
   const othersWaiting = outboxOthersWaiting(selected, items, requests)
+  const visibleRows = outboxItemsIn(items, criteria)
+  const sendableCount = visibleRows.filter(outboxItemCanQuickSend).length
+  const showSendAll = !readerOnly && !criteria.allStatuses
+    && (criteria.view === 'to_review' || criteria.view === 'scheduled')
+  const activeFilters = outboxActiveFilterCount(criteria)
+
+  const headerActions: PageHeaderAction[] = readerOnly ? [] : [
+    {
+      id: 'outbox-toolbar-controls',
+      kind: 'custom',
+      priority: 10,
+      trailing: true,
+      render: () => (
+        <div className="flex items-center gap-1">
+          {onSendAll ? (
+            <button
+              aria-hidden={!showSendAll}
+              aria-label={t('sendAll.action')}
+              className="outbox-send-all-btn admin-page-action admin-page-action-secondary"
+              data-testid="outbox-send-all-button"
+              data-visible={showSendAll ? 'true' : 'false'}
+              disabled={!showSendAll || sendAllBusy || sendableCount === 0}
+              onClick={() => setConfirmSendAll(true)}
+              tabIndex={showSendAll ? 0 : -1}
+              title={t('sendAll.action')}
+              type="button"
+            >
+              <OutboxDoublePaperplaneIcon className="h-4 w-4" />
+            </button>
+          ) : null}
+          <button
+            aria-label={t('filters.open')}
+            className={`admin-page-action relative inline-flex h-[var(--page-header-action-height)] w-[var(--page-header-action-height)] items-center justify-center ${
+              activeFilters > 0 ? 'admin-page-action-selected' : 'admin-page-action-secondary'}`}
+            data-testid="outbox-filters-button"
+            onClick={() => setFiltersOpen(true)}
+            title={t('filters.open')}
+            type="button"
+          >
+            <Icon name="filter" size="sm" />
+            {activeFilters > 0 ? (
+              <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[color:var(--accent)]" />
+            ) : null}
+          </button>
+        </div>
+      ),
+    },
+  ]
+
   return (
     <div className="flex h-full min-h-0 w-full flex-col" ref={columnFit.ref}>
       <ScreenHeader
+        actions={headerActions}
         backLabel={t('title')}
         onBack={readerOnly ? onBack : undefined}
         title={readerOnly ? t('reader.title') : t('title')}
       />
+      {queueNotice && showQueue ? (
+        <div className="shrink-0 border-b border-[color:var(--sep)] px-3 py-2">
+          <Notice role="status" size="sm" tone={queueNotice.tone}>{queueNotice.text}</Notice>
+        </div>
+      ) : null}
       <div className="relative flex min-h-0 flex-1">
         {showQueue ? (
           <OutboxQueue
+            busyId={busyId}
+            counts={counts}
             criteria={criteria}
+            exitingIds={exitingIds}
             firstTime={criteria.view === 'to_review' && !loading && !criteria.lifecycle && !criteria.unsent
               && !criteria.request && (totalCount ?? items.length) === 0}
             items={items}
             loading={loading}
             nextPage={nextPage}
-            onListRetry={onListRetry}
             now={now}
-            onClearRequest={onClearRequest}
-            onToggleMine={onToggleMine}
-            requests={requests}
+            onListRetry={onListRetry}
+            onQuickSend={onQuickSend}
+            onQuickSkip={onQuickSkip}
+            onSelectView={onSelectView}
             resize={adjacentReader ? {
               max: widths.queueMax,
               min: QUEUE_WIDTH.min,
@@ -101,7 +174,6 @@ export const OutboxScreen = ({
               width: widths.queue,
             } : undefined}
             selectedId={selectedId}
-            stageLabel={stageLabel}
             truncated={truncated}
           />
         ) : null}
@@ -120,10 +192,37 @@ export const OutboxScreen = ({
             senders={senders}
             signature={signatureFor?.(selected)}
           />
-        ) : readerStatus ? <div className="p-4">{readerStatus}</div> : adjacentReader && outboxItemsIn(items, criteria).length > 0 ? (
+        ) : readerStatus ? <div className="p-4">{readerStatus}</div> : adjacentReader && visibleRows.length > 0 ? (
           <div className="flex flex-1 items-center justify-center text-sm text-[color:var(--tx3)]">{t('reader.select')}</div>
         ) : adjacentReader ? <div className="flex-1" /> : null}
       </div>
+
+      <OutboxFiltersDialog
+        criteria={criteria}
+        onChangeDelivery={onChangeDelivery}
+        onChangeRequest={onChangeRequest}
+        onClearAll={onClearAllFilters}
+        onClearLifecycle={onClearLifecycle}
+        onClose={() => setFiltersOpen(false)}
+        onToggleMine={onToggleMine}
+        open={filtersOpen}
+        requests={requests}
+        stageLabel={stageLabel}
+      />
+
+      <ConfirmDialog
+        body={t('sendAll.confirmBody', { count: sendableCount })}
+        cancelLabel={t('schedule.cancel')}
+        confirmLabel={t('sendAll.confirm')}
+        onCancel={() => setConfirmSendAll(false)}
+        onConfirm={() => {
+          setConfirmSendAll(false)
+          void onSendAll?.()
+        }}
+        open={confirmSendAll}
+        pending={sendAllBusy}
+        title={t('sendAll.confirmTitle', { count: sendableCount })}
+      />
     </div>
   )
 }

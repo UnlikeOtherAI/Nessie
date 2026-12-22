@@ -27,6 +27,7 @@ struct ReachReader: View {
   @State private var error = ""
   @State private var busy = false
   @State private var latestRead = UUID()
+  @State private var markedSeenVersion = 0
   var path: String { "/api/v1/comms/outbox/items/" + id }
   var status: String { item["status"].text }
   var email: Bool { item["channel"].text == "email" }
@@ -79,7 +80,11 @@ struct ReachReader: View {
           }
         }
       } else if error.isEmpty { ProgressView() }
-    }.disabled(busy).navigationTitle(!admitted || item["recipient"].label.isEmpty ? reachText("b.reader.title") : item["recipient"].label)
+    }
+    .disabled(busy)
+    .navigationTitle(
+      !admitted || item["recipient"].label.isEmpty ? reachText("b.reader.title") : item["recipient"].label
+    )
     .task(id: grant) {
       await reload()
       while !Task.isCancelled {
@@ -110,14 +115,20 @@ struct ReachReader: View {
       Text(reachText("b.notice.suggested", ["when": date.formatted(), "agent": item["agent"].label]))
     }
     if !item["sentBack"]["note"].text.isEmpty { Text(item["sentBack"]["note"].text) }
-    if status == "to_review" && item["failure"] != .null { Text(reachText("b.failure." + item["failure"]["code"].text)) }
+    if status == "to_review" && item["failure"] != .null {
+      Text(reachText("b.failure." + item["failure"]["code"].text))
+    }
     if item["staleFollowupConversationId"] != .null { Text(reachText("b.followup.stale")) }
-    let target = item["staleFollowupConversationId"] != .null ? item["staleFollowupConversationId"] : item["sent"]["conversationId"]
-    if !target.text.isEmpty { Button(reachText("b.notice.openConversation")) { navigate("/comms/conversations/" + target.text) } }
+    let target = item["staleFollowupConversationId"] != .null
+      ? item["staleFollowupConversationId"] : item["sent"]["conversationId"]
+    if !target.text.isEmpty {
+      Button(reachText("b.notice.openConversation")) { navigate("/comms/conversations/" + target.text) }
+    }
     if status == "sent" && email {
       Text(reachText("b.tracking." + (item["deliveryReport"].text.isEmpty ? "sent" : item["deliveryReport"].text)))
-      if let opened = reachDate(item["firstOpenedAt"].text) { Text(reachText("b.tracking.loaded", ["time": opened.formatted()])) }
-      else { Text(reachText(item["pixelIssued"].yes ? "b.tracking.pending" : "b.tracking.off")) }
+      if let opened = reachDate(item["firstOpenedAt"].text) {
+        Text(reachText("b.tracking.loaded", ["time": opened.formatted()]))
+      } else { Text(reachText(item["pixelIssued"].yes ? "b.tracking.pending" : "b.tracking.off")) }
     }
   }
 
@@ -128,11 +139,14 @@ struct ReachReader: View {
         if !senders.contains(where: { $0.id == from }) { Text(item["from"].text).tag(from) }
         ForEach(senders, id: \.id) { Text($0["address"].text).tag($0.id) }
       }
-      TextField(reachText("b.brief.to"), text: field("to", item["recipient"]["address"].text)).keyboardType(.emailAddress)
+      TextField(reachText("b.brief.to"), text: field("to", item["recipient"]["address"].text))
+        .keyboardType(.emailAddress)
         .textInputAutocapitalization(.never)
-      TextField(reachText("b.brief.cc"), text: field("cc")).keyboardType(.emailAddress).textInputAutocapitalization(.never)
+      TextField(reachText("b.brief.cc"), text: field("cc"))
+        .keyboardType(.emailAddress).textInputAutocapitalization(.never)
     } else {
-      LabeledContent(reachText("b.brief.from"), value: senders.first { $0.id == from }?["address"].text ?? item["from"].text)
+      let senderAddress = senders.first { $0.id == from }?["address"].text ?? item["from"].text
+      LabeledContent(reachText("b.brief.from"), value: senderAddress)
       LabeledContent(reachText("b.brief.to"), value: draft["to"]?.text ?? item["recipient"]["address"].text)
       if let cc = draft["cc"]?.text, !cc.isEmpty { LabeledContent(reachText("b.brief.cc"), value: cc) }
     }
@@ -179,7 +193,8 @@ struct ReachReader: View {
           DisclosureGroup(reachText("b.actions.sendBack"), isExpanded: expanded("note")) {
             TextField(reachText("b.sendBack.note"), text: $note, axis: .vertical)
             if others > 0 {
-              Toggle(reachText(others == 1 ? "b.sendBack.every_one" : "b.sendBack.every_other", ["count": "\(others)"]), isOn: $every)
+              let everyKey = others == 1 ? "b.sendBack.every_one" : "b.sendBack.every_other"
+              Toggle(reachText(everyKey, ["count": "\(others)"]), isOn: $every)
             }
             Button(reachText("b.sendBack.submit")) { perform("send-back") }
               .disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -196,7 +211,9 @@ struct ReachReader: View {
       if status == "scheduled" { Button(reachText("b.actions.unschedule")) { perform("unschedule") } }
       if editable || status == "scheduled" {
         if senderAllowed {
-          Button(reachText(status == "scheduled" ? "b.actions.sendNow" : email ? "b.actions.sendEmail" : "b.actions.sendSms")) {
+          let sendKey = status == "scheduled"
+            ? "b.actions.sendNow" : (email ? "b.actions.sendEmail" : "b.actions.sendSms")
+          Button(reachText(sendKey)) {
             perform("send")
           }.disabled(!validForSend)
         } else { Text(reachText("b.notice.cannotSend", ["from": item["from"].text])) }
@@ -217,6 +234,12 @@ struct ReachReader: View {
       guard read == latestRead, grant == scope, api.isActive else { return }
       if !admitted { senders = []; media = .null; others = 0 }
       edit.accept(latest); admittedGrant = scope; error = ""
+      let version = max(1, latest["contentVersion"].count)
+      if latest["seen"] != .flag(true) && markedSeenVersion < version {
+        markedSeenVersion = version
+        ReachOutboxSession.scoped(api).queue.markSeen(id, contentVersion: version)
+        Task { _ = try? await api.get(path + "/seen", "POST", [:]) }
+      }
       if latest["channel"].text == "email" {
         do {
           let endpoints = try await api.get("/api/v1/comms/endpoints")["endpoints"].items
@@ -267,7 +290,10 @@ struct ReachReader: View {
         }
         let message = ReachOutboxEdit.payload(draft)
         error = ""
-        guard action != "save" else { return }
+        if action == "save" {
+          ReachOutboxSession.scoped(api).queue.applyUpdatedItem(saved, criteria: reachCriteria(parameters))
+          return
+        }
         var input: [String: Any] = ["expectedRevision": item["revision"].count]
         if ["send", "schedule"].contains(action) { input["message"] = message }
         if action == "schedule" { input["sendAt"] = ISO8601DateFormatter().string(from: date) }
@@ -275,6 +301,7 @@ struct ReachReader: View {
         let result = try await api.get(path + "/" + action, "POST", input)
         guard grant == scope && admitted else { return }
         edit.accept(result); panel = ""; note = ""
+        ReachOutboxSession.scoped(api).queue.applyUpdatedItem(result, criteria: reachCriteria(parameters))
         if action == "unschedule" {
           var criteria = reachCriteria(parameters)
           criteria["view"] = "to_review"; criteria.removeValue(forKey: "delivery")

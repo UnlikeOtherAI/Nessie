@@ -1,5 +1,124 @@
 import Foundation
+import NessieUI
 import Observation
+import SwiftUI
+
+/// Cached Outbox list state shared across list and detail within one session scope.
+/// Survives `ChatAPI` re-binding on Back so returning from detail never wipes the list
+/// or flashes a full-screen reload.
+@MainActor @Observable final class ReachOutboxQueueStore {
+  var criteriaKey = ""
+  var rows: [ChatValue] = []
+  var summary = ChatValue.null
+  var cursor = ""
+  var loaded = false
+  var busy = false
+  var error = ""
+  private var latestRead = UUID()
+  private var activeCriteria: [String: String] = [:]
+
+  func matches(_ criteria: [String: String]) -> Bool {
+    loaded && criteriaKey == reachURL(reachBox, criteria)
+  }
+
+  func count(for view: String) -> Int? {
+    guard summary["counts"] != .null else { return nil }
+    return summary["counts"][view].count
+  }
+
+  func load(_ api: ChatAPI, criteria: [String: String], more: Bool = false, silent: Bool = false) async {
+    let targetKey = reachURL(reachBox, criteria)
+    if more && (busy || targetKey != criteriaKey) { return }
+    let grant = ClientsGrant(api)
+    let read = UUID()
+    latestRead = read
+    let switching = targetKey != criteriaKey
+    if switching {
+      criteriaKey = targetKey
+      activeCriteria = criteria
+      cursor = ""
+      if !silent {
+        rows = []
+        loaded = false
+        error = ""
+      }
+    }
+    if !silent { busy = true }
+    defer { if latestRead == read { busy = false } }
+    do {
+      var filter = criteria
+      if more { filter["cursor"] = cursor }
+      async let list = api.get(reachURL("/api/v1/comms/outbox/items", filter))
+      async let counts = api.get(reachURL("/api/v1/comms/outbox/summary", ["mine": criteria["mine"] ?? ""]))
+      let (page, info) = try await (list, counts)
+      guard latestRead == read, !Task.isCancelled, ClientsGrant(api) == grant, api.isActive else { return }
+      let incoming = page["items"].items
+      let nextRows = more
+        ? rows + incoming.filter { row in !rows.contains { $0.id == row.id } }
+        : incoming
+      withAnimation(.nessie()) {
+        if nextRows != rows { rows = nextRows }
+        summary = info
+      }
+      cursor = page["nextCursor"].text
+      loaded = true
+      error = ""
+    } catch {
+      guard latestRead == read, !Task.isCancelled, ClientsGrant(api) == grant else { return }
+      if !loaded || ReachOutboxEdit.denied(error) {
+        rows = []
+        summary = .null
+        cursor = ""
+        loaded = false
+      }
+      self.error = error.localizedDescription
+    }
+  }
+
+  func markSeen(_ id: String, contentVersion: Int) {
+    guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
+    var object = rows[index].reachObject
+    let currentVersion = max(1, object["contentVersion"]?.count ?? 1)
+    guard currentVersion <= contentVersion, object["seen"] != .flag(true) else { return }
+    object["seen"] = .flag(true)
+    withAnimation(.nessie()) {
+      rows[index] = .object(object)
+    }
+  }
+
+  func applyUpdatedItem(_ updated: ChatValue, criteria: [String: String]) {
+    guard !updated.id.isEmpty, criteriaKey == reachURL(reachBox, criteria) else { return }
+    let matchesView = itemMatches(updated, criteria: criteria)
+    if let index = rows.firstIndex(where: { $0.id == updated.id }) {
+      withAnimation(.nessie()) {
+        if matchesView {
+          rows[index] = updated
+        } else {
+          rows.remove(at: index)
+        }
+      }
+    }
+  }
+
+  func removeItem(_ id: String) {
+    guard let index = rows.firstIndex(where: { $0.id == id }) else { return }
+    withAnimation(.nessie()) {
+      rows.remove(at: index)
+    }
+  }
+
+  private func itemMatches(_ item: ChatValue, criteria: [String: String]) -> Bool {
+    let status = item["status"].text
+    let effectiveView = status == "sending" ? "sent" : status
+    if let view = criteria["view"], !view.isEmpty, effectiveView != view { return false }
+    if criteria["unsent"] == "true", !["to_review", "scheduled", "with_agent"].contains(status) { return false }
+    if let lifecycle = criteria["lifecycle"], !lifecycle.isEmpty {
+      if status == "skipped" || item["lifecycle"].text != lifecycle { return false }
+    }
+    if let req = criteria["request"], !req.isEmpty, item["requestId"].text != req { return false }
+    return true
+  }
+}
 
 /// Child pages share ChatDrafts only inside the same user, organisation, team and credential generation.
 @MainActor final class ReachOutboxSession {
@@ -11,6 +130,7 @@ import Observation
     return session
   }
 
+  let queue = ReachOutboxQueueStore()
   private var edits: [String: ReachOutboxEdit] = [:]
   private var queuePath = ""
   private var order: [String] = []
@@ -69,8 +189,7 @@ import Observation
     if !latest["canChange"].yes {
       if item["canChange"].yes { clear() }
       draft = words
-    }
-    else if dirty && latest["revision"] != item["revision"] {
+    } else if dirty && latest["revision"] != item["revision"] {
       if draft != words && (words != item["message"].reachObject || latest["status"].text != "to_review") {
         conflict = draft; draft = words
       }

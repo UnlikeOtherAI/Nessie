@@ -14,6 +14,7 @@ import {
   prepareOutboxItems,
   resolveAgentDraftFrom,
   reviseOutboxItems,
+  teamScope,
   type AgentClientChannel,
 } from '@nessie/team-admin'
 import { hasEmailBodyMedia } from '@nessie/team-admin/email-media'
@@ -160,6 +161,11 @@ export const runClientsMessagePrepareTool = async (
         data: { cardMessageId: card.messageId } })
     }
   }
+  if (!prepared.replayed && (prepared.created.length > 0 || prepared.replaced.length > 0)) {
+    await context.realtimeTransport?.publishWs([teamScope(context.channel.organizationId, channel.teamId)], {
+      event: 'comms.outbox.updated', data: { action: 'prepared' },
+    }).catch(() => undefined)
+  }
   const result = {
     added: prepared.replayed ? 0 : prepared.created.length, items: prepared.created,
     replayed: Boolean(prepared.replayed), replaced: prepared.replayed ? [] : prepared.replaced,
@@ -214,6 +220,11 @@ export const runClientsMessageReviseTool = async (
   const result = await context.prisma.$transaction((tx) => reviseOutboxItems(tx, scopeOf(context),
     parsed.data.messages, new Date(), { writableEndpoints, checks,
       key: parsed.data.idempotencyKey ?? callKey(context, input) }))
+  if (result.revised.length > 0) {
+    await context.realtimeTransport?.publishWs([teamScope(context.channel.organizationId, resolveRunTeamId(context))], {
+      event: 'comms.outbox.updated', data: { action: 'rewritten' },
+    }).catch(() => undefined)
+  }
   const { refused, replayed } = result
   const sentence = result.revised.length === 0 ? 'Nothing was rewritten.'
     : `${result.revised.length} rewritten ${result.revised.length === 1 ? 'message is' : 'messages are'} back in `
