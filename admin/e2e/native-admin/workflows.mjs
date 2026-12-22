@@ -12,7 +12,6 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
   ], dependencies: [{ from: id(1), to: id(2), requiredState: 'merged' }],
   graph: { schemaVersion: 2, monitors: [], loops: [], edges: [],
     nodes: [{ type: 'hold', id: 'check', title: 'Review drawing', reason: 'Awaiting feedback' }] } }
-  let canManage = true
   const library = createNativeWorkflowLibrary()
   const actions = []
   await page.route('**/api/v1/workflows**', route => {
@@ -21,11 +20,9 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
     if (address.includes('/workflows/v2/')) {
       const action = address.split('/v2/')[1]
       actions.push(action)
-      if (action === 'workflow_capabilities_list') return reply(route, { canManage })
-      if (action === 'workflow_list') return reply(route, [])
       if (action === 'workflow_context_preview') return reply(route, { ticket: { title: 'Print proofs' } })
       if (action === 'workflow_plan_get') return reply(route, { plan, version: 3 })
-      return route.fallback()
+      return library.respond(route) ?? route.fallback()
     }
     if (address.endsWith('/install')) return reply(route, { id: id(4), workflowTemplateId: library.templates[0].id })
     if (address.endsWith('/run')) return reply(route, { id: id(5), installationId: id(4) })
@@ -124,7 +121,7 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
   await closed()
   assert.ok((await screen()).items.some(row => row.detail === 'Deployed'))
   actions.length = 0
-  canManage = false
+  library.canManage = false
   await page.goto(path + '?schema=2&view=ticket&ticket=' + ticketId)
   await visible('read-only')
   await visible('canvas')

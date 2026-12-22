@@ -3,12 +3,19 @@
 export function createNativeWorkflowLibrary(initial = []) {
   const path = '/api/v1/workflows'
   const templates = [...initial]
-  const respond = route => {
+  const library = { templates, canManage: true, respond }
+  function respond(route) {
     const request = route.request()
     const { pathname } = new URL(request.url())
     const reply = data => route.fulfill({ json: { data, ...(Array.isArray(data) ? {
       meta: { total: data.length, nextCursor: null, prevCursor: null, hasMore: false },
     } : {}) } })
+    if (request.method() === 'POST') {
+      if (pathname === path + '/v2/workflow_capabilities_list') {
+        return reply({ schemaVersion: 2, canManage: library.canManage })
+      }
+      if (pathname === path + '/v2/workflow_list' && library.canManage) return reply([])
+    }
     const existing = templates.find(template => pathname === path + '/' + template.id)
     if (request.method() === 'GET') {
       if (pathname === path) return reply(templates)
@@ -43,5 +50,5 @@ export function createNativeWorkflowLibrary(initial = []) {
     templates.push(created)
     return reply(created)
   }
-  return { templates, respond }
+  return library
 }
