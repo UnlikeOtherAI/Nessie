@@ -7,6 +7,7 @@
     "New steps have space for their outputs. You can drop a connection on either side of an input dot, and expressions keep the case you type.",
     "The theme preview shows the full team and organisation logos on the theme’s sidebar colour.",
     "The time and status icons stay visible above the step picker.",
+    "Finance in Admin opens the Android Finance settings screen.",
     "Opening a supervised conversation no longer loads the People list in the background."
   ]
 }
