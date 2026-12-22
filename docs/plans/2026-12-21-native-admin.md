@@ -68,6 +68,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Connected accounts preserves all six personal tabs. Google callbacks go to Google. Calendar visibility and grants, mailbox transfers, project provider sign-in, browser activity and AI plan controls share the existing account services. Desktop-only enrollment stays on the computer.
 
+* Session debug uses the existing one-off code dialog logic. The super-user and UOA checks run before the action is available. Closing the sheet removes the code from the native presentation. Verification only covers access and opening and closing the dialog. No real sign-in codes were requested.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -183,7 +185,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | Native |
 | `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | Native |
 | `/admin/advanced/push` | `PushCredentialsPage` | Native |
-| `/admin/advanced/debug` | `SessionDebugPage` | Hosted |
+| `/admin/advanced/debug` | `SessionDebugPage` | Native |
 | `/admin/personal/profile` | `SettingsProfilePage` | Hosted |
 | `/admin/personal/notifications` | `NotificationsPage` | Native |
 | `/admin/personal/appearance` | `AppearancePage` | Hosted |

@@ -3,7 +3,7 @@ import { DEFAULT_SIGNATURE_DESIGN, EMAIL_MEDIA_LIMITS, SIGNATURE_PICTURE_UPLOAD_
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
-import type { AdminItem, AdminSheet } from '../../../lib/native-admin-presentation'
+import type { AdminItem, AdminSheet, FormValues } from '../../../lib/native-admin-presentation'
 import type { useSignatureForm } from '../email-signatures/CompanySignaturePanel'
 import { SIGNATURE_STARTS, signatureSample } from '../email-signatures/SignatureDesignGallery'
 
@@ -26,7 +26,7 @@ export function useSignatureAppearance(model: Model, revision: number, refresh: 
   const field = (key: string, label: string, value: string, limit: number, write: (value: string) => void) => {
     const id = key + instance + '-' + revision
     items.push({ id, form: id, kind: key === 'fine' ? 'area' : 'field', label, value, limit,
-      disabled, run: input => write(input[id]!) })
+      disabled, run: (input: FormValues) => write(input[id]!) })
   }
   const label = (kind: Picture) => kind === 'inline' ? common('attachmentImage.image') : t(`design.${kind}`)
   const picture = (kind: Picture) => {

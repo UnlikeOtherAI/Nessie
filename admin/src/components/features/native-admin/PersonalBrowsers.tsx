@@ -11,15 +11,15 @@ import { AdminContent, useAdminList } from './AdminContent'
 import { BrowserHome } from './BrowserHome'
 
 function useBrowserLogins() {
-  const { t, i18n } = useTranslation('browserCloud')
+  const { t: browserT, i18n } = useTranslation('browserCloud')
   const logins = useMyBrowserLogins()
   const { state } = useAdminList()
-  const items = state(logins, t('cloud.accountsLoadFailed'), 'logins-') ?? []
+  const items = state(logins, browserT('cloud.accountsLoadFailed'), 'logins-') ?? []
   const rows = logins.data?.logins ?? []
-  if (rows.length) items.push({ id: 'logins', kind: 'row', label: t('agent.lastState'),
-    detail: t('agent.loginsDescription') })
+  if (rows.length) items.push({ id: 'logins', kind: 'row', label: browserT('agent.lastState'),
+    detail: browserT('agent.loginsDescription') })
   for (const row of rows) items.push({ id: 'login-' + row.id, kind: 'row', label: row.serviceHint,
-    detail: t(row.session === 'team' ? 'agent.loginTeam' : 'agent.loginPersonal'),
+    detail: browserT(row.session === 'team' ? 'agent.loginTeam' : 'agent.loginPersonal'),
     meta: new Date(row.createdAt).toLocaleDateString(i18n.resolvedLanguage) })
   return items
 }

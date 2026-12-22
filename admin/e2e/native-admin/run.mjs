@@ -32,7 +32,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -166,6 +166,8 @@ async function check(browser, platform, formFactor, width, flowCheck) {
       // Separate the cold Vite module load from the deadline for a control on a mounted screen.
       await page.waitForFunction(() => !!window.probe?.owner, undefined, { timeout: 90_000 })
     }
+    await visit('debug')
+    await visible('denied')
     await visit('tool-feedback')
     await visible('denied')
     await visit('health')
@@ -180,6 +182,13 @@ async function check(browser, platform, formFactor, width, flowCheck) {
     await visible('denied')
     assert.equal(fixtures.access.protectedReads, 0)
     fixtures.access.operator = true
+    await visit('debug')
+    await notice('issue')
+    await tap('close')
+    await visible('create')
+    await tap('create')
+    await notice('issue')
+    assert.ok(requests.every(path => !path.includes('debug-login/')))
     await checkTemplates({ page, visit, visible, tap, command, send, notice, fixtures })
     await visit('health')
     await visible('unavailable')

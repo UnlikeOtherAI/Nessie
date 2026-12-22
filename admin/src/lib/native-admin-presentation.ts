@@ -32,7 +32,7 @@ export type AdminItem = { id: string } & (
   | { kind: 'mailFile'; fileId: string; mime: string; sizeBytes: string; label: string }
   | { kind: 'markdown'; value: string }
   | { kind: 'message'; label: string; meta: string; value: string; copy: string }
-  | { kind: 'code'; label: string; value: string; copy: string; copied: string }
+  | { kind: 'code'; label: string; value: string; sensitive?: boolean; copy: string; copied: string }
   | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }
   | { kind: 'empty'; label: string; detail?: string }
   | { kind: 'loading'; label?: string }

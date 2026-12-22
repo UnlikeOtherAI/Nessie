@@ -244,7 +244,13 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 NessieCodeBlock(value)
                 NessieButton(item.text(if (copied.value) "copied" else "copy"), {
                     context.getSystemService(ClipboardManager::class.java)?.let {
-                        it.setPrimaryClip(ClipData.newPlainText(label, value))
+                        val clip = ClipData.newPlainText(label, value)
+                        if (item.optBoolean("sensitive")) {
+                            clip.description.extras = android.os.PersistableBundle().apply {
+                                putBoolean("android.content.extra.IS_SENSITIVE", true)
+                            }
+                        }
+                        it.setPrimaryClip(clip)
                         copied.value = true
                     }
                 }, variant = NessieButtonVariant.Secondary)

@@ -224,7 +224,7 @@ struct NativeAdminPage: View {
         text: item.value ?? "",
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
     case .code:
-      AdminCopyField(item: item).nessiePageMargin()
+      AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
     case .templateUpload, .newsImage, .signatureImage, .smsEvidence:
@@ -271,9 +271,17 @@ private struct AdminCopyField: View {
     NessieFormField(item.label ?? "") {
       NessieCodeBlock(item.value ?? "")
       NessieButton((copied ? item.copied : item.copy) ?? "", variant: .secondary) {
-        UIPasteboard.general.string = item.value
+        guard let value = item.value else { return }
+        if item.sensitive == true {
+          UIPasteboard.general.setItems([["public.utf8-plain-text": value]], options: [
+            .localOnly: true, .expirationDate: Date().addingTimeInterval(1_800)
+          ])
+        } else {
+          UIPasteboard.general.string = value
+        }
         copied = true
       }
+      .onChange(of: item.value) { _, _ in copied = false }
       .task(id: copied) {
         guard copied else { return }
         try? await Task.sleep(for: .seconds(2))

@@ -93,7 +93,7 @@ function DeviceSignIn({ provider, subscriptionId, onClose, ...frame }: LinkProps
   else if (phase.kind === 'error') items.push({ id: 'error', kind: 'notice', label: phase.message, tone: 'danger' })
   else if (phase.kind === 'waiting') {
     const { verificationUriComplete, verificationUri, userCode } = phase.start
-    items.push({ id: 'code', kind: 'code', label: t('device.instructions'), value: userCode,
+    items.push({ id: 'code', kind: 'code', sensitive: true, label: t('device.instructions'), value: userCode,
       copy: t('device.copyCode'), copied: t('device.copied') },
     { id: 'open', kind: 'button', label: t('device.openPage'), primary: true,
       run: () => void openExternalAuthorizationUrl(verificationUriComplete ?? verificationUri) },

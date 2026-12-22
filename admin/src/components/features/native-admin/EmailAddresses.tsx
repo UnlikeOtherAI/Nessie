@@ -20,7 +20,7 @@ const tabs = ['addresses', 'signature'] as const
 
 export default function EmailAddresses({ publish }: AdminPublisher) {
   const { me } = useAuthSession()
-  const { t } = useTranslation('settingsConnections')
+  const { t: accountsT } = useTranslation('settingsConnections')
   const admin = useIsOrganizationAdmin()
   const team = useSessionTeam()
   const teamId = me?.context.teamId
@@ -28,19 +28,19 @@ export default function EmailAddresses({ publish }: AdminPublisher) {
   const catalog = useSignatureCatalog()
   const showSignatures = admin || catalog.data?.canManageTeam
   const [tab, select] = useTabParam('tab', showSignatures || catalog.isPending ? tabs : ['addresses'], 'addresses')
-  const title = t('emailAddresses.title')
+  const title = accountsT('emailAddresses.title')
   const items: AdminItem[] = []
   if (canManage && team && team.id === teamId) items.push({ id: 'team', kind: 'notice',
-    label: t('emailAddresses.subtitle', { team: team.name }) })
+    label: accountsT('emailAddresses.subtitle', { team: team.name }) })
   if (showSignatures) items.push({ id: 'tabs', kind: 'tabs', label: title, selected: tab,
-    choices: tabs.map(id => ({ id, label: t(`emailAddresses.tabs.${id}`), run: () => select(id) })) })
+    choices: tabs.map(id => ({ id, label: accountsT(`emailAddresses.tabs.${id}`), run: () => select(id) })) })
   const key = [me?.user.id, me?.context.organizationId, teamId].join('/')
   if (tab === 'signature') return <CompanySignature key={key} title={title} items={items} publish={publish} />
   return <Addresses key={key} title={title} items={items} publish={publish} teamId={canManage ? teamId : null} />
 }
 
 function Addresses({ teamId, ...frame }: AccountFrame & { teamId?: string | null }) {
-  const { t } = useTranslation('settingsConnections')
+  const { t: accountsT } = useTranslation('settingsConnections')
   const [connecting, show] = useState(false)
   const shared = useAccounts(teamId ? teamAccountsScope(teamId) : '', Boolean(teamId))
   const personal = useAccounts('me')
@@ -48,23 +48,23 @@ function Addresses({ teamId, ...frame }: AccountFrame & { teamId?: string | null
   const { state } = useAdminList()
   const open = useOpenRoute()
   const items = [...frame.items]
-  if (teamId) items.push({ id: 'add', kind: 'button', label: t('emailAddresses.add'),
+  if (teamId) items.push({ id: 'add', kind: 'button', label: accountsT('emailAddresses.add'),
     primary: true, run: () => void open(ADD_EMAIL_ADDRESS_PATH) })
-  items.push({ id: 'connect-personal', kind: 'button', label: t('emailAddresses.connectPersonal'),
+  items.push({ id: 'connect-personal', kind: 'button', label: accountsT('emailAddresses.connectPersonal'),
     primary: !teamId, run: () => show(true) })
   const pending = state({
     isPending: personal.isPending || (!!teamId && shared.isPending),
     isError: personal.isError || (!!teamId && shared.isError),
     refetch: () => { void personal.refetch(); if (teamId) void shared.refetch() },
-  }, t('emailAddresses.loadError'))
+  }, accountsT('emailAddresses.loadError'))
   const accounts = [...(teamId ? shared.data?.accounts ?? [] : []), ...(personal.data?.accounts ?? [])]
     .filter(row => row.purpose === 'mail' && (row.kind === 'mailbox' || row.kind === 'comms'))
   if (pending) items.push(...pending)
   else if (!accounts.length) items.push({ id: 'empty', kind: 'empty',
-    label: t(teamId ? 'emailAddresses.empty' : 'page.emailEmpty') })
+    label: accountsT(teamId ? 'emailAddresses.empty' : 'page.emailEmpty') })
   else items.push(...rows(accounts, emailAddressPath))
-  items.push({ id: 'help', kind: 'row', label: t('emailAddresses.helpTitle'),
-    detail: t(teamId ? 'emailAddresses.help' : 'emailAddresses.personalHelp') })
+  items.push({ id: 'help', kind: 'row', label: accountsT('emailAddresses.helpTitle'),
+    detail: accountsT(teamId ? 'emailAddresses.help' : 'emailAddresses.personalHelp') })
   if (connecting) return <PersonalMailbox {...frame} items={items} close={() => show(false)} />
   return <AdminContent {...frame} items={items} />
 }

@@ -5,7 +5,7 @@ import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { smsDocumentLabel, smsDocumentTypeName, smsRequirementControl, smsRequirementHint, smsRequirementLabel,
   smsRequirementOptions } from '../../../facades/sms/requirement-display'
 import { countryOptions } from '../../../lib/countries'
-import type { AdminItem } from '../../../lib/native-admin-presentation'
+import type { AdminItem, FormValues } from '../../../lib/native-admin-presentation'
 import { smsReviewEnabled } from '../../../lib/sms-review'
 import { useApplicationDocument, type DocumentProps } from '../sms/ApplicationDocument'
 import { useApplicationRequirements, type RequirementProps } from '../sms/ApplicationRequirements'
@@ -68,7 +68,7 @@ export function PhoneRequirements({ context, ...frame }: AccountFrame & { contex
         label: comment ? t('noteForReview') : label, required: row.required,
         detail: comment ? t('noteForReviewHelp') : [help, checking
           && t(register.checking ? 'registerChecking' : 'registerFound')].filter(Boolean).join('\n'),
-        run: input => set(input[id]!) })
+        run: (input: FormValues) => set(input[id]!) })
     }
     if (error) items.push({ id: id + '-error', kind: 'notice', tone: 'danger', label: error })
   }

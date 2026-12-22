@@ -18,7 +18,7 @@ import { AdminContent, useAdminList } from './AdminContent'
 type Props = AccountFrame & { connectionId: string; canManage: boolean; onGone: () => void }
 
 export function MailboxSettings({ connectionId, canManage, onGone, ...frame }: Props) {
-  const { t } = useTranslation('settingsConnections')
+  const { t: accountsT } = useTranslation('settingsConnections')
   const { t: setup } = useTranslation('mailConnections')
   const { t: common } = useTranslation('common')
   const { state } = useAdminList()
@@ -30,31 +30,31 @@ export function MailboxSettings({ connectionId, canManage, onGone, ...frame }: P
   const items = [...frame.items]
   const section = useAccountSection({ ...frame, items })
   const row = connections.data?.connections.find(entry => entry.id === connectionId)
-  const pending = state(connections, t('accountPage.loadError'), 'mailbox-')
+  const pending = state(connections, accountsT('accountPage.loadError'), 'mailbox-')
   if (pending || !row) return <AdminContent {...frame} items={[...items, ...pending ?? []]} />
-  items.push({ id: 'status', kind: 'notice', label: t('mailboxAccountControls.live', { address: row.address }) })
-  if (row.status === 'active') items.push({ id: 'mail', kind: 'row', label: t('mailboxAccountControls.openMail'),
+  items.push({ id: 'status', kind: 'notice', label: accountsT('mailboxAccountControls.live', { address: row.address }) })
+  if (row.status === 'active') items.push({ id: 'mail', kind: 'row', label: accountsT('mailboxAccountControls.openMail'),
     run: () => void open('/mail/mailbox/' + encodeURIComponent(connectionId)) })
   if (!canManage) return <AdminContent {...frame} items={items} />
   items.push({ id: 'edit', kind: 'button', label: setup('edit.button'), run: () => show('edit') },
-    { id: 'test', kind: 'button', label: t(test.isPending ? 'mailboxAccountControls.testing' : 'mailboxAccountControls.test'),
+    { id: 'test', kind: 'button', label: accountsT(test.isPending ? 'mailboxAccountControls.testing' : 'mailboxAccountControls.test'),
       disabled: test.isPending, run: () => test.mutate(connectionId) })
-  if (test.isError) items.push({ id: 'failed', kind: 'notice', tone: 'danger', label: t('mailboxAccountControls.testFailed') })
+  if (test.isError) items.push({ id: 'failed', kind: 'notice', tone: 'danger', label: accountsT('mailboxAccountControls.testFailed') })
   if (test.data) items.push({ id: 'tested', kind: 'notice', label: test.data.detail })
-  const label = t('mailboxAccountControls.disconnect')
+  const label = accountsT('mailboxAccountControls.disconnect')
   items.push({ id: 'disconnect', kind: 'button', label, danger: true, run: () => { disconnect.reset(); show('disconnect') } })
   const close = () => { if (!disconnect.isPending) show(undefined) }
   if (panel === 'edit') return <Editor {...section(setup('edit.title'), close)} connectionId={connectionId} close={close} />
   if (panel === 'disconnect') {
     const controls: AdminItem[] = [{ id: 'warning', kind: 'notice', tone: 'warning',
-      label: t(row.scope === 'team' ? 'mailboxAccountControls.teamDisconnect' : 'mailboxAccountControls.userDisconnect') }]
+      label: accountsT(row.scope === 'team' ? 'mailboxAccountControls.teamDisconnect' : 'mailboxAccountControls.userDisconnect') }]
     if (disconnect.isError) controls.push({ id: 'error', kind: 'notice', tone: 'danger',
-      label: t('mailboxAccountControls.disconnectFailed') })
+      label: accountsT('mailboxAccountControls.disconnectFailed') })
     controls.push({ id: 'confirm', kind: 'button', danger: true, label, disabled: disconnect.isPending,
       run: () => disconnect.mutate(connectionId, { onSuccess: onGone }) },
     { id: 'cancel', kind: 'button', label: common('cancel'), disabled: disconnect.isPending, run: close })
     return <AdminContent {...frame} items={items} sheet={{ close, items: controls,
-      title: t('mailboxAccountControls.disconnectTitle', { name: row.label }) }} />
+      title: accountsT('mailboxAccountControls.disconnectTitle', { name: row.label }) }} />
   }
   if (row.scope === 'user') return <Transfer {...frame} items={items} onTransferred={onGone}
     source={{ id: row.id, kind: 'mailbox', address: row.address }} />

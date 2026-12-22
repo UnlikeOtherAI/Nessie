@@ -132,7 +132,7 @@ struct AdminSnapshot: Decodable {
     let fileId, mime, html: String?
     let required: Bool?
     let limit: Int?
-    let danger, primary, disabled, avatar, checked: Bool?
+    let danger, primary, disabled, avatar, checked, sensitive: Bool?
     let run, page, pageCount, previous, next: Int?
     let choices: [Choice]?
   }
