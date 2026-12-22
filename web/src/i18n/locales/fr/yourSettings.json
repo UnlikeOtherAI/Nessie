@@ -10,7 +10,8 @@
     "where": {
       "title": "Où le trouver",
       "text": [
-        "Ouvrez le menu de votre compte → <strong>Vos paramètres</strong>."
+        "Ouvrez le menu de votre compte → <strong>Vos paramètres</strong>.",
+        "Sur iOS et Android, sélectionnez votre équipe avant d’ouvrir <strong>Admin</strong>. Si cette rubrique n’apparaît pas, cherchez-la dans <strong>Plus</strong>. Vos droits dans cette équipe déterminent les réglages que vous pouvez modifier."
       ],
       "items": [
         "<strong>Profil</strong> — votre apparence.",

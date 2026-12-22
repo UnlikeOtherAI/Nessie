@@ -383,3 +383,19 @@ test('team and ticket workflows admit only the version, view and explicit record
     assert.equal(nativeAdminPage(path + query), undefined)
   }
 })
+
+test('agent details keep entitled tab navigation, skill references and memory pages inside their agent', () => {
+  const id = '11111111-1111-4111-8111-111111111121'
+  const route = '/admin/agents/' + id
+  for (const query of ['', '?assistant=help', '?tab=sub-agents&job=' + id, '?tab=documents&view=list',
+    '?tab=memories&memoryScope=personal&saved-page=2', '?tab=skills&skill=' + id + '&skillPath=notes%2Ffirst.md',
+    '?tab=activity&agentMessages-limit=50', '?tab=access', '?tab=advanced', '?tab=settings']) {
+    assert.equal(nativeAdminPage(route + query), 'agent')
+  }
+  for (const query of ['tab=access&tab=about', 'tab=credentials', 'assistant=super', 'job=none',
+    'skillPath=notes', 'skill=' + id + '&skillPath=..%2Ffile', 'tab=memories&teamId=' + id, 'memoryScope=all']) {
+    assert.equal(nativeAdminPage(route + '?' + query), undefined)
+  }
+  assert.equal(nativeAdminPage('/admin/agents/new'), 'newAgent')
+  assert.equal(nativeAdminPage('/admin/agents/not-an-id'), undefined)
+})

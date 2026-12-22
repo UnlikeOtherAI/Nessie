@@ -17,12 +17,17 @@ const duration = (ms: number): string =>
 
 const FORMAT: RunTimingFormat = { count: formatTokens, duration }
 
-const RunTimingRecord = ({ runId }: { runId: string }) => {
+export function useTimingRecord(runId: string) {
   const { t } = useTranslation('operations')
   const query = useRunTiming(runId, true)
   const text = ({ key, values }: RunTimingText): string => t(key, Object.fromEntries(
     Object.entries(values ?? {}).map(([name, value]) => [name, typeof value === 'string' ? value : t(value.key)]),
   ))
+  return { t, query, text, duration, format: FORMAT }
+}
+
+const RunTimingRecord = ({ runId }: { runId: string }) => {
+  const { t, query, text } = useTimingRecord(runId)
   return (
     <QueryState query={query} loadingLabel={t('runTiming.loading')} errorLabel={t('runTiming.loadFailed')}>
       {() => {

@@ -23,7 +23,7 @@ import { MailboxSenderList } from './MailboxSenderList'
  * may write emails for a person to send. Everyone who can open the agent also
  * has their own switch for the emails it sends the people who ask for them.
  */
-export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
+export function useAgentEmailPage(agentId: string) {
   const { t } = useTranslation('agents')
   const config = useAgentEmailConfig()
   const mailboxQuery = useAgentMailbox(agentId)
@@ -57,6 +57,13 @@ export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
   })
   const savedInstructions = mailbox?.incomingInstructions ?? ''
   const typedInstructions = instructions ?? savedInstructions
+  return { t, config, mailboxQuery, mailbox, canManage, signatureOverview, setInstructions, pending,
+    error, update, sender, savedInstructions, typedInstructions }
+}
+
+export const AgentEmailSection = ({ agentId }: { agentId: string }) => {
+  const { t, config, mailboxQuery, mailbox, canManage, signatureOverview, setInstructions, pending,
+    error, update, sender, savedInstructions, typedInstructions } = useAgentEmailPage(agentId)
   return (
     <QueryState errorLabel={t('email.loadFailed')} loadingLabel={t('email.loading')} query={config}>
       {() => !config.data?.available ? <Notice tone="info">{t('email.unavailable')}</Notice> : (

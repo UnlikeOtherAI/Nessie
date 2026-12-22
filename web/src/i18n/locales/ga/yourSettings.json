@@ -10,7 +10,8 @@
     "where": {
       "title": "Cá háit a bhfaighidh tú é",
       "text": [
-        "Oscail roghchlár do chuntais → <strong>Do shocruithe</strong>."
+        "Oscail roghchlár do chuntais → <strong>Do shocruithe</strong>.",
+        "Ar iOS agus Android, roghnaigh d’fhoireann sula n-osclaíonn tú <strong>Admin</strong>. Mura bhfeiceann tú an rogha sin, féach faoi <strong>Tuilleadh</strong>. Braitheann na socruithe is féidir leat a athrú ar na ceadanna atá agat san fhoireann sin."
       ],
       "items": [
         "<strong>Próifíl</strong> — an chuma atá ort.",

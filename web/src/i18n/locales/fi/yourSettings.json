@@ -10,7 +10,8 @@
     "where": {
       "title": "Mistä löydät sen",
       "text": [
-        "Avaa tilivalikko → <strong>Asetuksesi</strong>."
+        "Avaa tilivalikko → <strong>Asetuksesi</strong>.",
+        "Valitse iOS- ja Android-laitteella ensin tiimisi ja avaa sitten <strong>Ylläpito</strong>. Jos vaihtoehtoa ei näy, etsi se kohdasta <strong>Lisää</strong>. Tiimikohtaiset käyttöoikeutesi määräävät, mitä asetuksia voit muuttaa."
       ],
       "items": [
         "<strong>Profiili</strong> — miltä näytät.",

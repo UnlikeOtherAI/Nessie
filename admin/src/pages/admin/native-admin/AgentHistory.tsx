@@ -7,6 +7,8 @@ import { communicationPath, useAgentCommunications } from '../../../facades/agen
 import { conversationDisplayTitle, conversationRoomLabel } from '../../../facades/agents/conversations/conversation-presentation'
 import { ongoingShowMore, ongoingWindow } from '../../../facades/agents/conversations/ongoing-window'
 import { useAgentConversationRows } from '../../../facades/agents/conversations/useAgentConversationRows'
+import { agentMessageDisplayText } from '../../../i18n/agent-failure-notice'
+import { conversationBodyLine } from '../../../components/features/agents/conversations/conversation-status'
 import { useAgents } from '../../../facades/agents/hooks'
 import { useBulkRead } from '../../../facades/threads/bulk-read'
 import { conversationPath } from '../../../lib/conversation-path'
@@ -32,20 +34,26 @@ export default function AgentHistory({ publish }: AdminPublisher) {
 }
 
 function History({ agentId, title, publish }: AdminPublisher & { agentId: string; title: string }) {
+  const items = useConversationItems(agentId, title)
+  return <AdminContent publish={publish} title={title} items={items} />
+}
+
+export function useConversationItems(agentId: string, title: string, activity = false) {
   const { t, i18n } = useTranslation('agentConversations')
   const { t: inbox } = useTranslation('inbox')
   const [expanded, setExpanded] = useState(false)
   const [search, setSearch] = useState('')
   const open = useOpenRoute()
   const bulk = useBulkRead()
-  const pageSize = AGENT_CONVERSATION_BROWSER_PAGE_SIZE
-  const { conversations, query, ongoing, searching } = useAgentConversationRows({
-    activeThreadId: null, agentId, hideEmptyRooms: true, roomId: null, pageSize, search,
-    shape: { kind: 'dm' }, refetchInterval: openListCadence,
+  const pageSize = activity ? undefined : AGENT_CONVERSATION_BROWSER_PAGE_SIZE
+  const { conversations, query, ongoing, searching, folds } = useAgentConversationRows({
+    activeThreadId: null, agentId, hideEmptyRooms: !activity, roomId: null, pageSize, search,
+    shape: { kind: activity ? 'all' : 'dm' }, refetchInterval: activity ? undefined : openListCadence,
   })
   const enabled = useSectionFeatures().enabled('admin')
   const exchanges = useAgentCommunications(agentId, { enabled, pageSize, search })
-  const items: AdminItem[] = [
+  const [opened, expand] = useState<Record<string, boolean>>({})
+  const items: AdminItem[] = activity ? [] : [
     { kind: 'field', id: 'keywords', label: t('browser.searchLabel', { name: title }), value: search,
       form: 'search', placeholder: t('browser.searchPlaceholder'), limit: CONVERSATION_SEARCH_MAX_CHARS },
     { kind: 'submit', id: 'search', form: 'search', label: t('browser.searchPlaceholder'), run: values => {
@@ -55,7 +63,8 @@ function History({ agentId, title, publish }: AdminPublisher & { agentId: string
   ]
   const chatRow = (chat: AgentConversationRecord): AdminItem => ({
     kind: 'row', id: chat.id, label: conversationDisplayTitle(chat),
-    detail: [chat.source && t(`source.${chat.source.kind}`), conversationRoomLabel(chat.channel)].filter(Boolean).join(' · '),
+    detail: activity ? conversationBodyLine(chat, t('body.noMessagesYet'))
+      : [chat.source && t(`source.${chat.source.kind}`), conversationRoomLabel(chat.channel)].filter(Boolean).join(' · '),
     meta: chat.unreadCount ? String(chat.unreadCount) : undefined,
     run: () => void open(conversationPath(chat)),
     choices: chat.unreadCount && !bulk.isPending ? [{ id: 'read', label: inbox('markAllRead'),
@@ -86,7 +95,10 @@ function History({ agentId, title, publish }: AdminPublisher & { agentId: string
     const format = new Intl.ListFormat(i18n.language, { style: 'short', type: 'conjunction' })
     for (const entry of exchanges.items) {
       const names = format.format(entry.participants.filter(agent => agent.id !== agentId).map(agent => agent.name))
-      ordinary.push({ at: entry.lastActivityAt, item: { kind: 'row', id: entry.id, detail: entry.channel.label,
+      ordinary.push({ at: entry.lastActivityAt, item: { kind: 'row', id: entry.id,
+        detail: activity ? agentMessageDisplayText({ content: entry.lastMessagePreview,
+          ...(entry.lastMessageNotice ? { metadata: { agentPresentationNotice: entry.lastMessageNotice } } : {}),
+        }) : entry.channel.label,
         label: [names, entry.title].filter(Boolean).join(' · '),
         run: () => void open(communicationPath(agentId, entry.id)) } })
     }
@@ -102,6 +114,18 @@ function History({ agentId, title, publish }: AdminPublisher & { agentId: string
       if (query.hasNextPage) void query.fetchNextPage()
       if (enabled && exchanges.hasNextPage) void exchanges.fetchNextPage()
     } })
-  if (items.length === 2) items.push({ kind: 'empty', id: 'empty', label: t(searching ? 'list.noMatches' : 'list.empty') })
-  return <AdminContent publish={publish} title={title} items={items} />
+  for (const fold of folds) {
+    const { kind, rows, query: source } = fold
+    addStatus('fold-' + kind, source)
+    if (!rows.length) continue
+    items.push({ id: 'show-' + kind, kind: 'row', label: t('list.' + kind + 's'),
+      meta: String(rows.length) + (source.hasNextPage ? '+' : ''),
+      run: () => expand(old => ({ ...old, [kind]: !old[kind] })) })
+    if (!opened[kind]) continue
+    items.push(...rows.map(chatRow))
+    if (source.hasNextPage) items.push({ id: 'more-' + kind, kind: 'button', label: t('list.showMore'),
+      disabled: source.isFetchingNextPage, run: () => void source.fetchNextPage() })
+  }
+  if (items.length === (activity ? 0 : 2)) items.push({ kind: 'empty', id: 'empty', label: t(searching ? 'list.noMatches' : 'list.empty') })
+  return items
 }

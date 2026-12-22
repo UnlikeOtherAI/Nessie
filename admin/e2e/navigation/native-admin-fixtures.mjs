@@ -200,6 +200,7 @@ export function createNativeAdminFixtures() {
       })
     }
     if (request.method() === 'GET') {
+      if (pathname === '/api/v1/executors/executor-sessions/catalog') return result({ sections: [] })
       if (pathname === '/api/v1/agents') {
         const tab = searchParams.get('listTab')
         const rows = stats.deletes || (tab && tab !== 'shared') ? [] : [agent]
@@ -219,5 +220,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { get organizationId() { return identity?.context.organizationId }, get teamId() { return identity?.context.teamId }, agent, body, stats, todos, mail, publishing, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
+  return { get organizationId() { return identity?.context.organizationId }, get teamId() { return identity?.context.teamId }, agent, body, page, stats, todos, mail, publishing, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
 }

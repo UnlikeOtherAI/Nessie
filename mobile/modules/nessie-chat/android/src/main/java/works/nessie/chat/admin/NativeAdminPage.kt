@@ -26,12 +26,10 @@ internal fun NativeAdminPage(session: PageSession) {
     val snapshot = session.route.adminScreen
     val screen = snapshot?.obj("screen")
     val title = screen?.text("title") ?: session.copy("Loading…")
+    val catalog = screen?.text("sessionView") == "catalog" &&
+        session.uri.pathSegments == listOf("admin", "computers", "sessions")
+    val actions = rememberActions()
     when (screen?.text("sessionView")) {
-        "catalog" -> if (session.uri.pathSegments == listOf("admin", "computers", "sessions")) {
-            val actions = rememberActions()
-            DevScreen(session, title, actions) { DevCatalog(session, actions) }
-            return
-        }
         "detail" -> {
             val parts = session.uri.pathSegments
             if (parts.size == 5 && parts.take(2) == listOf("admin", "computers") && parts[3] == "sessions") {
@@ -42,7 +40,7 @@ internal fun NativeAdminPage(session: PageSession) {
     }
     NessieScreen(topBar = {
         NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
-    }) {
+    }, onRefresh = if (catalog) ({ actions.refresh() }) else null) {
         if (snapshot == null || screen == null) {
             NessieSpinner()
         } else {
@@ -64,6 +62,10 @@ internal fun NativeAdminPage(session: PageSession) {
                     item.has("form") && item.has("value") && item.optInt("run") > 0 &&
                         drafts.containsKey(item.id) && drafts[item.id] != item.text("value")
                 }?.let { send(it.optInt("run")) }
+            }
+            if (catalog) {
+                actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+                DevCatalog(session, actions)
             }
             screen.rows("items").forEach { item ->
                 key(item.id) { AdminControl(item, drafts, send) }

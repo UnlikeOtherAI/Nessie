@@ -19,7 +19,8 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import type { AdminItem, AdminSheet } from '../../../lib/native-admin-presentation'
 import { pick, textField } from './AdminFields'
 
-export function useAgentText(form: AgentConfigForm, readOnly = false) {
+export function useAgentText(form: AgentConfigForm, readOnly = false,
+  locked: { instructions?: boolean; style?: boolean } = {}) {
   const { t } = useTranslation('agentPage')
   const { t: agents } = useTranslation('agents')
   const { t: setup } = useTranslation('agentSetup')
@@ -27,21 +28,22 @@ export function useAgentText(form: AgentConfigForm, readOnly = false) {
   const [more, expand] = useState(false)
   const { state, edit } = form
   const identity = [
-    textField('name', t('config.name'), state.name, edit.name, { disabled: readOnly, required: true,
+    textField('name', t('config.name'), state.name, next => edit.name(next, form.isEdit), { disabled: readOnly, required: true,
       placeholder: t('config.namePlaceholder'), error: form.isEdit && !state.name.trim() ? t('config.nameRequired') : undefined }),
-    textField('role', t('config.role'), state.role, edit.role,
+    textField('role', t('config.role'), state.role, next => edit.role(next, form.isEdit),
       { disabled: readOnly, placeholder: t('config.rolePlaceholder') }),
   ]
   const behaviour: AdminItem[] = [
     textField('instructions', t('config.instructions'), state.systemPrompt, edit.systemPrompt, { kind: 'area',
-      detail: t('config.instructionsHelp'), placeholder: t('config.instructionsPlaceholder'), disabled: readOnly }),
+      detail: t('config.instructionsHelp'), placeholder: t('config.instructionsPlaceholder'),
+      disabled: readOnly || locked.instructions }),
     { id: 'more-behaviour', kind: 'button', label: setup('advancedForm.more'), run: () => expand(!more) },
   ]
   if (more) {
     const options = [{ value: CUSTOM_STYLE_VALUE,
       label: agents(state.speakingStyle.trim() ? 'designer.speech.custom' : 'designer.speech.none') },
     ...AGENT_SPEAKING_STYLE_PRESETS.map(preset => ({ value: preset.id, label: preset.label }))]
-    if (!readOnly) behaviour.push(pick('style', agents('designer.speech.styleLabel'),
+    if (!readOnly && !locked.style) behaviour.push(pick('style', agents('designer.speech.styleLabel'),
       presetForText(state.speakingStyle), options, value => {
         const text = presetTextById(value)
         if (text === null) return
@@ -50,7 +52,7 @@ export function useAgentText(form: AgentConfigForm, readOnly = false) {
         edit.commitText()
       }))
     behaviour.push(textField('manner-' + version, agents('designer.speech.ariaLabel'), state.speakingStyle,
-      edit.speakingStyle, { disabled: readOnly, kind: 'area', limit: AGENT_SPEAKING_STYLE_MAX_CHARS,
+      edit.speakingStyle, { disabled: readOnly || locked.style, kind: 'area', limit: AGENT_SPEAKING_STYLE_MAX_CHARS,
         detail: agents('designer.speech.description'), placeholder: agents('designer.speech.placeholder') }))
   }
   return { identity, behaviour }

@@ -1,10 +1,11 @@
 import NessieUI
 import SwiftUI
 
-struct NativeAdminPage: View {
+struct NativeAdminPage<Catalog: View>: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let action: ChatAction
+  @ViewBuilder let catalog: () -> Catalog
   @State private var uploading = false
   @State private var drafts: [String: String] = [:]
 
@@ -41,17 +42,26 @@ struct NativeAdminPage: View {
     }
   }
 
-  var body: some View {
-    let sheet = api.adminScreen?.screen.sheet
-    NessieScreen {
-      if let snapshot = api.adminScreen, snapshot.path == api.path {
-        ForEach(snapshot.screen.items) { item in
-          control(item, in: snapshot)
+  @ViewBuilder private var content: some View {
+    if let snapshot = api.adminScreen, snapshot.path == api.path {
+      if snapshot.screen.sessionView == .catalog {
+        List {
+          catalog()
+          ForEach(snapshot.screen.items) { item in control(item, in: snapshot) }
         }
       } else {
-        NessieSpinner()
+        NessieScreen {
+          ForEach(snapshot.screen.items) { item in control(item, in: snapshot) }
+        }
       }
+    } else {
+      NessieSpinner()
     }
+  }
+
+  var body: some View {
+    let sheet = api.adminScreen?.screen.sheet
+    content
     .nessieSheet(sheet?.title ?? "", isPresented: Binding(
       get: { sheet != nil },
       set: { shown in

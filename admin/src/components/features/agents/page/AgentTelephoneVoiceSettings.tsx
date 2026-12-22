@@ -10,7 +10,7 @@ import { Skeleton } from '../../../primitives/Skeleton'
 type Props = { agentId: string; readOnly: boolean }
 
 /** Only Ledger-admitted voice models are selectable; unavailable providers stay visible. */
-export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
+export function useAgentTelephoneSettings(agentId: string) {
   const { t } = useTranslation('agentPage')
   const { models, choice } = useTelephoneVoice(agentId)
   const save = useSetTelephoneVoice(agentId)
@@ -26,6 +26,11 @@ export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
     save.mutate(next, { onSuccess: () => setDraft(null) })
   }
 
+  return { t, models, choice, save, options, current, voice, put }
+}
+
+export const AgentTelephoneVoiceSettings = ({ agentId, readOnly }: Props) => {
+  const { t, models, choice, save, options, current, voice, put } = useAgentTelephoneSettings(agentId)
   if (models.isPending || choice.isPending) return <Skeleton label={t('settings.telephoneLoading')} variant="list" />
   if (models.isError || choice.isError) return <p role="alert" className="text-sm text-[color:var(--danger-text)]">
     {t('settings.telephoneUnavailable')}

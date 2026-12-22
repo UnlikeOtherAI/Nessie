@@ -39,7 +39,7 @@ struct DevPage: View {
   @ViewBuilder private func adminSessions(_ view: AdminSnapshot.SessionView) -> some View {
     let parts = ChatPath.parts(path)
     if view == .catalog && parts == ["admin", "computers", "sessions"] {
-      List {
+      NativeAdminPage(api: api, action: action) {
         DevCatalog(api: api, machine: nil, revision: catalogRevision, navigate: navigate)
       }
       .refreshable { catalogRevision += 1 }

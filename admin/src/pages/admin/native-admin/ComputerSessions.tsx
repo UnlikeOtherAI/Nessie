@@ -5,7 +5,7 @@ import { nativeSessionCatalogKey } from '@nessie/schemas'
 import { useDevTasks } from '../../../facades/executors/dev-tasks'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
 import { useNow } from '../../../hooks/useNow'
-import type { AdminItem } from '../../../lib/native-admin-presentation'
+import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
 import { partitionT3Sessions } from '../../../lib/recent-t3-sessions'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
@@ -17,9 +17,58 @@ import { useSessionSourceFilter } from '../../../components/features/executors/E
 import { environmentThreads, useEnvironmentCatalog, type Environment } from '../../../components/features/executors/T3CatalogDirectory'
 import { useComputerWords } from '../../../components/features/executors/home/computer-presentation'
 import { PROGRAMS_PATH } from '../../../components/features/paired-agents/MailAiAppsDoorway'
+import { useExecutorList } from '../../../facades/executors/hooks'
+import { retainedIssuerReviewPath } from '../../../lib/retained-import-navigation'
+import { useOpenRoute } from '../../../navigation/useOpenRoute'
+import { type AccountFrame, useAccountSection } from './AccountSection'
 import { AdminContent, useAdminList } from './AdminContent'
 import type { ComputerProps } from './Computer'
 import { Execution, Retained } from './ComputerPermissions'
+
+// The installed Dev catalog already owns local sessions, their menus and the
+// Codex/Claude lists. Add the same environment and import controls used on one computer.
+export default function SessionCatalog({ publish }: AdminPublisher) {
+  const { t } = useTranslation('executors')
+  const [source] = useSessionSourceFilter()
+  const frame: AccountFrame = { publish, title: t('sessions.title'), sessionView: 'catalog', items: [] }
+  if (source !== 'all' && source !== 't3') return <AdminContent {...frame} />
+  return <Environments frame={frame} />
+}
+
+function Environments({ frame }: { frame: AccountFrame }) {
+  const { t } = useTranslation('executors')
+  const catalog = useDevTasks('t3')
+  const { state } = useAdminList()
+  const [choosing, choose] = useState(false)
+  const [selected, select] = useState<string>()
+  const items: AdminItem[] = [{ id: 'import', kind: 'row', label: t('retainedImport.discover'), run: () => choose(true) }]
+  const pending = state(catalog.query, t('catalog.t3.unavailable'), 't3-')
+  if (pending) items.push(...pending)
+  const rows = catalog.sections.flatMap(section => section.availability === 'directory' ? section.environments : [])
+  const key = (row: Environment) => JSON.stringify([row.executorId, row.environmentId])
+  for (const row of rows) items.push({ id: key(row), kind: 'row', label: row.label,
+    detail: t('catalog.sources.t3'), run: () => select(key(row)) })
+  const environment = rows.find(row => key(row) === selected)
+  const content = { ...frame, items }
+  if (choosing) return <ChooseComputer frame={content} close={() => choose(false)} />
+  if (environment) return <Directory frame={content} environment={environment} close={() => select(undefined)} />
+  return <AdminContent {...content} />
+}
+
+function ChooseComputer({ frame, close }: { frame: AccountFrame; close: () => void }) {
+  const { t } = useTranslation('executors')
+  const list = useExecutorList('retainedComputers')
+  const open = useOpenRoute()
+  const { state, footer } = useAdminList()
+  const panel = useAccountSection(frame)
+  const items = state(list.query, t('retainedImport.unavailable')) ?? []
+  if (!items.length && !list.query.isPlaceholderData) {
+    if (!list.items.length) items.push({ id: 'empty', kind: 'empty', label: t('retainedImport.noComputers') })
+    for (const computer of list.items) items.push({ id: computer.id, kind: 'row', label: computer.label,
+      run: () => void open(retainedIssuerReviewPath(computer.id)) })
+  }
+  return <AdminContent {...panel(t('retainedImport.computer'), close)} items={[...items, ...footer(list)]} />
+}
 
 export function ComputerSessions({ computer, frame, model }: ComputerProps) {
   const { t } = useTranslation('executors')
@@ -93,8 +142,8 @@ export function ComputerSessions({ computer, frame, model }: ComputerProps) {
     if (section.availability === 'directory') {
       for (const environment of section.environments) {
         if (environment.executorId !== computer.id) continue
-        if (environment.environmentId === selected) return <Directory frame={{ ...frame, items }} model={model}
-          computer={computer} environment={environment} close={() => select(undefined)} />
+        if (environment.environmentId === selected) return <Directory frame={{ ...frame, items }}
+          environment={environment} close={() => select(undefined)} />
         items.push({ id: 'env-' + environment.environmentId, kind: 'row', label: environment.label,
           detail: t('catalog.sources.t3'), run: () => select(environment.environmentId) })
       }
@@ -145,7 +194,9 @@ export function ComputerSessions({ computer, frame, model }: ComputerProps) {
   return <AdminContent {...frame} items={items} />
 }
 
-function Directory({ frame, environment, close }: ComputerProps & { environment: Environment; close: () => void }) {
+function Directory({ frame, environment, close }: {
+  frame: AccountFrame; environment: Environment; close: () => void
+}) {
   const { t: common } = useTranslation('common')
   const [view, setView] = useState<'active' | 'archive'>('active')
   const [family, setFamily] = useState<string>()

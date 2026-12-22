@@ -10,7 +10,8 @@
     "where": {
       "title": "Nerede bulunur",
       "text": [
-        "Hesap menünüzü açın → <strong>Ayarlarınız</strong>."
+        "Hesap menünüzü açın → <strong>Ayarlarınız</strong>.",
+        "iOS ve Android’de <strong>Yönetici</strong> bölümünü açmadan önce ekibinizi seçin. Bu seçeneği görmüyorsanız <strong>Diğer</strong> bölümüne bakın. Hangi ayarları değiştirebileceğinizi o ekipteki izinleriniz belirler."
       ],
       "items": [
         "<strong>Profil</strong> — nasıl göründüğünüz.",

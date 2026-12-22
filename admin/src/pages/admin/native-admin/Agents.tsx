@@ -30,7 +30,7 @@ function Availability({ agent, canRepair, isLocal, report }: {
   return null
 }
 
-function useAgentRemoval() {
+export function useAgentRemoval(onDeleted?: () => void) {
   const { t } = useTranslation('agents')
   const { t: common } = useTranslation('common')
   const remove = useDeleteAgent()
@@ -54,6 +54,7 @@ function useAgentRemoval() {
         else {
           await remove.mutateAsync(agent.id)
           setId(undefined)
+          onDeleted?.()
         }
       } catch {
         // The mutation owns its error until the same sheet is retried or closed.

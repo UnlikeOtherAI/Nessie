@@ -89,3 +89,22 @@ export function financeParams(params: URLSearchParams) {
   }
   return true
 }
+
+export function agentParams(params: URLSearchParams) {
+  for (const [key, value] of params) {
+    if (params.getAll(key).length !== 1 || /[\u0000-\u001f\u007f]/.test(value)) return false
+    if (key === 'tab' && ['about', 'skills', 'todos', 'sub-agents', 'schedule', 'advanced', 'documents',
+      'memories', 'access', 'activity', 'instructions', 'settings'].includes(value)) continue
+    if (key === 'assistant' && ['help', 'chat', 'page'].includes(value)) continue
+    if (key === 'memoryScope' && ['personal', 'shared'].includes(value)) continue
+    if (key === 'view' && ['tree', 'columns', 'list'].includes(value)) continue
+    if (['job', 'skill', 'skillCategory', 'folder'].includes(key) && NATIVE_UUID_RE.test(value)) continue
+    if (key === 'skillQuery' && value.length <= 512) continue
+    if (key === 'skillPath' && value.length <= 1024 && !/[\\?#]/.test(value)
+      && value.split('/').every(part => part && part !== '.' && part !== '..')) continue
+    const prefix = ['skills', 'agentMessages-', 'learned-', 'procedures-', 'saved-', 'done-']
+      .find(part => key.startsWith(part))
+    if (!skillPagination(prefix ? key.slice(prefix.length) : key, value)) return false
+  }
+  return !params.has('skillPath') || params.has('skill')
+}

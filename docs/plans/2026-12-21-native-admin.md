@@ -7,7 +7,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 ## Delivery and verification
 
 * **Native** means SwiftUI and Compose presenters are wired. It does not certify device parity.
-* **Hosted** keeps the current route accessible while its native implementation is pending.
+* All 90 destination patterns have native presenters. The five redirects retain their original targets.
+  The Documents workspace still owns specialist editors, uploads, sharing and comments.
 * **Redirect** must keep resolving through the existing navigation framework. Verify the final destination.
 * The installed app and the hosted shell must both recognise a route. The shell resolves the exact address,
   access, queries, translated copy and available operations. Native controls collect drafts and render the
@@ -19,7 +20,9 @@ in the Admin menu keep their existing native Clients routes. Check those entries
   A local fixture covers rendering, not live permissions or persistence. Keep the PR in draft until verified.
 
 * Computer sessions use the installed Dev catalogue and viewer. Verify source filters, local T3, session
-  admission and permissions, and returning to Admin. Cloud T3 detail links still use the hosted viewer.
+  admission and permissions, and returning to Admin. Cloud T3 detail uses the same original thread host and
+  read-only history projection as the web. Check identity mismatches, unloaded items, expired grants
+  and retry. No connection envelope or approval request data belongs in the presentation.
 
 * Safeguarding requires both platform flags. Test with synthetic cases only. Confirm that a non-reviewer
   makes no case requests, a refused detail never loads messages and a decision defaults to keeping the
@@ -101,6 +104,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 * New agent shares its conversation, editable draft, capability choices, tool grants and creation
   action with the web app. If the conversation fails to open, retry uses the saved agent ID.
 
+* Agent details use the same tab visibility, ownership checks, draft recovery and assistant proposals as the web. About, skills, to-dos, specialists, triggers and Advanced open from an agent row. Advanced opens documents, memories, access and activity.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -145,7 +150,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | Native |
 | `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | Native |
 | `/admin/agents/:agentId/publish` | `AgentPublishPage` | Native |
-| `/admin/agents/:agentId` | `AgentDetailPage` | Hosted |
+| `/admin/agents/:agentId` | `AgentDetailPage` | Native |
 | `/admin/agents/:agentId/communications` | `AgentCommunicationHistoryPage` | Native |
 | `/admin/agents/:agentId/communications/:communicationId` | `AgentCommunicationPage` | Native |
 | `/admin/agents/:agentId/mailbox` | `AgentMailboxPage` | Native |

@@ -445,7 +445,7 @@ private struct AdminPageRoot: View {
     if api.adminScreen?.screen.sessionView != nil, api.adminScreen?.path == api.path {
       DevPage(api: api, path: api.path, action: action)
     } else {
-      NativeAdminPage(api: api, action: action)
+      NativeAdminPage(api: api, action: action) { EmptyView() }
     }
   }
 }

@@ -1,4 +1,4 @@
-import { hasSignatureContent, type SignatureField, type UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
+import { hasSignatureContent, type SignatureField, type MailboxSignatureSettings, type UpdateMailboxSignatureSettingsBody } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import {
   useMailboxSignatureSettings, useSetMailboxSignatureSettings, useSignatureOverview, useSignatureValues,
@@ -57,12 +57,19 @@ export function AccountSignature({ accountId, address, ...frame }: Frame & { acc
 
 type Props = Frame & {
   address: string
-  query: ReturnType<typeof useMailboxSignatureSettings>
+  agentName?: string | null
+  query: {
+    isPending: boolean
+    isError: boolean
+    refetch: () => unknown
+    data: MailboxSignatureSettings | undefined
+  }
   overview: ReturnType<typeof useSignatureOverview>
-  save: ReturnType<typeof useSetMailboxSignatureSettings>
+  save: { isPending: boolean; isError: boolean; error: unknown
+    mutate: (patch: UpdateMailboxSignatureSettingsBody) => void }
 }
 
-function Signature({ address, query, overview, save, ...frame }: Props) {
+export function Signature({ address, query, overview, save, agentName, ...frame }: Props) {
   const { t } = useTranslation('emailSignatures')
   const { me } = useAuthSession()
   const open = useOpenRoute()
@@ -112,7 +119,7 @@ function Signature({ address, query, overview, save, ...frame }: Props) {
     }
     const { html } = signaturePreviewHtml({ bodyMarkdown: template.bodyMarkdown, design: template.design,
       images: overview.data?.images, identity: { email: address,
-        fullName: person ? me?.auth.providerType === 'uoa' ? '' : person.name : t('mailbox.agentFallbackName'),
+        fullName: person ? me?.auth.providerType === 'uoa' ? '' : person.name : agentName ?? t('mailbox.agentFallbackName'),
         values: person ? fields.current : { POSITION: settings.agentSubtitle || t('mailbox.subtitleDefault') },
       } })
     items.push({ id: 'preview', kind: 'row', label: t('mailbox.previewTitle'),

@@ -10,7 +10,8 @@
     "where": {
       "title": "Gdzie to znaleźć",
       "text": [
-        "Otwórz menu konta → <strong>Twoje ustawienia</strong>."
+        "Otwórz menu konta → <strong>Twoje ustawienia</strong>.",
+        "Na urządzeniu z iOS lub Androidem wybierz zespół, a następnie otwórz sekcję <strong>Administracja</strong>. Jeśli jej nie widzisz, zajrzyj do menu <strong>Więcej</strong>. Od Twoich uprawnień w tym zespole zależy, które ustawienia możesz zmieniać."
       ],
       "items": [
         "<strong>Profil</strong> — jak wyglądasz.",

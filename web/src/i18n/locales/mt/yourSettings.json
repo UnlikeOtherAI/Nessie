@@ -10,7 +10,8 @@
     "where": {
       "title": "Fejn issibhom",
       "text": [
-        "Iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong>."
+        "Iftaħ il-menu tal-kont → <strong>L-impostazzjonijiet tiegħek</strong>.",
+        "Fuq iOS u Android, agħżel it-tim tiegħek qabel tiftaħ <strong>Amministrazzjoni</strong>. Jekk ma tarax din l-għażla, fittex taħt <strong>Aktar</strong>. Il-permessi tiegħek f’dak it-tim jiddeterminaw liema settings tista’ tibdel."
       ],
       "items": [
         "<strong>Profil</strong> — kif tidher.",

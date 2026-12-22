@@ -10,7 +10,8 @@
     "where": {
       "title": "Kur tai rasti",
       "text": [
-        "Atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong>."
+        "Atidarykite paskyros meniu → <strong>Jūsų nustatymai</strong>.",
+        "„iOS“ ir „Android“ įrenginiuose pasirinkite komandą, tada atverkite skiltį <strong>Administravimas</strong>. Jei jos nematote, ieškokite skiltyje <strong>Daugiau</strong>. Nuo jūsų teisių toje komandoje priklauso, kuriuos nustatymus galite keisti."
       ],
       "items": [
         "<strong>Profilis</strong> — kaip atrodote.",

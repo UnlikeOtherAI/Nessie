@@ -10,7 +10,8 @@
     "where": {
       "title": "Kde to najdete",
       "text": [
-        "Otevřete nabídku účtu → <strong>Vaše nastavení</strong>."
+        "Otevřete nabídku účtu → <strong>Vaše nastavení</strong>.",
+        "Na iOS a Androidu vyberte tým a pak otevřete <strong>Správa</strong>. Pokud tuto položku nevidíte, najdete ji pod <strong>Více</strong>. O tom, která nastavení můžete měnit, rozhodují vaše oprávnění ve vybraném týmu."
       ],
       "items": [
         "<strong>Profil</strong> — jak vás vidí ostatní.",

@@ -16,11 +16,14 @@ import { AdminContent } from './AdminContent'
 type Props = AdminPublisher & {
   agent: AgentRecord; admin: boolean; privateHome: boolean; close: () => void
   title: string; items: AdminItem[]
-} & ({ mode: 'make'; source: AgentTodoRecord } | { mode: 'edit' | 'copy'; source: AgentTodoTemplateRecord })
+} & ({ mode: 'make'; source: AgentTodoRecord } | { mode: 'edit' | 'copy'; source: AgentTodoTemplateRecord }
+  | { mode: 'new'; source?: undefined })
 
 type Row = { id: number; step: AgentTodoTemplateStepInput }
 type Draft = { name: string; description: string; rows: Row[] }
-const initial = (source: Props['source'], edit: boolean): Draft => ({
+const initial = (source: Props['source'], edit: boolean): Draft => !source ? {
+  name: '', description: '', rows: [{ id: 0, step: { title: '', instructions: '' } }],
+} : ({
   name: 'name' in source ? source.name : source.title,
   description: edit && 'description' in source ? source.description ?? '' : '',
   rows: source.steps.map(({ key, title, instructions }, id) => ({ id, step: { key, title, instructions } })),
@@ -39,12 +42,13 @@ export function TodoEditor(props: Props) {
   const editing = mode === 'edit'
   const [draft, setDraft] = useState(() => initial(source, editing))
   const nextId = useRef(draft.rows.length)
-  const [asTemplate, setTemplate] = useState(mode !== 'copy')
+  const [asTemplate, setTemplate] = useState(mode === 'make' || editing)
   const personal = hasPersonalAgentTodoScope(agent)
-  const allowTeam = source.visibility !== 'private' && !personal && (!asTemplate || admin)
-  const [selected, select] = useState<'private' | 'team'>(privateHome && mode === 'copy' ? 'private' : source.visibility)
+  const allowTeam = source?.visibility !== 'private' && !personal && (!asTemplate || admin)
+  const [selected, select] = useState<'private' | 'team'>(
+    privateHome && (mode === 'new' || mode === 'copy') ? 'private' : source?.visibility ?? 'team')
   const visibility = allowTeam ? selected : 'private'
-  const copyAllowed = admin || source.visibility === 'private'
+  const copyAllowed = admin || source?.visibility === 'private' || (mode === 'new' && personal)
   const [attempted, attempt] = useState(false)
   const [conflict, warn] = useState(false)
   const template = editing ? source : undefined
@@ -99,6 +103,8 @@ export function TodoEditor(props: Props) {
     const { name, description, steps } = changes(next)
     if (asTemplate && (mode === 'make' || copyAllowed)) {
       make.mutate({ agentId: agent.id, name, description, steps, status: 'active', visibility }, { onSuccess: close })
+    } else if (!asTemplate && mode === 'new') {
+      create.mutate({ agentId: agent.id, title: name, steps, visibility }, { onSuccess: close })
     } else if (!asTemplate && mode === 'copy') {
       create.mutate(todoFromTemplate(agent.id, source, { title: name, steps, visibility }), {
         onSuccess: created => {
@@ -109,10 +115,11 @@ export function TodoEditor(props: Props) {
     }
   }
   const items: AdminItem[] = []
-  if (mode === 'copy' && copyAllowed) items.push({
+  if ((mode === 'copy' || mode === 'new') && copyAllowed) items.push({
     id: 'as-template', kind: 'switchRow', label: t('todos.editor.saveAsTemplate'), checked: asTemplate,
     run: creating ? undefined : () => setTemplate(!asTemplate),
   })
+  if (mode === 'new' && !copyAllowed) items.push({ id: 'owner', kind: 'notice', label: t('todos.ownerOnly') })
   if (!editing && privateHome && allowTeam) {
     items.push({ id: 'visibility', kind: 'select', label: t('todos.visibility.label'), selected: visibility,
       choices: (['private', 'team'] as const).map(id => ({

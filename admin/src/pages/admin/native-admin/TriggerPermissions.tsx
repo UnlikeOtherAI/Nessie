@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
+import type { AdminItem } from '../../../lib/native-admin-presentation'
 import type { EmailTriggerSetupOptions } from '@nessie/schemas'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { EMAIL_REPLY_DURATIONS } from '../../../facades/triggers/email-reply-consent'
 import { useEmailTriggerSetupOptions } from '../../../facades/triggers/email-trigger-setup'
-import { useChangeWeeklyProjection, useWeeklyProjection } from '../../../facades/triggers/weekly-projection'
+import { useChangeWeeklyProjection, useWeeklyProjection, type Projection } from '../../../facades/triggers/weekly-projection'
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import { usePersonalPermission } from '../../../components/features/triggers/PersonalAutomationPermission'
 import { useReplyConsent } from '../../../components/features/triggers/EmailTriggerReplyConsentSection'
@@ -38,22 +40,27 @@ export function ScheduledPermissions({ agentName, ...view }: TriggerView & { age
 }
 
 function Weekly(view: TriggerView) {
-  const { t, trigger } = view.state
+  const { trigger } = view.state
   const query = useWeeklyProjection(trigger.id)
-  const change = useChangeWeeklyProjection(trigger.id)
-  const state = query.data
-  const items = [...view.items]
+  const rows = useWeeklyRows(trigger.id, query.data, query.isFetching || query.isError)
+  return <TriggerHistory {...view} items={[...view.items, ...rows]} />
+}
+
+export function useWeeklyRows(id: string, state: Projection | undefined, busy: boolean, agentId?: string) {
+  const { t: weekly } = useTranslation('triggers')
+  const change = useChangeWeeklyProjection(id, agentId)
+  const items: AdminItem[] = []
   if (state?.eligible || state?.canWithdraw) {
     const expectedScope = state.expectedScope
-    items.push({ id: 'weekly', kind: 'switchRow', label: t('weeklyProjection.label'), checked: state.canWithdraw,
-      detail: state.canWithdraw && !state.authorized ? t('weeklyProjection.stale')
-        : t('weeklyProjection.description', { channel: state.channel, zone: state.cadence?.timezone,
+    items.push({ id: 'weekly', kind: 'switchRow', label: weekly('weeklyProjection.label'), checked: state.canWithdraw,
+      detail: state.canWithdraw && !state.authorized ? weekly('weeklyProjection.stale')
+        : weekly('weeklyProjection.description', { channel: state.channel, zone: state.cadence?.timezone,
           cron: state.cadence && describeRepeatingSchedule(state.cadence.cron) }),
-      run: expectedScope && !change.isPending && !query.isFetching && !query.isError
+      run: expectedScope && !change.isPending && !busy
         ? () => change.mutate({ authorize: !state.canWithdraw, expectedScope }) : undefined })
   }
-  if (change.isError) items.push({ id: 'weekly-error', kind: 'notice', tone: 'danger', label: t('weeklyProjection.error') })
-  return <TriggerHistory {...view} items={items} />
+  if (change.isError) items.push({ id: 'weekly-error', kind: 'notice', tone: 'danger', label: weekly('weeklyProjection.error') })
+  return items
 }
 
 type EmailView = TriggerView & { agentName: string; privateReplies: boolean }

@@ -1,11 +1,14 @@
 import { NATIVE_UUID_RE } from './chat-location'
-import { automationParams, financeParams, segmentMatches, paginationField, skillPagination, slugPattern } from './native-admin-path'
+import {
+  agentParams, automationParams, financeParams, segmentMatches, paginationField, skillPagination, slugPattern,
+} from './native-admin-path'
 
 /** Only addresses with an installed native presenter and a matching data source.
  * The Admin menu itself uses MenuColumn. Client tools use the Clients registry.
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  agent: '/admin/agents/:agentId',
   workflowDesigner: '/admin/automations/workflows/designer/:workflowTemplateId',
   newWorkflow: '/admin/automations/workflows/designer',
   newAgent: '/admin/agents/new',
@@ -370,6 +373,7 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
     }
     return page
   }
+  if (page === 'agent') return agentParams(params) ? page : undefined
   if (page === 'apps') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return
@@ -419,8 +423,19 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
     return page
   }
   if (page === 'computerSessions' || page === 'computerSession') {
-    const sources = page === 'computerSessions' ? ['all', 't3', 'codex', 'claude']
-      : ['codex', 'claude', 'terminal', 'local-t3']
+    if (page === 'computerSession' && params.size === 1 && params.get('source') === 't3') {
+      return NATIVE_UUID_RE.test(path.split('/').at(-1) ?? '') ? page : undefined
+    }
+    if (page === 'computerSessions') {
+      for (const [key, value] of params) {
+        if (params.getAll(key).length !== 1) return
+        if (key === 'source' && ['all', 't3', 'codex', 'claude'].includes(value)) continue
+        if (key.startsWith('retainedComputers') && skillPagination(key.slice('retainedComputers'.length), value)) continue
+        return
+      }
+      return page
+    }
+    const sources = ['codex', 'claude', 'terminal', 'local-t3']
     return params.size === 1 && sources.includes(params.get('source') ?? '') ? page : undefined
   }
   if (page === 'toolFeedback' || page === 'feedbackReport') {

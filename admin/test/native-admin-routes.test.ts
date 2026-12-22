@@ -303,6 +303,7 @@ test('computer session links preserve the provider and use only supported native
   const list = '/admin/computers/sessions'
   const machine = '/admin/computers/10101010-1111-4000-8000-010101010101/sessions/'
   const detail = machine + 'thread%3A19'
+  assert.equal(nativeAdminPage(machine + '72000000-0000-4000-8000-000000000009?source=t3'), 'computerSession')
   for (const source of ['all', 't3', 'codex', 'claude']) {
     assert.equal(nativeAdminPage(list + '?source=' + source), 'computerSessions')
   }

@@ -53,7 +53,7 @@ export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error
   const items = [...frame.items]
   const { t: agents } = useTranslation('agents')
   const title = agentId ? agents('avatar.title') : t(logo ? 'organization.logo' : 'avatar.title')
-  const removeLabel = t(logo ? 'organization.removeLogo' : 'avatar.remove')
+  const removeLabel = agentId ? agents('avatar.removeImage') : t(logo ? 'organization.removeLogo' : 'avatar.remove')
   const uploadLabel = agentId ? agents(hasCustom ? 'avatar.replace' : 'avatar.uploadAvatar')
     : logo ? t(hasCustom ? 'organization.replaceLogo' : 'organization.uploadLogo')
     : t(hasCustom ? 'avatar.replacePhoto' : 'avatar.uploadPhoto')
@@ -72,9 +72,9 @@ export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error
   const disabled = busy || saving || !!attempt
   if (confirm) {
     const close = () => remove(false)
-    const question = logo ? removeLabel : t('avatar.removeConfirmationTitle')
+    const question = agentId ? agents('avatar.removeTitle') : logo ? removeLabel : t('avatar.removeConfirmationTitle')
     return <AdminContent {...frame} sheet={{ title: question, close, items: [
-      { id: 'prompt', kind: 'notice', label: logo ? t('organization.removeLogoConfirmation')
+      { id: 'prompt', kind: 'notice', label: agentId ? agents('avatar.removeWarning') : logo ? t('organization.removeLogoConfirmation')
         : t('avatar.removeConfirmation', { title: title.toLowerCase() }) },
       { id: 'remove', kind: 'button', label: removeLabel, danger: true, primary: true,
         disabled, run: () => { close(); handleRemove() } },

@@ -10,7 +10,8 @@
     "where": {
       "title": "Hvar þú finnur það",
       "text": [
-        "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong>."
+        "Opnaðu reikningsvalmyndina → <strong>Stillingarnar þínar</strong>.",
+        "Í iOS og Android skaltu velja teymið þitt áður en þú opnar <strong>Stjórnun</strong>. Ef valkosturinn sést ekki skaltu leita að honum undir <strong>Meira</strong>. Heimildir þínar í teyminu ráða því hvaða stillingum þú getur breytt."
       ],
       "items": [
         "<strong>Prófíll</strong> — hvernig þú birtist.",

@@ -51,6 +51,7 @@ const Automations = lazy(() => import('./Automations'))
 const Finance = lazy(() => import('./Finance'))
 const NewAgent = lazy(() => import('./NewAgent'))
 const WorkflowDesigner = lazy(() => import('./WorkflowDesigner'))
+const AgentDetail = lazy(() => import('./AgentDetail'))
 const Agents = lazy(() => import('./Agents'))
 const AgentPublish = lazy(() => import('./AgentPublish'))
 const AgentMailbox = lazy(() => import('./AgentMailbox'))
@@ -96,17 +97,11 @@ function SuperUsers({ publish }: AdminPublisher) {
   return <AdminContent title={t('adminNav.adminNavigation.items.superUsers')} items={items} publish={publish} />
 }
 
-function ComputerSessions({ publish }: AdminPublisher) {
-  const { t: computers } = useTranslation('executors')
-  return <AdminContent publish={publish} title={computers('sessions.title')} sessionView="catalog" items={[]} />
-}
-
-function ComputerSession({ publish }: AdminPublisher) {
-  const { t: computers } = useTranslation('executors')
-  return <AdminContent publish={publish} title={computers('session.title')} sessionView="detail" items={[]} />
-}
+const ComputerSessions = lazy(() => import('./ComputerSessions'))
+const ComputerSession = lazy(() => import('./ComputerSession'))
 
 const pages = {
+  agent: AgentDetail,
   workflowDesigner: WorkflowDesigner,
   newWorkflow: WorkflowDesigner,
   newAgent: NewAgent,

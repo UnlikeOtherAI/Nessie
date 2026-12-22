@@ -10,7 +10,8 @@
     "where": {
       "title": "Hvor du finder det",
       "text": [
-        "Åbn din kontomenu → <strong>Dine indstillinger</strong>."
+        "Åbn din kontomenu → <strong>Dine indstillinger</strong>.",
+        "På iOS og Android skal du vælge dit team, før du åbner <strong>Admin</strong>. Hvis du ikke kan se menupunktet, så kig under <strong>Mere</strong>. Dine rettigheder i teamet afgør, hvilke indstillinger du kan ændre."
       ],
       "items": [
         "<strong>Profil</strong> — hvordan du vises.",
