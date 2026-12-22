@@ -128,7 +128,6 @@ test('resolveAffectedAdminComponents handles single domains, reverse-import coup
     ['admin/test/agent-scope.test.ts', ['conversations-agents']],
     ['admin/src/components/features/channels/feed-streams.ts', ['conversations-agents']],
     ['admin/test/feed-streams.test.ts', ['conversations-agents']],
-    ['admin/src/facades/finance-cash/api.ts', ['finance-clients']],
     ['admin/test/finance-cash-submit.test.ts', ['finance-clients']],
     ['admin/src/facades/tables/keys.ts', ['knowledge-projects']],
     ['admin/test/board-contract.test.ts', ['knowledge-projects']],
@@ -142,6 +141,10 @@ test('resolveAffectedAdminComponents handles single domains, reverse-import coup
   for (const [file, expected] of singleDomainCases) {
     assert.deepEqual(resolveAffectedAdminComponents([file]), expected, file)
   }
+
+  // FinanceSidebarContent also reads the cash API in the admin shell.
+  assert.deepEqual(resolveAffectedAdminComponents(['admin/src/facades/finance-cash/api.ts']),
+    ['shell-nav', 'finance-clients'])
 
   // The workflow designer access test also imports the phone navigation labels.
   assert.deepEqual(resolveAffectedAdminComponents(['admin/src/navigation/route-back-labels.ts']),

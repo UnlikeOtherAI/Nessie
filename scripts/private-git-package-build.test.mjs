@@ -168,12 +168,12 @@ test('a populated cache replacement cannot change compiled or attested original 
 
 test('an empty owned cache fetches the exact committed source without a checkout', () => {
   const setup = fixture()
-  setup.recipe.repository = setup.repository
   setup.recipe.cache = 'fresh.git'
-  const lockPath = join(setup.root, 'pnpm-lock.yaml')
-  const lock = yaml.parse(readFileSync(lockPath, 'utf8'))
-  Object.values(lock.packages)[0].resolution.repo = setup.repository
-  writeFileSync(lockPath, yaml.stringify(lock))
+  const fresh = join(setup.cacheRoot, setup.recipe.cache)
+  git(fresh, ['init', '--bare'])
+  // Route only this isolated fetch to the fixture. Keep the public archive
+  // identity in both the recipe and the lockfile.
+  git(fresh, ['config', `url.${pathToFileURL(setup.repository).href}.insteadOf`, setup.recipe.repository])
   const result = preparePrivateGitPackage(setup)
   const receipt = JSON.parse(readFileSync(result.receipt, 'utf8'))
   assert.equal(receipt.commit, setup.recipe.commit)
