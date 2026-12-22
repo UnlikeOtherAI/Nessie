@@ -40,18 +40,18 @@ import type { SettingsTabHostProps } from '../components/shared/SettingsPanel'
 const readParam = (searchParams: URLSearchParams, key: string): string | undefined =>
   searchParams.get(key) ?? undefined
 
-const WORKFLOW_DESIGNER_PATH = '/admin/automations/workflows/designer'
+export const WORKFLOW_DESIGNER_PATH = '/admin/automations/workflows/designer'
 
 // The designer's return address: Automations on this tab, with whatever the
 // list was showing.
-const workflowsPath = (params: URLSearchParams, templateId?: string): string => {
+export const workflowsPath = (params: URLSearchParams, templateId?: string): string => {
   const next = new URLSearchParams(params)
   next.set('tab', 'workflows')
   if (templateId) next.set('template', templateId)
   return `/admin/automations?${next.toString()}`
 }
 
-export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
+export function useWorkflowPage() {
   const { t } = useTranslation('workflows')
   const navigate = useOpenRoute()
   // The server's rule (`isWorkflowAdmin`): organisation owner or admin, read
@@ -189,6 +189,19 @@ export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
       state: { returnTo: workflowsReturnPath },
     })
 
+  return { t, navigate, isWorkflowAdmin, designerAvailable, searchParams, searchQuery, selectedTemplateId,
+    selectedInstallationId, selectedRunId, showFailedRuns, updateParams, setSearchQuery, setSelectedRunId,
+    setShowFailedRuns, templatesList, failureCount, failedRunsList, failedRuns, installWorkflowTemplate,
+    sortedTemplates, filteredTemplates, exactTemplate, selectedTemplate, selectedTemplateInstallations,
+    installationRuns, exactInstallation, selectedInstallation, selectTemplate, openNewWorkflow, installationsList }
+}
+
+export const WorkflowsPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t, navigate, isWorkflowAdmin, designerAvailable, searchParams, searchQuery, selectedTemplateId,
+    selectedInstallationId, selectedRunId, showFailedRuns, updateParams, setSearchQuery, setSelectedRunId,
+    setShowFailedRuns, templatesList, failureCount, failedRunsList, failedRuns, installWorkflowTemplate,
+    sortedTemplates, filteredTemplates, exactTemplate, selectedTemplate, selectedTemplateInstallations,
+    installationRuns, exactInstallation, selectedInstallation, selectTemplate, openNewWorkflow } = useWorkflowPage()
   const columns: ReactNode[] = []
   const columnIndexes = new Map<string, number>()
   const addColumn = (name: string, column: ReactNode) => {

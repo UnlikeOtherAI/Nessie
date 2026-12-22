@@ -1,11 +1,12 @@
 import { NATIVE_UUID_RE } from './chat-location'
-import { segmentMatches, paginationField, skillPagination, slugPattern } from './native-admin-path'
+import { automationParams, segmentMatches, paginationField, skillPagination, slugPattern } from './native-admin-path'
 
 /** Only addresses with an installed native presenter and a matching data source.
  * The Admin menu itself uses MenuColumn. Client tools use the Clients registry.
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  automations: '/admin/automations',
   trigger: '/admin/automations/triggers/:triggerId',
   people: '/admin/people',
   billing: '/admin/billing',
@@ -349,6 +350,7 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
     }
     return page
   }
+  if (page === 'automations') return automationParams(params) ? page : undefined
   if (page === 'apps') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return

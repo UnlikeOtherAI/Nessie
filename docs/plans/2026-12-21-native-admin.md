@@ -94,6 +94,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Trigger detail shares the web editor, authorisation, deliveries and recovery actions. Only the visible native confirmation sheet can issue a webhook secret. The secret stays out of screen snapshots.
 
+* Automations keeps trigger filters, batch jobs, workflow templates, installations, failed runs and step controls in the selected team. JSON imports use a document picker and the web parser. Designer routes are tracked separately.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -151,7 +153,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/computers/sessions` | `ExecutorSessionsPage` | Native |
 | `/admin/computers/:executorId` | `ComputerDetailPage` | Native |
 | `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Native |
-| `/admin/automations` | `AutomationsPage` | Hosted |
+| `/admin/automations` | `AutomationsPage` | Native |
 | `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Native |
 | `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | Native |
 | `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | Native |

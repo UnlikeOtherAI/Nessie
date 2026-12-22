@@ -317,3 +317,21 @@ test('native trigger history keeps the trigger scope and rejects unrelated contr
   }
   assert.equal(nativeAdminPage('/admin/automations/triggers/other'), undefined)
 })
+
+test('the Automations list claims its three tabs, scoped links and known filters', () => {
+  const id = 'b1f62528-8f27-421b-b4f2-cf8c06347364'
+  const path = '/admin/automations'
+  for (const query of ['', '?agent=' + id, '?trigger=' + id, '?status=done&type=ticket_changed&search=Proof',
+    '?tab=batch-jobs&limit=50', '?tab=workflows&failedRuns=1&run=' + id,
+    '?tab=workflows&template=' + id + '&installation=' + id + '&runs-page=2']) {
+    assert.equal(nativeAdminPage(path + query), 'automations')
+  }
+  for (const query of ['?status=owner', '?project=other', '?tab=workflows&agent=' + id, '?tab=batch-jobs&run=' + id,
+    '?status=active&status=done', '?teamId=' + id, '?tab=workflows&installation=outside']) {
+    assert.equal(nativeAdminPage(path + query), undefined)
+  }
+  const json = { name: 'proof.json', size: 2, data: 'e30=', type: 'application/json' }
+  assert.equal(readAdminFile(json, 'workflowFile')?.size, 2)
+  assert.equal(readAdminFile(json, 'themeArchive'), null)
+  assert.equal(readAdminFile({ ...json, type: 'image/png' }, 'workflowFile'), null)
+})

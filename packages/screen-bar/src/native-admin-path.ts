@@ -37,3 +37,30 @@ export function paginationField(field: string, value: string) {
 export function skillPagination(key: string, value: string) {
   return paginationField(key, value) || ((key === 'scope' || key === 'trail') && value.length <= 8192)
 }
+
+export function automationParams(params: URLSearchParams) {
+  const tab = params.get('tab') ?? 'triggers'
+  if (!['triggers', 'workflows', 'batch-jobs'].includes(tab)) return false
+  for (const [key, value] of params) {
+    if (params.getAll(key).length !== 1) return false
+    if (key === 'tab') continue
+    if (key === 'search' && tab !== 'batch-jobs' && value.length <= 512) continue
+    if (tab === 'triggers') {
+      if (['agent', 'project', 'trigger'].includes(key) && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'status' && ['all', 'active', 'paused', 'error', 'done'].includes(value)) continue
+      if (key === 'type' && ['all', 'manual', 'scheduled', 'interval', 'webhook', 'event',
+        'ticket_changed', 'document_changed'].includes(value)) continue
+    }
+    if (tab === 'workflows') {
+      if (['template', 'installation', 'run'].includes(key) && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'failedRuns' && value === '1') continue
+    }
+    // Tab changes retain their sibling lists' cursors and page sizes.
+    const prefix = ['templates-', 'installations-', 'runs-', 'failed-runs-'].find(part => key.startsWith(part))
+    const field = prefix ? key.slice(prefix.length) : key
+    if (paginationField(field, value)) continue
+    if ((field === 'scope' || field === 'trail') && value.length <= 8192) continue
+    return false
+  }
+  return true
+}

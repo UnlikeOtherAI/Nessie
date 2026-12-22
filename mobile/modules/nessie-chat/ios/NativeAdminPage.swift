@@ -242,7 +242,8 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar, .profileAvatar, .themeArchive, .workflowFile:
+    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
+      .profileAvatar, .themeArchive, .workflowFile:
       upload(item)
     case .button, .submit:
       NessieButton(
