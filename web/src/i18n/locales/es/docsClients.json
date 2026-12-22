@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Trabajar con las finanzas del equipo",
     "text": [
-      "Seleccione su equipo y abra <strong>Finanzas</strong> en la navegación principal. Cada equipo tiene sus propios registros. Su acceso en dicho equipo determina qué puede ver y modificar.",
+      "Seleccione su equipo y abra <strong>Finanzas</strong> en la navegación principal. Cada equipo tiene sus propios registros. Su acceso en dicho equipo determina qué puede ver y modificar. En el teléfono, abra Finanzas desde la barra de pestañas o desde Clientes. Para cambiar de empresa, seleccione Resumen.",
       "Abre Acceso en los ajustes de Finanzas. Un administrador autorizado del equipo puede asignar a un miembro el rol de lector del libro de caja o de contable.",
       "Abra los filtros junto al título de la lista para buscar o acotar los resultados. El número del icono indica cuántos filtros están activos.",
       "Toca o haz clic en el campo de fecha para abrir el calendario. Selecciona un día para una fecha concreta o un mes si el campo pide un mes.",

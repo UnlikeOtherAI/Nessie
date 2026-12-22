@@ -133,7 +133,7 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
     && sections.length > 0 && info.chatApiOrigin
   const financeSections = readNativeClientsSections(info.nativeFinance)
-  const finance = (clients && info.formFactor !== 'large-phone-landscape')
+  const finance = clients
     || (info.androidPages === 2 && info.platform === 'android' && info.app === 'nessie' && info.chatApiOrigin)
   const devSections = readNativeClientsSections(info.nativeDev)
   const previewPages = info.platform === 'android' && info.app === 'nessie' && info.formFactor === 'phone'

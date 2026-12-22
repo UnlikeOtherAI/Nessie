@@ -16,7 +16,10 @@ To save the hosted phone screenshots outside the checkout, set
 
 - Open Finance from the tab bar and from Clients on a fixed-tab shell. On iPad
   check the menu column and the detail stack. Back should restore the prior
-  address and filters. Check deep links with the app both running and closed.
+  address and filters. Turn a large iPhone sideways on an open invoice. Its
+  full-width detail must stay in the stack without a Clients column. On a
+  narrow Android tablet, check the Finance menu remains reachable when the
+  column collapses. Check deep links with the app both running and closed.
 - Check an older shell with no `nativeFinance`, a shell supporting a subset and
   a current one. Unsupported paths and queries keep their hosted presenter.
   Exercise malformed record IDs, duplicate parameters and an explicit web route.

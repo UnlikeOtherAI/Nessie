@@ -207,17 +207,16 @@ export const nativeStackForm = (
   const clients = (scope === true || scope === 'clients') && supportsNativeClientsStack(info)
   const dev = scope === 'dev' && supportsNativeDevStack(info)
   const finance = scope === 'finance' && supportsNativeFinanceStack(info)
-  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : null
+  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : finance ? 'phone' : null
   if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !finance) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
 
-/** The section a regular build hands over without the chat preview: Clients, or Dev. */
+/** The section a regular build hands over without the chat preview. */
 export type NativeStackScope = 'clients' | 'dev' | 'finance'
 
 export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolean =>
-  supportsNativeClientsStack(info) && info?.formFactor !== 'large-phone-landscape'
-    && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0
+  supportsNativeClientsStack(info) && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0
 
 export const isNativeFinanceRoute = (address: string, info = readNativeShellInfo()): boolean => {
   const section = nativeFinanceSection(address, info?.formFactor === 'ipad')

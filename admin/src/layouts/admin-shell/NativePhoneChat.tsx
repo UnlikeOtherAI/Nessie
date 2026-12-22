@@ -88,7 +88,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   useLayoutEffect(() => {
     if ((!preview && !clientsAvailable && !androidPages) || !scope.key || !isCurrentTeamContent(scope)) return
     const destination = { kind, key: location.key, address, parent, depth, generation: scope.generation,
-      ...(clientsAvailable ? { clientsStack, apiOrigin } : androidPages ? { apiOrigin } : {}) }
+      ...(clientsAvailable ? { clientsStack, clientsSplit: stackForm === 'phone-split', apiOrigin } : androidPages ? { apiOrigin } : {}) }
     const publish = () => {
       post({ destination })
       // The shell keeps a web screen covered until the page has drawn it.

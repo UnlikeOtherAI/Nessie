@@ -59,6 +59,11 @@ test('Finance requires the installed capability, the work app and the selected A
     const android = { ...info, platform: 'android', androidPages: 2 as const }
     const home = { nativeFinance: ['home'] }
     const menu = { nativeFinance: ['menu'] }
+    const landscape = { ...ios, ...menu, formFactor: 'large-phone-landscape' }
+    assert.equal(nativeStackForm(landscape, 'clients'), 'phone-split')
+    assert.equal(nativeStackForm(landscape, 'finance'), 'phone')
+    assert.equal(isNativeFinanceRoute('/finance', landscape), true)
+    assert.equal(isNativeFinanceRoute('/finance/live', { ...landscape, ...home }), true)
     assert.equal(isNativeFinanceRoute('/finance?entityId=uk', { ...ios, ...menu }), true)
     assert.equal(isAndroidNativePage('/finance?entityId=uk', { ...android, ...menu }), true)
     assert.equal(isNativeFinanceRoute('/finance/live', { ...ios, ...menu }), false)

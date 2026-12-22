@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Csapatpénzügyek kezelése",
     "text": [
-      "Válassza ki a csapatot, majd nyissa meg a főnavigáció <strong>Pénzügyek</strong> menüpontját. Minden csapatnak saját nyilvántartásai vannak. A csapaton belüli hozzáférése határozza meg, mit láthat és módosíthat.",
+      "Válassza ki a csapatot, majd nyissa meg a főnavigáció <strong>Pénzügyek</strong> menüpontját. Minden csapatnak saját nyilvántartásai vannak. A csapaton belüli hozzáférése határozza meg, mit láthat és módosíthat. Telefonon a lapsávról vagy az Ügyfelek közül nyissa meg a Pénzügyek részt. Cégváltáshoz válassza az Áttekintés lehetőséget.",
       "A pénzügyi beállításoknál nyissa meg a Hozzáférés lapot. A felhatalmazott csapatadminisztrátor a pénztárkönyvhöz olvasói vagy könyvelői szerepkört rendelhet egy csapattaghoz.",
       "A kereséshez vagy a találatok szűkítéséhez nyissa meg a lista címe melletti szűrőket. Az ikonon látható szám az aktív szűrők számát jelzi.",
       "A naptár megnyitásához koppintson vagy kattintson a dátummezőre. Dátumhoz válasszon napot, a hónapmezőben pedig hónapot.",

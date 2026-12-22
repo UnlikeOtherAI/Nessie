@@ -226,7 +226,7 @@ export function useNativeChatPreview(
         for (const key of unavailableMenus.current) if (key !== next.key) unavailableMenus.current.delete(key)
         if (stackActive()) sendNativeStack({ t: 'destination', kind: next.kind, key: next.key, address: next.address,
           parent: next.parent, generation: next.generation,
-          clientsSplit: clients && formFactor === 'large-phone-landscape',
+          clientsSplit: clients && formFactor === 'large-phone-landscape' && next.clientsSplit !== false,
           depth: typeof next.depth === 'number' && Number.isSafeInteger(next.depth) && next.depth > 0 ? next.depth : 0 })
         setDestination(next)
       }

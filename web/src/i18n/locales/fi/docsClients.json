@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Tiimin talouden hallinta",
     "text": [
-      "Valitse tiimi ja avaa <strong>Talous</strong> päävalikosta. Jokaisella tiimillä on omat tietueensa. Tiimin roolisi määrää, mitä voit nähdä ja muuttaa.",
+      "Valitse tiimi ja avaa <strong>Talous</strong> päävalikosta. Jokaisella tiimillä on omat tietueensa. Tiimin roolisi määrää, mitä voit nähdä ja muuttaa. Avaa puhelimessa Talous välilehtipalkista tai Asiakkaat-osiosta. Valitse Yleiskatsaus, jos haluat vaihtaa yritystä.",
       "Avaa talousasetusten käyttöoikeudet. Valtuutettu tiimin ylläpitäjä voi antaa jäsenelle kassakirjan lukuoikeuden tai kirjanpitäjän roolin.",
       "Avaa luettelon otsikon vierestä suodattimet, kun haluat hakea tai rajata tuloksia. Kuvakkeen luku kertoo käytössä olevien suodattimien määrän.",
       "Avaa kalenteri napauttamalla tai napsauttamalla päivämääräkenttää. Valitse päivä, tai jos kenttä pyytää kuukautta, valitse kuukausi.",

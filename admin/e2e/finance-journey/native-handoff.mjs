@@ -35,15 +35,16 @@ async function hostedMenu() {
   } finally { await page.close() }
 }
 
-async function verify(platform, account) {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
+async function verify(platform, account, formFactor = 'phone') {
+  const viewport = formFactor === 'phone' ? { width: 390, height: 844 } : { width: 956, height: 440 }
+  const page = await browser.newPage({ viewport, hasTouch: true })
   page.setDefaultTimeout(45_000)
   try {
     await visit(page, account)
-    await page.addInitScript(({ platform, sections }) => {
+    await page.addInitScript(({ platform, sections, formFactor }) => {
       window.__nessieNativeChatEpoch = 1
       window.__nessieNativeShell = {
-        platform, app: 'nessie', formFactor: 'phone', navigation: 'tabs',
+        platform, app: 'nessie', formFactor, navigation: 'tabs',
         nativeFinance: sections, chatApiOrigin: location.origin,
         ...(platform === 'ios' ? { nativeClients: ['inbox'] } : { androidPages: 2 }),
       }
@@ -51,6 +52,7 @@ async function verify(platform, account) {
       window.ReactNativeWebView = {
         postMessage(raw) {
           const event = JSON.parse(raw)
+          if (event.destination?.clientsStack) window.__financeSplit = event.destination.clientsSplit
           if (event.type !== 'nessie:chat-preview' || !event.owner || !event.path || !event.teamId) return
           const { owner, path, teamId } = event
           window.__financeVisits.push({ owner, path, teamId })
@@ -59,7 +61,7 @@ async function verify(platform, account) {
           })))
         },
       }
-    }, { platform, sections: NATIVE_FINANCE_SECTIONS })
+    }, { platform, sections: NATIVE_FINANCE_SECTIONS, formFactor })
     await page.goto(origin + '/finance', { waitUntil: 'domcontentloaded' })
     const routes = account === 'employee'
       ? ['/finance', '/finance/live/me', '/finance/live/me?tab=payslips']
@@ -74,6 +76,7 @@ async function verify(platform, account) {
       }, path)
       await page.waitForFunction(expected => window.__financeVisits.at(-1)?.path === expected, path)
       assert.equal(new URL(page.url()).pathname, path.split('?')[0])
+      if (formFactor === 'large-phone-landscape') assert.equal(await page.evaluate(() => window.__financeSplit), false)
     }
     assert.equal(await page.evaluate(() => new Set(window.__financeVisits.map(row => row.teamId)).size), 1)
     console.log('Verified ' + platform + ' Finance handoff for ' + account + ' on ' + routes.length + ' routes')
@@ -86,4 +89,5 @@ try {
     await verify(platform, 'start')
     await verify(platform, 'employee')
   }
+  await verify('ios', 'start', 'large-phone-landscape')
 } finally { await browser.close() }

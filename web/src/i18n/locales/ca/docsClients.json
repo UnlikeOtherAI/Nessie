@@ -51,7 +51,7 @@
   "teamFinance": {
     "title": "Treballar amb les finances de l’equip",
     "text": [
-      "Seleccioneu l’equip i obriu <strong>Finances</strong> a la navegació principal. Cada equip té els seus propis registres. El vostre accés en aquest equip determina què podeu veure i modificar.",
+      "Seleccioneu l’equip i obriu <strong>Finances</strong> a la navegació principal. Cada equip té els seus propis registres. El vostre accés en aquest equip determina què podeu veure i modificar. Al telèfon, obriu Finances des de la barra de pestanyes o des de Clients. Per canviar d’empresa, seleccioneu Resum.",
       "Obriu Accés a la configuració de Finances. Un administrador autoritzat de l’equip pot assignar a un membre el rol de lector del llibre de caixa o de comptable.",
       "Obriu els filtres al costat del títol de la llista per cercar o limitar els resultats. El número de la icona indica quants filtres hi ha actius.",
       "Toqueu o feu clic al camp de data per obrir el calendari. Trieu un dia per a una data concreta o un mes si el camp us demana el mes.",
