@@ -723,8 +723,8 @@ as one made in Nessie is.
 Ticket answers carry `number` and `key` (`ERP-42`), and `text` in
 `nessie_task_search` finds a ticket by either. `nessie_task_get` adds
 `dependencies` and `blocking`. `nessie_task_dependency_list` (`boards_read`)
-reads the same two lists; `nessie_task_dependency_add` and
-`nessie_task_dependency_remove` (`boards_write`) change them, one ticket or many
+reads the same two lists; `nessie_task_dependency_update` (`boards_write`)
+adds or removes dependencies via `addTaskIds` / `removeTaskIds`, one ticket or many
 in a call, whole or not at all. A circle is refused with the tickets it runs
 through. Projects carry `abbreviation`, which `nessie_project_create` and
 `nessie_project_update` accept, and `sharedTeams`. See

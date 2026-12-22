@@ -211,8 +211,8 @@ Scripts can also call a tool by its own name. See
   `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types, checklists and evals (`nessie_task_evals_read`, `nessie_task_evals_write`: how a ticket is judged done, as tick boxes with a description and links). Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
 - **What a ticket waits for:** `nessie_task_dependency_list` reads the tickets a
-  ticket waits for and those that wait for it. `nessie_task_dependency_add` and
-  `nessie_task_dependency_remove` take one ticket or many in `dependsOnTaskIds`.
+  ticket waits for and those that wait for it. `nessie_task_dependency_update`
+  adds or removes one or many tickets via `addTaskIds` and `removeTaskIds`.
   A ticket cannot wait for itself, and a dependency that would close a circle is
   refused with the tickets the circle runs through. If one ticket in a call is
   refused, none is added.

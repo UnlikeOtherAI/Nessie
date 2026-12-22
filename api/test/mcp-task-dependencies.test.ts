@@ -19,14 +19,13 @@ const tool = (name: string) => {
 }
 
 test('the dependency and project tools check their scope before anything else', async () => {
-  for (const name of ['nessie_task_dependency_list', 'nessie_project_get']) {
+  for (const name of ['nessie_task_dependency_list', 'nessie_project_list']) {
     await assert.rejects(async () => tool(name).run({ scopes: ['boards_write'] } as never, {}), McpScopeError, name)
   }
-  for (const name of ['nessie_task_dependency_add', 'nessie_task_dependency_remove', 'nessie_project_create',
-    'nessie_project_update']) {
+  for (const name of ['nessie_task_dependency_update', 'nessie_project_create', 'nessie_project_update']) {
     await assert.rejects(async () => tool(name).run({ scopes: ['boards_read'] } as never, {}), McpScopeError, name)
   }
-  assert.equal(tool('nessie_task_dependency_remove').effect, 'delete')
+  assert.equal(tool('nessie_task_dependency_update').effect, 'write')
 })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
@@ -74,19 +73,19 @@ type Refusal = { code: string; error: string; dependsOnTaskId?: string; path?: {
 dbTest('a program links tickets in bulk, reads both sides and is told about a circle', async (t) => {
   const { prisma, run, ticket } = await fixture(t)
   const [a, b, c] = [await ticket('A'), await ticket('B'), await ticket('C')]
-  const added = await run<Answer>('nessie_task_dependency_add', { taskId: c.id, dependsOnTaskIds: [a.id, b.id] })
+  const added = await run<Answer>('nessie_task_dependency_update', { taskId: c.id, addTaskIds: [a.id, b.id] })
   assert.equal(added.key, 'ERP-3')
   assert.deepEqual(added.dependencies.map((row) => row.key).sort(), ['ERP-1', 'ERP-2'])
   const listed = await run<Answer>('nessie_task_dependency_list', { taskId: a.id })
   assert.deepEqual([listed.dependencies.length, listed.blocking.map((row) => row.key)], [0, ['ERP-3']])
-  const circle = await run<Refusal>('nessie_task_dependency_add', { taskId: a.id, dependsOnTaskIds: [c.id] })
+  const circle = await run<Refusal>('nessie_task_dependency_update', { taskId: a.id, addTaskIds: [c.id] })
   assert.equal(circle.code, 'DEPENDENCY_CYCLE')
   assert.match(circle.error, /ERP-3 → ERP-1/)
   assert.deepEqual(circle.path?.map((step) => step.key), ['ERP-3', 'ERP-1'])
   const missing = randomUUID()
-  assert.equal((await run<Refusal>('nessie_task_dependency_add',
-    { taskId: a.id, dependsOnTaskIds: [missing] })).dependsOnTaskId, missing)
-  const removed = await run<Answer>('nessie_task_dependency_remove', { taskId: c.id, dependsOnTaskIds: [a.id, b.id] })
+  assert.equal((await run<Refusal>('nessie_task_dependency_update',
+    { taskId: a.id, addTaskIds: [missing] })).dependsOnTaskId, missing)
+  const removed = await run<Answer>('nessie_task_dependency_update', { taskId: c.id, removeTaskIds: [a.id, b.id] })
   assert.deepEqual(removed.dependencies, [])
   assert.equal(await prisma.taskDependency.count({ where: { taskId: c.id } }), 0)
   assert.match((await run<Refusal>('nessie_task_dependency_list', { taskId: missing })).error, /not found/i)
@@ -96,7 +95,7 @@ dbTest('a program reads and sets abbreviations, and finds a ticket by the key th
   const { prisma, project, run, ticket } = await fixture(t)
   await ticket('A')
   type Project = { project: { id: string; abbreviation: string; sharedTeams: unknown[] } }
-  const read = await run<Project>('nessie_project_get', { projectId: project.id })
+  const read = await run<Project>('nessie_project_list', { projectId: project.id })
   assert.deepEqual([read.project.abbreviation, read.project.sharedTeams], ['ERP', []])
   const listed = await run<{ projects: { abbreviation: string }[] }>('nessie_project_list', { query: 'erp' })
   assert.deepEqual(listed.projects.map((entry) => entry.abbreviation), ['ERP'])

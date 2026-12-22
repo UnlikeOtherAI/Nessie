@@ -9,7 +9,6 @@ import { z } from 'zod'
 import { emitAuditEvent } from '../../services/audit.js'
 import { recheckAgentTeamAccess } from '../../services/mcp-agent/agent-write-access.js'
 import { withProjectSharedTeams } from '../../services/project-shared-teams.js'
-import { taskActorFromContext } from '../../services/task-labels.js'
 import { ticketWorkViewerEntitlements } from '../../services/ticket-work-viewer.js'
 import { requireScope } from '../scopes.js'
 import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
@@ -92,16 +91,23 @@ export const projectTools = (): McpToolDefinition[] => [
   {
     description:
       'List the projects this account can open, in the team it was connected '
-      + 'in. Every board and ticket lives in a project: use a project id with '
+      + 'in, or read one project by `projectId`. Every board and ticket lives in a project: use a project id with '
       + 'nessie_board_list to find its boards, and nessie_space_list to find its '
       + 'document spaces. `query` narrows by project name or abbreviation (the ERP of ticket ERP-42). '
       + SHARED_TEAMS,
     effect: 'read',
-    inputSchema: { query: z.string().trim().min(1).max(200).optional() },
-    title: 'List projects',
+    inputSchema: {
+      projectId: z.string().uuid().optional().describe('Read one project by id instead of listing.'),
+      query: z.string().trim().min(1).max(200).optional(),
+    },
+    title: 'List or read projects',
     name: 'nessie_project_list',
     run: async (context, input) => {
       requireScope(context.scopes, 'boards_read')
+      if (typeof input.projectId === 'string') {
+        const project = await readProject(context, input.projectId)
+        return project ? { project } : { error: PROJECT_NOT_REACHABLE }
+      }
       const projects = await listProjectsForUser(context.prisma, viewerOf(context))
       // A filter over the already-authorized list, never a second query.
       const needle = typeof input.query === 'string' ? input.query.toLowerCase() : null
@@ -110,19 +116,6 @@ export const projectTools = (): McpToolDefinition[] => [
       return {
         projects: (await withProjectSharedTeams(context.prisma, viewerOf(context), matching)).map(projectView),
       }
-    },
-  },
-  {
-    description: `Read one project: its name, abbreviation, description and visibility. ${SHARED_TEAMS}`,
-    effect: 'read',
-    requiredScope: 'boards_read',
-    inputSchema: { projectId: z.string().uuid().describe('A project from nessie_project_list.') },
-    title: 'Read a project',
-    name: 'nessie_project_get',
-    run: async (context, input) => {
-      requireScope(context.scopes, 'boards_read')
-      const project = await readProject(context, input.projectId as string)
-      return project ? { project } : { error: PROJECT_NOT_REACHABLE }
     },
   },
   {
@@ -193,8 +186,7 @@ export const projectTools = (): McpToolDefinition[] => [
         return { error: 'No updatable fields were provided.' }
       }
       const project = await projectAccess(context, projectId, 'board-create')
-      if (!project || !await canModifyProject(
-        context.prisma, taskActorFromContext(context.actorContext, context.taskEventOrigin), project.id)) {
+      if (!project || !await canModifyProject(context.prisma, viewerOf(context), project.id)) {
         return { error: PROJECT_NOT_REACHABLE }
       }
       try {

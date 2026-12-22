@@ -174,5 +174,5 @@ the blocked ones. For each ticket near done, give its evals ticked as
 An agent connected through Nessie's MCP server uses the same functions under
 other names: `nessie_task_evals_read` and `nessie_task_evals_write` for
 evals, `nessie_task_checklist_read` and `nessie_task_checklist_write` for the
-checklist, and `nessie_task_dependency_list`, `nessie_task_dependency_add` and
-`nessie_task_dependency_remove` for dependencies.
+checklist, and `nessie_task_dependency_list` and
+`nessie_task_dependency_update` for dependencies.

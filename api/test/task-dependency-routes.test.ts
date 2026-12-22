@@ -41,7 +41,7 @@ dbTest('a person adds and removes dependencies through REST, and reads why one i
         accessibleProjectIds: selectedTeam === team.id ? [project.id, second.id] : [],
         actorUserId: userId, teamId: selectedTeam,
       }),
-      realtimeHub: { publishWs: async (message: unknown) => { published.push(message) } },
+      realtimeHub: { publishWs: async (...args: unknown[]) => { published.push(args) } },
     } as unknown as RouteDeps)
     const url = (id: string) => `/api/v1/tasks/${id}/dependencies`
     const get = (id: string) => app.inject({ method: 'GET', url: url(id) })
