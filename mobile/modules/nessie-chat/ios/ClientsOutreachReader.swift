@@ -73,8 +73,11 @@ struct ReachReader: View {
             ForEach(item["findings"].items, id: \.self) { Text($0["text"].text) }
             ForEach(item["evidence"].items, id: \.id) { evidence in
               let href = evidence["href"].text
-              if href.hasPrefix("/") && !href.hasPrefix("//") { Button(evidence.label) { navigate(href) } }
-              else if let url = URL(string: href), url.scheme == "https" { Link(evidence.label, destination: url) }
+              if href.hasPrefix("/") && !href.hasPrefix("//") {
+                Button(evidence.label) { navigate(href) }
+              } else if let url = URL(string: href), url.scheme == "https" {
+                Link(evidence.label, destination: url)
+              }
               if !evidence["detail"].text.isEmpty { Text(evidence["detail"].text).font(.caption) }
             }
           }
@@ -148,7 +151,9 @@ struct ReachReader: View {
       let senderAddress = senders.first { $0.id == from }?["address"].text ?? item["from"].text
       LabeledContent(reachText("b.brief.from"), value: senderAddress)
       LabeledContent(reachText("b.brief.to"), value: draft["to"]?.text ?? item["recipient"]["address"].text)
-      if let cc = draft["cc"]?.text, !cc.isEmpty { LabeledContent(reachText("b.brief.cc"), value: cc) }
+      if let ccAddress = draft["cc"]?.text, !ccAddress.isEmpty {
+        LabeledContent(reachText("b.brief.cc"), value: ccAddress)
+      }
     }
     if editable {
       if email { TextField(reachText("b.message.subject"), text: field("subject")) }
@@ -168,8 +173,11 @@ struct ReachReader: View {
       if dirty { Button(reachText("t.variant.save")) { perform("save") } }
     } else {
       if let subject = draft["subject"]?.text, !subject.isEmpty { Text(subject).bold() }
-      if email { ReachReadEmail(api: api, words: draft["body"]?.text ?? "") }
-      else { Text(draft["body"]?.text ?? "").textSelection(.enabled) }
+      if email {
+        ReachReadEmail(api: api, words: draft["body"]?.text ?? "")
+      } else {
+        Text(draft["body"]?.text ?? "").textSelection(.enabled)
+      }
     }
     if !mediaError.isEmpty { ReachFailure(message: mediaError) { mediaAttempt += 1 } }
     if email && (status == "to_review" || status == "scheduled"),
@@ -261,7 +269,10 @@ struct ReachReader: View {
       self.error = error.localizedDescription
     }
   }
-  @MainActor private func checkMedia() async {
+}
+
+private extension ReachReader {
+  @MainActor func checkMedia() async {
     let scope = grant
     media = .null; mediaError = ""; checkedWords = nil
     guard admitted && email && ["scheduled", "to_review"].contains(status) else { return }
@@ -274,7 +285,7 @@ struct ReachReader: View {
       media = result; checkedWords = words
     } catch { if !Task.isCancelled { mediaError = error.localizedDescription } }
   }
-  private func perform(_ action: String) {
+  func perform(_ action: String) {
     guard admitted && !busy && item["canChange"].yes else { return }
     let scope = grant
     busy = true

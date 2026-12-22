@@ -168,8 +168,8 @@ try {
     // Verify the right-hand indicator stack (seen after open, tracking, revision) and Send All double paperplane.
     if (width >= 768) {
       await tab.locator('[data-indicator="seen"]').first().waitFor()
-      await tab.locator('[data-indicator="tracked"]').first().waitFor()
-      await tab.locator('[data-indicator="version"]').first().waitFor()
+      await tab.locator('[data-indicator="tracking"]').first().waitFor()
+      await tab.locator('[data-indicator="revision"]').first().waitFor()
       await tab.getByRole('button', { name: 'Send all' }).waitFor()
     }
     await assertMessageFirst(tab, width)

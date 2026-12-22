@@ -56,7 +56,9 @@ import SwiftUI
           try Task.checkCancellation()
           socket.resume()
           defer { socket.cancel(with: .goingAway, reason: nil) }
-          try await socket.send(.string(String(decoding: frame, as: UTF8.self)))
+          if let payload = String(bytes: frame, encoding: .utf8) {
+            try await socket.send(.string(payload))
+          }
           let ping = Task {
             do {
               while !Task.isCancelled {
@@ -79,7 +81,7 @@ import SwiftUI
               delay = 1
               activity?.yield(())
             } else if item["type"].text == "event" && [
-              "comms.updated", "comms.contacts.updated", "comms.outbox.updated", "message.created", "message.updated",
+              "comms.updated", "comms.contacts.updated", "comms.outbox.updated", "message.created", "message.updated"
             ].contains(item["event"].text) {
               activity?.yield(())
             }

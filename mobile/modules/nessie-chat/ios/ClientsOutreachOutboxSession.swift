@@ -214,8 +214,8 @@ import SwiftUI
   static func payload(_ draft: [String: ChatValue]) -> [String: Any] {
     draft.reduce(into: [:]) { values, entry in
       switch entry.value {
-      case .string(let s): values[entry.key] = s
-      case .flag(let b): values[entry.key] = b
+      case .string(let text): values[entry.key] = text
+      case .flag(let flag): values[entry.key] = flag
       default: break
       }
     }

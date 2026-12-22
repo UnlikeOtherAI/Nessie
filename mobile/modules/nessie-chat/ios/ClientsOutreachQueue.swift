@@ -11,7 +11,7 @@ func reachCriteria(_ parameters: [String: String]) -> [String: String] {
   if unsent { result["unsent"] = "true"; result.removeValue(forKey: "lifecycle") }
   if parameters["mine"] == "true" { result["mine"] = "true" }
   if let view = parameters["view"], reachViews.contains(view), !(view == "skipped" && result["lifecycle"] != nil),
-    (!unsent || reachViews.prefix(3).contains(view)) {
+    !unsent || reachViews.prefix(3).contains(view) {
     result["view"] = view
     if view == "sent" { result["delivery"] = parameters["delivery"] }
   } else if !unsent && result["lifecycle"] == nil { result["view"] = "to_review" }
@@ -112,7 +112,7 @@ struct ReachQueue: View {
         }
         if matched && !store.cursor.isEmpty {
           NessieListSection {
-            NessieLoadMore(reachText("b.queue.more"), isLoading: store.busy) {
+            NessieLoadMore(store.busy ? .loading : .more, title: reachText("b.queue.more")) {
               Task { await store.load(api, criteria: criteria, more: true) }
             }
           }
@@ -205,7 +205,7 @@ struct ReachQueue: View {
           Text(reachText("r.recipients.filters.all")).tag("")
           ForEach([
             "bounced", "sent", "failed_address", "failed_temporary", "failed_full", "failed_policy", "failed",
-            "delayed", "delivered", "relayed", "expanded", "delivery_unknown", "loaded", "pending", "off",
+            "delayed", "delivered", "relayed", "expanded", "delivery_unknown", "loaded", "pending", "off"
           ], id: \.self) { key in
             Text(reachText("b.tracking." + (
               key == "bounced" ? "emailBounced" : key == "loaded" ? "imageLoaded" : key
