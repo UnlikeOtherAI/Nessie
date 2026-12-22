@@ -10,8 +10,9 @@ connects a machine to an existing installation.
 
 For a local installation use Linux or macOS with Bash, Git, curl, Node.js 24,
 pnpm 10.22.0 and a running Docker engine with Compose v2 supporting
-`up --wait`. Leave ports 5454 and 5455 free. Run as the same non-root user
-each time. Use a fresh checkout and a shell without deployment credentials.
+`up --wait`. Leave ports 5454 and 5455 free, or set
+`NESSIE_API_PORT` and `NESSIE_ADMIN_PORT` to two available ports and use
+the printed address. Run as the same non-root user each time. Use a fresh checkout and a shell without deployment credentials.
 
 **Source builds require read access to two private GitHub repositories.**
 The pinned packages come from `UnlikeOtherAI/deep.agent` and
@@ -49,9 +50,23 @@ worker and serves the admin app on loopback. Leave the terminal open.
 
 ## Connect services
 
-The installer starts Nessie without any model credentials. To let an agent
-run, connect a [local model](https://nessie.works/docs/local-models) or configure
-a [model provider](https://nessie.works/docs/installation#inference).
+The web app and owner setup start without a paid AI account. By default
+the local install uses [Ollama’s OpenAI-compatible API](https://docs.ollama.com/api/openai-compatibility)
+on this machine at `http://127.0.0.1:11434/v1`. To use that endpoint,
+[install and start Ollama](https://ollama.com/download) and pull the chat
+and embedding models in another terminal.
+
+```sh
+ollama pull qwen3:8b
+ollama pull mxbai-embed-large
+```
+
+The installer does not download models. The readiness endpoint checks the
+app and database only. To use another [model provider](https://nessie.works/docs/installation#inference),
+set `NESSIE_MODEL_PROVIDER`, `NESSIE_MODEL_BASE_URL`, `NESSIE_MODEL_NAME`
+and `NESSIE_MODEL_API_KEY` for the API and worker. Configure embeddings
+with a model that returns 1,024 dimensions.
+
 Some features require services you supply, regardless of your licence.
 
 To store secrets, configure Infisical with `INFISICAL_API_URL`,
