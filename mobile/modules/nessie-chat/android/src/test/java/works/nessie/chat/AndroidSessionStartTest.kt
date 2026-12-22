@@ -25,6 +25,10 @@ class AndroidSessionStartTest {
         assertTrue(standard.permits("/compose/clients-contacts", "comms"))
         assertFalse(standard.permits("/compose/unknown", "channels"))
         assertTrue(standard.permits("/dev", "dev"))
+        assertTrue(standard.permits("/projects", "projects"))
+        assertTrue(standard.permits("/projects/directory", "projects"))
+        assertTrue(standard.permits("/knowledge-base/latest", "projects"))
+        assertFalse(limited.permits("/projects", "projects"))
         assertFalse(standard.permits("/admin", "admin"))
     }
 

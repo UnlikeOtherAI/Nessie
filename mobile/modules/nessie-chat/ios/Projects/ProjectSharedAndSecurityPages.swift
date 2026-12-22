@@ -73,7 +73,7 @@ struct ProjectSharedBoardPage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     let path = "/api/v1/tasks/shared-boards/" + ClientsLink.segment(shareID)
     await loader.load(api: api, path: path, errorKey: "boardSharing.unavailable")
   }
@@ -153,7 +153,7 @@ struct ProjectSecurityPage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let accessResp = try await api.get("/api/v1/integrations/deeptest/access")
@@ -225,7 +225,7 @@ struct ProjectSecurityFindingPage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     let path = "/api/v1/integrations/deeptest/projects/" + ClientsLink.segment(projectID)
       + "/findings/" + ClientsLink.segment(findingID)
     await loader.load(api: api, path: path, errorKey: "common.forms.actionFailed")

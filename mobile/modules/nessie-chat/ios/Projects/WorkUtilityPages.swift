@@ -138,15 +138,15 @@ struct NewsNativePage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let feed = try await api.get("/api/v1/billing-platform/news")
       guard !Task.isCancelled, api.isActive else { return }
       muted = feed["notificationsMuted"].yes
       phase = .loaded(feed)
-      let maxVersion = feed["articles"].items.compactMap { $0["publicationVersion"].int }.max() ?? 0
-      if feed["unreadCount"].int > 0 && maxVersion > 0 {
+      let maxVersion = feed["articles"].items.map { $0["publicationVersion"].count }.max() ?? 0
+      if feed["unreadCount"].count > 0 && maxVersion > 0 {
         _ = try? await api.get("/api/v1/billing-platform/news/read", "POST", ["throughVersion": maxVersion])
       }
     } catch {
@@ -231,7 +231,7 @@ struct FeedbackNativePage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let items = try await api.get("/api/v1/billing-platform/feedback").items

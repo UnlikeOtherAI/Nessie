@@ -134,7 +134,7 @@ struct ProjectBoardSettingsPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let pSeg = ClientsLink.segment(projectID)

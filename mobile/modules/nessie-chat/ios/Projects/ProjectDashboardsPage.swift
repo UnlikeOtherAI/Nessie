@@ -60,7 +60,7 @@ struct ProjectDashboardsListPage: View {
     return items.filter { $0["title"].text.localizedCaseInsensitiveContains(term) }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     let path = "/api/v1/integrations/dashboards?projectId=" + ClientsLink.segment(projectID)
     await loader.load(api: api, path: path, errorKey: "dashboardList.loadError")
   }
@@ -164,7 +164,7 @@ struct ProjectDashboardDetailPage: View {
     .nessiePageMargin()
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     let seg = ClientsLink.segment(dashboardID)
     await loader.load(api: api, path: "/api/v1/integrations/dashboards/" + seg, errorKey: "dashboardList.loadError")
     if case .loaded(let dash) = loader.phase {

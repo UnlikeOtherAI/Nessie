@@ -144,7 +144,7 @@ struct ProjectTablesPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       if let tid = tableID, !tid.isEmpty {

@@ -110,7 +110,7 @@ private struct KnowledgeHomePage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let spaces = try await api.get("/api/v1/knowledge/spaces?includePersonal=true").items
@@ -179,7 +179,7 @@ private struct KnowledgeVirtualListPage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let rows = try await api.get(endpoint).items
@@ -227,7 +227,7 @@ private struct KnowledgeAgentsListPage: View {
     .task(id: revision) { await reload() }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let root = try await api.get("/api/v1/knowledge/root")
@@ -298,7 +298,7 @@ private struct KnowledgeSpaceDetailPage: View {
     return projectsText("navigation.tileLabels.docs")
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let seg = ClientsLink.segment(spaceID)

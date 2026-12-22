@@ -133,7 +133,7 @@ struct ProjectsMenuPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = projectsPhase {} else { projectsPhase = .loading }
     do {
       async let projectsReq = api.get("/api/v1/tasks/projects")

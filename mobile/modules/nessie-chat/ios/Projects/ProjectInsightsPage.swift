@@ -82,7 +82,7 @@ struct ProjectInsightsPage: View {
     return String(value.count)
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     let path = "/api/v1/tasks/projects/" + ClientsLink.segment(projectID) + "/insights"
     await loader.load(api: api, path: path, errorKey: "insights.loadError")
   }

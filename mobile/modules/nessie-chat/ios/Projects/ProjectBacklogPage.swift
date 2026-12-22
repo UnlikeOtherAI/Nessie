@@ -155,7 +155,7 @@ struct ProjectBacklogPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let seg = ClientsLink.segment(projectID)

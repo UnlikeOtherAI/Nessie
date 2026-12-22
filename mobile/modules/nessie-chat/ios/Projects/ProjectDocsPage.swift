@@ -133,7 +133,7 @@ struct ProjectDocsPage: View {
     return all.filter { $0["parentPageId"].text.isEmpty }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let space: ChatValue

@@ -88,7 +88,7 @@ struct ProjectsDirectoryPage: View {
     )
   }
 
-  private func loadFirst() async {
+  @MainActor private func loadFirst() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       async let dirEnvelope = api.page("/api/v1/tasks/projects/directory?limit=40")
