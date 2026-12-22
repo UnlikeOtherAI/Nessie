@@ -29,7 +29,7 @@
       "<strong>Každý vývojář si ho sám nainstaluje a přihlásí se.</strong> Nessie T3 Code neinstaluje, žádnou jeho část neobsahuje a nenahrazuje ho.",
       "<strong>Nessie se k němu připojuje zvenčí jako aplikace</strong>, a to jen když se tak vývojář rozhodne. Vývojář připojení schvaluje v T3 Code a může ho tam zrušit.",
       "<strong>Vlákno, které Nessie spustí pro tiket, je obyčejné vlákno T3 Code.</strong> Objeví se ve vlastních aplikacích T3 Code vedle ostatních vláken vývojáře.",
-      "V části Dev otevřete místní relaci T3 Code. Můžete si přečíst starší zprávy, poslat pokyny nebo zastavit běh bez dalšího přihlášení.",
+      "V části Dev otevřete místní relaci T3 Code. Můžete si přečíst starší zprávy, poslat pokyny nebo zastavit běh bez dalšího přihlášení. Když v relaci T3 Code posouváte konverzaci nahoru, starší zprávy se načítají automaticky.",
       "<strong>Nessie čte jen vlákna, která sama spustila pro tikety.</strong> Ostatní vlákna vývojáře v T3 Code se v Nessie nikdy nevypisují ani nečtou. Na kartě úkolu uvidíte pracovní větev a model použitý při posledním spuštění. Po výpadku spojení pokračujte ve stejné relaci. Po každém odeslání změn je potřeba nová kontrola. Vlastník počítače schvaluje každý požadavek na nastavení zvlášť. V sekci Dev lze vlákna úkolů pouze číst."
     ],
     "native": "Sekce Vývoj vypisuje relace T3 Code. Programovací relace, které spouští sama aplikace Nessie Computer, fungují jako dřív: otevřete je z jejich tiketu nebo z konverzace, ve které začaly."
@@ -55,7 +55,7 @@
       "Otevřete tiket ze stránky <strong>Práce</strong> nebo z nabídky sekce Vývoj.",
       "Pokud na vás některá relace čeká, říká to upozornění nahoře. U relace T3 Code stiskněte <strong>Odpovědět v T3 Code</strong> a odpovězte tam. U relace Nessie Computer stiskněte <strong>Odpovědět</strong> a odpovězte na její stránce v sekci Vývoj.",
       "V části <strong>Kdo na něm pracuje</strong> je každý řádek jedna programovací relace: <strong>Hlavní relace</strong>, <strong>Kontrolní relace</strong> nebo <strong>Pomocná relace</strong>, se svým stavem, strojem a modelem.",
-      "Otevřete relaci T3 Code a přečtěte si, co udělala: vaše pokyny, zprávy agenta a každý spuštěný nástroj, výsledek ukáže <strong>Zobrazit výstup</strong>. Starší kroky zobrazíte tlačítkem <strong>Zobrazit starší záznamy</strong>.",
+      "Otevřete relaci T3 Code a přečtěte si, co udělala: vaše pokyny, zprávy agenta a každý spuštěný nástroj, výsledek ukáže <strong>Zobrazit výstup</strong>. Když v relaci T3 Code posouváte konverzaci nahoru, starší zprávy se načítají automaticky.",
       "Chcete-li relaci odpovědět nebo změnit její směr, stiskněte <strong>Otevřít v T3 Code</strong>.",
       "Část <strong>Co se stalo</strong> dole vypisuje události tiketu od nejnovější. Tlačítka <strong>Otevřít tiket</strong> a <strong>Otevřít pracovní konverzaci</strong> nahoře vás přenesou na tiket na jeho nástěnce a do konverzace agenta o něm."
     ],

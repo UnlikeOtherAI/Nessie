@@ -29,7 +29,7 @@
       "<strong>Vsak razvijalec ga namesti in se vanj prijavi sam.</strong> Nessie ne namesti T3 Code, ne vsebuje nobenega njegovega dela in ga ne nadomešča.",
       "<strong>Nessie se nanj poveže od zunaj, kot aplikacija</strong>, in samo, ko se razvijalec tako odloči. Razvijalec povezavo odobri v T3 Code in jo lahko tam prekliče.",
       "<strong>Nit, ki jo Nessie zažene za nalogo, je običajna nit v T3 Code.</strong> Pojavi se v aplikacijah samega T3 Code ob drugih razvijalčevih nitih.",
-      "V razdelku Dev odprite lokalno sejo T3 Code, da preberete prejšnja sporočila, pošljete navodila ali ustavite izvajanje. Ponovna prijava ni potrebna.",
+      "V razdelku Dev odprite lokalno sejo T3 Code, da preberete prejšnja sporočila, pošljete navodila ali ustavite izvajanje. Ponovna prijava ni potrebna. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "<strong>Nessie bere samo niti, ki jih je zagnal za naloge.</strong> Drugih razvijalčevih niti v T3 Code v Nessie nikoli ne navede in jih ne bere. V zahtevku vidite delovno vejo in model zadnjega zagona. Po prekinitvi povezave nadaljujte isto sejo. Po vsakem pošiljanju sprememb je potreben nov pregled. Lastnik računalnika odobri vsako zahtevo za nastavitev posebej. V razdelku Dev lahko pogovore o zahtevkih samo berete."
     ],
     "native": "Dev prikazuje seje T3 Code. Programerske seje, ki jih Nessie Computer poganja sam, delujejo kot prej: odprite jih iz njihove naloge ali iz pogovora, ki jih je začel."
@@ -55,7 +55,7 @@
       "Odprite nalogo s strani <strong>Delo</strong> ali iz menija razdelka Dev.",
       "Če seja čaka na vas, to pove obvestilo na vrhu. Pri seji T3 Code pritisnite <strong>Odgovori v T3 Code</strong> in odgovorite tam. Pri seji Nessie Computer pritisnite <strong>Odgovori</strong>, da odgovorite na njeni strani v razdelku Dev.",
       "Pod <strong>Delajo na njej</strong> je vsaka vrstica ena programerska seja: <strong>Glavna seja</strong>, <strong>Pregledna seja</strong> ali <strong>Pomožna seja</strong>, s stanjem, napravo in modelom.",
-      "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Za starejše korake pritisnite <strong>Pokaži prejšnje</strong>.",
+      "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
       "Da seji odgovorite ali spremenite njeno smer, pritisnite <strong>Odpri v T3 Code</strong>.",
       "<strong>Kaj se je zgodilo</strong> na dnu našteje dogodke naloge, najprej najnovejše. <strong>Odpri nalogo</strong> in <strong>Odpri delovni pogovor</strong> na vrhu vas pripeljeta do naloge na njeni tabli in do agentovega pogovora o njej."
     ],

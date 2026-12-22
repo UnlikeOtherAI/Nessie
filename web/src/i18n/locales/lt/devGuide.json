@@ -29,7 +29,7 @@
       "<strong>Kiekvienas kūrėjas ją įdiegia ir prisijungia pats.</strong> Nessie neįdiegia T3 Code, neturi jokios jos dalies ir jos nepakeičia.",
       "<strong>Nessie jungiasi prie jos iš išorės, kaip programa</strong>, ir tik kai kūrėjas taip nusprendžia. Kūrėjas patvirtina ryšį T3 Code ir ten gali jį atšaukti.",
       "<strong>Gija, kurią Nessie pradeda užduočiai, yra įprasta T3 Code gija.</strong> Ji rodoma pačiose T3 Code programose šalia kitų kūrėjo gijų.",
-      "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia.",
+      "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "<strong>Nessie skaito tik tas gijas, kurias pati pradėjo užduotims.</strong> Kitos kūrėjo T3 Code gijos Nessie niekada nerodomos ir neskaitomos. Užduotyje matysite darbinę šaką ir paskutinį kartą naudotą modelį. Nutrūkus ryšiui, tęskite tą patį seansą. Išsiuntus pakeitimus, ankstesnė peržiūra nebegalioja. Kompiuterio savininkas kiekvieną sąrankos užklausą patvirtina atskirai. Skiltyje „Dev“ užduočių pokalbius galima tik skaityti."
     ],
     "native": "Dev rodo T3 Code seansus. Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: atverkite vieną iš jo užduoties arba iš pokalbio, kuris jį pradėjo."
@@ -55,7 +55,7 @@
       "Atidarykite užduotį iš puslapio <strong>Darbas</strong> arba iš Dev meniu.",
       "Jei seansas jūsų laukia, apie tai praneša įspėjimas viršuje. T3 Code seanso atveju spauskite <strong>Atsakyti T3 Code</strong> ir atsakykite ten. Nessie Computer seanso atveju spauskite <strong>Atsakyti</strong> ir atsakykite jo puslapyje skiltyje Dev.",
       "Skiltyje <strong>Dirba su ja</strong> kiekviena eilutė yra vienas kodavimo seansas: <strong>Pagrindinis seansas</strong>, <strong>Peržiūros seansas</strong> arba <strong>Pagalbinis seansas</strong>, su būsena, mašina ir modeliu.",
-      "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Senesnius žingsnius rodo <strong>Rodyti ankstesnius</strong>.",
+      "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
       "Norėdami atsakyti seansui ar pakeisti jo kryptį, spauskite <strong>Atidaryti T3 Code</strong>.",
       "Apačioje <strong>Kas įvyko</strong> išvardija užduoties įvykius, naujausius pirma. Viršuje <strong>Atidaryti užduotį</strong> ir <strong>Atidaryti darbo pokalbį</strong> nuveda į užduotį jos lentoje ir į agento pokalbį apie ją."
     ],

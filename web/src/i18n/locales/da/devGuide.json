@@ -29,7 +29,7 @@
       "<strong>Hver udvikler installerer den og logger selv ind.</strong> Nessie installerer ikke T3 Code, indeholder intet af den og erstatter den ikke.",
       "<strong>Nessie forbinder til den udefra som en app</strong> og kun, når udvikleren vælger det. Udvikleren godkender forbindelsen i T3 Code og kan tilbagekalde den dér.",
       "<strong>En tråd, som Nessie starter for et ticket, er en almindelig T3 Code-tråd.</strong> Den vises i T3 Codes egne apps ved siden af udviklerens andre tråde.",
-      "Åbn din lokale T3 Code-session i Dev for at læse tidligere beskeder, sende instruktioner eller stoppe en kørsel. Du behøver ikke at logge ind igen.",
+      "Åbn din lokale T3 Code-session i Dev for at læse tidligere beskeder, sende instruktioner eller stoppe en kørsel. Du behøver ikke at logge ind igen. Rul op i en T3 Code-session for automatisk at hente ældre beskeder.",
       "<strong>Nessie læser kun de tråde, den selv har startet for tickets.</strong> En udviklers andre T3 Code-tråde bliver aldrig vist eller læst i Nessie. Opgaven viser arbejdsgrenen og modellen fra den seneste kørsel. Fortsæt i samme session efter en afbrydelse. Hver gang du sender ændringer, skal de gennemgås igen. Computerens ejer godkender hver anmodning om opsætning separat. I Dev kan du kun læse tråde, der er knyttet til en opgave."
     ],
     "native": "Dev viser T3 Code-sessioner. Kodesessioner, som Nessie Computer selv kører, virker som før: åbn en fra dens ticket eller fra samtalen, der startede den."
@@ -55,7 +55,7 @@
       "Åbn ticketet fra <strong>Arbejde</strong> eller fra Dev-menuen.",
       "Hvis en session venter på dig, står det i en meddelelse øverst. For en T3 Code-session trykker du på <strong>Svar i T3 Code</strong> og svarer dér. For en Nessie Computer-session trykker du på <strong>Svar på den</strong> for at svare på dens side i Dev.",
       "Under <strong>Arbejder på det</strong> er hver række én kodesession: en <strong>Hovedsession</strong>, en <strong>Reviewsession</strong> eller en <strong>Hjælpesession</strong> med tilstand, maskine og model.",
-      "Åbn en T3 Code-session for at læse, hvad den gjorde: dine instruktioner, agentens beskeder og hvert værktøj, den kørte, med <strong>Vis output</strong> for resultatet. Tryk på <strong>Vis tidligere</strong> for ældre trin.",
+      "Åbn en T3 Code-session for at læse, hvad den gjorde: dine instruktioner, agentens beskeder og hvert værktøj, den kørte, med <strong>Vis output</strong> for resultatet. Rul op i en T3 Code-session for automatisk at hente ældre beskeder.",
       "Vil du svare sessionen eller ændre dens kurs, så tryk på <strong>Åbn i T3 Code</strong>.",
       "<strong>Hvad der skete</strong> nederst viser ticketets hændelser, nyeste først. <strong>Åbn ticket</strong> og <strong>Åbn arbejdssamtalen</strong> øverst fører til ticketet på dets tavle og til agentens samtale om det."
     ],

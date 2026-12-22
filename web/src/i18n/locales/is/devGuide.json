@@ -29,7 +29,7 @@
       "<strong>Hver forritari setur það upp og skráir sig inn sjálfur.</strong> Nessie setur ekki upp T3 Code, inniheldur ekkert af því og kemur ekki í staðinn fyrir það.",
       "<strong>Nessie tengist því utan frá, sem forrit</strong>, og aðeins þegar forritarinn kýs það. Forritarinn samþykkir tenginguna í T3 Code og getur afturkallað hana þar.",
       "<strong>Þráður sem Nessie ræsir fyrir verkmiða er venjulegur T3 Code-þráður.</strong> Hann birtist í forritum T3 Code við hlið annarra þráða forritarans.",
-      "Opnaðu T3 Code-lotuna á tölvunni þinni í Dev til að lesa eldri skilaboð, senda leiðbeiningar eða stöðva keyrslu. Þú þarft ekki að skrá þig inn aftur.",
+      "Opnaðu T3 Code-lotuna á tölvunni þinni í Dev til að lesa eldri skilaboð, senda leiðbeiningar eða stöðva keyrslu. Þú þarft ekki að skrá þig inn aftur. Flettu upp í T3 Code-lotu til að sækja eldri skilaboð sjálfkrafa.",
       "<strong>Nessie les aðeins þræðina sem það ræsti fyrir verkmiða.</strong> Aðrir T3 Code-þræðir forritara eru aldrei taldir upp eða lesnir í Nessie. Verkbeiðnin sýnir vinnugreinina og líkanið sem var notað í síðustu keyrslu. Ef tengingin rofnar skaltu halda áfram í sömu lotu. Við hverja innsendingu breytinga þarf nýja yfirferð. Eigandi tölvunnar samþykkir hverja uppsetningarbeiðni fyrir sig. Í Dev er aðeins hægt að lesa umræðuþræði verkbeiðna."
     ],
     "native": "Dev sýnir T3 Code-forritunarlotur. Forritunarlotur sem Nessie Computer keyrir sjálft virka eins og áður: opnaðu þær úr verkmiðanum sínum eða úr samtalinu sem hrinti þeim af stað."
@@ -55,7 +55,7 @@
       "Opnaðu verkmiðann úr <strong>Work</strong> eða úr valmynd Dev.",
       "Ef lota bíður eftir þér segir tilkynning efst frá því. Fyrir T3 Code-lotu ýtirðu á <strong>Answer in T3 Code</strong> (Svara í T3 Code) og svarar þar. Fyrir Nessie Computer-lotu ýtirðu á <strong>Answer it</strong> (Svara henni) til að svara á síðu hennar í Dev.",
       "Undir <strong>Working on it</strong> er hver lína ein forritunarlota: <strong>Main session</strong> (Aðallota), <strong>Review session</strong> (Yfirferðarlota) eða <strong>Helper session</strong> (Aðstoðarlota), með stöðu, vél og líkani.",
-      "Opnaðu T3 Code-lotu til að lesa hvað hún gerði: fyrirmæli þín, skilaboð umboðsmannsins og hvert verkfæri sem hann keyrði, með <strong>Show output</strong> (Sýna úttak) fyrir niðurstöðuna. Ýttu á <strong>Show earlier</strong> (Sýna eldra) fyrir eldri skref.",
+      "Opnaðu T3 Code-lotu til að lesa hvað hún gerði: fyrirmæli þín, skilaboð umboðsmannsins og hvert verkfæri sem hann keyrði, með <strong>Show output</strong> (Sýna úttak) fyrir niðurstöðuna. Flettu upp í T3 Code-lotu til að sækja eldri skilaboð sjálfkrafa.",
       "Til að svara lotunni eða breyta stefnu hennar ýtirðu á <strong>Open in T3 Code</strong>.",
       "<strong>What happened</strong> (Hvað gerðist) neðst telur upp atburði verkmiðans, þá nýjustu fyrst. <strong>Open ticket</strong> (Opna verkmiða) og <strong>Open work conversation</strong> (Opna vinnusamtalið) efst fara með þig í verkmiðann á borðinu og í samtal umboðsmannsins um hann."
     ],

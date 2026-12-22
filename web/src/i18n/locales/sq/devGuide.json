@@ -29,7 +29,7 @@
       "<strong>Çdo zhvillues e instalon dhe hyn vetë.</strong> Nessie nuk e instalon T3 Code, nuk përmban asgjë prej tij dhe nuk e zëvendëson.",
       "<strong>Nessie lidhet me të nga jashtë, si aplikacion</strong>, dhe vetëm kur zhvilluesi e zgjedh. Zhvilluesi e miraton lidhjen në T3 Code dhe mund ta revokojë aty.",
       "<strong>Një fije që Nessie nis për një biletë është një fije e zakonshme e T3 Code.</strong> Shfaqet në aplikacionet e vetë T3 Code përkrah fijeve të tjera të zhvilluesit.",
-      "Te Dev, hapni sesionin tuaj lokal të T3 Code për të lexuar mesazhet e mëparshme, për të dërguar udhëzime ose për të ndaluar ekzekutimin. Nuk ka nevojë të hyni përsëri.",
+      "Te Dev, hapni sesionin tuaj lokal të T3 Code për të lexuar mesazhet e mëparshme, për të dërguar udhëzime ose për të ndaluar ekzekutimin. Nuk ka nevojë të hyni përsëri. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
       "<strong>Nessie lexon vetëm fijet që ka nisur për bileta.</strong> Fijet e tjera të zhvilluesit në T3 Code nuk renditen dhe nuk lexohen kurrë në Nessie. Kërkesa tregon degën e punës dhe modelin e përdorur në ekzekutimin e fundit. Nëse lidhja ndërpritet, vazhdoni të njëjtin sesion. Çdo dërgim ndryshimesh kërkon një shqyrtim të ri. Pronari i kompjuterit miraton veçmas çdo kërkesë për konfigurim. Në Dev, bisedat e kërkesave mund të lexohen vetëm."
     ],
     "native": "Dev shfaq seancat T3 Code. Seancat e kodimit që Nessie Computer i ekzekuton vetë funksionojnë si më parë: hapni një prej tyre nga bileta e tyre ose nga biseda që e nisi."
@@ -55,7 +55,7 @@
       "Hapni biletën nga <strong>Puna</strong> ose nga menuja e Dev.",
       "Nëse një seancë po ju pret, një njoftim në krye e thotë këtë. Për një seancë T3 Code, shtypni <strong>Përgjigju në T3 Code</strong> dhe përgjigjuni aty. Për një seancë Nessie Computer, shtypni <strong>Përgjigju</strong> për t’iu përgjigjur në faqen e saj te Dev.",
       "Te <strong>Punojnë me të</strong>, çdo rresht është një seancë kodimi: <strong>Seanca kryesore</strong>, <strong>Seanca e rishikimit</strong> ose <strong>Seanca ndihmëse</strong>, me gjendjen, makinën dhe modelin.",
-      "Hapni një seancë T3 Code për të lexuar çfarë bëri: udhëzimet tuaja, mesazhet e agjentit dhe çdo mjet që ekzekutoi, me <strong>Shfaq daljen</strong> për rezultatin. Shtypni <strong>Shfaq më të hershmet</strong> për hapat më të vjetër.",
+      "Hapni një seancë T3 Code për të lexuar çfarë bëri: udhëzimet tuaja, mesazhet e agjentit dhe çdo mjet që ekzekutoi, me <strong>Shfaq daljen</strong> për rezultatin. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
       "Për t’iu përgjigjur seancës ose për t’i ndryshuar drejtimin, shtypni <strong>Hap në T3 Code</strong>.",
       "<strong>Çfarë ndodhi</strong> në fund rendit ngjarjet e biletës, më të rejat të parat. <strong>Hap biletën</strong> dhe <strong>Hap bisedën e punës</strong> në krye ju çojnë te bileta në tabelën e saj dhe te biseda e agjentit për të."
     ],

@@ -29,7 +29,7 @@
       "<strong>Fiecare dezvoltator îl instalează și se autentifică singur.</strong> Nessie nu instalează T3 Code, nu conține nimic din el și nu îl înlocuiește.",
       "<strong>Nessie se conectează la el din exterior, ca aplicație</strong>, și numai când alege dezvoltatorul. Dezvoltatorul aprobă conexiunea în T3 Code și o poate revoca acolo.",
       "<strong>Un fir pe care Nessie îl pornește pentru un tichet este un fir T3 Code obișnuit.</strong> Apare în aplicațiile T3 Code alături de celelalte fire ale dezvoltatorului.",
-      "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou.",
+      "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "<strong>Nessie citește doar firele pe care le-a pornit pentru tichete.</strong> Celelalte fire T3 Code ale unui dezvoltator nu sunt niciodată listate sau citite în Nessie. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune. Fiecare trimitere de modificări invalidează verificarea anterioară. Proprietarul computerului aprobă separat fiecare solicitare de configurare. În Dev, conversațiile asociate tichetelor pot fi doar citite."
     ],
     "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o."
@@ -55,7 +55,7 @@
       "Deschideți tichetul din <strong>Work</strong> sau din meniul Dev.",
       "Dacă o sesiune vă așteaptă, o notificare de sus vă spune. Pentru o sesiune T3 Code, apăsați <strong>Answer in T3 Code</strong> (Răspunde în T3 Code) și răspundeți acolo. Pentru o sesiune Nessie Computer, apăsați <strong>Answer it</strong> (Răspunde) pentru a răspunde pe pagina ei din Dev.",
       "Sub <strong>Working on it</strong>, fiecare rând este o sesiune de programare: o <strong>Main session</strong> (Sesiune principală), o <strong>Review session</strong> (Sesiune de revizuire) sau o <strong>Helper session</strong> (Sesiune ajutătoare), cu starea, mașina și modelul.",
-      "Deschideți o sesiune T3 Code pentru a citi ce a făcut: instrucțiunile dumneavoastră, mesajele agentului și fiecare instrument rulat, cu <strong>Show output</strong> (Afișează rezultatul) pentru rezultat. Apăsați <strong>Show earlier</strong> (Afișează anterioarele) pentru pașii mai vechi.",
+      "Deschideți o sesiune T3 Code pentru a citi ce a făcut: instrucțiunile dumneavoastră, mesajele agentului și fiecare instrument rulat, cu <strong>Show output</strong> (Afișează rezultatul) pentru rezultat. Derulează în sus într-o sesiune T3 Code pentru a încărca automat mesajele mai vechi.",
       "Pentru a răspunde sesiunii sau a-i schimba direcția, apăsați <strong>Open in T3 Code</strong>.",
       "<strong>What happened</strong> (Ce s-a întâmplat), în partea de jos, listează evenimentele tichetului, cele mai noi primele. <strong>Open ticket</strong> (Deschide tichetul) și <strong>Open work conversation</strong> (Deschide conversația de lucru), sus, vă duc la tichet pe panoul lui și la conversația agentului despre el."
     ],

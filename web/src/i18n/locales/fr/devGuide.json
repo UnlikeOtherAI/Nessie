@@ -29,7 +29,7 @@
       "<strong>Chaque développeur l’installe et s’y connecte lui-même.</strong> Nessie n’installe pas T3 Code, n’en contient rien et ne le remplace pas.",
       "<strong>Nessie s’y connecte de l’extérieur, en tant qu’application</strong>, et seulement si le développeur le choisit. Le développeur approuve la connexion dans T3 Code et peut l’y révoquer.",
       "<strong>Un fil que Nessie démarre pour un ticket est un fil T3 Code ordinaire.</strong> Il apparaît dans les applications de T3 Code à côté des autres fils du développeur.",
-      "Dans Dev, ouvrez votre session T3 Code locale pour lire les messages précédents, envoyer des instructions ou arrêter une exécution. Vous n’avez pas besoin de vous reconnecter.",
+      "Dans Dev, ouvrez votre session T3 Code locale pour lire les messages précédents, envoyer des instructions ou arrêter une exécution. Vous n’avez pas besoin de vous reconnecter. Faites défiler la session T3 Code vers le haut pour charger automatiquement les messages précédents.",
       "<strong>Nessie ne lit que les fils qu’elle a démarrés pour des tickets.</strong> Les autres fils T3 Code d’un développeur ne sont jamais listés ni lus dans Nessie. Le ticket indique la branche de travail et le modèle utilisé lors de la dernière exécution. Après une déconnexion, reprenez la même session. Chaque envoi de modifications annule la validation précédente. Le propriétaire de l’ordinateur approuve chaque demande de configuration séparément. Dans Dev, les fils des tickets sont en lecture seule."
     ],
     "native": "Dev affiche les sessions T3 Code. Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : ouvrez-en une depuis son ticket ou depuis la conversation qui l'a lancée."
@@ -55,7 +55,7 @@
       "Ouvrez le ticket depuis <strong>Travail</strong> ou depuis le menu de Dev.",
       "Si une session vous attend, un avis en haut le signale. Pour une session T3 Code, appuyez sur <strong>Répondre dans T3 Code</strong> et répondez-y là-bas. Pour une session Nessie Computer, appuyez sur <strong>Répondre</strong> pour répondre sur sa page dans Dev.",
       "Sous <strong>Qui y travaille</strong>, chaque ligne est une session de programmation : une <strong>Session principale</strong>, une <strong>Session de révision</strong> ou une <strong>Session d’assistance</strong>, avec son état, sa machine et son modèle.",
-      "Ouvrez une session T3 Code pour lire ce qu’elle a fait : vos instructions, les messages de l’agent et chaque outil exécuté, avec <strong>Afficher la sortie</strong> pour le résultat. Appuyez sur <strong>Afficher les éléments précédents</strong> pour les étapes plus anciennes.",
+      "Ouvrez une session T3 Code pour lire ce qu’elle a fait : vos instructions, les messages de l’agent et chaque outil exécuté, avec <strong>Afficher la sortie</strong> pour le résultat. Faites défiler la session T3 Code vers le haut pour charger automatiquement les messages précédents.",
       "Pour répondre à la session ou changer son cap, appuyez sur <strong>Ouvrir dans T3 Code</strong>.",
       "<strong>Ce qui s’est passé</strong>, en bas, liste les événements du ticket, du plus récent au plus ancien. <strong>Ouvrir le ticket</strong> et <strong>Ouvrir la conversation de travail</strong>, en haut, mènent au ticket sur son tableau et à la conversation de l’agent à son sujet."
     ],

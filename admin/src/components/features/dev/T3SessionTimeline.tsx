@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef } from 'react'
+import { useT3HistoryScroll } from './useT3HistoryScroll'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../primitives/Button'
 import { deferredWork } from './t3-local-history'
@@ -29,6 +29,7 @@ export type T3SessionTimelineProps = {
   runtimeRequests: readonly T3RuntimeRequestSummary[]
   fallbackMessages: readonly T3LocalMessageItem[]
   pendingSteers: readonly T3LocalMessageItem[]
+  historyCursor?: string | null
   hasMoreHistory: boolean
   loadingEarlier: boolean
   historyError: string | null
@@ -48,6 +49,7 @@ export const T3SessionTimeline = ({
   runtimeRequests,
   fallbackMessages,
   pendingSteers,
+  historyCursor,
   hasMoreHistory,
   loadingEarlier,
   historyError,
@@ -61,36 +63,11 @@ export const T3SessionTimeline = ({
   onCopy,
 }: T3SessionTimelineProps) => {
   const { t } = useTranslation('dev')
-  const scrollRef = useRef<HTMLDivElement>(null)
-  const followRef = useRef(true)
-  const prevHeightRef = useRef<number>(0)
-  const preservingRef = useRef<boolean>(false)
-  const didInitialScrollRef = useRef<boolean>(false)
-
-  const triggerEarlier = () => {
-    if (!onLoadEarlier || loadingEarlier) return
-    if (scrollRef.current) {
-      prevHeightRef.current = scrollRef.current.scrollHeight
-      preservingRef.current = true
-    }
-    onLoadEarlier()
-  }
-
-  useLayoutEffect(() => {
-    const el = scrollRef.current
-    if (!el) return
-    if (preservingRef.current && !loadingEarlier) {
-      const delta = el.scrollHeight - prevHeightRef.current
-      if (delta > 0) el.scrollTop += delta
-      preservingRef.current = false
-      return
-    }
-    if (followRef.current && !preservingRef.current
-      && (items.length || fallbackMessages.length || pendingSteers.length)) {
-      el.scrollTop = el.scrollHeight
-      didInitialScrollRef.current = true
-    }
-  }, [items, fallbackMessages.length, pendingSteers.length, loadingEarlier])
+  const first = items[0]
+  const { scrollProps, triggerEarlier } = useT3HistoryScroll<HTMLDivElement>(
+    JSON.stringify([historyCursor, first?.sourceThreadId, first?.sourceItemId ?? fallbackMessages[0]?.id]),
+    loadingEarlier, !!historyError, hasMoreHistory ? onLoadEarlier : undefined,
+  )
 
   const pendingRequestIds = new Set(
     runtimeRequests.filter(req => req.status === 'pending').map(req => req.id),
@@ -100,20 +77,7 @@ export const T3SessionTimeline = ({
 
   return (
     <div
-      ref={scrollRef}
-      onScroll={event => {
-        const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
-        followRef.current = scrollHeight - scrollTop - clientHeight < 48
-        if (
-          scrollTop < 48 && !historyError
-          && hasMoreHistory
-          && !loadingEarlier
-          && onLoadEarlier
-          && didInitialScrollRef.current
-        ) {
-          triggerEarlier()
-        }
-      }}
+      {...scrollProps}
       className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto [overflow-anchor:none] px-4 py-4"
       data-t3-timeline="true"
     >
@@ -137,7 +101,7 @@ export const T3SessionTimeline = ({
         items.map(row => {
           const key = `${row.sourceThreadId}:${row.sourceItemId}`
           return (
-            <Fragment key={key}>
+            <div key={key} data-t3-row="" className="flex shrink-0 flex-col gap-3">
               <T3TurnItemRow
                 row={row}
                 hydratedItem={hydratedItems[key]}
@@ -155,13 +119,13 @@ export const T3SessionTimeline = ({
                   </Button>
                 </div>
               ) : null}
-            </Fragment>
+            </div>
           )
         })
       ) : (
         fallbackMessages.map(item => (
           item.kind === 'user' ? (
-            <div key={item.id} className="flex flex-col items-end gap-1">
+            <div key={item.id} data-t3-row="" className="flex shrink-0 flex-col items-end gap-1">
               <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[var(--panel-soft)] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[color:var(--tx)]">
                 {item.text}
               </div>
@@ -178,7 +142,7 @@ export const T3SessionTimeline = ({
               </div>
             </div>
           ) : (
-            <div key={item.id} className="flex flex-col gap-1.5">
+            <div key={item.id} data-t3-row="" className="flex shrink-0 flex-col gap-1.5">
               <div className="text-[14.5px] leading-relaxed text-[color:var(--tx)]">
                 <Markdown text={item.text} />
               </div>
@@ -199,7 +163,7 @@ export const T3SessionTimeline = ({
       )}
 
       {pendingSteers.map(item => (
-        <div key={item.id} className="flex flex-col items-end gap-1">
+        <div key={item.id} data-t3-row="" className="flex shrink-0 flex-col items-end gap-1">
           <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[var(--panel-soft)] px-3.5 py-2.5 text-[14.5px] leading-relaxed text-[color:var(--tx)]">
             {item.text}
           </div>

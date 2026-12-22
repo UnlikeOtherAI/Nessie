@@ -5,6 +5,7 @@ import {
   type T3DetailSource, type T3HistoryWindow, type T3ProjectedItem, type T3ThreadProjection, type T3TurnItem,
 } from '../../../../facades/executors/t3-session/original-types'
 import { hasDeferredBody, threadItemContent } from './thread-item-content'
+import { useT3HistoryScroll } from '../../dev/useT3HistoryScroll'
 import { Notice } from '../../../primitives/Notice'
 import { ExecutorSessionMarkdown as Markdown } from '../ExecutorSessionMarkdown'
 
@@ -62,7 +63,7 @@ const HistoryItem = ({ row, readItem, loadWork }: {
     }
   }
   const deferred = hasDeferredBody(item)
-  return <li className="min-w-0 break-words" data-source-item={t3ProjectedItemKey(row)}>
+  return <li data-t3-row="" className="min-w-0 break-words" data-source-item={t3ProjectedItemKey(row)}>
     <p className="mb-2 text-xs font-semibold text-[color:var(--tx2)]">
       {item.title ?? t('detail.activity')}
       {row.visibility === 'inherited' ? ` · ${t('detail.inherited')}` : ''}
@@ -101,10 +102,16 @@ export const T3SessionHistory = ({
   itemReadThreadId?: T3TurnItem['threadId']
 }) => {
   const { t } = useTranslation('dev')
-  return <section className="grid min-w-0 gap-5" aria-label={t('chat.title')}>
+  const cursor = history.historyCursor
+  const { scrollProps, triggerEarlier } = useT3HistoryScroll<HTMLElement>(
+    cursor ?? '', loading, failed,
+    history.hasMoreHistory && loadEarlier && cursor != null ? () => loadEarlier(cursor) : undefined,
+  )
+  return <section {...scrollProps} className="grid max-h-[70dvh] min-w-0 gap-5 overflow-y-auto [overflow-anchor:none]"
+    aria-label={t('chat.title')}>
     {history.hasMoreHistory ? loadEarlier && history.historyCursor != null
       ? <button type="button" className="admin-button admin-button-secondary justify-self-start"
-        disabled={loading} onClick={() => { if (history.historyCursor != null) loadEarlier(history.historyCursor) }}>
+        disabled={loading} onClick={triggerEarlier}>
         {t(loading ? 'detail.loading' : 'detail.earlier')}</button>
       : <p>{t('detail.historyUnavailable')}</p> : null}
     {failed ? <Notice role="alert" tone="warning">{t('detail.historyFailed')}</Notice> : null}

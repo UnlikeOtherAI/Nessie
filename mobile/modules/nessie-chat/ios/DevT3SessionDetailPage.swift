@@ -19,6 +19,7 @@ struct DevT3SessionDetailPage: View {
   @State private var group = ""
   @State private var selection: Choice?
   @State private var sent: [ChatValue] = []
+  @State private var historyAnchor = DevHistoryAnchor()
 
   private struct Choice: Hashable {
     let provider: String
@@ -116,22 +117,23 @@ struct DevT3SessionDetailPage: View {
     let messages = detail["messages"].items
     let known = Set(messages.map(\.id) + items.map { $0["item"]["messageId"].text })
     let pending = Set(detail["runtimeRequests"].items.filter { $0["status"].text == "pending" }.map(\.id))
-    ScrollView {
-      LazyVStack(alignment: .leading, spacing: 12) {
-        if drawer == "group" && session["canOrganize"].yes {
-          NessieTextField(devText("t3Organize.groupDialog.name"), text: $group)
-          NessieButton(devText("t3Organize.groupDialog.confirm")) { organize("create_group") }
-            .disabled(group.isEmpty || busy)
-        }
-        if detail["hasMoreHistory"].yes && !detail["historyCursor"].text.isEmpty {
-          NessieLoadMore(busy ? .loading : .more, title: L("Earlier messages")) { earlier() }
-        }
-        if items.isEmpty {
-          ForEach(messages, id: \.id) { message in bubble(message) }
-        } else {
-          ForEach(items, id: \.devItemKey) { row in
-            let extra = detail["expandedItems"][row.devItemKey]
-            let cursor = DevExpanded.workCursor(row, extra)
+    let before = detail["hasMoreHistory"].yes ? detail["historyCursor"].text : ""
+    DevT3History(cursor: before, anchor: historyAnchor, enabled: !busy && !failed && errorKey == nil, earlier: earlier) {
+      if drawer == "group" && session["canOrganize"].yes {
+        NessieTextField(devText("t3Organize.groupDialog.name"), text: $group)
+        NessieButton(devText("t3Organize.groupDialog.confirm")) { organize("create_group") }
+          .disabled(group.isEmpty || busy)
+      }
+      if !before.isEmpty {
+        NessieLoadMore(busy ? .loading : .more, title: L("Earlier messages")) { earlier() }
+      }
+      if items.isEmpty {
+        ForEach(messages, id: \.id) { message in bubble(message).devHistoryRow(message.id) }
+      } else {
+        ForEach(items, id: \.devItemKey) { row in
+          let extra = detail["expandedItems"][row.devItemKey]
+          let cursor = DevExpanded.workCursor(row, extra)
+          VStack(alignment: .leading, spacing: 12) {
             if !cursor.isEmpty {
               NessieButton(devText("detail.loadWork")) { expand(row, cursor: cursor) }.disabled(busy)
             }
@@ -142,15 +144,15 @@ struct DevT3SessionDetailPage: View {
                 guard result["responded"].yes else { throw URLError(.badServerResponse) }
               }
             })
-          }
-        }
-        ForEach(sent.filter { !known.contains($0.id) }, id: \.id) { message in bubble(message) }
-        if failed || (messages.isEmpty && items.isEmpty && sent.isEmpty) {
-          NessieNotice(devText(canSend ? "t3Session.steering.connected" : "t3Session.steering.readOnlyInfo",
-                               ["machine": detail["machineLabel"].text]))
+          }.devHistoryRow(row.devItemKey)
         }
       }
-    }.defaultScrollAnchor(.bottom)
+      ForEach(sent.filter { !known.contains($0.id) }, id: \.id) { message in bubble(message) }
+      if failed || (messages.isEmpty && items.isEmpty && sent.isEmpty) {
+        NessieNotice(devText(canSend ? "t3Session.steering.connected" : "t3Session.steering.readOnlyInfo",
+                             ["machine": detail["machineLabel"].text]))
+      }
+    }.id(detail["environmentId"].text)
   }
 
   private func bubble(_ message: ChatValue) -> some View {
@@ -217,7 +219,10 @@ struct DevT3SessionDetailPage: View {
     let cursor = detail["historyCursor"].text
     perform("log.loadError") {
       let page = try await DevSnapshots.shared.earlier(api, path: path, cursor: cursor, current: detail)
-      if detail["historyCursor"].text == cursor { detail = DevSync.refresh(page, detail, path: path) }
+      if detail["environmentId"] == page["environmentId"], detail["historyCursor"].text == cursor {
+        historyAnchor.capture()
+        detail = DevSync.refresh(page, detail, path: path)
+      }
     }
   }
 

@@ -29,7 +29,7 @@
       "<strong>Iga arendaja paigaldab selle ja logib sisse ise.</strong> Nessie ei paigalda T3 Code'i, ei sisalda sellest midagi ega asenda seda.",
       "<strong>Nessie ühendub sellega väljastpoolt, rakendusena</strong>, ja ainult siis, kui arendaja seda soovib. Arendaja kinnitab ühenduse T3 Code'is ja saab selle seal tühistada.",
       "<strong>Lõim, mille Nessie pileti jaoks alustab, on tavaline T3 Code'i lõim.</strong> See kuvatakse T3 Code'i enda rakendustes arendaja teiste lõimede kõrval.",
-      "Ava jaotises Dev kohalik T3 Code’i seanss, et lugeda varasemaid sõnumeid, saata juhiseid või peatada töö. Uuesti sisse logida pole vaja.",
+      "Ava jaotises Dev kohalik T3 Code’i seanss, et lugeda varasemaid sõnumeid, saata juhiseid või peatada töö. Uuesti sisse logida pole vaja. T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
       "<strong>Nessie loeb ainult lõimi, mida ta ise piletite jaoks alustas.</strong> Arendaja teisi T3 Code'i lõimi Nessie kunagi ei loetle ega loe. Ülesandel näete tööharu ja viimati kasutatud mudelit. Pärast ühenduse katkemist jätkake sama seanssi. Pärast iga muudatuste saatmist on vaja uut ülevaatust. Arvuti omanik kinnitab iga seadistustaotluse eraldi. Dev-vaates saab piletite vestlusi ainult lugeda."
     ],
     "native": "Dev loetleb T3 Code'i seansid. Kodeerimisseansid, mida Nessie Computer ise käitab, töötavad nagu enne: ava üks selle tööülesande või seda alustanud vestluse kaudu."
@@ -55,7 +55,7 @@
       "Ava pilet lehelt <strong>Work</strong> või Devi menüüst.",
       "Kui mõni seanss ootab sind, ütleb seda teade üleval. T3 Code'i seansi puhul vajuta <strong>Answer in T3 Code</strong> (Vasta T3 Code'is) ja vasta seal. Nessie Computeri seansi puhul vajuta <strong>Answer it</strong> (Vasta sellele), et vastata selle lehel Devis.",
       "Jaotises <strong>Working on it</strong> on iga rida üks kodeerimisseanss: <strong>Main session</strong> (Põhiseanss), <strong>Review session</strong> (Ülevaatusseanss) või <strong>Helper session</strong> (Abiseanss), koos oleku, masina ja mudeliga.",
-      "Ava T3 Code'i seanss ja loe, mida see tegi: sinu juhised, agendi sõnumid ja iga käivitatud tööriist, tulemuse näitab <strong>Show output</strong> (Näita väljundit). Vanemate sammude jaoks vajuta <strong>Show earlier</strong> (Näita varasemaid).",
+      "Ava T3 Code'i seanss ja loe, mida see tegi: sinu juhised, agendi sõnumid ja iga käivitatud tööriist, tulemuse näitab <strong>Show output</strong> (Näita väljundit). T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
       "Seansile vastamiseks või suuna muutmiseks vajuta <strong>Open in T3 Code</strong>.",
       "<strong>What happened</strong> (Mis juhtus) all loetleb pileti sündmused, uusimad eespool. <strong>Open ticket</strong> (Ava pilet) ja <strong>Open work conversation</strong> (Ava töövestlus) üleval viivad piletini selle tahvlil ja agendi vestluseni sellest."
     ],

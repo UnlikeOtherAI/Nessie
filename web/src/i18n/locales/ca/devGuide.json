@@ -29,7 +29,7 @@
       "<strong>Cada desenvolupador l’instal·la i hi inicia la sessió pel seu compte.</strong> Nessie no instal·la T3 Code, no en conté res ni el substitueix.",
       "<strong>Nessie s’hi connecta des de fora, com a aplicació</strong>, i només quan el desenvolupador ho decideix. El desenvolupador aprova la connexió a T3 Code i la pot revocar allà.",
       "<strong>Un fil que Nessie inicia per a un tiquet és un fil normal de T3 Code.</strong> Apareix a les aplicacions de T3 Code al costat dels altres fils del desenvolupador.",
-      "A Dev, obre la sessió local de T3 Code per llegir missatges anteriors, enviar instruccions o aturar una execució. No cal tornar a iniciar la sessió.",
+      "A Dev, obre la sessió local de T3 Code per llegir missatges anteriors, enviar instruccions o aturar una execució. No cal tornar a iniciar la sessió. Desplaceu-vos cap amunt a la sessió de T3 Code per carregar automàticament els missatges anteriors.",
       "<strong>Nessie només llegeix els fils que ha iniciat per a tiquets.</strong> Els altres fils de T3 Code d’un desenvolupador no es llisten ni es llegeixen mai a Nessie. El tiquet mostra la branca de treball i el model de l’última execució. Després d’una desconnexió, reprèn la mateixa sessió. Cada enviament de canvis requereix una nova revisió. El propietari de l’ordinador aprova cada sol·licitud de configuració per separat. A Dev, els fils dels tiquets són de només lectura."
     ],
     "native": "Dev llista les sessions de T3 Code. Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: obre-n’una des del seu tiquet o des de la conversa que l’ha iniciada."
@@ -55,7 +55,7 @@
       "Obre el tiquet des de <strong>Work</strong> o des del menú de Dev.",
       "Si una sessió t’espera, un avís a dalt ho diu. En una sessió de T3 Code, prem <strong>Answer in T3 Code</strong> (Respon a T3 Code) i respon-hi allà. En una sessió de Nessie Computer, prem <strong>Answer it</strong> (Respon) per respondre a la seva pàgina de Dev.",
       "A <strong>Working on it</strong>, cada fila és una sessió de programació: una <strong>Main session</strong> (Sessió principal), una <strong>Review session</strong> (Sessió de revisió) o una <strong>Helper session</strong> (Sessió auxiliar), amb l’estat, la màquina i el model.",
-      "Obre una sessió de T3 Code per llegir què ha fet: les teves instruccions, els missatges de l’agent i cada eina que ha executat, amb <strong>Show output</strong> (Mostra la sortida) per al resultat. Prem <strong>Show earlier</strong> (Mostra les anteriors) per veure passos més antics.",
+      "Obre una sessió de T3 Code per llegir què ha fet: les teves instruccions, els missatges de l’agent i cada eina que ha executat, amb <strong>Show output</strong> (Mostra la sortida) per al resultat. Desplaceu-vos cap amunt a la sessió de T3 Code per carregar automàticament els missatges anteriors.",
       "Per respondre a la sessió o canviar-ne el rumb, prem <strong>Open in T3 Code</strong>.",
       "<strong>What happened</strong> (Què ha passat), a baix, llista els esdeveniments del tiquet, els més nous primer. <strong>Open ticket</strong> (Obre el tiquet) i <strong>Open work conversation</strong> (Obre la conversa de feina), a dalt, et porten al tiquet al seu tauler i a la conversa de l’agent sobre ell."
     ],

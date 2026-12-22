@@ -29,7 +29,7 @@
       "<strong>Her geliştirici onu kendisi kurar ve kendisi oturum açar.</strong> Nessie T3 Code’u kurmaz, hiçbir parçasını içermez ve onun yerini almaz.",
       "<strong>Nessie ona dışarıdan, bir uygulama olarak bağlanır</strong> ve yalnızca geliştirici istediğinde. Geliştirici bağlantıyı T3 Code’da onaylar ve oradan iptal edebilir.",
       "<strong>Nessie’nin bir görev için başlattığı thread, sıradan bir T3 Code thread’idir.</strong> T3 Code’un kendi uygulamalarında geliştiricinin diğer thread’lerinin yanında görünür.",
-      "Dev bölümünde yerel T3 Code oturumunuzu açarak eski mesajları okuyabilir, talimat gönderebilir veya çalışmayı durdurabilirsiniz. Tekrar giriş yapmanız gerekmez.",
+      "Dev bölümünde yerel T3 Code oturumunuzu açarak eski mesajları okuyabilir, talimat gönderebilir veya çalışmayı durdurabilirsiniz. Tekrar giriş yapmanız gerekmez. T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
       "<strong>Nessie yalnızca görevler için kendi başlattığı thread’leri okur.</strong> Geliştiricinin diğer T3 Code thread’leri Nessie’de hiçbir zaman listelenmez ve okunmaz. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin. Her yeni gönderim önceki incelemeyi geçersiz kılar. Bilgisayarın sahibi her kurulum isteğini ayrı ayrı onaylar. Dev bölümünde talep konuşmaları salt okunurdur."
     ],
     "native": "Dev, T3 Code oturumlarını listeler. Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: bunları görevlerinden veya oturumu başlatan konuşmadan açın."
@@ -55,7 +55,7 @@
       "Görevi <strong>Work</strong>’ten ya da Dev menüsünden açın.",
       "Bir oturum sizi bekliyorsa üstteki bir bildirim bunu söyler. T3 Code oturumu için <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basıp orada yanıtlayın. Nessie Computer oturumu için Dev’deki sayfasında yanıtlamak üzere <strong>Answer it</strong>’e (Yanıtla) basın.",
       "<strong>Working on it</strong> altında her satır bir kodlama oturumudur: durumu, makinesi ve modeliyle <strong>Main session</strong> (Ana oturum), <strong>Review session</strong> (İnceleme oturumu) ya da <strong>Helper session</strong> (Yardımcı oturum).",
-      "Ne yaptığını okumak için bir T3 Code oturumunu açın: talimatlarınız, ajanın mesajları ve çalıştırdığı her araç; sonuç için <strong>Show output</strong> (Çıktıyı göster). Daha eski adımlar için <strong>Show earlier</strong>’a (Öncekileri göster) basın.",
+      "Ne yaptığını okumak için bir T3 Code oturumunu açın: talimatlarınız, ajanın mesajları ve çalıştırdığı her araç; sonuç için <strong>Show output</strong> (Çıktıyı göster). T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
       "Oturumu yanıtlamak ya da gidişatını değiştirmek için <strong>Open in T3 Code</strong>’a basın.",
       "En alttaki <strong>What happened</strong> (Neler oldu), görevin olaylarını en yenisi üstte listeler. Üstteki <strong>Open ticket</strong> (Görevi aç) ve <strong>Open work conversation</strong> (Çalışma sohbetini aç), sizi panodaki göreve ve ajanın onunla ilgili sohbetine götürür."
     ],

@@ -29,7 +29,7 @@
       "<strong>Varje utvecklare installerar den och loggar in själv.</strong> Nessie installerar inte T3 Code, innehåller inget av den och ersätter den inte.",
       "<strong>Nessie ansluter till den utifrån, som en app</strong>, och bara när utvecklaren väljer det. Utvecklaren godkänner anslutningen i T3 Code och kan återkalla den där.",
       "<strong>En tråd som Nessie startar för ett ärende är en vanlig T3 Code-tråd.</strong> Den visas i T3 Codes egna appar bredvid utvecklarens andra trådar.",
-      "Öppna din lokala T3 Code-session i Dev för att läsa tidigare meddelanden, skicka instruktioner eller stoppa en körning. Du behöver inte logga in igen.",
+      "Öppna din lokala T3 Code-session i Dev för att läsa tidigare meddelanden, skicka instruktioner eller stoppa en körning. Du behöver inte logga in igen. Rulla uppåt i en T3 Code-session för att läsa in äldre meddelanden automatiskt.",
       "<strong>Nessie läser bara trådar som Nessie har startat för ärenden.</strong> En utvecklares andra T3 Code-trådar listas eller läses aldrig i Nessie. Ärendet visar arbetsgrenen och modellen från den senaste körningen. Fortsätt i samma session om anslutningen bryts. Efter varje push krävs en ny granskning. Datorns ägare godkänner varje begäran om konfigurering separat. I Dev kan du bara läsa trådar som hör till ärenden."
     ],
     "native": "Dev listar T3 Code-sessioner. Kodsessioner som Nessie Computer själv kör fungerar som förut: öppna en från dess ärende eller från konversationen som startade den."
@@ -55,7 +55,7 @@
       "Öppna ärendet från <strong>Arbete</strong> eller från Dev-menyn.",
       "Om en session väntar på dig står det i ett meddelande överst. För en T3 Code-session trycker du på <strong>Svara i T3 Code</strong> och svarar där. För en Nessie Computer-session trycker du på <strong>Svara på den</strong> för att svara på dess sida i Dev.",
       "Under <strong>Arbetar med det</strong> är varje rad en kodsession: en <strong>Huvudsession</strong>, en <strong>Granskningssession</strong> eller en <strong>Hjälpsession</strong>, med läge, maskin och modell.",
-      "Öppna en T3 Code-session för att läsa vad den gjorde: dina instruktioner, agentens meddelanden och varje verktyg den körde, med <strong>Visa utdata</strong> för resultatet. Tryck på <strong>Visa tidigare</strong> för äldre steg.",
+      "Öppna en T3 Code-session för att läsa vad den gjorde: dina instruktioner, agentens meddelanden och varje verktyg den körde, med <strong>Visa utdata</strong> för resultatet. Rulla uppåt i en T3 Code-session för att läsa in äldre meddelanden automatiskt.",
       "Vill du svara sessionen eller ändra dess inriktning trycker du på <strong>Öppna i T3 Code</strong>.",
       "<strong>Vad som har hänt</strong> längst ned listar ärendets händelser, nyast först. <strong>Öppna ärendet</strong> och <strong>Öppna arbetskonversationen</strong> överst tar dig till ärendet på dess tavla och till agentens konversation om det."
     ],

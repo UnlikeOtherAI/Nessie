@@ -39,6 +39,23 @@ the signed agreement and check its Scope section. In an app connected to a
 test team, also verify that switching teams clears the selection, a locked
 project directory hides tickets and a failed fleet refresh offers a retry.
 
+### Scroll through a T3 Code session
+
+Open `nessie-pages-probe://dev/history` in the Android probe. The print proof
+has 48 numbered messages in three overlapping pages, then a question.
+Check that it opens at the question. Scroll towards the start without
+tapping **Earlier messages**. Read across 33 and 17. Both should occur once,
+in order, and the message in view should stay put when a page arrives.
+After the next poll, scroll to 1 and check the earlier button is gone.
+On iPhone, use the same sequence on a long local T3 session under **Dev**.
+Fling to the very top while a page is loading. Note the first message's
+position. Check that it stays there both when the earlier button remains
+and when it disappears on the last page. With single-message pages that
+fit on screen, one swipe should load up to four pages and then pause.
+The web equivalent is `node admin/e2e/t3-session-surface/run-local.mjs`.
+It checks both viewport widths, overlapping pages, the reading position,
+and retry after a failed page.
+
 ### Ticket and machine checks
 
 The Dev fixture answers the page and the app over one loopback origin with the

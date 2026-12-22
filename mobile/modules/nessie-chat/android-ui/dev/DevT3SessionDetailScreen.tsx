@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { NessieButton, NessieLoadMore } from '@nessie/mobile-ui'
+import { useT3HistoryScroll } from './useT3HistoryScroll'
 import { chatText } from '../strings'
 import { devText } from './devStrings'
 import type { ChatSession } from '../session'
@@ -48,6 +49,7 @@ export function AndroidDevT3SessionDetail({
   const [loadingEarlier, setLoadingEarlier] = useState(false)
   const [interrupting, setInterrupting] = useState(false)
   const generation = useRef(0)
+  const loadingCursor = useRef<string | null>(null)
   const previous = useRef<ChatRecord[]>([])
   const pendingActionRef = useRef<{ text: string; id: string } | null>(null)
 
@@ -61,6 +63,7 @@ export function AndroidDevT3SessionDetail({
     setOlderMessages([])
     setPagedCursor(null)
     setLoadingEarlier(false)
+    loadingCursor.current = null
     pendingActionRef.current = null
     previous.current = []
     const activeGeneration = generation.current
@@ -113,7 +116,8 @@ export function AndroidDevT3SessionDetail({
   const pendingSteers = read.value ? localSteers.filter(item => !serverUserTexts.has(item.text.trim())) : []
 
   const loadEarlier = async () => {
-    if (!historyCursor || loadingEarlier) return
+    if (!hasMoreHistory || !historyCursor || loadingEarlier || loadingCursor.current) return
+    loadingCursor.current = historyCursor
     const id = generation.current
     setSendError(null)
     setLoadingEarlier(true)
@@ -126,9 +130,16 @@ export function AndroidDevT3SessionDetail({
     } catch {
       if (id === generation.current) setSendError(devText(palette, 'log.loadError'))
     } finally {
-      if (id === generation.current) setLoadingEarlier(false)
+      if (id === generation.current) {
+        loadingCursor.current = null
+        setLoadingEarlier(false)
+      }
     }
   }
+
+  const scroll = useT3HistoryScroll(
+    detailPath + '/' + envId, hasMoreHistory ? historyCursor : null, loadingEarlier, loadEarlier,
+  )
 
   const handleInterrupt = async () => {
     if (!canSend || interrupting || !activeRunId) return
@@ -287,7 +298,7 @@ export function AndroidDevT3SessionDetail({
         </View>
       ) : null}
 
-      <ScrollView style={styles.timeline} contentContainerStyle={styles.timelineContent}
+      <ScrollView {...scroll} style={styles.timeline} contentContainerStyle={styles.timelineContent}
         maintainVisibleContentPosition={{ minIndexForVisible: 1 }}>
         {hasMoreHistory && historyCursor ? (
           <NessieLoadMore title={chatText(palette, 'Earlier messages')}

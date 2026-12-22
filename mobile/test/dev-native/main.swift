@@ -91,6 +91,17 @@ precondition(merged["messages"].items[1]["text"].text == "edited" && merged["his
 precondition(DevSync.refresh(merged, prior, path: route)["snapshotSequence"].count == 9)
 let changed = latest.devReplacing(["environmentId": .string("other")])
 precondition(DevSync.refresh(prior, changed, path: route) == changed)
+let earlier = DevSync.prepend(value("""
+  {"messages":[{"id":"m0"},{"id":"m1"}],"nextCursor":"before+2=/","hasMoreHistory":true}
+  """), to: merged)
+let reloaded = DevSync.refresh(earlier, latest, path: route)
+precondition(reloaded["historyCursor"].text == "before+2=/")
+let oldest = DevSync.prepend(value("""
+  {"messages":[{"id":"first"},{"id":"m0"}],"nextCursor":null,"hasMoreHistory":false}
+  """), to: reloaded)
+let complete = DevSync.refresh(oldest, latest, path: route)
+precondition(complete["messages"].items.map(\.id) == ["first", "m0", "m1", "m2", "m3"])
+precondition(complete["historyCursor"] == .null && !complete["hasMoreHistory"].yes)
 let events = DevSync.refresh(value(#"{"cursor":3,"events":[{"seq":1},{"seq":2},{"seq":3}]}"#),
   value(#"{"cursor":4,"oldest":1,"events":[{"seq":3},{"seq":4}]}"#), path: "/session/transcript")
 precondition(events["events"].items.map { $0["seq"].count } == [2, 3, 4])

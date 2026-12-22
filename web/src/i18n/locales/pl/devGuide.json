@@ -29,7 +29,7 @@
       "<strong>Każdy programista sam go instaluje i sam się loguje.</strong> Nessie nie instaluje T3 Code, nie zawiera żadnej jego części i go nie zastępuje.",
       "<strong>Nessie łączy się z nim z zewnątrz, jako aplikacja</strong>, i tylko wtedy, gdy programista tego chce. Programista zatwierdza połączenie w T3 Code i może je tam cofnąć.",
       "<strong>Wątek, który Nessie uruchamia dla zgłoszenia, to zwykły wątek T3 Code.</strong> Pojawia się w aplikacjach T3 Code obok innych wątków programisty.",
-      "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie.",
+      "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "<strong>Nessie czyta tylko wątki, które sama uruchomiła dla zgłoszeń.</strong> Inne wątki programisty w T3 Code nigdy nie są w Nessie wyświetlane ani czytane. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
     "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła."
@@ -55,7 +55,7 @@
       "Otwórz zgłoszenie z <strong>Work</strong> albo z menu Dev.",
       "Jeśli jakaś sesja na ciebie czeka, mówi o tym komunikat u góry. W sesji T3 Code naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code) i odpowiedz tam. W sesji Nessie Computer naciśnij <strong>Answer it</strong> (Odpowiedz), aby odpowiedzieć na jej stronie w Dev.",
       "W <strong>Working on it</strong> każdy wiersz to jedna sesja programistyczna: <strong>Main session</strong> (Sesja główna), <strong>Review session</strong> (Sesja przeglądu) lub <strong>Helper session</strong> (Sesja pomocnicza), ze stanem, maszyną i modelem.",
-      "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Naciśnij <strong>Show earlier</strong> (Pokaż wcześniejsze), aby zobaczyć starsze kroki.",
+      "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
       "Aby odpowiedzieć sesji albo zmienić jej kierunek, naciśnij <strong>Open in T3 Code</strong>.",
       "<strong>What happened</strong> (Co się stało) na dole wymienia zdarzenia zgłoszenia, od najnowszych. <strong>Open ticket</strong> (Otwórz zgłoszenie) i <strong>Open work conversation</strong> (Otwórz rozmowę o pracy) u góry prowadzą do zgłoszenia na jego tablicy i do rozmowy agenta na jego temat."
     ],

@@ -80,6 +80,7 @@ type FixtureSpec = {
 // CI-only browser fixtures must be explicit preview inputs so they stay out of
 // ordinary production bundles.
 const E2E_FIXTURES: readonly FixtureSpec[] = [
+  { env: 'NESSIE_T3_LOCAL_E2E_FIXTURE', optimizeDeps: ['e2e/t3-session-surface/local-session.html'], sourceAlias: true },
   { env: 'NESSIE_RELEASE_AUDIENCES_FIXTURE', optimizeDeps: ['e2e/release-audiences/index.html'], sourceAlias: true },
   { env: 'NESSIE_KELPIE_E2E_FIXTURE', optimizeDeps: ['e2e/kelpie/index.html'], sourceAlias: true },
   { env: 'NESSIE_CHAT_SURFACE_E2E_FIXTURE', optimizeDeps: ['index.html'], sourceAlias: true },

@@ -36,7 +36,7 @@ class PagesProbe : ComponentActivity() {
             val admin = remember { ExampleAdmin() }
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "news" -> "/news"
-                "dev" -> "/dev"
+                "dev" -> if (intent.data?.path == "/history") "/dev/t3/studio/review" else "/dev"
                 "admin" -> when (intent.data?.path) {
                     "/sessions" -> "/admin/computers/sessions"
                     "/checklist" -> "/admin/agents/526d9dbf-5650-4410-98a9-000000000001/todo-templates/526d9dbf-5650-4410-98a9-000000000002"

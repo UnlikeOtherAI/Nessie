@@ -29,7 +29,7 @@
       "<strong>Hver utvikler installerer den og logger inn selv.</strong> Nessie installerer ikke T3 Code, inneholder ingenting av den og erstatter den ikke.",
       "<strong>Nessie kobler seg til den utenfra, som en app</strong>, og bare når utvikleren velger det. Utvikleren godkjenner tilkoblingen i T3 Code og kan trekke den tilbake der.",
       "<strong>En tråd Nessie starter for en sak, er en vanlig T3 Code-tråd.</strong> Den vises i T3 Codes egne apper ved siden av utviklerens andre tråder.",
-      "Åpne den lokale T3 Code-økten i Dev for å lese tidligere meldinger, sende instruksjoner eller stoppe en kjøring. Du trenger ikke å logge inn på nytt.",
+      "Åpne den lokale T3 Code-økten i Dev for å lese tidligere meldinger, sende instruksjoner eller stoppe en kjøring. Du trenger ikke å logge inn på nytt. Rull opp i en T3 Code-økt for å laste inn eldre meldinger automatisk.",
       "<strong>Nessie leser bare trådene den selv har startet for saker.</strong> En utviklers andre T3 Code-tråder blir aldri listet opp eller lest i Nessie. Saken viser arbeidsgrenen og modellen fra siste kjøring. Fortsett i samme økt hvis tilkoblingen brytes. Hver gang du sender endringer, må de gjennomgås på nytt. Eieren av datamaskinen godkjenner hver forespørsel om oppsett separat. I Dev kan du bare lese tråder som er knyttet til saker."
     ],
     "native": "Dev viser T3 Code-økter. Kodeøkter som Nessie Computer kjører selv, virker som før: åpne dem fra saken sin eller fra samtalen som startet dem."
@@ -55,7 +55,7 @@
       "Åpne saken fra <strong>Arbeid</strong> eller fra Dev-menyen.",
       "Hvis en økt venter på deg, står det i et varsel øverst. For en T3 Code-økt trykker du på <strong>Svar i T3 Code</strong> og svarer der. For en Nessie Computer-økt trykker du på <strong>Svar på den</strong> for å svare på siden i Dev.",
       "Under <strong>Jobber med den</strong> er hver rad én kodeøkt: en <strong>Hovedøkt</strong>, en <strong>Gjennomgangsøkt</strong> eller en <strong>Hjelpeøkt</strong>, med tilstand, maskin og modell.",
-      "Åpne en T3 Code-økt for å lese hva den gjorde: instruksjonene dine, agentens meldinger og hvert verktøy den kjørte, med <strong>Vis utdata</strong> for resultatet. Trykk på <strong>Vis tidligere</strong> for eldre trinn.",
+      "Åpne en T3 Code-økt for å lese hva den gjorde: instruksjonene dine, agentens meldinger og hvert verktøy den kjørte, med <strong>Vis utdata</strong> for resultatet. Rull opp i en T3 Code-økt for å laste inn eldre meldinger automatisk.",
       "Vil du svare økten eller endre kursen, trykker du på <strong>Åpne i T3 Code</strong>.",
       "<strong>Hva som har skjedd</strong> nederst lister sakens hendelser, nyeste først. <strong>Åpne saken</strong> og <strong>Åpne arbeidssamtalen</strong> øverst tar deg til saken på tavlen og til agentens samtale om den."
     ],

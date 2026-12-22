@@ -29,7 +29,7 @@
       "<strong>Ogni sviluppatore lo installa e accede da sé.</strong> Nessie non installa T3 Code, non ne contiene alcuna parte e non lo sostituisce.",
       "<strong>Nessie vi si collega dall’esterno, come app</strong>, e solo quando lo sceglie lo sviluppatore. Lo sviluppatore approva il collegamento in T3 Code e può revocarlo da lì.",
       "<strong>Un thread che Nessie avvia per un ticket è un normale thread di T3 Code.</strong> Compare nelle app di T3 Code accanto agli altri thread dello sviluppatore.",
-      "In Dev, apri la tua sessione locale di T3 Code per leggere i messaggi precedenti, inviare istruzioni o interrompere un’esecuzione. Non devi accedere di nuovo.",
+      "In Dev, apri la tua sessione locale di T3 Code per leggere i messaggi precedenti, inviare istruzioni o interrompere un’esecuzione. Non devi accedere di nuovo. Scorri verso l’alto in una sessione di T3 Code per caricare automaticamente i messaggi precedenti.",
       "<strong>Nessie legge solo i thread che ha avviato per i ticket.</strong> Gli altri thread di T3 Code di uno sviluppatore non vengono mai elencati né letti in Nessie. Il ticket mostra il ramo di lavoro e il modello usato nell’ultima esecuzione. Se la connessione si interrompe, riprendi la stessa sessione. Ogni invio di modifiche annulla la revisione precedente. Il proprietario del computer approva ogni richiesta di configurazione separatamente. In Dev, le conversazioni dei ticket sono di sola lettura."
     ],
     "native": "Dev elenca le sessioni T3 Code. Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: apri una di esse dal relativo ticket o dalla conversazione che l’ha avviata."
@@ -55,7 +55,7 @@
       "Apri il ticket da <strong>Lavoro</strong> o dal menu di Dev.",
       "Se una sessione ti aspetta, un avviso in alto lo dice. Per una sessione T3 Code, premi <strong>Rispondi in T3 Code</strong> e rispondi lì. Per una sessione di Nessie Computer, premi <strong>Rispondi</strong> per rispondere dalla sua pagina in Dev.",
       "In <strong>Chi ci sta lavorando</strong>, ogni riga è una sessione di programmazione: una <strong>Sessione principale</strong>, una <strong>Sessione di revisione</strong> o una <strong>Sessione di supporto</strong>, con stato, macchina e modello.",
-      "Apri una sessione T3 Code per leggere cosa ha fatto: le tue istruzioni, i messaggi dell’agente e ogni strumento eseguito, con <strong>Mostra output</strong> per il risultato. Premi <strong>Mostra precedenti</strong> per i passaggi più vecchi.",
+      "Apri una sessione T3 Code per leggere cosa ha fatto: le tue istruzioni, i messaggi dell’agente e ogni strumento eseguito, con <strong>Mostra output</strong> per il risultato. Scorri verso l’alto in una sessione di T3 Code per caricare automaticamente i messaggi precedenti.",
       "Per rispondere alla sessione o cambiarne la rotta, premi <strong>Apri in T3 Code</strong>.",
       "<strong>Cosa è successo</strong>, in fondo, elenca gli eventi del ticket, i più recenti per primi. <strong>Apri ticket</strong> e <strong>Apri conversazione di lavoro</strong>, in alto, ti portano al ticket sulla sua bacheca e alla conversazione dell’agente al riguardo."
     ],

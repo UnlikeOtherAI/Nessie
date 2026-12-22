@@ -29,7 +29,7 @@
       "<strong>Setiap pengembang memasang dan masuk sendiri.</strong> Nessie tidak memasang T3 Code, tidak memuat bagian apa pun darinya, dan tidak menggantikannya.",
       "<strong>Nessie terhubung dari luar, sebagai aplikasi</strong>, dan hanya jika pengembang memilihnya. Pengembang menyetujui koneksi di T3 Code dan bisa mencabutnya di sana.",
       "<strong>Thread yang dimulai Nessie untuk sebuah tiket adalah thread T3 Code biasa.</strong> Thread itu muncul di aplikasi T3 Code bersama thread lain milik pengembang.",
-      "Di Dev, buka sesi T3 Code lokal Anda untuk membaca pesan terdahulu, mengirim instruksi, atau menghentikan proses. Anda tidak perlu masuk lagi.",
+      "Di Dev, buka sesi T3 Code lokal Anda untuk membaca pesan terdahulu, mengirim instruksi, atau menghentikan proses. Anda tidak perlu masuk lagi. Gulir ke atas dalam sesi T3 Code untuk memuat pesan lama secara otomatis.",
       "<strong>Nessie hanya membaca thread yang dimulainya untuk tiket.</strong> Thread T3 Code lain milik pengembang tidak pernah dicantumkan atau dibaca di Nessie. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama. Setiap kali perubahan dikirim, tinjauan sebelumnya tidak berlaku lagi. Pemilik komputer menyetujui setiap permintaan penyiapan secara terpisah. Di Dev, percakapan tiket hanya dapat dibaca."
     ],
     "native": "Dev mencantumkan sesi T3 Code. Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: buka dari tiketnya atau dari percakapan yang memulainya."
@@ -55,7 +55,7 @@
       "Buka tiket dari <strong>Pekerjaan</strong> atau dari menu Dev.",
       "Jika sebuah sesi menunggu Anda, pemberitahuan di bagian atas menyatakannya. Untuk sesi T3 Code, tekan <strong>Jawab di T3 Code</strong> dan jawab di sana. Untuk sesi Nessie Computer, tekan <strong>Jawab</strong> untuk menjawab di halamannya di Dev.",
       "Di bawah <strong>Mengerjakan</strong>, setiap baris adalah satu sesi coding: <strong>Sesi utama</strong>, <strong>Sesi peninjauan</strong>, atau <strong>Sesi pembantu</strong>, dengan status, mesin, dan modelnya.",
-      "Buka sesi T3 Code untuk membaca apa yang dilakukannya: instruksi Anda, pesan agen, dan setiap alat yang dijalankannya, dengan <strong>Tampilkan keluaran</strong> untuk hasilnya. Tekan <strong>Tampilkan sebelumnya</strong> untuk langkah yang lebih lama.",
+      "Buka sesi T3 Code untuk membaca apa yang dilakukannya: instruksi Anda, pesan agen, dan setiap alat yang dijalankannya, dengan <strong>Tampilkan keluaran</strong> untuk hasilnya. Gulir ke atas dalam sesi T3 Code untuk memuat pesan lama secara otomatis.",
       "Untuk menjawab sesi atau mengubah arahnya, tekan <strong>Buka di T3 Code</strong>.",
       "<strong>Yang terjadi</strong> di bagian bawah mencantumkan peristiwa tiket, terbaru lebih dulu. <strong>Buka tiket</strong> dan <strong>Buka percakapan kerja</strong> di bagian atas membawa Anda ke tiket di papannya dan ke percakapan agen tentang tiket itu."
     ],

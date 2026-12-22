@@ -29,7 +29,7 @@
       "<strong>Minden fejlesztő maga telepíti és maga jelentkezik be.</strong> A Nessie nem telepíti a T3 Code-ot, nem tartalmazza egyetlen részét sem, és nem is helyettesíti.",
       "<strong>A Nessie kívülről, alkalmazásként csatlakozik hozzá</strong>, és csak akkor, ha a fejlesztő úgy dönt. A fejlesztő a T3 Code-ban hagyja jóvá a kapcsolatot, és ott vissza is vonhatja.",
       "<strong>A Nessie által egy jegyhez indított szál közönséges T3 Code-szál.</strong> Megjelenik a T3 Code saját alkalmazásaiban a fejlesztő többi szála mellett.",
-      "A Dev részben nyisd meg a helyi T3 Code-munkamenetet. Újabb bejelentkezés nélkül olvashatsz korábbi üzeneteket, küldhetsz utasításokat vagy állíthatod le a futást.",
+      "A Dev részben nyisd meg a helyi T3 Code-munkamenetet. Újabb bejelentkezés nélkül olvashatsz korábbi üzeneteket, küldhetsz utasításokat vagy állíthatod le a futást. A T3 Code-munkamenetben felfelé görgetve automatikusan betöltődnek a régebbi üzenetek.",
       "<strong>A Nessie csak azokat a szálakat olvassa, amelyeket jegyekhez indított.</strong> A fejlesztő többi T3 Code-szálát a Nessie soha nem listázza és nem olvassa. A jegyen látható a munkaág és az utolsó futtatás során használt modell. Ha megszakad a kapcsolat, ugyanazt a munkamenetet folytassa. Minden új feltöltés érvényteleníti az előző ellenőrzést. A számítógép tulajdonosa minden beállítási kérelmet külön hagy jóvá. A Dev nézetben a jegyekhez tartozó beszélgetések csak olvashatók."
     ],
     "native": "A Dev a T3 Code-munkameneteket listázza. A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: nyisd meg őket a hozzájuk tartozó jegyből vagy abból a beszélgetésből, amely elindította őket."
@@ -55,7 +55,7 @@
       "Nyissa meg a jegyet a <strong>Munka</strong> oldalról vagy a Dev menüjéből.",
       "Ha egy munkamenet Önre vár, felül értesítés jelzi. T3 Code-munkamenetnél nyomja meg a <strong>Válasz a T3 Code-ban</strong> gombot, és ott válaszoljon. Nessie Computer-munkamenetnél a <strong>Megválaszolás</strong> gombbal a Devben, a munkamenet oldalán válaszolhat.",
       "A <strong>Dolgoznak rajta</strong> alatt minden sor egy kódolási munkamenet: <strong>Fő munkamenet</strong>, <strong>Ellenőrző munkamenet</strong> vagy <strong>Segéd-munkamenet</strong>, az állapotával, gépével és modelljével.",
-      "Nyisson meg egy T3 Code-munkamenetet, hogy lássa, mit végzett: az utasításait, az ügynök üzeneteit és minden futtatott eszközt, az eredményhez a <strong>Kimenet megjelenítése</strong> gombbal. A régebbi lépésekhez nyomja meg a <strong>Korábbiak megjelenítése</strong> gombot.",
+      "Nyisson meg egy T3 Code-munkamenetet, hogy lássa, mit végzett: az utasításait, az ügynök üzeneteit és minden futtatott eszközt, az eredményhez a <strong>Kimenet megjelenítése</strong> gombbal. A T3 Code-munkamenetben felfelé görgetve automatikusan betöltődnek a régebbi üzenetek.",
       "Ha válaszolni szeretne a munkamenetnek vagy irányt váltana, nyomja meg a <strong>Megnyitás a T3 Code-ban</strong> gombot.",
       "Alul a <strong>Mi történt</strong> a jegy eseményeit sorolja fel, a legújabbal kezdve. Felül a <strong>Jegy megnyitása</strong> és a <strong>Munkabeszélgetés megnyitása</strong> a jegyhez viszi a tábláján, illetve az ügynök róla szóló beszélgetéséhez."
     ],

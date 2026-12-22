@@ -29,7 +29,7 @@
       "<strong>Svaki programer ga sam instalira i prijavljuje se.</strong> Nessie ne instalira T3 Code, ne sadrži nijedan njegov deo i ne zamenjuje ga.",
       "<strong>Nessie se s njim povezuje spolja, kao aplikacija</strong>, i samo kada programer to odluči. Programer odobrava vezu u T3 Code-u i tamo može da je opozove.",
       "<strong>Nit koju Nessie pokrene za zadatak obična je T3 Code nit.</strong> Pojavljuje se u aplikacijama samog T3 Code-a uz ostale programerove niti.",
-      "У одељку Dev отворите локалну сесију T3 Code да бисте прочитали раније поруке, послали упутства или зауставили извршавање. Не морате поново да се пријавите.",
+      "У одељку Dev отворите локалну сесију T3 Code да бисте прочитали раније поруке, послали упутства или зауставили извршавање. Не морате поново да се пријавите. Pomerite se nagore u sesiji T3 Code da bi se starije poruke automatski učitale.",
       "<strong>Nessie čita samo niti koje je pokrenuo za zadatke.</strong> Ostale programerove T3 Code niti nikada se ne navode niti čitaju u Nessie-ju. У задатку видите радну грану и модел коришћен при последњем покретању. Након прекида везе наставите исту сесију. После сваког слања измена потребан је нови преглед. Власник рачунара одобрава сваки захтев за подешавање засебно. У одељку Dev разговори о задацима доступни су само за читање."
     ],
     "native": "Dev navodi sesije T3 Code. Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: otvorite ih iz njihovog zadatka ili iz razgovora koji ih je pokrenuo."
@@ -55,7 +55,7 @@
       "Otvorite zadatak sa stranice <strong>Rad</strong> ili iz menija odeljka Dev.",
       "Ako sesija čeka na vas, to piše u obaveštenju pri vrhu. Za T3 Code sesiju pritisnite <strong>Odgovori u T3 Code-u</strong> i odgovorite tamo. Za Nessie Computer sesiju pritisnite <strong>Odgovori</strong> da biste odgovorili na njenoj stranici u odeljku Dev.",
       "Pod <strong>Rade na njemu</strong> svaki red je jedna sesija kodiranja: <strong>Glavna sesija</strong>, <strong>Sesija pregleda</strong> ili <strong>Pomoćna sesija</strong>, sa stanjem, mašinom i modelom.",
-      "Otvorite T3 Code sesiju da pročitate šta je uradila: vaša uputstva, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pritisnite <strong>Prikaži ranije</strong> za starije korake.",
+      "Otvorite T3 Code sesiju da pročitate šta je uradila: vaša uputstva, poruke agenta i svaki alat koji je pokrenuo, uz <strong>Prikaži izlaz</strong> za rezultat. Pomerite se nagore u sesiji T3 Code da bi se starije poruke automatski učitale.",
       "Da biste odgovorili sesiji ili joj promenili smer, pritisnite <strong>Otvori u T3 Code-u</strong>.",
       "<strong>Šta se desilo</strong> na dnu navodi događaje zadatka, od najnovijih. <strong>Otvori zadatak</strong> i <strong>Otvori radni razgovor</strong> pri vrhu vode vas do zadatka na njegovoj tabli i do agentovog razgovora o njemu."
     ],

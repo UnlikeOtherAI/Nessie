@@ -343,6 +343,7 @@ const T3LocalSessionViewInner = ({
       items={mergedItems}
       hydratedItems={data?.hydratedItems ?? {}}
       runtimeRequests={data?.runtimeRequests ?? []}
+      historyCursor={data?.historyCursor}
       hasMoreHistory={hasMoreHistory}
       loadingEarlier={loadingEarlier}
       historyError={historyError}

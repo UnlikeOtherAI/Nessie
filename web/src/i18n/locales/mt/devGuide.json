@@ -29,7 +29,7 @@
       "<strong>Kull żviluppatur jinstallaha u jidħol hu stess.</strong> Nessie ma jinstallax T3 Code, ma fih xejn minnha u ma jissostitwihiex.",
       "<strong>Nessie jikkonnettja magħha minn barra, bħala app</strong>, u biss meta l-iżviluppatur jagħżel. L-iżviluppatur japprova l-konnessjoni f’T3 Code u jista’ jirrevokaha hemmhekk.",
       "<strong>Thread li Nessie jibda għal biljett huwa thread ordinarju ta’ T3 Code.</strong> Jidher fl-apps ta’ T3 Code stess ħdejn it-threads l-oħra tal-iżviluppatur.",
-      "F’Dev, iftaħ is-sessjoni lokali tiegħek ta’ T3 Code biex taqra messaġġi preċedenti, tibgħat istruzzjonijiet jew twaqqaf l-eżekuzzjoni. M’għandekx bżonn terġa’ tidħol.",
+      "F’Dev, iftaħ is-sessjoni lokali tiegħek ta’ T3 Code biex taqra messaġġi preċedenti, tibgħat istruzzjonijiet jew twaqqaf l-eżekuzzjoni. M’għandekx bżonn terġa’ tidħol. Skrollja ’l fuq f’sessjoni ta’ T3 Code biex il-messaġġi l-antiki jitgħabbew awtomatikament.",
       "<strong>Nessie jaqra biss it-threads li beda għall-biljetti.</strong> It-threads l-oħra ta’ T3 Code ta’ żviluppatur qatt ma jiġu elenkati jew moqrija f’Nessie. Il-biljett juri l-fergħa tax-xogħol u l-mudell li ntuża fl-aħħar eżekuzzjoni. Jekk tinqata’ l-konnessjoni, kompli bl-istess sessjoni. Kull darba li jintbagħtu bidliet tkun meħtieġa reviżjoni ġdida. Sid il-kompjuter japprova kull talba għall-konfigurazzjoni separatament. F’Dev, il-konversazzjonijiet tal-biljetti jistgħu jinqraw biss."
     ],
     "native": "Dev jelenka s-sessjonijiet T3 Code. Is-sessjonijiet ta’ kodifikazzjoni li Nessie Computer iħaddem hu stess għadhom jaħdmu bħal qabel: iftaħ waħda minnhom mill-biljett tagħha jew mill-konversazzjoni li bdietha."
@@ -55,7 +55,7 @@
       "Iftaħ il-biljett minn <strong>Xogħol</strong> jew mill-menu ta’ Dev.",
       "Jekk sessjoni qed tistennik, avviż fuq nett jgħidlek. Għal sessjoni ta’ T3 Code, agħfas <strong>Wieġeb f’T3 Code</strong> u wieġeb hemmhekk. Għal sessjoni ta’ Nessie Computer, agħfas <strong>Wieġibha</strong> biex twieġeb fil-paġna tagħha f’Dev.",
       "Taħt <strong>Qed jaħdem fuqu</strong>, kull ringiela hija sessjoni ta’ kodifikazzjoni waħda: <strong>Sessjoni prinċipali</strong>, <strong>Sessjoni ta’ reviżjoni</strong> jew <strong>Sessjoni ta’ għajnuna</strong>, bl-istat, il-magna u l-mudell tagħha.",
-      "Iftaħ sessjoni ta’ T3 Code biex taqra x’għamlet: l-istruzzjonijiet tiegħek, il-messaġġi tal-aġent u kull għodda li ħaddem, b’<strong>Uri l-output</strong> għar-riżultat. Agħfas <strong>Uri aktar kmieni</strong> għal passi eqdem.",
+      "Iftaħ sessjoni ta’ T3 Code biex taqra x’għamlet: l-istruzzjonijiet tiegħek, il-messaġġi tal-aġent u kull għodda li ħaddem, b’<strong>Uri l-output</strong> għar-riżultat. Skrollja ’l fuq f’sessjoni ta’ T3 Code biex il-messaġġi l-antiki jitgħabbew awtomatikament.",
       "Biex twieġeb lis-sessjoni jew tbiddel id-direzzjoni tagħha, agħfas <strong>Iftaħ f’T3 Code</strong>.",
       "<strong>X’ġara</strong> fil-qiegħ jelenka l-ġrajjiet tal-biljett, l-aktar ġodda l-ewwel. <strong>Iftaħ il-biljett</strong> u <strong>Iftaħ il-konverżazzjoni tax-xogħol</strong> fuq nett jeħduk għall-biljett fuq il-bord tiegħu u għall-konverżazzjoni tal-aġent dwaru."
     ],

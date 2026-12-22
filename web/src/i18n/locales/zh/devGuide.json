@@ -29,7 +29,7 @@
       "<strong>每位开发者自行安装并登录。</strong>Nessie 不会安装 T3 Code，不包含其任何部分，也不取代它。",
       "<strong>Nessie 作为一个应用从外部连接它</strong>，且只在开发者选择时才连接。开发者在 T3 Code 中批准连接，也可以在那里撤销。",
       "<strong>Nessie 为工单启动的线程就是普通的 T3 Code 线程。</strong>它会出现在 T3 Code 自己的应用中，与开发者的其他线程并列。",
-      "在 Dev 中打开本地 T3 Code 会话，即可查看之前的消息、发送指令或停止运行，无需再次登录。",
+      "在 Dev 中打开本地 T3 Code 会话，即可查看之前的消息、发送指令或停止运行，无需再次登录。在 T3 Code 会话中向上滚动，即可自动加载更早的消息。",
       "<strong>Nessie 只读取它为工单启动的线程。</strong>开发者的其他 T3 Code 线程永远不会在 Nessie 中列出或被读取。工单会显示工作分支和上次运行使用的模型。断开连接后，请恢复原来的会话。每次推送更改后都需要重新审核。电脑所有者会单独批准每项设置请求。在 Dev 中，工单会话为只读。"
     ],
     "native": "Dev 列出 T3 Code 会话。Nessie Computer 自己运行的编程会话仍像以前一样工作：从其工单或启动它的对话中打开即可。"
@@ -55,7 +55,7 @@
       "从 <strong>Work</strong> 或 Dev 菜单中打开工单。",
       "如果有会话在等你，顶部会有提示。对于 T3 Code 会话，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）并在那里回复。对于 Nessie Computer 会话，按 <strong>Answer it</strong>（回复）在 Dev 中它的页面上回复。",
       "在 <strong>Working on it</strong> 下，每一行是一个编程会话：<strong>Main session</strong>（主会话）、<strong>Review session</strong>（评审会话）或 <strong>Helper session</strong>（辅助会话），并显示状态、机器和模型。",
-      "打开 T3 Code 会话阅读它做了什么：你的指示、智能体的消息以及它运行的每个工具，结果用 <strong>Show output</strong>（显示输出）查看。按 <strong>Show earlier</strong>（显示更早内容）查看更早的步骤。",
+      "打开 T3 Code 会话阅读它做了什么：你的指示、智能体的消息以及它运行的每个工具，结果用 <strong>Show output</strong>（显示输出）查看。在 T3 Code 会话中向上滚动，即可自动加载更早的消息。",
       "要回复会话或改变它的方向，按 <strong>Open in T3 Code</strong>。",
       "底部的 <strong>What happened</strong>（发生了什么）按从新到旧列出工单的事件。顶部的 <strong>Open ticket</strong>（打开工单）和 <strong>Open work conversation</strong>（打开工作对话）带你前往看板上的工单，以及智能体关于它的对话。"
     ],

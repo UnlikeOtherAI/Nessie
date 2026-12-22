@@ -1,6 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -152,7 +155,9 @@ private fun DevSession(
         attempt = null
         store.enqueueEdit(JSONObject())
     }
-    DevScreen(session, title, actions, bottomBar = {
+    NessieScreen(scrolls = false, topBar = {
+        NessieTopBar(title = title, leading = NessieBarLeading.Back { session.emit("back") })
+    }, bottomBar = {
         if (detail != null) NessieCard {
             if (providers.isNotEmpty() && chosen != null) {
                 val index = providers.indexOf(chosen).toString()
@@ -202,59 +207,17 @@ private fun DevSession(
             })
         }
     }) {
+        actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
         DevReadResult(session, read, actions, "log.loadError") { data ->
             val item = data.obj("session")
             val label = data.text("machineLabel")
-            CardText(devDetails(item.text("projectTitle"), label))
-            if (item.optBoolean("canOrganize") && !read.failed) DevT3Tools(session, path, item, actions)
-            NessieButtonRow {
-                listOf("terminal", "branches", "workspace").forEach { name ->
-                    NessieButton(session.copy("dev.t3.$name"), onClick = { drawer = if (drawer == name) "" else name })
-                }
-            }
             val environment = data.text("environmentId")
-            val external = if (environment.isBlank()) "" else {
-                "https://app.t3.codes/threads/${segment(environment)}/${segment(thread).replace(".", "%2E")}"
-            }
-            if (drawer.isNotBlank()) NessieCard {
-                NessieCardHeader(session.copy("dev.t3.$drawer"))
-                when (drawer) {
-                    "terminal" -> {
-                        CardText(thread.take(12))
-                        CardLink(session, session.copy("dev.t3.openComputer"), devMachinePath(machine))
-                        CardLink(session, session.dev("ticket.openInT3"), external)
-                    }
-                    "branches" -> {
-                        CardText(item.text("branch").ifBlank { session.copy("dev.t3.defaultBranch") })
-                        if (item.optInt("pullRequestCount") > 0) {
-                            NessieText(session.copy("dev.t3.pullRequests", item.optInt("pullRequestCount")))
-                        }
-                        CardLink(session, session.copy("dev.t3.inspectDiff"), external)
-                    }
-                    "workspace" -> {
-                        CardText(item.text("projectTitle"))
-                        CardLink(session, session.copy("dev.t3.openFiles"), external)
-                    }
+            val cursor = if (data.optBoolean("hasMoreHistory")) data.text("historyCursor") else ""
+            val earlier = {
+                actions.submit("history", session.dev("log.loadError")) {
+                    DevSnapshots.earlier(context, session, path, cursor, environment)
+                    actions.refresh()
                 }
-                if (data.optBoolean("bridgeReady") && !data.optBoolean("restored") &&
-                    (drawer == "branches" || drawer == "workspace" && data.obj("thread").text("worktreePath").isNotBlank())) {
-                    DevInspect(session, path, drawer == "branches", actions)
-                }
-                NessieButton(session.copy("Close"), onClick = { drawer = "" })
-            }
-            if (launching.isNotEmpty()) NessieNotice(session.copy("dev.t3.managed", launching, launching))
-            val before = data.text("historyCursor")
-            if (before.isNotBlank() && data.optBoolean("hasMoreHistory")) {
-                NessieLoadMore(
-                    if (actions.busy == "history") NessiePagingState.Loading else NessiePagingState.More,
-                    {
-                        actions.submit("history", session.dev("log.loadError")) {
-                            DevSnapshots.earlier(context, session, path, before, environment)
-                            actions.refresh()
-                        }
-                    },
-                    title = session.copy("Earlier messages"),
-                )
             }
             val messages = data.rows("messages")
             val pending = sent.filter { local ->
@@ -264,26 +227,76 @@ private fun DevSession(
             val items = devExpandedRows(data, extras)
             val requests = if (canSend && data.optBoolean("bridgeReady")) data.rows("runtimeRequests")
                 .filter { it.text("status") == "pending" }.map { it.id }.toSet() else emptySet()
-            if (items.isEmpty() && messages.isEmpty() && pending.isEmpty()) {
-                NessieText(session.copy(if (canSend) "dev.t3.emptyWritable" else "dev.t3.emptyReadOnly", label))
-            }
-            if (items.isNotEmpty()) items.forEach { row ->
-                key(row.text("sourceThreadId"), row.text("sourceItemId")) {
-                    DevT3Item(session, path, row, requests, actions, extras.obj(devItemKey(row))) { cursor ->
-                        actions.submit("expand", session.dev("detail.historyFailed")) {
-                            val result = DevSnapshots.expand(context, session, path, environment, row, cursor)
-                            extras = devExpand(extras, row, cursor, result)
+            val received = items.map { it.obj("item").text("messageId") }.toSet()
+            key(path, environment) {
+                DevT3History(cursor, actions, earlier) {
+                    items(pending.filterNot { it.id in received }.asReversed(), key = { "sent:" + it.id }) { entry ->
+                        DevT3Message(session, entry.text, entry.at, true, devDetails(session.copy("dev.t3.steer"),
+                            if (entry.notified && launching.isNotEmpty()) session.copy("dev.t3.notified", launching) else ""))
+                    }
+                    if (items.isNotEmpty()) items(items.asReversed(), key = ::devItemKey) { row ->
+                        DevT3Item(session, path, row, requests, actions, extras.obj(devItemKey(row))) { cursor ->
+                            actions.submit("expand", session.dev("detail.historyFailed")) {
+                                val result = DevSnapshots.expand(context, session, path, environment, row, cursor)
+                                extras = devExpand(extras, row, cursor, result)
+                            }
+                        }
+                    }
+                    else items(messages.asReversed(), key = { "message:" + it.id }) { message ->
+                        DevT3Message(session, message.text("text"), message.text("at"), message.text("kind") == "user", "")
+                    }
+                    if (items.isEmpty() && messages.isEmpty() && pending.isEmpty()) item {
+                        NessieText(session.copy(if (canSend) "dev.t3.emptyWritable" else "dev.t3.emptyReadOnly", label))
+                    }
+                    if (cursor.isNotBlank()) item(key = "history") {
+                        NessieLoadMore(
+                            if (actions.busy == "history") NessiePagingState.Loading else NessiePagingState.More,
+                            earlier, title = session.copy("Earlier messages"),
+                        )
+                    }
+                    item(key = "controls") {
+                        Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s16)) {
+                            CardText(devDetails(item.text("projectTitle"), label))
+                            if (item.optBoolean("canOrganize") && !read.failed) DevT3Tools(session, path, item, actions)
+                            NessieButtonRow {
+                                listOf("terminal", "branches", "workspace").forEach { name ->
+                                    NessieButton(session.copy("dev.t3.$name"), onClick = { drawer = if (drawer == name) "" else name })
+                                }
+                            }
+                            val external = if (environment.isBlank()) "" else {
+                                "https://app.t3.codes/threads/${segment(environment)}/${segment(thread).replace(".", "%2E")}"
+                            }
+                            if (drawer.isNotBlank()) NessieCard {
+                                NessieCardHeader(session.copy("dev.t3.$drawer"))
+                                when (drawer) {
+                                    "terminal" -> {
+                                        CardText(thread.take(12))
+                                        CardLink(session, session.copy("dev.t3.openComputer"), devMachinePath(machine))
+                                        CardLink(session, session.dev("ticket.openInT3"), external)
+                                    }
+                                    "branches" -> {
+                                        CardText(item.text("branch").ifBlank { session.copy("dev.t3.defaultBranch") })
+                                        if (item.optInt("pullRequestCount") > 0) {
+                                            NessieText(session.copy("dev.t3.pullRequests", item.optInt("pullRequestCount")))
+                                        }
+                                        CardLink(session, session.copy("dev.t3.inspectDiff"), external)
+                                    }
+                                    "workspace" -> {
+                                        CardText(item.text("projectTitle"))
+                                        CardLink(session, session.copy("dev.t3.openFiles"), external)
+                                    }
+                                }
+                                if (data.optBoolean("bridgeReady") && !data.optBoolean("restored") &&
+                                    (drawer == "branches" || drawer == "workspace" && data.obj("thread").text("worktreePath").isNotBlank())) {
+                                    DevInspect(session, path, drawer == "branches", actions)
+                                }
+                                NessieButton(session.copy("Close"), onClick = { drawer = "" })
+                            }
+                            if (launching.isNotEmpty()) NessieNotice(session.copy("dev.t3.managed", launching, launching))
                         }
                     }
                 }
-            } else messages.forEach { message ->
-                DevT3Message(session, message.text("text"), message.text("at"), message.text("kind") == "user", "")
             }
-            val received = items.map { it.obj("item").text("messageId") }.toSet()
-            pending.filterNot { it.id in received }.forEach { entry -> key(entry.id) {
-                DevT3Message(session, entry.text, entry.at, true, devDetails(session.copy("dev.t3.steer"),
-                    if (entry.notified && launching.isNotEmpty()) session.copy("dev.t3.notified", launching) else ""))
-            } }
         }
     }
 }

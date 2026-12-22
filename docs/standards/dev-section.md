@@ -614,7 +614,12 @@ requires the computer's current permission and a matching open session.
 The computer detail endpoint must confirm the identity before a new
 conversation read. Version 2 transcripts resume after the saved cursor.
 Local T3 history joins overlapping pages by source thread and item, within
-one environment. A stale sequence cannot replace a newer timeline. A
+one environment. On the web, iOS and Android, a session opens at the newest
+message. Scrolling towards the start prefetches older pages and preserves
+the visible row. Faster gestures look further ahead. A short page can
+continue up to four requests in total, stopping on reversal, error or
+exhaustion. Keep the earlier-messages control for explicit retry. Work
+details have their own cursor. A stale sequence cannot replace a newer timeline. A
 temporary outage retains readable history. An authoritative refusal drops
 the corresponding saved read. Foreground refresh and the web socket
 reconnect check for missed changes.
