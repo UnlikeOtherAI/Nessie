@@ -46,6 +46,16 @@ internal class ExampleAdmin {
             }
             return cardJson("path" to path, "revision" to revision, "screen" to screen)
         }
+        if (path == "/admin/advanced/browsers") {
+            val screen = JSONObject("""{"title":"Cloud browsers","items":[
+                {"id":"open","kind":"button","label":"Connect browser","run":15,"primary":true}]}""")
+            if (confirming) screen.put("sheet", JSONObject("""{"title":"Connect browser","close":6,"items":[
+                {"id":"browser","kind":"browserSetup","label":"API key","placeholder":"Test input only",
+                 "projectLabel":"Project ID","project":"","requiredMessage":"Required","detail":"Use the proof project.",
+                 "submit":"Connect","progress":"Checking…","error":"The project could not be verified.","run":16},
+                {"id":"cancel","kind":"button","label":"Cancel","run":6}]}"""))
+            return cardJson("path" to path, "revision" to revision, "screen" to screen)
+        }
         if (path == "/admin/advanced/agent-templates") {
             val screen = JSONObject("""{"title":"Agent templates","items":[
                 {"id":"upload","kind":"button","label":"Upload package","run":15,"primary":true},

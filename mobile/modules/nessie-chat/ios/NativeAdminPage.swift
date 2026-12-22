@@ -56,7 +56,8 @@ struct NativeAdminPage: View {
     ) {
       if let snapshot = api.adminScreen, let current = snapshot.screen.sheet {
         ForEach(current.items) { item in
-          control(item, in: snapshot).disabled(uploading && item.kind != .templateUpload)
+          control(item, in: snapshot)
+            .disabled(uploading && item.kind != .templateUpload && item.kind != .browserSetup)
         }.interactiveDismissDisabled(uploading)
       }
     }
@@ -168,6 +169,13 @@ struct NativeAdminPage: View {
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
     case .code:
       AdminCopyField(item: item).nessiePageMargin()
+    case .browserSetup:
+      AdminBrowserSetup(api: api, item: item, busy: $uploading) {
+        guard let current = api.adminScreen, let command = current.screen.sheet?.items.first(where: {
+          $0.id == item.id && $0.kind == .browserSetup
+        })?.run else { return }
+        self.send(command, in: current)
+      }
     case .templateUpload:
       templateUpload(item)
     case .button, .submit:

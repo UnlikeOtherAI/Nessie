@@ -36,6 +36,7 @@ class PagesProbe : ComponentActivity() {
                     "/sessions" -> "/admin/computers/sessions"
                     "/checklist" -> "/admin/agents/526d9dbf-5650-4410-98a9-000000000001/todo-templates/526d9dbf-5650-4410-98a9-000000000002"
                     "/mailbox" -> "/admin/agents/526d9dbf-5650-4410-98a9-000000000001/mailbox"
+                    "/browsers" -> "/admin/advanced/browsers"
                     "/templates" -> "/admin/advanced/agent-templates"
                     "/notifications" -> "/admin/personal/notifications"
                     else -> "/admin/agents"
@@ -173,6 +174,11 @@ private class ExampleTeam(
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         val data = when (path.substringBefore('?')) {
+            "/api/v1/executors/browser-cloud/connections" -> {
+                if (body?.optString("projectId") != "proof") throw PageFailure("REFUSED")
+                check(body.optString("scope") == "platform" && body.optString("apiKey").isNotBlank())
+                """{"id":"accepted"}"""
+            }
             gate -> """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision",
                 "canResolve":true,"context":{"publicationPreview":true}}"""
             "$gate/ticket-comment" -> {

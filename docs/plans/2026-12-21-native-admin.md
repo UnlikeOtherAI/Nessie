@@ -42,6 +42,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Tools shares the web list filters, review rules and selected-team archive flow. Archive preparation requires both confirmations and the same delay before the final action. The signed-out archive handoff stays outside Admin.
 
+* Cloud browser setup uses the native secure field and a fixed authenticated endpoint. No key is included in the published snapshot or action. The provider tariff link opens through the Android shell and is withheld in App Store builds.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -134,7 +136,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | Native |
 | `/admin/advanced/tools` | `ToolsPage` | Native |
 | `/admin/advanced/tools/:toolId` | `ToolDetailPage` | Native |
-| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | Hosted |
+| `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | Native |
 | `/admin/advanced/super-users` | `SuperUsersPage` | Native |
 | `/admin/advanced/access-rules` | `PolicyPage` | Hosted |
 | `/admin/advanced/announcements` | `AnnouncementsPage` | Hosted |

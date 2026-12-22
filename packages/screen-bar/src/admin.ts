@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  cloudBrowsers: '/admin/advanced/browsers',
   tools: '/admin/advanced/tools',
   toolDetail: '/admin/advanced/tools/:toolId',
   usage: '/admin/usage',

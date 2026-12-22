@@ -20,6 +20,7 @@ const Pricing = lazy(() => import('../../components/features/native-admin/Pricin
 const Usage = lazy(() => import('../../components/features/native-admin/Usage'))
 const ToolDetail = lazy(() => import('../../components/features/native-admin/ToolDetail'))
 const Tools = lazy(() => import('../../components/features/native-admin/Tools'))
+const CloudBrowsers = lazy(() => import('../../components/features/native-admin/CloudBrowsers'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -76,6 +77,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  cloudBrowsers: CloudBrowsers,
   tools: Tools,
   toolDetail: ToolDetail,
   usage: Usage,
@@ -102,6 +104,7 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
+  'cloudBrowsers',
   'pricing',
   'templates', 'template', 'newTemplateMember', 'templateMember',
   'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth', 'telemetry',
@@ -114,6 +117,11 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
   const { t: feedback } = useTranslation('toolFeedback')
   const { t: operations } = useTranslation('operations')
   const { t: budget } = useTranslation('opsBudget')
+  const { t: browser } = useTranslation('browserCloud')
+  if (page === 'cloudBrowsers') {
+    return <AdminContent title={browser('platform.title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
+  }
   if (page === 'pricing') {
     return <AdminContent title={budget('pricing.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />

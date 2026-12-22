@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkCloudBrowsers } from './cloud-browsers.mjs'
 import { checkTools } from './tools.mjs'
 import { checkUsage } from './usage.mjs'
 import { checkPricing } from './pricing.mjs'
@@ -23,7 +24,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -55,7 +56,7 @@ function installBridge({ platform, formFactor }) {
   } }
 }
 
-async function check(browser, platform, formFactor, width, extended) {
+async function check(browser, platform, formFactor, width, flowCheck) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, locale: 'en-GB' })
   const fixtures = createNativeAdminFixtures()
   const errors = []
@@ -95,18 +96,11 @@ async function check(browser, platform, formFactor, width, extended) {
   const notice = id => page.waitForFunction(id => window.probe.screen.sheet?.items.some(row => row.id === id), id)
   const visible = id => page.waitForFunction(id => window.probe.screen.items?.some(row => row.id === id), id)
   try {
-    if (extended) {
+    if (flowCheck) {
       fixtures.access.operator = true
-      const flow = { page, tap, command, send, visible, notice, fixtures, base: ADMIN_URL }
-      await checkApps(flow)
-      await checkGoogle(flow)
-      await checkPricing(flow)
-      await checkBatch(flow)
-      await checkPhoneNumbers(flow)
-      await checkUsage(flow)
-      await checkTools(flow)
+      await flowCheck({ platform, page, tap, command, send, visible, notice, fixtures, base: ADMIN_URL })
       assert.deepEqual(errors, [])
-      console.log('PASS Admin bridge', platform, formFactor, 'Apps, integrations, Google, pricing, batch jobs, phone numbers, usage, tool reviews and access')
+      console.log('PASS Admin bridge', platform, formFactor, flowCheck.name)
       return
     }
     await page.goto(ADMIN_URL + '/admin/agents', { waitUntil: 'domcontentloaded', timeout: 120_000 })
@@ -283,11 +277,11 @@ async function check(browser, platform, formFactor, width, extended) {
     assert.deepEqual(errors, [])
     console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders, publishing')
   } catch (error) {
-    console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults)
+    console.error('Admin bridge check failed', flowCheck?.name, platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults)
     const diagnostic = page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
         scripts: performance.getEntriesByType('resource').length, ready: document.readyState,
         items: window.probe?.screen?.items?.map(item => item.id),
-        sheet: window.probe?.screen?.sheet?.items?.map(item => item.id), text: document.body.innerText.slice(0, 90) }))
+        sheet: window.probe?.screen?.sheet?.items?.map(item => item.id), text: document.body.innerText.slice(0, 90) })).catch(() => 'Page closed')
     console.error(await Promise.race([diagnostic, new Promise(resolve => {
       setTimeout(() => resolve('Renderer stopped responding'), 3000)
     })]))
@@ -300,11 +294,13 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    for (const extended of [true, false]) {
+    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkBatch, checkPhoneNumbers,
+      checkUsage, checkTools, null]
+    for (const flowCheck of flows) {
       for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {
         try {
-          await check(browser, platform, 'phone', 390, extended)
-          await check(browser, platform, tablet, 1024, extended)
+          await check(browser, platform, 'phone', 390, flowCheck)
+          await check(browser, platform, tablet, 1024, flowCheck)
         } catch (error) {
           failures.push(error)
           break
