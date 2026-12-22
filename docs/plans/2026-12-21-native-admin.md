@@ -282,6 +282,12 @@ Drop on the outside half of the input dot. Wait for the draft to save and reopen
 Check the link, the positions and the exact case of the expression. Also test the destination picker
 by removing the connection and tapping the first step's output.
 
+To exercise the theme picker, start the same server with `ADMIN_NATIVE_TAB=appearance`. Copy
+`docs/examples/themes/skoda-dark.zip` into Files or Downloads. In Colours choose Upload Custom Theme,
+select the ZIP and wait for the simulated failure. Choose the same ZIP again. Check that the name and both
+logos appear, Upload becomes available and no theme is applied until you press it. Only the fixture archive
+can pass this preview. Restart the server to reset the first failed preview before testing another device.
+
 During an import the picker locks, but it must still accept the result for its active attempt. Test cancellation,
 a mismatched attempt, a delayed receipt after leaving the page, an unreadable file, retry and a successful import.
 Repeat for a workflow, a theme, a phone document and a photo. No second selection should be needed.

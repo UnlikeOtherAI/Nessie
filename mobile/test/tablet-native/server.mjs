@@ -32,6 +32,10 @@ const agentDetails = adminFixture
 const workflows = adminFixture
   ? (await import('../../../admin/e2e/navigation/native-workflow-library.mjs')).createNativeWorkflowLibrary()
   : null
+const theme = adminFixture && process.env.ADMIN_NATIVE_TAB === 'appearance'
+  ? await (await import('../../../admin/e2e/navigation/native-theme-fixtures.mjs')).createNativeThemeFixture()
+  : null
+if (theme) theme.grants.canManageOrganization = true
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
 let directoryDelay = Math.max(0, Math.min(45_000, Number(process.env.ANDROID_DIRECTORY_DELAY_MS) || 0))
 const refreshDelay = Math.max(0, Math.min(12_000, Number(process.env.ANDROID_REFRESH_DELAY_MS) || 0))
@@ -59,6 +63,7 @@ const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
   + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : androidChannels ? '/channels' : clients ? '/comms' : projectShortcuts
     ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections'
+    : theme ? '/admin/personal/appearance?tab=colours'
     : adminFixture && process.env.ADMIN_NATIVE_TAB === 'workflows'
       ? '/admin/automations?tab=workflows' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
@@ -233,7 +238,8 @@ const server = createServer(async (incoming, response) => {
           referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [],
         } } })
       }
-      await (workflows?.respond(route) ?? agentDetails?.respond(route) ?? fixtures.respond(route, request))
+      await (theme?.respond(route) ?? workflows?.respond(route) ?? agentDetails?.respond(route)
+        ?? fixtures.respond(route, request))
       if (!response.headersSent) route.fulfill({ json: { data: [] } })
       return
     }
