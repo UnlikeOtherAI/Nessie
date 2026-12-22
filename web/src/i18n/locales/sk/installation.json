@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Hostujte platformu na podnikovej infraštruktúre",
-    "intro": "Podnikoví zákazníci môžu nasadiť platformu Nessie na infraštruktúre svojej organizácie. Ak potrebujete pomoc s nasadením, napíšte na <email/>. Ak chcete agentom umožniť pracovať na vlastnom počítači, <computers>nainštalujte Nessie Computer</computers> a pripojte ju k tímu.",
+    "heading": "Spustite Nessie na vlastnom počítači",
+    "intro": "Ak chcete pripojiť počítač k existujúcemu tímu, <computers>nainštalujte Nessie Computer</computers>. Ak chcete spustiť celú platformu, postupujte podľa krokov nižšie.",
+    "prepare": "Nainštalujte Git, Bash a Docker s Compose v2. Skôr než začnete, pozrite si v <guide>návode na nastavenie</guide> prístup k balíkom a konfiguráciu.",
+    "open": "Keď sú služby pripravené, otvorte na tomto počítači <app>Nessie</app>. Cez súkromný nastavovací odkaz z API vytvorte prvý účet vlastníka. Túto lokálnu inštaláciu nesprístupňujte z verejného internetu.",
+    "production": "Nasadenie na server",
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Je povinný a nedá sa nahradiť — migrácie spúšťajú <code>CREATE EXTENSION vector</code> a vytvárajú stĺpce <code>vector(1024)</code>. V produkcii beží <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 a pnpm.</strong> Každý Dockerfile v <code>infrastructure/docker/</code> vychádza z <code>node:22-slim</code> a repozitár určuje verziu správcu balíkov v koreňovom <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Spustenie na jednom počítači pre vývoj",
-    "intro": "Repozitár obsahuje súbor Compose iba s databázou, ktorá na lokálny vývoj stačí.",
-    "afterInstall": "Kontajner sprístupňuje Postgres na porte <code>55432</code>; používateľ, heslo aj databáza sa volajú <code>nessie</code>. Pripojovací reťazec vložte do súboru <code>.env</code> v koreňovom priečinku repozitára — vývojový skript API ho načíta. Potom použite migrácie a raz zostavte worker, pretože v lokálnom režime ho API načítava zo zostaveného priečinka <code>dist</code>:",
+    "intro": "Zostavenie zo zdrojového kódu vyžaduje prístup k súkromným balíkom deep.agent a remember.ninja. Predpoklady nájdete v <guide>návode na nastavenie</guide>.",
+    "afterInstall": "Vývojová databáza počúva na porte 55432. Pre príkazy nižšie nastavte <code>DATABASE_URL</code>.",
     "afterEnv": "<code>pnpm dev</code> spustí API a administráciu paralelne s automatickým načítaním zmien na portoch 5454 a 5455. Overte odpoveď API pomocou <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Nasadenie pomocou Docker Compose",
-    "intro": "Skopírujte <code>.env.prod.example</code> do <code>.env</code> vedľa <code>docker-compose.prod.yml</code>, vyplňte ho, potom spustite databázu, zostavte aplikáciu, vykonajte migrácie a spustite služby. Na poradí záleží: migrácie a inicializačné dáta sa aplikujú na už bežiacu databázu pred sprístupnením služieb.",
+    "intro": "Produkčný súbor Compose je určený špecificky pre Nessie Cloud. Vyžaduje súkromné závislosti zostavenia, externé siete a prihlasovacie údaje služieb. Pred prispôsobením vlastnej infraštruktúre si prečítajte <guide>požiadavky na nasadenie</guide>.",
     "lint": "Produkčné Dockerfile pred zostavením každého balíka spúšťajú lint, takže jeho zlyhanie znamená zlyhanie zostavenia.",
     "reconcile": {
       "heading": "Krok reconcile je povinný",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Jeden počítač alebo spravovaný cloud",
-    "proven": "Overená je vyššie uvedená cesta Docker Compose na jednom hostiteľovi: takto beží vlastná produkcia projektu na jednom serveri, kde databáza, objektové úložisko, API, worker, administrácia a web bežia v kontajneroch za spoločným reverzným proxy.",
+    "proven": "V Nessie Cloud bežia databáza, úložisko, API, worker, administrácia a web za reverzným proxy. Lokálna inštalácia je určená na používanie na jednom počítači.",
     "enforced": "Rozšírenie na viac počítačov mení tri veci, ktoré systém vynucuje. Mimo režimu <code>local</code> Nessie spúšťa API a worker ako samostatné procesy a vo viacerých kópiách, preto odmieta funkcie predpokladajúce, že jeden proces vlastní disk počítača: objektové úložisko v súborovom systéme (zlyhanie pri štarte), šablóny prostredia vykonávania s poskytovateľom <code>docker</code> (neaktívne, vytvorenie zlyhá s chybou) a vstavané nástroje <code>file_read</code>, <code>file_write</code> a <code>file_glob</code> (agent dostane výsledok s chybou). Každé odmietnutie uvádza nastavenie, režim a náhradu.",
     "cloud": "Pre spravovaný cloud obsahuje repozitár konfiguráciu Terraform v <code>infrastructure/terraform/</code> pre Google Cloud: API ako službu Cloud Run s aspoň jednou inštanciou — drží trvalého klienta Postgres <code>LISTEN</code> a vykonáva údržbu, takže zníženie na nulu zastaví doručovanie v reálnom čase — worker ako Cloud Run worker pool, pretože nepočúva na porte a služba by nikdy nebola pripravená, migračnú úlohu podmieňujúcu každé nasadenie, Cloud SQL pre PostgreSQL 17 a bucket GCS dostupný cez úložisko kompatibilné s S3.",
     "unwalked": "<strong>Tento postup je napísaný, ale nebol vyskúšaný.</strong> Repozitár aj táto stránka to uvádzajú otvorene: neexistuje preň projekt Google Cloud, nič z konfigurácie nebolo naplánované ani použité v skutočnom projekte, viacdielne nahrávanie do GCS nebolo overené na skutočnom buckete, typ zdroja worker pool nie je overený a počet dôveryhodných proxy je zástupná hodnota, ktorú treba zmerať. Administrácia a verejný web tu vôbec nie sú modelované. Berte to ako východisko na vlastné overenie, nie ako podporované nasadenie.",

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Rritni ekipin tuaj me punonjës AI",
-    "homeDescription": "Nessie i jep ekipit tuaj punonjës me AI që punojnë në të njëjtën bisedë me njerëzit tuaj. Ata gjejnë klientë dhe porosi të reja, ndërtojnë softuer në kompjuterët tuaj, drejtojnë marketingun përmes shfletuesve të tyre dhe u përgjigjen klientëve nga dokumentet tuaja. Një alternativë evropiane ndaj Slack; klientët e ndërmarrjeve mund ta ekzekutojnë edhe në infrastrukturën e tyre, me mbështetjen tonë. Instaloni Nessie Computer për të lidhur kompjuterin tuaj.",
+    "homeDescription": "Punoni me ekipin tuaj dhe me agjentët AI në një vend. Përdorni Nessie Cloud ose strehojeni Nessie në infrastrukturën tuaj.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Strehojeni Nessie vetë",
+    "free": "Platforma e plotë mund të strehohet vetë falas për përdorim personal dhe për organizata me qarkullim vjetor të konsoliduar në mbarë botën prej 10 milionë € ose më pak.",
+    "included": "Përfshihen të gjitha veçoritë, me përdorues dhe agjentë të pakufizuar. Ju mbuloni infrastrukturën tuaj dhe çdo shërbim që përdorni.",
+    "commercial": "Mbi 10 milionë €, ju nevojitet një <licence>licencë komerciale vjetore me pagesë</licence>.",
+    "terms": "Nuk lejohet të ofroni një produkt ose shërbim komercial konkurrues. Çdo version bëhet i disponueshëm nën Apache 2.0 pas dy vjetësh. <terms>Lexoni licencën</terms>.",
+    "install": "Udhëzuesi i instalimit"
   },
   "nav": {
     "label": "Kryesore",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Prodhuar në BE dhe vendndodhja e të dhënave",
       "title": "Prodhuar në BE, dhe ku ndodhen të dhënat tuaja",
-      "summary": "Ku ndërtohet Nessie, ku ndodhen të dhënat tuaja dhe çfarë kontrollon një vendosje për ndërmarrje."
+      "summary": "Ku ndërtohet Nessie, ku ndodhen të dhënat tuaja dhe çfarë kontrolloni kur e strehoni vetë."
     },
     "contact": {
       "navLabel": "Kontakti",

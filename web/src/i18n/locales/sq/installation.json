@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Hostoni platformën në infrastrukturë ndërmarrjeje",
-    "intro": "Klientët e ndërmarrjeve mund ta vendosin platformën Nessie në infrastrukturën e organizatës së tyre. Për ndihmë me vendosjen, shkruani te <email/>. Për t’i lejuar agjentët të punojnë në makinën tuaj, <computers>instaloni Nessie Computer</computers> dhe lidheni me ekipin tuaj.",
+    "heading": "Ekzekutoni Nessie në makinën tuaj",
+    "intro": "Për të lidhur një kompjuter me një ekip ekzistues, <computers>instaloni Nessie Computer</computers>. Për të ekzekutuar të gjithë platformën, ndiqni hapat më poshtë.",
+    "prepare": "Instaloni Git, Bash dhe Docker me Compose v2. Para se të filloni, kontrolloni te <guide>udhëzuesi i konfigurimit</guide> qasjen te paketat dhe konfigurimin.",
+    "open": "Kur shërbimet të jenë gati, hapni <app>Nessie</app> në këtë makinë. Përdorni lidhjen private të konfigurimit nga API-ja për të krijuar llogarinë e parë të pronarit. Mos e ekspozoni këtë instalim lokal në internetin publik.",
+    "production": "Vendosja në një server",
     "items": [
       "<strong>PostgreSQL me <code>pgvector</code>.</strong> Është i domosdoshëm dhe nuk zëvendësohet — migrimet ekzekutojnë <code>CREATE EXTENSION vector</code> dhe krijojnë kolona <code>vector(1024)</code>. Prodhimi përdor <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 dhe pnpm.</strong> Çdo Dockerfile në <code>infrastructure/docker/</code> ndërtohet mbi <code>node:22-slim</code>, dhe depoja përcakton versionin e menaxherit të paketave në <code>package.json</code> në rrënjë (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Ekzekutimi në një makinë për zhvillim",
-    "intro": "Depoja përfshin një skedar Compose vetëm me bazën e të dhënave, që mjafton për zhvillimin lokal.",
-    "afterInstall": "Ai kontejner publikon Postgres në <code>55432</code>, me përdoruesin, fjalëkalimin dhe bazën e të dhënave të quajtura <code>nessie</code>. Vendosni vargun e lidhjes në një <code>.env</code> në rrënjën e depos — skripti i zhvillimit të API-së e lexon aty — pastaj zbatoni migrimet dhe ndërtoni worker një herë, sepse në mënyrën lokale API-ja e ngarkon nga <code>dist</code> i ndërtuar:",
+    "intro": "Ndërtimi nga kodi burimor kërkon qasje te paketat private deep.agent dhe remember.ninja. Për kërkesat paraprake, përdorni <guide>udhëzuesin e konfigurimit</guide>.",
+    "afterInstall": "Baza e të dhënave për zhvillim dëgjon në portin 55432. Vendosni <code>DATABASE_URL</code> për komandat më poshtë.",
     "afterEnv": "<code>pnpm dev</code> ekzekuton API-në dhe admin paralelisht me rifreskim automatik, në 5454 dhe 5455. Kontrolloni që API-ja përgjigjet me <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Vendosja me Docker Compose",
-    "intro": "Kopjoni <code>.env.prod.example</code> në <code>.env</code> pranë <code>docker-compose.prod.yml</code> dhe plotësojeni, pastaj nisni bazën e të dhënave, ndërtoni, migroni dhe nisni shërbimet. Rendi ka rëndësi: migrimet dhe të dhënat fillestare zbatohen në një bazë tashmë aktive, para se ndonjë shërbim të përgjigjet.",
+    "intro": "Skedari Compose i prodhimit është specifik për Nessie Cloud. Ai kërkon varësi private ndërtimi, rrjete të jashtme dhe kredenciale shërbimesh. Shqyrtoni <guide>kërkesat e vendosjes</guide> para se ta përshtatni për infrastrukturën tuaj.",
     "lint": "Dockerfile-t e prodhimit ekzekutojnë lint për secilën paketë para ndërtimit, ndaj dështimi i lint pengon ndërtimin.",
     "reconcile": {
       "heading": "Hapi reconcile është i detyrueshëm",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Një makinë ose një cloud i menaxhuar",
-    "proven": "Mënyra Docker Compose me një host e përshkruar më sipër është e provuar: atë përdor vetë prodhimi i projektit, në një server të vetëm, me bazën e të dhënave, ruajtjen e objekteve, API-në, worker, admin dhe faqen si kontejnerë pas një reverse proxy të përbashkët.",
+    "proven": "Nessie Cloud e ekzekuton bazën e të dhënave, ruajtjen, API-në, worker-in, admin-in dhe faqen e internetit pas një reverse proxy. Instalimi lokal është për përdorim në një makinë.",
     "enforced": "Shtrirja në më shumë se një makinë ndryshon tri gjëra, të cilat zbatohen detyrimisht. Jashtë mënyrës <code>local</code>, Nessie ekzekuton API-në dhe worker si procese të veçanta dhe në disa kopje secilin, ndaj refuzohet çdo aftësi që supozon se një proces zotëron diskun e makinës: ruajtja e objekteve në filesystem (dështim gjatë nisjes), shabllonet e mjedisit të ekzekutimit me ofruesin <code>docker</code> (joaktive dhe krijimi dështon qartë), si dhe mjetet e integruara <code>file_read</code>, <code>file_write</code> dhe <code>file_glob</code> (rezultat i dështuar që agjenti mund ta lexojë). Çdo refuzim tregon cilësimin, mënyrën dhe alternativën.",
     "cloud": "Për një cloud të menaxhuar depoja përmban një pemë Terraform në <code>infrastructure/terraform/</code> për Google Cloud: API-ja si shërbim Cloud Run me të paktën një instancë — ajo mban një klient të përhershëm Postgres <code>LISTEN</code> dhe kryen mirëmbajtje, ndaj ulja në zero ndalon dërgimin në kohë reale — worker si grup worker-ësh Cloud Run, sepse nuk hap port dhe një Service nuk do të bëhej gati, një punë migrimi që kontrollon çdo vendosje, Cloud SQL për PostgreSQL 17 dhe një bucket GCS përmes backend-it të pajtueshëm me S3.",
     "unwalked": "<strong>Kjo rrugë është shkruar, por nuk është provuar.</strong> Depoja e thotë qartë, si edhe kjo faqe: nuk ekziston një projekt Google Cloud për të, asgjë në pemë nuk është planifikuar apo zbatuar në një projekt real, ngarkimi me shumë pjesë në GCS nuk është testuar me një bucket real, lloji i burimit worker-pool nuk është vërtetuar dhe numri i proxy-ve të besuara është një vlerë provizore që duhet matur. Admin dhe faqja publike nuk janë modeluar fare aty. Trajtojeni si pikënisje që duhet ta verifikoni, jo si vendosje të mbështetur.",

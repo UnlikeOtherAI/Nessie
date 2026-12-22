@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "在企业基础设施上托管平台",
-    "intro": "企业客户可以在组织自己的基础设施上部署 Nessie 平台。如需部署帮助，请写信给 <email/>。要让代理在你的计算机上工作，请<computers>安装 Nessie Computer</computers>并将其连接到团队。",
+    "heading": "在自己的机器上运行 Nessie",
+    "intro": "要将计算机连接到现有团队，请<computers>安装 Nessie Computer</computers>。要运行整个平台，请按以下步骤操作。",
+    "prepare": "安装 Git、Bash 以及带 Compose v2 的 Docker。开始之前，请查阅<guide>设置指南</guide>了解软件包访问权限和配置。",
+    "open": "服务就绪后，在本机打开 <app>Nessie</app>。使用 API 提供的私密设置链接创建第一个所有者账户。请勿将此本地安装暴露到公共互联网。",
+    "production": "部署到服务器",
     "items": [
       "<strong>带有 <code>pgvector</code> 的 PostgreSQL。</strong>这不是可选项，也无法替代——迁移会执行 <code>CREATE EXTENSION vector</code> 并创建 <code>vector(1024)</code> 列。生产环境运行的是 <code>pgvector/pgvector:pg17</code>。",
       "<strong>Node 22 和 pnpm。</strong><code>infrastructure/docker/</code> 中的每个 Dockerfile 都基于 <code>node:22-slim</code> 构建，并且代码仓库在根目录的 <code>package.json</code> 中固定了其包管理器版本（<code>pnpm@10.22.0</code>）。",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "在一台机器上运行，用于开发",
-    "intro": "代码仓库附带一个 Compose 文件，其中只有一个数据库，这正是本地开发循环所需的全部内容。",
-    "afterInstall": "该容器将 Postgres 发布在 <code>55432</code> 端口，用户名、密码和数据库名均为 <code>nessie</code>。将连接字符串放入代码仓库根目录下的 <code>.env</code> 中——API 的开发脚本会读取它——然后应用迁移，并构建一次 Worker，因为在本地模式下，API 会从其已构建的 <code>dist</code> 加载 Worker：",
+    "intro": "从源代码构建需要访问私有的 deep.agent 和 remember.ninja 软件包。前提条件请参阅<guide>设置指南</guide>。",
+    "afterInstall": "开发数据库监听 55432 端口。请为以下命令设置 <code>DATABASE_URL</code>。",
     "afterEnv": "<code>pnpm dev</code> 会以热重载方式在 5454 和 5455 端口上并行运行 API 和管理后台。请通过 <code>GET /api/health</code> 检查 API 是否已响应。"
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "使用 Docker Compose 部署",
-    "intro": "将 <code>.env.prod.example</code> 复制为 <code>docker-compose.prod.yml</code> 旁边的 <code>.env</code>，并填写完整，然后启动数据库、构建、迁移并启动服务。顺序很重要：迁移和种子数据会在数据库已启动、但尚未有任何服务对外提供服务之前运行。",
+    "intro": "生产环境的 Compose 文件专用于 Nessie Cloud。它需要私有构建依赖项、外部网络和服务凭据。将其改用于你的基础设施之前，请先查看<guide>部署要求</guide>。",
     "lint": "生产环境的 Dockerfile 会在构建每个包之前运行该包的 lint，因此 lint 失败即构建失败。",
     "reconcile": {
       "heading": "reconcile 步骤不可跳过",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "一台机器，或托管云",
-    "proven": "上文所述的单主机 Docker Compose 路径是经过验证的路径：这也是该项目自身的生产环境所运行的方式——在单台服务器上，数据库、对象存储、API、Worker、管理后台和网站都以容器形式运行在共享的反向代理之后。",
+    "proven": "Nessie Cloud 在反向代理之后运行数据库、存储、API、Worker、管理后台和网站。本地安装仅供在单台机器上使用。",
     "enforced": "扩展到单台机器之上会改变三件事，而这些都是强制执行的，而非仅作建议。在 <code>local</code> 模式之外，Nessie 会将 API 和 Worker 作为独立进程运行，并且每者运行多个副本，因此任何假定由单一进程独占机器磁盘的功能都会被拒绝：文件系统对象存储（启动失败）、使用 <code>docker</code> 提供方的执行环境模板（无效，且配置会明确报错），以及 <code>file_read</code>、<code>file_write</code> 和 <code>file_glob</code> 内置工具（智能体可读取的工具失败结果）。每一次拒绝都会说明相关设置、模式以及应改用什么。",
     "cloud": "对于托管云，代码仓库在 <code>infrastructure/terraform/</code> 中包含一个面向 Google Cloud 的 Terraform 目录树：API 作为 Cloud Run 服务运行，并保证至少有一个实例——它持有一个持久的 Postgres <code>LISTEN</code> 客户端并运行维护扫描，因此将其缩容至零会停止实时推送；Worker 作为 Cloud Run 工作池运行，因为它不绑定任何端口，若使用服务，它将永远无法就绪；另有一个在每次发布前把关的迁移任务，以及 PostgreSQL 17 版本的 Cloud SQL，以及通过兼容 S3 的后端访问的 GCS 存储桶。",
     "unwalked": "<strong>该路径仅有编写，未经实际验证。</strong>代码仓库对此直言不讳，本页也同样如此：并不存在用于它的 Google Cloud 项目，代码树中的任何内容都未针对真实项目进行规划或应用；对 GCS 的分块上传路径未在真实存储桶上测试；工作池资源类型未经验证；而其中的可信代理跳数只是一个占位值，有待测量，而非已测得的结果。管理后台和公开网站在此完全未建模。请将其视为需要你自行验证的起点，而非受支持的部署方式。",

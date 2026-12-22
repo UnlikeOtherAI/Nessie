@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. 选择电脑和模型",
     "text": [
-      "工作在你控制的机器上运行。请在每台机器上安装 <strong>Nessie Computer</strong>（适用于 Mac、Windows 和 Linux 的小型应用），并把它连接到你的团队。它主动连接到 Nessie，因此你无需在网络中打开任何端口。这款应用面向个人或团队自己的机器。在你自己的基础设施上部署整个 Nessie 平台是另一项面向企业客户的独立服务。"
+      "工作在你控制的机器上运行。请在每台机器上安装 <strong>Nessie Computer</strong>（适用于 Mac、Windows 和 Linux 的小型应用），并把它连接到你的团队。它主动连接到 Nessie，因此你无需在网络中打开任何端口。平台本身可以运行在 Nessie Cloud 上，也可以运行在你自己的服务器上。"
     ],
     "legend": [
       "<strong>由你决定。</strong>你设定机器的工作时段、同时运行的会话数量、它可以使用的文件夹和程序，以及哪些智能体可以使用它。<strong>暂停全部工作</strong>会立即停止一台机器。",

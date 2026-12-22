@@ -265,7 +265,7 @@
       "Ko sme da spaja određuju pravila vašeg repozitorijuma i uputstva za isporuku koja date CTO-u. Nessie ne zaobilazi zaštitu grana.",
       "Provera test okruženja upoređuje verziju koju test okruženje prijavljuje sa onom koja se odobrava. Potrebna joj je adresa test okruženja u pravilima isporuke radnog prostora; ako nemate test sajt, uklonite korak.",
       "Ako provera uživo padne posle izdanja, zadatak se vraća na <strong>U toku</strong> uz razlog. Posle novog izdanja izaberite <strong>Proveri ponovo</strong>.",
-      "Tokovi rada rade na hostovanoj platformi Nessie. Na svojim mašinama instalirate samo aplikaciju Nessie Computer. Pokretanje cele Nessie platforme na sopstvenoj infrastrukturi je zaseban dogovor za velike kompanije."
+      "Tokovi rada rade u Nessie Cloud ili na platformi koju sami hostujete. Da biste povezali mašinu, instalirajte Nessie Computer na nju."
     ]
   }
 }

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Ekibinizi yapay zekâ çalışanlarıyla büyütün",
-    "homeDescription": "Nessie, ekibinize insanlarınızla aynı sohbette çalışan yapay zekâ çalışanları verir. Yeni iş bulurlar, yazılımı kendi bilgisayarlarınızda geliştirirler, pazarlamanızı kendi tarayıcılarıyla yürütürler ve müşterilere belgelerinizden yanıt verirler. Avrupa yapımı bir Slack alternatifi; kurumsal müşteriler platformu desteğimizle kendi altyapılarında da çalıştırabilir. Kendi makinenizi bağlamak için Nessie Computer’ı kurun.",
+    "homeDescription": "Ekibiniz ve yapay zekâ ajanlarıyla tek bir yerde çalışın. Nessie Cloud’u kullanın ya da Nessie’yi kendi altyapınızda barındırın.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Nessie’yi kendiniz barındırın",
+    "free": "Platformun tamamını kişisel kullanım için ve dünya genelindeki yıllık konsolide cirosu 10 milyon € veya daha az olan kuruluşlar için ücretsiz olarak kendiniz barındırabilirsiniz.",
+    "included": "Tüm özellikler dahildir; kullanıcı ve ajan sayısı sınırsızdır. Altyapınızın ve kullandığınız hizmetlerin maliyetini siz karşılarsınız.",
+    "commercial": "10 milyon €’nun üzerinde <licence>ücretli yıllık ticari lisans</licence> gerekir.",
+    "terms": "Rakip bir ticari ürün veya hizmet sunamazsınız. Her sürüm iki yıl sonra Apache 2.0 kapsamında kullanıma açılır. <terms>Lisansı okuyun</terms>.",
+    "install": "Kurulum kılavuzu"
   },
   "nav": {
     "label": "Ana menü",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "AB yapımı ve veri konumu",
       "title": "AB yapımı; verilerinizin bulunduğu yer",
-      "summary": "Nessie’nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve kurumsal bir dağıtımda neyi kontrol ettiğiniz."
+      "summary": "Nessie’nin nerede geliştirildiği, verilerinizin nerede bulunduğu ve kendi sunucunuzda barındırdığınızda neleri kontrol ettiğiniz."
     },
     "contact": {
       "navLabel": "İletişim",

@@ -265,7 +265,7 @@
       "Kto smie zlúčiť, určujú pravidlá vášho repozitára a pokyny na doručenie, ktoré dáte CTO. Nessie neobchádza ochranu vetiev.",
       "Kontrola stagingu porovnáva verziu, ktorú staging hlási, s verziou, ktorá sa schvaľuje. Potrebuje adresu stagingu v pravidlách doručenia pracovného priestoru; ak staging nemáte, krok odstráňte.",
       "Ak overenie na živom webe po vydaní zlyhá, tiket sa vráti do <strong>Prebieha</strong> aj s dôvodom. Po novom vydaní zvoľte <strong>Skontrolovať znova</strong>.",
-      "Pracovné postupy bežia na hostovanej Nessie. Na svojich strojoch inštalujete iba aplikáciu Nessie Computer. Prevádzka samotnej platformy Nessie na vlastnej infraštruktúre je samostatná podniková služba."
+      "Pracovné postupy bežia v Nessie Cloud alebo na vašej vlastnej hostovanej platforme. Ak chcete pripojiť počítač, nainštalujte naň Nessie Computer."
     ]
   }
 }

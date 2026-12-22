@@ -265,7 +265,7 @@
       "Kdo sme združevati, določajo pravila vašega repozitorija in navodila za dostavo, ki jih daste CTO-ju. Nessie ne zaobide zaščite vej.",
       "Preverba staginga primerja različico, ki jo staging prijavi, z različico, ki se odobrava. Potreben je naslov staginga v pravilih dostave delovnega prostora; če nimate staging strani, korak odstranite.",
       "Če preverba v živo po izdaji ne uspe, se naloga vrne v <strong>V teku</strong> z razlogom. Po novi izdaji izberite <strong>Preveri znova</strong>.",
-      "Delovni tokovi tečejo na gostovanem Nessieju. Na svojih napravah namestite samo aplikacijo Nessie Computer. Zagon same platforme Nessie na lastni infrastrukturi je ločen podjetniški dogovor."
+      "Delovni tokovi tečejo v Nessie Cloud ali na vaši samostojno gostovani platformi. Če želite povezati napravo, nanjo namestite Nessie Computer."
     ]
   }
 }

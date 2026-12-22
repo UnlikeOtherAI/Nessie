@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Gostujte platformo na poslovni infrastrukturi",
-    "intro": "Poslovne stranke lahko platformo Nessie namestijo na infrastrukturo svoje organizacije. Za pomoč pri namestitvi pišite na <email/>. Če želite agentom omogočiti delo na svojem računalniku, <computers>namestite Nessie Computer</computers> in ga povežite s svojo ekipo.",
+    "heading": "Zaženite Nessie na svojem računalniku",
+    "intro": "Če želite računalnik povezati z obstoječo ekipo, <computers>namestite Nessie Computer</computers>. Če želite zagnati celotno platformo, sledite spodnjim korakom.",
+    "prepare": "Namestite Git, Bash in Docker s Compose v2. Preden začnete, v <guide>navodilih za nastavitev</guide> preverite dostop do paketov in konfiguracijo.",
+    "open": "Ko so storitve pripravljene, na tem računalniku odprite <app>Nessie</app>. Z zasebno povezavo za nastavitev iz API-ja ustvarite prvi račun lastnika. Te lokalne namestitve ne izpostavljajte javnemu internetu.",
+    "production": "Namestitev na strežnik",
     "items": [
       "<strong>PostgreSQL s <code>pgvector</code>.</strong> Ni neobvezno in ni nadomestljivo – migracije izvedejo <code>CREATE EXTENSION vector</code> in ustvarijo stolpce <code>vector(1024)</code>. Produkcija uporablja <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 in pnpm.</strong> Vsaka Dockerfile datoteka v <code>infrastructure/docker/</code> gradi na <code>node:22-slim</code>, repozitorij pa v korenski datoteki <code>package.json</code> pripne upravitelja paketov (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Zagon na enem stroju za razvoj",
-    "intro": "Repozitorij vsebuje datoteko Compose z zgolj podatkovno bazo, kar je vse, kar potrebuje lokalna zanka.",
-    "afterInstall": "Ta vsebnik objavi Postgres na <code>55432</code>, uporabnik, geslo in podatkovna baza pa se vsi imenujejo <code>nessie</code>. Povezovalni niz dajte v <code>.env</code> v korenu repozitorija – razvojni skript API ga prebere – nato uporabite migracije in enkrat zgradite worker, ker API v načinu local naloži worker iz njegovega zgrajenega <code>dist</code>:",
+    "intro": "Za gradnjo iz izvorne kode potrebujete dostop do zasebnih paketov deep.agent in remember.ninja. Predpogoje najdete v <guide>navodilih za nastavitev</guide>.",
+    "afterInstall": "Razvojna podatkovna baza posluša na vratih 55432. Za spodnje ukaze nastavite <code>DATABASE_URL</code>.",
     "afterEnv": "<code>pnpm dev</code> zažene API in skrbniško ploščo vzporedno s takojšnjim ponovnim nalaganjem, na 5454 in 5455. Preverite, ali je API odgovoril z <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Namestitev z Docker Compose",
-    "intro": "Kopirajte <code>.env.prod.example</code> v <code>.env</code> poleg <code>docker-compose.prod.yml</code> in ga izpolnite, nato zaženite podatkovno bazo, zgradite, migrirajte in zaženite. Vrstni red šteje: migracije in semena se izvedejo na že delujoči podatkovni bazi, preden katera koli storitev streže.",
+    "intro": "Produkcijska datoteka Compose je namenjena posebej za Nessie Cloud. Zahteva zasebne odvisnosti za gradnjo, zunanja omrežja in poverilnice storitev. Preden jo prilagodite svoji infrastrukturi, preglejte <guide>zahteve za namestitev</guide>.",
     "lint": "Produkcijske Dockerfile datoteke pred gradnjo vsakega paketa zaženejo njegov lint, zato je napaka lint-a napaka gradnje.",
     "reconcile": {
       "heading": "Korak reconcile ni neobvezen",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "En stroj ali upravljani oblak",
-    "proven": "Zgoraj opisana pot Docker Compose na enem gostitelju je tista, ki je preizkušena: to uporablja lastna produkcija projekta, na enem strežniku, z podatkovno bazo, objektno shrambo, API-jem, workerjem, skrbniško ploščo in spletnim mestom kot vsebniki za skupnim obratnim posrednikom.",
+    "proven": "V Nessie Cloud podatkovna baza, shramba, API, worker, skrbniška plošča in spletno mesto delujejo za obratnim posrednikom. Lokalna namestitev je namenjena uporabi na enem računalniku.",
     "enforced": "Razširitev čez en stroj spremeni tri stvari, ki so uveljavljene, ne priporočene. Zunaj načina <code>local</code> Nessie zažene API in worker kot ločena procesa in kot več kopij vsakega, zato je vsaka zmožnost, ki predpostavlja, da en proces poseduje disk stroja, zavrnjena: shramba datotek na disku (napaka pri zagonu), predloge izvajalnega okolja s ponudnikom <code>docker</code> (neaktivno, priprava pa glasno odpove) ter vgrajena orodja <code>file_read</code>, <code>file_write</code> in <code>file_glob</code> (neuspešen rezultat orodja, ki ga agent lahko prebere). Vsaka zavrnitev imenuje nastavitev, način in tisto, kar naj uporabite namesto nje.",
     "cloud": "Za upravljani oblak repozitorij vsebuje drevo Terraform v <code>infrastructure/terraform/</code>, ki cilja Google Cloud: API kot storitev Cloud Run z najmanj eno instanco – ima trajen odjemalec Postgres <code>LISTEN</code> in izvaja vzdrževalne preglede, zato bi ga skaliranje na nič ustavilo dostavo v realnem času – worker kot bazen delavcev Cloud Run, ker ne veže vrat in Storitev nikoli ne bi postala pripravljena, opravilo za migracijo, ki pogojuje vsako izdajo, Cloud SQL za PostgreSQL 17 ter vedro GCS, do katerega se dostopa prek zaledja, združljivega s S3.",
     "unwalked": "<strong>Ta pot je napisana, ne preizkušena.</strong> Repozitorij to pove jasno, to pove tudi ta stran: zanjo ne obstaja noben projekt Google Cloud, v drevesu nič ni bilo načrtovano ali uveljavljeno proti pravemu projektu, pot nalaganja v več delih v GCS ni preizkušena proti pravemu vedru, vrsta vira bazena delavcev ni potrjena, število posrednih skokov zaupanja vredno posrednika v njem pa je zasedena vrednost, ki jo je treba izmeriti, ne meritev. Skrbniška plošča in javno spletno mesto tam sploh nista modelirana. Obravnavajte jo kot izhodišče, ki ga preverite, ne kot podprto namestitev.",

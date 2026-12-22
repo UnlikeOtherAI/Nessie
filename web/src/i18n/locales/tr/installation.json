@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Host platform üzerinde enterprise infrastructure",
-    "intro": "Enterprise customers ebilir deploy Nessie platform üzerinde their kuruluş’s infrastructure. İçiçinde deployment yardım, write içiçinde <email/>. To let ajanlar çalışma üzerinde sizin own machine, <computers>install Nessie Computer</computers> ve connect it içiçinde sizin ekip.",
+    "heading": "Nessie’yi kendi makinenizde çalıştırın",
+    "intro": "Bir bilgisayarı mevcut bir ekibe bağlamak için <computers>Nessie Computer’ı kurun</computers>. Platformun tamamını çalıştırmak için aşağıdaki adımları izleyin.",
+    "prepare": "Git, Bash ve Compose v2 ile Docker’ı kurun. Başlamadan önce paket erişimi ve yapılandırma için <guide>kurulum talimatlarını</guide> kontrol edin.",
+    "open": "Hizmetler hazır olduğunda bu makinede <app>Nessie</app>’yi açın. İlk sahip hesabını oluşturmak için API’nin verdiği özel kurulum bağlantısını kullanın. Bu yerel kurulumu herkese açık internete açmayın.",
+    "production": "Sunucuya dağıtım",
     "items": [
       "<strong><code>pgvector</code> ile PostgreSQL.</strong> İsteğe bağlı değildir ve yerine bir şey konamaz — geçişler <code>CREATE EXTENSION vector</code> çalıştırır ve <code>vector(1024)</code> sütunları oluşturur. Üretim <code>pgvector/pgvector:pg17</code> çalıştırır.",
       "<strong>Node 22 ve pnpm.</strong> <code>infrastructure/docker/</code> içindeki her Dockerfile <code>node:22-slim</code> üzerine kurulur ve depo paket yöneticisini kök <code>package.json</code> içinde sabitler (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Geliştirme için tek bir makinede çalıştırmak",
-    "intro": "Depo, yalnızca bir veritabanı içeren bir Compose dosyasıyla birlikte gelir; yerel döngünün ihtiyacı olan tek şey budur.",
-    "afterInstall": "Bu konteyner Postgres’i <code>55432</code> üzerinden yayınlar; kullanıcı, parola ve veritabanı adı hepsi <code>nessie</code>’dir. Bağlantı dizgisini depo kökündeki bir <code>.env</code> dosyasına koyun — API’nin geliştirme betiği onu okur — ardından geçişleri uygulayın ve worker’ı bir kez derleyin; çünkü yerel modda API, worker’ı derlenmiş <code>dist</code> klasöründen yükler:",
+    "intro": "Kaynak koddan derlemek için özel deep.agent ve remember.ninja paketlerine erişim gerekir. Ön koşullar için <guide>kurulum talimatlarını</guide> kullanın.",
+    "afterInstall": "Geliştirme veritabanı 55432 numaralı bağlantı noktasını dinler. Aşağıdaki komutlar için <code>DATABASE_URL</code> değişkenini ayarlayın.",
     "afterEnv": "<code>pnpm dev</code>, API’yi ve yöneticiyi 5454 ve 5455’te, sıcak yenilemeyle paralel çalıştırır. API’nin <code>GET /api/health</code> ile yanıt verdiğini kontrol edin."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Docker Compose ile dağıtmak",
-    "intro": "<code>.env.prod.example</code> dosyasını <code>docker-compose.prod.yml</code> dosyasının yanındaki <code>.env</code> olarak kopyalayın ve doldurun; ardından veritabanını ayağa kaldırın, derleyin, geçirin ve başlatın. Sıra önemlidir: geçişler ve tohumlar, hiçbir hizmet yanıt vermeden önce, zaten ayakta olan bir veritabanına karşı çalışır.",
+    "intro": "Üretim Compose dosyası Nessie Cloud’a özeldir. Özel derleme bağımlılıkları, harici ağlar ve hizmet kimlik bilgileri gerektirir. Kendi altyapınıza uyarlamadan önce <guide>dağıtım gereksinimlerini</guide> inceleyin.",
     "lint": "Üretim Dockerfile’ları, her paketi derlemeden önce o paketin lint’ini çalıştırır; bu nedenle bir lint hatası bir derleme hatasıdır.",
     "reconcile": {
       "heading": "Uzlaştırma adımı isteğe bağlı değildir",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Tek bir makine ya da yönetilen bir bulut",
-    "proven": "Yukarıdaki tek sunuculu Docker Compose yolu kanıtlanmış olandır: projenin kendi üretimi tam olarak bunu çalıştırır — tek bir sunucuda; veritabanı, nesne depolama, API, worker, yönetici ve site, paylaşılan bir ters vekilin arkasında konteynerler olarak.",
+    "proven": "Nessie Cloud; veritabanını, depolamayı, API’yi, worker’ı, yönetim panelini ve web sitesini bir ters vekil sunucunun arkasında çalıştırır. Yerel kurulum tek bir makinede kullanım içindir.",
     "enforced": "Tek bir makineyi aşmak üç şeyi değiştirir ve bunların hepsi tavsiye değil, zorunlu kılınır. <code>local</code> mod dışında Nessie, API’yi ve worker’ı ayrı süreçler olarak ve her birinin birden fazla kopyası olarak çalıştırır; bu nedenle makinenin diskine tek bir sürecin sahip olduğunu varsayan her yetenek reddedilir: dosya sistemi nesne depolama (bir başlatma hatası), <code>docker</code> sağlayıcılı yürütme ortamı şablonları (etkisiz ve sağlama yüksek sesle başarısız olur) ve <code>file_read</code>, <code>file_write</code> ve <code>file_glob</code> yerleşik araçları (ajanın okuyabildiği başarısız bir araç sonucu). Her ret, ayarı, kipi ve bunun yerine ne kullanılacağını adlandırır.",
     "cloud": "Yönetilen bir bulut için depo, Google Cloud’u hedefleyen bir Terraform ağacı taşır: <code>infrastructure/terraform/</code> içinde API bir Cloud Run hizmeti olarak en az bir örnekle — kalıcı bir Postgres <code>LISTEN</code> istemcisi tutar ve bakım taramaları çalıştırır; sıfıra ölçeklemek gerçek zamanlı teslimi durdurur — worker bir Cloud Run worker havuzu olarak, çünkü bir bağlantı noktası bağlamaz ve bir Hizmet asla hazır olmazdı; her dağıtımı geçitleyen bir geçiş işi, Cloud SQL for PostgreSQL 17 ve S3 uyumlu arka uç üzerinden erişilen bir GCS kovası.",
     "unwalked": "<strong>Bu yol yazılmıştır, ama yürünmemiştir.</strong> Depo bunu açıkça söyler; bu sayfa da öyle: bunun için bir Google Cloud projesi yoktur, ağaçtaki hiçbir şey gerçek bir projeye karşı planlanmamış ya da uygulanmamıştır, GCS’e çok parçalı yükleme yolu gerçek bir kovaya karşı sınanmamıştır, worker havuzu kaynak türü doğrulanmamıştır ve içindeki güvenilir vekil atlama sayısı, ölçülmüş bir değer değil, ölçülmesi gereken bir yer tutucudur. Yönetici ve herkese açık site orada hiç modellenmemiştir. Doğrulayacağınız bir başlangıç noktası olarak ele alın; desteklenen bir dağıtım olarak değil.",

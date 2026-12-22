@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Prevádzkujte ho tam, kde majú byť vaše dáta.",
-        "text": "Podnikoví zákazníci môžu hostovať platformu Nessie na infraštruktúre svojej organizácie, nastavenú a podporovanú naším tímom. Na pripojenie vlastného počítača si nainštalujte Nessie Computer."
+        "text": "Vyberte si Nessie Cloud alebo spustite celú platformu na vlastných serveroch."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Súbory · vaše úložisko",
           "models": "Modely · vaše vlastné AI účty"
         },
-        "free": "Nastavuje a podporuje tím Nessie"
+        "free": "Všetky funkcie, neobmedzený počet používateľov a agentov"
       }
     }
   },
   "pricing": {
     "kicker": "Cenník",
-    "title": "Jednoduchá cena, ktorá rastie s vaším tímom.",
-    "text": "Platíte za osoby a za úložisko, ktoré využívate. AI zamestnanci nezaberajú licenciu – môžu používať vaše vlastné AI účty alebo kredity Nessie.",
+    "title": "Vyberte si, kde bude Nessie bežať.",
+    "text": "Nessie Cloud prevádzkujeme za vás. Pri vlastnom hostovaní sa o servery, aktualizácie a zálohy staráte sami.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "za používateľa / mesiac" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Požiadať o pozvánku"
     },
-    "selfHost": {
-      "title": "Podnikové hostovanie",
-      "text": "Podnikoví zákazníci môžu nasadiť platformu Nessie na vlastnej infraštruktúre; nastavíme ju a podporujeme ju spolu s nimi. Dohodnúť to môžete napísaním na <email/>. Na pripojenie vlastného počítača si nainštalujte Nessie Computer.",
-      "cta": "Kontaktujte nás kvôli podnikovému hostovaniu"
-    },
     "byo": {
       "title": "Použite vlastné AI účty",
       "text": "Využite vlastné AI predplatné pre podporované modely, alebo platte kreditmi Nessie. Nástroje ako webový prieskum môžu stále míňať kredity aj pri vlastnom AI pláne.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "E-mail", "label": "skutočná adresa pre každého agenta, nie integrácia bota" },
       { "value": "24/7", "label": "agenti pracujú, kým si vaši ľudia oddychujú" },
-      { "value": "Vaša voľba", "label": "infraštruktúry pre podnikové hostovanie" }
+      { "value": "Vaša voľba", "label": "poskytovateľa hostingu" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer tokeny, to isté API ako v aplikáciách" },
       "mcp": { "label": "mcp", "value": "Konektory MCP", "detail": "Spárujte Claude Code alebo Codex, aby pracovali ako vy" },
       "executors": { "label": "počítače", "value": "Nessie Computer", "detail": "Počítače s macOS, Linuxom a Windowsom" },
-      "data": { "label": "dáta", "value": "Vyrobené v EÚ", "detail": "Podnikové hostovanie na vašej infraštruktúre" }
+      "data": { "label": "dáta", "value": "Vyrobené v EÚ", "detail": "Hostujte Nessie na vlastnej infraštruktúre" }
     }
   },
   "finalCta": {
