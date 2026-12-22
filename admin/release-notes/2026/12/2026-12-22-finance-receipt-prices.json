@@ -2,6 +2,7 @@
   "schema": 1,
   "title": "Enter receipt prices including VAT in Finance",
   "changes": [
+    "In a phone browser, a receipt photo taken with the camera returns to the same form after Finance checks access again.",
     "On a receipt line with standard VAT, choose Including VAT to enter the price as printed. The web editor now offers the same choice as iOS and Android."
   ]
 }

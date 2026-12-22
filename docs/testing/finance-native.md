@@ -286,6 +286,10 @@ To save the hosted phone screenshots outside the checkout, set
 
 - From `/finance/live/me`, add a receipt using the camera and repeat with
   a file. Cancel the picker, deny camera access and test a file over 10 MiB.
+  In the hosted phone view, test both the cash book and employee form.
+  Return a photo while access is being checked and again just after it
+  finishes. Check that the preview appears once on the same draft. If access
+  is refused, the photo must never appear on the next receipt.
   Check a saved draft after a restart. Explicitly opt in to reading the receipt,
   correct the result, pick who paid and submit. Drop the response and check
   the outcome without sending the same receipt twice.
