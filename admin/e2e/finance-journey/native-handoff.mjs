@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
-import { NATIVE_FINANCE_SECTIONS } from '@nessie/screen-bar'
+import { NATIVE_FINANCE_SECTIONS, nativeFinanceSection } from '@nessie/screen-bar'
 
 // Run against the Finance companion's synthetic operator and employee only.
 assert.ok(!process.env.CI && process.env.NODE_ENV !== 'production')
@@ -11,6 +11,24 @@ assert.ok(Number.isInteger(port) && port >= 1024 && port < 65536)
 const origin = 'http://127.0.0.1:' + port
 const shots = process.env.FINANCE_LIST_SHOTS_DIR
 if (shots) await mkdir(shots, { recursive: true })
+const desk = ['/finance', '/finance/live/me', '/finance/live/me?tab=payslips',
+  '/finance/live/me?tab=details', '/finance/live/me?tab=time', '/finance/live/me/receipts/new']
+const books = [
+  '/finance', '/finance/live', '/finance/live/cash/receipts', '/finance/live/cash/receipts?tab=review',
+  '/finance/live/cash/receipts/edit/receipt', '/finance/live/cash/accounts/edit/account',
+  '/finance/live/cash/transactions/902e1ab8-8846-407e-88b6-548dfc982a82', '/finance/live/cash/operations',
+  '/finance/live/cash/templates', '/finance/live/cash/suppliers/bills', '/finance/live/cash/reconciliation',
+  '/finance/live/cash/reports', '/finance/live/general-ledger', '/finance/live/month-end', '/finance/live/compliance',
+  '/finance/live/clients', '/finance/live/invoices?tab=drafts', '/finance/live/invoices/preparations',
+  '/finance/live/invoices', '/finance/live/credits', '/finance/live/settlements',
+  '/finance/live/payroll', '/finance/live/payroll/people', '/finance/live/payroll/time',
+  '/admin/finance', '/admin/finance?section=entities', '/admin/finance?section=reporting', '/admin/finance?section=labels',
+  '/admin/finance?section=issuer', '/admin/finance?section=ledger', '/admin/finance?section=access',
+  '/admin/finance?section=payroll', '/admin/finance?section=employers',
+]
+// Test the full handoff, including query-only transitions that reuse the same pathname.
+assert.deepEqual(new Set([...desk, ...books].map(path => nativeFinanceSection(path))), new Set(NATIVE_FINANCE_SECTIONS))
+
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined })
 
 async function visit(page, account = 'start') {
@@ -19,10 +37,13 @@ async function visit(page, account = 'start') {
 }
 
 async function hostedMenu() {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' })
+  page.setDefaultTimeout(120_000)
   try {
+    if (shots) await page.addInitScript(() => localStorage.setItem('nessie.theme.choice', 'daylight'))
     await visit(page)
     const menu = page.locator('[data-nessie-finance-navigation]:visible')
+    await menu.getByRole('link', { name: 'Receipts', exact: true }).waitFor()
     await menu.getByRole('link', { name: 'Invoices', exact: true }).waitFor()
     await menu.getByRole('link', { name: 'Finance settings', exact: true }).waitFor()
     if (shots) await page.screenshot({ path: join(shots, 'menu-web.png') })
@@ -63,10 +84,7 @@ async function verify(platform, account, formFactor = 'phone') {
       }
     }, { platform, sections: NATIVE_FINANCE_SECTIONS, formFactor })
     await page.goto(origin + '/finance', { waitUntil: 'domcontentloaded' })
-    const routes = account === 'employee'
-      ? ['/finance', '/finance/live/me', '/finance/live/me?tab=payslips']
-      : ['/finance', '/finance/live', '/finance/live/cash/receipts', '/finance/live/invoices?tab=drafts',
-        '/finance/live/payroll', '/admin/finance?section=employers']
+    const routes = account === 'employee' ? desk : books
     for (const path of routes) {
       if (path !== '/finance') await page.evaluate(value => {
         const { owner } = window.__financeVisits.at(-1)
@@ -74,7 +92,13 @@ async function verify(platform, account, formFactor = 'phone') {
           detail: { owner, id: 'navigate', value },
         }))
       }, path)
-      await page.waitForFunction(expected => window.__financeVisits.at(-1)?.path === expected, path)
+      try {
+        await page.waitForFunction(expected => window.__financeVisits.at(-1)?.path === expected, path)
+      } catch (error) {
+        const last = await page.evaluate(() => window.__financeVisits?.at(-1)?.path)
+        const here = new URL(page.url()).pathname
+        throw new Error(`${platform} ${formFactor} expected ${path}, last handoff ${last}, page ${here}`, { cause: error })
+      }
       assert.equal(new URL(page.url()).pathname, path.split('?')[0])
       if (formFactor === 'large-phone-landscape') assert.equal(await page.evaluate(() => window.__financeSplit), false)
     }

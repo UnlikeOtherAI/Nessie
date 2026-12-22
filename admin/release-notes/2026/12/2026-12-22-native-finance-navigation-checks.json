@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Check native Finance navigation on iOS and Android",
+  "changes": [
+    "The browser test now checks every supported Finance section with sample operator and employee accounts. This adds test coverage without changing the app.",
+    "The receipt checks distinguish the total from printed VAT and wait for the file picker to become available before testing keyboard navigation."
+  ]
+}
