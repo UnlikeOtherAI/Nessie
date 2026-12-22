@@ -75,7 +75,7 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
       }
       if (message.destination) {
         probe.addresses.push(message.destination.address)
-        if (formFactor === 'large-phone-landscape' && message.destination.kind === 'chat'
+        if (window.__nessieNativeShell.formFactor === 'large-phone-landscape' && message.destination.kind === 'chat'
           && message.destination.address.startsWith('/admin/') &&
           (!message.destination.clientsStack || message.destination.clientsSplit !== false)) {
           throw new Error('Admin must use the full-width phone stack in landscape')

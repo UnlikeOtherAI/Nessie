@@ -20,7 +20,7 @@ import {
 } from '../../navigation/phone-navigation-ledger'
 import { getPhoneTabRootPath } from '../../navigation/phone-navigation'
 import { NativePhoneNavigationBridge } from './NativePhoneNavigationBridge'
-import { isNativeFinanceRoute } from '../../lib/native-shell'
+import { isNativeAdminRoute, isNativeFinanceRoute } from '../../lib/native-shell'
 import { isNativeClientsRoute } from '../../navigation/native-clients-routes'
 import { useLocalBackRegistry, useLocalBackSnapshot } from '../../navigation/LocalBackContext'
 import { useNativeLargePhoneLandscapeApp } from '../../navigation/mobile-shell'
@@ -103,18 +103,19 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
     [],
   )
 
-  // Clients restores its own Back path when the sidebar closes. Finance keeps its
-  // full-width detail in both orientations. Hosted details return to their menu.
+  // Clients restores its own Back path when the sidebar closes. Native Finance
+  // and Admin keep the same full-width detail. Hosted details return to their menu.
   const wasNativeLargePhoneLandscape = useRef(nativeLargePhoneLandscape)
   useLayoutEffect(() => {
     const returnedToPortrait = wasNativeLargePhoneLandscape.current && !nativeLargePhoneLandscape
     wasNativeLargePhoneLandscape.current = nativeLargePhoneLandscape
     if (!returnedToPortrait || isNativeClientsRoute(location.pathname)) return
     if (isNativeFinanceRoute(location.pathname + location.search)) return
+    if (isNativeAdminRoute(fullPath(location))) return
 
     const menuPath = getPhoneTabRootPath(location.pathname)
     if (location.pathname !== menuPath) redirect(menuPath)
-  }, [location.pathname, location.search, nativeLargePhoneLandscape, redirect])
+  }, [location, nativeLargePhoneLandscape, redirect])
 
   const value = useMemo<PhoneNavigationApi>(() => {
     const currentLedger = (): PhoneHistoryLedger => ledgerRef.current ?? ledger

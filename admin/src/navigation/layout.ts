@@ -30,7 +30,9 @@ export const deriveNavigationLayout = ({
   nativePhoneStack,
 }: NavigationLayoutInput): NavigationLayout => {
   if (reactNativeWebView) {
-    if (largePhoneLandscape && nativePhoneStack) return 'single'
+    // The shell updates its orientation before the WebView finishes resizing.
+    // A transient tablet-sized viewport must not unmount an open phone editor.
+    if (nativePhoneStack) return 'single'
     // The native shell names its form factor; width alone never makes a
     // phone multi-column, and an iPad squeezed into a narrow Split View
     // drops to one stack.

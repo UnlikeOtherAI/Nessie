@@ -42,6 +42,21 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
   await tap('add')
   await tap('trigger-manual')
   await notice('intro')
+  if (await page.evaluate(() => window.__nessieNativeShell.formFactor === 'large-phone-landscape')) {
+    const owner = await page.evaluate(() => window.probe.owner)
+    for (const formFactor of ['phone', 'large-phone-landscape']) {
+      // The installed shell changes its capabilities before the old viewport shrinks.
+      await page.evaluate(async formFactor => {
+        window.__nessieNativeShell = { ...window.__nessieNativeShell, formFactor,
+          nativeStack: formFactor === 'phone' ? 1 : undefined }
+        window.dispatchEvent(new Event('nessie:native-shell-info'))
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      }, formFactor)
+      assert.equal(page.url(), path)
+      assert.equal(await page.evaluate(() => window.probe.owner), owner)
+      assert.ok((await screen()).sheet?.items.some(row => row.id === 'intro'))
+    }
+  }
   await tap('link-out')
   await tap('after')
   await tap('transform-transform')
