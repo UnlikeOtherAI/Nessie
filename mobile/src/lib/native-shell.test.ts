@@ -384,3 +384,47 @@ test('iOS enables native Channels and the unified stack by default across dev, d
     false,
   )
 })
+
+test('advertises nativeProjects on iOS and Android Compose builds', () => {
+  const base = {
+    appIcon: null,
+    bottomInset: 0,
+    clientId: 'client-id',
+    pendingPushPath: null,
+    voiceCall: false,
+    connectorAuthorizationAcknowledgement: false,
+    fileExport: false,
+    authCallbackUrl: 'nessie://auth/callback',
+  }
+  const ios = runShellScript(nativeShellInfoScript({
+    ...base,
+    app: 'nessie',
+    platform: 'ios',
+    formFactor: 'phone',
+    ...nativeChatShellCapabilities({
+      formFactor: 'phone',
+      chatPreview: true,
+      hasNativeStack: true,
+      nativeClients: ['inbox'],
+      nativeProjects: ['menu', 'directory', 'board', 'knowledge', 'search', 'news', 'feedback'],
+      chatApiOrigin: 'https://api.example',
+    }),
+  })).window.__nessieNativeShell as Record<string, unknown>
+  assert.deepEqual(ios.nativeProjects, ['menu', 'directory', 'board', 'knowledge', 'search', 'news', 'feedback'])
+
+  const android = runShellScript(nativeShellInfoScript({
+    ...base,
+    app: 'nessie',
+    platform: 'android',
+    formFactor: 'phone',
+    ...nativeChatShellCapabilities({
+      formFactor: 'phone',
+      chatPreview: true,
+      hasNativeStack: false,
+      nativeClients: [],
+      nativeProjects: ['menu', 'directory', 'board'],
+      chatApiOrigin: 'https://api.example',
+    }),
+  })).window.__nessieNativeShell as Record<string, unknown>
+  assert.deepEqual(android.nativeProjects, ['menu', 'directory', 'board'])
+})

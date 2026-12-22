@@ -1,5 +1,6 @@
 import { nativeClientsSectionOf } from './clients'
 import { devSectionForLayout } from './dev'
+import { projectsSectionForLayout } from './projects'
 import { hasAllowedNativeQuery, isNativeInboxPath, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './chat-location'
 
 /** The hosted page stays usable while the Expo renderer paints its first frame. */
@@ -66,7 +67,8 @@ export function isComposePage(address: string, besideList = false): boolean {
     remaining = params.toString()
   }
   if (!hasAllowedNativeQuery(path, remaining, besideList)) return false
-  if (nativeClientsSectionOf(path) || devSectionForLayout(path, besideList)) return true
+  if (nativeClientsSectionOf(path) || devSectionForLayout(path, besideList)
+    || projectsSectionForLayout(path, besideList)) return true
   if (['/channels', '/channels/new', '/threads', '/unread-messages', '/alerts'].includes(path)) return true
   if (isNativeInboxPath(path) || NATIVE_INFO_RE.test(path) || NATIVE_ROOM_RE.test(path)) return true
   const [, root, id] = path.split('/')
