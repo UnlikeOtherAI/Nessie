@@ -337,10 +337,14 @@ databaseTest('marking an Outbox item seen is per-user and resets on a newer agen
 databaseTest('send-all schedules eligible items with paced spacing and never sends items with_agent', async (t) => {
   const w = await world(t)
   const prepared = await w.prepare(['one@example.test', 'two@example.test', 'rewriting@example.test'])
-  const [first, second, third] = prepared.created
-  assert.ok(first && second && third)
+  const third = prepared.created[2]
+  assert.ok(third)
   // Put third item in with_agent so it must never be queued by send-all
   await w.prisma.outboxItem.update({ where: { id: third.id }, data: { status: 'with_agent' } })
+  // Send all follows the displayed queue order. The item ID breaks ties for drafts with the same timestamp.
+  const { items } = OutboxItemListSchema.parse((await w.get(`${ROOT}/items?view=to_review`)).json().data)
+  const [first, second] = items
+  assert.ok(first && second)
   const res = await w.send('POST', `${ROOT}/send-all`, { view: 'to_review' })
   assert.equal(res.statusCode, 200)
   const body = res.json().data
