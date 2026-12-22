@@ -7,5 +7,6 @@
     "The last list of sessions shows at once and stays while a computer is offline.",
     "Dev lists T3 Code sessions only. Other coding sessions still open from their ticket or conversation.",
     "Fixed a rare crash on iPhone when you opened a session."
-  ]
+  ],
+  "pullRequest": 268
 }
