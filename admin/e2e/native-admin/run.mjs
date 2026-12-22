@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkBatch } from './batch.mjs'
 import { checkPhoneNumbers } from './phone-numbers.mjs'
 import { checkGoogle } from './google.mjs'
 import { checkApps } from './apps.mjs'
@@ -19,7 +20,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -68,7 +69,11 @@ async function check(browser, platform, formFactor, width) {
       failedScripts.push([new URL(request.url()).pathname, request.failure()?.errorText])
     }
   })
+  page.on('framenavigated', frame => {
+    if (frame === page.mainFrame()) console.log('Admin route', platform, formFactor, new URL(frame.url()).pathname)
+  })
   page.setDefaultTimeout(35_000)
+  page.setDefaultNavigationTimeout(120_000)
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(startMailReaderSession, 'en-GB')
   await page.addInitScript(installBridge, { platform, formFactor })
@@ -260,15 +265,19 @@ async function check(browser, platform, formFactor, width) {
     fixtures.publishing.active = false
     await checkApps({ page, tap, visible, command, send, notice, base: ADMIN_URL })
     await checkGoogle({ page, tap, visible, command, notice, base: ADMIN_URL })
+    await checkBatch({ page, tap, command, send, visible, notice, base: ADMIN_URL })
     await checkPhoneNumbers({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders, publishing, Apps, Google consent, phone numbers')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders, publishing, Apps, integrations, Google consent, batch jobs, phone numbers')
   } catch (error) {
-    console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults,
-      await page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
+    console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults)
+    const diagnostic = page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
         scripts: performance.getEntriesByType('resource').length, ready: document.readyState,
         items: window.probe?.screen?.items?.map(item => item.id),
-        sheet: window.probe?.screen?.sheet?.items?.map(item => item.id), text: document.body.innerText.slice(0, 90) })))
+        sheet: window.probe?.screen?.sheet?.items?.map(item => item.id), text: document.body.innerText.slice(0, 90) }))
+    console.error(await Promise.race([diagnostic, new Promise(resolve => {
+      setTimeout(() => resolve('Renderer stopped responding'), 3000)
+    })]))
     throw error
   } finally { await context.close() }
 }

@@ -4,8 +4,8 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useInferenceHosts } from '../local-inference/useInferenceHosts'
 import { AdminContent, useAdminList } from './AdminContent'
 
-export function LocalModels({ executorId, hostId, ...screen }: AdminPublisher & AdminScreen & {
-  executorId?: string; hostId?: string
+export function LocalModels({ executorId, hostId, empty, ...screen }: AdminPublisher & AdminScreen & {
+  executorId?: string; hostId?: string; empty?: string
 }) {
   const { t: common } = useTranslation('common')
   const { state } = useAdminList()
@@ -18,7 +18,7 @@ export function LocalModels({ executorId, hostId, ...screen }: AdminPublisher & 
       run: () => void navigate('/admin/computers') })
   const pending = state(hosts, t('localInference.host.loadFailed'), 'local-')
   if (pending) items.push(...pending)
-  else if (!visibleHosts.length) items.push({ id: 'local-empty', kind: 'empty', label: t('localOllama.notConnected') })
+  else if (!visibleHosts.length) items.push({ id: 'local-empty', kind: 'empty', label: empty ?? t('localOllama.notConnected') })
   else visibleHosts.forEach((host, index) => {
     const id = 'host-' + index
     const paused = host.resource?.paused ?? host.paused

@@ -429,3 +429,16 @@ test('service integrations own one page and do not take sign-in parameters', () 
     assert.equal(nativeAdminPage(prefix + tail), undefined)
   }
 })
+
+test('batch jobs admit scoped item and document picker links', () => {
+  const id = '10101010-5555-4000-8000-010101010101'
+  const base = '/admin/automations/batch-jobs/'
+  const source = '?sourcePageId=' + id + '&sourceVersionId=' + id
+  assert.equal(nativeAdminPage(base + 'new' + source + '&format=xlsx&file-spaces-page=2'), 'newBatch')
+  assert.equal(nativeAdminPage(base + id + '?item=' + id + '&prerequisites-limit=25'), 'batch')
+  assert.equal(nativeAdminPage(base + id + '?page=3&scope=' + id + '&direction=forward&cursor=xyz'), 'batch')
+  for (const bad of ['new?sourcePageId=' + id, 'new?format=json', 'new' + source + '&format=zip',
+    'new?item=' + id, id + '?scope=unknown', id + '?item=other', id + '?limit=10&limit=15', id + '?my-page=1']) {
+    assert.equal(nativeAdminPage(base + bad), undefined)
+  }
+})

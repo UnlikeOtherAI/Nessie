@@ -1,13 +1,5 @@
-import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
-import { TaskSetCreateSchema, type TaskSetCreate, type TaskSetRecord } from '@nessie/schemas'
-import { useState } from 'react'
-import { useDraft, draftKey } from '../../../hooks/useDraft'
-import { useAgents } from '../../../facades/agents/hooks'
-import { useChannels } from '../../../facades/channels/hooks'
-import { useTaskSetProcessors } from '../../../facades/task-sets/hooks'
-import { toFormErrors, useFormSubmit, type FormErrors } from '../../../facades/forms/form-errors'
-import { useAutosave } from '../../../hooks/useAutosave'
+import { useTaskSetForm, type TaskSetFormProps } from './useTaskSetForm'
 import { FormField } from '../../shared/FormField'
 import { FormActions, FormError } from '../../shared/FormActions'
 import { Input, Select, Textarea } from '../../shared/FormControls'
@@ -17,30 +9,6 @@ import { SaveStatus } from '../../shared/SaveStatus'
 import { TaskSetSourceFields } from './TaskSetSourceFields'
 import { TaskSetOutputFields } from './TaskSetOutputFields'
 
-type FormDraft = TaskSetCreate & { resultColumnsText: string; sourceFieldsText: string }
-
-/** The batch job a form's fields describe, read as the API takes it — the two mapping texts parsed. */
-const toInput = (draft: FormDraft) => {
-  const { sourceFieldsText, resultColumnsText, ...input } = draft
-  const fields = sourceFieldsText.split('\n').filter((line) => line.trim()).map((line) => {
-    const separator = line.indexOf('=')
-    const field = separator < 0 ? line.trim() : line.slice(0, separator).trim()
-    const source = separator < 0 ? field : line.slice(separator + 1).trim()
-    return [field, /^\d+$/.test(source) ? Number(source) : source]
-  })
-  if (input.source) input.source = { ...input.source, selection: { ...input.source.selection,
-    fields: fields.length ? Object.fromEntries(fields) : undefined,
-  } }
-  if (input.output.kind === 'spreadsheet') input.output = { ...input.output,
-    fields: Object.fromEntries(resultColumnsText.split('\n').filter((line) => line.trim()).map((line) => {
-      const separator = line.indexOf('=')
-      return separator < 0 ? [line.trim(), line.trim()]
-        : [line.slice(0, separator).trim(), line.slice(separator + 1).trim()]
-    })),
-  }
-  return TaskSetCreateSchema.safeParse(input)
-}
-
 /**
  * A batch job's work, processor, input, output and receiver. A new one is
  * made with its one button (`submitLabel`); an existing one saves as it
@@ -49,74 +17,14 @@ const toInput = (draft: FormDraft) => {
  * mappings when typing rests or the field is left. A job that does not hold
  * yet is not sent, and its rules are said by their fields until it does.
  */
-export const TaskSetForm = ({ initial, identity, onSave, onSaved, saveAsItChanges = false, submitLabel,
-  sourceLocked = false }: {
-  sourceLocked?: boolean
-  initial: TaskSetCreate
-  identity: string
-  onSave: (input: TaskSetCreate) => Promise<TaskSetRecord>
-  /** A new job was created. */
-  onSaved?: (set: TaskSetRecord) => void
-  /** An existing job: there is no submit, each change is saved. */
-  saveAsItChanges?: boolean
-  /** A new job's one button. */
-  submitLabel?: string
-}) => {
-  const { t } = useTranslation('taskSets')
-  // Only a job that does not exist yet keeps a draft: an existing one is saved within a moment.
-  const { draft, setDraft, clear, saveError } = useDraft<FormDraft>(
-    draftKey('task-set', saveAsItChanges ? null : identity),
-    { initial: {
-      ...initial,
-      sourceFieldsText: Object.entries(initial.source?.selection.fields ?? {})
-        .map(([field, source]) => `${field} = ${source}`).join('\n'),
-      resultColumnsText: initial.output.kind === 'spreadsheet'
-        ? Object.entries(initial.output.fields).map(([column, field]) => `${column} = ${field}`).join('\n') : '',
-    } },
-  )
-  const [validation, setValidation] = useState<Record<string, string>>({})
-  const [refusal, setRefusal] = useState<FormErrors | null>(null)
-  const processors = useTaskSetProcessors()
-  const agents = useAgents({ scope: 'all' })
-  const channels = useChannels({ enabled: Boolean(draft.receiver) })
-  const submit = useFormSubmit(onSave)
-  const writes = useAutosave<{ input: TaskSetCreate }>(({ input }) => onSave(input),
-    (_patch, error) => setRefusal(toFormErrors(error)))
-  const selected = processors.data?.find((option) => option.provider === draft.processor.provider
-    && option.model === draft.processor.model
-    && option.localInferenceBindingId === draft.processor.localInferenceBindingId
-    && option.modelSubscriptionId === draft.processor.modelSubscriptionId)
-  const errorFor = (field: string) => validation[field] ?? refusal?.fieldErrors[field] ?? submit.fieldErrors[field]
-  const rulesOf = (parsed: ReturnType<typeof toInput>) => parsed.success ? {}
-    : Object.fromEntries(Object.entries(parsed.error.flatten().fieldErrors)
-      .map(([field, errors]) => [field, errors?.join(' ') ?? t('form.checkField')]))
-
-  /** A change to the form; on an existing job it is saved now, or when typing rests (`typed`). */
-  const patch = (values: Partial<FormDraft>, typed = false) => {
-    const next = { ...draft, ...values }
-    setDraft(next)
-    if (!saveAsItChanges) return
-    const parsed = toInput(next)
-    setValidation(rulesOf(parsed))
-    if (!parsed.success) return
-    setRefusal(null)
-    if (typed) writes.saveAfterRest({ input: parsed.data })
-    else writes.save({ input: parsed.data })
-  }
-  const type = (values: Partial<FormDraft>) => patch(values, true)
-
+export const TaskSetForm = (props: TaskSetFormProps) => {
+  const { sourceLocked = false, saveAsItChanges = false, submitLabel } = props
+  const { t, draft, saveError, processors, agents, channels, selected, submit, writes, errorFor, refusal,
+    type, patch, create } = useTaskSetForm(props)
   return (
     <form className="grid gap-8" noValidate onBlur={saveAsItChanges ? writes.flush : undefined} onSubmit={(event) => {
       event.preventDefault()
-      if (saveAsItChanges) return
-      const parsed = toInput(draft)
-      setValidation(rulesOf(parsed))
-      if (!parsed.success) return
-      void submit.submit(parsed.data).then((set) => {
-        if (!set) return
-        clear({ ...parsed.data, sourceFieldsText: draft.sourceFieldsText, resultColumnsText: draft.resultColumnsText })
-        onSaved?.(set)
-      })
+      create()
     }}>
       <Section title={t('form.work')}>
         <div className="grid gap-4">

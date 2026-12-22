@@ -5,6 +5,8 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  batch: '/admin/automations/batch-jobs/:taskSetId',
+  newBatch: '/admin/automations/batch-jobs/new',
   integration: '/admin/apps/integrations/:slug',
   teamPhoneNumber: '/admin/teams/:teamId/phone-numbers/:numberId',
   phoneNumber: '/admin/phone-numbers/:numberId',
@@ -100,6 +102,28 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if (params.getAll(key).length !== 1) return
       if (key === 'tab' && ['numbers', 'applications', 'calls'].includes(value)) continue
       if (key === 'uoa_billing' && ['recurring_addon_success', 'recurring_addon_cancel'].includes(value)) continue
+      return
+    }
+    return page
+  }
+  if (page === 'newBatch' || page === 'batch') {
+    const create = page === 'newBatch'
+    if (create && (params.has('sourcePageId') !== params.has('sourceVersionId')
+      || params.has('format') && !params.has('sourcePageId'))) return
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (create && ['sourcePageId', 'sourceVersionId'].includes(key) && NATIVE_UUID_RE.test(value)) continue
+      if (create && key === 'format' && ['csv', 'tsv', 'xlsx', 'sqlite', 'json', 'jsonl'].includes(value)) continue
+      if (!create && key === 'item' && NATIVE_UUID_RE.test(value)) continue
+      if (!create && key === 'scope' && value === path.split('/').at(-1)) continue
+      const prefix = ['file-spaces-', 'folder-spaces-', ...(!create ? ['prerequisites-', ''] : [])]
+        .find(name => key.startsWith(name))
+      if (prefix === undefined) return
+      const field = key.slice(prefix.length)
+      if (field === 'cursor' && value && value.length <= 2048 && !/[\u0000-\u001f\u007f]/.test(value)) continue
+      if (field === 'direction' && ['forward', 'backward'].includes(value)) continue
+      if (field === 'page' && /^\d{1,9}$/.test(value)) continue
+      if (field === 'limit' && /^[1-9]\d{0,2}$/.test(value)) continue
       return
     }
     return page

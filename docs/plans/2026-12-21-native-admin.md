@@ -32,6 +32,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Integration pages share provider availability, consent, team research controls and cancellation, browser home page locks, local model status and recovery with the web app. Google sign-in stays in Personal → Google.
 
+* Batch jobs share the job and item editors, source mappings, document picker and eligibility rules. The job page includes processor recovery, prerequisites, delivery, results, retry and skip.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -91,8 +93,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Native |
 | `/admin/automations` | `AutomationsPage` | Hosted |
 | `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Hosted |
-| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | Hosted |
-| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | Hosted |
+| `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | Native |
+| `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | Native |
 | `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | Hosted |
 | `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | Hosted |
 | `/admin/overview` | `OverviewPage` | Native |

@@ -14,6 +14,8 @@ const Google = lazy(() => import('../../components/features/native-admin/Google'
 const PhoneNumbers = lazy(() => import('../../components/features/native-admin/PhoneNumbers'))
 const PhoneNumber = lazy(() => import('../../components/features/native-admin/PhoneNumber'))
 const Integration = lazy(() => import('../../components/features/native-admin/Integration'))
+const NewBatch = lazy(() => import('../../components/features/native-admin/NewBatch'))
+const Batch = lazy(() => import('../../components/features/native-admin/Batch'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -70,6 +72,8 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  batch: Batch,
+  newBatch: NewBatch,
   integration: Integration,
   teamPhoneNumber: PhoneNumber,
   phoneNumber: PhoneNumber,
