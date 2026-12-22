@@ -82,7 +82,10 @@ export const registerProjectReadRoutes = (app: FastifyInstance, deps: RouteDeps)
       teamId: selectedTeamIdOf(actorContext.tenant),
       userId: actorContext.actor.actorId,
     }
-    const page = await listProjectDirectoryPage(prisma, viewer, query, {personDisplays:deps.personDisplays,uoaIdentity:actorContext.actionContext.uoaIdentity})
+    const page = await listProjectDirectoryPage(prisma, viewer, query, {
+      personDisplays: deps.personDisplays,
+      uoaIdentity: actorContext.actionContext.uoaIdentity,
+    })
     return createApiResponse(ProjectDirectoryEntrySchema.array().parse(
       await withDirectorySharedTeams(prisma, viewer, page.data)), page.meta)
   })
