@@ -34,6 +34,9 @@ export const useCommsRealtime = () => {
         void cache.invalidateQueries({ queryKey: commsContactListKeys.all })
         void cache.invalidateQueries({ queryKey: connectedMailKeys.accounts() })
       }
+      if (message.type === 'event' && message.event === 'comms.outbox.updated') {
+        void cache.invalidateQueries({ queryKey: customerCommsKeys.outbox })
+      }
       if (message.type === 'subscribed' || (message.type === 'event' &&
         (message.event === 'comms.updated' || message.event === 'comms.contacts.updated'))) {
         // Both a withdrawn message and a revoked grant can unlink a ticket.

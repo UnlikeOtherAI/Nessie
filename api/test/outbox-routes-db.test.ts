@@ -275,3 +275,57 @@ databaseTest('history pages share the parent read boundary and resolve authors w
   assert.equal((await w.get(versions)).statusCode, 404)
   assert.equal((await w.get(versions + '/2')).statusCode, 404)
 })
+
+databaseTest('marking an Outbox item seen is per-user and resets on a newer agent revision', async (t) => {
+  const w = await world(t)
+  const id = (await w.prepare(['seen@example.test'])).created[0]!.id
+  assert.equal((await w.item(id)).seen, false)
+  const res = await w.send('POST', `${ROOT}/items/${id}/seen`, {})
+  assert.equal(res.statusCode, 200)
+  assert.equal(res.json().data.seen, true)
+  assert.equal((await w.item(id)).seen, true)
+  // Another team member has not seen it yet
+  w.as(w.seed.responder.id)
+  assert.equal((await w.item(id)).seen, false)
+  // Back to manager: a user edit preserves seen for the editor
+  w.as(w.seed.manager.id)
+  assert.equal((await w.send('PATCH', `${ROOT}/items/${id}`, {
+    expectedRevision: 0, message: { subject: 'Edited', body: 'Edited body' },
+  })).statusCode, 200)
+  assert.equal((await w.item(id)).seen, true)
+  // Simulating an agent rewrite bumps contentVersion past seenContentVersion -> seen resets to false
+  await w.prisma.outboxItem.update({
+    where: { id },
+    data: { subject: 'Rewritten by agent', body: 'Fresh agent draft', rewrittenAt: new Date() },
+  })
+  assert.equal((await w.item(id)).seen, false)
+  // Outsider cannot mark another team's item seen
+  w.as(w.seed.outsider.id)
+  assert.equal((await w.send('POST', `${ROOT}/items/${id}/seen`, {})).statusCode, 404)
+})
+
+databaseTest('send-all schedules eligible items with paced spacing and never sends items with_agent', async (t) => {
+  const w = await world(t)
+  const prepared = await w.prepare(['one@example.test', 'two@example.test', 'rewriting@example.test'])
+  const [first, second, third] = prepared.created
+  assert.ok(first && second && third)
+  // Put third item in with_agent so it must never be queued by send-all
+  await w.prisma.outboxItem.update({ where: { id: third.id }, data: { status: 'with_agent' } })
+  const res = await w.send('POST', `${ROOT}/send-all`, { view: 'to_review' })
+  assert.equal(res.statusCode, 200)
+  const body = res.json().data
+  assert.equal(body.queued, 2)
+  assert.equal(body.skipped, 0)
+  assert.equal(body.pacing, 'mailbox')
+  assert.ok(body.estimatedSeconds > 0)
+  const [one, two, rewriting] = await Promise.all([w.item(first.id), w.item(second.id), w.item(third.id)])
+  assert.equal(one.status, 'scheduled')
+  assert.equal(two.status, 'scheduled')
+  assert.equal(rewriting.status, 'with_agent')
+  assert.ok(one.scheduled?.at && two.scheduled?.at)
+  assert.ok(Date.parse(two.scheduled.at) > Date.parse(one.scheduled.at), 'second item should be paced after first')
+  assert.ok(
+    w.published.some((event) => (event as { event?: string })?.event === 'comms.outbox.updated'),
+    'send-all should publish comms.outbox.updated realtime event',
+  )
+})

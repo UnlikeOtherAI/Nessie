@@ -337,7 +337,12 @@ the request's ten minutes) and decides the next step from the server's record
 (`authorization-team-steps.ts`).
 
 On a multi-team connection, `nessie_team_list` names the teams whose access
-can be verified. If one team's identity service times out, other verified
+can be verified and reports `teamAccess` (`all` for **All my teams**,
+`selected` for explicitly approved teams, or `fixed` for a team-bound URL).
+Separately approved teams on an **All my teams** connection resolve their
+display names, transient public-name lookup outages fall back rather than
+failing discovery, and batched JSON-RPC `nessie_team_list` calls resolve the
+same eligible teams. If one team's identity service times out, other verified
 teams remain available. If none can be verified during an outage, retry the call.
 Pass a required `teamId` on a runner call or as a direct tool argument. Each
 call runs in the selected team. Section discovery is available across the

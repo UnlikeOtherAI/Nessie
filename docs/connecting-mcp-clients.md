@@ -38,11 +38,16 @@ Existing connections from before team consent was introduced need to pair again.
 
 ## Before you connect
 
-- **Choose its teams.** Leave **All my teams** off to connect the current team.
-  Turn it on to include teams you join later. Under Settings → Security →
-  Nessie MCP, open your program to add the current team or enable all teams.
-  Call `nessie_team_list` to list connected teams and `nessie_team_target`
-  with an id for the team endpoint and runner arguments.
+- **Choose its teams.** Leave **All my teams** off to connect only the current
+  team — the approval screen notes how many other teams are excluded while it
+  is off. Turn **All my teams** on to reach every eligible team you can access,
+  including teams you join later (each organisation's pairing policy still
+  applies). Under Settings → Security → Nessie MCP, the table shows **All my
+  teams** or the connected team names; open your program to add the current
+  team or switch to its home team to enable all teams. Call `nessie_team_list`
+  to list connected teams (with `teamAccess`: `all`, `selected`, or `fixed`)
+  and `nessie_team_target` with an id for the team endpoint and runner
+  arguments.
 - **Document access needs an SSO sign-in.** On a deployment that signs its
   model calls, granting the document permissions requires that you signed in
   to Nessie through UnlikeOtherAI. The consent screen says so if it applies.
@@ -451,6 +456,14 @@ Scripts can also call a tool by its own name. See
   as a date where a date and time is required, and says which section to read
   it in. The program reads the tool's inputs with `nessie_tool_section_get` and
   tries again; the refused call changed nothing.
+- **Only one team appears in `nessie_team_list` (`teamAccess: "selected"`).**
+  The program was approved for a single team (the default when **All my teams**
+  is left off). Open **Your settings › Security › Nessie MCP** in the team
+  where you connected it and turn on **Allow all teams**, switch to each
+  additional team to add it individually, or reconnect and enable **All my
+  teams** on the approval screen. If an organisation has turned off program
+  pairing under **Admin › Security › Nessie MCP**, its teams stay excluded
+  while permitted teams remain available.
 - **"This connection can no longer reach the team …"** You left that team, or
   UnlikeOtherAI no longer lists you in it. The connection's other teams keep
   working; connect again to add the team back.

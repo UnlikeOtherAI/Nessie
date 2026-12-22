@@ -7,6 +7,7 @@ import {
   OutboxItemSendBackSchema,
   OutboxItemSendSchema,
   OutboxItemUpdateSchema,
+  OutboxSendAllInputSchema,
   outboxViewOfStatus,
   type OutboxErrorCode,
   type EmailMediaErrorCode,
@@ -281,6 +282,35 @@ export const installOutboxApi = (seed: readonly OutboxItem[],
         && item.requestId === first.requestId && item.status === 'to_review').map((item) => item.id) : [])]
       for (const id of ids) write(id, (item) => ({ ...item, rewritten: false, sentBack, status: 'with_agent' }))
       return find(first.id)
+    } },
+    { method: 'POST', pattern: /^\/items\/([^/]+)\/seen$/, handle: (match) => {
+      const current = find(match[1]!)
+      const next = { ...current, seen: true }
+      items = items.map((entry) => (entry.id === current.id ? next : entry))
+      return { id: current.id, seen: true, contentVersion: current.contentVersion ?? 1 }
+    } },
+    { method: 'POST', pattern: /^\/send-all$/, handle: (_match, body) => {
+      const input = parse(OutboxSendAllInputSchema, body, 'Send all')
+      const matching = items.filter((entry) => entry.status === input.view
+        && (!input.request || entry.requestId === input.request)
+        && (!input.lifecycle || entry.lifecycle === input.lifecycle))
+      const queuedIds: string[] = []
+      let skipped = 0
+      matching.forEach((entry, index) => {
+        if (!entry.canChange || !entry.canSend || entry.staleFollowupConversationId) {
+          skipped += 1
+          return
+        }
+        const scheduledAt = new Date(Date.now() + (index + 1) * 60_000).toISOString()
+        write(entry.id, (row) => ({ ...row, scheduled: { at: scheduledAt, by: REVIEWER }, status: 'scheduled' }))
+        queuedIds.push(entry.id)
+      })
+      return {
+        queued: queuedIds.length,
+        skipped,
+        pacing: 'mailbox' as const,
+        estimatedSeconds: queuedIds.length * 60,
+      }
     } },
   ]
 

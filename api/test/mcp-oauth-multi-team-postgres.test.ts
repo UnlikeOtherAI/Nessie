@@ -372,3 +372,77 @@ dbTest('team URL authorization binds the code and rotating refresh to that team'
     await prisma.$disconnect()
   }
 })
+
+dbTest('reauthenticating with allTeams exposes all permitted teams across refresh while respecting org pause and revocation', async () => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, 3)
+  const pausedOrg = await seed(prisma, 1)
+  const session = { actor: actorIn(s, 0) }
+  const app = await buildApp(prisma, session)
+  const clientIds: string[] = []
+  try {
+    await prisma.organizationMember.create({ data: { organizationId: pausedOrg.organizationId, userId: s.userId, role: 'member' } })
+    await prisma.teamMember.create({ data: { teamId: pausedOrg.teams[0]!.teamId, userId: s.userId } })
+    await prisma.projectMember.create({ data: { projectId: pausedOrg.teams[0]!.projectId, userId: s.userId } })
+    await prisma.scopedSetting.create({ data: {
+      key: AGENT_PAIRING_SETTING_KEY, organizationId: pausedOrg.organizationId,
+      scope: 'organization', locked: true, updatedByUserId: pausedOrg.userId, value: { allowed: false },
+    } })
+
+    // Initial connection leaves All my teams off: only the current team is connected.
+    const first = await startSignIn(app)
+    clientIds.push(first.clientId)
+    const firstDecision = await post(app, '/decide', { approve: true, requestId: first.requestId, scopes: ['boards_read'] })
+    const firstCode = new URL(firstDecision.body.data.redirectTo).searchParams.get('code')!
+    const firstTokens = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+      client_id: first.clientId, code: firstCode, code_verifier: first.verifier, grant_type: 'authorization_code',
+    }) })).json()
+    const firstVerified = await verifyAgentAccessCredential(prisma, firstTokens.access_token)
+    assert.ok(firstVerified.ok)
+    assert.equal(firstVerified.credential.allTeams, false)
+    assert.deepEqual(
+      (await agentConnectionTeams(prisma, firstVerified.credential)).map(team => team.teamId),
+      [s.teams[0]!.teamId],
+    )
+
+    // Reauthentication with All my teams enabled exposes all 3 permitted teams and excludes the paused org.
+    const reauth = await startSignIn(app)
+    clientIds.push(reauth.clientId)
+    const reauthDecision = await post(app, '/decide', {
+      allTeams: true, approve: true, requestId: reauth.requestId, scopes: ['boards_read'],
+    })
+    const reauthCode = new URL(reauthDecision.body.data.redirectTo).searchParams.get('code')!
+    const reauthTokens = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+      client_id: reauth.clientId, code: reauthCode, code_verifier: reauth.verifier, grant_type: 'authorization_code',
+    }) })).json()
+    const reauthVerified = await verifyAgentAccessCredential(prisma, reauthTokens.access_token)
+    assert.ok(reauthVerified.ok)
+    assert.equal(reauthVerified.credential.allTeams, true)
+    const discovered = await standingTeams(prisma, reauthVerified.credential, {} as never)
+    assert.deepEqual(discovered.map(team => team.teamId).sort(), s.teams.map(team => team.teamId).sort())
+
+    // Refresh retains allTeams discovery across all eligible teams.
+    const refreshed = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
+      client_id: reauth.clientId, refresh_token: reauthTokens.refresh_token, grant_type: 'refresh_token',
+    }) })).json()
+    const afterRefresh = await verifyAgentAccessCredential(prisma, refreshed.access_token)
+    assert.ok(afterRefresh.ok)
+    assert.equal(afterRefresh.credential.allTeams, true)
+    const afterRefreshTeams = await standingTeams(prisma, afterRefresh.credential, {} as never)
+    assert.deepEqual(afterRefreshTeams.map(team => team.teamId).sort(),
+      s.teams.map(team => team.teamId).sort())
+
+    // Revoking ends the connection cleanly.
+    const revokeResponse = await app.inject({
+      method: 'POST',
+      url: `/api/v1/integrations/mcp/agent-access/credentials/${afterRefresh.credential.id}/revoke`,
+    })
+    assert.equal(revokeResponse.statusCode, 200)
+    assert.equal((await verifyAgentAccessCredential(prisma, refreshed.access_token)).ok, false)
+  } finally {
+    await app.close()
+    await cleanup(prisma, pausedOrg, [])
+    await cleanup(prisma, s, clientIds)
+    await prisma.$disconnect()
+  }
+})
