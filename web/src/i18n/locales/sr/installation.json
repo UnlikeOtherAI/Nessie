@@ -11,8 +11,7 @@
       "<strong>Krajnja tačka modela kompatibilna sa OpenAI-jem i ključ za nju.</strong> Agenti i ugrađivanja prolaze kroz nju. Pogledajte „Podešavanje zaključivanja“ ispod.",
       "<strong>Skladište objekata kompatibilno sa S3</strong>, za svaku instalaciju koja nije lokalna razvojna. Otpremanja na lokalnom disku se odbijaju van režima <code>local</code>, a to odbijanje je greška pri pokretanju, a ne umanjeno pokretanje — pogledajte „Jedna mašina ili upravljani oblak“."
     ],
-    "tooling": "Docker i reverzni proksi potrebni su za put sa kontejnerima opisan niže, a domen plus TLS za sve što je dostupno sa interneta.",
-    "sizingGap": "Dimenzionisanje hardvera — minimalni procesor, memorija i disk za određen broj ljudi — nije navedeno nigde u repozitorijumu, pa ni ova stranica to ne navodi."
+    "tooling": "Docker i reverzni proksi potrebni su za put sa kontejnerima opisan niže, a domen plus TLS za sve što je dostupno sa interneta."
   },
   "components": {
     "heading": "Komponente i kako se uklapaju",
@@ -34,7 +33,6 @@
       "worker": "Orkestracija agenata i izvršavanja u pozadini. Proverava red poslova; ne vezuje port."
     },
     "oneImage": "API i worker su <strong>jedna slika</strong>. Dva paketa su čvrsto povezana, pa <code>Dockerfile.app</code> gradi ceo tim jednom, a worker kontejner menja komandu u <code>node worker/dist/index.js</code>. U režimu <code>local</code> nema nikakvog worker kontejnera: API pokreće worker ugrađen u sopstveni proces.",
-    "noRedis": "<strong>Nema Redis-a.</strong> Red poslova i realtime transport oba su zasnovana na Postgres-u, po odluci, a ne po propustu — stablo Google Cloud-a briše svoje Pub/Sub i Redis module iz istog razloga.",
     "ports": {
       "heading": "Portovi",
       "local": "U lokalnom razvoju API je na <code>5454</code>, a administracija na <code>5455</code> podrazumevano. Radna kopija može uzeti sopstveni par postavljanjem <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code>, u okruženju ili u <code>.env</code> repozitorijuma; svaki alat u repozitorijumu, uključujući pakete za testiranje u pregledaču, čita iste dve vrednosti. Izaberite par pre pokretanja i zadržite ga: pomeranje pokrenutog servisa na drugi port ostavlja administraciju da razgovara sa pogrešnim API-jem.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Pokretanje na jednoj mašini, za razvoj",
-    "intro": "Izgradnja iz izvornog koda zahteva pristup privatnim paketima deep.agent i remember.ninja. Preduslove pronađite u <guide>uputstvu za podešavanje</guide>.",
-    "afterInstall": "Razvojna baza podataka sluša na portu 55432. Podesite <code>DATABASE_URL</code> za komande u nastavku.",
-    "afterEnv": "<code>pnpm dev</code> pokreće API i administraciju paralelno uz hot reload, na 5454 i 5455. Proverite da je API odgovorio sa <code>GET /api/health</code>."
+    "intro": "Izgradnja iz izvornog koda zahteva pristup privatnim paketima deep.agent i remember.ninja. Preduslove pronađite u <guide>uputstvu za podešavanje</guide>."
   },
   "postgres": {
     "heading": "Postgres i zahtev za pgvector",
     "extensions": "Tri ekstenzije kreiraju same migracije — <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code> — pa uloga koja ih pokreće mora smeti da kreira ekstenzije. Na upravljanom Postgres-u to je prva stvar koju treba proveriti.",
-    "vectorWidth": "Širina vektora je deo šeme, a ne podešavanje. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> su kolone <code>vector(N)</code>, a <code>N</code> je navedeno jednom kao <code>EMBEDDING_DIMENSIONS</code> u <code>packages/schemas/src/embedding.ts</code> — trenutno 1024, izvorna širina modela za ugrađivanje koji produkcija koristi. Svaki zahtev za ugrađivanje šalje tu širinu, pa provajder koji bi odgovorio drugom širinom glasno ne uspeva, umesto da upiše vektore koje baza odbija. Prelazak na model za ugrađivanje druge širine znači menjanje te konstante, pisanje migracije koja ponovo tipizira tri kolone i ponovno ugrađivanje: vektori različitih širina ne mogu se pretvoriti, pa migracija njihove vrednosti poništava umesto da ih skraćuje.",
-    "sharedNetwork": "Ako Nessie pokrećete pored drugih aplikacija na zajedničkoj Docker mreži, dajte njegovom kontejneru baze podataka poseban naziv. Servis projekta u Compose-u zove se <code>nessie-postgres</code> i nikada <code>postgres</code>, jer naziv servisa postaje DNS alias na zajedničkoj mreži, a sudar čini da se <code>postgres:5432</code> naizmenično raspoređuje između dve baze."
+    "vectorWidth": "Širina vektora je deo šeme, a ne podešavanje. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> su kolone <code>vector(N)</code>, a <code>N</code> je navedeno jednom kao <code>EMBEDDING_DIMENSIONS</code> u <code>packages/schemas/src/embedding.ts</code> — trenutno 1024, izvorna širina modela za ugrađivanje koji produkcija koristi. Svaki zahtev za ugrađivanje šalje tu širinu, pa provajder koji bi odgovorio drugom širinom glasno ne uspeva, umesto da upiše vektore koje baza odbija. Prelazak na model za ugrađivanje druge širine znači menjanje te konstante, pisanje migracije koja ponovo tipizira tri kolone i ponovno ugrađivanje: vektori različitih širina ne mogu se pretvoriti, pa migracija njihove vrednosti poništava umesto da ih skraćuje."
   },
   "configuration": {
     "heading": "Podešavanje",
@@ -70,8 +64,7 @@
       "model": "Gde ide zaključivanje. Pogledajte niže.",
       "publicUrls": "Koristi se za izdavanje OAuth URI-ja za preusmeravanje van HTTP zahteva. API baca grešku u trenutku zahteva bez prvog.",
       "storage": "Mora biti <code>s3</code>. <code>filesystem</code> je podrazumevan i odbija se u režimima <code>hosted</code> i <code>selfHosted</code>, pa instalacija koja ovde ništa ne podesi ne uspeva da se pokrene, umesto da upisuje otpremanja na disk koji nijedan drugi kontejner ne može da čita."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> ima tačan oblik svih njih, sa opcionim blokovima — skladištem objekata, trezorom tajni, SSO-om, povezanom poštom — označenim komentarom na mestu. Potpun katalog, uključujući svako opciono podešavanje, je <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Postavljanje sa Docker Compose-om",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Nadogradnja",
-    "steps": "Nadogradnja je <code>prisma migrate deploy</code> nad postojećom bazom, zatim seme, pa <code>reconcile</code>. Iste tri komande kao pri prvom postavljanju.",
     "appUpdate": "У апликацији Nessie отворите мени свог аватара → Ажурирај да поново отворите доступно ажурирање, чак и након избора „Не сада“. Након ажурирања остајете пријављени на исти налог.",
-    "tested": "Put je testiran za rutu kojom postojeća instalacija zaista ide, a ne nad svežom bazom: CI vraća snimak uzet dvadeset migracija unazad, migrira ga do aktuelnog vrha, proverava šemu i pokreće proveru dima nad osnovnim tabelama. Svako izdanje unutar tog prozora je dokazan izvor nadogradnje. Migracioni fascikli su nepromenljivi kada su commit-ovani, a korak lint-a obara izgradnju ako se jedan preimenuje, prenumeriše, obriše ili izmeni, jer sve četiri stvari kvare <code>migrate deploy</code> za bazu koja je već zabeležila stari red.",
-    "parked": "<strong>Jedna neuspela migracija parkira svako postavljanje posle nje.</strong> <code>migrate deploy</code> staje na prvom neuspehu i odbija svaku kasniju migraciju sa <code>P3009</code>, pa instalacija ostaje na starom izdanju dok je neko ručno ne očisti. Produkcija projekta je jednom potrošila dan odbijajući svako postavljanje na ovaj način. Čišćenje jedne znači potvrđivanje da je neuspela migracija zaista poništena — nijedan objekat koji kreira ne bi trebalo da postoji, a sve što menja treba da ostane u prvobitnom obliku — i tek tada je rešiti kao poništenu. Migracija koja je delimično primenjena nije kandidat.",
-    "backupGap": "Rezervna kopija i vraćanje za samostalnu Compose instalaciju nisu dokumentovani u repozitorijumu, pa ova stranica ne opisuje postupak za to."
+    "parked": "<strong>Jedna neuspela migracija parkira svako postavljanje posle nje.</strong> <code>migrate deploy</code> staje na prvom neuspehu i odbija svaku kasniju migraciju sa <code>P3009</code>, pa instalacija ostaje na starom izdanju dok je neko ručno ne očisti. Produkcija projekta je jednom potrošila dan odbijajući svako postavljanje na ovaj način. Čišćenje jedne znači potvrđivanje da je neuspela migracija zaista poništena — nijedan objekat koji kreira ne bi trebalo da postoji, a sve što menja treba da ostane u prvobitnom obliku — i tek tada je rešiti kao poništenu. Migracija koja je delimično primenjena nije kandidat."
   },
   "scaling": {
     "heading": "Jedna mašina ili upravljani oblak",
     "proven": "U okviru Nessie Cloud baza podataka, skladište, API, worker, administracija i sajt rade iza reverznog proksija. Lokalna instalacija je namenjena za upotrebu na jednoj mašini.",
     "enforced": "Skaliranje preko jedne mašine menja tri stvari, i sve su sprovedene, a ne preporučene. Van režima <code>local</code> Nessie pokreće API i worker kao zasebne procese, i kao više kopija svakog, pa se svaka mogućnost koja pretpostavlja da jedan proces poseduje disk mašine odbija: skladište objekata na fajl sistemu (greška pri pokretanju), šabloni izvršnog okruženja sa <code>docker</code> provajderom (neaktivni, a obezbeđivanje glasno pada), i ugrađeni alati <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (neuspešan rezultat alata koji agent može da pročita). Svako odbijanje imenuje podešavanje, režim i šta koristiti umesto toga.",
-    "cloud": "Za upravljani oblak repozitorijum sadrži Terraform stablo u <code>infrastructure/terraform/</code> za Google Cloud: API kao Cloud Run servis sa najmanje jednom instancom — drži trajni Postgres <code>LISTEN</code> klijent i pokreće sweep-ove održavanja, pa bi njegovo svođenje na nulu zaustavilo isporuku u realnom vremenu — worker kao Cloud Run worker pool, jer ne vezuje port i Service nikada ne bi postao spreman; migrate job koji zatvara svako izdavanje; Cloud SQL za PostgreSQL 17; i GCS bucket dostupan preko backend-a kompatibilnog sa S3.",
-    "unwalked": "<strong>Taj put je napisan, ali nije prohodan.</strong> Repozitorijum to jasno kaže, i ova stranica takođe: za njega ne postoji Google Cloud projekat, ništa u stablu nije isplanirano niti primenjeno nad pravim projektom, put otpremanja u više delova ka GCS-u nije testiran nad pravim bucket-om, tip resursa worker pool-a nije validiran, a broj preskoka pouzdanog proksija u njemu je privremena vrednost koju treba izmeriti, a ne merenje. Administracija i javni sajt uopšte nisu modelovani tamo. Tretirajte ga kao polaznu tačku koju proveravate, a ne kao podržanu instalaciju.",
     "dataPage": "Gde žive podaci instalacije, šta softver čuva i šta namerno ne čuva, posebna je stranica: <eu>Napravljeno u EU i gde se nalaze vaši podaci</eu>."
   },
   "hosted": {

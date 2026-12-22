@@ -11,8 +11,7 @@
       "<strong>Un endpoint de model compatible amb OpenAI i una clau.</strong> Tant els agents com les incrustacions hi passen. Consulta «Configuració de la inferència» més avall.",
       "<strong>Emmagatzematge d’objectes compatible amb S3</strong>, per a qualsevol desplegament que no sigui el d’un desenvolupador local. Les càrregues al disc local es rebutgen fora del mode <code>local</code>, i això fa fallar l’inici en lloc de permetre un arrencament degradat. Consulta «Una màquina o un núvol gestionat»."
     ],
-    "tooling": "Per al desplegament amb contenidors descrit més avall calen Docker i un proxy invers; si s’hi ha de poder accedir des d’internet, també calen un domini i TLS.",
-    "sizingGap": "El repositori no especifica els requisits mínims de CPU, memòria i disc per a un nombre determinat de persones, així que aquesta pàgina tampoc no els indica."
+    "tooling": "Per al desplegament amb contenidors descrit més avall calen Docker i un proxy invers; si s’hi ha de poder accedir des d’internet, també calen un domini i TLS."
   },
   "components": {
     "heading": "Els components i com encaixen",
@@ -34,7 +33,6 @@
       "worker": "Orquestració d’agents i tasques en segon pla. Consulta la cua de tasques; no obre cap port."
     },
     "oneImage": "L’API i el worker formen <strong>una sola imatge</strong>. Els dos paquets estan estretament vinculats, per això <code>Dockerfile.app</code> compila tot l’equip una vegada i el contenidor del worker n’executa l’ordre <code>node worker/dist/index.js</code>. En mode <code>local</code> no hi ha cap contenidor worker: l’API executa el worker dins del mateix procés.",
-    "noRedis": "<strong>No hi ha Redis.</strong> La cua de tasques i el transport en temps real funcionen amb Postgres per decisió expressa, no per omissió. Per la mateixa raó, l’arbre de Google Cloud elimina els mòduls de Pub/Sub i Redis.",
     "ports": {
       "heading": "Ports",
       "local": "En desenvolupament local, l’API utilitza el port <code>5454</code> i l’administració el <code>5455</code> per defecte. Cada còpia de treball pot tenir els seus propis ports amb <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code>, definits a l’entorn o al fitxer <code>.env</code> del repositori; totes les eines, incloses les proves del navegador, llegeixen els mateixos valors. Tria els ports abans d’iniciar-ho i mantén-los: si canvies el port d’un servei en marxa, l’administració continuarà parlant amb l’API equivocada.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Executar-ho en una màquina per desenvolupar",
-    "intro": "Compilar des del codi font requereix accés als paquets privats deep.agent i remember.ninja. Consulta els requisits previs a la <guide>guia de configuració</guide>.",
-    "afterInstall": "La base de dades de desenvolupament escolta al port 55432. Defineix <code>DATABASE_URL</code> per a les ordres següents.",
-    "afterEnv": "<code>pnpm dev</code> executa l’API i l’administració en paral·lel amb recàrrega en calent, als ports 5454 i 5455. Comprova que l’API respon amb <code>GET /api/health</code>."
+    "intro": "Compilar des del codi font requereix accés als paquets privats deep.agent i remember.ninja. Consulta els requisits previs a la <guide>guia de configuració</guide>."
   },
   "postgres": {
     "heading": "Postgres i el requisit de pgvector",
     "extensions": "Les migracions creen tres extensions: <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code>. Per tant, el rol que les executa ha de tenir permís per crear extensions. En un Postgres gestionat, és el primer que cal comprovar.",
-    "vectorWidth": "L’amplada dels vectors forma part de l’esquema, no és una opció de configuració. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> són columnes <code>vector(N)</code>, i <code>N</code> es defineix una sola vegada com a <code>EMBEDDING_DIMENSIONS</code> a <code>packages/schemas/src/embedding.ts</code>: actualment és 1024, l’amplada nativa del model d’incrustació que s’utilitza en producció. Cada petició d’incrustació envia aquesta amplada; si el proveïdor en retorna una altra, l’error es mostra clarament en lloc d’escriure vectors que la base de dades rebutjaria. Per canviar a un model d’una altra amplada cal editar aquesta constant, crear una migració que canviï el tipus de les tres columnes i tornar a generar les incrustacions. Els vectors d’amplades diferents no es poden convertir, així que la migració els deixa a null en lloc de retallar-los.",
-    "sharedNetwork": "Si executes Nessie amb altres aplicacions en una xarxa Docker compartida, posa un nom diferent al contenidor de la base de dades. El servei Compose del projecte s’anomena <code>nessie-postgres</code>, mai <code>postgres</code>, perquè el nom del servei es converteix en un àlies DNS a la xarxa compartida i, si coincideix, <code>postgres:5432</code> alterna entre dues bases de dades."
+    "vectorWidth": "L’amplada dels vectors forma part de l’esquema, no és una opció de configuració. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> són columnes <code>vector(N)</code>, i <code>N</code> es defineix una sola vegada com a <code>EMBEDDING_DIMENSIONS</code> a <code>packages/schemas/src/embedding.ts</code>: actualment és 1024, l’amplada nativa del model d’incrustació que s’utilitza en producció. Cada petició d’incrustació envia aquesta amplada; si el proveïdor en retorna una altra, l’error es mostra clarament en lloc d’escriure vectors que la base de dades rebutjaria. Per canviar a un model d’una altra amplada cal editar aquesta constant, crear una migració que canviï el tipus de les tres columnes i tornar a generar les incrustacions. Els vectors d’amplades diferents no es poden convertir, així que la migració els deixa a null en lloc de retallar-los."
   },
   "configuration": {
     "heading": "Configuració",
@@ -70,8 +64,7 @@
       "model": "On s’envien les peticions d’inferència. Consulta més avall.",
       "publicUrls": "S’utilitza per generar URI de redirecció OAuth fora d’una petició HTTP. Si falta el primer valor, l’API falla quan rep una petició.",
       "storage": "Ha de ser <code>s3</code>. <code>filesystem</code> és el valor per defecte i no s’admet en mode <code>hosted</code> ni <code>selfHosted</code>. Per tant, si el desplegament no ho configura, no s’inicia en lloc de desar les càrregues en un disc que cap altre contenidor pot llegir."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> mostra exactament el format de totes aquestes opcions; els blocs opcionals —emmagatzematge d’objectes, caixa forta de secrets, SSO i correu connectat— hi apareixen comentats. El catàleg complet, amb totes les opcions opcionals, és a <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Desplegar amb Docker Compose",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Actualitzar",
-    "steps": "Per actualitzar, executa <code>prisma migrate deploy</code> a la base de dades existent, després les dades inicials i finalment <code>reconcile</code>. Són les mateixes tres ordres que al primer desplegament.",
     "appUpdate": "A l’aplicació Nessie, obriu el menú del vostre avatar → Actualitza per tornar a obrir una actualització disponible, fins i tot després de triar Ara no. Després de l’actualització, la sessió continua oberta amb el mateix compte.",
-    "tested": "La ruta d’actualització es prova amb el procés que segueix realment un desplegament existent, no pas amb una base de dades nova: CI restaura una còpia de seguretat de vint migracions enrere, l’actualitza fins a la versió actual, valida l’esquema i comprova les taules principals. Qualsevol versió dins d’aquest interval és una base d’actualització provada. Les carpetes de migració són immutables un cop confirmades, i una comprovació d’estil fa fallar la compilació si se’n canvia el nom, la numeració, si se n’elimina una o se’n modifica el contingut, perquè qualsevol d’aquests canvis trenca <code>migrate deploy</code> per a una base de dades que ja hagi registrat la fila anterior.",
-    "parked": "<strong>Una migració fallida bloqueja tots els desplegaments posteriors.</strong> <code>migrate deploy</code> s’atura al primer error i rebutja qualsevol migració posterior amb <code>P3009</code>, així que la instal·lació es queda a la versió antiga fins que algú ho resol manualment. La producció del projecte va passar un dia rebutjant tots els desplegaments per aquest motiu. Abans de marcar-la com a revertida, confirma que realment s’ha desfet: no ha d’existir cap objecte que hagués de crear, i tot el que havia de modificar ha de conservar l’estat original. Una migració aplicada només a mitges no es pot marcar com a revertida.",
-    "backupGap": "El repositori no documenta com fer còpies de seguretat i restaurar el desplegament autoallotjat amb Compose, així que aquesta pàgina no n’indica cap procediment."
+    "parked": "<strong>Una migració fallida bloqueja tots els desplegaments posteriors.</strong> <code>migrate deploy</code> s’atura al primer error i rebutja qualsevol migració posterior amb <code>P3009</code>, així que la instal·lació es queda a la versió antiga fins que algú ho resol manualment. La producció del projecte va passar un dia rebutjant tots els desplegaments per aquest motiu. Abans de marcar-la com a revertida, confirma que realment s’ha desfet: no ha d’existir cap objecte que hagués de crear, i tot el que havia de modificar ha de conservar l’estat original. Una migració aplicada només a mitges no es pot marcar com a revertida."
   },
   "scaling": {
     "heading": "Una màquina o un núvol gestionat",
     "proven": "Nessie Cloud executa la base de dades, l’emmagatzematge, l’API, el worker, l’administració i el lloc web darrere d’un proxy invers. Una instal·lació local és per fer-la servir en una sola màquina.",
     "enforced": "Escalar més enllà d’una màquina canvia tres coses, que es fan complir i no són simples recomanacions. Fora del mode <code>local</code>, Nessie executa l’API i el worker com a processos separats, i en pot executar diverses còpies. Per això rebutja qualsevol funció que assumeixi que un sol procés és propietari del disc de la màquina: l’emmagatzematge d’objectes al sistema de fitxers (error d’inici), les plantilles d’entorns d’execució amb el proveïdor <code>docker</code> (inactives, i l’aprovisionament falla explícitament) i les eines integrades <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (retornen un error que l’agent pot llegir). Cada rebuig indica l’opció, el mode i què cal utilitzar en comptes d’això.",
-    "cloud": "Per al núvol gestionat, el repositori inclou un arbre de Terraform a <code>infrastructure/terraform/</code> per a Google Cloud: l’API com a servei Cloud Run amb almenys una instància —manté un client Postgres <code>LISTEN</code> persistent i executa tasques de manteniment, així que si s’escala a zero s’aturen les notificacions en temps real—; el worker com a grup de workers de Cloud Run, perquè no obre cap port i un servei mai no estaria preparat; una tasca de migració que condiciona cada desplegament; Cloud SQL per a PostgreSQL 17; i un bucket GCS accessible amb el backend compatible amb S3.",
-    "unwalked": "<strong>Aquesta ruta està descrita, però no s’ha provat.</strong> El repositori ho deixa clar, igual que aquesta pàgina: no hi ha cap projecte de Google Cloud per a aquesta ruta; no s’ha planificat ni aplicat res de l’arbre en un projecte real; la càrrega multipart a GCS no s’ha provat amb cap bucket real; no s’ha validat el tipus de recurs del grup de workers; i el nombre de salts del proxy de confiança és provisional i s’ha de mesurar. Tampoc no s’hi modelen l’administració ni el lloc públic. Considera-la un punt de partida que cal verificar, no pas un desplegament admès.",
     "dataPage": "La ubicació de les dades d’un desplegament, què conserva el programari i què no, s’explica en una altra pàgina: <eu>Fet a la UE i on són les teves dades</eu>."
   },
   "hosted": {

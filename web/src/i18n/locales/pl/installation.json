@@ -11,8 +11,7 @@
       "<strong>Punkt końcowy modelu zgodny z OpenAI i klucz do niego.</strong> Korzystają z niego zarówno agenci, jak i embeddingi. Zobacz niżej „Konfiguracja inferencji”.",
       "<strong>Magazyn obiektowy zgodny z S3</strong> dla każdego wdrożenia poza lokalnym środowiskiem deweloperskim. Zapisywanie przesłanych plików na dysku lokalnym jest odrzucane poza trybem <code>local</code>, co uniemożliwia uruchomienie, zamiast ograniczać jego funkcje — zobacz „Jedna maszyna lub chmura zarządzana”."
     ],
-    "tooling": "Do opisanej niżej instalacji kontenerowej potrzebne są Docker i odwrotne proxy, a dla usług dostępnych z internetu także domena i TLS.",
-    "sizingGap": "Repozytorium nie podaje wymagań sprzętowych — minimalnej liczby CPU, pamięci i miejsca na dysku dla danej liczby osób — dlatego nie podajemy ich również tutaj."
+    "tooling": "Do opisanej niżej instalacji kontenerowej potrzebne są Docker i odwrotne proxy, a dla usług dostępnych z internetu także domena i TLS."
   },
   "components": {
     "heading": "Komponenty i ich współpraca",
@@ -34,7 +33,6 @@
       "worker": "Orkiestracja agentów i wykonania w tle. Odpytuje kolejkę zadań; nie nasłuchuje na żadnym porcie."
     },
     "oneImage": "API i worker to <strong>jeden obraz</strong>. Pakiety są ściśle powiązane, więc <code>Dockerfile.app</code> buduje je razem, a kontener workera nadpisuje polecenie na <code>node worker/dist/index.js</code>. W trybie <code>local</code> nie ma osobnego kontenera workera: API uruchamia go we własnym procesie.",
-    "noRedis": "<strong>Redis nie jest używany.</strong> Zarówno kolejka zadań, jak i transport czasu rzeczywistego korzystają z Postgresa. To świadoma decyzja — z tego samego powodu konfiguracja Google Cloud usuwa moduły Pub/Sub i Redis.",
     "ports": {
       "heading": "Porty",
       "local": "W lokalnym środowisku deweloperskim API domyślnie działa na porcie <code>5454</code>, a panel administracyjny na <code>5455</code>. Kopia repozytorium może używać własnej pary po ustawieniu <code>NESSIE_API_PORT</code> i <code>NESSIE_ADMIN_PORT</code> w środowisku lub w pliku <code>.env</code> repozytorium; wszystkie narzędzia, w tym testy przeglądarkowe, odczytują te same wartości. Wybierz porty przed uruchomieniem i nie zmieniaj ich w trakcie: przeniesienie działającej usługi na inny port sprawi, że panel będzie łączył się z niewłaściwym API.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Uruchamianie na jednej maszynie w celach deweloperskich",
-    "intro": "Budowanie ze źródeł wymaga dostępu do prywatnych pakietów deep.agent i remember.ninja. Wymagania wstępne znajdziesz w <guide>przewodniku konfiguracji</guide>.",
-    "afterInstall": "Deweloperska baza danych nasłuchuje na porcie 55432. Ustaw <code>DATABASE_URL</code> dla poniższych poleceń.",
-    "afterEnv": "<code>pnpm dev</code> uruchamia równolegle API i panel administracyjny z automatycznym przeładowywaniem na portach 5454 i 5455. Sprawdź odpowiedź API za pomocą <code>GET /api/health</code>."
+    "intro": "Budowanie ze źródeł wymaga dostępu do prywatnych pakietów deep.agent i remember.ninja. Wymagania wstępne znajdziesz w <guide>przewodniku konfiguracji</guide>."
   },
   "postgres": {
     "heading": "Postgres i wymagane rozszerzenie pgvector",
     "extensions": "Trzy rozszerzenia są tworzone przez same migracje — <code>vector</code>, <code>pg_trgm</code> i <code>pgcrypto</code> — dlatego wykonująca je rola musi mieć uprawnienie do tworzenia rozszerzeń. W zarządzanym Postgresie sprawdź to w pierwszej kolejności.",
-    "vectorWidth": "Wymiar wektora jest częścią schematu, a nie ustawieniem. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> to kolumny <code>vector(N)</code>, a <code>N</code> jest określone w jednym miejscu jako <code>EMBEDDING_DIMENSIONS</code> w <code>packages/schemas/src/embedding.ts</code> — obecnie 1024, czyli natywny wymiar modelu embeddingów używanego w produkcji. Każde żądanie embeddingu przekazuje ten wymiar, więc dostawca zwracający inny zgłosi błąd zamiast zapisać wektory odrzucone przez bazę. Zmiana modelu na taki o innym wymiarze wymaga zmiany stałej, napisania migracji zmieniającej typ trzech kolumn i ponownego wygenerowania embeddingów: wektorów o różnych wymiarach nie da się przekształcić, więc migracja ustawia je na null zamiast je obcinać.",
-    "sharedNetwork": "Jeśli Nessie działa obok innych aplikacji we współdzielonej sieci Docker, nadaj kontenerowi bazy odrębną nazwę. Usługa Compose projektu nazywa się <code>nessie-postgres</code>, nigdy <code>postgres</code>, ponieważ nazwa usługi staje się aliasem DNS w tej sieci, a kolizja powoduje naprzemienne kierowanie <code>postgres:5432</code> do dwóch baz."
+    "vectorWidth": "Wymiar wektora jest częścią schematu, a nie ustawieniem. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> i <code>knowledge_page_chunks.embedding</code> to kolumny <code>vector(N)</code>, a <code>N</code> jest określone w jednym miejscu jako <code>EMBEDDING_DIMENSIONS</code> w <code>packages/schemas/src/embedding.ts</code> — obecnie 1024, czyli natywny wymiar modelu embeddingów używanego w produkcji. Każde żądanie embeddingu przekazuje ten wymiar, więc dostawca zwracający inny zgłosi błąd zamiast zapisać wektory odrzucone przez bazę. Zmiana modelu na taki o innym wymiarze wymaga zmiany stałej, napisania migracji zmieniającej typ trzech kolumn i ponownego wygenerowania embeddingów: wektorów o różnych wymiarach nie da się przekształcić, więc migracja ustawia je na null zamiast je obcinać."
   },
   "configuration": {
     "heading": "Konfiguracja",
@@ -70,8 +64,7 @@
       "model": "Dokąd kierowana jest inferencja. Zobacz niżej.",
       "publicUrls": "Służą do tworzenia identyfikatorów URI przekierowania OAuth poza żądaniem HTTP. Bez pierwszego z nich API zgłasza błąd przy obsłudze żądania.",
       "storage": "Musi mieć wartość <code>s3</code>. Domyślna wartość <code>filesystem</code> jest odrzucana w trybach <code>hosted</code> i <code>selfHosted</code>, więc wdrożenie bez tego ustawienia nie uruchomi się, zamiast zapisywać pliki na dysku niedostępnym dla innych kontenerów."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> pokazuje dokładny format wszystkich ustawień wraz z zakomentowanymi blokami opcjonalnymi: magazynem obiektowym, sejfem sekretów, SSO i podłączoną pocztą. Pełny katalog, wraz ze wszystkimi ustawieniami opcjonalnymi, znajduje się w <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Wdrażanie za pomocą Docker Compose",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Aktualizacja",
-    "steps": "Aktualizacja polega na wykonaniu <code>prisma migrate deploy</code> na istniejącej bazie, następnie wprowadzeniu danych początkowych i wykonaniu <code>reconcile</code>. To te same trzy polecenia co przy pierwszym wdrożeniu.",
     "appUpdate": "W aplikacji Nessie otwórz menu swojego awatara → Aktualizuj, aby ponownie otworzyć dostępną aktualizację, nawet po wybraniu Nie teraz. Po aktualizacji sesja na tym samym koncie pozostaje aktywna.",
-    "tested": "Testowana jest ścieżka rzeczywistej aktualizacji istniejącego wdrożenia, a nie nowej bazy: CI przywraca migawkę sprzed dwudziestu migracji, aktualizuje ją do bieżącej wersji, sprawdza schemat i wykonuje test dymny podstawowych tabel. Każde wydanie z tego zakresu jest sprawdzonym punktem wyjścia aktualizacji. Foldery migracji są niezmienne po zatwierdzeniu, a lint przerywa budowanie, jeśli któryś zostanie przemianowany, przenumerowany, usunięty lub zmodyfikowany, ponieważ każda z tych zmian psuje <code>migrate deploy</code> dla bazy, która zapisała już poprzedni wpis.",
-    "parked": "<strong>Jedna nieudana migracja blokuje każde kolejne wdrożenie.</strong> <code>migrate deploy</code> zatrzymuje się przy pierwszym błędzie i odrzuca każdą późniejszą migrację z kodem <code>P3009</code>, więc instalacja pozostaje na starej wersji, dopóki ktoś ręcznie nie usunie blokady. Produkcja projektu przez cały dzień odrzucała w ten sposób wszystkie wdrożenia. Usunięcie blokady wymaga potwierdzenia, że nieudana migracja rzeczywiście została wycofana — żaden z tworzonych przez nią obiektów nie powinien istnieć, a wszystkie zmieniane obiekty powinny zachować pierwotny stan — i dopiero wtedy oznaczenia jej jako wycofanej. Nie dotyczy to migracji zastosowanej częściowo.",
-    "backupGap": "Repozytorium nie dokumentuje tworzenia i przywracania kopii zapasowych samodzielnie hostowanego wdrożenia Compose, więc ta strona nie opisuje takiej procedury."
+    "parked": "<strong>Jedna nieudana migracja blokuje każde kolejne wdrożenie.</strong> <code>migrate deploy</code> zatrzymuje się przy pierwszym błędzie i odrzuca każdą późniejszą migrację z kodem <code>P3009</code>, więc instalacja pozostaje na starej wersji, dopóki ktoś ręcznie nie usunie blokady. Produkcja projektu przez cały dzień odrzucała w ten sposób wszystkie wdrożenia. Usunięcie blokady wymaga potwierdzenia, że nieudana migracja rzeczywiście została wycofana — żaden z tworzonych przez nią obiektów nie powinien istnieć, a wszystkie zmieniane obiekty powinny zachować pierwotny stan — i dopiero wtedy oznaczenia jej jako wycofanej. Nie dotyczy to migracji zastosowanej częściowo."
   },
   "scaling": {
     "heading": "Jedna maszyna lub chmura zarządzana",
     "proven": "Nessie Cloud uruchamia bazę danych, magazyn, API, workera, panel i stronę za odwrotnym proxy. Instalacja lokalna jest przeznaczona do użytku na jednym komputerze.",
     "enforced": "Skalowanie na więcej niż jedną maszynę zmienia trzy rzeczy; są one wymuszane, a nie tylko zalecane. Poza trybem <code>local</code> Nessie uruchamia API i workera jako osobne procesy, po kilka kopii każdego, dlatego odrzuca funkcje zakładające, że jeden proces ma wyłączny dostęp do dysku maszyny: magazyn obiektowy w systemie plików (błąd uruchomienia), szablony środowisk wykonawczych z dostawcą <code>docker</code> (nieaktywne, a tworzenie środowiska zgłasza błąd) oraz wbudowane narzędzia <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (zwracają błąd, który agent może odczytać). Każda odmowa wskazuje ustawienie, tryb i rozwiązanie zastępcze.",
-    "cloud": "Dla chmury zarządzanej repozytorium zawiera konfigurację Terraform w <code>infrastructure/terraform/</code> dla Google Cloud: API jako usługę Cloud Run z co najmniej jedną instancją — utrzymuje ona stałego klienta Postgres <code>LISTEN</code> i wykonuje przeglądy konserwacyjne, więc skalowanie do zera zatrzymuje dostarczanie zdarzeń w czasie rzeczywistym — workera jako pulę workerów Cloud Run, ponieważ nie nasłuchuje na porcie i usługa Service nigdy nie osiągnęłaby gotowości, zadanie migracji warunkujące każde wdrożenie, Cloud SQL for PostgreSQL 17 oraz zasobnik GCS dostępny przez backend zgodny z S3.",
-    "unwalked": "<strong>Ta ścieżka została opisana, ale nie została sprawdzona w praktyce.</strong> Repozytorium i ta strona mówią to wprost: nie istnieje dla niej projekt Google Cloud, żadna część konfiguracji nie została zaplanowana ani zastosowana w rzeczywistym projekcie, wieloczęściowe przesyłanie do GCS nie zostało przetestowane na rzeczywistym zasobniku, typ zasobu puli workerów nie został zweryfikowany, a liczba zaufanych przeskoków proxy jest wartością zastępczą wymagającą pomiaru. Panel i publiczna strona nie są tam w ogóle modelowane. Traktuj tę konfigurację jako punkt wyjścia do własnej weryfikacji, a nie obsługiwane wdrożenie.",
     "dataPage": "Informacje o tym, gdzie znajdują się dane wdrożenia, co przechowuje oprogramowanie i czego celowo nie przechowuje, znajdują się na osobnej stronie: <eu>Stworzone w UE i miejsce przechowywania danych</eu>."
   },
   "hosted": {

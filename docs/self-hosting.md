@@ -14,8 +14,9 @@ pnpm 10.22.0 and a running Docker engine with Compose v2 supporting
 each time. Use a fresh checkout and a shell without deployment credentials.
 
 **Source builds require read access to two private GitHub repositories.**
-The worker uses packages from `UnlikeOtherAI/deep.agent` and
-`UnlikeOtherAI/remember.ninja`. Your Git client must be able to fetch both.
+The pinned packages come from `UnlikeOtherAI/deep.agent` and
+`UnlikeOtherAI/remember.ninja`. The lockfile uses Git over SSH. Your Git
+client must be able to fetch both repositories.
 If you lack access, [ask about installation access](mailto:hello@nessie.works?subject=Nessie%20self-hosting%20access)
 before starting. The application licence does not confer access to other
 repositories. Never put a token in a clone URL, a settings file in this
@@ -38,12 +39,28 @@ worker and serves the admin app on loopback. Leave the terminal open.
    `curl -fsS http://localhost:5455/api/health/ready`. Expect HTTP 200
    and `"ready":true`. This checks the API and database through the web app.
 2. On first start, open `~/.nessie/self-host/api.log` privately and follow
-   the one-time setup link. Create the owner account. Never share the link
-   or this log. If the link expires, restart the app to get a fresh one.
+   the one-time setup link. Create the owner account with your own email
+   address and a unique password. Never share the link or this log. If the
+   link expires, restart the app to get a fresh one.
 3. Open [Nessie](http://localhost:5455) on the same machine. Configure
    [your models](https://nessie.works/docs/local-models) and connect the
    services you need. A successful readiness check does not verify any
    external provider.
+
+## Connect services
+
+The installer starts Nessie without any model credentials. To let an agent
+run, connect a [local model](https://nessie.works/docs/local-models) or configure
+a [model provider](https://nessie.works/docs/installation#inference).
+Some features require services you supply, regardless of your licence.
+
+To store secrets, configure Infisical with `INFISICAL_API_URL`,
+`INFISICAL_PROJECT_ID` and `INFISICAL_SERVICE_TOKEN_FILE`. Personal model
+subscriptions use a separate vault project and identity with
+`NESSIE_SUBSCRIPTION_VAULT_API_URL`, `NESSIE_SUBSCRIPTION_VAULT_PROJECT_ID`
+and `NESSIE_SUBSCRIPTION_VAULT_TOKEN`. Supply service credentials to the
+runtime through your deployment's secret manager. Keep them out of source
+control, client builds and build logs.
 
 ## Stop, restart and back up
 

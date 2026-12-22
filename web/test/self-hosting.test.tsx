@@ -45,5 +45,5 @@ test('the README and the setup guide use the same checkout, launcher and readine
   assert.ok(guide.includes(checkout))
   assert.ok(guide.includes('http://localhost:5455/api/health/ready'))
   assert.ok(guide.includes('deep.agent') && guide.includes('remember.ninja'))
-  assert.ok(!guide.includes('docker-compose.prod.yml up'))
+  assert.doesNotMatch(guide, /docker-compose\.prod\.yml up|\.env\.prod\.example|infrastructure\/terraform/)
 })

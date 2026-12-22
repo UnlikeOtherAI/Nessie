@@ -11,8 +11,7 @@
       "<strong>En OpenAI-kompatibel modelländpunkt och en nyckel till den.</strong> Både agenter och inbäddningar använder den. Se ”Konfigurera inferens” nedan.",
       "<strong>S3-kompatibel objektlagring</strong> för alla driftsättningar utom den lokala utvecklingsmiljön. Uppladdningar till lokal disk nekas utanför läget <code>local</code>, och nekandet stoppar uppstarten i stället för att starta med begränsad funktionalitet. Se ”En dator eller ett hanterat moln”."
     ],
-    "tooling": "Docker och en omvänd proxy behövs för containerlösningen som beskrivs längre ned. En domän och TLS behövs för allt som kan nås från internet.",
-    "sizingGap": "Databasen anger inga hårdvarukrav – minsta CPU, minne och diskutrymme för ett visst antal personer – så den här sidan anger inte heller några."
+    "tooling": "Docker och en omvänd proxy behövs för containerlösningen som beskrivs längre ned. En domän och TLS behövs för allt som kan nås från internet."
   },
   "components": {
     "heading": "Komponenterna och hur de hänger ihop",
@@ -34,7 +33,6 @@
       "worker": "Agentorkestrering och bakgrundskörningar. Hämtar jobb från kön och öppnar ingen port."
     },
     "oneImage": "API:t och arbetaren använder <strong>samma avbild</strong>. De två paketen är tätt sammankopplade, så <code>Dockerfile.app</code> bygger hela teamet en gång. Arbetarcontainern åsidosätter sedan kommandot med <code>node worker/dist/index.js</code>. I läget <code>local</code> finns ingen arbetarcontainer: API:t kör arbetaren inbäddad i sin egen process.",
-    "noRedis": "<strong>Redis används inte.</strong> Både jobbköhanteraren och realtidstransporten bygger på Postgres – ett medvetet val, inte en utelämning. Av samma skäl tar Google Cloud-trädet bort sina Pub/Sub- och Redis-moduler.",
     "ports": {
       "heading": "Portar",
       "local": "Vid lokal utveckling använder API:t som standard <code>5454</code> och admin-gränssnittet <code>5455</code>. En checkout kan använda ett eget portpar genom att ange <code>NESSIE_API_PORT</code> och <code>NESSIE_ADMIN_PORT</code> i miljön eller i repositoryts <code>.env</code>. Alla verktyg i repot, även webbläsartesterna, läser samma värden. Välj portparet före start och behåll det: om en tjänst som redan körs byter port fortsätter admin-gränssnittet att prata med fel API.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Kör på en dator för utveckling",
-    "intro": "För att bygga från källkod krävs åtkomst till de privata paketen deep.agent och remember.ninja. Förutsättningarna finns i <guide>konfigurationsguiden</guide>.",
-    "afterInstall": "Utvecklingsdatabasen lyssnar på port 55432. Ange <code>DATABASE_URL</code> för kommandona nedan.",
-    "afterEnv": "<code>pnpm dev</code> kör API:t och admin-gränssnittet parallellt med hot reload på port 5454 och 5455. Kontrollera att API:t svarar på <code>GET /api/health</code>."
+    "intro": "För att bygga från källkod krävs åtkomst till de privata paketen deep.agent och remember.ninja. Förutsättningarna finns i <guide>konfigurationsguiden</guide>."
   },
   "postgres": {
     "heading": "Postgres och kravet på pgvector",
     "extensions": "Migreringarna skapar själva tre tillägg – <code>vector</code>, <code>pg_trgm</code> och <code>pgcrypto</code> – så rollen som kör dem måste ha rätt att skapa tillägg. Kontrollera detta först i en hanterad Postgres-tjänst.",
-    "vectorWidth": "Vektorns dimensionstal ingår i schemat och är ingen inställning. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> och <code>knowledge_page_chunks.embedding</code> är kolumner av typen <code>vector(N)</code>. <code>N</code> anges på ett ställe som <code>EMBEDDING_DIMENSIONS</code> i <code>packages/schemas/src/embedding.ts</code> – för närvarande 1024, modellens ursprungliga dimensionstal för inbäddningar som används i produktion. Varje begäran om inbäddningar skickar det värdet. Om en leverantör skulle svara med ett annat dimensionstal misslyckas begäran tydligt i stället för att skriva vektorer som databasen avvisar. Ett byte till en inbäddningsmodell med ett annat dimensionstal kräver att konstanten ändras, att en migrering ändrar typen på de tre kolumnerna och att inbäddningarna skapas på nytt. Vektorer med olika dimensionstal kan inte konverteras, så migreringen sätter dem till null i stället för att trunkera dem.",
-    "sharedNetwork": "Om du kör Nessie tillsammans med andra program på ett delat Docker-nätverk ska databaskontainern ha ett eget namn. Projektets Compose-tjänst heter <code>nessie-postgres</code>, aldrig <code>postgres</code>, eftersom tjänstenamnet blir ett DNS-alias i det delade nätverket. En namnkonflikt gör att <code>postgres:5432</code> växlar mellan två databaser."
+    "vectorWidth": "Vektorns dimensionstal ingår i schemat och är ingen inställning. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> och <code>knowledge_page_chunks.embedding</code> är kolumner av typen <code>vector(N)</code>. <code>N</code> anges på ett ställe som <code>EMBEDDING_DIMENSIONS</code> i <code>packages/schemas/src/embedding.ts</code> – för närvarande 1024, modellens ursprungliga dimensionstal för inbäddningar som används i produktion. Varje begäran om inbäddningar skickar det värdet. Om en leverantör skulle svara med ett annat dimensionstal misslyckas begäran tydligt i stället för att skriva vektorer som databasen avvisar. Ett byte till en inbäddningsmodell med ett annat dimensionstal kräver att konstanten ändras, att en migrering ändrar typen på de tre kolumnerna och att inbäddningarna skapas på nytt. Vektorer med olika dimensionstal kan inte konverteras, så migreringen sätter dem till null i stället för att trunkera dem."
   },
   "configuration": {
     "heading": "Konfiguration",
@@ -70,8 +64,7 @@
       "model": "Vart inferensbegäranden skickas. Se nedan.",
       "publicUrls": "Används för att skapa OAuth-omdirigerings-URI:er utanför en HTTP-begäran. API:t kastar ett fel vid begäran om den första saknas.",
       "storage": "Måste vara <code>s3</code>. <code>filesystem</code> är standard och nekas i lägena <code>hosted</code> och <code>selfHosted</code>. Om driftsättningen inte anger något här misslyckas uppstarten i stället för att uppladdningar skrivs till en disk som inga andra containrar kan läsa."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> visar exakt format för alla inställningarna. Valfria block för objektlagring, hemlighetsvalv, SSO och ansluten e-post finns kommenterade på plats. Den fullständiga katalogen, med alla valfria inställningar, finns i <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Driftsätt med Docker Compose",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Uppgradera",
-    "steps": "En uppgradering kör <code>prisma migrate deploy</code> mot den befintliga databasen, följt av grunddata och sedan <code>reconcile</code>. Samma tre kommandon som vid den första driftsättningen.",
     "appUpdate": "Öppna din avatarmeny → Uppdatera i Nessie-appen för att öppna en tillgänglig uppdatering igen, även efter att du har valt Inte nu. Efter uppdateringen är du fortfarande inloggad på samma konto.",
-    "tested": "Uppgraderingsvägen testas på det sätt en befintlig driftsättning faktiskt använder den, inte mot en tom databas. CI återställer en ögonblicksbild från tjugo migreringar tillbaka, migrerar den till aktuell version, validerar schemat och kör ett röktest mot kärntabellerna. Alla versioner inom detta intervall är beprövade utgångspunkter för uppgradering. Migreringsmappar är oföränderliga efter att de checkats in. Ett lintsteg stoppar bygget om en mapp byter namn eller nummer, tas bort eller ändras, eftersom alla dessa ändringar får <code>migrate deploy</code> att misslyckas för databaser som redan registrerat den gamla raden.",
-    "parked": "<strong>En misslyckad migrering stoppar alla efterföljande driftsättningar.</strong> <code>migrate deploy</code> avbryts vid det första felet och nekar alla senare migreringar med <code>P3009</code>. Installationen blir kvar på den äldre versionen tills någon åtgärdar problemet manuellt. Projektets egen produktionsmiljö avvisade alla driftsättningar på det här sättet under en hel dag. Innan migreringen markeras som återställd måste du bekräfta att den verkligen rullades tillbaka: inga av objekten den skapar får finnas kvar och allt den ändrar ska ha sitt ursprungliga utseende. Först därefter kan den markeras som återställd. En migrering som delvis tillämpats går inte att återställa på det sättet.",
-    "backupGap": "Repot beskriver inte säkerhetskopiering och återställning för en Compose-driftsättning med egen drift, så den här sidan anger ingen procedur för det."
+    "parked": "<strong>En misslyckad migrering stoppar alla efterföljande driftsättningar.</strong> <code>migrate deploy</code> avbryts vid det första felet och nekar alla senare migreringar med <code>P3009</code>. Installationen blir kvar på den äldre versionen tills någon åtgärdar problemet manuellt. Projektets egen produktionsmiljö avvisade alla driftsättningar på det här sättet under en hel dag. Innan migreringen markeras som återställd måste du bekräfta att den verkligen rullades tillbaka: inga av objekten den skapar får finnas kvar och allt den ändrar ska ha sitt ursprungliga utseende. Först därefter kan den markeras som återställd. En migrering som delvis tillämpats går inte att återställa på det sättet."
   },
   "scaling": {
     "heading": "En dator eller ett hanterat moln",
     "proven": "Nessie Cloud kör databasen, lagringen, API:t, arbetaren, admin-gränssnittet och webbplatsen bakom en omvänd proxy. En lokal installation är avsedd för användning på en maskin.",
     "enforced": "Att skala ut till fler än en dator innebär tre förändringar som upprätthålls av systemet, inte bara rekommenderas. Utanför läget <code>local</code> kör Nessie API:t och arbetaren som separata processer och med flera kopior av varje. Därför nekas funktioner som förutsätter att en process har tillgång till datorns disk: objektlagring med filsystem (uppstarten misslyckas), mallar för körningsmiljöer med leverantören <code>docker</code> (inaktiva, och etableringen misslyckas tydligt) samt de inbyggda verktygen <code>file_read</code>, <code>file_write</code> och <code>file_glob</code> (ett misslyckat verktygsresultat som agenten kan läsa). Varje nekande anger inställningen, läget och vad som ska användas i stället.",
-    "cloud": "För ett hanterat moln innehåller repot ett Terraform-träd i <code>infrastructure/terraform/</code> för Google Cloud. Det omfattar API:t som en Cloud Run-tjänst med minst en instans – den har en beständig Postgres-<code>LISTEN</code>-anslutning och kör underhållskörningar, så om den skalas till noll upphör leveransen i realtid. Arbetaren körs som en Cloud Run-arbetarpool eftersom den inte öppnar någon port och en tjänst aldrig skulle bli redo. Dessutom ingår ett migreringsjobb som måste bli klart före varje utrullning, Cloud SQL för PostgreSQL 17 och en GCS-bucket som nås via S3-kompatibel backend.",
-    "unwalked": "<strong>Den lösningen är beskriven, men inte utprovad.</strong> Det framgår tydligt både av repot och den här sidan: inget Google Cloud-projekt finns för den, inget i trädet har planerats eller tillämpats mot ett verkligt projekt, sökvägen för uppladdningar med flera delar till GCS har inte testats mot en riktig bucket, resurstypen för arbetarpoolen har inte validerats och antalet betrodda proxyhopp är ett platshållarvärde som ska mätas. Admin-gränssnittet och den offentliga webbplatsen finns inte heller med i modellen. Se detta som en utgångspunkt att verifiera, inte en driftsättning som stöds.",
     "dataPage": "En separat sida beskriver var en driftsättnings data finns, vad programvaran lagrar och vad den medvetet inte lagrar: <eu>Tillverkad i EU och var dina data lagras</eu>."
   },
   "hosted": {

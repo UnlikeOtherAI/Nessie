@@ -11,8 +11,7 @@
       "<strong>Končna točka modela, združljiva z OpenAI, in ključ zanjo.</strong> Agenti in vgradnje (embeddings) gredo prek nje. Glejte »Nastavljanje sklepanja« spodaj.",
       "<strong>Objektna shramba, združljiva s S3</strong>, za vsako namestitev, ki ni lokalna razvojna. Nalaganja na lokalnem disku so zavrnjena zunaj načina <code>local</code>, ta zavrnitev pa je napaka pri zagonu, ne okrnjen zagon – glejte »En stroj ali upravljani oblak«."
     ],
-    "tooling": "Docker in obratni posrednik sta potrebna za pot z vsebniki, opisano nižje, domena in TLS pa za vse, do česar je mogoče priti z interneta.",
-    "sizingGap": "Dimenzioniranje strojne opreme – najmanj procesorja, pomnilnika in diska za določeno število ljudi – v repozitoriju ni navedeno nikjer, zato tudi ta stran tega ne navaja."
+    "tooling": "Docker in obratni posrednik sta potrebna za pot z vsebniki, opisano nižje, domena in TLS pa za vse, do česar je mogoče priti z interneta."
   },
   "components": {
     "heading": "Sestavni deli in kako se povezujejo",
@@ -34,7 +33,6 @@
       "worker": "Usklajevanje agentov in zagoni v ozadju. Preverja čakalno vrsto opravil; ne veže vrat."
     },
     "oneImage": "API in worker sta <strong>ena slika</strong>. Ta dva paketa sta tesno povezana, zato <code>Dockerfile.app</code> enkrat zgradi celotno ekipo, vsebnik workerja pa prepiše ukaz v <code>node worker/dist/index.js</code>. V načinu <code>local</code> vsebnika workerja sploh ni: API izvaja worker, vgrajen v lasten proces.",
-    "noRedis": "<strong>Redisa ni.</strong> Čakalna vrsta opravil in prenos v realnem času temeljita na Postgresu – to je odločitev, ne izpust. Drevo Google Cloud iz istega razloga briše svoja modula Pub/Sub in Redis.",
     "ports": {
       "heading": "Vrata",
       "local": "Pri lokalnem razvoju je API privzeto na <code>5454</code>, skrbniška plošča pa na <code>5455</code>. Kopija repozitorija si lahko določi svoj par z nastavitvijo <code>NESSIE_API_PORT</code> in <code>NESSIE_ADMIN_PORT</code>, v okolju ali v <code>.env</code> repozitorija; vsako orodje v repozitoriju, vključno s testnimi paketi za brskalnik, bere ti dve vrednosti. Par izberite pred zagonom in ga ohranite: če premaknete delujočo storitev na drugo vrata, skrbniška plošča komunicira z napačnim API-jem.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Zagon na enem stroju za razvoj",
-    "intro": "Za gradnjo iz izvorne kode potrebujete dostop do zasebnih paketov deep.agent in remember.ninja. Predpogoje najdete v <guide>navodilih za nastavitev</guide>.",
-    "afterInstall": "Razvojna podatkovna baza posluša na vratih 55432. Za spodnje ukaze nastavite <code>DATABASE_URL</code>.",
-    "afterEnv": "<code>pnpm dev</code> zažene API in skrbniško ploščo vzporedno s takojšnjim ponovnim nalaganjem, na 5454 in 5455. Preverite, ali je API odgovoril z <code>GET /api/health</code>."
+    "intro": "Za gradnjo iz izvorne kode potrebujete dostop do zasebnih paketov deep.agent in remember.ninja. Predpogoje najdete v <guide>navodilih za nastavitev</guide>."
   },
   "postgres": {
     "heading": "Postgres in zahteva pgvector",
     "extensions": "Tri razširitve ustvarijo same migracije – <code>vector</code>, <code>pg_trgm</code> in <code>pgcrypto</code> –, zato mora imeti vloga, ki jih izvaja, dovoljenje za ustvarjanje razširitev. Pri upravljanem Postgresu je to prva stvar, ki jo preverite.",
-    "vectorWidth": "Širina vektorjev je del sheme, ne nastavitev. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> in <code>knowledge_page_chunks.embedding</code> so stolpci <code>vector(N)</code>, <code>N</code> pa je enkrat zapisan kot <code>EMBEDDING_DIMENSIONS</code> v <code>packages/schemas/src/embedding.ts</code> – trenutno 1024, izvorna širina modela vgradnje, ki ga uporablja produkcija. Vsaka zahteva za vgradnjo pošlje to širino, zato ponudnik, ki bi odgovoril z drugo, glasno odpove, namesto da bi zapisal vektorje, ki jih baza zavrne. Prehod na model vgradnje druge širine pomeni urejanje te konstante, pisanje migracije, ki ponovno določi tip treh stolpcev, in ponovno vgrajevanje: vektorjev različnih širin ni mogoče pretvoriti, zato jih migracija nastavi na null, namesto da bi jih obrezala.",
-    "sharedNetwork": "Če Nessie poganjate poleg drugih aplikacij v skupnem omrežju Docker, dajte vsebniku njegove podatkovne baze drugačno ime. Storitev Compose projekta se imenuje <code>nessie-postgres</code> in nikoli <code>postgres</code>, ker ime storitve postane alias DNS v skupnem omrežju, trk pa povzroči, da <code>postgres:5432</code> kroži med dvema podatkovnima bazama."
+    "vectorWidth": "Širina vektorjev je del sheme, ne nastavitev. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> in <code>knowledge_page_chunks.embedding</code> so stolpci <code>vector(N)</code>, <code>N</code> pa je enkrat zapisan kot <code>EMBEDDING_DIMENSIONS</code> v <code>packages/schemas/src/embedding.ts</code> – trenutno 1024, izvorna širina modela vgradnje, ki ga uporablja produkcija. Vsaka zahteva za vgradnjo pošlje to širino, zato ponudnik, ki bi odgovoril z drugo, glasno odpove, namesto da bi zapisal vektorje, ki jih baza zavrne. Prehod na model vgradnje druge širine pomeni urejanje te konstante, pisanje migracije, ki ponovno določi tip treh stolpcev, in ponovno vgrajevanje: vektorjev različnih širin ni mogoče pretvoriti, zato jih migracija nastavi na null, namesto da bi jih obrezala."
   },
   "configuration": {
     "heading": "Nastavitve",
@@ -70,8 +64,7 @@
       "model": "Kam gre sklepanje. Glejte spodaj.",
       "publicUrls": "Uporabljeno za ustvarjanje preusmeritvenih URI-jev OAuth zunaj zahteve HTTP. API brez prvega ob času zahteve sproži napako.",
       "storage": "Mora biti <code>s3</code>. <code>filesystem</code> je privzet in je zavrnjen v načinih <code>hosted</code> in <code>selfHosted</code>, zato namestitev, ki tu nič ne nastavi, ne zažene in ne zapiše nalaganj na disk, do katerega nobeden drug vsebnik ne more dostopati."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> ima natančno obliko vseh, z izbirnimi bloki – objektna shramba, trezor skrivnosti, SSO, povezana pošta – zakomentiranimi na mestu. Celoten katalog, vključno z vsako izbirno nastavitvijo, je v <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Namestitev z Docker Compose",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Nadgradnja",
-    "steps": "Nadgradnja je <code>prisma migrate deploy</code> proti obstoječi podatkovni bazi, nato semena, nato <code>reconcile</code>. Iste tri ukaze kot pri prvi namestitvi.",
     "appUpdate": "V aplikaciji Nessie odprite meni svojega avatarja → Posodobi, da znova odprete razpoložljivo posodobitev, tudi po izbiri Ne zdaj. Po posodobitvi ostanete prijavljeni v isti račun.",
-    "tested": "Pot je preizkušena za pot, ki jo dejansko ubere obstoječa namestitev, namesto proti sveži podatkovni bazi: CI obnovi posnetek, vzet dvajset migracij nazaj, ga migrira na trenutni vrh, preveri shemo in zažene preverjanje delovanja nad osnovnimi tabelami. Vsaka izdaja znotraj tega zadnjega okna je dokazan vir nadgradnje. Mape migracij so po zavezi nespremenljive, korak lint pa spodleti gradnjo, če se ena preimenuje, preštevilči, izbriše ali spremeni, ker vse štiri pokvarijo <code>migrate deploy</code> za podatkovno bazo, ki je že zabeležila staro vrstico.",
-    "parked": "<strong>Ena neuspela migracija zaustavi vsako naslednjo namestitev.</strong> <code>migrate deploy</code> se ustavi pri prvi napaki in zavrne vsako poznejšo migracijo s <code>P3009</code>, zato namestitev ostane na stari izdaji, dokler je nekdo ročno ne očisti. Lastna produkcija projekta je en dan zavračala vsako namestitev na ta način. Očistiti jo pomeni potrditi, da se je neuspela migracija res povrnila – nobeden od predmetov, ki jih ustvari, ne sme obstajati, vse, kar spremeni, pa mora biti še v prvotni obliki – in šele nato jo razrešiti kot povrnjeno. Migracija, ki je bila delno uveljavljena, ni kandidat.",
-    "backupGap": "Varnostno kopiranje in obnova za samostojno namestitev Compose nista dokumentirana v repozitoriju, zato ta stran ne opisuje postopka zanju."
+    "parked": "<strong>Ena neuspela migracija zaustavi vsako naslednjo namestitev.</strong> <code>migrate deploy</code> se ustavi pri prvi napaki in zavrne vsako poznejšo migracijo s <code>P3009</code>, zato namestitev ostane na stari izdaji, dokler je nekdo ročno ne očisti. Lastna produkcija projekta je en dan zavračala vsako namestitev na ta način. Očistiti jo pomeni potrditi, da se je neuspela migracija res povrnila – nobeden od predmetov, ki jih ustvari, ne sme obstajati, vse, kar spremeni, pa mora biti še v prvotni obliki – in šele nato jo razrešiti kot povrnjeno. Migracija, ki je bila delno uveljavljena, ni kandidat."
   },
   "scaling": {
     "heading": "En stroj ali upravljani oblak",
     "proven": "V Nessie Cloud podatkovna baza, shramba, API, worker, skrbniška plošča in spletno mesto delujejo za obratnim posrednikom. Lokalna namestitev je namenjena uporabi na enem računalniku.",
     "enforced": "Razširitev čez en stroj spremeni tri stvari, ki so uveljavljene, ne priporočene. Zunaj načina <code>local</code> Nessie zažene API in worker kot ločena procesa in kot več kopij vsakega, zato je vsaka zmožnost, ki predpostavlja, da en proces poseduje disk stroja, zavrnjena: shramba datotek na disku (napaka pri zagonu), predloge izvajalnega okolja s ponudnikom <code>docker</code> (neaktivno, priprava pa glasno odpove) ter vgrajena orodja <code>file_read</code>, <code>file_write</code> in <code>file_glob</code> (neuspešen rezultat orodja, ki ga agent lahko prebere). Vsaka zavrnitev imenuje nastavitev, način in tisto, kar naj uporabite namesto nje.",
-    "cloud": "Za upravljani oblak repozitorij vsebuje drevo Terraform v <code>infrastructure/terraform/</code>, ki cilja Google Cloud: API kot storitev Cloud Run z najmanj eno instanco – ima trajen odjemalec Postgres <code>LISTEN</code> in izvaja vzdrževalne preglede, zato bi ga skaliranje na nič ustavilo dostavo v realnem času – worker kot bazen delavcev Cloud Run, ker ne veže vrat in Storitev nikoli ne bi postala pripravljena, opravilo za migracijo, ki pogojuje vsako izdajo, Cloud SQL za PostgreSQL 17 ter vedro GCS, do katerega se dostopa prek zaledja, združljivega s S3.",
-    "unwalked": "<strong>Ta pot je napisana, ne preizkušena.</strong> Repozitorij to pove jasno, to pove tudi ta stran: zanjo ne obstaja noben projekt Google Cloud, v drevesu nič ni bilo načrtovano ali uveljavljeno proti pravemu projektu, pot nalaganja v več delih v GCS ni preizkušena proti pravemu vedru, vrsta vira bazena delavcev ni potrjena, število posrednih skokov zaupanja vredno posrednika v njem pa je zasedena vrednost, ki jo je treba izmeriti, ne meritev. Skrbniška plošča in javno spletno mesto tam sploh nista modelirana. Obravnavajte jo kot izhodišče, ki ga preverite, ne kot podprto namestitev.",
     "dataPage": "Kje živijo podatki namestitve, kaj programska oprema hrani in kaj namenoma ne, je ločena stran: <eu>Narejeno v EU in kje so vaši podatki</eu>."
   },
   "hosted": {

@@ -11,8 +11,7 @@
       "<strong>Su OpenAI suderinama modelio galinė prieiga ir jos raktas.</strong> Per ją veikia ir agentai, ir įterpiniai. Žr. toliau „Inferencijos konfigūravimas“.",
       "<strong>Su S3 suderinama objektų saugykla</strong> reikalinga visiems diegimams, išskyrus vietinę kūrimo aplinką. Už <code>local</code> režimo ribų įkėlimas į vietinį diską atmetamas ir sistema nepasileidžia, o ne veikia ribotai. Žr. „Vienas kompiuteris arba valdoma debesijos aplinka“."
     ],
-    "tooling": "Toliau aprašytam konteinerių diegimui reikia Docker ir atvirkštinio tarpinio serverio, o iš interneto pasiekiamai sistemai – domeno ir TLS.",
-    "sizingGap": "Saugykloje nenurodyti aparatūros reikalavimai – minimalus procesoriaus, atminties ir disko dydis tam tikram žmonių skaičiui, todėl jų nenurodome ir čia."
+    "tooling": "Toliau aprašytam konteinerių diegimui reikia Docker ir atvirkštinio tarpinio serverio, o iš interneto pasiekiamai sistemai – domeno ir TLS."
   },
   "components": {
     "heading": "Komponentai ir jų ryšiai",
@@ -34,7 +33,6 @@
       "worker": "Agentų darbo koordinavimas ir foninės užduotys. Tikrina darbų eilę; prievado neatidaro."
     },
     "oneImage": "API ir darbo procesas naudoja <strong>vieną atvaizdą</strong>. Abu paketai glaudžiai susiję, todėl <code>Dockerfile.app</code> vieną kartą sukuria visą rinkinį, o darbo proceso konteineris pakeičia komandą į <code>node worker/dist/index.js</code>. <code>local</code> režimu atskiro darbo proceso konteinerio nėra: API jį vykdo savo procese.",
-    "noRedis": "<strong>Redis nenaudojamas.</strong> Ir darbų eilė, ir realiojo laiko duomenų perdavimas sąmoningai paremti Postgres. Dėl tos pačios priežasties Google Cloud konfigūracijoje pašalinti Pub/Sub ir Redis moduliai.",
     "ports": {
       "heading": "Prievadai",
       "local": "Vietinėje kūrimo aplinkoje API pagal numatytuosius nustatymus veikia per <code>5454</code>, o administravimo sąsaja – per <code>5455</code>. Atskirai saugyklos kopijai galima parinkti kitą porą aplinkoje arba saugyklos <code>.env</code> faile nustatant <code>NESSIE_API_PORT</code> ir <code>NESSIE_ADMIN_PORT</code>. Tas pačias reikšmes skaito visi saugyklos įrankiai, įskaitant naršyklės testus. Porą pasirinkite prieš paleisdami ir jos nekeiskite: perkėlus veikiančią paslaugą į kitą prievadą, administravimo sąsaja kreipsis į netinkamą API.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Paleidimas viename kompiuteryje kūrimui",
-    "intro": "Kuriant iš pirminio kodo reikia prieigos prie privačių deep.agent ir remember.ninja paketų. Išankstinius reikalavimus rasite <guide>sąrankos vadove</guide>.",
-    "afterInstall": "Kūrimo duomenų bazė klausosi prievado 55432. Toliau pateiktoms komandoms nustatykite <code>DATABASE_URL</code>.",
-    "afterEnv": "<code>pnpm dev</code> lygiagrečiai paleidžia API ir administravimo sąsają per 5454 ir 5455 prievadus su automatiniu atnaujinimu. Patikrinkite, ar API atsako į <code>GET /api/health</code>."
+    "intro": "Kuriant iš pirminio kodo reikia prieigos prie privačių deep.agent ir remember.ninja paketų. Išankstinius reikalavimus rasite <guide>sąrankos vadove</guide>."
   },
   "postgres": {
     "heading": "Postgres ir pgvector reikalavimas",
     "extensions": "Migracijos pačios sukuria tris plėtinius – <code>vector</code>, <code>pg_trgm</code> ir <code>pgcrypto</code>, todėl jas vykdančiam vaidmeniui reikia teisės kurti plėtinius. Valdomoje Postgres aplinkoje pirmiausia patikrinkite būtent tai.",
-    "vectorWidth": "Vektoriaus plotis yra schemos dalis, o ne nustatymas. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ir <code>knowledge_page_chunks.embedding</code> yra <code>vector(N)</code> stulpeliai, o <code>N</code> vieną kartą nurodytas kaip <code>EMBEDDING_DIMENSIONS</code> faile <code>packages/schemas/src/embedding.ts</code>. Dabar tai 1024 – produkcinėje aplinkoje naudojamo įterpinių modelio natūralus plotis. Kiekvienoje įterpinio užklausoje siunčiamas šis plotis, todėl kito pločio atsakymą teikiantis paslaugų teikėjas aiškiai nurodo klaidą, užuot įrašęs duomenų bazės atmetamus vektorius. Pereinant prie kito pločio įterpinių modelio reikia pakeisti konstantą, parašyti trijų stulpelių tipus keičiančią migraciją ir iš naujo sukurti įterpinius: skirtingo pločio vektorių konvertuoti negalima, todėl migracija juos pakeičia null reikšmėmis, o ne sutrumpina.",
-    "sharedNetwork": "Jei Nessie veikia kartu su kitomis programomis bendrame Docker tinkle, suteikite jos duomenų bazės konteineriui išskirtinį pavadinimą. Projekto Compose paslauga vadinama <code>nessie-postgres</code>, o ne <code>postgres</code>, nes paslaugos pavadinimas tampa bendro tinklo DNS alternatyviuoju vardu. Pavadinimų sutapimas paskirstytų <code>postgres:5432</code> užklausas tarp dviejų duomenų bazių."
+    "vectorWidth": "Vektoriaus plotis yra schemos dalis, o ne nustatymas. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> ir <code>knowledge_page_chunks.embedding</code> yra <code>vector(N)</code> stulpeliai, o <code>N</code> vieną kartą nurodytas kaip <code>EMBEDDING_DIMENSIONS</code> faile <code>packages/schemas/src/embedding.ts</code>. Dabar tai 1024 – produkcinėje aplinkoje naudojamo įterpinių modelio natūralus plotis. Kiekvienoje įterpinio užklausoje siunčiamas šis plotis, todėl kito pločio atsakymą teikiantis paslaugų teikėjas aiškiai nurodo klaidą, užuot įrašęs duomenų bazės atmetamus vektorius. Pereinant prie kito pločio įterpinių modelio reikia pakeisti konstantą, parašyti trijų stulpelių tipus keičiančią migraciją ir iš naujo sukurti įterpinius: skirtingo pločio vektorių konvertuoti negalima, todėl migracija juos pakeičia null reikšmėmis, o ne sutrumpina."
   },
   "configuration": {
     "heading": "Konfigūracija",
@@ -70,8 +64,7 @@
       "model": "Inferencijos galinė prieiga. Žr. toliau.",
       "publicUrls": "Naudojami OAuth peradresavimo URI sukurti už HTTP užklausos ribų. Be pirmojo API pateikia klaidą užklausos metu.",
       "storage": "Turi būti <code>s3</code>. Numatytoji reikšmė <code>filesystem</code> atmetama <code>hosted</code> ir <code>selfHosted</code> režimais, todėl nieko nenustačius sistema nepasileis, užuot įrašius failus į diską, kurio kiti konteineriai negali skaityti."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> pateikia tikslią visų šių nustatymų formą, o pasirinktiniai blokai – objektų saugykla, paslapčių saugykla, SSO ir prijungtas paštas – palikti kaip komentarai. Visas sąrašas su pasirinktiniais nustatymais yra <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Diegimas naudojant Docker Compose",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Atnaujinimas",
-    "steps": "Atnaujinant esamai duomenų bazei vykdoma <code>prisma migrate deploy</code>, tada įrašomi pradiniai duomenys ir vykdoma <code>reconcile</code>. Tai tos pačios trys komandos kaip pirmą kartą diegiant.",
     "appUpdate": "Nessie programėlėje atverkite savo avataro meniu → Atnaujinti, kad vėl atvertumėte galimą naujinimą, net pasirinkę Ne dabar. Atnaujinus programą, prisijungimas prie tos pačios paskyros išlieka.",
-    "tested": "Atnaujinimo kelias tikrinamas taip, kaip juo naudojasi esamas diegimas, o ne su tuščia duomenų baze: CI atkuria dvidešimčia migracijų senesnę momentinę kopiją, pritaiko migracijas iki dabartinės versijos, patikrina schemą ir pagrindines lenteles. Bet kuri šio laikotarpio versija yra patikrintas atnaujinimo pradžios taškas. Įtrauktų į Git migracijų aplankų keisti negalima; lint nutraukia kūrimą, jei kuris nors pervadintas, pernumeruotas, ištrintas ar pakeistas, nes visi šie veiksmai sugadina <code>migrate deploy</code> duomenų bazei, kurioje jau įrašyta senoji eilutė.",
-    "parked": "<strong>Viena nepavykusi migracija sustabdo visus vėlesnius diegimus.</strong> <code>migrate deploy</code> sustoja ties pirma klaida ir atmeta visas vėlesnes migracijas su <code>P3009</code>, todėl lieka senoji sistemos versija, kol kas nors problemą pašalina rankiniu būdu. Paties projekto produkcinė aplinka dėl to visą dieną atmetė diegimus. Prieš pažymint migraciją atšaukta būtina įsitikinti, kad ji tikrai atšaukta: neturi būti nė vieno jos sukurto objekto, o pakeisti objektai turi būti pradinės būsenos. Iš dalies pritaikytai migracijai to daryti negalima.",
-    "backupGap": "Savarankiškai diegiamai Compose sistemai atsarginių kopijų kūrimas ir atkūrimas saugykloje neaprašytas, todėl šiame puslapyje procedūros nepateikiame."
+    "parked": "<strong>Viena nepavykusi migracija sustabdo visus vėlesnius diegimus.</strong> <code>migrate deploy</code> sustoja ties pirma klaida ir atmeta visas vėlesnes migracijas su <code>P3009</code>, todėl lieka senoji sistemos versija, kol kas nors problemą pašalina rankiniu būdu. Paties projekto produkcinė aplinka dėl to visą dieną atmetė diegimus. Prieš pažymint migraciją atšaukta būtina įsitikinti, kad ji tikrai atšaukta: neturi būti nė vieno jos sukurto objekto, o pakeisti objektai turi būti pradinės būsenos. Iš dalies pritaikytai migracijai to daryti negalima."
   },
   "scaling": {
     "heading": "Vienas kompiuteris arba valdoma debesijos aplinka",
     "proven": "Nessie Cloud duomenų bazę, saugyklą, API, darbo procesą, administravimo sąsają ir svetainę paleidžia už atvirkštinio tarpinio serverio. Vietinis diegimas skirtas naudoti viename kompiuteryje.",
     "enforced": "Išplečiant sistemą į daugiau nei vieną kompiuterį, privalomai keičiasi trys dalykai. Už <code>local</code> režimo ribų Nessie paleidžia API ir darbo procesą atskirai, po kelias kiekvieno kopijas, todėl atmetamos galimybės, kurioms reikia, kad vienas procesas valdytų kompiuterio diską: failų sistemos objektų saugykla (sistema nepasileidžia), vykdymo aplinkos šablonai su <code>docker</code> teikėju (neveikia, o aplinkos sukūrimas pateikia aiškią klaidą) ir integruoti <code>file_read</code>, <code>file_write</code> bei <code>file_glob</code> įrankiai (agentas gauna nesėkmingo iškvietimo rezultatą). Kiekvienas atmetimas nurodo nustatymą, režimą ir alternatyvą.",
-    "cloud": "Valdomai debesijos aplinkai saugykloje yra Google Cloud skirta Terraform konfigūracija <code>infrastructure/terraform/</code>: API veikia kaip Cloud Run paslauga su bent vienu egzemplioriumi – ji palaiko nuolatinį Postgres <code>LISTEN</code> klientą ir atlieka priežiūros darbus, todėl sumažinus iki nulio sustotų realiojo laiko pranešimai; darbo procesas veikia Cloud Run darbo procesų telkinyje, nes neatidaro prievado ir įprasta paslauga niekada netaptų parengta; migracijos užduotis yra būtina kiekvieno diegimo sąlyga; naudojama Cloud SQL for PostgreSQL 17 ir per su S3 suderinamą sąsają pasiekiama GCS saugykla.",
-    "unwalked": "<strong>Šis kelias aprašytas, bet neišbandytas.</strong> Tai aiškiai nurodyta saugykloje ir šiame puslapyje: jam nesukurtas Google Cloud projektas, konfigūracija neplanuota ir nepritaikyta tikram projektui, daugiadalis įkėlimas į GCS neišbandytas su tikra saugykla, darbo procesų telkinio ištekliaus tipas nepatvirtintas, o patikimų tarpinių serverių skaičius yra tik vieta būsimam matavimui. Administravimo sąsaja ir viešoji svetainė ten apskritai neaprašytos. Laikykite tai pradžios tašku, kurį turite patikrinti, o ne palaikomu diegimo būdu.",
     "dataPage": "Apie tai, kur laikomi diegimo duomenys, ką programinė įranga saugo ir ko sąmoningai nesaugo, skaitykite atskirame puslapyje: <eu>Sukurta ES ir kur laikomi jūsų duomenys</eu>."
   },
   "hosted": {

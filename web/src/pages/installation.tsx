@@ -50,7 +50,6 @@ const Components = ({ copy }: { copy: Installation['components'] }) => (
       </tbody>
     </table>
     <p><Rich text={copy.oneImage} /></p>
-    <p><Rich text={copy.noRedis} /></p>
 
     <h3 id="ports">{copy.ports.heading}</h3>
     <p><Rich text={copy.ports.local} /></p>
@@ -95,7 +94,6 @@ const Configuration = ({ copy }: { copy: Installation['configuration'] }) => (
         ))}
       </tbody>
     </table>
-    <p><Rich text={copy.example} /></p>
   </>
 )
 
@@ -189,14 +187,12 @@ bash scripts/self-host.sh`}</Sample>
         ))}
       </ul>
       <p>{copy.needs.tooling}</p>
-      <p className="n-placeholder">{copy.needs.sizingGap}</p>
 
       <Components copy={copy.components} />
 
       <h2 id="postgres">{copy.postgres.heading}</h2>
       <p><Rich text={copy.postgres.extensions} /></p>
       <p><Rich text={copy.postgres.vectorWidth} /></p>
-      <p><Rich text={copy.postgres.sharedNetwork} /></p>
 
       <Configuration copy={copy.configuration} />
 
@@ -227,17 +223,12 @@ bash scripts/self-host.sh`}</Sample>
       <Domain copy={copy.domain} />
 
       <h2 id="upgrading">{copy.upgrading.heading}</h2>
-      <p><Rich text={copy.upgrading.steps} /></p>
       <p><Rich text={copy.upgrading.appUpdate} /></p>
-      <p><Rich text={copy.upgrading.tested} /></p>
       <p><Rich text={copy.upgrading.parked} /></p>
-      <p className="n-placeholder">{copy.upgrading.backupGap}</p>
 
       <h2 id="troubleshooting">{copy.scaling.heading}</h2>
       <p>{copy.scaling.proven}</p>
       <p><Rich text={copy.scaling.enforced} /></p>
-      <p><Rich text={copy.scaling.cloud} /></p>
-      <p><Rich text={copy.scaling.unwalked} /></p>
       <p><Rich tags={{ eu: euLink }} text={copy.scaling.dataPage} /></p>
     </>
   )

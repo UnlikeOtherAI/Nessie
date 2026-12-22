@@ -11,8 +11,7 @@
       "<strong>Un endpoint di modello compatibile con OpenAI e una chiave per accedervi.</strong> Sia gli agenti sia gli embedding lo utilizzano. Vedi «Configurare l'inferenza» più avanti.",
       "<strong>Archiviazione a oggetti compatibile con S3</strong>, per ogni distribuzione diversa da quella di sviluppo locale. I caricamenti su disco locale vengono rifiutati fuori dalla modalità <code>local</code> e il rifiuto causa un errore di avvio, non un avvio degradato: vedi «Una macchina o un cloud gestito»."
     ],
-    "tooling": "Docker e un reverse proxy sono necessari per la procedura con container descritta più avanti; per qualsiasi servizio raggiungibile da Internet servono anche un dominio e TLS.",
-    "sizingGap": "Il repository non indica il dimensionamento hardware, cioè CPU, memoria e disco minimi per un dato numero di persone; questa pagina non lo specifica quindi a sua volta."
+    "tooling": "Docker e un reverse proxy sono necessari per la procedura con container descritta più avanti; per qualsiasi servizio raggiungibile da Internet servono anche un dominio e TLS."
   },
   "components": {
     "heading": "I componenti e come si integrano",
@@ -34,7 +33,6 @@
       "worker": "Orchestrazione degli agenti ed esecuzioni in background. Interroga la coda dei processi e non apre porte."
     },
     "oneImage": "L'API e il worker formano <strong>un'unica immagine</strong>. I due pacchetti sono strettamente interconnessi, quindi <code>Dockerfile.app</code> compila l'intero insieme una sola volta e il container del worker sostituisce il comando con <code>node worker/dist/index.js</code>. In modalità <code>local</code> non esiste un container worker: l'API esegue il worker incorporato nel proprio processo.",
-    "noRedis": "<strong>Redis non viene usato.</strong> Sia la coda dei processi sia il trasporto in tempo reale si basano su Postgres per scelta, non per omissione: per lo stesso motivo la configurazione Google Cloud elimina i moduli Pub/Sub e Redis.",
     "ports": {
       "heading": "Porte",
       "local": "Nello sviluppo locale, per impostazione predefinita l'API usa la porta <code>5454</code> e l'admin la <code>5455</code>. Un checkout può usare una coppia propria impostando <code>NESSIE_API_PORT</code> e <code>NESSIE_ADMIN_PORT</code> nell'ambiente o nel file <code>.env</code> del repository; tutti gli strumenti del repository, comprese le suite di test del browser, leggono gli stessi due valori. Scegli la coppia prima dell'avvio e mantienila: spostare un servizio in esecuzione su un'altra porta fa sì che l'admin comunichi con l'API sbagliata.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Esecuzione su una macchina per lo sviluppo",
-    "intro": "La compilazione dai sorgenti richiede l’accesso ai pacchetti privati deep.agent e remember.ninja. Consulta la <guide>guida alla configurazione</guide> per i prerequisiti.",
-    "afterInstall": "Il database di sviluppo è in ascolto sulla porta 55432. Imposta <code>DATABASE_URL</code> per i comandi qui sotto.",
-    "afterEnv": "<code>pnpm dev</code> esegue API e admin in parallelo con hot reload, sulle porte 5454 e 5455. Verifica che l'API risponda con <code>GET /api/health</code>."
+    "intro": "La compilazione dai sorgenti richiede l’accesso ai pacchetti privati deep.agent e remember.ninja. Consulta la <guide>guida alla configurazione</guide> per i prerequisiti."
   },
   "postgres": {
     "heading": "Postgres e il requisito pgvector",
     "extensions": "Le migrazioni creano tre estensioni: <code>vector</code>, <code>pg_trgm</code> e <code>pgcrypto</code>. Il ruolo che le esegue deve quindi avere il permesso di creare estensioni. Su un Postgres gestito, verifica questo requisito prima di ogni altra cosa.",
-    "vectorWidth": "La dimensione dei vettori fa parte dello schema e non è un'impostazione. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> e <code>knowledge_page_chunks.embedding</code> sono colonne <code>vector(N)</code>; <code>N</code> è definito una sola volta come <code>EMBEDDING_DIMENSIONS</code> in <code>packages/schemas/src/embedding.ts</code>: attualmente è 1024, la dimensione nativa del modello di embedding usato in produzione. Ogni richiesta di embedding invia tale dimensione, quindi un provider che risponde con una dimensione diversa produce un errore esplicito anziché scrivere vettori rifiutati dal database. Passare a un modello di embedding con dimensione diversa richiede di modificare la costante, scrivere una migrazione che cambi il tipo delle tre colonne e rigenerare gli embedding: vettori di dimensioni diverse non sono convertibili, quindi la migrazione li imposta a null anziché troncarli.",
-    "sharedNetwork": "Se esegui Nessie accanto ad altre applicazioni su una rete Docker condivisa, assegna un nome distinto al suo container database. Il servizio Compose del progetto si chiama <code>nessie-postgres</code>, mai <code>postgres</code>, perché il nome del servizio diventa un alias DNS sulla rete condivisa e una collisione farebbe alternare <code>postgres:5432</code> tra due database."
+    "vectorWidth": "La dimensione dei vettori fa parte dello schema e non è un'impostazione. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code> e <code>knowledge_page_chunks.embedding</code> sono colonne <code>vector(N)</code>; <code>N</code> è definito una sola volta come <code>EMBEDDING_DIMENSIONS</code> in <code>packages/schemas/src/embedding.ts</code>: attualmente è 1024, la dimensione nativa del modello di embedding usato in produzione. Ogni richiesta di embedding invia tale dimensione, quindi un provider che risponde con una dimensione diversa produce un errore esplicito anziché scrivere vettori rifiutati dal database. Passare a un modello di embedding con dimensione diversa richiede di modificare la costante, scrivere una migrazione che cambi il tipo delle tre colonne e rigenerare gli embedding: vettori di dimensioni diverse non sono convertibili, quindi la migrazione li imposta a null anziché troncarli."
   },
   "configuration": {
     "heading": "Configurazione",
@@ -70,8 +64,7 @@
       "model": "La destinazione dell'inferenza. Vedi più avanti.",
       "publicUrls": "Usati per generare gli URI di reindirizzamento OAuth fuori da una richiesta HTTP. Senza il primo, l'API genera un errore al momento della richiesta.",
       "storage": "Deve essere <code>s3</code>. <code>filesystem</code> è il valore predefinito e viene rifiutato nelle modalità <code>hosted</code> e <code>selfHosted</code>, quindi una distribuzione che non imposta nulla qui non si avvia, anziché scrivere i caricamenti su un disco che gli altri container non possono leggere."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> mostra il formato esatto di tutte queste impostazioni, con i blocchi opzionali — archiviazione a oggetti, vault dei segreti, SSO e posta collegata — già presenti ma commentati. Il catalogo completo, incluse tutte le impostazioni opzionali, è in <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Distribuzione con Docker Compose",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Aggiornamento",
-    "steps": "Un aggiornamento consiste nell'eseguire <code>prisma migrate deploy</code> sul database esistente, poi i seed e infine <code>reconcile</code>: gli stessi tre comandi della prima distribuzione.",
     "appUpdate": "Nell’app Nessie, apri il menu del tuo avatar → Aggiorna Nessie per riaprire un aggiornamento disponibile, anche dopo aver scelto Non ora. Dopo l’aggiornamento, la sessione resta aperta con lo stesso account.",
-    "tested": "Il percorso viene testato su quello effettivamente seguito da una distribuzione esistente, anziché su un database nuovo: CI ripristina uno snapshot risalente a venti migrazioni prima, lo migra alla versione corrente, convalida lo schema ed esegue uno smoke test sulle tabelle principali. Ogni rilascio compreso in quella finestra è una sorgente di aggiornamento verificata. Le cartelle delle migrazioni sono immutabili dopo il commit e un controllo di lint fa fallire la compilazione se una viene rinominata, rinumerata, eliminata o modificata, perché tutte e quattro le azioni interrompono <code>migrate deploy</code> su un database che ha già registrato la vecchia riga.",
-    "parked": "<strong>Una migrazione fallita blocca tutte le distribuzioni successive.</strong> <code>migrate deploy</code> si ferma al primo errore e rifiuta ogni migrazione successiva con <code>P3009</code>; l'installazione rimane quindi sul vecchio rilascio finché qualcuno non risolve il problema manualmente. La stessa produzione del progetto ha rifiutato ogni distribuzione per un giorno per questo motivo. Per risolvere il problema occorre verificare che la migrazione fallita sia stata davvero annullata — nessuno degli oggetti che crea deve esistere e quelli che modifica devono conservare la struttura originale — e solo allora registrarla come annullata. Non farlo se la migrazione è stata applicata parzialmente.",
-    "backupGap": "Il repository non documenta backup e ripristino per la distribuzione Compose self-hosted, quindi questa pagina non descrive una procedura."
+    "parked": "<strong>Una migrazione fallita blocca tutte le distribuzioni successive.</strong> <code>migrate deploy</code> si ferma al primo errore e rifiuta ogni migrazione successiva con <code>P3009</code>; l'installazione rimane quindi sul vecchio rilascio finché qualcuno non risolve il problema manualmente. La stessa produzione del progetto ha rifiutato ogni distribuzione per un giorno per questo motivo. Per risolvere il problema occorre verificare che la migrazione fallita sia stata davvero annullata — nessuno degli oggetti che crea deve esistere e quelli che modifica devono conservare la struttura originale — e solo allora registrarla come annullata. Non farlo se la migrazione è stata applicata parzialmente."
   },
   "scaling": {
     "heading": "Una macchina o un cloud gestito",
     "proven": "Nessie Cloud esegue database, archiviazione, API, worker, admin e sito web dietro un reverse proxy. Un’installazione locale è destinata all’uso su una sola macchina.",
     "enforced": "La distribuzione su più macchine comporta tre cambiamenti, tutti obbligatori e non semplici raccomandazioni. Fuori dalla modalità <code>local</code> Nessie esegue API e worker come processi separati e in più copie ciascuno; pertanto rifiuta le funzioni che presuppongono che un solo processo controlli il disco della macchina: archiviazione a oggetti su filesystem (errore di avvio), modelli di ambiente di esecuzione con il provider <code>docker</code> (inattivi, con errore esplicito nel provisioning) e strumenti integrati <code>file_read</code>, <code>file_write</code> e <code>file_glob</code> (un risultato di errore leggibile dall'agente). Ogni rifiuto indica l'impostazione, la modalità e l'alternativa da usare.",
-    "cloud": "Per un cloud gestito il repository contiene una configurazione Terraform in <code>infrastructure/terraform/</code> destinata a Google Cloud: l'API come servizio Cloud Run con almeno un'istanza — mantiene un client Postgres <code>LISTEN</code> persistente ed esegue controlli periodici di manutenzione, quindi ridurla a zero interrompe la consegna in tempo reale —, il worker come pool di worker Cloud Run, perché non apre porte e un Service non sarebbe mai pronto, un job di migrazione che controlla ogni rilascio, Cloud SQL per PostgreSQL 17 e un bucket GCS raggiunto tramite il backend compatibile con S3.",
-    "unwalked": "<strong>Questo percorso è stato scritto ma non sperimentato.</strong> Il repository lo dice chiaramente, come questa pagina: non esiste un progetto Google Cloud dedicato, nessuna parte della configurazione è stata pianificata o applicata a un progetto reale, il caricamento multipart su GCS non è stato testato con un bucket reale, il tipo di risorsa del pool di worker non è stato convalidato e il numero di passaggi dei proxy attendibili è un segnaposto da misurare, non una misura. Admin e sito pubblico non sono affatto modellati. Consideralo un punto di partenza da verificare, non una distribuzione supportata.",
     "dataPage": "Una pagina separata spiega dove risiedono i dati di una distribuzione, cosa conserva il software e cosa sceglie di non conservare: <eu>Realizzato nell'UE e dove risiedono i tuoi dati</eu>."
   },
   "hosted": {

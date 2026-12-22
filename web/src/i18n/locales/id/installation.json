@@ -11,8 +11,7 @@
       "<strong>Endpoint model yang kompatibel dengan OpenAI beserta kuncinya.</strong> Agen dan embedding sama-sama menggunakannya. Lihat “Mengonfigurasi inferensi” di bawah.",
       "<strong>Penyimpanan objek yang kompatibel dengan S3</strong>, untuk setiap penerapan selain lingkungan pengembang lokal. Unggahan pada disk lokal ditolak di luar mode <code>local</code>, dan penolakan itu menggagalkan proses mulai, bukan sekadar mengurangi fungsi. Lihat “Satu mesin atau cloud terkelola”."
     ],
-    "tooling": "Docker dan reverse proxy diperlukan untuk metode kontainer yang dijelaskan di bawah, serta domain dan TLS untuk apa pun yang dapat diakses dari internet.",
-    "sizingGap": "Ukuran perangkat keras—CPU, memori, dan disk minimum untuk jumlah pengguna tertentu—tidak disebutkan di repositori, sehingga halaman ini juga tidak mencantumkannya."
+    "tooling": "Docker dan reverse proxy diperlukan untuk metode kontainer yang dijelaskan di bawah, serta domain dan TLS untuk apa pun yang dapat diakses dari internet."
   },
   "components": {
     "heading": "Komponen dan hubungan di antaranya",
@@ -34,7 +33,6 @@
       "worker": "Orkestrasi agen dan eksekusi latar belakang. Memeriksa antrean pekerjaan secara berkala; tidak membuka port."
     },
     "oneImage": "API dan worker menggunakan <strong>satu image</strong>. Kedua paket saling terkait erat, sehingga <code>Dockerfile.app</code> membangun seluruh tim sekali saja dan kontainer worker mengganti perintahnya menjadi <code>node worker/dist/index.js</code>. Dalam mode <code>local</code> tidak ada kontainer worker: API menjalankan worker di dalam prosesnya sendiri.",
-    "noRedis": "<strong>Tidak ada Redis.</strong> Antrean pekerjaan dan transport realtime sama-sama menggunakan Postgres berdasarkan keputusan desain, bukan karena terlewat. Pohon Google Cloud menghapus modul Pub/Sub dan Redis karena alasan yang sama.",
     "ports": {
       "heading": "Port",
       "local": "Dalam pengembangan lokal, API secara default menggunakan <code>5454</code> dan admin menggunakan <code>5455</code>. Checkout dapat memakai pasangan port sendiri dengan menetapkan <code>NESSIE_API_PORT</code> dan <code>NESSIE_ADMIN_PORT</code> di lingkungan atau di <code>.env</code> repositori; semua alat di repositori, termasuk rangkaian tes browser, membaca dua nilai yang sama. Pilih pasangan port sebelum memulai dan pertahankan: memindahkan layanan yang sedang berjalan ke port lain membuat admin berkomunikasi dengan API yang salah.",
@@ -42,16 +40,12 @@
     }
   },
   "development": {
-    "heading": "Menjalankan pada satu mesin untuk pengembangan",
-    "intro": "Membangun dari kode sumber memerlukan akses ke paket privat deep.agent dan remember.ninja. Lihat <guide>panduan penyiapan</guide> untuk prasyaratnya.",
-    "afterInstall": "Database pengembangan mendengarkan pada port 55432. Atur <code>DATABASE_URL</code> untuk perintah di bawah.",
-    "afterEnv": "<code>pnpm dev</code> menjalankan API dan admin secara paralel dengan hot reload, pada port 5454 dan 5455. Periksa apakah API merespons dengan <code>GET /api/health</code>."
+    "intro": "Membangun dari kode sumber memerlukan akses ke paket privat deep.agent dan remember.ninja. Lihat <guide>panduan penyiapan</guide> untuk prasyaratnya."
   },
   "postgres": {
     "heading": "Postgres dan persyaratan pgvector",
     "extensions": "Tiga ekstensi dibuat oleh migrasi itu sendiri—<code>vector</code>, <code>pg_trgm</code>, dan <code>pgcrypto</code>—sehingga peran yang menjalankannya harus diizinkan membuat ekstensi. Pada Postgres terkelola, periksa hal ini terlebih dahulu.",
-    "vectorWidth": "Lebar vektor merupakan bagian dari skema, bukan pengaturan. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code>, dan <code>knowledge_page_chunks.embedding</code> adalah kolom <code>vector(N)</code>, dan <code>N</code> dinyatakan sekali sebagai <code>EMBEDDING_DIMENSIONS</code> di <code>packages/schemas/src/embedding.ts</code>—saat ini 1024, lebar asli model embedding yang digunakan di produksi. Setiap permintaan embedding mengirimkan lebar itu, sehingga penyedia yang merespons dengan lebar lain akan gagal secara jelas, bukan menulis vektor yang ditolak database. Beralih ke model embedding dengan lebar berbeda mengharuskan Anda mengubah konstanta tersebut, menulis migrasi yang mengubah tipe ketiga kolom, dan membuat ulang embedding: vektor dengan lebar berbeda tidak dapat dikonversi, sehingga migrasi mengosongkannya menjadi null, bukan memangkasnya.",
-    "sharedNetwork": "Jika Anda menjalankan Nessie bersama aplikasi lain pada jaringan Docker bersama, beri nama yang berbeda untuk kontainer database-nya. Layanan Compose proyek ini bernama <code>nessie-postgres</code>, bukan <code>postgres</code>, karena nama layanan menjadi alias DNS pada jaringan bersama dan benturan nama membuat <code>postgres:5432</code> bergilir antara dua database."
+    "vectorWidth": "Lebar vektor merupakan bagian dari skema, bukan pengaturan. <code>thoughts.embedding</code>, <code>thought_recalls.query_embedding</code>, dan <code>knowledge_page_chunks.embedding</code> adalah kolom <code>vector(N)</code>, dan <code>N</code> dinyatakan sekali sebagai <code>EMBEDDING_DIMENSIONS</code> di <code>packages/schemas/src/embedding.ts</code>—saat ini 1024, lebar asli model embedding yang digunakan di produksi. Setiap permintaan embedding mengirimkan lebar itu, sehingga penyedia yang merespons dengan lebar lain akan gagal secara jelas, bukan menulis vektor yang ditolak database. Beralih ke model embedding dengan lebar berbeda mengharuskan Anda mengubah konstanta tersebut, menulis migrasi yang mengubah tipe ketiga kolom, dan membuat ulang embedding: vektor dengan lebar berbeda tidak dapat dikonversi, sehingga migrasi mengosongkannya menjadi null, bukan memangkasnya."
   },
   "configuration": {
     "heading": "Konfigurasi",
@@ -70,8 +64,7 @@
       "model": "Tujuan inferensi. Lihat di bawah.",
       "publicUrls": "Digunakan untuk membuat URI pengalihan OAuth di luar permintaan HTTP. API akan gagal saat permintaan tanpa nilai pertama.",
       "storage": "Harus <code>s3</code>. <code>filesystem</code> adalah default dan ditolak dalam mode <code>hosted</code> dan <code>selfHosted</code>, sehingga penerapan yang tidak menetapkan nilai ini gagal dimulai, bukan menulis unggahan ke disk yang tidak dapat dibaca kontainer lain."
-    },
-    "example": "<code>infrastructure/compose/.env.prod.example</code> menunjukkan bentuk persis semuanya, dengan blok opsional—penyimpanan objek, vault rahasia, SSO, dan email terhubung—sudah tersedia sebagai komentar. Katalog lengkap, termasuk setiap pengaturan opsional, ada di <code>docs/deployment/configuration.md</code>."
+    }
   },
   "compose": {
     "heading": "Menerapkan dengan Docker Compose",
@@ -127,18 +120,13 @@
   },
   "upgrading": {
     "heading": "Meningkatkan versi",
-    "steps": "Peningkatan versi menjalankan <code>prisma migrate deploy</code> pada database yang ada, lalu seed, kemudian <code>reconcile</code>. Ketiga perintahnya sama seperti pada penerapan pertama.",
     "appUpdate": "Di aplikasi Nessie, buka menu avatar Anda → Perbarui untuk membuka kembali pembaruan yang tersedia, bahkan setelah memilih Jangan sekarang. Setelah pembaruan, Anda tetap masuk ke akun yang sama.",
-    "tested": "Jalur ini diuji sesuai proses yang benar-benar dilalui deployment yang sudah berjalan, bukan terhadap database baru: CI memulihkan snapshot yang tertinggal dua puluh migrasi, memigrasikannya ke versi terkini, memvalidasi skema, dan menjalankan smoke test pada tabel inti. Setiap rilis dalam rentang tersebut terbukti dapat menjadi sumber peningkatan versi. Folder migrasi tidak boleh diubah setelah di-commit, dan langkah lint menggagalkan build jika folder diganti nama, diubah nomornya, dihapus, atau dimodifikasi, karena keempatnya merusak <code>migrate deploy</code> untuk database yang sudah mencatat entri lama.",
-    "parked": "<strong>Satu migrasi yang gagal menghentikan semua penerapan setelahnya.</strong> <code>migrate deploy</code> berhenti pada kegagalan pertama dan menolak setiap migrasi berikutnya dengan <code>P3009</code>, sehingga instalasi tetap pada rilis lama sampai seseorang menanganinya secara manual. Produksi proyek ini sendiri pernah menolak setiap penerapan selama sehari karena hal ini. Untuk menanganinya, pastikan migrasi yang gagal benar-benar telah di-rollback—tidak boleh ada objek yang dibuatnya, dan apa pun yang diubahnya harus tetap dalam bentuk semula—baru kemudian tandai sebagai di-rollback. Migrasi yang diterapkan sebagian tidak memenuhi syarat.",
-    "backupGap": "Pencadangan dan pemulihan untuk penerapan Compose yang dihosting sendiri tidak didokumentasikan di repositori, sehingga halaman ini tidak menjelaskan prosedurnya."
+    "parked": "<strong>Satu migrasi yang gagal menghentikan semua penerapan setelahnya.</strong> <code>migrate deploy</code> berhenti pada kegagalan pertama dan menolak setiap migrasi berikutnya dengan <code>P3009</code>, sehingga instalasi tetap pada rilis lama sampai seseorang menanganinya secara manual. Produksi proyek ini sendiri pernah menolak setiap penerapan selama sehari karena hal ini. Untuk menanganinya, pastikan migrasi yang gagal benar-benar telah di-rollback—tidak boleh ada objek yang dibuatnya, dan apa pun yang diubahnya harus tetap dalam bentuk semula—baru kemudian tandai sebagai di-rollback. Migrasi yang diterapkan sebagian tidak memenuhi syarat."
   },
   "scaling": {
     "heading": "Satu mesin atau cloud terkelola",
     "proven": "Nessie Cloud menjalankan database, penyimpanan, API, worker, admin, dan situs web di belakang reverse proxy. Instalasi lokal ditujukan untuk digunakan pada satu mesin.",
     "enforced": "Penskalaan ke lebih dari satu mesin mengubah tiga hal yang semuanya ditegakkan, bukan sekadar disarankan. Di luar mode <code>local</code>, Nessie menjalankan API dan worker sebagai proses terpisah dan masing-masing dalam beberapa salinan, sehingga kemampuan apa pun yang mengasumsikan satu proses memiliki disk mesin ditolak: penyimpanan objek filesystem (gagal saat mulai), template lingkungan eksekusi dengan penyedia <code>docker</code> (tidak aktif dan provisioning gagal secara jelas), serta alat bawaan <code>file_read</code>, <code>file_write</code>, dan <code>file_glob</code> (hasil alat gagal yang dapat dibaca agen). Setiap penolakan menyebutkan pengaturan, mode, dan alternatif yang harus digunakan.",
-    "cloud": "Untuk cloud terkelola, repositori menyediakan pohon Terraform di <code>infrastructure/terraform/</code> yang menargetkan Google Cloud: API sebagai layanan Cloud Run dengan minimal satu instance—API mempertahankan klien Postgres <code>LISTEN</code> dan menjalankan penyisiran pemeliharaan, sehingga penskalaan ke nol menghentikan pengiriman realtime—worker sebagai pool worker Cloud Run karena tidak membuka port dan Service tidak akan pernah siap, pekerjaan migrasi yang menjadi gerbang setiap rollout, Cloud SQL untuk PostgreSQL 17, dan bucket GCS yang diakses melalui backend yang kompatibel dengan S3.",
-    "unwalked": "<strong>Jalur itu sudah ditulis, tetapi belum dijalankan.</strong> Repositori menyatakannya dengan jelas, begitu pula halaman ini: belum ada proyek Google Cloud untuknya, tidak ada bagian dari pohon tersebut yang telah direncanakan atau diterapkan terhadap proyek nyata, jalur unggahan multipart ke GCS belum diuji terhadap bucket nyata, tipe resource pool worker belum divalidasi, dan jumlah hop trusted proxy di dalamnya adalah nilai sementara yang harus diukur, bukan hasil pengukuran. Admin dan situs publik sama sekali belum dimodelkan di sana. Anggap ini sebagai titik awal yang perlu Anda verifikasi, bukan penerapan yang didukung.",
     "dataPage": "Lokasi data penerapan, apa yang disimpan perangkat lunak, dan apa yang sengaja tidak disimpannya dijelaskan pada halaman terpisah: <eu>Dibuat di EU, dan lokasi data Anda</eu>."
   },
   "hosted": {
