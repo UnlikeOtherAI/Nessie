@@ -148,7 +148,16 @@ async function check(browser, { platform, formFactor, width, received }, flowChe
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(startMailReaderSession, 'en-GB')
   await page.addInitScript(installBridge, { platform, formFactor, nativeAdmin })
-  await page.route('**/api/**', route => fixtures.respond(route, route.request()))
+  await page.route('**/api/**', async route => {
+    try {
+      await fixtures.respond(route, route.request())
+    } catch (error) {
+      // Report missing fixtures against the current flow without terminating the
+      // process before the other layouts can finish.
+      errors.push(error.message)
+      await route.abort().catch(() => {})
+    }
+  })
   const command = async (id, choice, activate = false, payload) => {
     const handle = await page.waitForFunction(({ id, choice, activate, payload }) => {
       const { owner, revision, screen } = window.probe
