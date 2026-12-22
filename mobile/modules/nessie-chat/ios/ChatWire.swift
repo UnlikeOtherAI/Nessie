@@ -115,11 +115,27 @@ struct AdminSnapshot: Decodable {
     let danger: Bool?
   }
 
+  struct Diagram: Decodable {
+    struct Node: Decodable {
+      let id, title, detail, icon, tone: String
+      let x, y: Double
+      let input, output, selected: Bool
+      let ports: [String]
+    }
+    struct Link: Decodable {
+      let id, source, target, label: String
+      let port: Int
+      let selected: Bool
+    }
+    let nodes: [Node]
+    let links: [Link]
+  }
+
   enum Kind: String, Decodable {
     case row, button, templateUpload, notice, empty, loading, tabs, chips, select, pager, message
     case markdown, mailBody, mailFile, browserSetup, pushUpload, newsImage, signatureImage, smsEvidence, teamAvatar
     case profileAvatar, imagePreview, themeArchive, workflowFile, invoiceLogo, keyReveal, webhookSecret, termsEnd
-    case field, area, secret, toggle, submit, code, time, dateTime, switchRow, clock
+    case field, area, secret, toggle, submit, code, time, dateTime, switchRow, clock, workflowCanvas
   }
 
   struct Item: Decodable, Identifiable {
@@ -136,6 +152,7 @@ struct AdminSnapshot: Decodable {
     let danger, primary, disabled, avatar, checked, sensitive: Bool?
     let run, page, pageCount, previous, next: Int?
     let choices: [Choice]?
+    let diagram: Diagram?
   }
 
   let path: String

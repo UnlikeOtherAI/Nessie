@@ -36,6 +36,8 @@ export type AdminItem = { id: string } & (
   | { kind: 'markdown'; value: string }
   | { kind: 'message'; label: string; meta: string; value: string; copy: string }
   | { kind: 'code'; label: string; value: string; sensitive?: boolean; copy: string; copied: string }
+  | { kind: 'workflowCanvas'; diagram: { nodes: object[]; links: object[] }; words: Record<string, string>
+    disabled: boolean; checked: boolean; run: (receipt: unknown) => void }
   | { kind: 'termsEnd'; label: string; run?: Command }
   | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }
   | { kind: 'empty'; label: string; detail?: string }
@@ -101,7 +103,7 @@ export class AdminPresentation implements AdminPublisher {
     const actions: ((payload?: string) => void)[] = []
     const controls = (items: AdminItem[]) => items.map(item => {
       if ((item.kind === 'button' || item.kind === 'submit') && item.disabled) return { ...item, run: undefined }
-      if (item.kind === 'templateUpload' || item.kind === 'newsImage'
+      if (item.kind === 'workflowCanvas' || item.kind === 'templateUpload' || item.kind === 'newsImage'
         || item.kind === 'signatureImage' || item.kind === 'smsEvidence'
         || item.kind === 'teamAvatar' || item.kind === 'profileAvatar'
         || item.kind === 'themeArchive' || item.kind === 'workflowFile' || item.kind === 'invoiceLogo') return { ...item, run: actions.push(payload => {

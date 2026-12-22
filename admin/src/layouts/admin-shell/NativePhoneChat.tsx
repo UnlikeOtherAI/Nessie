@@ -396,8 +396,11 @@ export function NativePhoneChat({
   useEffect(() => {
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections, highlightMessageId])
+  // Creating a template replaces the draft URL while its first test run is starting.
+  // Keep the editor mounted. It keys each separate template below this boundary.
+  const adminKey = adminPage === 'workflowDesigner' || adminPage === 'newWorkflow' ? 'workflow' : cleanPath
   if (admin && adminPage && NativeAdmin) return <Suspense fallback={null}>
-    <NativeAdmin key={scope.generation + cleanPath} page={adminPage} publish={admin.publish} />
+    <NativeAdmin key={scope.generation + adminKey} page={adminPage} publish={admin.publish} />
   </Suspense>
   return picker
     ? <Suspense fallback={null}>

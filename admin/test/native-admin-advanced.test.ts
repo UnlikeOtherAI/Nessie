@@ -362,3 +362,24 @@ test('agent creation admits one explicit mode and leaves team and model selectio
     assert.equal(nativeAdminPage('/admin/agents/new' + query), undefined)
   }
 })
+
+test('workflow designer limits the address to a template in the current team', () => {
+  const designer = '/admin/automations/workflows/designer'
+  const template = designer + '/27efc146-0b22-4fa1-a6d9-18004c45ff15'
+  assert.equal(nativeAdminPage(designer), 'newWorkflow')
+  assert.equal(nativeAdminPage(template), 'workflowDesigner')
+  for (const path of [designer + '/other', designer + '?teamId=other', template + '?schema=2', template + '?edit=1']) {
+    assert.equal(nativeAdminPage(path), undefined)
+  }
+})
+
+test('team and ticket workflows admit only the version, view and explicit record IDs', () => {
+  const path = '/admin/automations/workflows/designer?schema=2'
+  const id = '27efc146-0b22-4fa1-a6d9-18004c45ff15'
+  for (const query of ['', '&run=' + id, '&view=ticket&ticket=' + id, '&view=team']) {
+    assert.equal(nativeAdminPage(path + query), 'newWorkflow')
+  }
+  for (const query of ['&run=1', '&view=other', '&ticket=other', '&schema=2', '&edit=1', '&teamId=' + id]) {
+    assert.equal(nativeAdminPage(path + query), undefined)
+  }
+})

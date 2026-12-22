@@ -6,6 +6,8 @@ import { automationParams, financeParams, segmentMatches, paginationField, skill
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  workflowDesigner: '/admin/automations/workflows/designer/:workflowTemplateId',
+  newWorkflow: '/admin/automations/workflows/designer',
   newAgent: '/admin/agents/new',
   finance: '/admin/finance',
   automations: '/admin/automations',
@@ -357,6 +359,16 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (page === 'newAgent') {
     if (params.size === 1 && ['create', 'configure'].includes(params.get('mode') ?? '')) return page
     return
+  }
+  if (page === 'newWorkflow') {
+    if (params.get('schema') !== '2') return
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'schema' || key === 'view' && (value === 'team' || value === 'ticket')) continue
+      if ((key === 'ticket' || key === 'run') && NATIVE_UUID_RE.test(value)) continue
+      return
+    }
+    return page
   }
   if (page === 'apps') {
     for (const [key, value] of params) {

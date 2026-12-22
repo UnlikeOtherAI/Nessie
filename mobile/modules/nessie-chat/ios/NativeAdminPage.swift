@@ -227,6 +227,24 @@ struct NativeAdminPage: View {
       }
   }
 
+  @ViewBuilder private func privateContent(_ item: AdminSnapshot.Item) -> some View {
+    switch item.kind {
+    case .webhookSecret:
+      AdminWebhookSecret(api: api, item: item, busy: $uploading)
+    case .keyReveal:
+      AdminKeyReveal(api: api, item: item)
+    case .code:
+      AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
+    case .browserSetup, .pushUpload:
+      setup(item)
+    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
+      .profileAvatar, .themeArchive, .workflowFile, .invoiceLogo:
+      upload(item)
+    default:
+      EmptyView()
+    }
+  }
+
   @ViewBuilder private func control(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
     let send: (Int?) -> Void = { self.send($0, in: snapshot) }
     let label = item.label ?? ""
@@ -250,17 +268,10 @@ struct NativeAdminPage: View {
         author: label, time: item.meta ?? "", avatar: NessieAvatar(name: label, icon: .bot, shape: .tile),
         text: item.value ?? "",
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
-    case .webhookSecret:
-      AdminWebhookSecret(api: api, item: item, busy: $uploading)
-    case .keyReveal:
-      AdminKeyReveal(api: api, item: item)
-    case .code:
-      AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
-    case .browserSetup, .pushUpload:
-      setup(item)
-    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
+    case .webhookSecret, .keyReveal, .code, .browserSetup, .pushUpload,
+      .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
       .profileAvatar, .themeArchive, .workflowFile, .invoiceLogo:
-      upload(item)
+      privateContent(item)
     case .button, .submit:
       NessieButton(
         label, variant: item.primary == true ? (item.danger == true ? .tinted : .primary) : .secondary,
@@ -270,6 +281,15 @@ struct NativeAdminPage: View {
       .nessiePageMargin()
     case .empty:
       NessieEmptyState(label, message: item.detail)
+    case .workflowCanvas:
+      if let graph = item.diagram, let command = item.run {
+        AdminWorkflowCanvas(item: item, diagram: graph) { event in
+          guard api.isActive, api.adminScreen?.revision == snapshot.revision,
+                let data = try? JSONEncoder().encode(event),
+                let value = String(data: data, encoding: .utf8) else { return }
+          action("admin", "\(snapshot.revision):\(command):" + value)
+        }.nessiePageMargin()
+      }
     case .termsEnd:
       termsEnd(item, in: snapshot)
     case .notice:

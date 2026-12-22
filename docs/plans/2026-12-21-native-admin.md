@@ -94,7 +94,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Trigger detail shares the web editor, authorisation, deliveries and recovery actions. Only the visible native confirmation sheet can issue a webhook secret. The secret stays out of screen snapshots.
 
-* Automations keeps trigger filters, batch jobs, workflow templates, installations, failed runs and step controls in the selected team. JSON imports use a document picker and the web parser. Designer routes are tracked separately.
+* Automations keeps trigger filters, batch jobs, workflow templates, installations, failed runs and step controls in the selected team. JSON imports use a document picker and the web parser. The designer opens a shared native canvas and step sheets. Sequential workflows use the web draft, validation, version-conflict and test-run handling. Version 2 uses the service capability, published revisions, grants, binding, execution and approval commands, ticket plans and work-unit dependencies.
 
 * Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The phone shows sample invoice contents and offers the PDF for checking the final layout.
 
@@ -162,8 +162,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Native |
 | `/admin/automations/batch-jobs/new` | `TaskSetCreatePage` | Native |
 | `/admin/automations/batch-jobs/:taskSetId` | `TaskSetDetailPage` | Native |
-| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | Hosted |
-| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | Hosted |
+| `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | Native |
+| `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | Native |
 | `/admin/overview` | `OverviewPage` | Native |
 | `/admin/people` | `PeoplePage` | Native |
 | `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | Native |

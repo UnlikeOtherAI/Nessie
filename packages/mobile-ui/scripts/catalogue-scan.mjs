@@ -146,6 +146,19 @@ export const COMPLEX_FLOW_DOCS = {
     responsive:
       'Grouped cards center on tablet and stack cleanly edge-to-edge on phone.',
   },
+  'example-workflow': {
+    category: 'Forms & editing',
+    headline: 'Workflow with a decision and two branches',
+    usage:
+      'Use NessieWorkflowCanvas to arrange steps. The step list below also lets people select a step or ' +
+      'choose a destination without dragging.',
+    interactions: [
+      'Drag a step to move it. Drag an output to another step or tap the output and choose a destination.',
+      'Pan, zoom or fit the whole diagram. Tap a step or connection to select it.',
+    ],
+    responsive:
+      'The canvas fits the graph to the available width and keeps the zoom controls at touch size.',
+  },
   'example-dashboard': {
     category: 'Overview & analytics',
     headline: 'Section home with stat grid, progress card, calendar grid and trend chart',

@@ -1,3 +1,5 @@
+import { NessieWorkflowCanvas } from '../../screens/NessieWorkflowCanvas'
+import { workflowLabels } from '../examples/WorkflowExample'
 import { useState } from 'react'
 import { NessieCalendarGrid } from '../../lists/NessieCalendarGrid'
 import { NessieTrendChart } from '../../lists/NessieTrendChart'
@@ -30,6 +32,12 @@ export function ListsPage() {
   const [event, setEvent] = useState('')
   return (
     <>
+      <Specimen name="NessieWorkflowCanvas" note="Read a workflow without moving steps.">
+        <NessieWorkflowCanvas
+          nodes={[{ id: 'run', position: { x: 0, y: 0 }, title: 'Check deliveries', output: false }]}
+          links={[]} labels={workflowLabels} onSelect={noop} onLink={noop}
+        />
+      </Specimen>
       <Specimen name="NessieCalendarGrid" note="Shared hours, selectable overlapping events and availability.">
         <NessieCalendarGrid ticks={calendarTicks} lanes={calendarLanes(setEvent)} />
         {event ? <NessieText accessibilityLiveRegion="polite">{event}</NessieText> : null}

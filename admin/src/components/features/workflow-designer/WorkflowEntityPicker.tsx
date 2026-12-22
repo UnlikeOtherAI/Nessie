@@ -61,8 +61,7 @@ export function WorkflowBoardPicker({ value, column, columns = [], change }: {
   </>
 }
 
-export function WorkflowBindingPicker({ value, change }: { value: string; change: (text: string) => void }) {
-  const { t } = useTranslation('workflows')
+export function useWorkflowBinding(value: string, change: (value: string) => void) {
   let selector: Record<string, string> | undefined
   try {
     const input = JSON.parse(value)
@@ -71,8 +70,15 @@ export function WorkflowBindingPicker({ value, change }: { value: string; change
   const { data: projects = [] } = useProjects()
   const { data: boards = [] } = useProjectBoards(selector?.projectId)
   const { data: types = [] } = useBoardTaskTypes(selector?.projectId, selector?.boardId)
-  if (!selector) return null
+
   const patch = (next: Record<string, string | undefined>) => change(JSON.stringify({ ...selector, ...next }))
+  return { selector, projects, boards, types, patch }
+}
+
+export function WorkflowBindingPicker({ value, change }: { value: string; change: (text: string) => void }) {
+  const { t } = useTranslation('workflows')
+  const { selector, projects, boards, types, patch } = useWorkflowBinding(value, change)
+  if (!selector) return null
   return <>
     <Picker label={t('editorV2.project')} items={projects} value={selector.projectId}
       change={id => patch({ projectId: id || undefined, boardId: undefined, ticketType: undefined })} />

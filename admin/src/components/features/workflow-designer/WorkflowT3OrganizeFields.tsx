@@ -11,18 +11,23 @@ const actions = [
 ] as const
 const grouping = [['group', 'group'], ['create_group', 'newGroup'], ['ungroup', 'clearGroup']] as const
 
-export function WorkflowT3OrganizeFields({ tool, args, onChange }: {
-  tool: string; args: Record<string, unknown>; onChange: (args: Record<string, unknown>) => void
-}) {
+export function useWorkflowOrganize(tool: string, args: Record<string, unknown>) {
   const { t, i18n } = useTranslation('dev')
   const modes = tool === 'dev_thread_group' ? grouping : actions
   const action = modes.some(([id]) => id === args.action) ? String(args.action) : ''
   const group = T3ThreadGroupSchema.safeParse(args.group).data
-  const { query } = useLocalT3Sessions(undefined, action === 'group')
+  const { query } = useLocalT3Sessions(undefined, tool === 'dev_thread_group' && action === 'group')
   const groups = knownT3ThreadGroups(collectT3Sessions(query.data ?? []), i18n.resolvedLanguage ?? i18n.language)
   if (group && !groups.some(candidate => candidate.id === group.id)) groups.push(group)
   const timestamp = typeof args.snoozedUntil === 'string' ? args.snoozedUntil : ''
   const target = args.target === 'superseded' || args.sessionId && args.retire === true ? 'superseded' : 'current'
+  return { t, modes, action, target, groups, group, timestamp }
+}
+
+export function WorkflowT3OrganizeFields({ tool, args, onChange }: {
+  tool: string; args: Record<string, unknown>; onChange: (args: Record<string, unknown>) => void
+}) {
+  const { t, modes, action, target, groups, group, timestamp } = useWorkflowOrganize(tool, args)
   return <>
     <label>{t('t3Organize.action')}
       <select value={action} onChange={event => onChange({
