@@ -5,6 +5,15 @@ capture real pay, email codes or tax data in a screenshot.
 
 ## Entry and access
 
+Run the [PostgreSQL Finance journey](finance-postgres-journey.md) on a
+dedicated loopback database. After the test accounts have accepted the sample
+terms, keep the same ports and run
+`node --import tsx admin/e2e/finance-journey/native-handoff.mjs`.
+This exercises the hosted menu and the Android and iOS navigation messages
+in headless Chromium. The browser stands in for each installed shell.
+To save the hosted phone screenshots outside the checkout, set
+`FINANCE_LIST_SHOTS_DIR` to a temporary directory.
+
 - Open Finance from the tab bar and from Clients on a fixed-tab shell. On iPad
   check the menu column and the detail stack. Back should restore the prior
   address and filters. Check deep links with the app both running and closed.
