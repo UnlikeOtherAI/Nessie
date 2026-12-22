@@ -30,6 +30,11 @@ test('the native shell decides by its named form factor, never by width alone', 
   )
   // An unfolded iPhone in landscape gets adjacent columns while it lasts.
   assert.equal(deriveNavigationLayout({ ...native, tabletMin: false, largePhoneLandscape: true }), 'split')
+  for (const tabletMin of [true, false]) {
+    const turned = { ...native, tabletMin, largePhoneLandscape: true }
+    assert.equal(deriveNavigationLayout({ ...turned, nativePhoneStack: true }), 'single')
+    assert.equal(deriveNavigationLayout({ ...turned, nativePhoneStack: false }), 'split')
+  }
 })
 
 test('usePhoneLayout is only the single-layout reading of the one decision', () => {

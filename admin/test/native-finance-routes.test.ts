@@ -6,6 +6,7 @@ import { NATIVE_FINANCE_SECTIONS } from '@nessie/screen-bar'
 import { createFinanceRoutes } from '../src/router-finance-routes'
 import { financeSettingsPath, financeSettingsTabs } from '../src/navigation/finance-settings-paths'
 import { isAndroidNativePage, isNativeFinanceRoute, nativeStackForm } from '../src/lib/native-shell'
+import { deriveNavigationLayout } from '../src/navigation/layout'
 import { nativeStackScopeOf } from '../src/navigation/native-stack'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 
@@ -62,6 +63,11 @@ test('Finance requires the installed capability, the work app and the selected A
     const landscape = { ...ios, ...menu, formFactor: 'large-phone-landscape' }
     assert.equal(nativeStackForm(landscape, 'clients'), 'phone-split')
     assert.equal(nativeStackForm(landscape, 'finance'), 'phone')
+    const scope = nativeStackScopeOf('/finance')
+    assert.equal(deriveNavigationLayout({
+      narrow: false, tabletMin: false, reactNativeWebView: true, largePhoneLandscape: true,
+      nativePhoneStack: nativeStackForm(landscape, scope) === 'phone',
+    }), 'single')
     assert.equal(isNativeFinanceRoute('/finance', landscape), true)
     assert.equal(isNativeFinanceRoute('/finance/live', { ...landscape, ...home }), true)
     assert.equal(isNativeFinanceRoute('/finance?entityId=uk', { ...ios, ...menu }), true)

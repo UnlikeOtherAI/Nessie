@@ -78,6 +78,17 @@ async function verify(platform, account, formFactor = 'phone') {
       assert.equal(new URL(page.url()).pathname, path.split('?')[0])
       if (formFactor === 'large-phone-landscape') assert.equal(await page.evaluate(() => window.__financeSplit), false)
     }
+    if (formFactor === 'large-phone-landscape') {
+      const settings = page.url()
+      await page.setViewportSize({ width: 440, height: 956 })
+      await page.evaluate(async () => {
+        window.__nessieNativeShell = { ...window.__nessieNativeShell, formFactor: 'phone' }
+        window.dispatchEvent(new Event('nessie:native-shell-info'))
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+      })
+      assert.equal(page.url(), settings)
+      assert.equal(await page.evaluate(() => window.__financeVisits.at(-1)?.path), routes.at(-1))
+    }
     assert.equal(await page.evaluate(() => new Set(window.__financeVisits.map(row => row.teamId)).size), 1)
     console.log('Verified ' + platform + ' Finance handoff for ' + account + ' on ' + routes.length + ' routes')
   } finally { await page.close() }

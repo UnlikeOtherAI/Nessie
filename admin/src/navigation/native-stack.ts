@@ -107,7 +107,7 @@ export const nativeStackScopeOf = (
   return section === 'dev' ? 'dev' : false
 }
 
-const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
+export const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
   const pathname = useContext(UNSAFE_LocationContext)?.location.pathname
   const snapshot = useCallback(
     () => nativeStackForm(undefined, pathname ? nativeStackScopeOf(pathname) : false), [pathname],
