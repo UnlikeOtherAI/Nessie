@@ -1,8 +1,9 @@
 # The documents
 
-Put them at the top of the project's own space (`Project Documents`; get the
-`spaceId` from `kb_list`), with exactly these titles. Nessie looks for
-`project-brief.md` to know the project has been through this, so keep that name.
+Put them at the top of the project's own space: the `Project Documents` that
+`kb_list` marks as this conversation's project. Never put them in your own
+documents, where the project cannot read them. Use exactly these titles. Nessie
+looks for `project-brief.md` to know the project has been through this.
 
 Write them with `kb_document_compose`, where the title is the name without
 `.md`. If the document exists, change it with `kb_document_edit` and keep

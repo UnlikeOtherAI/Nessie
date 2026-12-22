@@ -64,6 +64,12 @@ The skill writes `project-brief.md`, `decisions.md` and, when asked,
 `architecture.md` to Project Docs. It runs in a public project channel because a
 document written from a private conversation carries that conversation's privacy.
 
+A new project has no Docs space until somebody opens its Docs. `kb_list` makes it
+when an agent answers a person in the project's room, and marks it as this
+conversation's project (`worker/src/run/pa-tools/knowledge-space-catalogue.ts`).
+Without it the agent finds only its own private documents, and a brief there is
+one the project never has.
+
 ## Releasing the skill
 
 A new platform skill is seeded as a draft. A superuser checks and publishes it in
@@ -77,6 +83,8 @@ installation that already has the skill. Update it there.
   the started conversation.
 - `worker/test/db/project-lead-facts.test.ts`: which agents are told, and on which
   turns.
+- `worker/test/db/knowledge-space-catalogue.test.ts`: the agent finds the new
+  project's Docs.
 - `admin/e2e/project-kickoff/judgement.mjs` (a real model, on request): the whole
   interview, from the button to the documents.
 - `mobile/test/android-pages`: the interview and the list on Android, at

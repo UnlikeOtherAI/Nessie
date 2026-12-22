@@ -8,6 +8,8 @@
     "Nessie now checks every ticket In progress and lists the ones that stopped moving under Needs your action, with the reason: a question waiting for an answer, a computer that is offline, another ticket that is not finished, a merged pull request, or an agent that stopped or never started.",
     "An agent's hourly check of its own ticket now tells it when the ticket is not moving, and why, so it can continue, ask someone or move the ticket. The hourly check is no longer lost when a run fails before it starts.",
     "Agents that lead projects are told when tickets are not moving and can list them with ticket_list.",
+    "In a new project, an agent now finds the project's Docs even when nobody has opened them yet, so what it writes for the project lands there and not in its own private documents.",
+    "A question card an agent got slightly wrong is now posted, or the agent is told exactly what to correct. Before, it could only try the same card again.",
     "On iOS and Android, a project's Overview shows Needs your action and the interview too.",
     "Question cards on iOS and Android now show the explanation under each option. On Android they also show the agent's message, and a card with one question can be answered with one tap."
   ]

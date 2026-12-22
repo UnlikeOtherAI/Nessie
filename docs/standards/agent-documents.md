@@ -228,6 +228,9 @@ Core is eager; every other accessible document is on demand. `kb_list`,
 `kb_search`, and `kb_page_read` are safe built-ins enabled by default for
 ordinary agent runs unless an administrator deliberately disables/restricts
 them. The prompt supplies the real home id whenever that read set is present.
+`kb_list` with no arguments names each project space's project and marks this
+conversation's; when a person is asking and that project has no Docs space yet,
+it makes it, as opening Docs does (`knowledge-space-catalogue.ts`).
 `kb_page_read` pins a `versionId`, returns bounded text plus `nextOffset`, and
 requires both for continuation so one read cannot mix revisions.
 `kb_page_versions` lists a page's saved versions, newest first, fifty a call with

@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client'
 import {
-  CardPostToolInputSchema,
   CardPostToolOutputSchema,
+  readCardPostInput,
   type AgentCardSpec,
   type CardPostToolInput,
   type MailComposeCardRecord,
@@ -82,7 +82,7 @@ const assertReachableImages = async (
  */
 const resolveRespondentUserIds = async (
   context: BuiltinToolRuntimeContext,
-  respondents: ReturnType<typeof CardPostToolInputSchema.parse>['respondents'],
+  respondents: CardPostToolInput['respondents'],
 ): Promise<string[]> => {
   const requesterId = context.run.originatingUserId ?? context.run.principalUserId ?? null
   const choice = respondents ?? (requesterId ? 'requester' : 'thread')
@@ -152,11 +152,9 @@ export const runCardPostTool = async (
   input: Record<string, unknown>,
   trusted?: { mailCompose: MailComposeCardRecord; authorizePost: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<ToolExecutionResult> => {
-  const parsed = CardPostToolInputSchema.safeParse(input)
-  if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'That card is not valid.')
-  }
-  const args = parsed.data
+  const read = readCardPostInput(input)
+  if (!read.ok) throw new Error(`That card is not valid. ${read.reason}`)
+  const args = read.data
   assertPreparedActions(args)
   const runContext = context.runContext
   if (!runContext) {
