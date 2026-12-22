@@ -78,6 +78,8 @@ try {
           await page.getByText(language === 'cs' ? 'Na iOS a Androidu vyberte tým' : 'On iOS and Android, choose your team').waitFor()
         }
         if (ids.includes('where')) {
+          const file = language === 'cs' ? 'Vyberte soubor s příponou .workflow.json' : 'Choose a .workflow.json file'
+          await page.getByText(file).waitFor()
           await page.getByText(language === 'cs' ? 'klepněte na výstup prvního' : 'tap the output of the first step').waitFor()
         }
         // A section's picture is there and loads (the Calendar's, in the People guide).
