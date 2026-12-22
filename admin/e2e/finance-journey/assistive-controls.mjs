@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { waitForStackSettled } from '../navigation/lib/freeze.mjs'
 
 // Read-only coverage against the saved-team Finance fixture. Run locally with
 // NESSIE_ADMIN_PORT and, if needed, CHROMIUM_PATH set.
@@ -32,8 +33,12 @@ try {
       await page.goto(origin + '/finance/live/cash/receipts', { waitUntil: 'commit' })
       await page.getByRole('button', { name: 'Add receipt', exact: true }).press('Enter')
       const original = page.getByLabel(/^Original file/)
+      await original.waitFor({ state: 'visible' })
+      if (await page.locator('[data-phone-navigation-viewport]').count()) await waitForStackSettled(page)
+      await original.and(page.locator(':enabled')).waitFor({ state: 'visible' })
       assert.equal(await original.getAttribute('type'), 'file')
       await original.focus()
+      assert.equal(await original.evaluate(control => control === document.activeElement), true)
       await page.keyboard.press('Tab')
       const focusMovedWithinForm = await original.evaluate(control =>
         control.form.contains(document.activeElement) && control !== document.activeElement)
@@ -92,7 +97,8 @@ try {
       console.log(`Passed Finance receipt, report and month-end keyboard controls at ${width} px`)
     } catch (error) {
       console.error('Finance keyboard journey failed', { width, path: new URL(page.url()).pathname,
-        headings: await page.getByRole('heading').allTextContents() })
+        headings: await page.getByRole('heading').allTextContents(),
+        focus: await page.evaluate(() => [document.activeElement?.tagName, document.activeElement?.getAttribute('type')]) })
       throw error
     } finally {
       await context.close()
