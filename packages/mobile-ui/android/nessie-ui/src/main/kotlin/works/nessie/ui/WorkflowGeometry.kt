@@ -21,6 +21,9 @@ data class NessieWorkflowNode(
         return delta.x in 0f..NessieSize.workflowWidth.value && delta.y in 0f..height
     }
 
+    internal fun acceptsDrop(point: Offset): Boolean =
+        input && (contains(point) || (point - anchor(null)).getDistance() <= NessieSize.touchTarget.value / 2)
+
     internal fun anchor(port: Int?): Offset {
         val offset = if (port != null && ports.isNotEmpty()) {
             NessieSize.workflowHeader.value + (port + 0.5f) * NessieSize.workflowPort.value

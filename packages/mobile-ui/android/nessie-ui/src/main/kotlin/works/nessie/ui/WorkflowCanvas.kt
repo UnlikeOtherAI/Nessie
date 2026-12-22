@@ -100,7 +100,7 @@ fun NessieWorkflowCanvas(
                         } while (event.changes.any { it.pressed })
                         moving?.let { currentMove?.invoke(it.id, it.position) }
                         if (wire != null && port != null) {
-                            currentNodes.lastOrNull { it.input && it.contains(last) }?.let {
+                            currentNodes.lastOrNull { it.acceptsDrop(last) }?.let {
                                 currentConnect?.invoke(port.first.id, port.second, it.id)
                             }
                         }

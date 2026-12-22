@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fit, scaled, world, screen, defaultCamera } from '../src/screens/workflowViewport'
+import { acceptsDrop, fit, scaled, world, screen, defaultCamera } from '../src/screens/workflowViewport'
+
+test('a connection can end on the outside of the input dot or inside the card', () => {
+  const box = { x: -50, y: 40, width: 208, height: 56 }
+  const inlet = { x: box.x, y: 68 }
+  assert.ok(acceptsDrop(box, inlet, { x: -52, y: 68 }, 44))
+  assert.ok(acceptsDrop(box, inlet, { x: 0, y: 68 }, 44))
+  assert.ok(!acceptsDrop(box, inlet, { x: -94, y: 68 }, 44))
+})
 
 test('pinch around the same point, including at each zoom limit', () => {
   const camera = { zoom: 0.5, offset: { x: 14, y: 23 } }

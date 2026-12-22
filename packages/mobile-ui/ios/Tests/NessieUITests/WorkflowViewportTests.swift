@@ -2,6 +2,16 @@
 import XCTest
 
 final class WorkflowViewportTests: XCTestCase {
+  func testDropIncludesTheOutsideOfTheInputDotAndTheCard() {
+    let node = NessieWorkflowNode(id: "sort", position: CGPoint(x: -50, y: 40), title: "Sort")
+    let inlet = node.anchor(nil)
+    XCTAssertTrue(node.acceptsDrop(CGPoint(x: inlet.x - 2, y: inlet.y)))
+    XCTAssertTrue(node.acceptsDrop(CGPoint(x: inlet.x + 50, y: inlet.y)))
+    XCTAssertFalse(node.acceptsDrop(CGPoint(x: inlet.x - NessieSize.touchTarget, y: inlet.y)))
+    let trigger = NessieWorkflowNode(id: "start", position: node.position, title: "Start", input: false)
+    XCTAssertFalse(trigger.acceptsDrop(inlet))
+  }
+
   func testPanningAndScalingKeepTheAnchorStationary() {
     let camera = WorkflowViewport(zoom: 0.5, offset: CGPoint(x: 14, y: 23))
     let screen = CGPoint(x: 28, y: 36)
