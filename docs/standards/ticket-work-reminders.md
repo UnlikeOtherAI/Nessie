@@ -2,7 +2,9 @@
 
 This chapter of [ticket workflows](ticket-work.md) describes agent-chosen
 progress checks. The written workflow decides when to check again; there is no
-ticket-wide quiet timer, per-ticket wake ceiling or offline-hours gate.
+quiet timer to configure, per-ticket wake ceiling or offline-hours gate. When an
+agent leaves a ticket In progress with nothing running or scheduled, the sweep
+wakes it once ([stalled tickets](ticket-stalls.md#the-wake)).
 [Active T3 writer supervision](workflow-designer.md#active-session-supervision)
 tracks a particular running turn separately. It never schedules a reminder.
 
@@ -88,14 +90,18 @@ This is upgrade recovery, not a machine scheduler.
 It also recovers ticket dispatch, thread-message and session jobs dead-lettered
 within the last day. A conditional update marks each job before dispatch, so
 only one sweep recovers it. Existing delivery deduplication prevents a second
-start. Retries of historical quiet deliveries settle as `no_longer_applies`.
-There are no new ticket-wide quiet wakes or automatic wake-count stops.
+start.
+
+Last, it wakes the agents of tickets that stalled in the past day, once per
+stretch ([stalled tickets](ticket-stalls.md#the-wake)). A retried quiet delivery
+whose ticket has moved since settles as `no_longer_applies`. Nothing stops work
+over a number of wakes.
 
 ## Verification
 
 The worker database suites cover reminder replacement, cancellation and identity,
 open questions, lock ordering, idle work exceeding historical wake counts,
-quiet-delivery retirement, lost-job recovery and paginated legacy queue drain.
+stalled-ticket wakes and their retries, lost-job recovery and paginated legacy queue drain.
 API route tests cover reminder cancellation rights and its audit/thread rows.
 Conversation reminder tests cover team, participant, private-author and run
 disclosure fences, the pending-only transition and exact thread scoping.

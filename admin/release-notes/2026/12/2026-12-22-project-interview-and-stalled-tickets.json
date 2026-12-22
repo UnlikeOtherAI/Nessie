@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "title": "Plan a new project by interview, and see tickets that stopped moving",
+  "changes": [
+    "A new project's Overview offers an interview with the agent that leads your projects. It asks who the project is for, which platforms it needs, how far it has to scale, which languages it speaks and what it may cost, on cards you answer with a tap or in your own words.",
+    "You can skip any question, stop early and come back later. The answers become a project brief, a decision log and, if you want one, an architecture in the project's Docs.",
+    "You can also ask for it in any project's channel: write \"Grill me about this project\".",
+    "Nessie now checks every ticket In progress and lists the ones that stopped moving under Needs your action, with the reason: a question waiting for an answer, a computer that is offline, another ticket that is not finished, a merged pull request, or an agent that stopped or never started.",
+    "When an agent leaves its ticket In progress with nothing running or scheduled for an hour, Nessie wakes it once so it can continue, ask someone or move the ticket.",
+    "Agents that lead projects are told when tickets are not moving and can list them with ticket_list.",
+    "On iOS and Android, a project's Overview shows Needs your action and the interview too.",
+    "Question cards on iOS and Android now show the explanation under each option. On Android they also show the agent's message, and a card with one question can be answered with one tap."
+  ]
+}

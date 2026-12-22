@@ -114,9 +114,10 @@ the owner; ordinary ticket reassignment remains the board editor's control.
 
 Instructions are prose, interpreted by the model. There are no event-specific
 instruction fields, per-ticket wake ceilings, daily start quotas, quiet timers,
-or offline wait-hour settings. Ordinary run budgets are advisory targets, as
-everywhere: nothing stops, queues or skips ticket work over a count, a
-duration or a spend.
+or offline wait-hour settings. A ticket left In progress with nothing running or
+scheduled wakes its agent once ([stalled tickets](ticket-stalls.md)). Ordinary
+run budgets are advisory targets, as everywhere: nothing stops, queues or skips
+ticket work over a count, a duration or a spend.
 
 Project Manager discovers existing agents, bindings, tools and rules, applies the
 requested change through the same services as the UI, and reads the saved result
