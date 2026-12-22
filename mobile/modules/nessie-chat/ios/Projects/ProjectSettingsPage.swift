@@ -12,6 +12,8 @@ struct ProjectSettingsNativePage: View {
   @State private var phase: NessieLoadPhase<SettingsData> = .loading
   @State private var name = ""
   @State private var desc = ""
+  @State private var abbreviation = ""
+  @State private var abbreviationError: String?
   @State private var visibility = "public"
   @State private var saving = false
   @State private var showNewBoard = false
@@ -96,6 +98,19 @@ struct ProjectSettingsNativePage: View {
     NessieFormField(projectsText("createDialog.name"), isRequired: true) {
       NessieTextField(projectsText("createDialog.namePlaceholder"), text: $name)
         .disabled(!data.canModify)
+    }
+    .nessiePageMargin()
+    NessieFormField(
+      projectsText("projectSettings.abbreviation"),
+      isRequired: true,
+      help: projectsText("projectSettings.abbreviationHelp", ["example": abbreviationExample]),
+      error: abbreviationError
+    ) {
+      NessieTextField("ERP", text: $abbreviation, hasError: abbreviationError != nil)
+        .textInputAutocapitalization(.characters)
+        .autocorrectionDisabled()
+        .disabled(!data.canModify)
+        .accessibilityIdentifier("nessie.native.project.abbreviation")
     }
     .nessiePageMargin()
     NessieFormField(projectsText("editDialog.description")) {
@@ -207,6 +222,8 @@ struct ProjectSettingsNativePage: View {
       guard !Task.isCancelled, api.isActive else { return }
       name = project["name"].text
       desc = project["description"].text
+      abbreviation = project["abbreviation"].text
+      abbreviationError = nil
       visibility = project["visibility"].text.isEmpty ? "public" : project["visibility"].text
       let canModify = project["viewerCanWrite"].yes || entry["access"].text == "full"
       let data = SettingsData(
@@ -218,19 +235,35 @@ struct ProjectSettingsNativePage: View {
     }
   }
 
+  private var typedAbbreviation: String {
+    abbreviation.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+  }
+
+  private var abbreviationExample: String { (typedAbbreviation.isEmpty ? "ERP" : typedAbbreviation) + "-42" }
+
   private func saveGeneral() async {
     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !trimmed.isEmpty, !saving else { return }
+    guard !typedAbbreviation.isEmpty else {
+      abbreviationError = projectsText("projectSettings.abbreviationRule")
+      return
+    }
     saving = true
+    abbreviationError = nil
     defer { saving = false }
     do {
       _ = try await api.get("/api/v1/tasks/projects/" + ClientsLink.segment(projectID), "PATCH", [
         "name": trimmed,
+        "abbreviation": typedAbbreviation,
         "description": desc.trimmingCharacters(in: .whitespacesAndNewlines),
         "visibility": visibility,
       ])
       toast = NessieToast(projectsText("boardSettings.saved"))
       revision += 1
+    } catch let failure as ChatFailure where failure.code == "PROJECT_ABBREVIATION_TAKEN" {
+      abbreviationError = projectsText("projectSettings.changeRefusal.abbreviationTaken")
+    } catch let failure as ChatFailure where failure.code == "PROJECT_ABBREVIATION_INVALID" {
+      abbreviationError = projectsText("projectSettings.changeRefusal.abbreviationInvalid")
     } catch {
       toast = NessieToast(projectsText("common.forms.actionFailed"))
     }

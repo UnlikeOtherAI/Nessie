@@ -28,8 +28,11 @@ struct ProjectOverviewPage: View {
 
         NessiePageHeader(
           name,
-          subtitle: project["description"].text.isEmpty ? nil : project["description"].text
-        )
+          subtitle: project["description"].text.isEmpty ? nil : project["description"].text,
+          eyebrow: project["abbreviation"].text
+        ) {
+          ProjectSharedTeamAvatars(teams: project["sharedTeams"].items)
+        }
 
         if !project["archivedAt"].text.isEmpty {
           NessieNotice(projectsText("shell.projects.archived"), tone: .warning)

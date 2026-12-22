@@ -58,6 +58,13 @@ const isTeamProjectedProject = (project: { teams: { id: string }[] }): boolean =
 const sendAbbreviationTaken = (reply: Parameters<typeof sendApiError>[0], error: ProjectAbbreviationTakenError) =>
   sendApiError(reply, 409, 'PROJECT_ABBREVIATION_TAKEN', error.message, 'abbreviation')
 
+/** A refused body whose only fault is the abbreviation says so by its own code, so a form can word it. */
+const onlyAbbreviationRefused = (error: { issues: { path: PropertyKey[] }[] }): boolean =>
+  error.issues.length > 0 && error.issues.every((issue) => issue.path[0] === 'abbreviation')
+
+const sendAbbreviationInvalid = (reply: Parameters<typeof sendApiError>[0], message: string) =>
+  sendApiError(reply, 400, 'PROJECT_ABBREVIATION_INVALID', message, 'abbreviation')
+
 const sendTeamProjectedRefusal = (reply: Parameters<typeof sendApiError>[0]): void => {
   sendApiError(
     reply,
@@ -114,8 +121,8 @@ export const registerProjectRoutes = (
     if (!actorContext) return reply
 
     const body = CreateProjectBodySchema.safeParse(request.body)
-    if (!body.success && body.error.issues.every((issue) => issue.path[0] === 'abbreviation')) {
-      sendApiError(reply, 400, 'PROJECT_ABBREVIATION_INVALID', body.error.issues[0]!.message, 'abbreviation')
+    if (!body.success && onlyAbbreviationRefused(body.error)) {
+      sendAbbreviationInvalid(reply, body.error.issues[0]!.message)
       return reply
     }
     if (!body.success) {
@@ -181,6 +188,11 @@ export const registerProjectRoutes = (
 
     const { projectId } = routeParams(request.params, 'projectId')
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
+    const checked = UpdateProjectBodySchema.safeParse(request.body)
+    if (!checked.success && onlyAbbreviationRefused(checked.error)) {
+      sendAbbreviationInvalid(reply, checked.error.issues[0]!.message)
+      return reply
+    }
     const body = parseInput(UpdateProjectBodySchema, request.body, reply)
     if (!body) return reply
 

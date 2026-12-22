@@ -140,7 +140,8 @@ struct ProjectBacklogPage: View {
     let isEpic = task["type"]["role"].text == "epic"
     return NessieListRow(
       title,
-      subtitle: projectsDetails(task["key"].text, pts),
+      subtitle: projectsDetails(task["key"].text, pts, projectsWaitingFor(task)),
+      leading: projectsTicketMark(task["type"]),
       accessory: .pill(projectsStatusLabel(task["status"].text), tone: projectsStatusTone(task["status"].text))
     ) {
       navigate(ProjectsRoute.project(projectID, tab: "board") + "?task=" + ClientsLink.segment(task.id))

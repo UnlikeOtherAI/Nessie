@@ -32,11 +32,13 @@ struct ProjectsDirectoryPage: View {
         NessieSection(projectsText("boardSharing.received")) {
           ForEach(receivedBoards, id: \.id) { board in
             let access = board["access"].text
-            NessieListRow(
-              projectsBoardName(board),
+            ProjectSharedRow(
+              title: projectsBoardName(board),
               subtitle: board["projectName"].text.isEmpty ? nil : board["projectName"].text,
               leading: .icon(.columns, tone: .info),
-              accessory: .pill(projectsShareAccessLabel(access), tone: access == "edit" ? .info : .neutral)
+              accessory: .pill(projectsShareAccessLabel(access), tone: access == "edit" ? .info : .neutral),
+              teams: board["sourceTeam"] == .null ? [] : [board["sourceTeam"]],
+              direction: .from
             ) { navigate(ProjectsRoute.sharedBoard(board.id)) }
           }
         }
@@ -78,12 +80,13 @@ struct ProjectsDirectoryPage: View {
     }
     let memberLine = members.isEmpty ? projectsText("directory.noMembers") : members.prefix(4).joined(separator: ", ")
     let subtitle = projectsDetails(entry["description"].text, memberLine)
-    return NessieListRow(
-      entry["name"].text,
+    return ProjectSharedRow(
+      title: entry["name"].text,
       subtitle: subtitle,
       leading: .icon(visibility == "protected" ? .lock : .folder, tone: canOpen ? .accent : .neutral),
       accessory: .pill(badgeText, tone: access == "full" ? .success : .neutral),
       isEmphasized: canOpen,
+      teams: entry["project"]["sharedTeams"].items,
       action: canOpen ? { navigate(ProjectsRoute.project(entry.id)) } : nil
     )
   }

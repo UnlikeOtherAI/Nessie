@@ -8,6 +8,8 @@ struct ProjectTicketSheet: View {
   let board: ChatValue?
   let taskID: String?
   let canWrite: Bool
+  /// A ticket this one depends on, or that waits for it, was opened: its id and its project's.
+  var onOpenTicket: (String, String) -> Void = { _, _ in }
   let onDone: () -> Void
 
   @State private var loading = false
@@ -17,6 +19,8 @@ struct ProjectTicketSheet: View {
   @State private var title = ""
   @State private var detail = ""
   @State private var columnID = ""
+  /// Where the ticket already is: saving moves it only when the reader chose another column.
+  @State private var savedColumnID = ""
   @State private var priority = "medium"
   @State private var storyPoints = ""
   @State private var comments: [ChatValue] = []
@@ -91,7 +95,10 @@ struct ProjectTicketSheet: View {
         }
         .nessiePageMargin()
 
-        if taskID != nil {
+        if let taskID {
+          ProjectTicketDependencies(
+            api: api, taskID: taskID, projectID: projectID, boardID: board?.id, canWrite: canWrite,
+            onOpen: onOpenTicket)
           checklistSection
           commentsSection
           activitySection
@@ -187,7 +194,8 @@ struct ProjectTicketSheet: View {
       title = task["title"].text
       detail = task["detail"].text
       let col = task["boardPlacement"]["columnId"].text
-      columnID = col.isEmpty ? (task["columnId"].text.isEmpty ? columnID : task["columnId"].text) : col
+      columnID = col.isEmpty ? task["columnId"].text : col
+      savedColumnID = columnID
       let prio = task["priority"].text
       if !prio.isEmpty { priority = prio }
       if case .number(let pts) = task["storyPoints"] { storyPoints = String(Int(pts)) }
@@ -211,7 +219,7 @@ struct ProjectTicketSheet: View {
       if let id = taskID {
         let seg = ClientsLink.segment(id)
         _ = try await api.get("/api/v1/tasks/" + seg, "PATCH", body)
-        if !columnID.isEmpty {
+        if !columnID.isEmpty, columnID != savedColumnID {
           _ = try await api.get("/api/v1/tasks/" + seg + "/move", "POST", ["columnId": columnID, "position": 0])
         }
       } else {

@@ -53,6 +53,8 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                 NessiePageHeader(
                     title,
                     subtitle = project.text("description").ifEmpty { null },
+                    eyebrow = project.text("abbreviation").ifEmpty { null },
+                    trailing = { ProjectSharedTeamAvatars(session, project.rows("sharedTeams")) },
                 )
                 if (project.text("archivedAt").isNotEmpty()) {
                     NessiePageMargin {
@@ -260,7 +262,7 @@ internal fun ProjectBoardPage(session: PageSession, projectId: String) {
                     val colOk = selectedColumnId.isEmpty() || task.text("columnId") == selectedColumnId
                     val searchOk = needle.isEmpty()
                         || task.text("title").lowercase().contains(needle)
-                        || task.text("taskKey").lowercase().contains(needle)
+                        || task.text("key").lowercase().contains(needle)
                     colOk && searchOk
                 }
                 if (visible.isEmpty()) {
@@ -314,6 +316,15 @@ internal fun ProjectBoardPage(session: PageSession, projectId: String) {
             taskId = tid,
             canWrite = canWrite,
             onClose = { activeTaskId = null },
+            onOpenTicket = { id, project ->
+                if (project.isEmpty() || project == projectId) {
+                    activeTaskId = id
+                } else {
+                    activeTaskId = null
+                    session.open("${projPath(project, "board")}?task=${segment(id)}")
+                }
+            },
+            onDependenciesChanged = actions::refresh,
             onSaved = {
                 toast = NessieToast(session.proj("boardSettings.saved"))
                 actions.refresh()
@@ -326,13 +337,16 @@ internal fun ProjectBoardPage(session: PageSession, projectId: String) {
 private fun ProjectBoardTaskRow(session: PageSession, task: JSONObject, onClick: () -> Unit) {
     val priority = task.text("priority")
     val detail = projDetails(
-        task.text("taskKey"),
+        task.text("key"),
         task.obj("assignee").text("displayName").ifEmpty { task.text("assigneeName") },
         task.optInt("storyPoints").takeIf { it > 0 }?.let { "$it pts" }.orEmpty(),
+        session.projTypeName(task.obj("type")),
+        session.projWaitingFor(task),
     )
     NessieListRow(
-        task.text("title"),
+        session.projTicketTitle(task),
         subtitle = detail.ifEmpty { null },
+        leading = projTicketMark(task),
         accessory = if (priority.isEmpty()) {
             NessieRowAccessory.Chevron
         } else {

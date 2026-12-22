@@ -119,12 +119,13 @@ struct ProjectsMenuPage: View {
     let members = project["memberCount"].count
     let subtitle = archived ? projectsText("shell.projects.archived")
       : (members > 0 ? projectsDetails(project["description"].text, String(members)) : project["description"].text)
-    return NessieListRow(
-      title,
+    return ProjectSharedRow(
+      title: title,
       subtitle: subtitle.isEmpty ? nil : subtitle,
       leading: .avatar(NessieAvatar(name: project["name"].text, icon: emoji.isEmpty ? .folder : nil, shape: .tile)),
       accessory: project["visibility"].text == "protected" ? .pill(projectsText("directory.protected")) : .chevron,
-      isEmphasized: !archived
+      isEmphasized: !archived,
+      teams: project["sharedTeams"].items
     ) {
       let target = UIDevice.current.userInterfaceIdiom == .phone
         ? ProjectsRoute.project(project.id, tab: "board")
