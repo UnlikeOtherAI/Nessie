@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { NATIVE_FINANCE_SECTIONS } from '@nessie/screen-bar'
 
 import {
   claimsNativeClientsStack,
@@ -309,6 +310,7 @@ test('only the installed Finance sections reach supported work shells', () => {
     return (shell as Record<string, unknown>).nativeFinance
   }
   assert.deepEqual(sections({}), ['receipts', 'expenseReview'])
+  assert.deepEqual(sections({ nativeFinance: [...NATIVE_FINANCE_SECTIONS] }), NATIVE_FINANCE_SECTIONS)
   assert.deepEqual(sections({ formFactor: 'large-phone-landscape' }), ['receipts', 'expenseReview'])
   assert.deepEqual(sections({ platform: 'android', androidPages: 2, formFactor: 'tablet' }), ['receipts', 'expenseReview'])
   assert.equal(sections({ platform: 'android', androidPages: true }), undefined)
