@@ -14,7 +14,6 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
     nodes: [{ type: 'hold', id: 'check', title: 'Review drawing', reason: 'Awaiting feedback' }] } }
   let canManage = true
   const library = createNativeWorkflowLibrary()
-  const writes = []
   const actions = []
   await page.route('**/api/v1/workflows**', route => {
     const request = route.request()
@@ -33,9 +32,6 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
     if (address.endsWith('/workflow-runs/' + id(5))) return reply(route, {
       run: { id: id(5), installationId: id(4), status: 'completed' }, steps: [],
     })
-    if (request.method() !== 'GET') {
-      writes.push({ body: request.postDataJSON(), header: request.headers()['if-match'] })
-    }
     return library.respond(route) ?? route.fallback()
   })
   const screen = () => page.evaluate(() => window.probe.screen)
@@ -77,21 +73,24 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
   assert.equal(page.url(), path + '/' + saved.id)
   await visible('result')
   assert.equal((await screen()).items.find(row => row.id === 'result').detail, 'Completed')
-  assert.equal(writes[0].body.name, 'Review illustrations')
-  assert.ok(JSON.stringify(writes[0].body.graph).includes('input.palette'))
-  await Promise.all([
-    page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(saved.id)),
-    form('name-0', { 'name-0': 'New illustration review' }),
-  ])
-  assert.equal(writes.at(-1).header, '1')
-  await visible('saved')
+  assert.equal(saved.name, 'Review illustrations')
+  assert.ok(JSON.stringify(saved.graph).includes('input.palette'))
+  const rename = async (name, version, status) => {
+    const [write] = await Promise.all([
+      page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(saved.id)),
+      form('name-0', { 'name-0': name }),
+    ])
+    assert.equal(write.request().headers()['if-match'], String(version))
+    assert.equal(write.status(), status)
+  }
+  await rename('New illustration review', 1, 200)
+  await page.waitForFunction(() => !window.probe.screen.items.some(row => row.id === 'saving'))
   assert.equal(saved.version, 2)
   assert.equal(saved.name, 'New illustration review')
   saved.version++
   saved.name = 'Another editor’s review'
-  await form('name-0', { 'name-0': 'Local edits' })
+  await rename('Local edits', 2, 409)
   await visible('stale')
-  assert.equal(writes.at(-1).header, '2')
   assert.equal(saved.name, 'Another editor’s review')
   await tap('theirs')
   await page.waitForFunction(name => window.probe.screen.items.some(row =>
