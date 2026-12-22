@@ -77,7 +77,10 @@ import Observation
     }
     else if dirty && latest["revision"] != item["revision"] {
       let same = ReachOutboxWrite.settled(draft, on: latest) == ReachOutboxWrite.settled([:], on: latest)
-      if !same && (words != item["message"].reachObject || latest["status"].text != "to_review") {
+      // A save whose answer never came can be what stands there now.
+      let ours = latest["status"].text == "to_review" && retryRevision == item["revision"].count
+        && retryMessage.map { ReachOutboxWrite(original: item, submitted: $0).acknowledged(by: latest) } == true
+      if !same && !ours && (words != item["message"].reachObject || latest["status"].text != "to_review") {
         conflict = draft; draft = words
       }
     } else if !dirty && (draft.isEmpty || latest["message"] != item["message"]) { draft = words }

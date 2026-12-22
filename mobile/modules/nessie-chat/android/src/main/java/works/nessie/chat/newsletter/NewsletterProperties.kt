@@ -126,7 +126,7 @@ internal fun NewsletterProperties(
                 NessieRichTextLabels(
                     command = { label("builder.richText." + it.name.replaceFirstChar { letter -> letter.lowercase() }) },
                     linkUrl = label("builder.richText.linkAddress"), save = label("builder.richText.linkApply"),
-                    cancel = session.copy("Cancel"),
+                    format = outreachCopy(session, "f.label"), attach = outreachCopy(session, "m.insert"),
                 ), html = newsletterParagraphs)
             else -> ClientMarketingField(title, props.text(name), { text ->
                 val max = field.optInt("max")

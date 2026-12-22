@@ -82,7 +82,8 @@ import SwiftUI
   }
 
   private func written() -> [Part] {
-    ["logo", "body", "banner", "smallPrint"].compactMap { id in
+    ["divider", "logo", "body", "banner", "smallPrint"].compactMap { id in
+      if id == "divider" { return template["design"][id].yes ? Part(id: id) : nil }
       if id == "body" || id == "smallPrint" {
         let text = render(id == "body" ? template["bodyMarkdown"].text : template["design"]["smallPrint"].text)
         guard !text.isEmpty else { return nil }
@@ -122,7 +123,9 @@ struct ReachSignatureText: View {
   var body: some View {
     VStack(alignment: .leading, spacing: NessieSpace.s12) {
       ForEach(signature.parts) { part in
-        if let image = part.image {
+        if part.id == "divider" {
+          NessieDivider()
+        } else if let image = part.image {
           ReachSignatureImage(api: api, id: image)
         } else {
           Text(part.words)

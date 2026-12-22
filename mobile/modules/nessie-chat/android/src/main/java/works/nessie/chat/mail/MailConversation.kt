@@ -368,7 +368,7 @@ internal fun MailCompose(
         }
         NessiePageMargin {
             val label = session.mail("compose.message")
-            if (rich && enabled) EmailBodyEditor(session, label, body) { body = it }
+            if (rich && enabled) EmailBodyEditor(session, label, body, change = { body = it })
             else NessieTextArea(body, { body = it }, label, enabled = enabled)
         }
         if (enabled) {

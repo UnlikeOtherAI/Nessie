@@ -31,6 +31,12 @@ struct ReachOutboxWrite {
     return words
   }
 
+  /// The answer to this save, and nobody has changed the message since.
+  func acknowledged(by returned: ChatValue) -> Bool {
+    returned["revision"].count == original["revision"].count + 1
+      && Self.settled([:], on: returned) == Self.settled(submitted, on: original)
+  }
+
   func reconcile(_ returned: ChatValue, current: ChatValue, draft: [String: ChatValue],
     conflict: [String: ChatValue]?) throws -> (item: ChatValue, draft: [String: ChatValue], conflict: [String: ChatValue]?) {
     guard !original.id.isEmpty, returned.id == original.id, case .number = returned["revision"],
@@ -38,9 +44,8 @@ struct ReachOutboxWrite {
     let latest = current["revision"].count > returned["revision"].count ? current : returned
     let server = latest["message"].reachObject
     guard latest["canChange"].yes else { return (latest, server, nil) }
-    let writeRevision = original["revision"].count + 1
-    let acknowledged = returned["revision"].count == writeRevision && latest["revision"].count == writeRevision &&
-      Self.settled([:], on: returned) == Self.settled(submitted, on: original) && server == returned["message"].reachObject
+    let acknowledged = acknowledged(by: returned) && latest["revision"] == returned["revision"]
+      && server == returned["message"].reachObject
     // What was typed stays as typed: the space after a word in the subject is not taken away under the caret.
     if acknowledged && conflict == nil { return (latest, draft, nil) }
     // A refresh can already have installed the remote words or a conflict while PATCH was in flight.
