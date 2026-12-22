@@ -1,5 +1,5 @@
-import { customThemeColour, customThemeNavigation } from '@nessie/schemas'
-import { useState } from 'react'
+import { customThemeColour, customThemeNavigation, type CustomThemeUpload } from '@nessie/schemas'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useThemeUpload } from '../../../components/features/settings/UploadThemeDialog'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
@@ -90,6 +90,44 @@ export function Colours(frame: AccountFrame) {
   return <AdminContent {...frame} items={items} sheet={sheet} />
 }
 
+// The native tile fills a square. Fit the complete marks on the theme's own sidebar
+// colour first, so even a wide wordmark is visible and a transparent logo has contrast.
+async function themeTile(preview: CustomThemeUpload) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 160
+  const pen = canvas.getContext('2d')
+  if (!pen || !preview.logos) return
+  pen.fillStyle = customThemeColour(customThemeNavigation(preview.manifest).colors.rail)
+  pen.fillRect(0, 0, canvas.width, canvas.height)
+  const { organization, team } = preview.logos
+  const paired = !!(team && organization)
+  for (const logo of [team, organization]) {
+    if (!logo) continue
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + logo.data
+    await image.decode()
+    const scale = Math.min(144 / image.naturalWidth, (paired || logo === team ? 64 : 128) / image.naturalHeight)
+    const width = image.naturalWidth * scale
+    const height = image.naturalHeight * scale
+    const centre = paired ? (logo === team ? 46 : 114) : 80
+    pen.drawImage(image, (canvas.width - width) / 2, centre - height / 2, width, height)
+  }
+  return canvas.toDataURL('image/png').split(',')[1]
+}
+
+function useThemeTile(preview: CustomThemeUpload | null) {
+  const [tile, setTile] = useState<{ preview: CustomThemeUpload; value: string }>()
+  useEffect(() => {
+    if (!preview?.logos) return
+    let active = true
+    void themeTile(preview).then(value => {
+      if (active && value) setTile({ preview, value })
+    }).catch(() => { /* The palette remains available if a logo cannot be decoded. */ })
+    return () => { active = false }
+  }, [preview])
+  return tile && tile.preview === preview ? tile.value : undefined
+}
+
 type UploadProps = AccountFrame & { canManageTeam: boolean; canManageOrganization: boolean; close: () => void }
 
 function Upload({ close, canManageTeam, canManageOrganization, ...frame }: UploadProps) {
@@ -99,6 +137,7 @@ function Upload({ close, canManageTeam, canManageOrganization, ...frame }: Uploa
   const [downloading, wait] = useState(false)
   const { operations, choose, submit, error, setError, reading, preview, manifest, scope,
     setScope, makeDefault, setMakeDefault } = useThemeUpload(canManageTeam, canManageOrganization, close)
+  const tile = useThemeTile(preview)
   const busy = operations.upload.isPending || !!attempt || reading || downloading
   const example = async () => {
     wait(true)
@@ -130,10 +169,7 @@ function Upload({ close, canManageTeam, canManageOrganization, ...frame }: Uploa
     const colors = customThemeNavigation(manifest).colors
     items.push({ id: 'manifest', kind: 'row', label: manifest.name, avatar: true,
       portrait: swatch([colors.rail, colors.accent, colors.tx].map(value => customThemeColour(value))) })
-    for (const key of ['team', 'organization'] as const) {
-      const logo = preview?.logos?.[key]
-      if (logo) items.push({ id: 'logo-' + key, kind: 'imagePreview', label: manifest.name, value: logo.data })
-    }
+    if (tile) items.push({ id: 'logos', kind: 'imagePreview', label: manifest.name, value: tile })
   }
   if (!busy) {
     if (canManageOrganization && canManageTeam) items.push({ id: 'target', kind: 'chips',

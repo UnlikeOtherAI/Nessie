@@ -33,6 +33,15 @@ export async function checkAppearance({ page, tap, form, visible, notice, base }
   assert.notEqual(first, retry)
   await form('archive', { ...file, attempt: retry })
   await notice('manifest')
+  await notice('logos')
+  const preview = await page.evaluate(async () => {
+    const tile = window.probe.screen.sheet.items.find(item => item.id === 'logos')
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + tile.value
+    await image.decode()
+    return [image.naturalWidth, image.naturalHeight, tile.label]
+  })
+  assert.deepEqual(preview, [160, 160, 'Škoda Dark'])
   assert.deepEqual(previews, [{ archive: file.data }, { archive: file.data }])
   assert.deepEqual(writes, [])
   await tap('make-default')
