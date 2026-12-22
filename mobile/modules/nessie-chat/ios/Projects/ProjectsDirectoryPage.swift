@@ -23,7 +23,7 @@ struct ProjectsDirectoryPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await loadFirst() }) {
+    NessieScreen(surface: .grouped, onRefresh: loadFirst) {
       NessiePageHeader(projectsText("directory.title"), subtitle: projectsText("directory.subtitle"))
       NessieSearchField(text: $query, placeholder: projectsText("search.title"))
         .nessiePageMargin()
@@ -42,7 +42,7 @@ struct ProjectsDirectoryPage: View {
         }
       }
 
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { entries in
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { entries in
         let shown = filtered(entries)
         if shown.isEmpty {
           NessieEmptyState(projectsText("directory.empty"), icon: .folder)
@@ -54,7 +54,7 @@ struct ProjectsDirectoryPage: View {
           }
           NessieLoadMore(paging) { Task { await loadMore() } }
         }
-      }
+      })
     }
     .navigationTitle(projectsText("directory.title"))
     .task(id: revision) { await loadFirst() }
@@ -88,7 +88,7 @@ struct ProjectsDirectoryPage: View {
     )
   }
 
-  private func loadFirst() async {
+  @MainActor private func loadFirst() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       async let dirEnvelope = api.page("/api/v1/tasks/projects/directory?limit=40")

@@ -29,13 +29,13 @@ struct ProjectTablesPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       if let projectID {
         ProjectSectionTabs(projectID: projectID, active: .docs, navigate: navigate)
       }
       NessieSearchField(text: $query, placeholder: projectsText("search.title"))
         .nessiePageMargin()
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { state in
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { state in
         if let table = state.activeTable {
           let columns = table["columns"].items
           let filteredRows = filterRows(state.rows)
@@ -67,7 +67,7 @@ struct ProjectTablesPage: View {
             }
           }
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       if tableID == nil {
@@ -144,7 +144,7 @@ struct ProjectTablesPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       if let tid = tableID, !tid.isEmpty {

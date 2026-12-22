@@ -101,7 +101,7 @@ struct ProjectSectionTabs: View {
       NessieTab(.insights, projectsText("navigation.tileLabels.insights")),
       NessieTab(.docs, projectsText("navigation.tileLabels.docs")),
       NessieTab(.dashboards, projectsText("navigation.tileLabels.dashboards")),
-      NessieTab(.settings, projectsText("navigation.tileLabels.settings")),
+      NessieTab(.settings, projectsText("navigation.tileLabels.settings"))
     ])
   }
 }

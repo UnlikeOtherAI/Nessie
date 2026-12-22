@@ -37,7 +37,9 @@ export function replacesNativeProjectsLocation(current: string, target: string):
   if (!section || target.includes('#')) return false
   if (targetPath === pathname) return nativeProjectsQueryAllowed(section, target.split('?')[1] ?? '')
   // Switching tabs inside one project (overview/board/backlog/insights/docs/dashboards/settings) replaces.
-  const projectTab = /^\/projects\/(?!directory(?:\/|$)|security(?:\/|$)|shared-boards(?:\/|$))([^/]+)(?:\/(board|backlog|insights|docs|dashboards|settings))?\/?$/
+  const reserved = 'directory(?:/|$)|security(?:/|$)|shared-boards(?:/|$)'
+  const tabs = 'board|backlog|insights|docs|dashboards|settings'
+  const projectTab = new RegExp(`^/projects/(?!${reserved})([^/]+)(?:/(${tabs}))?/?$`)
   const fromMatch = projectTab.exec(pathname)
   const toMatch = projectTab.exec(targetPath)
   if (!fromMatch || !toMatch || fromMatch[1] !== toMatch[1]) return false

@@ -114,19 +114,25 @@ struct ProjectsRoute: Equatable {
     if parts == ["search"] { return .search }
     if parts == ["news"] { return .news }
     if parts == ["feedback"] { return .feedback }
-    if parts.first == "knowledge-base" {
-      if parts.count == 1 { return .knowledge }
-      switch parts[1] {
-      case "latest", "shared-with-me": return parts.count == 2 ? .knowledge : nil
-      case "agents": return parts.count <= 3 || (parts.count >= 5 && parts[3] == "items") ? .knowledge : nil
-      case "spaces": return parts.count == 3 || (parts.count >= 5 && parts[3] == "items") ? .knowledge : nil
-      case "views": return parts.count == 3 ? .knowledge : nil
-      case "tables": return parts.count <= 3 || (parts.count == 5 && parts[3] == "rows") ? .knowledge : nil
-      default: return nil
-      }
-    }
+    if parts.first == "knowledge-base" { return knowledgeSection(of: parts) }
     guard parts.first == "projects" else { return nil }
     if parts.count == 1 { return .menu }
+    return projectSection(of: parts)
+  }
+
+  private static func knowledgeSection(of parts: [String]) -> ProjectsSection? {
+    if parts.count == 1 { return .knowledge }
+    switch parts[1] {
+    case "latest", "shared-with-me": return parts.count == 2 ? .knowledge : nil
+    case "agents": return parts.count <= 3 || (parts.count >= 5 && parts[3] == "items") ? .knowledge : nil
+    case "spaces": return parts.count == 3 || (parts.count >= 5 && parts[3] == "items") ? .knowledge : nil
+    case "views": return parts.count == 3 ? .knowledge : nil
+    case "tables": return parts.count <= 3 || (parts.count == 5 && parts[3] == "rows") ? .knowledge : nil
+    default: return nil
+    }
+  }
+
+  private static func projectSection(of parts: [String]) -> ProjectsSection? {
     let second = parts[1]
     if second == "directory" { return parts.count == 2 ? .directory : nil }
     if second == "shared-boards" { return parts.count == 3 ? .sharedBoard : nil }
@@ -137,6 +143,10 @@ struct ProjectsRoute: Equatable {
     }
     guard !reservedRoots.contains(second) else { return nil }
     if parts.count == 2 { return .overview }
+    return projectSubSection(of: parts)
+  }
+
+  private static func projectSubSection(of parts: [String]) -> ProjectsSection? {
     switch parts[2] {
     case "board": return parts.count == 3 ? .board : nil
     case "backlog": return parts.count == 3 ? .backlog : nil
@@ -144,25 +154,25 @@ struct ProjectsRoute: Equatable {
     case "settings": return parts.count == 3 ? .settings : nil
     case "dashboards":
       if parts.count == 3 { return .dashboards }
-      if parts.count == 4 { return .dashboard }
-      return nil
+      return parts.count == 4 ? .dashboard : nil
     case "boards":
       return parts.count == 5 && parts[4] == "settings" ? .boardSettings : nil
     case "docs":
-      if parts.count == 3 { return .docs }
-      if parts[3] == "tables" {
-        if parts.count == 4 { return .tables }
-        if parts.count == 5 { return .tables }
-        if parts.count == 7 && parts[5] == "rows" { return .tables }
-        return nil
-      }
-      if parts[3] == "spaces" && parts.count >= 5 { return .docs }
-      if parts[3] == "folder" && parts.count == 5 { return .docs }
-      if parts.count == 4 { return .docs }
-      return nil
+      return docsSection(of: parts)
     default:
       return nil
     }
+  }
+
+  private static func docsSection(of parts: [String]) -> ProjectsSection? {
+    if parts.count == 3 { return .docs }
+    if parts[3] == "tables" {
+      if parts.count == 4 || parts.count == 5 { return .tables }
+      return parts.count == 7 && parts[5] == "rows" ? .tables : nil
+    }
+    if parts[3] == "spaces" && parts.count >= 5 { return .docs }
+    if parts[3] == "folder" && parts.count == 5 { return .docs }
+    return parts.count == 4 ? .docs : nil
   }
 
   private static let allowedQueries: [ProjectsSection: Set<String>] = [
@@ -184,7 +194,7 @@ struct ProjectsRoute: Equatable {
     .knowledge: ["spaceId", "pageId", "view", "sort", "folder"],
     .search: ["query", "mode"],
     .news: ["tab"],
-    .feedback: [],
+    .feedback: []
   ]
 
   private static func draws(_ section: ProjectsSection, _ query: [String: String]) -> Bool {
