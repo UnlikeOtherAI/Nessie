@@ -138,6 +138,25 @@ test('preparations checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/invoices/preparations/3441514d-03fb-45cf-ab75-57957511db56?evidenceProposal=bad'), null)
 })
 
+test('documents checks paths and filters before mounting', () => {
+  const document = '/finance/live/invoices/' + id
+  assert.equal(nativeFinanceSection(document + '?knownThrough=2026-11-02T13:00:00.000Z'), 'documents')
+  assert.equal(nativeFinanceSection(document + '?knownThrough=2026-02-30T13:00:00.000Z'), null)
+  assert.equal(nativeFinanceSection(document + '?debtProposal=' + id), 'documents')
+  assert.equal(nativeFinanceSection('/finance/live/invoices'), 'documents')
+  assert.equal(nativeFinanceSection('/finance/live/invoices?tab=issued'), 'documents')
+  assert.equal(nativeFinanceSection('/finance/live/credits'), 'documents')
+  assert.equal(nativeFinanceSection('/finance/live/credits?page=1&cursor=older'), 'documents')
+  assert.equal(nativeFinanceSection('/finance/live/invoices?throughSequence=0'), 'documents')
+  assert.equal(nativeFinanceSection('/finance/live/credits?tab=issued'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices?client=bad'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices?knownThrough=now'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices?limit=15'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices?limit=101'), null)
+  assert.equal(nativeFinanceSection('/finance/live/credits?throughSequence=01'), null)
+  assert.equal(nativeFinanceSection('/finance/live/credits/new'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

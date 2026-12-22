@@ -98,6 +98,7 @@ private struct FinanceAdmission: View {
           case .customers: FinanceCustomers(session: session)
           case .drafts: FinanceDrafts(session: session)
           case .preparations: FinancePreparations(session: session)
+          case .documents: FinanceDocuments(session: session)
           case .cashLookup: CashLookup(session: session)
           case .cashEdit: CashEditor(session: session)
           case .cash: FinanceCashList(session: session)
@@ -142,6 +143,7 @@ private struct FinanceAdmission: View {
 struct FinanceRead<Value, Content: View>: View {
   let session: FinanceSession
   var retireOnRenewal = false
+  var failureKey: ((Error) -> String)?
   let load: () async throws -> Value
   @ViewBuilder let content: (Value, @escaping () -> Bool, @escaping () -> Void) -> Content
   @State private var value: Value?
@@ -188,7 +190,8 @@ struct FinanceRead<Value, Content: View>: View {
       } catch {
         guard !Task.isCancelled else { return }
         value = nil
-        errorKey = (error as? ChatFailure)?.status == 403 ? "cash.denied" : "cash.unavailable"
+        let fallback = (error as? ChatFailure)?.status == 403 ? "cash.denied" : "cash.unavailable"
+        errorKey = failureKey?(error) ?? fallback
         return
       }
     }

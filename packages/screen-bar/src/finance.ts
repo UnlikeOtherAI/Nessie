@@ -15,6 +15,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'customers',
   'drafts',
   'preparations',
+  'documents',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -68,6 +69,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   if (path?.startsWith('/finance/live/clients/') && only('entityId') && customerAddress(path)) return 'customers'
   if (path && draftAddress(path, params, only)) return 'drafts'
   if (path && preparationAddress(path, params, only)) return 'preparations'
+  if (path && issuedAddress(path, params, only)) return 'documents'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -101,6 +103,43 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     if (financeId(id) && only()) return 'receipts'
   }
   return null
+}
+
+function validClientFilter(text: string) {
+  try {
+    const client = JSON.parse(text) as Record<string, unknown>
+    const valid = (value: unknown) => typeof value === 'string' && value.length >= 1 && value.length <= 200
+      && value !== '.' && value !== '..' && !/[\u0000-\u001f\u007f-\u009f]/.test(value)
+    return client && Object.keys(client).length === 6 && client.provider === 'deepcrm'
+      && ['teamId', 'organizationId', 'authorityBindingId'].every(key =>
+        typeof client[key] === 'string' && financeId(client[key]))
+      && valid(client.nativeObjectId) && valid(client.nativeRecordId)
+  } catch { return false }
+}
+
+function issuedAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  const match = /^\/finance\/live\/(invoices|credits)(?:\/([^/]+))?$/.exec(path)
+  if (!match) return false
+  const invoice = match[1] === 'invoices'
+  const common = ['entityId', 'knownThrough', 'effectiveThrough', 'throughSequence']
+  if (params.has('throughSequence') && !/^(?:0|[1-9][0-9]{0,18})$/.test(params.get('throughSequence') ?? '')) return false
+  for (const key of ['knownThrough', 'effectiveThrough']) {
+    const value = params.get(key)
+    if (value !== null && (!/^(?!0000)\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)
+      || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value)) return false
+  }
+  if (match[2]) {
+    const proposals = invoice ? ['proposal', 'debtProposal'] : ['debtProposal']
+    return financeId(match[2]) && only(...common, ...proposals)
+      && proposals.every(key => !params.has(key) || financeId(params.get(key)))
+  }
+  const allowed = [...common, 'cursor', 'client', 'limit', 'page', ...(invoice ? ['tab'] : [])]
+  for (const key of params.keys()) {
+    if (key !== 'trail' && (!allowed.includes(key) || params.getAll(key).length !== 1)) return false
+  }
+  return (!params.has('client') || validClientFilter(params.get('client') ?? ''))
+    && /^(?:10|25|50|100)$/.test(params.get('limit') ?? '25')
+    && (params.get('tab') ?? 'issued') === 'issued' && documentCursor(params)
 }
 
 function documentCursor(params: URLSearchParams) {

@@ -18,6 +18,7 @@ struct FinanceRoute: Equatable {
     case customers
     case drafts
     case preparations
+    case documents
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -46,6 +47,10 @@ struct FinanceRoute: Equatable {
     }
     if section == .drafts { return financeCopy(recordID != nil ? "drafts.editorTitle" : "drafts.title") }
     if section == .preparations { return financeCopy("financeNativeActions.preparation.inventory") }
+    if section == .documents {
+      let kind = path.hasPrefix("/finance/live/credits") ? "credit" : "invoice"
+      return financeCopy("financeNativeDocuments." + kind + (recordID == nil ? ".inventory" : ".detail"))
+    }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -103,19 +108,9 @@ struct FinanceRoute: Equatable {
       only("section", "entityId", "bankReturn") {
       section = .banks
       recordID = query["bankReturn"]?.lowercased()
-    } else if path == "/finance/live/clients", only("role", "entityId"),
-      ["business", "person"].contains(query["role"] ?? "business") {
-      section = .customers
-      recordID = nil
-    } else if only("entityId"), CustomerAddress(path) != nil {
-      section = .customers
-      recordID = nil
-    } else if let draft = DraftAddress(path: path, params: query) {
-      section = .drafts
-      recordID = draft.id
-    } else if let preparation = PreparationAddress(path: path, query: query) {
-      section = .preparations
-      recordID = preparation.id
+    } else if let document = Self.commercial(path, query: query) {
+      section = document.0
+      recordID = document.1
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1
@@ -124,6 +119,19 @@ struct FinanceRoute: Equatable {
       recordID = personal.1
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  private static func commercial(_ path: String, query: [String: String]) -> (Section, String?)? {
+    func only(_ keys: String...) -> Bool { query.keys.allSatisfy(keys.contains) }
+    if path == "/finance/live/clients", only("role", "entityId"),
+      ["business", "person"].contains(query["role"] ?? "business") {
+      return (.customers, nil)
+    }
+    if only("entityId"), CustomerAddress(path) != nil { return (.customers, nil) }
+    if let draft = DraftAddress(path: path, params: query) { return (.drafts, draft.id) }
+    if let preparation = PreparationAddress(path: path, query: query) { return (.preparations, preparation.id) }
+    if let document = IssuedAddress(path: path, query: query) { return (.documents, document.id) }
+    return nil
   }
 
   private static func cashSection(_ path: String, query: [String: String]) -> (Section, String?)? {

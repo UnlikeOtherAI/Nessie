@@ -17,6 +17,7 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
     private val issuer = JSONObject().put("configuration", JSONObject().put("reference", reference)
         .put("business", JSONObject().put("legalName", "Maple Studio")).put("issuingCountryCode", "GB"))
         .put("commercialProfile", JSONObject().put("legalForm", "uk_plc").put("issuerEstablishedCountryCode", "GB"))
+    private val issued = ExampleIssued(drafts.getValue(SAMPLE_DRAFT), issuer.obj("configuration"))
     private val series = JSONObject().put("id", SAMPLE_INVOICE_SERIES).put("kind", "invoice").put("prefix", "INV-")
         .put("ledgerId", SAMPLE_FINANCE_LEDGER).put("issuerId", SAMPLE_ISSUER)
 
@@ -28,7 +29,8 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
             route == "context" -> {
                 val entity = uri.getQueryParameter("entityId") ?: "47a557e7-e55f-40e8-9744-851f96676f1d"
                 val actions = JSONArray()
-                for (action in listOf("view", "create")) {
+                actions.put(JSONObject().put("resourceType", "finance_credit").put("action", "view"))
+                for (action in listOf("view", "create", "edit")) {
                     actions.put(JSONObject().put("resourceType", "finance_invoice").put("action", action))
                 }
                 data.put("contractVersion", 1).put("effects", "unavailable").put("customerAvailability", "not_asserted")
@@ -68,7 +70,7 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
             }
             route.startsWith("operations/") -> JSONObject().put("customerAvailability", "not_asserted")
                 .put("receipt", receipts[uri.lastPathSegment] ?: JSONObject.NULL)
-            else -> throw PageFailure("HTTP_404")
+            else -> issued.answer(uri, route, body)
         }
         return JSONObject().put("data", result).toString()
     }

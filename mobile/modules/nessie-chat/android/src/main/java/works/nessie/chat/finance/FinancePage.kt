@@ -76,6 +76,7 @@ private fun AdmittedFinancePage(session: PageSession) {
                 session.uri.getQueryParameter("tab") == "drafts") -> FinanceDrafts(session, admitted.sessionId)
             session.uri.pathSegments.getOrNull(3) == "preparations" ||
                 (session.uri.path == "/finance/live/invoices" && session.uri.getQueryParameter("tab") == "prepared") -> FinancePreparations(session, admitted.sessionId)
+            session.uri.pathSegments.getOrNull(2) in setOf("invoices", "credits") -> FinanceDocuments(session, admitted.sessionId)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)
@@ -122,6 +123,7 @@ internal fun FinanceScreen(
 @Composable
 internal fun <T : Any> FinanceRead(
     session: PageSession, actions: PageActions, load: suspend () -> T, retireOnRenewal: Boolean = false,
+    failureKey: ((Exception) -> String)? = null,
     content: @Composable (T, () -> Boolean) -> Unit,
 ) {
     key(actions.version) {
@@ -151,7 +153,7 @@ internal fun <T : Any> FinanceRead(
                     throw cancelled
                 } catch (error: Exception) {
                     value = null
-                    failure = if (error is PageFailure && error.code == "HTTP_403") "cash.denied" else "cash.unavailable"
+                    failure = failureKey?.invoke(error) ?: if (error is PageFailure && error.code == "HTTP_403") "cash.denied" else "cash.unavailable"
                     break
                 }
             }
