@@ -7,14 +7,8 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { FormError } from '../../shared/FormActions'
 
 /** The same handover confirmation for provider and local membership. */
-export const OwnershipTransferDialog = ({ blocking = false, memberId, name, onClose, onTransferred, open }: {
-  blocking?: boolean
-  memberId: string
-  name: string
-  onClose: () => void
-  onTransferred?: () => void
-  open: boolean
-}) => {
+export function useOwnershipTransfer(memberId: string, open: boolean, onClose: () => void,
+  onTransferred?: () => void) {
   const { t } = useTranslation('settings')
   const mutation = useTransferOrganizationOwnership()
   const { refreshSession } = useAuthSession()
@@ -42,6 +36,20 @@ export const OwnershipTransferDialog = ({ blocking = false, memberId, name, onCl
       onTransferred?.()
     }
   }
+  return { t, mutation, refreshing, error, transfer }
+}
+
+export const OwnershipTransferDialog = ({ blocking = false, memberId, name, onClose, onTransferred, open }: {
+  blocking?: boolean
+  memberId: string
+  name: string
+  onClose: () => void
+  onTransferred?: () => void
+  open: boolean
+}) => {
+  const { t, mutation, refreshing, error, transfer } = useOwnershipTransfer(
+    memberId, open, onClose, onTransferred,
+  )
   return <ConfirmDialog
     blocking={blocking}
     body={<><p>{t('ownership.body', { name })}</p><FormError>{error}</FormError></>}

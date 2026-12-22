@@ -90,6 +90,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Billing distinguishes organisation manager, team usage and request-only access. iOS omits purchase, upgrade and resume controls. Android shares the authorised offers and checkout handoff. Both platforms retain cancellation previews, add-ons, funding requests, region selection and history.
 
+* People chooses the local or provider roster using the organisation binding. Team defaults, per-person access, supervision and agent rules stay with the working team. Only the appropriate administration permission opens Everyone. Provider invitations, guest projects, automatic access and ownership confirmation retain their web checks.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -154,7 +156,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/automations/workflows/designer` | `WorkflowDesignerPage` | Hosted |
 | `/admin/automations/workflows/designer/:workflowTemplateId` | `WorkflowDesignerPage` | Hosted |
 | `/admin/overview` | `OverviewPage` | Native |
-| `/admin/people` | `PeoplePage` | Hosted |
+| `/admin/people` | `PeoplePage` | Native |
 | `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | Native |
 | `/admin/teams` | `TeamsPage` | Native |
 | `/admin/teams/:teamId` | `TeamPage` | Native |

@@ -1,3 +1,4 @@
+import { clock } from './wall-clock'
 import { ALWAYS_ON_SUPERVISOR_CONCERN_KIND, SUPERVISOR_CONCERN_KINDS } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
@@ -35,14 +36,6 @@ function useMuted(settings: Settings): AdminItem[] {
   if (channelFeedback) rows.push({ id: 'muted-feedback', kind: 'notice', label: channelFeedback.message,
     tone: channelFeedback.kind === 'error' ? 'danger' : 'success' })
   return rows
-}
-
-// A fixed date keeps the native time picker independent of today's daylight-saving transition.
-// Only the wall-clock hours and minutes go into the selected notification time zone.
-function clock(id: string, label: string, value: string, change: (next: string) => void): AdminItem {
-  const [hours = 0, minutes = 0] = value.split(':').map(Number)
-  return { id, kind: 'clock', label, value: String(new Date(2024, 0, 1, hours, minutes).getTime()),
-    run: next => change(new Date(next).toTimeString().slice(0, 5)) }
 }
 
 function Preferences({ settings, publish }: AdminPublisher & { settings: Settings }) {

@@ -16,11 +16,11 @@ const DAY_MS = 86_400_000
 
 const deviceTimeZone = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
-const defaultHours = (): AgentHours => ({
+export const defaultHours = (): AgentHours => ({
   days: [...AGENT_HOURS_DAYS], start: '07:00', end: '20:00', timeZone: deviceTimeZone(),
 })
 
-const timeZones = (current: string): string[] => {
+export const timeZones = (current: string): string[] => {
   const all = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []
   return all.includes(current) ? all : [current, ...all]
 }
@@ -33,7 +33,7 @@ type Patch = { hours: AgentHours | null }
  * an agent replies once to say when it is back. The switch saves when it is
  * pressed and every change after it saves as it is made.
  */
-export const AgentHoursPanel = ({ member }: { member: RulesMember }) => {
+export function useAgentHoursPanel(member: RulesMember) {
   const { copy, language, ready } = useMemberRulesCopy()
   const userId = member.userId
   const query = useMemberAgentHours(userId)
@@ -54,7 +54,6 @@ export const AgentHoursPanel = ({ member }: { member: RulesMember }) => {
     return Object.fromEntries(AGENT_HOURS_DAYS.map((day, index) =>
       [day, format.format(new Date(A_MONDAY + index * DAY_MS))])) as Record<AgentHoursDay, string>
   }, [language])
-  if (!ready) return null
 
   const hours = pressed ? pressed.hours : stored ?? null
   const refusal = !userId ? 'not_signed_in' : query.data?.refusal
@@ -79,6 +78,14 @@ export const AgentHoursPanel = ({ member }: { member: RulesMember }) => {
     else save(next)
   }
 
+  return { copy, ready, query, saveError, autosave, dayNames, hours, refusal, disabled, save, toggleDay,
+    setTime }
+}
+
+export const AgentHoursPanel = ({ member }: { member: RulesMember }) => {
+  const { copy, ready, query, saveError, autosave, dayNames, hours, refusal, disabled, save, toggleDay,
+    setTime } = useAgentHoursPanel(member)
+  if (!ready) return null
   return (
     <section className="space-y-3 border-t border-[color:var(--sep)] pt-4" data-testid="member-agent-hours">
       <h3 className="text-sm font-medium text-[color:var(--tx)]">{copy('hours.title')}</h3>

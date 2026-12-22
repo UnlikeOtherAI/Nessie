@@ -30,7 +30,7 @@ type SupervisionPanelProps = {
  * team's interface (`useSupervisionCopy`): the family's Parents section places
  * the same panel on a child's page.
  */
-export const SupervisionPanel = ({ userId, name, onReadConversations }: SupervisionPanelProps) => {
+export function useSupervisionPanel(userId: string | null) {
   const { copy: t, ready } = useSupervisionCopy()
   const supervision = useMemberSupervision(userId)
   const update = useUpdateMemberSupervision(userId ?? '')
@@ -58,6 +58,14 @@ export const SupervisionPanel = ({ userId, name, onReadConversations }: Supervis
     autosave.save(next)
   }
 
+  return { t, ready, supervision, saveError, autosave, refusal, supervised, ageBand, disabled, save }
+}
+
+export const SupervisionPanel = ({ userId, name, onReadConversations }: SupervisionPanelProps) => {
+  const { t, ready, supervision, saveError, autosave, refusal, supervised, ageBand, disabled, save } =
+    useSupervisionPanel(
+    userId,
+  )
   if (!ready) return null
   return (
     <section className="space-y-3 border-t border-[color:var(--sep)] pt-4" data-testid="member-supervision">

@@ -2,13 +2,14 @@
   "schema": 1,
   "title": "Manage your team in Admin on iOS and Android",
   "changes": [
+    "Invite people, manage guest projects and choose which sections and agents a team member can use.",
     "Use native phone and tablet screens to review Admin notices, manage team settings and check who can use each tool.",
     "Browse and publish agents, manage site agents, check conversations and email, and save reusable to-do lists. Download an agent’s documents before deleting it.",
     "Connect a mailbox, choose which agents can use it and edit shared signatures. Apply for a phone number and check its monthly cost before paying.",
     "Add a Nessie Computer by code, check its name before connecting, review its sessions and choose who can use it.",
     "Update your profile, status, notifications, connected accounts and appearance. Set quiet hours or choose which sections appear first.",
     "Search verified integrations and the Apps catalogue, filter installed apps or add a custom app by address.",
-    "Check billing cycles, invoices and usage. Reviewers can open safeguarding cases and record their decisions.",
+    "Review billing cycles, invoices, subscription changes and usage. Reviewers can open safeguarding cases and record their decisions.",
     "Operators can manage model settings, pricing, push notifications, announcements, skills and agent templates."
   ]
 }

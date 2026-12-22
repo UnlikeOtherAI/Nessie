@@ -292,3 +292,16 @@ test('Billing recognises its own return intents without accepting checkout paylo
     assert.equal(nativeAdminPage(path + suffix), undefined)
   }
 })
+
+test('People can select lists but cannot supply another team, role or ownership target', () => {
+  const path = '/admin/people'
+  const id = '3eda5ff1-15f8-465a-a968-72857bb6cd35'
+  for (const query of ['', '?invite=1', '?tab=pending', '?tab=guests', '?tab=active&status=deactivated',
+    '?tab=organisation&limit=50', '?tab=automatic&automaticMembershipRule=' + id]) {
+    assert.equal(nativeAdminPage(path + query), 'people')
+  }
+  for (const query of ['team=' + id, 'teamId=' + id, 'scope=organization', 'role=owner', 'transfer=' + id,
+    'invite=true', 'tab=active&tab=organisation', 'automaticMembershipRule=bad', 'status=all']) {
+    assert.equal(nativeAdminPage(path + '?' + query), undefined)
+  }
+})

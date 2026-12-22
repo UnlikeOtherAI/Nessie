@@ -42,16 +42,7 @@ import {
 } from '../../../facades/automatic-membership/hooks'
 import { AutomaticMembershipDomainRow } from './AutomaticMembershipDomainRow'
 
-export const AutomaticMembershipRulesPanel = ({
-  highlightedRuleId,
-  scope,
-  teamId,
-}: {
-  highlightedRuleId?: string | null
-  scope: AutomaticMembershipScope
-  /** At team scope, the team on screen; its reads and writes name it. */
-  teamId?: string | undefined
-}) => {
+export function useAutomaticRules(scope: AutomaticMembershipScope, teamId?: string) {
   const { t } = useTranslation('settings')
   const query = useAutomaticMembership(scope, true, teamId)
   const [domainInput, setDomainInput] = useState('')
@@ -87,8 +78,8 @@ export const AutomaticMembershipRulesPanel = ({
     void mutation.mutateAsync(input).catch((cause: unknown) => setError(formErrorMessage(cause, t('automaticMembership.actionFailed'))))
   }
 
-  const submitDomain = (event: React.FormEvent) => {
-    event.preventDefault()
+  const submitDomain = (event?: React.FormEvent) => {
+    event?.preventDefault()
     const domain = domainInput.trim()
     if (domain.length === 0) {
       setDomainError(t('automaticMembership.domainRequired'))
@@ -102,6 +93,26 @@ export const AutomaticMembershipRulesPanel = ({
       .catch((cause: unknown) => setError(formErrorMessage(cause, t('automaticMembership.actionFailed'))))
   }
 
+  return { t, query, domainInput, setDomainInput, error, setError, domainError, setDomainError, pendingRevoke,
+    setPendingRevoke, pendingActivate, setPendingActivate, pendingPause, setPendingPause, addDomain, verifyDomain,
+    rotateChallenge, setStatus, revokeDomain, setTeams, setTeamRule, reauthorize, startRun, cancelRun, setEnabled,
+    pending, run, submitDomain }
+}
+
+export const AutomaticMembershipRulesPanel = ({
+  highlightedRuleId,
+  scope,
+  teamId,
+}: {
+  highlightedRuleId?: string | null
+  scope: AutomaticMembershipScope
+  /** At team scope, the team on screen; its reads and writes name it. */
+  teamId?: string | undefined
+}) => {
+  const { t, query, domainInput, setDomainInput, error, setError, domainError, setDomainError, pendingRevoke,
+    setPendingRevoke, pendingActivate, setPendingActivate, pendingPause, setPendingPause, addDomain, verifyDomain,
+    rotateChallenge, setStatus, revokeDomain, setTeams, setTeamRule, reauthorize, startRun, cancelRun, setEnabled,
+    pending, run, submitDomain } = useAutomaticRules(scope, teamId)
   return (
     <div className="grid gap-5">
       <QueryState
