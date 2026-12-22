@@ -12,7 +12,7 @@
       "<strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Izsūtnes</strong> uzskaita katru izsūtni ar <strong>Jauna izsūtne</strong> augšā.",
       "<strong>Klienti</strong> › <strong>Sazināšanās</strong> › <strong>Veidnes</strong> satur tekstus, ko jūsu komanda atkārtoti izmanto.",
       "Atveriet kontaktu sarakstu zem <strong>Kontakti</strong> un nospiediet <strong>Ziņot šim sarakstam…</strong>, lai sāktu izsūtni tam. Šaurā ekrānā tas ir zem <strong>Vairāk</strong>.",
-      "<strong>Klienti</strong> › <strong>Izejošās ziņas</strong> atrodas virs iesūtnes: <strong>Jāpārskata</strong>, <strong>Ieplānots</strong>, <strong>Pie aģenta</strong>, <strong>Nosūtīts</strong> un <strong>Izlaists</strong>.",
+      "<strong>Klienti</strong> › <strong>Izejošās ziņas</strong> atrodas virs iesūtnes: <strong>Jāpārskata</strong>, <strong>Ieplānots</strong>, <strong>Pie aģenta</strong>, <strong>Nosūtīts</strong> un <strong>Netiks nosūtīts</strong>.",
       "Kad aģents ir sagatavojis ziņas, tā kartītē jūsu sarunā ir <strong>Pārskatīt izejošajās ziņās</strong>."
     ]
   },
@@ -87,13 +87,14 @@
       "Nospiediet <strong>Sūtīt e-pastu</strong> vai <strong>Sūtīt īsziņu</strong>, vai <strong>Ieplānot…</strong>, lai nosūtītu vēlāk. Atveras nākamā ziņa."
     ],
     "after": [
+      "Telefonā ziņa aizpilda visu ekrānu, zem teksta ir paraksts, un ierakstītais saglabājas automātiski. Pieskarieties adresei, lai redzētu <strong>Kopija</strong>. Pieskarieties tekstam, lai izmantotu formatējumu un pielikumus virs tastatūras. Augšā esošā papīra lidmašīna nosūta ziņu; ja no tās adreses nevar sūtīt, vispirms piedāvā jūsu adresi. Sadaļā <strong>Vairāk</strong> ir <strong>Ieplānot…</strong>, <strong>Nosūtīt aģentam atpakaļ…</strong>, <strong>Atvēršanas izsekošana</strong>, <strong>Izmaiņu vēsture</strong>, <strong>Kāpēc šī ziņa</strong> un <strong>Nesūtiet</strong>.",
       "Sadaļā Izsūtne → Nosūtītie filtrējiet e-pastus pēc rezultāta. Kontaktpersonas sarunās redzami atgrieztie e-pasti un iemesls.",
       "Atvēršanas izsekošana pēc noklusējuma ir ieslēgta. Vienai vēstulei to izslēdziet blakus ziņojuma virsrakstam, bet komandai – klientu iestatījumos. Nosūtītajās vēstulēs redzams attēla ielādes laiks. Pasta lietotne to var ielādēt automātiski.",
-      "Nav pareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> lūdz pārrakstīt ar jūsu piezīmi. Atzīmējiet opciju iekļaut visas gaidošās ziņas no tā paša pieprasījuma vai piezīmē palūdziet pārbaudīt arī visas pārējās šajā kopā; kad jūsu atsauksme nosaka vispārīgu satura noteikumu, aģents to saglabā turpmākajai saziņai un pārbauda arī atlikušos gaidošos melnrakstus. <strong>Izlaist</strong> atliek vienu malā; <strong>Pārskatīt vēlreiz</strong> to atgriež.",
+      "Nav pareizi? <strong>Nosūtīt aģentam atpakaļ…</strong> lūdz pārrakstīt ar jūsu piezīmi. Atzīmējiet opciju iekļaut visas gaidošās ziņas no tā paša pieprasījuma vai piezīmē palūdziet pārbaudīt arī visas pārējās šajā kopā; kad jūsu atsauksme nosaka vispārīgu satura noteikumu, aģents to saglabā turpmākajai saziņai un pārbauda arī atlikušos gaidošos melnrakstus. <strong>Nesūtiet</strong> atliek vienu malā; <strong>Pārskatīt vēlreiz</strong> to atgriež.",
       "Lai iestatītu aģentu, kas pēta uzņēmumu sarakstu un sagatavo ziņu katram, skatiet <salesAgent>Iestatīt pārdošanas izpētes aģentu</salesAgent>.",
-      "Izejošās ziņas var lasīt ikviens komandā. Lai nosūtītu ziņu, vajadzīgs cilvēks, kas atbild tās kanālā. Lai rediģētu, izlaistu un nosūtītu atpakaļ, vajadzīgs tas pats vai jābūt tam, kas lūdza aģentam ziņas. Pārējie katru ziņu redz ar rindu <strong>Jūs varat lasīt šīs ziņas. Mainīt un sūtīt tās var tas, kas atbild šajā kanālā.</strong>",
+      "Izejošās ziņas var lasīt ikviens komandā. Lai nosūtītu ziņu, vajadzīgs cilvēks, kas atbild tās kanālā. Lai rediģētu, atliktu malā un nosūtītu atpakaļ, vajadzīgs tas pats vai jābūt tam, kas lūdza aģentam ziņas. Pārējie katru ziņu redz ar rindu <strong>Jūs varat lasīt šīs ziņas. Mainīt un sūtīt tās var tas, kas atbild šajā kanālā.</strong>",
       "Kad lūdzat aģentam izejošās ziņas, tas var izmantot visu, ko paši varat lasīt, tostarp jūsu tiešo sarunu ar to un dokumentus, ko atvērt var tikai jūs. Izejošās ziņas var lasīt ikviens komandā, tāpēc pārbaudiet, ko ziņas saka. Pēc grafika vai citas automātiskas izpildes aģents izmanto tikai to, ko var lasīt visa komanda.",
-      "Kanāla aģents Izejošās ziņas lasa arī katrā sarakstā: kas gaida pārskatīšanu, kas ir ieplānots, kas nosūtīts un kas izlaists. Nosūtītai ziņai tas redz, vai tā ir piegādāta un izlasīta un vai klients kopš tā laika rakstījis."
+      "Kanāla aģents Izejošās ziņas lasa arī katrā sarakstā: kas gaida pārskatīšanu, kas ir ieplānots, kas nosūtīts un kas netiks nosūtīts. Nosūtītai ziņai tas redz, vai tā ir piegādāta un izlasīta un vai klients kopš tā laika rakstījis."
     ],
     "figure": {
       "alt": "Izejošās ziņas ar sagatavoto e-pastu sarakstu pārskatīšanai un vienu atvērtu blakus: vispirms e-pasts, pēc tam, kāpēc aģents izvēlējās šo personu.",

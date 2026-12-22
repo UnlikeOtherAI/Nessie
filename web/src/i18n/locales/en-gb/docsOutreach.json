@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Batches</strong> lists every batch, with <strong>New batch</strong> at the top.",
       "<strong>Clients</strong> › <strong>Outreach</strong> › <strong>Templates</strong> holds wording your team reuses.",
       "Open a contact list under <strong>Contacts</strong> and press <strong>Message this list…</strong> to start a batch for it. On a narrow screen it is under <strong>More</strong>.",
-      "<strong>Clients</strong> › <strong>Outbox</strong> sits above the Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> and <strong>Skipped</strong>.",
+      "<strong>Clients</strong> › <strong>Outbox</strong> sits above the Inbox: <strong>To review</strong>, <strong>Scheduled</strong>, <strong>With the agent</strong>, <strong>Sent</strong> and <strong>Won’t send</strong>.",
       "When an agent has prepared messages, its card in your conversation has <strong>Review in the Outbox</strong>."
     ]
   },
@@ -87,13 +87,14 @@
       "Press <strong>Send email</strong> or <strong>Send text</strong>, or <strong>Schedule…</strong> to send it later. The next message opens."
     ],
     "after": [
+      "On a phone the message fills the screen, with its signature under the text, and what you type saves itself. Tap an address to show <strong>Cc</strong>. Tap the text for formatting and attachments above the keyboard. The paper plane at the top sends the message; if you cannot send from its address, it offers yours first. <strong>More</strong> has <strong>Schedule…</strong>, <strong>Send back to agent…</strong>, <strong>Track opens</strong>, <strong>Revision history</strong>, <strong>Why this message</strong> and <strong>Don’t send</strong>.",
       "In Outbox → Sent, use Email outcome to filter messages. The contact’s Conversations tab shows bounced emails and their reasons.",
       "Open tracking starts on. Turn it off beside Message for one email, or under Admin → Clients → Email tracking for the team. Sent shows when the tracking image loaded. Mail apps can load images automatically.",
-      "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note. Tick the option to include every waiting message from the same request, or ask in your note to check all the others in the batch; when your feedback sets a general rule for the content, the agent keeps that rule for future outreach and checks the remaining waiting drafts too. <strong>Skip</strong> sets one aside; <strong>Review again</strong> brings it back.",
+      "Not right? <strong>Send back to agent…</strong> asks for a rewrite with your note. Tick the option to include every waiting message from the same request, or ask in your note to check all the others in the batch; when your feedback sets a general rule for the content, the agent keeps that rule for future outreach and checks the remaining waiting drafts too. <strong>Don’t send</strong> sets one aside; <strong>Review again</strong> brings it back.",
       "To set up an agent that researches a list of companies and prepares a message for each, see <salesAgent>Set up a sales research agent</salesAgent>.",
-      "Everyone in the team can read the Outbox. Sending a message needs a person who answers on its channel. Editing, skipping and sending back need the same, or being the person who asked the agent for the messages. Anyone else sees each message with the line <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
+      "Everyone in the team can read the Outbox. Sending a message needs a person who answers on its channel. Editing, setting aside and sending back need the same, or being the person who asked the agent for the messages. Anyone else sees each message with the line <strong>You can read these messages. Someone who answers this channel can change and send them.</strong>",
       "When you ask an agent for Outbox messages, it may use anything you can read yourself, including your direct conversation with it and documents only you can open. Everyone in the team can read the Outbox, so check what the messages say. On a schedule or another automatic run, the agent uses only what the whole team can read.",
-      "An agent on the channel reads the Outbox too, in every list: what waits for review, what is scheduled, what was sent and what was skipped. For a sent message it sees whether it was delivered and read, and whether the customer has written since."
+      "An agent on the channel reads the Outbox too, in every list: what waits for review, what is scheduled, what was sent and what will not be sent. For a sent message it sees whether it was delivered and read, and whether the customer has written since."
     ],
     "figure": {
       "alt": "The Outbox, with a list of prepared emails to review and one open beside it: the email first, then why the agent chose that person.",

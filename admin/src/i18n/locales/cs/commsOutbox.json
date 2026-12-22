@@ -108,7 +108,7 @@
     "scheduled": "Naplánováno",
     "with_agent": "U agenta",
     "sent": "Odesláno",
-    "skipped": "Přeskočeno"
+    "skipped": "Nebudou odeslány"
   },
   "menu": {
     "count_one": "{{count}} zpráva",
@@ -135,7 +135,7 @@
     "to_review": "Všechny zprávy jsou vyřízené. Nové se tu objeví, jakmile je agenti připraví.",
     "with_agent": "U agenta teď není žádná zpráva. Zpráva, kterou vrátíte s poznámkou, tu počká, dokud ji agent nepřepíše.",
     "sent": "Odsud se zatím nic neodeslalo.",
-    "skipped": "Žádná zpráva nebyla přeskočena.",
+    "skipped": "Tady nejsou žádné zprávy. Zpráva, kterou se rozhodnete neodeslat, tu zůstane, abyste si to mohli rozmyslet.",
     "scheduled": "Nic není naplánováno. Naplánovaná zpráva tu čeká, dokud neodejde.",
     "mine": "V tomto seznamu pro vás nejsou žádné zprávy."
   },
@@ -185,7 +185,7 @@
     "smsLength_other": "{{count}} znaků · {{parts}} × SMS"
   },
   "actions": {
-    "skip": "Přeskočit",
+    "skip": "Neodesílat",
     "sendBack": "Vrátit agentovi…",
     "restore": "Znovu zkontrolovat",
     "sendEmail": "Odeslat e-mail",
@@ -201,7 +201,7 @@
     "withAgent": "Zpráva byla vrácena agentovi {{agent}} {{time}} ({{by}}) s poznámkou níže. Po přepsání se vrátí do Ke kontrole; nic nebylo odesláno.",
     "sent": "Odesláno {{time}} ({{by}}).",
     "openConversation": "Otevřít konverzaci",
-    "skipped": "Přeskočeno {{time}} ({{by}}). Nic nebylo odesláno.",
+    "skipped": "Rozhodnutí neodeslat: {{by}}, {{time}}.",
     "someone": "Někdo",
     "notSent": "Zpráva neodešla ({{time}}).",
     "suggested": "{{agent}} navrhuje odeslat ji {{when}}.",
@@ -272,9 +272,9 @@
     "sent_one": "{{count}} odeslaná",
     "sent_few": "{{count}} odeslané",
     "sent_other": "{{count}} odeslaných",
-    "skipped_one": "{{count}} přeskočená",
-    "skipped_few": "{{count}} přeskočené",
-    "skipped_other": "{{count}} přeskočených",
+    "skipped_one": "{{count}} zpráva nebude odeslána",
+    "skipped_few": "{{count}} zprávy nebudou odeslány",
+    "skipped_other": "{{count}} zpráv nebude odesláno",
     "nothingYet": "Žádnou z těchto zpráv nemáte ke kontrole.",
     "review": "Zkontrolovat v K odeslání",
     "open": "Otevřít v K odeslání",

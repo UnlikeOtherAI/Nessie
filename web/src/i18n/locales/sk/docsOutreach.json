@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Oslovovanie</strong> › <strong>Dávky</strong> vypisuje každú dávku, s <strong>Nová dávka</strong> hore.",
       "<strong>Clients</strong> › <strong>Oslovovanie</strong> › <strong>Šablóny</strong> obsahuje znenie, ktoré váš tím opakovane používa.",
       "Otvorte zoznam kontaktov pod <strong>Kontakty</strong> a stlačte <strong>Napísať tomuto zoznamu…</strong>, aby ste pre neho začali dávku. Na úzkej obrazovke je to pod <strong>Ďalšie</strong>.",
-      "<strong>Clients</strong> › <strong>Odchádzajúce</strong> je nad Schránkou: <strong>Na kontrolu</strong>, <strong>Naplánované</strong>, <strong>U agenta</strong>, <strong>Odoslané</strong> a <strong>Preskočené</strong>.",
+      "<strong>Clients</strong> › <strong>Odchádzajúce</strong> je nad Schránkou: <strong>Na kontrolu</strong>, <strong>Naplánované</strong>, <strong>U agenta</strong>, <strong>Odoslané</strong> a <strong>Neodošlú sa</strong>.",
       "Keď agent pripravil správy, jeho karta vo vašej konverzácii má <strong>Skontrolovať v Odchádzajúcich</strong>."
     ]
   },
@@ -87,13 +87,14 @@
       "Stlačte <strong>Odoslať e-mail</strong> alebo <strong>Odoslať text</strong>, alebo <strong>Naplánovať…</strong>, ak ju chcete odoslať neskôr. Otvorí sa ďalšia správa."
     ],
     "after": [
+      "Na telefóne správa zaberá celú obrazovku, podpis je pod textom a to, čo píšete, sa ukladá automaticky. Klepnutím na adresu zobrazíte <strong>Kópia</strong>. Klepnutím na text získate formátovanie a prílohy nad klávesnicou. Papierové lietadlo hore správu odošle; ak nemôžete odoslať z jej adresy, ponúkne najprv vašu. <strong>Viac</strong> obsahuje <strong>Naplánovať…</strong>, <strong>Poslať späť agentovi…</strong>, <strong>Sledovanie otvorení</strong>, <strong>História úprav</strong>, <strong>Prečo táto správa</strong> a <strong>Neodosielať</strong>.",
       "V časti Pošta na odoslanie → Odoslané filtrujte e-maily podľa výsledku. Konverzácie kontaktu zobrazujú nedoručené e-maily aj dôvod.",
       "Sledovanie otvorení je predvolene zapnuté. Pre jeden e-mail ho vypnite vedľa nadpisu správy, pre celý tím v nastaveniach klientov. V odoslaných správach vidno čas načítania obrázka. Poštová aplikácia ho môže načítať automaticky.",
-      "Nie je to správne? <strong>Poslať späť agentovi…</strong> požiada o prepísanie s vašou poznámkou. Začiarknite možnosť zahrnúť všetky čakajúce správy z tej istej žiadosti alebo v poznámke požiadajte o kontrolu všetkých ostatných v dávke; keď vaša spätná väzba stanoví všeobecné pravidlo pre obsah, agent si toto pravidlo uloží pre budúce oslovenia a skontroluje aj zostávajúce čakajúce koncepty. <strong>Preskočiť</strong> jednu odloží bokom; <strong>Skontrolovať znova</strong> ju vráti.",
+      "Nie je to správne? <strong>Poslať späť agentovi…</strong> požiada o prepísanie s vašou poznámkou. Začiarknite možnosť zahrnúť všetky čakajúce správy z tej istej žiadosti alebo v poznámke požiadajte o kontrolu všetkých ostatných v dávke; keď vaša spätná väzba stanoví všeobecné pravidlo pre obsah, agent si toto pravidlo uloží pre budúce oslovenia a skontroluje aj zostávajúce čakajúce koncepty. <strong>Neodosielať</strong> jednu odloží bokom; <strong>Skontrolovať znova</strong> ju vráti.",
       "Ak chcete nastaviť agenta, ktorý skúma zoznam firiem a pre každú pripraví správu, pozri <salesAgent>Nastavenie agenta pre obchodný výskum</salesAgent>.",
-      "Odchádzajúce môže čítať každý v tíme. Odoslanie správy vyžaduje človeka, ktorý na jej kanáli odpovedá. Úpravy, preskočenie a poslanie späť vyžadujú to isté, alebo to, že ste agenta o správy požiadali vy. Ostatní vidia každú správu s riadkom <strong>Tieto správy môžete čítať. Meniť a odosielať ich môže niekto, kto na tomto kanáli odpovedá.</strong>",
+      "Odchádzajúce môže čítať každý v tíme. Odoslanie správy vyžaduje človeka, ktorý na jej kanáli odpovedá. Úpravy, rozhodnutie neodosielať a poslanie späť vyžadujú to isté, alebo to, že ste agenta o správy požiadali vy. Ostatní vidia každú správu s riadkom <strong>Tieto správy môžete čítať. Meniť a odosielať ich môže niekto, kto na tomto kanáli odpovedá.</strong>",
       "Keď agenta požiadate o správy do Odchádzajúcich, môže použiť čokoľvek, čo si môžete prečítať sami, vrátane vašej priamej konverzácie s ním a dokumentov, ktoré môžete otvoriť len vy. Odchádzajúce môže čítať každý v tíme, preto skontrolujte, čo správy hovoria. Pri naplánovanom alebo inom automatickom spustení agent používa len to, čo môže prečítať celý tím.",
-      "Agent na kanáli číta Odchádzajúce tiež, vo všetkých zoznamoch: čo čaká na kontrolu, čo je naplánované, čo bolo odoslané a čo preskočené. Pri odoslanej správe vidí, či bola doručená a prečítaná a či zákazník odvtedy napísal."
+      "Agent na kanáli číta Odchádzajúce tiež, vo všetkých zoznamoch: čo čaká na kontrolu, čo je naplánované, čo bolo odoslané a čo sa neodošle. Pri odoslanej správe vidí, či bola doručená a prečítaná a či zákazník odvtedy napísal."
     ],
     "figure": {
       "alt": "Odchádzajúce so zoznamom pripravených e-mailov na kontrolu a jedným otvoreným vedľa: najprv e-mail, potom prečo agent vybral tú osobu.",

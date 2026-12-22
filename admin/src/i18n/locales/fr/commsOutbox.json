@@ -108,7 +108,7 @@
     "scheduled": "Planifiés",
     "with_agent": "Chez l'agent",
     "sent": "Envoyés",
-    "skipped": "Ignorés"
+    "skipped": "Ne seront pas envoyés"
   },
   "menu": {
     "count_one": "{{count}} message",
@@ -133,7 +133,7 @@
     "to_review": "Tous les messages ont été traités. Les nouveaux apparaissent ici dès que les agents les préparent.",
     "with_agent": "Aucun message n'est chez un agent. Un message renvoyé avec une note attend ici que l'agent le réécrive.",
     "sent": "Rien n'a encore été envoyé depuis la boîte d'envoi.",
-    "skipped": "Aucun message n'a été ignoré.",
+    "skipped": "Aucun message ici. Un message que vous choisissez de ne pas envoyer reste ici, au cas où vous changeriez d’avis.",
     "scheduled": "Rien n'est planifié. Un message planifié attend ici jusqu'à son départ.",
     "mine": "Vous n’avez aucun message dans cette liste."
   },
@@ -182,7 +182,7 @@
     "smsLength_other": "{{count}} caractères · {{parts}} × SMS"
   },
   "actions": {
-    "skip": "Ignorer",
+    "skip": "Ne pas envoyer",
     "sendBack": "Renvoyer à l'agent…",
     "restore": "Revoir",
     "sendEmail": "Envoyer l'e-mail",
@@ -198,7 +198,7 @@
     "withAgent": "{{by}} l'a renvoyé à {{agent}} {{time}} avec la note ci-dessous. Il reviendra dans À vérifier une fois réécrit ; rien n'a été envoyé.",
     "sent": "Envoyé par {{by}} {{time}}.",
     "openConversation": "Ouvrir la conversation",
-    "skipped": "Ignoré par {{by}} {{time}}. Rien n'a été envoyé.",
+    "skipped": "{{by}} a choisi de ne pas l’envoyer {{time}}.",
     "someone": "Quelqu'un",
     "notSent": "Il n'a pas été envoyé ({{time}}).",
     "suggested": "{{agent}} propose de l'envoyer {{when}}.",
@@ -263,8 +263,8 @@
     "withAgent_other": "{{count}} chez l'agent",
     "sent_one": "{{count}} envoyé",
     "sent_other": "{{count}} envoyés",
-    "skipped_one": "{{count}} ignoré",
-    "skipped_other": "{{count}} ignorés",
+    "skipped_one": "{{count}} message ne sera pas envoyé",
+    "skipped_other": "{{count}} messages ne seront pas envoyés",
     "nothingYet": "Aucun de ces messages n'est à vérifier par vous.",
     "review": "Vérifier dans la boîte d'envoi",
     "open": "Ouvrir dans la boîte d'envoi",

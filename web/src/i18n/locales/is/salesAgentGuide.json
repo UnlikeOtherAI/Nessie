@@ -167,7 +167,7 @@
     "after": [
       "Sending stöðvast ef Nessie hefur skráð að viðtakandi hafi sagt upp áskrift að öllum fréttabréfum teymisins eða að netfang hans sé varanlega ógilt.",
       "Orðalagið rangt? <strong>Senda aftur til umboðsmanns…</strong> með athugasemd. Umboðsmaðurinn les hana með <strong>Read The Outbox</strong> og skilar endurskrifun merktri <strong>Endurskrifað</strong>.",
-      "Röng sönnun, svo sem röng lína eða rangt fyrirtæki? Endurskrifun breytir efni, texta og ástæðu. Til að skipta út sönnuninni skaltu ýta á <strong>Skip</strong> og biðja umboðsmanninn um nýja í nýrri beiðni. Biddu hann að nefna gömlu skilaboðin í ástæðunni. Gamla beiðnin geymir það vistfang nú þegar og gömlu drögin eru áfram undir <strong>Skipped</strong>.",
+      "Röng sönnun, svo sem röng lína eða rangt fyrirtæki? Endurskrifun breytir efni, texta og ástæðu. Til að skipta út sönnuninni skaltu ýta á <strong>Ekki senda</strong> og biðja umboðsmanninn um nýja í nýrri beiðni. Biddu hann að nefna gömlu skilaboðin í ástæðunni. Gamla beiðnin geymir það vistfang nú þegar og gömlu drögin eru áfram undir <strong>Verður ekki sent</strong>.",
       "Þegar viðskiptavinurinn svarar skaltu opna samtal hans í <strong>Clients</strong> til að <followUp>undirbúa eftirfylgnisvarið í Outbox</followUp>."
     ],
     "figure": {

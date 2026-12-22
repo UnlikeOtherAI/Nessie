@@ -108,7 +108,7 @@
     "scheduled": "Scheduled",
     "with_agent": "With the agent",
     "sent": "Sent",
-    "skipped": "Skipped"
+    "skipped": "Won’t send"
   },
   "menu": {
     "count_one": "{{count}} message",
@@ -133,7 +133,7 @@
     "to_review": "Every message has been answered. New ones appear here as agents prepare them.",
     "with_agent": "No messages are with an agent. One you send back with a note waits here until the agent rewrites it.",
     "sent": "Nothing has been sent from the Outbox yet.",
-    "skipped": "No messages have been skipped.",
+    "skipped": "No messages here. One you choose not to send waits here, so you can change your mind.",
     "scheduled": "Nothing is scheduled. A message you schedule waits here until it goes.",
     "mine": "No messages for you in this list."
   },
@@ -182,7 +182,7 @@
     "smsLength_other": "{{count}} characters · {{parts}} × SMS"
   },
   "actions": {
-    "skip": "Skip",
+    "skip": "Don’t send",
     "sendBack": "Send back to agent…",
     "restore": "Review again",
     "sendEmail": "Send email",
@@ -198,7 +198,7 @@
     "withAgent": "{{by}} sent this back to {{agent}} {{time}} with the note below. It returns to To review once rewritten; nothing has been sent.",
     "sent": "Sent by {{by}} {{time}}.",
     "openConversation": "Open the conversation",
-    "skipped": "Skipped by {{by}} {{time}}. Nothing was sent.",
+    "skipped": "{{by}} chose not to send this {{time}}.",
     "someone": "Someone",
     "notSent": "It was not sent ({{time}}).",
     "suggested": "{{agent}} suggests sending it {{when}}.",
@@ -263,8 +263,8 @@
     "withAgent_other": "{{count}} with the agent",
     "sent_one": "{{count}} sent",
     "sent_other": "{{count}} sent",
-    "skipped_one": "{{count}} skipped",
-    "skipped_other": "{{count}} skipped",
+    "skipped_one": "{{count}} won’t be sent",
+    "skipped_other": "{{count}} won’t be sent",
     "nothingYet": "None of these messages are yours to review.",
     "review": "Review in the Outbox",
     "open": "Open in the Outbox",

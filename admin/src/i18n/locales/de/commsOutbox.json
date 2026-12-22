@@ -108,7 +108,7 @@
     "scheduled": "Geplant",
     "with_agent": "Beim Agenten",
     "sent": "Gesendet",
-    "skipped": "Übersprungen"
+    "skipped": "Werden nicht gesendet"
   },
   "menu": {
     "count_one": "{{count}} Nachricht",
@@ -133,7 +133,7 @@
     "to_review": "Alle Nachrichten sind beantwortet. Neue erscheinen hier, sobald Agenten sie vorbereiten.",
     "with_agent": "Keine Nachricht liegt bei einem Agenten. Eine Nachricht, die Sie mit einer Notiz zurückschicken, wartet hier, bis der Agent sie neu schreibt.",
     "sent": "Aus dem Postausgang wurde noch nichts gesendet.",
-    "skipped": "Es wurden keine Nachrichten übersprungen.",
+    "skipped": "Hier sind keine Nachrichten. Eine Nachricht, die Sie nicht senden möchten, bleibt hier, damit Sie es sich anders überlegen können.",
     "scheduled": "Nichts ist geplant. Eine geplante Nachricht wartet hier, bis sie hinausgeht.",
     "mine": "In dieser Liste gibt es keine Nachrichten für dich."
   },
@@ -182,7 +182,7 @@
     "smsLength_other": "{{count}} Zeichen · {{parts}} × SMS"
   },
   "actions": {
-    "skip": "Überspringen",
+    "skip": "Nicht senden",
     "sendBack": "An Agenten zurückschicken…",
     "restore": "Erneut prüfen",
     "sendEmail": "E-Mail senden",
@@ -198,7 +198,7 @@
     "withAgent": "{{by}} hat dies {{time}} mit der Notiz unten an {{agent}} zurückgeschickt. Nach dem Umschreiben kommt sie zurück zu „Zu prüfen“; gesendet wurde nichts.",
     "sent": "Gesendet von {{by}} {{time}}.",
     "openConversation": "Konversation öffnen",
-    "skipped": "Übersprungen von {{by}} {{time}}. Es wurde nichts gesendet.",
+    "skipped": "{{by}} hat sich {{time}} gegen das Senden entschieden.",
     "someone": "Jemand",
     "notSent": "Sie wurde nicht gesendet ({{time}}).",
     "suggested": "{{agent}} schlägt vor, sie {{when}} zu senden.",
@@ -263,8 +263,8 @@
     "withAgent_other": "{{count}} beim Agenten",
     "sent_one": "{{count}} gesendet",
     "sent_other": "{{count}} gesendet",
-    "skipped_one": "{{count}} übersprungen",
-    "skipped_other": "{{count}} übersprungen",
+    "skipped_one": "{{count}} Nachricht wird nicht gesendet",
+    "skipped_other": "{{count}} Nachrichten werden nicht gesendet",
     "nothingYet": "Keine dieser Nachrichten liegt bei Ihnen zur Prüfung.",
     "review": "Im Postausgang prüfen",
     "open": "Im Postausgang öffnen",

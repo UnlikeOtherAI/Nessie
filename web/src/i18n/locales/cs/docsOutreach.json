@@ -12,7 +12,7 @@
       "<strong>Klienti</strong> › <strong>Oslovování</strong> › <strong>Dávky</strong> vypisuje každou dávku, nahoře je <strong>Nová dávka</strong>.",
       "<strong>Klienti</strong> › <strong>Oslovování</strong> › <strong>Šablony</strong> obsahuje znění, které váš tým opakovaně používá.",
       "Otevřete seznam kontaktů pod <strong>Kontakty</strong> a stiskněte <strong>Napsat tomuto seznamu…</strong>, abyste pro něj spustili dávku. Na úzké obrazovce je to pod <strong>Více</strong>.",
-      "<strong>Klienti</strong> › <strong>K odeslání</strong> je nad Schránkou: <strong>K posouzení</strong>, <strong>Naplánované</strong>, <strong>U agenta</strong>, <strong>Odeslané</strong> a <strong>Přeskočené</strong>.",
+      "<strong>Klienti</strong> › <strong>K odeslání</strong> je nad Schránkou: <strong>K posouzení</strong>, <strong>Naplánované</strong>, <strong>U agenta</strong>, <strong>Odeslané</strong> a <strong>Nebudou odeslány</strong>.",
       "Když agent připravil zprávy, jeho karta ve vaší konverzaci má <strong>Zkontrolovat v K odeslání</strong>."
     ]
   },
@@ -87,13 +87,14 @@
       "Stiskněte <strong>Odeslat e-mail</strong> nebo <strong>Odeslat text</strong>, nebo <strong>Naplánovat…</strong>, abyste ji odeslali později. Otevře se další zpráva."
     ],
     "after": [
+      "Na telefonu zpráva vyplní celou obrazovku, pod textem je její podpis a to, co píšete, se ukládá samo. Klepněte na adresu, aby se zobrazila <strong>Kopie</strong>. Klepnutím na text se nad klávesnicí objeví formátování a přílohy. Papírové letadlo nahoře zprávu odešle; pokud z její adresy odeslat nelze, nabídne nejdřív vaše vlastní adresy. <strong>Více</strong> obsahuje <strong>Naplánovat…</strong>, <strong>Vrátit agentovi…</strong>, <strong>Sledovat otevření</strong>, <strong>Historie verzí</strong>, <strong>Proč tato zpráva</strong> a <strong>Neodesílat</strong>.",
       "V nabídce Pošta k odeslání → Odeslané filtrujte e-maily podle stavu. Konverzace kontaktu zobrazují nedoručené e-maily a důvod.",
       "Sledování otevření je zapnuté. Pro jeden e-mail ho vypnete vedle nadpisu Zpráva, pro celý tým v nastavení klientů. U odeslané zprávy uvidíte čas načtení obrázku. Poštovní aplikace ho může načíst automaticky.",
-      "Není to správně? <strong>Poslat zpět agentovi…</strong> požádá o přepsání s vaší poznámkou. Zaškrtněte možnost zahrnout všechny čekající zprávy ze stejného požadavku, nebo v poznámce požádejte o kontrolu všech ostatních z téže dávky; když vaše zpětná vazba stanoví obecné pravidlo pro obsah, agent si toto pravidlo uloží pro budoucí oslovení a zkontroluje i zbývající čekající koncepty. <strong>Přeskočit</strong> ji odloží; <strong>Zkontrolovat znovu</strong> ji vrátí zpět.",
+      "Není to správně? <strong>Poslat zpět agentovi…</strong> požádá o přepsání s vaší poznámkou. Zaškrtněte možnost zahrnout všechny čekající zprávy ze stejného požadavku, nebo v poznámce požádejte o kontrolu všech ostatních z téže dávky; když vaše zpětná vazba stanoví obecné pravidlo pro obsah, agent si toto pravidlo uloží pro budoucí oslovení a zkontroluje i zbývající čekající koncepty. <strong>Neodesílat</strong> ji odloží; <strong>Zkontrolovat znovu</strong> ji vrátí zpět.",
       "Chcete-li nastavit agenta, který zkoumá seznam firem a pro každou připraví zprávu, viz <salesAgent>Nastavení obchodního výzkumného agenta</salesAgent>.",
-      "K odeslání může číst každý v týmu. Odeslání zprávy vyžaduje člověka, který na jejím kanálu odpovídá. Úpravy, přeskočení a poslání zpět vyžadují totéž, nebo to, že jste agenta o zprávy požádali vy. Ostatní vidí každou zprávu s řádkem <strong>Tyto zprávy můžete číst. Měnit a odesílat je může někdo, kdo na tomto kanálu odpovídá.</strong>",
+      "K odeslání může číst každý v týmu. Odeslání zprávy vyžaduje člověka, který na jejím kanálu odpovídá. Úpravy, odložení a poslání zpět vyžadují totéž, nebo to, že jste agenta o zprávy požádali vy. Ostatní vidí každou zprávu s řádkem <strong>Tyto zprávy můžete číst. Měnit a odesílat je může někdo, kdo na tomto kanálu odpovídá.</strong>",
       "Když agenta požádáte o zprávy do Odchozích, může použít cokoli, co si sami můžete přečíst, včetně vaší přímé konverzace s ním a dokumentů, které můžete otevřít jen vy. Odchozí může číst každý v týmu, takže zkontrolujte, co zprávy říkají. Při plánovaném nebo jiném automatickém spuštění agent používá jen to, co může přečíst celý tým.",
-      "Agent na kanálu čte K odeslání také, ve všech seznamech: co čeká na posouzení, co je naplánováno, co bylo odesláno a co přeskočeno. U odeslané zprávy vidí, zda byla doručena a přečtena a zda zákazník od té doby napsal."
+      "Agent na kanálu čte K odeslání také, ve všech seznamech: co čeká na posouzení, co je naplánováno, co bylo odesláno a co nebude odesláno. U odeslané zprávy vidí, zda byla doručena a přečtena a zda zákazník od té doby napsal."
     ],
     "figure": {
       "alt": "Fronta K odeslání se seznamem připravených e-mailů ke kontrole a jedním otevřeným vedle: nejdřív e-mail, pak proč agent vybral tu osobu.",

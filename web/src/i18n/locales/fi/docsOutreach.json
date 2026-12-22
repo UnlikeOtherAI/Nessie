@@ -12,7 +12,7 @@
       "<strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Erät</strong> listaa kaikki erät, ja <strong>Uusi erä</strong> on yläreunassa.",
       "<strong>Clients</strong> › <strong>Tavoittelu</strong> › <strong>Mallit</strong> sisältää sanamuotoja, joita tiimisi käyttää uudelleen.",
       "Avaa kontaktilista kohdassa <strong>Kontaktit</strong> ja paina <strong>Viestitä tälle listalle…</strong> aloittaaksesi siihen erän. Kapealla näytöllä se on kohdassa <strong>Lisää</strong>.",
-      "<strong>Clients</strong> › <strong>Lähtevät</strong> on postilaatikon yläpuolella: <strong>Tarkistettavana</strong>, <strong>Ajastettu</strong>, <strong>Agentilla</strong>, <strong>Lähetetty</strong> ja <strong>Ohitettu</strong>.",
+      "<strong>Clients</strong> › <strong>Lähtevät</strong> on postilaatikon yläpuolella: <strong>Tarkistettavana</strong>, <strong>Ajastettu</strong>, <strong>Agentilla</strong>, <strong>Lähetetty</strong> ja <strong>Ei lähetetä</strong>.",
       "Kun agentti on valmistellut viestejä, sen kortissa keskustelussasi on <strong>Tarkista Lähtevissä</strong>."
     ]
   },
@@ -87,13 +87,14 @@
       "Paina <strong>Lähetä sähköposti</strong> tai <strong>Lähetä teksti</strong>, tai <strong>Ajasta…</strong> lähettääksesi sen myöhemmin. Seuraava viesti avautuu."
     ],
     "after": [
+      "Puhelimessa viesti täyttää koko näytön, allekirjoitus on tekstin alla, ja kirjoittamasi tallentuu itsestään. Napauta osoitetta, niin näet <strong>Kopio</strong>-kentän. Napauta tekstiä, niin muotoilu ja liitteet ilmestyvät näppäimistön yläpuolelle. Yläreunan paperilentokone lähettää viestin; jos et voi lähettää sen osoitteesta, se tarjoaa ensin omasi. <strong>Lisää</strong>-valikossa ovat <strong>Ajasta…</strong>, <strong>Lähetä takaisin agentille…</strong>, <strong>Avausten seuranta</strong>, <strong>Muutoshistoria</strong>, <strong>Miksi tämä viesti</strong> ja <strong>Älä lähetä</strong>.",
       "Suodata viestejä tuloksen mukaan kohdassa Lähtevät → Lähetetyt. Yhteystiedon keskusteluissa näkyvät palautuneet viestit ja syy.",
       "Avausten seuranta on oletuksena käytössä. Poista se käytöstä yhden viestin otsikon vierestä tai koko tiimiltä asiakasasetuksissa. Lähetetyissä näkyy kuvan latausaika. Sähköpostiohjelma voi ladata kuvan automaattisesti.",
-      "Eikö se ole oikein? <strong>Lähetä takaisin agentille…</strong> pyytää uudelleenkirjoitusta muistiinpanollasi. Valitse vaihtoehto, jolla otat mukaan kaikki saman pyynnön odottavat viestit, tai pyydä muistiinpanossa tarkistamaan kaikki muut saman erän viestit; kun palautteesi asettaa sisällölle yleisen säännön, agentti säilyttää säännön tulevia yhteydenottoja varten ja tarkistaa myös muut odottavat luonnokset. <strong>Ohita</strong> asettaa yhden sivuun; <strong>Tarkista uudelleen</strong> tuo sen takaisin.",
+      "Eikö se ole oikein? <strong>Lähetä takaisin agentille…</strong> pyytää uudelleenkirjoitusta muistiinpanollasi. Valitse vaihtoehto, jolla otat mukaan kaikki saman pyynnön odottavat viestit, tai pyydä muistiinpanossa tarkistamaan kaikki muut saman erän viestit; kun palautteesi asettaa sisällölle yleisen säännön, agentti säilyttää säännön tulevia yhteydenottoja varten ja tarkistaa myös muut odottavat luonnokset. <strong>Älä lähetä</strong> asettaa yhden sivuun; <strong>Tarkista uudelleen</strong> tuo sen takaisin.",
       "Agentin pystyttämiseksi, joka tutkii yritysluettelon ja valmistelee viestin jokaiselle, katso <salesAgent>Pystytä myyntitutkimusagentti</salesAgent>.",
-      "Kaikki tiimissä voivat lukea Lähtevät. Viestin lähettäminen vaatii henkilön, joka vastaa sen kanavalle. Muokkaaminen, ohittaminen ja takaisin lähettäminen vaativat saman, tai että olet se, joka pyysi agentilta viestit. Kaikki muut näkevät jokaisen viestin rivillä <strong>Voit lukea nämä viestit. Joku, joka vastaa tälle kanavalle, voi muuttaa ja lähettää ne.</strong>",
+      "Kaikki tiimissä voivat lukea Lähtevät. Viestin lähettäminen vaatii henkilön, joka vastaa sen kanavalle. Muokkaaminen, sivuun asettaminen ja takaisin lähettäminen vaativat saman, tai että olet se, joka pyysi agentilta viestit. Kaikki muut näkevät jokaisen viestin rivillä <strong>Voit lukea nämä viestit. Joku, joka vastaa tälle kanavalle, voi muuttaa ja lähettää ne.</strong>",
       "Kun pyydät agentilta Lähtevien viestejä, se voi käyttää kaikkea, minkä itse voit lukea, mukaan lukien suora keskustelusi sen kanssa ja asiakirjat, jotka vain sinä voit avata. Kaikki tiimissä voivat lukea Lähtevät, joten tarkista, mitä viestit sanovat. Aikataulutetussa tai muussa automaattisessa ajossa agentti käyttää vain sitä, minkä koko tiimi voi lukea.",
-      "Kanavalla oleva agentti lukee myös Lähtevät, jokaisessa listassa: mikä odottaa tarkistusta, mikä on ajastettu, mikä on lähetetty ja mikä ohitettu. Lähetetystä viestistä se näkee, onko se toimitettu ja luettu ja onko asiakas kirjoittanut sen jälkeen."
+      "Kanavalla oleva agentti lukee myös Lähtevät, jokaisessa listassa: mikä odottaa tarkistusta, mikä on ajastettu, mikä on lähetetty ja mitä ei lähetetä. Lähetetystä viestistä se näkee, onko se toimitettu ja luettu ja onko asiakas kirjoittanut sen jälkeen."
     ],
     "figure": {
       "alt": "Lähtevät, jossa on luettelo valmistelluista sähköposteista tarkistettavaksi ja yksi avattuna vieressä: ensin sähköposti, sitten miksi agentti valitsi kyseisen henkilön.",

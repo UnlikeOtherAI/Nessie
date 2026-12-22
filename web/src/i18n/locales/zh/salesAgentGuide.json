@@ -167,7 +167,7 @@
     "after": [
       "如果 Nessie 记录显示有收件人已退订团队的所有简报，或其邮箱地址永久无效，系统会停止发送。",
       "文字有误？请附上备注，使用<strong>退回给智能体…</strong>。智能体会通过<strong>Read The Outbox</strong>阅读它，并返回标记为<strong>已重写</strong>的重写版本。",
-      "证据错误，例如行或公司不对？重写会更改主题、文本和原因。要替换证据，请按 <strong>Skip</strong>，并在新请求中要求代理提供替代内容。请它在原因中注明旧消息。旧请求已保留该地址，旧草稿会留在 <strong>Skipped</strong> 下。",
+      "证据错误，例如行或公司不对？重写会更改主题、文本和原因。要替换证据，请按 <strong>不发送</strong>，并在新请求中要求代理提供替代内容。请它在原因中注明旧消息。旧请求已保留该地址，旧草稿会留在 <strong>不会发送</strong> 下。",
       "客户回复后，在 <strong>Clients</strong> 中打开其对话，以 <followUp>在 Outbox 中准备后续回复</followUp>。"
     ],
     "figure": {

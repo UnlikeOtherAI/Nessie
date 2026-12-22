@@ -108,7 +108,7 @@
     "scheduled": "Programmati",
     "with_agent": "Presso l'agente",
     "sent": "Inviati",
-    "skipped": "Saltati"
+    "skipped": "Non verranno inviati"
   },
   "menu": {
     "count_one": "{{count}} messaggio",
@@ -133,7 +133,7 @@
     "to_review": "Tutti i messaggi hanno avuto risposta. I nuovi compaiono qui man mano che gli agenti li preparano.",
     "with_agent": "Nessun messaggio è presso un agente. Un messaggio rimandato con una nota aspetta qui finché l'agente non lo riscrive.",
     "sent": "Dalla posta in uscita non è stato ancora inviato nulla.",
-    "skipped": "Nessun messaggio è stato saltato.",
+    "skipped": "Nessun messaggio qui. Un messaggio che scegli di non inviare resta qui, nel caso cambi idea.",
     "scheduled": "Non è programmato niente. Un messaggio che programmi aspetta qui finché non parte.",
     "mine": "In questo elenco non ci sono messaggi per te."
   },
@@ -182,7 +182,7 @@
     "smsLength_other": "{{count}} caratteri · {{parts}} × SMS"
   },
   "actions": {
-    "skip": "Salta",
+    "skip": "Non inviare",
     "sendBack": "Rimanda all'agente…",
     "restore": "Rivedi",
     "sendEmail": "Invia email",
@@ -198,7 +198,7 @@
     "withAgent": "{{by}} l'ha rimandato a {{agent}} {{time}} con la nota qui sotto. Torna in Da controllare una volta riscritto; non è stato inviato nulla.",
     "sent": "Inviato da {{by}} {{time}}.",
     "openConversation": "Apri la conversazione",
-    "skipped": "Saltato da {{by}} {{time}}. Non è stato inviato nulla.",
+    "skipped": "{{by}} ha scelto di non inviarlo {{time}}.",
     "someone": "Qualcuno",
     "notSent": "Non è stato inviato ({{time}}).",
     "suggested": "{{agent}} propone di inviarlo {{when}}.",
@@ -263,8 +263,8 @@
     "withAgent_other": "{{count}} presso l'agente",
     "sent_one": "{{count}} inviato",
     "sent_other": "{{count}} inviati",
-    "skipped_one": "{{count}} saltato",
-    "skipped_other": "{{count}} saltati",
+    "skipped_one": "{{count}} messaggio non verrà inviato",
+    "skipped_other": "{{count}} messaggi non verranno inviati",
     "nothingYet": "Nessuno di questi messaggi è da controllare per te.",
     "review": "Controlla nella posta in uscita",
     "open": "Apri nella posta in uscita",
