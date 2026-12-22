@@ -11,11 +11,11 @@ import SwiftUI
 /// text is edited. Send is the primary action of the top bar and everything else is in More. What is
 /// typed saves itself. Cc shows while an address is edited and stays only when it is filled in.
 struct EmailExample: View {
-  private enum Address { case to, cc }
+  private enum Address { case recipient, copy }
 
   @StateObject private var editor = NessieRichTextState()
-  @State private var to = "ana@example.com"
-  @State private var cc = ""
+  @State private var recipient = "ana@example.com"
+  @State private var copy = ""
   @State private var from = "robin@example.com"
   @State private var subject = "Your invoice for June"
   @State private var message = """
@@ -51,9 +51,9 @@ struct EmailExample: View {
 
   var body: some View {
     NessieScreen(spacing: NessieSpace.s0) {
-      NessieInlineField("To", text: $to) { focus(.to, $0) }
-      if addressing || !cc.isEmpty {
-        NessieInlineField("Cc", text: $cc) { focus(.cc, $0) }.transition(.opacity)
+      NessieInlineField("To", text: $recipient) { focus(.recipient, $0) }
+      if addressing || !copy.isEmpty {
+        NessieInlineField("Cc", text: $copy) { focus(.copy, $0) }.transition(.opacity)
       }
       NessieInlineField("From") {
         NessieMenu(items: senders) {
@@ -64,7 +64,7 @@ struct EmailExample: View {
         }
       }
       NessieInlineField("Subject", text: $subject)
-      VStack(alignment: .leading, spacing: NessieSpace.s16) {
+      VStack(alignment: .leading, spacing: NessieSpace.s24) {
         NessieRichTextEditor(
           "Message", text: $message, labels: richTextExampleLabels, style: .page, state: editor)
         Text(signature).nessieText(.body, .ink)
@@ -72,7 +72,7 @@ struct EmailExample: View {
       .padding(.top, NessieSpace.s16)
       .nessiePageMargin()
     }
-    .nessieAnimation(value: addressing || !cc.isEmpty)
+    .nessieAnimation(value: addressing || !copy.isEmpty)
     .task(id: address) {
       // Moving from To to Cc leaves both of them for a moment.
       if address == nil { try? await Task.sleep(for: .milliseconds(200)) }

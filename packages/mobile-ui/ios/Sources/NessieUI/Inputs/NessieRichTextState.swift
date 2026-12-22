@@ -12,19 +12,22 @@ import UIKit
   weak var view: UITextView?
   var save: ((String) -> Void)?
   var model = NessieRichMarkdown("")
+  private var ink = Color(uiColor: .label)
   private var requestedSelection: NSRange?
   private var applying = false
   private var keyboardEdit: (range: NSRange, text: String)?
 
-  func bind(_ text: String, to view: UITextView) {
+  func bind(_ text: String, to view: UITextView, ink: Color) {
     self.view = view
-    if view.markedTextRange == nil && text != model.source as String { display(text) }
+    let recolored = ink != self.ink
+    self.ink = ink
+    if view.markedTextRange == nil && (recolored || text != model.source as String) { display(text) }
   }
 
   private func display(_ source: String, range: NSRange? = nil) {
     guard let view else { return }
     let selection = range ?? model.sourceRange(view.selectedRange)
-    let next = NessieRichMarkdown(source)
+    let next = NessieRichMarkdown(source, ink: UIColor(ink))
     applying = true
     keyboardEdit = nil
     model = next
@@ -62,7 +65,9 @@ import UIKit
     }
   }
 
-  public func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+  public func textView(
+    _ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String
+  ) -> Bool {
     keyboardEdit = (range, text)
     return true
   }
@@ -219,7 +224,7 @@ struct RichTextView: UIViewRepresentable {
   func updateUIView(_ view: UITextView, context: Context) {
     let binding = _words
     editor.save = { binding.wrappedValue = $0 }
-    editor.bind(words, to: view)
+    editor.bind(words, to: view, ink: context.environment.nessiePalette.ink)
   }
 
   func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {

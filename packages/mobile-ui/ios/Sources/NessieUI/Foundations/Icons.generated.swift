@@ -193,6 +193,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
   case trendingUp
   case unassigned
   case underline
+  case undo
   case unfold
   case upload
   case userMinus
@@ -395,6 +396,7 @@ public enum NessieIconName: String, CaseIterable, Sendable {
     case .trendingUp: return "chart.line.uptrend.xyaxis"
     case .unassigned: return "person.crop.circle.badge.questionmark"
     case .underline: return "underline"
+    case .undo: return "arrow.uturn.backward"
     case .unfold: return "chevron.up.chevron.down"
     case .upload: return "square.and.arrow.up"
     case .userMinus: return "person.badge.minus"

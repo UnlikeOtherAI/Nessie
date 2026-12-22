@@ -193,6 +193,7 @@ export const icons = {
   trendingUp: { sf: 'chart.line.uptrend.xyaxis', material: 'trending-up' },
   unassigned: { sf: 'person.crop.circle.badge.questionmark', material: 'person-off' },
   underline: { sf: 'underline', material: 'format-underlined' },
+  undo: { sf: 'arrow.uturn.backward', material: 'undo' },
   unfold: { sf: 'chevron.up.chevron.down', material: 'unfold-more' },
   upload: { sf: 'square.and.arrow.up', material: 'upload' },
   userMinus: { sf: 'person.badge.minus', material: 'person-remove' },

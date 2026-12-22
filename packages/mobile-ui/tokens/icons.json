@@ -949,6 +949,11 @@
     "material": "format-underlined",
     "codepoint": "e249"
   },
+  "undo": {
+    "sf": "arrow.uturn.backward",
+    "material": "undo",
+    "codepoint": "e166"
+  },
   "unfold": {
     "sf": "chevron.up.chevron.down",
     "material": "unfold-more",

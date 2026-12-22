@@ -115,7 +115,7 @@ export function EmailExample(props: ExampleProps) {
       </NessieInlineField>
       <NessieInlineField label="Subject" value={subject} onChangeText={setSubject} />
       <NessiePageMargin>
-        <View style={{ gap: space.s16, paddingTop: space.s16 }}>
+        <View style={{ gap: space.s24, paddingTop: space.s16 }}>
           <NessieRichTextEditor
             variant="page"
             label="Message"

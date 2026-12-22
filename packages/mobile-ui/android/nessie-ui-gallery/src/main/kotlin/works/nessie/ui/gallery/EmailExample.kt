@@ -138,7 +138,7 @@ internal fun EmailExample(onBack: () -> Unit) {
                 style = NessieRichTextStyle.Page,
                 state = editor,
             )
-            Spacer(Modifier.height(NessieSpace.s16))
+            Spacer(Modifier.height(NessieSpace.s24))
             NessieText(SIGNATURE)
         }
     }

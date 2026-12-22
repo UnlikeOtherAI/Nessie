@@ -199,6 +199,7 @@ enum class NessieIconName(internal val glyph: Int) {
     TrendingUp(0xe8e5),
     Unassigned(0xe510),
     Underline(0xe249),
+    Undo(0xe166),
     Unfold(0xe5d7),
     Upload(0xf09b),
     UserMinus(0xef66),
