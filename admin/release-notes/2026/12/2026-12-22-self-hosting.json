@@ -6,5 +6,6 @@
     "Self-host for free for personal use or if your organisation’s consolidated worldwide annual turnover is €10 million or less. All features are included, with unlimited users and agents.",
     "Above €10 million, organisations need a paid annual commercial licence. The installation guide on nessie.works links to the source, licence and enquiry address.",
     "The restriction on competing commercial products and services remains. Each version becomes available under Apache 2.0 after two years."
-  ]
+  ],
+  "pullRequest": 275
 }
