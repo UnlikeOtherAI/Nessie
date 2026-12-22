@@ -97,6 +97,13 @@
       "Jika Anda menutup dialog sebelum membuat tiket, draf Anda disimpan untuk lain kali."
     ]
   },
+  "ticketNumbers": {
+    "title": "Nomor tiket",
+    "text": [
+      "Setiap tiket punya nomor di proyeknya, ditampilkan setelah singkatan proyek: <strong>ERP-42</strong> adalah tiket 42 di proyek ERP. Pencarian tiket mana pun menemukannya lewat kunci lengkap, nomornya saja, atau sebagian judul.",
+      "Nessie memilih singkatannya. Untuk mengubahnya, buka <strong>Pengaturan</strong> proyek → <strong>Umum</strong> → <strong>Singkatan</strong>. Panjangnya 2 sampai 10 huruf atau angka, dan dua proyek dalam satu tim tidak bisa memakai singkatan yang sama. Kunci yang Anda lihat berubah; nomor tiket dan tautan tetap sama."
+    ]
+  },
   "assign": {
     "title": "Tugaskan kepada orang atau agen",
     "text": [
@@ -177,6 +184,20 @@
       "Untuk memasukkan tiket ke dalam epik, pilih <strong>Epik</strong> di dalam tiket, atau seret kartunya ke kartu epik.",
       "Sebuah epik menampilkan <strong>Tiket dalam epik ini</strong> dan berapa banyak yang sudah selesai. <strong>Tambah tiket</strong> membuat tiket baru di dalamnya; <strong>Tambah yang sudah ada…</strong> memasukkan tiket yang sudah ada di papan.",
       "Sebuah epik tidak dapat berada di dalam epik lain."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependensi",
+    "text": [
+      "Dependensi berarti sebuah tiket menunggu tiket lain. Satu tiket bisa bergantung pada beberapa tiket, dan beberapa tiket bisa bergantung padanya, juga antarproyek di tim Anda."
+    ],
+    "steps": [
+      "Buka tiket dan temukan <strong>Bergantung pada</strong>.",
+      "Pilih <strong>Tambah dependensi</strong>, cari berdasarkan judul atau nomor, lalu pilih tiket. Ulangi untuk setiap tiket.",
+      "Untuk menghapusnya, pilih <strong>Hapus</strong> di sampingnya (tanda silang di ponsel)."
+    ],
+    "after": [
+      "<strong>Menunggu tiket ini</strong> mencantumkan tiket yang bergantung pada tiket ini, dan kartu di papan menunjukkan berapa tiket belum selesai yang ditunggunya. Nessie menolak dependensi yang akan membentuk lingkaran dan menjelaskan alasannya. Dependensi memberi tahu orang dan agen; dependensi tidak menghalangi siapa pun memindahkan tiket."
     ]
   },
   "labels": {

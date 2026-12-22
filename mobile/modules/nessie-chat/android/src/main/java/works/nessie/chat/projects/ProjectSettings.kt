@@ -1,6 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import java.util.Locale
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -20,6 +23,8 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
     var section by remember(projectId) { mutableStateOf(initialSection) }
     var name by remember(projectId) { mutableStateOf("") }
     var desc by remember(projectId) { mutableStateOf("") }
+    var abbreviation by remember(projectId) { mutableStateOf("") }
+    var abbreviationError by remember(projectId) { mutableStateOf<String?>(null) }
     var visibility by remember(projectId) { mutableStateOf("public") }
     var showNewBoard by remember { mutableStateOf(false) }
     var newBoardName by remember { mutableStateOf("") }
@@ -35,6 +40,8 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
         val fields = runCatching { session.projRows("/api/v1/tasks/projects/$seg/fields") }.getOrDefault(emptyList())
         name = project.text("name")
         desc = project.text("description")
+        abbreviation = project.text("abbreviation")
+        abbreviationError = null
         visibility = project.text("visibility").ifEmpty { "public" }
         val canModify = project.optBoolean("viewerCanWrite") || entry.text("access") == "full"
         ProjectSettingsData(project, members, boards, fields, canModify)
@@ -152,6 +159,15 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                             }
                         }
                         NessiePageMargin {
+                            ProjectAbbreviationField(
+                                session,
+                                abbreviation,
+                                { abbreviation = it; abbreviationError = null },
+                                abbreviationError,
+                                enabled = data.canModify,
+                            )
+                        }
+                        NessiePageMargin {
                             NessieFormField(session.proj("editDialog.description")) {
                                 NessieTextArea(
                                     desc,
@@ -181,12 +197,21 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
                                     onClick = {
                                         val trimmed = name.trim()
                                         if (trimmed.isEmpty()) return@NessieButton
-                                        actions.submit("save-proj", session.proj("common.forms.actionFailed")) {
+                                        val short = abbreviation.trim()
+                                        if (short.isEmpty()) {
+                                            abbreviationError = session.proj("projectSettings.abbreviationRule")
+                                            return@NessieButton
+                                        }
+                                        actions.submitRecovering("save-proj", { error ->
+                                            abbreviationError = session.projAbbreviationRefusal(error)
+                                            session.proj("common.forms.actionFailed")
+                                        }) {
                                             session.exchange(
                                                 "/api/v1/tasks/projects/$seg",
                                                 "PATCH",
                                                 JSONObject()
                                                     .put("name", trimmed)
+                                                    .put("abbreviation", short)
                                                     .put("description", desc.trim())
                                                     .put("visibility", visibility),
                                             )
@@ -288,4 +313,39 @@ internal fun ProjectSettingsPage(session: PageSession, projectId: String) {
         },
         onDismiss = { confirmDelete = false },
     )
+}
+
+/** What a refused abbreviation says under its field; null for any other failure. */
+private fun PageSession.projAbbreviationRefusal(error: Exception): String? = when ((error as? PageFailure)?.code) {
+    "PROJECT_ABBREVIATION_TAKEN" -> proj("projectSettings.changeRefusal.abbreviationTaken")
+    "PROJECT_ABBREVIATION_INVALID" -> proj("projectSettings.changeRefusal.abbreviationInvalid")
+    else -> null
+}
+
+/** The start of every ticket key in the project, saved with the page's other fields. */
+@Composable
+private fun ProjectAbbreviationField(
+    session: PageSession,
+    value: String,
+    onChange: (String) -> Unit,
+    error: String?,
+    enabled: Boolean,
+) {
+    val example = "${value.trim().ifEmpty { "ERP" }}-42"
+    NessieFormField(
+        session.proj("projectSettings.abbreviation"),
+        isRequired = true,
+        help = session.proj("projectSettings.abbreviationHelp", "example" to example),
+        error = error,
+    ) {
+        NessieTextField(
+            value,
+            { onChange(it.uppercase(Locale.ROOT)) },
+            "ERP",
+            hasError = error != null,
+            enabled = enabled,
+            maxLength = 10,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+        )
+    }
 }

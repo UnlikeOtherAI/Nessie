@@ -97,6 +97,13 @@
       "Schließen Sie den Dialog, bevor Sie das Ticket erstellt haben, wird Ihr Entwurf für das nächste Mal aufbewahrt."
     ]
   },
+  "ticketNumbers": {
+    "title": "Ticketnummern",
+    "text": [
+      "Jedes Ticket hat in seinem Projekt eine Nummer, die hinter dem Kürzel des Projekts steht: <strong>ERP-42</strong> ist Ticket 42 im Projekt ERP. Jede Ticketsuche findet es über den ganzen Schlüssel, nur die Nummer oder einen Teil des Titels.",
+      "Nessie wählt das Kürzel. Ändern können Sie es in den <strong>Einstellungen</strong> des Projekts → <strong>Allgemein</strong> → <strong>Kürzel</strong>. Es hat 2 bis 10 Buchstaben oder Ziffern, und keine zwei Projekte eines Teams haben dasselbe. Die angezeigten Schlüssel ändern sich; Ticketnummern und Links bleiben gleich."
+    ]
+  },
   "assign": {
     "title": "Einer Person oder einem Agenten zuweisen",
     "text": [
@@ -177,6 +184,20 @@
       "Um ein Ticket in ein Epic aufzunehmen, wählen Sie im Ticket das <strong>Epic</strong> oder ziehen seine Karte auf die Karte des Epics.",
       "Ein Epic zeigt <strong>Tickets in diesem Epic</strong> und wie viele davon erledigt sind. <strong>Ticket hinzufügen</strong> legt ein neues darin an; <strong>Vorhandenes hinzufügen…</strong> holt ein Ticket, das bereits auf dem Board liegt.",
       "Ein Epic kann nicht in einem anderen Epic liegen."
+    ]
+  },
+  "dependencies": {
+    "title": "Abhängigkeiten",
+    "text": [
+      "Eine Abhängigkeit sagt, dass ein Ticket auf ein anderes wartet. Ein Ticket kann von mehreren anderen abhängen und mehrere können von ihm abhängen, auch über Projekte Ihres Teams hinweg."
+    ],
+    "steps": [
+      "Öffnen Sie das Ticket und suchen Sie <strong>Hängt ab von</strong>.",
+      "Wählen Sie <strong>Abhängigkeit hinzufügen</strong>, suchen Sie nach Titel oder Nummer und wählen Sie ein Ticket. Wiederholen Sie das für jedes weitere.",
+      "Um eine Abhängigkeit aufzuheben, wählen Sie daneben <strong>Entfernen</strong> (auf dem Telefon ein Kreuz)."
+    ],
+    "after": [
+      "<strong>Warten auf dieses Ticket</strong> listet die Tickets auf, die von diesem abhängen, und eine Karte auf dem Board zeigt, auf wie viele offene Tickets sie wartet. Eine Abhängigkeit, die einen Kreis ergäbe, lehnt Nessie ab und nennt den Grund. Eine Abhängigkeit informiert Menschen und Agenten; sie hindert niemanden daran, ein Ticket zu verschieben."
     ]
   },
   "labels": {

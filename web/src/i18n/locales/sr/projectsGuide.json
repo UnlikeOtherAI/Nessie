@@ -66,6 +66,12 @@
       "Promenite ga u <strong>Podešavanja</strong> → <strong>Opšte</strong> → <strong>Vidljivost</strong>. Stranica kaže šta promena znači čim je napravite."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekti podeljeni s drugim timom",
+    "text": [
+      "Kada je tabla projekta podeljena s drugim timom, mala slika tog tima pojavljuje se pored naziva projekta u listama i na vrhu projekta. Primljena tabla pokazuje sliku tima od kog dolazi."
+    ]
+  },
   "agents": {
     "title": "Agenti u projektu",
     "text": [

@@ -16,6 +16,9 @@ internal fun ProjectSharedBoardPage(session: PageSession, shareId: String) {
     val read = readPage(shareId, actions.version) {
         session.projObj("/api/v1/tasks/shared-boards/$seg")
     }
+    val received = readPage("source" to shareId, actions.version) {
+        session.projRows("/api/v1/tasks/shared-boards").firstOrNull { it.id == shareId }
+    }
 
     val title = read.value?.text("boardName")?.ifEmpty { null }
         ?: session.proj("boardSharing.received")
@@ -52,6 +55,13 @@ internal fun ProjectSharedBoardPage(session: PageSession, shareId: String) {
                 NessiePageHeader(
                     title,
                     subtitle = session.projShareAccessLabel(board.text("access")),
+                    trailing = {
+                        ProjectSharedTeamAvatars(
+                            session,
+                            listOfNotNull(received.value?.optJSONObject("sourceTeam")),
+                            SharedTeamDirection.From,
+                        )
+                    },
                 )
                 val tasks = board.rows("tasks")
                 NessieSection {
@@ -60,8 +70,9 @@ internal fun ProjectSharedBoardPage(session: PageSession, shareId: String) {
                     } else {
                         tasks.forEach { task ->
                             NessieListRow(
-                                task.text("title"),
-                                subtitle = task.text("taskKey").ifEmpty { null },
+                                session.projTicketTitle(task),
+                                subtitle = task.text("key").ifEmpty { null },
+                                leading = projTicketMark(task),
                                 accessory = NessieRowAccessory.Pill(
                                     session.projStatusLabel(task.text("status")),
                                     projStatusTone(task.text("status")),
@@ -88,7 +99,7 @@ internal fun ProjectSharedBoardPage(session: PageSession, shareId: String) {
                 session.exchange(
                     "/api/v1/tasks/shared-boards/$seg/tasks",
                     "POST",
-                    JSONObject().put("title", trimmed).put("description", newDetail.trim()),
+                    JSONObject().put("title", trimmed).put("detail", newDetail.trim()),
                 )
                 showCreate = false
                 toast = NessieToast(session.proj("boardSettings.saved"))

@@ -66,6 +66,12 @@
       "Muuda seda jaotises <strong>Seaded</strong> → <strong>Üldine</strong> → <strong>Nähtavus</strong>. Leht ütleb, mida muudatus tähendab, kohe kui selle teed."
     ]
   },
+  "sharedTeams": {
+    "title": "Teise meeskonnaga jagatud projektid",
+    "text": [
+      "Kui projekti tahvel on jagatud teise meeskonnaga, ilmub selle meeskonna väike pilt projekti nime kõrvale loendites ja projekti ülaossa. Saadud tahvel näitab selle meeskonna pilti, kellelt see pärineb."
+    ]
+  },
   "agents": {
     "title": "Agendid projektis",
     "text": [

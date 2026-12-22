@@ -97,6 +97,13 @@
       "Se fechar a janela antes de criar o ticket, o seu rascunho fica guardado para a próxima vez."
     ]
   },
+  "ticketNumbers": {
+    "title": "Números de ticket",
+    "text": [
+      "Cada ticket tem um número no seu projeto, mostrado depois da abreviatura do projeto: <strong>ERP-42</strong> é o ticket 42 do projeto ERP. Qualquer pesquisa de tickets o encontra pela chave completa, só pelo número ou por parte do título.",
+      "O Nessie escolhe a abreviatura. Para alterá-la, abra as <strong>Configurações</strong> do projeto → <strong>Geral</strong> → <strong>Abreviatura</strong>. Tem de 2 a 10 letras ou dígitos, e dois projetos de uma equipe não podem ter a mesma. As chaves que você vê mudam; os números dos tickets e os links continuam iguais."
+    ]
+  },
   "assign": {
     "title": "Atribua-o a uma pessoa ou a um agente",
     "text": [
@@ -177,6 +184,20 @@
       "Para colocar um ticket num épico, escolha o <strong>Épico</strong> no ticket, ou arraste o seu cartão para o cartão do épico.",
       "Um épico mostra <strong>Tickets neste épico</strong> e quantos estão concluídos. <strong>Adicionar ticket</strong> cria um novo dentro dele; <strong>Adicionar existente…</strong> traz um ticket que já está no quadro.",
       "Um épico não pode estar dentro de outro épico."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependências",
+    "text": [
+      "Uma dependência indica que um ticket espera por outro. Um ticket pode depender de vários outros e vários podem depender dele, também entre projetos da sua equipe."
+    ],
+    "steps": [
+      "Abra o ticket e encontre <strong>Depende de</strong>.",
+      "Escolha <strong>Adicionar dependência</strong>, pesquise por título ou número e selecione um ticket. Repita para cada um.",
+      "Para retirar uma, escolha <strong>Remover</strong> ao lado (uma cruz no telefone)."
+    ],
+    "after": [
+      "<strong>Esperam por este ticket</strong> lista os tickets que dependem deste, e um cartão no quadro mostra por quantos tickets não concluídos espera. O Nessie recusa uma dependência que formaria um círculo e diz por quê. Uma dependência informa pessoas e agentes; não impede ninguém de mover um ticket."
     ]
   },
   "labels": {

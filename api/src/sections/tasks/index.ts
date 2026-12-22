@@ -3,6 +3,7 @@ import { registerProjectBoardRoutes } from '../../routes/project-boards.js'
 import { registerTicketLiveVerificationRoutes } from '../../routes/ticket-live-verification.js'
 import { registerProjectRoutes } from '../../routes/projects.js'
 import { registerTaskChecklistRoutes } from '../../routes/task-checklists.js'
+import { registerTaskDependencyRoutes } from '../../routes/task-dependencies.js'
 import { registerTaskEvalRoutes } from '../../routes/task-evals.js'
 import { registerTaskGroupingRoutes } from '../../routes/task-grouping.js'
 import { registerTaskSetRoutes } from '../../routes/task-sets.js'
@@ -23,6 +24,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerTaskGroupingRoutes(app, deps)
   registerTaskChecklistRoutes(app, deps)
   registerTaskEvalRoutes(app, deps)
+  registerTaskDependencyRoutes(app, deps)
   registerTicketLiveVerificationRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
 }

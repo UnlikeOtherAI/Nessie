@@ -97,6 +97,13 @@
       "Ako zatvorite prozor pre nego što napravite zadatak, vaš nacrt se čuva za sledeći put."
     ]
   },
+  "ticketNumbers": {
+    "title": "Brojevi zadataka",
+    "text": [
+      "Svaki zadatak ima broj u svom projektu, prikazan iza skraćenice projekta: <strong>ERP-42</strong> je zadatak 42 u projektu ERP. Svaka pretraga zadataka ga nalazi po celom ključu, samo po broju ili po delu naslova.",
+      "Skraćenicu bira Nessie. Da biste je promenili, otvorite <strong>Postavke</strong> projekta → <strong>Općenito</strong> → <strong>Skraćenica</strong>. Ima od 2 do 10 slova ili cifara i dva projekta u timu ne mogu imati istu. Menjaju se prikazani ključevi; brojevi zadataka i linkovi ostaju isti."
+    ]
+  },
   "assign": {
     "title": "Dodelite ga osobi ili agentu",
     "text": [
@@ -177,6 +184,20 @@
       "Da stavite zadatak u epik, izaberite <strong>Epik</strong> u zadatku, ili prevucite njegovu karticu na karticu epika.",
       "Epik prikazuje <strong>Zadaci u ovom epiku</strong> i koliko ih je završeno. <strong>Dodaj zadatak</strong> pravi novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi zadatak koji je već na tabli.",
       "Epik ne može biti unutar drugog epika."
+    ]
+  },
+  "dependencies": {
+    "title": "Zavisnosti",
+    "text": [
+      "Zavisnost govori da jedan zadatak čeka drugi. Zadatak može zavisiti od više drugih i više njih može zavisiti od njega, i između projekata vašeg tima."
+    ],
+    "steps": [
+      "Otvorite zadatak i pronađite <strong>Zavisi od</strong>.",
+      "Izaberite <strong>Dodaj zavisnost</strong>, tražite po naslovu ili broju i izaberite zadatak. Ponovite za svaki.",
+      "Da biste uklonili zavisnost, izaberite <strong>Ukloni</strong> pored nje (krstić na telefonu)."
+    ],
+    "after": [
+      "<strong>Čekaju ovaj zadatak</strong> navodi zadatke koji zavise od ovog, a kartica na tabli pokazuje koliko nezavršenih zadataka čeka. Nessie odbija zavisnost koja bi napravila krug i kaže zašto. Zavisnost obaveštava ljude i agente; nikoga ne sprečava da premesti zadatak."
     ]
   },
   "labels": {

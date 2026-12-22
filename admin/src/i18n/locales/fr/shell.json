@@ -323,7 +323,8 @@
     "archiveTitle": "Archiver {{name}} ?",
     "archiveBody": "Vous pouvez toujours consulter tout le contenu de ce projet. Personne ne peut le modifier ni ajouter de documents, de tableaux ou de tableaux de bord. Les tableaux de bord conservent leurs données actuelles jusqu’à la restauration du projet.",
     "archiveError": "Le projet n’a pas pu être mis à jour. Réessayez.",
-    "archiveNotice": "Ce projet est archivé. Son contenu est en lecture seule."
+    "archiveNotice": "Ce projet est archivé. Son contenu est en lecture seule.",
+    "sharedWithOtherTeams": "Partagé avec une autre équipe"
   },
   "projectSections": {
     "overview": "Vue d’ensemble",

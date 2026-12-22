@@ -97,6 +97,13 @@
       "Má dhúnann tú an dialóg sula gcruthaítear an ticéad, coinnítear do dhréacht don chéad uair eile."
     ]
   },
+  "ticketNumbers": {
+    "title": "Uimhreacha ticéad",
+    "text": [
+      "Tá uimhir ag gach ticéad ina thionscadal, taispeánta i ndiaidh ghiorrúchán an tionscadail: is é <strong>ERP-42</strong> ticéad 42 sa tionscadal ERP. Aimsíonn aon chuardach ticéad é leis an eochair iomlán, leis an uimhir amháin nó le cuid den teideal.",
+      "Roghnaíonn Nessie an giorrúchán. Chun é a athrú, oscail <strong>Settings</strong> an tionscadail → <strong>General</strong> → <strong>Abbreviation</strong>. Bíonn idir 2 agus 10 litir nó digit ann, agus ní féidir le dhá thionscadal i bhfoireann an ceann céanna a bheith acu. Athraíonn na heochracha a fheiceann tú; fanann uimhreacha na dticéad agus na naisc mar an gcéanna."
+    ]
+  },
   "assign": {
     "title": "Sann don duine nó don ghníomhaire é",
     "text": [
@@ -177,6 +184,20 @@
       "Chun ticéad a chur in eipic, roghnaigh an <strong>Eipic</strong> sa ticéad, nó tarraing a chárta ar chárta na heipice.",
       "Taispeánann eipic <strong>Ticéid san eipic seo</strong> agus cé mhéad atá déanta. Cruthaíonn <strong>Cuir ticéad leis</strong> ceann nua laistigh de; tugann <strong>Cuir ceann atá ann cheana leis…</strong> isteach ticéad atá ar an gclár cheana.",
       "Ní féidir eipic a bheith istigh in eipic eile."
+    ]
+  },
+  "dependencies": {
+    "title": "Spleáchais",
+    "text": [
+      "Deir spleáchas go bhfuil ticéad ag fanacht le ticéad eile. Is féidir le ticéad brath ar roinnt ticéad eile, agus is féidir le roinnt acu brath air, fiú idir tionscadail i d’fhoireann."
+    ],
+    "steps": [
+      "Oscail an ticéad agus aimsigh <strong>Depends on</strong>.",
+      "Roghnaigh <strong>Add dependency</strong>, cuardaigh de réir teidil nó uimhreach agus pioc ticéad. Déan arís é do gach ceann.",
+      "Chun ceann a bhaint, roghnaigh <strong>Remove</strong> lena thaobh (cros ar an bhfón)."
+    ],
+    "after": [
+      "Liostaíonn <strong>Waiting for this ticket</strong> na ticéid atá ag brath ar an gceann seo, agus taispeánann cárta ar an gclár cé mhéad ticéad neamhchríochnaithe a bhfuil sé ag fanacht leo. Diúltaíonn Nessie do spleáchas a dhéanfadh ciorcal agus deir sé cén fáth. Tugann spleáchas eolas do dhaoine agus do ghníomhairí; ní chuireann sé cosc ar aon duine ticéad a bhogadh."
     ]
   },
   "labels": {

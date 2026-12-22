@@ -97,6 +97,13 @@
       "Ako zatvorite dijalog prije nego što kreirate tiket, vaš nacrt se čuva za sljedeći put."
     ]
   },
+  "ticketNumbers": {
+    "title": "Brojevi tiketa",
+    "text": [
+      "Svaki tiket ima broj u svom projektu, prikazan iza skraćenice projekta: <strong>ERP-42</strong> je tiket 42 u projektu ERP. Svaka pretraga tiketa nalazi ga po cijelom ključu, samo po broju ili po dijelu naslova.",
+      "Nessie bira skraćenicu. Da je promijenite, otvorite <strong>Postavke</strong> projekta → <strong>Općenito</strong> → <strong>Skraćenica</strong>. Ima od 2 do 10 slova ili cifara i dva projekta u timu ne mogu imati istu. Mijenjaju se prikazani ključevi; brojevi tiketa i linkovi ostaju isti."
+    ]
+  },
   "assign": {
     "title": "Dodijelite ga osobi ili agentu",
     "text": [
@@ -177,6 +184,20 @@
       "Da stavite tiket u ep, izaberite <strong>Ep</strong> u tiketu, ili prevucite njegovu karticu na karticu epa.",
       "Ep prikazuje <strong>Tiketi u ovom epu</strong> i koliko ih je završeno. <strong>Dodaj tiket</strong> kreira novi unutar njega; <strong>Dodaj postojeći…</strong> dovodi tiket koji je već na tabli.",
       "Ep ne može biti unutar drugog epa."
+    ]
+  },
+  "dependencies": {
+    "title": "Zavisnosti",
+    "text": [
+      "Zavisnost govori da jedan tiket čeka drugi. Tiket može zavisiti od više drugih i više njih može zavisiti od njega, i između projekata vašeg tima."
+    ],
+    "steps": [
+      "Otvorite tiket i pronađite <strong>Zavisi od</strong>.",
+      "Izaberite <strong>Dodaj zavisnost</strong>, tražite po naslovu ili broju i izaberite tiket. Ponovite za svaki.",
+      "Da uklonite zavisnost, izaberite <strong>Ukloni</strong> pored nje (krstić na telefonu)."
+    ],
+    "after": [
+      "<strong>Čekaju ovaj tiket</strong> navodi tikete koji zavise od ovog, a kartica na ploči pokazuje koliko nezavršenih tiketa čeka. Nessie odbija zavisnost koja bi napravila krug i kaže zašto. Zavisnost obavještava ljude i agente; nikoga ne sprečava da premjesti tiket."
     ]
   },
   "labels": {

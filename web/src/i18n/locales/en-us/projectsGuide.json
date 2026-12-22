@@ -66,6 +66,12 @@
       "Change it in <strong>Settings</strong> → <strong>General</strong> → <strong>Visibility</strong>. The page says what the change means as soon as you make it."
     ]
   },
+  "sharedTeams": {
+    "title": "Projects shared with another team",
+    "text": [
+      "When a board in a project is shared with another team, that team's small picture appears beside the project's name in lists and at the top of the project. A board you received shows the picture of the team it came from."
+    ]
+  },
   "agents": {
     "title": "Agents in a project",
     "text": [

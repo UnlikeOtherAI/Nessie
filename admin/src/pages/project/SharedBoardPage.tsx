@@ -12,14 +12,16 @@ import { Input, Select, Textarea } from '../../components/shared/FormControls'
 import { PageBody } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
+import { SharedTeamAvatars } from '../../components/shared/SharedTeamAvatars'
 import { projectBoardColumnName, projectBoardName } from '../../facades/boards/board-name-presentation'
-import { useReceivedBoard, type ReceivedBoard, type SharedTicketInput } from '../../facades/boards/sharing'
+import { useReceivedBoard, useReceivedBoards, type ReceivedBoard, type SharedTicketInput } from '../../facades/boards/sharing'
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext'
 
 export const SharedBoardPage = () => {
   const { t } = useTranslation('projects')
   const { shareId = '' } = useParams()
   const { query, save } = useReceivedBoard(shareId)
+  const sourceTeam = useReceivedBoards().data?.find((received) => received.id === shareId)?.sourceTeam
   const navigation = usePhoneNavigation()
   const [opened, setOpened] = useState<string | null>(null)
   const board = query.isError ? undefined : query.data
@@ -33,6 +35,7 @@ export const SharedBoardPage = () => {
         subtitleContent={
           board ? <BoardAccessPill access={board.access} /> : undefined
         }
+        titleAside={board && sourceTeam ? <SharedTeamAvatars direction="from" teams={[sourceTeam]} /> : undefined}
       />
       <PageBody>
         <QueryState
@@ -113,7 +116,7 @@ const TicketEditor = ({
   const [version] = useState(task?.updatedAt)
   const editable = task ? task.viewerCanEdit : board.canCreate
   return (
-    <Dialog open title={task?.title ?? t('boardView.newTask')} onClose={onClose} dismissDisabled={pending}>
+    <Dialog open title={task?.title ?? t('boardView.newTask')} description={task?.key ?? undefined} onClose={onClose} dismissDisabled={pending}>
       <form
         className="grid gap-4"
         onSubmit={(event) => {

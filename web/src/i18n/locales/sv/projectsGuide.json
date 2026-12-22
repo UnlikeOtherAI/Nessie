@@ -66,6 +66,12 @@
       "Ändra det under <strong>Inställningar</strong> → <strong>Allmänt</strong> → <strong>Synlighet</strong>. Sidan säger vad ändringen innebär så snart du gör den."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekt som delas med ett annat team",
+    "text": [
+      "När en tavla i ett projekt delas med ett annat team visas det teamets lilla bild bredvid projektets namn i listor och högst upp i projektet. En tavla du har fått visar bilden av teamet den kommer från."
+    ]
+  },
   "agents": {
     "title": "Agenter i ett projekt",
     "text": [

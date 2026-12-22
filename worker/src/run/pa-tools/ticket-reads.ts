@@ -7,6 +7,7 @@ import {
   canTicketMemberReadRunDerived, IdSchema, TicketStatusSchema, projectFor,
   projectTicketFor, recordProjectRead, result, ticketProjectIdFor,
 } from './ticket-context.js'
+import { ticketDependencyLines } from './ticket-dependencies.js'
 import { ticketLineFor, ticketLinesFor } from './ticket-display.js'
 import { linkedDocumentLines } from './ticket-document-link.js'
 import { ticketEpicLines, ticketTypeLine } from './ticket-hierarchy-lines.js'
@@ -77,6 +78,7 @@ export const runTicketReadTool = async (
       // A type is its board's, like a label: ticket_board_read lists that board's.
       ticketTypeLine(ticket),
       ...(await ticketEpicLines(context, member, ticket)),
+      ...(await ticketDependencyLines(context, member, ticket)),
       link
         ? `Origin: mirrored from ${link.provider} (${link.externalKey}), `
           + `${link.writeMode === 'read_write' ? 'changes here reach it' : 'read-only here'}`

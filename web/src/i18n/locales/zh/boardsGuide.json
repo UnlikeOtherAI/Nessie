@@ -97,6 +97,13 @@
       "如果你在创建工单之前关闭对话框，你的草稿会被保留，供下次使用。"
     ]
   },
+  "ticketNumbers": {
+    "title": "工单编号",
+    "text": [
+      "每张工单在其项目中都有一个编号，显示在项目缩写之后：<strong>ERP-42</strong> 就是项目 ERP 的第 42 号工单。搜索工单时，用完整的键、仅用编号或标题的一部分都能找到它。",
+      "缩写由 Nessie 选定。要更改它，请打开项目的 <strong>Settings</strong> → <strong>General</strong> → <strong>Abbreviation</strong>。缩写由 2 到 10 个字母或数字组成，同一团队的两个项目不能使用相同的缩写。您看到的键会改变，工单编号和链接保持不变。"
+    ]
+  },
   "assign": {
     "title": "将其指派给人员或智能体",
     "text": [
@@ -177,6 +184,20 @@
       "若要将工单放入史诗，请在工单中选择<strong>史诗</strong>，或将其卡片拖到史诗的卡片上。",
       "史诗会显示<strong>此史诗中的工单</strong>以及已完成的数量。<strong>添加工单</strong>会在其中新建一个工单；<strong>添加现有…</strong>则会引入已在看板上的工单。",
       "史诗不能位于另一个史诗之内。"
+    ]
+  },
+  "dependencies": {
+    "title": "依赖关系",
+    "text": [
+      "依赖关系表示一张工单在等待另一张工单。一张工单可以依赖多张工单，也可以被多张工单依赖，团队内不同项目之间也可以。"
+    ],
+    "steps": [
+      "打开工单，找到 <strong>Depends on</strong>。",
+      "选择 <strong>Add dependency</strong>，按标题或编号搜索并选择一张工单。对每张工单重复此操作。",
+      "要移除某项依赖，请选择它旁边的 <strong>Remove</strong>（手机上为叉号）。"
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> 列出依赖这张工单的工单，看板上的卡片会显示它在等待多少张未完成的工单。Nessie 会拒绝形成循环的依赖关系，并说明原因。依赖关系用于告知人员和智能体，不会阻止任何人移动工单。"
     ]
   },
   "labels": {

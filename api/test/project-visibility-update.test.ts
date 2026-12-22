@@ -218,3 +218,40 @@ dbTest('private is not a visibility a person chooses for a project', async () =>
     assert.equal(await storedVisibility(prisma, projectId), 'public')
   })
 })
+
+type AbbreviationAnswer = { data: { abbreviation: string }; error?: { code: string; field?: string } }
+
+dbTest('a member changes the abbreviation; a taken or malformed one is refused by its own code', async () => {
+  await withApp(async (app, prisma) => {
+    const projectId = await createProject(app)
+    const url = `/api/v1/tasks/projects/${projectId}`
+    const change = async (userId: string, abbreviation: string) => {
+      const answer = await call(app, userId, 'PATCH', url, { abbreviation })
+      return { status: answer.statusCode, body: answer.json() as AbbreviationAnswer }
+    }
+    const saved = await change(memberUserId, ' erp ')
+    assert.equal(saved.status, 200, JSON.stringify(saved.body))
+    assert.equal(saved.body.data.abbreviation, 'ERP')
+
+    const second = await call(app, memberUserId, 'POST', '/api/v1/tasks/projects',
+      { name: 'Second', teamId, abbreviation: 'two' })
+    assert.equal(second.statusCode, 201, second.body)
+    assert.equal((second.json() as AbbreviationAnswer).data.abbreviation, 'TWO')
+    const copied = await call(app, memberUserId, 'POST', '/api/v1/tasks/projects',
+      { name: 'Third', teamId, abbreviation: 'Erp' })
+    assert.equal(copied.statusCode, 409, copied.body)
+    assert.equal(await prisma.project.count({ where: { organizationId: orgId, name: 'Third' } }), 0)
+
+    const taken = await change(memberUserId, 'two')
+    assert.deepEqual([taken.status, taken.body.error?.code, taken.body.error?.field],
+      [409, 'PROJECT_ABBREVIATION_TAKEN', 'abbreviation'])
+    for (const malformed of ['E', '1ERP', 'E-RP', 'ELEVENCHARS', 'ČRP']) {
+      const refused = await change(memberUserId, malformed)
+      assert.deepEqual([refused.status, refused.body.error?.code], [400, 'PROJECT_ABBREVIATION_INVALID'], malformed)
+    }
+    const outside = await change(outsiderUserId, 'OUT')
+    assert.deepEqual([outside.status, outside.body.error?.code], [404, 'PROJECT_NOT_FOUND'])
+    const stored = await prisma.project.findUniqueOrThrow({ where: { id: projectId }, select: { abbreviation: true } })
+    assert.equal(stored.abbreviation, 'ERP')
+  })
+})
