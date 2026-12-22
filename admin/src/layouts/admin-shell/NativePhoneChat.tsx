@@ -11,7 +11,7 @@ import {
   isAndroidNativePage, isNativeAdminRoute, nativeClientsSections, nativeStackForm, readNativeShellInfo,
   supportsNativeChat, supportsNativeClientsStack,
   supportsAndroidPages, supportsConversationSections, supportsNativeDevStack, supportsNativeProjectsStack,
-  isNativeFinanceRoute, supportsNativeFinanceStack, supportsLandscapeAdminStack,
+  isNativeFinanceRoute, supportsNativeFinanceStack, supportsAdminPhoneStack,
 } from '../../lib/native-shell'
 import type { ChannelPanel } from '../../lib/interface/catalogue.generated'
 import { useNativeShellInfo, useNavigationLayout } from '../../navigation/mobile-shell'
@@ -89,7 +89,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
     || (stackScope === 'dev' && supportsNativeDevStack(info))
     || (stackScope === 'projects' && supportsNativeProjectsStack(info))
     || (stackScope === 'finance' && supportsNativeFinanceStack(info))
-    || (stackScope === 'admin' && supportsLandscapeAdminStack(info))
+    || (stackScope === 'admin' && supportsAdminPhoneStack(info))
   const apiOrigin = info?.chatApiOrigin
   const stackForm = nativeStackForm(info, clientsStack ? stackScope : false)
   // How deep the screen sits in its own stack. Beside a list column the first

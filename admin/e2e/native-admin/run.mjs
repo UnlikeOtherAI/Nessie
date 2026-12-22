@@ -59,7 +59,7 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
     nativeAdmin,
     ...(formFactor === 'large-phone-landscape' ? { nativeClients: ['inbox'], chatPreview: 2 }
-      : platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
+      : platform === 'ios' ? { nativeStack: 1, chatPreview: 2, nativeClients: ['inbox'] } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
   window.fixtureLeaked = false
@@ -75,10 +75,10 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
       }
       if (message.destination) {
         probe.addresses.push(message.destination.address)
-        if (window.__nessieNativeShell.formFactor === 'large-phone-landscape' && message.destination.kind === 'chat'
+        if (platform === 'ios' && formFactor !== 'ipad' && message.destination.kind === 'chat'
           && message.destination.address.startsWith('/admin/') &&
           (!message.destination.clientsStack || message.destination.clientsSplit !== false)) {
-          throw new Error('Admin must use the full-width phone stack in landscape')
+          throw new Error('Admin must retain the full-width phone stack in both orientations')
         }
       }
       if (message.token && message.path?.startsWith('/admin/') && probe.owner !== message.owner) {

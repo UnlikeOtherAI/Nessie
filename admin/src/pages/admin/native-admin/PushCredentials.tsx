@@ -29,7 +29,8 @@ export default function PushCredentials({ publish }: AdminPublisher) {
   }
   const check = async (provider: PushProvider) => {
     result(provider)
-    const success = await test.mutateAsync({ provider, locale: language }).then(response => response.ok).catch(() => false)
+    const success = await test.mutateAsync({ provider, locale: language })
+      .then(response => response.ok).catch(() => false)
     result(provider, success ? 'tested' : 'testFailed')
   }
   const erase = async (provider: PushProvider) => {

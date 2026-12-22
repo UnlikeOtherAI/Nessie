@@ -228,7 +228,7 @@ export const nativeStackForm = (
   const projects = scope === 'projects' && supportsNativeProjectsStack(info)
   const finance = scope === 'finance' && supportsNativeFinanceStack(info)
   if (info.formFactor === 'large-phone-landscape') {
-    const admin = scope === 'admin' && supportsLandscapeAdminStack(info)
+    const admin = scope === 'admin' && supportsAdminPhoneStack(info)
     return clients ? 'phone-split' : finance || admin ? 'phone' : null
   }
   if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !projects && !finance) return null
@@ -238,9 +238,10 @@ export const nativeStackForm = (
 /** The section a regular build hands over without the chat preview. */
 export type NativeStackScope = 'clients' | 'dev' | 'projects' | 'finance' | 'admin'
 
-/** A large iPhone in landscape can keep Admin in the full-width stack shared with Finance. */
-export const supportsLandscapeAdminStack = (info = readNativeShellInfo()): boolean =>
-  info?.formFactor === 'large-phone-landscape' && supportsNativeClientsStack(info) && supportsNativeChat(info)
+/** Keep the scoped stack mounted before the phone switches orientation, just as for Finance. */
+export const supportsAdminPhoneStack = (info = readNativeShellInfo()): boolean =>
+  (info?.formFactor === 'large-phone-landscape' || (info?.formFactor === 'phone' && info.nativeStack === 1))
+  && supportsNativeClientsStack(info) && supportsNativeChat(info)
   && Array.isArray(info.nativeAdmin) && info.nativeAdmin.length > 0
 
 export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolean =>
