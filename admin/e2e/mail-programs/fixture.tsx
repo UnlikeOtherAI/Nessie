@@ -51,7 +51,7 @@ const choices = (team: string) => team === SALES ? [
     selectionToken: 'token-support-desk' },
 ]
 
-let allTeams = false
+let allTeams = params.has('allTeams')
 let supportMailboxes: string[] = []
 const selectedTeams = [{ id: SALES, name: 'Sales' }]
 const credential = (scopes: string[]) => ({

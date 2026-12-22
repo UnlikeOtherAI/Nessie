@@ -1,4 +1,5 @@
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
+import { countOtherProgramTeams } from './authorization-team-steps'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -69,6 +70,7 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
   }, [initialCode, open])
 
   const tenantReady = usePairingTenantReady()
+  const otherTeamCount = useMemo(() => countOtherProgramTeams(me), [me])
   const canReview = complete && Boolean(pending.data) && !pending.isError
 
   const close = () => {
@@ -165,8 +167,6 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
         </FormError>
 
         {canReview && pending.data && !decided ? (
-          <>
-          <AuthorizeProgramTeams all={allTeams} currentTeam={activeTeam(me)?.label ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} />
           <PairingDecision
             clientName={pending.data.clientName}
             credentialExpiresAt={pending.data.credentialExpiresAt}
@@ -178,8 +178,9 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
             // fact survives; the word does not.
             note={t('pairedAgents.verifyClient')}
             teamAvatar={teamAvatar.choice}
-          />
-          </>
+          >
+            <AuthorizeProgramTeams all={allTeams} currentTeam={activeTeam(me)?.label ?? me?.context.teamId ?? ''} onChange={chooseAllTeams} otherTeamCount={otherTeamCount} />
+          </PairingDecision>
         ) : null}
 
       </div>
