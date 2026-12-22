@@ -5,7 +5,7 @@ import { setupAgentCatalog } from './new-agent.mjs'
 
 const { agent } = await tsImport('../agent-setup/fixture-data.ts', import.meta.url)
 
-export async function checkAgentDetail({ page, base, fixtures, tap, form, visible, notice, command, send }) {
+export async function checkAgentDetail({ platform, page, base, fixtures, tap, form, visible, notice, command, send }) {
   const id = fixtures.agent.id
   const path = '/api/v1/agents/' + id
   const doc = fixtures.page
@@ -22,7 +22,8 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
     const { items } = await read()
     assert.equal(new Set(items.map(item => item.id)).size, items.length, 'unique items on ' + tab)
   }
-  await page.goto(address)
+  await page.goto(base + '/admin/agents')
+  await tap(id)
   await visible('instructions')
   assert.equal((await read()).items.find(item => item.id === 'instructions').value, 'Illustrate the brief')
   await tap('more-behaviour')
@@ -87,6 +88,24 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
   }
   await tap('log')
   await visible('none-tools')
+  await tap('advanced')
+  await tap('open-documents')
+  await tap(doc.id)
+  await visible('contents')
+  const back = () => page.evaluate(() => window.probe.act(window.probe.owner, 'back', ''))
+  await back()
+  if (platform === 'android') {
+    // Android asks the controller to resolve Back before leaving the page.
+    await visible('create-document')
+    await back()
+    await visible('open-documents')
+    await back()
+  }
+  // On iOS the system Back button or gesture has already popped the agent.
+  await page.waitForFunction(id => window.probe.screen.items?.some(item =>
+    item.id === id && item.detail?.includes('Illustration and layout')), id)
+  await tap('scope', 'mine')
+  await visible('empty')
   assert.equal(fixtures.stats.deletes, 0)
   assert.ok(reads.length)
   permissions.allowed = false

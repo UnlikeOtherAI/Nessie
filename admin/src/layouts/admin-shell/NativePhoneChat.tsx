@@ -271,6 +271,14 @@ export function NativePhoneChat({
       if (info.id === 'back' && isRoute && navigation) {
         const back = navigation.resolveBackAction()
         if (!back || backPending) return
+        // UIKit sends this after the controller has already been popped.
+        // A local action (e.g. closing a document inside an agent) would
+        // leave the visible parent without its active presentation.
+        if (admin && back.kind === 'owner' && readNativeShellInfo()?.platform === 'ios') {
+          backPending = true
+          navigation.performRouteBack()
+          return
+        }
         backPending = back.kind === 'route'
         navigation.performBackAction(back)
         return
