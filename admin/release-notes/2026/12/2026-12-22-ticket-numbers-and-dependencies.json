@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "title": "Ticket numbers and dependencies",
+  "changes": [
+    "Every ticket in a project now has a number and a key, such as ERP-42. You see it on board cards, in the ticket, in the backlog and in search, and you can find a ticket by typing its number or key.",
+    "Each project has an abbreviation that starts its ticket keys. Nessie picked one for every existing project. Change it in project settings on the web, iOS or Android.",
+    "Tickets can depend on other tickets in the team. Add as many as you need from the ticket. Nessie refuses a dependency that would make tickets wait for each other in a circle and shows you why.",
+    "Board cards show how many unfinished tickets a ticket still waits for.",
+    "Projects shared with another team show that team's picture in the Projects menu, in All projects and in the project itself.",
+    "Paired programs and your assistant can read and change dependencies, set project abbreviations and find tickets by key.",
+    "On iOS and Android, saving a ticket no longer moves it when its column did not change, and closing a ticket opened from a link no longer opens it again."
+  ]
+}

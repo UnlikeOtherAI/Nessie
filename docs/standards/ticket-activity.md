@@ -168,6 +168,10 @@ reads say who made the change and how the call was authenticated.
   epic because it moved to another board. It is history only, not in
   `TICKET_TRIGGER_EVENT_TYPES` ([ticket types and epics](ticket-types-and-epics.md)
   → "The hierarchy").
+- **So does what a ticket waits for.** `dependencies_changed { added, removed }`
+  (ticket ids) is written by every change that adds or removes one. It is
+  history only, and its line names no other ticket
+  ([dependencies](ticket-numbers-and-dependencies.md#dependencies)).
 - **The event and its dispatch job are one transaction.** `recordTaskEvent`
   (`task-event-dispatch.ts`) writes the event and, for the types a ticket
   trigger acts on (`TICKET_TRIGGER_EVENT_TYPES`: `created`, `column_entered`,

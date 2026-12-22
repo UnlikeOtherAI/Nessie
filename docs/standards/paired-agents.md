@@ -708,11 +708,22 @@ parsed by the same schema (`CreateTicketInputSchema` in `@nessie/schemas`;
 `title`, `purpose`, `detail`, `boardId`, `typeId`, `labelIds`, `priority` and
 `dueDate`, that is `parentTaskId` (or `parentTicketId`, the same argument),
 `assigneeUserId` or `assigneeAgentId` (a person or an agent from
-`nessie_task_assignee_list`), `ownerUserId`, `iterationId` and `storyPoints`. It
+`nessie_task_assignee_list`), `ownerUserId`, `iterationId`, `storyPoints` and
+`dependsOnTaskIds` (the tickets it waits for). It
 does not take `attachmentIds`: `nessie_task_attachment_add` puts a file on a
 ticket that exists. The project's access is decided before the board, labels,
 type or epic is read. A new ticket is announced to the open boards of its team,
 as one made in Nessie is.
+
+Ticket answers carry `number` and `key` (`ERP-42`), and `text` in
+`nessie_task_search` finds a ticket by either. `nessie_task_get` adds
+`dependencies` and `blocking`. `nessie_task_dependency_list` (`boards_read`)
+reads the same two lists; `nessie_task_dependency_add` and
+`nessie_task_dependency_remove` (`boards_write`) change them, one ticket or many
+in a call, whole or not at all. A circle is refused with the tickets it runs
+through. Projects carry `abbreviation`, which `nessie_project_create` and
+`nessie_project_update` accept, and `sharedTeams`. See
+[ticket numbers and dependencies](ticket-numbers-and-dependencies.md).
 
 `documents` on `nessie_task_get` lists the linked pages the person may read
 (`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A
