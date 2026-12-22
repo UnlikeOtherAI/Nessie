@@ -172,7 +172,7 @@ struct ProjectBoardPage: View {
     return NessieListRow(
       title,
       subtitle: subtitle.isEmpty ? nil : subtitle,
-      leading: .icon(.ticket, tone: projectsStatusTone(priority)),
+      leading: .icon(.squareCheck, tone: projectsStatusTone(priority)),
       accessory: priority.isEmpty
         ? .chevron
         : .pill(projectsPriorityLabel(priority), tone: projectsStatusTone(priority)),

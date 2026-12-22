@@ -145,8 +145,8 @@ struct NewsNativePage: View {
       guard !Task.isCancelled, api.isActive else { return }
       muted = feed["notificationsMuted"].yes
       phase = .loaded(feed)
-      let maxVersion = feed["articles"].items.compactMap { $0["publicationVersion"].int }.max() ?? 0
-      if feed["unreadCount"].int > 0 && maxVersion > 0 {
+      let maxVersion = feed["articles"].items.map { $0["publicationVersion"].count }.max() ?? 0
+      if feed["unreadCount"].count > 0 && maxVersion > 0 {
         _ = try? await api.get("/api/v1/billing-platform/news/read", "POST", ["throughVersion": maxVersion])
       }
     } catch {
