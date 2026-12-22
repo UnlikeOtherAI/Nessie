@@ -15,7 +15,7 @@ internal fun FinanceHome(session: PageSession, sessionId: String) {
         FinanceRead(session, actions, { session.financeHome() }) { home, current ->
             val open: (String) -> Unit = { if (current()) session.open(it) }
             if (home.entities.visible) FinanceEntityStrip(session, home.entities, open)
-            if (home.failed) NessieErrorState(session.finance("cash.unavailable"),
+            if (home.failed) NessieErrorState(session.summaryText("state.unavailable"),
                 layout = NessieStateLayout.Inline, onRetry = actions::refresh)
             if (home.entities.invalid) {
                 NessieErrorState(session.summaryText("state.invalid"), layout = NessieStateLayout.Inline)

@@ -80,7 +80,7 @@ struct FinanceDownload: View {
         case "FINANCE_PAYROLL_CONFIRMATION_REQUIRED": failure = "cashReports.confirmPayrollDownload"
         case "FINANCE_PAYROLL_RECIPIENT_CHANGED": failure = "cashReports.payrollRecipientChanged"
         case "FINANCE_NATIVE_APPROVAL_REQUIRED": failure = "cashReports.payrollApproval"
-        default: failure = error?.status == 403 ? "cash.denied" : "cashReports.exportFailed"
+        default: failure = error?.status == 403 ? "financeNativeSummary.state.denied" : "cashReports.exportFailed"
         }
       }
     }

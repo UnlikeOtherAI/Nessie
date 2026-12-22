@@ -8,7 +8,7 @@ struct FinanceHome: View {
     FinanceRead(session: session, load: load) { home, current, refresh in
       NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { refresh() } }, content: {
         if home.entities.visible { entityStrip(home.entities, current: current) }
-        if home.failed { NessieErrorState(financeCopy("cash.unavailable"), layout: .inline, retry: refresh) }
+        if home.failed { NessieErrorState(financeSummaryCopy("state.unavailable"), layout: .inline, retry: refresh) }
         if home.entities.invalid {
           NessieErrorState(financeSummaryCopy("state.invalid"), layout: .inline)
         } else {

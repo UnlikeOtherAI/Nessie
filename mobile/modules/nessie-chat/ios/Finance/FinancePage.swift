@@ -137,7 +137,7 @@ private struct FinanceAdmission: View {
       guard api.isActive, profile["user"].id == api.userID, context["teamId"].text == api.teamID,
         context["organizationId"].text == api.organizationID, context["teamInterface"].text != "family",
         context["allowedSections"] == .null || context["allowedSections"].items.contains(.string("finance"))
-      else { errorKey = "cash.denied"; return }
+      else { errorKey = "financeNativeSummary.state.denied"; return }
       superAdmin = profile["user"]["superAdmin"].yes
       sessionID = profile["session"]["sessionId"].text
       let language = chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en"
@@ -203,7 +203,8 @@ struct FinanceRead<Value, Content: View>: View {
       } catch {
         guard !Task.isCancelled else { return }
         value = nil
-        let fallback = (error as? ChatFailure)?.status == 403 ? "cash.denied" : "cash.unavailable"
+        let denied = (error as? ChatFailure)?.status == 403
+        let fallback = "financeNativeSummary.state." + (denied ? "denied" : "unavailable")
         errorKey = failureKey?(error) ?? fallback
         return
       }

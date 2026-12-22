@@ -53,7 +53,7 @@ private fun AdmittedFinancePage(session: PageSession) {
         val admitted = read.value
         when {
             read.failed -> FinanceScreen(session, session.finance("title"), actions, help = false) {
-                NessieErrorState(session.finance(if (read.denied) "cash.denied" else "terms.loadError"),
+                NessieErrorState(session.finance(if (read.denied) "financeNativeSummary.state.denied" else "terms.loadError"),
                     onRetry = actions::refresh)
             }
             admitted == null || read.loading -> NessieSpinner(label = session.finance("cash.loading"))
@@ -163,7 +163,9 @@ internal fun <T : Any> FinanceRead(
                     throw cancelled
                 } catch (error: Exception) {
                     value = null
-                    failure = failureKey?.invoke(error) ?: if (error is PageFailure && error.code == "HTTP_403") "cash.denied" else "cash.unavailable"
+                    val denied = error is PageFailure && error.code == "HTTP_403"
+                    failure = failureKey?.invoke(error) ?: "financeNativeSummary.state." +
+                        if (denied) "denied" else "unavailable"
                     break
                 }
             }

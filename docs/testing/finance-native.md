@@ -326,8 +326,11 @@ It refuses unlisted requests and all writes.
 
 The Android pages test application includes offline data at
 `nessie-pages-probe://finance` and `nessie-pages-probe://finance/review`.
-Use `/menu` for native navigation and `/menu-missing` to check that selecting
-Overview never falls back to another business. Use `/home` for a bookkeeper with two entities and `/missing` for a removed entity.
+Use `/menu` for native navigation. Check `/menu-employee`, `/menu-payroll`,
+`/menu-drafts` and `/menu-denied` for the corresponding access levels.
+With `/menu-missing` check that selecting Overview never falls back to another
+business. Use `/home` for a bookkeeper with two entities and `/missing` for a
+removed entity.
 The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 `/time` (staff) under the Finance host. For the cash book use `/accounts`,
 `/movements`, `/entry`, `/book`, `/upload`, `/labels`, `/suppliers`, `/lookup` and `/month`. Use `/reports` and

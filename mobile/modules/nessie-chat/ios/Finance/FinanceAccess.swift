@@ -126,7 +126,7 @@ private struct AccessSection: View {
   }
 
   private func failure(_ error: Error) -> String {
-    guard (error as? ChatFailure)?.status == 403 else { return "cash.unavailable" }
+    guard (error as? ChatFailure)?.status == 403 else { return "financeNativeSummary.state.unavailable" }
     return payroll ? "payrollRoles.help" : "cash.denied"
   }
 

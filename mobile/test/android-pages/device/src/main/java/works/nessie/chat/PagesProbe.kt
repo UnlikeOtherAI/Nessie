@@ -29,7 +29,7 @@ class PagesProbe : ComponentActivity() {
         val organization = if (financeScope) SAMPLE_FINANCE_ORG else "org"
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
-            intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir)
+            intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, intent.data?.path.takeIf { financeScope })
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
@@ -102,7 +102,7 @@ class PagesProbe : ComponentActivity() {
                     "/supplier" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER
                     "/bill" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER + "?bill=" + SAMPLE_BILL
                     "/suppliers" -> CASH_ROOT + "suppliers"
-                    "/menu" -> "/finance"
+                    "/menu", "/menu-employee", "/menu-payroll", "/menu-denied", "/menu-drafts" -> "/finance"
                     "/menu-missing" -> "/finance?entityId=retired"
                     "/home" -> "/finance/live"
                     "/missing" -> "/finance/live?entityId=removed"
@@ -171,6 +171,7 @@ private class ExampleTeam(
     private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
     private val guest: Boolean, private val direct: String?,
     private val team: String, private val organization: String, private val cache: java.io.File,
+    private val fixture: String?,
 ) {
     private val dev = ExampleDev()
     private val finance = ExampleFinance(team, organization)
@@ -244,6 +245,16 @@ private class ExampleTeam(
         if (options["kind"] == "attachmentPreview" && path.startsWith("$FINANCE_API/native/artifacts/download")) {
             return finance.download(path, cache)
         }
+        if (fixture in setOf("/menu-employee", "/menu-payroll", "/menu-drafts")) {
+            val route = path.substringBefore('?')
+            if (route == "/api/v1/comms/crm-authorities") throw PageFailure("HTTP_403")
+            if (route.startsWith("$FINANCE_API/") && !route.startsWith("$FINANCE_API/me/") &&
+                route != "$FINANCE_API/terms/status") {
+                val payroll = fixture == "/menu-payroll" && route.startsWith("$FINANCE_API/payroll")
+                val drafting = fixture == "/menu-drafts" && route.startsWith("$FINANCE_API/drafts")
+                if (!payroll && !drafting) throw PageFailure("HTTP_403")
+            }
+        }
         finance.answer(path, options["body"])?.let { return it }
         dev.answer(path, options["body"])?.let { return it }
         val body = options["body"]?.let { JSONObject(it) }
@@ -262,7 +273,9 @@ private class ExampleTeam(
                 decision = requireNotNull(body).getString("resolution")
                 """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision"}"""
             }
-            "/api/auth/me" -> if (direct != null) {
+            "/api/auth/me" -> if (fixture == "/menu-denied") {
+                """{"context":{"teamId":"$team","organizationId":"$organization","allowedSections":[]},"user":{"id":"me"}}"""
+            } else if (direct != null) {
                 """{"context":{"teamId":"team","allowedSections":["channels"]},"user":{"id":"me","displayName":"Jamie"}}"""
             } else if (guest) {
                 """{"context":{"teamId":"team","standing":"guest"},"user":{"id":"me","displayName":"Jamie"}}"""

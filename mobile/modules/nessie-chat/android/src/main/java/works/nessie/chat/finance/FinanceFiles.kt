@@ -195,7 +195,7 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
                     }
                     "FINANCE_PAYROLL_RECIPIENT_CHANGED" -> "cashReports.payrollRecipientChanged"
                     "FINANCE_NATIVE_APPROVAL_REQUIRED" -> "cashReports.payrollApproval"
-                    else -> if (error.code == "HTTP_403") "cash.denied" else "cashReports.exportFailed"
+                    else -> if (error.code == "HTTP_403") "financeNativeSummary.state.denied" else "cashReports.exportFailed"
                 }
             } catch (_: Exception) {
                 files.problem = "cashReports.exportFailed"

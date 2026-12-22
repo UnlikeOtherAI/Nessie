@@ -84,7 +84,8 @@ private fun AccessSection(session: PageSession, payroll: Boolean) {
     NessieSection(title = session.finance(if (payroll) "payrollRoles.title" else "access.title")) {
         if (!payroll) NessieNotice(session.finance("access.about"))
         FinanceRead(session, actions, { AccessRoster(session.get(path), session, payroll) }, failureKey = {
-            if ((it as? PageFailure)?.code != "HTTP_403") "cash.unavailable" else if (payroll) "payrollRoles.help" else "cash.denied"
+            if ((it as? PageFailure)?.code != "HTTP_403") "financeNativeSummary.state.unavailable"
+            else if (payroll) "payrollRoles.help" else "cash.denied"
         }) { roster, current ->
             if (!roster.visible) return@FinanceRead
             val person = roster.members.find { it.id == selection }
