@@ -138,7 +138,7 @@ internal fun ProjectDocsPage(
                                         val base = if (projectId != null) {
                                             projPath(projectId, "docs")
                                         } else {
-                                            "/knowledge-base/${segment(explicitSpaceId.orEmpty())}"
+                                            "/knowledge-base/spaces/${segment(explicitSpaceId.orEmpty())}"
                                         }
                                         session.open("$base/folder/${segment(page.id)}")
                                     } else {

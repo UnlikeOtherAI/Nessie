@@ -18,9 +18,9 @@ struct ProjectOverviewPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       ProjectSectionTabs(projectID: projectID, active: .overview, navigate: navigate)
-      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }) { data in
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { data in
         let project = data.project
         let name = project["name"].text.isEmpty ? projectsText("shell.projectSections.overview") : project["name"].text
         let openTasks = data.tasks.filter { $0["status"].text != "done" && $0["archivedAt"].text.isEmpty }
@@ -95,7 +95,7 @@ struct ProjectOverviewPage: View {
             accessory: .chevron
           ) { navigate(ProjectsRoute.project(projectID, tab: "settings")) }
         }
-      }
+      })
     }
     .navigationTitle(title)
     .task(id: revision) { await reload() }
@@ -108,7 +108,7 @@ struct ProjectOverviewPage: View {
     return projectsText("shell.projectSections.overview")
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let seg = ClientsLink.segment(projectID)

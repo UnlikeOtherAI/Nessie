@@ -118,7 +118,7 @@ internal class AndroidSessionStart {
         var parentOwner: String? = null
         var renewedAt: Long? = null
         fun owns(id: String): Boolean = id == owner || id == parentOwner
-        fun permits(address: String): Boolean = listOf("channels", "comms", "dev").any { permits(address, it) }
+        fun permits(address: String): Boolean = listOf("channels", "comms", "dev", "projects").any { permits(address, it) }
         // App shortcuts and push URLs are hints. Use the freshly issued policy and
         // require that the address actually belongs to the requested section.
         fun permits(address: String, section: String): Boolean {
@@ -131,9 +131,10 @@ internal class AndroidSessionStart {
                 else -> false
             }
             return when (section) {
-                "channels" -> root in setOf("channels", "threads", "unread-messages", "alerts")
+                "channels" -> root in setOf("channels", "threads", "unread-messages", "alerts", "search", "news", "feedback")
                 "comms" -> root in setOf("comms", "mail", "calendar") && sections?.contains(section) != false
                 "dev" -> root == "dev" && sections?.contains(section) != false
+                "projects" -> root in setOf("projects", "knowledge-base") && sections?.contains(section) != false
                 else -> false
             }
         }
