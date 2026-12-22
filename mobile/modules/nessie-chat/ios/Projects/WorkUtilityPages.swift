@@ -27,7 +27,7 @@ struct GlobalSearchNativePage: View {
         selection: $mode,
         options: [
           NessieOption("fulltext", projectsText("search.fulltext")),
-          NessieOption("semantic", projectsText("search.semantic")),
+          NessieOption("semantic", projectsText("search.semantic"))
         ]
       )
       .nessiePageMargin()
@@ -103,8 +103,8 @@ struct NewsNativePage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(phase, skeleton: .cards, retry: { revision += 1 }) { feed in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(phase, skeleton: .cards, retry: { revision += 1 }, content: { feed in
         let articles = feed["articles"].items
         NessieSection {
           NessieSwitchRow(
@@ -131,7 +131,7 @@ struct NewsNativePage: View {
             .nessiePageMargin()
           }
         }
-      }
+      })
     }
     .navigationTitle(projectsText("announcements.newsTitle"))
     .nessieToast($toast)
@@ -177,8 +177,8 @@ struct FeedbackNativePage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { items in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { items in
         NessieSection(projectsText("feedback.list.heading")) {
           if items.isEmpty {
             NessieEmptyState(projectsText("feedback.list.empty"), icon: .message)
@@ -195,7 +195,7 @@ struct FeedbackNativePage: View {
             }
           }
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       NessieFAB(.plus, label: projectsText("feedback.compose.heading")) {
@@ -244,13 +244,14 @@ struct FeedbackNativePage: View {
   }
 
   private func submit() async {
-    let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
-    let b = details.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !t.isEmpty, !b.isEmpty, !sending else { return }
+    let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    let trimmedBody = details.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmedTitle.isEmpty, !trimmedBody.isEmpty, !sending else { return }
     sending = true
     defer { sending = false }
     do {
-      _ = try await api.get("/api/v1/billing-platform/feedback", "POST", ["title": t, "body": b])
+      _ = try await api.get(
+        "/api/v1/billing-platform/feedback", "POST", ["title": trimmedTitle, "body": trimmedBody])
       showCompose = false
       toast = NessieToast(projectsText("feedback.status.sent"))
       revision += 1

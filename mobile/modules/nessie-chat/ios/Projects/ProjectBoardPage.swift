@@ -28,9 +28,9 @@ struct ProjectBoardPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       ProjectSectionTabs(projectID: projectID, active: .board, navigate: navigate)
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { state in
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { state in
         if state.boards.count > 1 {
           NessieChipStrip {
             ForEach(state.boards, id: \.id) { board in
@@ -83,7 +83,7 @@ struct ProjectBoardPage: View {
         } else {
           NessieEmptyState(projectsText("board.noColumns"), icon: .columns)
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       if case .loaded(let state) = phase, state.canWrite, state.activeBoard != nil {
@@ -193,7 +193,7 @@ struct ProjectBoardPage: View {
     do {
       _ = try await api.get("/api/v1/tasks/" + ClientsLink.segment(taskID) + "/move", "POST", [
         "columnId": columnID,
-        "position": 0,
+        "position": 0
       ])
       toast = NessieToast(projectsText("boardSettings.saved"))
       revision += 1

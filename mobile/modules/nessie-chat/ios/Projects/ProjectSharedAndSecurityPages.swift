@@ -16,8 +16,8 @@ struct ProjectSharedBoardPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(loader.phase, skeleton: .list, retry: { revision += 1 }) { board in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(loader.phase, skeleton: .list, retry: { revision += 1 }, content: { board in
         NessiePageHeader(
           projectsBoardName(board),
           subtitle: projectsShareAccessLabel(board["access"].text)
@@ -37,7 +37,7 @@ struct ProjectSharedBoardPage: View {
             }
           }
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       if case .loaded(let board) = loader.phase, board["canCreate"].yes {
@@ -113,8 +113,8 @@ struct ProjectSecurityPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }) { state in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { state in
         if !state.verified {
           NessieNotice(projectsText("deepTest.access.you.notVerified"), tone: .warning) {
             NessieButton(projectsText("deepTest.title"), variant: .tinted, size: .compact) {
@@ -146,7 +146,7 @@ struct ProjectSecurityPage: View {
             }
           }
         }
-      }
+      })
     }
     .navigationTitle(projectsText("deepTest.title"))
     .nessieToast($toast)
@@ -198,8 +198,8 @@ struct ProjectSecurityFindingPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(loader.phase, skeleton: .detail, retry: { revision += 1 }) { data in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(loader.phase, skeleton: .detail, retry: { revision += 1 }, content: { data in
         let finding = data["finding"] != .null ? data["finding"] : data
         let sev = finding["severity"].text
         NessiePageHeader(finding["title"].text, eyebrow: sev.uppercased())
@@ -218,7 +218,7 @@ struct ProjectSecurityFindingPage: View {
           variant: .primary, fullWidth: true, isLoading: creatingTicket
         ) { Task { await ensureTicket() } }
           .nessiePageMargin()
-      }
+      })
     }
     .navigationTitle(projectsText("deepTest.title"))
     .nessieToast($toast)

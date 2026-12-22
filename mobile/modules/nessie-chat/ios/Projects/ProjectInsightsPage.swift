@@ -11,9 +11,9 @@ struct ProjectInsightsPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       ProjectSectionTabs(projectID: projectID, active: .insights, navigate: navigate)
-      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }) { data in
+      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }, content: { data in
         let velocity = data["velocity"].items
         NessieCard {
           NessieCardHeader(projectsText("insights.velocity"), eyebrow: projectsText("insights.velocityDescription"))
@@ -53,7 +53,7 @@ struct ProjectInsightsPage: View {
               projectsText("insights.burndownTitle"),
               series: [
                 NessieTrendSeries(projectsText("insights.remaining"), tone: .accent),
-                NessieTrendSeries(projectsText("insights.ideal"), tone: .neutral),
+                NessieTrendSeries(projectsText("insights.ideal"), tone: .neutral)
               ],
               points: points
             )
@@ -66,7 +66,7 @@ struct ProjectInsightsPage: View {
           }
         }
         .nessiePageMargin()
-      }
+      })
     }
     .navigationTitle(projectsText("navigation.tileLabels.insights"))
     .task(id: revision) { await reload() }

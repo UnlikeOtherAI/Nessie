@@ -51,7 +51,7 @@ private struct KnowledgeHomePage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       NessieSection {
         NessieListRow(
           projectsText("knowledge.latest"), leading: .icon(.clock, tone: .accent), accessory: .chevron
@@ -66,7 +66,7 @@ private struct KnowledgeHomePage: View {
           projectsText("tables.list.label"), leading: .icon(.database, tone: .accent), accessory: .chevron
         ) { navigate("/knowledge-base/tables") }
       }
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { spaces in
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { spaces in
         NessieSection(projectsText("navigation.tileLabels.docs")) {
           if spaces.isEmpty {
             NessieEmptyState(projectsText("knowledge.empty"), icon: .folder)
@@ -81,7 +81,7 @@ private struct KnowledgeHomePage: View {
             }
           }
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       NessieFAB(.plus, label: projectsText("shell.create.title")) {
@@ -150,8 +150,8 @@ private struct KnowledgeVirtualListPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { rows in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { rows in
         NessieSection(title) {
           if rows.isEmpty {
             NessieEmptyState(projectsText(emptyKey), icon: .document)
@@ -167,7 +167,7 @@ private struct KnowledgeVirtualListPage: View {
             }
           }
         }
-      }
+      })
     }
     .navigationTitle(title)
     .sheet(item: $openPage) { item in
@@ -205,8 +205,8 @@ private struct KnowledgeAgentsListPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { agents in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { agents in
         NessieSection(projectsText("knowledge.agents")) {
           if agents.isEmpty {
             NessieEmptyState(projectsText("knowledge.empty"), icon: .bot)
@@ -221,7 +221,7 @@ private struct KnowledgeAgentsListPage: View {
             }
           }
         }
-      }
+      })
     }
     .navigationTitle(projectsText("knowledge.agents"))
     .task(id: revision) { await reload() }
@@ -258,10 +258,10 @@ private struct KnowledgeSpaceDetailPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       NessieSearchField(text: $query, placeholder: projectsText("search.title"))
         .nessiePageMargin()
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { detail in
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { detail in
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         let rows = needle.isEmpty
           ? detail.pages
@@ -281,7 +281,7 @@ private struct KnowledgeSpaceDetailPage: View {
             }
           }
         }
-      }
+      })
     }
     .navigationTitle(navTitle)
     .sheet(item: $openPage) { item in
