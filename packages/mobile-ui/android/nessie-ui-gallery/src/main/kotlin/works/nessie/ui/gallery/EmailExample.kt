@@ -93,7 +93,7 @@ internal fun EmailExample(onBack: () -> Unit) {
                 primary = NessieBarAction(NessieIconName.PaperPlane, "Send", onClick = {}),
             )
         },
-        bottomBar = if (!editor.isFocused) null else {
+        floating = if (!editor.isFocused) null else {
             {
                 NessieRichTextBar(
                     editor,

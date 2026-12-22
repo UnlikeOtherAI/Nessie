@@ -7,17 +7,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
@@ -59,8 +56,8 @@ data class NessieRichTextLabels(
 
 /**
  * `Field`: a labelled field in a form, with its formatting row above it. `Page`: the body of a letter
- * or a document, with no label, no frame and no row; the screen shows a `NessieRichTextBar` as its
- * bottom bar while the text is edited.
+ * or a document, with no label, no frame and no row; a `NessieRichTextBar` floats over the screen
+ * while the text is edited.
  */
 enum class NessieRichTextStyle { Field, Page }
 
@@ -144,7 +141,7 @@ private fun RichTextInput(
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val density = LocalDensity.current
     val keyboard = WindowInsets.ime.getBottom(density)
-    val margin = with(density) { NessieSpace.s16.toPx() }
+    val margin = with(density) { NessieSpace.s8.toPx() }
     LaunchedEffect(state.isFocused, state.field.selection, layout, keyboard) {
         val shown = layout
         if (!state.isFocused || shown == null) return@LaunchedEffect
@@ -206,7 +203,7 @@ private fun RichTextCommands(state: NessieRichTextState, labels: NessieRichTextL
 
 /**
  * The tools of a page being written, on a pill above the keyboard: formatting, and what can be
- * attached. Pass it as the `bottomBar` of a `NessieScreen`, and only while the state `isFocused`.
+ * attached. Pass it as the `floating` of a `NessieScreen`, and only while the state `isFocused`.
  * With no `attachments` there is no paperclip; `showsCommands` opens it with the formatting out.
  */
 @Composable
@@ -219,15 +216,9 @@ fun NessieRichTextBar(
 ) {
     val palette = LocalNessiePalette.current
     var open by remember { mutableStateOf(showsCommands) }
-    Column(
-        modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         Box(
-            Modifier
-                .widthIn(max = NessieSize.readableWidth)
-                .fillMaxWidth()
-                .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s8),
+            Modifier.widthIn(max = NessieSize.readableWidth).fillMaxWidth(),
             contentAlignment = Alignment.CenterEnd,
         ) {
             Row(

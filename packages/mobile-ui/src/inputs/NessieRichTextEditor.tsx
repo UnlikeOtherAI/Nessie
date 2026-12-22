@@ -258,6 +258,9 @@ function RichTextCommands(props: { state: NessieRichTextState; labels: NessieRic
  * The tools of a page being written, on a pill above the keyboard: formatting, and what can be
  * attached. Pass it as the `bottomBar` of a `NessieScreen`, and only while the state `isFocused`.
  * With no `attachments` there is no paperclip; `showsCommands` opens it with the formatting out.
+ *
+ * In SwiftUI and Compose the page shows through around the pill. A React Native scroll view cannot be
+ * told what covers its lower edge, so here the pill keeps a strip of its own and never hides the caret.
  */
 export function NessieRichTextBar(props: {
   state: NessieRichTextState

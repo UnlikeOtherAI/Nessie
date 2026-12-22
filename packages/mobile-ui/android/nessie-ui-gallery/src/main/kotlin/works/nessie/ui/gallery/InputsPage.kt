@@ -119,7 +119,7 @@ internal fun InputsPage() {
             state = letter,
         )
     }
-    Specimen("NessieRichTextBar", "Above the keyboard while a page is edited: formatting and files.", bleeds = true) {
+    Specimen("NessieRichTextBar", "Above the keyboard while a page is edited: formatting and files.") {
         val files = listOf(NessieMenuItem("Document", NessieIconName.File, onClick = {}))
         NessieRichTextBar(letter, richTextExampleLabels, attachments = files)
         NessieRichTextBar(letter, richTextExampleLabels, attachments = files, showsCommands = true)

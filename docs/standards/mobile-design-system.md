@@ -158,7 +158,8 @@ Markdown selections. Keep the original draft, merge fields and media in the owni
 
 For a page that is one letter, use the proposed `NessieInlineField` rows, then
 `NessieRichTextEditor` in its `page` style, and `NessieRichTextBar` above the keyboard while
-the editor has the focus. The editor grows with its text, so the page is the only thing that
+the editor has the focus: a bottom `safeAreaInset` in SwiftUI, `floating` in Compose, `bottomBar`
+in React Native. The editor grows with its text, so the page is the only thing that
 scrolls. `NessieTopBar` takes the page's main action as `primary`, drawn last on the trailing
 side.
 

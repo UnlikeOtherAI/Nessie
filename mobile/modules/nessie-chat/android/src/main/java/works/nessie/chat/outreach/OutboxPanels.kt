@@ -15,6 +15,7 @@ internal enum class OutboxPanel(val title: String) {
     History("b.history.title"),
     Reasons("b.brief.title"),
     Signature("s.library.myChoice"),
+    Sender("b.brief.from"),
 }
 
 internal const val SCHEDULE_LIMIT_MS = 90 * 86_400_000L
@@ -41,6 +42,13 @@ internal fun OutboxSendBackPanel(
     NessiePageMargin { NessieFormField(label) { NessieTextArea(note, changeNote, label) } }
     if (others > 0) NessieSwitchRow(outreachCopy(session,
         if (others == 1) "b.sendBack.every_one" else "b.sendBack.every_other", "count" to others), every, changeEvery)
+}
+
+/** Send answers with this when the message goes from an address this person does not answer on. */
+@Composable
+internal fun OutboxSenderPanel(session: PageSession, from: String, senders: List<JSONObject>, choose: (String) -> Unit) {
+    NessiePageMargin { NessieText(outreachCopy(session, "b.notice.chooseSender", "from" to from)) }
+    Column { for (row in senders) NessieChoiceRow(row.text("address"), isSelected = false, { choose(row.id) }) }
 }
 
 /** Why the agent prepared the message: its reason, what it found and where. */

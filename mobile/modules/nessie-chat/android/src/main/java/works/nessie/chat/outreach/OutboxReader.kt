@@ -45,7 +45,6 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
     val editor = rememberNessieRichTextState()
     var address by remember { mutableStateOf<OutboxAddress?>(null) }
     var panel by remember { mutableStateOf<OutboxPanel?>(null) }
-    var choosesSender by remember { mutableStateOf(false) }
     var leaving by remember { mutableStateOf(false) }
     var every by remember { mutableStateOf(false) }
     var date by remember(item.text("suggestedSendAt")) {
@@ -154,8 +153,13 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
             } finally { actions.refresh() }
         }
     }
+    fun show(next: OutboxPanel) {
+        actions.clearError()
+        focus.clearFocus()
+        panel = next
+    }
     /** Sending needs an address this person answers on. One is offered before anything goes out. */
-    fun withSender(run: () -> Unit) { if (canChooseSender) choosesSender = true else run() }
+    fun withSender(run: () -> Unit) { if (canChooseSender) show(OutboxPanel.Sender) else run() }
 
     // Back takes the last words along. If they cannot be saved it says why, and the next Back leaves.
     val waits = keeps && !leaving
@@ -171,8 +175,7 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
     PageBackHandler(session, waits) { back() }
 
     val more = OutboxMore(session, edit, editable, canSend, signature,
-        show = { actions.clearError(); panel = it },
-        schedule = { withSender { actions.clearError(); panel = OutboxPanel.Schedule } }, skip = { perform("skip") })
+        show = ::show, schedule = { withSender { show(OutboxPanel.Schedule) } }, skip = { perform("skip") })
     val recipient = item.obj("recipient").clientMarketingLabel()
     NessieScreen(
         spacing = NessieSpace.s0,
@@ -189,7 +192,7 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
                 if (busy) NessieSpinner()
             }
         },
-        bottomBar = if (editor.isFocused && editable && email) ({
+        floating = if (editor.isFocused && editable && email) ({
             NessieRichTextBar(editor, emailEditorLabels(session), attachments = attachments.menu)
         }) else null,
     ) {
@@ -207,10 +210,6 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
         EmailReviewNotes(session, reviewed)
     }
     OutreachAttachmentSheet(session, attachments)
-    NessieActions(outreachCopy(session, "b.notice.chooseSender", "from" to item.text("from")), choosesSender,
-        { choosesSender = false }, senders.map { row ->
-            NessieMenuItem(row.text("address"), id = row.id) { change("senderEndpointId", row.id) }
-        })
     val open = panel ?: return
     val confirm = when (open) {
         OutboxPanel.Schedule -> NessieSheetAction(label("b.schedule.confirm"),
@@ -228,6 +227,10 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
             OutboxPanel.History -> OutboxVersions(session, path)
             OutboxPanel.Reasons -> OutboxReasonsPanel(session, item) { panel = null; session.open(it) }
             OutboxPanel.Signature -> OutboxSignaturePanel(session, signature) { panel = null }
+            OutboxPanel.Sender -> OutboxSenderPanel(session, item.text("from"), senders) {
+                change("senderEndpointId", it)
+                panel = null
+            }
         }
     }
 }
