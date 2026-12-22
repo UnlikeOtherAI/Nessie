@@ -147,7 +147,7 @@ try {
     assert.equal(withoutAvatar.body.teamAvatarConsent, undefined)
 
     await open(page, 'oauth', '&avatar=stale')
-    await mail.waitFor()
+    await all.waitFor()
     assert.equal(await avatar.count(), 0, 'the displayed UOA team must match the offer')
 
     // The linked request expires while the server's earlier resume lookup still lists it.
@@ -199,7 +199,7 @@ try {
     await page.getByRole('button', { name: 'Allow all teams' }).click()
     await page.getByText(/including teams you join later/).waitFor()
     await page.getByText('All my teams', { exact: true }).first().waitFor()
-    await open(page, 'org-list', '&incomplete=1')
+    await open(page, 'org-list', '&incomplete=1&allTeams=1')
     await page.getByText('Some programs could not be checked. Refresh to try again.').waitFor()
     await page.getByText(/All my teams/).first().waitFor()
     await page.getByText('Claude', { exact: true }).first().click()

@@ -400,7 +400,10 @@ dbTest('reauthenticating with allTeams exposes all permitted teams across refres
     const firstVerified = await verifyAgentAccessCredential(prisma, firstTokens.access_token)
     assert.ok(firstVerified.ok)
     assert.equal(firstVerified.credential.allTeams, false)
-    assert.deepEqual((await agentConnectionTeams(prisma, firstVerified.credential)).map(team => team.teamId), [s.teams[0]!.teamId])
+    assert.deepEqual(
+      (await agentConnectionTeams(prisma, firstVerified.credential)).map(team => team.teamId),
+      [s.teams[0]!.teamId],
+    )
 
     // Reauthentication with All my teams enabled exposes all 3 permitted teams and excludes the paused org.
     const reauth = await startSignIn(app)
@@ -425,7 +428,8 @@ dbTest('reauthenticating with allTeams exposes all permitted teams across refres
     const afterRefresh = await verifyAgentAccessCredential(prisma, refreshed.access_token)
     assert.ok(afterRefresh.ok)
     assert.equal(afterRefresh.credential.allTeams, true)
-    assert.deepEqual((await standingTeams(prisma, afterRefresh.credential, {} as never)).map(team => team.teamId).sort(),
+    const afterRefreshTeams = await standingTeams(prisma, afterRefresh.credential, {} as never)
+    assert.deepEqual(afterRefreshTeams.map(team => team.teamId).sort(),
       s.teams.map(team => team.teamId).sort())
 
     // Revoking ends the connection cleanly.
