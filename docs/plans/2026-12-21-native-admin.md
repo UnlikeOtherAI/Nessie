@@ -259,6 +259,12 @@ For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tab
 It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
 the archive and check that it contains `First proof.md`. Cancelling the sheet should keep the agent.
 
+Change the agent's short description, then open Advanced → Documents → First proof. Check version history.
+Edit a line of Markdown and close the sheet after autosave. Confirm the new line in the reader.
+Use Back to space and Back to Advanced to move within the agent. Open the document again and use system
+Back. Android should return to the space, then Advanced, then Agents. On iOS a completed system pop
+returns to Agents. Verify the new description and switch between Mine and Shared on the returned list.
+
 To open the same fixture on Automations → Workflows, also set `ADMIN_NATIVE_TAB=workflows`. Put two JSON
 files in the device's Files app. Import `{}` first and check that the picker reports the missing name.
 Then choose the following file and import again. It should open a draft with one step. Return to the list
@@ -270,6 +276,11 @@ Restarting the fixture server clears these in-memory drafts.
 ```json
 {"name":"Review artwork","graph":{"steps":[{"id":"review","type":"agent","title":"Check the colours"}]}}
 ```
+
+Add Transform. Type `input.palette` with the system keyboard and connect the first step to Transform.
+Drop on the outside half of the input dot. Wait for the draft to save and reopen the designer.
+Check the link, the positions and the exact case of the expression. Also test the destination picker
+by removing the connection and tapping the first step's output.
 
 During an import the picker locks, but it must still accept the result for its active attempt. Test cancellation,
 a mismatched attempt, a delayed receipt after leaving the page, an unreadable file, retry and a successful import.
