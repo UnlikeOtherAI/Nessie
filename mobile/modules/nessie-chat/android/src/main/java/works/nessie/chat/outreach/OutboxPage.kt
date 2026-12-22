@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import works.nessie.ui.*
 
-private const val outboxApi = "$clientMarketingApi/outbox"
+internal const val outboxApi = "$clientMarketingApi/outbox"
 private val outboxViews = listOf("to_review", "scheduled", "with_agent", "sent", "skipped")
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,21 +48,6 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
     val queuePath = clientMarketingQuery(outboxHome, *filters.toTypedArray())
 
     if (id.isNotEmpty()) {
-        val path = "$outboxApi/items/$id"
-        val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
-            try {
-                session.get(path).also {
-                    if (!it.optBoolean("canChange") || it.text("status") != "to_review") {
-                        OutboxEdits.forget(session.route, path)
-                    }
-                }
-            } catch (failure: PageFailure) {
-                if (failure.code in setOf("HTTP_403", "HTTP_404")) OutboxEdits.forget(session.route, path)
-                throw failure
-            }
-        }
-        // Keep the hold outside the reader. A 401 withdraws its contents while the draft survives.
-        HoldLaunchPush(session, OutboxEdits.editing(session.route, path))
         LaunchedEffect(queuePath) {
             if (!OutboxOrder.matches(session.route, queuePath)) {
                 try {
@@ -74,21 +59,7 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                 catch (_: Exception) { /* The queue remains available from Back. */ }
             }
         }
-        RefreshVisiblePage(session, read.loading || actions.busy != null,
-            interval = if (read.value?.text("status") == "sending") 4_000 else 30_000,
-            refresh = actions::refresh)
-        ClientMarketingScreen(
-            session,
-            label("b.reader.title"),
-            session.copy("Could not load this message."),
-            actions,
-            read,
-            keepDuringRefreshFailure = true,
-        ) {
-            read.value?.let {
-                key(path) { OutboxReader(session, path, it, queuePath, filters, actions) }
-            }
-        }
+        key(id) { OutboxReader(session, id, queuePath, filters, actions) }
         return
     }
 
@@ -301,9 +272,11 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                     }
                     if (store.cursor.isNotEmpty()) {
                         item(key = "more") {
-                            NessieLoadMore(label("b.queue.more"), isLoading = store.loading) {
-                                scope.launch { sync(silent = false, more = true) }
-                            }
+                            NessieLoadMore(
+                                if (store.loading) NessiePagingState.Loading else NessiePagingState.More,
+                                onClick = { scope.launch { sync(silent = false, more = true) } },
+                                title = label("b.queue.more"),
+                            )
                         }
                     }
                 }

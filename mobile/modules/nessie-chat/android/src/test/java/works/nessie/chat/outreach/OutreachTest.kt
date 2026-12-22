@@ -10,6 +10,20 @@ class OutreachTest {
                 mapOf("FULL_NAME" to "Alex", "EMAIL" to "me@example.invalid")))
     }
 
+    @Test fun picturesKeepTheirDescriptionAndTheAddressTheyOpen() {
+        val id = "f80e33d5-ee48-40f7-8759-da97beac1130"
+        val plain = OutreachMarkup.picture(id, "The [final] proof")
+        val video = OutreachMarkup.picture(id, "Press tour", "https://example.org/watch?v=(1)", play = true)
+        val words = OutreachMarkup.added(video, OutreachMarkup.added(plain, "Hello\n"))
+        val pictures = outreachPictures(words)
+        assertEquals(listOf("The [final] proof" to "", "Press tour" to "https://example.org/watch?v=(1)"),
+            pictures.map { it.alt to it.href })
+        assertEquals(listOf(false, true), pictures.map { it.play })
+        assertEquals("Hello\n\n$plain\n\n", pictures[1].replaced(words, ""))
+        // The text moved on while the picture was being edited.
+        assertEquals("Hi", pictures[1].replaced("Hi", ""))
+    }
+
     @Test fun videoPreviewRequiresAnOrdinaryWebUrl() {
         assertTrue(outreachMediaLink("https://example.org/watch?v=123"))
         for (value in listOf("file:///tmp/clip", "https://other@example.org/", "javascript:void(0)", "//example.org",

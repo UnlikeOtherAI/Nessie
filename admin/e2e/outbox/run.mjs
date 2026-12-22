@@ -40,7 +40,7 @@ const SCREENS = [
   { headline: 'Revision history', name: 'rewritten', query: page(item('red-lion')) },
   { headline: 'sent this back to Rush Sales', name: 'with-agent', query: page(item('ship', 'with_agent')) },
   { headline: 'Open the conversation', name: 'sent', query: page(item('bell', 'sent')) },
-  { headline: 'Nothing was sent', name: 'skipped', query: page(item('railway', 'skipped')) },
+  { headline: 'chose not to send this', name: 'skipped', query: page(item('railway', 'skipped')) },
   { headline: 'scheduled by Alex Example', name: 'scheduled', query: page(item('george', 'scheduled')) },
   { headline: 'Request: Bottle shops in town', name: 'request',
     query: page(`/comms/outbox?request=${ID['bottle-shops']}`) },
@@ -300,9 +300,9 @@ try {
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
     await see(tab, 'Why Rush Sales chose them')
     await subject.fill('Kept while the save fails')
-    await tab.getByRole('button', { name: 'Skip', exact: true }).click()
+    await tab.getByRole('button', { name: 'Don’t send', exact: true }).click()
     await see(tab, 'That did not work. Try again.')
-    await tab.getByRole('button', { name: 'Skip', exact: true }).waitFor()
+    await tab.getByRole('button', { name: 'Don’t send', exact: true }).waitFor()
     if (await subject.inputValue() !== 'Kept while the save fails') throw new Error(`${width}px: the edit was lost`)
 
     // An edit made just before leaving the Outbox is saved on the way out.

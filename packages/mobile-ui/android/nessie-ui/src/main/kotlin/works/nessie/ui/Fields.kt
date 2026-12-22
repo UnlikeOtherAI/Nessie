@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -218,6 +219,68 @@ fun NessieTextArea(
         }
     }
 }
+
+/**
+ * One line of a letter's heading, or of any page that is edited in place: a muted label, then the
+ * value, over a rule. It has no box and runs to the edges of the page. `content` is what stands after
+ * the label when it is not text to type: a fact, or a menu.
+ */
+@Composable
+fun NessieInlineField(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Column(modifier.fillMaxWidth()) {
+        InlineLine(label, content)
+        NessieDivider(inset = NessieSpace.s16)
+    }
+}
+
+@Composable
+private fun InlineLine(label: String, content: @Composable () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = NessieSize.controlRegular)
+            .padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s12),
+        horizontalArrangement = Arrangement.spacedBy(NessieSpace.s8),
+    ) {
+        NessieText(label, color = NessieColorRole.InkMuted, maxLines = 1)
+        Box(Modifier.weight(1f)) { content() }
+    }
+}
+
+/**
+ * The same line with text to type. Long text wraps and the line grows; the keyboard's action key
+ * moves on, so the value never holds a line break.
+ */
+@Composable
+fun NessieInlineField(
+    label: String,
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    onFocusChange: (Boolean) -> Unit = {},
+) {
+    val palette = LocalNessiePalette.current
+    Column(modifier.fillMaxWidth()) {
+        // The label and the space around the words are part of the field, so a tap anywhere starts it.
+        BasicTextField(
+            value = value,
+            onValueChange = { text -> onValueChange(text.replace(lineBreaks, " ")) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .onFocusChanged { onFocusChange(it.isFocused) }
+                .semantics { contentDescription = label },
+            enabled = enabled,
+            textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
+            keyboardOptions = keyboardOptions.copy(imeAction = ImeAction.Next),
+            cursorBrush = SolidColor(palette.link),
+        ) { words -> InlineLine(label, words) }
+        NessieDivider(inset = NessieSpace.s16)
+    }
+}
+
+private val lineBreaks = Regex("[\\r\\n]+")
 
 /**
  * The search field above a list. It filters as the person types; the list below shows the result.

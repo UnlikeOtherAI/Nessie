@@ -138,7 +138,7 @@ struct ReachOutboxCategoryBar: View {
       }
       .nessieText(selected ? .labelStrong : .label)
       .foregroundStyle(selected ? palette.onAccent : palette.inkMuted)
-      .padding(.horizontal, selected ? NessieSpace.s12 : NessieSpace.s10)
+      .padding(.horizontal, selected ? NessieSpace.s12 : NessieSpace.s8)
       .frame(minHeight: NessieSize.controlCompact)
       .background(selected ? palette.accent : palette.surfaceRaised, in: Capsule())
       .contentShape(Capsule())

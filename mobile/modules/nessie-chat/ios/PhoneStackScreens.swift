@@ -1,4 +1,5 @@
 import Combine
+import NessieUI
 import SwiftUI
 import UIKit
 
@@ -312,7 +313,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
       // A Clients address is drawn by its section; it reads no conversation directory.
       let page = ClientsPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      show(page)
       api.authorizationFailed = { send("renew", "") }
       return
     }
@@ -320,14 +321,14 @@ final class ChatScreenController: UIHostingController<AnyView> {
       // A Dev address is drawn by its screen; it reads no conversation directory either.
       let page = DevPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      show(page)
       api.authorizationFailed = { send("renew", "") }
       return
     }
     if isProjects {
       let page = ProjectsPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      show(page)
       api.authorizationFailed = { send("renew", "") }
       return
     }
@@ -336,10 +337,15 @@ final class ChatScreenController: UIHostingController<AnyView> {
       .environment(\.channelSectionAction, { send("channel-section", $0) })
       .environment(\.openMessagePresenter, { send("present-message", $0) })
       .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-    rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+    show(page)
     api.authorizationFailed = { send("renew", "") }
   }
 
+  /// The stack colours one bar for every screen, so a page brings only its title and buttons.
+  private func show(_ page: some View) {
+    rootView = AnyView(
+      LocalizedChatRoot(palette: palette, content: page.environment(\.nessieHostDressesBar, true)))
+  }
 
   /// The bar from the page's items: what fits is drawn, the rest folds into More, as the web header does.
   private func apply(_ state: ChatPageBarState) {

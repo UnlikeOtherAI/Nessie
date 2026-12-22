@@ -170,12 +170,15 @@ import SwiftUI
   var date = Date().addingTimeInterval(3600)
   var seededDate = false
   private var session = UUID()
+  private var lastWrite = Date()
   private var pending: Task<ChatValue, Error>?
   private var retryMessage: [String: ChatValue]?
   private var retryRevision = -1
   private var key = UUID()
   private var generation = UUID()
-  var dirty: Bool { draft != item["message"].reachObject }
+  var dirty: Bool { ReachOutboxWrite.settled(draft, on: item) != ReachOutboxWrite.settled([:], on: item) }
+  /// The agent's own words differ from what stands here now.
+  var editedByPerson: Bool { item["agentMessage"].reachObject.contains { draft[$0.key] != $0.value } }
 
   func clear() {
     generation = UUID()
@@ -184,16 +187,22 @@ import SwiftUI
     retryMessage = nil; retryRevision = -1; session = UUID()
   }
   func accept(_ latest: ChatValue) {
+    // A read can overtake the answer to our own save, whose words would then look like another person's.
+    guard pending == nil else { return }
     guard !latest["canChange"].yes || latest["revision"].count >= item["revision"].count else { return }
     let words = latest["message"].reachObject
     if !latest["canChange"].yes {
       if item["canChange"].yes { clear() }
       draft = words
     } else if dirty && latest["revision"] != item["revision"] {
-      if draft != words && (words != item["message"].reachObject || latest["status"].text != "to_review") {
+      let same = ReachOutboxWrite.settled(draft, on: latest) == ReachOutboxWrite.settled([:], on: latest)
+      // A save whose answer never came can be what stands there now.
+      let ours = latest["status"].text == "to_review" && retryRevision == item["revision"].count
+        && retryMessage.map { ReachOutboxWrite(original: item, submitted: $0).acknowledged(by: latest) } == true
+      if !same && !ours && (words != item["message"].reachObject || latest["status"].text != "to_review") {
         conflict = draft; draft = words
       }
-    } else if !dirty { draft = words }
+    } else if !dirty && (draft.isEmpty || latest["message"] != item["message"]) { draft = words }
     item = latest
     if !seededDate {
       seededDate = true
@@ -227,14 +236,22 @@ import SwiftUI
     let grant = ClientsGrant(api)
     let write = ReachOutboxWrite(original: item, submitted: words)
     if retryMessage != words || retryRevision != revision {
-      key = UUID(); retryMessage = words; retryRevision = revision
+      // One sitting is one version in the revision history, however often it saves itself.
+      if Date().timeIntervalSince(lastWrite) > 300 { session = UUID() }
+      key = UUID(); retryMessage = words; retryRevision = revision; lastWrite = Date()
     }
     let input: [String: Any] = ["expectedRevision": revision, "message": Self.payload(words),
       "editSession": session.uuidString, "idempotencyKey": key.uuidString]
     let task = Task {
       defer { if generation == owner { pending = nil } }
       do {
-        let latest = try await api.get(path, "PATCH", input)
+        let latest: ChatValue
+        do { latest = try await api.get(path, "PATCH", input) } catch {
+          // An answer that never came is asked for once more, with the same key, before anyone hears of it.
+          guard (error as? ChatFailure)?.refusedDefinitively != true else { throw error }
+          try await Task.sleep(for: .seconds(2))
+          latest = try await api.get(path, "PATCH", input)
+        }
         guard generation == owner && api.isActive else { throw CancellationError() }
         let result = try write.reconcile(latest, current: item, draft: draft, conflict: conflict)
         if !result.item["canChange"].yes { clear() }

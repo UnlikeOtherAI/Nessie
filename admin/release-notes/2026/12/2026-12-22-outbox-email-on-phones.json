@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "title": "A full-screen Outbox email on iPhone and Android",
+  "changes": [
+    "A prepared email now fills the phone. The page grows with the text and the signature sits directly below it. What you type saves itself.",
+    "Tap the message for formatting and attachments above the keyboard. Tap an address to add Cc. The paper plane at the top sends the email; everything else is under More.",
+    "You can now send from your own private mailboxes on the phone too. If you cannot send from the address an email was prepared with, Send lets you choose one of yours.",
+    "Skip is now called Don’t send, on the web and in the apps. Those messages wait under Won’t send."
+  ]
+}

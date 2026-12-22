@@ -1,25 +1,23 @@
 package works.nessie.chat
 
 import android.content.ContentResolver
-import android.net.Uri
+import android.content.Context
 import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import works.nessie.ui.*
-import java.io.File
-import org.json.JSONObject
-import kotlinx.coroutines.CancellationException
+import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.*
-import androidx.compose.ui.platform.LocalContext
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.util.UUID
+import org.json.JSONObject
 
-private val outreachMimes = arrayOf("image/png", "image/jpeg", "image/gif", "image/webp")
+/** The pictures every mail program shows. */
+internal val outreachMimes = arrayOf("image/png", "image/jpeg", "image/gif", "image/webp")
+internal const val PICTURE_LIMIT = 10L * 1024 * 1024
+internal const val VIDEO_LIMIT = 32L * 1024 * 1024
 
 internal data class ClientsImageFile(val name: String, val mime: String)
 
@@ -36,11 +34,24 @@ internal suspend fun clientsImageFile(resolver: ContentResolver, uri: Uri, limit
         } ?: error("Document details missing")
     }
 
-private fun mediaLabel(source: String) = buildString {
-    for (char in source) {
-        if (char in "\\`*_[]<>") append('\\')
-        append(if (char.isISOControl()) ' ' else char)
+/** The Markdown a picture, a video or a document is written as in an email. */
+internal object OutreachMarkup {
+    fun escaped(source: String) = buildString {
+        for (char in source) {
+            if (char in "\\`*_[]<>") append('\\')
+            append(if (char.isISOControl()) ' ' else char)
+        }
     }
+
+    fun link(label: String, href: String) = "[${escaped(label)}](<$href>)"
+
+    fun picture(attachment: String, alt: String, href: String = "", play: Boolean = false): String {
+        val image = "![${escaped(alt)}](/api/attachments/${UUID.fromString(attachment)}"
+        return if (href.isEmpty()) "$image)" else "[$image${if (play) "#play" else ""})](<$href>)"
+    }
+
+    fun added(markup: String, words: String) =
+        listOf(words.trimEnd(), markup).filter(String::isNotEmpty).joinToString("\n\n")
 }
 
 internal fun outreachMediaLink(target: String): Boolean = runCatching {
@@ -49,13 +60,7 @@ internal fun outreachMediaLink(target: String): Boolean = runCatching {
         url.userInfo == null && target.none { it.isWhitespace() || it.isISOControl() || it in "<>\\" }
 }.getOrDefault(false)
 
-private fun mediaImage(id: String, label: String, video: String = ""): String {
-    val image = "![${mediaLabel(label)}](/api/attachments/${UUID.fromString(id)}"
-    if (video.isEmpty()) return "$image)"
-    return "[$image#play)](<$video>)"
-}
-
-private suspend fun videoStill(context: android.content.Context, uri: Uri): Bitmap = withContext(Dispatchers.IO) {
+internal suspend fun videoStill(context: Context, uri: Uri): Bitmap = withContext(Dispatchers.IO) {
     val video = MediaMetadataRetriever()
     try {
         video.setDataSource(context, uri)
@@ -67,7 +72,7 @@ private suspend fun videoStill(context: android.content.Context, uri: Uri): Bitm
         val scale = minOf(1.0, 1200.0 / maxOf(width, height))
         val w = maxOf(1, (width * scale).toInt())
         val h = maxOf(1, (height * scale).toInt())
-        if (android.os.Build.VERSION.SDK_INT >= 27)
+        if (Build.VERSION.SDK_INT >= 27)
             requireNotNull(video.getScaledFrameAtTime(time, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, w, h))
         else {
             require(width.toLong() * height <= 9_000_000)
@@ -76,106 +81,25 @@ private suspend fun videoStill(context: android.content.Context, uri: Uri): Bitm
     } finally { video.release() }
 }
 
-private suspend fun PageSession.uploadCover(folder: File, frame: Bitmap): String = withContext(Dispatchers.IO) {
-    val file = File.createTempFile("still-", ".jpg", folder)
-    try {
-        file.outputStream().use { check(frame.compress(Bitmap.CompressFormat.JPEG, 90, it)) }
-        upload(Uri.fromFile(file).toString(), "video-preview.jpg", "image/jpeg").id
-    } finally { file.delete() }
-}
+internal suspend fun PageSession.uploadJpeg(folder: File, name: String, picture: Bitmap): String =
+    withContext(Dispatchers.IO) {
+        val file = File.createTempFile("still-", ".jpg", folder)
+        try {
+            file.outputStream().use { check(picture.compress(Bitmap.CompressFormat.JPEG, 85, it)) }
+            require(file.length() in 1..PICTURE_LIMIT)
+            upload(Uri.fromFile(file).toString(), name, "image/jpeg").id
+        } finally { file.delete() }
+    }
 
-@Composable
-internal fun OutreachEmailMedia(session: PageSession, actions: PageActions, append: (String) -> Unit) {
-    fun label(key: String) = outreachCopy(session, key)
-    val context = LocalContext.current
-    val insert by rememberUpdatedState(append)
-    var kind by remember { mutableStateOf("") }
-    var link by remember(kind) { mutableStateOf("") }
-    var document by remember(kind) { mutableStateOf<JSONObject?>(null) }
-    var pickerOpen by remember { mutableStateOf(false) }
-    val page = document
-    val target = if (page == null) link.trim() else
-        "/documents/${segment(page.text("spaceId"))}/${segment(page.id)}"
-    val name = page?.clientMarketingLabel() ?: label("m.video")
-    var cover by remember(target, kind) { mutableStateOf<Bitmap?>(null) }
-    var fallback by remember(target, kind) { mutableStateOf(false) }
-    val video = kind == "video"
-    val idle = actions.busy == null
-    fun finish(value: String) { insert(value); kind = "" }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) actions.submit("attach", label("m.pictureFormat")) {
-            if (video && context.contentResolver.getType(uri)?.startsWith("video/") == true) {
-                cover = videoStill(context, uri)
-            } else {
-                val file = clientsImageFile(context.contentResolver, uri, 10L * 1024 * 1024)
-                val result = session.upload(uri.toString(), file.name, file.mime)
-                finish(mediaImage(result.id, if (video) name else file.name, if (video) target else ""))
-            }
-        }
-    }
-    NessieChipStrip {
-        for (type in listOf("picture", "video", "document", "link")) {
-            NessieChip(label(if (type == "link") "f.link" else "m.$type"), isSelected = type == kind,
-                onClick = { if (idle) kind = if (kind == type) "" else type })
-        }
-    }
-    if (kind.isEmpty()) return
-    if (kind == "link" || video && page == null) {
-        ClientMarketingField(label(if (video) "m.videoLink" else "f.linkUrl"), link, { if (idle) link = it })
-    }
-    if (kind == "link") {
-        PageButton(label("m.insert"), idle && outreachMediaLink(target)) {
-            finish("[${mediaLabel(target)}](<$target>)")
-        }
-        return
-    }
-    if (kind == "picture") PageButton(label("m.fromComputer"), idle) { picker.launch(outreachMimes) }
-    PageButton(label("m.fromDocuments"), idle) { pickerOpen = true }
-    if (pickerOpen) MailDocuments(session, { pickerOpen = false }, selectLabel = label("m.add"),
-        include = { row -> when (kind) {
-            "picture" -> row.text("mime") in outreachMimes
-            "video" -> row.text("mime").startsWith("video/")
-            else -> true
-        } }, onPicked = { row, _ -> document = row })
-    if (page != null) NessieAttachmentPill(name, onRemove = if (idle) ({ document = null }) else null)
-    fun attachment(limit: Long): String {
-        requireNotNull(page)
-        require(page.optLong("sizeBytes") in 1..limit)
-        val version = if (page.optBoolean("publishedReadOnly")) "publishedVersion" else "latestVersion"
-        return UUID.fromString(page.obj(version).text("attachmentId")).toString()
-    }
-    if (!video && page != null) {
-        PageButton(label("m.add"), idle) {
-            actions.submit("document", label("m.pictureFormat")) {
-                finish(if (kind == "picture") mediaImage(attachment(10L * 1024 * 1024), name)
-                    else "[${mediaLabel(name)}]($target)")
-            }
-        }
-    } else if (video) {
-        val frame = cover
-        if (frame != null) NessieAvatar(name, image = BitmapPainter(frame.asImageBitmap()),
-            shape = NessieAvatarShape.Tile, size = NessieAvatarSize.Xxl)
-        if (fallback && frame == null) {
-            PageNote(label("m.noVideoPicture"))
-            PageButton(label("chooseCover"), idle) { picker.launch(outreachMimes + "video/*") }
-            PageButton(label("m.changeVideo"), idle) { document = null; fallback = false }
-        } else PageButton(label("m.insertVideo"), idle && (page != null || outreachMediaLink(target))) {
-            actions.submit("video", label("m.pictureFormat")) {
-                if (frame != null) finish(mediaImage(session.uploadCover(context.cacheDir, frame), name, target))
-                else try {
-                    if (page != null) {
-                        val id = attachment(32L * 1024 * 1024)
-                        val file = Uri.parse(session.download("/api/attachments/$id", "video.mp4", 32L * 1024 * 1024))
-                        try { cover = videoStill(context, file) }
-                        finally { file.path?.let { File(it).delete() } }
-                    } else {
-                        val result = session.post("$clientMarketingApi/email-media/link-preview",
-                            JSONObject().put("url", target))
-                        finish(mediaImage(result.text("attachmentId"), result.text("title").ifBlank { name }, target))
-                    }
-                } catch (cancelled: CancellationException) { throw cancelled }
-                catch (_: Exception) { fallback = true }
-            }
-        }
-    }
+/** Uploads a picture from the phone. One that mail programs do not show, or that is too big to send,
+ * becomes a JPEG. */
+internal suspend fun PageSession.uploadPicture(context: Context, uri: Uri): JSONObject {
+    val file = try { clientsImageFile(context.contentResolver, uri, PICTURE_LIMIT) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: RuntimeException) { null }
+    if (file != null) return JSONObject()
+        .put("id", upload(uri.toString(), file.name, file.mime).id).put("name", file.name)
+    val name = "picture.jpg"
+    return JSONObject().put("id", uploadJpeg(context.cacheDir, name, decodePicture(context.contentResolver, uri)))
+        .put("name", name)
 }

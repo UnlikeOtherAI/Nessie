@@ -1,320 +1,258 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalFocusManager
+import java.util.Date
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import org.json.JSONObject
 import works.nessie.ui.*
-import java.util.Date
-import java.util.UUID
 
-private const val outboxReaderApi = "$clientMarketingApi/outbox"
+private const val SAVE_DELAY_MS = 700L
+private val answers = listOf("send", "schedule", "send-back", "skip")
 
+/** One prepared message, opened as the letter it is. What is typed saves itself; Send stands in the bar
+ * and every other answer is under More. */
 @Composable
 internal fun OutboxReader(
-    session: PageSession,
-    path: String,
-    item: JSONObject,
-    queuePath: String,
-    filters: List<Pair<String, String>>,
-    actions: PageActions,
+    session: PageSession, id: String, queuePath: String, filters: List<Pair<String, String>>, actions: PageActions,
 ) {
     fun label(key: String) = outreachCopy(session, key)
-    val contentVersion = item.optInt("contentVersion", 1).coerceAtLeast(1)
-    LaunchedEffect(path, contentVersion, item.optBoolean("seen")) {
-        if (!item.optBoolean("seen")) {
-            OutboxStore.markSeen(session.route, queuePath, item.id, contentVersion)
-            runCatching { session.post("$path/seen", JSONObject()) }
+    val path = "$outboxApi/items/$id"
+    val edit = remember(path, session.route.generation) { OutboxEdits.get(session.route, path) }
+    val read = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
+        try { session.get(path).also(edit::accept) }
+        catch (failure: PageFailure) {
+            if (failure.code in setOf("HTTP_403", "HTTP_404")) edit.clear()
+            throw failure
         }
     }
-    val message = item.obj("message")
-    val revision = item.optInt("revision")
+    // A 401 withdraws the page while the draft survives. The hold survives with it.
+    HoldLaunchPush(session, edit.unsaved || edit.writing)
+
+    val admitted = read.value != null
+    val item = edit.item
     val status = item.text("status")
     val email = item.text("channel") == "email"
-    val editable = item.optBoolean("canChange") && status == "to_review"
-    val addressable = editable && email && !item.isNull("requestId")
-    val state = remember(path, editable) {
-        if (editable) OutboxEdits.get(session.route, path, revision, message)
-        else OutboxEdit(revision, message)
+    val body = edit.text("body")
+    val busy = actions.busy != null
+    val editable = admitted && edit.editable
+    val from = edit.text("senderEndpointId").ifEmpty { item.text("endpointId") }
+
+    val saves = rememberActions()
+    val adding = rememberActions()
+    val signing = rememberActions()
+    val focus = LocalFocusManager.current
+    val editor = rememberNessieRichTextState()
+    var address by remember { mutableStateOf<OutboxAddress?>(null) }
+    var panel by remember { mutableStateOf<OutboxPanel?>(null) }
+    var leaving by remember { mutableStateOf(false) }
+    var every by remember { mutableStateOf(false) }
+    var date by remember(item.text("suggestedSendAt")) {
+        mutableStateOf(parseTime(item.text("suggestedSendAt"))?.takeIf { it.after(Date()) }
+            ?: Date(System.currentTimeMillis() + 3_600_000))
     }
-    var baseRevision by state.baseRevision
-    var original by state.original
-    var draft by state.draft
-    var pending by state.pending
-    var note by state.note
-    var every by remember(path) { mutableStateOf(false) }
-    var action by remember(path, revision) { mutableStateOf("") }
-    var confirmed by remember(path, revision) { mutableStateOf(false) }
-    var date by remember(path) { mutableStateOf(Date(System.currentTimeMillis() + 3_600_000)) }
-    val editSession = state.editSession
-    val words = draft.outboxFields()
-    val dirty = words != original
-    val server = message.outboxFields()
-    val endpoint = item.text("endpointId")
-    val submittedWords = remember(pending, original, email, endpoint) {
-        pending?.let { expectedOutboxFields(original, JSONObject(it.content).outboxFields(), email, endpoint) }
+
+    // The list keeps the row of this message as it is now, and shows it as seen.
+    fun relist(answer: JSONObject) = OutboxStore.applyUpdated(session.route, queuePath, answer, filters)
+    val version = item.optInt("contentVersion", 1)
+    LaunchedEffect(admitted, version, item.optBoolean("seen")) {
+        if (!admitted || item.optBoolean("seen")) return@LaunchedEffect
+        OutboxStore.markSeen(session.route, queuePath, id, version)
+        try { session.post("$path/seen", JSONObject()) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { /* The next reading says it again. */ }
     }
-    val normalized = expectedOutboxFields(original, words, email, endpoint)
-    val update = outboxRefresh(baseRevision, revision, original, normalized, server, submittedWords)
-    val latest by rememberUpdatedState(item)
-    val conflict = update == OutboxRefresh.Conflict
-    LaunchedEffect(revision, editable, update, actions.busy) {
-        if (actions.busy != null) return@LaunchedEffect
-        if (update == OutboxRefresh.Adopt || update == OutboxRefresh.Rebase) {
-            if (pending != null && server == submittedWords) actions.clearError()
-            if (update == OutboxRefresh.Adopt) draft = message
-            original = server
-            baseRevision = revision
-            pending = null
-        }
-    }
+
+    // The addresses this person may send from, their own mailboxes among them.
     val senders = readPage(path to email, actions.version) {
-        if (email) session.get("$clientMarketingApi/endpoints").rows("endpoints").filter {
-            it.text("provider") == "email" && it.optBoolean("canReply")
-        } else emptyList()
-    }
+        if (email) session.get("$outboxApi/email-senders").rows("senders") else emptyList()
+    }.value.orEmpty()
     val requestId = segment(item.text("requestId"))
-    val requestDetails = readPage(path to requestId, actions.version) {
-        if (requestId.isNotEmpty() && !item.isNull("agent")) session.get("$outboxReaderApi/requests/$requestId")
-        else JSONObject()
+    val others = readPage(path to requestId, actions.version) {
+        if (requestId.isEmpty() || item.isNull("agent")) 0
+        else (session.get("$outboxApi/requests/$requestId").obj("counts").optInt("to_review") - 1).coerceAtLeast(0)
+    }.value ?: 0
+    val sender = senders.find { it.id == from }
+    val signs = email && status in listOf("to_review", "scheduled")
+    val signature = rememberComposerSignature(session, sender?.text("signatureAccountId").orEmpty().takeIf { signs }.orEmpty(),
+        sender?.text("address").orEmpty(), signing)
+    val review by rememberUpdatedState(rememberEmailReview(session, if (email && editable) body else ""))
+    // The last answer stands while the next one is on its way, so the page keeps still under the text.
+    var reviewed by remember { mutableStateOf(review) }
+    SideEffect { if (review.settled) reviewed = review }
+
+    // The server keeps no email without a subject or any text.
+    val complete = body.isNotBlank() && (!email || edit.text("subject").isNotBlank())
+    val keeps = editable && !busy && complete && edit.dirty
+    // A half-written address waits until the person leaves the line.
+    val savable = keeps && address == null
+    val answering = admitted && item.optBoolean("canChange") && edit.conflict == null &&
+        status in listOf("to_review", "scheduled") && item.isNull("staleFollowupConversationId")
+    val senderAllowed = if (email && !item.isNull("agent")) sender != null else item.optBoolean("canSend")
+    // The message goes from an address this person does not answer on, but it may go from one of theirs.
+    val canChooseSender = editable && email && !item.isNull("requestId") && !senderAllowed && senders.isNotEmpty()
+    val canSend = answering && complete && !busy && adding.busy == null && reviewed.allowed &&
+        (senderAllowed || canChooseSender)
+
+    fun change(key: String, value: Any) { if (actions.busy == null) edit.draft += key to value }
+    val attachments = rememberOutreachAttachments(session, adding) { markup ->
+        edit.draft += "body" to OutreachMarkup.added(markup, edit.text("body"))
     }
-    val others = ((requestDetails.value?.obj("counts")?.optInt("to_review") ?: 0) - 1).coerceAtLeast(0)
-    val from = draft.text("senderEndpointId").ifEmpty { item.text("endpointId") }
-    val canSend = if (email && !item.isNull("agent")) senders.value.orEmpty().any { it.id == from }
-        else item.optBoolean("canSend")
-    val recipient = item.obj("recipient")
-    fun change(key: String, value: Any) {
-        if (actions.busy == null) draft = JSONObject(draft.toString()).put(key, value)
+    fun said(error: Exception, other: String) = when {
+        error !is PageFailure -> other
+        error.detail?.text("code") == "OUTBOX_RECIPIENTS_INVALID" -> label("b.message.invalidAddresses")
+        error.code == "HTTP_409" -> label("b.problem.conflict")
+        else -> other
     }
-    NessiePageHeader(recipient.clientMarketingLabel(), subtitle = label(
-        if (status == "sending") "b.notice.sending" else "b.views.$status",
-    ))
-    if (!item.optBoolean("canChange")) PageNote(label("b.notice.readOnly"))
-    if (status == "scheduled") PageNote(outreachCopy(session, "b.notice.scheduledReadOnly",
-        "when" to session.copy.date(item.obj("scheduled").text("at")), "by" to item.obj("scheduled").text("by")))
-    if (!item.isNull("staleFollowupConversationId")) PageNote(label("b.followup.stale"))
-    val conversation = item.text("staleFollowupConversationId").ifEmpty { item.obj("sent").text("conversationId") }
-    if (conversation.isNotEmpty()) PageButton(label("b.notice.openConversation")) {
-        session.open("/comms/conversations/${segment(conversation)}")
-    }
-    if (status == "sent" && email) {
-        PageNote(label("b.tracking." + item.text("deliveryReport").ifEmpty { "sent" }))
-        PageNote(if (item.text("firstOpenedAt").isNotEmpty()) outreachCopy(session, "b.tracking.loaded",
-            "time" to session.copy.date(item.text("firstOpenedAt")))
-        else label(if (item.optBoolean("pixelIssued")) "b.tracking.pending" else "b.tracking.off"))
-    }
-    if (conflict) {
-        NessieErrorState(label("b.problem.conflict"))
-        PageButton(label("b.history.reapply")) {
-            original = server
-            baseRevision = revision
-            pending = null
+    fun save() = saves.submitRecovering("save", { said(it, label("b.problem.checkSave")) }) {
+        try { relist(edit.flush(session, path)) }
+        catch (failure: PageFailure) {
+            // Someone else changed it: reading it again shows both versions.
+            if (failure.detail?.text("code") != "OUTBOX_REVISION_CONFLICT") throw failure
+            actions.refresh()
         }
-        PageButton(label("b.history.discard")) {
-            draft = message
-            original = server
-            baseRevision = revision
-            pending = null
-        }
     }
-    if (addressable && !conflict) {
-        ClientMarketingChoice(label("b.brief.from"), from, senders.value.orEmpty().clientMarketingOptions()) {
-            change("senderEndpointId", it)
-        }
-        ClientMarketingField(label("b.brief.to"), draft.text("to").ifEmpty { recipient.text("address") }, {
-            change("to", it)
-        })
-        ClientMarketingField(label("b.brief.cc"), draft.text("cc"), { change("cc", it) })
-    } else {
-        NessieValueRow(label("b.brief.from"), item.text("from"))
-        NessieValueRow(label("b.brief.to"), draft.text("to").ifEmpty { recipient.text("address") })
+    LaunchedEffect(edit.draft, savable) {
+        if (!savable) return@LaunchedEffect
+        delay(SAVE_DELAY_MS)
+        snapshotFlow { saves.busy }.first { it == null }
+        save()
     }
-    if (editable && !conflict) {
-        if (email) ClientMarketingField(label("b.message.subject"), draft.text("subject"), { change("subject", it) })
-        OutreachBodyEditor(session, label("b.message.body"), draft.text("body"), email) { change("body", it) }
-        if (email) senders.value?.find { it.id == from }?.let { OutreachSignature(session, it) }
-        if (email) OutreachEmailMedia(session, actions) { markup ->
-            draft = JSONObject(draft.toString()).put("body",
-                listOf(draft.text("body").trimEnd(), markup).filter(String::isNotEmpty).joinToString("\n\n"))
-        }
-        if (email && item.optBoolean("trackingAllowed", true)) {
-            NessieSwitchRow(label("b.tracking.label"), draft.optBoolean("trackOpens", true), {
-                change("trackOpens", it)
-            })
-        }
-        if (!item.isNull("agentMessage")) PageButton(label("b.message.restore"), actions.busy == null) {
-            draft = item.obj("agentMessage")
-        }
-    } else {
-        if (email) PageNote(draft.text("subject"))
-        PageNote(draft.text("body"))
+    fun refresh() {
+        if (savable) save()
+        actions.refresh()
     }
-    val review = EmailMediaReview(session, if (email && editable) draft.text("body") else "")
-    fun submit(kind: String) {
-        val submitted = JSONObject(draft.toString())
-        val initialRevision = baseRevision
-        val expected = expectedOutboxFields(original, submitted.outboxFields(), email, endpoint)
-        actions.submitRecovering(kind, { error ->
-            when {
-                error is PageFailure && error.code == "HTTP_409" -> label("b.problem.conflict")
-                pending != null -> label("b.problem.checkSave")
-                else -> session.copy("Could not complete this action. Try again.")
-            }
-        }) {
-            if (kind in listOf("send", "schedule") && email) {
-                review.validate(submitted.text("body"))
-            }
+    RefreshVisiblePage(session, read.loading || busy || saves.busy != null,
+        interval = if (status == "sending") 4_000 else 30_000, refresh = ::refresh)
+    SideEffect { edit.writing = editor.isFocused || address != null }
+    DisposableEffect(edit) { onDispose { edit.writing = false } }
+    LaunchedEffect(editable) { if (!editable) address = null }
+
+    fun leave(kind: String) {
+        if (kind !in answers) return
+        // An answered message makes room for the next one that waits.
+        val next = if (kind == "send-back" && every && others > 0) null
+            else OutboxOrder.adjacent(session.route, queuePath, id)
+        session.open(if (next == null) queuePath else queuePath.replaceFirst(outboxHome, "$outboxHome/${segment(next)}"))
+    }
+    fun perform(kind: String) {
+        focus.clearFocus()
+        val failure = session.copy("Could not complete this action. Try again.")
+        actions.submitRecovering(kind, { said(it, failure) }) {
             try {
-                var current = item
-                if (editable && dirty) {
-                    val write = pending?.takeIf {
-                        it.revision == initialRevision && it.content == submitted.toString()
-                    } ?: OutboxWrite(initialRevision, submitted.toString(), UUID.randomUUID().toString()).also {
-                        pending = it
+                val approved = edit.draft
+                val saved = edit.flush(session, path)
+                // Never send words this person has not seen.
+                if (edit.conflict != null || edit.dirty || edit.draft != approved || !saved.optBoolean("canChange"))
+                    throw PageFailure("HTTP_409")
+                saves.clearError()
+                val input = clientMarketingBody("expectedRevision" to saved.getInt("revision"))
+                if (kind in listOf("send", "schedule")) {
+                    if (email && editable) {
+                        snapshotFlow { review.settled }.first { it }
+                        review.validate(edit.text("body"))
                     }
-                    current = session.exchange(path, "PATCH", clientMarketingBody(
-                        "expectedRevision" to initialRevision, "message" to submitted,
-                        "editSession" to editSession, "idempotencyKey" to write.idempotencyKey,
-                    )).getJSONObject("data")
-                    val remote = current.getJSONObject("message").outboxFields()
-                    if (current.id != item.id || !current.optBoolean("canChange") ||
-                        current.text("status") != "to_review" ||
-                        !matchesOutboxWrite(initialRevision, current.getInt("revision"),
-                            latest.optInt("revision"), expected, remote) ||
-                        latest.optInt("revision") == initialRevision + 1 &&
-                        latest.obj("message").outboxFields() != remote
-                    ) {
-                        action = ""
-                        confirmed = false
-                        throw PageFailure("HTTP_409")
-                    }
-                    baseRevision = current.getInt("revision")
-                    draft = current.obj("message")
-                    original = draft.outboxFields()
-                    pending = null
-                    OutboxStore.applyUpdated(session.route, queuePath, current, filters)
+                    input.put("message", JSONObject(approved))
                 }
-                if (kind != "save") {
-                    val input = clientMarketingBody("expectedRevision" to current.getInt("revision"))
-                    if (kind in listOf("send", "schedule")) input.put("message", current.obj("message"))
-                    if (kind == "schedule") input.put("sendAt", wireTime(date))
-                    if (kind == "send-back") input.put("note", note.trim()).put("everyWaiting", every && others > 0)
-                    val result = session.post("$path/$kind", input)
-                    OutboxStore.applyUpdated(session.route, queuePath, result, filters)
-                    if (kind in listOf("send", "schedule", "send-back", "skip")) {
-                        OutboxEdits.forget(session.route, path)
-                        val next = if (kind == "send-back" && every) null else
-                            OutboxOrder.adjacent(session.route, queuePath, item.id)
-                        session.open(if (next == null) queuePath else
-                            queuePath.replaceFirst(outboxHome, "$outboxHome/${segment(next)}"))
-                    }
-                }
-                action = ""
-            } finally {
-                actions.refresh()
-            }
+                if (kind == "schedule") input.put("sendAt", wireTime(date))
+                if (kind == "send-back") input.put("note", edit.note.trim()).put("everyWaiting", every && others > 0)
+                val result = session.post("$path/$kind", input)
+                if (result.id == id) edit.accept(result)
+                relist(result)
+                edit.note = ""
+                panel = null
+                leave(kind)
+            } finally { actions.refresh() }
         }
     }
-    if (item.optBoolean("canChange") && !conflict && revision == baseRevision) {
-        val idle = actions.busy == null
-        if (editable) {
-            if (dirty) PageButton(label("t.variant.save"), idle) { submit("save") }
-            val valid = draft.text("body").isNotBlank() && (!email || draft.text("subject").isNotBlank()) &&
-                item.isNull("staleFollowupConversationId") && canSend && review.allowed
-            PageButton(label(if (email) "b.actions.sendEmail" else "b.actions.sendSms"), idle && valid) {
-                action = "send"; confirmed = true
-            }
-            PageButton(label("b.actions.schedule"), idle && valid) { action = "schedule" }
-            PageButton(label("b.actions.skip"), idle) { action = "skip"; confirmed = true }
-            if (!item.isNull("agent")) PageButton(label("b.actions.sendBack"), idle) { action = "send-back" }
-        }
-        if (status == "scheduled") PageButton(label("b.actions.unschedule"), idle) {
-            action = "unschedule"; confirmed = true
-        }
-        if (status in listOf("with_agent", "skipped")) {
-            PageButton(label(if (status == "skipped") "b.actions.restore" else "b.actions.takeBack"), idle) {
-                action = "restore"; confirmed = true
-            }
-        }
-        if (action == "schedule") {
-            NessiePageMargin {
-                LocalDateTimeRow(
-                    session.copy,
-                    label("b.schedule.when"),
-                    date,
-                    { date = it },
-                    mode = NessieDateMode.DateTime,
-                    min = Date(),
-                )
-            }
-            PageButton(label("b.schedule.confirm"), idle && date.after(Date())) { confirmed = true }
-        }
-        if (action == "send-back") {
-            ClientMarketingField(label("b.sendBack.note"), note, { note = it }, true)
-            if (others > 0) NessieSwitchRow(outreachCopy(session,
-                if (others == 1) "b.sendBack.every_one" else "b.sendBack.every_other", "count" to others),
-                every, { every = it })
-            PageButton(label("b.sendBack.submit"), idle && note.isNotBlank()) { confirmed = true }
-        }
-        if (confirmed && action.isNotEmpty()) {
-            val button = label(when (action) {
-                "send" -> if (email) "b.actions.sendEmail" else "b.actions.sendSms"
-                "send-back" -> "b.sendBack.submit"
-                else -> "b.actions.$action"
-            })
-            NessieConfirm(isPresented = true, title = button, confirmTitle = button,
-                cancelTitle = label("r.actions.cancel"), onDismiss = { confirmed = false },
-                onConfirm = { submit(action) })
+    fun show(next: OutboxPanel) {
+        actions.clearError()
+        focus.clearFocus()
+        panel = next
+    }
+    /** Sending needs an address this person answers on. One is offered before anything goes out. */
+    fun withSender(run: () -> Unit) { if (canChooseSender) show(OutboxPanel.Sender) else run() }
+
+    // Back takes the last words along. If they cannot be saved it says why, and the next Back leaves.
+    val waits = keeps && !leaving
+    fun back() {
+        if (!waits) return session.emit("back")
+        leaving = true
+        actions.submitRecovering("leave", { said(it, label("b.problem.checkSave")) }) {
+            relist(edit.flush(session, path))
+            session.emit("back")
         }
     }
-    if (item.optInt("contentVersion") > 1 || status in listOf("scheduled", "sending", "sent")) {
-        OutboxVersions(session, path, revision, actions)
+    LaunchedEffect(edit.draft) { leaving = false }
+    PageBackHandler(session, waits) { back() }
+
+    val more = OutboxMore(session, edit, editable, canSend, signature,
+        show = ::show, schedule = { withSender { show(OutboxPanel.Schedule) } }, skip = { perform("skip") })
+    val recipient = item.obj("recipient").clientMarketingLabel()
+    NessieScreen(
+        spacing = NessieSpace.s0,
+        onRefresh = { refresh() },
+        topBar = {
+            Column {
+                NessieTopBar(recipient.takeIf { admitted && it.isNotEmpty() } ?: label("b.reader.title"),
+                    leading = NessieBarLeading.Back { back() },
+                    overflow = if (admitted) more.sections() else emptyList(),
+                    primary = if (admitted && item.optBoolean("canChange") && status in listOf("to_review", "scheduled"))
+                        NessieBarAction(NessieIconName.PaperPlane, label(outboxSendLabel(item)), enabled = canSend) {
+                            withSender { perform("send") }
+                        } else null)
+                if (busy) NessieSpinner()
+            }
+        },
+        floating = if (editor.isFocused && editable && email) ({
+            NessieRichTextBar(editor, emailEditorLabels(session), attachments = attachments.menu)
+        }) else null,
+    ) {
+        if (read.failed) NessieErrorState(session.copy("Could not load this message."),
+            layout = if (admitted) NessieStateLayout.Inline else NessieStateLayout.Page, onRetry = actions::refresh)
+        if (!admitted) {
+            if (read.loading) NessieSkeleton(variant = NessieSkeletonVariant.Detail)
+            return@NessieScreen
+        }
+        OutboxNotices(session, edit, problem = (actions.error ?: saves.error).takeIf { panel == null }
+            ?: adding.error.takeIf { attachments.kind == null },
+            cannotSend = answering && !senderAllowed && !canChooseSender,
+            retry = { actions.clearError(); adding.clearError(); refresh() }, perform = ::perform)
+        OutboxLetter(session, edit, editable, senders, address, { address = it }, editor, signature, ::change)
+        EmailReviewNotes(session, reviewed)
     }
-    if (item.text("reason").isNotBlank()) NessieSection(title = label("b.brief.title")) {
-        PageNote(item.text("reason"))
-        item.rows("findings").forEach { PageNote(it.text("text")) }
-        for (evidence in item.rows("evidence")) {
-            val link = evidence.text("href")
-            if (link.startsWith("/") && !link.startsWith("//")) ClientMarketingLink(evidence.clientMarketingLabel(),
-                evidence.text("detail")) { session.open(link) }
-            else PageNote(evidence.clientMarketingLabel())
+    OutreachAttachmentSheet(session, attachments)
+    val open = panel ?: return
+    val confirm = when (open) {
+        OutboxPanel.Schedule -> NessieSheetAction(label("b.schedule.confirm"),
+            canSend && date.after(Date()) && date.time <= System.currentTimeMillis() + SCHEDULE_LIMIT_MS, busy) { perform("schedule") }
+        OutboxPanel.SendBack -> NessieSheetAction(label("b.sendBack.submit"), edit.note.isNotBlank() && !busy, busy) {
+            perform("send-back")
+        }
+        else -> null
+    }
+    NessieSheet(label(open.title), isPresented = true, onClose = { panel = null }, confirm = confirm) {
+        actions.error?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Danger) } }
+        when (open) {
+            OutboxPanel.Schedule -> OutboxSchedulePanel(session, item, date) { date = it }
+            OutboxPanel.SendBack -> OutboxSendBackPanel(session, edit.note, { edit.note = it }, others, every) { every = it }
+            OutboxPanel.History -> OutboxVersions(session, path)
+            OutboxPanel.Reasons -> OutboxReasonsPanel(session, item) { panel = null; session.open(it) }
+            OutboxPanel.Signature -> OutboxSignaturePanel(session, signature) { panel = null }
+            OutboxPanel.Sender -> OutboxSenderPanel(session, item.text("from"), senders) {
+                change("senderEndpointId", it)
+                panel = null
+            }
         }
     }
 }
 
-@Composable
-private fun OutboxVersions(session: PageSession, path: String, revision: Int, actions: PageActions) {
-    fun label(key: String) = outreachCopy(session, key)
-    var open by remember(path) { mutableStateOf(false) }
-    PageButton(label("b.history.title")) { open = !open }
-    if (!open) return
-    var before by remember(revision) { mutableStateOf("") }
-    var older by remember(revision) { mutableStateOf(emptyList<JSONObject>()) }
-    var version by remember(revision) { mutableIntStateOf(0) }
-    val read = readPage(listOf(path, revision, before), actions.version) {
-        session.get(clientMarketingQuery("$path/versions", "before" to before))
-    }
-    if (read.failed) NessieErrorState(session.copy("Could not load this message."), onRetry = actions::refresh)
-    val versions = (older + read.value?.rows("versions").orEmpty()).distinctBy { it.optInt("version") }
-    for (row in versions) {
-        val number = row.optInt("version")
-        ClientMarketingLink(outreachCopy(session, "b.history.version", "version" to number),
-            row.text("authorName") + " · " + session.copy.date(row.text("savedAt"))) {
-            version = if (version == number) 0 else number
-        }
-        if (version == number && version > 0) key(version) {
-            val selected = readPage(path to version, actions.version) { session.get("$path/versions/$version") }
-            if (selected.failed) {
-                NessieErrorState(session.copy("Could not load this message."), onRetry = actions::refresh)
-            }
-            selected.value?.let { details ->
-                for (field in listOf("to", "cc", "subject", "body")) {
-                    if (details.text(field).isNotEmpty()) PageNote(details.text(field))
-                }
-            }
-        }
-    }
-    val next = read.value?.optInt("nextBefore") ?: 0
-    if (next > 0 && next.toString() != before) PageButton(label("b.history.older")) {
-        older = versions
-        before = next.toString()
-    }
+private fun outboxSendLabel(item: JSONObject) = when {
+    item.text("status") == "scheduled" -> "b.actions.sendNow"
+    item.text("channel") == "email" -> "b.actions.sendEmail"
+    item.text("channel") == "sms" -> "b.actions.sendSms"
+    else -> "b.actions.sendNow"
 }

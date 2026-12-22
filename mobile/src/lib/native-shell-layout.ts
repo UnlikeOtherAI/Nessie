@@ -71,7 +71,14 @@ export type NativeScreenBarTransition = {
 export const isAuthGateRoute = (path: string): boolean =>
   path.startsWith('/login') || path.startsWith('/bootstrap')
 
-export const isFullScreenTaskRoute = (path: string): boolean => path === '/channels/new'
+const PREPARED_MESSAGE_RE = /^\/comms\/outbox\/[^/?#]+/u
+
+/**
+ * A task that takes the whole phone: composing a new message, or reading and editing one an agent
+ * prepared. A tablet keeps its navigation, because its list stays beside the message.
+ */
+export const isFullScreenTaskRoute = (path: string, tablet: boolean): boolean =>
+  path === '/channels/new' || (!tablet && PREPARED_MESSAGE_RE.test(path))
 
 /** Every native phone keeps one band from sign-in through every stack layer. */
 export const shouldShowNativeScreenBar = (input: {

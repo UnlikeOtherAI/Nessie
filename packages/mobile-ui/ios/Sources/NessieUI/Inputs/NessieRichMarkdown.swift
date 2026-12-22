@@ -13,8 +13,9 @@ public struct NessieRichMarkdown {
   let visible: [Int]
   let spans: [Span]
 
-  public init(_ markdown: String) {
-    var renderer = RichMarkdownRenderer(markdown)
+  /// `ink` is the colour of plain text. Pass the palette's, so the text matches what stands around it.
+  public init(_ markdown: String, ink: UIColor = .label) {
+    var renderer = RichMarkdownRenderer(markdown, ink: ink)
     renderer.formatCode()
     let codeRanges = renderer.verbatim
     renderer.formatLinks()
@@ -144,12 +145,12 @@ private struct RichMarkdownRenderer {
   var verbatim = IndexSet()
   var tokens: [NessieRichMarkdown.Span] = []
 
-  init(_ markdown: String) {
+  init(_ markdown: String, ink: UIColor) {
     self.markdown = markdown
     self.text = markdown as NSString
     let font = UIFont.preferredFont(forTextStyle: .body)
     self.font = font
-    value = NSMutableAttributedString(string: markdown, attributes: [.font: font, .foregroundColor: UIColor.label])
+    value = NSMutableAttributedString(string: markdown, attributes: [.font: font, .foregroundColor: ink])
   }
 
   func matches(_ pattern: String) -> [NSTextCheckingResult] {

@@ -134,6 +134,22 @@ export const COMPLEX_FLOW_DOCS = {
     responsive:
       'Centers form fields at readableWidth on tablet while filling phone width with full touch targets.',
   },
+  'example-email': {
+    category: 'Forms & editing',
+    headline: 'Email edited in place, from edge to edge',
+    usage:
+      'Reference for the Outbox and any page that is written rather than filled in: NessieInlineField lines ' +
+      'for the heading, a NessieRichTextEditor in the page style that grows with the text, the signature under ' +
+      'it in the same type, NessieRichTextBar above the keyboard and Send as a paper plane in the top bar.',
+    interactions: [
+      'Tap To and Cc fades in; it goes again when it is left empty.',
+      'Tap the text and the pill with formatting (Aa) and the paperclip appears above the keyboard.',
+      'The page scrolls and keeps the caret in view; the text never scrolls inside itself.',
+      'Everything other than Send is in the top bar’s More menu.',
+    ],
+    responsive:
+      'Runs from edge to edge on phone; on tablet the letter keeps a readable measure in the middle of the page.',
+  },
   'example-settings': {
     category: 'Forms & editing',
     headline: 'Instant-save grouped settings with locked controls',

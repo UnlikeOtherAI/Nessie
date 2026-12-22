@@ -1,12 +1,14 @@
 package works.nessie.chat
 
 import android.content.ClipData
+import android.content.ContentResolver
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.ImageDecoder
 import android.graphics.pdf.PdfRenderer
+import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import androidx.compose.runtime.*
@@ -104,7 +106,13 @@ private fun decodeAttachment(file: File, fullResolution: Boolean): Bitmap {
     return checkNotNull(BitmapFactory.decodeFile(file.path, options))
 }
 
-internal suspend fun PageSession.signatureImage(path: String, cache: File): Bitmap =
+/** A picture from the phone, in whatever format it was taken. */
+internal suspend fun decodePicture(resolver: ContentResolver, uri: Uri): Bitmap = withContext(Dispatchers.IO) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) error("Picture format not supported")
+    ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri), PreviewImageHeader(false))
+}
+
+internal suspend fun PageSession.attachmentImage(path: String, cache: File): Bitmap =
     previewAttachment(path, cache, previewByteLimit) { file ->
         previewDecoding.withLock { withContext(Dispatchers.IO) { decodeAttachment(file, false) } }
     }

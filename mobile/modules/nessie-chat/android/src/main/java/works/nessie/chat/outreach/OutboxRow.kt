@@ -117,7 +117,7 @@ private fun OutboxCategoryPill(
             Modifier
                 .heightIn(min = NessieSize.controlCompact)
                 .background(bg, pillShape)
-                .padding(horizontal = if (selected) NessieSpace.s12 else NessieSpace.s10),
+                .padding(horizontal = if (selected) NessieSpace.s12 else NessieSpace.s8),
             horizontalArrangement = Arrangement.spacedBy(NessieSpace.s6),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -218,8 +218,9 @@ internal fun OutboxRow(
                                     NessieIconName.Telemetry,
                                     size = NessieIconSize.Sm,
                                     tint = if (opened) palette.accent else palette.inkSubtle,
-                                    val trackedKey = if (opened) "b.tracking.imageLoaded" else "b.row.tracked"
-                                    label = outreachCopy(session, trackedKey),
+                                    label = outreachCopy(
+                                        session, if (opened) "b.tracking.imageLoaded" else "b.row.tracked",
+                                    ),
                                 )
                             }
                             NessieText(

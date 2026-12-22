@@ -59,6 +59,7 @@ class PagesProbe : ComponentActivity() {
                                     },
                                     teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
+                                        OutboxEdits.enter(it)
                                     },
                                     copy, { history.last() == path }, responses::request) { id, target ->
                                     if (id == "navigate") {
@@ -86,6 +87,7 @@ private class ExampleTeam(
     private val guest: Boolean, private val direct: String?,
 ) {
     private val dev = ExampleDev()
+    private val outbox = ExampleOutbox(clients.fault)
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
     private var decision = "pending"
@@ -153,6 +155,7 @@ private class ExampleTeam(
         dev.answer(path, options["body"])?.let { return it }
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
+        outbox.response(path, options["method"], body)?.let { return JSONObject().put("data", JSONObject(it)).toString() }
         val data = when (path.substringBefore('?')) {
             gate -> """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision",
                 "canResolve":true,"context":{"publicationPreview":true}}"""

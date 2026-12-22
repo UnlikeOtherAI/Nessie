@@ -156,7 +156,7 @@ export const NativeShellFrame = ({
   const pastAuthGate = nativeHome || stackCachedHome
     || (!connectionRecoveryVisible && currentPath != null && !isAuthGateRoute(currentPath))
   const showBar = pastAuthGate && (nativeHome || stackCachedHome
-    || (currentPath !== null && !isFullScreenTaskRoute(currentPath)))
+    || (currentPath !== null && !isFullScreenTaskRoute(currentPath, tablet)))
   const showDuoRail = showBar && tabsOnSide
   const contentLeft = duoLayout ? Math.max(duoLayout.left, insets.left, DUO_TAB_RAIL_GAP) : 0
   const contentRight = duoLayout ? Math.max(
