@@ -7,7 +7,7 @@ import UIKit
 @main
 final class OutboxProbeApp: UIResponder, UIApplicationDelegate {
   var window: UIWindow?
-  private let stack = UINavigationController()
+  private let stack = ShellStack()
   private let palette = ChatPalette()
   /// The pages of one sign-in share its drafts, as they do in the shell.
   private lazy var session = ChatAPI(
@@ -68,6 +68,12 @@ final class OutboxProbeApp: UIResponder, UIApplicationDelegate {
     if page(path) == page(shown) || message { stack.popViewController(animated: false) }
     if page(path) == "/comms/outbox" { stack.popToRootViewController(animated: false) } else { open(path) }
   }
+}
+
+/// In the shell the status bar is React Native's, light over the dark rail of both themes here.
+private final class ShellStack: UINavigationController {
+  override var childForStatusBarStyle: UIViewController? { nil }
+  override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 }
 
 /// A2UI's renderer is not part of this app, and no page here shows its cards.

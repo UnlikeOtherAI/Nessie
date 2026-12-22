@@ -158,8 +158,11 @@ private struct NessieTopBarModifier: ViewModifier {
         ToolbarItem(placement: .topBarLeading) { leadingButton.nessieScope(.bar) }.nessiePlainBarItem()
         ToolbarItemGroup(placement: .topBarTrailing) {
           ForEach(actions.prefix(2)) { NessieBarButton(item: $0).nessieScope(.bar) }
-          // The menu's own icons take the tint, which is the link colour on a bar.
-          if !overflow.isEmpty { NessieMoreButton(sections: overflow).tint(palette.ink).nessieScope(.bar) }
+          // The menu's own icons take the tint. The system decides whether the menu is light or dark, so
+          // they need its label colour: the bar's ink is lost on a light menu.
+          if !overflow.isEmpty {
+            NessieMoreButton(sections: overflow).tint(Color(uiColor: .label)).nessieScope(.bar)
+          }
           if let primary { NessieBarButton(item: primary).nessieScope(.bar) }
         }
         .nessiePlainBarItem()
