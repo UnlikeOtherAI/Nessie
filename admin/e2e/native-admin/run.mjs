@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkModels } from './models.mjs'
 import { checkModelPlan } from './model-plan.mjs'
 import { checkModelProfiles } from './model-profiles.mjs'
 import { checkSkills } from './skills.mjs'
@@ -29,7 +30,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -311,6 +312,7 @@ async function check(browser, platform, formFactor, width, flowCheck) {
     console.error(await Promise.race([diagnostic, new Promise(resolve => {
       setTimeout(() => resolve('Renderer stopped responding'), 3000)
     })]))
+    console.error(String(error.stack ?? error).slice(0, 720))
     throw error
   } finally { await context.close() }
 }
@@ -320,8 +322,8 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkModelPlan, checkModelProfiles, checkSkills, checkAnnouncements, checkBatch, checkPhoneNumbers,
-      checkUsage, checkTools, null]
+    const flows = [checkModels, checkModelPlan, checkModelProfiles, checkSkills, checkAnnouncements, checkBatch,
+      checkPhoneNumbers, checkUsage, checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkTools, null]
     for (const flowCheck of flows) {
       for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {
         try {

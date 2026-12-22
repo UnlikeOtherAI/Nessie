@@ -54,6 +54,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * The AI model plan and model catalogue are operator-only. Check all six tiers for each residency, withdrawn models, effort changes, estimate inputs and the billed model test using fixtures only.
 
+* AI models shares residency and access confirmations with the web screen. The Audio tab reads and changes dictation on this installation only.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -132,7 +134,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Hosted |
 | `/admin/enterprise` | `EnterprisePage` | Native |
 | `/admin/organisation` | `OrganizationPage` | Hosted |
-| `/admin/models` | `ModelsPage` | Hosted |
+| `/admin/models` | `ModelsPage` | Native |
 | `/admin/connections` | `CompanyConnectionsPage` | Hosted |
 | `/admin/connections/:accountId` | `CompanyAccountPage` | Hosted |
 | `/admin/keys` | `KeysPage` | Redirect to Security → Access keys |

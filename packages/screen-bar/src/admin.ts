@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  models: '/admin/models',
   superModels: '/admin/advanced/models',
   modelProfiles: '/admin/advanced/model-profiles',
   skillPage: '/admin/advanced/skills/:skillId/pages/:pageId',
@@ -210,6 +211,12 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if (key === 'model' && value.length <= 500 && !/[\u0000-\u001f]/.test(value)) continue
       if ((key === 'page' || key === 'limit') && paginationField(key, value)) continue
       return
+    }
+    return page
+  }
+  if (page === 'models') {
+    for (const [key, value] of params) {
+      if (key !== 'tab' || params.getAll(key).length !== 1 || !['models', 'audio'].includes(value)) return
     }
     return page
   }
