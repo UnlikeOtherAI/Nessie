@@ -136,7 +136,7 @@ internal fun CardAgent(card: ConversationCard) {
                 else -> null
             }
             NessieCardHeader(presenter.text("title").ifBlank { presenter.text("agentName") }, status = badge)
-            CardText(presenter.text("subtitle"))
+            CardText(presenter.text("subtitle"), NessieTextRole.Footnote, NessieColorRole.InkMuted)
             blocks.filter(::visible).forEach { block ->
                 val name = block.text("key")
                 key(name, block.text("type"), block.text("label")) {
@@ -203,7 +203,7 @@ private fun CardReceipt(card: ConversationCard, presenter: JSONObject) {
     val words = if (presenter.text("status") == "open") {
         if (presenter.text("action") == "none" && waiting.isNotEmpty()) card.t("Waiting for %@", waiting) else ""
     } else listOf(receipt.text("actionLabel"), receipt.text("byName")).filter(String::isNotBlank).joinToString(" · ")
-    if (words.isNotEmpty()) NessieText(words, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+    CardText(words, NessieTextRole.Footnote, NessieColorRole.InkMuted)
 }
 
 @Composable
@@ -301,7 +301,7 @@ private fun AgentBlock(
             CardText(block.text("help"))
         }
         "choice" -> {
-            CardText(label)
+            CardText(label, NessieTextRole.BodyStrong)
             val selected = if (value is JSONArray) value.cardStrings() else listOfNotNull(value as? String)
             val multiple = block.text("mode") == "multiple"
             // Once it is settled, only what was chosen is left to read.

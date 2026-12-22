@@ -6,8 +6,10 @@ import org.json.JSONObject
 import works.nessie.ui.*
 
 @Composable
-internal fun CardText(text: String) {
-    if (text.isNotBlank()) NessieText(text)
+internal fun CardText(
+    text: String, role: NessieTextRole = NessieTextRole.Body, color: NessieColorRole = NessieColorRole.Ink,
+) {
+    if (text.isNotBlank()) NessieText(text, role = role, color = color)
 }
 
 @Composable
