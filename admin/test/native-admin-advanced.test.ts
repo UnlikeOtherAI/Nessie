@@ -256,3 +256,19 @@ test('app links preserve the intent to review and only allow scoped Xero request
     assert.equal(nativeAdminPage(prefix + path), undefined)
   }
 })
+
+test('Security separates tab-owned filters and consumes private program arrivals before native navigation', () => {
+  const pathname = '/admin/security'
+  for (const query of ['', '?status=revoked', '?tab=devices', '?tab=document-sharing', '?tab=sso',
+    '?tab=programs', '?tab=audit&actor=svc.api&outcome=denied&from=2026-12-01&page=2']) {
+    assert.equal(nativeAdminPage(pathname + query), 'security')
+  }
+  for (const query of ['?tab=audit&tab=keys', '?tab=devices&actor=user', '?tab=keys&status=other',
+    '?tab=programs&code=fixture', '?authorize=fixture', '?tab=audit&outcome=invalid', '?tab=keys&team=another']) {
+    assert.equal(nativeAdminPage(pathname + query), undefined)
+  }
+  for (const [search, safe] of [['?code=fixture', ''], ['?tab=programs&authorize=fixture', '?tab=programs'],
+    ['?code=first&authorize=second&code=third', '']] as const) {
+    assert.deepEqual(nativePresentationLocation({ pathname, search, hash: '' }), { pathname, search: safe, hash: '' })
+  }
+})

@@ -77,6 +77,8 @@ internal fun NativeAdminPage(session: PageSession) {
                                 AdminImagePicker(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar", "themeArchive")) {
                                 AdminDocumentPicker(session, item, uploading) { send.imported(item, it) }
+                            } else if (item.text("kind") == "keyReveal") {
+                                AdminKeyReveal(session, item)
                             } else if (item.text("kind") == "pushUpload") {
                                 AdminPushUpload(session, item, uploading) { send(item.optInt("run")) }
                             } else if (item.text("kind") == "browserSetup") {
@@ -201,7 +203,8 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
         )
         "clock" -> NessiePageMargin {
             val value = item.text("value").toLongOrNull() ?: return@NessiePageMargin
-            NessieDateField(label, Date(value), { send(run, it) }, mode = NessieDateMode.Time)
+            NessieDateField(label, Date(value), { send(run, it) },
+                mode = if (item.optBoolean("dateOnly")) NessieDateMode.Date else NessieDateMode.Time)
         }
         "toggle" -> NessieSwitchRow(
             label, (drafts[item.id] ?: item.text("value")).toBoolean(), {

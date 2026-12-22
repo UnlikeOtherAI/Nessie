@@ -39,6 +39,14 @@ function acceptsQuery(path: string, search: string, shell: NativeShellInfo | nul
 // The controller consumes the one-time intent from the real router location. Never
 // put the pairing code or a confirmation token in a native address or screen.
 export function nativePresentationLocation<T extends { pathname: string; search: string; hash: string }>(location: T) {
+  if (location.pathname === '/admin/security') {
+    const params = new URLSearchParams(location.search)
+    if (params.has('authorize') || params.has('code')) {
+      params.delete('authorize')
+      params.delete('code')
+      return { ...location, search: params.size ? '?' + params.toString() : '' }
+    }
+  }
   if (location.pathname === '/admin/personal/profile' && location.hash) {
     const hash = new URLSearchParams(location.hash.slice(1))
     if (hash.size === 1 && NATIVE_UUID_RE.test(hash.get('telephoneChallenge') ?? '')) {

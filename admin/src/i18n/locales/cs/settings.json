@@ -850,6 +850,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Zkontrolovat oprávnění",
     "t3Launch": {
       "title": "Spouštění relací pro programování",
       "description": "Vyberte prostředí T3, které může tento program používat, a agenta Nessie, jehož oprávnění může využít ke spouštění relací v tomto týmu.",

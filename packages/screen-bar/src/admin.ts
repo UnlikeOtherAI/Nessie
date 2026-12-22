@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  security: '/admin/security',
   app: '/admin/apps/:slug',
   accessRules: '/admin/advanced/access-rules',
   appearance: '/admin/personal/appearance',
@@ -331,6 +332,22 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if (key === 'tab' && ['about', 'connect', 'accounts', 'agents', 'manage'].includes(value)) continue
       if (key === 'connect' && value === 'true') continue
       if (path === '/admin/apps/xero' && (key === 'connection' || key === 'proposal') && NATIVE_UUID_RE.test(value)) continue
+      return
+    }
+    return page
+  }
+  if (page === 'security') {
+    const tab = params.get('tab') ?? 'keys'
+    if (!['keys', 'programs', 'devices', 'sso', 'audit', 'document-sharing'].includes(tab)) return
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'tab') continue
+      if (tab === 'keys' && key === 'status' && ['active', 'revoked'].includes(value)) continue
+      if (tab !== 'audit') return
+      if (key === 'outcome' && ['all', 'success', 'denied', 'error'].includes(value)) continue
+      if (['from', 'to'].includes(key) && /^\d{4}-\d{2}-\d{2}$/.test(value)) continue
+      if (['actor', 'action', 'team', 'project'].includes(key) && /^[\w.:-]{1,256}$/.test(value)) continue
+      if (paginationField(key, value) || key === 'trail' && value.length <= 8192) continue
       return
     }
     return page

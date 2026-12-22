@@ -33,7 +33,11 @@ export type AuditTextFilter = Exclude<keyof AuditFilterValues, 'outcome'>
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
 /** A day as the date input writes it, or '' — a hand-typed value that is not one reads as unset. */
-const day = (value: string | null): string => (value && DAY.test(value) ? value : '')
+const day = (value: string | null): string => {
+  if (!value || !DAY.test(value)) return ''
+  const date = new Date(value)
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? value : ''
+}
 
 export const readAuditFilters = (params: URLSearchParams, outcome: AuditOutcomeFilter): AuditFilterValues => ({
   action: params.get('action') ?? '',

@@ -1,4 +1,5 @@
 import type { SecretRecord as SharedSecretRecord, SecretScopeType } from '@nessie/schemas'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { secretKeys } from './keys'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 
@@ -27,12 +28,15 @@ export type UpdateSecretInput = SecretLoginFields & {
   description?: string | null
 }
 
-export const useSecrets = (enabled = true) =>
-  useApiQuery<SecretRecord[]>({
-    enabled,
+export const useSecrets = (enabled = true) => {
+  const { me } = useAuthSession()
+  return useApiQuery<SecretRecord[]>({
+    enabled: enabled && Boolean(me),
     path: '/api/v1/workflows/secrets',
-    queryKey: secretKeys.all,
+    queryKey: secretKeys.visible(me?.user.id, me?.context.organizationId, me?.context.teamId),
+    gcTime: 0,
   })
+}
 
 export const useCreateSecret = () =>
   useApiMutation<SecretRecord, CreateSecretInput>({

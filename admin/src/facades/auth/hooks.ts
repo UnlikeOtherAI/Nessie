@@ -111,6 +111,7 @@ export const useRevokeSession = () =>
 
 export const useChangePassword = () =>
   useApiMutation<{ ok: boolean }, { currentPassword: string; newPassword: string }>({
+    gcTime: 0,
     mutationFn: (apiClient, input) => apiClient.post('/api/auth/password', input),
   })
 

@@ -28,6 +28,8 @@ export async function checkAppDetail({ page, tap, visible, form, notice, base })
     const request = route.request()
     const { pathname } = new URL(request.url())
     if (request.method() === 'GET') {
+      if (pathname.endsWith('/apps')) return data(route, { apps: [app], installedCount: app.connections.length,
+        totalCount: 1, categories: [{ category: 'development', label: 'Development', count: 1 }], featured: [] })
       if (pathname.endsWith('/apps/proof-library')) return data(route, app)
       if (pathname.endsWith('/mandatory-actions')) return data(route, {
         manageOrganization: false, manageTeam: false, rules: [],

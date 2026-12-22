@@ -850,6 +850,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Berechtigungen prüfen",
     "t3Launch": {
       "title": "Programmiersitzungen starten",
       "description": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf.",

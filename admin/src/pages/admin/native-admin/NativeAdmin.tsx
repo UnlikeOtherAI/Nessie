@@ -42,6 +42,7 @@ const Profile = lazy(() => import('./Profile'))
 const Appearance = lazy(() => import('./Appearance'))
 const AccessRules = lazy(() => import('./AccessRules'))
 const AppDetail = lazy(() => import('./AppDetail'))
+const Security = lazy(() => import('./Security'))
 const Agents = lazy(() => import('./Agents'))
 const AgentPublish = lazy(() => import('./AgentPublish'))
 const AgentMailbox = lazy(() => import('./AgentMailbox'))
@@ -98,6 +99,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  security: Security,
   app: AppDetail,
   accessRules: AccessRules,
   appearance: Appearance,

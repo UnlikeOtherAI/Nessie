@@ -20,6 +20,7 @@ export type AdminItem = { id: string } & (
   | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar' | 'themeArchive';
      checked?: boolean; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
     error: string; run: (receipt: unknown) => void }
+  | { kind: 'keyReveal'; label: string; words: Record<string, string> }
   | { kind: 'pushUpload'; label: string; words: Record<string, string>
     submit: string; progress: string; error: string; run: Command }
   | { kind: 'browserSetup'; label: string; detail: string; placeholder: string; projectLabel: string; project: string
@@ -27,7 +28,7 @@ export type AdminItem = { id: string } & (
   | { kind: 'templateUpload'; label: string; detail: string; submit: string; progress: string; error: string
     run: (receipt: unknown) => void }
   | { kind: 'switchRow'; label: string; detail?: string; checked: boolean; run?: Command }
-  | { kind: 'clock'; label: string; value: string; run: (milliseconds: number) => void }
+  | { kind: 'clock'; dateOnly?: boolean; label: string; value: string; run: (milliseconds: number) => void }
   | Field | Secret | Submission
   | { kind: 'imagePreview'; label: string; value: string }
   | { kind: 'mailBody'; value: string; html?: string; checked: boolean; label?: string; detail?: string }

@@ -850,6 +850,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Controlla le autorizzazioni",
     "t3Launch": {
       "title": "Avviare sessioni di programmazione",
       "description": "Scegli l’ambiente T3 che il programma può usare e l’agente Nessie di cui può usare i permessi per avviare sessioni nel team.",

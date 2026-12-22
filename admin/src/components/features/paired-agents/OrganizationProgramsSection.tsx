@@ -40,7 +40,7 @@ const orgPairedAgentsListStore = createListPageStore()
  * and it can revoke. It deliberately does not show token prefixes: an owner
  * needs to end somebody's credential, not to tell two of them apart.
  */
-export const OrganizationProgramsSection = () => {
+export function useOrganizationPrograms() {
   const { t } = useTranslation('settings')
   const navigate = useOpenRoute()
   // A revoke or a switch that silently failed would leave an owner believing
@@ -86,6 +86,14 @@ export const OrganizationProgramsSection = () => {
     })
   }
 
+  return { t, navigate, actionError, setActionError, credentials, revoke, settings, setting, writeSetting, allowed,
+    setAllowed, rows, totalPages, page, pageRows, rangeStart, rangeEnd, pageSize, setPageSize, setRequestedPage }
+}
+
+export const OrganizationProgramsSection = () => {
+  const { t, navigate, actionError, setActionError, credentials, revoke, writeSetting, allowed,
+    setAllowed, rows, totalPages, page, pageRows, rangeStart, rangeEnd, pageSize, setPageSize,
+    setRequestedPage } = useOrganizationPrograms()
   return (
     <Section description={t('pairedAgents.organizationIntro')} title={t('pairedAgents.orgListTitle')}>
       <div className="grid gap-3" data-testid="organization-programs">

@@ -850,6 +850,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Vérifier les autorisations",
     "t3Launch": {
       "title": "Démarrer des sessions de programmation",
       "description": "Choisissez l’environnement T3 que ce programme peut utiliser et l’agent Nessie dont il peut utiliser les autorisations pour démarrer des sessions dans cette équipe.",

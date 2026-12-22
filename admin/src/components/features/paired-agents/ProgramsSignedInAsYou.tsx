@@ -43,23 +43,10 @@ const pairedAgentsListStore = createListPageStore()
  * The list leads and pairing is the dialog behind its one action: most arrivals
  * never type anything, because the program prints a link that carries the code.
  */
-export const ProgramsSignedInAsYou = ({
-  actions, authorize, detailPath, hasAuthorizationLink, host, linked, onAuthorizeOffered, onLinkedOffered, organisation,
-}: {
-  actions?: PageHeaderAction[]
-  /** `?authorize=`, a program signing in through OAuth (ChatGPT, Claude). */
-  authorize: IntentValue
-  /** Where one of the person's own credentials opens; absent, its page in Your settings. */
-  detailPath?: (credentialId: string) => string
-  hasAuthorizationLink: boolean
-  host: SettingsTabHostProps
-  /** What the organisation's administrators see under their own programs: everybody's. */
-  organisation?: ReactNode
-  /** `?code=`, an agent's device-code verification link. */
-  linked: IntentValue
-  onAuthorizeOffered: (serial: number) => void
-  onLinkedOffered: (serial: number) => void
-}) => {
+export function useProgramList({ authorize, hasAuthorizationLink, linked, onAuthorizeOffered, onLinkedOffered }: {
+  authorize: IntentValue; hasAuthorizationLink: boolean; linked: IntentValue
+  onAuthorizeOffered: (serial: number) => void; onLinkedOffered: (serial: number) => void
+}) {
   const { t } = useTranslation('settingsConnections')
   const navigate = useOpenRoute()
   const settingsPath = usePersonalSettingsPath()
@@ -109,6 +96,32 @@ export const ProgramsSignedInAsYou = ({
   const rows = credentials.data?.credentials ?? []
   const pagination = useClientPagination(rows, 'personal-programs', pairedAgentsListStore)
 
+  return { t, navigate, settingsPath, preference, update, credentials, revoke, actionError, setActionError,
+    pairOpen, setPairOpen, offeredCode, setOfferedCode, authorizeRequest, setAuthorizeRequest, rows, pagination }
+}
+
+export const ProgramsSignedInAsYou = ({
+  actions, authorize, detailPath, hasAuthorizationLink, host, linked, onAuthorizeOffered, onLinkedOffered, organisation,
+}: {
+  actions?: PageHeaderAction[]
+  /** `?authorize=`, a program signing in through OAuth (ChatGPT, Claude). */
+  authorize: IntentValue
+  /** Where one of the person's own credentials opens; absent, its page in Your settings. */
+  detailPath?: (credentialId: string) => string
+  hasAuthorizationLink: boolean
+  host: SettingsTabHostProps
+  /** What the organisation's administrators see under their own programs: everybody's. */
+  organisation?: ReactNode
+  /** `?code=`, an agent's device-code verification link. */
+  linked: IntentValue
+  onAuthorizeOffered: (serial: number) => void
+  onLinkedOffered: (serial: number) => void
+}) => {
+  const { t, navigate, settingsPath, preference, update, credentials, revoke, actionError, setActionError,
+    pairOpen, setPairOpen, offeredCode, setOfferedCode, authorizeRequest, setAuthorizeRequest, rows,
+    pagination } = useProgramList({
+    authorize, hasAuthorizationLink, linked, onAuthorizeOffered, onLinkedOffered,
+  })
   return (
     <SettingsPanel
       actions={actions}

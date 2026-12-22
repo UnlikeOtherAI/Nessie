@@ -850,6 +850,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Revisar permisos",
     "t3Launch": {
       "title": "Iniciar sesiones de programación",
       "description": "Elige el entorno de T3 que puede usar este programa y el agente de Nessie cuyos permisos podrá usar para iniciar sesiones en este equipo.",

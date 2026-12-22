@@ -2,10 +2,12 @@
 // shell. Device tests cover the SwiftUI and Compose controls separately.
 import assert from 'node:assert/strict'
 import JSZip from 'jszip'
+import { tsImport } from 'tsx/esm/api'
 import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkSecurity } from './security.mjs'
 import { checkSignatures } from './signature.mjs'
 import { checkMailboxSetup } from './connect-mailbox.mjs'
 import { checkModels } from './models.mjs'
@@ -33,15 +35,19 @@ import { checkTodos } from './todos.mjs'
 import { checkTemplates } from './templates.mjs'
 import { createNativeAdminFixtures } from '../navigation/native-admin-fixtures.mjs'
 
-function installBridge({ platform, formFactor }) {
+// Mirror the installed shell. A handwritten subset can silently send a new screen back to the web.
+const { NATIVE_ADMIN_PAGES } = await tsImport('@nessie/screen-bar', import.meta.url)
+const nativeAdmin = Object.keys(NATIVE_ADMIN_PAGES)
+
+function installBridge({ platform, formFactor, nativeAdmin }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'accessRules', 'appearance', 'profile', 'computer', 'computers', 'personalComputers', 'team', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
-      'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
+    nativeAdmin,
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
+  window.fixtureLeaked = false
   window.probe = { addresses: [], chunks: [], screen: {}, act(owner, id, value) {
     dispatch('native-chat-navigation', { owner, id, value })
   } }
@@ -49,6 +55,9 @@ function installBridge({ platform, formFactor }) {
   window.ReactNativeWebView = { postMessage(raw) {
     const message = JSON.parse(raw)
     if (message.type === 'nessie:chat-preview') {
+      if (['AB12CD34', 'fixture-selection', 'fixture-authorization'].some(marker => raw.includes(marker))) {
+        window.fixtureLeaked = true
+      }
       if (message.destination) probe.addresses.push(message.destination.address)
       if (message.token && message.path?.startsWith('/admin/') && probe.owner !== message.owner) {
         probe.screen = {}
@@ -112,7 +121,7 @@ async function check(browser, platform, formFactor, width, flowCheck) {
   page.setDefaultNavigationTimeout(120_000)
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(startMailReaderSession, 'en-GB')
-  await page.addInitScript(installBridge, { platform, formFactor })
+  await page.addInitScript(installBridge, { platform, formFactor, nativeAdmin })
   await page.route('**/api/**', route => fixtures.respond(route, route.request()))
   const command = async (id, choice, activate = false, payload) => {
     const handle = await page.waitForFunction(({ id, choice, activate, payload }) => {
@@ -344,7 +353,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
+    const flows = [checkSecurity, checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
       checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools, null]
     const requested = process.argv.slice(2)
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows

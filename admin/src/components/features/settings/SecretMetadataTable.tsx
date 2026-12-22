@@ -16,7 +16,7 @@ import { settingsRevealCopy } from './secret-reveal-settings-copy'
 
 export type SecretsTab = 'active' | 'revoked'
 
-export type SecretRow = SecretWithPrecedence<SecretRecord>
+export type SecretRow = SecretWithPrecedence<SecretRecord> & { projectName?: string }
 
 type SecretMetadataTableProps = {
   isLoading: boolean
@@ -70,6 +70,41 @@ export const resolveSecretRows = (
   context: SecretPrecedenceContext,
 ): SecretRow[] => computeSecretPrecedence(secrets, context)
   .filter((secret) => reachesViewer(secret, context))
+
+/**
+ * The vault has already checked the team and each grant. Keep every permitted project
+ * in the list, resolving a project's keys in that project. The session's project can
+ * change which shared key wins, never which projects a person can see.
+ */
+export function teamSecretRows(secrets: SecretRecord[], context: SecretPrecedenceContext,
+  projects: readonly { id: string; name: string }[]): SecretRow[] {
+  const names = new Map(projects.map(project => [project.id, project.name]))
+  const shared = secrets.filter(secret => secret.scopeType !== 'project')
+  const byProject = new Map<string, SecretRecord[]>()
+  for (const secret of secrets) {
+    if (secret.scopeType !== 'project') continue
+    const group = byProject.get(secret.scopeId) ?? []
+    group.push(secret)
+    byProject.set(secret.scopeId, group)
+  }
+  const resolved = new Map<string, SecretRow>()
+  const active = computeSecretPrecedence([...shared, ...(byProject.get(context.projectId) ?? [])], context)
+  for (const row of active) {
+    if (row.scopeType !== 'project' && (row.scopeType !== 'team' || row.scopeId === context.teamId)) {
+      resolved.set(row.reference, row)
+    }
+  }
+  for (const [projectId, group] of byProject) {
+    const rows = projectId === context.projectId ? active
+      : computeSecretPrecedence([...shared, ...group], { ...context, projectId })
+    for (const row of rows) {
+      if (row.scopeType === 'project') {
+        resolved.set(row.reference, { ...row, projectName: names.get(projectId) ?? projectId })
+      }
+    }
+  }
+  return secrets.flatMap(secret => resolved.get(secret.reference) ?? [])
+}
 
 /** The tab a row belongs under: Active holds live secrets, Revoked the rest. */
 export const secretMatchesTab = (secret: SecretRow, tab: SecretsTab): boolean =>
@@ -230,7 +265,7 @@ export const SecretMetadataTable = ({
     {
       header: t('secrets.scope'),
       key: 'scope',
-      render: (secret) => secretScopeLabel(secret.scopeType, t),
+      render: (secret) => [secretScopeLabel(secret.scopeType, t), secret.projectName].filter(Boolean).join(' · '),
       secondary: true,
       width: '7rem',
     },

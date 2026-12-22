@@ -23,6 +23,7 @@ await initializeTestLocalization()
 import {
   reachesViewer,
   resolveSecretRows,
+  teamSecretRows,
   secretMatchesTab,
   SecretMetadataTable,
   type SecretRow,
@@ -813,4 +814,15 @@ test('anyone else is offered their own key only, and told who saves a project’
     container.remove()
     restoreDom()
   }
+})
+
+test('team keys keep every admitted project and resolve each with its own locks', () => {
+  const projects = [project, { ...project, id: 'project-2', name: 'Photos' }]
+  const locked = { ...secret, reference: 'locked', locked: true, scopeId: 'team-1', scopeType: 'team' as const }
+  const other = { ...locked, reference: 'other', scopeId: 'other-team' }
+  const keys = projects.map(row => ({ ...secret, scopeType: 'project' as const, scopeId: row.id, reference: row.id }))
+  const rows = teamSecretRows([locked, ...keys, other], precedenceContext, projects)
+  assert.deepEqual(rows.map(row => row.reference), ['locked', 'project-1', 'project-2'])
+  assert.deepEqual(rows.slice(1).map(row => row.projectName), ['Payments', 'Photos'])
+  assert.ok(rows.slice(1).every(row => row.lockedBy?.scopeType === 'team'))
 })

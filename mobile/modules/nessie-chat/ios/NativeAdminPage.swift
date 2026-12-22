@@ -140,7 +140,7 @@ struct NativeAdminPage: View {
       NessieDateField(label, selection: Binding(
         get: { Date(timeIntervalSince1970: milliseconds / 1_000) },
         set: { send(item.run, in: snapshot, clock: $0) }
-      ), mode: .time).nessiePageMargin()
+      ), mode: item.dateOnly == true ? .date : .time).nessiePageMargin()
     }
   }
 
@@ -230,6 +230,8 @@ struct NativeAdminPage: View {
         author: label, time: item.meta ?? "", avatar: NessieAvatar(name: label, icon: .bot, shape: .tile),
         text: item.value ?? "",
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
+    case .keyReveal:
+      AdminKeyReveal(api: api, item: item)
     case .code:
       AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:

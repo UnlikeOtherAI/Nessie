@@ -26,7 +26,7 @@ import { useAuthSession } from '../providers/AuthSessionProvider'
  * entry, a copy of what the filters match (Export), and Verify integrity,
  * which answers in a sentence.
  */
-export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
+export function useAuditPage() {
   const { t } = useTranslation('operations')
   // Still the page's own flag: every read below stays disabled for a
   // non-owner, exactly as before OrganizationAdminGate wrapped the render.
@@ -42,7 +42,7 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
   const rows = useAuditLog(params, isOrganizationAdmin)
 
   const [verifyRequested, setVerifyRequested] = useState(false)
-  const verification = useAuditVerification(verifyRequested)
+  const verification = useAuditVerification(isOrganizationAdmin && verifyRequested)
   const [exporting, setExporting] = useState(false)
   const [exportError, setExportError] = useState<string | null>(null)
 
@@ -68,6 +68,13 @@ export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
     }
   }
 
+  return { verifyRequested, t, isOrganizationAdmin, filters, rows, verification, exporting, exportError,
+    verify, exportTrail, rewrite, outcome, setOutcome }
+}
+
+export const AuditLogPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t, isOrganizationAdmin, filters, rows, verification, exporting, exportError, verify, exportTrail, rewrite,
+    outcome, setOutcome } = useAuditPage()
   return (
     <section className="settings-page flex h-full min-h-0 flex-col">
       {/* The header is always rendered: a refusal is a state of this screen,
