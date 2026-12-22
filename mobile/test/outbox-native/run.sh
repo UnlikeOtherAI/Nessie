@@ -6,7 +6,6 @@ set -euo pipefail
 export PATH="$HOME/.homebrew/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd "$(dirname "$0")"
 OUT="$PWD/.artifacts"
-PORT="${OUTBOX_PORT:-6531}"
 rm -rf "$OUT"
 mkdir -p "$OUT/shots"
 
@@ -22,7 +21,7 @@ print(devices[0]["udid"] if devices else "")')}"
 [ -n "$UDID" ] || { echo "No iPhone simulator is available."; exit 1; }
 WAS_BOOTED=$(xcrun simctl list devices | grep -c "$UDID) (Booted)" || true)
 
-OUTBOX_PORT="$PORT" node server.mjs >"$OUT/server.log" 2>&1 &
+OUTBOX_PORT="${OUTBOX_PORT:-0}" node server.mjs >"$OUT/server.log" 2>&1 &
 SERVER=$!
 cleanup() {
   kill "$SERVER" 2>/dev/null || true
@@ -32,6 +31,14 @@ cleanup() {
   rm -rf "$OUT/derived"
 }
 trap cleanup EXIT
+
+PORT=""
+for _ in $(seq 50); do
+  PORT=$(sed -n 's/^ready //p' "$OUT/server.log")
+  [ -z "$PORT" ] || break
+  sleep 0.2
+done
+[ -n "$PORT" ] || { echo "The example server did not start."; cat "$OUT/server.log"; exit 1; }
 
 run_xcodebuild() {
   local log="$1"; shift

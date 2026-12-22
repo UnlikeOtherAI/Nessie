@@ -119,7 +119,7 @@ function respond(method, path, body) {
 }
 
 reset()
-createServer(async (request, response) => {
+const server = createServer(async (request, response) => {
   let text = ''
   for await (const part of request) text += part
   const path = request.url.split('?')[0]
@@ -133,4 +133,6 @@ createServer(async (request, response) => {
   }
   if (!path.startsWith('/__')) console.log(request.method, path, status)
   response.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(reply))
-}).listen(Number(process.env.OUTBOX_PORT ?? 6531), '127.0.0.1', () => console.log('ready'))
+})
+// Port 0 lets the system choose a free one; the line below tells run.sh which.
+server.listen(Number(process.env.OUTBOX_PORT ?? 6531), '127.0.0.1', () => console.log(`ready ${server.address().port}`))
