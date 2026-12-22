@@ -82,80 +82,38 @@ struct RecentChannel: Hashable {
 /// What the Channels home asks of the navigation stack that hosts it. The stack owns
 /// every screen above the home, so the home only says which conversation to open.
 final class ChannelsHomeNavigation: ObservableObject {
-  /// False while a conversation or a page covers the home.
+  /// True while the account sheet is over the home.
+  @Published var covered = false
+  /// True while no pushed screen or other tab stands over the home.
   @Published var isTop = true
   var open: (String) -> Void = { _ in }
-  /// What a sheet opened from the home asks for, in a conversation's own vocabulary.
-  var conversation: (String, String) -> Void = { _, _ in }
 }
 
-/// The Channels tab's root: the team bar and the menu. The phone's navigation stack
-/// hosts it and pushes every conversation opened from it.
+/// The Channels tab's root: the menu. The phone's navigation stack hosts it beneath the header
+/// every tab shares, and pushes every conversation opened from it.
 struct ChannelsHomeView: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var store: ChannelsHomeStore
   @ObservedObject var navigation: ChannelsHomeNavigation
-  @State private var account = false
-  @State private var pendingAccountAction: (String, String)?
-  @Environment(\.displayScale) private var displayScale
-  @State private var width: CGFloat = 0
-  @State private var trailingWidth: CGFloat = 0
   @State private var offline = false
-  var inSplitColumn = false
   let action: (String, String) -> Void
 
-  private var bar: ChannelsHomeData.Bar { store.data?.bar ?? store.cachedBar ?? ChannelsHomeData.Bar() }
-
-  private var teamName: String {
-    if !bar.teamName.isEmpty { return bar.teamName }
-    guard let api = store.api else { return "" }
-    return api.teams.first(where: { $0["id"].text == api.teamID })?["label"].text ?? ""
+  /// The session "+" creates under, while the home has its rows and no sheet covers them. It is empty while
+  /// the page is still on its way: "+" is there all the same, and the shell keeps what is chosen in it.
+  private var creationOwner: String? {
+    guard store.menu != nil, !navigation.covered else { return nil }
+    return store.api?.owner ?? ""
   }
-  private var teamPhoto: String {
-    if palette.values["teamContextId"] == store.cachedScope.teamID, let photo = palette.values["teamPhoto"], !photo.isEmpty {
-      return photo
-    }
-    return bar.teamPhoto
-  }
-  private var userPhoto: String {
-    if palette.values["photoUserId"] == store.cachedScope.userID, let photo = palette.values["userPhoto"], !photo.isEmpty {
-      return photo
-    }
-    return bar.userPhoto
-  }
-  private var creationAvailable: Bool { store.api?.isActive == true && store.menu != nil && navigation.isTop && !account }
 
   var body: some View {
     home
-      .modifier(InstalledReleasePrompt(user: navigation.isTop && !account ? store.api?.userID : nil))
+      .modifier(InstalledReleasePrompt(user: navigation.isTop && !navigation.covered ? store.api?.userID : nil))
       .environment(\.chatAPI, store.api)
       .background(NativeChatStatusInkObserver())
       .navigationTitle("")
       .navigationBarTitleDisplayMode(.inline)
-      .toolbar { if (store.api?.isActive == true || store.menu != nil) && !inSplitColumn { homeBar } }
-      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
       .tint(palette.railInk)
       .accessibilityIdentifier("nessie.channels.home")
-      .sheet(isPresented: $account, onDismiss: {
-        action("status-ink", "")
-        if let pending = pendingAccountAction {
-          pendingAccountAction = nil
-          navigation.conversation(pending.0, pending.1)
-        }
-      }) {
-        if let api = store.api {
-          ChatAccountMenu(api: api, action: { id, value in
-              // The menu asks for other accounts when it opens; only leaving it closes it.
-              if id == "accounts" || id == "switch-account" {
-                navigation.conversation(id, value)
-              } else {
-                pendingAccountAction = (id, value)
-                account = false
-              }
-            }, close: { account = false })
-            .background(NativeChatStatusInkObserver())
-        }
-      }
       .onChange(of: palette.focused, initial: true) { _, enabled in store.focused = enabled }
       .onChange(of: store.api?.owner) { _, owner in
         guard owner != nil else { return }
@@ -167,8 +125,8 @@ struct ChannelsHomeView: View {
           action("present-web", webPath)
         }
       }
-      .onChange(of: creationAvailable, initial: true) { _, available in
-        action("creation-available", available ? "true" : "false")
+      .onChange(of: creationOwner, initial: true) { _, owner in
+        action("creation-available", owner == nil ? "false" : "true")
       }
       .task {
         let monitor = NWPathMonitor()
@@ -225,110 +183,9 @@ struct ChannelsHomeView: View {
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
           .background(palette.list.ignoresSafeArea(edges: .bottom))
       } else {
-        ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
+        LateLoadingMark().tint(palette.railInk).frame(maxWidth: .infinity, maxHeight: .infinity)
           .background(palette.list.ignoresSafeArea(edges: .bottom))
       }
-  }
-
-  // Empty history leaves one direct Alerts button. History and Alerts otherwise share the menu.
-  @ToolbarContentBuilder private var homeBar: some ToolbarContent {
-    if #available(iOS 26.0, *) {
-      ToolbarItem(placement: .topBarLeading) { teamSwitcher }.sharedBackgroundVisibility(.hidden)
-      ToolbarItem(placement: .topBarTrailing) { trailingControls }.sharedBackgroundVisibility(.hidden)
-    } else {
-      ToolbarItem(placement: .topBarLeading) { teamSwitcher }
-      ToolbarItem(placement: .topBarTrailing) { trailingControls }
-    }
-  }
-
-  private var trailingControls: some View {
-    HStack(spacing: 8) {
-      HStack(spacing: 0) {
-        if store.recents.isEmpty {
-          Button { navigation.open("/alerts") } label: { attentionGlyph("bell") }
-            .accessibilityLabel(L("Alerts")).accessibilityValue(alertCount > 0 ? String(alertCount) : "")
-        } else {
-          Menu {
-            Menu {
-              ForEach(store.recents, id: \.id) { recent in
-                Button(recent.title, systemImage: "number") { navigation.open("/channels/" + recent.id) }
-              }
-            } label: { Label(L("Recent channels"), systemImage: "clock.arrow.circlepath") }
-            Button { navigation.open("/alerts") } label: {
-              Label {
-                Text(L("Alerts"))
-              } icon: {
-                if alertCount > 0 { Image(uiImage: menuAlertBadge).renderingMode(.original) }
-                else { Image(systemName: "bell") }
-              }
-            }.accessibilityValue(alertCount > 0 ? String(alertCount) : "")
-          } label: { attentionGlyph("ellipsis") }
-          .accessibilityLabel(L("More actions")).accessibilityValue(alertCount > 0 ? L("Alerts") + ", " + String(alertCount) : "")
-        }
-        Button { action("focus", "") } label: {
-          barGlyph(palette.focused ? "moon.fill" : "moon")
-        }
-        .accessibilityLabel(L("Focus mode"))
-        .accessibilityValue(L(palette.focused ? "On" : "Off"))
-      }
-      .padding(.horizontal, 4)
-      accountButton
-    }
-    .buttonStyle(.plain)
-    .fixedSize()
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { trailingWidth = $0 }
-  }
-
-  private func barGlyph(_ symbol: String) -> some View {
-    Image(systemName: symbol).font(.system(size: 19, weight: .medium)).foregroundStyle(palette.railInk)
-      .frame(width: 40, height: 44).contentShape(Rectangle())
-  }
-
-  private var alertCount: Int { store.data?.attention["unreadCount"].count ?? 0 }
-
-  private var alertBadge: some View {
-    Text(verbatim: alertCount > 99 ? "99+" : String(alertCount))
-      .font(.caption2.bold()).monospacedDigit()
-      .foregroundStyle(ChatPalette.readableInk(on: palette.danger))
-      .padding(.horizontal, 4).frame(minWidth: 16, minHeight: 16)
-      .background(palette.danger, in: Capsule())
-  }
-
-  // A system menu row displays a title and an image. Draw the same badge as its image.
-  private var menuAlertBadge: UIImage {
-    let renderer = ImageRenderer(content: alertBadge)
-    renderer.scale = displayScale
-    return renderer.uiImage ?? UIImage()
-  }
-
-  private func attentionGlyph(_ symbol: String) -> some View {
-    barGlyph(symbol).overlay(alignment: .topTrailing) {
-      if alertCount > 0 { alertBadge.accessibilityHidden(true) }
-    }
-  }
-
-  private var teamSwitcher: some View {
-    let barWidth = width - 56
-    let maximumWidth = max(44, min(barWidth / 2, barWidth - trailingWidth))
-    return ChannelsToolbarTeamButton(
-      name: teamName, photo: teamPhoto, maximumWidth: maximumWidth
-    ) { action("team-picker", "") }
-  }
-
-  /// The account picture fills its whole round control.
-  private var accountButton: some View {
-    Button {
-      if store.api != nil { account = true }
-      else { action("wake-web", "") }
-    } label: {
-      ChatAvatar(name: bar.userName, photo: userPhoto, size: 44, background: palette.accent,
-        foreground: palette.onAccent, border: palette.rail, presence: bar.presence, round: true)
-        // A toolbar otherwise applies vibrancy separately to the fill and initials.
-        .drawingGroup()
-    }
-    .buttonStyle(.plain)
-    .accessibilityLabel(bar.userName)
-    .accessibilityIdentifier("nessie.channels.account")
   }
 
   private func press(_ id: String, value: String, in menu: ChannelsHomeMenu) {
@@ -416,18 +273,25 @@ struct ChannelsTeamButton: View {
   }
 }
 
-/// Fit the SwiftUI glyphs at the current Dynamic Type size.
+/// The team's picture and name. A name wider than the room it has is cut at its end, and only a control too
+/// narrow to say anything goes without one.
 struct ChannelsTeamLabel: View {
+  /// The least room in which a cut name still says something.
+  private static let readable: CGFloat = 90
+
   @EnvironmentObject private var palette: ChatPalette
   let name: String
   let photo: String
 
   var body: some View {
     ViewThatFits(in: .horizontal) {
-      if !name.isEmpty { content(label: name, chevron: true) }
-      if name.count > 5 { content(label: String(name.prefix(5)) + "…", chevron: true) }
-      content(label: nil, chevron: true)
-      content(label: nil, chevron: false)
+      if !name.isEmpty {
+        content(label: name, chevron: true).fixedSize()
+        content(label: name, chevron: true)
+          .frame(minWidth: 0, idealWidth: Self.readable, maxWidth: .infinity, alignment: .leading)
+      }
+      content(label: nil, chevron: true).fixedSize()
+      content(label: nil, chevron: false).fixedSize()
     }
   }
 
@@ -435,10 +299,9 @@ struct ChannelsTeamLabel: View {
     HStack(spacing: 5) {
       ChatAvatar(name: name, photo: photo, teamMark: true, size: 30,
         background: palette.railInk.opacity(0.10), foreground: palette.railInk)
-      if let label { Text(verbatim: label).font(.headline).lineLimit(1) }
-      if chevron { Image(systemName: "chevron.down").font(.caption.weight(.bold)) }
+      if let label { Text(verbatim: label).font(.headline).lineLimit(1).truncationMode(.tail) }
+      if chevron { Image(systemName: "chevron.down").font(.caption.weight(.bold)).fixedSize() }
     }
-    .fixedSize()
     .foregroundStyle(palette.railInk)
   }
 }

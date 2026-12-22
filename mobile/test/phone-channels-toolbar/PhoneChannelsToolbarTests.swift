@@ -24,8 +24,7 @@ final class PhoneChannelsToolbarTests: XCTestCase {
             [XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.popUpButton.rawValue]
         )).firstMatch
         let alerts = app.buttons["Alerts"].firstMatch
-        let attention = more.exists ? more : alerts
-        for control in [attention, focus, account] {
+        for control in [alerts, focus, account] + (more.exists ? [more] : []) {
             XCTAssertTrue(control.isHittable, app.debugDescription)
             XCTAssertLessThanOrEqual(team.frame.maxX, control.frame.minX)
         }
@@ -42,7 +41,13 @@ final class PhoneChannelsToolbarTests: XCTestCase {
         if more.exists {
             more.tap()
             XCTAssertTrue(app.buttons["Recent channels"].firstMatch.waitForExistence(timeout: 3))
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
         }
+        // The header is the same on the next tab, to the point.
+        let places = [team, alerts, focus, account].map(\.frame.origin)
+        app.tabBars.buttons.element(boundBy: 1).tap()
+        XCTAssertEqual([team, alerts, focus, account].map(\.frame.origin), places, app.debugDescription)
+        channels.tap()
         alerts.tap()
         XCTAssertTrue(app.navigationBars["Alerts"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(app.buttons["Unread only"].firstMatch.isHittable)

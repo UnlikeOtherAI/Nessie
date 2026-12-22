@@ -245,6 +245,7 @@ struct MenuCommand: Codable, Hashable {
 struct MenuEntry: Codable, Hashable {
   let id: String
   let kind: String
+  let address: String?
   let depth: Int
   let title: String
   let hint: String?

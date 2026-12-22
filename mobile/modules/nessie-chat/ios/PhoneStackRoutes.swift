@@ -8,6 +8,8 @@ extension PhoneStackHost {
     guard let kind = message.kind, let key = message.key, let address = message.address,
       let generation = message.generation else { return }
     if message.clientsSplit == true, let previous = route, previous.generation != generation { idle() }
+    sections.arrival?.cancel()
+    sections.arrival = nil
     if route?.key != key {
       phoneClientsMenu?.menuOwner = nil
       for waiter in barWaiters.values { waiter.cancel() }
@@ -27,7 +29,7 @@ extension PhoneStackHost {
   }
 
   func reconcile() {
-    guard let route, pendingBackKey != route.key else { return }
+    guard let route, pendingBackKey != route.key, !passesThrough(route) else { return }
     if routedMailCompose?.key != route.key || route.kind != "chat" { dismissRoutedMailCompose() }
     if route.kind == "chat", let mail = ChatPath.connectedMailRoute(route.address) {
       if let api = admittedRouteSession(route) { reconcileInbox(route, inboxRoute: mail, api: api) }
@@ -99,30 +101,25 @@ extension PhoneStackHost {
     webPush?.cancel()
     webPush = nil
     let switching = takeTabSwitch()
-    if route.address == "/channels", let api = homeSession(route) {
-      if let home = screens.first as? HomeScreenController, home.api === api {
-        // The conversations and inbox views the home opened are its own; only the page's screens leave.
-        let kept = screens.prefix {
-          $0 is HomeScreenController
-            || ($0 as? ChatScreenController)?.homeOwned == true
-            || ($0 as? InboxScreenController)?.homeOwned == true
-        }
-        show(Array(kept), animated: true)
-      } else if let home = screens.first as? HomeScreenController, home.matchesCachedScope(of: api) {
-        home.attach(api: api) { [weak self] id, value in
-          self?.send(api.owner, id, value, nil)
-        }
-        settle()
-      } else {
-        replaceRoot(homeScreen(api))
+    // The page publishes this list, whatever it drew here before.
+    sections.hosted.remove(SectionAddress.path(route.address))
+    if SectionAddress.path(route.address) == "/channels", let home = channelsRoot() {
+      guard home === screens.first else {
+        replaceRoot(home)
+        return
       }
+      // The conversations and inbox views the home opened are its own; only the page's screens leave.
+      let kept = screens.prefix {
+        $0 === home
+          || ($0 as? ChatScreenController)?.homeOwned == true
+          || ($0 as? InboxScreenController)?.homeOwned == true
+      }
+      show(Array(kept), animated: true)
       return
     }
-    if route.address == "/channels", (screens.first as? HomeScreenController)?.isCachedOnly == true {
-      return
-    }
-    // The list is published a moment after its route. Returning to a list this stack still
-    // holds does not wait for that: it is there already, and takes the newer rows when they come.
+    if showOwnRoot(route) { return }
+    // The list is published a moment after its route. A list the person has seen before does not wait
+    // for that: it is there already, and takes the newer rows when they come.
     let published = menus[route.key].flatMap { $0.generation == route.generation ? $0 : nil }
     let idleRoot = screens.count == 1
       && (screens.first as? WebScreenController).map { $0.ledgerKey == nil && $0.layerKey == nil } == true
@@ -149,32 +146,45 @@ extension PhoneStackHost {
       refreshBars()
       return
     }
-    if !switching, let root = screens.first as? MenuScreenController,
-      samePage(root.address, route.address) || (root.menuID != nil && root.menuID == published?.model.id) {
-      if let published {
-        root.update(owner: published.owner, routeKey: published.routeKey, revision: published.revision, model: published.model)
-      }
-      root.routeKey = route.key
-      root.address = route.address
-      if root.layerKey == nil { root.layerKey = layer }
-      show([root], animated: true)
-    } else if let published {
-      let root = menuScreen(route)
-      root.update(owner: published.owner, routeKey: published.routeKey, revision: published.revision, model: published.model)
-      replaceRoot(root)
-    } else if switching || !(screens.first is MenuScreenController) || !samePage((screens.first as? MenuScreenController)?.address, route.address) {
-      // A tab the person just chose shows its own empty surface rather than the previous tab.
-      replaceRoot(menuScreen(route))
+    let shown = (screens.first as? MenuScreenController).flatMap { root in
+      samePage(root.address, route.address) || (root.menuID != nil && root.menuID == published?.model.id) ? root : nil
     }
+    let root = shown ?? sectionRoot(route.address) as? MenuScreenController ?? menuScreen(route)
+    if let published {
+      root.update(owner: published.owner, routeKey: published.routeKey, revision: published.revision, model: published.model)
+    }
+    root.routeKey = route.key
+    root.address = route.address
+    if root.layerKey == nil { root.layerKey = layer }
+    keepSection(root, for: route)
+    if root.bar == nil { dress(root) }
+    showRoot(root)
     refreshBars()
+    remember(root)
   }
 
-  func homeScreen(_ api: ChatAPI, inSplitColumn: Bool = false) -> HomeScreenController {
-    let home = HomeScreenController(api: api, palette: palette, inSplitColumn: inSplitColumn) { [weak self] id, value in
+  /// A tab the app draws itself stands there, however the page would draw it.
+  private func showOwnRoot(_ route: Route) -> Bool {
+    guard pad == nil, SectionRootController.draws(route.address), let root = sectionRoot(route.address) else {
+      return false
+    }
+    webPush?.cancel()
+    webPush = nil
+    _ = takeTabSwitch()
+    showRoot(root)
+    return true
+  }
+
+  /// Return to the first screen that is up already, or put this one in the last tab's place.
+  func showRoot(_ root: UIViewController) {
+    if screens.first === root { show([root], animated: true) } else { replaceRoot(root) }
+  }
+
+  func homeScreen(_ api: ChatAPI) -> HomeScreenController {
+    let home = HomeScreenController(api: api, palette: palette) { [weak self] id, value in
       self?.send(api.owner, id, value, nil)
     }
     home.homeNavigation.open = { [weak self] path in self?.openFromHome(path) }
-    home.homeNavigation.conversation = { [weak self] id, value in self?.conversation(nil, id, value) }
     return home
   }
 
@@ -190,7 +200,7 @@ extension PhoneStackHost {
           self?.send(activeAPI.owner, id, value, nil)
         }
       } else if pad.homeController?.api !== activeAPI {
-        pad.setHome(homeScreen(activeAPI, inSplitColumn: true))
+        pad.setHome(homeScreen(activeAPI))
       }
     } else if pad.homeController != nil, pad.homeController?.isCachedOnly != true {
       pad.setHome(nil)
@@ -202,6 +212,7 @@ extension PhoneStackHost {
       [weak self] owner, revision, id, value in
       self?.send("menu/" + owner, id, value, revision)
     }
+    screen.open = { [weak self] address in self?.openAddress(address) }
     screen.layerKey = layer
     return screen
   }
@@ -211,6 +222,7 @@ extension PhoneStackHost {
   func reconcileChat(_ route: Route) {
     webPush?.cancel()
     webPush = nil
+    if showOwnRoot(route) { return }
     guard let owner = admissions.first(where: {
       $0.value.routeKey == route.key && $0.value.generation == route.generation
     })?.key, let api = sessions[owner], api.isActive, api.generation == route.generation, api.path == route.address
@@ -224,6 +236,7 @@ extension PhoneStackHost {
       show(Array(screens[...index]), animated: true)
       return
     }
+    (sections.screens["/channels"] as? HomeScreenController)?.store.visited(api.path)
     let chat = ChatScreenController(
       api: api, path: api.path, ledgerKey: route.key,
       titleHint: (screens.last as? MenuScreenController)?.pressedTitle, palette: palette
@@ -250,6 +263,7 @@ extension PhoneStackHost {
   /// What a conversation opened cold rests on: the Channels home when it leads back there.
   func rootBeneath(_ route: Route) -> [UIViewController] {
     guard let parent = route.parent else { return [] }
+    if pad == nil, let root = sectionRoot(parent) { return [root] }
     if samePage(parent, "/channels"), let api = homeSession(route) { return [homeScreen(api)] }
     let parentRoute = Route(kind: "menu", key: "", address: parent, generation: route.generation, parent: nil)
     return [menuScreen(parentRoute)]
@@ -267,8 +281,28 @@ extension PhoneStackHost {
   /// A page of the web app. While one is already on top, the page itself says which of its
   /// layers shows; a route alone moves nothing then.
   func reconcileWeb(_ route: Route) {
-    if takeTabSwitch() || navigation.viewControllers.isEmpty {
+    if showOwnRoot(route) { return }
+    if let root = screens.first as? WebScreenController, screens.count == 1, root.awaitsRoute {
+      // The tab's screen has been up since the press. The page has arrived in it.
+      root.awaitsRoute = false
+      root.layerKey = layer
+      root.ledgerKey = route.key
+      root.address = route.address
+      root.hold(until: .route(route.key))
+      settlePainted(root)
+      refreshBars()
+      return
+    }
+    let kept = sections.screens[SectionAddress.path(route.address)]
+    let draws = kept != nil && screens.count == 1 && screens.first === kept && !(kept is SectionRootController)
+    if takeTabSwitch() || navigation.viewControllers.isEmpty || draws {
+      // The page draws this tab itself for this person, in place of the app's own screen.
+      if draws {
+        sections.screens[SectionAddress.path(route.address)] = nil
+        sections.hosted.insert(SectionAddress.path(route.address))
+      }
       let root = webScreen(layer: layer, title: nil)
+      dress(root)
       root.hold(until: .route(route.key))
       replaceRoot(root)
       settlePainted(root)

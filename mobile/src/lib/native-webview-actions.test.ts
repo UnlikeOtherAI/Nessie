@@ -14,6 +14,23 @@ test('native tab and creation controls can dismiss every hosted transient menu',
   ])
 })
 
+test('something new chosen while the page loads is created once the page can', (context) => {
+  context.mock.timers.enable({ apis: ['setTimeout'] })
+  const created: string[] = []
+  const window: Record<string, (value: string) => void> = {}
+  const actions = createNativeWebviewActions((script) => void new Function('window', script)(window))
+
+  actions.createInStartedPage('message')
+  actions.createInStartedPage('channel:p1')
+  context.mock.timers.tick(300)
+  assert.equal(created.length, 0)
+
+  window.__nessieCreateFromPhoneMenu = (value) => created.push(value)
+  window.__nessieCreateChannelForProject = (value) => created.push('in ' + value)
+  context.mock.timers.tick(5_000)
+  assert.deepEqual(created, ['message', 'in p1'])
+})
+
 test('native bar taps retain their originating layer and menu entry', () => {
   const scripts: string[] = []
   const actions = createNativeWebviewActions((script) => scripts.push(script))

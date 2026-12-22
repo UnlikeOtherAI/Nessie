@@ -25,7 +25,7 @@ import { nativeAndroidDockClearanceScript, nativeListColumnClearanceScript,
 import {
   createNativeTabNavigationState, getNativePhoneHeaderHeight, getNativePhoneBottomChromeClearance,
   getNativeWebviewFrameInsets, isAuthGateRoute, isFullScreenTaskRoute,
-  shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen,
+  shouldShowNativeScreenBar, shouldShowNativePhoneCreationControl, type LastKnownScreen, type NativeCreationAction,
 } from '../lib/native-shell-layout'
 import { hasAndroidPages } from './AndroidPages'
 import { AndroidTabletTabBar } from './AndroidTabletTabBar'
@@ -61,6 +61,8 @@ type Props = PropsWithChildren<{
   nativeStack?: NativeStackFrame
   /** Drawn over the stack: the connection recovery screen. */
   recovery?: React.ReactNode
+  /** Room the recovery screen leaves for the stack's header and the tab bar, which go on without the page. */
+  recoveryInset?: { top: number; bottom: number }
   stableChatFrame?: boolean
   nativeChatActive?: boolean
   hideHostedAccessibility?: boolean
@@ -88,6 +90,7 @@ type Props = PropsWithChildren<{
   nativeActions: ReturnType<typeof createNativeWebviewActions>
   nativeCopy: NativeCopy
   connectionRecoveryVisible: boolean
+  onCreate: (action: NativeCreationAction) => void
   onIndexChange: (index: number) => void
   onScreenBarTransitionEnd: () => void
   onSplashHidden?: () => void
@@ -100,14 +103,15 @@ type Props = PropsWithChildren<{
 /** Owns native chrome, unsafe edges and clearance around the persistent WebView. */
 export const NativeShellFrame = ({
   cachedHomeExpected = false,
-  nativeStack, recovery,
+  nativeStack, recovery, recoveryInset,
   nativeChatActive, hideHostedAccessibility, stableChatFrame, renderNativeChat, renderNativeHome, renderNativeSheets,
   nativeChannelsRoot, creationOverlayOpen,
   onMore, blurTargetRef, children, currentPath,
   dismissCreationMenuVersion, display, index,
   entryReady = false,
   initialLoadPending, launchMenuPending, lastKnownScreen,
-  nativeActions, nativeCopy, connectionRecoveryVisible, onIndexChange, onScreenBarTransitionEnd, onSplashHidden,
+  nativeActions, nativeCopy, connectionRecoveryVisible, onCreate, onIndexChange, onScreenBarTransitionEnd,
+  onSplashHidden,
   presentation, runScript, screenBarState, navigationTabs, statusInkRevision,
 }: Props): React.JSX.Element => {
   const { androidKeyboardOpen, androidLandscape, duoLayout, insets, keyboardOpen, keyboardOverlap,
@@ -304,7 +308,8 @@ export const NativeShellFrame = ({
         </View>
       ) : null}
       {nativeStack && recovery ? (
-        <View style={[styles.webviewLayer, { left: contentLeft, right: contentRight, top: 0, bottom: 0 }]}>
+        <View style={[styles.webviewLayer, { left: contentLeft, right: contentRight,
+          top: recoveryInset?.top ?? 0, bottom: recoveryInset?.bottom ?? 0 }]}>
           {recovery}
         </View>
       ) : null}
@@ -383,7 +388,7 @@ export const NativeShellFrame = ({
           offersTicket={focusedPresentation.creationOffersTicket}
           offersProject={focusedPresentation.creationOffersProject}
           onAccentColor={creationOnAccent} onOpen={nativeActions.closeTransientMenus}
-          onSelect={nativeActions.createFromNativeMenu} sheetMutedText={creationSheet.mutedText}
+          onSelect={onCreate} sheetMutedText={creationSheet.mutedText}
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
       ) : null}
 
@@ -414,7 +419,7 @@ export const NativeShellFrame = ({
           offersProject={focusedPresentation.creationOffersProject}
           onAccentColor={creationOnAccent}
           onOpen={nativeActions.closeTransientMenus}
-          onSelect={nativeActions.createFromNativeMenu}
+          onSelect={onCreate}
           sheetMutedText={creationSheet.mutedText}
           sheetSurface={creationSheet.surface}
           sheetText={creationSheet.text}

@@ -91,6 +91,8 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
 
   const entry: EntryContent = {
     kind: 'row', depth: shape.level, title: row.label, hint: row.hint ?? row.plainHint,
+    // Where the row leads, so an installed app can keep the list and open it while this page is away.
+    address: typeof row.to === 'string' && row.to.startsWith('/') && !row.disabled ? row.to : undefined,
     icon: isNamedIcon(row.leading) ? row.leading.icon : undefined,
     count: row.count?.text, countLabel: row.count?.label, unread: unread ? String(unreadCount) : undefined,
     unreadLabel: unread ? unreadLabel(unreadCount) : undefined,

@@ -41,11 +41,13 @@ import { NativeConnectionRecovery } from './src/components/NativeConnectionRecov
 import {
   nativeShellPresentationFor,
   reduceNativeShellPresentation,
+  createDocumentPalette,
+  restoreNativeShellPresentation,
   shouldAcceptPresentationMessage,
   shouldPersistStartupTheme,
   startupThemeSnapshot,
 } from './src/components/native-shell-presentation'
-import { getIphoneTabBarHostHeight } from './src/lib/iphone-tab-bar'
+import { getIphoneTabBarHostHeight, iphoneNavigationBarHeight } from './src/lib/iphone-tab-bar'
 import { nativeTeamPickerAvailable, useNativeTeamPicker } from './src/components/NativeTeamPicker'
 import { androidComposeClearance } from './src/lib/android-tablet-dock'
 import {
@@ -53,8 +55,8 @@ import {
 } from './src/components/NativeChatPreview'
 import { nativeChatPalette } from './src/components/native-chat-palette'
 import {
-  isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_DETAIL_BAR_SLOTS, PAD_LIST_BAR_SLOTS,
-  parseNativeStackMessage,
+  isNativeCreationAction, nativeStackBar, nativeStackSections, nativeStackTab, PAD_DETAIL_BAR_SLOTS,
+  PAD_LIST_BAR_SLOTS, parseNativeStackMessage,
 } from './src/lib/native-stack'
 import { ANDROID_PAGE_HANDOFF_MS, parseScreenBarMessage, SHELL_LAYER_KEY } from '@nessie/screen-bar'
 import {
@@ -81,6 +83,7 @@ import {
   flushNativeExternalAuthDelivery,
   isNativeAuthCallbackUrl,
 } from './src/lib/external-auth-delivery'
+import { bootDocumentUrl } from './src/lib/boot-marker'
 import { completeExternalAuth } from './src/lib/external-auth-session'
 import { createWebViewLinkNavigation } from './src/lib/webview-link-navigation'
 import { adminDocumentUrl } from './src/lib/variant-identity'
@@ -193,11 +196,12 @@ const Shell = (): React.JSX.Element => {
     APP_VARIANT.chrome,
     (chrome) => {
       const base = nativeShellPresentationFor(chrome)
-      return initialStartupTheme ? reduceNativeShellPresentation(base, initialStartupTheme) : base
+      return initialStartupTheme ? restoreNativeShellPresentation(base, initialStartupTheme) : base
     },
   )
   const presentationRef = useRef(presentation)
   presentationRef.current = presentation
+  const [documentPalette] = useState(createDocumentPalette)
   const lastSavedThemeJsonRef = useRef<string | null>(
     initialStartupTheme ? JSON.stringify(initialStartupTheme) : null,
   )
@@ -224,11 +228,20 @@ const Shell = (): React.JSX.Element => {
   useEffect(() => {
     if (nativeMoreEnabled) updateNativeMorePalette(morePalette)
   }, [morePalette])
-  const chatPreview = useNativeChatPreview(runScript, nativeLocale, refreshStatusInk, nativeFormFactor)
+  const chatPreview = useNativeChatPreview(
+    runScript, nativeLocale, refreshStatusInk, nativeFormFactor, teamPicker.request,
+  )
   const nativeStack = chatPreview.stackActive()
   const nativeStackRef = useRef(nativeStack)
   nativeStackRef.current = nativeStack
   const pendingTabKey = useRef<(typeof TABS)[number]['key'] | null>(null)
+  /** Where the page stood when it was sent on to a waiting tab. */
+  const leavingPath = useRef<string | null>(null)
+  /** What only the page can do, chosen while it was still loading: a row of a kept list, something new. */
+  const pendingAsk = useRef<(() => void) | null>(null)
+  /** The loaded document has said where it stands, so a tab or an address reaches its router. */
+  const pageListens = useRef(false)
+  const stackEndpoint = nativeChatCapabilities(nativeFormFactor).nativeStack ? chatApiOrigin ?? null : null
   const cachedHomeRequested = useRef(false)
   const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
@@ -243,7 +256,9 @@ const Shell = (): React.JSX.Element => {
     setWebViewMounted(true)
   }, [])
   const padStack = nativeStack && nativeFormFactor === 'ipad'
-  const stackOverlay = nativeStack && chatPreview.webOverlay(presentation.creationSuspended)
+  const stackOverlay = nativeStack && chatPreview.webOverlay(
+    presentation.creationSuspended && !teamPicker.open, presentation.webDialogOpen,
+  )
   useEffect(() => {
     if (nativeStack) sendNativeStack({ t: 'overlay', open: stackOverlay })
   }, [nativeStack, stackOverlay])
@@ -331,7 +346,14 @@ const Shell = (): React.JSX.Element => {
   }, [runScript])
 
   const bootRecovery = useNativeBootRecovery(currentPathRef)
-  const connectionRecoveryVisible = bootRecovery.loadState === 'unavailable' || bootRecovery.loadState === 'retrying'
+  const connectionLost = bootRecovery.loadState === 'unavailable' || bootRecovery.loadState === 'retrying'
+  /** Something the person pressed on a screen of the app waits for the page. */
+  const [pageWanted, setPageWanted] = useState(false)
+  // The iPhone's tabs are the app's own and go on without the page. That it cannot be reached is said
+  // where it is missing: on a tab the page draws, or after a press only it can carry out.
+  const tabsStand = nativeStack && nativeFormFactor !== 'ipad' && chatPreview.stackTop.bar
+  const connectionRecoveryVisible = connectionLost && !tabsStand
+  const pageMissing = connectionLost && tabsStand && (pageWanted || chatPreview.stackTop.kind === 'web')
   const phoneBack = useNativePhoneBack(
     shouldInstallNativeBackHandler(IS_ANDROID),
     runScript,
@@ -420,11 +442,7 @@ const Shell = (): React.JSX.Element => {
   }, [appIcon, insets.bottom, nativeFormFactor, pendingPushPath, runScript, sideTabs])
   const sourceUri = bootRecovery.reloadNonce === 0
     ? ADMIN_URL
-    : (() => {
-      const url = adminDocumentUrl(ADMIN_URL, bootRecovery.reloadPath ?? '/')
-      url.searchParams.set('__boot', String(bootRecovery.reloadNonce))
-      return url.toString()
-    })()
+    : bootDocumentUrl(adminDocumentUrl(ADMIN_URL, bootRecovery.reloadPath ?? '/'), bootRecovery.reloadNonce)
 
   const navigateTo = useCallback((path: string): void => {
     runScript(`window.__nessieNavigate && window.__nessieNavigate(${JSON.stringify(path)});`)
@@ -645,6 +663,27 @@ const Shell = (): React.JSX.Element => {
       bootRecovery.fullRefreshWebView()
       return
     }
+    const present = (message: NativeShellMessage): void => {
+      const current = presentationRef.current
+      const path = currentPathRef.current
+      if (!documentPalette.accepts(current, message, path)) return
+      const next = reduceNativeShellPresentation(current, message)
+      if (next === current) return
+      presentationRef.current = next
+      dispatchPresentation(message)
+      if (shouldPersistStartupTheme(current, next, message, {
+        authGate: path !== null && isAuthGateRoute(path),
+        currentPath: path,
+      })) {
+        const snapshot = startupThemeSnapshot(next)
+        const serialized = JSON.stringify(snapshot)
+        if (serialized !== lastSavedThemeJsonRef.current) {
+          lastSavedThemeJsonRef.current = serialized
+          rememberNativeTheme(snapshot)
+          saveStartupNativeTheme(snapshot)
+        }
+      }
+    }
     handleNativeShellMessage(msg, {
       tabs: tabsRef.current,
       setTabs: (tabs) => {
@@ -657,30 +696,11 @@ const Shell = (): React.JSX.Element => {
       currentPathRef,
       dismissNativeMenus,
       dismissNotifications: () => void dismissNativeNotificationCards().catch(() => undefined),
-      dispatchPresentation: (message) => {
-        const current = presentationRef.current
-        const path = currentPathRef.current
-        if (!shouldAcceptPresentationMessage(current, message, { currentPath: path })) return
-        const next = reduceNativeShellPresentation(current, message)
-        if (next === current) return
-        presentationRef.current = next
-        dispatchPresentation(message)
-        if (shouldPersistStartupTheme(current, next, message, {
-          authGate: path !== null && isAuthGateRoute(path),
-          currentPath: path,
-        })) {
-          const snapshot = startupThemeSnapshot(next)
-          const serialized = JSON.stringify(snapshot)
-          if (serialized !== lastSavedThemeJsonRef.current) {
-            lastSavedThemeJsonRef.current = serialized
-            rememberNativeTheme(snapshot)
-            saveStartupNativeTheme(snapshot)
-          }
-        }
-      },
+      dispatchPresentation: present,
       ensureNativePushRegistration,
       flushExternalAuthDelivery,
       lastKnownScreen: screenRef.current,
+      leavingPath: leavingPath.current,
       markBooted: bootRecovery.markBooted,
       noteEntryReady: bootRecovery.noteEntryReady,
       noteBackState: phoneBack.noteBackState,
@@ -728,6 +748,9 @@ const Shell = (): React.JSX.Element => {
       screenActiveRef,
       setCurrentPath: (path) => {
         setCurrentPath(path)
+        setPageWanted(false)
+        pageListens.current = true
+        leavingPath.current = null
         if (path && path !== '/channels') { cancelAndroidLaunch(); setAndroidLaunch(false) }
         if (path === '/channels' || isAuthGateRoute(path)) rememberAndroidLaunch(!isAuthGateRoute(path))
         const launchTarget = launchDestination(path, pendingPushPath, launchChoice.current)
@@ -735,7 +758,11 @@ const Shell = (): React.JSX.Element => {
         if (launchTarget) navigateTo(launchTarget)
         if (isAuthGateRoute(path)) {
           pendingTabKey.current = null
+          pendingAsk.current = null
+          present({ type: 'nessie:attention', badges: {} })
+          teamPicker.forget()
           lastSavedThemeJsonRef.current = null
+          documentPalette.takeRefused().forEach(present)
           chatPreview.queueHandoff()
           clearCachedNativeHome()
           clearNativeThemeMemory()
@@ -746,10 +773,15 @@ const Shell = (): React.JSX.Element => {
         if (queuedTab !== null) {
           pendingTabKey.current = null
           const next = launchTab(tabsRef.current, queuedTab, pendingPushPath)
-          if (next < 0) return
-          if (nativeStackRef.current) sendNativeStack({ t: 'tab', key: queuedTab, reselect: false })
-          changeTabIndex(next)
+          if (next >= 0) {
+            if (nativeStackRef.current) sendNativeStack(nativeStackTab(tabsRef.current[next], false, stackEndpoint))
+            changeTabIndex(next)
+            leavingPath.current = path
+          }
         }
+        const queuedAsk = pendingAsk.current
+        pendingAsk.current = null
+        queuedAsk?.()
       },
       setIndex,
       setLastKnownScreen: screen => {
@@ -788,6 +820,8 @@ const Shell = (): React.JSX.Element => {
 
   const onIndexChange = (next: number): void => {
     chatPreview.queueHandoff()
+    setPageWanted(false)
+    if (!IS_IPAD) display.forgetKeyboard()
     const destination = returningTab(tabsRef.current[next]?.key)
     if (directStart && destination) {
       cancelAndroidLaunch()
@@ -798,15 +832,18 @@ const Shell = (): React.JSX.Element => {
     }
     cancelAndroidLaunch()
     setAndroidLaunch(false)
-    if (currentPathRef.current === null) {
+    // The stack shows the tab at once either way; a page that is loading is told when it can hear it.
+    if (currentPathRef.current === null || (stackEndpoint && !pageListens.current)) {
       launchChoice.current = undefined
       wakeWebView()
       pendingTabKey.current = tabsRef.current[next]?.key ?? null
+      pendingAsk.current = null
+      if (stackEndpoint) sendNativeStack(nativeStackTab(tabsRef.current[next], false, stackEndpoint))
       setIndex(next)
       return
     }
     // A tab the person chose replaces the stack; the one they are on returns it to its list.
-    if (nativeStack) sendNativeStack({ t: 'tab', key: navigationTabs[next]?.key ?? '', reselect: next === index })
+    if (nativeStack) sendNativeStack(nativeStackTab(navigationTabs[next], next === index, stackEndpoint))
     changeTabIndex(next)
   }
   const changeTabIndex = (next: number): void => applyNativeTabIndexChange({
@@ -836,21 +873,36 @@ const Shell = (): React.JSX.Element => {
   const landscapeRail = nativeFormFactor === 'large-phone-landscape' && sideTabs
   const stackBottom = display.keyboardOpen || padStack || landscapeRail || barHidden
     ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
-  /** What the iPad's own column asks of the shell. */
+  /** Something only the page can do. One that is loading is asked when it can hear it: the last wish counts. */
+  const askPage = (ask: () => void): void => {
+    wakeWebView()
+    if (pageListens.current) ask()
+    else {
+      pendingAsk.current = ask
+      setPageWanted(true)
+    }
+  }
+  const createInPage = (value: string): void => askPage(() => nativeActions.createInStartedPage(value))
+  /** What the stack's own screens, and the iPad's own column, ask of the shell. */
   const onStackShell = (id: string, value: string): void => {
     if (id === 'wake-web') {
       wakeWebView()
+      setPageWanted(true)
       return
     }
-    if (id === 'section') {
+    if (id === 'team-picker') {
+      wakeWebView()
+      teamPicker.request()
+    } else if (id === 'open') {
+      askPage(() => navigateTo(value))
+    } else if (id === 'section') {
       wakeWebView()
       const next = navigationTabs.findIndex(tab => tab.key === value)
       // The section the page already stands in only shows its list again; nothing navigates.
       const standing = navigationTabs[navigationTabIndex(navigationTabs, lastKnownScreen.section, currentPath)]?.key
       if (next >= 0 && !(next === index && standing === value)) onIndexChange(next)
-    } else if (id === 'create' && isNativeCreationAction(value)) {
-      wakeWebView()
-      nativeActions.createFromNativeMenu(value)
+    } else if (id === 'create' && (isNativeCreationAction(value) || value.startsWith('channel:'))) {
+      createInPage(value)
     }
   }
   // A hosted tab can take several seconds to produce its first document. Leave the dock
@@ -885,10 +937,12 @@ const Shell = (): React.JSX.Element => {
           theme, stackBottom, creationClearance, onStackShell,
         ),
       } : undefined}
-      recovery={connectionRecoveryVisible ? (
+      recovery={connectionRecoveryVisible || pageMissing ? (
         <NativeConnectionRecovery copy={nativeCopy.connection} onRetry={bootRecovery.fullRefreshWebView}
           presentation={presentation} retrying={bootRecovery.loadState === 'retrying'} />
       ) : null}
+      recoveryInset={pageMissing
+        ? { top: insets.top + iphoneNavigationBarHeight(Platform.Version), bottom: stackBottom } : undefined}
       onMore={hasAndroidPages ? () => setNativeMoreOpen(true) : nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
@@ -966,6 +1020,7 @@ const Shell = (): React.JSX.Element => {
       initialLoadPending={bootRecovery.initialLoadPending}
       launchMenuPending={showAndroidLaunch && !menuPainted && !start.visible}
       lastKnownScreen={lastKnownScreen} nativeActions={nativeActions} nativeCopy={nativeCopy}
+      onCreate={nativeStack ? createInPage : nativeActions.createFromNativeMenu}
       onIndexChange={onIndexChange} onScreenBarTransitionEnd={onScreenBarTransitionEnd}
       onSplashHidden={directStart ? start.begin : wakeWebView}
       presentation={presentation} runScript={runScript} screenBarState={screenBarState}>
@@ -1000,6 +1055,8 @@ const Shell = (): React.JSX.Element => {
             flushExternalAuthDelivery(); bootRecovery.noteLoadEnd()
           }}
           onLoadStart={(url) => {
+            pageListens.current = false
+            documentPalette.documentStarted()
             teamPicker.retire()
             chatPreview.retire()
             voicePage.current = null
@@ -1014,6 +1071,7 @@ const Shell = (): React.JSX.Element => {
           }}
           onMessage={onMessage}
           onContentProcessDidTerminate={() => {
+            pageListens.current = false
             teamPicker.retire()
             kelpie.retire()
             bootRecovery.remountWebView()

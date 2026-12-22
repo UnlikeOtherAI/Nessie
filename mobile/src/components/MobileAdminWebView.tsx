@@ -13,6 +13,7 @@ import type {
   WebViewHttpErrorEvent,
   WebViewMessageEvent,
 } from 'react-native-webview/lib/WebViewTypes'
+import { forgetBootMarkerScript } from '../lib/boot-marker'
 import { INJECTED } from '../lib/webview-inject'
 import {
   nativeAppForegroundScript,
@@ -115,7 +116,7 @@ export const MobileAdminWebView = ({
     onLoadEnd()
   }
   const installShell = `${bootstrapScript}\n${INJECTED}`
-  const beforeLoad = bootstrapScript + (cachedDocument
+  const beforeLoad = forgetBootMarkerScript + bootstrapScript + (cachedDocument
     ? `\nwindow.__nessieNativeAdminDocumentReady = function () { ${installShell} };` : '')
 
   const webView = (

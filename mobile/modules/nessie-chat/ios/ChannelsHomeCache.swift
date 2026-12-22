@@ -120,13 +120,13 @@ struct CachedChannelsHome: Codable, Equatable {
     let sanitizedEntries = menu.column.entries.map { entry in
       // Live online/availability dots wait for the live read; navigation rows paint at once.
       MenuEntry(
-        id: entry.id, kind: entry.kind, depth: entry.depth, title: entry.title, hint: entry.hint,
-        count: entry.count, countLabel: entry.countLabel, unread: entry.unread,
+        id: entry.id, kind: entry.kind, address: entry.address, depth: entry.depth, title: entry.title,
+        hint: entry.hint, count: entry.count, countLabel: entry.countLabel, unread: entry.unread,
         unreadLabel: entry.unreadLabel, badge: entry.badge, badgeLabel: entry.badgeLabel,
         icon: entry.icon, avatar: entry.avatar, glyph: entry.glyph, expanded: entry.expanded,
         selected: nil, ancestor: entry.ancestor, emphasized: entry.emphasized,
         starred: entry.starred, presence: nil, accessories: entry.accessories,
-        commands: entry.commands, context: nil, reorder: nil, reorderGroup: nil
+        commands: entry.commands, context: nil, reorder: entry.reorder, reorderGroup: entry.reorderGroup
       )
     }
     var routes: [String: CachedHomeRoute] = [:]

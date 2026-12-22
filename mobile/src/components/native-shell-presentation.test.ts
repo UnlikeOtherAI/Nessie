@@ -4,10 +4,12 @@ import test from 'node:test'
 import { join } from 'node:path'
 
 import {
+  createDocumentPalette,
   DEFAULT_NATIVE_SHELL_PRESENTATION,
   isNativeShellPresentationMessage,
   nativeAttentionTotal,
   reduceNativeShellPresentation,
+  restoreNativeShellPresentation,
   shouldAcceptPresentationMessage,
   shouldPersistStartupTheme,
   startupThemeSnapshot,
@@ -172,6 +174,14 @@ test('an open web dialog stands the creation control down until it closes', () =
   )
 })
 
+test('a page says whether the open layer is its own, and one that does not leaves that open', () => {
+  assert.equal(DEFAULT_NATIVE_SHELL_PRESENTATION.webDialogOpen, null)
+  const read = (dialog?: boolean) => reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'nessie:creation-options', suspended: true, dialog,
+  }).webDialogOpen
+  assert.deepEqual([read(true), read(false), read()], [true, false, null])
+})
+
 test('only presentation messages enter the native presentation reducer', () => {
   assert.equal(isNativeShellPresentationMessage({ type: 'theme' }), true)
   assert.equal(isNativeShellPresentationMessage({ type: 'nessie:team' }), true)
@@ -266,6 +276,42 @@ test('atomic theme applies background and focus mode and avoids redundant update
   assert.equal(reduceNativeShellPresentation(first, { type: 'bg', color: '#562d57' }), first)
 })
 
+test('a document changes the chrome only with its own palette, or as the sign-in page', () => {
+  const navy = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
+    type: 'theme', chromeSource: 'page', headerSurface: '#0b172a',
+  })
+  const root = { type: 'theme', headerSurface: '#ffffff' }
+  const palette = createDocumentPalette()
+
+  // The route is known before the admin's chrome is drawn, and can be the last document's.
+  palette.documentStarted()
+  assert.equal(palette.accepts(navy, root, null), false)
+  assert.equal(palette.accepts(navy, root, '/channels'), false)
+  assert.equal(palette.accepts(navy, { type: 'bg', color: '#ffffff' }, '/channels'), false)
+  assert.equal(palette.accepts(navy, { type: 'nessie:team', name: 'Team' }, '/channels'), true)
+  assert.equal(palette.accepts(navy, { ...root, chromeSource: 'page' }, '/channels'), true)
+  assert.deepEqual(palette.takeRefused(), [])
+  assert.equal(palette.accepts(navy, { type: 'bg', color: '#0b172a' }, '/channels'), true)
+
+  // The page takes its chrome away while it opens another team, and brings it back with that team.
+  assert.equal(palette.accepts(navy, root, '/channels'), false)
+  assert.equal(palette.accepts(navy, { type: 'bg', color: '#ffffff' }, '/channels'), false)
+  assert.equal(palette.accepts(navy, { ...root, chromeSource: 'page' }, '/channels'), true)
+  assert.deepEqual(palette.takeRefused(), [])
+
+  // Signing out hands back the root's colours too, before the route says so: they count once it does.
+  assert.equal(palette.accepts(navy, root, '/channels'), false)
+  assert.deepEqual(palette.takeRefused(), [root])
+
+  // A session that ended while the document was away opens sign-in instead.
+  palette.documentStarted()
+  assert.equal(palette.accepts(navy, { ...root, headerSurface: '#eeeeee' }, '/channels'), false)
+  assert.equal(palette.accepts(navy, root, '/channels'), false)
+  assert.equal(palette.accepts(navy, { type: 'bg', color: '#ffffff' }, '/channels'), false)
+  assert.deepEqual(palette.takeRefused(), [root, { type: 'bg', color: '#ffffff' }])
+  assert.equal(palette.accepts(navy, root, '/login'), true)
+})
+
 test('blocks provisional root theme/bg during cold launch and snapshots pure visual tokens', () => {
   const cached = reduceNativeShellPresentation(
     reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
@@ -316,6 +362,24 @@ test('blocks provisional root theme/bg during cold launch and snapshots pure vis
   assert.equal('name' in snapshot, false)
   assert.equal('userName' in snapshot, false)
   assert.equal('teamAvatarUrl' in snapshot, false)
+
+  const counting = { type: 'nessie:attention', badges: { channels: 6 } }
+  const counted = reduceNativeShellPresentation(cached, counting)
+  const restored = restoreNativeShellPresentation(
+    DEFAULT_NATIVE_SHELL_PRESENTATION, JSON.parse(JSON.stringify(startupThemeSnapshot(counted))))
+  assert.equal(restored.attentionBadges.channels, 6)
+  assert.equal(restored.background, '#562d57')
+  const signedIn = { authGate: false, currentPath: '/channels' }
+  assert.equal(shouldPersistStartupTheme(cached, counted, counting, signedIn), true)
+  assert.equal(shouldPersistStartupTheme(counted, counted, counting, signedIn), false)
+
+  const offering = { type: 'nessie:creation-options', ticket: true, project: false }
+  const offered = reduceNativeShellPresentation(cached, offering)
+  const reopened = restoreNativeShellPresentation(
+    DEFAULT_NATIVE_SHELL_PRESENTATION, JSON.parse(JSON.stringify(startupThemeSnapshot(offered))))
+  assert.deepEqual([reopened.creationOffersTicket, reopened.creationOffersProject], [true, false])
+  assert.equal(shouldPersistStartupTheme(cached, offered, offering, signedIn), true)
+  assert.equal(shouldPersistStartupTheme(offered, offered, offering, signedIn), false)
 
   assert.equal(
     shouldPersistStartupTheme(cached, cached, { type: 'theme', chromeSource: 'page' }, {

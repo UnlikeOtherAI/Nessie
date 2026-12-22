@@ -38,7 +38,20 @@ export type NativeStackMessage =
   | { t: 'painted'; id?: number; key?: string }
   | { t: 'state'; layerKey: string; swipeBack: boolean }
   | { t: 'overlay'; open: boolean }
-  | { t: 'tab'; key: string; reselect: boolean }
+  /**
+   * A tab the person chose. With `path` the stack shows the tab's first screen by itself, before the page
+   * is there; `endpoint` names the server whose kept screens those are.
+   */
+  | { t: 'tab'; key: string; reselect: boolean; path?: string; endpoint?: string }
+  /** The team the page was just asked to open, so its home can be up while it does. An empty team: none. */
+  | { t: 'team'; user: string | null; organization: string; team: string; name?: string; photo?: string }
+
+/** `endpoint` is null where the stack does not draw the tabs itself, and only follows the page. */
+export const nativeStackTab = (
+  tab: TabDef | undefined, reselect: boolean, endpoint: string | null,
+): Extract<NativeStackMessage, { t: 'tab' }> => ({
+  t: 'tab', key: tab?.key ?? '', reselect, ...(tab && endpoint && !reselect ? { path: tab.path, endpoint } : {}),
+})
 
 export type NativeStackBounds = { left: number; top: number; width: number; height: number }
 

@@ -8,6 +8,12 @@ extension PhoneStackHost {
 
   /// The page is about to show another of its layers and is holding the present one on screen.
   func change(id: Int, forward: Bool, to: String) {
+    if (screens.last as? WebScreenController)?.awaitsRoute == true {
+      // The page is still on its way to the tab the person chose; nothing of it shows yet.
+      keeper.call("__nessieStackCommit", [id])
+      layer = to
+      return
+    }
     let scheduled = webPush != nil
     webPush?.cancel()
     webPush = nil
@@ -47,7 +53,7 @@ extension PhoneStackHost {
       target.hold(until: .change(id))
       popOnto(Array(screens.dropLast()) + [target], from: top)
       settlePainted(target)
-    } else if let menu = screens.last as? MenuScreenController {
+    } else if let menu = screens.last as? MenuScreenController, standsOn(menu) {
       // Back onto a section's list, which its route already returned to.
       poppedToWeb = nil
       menu.layerKey = to
@@ -65,32 +71,41 @@ extension PhoneStackHost {
       return
     }
     guard barWaiters[key] == nil else { return }
-    if let web = screens.last as? WebScreenController, let route, route.kind == "web" {
+    if let web = screens.last as? WebScreenController, let route, route.kind == "web", !web.awaitsRoute {
       if web.layerKey != key {
         web.layerKey = key
         // Another page took this screen's place. Its bar follows when the page publishes it;
         // until then the screen shows no other page's title or controls.
+        // The header every tab shares is the app's, and stays.
         if bars[key] == nil, web.bar != nil {
           web.bar = nil
-          StackBarBuilder.apply(nil, to: web, root: screens.count == 1, palette: palette, actions: actions(key))
+          if !StackBarBuilder.isTab(web) {
+            StackBarBuilder.apply(nil, to: web, root: screens.count == 1, palette: palette, actions: actions(key))
+          }
         }
       }
       // The screen the page stands on is the one its current history entry belongs to.
       web.ledgerKey = route.key
       web.address = route.address
-    } else if let menu = screens.last as? MenuScreenController, route?.kind == "menu" {
+    } else if let menu = screens.last as? MenuScreenController, standsOn(menu) {
       menu.layerKey = key
     }
     refreshBars()
+  }
+
+  /// True when the list on screen is the one the page stands on, not a tab it is still on its way to.
+  func standsOn(_ menu: MenuScreenController) -> Bool {
+    guard let route, route.kind == "menu" else { return false }
+    return samePage(menu.address, route.address)
   }
 
   /// A page that predates the stack's messages still draws its own motion inside one web
   /// screen. The bar it publishes names the layer that screen shows.
   func adoptWithoutReport(_ key: String) {
     layer = key
-    if let web = screens.last as? WebScreenController, route?.kind == "web" {
+    if let web = screens.last as? WebScreenController, route?.kind == "web", !web.awaitsRoute {
       web.layerKey = key
-    } else if let menu = screens.last as? MenuScreenController, route?.kind == "menu" {
+    } else if let menu = screens.last as? MenuScreenController, standsOn(menu) {
       menu.layerKey = key
     }
   }

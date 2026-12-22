@@ -370,8 +370,9 @@ struct ChatAvatar: View {
       RoundedRectangle(cornerRadius: corner).fill(background)
       if let image {
         Image(uiImage: image).renderingMode(.original).resizable().scaledToFill()
-      } else if let image = picture, image.source == pictureKey {
-        Image(uiImage: image.bitmap).renderingMode(.original).resizable().scaledToFill()
+      } else if let image = picture?.source == photo ? picture?.bitmap : ChatAvatarImages.lastShown(photo) {
+        // A control that is drawn again, on another tab or after a reload, never starts from initials.
+        Image(uiImage: image).renderingMode(.original).resizable().scaledToFill()
       } else { fallback }
     }.frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: corner))
       .overlay(alignment: .bottomTrailing) {
@@ -384,23 +385,24 @@ struct ChatAvatar: View {
         }
       }.accessibilityHidden(true)
       .task(id: pictureKey) {
-        picture = nil
         guard image == nil, !photo.isEmpty else { return }
-        if let spec = ChatAvatarSpec(decoding: photo) {
-          if let api = chatAPI, !spec.paths.isEmpty,
-            let bitmap = await ChatAvatarStore.shared.image(api, paths: spec.paths), !Task.isCancelled
-          {
-            picture = (pictureKey, bitmap)
-            return
-          }
-          if !spec.remote.isEmpty, let bitmap = await ChatAvatarImages.image(spec.remote), !Task.isCancelled {
-            picture = (pictureKey, bitmap)
-          }
-          return
-        }
-        if let bitmap = await ChatAvatarImages.image(photo), !Task.isCancelled {
-          picture = (pictureKey, bitmap)
+        if let bitmap = await load() {
+          guard !Task.isCancelled else { return }
+          picture = (photo, bitmap)
+          ChatAvatarImages.remember(bitmap, for: photo)
+        } else if !Task.isCancelled, let api = chatAPI, let spec = ChatAvatarSpec(decoding: photo), spec.remote.isEmpty,
+          ChatAvatarStore.shared.holdsNone(api, paths: spec.paths) {
+          // The person took their picture away. A read that only failed leaves the last one up.
+          picture = nil
+          ChatAvatarImages.remember(nil, for: photo)
         }
       }
+  }
+
+  private func load() async -> UIImage? {
+    guard let spec = ChatAvatarSpec(decoding: photo) else { return await ChatAvatarImages.image(photo) }
+    if let api = chatAPI, !spec.paths.isEmpty,
+      let bitmap = await ChatAvatarStore.shared.image(api, paths: spec.paths) { return bitmap }
+    return spec.remote.isEmpty ? nil : await ChatAvatarImages.image(spec.remote)
   }
 }

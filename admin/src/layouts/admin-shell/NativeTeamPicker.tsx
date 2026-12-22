@@ -61,8 +61,10 @@ export function NativeTeamPicker({ model, avatars, act, close }: {
     const publish = () => { if (scope.key && isCurrentTeamContent(scope)) send(JSON.parse(json) as TeamPicker) }
     const command = (event: Event) => {
       const detail = (event as CustomEvent).detail
+      // Pictures arrive one by one after the rows and each raises the revision. A press on any
+      // revision this picker published still names its row, and `act` looks that row up now.
       if (!isCurrentTeamContent(scope) || detail?.owner !== owner || detail.epoch !== target.__nessieTeamPickerEpoch
-        || (detail.id !== 'close' && detail.revision !== revision.current)) return
+        || (detail.id !== 'close' && !(detail.revision >= 1 && detail.revision <= revision.current))) return
       if (detail.id === 'close') callbacks.current.close()
       else callbacks.current.act(detail.id)
     }

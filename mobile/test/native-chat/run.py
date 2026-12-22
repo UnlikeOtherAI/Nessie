@@ -15,6 +15,10 @@ def main():
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
             "ChannelsHome", "ChannelsHomeCache",
         ],
+        "section-menus": [
+            "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
+            "ChannelsHome", "ChannelsHomeCache", "StackBarModel", "SectionMenuCache",
+        ],
         "agent-conversations": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatCardCatalogue", "ConversationRules", "ConversationMove",
             "ChatSeeds", "AgentConversationList",

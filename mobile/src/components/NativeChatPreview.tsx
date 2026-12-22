@@ -26,7 +26,7 @@ const Screen = installedScreen
 // Keep the credential out of view props, navigation state, logs and persistent storage.
 export function useNativeChatPreview(
   runScript: (script: string) => void, locale: NativeLocale, refreshStatusInk: () => void,
-  formFactor: NativeShellInfo['formFactor'],
+  formFactor: NativeShellInfo['formFactor'], openTeamPicker: () => void,
 ) {
   const capabilities = nativeChatCapabilities(formFactor)
   const nativePages = capabilities.androidPages && !chatPreviewEnabled
@@ -107,7 +107,8 @@ export function useNativeChatPreview(
     revisions.current.clear()
     drawnScope.current = undefined
     unavailableMenus.current.clear()
-    setCreationOwner(null)
+    // The stack's home stays up while the page loads again, and what it offers to create with it.
+    setCreationOwner(current => capabilities.nativeStack && current !== null ? 'stack' : null)
     sendNativeStack({ t: 'reset' })
     clientsStackGeneration.current = null
     // The native stack decides whether `reset` clears a cached cold-start home
@@ -315,7 +316,9 @@ export function useNativeChatPreview(
   const overlayOpen = webMenuOpen || nativeSheetOpen
   const homeShowing = Boolean(home && destination?.kind === 'menu' && destination.address === '/channels'
     && !webMenuOpen)
-  const nativeChannelsRoot = Boolean(home && creationOwner === home.owner)
+  // The stack says itself when its home is on top; elsewhere the home is the page's to admit.
+  const nativeChannelsRoot = capabilities.nativeStack ? creationOwner !== null
+    : Boolean(home && creationOwner === home.owner)
   const androidPage = nativePages
     ? screens.find(item => !item.sheetFor && androidRoute.current.admits(item)) : undefined
   const active = nativePages ? androidRoute.current.presented(androidPage, painted)
@@ -344,9 +347,11 @@ export function useNativeChatPreview(
         if (nativeEvent.owner === owner) sendAction(nativeEvent)
       }} />)
   }
+  const offerCreation = (offered: boolean, owner: string) =>
+    setCreationOwner(current => offered ? owner : current === owner ? null : current)
   /** What the Channels home asks of the shell; anything else is the page's to answer. */
   const homeAction = (nativeEvent: NativeChatAction, owner: string) => {
-    if (nativeEvent.id === 'team-picker') runScript('window.__nessieToggleTeamMenu?.(16)')
+    if (nativeEvent.id === 'team-picker') openTeamPicker()
     else if (nativeEvent.id === 'account') runScript('window.__nessieToggleAccountMenu?.()')
     else if (nativeEvent.id === 'present-account-web') runScript('window.__nessieOpenWebAccountMenu?.()')
     else if (nativeEvent.id === 'create' && nativeEvent.value.startsWith('channel:')) {
@@ -355,8 +360,7 @@ export function useNativeChatPreview(
     } else if (nativeEvent.id === 'create' && ['project', 'channel', 'message', 'ticket'].includes(nativeEvent.value)) {
       runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
     } else if (nativeEvent.id === 'creation-available') {
-      if (nativeEvent.value === 'true') setCreationOwner(owner)
-      else setCreationOwner(current => current === owner ? null : current)
+      offerCreation(nativeEvent.value === 'true', owner)
     } else if (nativeEvent.id === 'status-ink') refreshStatusInk()
     else sendAction(nativeEvent)
   }
@@ -409,6 +413,7 @@ export function useNativeChatPreview(
           const top = nativeEvent.id === 'state' ? parseNativeStackTop(nativeEvent.value) : null
           if (top) setStackTop(current => current.kind === top.kind && current.depth === top.depth
             && current.bar === top.bar ? current : top)
+          else if (nativeEvent.id === 'creation-available') offerCreation(nativeEvent.value === 'true', 'stack')
           else if (nativeEvent.id !== 'state') onShell?.(nativeEvent.id, nativeEvent.value)
           return
         }
@@ -482,8 +487,10 @@ export function useNativeChatPreview(
     </>
   }
   // A dialog or menu the page opened while a native screen is on top shows over that screen.
-  // A native page or sheet also suspends the page's chrome, so it is not counted as one.
-  const webOverlay = (suspended: boolean) => webMenuOpen || (suspended && screens.length === 0)
+  // A native page or sheet also suspends the page's chrome, so it is not counted as one: the page
+  // says which it is, and one that does not is judged by whether the app has a page or sheet up.
+  const webOverlay = (suspended: boolean, dialog: boolean | null) =>
+    webMenuOpen || (screens.length === 0 && (dialog ?? suspended))
   // Keep the frame geometry stable while a web popover covers chat. A WebView
   // resize dismisses the section switcher, including the tap that just opened it.
   return { queueHandoff, receiveColumn, documentReady, active, homeShowing, nativeChannelsRoot, nativeSheetOpen,

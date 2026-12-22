@@ -3,7 +3,7 @@ import test from 'node:test'
 import { SCREEN_BAR_ICONS, type ScreenBar, type ScreenBarItem } from '@nessie/screen-bar'
 import type { NativeCopy } from '../i18n/native'
 import {
-  isNativeCreationAction, nativeStackBar, nativeStackSections, PAD_LIST_BAR_SLOTS,
+  isNativeCreationAction, nativeStackBar, nativeStackSections, nativeStackTab, PAD_LIST_BAR_SLOTS,
   parseNativeStackMessage, parseNativeStackTop,
 } from './native-stack'
 import { TABS } from './tabs'
@@ -16,6 +16,17 @@ const item = (id: string, over: Partial<ScreenBarItem> = {}): ScreenBarItem => (
 
 const bar = (over: Partial<ScreenBar> = {}): ScreenBar => ({
   title: 'Board', subtitle: null, leading: { kind: 'back', label: 'Back to Projects' }, items: [], ...over,
+})
+
+test('a chosen tab says where it leads, so the app can show it before the page is there', () => {
+  const projects = TABS.find(tab => tab.key === 'projects')
+  assert.ok(projects)
+  assert.deepEqual(nativeStackTab(projects, false, 'https://api.example'), {
+    t: 'tab', key: 'projects', reselect: false, path: projects.path, endpoint: 'https://api.example',
+  })
+  assert.deepEqual(nativeStackTab(projects, true, 'https://api.example'), { t: 'tab', key: 'projects', reselect: true })
+  assert.deepEqual(nativeStackTab(projects, false, null), { t: 'tab', key: 'projects', reselect: false })
+  assert.deepEqual(nativeStackTab(undefined, false, 'https://api.example'), { t: 'tab', key: '', reselect: false })
 })
 
 test('every screen-bar icon has a system symbol', () => {

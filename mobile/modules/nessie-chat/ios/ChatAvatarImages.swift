@@ -13,6 +13,13 @@ enum ChatAvatarImages {
     cache.totalCostLimit = 8 * 1024 * 1024
     return cache
   }()
+  /// The picture each source showed last. A view draws it at once and still reads the source again.
+  private static let shown: NSCache<NSString, UIImage> = {
+    let cache = NSCache<NSString, UIImage>()
+    cache.countLimit = 200
+    cache.totalCostLimit = 12 * 1024 * 1024
+    return cache
+  }()
   private static let session: URLSession = {
     let config = URLSessionConfiguration.ephemeral
     config.httpShouldSetCookies = false
@@ -26,13 +33,30 @@ enum ChatAvatarImages {
   private static let memoryObserver: NSObjectProtocol = NotificationCenter.default.addObserver(
     forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
   ) { _ in
-    Task { @MainActor in clearCache() }
+    Task { @MainActor in
+      clearCache()
+      forgetShown()
+    }
   }
 
   static func clearCache() {
     cache.removeAllObjects()
     teardownVectorRenderer()
   }
+
+  static func lastShown(_ source: String) -> UIImage? { shown.object(forKey: source as NSString) }
+
+  static func remember(_ image: UIImage?, for source: String) {
+    guard let image else {
+      shown.removeObject(forKey: source as NSString)
+      return
+    }
+    _ = memoryObserver
+    shown.setObject(image, forKey: source as NSString, cost: pixelCost(image))
+  }
+
+  /// Signing out takes every picture with it.
+  static func forgetShown() { shown.removeAllObjects() }
 
   private static func teardownVectorRenderer() {
     vectorTeardownTask?.cancel()

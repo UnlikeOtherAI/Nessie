@@ -192,6 +192,11 @@ final class WebScreenController: UIViewController {
   var bar: StackBar?
   var barIsRoot = false
   private(set) var wait: WebScreenWait?
+  /// A tab the person chose, up before the page is anywhere near it.
+  var awaitsRoute = false {
+    didSet { if awaitsRoute { spinner.startAnimating() } else { spinner.stopAnimating() } }
+  }
+  private let spinner = UIActivityIndicatorView(style: .medium)
   var hostedLive = false
   private var picture: UIView?
   private let cover = UIView()
@@ -232,6 +237,12 @@ final class WebScreenController: UIViewController {
     cover.frame = content.bounds
     cover.isHidden = wait == nil || picture != nil
     content.addSubview(cover)
+    spinner.translatesAutoresizingMaskIntoConstraints = false
+    cover.addSubview(spinner)
+    NSLayoutConstraint.activate([
+      spinner.centerXAnchor.constraint(equalTo: cover.centerXAnchor),
+      spinner.centerYAnchor.constraint(equalTo: cover.centerYAnchor)
+    ])
   }
 
   override func viewWillDisappear(_ animated: Bool) {

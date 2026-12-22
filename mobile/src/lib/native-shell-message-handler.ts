@@ -44,6 +44,8 @@ type Input = {
   ensureNativePushRegistration: () => void
   flushExternalAuthDelivery: () => void
   lastKnownScreen: LastKnownScreen
+  /** Where the page stood when it was sent on to a tab: that tab is chosen, whatever the page says of this place. */
+  leavingPath?: string | null
   markBooted: () => void
   noteEntryReady?: () => void
   noteBackState: (hasBackDepth: boolean) => void
@@ -66,6 +68,8 @@ type Input = {
   startScreenBarTransition: (transition: NativeScreenBarTransition) => void
   triggerHaptic: (kind: HapticKind) => void
 }
+
+const pathname = (path: string): string => path.replace(/[?#].*$/, '')
 
 /** Owns typed WebView-to-native bridge messages so the shell stays a layout. */
 export const handleNativeShellMessage = (message: NativeShellMessage, input: Input): void => {
@@ -103,6 +107,7 @@ export const handleNativeShellMessage = (message: NativeShellMessage, input: Inp
     // nessie:screen supersedes nessie:back-state for hardware Back
     // consumption once it starts arriving — see the back-state branch below.
     input.noteBackState(message.hasBack)
+    if (input.leavingPath && pathname(input.leavingPath) === pathname(message.path)) return
     const next = input.tabs ? navigationTabIndex(input.tabs, message.section, message.path)
       : tabIndexForSection(message.section)
     input.setIndex((current) => (current === next ? current : next))

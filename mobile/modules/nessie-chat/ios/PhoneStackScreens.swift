@@ -65,7 +65,7 @@ final class HomeScreenController: UIHostingController<AnyView> {
 
   var isCachedOnly: Bool { api == nil }
 
-  init(api: ChatAPI, palette: ChatPalette, inSplitColumn: Bool = false, action: @escaping (String, String) -> Void) {
+  init(api: ChatAPI, palette: ChatPalette, action: @escaping (String, String) -> Void) {
     self.api = api
     self.palette = palette
     self.actionHandler = action
@@ -73,18 +73,15 @@ final class HomeScreenController: UIHostingController<AnyView> {
     super.init(rootView: AnyView(EmptyView()))
     rootView = AnyView(LocalizedChatRoot(
       palette: palette,
-      content: ChannelsHomeView(
-        store: store, navigation: homeNavigation, inSplitColumn: inSplitColumn
-      ) { [weak self] id, value in self?.actionHandler(id, value) }))
+      content: ChannelsHomeView(store: store, navigation: homeNavigation) { [weak self] id, value in
+        self?.actionHandler(id, value)
+      }))
     navigationItem.backButtonDisplayMode = .minimal
     api.authorizationFailed = { [weak self] in self?.actionHandler("renew", "") }
     starting = Task { [store] in await store.start() }
   }
 
-  init(
-    cached: CachedChannelsHome, palette: ChatPalette, inSplitColumn: Bool = false,
-    action: @escaping (String, String) -> Void
-  ) {
+  init(cached: CachedChannelsHome, palette: ChatPalette, action: @escaping (String, String) -> Void) {
     self.api = nil
     self.palette = palette
     self.actionHandler = action
@@ -92,20 +89,23 @@ final class HomeScreenController: UIHostingController<AnyView> {
     super.init(rootView: AnyView(EmptyView()))
     rootView = AnyView(LocalizedChatRoot(
       palette: palette,
-      content: ChannelsHomeView(
-        store: store, navigation: homeNavigation, inSplitColumn: inSplitColumn
-      ) { [weak self] id, value in self?.actionHandler(id, value) }))
+      content: ChannelsHomeView(store: store, navigation: homeNavigation) { [weak self] id, value in
+        self?.actionHandler(id, value)
+      }))
     navigationItem.backButtonDisplayMode = .minimal
   }
 
-  func matchesCachedScope(of liveAPI: ChatAPI) -> Bool {
-    guard isCachedOnly else { return false }
-    let cached = store.cachedScope
-    return cached.endpoint == liveAPI.endpoint.absoluteString
-      && cached.userID == liveAPI.userID
-      && cached.organizationID == liveAPI.organizationID
-      && cached.teamID == liveAPI.teamID
+  func matchesCachedScope(of liveAPI: ChatAPI) -> Bool { isCachedOnly && isHome(of: liveAPI) }
+
+  /// Whose home this is.
+  var scope: CachedHomeScope {
+    let known = store.cachedScope
+    return CachedHomeScope(
+      endpoint: known.endpoint, userID: known.userID, organizationID: known.organizationID, teamID: known.teamID)
   }
+
+  /// True when this is the home of that session's person and team.
+  func isHome(of liveAPI: ChatAPI) -> Bool { scope == PhoneStackHost.scope(of: liveAPI) }
 
   func attach(api liveAPI: ChatAPI, action: @escaping (String, String) -> Void) {
     self.api = liveAPI
@@ -114,6 +114,14 @@ final class HomeScreenController: UIHostingController<AnyView> {
     store.attach(api: liveAPI)
     starting?.cancel()
     starting = Task { [store] in await store.start() }
+  }
+
+  /// Its session ended with the page. The rows stay for the next one.
+  func detach(action: @escaping (String, String) -> Void) {
+    starting?.cancel()
+    api = nil
+    actionHandler = action
+    store.detach()
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -143,85 +151,6 @@ final class HomeScreenController: UIHostingController<AnyView> {
   func dispose() {
     starting?.cancel()
     store.stop()
-  }
-}
-
-/// A section's list, published by the page and drawn natively. Its bar is the page's own
-/// descriptor for that list.
-final class MenuScreenController: UIHostingController<AnyView> {
-  let state = MenuColumnState()
-  var layerKey: String?
-  var bar: StackBar?
-  var barIsRoot = false
-  private(set) var menuID: String?
-  var menuOwner: String?
-  var routeKey: String
-  var address: String
-  /// The row the person pressed last: the name of the screen it opens, before that screen says so.
-  private(set) var pressedTitle: String?
-  private let palette: ChatPalette
-  private let topBackdrop = StackTopBackdrop()
-
-  init(
-    routeKey: String, address: String, palette: ChatPalette,
-    command: @escaping (_ owner: String, _ revision: Int, _ id: String, _ value: String) -> Void
-  ) {
-    self.routeKey = routeKey
-    self.address = address
-    self.palette = palette
-    super.init(rootView: AnyView(EmptyView()))
-    let list = MenuColumnView(state: state) { [weak self] revision, id, value in
-      guard let self, let owner = self.menuOwner else { return }
-      if id != "presented" {
-        self.pressedTitle = self.state.snapshot?.model.entries.first { $0.id == id }?.title
-      }
-      command(owner, revision, id, value)
-    }
-    rootView = AnyView(LocalizedChatRoot(palette: palette, content: StackMenuSurface(list: list)))
-    navigationItem.backButtonDisplayMode = .minimal
-  }
-
-  @MainActor required dynamic init?(coder aDecoder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-  func update(owner: String, routeKey: String, revision: Int, model: MenuColumn) {
-    menuOwner = owner
-    self.routeKey = routeKey
-    menuID = model.id
-    state.snapshot = MenuColumnSnapshot(revision: revision, model: model, owner: owner)
-  }
-
-  override func viewDidLoad() {
-    super.viewDidLoad()
-    view.backgroundColor = UIColor(palette.list)
-    topBackdrop.attach(to: view, rail: UIColor(palette.rail))
-  }
-
-  override func viewDidLayoutSubviews() {
-    super.viewDidLayoutSubviews()
-    topBackdrop.sendToBack(in: view)
-  }
-
-  func updateSurface(_ color: UIColor, rail: UIColor) {
-    viewIfLoaded?.backgroundColor = color
-    topBackdrop.update(rail)
-  }
-
-  override func viewDidAppear(_ animated: Bool) {
-    super.viewDidAppear(animated)
-    NativeChatStatusInk.refresh?()
-  }
-}
-
-private struct StackMenuSurface: View {
-  @EnvironmentObject private var palette: ChatPalette
-  let list: MenuColumnView
-
-  var body: some View {
-    ZStack {
-      palette.list.ignoresSafeArea(edges: .bottom)
-      list
-    }
-    .accessibilityIdentifier("nessie.interface.navigation")
   }
 }
 
@@ -336,8 +265,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
     if let route = FinanceRoute(path) {
       let page = FinancePage(api: api, route: route, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-      rootView = AnyView(LocalizedChatRoot(
-        palette: palette, content: page.modifier(InstalledReleasePrompt(user: api.userID))))
+      show(page)
       api.authorizationFailed = { send("renew", "") }
       return
     }
@@ -428,22 +356,26 @@ final class ChatScreenController: UIHostingController<AnyView> {
 
 /// Placeholder shown on the iPad Channels detail floor before a conversation opens or when empty.
 final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
+  /// It stands where a team's Channels list will, and is coloured as that list.
+  let list: Bool
   private let palette: ChatPalette
   private let topBackdrop = StackTopBackdrop()
+  private var floor: Color { list ? palette.list : palette.surface }
 
-  init(palette: ChatPalette, loading: Bool) {
+  init(palette: ChatPalette, loading: Bool, list: Bool = false) {
     self.palette = palette
+    self.list = list
     super.init(rootView: AnyView(EmptyView()))
     navigationItem.backButtonDisplayMode = .minimal
     let view = Group {
       if loading {
-        ProgressView().tint(palette.link)
+        LateLoadingMark().tint(list ? palette.railInk : palette.link)
       } else {
         ContentUnavailableView(L("Choose a conversation"), systemImage: "bubble.left.and.bubble.right")
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
-    .background(palette.surface.ignoresSafeArea(edges: .bottom))
+    .background(floor.ignoresSafeArea(edges: .bottom))
     .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
     rootView = AnyView(LocalizedChatRoot(palette: palette, content: view))
   }
@@ -452,7 +384,7 @@ final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    view.backgroundColor = UIColor(palette.surface)
+    view.backgroundColor = UIColor(floor)
     topBackdrop.attach(to: view, rail: UIColor(palette.rail))
   }
 
@@ -476,6 +408,18 @@ private struct AdminPageRoot: View {
       DevPage(api: api, path: api.path, action: action)
     } else {
       NativeAdminPage(api: api, action: action) { EmptyView() }
+    }
+  }
+}
+
+/// A loading mark for a wait long enough to notice. In a shorter one it would only flash.
+struct LateLoadingMark: View {
+  @State private var late = false
+
+  var body: some View {
+    ProgressView().opacity(late ? 1 : 0).task {
+      try? await Task.sleep(for: .milliseconds(600))
+      late = true
     }
   }
 }

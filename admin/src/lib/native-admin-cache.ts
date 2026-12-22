@@ -30,6 +30,7 @@ let readiness: Promise<ServiceWorker> | undefined
 let currentVersion: string | null = null
 let currentReleaseVersion: string | null = null
 let lastApiFailureCheck = -Infinity
+let declinedVersion: string | undefined
 const recoveryPrompts = new Set<string>()
 let epoch = 0
 let lastCheck = -Infinity
@@ -189,7 +190,8 @@ export const checkNativeAdminUpdate = (manual = false, reloadIfCurrent = manual,
       ])
       if (captured !== epoch || snapshot.updating) return
       if (status.cacheable === false) return
-      if (release.version !== currentVersion && (manual || status.dismissed !== release.version)) {
+      const declined = status.dismissed === release.version || declinedVersion === release.version
+      if (release.version !== currentVersion && (manual || !declined)) {
         // Discovery must not reset a decision or retry error already on screen.
         if (snapshot.release?.version === release.version) return
         if (apiFailure && recoveryPrompts.has(release.version)) return
@@ -212,14 +214,14 @@ export const checkNativeAdminUpdateAfterApiFailure = (): void => {
   lastApiFailureCheck = Date.now()
   void checkNativeAdminUpdate(true, false, true)
 }
+/** "Not now" closes the prompt whatever the worker says; it only remembers the answer for the next document. */
 export const dismissNativeAdminUpdate = async (): Promise<void> => {
   const release = snapshot.release
   if (!release || snapshot.updating) return
-  const captured = ++epoch
-  try {
-    await command({ action: 'dismiss', version: release.version })
-    if (epoch === captured) publish({ ...EMPTY, availableRelease: release })
-  } catch { if (epoch === captured) publish({ release, updating: false, failed: true }) }
+  ++epoch
+  declinedVersion = release.version
+  publish({ ...EMPTY, availableRelease: release })
+  await command({ action: 'dismiss', version: release.version }).catch(() => undefined)
 }
 /** Reopen the known candidate without requiring another successful network check. */
 export const showNativeAdminUpdate = (): void => {

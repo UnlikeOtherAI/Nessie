@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Platform, StyleSheet } from 'react-native'
 import { requireOptionalNativeModule } from 'expo-modules-core'
 import { loadNativeChatView, type NativeChatAction } from '../../modules/nessie-chat'
 import { ADMIN_URL } from '../app-variant'
 import { isNativeFileExportSource } from '../lib/native-file-export'
 import { readTeamPickerModel } from '../lib/native-team-picker-model'
-import type { TeamPicker } from '../../modules/nessie-chat/catalogue.generated'
+import {
+  cancelTeamPickerScript, openTeamPickerScript, TeamPickerSession, type TeamPickerSnapshot,
+} from '../lib/native-team-picker-session'
 import { AndroidTeamPicker } from './AndroidTeamPicker'
 import { AndroidPage, hasAndroidPages } from './AndroidPages'
+import { sendNativeStack } from './NativeChatCapabilities'
 import { nativeChatPalette } from './native-chat-palette'
 import type { NativeLocale } from '../i18n/native'
 import { applyNativeFocusChrome } from './native-focus-chrome'
@@ -22,15 +25,33 @@ export const nativeTeamPickerAvailable = androidPicker || Boolean(Picker)
 let restoreAndroidTrigger: (() => void) | undefined
 export const rememberAndroidTeamPickerTrigger = (restore: () => void) => { restoreAndroidTrigger = restore }
 
-type Snapshot = { owner: string; revision: number; model: TeamPicker }
 type Message = { owner?: unknown; revision?: unknown; epoch?: unknown; picker?: unknown }
 
-/** The installed renderer takes display data from the current document. It never receives a session grant. */
+/**
+ * The installed renderer takes display data from the current document. It never receives a session grant.
+ * On iOS the sheet is up from the press (`TeamPickerSession`); Android opens it when the page has its rows.
+ */
 export function useNativeTeamPicker(runScript: (script: string) => void) {
   const document = useRef(0)
   const ready = useRef(false)
   const revisions = useRef(new Map<string, number>())
-  const [snapshot, setSnapshot] = useState<Snapshot | null>(null)
+  const [snapshot, setSnapshot] = useState<TeamPickerSnapshot | null>(null)
+  const asked = useRef(0)
+  const [session] = useState(() => new TeamPickerSession({
+    command: (picker, id) => {
+      const detail = { id, owner: picker.owner, epoch: document.current, revision: picker.revision }
+      runScript("window.dispatchEvent(new CustomEvent('nessie:team-picker-command',{detail:" + JSON.stringify(detail) + '}))')
+    },
+    opening: team => sendNativeStack({ t: 'team', user: null, organization: '', team: '', ...team }),
+    cancel: () => runScript(cancelTeamPickerScript),
+    changed: setSnapshot,
+  }))
+  useEffect(() => () => session.forget(), [session])
+  /** The person pressed the team switcher. */
+  const request = useCallback(() => {
+    if (!installed) runScript('window.__nessieToggleTeamMenu?.(16)')
+    else if (session.request()) runScript(openTeamPickerScript(++asked.current))
+  }, [runScript, session])
   const presented = useRef(false)
   useEffect(() => {
     if (!androidPicker) return
@@ -47,7 +68,7 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
     document.current++
     ready.current = false
     revisions.current.clear()
-    setSnapshot(null)
+    session.documentLeft()
   }
   const documentReady = (url: string) => {
     if (!nativeTeamPickerAvailable || !isNativeFileExportSource(url, ADMIN_URL)) return
@@ -55,6 +76,7 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
     if (!document.current) document.current++
     runScript('window.__nessieTeamPickerEpoch=' + document.current
       + ";window.dispatchEvent(new Event('nessie:team-picker-ready'));")
+    if (session.waiting) runScript(openTeamPickerScript(asked.current))
   }
   const receive = (raw: unknown, source: string) => {
     if (!raw || typeof raw !== 'object') return
@@ -67,14 +89,11 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
     const model = picker === null ? null : readTeamPickerModel(picker)
     if (picker !== null && model === null) return
     revisions.current.set(owner, revision)
-    if (model) setSnapshot({ owner, revision, model })
-    else setSnapshot(previous => previous?.owner === owner ? null : previous)
+    if (model) session.receive({ owner, revision, model })
+    else session.withdraw(owner)
   }
   const send = ({ nativeEvent }: { nativeEvent: NativeChatAction }) => {
-    if (!snapshot || !ready.current || nativeEvent.owner !== snapshot.owner
-      || (nativeEvent.id !== 'close' && nativeEvent.revision !== snapshot.revision)) return
-    const detail = { id: nativeEvent.id, owner: snapshot.owner, epoch: document.current, revision: snapshot.revision }
-    runScript("window.dispatchEvent(new CustomEvent('nessie:team-picker-command',{detail:" + JSON.stringify(detail) + '}))')
+    if (nativeEvent.owner) session.press(nativeEvent.owner, nativeEvent.id)
   }
   const render = (presentation: NativeShellPresentation, language: NativeLocale) => {
     const theme = applyNativeFocusChrome(presentation)
@@ -95,6 +114,6 @@ export function useNativeTeamPicker(runScript: (script: string) => void) {
         accent: theme.accent, onAccent: theme.phoneOnAccent, ...theme.chatColors, language }}
       style={styles.presenter} onAction={send} />
   }
-  return { receive, documentReady, retire, render, open: snapshot !== null }
+  return { receive, documentReady, retire, render, request, forget: () => session.forget(), open: snapshot !== null }
 }
 const styles = StyleSheet.create({ presenter: { position: 'absolute', width: 1, height: 1 } })

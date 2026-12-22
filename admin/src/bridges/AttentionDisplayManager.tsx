@@ -35,6 +35,27 @@ export const attentionBadgeCounts = (
   }
 }
 
+type Read<T> = { data: T | undefined; isPending: boolean }
+
+/**
+ * What the badges say now. Null while a page that has just started still reads its own counts: nothing is
+ * said then, so the badges a reload finds on the app's tabs and icon stay instead of going out and back.
+ * A page that has spoken reads again for another team, whose counts the last ones are not.
+ */
+export const attentionDisplay = (
+  focusModeEnabled: boolean,
+  channels: Read<Parameters<typeof attentionBadgeCounts>[0]>,
+  attention: Read<Exclude<Parameters<typeof attentionBadgeCounts>[1], undefined>>,
+  spoken: boolean,
+): ReturnType<typeof attentionBadgeCounts> | null => {
+  if (focusModeEnabled) return { badges: { channels: 0, knowledge: 0, projects: 0 }, total: 0 }
+  if (!spoken && (channels.isPending || attention.isPending)) return null
+  return attentionBadgeCounts(channels.data ?? [], attention.data)
+}
+
+/** This document has said what its badges are. */
+let spoken = false
+
 const setBrowserBadgeCount = (total: number): void => {
   if (typeof navigator === 'undefined') return
   const browser = navigator as BadgingNavigator
@@ -50,13 +71,18 @@ const setBrowserBadgeCount = (total: number): void => {
 // projects the result into the native shell's tab/icon badges.
 export const AttentionDisplayManager = () => {
   const { focusModeEnabled } = useFocusMode()
-  const { data: channels = [] } = useChannels()
-  const { data: attention } = useAttentionSummary()
+  const { data: channels, isPending: channelsPending } = useChannels()
+  const { data: attention, isPending: attentionPending } = useAttentionSummary()
 
   useEffect(() => {
-    const counts = focusModeEnabled
-      ? { badges: { channels: 0, knowledge: 0, projects: 0 }, total: 0 }
-      : attentionBadgeCounts(channels, attention)
+    const counts = attentionDisplay(
+      focusModeEnabled,
+      { data: channels, isPending: channelsPending },
+      { data: attention, isPending: attentionPending },
+      spoken,
+    )
+    if (!counts) return
+    spoken = true
     if (isReactNativeWebView()) {
       ;(window as NativeShellWindow).ReactNativeWebView?.postMessage(JSON.stringify({
         badges: counts.badges,
@@ -66,7 +92,7 @@ export const AttentionDisplayManager = () => {
     }
     if (isDesktopApp()) setDesktopBadgeCount(counts.total)
     else setBrowserBadgeCount(counts.total)
-  }, [attention, channels, focusModeEnabled])
+  }, [attention, attentionPending, channels, channelsPending, focusModeEnabled])
 
   return null
 }

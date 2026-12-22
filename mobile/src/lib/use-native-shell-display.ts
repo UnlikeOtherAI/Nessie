@@ -75,12 +75,12 @@ export const useNativeShellDisplay = () => {
     return () => subscription.remove()
   }, [androidScreenShape])
 
-  const keyboardOverlap = useIosKeyboardOverlap(windowWidth, windowHeight)
+  const { overlap: keyboardOverlap, forget: forgetKeyboard } = useIosKeyboardOverlap(windowWidth, windowHeight)
   const keyboardOpen = keyboardOverlap > 0
   const androidKeyboardOpen = useAndroidKeyboardOpen()
 
   return {
-    androidKeyboardOpen, androidLandscape, insets, keyboardOpen, keyboardOverlap,
+    androidKeyboardOpen, androidLandscape, forgetKeyboard, insets, keyboardOpen, keyboardOverlap,
     duoLayout: APP_VARIANT.id === 'nessie' ? duoLayout : null,
     largePhoneLandscape, nativeFormFactor, screenDimensions, tablet, windowHeight, windowWidth,
   }

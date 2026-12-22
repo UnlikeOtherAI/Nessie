@@ -278,6 +278,7 @@ final class ChatAPI: ObservableObject {
 
   private func responseData(for request: URLRequest, path: String) async throws -> Data {
     try await withRenewal(request, path: path) { req, notify in
+      guard isActive else { throw CancellationError() }
       let (data, response) = try await session.data(for: req)
       try check(response, for: req, data, notifyRenewal: notify)
       return data

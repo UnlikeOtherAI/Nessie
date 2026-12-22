@@ -238,6 +238,16 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
   private var activeWidth: CGFloat = PadColumnSizing.defaultWidth
   /// The person went back to the sections; the page still stands where it was.
   private var browsing = false
+  /// The section the person chose, whose list is up before the page has arrived there.
+  private var chosen: Choice?
+  private struct Choice {
+    let key: String
+    let leaving: String?
+    let expiry: DispatchWorkItem
+  }
+  /// A section's rows as they were last time, and where new ones are kept.
+  var keptRows: (String) -> MenuColumn? = { _ in nil }
+  var keepRows: (String, PhoneStackHost.Menu) -> Void = { _, _ in }
   private var signedIn = false
   private var covered = false
   private var wide = true
@@ -598,6 +608,8 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
   }
 
   func show(_ next: PhoneStackHost.Menu) {
+    // The section the page is leaving says its last word while the chosen one is up already.
+    if let leaving = chosen?.leaving, leaving == next.routeKey { return }
     menu = next
     // The list on screen takes its newer rows at once; another section's list waits for the column to move.
     if let screen, screen.menuID == next.model.id {
@@ -652,6 +664,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
 
   /// Signed out, loading or between documents.
   func reset() {
+    endChoice()
     cancelActiveResize()
     settling?.cancel()
     settling = nil
@@ -675,8 +688,47 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
     browsing = false
     if state.selected != key { state.selected = key }
     toShell("section", key)
-    // The section the page already stands in opens at once. Another waits for the page to arrive there.
-    if key == sections.selected, key == sections.current { settle() }
+    // The section the page already stands in opens at once, and so does one whose rows are known.
+    // Any other waits for the page to arrive there.
+    endChoice()
+    let leaving = menu?.routeKey
+    if key == sections.selected, key == sections.current {
+      settle()
+    } else if key == "channels" ? homeController != nil : keep(key) {
+      let expiry = DispatchWorkItem { [weak self] in
+        self?.chosen = nil
+        self?.settle()
+      }
+      chosen = Choice(key: key, leaving: leaving, expiry: expiry)
+      DispatchQueue.main.asyncAfter(deadline: .now() + 4, execute: expiry)
+      settle()
+    }
+  }
+
+  private func endChoice() {
+    chosen?.expiry.cancel()
+    chosen = nil
+  }
+
+  /// Put a section's own rows in the column, without the page. False when none are known.
+  private func keep(_ key: String) -> Bool {
+    guard let rows = keptRows(key) else { return false }
+    let next = menuScreen()
+    next.restore(rows)
+    screen = next
+    menu = nil
+    listBar = nil
+    return true
+  }
+
+  private func menuScreen() -> MenuScreenController {
+    let command: MenuScreenController.Command = { [weak self] owner, revision, id, value in
+      self?.command(owner, revision, id, value)
+    }
+    let next = MenuScreenController(
+      routeKey: menu?.routeKey ?? "", address: "", palette: palette, command: command)
+    next.open = { [weak self] address in self?.toShell("open", address) }
+    return next
   }
 
   /// One change of route says several things in a row (the route, its list, its section):
@@ -691,20 +743,21 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
   private func settle() {
     settling?.cancel()
     settling = nil
-    let showsList = signedIn && listSection != nil && !browsing && sections.selected == sections.current
+    if let key = chosen?.key, key == listSection, key == sections.selected, key == sections.current { endChoice() }
+    let section = chosen?.key ?? listSection
+    let showsList = signedIn && section != nil && !browsing && (chosen != nil || sections.selected == sections.current)
     var next: [UIViewController] = [root]
     if showsList {
-      if listSection == "channels", let homeController {
+      if section == "channels", let homeController {
         next.append(homeController)
       } else {
         if screen == nil || (menu != nil && screen?.menuID != nil && screen?.menuID != menu?.model.id) {
-          screen = MenuScreenController(routeKey: menu?.routeKey ?? "", address: "", palette: palette) {
-            [weak self] owner, revision, id, value in self?.command(owner, revision, id, value)
-          }
+          screen = menuScreen()
           listBar = nil
         }
         if let menu, let screen, screen.menuID == nil || screen.menuID == menu.model.id {
           screen.update(owner: menu.owner, routeKey: menu.routeKey, revision: menu.revision, model: menu.model)
+          if let section, menu.model.isSettled { keepRows(section, menu) }
         }
         if let screen { next.append(screen) }
       }
@@ -742,7 +795,8 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
       StackBarBuilder.applyColumn(
         shellBar, title: nil, team: true, extra: nil, to: root, palette: palette, actions: actions)
     }
-    let target: UIViewController? = (listSection == "channels" && homeController != nil) ? homeController : screen
+    let section = chosen?.key ?? listSection
+    let target: UIViewController? = (section == "channels" && homeController != nil) ? homeController : screen
     guard let target else { return }
     let title: String?
     if target === homeController {
@@ -751,7 +805,7 @@ final class PadColumns: NSObject, UINavigationControllerDelegate, UIGestureRecog
       title = screen?.state.snapshot?.model.label ?? sections.items.first { $0.key == sections.current }?.title
     }
     // New conversations, channels and projects start from the Channels list, as on an iPhone.
-    let creation = sections.current == "channels" ? sections.creation : []
+    let creation = (chosen?.key ?? sections.current) == "channels" ? sections.creation : []
     let key = BarKey(bar: shellBar, title: title, creation: creation)
     guard key != listBar else { return }
     listBar = key

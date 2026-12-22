@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { documentAfterSignal, isCancelledNativeLoad, isMainDocumentHttpError, reduceNativeLoadState } from './native-load-recovery'
+import {
+  documentAfterSignal, isCancelledNativeLoad, isMainDocumentHttpError, nativeRetryDelay, reduceNativeLoadState,
+} from './native-load-recovery'
 
 test('the active document may report its first valid route after the watchdog expires', () => {
   const slow = documentAfterSignal('loading', 'timeout')
@@ -26,6 +28,13 @@ test('a later navigation failure also exposes recovery after a successful boot',
   assert.equal(reduceNativeLoadState('ready', 'start'), 'loading')
   assert.equal(reduceNativeLoadState('ready', 'retry'), 'loading')
   assert.equal(reduceNativeLoadState('ready', 'fail'), 'unavailable')
+})
+
+test('the app asks again by itself, soon after a failure and later for a page that is only slow', () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 9].map(attempt => nativeRetryDelay('failed', attempt)),
+    [2_000, 4_000, 8_000, 16_000, 30_000, 30_000])
+  assert.deepEqual([0, 1, 2, 9].map(attempt => nativeRetryDelay('timed-out', attempt)),
+    [60_000, 120_000, 240_000, 240_000])
 })
 
 test('subresource HTTP failures never replace the main document', () => {

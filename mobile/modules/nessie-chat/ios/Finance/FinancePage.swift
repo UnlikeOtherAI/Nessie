@@ -121,6 +121,7 @@ private struct FinanceAdmission: View {
           FinanceTerms(api: api, document: status["document"], path: route.path,
                        decline: { action("navigate", "/channels") }, refresh: { retry += 1 })
             .id(status["document"]["contentSha256"].text)
+            .navigationTitle(financeCopy("terms.screenTitle"))
         }
       } else { NessieSpinner(financeCopy("cash.loading")) }
     }
@@ -131,23 +132,40 @@ private struct FinanceAdmission: View {
     status = nil
     errorKey = nil
     do {
-      let profile = try await api.get("/api/auth/me")
-      try Task.checkCancellation()
-      let context = profile["context"]
-      guard api.isActive, profile["user"].id == api.userID, context["teamId"].text == api.teamID,
-        context["organizationId"].text == api.organizationID, context["teamInterface"].text != "family",
-        context["allowedSections"] == .null || context["allowedSections"].items.contains(.string("finance"))
-      else { errorKey = "financeNativeSummary.state.denied"; return }
-      superAdmin = profile["user"]["superAdmin"].yes
-      sessionID = profile["session"]["sessionId"].text
-      let language = chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en"
-      let result = try await api.get("/api/v1/finance/terms/status?locale=" + language)
-      try Task.checkCancellation()
-      guard api.isActive, FinanceTerms.valid(result, language: language) else { throw URLError(.badServerResponse) }
-      status = result
+      guard let admitted = try await FinanceAdmitted.read(api) else {
+        errorKey = "financeNativeSummary.state.denied"
+        return
+      }
+      superAdmin = admitted.superAdmin
+      sessionID = admitted.sessionID
+      status = admitted.terms
     } catch {
       if !Task.isCancelled { errorKey = "terms.loadError" }
     }
+  }
+}
+
+/// How this person stands to Finance in this team, with the terms they have or have not accepted.
+struct FinanceAdmitted {
+  let terms: ChatValue
+  let sessionID: String
+  let superAdmin: Bool
+
+  /// Nil for someone Finance is closed to.
+  @MainActor static func read(_ api: ChatAPI) async throws -> Self? {
+    let profile = try await api.get("/api/auth/me")
+    try Task.checkCancellation()
+    let context = profile["context"]
+    guard api.isActive, profile["user"].id == api.userID, context["teamId"].text == api.teamID,
+      context["organizationId"].text == api.organizationID, context["teamInterface"].text != "family",
+      context["allowedSections"] == .null || context["allowedSections"].items.contains(.string("finance"))
+    else { return nil }
+    let language = chatLocale().language.languageCode?.identifier == "cs" ? "cs" : "en"
+    let terms = try await api.get("/api/v1/finance/terms/status?locale=" + language)
+    try Task.checkCancellation()
+    guard api.isActive, FinanceTerms.valid(terms, language: language) else { throw URLError(.badServerResponse) }
+    return Self(
+      terms: terms, sessionID: profile["session"]["sessionId"].text, superAdmin: profile["user"]["superAdmin"].yes)
   }
 }
 

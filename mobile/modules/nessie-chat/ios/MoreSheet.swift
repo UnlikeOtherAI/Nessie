@@ -43,6 +43,8 @@ enum MoreSheetPresenter {
       controller.prefersGrabberVisible = true
     }
     presented = host
+    // A section chosen here leaves the field that has the keyboard, so nothing brings it back afterwards.
+    root.view.window?.endEditing(true)
     root.present(host, animated: true)
   }
 

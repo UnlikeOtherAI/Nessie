@@ -3,7 +3,8 @@ import SwiftUI
 
 /// `/search` — Native cross-entity full-text and semantic search.
 struct GlobalSearchNativePage: View {
-  let api: ChatAPI
+  /// Nil until the app has its session. What is typed meanwhile is searched for then.
+  let api: ChatAPI?
   let navigate: (String) -> Void
 
   @State private var query: String
@@ -11,7 +12,7 @@ struct GlobalSearchNativePage: View {
   @State private var phase: NessieLoadPhase<[ChatValue]> = .loaded([])
   @State private var searched = false
 
-  init(api: ChatAPI, initialQuery: String, initialMode: String, navigate: @escaping (String) -> Void) {
+  init(api: ChatAPI?, initialQuery: String, initialMode: String, navigate: @escaping (String) -> Void) {
     self.api = api
     self.navigate = navigate
     _query = State(initialValue: initialQuery)
@@ -63,11 +64,16 @@ struct GlobalSearchNativePage: View {
         })
       }
     }
-    .navigationTitle(projectsText("search.title"))
-    .task(id: query + "|" + mode) {
+    .sectionTitle(projectsText("search.title"))
+    .task(id: Asked(query: query, mode: mode, session: api.map(ObjectIdentifier.init))) {
       try? await Task.sleep(nanoseconds: 250_000_000)
       await runSearch()
     }
+  }
+
+  private struct Asked: Equatable {
+    let query, mode: String
+    let session: ObjectIdentifier?
   }
 
   private func runSearch() async {
@@ -78,6 +84,7 @@ struct GlobalSearchNativePage: View {
       return
     }
     phase = .loading
+    guard let api else { return }
     let wireMode = mode == "semantic" ? "hybrid" : "lexical"
     let path = "/api/v1/messaging/search?query=" + ClientsLink.segment(trimmed) + "&mode=" + wireMode
     do {

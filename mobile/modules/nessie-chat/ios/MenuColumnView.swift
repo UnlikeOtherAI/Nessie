@@ -9,7 +9,11 @@ struct MenuColumnSnapshot: Decodable {
 }
 
 final class MenuColumnState: ObservableObject {
-  @Published var snapshot: MenuColumnSnapshot?
+  @Published var snapshot: MenuColumnSnapshot? {
+    didSet { continues = oldValue != nil && oldValue?.owner == snapshot?.owner }
+  }
+  /// False when the rows come from another publisher than the last ones: the kept rows gave way to the page's.
+  private(set) var continues = false
 }
 
 struct CatalogueTitle: View {
@@ -422,14 +426,14 @@ struct MenuColumnView: View {
     if let snapshot = state.snapshot {
       let lanes = menuIconLanes(snapshot.model.entries)
       List {
-        ForEach(snapshot.model.entries, id: \.id) { entry in
+        ForEach(Array(zip(snapshot.model.identities, snapshot.model.entries)), id: \.0) { _, entry in
           let selected = palette.color("selection", default: palette.accent.opacity(0.16))
           let fill = entry.selected == true ? selected : entry.ancestor == true ? selected.opacity(0.5) : .clear
           let row = MenuColumnEntry(entry: entry,
             iconLane: lanes.contains(entry.id),
             press: { command(snapshot.revision, $0, "") },
             move: { target in
-              if let position = entry.reorder?.position { pendingMove = (entry.id, position) }
+              begin(entry.id, in: snapshot.model)
               command(snapshot.revision, entry.id, target)
             })
           Group {
@@ -441,6 +445,7 @@ struct MenuColumnView: View {
                       $0.id == source && $0.reorderGroup == group
                     })
                   else { return false }
+                  begin(source, in: snapshot.model)
                   command(snapshot.revision, source, entry.id)
                   return true
                 }
@@ -460,9 +465,10 @@ struct MenuColumnView: View {
             .listRowSeparator(.hidden).accessibilityHidden(true)
         }
       }
-      // Expanding or collapsing a group adds or removes rows. Keyed on the row
-      // ids so selection and badge updates stay instant.
-      .animation(reduceMotion ? nil : disclosureAnimation, value: snapshot.model.entries.map(\.id))
+      // Rows move when the person opens or closes a group, or moves one of them. Rows that arrive, on
+      // the way from the kept list to the page's, are in their place at once.
+      .animation(reduceMotion || !state.continues ? nil : disclosureAnimation, value: snapshot.model.openGroups)
+      .animation(reduceMotion || pendingMove == nil ? nil : disclosureAnimation, value: snapshot.model.identities)
       .listStyle(.plain).scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 38)
         .listRowSpacing(2)
@@ -481,5 +487,10 @@ struct MenuColumnView: View {
           }
         }
     }
+  }
+
+  private func begin(_ id: String, in rows: MenuColumn) {
+    guard let position = rows.entries.first(where: { $0.id == id })?.reorder?.position else { return }
+    pendingMove = (id, position)
   }
 }

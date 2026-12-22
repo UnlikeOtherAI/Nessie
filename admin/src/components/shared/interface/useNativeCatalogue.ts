@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
-import { nativeChromeSuspended, nativeMenuSuspended, subscribeNativeChromeSuspended } from '../../../navigation/full-bleed-layers'
+import {
+  nativeChromeSuspended, nativeMenuSuspended, onlyWebLayersOpen, subscribeNativeChromeSuspended,
+} from '../../../navigation/full-bleed-layers'
 import { siteAgentPageRoots } from '../../../lib/site-agent-page'
 import { isCurrentTeamContent, readTeamContentContext, subscribeTeamContent } from '../../../lib/team-content-context'
 import { useNativeStack } from '../../../navigation/native-stack'
@@ -9,15 +11,19 @@ import { useNativeStack } from '../../../navigation/native-stack'
 // copy beside the window (NativeListColumn): there is no place on screen to test.
 const inOwnColumn = (root: HTMLElement) => root.closest('[data-nessie-native-list-column]') !== null
 
-function catalogueFrame(root: HTMLElement, nativeStack: boolean) {
+// A phone's native stack draws a section's list on a screen of its own.
+const onStackScreen = (root: HTMLElement, nativeStack: boolean) =>
+  nativeStack && root.closest('.phone-contextual-root') !== null
+
+function catalogueFrame(root: HTMLElement, nativeStack: boolean, beneathDialog: boolean) {
   const box = root.getBoundingClientRect()
   if (!root.isConnected || root.closest('[inert],[hidden],[aria-hidden="true"]')
     || box.width <= 0 || box.height <= 0) return null
   const ownColumn = inOwnColumn(root)
-  const contextualStack = nativeStack && root.closest('.phone-contextual-root')
+  const contextualStack = onStackScreen(root, nativeStack)
   if (!ownColumn && !contextualStack
     && (box.top < -1 || box.left < -1 || box.right > innerWidth + 1 || box.bottom > innerHeight + 1)) return null
-  if (!siteAgentPageRoots(document).some(layer => layer.contains(root))) return null
+  if (!beneathDialog && !siteAgentPageRoots(document).some(layer => layer.contains(root))) return null
   if (ownColumn) return { left: 0, top: 0, width: box.width, height: box.height }
   if (contextualStack) return { left: box.left, top: box.top, width: box.width, height: box.height }
   const points = [[.5, .5], [.25, .25], [.25, .75], [.75, .25], [.75, .75]] as const
@@ -93,11 +99,16 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     }
     const hide = () => withdraw(false)
     const suspended = kind === 'menu' ? nativeMenuSuspended : nativeChromeSuspended
+    // The app shows the page's dialogs over a list it draws on a screen of its own. The rows still
+    // go out, so an update prompt never leaves a section empty; only presses wait for the dialog.
+    const beneathDialog = () => kind === 'menu' && onlyWebLayersOpen()
+      && (inOwnColumn(element) || onStackScreen(element, nativeStack))
     const capture = () => {
-      if (suspended()) return null
+      const beneath = suspended() && beneathDialog()
+      if (suspended() && !beneath) return null
       const epoch = target.__nessieNativeChatEpoch
       if (!epoch || !Number.isSafeInteger(epoch) || epoch < 1 || !scope.key || !isCurrentTeamContent(scope)) return null
-      const bounds = catalogueFrame(element, nativeStack)
+      const bounds = catalogueFrame(element, nativeStack, beneath)
       const column = bounds && read.current(element, navigation)
       return column && { ...column, bounds, epoch, signature: JSON.stringify([epoch, bounds, column.model]) }
     }
@@ -141,7 +152,7 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
       navigation.setAttribute('aria-hidden', 'true')
     }
     const act = (event: Event) => {
-      if (presentedRevision !== revision) return
+      if (presentedRevision !== revision || suspended()) return
       const current = currentSnapshot(event)
       if (!current || typeof current.detail.id !== 'string') return
       const { detail: { id, to }, snapshot } = current
@@ -158,7 +169,9 @@ export function useNativeCatalogue(root: RefObject<HTMLElement | null>, nav: Ref
     const size = new ResizeObserver(schedule)
     size.observe(element)
     scope.signal.addEventListener('abort', hide, { once: true })
-    const unsuspend = subscribeNativeChromeSuspended(() => { if (suspended()) hide(); else schedule() })
+    const unsuspend = subscribeNativeChromeSuspended(() => {
+      if (suspended() && !beneathDialog()) hide(); else schedule()
+    })
     element.addEventListener('load', schedule, true)
     document.addEventListener('toggle', schedule, true)
     document.addEventListener('close', schedule, true)

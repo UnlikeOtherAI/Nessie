@@ -13,7 +13,7 @@ const work = mkdtempSync(join(tmpdir(), 'finance-native-'))
 const run = (tool, args) => execFileSync(tool, args, { stdio: 'inherit' })
 try {
   const executable = join(work, 'finance')
-  run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
+  run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'), source('Finance/FinanceMenuSection'),
     source('Finance/FinanceGuideIndex'), source('Finance/FinanceGuideRoutes'),
     source('Finance/FinanceGuideGroups'), source('Finance/FinanceGuideTopics'),
     source('Finance/IssuerForm'), source('Finance/IssuerDefaults'), source('Finance/IssuerCatalogue'),

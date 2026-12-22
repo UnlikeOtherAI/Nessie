@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { isReactNativeWebView } from '../../lib/native-shell'
 import {
   nativeChromeSuspended,
   subscribeNativeChromeSuspended,
+  webLayerOpen,
 } from '../../navigation/full-bleed-layers'
 
 export type NativeCreationAction = 'project' | 'channel' | 'message' | 'agent' | 'ticket'
@@ -18,7 +19,10 @@ type NativeCreationWindow = Window & {
 /**
  * Which optional rows the native sheet may draw, and whether a web dialog
  * covers the page (`suspended`), when the floating control would sit on top of
- * the dialog's fields and act on a list the reader cannot see. A shell that
+ * the dialog's fields and act on a list the reader cannot see. `dialog` says
+ * that the layer is the page's own, so an app that shows a native screen lets
+ * the page through; a screen or sheet the app drew suspends the control but
+ * leaves nothing of the page to show. A shell that
  * never hears it — an installed build against an admin that predates Ticket —
  * draws no Ticket row, which is right: that admin's handler would ignore it.
  */
@@ -35,7 +39,7 @@ type NativeCreationBridgeProps = {
 
 const postCreationOptions = (
   target: NativeCreationWindow,
-  options: { project: boolean; suspended: boolean; ticket: boolean },
+  options: { dialog: boolean; project: boolean; suspended: boolean; ticket: boolean },
 ): void => {
   target.ReactNativeWebView?.postMessage(
     JSON.stringify({ ...options, type: NATIVE_CREATION_OPTIONS_MESSAGE_TYPE }),
@@ -85,14 +89,19 @@ export const NativeCreationBridge = ({
   // (`full-bleed-layers.ts`): while a dialog is up, the control stands down.
   const [suspended, setSuspended] = useState(nativeChromeSuspended)
   useEffect(() => subscribeNativeChromeSuspended(setSuspended), [])
+  const dialog = useSyncExternalStore(subscribeNativeChromeSuspended, webLayerOpen)
   useEffect(() => {
     if (!isReactNativeWebView()) return
-    postCreationOptions(window as NativeCreationWindow, { project: offersProject, suspended, ticket: offersTicket })
-  }, [offersProject, offersTicket, suspended])
+    postCreationOptions(window as NativeCreationWindow, {
+      dialog, project: offersProject, suspended, ticket: offersTicket,
+    })
+  }, [dialog, offersProject, offersTicket, suspended])
   // Leaving the shell (sign-out) takes the row with it.
   useEffect(() => () => {
     if (isReactNativeWebView()) {
-      postCreationOptions(window as NativeCreationWindow, { project: false, suspended: false, ticket: false })
+      postCreationOptions(window as NativeCreationWindow, {
+        dialog: false, project: false, suspended: false, ticket: false,
+      })
     }
   }, [])
 

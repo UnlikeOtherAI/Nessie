@@ -88,7 +88,11 @@ export const NativePhoneNavigationBridge = () => {
   // section belongs visually to the tab the person came from, so the bottom
   // bar does not jump to More while Back still returns to that origin.
   const keepOriginSection = matchSurface(location.pathname)?.surface.parent === 'origin'
-  const effectiveScreen = keepOriginSection ? { ...screen, section: lastNativeTab.current } : screen
+  // Every section is remembered, Clients, Finance and Dev too: a detail page opened from one of them
+  // stays in it. Before any section was seen, the page's own is the best answer.
+  const originSection = useRef<typeof screen.section>(null)
+  const effectiveScreen = keepOriginSection ? { ...screen, section: originSection.current ?? screen.section } : screen
+  if (!keepOriginSection && screen.section) originSection.current = screen.section
   if (!keepOriginSection && isNativeTabSection(screen.section)) lastNativeTab.current = screen.section
   const nativeScreen = nativeScreenForShell(effectiveScreen, lastNativeTab.current, nativeShellInfo?.screenSections)
   const postedScreen = useRef<ScreenMessage | null>(null)

@@ -32,6 +32,7 @@ const buildInput = () => {
     ensureNativePushRegistration: () => undefined,
     flushExternalAuthDelivery: () => undefined,
     get lastKnownScreen() { return state.lastKnownScreen },
+    leavingPath: null as string | null,
     markBooted: () => undefined,
     noteTransientMenu: (active: boolean) => { state.menuActive = active },
     noteBackState: (hasBackDepth: boolean) => { state.lastBackDepth = hasBackDepth },
@@ -82,6 +83,22 @@ test('nessie:screen updates the last-known screen and selects its section\'s tab
     type: 'detail',
   })
   assert.equal(state.index, TABS.findIndex((tab) => tab.key === 'knowledge'))
+})
+
+test('the screen the page is sent away from does not take the tab back', () => {
+  const { input, state } = buildInput()
+  const screen = (section: string, path: string) => handleNativeShellMessage({
+    depth: 0, hasBack: false, path, screenType: 'root', section, title: section, type: 'nessie:screen',
+  }, input)
+  const tab = (key: string) => TABS.findIndex((entry) => entry.key === key)
+
+  state.index = tab('knowledge')
+  input.leavingPath = '/channels?view=all'
+  screen('channels', '/channels')
+  assert.equal(state.index, tab('knowledge'))
+  assert.equal(state.lastKnownScreen.section, 'channels')
+  screen('projects', '/projects')
+  assert.equal(state.index, tab('projects'))
 })
 
 test('an invalid route cannot mark the WebView booted or replace the recovery path', () => {

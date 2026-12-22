@@ -10,5 +10,8 @@ import { Navigate, useLocation, type To } from 'react-router-dom'
 
 export const RedirectRoute = ({ to }: { to: To }) => {
   const location = useLocation()
-  return <Navigate to={to} replace state={location.state} />
+  // `Navigate` redirects when it mounts, and a stack keeps screens alive: a
+  // second visit to the same address reuses this one. The entry key makes it
+  // redirect again; a screen kept underneath holds its own key and stays put.
+  return <Navigate key={location.key} to={to} replace state={location.state} />
 }

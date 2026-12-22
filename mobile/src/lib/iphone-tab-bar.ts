@@ -10,6 +10,10 @@ export const IPHONE_TAB_BAR_HEIGHT = 49
 export const getIphoneTabBarHostHeight = (bottomInset: number): number =>
   IPHONE_TAB_BAR_HEIGHT + (Number.isFinite(bottomInset) ? Math.max(0, bottomInset) : 0)
 
+/** The system navigation bar above the stack's screens, which iOS 26 drew taller. */
+export const iphoneNavigationBarHeight = (systemVersion: string | number): number =>
+  Number.parseInt(String(systemVersion), 10) >= 26 ? 54 : 44
+
 export type IphoneTabBarTintInput = {
   dockOverList: boolean
   background: string

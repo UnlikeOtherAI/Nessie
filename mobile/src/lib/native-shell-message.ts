@@ -73,7 +73,12 @@ export type NativeShellMessage = {
   // Null-able because `nessie:list-column` says "no pinned column" with it.
   section?: string | null
   state?: string
-  /** `nessie:creation-options`: a web dialog covers the page, so the creation control stands down. */
+  /**
+   * `nessie:creation-options`: the page draws a dialog of its own, which shows over a native screen.
+   * A page that never says is judged by `suspended`, which also counts what the app drew.
+   */
+  dialog?: boolean
+  /** `nessie:creation-options`: a dialog covers the page, so the creation control stands down. */
   suspended?: boolean
   surface?: string
   text?: string

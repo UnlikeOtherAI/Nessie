@@ -126,6 +126,8 @@ final class ChatAvatarStore {
     return cache
   }()
   private var missing: [String: Date] = [:]
+  /// Sources that answered that they hold no picture, unlike one that could not be read.
+  private var absent: Set<String> = []
   private var inflight: [String: Task<UIImage?, Never>] = [:]
   private var cacheGeneration = 0
   private var memoryObserver: NSObjectProtocol?
@@ -142,6 +144,7 @@ final class ChatAvatarStore {
     cacheGeneration += 1
     cache.removeAllObjects()
     missing.removeAll()
+    absent.removeAll()
   }
 
   /// The first path that answers with a picture. A 404 from the profile relay means "none held",
@@ -154,6 +157,11 @@ final class ChatAvatarStore {
     return nil
   }
 
+  /// True when every source answered that it has no picture.
+  func holdsNone(_ api: ChatAPI, paths: [String]) -> Bool {
+    !paths.isEmpty && paths.allSatisfy { absent.contains(api.generation + ":" + $0) }
+  }
+
   private func load(_ api: ChatAPI, _ path: String) async -> UIImage? {
     let generation = cacheGeneration
     let key = api.generation + ":" + path
@@ -164,7 +172,13 @@ final class ChatAvatarStore {
       task = running
     } else {
       task = Task { () -> UIImage? in
-        guard let data = try? await api.bytes(path), !data.isEmpty, data.count <= 5 * 1024 * 1024 else { return nil }
+        let data: Data
+        do { data = try await api.bytes(path) } catch {
+          if (error as? ChatFailure)?.status == 404 { self.absent.insert(key) }
+          return nil
+        }
+        self.absent.remove(key)
+        guard !data.isEmpty, data.count <= 5 * 1024 * 1024 else { return nil }
         let svg = data.prefix(2048).range(of: Data("<svg".utf8)) != nil
         let type = svg ? "image/svg+xml" : "image/png"
         return await ChatAvatarImages.decode(data, type)

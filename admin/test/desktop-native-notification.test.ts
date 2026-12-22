@@ -8,7 +8,7 @@ import {
   setDesktopBadgeCount,
   showDesktopNativeNotification,
 } from '../src/facades/notifications/desktop-native-notification.js'
-import { attentionBadgeCounts } from '../src/bridges/AttentionDisplayManager.js'
+import { attentionBadgeCounts, attentionDisplay } from '../src/bridges/AttentionDisplayManager.js'
 
 const withDesktopWindow = async (run: (notifications: unknown[]) => void | Promise<void>): Promise<void> => {
   const originalWindow = globalThis.window
@@ -81,4 +81,20 @@ test('uses one channel, project, and knowledge total for every native badge', ()
     badges: { channels: 5, knowledge: 5, projects: 4 },
     total: 14,
   })
+})
+
+test('says nothing of the badges until a page that has just started has read its own counts', () => {
+  const channels = { data: [{ unreadCount: 2 }], isPending: false }
+  const attention = { data: { assignedWork: { total: 4 }, knowledge: { total: 5 } }, isPending: false }
+  const reading = { data: undefined, isPending: true }
+  assert.equal(attentionDisplay(false, reading, reading, false), null)
+  assert.equal(attentionDisplay(false, channels, reading, false), null)
+  assert.equal(attentionDisplay(false, reading, attention, false), null)
+  assert.equal(attentionDisplay(false, channels, attention, false)?.total, 11)
+  // A read that failed holds nothing back.
+  assert.equal(attentionDisplay(false, channels, { data: undefined, isPending: false }, false)?.total, 2)
+  // Focus mode shows none, whatever they are.
+  assert.equal(attentionDisplay(true, reading, reading, false)?.total, 0)
+  // Another team is read for after that. The last team's counts do not stay up as its own.
+  assert.equal(attentionDisplay(false, reading, reading, true)?.total, 0)
 })

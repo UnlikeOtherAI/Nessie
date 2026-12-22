@@ -3,16 +3,18 @@ import test from 'node:test'
 
 import {
   holdNativeChromeSuspended,
-  holdNativeDetail,
+  holdNativeScreen,
   nativeMenuSuspended,
   nativeChromeSuspended,
   nativeChromeOverlayOwner,
+  onlyWebLayersOpen,
   subscribeNativeChromeSuspended,
+  webLayerOpen,
 } from '../src/navigation/full-bleed-layers'
 
 test('only the section menu survives a tablet detail and a covering sheet still withdraws it', () => {
   const before = nativeMenuSuspended()
-  const detail = holdNativeDetail()
+  const detail = holdNativeScreen('detail')
   try {
     assert.equal(nativeChromeSuspended(), true)
     assert.equal(nativeMenuSuspended(), before)
@@ -42,6 +44,22 @@ test('a full-bleed layer suspends the native chrome, and releasing restores it',
   assert.equal(nativeChromeSuspended(), true)
   release()
   assert.equal(nativeChromeSuspended(), before)
+})
+
+test('a screen the app drew suspends the chrome without being a layer of the page', () => {
+  const before = webLayerOpen()
+  const screen = holdNativeScreen('viewport')
+  assert.equal(nativeChromeSuspended(), true)
+  assert.equal(nativeMenuSuspended(), true)
+  assert.equal(webLayerOpen(), before)
+  const dialog = holdNativeChromeSuspended()
+  assert.equal(webLayerOpen(), true)
+  assert.equal(onlyWebLayersOpen(), false, 'the screen the app drew is up as well')
+  screen()
+  assert.equal(onlyWebLayersOpen(), true)
+  dialog()
+  assert.equal(webLayerOpen(), before)
+  assert.equal(onlyWebLayersOpen(), before)
 })
 
 test('nested layers keep the chrome suspended until the last one goes', () => {

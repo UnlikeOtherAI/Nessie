@@ -220,7 +220,7 @@ struct ChannelsHomeData {
   }
 }
 
-private extension String {
+extension String {
   var nilIfEmpty: String? { isEmpty ? nil : self }
 }
 
@@ -402,14 +402,16 @@ extension ChannelsHomeData {
           }
         }
       }
-      return MenuEntry(id: id, kind: "row", depth: depth, title: title, hint: hint, count: nil, countLabel: nil,
+      return MenuEntry(id: id, kind: "row", address: nil, depth: depth, title: title, hint: hint,
+        count: nil, countLabel: nil,
         unread: text, unreadLabel: label, badge: nil, badgeLabel: nil, icon: icon, avatar: avatar, glyph: glyph,
         expanded: disclosure, selected: isSelected ? true : nil, ancestor: nil, emphasized: emphasized ? true : nil,
         starred: nil, presence: presence, accessories: accessories, commands: commands, context: nil, reorder: nil,
         reorderGroup: nil)
     }
     func note(_ id: String, _ text: String, depth: Int) -> MenuEntry {
-      MenuEntry(id: id, kind: "note", depth: depth, title: text, hint: nil, count: nil, countLabel: nil, unread: nil,
+      MenuEntry(id: id, kind: "note", address: nil, depth: depth, title: text, hint: nil,
+        count: nil, countLabel: nil, unread: nil,
         unreadLabel: nil, badge: nil, badgeLabel: nil, icon: nil, avatar: nil, glyph: nil, expanded: nil,
         selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil, accessories: nil, commands: [],
         context: nil, reorder: nil, reorderGroup: nil)
@@ -568,7 +570,8 @@ extension ChannelsHomeData {
           disabled: false, items: nil))
         actions[id + "#create"] = .create(kind)
       }
-      return MenuEntry(id: id, kind: "header", depth: 0, title: title, hint: nil, count: nil, countLabel: nil,
+      return MenuEntry(id: id, kind: "header", address: nil, depth: 0, title: title, hint: nil,
+        count: nil, countLabel: nil,
         unread: text, unreadLabel: label, badge: nil, badgeLabel: nil, icon: icon, avatar: nil, glyph: nil,
         expanded: open, selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil,
         accessories: nil, commands: commands, context: nil, reorder: nil, reorderGroup: nil)
@@ -668,7 +671,8 @@ extension ChannelsHomeData {
       let connectID = "inbox:mail:connect"
       actions[connectID + "#open"] = .web("/settings/accounts")
       let connectEntry = MenuEntry(
-        id: connectID, kind: "row", depth: 1, title: L("Connect email"), hint: nil, count: nil, countLabel: nil,
+        id: connectID, kind: "row", address: nil, depth: 1, title: L("Connect email"), hint: nil,
+        count: nil, countLabel: nil,
         unread: nil, unreadLabel: nil, badge: nil, badgeLabel: nil, icon: "mail", avatar: nil, glyph: nil,
         expanded: nil, selected: nil, ancestor: nil, emphasized: nil, starred: nil, presence: nil, accessories: nil,
         commands: [MenuCommand(id: connectID + "#open", label: L("Connect email"), role: "select", icon: nil,
@@ -729,7 +733,7 @@ extension ChannelsHomeData {
         }
         let (unreadText, unreadLabel) = badge(unreadCount)
         let entry = MenuEntry(
-          id: rowID, kind: "row", depth: 1, title: title, hint: hint, count: nil, countLabel: nil,
+          id: rowID, kind: "row", address: nil, depth: 1, title: title, hint: hint, count: nil, countLabel: nil,
           unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil,
           icon: nil, avatar: nil, glyph: providerGlyph(source), expanded: isOpen, selected: nil, ancestor: nil,
           emphasized: unreadCount > 0 ? true : nil, starred: nil, presence: nil,
@@ -802,7 +806,7 @@ extension ChannelsHomeData {
       }
       let (unreadText, unreadLabel) = badge(projectUnreadCount)
       let entry = MenuEntry(
-        id: rowID, kind: "row", depth: 1, title: projectName, hint: nil, count: nil, countLabel: nil,
+        id: rowID, kind: "row", address: nil, depth: 1, title: projectName, hint: nil, count: nil, countLabel: nil,
         unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil,
         icon: emoji.isEmpty && picture.isEmpty ? "folder" : nil, avatar: picture.nilIfEmpty, glyph: emoji.nilIfEmpty,
         expanded: children.isEmpty ? nil : isOpen, selected: nil, ancestor: nil, emphasized: true, starred: nil,
@@ -839,7 +843,7 @@ extension ChannelsHomeData {
       }
       let (unreadText, unreadLabel) = badge(directUnread)
       let entry = MenuEntry(
-        id: directID, kind: "row", depth: 1, title: L("Direct"), hint: nil, count: nil, countLabel: nil,
+        id: directID, kind: "row", address: nil, depth: 1, title: L("Direct"), hint: nil, count: nil, countLabel: nil,
         unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil, icon: "message", avatar: nil,
         glyph: nil, expanded: directChildren.isEmpty ? nil : isOpen, selected: nil, ancestor: nil, emphasized: true,
         starred: nil, presence: nil, accessories: nil, commands: cmds, context: nil, reorder: nil, reorderGroup: nil)
@@ -874,7 +878,7 @@ extension ChannelsHomeData {
       }
       let (unreadText, unreadLabel) = badge(sharedUnread)
       let entry = MenuEntry(
-        id: sharedID, kind: "row", depth: 1, title: L("Shared"), hint: nil, count: nil, countLabel: nil,
+        id: sharedID, kind: "row", address: nil, depth: 1, title: L("Shared"), hint: nil, count: nil, countLabel: nil,
         unread: unreadText, unreadLabel: unreadLabel, badge: nil, badgeLabel: nil, icon: "channel", avatar: nil,
         glyph: nil, expanded: sharedChildren.isEmpty ? nil : isOpen, selected: nil, ancestor: nil, emphasized: true,
         starred: nil, presence: nil, accessories: nil, commands: cmds, context: nil, reorder: nil, reorderGroup: nil)

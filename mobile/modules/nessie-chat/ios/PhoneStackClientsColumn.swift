@@ -81,7 +81,7 @@ extension PhoneStackHost {
   func refreshPhoneClientsBar() {
     guard let sidebar = phoneClientsMenu else { return }
     StackBarBuilder.applyColumn(bars[Self.shellLayer], title: sidebar.state.snapshot?.model.label ?? L("Clients"),
-      team: true, extra: nil, to: sidebar, palette: palette, actions: actions(Self.shellLayer))
+      team: true, extra: nil, to: sidebar, palette: palette, actions: rootActions { Self.shellLayer })
   }
 
   func setPhoneClientsMenuEnabled(_ enabled: Bool) {

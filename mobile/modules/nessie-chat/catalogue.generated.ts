@@ -223,6 +223,7 @@ export type MenuCommand = {
 export type MenuEntry = {
   id: string
   kind: string
+  address?: string
   depth: number
   title: string
   hint?: string

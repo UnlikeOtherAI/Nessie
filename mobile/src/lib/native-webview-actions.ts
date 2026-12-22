@@ -2,6 +2,11 @@ import type { NativeCreationAction } from './native-shell-layout'
 
 type RunScript = (script: string) => void
 
+/** Call what the page installs with its shell, as soon as a page that has only just started has it. */
+const onceInstalled = (name: string, argument: string): string =>
+  `(()=>{let left=100;const call=()=>{const f=window.${name};if(f)f(${JSON.stringify(argument)});`
+  + 'else if(left-->0)setTimeout(call,100)};call()})()'
+
 export const createNativeWebviewActions = (runScript: RunScript) => ({
   toggleTabMenu: (): void => {
     runScript('window.__nessieToggleTabMenu && window.__nessieToggleTabMenu();')
@@ -14,6 +19,12 @@ export const createNativeWebviewActions = (runScript: RunScript) => ({
   },
   createFromNativeMenu: (action: NativeCreationAction): void => {
     runScript(`window.__nessieCreateFromPhoneMenu && window.__nessieCreateFromPhoneMenu(${JSON.stringify(action)});`)
+  },
+  /** The same for a page that was still loading when it was chosen; `channel:<project>` is a project's channel. */
+  createInStartedPage: (value: string): void => {
+    const project = value.startsWith('channel:') ? value.slice('channel:'.length) : ''
+    runScript(project ? onceInstalled('__nessieCreateChannelForProject', project)
+      : onceInstalled('__nessieCreateFromPhoneMenu', value))
   },
   openScreenBarMenu: (layerKey: string, menuId: string | null, itemIds: readonly string[] = []): void => {
     runScript(`window.__nessieScreenBarMenu && window.__nessieScreenBarMenu(${JSON.stringify(layerKey)}, ${

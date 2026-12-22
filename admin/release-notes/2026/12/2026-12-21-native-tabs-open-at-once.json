@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Every tab opens at once on iPhone and iPad",
+  "changes": [
+    "On iPhone, every tab shows its menu as soon as you tap it, from what you last saw there. It no longer waits for Nessie to load in the background or for you to answer an update prompt.",
+    "On iPhone, the team, alerts, Focus mode and your account stand at the top of every tab and stay in place when you change tabs.",
+    "The round + button on Channels and the counts on the tabs are there from the start. What you choose in + while Nessie is still loading opens as soon as it is ready.",
+    "The team list opens at once. A team you choose while Nessie is still loading opens as soon as it is ready.",
+    "When Nessie cannot be reached, the iPhone's tabs stay usable and the app reconnects by itself.",
+    "Not now closes the update prompt at once.",
+    "On iPad, each section shows its last list while the new one loads.",
+    "On iPad, going back to Clients or Admin no longer shows an empty page.",
+    "On iPad, Finance shows its own list beside the page instead of a spinner or the last section's list."
+  ]
+}

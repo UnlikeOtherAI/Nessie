@@ -39,16 +39,35 @@ struct KnowledgeBaseNativePage: View {
   }
 }
 
-private struct KnowledgeHomePage: View {
-  let api: ChatAPI
+struct KnowledgeHomePage: View {
+  /// Nil until the app has its session: the links and the rows it kept need none.
+  let api: ChatAPI?
+  let keep: (ChatValue) -> Void
   let navigate: (String) -> Void
 
-  @State private var phase: NessieLoadPhase<[ChatValue]> = .loading
+  @State private var spaces: ChatValue?
+  @State private var failed = false
   @State private var showCreate = false
   @State private var newName = ""
   @State private var saving = false
   @State private var toast: NessieToast?
   @State private var revision = 0
+
+  init(
+    api: ChatAPI?, kept: ChatValue? = nil, keep: @escaping (ChatValue) -> Void = { _ in },
+    navigate: @escaping (String) -> Void
+  ) {
+    self.api = api
+    self.keep = keep
+    self.navigate = navigate
+    _spaces = State(initialValue: kept)
+  }
+
+  /// A read that fails leaves the rows that are up.
+  private var phase: NessieLoadPhase<[ChatValue]> {
+    if let spaces { return .loaded(spaces.items) }
+    return failed ? .failed(projectsText("knowledge.couldNotLoadYourDocumentSpaces")) : .loading
+  }
 
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: reload) {
@@ -90,14 +109,14 @@ private struct KnowledgeHomePage: View {
       }
       .padding(NessieSpace.s16)
     }
-    .navigationTitle(projectsText("navigation.tileLabels.docs"))
+    .sectionTitle(projectsText("navigation.tileLabels.docs"))
     .nessieSheet(
       projectsText("shell.create.title"),
       isPresented: $showCreate,
       size: .medium,
       confirm: NessieSheetAction(
         projectsText("shell.create.title"),
-        disabled: newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving,
+        disabled: api == nil || newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || saving,
         isLoading: saving
       ) { Task { await createSpace() } }
     ) {
@@ -107,24 +126,27 @@ private struct KnowledgeHomePage: View {
       .nessiePageMargin()
     }
     .nessieToast($toast)
-    .task(id: revision) { await reload() }
+    .task(id: SectionReadKey(api, revision)) { await reload() }
   }
 
   @MainActor private func reload() async {
-    if case .loaded = phase {} else { phase = .loading }
+    guard let api else { return }
+    failed = false
     do {
-      let spaces = try await api.get("/api/v1/knowledge/spaces?includePersonal=true").items
+      let found = try await api.get("/api/v1/knowledge/spaces?includePersonal=true").items
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(spaces)
+      let shown = ChatValue.array(found.map { $0.only(["id", "name", "description"]) })
+      spaces = shown
+      keep(shown)
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .failed(projectsText("knowledge.couldNotLoadYourDocumentSpaces"))
+      failed = true
     }
   }
 
   private func createSpace() async {
     let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty, !saving else { return }
+    guard let api, !trimmed.isEmpty, !saving else { return }
     saving = true
     defer { saving = false }
     do {

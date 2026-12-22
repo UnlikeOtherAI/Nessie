@@ -26,6 +26,13 @@ export const reduceNativeLoadState = (state: NativeLoadState, event: NativeLoadE
   }
 }
 
+/**
+ * How long to wait before the app asks for the page again by itself. A document that failed is asked for
+ * soon. One that is only slow is still on its way, so each attempt gets more time than the last.
+ */
+export const nativeRetryDelay = (document: NativeDocument, attempts: number): number =>
+  document === 'timed-out' ? Math.min(240_000, 60_000 * 2 ** attempts) : Math.min(30_000, 2_000 * 2 ** attempts)
+
 /** HTTP errors for images/frames must not replace a working app. */
 export const isMainDocumentHttpError = (failedUrl: string, loadingUrl: string | null): boolean =>
   loadingUrl !== null && failedUrl.split('#')[0] === loadingUrl.split('#')[0]

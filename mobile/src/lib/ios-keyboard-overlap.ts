@@ -1,13 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Keyboard, Platform } from 'react-native'
 import { keyboardOverlapHeight } from './keyboard-overlap'
 
 /**
  * The keyboard's overlap with the window on iOS, kept current as it moves.
  * See keyboard-overlap.ts for why the WebView frame, not the page, owns it.
+ * `forget` is for a change of tab, which takes the field that had the keyboard with it: iOS can announce
+ * that keyboard once more and then neither draw it nor say that it is gone.
  */
-export const useIosKeyboardOverlap = (windowWidth: number, windowHeight: number): number => {
+export const useIosKeyboardOverlap = (
+  windowWidth: number, windowHeight: number,
+): { overlap: number; forget: () => void } => {
   const [overlap, setOverlap] = useState(0)
+  const forget = useCallback(() => setOverlap(0), [])
 
   useEffect(() => {
     if (Platform.OS !== 'ios') return undefined
@@ -24,5 +29,5 @@ export const useIosKeyboardOverlap = (windowWidth: number, windowHeight: number)
     }
   }, [windowHeight, windowWidth])
 
-  return overlap
+  return { overlap, forget }
 }

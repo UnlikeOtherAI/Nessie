@@ -1,5 +1,6 @@
 import { parseProjectShortcuts, type ProjectShortcut } from '../lib/project-shortcuts'
 import { statusBarStyleForScheme } from '../lib/status-bar'
+import { isAuthGateRoute } from '../lib/native-shell-layout'
 import { DEFAULT_BG, parseRgb } from '../lib/webview-inject'
 import {
   isListColumnMessage,
@@ -47,6 +48,8 @@ export type NativeShellPresentation = {
   creationOffersProject: boolean
   /** `nessie:creation-options`: a web dialog covers the page, so the control is hidden. */
   creationSuspended: boolean
+  /** The page draws a dialog of its own; null from a page that does not say. */
+  webDialogOpen: boolean | null
   inactive: string
   listColumn: NativeListColumn | null
   /**
@@ -88,6 +91,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   creationOffersTicket: false,
   creationOffersProject: true,
   creationSuspended: false,
+  webDialogOpen: null,
   inactive: '#8a8f98',
   listColumn: null,
   listSurface: null,
@@ -170,27 +174,53 @@ export const isNativeShellPresentationMessage = (message: NativeShellMessage): b
   || message.type === 'nessie:list-column'
   || message.type === 'nessie:team'
 
-
 /**
- * While a cached page-owned startup palette is on screen and the WebView has
- * not yet reported a route, provisional root-token `theme` and `bg` reads from
- * a loading or pending document must not overwrite the cached colours.
+ * A document reports its root colours before the admin in it draws its own
+ * chrome, and again while that chrome is away between two teams. Those belong to
+ * no signed-in screen: a page-owned palette that is up stays until the next one.
+ * Sign-in has no chrome of its own, so there the root colours count.
  */
 export const shouldAcceptPresentationMessage = (
   current: NativeShellPresentation,
   message: NativeShellMessage,
-  context: { currentPath: string | null },
+  context: { chromePublished?: boolean; currentPath: string | null },
 ): boolean => {
-  if (context.currentPath !== null || !current.pageOwnsChrome) return true
-  if (message.type === 'bg') return false
-  if (message.type === 'theme' && message.chromeSource !== 'page') return false
-  return true
+  if (!current.pageOwnsChrome || context.chromePublished) return true
+  if (context.currentPath !== null && isAuthGateRoute(context.currentPath)) return true
+  return message.type !== 'bg' && (message.type !== 'theme' || message.chromeSource === 'page')
+}
+
+/** Follows one WebView document after another and says which of their colours the shell takes. */
+export const createDocumentPalette = () => {
+  let chromePublished = false
+  let refused: NativeShellMessage[] = []
+  return {
+    documentStarted: (): void => {
+      chromePublished = false
+      refused = []
+    },
+    accepts: (current: NativeShellPresentation, message: NativeShellMessage, currentPath: string | null): boolean => {
+      if (message.type === 'theme') {
+        chromePublished = message.chromeSource === 'page'
+        if (chromePublished) refused = []
+      }
+      if (shouldAcceptPresentationMessage(current, message, { chromePublished, currentPath })) return true
+      refused = [...refused.filter(({ type }) => type !== message.type), message]
+      return false
+    },
+    /** The document turned out to be the sign-in page: its colours are not reported again. */
+    takeRefused: (): NativeShellMessage[] => {
+      const messages = refused
+      refused = []
+      return messages
+    },
+  }
 }
 
 /**
  * Pure visual startup snapshot persisted for cold-start native chrome.
- * Carries colours, colour scheme and focus mode only — never identity, routes
- * or credentials.
+ * Carries colours, colour scheme, focus mode, the tabs' counts and which rows
+ * the creation menu has — never identity, routes or credentials.
  */
 export const startupThemeSnapshot = (
   presentation: NativeShellPresentation,
@@ -199,6 +229,7 @@ export const startupThemeSnapshot = (
   accent: presentation.accent,
   accentStrong: presentation.strongAccent,
   background: presentation.background,
+  badges: presentation.attentionBadges,
   chatColors: presentation.chatColors,
   chromeSource: presentation.pageOwnsChrome ? 'page' : undefined,
   focusModeEnabled: presentation.nativeAccount.focusModeEnabled,
@@ -209,11 +240,26 @@ export const startupThemeSnapshot = (
   listText: presentation.listText ?? undefined,
   listTextMuted: presentation.listTextMuted ?? undefined,
   onAccent: presentation.phoneOnAccent,
+  project: presentation.creationOffersProject,
   scheme: presentation.statusBarStyle === 'dark' ? 'light' : 'dark',
   surface: presentation.chromeSurface,
   text: presentation.phoneText,
   textMuted: presentation.phoneTextMuted,
+  ticket: presentation.creationOffersTicket,
 })
+
+/** What the shell starts with: the palette, the tab counts and the creation menu it closed with. */
+export const restoreNativeShellPresentation = (
+  current: NativeShellPresentation,
+  snapshot: NativeShellMessage,
+): NativeShellPresentation => {
+  const next = {
+    ...reduceNativeShellPresentation(current, snapshot),
+    creationOffersProject: snapshot.project ?? current.creationOffersProject,
+    creationOffersTicket: snapshot.ticket ?? current.creationOffersTicket,
+  }
+  return snapshot.badges ? { ...next, attentionBadges: attentionBadges(snapshot) } : next
+}
 
 /**
  * Only settled signed-in palettes belong in startup cache; auth-gate pages and
@@ -234,6 +280,14 @@ export const shouldPersistStartupTheme = (
   if (message.type === 'bg') {
     return next.background !== previous.background
       && (next.pageOwnsChrome || context.currentPath !== null)
+  }
+  if (message.type === 'nessie:attention') {
+    return next.pageOwnsChrome
+      && TABS.some(({ key }) => next.attentionBadges[key] !== previous.attentionBadges[key])
+  }
+  if (message.type === 'nessie:creation-options') {
+    return next.pageOwnsChrome && (next.creationOffersTicket !== previous.creationOffersTicket
+      || next.creationOffersProject !== previous.creationOffersProject)
   }
   if (message.type === 'nessie:account') {
     return next.nativeAccount.focusModeEnabled !== previous.nativeAccount.focusModeEnabled
@@ -343,6 +397,7 @@ export const reduceNativeShellPresentation = (
       creationOffersTicket: message.ticket === true,
       creationOffersProject: message.project !== false,
       creationSuspended: message.suspended === true,
+      webDialogOpen: typeof message.dialog === 'boolean' ? message.dialog : null,
     }
   }
   // A malformed column is refused rather than retiring the one on screen: the

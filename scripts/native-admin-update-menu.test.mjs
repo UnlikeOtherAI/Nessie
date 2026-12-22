@@ -67,6 +67,18 @@ test('dismissal retains the available update and the menu reopens it offline', a
   assert.equal(f.commands.filter(({ action }) => action === 'accept').length, 0)
 })
 
+test('Not now closes the prompt also when the worker cannot remember it', async () => {
+  const f = fixture()
+  await f.start()
+  f.state.failDismiss = true
+  await f.api.dismissNativeAdminUpdate()
+  assert.equal(f.api.nativeAdminUpdateSnapshot().release, null)
+  assert.equal(f.api.nativeAdminUpdateSnapshot().failed, false)
+  assert.equal(f.api.nativeAdminUpdateSnapshot().availableRelease.version, candidate.version)
+  await f.api.checkNativeAdminUpdate(false, true)
+  assert.equal(f.api.nativeAdminUpdateSnapshot().release, null, 'the answer holds for as long as the page is open')
+})
+
 test('restart discovers a dismissed candidate without reopening the dialog', async () => {
   const f = fixture({ dismissed: candidate.version })
   await f.start()

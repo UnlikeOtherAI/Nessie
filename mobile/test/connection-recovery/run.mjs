@@ -49,9 +49,14 @@ try {
       assert.ok(Math.abs(bounds.x + bounds.width / 2 - viewport.width / 2) < 2)
       assert.ok(bounds.y > viewport.height * 0.4 && bounds.y < viewport.height * 0.65)
       await page.screenshot({ path: resolve(artifacts, `${viewport.width}-${theme}-unavailable.png`) })
-      // A failure followed by load-end must remain failed; it cannot silently remount.
-      await page.clock.runFor(12000)
+      // A failure followed by load-end stays a failure. The app asks again by itself, once.
       assert.equal(await page.evaluate(() => window.recovery.webviewKey), 0)
+      await page.clock.runFor(2500)
+      await page.getByRole('button', { name: 'Connecting…' }).waitFor()
+      await page.clock.runFor(12000)
+      assert.equal(await page.evaluate(() => window.recovery.webviewKey), 1)
+      await page.evaluate(() => { window.recovery.noteLoadStart(); window.recovery.noteLoadFailure() })
+      await retry.waitFor()
       // Manual retries never inherit the automatic retry limit.
       for (let attempt = 0; attempt < 6; attempt += 1) {
         await retry.click()
@@ -95,8 +100,30 @@ try {
   await watchdog.getByRole('button', { name: 'Retry', exact: true }).waitFor()
   assert.equal(await watchdog.evaluate(() => window.recovery.webviewKey), 4)
   // Stale route acknowledgements after a failed load cannot hide recovery.
-  await watchdog.evaluate(() => window.recovery.markBooted())
+  await watchdog.evaluate(() => { window.recovery.noteLoadFailure(); window.recovery.markBooted() })
   await watchdog.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+  // A page that hung and then failed is asked for as soon as any failed one, not as a slow page is.
+  const late = await browser.newPage()
+  await late.clock.install()
+  await late.goto(`http://127.0.0.1:${server.address().port}/`)
+  await late.waitForFunction(() => window.recovery)
+  await late.evaluate(() => window.recovery.noteLoadStart())
+  await late.clock.runFor(31000)
+  await late.getByRole('button', { name: 'Retry', exact: true }).waitFor()
+  await late.clock.runFor(10000)
+  assert.equal(await late.evaluate(() => window.recovery.webviewKey), 0)
+  await late.evaluate(() => window.recovery.noteLoadFailure())
+  await late.clock.runFor(2500)
+  await late.waitForFunction(() => window.recovery.webviewKey === 1)
+  // The same for one that arrives late and stays blank.
+  await late.evaluate(() => window.recovery.noteLoadStart())
+  await late.clock.runFor(31000)
+  await late.evaluate(() => window.recovery.noteLoadEnd())
+  await late.clock.runFor(10000)
+  assert.equal(await late.evaluate(() => window.recovery.webviewKey), 1)
+  await late.clock.runFor(4500)
+  await late.waitForFunction(() => window.recovery.webviewKey === 2)
+  await late.close()
   // Returning from network settings recovers only the failed page.
   await watchdog.evaluate(() => {
     Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' })

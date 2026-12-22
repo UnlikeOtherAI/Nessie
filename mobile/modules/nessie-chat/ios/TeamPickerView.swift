@@ -7,7 +7,15 @@ struct TeamPickerSnapshot: Decodable {
 }
 
 final class TeamPickerState: ObservableObject {
-  @Published var snapshot: TeamPickerSnapshot?
+  @Published var snapshot: TeamPickerSnapshot? {
+    didSet { if let snapshot { shown = snapshot } }
+  }
+  /// What the sheet says, also while it closes and there is nothing left to choose.
+  private(set) var shown: TeamPickerSnapshot?
+
+  func closed() {
+    if snapshot == nil { shown = nil }
+  }
 }
 
 /// A system sheet belongs to the shell, so opening it preserves the navigation stack beneath it.
@@ -15,31 +23,34 @@ struct TeamPickerHost: View {
   @ObservedObject var state: TeamPickerState
   let send: (TeamPickerSnapshot, String) -> Void
 
-  private struct Presentation: Identifiable { let id: String }
-  private var presentation: Binding<Presentation?> {
-    Binding(get: { state.snapshot.map { Presentation(id: $0.owner) } }, set: { next in
-      if next == nil, let current = state.snapshot { send(current, "close") }
+  /// One sheet for as long as there is anything to show. It is up from the press, with the teams it
+  /// had last or a loading mark, and the page's own rows take their place in it.
+  private var presented: Binding<Bool> {
+    Binding(get: { state.snapshot != nil }, set: { next in
+      if !next, let current = state.snapshot { send(current, "close") }
     })
   }
 
   var body: some View {
-    Color.clear.sheet(item: presentation, onDismiss: { NativeChatStatusInk.refresh?() }) { item in
-      TeamPickerSheet(state: state, owner: item.id, send: send)
+    Color.clear.sheet(isPresented: presented, onDismiss: {
+      state.closed()
+      NativeChatStatusInk.refresh?()
+    }, content: {
+      TeamPickerSheet(state: state, send: send)
         .background(NativeChatStatusInkObserver())
         .presentationDragIndicator(.visible)
         .presentationDetents([.medium, .large])
-    }
+    })
   }
 }
 
 private struct TeamPickerSheet: View {
   @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var state: TeamPickerState
-  let owner: String
   let send: (TeamPickerSnapshot, String) -> Void
 
   var body: some View {
-    if let current = state.snapshot, current.owner == owner {
+    if let current = state.shown {
       let model = current.model
       NavigationStack {
         List {
@@ -107,7 +118,7 @@ private struct TeamPickerSheet: View {
         .scrollContentBackground(.hidden)
         .background { palette.groupedSurface }
         .foregroundStyle(palette.text)
-        .navigationTitle(model.title)
+        .navigationTitle(model.title.isEmpty ? L("Switch team") : model.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(palette.surface, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
@@ -117,7 +128,7 @@ private struct TeamPickerSheet: View {
             Button { send(current, "close") } label: {
               Image(systemName: "xmark").foregroundStyle(palette.text)
             }
-              .accessibilityLabel(model.closeLabel)
+              .accessibilityLabel(model.closeLabel.isEmpty ? L("Close") : model.closeLabel)
               .accessibilityIdentifier("nessie.team-picker.close")
               .disabled(model.busy)
           }
@@ -127,6 +138,7 @@ private struct TeamPickerSheet: View {
       .tint(palette.link)
       .presentationBackground { palette.groupedSurface }
       .interactiveDismissDisabled(model.busy)
+      .allowsHitTesting(state.snapshot != nil)
     }
   }
 }

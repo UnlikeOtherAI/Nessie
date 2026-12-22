@@ -85,14 +85,15 @@ test('the native sheet reaches the same handler and hears whether to offer Ticke
   assert.match(
     bridge,
     new RegExp(
-      'postCreationOptions\\(window as NativeCreationWindow, '
-      + '\\{ project: offersProject, suspended, ticket: offersTicket \\}\\)',
+      'postCreationOptions\\(window as NativeCreationWindow, \\{\\n\\s+'
+      + 'dialog, project: offersProject, suspended, ticket: offersTicket,\\n\\s+\\}\\)',
     ),
   )
   // Sign-out takes the row away with the shell.
   assert.match(
     bridge,
-    /postCreationOptions\(window as NativeCreationWindow, \{ project: false, suspended: false, ticket: false \}\)/,
+    new RegExp('postCreationOptions\\(window as NativeCreationWindow, \\{\\n'
+      + '\\s+dialog: false, project: false, suspended: false, ticket: false,\\n\\s+\\}\\)'),
   )
   // An open dialog stands the control down: the same modal count the iPad's column uses.
   assert.match(bridge, /useEffect\(\(\) => subscribeNativeChromeSuspended\(setSuspended\), \[\]\)/)

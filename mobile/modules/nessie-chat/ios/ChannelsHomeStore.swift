@@ -303,7 +303,24 @@ final class ChannelsHomeStore: ObservableObject {
     await reload()
   }
 
+  /// The session ended with the page that granted it. The same person's next one goes on from these rows.
+  func detach() {
+    cachedBar = data?.bar ?? cachedBar
+    end()
+    api = nil
+  }
+
   func stop() {
+    end()
+    // Nothing from the last sign-in or team stays on screen.
+    data = nil
+    cachedBar = nil
+    menu = nil
+    column.snapshot = nil
+    lastEventID = ""
+  }
+
+  private func end() {
     if let mailMutationObserver {
       NotificationCenter.default.removeObserver(mailMutationObserver)
       self.mailMutationObserver = nil
@@ -325,13 +342,7 @@ final class ChannelsHomeStore: ObservableObject {
     pendingWebPath = nil
     for page in pages.values { page.retire() }
     pages = [:]
-    // Nothing from the last sign-in or team stays on screen.
-    data = nil
-    cachedBar = nil
-    menu = nil
     problem = nil
-    column.snapshot = nil
-    lastEventID = ""
   }
 
   func reload() async {
@@ -401,10 +412,11 @@ final class ChannelsHomeStore: ObservableObject {
     if focused {
       // Focus mode mutes attention cues, as the web menu does.
       next.column = MenuColumn(id: next.column.id, label: next.column.label, entries: next.column.entries.map {
-        MenuEntry(id: $0.id, kind: $0.kind, depth: $0.depth, title: $0.title, hint: $0.hint, count: $0.count,
-          countLabel: $0.countLabel, unread: nil, unreadLabel: nil, badge: $0.badge, badgeLabel: $0.badgeLabel,
-          icon: $0.icon, avatar: $0.avatar, glyph: $0.glyph, expanded: $0.expanded, selected: $0.selected,
-          ancestor: $0.ancestor, emphasized: $0.emphasized, starred: $0.starred, presence: $0.presence,
+        MenuEntry(id: $0.id, kind: $0.kind, address: $0.address, depth: $0.depth, title: $0.title, hint: $0.hint,
+          count: $0.count, countLabel: $0.countLabel, unread: nil, unreadLabel: nil,
+          badge: $0.badge, badgeLabel: $0.badgeLabel, icon: $0.icon, avatar: $0.avatar, glyph: $0.glyph,
+          expanded: $0.expanded, selected: $0.selected, ancestor: $0.ancestor,
+          emphasized: $0.emphasized, starred: $0.starred, presence: $0.presence,
           accessories: $0.accessories, commands: $0.commands, context: $0.context, reorder: $0.reorder,
           reorderGroup: $0.reorderGroup)
       })

@@ -191,7 +191,8 @@ test('the bridge posts nessie:screen with its six fields off the registry, the r
 
   const bridge = readSource('../src/layouts/admin-shell/NativePhoneNavigationBridge.tsx')
   assert.match(bridge, /describeScreen\(location\.pathname, screenTitle, hasBack\)/)
-  assert.match(bridge, /keepOriginSection \? \{ \.\.\.screen, section: lastNativeTab\.current \} : screen/)
+  assert.match(bridge, /keepOriginSection \? \{ \.\.\.screen, section: originSection\.current \?\? screen\.section \} : screen/)
+  assert.match(bridge, /if \(!keepOriginSection && screen\.section\) originSection\.current = screen\.section/)
   assert.match(
     bridge,
     /nativeScreenForShell\(effectiveScreen, lastNativeTab\.current, nativeShellInfo\?\.screenSections\)/,

@@ -1,42 +1,6 @@
 import SwiftUI
 import UIKit
 
-/// A web screen's bar as the shell resolved it for the system navigation bar: the
-/// shared screen-bar descriptor with its symbols chosen and its overflow decided
-/// (`mobile/src/lib/native-stack.ts`).
-struct StackBar: Decodable, Equatable {
-  struct Entry: Decodable, Equatable {
-    let kind: String
-    let id: String
-    let label: String?
-    let symbol: String?
-    let checked: Bool?
-    let disabled: Bool?
-    let detail: String?
-  }
-
-  struct Item: Decodable, Equatable {
-    let id: String
-    let kind: String
-    let label: String
-    let symbol: String?
-    let primary: Bool
-    let disabled: Bool
-    let selected: Bool
-    let checked: Bool
-    let danger: Bool
-    let badge: Int
-    let entries: [Entry]
-  }
-
-  let title: String
-  let subtitle: String?
-  let leading: String?
-  let leadingLabel: String?
-  let items: [Item]
-  let overflow: [Item]
-}
-
 /// What a bar's controls do. The page keeps every handler; the bar names what was pressed.
 struct StackBarActions {
   let perform: (_ id: String, _ entry: String?) -> Void
@@ -44,8 +8,18 @@ struct StackBarActions {
 }
 
 /// A bar control drawn by SwiftUI keeps its hosting controller alive with the item.
-private final class HostedBarItem: UIBarButtonItem {
+final class HostedBarItem: UIBarButtonItem {
   var host: UIViewController?
+  var fittedWidth: NSLayoutConstraint?
+  /// The header of a tab's first screen that this item leads (`TabHeader.swift`).
+  var tab: TabHeaderBar?
+  /// What the team switcher does now. The same control stays while the rest of its bar changes.
+  fileprivate var team: TeamPress?
+}
+
+private final class TeamPress {
+  var open: () -> Void
+  init(_ open: @escaping () -> Void) { self.open = open }
 }
 
 @MainActor
@@ -59,6 +33,7 @@ enum StackBarBuilder {
   ) {
     let item = screen.navigationItem
     item.backButtonDisplayMode = .minimal
+    if item.pinnedTrailingGroup != nil { item.pinnedTrailingGroup = nil }
     guard let bar else {
       item.title = nil
       item.titleView = nil
@@ -70,11 +45,16 @@ enum StackBarBuilder {
     let team = bar.leading == "team"
     // A team leading owns the title lane; the page keeps the screen's accessible heading.
     title(team ? "" : bar.title, subtitle: team ? nil : bar.subtitle, on: item, palette: palette)
-    item.leftBarButtonItem = nil
     item.hidesBackButton = true
     if team {
-      item.leftBarButtonItem = teamItem(label: bar.leadingLabel, palette: palette) { actions.perform("team", "16") }
-    } else if bar.leading == "back" {
+      let control = teamItem(item.leftBarButtonItem, label: bar.leadingLabel, palette: palette) {
+        actions.perform("team", "16")
+      }
+      if item.leftBarButtonItem !== control { item.leftBarButtonItem = control }
+    } else {
+      item.leftBarButtonItem = nil
+    }
+    if bar.leading == "back" {
       if root, !rootBack {
         // Nothing leads: the title stands alone.
       } else if root {
@@ -87,7 +67,7 @@ enum StackBarBuilder {
         // UIKit reads `backAction` from the previous controller in the stack; `refreshBars()` binds it there.
         item.hidesBackButton = false
       }
-    } else if !root, pushedBack {
+    } else if !team, !root, pushedBack {
       item.hidesBackButton = false
     }
     var trailing = bar.items.filter { $0.kind != "account" && $0.kind != "focus" }.map { control($0, palette, actions) }
@@ -108,7 +88,7 @@ enum StackBarBuilder {
     item.backButtonDisplayMode = .minimal
     item.title = title
     item.leftBarButtonItem = team && bar?.leading == "team"
-      ? teamItem(label: bar?.leadingLabel, palette: palette) { actions.perform("team", "16") } : nil
+      ? teamItem(nil, label: bar?.leadingLabel, palette: palette) { actions.perform("team", "16") } : nil
     var trailing: [UIBarButtonItem] = []
     if let extra { trailing.append(extra) }
     if let bar {
@@ -154,7 +134,7 @@ enum StackBarBuilder {
     symbol.flatMap { UIImage(systemName: $0) }
   }
 
-  private static func control(_ item: StackBar.Item, _ palette: ChatPalette, _ actions: StackBarActions) -> UIBarButtonItem {
+  static func control(_ item: StackBar.Item, _ palette: ChatPalette, _ actions: StackBarActions) -> UIBarButtonItem {
     let label = item.badge > 0 ? item.label + ", " + String(item.badge) : item.label
     if item.kind == "account" {
       let button = accountItem(label: item.label, palette: palette) { actions.perform(item.id, nil) }
@@ -210,7 +190,7 @@ enum StackBarBuilder {
   }
 
   /// Controls that did not fit keep their order and their own behaviour inside More.
-  private static func more(_ items: [StackBar.Item], _ actions: StackBarActions) -> UIBarButtonItem {
+  static func more(_ items: [StackBar.Item], _ actions: StackBarActions) -> UIBarButtonItem {
     let children: [UIMenuElement] = items.map { item in
       if item.kind == "menu" {
         return UIMenu(title: item.label, image: image(item.symbol), children: menu(item.entries, owner: item.id, actions).children)
@@ -233,7 +213,7 @@ enum StackBarBuilder {
     return button
   }
 
-  private static func hosted<Content: View>(_ content: Content, palette: ChatPalette) -> HostedBarItem {
+  static func hosted<Content: View>(_ content: Content, palette: ChatPalette) -> HostedBarItem {
     let host = UIHostingController(rootView: LocalizedChatRoot(palette: palette, content: content))
     host.view.backgroundColor = .clear
     host.sizingOptions = .intrinsicContentSize
@@ -241,19 +221,28 @@ enum StackBarBuilder {
     // drew at its full width but took presses only on its first few points.
     let size = host.sizeThatFits(in: CGSize(width: 260, height: 44))
     host.view.translatesAutoresizingMaskIntoConstraints = false
-    NSLayoutConstraint.activate([
-      host.view.widthAnchor.constraint(equalToConstant: max(36, size.width.rounded(.up))),
-      host.view.heightAnchor.constraint(equalToConstant: max(36, size.height.rounded(.up))),
-    ])
+    let width = host.view.widthAnchor.constraint(equalToConstant: max(36, size.width.rounded(.up)))
+    let height = host.view.heightAnchor.constraint(equalToConstant: max(36, size.height.rounded(.up)))
+    NSLayoutConstraint.activate([width, height])
     let item = HostedBarItem(customView: host.view)
     item.host = host
+    item.fittedWidth = width
     // The team mark and the account picture are whole controls, not glyphs on shared glass.
     if #available(iOS 26.0, *) { item.hidesSharedBackground = true }
     return item
   }
 
-  private static func teamItem(label: String?, palette: ChatPalette, open: @escaping () -> Void) -> UIBarButtonItem {
-    let item = hosted(StackTeamControl(open: open), palette: palette)
+  private static func teamItem(
+    _ kept: UIBarButtonItem?, label: String?, palette: ChatPalette, open: @escaping () -> Void
+  ) -> UIBarButtonItem {
+    if let kept = kept as? HostedBarItem, let press = kept.team {
+      press.open = open
+      kept.accessibilityLabel = label
+      return kept
+    }
+    let press = TeamPress(open)
+    let item = hosted(StackTeamControl { press.open() }, palette: palette)
+    item.team = press
     item.accessibilityLabel = label
     return item
   }

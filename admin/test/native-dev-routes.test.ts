@@ -143,6 +143,7 @@ test('a regular iOS build hands Dev over on an upright phone and an iPad, on the
   for (const route of ['/dev', '/dev/work', `/dev/work/${id}`, '/dev/machines', '/dev/failing-ci', `/dev/${id}/${id}`]) {
     assert.equal(nativeStackScopeOf(route, new Set(shell.nativeClients)), 'dev', route)
   }
+  assert.equal(nativeStackScopeOf('/projects', new Set(shell.nativeClients)), 'projects')
   for (const route of ['/admin/computers', '/channels']) {
     assert.equal(nativeStackScopeOf(route, new Set(shell.nativeClients)), false, route)
   }

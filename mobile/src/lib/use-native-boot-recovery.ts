@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useReducer, useRef, useState, type MutableRefObject } from 'react'
 import { AppState } from 'react-native'
 import { reportMobileFault } from './error-reporting'
-import { documentAfterSignal, reduceNativeLoadState, type NativeDocument, type NativeLoadState } from './native-load-recovery'
+import {
+  documentAfterSignal, nativeRetryDelay, reduceNativeLoadState, type NativeDocument, type NativeLoadState,
+} from './native-load-recovery'
 
 // If the admin never reports itself mounted (it posts a `nessie:route` message on
 // boot) within this window after a load finishes, the WebView is blank/white —
@@ -48,10 +50,14 @@ export const useNativeBootRecovery = (
   const [reloadNonce, setReloadNonce] = useState(0)
   const [reloadPath, setReloadPath] = useState<string | null>(null)
   const [loadState, dispatchLoad] = useReducer(reduceNativeLoadState, 'loading')
+  /** Counts failures, so that one after a timeout is answered like any other. */
+  const [failures, countFailure] = useReducer((count: number) => count + 1, 0)
   const [initialLoadPending, setInitialLoadPending] = useState(true)
   const [entryReady, setEntryReady] = useState(false)
   const document = useRef<NativeDocument>('loading')
   const bootRetries = useRef(0)
+  /** How often the app has asked again by itself since the page last ran. */
+  const unattendedRetries = useRef(0)
   const bootTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const clearBootTimer = useCallback((): void => {
@@ -94,6 +100,7 @@ export const useNativeBootRecovery = (
     clearBootTimer()
     setInitialLoadPending(false)
     dispatchLoad('fail')
+    countFailure()
   }, [clearBootTimer])
 
   const noteDocumentPreparing = useCallback((): void => {
@@ -115,6 +122,7 @@ export const useNativeBootRecovery = (
     setInitialLoadPending(false)
     dispatchLoad('boot')
     bootRetries.current = 0
+    unattendedRetries.current = 0
     clearBootTimer()
   }, [clearBootTimer])
 
@@ -132,8 +140,11 @@ export const useNativeBootRecovery = (
     clearBootTimer()
     if (document.current === 'loading') {
       bootTimer.current = setTimeout(recoverBlankWebView, BOOT_TIMEOUT_MS)
+    } else if (document.current === 'timed-out') {
+      // It arrived after all. Blank now, it has failed, and the next attempt is not a slow page's.
+      bootTimer.current = setTimeout(noteLoadFailure, BOOT_TIMEOUT_MS)
     }
-  }, [clearBootTimer, recoverBlankWebView])
+  }, [clearBootTimer, noteLoadFailure, recoverBlankWebView])
 
   const fullRefreshWebView = useCallback((): void => {
     dispatchLoad('retry')
@@ -142,6 +153,16 @@ export const useNativeBootRecovery = (
     loadFreshWebView()
     setWebviewKey((key) => key + 1)
   }, [currentPathRef, loadFreshWebView])
+
+  // Nobody has to press Retry: the page comes back by itself once it can be reached.
+  useEffect(() => {
+    if (loadState !== 'unavailable') return undefined
+    const timer = setTimeout(() => {
+      unattendedRetries.current += 1
+      fullRefreshWebView()
+    }, nativeRetryDelay(document.current, unattendedRetries.current))
+    return () => clearTimeout(timer)
+  }, [failures, fullRefreshWebView, loadState])
 
   // Returning from network settings retries only a failed document, never a
   // working page or an in-flight retry. No draft/message mutations are replayed.

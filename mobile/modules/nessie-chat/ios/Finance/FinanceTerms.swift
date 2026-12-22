@@ -62,7 +62,6 @@ struct FinanceTerms: View {
       NessieButton(financeCopy("terms.declineAndLeave"), fullWidth: true, action: decline)
         .disabled(submitting).nessiePageMargin()
     }
-    .navigationTitle(financeCopy("terms.screenTitle"))
   }
 
   private func accept() {

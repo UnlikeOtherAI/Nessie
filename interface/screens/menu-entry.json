@@ -3,6 +3,7 @@
   "fields": {
     "id": "string",
     "kind": "string",
+    "address": "string?",
     "depth": "integer",
     "title": "string",
     "hint": "string?",

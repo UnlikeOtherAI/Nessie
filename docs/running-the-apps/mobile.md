@@ -797,23 +797,36 @@ language; the screen uses the last received theme, with a readable cold-start
 palette. Subresource HTTP errors and cancelled WebKit navigation do not replace
 the app.
 
+On iPhone the signed-in tabs do not need the page, so they stay up and usable.
+There the screen appears between the header and the tab bar, on a tab the page
+draws itself or after a press only the page can carry out
+([native stack](../navigation/native-stack.md#without-the-page)).
+
+The app asks for the page again by itself: 2 seconds after a failed load, then
+after 4, 8, 16 and every 30 seconds. A page that is only slow keeps loading; it
+is asked for again after 60 seconds, then 120, then every 240
+(`nativeRetryDelay`). When a slow page then fails, or arrives and stays blank for
+9 seconds, the short delays apply. The count starts over once the page has run.
+
 Retry remounts the WebView with a fresh document request at the last acknowledged
 route, preserving its query and fragment and replaying pending notification
 links through the existing bridge. **Connecting…** stays visible until the admin
 acknowledges its route. A hung load releases Retry after 30 seconds. Returning
 to the app from network settings also retries a failed document. No messages or
 other writes are queued or replayed by recovery; offline reading/editing is
-outside this feature.
+outside this feature. A team chosen in the switcher and a control of the iPhone's
+header are not writes: they wait for the page and run once.
 
 The existing stale/blank-document watchdog remains bounded to four automatic
 retries. Transport failures stop that loop and immediately expose Retry; after
-blank-load retries are exhausted, the same screen appears. A manual retry
-resets that allowance and remains available after repeated failures.
+blank-load retries are exhausted, the same screen appears and the automatic
+attempts above take over. A manual retry resets that allowance and remains
+available after repeated failures.
 
 The local-only headless `test:e2e:connection-recovery` journey renders the actual
 native screen and recovery hook through React Native Web at phone and tablet
-sizes. It checks failed load-end ordering, repeated retries, exact route
-retention, hung loads, successful boot, dark/light palettes and German copy.
+sizes. It checks failed load-end ordering, the automatic attempt, repeated retries, exact route
+retention, hung loads, a failure after a hang, successful boot, dark/light palettes and German copy.
 Create an ignored preview runtime inside this task's worktree (do not change
 production dependencies):
 

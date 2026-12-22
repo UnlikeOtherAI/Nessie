@@ -189,6 +189,9 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   A team leading owns the title lane: its name replaces the visible title and
   subtitle, while the web keeps the screen's accessible heading. Root items
   carry Recents and Alerts; account and Focus appear on the Channels menu alone.
+  The iPhone draws those four itself, the same on every tab, and takes only the
+  other items from the descriptor
+  ([the shared header](native-stack.md#the-header-every-tab-shares)).
   Tablet shell rows also carry history, search and help. Phones allocate
   trailing slots from width and leading kind, reserve More whenever items
   overflow, and pin account/Focus when present. Primary, collapse and priority
@@ -285,8 +288,8 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   `NATIVE_CREATION_LANE_CLEARANCE`) to the iPhone tab-bar or Android dock
   clearance, so the final row can pass above the floating button. Other
   contextual lists clear the bottom tab bar or dock without that extra space.
-  The native iPhone Channels home reports when its menu is ready and its
-  navigation stack is at the root. The shell shows the same creation control
+  The native iPhone Channels home reports when its menu is ready, with or without
+  the page, and the stack when that home is on top. The shell shows the same creation control
   there and gives the native list the same extra scroll clearance. Native and
   web sheets hide the control until the user returns to the menu.
   The hosted admin stylesheet also supplies this value and suppresses the
@@ -300,10 +303,14 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   sent while the person has a project `GET /api/v1/tasks/projects` returns, and `false`
   on sign-out); a shell that never hears it — an admin predating Ticket — draws
   no row, because that admin's handler would ignore it. The same message
-  carries `suspended`, true while any web `kind: 'modal'` or `kind: 'blocking'` overlay is open (the
-  `full-bleed-layers.ts` count that also retires the iPad's list column): the
+  carries `suspended`, true while any web `kind: 'modal'` or `kind: 'blocking'`
+  overlay, or a native screen over the page, is open (the
+  `full-bleed-layers.ts` count): the
   phone hides the floating control then, because over a dialog it covered the
-  dialog's own fields and acted on a list nobody could see. Choosing it calls
+  dialog's own fields and acted on a list nobody could see. `dialog` is true
+  only while the page itself has an overlay open: the iOS stack lays the document
+  over its native screens then, and never for a sheet or screen of its own.
+  Choosing it calls
   `__nessieCreateFromPhoneMenu('ticket')`, which opens the same ticket dialog
   as the web menu (project, then board, remembered on the device). Every badge
   draws the web menu's own Font Awesome 6 solid glyph at one size (16 pt in a
@@ -327,6 +334,8 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   replaced the old `{ assignedWork, channels, knowledge, total }` shape, whose
   keys were a vocabulary of their own; `total` stays local to the admin, where
   the desktop and browser app badges read it.
+  A page that has just started posts none until it has read its own counts
+  (`attentionDisplay`), so the badges on the tabs stay through a reload.
 - **Android hardware Back installs on every Android form factor.**
   `shouldInstallNativeBackHandler` (`mobile/src/lib/native-phone-navigation.ts`)
   is just `isAndroid` now — it used to also require the iOS-only
@@ -496,7 +505,11 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   injected script (`mobile/src/lib/webview-inject.ts`) suppresses `theme`/`bg` and
   the shell keeps its synchronously cached pure-colour startup snapshot
   (`ChannelsHomeCache.readStartupTheme` / `readStartupPalette`, cleared on sign-out)
-  so cold launch never flashes unstyled white chrome. `admin/src/styles.css` lists
+  so cold launch never flashes unstyled white chrome. Every document starts with
+  the colours of its root, also after it has reported a route, and reports them
+  again while its shell is away between two teams. The shell therefore keeps the
+  page-owned palette it has until that document posts `chromeSource: 'page'` or
+  stands on a sign-in route (`createDocumentPalette`). `admin/src/styles.css` lists
   that element in every rule that gives the chrome its own palette — a theme's
   chrome scope (Nessie's navy) and focus mode — so a theme whose chrome differs
   from its work surface reaches the native header, the iPad chrome and the status
@@ -812,12 +825,14 @@ Store builds.
 
 The full team name appears only on the Channels menu page (`/channels`). Other
 root pages show the team icon and chevron, retaining the team switch action
-and accessible name. This applies on iPhone, Android and tablets. The account
+and accessible name. This applies on Android, tablets and in the page's own
+headers. An iPhone with the native stack shows the name, Focus and the account on
+[every tab](native-stack.md#the-header-every-tab-shares). The account
 button also belongs only to the Channels menu page; other roots retain their
 own page actions and Recents/Alerts. An empty history leaves a direct Alerts button.
 A positive unread count appears on Alerts and on the overflow button when Alerts is inside it.
-At zero both badges disappear. The team trigger shows the full name when it fits, or at least
-five characters with an ellipsis. Narrower layouts show the logo and chevron, then just the logo. The floating Channels creation control
+At zero both badges disappear. The team trigger shows the full name when it fits, or as much of
+it as fits with an ellipsis. Narrower layouts show the logo and chevron, then just the logo. The floating Channels creation control
 keeps its existing expanding design.
 
 Client configuration pages retain their `/comms/accounts`,

@@ -36,7 +36,8 @@ final class ChatSessions: ObservableObject {
 
   static func clearCachedHome() {
     ChannelsHomeCache.shared.clearAll()
-    Task { await DevSnapshots.shared.clear() }
+    SectionMenuCache.shared.clearAll()
+    Task { @MainActor in ChatAvatarImages.forgetShown(); await DevSnapshots.shared.clear() }
   }
 
   func retireScope(_ generation: String) {

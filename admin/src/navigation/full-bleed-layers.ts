@@ -15,7 +15,9 @@
  * there is exactly one of those per WebView.
  */
 
-const openLayers = new Map<symbol, 'viewport' | 'detail'>()
+type Coverage = 'viewport' | 'detail'
+
+const openLayers = new Map<symbol, { covers: Coverage; native: boolean }>()
 const listeners = new Set<(suspended: boolean) => void>()
 
 const publish = (): void => {
@@ -31,18 +33,34 @@ export const nativeChromeOverlayOwner = (): symbol | null => [...openLayers.keys
 
 /** The tablet's native detail covers the page, but leaves its section menu alongside it. */
 export const nativeMenuSuspended = (): boolean => {
-  for (const layer of openLayers.values()) if (layer === 'viewport') return true
+  for (const layer of openLayers.values()) if (layer.covers === 'viewport') return true
   return false
+}
+
+/**
+ * True while the page itself draws a layer. A screen or sheet the installed app drew also suspends
+ * the chrome, but there is nothing of the page's to show over the app then.
+ */
+export const webLayerOpen = (): boolean => {
+  for (const layer of openLayers.values()) if (!layer.native) return true
+  return false
+}
+
+/** True while the page's own layers are all that covers it: the app shows those over its screens. */
+export const onlyWebLayersOpen = (): boolean => {
+  for (const layer of openLayers.values()) if (layer.native) return false
+  return openLayers.size > 0
 }
 
 /**
  * Register a layer for as long as it is open. Returns the retraction, so the
  * caller can hand it straight back from a `useEffect`.
  */
-export const holdNativeChromeSuspended = () => holdLayer('viewport')
-export const holdNativeDetail = () => holdLayer('detail')
+export const holdNativeChromeSuspended = () => holdLayer({ covers: 'viewport', native: false })
+/** The same for a screen or sheet the installed app draws over the page. */
+export const holdNativeScreen = (covers: Coverage) => holdLayer({ covers, native: true })
 
-function holdLayer(layer: 'viewport' | 'detail'): () => void {
+function holdLayer(layer: { covers: Coverage; native: boolean }): () => void {
   const owner = Symbol()
   openLayers.set(owner, layer)
   publish()
