@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkModelProfiles } from './model-profiles.mjs'
 import { checkSkills } from './skills.mjs'
 import { checkAnnouncements } from './announcements.mjs'
 import { checkPush } from './push.mjs'
@@ -27,7 +28,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -99,17 +100,21 @@ async function check(browser, platform, formFactor, width, flowCheck) {
   await page.addInitScript(startMailReaderSession, 'en-GB')
   await page.addInitScript(installBridge, { platform, formFactor })
   await page.route('**/api/**', route => fixtures.respond(route, route.request()))
-  const command = async (id, choice) => {
-    const handle = await page.waitForFunction(({ id, choice }) => {
+  const command = async (id, choice, activate = false) => {
+    const handle = await page.waitForFunction(({ id, choice, activate }) => {
       const { owner, revision, screen } = window.probe
       const item = (screen.sheet ?? screen).items?.find(row => row.id === id)
       const run = choice ? item?.choices?.find(entry => entry.id === choice)?.run : item?.run
-      return run && { owner, value: revision + ':' + run }
-    }, { id, choice })
+      if (!run || !owner) return false
+      const value = revision + ':' + run
+      // A query settling between two Playwright calls can replace the command table.
+      if (activate) window.probe.act(owner, 'admin', value)
+      return { owner, value }
+    }, { id, choice, activate })
     return handle.jsonValue()
   }
   const send = action => page.evaluate(({ owner, value }) => window.probe.act(owner, 'admin', value), action)
-  const tap = async (id, choice) => send(await command(id, choice))
+  const tap = async (id, choice) => command(id, choice, true)
   const notice = id => page.waitForFunction(id => window.probe.screen.sheet?.items.some(row => row.id === id), id)
   const visible = id => page.waitForFunction(id => window.probe.screen.items?.some(row => row.id === id), id)
   try {
@@ -314,7 +319,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkSkills, checkAnnouncements, checkBatch, checkPhoneNumbers,
+    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkModelProfiles, checkSkills, checkAnnouncements, checkBatch, checkPhoneNumbers,
       checkUsage, checkTools, null]
     for (const flowCheck of flows) {
       for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {

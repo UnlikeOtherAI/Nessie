@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  modelProfiles: '/admin/advanced/model-profiles',
   skillPage: '/admin/advanced/skills/:skillId/pages/:pageId',
   skill: '/admin/advanced/skills/:skillId',
   skills: '/admin/advanced/skills',

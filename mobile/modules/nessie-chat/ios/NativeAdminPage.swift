@@ -163,15 +163,38 @@ struct NativeAdminPage: View {
     }
   }
 
-  @ViewBuilder private func control(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
-    let send: (Int?) -> Void = { self.send($0, in: snapshot) }
-    let label = item.label ?? ""
-    let options = item.choices ?? []
+  @ViewBuilder private func choice(
+    _ item: AdminSnapshot.Item, label: String, options: [AdminSnapshot.Choice], send: @escaping (Int?) -> Void
+  ) -> some View {
     let selection = Binding<String>(
       get: { item.selected ?? "" },
       set: { value in
         if value != item.selected { send(options.first { $0.id == value }?.run) }
       })
+    switch item.kind {
+    case .tabs:
+      NessieTabStrip(selection: selection, tabs: options.map { NessieTab($0.id, $0.label) })
+        .accessibilityLabel(label)
+    case .chips:
+      NessieChipStrip {
+        ForEach(options) { option in
+          NessieChip(option.label, isSelected: option.id == item.selected) { selection.wrappedValue = option.id }
+        }
+      }
+      .accessibilityLabel(label)
+    case .select:
+      NessieFormField(label) {
+        NessieSelect(label, selection: selection, options: options.map { NessieOption($0.id, $0.label) })
+      }.nessiePageMargin()
+    default:
+      EmptyView()
+    }
+  }
+
+  @ViewBuilder private func control(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
+    let send: (Int?) -> Void = { self.send($0, in: snapshot) }
+    let label = item.label ?? ""
+    let options = item.choices ?? []
     switch item.kind {
     case .switchRow, .clock:
       preference(item, in: snapshot)
@@ -208,20 +231,8 @@ struct NativeAdminPage: View {
       NessieNotice(label, tone: item.tone.flatMap(NessieTone.init(rawValue:)) ?? .info).nessiePageMargin()
     case .loading:
       NessieSpinner(item.label)
-    case .tabs:
-      NessieTabStrip(selection: selection, tabs: options.map { NessieTab($0.id, $0.label) })
-        .accessibilityLabel(label)
-    case .chips:
-      NessieChipStrip {
-        ForEach(options) { option in
-          NessieChip(option.label, isSelected: option.id == item.selected) { selection.wrappedValue = option.id }
-        }
-      }
-      .accessibilityLabel(label)
-    case .select:
-      NessieFormField(label) {
-        NessieSelect(label, selection: selection, options: options.map { NessieOption($0.id, $0.label) })
-      }.nessiePageMargin()
+    case .tabs, .chips, .select:
+      choice(item, label: label, options: options, send: send)
     case .pager:
       NessiePager(
         page: item.page ?? 1, pageCount: item.pageCount, hasNext: item.next != nil,

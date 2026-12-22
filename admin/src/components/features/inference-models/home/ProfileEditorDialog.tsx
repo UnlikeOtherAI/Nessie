@@ -1,8 +1,6 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { formErrorMessage } from '../../../../facades/forms/form-errors'
-import { useAutosave } from '../../../../hooks/useAutosave'
+import { useProfileEditor, type ProfileEditorTarget } from './useProfileEditor'
 import type { AgentModelOption } from '../../../../lib/api-client'
 import { Switch } from '../../../primitives/Switch'
 import { Dialog } from '../../../shared/Dialog'
@@ -14,12 +12,9 @@ import { ModelCombobox } from '../../agents/designer/ModelCombobox'
 import type { ProfileEdit, ProfileModelOption } from './ModelProfilesScreen'
 
 /** What the dialog opened onto: a profile of the organisation's, or a new one to create. */
-export type ProfileEditorTarget = { draft: ProfileEdit; id?: string; multiStage: boolean }
+export type { ProfileEditorTarget } from './useProfileEditor'
 
 const asOption = (option: ProfileModelOption): AgentModelOption => ({ ...option, source: 'ledger' })
-
-/** A profile can be saved once it has a name and a model. */
-const complete = (draft: ProfileEdit): boolean => draft.name.trim().length > 0 && draft.model.length > 0
 
 /**
  * One profile's editor. A profile that exists saves as it changes
@@ -38,47 +33,8 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
 }) => {
   const { t } = useTranslation('aiModels')
   const { t: commonT } = useTranslation('common')
-  const [draft, setDraft] = useState(editor.draft)
-  const [refusal, setRefusal] = useState<string | null>(null)
-  const [creating, setCreating] = useState(false)
-  const existing = editor.id
-  // The profile as last written, so a field left unchanged sends nothing.
-  const [stored, setStored] = useState(editor.draft)
-  const autosave = useAutosave<{ draft: ProfileEdit }>(async (patch) => {
-    await onSave(patch.draft, existing)
-    setStored(patch.draft)
-  }, (_patch, cause) => {
-    setRefusal(formErrorMessage(cause, t('profiles.saveFailed')))
-    // Refused: the fields go back to the profile as it is stored.
-    setDraft(stored)
-  })
-  const { flush, saveAfterRest } = autosave
-
-  /** The whole profile, merged into the one pending write; `now` sends it, otherwise it rests. */
-  const change = (next: Partial<ProfileEdit>, mode: 'now' | 'rest' | 'onLeave') => {
-    const profile = { ...draft, ...next }
-    setDraft(profile)
-    setRefusal(null)
-    if (!existing || mode === 'onLeave' || !complete(profile)) return
-    saveAfterRest({ draft: profile })
-    if (mode === 'now') flush()
-  }
-  const leave = () => {
-    if (!existing || !complete(draft)) return
-    if (JSON.stringify(draft) === JSON.stringify(stored) && autosave.state !== 'failed') return
-    saveAfterRest({ draft })
-    flush()
-  }
-  const create = () => {
-    if (!complete(draft) || creating) return
-    setCreating(true)
-    setRefusal(null)
-    onSave(draft).then(onClose, (cause: unknown) => {
-      setRefusal(formErrorMessage(cause, t('profiles.saveFailed')))
-      setCreating(false)
-    })
-  }
-
+  const { draft, creating, autosave, change, create, existing, flush, leave, refusal, complete }
+    = useProfileEditor(editor, onClose, onSave)
   const options = models.map(asOption)
   const selected = draft.model
     ? options.find((option) => option.provider === draft.provider && option.model === draft.model)
@@ -179,7 +135,7 @@ export const ProfileEditorDialog = ({ editor, models, onClose, onSave }: {
                 type="button">
                 {commonT('cancel')}
               </button>
-              <button className="admin-button admin-button-primary" disabled={creating || !complete(draft)}
+              <button className="admin-button admin-button-primary" disabled={creating || !complete}
                 type="submit">
                 {creating ? t('profiles.editor.creating') : t('profiles.editor.create')}
               </button>

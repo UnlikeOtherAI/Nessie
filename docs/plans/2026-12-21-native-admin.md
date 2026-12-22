@@ -50,6 +50,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Platform Skills uses the same operator workspace, category revisions, checked content and version history as the web editor. Test stale revisions and revoked operator access while editing.
 
+* Model profiles are available to platform operators only. Confirm that routing remains intact on older multi-stage profiles and that creating a profile requires both a name and a model.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -148,7 +150,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/announcements` | `AnnouncementsPage` | Native |
 | `/admin/advanced/pricing` | `ModelPricingPage` | Native |
 | `/admin/advanced/models` | `SuperModelsPage` | Hosted |
-| `/admin/advanced/model-profiles` | `ModelProfilesPage` | Hosted |
+| `/admin/advanced/model-profiles` | `ModelProfilesPage` | Native |
 | `/admin/advanced/telemetry` | `TelemetryPage` | Native |
 | `/admin/advanced/skills` | `PlatformSkillsPage` | Native |
 | `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | Native |

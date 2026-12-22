@@ -60,7 +60,7 @@ export default function Announcements({ publish }: AdminPublisher) {
   return <AdminContent title={title} items={items} publish={publish} />
 }
 
-function Strip({ publish, items, banner }: AdminPublisher & { items: AdminItem[]; banner: Banner | null }) {
+function Strip({ publish, items: tabs, banner }: AdminPublisher & { items: AdminItem[]; banner: Banner | null }) {
   const { t } = useTranslation('announcements')
   const { t: common } = useTranslation('common')
   const [draft, set] = useState({ text: banner?.text ?? '', link: banner?.linkUrl ?? '', active: !!banner?.active })
@@ -77,6 +77,7 @@ function Strip({ publish, items, banner }: AdminPublisher & { items: AdminItem[]
     save.saveAfterRest(next)
   }
   const missing = touched && !draft.text.trim()
+  const items = [...tabs]
   const form = 'strip'
   items.push(
     { id: 'intro', kind: 'row', label: t('stripDescription') },
