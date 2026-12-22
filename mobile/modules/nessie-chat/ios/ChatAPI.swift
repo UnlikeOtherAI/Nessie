@@ -174,7 +174,9 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     token = ""
     credentialLock.unlock()
-    session.invalidateAndCancel()
+    // A request made just before this may still be starting its task, and starting one
+    // in an invalidated session aborts the app. `deinit` invalidates it.
+    session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
   }
   private func request(_ path: String, _ method: String) throws -> URLRequest {
     credentialLock.lock()
@@ -192,6 +194,7 @@ final class ChatAPI: ObservableObject {
   private func check(
     _ response: URLResponse, for request: URLRequest, _ data: Data = Data(), notifyRenewal: Bool = true
   ) throws {
+    guard isActive else { throw CancellationError() }
     guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
     if response.statusCode == 401 && notifyRenewal {
       DispatchQueue.main.async { [weak self] in
@@ -322,7 +325,12 @@ final class ChatAPI: ObservableObject {
     guard let socketURL = components.url else { throw URLError(.badURL) }
     request.url = socketURL
     request.timeoutInterval = 10
-    return session.webSocketTask(with: request)
+    let socket = session.webSocketTask(with: request)
+    guard isActive else {
+      socket.cancel()
+      throw CancellationError()
+    }
+    return socket
   }
 
   func postEventStream(_ path: String, _ body: [String: Any]) async throws -> URLSession.AsyncBytes {

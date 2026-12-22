@@ -80,6 +80,8 @@ export const useT3SidebarGroup = ({ currentPath, hasComputers, now }: {
       kind: 'row',
       label: row.title,
       labelNode: <T3SessionRowContent row={{ ...row, organizing }} now={now} />,
+      // The phone app draws the row itself, without the project mark above.
+      leading: native ? { icon: 'code' } : undefined,
       plainHint: [row.machine, row.group?.name].filter(Boolean).join(' · '),
       prewarm: to,
       selection: currentPath === to ? 'current' : undefined,
