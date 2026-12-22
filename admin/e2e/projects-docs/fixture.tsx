@@ -51,7 +51,7 @@ const qualityState = {
   enabled: false,
   canManage: true,
   kickoff: kickoffMode ? {
-    agentId: data.agents[0]!.id, agentName: data.agents[0]!.name, channelId: data.channels[0]!.id,
+    agentId: data.agents[0]!.id, agentName: 'CTO', channelId: data.channels[0]!.id,
     needsBinding: false, needsJoin: false,
     started: kickoffMode === 'started' ? { channelId: data.channels[0]!.id, threadId: data.WRITE_MENU } : null,
   } : null,

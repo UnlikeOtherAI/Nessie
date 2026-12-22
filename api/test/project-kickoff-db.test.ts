@@ -137,6 +137,7 @@ databaseTest('a brief, a person who declined it, or an established project ends 
     const setting = await prisma.scopedSetting.create({ data: {
       organizationId: s.org.id, scope: 'team', teamId: s.team.id, key: projectQualitySettingKey(s.project.id),
       value: { hidden: false, enabled: false, dismissed: ['project_brief'] },
+      updatedByUserId: s.owner.id,
     } })
     assert.equal(await s.kickoff(actor), null)
     await prisma.scopedSetting.delete({ where: { id: setting.id } })
