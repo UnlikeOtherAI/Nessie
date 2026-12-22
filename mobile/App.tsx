@@ -108,6 +108,7 @@ import {
 import {
   DEFAULT_LAST_KNOWN_SCREEN,
   isAuthGateRoute,
+  isFullScreenTaskRoute,
   type LastKnownScreen,
 } from './src/lib/native-shell-layout'
 import type { NativeShellMessage } from './src/lib/native-shell-message'
@@ -829,9 +830,11 @@ const Shell = (): React.JSX.Element => {
     loadInShell: (targetUrl) => runScript(`window.location.assign(${JSON.stringify(targetUrl)})`),
   })
 
+  // A full-screen task has no tab bar over it, so its page reaches the floor.
+  const barHidden = currentPath !== null && isFullScreenTaskRoute(currentPath, display.tablet)
   // An iPad has no tab bar over the stack; its screens end at the window's own floor.
   const landscapeRail = nativeFormFactor === 'large-phone-landscape' && sideTabs
-  const stackBottom = display.keyboardOpen || padStack || landscapeRail
+  const stackBottom = display.keyboardOpen || padStack || landscapeRail || barHidden
     ? 0 : getIphoneTabBarHostHeight(display.insets.bottom)
   /** What the iPad's own column asks of the shell. */
   const onStackShell = (id: string, value: string): void => {
@@ -949,8 +952,8 @@ const Shell = (): React.JSX.Element => {
       creationOverlayOpen={nativeMoreOpen || teamPicker.open || chatPreview.overlayOpen}
       renderNativeChat={(theme, stack, header) => chatPreview.render(
         display.keyboardOpen || display.androidKeyboardOpen ? 0 : Platform.OS === 'android'
-          ? androidComposeClearance(display.insets.bottom, sideTabs)
-          : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header, nativeMoreOpen || teamPicker.open,
+          ? androidComposeClearance(display.insets.bottom, sideTabs || barHidden)
+          : barHidden ? 0 : getIphoneTabBarHostHeight(display.insets.bottom), theme, stack, header, nativeMoreOpen || teamPicker.open,
       )}
       renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
