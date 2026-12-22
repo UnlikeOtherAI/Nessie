@@ -115,10 +115,18 @@ const createFixture = async (options: { allTeams: boolean; includeSeparate?: boo
           : null,
     },
     scopedSetting: {
-      findMany: async ({ where }: { where: { organizationId: string; key: string } }) =>
-        where.key === AGENT_PAIRING_SETTING_KEY && pausedOrgIds.has(where.organizationId)
-          ? [{ scope: 'organization', locked: true, value: { allowed: false }, organizationId: where.organizationId }]
-          : [],
+      findMany: async ({ where }: { where: { organizationId: string; key: string | { in: string[] } } }) => {
+        const keys = typeof where.key === 'string' ? [where.key] : where.key.in
+        return keys.includes(AGENT_PAIRING_SETTING_KEY) && pausedOrgIds.has(where.organizationId)
+          ? [{
+            key: AGENT_PAIRING_SETTING_KEY,
+            scope: 'organization',
+            locked: true,
+            value: { allowed: false },
+            organizationId: where.organizationId,
+          }]
+          : []
+      },
     },
     organization: {
       findMany: async ({ where }: { where: { externalOrgId: { in: string[] } } }) =>
