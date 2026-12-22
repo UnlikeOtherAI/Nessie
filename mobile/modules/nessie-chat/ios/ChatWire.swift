@@ -117,7 +117,7 @@ struct AdminSnapshot: Decodable {
 
   enum Kind: String, Decodable {
     case row, button, templateUpload, notice, empty, loading, tabs, chips, select, pager, message
-    case mailBody, mailFile, browserSetup
+    case mailBody, mailFile, browserSetup, pushUpload
     case field, area, toggle, submit, code, time, dateTime, switchRow, clock
   }
 
@@ -128,6 +128,7 @@ struct AdminSnapshot: Decodable {
     let form, value, error, placeholder, copy, copied: String?
     let portrait, submit, progress: String?
     let project, projectLabel, requiredMessage: String?
+    let words: [String: String]?
     let fileId, mime, html: String?
     let required: Bool?
     let limit: Int?

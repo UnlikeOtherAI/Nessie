@@ -44,6 +44,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Cloud browser setup uses the native secure field and a fixed authenticated endpoint. No key is included in the published snapshot or action. The provider tariff link opens through the Android shell and is withheld in App Store builds.
 
+* The push setup sheet keeps selected files and APNs metadata in the native app. It sends multipart PUTs to the two fixed provider endpoints after validation. The controller receives only a completion signal.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -158,7 +160,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/agent-templates/:key` | `AgentTemplatePage` | Native |
 | `/admin/advanced/agent-templates/:key/add-agent` | `AgentTemplateAgentPage` | Native |
 | `/admin/advanced/agent-templates/:key/agents/:memberId` | `AgentTemplateAgentPage` | Native |
-| `/admin/advanced/push` | `PushCredentialsPage` | Hosted |
+| `/admin/advanced/push` | `PushCredentialsPage` | Native |
 | `/admin/advanced/debug` | `SessionDebugPage` | Hosted |
 | `/admin/personal/profile` | `SettingsProfilePage` | Hosted |
 | `/admin/personal/notifications` | `NotificationsPage` | Native |

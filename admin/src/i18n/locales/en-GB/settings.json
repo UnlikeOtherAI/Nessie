@@ -1160,7 +1160,7 @@
       "production": "Production",
       "sandbox": "Sandbox"
     },
-    "sendTest": "Send test to this iPhone",
+    "sendTest": "Send a test to your last active iPhone",
     "removeApnsBody": "Push notifications through Apple will stop until a new key is uploaded.",
     "removeApnsTitle": "Remove the APNs credential?",
     "feedback": {

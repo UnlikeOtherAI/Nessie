@@ -484,7 +484,12 @@ class NessieChatModule : Module() {
                 }
             }
         }
-        return MultipartBody.Builder().setType(MultipartBody.FORM)
+        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
+        options["fields"]?.let { data ->
+            val fields = JSONObject(data)
+            for (key in fields.keys()) form.addFormDataPart(key, fields.getString(key))
+        }
+        return form
             .addFormDataPart("file", options.getValue("name").replace(Regex("[\\r\\n\"\\\\]"), "_"), part).build()
     }
 }

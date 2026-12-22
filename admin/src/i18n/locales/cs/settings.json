@@ -1160,7 +1160,7 @@
       "production": "Produkční",
       "sandbox": "Testovací"
     },
-    "sendTest": "Odeslat test na tento iPhone",
+    "sendTest": "Odeslat test na poslední aktivní iPhone",
     "removeApnsBody": "Push oznámení přes Apple se zastaví, dokud nenahrajete nový klíč.",
     "removeApnsTitle": "Odebrat přihlašovací údaj APNs?",
     "feedback": {

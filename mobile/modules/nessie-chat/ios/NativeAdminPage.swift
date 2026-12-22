@@ -57,7 +57,7 @@ struct NativeAdminPage: View {
       if let snapshot = api.adminScreen, let current = snapshot.screen.sheet {
         ForEach(current.items) { item in
           control(item, in: snapshot)
-            .disabled(uploading && item.kind != .templateUpload && item.kind != .browserSetup)
+            .disabled(uploading && ![.templateUpload, .browserSetup, .pushUpload].contains(item.kind))
         }.interactiveDismissDisabled(uploading)
       }
     }
@@ -135,6 +135,20 @@ struct NativeAdminPage: View {
     }
   }
 
+  @ViewBuilder private func setup(_ item: AdminSnapshot.Item) -> some View {
+    let completed = {
+      guard let current = api.adminScreen, let command = current.screen.sheet?.items.first(where: {
+        $0.id == item.id && $0.kind == item.kind
+      })?.run else { return }
+      self.send(command, in: current)
+    }
+    if item.kind == .browserSetup {
+      AdminBrowserSetup(api: api, item: item, busy: $uploading, completed: completed)
+    } else {
+      AdminPushUpload(api: api, item: item, busy: $uploading, completed: completed)
+    }
+  }
+
   private func templateUpload(_ item: AdminSnapshot.Item) -> some View {
     AdminTemplateUpload(api: api, item: item, busy: $uploading) { receipt in
       guard let current = api.adminScreen, let command = current.screen.sheet?.items.first(where: {
@@ -169,13 +183,8 @@ struct NativeAdminPage: View {
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
     case .code:
       AdminCopyField(item: item).nessiePageMargin()
-    case .browserSetup:
-      AdminBrowserSetup(api: api, item: item, busy: $uploading) {
-        guard let current = api.adminScreen, let command = current.screen.sheet?.items.first(where: {
-          $0.id == item.id && $0.kind == .browserSetup
-        })?.run else { return }
-        self.send(command, in: current)
-      }
+    case .browserSetup, .pushUpload:
+      setup(item)
     case .templateUpload:
       templateUpload(item)
     case .button, .submit:

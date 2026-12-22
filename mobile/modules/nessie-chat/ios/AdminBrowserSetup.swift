@@ -55,7 +55,7 @@ struct AdminBrowserSetup: View {
       try await api.get("/api/v1/executors/browser-cloud/connections", "POST", [
         "apiKey": key.trimmingCharacters(in: .whitespacesAndNewlines),
         "projectId": projectID.trimmingCharacters(in: .whitespacesAndNewlines),
-        "scope": "platform",
+        "scope": "platform"
       ])
       key = ""
       if api.isActive && !Task.isCancelled { completed() }

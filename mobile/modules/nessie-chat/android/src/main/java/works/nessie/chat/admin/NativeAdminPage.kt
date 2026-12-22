@@ -70,6 +70,8 @@ internal fun NativeAdminPage(session: PageSession) {
                         key(item.id) {
                             if (item.text("kind") == "templateUpload") {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
+                            } else if (item.text("kind") == "pushUpload") {
+                                AdminPushUpload(session, item, uploading) { send(item.optInt("run")) }
                             } else if (item.text("kind") == "browserSetup") {
                                 AdminBrowserSetup(session, item, uploading) { send(item.optInt("run")) }
                             } else if (!uploading.value || item.text("kind") != "button") {

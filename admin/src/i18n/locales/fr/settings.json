@@ -1160,7 +1160,7 @@
       "production": "Production",
       "sandbox": "Bac à sable"
     },
-    "sendTest": "Envoyer un test sur cet iPhone",
+    "sendTest": "Envoyer un test à votre dernier iPhone actif",
     "removeApnsBody": "Les notifications push via Apple seront interrompues jusqu’au téléversement d’une nouvelle clé.",
     "removeApnsTitle": "Supprimer l’identifiant APNs ?",
     "feedback": {

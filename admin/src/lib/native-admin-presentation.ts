@@ -15,6 +15,8 @@ type Choice = { id: string; label: string; run: Command; danger?: boolean }
 export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
+  | { kind: 'pushUpload'; label: string; words: Record<string, string>
+    submit: string; progress: string; error: string; run: Command }
   | { kind: 'browserSetup'; label: string; detail: string; placeholder: string; projectLabel: string; project: string
     requiredMessage: string; submit: string; progress: string; error: string; run: Command }
   | { kind: 'templateUpload'; label: string; detail: string; submit: string; progress: string; error: string

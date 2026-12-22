@@ -21,6 +21,7 @@ const Usage = lazy(() => import('../../components/features/native-admin/Usage'))
 const ToolDetail = lazy(() => import('../../components/features/native-admin/ToolDetail'))
 const Tools = lazy(() => import('../../components/features/native-admin/Tools'))
 const CloudBrowsers = lazy(() => import('../../components/features/native-admin/CloudBrowsers'))
+const PushCredentials = lazy(() => import('../../components/features/native-admin/PushCredentials'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -77,6 +78,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  push: PushCredentials,
   cloudBrowsers: CloudBrowsers,
   tools: Tools,
   toolDetail: ToolDetail,
@@ -104,6 +106,7 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
+  'push',
   'cloudBrowsers',
   'pricing',
   'templates', 'template', 'newTemplateMember', 'templateMember',
@@ -118,6 +121,11 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
   const { t: operations } = useTranslation('operations')
   const { t: budget } = useTranslation('opsBudget')
   const { t: browser } = useTranslation('browserCloud')
+  const { t: settings } = useTranslation('settings')
+  if (page === 'push') {
+    return <AdminContent title={settings('push.title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
+  }
   if (page === 'cloudBrowsers') {
     return <AdminContent title={browser('platform.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />

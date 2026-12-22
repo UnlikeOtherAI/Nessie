@@ -8,24 +8,14 @@ struct AdminTemplateUpload: View {
   let item: AdminSnapshot.Item
   @Binding var busy: Bool
   let completed: (String) -> Void
-  @State private var picking = false
   @State private var selected: URL?
   @State private var failure: String?
 
   var body: some View {
-    NessieFormField(item.label ?? "", isRequired: true, help: item.detail, error: failure) {
-      NessieButton(selected?.lastPathComponent ?? item.label ?? "", variant: .secondary, fullWidth: true) {
-        picking = true
-      }.disabled(busy)
-    }.nessiePageMargin()
-    .fileImporter(isPresented: $picking, allowedContentTypes: [.zip]) { result in
-      do {
-        selected = try result.get()
-        failure = nil
-      } catch {
-        failure = item.error
-        selected = nil
-      }
+    AdminFilePicker(item: item, types: [.zip], busy: busy, selected: $selected, error: failure) {
+      failure = item.error
+    }.onChange(of: selected) { _, newValue in
+      if newValue != nil { failure = nil }
     }
     NessieButton((busy ? item.progress : item.submit) ?? "", fullWidth: true) { busy = true }
       .disabled(busy || selected == nil || failure != nil)
@@ -38,7 +28,7 @@ struct AdminTemplateUpload: View {
   @MainActor private func upload(_ url: URL) async {
     defer { busy = false }
     do {
-      let data = try await Self.readPackage(url)
+      let data = try await AdminFilePicker.read(url, limit: 64 * 1_024 * 1_024)
       try Task.checkCancellation()
       guard api.isActive, api.isAdminPage, api.path.hasPrefix("/admin/advanced/agent-templates"),
             api.adminScreen?.screen.sheet?.items.contains(where: {
@@ -54,18 +44,6 @@ struct AdminTemplateUpload: View {
       let problems = (error as? ChatFailure)?.details["problems"].items.map(\.text) ?? []
       failure = ([item.error ?? ""] + problems).joined(separator: "\n")
     }
-  }
-
-  nonisolated private static func readPackage(_ url: URL) async throws -> Data {
-    let scoped = url.startAccessingSecurityScopedResource()
-    defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-    let limit = 64 * 1_024 * 1_024
-    let file = try FileHandle(forReadingFrom: url)
-    defer { try? file.close() }
-    guard let data = try file.read(upToCount: limit + 1), data.count <= limit else {
-      throw CocoaError(.fileReadTooLarge)
-    }
-    return data
   }
 
   private func importReceipt(_ result: ChatValue) throws -> String {

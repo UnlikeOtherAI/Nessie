@@ -1160,7 +1160,7 @@
       "production": "Produktion",
       "sandbox": "Sandbox"
     },
-    "sendTest": "Test an dieses iPhone senden",
+    "sendTest": "Test an das zuletzt aktive iPhone senden",
     "removeApnsBody": "Push-Benachrichtigungen über Apple werden bis zum Upload eines neuen Schlüssels angehalten.",
     "removeApnsTitle": "APNs-Anmeldedaten entfernen?",
     "feedback": {

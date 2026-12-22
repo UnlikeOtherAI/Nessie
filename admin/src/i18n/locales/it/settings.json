@@ -1160,7 +1160,7 @@
       "production": "Produzione",
       "sandbox": "Sandbox"
     },
-    "sendTest": "Invia un test a questo iPhone",
+    "sendTest": "Invia una prova al tuo ultimo iPhone attivo",
     "removeApnsBody": "Le notifiche push tramite Apple si interromperanno finché non verrà caricata una nuova chiave.",
     "removeApnsTitle": "Rimuovere la credenziale APNs?",
     "feedback": {

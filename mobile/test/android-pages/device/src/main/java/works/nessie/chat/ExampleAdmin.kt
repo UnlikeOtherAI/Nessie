@@ -46,6 +46,18 @@ internal class ExampleAdmin {
             }
             return cardJson("path" to path, "revision" to revision, "screen" to screen)
         }
+        if (path == "/admin/advanced/push") {
+            val screen = JSONObject("""{"title":"Push credentials","items":[
+                {"id":"open","kind":"row","label":"Apple (APNs)","run":15}]}""")
+            if (confirming) screen.put("sheet", JSONObject("""{"title":"Apple (APNs)","close":6,"items":[
+                {"id":"apns","kind":"pushUpload","label":"Signing key (.p8)","submit":"Save",
+                 "progress":"Saving…","error":"Could not save.","run":16,
+                 "words":{"file":"Choose a credential file.","keyId":"Key ID","teamId":"Team ID",
+                  "topic":"Bundle ID","teamRequired":"Enter a team ID.","topicRequired":"Enter a bundle ID.",
+                  "environment":"Environment","production":"Production","sandbox":"Sandbox"}},
+                {"id":"cancel","kind":"button","label":"Cancel","run":6}]}"""))
+            return cardJson("path" to path, "revision" to revision, "screen" to screen)
+        }
         if (path == "/admin/advanced/browsers") {
             val screen = JSONObject("""{"title":"Cloud browsers","items":[
                 {"id":"open","kind":"button","label":"Connect browser","run":15,"primary":true}]}""")
