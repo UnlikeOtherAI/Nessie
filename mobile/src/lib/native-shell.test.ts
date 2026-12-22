@@ -451,6 +451,7 @@ test('advertises nativeProjects on iOS and Android Compose builds', () => {
       chatApiOrigin: 'https://api.example',
     }),
   })).window.__nessieNativeShell as Record<string, unknown>
+  assert.equal(ios.nativeReleaseNotes, 1)
   assert.deepEqual(ios.nativeProjects, ['menu', 'directory', 'board', 'knowledge', 'search', 'news', 'feedback'])
 
   const android = runShellScript(nativeShellInfoScript({
@@ -467,5 +468,6 @@ test('advertises nativeProjects on iOS and Android Compose builds', () => {
       chatApiOrigin: 'https://api.example',
     }),
   })).window.__nessieNativeShell as Record<string, unknown>
+  assert.equal(android.nativeReleaseNotes, undefined)
   assert.deepEqual(android.nativeProjects, ['menu', 'directory', 'board'])
 })

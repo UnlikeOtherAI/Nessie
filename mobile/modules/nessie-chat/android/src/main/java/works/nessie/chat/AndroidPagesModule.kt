@@ -202,6 +202,9 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 LocalClientsAccountAuthorization provides authorization,
                                 LocalClientMarketingOrigins provides ClientMarketingOrigins(route.adminOrigin, route.teamGoogleReviewURL),
                                 LocalPageDictation provides transport.dictation) {
+                                if (palette["sheet"] != "true" && session.uri.path != "/account-menu") {
+                                    InstalledReleasePrompt(session)
+                                }
                                 AndroidDestination(session)
                             }
                             val waitingForAdmin = route.address.startsWith("/admin/") && route.adminScreen == null

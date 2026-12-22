@@ -4,7 +4,8 @@
     "news": {
       "title": "Nyheder og udgivelsesnoter for Nessie",
       "text": [
-        "Åbn din kontomenu, og vælg <strong>Nyheder</strong>. Ulæste nyheder vises først. Ellers åbner <strong>Udgivelsesnoter</strong>. Åbn en version for at se ændringerne, og vælg <strong>Indlæs flere</strong> for at se ældre versioner."
+        "Åbn din kontomenu, og vælg <strong>Nyheder</strong>. Ulæste nyheder vises først. Ellers åbner <strong>Udgivelsesnoter</strong>. Åbn en version for at se ændringerne, og vælg <strong>Indlæs flere</strong> for at se ældre versioner.",
+        "På iPhone, iPad og Android vises ændringer for din enhed én gang efter en appopdatering. Slå automatisk visning fra med kontakten. Åbn <strong>Nyheder</strong> → <strong>Udgivelsesnoter</strong> for at læse noterne eller slå visningen til igen."
       ]
     },
     "where": {

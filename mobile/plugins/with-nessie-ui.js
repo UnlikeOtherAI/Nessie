@@ -1,3 +1,5 @@
+const { execFileSync } = require('node:child_process')
+const { resolve } = require('node:path')
 const { withPodfile } = require('expo/config-plugins')
 
 // Declare the workspace pod in the app target before either native module resolver runs.
@@ -10,6 +12,10 @@ function addNessieUI(contents) {
 }
 
 module.exports = config => withPodfile(config, mod => {
+  execFileSync(process.execPath, [
+    resolve(__dirname, '../scripts/release-notes.mjs'), 'ios',
+    resolve(__dirname, '../modules/nessie-chat/ios/release-notes.generated.json'),
+  ])
   mod.modResults.contents = addNessieUI(mod.modResults.contents)
   return mod
 })

@@ -14,11 +14,11 @@ const fixture = () => {
     files.set(prefix + 'objects/' + sha256 + '.json', body)
     return sha256
   }
-  const note = (id: string) => ({ id, sha256: add({ schema: 1, id, date: id.slice(0, 10),
+  const note = (id: string) => ({ id, sha256: add({ schema: 1, audience: 'system', id, date: id.slice(0, 10),
     title: 'English note ' + id, changes: ['Read the change before updating.'] }) })
   const month = (notes: ReturnType<typeof note>[]) => ({ month: '2026-11', sha256: add({ schema: 1, notes }) })
   const catalog = (version: string, months: ReturnType<typeof month>[]) => {
-    files.set(prefix + 'notes/' + version + '.json', JSON.stringify({ schema: 1, version, months }))
+    files.set(prefix + 'notes/' + version + '.json', JSON.stringify({ schema: 1, audience: 'system', version, months }))
   }
   return { files, note, month, catalog }
 }
@@ -136,5 +136,19 @@ test('ten thousand historical PRs load only the newly added note body', async ()
     assert.equal(result.notes.length, 1)
     assert.equal(result.notes[0]?.id, added.id)
     assert.equal(paths.length, 5, 'two catalogs, two changed monthly indexes and one new note')
+  } finally { globalThis.fetch = saved }
+})
+
+test('a cached catalog from before audience review cannot disclose unclassified notes', async () => {
+  const saved = globalThis.fetch
+  const paths: string[] = []
+  globalThis.fetch = async (input) => {
+    paths.push(String(input))
+    return new Response(JSON.stringify({ schema: 1, version: target, months: [{ month: '2026-11', sha256: current }] }))
+  }
+  try {
+    const result = await createReleaseNotesReader(null, target)(new AbortController().signal)
+    assert.deepEqual(result, { available: false, notes: [], hasMore: false })
+    assert.equal(paths.length, 1)
   } finally { globalThis.fetch = saved }
 })

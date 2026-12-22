@@ -127,6 +127,7 @@ struct ChannelsHomeView: View {
 
   var body: some View {
     home
+      .modifier(InstalledReleasePrompt(user: navigation.isTop && !account ? store.api?.userID : nil))
       .environment(\.chatAPI, store.api)
       .background(NativeChatStatusInkObserver())
       .navigationTitle("")

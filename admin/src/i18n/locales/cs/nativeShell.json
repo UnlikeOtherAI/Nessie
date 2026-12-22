@@ -5,6 +5,7 @@
     "retry": "Zkusit znovu"
   },
   "adminUpdate": {
+    "internalNotes": "Interní poznámky",
     "historyEmpty": "Zatím nejsou k dispozici žádné vydané verze.",
     "currentVersion": "Aktuální verze",
     "newVersion": "Nová verze",

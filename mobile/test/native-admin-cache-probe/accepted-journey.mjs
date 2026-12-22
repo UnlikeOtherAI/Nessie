@@ -91,6 +91,12 @@ try {
   })
   assert.equal(legacy.ok, true);assert.equal(legacy.active, a.version)
   check('older accepted clients use the existing MessageChannel command protocol')
+  await page.evaluate(() => { globalThis.__nessieNativeShell = { nativeReleaseNotes: 1 } })
+  assert.equal((await command({action:'status'})).cacheable, false)
+  assert.equal((await command({action:'accept', version:b.version})).ok, false)
+  assert.equal((await command({action:'status'})).active, a.version)
+  await page.evaluate(() => { delete globalThis.__nessieNativeShell })
+  check('a native release keeps the accepted fallback but cannot adopt a hosted update')
   await page.evaluate(async version => {
     const record = await nessieNativeAdminStore.read('release:' + version)
     await (await caches.open(record.cacheName)).delete('/admin-assets/unvisited.js')

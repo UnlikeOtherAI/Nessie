@@ -5,6 +5,7 @@
     "retry": "Réessayer"
   },
   "adminUpdate": {
+    "internalNotes": "Notes internes",
     "historyEmpty": "Aucune version publiée n’est encore disponible.",
     "currentVersion": "Version actuelle",
     "newVersion": "Nouvelle version",

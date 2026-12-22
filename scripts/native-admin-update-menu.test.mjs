@@ -11,7 +11,7 @@ const compiled = ts.transpileModule(source.replace('import.meta.env.PROD', 'true
 const current = 'a'.repeat(64)
 const candidate = { schema: 1, version: 'b'.repeat(64), manifestSha256: 'c'.repeat(64), releaseVersion: '1.0.1' }
 
-const fixture = ({ dismissed = null } = {}) => {
+const fixture = ({ dismissed = null, nativeReleaseNotes } = {}) => {
   const state = { dismissed, latest: candidate, offline: false, reloads: 0, failDismiss: false, failAccept: false }
   const commands = []
   const worker = { state: 'activated', postMessage(message, [port]) {
@@ -29,6 +29,7 @@ const fixture = ({ dismissed = null } = {}) => {
   const sandbox = {
     exports, crypto: { randomUUID: () => 'test-operation' }, AbortSignal, Date,
     require: (id) => id === './tenant-navigation' ? { isNativeShell: () => true }
+      : id === './native-shell' ? { readNativeShellInfo: () => ({ nativeReleaseNotes }) }
       : { registerServiceWorker: async () => registration },
     window: { setTimeout: () => 1, clearTimeout() {}, setInterval() {}, addEventListener() {},
       location: { reload() { state.reloads++ } } },
@@ -103,4 +104,15 @@ test('failed installation keeps the candidate available for retry', async () => 
   f.state.failAccept = false
   await f.api.acceptNativeAdminUpdate()
   assert.equal(f.state.reloads, 1)
+})
+
+test('builds with native release notes never offer a hosted bundle on launch, refresh or failed reads', async () => {
+  const f = fixture({ nativeReleaseNotes: 1 })
+  await f.start()
+  f.api.checkNativeAdminUpdateAfterApiFailure()
+  assert.equal(f.api.requestNativeAdminRefresh(), false)
+  await f.api.checkNativeAdminUpdate(true)
+  assert.equal(f.api.nativeAdminUpdateSnapshot().release, null)
+  assert.equal(f.api.nativeAdminUpdateSnapshot().availableRelease, undefined)
+  assert(!f.commands.some((command) => command.action === 'accept'))
 })

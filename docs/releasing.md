@@ -128,7 +128,7 @@ there. The manifest records the newest published release's stable-name assets
 at their versioned addresses, with the digest GitHub reports for each.
 
 Release notes come from what already exists. Nessie Desktop's are the titles of
-the release-note entries (`admin/release-notes/`) merged since the release the
+the `system` release-note entries (`admin/release-notes/`) merged since the release the
 manifest already holds, from the merges that changed what the desktop is built
 from, by the same rule that decides an edge rebuild. Nessie Computer's are the
 opening paragraph of its GitHub release.

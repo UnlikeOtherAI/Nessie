@@ -6,12 +6,19 @@ import { createReleaseNotesReader, type ReleaseNote } from '../../lib/admin-rele
 type AdminReleaseNotesProps = { current?: string | null; target: string; inHistory?: boolean }
 
 export const AdminReleaseNotes = ({ current, target, inHistory = false }: AdminReleaseNotesProps) => {
-  const { t } = useTranslation('nativeShell')
   const read = useMemo(() => createReleaseNotesReader(current, target), [current, target])
+  return <ReleaseNotesList read={read} inHistory={inHistory} />
+}
+
+type Reader = ReturnType<typeof createReleaseNotesReader>
+
+export const ReleaseNotesList = ({ read, inHistory = false }: { read: Reader; inHistory?: boolean }) => {
+  const { t } = useTranslation('nativeShell')
   const [page, setPage] = useState(0)
   const [notes, setNotes] = useState<ReleaseNote[]>([])
   const [state, setState] = useState({ loading: true, failed: false, available: true, hasMore: false })
   const Heading = inHistory ? 'h3' : 'h4'
+  useEffect(() => { setNotes([]) }, [read])
   useEffect(() => {
     const controller = new AbortController()
     setState((previous) => ({ ...previous, loading: true, failed: false }))
@@ -20,7 +27,8 @@ export const AdminReleaseNotes = ({ current, target, inHistory = false }: AdminR
       setNotes((previous) => [...previous, ...result.notes])
       setState({ loading: false, failed: false, available: result.available, hasMore: result.hasMore })
     }).catch(() => {
-      if (!controller.signal.aborted) setState((previous) => ({ ...previous, loading: false, failed: true }))
+      if (controller.signal.aborted) return
+      setState((previous) => ({ ...previous, loading: false, failed: true }))
     })
     return () => { controller.abort() }
   }, [page, read])

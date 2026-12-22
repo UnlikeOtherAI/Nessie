@@ -4,7 +4,8 @@
     "news": {
       "title": "Nessien uutiset ja julkaisutiedot",
       "text": [
-        "Avaa tilivalikko ja valitse <strong>Uutiset</strong>. Lukemattomat uutiset näkyvät ensin. Muuten avautuu <strong>Julkaisutiedot</strong>. Avaa versio nähdäksesi muutokset. Valitse <strong>Lataa lisää</strong>, kun haluat nähdä vanhemmat versiot."
+        "Avaa tilivalikko ja valitse <strong>Uutiset</strong>. Lukemattomat uutiset näkyvät ensin. Muuten avautuu <strong>Julkaisutiedot</strong>. Avaa versio nähdäksesi muutokset. Valitse <strong>Lataa lisää</strong>, kun haluat nähdä vanhemmat versiot.",
+        "iPhonessa, iPadissa ja Androidissa laitteesi muutokset näytetään kerran sovelluksen päivityksen jälkeen. Voit poistaa automaattisen näytön käytöstä kytkimellä. Avaa <strong>Uutiset</strong> → <strong>Julkaisutiedot</strong>, kun haluat lukea tiedot tai ottaa automaattisen näytön uudelleen käyttöön."
       ]
     },
     "where": {
