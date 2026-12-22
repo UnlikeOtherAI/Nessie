@@ -2,6 +2,10 @@ import CryptoKit
 import Foundation
 
 enum FinanceCommitment {
+  static func sequence(_ value: String) -> Bool {
+    value.range(of: #"\A[1-9][0-9]{0,18}\z"#, options: .regularExpression) != nil
+  }
+
   static func hash(_ action: String, command: ChatValue) throws -> String {
     let value = try canonical(.object([
       "commitmentVersion": .string("finance-native-command-v1"), "contractVersion": .number(1),

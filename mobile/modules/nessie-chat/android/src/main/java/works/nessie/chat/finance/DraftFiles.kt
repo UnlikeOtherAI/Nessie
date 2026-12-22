@@ -8,26 +8,29 @@ import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.UUID
 
+internal suspend fun PageSession.evidenceMetadata(ticket: String, file: JSONObject): JSONObject {
+    val session = this
+    val requestId = UUID.randomUUID().toString()
+    val source = JSONObject().put("kind", "ticket").put("id", ticket)
+    val request = JSONObject().put("requestId", requestId).put("source", source)
+        .put("attachmentIds", JSONArray().put(file.id)).put("page", 0).put("pageSize", 25).put("search", "")
+    val result = session.post("$FINANCE_API/drafts/evidence/query", request)
+    val scope = result.getJSONObject("scope")
+    val match = result.rows("files").single()
+    require(result.text("requestId") == requestId && result.obj("source").financeSame(source) &&
+        scope.text("teamId") == session.route.team && scope.text("organizationId") == session.route.organization &&
+        scope.text("actorId") == session.route.user && result.getString("search").isEmpty() &&
+        result.getInt("page") == 0 && result.getInt("pageSize") == 25 && result.text("coverage") == "provided_source_files" &&
+        match.id == file.id && match.text("filename") == file.text("filename"))
+    return match
+}
+
 @Composable
 internal fun DraftFileReview(
     session: PageSession, actions: PageActions, ticket: String, file: JSONObject,
     current: () -> Boolean, link: suspend (String, JSONObject) -> Unit,
 ) {
-    suspend fun read(): JSONObject {
-        val requestId = UUID.randomUUID().toString()
-        val source = JSONObject().put("kind", "ticket").put("id", ticket)
-        val request = JSONObject().put("requestId", requestId).put("source", source)
-            .put("attachmentIds", JSONArray().put(file.id)).put("page", 0).put("pageSize", 25).put("search", "")
-        val result = session.post("$FINANCE_API/drafts/evidence/query", request)
-        val scope = result.getJSONObject("scope")
-        val match = result.rows("files").single()
-        require(result.text("requestId") == requestId && result.obj("source").financeSame(source) &&
-            scope.text("teamId") == session.route.team && scope.text("organizationId") == session.route.organization &&
-            scope.text("actorId") == session.route.user && result.getString("search").isEmpty() &&
-            result.getInt("page") == 0 && result.getInt("pageSize") == 25 && result.text("coverage") == "provided_source_files" &&
-            match.id == file.id && match.text("filename") == file.text("filename"))
-        return match
-    }
+    suspend fun read() = session.evidenceMetadata(ticket, file)
     var previewed by remember { mutableStateOf<JSONObject?>(null) }
     FinanceRead(session, rememberActions(), ::read) { metadata, valid ->
         val path = "$FINANCE_API/drafts/evidence/ticket/$ticket/files/" + file.id

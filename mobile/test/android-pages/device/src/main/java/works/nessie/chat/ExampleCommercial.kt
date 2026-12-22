@@ -10,6 +10,7 @@ internal const val SAMPLE_ISSUER = "1445e65b-edcc-43b2-a9d1-9f8ca11d68c4"
 internal const val SAMPLE_INVOICE_SERIES = "09480930-258b-4b74-b28a-b2ab60d4ffcf"
 
 internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
+    val preparation = ExamplePreparation()
     private val receipts = mutableMapOf<String, JSONObject>()
     private val reference = JSONObject().put("issuerId", SAMPLE_ISSUER).put("teamId", SAMPLE_FINANCE_TEAM)
         .put("organizationId", SAMPLE_FINANCE_ORG).put("version", 1)
@@ -36,7 +37,9 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
             }
             route == "issuer" -> issuer
             route == "series" -> JSONArray().put(series)
-            route == "document-proposals" -> JSONArray()
+            route in setOf("document-proposals", "document-evidence-proposals") || route.endsWith("/email/proposals") -> JSONArray()
+            route == "preparations" || route.startsWith("preparations/") || route.startsWith("artifacts/") ||
+                route.startsWith("legal/") -> preparation.answer(path, body)
             route.startsWith("drafts/") && route.endsWith("/revision") -> {
                 val id = route.split('/')[1]
                 JSONObject().put("ledgerId", SAMPLE_FINANCE_LEDGER).put("draftId", id).put("draftHash", "a".repeat(64))
@@ -56,6 +59,7 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
                 } else {
                     val key = command.text("key")
                     check(key !in receipts)
+                    preparation.command = command
                     receipts[key] = JSONObject().put("id", "cfa2714a-7b21-470c-a55f-c391a13626f9").put("contractVersion", 1)
                         .put("ledgerId", SAMPLE_FINANCE_LEDGER).put("outcome", "committed").put("key", key)
                         .put("action", "invoice.prepare").put("resultId", SAMPLE_PREPARATION).put("inputHash", hash)

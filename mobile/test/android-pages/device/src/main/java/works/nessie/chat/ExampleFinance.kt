@@ -24,6 +24,8 @@ internal class ExampleFinance(private val team: String, private val organization
     private val period get() = JSONObject().put("id", identifier).put("startOn", "2026-11-01")
         .put("endOn", "2026-11-30").put("payOn", "2026-11-30").put("adjustment", false)
 
+    fun download(path: String, cache: java.io.File) = drafts.commercial.preparation.download(path, cache)
+
     fun answer(path: String, body: String?): String? {
         if (path.startsWith("/api/v1/tasks/")) {
             val ticket = JSONObject().put("organizationId", organization).put("id", identifier).put("title", "November travel")

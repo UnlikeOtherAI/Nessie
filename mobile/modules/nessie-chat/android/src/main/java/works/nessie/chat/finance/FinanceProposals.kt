@@ -16,13 +16,16 @@ internal fun FinanceProposalFeed(
     refresh: () -> Unit, accepts: (JSONObject) -> Boolean, canApprove: (JSONObject) -> Boolean,
     label: (JSONObject) -> String, open: (String) -> Unit,
     include: (JSONObject) -> Boolean = { true },
+    declaration: (JSONObject) -> JSONObject? = { null },
+    mail: Boolean = false,
     review: @Composable (JSONObject, () -> Boolean) -> Unit,
 ) {
     val actions = rememberActions()
     fun matches(row: JSONObject) = row.text("organizationId") == session.route.organization &&
         row.text("teamId") == session.route.team && financeId(row.id) && (target == null || row.id == target) &&
         row.text("approverId") == session.route.user && row.text("intentHash").matches(Regex("[a-f0-9]{64}")) &&
-        row.text("status") in states && parseTime(row.text("expiresAt")) != null && accepts(row)
+        (row.text("status") in states || (mail && row.text("status") in setOf("dispatching", "delivery_unknown"))) &&
+        parseTime(row.text("expiresAt")) != null && accepts(row)
     FinanceRead(session, actions, {
         val rows = if (target != null) {
             require(financeId(target))
@@ -44,7 +47,16 @@ internal fun FinanceProposalFeed(
             val row = rows.single()
             val status = row.text("status")
             NessiePageMargin {
-                NessieNotice(session.finance("channels.child.approvalGate." + states.getValue(status)), title = label(row))
+                val message = when {
+                    mail && status == "dispatching" -> session.delivery("state.sending")
+                    mail && status == "delivery_unknown" -> session.delivery("state.unknown")
+                    mail && status == "completed" -> session.delivery("state.accepted")
+                    else -> session.finance("channels.child.approvalGate." + states.getValue(status))
+                }
+                NessieNotice(message, title = label(row))
+            }
+            if (mail && status in setOf("dispatching", "delivery_unknown")) {
+                NessiePageMargin { NessieButton(session.delivery("check"), actions::refresh) }
             }
             review(row, allowed)
             if (status == "pending") NessiePageMargin {
@@ -55,7 +67,8 @@ internal fun FinanceProposalFeed(
                         try {
                             val result = session.financeRead("proposals/$target/decision",
                                 JSONObject().put("intentHash", row.text("intentHash"))
-                                    .put("decision", if (approve) "approved" else "declined"))
+                                    .put("decision", if (approve) "approved" else "declined")
+                                    .put("declaration", if (approve) declaration(row) else null))
                             require(matches(result) && result.text("intentHash") == row.text("intentHash") &&
                                 result.text("status") == if (approve) "completed" else "declined")
                             refresh()
@@ -68,7 +81,8 @@ internal fun FinanceProposalFeed(
                     }
                 }
                 actions.error?.let { NessieNotice(it, tone = NessieTone.Warning) }
-                NessieButton(session.finance("channels.child.approvalGate.approve"), { decide(true) },
+                val approve = if (mail) session.delivery("send") else session.finance("channels.child.approvalGate.approve")
+                NessieButton(approve, { decide(true) },
                     fullWidth = true, variant = NessieButtonVariant.Primary, enabled = actions.busy == null && canApprove(row))
                 NessieButton(session.finance("emailTriggerReplies.decline"), { decide(false) },
                     fullWidth = true, enabled = actions.busy == null)

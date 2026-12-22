@@ -74,6 +74,8 @@ private fun AdmittedFinancePage(session: PageSession) {
             session.uri.pathSegments.getOrNull(2) == "clients" -> FinanceCustomers(session)
             session.uri.pathSegments.getOrNull(2) == "drafts" || (session.uri.path == "/finance/live/invoices" &&
                 session.uri.getQueryParameter("tab") == "drafts") -> FinanceDrafts(session, admitted.sessionId)
+            session.uri.pathSegments.getOrNull(3) == "preparations" ||
+                (session.uri.path == "/finance/live/invoices" && session.uri.getQueryParameter("tab") == "prepared") -> FinancePreparations(session, admitted.sessionId)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)

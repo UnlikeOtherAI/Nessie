@@ -125,6 +125,19 @@ test('drafts checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/drafts?trail=abc'), null)
 })
 
+test('preparations checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/invoices?tab=prepared'), 'preparations')
+  assert.equal(nativeFinanceSection('/finance/live/invoices/preparations?draftId=3441514d-03fb-45cf-ab75-57957511db56'), 'preparations')
+  assert.equal(nativeFinanceSection('/finance/live/credits/preparations?originalInvoiceId=3441514d-03fb-45cf-ab75-57957511db56'), 'preparations')
+  assert.equal(nativeFinanceSection('/finance/live/invoices/preparations/3441514d-03fb-45cf-ab75-57957511db56?mailProposal=3441514d-03fb-45cf-ab75-57957511db56'), 'preparations')
+  assert.equal(nativeFinanceSection('/finance/live/credits/preparations?cursor=a&page=3&trail=b&trail=c'), 'preparations')
+  assert.equal(nativeFinanceSection('/finance/live/credits/preparations?draftId=3441514d-03fb-45cf-ab75-57957511db56'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices/preparations/not-an-id'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices/preparations?cursor=a&page=2'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices/preparations?client=bad'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices/preparations/3441514d-03fb-45cf-ab75-57957511db56?evidenceProposal=bad'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

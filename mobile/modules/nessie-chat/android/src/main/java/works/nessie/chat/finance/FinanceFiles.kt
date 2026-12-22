@@ -71,6 +71,8 @@ internal class FinanceFiles {
     var pickCsv: () -> Unit = {}
     var photograph: () -> Unit = {}
     var save: (String, String) -> Unit = { _, _ -> }
+    var saveJSON: (String, ByteArray) -> Unit = { _, _ -> }
+    var saveArtifact: (String, ArtifactRequest) -> Unit = { _, _ -> }
 }
 
 internal val LocalFinanceFiles = staticCompositionLocalOf<FinanceFiles> { error("No Finance host") }
@@ -134,26 +136,44 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) {
         destination?.complete(it)
     }
-    fun download(path: String, name: String) {
+    suspend fun writeFile(name: String, write: (java.io.OutputStream) -> Unit): Boolean {
+        check(session.active())
+        val result = CompletableDeferred<Uri?>()
+        destination = result
+        save.launch(name)
+        val uri = result.await() ?: return false
+        withContext(Dispatchers.IO) {
+            check(uri.scheme == "content" && session.active())
+            checkNotNull(resolver.openOutputStream(uri)).use(write)
+        }
+        return true
+    }
+    fun export(name: String, bytes: ByteArray) {
+        if (files.busy || !session.active()) return
+        files.busy = true
+        files.problem = null
+        scope.launch {
+            try { writeFile(name) { it.write(bytes) } }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Exception) { files.problem = "financeNativeActions.preparation.downloadFailed" }
+            finally { destination = null; files.busy = false }
+        }
+    }
+    fun download(path: String, name: String, request: ArtifactRequest? = null) {
         if (files.busy) return
         files.busy = true
         files.problem = null
         files.confirm = null
         scope.launch {
             try {
-                val limit = if (name.endsWith(".zip") || name.endsWith(".csv") || name.endsWith(".json")) Long.MAX_VALUE else RECEIPT_LIMIT.toLong()
-                session.previewAttachment(path, context.cacheDir, limit) { file ->
-                    check(session.active())
-                    val result = CompletableDeferred<Uri?>()
-                    destination = result
-                    save.launch(name)
-                    val uri = result.await() ?: return@previewAttachment
-                    withContext(Dispatchers.IO) {
-                        check(uri.scheme == "content" && session.active())
-                        file.inputStream().use { input ->
-                            checkNotNull(resolver.openOutputStream(uri)).use { input.copyTo(it) }
-                        }
-                    }
+                val resolved = request?.artifact?.resolve(session)
+                val limit = resolved?.second?.getLong("byteLength") ?: if (name.endsWith(".zip") ||
+                    name.endsWith(".csv") || name.endsWith(".json")) Long.MAX_VALUE else RECEIPT_LIMIT.toLong()
+                session.previewAttachment(resolved?.first ?: path, context.cacheDir, limit) { file ->
+                    if (resolved != null) withContext(Dispatchers.IO) { FinanceArtifact.verify(file, resolved.second) }
+                    check(session.active() && request?.current?.invoke() != false)
+                    val written = writeFile(name) { output -> file.inputStream().use { it.copyTo(output) } }
+                    if (written && request != null && request.current()) request.saved()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -190,7 +210,9 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
             if (context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) capture()
             else permission.launch(Manifest.permission.CAMERA)
         }
-        files.save = ::download
+        files.save = { path, name -> download(path, name) }
+        files.saveJSON = ::export
+        files.saveArtifact = { name, request -> if (request.current()) download("", name, request) }
     }
     CompositionLocalProvider(LocalFinanceFiles provides files, content = content)
 }

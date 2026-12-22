@@ -31,7 +31,7 @@ internal class CommercialSource(
             val response = session.post("$base/credits/review", JSONObject().put("ledgerId", ledger).put("originalInvoiceId", record.id))
             val original = response.obj("originalInvoice")
             if (!session.active() || response.text("ledgerId") != ledger ||
-                !response.text("expectedCorrectionSequence").matches(Regex("0|[1-9][0-9]{0,17}")) ||
+                !response.text("expectedCorrectionSequence").matches(Regex("0|[1-9][0-9]{0,18}")) ||
                 response.text("capacityBasis") != "cumulative_issued_components" ||
                 response.text("customerAvailability") != "not_asserted" || response.text("issueReadiness") != "unavailable" ||
                 record.text("kind") != "invoice" || original.id != record.id || original.text("number") != record.text("number") ||

@@ -16,6 +16,8 @@ struct FinanceProposalFeed<Review: View>: View {
   let label: (ChatValue) -> String
   let open: (String) -> Void
   var include: (ChatValue) -> Bool = { _ in true }
+  var declaration: (ChatValue) -> ChatValue? = { _ in nil }
+  var mail = false
   @ViewBuilder let review: (ChatValue, @escaping () -> Bool) -> Review
   @State private var busy = false
   @State private var uncertain: String?
@@ -25,13 +27,16 @@ struct FinanceProposalFeed<Review: View>: View {
       if let row = rows.first, target != nil {
         let allowed = { valid() && current() }
         let status = row["status"].text
-        let statusName = proposalStates[status] ?? "statusExpired"
-        NessieNotice(financeCopy("channels.child.approvalGate." + statusName), title: label(row)).nessiePageMargin()
+        NessieNotice(statusName(status), title: label(row)).nessiePageMargin()
+        if mail && ["dispatching", "delivery_unknown"].contains(status) {
+          NessieButton(deliveryCopy("check"), action: reload).nessiePageMargin()
+        }
         review(row, allowed)
         if status == "pending" {
           VStack(alignment: .leading, spacing: NessieSpace.s16) {
             if uncertain != nil { NessieNotice(financeCopy("employee.uncertain"), tone: .warning) }
-            NessieButton(financeCopy("channels.child.approvalGate.approve"), variant: .primary, fullWidth: true) {
+            let approve = mail ? deliveryCopy("send") : financeCopy("channels.child.approvalGate.approve")
+            NessieButton(approve, variant: .primary, fullWidth: true) {
               decide(row, approve: true, allowed: allowed, reload: reload)
             }.disabled(busy || !canApprove(row))
             NessieButton(financeCopy("emailTriggerReplies.decline"), fullWidth: true) {
@@ -51,11 +56,25 @@ struct FinanceProposalFeed<Review: View>: View {
     }
   }
 
+  private func statusName(_ state: String) -> String {
+    if mail {
+      switch state {
+      case "dispatching": return deliveryCopy("state.sending")
+      case "delivery_unknown": return deliveryCopy("state.unknown")
+      case "completed": return deliveryCopy("state.accepted")
+      default: break
+      }
+    }
+    return financeCopy("channels.child.approvalGate." + (proposalStates[state] ?? "statusExpired"))
+  }
+
   private func matches(_ row: ChatValue) -> Bool {
     FinanceTeamRead(session: session).selected(row) && UUID(uuidString: row.id) != nil
       && (target == nil || row.id == target) && row["approverId"].text == session.api.userID
       && row["intentHash"].text.range(of: #"\A[a-f0-9]{64}\z"#, options: .regularExpression) != nil
-      && proposalStates[row["status"].text] != nil && workDate(row["expiresAt"].text) != nil && accepts(row)
+      && (proposalStates[row["status"].text] != nil || (mail
+        && ["dispatching", "delivery_unknown"].contains(row["status"].text)))
+      && workDate(row["expiresAt"].text) != nil && accepts(row)
   }
 
   private func load() async throws -> [ChatValue] {
@@ -83,7 +102,9 @@ struct FinanceProposalFeed<Review: View>: View {
     Task {
       defer { busy = false }
       do {
-        let body = ["intentHash": row["intentHash"].text, "decision": approve ? "approved" : "declined"]
+        var body: [String: Any] = ["intentHash": row["intentHash"].text,
+                                   "decision": approve ? "approved" : "declined"]
+        if approve, let input = declaration(row) { body["declaration"] = input.documentJSON }
         let result = try await session.scoped("proposals/" + row.id + "/decision", body: body)
         guard matches(result), result["intentHash"] == row["intentHash"],
           result["status"].text == (approve ? "completed" : "declined") else { throw URLError(.badServerResponse) }

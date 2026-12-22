@@ -29,11 +29,13 @@ class PagesProbe : ComponentActivity() {
         val organization = if (financeScope) SAMPLE_FINANCE_ORG else "org"
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
-            intent.getBooleanExtra("guest", false), direct, team, organization)
+            intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir)
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
                 "finance" -> when (intent.data?.path) {
+                    "/preparations" -> "/finance/live/invoices?tab=prepared"
+                    "/prepared" -> "/finance/live/invoices/preparations/$SAMPLE_PREPARATION"
                     "/drafts" -> DRAFT_ROOT
                     "/invoice-drafts" -> "/finance/live/invoices?tab=drafts"
                     "/draft" -> "$DRAFT_ROOT/$SAMPLE_DRAFT"
@@ -135,7 +137,7 @@ class PagesProbe : ComponentActivity() {
 private class ExampleTeam(
     private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
     private val guest: Boolean, private val direct: String?,
-    private val team: String, private val organization: String,
+    private val team: String, private val organization: String, private val cache: java.io.File,
 ) {
     private val dev = ExampleDev()
     private val finance = ExampleFinance(team, organization)
@@ -203,6 +205,9 @@ private class ExampleTeam(
             else -> throw PageFailure("RENDER_FAILED")
         }
         val path = options.getValue("path")
+        if (options["kind"] == "attachmentPreview" && path.startsWith("$FINANCE_API/native/artifacts/download")) {
+            return finance.download(path, cache)
+        }
         finance.answer(path, options["body"])?.let { return it }
         dev.answer(path, options["body"])?.let { return it }
         val body = options["body"]?.let { JSONObject(it) }

@@ -17,6 +17,7 @@ struct FinanceRoute: Equatable {
     case banks
     case customers
     case drafts
+    case preparations
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -44,6 +45,7 @@ struct FinanceRoute: Equatable {
       return financeCopy(path == "/finance/live/clients" ? "live.chooseClient" : "live.clientFinance")
     }
     if section == .drafts { return financeCopy(recordID != nil ? "drafts.editorTitle" : "drafts.title") }
+    if section == .preparations { return financeCopy("financeNativeActions.preparation.inventory") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -60,11 +62,19 @@ struct FinanceRoute: Equatable {
     guard !address.contains("#"), !address.contains("\\"), !address.contains(where: \.isNewline),
       let url = URLComponents(string: address.replacingOccurrences(of: "+", with: "%20")) else { return nil }
     var query = [String: String]()
+    let documents = ["/finance/live/invoices", "/finance/live/credits", "/finance/live/settlements"]
+      .contains { url.path == $0 || url.path == $0 + "/preparations" }
+    let drafts = (url.queryItems ?? []).contains { $0.name == "tab" && $0.value == "drafts" }
     for item in url.queryItems ?? [] {
+      if documents, item.name == "trail", !drafts {
+        guard let token = item.value, DocumentCursor.valid(token) else { return nil }
+        query[item.name] = (query[item.name].map { $0 + "," } ?? "") + token
+        continue
+      }
       guard query[item.name] == nil else { return nil }
       query[item.name] = item.value ?? ""
     }
-    if let raw = query["page"] {
+    if let raw = query["page"], !documents {
       guard let value = Int(raw), String(value) == raw, (1...1_000_000).contains(value) else { return nil }
     }
     return query
@@ -103,6 +113,9 @@ struct FinanceRoute: Equatable {
     } else if let draft = DraftAddress(path: path, params: query) {
       section = .drafts
       recordID = draft.id
+    } else if let preparation = PreparationAddress(path: path, query: query) {
+      section = .preparations
+      recordID = preparation.id
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1

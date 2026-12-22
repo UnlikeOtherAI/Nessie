@@ -247,6 +247,12 @@ retention questions and check the saved revision, parties and amounts.
 Prepare the document. The probe commits once and drops the reply. Check
 the outcome and verify the reserved number can be opened without a
 second preparation. A preparation is separate from issuance and delivery.
+Open `/preparations` and choose INV-1042, or open `/prepared`. Check
+the date, status and fixed PDF. Issuance should be unavailable. Review
+a sample message from the studio mailbox. After the fake mail server
+accepts it, record transmission. Review the resulting observation,
+go back once, then confirm issuance. The fixture rejects an early
+issuance, duplicate send or a different PDF. It has no network access.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted

@@ -14,6 +14,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'banks',
   'customers',
   'drafts',
+  'preparations',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -66,6 +67,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     && ['business', 'person'].includes(params.get('role') ?? 'business')) return 'customers'
   if (path?.startsWith('/finance/live/clients/') && only('entityId') && customerAddress(path)) return 'customers'
   if (path && draftAddress(path, params, only)) return 'drafts'
+  if (path && preparationAddress(path, params, only)) return 'preparations'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -99,6 +101,33 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     if (financeId(id) && only()) return 'receipts'
   }
   return null
+}
+
+function documentCursor(params: URLSearchParams) {
+  const trail = params.getAll('trail')
+  const page = params.get('page') ?? '0'
+  const cursor = params.get('cursor')
+  const valid = (value: string) => /^[a-zA-Z0-9_-]{1,4096}$/.test(value)
+  return page === '0' ? cursor === null && !trail.length
+    : /^[1-9][0-9]{0,4}$/.test(page) && Number(page) <= 10000 && cursor !== null && valid(cursor)
+      && trail.length === Number(page) - 1 && trail.every(valid)
+}
+
+function preparationAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  const tab = path === '/finance/live/invoices' && params.get('tab') === 'prepared'
+  const match = /^\/finance\/live\/(invoices|credits)\/preparations(?:\/([^/]+))?$/.exec(path)
+  if (!tab && !match) return false
+  if (match?.[2]) {
+    const keys = ['proposal', 'mailProposal', 'evidenceProposal']
+    return financeId(match[2]) && only('entityId', ...keys)
+      && keys.every(key => !params.has(key) || financeId(params.get(key)))
+  }
+  const origin = match?.[1] === 'credits' ? 'originalInvoiceId' : 'draftId'
+  const keys = ['page', 'cursor', 'entityId', origin, ...(tab ? ['tab'] : [])]
+  for (const key of params.keys()) {
+    if (key !== 'trail' && (!keys.includes(key) || params.getAll(key).length !== 1)) return false
+  }
+  return (!params.has(origin) || financeId(params.get(origin))) && documentCursor(params)
 }
 
 function draftAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {

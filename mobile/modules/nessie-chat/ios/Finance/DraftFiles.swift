@@ -34,6 +34,13 @@ struct DraftFileReview: View {
   }
 
   private func read() async throws -> ChatValue {
+    try await session.evidenceMetadata(ticket: ticket, file: file)
+  }
+}
+
+extension FinanceSession {
+  func evidenceMetadata(ticket: String, file: ChatValue) async throws -> ChatValue {
+    let session = self
     let id = UUID().uuidString.lowercased()
     let request: [String: Any] = [
       "requestId": id, "source": ["kind": "ticket", "id": ticket], "attachmentIds": [file.id],

@@ -9,6 +9,8 @@ struct FinanceDownload: View {
   let path: String
   let current: () -> Bool
   var previewed: (() -> Void)?
+  var artifact: FinanceArtifact?
+  var saved: (() -> Void)?
   @State private var previewURL: URL?
   @State private var busy = false
   @State private var shared: CompanionFile?
@@ -20,7 +22,10 @@ struct FinanceDownload: View {
     NessieSection {
       NessieListRow(title, subtitle: name, accessory: .chevron) { download() }.disabled(busy)
     }
-    .sheet(item: $shared, onDismiss: cleanup) { file in CompanionShareSheet(url: file.url) }
+    .sheet(item: $shared, onDismiss: {
+      cleanup()
+      if current() { saved?() }
+    }, content: { file in CompanionShareSheet(url: file.url) })
     .quickLookPreview($previewURL)
     .onChange(of: previewURL) { previous, next in
       if previous != nil && next == nil {
@@ -54,7 +59,10 @@ struct FinanceDownload: View {
       do {
         let file = try CompanionFile.destination(name: name)
         defer { if temporary?.id != file.id { file.remove() } }
-        try await session.api.download("/api/v1/finance/" + path, to: file.url)
+        let resolved = try await artifact?.resolve(session)
+        guard current(), !Task.isCancelled else { return }
+        try await session.api.download("/api/v1/finance/" + (resolved?.0 ?? path), to: file.url)
+        if let metadata = resolved?.1 { try await FinanceArtifact.verify(file.url, artifact: metadata) }
         guard current(), !Task.isCancelled else { return }
         temporary = file
         if previewed != nil {

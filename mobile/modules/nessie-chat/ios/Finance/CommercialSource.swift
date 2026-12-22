@@ -34,7 +34,7 @@ struct CommercialSource {
       let original = response["originalInvoice"]
       let sequence = response["expectedCorrectionSequence"].text
       guard session.active, response["ledgerId"].text == books.ledger,
-        sequence == "0" || LedgerAddress.sequence(sequence),
+        sequence == "0" || FinanceCommitment.sequence(sequence),
         response["capacityBasis"].text == "cumulative_issued_components",
         response["customerAvailability"].text == "not_asserted", response["issueReadiness"].text == "unavailable",
         record["kind"].text == "invoice", original.id == record.id, original["number"] == record["number"],
