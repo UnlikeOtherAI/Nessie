@@ -46,8 +46,11 @@ import { checkLinkedAgents, checkLinkedSettings } from './linked-pages.mjs'
 import { createNativeAdminFixtures } from '../navigation/native-admin-fixtures.mjs'
 
 // Mirror the installed shell. A handwritten subset can silently send a new screen back to the web.
-const { NATIVE_ADMIN_PAGES } = await tsImport('@nessie/screen-bar', import.meta.url)
+const { NATIVE_ADMIN_PAGES, nativeAdminPage } = await tsImport('@nessie/screen-bar', import.meta.url)
 const nativeAdmin = Object.keys(NATIVE_ADMIN_PAGES)
+const layouts = [
+  ['android', 'phone', 390], ['android', 'tablet', 1024], ['ios', 'phone', 390], ['ios', 'ipad', 1024],
+].map(([platform, formFactor, width]) => ({ platform, formFactor, width, received: new Set() }))
 
 function installBridge({ platform, formFactor, nativeAdmin }) {
   window.__nessieNativeChatEpoch = 1
@@ -76,6 +79,12 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
       }
       if (message.adminScreen && message.owner === probe.owner) {
         Object.assign(probe, JSON.parse(message.adminScreen))
+        // A URL alone cannot prove the installed shell received a presentation.
+        if (probe.path !== probe.reported && (probe.screen.sessionView
+          || probe.screen.items.some(item => item.kind !== 'loading'))) {
+          probe.reported = probe.path
+          void window.recordAdminPresentation(probe.path)
+        }
         // Delay the Android first frame to catch any duplicate hosted controller underneath it.
         if (platform !== 'android' || !location.pathname.endsWith('/conversations')) {
           queueMicrotask(() => probe.act(message.owner, 'ready', ''))
@@ -93,7 +102,7 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
   } }
 }
 
-async function check(browser, platform, formFactor, width, flowCheck) {
+async function check(browser, { platform, formFactor, width, received }, flowCheck) {
   // The native cache has its own install/restart suite. Keep this fixture's
   // intercepted responses authoritative across every navigation in the flow.
   const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, locale: 'en-GB',
@@ -101,6 +110,10 @@ async function check(browser, platform, formFactor, width, flowCheck) {
   const fixtures = createNativeAdminFixtures()
   const errors = []
   const page = await context.newPage()
+  await page.exposeFunction('recordAdminPresentation', path => {
+    const key = nativeAdminPage(path)
+    if (key) received.add(key)
+  })
   const failedScripts = []
   const faults = []
   const outstanding = new Set()
@@ -378,14 +391,21 @@ try {
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows
     if (requested.length && selected.length !== requested.length) throw new Error('Unknown or duplicate Admin flow')
     for (const flowCheck of selected) {
-      for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {
+      for (const layout of layouts) {
         try {
-          await check(browser, platform, 'phone', 390, flowCheck)
-          await check(browser, platform, tablet, 1024, flowCheck)
+          await check(browser, layout, flowCheck)
         } catch (error) {
           failures.push(error)
-          break
         }
+      }
+    }
+    for (const { platform, formFactor, received } of layouts) {
+      const missing = nativeAdmin.filter(key => !received.has(key))
+      console.log('Admin presentations', platform, formFactor, received.size, 'of', nativeAdmin.length)
+      if (!requested.length && missing.length) {
+        const details = platform + ' ' + formFactor + ' missing Admin presentations ' + missing.join(', ')
+        console.error(details)
+        failures.push(new Error(details))
       }
     }
     if (failures.length) throw new AggregateError(failures, 'Admin bridge checks failed')

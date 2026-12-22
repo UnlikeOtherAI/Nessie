@@ -251,6 +251,9 @@ on phone and tablet. For the packaged harness, build the Admin bundle with `NESS
 the fixture's direct API origin and use `NAV_E2E_ADMIN_MODE=preview`. The Computers pairing UI requires a
 public origin even when the browser's requests stay on the same host. The suite checks dismissal, stale actions, permissions, list filters, health and tool feedback.
 It opens a generated ZIP and compares its bytes with the fixture document. This cannot verify an OS file picker.
+The full run checks each layout against the native Admin registry. A destination counts after the shell
+receives a session view or a screen with content beyond a loading indicator. A missing presentation fails
+the run even when the URL changed. Pass a flow name such as `checkWorkflows` to repeat one check.
 
 For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tablet fixture server.
 It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
@@ -259,7 +262,10 @@ the archive and check that it contains `First proof.md`. Cancelling the sheet sh
 To open the same fixture on Automations → Workflows, also set `ADMIN_NATIVE_TAB=workflows`. Put two JSON
 files in the device's Files app. Import `{}` first and check that the picker reports the missing name.
 Then choose the following file and import again. It should open a draft with one step. Return to the list
-and check that there is one copy. Restarting the fixture server clears these in-memory drafts.
+and check that there is one copy. Move the step in the designer, wait for the draft to save, then reopen
+it to check the position. The fixture honours the designer's version check. The browser test also
+simulates another editor saving first and verifies that loading their copy preserves it.
+Restarting the fixture server clears these in-memory drafts.
 
 ```json
 {"name":"Review artwork","graph":{"steps":[{"id":"review","type":"agent","title":"Check the colours"}]}}

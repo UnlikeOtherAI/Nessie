@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createNativeWorkflowLibrary } from '../navigation/native-workflow-library.mjs'
 
 export async function checkWorkflows({ page, fixtures, base, visible, notice, tap, form, command, send }) {
   const path = base + '/admin/automations/workflows/designer'
@@ -12,7 +13,7 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
   graph: { schemaVersion: 2, monitors: [], loops: [], edges: [],
     nodes: [{ type: 'hold', id: 'check', title: 'Review drawing', reason: 'Awaiting feedback' }] } }
   let canManage = true
-  let template
+  const library = createNativeWorkflowLibrary()
   const writes = []
   const actions = []
   await page.route('**/api/v1/workflows**', route => {
@@ -27,22 +28,15 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
       if (action === 'workflow_plan_get') return reply(route, { plan, version: 3 })
       return route.fallback()
     }
-    if (address.endsWith('/workflow-installations') || address.endsWith('/triggers')
-      || address.endsWith('/workflow-runs')) return reply(route, [])
-    if (address.endsWith('/workflows') && request.method() === 'GET') return reply(route, template ? [template] : [])
-    if (address.endsWith('/install')) return reply(route, { id: id(4), workflowTemplateId: id(3) })
+    if (address.endsWith('/install')) return reply(route, { id: id(4), workflowTemplateId: library.templates[0].id })
     if (address.endsWith('/run')) return reply(route, { id: id(5), installationId: id(4) })
     if (address.endsWith('/workflow-runs/' + id(5))) return reply(route, {
       run: { id: id(5), installationId: id(4), status: 'completed' }, steps: [],
     })
-    if (address.endsWith('/step-samples')) return reply(route, null)
-    if (address.endsWith('/workflows') || address.endsWith('/' + id(3))) {
-      if (request.method() === 'GET') return reply(route, template ?? [])
+    if (request.method() !== 'GET') {
       writes.push({ body: request.postDataJSON(), header: request.headers()['if-match'] })
-      template = { ...request.postDataJSON(), id: id(3), version: writes.length }
-      return reply(route, template)
     }
-    return route.fallback()
+    return library.respond(route) ?? route.fallback()
   })
   const screen = () => page.evaluate(() => window.probe.screen)
   const diagram = async () => (await screen()).items.find(item => item.id === 'canvas').diagram
@@ -78,16 +72,32 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
   assert.equal((await diagram()).nodes[1].x, 360)
   assert.ok((await screen()).items.find(row => row.id === 'create')?.run)
   await tap('test')
-  await page.waitForURL(path + '/' + id(3))
+  await page.waitForURL(path + '/*')
+  const saved = library.templates[0]
+  assert.equal(page.url(), path + '/' + saved.id)
   await visible('result')
   assert.equal((await screen()).items.find(row => row.id === 'result').detail, 'Completed')
   assert.equal(writes[0].body.name, 'Review illustrations')
   assert.ok(JSON.stringify(writes[0].body.graph).includes('input.palette'))
   await Promise.all([
-    page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(id(3))),
+    page.waitForResponse(response => response.request().method() === 'PUT' && response.url().endsWith(saved.id)),
     form('name-0', { 'name-0': 'New illustration review' }),
   ])
   assert.equal(writes.at(-1).header, '1')
+  await visible('saved')
+  assert.equal(saved.version, 2)
+  assert.equal(saved.name, 'New illustration review')
+  saved.version++
+  saved.name = 'Another editor’s review'
+  await form('name-0', { 'name-0': 'Local edits' })
+  await visible('stale')
+  assert.equal(writes.at(-1).header, '2')
+  assert.equal(saved.name, 'Another editor’s review')
+  await tap('theirs')
+  await page.waitForFunction(name => window.probe.screen.items.some(row =>
+    row.id === 'name-1' && row.value === name), saved.name)
+  assert.equal(saved.version, 3)
+  assert.equal(library.templates.length, 1)
 
   await page.goto(path + '?schema=2')
   await visible('canvas')
