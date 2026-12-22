@@ -9,7 +9,7 @@
   "where": {
     "title": "Gdje se koji dio nalazi",
     "items": [
-      "<strong>Agent → Vještine</strong>: uključite ili isključite 13 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
+      "<strong>Agent → Vještine</strong>: uključite ili isključite 14 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
       "<strong>Dokumenti</strong> i <strong>Projekat → Dokumenti</strong>: objavite timske i projektne <code>development.md</code> inženjerske priručnike.",
       "<strong>Dev → Postavke modela</strong>: odaberite zadane modele i nivoe truda za kodiranje i pregled za vaš tim.",
       "<strong>Projekat → Pregled</strong>: pratite šta traži vašu akciju, aktivni rad na kodu, pritisak korisnika i padova, ponovljene greške agenata i nedostatke u praćenju.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Odaberite inženjerske vještine za svog agenta",
     "text": [
-      "Nessie uključuje 13 ugrađenih inženjerskih vještina. Otvorite agenta, idite na <strong>Vještine</strong> i odaberite kako se svaka vještina učitava: <strong>Dostupno</strong> (agent je učitava kad zadatak to zahtijeva), <strong>Uvijek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključeno</strong> (deaktivirano).",
+      "Nessie uključuje 14 ugrađenih inženjerskih vještina. Otvorite agenta, idite na <strong>Vještine</strong> i odaberite kako se svaka vještina učitava: <strong>Dostupno</strong> (agent je učitava kad zadatak to zahtijeva), <strong>Uvijek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključeno</strong> (deaktivirano).",
       "Za namjenskog CTO ili vodećeg inženjerskog agenta postavite <strong>Pregled koda</strong> (<code>code-review</code>) i <strong>Inženjerski retro</strong> (<code>retro</code>) na <strong>Uvijek</strong> ako želite da budu aktivni po zadanom, a ostale ostavite kao <strong>Dostupno</strong> kako bi razgovori ostali fokusirani."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO uvođenje</strong><br/><code>cto-onboarding</code>", "Postavljanje", "Istraži repozitorije, table i dokumente projekta, postavi samo pitanja koja nedostaju i napiše ili ažurira timske i projektne <code>development.md</code> priručnike."],
+      ["<strong>Ispitajte me</strong><br/><code>grill-me</code>", "Planiranje", "Ispituje vas o potpuno novom projektu putem kartica s pitanjima, a zatim u njegovim dokumentima zapisuje sažetak projekta, dnevnik odluka i arhitekturu."],
       ["<strong>Propitivanje uz dokumente</strong><br/><code>grill-with-docs</code>", "Planiranje", "Detaljno vas intervjuiše kako bi razjasnio nejasnoće u dizajnu prije kodiranja, oslanjajući se na postojeće dokumente i kod."],
       ["<strong>U specifikaciju</strong><br/><code>to-spec</code>", "Planiranje", "Pretvori usaglašenu raspravu u sažetu, testabilnu specifikaciju proizvoda s jasnim granicama i primjerima."],
       ["<strong>U tikete</strong><br/><code>to-tickets</code>", "Planiranje", "Podijeli odobrenu specifikaciju na male, nezavisno provjerljive vertikalne tikete na tabli projekta."],
@@ -114,7 +115,7 @@
       "Softverski projekti prikazuju miran operativni sažetak bez buke direktno na <strong>Projekat → Pregled</strong>. Kad je sve u redu, ništa suvišno ne zatrpava ekran. Kartice se pojavljuju samo kada nešto traži vašu pažnju ili odluku:"
     ],
     "items": [
-      "<strong>Traži vašu akciju</strong>: pauzirane ili neispravne automatizacije, tiketi koji čekaju računar koji nije na mreži i odobrenja na čekanju.",
+      "<strong>Traži vašu akciju</strong>: pauzirane ili pokvarene automatizacije, tiketi koji čekaju računar koji nije na mreži, tiketi koji su stali i odobrenja na čekanju koja traže vaš potpis.",
       "<strong>Inženjerski puls uživo</strong>: aktivne sesije kodiranja s modelom koji se koristi, tiketi koji čekaju pregled i neuspjele provjere uživo.",
       "<strong>Pritisak korisnika i produkcije</strong>: otvoreni Sentry tiketi za padove i problemi koje su prijavili korisnici povezani iz Clients.",
       "<strong>Ponovljene greške agenata</strong>: ponovo prekršena inženjerska pravila s akcijama <strong>Označi kao održano</strong> i <strong>Povuci</strong> jednim klikom na kartici.",

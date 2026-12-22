@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Plan a new project by interview, and see tickets that stopped moving",
+  "changes": [
+    "A new project's Overview offers an interview with the agent that leads your projects. It asks who the project is for, which platforms it needs, how far it has to scale, which languages it speaks and what it may cost, on cards you answer with a tap or in your own words.",
+    "You can skip any question, stop early and come back later. The answers become a project brief, a decision log and, if you want one, an architecture in the project's Docs.",
+    "You can also ask for it in any project's channel: write \"Grill me about this project\".",
+    "Nessie now checks every ticket In progress and lists the ones that stopped moving under Needs your action, with the reason: a question waiting for an answer, a computer that is offline, another ticket that is not finished, a merged pull request, or an agent that stopped or never started.",
+    "An agent that is given a ticket is told each hour when the ticket is not moving, and why, so it can continue, ask someone or move the ticket. Agents that lead projects are told about their projects' tickets too.",
+    "What an agent writes for a new project now lands in the project's Docs. Before, it could end up in the agent's own private documents when nobody had opened the project's Docs yet.",
+    "A few mistakes in a row no longer stop an agent from saving a document or asking you a question on a card."
+  ]
+}

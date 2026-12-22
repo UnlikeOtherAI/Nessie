@@ -33,10 +33,45 @@
       "Proiectul nou are un singur panou, <strong>Tablou principal</strong>, cu coloanele De făcut, În lucru, Revizuire și Gata, și tipurile de tichete Eroare, Funcționalitate și Epic. Redenumiți sau modificați oricare dintre ele; vedeți <boards>Panouri și tichete</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planifică un proiect nou cu Pune-mi întrebări",
+    "text": [
+      "Un proiect se construiește mai ușor când cineva pune întâi întrebările grele. Agentul tău CTO sau alt agent care conduce proiecte te poate intervieva și poate scrie răspunsurile ca documente."
+    ],
+    "steps": [
+      "Deschide proiectul nou. <strong>Overview</strong> afișează cardul <strong>Planifică acest proiect</strong>.",
+      "Alege <strong>Pune-mi întrebări</strong>. Se deschide o conversație în canalul proiectului, iar agentul te întreabă cât de departe vrei să mergi: produs și arhitectură sau doar produs.",
+      "Răspunde la carduri. Fiecare card are câteva întrebări, cu răspunsuri sugerate și ce ar însemna fiecare. Alege una, scrie-ți răspunsul sau spune că nu știi încă.",
+      "Citește documentele pe care le scrie agentul în <strong>Docs</strong> al proiectului: <code>project-brief.md</code>, <code>decisions.md</code> și, dacă ai vorbit despre arhitectură, <code>architecture.md</code>. Sunt ciorne până când o persoană le publică."
+    ],
+    "after": [
+      "Agentul citește mai întâi ce are deja proiectul și nu mai întreabă despre asta. Întrebările pot acoperi pentru cine este proiectul (doar pentru tine, pentru compania ta sau pentru alte companii), platformele (web, aplicații native, Flutter sau React Native), câți oameni îl vor folosi, limbile, datele și confidențialitatea, autentificarea, banii și termenele.",
+      "Cardul dispare când proiectul are un brief. <strong>Nu este necesar</strong> îl scoate pentru toată lumea, iar tu îl poți readuce din <strong>Setări</strong> → <strong>General</strong>. Poți întreba agentul oricând pe unul dintre canalele proiectului: „Pune-mi întrebări despre acest proiect.”",
+      "Cardul apare doar când un agent care conduce proiecte poate lucra pe unul dintre canalele publice ale proiectului. Un proiect mai vechi de 30 de zile, care are deja tichete, nu îl afișează."
+    ]
+  },
   "overview": {
     "title": "Prezentarea generală",
     "text": [
       "<strong>Overview</strong> este prima pagină a proiectului. Plăcile sale deschid <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> și <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tichete care s-au oprit",
+    "text": [
+      "Nessie verifică fiecare tichet În lucru. Cele care nu se mișcă sunt listate în <strong>Overview</strong>, sub <strong>Necesită acțiunea ta</strong>, cu motivul și de cât timp:"
+    ],
+    "items": [
+      "<strong>Se așteaptă un răspuns de la o persoană</strong>: un agent a pus o întrebare sau are nevoie de o aprobare.",
+      "<strong>Se așteaptă alt tichet</strong>: un tichet de care depinde nu este terminat.",
+      "<strong>Îmbinat, dar încă În lucru</strong>: codul este îmbinat, dar tichetul nu a fost închis.",
+      "<strong>Agentul nu a început</strong> sau <strong>Agentul a încetat să lucreze la el</strong>: tichetul aparține unui agent, dar nu rulează nicio lucrare.",
+      "<strong>Nimic nu îl mișcă</strong>: un agent lucrează la tichet, dar de cel puțin o oră nu s-a întâmplat nimic și nu e nimic planificat.",
+      "<strong>Fără activitate</strong>: nimeni nu a atins tichetul de trei zile."
+    ],
+    "after": [
+      "Când tichetul unui agent devine tăcut, Nessie trezește agentul ca să se uite la el. Apoi agentul continuă, întreabă pe cineva sau spune când se va uita din nou.",
+      "Un agent care conduce proiectul este informat câte tichete s-au oprit când vorbești cu el pe canalele proiectului. Întreabă-o „Care tichete sunt blocate?” și el le citește și rezolvă ce poate."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dialogul Creați un proiect cu un câmp Nume, o alegere Vizibilitate setată la Public și butonul Creați project.",
       "caption": "Crearea unui proiect."
+    },
+    "kickoff": {
+      "alt": "Overview-ul unui proiect nou cu cardul Planifică acest proiect și butoanele Pune-mi întrebări și Nu este necesar",
+      "caption": "Un proiect nou oferă interviul în Overview."
     },
     "people": {
       "alt": "Setările Persoane ale proiectului: trei membri cu adresele lor de e-mail și un buton de eliminare, iar dedesubt Adăugați în acest proiect cu un buton Adaugă.",

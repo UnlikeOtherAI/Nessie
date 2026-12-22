@@ -37,9 +37,9 @@ quickly. The map does.
 | A team space: visibility `team` or `organization` | Everyone in the team | What holds across projects: handbook, policies, price lists, shared templates. |
 | A ticket | Whoever can open the ticket | Documents for that one ticket: create them in its project's documents with `taskId`. `kb_list` with `taskId` lists them. |
 
-- Every project's space is called `Project Documents` and the list does not
-  say whose it is. Tell them apart once, by what is inside, and write each
-  `spaceId` in your map.
+- Every project's space is called `Project Documents`. The list names the
+  project of each and marks this conversation's; write each `spaceId` in your
+  map.
 - File by who must read it, not by who wrote it. What a person or another
   agent needs does not belong in your own documents.
 - One project: that project. Several projects or none: a team space. Only

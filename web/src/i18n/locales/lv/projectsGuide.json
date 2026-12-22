@@ -33,10 +33,45 @@
       "Jaunajam projektam ir viens dēlis, <strong>Galvenais dēlis</strong>, ar kolonnām Jādara, Procesā, Pārskatīšana un Pabeigts, un uzdevumu veidiem Kļūda, Funkcija un Epiks. Pārdēvējiet vai mainiet jebkuru no tiem; skatiet <boards>Dēļi un uzdevumi</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Jauna projekta plānošana ar Izjautājiet mani",
+    "text": [
+      "Projektu ir vieglāk veidot, ja kāds vispirms uzdod grūtos jautājumus. Jūsu CTO aģents vai cits aģents, kas vada projektus, var jūs izjautāt un pierakstīt atbildes kā dokumentus."
+    ],
+    "steps": [
+      "Atveriet jauno projektu. <strong>Pārskats</strong> rāda kartīti <strong>Plānot šo projektu</strong>.",
+      "Izvēlieties <strong>Izjautājiet mani</strong>. Projekta kanālā atveras saruna, un aģents jautā, cik tālu vēlaties iet: produkts un arhitektūra vai tikai produkts.",
+      "Atbildiet uz kartītēm. Katrā kartītē ir daži jautājumi ar ieteiktajām atbildēm un to, ko katra no tām nozīmētu. Izvēlieties vienu, uzrakstiet savu vai sakiet, ka vēl nezināt.",
+      "Izlasiet dokumentus, ko aģents raksta projekta sadaļā <strong>Docs</strong>: <code>project-brief.md</code>, <code>decisions.md</code> un, ja runājāt par arhitektūru, <code>architecture.md</code>. Tie ir melnraksti, līdz cilvēks tos publicē."
+    ],
+    "after": [
+      "Aģents vispirms izlasa, kas projektam jau ir, un par to vairs nejautā. Jautājumi var attiekties uz to, kam paredzēts projekts (tikai jums, jūsu uzņēmumam vai citiem uzņēmumiem), platformām (tīmekļa, native lietotnes, Flutter vai React Native), cik cilvēku to izmantos, valodām, datiem un privātumu, pierakstīšanos, naudu un termiņiem.",
+      "Kartīte pazūd, kad projektam ir kopsavilkums. <strong>Nav nepieciešams</strong> noņem to visiem, un to var atjaunot sadaļā <strong>Iestatījumi</strong> → <strong>Vispārīgi</strong>. Aģentam jebkurā laikā var pajautāt kādā no projekta kanāliem: „Izjautājiet mani par šo projektu.”",
+      "Kartīte rādās tikai tad, kad aģents, kas vada projektus, var strādāt kādā no projekta publiskajiem kanāliem. Projekts, kas vecāks par 30 dienām un kam jau ir uzdevumi, to nerāda."
+    ]
+  },
   "overview": {
     "title": "Pārskats",
     "text": [
       "<strong>Overview</strong> ir projekta sākumlapa. Tās elementus var atvērt <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> un <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Uzdevumi, kas apstājās",
+    "text": [
+      "Nessie pārbauda katru uzdevumu, kas ir Procesā. Tie, kas nekustas, uzskaitīti sadaļā <strong>Pārskats</strong> zem <strong>Nepieciešama jūsu rīcība</strong>, ar iemeslu un laiku, cik ilgi tie nekustas:"
+    ],
+    "items": [
+      "<strong>Gaida, kad cilvēks atbildēs</strong>: aģents uzdeva jautājumu vai vajag apstiprinājumu.",
+      "<strong>Gaida citu uzdevumu</strong>: uzdevums, no kura tas ir atkarīgs, nav pabeigts.",
+      "<strong>Sapludināts, bet joprojām Procesā</strong>: kods ir sapludināts, bet uzdevums nav aizvērts.",
+      "<strong>Aģents vēl nav sācis</strong> vai <strong>Aģents pārtrauca darbu pie tā</strong>: uzdevums pieder aģentam, bet neviens darbs nenotiek.",
+      "<strong>Neko nevirza uz priekšu</strong>: aģents strādā pie uzdevuma, bet vismaz stundu nekas nav noticis un nekas nav plānots.",
+      "<strong>Nav aktivitātes</strong>: neviens trīs dienas nav pieskāries uzdevumam."
+    ],
+    "after": [
+      "Kad paša aģenta uzdevums apklust, Nessie pamodina šo aģentu, lai tas to paskatītos. Pēc tam aģents turpina, kādam jautā vai pasaka, kad to atkal pārbaudīs.",
+      "Aģentam, kas vada projektu, ir zināms, cik uzdevumu apstājās, kad jūs ar to runājat projekta kanālos. Pajautājiet: „Kuri uzdevumi ir iestrēguši?”, un tas tos izlasīs un atrisinās to, ko var."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dialoglodziņš Izveidot projektu ar lauku Nosaukums, redzamības izvēli Publisks un pogu Izveidot projektu.",
       "caption": "Projekta izveide."
+    },
+    "kickoff": {
+      "alt": "Jauna projekta Pārskats ar kartīti Plānot šo projektu un pogām Izjautājiet mani un Nav nepieciešams",
+      "caption": "Jauns projekts piedāvā interviju savā Pārskatā."
     },
     "people": {
       "alt": "Projekta iestatījumi Cilvēki: trīs dalībnieki ar savām e-pasta adresēm un noņemšanas pogu, un zem tiem Pievienot šim projektam ar pogu Pievienot.",

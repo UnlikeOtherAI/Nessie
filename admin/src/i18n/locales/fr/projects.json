@@ -1357,8 +1357,21 @@
         "title": "Guide d’ingénierie (development.md)",
         "description": "Publiez development.md dans les documents du projet avec les dépôts, tests, engagements et règles de revue.",
         "action": "Ouvrir les documents"
+      },
+      "project_brief": {
+        "title": "Entretien de projet"
       }
     }
+  },
+  "kickoff": {
+    "title": "Planifier ce projet",
+    "description": "{{agent}} vous demande pour qui il est, quelles plateformes il doit couvrir, quelle taille il doit atteindre, quelles langues il doit prendre en charge et quel budget il peut coûter, quelques questions à la fois. Vous pouvez passer chacune d’elles. Les réponses deviennent un brief de projet, un journal des décisions et, si vous le souhaitez, une architecture dans les Docs de ce projet.",
+    "startedDescription": "Vous avez commencé un entretien avec {{agent}}. Revenez-y pour répondre aux questions restantes.",
+    "start": "Interrogez-moi",
+    "continue": "Continuer",
+    "failed": "Impossible d’ouvrir l’entretien.",
+    "conversationTitle": "Entretien de projet",
+    "message": "Interrogez-moi sur ce projet. Posez-moi vos questions sur des cartes, quelques-unes à la fois, puis rédigez les réponses sous forme de documents dans ce projet."
   },
   "operationalSignals": {
     "open": "Ouvrir",
@@ -1367,12 +1380,24 @@
       "kinds": {
         "trigger_health": "Automatisation arrêtée ou réautorisation requise",
         "waiting_machine": "En attente d’un ordinateur hors ligne",
-        "approval": "En attente de votre approbation"
+        "approval": "En attente de votre approbation",
+        "stuck_ticket": "Bloqué"
+      },
+      "stalls": {
+        "waiting_person": "En attente de la réponse d’une personne",
+        "waiting_machine": "En attente d’un ordinateur",
+        "blocked": "En attente d’un autre ticket",
+        "merged": "Fusionné, mais toujours En cours",
+        "stopped": "L’agent a cessé d’y travailler",
+        "not_started": "L’agent n’a pas encore commencé",
+        "idle": "Rien ne le fait avancer",
+        "quiet": "Aucune activité"
       },
       "actions": {
         "trigger_health": "Corriger",
         "waiting_machine": "Ouvrir",
-        "approval": "Examiner"
+        "approval": "Examiner",
+        "stuck_ticket": "Ouvrir"
       }
     },
     "pulse": {

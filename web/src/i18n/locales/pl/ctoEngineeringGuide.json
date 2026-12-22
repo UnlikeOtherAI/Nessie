@@ -9,7 +9,7 @@
   "where": {
     "title": "Gdzie znajduje się każdy element",
     "items": [
-      "<strong>Agent → Umiejętności</strong>: włączaj lub wyłączaj 13 wbudowanych umiejętności inżynierskich dla dowolnego agenta.",
+      "<strong>Agent → Umiejętności</strong>: włączaj lub wyłączaj 14 wbudowanych umiejętności inżynierskich dla dowolnego agenta.",
       "<strong>Dokumenty</strong> oraz <strong>Projekt → Dokumenty</strong>: publikuj zespołowe i projektowe podręczniki inżynierskie <code>development.md</code>.",
       "<strong>Dev → Preferencje modeli</strong>: wybierz domyślne modele kodowania i przeglądu oraz poziomy wysiłku dla zespołu.",
       "<strong>Projekt → Przegląd</strong>: sprawdzaj, co wymaga działania, aktywne prace programistyczne, presję klientów i awarii, powtarzające się błędy agentów oraz braki w śledzeniu.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Wybierz umiejętności inżynierskie dla agenta",
     "text": [
-      "Nessie zawiera 13 wbudowanych umiejętności inżynierskich. Otwórz agenta, przejdź do <strong>Umiejętności</strong> i wybierz sposób ładowania każdej z nich: <strong>Dostępna</strong> (agent ładuje ją, gdy zadanie tego wymaga), <strong>Zawsze</strong> (ładowana przy każdym uruchomieniu) lub <strong>Wykluczona</strong> (wyłączona).",
+      "Nessie zawiera 14 wbudowanych umiejętności inżynierskich. Otwórz agenta, przejdź do <strong>Umiejętności</strong> i wybierz sposób ładowania każdej z nich: <strong>Dostępna</strong> (agent ładuje ją, gdy zadanie tego wymaga), <strong>Zawsze</strong> (ładowana przy każdym uruchomieniu) lub <strong>Wykluczona</strong> (wyłączona).",
       "Dla dedykowanego agenta CTO lub głównego inżyniera ustaw <strong>Code review</strong> (<code>code-review</code>) oraz <strong>Engineering retro</strong> (<code>retro</code>) jako <strong>Zawsze</strong>, jeśli mają być domyślnie aktywne, a pozostałe zostaw jako <strong>Dostępne</strong>, aby rozmowy pozostały skupione."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>Wdrożenie CTO</strong><br/><code>cto-onboarding</code>",
         "Konfiguracja",
         "Przejrzał repozytoria, tablice i dokumenty projektu, zadał tylko brakujące pytania oraz utworzył lub zaktualizował zespołowy i projektowy podręcznik <code>development.md</code>."
+      ],
+      [
+        "<strong>Przepytaj mnie</strong><br/><code>grill-me</code>",
+        "Planowanie",
+        "Przeprowadzi z tobą wywiad o zupełnie nowym projekcie na kartach z pytaniami, a potem zapisze w jego dokumentach opis projektu, dziennik decyzji i architekturę."
       ],
       [
         "<strong>Dopytywanie z dokumentami</strong><br/><code>grill-with-docs</code>",
@@ -166,7 +171,7 @@
       "Projekty programistyczne pokazują spokojne, pozbawione szumu podsumowanie operacyjne w <strong>Projekt → Przegląd</strong>. Gdy wszystko jest w porządku, ekran pozostaje czysty. Karty pojawiają się tylko wtedy, gdy coś wymaga uwagi lub decyzji:"
     ],
     "items": [
-      "<strong>Wymaga twojej akcji</strong>: wstrzymane lub zepsute automatyzacje, zgłoszenia czekające na komputer offline oraz oczekujące zatwierdzenia.",
+      "<strong>Wymaga twojej akcji</strong>: wstrzymane lub zepsute automatyzacje, zgłoszenia czekające na komputer offline, zgłoszenia, które przestały się ruszać, oraz oczekujące zatwierdzenia wymagające twojego podpisu.",
       "<strong>Puls inżynierii na żywo</strong>: aktywne sesje kodowania z używanym modelem, zgłoszenia czekające na przegląd i nieudane kontrole na żywo.",
       "<strong>Presja klientów i produkcji</strong>: otwarte zgłoszenia awarii Sentry i problemy zgłoszone przez klientów z sekcji Klienci.",
       "<strong>Powtarzające się błędy agentów</strong>: zasady z regresją wraz z akcjami <strong>Oznacz jako przestrzegane</strong> i <strong>Wycofaj</strong> bezpośrednio na karcie.",

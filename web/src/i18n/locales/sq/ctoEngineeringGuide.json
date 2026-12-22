@@ -9,7 +9,7 @@
   "where": {
     "title": "Ku ndodhet secila pjesë",
     "items": [
-      "<strong>Agjenti → Aftësitë</strong>: aktivizoni ose çaktivizoni 13 aftësitë e integruara inxhinierike për çdo agjent.",
+      "<strong>Agjenti → Aftësitë</strong>: aktivizoni ose çaktivizoni 14 aftësitë e integruara inxhinierike për çdo agjent.",
       "<strong>Dokumentet</strong> dhe <strong>Projekti → Dokumentet</strong>: publikoni udhëzuesit tuaj inxhinierikë <code>development.md</code> në nivel ekipi dhe projekti.",
       "<strong>Zhvillimi → Preferencat e modeleve</strong>: zgjidhni modelet e parazgjedhura të kodimit dhe rishikimit si dhe nivelet e përpjekjes për ekipin tuaj.",
       "<strong>Projekti → Përmbledhja</strong>: ndiqni çfarë kërkon veprimin tuaj, punën aktive të kodimit, presionin nga klientët dhe rëniet, gabimet e përsëritura të agjentëve dhe mjetet që mungojnë për gjurmueshmëri.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Zgjidhni aftësitë inxhinierike për agjentin tuaj",
     "text": [
-      "Nessie përfshin 13 aftësi të integruara inxhinierike. Hapni një agjent, shkoni te <strong>Aftësitë</strong> dhe zgjidhni si ngarkohet secila aftësi: <strong>E disponueshme</strong> (agjenti e ngarkon kur e kërkon detyra), <strong>Gjithmonë</strong> (ngarkohet në çdo ekzekutim) ose <strong>E përjashtuar</strong> (e çaktivizuar).",
+      "Nessie përfshin 14 aftësi të integruara inxhinierike. Hapni një agjent, shkoni te <strong>Aftësitë</strong> dhe zgjidhni si ngarkohet secila aftësi: <strong>E disponueshme</strong> (agjenti e ngarkon kur e kërkon detyra), <strong>Gjithmonë</strong> (ngarkohet në çdo ekzekutim) ose <strong>E përjashtuar</strong> (e çaktivizuar).",
       "Për një agjent të dedikuar CTO ose udhëheqës inxhinierik, vendosni <strong>Rishikimi i kodit</strong> (<code>code-review</code>) dhe <strong>Retrospektiva inxhinierike</strong> (<code>retro</code>) në <strong>Gjithmonë</strong> nëse i doni aktive si parazgjedhje, dhe lërini të tjerat <strong>Të disponueshme</strong> që bisedat të mbeten të fokusuara."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "Konfigurimi",
         "Eksplorojë depot, tabelat dhe dokumentet e një projekti, të bëjë vetëm pyetjet që mungojnë dhe të hartojë ose përditësojë udhëzuesit <code>development.md</code> të ekipit dhe projektit."
+      ],
+      [
+        "<strong>Më pyesni</strong><br/><code>grill-me</code>",
+        "Planifikimi",
+        "Ju intervistoj për një projekt krejt të ri me karta pyetjesh, pastaj shkruaj një përmbledhje projekti, një regjistër vendimesh dhe një arkitekturë në Dokumentet e tij."
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -166,7 +171,7 @@
       "Projektet e softuerit shfaqin një përmbledhje të qetë operacionale pa zhurmë direkt në <strong>Projekti → Përmbledhja</strong>. Kur gjithçka është në rregull, asgjë e tepërt nuk e mbush ekranin. Kartat shfaqen vetëm kur diçka kërkon vëmendjen ose vendimin tuaj:"
     ],
     "items": [
-      "<strong>Kërkon veprimin tuaj</strong>: automatizime të ndaluara ose të prishura, bileta që presin një kompjuter offline dhe miratime në pritje.",
+      "<strong>Kërkon veprimin tuaj</strong>: automatizime të ndaluara ose të prishura, bileta që presin një kompjuter jashtë linje, bileta që ndaluan së lëvizuri dhe miratime në pritje që presin miratimin tuaj.",
       "<strong>Pulsi live i inxhinierisë</strong>: seanca aktive kodimi me modelin e përdorur, bileta në pritje të rishikimit dhe kontrolle të dështuara të verifikimit live.",
       "<strong>Presioni nga klientët dhe prodhimi</strong>: bileta të hapura rëniesh nga Sentry dhe probleme të raportuara nga klientët të lidhura nga Clients.",
       "<strong>Gabimet e përsëritura të agjentëve</strong>: rregulla të rikthyera me veprime me një klikim <strong>Shëno si të mbajtur</strong> dhe <strong>Hiq</strong> direkt në kartë.",

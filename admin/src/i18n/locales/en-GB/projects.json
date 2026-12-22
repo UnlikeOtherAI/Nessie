@@ -1357,8 +1357,21 @@
         "title": "Engineering playbook (development.md)",
         "description": "Publish development.md in Project Docs with repos, test commands, promises, and review rules.",
         "action": "Open docs"
+      },
+      "project_brief": {
+        "title": "Project interview"
       }
     }
+  },
+  "kickoff": {
+    "title": "Plan this project",
+    "description": "{{agent}} asks you who it is for, which platforms it needs, how big it has to get, which languages it speaks and what it may cost, a few questions at a time. You can skip any of them. The answers become a project brief, a decision log and, if you want one, an architecture in this project’s Docs.",
+    "startedDescription": "You have started an interview with {{agent}}. Go back to it to answer the rest of the questions.",
+    "start": "Grill me",
+    "continue": "Continue",
+    "failed": "Could not open the interview.",
+    "conversationTitle": "Project interview",
+    "message": "Grill me about this project. Ask me your questions on cards, a few at a time, then write the answers up as documents in this project."
   },
   "operationalSignals": {
     "open": "Open",
@@ -1367,12 +1380,24 @@
       "kinds": {
         "trigger_health": "Automation stopped or needs reauthorisation",
         "waiting_machine": "Waiting for an offline computer",
-        "approval": "Waiting for your approval"
+        "approval": "Waiting for your approval",
+        "stuck_ticket": "Not moving"
+      },
+      "stalls": {
+        "waiting_person": "Waiting for a person to answer",
+        "waiting_machine": "Waiting for a computer",
+        "blocked": "Waiting for another ticket",
+        "merged": "Merged, but still In progress",
+        "stopped": "The agent stopped working on it",
+        "not_started": "The agent has not started",
+        "idle": "Nothing is moving it",
+        "quiet": "No activity"
       },
       "actions": {
         "trigger_health": "Fix",
         "waiting_machine": "Open",
-        "approval": "Review"
+        "approval": "Review",
+        "stuck_ticket": "Open"
       }
     },
     "pulse": {

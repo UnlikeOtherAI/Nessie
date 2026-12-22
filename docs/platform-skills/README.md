@@ -47,6 +47,7 @@ always-present system prompt. They import no scripts or executable assets.
 | Project management | [project-management/SKILL.md](project-management/SKILL.md) |
 | T3 Code MCP | [t3-mcp/SKILL.md](t3-mcp/SKILL.md) |
 | CTO onboarding | [cto-onboarding/SKILL.md](cto-onboarding/SKILL.md) |
+| Grill me (a whole project) | [grill-me/SKILL.md](grill-me/SKILL.md) |
 | Grill with docs | [grill-with-docs/SKILL.md](grill-with-docs/SKILL.md) |
 | To spec | [to-spec/SKILL.md](to-spec/SKILL.md) |
 | To tickets | [to-tickets/SKILL.md](to-tickets/SKILL.md) |

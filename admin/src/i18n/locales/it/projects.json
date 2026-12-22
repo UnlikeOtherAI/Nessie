@@ -1357,8 +1357,21 @@
         "title": "Manuale di sviluppo (development.md)",
         "description": "Pubblica development.md nei Documenti del progetto con repository, test, obiettivi e regole di revisione.",
         "action": "Apri documenti"
+      },
+      "project_brief": {
+        "title": "Intervista al progetto"
       }
     }
+  },
+  "kickoff": {
+    "title": "Pianifica questo progetto",
+    "description": "{{agent}} ti chiede per chi è, di quali piattaforme ha bisogno, quanto dovrà crescere, quali lingue parla e quanto può costare, qualche domanda alla volta. Puoi saltarne qualcuna. Le risposte diventano un brief di progetto, un registro delle decisioni e, se lo vuoi, un’architettura nei Docs di questo progetto.",
+    "startedDescription": "Hai avviato un’intervista con {{agent}}. Torna da lui per rispondere alle altre domande.",
+    "start": "Interrogami",
+    "continue": "Continua",
+    "failed": "Impossibile aprire l’intervista.",
+    "conversationTitle": "Intervista al progetto",
+    "message": "Interrogami su questo progetto. Fammi le domande sulle schede, qualcuna alla volta, poi scrivi le risposte come documenti in questo progetto."
   },
   "operationalSignals": {
     "open": "Apri",
@@ -1367,12 +1380,24 @@
       "kinds": {
         "trigger_health": "Automazione interrotta o da riautorizzare",
         "waiting_machine": "In attesa di un computer offline",
-        "approval": "In attesa della tua approvazione"
+        "approval": "In attesa della tua approvazione",
+        "stuck_ticket": "Fermo"
+      },
+      "stalls": {
+        "waiting_person": "In attesa che una persona risponda",
+        "waiting_machine": "In attesa di un computer",
+        "blocked": "In attesa di un altro ticket",
+        "merged": "Unito, ma ancora In corso",
+        "stopped": "L’agente ha smesso di lavorarci",
+        "not_started": "L’agente non ha ancora iniziato",
+        "idle": "Niente lo sta facendo avanzare",
+        "quiet": "Nessuna attività"
       },
       "actions": {
         "trigger_health": "Risolvi",
         "waiting_machine": "Apri",
-        "approval": "Esamina"
+        "approval": "Esamina",
+        "stuck_ticket": "Apri"
       }
     },
     "pulse": {

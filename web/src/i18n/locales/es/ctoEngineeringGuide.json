@@ -9,7 +9,7 @@
   "where": {
     "title": "Dónde vive cada parte",
     "items": [
-      "<strong>Agente → Habilidades</strong>: activa o desactiva las 13 habilidades de ingeniería integradas para cualquier agente.",
+      "<strong>Agente → Habilidades</strong>: activa o desactiva las 14 habilidades de ingeniería integradas para cualquier agente.",
       "<strong>Documentos</strong> y <strong>Proyecto → Documentos</strong>: publica los manuales de ingeniería <code>development.md</code> de todo el equipo y los específicos de cada proyecto.",
       "<strong>Dev → Preferencias de modelo</strong>: elige los modelos y niveles de esfuerzo predeterminados para programar y revisar en tu equipo.",
       "<strong>Proyecto → Resumen</strong>: supervisa lo que requiere tu acción, el trabajo de programación activo, la presión de clientes y fallos, los errores repetidos de los agentes y las herramientas de trazabilidad que faltan.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Elige habilidades de ingeniería para tu agente",
     "text": [
-      "Nessie incluye 13 habilidades de ingeniería integradas. Abre un agente, ve a <strong>Habilidades</strong> y elige cómo se carga cada una: <strong>Disponible</strong> (el agente la carga cuando una tarea lo requiere), <strong>Siempre</strong> (cargada en cada ejecución) o <strong>Excluida</strong> (desactivada).",
+      "Nessie incluye 14 habilidades de ingeniería integradas. Abre un agente, ve a <strong>Habilidades</strong> y elige cómo se carga cada una: <strong>Disponible</strong> (el agente la carga cuando una tarea lo requiere), <strong>Siempre</strong> (cargada en cada ejecución) o <strong>Excluida</strong> (desactivada).",
       "Para un agente CTO o de ingeniería principal dedicado, configura <strong>Revisión de código</strong> (<code>code-review</code>) y <strong>Retrospectiva de ingeniería</strong> (<code>retro</code>) en <strong>Siempre</strong> si quieres que estén activas de forma predeterminada, y deja el resto en <strong>Disponible</strong> para mantener las conversaciones enfocadas."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Incorporación del CTO</strong><br/><code>cto-onboarding</code>", "Configuración", "Explore los repositorios, tableros y documentos de un proyecto, haga solo las preguntas que falten y redacte o actualice tus manuales <code>development.md</code> de equipo y proyecto."],
+      ["<strong>Acribíllame a preguntas</strong><br/><code>grill-me</code>", "Planificación", "Te entrevista sobre un proyecto nuevo con tarjetas de preguntas y luego redacta un resumen del proyecto, un registro de decisiones y una arquitectura en sus Documentos."],
       ["<strong>Entrevista con documentos</strong><br/><code>grill-with-docs</code>", "Planificación", "Te entreviste a fondo para resolver ambigüedades de diseño antes de programar, basándose en tus documentos y base de código existentes."],
       ["<strong>A especificación</strong><br/><code>to-spec</code>", "Planificación", "Convierta una conversación alineada en una especificación de producto concisa y comprobable con límites y ejemplos claros."],
       ["<strong>A tickets</strong><br/><code>to-tickets</code>", "Planificación", "Divida una especificación aprobada en tickets pequeños de corte vertical e independientemente verificables en un tablero de proyecto."],
@@ -114,7 +115,7 @@
       "Los proyectos de software muestran un resumen operativo tranquilo y sin ruido directamente en <strong>Proyecto → Resumen</strong>. Cuando todo está en verde, nada extra recarga la pantalla. Las tarjetas solo aparecen cuando algo requiere tu atención o una decisión:"
     ],
     "items": [
-      "<strong>Requiere tu acción</strong>: automatizaciones pausadas o rotas, tickets esperando un ordenador desconectado y aprobaciones pendientes de tu firma.",
+      "<strong>Requiere tu acción</strong>: automatizaciones pausadas o rotas, tickets que esperan un ordenador sin conexión, tickets que dejaron de avanzar y aprobaciones pendientes que esperan tu visto bueno.",
       "<strong>Pulso de ingeniería en vivo</strong>: sesiones de programación activas con el modelo en uso, tickets pendientes de revisión y comprobaciones de verificación en vivo fallidas.",
       "<strong>Presión de clientes y producción</strong>: tickets de fallos de Sentry abiertos e incidencias reportadas por clientes vinculadas desde Clientes.",
       "<strong>Errores repetidos del agente</strong>: reglas de ingeniería con regresión con acciones de un clic <strong>Marcar cumplida</strong> y <strong>Retirar</strong> directamente en la tarjeta.",

@@ -9,7 +9,7 @@
   "where": {
     "title": "各功能所在位置",
     "items": [
-      "<strong>智能体 → 技能</strong>：为任意智能体开启或关闭 13 项内置工程技能。",
+      "<strong>智能体 → 技能</strong>：为任意智能体开启或关闭 14 项内置工程技能。",
       "<strong>文档</strong> 与 <strong>项目 → 文档</strong>：发布团队级和项目级 <code>development.md</code> 工程手册。",
       "<strong>开发 → 模型偏好</strong>：为团队设置默认的编码、审查模型与思考强度。",
       "<strong>项目 → 概览</strong>：查看需要你处理的事项、活跃的编码工作、客户与崩溃压力、重复出现的智能体错误以及缺失的可追踪性工具。",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "为智能体选择工程技能",
     "text": [
-      "Nessie 内置了 13 项工程技能。打开智能体，进入<strong>技能</strong>，为每项技能选择加载方式：<strong>可用</strong>（任务需要时加载）、<strong>始终</strong>（每次运行都加载）或<strong>排除</strong>（关闭）。",
+      "Nessie 内置了 14 项工程技能。打开智能体，进入<strong>技能</strong>，为每项技能选择加载方式：<strong>可用</strong>（任务需要时加载）、<strong>始终</strong>（每次运行都加载）或<strong>排除</strong>（关闭）。",
       "对于专门的 CTO 或主程智能体，若希望默认生效，可将<strong>代码审查</strong>（<code>code-review</code>）和<strong>工程复盘</strong>（<code>retro</code>）设为<strong>始终</strong>，其余保持<strong>可用</strong>，让对话始终保持聚焦。"
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "初始化",
         "探索项目的仓库、看板和文档，仅提出缺失的关键问题，并起草或更新团队与项目的 <code>development.md</code> 手册。"
+      ],
+      [
+        "<strong>尽管问我</strong><br/><code>grill-me</code>",
+        "规划",
+        "通过问题卡片对一个全新项目进行访谈，然后在其 Docs 中写出项目简报、决策记录和架构。"
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -166,7 +171,7 @@
       "软件项目会在<strong>项目 → 概览</strong>上展示安静、无噪音的运维摘要。一切正常时不会有多余内容干扰视线；只有需要你关注或决策时才会出现相应卡片："
     ],
     "items": [
-      "<strong>需要你处理</strong>：已暂停或故障的自动化、等待离线计算机的工单，以及待你批准的请求。",
+      "<strong>需要你处理</strong>：已暂停或故障的自动化、等待离线计算机的工单、停止推进的工单，以及等待你批准的待审批事项。",
       "<strong>实时工程脉搏</strong>：活跃的编码会话及所用模型、等待审查的工单，以及失败的实时验证检查。",
       "<strong>客户与生产压力</strong>：未关闭的 Sentry 崩溃工单以及从 Clients 关联过来的客户反馈问题。",
       "<strong>重复出现的智能体错误</strong>：已回归的工程规则，卡片上直接提供一键<strong>标记为已遵守</strong>和<strong>退役</strong>操作。",

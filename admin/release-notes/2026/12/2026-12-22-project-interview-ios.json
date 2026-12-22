@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Project interviews and clearer question cards on iPhone and iPad",
+  "changes": [
+    "A project's Overview shows Needs your action, with the tickets that stopped moving, and offers the project interview.",
+    "Question cards show the explanation under each option."
+  ]
+}

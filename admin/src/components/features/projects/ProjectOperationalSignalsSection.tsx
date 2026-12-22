@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import type {
@@ -11,6 +12,7 @@ import {
   useResolveProjectCorrection,
 } from '../../../facades/projects/quality-readiness'
 import { DashboardSectionCard, dashboardRowClass } from './DashboardSectionCard'
+import { formatRelativeAge } from './project-dashboard-data'
 
 type ProjectOperationalSignalsSectionProps = {
   className?: string
@@ -22,6 +24,15 @@ const dotClass = (tone: 'danger' | 'warning' | 'active'): string => {
   if (tone === 'warning') return 'bg-[color:var(--warning-text)]'
   return 'bg-[color:var(--accent)]'
 }
+
+/** Why the row is here: a stalled ticket says what it waits for and for how long. */
+const actionItemReason = (t: TFunction<'projects'>, item: ProjectDashboardActionItem): string => [
+  t(item.reason
+    ? `operationalSignals.needsAction.stalls.${item.reason}`
+    : `operationalSignals.needsAction.kinds.${item.kind}`),
+  item.detail,
+  formatRelativeAge(item.since, Date.now(), t),
+].filter(Boolean).join(' · ')
 
 const ActionCard = ({ items }: { items: readonly ProjectDashboardActionItem[] }) => {
   const { t } = useTranslation('projects')
@@ -46,8 +57,7 @@ const ActionCard = ({ items }: { items: readonly ProjectDashboardActionItem[] })
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-[color:var(--tx)]">{item.title}</span>
                   <span className="block truncate text-xs text-[color:var(--tx2)]">
-                    {t(`operationalSignals.needsAction.kinds.${item.kind}`)}
-                    {item.detail ? ` · ${item.detail}` : ''}
+                    {actionItemReason(t, item)}
                   </span>
                 </span>
               </span>
@@ -240,7 +250,8 @@ const RegressedCorrectionsCard = ({
 
 /**
  * Live operational signals on a project Overview:
- * - Needs your action (broken triggers, offline-computer holds, actionable approvals)
+ * - Needs your action (broken triggers, offline-computer holds, actionable approvals, tickets that
+ *   stopped moving: docs/standards/ticket-stalls.md)
  * - Live engineering pulse (live coding sessions, failed live verifications, Review)
  * - Customer & production pressure (open Sentry crashes, Clients-linked tickets)
  * - Repeated agent mistakes (regressed project corrections with inline Kept/Retire)

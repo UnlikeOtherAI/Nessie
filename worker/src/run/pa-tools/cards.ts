@@ -1,13 +1,14 @@
 import type { Prisma } from '@prisma/client'
 import {
-  CardPostToolInputSchema,
   CardPostToolOutputSchema,
+  readCardPostInput,
   type AgentCardSpec,
   type CardPostToolInput,
   type MailComposeCardRecord,
 } from '@nessie/schemas'
 
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { ToolArgumentsError } from '../tool-util.js'
 import { postAgentCard } from './agent-card-post.js'
 import { assertCardSecretDestinations } from './card-secrets.js'
 
@@ -82,7 +83,7 @@ const assertReachableImages = async (
  */
 const resolveRespondentUserIds = async (
   context: BuiltinToolRuntimeContext,
-  respondents: ReturnType<typeof CardPostToolInputSchema.parse>['respondents'],
+  respondents: CardPostToolInput['respondents'],
 ): Promise<string[]> => {
   const requesterId = context.run.originatingUserId ?? context.run.principalUserId ?? null
   const choice = respondents ?? (requesterId ? 'requester' : 'thread')
@@ -130,19 +131,19 @@ const MAX_PREPARED_ARGUMENT_BYTES = 16_000
 const assertPreparedActions = (input: CardPostToolInput): void => {
   const prepared = Object.entries(input.prepared ?? {})
   if (prepared.length === 0) return
-  if (input.wait) throw new Error('A card with prepared buttons cannot also wait: drop wait or prepared.')
+  if (input.wait) throw new ToolArgumentsError('A card with prepared buttons cannot also wait: drop wait or prepared.')
   if (input.card.blocks.some((block) =>
     block.type === 'input' || block.type === 'choice' || block.type === 'secret')) {
-    throw new Error('Prepared buttons need a card with no input, choice or secret fields: '
+    throw new ToolArgumentsError('Prepared buttons need a card with no input, choice or secret fields: '
       + 'what the person types or chooses could never reach the prepared arguments.')
   }
   for (const [key, call] of prepared) {
     const action = input.card.actions.find((candidate) => candidate.key === key)
-    if (!action) throw new Error(`prepared names "${key}", which is not one of this card's buttons.`)
-    if (action.href) throw new Error(`The "${action.label}" button opens a page, so it cannot also run a call.`)
-    if (call.tool === 'card_post') throw new Error('A prepared button cannot post another card.')
+    if (!action) throw new ToolArgumentsError(`prepared names "${key}", which is not one of this card's buttons.`)
+    if (action.href) throw new ToolArgumentsError(`The "${action.label}" button opens a page, so it cannot also run a call.`)
+    if (call.tool === 'card_post') throw new ToolArgumentsError('A prepared button cannot post another card.')
     if (Buffer.byteLength(JSON.stringify(call.arguments), 'utf8') > MAX_PREPARED_ARGUMENT_BYTES) {
-      throw new Error(`The "${action.label}" button's prepared arguments are too large.`)
+      throw new ToolArgumentsError(`The "${action.label}" button's prepared arguments are too large.`)
     }
   }
 }
@@ -152,11 +153,9 @@ export const runCardPostTool = async (
   input: Record<string, unknown>,
   trusted?: { mailCompose: MailComposeCardRecord; authorizePost: (tx: Prisma.TransactionClient) => Promise<void> },
 ): Promise<ToolExecutionResult> => {
-  const parsed = CardPostToolInputSchema.safeParse(input)
-  if (!parsed.success) {
-    throw new Error(parsed.error.issues[0]?.message ?? 'That card is not valid.')
-  }
-  const args = parsed.data
+  const read = readCardPostInput(input)
+  if (!read.ok) throw new ToolArgumentsError(`That card is not valid. ${read.reason}`)
+  const args = read.data
   assertPreparedActions(args)
   const runContext = context.runContext
   if (!runContext) {

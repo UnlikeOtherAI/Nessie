@@ -23,6 +23,7 @@ import {
   runKbWorkbookReadTool,
 } from './pa-tools.js'
 import type { AgenticToolResult, BuiltinToolRuntimeContext } from './tool-types.js'
+import { requireDeclaredArguments } from './tool-argument-coercion.js'
 import { wrapTool } from './tool-util.js'
 
 // A malformed explicit restriction must never silently become an unrestricted read.
@@ -166,8 +167,15 @@ export const dispatchKbTool = (
         }),
       )
     case 'kb_document_compose':
-      return wrapTool(inputSummary, () =>
-        runKbDocumentComposeTool(context, {
+      return wrapTool(inputSummary, async () => {
+        try {
+          requireDeclaredArguments(toolName, args)
+        } catch (error) {
+          // Its window opened with the call and would stay on an empty document.
+          if (context.toolCallId) await context.documentStream?.finalize(context.toolCallId, 'invalid_args')
+          throw error
+        }
+        return runKbDocumentComposeTool(context, {
           changeComment: typeof args.changeComment === 'string' ? args.changeComment : undefined,
           labels: Array.isArray(args.labels) ? args.labels.map(String) : undefined,
           markdown: typeof args.markdown === 'string' ? args.markdown : undefined,
@@ -176,8 +184,8 @@ export const dispatchKbTool = (
           summary: typeof args.summary === 'string' ? args.summary : undefined,
           taskId: typeof args.taskId === 'string' ? args.taskId : undefined,
           title: typeof args.title === 'string' ? args.title : undefined,
-        }),
-      )
+        })
+      })
     case 'kb_document_edit':
       return wrapTool(inputSummary, () =>
         runKbDocumentEditTool(context, {

@@ -15,6 +15,7 @@ struct ProjectOverviewPage: View {
     let boards: [ChatValue]
     let dashboards: [ChatValue]
     let tasks: [ChatValue]
+    let readiness: ChatValue
   }
 
   var body: some View {
@@ -46,6 +47,16 @@ struct ProjectOverviewPage: View {
           NessieStatTile(projectsText("navigation.tileLabels.dashboards"), value: String(data.dashboards.count))
         }
         .nessiePageMargin()
+
+        if !data.readiness["kickoff"]["agentId"].text.isEmpty {
+          ProjectKickoffCard(
+            api: api, projectID: projectID, kickoff: data.readiness["kickoff"],
+            canManage: data.readiness["canManage"].yes, navigate: navigate, reload: reload
+          )
+          .nessiePageMargin()
+        }
+
+        ProjectNeedsActionSection(items: data.readiness["needsAction"].items, navigate: navigate)
 
         NessieSection(projectsText("navigation.tileLabels.board")) {
           if data.boards.isEmpty {
@@ -119,13 +130,16 @@ struct ProjectOverviewPage: View {
       async let boardsReq = try? api.get("/api/v1/tasks/projects/" + seg + "/boards")
       async let dashReq = try? api.get("/api/v1/integrations/dashboards?projectId=" + seg)
       async let tasksReq = try? api.get("/api/v1/tasks?project=" + seg)
+      async let readinessReq = try? api.get("/api/v1/tasks/projects/" + seg + "/quality-readiness")
       let entry = try await entryReq
       let project = entry["project"] != .null ? entry["project"] : entry
       let boards = await boardsReq?.items ?? []
       let dashboards = await dashReq?.items ?? []
       let tasks = await tasksReq?.items ?? []
+      let readiness = await readinessReq ?? .null
       guard !Task.isCancelled, api.isActive else { return }
-      phase = .loaded(OverviewData(project: project, boards: boards, dashboards: dashboards, tasks: tasks))
+      phase = .loaded(
+        OverviewData(project: project, boards: boards, dashboards: dashboards, tasks: tasks, readiness: readiness))
     } catch {
       guard !Task.isCancelled, api.isActive else { return }
       phase = .failed(projectsText("directory.error"))

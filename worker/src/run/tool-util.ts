@@ -69,6 +69,15 @@ export const truncateToolResult = (
 }
 
 /**
+ * Arguments the model can put right from the message alone. The refusal says
+ * nothing about whether the tool works, so it is never counted toward switching
+ * the tool off for the run (`circuit-breaker.ts`): three documents written in
+ * one batch with the text under a wrong name would otherwise end the writing
+ * before the model has read a single answer.
+ */
+export class ToolArgumentsError extends Error {}
+
+/**
  * Run one builtin tool and settle it into an `AgenticToolResult`. A thrown
  * `Error` becomes a failed result carrying its message, which is how every
  * builtin reports a refusal or a bad argument to the model.
@@ -104,6 +113,8 @@ export const wrapTool = async (
     if (error instanceof ToolOriginalEvidenceError) throw error
     return {
       ...(error instanceof ZodError ? { failureKind: 'invalid_arguments' as const } : {}),
+      ...(error instanceof ToolArgumentsError
+        ? { correctable: true as const, failureKind: 'invalid_arguments' as const } : {}),
       inputSummary,
       output: 'Tool error: ' + (error instanceof Error ? error.message : String(error)),
       success: false,

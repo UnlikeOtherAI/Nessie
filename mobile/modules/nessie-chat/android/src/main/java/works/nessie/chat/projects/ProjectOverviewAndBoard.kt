@@ -9,6 +9,7 @@ private data class ProjectOverviewData(
     val boards: List<JSONObject>,
     val dashboards: List<JSONObject>,
     val tasks: List<JSONObject>,
+    val readiness: JSONObject,
 )
 
 @Composable
@@ -22,7 +23,9 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
         val dashes = runCatching { session.projRows("/api/v1/integrations/dashboards?projectId=$seg") }
             .getOrDefault(emptyList())
         val tasks = runCatching { session.projRows("/api/v1/tasks?project=$seg") }.getOrDefault(emptyList())
-        ProjectOverviewData(project, boards, dashes, tasks)
+        val readiness = runCatching { session.projObj("/api/v1/tasks/projects/$seg/quality-readiness") }
+            .getOrDefault(JSONObject())
+        ProjectOverviewData(project, boards, dashes, tasks, readiness)
     }
 
     val title = read.value?.project?.text("name").orEmpty()
@@ -80,6 +83,10 @@ internal fun ProjectOverviewPage(session: PageSession, projectId: String) {
                         )
                     }
                 }
+                if (data.readiness.obj("kickoff").text("agentId").isNotEmpty()) {
+                    NessiePageMargin { ProjectKickoffCard(session, projectId, data.readiness, actions) }
+                }
+                ProjectNeedsActionSection(session, data.readiness.rows("needsAction"))
                 NessieSection(title = session.proj("navigation.tileLabels.board")) {
                     if (data.boards.isEmpty()) {
                         NessieEmptyState(session.proj("board.noColumns"), icon = NessieIconName.Columns)

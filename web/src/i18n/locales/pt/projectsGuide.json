@@ -33,10 +33,45 @@
       "O novo projeto tem um quadro, o <strong>Quadro principal</strong>, com as colunas A fazer, Em curso, Revisão e Concluído, e os tipos de ticket Erro, Funcionalidade e Épico. Renomeie ou altere qualquer um deles; veja <boards>Quadros e tickets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planeje um projeto novo com Interroga-me",
+    "text": [
+      "Um projeto fica melhor quando alguém faz primeiro as perguntas difíceis. O seu agente CTO, ou outro agente que gere projetos, pode entrevistar você e escrever as respostas como documentos."
+    ],
+    "steps": [
+      "Abra o projeto novo. A <strong>Visão geral</strong> mostra o cartão <strong>Planeje este projeto</strong>.",
+      "Escolha <strong>Interroga-me</strong>. Abre-se uma conversa no canal do projeto, e o agente pergunta até onde você quer ir: produto e arquitetura, ou só produto.",
+      "Responda aos cartões. Cada cartão tem algumas perguntas, com respostas sugeridas e o que cada uma significaria. Escolha uma, escreva a sua ou diga que ainda não sabe.",
+      "Leia os documentos que o agente escreve nos <strong>Docs</strong> do projeto: <code>project-brief.md</code>, <code>decisions.md</code> e, se falaram sobre a arquitetura, <code>architecture.md</code>. São rascunhos até uma pessoa publicá-los."
+    ],
+    "after": [
+      "O agente lê primeiro o que o projeto já tem e não pergunta de novo sobre isso. As perguntas podem cobrir para quem é o projeto (só você, a sua empresa ou outras empresas), as plataformas (web, apps nativos, Flutter ou React Native), quantas pessoas vão usá-lo, idiomas, dados e privacidade, login, dinheiro e prazos.",
+      "O cartão desaparece quando o projeto tem um briefing. <strong>Não necessário</strong> o remove para todos, e você pode trazê-lo de volta em <strong>Definições</strong> → <strong>Geral</strong>. Você também pode pedir ao agente a qualquer momento num dos canais do projeto: «Interroga-me sobre este projeto.»",
+      "O cartão só aparece quando um agente que gere projetos pode trabalhar num dos canais públicos do projeto. Um projeto com mais de 30 dias que já tem tickets não o mostra."
+    ]
+  },
   "overview": {
     "title": "A visão geral",
     "text": [
       "<strong>Visão geral</strong> é a página inicial do projeto. Seus blocos abrem <strong>Quadros</strong>, <strong>Documentos</strong>, <strong>Painéis</strong>, <strong>Canais</strong>, <strong>Pessoas</strong> e <strong>Configurações</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tickets que deixaram de avançar",
+    "text": [
+      "A Nessie verifica cada ticket Em curso. Os que não avançam aparecem na <strong>Visão geral</strong>, em <strong>Requer a sua ação</strong>, com o motivo e há quanto tempo estão assim:"
+    ],
+    "items": [
+      "<strong>À espera da resposta de uma pessoa</strong>: um agente fez uma pergunta ou precisa de uma aprovação.",
+      "<strong>À espera de outro ticket</strong>: um ticket do qual depende ainda não foi concluído.",
+      "<strong>Integrado, mas ainda Em curso</strong>: o código foi integrado, mas o ticket não foi fechado.",
+      "<strong>O agente ainda não começou</strong> ou <strong>O agente deixou de trabalhar nele</strong>: o ticket pertence a um agente, mas nenhum trabalho está em andamento.",
+      "<strong>Nada o está fazendo avançar</strong>: um agente trabalha no ticket, mas não aconteceu nada há pelo menos uma hora e nada está planejado.",
+      "<strong>Sem atividade</strong>: ninguém mexeu no ticket há três dias."
+    ],
+    "after": [
+      "Quando o ticket de um agente fica parado, a Nessie acorda esse agente para olhar para ele. O agente então continua, pergunta a alguém ou diz quando voltará a olhar.",
+      "O agente que gere o projeto é informado de quantos tickets pararam quando você fala com ele nos canais do projeto. Pergunte «Quais tickets estão parados?» e ele os lê e resolve o que puder."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "A janela Criar um projeto com um campo Nome, uma escolha de Visibilidade definida como Público e um botão Criar projeto.",
       "caption": "A criar um projeto."
+    },
+    "kickoff": {
+      "alt": "A Visão geral de um projeto novo com o cartão Planeje este projeto e os botões Interroga-me e Não necessário",
+      "caption": "Um projeto novo oferece a entrevista na sua Visão geral."
     },
     "people": {
       "alt": "As definições de Pessoas do projeto: três membros com os seus endereços de email e um botão de remover, e por baixo deles Adicionar a este projeto com um botão Adicionar.",

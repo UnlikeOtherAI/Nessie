@@ -231,10 +231,10 @@ export type QualityCheckLike = {
 /**
  * Missing software quality & trackability checks that should surface on
  * Overview. Non-software projects and checks already connected or dismissed
- * stay silent.
+ * stay silent, and the project brief has a card of its own.
  */
 export const visibleMissingQualityChecks = <T extends QualityCheckLike>(
   isSoftwareProject: boolean,
   checks: readonly T[],
 ): T[] =>
-  isSoftwareProject ? checks.filter((item) => item.status === 'missing') : []
+  isSoftwareProject ? checks.filter((item) => item.status === 'missing' && item.id !== 'project_brief') : []

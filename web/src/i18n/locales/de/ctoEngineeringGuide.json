@@ -9,7 +9,7 @@
   "where": {
     "title": "Wo Sie die einzelnen Bereiche finden",
     "items": [
-      "<strong>Agent → Skills</strong>: schalten Sie die 13 integrierten Engineering-Skills für jeden Agenten ein oder aus.",
+      "<strong>Agent → Skills</strong>: schalten Sie die 14 integrierten Engineering-Skills für jeden Agenten ein oder aus.",
       "<strong>Dokumente</strong> und <strong>Projekt → Dokumente</strong>: veröffentlichen Sie Ihre teamweiten und projektspezifischen <code>development.md</code>-Playbooks.",
       "<strong>Dev → Modellpräferenzen</strong>: wählen Sie Standardmodelle und Aufwandsstufen für Coding und Review im Team.",
       "<strong>Projekt → Übersicht</strong>: behalten Sie im Blick, was Ihr Handeln erfordert, aktive Coding-Arbeit, Kunden- und Absturzdruck, wiederholte Agentenfehler und fehlende Nachverfolgbarkeits-Tools.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Engineering-Skills für Ihren Agenten auswählen",
     "text": [
-      "Nessie bringt 13 integrierte Engineering-Skills mit. Öffnen Sie einen Agenten, gehen Sie zu <strong>Skills</strong> und legen Sie fest, wie jeder Skill geladen wird: <strong>Verfügbar</strong> (der Agent lädt ihn bei Bedarf), <strong>Immer</strong> (bei jedem Lauf aktiv) oder <strong>Ausgeschlossen</strong> (deaktiviert).",
+      "Nessie bringt 14 integrierte Engineering-Skills mit. Öffnen Sie einen Agenten, gehen Sie zu <strong>Skills</strong> und legen Sie fest, wie jeder Skill geladen wird: <strong>Verfügbar</strong> (der Agent lädt ihn bei Bedarf), <strong>Immer</strong> (bei jedem Lauf aktiv) oder <strong>Ausgeschlossen</strong> (deaktiviert).",
       "Für einen dedizierten CTO- oder Lead-Engineering-Agenten empfiehlt sich, <strong>Code-Review</strong> (<code>code-review</code>) und <strong>Engineering-Retro</strong> (<code>retro</code>) auf <strong>Immer</strong> zu stellen und den Rest auf <strong>Verfügbar</strong> zu belassen, damit Gespräche fokussiert bleiben."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO-Onboarding</strong><br/><code>cto-onboarding</code>", "Einrichtung", "Repositories, Boards und Dokumente eines Projekts erkunden, nur fehlende Fragen stellen und Team- sowie Projekt-<code>development.md</code>-Playbooks erstellen oder aktualisieren soll."],
+      ["<strong>Befrag mich</strong><br/><code>grill-me</code>", "Planung", "Befragt Sie zu einem ganz neuen Projekt auf Fragekarten und schreibt dann ein Projektbriefing, ein Entscheidungsprotokoll und eine Architektur in seine Docs."],
       ["<strong>Grill with docs</strong><br/><code>grill-with-docs</code>", "Planung", "Sie gründlich befragen soll, um Design-Unklarheiten vor dem Codieren anhand bestehender Dokumente und des Codes zu klären."],
       ["<strong>To spec</strong><br/><code>to-spec</code>", "Planung", "eine abgestimmte Diskussion in eine knappe, testbare Produktspezifikation mit klaren Grenzen und Beispielen überführen soll."],
       ["<strong>To tickets</strong><br/><code>to-tickets</code>", "Planung", "eine freigegebene Spezifikation in kleine, unabhängig prüfbare vertikale Tickets auf einem Projekt-Board zerlegen soll."],
@@ -114,7 +115,7 @@
       "Softwareprojekte zeigen eine ruhige, rauschfreie Betriebszusammenfassung direkt unter <strong>Projekt → Übersicht</strong>. Wenn alles grün ist, überlädt nichts den Bildschirm. Karten erscheinen nur, wenn etwas Ihre Aufmerksamkeit oder Entscheidung braucht:"
     ],
     "items": [
-      "<strong>Erfordert Ihr Handeln</strong>: pausierte oder fehlerhafte Automatisierungen, Tickets, die auf einen Offline-Computer warten, und offene Freigaben.",
+      "<strong>Erfordert Ihr Handeln</strong>: pausierte oder kaputte Automatisierungen, Tickets, die auf einen Offline-Computer warten, Tickets, die sich nicht mehr bewegen, und offene Freigaben, die Ihre Zustimmung brauchen.",
       "<strong>Live-Engineering-Puls</strong>: aktive Coding-Sitzungen mit verwendetem Modell, Tickets im Review und fehlgeschlagene Live-Prüfungen.",
       "<strong>Kunden- und Produktionsdruck</strong>: offene Sentry-Absturztickets und aus Clients verknüpfte Kundenmeldungen.",
       "<strong>Wiederholte Agentenfehler</strong>: verletzte Engineering-Regeln mit Ein-Klick-Aktionen <strong>Als eingehalten markieren</strong> und <strong>Ausmustern</strong> direkt auf der Karte.",

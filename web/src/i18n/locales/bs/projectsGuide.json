@@ -33,10 +33,45 @@
       "Novi projekat ima jednu tablu, <strong>Glavna tabla</strong>, s kolonama Za uraditi, U toku, Pregled i Završeno, i tipovima tiketa Greška, Funkcija i Ep. Preimenujte ili promijenite bilo koju od njih; pogledajte <boards>Table i tikete</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Isplanirajte novi projekat uz opciju Ispitajte me",
+    "text": [
+      "Projekat je lakše izgraditi kada ga neko prvo ispita o teškim pitanjima. Vaš CTO agent ili drugi agent koji vodi projekte može vas ispitati i odgovore zapisati kao dokumente."
+    ],
+    "steps": [
+      "Otvorite novi projekat. <strong>Pregled</strong> prikazuje karticu <strong>Planirajte ovaj projekat</strong>.",
+      "Izaberite <strong>Ispitajte me</strong>. U kanalu projekta otvara se razgovor u kojem agent pita koliko daleko želite ići: proizvod i arhitektura ili samo proizvod.",
+      "Odgovarajte na kartice. Svaka kartica ima nekoliko pitanja s predloženim odgovorima i opisom šta bi svaki značio. Izaberite jedan, napišite svoj ili recite da još ne znate.",
+      "Pročitajte dokumente koje agent zapiše u dijelu <strong>Dokumenti</strong> projekta: <code>project-brief.md</code>, <code>decisions.md</code> i, ako ste razgovarali o arhitekturi, <code>architecture.md</code>. Dok ih osoba ne objavi, to su nacrti."
+    ],
+    "after": [
+      "Agent prvo čita šta projekat već ima i neće o tome ponovo pitati. Pitanja mogu obuhvatiti za koga je projekat (samo za vas, za vašu firmu ili druge firme), platforme (web, nativne aplikacije, Flutter ili React Native), koliko će ljudi koristiti, jezike, podatke i privatnost, prijavu, novac i rokove.",
+      "Kartica nestaje kada projekat dobije sažetak. <strong>Nije potrebno</strong> je uklanja za sve, a možete je vratiti u <strong>Postavke</strong> → <strong>Općenito</strong>. Agenta možete u bilo kojem trenutku zamoliti i u jednom od kanala projekta: „Ispitajte me o ovom projektu.“",
+      "Kartica se prikazuje samo kada agent koji vodi projekte može raditi u jednom od javnih kanala projekta. Projekat stariji od 30 dana koji već ima tikete je ne prikazuje."
+    ]
+  },
   "overview": {
     "title": "Pregled",
     "text": [
       "<strong>Pregled</strong> je naslovna stranica projekta. Njegove pločice otvaraju <strong>Table</strong>, <strong>Dokumente</strong>, <strong>Kontrolne table</strong>, <strong>Kanale</strong>, <strong>Ljude</strong> i <strong>Postavke</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tiketi koji su stali",
+    "text": [
+      "Nessie provjerava svaki tiket U toku. Oni koji se ne pomjeraju navedeni su na <strong>Pregledu</strong> pod <strong>Traži vašu akciju</strong>, s razlogom i trajanjem:"
+    ],
+    "items": [
+      "<strong>Čeka odgovor osobe</strong>: agent je postavio pitanje ili treba odobrenje.",
+      "<strong>Čeka drugi tiket</strong>: tiket o kojem zavisi nije završen.",
+      "<strong>Spojeno, ali još uvijek U toku</strong>: kod je spojen, ali tiket nije zatvoren.",
+      "<strong>Agent još nije počeo</strong> ili <strong>Agent je prestao raditi na njemu</strong>: tiket pripada agentu, ali nijedan posao nije u toku.",
+      "<strong>Ništa ga ne pomjera</strong>: agent radi na tiketu, ali se najmanje sat vremena ništa nije dogodilo i ništa nije zakazano.",
+      "<strong>Nema aktivnosti</strong>: niko nije dirao tiket tri dana."
+    ],
+    "after": [
+      "Kada tiket agenta utihne, Nessie probudi tog agenta da ga pogleda. Agent zatim nastavlja, pita nekoga ili kaže kada će ponovo pogledati.",
+      "Kada razgovarate s agentom koji vodi projekat na kanalima projekta, on vam kaže koliko je tiketa stalo. Pitajte ga „Koji tiketi su zaglavljeni?“ i on će ih pročitati i riješiti ono što može."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dijalog Kreiraj projekat s poljem Naziv, izborom Vidljivost postavljenim na Javno i dugmetom Kreiraj projekat.",
       "caption": "Kreiranje projekta."
+    },
+    "kickoff": {
+      "alt": "Pregled novog projekta s karticom Planirajte ovaj projekat i dugmadima Ispitajte me i Nije potrebno",
+      "caption": "Novi projekat na svom Pregledu nudi intervju."
     },
     "people": {
       "alt": "Postavke osoba projekta: tri člana s njihovim adresama e-pošte i dugmetom za uklanjanje, a ispod njih Dodaj u ovaj projekat s dugmetom Dodaj.",

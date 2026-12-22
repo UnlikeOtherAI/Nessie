@@ -3,15 +3,17 @@ import { AGENT_CONVERSATION_MOVE_TOOL_ID, type DisclosureViewer } from '@nessie/
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 
 import { readOwnTurnMessages } from '../pa-tools/own-chat-turn.js'
+import { projectLeadFacts } from './project-lead-facts.js'
 import { conversationPlaceFacts } from './run-conversation-note.js'
 import { ticketCardExchangeFacts } from './ticket-card-exchange-facts.js'
 import type { RunContext } from './types.js'
 
 /**
  * Everything a run is told about the conversation it is in, as one run fact
- * after the cached prefix: what reports here, and the ticket whose card this
- * exchange is under. Both are assembled by the platform, so this is read
- * before the person's own turn opens (`openRunRequestedReads`).
+ * after the cached prefix: what reports here, the ticket whose card this
+ * exchange is under, and what the project it belongs to is waiting for. All are
+ * assembled by the platform, so this is read before the person's own turn
+ * opens (`openRunRequestedReads`).
  */
 export const runConversationFacts = async (
   prisma: PrismaClient,
@@ -51,5 +53,10 @@ export const runConversationFacts = async (
   const card = await ticketCardExchangeFacts(prisma, context, {
     liveRequester, payload, viewer, handoff: isHandoffTurn, admission,
   })
-  return { text: [place.text, card].filter(Boolean).join('\n') || null, offerMove: place.offerMove }
+  const project = await projectLeadFacts(prisma, context, {
+    liveRequester, confined: admission.confined || admission.clientsReply || isHandoffTurn,
+    holds: (toolId) => resolvedToolIds.has(toolId)
+      && (!admission.selectedOperationIds || admission.selectedOperationIds.has(toolId)),
+  })
+  return { text: [place.text, card, project].filter(Boolean).join('\n') || null, offerMove: place.offerMove }
 }

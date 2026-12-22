@@ -1,5 +1,6 @@
 import { BUILTIN_TOOL_DEFINITIONS } from '@nessie/runtime'
 import type { AgenticToolResult } from './tool-types.js'
+import { ToolArgumentsError } from './tool-util.js'
 
 export class ToolArgumentShapeError extends Error {
   constructor() { super('Tool arguments must be a complete JSON object.') }
@@ -244,3 +245,21 @@ export const coerceJsonEncodedToolArguments = (
   BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === toolName)?.parameters,
   args,
 )
+
+/**
+ * Refuses a builtin's call without a field it requires, and says which names it
+ * takes. A model that wrote its arguments before it saw the schema (the tool was
+ * not loaded yet) guesses a name, `content` for `markdown`, and repeats that
+ * guess until an answer names the difference.
+ */
+export const requireDeclaredArguments = (toolName: string, args: Record<string, unknown>): void => {
+  const schema = BUILTIN_TOOL_DEFINITIONS.find((tool) => tool.id === toolName)?.parameters as
+    { properties?: Record<string, unknown>; required?: string[] } | undefined
+  const missing = (schema?.required ?? []).filter((name) => args[name] === undefined || args[name] === null)
+  if (missing.length === 0) return
+  const known = Object.keys(schema?.properties ?? {})
+  const unknown = Object.keys(args).filter((name) => !known.includes(name))
+  throw new ToolArgumentsError(`Missing: ${missing.join(', ')}. `
+    + (unknown.length > 0 ? `Not a field of ${toolName}: ${unknown.join(', ')}. ` : '')
+    + `It takes: ${known.join(', ')}. Call it again with these names.`)
+}

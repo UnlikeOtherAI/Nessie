@@ -33,10 +33,45 @@
       "Projekti i ri ka një tabelë, <strong>Tabela kryesore</strong>, me kolonat Për t’u bërë, Në punë, Shqyrtim dhe E kryer, dhe llojet e biletave Gabim, Veçori dhe Epikë. Riemërtojini ose ndryshoni çdo njërën; shihni <boards>Tabelat dhe biletat</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planifikoni një projekt të ri me Më pyesni",
+    "text": [
+      "Një projekt ndërtohet më lehtë kur dikush bën më parë pyetjet e vështira. Agjenti juaj CTO, ose një agjent tjetër që drejton projekte, mund t’ju intervistojë dhe të shkruajë përgjigjet si dokumente."
+    ],
+    "steps": [
+      "Hapni projektin e ri. <strong>Përmbledhja</strong> shfaq kartën <strong>Planifikoni këtë projekt</strong>.",
+      "Zgjidhni <strong>Më pyesni</strong>. Hapet një bisedë në kanalin e projektit dhe agjenti pyet sa larg doni të shkoni: produkt dhe arkitekturë ose vetëm produkt.",
+      "Përgjigjuni kartave. Çdo kartë ka disa pyetje, me përgjigje të sugjeruara dhe çfarë do të thoshte secila. Zgjidhni një, shkruani tuajën ose thoni se ende nuk e dini.",
+      "Lexoni dokumentet që shkruan agjenti te <strong>Dokumentet</strong> e projektit: <code>project-brief.md</code>, <code>decisions.md</code> dhe, nëse keni folur për arkitekturën, <code>architecture.md</code>. Janë draft derisa një person t’i publikojë."
+    ],
+    "after": [
+      "Agjenti lexon së pari atë që ka tashmë projekti dhe nuk pyet përsëri për të. Pyetjet mund të mbulojnë për kë është projekti (vetëm për ju, për kompaninë tuaj ose për kompani të tjera), platformat (web, aplikacione native, Flutter ose React Native), sa njerëz do ta përdorin, gjuhët, të dhënat dhe privatësinë, hyrjen, paratë dhe datat.",
+      "Karta zhduket kur projekti ka një përmbledhje. <strong>Nuk nevojitet</strong> e heq për të gjithë, dhe mund ta riktheni te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong>. Mund t’i kërkoni agjentit në çdo kohë, në një nga kanalet e projektit: „Më pyesni për këtë projekt.“",
+      "Karta shfaqet vetëm kur një agjent që drejton projekte mund të punojë në një nga kanalet publike të projektit. Një projekt më i vjetër se 30 ditë që ka tashmë bileta nuk e shfaq."
+    ]
+  },
   "overview": {
     "title": "Përmbledhja",
     "text": [
       "<strong>Përmbledhja</strong> është faqja kryesore e projektit. Pllakat e saj hapin <strong>Tabelat</strong>, <strong>Dokumentet</strong>, <strong>Panelet</strong>, <strong>Kanalet</strong>, <strong>Personat</strong> dhe <strong>Cilësimet</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Biletat që ndaluan së lëvizuri",
+    "text": [
+      "Nessie kontrollon çdo biletë Në punë. Ato që nuk lëvizin renditen te <strong>Përmbledhja</strong> nën <strong>Kërkon veprimin tuaj</strong>, me arsyen dhe sa kohë kanë mbetur aty:"
+    ],
+    "items": [
+      "<strong>Në pritje të një përgjigjeje nga një person</strong>: një agjent bëri një pyetje ose ka nevojë për miratim.",
+      "<strong>Në pritje të një bilete tjetër</strong>: një biletë nga e cila varet nuk është e përfunduar.",
+      "<strong>E bashkuar, por ende Në punë</strong>: kodi është bashkuar, por biletë nuk është mbyllur.",
+      "<strong>Agjenti nuk ka filluar</strong> ose <strong>Agjenti ndaloi së punuari për të</strong>: biletë i takon një agjenti, por nuk po punon asgjë.",
+      "<strong>Asgjë nuk e lëviz</strong>: një agjent po punon për biletën, por s’ka ndodhur asgjë për të paktën një orë dhe nuk ka asgjë të planifikuar.",
+      "<strong>Pa aktivitet</strong>: askush nuk e ka prekur biletën për tre ditë."
+    ],
+    "after": [
+      "Kur biletë e vetë një agjenti heshtë, Nessie zgjon atë agjent për ta parë. Pastaj agjenti vazhdon, pyet dikë ose thotë kur do ta shikojë përsëri.",
+      "Një agjent që drejton projektin njoftohet sa biletat ndaluan kur i flisni në kanalet e projektit. Pyeteni „Cilat biletat janë bllokuar?“ dhe ai i lexon dhe zgjidh atë që mundet."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dialogu Krijo një projekt me një fushë Emri, një zgjedhje Dukshmërie të vendosur në Publik dhe një buton Krijo projektin.",
       "caption": "Krijimi i një projekti."
+    },
+    "kickoff": {
+      "alt": "Përmbledhja e një projekti të ri me kartën Planifikoni këtë projekt dhe butonat Më pyesni dhe Nuk nevojitet",
+      "caption": "Një projekt i ri ofron intervistën te Përmbledhja e tij."
     },
     "people": {
       "alt": "Cilësimet e Personave të projektit: tre anëtarë me adresat e tyre të emailit dhe një buton heqjeje, dhe më poshtë Shto në këtë projekt me një buton Shto.",

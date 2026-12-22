@@ -9,7 +9,7 @@
   "where": {
     "title": "Where each part lives",
     "items": [
-      "<strong>Agent → Skills</strong>: turn the 13 built-in engineering skills on or off for any agent.",
+      "<strong>Agent → Skills</strong>: turn the 14 built-in engineering skills on or off for any agent.",
       "<strong>Docs</strong> and <strong>Project → Docs</strong>: publish your team-wide and project-specific <code>development.md</code> engineering playbooks.",
       "<strong>Dev → Model preferences</strong>: pick default coding and review models and effort levels for your team.",
       "<strong>Project → Overview</strong>: watch what needs your action, active coding work, customer and crash pressure, repeated agent mistakes, and missing trackability tools.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Choose engineering skills for your agent",
     "text": [
-      "Nessie includes 13 built-in engineering skills. Open an agent, go to <strong>Skills</strong>, and choose how each skill loads: <strong>Available</strong> (the agent loads it whenever a task calls for it), <strong>Always</strong> (loaded on every run), or <strong>Excluded</strong> (turned off).",
+      "Nessie includes 14 built-in engineering skills. Open an agent, go to <strong>Skills</strong>, and choose how each skill loads: <strong>Available</strong> (the agent loads it whenever a task calls for it), <strong>Always</strong> (loaded on every run), or <strong>Excluded</strong> (turned off).",
       "For a dedicated CTO or lead engineering agent, set <strong>Code review</strong> (<code>code-review</code>) and <strong>Engineering retro</strong> (<code>retro</code>) to <strong>Always</strong> if you want them active by default, and keep the rest <strong>Available</strong> so conversations stay focused."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>", "Setup", "Explore a project’s repos, boards and docs, ask only the missing questions, and draft or update your team and project <code>development.md</code> playbooks."],
+      ["<strong>Grill me</strong><br/><code>grill-me</code>", "Planning", "Interview you about a whole new project on question cards, then write a project brief, a decision log and an architecture in its Docs."],
       ["<strong>Grill with docs</strong><br/><code>grill-with-docs</code>", "Planning", "Interview you thoroughly to resolve design ambiguity before coding, grounded in your existing docs and codebase."],
       ["<strong>To spec</strong><br/><code>to-spec</code>", "Planning", "Turn an aligned discussion into a concise, testable product specification with clear boundaries and examples."],
       ["<strong>To tickets</strong><br/><code>to-tickets</code>", "Planning", "Break an approved spec into small, independently verifiable vertical-slice tickets on a project board."],
@@ -114,7 +115,7 @@
       "Software projects show a calm, zero-noise operational summary right on <strong>Project → Overview</strong>. When everything is green, nothing extra clutters the screen. Cards appear only when something needs your attention or a decision:"
     ],
     "items": [
-      "<strong>Needs your action</strong>: paused or broken automations, tickets waiting on an offline computer, and pending approvals waiting for your sign-off.",
+      "<strong>Needs your action</strong>: paused or broken automations, tickets waiting on an offline computer, tickets that stopped moving, and pending approvals waiting for your sign-off.",
       "<strong>Live engineering pulse</strong>: active coding sessions with the model in use, tickets awaiting review, and failed live verification checks.",
       "<strong>Customer and production pressure</strong>: open Sentry crash tickets and customer-reported issues linked from Clients.",
       "<strong>Repeated agent mistakes</strong>: regressed engineering rules with one-click <strong>Mark kept</strong> and <strong>Retire</strong> actions right on the card.",

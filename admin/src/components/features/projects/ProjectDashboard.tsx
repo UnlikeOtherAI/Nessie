@@ -1,4 +1,5 @@
 import { ProjectDocumentsSection } from './ProjectDocumentsSection'
+import { ProjectKickoffCard } from './ProjectKickoffCard'
 import { ProjectNavigationTiles } from './ProjectNavigationTiles'
 import { ProjectOperationalSignalsSection } from './ProjectOperationalSignalsSection'
 import { ProjectQualityReadinessSection } from './ProjectQualityReadinessSection'
@@ -19,6 +20,9 @@ type ProjectDashboardProps = {
  * in it, which is what let the wall go: a project's rooms, its people and its
  * document count were a card each, and Members in particular appeared three
  * times on one screen — the header button, the tile and the card.
+ *
+ * A new project's first step, its interview, comes straight after it and leaves
+ * once the brief is written.
  *
  * What is left is the two things a count cannot say, in two columns:
  *
@@ -50,6 +54,7 @@ type ProjectDashboardProps = {
 export const ProjectDashboard = ({ projectId }: ProjectDashboardProps) => (
   <div className="h-full overflow-y-auto px-[var(--page-gutter)] py-5">
     <ProjectNavigationTiles className="mb-5" projectId={projectId} />
+    <ProjectKickoffCard className="mb-5" projectId={projectId} />
     <ProjectOperationalSignalsSection className="mb-5" projectId={projectId} />
     <ProjectQualityReadinessSection className="mb-5" projectId={projectId} />
     <div className="project-overview-columns">
