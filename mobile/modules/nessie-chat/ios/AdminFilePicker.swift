@@ -80,6 +80,9 @@ struct AdminDocumentPicker: View {
       return api.path.split(separator: "?").first == "/admin/personal/appearance"
     }
     if item.kind == .profileAvatar {
+      if let id = item.fileId, id == "new" || UUID(uuidString: id) != nil {
+        return URLComponents(string: api.path)?.path == "/admin/agents/" + id
+      }
       return api.path == "/admin/personal/profile" || api.path == "/admin/organisation"
         || api.path == "/admin/organisation?tab=profile"
     }

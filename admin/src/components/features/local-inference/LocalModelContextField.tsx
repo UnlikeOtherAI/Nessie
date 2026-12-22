@@ -13,27 +13,13 @@ const MAX_CONTEXT_TOKENS = 1_000_000
  * agent on that model uses it; the choice is saved again with it. An entered
  * value can be changed; a reported one belongs to the provider and is not shown.
  */
-export const LocalModelContextField = ({ option, onEntered }: {
-  option: AgentModelOption
-  /** The same choice, now with its context, so the waiting save goes through. */
-  onEntered: (option: AgentModelOption) => void
-}) => {
+export function useLocalModelContext(option: AgentModelOption, onEntered: (option: AgentModelOption) => void) {
   const { t } = useTranslation('settingsConnections')
   const enter = useEnterLocalModelContext()
   const [editing, setEditing] = useState(false)
   const [value, setValue] = useState('')
   const [failed, setFailed] = useState(false)
-  // Claude Code and Codex manage their own context: their owner is never asked for one.
-  if (option.source !== 'local' || option.localContextSource === 'reported' || option.localCliEngine) return null
   const entered = option.localContextSource === 'entered' ? option.contextWindowTokens : undefined
-  if (entered !== undefined && !editing) {
-    return <p className="text-xs leading-5 text-[color:var(--tx3)]" data-testid="local-model-context-entered">
-      {t('localInference.context.entered', { tokens: entered.toLocaleString() })}{' '}
-      <button className="underline" onClick={() => { setValue(String(entered)); setEditing(true) }} type="button">
-        {t('localInference.context.change')}
-      </button>
-    </p>
-  }
   const tokens = Number(value)
   const valid = Number.isInteger(tokens) && tokens > 0 && tokens <= MAX_CONTEXT_TOKENS
   const save = () => {
@@ -46,6 +32,29 @@ export const LocalModelContextField = ({ option, onEntered }: {
         onEntered({ ...option, contextWindowTokens: tokens, localContextSource: 'entered' })
       },
     })
+  }
+  const change = () => { setValue(String(entered)); setEditing(true) }
+  return { t, enter, entered, editing, change, value, setValue, valid, save, failed }
+}
+
+export const needsLocalContext = (option: AgentModelOption) =>
+  option.source === 'local' && option.localContextSource !== 'reported' && !option.localCliEngine
+
+export const LocalModelContextField = ({ option, onEntered }: {
+  option: AgentModelOption
+  /** The same choice, now with its context, so the waiting save goes through. */
+  onEntered: (option: AgentModelOption) => void
+}) => {
+  const { t, enter, entered, editing, change, value, setValue, valid, save, failed } =
+    useLocalModelContext(option, onEntered)
+  if (!needsLocalContext(option)) return null
+  if (entered !== undefined && !editing) {
+    return <p className="text-xs leading-5 text-[color:var(--tx3)]" data-testid="local-model-context-entered">
+      {t('localInference.context.entered', { tokens: entered.toLocaleString() })}{' '}
+      <button className="underline" onClick={change} type="button">
+        {t('localInference.context.change')}
+      </button>
+    </p>
   }
   return <Notice data-testid="local-model-context" tone="warning">
     <span className="grid gap-2">

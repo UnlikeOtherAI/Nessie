@@ -100,6 +100,10 @@ internal fun AdminDocumentPicker(
                 check(session.uri.path == "/admin/automations" && session.uri.getQueryParameter("tab") == "workflows")
             } else if (theme) {
                 check(session.uri.path == "/admin/personal/appearance")
+            } else if (profile && item.has("fileId")) {
+                val id = item.text("fileId")
+                check(id == "new" || java.util.UUID.fromString(id).toString() == id.lowercase())
+                check(session.uri.pathSegments == listOf("admin", "agents", id))
             } else if (profile) {
                 check(session.uri.path == "/admin/personal/profile" ||
                     (session.uri.path == "/admin/organisation" && session.uri.query in listOf(null, "tab=profile")))

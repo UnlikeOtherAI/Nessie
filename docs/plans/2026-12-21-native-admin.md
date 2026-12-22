@@ -98,6 +98,9 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The phone shows sample invoice contents and offers the PDF for checking the final layout.
 
+* New agent shares its conversation, editable draft, capability choices, tool grants and creation
+  action with the web app. If the conversation fails to open, retry uses the saved agent ID.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -138,7 +141,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/site-agents` | `SiteAgentsPage` | Native |
 | `/admin/site-agents/new` | `NewSiteAgentPage` | Native |
 | `/admin/site-agents/:installationId` | `SiteAgentDetailPage` | Native |
-| `/admin/agents/new` | `NewAgentPage` | Hosted |
+| `/admin/agents/new` | `NewAgentPage` | Native |
 | `/admin/agents/:agentId/todos/:todoId` | `AgentTodoDetailPage` | Native |
 | `/admin/agents/:agentId/todo-templates/:templateId` | `AgentTodoDetailPage` | Native |
 | `/admin/agents/:agentId/publish` | `AgentPublishPage` | Native |

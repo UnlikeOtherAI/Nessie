@@ -44,15 +44,18 @@ export function ProfilePicture(frame: AccountFrame) {
     handleRemove={handleRemove} error={error} />
 }
 
-export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error, logo, ...frame }: AccountFrame & {
+export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error,
+  logo, agentId, ...frame }: AccountFrame & {
   busy: boolean; hasCustom: boolean; handleRemove: () => void; handleSave: (blob: Blob) => Promise<void>
-  error: string | null; logo?: boolean
+  error: string | null; logo?: boolean; agentId?: string
 }) {
   const { t } = useTranslation('settings')
   const items = [...frame.items]
-  const title = t(logo ? 'organization.logo' : 'avatar.title')
+  const { t: agents } = useTranslation('agents')
+  const title = agentId ? agents('avatar.title') : t(logo ? 'organization.logo' : 'avatar.title')
   const removeLabel = t(logo ? 'organization.removeLogo' : 'avatar.remove')
-  const uploadLabel = logo ? t(hasCustom ? 'organization.replaceLogo' : 'organization.uploadLogo')
+  const uploadLabel = agentId ? agents(hasCustom ? 'avatar.replace' : 'avatar.uploadAvatar')
+    : logo ? t(hasCustom ? 'organization.replaceLogo' : 'organization.uploadLogo')
     : t(hasCustom ? 'avatar.replacePhoto' : 'avatar.uploadPhoto')
   const { t: common } = useTranslation('common')
   const content = useTeamContentContext()
@@ -81,7 +84,7 @@ export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error
   if (hasCustom) items.push({ id: 'remove-photo', kind: 'button', danger: true, disabled,
     label: removeLabel, run: () => remove(true) })
   const fileHint = t(logo ? 'organization.logoFileHint' : 'avatar.choosePhoto')
-  items.push({ id: 'photo-picker', kind: 'profileAvatar', selected: attempt, disabled,
+  items.push({ id: 'photo-picker', kind: 'profileAvatar', fileId: agentId, selected: attempt, disabled,
     label: uploadLabel, detail: fileHint, error: fileHint,
     run: receipt => {
       if (!receipt || typeof receipt !== 'object' || saving || busy) return
@@ -119,7 +122,8 @@ export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error
       if (image && (zoom > 1 || image.naturalHeight > image.naturalWidth)) {
         items.push(adjust('vertical', t('avatar.vertical'), 0, y, panY))
       }
-      items.push({ id: 'save-photo', kind: 'button', label: t(logo ? 'organization.saveLogo' : 'avatar.savePhoto'),
+      items.push({ id: 'save-photo', kind: 'button',
+        label: agentId ? agents('avatar.useAvatar') : t(logo ? 'organization.saveLogo' : 'avatar.savePhoto'),
         primary: true, run: () => {
           setSaving(true)
           crop.canvas.toBlob(blob => {

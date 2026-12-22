@@ -6,6 +6,7 @@ import { automationParams, financeParams, segmentMatches, paginationField, skill
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  newAgent: '/admin/agents/new',
   finance: '/admin/finance',
   automations: '/admin/automations',
   trigger: '/admin/automations/triggers/:triggerId',
@@ -353,6 +354,10 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   }
   if (page === 'automations') return automationParams(params) ? page : undefined
   if (page === 'finance') return financeParams(params) ? page : undefined
+  if (page === 'newAgent') {
+    if (params.size === 1 && ['create', 'configure'].includes(params.get('mode') ?? '')) return page
+    return
+  }
   if (page === 'apps') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return

@@ -209,8 +209,8 @@ struct NativeAdminPage: View {
 
   @ViewBuilder private func imagePreview(_ item: AdminSnapshot.Item, label: String) -> some View {
     let path = api.path.split(separator: "?").first
-    if ["/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance"]
-      .contains(String(path ?? "")),
+    let paths = ["/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance"]
+    if paths.contains(String(path ?? "")) || path?.hasPrefix("/admin/agents/") == true,
        let value = item.value, value.utf8.count < 200_000,
        let data = Data(base64Encoded: value), let photo = UIImage(data: data) {
       NessieAvatar(name: label, image: Image(uiImage: photo), size: .xxl, shape: .tile)

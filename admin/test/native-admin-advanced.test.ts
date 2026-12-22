@@ -353,3 +353,12 @@ test('Finance opens only the requested settings section with its own supported p
   assert.equal(readAdminFile({ ...fixture, type: 'image/webp' }, 'invoiceLogo'), null)
   assert.equal(readAdminFile({ ...fixture, size: 2097153 }, 'invoiceLogo', true), null)
 })
+
+test('agent creation admits one explicit mode and leaves team and model selection to the form', () => {
+  for (const query of ['', '?mode=create', '?mode=configure']) {
+    assert.equal(nativeAdminPage('/admin/agents/new' + query), 'newAgent')
+  }
+  for (const query of ['?mode=', '?mode=advanced', '?mode=create&mode=configure', '?teamId=other', '?model=test']) {
+    assert.equal(nativeAdminPage('/admin/agents/new' + query), undefined)
+  }
+})

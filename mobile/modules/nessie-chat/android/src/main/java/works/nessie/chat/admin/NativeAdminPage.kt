@@ -165,8 +165,8 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 }
             }))
         }
-        "imagePreview" -> if (send.session.uri.path in listOf(
-                "/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance")
+        "imagePreview" -> if ((send.session.uri.path?.startsWith("/admin/agents/") == true || send.session.uri.path in listOf(
+                "/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance"))
             && item.text("value").length < 200_000) {
             NessiePageMargin {
                 NessieAvatar(label, image = menuPicture("data:image/png;base64," + item.text("value")),
