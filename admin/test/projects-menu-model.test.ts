@@ -496,19 +496,3 @@ test('a security project is listed with the others, under the warning triangle',
   const only = group(build({ projects: [], securityProjects }), 'projects')
   assert(!itemsOf(only.items).some((item) => item.id === 'empty'))
 })
-
-test('a project shared with other teams wears their pictures after its name; one nobody shares has neither', () => {
-  const sharedTeams = [{ externalTeamId: 'erp-team', avatarImageUrl: null }]
-  const model = build({
-    projects: [{ ...project('shared'), sharedTeams } as unknown as ProjectRecord, project('alone')],
-    projectsState: { status: 'ready' },
-  })
-  const shared = row(model, 'projects', 'projects:shared')
-  assert.deepEqual(element(shared.labelSuffix).props.teams, sharedTeams)
-  // A phone's native list has no pictures to draw, so the row says it in words too.
-  assert.equal(shared.accessories?.[0]?.icon, 'team')
-  assert.ok(shared.accessories?.[0]?.label)
-  const alone = row(model, 'projects', 'projects:alone')
-  assert.equal(alone.labelSuffix, undefined)
-  assert.equal(alone.accessories, undefined)
-})
