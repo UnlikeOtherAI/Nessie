@@ -8,7 +8,7 @@
     "items": [
       "V časti Vývoj otvorte Prácu a vyberte Pracovné postupy. Začnite šablónou alebo prázdnym plátnom. Ťuknutím upravte krok. Uložte koncept a publikujte verziu. Plán tiketu upravíte v jeho závislostiach.",
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
-      "Ponuka sekcie Dev má tri stránky, <strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom <strong>Potrebujú vás</strong> a <strong>Rozpracované tikety</strong> s jedným riadkom na tiket. Za nimi sú programátorské relácie na vašich počítačoch.",
+      "Ponuka sekcie Dev má tri stránky, <strong>Práca</strong>, <strong>Stroje</strong> a <strong>Zlyhávajúce CI</strong>, potom <strong>Potrebujú vás</strong> a <strong>Rozpracované tikety</strong> s jedným riadkom na tiket. Za nimi sú <strong>T3 Sessions</strong> – vaše relácie v T3 Code; stlačením ich otvoríte alebo zatvoríte.",
       "Na telefóne sa Dev otvorí na svojej ponuke. Vyberte v nej <strong>Prácu</strong> alebo tiket.",
       "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>."
     ]
@@ -32,7 +32,7 @@
       "V časti Dev otvorte miestnu reláciu T3 Code. Bez ďalšieho prihlásenia si môžete prečítať staršie správy, poslať pokyny alebo zastaviť beh.",
       "<strong>Nessie číta iba vlákna, ktoré spustilo pre tikety.</strong> Ostatné vlákna vývojára v T3 Code sa v Nessie nikdy nezobrazujú ani nečítajú. Na karte úlohy vidíte pracovnú vetvu a model použitý pri poslednom spustení. Po výpadku spojenia pokračujte v rovnakej relácii. Po každom odoslaní zmien je potrebná nová kontrola. Vlastník počítača schvaľuje každú žiadosť o nastavenie osobitne. V časti Dev môžete vlákna úloh iba čítať."
     ],
-    "native": "Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: zobrazujú sa v tých istých zoznamoch a ich vlastník na ne odpovedá na ich stránke v sekcii Dev."
+    "native": "Dev zobrazuje relácie T3 Code. Programátorské relácie, ktoré spúšťa sám Nessie Computer, fungujú ako doteraz: otvoríte ich z ich tiketu alebo z konverzácie, ktorá ich začala."
   },
   "work": {
     "title": "Zistite, ktoré tikety sa vyvíjajú",
@@ -43,7 +43,7 @@
       "Pozrite sa na <strong>Potrebujú vás</strong> v ponuke alebo na fázu <strong>Potrebujú vás</strong> v zozname. Tieto tikety čakajú na odpoveď, ktorú môžete dať iba vy.",
       "Otvorením riadka zobrazíte vývoj daného tiketu."
     ],
-    "allSessions": "Pod zoznamom ukazujú <strong>Všetky programátorské relácie</strong> každú programátorskú reláciu na počítačoch, ku ktorým máte prístup, vrátane tých spustených bez tiketu.",
+    "allSessions": "Pod zoznamom tiketov <strong>T3 Sessions</strong> ukazuje vaše relácie T3 Code z každého počítača, ktorý ich zobrazuje, s počítačom, odznakom projektu, farbou stavu, počtom PR a ikonou modelu pri každom riadku. Kým je počítač offline, zostáva tu jeho posledný zoznam.",
     "figure": {
       "alt": "Stránka Práca v sekcii Dev: zoznam tiketov s ich fázou, agentom a reláciami, ktoré na nich pracujú, a ich pull requestom. Dva tikety hore sú označené ako Potrebujú vás.",
       "caption": "Práca uvádza vyvíjané tikety. Tikety, ktoré potrebujú vás, sú prvé."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Usporiadanie relácií T3 Code",
-    "text": "V časti Dev → Work → Všetky relácie programovania otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Reláciu môžete obnoviť z archívu. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
+    "text": "V časti Dev → Work → T3 Sessions otvorte ⋯. Reláciu môžete pripnúť, odložiť, uzavrieť alebo archivovať. Skupiny môžu spájať relácie z viacerých počítačov. Otvorte Archivované a vyberte Obnoviť, čím reláciu vrátite. Ponuka je aj v relácii, úlohe a denníku. Hlavná relácia zostáva otvorená, kým sa na úlohe pracuje alebo sa kontroluje.",
     "availability": "V ponuke úlohy a záznamu môžete reláciu uzavrieť, znovu otvoriť, zoskupiť, archivovať alebo obnoviť. Skupiny vlákien zapnete v T3 Code v Nastaveniach → Labs."
   },
   "deepTest": {

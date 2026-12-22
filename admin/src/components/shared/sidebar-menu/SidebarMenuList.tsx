@@ -256,6 +256,7 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
   const { expansion, menuId } = useSidebarMenu()
   const open = expansion.isExpanded(fold.id, fold.startsOpen ?? false)
   const childrenId = domId(menuId, `${fold.id}-children`)
+  const unread = open ? undefined : fold.unreadWhenCollapsed
   return (
     <div
       className="sidebar-menu-node"
@@ -271,7 +272,8 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
         data-menu-item="fold"
         data-menu-label={fold.label}
         ref={bindMenuEntry({ kind: 'fold', depth: shape.level, title: fold.label,
-          count: fold.count?.text, countLabel: fold.count?.label, expanded: open },
+          count: fold.count?.text, countLabel: fold.count?.label, unread: unread?.text,
+          unreadLabel: unread?.label, expanded: open },
           [{ role: 'disclosure', label: fold.label }])}
         onClick={() => expansion.toggle(fold.id, open)}
         type="button"
@@ -286,6 +288,12 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
             <span className="sr-only">{fold.count.label}</span>
           </span>
         ) : null}
+        {unread ? (
+          <span className="sidebar-menu-unread sidebar-unread-count" data-menu-part="unread">
+            <span aria-hidden="true">{unread.text}</span>
+            <span className="sr-only">{unread.label}</span>
+          </span>
+        ) : null}
       </button>
       <SidebarMenuCollapse open={open}>
         {open ? (
@@ -296,7 +304,8 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
               />
             </div>
           ) : (
-            <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
+            // Its rows start where the rows beside it do, never left of its own chevron.
+            <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={shape.slot} state={fold.children} />
           )
         ) : null}
       </SidebarMenuCollapse>

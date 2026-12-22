@@ -3,7 +3,7 @@ import type { T3LocalProjectIcon, T3LocalProjectIconColor, T3LocalThreadStatus, 
 import { formatT3RelativeTime, formatT3WorkingDuration, type T3DisplaySession } from '../../../lib/recent-t3-sessions'
 import { formatLocalWake } from '../../../lib/local-datetime'
 import { Icon } from '../../primitives/icons'
-import { T3GroupMark, type T3OrganizeSubject } from './useT3ThreadOrganize'
+import { T3GroupMark, type T3OrganizeSubject } from './t3-organize-items'
 import { isDesktopApp } from '../../../lib/desktop'
 import { openExternalUrl } from '../../../lib/open-external-url'
 import { MachineGlyph, ProjectBadge, PullRequestGlyph, T3ProviderIcon } from './T3ProviderIcons'

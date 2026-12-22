@@ -66,6 +66,12 @@
       "Zmień to w <strong>Ustawienia</strong> → <strong>Ogólne</strong> → <strong>Widoczność</strong>. Strona od razu mówi, co oznacza zmiana."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekty udostępnione innemu zespołowi",
+    "text": [
+      "Gdy tablica w projekcie jest udostępniona innemu zespołowi, mały obrazek tego zespołu pojawia się obok nazwy projektu na listach i u góry projektu. Otrzymana tablica pokazuje obrazek zespołu, od którego pochodzi."
+    ]
+  },
   "agents": {
     "title": "Agenci w projekcie",
     "text": [

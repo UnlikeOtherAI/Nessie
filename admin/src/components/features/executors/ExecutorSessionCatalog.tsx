@@ -1,13 +1,14 @@
 import { lazy, Suspense, useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { nativeSessionCatalogKey, type NativeSessionCatalogRow } from '@nessie/schemas'
+import { useDevFeatures } from '../../../facades/executors/dev-features'
 import { useDevTasks } from '../../../facades/executors/dev-tasks'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
 import { useTabParam } from '../../../navigation/useTabParam'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useNow } from '../../../hooks/useNow'
 import { sessionCatalogPath } from '../../../lib/session-catalog'
-import { collectT3Sessions, partitionT3Sessions } from '../../../lib/recent-t3-sessions'
+import { collectT3Sessions, partitionT3Sessions, t3EmptyReason } from '../../../lib/recent-t3-sessions'
 import { sessionStatusSentence } from '../../../lib/status-sentences'
 import { TabBar } from '../../primitives/TabBar'
 import { DataTable } from '../../shared/DataTable'
@@ -42,13 +43,18 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
   const { t } = useTranslation('executors')
   const { t: dev } = useTranslation('dev')
   const navigate = useOpenRoute()
-  const [source, setSource] = useSessionSourceFilter()
+  const { otherSessions } = useDevFeatures()
+  const [chosenSource, setSource] = useSessionSourceFilter()
+  const source = otherSessions ? chosenSource : 't3'
   const now = useNow(15_000)
   const toolsRoot = useRef<HTMLDivElement>(null)
   useRetainedImportSiteAgent(toolsRoot, sidebar ? undefined : executorId, source)
-  const list = useDevTasks(sidebar ? 'all' : source, executorId)
+  const isDevWork = home === 'dev' && !executorId
+  // T3's rows have their own read; the catalog adds other programs' and a computer's imported history.
+  const list = useDevTasks(sidebar ? 'all' : source, executorId, otherSessions || (!sidebar && !isDevWork))
   const { query: localT3 } = useLocalT3Sessions(executorId)
   const untitled = t('localT3.untitled')
+  const emptyT3 = t3EmptyReason(localT3.data ?? [])
 
   const t3All = useMemo(
     () => (localT3.data ? collectT3Sessions(localT3.data, now) : []),
@@ -59,7 +65,6 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
     [localT3.data, now],
   )
 
-  const isDevWork = home === 'dev' && !executorId
   const hasT3 = t3All.length > 0
   const hasNative = list.tasks.length > 0
   const distinctSources = useMemo(() => {
@@ -112,6 +117,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
       <div className="flex min-h-0 flex-1 flex-col" data-session-catalog="sidebar">
         <SessionCatalogSidebar
           host={sidebar}
+          otherSessions={otherSessions}
           sections={list.sections}
           tasks={list.tasks}
           query={list.query}
@@ -128,7 +134,7 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
 
   return (
     <div ref={toolsRoot} className="grid min-w-0 gap-6" data-session-catalog={executorId ?? 'all'}>
-      {filter}
+      {otherSessions ? filter : null}
       {!isDevWork && (source === 'all' || source === 't3')
         ? <LocalT3Sessions executorId={executorId} key={executorId} /> : null}
       {executorId && (source === 'all' || source === 't3') ? (
@@ -149,8 +155,14 @@ export const ExecutorSessionCatalog = ({ executorId, home = 'admin', rowActions,
                 untitled={untitled}
                 onOpenSession={item => void navigate(localT3SessionPath(item.executorId, item.id))}
               />
+            ) : localT3.isError && !localT3.data ? (
+              <QueryState query={localT3} loadingLabel={t('sessions.loading')} errorLabel={t('sessions.error')}>
+                {() => null}
+              </QueryState>
             ) : (
-              <p className="text-sm text-[color:var(--tx2)]">{dev('home.nothing')}</p>
+              <p role="status" className="text-sm text-[color:var(--tx2)]">
+                {!localT3.data ? t('sessions.loading') : emptyT3 === 'off' ? dev('nav.t3Off') : t(`localT3.${emptyT3}`)}
+              </p>
             )
           ) : source === 'all' && t3Partition && hasT3 ? (
             <T3PartitionedSessionList partition={t3Partition} now={now} untitled={untitled} mixedRows={unifiedRows}

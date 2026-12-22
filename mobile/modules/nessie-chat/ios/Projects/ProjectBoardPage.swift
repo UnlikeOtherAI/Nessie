@@ -15,6 +15,7 @@ struct ProjectBoardPage: View {
   @State private var selectedColumnID = ""
   @State private var query = ""
   @State private var activeTaskID: String?
+  @State private var openedInitialTask = false
   @State private var showCreate = false
   @State private var toast: NessieToast?
   @State private var revision = 0
@@ -101,15 +102,16 @@ struct ProjectBoardPage: View {
         }
       }
     }
+    // Dependencies save while the sheet is open, so the cards behind it are read again however it closes.
     .sheet(item: Binding(
       get: { activeTaskID.map(IdentifiableID.init) },
       set: { activeTaskID = $0?.id }
-    )) { item in
+    ), onDismiss: { revision += 1 }) { item in
       ProjectTicketSheet(
-        api: api, projectID: projectID, board: currentBoard, taskID: item.id, canWrite: currentCanWrite
+        api: api, projectID: projectID, board: currentBoard, taskID: item.id, canWrite: currentCanWrite,
+        onOpenTicket: openTicket
       ) {
         activeTaskID = nil
-        revision += 1
       }
     }
     .sheet(isPresented: $showCreate) {
@@ -123,8 +125,19 @@ struct ProjectBoardPage: View {
     .nessieToast($toast)
     .task(id: revision) {
       if selectedBoardID.isEmpty, let initial = initialBoardID, !initial.isEmpty { selectedBoardID = initial }
-      if activeTaskID == nil, let task = initialTaskID, !task.isEmpty { activeTaskID = task }
+      if !openedInitialTask, let task = initialTaskID, !task.isEmpty { activeTaskID = task }
+      openedInitialTask = true
       await reload()
+    }
+  }
+
+  /// Another ticket of this project takes the sheet's place; one of another project opens on its own board.
+  private func openTicket(_ id: String, in project: String) {
+    if project.isEmpty || project == projectID {
+      activeTaskID = id
+    } else {
+      activeTaskID = nil
+      navigate(ProjectsRoute.project(project, tab: "board") + "?task=" + ClientsLink.segment(id))
     }
   }
 
@@ -165,14 +178,14 @@ struct ProjectBoardPage: View {
   }
 
   private func taskRow(_ task: ChatValue, columns: [ChatValue], canWrite: Bool) -> some View {
-    let title = task["title"].text.isEmpty ? projectsText("task.untitled") : task["title"].text
     let priority = task["priority"].text
     let assignee = task["assigneeName"].text.isEmpty ? task["assignee"]["displayName"].text : task["assigneeName"].text
-    let subtitle = projectsDetails(task["key"].text, assignee, task["type"]["name"].text)
+    let subtitle = projectsDetails(
+      task["key"].text, assignee, projectsTypeName(task["type"]), projectsWaitingFor(task))
     return NessieListRow(
-      title,
+      projectsTicketTitle(task),
       subtitle: subtitle.isEmpty ? nil : subtitle,
-      leading: .icon(.checklist, tone: projectsStatusTone(priority)),
+      leading: projectsTicketMark(task["type"]),
       accessory: priority.isEmpty
         ? .chevron
         : .pill(projectsPriorityLabel(priority), tone: projectsStatusTone(priority)),

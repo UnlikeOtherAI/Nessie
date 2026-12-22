@@ -86,8 +86,9 @@ internal fun ProjectBacklogPage(session: PageSession, projectId: String) {
                                 } else {
                                     sprintTasks.forEach { task ->
                                         NessieListRow(
-                                            task.text("title"),
-                                            subtitle = task.text("taskKey").ifEmpty { null },
+                                            session.projTicketTitle(task),
+                                            subtitle = projDetails(task.text("key"), session.projWaitingFor(task)).ifEmpty { null },
+                                            leading = projTicketMark(task),
                                             accessory = NessieRowAccessory.Pill(
                                                 session.projStatusLabel(task.text("status")),
                                                 projStatusTone(task.text("status")),
@@ -155,8 +156,9 @@ internal fun ProjectBacklogPage(session: PageSession, projectId: String) {
                     } else {
                         unscheduled.forEach { task ->
                             NessieListRow(
-                                task.text("title"),
-                                subtitle = task.text("taskKey").ifEmpty { null },
+                                session.projTicketTitle(task),
+                                subtitle = projDetails(task.text("key"), session.projWaitingFor(task)).ifEmpty { null },
+                                leading = projTicketMark(task),
                                 accessory = if (data.canWrite && data.iterations.isNotEmpty()) {
                                     NessieRowAccessory.Chevron
                                 } else {

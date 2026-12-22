@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import type { TeamViewer } from '@nessie/db'
 import { buildLexicalTsQuery, lexicalCoverageTerms, normalizeSearchText, parseExactReferences } from '@nessie/retrieval'
 import { searchSafeRunSql } from '@nessie/runtime'
+import { parseTicketReference } from '@nessie/schemas'
 
 /**
  * What a ticket's text is, and who may match it: the one text matcher behind
@@ -129,7 +130,17 @@ export const ticketWordMatches = (admission: TicketAdmission, lexical: string): 
       AND ${where}`
 }
 
-/** Ids named exactly, and an exactly pasted provider key, through the same admission: `id, key_match`. */
+/** `ERP-42` names one project's ticket; `42` and `#42` name that number in every project searched. */
+const ticketNumberMatch = (text: string): Prisma.Sql => {
+  const reference = parseTicketReference(text)
+  if (!reference) return Prisma.sql`FALSE`
+  return reference.abbreviation
+    ? Prisma.sql`(t.number = ${reference.number} AND EXISTS (
+        SELECT 1 FROM projects kp WHERE kp.id = t.project_id AND kp.abbreviation = ${reference.abbreviation}))`
+    : Prisma.sql`t.number = ${reference.number}`
+}
+
+/** Ids named exactly, a ticket's own number or key, and an exactly pasted provider key: `id, key_match`. */
 export const ticketExactMatches = (
   admission: TicketAdmission,
   exactIds: readonly string[],
@@ -140,6 +151,7 @@ export const ticketExactMatches = (
   LEFT JOIN task_external_links tel ON tel.task_id = t.id
   WHERE ${admittedTicket(admission)}
     AND (${exactIds.length > 0 ? Prisma.sql`t.id IN (${uuidList(exactIds)})` : Prisma.sql`FALSE`}
+      OR ${ticketNumberMatch(text)}
       OR lower(tel.external_key) = ${text.toLowerCase()})`
 
 /** Only well-formed ids reach a `::uuid` cast; anything else answers as a missing id does. */

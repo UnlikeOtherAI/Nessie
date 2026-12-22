@@ -97,6 +97,13 @@
       "Pokud dialog zavřete dřív, než úkol vytvoříte, váš koncept se uchová pro příště."
     ]
   },
+  "ticketNumbers": {
+    "title": "Čísla úkolů",
+    "text": [
+      "Každý úkol má ve svém projektu číslo, které stojí za zkratkou projektu: <strong>ERP-42</strong> je úkol 42 v projektu ERP. Každé hledání úkolů ho najde podle celého klíče, samotného čísla i části názvu.",
+      "Zkratku vybere Nessie. Změníte ji v <strong>Nastavení</strong> projektu → <strong>Obecné</strong> → <strong>Zkratka</strong>. Má 2 až 10 písmen nebo číslic a žádné dva projekty v týmu nemají stejnou. Změní se zobrazené klíče; čísla úkolů a odkazy zůstanou stejné."
+    ]
+  },
   "assign": {
     "title": "Přiřaďte jej osobě nebo agentovi",
     "text": [
@@ -177,6 +184,20 @@
       "Chcete-li úkol zařadit do epicu, zvolte <strong>Epic</strong> v úkolu, nebo přetáhněte jeho kartu na kartu epicu.",
       "Epic zobrazuje <strong>Úkoly v tomto epicu</strong> a kolik z nich je hotovo. <strong>Přidat úkol</strong> v něm vytvoří nový; <strong>Přidat existující…</strong> přidá úkol, který už je na nástěnce.",
       "Epic nemůže být uvnitř jiného epicu."
+    ]
+  },
+  "dependencies": {
+    "title": "Závislosti",
+    "text": [
+      "Závislost říká, že úkol čeká na jiný úkol. Úkol může záviset na několika dalších a několik jich může záviset na něm, i napříč projekty vašeho týmu."
+    ],
+    "steps": [
+      "Otevřete úkol a najděte <strong>Závisí na</strong>.",
+      "Zvolte <strong>Přidat závislost</strong>, hledejte podle názvu nebo čísla a vyberte úkol. Zopakujte pro každý další.",
+      "Chcete-li závislost zrušit, zvolte vedle ní <strong>Odebrat</strong> (na telefonu křížek)."
+    ],
+    "after": [
+      "<strong>Čekají na tento úkol</strong> vypisuje úkoly, které na tomto závisí, a karta na nástěnce ukazuje, na kolik nedokončených úkolů čeká. Závislost, která by vytvořila kruh, Nessie odmítne a řekne proč. Závislost informuje lidi a agenty; nikomu nebrání úkol přesunout."
     ]
   },
   "labels": {

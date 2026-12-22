@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom'
 import type { ProjectRecord } from '../../../lib/api-client'
 import { projectSettingsPath } from '../../../navigation/project-sections'
 import { ScreenHeader } from '../../shared/ScreenHeader'
+import { SharedTeamAvatars } from '../../shared/SharedTeamAvatars'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 
 type ProjectPageHeaderProps = {
@@ -80,6 +81,7 @@ export const ProjectPageHeader = ({
       subtitle={typeof subtitle === 'string' ? subtitle : undefined}
       subtitleContent={typeof subtitle === 'string' ? undefined : subtitle}
       tabs={tabs}
+      titleAside={project?.sharedTeams?.length ? <SharedTeamAvatars teams={project.sharedTeams} /> : undefined}
       title={title ?? project?.name ?? t('boardView.project')}
     />
   )

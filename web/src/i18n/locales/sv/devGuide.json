@@ -8,7 +8,7 @@
     "items": [
       "Öppna Arbete under Dev och välj Arbetsflöden. Börja med en mall eller en tom arbetsyta. Tryck på ett steg för att redigera det. Spara utkastet och publicera en version. Redigera ärendets plan under dess beroenden.",
       "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
-      "Devs meny har tre sidor, <strong>Arbete</strong>, <strong>Maskiner</strong> och <strong>Misslyckad CI</strong>, och sedan <strong>Behöver dig</strong> och <strong>Pågående ärenden</strong> med en rad per ärende. Kodsessionerna på dina datorer listas efter dem.",
+      "Devs meny har tre sidor, <strong>Arbete</strong>, <strong>Maskiner</strong> och <strong>Misslyckad CI</strong>, och sedan <strong>Behöver dig</strong> och <strong>Pågående ärenden</strong> med en rad per ärende. Dina T3 Code-sessioner listas under <strong>T3 Sessions</strong> efter dem; tryck på den för att öppna eller stänga listan.",
       "På en telefon öppnas Dev på sin meny. Välj <strong>Arbete</strong> eller ett ärende därifrån.",
       "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp."
     ]
@@ -32,7 +32,7 @@
       "Öppna din lokala T3 Code-session i Dev för att läsa tidigare meddelanden, skicka instruktioner eller stoppa en körning. Du behöver inte logga in igen.",
       "<strong>Nessie läser bara trådar som Nessie har startat för ärenden.</strong> En utvecklares andra T3 Code-trådar listas eller läses aldrig i Nessie. Ärendet visar arbetsgrenen och modellen från den senaste körningen. Fortsätt i samma session om anslutningen bryts. Efter varje push krävs en ny granskning. Datorns ägare godkänner varje begäran om konfigurering separat. I Dev kan du bara läsa trådar som hör till ärenden."
     ],
-    "native": "Kodsessioner som Nessie Computer själv kör fungerar som förut: de visas i samma listor, och deras ägare svarar på dem på deras egen sida i Dev."
+    "native": "Dev listar T3 Code-sessioner. Kodsessioner som Nessie Computer själv kör fungerar som förut: öppna en från dess ärende eller från konversationen som startade den."
   },
   "work": {
     "title": "Se vilka ärenden som utvecklas",
@@ -43,7 +43,7 @@
       "Titta på <strong>Behöver dig</strong> i menyn eller skedet <strong>Behöver dig</strong> i listan. De ärendena väntar på ett svar som bara du kan ge.",
       "Öppna en rad för att se utvecklingen av det ärendet."
     ],
-    "allSessions": "Under listan visar <strong>Alla kodsessioner</strong> varje kodsession på de datorer du kan nå, även de som startats utan ärende.",
+    "allSessions": "Under listan visar <strong>T3 Sessions</strong> dina T3 Code-sessioner från varje dator som visar dem, med datorn, projektmärket, statusfärgen, antalet PR:er och modellikonen för varje rad. När en dator är offline ligger dess senaste lista kvar här.",
     "figure": {
       "alt": "Devs sida Arbete: en lista med ärenden med skede, agenten och sessionerna som arbetar med dem och deras pull request. Två ärenden överst är markerade Behöver dig.",
       "caption": "Arbete listar ärendena som utvecklas. Ärenden som behöver dig kommer först."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Ordna T3 Code-sessioner",
-    "text": "Öppna ⋯ under Dev → Work → Alla kodningssessioner för att fästa, skjuta upp, avsluta eller arkivera en session. Grupper kan samla sessioner från flera datorer. Återställ en session från arkivet. Menyn finns också i sessionen, ärendet och loggen. Huvudsessionen förblir öppen medan ärendet pågår eller granskas.",
+    "text": "Under Dev → Work → T3 Sessions öppnar du ⋯ för att fästa, skjuta upp, avsluta eller arkivera en session. Grupper kan samla sessioner från flera datorer. Återställ en session från arkivet. Menyn finns också i sessionen, ärendet och loggen. Huvudsessionen förblir öppen medan ärendet pågår eller granskas.",
     "availability": "På ärendet och i loggen kan du avsluta, öppna igen, gruppera, arkivera och återställa sessionen. Slå på Thread Groups i T3 Code under Inställningar → Labs."
   },
   "deepTest": {

@@ -21,12 +21,18 @@ internal fun ProjectTicketSheet(
     taskId: String?,
     canWrite: Boolean,
     onClose: () -> Unit,
+    /** A ticket this one depends on, or that waits for it, was opened: its id and its project's. */
+    onOpenTicket: (String, String) -> Unit = { _, _ -> },
+    /** Dependencies save on their own, while the sheet stays open. */
+    onDependenciesChanged: () -> Unit = {},
     onSaved: () -> Unit,
 ) {
     val actions = rememberActions()
     var title by remember(taskId) { mutableStateOf("") }
     var detail by remember(taskId) { mutableStateOf("") }
     var columnId by remember(taskId) { mutableStateOf(columns.firstOrNull()?.id.orEmpty()) }
+    // Where the ticket already is: saving moves it only when the reader chose another column.
+    var savedColumnId by remember(taskId) { mutableStateOf("") }
     var priority by remember(taskId) { mutableStateOf("medium") }
     var storyPoints by remember(taskId) { mutableStateOf("") }
     var taskKey by remember(taskId) { mutableStateOf("") }
@@ -47,11 +53,12 @@ internal fun ProjectTicketSheet(
             val seg = segment(taskId)
             val task = session.projObj("/api/v1/tasks/$seg")
             title = task.text("title")
-            detail = task.text("description")
-            columnId = task.text("columnId").ifEmpty { columns.firstOrNull()?.id.orEmpty() }
+            detail = task.text("detail")
+            columnId = task.obj("boardPlacement").text("columnId").ifEmpty { task.text("columnId") }
+            savedColumnId = columnId
             priority = task.text("priority").ifEmpty { "medium" }
             storyPoints = task.optInt("storyPoints").takeIf { it > 0 }?.toString().orEmpty()
-            taskKey = task.text("taskKey")
+            taskKey = task.text("key")
             val checkResp = runCatching { session.projObj("/api/v1/tasks/$seg/checklist") }.getOrNull()
             checklist = checkResp?.rows("items").orEmpty()
             comments = task.rows("comments")
@@ -85,7 +92,7 @@ internal fun ProjectTicketSheet(
                             .put("projectId", projectId)
                             .put("boardId", boardId)
                             .put("title", trimmed)
-                            .put("description", detail.trim())
+                            .put("detail", detail.trim())
                             .put("priority", priority)
                         if (columnId.isNotEmpty()) body.put("columnId", columnId)
                         if (pts != null) body.put("storyPoints", pts)
@@ -94,11 +101,11 @@ internal fun ProjectTicketSheet(
                         val seg = segment(taskId)
                         val body = JSONObject()
                             .put("title", trimmed)
-                            .put("description", detail.trim())
+                            .put("detail", detail.trim())
                             .put("priority", priority)
                         if (pts != null) body.put("storyPoints", pts)
                         session.exchange("/api/v1/tasks/$seg", "PATCH", body)
-                        if (columnId.isNotEmpty()) {
+                        if (columnId.isNotEmpty() && columnId != savedColumnId) {
                             session.exchange("/api/v1/tasks/$seg/move", "POST", JSONObject().put("columnId", columnId))
                         }
                     }
@@ -172,6 +179,15 @@ internal fun ProjectTicketSheet(
                 }
             }
             if (taskId != null) {
+                ProjectTicketDependencies(
+                    session = session,
+                    taskId = taskId,
+                    projectId = projectId,
+                    boardId = boardId,
+                    canWrite = canWrite,
+                    onOpen = onOpenTicket,
+                    onChanged = onDependenciesChanged,
+                )
                 TicketChecklistSection(
                     session = session,
                     taskId = taskId,

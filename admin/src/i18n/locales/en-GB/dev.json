@@ -516,7 +516,9 @@
     "needsYou": "Needs you",
     "tickets": "Tickets in progress",
     "ticket": "{{title}}, {{status}}",
-    "deepTest": "DeepTest"
+    "deepTest": "DeepTest",
+    "t3Sessions": "T3 Sessions",
+    "t3Off": "T3 sessions are off. Turn them on for a computer to see them here."
   },
   "work": {
     "title": "Work",
@@ -541,6 +543,7 @@
       "open": "No ticket is being developed right now. Assign a ticket to an agent, or move it into a column an agent picks up, and it appears here.",
       "done": "No ticket has finished development yet."
     },
+    "t3Sessions": "Your T3 Code sessions on every computer that shows them. The last list stays here while a computer is offline.",
     "allSessions": {
       "title": "All coding sessions",
       "description": "Every coding session on the computers you can reach, including ones started without a ticket."

@@ -97,6 +97,13 @@
       "Jos suljet ikkunan ennen tiketin luomista, luonnoksesi säilyy seuraavaa kertaa varten."
     ]
   },
+  "ticketNumbers": {
+    "title": "Tikettien numerot",
+    "text": [
+      "Jokaisella tiketillä on projektissaan numero, joka näkyy projektin lyhenteen perässä: <strong>ERP-42</strong> on projektin ERP tiketti 42. Jokainen tikettihaku löytää sen koko avaimella, pelkällä numerolla tai otsikon osalla.",
+      "Nessie valitsee lyhenteen. Voit vaihtaa sen projektin kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong> → <strong>Lyhenne</strong>. Siinä on 2–10 kirjainta tai numeroa, eikä kahdella saman tiimin projektilla voi olla samaa. Näkyvät avaimet muuttuvat; tikettien numerot ja linkit pysyvät ennallaan."
+    ]
+  },
   "assign": {
     "title": "Anna se henkilölle tai agentille",
     "text": [
@@ -177,6 +184,20 @@
       "Lisätäksesi tiketin epiciin valitse tiketistä <strong>Epic</strong>, tai vedä sen kortti epicin kortin päälle.",
       "Epic näyttää <strong>Tämän epicin tiketit</strong> ja kuinka monta niistä on valmiina. <strong>Lisää tiketti</strong> luo uuden sen sisälle; <strong>Lisää olemassa oleva…</strong> tuo taululla jo olevan tiketin.",
       "Epic ei voi olla toisen epicin sisällä."
+    ]
+  },
+  "dependencies": {
+    "title": "Riippuvuudet",
+    "text": [
+      "Riippuvuus kertoo, että tiketti odottaa toista tikettiä. Tiketti voi riippua useasta muusta ja useat voivat riippua siitä, myös tiimisi eri projektien välillä."
+    ],
+    "steps": [
+      "Avaa tiketti ja etsi <strong>Riippuu tiketeistä</strong>.",
+      "Valitse <strong>Lisää riippuvuus</strong>, hae otsikolla tai numerolla ja valitse tiketti. Toista jokaiselle.",
+      "Poista riippuvuus valitsemalla sen vierestä <strong>Poista</strong> (puhelimessa rasti)."
+    ],
+    "after": [
+      "<strong>Odottavat tätä tikettiä</strong> luettelee tästä riippuvat tiketit, ja taulun kortti näyttää, kuinka montaa keskeneräistä tikettiä se odottaa. Nessie hylkää riippuvuuden, josta syntyisi kehä, ja kertoo syyn. Riippuvuus on tieto ihmisille ja agenteille; se ei estä ketään siirtämästä tikettiä."
     ]
   },
   "labels": {

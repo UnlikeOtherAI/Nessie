@@ -276,3 +276,23 @@ export const ParentChangedTaskEventPayloadSchema = z
     }
   })
 export type ParentChangedTaskEventPayload = z.infer<typeof ParentChangedTaskEventPayloadSchema>
+
+/**
+ * `dependencies_changed`: tickets this one waits for were added or removed.
+ * History only, never dispatched. The ticket's Activity says that it happened
+ * and names no ticket: another project's ticket may be one its reader cannot
+ * open.
+ */
+export const DependenciesChangedTaskEventPayloadSchema = z
+  .object({ ...authoredEventShape, added: z.array(uuid), removed: z.array(uuid) })
+  .superRefine((payload, context) => {
+    requireAuthorMatchingOrigin(payload, context)
+    if (payload.added.length + payload.removed.length === 0) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['added'],
+        message: 'A dependencies_changed event adds or removes a ticket.',
+      })
+    }
+  })
+export type DependenciesChangedTaskEventPayload = z.infer<typeof DependenciesChangedTaskEventPayloadSchema>

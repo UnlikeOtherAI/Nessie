@@ -573,6 +573,7 @@
       "repository_feedback_unverified": "no pudo verificar la solicitud",
       "checklist_updated": "actualizó la lista de comprobación",
       "evals_updated": "actualizó las comprobaciones",
+      "dependencies_changed": "actualizó las dependencias",
       "schedule": {
         "fromTo": "cambió la fecha de vencimiento de {{from}} a {{to}}",
         "to": "estableció la fecha de vencimiento en {{to}}",

@@ -66,6 +66,12 @@
       "Muuta sitä kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong> → <strong>Näkyvyys</strong>. Sivu kertoo, mitä muutos tarkoittaa heti kun teet sen."
     ]
   },
+  "sharedTeams": {
+    "title": "Toisen tiimin kanssa jaetut projektit",
+    "text": [
+      "Kun projektin taulu on jaettu toisen tiimin kanssa, tiimin pieni kuva näkyy projektin nimen vieressä luetteloissa ja projektin yläosassa. Saamassasi taulussa näkyy sen tiimin kuva, jolta taulu tuli."
+    ]
+  },
   "agents": {
     "title": "Agentit projektissa",
     "text": [

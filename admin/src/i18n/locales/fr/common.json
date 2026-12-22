@@ -573,6 +573,7 @@
       "repository_feedback_unverified": "n’a pas pu vérifier la pull request",
       "checklist_updated": "a mis à jour la liste de contrôle",
       "evals_updated": "a mis à jour les vérifications",
+      "dependencies_changed": "a mis à jour les dépendances",
       "schedule": {
         "fromTo": "a changé l’échéance du {{from}} au {{to}}",
         "to": "a fixé l’échéance au {{to}}",

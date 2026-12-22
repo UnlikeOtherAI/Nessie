@@ -1,10 +1,15 @@
 import type { FastifyReply, FastifyRequest } from 'fastify'
 
 import {
+  isTaskDependencyErrorCode,
   isTaskHierarchyErrorCode,
+  TASK_DEPENDENCY_ERROR_CODES,
   TASK_HIERARCHY_ERROR_CODES,
+  taskDependencyRefusalSentence,
   taskHierarchyRefusalSentence,
   type AuthorizedActionContext,
+  type TaskDependencyErrorCode,
+  type TaskDependencyRefusal,
 } from '@nessie/schemas'
 import type { TaskActor } from '@nessie/team-admin'
 
@@ -47,6 +52,10 @@ export const createTaskActivityGate = (deps: RouteDeps) => async (
   return { actorContext, actor: taskActorFromContext(actorContext, taskEventOriginFor(request)) }
 }
 
+const DEPENDENCY_STATUS: Record<TaskDependencyErrorCode, number> = {
+  DEPENDENCY_NOT_FOUND: 404, DEPENDENCY_SELF: 400, DEPENDENCY_CYCLE: 409, DEPENDENCY_LIMIT: 400,
+}
+
 const MESSAGES: Record<string, [number, string]> = {
   NOT_FOUND: [404, 'Task not found'],
   LIVE_VERIFICATION_REQUIRED: [409, 'Done is available after the live check passes.'],
@@ -67,6 +76,10 @@ const MESSAGES: Record<string, [number, string]> = {
     code,
     [code === 'EPIC_HAS_CHILDREN' ? 409 : 400, taskHierarchyRefusalSentence({ error: code })],
   ])),
+  // What a ticket may wait for (docs/standards/ticket-numbers-and-dependencies.md).
+  ...Object.fromEntries(TASK_DEPENDENCY_ERROR_CODES.map((code): [string, [number, string]] => [
+    code, [DEPENDENCY_STATUS[code], taskDependencyRefusalSentence({ error: code })],
+  ])),
   SOURCE_READ_ONLY: [409, 'That source is read only.'],
   SOURCE_REJECTED: [409, 'The provider refused that change.'],
   ASSIGNEE_NOT_LINKED: [409, 'That assignee is not linked to a provider account.'],
@@ -80,10 +93,21 @@ const MESSAGES: Record<string, [number, string]> = {
  */
 export const sendTaskActivityError = (
   reply: FastifyReply,
-  result: { error: string; detail?: string; labelId?: string; typeId?: string; field?: string; count?: number },
+  result: {
+    error: string; detail?: string; labelId?: string; typeId?: string; field?: string; count?: number
+    dependsOnTaskId?: string; path?: TaskDependencyRefusal['path']
+  },
 ): boolean => {
   const known = MESSAGES[result.error]
   if (!known) return false
+  // Which ticket of a batch was refused, and the circle it would close.
+  if (isTaskDependencyErrorCode(result.error)) {
+    const { dependsOnTaskId, path } = result
+    sendApiError(reply, known[0], result.error,
+      taskDependencyRefusalSentence({ error: result.error, dependsOnTaskId, path }), 'dependsOnTaskIds',
+      { ...(dependsOnTaskId ? { dependsOnTaskId } : {}), ...(path ? { path } : {}) })
+    return true
+  }
   const field = result.field ?? (result.error.startsWith('LABEL_')
     ? 'labelIds'
     : result.error.startsWith('TYPE_') ? 'typeId' : undefined)

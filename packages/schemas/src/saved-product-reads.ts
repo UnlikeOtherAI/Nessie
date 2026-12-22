@@ -1,5 +1,6 @@
 import { z } from 'zod'
-import { AgentRecordSchema, ChannelRecordSchema, ProjectDirectoryEntrySchema, ProjectRecordSchema } from './team-records.js'
+import { ProjectDirectoryEntrySchema, ProjectRecordSchema } from './project-records.js'
+import { AgentRecordSchema, ChannelRecordSchema } from './team-records.js'
 import { BoardRecordSchema } from './boards.js'
 
 /** Navigation metadata only. Full records, profiles and permissions stay live. */
@@ -26,7 +27,7 @@ export type ProjectDirectoryDisplayEntry = z.infer<typeof ProjectDirectoryEntryS
 
 /** A project is product data; optional future profile/authority fields are not automatically eligible. */
 export const SavedProjectRecordSchema = ProjectRecordSchema.pick({
-  archivedAt: true, id: true, name: true, avatarEmoji: true, avatarAttachmentId: true, description: true,
+  archivedAt: true, id: true, name: true, avatarEmoji: true, avatarAttachmentId: true, abbreviation: true, description: true,
   organizationId: true, visibility: true, memberCount: true, teamCount: true, channelCount: true, createdAt: true,
 })
 const SavedBoardColumnSchema = BoardRecordSchema.shape.columns.element.pick({

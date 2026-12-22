@@ -8,7 +8,7 @@
     "items": [
       "Di Dev, buka Pekerjaan lalu pilih Alur kerja. Mulai dari templat atau kanvas kosong. Ketuk langkah untuk mengeditnya. Simpan draf lalu terbitkan versi. Edit rencana tiket di bagian dependensinya.",
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
-      "Menu Dev memiliki tiga halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu <strong>Memerlukan Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris per tiket. Sesi coding di komputer Anda tercantum setelahnya.",
+      "Menu Dev memiliki tiga halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, dan <strong>CI gagal</strong>, lalu <strong>Memerlukan Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris per tiket. Sesi T3 Code Anda tercantum setelahnya di bawah <strong>T3 Sessions</strong>; tekan untuk membuka atau menutup daftar.",
       "Di ponsel, Dev terbuka pada menunya. Pilih <strong>Pekerjaan</strong> atau sebuah tiket dari sana.",
       "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas."
     ]
@@ -32,7 +32,7 @@
       "Di Dev, buka sesi T3 Code lokal Anda untuk membaca pesan terdahulu, mengirim instruksi, atau menghentikan proses. Anda tidak perlu masuk lagi.",
       "<strong>Nessie hanya membaca thread yang dimulainya untuk tiket.</strong> Thread T3 Code lain milik pengembang tidak pernah dicantumkan atau dibaca di Nessie. Tiket menampilkan cabang kerja dan model yang digunakan pada proses terakhir. Jika koneksi terputus, lanjutkan sesi yang sama. Setiap kali perubahan dikirim, tinjauan sebelumnya tidak berlaku lagi. Pemilik komputer menyetujui setiap permintaan penyiapan secara terpisah. Di Dev, percakapan tiket hanya dapat dibaca."
     ],
-    "native": "Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: muncul di daftar yang sama, dan pemiliknya menjawabnya di halaman sesi tersebut di Dev."
+    "native": "Dev mencantumkan sesi T3 Code. Sesi coding yang dijalankan Nessie Computer sendiri tetap bekerja seperti sebelumnya: buka dari tiketnya atau dari percakapan yang memulainya."
   },
   "work": {
     "title": "Lihat tiket mana yang sedang dikembangkan",
@@ -43,7 +43,7 @@
       "Lihat <strong>Memerlukan Anda</strong> di menu, atau tahap <strong>Memerlukan Anda</strong> di daftar. Tiket itu menunggu jawaban yang hanya bisa Anda berikan.",
       "Buka sebuah baris untuk melihat pengembangan tiket itu."
     ],
-    "allSessions": "Di bawah daftar, <strong>Semua sesi coding</strong> menampilkan setiap sesi coding di komputer yang bisa Anda jangkau, termasuk yang dimulai tanpa tiket.",
+    "allSessions": "Di bawah daftar tiket, <strong>T3 Sessions</strong> menampilkan sesi T3 Code Anda dari setiap komputer yang menampilkannya, dengan komputer, lencana proyek, warna status, jumlah PR, dan ikon model di setiap baris. Saat komputer offline, daftar terakhirnya tetap di sini.",
     "figure": {
       "alt": "Halaman Pekerjaan di Dev: daftar tiket dengan tahapnya, agen dan sesi yang mengerjakannya, serta pull request-nya. Dua tiket teratas ditandai memerlukan Anda.",
       "caption": "Pekerjaan mencantumkan tiket yang sedang dikembangkan. Tiket yang memerlukan Anda muncul lebih dulu."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Mengatur sesi T3 Code",
-    "text": "Di Dev → Work → Semua sesi pemrograman, buka ⋯ untuk menyematkan, menunda, menyelesaikan, atau mengarsipkan sesi. Grup dapat memuat sesi dari beberapa komputer. Pulihkan sesi dari arsip. Menu ini juga ada di sesi, tiket, dan log. Sesi utama tetap terbuka selama tiket dikerjakan atau ditinjau.",
+    "text": "Di Dev → Work → T3 Sessions, buka ⋯ untuk menyematkan, menunda, menyelesaikan, atau mengarsipkan sesi. Grup dapat memuat sesi dari beberapa komputer. Pulihkan sesi dari arsip. Menu ini juga ada di sesi, tiket, dan log. Sesi utama tetap terbuka selama tiket dikerjakan atau ditinjau.",
     "availability": "Menu tiket dan log memungkinkan Anda menuntaskan, membuka kembali, mengelompokkan, mengarsipkan, atau memulihkan sesi. Aktifkan Thread Groups di T3 Code melalui Pengaturan → Labs."
   },
   "deepTest": {

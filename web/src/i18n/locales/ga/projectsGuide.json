@@ -66,6 +66,12 @@
       "Athraigh é in <strong>Socruithe</strong> → <strong>Ginearálta</strong> → <strong>Infheictheacht</strong>. Insíonn an leathanach cad a chiallaíonn an t-athrú chomh luath agus a dhéanann tú é."
     ]
   },
+  "sharedTeams": {
+    "title": "Tionscadail atá comhroinnte le foireann eile",
+    "text": [
+      "Nuair a chomhroinntear clár de chuid tionscadail le foireann eile, bíonn pictiúr beag na foirne sin le hais ainm an tionscadail i liostaí agus ag barr an tionscadail. Taispeánann clár a fuair tú pictiúr na foirne ar tháinig sé uaithi."
+    ]
+  },
   "agents": {
     "title": "Gníomhairí i dtionscadal",
     "text": [

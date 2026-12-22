@@ -191,9 +191,9 @@ original admitted catalog is bound. This source tranche has not passed its
 rendered navigation journey.
 
 The rail entry formerly labelled Dev is Computers (the stable root remains
-`/dev`). Its large Computers heading folds the whole menu. COMPUTERS and
-SESSIONS fold independently; live sessions have no additional status headings,
-and IDLE and FINISHED remain folded shelves. There is no truncation footer.
+`/dev`). Its pages are plain rows; NEEDS YOU, TICKETS IN PROGRESS and T3
+SESSIONS fold independently, and T3 SESSIONS starts folded
+([the menu](../standards/dev-section.md#the-menu)).
 Computer rows open `/dev/computers/:executorId`, owned by the Computers
 section, rather than the Admin configuration page. On split layouts, the dashboard menu opens `/dev` itself; dashboard, Failing CI
 and computer monitors are peer destinations and request no page Back beside the

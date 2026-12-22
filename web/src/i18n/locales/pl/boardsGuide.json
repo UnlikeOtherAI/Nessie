@@ -97,6 +97,13 @@
       "Jeśli zamkniesz okno przed utworzeniem zgłoszenia, szkic zostanie zachowany na następny raz."
     ]
   },
+  "ticketNumbers": {
+    "title": "Numery zgłoszeń",
+    "text": [
+      "Każde zgłoszenie ma w swoim projekcie numer, pokazany po skrócie projektu: <strong>ERP-42</strong> to zgłoszenie 42 w projekcie ERP. Każde wyszukiwanie zgłoszeń znajdzie je po całym kluczu, po samym numerze albo po części tytułu.",
+      "Skrót wybiera Nessie. Aby go zmienić, otwórz <strong>Ustawienia</strong> projektu → <strong>Ogólne</strong> → <strong>Skrót</strong>. Ma od 2 do 10 liter lub cyfr, a dwa projekty w zespole nie mogą mieć takiego samego. Zmieniają się widoczne klucze; numery zgłoszeń i linki pozostają te same."
+    ]
+  },
   "assign": {
     "title": "Przypisz je osobie lub agentowi",
     "text": [
@@ -177,6 +184,20 @@
       "Aby umieścić zgłoszenie w epiku, wybierz <strong>Epik</strong> w zgłoszeniu albo przeciągnij jego kartę na kartę epiku.",
       "Epik pokazuje <strong>Zgłoszenia w tym epiku</strong> i liczbę zakończonych. <strong>Dodaj zgłoszenie</strong> tworzy nowe w nim; <strong>Dodaj istniejące…</strong> wstawia zgłoszenie już znajdujące się na tablicy.",
       "Epik nie może znajdować się wewnątrz innego epiku."
+    ]
+  },
+  "dependencies": {
+    "title": "Zależności",
+    "text": [
+      "Zależność mówi, że zgłoszenie czeka na inne. Zgłoszenie może zależeć od kilku innych i kilka może zależeć od niego, także między projektami Twojego zespołu."
+    ],
+    "steps": [
+      "Otwórz zgłoszenie i znajdź <strong>Zależy od</strong>.",
+      "Wybierz <strong>Dodaj zależność</strong>, wyszukaj po tytule lub numerze i wybierz zgłoszenie. Powtórz dla każdego.",
+      "Aby usunąć zależność, wybierz obok niej <strong>Usuń</strong> (krzyżyk na telefonie)."
+    ],
+    "after": [
+      "<strong>Czekają na to zgłoszenie</strong> pokazuje zgłoszenia, które zależą od tego, a karta na tablicy pokazuje, na ile niezakończonych zgłoszeń czeka. Nessie odrzuca zależność, która utworzyłaby pętlę, i mówi dlaczego. Zależność informuje ludzi i agentów; nikomu nie uniemożliwia przeniesienia zgłoszenia."
     ]
   },
   "labels": {

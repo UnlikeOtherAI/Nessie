@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import { TaskAttachmentIdsSchema } from './task-attachments.js'
+import { DependsOnTaskIdsSchema } from './task-dependencies.js'
 import { TaskLabelIdsSchema } from './task-labels.js'
 import { TaskPrioritySchema, type TaskPriority } from './task-records.js'
 
@@ -38,6 +39,8 @@ export const createTicketFields = {
   boardId: z.string().uuid().optional(),
   /** An open epic of the board the ticket lands on; absent is in no epic. */
   parentTaskId: z.string().uuid().optional(),
+  /** Tickets of the caller's team this one waits for. */
+  dependsOnTaskIds: DependsOnTaskIdsSchema.optional(),
   /** A type of the board the ticket lands on; absent is no type. */
   typeId: z.string().uuid().optional(),
   /** The ticket's labels, each a label of the board it lands on. */
@@ -94,6 +97,7 @@ export type CreateTicketInput = {
   projectId?: string
   boardId?: string
   parentTaskId?: string
+  dependsOnTaskIds?: readonly string[]
   typeId?: string
   labelIds?: readonly string[]
   priority?: TaskPriority

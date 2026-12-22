@@ -66,6 +66,12 @@
       "Cambialo in <strong>Impostazioni</strong> → <strong>Generale</strong> → <strong>Visibilità</strong>. La pagina spiega il significato della modifica non appena la fai."
     ]
   },
+  "sharedTeams": {
+    "title": "Progetti condivisi con un altro team",
+    "text": [
+      "Quando una bacheca di un progetto è condivisa con un altro team, la piccola immagine di quel team appare accanto al nome del progetto negli elenchi e in cima al progetto. Una bacheca ricevuta mostra l’immagine del team da cui proviene."
+    ]
+  },
   "agents": {
     "title": "Agenti in un progetto",
     "text": [

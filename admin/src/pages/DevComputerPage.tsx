@@ -9,6 +9,7 @@ import { OsGlyph } from '../components/features/executors/home/computer-glyphs'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { useExecutors } from '../facades/executors/hooks'
+import { useDevFeatures } from '../facades/executors/dev-features'
 import { useExecutorMonitor } from '../facades/executors/monitor'
 import { useExecutorSessionStartOptions } from '../facades/executors/session-starts'
 import { useTabParam } from '../navigation/useTabParam'
@@ -32,7 +33,9 @@ export const DevComputerPage = () => {
   const monitor = useExecutorMonitor(executorId, false)
   const snapshot = monitor.data?.snapshot
   // New session is the pairing owner's alone; the server answers nobody else.
-  const { data: startOptions, refetch: refreshStartOptions } = useExecutorSessionStartOptions(executorId)
+  // It starts Codex or Claude, so it goes with the lists those sessions appear in.
+  const { otherSessions } = useDevFeatures()
+  const { data: startOptions, refetch: refreshStartOptions } = useExecutorSessionStartOptions(executorId, otherSessions)
   const [starting, setStarting] = useState(false)
   // What the machine may be used for, when, and whether all its work is paused.
   const machine = useDevMachines().data?.machines.find((record) => record.id === executorId)

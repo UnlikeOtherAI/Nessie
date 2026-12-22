@@ -3,6 +3,7 @@ import type {
   BoardRecord,
   BoardTaskRecord,
   BoardShareAccess,
+  ProjectSharedTeam,
   TaskPriority,
 } from '@nessie/schemas'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -58,7 +59,12 @@ export const useBoardSharing = (projectId: string, boardId: string) => {
 
 export const useReceivedBoards = () => {
   const { me } = useAuthSession()
-  return useApiQuery<(BoardLabel & { id: string; access: BoardShareAccess })[]>({
+  return useApiQuery<(BoardLabel & {
+    id: string
+    access: BoardShareAccess
+    /** The team it belongs to; absent from an older API build. */
+    sourceTeam?: ProjectSharedTeam
+  })[]>({
     enabled: me?.context.standing !== 'guest',
     path: '/api/v1/tasks/shared-boards',
     placeholderData: undefined,

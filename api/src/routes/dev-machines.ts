@@ -2,7 +2,8 @@ import { createMcpSecretResolver, linkedDevInterrupt } from '@nessie/mcp-manage'
 import { interruptPausedDevThreads, changeDevPause, devMachineSettings, readDevMachines,
   readT3Computers, readT3SessionLists, setT3SessionList } from '@nessie/executor-manage'
 import { DevPauseBodySchema, DevPauseSchema, DevMachinesResponseSchema, DevMachineSettingsSchema,
-  DevMachineSettingsUpdateSchema, T3SessionListsSchema, T3ComputersSchema } from '@nessie/schemas'
+  DevMachineSettingsUpdateSchema, DevFeaturesSchema, T3SessionListsSchema, T3ComputersSchema } from '@nessie/schemas'
+import { isOtherCodingSessionsEnabled } from '@nessie/team-admin'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
@@ -19,6 +20,12 @@ export const registerDevMachineRoutes = (app: FastifyInstance, deps: RouteDeps):
   registerDevBuildRoutes(app, deps)
   registerDevThreadOrganizeRoutes(app, deps)
   registerDevT3LocalSessionRoutes(app, deps)
+  app.get('/api/v1/executors/dev/features', async (request, reply) => {
+    const actor = deps.requireActorContext(request, reply)
+    if (!actor || !deps.requireUserActor(actor, reply)) return reply
+    reply.header('Cache-Control', 'no-store')
+    return createApiResponse(DevFeaturesSchema.parse({ otherSessions: await isOtherCodingSessionsEnabled() }))
+  })
   app.get('/api/v1/executors/dev/machines/t3-sessions', async (request, reply) => {
     const actor = deps.requireActorContext(request, reply)
     if (!actor || !deps.requireUserActor(actor, reply)) return reply

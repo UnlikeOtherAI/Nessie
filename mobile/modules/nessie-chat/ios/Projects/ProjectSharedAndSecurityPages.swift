@@ -8,6 +8,7 @@ struct ProjectSharedBoardPage: View {
   let navigate: (String) -> Void
 
   @StateObject private var loader = ProjectsReadModel()
+  @State private var sourceTeam: ChatValue = .null
   @State private var showCreate = false
   @State private var newTitle = ""
   @State private var newDetail = ""
@@ -21,7 +22,9 @@ struct ProjectSharedBoardPage: View {
         NessiePageHeader(
           projectsBoardName(board),
           subtitle: projectsShareAccessLabel(board["access"].text)
-        )
+        ) {
+          ProjectSharedTeamAvatars(teams: sourceTeam == .null ? [] : [sourceTeam], direction: .from)
+        }
         let tasks = board["tasks"].items
         if tasks.isEmpty {
           NessieEmptyState(projectsText("board.noCardsForAssignee"), icon: .columns)
@@ -29,8 +32,9 @@ struct ProjectSharedBoardPage: View {
           NessieSection {
             ForEach(tasks, id: \.id) { task in
               NessieListRow(
-                task["title"].text.isEmpty ? projectsText("task.untitled") : task["title"].text,
-                subtitle: task["detail"].text.isEmpty ? nil : task["detail"].text,
+                projectsTicketTitle(task),
+                subtitle: projectsDetails(task["key"].text, task["detail"].text),
+                leading: projectsTicketMark(task["type"]),
                 accessory: .pill(projectsPriorityLabel(task["priority"].text),
                                  tone: projectsStatusTone(task["priority"].text))
               )
@@ -75,7 +79,11 @@ struct ProjectSharedBoardPage: View {
 
   @MainActor private func reload() async {
     let path = "/api/v1/tasks/shared-boards/" + ClientsLink.segment(shareID)
+    async let received = try? api.get("/api/v1/tasks/shared-boards")
     await loader.load(api: api, path: path, errorKey: "boardSharing.unavailable")
+    let row = await received?.items.first { $0.id == shareID }
+    guard !Task.isCancelled, api.isActive, let row else { return }
+    sourceTeam = row["sourceTeam"]
   }
 
   private func createSharedTask() async {

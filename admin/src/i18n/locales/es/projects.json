@@ -757,11 +757,16 @@
     "changeRefusal": {
       "teamNameManaged": "El proveedor de inicio de sesión gestiona el nombre del equipo.",
       "membershipManaged": "El proveedor de inicio de sesión gestiona la pertenencia al proyecto.",
-      "generic": "No se han podido guardar los cambios del proyecto. Inténtalo de nuevo."
+      "generic": "No se han podido guardar los cambios del proyecto. Inténtalo de nuevo.",
+      "abbreviationTaken": "Otro proyecto de este equipo ya usa esa abreviatura.",
+      "abbreviationInvalid": "Usa de 2 a 10 letras o dígitos, de la A a la Z y del 0 al 9, y empieza por una letra."
     },
     "nameRequired": "Un proyecto necesita un nombre. Hasta entonces conserva el anterior.",
     "inviteGuest": "Invitar a un invitado",
-    "inviteGuestHelp": "Alguien de fuera del equipo que trabaja solo en este proyecto."
+    "inviteGuestHelp": "Alguien de fuera del equipo que trabaja solo en este proyecto.",
+    "abbreviation": "Abreviatura",
+    "abbreviationHelp": "Con ella empieza la clave de cada tarea de este proyecto, por ejemplo {{example}}. Al cambiarla cambian las claves que ves; los enlaces siguen funcionando.",
+    "abbreviationRule": "Usa de 2 a 10 letras o dígitos, de la A a la Z y del 0 al 9, y empieza por una letra."
   },
   "sourceSettings": {
     "signInError": "No se pudo iniciar el inicio de sesión",
@@ -1189,7 +1194,7 @@
     "progressNamed_other": "{{done}} de {{count}} tareas terminadas"
   },
   "ticketPicker": {
-    "search": "Buscar tareas…",
+    "search": "Buscar por título o número…",
     "loading": "Cargando tareas…",
     "error": "No se pudieron cargar las tareas.",
     "closedEpic": "Esta épica está cerrada, así que no acepta tareas nuevas.",
@@ -1400,5 +1405,39 @@
       "retire": "Retirar",
       "actionError": "No se pudo actualizar esta regla. Recarga e inténtalo de nuevo."
     }
+  },
+  "taskDependencies": {
+    "title": "Depende de",
+    "add": "Añadir dependencia",
+    "blocking": "Esperan a esta tarea",
+    "empty": "Esta tarea no depende de ninguna otra.",
+    "noMatches": "Ninguna tarea coincide.",
+    "alreadyWaits": "Ya espera a esta tarea",
+    "remove": "Quitar",
+    "removeNamed": "Quitar la dependencia de {{title}}",
+    "loading": "Cargando dependencias…",
+    "loadError": "No se pudieron cargar las dependencias.",
+    "saveError": "No se pudo guardar la dependencia. Inténtalo de nuevo.",
+    "waitingFor": "Espera a {{count}} tareas sin terminar",
+    "waitingFor_one": "Espera a {{count}} tarea sin terminar",
+    "waitingFor_few": "Espera a {{count}} tareas sin terminar",
+    "waitingFor_many": "Espera a {{count}} tareas sin terminar",
+    "waitingFor_other": "Espera a {{count}} tareas sin terminar",
+    "refusal": {
+      "notFound": "No se puede añadir esa tarea: puede que ya no exista o que no puedas abrirla.",
+      "self": "Una tarea no puede depender de sí misma.",
+      "cycle": "Esa tarea ya espera a esta, así que se formaría un círculo.",
+      "cyclePath": "Esa tarea ya espera a esta, así que se formaría un círculo: {{path}}.",
+      "limit": "Una tarea puede depender de {{limit}} tareas como máximo."
+    }
+  },
+  "sharedTeams": {
+    "with": "Compartido con {{teams}}",
+    "from": "Compartido por {{teams}}",
+    "others": "otros {{count}} equipos",
+    "others_one": "otro equipo",
+    "others_few": "otros {{count}} equipos",
+    "others_many": "otros {{count}} equipos",
+    "others_other": "otros {{count}} equipos"
   }
 }

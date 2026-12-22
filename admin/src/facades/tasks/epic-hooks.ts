@@ -1,5 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
-import type { TaskRecord } from '@nessie/schemas'
+import { parseTicketReference, type TaskRecord } from '@nessie/schemas'
 import { withQueryParams } from '../../lib/url'
 import { useApiClient } from '../../providers/ApiClientProvider'
 import { iterationKeys } from '../iterations/keys'
@@ -10,6 +10,8 @@ export const EPIC_TICKETS_PAGE_SIZE = 25
 
 export type TicketSearch = {
   boardId?: string
+  /** The board listed while nothing is typed; the typed search still covers the whole team. */
+  restingBoardId?: string
   isEpic?: boolean
   includeArchived?: boolean
   parentTaskId?: 'none'
@@ -35,14 +37,22 @@ export const useEpicTickets = (epicId: string | null | undefined) => {
 
 const MIN_QUERY = 2
 
+/** What the search is asked: words of two characters or more, or a ticket's number, a single digit included. */
+export const ticketSearchText = (text: string): string | undefined => {
+  const typed = text.trim()
+  if (typed.length >= MIN_QUERY) return typed
+  return parseTicketReference(typed) ? `#${typed}` : undefined
+}
+
 export const ticketSearchNeedsText = (search: TicketSearch, text: string): boolean =>
-  text.trim().length < MIN_QUERY && !search.boardId && search.isEpic === undefined && !search.parentTaskId
+  ticketSearchText(text) === undefined && !search.boardId && !search.restingBoardId
+  && search.isEpic === undefined && !search.parentTaskId
 
 export const useTicketSearch = (search: TicketSearch | null, text: string, enabled: boolean) => {
-  const query = text.trim().length >= MIN_QUERY ? text.trim() : undefined
+  const query = ticketSearchText(text)
   const path = search
     ? withQueryParams('/api/v1/tasks/search', {
-        boardId: search.boardId,
+        boardId: search.boardId ?? (query ? undefined : search.restingBoardId),
         includeArchived: search.includeArchived === undefined ? undefined : String(search.includeArchived),
         isEpic: search.isEpic === undefined ? undefined : String(search.isEpic),
         parentTaskId: search.parentTaskId,

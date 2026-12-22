@@ -190,7 +190,8 @@ Scripts can also call a tool by its own name. See
 
 - **Finding tickets:** `nessie_task_search` finds tickets by words, in any
   language, in the title, description, comments or custom field values, by a
-  ticket id or a mirrored ticket's key, and by project, board,
+  ticket's number or key (`42`, `ERP-42`), its id or a mirrored ticket's key,
+  and by project, board,
   status, priority, assignee, type, epic or an epic's tickets. Each result is a
   short card; `nessie_task_get` reads the full ticket, including the linked
   documents you can read. Results come 25 at a time (up to 50); pass
@@ -209,6 +210,16 @@ Scripts can also call a tool by its own name. See
   no tickets; `nessie_task_search` finds them, by board or by words. Then
   `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types, checklists and evals (`nessie_task_evals_read`, `nessie_task_evals_write`: how a ticket is judged done, as tick boxes with a description and links). Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
+- **What a ticket waits for:** `nessie_task_dependency_list` reads the tickets a
+  ticket waits for and those that wait for it. `nessie_task_dependency_add` and
+  `nessie_task_dependency_remove` take one ticket or many in `dependsOnTaskIds`.
+  A ticket cannot wait for itself, and a dependency that would close a circle is
+  refused with the tickets the circle runs through. If one ticket in a call is
+  refused, none is added.
+- **Project abbreviations:** the letters in front of a ticket's number. Set
+  `abbreviation` in `nessie_project_create` or `nessie_project_update`. Leave it
+  out when creating and Nessie picks one from the name. No two projects in a
+  team share one.
 - **Documents on a ticket:** `nessie_task_document_link_add` links a document
   or folder you can read to a ticket you can change. It needs both the
   `boards_write` and `documents_read` permissions. If people in the ticket's

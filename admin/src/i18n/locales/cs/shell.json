@@ -323,7 +323,8 @@
     "archiveTitle": "Archivovat {{name}}?",
     "archiveBody": "V projektu si můžete dál vše prohlížet. Nikdo jej nemůže upravovat ani přidávat dokumenty, nástěnky nebo přehledy. Přehledy si ponechají současná data, dokud projekt neobnovíte.",
     "archiveError": "Projekt se nepodařilo aktualizovat. Zkuste to znovu.",
-    "archiveNotice": "Tento projekt je archivovaný. Jeho obsah je pouze ke čtení."
+    "archiveNotice": "Tento projekt je archivovaný. Jeho obsah je pouze ke čtení.",
+    "sharedWithOtherTeams": "Sdíleno s jiným týmem"
   },
   "projectSections": {
     "overview": "Přehled",

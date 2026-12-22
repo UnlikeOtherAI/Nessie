@@ -97,6 +97,13 @@
       "Görevi oluşturmadan iletişim kutusunu kapatırsanız, taslağınız bir sonraki sefer için saklanır."
     ]
   },
+  "ticketNumbers": {
+    "title": "Görev numaraları",
+    "text": [
+      "Her görevin projesinde bir numarası vardır ve bu numara projenin kısaltmasından sonra görünür: <strong>ERP-42</strong>, ERP projesindeki 42 numaralı görevdir. Her görev araması onu anahtarın tamamıyla, yalnızca numarayla veya başlığın bir bölümüyle bulur.",
+      "Kısaltmayı Nessie seçer. Değiştirmek için projenin <strong>Ayarlar</strong> → <strong>Genel</strong> → <strong>Kısaltma</strong> bölümünü açın. 2 ile 10 arasında harf veya rakamdan oluşur ve bir ekipteki iki proje aynı kısaltmayı kullanamaz. Gördüğünüz anahtarlar değişir; görev numaraları ve bağlantılar aynı kalır."
+    ]
+  },
   "assign": {
     "title": "Bir kişiye ya da ajana atayın",
     "text": [
@@ -177,6 +184,20 @@
       "Bir görevi bir epiğe koymak için görevde <strong>Epik</strong>’i seçin ya da kartını epiğin kartının üzerine sürükleyin.",
       "Bir epik, <strong>Bu epikteki görevler</strong> ve bunların kaçının tamamlandığını gösterir. <strong>Görev ekle</strong>, içinde yeni bir görev oluşturur; <strong>Mevcut olanı ekle…</strong>, panoda zaten bulunan bir görevi getirir.",
       "Bir epik başka bir epiğin içinde olamaz."
+    ]
+  },
+  "dependencies": {
+    "title": "Bağımlılıklar",
+    "text": [
+      "Bağımlılık, bir görevin başka bir görevi beklediğini belirtir. Bir görev birkaç göreve bağlı olabilir ve birkaç görev de ona bağlı olabilir; ekibinizin farklı projeleri arasında da."
+    ],
+    "steps": [
+      "Görevi açın ve <strong>Şunlara bağlı</strong> bölümünü bulun.",
+      "<strong>Bağımlılık ekle</strong>’yi seçin, başlık veya numarayla arayın ve bir görev seçin. Her biri için yineleyin.",
+      "Birini kaldırmak için yanındaki <strong>Kaldır</strong>’ı seçin (telefonda çarpı işareti)."
+    ],
+    "after": [
+      "<strong>Bu görevi bekleyenler</strong> bu göreve bağlı görevleri listeler; panodaki kart ise kaç bitmemiş görevi beklediğini gösterir. Nessie, döngü oluşturacak bir bağımlılığı reddeder ve nedenini söyler. Bağımlılık insanları ve ajanları bilgilendirir; kimsenin bir görevi taşımasını engellemez."
     ]
   },
   "labels": {

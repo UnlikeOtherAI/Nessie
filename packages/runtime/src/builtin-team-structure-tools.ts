@@ -114,6 +114,11 @@ export const TEAM_STRUCTURE_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
           type: 'string',
           description: 'The project name, e.g. "Marketing".',
         },
+        abbreviation: {
+          type: 'string',
+          description: 'Optional: what its ticket keys start with, MKT in MKT-12. 2 to 10 letters A to Z and digits, '
+            + 'starting with a letter, unique in the team. Omitted, one is made from the name.',
+        },
         teamId: {
           type: 'string',
           description: 'Optional: the team you are working in, from project_list; omitted, that team.',

@@ -66,6 +66,12 @@
       "Pakeiskite jį <strong>Nustatymai</strong> → <strong>Bendra</strong> → <strong>Matomumas</strong>. Puslapis parodo, ką pakeitimas reiškia, iš karto, kai jį padarote."
     ]
   },
+  "sharedTeams": {
+    "title": "Projektai, bendrinami su kita komanda",
+    "text": [
+      "Kai projekto lenta bendrinama su kita komanda, mažas tos komandos paveikslėlis rodomas šalia projekto pavadinimo sąrašuose ir projekto viršuje. Gauta lenta rodo komandos, iš kurios ji atėjo, paveikslėlį."
+    ]
+  },
   "agents": {
     "title": "Agentai projekte",
     "text": [

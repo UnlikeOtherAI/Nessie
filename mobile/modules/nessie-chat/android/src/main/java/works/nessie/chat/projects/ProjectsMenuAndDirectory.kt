@@ -66,9 +66,11 @@ internal fun ProjectsMenuPage(session: PageSession) {
                     NessieSection {
                         active.forEach { project ->
                             val isProtected = project.text("visibility") == "protected"
-                            NessieListRow(
+                            ProjectSharedRow(
+                                session,
                                 project.text("name"),
                                 subtitle = project.text("description").ifEmpty { null },
+                                teams = project.rows("sharedTeams"),
                                 leading = NessieRowLeading.Icon(
                                     if (isProtected) NessieIconName.Lock else NessieIconName.Folder,
                                     NessieTone.Accent,
@@ -215,9 +217,12 @@ internal fun ProjectsDirectoryPage(session: PageSession) {
                     NessieSection(title = session.proj("boardSharing.received")) {
                         snap.sharedBoards.forEach { share ->
                             val access = share.text("access")
-                            NessieListRow(
-                                share.text("boardName").ifEmpty { share.text("name") },
-                                subtitle = share.text("sourceTeamName").ifEmpty { null },
+                            ProjectSharedRow(
+                                session,
+                                share.text("boardName").ifEmpty { session.projBoardName(share) },
+                                subtitle = share.text("projectName").ifEmpty { null },
+                                teams = listOfNotNull(share.optJSONObject("sourceTeam")),
+                                direction = SharedTeamDirection.From,
                                 leading = NessieRowLeading.Icon(NessieIconName.Columns, NessieTone.Info),
                                 accessory = NessieRowAccessory.Pill(
                                     session.projShareAccessLabel(access),
@@ -244,9 +249,11 @@ internal fun ProjectsDirectoryPage(session: PageSession) {
                                 project.text("description"),
                                 if (archived) session.proj("shell.projects.archived") else "",
                             )
-                            NessieListRow(
+                            ProjectSharedRow(
+                                session,
                                 project.text("name"),
                                 subtitle = detail.ifEmpty { null },
+                                teams = project.rows("sharedTeams"),
                                 leading = NessieRowLeading.Icon(
                                     if (archived) NessieIconName.Archive
                                     else if (isProtected) NessieIconName.Lock

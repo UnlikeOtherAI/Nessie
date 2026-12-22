@@ -31,6 +31,8 @@ const keys = () => ({
   presented: taskKeys.presented(taskId),
   projectBoard: taskKeys.boardCards(projectId, 'board'),
   projectList: taskKeys.forProject(projectId),
+  dependencies: taskKeys.dependencies(taskId),
+  otherDependencies: taskKeys.dependencies(otherTask),
   otherTicket: taskKeys.comments(otherTask),
   otherProject: taskKeys.forProject('80000000-0000-4000-8000-000000000009'),
 })
@@ -69,8 +71,8 @@ test('epic grouping refreshes the epic\'s tickets and the lists that show the tr
 
 test('a frame that names no part, from a writer on the previous build, refreshes every read of the ticket', () => {
   assert.deepEqual(invalidatedBy(frame()), [
-    'aggregate', 'attachments', 'checklist', 'comments', 'documentLinks', 'documents', 'epicTickets',
-    'evals', 'listed', 'parentEpic', 'presented', 'projectBoard', 'projectList',
+    'aggregate', 'attachments', 'checklist', 'comments', 'dependencies', 'documentLinks', 'documents', 'epicTickets',
+    'evals', 'listed', 'otherDependencies', 'parentEpic', 'presented', 'projectBoard', 'projectList',
   ])
 })
 
@@ -78,6 +80,11 @@ test('an eval refreshes the ticket and its progress in lists, boards and parent 
   assert.deepEqual(invalidatedBy(frame(['evals'])), [
     'aggregate', 'epicTickets', 'evals', 'listed', 'parentEpic', 'presented', 'projectBoard', 'projectList',
   ])
+})
+
+test('a dependency refreshes both tickets\' lists and the cards that count what is waited for', () => {
+  assert.deepEqual(invalidatedBy(frame(['dependencies'])),
+    ['dependencies', 'otherDependencies', 'presented', 'projectBoard', 'projectList'])
 })
 
 test('several parts refresh the union of their reads', () => {

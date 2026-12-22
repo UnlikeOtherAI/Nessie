@@ -15,6 +15,10 @@ export const taskKeys = {
   checklist: (taskId?: string) => ['tasks', 'checklist', taskId ?? 'none'] as const,
   // An object (`{ evals, progress }`), never an array, so the board's optimistic sweep skips it.
   evals: (taskId?: string) => ['tasks', 'evals', taskId ?? 'none'] as const,
+  // An object (`{ taskId, dependencies, blocking }`), never an array, for the same reason.
+  dependencies: (taskId?: string) => ['tasks', 'dependencies', taskId ?? 'none'] as const,
+  // Every open list: a ticket's title, type or status shows in the lists it is named in.
+  dependenciesAll: ['tasks', 'dependencies'] as const,
   // Nested under the root so `taskKeys.all` — every task mutation and every
   // `task.updated` nudge — also refreshes an open ticket's activity. Both are
   // stored as objects (an infinite-query page set, a `{ attachments }`
