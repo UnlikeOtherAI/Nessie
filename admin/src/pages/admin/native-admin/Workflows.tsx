@@ -169,8 +169,12 @@ function Template({ frame, state, template }: WorkflowView & { template: Workflo
     label: formErrorMessage(install.error, common('forms.actionFailed')) })
   items.push({ id: 'steps', kind: 'row', label: t('stepsSection') })
   if (!template.graph.steps.length) items.push({ id: 'no-steps', kind: 'empty', label: t('noStepsDefined') })
-  template.graph.steps.forEach((step, index) => items.push({ id: 'step-' + index, kind: 'row',
-    label: (index + 1) + '. ' + (step.title ?? step.type), detail: step.type }))
+  template.graph.steps.forEach((step, index) => {
+    const type = step.type === 'agent' ? t('agent') : t('stepType.' + step.type, { defaultValue: step.type })
+    const title = step.title?.trim()
+    items.push({ id: 'step-' + index, kind: 'row', label: (index + 1) + '. ' + (title || type),
+      detail: title && title !== type ? type : undefined })
+  })
   items.push({ id: 'installations', kind: 'row', label: t('installations') })
   const loading = query(installationsList.query, t('loadWorkflowsError'))
   if (loading) items.push(...loading)
