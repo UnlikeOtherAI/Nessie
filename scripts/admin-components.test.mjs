@@ -122,23 +122,24 @@ test('resolveAffectedAdminComponents handles single domains, reverse-import coup
   assert.deepEqual(resolveAffectedAdminComponents(['admin/test/finance-drafts-ui.test.tsx']), [])
   assert.deepEqual(resolveAffectedAdminComponents(['api/src/routes/finance.ts', 'docs/navigation/overview.md']), [])
 
-  const singleDomainCases = [
+  // Shell navigation tests also import the facades and helpers used by the sidebars.
+  const componentCases = [
     ['admin/test/navigation-controller.test.ts', ['shell-nav']],
-    ['admin/src/lib/dictation-text.ts', ['conversations-agents']],
+    ['admin/src/lib/dictation-text.ts', ['shell-nav', 'conversations-agents']],
     ['admin/test/agent-scope.test.ts', ['conversations-agents']],
-    ['admin/src/components/features/channels/feed-streams.ts', ['conversations-agents']],
+    ['admin/src/components/features/channels/feed-streams.ts', ['shell-nav', 'conversations-agents']],
     ['admin/test/feed-streams.test.ts', ['conversations-agents']],
     ['admin/test/finance-cash-submit.test.ts', ['finance-clients']],
-    ['admin/src/facades/tables/keys.ts', ['knowledge-projects']],
+    ['admin/src/facades/tables/keys.ts', ['shell-nav', 'knowledge-projects']],
     ['admin/test/board-contract.test.ts', ['knowledge-projects']],
-    ['admin/src/facades/secrets/keys.ts', ['settings-ops']],
+    ['admin/src/facades/secrets/keys.ts', ['shell-nav', 'settings-ops']],
     ['admin/test/executor-status.test.ts', ['settings-ops']],
     ['admin/src/components/shared/catalogue/highlight.ts', ['platform-i18n']],
     ['admin/scripts/check-bundle-budget.mjs', ['platform-i18n']],
     ['admin/test/localization-catalogs.test.ts', ['platform-i18n']],
   ]
 
-  for (const [file, expected] of singleDomainCases) {
+  for (const [file, expected] of componentCases) {
     assert.deepEqual(resolveAffectedAdminComponents([file]), expected, file)
   }
 
