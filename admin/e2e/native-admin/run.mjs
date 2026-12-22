@@ -42,6 +42,7 @@ import { checkPublishing } from './publishing.mjs'
 import { checkMailbox } from './mailbox.mjs'
 import { checkTodos } from './todos.mjs'
 import { checkTemplates } from './templates.mjs'
+import { checkLinkedAgents, checkLinkedSettings } from './linked-pages.mjs'
 import { createNativeAdminFixtures } from '../navigation/native-admin-fixtures.mjs'
 
 // Mirror the installed shell. A handwritten subset can silently send a new screen back to the web.
@@ -366,7 +367,8 @@ try {
   try {
     const failures = []
     const flows = [checkOriginalSession, checkAgentDetail, checkWorkflows, checkNewAgent, checkAutomations, checkTriggers, checkPeople, checkBilling, checkOrganisation, checkSecurity, checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
-      checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools, null]
+      checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools,
+      checkLinkedAgents, checkLinkedSettings, null]
     const requested = process.argv.slice(2)
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows
     if (requested.length && selected.length !== requested.length) throw new Error('Unknown or duplicate Admin flow')

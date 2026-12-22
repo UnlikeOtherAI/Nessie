@@ -44,6 +44,10 @@ export async function checkBilling({ page, platform, tap, visible, notice, base,
   await enter()
   await tap('ask')
   await visible('sent')
+  for (const pageName of ['cycles', 'invoices']) {
+    await page.goto(base + '/admin/billing/' + pageName)
+    await visible('denied')
+  }
   assert.ok(calls.every(path => ['capability', 'credits/funding-request'].includes(path)))
   role = 'reader'
   await enter()
