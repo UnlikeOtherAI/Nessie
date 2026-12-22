@@ -60,11 +60,9 @@ This quick start uses `NESSIE_MODE=local`. Keep it on loopback. A network
 deployment uses `NESSIE_MODE=selfHosted`, separate API and worker processes,
 protected PostgreSQL, S3-compatible storage, HTTPS, explicit API and admin
 origins, a CORS allowlist, persistent signing and encryption keys, and the
-service credentials required by the [configuration reference](deployment/configuration.md).
+service credentials required by the [configuration reference](https://nessie.works/docs/installation#configuration).
 Plan for identity, inference, backups and upgrades before inviting a team.
 
-The [Nessie Cloud runbook](deployment.md) documents our particular hosting
-environment. Its production Compose file assumes pre-existing networks,
-private build access and provisioned external services. Do not run it as a
-generic installer. [Contact us about deployment](mailto:hello@nessie.works?subject=Nessie%20deployment)
+The [deployment guide](https://nessie.works/docs/installation#domain-and-tls)
+covers domains, TLS and health checks. [Contact us about deployment](mailto:hello@nessie.works?subject=Nessie%20deployment)
 or [request an annual commercial licence](mailto:hello@nessie.works?subject=Nessie%20commercial%20licence).

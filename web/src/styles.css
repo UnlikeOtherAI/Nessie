@@ -3901,6 +3901,8 @@ button {
 
 .n-pb-fact strong {
   position: relative;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   display: inline-block;
   color: var(--n-ink);
   font-size: clamp(40px, 4.4vw, 56px);

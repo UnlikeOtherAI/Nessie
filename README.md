@@ -73,7 +73,7 @@ Then create **your own specialists**: a development coordinator, sales researche
 
 For bigger jobs, agents can delegate to specialists and temporary helpers, collect their results, and carry the work forward. You can see who is working on what and step in when needed.
 
-[Explore agent teams →](docs/standards/specialist-teams.md)
+[Explore agent teams →](https://nessie.works/docs/agents#specialists)
 
 ## Turn conversations into progress
 
@@ -87,7 +87,7 @@ Connect a **Mac, Windows PC, or Linux machine anywhere with internet access** an
 
 Work with **Codex, Claude Code, and other development tools** through interactive sessions. Assign work, follow progress, send a correction, and review the result — using the tools and accounts on your connected machine.
 
-[Connect a computer →](docs/running-the-apps/executor-cli.md) · [Interactive sessions →](docs/executor-protocol/host-coding-sessions.md)
+[Connect a computer →](https://nessie.works/docs/executor-setup) · [Interactive sessions →](https://nessie.works/docs/development)
 
 ## Keep your clients in the conversation
 
@@ -95,7 +95,7 @@ Work with **Codex, Claude Code, and other development tools** through interactiv
 
 Connect **DeepCRM or HubSpot** to keep customer context close to the conversation. Spend less time reconstructing who a customer is and more time helping them.
 
-The Clients inbox, shared-mail controls, and CRM connection are available today. More messaging channels and automated customer replies are on the way. [See what's available →](docs/plans/2026-09-28-comms/implementation.md)
+The Clients inbox, shared-mail controls, and CRM connection are available today. More messaging channels and automated customer replies are on the way. [See what's available →](https://nessie.works/docs/clients)
 
 ## Make your knowledge useful
 
@@ -118,7 +118,7 @@ Choose which conversations, documents, tools, and computers your agents can reac
 
 ---
 
-[Self-hosting](docs/self-hosting.md) · [Desktop and mobile](docs/running-the-apps/overview.md) · [Mobile UI screenshot catalogue](docs/design-system/mobile-ui/index.html) ([guide](docs/design-system/mobile-ui/README.md)) · [Development guide](AGENTS.md) · [Architecture](docs/architecture.md)
+[Self-hosting](docs/self-hosting.md) · [Desktop and mobile](https://nessie.works/download) · [Documentation](https://nessie.works/docs) · [API](https://nessie.works/docs/api)
 
 ## Licence
 
