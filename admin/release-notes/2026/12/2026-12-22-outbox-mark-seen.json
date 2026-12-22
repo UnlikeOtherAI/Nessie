@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Opening Outbox drafts",
+  "changes": [
+    "Opening a draft now marks it as seen across your devices without showing an error or saving an edit. The draft stays in To review until you act on it."
+  ]
+}
