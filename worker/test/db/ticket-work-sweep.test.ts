@@ -27,12 +27,11 @@ import {
   type TicketWorkSeed,
 } from './ticket-work-fixture.js'
 
-// `ticket-work.sweep` against Postgres (docs/standards/ticket-work.md →
-// "Reminders, the quiet wake and the sweep"): the quiet wake comes only to
-// active work with nothing scheduled and no open question; an open question
-// pauses it and the hours clock until a person answers, which wakes the
-// record; a lowered wake limit ends the work it leaves over; and a pickup
-// whose dispatch job was lost still starts.
+// `ticket-work.sweep` against Postgres (docs/standards/ticket-work-reminders.md):
+// a wake count never stops work; an open question pauses the hours clock until
+// a person answers, which wakes the record; and a pickup whose dispatch job was
+// lost still starts. The one wake a stalled ticket gets has its own suite,
+// `ticket-stalls.test.ts`.
 
 const MINUTE = 60_000
 
@@ -54,7 +53,7 @@ const quietFor = (prisma: PrismaClient, workId: string, minutes: number) =>
 const quietDeliveries = (prisma: PrismaClient, s: TicketWorkSeed) =>
   prisma.agentTriggerDelivery.findMany({ where: { triggerId: s.triggerId, source: 'quiet' } })
 
-runDatabaseTest('idle work never gets an automatic quiet wake or a wake-count stop', async (t) => {
+runDatabaseTest('recent activity on the ticket holds the stall wake back, and no wake count stops the work', async (t) => {
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -220,7 +219,7 @@ runDatabaseTest('a failed quiet wake retried after a question or a later wake is
   await retry(stale)
   await settledAndUnspent(stale.id)
 
-  // Even a still-quiet old delivery is retired; only a chosen reminder can wake it.
+  // The wake it followed is the last one, but the ticket is not stalled: it was woken just now.
   const quiet = await failedQuiet(3, work.lastWakeAt)
   await retry(quiet)
   await settledAndUnspent(quiet.id)

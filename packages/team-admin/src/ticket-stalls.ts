@@ -1,4 +1,4 @@
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma } from '@prisma/client'
 import { executorHeartbeatCutoff, reportedExecutorCodingSessions } from '@nessie/db'
 import { liveDevThreadStates, ticketWorkSessionOriginsOf } from '@nessie/executor-manage'
 import {
@@ -80,7 +80,7 @@ export type StalledTicket = TicketStall & {
 const newest = (...dates: Array<Date | null | undefined>): Date | null =>
   dates.reduce<Date | null>((latest, date) => (date && (!latest || date > latest) ? date : latest), null)
 
-type StallReader = Pick<PrismaClient, 'agentTicketWork' | 'devThreadLink' | 'executor' | 'run' | 'task'>
+type StallReader = Pick<Prisma.TransactionClient, 'agentTicketWork' | 'devThreadLink' | 'executor' | 'run' | 'task'>
 
 /**
  * Every ticket In progress in the given project (or the named tickets) that is
@@ -123,7 +123,7 @@ export const readStalledTickets = async (
       orderBy: { startedAt: 'desc' },
       select: {
         id: true, taskId: true, agentId: true, status: true, startedAt: true, endedAt: true, lastWakeAt: true,
-        awaitingAnswerAt: true, lastPrState: true, sessionIds: true, sessionOrigins: true,
+        awaitingAnswerAt: true, executorId: true, lastPrState: true, sessionIds: true, sessionOrigins: true,
         _count: { select: { reminders: { where: { status: 'pending' } } } },
       },
     }),
@@ -135,13 +135,16 @@ export const readStalledTickets = async (
   // One record speaks for the ticket: its live one, or else the newest that ended.
   const workByTask = new Map<string, (typeof works)[number]>()
   for (const work of works) {
-    const chosen = workByTask.get(work.taskId)
-    if (!chosen || (LIVE_WORK.has(work.status) && !LIVE_WORK.has(chosen.status))) workByTask.set(work.taskId, work)
+    const current = workByTask.get(work.taskId)
+    if (!current || (LIVE_WORK.has(work.status) && !LIVE_WORK.has(current.status))) workByTask.set(work.taskId, work)
   }
-  const chosen = [...workByTask.values()]
-  const workIds = chosen.map((work) => work.id)
-  const executorIds = [...new Set(chosen.flatMap((work) => LIVE_WORK.has(work.status)
-    ? Object.values(ticketWorkSessionOriginsOf(work.sessionOrigins)).map((origin) => origin.executorId) : []))]
+  const taskByWork = new Map(works.map((work) => [work.id, work.taskId]))
+  const workIds = works.map((work) => work.id)
+  const executorIds = [...new Set([...workByTask.values()].filter((work) => LIVE_WORK.has(work.status))
+    .flatMap((work) => [
+      ...(work.executorId ? [work.executorId] : []),
+      ...Object.values(ticketWorkSessionOriginsOf(work.sessionOrigins)).map((origin) => origin.executorId),
+    ]))]
 
   const [activeRuns, finishedRuns, executors] = await Promise.all([
     workIds.length === 0 ? [] : prisma.run.findMany({
@@ -158,7 +161,7 @@ export const readStalledTickets = async (
       select: { localMcp: true },
     }),
   ])
-  const finishedAt = new Map(finishedRuns.map((row) => [row.ticketWorkId, row._max.finishedAt]))
+  const taskOfRun = (run: { ticketWorkId: string | null }) => run.ticketWorkId && taskByWork.get(run.ticketWorkId)
   const workingSessions = new Set(executors.flatMap((executor) => reportedExecutorCodingSessions(executor.localMcp)
     .filter((session) => session.status === 'starting' || session.status === 'working')
     .map((session) => session.sessionId)))
@@ -166,7 +169,7 @@ export const readStalledTickets = async (
   return tasks.flatMap((task): StalledTicket[] => {
     const work = workByTask.get(task.id) ?? null
     const runs = [
-      ...(work ? activeRuns.filter((run) => run.ticketWorkId === work.id) : []),
+      ...activeRuns.filter((run) => taskOfRun(run) === task.id),
       ...(task.run ? [task.run] : []),
     ]
     const threads = links.filter((link) => link.taskId === task.id)
@@ -178,7 +181,8 @@ export const readStalledTickets = async (
       lastActivityAt: newest(
         task.updatedAt, task.childTasks[0]?.updatedAt, task.comments[0]?.createdAt, task.events[0]?.createdAt,
         task.run?.finishedAt,
-        work?.startedAt, work?.endedAt, work?.lastWakeAt, work && finishedAt.get(work.id),
+        work?.startedAt, work?.endedAt, work?.lastWakeAt,
+        ...finishedRuns.filter((run) => taskOfRun(run) === task.id).map((run) => run._max.finishedAt),
         ...threads.map((link) => link.updatedAt),
       )!,
       openDependencies: task.dependencies.length,

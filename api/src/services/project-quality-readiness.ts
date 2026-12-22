@@ -8,12 +8,16 @@ import {
   repositoryVerified,
   StoredProjectQualityPreferencesSchema,
   type AuthorizedActionContext,
+  type ProjectKickoff,
   type ProjectQualityCheckId,
   type ProjectQualityCheckItem,
   type ProjectQualityReadiness,
   type StoredProjectQualityPreferences,
   type UpdateProjectQualityReadinessBody,
 } from '@nessie/schemas'
+import { projectHasBrief } from '@nessie/team-admin'
+import { readProjectKickoff } from './project-kickoff.js'
+import { readStalledTicketActions, withStalledTickets } from './project-stalled-tickets.js'
 import {
   isProjectSentryWebhookTrigger,
   readProjectDashboardSignals,
@@ -58,6 +62,7 @@ export type ProjectQualitySignals = {
   hasDevThread: boolean
   hasDevelopmentDoc: boolean
   hasLinkedClientsTickets: boolean
+  hasProjectBrief: boolean
 }
 
 /**
@@ -69,6 +74,7 @@ export const evaluateProjectQualityReadiness = (
   preferences: StoredProjectQualityPreferences,
   canManage: boolean,
   dashboardSignals: Partial<ProjectDashboardSignalsResult> = {},
+  kickoff: ProjectKickoff | null = null,
 ): ProjectQualityReadiness => {
   const dismissed = new Set<ProjectQualityCheckId>(preferences.dismissed)
   const bugSources: string[] = []
@@ -114,6 +120,7 @@ export const evaluateProjectQualityReadiness = (
   const isSoftwareProject = !preferences.hidden && (preferences.enabled || hasSoftwareSignals)
 
   const detected: Record<ProjectQualityCheckId, string[]> = {
+    project_brief: signals.hasProjectBrief ? ['project-brief.md'] : [],
     bug_tracking: uniq(bugSources),
     crash_reporting: uniq(crashSources),
     server_monitoring: uniq(monitoringSources),
@@ -124,6 +131,7 @@ export const evaluateProjectQualityReadiness = (
 
   const hasSentryAppOnly = hasSentryReadApp && !signals.hasSentryTrigger
   const actionHrefById: Record<ProjectQualityCheckId, string> = {
+    project_brief: `/projects/${signals.projectId}/docs`,
     bug_tracking: `/projects/${signals.projectId}/settings?section=boards`,
     crash_reporting: hasSentryAppOnly ? '/admin/automations' : '/admin/apps',
     server_monitoring: '/admin/apps',
@@ -144,7 +152,7 @@ export const evaluateProjectQualityReadiness = (
   })
 
   const missingCount = isSoftwareProject
-    ? checks.filter((item) => item.status === 'missing').length
+    ? checks.filter((item) => item.id !== 'project_brief' && item.status === 'missing').length
     : 0
 
   return ProjectQualityReadinessSchema.parse({
@@ -160,6 +168,7 @@ export const evaluateProjectQualityReadiness = (
     engineeringPulse: dashboardSignals.engineeringPulse ?? [],
     pressure: dashboardSignals.pressure ?? [],
     regressedCorrections: dashboardSignals.regressedCorrections ?? [],
+    kickoff,
   })
 }
 
@@ -189,6 +198,9 @@ export const readProjectQualityReadiness = async (
     devDocCount,
     linkedClientsTicketCount,
     dashboardSignals,
+    stalledTickets,
+    hasProjectBrief,
+    kickoff,
   ] = await Promise.all([
     hasTeam
       ? prisma.scopedSetting.findFirst({
@@ -315,6 +327,9 @@ export const readProjectQualityReadiness = async (
       teamId,
       projectId,
     }),
+    readStalledTicketActions(prisma, { actorContext, organizationId, projectId }),
+    projectHasBrief(prisma, { organizationId, projectId }),
+    readProjectKickoff(prisma, { actorContext, organizationId, projectId, teamId }),
   ])
 
   let hasSentryTrigger = false
@@ -358,10 +373,12 @@ export const readProjectQualityReadiness = async (
       hasDevThread: devThreadCount > 0,
       hasDevelopmentDoc,
       hasLinkedClientsTickets: linkedClientsTicketCount > 0,
+      hasProjectBrief,
     },
     parsePreferences(settingRow?.value),
     canManage,
-    dashboardSignals,
+    { ...dashboardSignals, needsAction: withStalledTickets(dashboardSignals.needsAction, stalledTickets) },
+    kickoff,
   )
 }
 

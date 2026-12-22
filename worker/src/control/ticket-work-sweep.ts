@@ -11,11 +11,13 @@ import { dispatchTicketThreadMessage } from './ticket-thread-message-dispatch.js
 import { dispatchTicketEvent } from './ticket-trigger-dispatch.js'
 import { resumeLegacyTicketQueue } from './ticket-work-migration.js'
 import { dispatchTicketWorkSession } from './ticket-work-session-wake.js'
+import { sweepStalledTicketWork } from './ticket-work-stall-wake.js'
 import { enqueueQueueJob } from '../queue.js'
 import { startDevThreadRequests } from './dev-thread-requests.js'
 import { sweepStandaloneVerification } from './standalone-verification-sweep.js'
 
-/** Recover lost dispatches and drain the retired machine queue. Timing the
+/** Recover lost dispatches, drain the retired machine queue, and wake an agent
+ * once when its ticket stalled (docs/standards/ticket-stalls.md). Timing the
  * next progress check belongs to the agent's workflow and check_back_in.
  */
 export const TICKET_WORK_SWEEP_INTERVAL_MS = 60_000
@@ -100,6 +102,7 @@ export const runTicketWorkSweep = async (
   if (!input.machinesOnly) {
     const now = input.now ?? new Date()
     await recoverLostTicketJobs(prisma, now, 20, input.humanAuthorityAdmission)
+    await sweepStalledTicketWork(prisma, { now, humanAuthorityAdmission: input.humanAuthorityAdmission })
     await sweepStandaloneVerification(prisma, now)
   }
 }

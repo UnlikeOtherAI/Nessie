@@ -4,6 +4,7 @@ import { TicketTriggerDeliveryPayloadSchema } from '@nessie/schemas'
 
 import { fireTicketWorkReminder } from './agent-reminder-fire.js'
 import { reattemptTicketTriggerDelivery } from './ticket-trigger-dispatch.js'
+import { wakeStalledTicketWork } from './ticket-work-stall-wake.js'
 import { dispatchTicketWorkSession } from './ticket-work-session-wake.js'
 
 /**
@@ -54,10 +55,11 @@ export const reattemptTicketWorkDelivery = async (
     return
   }
   if (parsed.success && parsed.data.eventType === 'quiet' && parsed.data.workId) {
-    // The old automatic quiet timer has been replaced by agent reminders.
-    await prisma.agentTriggerDelivery.updateMany({
-      where: { id: input.reuseDeliveryId, status: 'failed', nextRetryAt: input.retryLeaseUntil },
-      data: { status: 'skipped', errorMessage: 'no_longer_applies', nextRetryAt: null },
+    // Decided again from the record: work that moved since settles as no longer applying.
+    const { followedWakeAt } = parsed.data
+    await wakeStalledTicketWork(prisma, parsed.data.workId, {
+      retry, humanAuthorityAdmission,
+      followedWakeAt: followedWakeAt === undefined || followedWakeAt === null ? followedWakeAt : new Date(followedWakeAt),
     })
     return
   }

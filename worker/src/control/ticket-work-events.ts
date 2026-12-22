@@ -47,10 +47,9 @@ export type WakeEventSource =
   | { kind: 'thread_message'; messageId: string }
   /** A `check_back_in` the agent set for this work. */
   | { kind: 'reminder'; reminderId: string }
-  /** The quiet wake: nothing else was scheduled for this long. */
-  | { kind: 'quiet'; quietMinutes: number }
   // A change its own dispatcher already put into words: a document edit,
-  // which carries metadata only (docs/standards/document-triggers.md).
+  // which carries metadata only (docs/standards/document-triggers.md), or a
+  // stall the sweep read (docs/standards/ticket-stalls.md).
   | { kind: 'described'; text: string; summary: string }
 
 /** A reminder's note in a thread row: the agent's own line, bounded. */
@@ -307,13 +306,6 @@ const describeReminder = async (loader: Loader, reminderId: string): Promise<Des
   }
 }
 
-const describeQuiet = (quietMinutes: number): Described => ({
-  text: `Nothing else is scheduled: no wake for ${quietMinutes} minutes, no reminder set and no question waiting `
-    + 'for an answer. Check where the work stands — read the ticket and its comments — then comment, set '
-    + 'check_back_in for what you are waiting for, or move the ticket.',
-  summary: 'nothing else is scheduled',
-})
-
 /** The event as the kickoff lists it, with the one-line summary its thread row shows. */
 export const describeWakeEvent = async (
   prisma: PrismaClient | Prisma.TransactionClient,
@@ -344,9 +336,7 @@ export const describeWakeEvent = async (
       ? await describeThreadMessage(loader, source.messageId)
       : source.kind === 'reminder'
         ? await describeReminder(loader, source.reminderId)
-        : source.kind === 'quiet'
-          ? describeQuiet(source.quietMinutes)
-          : await describeTaskEvent(loader, { ...input, taskEventId: source.taskEventId })
+        : await describeTaskEvent(loader, { ...input, taskEventId: source.taskEventId })
   // What it was and who wrote it, kept on the kickoff: a coding_session_send
   // in the run it wakes is audited as forwarding exactly this. A reminder, the
   // quiet wake and a document edit its dispatcher described name no event
