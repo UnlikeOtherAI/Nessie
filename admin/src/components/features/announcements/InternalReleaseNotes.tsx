@@ -26,7 +26,7 @@ export const InternalReleaseNotes = () => {
     }
   }, [api, content])
   return <div className="mx-auto w-full max-w-2xl px-[var(--page-gutter)] py-5">
-    <p className="mb-3 text-xs text-[color:var(--tx3)]">{t('adminUpdate.notesEnglish')}</p>
+    <p className="mb-3 text-xs text-[color:var(--tx3)]">{t('adminUpdate.internalAudience')}</p>
     <ReleaseNotesList read={read} inHistory />
   </div>
 }

@@ -113,6 +113,7 @@ private struct InternalReleaseNotes: View {
   @State private var attempt = 0
 
   var body: some View {
+    NessieNotice(releaseText("internalAudience")).nessiePageMargin()
     ReleaseEntries(notes: notes)
     NessieLoadMore(paging) { attempt += 1 }
       .task(id: attempt) {

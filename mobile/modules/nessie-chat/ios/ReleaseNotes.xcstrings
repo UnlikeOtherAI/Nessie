@@ -319,6 +319,59 @@
           }
         }
       }
+    },
+    "internalAudience": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only super-admins with the UnlikeOtherAI team selected can read these notes. They’re written in English."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only super-admins with the UnlikeOtherAI team selected can read these notes. They’re written in English."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only super-admins with the UnlikeOtherAI team selected can read these notes. They’re written in English."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tyto poznámky mohou číst pouze superadministrátoři, kteří mají vybraný tým UnlikeOtherAI. Poznámky jsou v angličtině."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Superadmins, die das Team UnlikeOtherAI ausgewählt haben, können diese Hinweise lesen. Die Hinweise sind auf Englisch."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo los superadministradores que tengan seleccionado el equipo UnlikeOtherAI pueden leer estas notas. Están en inglés."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuls les super-administrateurs ayant sélectionné l’équipe UnlikeOtherAI peuvent lire ces notes. Elles sont rédigées en anglais."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo i super amministratori che hanno selezionato il team UnlikeOtherAI possono leggere queste note. Le note sono in inglese."
+          }
+        }
+      }
     }
   }
 }

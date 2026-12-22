@@ -136,6 +136,7 @@ private fun InternalReleaseNotes(session: PageSession) {
             paging = NessiePagingState.Failed(session.releaseText("failed"))
         }
     }
+    NessiePageMargin { NessieNotice(session.releaseText("internalAudience")) }
     ReleaseEntries(notes)
     NessieLoadMore(paging, { attempt++ })
 }

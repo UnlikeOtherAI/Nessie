@@ -5,6 +5,7 @@
     "retry": "Erneut versuchen"
   },
   "adminUpdate": {
+    "internalAudience": "Nur Superadmins, die das Team UnlikeOtherAI ausgewählt haben, können diese Hinweise lesen. Die Hinweise sind auf Englisch.",
     "internalNotes": "Interne Hinweise",
     "historyEmpty": "Es sind noch keine veröffentlichten Versionen verfügbar.",
     "currentVersion": "Aktuelle Version",

@@ -5,6 +5,7 @@
     "retry": "Zkusit znovu"
   },
   "adminUpdate": {
+    "internalAudience": "Tyto poznámky mohou číst pouze superadministrátoři, kteří mají vybraný tým UnlikeOtherAI. Poznámky jsou v angličtině.",
     "internalNotes": "Interní poznámky",
     "historyEmpty": "Zatím nejsou k dispozici žádné vydané verze.",
     "currentVersion": "Aktuální verze",

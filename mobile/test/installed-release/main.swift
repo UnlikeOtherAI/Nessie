@@ -27,4 +27,4 @@ func checkUpdates() {
   print("Installed release checks passed")
 }
 
-MainActor.assumeIsolated { checkUpdates() }
+await MainActor.run { checkUpdates() }

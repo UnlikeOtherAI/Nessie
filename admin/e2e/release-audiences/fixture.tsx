@@ -22,7 +22,7 @@ const client = {
     const more = path.endsWith('?before=first')
     const id = more ? 'second' : 'first'
     return {
-      notes: [{ id, date: '2026-12-22', title: more ? 'Earlier internal change' : 'Database maintenance',
+      notes: [{ id, date: more ? '2026-12-20' : '2026-12-22', title: more ? 'Development setup' : 'Database maintenance',
         changes: [more ? 'Updated the development setup.' : 'Added an index for the weekly report.'] }],
       before: more ? null : id,
     }
