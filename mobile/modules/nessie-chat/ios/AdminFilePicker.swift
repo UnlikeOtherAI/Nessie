@@ -16,7 +16,7 @@ struct AdminFilePicker: View {
       item.label ?? "", isRequired: item.required ?? (item.kind == .templateUpload || item.kind == .pushUpload),
       help: item.detail, error: error
     ) {
-      NessieButton(selected?.lastPathComponent ?? item.label ?? "", variant: .secondary, fullWidth: true) {
+      NessieButton(selected?.lastPathComponent ?? L("Choose file"), variant: .secondary, fullWidth: true) {
         picking = true
       }.disabled(busy)
     }.nessiePageMargin()

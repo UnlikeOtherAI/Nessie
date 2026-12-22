@@ -22,7 +22,7 @@ internal fun AdminPushUpload(
     val missingTeam = teamId.isBlank()
     val missingTopic = topic.isBlank()
     val fileError = if (attempted && file == null) words.text("file") else null
-    AdminFilePicker(item, if (apple) arrayOf("*/*") else arrayOf("application/json", "text/plain"),
+    AdminFilePicker(session.copy, item, if (apple) arrayOf("*/*") else arrayOf("application/json", "text/plain"),
         !busy.value, file, fileError) { document ->
         file = document
         failed = document == null

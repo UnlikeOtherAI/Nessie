@@ -5,10 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -18,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -28,6 +31,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalDensity
 
 /** `Medium`: as tall as its content, up to most of the screen. `Large`: the whole screen, for a form or a long list. */
 enum class NessieSheetSize { Medium, Large }
@@ -149,7 +155,19 @@ fun NessieSheet(
         skipPartiallyExpanded = true,
         confirmValueChange = { target -> target != SheetValue.Hidden || !busy },
     )
+    // The dialog owns both system bars. A short sheet leaves the page's top
+    // bar visible, while a full-height sheet paints its own surface behind it.
+    val statusHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
+    var coversStatusBar by remember { mutableStateOf(false) }
+    val top = if (coversStatusBar) palette else LocalNessieTheme.current.bar
     ModalBottomSheet(
+        modifier = Modifier.onGloballyPositioned {
+            coversStatusBar = it.positionInWindow().y < statusHeight
+        },
+        properties = ModalBottomSheetProperties(
+            isAppearanceLightStatusBars = !top.isDark,
+            isAppearanceLightNavigationBars = !palette.isDark,
+        ),
         onDismissRequest = { if (!busy) onClose() },
         sheetState = state,
         shape = RoundedCornerShape(topStart = NessieRadius.xl, topEnd = NessieRadius.xl),

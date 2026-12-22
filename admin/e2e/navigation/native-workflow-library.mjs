@@ -13,6 +13,7 @@ export function createNativeWorkflowLibrary(initial = []) {
       if (pathname === path) return reply(templates)
       const existing = templates.find(template => pathname === path + '/' + template.id)
       if (existing) return reply(existing)
+      if (templates.some(template => pathname === path + '/' + template.id + '/step-samples')) return reply(null)
       if (['/workflow-installations', '/workflow-runs', '/triggers'].some(suffix => pathname === path + suffix)) {
         return reply([])
       }

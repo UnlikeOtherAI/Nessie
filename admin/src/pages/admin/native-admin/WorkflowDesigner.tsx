@@ -143,7 +143,8 @@ function Sequential({ publish, onCreated }: AdminPublisher & { onCreated: (id: s
       sheet.items.push({ id: 'group-' + group.key, kind: 'row', label: group.label,
         detail: group.items.length ? undefined : group.emptyLabel })
       for (const entry of group.items) sheet.items.push({
-        id: group.key + '-' + entry.key, kind: 'row', label: entry.label, detail: entry.detail,
+        id: group.key + '-' + entry.key, kind: 'row', label: entry.label,
+        detail: entry.detail === entry.label ? undefined : entry.detail,
         run: () => {
           show(undefined)
           if (!after) { state.addNodeFromItem(entry); return }

@@ -93,7 +93,7 @@ function ImportWorkflow({ frame, close, select }: {
   const busy = reading || createWorkflowTemplate.isPending || !!attempt
   const cancel = () => { if (!busy) close() }
   const items: AdminItem[] = [
-    { id: 'workflow-file', kind: 'workflowFile', label: t('import'), detail: '.workflow.json', disabled: busy,
+    { id: 'workflow-file', kind: 'workflowFile', label: t('workflowFile'), detail: '.workflow.json', disabled: busy,
       selected: attempt, error: t('couldNotReadFile'), run: receipt => {
         if (!receipt || typeof receipt !== 'object') return
         if ('picked' in receipt && !busy) {
@@ -112,7 +112,7 @@ function ImportWorkflow({ frame, close, select }: {
   items.push({ id: 'import-file', kind: 'button', disabled: !picked || busy, primary: true,
     label: t(busy ? 'importing' : 'import'), run: () => read(crypto.randomUUID()) },
   { id: 'cancel', kind: 'button', disabled: busy, label: t('cancel'), run: cancel })
-  return <AdminContent {...frame} sheet={{ title: t('import'), close: cancel, items }} />
+  return <AdminContent {...frame} sheet={{ title: t('importWorkflow'), close: cancel, items }} />
 }
 
 function Failures({ frame, state }: WorkflowView) {
