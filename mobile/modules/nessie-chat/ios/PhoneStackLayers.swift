@@ -309,7 +309,8 @@ extension PhoneStackHost {
       return
     }
     let nativeDestination = ChatPath.canOpenFromChannels(path)
-      || ClientsRoute(path: path) != nil || DevRoute(path: path) != nil || FinanceRoute(path) != nil
+      || ClientsRoute(path: path) != nil || DevRoute(path: path) != nil
+      || ProjectsRoute(path: path) != nil || FinanceRoute(path) != nil
     if pad != nil {
       home.store.selectedPath = path
       home.store.visited(path)

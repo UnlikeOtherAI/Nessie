@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Platform } from 'react-native'
-import { NATIVE_DEV_SECTIONS } from '@nessie/screen-bar'
+import { NATIVE_DEV_SECTIONS, NATIVE_PROJECTS_SECTIONS } from '@nessie/screen-bar'
 import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { nativeChatApiOrigin } from '../lib/native-chat-origin'
@@ -59,6 +59,8 @@ const nativeClientsSections = hasNativeStack
  */
 const nativeDevSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
   ? readNativeClientsSections(installedChat?.devSections) : []
+const nativeProjectsSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
+  ? readNativeClientsSections(installedChat?.projectsSections) : []
 export const androidPages = Boolean(hasAndroidPages && installedChat)
 export const chatModule = chatPreviewEnabled || nativeClientsSections.length || androidPages ? installedChat : null
 export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => ({
@@ -66,10 +68,11 @@ export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']
   ...nativeChatShellCapabilities({
     formFactor, chatPreview: chatPreviewEnabled, hasNativeStack,
     hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
-    nativeClients: nativeClientsSections, nativeDev: nativeDevSections, chatApiOrigin,
+    nativeClients: nativeClientsSections, nativeDev: nativeDevSections,
+    nativeProjects: nativeProjectsSections, chatApiOrigin,
   }),
   nativeFinance: readNativeClientsSections(installedChat?.financeSections),
-  ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS] } : {}),
+  ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS], nativeProjects: [...NATIVE_PROJECTS_SECTIONS] } : {}),
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (hasNativeStack) chatModule?.stackMessage?.(JSON.stringify(message))

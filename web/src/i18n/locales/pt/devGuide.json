@@ -8,7 +8,7 @@
     "items": [
       "Em Dev, abra Trabalho e escolha Fluxos de trabalho. Comece com um modelo ou uma tela vazia. Toque numa etapa para a editar. Guarde o rascunho e publique uma versão. Edite o plano do pedido nas respetivas dependências.",
       "Abra <strong>Dev</strong> na barra lateral principal, abaixo de <strong>Projects</strong> (Projetos). Abre em <strong>Work</strong> (Trabalho).",
-      "O menu do Dev tem três páginas, <strong>Work</strong>, <strong>Machines</strong> (Máquinas) e <strong>Failing CI</strong> (CI com falhas), depois <strong>Needs you</strong> (Precisa de si) e <strong>Tickets in progress</strong> (Tickets em curso), com uma linha por ticket. A seguir aparecem as sessões de programação nos seus computadores.",
+      "O menu do Dev tem três páginas, <strong>Work</strong>, <strong>Machines</strong> (Máquinas) e <strong>Failing CI</strong> (CI com falhas), depois <strong>Needs you</strong> (Precisa de si) e <strong>Tickets in progress</strong> (Tickets em curso), com uma linha por ticket. A seguir aparecem as suas sessões do T3 Code em <strong>T3 Sessions</strong>; carregue nela para abrir ou fechar a lista.",
       "No telemóvel, o Dev abre no seu menu. Escolha aí <strong>Work</strong> ou um ticket.",
       "A página de uma máquina abre a partir da sua linha em <strong>Machines</strong>. Tem os separadores <strong>Monitor</strong> (Monitorização), <strong>Computer sessions</strong> (Sessões de computadores) e <strong>Availability</strong> (Disponibilidade), e <strong>Pause all work</strong> (Pausar todo o trabalho) no topo."
     ]
@@ -32,7 +32,7 @@
       "Em Dev, abra a sua sessão local do T3 Code para ler mensagens anteriores, enviar instruções ou parar uma execução. Não precisa de voltar a iniciar sessão.",
       "<strong>O Nessie só lê as threads que iniciou para tickets.</strong> As outras threads do T3 Code de um programador nunca são listadas nem lidas no Nessie. O pedido mostra o ramo de trabalho e o modelo usado na última execução. Se a ligação cair, retome a mesma sessão. Cada envio de alterações invalida a revisão anterior. O proprietário do computador aprova cada pedido de configuração separadamente. Em Dev, as conversas dos pedidos são só de leitura."
     ],
-    "native": "As sessões de programação que o próprio Nessie Computer executa funcionam como antes: aparecem nas mesmas listas e o dono responde-lhes na respetiva página no Dev."
+    "native": "O Dev lista as sessões do T3 Code. As sessões de programação que o próprio Nessie Computer executa funcionam como antes: abra-as a partir do respetivo ticket ou da conversa que as iniciou."
   },
   "work": {
     "title": "Ver que tickets estão em desenvolvimento",
@@ -43,7 +43,7 @@
       "Veja <strong>Needs you</strong> no menu, ou a fase <strong>Needs you</strong> na lista. Esses tickets esperam uma resposta que só você pode dar.",
       "Abra uma linha para ver o desenvolvimento desse ticket."
     ],
-    "allSessions": "Abaixo da lista, <strong>All coding sessions</strong> (Todas as sessões de programação) mostra cada sessão de programação nos computadores a que tem acesso, incluindo as iniciadas sem ticket.",
+    "allSessions": "Abaixo da lista, <strong>T3 Sessions</strong> mostra as suas sessões do T3 Code de todos os computadores que as exibem, com o computador, o distintivo do projeto, a cor do estado, o número de PR e o ícone do modelo em cada linha. Enquanto um computador estiver offline, a respetiva última lista continua aqui.",
     "figure": {
       "alt": "A página Work do Dev: uma lista de tickets com a fase, o agente e as sessões que trabalham neles e o respetivo pull request. Dois tickets no topo estão marcados como Needs you.",
       "caption": "Work lista os tickets em desenvolvimento. Os que precisam de si vêm primeiro."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Organizar sessões do T3 Code",
-    "text": "Em Dev → Work → Todas as sessões de programação, abra ⋯ para fixar, adiar, concluir ou arquivar uma sessão. Os grupos podem reunir sessões de vários computadores. Restaure uma sessão a partir do arquivo. O menu também está na sessão, no pedido e no registo. A sessão principal permanece aberta enquanto o pedido estiver em curso ou em revisão.",
+    "text": "Em Dev → Work → T3 Sessions, abra ⋯ para fixar, adiar, concluir ou arquivar uma sessão. Os grupos podem reunir sessões de vários computadores. Restaure uma sessão a partir do arquivo. O menu também está na sessão, no pedido e no registo. A sessão principal permanece aberta enquanto o pedido estiver em curso ou em revisão.",
     "availability": "No menu do pedido e do registo, pode concluir, reabrir, agrupar, arquivar ou restaurar a sessão. Ative os grupos de tópicos no T3 Code em Definições → Labs."
   },
   "deepTest": {

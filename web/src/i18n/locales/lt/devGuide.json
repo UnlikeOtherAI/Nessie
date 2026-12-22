@@ -8,7 +8,7 @@
     "items": [
       "Skiltyje „Dev“ atverkite darbą ir pasirinkite darbo eigas. Pradėkite nuo šablono arba tuščios drobės. Palieskite žingsnį, kad jį pakeistumėte. Išsaugokite juodraštį ir paskelbkite versiją. Bilieto planą keiskite jo priklausomybių skiltyje.",
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
-      "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų išvardyti jūsų kompiuterių kodavimo seansai.",
+      "Dev meniu yra trys puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong> ir <strong>Nesėkmingas CI</strong>, toliau – <strong>Reikia jūsų</strong> ir <strong>Vykdomos užduotys</strong>, po vieną eilutę kiekvienai užduočiai. Po jų – jūsų T3 Code seansai skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atvertumėte arba uždarytumėte sąrašą.",
       "Telefone Dev atsiveria su meniu. Jame pasirinkite <strong>Darbas</strong> arba užduotį.",
       "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>."
     ]
@@ -32,7 +32,7 @@
       "Skiltyje „Dev“ atverkite vietinį „T3 Code“ seansą, kad galėtumėte skaityti ankstesnius pranešimus, siųsti nurodymus ar sustabdyti vykdymą. Dar kartą prisijungti nereikia.",
       "<strong>Nessie skaito tik tas gijas, kurias pati pradėjo užduotims.</strong> Kitos kūrėjo T3 Code gijos Nessie niekada nerodomos ir neskaitomos. Užduotyje matysite darbinę šaką ir paskutinį kartą naudotą modelį. Nutrūkus ryšiui, tęskite tą patį seansą. Išsiuntus pakeitimus, ankstesnė peržiūra nebegalioja. Kompiuterio savininkas kiekvieną sąrankos užklausą patvirtina atskirai. Skiltyje „Dev“ užduočių pokalbius galima tik skaityti."
     ],
-    "native": "Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: jie rodomi tuose pačiuose sąrašuose, o jų savininkas atsako į juos seanso puslapyje skiltyje Dev."
+    "native": "Dev rodo T3 Code seansus. Kodavimo seansai, kuriuos vykdo pati Nessie Computer, veikia kaip anksčiau: atverkite vieną iš jo užduoties arba iš pokalbio, kuris jį pradėjo."
   },
   "work": {
     "title": "Pamatykite, kurios užduotys kuriamos",
@@ -43,7 +43,7 @@
       "Žiūrėkite meniu <strong>Reikia jūsų</strong> arba etapą <strong>Reikia jūsų</strong> sąraše. Tos užduotys laukia atsakymo, kurį galite duoti tik jūs.",
       "Atidarykite eilutę, kad matytumėte tos užduoties kūrimą."
     ],
-    "allSessions": "Po sąrašu <strong>Visi kodavimo seansai</strong> rodo visus kodavimo seansus jums prieinamuose kompiuteriuose, taip pat pradėtus be užduoties.",
+    "allSessions": "Po užduočių sąrašu <strong>T3 Sessions</strong> rodo visus jūsų T3 Code seansus iš kiekvieno kompiuterio, kuris juos rodo; kiekvienoje eilutėje – kompiuteris, projekto ženkliukas, būsenos spalva, PR skaičius ir modelio piktograma. Kai kompiuteris neprisijungęs, jo paskutinis sąrašas lieka čia.",
     "figure": {
       "alt": "Dev puslapis Darbas: užduočių sąrašas su etapu, su jomis dirbančiu agentu ir seansais bei pull request. Dvi viršutinės užduotys pažymėtos Reikia jūsų.",
       "caption": "Darbas išvardija kuriamas užduotis. Tos, kurioms reikia jūsų, yra pirmos."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "T3 Code seansų tvarkymas",
-    "text": "Skiltyje Dev → Work → Visi programavimo seansai atverkite ⋯ ir prisekite, atidėkite, užbaikite ar archyvuokite seansą. Grupėje gali būti seansų iš kelių kompiuterių. Seansą galite atkurti iš archyvo. Meniu yra ir seanse, užduotyje bei žurnale. Pagrindinis seansas lieka atviras, kol užduotis vykdoma arba peržiūrima.",
+    "text": "Skiltyje Dev → Work → T3 Sessions atverkite ⋯ ir prisekite, atidėkite, užbaikite ar archyvuokite seansą. Grupėje gali būti seansų iš kelių kompiuterių. Seansą galite atkurti iš archyvo. Meniu yra ir seanse, užduotyje bei žurnale. Pagrindinis seansas lieka atviras, kol užduotis vykdoma arba peržiūrima.",
     "availability": "Užduoties ir žurnalo meniu sesiją galima užbaigti, vėl atverti, grupuoti, archyvuoti arba atkurti. Įjunkite Thread Groups programoje T3 Code, pasirinkę Nustatymai → Labs."
   },
   "deepTest": {

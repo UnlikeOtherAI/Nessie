@@ -97,6 +97,13 @@
       "Ja aizverat dialoglodziņu, pirms uzdevuma izveides, jūsu melnraksts tiek saglabāts nākamreiz."
     ]
   },
+  "ticketNumbers": {
+    "title": "Uzdevumu numuri",
+    "text": [
+      "Katram uzdevumam savā projektā ir numurs, kas redzams aiz projekta saīsinājuma: <strong>ERP-42</strong> ir projekta ERP 42. uzdevums. Jebkura uzdevumu meklēšana to atrod pēc visas atslēgas, tikai pēc numura vai pēc nosaukuma daļas.",
+      "Saīsinājumu izvēlas Nessie. Lai to mainītu, atveriet projekta <strong>Settings</strong> → <strong>General</strong> → <strong>Abbreviation</strong>. Tajā ir 2 līdz 10 burti vai cipari, un diviem vienas komandas projektiem nevar būt vienāds. Mainās redzamās atslēgas; uzdevumu numuri un saites paliek tie paši."
+    ]
+  },
   "assign": {
     "title": "Piešķiriet to personai vai aģentam",
     "text": [
@@ -177,6 +184,20 @@
       "Lai ievietotu uzdevumu epikā, uzdevumā izvēlieties <strong>Epiks</strong> vai ievelciet tā kartīti uz epika kartītes.",
       "Epiks rāda <strong>Uzdevumi šajā epikā</strong> un to, cik no tiem ir pabeigti. <strong>Pievienot uzdevumu</strong> izveido jaunu tajā; <strong>Pievienot esošu…</strong> ievieto uzdevumu, kas jau ir dēlī.",
       "Epiks nevar atrasties citā epikā."
+    ]
+  },
+  "dependencies": {
+    "title": "Atkarības",
+    "text": [
+      "Atkarība norāda, ka uzdevums gaida citu uzdevumu. Uzdevums var būt atkarīgs no vairākiem citiem, un vairāki var būt atkarīgi no tā, arī starp jūsu komandas projektiem."
+    ],
+    "steps": [
+      "Atveriet uzdevumu un atrodiet <strong>Depends on</strong>.",
+      "Izvēlieties <strong>Add dependency</strong>, meklējiet pēc nosaukuma vai numura un izvēlieties uzdevumu. Atkārtojiet katram.",
+      "Lai atkarību noņemtu, blakus tai izvēlieties <strong>Remove</strong> (tālrunī – krustiņu)."
+    ],
+    "after": [
+      "<strong>Waiting for this ticket</strong> uzskaita uzdevumus, kas ir atkarīgi no šī, un kartīte uz dēļa rāda, cik nepabeigtu uzdevumu tā gaida. Nessie noraida atkarību, kas veidotu apli, un pasaka, kāpēc. Atkarība informē cilvēkus un aģentus; tā nevienam neliedz pārvietot uzdevumu."
     ]
   },
   "labels": {

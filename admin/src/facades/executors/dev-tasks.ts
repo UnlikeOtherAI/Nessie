@@ -53,7 +53,7 @@ const CatalogPages = z.object({
 }).refine(data => data.pages.length > 0 && data.pages.length === data.pageParams.length)
 
 /** The sidebar keeps each loaded page, so saved sessions remain reachable. */
-export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executorId?: string) => {
+export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executorId?: string, enabled = true) => {
   const apiClient = useApiClient()
   const live = useExecutorLiveUpdates()
   const context = useTeamContentContext()
@@ -61,6 +61,7 @@ export const useDevTasks = (source: ExecutorSessionSourceFilter = 'all', executo
     ...devSnapshot(executorKeys.catalog(context.generation, source, executorId), CatalogPages),
     placeholderData: undefined,
     queryKey: executorKeys.catalog(context.generation, source, executorId),
+    enabled,
     initialPageParam: undefined as { source: NativeSessionSource; cursor: string } | undefined,
     getNextPageParam: (_page: ExecutorSessionCatalog, pages: ExecutorSessionCatalog[]) => {
       const next = mergeSessionCatalogPages(pages).find(section => section.availability === 'reported' && section.nextCursor)

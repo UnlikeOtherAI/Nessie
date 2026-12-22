@@ -8,7 +8,7 @@
     "items": [
       "Open in Dev de pagina Werk en kies Werkstromen. Begin met een sjabloon of een leeg canvas. Tik op een stap om die te bewerken. Sla het concept op en publiceer een versie. Bewerk het ticketplan bij de afhankelijkheden van het ticket.",
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
-      "Het menu van Dev heeft drie pagina’s, <strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong> (Mislukte CI), daarna <strong>Needs you</strong> (Wacht op jou) en <strong>Tickets in progress</strong> (Tickets in uitvoering) met één rij per ticket. Daaronder staan de codesessies op je computers.",
+      "Het menu van Dev heeft drie pagina’s, <strong>Work</strong>, <strong>Machines</strong> en <strong>Failing CI</strong> (Mislukte CI), daarna <strong>Needs you</strong> (Wacht op jou) en <strong>Tickets in progress</strong> (Tickets in uitvoering) met één rij per ticket. Daarna volgt <strong>T3 Sessions</strong>, je T3 Code-sessies; tik erop om de lijst te openen of te sluiten.",
       "Op een telefoon opent Dev op het menu. Kies daar <strong>Work</strong> of een ticket.",
       "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren)."
     ]
@@ -32,7 +32,7 @@
       "Open in Dev je lokale T3 Code-sessie om eerdere berichten te lezen, instructies te sturen of een uitvoering te stoppen. Je hoeft niet opnieuw in te loggen.",
       "<strong>Nessie leest alleen de threads die het voor tickets heeft gestart.</strong> Andere T3 Code-threads van een ontwikkelaar worden in Nessie nooit getoond of gelezen. Het ticket toont de werkbranch en het model van de laatste uitvoering. Ga na een verbindingsonderbreking verder in dezelfde sessie. Na elke push vervalt de vorige beoordeling. De eigenaar van de computer keurt elk configuratieverzoek afzonderlijk goed. In Dev kun je gesprekken over tickets alleen lezen."
     ],
-    "native": "Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: ze staan in dezelfde lijsten en de eigenaar beantwoordt ze op hun eigen pagina in Dev."
+    "native": "Dev toont T3 Code-sessies. Codesessies die Nessie Computer zelf uitvoert, werken zoals voorheen: open ze vanuit hun ticket of het gesprek waarmee ze zijn begonnen."
   },
   "work": {
     "title": "Zien welke tickets worden ontwikkeld",
@@ -43,7 +43,7 @@
       "Kijk in het menu bij <strong>Needs you</strong>, of naar de fase <strong>Needs you</strong> in de lijst. Die tickets wachten op een antwoord dat alleen jij kunt geven.",
       "Open een rij om de ontwikkeling van dat ticket te zien."
     ],
-    "allSessions": "Onder de lijst toont <strong>All coding sessions</strong> (Alle codesessies) elke codesessie op de computers die je kunt bereiken, ook die zonder ticket zijn gestart.",
+    "allSessions": "Onder de ticketlijst toont <strong>T3 Sessions</strong> je T3 Code-sessies van elke computer die ze toont, met per rij de computer, het projectlabel, de statuskleur, het aantal PR’s en het modelpictogram. Zolang een computer offline is, blijft de laatste lijst hier staan.",
     "figure": {
       "alt": "De pagina Work van Dev: een lijst tickets met hun fase, de agent en sessies die eraan werken en hun pull request. Twee tickets bovenaan zijn gemarkeerd als Needs you.",
       "caption": "Work toont de tickets in ontwikkeling. Die op jou wachten staan eerst."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "T3 Code-sessies ordenen",
-    "text": "Open in Dev → Work → Alle programmeersessies het menu ⋯ om een sessie vast te zetten, uit te stellen, af te ronden of te archiveren. Groepen kunnen sessies van verschillende computers bevatten. Herstel een sessie vanuit het archief. Het menu staat ook bij de sessie, het ticket en het logboek. De hoofdsessie blijft open zolang het ticket in behandeling of ter beoordeling is.",
+    "text": "Open in Dev → Work → T3 Sessions het menu ⋯ om een sessie vast te zetten, uit te stellen, af te ronden of te archiveren. Gebruik Groep om sessies van meerdere computers samen te brengen. Open Gearchiveerd en kies Herstellen om een sessie terug te zetten. Het menu staat ook bij de sessie, het ticket en het logboek. De hoofdsessie blijft open zolang het ticket in behandeling of ter beoordeling is.",
     "availability": "Via het menu van het ticket en het logboek kun je een sessie afronden, heropenen, groeperen, archiveren of herstellen. Zet Thread Groups aan in T3 Code via Instellingen → Labs."
   },
   "deepTest": {

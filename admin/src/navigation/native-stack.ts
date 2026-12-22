@@ -103,6 +103,8 @@ export const nativeStackScopeOf = (
 ): NativeStackScope | false => {
   if (isClientsStackRoute(pathname, clientsSections)) return 'clients'
   const section = matchSurface(pathname)?.surface.section
+  if (section === 'projects' || section === 'knowledge'
+    || pathname === '/search' || pathname === '/news' || pathname === '/feedback') return 'projects'
   if (section === 'finance' || pathname === '/admin/finance') return 'finance'
   return section === 'dev' ? 'dev' : false
 }

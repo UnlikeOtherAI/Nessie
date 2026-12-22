@@ -97,6 +97,13 @@
       "Ha a jegy létrehozása előtt bezárja a párbeszédablakot, a piszkozata megmarad a következő alkalomra."
     ]
   },
+  "ticketNumbers": {
+    "title": "Jegyszámok",
+    "text": [
+      "Minden jegynek van egy száma a projektjében, amely a projekt rövidítése után áll: az <strong>ERP-42</strong> az ERP projekt 42. jegye. Bármelyik jegykeresés megtalálja a teljes kulcs, csak a szám vagy a cím egy része alapján.",
+      "A rövidítést a Nessie választja. Módosításához nyissa meg a projekt <strong>Beállítások</strong> → <strong>Általános</strong> → <strong>Rövidítés</strong> részét. 2–10 betűből vagy számjegyből áll, és egy csapat két projektjének nem lehet azonos. A látható kulcsok megváltoznak; a jegyszámok és a hivatkozások változatlanok."
+    ]
+  },
   "assign": {
     "title": "Rendelje egy személyhez vagy egy ügynökhöz",
     "text": [
@@ -177,6 +184,20 @@
       "Ha egy jegyet epicbe szeretne tenni, válassza a jegyen az <strong>Epic</strong> lehetőséget, vagy húzza a kártyáját az epic kártyájára.",
       "Egy epic megmutatja a <strong>Jegyek ebben az epicben</strong> részt és azt, hány van kész. A <strong>Jegy hozzáadása</strong> új jegyet hoz létre benne; a <strong>Meglévő hozzáadása…</strong> a táblán már meglévő jegyet vesz be.",
       "Egy epic nem lehet másik epicen belül."
+    ]
+  },
+  "dependencies": {
+    "title": "Függőségek",
+    "text": [
+      "A függőség azt jelzi, hogy egy jegy egy másikra vár. Egy jegy több másiktól függhet, és több jegy függhet tőle, a csapat projektjei között is."
+    ],
+    "steps": [
+      "Nyissa meg a jegyet, és keresse meg a <strong>Függ ettől</strong> részt.",
+      "Válassza a <strong>Függőség hozzáadása</strong> lehetőséget, keressen cím vagy szám alapján, és válasszon egy jegyet. Ismételje meg mindegyiknél.",
+      "Eltávolításhoz válassza mellette az <strong>Eltávolítás</strong> lehetőséget (telefonon egy kereszt)."
+    ],
+    "after": [
+      "Az <strong>Erre a jegyre várnak</strong> az ettől függő jegyeket sorolja fel, a táblán lévő kártya pedig megmutatja, hány befejezetlen jegyre vár. A Nessie elutasítja azt a függőséget, amely kört alkotna, és megmondja, miért. A függőség az embereket és az ügynököket tájékoztatja; senkit nem akadályoz meg egy jegy áthelyezésében."
     ]
   },
   "labels": {

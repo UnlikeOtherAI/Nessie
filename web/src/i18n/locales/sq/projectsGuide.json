@@ -66,6 +66,12 @@
       "Ndryshojeni te <strong>Cilësimet</strong> → <strong>Të përgjithshme</strong> → <strong>Dukshmëria</strong>. Faqja thotë çfarë do të thotë ndryshimi sapo e bëni."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekte të ndara me një ekip tjetër",
+    "text": [
+      "Kur një tabelë e një projekti ndahet me një ekip tjetër, fotoja e vogël e atij ekipi shfaqet pranë emrit të projektit në lista dhe në krye të projektit. Një tabelë e marrë tregon foton e ekipit nga i cili vjen."
+    ]
+  },
   "agents": {
     "title": "Agjentët në një projekt",
     "text": [

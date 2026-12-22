@@ -30,6 +30,7 @@ import { TaskChecklistTab } from './TaskChecklistTab'
 import { TaskEvalsSection } from './TaskEvalsSection'
 import { TaskActivityTab } from './TaskActivityTab'
 import { TaskEpicChildrenSection } from './TaskEpicChildrenSection'
+import { TaskDependenciesSection } from './TaskDependenciesSection'
 import { useTaskDialogHierarchy } from './useTaskDialogHierarchy'
 import type { TaskHierarchyRefusal } from './task-hierarchy-errors'
 import { displayedTaskAssignee, taskCreateDraftScope, type TaskDraft } from './task-dialog-draft'
@@ -303,6 +304,7 @@ const TaskDialogEditor = ({
     // `dismissDisabled` reproduces the pending gate the old `handleClose` held:
     // scrim, Escape and the close cross all refuse while a mutation is in flight.
     <Dialog
+      description={task?.key ?? undefined}
       dismissDisabled={pending}
       initialFocusRef={titleRef}
       onClose={handleClose}
@@ -418,6 +420,7 @@ const TaskDialogEditor = ({
           {isEdit && task ? (
             <>
               <TaskEvalsSection canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
+              <TaskDependenciesSection boardId={hierarchy.boardId} canEdit={canEdit} task={task} />
               {record && !presentation.isFetching ? <TaskClientConversationLine task={record} /> : null}
               <TaskDocuments canEdit={canEdit} projectId={task.projectId} taskId={task.id} />
               <RelatedPanel groups={['ticket.presented_in']} seed={{ kind: 'ticket', id: task.id }} />

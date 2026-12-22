@@ -40,7 +40,7 @@ export function ScreensPage() {
   const [name, setName] = useState('Northwind Trading')
   return (
     <>
-      <Specimen name="NessieTopBar" note="Where you are, the way back, two actions and More." bleeds>
+      <Specimen name="NessieTopBar" note="Where you are, the way back, two actions, More, and Send." bleeds>
         <NoInsets>
           <NessieTopBar
             title="Inbox"
@@ -58,6 +58,12 @@ export function ScreensPage() {
             overflow={overflow}
           />
           <NessieTopBar title="New ticket" leading={{ kind: 'close', onPress: noop }} />
+          <NessieTopBar
+            title="Ana Novak"
+            leading={{ kind: 'back', onPress: noop }}
+            overflow={overflow}
+            primary={{ icon: 'paperPlane', label: 'Send', onPress: noop }}
+          />
           <NessieTopBar
             title="Notifications"
             actions={[{ icon: 'notifications', label: 'Alerts', badge: 4, onPress: noop }]}

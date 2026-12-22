@@ -7,9 +7,10 @@ import {
   deleteProject,
   endStandingPoliciesForAuthorInTransaction,
   mapProjectRecord,
-  projectCountsInclude,
+  ProjectAbbreviationTakenError,
   ProjectValidationError,
   readSupervisedMemberIds,
+  updateProjectFields,
 } from '@nessie/team-admin'
 
 import {
@@ -21,6 +22,7 @@ import {
 import { canAccessAttachment, isRelinkableAttachment } from '@nessie/dashboard'
 import { acknowledge, createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { withProjectSharedTeams } from '../services/project-shared-teams.js'
 import { requestUoaReadOf } from '../services/request-uoa-read.js'
 import { listSelectedTeamPeople } from '../services/selected-team-people.js'
 import { registerProjectArchiveRoutes } from './project-archive.js'
@@ -52,6 +54,16 @@ const projectMembershipSelect = {
 
 const isTeamProjectedProject = (project: { teams: { id: string }[] }): boolean =>
   project.teams.length > 0
+
+const sendAbbreviationTaken = (reply: Parameters<typeof sendApiError>[0], error: ProjectAbbreviationTakenError) =>
+  sendApiError(reply, 409, 'PROJECT_ABBREVIATION_TAKEN', error.message, 'abbreviation')
+
+/** A refused body whose only fault is the abbreviation says so by its own code, so a form can word it. */
+const onlyAbbreviationRefused = (error: { issues: { path: PropertyKey[] }[] }): boolean =>
+  error.issues.length > 0 && error.issues.every((issue) => issue.path[0] === 'abbreviation')
+
+const sendAbbreviationInvalid = (reply: Parameters<typeof sendApiError>[0], message: string) =>
+  sendApiError(reply, 400, 'PROJECT_ABBREVIATION_INVALID', message, 'abbreviation')
 
 const sendTeamProjectedRefusal = (reply: Parameters<typeof sendApiError>[0]): void => {
   sendApiError(
@@ -109,6 +121,10 @@ export const registerProjectRoutes = (
     if (!actorContext) return reply
 
     const body = CreateProjectBodySchema.safeParse(request.body)
+    if (!body.success && onlyAbbreviationRefused(body.error)) {
+      sendAbbreviationInvalid(reply, body.error.issues[0]!.message)
+      return reply
+    }
     if (!body.success) {
       sendApiError(reply, 400, 'PROJECT_TEAM_REQUIRED', 'A project name and an existing team are required')
       return reply
@@ -136,10 +152,15 @@ export const registerProjectRoutes = (
         // Defaulting is `createProjectForUser`'s, not the route's, so the
         // Agent Designer's `project_create` tool lands on the same `public`.
         ...(body.data.visibility === undefined ? {} : { visibility: body.data.visibility }),
+        ...(body.data.abbreviation === undefined ? {} : { abbreviation: body.data.abbreviation }),
       })
     } catch (error) {
       if (error instanceof ProjectValidationError) {
         sendApiError(reply, 400, 'NAME_REQUIRED', error.message)
+        return reply
+      }
+      if (error instanceof ProjectAbbreviationTakenError) {
+        sendAbbreviationTaken(reply, error)
         return reply
       }
       throw error
@@ -167,6 +188,11 @@ export const registerProjectRoutes = (
 
     const { projectId } = routeParams(request.params, 'projectId')
     if (!(await requireProjectModifier(actorContext, projectId, reply))) return reply
+    const checked = UpdateProjectBodySchema.safeParse(request.body)
+    if (!checked.success && onlyAbbreviationRefused(checked.error)) {
+      sendAbbreviationInvalid(reply, checked.error.issues[0]!.message)
+      return reply
+    }
     const body = parseInput(UpdateProjectBodySchema, request.body, reply)
     if (!body) return reply
 
@@ -218,16 +244,22 @@ export const registerProjectRoutes = (
             ...(body.avatarEmoji === null ? { avatarEmoji: null } : {}),
           }
 
-    const updatedProject = await prisma.project.update({
-      where: { id: project.id },
-      data: {
+    let updatedProject
+    try {
+      updatedProject = await updateProjectFields(prisma, project.id, {
         ...(body.name !== undefined ? { name: body.name } : {}),
+        ...(body.abbreviation !== undefined ? { abbreviation: body.abbreviation } : {}),
         ...(body.description !== undefined ? { description: body.description || null } : {}),
         ...(body.visibility !== undefined ? { visibility: body.visibility } : {}),
         ...avatarIdentity,
-      },
-      include: projectCountsInclude,
-    })
+      })
+    } catch (error) {
+      if (error instanceof ProjectAbbreviationTakenError) {
+        sendAbbreviationTaken(reply, error)
+        return reply
+      }
+      throw error
+    }
 
     await emitAuditEvent(prisma, {
       actorContext,
@@ -237,7 +269,10 @@ export const registerProjectRoutes = (
       outcome: 'success',
     })
 
-    return createApiResponse(ProjectRecordSchema.parse(toProjectRecord(updatedProject)))
+    const [record] = await withProjectSharedTeams(prisma, {
+      teamId: selectedTeamIdOf(actorContext.tenant), userId: actorContext.actor.actorId,
+    }, [toProjectRecord(updatedProject)])
+    return createApiResponse(ProjectRecordSchema.parse(record))
   })
 
   app.delete('/api/v1/tasks/projects/:projectId', async (request, reply) => {

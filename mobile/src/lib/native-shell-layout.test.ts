@@ -7,6 +7,7 @@ import {
   getNativePhoneHeaderHeight,
   getNativeWebviewFrameInsets,
   isAuthGateRoute,
+  isFullScreenTaskRoute,
   NATIVE_PHONE_LANDSCAPE_HORIZONTAL_GUTTER,
   shouldShowNativeScreenBar,
   shouldShowNativePhoneCreationControl,
@@ -108,6 +109,18 @@ test('the native tab state keeps attention badges scoped to their owning tab', (
   assert.equal(state.routes.find((route) => route.key === 'search')?.badge, undefined)
   assert.equal(isAuthGateRoute('/login'), true)
   assert.equal(isAuthGateRoute('/channels'), false)
+})
+
+test('a prepared message takes the whole phone and leaves a tablet its navigation', () => {
+  for (const path of ['/comms/outbox/a0000000-0000-4000-8000-000000000001', '/comms/outbox/id?view=to_review']) {
+    assert.equal(isFullScreenTaskRoute(path, false), true, path)
+    assert.equal(isFullScreenTaskRoute(path, true), false, path)
+  }
+  for (const path of ['/comms/outbox', '/comms/outbox/', '/comms/outbox?view=sent', '/comms/inbox/id', '/channels']) {
+    assert.equal(isFullScreenTaskRoute(path, false), false, path)
+  }
+  assert.equal(isFullScreenTaskRoute('/channels/new', false), true)
+  assert.equal(isFullScreenTaskRoute('/channels/new', true), true)
 })
 
 test('every native phone keeps its band through roots, detail, nested stages and compose', () => {

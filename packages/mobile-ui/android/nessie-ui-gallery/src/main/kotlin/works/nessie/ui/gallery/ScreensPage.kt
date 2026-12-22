@@ -65,7 +65,7 @@ internal fun ScreensPage() {
     var tab by remember { mutableStateOf("inbox") }
     var owner by remember { mutableStateOf("ana") }
     var name by remember { mutableStateOf("Northwind Trading") }
-    Specimen("NessieTopBar", "Where you are, the way back, two actions and More.", bleeds = true) {
+    Specimen("NessieTopBar", "Where you are, the way back, two actions, More, and Send.", bleeds = true) {
         NoInsets {
             Column {
                 NessieTopBar(
@@ -84,6 +84,12 @@ internal fun ScreensPage() {
                     overflow = barOverflow,
                 )
                 NessieTopBar("New ticket", leading = NessieBarLeading.Close(noop))
+                NessieTopBar(
+                    "Ana Novak",
+                    leading = NessieBarLeading.Back(noop),
+                    overflow = barOverflow,
+                    primary = NessieBarAction(NessieIconName.PaperPlane, "Send", onClick = noop),
+                )
                 NessieTopBar(
                     "Notifications",
                     actions = listOf(

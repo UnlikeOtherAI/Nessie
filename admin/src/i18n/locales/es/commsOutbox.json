@@ -108,7 +108,7 @@
     "scheduled": "Programados",
     "with_agent": "Con el agente",
     "sent": "Enviados",
-    "skipped": "Omitidos"
+    "skipped": "No se enviarán"
   },
   "menu": {
     "count_one": "{{count}} mensaje",
@@ -133,14 +133,18 @@
     "to_review": "Todos los mensajes tienen respuesta. Los nuevos aparecen aquí a medida que los agentes los preparan.",
     "with_agent": "Ningún mensaje está con un agente. Un mensaje que devuelves con una nota espera aquí hasta que el agente lo reescribe.",
     "sent": "Todavía no se ha enviado nada desde la bandeja de salida.",
-    "skipped": "No se ha omitido ningún mensaje.",
+    "skipped": "Aquí no hay mensajes. Un mensaje que decidas no enviar espera aquí, por si cambias de idea.",
     "scheduled": "No hay nada programado. Un mensaje que programes espera aquí hasta que sale.",
     "mine": "No hay mensajes para ti en esta lista."
   },
   "row": {
     "rewritten": "Reescrito",
     "edited": "Editado",
-    "notSent": "No enviado"
+    "notSent": "No enviado",
+    "indicators": "Estado del mensaje",
+    "rewriting": "El agente está reescribiendo este mensaje",
+    "seen": "Visto",
+    "tracked": "Seguimiento de aperturas activado"
   },
   "reader": {
     "title": "Mensaje",
@@ -182,7 +186,7 @@
     "smsLength_other": "{{count}} caracteres · {{parts}} × SMS"
   },
   "actions": {
-    "skip": "Omitir",
+    "skip": "No enviar",
     "sendBack": "Devolver al agente…",
     "restore": "Revisar de nuevo",
     "sendEmail": "Enviar correo",
@@ -190,7 +194,8 @@
     "takeBack": "Revisarlo yo",
     "unschedule": "Cancelar programación",
     "schedule": "Programar…",
-    "sendNow": "Enviar ahora"
+    "sendNow": "Enviar ahora",
+    "sendQuick": "Enviar"
   },
   "notice": {
     "justSent": "Enviado a {{name}}. Ahora ves {{next}}.",
@@ -198,7 +203,7 @@
     "withAgent": "{{by}} lo devolvió a {{agent}} {{time}} con la nota de abajo. Vuelve a Por revisar cuando esté reescrito; no se ha enviado nada.",
     "sent": "Enviado por {{by}} {{time}}.",
     "openConversation": "Abrir la conversación",
-    "skipped": "Omitido por {{by}} {{time}}. No se envió nada.",
+    "skipped": "{{by}} decidió no enviarlo {{time}}.",
     "someone": "Alguien",
     "notSent": "No se envió ({{time}}).",
     "suggested": "{{agent}} propone enviarlo {{when}}.",
@@ -263,8 +268,8 @@
     "withAgent_other": "{{count}} con el agente",
     "sent_one": "{{count}} enviado",
     "sent_other": "{{count}} enviados",
-    "skipped_one": "{{count}} omitido",
-    "skipped_other": "{{count}} omitidos",
+    "skipped_one": "{{count}} mensaje no se enviará",
+    "skipped_other": "{{count}} mensajes no se enviarán",
     "nothingYet": "Ninguno de estos mensajes te toca revisarlo a ti.",
     "review": "Revisar en la bandeja de salida",
     "open": "Abrir en la bandeja de salida",
@@ -274,5 +279,26 @@
   "doorway": {
     "sentFrom": "Enviado desde la bandeja de salida: {{request}}",
     "why": "Por qué"
+  },
+  "categories": {
+    "label": "Categorías de la bandeja de salida"
+  },
+  "filters": {
+    "title": "Filtros",
+    "open": "Filtros",
+    "clear": "Limpiar filtros",
+    "done": "Listo",
+    "allRequests": "Todas las solicitudes"
+  },
+  "sendAll": {
+    "action": "Enviar todo",
+    "confirm": "Enviar todo",
+    "confirmTitle_one": "¿Enviar {{count}} mensaje?",
+    "confirmTitle_other": "¿Enviar {{count}} mensajes?",
+    "confirmBody": "Los mensajes se envían en lotes espaciados para proteger la reputación de tu buzón.",
+    "started_one": "Enviando {{count}} mensaje.",
+    "started_other": "Enviando {{count}} mensajes en lotes espaciados.",
+    "startedWithSkipped": "Enviando {{queued}} mensajes en lotes espaciados ({{skipped}} omitidos).",
+    "noneQueued": "No hay mensajes listos para enviar."
   }
 }

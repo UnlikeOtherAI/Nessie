@@ -337,7 +337,12 @@ the request's ten minutes) and decides the next step from the server's record
 (`authorization-team-steps.ts`).
 
 On a multi-team connection, `nessie_team_list` names the teams whose access
-can be verified. If one team's identity service times out, other verified
+can be verified and reports `teamAccess` (`all` for **All my teams**,
+`selected` for explicitly approved teams, or `fixed` for a team-bound URL).
+Separately approved teams on an **All my teams** connection resolve their
+display names, transient public-name lookup outages fall back rather than
+failing discovery, and batched JSON-RPC `nessie_team_list` calls resolve the
+same eligible teams. If one team's identity service times out, other verified
 teams remain available. If none can be verified during an outage, retry the call.
 Pass a required `teamId` on a runner call or as a direct tool argument. Each
 call runs in the selected team. Section discovery is available across the
@@ -708,11 +713,22 @@ parsed by the same schema (`CreateTicketInputSchema` in `@nessie/schemas`;
 `title`, `purpose`, `detail`, `boardId`, `typeId`, `labelIds`, `priority` and
 `dueDate`, that is `parentTaskId` (or `parentTicketId`, the same argument),
 `assigneeUserId` or `assigneeAgentId` (a person or an agent from
-`nessie_task_assignee_list`), `ownerUserId`, `iterationId` and `storyPoints`. It
+`nessie_task_assignee_list`), `ownerUserId`, `iterationId`, `storyPoints` and
+`dependsOnTaskIds` (the tickets it waits for). It
 does not take `attachmentIds`: `nessie_task_attachment_add` puts a file on a
 ticket that exists. The project's access is decided before the board, labels,
 type or epic is read. A new ticket is announced to the open boards of its team,
 as one made in Nessie is.
+
+Ticket answers carry `number` and `key` (`ERP-42`), and `text` in
+`nessie_task_search` finds a ticket by either. `nessie_task_get` adds
+`dependencies` and `blocking`. `nessie_task_dependency_list` (`boards_read`)
+reads the same two lists; `nessie_task_dependency_update` (`boards_write`)
+adds or removes dependencies via `addTaskIds` / `removeTaskIds`, one ticket or many
+in a call, whole or not at all. A circle is refused with the tickets it runs
+through. Projects carry `abbreviation`, which `nessie_project_create` and
+`nessie_project_update` accept, and `sharedTeams`. See
+[ticket numbers and dependencies](ticket-numbers-and-dependencies.md).
 
 `documents` on `nessie_task_get` lists the linked pages the person may read
 (`listTaskDocumentLinks`, `knowledge_page` view policy, `documents_read`). A

@@ -44,6 +44,7 @@ sealed class NessieBarLeading(val onClick: () -> Unit) {
 
 /**
  * The bar at the top of a screen: where you are, the way back, and at most two actions plus “More”.
+ * `primary` is the action that finishes the screen, such as Send, and stands outermost.
  * It draws in the bar scope and keeps clear of the status bar.
  */
 @Composable
@@ -54,6 +55,7 @@ fun NessieTopBar(
     leading: NessieBarLeading? = null,
     actions: List<NessieBarAction> = emptyList(),
     overflow: List<List<NessieMenuItem>> = emptyList(),
+    primary: NessieBarAction? = null,
 ) {
     NessieScope(NessieScopeKind.Bar) {
         val palette = LocalNessiePalette.current
@@ -80,20 +82,18 @@ fun NessieTopBar(
                         )
                     }
                 }
-                for (action in actions.take(2)) {
-                    NessieIconButton(
-                        action.icon,
-                        action.label,
-                        action.onClick,
-                        badge = action.badge,
-                        enabled = action.enabled,
-                    )
-                }
+                for (action in actions.take(2)) BarButton(action)
                 if (overflow.isNotEmpty()) NessieMoreButton(overflow)
+                if (primary != null) BarButton(primary)
             }
             NessieDivider()
         }
     }
+}
+
+@Composable
+private fun BarButton(action: NessieBarAction) {
+    NessieIconButton(action.icon, action.label, action.onClick, badge = action.badge, enabled = action.enabled)
 }
 
 /** One destination of a `NessieTabBar`. */

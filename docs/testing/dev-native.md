@@ -70,7 +70,7 @@ with the same two values.
   In a debug build, hide Expo's floating tools button (its dev menu, **Tools
   button**): it sits over the bar's trailing control.
 
-The journey: Dev's menu, Work (In progress and Done), a ticket that needs you,
+The journey: Dev's menu, its **T3 Sessions** section opened and closed, Work (In progress and Done), a ticket that needs you,
 its session's log with a tool's output, Back to the menu; Machines, a paused
 machine, Resume work, Pause all work, Sessions at once, a switch, a day's hours;
 the Monitor tab (the page, in the same stack) and Back; a ticket's machine under

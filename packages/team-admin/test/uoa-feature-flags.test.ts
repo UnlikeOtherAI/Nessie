@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { afterEach, test } from 'node:test'
 
-import { INLINE_CUSTOMER_SUPPORT_FLAG } from '@nessie/schemas'
+import { INLINE_CUSTOMER_SUPPORT_FLAG, OTHER_CODING_SESSIONS_FLAG } from '@nessie/schemas'
 
-import { isInlineCustomerSupportEnabled, readUoaFeatureFlags, resetUoaFeatureFlagCache } from '../src/uoa-feature-flags.js'
+import {
+  isInlineCustomerSupportEnabled, isOtherCodingSessionsEnabled, readUoaFeatureFlags, resetUoaFeatureFlagCache,
+} from '../src/uoa-feature-flags.js'
 
 const configured = { baseUrl: 'https://uoa.example.com', configUrl: 'https://nessie.example.com/uoa-config',
   appIdentifier: 'nessie', resolveHost: async () => ['93.184.216.34'] }
@@ -50,6 +52,20 @@ test('a failing or malformed UOA answer leaves inline customer support on', asyn
   resetUoaFeatureFlagCache()
   const malformed = answering({ flags: 'off' })
   assert.equal(await isInlineCustomerSupportEnabled({ ...configured, fetchImpl: malformed.fetchImpl }), true)
+})
+
+test('other coding sessions stay off until UOA explicitly turns them on', async () => {
+  assert.equal(await isOtherCodingSessionsEnabled({ appIdentifier: '', configUrl: '' }), false)
+  for (const [body, status, expected] of [
+    [{ flags: {} }, 200, false],
+    [{ flags: { [OTHER_CODING_SESSIONS_FLAG]: false } }, 200, false],
+    [{}, 503, false],
+    [{ flags: { [OTHER_CODING_SESSIONS_FLAG]: true } }, 200, true],
+  ] as const) {
+    resetUoaFeatureFlagCache()
+    const uoa = answering(body, status)
+    assert.equal(await isOtherCodingSessionsEnabled({ ...configured, fetchImpl: uoa.fetchImpl }), expected)
+  }
 })
 
 test('UOA is asked again only once its answer expires', async () => {

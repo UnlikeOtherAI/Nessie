@@ -66,6 +66,12 @@
       "Canvia-la a <strong>Configuració</strong> → <strong>General</strong> → <strong>Visibilitat</strong>. La pàgina indica què significa el canvi en el moment que el fas."
     ]
   },
+  "sharedTeams": {
+    "title": "Projectes compartits amb un altre equip",
+    "text": [
+      "Quan un tauler d’un projecte es comparteix amb un altre equip, la petita imatge d’aquell equip apareix al costat del nom del projecte a les llistes i a la part superior del projecte. Un tauler rebut mostra la imatge de l’equip d’on prové."
+    ]
+  },
   "agents": {
     "title": "Agents en un projecte",
     "text": [

@@ -16,9 +16,11 @@ let richTextExampleLabels = NessieRichTextLabels(
     case .link: "Link"
     }
   },
-  linkURL: "Link URL", save: "Save", cancel: "Cancel")
+  linkURL: "Link URL", save: "Save", format: "Formatting", attach: "Attach")
 
 struct InputsPage: View {
+  @StateObject private var letter = NessieRichTextState()
+  @State private var recipient = "ana@example.com"
   @State private var name = "Quarterly review"
   @State private var email = "ana@"
   @State private var secret = "hunter2"
@@ -33,6 +35,7 @@ struct InputsPage: View {
   @State private var seats = 3
   @State private var due = Date(timeIntervalSince1970: 1_797_000_000)
 
+  private let files = [NessieMenuItem("Document", icon: .file, action: noop)]
   private let priorities = [
     NessieOption("low", "Low"), NessieOption("normal", "Normal"), NessieOption("high", "High")
   ]
@@ -55,8 +58,21 @@ struct InputsPage: View {
     Specimen("NessieTextArea", "Grows from its minimum to its maximum, then scrolls.") {
       NessieTextArea("Add a note", text: $notes)
     }
-    Specimen("NessieRichTextEditor", "Select text to format it or add a link.") {
+    Specimen("NessieInlineField", "A line of a letter's heading, edited in place, with no box.", bleeds: true) {
+      VStack(spacing: NessieSpace.s0) {
+        NessieInlineField("To", text: $recipient)
+        NessieInlineField("From") { Text(verbatim: "robin@example.com").nessieText(.body, .ink) }
+      }
+    }
+    Specimen("NessieRichTextEditor", "As tall as what is written. A field formats itself.") {
       NessieRichTextEditor("Message", text: $message, labels: richTextExampleLabels)
+    }
+    Specimen("NessieRichTextEditor · page", "The body of a letter. The screen shows a NessieRichTextBar for it.") {
+      NessieRichTextEditor("Message", text: $message, labels: richTextExampleLabels, style: .page, state: letter)
+    }
+    Specimen("NessieRichTextBar", "Above the keyboard while a page is edited: formatting and files.", bleeds: true) {
+      NessieRichTextBar(letter, labels: richTextExampleLabels, attachments: files)
+      NessieRichTextBar(letter, labels: richTextExampleLabels, attachments: files, showsCommands: true)
     }
     Specimen("NessieSearchField", "Filters the list under it as you type.") {
       NessieSearchField(text: $query, placeholder: "Search tickets")

@@ -7,7 +7,9 @@ and the alternatives it rejected are in
 where that plan and the code differ, the code and this file win.
 
 A type is its board's; an epic is a ticket whose type holds tickets of the same
-board, one level deep; and one writer keeps the tree true.
+board, one level deep; and one writer keeps the tree true. A ticket that waits
+for another is a separate relation, with its own writer:
+[ticket dependencies](ticket-numbers-and-dependencies.md#dependencies).
 
 ## Table of Contents
 

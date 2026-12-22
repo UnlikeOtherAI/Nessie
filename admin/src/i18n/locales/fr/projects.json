@@ -757,11 +757,16 @@
     "changeRefusal": {
       "teamNameManaged": "Le nom de l’équipe est géré par votre fournisseur de connexion.",
       "membershipManaged": "L’appartenance au projet est gérée par votre fournisseur de connexion.",
-      "generic": "Impossible d’enregistrer les modifications du projet. Réessayez."
+      "generic": "Impossible d’enregistrer les modifications du projet. Réessayez.",
+      "abbreviationTaken": "Un autre projet de cette équipe utilise déjà cette abréviation.",
+      "abbreviationInvalid": "Utilisez 2 à 10 lettres ou chiffres, de A à Z et de 0 à 9, en commençant par une lettre."
     },
     "nameRequired": "Un projet a besoin d’un nom. D’ici là, il garde l’ancien.",
     "inviteGuest": "Inviter un invité",
-    "inviteGuestHelp": "Une personne extérieure à l’équipe qui travaille uniquement dans ce projet."
+    "inviteGuestHelp": "Une personne extérieure à l’équipe qui travaille uniquement dans ce projet.",
+    "abbreviation": "Abréviation",
+    "abbreviationHelp": "Elle commence la clé de chaque ticket de ce projet, par exemple {{example}}. La modifier change les clés affichées ; les liens continuent de fonctionner.",
+    "abbreviationRule": "Utilisez 2 à 10 lettres ou chiffres, de A à Z et de 0 à 9, en commençant par une lettre."
   },
   "sourceSettings": {
     "signInError": "Impossible de démarrer la connexion",
@@ -1189,7 +1194,7 @@
     "progressNamed_other": "{{done}} tickets terminés sur {{count}}"
   },
   "ticketPicker": {
-    "search": "Rechercher des tickets…",
+    "search": "Rechercher par titre ou numéro…",
     "loading": "Chargement des tickets…",
     "error": "Impossible de charger les tickets.",
     "closedEpic": "Cet epic est clos : il ne prend plus de nouveaux tickets.",
@@ -1400,5 +1405,39 @@
       "retire": "Retirer",
       "actionError": "Impossible de mettre à jour cette règle. Actualisez et réessayez."
     }
+  },
+  "taskDependencies": {
+    "title": "Dépend de",
+    "add": "Ajouter une dépendance",
+    "blocking": "En attente de ce ticket",
+    "empty": "Ce ticket ne dépend d’aucun autre.",
+    "noMatches": "Aucun ticket ne correspond.",
+    "alreadyWaits": "Attend déjà ce ticket",
+    "remove": "Retirer",
+    "removeNamed": "Retirer la dépendance à {{title}}",
+    "loading": "Chargement des dépendances…",
+    "loadError": "Impossible de charger les dépendances.",
+    "saveError": "Impossible d’enregistrer la dépendance. Réessayez.",
+    "waitingFor": "Attend {{count}} tickets non terminés",
+    "waitingFor_one": "Attend {{count}} ticket non terminé",
+    "waitingFor_few": "Attend {{count}} tickets non terminés",
+    "waitingFor_many": "Attend {{count}} tickets non terminés",
+    "waitingFor_other": "Attend {{count}} tickets non terminés",
+    "refusal": {
+      "notFound": "Impossible d’ajouter ce ticket : il n’existe peut-être plus, ou vous ne pouvez pas l’ouvrir.",
+      "self": "Un ticket ne peut pas dépendre de lui-même.",
+      "cycle": "Ce ticket attend déjà celui-ci : l’ajouter créerait une boucle.",
+      "cyclePath": "Ce ticket attend déjà celui-ci : l’ajouter créerait une boucle : {{path}}.",
+      "limit": "Un ticket peut dépendre de {{limit}} tickets au maximum."
+    }
+  },
+  "sharedTeams": {
+    "with": "Partagé avec {{teams}}",
+    "from": "Partagé par {{teams}}",
+    "others": "{{count}} autres équipes",
+    "others_one": "une autre équipe",
+    "others_few": "{{count}} autres équipes",
+    "others_many": "{{count}} autres équipes",
+    "others_other": "{{count}} autres équipes"
   }
 }

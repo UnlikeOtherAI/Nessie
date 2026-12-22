@@ -176,6 +176,11 @@ export type SidebarMenuRow = {
   /** A picture, or the name of a mark. The component owns the box either way. */
   leading?: ReactNode | { icon: IconName }
   /**
+   * The second line of a row whose `labelNode` draws one, for a list drawn by
+   * the phone app, which gets no React.
+   */
+  plainHint?: string
+  /**
    * The row's "⋯": a short list of its own, or — for a surface whose menu is
    * built elsewhere, the Finder's — a press that hands over the button to
    * anchor that menu on.
@@ -214,6 +219,8 @@ export type SidebarMenuFold = {
   label: string
   startsOpen?: boolean
   testId?: string
+  /** Unread items hidden while the fold is closed. */
+  unreadWhenCollapsed?: SidebarMenuCount
 }
 
 export type SidebarMenuItem =

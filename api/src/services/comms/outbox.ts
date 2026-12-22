@@ -3,13 +3,14 @@ import type { EmailDocumentLinks } from '@nessie/team-admin/email-document-links
 import { EmailMediaError } from '@nessie/team-admin/email-media'
 import { createApiEmailDocumentLinks, prepareActorEmailMedia, type EmailMediaPerson } from '../email-media.js'
 import type { AuthorizedActionContext, OutboxItem, OutboxItemSchedule, OutboxItemUpdate,
-  OutboxListQuery } from '@nessie/schemas'
+  OutboxListQuery, OutboxSendAllInput, OutboxSendAllResult } from '@nessie/schemas'
 import {
   claimOutboxItemForSend,
   loadOutboxItem,
   outboxAnswerableItems,
   OutboxError,
   outboxItemPeople,
+  outboxSeenItemIds,
   resolveOutboxFollowupAnchor,
   outboxItemView,
   outboxMessageFor,
@@ -20,6 +21,7 @@ import {
   outboxSenderIdFor,
   readOutboxPage,
   scheduleOutboxItem,
+  scheduleOutboxSendAll,
   sendOutboxClaim,
   settleOutboxSend,
   type CommsSmsRuntime,
@@ -86,16 +88,17 @@ export const outboxItemViews = async (
   rows: readonly OutboxItemRow[],
 ): Promise<OutboxItem[]> => {
   const senderIds = [...new Set(rows.map((row) => row.emailSenderEndpointId ?? row.endpointId))]
-  const [sendable, answerable, names, senders] = await Promise.all([
+  const [sendable, answerable, names, senders, seen] = await Promise.all([
     outboxSendableEndpoints(deps.prisma, scope, rows.map((row) => outboxSenderIdFor(row))),
     outboxAnswerableItems(deps.prisma, scope, rows.map((row) => row.id)),
     personNames(deps, actor, scope, outboxItemPeople(rows)),
     deps.prisma.commsEndpoint.findMany({ where: { id: { in: senderIds }, organizationId: scope.organizationId },
       select: { id: true, audience: true, personalOwnerUserId: true } }),
+    outboxSeenItemIds(deps.prisma, scope.userId, rows),
   ])
   const audiences = new Map(senders.flatMap(sender => sender.audience && (sender.audience !== 'personal'
     || sender.personalOwnerUserId === scope.userId) ? [[sender.id, sender.audience] as const] : []))
-  return rows.map((row) => outboxItemView(row, { answerable, audiences, names, sendable }))
+  return rows.map((row) => outboxItemView(row, { answerable, audiences, names, seen, sendable }))
 }
 
 export const readOutboxItem = async (
@@ -186,4 +189,43 @@ export const scheduleOutboxItemSend = async (
   await deps.prisma.$transaction((tx) => scheduleOutboxItem(tx, scope, id, { actor,
     expectedRevision: input.expectedRevision, message: input.message, now, sendAt: new Date(input.sendAt) }))
   return readOutboxItem(deps, actor, scope, id)
+}
+
+/** Queue all eligible waiting/scheduled items for paced delivery without risking mailbox blacklisting. */
+export const sendAllOutboxItems = async (
+  deps: OutboxDeps,
+  actor: AuthorizedActionContext,
+  scope: OutboxScope,
+  input: OutboxSendAllInput,
+  person?: EmailMediaPerson,
+): Promise<OutboxSendAllResult> => {
+  const endpointAllowed = new Map<string, boolean>()
+  const result = await scheduleOutboxSendAll(deps.prisma, scope, {
+    ...input,
+    actor,
+    admitItem: async (row) => {
+      let allowed = endpointAllowed.get(row.endpointId)
+      if (allowed === undefined) {
+        allowed = await maySendFromCommsEndpoint(
+          deps.prisma, actor, { id: row.endpointId, teamId: scope.teamId }, deps.uoaIdentityDirectory,
+        )
+        endpointAllowed.set(row.endpointId, allowed)
+      }
+      if (!allowed) return false
+      if (row.channel === 'email') {
+        try {
+          await prepareActorEmailMedia(deps, actor, row.body, person)
+        } catch {
+          return false
+        }
+      }
+      return true
+    },
+  })
+  return {
+    queued: result.queued,
+    skipped: result.skipped,
+    pacing: result.pacing,
+    estimatedSeconds: result.estimatedSeconds,
+  }
 }

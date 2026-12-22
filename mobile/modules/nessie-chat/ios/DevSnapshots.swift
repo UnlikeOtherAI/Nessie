@@ -2,6 +2,8 @@ import CryptoKit
 import Foundation
 
 /// One private, discardable record per read. A grant is required even to look up a snapshot.
+/// A computer's T3 sessions stay readable while it is off, however long that is, as in T3 Code itself;
+/// every other read is dropped after a day. The size and count limits cover both.
 /// The per-document generation fences writes, but is deliberately not a persistent key.
 actor DevSnapshots {
   static let shared = DevSnapshots()
@@ -21,7 +23,12 @@ actor DevSnapshots {
     let identity = [api.endpoint.absoluteString, api.userID, api.organizationID, api.teamID, path]
     let data = (try? JSONEncoder().encode(identity)) ?? Data()
     let name = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-    return directory.appendingPathComponent(name)
+    return directory.appendingPathComponent(path.contains("/t3-sessions") ? name + "." + Self.kept : name)
+  }
+
+  private static let kept = "t3"
+  private func expired(_ url: URL, _ modified: Date) -> Bool {
+    url.pathExtension != Self.kept && !(0..<day).contains(-modified.timeIntervalSinceNow)
   }
 
   func clear() {
@@ -34,7 +41,7 @@ actor DevSnapshots {
     let url = file(api, path)
     guard let info = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey]),
       let modified = info.contentModificationDate,
-      (0..<day).contains(-modified.timeIntervalSinceNow), (info.fileSize ?? 0) <= maxBytes,
+      !expired(url, modified), (info.fileSize ?? 0) <= maxBytes,
       let bytes = try? Data(contentsOf: url), let value = try? JSONDecoder().decode(ChatValue.self, from: bytes)
     else {
       try? manager.removeItem(at: url)
@@ -60,7 +67,7 @@ actor DevSnapshots {
       var total = 0
       for (index, record) in records.enumerated() {
         total += record.bytes
-        if total > maxBytes || index >= 128 || -record.modified.timeIntervalSinceNow >= day {
+        if total > maxBytes || index >= 128 || expired(record.url, record.modified) {
           try? manager.removeItem(at: record.url)
         }
       }

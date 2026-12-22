@@ -52,6 +52,12 @@ export const registerApiErrorHandler = (app: FastifyInstance): void => {
       sendApiError(reply, 409, 'PROJECT_ARCHIVED', 'This project is archived and read-only. Restore it before making changes.')
       return
     }
+    if ((error instanceof Prisma.PrismaClientKnownRequestError
+      || error instanceof Prisma.PrismaClientUnknownRequestError)
+      && /\bBOARD_ARCHIVED\b/u.test(error.message)) {
+      sendApiError(reply, 409, 'BOARD_ARCHIVED', 'This board is archived and read-only.')
+      return
+    }
     if (sendPersonDisplayError(reply, error)) return
     if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
     if (error instanceof UoaSessionAdmissionError) {

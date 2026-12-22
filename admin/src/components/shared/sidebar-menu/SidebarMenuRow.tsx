@@ -90,7 +90,7 @@ export const SidebarMenuRowShell = ({ childrenId, dragHandle, expanded, row, sha
   const labels = row.expansion && row.expansion.mode !== 'open' ? row.expansion.labels : undefined
 
   const entry: EntryContent = {
-    kind: 'row', depth: shape.level, title: row.label, hint: row.hint,
+    kind: 'row', depth: shape.level, title: row.label, hint: row.hint ?? row.plainHint,
     icon: isNamedIcon(row.leading) ? row.leading.icon : undefined,
     count: row.count?.text, countLabel: row.count?.label, unread: unread ? String(unreadCount) : undefined,
     unreadLabel: unread ? unreadLabel(unreadCount) : undefined,

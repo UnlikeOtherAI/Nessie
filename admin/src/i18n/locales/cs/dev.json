@@ -521,7 +521,9 @@
     "needsYou": "Čeká na vás",
     "tickets": "Tikety v práci",
     "ticket": "{{title}}, {{status}}",
-    "deepTest": "DeepTest"
+    "deepTest": "DeepTest",
+    "t3Sessions": "Relace T3",
+    "t3Off": "Relace T3 jsou vypnuté. Zapněte je u počítače, abyste je zde viděli."
   },
   "work": {
     "title": "Práce",
@@ -547,6 +549,7 @@
       "open": "Právě teď se nevyvíjí žádný tiket. Přiřaďte tiket agentovi, nebo ho přesuňte do sloupce, ze kterého agenti tikety přebírají, a objeví se tady.",
       "done": "Zatím nebyl dokončen vývoj žádného tiketu."
     },
+    "t3Sessions": "Vaše relace T3 Code na každém počítači, který je zobrazuje. Poslední seznam zůstane zde, dokud je počítač offline.",
     "allSessions": {
       "title": "Všechny programovací relace",
       "description": "Všechny programovací relace na počítačích, ke kterým máte přístup, včetně těch spuštěných bez tiketu."

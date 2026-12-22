@@ -573,6 +573,7 @@
       "repository_feedback_unverified": "konnte den Pull Request nicht prüfen",
       "checklist_updated": "aktualisierte die Checkliste",
       "evals_updated": "aktualisierte die Prüfungen",
+      "dependencies_changed": "aktualisierte die Abhängigkeiten",
       "schedule": {
         "fromTo": "änderte das Fälligkeitsdatum von {{from}} auf {{to}}",
         "to": "setzte das Fälligkeitsdatum auf {{to}}",

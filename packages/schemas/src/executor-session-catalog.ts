@@ -7,6 +7,13 @@ export type ExecutorSessionSourceFilter = z.infer<typeof ExecutorSessionSourceFi
 export const NativeSessionSourceSchema = z.enum(['codex', 'claude', 'terminal'])
 export type NativeSessionSource = z.infer<typeof NativeSessionSourceSchema>
 
+/** UOA flag for listing Codex, Claude and terminal sessions beside T3 Code's. */
+export const OTHER_CODING_SESSIONS_FLAG = 'other_coding_sessions'
+
+/** What Dev offers on this install. A client treats an answer it does not have as all off. */
+export const DevFeaturesSchema = z.object({ otherSessions: z.boolean() })
+export type DevFeatures = z.infer<typeof DevFeaturesSchema>
+
 export const ExecutorSessionCatalogQuerySchema = z.object({
   executorId: z.string().uuid().optional(),
   source: ExecutorSessionSourceFilterSchema.default('all'),

@@ -3,7 +3,9 @@ import {
   EditableSalesStageSchema,
   OutboxItemListSchema,
   OutboxItemSchema,
+  OutboxItemSeenResultSchema,
   OutboxRequestSchema,
+  OutboxSendAllResultSchema,
   OutboxSummarySchema,
   OutboxTrackingSettingsSchema,
   OutboxVersionDetailSchema,
@@ -13,6 +15,7 @@ import {
   type OutboxItem,
   type OutboxItemList,
   type OutboxMessage,
+  type OutboxSendAllInput,
   type OutboxView,
   type SalesRulesUpdate,
   type SalesStageCorrection,
@@ -127,6 +130,7 @@ export const useOutboxItems = (filter: OutboxListFilter, enabled = true) => {
   const query = buildQueryString(filter)
   return useInfiniteQuery({
     enabled,
+    staleTime: 10_000,
     queryKey: customerCommsKeys.outboxItems(query),
     initialPageParam: null as string | null,
     getNextPageParam: (page: OutboxItemList) => page.nextCursor ?? undefined,
@@ -191,13 +195,52 @@ export const useUpdateOutboxItem = () =>
     },
   })
 
+const patchOutboxItemInCache = (
+  queryClient: ReturnType<typeof useQueryClient>,
+  id: string,
+  updater: (row: OutboxItem) => OutboxItem,
+) => {
+  queryClient.setQueryData<OutboxItem>(customerCommsKeys.outboxItem(id), (current) =>
+    current ? updater(current) : current)
+  queryClient.setQueriesData<InfiniteData<OutboxItemList>>(
+    { queryKey: customerCommsKeys.outboxItems('').slice(0, -1) },
+    (list) => list && ({
+      ...list,
+      pages: list.pages.map((page) => ({
+        ...page,
+        items: page.items.map((row) => (row.id === id ? updater(row) : row)),
+      })),
+    }),
+  )
+}
+
+export const useMarkOutboxItemSeen = () =>
+  useApiMutation({
+    mutationFn: async (api, id: string) =>
+      OutboxItemSeenResultSchema.parse(await api.post(`${itemPath(id)}/seen`, {})),
+    onSuccess: (result, _v, { queryClient }) => {
+      patchOutboxItemInCache(queryClient, result.id, (row) => (
+        (row.contentVersion ?? 1) <= result.contentVersion ? { ...row, seen: true } : row
+      ))
+    },
+  })
+
+export const useSendAllOutboxItems = () =>
+  useApiMutation({
+    mutationFn: async (api, input: OutboxSendAllInput) =>
+      OutboxSendAllResultSchema.parse(await api.post(`${ROOT}/send-all`, input)),
+    onSuccess: async (_result, _v, { queryClient }) => {
+      await queryClient.invalidateQueries({ queryKey: customerCommsKeys.outbox })
+    },
+  })
+
 const useAnswer = <Body extends Answer>(action: string) =>
   useApiMutation({
     mutationFn: async (api, { id, ...body }: Body) => itemOf(await api.post(`${itemPath(id)}/${action}`, body)),
     onError: refreshOutboxOnError,
-    onSuccess: async (item, _v, { queryClient }) => {
-      queryClient.setQueryData(customerCommsKeys.outboxItem(item.id), item)
-      await queryClient.invalidateQueries({ queryKey: customerCommsKeys.outbox })
+    onSuccess: (item, _v, { queryClient }) => {
+      patchOutboxItemInCache(queryClient, item.id, (row) => (row.revision <= item.revision ? item : row))
+      void queryClient.invalidateQueries({ queryKey: customerCommsKeys.outboxSummary })
     },
   })
 

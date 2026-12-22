@@ -37,6 +37,7 @@ export const ProjectsGuidePage = () => {
         <GuideFigure copy={figures.people} picture={{ height: 700, src: `${media}/people.webp`, width: 1600 }} />
       </GuideSection>
       <GuideSection copy={copy.visibility} id="public-or-protected" level={3} tags={tags} />
+      <GuideSection copy={copy.sharedTeams} id="projects-shared-with-another-team" level={3} tags={tags} />
       <GuideSection copy={copy.agents} id="agents-in-a-project" tags={tags} />
       <GuideSection copy={copy.docs} id="docs-conversations-and-dashboards" tags={tags} />
       <GuideSection copy={copy.general} id="name-description-and-picture" tags={tags} />

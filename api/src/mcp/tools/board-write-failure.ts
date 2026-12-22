@@ -1,4 +1,12 @@
-import { isTaskHierarchyErrorCode, taskHierarchyRefusalSentence } from '@nessie/schemas'
+import {
+  isTaskDependencyErrorCode, isTaskHierarchyErrorCode, taskDependencyRefusalSentence, taskHierarchyRefusalSentence,
+  type TaskDependencyRefusal,
+} from '@nessie/schemas'
+
+type WriteFailure = {
+  error: string; detail?: string; reason?: string; field?: string; count?: number
+  dependsOnTaskId?: string; path?: TaskDependencyRefusal['path']
+}
 
 export const TASK_NOT_REACHABLE = 'Task not found, or not one this account can reach.'
 
@@ -11,15 +19,27 @@ export const TASK_NOT_REACHABLE = 'Task not found, or not one this account can r
  * single generic failure would flatten all three.
  */
 export const describeWriteFailure = (
-  result: { error: string; detail?: string; reason?: string; field?: string; count?: number },
-): { error: string; code: string; retryable: boolean } => ({
+  result: WriteFailure,
+): {
+  error: string; code: string; retryable: boolean
+  /** The dependency refused, and the circle it would close, for a program that names several at once. */
+  dependsOnTaskId?: string; path?: TaskDependencyRefusal['path']
+} => ({
   code: result.error,
+  ...(isTaskDependencyErrorCode(result.error) && result.dependsOnTaskId
+    ? { dependsOnTaskId: result.dependsOnTaskId, ...(result.path ? { path: result.path } : {}) } : {}),
   ...describeFailure(result),
 })
 
-const describeFailure = (
-  result: { error: string; detail?: string; reason?: string; field?: string; count?: number },
-): { error: string; retryable: boolean } => {
+const describeFailure = (result: WriteFailure): { error: string; retryable: boolean } => {
+  if (isTaskDependencyErrorCode(result.error)) {
+    return {
+      error: taskDependencyRefusalSentence({
+        error: result.error, dependsOnTaskId: result.dependsOnTaskId, path: result.path,
+      }),
+      retryable: false,
+    }
+  }
   // The epic rules (docs/standards/ticket-types-and-epics.md), in the words the PA's tools use.
   if (isTaskHierarchyErrorCode(result.error)) {
     const refusal = { error: result.error, ...(result.count === undefined ? {} : { count: result.count }) }

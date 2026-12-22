@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
 import {
   COLUMN_CATEGORIES,
+  type BoardColumnSystemNameKey,
   type BoardFilter,
   type BoardRecord,
   type ColumnCategory,
@@ -197,14 +198,19 @@ export const resolveProjectTaskDetailPlacement = async (
 
 /** Names for an admitted page of tickets, with the same pin and Linear rules as a single ticket. */
 export const readTaskBoardLocations = async (prisma: DetailDatabase, tasks: readonly DetailTask[]) => {
-  const locations = new Map<string, { board: { id: string; name: string }; column: string | null }>()
+  const locations = new Map<string, {
+    board: { id: string; name: string }
+    column: string | null
+    /** Set while the column keeps its seeded name, which an app translates. */
+    columnSystemNameKey: BoardColumnSystemNameKey | null
+  }>()
   const filters = tasks.flatMap(task => task.projectId
     ? [{ projectId: task.projectId, ...(task.boardId ? { id: task.boardId } : { isDefault: true }) }] : [])
   if (!filters.length) return locations
   const boards = await prisma.board.findMany({
     where: { OR: filters },
     select: { ...detailBoard, projectId: true, isDefault: true, name: true,
-      columns: { select: { ...detailBoard.columns.select, name: true } } },
+      columns: { select: { ...detailBoard.columns.select, name: true, systemNameKey: true } } },
   })
   const explicit = new Map(boards.map(board => [board.id, board]))
   const defaults = new Map(boards.filter(board => board.isDefault).map(board => [board.projectId, board]))
@@ -221,9 +227,11 @@ export const readTaskBoardLocations = async (prisma: DetailDatabase, tasks: read
   const byTask = new Map(pins.map(pin => [pin.taskId, pin]))
   for (const { task, board } of placed) {
     const { columnId } = detailPlacement(task, board, byTask.get(task.id) ?? null)
+    const column = board.columns.find(entry => entry.id === columnId)
     locations.set(task.id, {
       board: { id: board.id, name: board.name },
-      column: board.columns.find(column => column.id === columnId)?.name ?? null,
+      column: column?.name ?? null,
+      columnSystemNameKey: column?.systemNameKey ?? null,
     })
   }
   return locations

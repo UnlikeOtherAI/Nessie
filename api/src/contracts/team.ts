@@ -1,6 +1,7 @@
 import {
   AgentIdSchema,
   ChannelDecisionPolicySchema,
+  ProjectAbbreviationSchema,
   TeamIdSchema,
   UserIdSchema,
 } from '@nessie/schemas'
@@ -99,11 +100,14 @@ export const CreateProjectBodySchema = z.object({
   name: NonEmptyStringSchema,
   teamId: z.string().uuid(),
   visibility: SelectableVisibilitySchema.optional(),
+  // What its ticket keys start with; absent is made from the name.
+  abbreviation: ProjectAbbreviationSchema.optional(),
 })
 export type CreateProjectBody = z.infer<typeof CreateProjectBodySchema>
 
 export const UpdateProjectBodySchema = z.object({
   name: NonEmptyStringSchema.optional(),
+  abbreviation: ProjectAbbreviationSchema.optional(),
   // What the project is for. Readable by everybody in the organisation through
   // the project directory, so it is written by the project's own members.
   description: z.string().trim().max(500).nullable().optional(),
@@ -112,6 +116,7 @@ export const UpdateProjectBodySchema = z.object({
   visibility: SelectableVisibilitySchema.optional(),
 }).refine(
   (body) => body.name !== undefined
+    || body.abbreviation !== undefined
     || body.description !== undefined
     || body.avatarEmoji !== undefined
     || body.avatarAttachmentId !== undefined

@@ -40,6 +40,11 @@ export type NativeShellInfo = {
    * (`NativeDevSection`, navigation/native-dev-routes.ts).
    */
   nativeDev?: string[]
+  /**
+   * The Projects screens this build draws natively, by wire name
+   * (`NativeProjectsSection`, navigation/native-projects-routes.ts).
+   */
+  nativeProjects?: string[]
   nativeFinance?: string[]
   projectShortcuts?: boolean
   navigationTabs?: boolean
@@ -175,6 +180,8 @@ export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
 }
 
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
+  if ((address === '/projects' || address.startsWith('/projects/'))
+    && info?.androidPages === 2 && !info.nativeProjects?.length) return false
   const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')
   if (finance && !info?.nativeFinance?.includes(finance)) return false
   if (info?.androidPages === 2 && !info.nativeDev?.includes('fleetDashboard')
@@ -206,14 +213,15 @@ export const nativeStackForm = (
   if (!info) return null
   const clients = (scope === true || scope === 'clients') && supportsNativeClientsStack(info)
   const dev = scope === 'dev' && supportsNativeDevStack(info)
+  const projects = scope === 'projects' && supportsNativeProjectsStack(info)
   const finance = scope === 'finance' && supportsNativeFinanceStack(info)
   if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : finance ? 'phone' : null
-  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !finance) return null
+  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !projects && !finance) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
 
 /** The section a regular build hands over without the chat preview. */
-export type NativeStackScope = 'clients' | 'dev' | 'finance'
+export type NativeStackScope = 'clients' | 'dev' | 'projects' | 'finance'
 
 export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolean =>
   supportsNativeClientsStack(info) && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0
@@ -241,6 +249,20 @@ export const supportsNativeDevStack = (info = readNativeShellInfo()): boolean =>
   supportsNativeClientsStack(info) && info?.formFactor !== 'large-phone-landscape'
   && Array.isArray(info?.nativeDev) && info.nativeDev.some(section => typeof section === 'string')
 
+/** A build that hands Clients over can hand Projects over the same way, on phone and iPad. */
+export const supportsNativeProjectsStack = (info = readNativeShellInfo()): boolean =>
+  supportsNativeClientsStack(info) && info?.formFactor !== 'large-phone-landscape'
+  && Array.isArray(info?.nativeProjects) && info.nativeProjects.some(section => typeof section === 'string')
+
+/** The Projects screens an installed build draws natively; none where it cannot hand Projects over. */
+export const nativeProjectsSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !Array.isArray(info.nativeProjects)) return new Set()
+  const previewPages = info.app === 'nessie' && info.platform === 'android' && info.formFactor === 'phone'
+    && supportsNativeChat(info)
+  if (!previewPages && !nativeStackForm(info, 'projects')) return new Set()
+  return new Set(info.nativeProjects.filter((section): section is string => typeof section === 'string'))
+}
+
 /** The Dev screens an installed build draws as native screens; none where it cannot hand Dev over. */
 export const nativeDevSections = (info = readNativeShellInfo()): ReadonlySet<string> => {
   if (!info || !Array.isArray(info.nativeDev)) return new Set()
@@ -248,7 +270,10 @@ export const nativeDevSections = (info = readNativeShellInfo()): ReadonlySet<str
   const previewPages = info.app === 'nessie' && info.platform === 'android' && info.formFactor === 'phone'
     && supportsNativeChat(info)
   if (!previewPages && !nativeStackForm(info, 'dev')) return new Set()
-  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'))
+  // iOS draws Dev's menu from the page's own list, like every other section's. Builds that also
+  // advertise a separate Dev menu screen keep it unused.
+  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'
+    && !(section === 'menu' && info.platform === 'ios')))
 }
 
 /**

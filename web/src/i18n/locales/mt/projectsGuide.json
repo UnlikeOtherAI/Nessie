@@ -66,6 +66,12 @@
       "Ibdlu f’<strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong> → <strong>Viżibilità</strong>. Il-paġna tgħid x’tfisser il-bidla minnufih hekk kif tagħmilha."
     ]
   },
+  "sharedTeams": {
+    "title": "Proġetti maqsuma ma’ tim ieħor",
+    "text": [
+      "Meta bord fi proġett jinqasam ma’ tim ieħor, l-istampa ż-żgħira ta’ dak it-tim tidher ħdejn isem il-proġett fil-listi u fin-naħa ta’ fuq tal-proġett. Bord li rċevejt juri l-istampa tat-tim li ġie minnu."
+    ]
+  },
   "agents": {
     "title": "Aġenti f’proġett",
     "text": [

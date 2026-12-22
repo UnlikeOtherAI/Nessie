@@ -66,6 +66,12 @@
       "Cámbiala en <strong>Ajustes</strong> → <strong>General</strong> → <strong>Visibilidad</strong>. La página indica lo que significa el cambio en cuanto lo haces."
     ]
   },
+  "sharedTeams": {
+    "title": "Proyectos compartidos con otro equipo",
+    "text": [
+      "Cuando un tablero de un proyecto se comparte con otro equipo, la pequeña imagen de ese equipo aparece junto al nombre del proyecto en las listas y en la parte superior del proyecto. Un tablero recibido muestra la imagen del equipo del que procede."
+    ]
+  },
   "agents": {
     "title": "Agentes en un proyecto",
     "text": [

@@ -97,6 +97,13 @@
       "Se chiudi la finestra prima di creare il ticket, la tua bozza viene conservata per la prossima volta."
     ]
   },
+  "ticketNumbers": {
+    "title": "Numeri dei ticket",
+    "text": [
+      "Ogni ticket ha un numero nel suo progetto, mostrato dopo l’abbreviazione del progetto: <strong>ERP-42</strong> è il ticket 42 del progetto ERP. Qualsiasi ricerca di ticket lo trova con la chiave intera, con il solo numero o con una parte del titolo.",
+      "Nessie sceglie l’abbreviazione. Per cambiarla, apri le <strong>Impostazioni</strong> del progetto → <strong>Generale</strong> → <strong>Abbreviazione</strong>. Ha da 2 a 10 lettere o cifre e due progetti dello stesso team non possono averla uguale. Le chiavi che vedi cambiano; i numeri dei ticket e i link restano gli stessi."
+    ]
+  },
   "assign": {
     "title": "Assegnarlo a una persona o a un agente",
     "text": [
@@ -177,6 +184,20 @@
       "Per mettere un ticket in un epic, scegli l’<strong>Epic</strong> nel ticket, oppure trascina la sua scheda sulla scheda dell’epic.",
       "Un epic mostra <strong>Ticket in questo epic</strong> e quanti ne sono completati. <strong>Aggiungi ticket</strong> ne crea uno nuovo al suo interno; <strong>Aggiungi esistente…</strong> porta dentro un ticket già presente sulla bacheca.",
       "Un epic non può stare dentro un altro epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Dipendenze",
+    "text": [
+      "Una dipendenza dice che un ticket ne attende un altro. Un ticket può dipendere da più ticket e più ticket possono dipendere da esso, anche tra progetti diversi del tuo team."
+    ],
+    "steps": [
+      "Apri il ticket e trova <strong>Dipende da</strong>.",
+      "Scegli <strong>Aggiungi dipendenza</strong>, cerca per titolo o numero e seleziona un ticket. Ripeti per ciascuno.",
+      "Per toglierne una, scegli <strong>Rimuovi</strong> accanto (una croce sul telefono)."
+    ],
+    "after": [
+      "<strong>In attesa di questo ticket</strong> elenca i ticket che dipendono da questo, e una scheda sulla bacheca mostra quanti ticket non completati attende. Nessie rifiuta una dipendenza che creerebbe un circolo e spiega perché. Una dipendenza informa persone e agenti; non impedisce a nessuno di spostare un ticket."
     ]
   },
   "labels": {

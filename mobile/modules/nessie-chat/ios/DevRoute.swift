@@ -4,7 +4,8 @@ import Foundation
 /// advertises to the page (`window.__nessieNativeShell.nativeDev`) and must match
 /// `NATIVE_DEV_SECTIONS` in `admin/src/navigation/native-dev-routes.ts`.
 enum DevSection: String, CaseIterable {
-  /// `/dev/work`, and `/dev` beside a list column (an iPad), where the root is the Work page
+  /// `/dev/work`, and `/dev` beside a list column (an iPad), where the root is the Work page.
+  /// On a phone the root is the menu the page publishes, drawn by `MenuColumnView` like every other section's.
   case work
   /// `/dev/work/:taskId`
   case ticket
@@ -16,7 +17,6 @@ enum DevSection: String, CaseIterable {
   case machine
   /// `/dev/:executorId/:threadId?source=local-t3`
   case t3Session
-  case menu
   case session
   case build
   case failingCI
@@ -72,7 +72,6 @@ struct DevRoute: Equatable {
     case .machines: return devText("machines.title")
     case .machine: return devText("machines.columns.machine")
     case .t3Session: return devText("t3Session.defaultTitle")
-    case .menu: return devText("title")
     case .session: return devText("chat.title")
     case .build: return devText("build.name")
     case .failingCI: return devText("dashboard.ci")
@@ -98,7 +97,6 @@ struct DevRoute: Equatable {
     let routes: [(DevSection, String)] = [
       // The page sends the root as a screen only where the list has a column of its own.
       (.work, "/dev"),
-      (.menu, "/dev"),
       (.work, "/dev/work"),
       (.ticket, "/dev/work/:task"),
       (.sessionLog, "/dev/work/:task/sessions/:session"),

@@ -111,6 +111,7 @@ export const HostedBrowserEntry = ({ children }: { children: ReactNode }) => {
     const teams = teamsFromMe(me, 'work')
     return <EntryCard>
       <h1 className="text-balance text-lg font-semibold text-[var(--tx)]">{tSettings('pairedAgents.chooseTeam')}</h1>
+      {teams.length > 1 && <p className="text-sm text-[var(--tx2)]">{tSettings('pairedAgents.chooseTeamHint')}</p>}
       {(failed || teams.length === 0) && <p role="alert">{t('tenantPortal.addressUnavailable')}</p>}
       <ProgramTeamList teams={teams} onChoose={choose} />
     </EntryCard>

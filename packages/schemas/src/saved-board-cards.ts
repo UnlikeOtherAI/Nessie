@@ -6,7 +6,7 @@ import {
 
 /** Card navigation/placement only; full text, arbitrary fields, profiles and authority stay live. */
 export const SavedTaskCardSchema = TaskRecordSchema.pick({
-  id: true, organizationId: true, projectId: true, boardId: true, iterationId: true,
+  id: true, number: true, key: true, organizationId: true, projectId: true, boardId: true, iterationId: true,
   parentTaskId: true, parentPosition: true, type: true, status: true, priority: true,
   dueDate: true, archivedAt: true, title: true, assigneeUserId: true, assigneeAgentId: true,
   ownerUserId: true, labels: true, commentCount: true, attachmentCount: true,
@@ -36,5 +36,5 @@ type SavedTaskDisplay = z.infer<typeof SavedTaskCardSchema> & {
 }
 export type TaskCardDisplayRecord = TaskRecord | SavedTaskDisplay
 export type BoardCardDisplayRecord = BoardTaskRecord | (SavedTaskDisplay & {
-  columnId: BoardTaskRecord['columnId']; position: BoardTaskRecord['position']
+  columnId: BoardTaskRecord['columnId']; position: BoardTaskRecord['position']; openDependencyCount?: never
 })

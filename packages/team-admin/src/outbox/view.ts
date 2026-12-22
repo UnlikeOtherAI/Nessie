@@ -49,7 +49,7 @@ export const outboxFrom = (endpoint: OutboxItemRow['endpoint']): string =>
 export const outboxItemView = (
   row: OutboxItemRow,
   input: { names: OutboxPersonNames; sendable: ReadonlySet<string>; answerable: ReadonlySet<string>
-    audiences?: OutboxSenderAudiences },
+    audiences?: OutboxSenderAudiences; seen?: ReadonlySet<string> },
 ): OutboxItem => {
   const fromAudience = input.audiences?.get(row.emailSenderEndpointId ?? row.endpointId)
   const channel = OutboxChannelSchema.parse(row.channel)
@@ -68,6 +68,7 @@ export const outboxItemView = (
     status: OutboxItemStatusSchema.parse(row.status),
     revision: row.revision,
     contentVersion: row.contentVersion,
+    ...(input.seen !== undefined ? { seen: input.seen.has(row.id) } : {}),
     ...(stage ? { lifecycle: stage.key,
       lifecycleStage: { key: stage.key, label: stage.label, mark: stage.mark, color: stage.color } } : {}),
     recipient: {

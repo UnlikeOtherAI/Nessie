@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { buildDevMenuModel, DEV_FOLDS, DEV_SETTLED_FOLD } from '../../components/features/dev/buildDevMenuModel'
+import { buildDevMenuModel, DEV_FOLDS, DEV_STARTS_FOLDED } from '../../components/features/dev/buildDevMenuModel'
 import { type SidebarMenuExpansionController } from '../../components/shared/sidebar-menu'
 import { ExecutorSessionCatalog } from '../../components/features/executors/ExecutorSessionCatalog'
 import { useDevWork } from '../../facades/dev/hooks'
@@ -16,7 +16,7 @@ export const DevSidebarContent = ({ pathname }: { pathname: string }) => {
   const executors = useComputerNavigation()
   const cookieName = useCallback((id: string) => `devMenuCollapsed-${id.replace(/^group:/, '')}`, [])
   const { collapsedSections, toggleSection } = useCookieBackedSidebarSections(
-    DEV_FOLDS, cookieName, id => id === DEV_SETTLED_FOLD,
+    DEV_FOLDS, cookieName, id => DEV_STARTS_FOLDED.includes(id),
   )
   const [dynamicCollapsed, setDynamicCollapsed] = useState<Record<string, boolean>>({})
   const controller = useMemo<SidebarMenuExpansionController>(() => ({

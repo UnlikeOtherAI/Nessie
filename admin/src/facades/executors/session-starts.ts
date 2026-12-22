@@ -17,9 +17,9 @@ import { executorKeys } from './keys'
  * What the form may offer. Only the computer's pairing owner is answered, so
  * anyone else reads `null` — a steady state that hides the doorway, not an error.
  */
-export const useExecutorSessionStartOptions = (executorId: string) =>
+export const useExecutorSessionStartOptions = (executorId: string, enabled: boolean) =>
   useApiQuery<ExecutorSessionStartOptions | null>({
-    enabled: Boolean(executorId),
+    enabled: enabled && Boolean(executorId),
     placeholderData: undefined,
     queryKey: executorKeys.sessionStartOptions(executorId),
     queryFn: async (api) => {

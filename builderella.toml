@@ -499,6 +499,7 @@ inputs = [
   "mobile/package.json",
   "mobile/patches",
   "mobile/modules/nessie-chat/ios/Clients/ClientsRoute.swift",
+  "mobile/modules/nessie-chat/ios/Projects/ProjectsRoute.swift",
   "mobile/src",
   "native/dictation-mobile/package.json",
   "native/dictation/contract.ts",

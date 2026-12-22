@@ -5,7 +5,8 @@ import { listExecutorSessionCatalog as readCatalog } from '../src/executor-sessi
 import { leaseTestPrisma, seedLeaseWorld } from './lease-fixture.js'
 
 const listExecutorSessionCatalog = (...args: [Parameters<typeof readCatalog>[0],
-  Parameters<typeof readCatalog>[1], Parameters<typeof readCatalog>[2]]) => readCatalog(...args, 'https://nessie.example')
+  Parameters<typeof readCatalog>[1], Parameters<typeof readCatalog>[2]]) =>
+  readCatalog(...args, 'https://nessie.example', { otherSessions: true })
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -51,5 +52,10 @@ dbTest('native catalog pages before filtering, excludes T3 using either provider
     // Ambient project is intentionally irrelevant to selected-team session access.
     const otherProject = { ...world.holderContext, tenant: { ...world.holderContext.tenant, projectId: randomUUID() } }
     assert.deepEqual(await listExecutorSessionCatalog(prisma, otherProject, query), first)
+    // With the other session types off, only T3 Code is listed, whatever a caller asks for.
+    const onlyT3 = (input: typeof query & { pageSource?: 'codex'; cursor?: string }) =>
+      readCatalog(prisma, world.holderContext, input, 'https://nessie.example', { otherSessions: false })
+    assert.deepEqual((await onlyT3(query)).sections, [first.sections[0]])
+    assert.deepEqual((await onlyT3(continuation)).sections, [])
   } finally { await world.cleanup(); await prisma.$disconnect() }
 })

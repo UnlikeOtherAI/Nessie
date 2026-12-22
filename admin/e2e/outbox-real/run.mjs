@@ -197,15 +197,15 @@ const run = async () => {
     await snap('outbox-rewritten')
     step('sent one back with a note; the agent read it, rewrote it and it returned marked rewritten')
 
-    // Skip and restore, then the menu's counts as they stand.
-    await page.getByRole('button', { exact: true, name: 'Skip' }).click()
+    // Set one aside and restore it, then the menu's counts as they stand.
+    await page.getByRole('button', { exact: true, name: 'Don’t send' }).click()
     await page.goto(`${ADMIN_URL}/comms/outbox/${items[2].id}?view=skipped`, { waitUntil: 'domcontentloaded' })
     await page.getByRole('button', { name: 'Review again' }).click()
     await eventually(async () => assert.equal((await prisma.outboxItem.findUniqueOrThrow({
       where: { id: items[2].id },
     }))
       .status, 'to_review'))
-    step('skipped one and took it back into review')
+    step('set one aside with Don’t send and took it back into review')
 
   } else {
     assert.equal(await prisma.commsMessage.count(), 0, 'prepare-only never sends')

@@ -121,11 +121,28 @@ try {
       await page.getByRole('menuitem', { name: 'Archive', exact: true }).waitFor()
       await page.goto(url(theme, 'live', '/dev'), { timeout: 120_000 })
       const sidebar = page.getByRole('navigation', { name: 'Dev', exact: true })
+      const section = sidebar.getByRole('button', { name: /^T3 Sessions/ })
+      assert.equal(await section.getAttribute('aria-expanded'), 'false')
+      assert.equal(await sidebar.getByText('Review checkout', { exact: true }).count(), 0)
+      await section.click()
+      await sidebar.getByText('Review checkout', { exact: true }).waitFor()
       const foldedShelf = sidebar.getByRole('button', { name: /^Snoozed/ })
       assert.equal(await foldedShelf.getAttribute('aria-expanded'), 'false')
       await foldedShelf.click()
       await sidebar.getByText('Retry webhook', { exact: true }).waitFor()
       assert.equal(await foldedShelf.getAttribute('aria-expanded'), 'true')
+      // The iPhone draws the same list from what the page publishes, sessions included.
+      const published = await sidebar.evaluate(async navigation => {
+        const { readMenuColumn } = await import('/src/components/shared/interface/menu-column.ts')
+        const root = navigation.closest('[data-sidebar-menu]') ?? navigation.querySelector('[data-sidebar-menu]')
+        return readMenuColumn(root, navigation, 'dev', 'Dev')?.model.entries
+          .map(({ kind, title, hint, icon }) => ({ kind, title, hint, icon })) ?? null
+      })
+      assert.ok(published, 'the Dev menu is published to the phone app')
+      const pages = published.slice(0, published.findIndex(entry => entry.kind === 'header'))
+      assert.ok(pages.length > 3 && pages.every(entry => entry.kind === 'row' && entry.icon), 'Dev pages are single rows')
+      assert.ok(published.some(entry => entry.kind === 'header' && entry.title === 'T3 Sessions'))
+      assert.match(published.find(entry => entry.title === 'Review checkout')?.hint ?? '', /Studio Mac/)
     } finally { await session.close() }
   }
   const queued = await browser.newPage({ locale: 'en-GB', viewport: { width: 1440, height: 900 } })

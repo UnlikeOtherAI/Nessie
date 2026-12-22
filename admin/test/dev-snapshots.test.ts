@@ -51,6 +51,18 @@ test('Dev drops expired or malformed snapshots and cancels delayed writes at log
   assert.equal(rows.size, 0)
 })
 
+test('the list of T3 sessions is kept without an age limit', () => {
+  const { open, tick } = fixture()
+  const cache = open()
+  cache.save('sessions', ['one'], true)
+  cache.save('other', ['two'])
+  cache.flush()
+  tick(30 * 86_400_000)
+  const restored = open()
+  assert.deepEqual(restored.read('sessions'), ['one'])
+  assert.equal(restored.read('other'), undefined)
+})
+
 test('quota pressure retains recent sessions and forgetting a denied read survives a reload', () => {
   const { open, quota, tick } = fixture()
   const cache = open()

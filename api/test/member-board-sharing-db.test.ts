@@ -8,7 +8,7 @@ import {
   type HumanAuthorityReceipt,
   type HumanAuthorityScope,
 } from '@nessie/runtime'
-import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, type AuthorizedActionContext, type ProjectRecord } from '@nessie/schemas'
 import { revokeResourceShare } from '@nessie/team-admin'
 import {
   cleanupResourceShare,
@@ -18,6 +18,7 @@ import {
 } from '../../packages/team-admin/test/resource-shares-db-fixture.js'
 import { registerBoardSharingRoutes } from '../src/routes/board-sharing.js'
 import { registerSharedBoardRoutes } from '../src/routes/shared-boards.js'
+import { sharedProjectTeam, withProjectSharedTeams } from '../src/services/project-shared-teams.js'
 import type { RouteDeps } from '../src/routes/types.js'
 
 const memberDecision = async (scope: HumanAuthorityScope, role = 'member'): Promise<HumanAuthorityDecision> => ({
@@ -115,6 +116,11 @@ dbTest(
     destinationGuest = false
     const granted = await setAccess('read', null)
     assert.equal(granted.statusCode, 200, granted.body)
+    // The project now carries the other team's id and picture, and only for its own team's members.
+    const sharedTeams = async (teamId = s.sourceTeamId, userId = s.sourceUserId) =>
+      (await withProjectSharedTeams(prisma, { teamId, userId }, [{ id: s.sourceProjectId } as ProjectRecord]))[0]!.sharedTeams
+    assert.deepEqual(await sharedTeams(), [sharedProjectTeam(target.teamId)])
+    assert.deepEqual(await sharedTeams(s.recipientTeamId), [])
     actor = await asTeamMember(actors.source, s.sourceTeamId, 'guest')
     assert.equal((await app.inject({ url: settings })).statusCode, 403)
     assert.equal((await setAccess(null, 'read')).statusCode, 403)
@@ -127,6 +133,7 @@ dbTest(
       return response
     }
     const [board] = (await list()).json().data
+    assert.deepEqual(board.sourceTeam, sharedProjectTeam(source.actionContext.uoaIdentity!.teamId))
     await assert.rejects(
       revokeResourceShare(
         prisma,
@@ -156,6 +163,7 @@ dbTest(
     assert.equal(opened.statusCode, 200, opened.body)
     const [card] = opened.json().data.tasks
     assert.equal(card.id, created.json().data.id)
+    assert.match(card.key, /^[A-Z][A-Z0-9]+-\d+$/)
     const edit = {
       ...ticket,
       columnId: next.id,
@@ -218,6 +226,7 @@ dbTest(
     assert.equal((await comment()).statusCode, 404)
     assert.equal((await app.inject({ url: comments })).statusCode, 404)
     assert.deepEqual((await list()).json().data, [])
+    assert.deepEqual(await sharedTeams(), [])
     assert.equal((await app.inject({ url })).statusCode, 404)
     assert.equal((await write(ticket)).statusCode, 404)
   },

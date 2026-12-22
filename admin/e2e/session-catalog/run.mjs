@@ -25,10 +25,19 @@ try {
     const page = await context.newPage()
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
+    const featuresRead = page.waitForResponse(response => response.url().endsWith('/api/v1/executors/dev/features'))
     await page.goto(url, { waitUntil: 'domcontentloaded' })
+    // Without `other_coding_sessions` the catalog is T3's alone and has no filter.
+    const { otherSessions } = (await (await featuresRead).json()).data
     const catalog = page.locator('[data-session-catalog]:visible').last()
-    await catalog.getByLabel('Session source', { exact: true }).waitFor()
+    const filter = catalog.getByLabel('Session source', { exact: true })
+    if (otherSessions) await filter.waitFor()
+    else {
+      await catalog.waitFor()
+      assert.equal(await filter.count(), 0)
+    }
     const pick = async name => {
+      if (!otherSessions) return
       const radio = catalog.getByRole('radio', { name, exact: true })
       if (await radio.isVisible()) await radio.click()
       else {
@@ -36,7 +45,7 @@ try {
         await page.getByRole('option', { name, exact: true }).click()
       }
     }
-    for (const source of ['All', 'T3', 'Codex', 'Claude']) {
+    for (const source of otherSessions ? ['All', 'T3', 'Codex', 'Claude'] : []) {
       const response = page.waitForResponse(response => response.url().includes('/api/v1/executors/executor-sessions/catalog')
         && new URL(response.url()).searchParams.get('source') === source.toLowerCase())
       // All may already be cached; reload after selecting to inspect a real response.
@@ -98,7 +107,8 @@ try {
     }
     await pick('Codex')
     const open = catalog.getByRole('button', { name: /^Open / }).first()
-    if (await open.count()) {
+    if (!otherSessions) flows.push({ width, source: 'T3', outcome: 'other-sessions-off' })
+    else if (await open.count()) {
       await open.click()
       await page.waitForURL(current => current.searchParams.get('source') === 'codex' && /\/sessions\/|\/dev\/[^/]+\/[^/]+/.test(current.pathname))
       const exact = page.url()

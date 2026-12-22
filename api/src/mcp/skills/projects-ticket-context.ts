@@ -40,7 +40,7 @@ export const ticketContextSkill: SectionSkill = {
     'document → ticket: nessie_task_document_link_add. Unreadable links are left out of the list.',
   ],
   steps: [
-    { by: 'agent', text: 'Find it: nessie_task_search `text` (title words, id or mirrored key), with `projectId` or '
+    { by: 'agent', text: 'Find it: nessie_task_search `text` (title words, id, or a key like ERP-42), with `projectId` or '
       + '`boardId`. Short cards; while the answer has more, pass its next cursor as `cursor`.' },
     { by: 'agent', text: 'Read it: nessie_task_get `taskId` gives fields, description, labels, files and comment count, '
       + 'plus the linked documents this person may read. Say why if it gives no documents.' },

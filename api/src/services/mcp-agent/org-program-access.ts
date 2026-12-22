@@ -45,7 +45,7 @@ export async function discoverOrgProgramAccess(deps: RouteDeps, actor: Authorize
   for (const credential of candidates) {
     try {
       // Standing discovery records the organisations authorised by the live grant without touching its idle clock.
-      await standingTeams(prisma, credential, agentGrantDeps(deps))
+      await standingTeams(prisma, credential, agentGrantDeps(deps), undefined, false)
     } catch (error) {
       if (!(error instanceof TeamDirectoryError)) throw error
       if (error.retryable) complete = false

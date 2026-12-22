@@ -8,6 +8,7 @@ import {
   TaskPrioritySchema,
   statusToCategory,
   taskEvalProgress,
+  ticketKey,
 } from '@nessie/schemas'
 import {
   repaintProjectBoards,
@@ -17,6 +18,7 @@ import {
 import { lockSharedBoard, sharedBoardRecipient } from './shared-board-access.js'
 import { registerSharedTicketComments } from './shared-ticket-comments.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { sharedProjectTeam } from '../services/project-shared-teams.js'
 import type { RouteDeps } from './types.js'
 
 const paramsSchema = z.object({ shareId: z.string().uuid() })
@@ -43,10 +45,16 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
     const rows = await prisma.resourceShare.findMany({
       where: viewer.where,
       orderBy: { id: 'asc' },
-      select: { id: true, effectiveAccess: true, board: { select: { name: true, systemNameKey: true } } },
+      select: {
+        id: true, effectiveAccess: true, sourceExternalTeamId: true,
+        board: { select: { name: true, systemNameKey: true } },
+      },
     })
     return createApiResponse(
-      rows.flatMap((row) => (row.board ? [{ id: row.id, access: row.effectiveAccess, ...row.board }] : [])),
+      rows.flatMap((row) => (row.board ? [{
+        id: row.id, access: row.effectiveAccess, ...row.board,
+        sourceTeam: sharedProjectTeam(row.sourceExternalTeamId),
+      }] : [])),
     )
   })
 
@@ -75,6 +83,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
               take: BOARD_TASK_LIMIT + 1,
               select: {
                 id: true,
+                number: true,
                 status: true,
                 priority: true,
                 assigneeUserId: true,
@@ -98,6 +107,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
               .map(({ placements, externalLink, _count, evals, ...task }) =>
                 BoardTaskRecordSchema.parse({
                   ...task,
+                  key: ticketKey(board.project.abbreviation, task.number),
                   createdAt: task.createdAt.toISOString(),
                   updatedAt: task.updatedAt.toISOString(),
                   archivedAt: task.archivedAt?.toISOString() ?? null,

@@ -66,6 +66,12 @@
       "Altere-a em <strong>Definições</strong> → <strong>Geral</strong> → <strong>Visibilidade</strong>. A página indica o que a alteração significa assim que a faz."
     ]
   },
+  "sharedTeams": {
+    "title": "Projetos partilhados com outra equipe",
+    "text": [
+      "Quando um quadro de um projeto é partilhado com outra equipe, a pequena imagem dessa equipe aparece ao lado do nome do projeto nas listas e no topo do projeto. Um quadro recebido mostra a imagem da equipe de onde veio."
+    ]
+  },
   "agents": {
     "title": "Agentes num projeto",
     "text": [
