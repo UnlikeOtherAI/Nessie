@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Byrjaðu",
       "title": "Byrjaðu með Nessie",
-      "summary": "Skráðu þig inn í Nessie Cloud, finndu teymið þitt eða settu Nessie-vettvanginn upp á innviðum fyrirtækisins sem fyrirtækjaviðskiptavinur."
+      "summary": "Skráðu þig inn í Nessie Cloud, finndu teymið þitt eða settu Nessie upp á eigin þjóni."
     },
     "api": {
       "navLabel": "API",

@@ -265,7 +265,7 @@
       "A tároló szabályai és a CTO-nak adott kiadási utasítások határozzák meg, ki egyesíthet. A Nessie nem kerüli meg az ágvédelmet.",
       "A staging-ellenőrzés összeveti a staging által jelentett verziót azzal, amelyet jóváhagynak. A munkaterület kiadási szabályzatában meg kell adni egy staging-címet; ha nincs staging oldala, távolítsa el a lépést.",
       "Ha kiadás után egy élő ellenőrzés nem sikerül, a jegy az okkal együtt visszakerül a <strong>Folyamatban</strong> állapotba. Új kiadás után válassza az <strong>Újraellenőrzés</strong> lehetőséget.",
-      "A munkafolyamatok az üzemeltetett Nessie-n futnak. A gépeire csak a Nessie Computer alkalmazást telepíti. A teljes Nessie-platform saját infrastruktúrán való futtatása külön vállalati megállapodás."
+      "A munkafolyamatok a Nessie Cloudon vagy a saját üzemeltetésű platformján futnak. Gép csatlakoztatásához telepítse rá a Nessie Computert."
     ]
   }
 }

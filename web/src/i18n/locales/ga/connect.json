@@ -8,7 +8,7 @@
     "heading": "An seoladh",
     "intro": "Úsáid an seoladh ginearálta MCP le haghaidh Claude agus cliaint shaincheaptha eile.",
     "summary": "Maidir le haip AI a thacaíonn le MCP cianda le OAuth, cóipeáil an seoladh seo. Osclaíonn Nessie scáileán sínithe isteach agus ceadaithe a thaispeánann an aip agus cá bhfillfidh tú.",
-    "apiAddress": "Is féidir leat <code>{{apiEndpoint}}</code> a úsáid freisin. Maidir le himscaradh fiontraíochta, cóipeáil seoladh an fhreastalaí in <strong>Your settings › Security › Nessie MCP</strong>."
+    "apiAddress": "Is féidir leat <code>{{apiEndpoint}}</code> a úsáid freisin. Nuair a dhéanann tú féinóstáil, cóipeáil seoladh an fhreastalaí in <strong>Your settings › Security › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Sínigh isteach le do ghnáthchuntas Nessie, roghnaigh foireann agus seiceáil na ceadanna a thugann tú do ChatGPT. San fhoireann sin, is féidir leat iarraidh air tionscadal a aimsiú, ticéad a nuashonrú, doiciméid a liostú agus a léamh, dréacht de dhoiciméad a chruthú nó a chur in eagar, scarbhileog a chur in eagar, taifead custaiméara a chuardach, teachtaireachtaí isteach ó chustaiméirí a léamh nó dréacht de nuachtlitir a ullmhú. Is féidir leat teachtaireacht leantach a ullmhú sa bhosca amach freisin, nó cainéal nó uimhir theileafóin atá in úsáid ag an bhfoireann cheana féin a chuardach.",

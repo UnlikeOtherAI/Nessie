@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "A platform hosztolása vállalati infrastruktúrán",
-    "intro": "A vállalati ügyfelek a Nessie-platformot saját szervezetük infrastruktúráján telepíthetik. Telepítési segítségért írj a <email/> címre. Ha azt szeretnéd, hogy az ügynökök a saját gépeden dolgozzanak, <computers>telepítsd a Nessie Computert</computers>, és csatlakoztasd a csapatodhoz.",
+    "heading": "Futtasd a Nessie-t a saját gépeden",
+    "intro": "Ha egy számítógépet meglévő csapathoz szeretnél csatlakoztatni, <computers>telepítsd a Nessie Computert</computers>. A teljes platform futtatásához kövesd az alábbi lépéseket.",
+    "prepare": "Telepítsd a Gitet, a Basht és a Dockert a Compose v2-vel. Kezdés előtt nézd meg a <guide>beállítási útmutatóban</guide> a csomaghozzáférést és a konfigurációt.",
+    "open": "Ha a szolgáltatások készen állnak, nyisd meg a <app>Nessie</app>-t ezen a gépen. Az API-tól kapott privát beállítási linkkel hozd létre az első tulajdonosi fiókot. Ezt a helyi telepítést ne tedd elérhetővé a nyilvános internetről.",
+    "production": "Telepítés szerverre",
     "items": [
       "<strong>PostgreSQL <code>pgvector</code>-rel.</strong> Kötelező, és nem helyettesíthető: a migrációk lefuttatják a <code>CREATE EXTENSION vector</code> parancsot, és <code>vector(1024)</code> oszlopokat hoznak létre. Éles környezetben a <code>pgvector/pgvector:pg17</code> fut.",
       "<strong>Node 22 és pnpm.</strong> Az <code>infrastructure/docker/</code> minden Dockerfile-ja a <code>node:22-slim</code> alapra épít, a tároló pedig a gyökérben lévő <code>package.json</code>-ban rögzíti a csomagkezelő verzióját (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Futtatás egyetlen gépen fejlesztéshez",
-    "intro": "A tároló egy kizárólag adatbázist tartalmazó Compose-fájlt biztosít; a helyi fejlesztési ciklushoz ennyi szükséges.",
-    "afterInstall": "A konténer a Postgrest az <code>55432</code> porton teszi elérhetővé; a felhasználó, a jelszó és az adatbázis neve egyaránt <code>nessie</code>. Tegye a kapcsolati karakterláncot a tároló gyökerében lévő <code>.env</code> fájlba, amelyet az API fejlesztői parancsfájlja olvas, majd futtassa a migrációkat, és egyszer építse fel a workert, mert helyi módban az API a lefordított <code>dist</code> könyvtárból tölti be:",
+    "intro": "A forráskódból való fordításhoz hozzáférés kell a privát deep.agent és remember.ninja csomagokhoz. Az előfeltételeket a <guide>beállítási útmutatóban</guide> találod.",
+    "afterInstall": "A fejlesztői adatbázis az 55432-es porton figyel. Az alábbi parancsokhoz állítsd be a <code>DATABASE_URL</code> értéket.",
     "afterEnv": "A <code>pnpm dev</code> párhuzamosan futtatja az API-t és az admint hot reloaddal az 5454-es és 5455-ös porton. Ellenőrizze, hogy az API válaszol-e a <code>GET /api/health</code> kérésre."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Telepítés Docker Compose használatával",
-    "intro": "Másolja az <code>.env.prod.example</code> fájlt <code>.env</code> néven a <code>docker-compose.prod.yml</code> mellé, töltse ki, majd indítsa el az adatbázist, építsen, futtassa a migrációkat, végül indítsa el a szolgáltatásokat. A sorrend fontos: a migrációknak és az alapadatok betöltésének már futó adatbázison kell lefutniuk, mielőtt bármely szolgáltatás kéréseket fogadna.",
+    "intro": "Az éles Compose-fájl kifejezetten a Nessie Cloudhoz készült. Privát fordítási függőségeket, külső hálózatokat és szolgáltatási hitelesítő adatokat igényel. Mielőtt a saját infrastruktúrádhoz igazítod, nézd át a <guide>telepítési követelményeket</guide>.",
     "lint": "Az éles Dockerfile-ok minden csomagnál a lintelést futtatják az építés előtt, ezért lintelési hiba esetén az építés is meghiúsul.",
     "reconcile": {
       "heading": "A reconcile lépés nem hagyható ki",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Egy gép vagy felügyelt felhő",
-    "proven": "A fent leírt egygépes Docker Compose-telepítés az igazolt útvonal: ezt használja a projekt éles rendszere is egyetlen szerveren, ahol az adatbázis, az objektumtároló, az API, a worker, az admin és a webhely konténerként, közös fordított proxy mögött fut.",
+    "proven": "A Nessie Cloud az adatbázist, a tárhelyet, az API-t, a workert, az admint és a webhelyet egy fordított proxy mögött futtatja. A helyi telepítés egyetlen gépen való használatra szolgál.",
     "enforced": "Az egy gépen túli skálázás három dolgot változtat meg, és mindhárom tiltással van kikényszerítve, nem csupán ajánlással. <code>local</code> módon kívül a Nessie külön folyamatokként, több példányban futtatja az API-t és a workert, ezért elutasít minden olyan képességet, amely feltételezi, hogy egyetlen folyamat kezeli a gép lemezét: a fájlrendszeres objektumtárolót (indítási hiba), a <code>docker</code> szolgáltatót használó végrehajtási környezet sablonjait (inaktívak, a létrehozás hangos hibával leáll), valamint a <code>file_read</code>, <code>file_write</code> és <code>file_glob</code> beépített eszközöket (az ügynök által olvasható sikertelen eszközválasz). Minden tiltás megnevezi a beállítást, a módot és a helyette használható megoldást.",
     "cloud": "Felügyelt felhőhöz a tároló Google Cloudra célzó Terraform-fát tartalmaz az <code>infrastructure/terraform/</code> alatt: az API Cloud Run szolgáltatásként legalább egy példánnyal fut — tartós Postgres <code>LISTEN</code> kapcsolatot tart fenn és karbantartási feladatokat futtat, így nullára skálázva leállna a valós idejű kézbesítés —; a worker Cloud Run worker poolként fut, mert nem foglal portot, ezért szolgáltatásként sosem válna üzemképessé. A gördítést migrációs feladat kapuzza, az adatbázis Cloud SQL for PostgreSQL 17, a GCS tárolót pedig az S3-kompatibilis háttérrendszer éri el.",
     "unwalked": "<strong>Ez az útvonal le van írva, de nincs kipróbálva.</strong> A tároló és ez az oldal is egyértelműen jelzi: nincs hozzá Google Cloud-projekt, a konfigurációt nem tervezték meg és nem alkalmazták valódi projekten, a GCS-be irányuló többrészes feltöltést nem tesztelték valódi tárolóval, a worker pool erőforrástípusa nincs ellenőrizve, a megbízható proxyk száma pedig mérendő helyőrző, nem mérési eredmény. Az admin és a nyilvános webhely sincs modellezve. Kezelje ellenőrzendő kiindulópontként, ne támogatott telepítésként.",

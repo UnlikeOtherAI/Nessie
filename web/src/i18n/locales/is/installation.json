@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Hýstu vettvanginn á innviðum fyrirtækisins",
-    "intro": "Fyrirtækjaviðskiptavinir geta sett Nessie-vettvanginn upp á eigin innviðum fyrirtækisins. Fyrir hjálp við uppsetningu skaltu skrifa á <email/>. Til að leyfa umboðsmönnum að vinna á eigin vél skaltu <computers>setja upp Nessie Computer</computers> og tengja það við teymið þitt.",
+    "heading": "Keyrðu Nessie á eigin vél",
+    "intro": "Til að tengja tölvu við teymi sem er þegar til skaltu <computers>setja upp Nessie Computer</computers>. Til að keyra allan vettvanginn skaltu fylgja skrefunum hér að neðan.",
+    "prepare": "Settu upp Git, Bash og Docker með Compose v2. Skoðaðu <guide>uppsetningarleiðbeiningarnar</guide> um aðgang að pökkum og stillingar áður en þú byrjar.",
+    "open": "Þegar þjónusturnar eru tilbúnar skaltu opna <app>Nessie</app> á þessari vél. Notaðu einkatengilinn fyrir uppsetningu frá API-inu til að stofna fyrsta eigandaaðganginn. Hafðu þessa staðbundnu uppsetningu ekki aðgengilega á opna internetinu.",
+    "production": "Uppsetning á netþjóni",
     "items": [
       "<strong>PostgreSQL með <code>pgvector</code>.</strong> Þetta er nauðsynlegt og ekki hægt að skipta því út — yfirfærslurnar keyra <code>CREATE EXTENSION vector</code> og búa til <code>vector(1024)</code> dálka. Í framleiðsluumhverfi er <code>pgvector/pgvector:pg17</code> notað.",
       "<strong>Node 22 og pnpm.</strong> Allar Docker-skrár í <code>infrastructure/docker/</code> byggja á <code>node:22-slim</code>, og pakkastjórinn er festur í rótarskrá <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Keyrsla á einni tölvu fyrir þróun",
-    "intro": "Með geymslunni fylgir Compose-skrá sem inniheldur aðeins gagnagrunninn, sem er allt sem þarf fyrir staðbundna þróun.",
-    "afterInstall": "Gámurinn opnar Postgres á <code>55432</code>; notandinn, lykilorðið og gagnagrunnurinn heita öll <code>nessie</code>. Settu tengistrenginn í <code>.env</code> í rót geymslunnar — þróunarskrift API-sins les hann — keyrðu síðan yfirfærslurnar og smíðaðu vinnsluferlið einu sinni. Í staðbundnum ham hleður API-ið því úr smíðaðri <code>dist</code>-möppu:",
+    "intro": "Til að smíða úr frumkóða þarf aðgang að einkapökkunum deep.agent og remember.ninja. Forkröfurnar eru í <guide>uppsetningarleiðbeiningunum</guide>.",
+    "afterInstall": "Þróunargagnagrunnurinn hlustar á gátt 55432. Stilltu <code>DATABASE_URL</code> fyrir skipanirnar hér að neðan.",
     "afterEnv": "<code>pnpm dev</code> keyrir API-ið og stjórnborðið samhliða með heitri endurhleðslu á 5454 og 5455. Athugaðu hvort API-ið svari <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Uppsetning með Docker Compose",
-    "intro": "Afritaðu <code>.env.prod.example</code> í <code>.env</code> við hliðina á <code>docker-compose.prod.yml</code> og fylltu út stillingarnar. Ræstu síðan gagnagrunninn, smíðaðu, keyrðu yfirfærslur og ræstu þjónusturnar. Röðin skiptir máli: yfirfærslur og grunnfærslur keyra á gagnagrunni sem er þegar ræstur, áður en nokkur þjónusta tekur við beiðnum.",
+    "intro": "Compose-skráin fyrir framleiðsluumhverfið er sérsniðin að Nessie Cloud. Hún krefst lokaðra smíðaháðleika, ytri neta og aðgangsupplýsinga fyrir þjónustur. Farðu yfir <guide>uppsetningarkröfurnar</guide> áður en þú aðlagar hana að þínum innviðum.",
     "lint": "Docker-skrár framleiðsluumhverfis keyra lint-athugun hvers pakka áður en hann er smíðaður, svo lint-villa stöðvar smíðina.",
     "reconcile": {
       "heading": "Samræmingarskrefið er nauðsynlegt",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Ein tölva eða stýrt ský",
-    "proven": "Docker Compose-leiðin á einum hýsli hér að ofan er sú eina sem hefur verið sannreynd: þannig keyrir framleiðsluumhverfi verkefnisins á einum netþjóni, með gagnagrunni, hlutageymslu, API, vinnsluferli, stjórnborði og vefsvæði í gámum fyrir aftan sameiginlegan öfugan milliþjón.",
+    "proven": "Nessie Cloud keyrir gagnagrunninn, geymsluna, API-ið, vinnsluferlið, stjórnborðið og vefsvæðið fyrir aftan öfugan milliþjón. Staðbundin uppsetning er ætluð til notkunar á einni vél.",
     "enforced": "Að skala upp fyrir eina tölvu breytir þremur atriðum, og þeim er framfylgt af kerfinu. Utan <code>local</code>-ham keyrir Nessie API-ið og vinnsluferlið sem aðskilin ferli, og mörg eintök af hvoru. Því er hafnað öllum eiginleikum sem gera ráð fyrir að eitt ferli eigi disk tölvunnar: hlutageymslu á skráakerfi (gangsetning bregst), keyrsluumhverfissniðmátum með <code>docker</code>-þjónustuaðila (óvirkni og skýr bilun við útvegun) og innbyggðu verkfærunum <code>file_read</code>, <code>file_write</code> og <code>file_glob</code> (umboðsaðilinn fær niðurstöðu sem segir að verkfærið hafi brugðist). Hver höfnun nefnir stillinguna, haminn og hvað á að nota í staðinn.",
     "cloud": "Fyrir stýrt ský er Terraform-tré í geymslunni, <code>infrastructure/terraform/</code>, ætlað Google Cloud: API-ið sem Cloud Run-þjónusta með að minnsta kosti einu eintaki — það heldur viðvarandi Postgres-<code>LISTEN</code>-tengingu og keyrir viðhaldsverk, svo rauntímamiðlun stöðvast ef skalað er niður í núll — vinnsluferlið sem Cloud Run-vinnslupottur, því það opnar enga gátt og venjuleg þjónusta yrði aldrei tilbúin; yfirfærsluverk sem skilyrði fyrir hverri útgáfu; Cloud SQL for PostgreSQL 17; og GCS-hólf sem er aðgengilegt um S3-samhæfan bakenda.",
     "unwalked": "<strong>Þessi leið er skjalfest en ekki reynd í framkvæmd.</strong> Geymslan segir það skýrt og þessi síða líka: ekkert Google Cloud-verkefni hefur verið stofnað fyrir hana, ekkert í trénu hefur verið skipulagt eða sett upp á raunverulegu verkefni, fjölhluta upphleðsla í GCS hefur ekki verið prófuð á raunverulegu hólfi, auðlindagerð vinnslupottsins hefur ekki verið sannreynd og fjöldi traustra milliliða er aðeins ómæld staðgengilstala. Stjórnborðið og opinbera vefsvæðið eru ekki skilgreind þar. Líttu á þetta sem upphafspunkt sem þarf að sannreyna, ekki sem studda uppsetningarleið.",

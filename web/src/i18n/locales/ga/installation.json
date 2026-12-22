@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Óstaigh an t-ardán ar bhonneagar fiontraíochta",
-    "intro": "Is féidir le custaiméirí fiontraíochta ardán Nessie a imscaradh ar bhonneagar a n-eagraíochta. Le haghaidh cabhrach imscartha, scríobh chuig <email/>. Chun ligean do ghníomhairí obair ar do mheaisín féin, <computers>suiteáil Nessie Computer</computers> agus ceangail le d’fhoireann é.",
+    "heading": "Rith Nessie ar do mheaisín féin",
+    "intro": "Chun ríomhaire a nascadh le foireann atá ann cheana, <computers>suiteáil Nessie Computer</computers>. Chun an t-ardán iomlán a rith, lean na céimeanna thíos.",
+    "prepare": "Suiteáil Git, Bash agus Docker le Compose v2. Seiceáil an <guide>treoir socraithe</guide> maidir le rochtain ar phacáistí agus cumraíocht sula dtosaíonn tú.",
+    "open": "Nuair a bheidh na seirbhísí réidh, oscail <app>Nessie</app> ar an meaisín seo. Úsáid an nasc socraithe príobháideach ón API chun an chéad chuntas úinéara a chruthú. Coinnigh an tsuiteáil áitiúil seo as an idirlíon poiblí.",
+    "production": "Imscaradh ar fhreastalaí",
     "items": [
       "<strong>PostgreSQL le <code>pgvector</code>.</strong> Tá sé riachtanach agus ní féidir rud eile a chur ina ionad — ritheann na haistrithe <code>CREATE EXTENSION vector</code> agus cruthaíonn siad colúin <code>vector(1024)</code>. Úsáideann an timpeallacht táirgthe <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 agus pnpm.</strong> Tógann gach Dockerfile in <code>infrastructure/docker/</code> ar <code>node:22-slim</code>, agus socraíonn an stór leagan a bhainisteora pacáistí sa fhréamhchomhad <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "É a rith ar mheaisín amháin le haghaidh forbartha",
-    "intro": "Tá comhad Compose sa stór nach bhfuil ann ach bunachar sonraí, agus sin a theastaíonn don timthriall áitiúil.",
-    "afterInstall": "Foilsíonn an coimeádán sin Postgres ar <code>55432</code>, agus <code>nessie</code> mar ainm ar an úsáideoir, ar an bhfocal faire agus ar an mbunachar sonraí. Cuir an teaghrán ceangail i gcomhad <code>.env</code> ag fréamh an stóir — léann script forbartha an API é — ansin cuir na haistrithe i bhfeidhm agus tóg an worker uair amháin, mar sa mhód áitiúil lódálann an API an worker óna <code>dist</code> tógtha:",
+    "intro": "Teastaíonn rochtain ar na pacáistí príobháideacha deep.agent agus remember.ninja chun tógáil ón mbunchód. Úsáid an <guide>treoir socraithe</guide> le haghaidh na réamhriachtanas.",
+    "afterInstall": "Éisteann an bunachar sonraí forbartha ar phort 55432. Socraigh <code>DATABASE_URL</code> do na horduithe thíos.",
     "afterEnv": "Ritheann <code>pnpm dev</code> an API agus an comhéadan riaracháin go comhthreomhar le hathlódáil bheo, ar 5454 agus 5455. Seiceáil gur fhreagair an API le <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Imscaradh le Docker Compose",
-    "intro": "Cóipeáil <code>.env.prod.example</code> go <code>.env</code> in aice le <code>docker-compose.prod.yml</code> agus líon isteach é, ansin cuir an bunachar sonraí ar siúl, tóg, aistrigh agus tosaigh. Tá tábhacht leis an ord: ritheann na haistrithe agus na síolta i gcoinne bunachar sonraí atá ar siúl cheana, sula mbíonn aon seirbhís ag freastal.",
+    "intro": "Baineann an comhad Compose táirgthe go sonrach le Nessie Cloud. Teastaíonn spleáchais tógála phríobháideacha, líonraí seachtracha agus dintiúir seirbhíse uaidh. Déan athbhreithniú ar na <guide>riachtanais imscartha</guide> sula gcuireann tú in oiriúint do do bhonneagar é.",
     "lint": "Ritheann Dockerfiles na timpeallachta táirgthe lint gach pacáiste sula dtógann siad é, mar sin is teip tógála í teip lint.",
     "reconcile": {
       "heading": "Tá an chéim réitigh riachtanach",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Meaisín amháin, nó néal bainistithe",
-    "proven": "Is é an bealach Docker Compose ar óstach amháin thuas an ceann atá cruthaithe: sin a ritheann timpeallacht táirgthe an tionscadail féin, ar fhreastalaí amháin, agus an bunachar sonraí, stóráil oibiachtaí, API, worker, comhéadan riaracháin agus suíomh mar choimeádáin taobh thiar de sheachfhreastalaí droim ar ais comhroinnte.",
+    "proven": "Ritheann Nessie Cloud an bunachar sonraí, an stóráil, an API, an worker, an comhéadan riaracháin agus an suíomh gréasáin taobh thiar de sheachfhreastalaí droim ar ais. Is le húsáid ar aon mheaisín amháin í suiteáil áitiúil.",
     "enforced": "Athraíonn scálú thar mheaisín amháin trí rud, agus cuirtear na trí cinn i bhfeidhm seachas iad a mholadh amháin. Lasmuigh den mhód <code>local</code> ritheann Nessie an API agus an worker mar phróisis ar leith, agus roinnt cóipeanna de gach ceann, mar sin diúltaítear d’aon chumas a ghlacann leis gur le próiseas amháin diosca an mheaisín: stóráil oibiachtaí sa chóras comhad (teip tosaithe), teimpléid timpeallachta forghníomhaithe leis an soláthraí <code>docker</code> (neamhghníomhach, agus teipeann soláthar go soiléir), agus na huirlisí ionsuite <code>file_read</code>, <code>file_write</code> agus <code>file_glob</code> (toradh uirlise teipthe is féidir leis an ngníomhaire a léamh). Ainmníonn gach diúltú an socrú, an mód agus cad atá le húsáid ina ionad.",
     "cloud": "Le haghaidh néal bainistithe tá crann Terraform sa stór in <code>infrastructure/terraform/</code> a dhíríonn ar Google Cloud: an API mar sheirbhís Cloud Run le híosmhéid aon ásc amháin — coinníonn sé cliant leanúnach Postgres <code>LISTEN</code> agus ritheann sé scuabthaí cothabhála, mar sin stopann scálú go nialas seachadadh fíor-ama — an worker mar chomhthiomsú worker Cloud Run, mar ní cheanglaíonn sé port agus ní bheadh Service réidh riamh, post aistrithe a rialaíonn gach rolladh amach, Cloud SQL do PostgreSQL 17, agus buicéad GCS a shroichtear tríd an inneall atá comhoiriúnach le S3.",
     "unwalked": "<strong>Tá an bealach sin scríofa, ach níor triaileadh é.</strong> Deir an stór é sin go soiléir, agus déanann an leathanach seo amhlaidh freisin: níl aon tionscadal Google Cloud ann dó, níor pleanáladh ná níor cuireadh aon rud sa chrann i bhfeidhm i gcoinne fíorthionscadail, níl an bealach uaslódála ilchodach chuig GCS tástáilte i gcoinne fíorbhuicéid, níl an cineál acmhainne comhthiomsaithe worker bailíochtaithe, agus is ionadchoinneálaí atá le tomhas é líon na leannlusanna seachfhreastalaí iontaofa ann seachas tomhas. Níl an comhéadan riaracháin ná an suíomh poiblí múnlaithe ann ar chor ar bith. Caith leis mar phointe tosaigh a fhíoraíonn tú, seachas imscaradh a dtacaítear leis.",

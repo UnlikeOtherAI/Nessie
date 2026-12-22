@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Hosti platvorm ettevõtte taristus",
-    "intro": "Ettevõttekliendid saavad juurutada Nessie platvormi oma organisatsiooni taristus. Juurutamisabi saamiseks kirjuta aadressile <email/>. Agentide oma masinas töötamiseks <computers>paigalda Nessie Computer</computers> ja ühenda see oma meeskonnaga.",
+    "heading": "Käitage Nessie't oma masinas",
+    "intro": "Arvuti ühendamiseks olemasoleva meeskonnaga <computers>paigalda Nessie Computer</computers>. Kogu platvormi käitamiseks järgi allolevaid samme.",
+    "prepare": "Paigalda Git, Bash ja Docker koos Compose v2-ga. Enne alustamist vaata <guide>seadistusjuhendist</guide>, mida on vaja pakettidele juurdepääsuks ja seadistamiseks.",
+    "open": "Kui teenused on valmis, ava selles masinas <app>Nessie</app>. Esimese omanikukonto loomiseks kasuta API privaatset seadistuslinki. Hoia see kohalik paigaldus avalikust internetist eemal.",
+    "production": "Juurutamine serverisse",
     "items": [
       "<strong>PostgreSQL koos <code>pgvector</code>-iga.</strong> See on kohustuslik ja seda ei saa millegagi asendada: migratsioonid käivitavad <code>CREATE EXTENSION vector</code> ning loovad <code>vector(1024)</code> veerud. Tootmiskeskkond kasutab <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 ja pnpm.</strong> Kõik kataloogi <code>infrastructure/docker/</code> Dockerfile'id põhinevad kujutisel <code>node:22-slim</code> ning hoidla paketihaldur on määratud juurkataloogi failis <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Ühes masinas käitamine arenduseks",
-    "intro": "Hoidlas on Compose'i fail, mis käivitab ainult andmebaasi — kohalikuks arenduseks sellest piisab.",
-    "afterInstall": "Konteiner avaldab Postgresi pordil <code>55432</code>; kasutaja, parooli ja andmebaasi nimi on kõigil <code>nessie</code>. Lisage ühendusstring hoidla juurkataloogi <code>.env</code>-faili — API arendusskript loeb seda — ning seejärel käivitage migratsioonid ja ehitage töötleja üks kord. Kohalikus režiimis laadib API töötleja ehitatud <code>dist</code>-kataloogist:",
+    "intro": "Lähtekoodist ehitamiseks on vaja juurdepääsu privaatsetele pakettidele deep.agent ja remember.ninja. Eeltingimused leiad <guide>seadistusjuhendist</guide>.",
+    "afterInstall": "Arendusandmebaas kuulab pordil 55432. Määra allolevate käskude jaoks <code>DATABASE_URL</code>.",
     "afterEnv": "<code>pnpm dev</code> käivitab API ja haldusliidese paralleelselt koos kuuma taaslaadimisega portidel 5454 ja 5455. Kontrollige API vastust päringuga <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Juurutamine Docker Compose'iga",
-    "intro": "Kopeerige <code>.env.prod.example</code> faili <code>.env</code> nime all faili <code>docker-compose.prod.yml</code> kõrvale ja täitke seaded. Seejärel käivitage andmebaas, ehitage rakendus, rakendage migratsioonid ja käivitage teenused. Järjekord on tähtis: migratsioonid ja algandmed tuleb laadida juba töötavasse andmebaasi enne, kui ükski teenus päringuid vastu võtab.",
+    "intro": "Tootmise Compose'i fail on mõeldud konkreetselt Nessie Cloudile. See nõuab privaatseid ehitussõltuvusi, väliseid võrke ja teenuste mandaate. Enne selle kohandamist oma taristule vaata üle <guide>juurutamise nõuded</guide>.",
     "lint": "Tootmiskeskkonna Dockerfile'id käivitavad iga paketi lintimise enne selle ehitamist, nii et lintimise viga peatab ehituse.",
     "reconcile": {
       "heading": "Kooskõlastamise samm on kohustuslik",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Üks masin või hallatav pilv",
-    "proven": "Ülal kirjeldatud ühe serveri Docker Compose'i lahendus on ainus tõestatud variant: projekti enda tootmiskeskkond töötab nii ühel serveril, kus andmebaas, objektisalvestus, API, töötleja, haldusliides ja veebisait on konteineritena ühise pöördpuhverserveri taga.",
+    "proven": "Nessie Cloud käitab andmebaasi, salvestust, API-t, töötlejat, haldusliidest ja veebisaiti pöördpuhverserveri taga. Kohalik paigaldus on mõeldud kasutamiseks ühes masinas.",
     "enforced": "Ühelt masinalt suuremaks skaleerimine muudab kolme asja ning nende piirangud on jõustatud, mitte pelgalt soovituslikud. Väljaspool režiimi <code>local</code> käituvad API ja töötleja eraldi protsessidena ning kummastki võib olla mitu koopiat. Seetõttu keelatakse kõik funktsioonid, mis eeldavad, et üks protsess omab masina ketast: failisüsteemil põhinev objektisalvestus (käivitustõrge), <code>docker</code>-pakkujaga täitmiskeskkonna mallid (ei tööta ja ettevalmistamine ebaõnnestub selgelt) ning sisseehitatud tööriistad <code>file_read</code>, <code>file_write</code> ja <code>file_glob</code> (agent saab lugeda ebaõnnestunud tööriistatulemust). Iga keeldumine nimetab seade, režiimi ja sobiva alternatiivi.",
     "cloud": "Hallatava pilve jaoks sisaldab hoidla Google Cloudi sihtivat Terraformi kataloogi <code>infrastructure/terraform/</code>. Seal käitatakse API-d Cloud Runi teenusena vähemalt ühe eksemplariga — see hoiab püsivat Postgresi <code>LISTEN</code>-ühendust ja käivitab hooldustöid, nii et nullini skaleerimine peataks reaalajas edastuse. Töötleja on Cloud Runi töötajate kogum, sest see ei ava porti ja teenusena ei muutuks kunagi valmisolevaks. Iga väljalaset piirab migratsioonitöö. Lisaks on kasutusel Cloud SQL for PostgreSQL 17 ja GCS-i salvestusruum, millele pääseb ligi S3-ühilduva taustsüsteemi kaudu.",
     "unwalked": "<strong>See lahendus on kirja pandud, kuid läbi proovimata.</strong> Nii ütleb hoidla ja nii ütleb ka see leht: selle jaoks pole Google Cloudi projekti loodud, ühtki konfiguratsiooni pole päris projekti põhjal kavandatud ega rakendatud, GCS-i mitmeosalise üleslaadimise rada pole päris salvestusruumis testitud, töötajate kogumi ressursitüüp on valideerimata ja usaldatud puhverserveri hüpete arv on mõõtmata kohatäitja. Ka haldusliidest ega avalikku veebisaiti pole seal kirjeldatud. Käsitlege seda kontrollimist vajava lähtekohana, mitte toetatud juurutusena.",

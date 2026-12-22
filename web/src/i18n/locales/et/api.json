@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Baas-URL",
-    "origin": "Nessie Cloud pakub API-d aadressil https://api.nessie.works. Platvormi iseseisev majutamine on mõeldud ettevõtetele; selle baas-URL on see algus, millel nende kasutus API-d pakub — operaator seab selle väärtuseks <code>NESSIE_API_PUBLIC_URL</code>, ja sama väärtust kasutab API siis, kui ta peab ise looma absoluutse URL-i. Meie käitatavas instantsis on see <code>https://api.nessie.works</code>; <code>pnpm dev</code>-ga käivitatud arendusinstants vastab aadressil <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud kasutab aadressi <code>https://api.nessie.works</code>. Kui majutad ise, kasuta API aadressi, mis on määratud muutujas <code>NESSIE_API_PUBLIC_URL</code>. Käsu <code>pnpm dev</code> vaikeaadress on <code>http://localhost:5454</code>.",
     "cors": "Admini veebirakendus on teine päritolu kui API, seega on brauseriklientidele kehtiv CORS-i lubatud päritolude loend (<code>NESSIE_CORS_ORIGINS</code>). Skriptist või serverist tulevatel päringutel pole päritolu, mida kontrollida, ja need ei puuduta seda."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Tokeni hankimine",
       "session": "<code>POST /api/auth/session</code> loob seansi. See vastab juurdepääsutokeni ja kutsuja identiteediga ning seab taastamistokeni eraldi HTTP-only küpsisena.",
-      "modes": "Hostitud ja ettevõtete juurutustes kasuta seadistatud identiteedipakkujat. Kohalik režiim aktsepteerib e-posti ja parooli ainult kohaliku konto puhul organisatsioonis, millel pole välist identiteediseost."
+      "modes": "Pilve- ja isemajutatud juurutustes kasuta seadistatud identiteedipakkujat. Kohalik režiim aktsepteerib e-posti ja parooli ainult kohaliku konto puhul organisatsioonis, millel pole välist identiteediseost."
     },
     "sso": {
       "heading": "Sisselogimine identiteedipakkuja kaudu",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Kontrolli API-ühendust",
     "text": [
-      "Proovi avalikku tervisekontrolli lõpp-punkti, et kontrollida API hosti enne märgi saatmist. Ettevõtte hostingu puhul asenda see oma juurutuse API-hostiga."
+      "Enne märgi saatmist proovi avalikku tervisekontrolli lõpp-punkti, et kontrollida API hosti. Kui majutad ise, asenda see oma juurutuse API-hostiga."
     ],
     "after": [
       "Pärast sisselogimist kutsu seansikandemärgiga <code>GET /api/auth/me</code> ning kontrolli tagastatud identiteeti ja meeskonda enne meeskonnaandmete lugemist või kirjutamist. Hoia kandemärki ja uuendamisküpsist kliendi privaatses salvestis. MCP-d kasutava AI-rakenduse puhul järgi juhendit <mcp>MCP ja ühendatud tööriistad</mcp>."

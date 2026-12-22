@@ -1,5 +1,5 @@
 {
-  "intro": "Installa Nessie Computer sulla macchina che eseguirà il lavoro, sotto l'account che possiede le cartelle e i programmi che vuoi usare. Si connette al tuo team Nessie. L'hosting della piattaforma Nessie stessa è una configurazione enterprise separata.",
+  "intro": "Installa Nessie Computer sulla macchina che eseguirà il lavoro, sotto l'account che possiede le cartelle e i programmi che vuoi usare. Si connette al tuo team Nessie. L'hosting della piattaforma Nessie è un’installazione separata.",
   "downloads": "Download",
   "guide": "Installare Nessie Computer",
   "macos": {

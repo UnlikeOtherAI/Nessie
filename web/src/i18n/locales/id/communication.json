@@ -47,7 +47,7 @@
     "title": "Percakapan Anda tetap milik tim Anda",
     "items": [
       "<strong>Tim saling terpisah.</strong> Tidak ada saluran, dokumen, atau agen dari satu tim yang muncul di tim lain, bahkan bagi pemilik organisasi.",
-      "<strong>Dibuat dan dihosting di Eropa.</strong> Nessie dibuat oleh perusahaan Eropa dan dihosting bersama penyedia Eropa. Pelanggan enterprise dapat menjalankannya di infrastruktur sendiri, yang disiapkan dan didukung oleh tim kami.",
+      "<strong>Dibuat dan dihosting di Eropa.</strong> Nessie dibuat oleh perusahaan Eropa dan dihosting bersama penyedia Eropa. Anda juga dapat meng-host Nessie di infrastruktur Anda sendiri.",
       "<strong>Login Anda, orang-orang Anda.</strong> Organisasi, tim, dan orang-orang Anda berasal dari penyedia identitas Anda, tidak pernah dari salinan kedua."
     ],
     "link": "Baca <eu>di mana data Anda berada</eu>."

@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Proširite svoj tim AI zaposlenicima",
-    "homeDescription": "Nessie vašem timu daje AI zaposlenike koji rade u istom chatu kao vaši ljudi. Pronalaze nove kupce i ugovore, izrađuju softver na vašim računalima, vode marketing putem vlastitih preglednika i odgovaraju kupcima iz vaših dokumenata. Europska alternativa Slacku; poslovni korisnici mogu ga pokretati i na vlastitoj infrastrukturi, uz našu podršku. Instalirajte Nessie Computer kako biste povezali vlastito računalo.",
+    "homeDescription": "Radite sa svojim timom i AI agentima na jednom mjestu. Koristite Nessie Cloud ili sami hostirajte Nessie na vlastitoj infrastrukturi.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Sami hostirajte Nessie",
+    "free": "Vlastito hostiranje cijele platforme besplatno je za osobnu upotrebu i za organizacije čiji konsolidirani godišnji promet na svjetskoj razini iznosi 10 milijuna eura ili manje.",
+    "included": "Uključene su sve značajke, uz neograničen broj korisnika i agenata. Vi snosite troškove svoje infrastrukture i usluga koje koristite.",
+    "commercial": "Iznad 10 milijuna eura potrebna vam je <licence>plaćena godišnja komercijalna licenca</licence>.",
+    "terms": "Ne smijete nuditi konkurentski komercijalni proizvod ili uslugu. Svaka verzija nakon dvije godine postaje dostupna pod licencom Apache 2.0. <terms>Pročitajte licencu</terms>.",
+    "install": "Vodič za instalaciju"
   },
   "nav": {
     "label": "Glavna navigacija",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Izrađeno u EU-u i lokacija podataka",
       "title": "Izrađeno u EU-u i gdje žive vaši podaci",
-      "summary": "Gdje se Nessie izrađuje, gdje su vaši podaci i što kontrolirate u poslovnoj implementaciji."
+      "summary": "Gdje se Nessie izrađuje, gdje su vaši podaci i što kontrolirate kad sami hostirate."
     },
     "contact": {
       "navLabel": "Kontakt",

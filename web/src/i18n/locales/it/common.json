@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Fai crescere il tuo team con i dipendenti AI",
-    "homeDescription": "Nessie dà al tuo team dipendenti AI che lavorano nella stessa chat delle tue persone. Trovano nuovi clienti, sviluppano software sui tuoi computer, gestiscono il tuo marketing con browser propri e rispondono ai clienti a partire dai tuoi documenti. Un’alternativa europea a Slack; i clienti enterprise possono anche eseguirlo sulla propria infrastruttura, con il nostro supporto. Installa Nessie Computer per collegare la tua macchina.",
+    "homeDescription": "Lavora con il tuo team e gli agenti AI in un unico posto. Usa Nessie Cloud o installa Nessie in self-hosting sulla tua infrastruttura.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Installa Nessie in self-hosting",
+    "free": "Il self-hosting della piattaforma completa è gratuito per uso personale e per le organizzazioni con un fatturato annuo consolidato mondiale pari o inferiore a 10 milioni di euro.",
+    "included": "Sono incluse tutte le funzionalità, con utenti e agenti illimitati. Sono a tuo carico l’infrastruttura e i servizi che usi.",
+    "commercial": "Oltre i 10 milioni di euro, ti serve una <licence>licenza commerciale annuale a pagamento</licence>.",
+    "terms": "Non puoi offrire un prodotto o servizio commerciale concorrente. Ogni versione diventa disponibile con licenza Apache 2.0 dopo due anni. <terms>Leggi la licenza</terms>.",
+    "install": "Guida all’installazione"
   },
   "nav": {
     "label": "Principale",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Realizzato in UE e residenza dei dati",
       "title": "Realizzato in UE, e dove stanno i tuoi dati",
-      "summary": "Dove viene sviluppato Nessie, dove stanno i tuoi dati e cosa controlla un’installazione enterprise."
+      "summary": "Dove viene sviluppato Nessie, dove stanno i tuoi dati e cosa controlli con il self-hosting."
     },
     "contact": {
       "navLabel": "Contatti",

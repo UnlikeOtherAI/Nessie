@@ -8,7 +8,7 @@
     "heading": "Alamatnya",
     "intro": "Gunakan alamat MCP umum untuk Claude dan klien kustom lainnya.",
     "summary": "Untuk aplikasi AI yang mendukung MCP jarak jauh dengan OAuth, salin alamat ini. Nessie membuka layar login dan persetujuan yang menunjukkan aplikasi dan tujuan Anda akan kembali.",
-    "apiAddress": "Anda juga dapat menggunakan <code>{{apiEndpoint}}</code>. Untuk deployment enterprise, salin alamat server di <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>."
+    "apiAddress": "Anda juga dapat menggunakan <code>{{apiEndpoint}}</code>. Saat meng-host sendiri, salin alamat server di <strong>Pengaturan Anda › Keamanan › Nessie MCP</strong>."
   },
   "chatgpt": {
     "scope": "Masuk dengan akun Nessie yang biasa Anda gunakan, pilih tim, lalu periksa izin yang Anda berikan kepada ChatGPT. Di tim itu, Anda dapat memintanya mencari proyek, memperbarui tiket, menampilkan daftar dokumen dan membacanya, membuat atau mengedit draf dokumen, mengedit lembar kerja, mencari data pelanggan, membaca kotak masuk pelanggan, atau menyiapkan draf buletin. Anda juga dapat menyiapkan pesan tindak lanjut di kotak keluar atau mencari kanal maupun nomor telepon yang sudah digunakan tim.",

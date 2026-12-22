@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL di base",
-    "origin": "Nessie Cloud serve l’API su https://api.nessie.works. L’installazione self-hosted della piattaforma è riservata ai clienti enterprise; il suo URL di base è l’origine su cui la loro distribuzione serve l’API. L’operatore lo imposta come <code>NESSIE_API_PUBLIC_URL</code>, e lo stesso valore è quello che l’API usa quando deve generare un URL assoluto. Sull’istanza che gestiamo è <code>https://api.nessie.works</code>; un’istanza di sviluppo avviata con <code>pnpm dev</code> risponde su <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud usa <code>https://api.nessie.works</code>. Con il self-hosting, usa l’indirizzo dell’API impostato in <code>NESSIE_API_PUBLIC_URL</code>. L’indirizzo predefinito con <code>pnpm dev</code> è <code>http://localhost:5454</code>.",
     "cors": "L’app web di amministrazione ha un’origine diversa da quella dell’API, quindi i client nel browser sono soggetti a una lista di origini consentite CORS (<code>NESSIE_CORS_ORIGINS</code>). Le richieste da uno script o da un server non hanno un’origine da verificare e non ne sono interessate."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Ottenere un token",
       "session": "<code>POST /api/auth/session</code> genera una sessione. Risponde con il token di accesso e l’identità del chiamante, e imposta il token di rinnovo come cookie HTTP-only separato.",
-      "modes": "Usa il provider di identità configurato nelle implementazioni hosted e enterprise. La modalità locale accetta solo un email e una password per un account locale in un'organizzazione senza associazione esterna di identità."
+      "modes": "Usa il provider di identità configurato nelle implementazioni cloud e self-hosted. La modalità locale accetta solo un email e una password per un account locale in un'organizzazione senza associazione esterna di identità."
     },
     "sso": {
       "heading": "Accesso tramite un provider di identità",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Verifica la tua connessione all'API",
     "text": [
-      "Prova l'endpoint pubblico di salute per verificare l'host dell'API prima di inviare un token. Per l'hosting enterprise, sostituisci l'host dell'API della tua implementazione."
+      "Prova l'endpoint pubblico di salute per verificare l'host dell'API prima di inviare un token. Con il self-hosting, sostituiscilo con l'host dell'API della tua implementazione."
     ],
     "after": [
       "Dopo l'autenticazione, chiama <code>GET /api/auth/me</code> con il tuo token bearer di sessione e verifica l'identità e il team restituiti prima di leggere o scrivere dati del team. Tieni il token bearer e il cookie di rinnovo nello storage privato del tuo client. Per un'app AI che usa MCP, segui <mcp>MCP and connected tools</mcp>."

@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Host platform di infrastruktur enterprise",
-    "intro": "Pelanggan enterprise dapat menerapkan platform Nessie di infrastruktur organisasi mereka. Untuk bantuan deployment, tulis ke <email/>. Untuk memungkinkan agen bekerja di mesin Anda sendiri, <computers>instal Nessie Computer</computers> lalu hubungkan ke tim Anda.",
+    "heading": "Jalankan Nessie di mesin Anda sendiri",
+    "intro": "Untuk menghubungkan komputer ke tim yang sudah ada, <computers>instal Nessie Computer</computers>. Untuk menjalankan seluruh platform, ikuti langkah-langkah di bawah.",
+    "prepare": "Instal Git, Bash, dan Docker dengan Compose v2. Periksa <guide>panduan penyiapan</guide> untuk akses paket dan konfigurasi sebelum memulai.",
+    "open": "Setelah layanan siap, buka <app>Nessie</app> di mesin ini. Gunakan tautan penyiapan privat dari API untuk membuat akun pemilik pertama. Jangan membuka instalasi lokal ini ke internet publik.",
+    "production": "Men-deploy di server",
     "items": [
       "<strong>PostgreSQL dengan <code>pgvector</code>.</strong> Ini wajib dan tidak dapat diganti: migrasi menjalankan <code>CREATE EXTENSION vector</code> dan membuat kolom <code>vector(1024)</code>. Produksi menggunakan <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 dan pnpm.</strong> Setiap Dockerfile di <code>infrastructure/docker/</code> dibangun di atas <code>node:22-slim</code>, dan repositori menetapkan versi pengelola paket di <code>package.json</code> akar (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Menjalankan pada satu mesin untuk pengembangan",
-    "intro": "Repositori menyertakan berkas Compose yang hanya berisi database, satu-satunya yang diperlukan untuk alur pengembangan lokal.",
-    "afterInstall": "Kontainer tersebut mengekspos Postgres pada <code>55432</code>, dengan pengguna, kata sandi, dan database semuanya bernama <code>nessie</code>. Masukkan string koneksi ke dalam <code>.env</code> di akar repositori—skrip dev API membacanya—lalu terapkan migrasi dan bangun worker sekali, karena dalam mode lokal API memuat worker dari hasil build <code>dist</code>:",
+    "intro": "Membangun dari kode sumber memerlukan akses ke paket privat deep.agent dan remember.ninja. Lihat <guide>panduan penyiapan</guide> untuk prasyaratnya.",
+    "afterInstall": "Database pengembangan mendengarkan pada port 55432. Atur <code>DATABASE_URL</code> untuk perintah di bawah.",
     "afterEnv": "<code>pnpm dev</code> menjalankan API dan admin secara paralel dengan hot reload, pada port 5454 dan 5455. Periksa apakah API merespons dengan <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Menerapkan dengan Docker Compose",
-    "intro": "Salin <code>.env.prod.example</code> menjadi <code>.env</code> di sebelah <code>docker-compose.prod.yml</code> dan isi nilainya, lalu nyalakan database, lakukan build dan migrasi, kemudian mulai layanan. Urutannya penting: migrasi dan seed dijalankan pada database yang sudah aktif sebelum layanan apa pun mulai melayani permintaan.",
+    "intro": "Berkas Compose produksi dibuat khusus untuk Nessie Cloud. Berkas ini memerlukan dependensi build privat, jaringan eksternal, dan kredensial layanan. Tinjau <guide>persyaratan deployment</guide> sebelum menyesuaikannya dengan infrastruktur Anda.",
     "lint": "Dockerfile produksi menjalankan lint setiap paket sebelum membangunnya, sehingga kegagalan lint menggagalkan build.",
     "reconcile": {
       "heading": "Langkah reconcile wajib dijalankan",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Satu mesin atau cloud terkelola",
-    "proven": "Jalur Docker Compose pada satu host di atas sudah terbukti: produksi proyek ini sendiri menggunakannya pada satu server, dengan database, penyimpanan objek, API, worker, admin, dan situs sebagai kontainer di belakang reverse proxy bersama.",
+    "proven": "Nessie Cloud menjalankan database, penyimpanan, API, worker, admin, dan situs web di belakang reverse proxy. Instalasi lokal ditujukan untuk digunakan pada satu mesin.",
     "enforced": "Penskalaan ke lebih dari satu mesin mengubah tiga hal yang semuanya ditegakkan, bukan sekadar disarankan. Di luar mode <code>local</code>, Nessie menjalankan API dan worker sebagai proses terpisah dan masing-masing dalam beberapa salinan, sehingga kemampuan apa pun yang mengasumsikan satu proses memiliki disk mesin ditolak: penyimpanan objek filesystem (gagal saat mulai), template lingkungan eksekusi dengan penyedia <code>docker</code> (tidak aktif dan provisioning gagal secara jelas), serta alat bawaan <code>file_read</code>, <code>file_write</code>, dan <code>file_glob</code> (hasil alat gagal yang dapat dibaca agen). Setiap penolakan menyebutkan pengaturan, mode, dan alternatif yang harus digunakan.",
     "cloud": "Untuk cloud terkelola, repositori menyediakan pohon Terraform di <code>infrastructure/terraform/</code> yang menargetkan Google Cloud: API sebagai layanan Cloud Run dengan minimal satu instance—API mempertahankan klien Postgres <code>LISTEN</code> dan menjalankan penyisiran pemeliharaan, sehingga penskalaan ke nol menghentikan pengiriman realtime—worker sebagai pool worker Cloud Run karena tidak membuka port dan Service tidak akan pernah siap, pekerjaan migrasi yang menjadi gerbang setiap rollout, Cloud SQL untuk PostgreSQL 17, dan bucket GCS yang diakses melalui backend yang kompatibel dengan S3.",
     "unwalked": "<strong>Jalur itu sudah ditulis, tetapi belum dijalankan.</strong> Repositori menyatakannya dengan jelas, begitu pula halaman ini: belum ada proyek Google Cloud untuknya, tidak ada bagian dari pohon tersebut yang telah direncanakan atau diterapkan terhadap proyek nyata, jalur unggahan multipart ke GCS belum diuji terhadap bucket nyata, tipe resource pool worker belum divalidasi, dan jumlah hop trusted proxy di dalamnya adalah nilai sementara yang harus diukur, bukan hasil pengukuran. Admin dan situs publik sama sekali belum dimodelkan di sana. Anggap ini sebagai titik awal yang perlu Anda verifikasi, bukan penerapan yang didukung.",

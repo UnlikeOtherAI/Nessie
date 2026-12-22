@@ -8,7 +8,7 @@
     "heading": "A cím",
     "intro": "A Claude és más egyéni kliensek csatlakoztatásához az általános MCP-címet használja.",
     "summary": "Ha egy MI-alkalmazás támogatja az OAuth-alapú távoli MCP-t, másold ki ezt a címet. A Nessie bejelentkezési és jóváhagyási oldalt nyit meg, amely megmutatja az alkalmazást és azt, hová térsz vissza.",
-    "apiAddress": "A <code>{{apiEndpoint}}</code> címet is használhatod. Vállalati telepítésnél másold ki a szerver címét a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüből."
+    "apiAddress": "A <code>{{apiEndpoint}}</code> címet is használhatod. Saját üzemeltetésnél másold ki a szerver címét a <strong>Saját beállítások › Biztonság › Nessie MCP</strong> menüből."
   },
   "chatgpt": {
     "scope": "Jelentkezzen be a szokásos Nessie-fiókjával, válasszon csapatot, és ellenőrizze a ChatGPT-nek adott engedélyeket. A csapaton belül megkérheti, hogy keressen meg egy projektet, frissítsen egy hibajegyet, listázza és olvassa el a dokumentumokat, hozzon létre vagy szerkesszen dokumentumvázlatot, szerkesszen táblázatot, keressen ki egy ügyféladatlapot, olvassa el a beérkezett ügyfélüzeneteket vagy írjon hírlevéltervezetet. A kimenő üzenetek között válaszüzenetet is előkészíthet, illetve megkereshet egy csatornát vagy a csapat egyik meglévő telefonszámát.",

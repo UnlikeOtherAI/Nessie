@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Hostajte platformu na poslovnoj infrastrukturi",
-    "intro": "Poslovni korisnici mogu postaviti platformu Nessie na infrastrukturi svoje organizacije. Za pomoć pri implementaciji pišite na <email/>. Da biste agentima omogućili rad na vlastitom računalu, <computers>instalirajte Nessie Computer</computers> i povežite ga sa svojim timom.",
+    "heading": "Pokrenite Nessie na vlastitom računalu",
+    "intro": "Da biste računalo povezali s postojećim timom, <computers>instalirajte Nessie Computer</computers>. Da biste pokrenuli cijelu platformu, slijedite korake u nastavku.",
+    "prepare": "Instalirajte Git, Bash i Docker s Compose v2. Prije početka u <guide>vodiču za postavljanje</guide> provjerite pristup paketima i konfiguraciju.",
+    "open": "Kad usluge budu spremne, otvorite <app>Nessie</app> na ovom računalu. Privatnom poveznicom za postavljanje iz API-ja stvorite prvi vlasnički račun. Ovu lokalnu instalaciju nemojte izlagati javnom internetu.",
+    "production": "Postavljanje na poslužitelj",
     "items": [
       "<strong>PostgreSQL s dodatkom <code>pgvector</code>.</strong> Obavezan je i ne može se zamijeniti — migracije izvršavaju <code>CREATE EXTENSION vector</code> i stvaraju stupce <code>vector(1024)</code>. U produkciji se koristi <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 i pnpm.</strong> Svaki Dockerfile u direktoriju <code>infrastructure/docker/</code> temelji se na <code>node:22-slim</code>, a repozitorij navodi verziju upravitelja paketima u korijenskom <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Razvoj na jednom računalu",
-    "intro": "Uz repozitorij dolazi Compose datoteka koja pokreće samo bazu podataka, što je sve što je potrebno za lokalni razvojni ciklus.",
-    "afterInstall": "Kontejner objavljuje Postgres na portu <code>55432</code>, a korisnik, lozinka i baza podataka zovu se <code>nessie</code>. Upišite niz za povezivanje u datoteku <code>.env</code> u korijenu repozitorija — čita ga razvojna skripta API-ja — zatim primijenite migracije i jednom izgradite workera jer u lokalnom načinu rada API učitava workera iz izgrađenog direktorija <code>dist</code>:",
+    "intro": "Za izgradnju iz izvornog koda potreban je pristup privatnim paketima deep.agent i remember.ninja. Preduvjete potražite u <guide>vodiču za postavljanje</guide>.",
+    "afterInstall": "Razvojna baza podataka sluša na portu 55432. Za naredbe u nastavku postavite <code>DATABASE_URL</code>.",
     "afterEnv": "<code>pnpm dev</code> pokreće API i administratorsko sučelje paralelno, uz vruće ponovno učitavanje, na portovima 5454 i 5455. Provjerite je li API odgovorio zahtjevom <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Implementacija pomoću Docker Composea",
-    "intro": "Kopirajte <code>.env.prod.example</code> u <code>.env</code> pokraj datoteke <code>docker-compose.prod.yml</code> i ispunite je. Zatim pokrenite bazu, izgradite aplikaciju, primijenite migracije i pokrenite usluge. Redoslijed je važan: migracije i početni podaci primjenjuju se na već pokrenutoj bazi prije nego što ijedna usluga počne posluživati zahtjeve.",
+    "intro": "Produkcijska Compose datoteka namijenjena je upravo za Nessie Cloud. Zahtijeva privatne ovisnosti za izgradnju, vanjske mreže i vjerodajnice usluga. Prije prilagodbe svojoj infrastrukturi pregledajte <guide>zahtjeve za postavljanje</guide>.",
     "lint": "Produkcijski Dockerfileovi pokreću provjeru linta za svaki paket prije izgradnje, pa pogreška linta uzrokuje neuspjeh izgradnje.",
     "reconcile": {
       "heading": "Korak reconcile je obavezan",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Jedno računalo ili upravljani oblak",
-    "proven": "Gore opisani Docker Compose na jednom poslužitelju jedini je provjereni način rada: tako radi vlastita produkcija projekta, na jednom poslužitelju, s bazom podataka, pohranom objekata, API-jem, workerom, administratorskim sučeljem i javnom stranicom u kontejnerima iza zajedničkog obrnutog proxyja.",
+    "proven": "Nessie Cloud pokreće bazu podataka, pohranu, API, worker, administratorsko sučelje i web-mjesto iza obrnutog proxyja. Lokalna instalacija namijenjena je upotrebi na jednom računalu.",
     "enforced": "Skaliranje na više računala mijenja tri stvari, a sve se provode u praksi, ne samo preporučuju. Izvan načina rada <code>local</code> Nessie pokreće API i workera kao odvojene procese, i to po nekoliko kopija svakog, pa se odbija svaka mogućnost koja pretpostavlja da jedan proces posjeduje disk računala: pohrana objekata na datotečnom sustavu (neuspješno pokretanje), predlošci okruženja za izvršavanje s davateljem <code>docker</code> (neaktivni su i dodjela resursa jasno ne uspijeva) te ugrađeni alati <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (agentu se vraća neuspješan rezultat alata koji može pročitati). Svaka poruka o odbijanju navodi postavku, način rada i što upotrijebiti umjesto nje.",
     "cloud": "Za upravljani oblak repozitorij sadrži Terraform stablo u <code>infrastructure/terraform/</code> namijenjeno Google Cloudu: API kao uslugu Cloud Run s najmanje jednom instancom — ona održava trajnu Postgres vezu <code>LISTEN</code> i obavlja zadatke održavanja, pa skaliranje na nulu prekida isporuku događaja u stvarnom vremenu — workera kao skup workera Cloud Run jer ne otvara port, pa usluga nikad ne bi bila spremna, posao migracije koji uvjetuje svako uvođenje, Cloud SQL za PostgreSQL 17 te GCS spremnik dostupan putem pozadinskog sustava kompatibilnog sa S3.",
     "unwalked": "<strong>Taj je put opisan, ali nije isproban.</strong> Repozitorij to jasno navodi, kao i ova stranica: za njega ne postoji projekt Google Clouda, ništa u stablu nije planirano ni primijenjeno na stvarnom projektu, prijenos u dijelovima na GCS nije provjeren sa stvarnim spremnikom, vrsta resursa skupa workera nije potvrđena, a broj pouzdanih proxy posrednika samo je privremena vrijednost koju treba izmjeriti. Administratorsko sučelje i javna stranica uopće nisu modelirani. Smatrajte to početnom točkom koju morate provjeriti, a ne podržanom implementacijom.",

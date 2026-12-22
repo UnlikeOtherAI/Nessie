@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Ospita la piattaforma su infrastrutture aziendali",
-    "intro": "I clienti Enterprise possono distribuire la piattaforma Nessie sull'infrastruttura della loro organizzazione. Per assistenza alla distribuzione, scrivi a <email/>. Per far lavorare gli agenti sulla tua macchina, <computers>installa Nessie Computer</computers> e collegala al tuo team.",
+    "heading": "Esegui Nessie sulla tua macchina",
+    "intro": "Per collegare un computer a un team esistente, <computers>installa Nessie Computer</computers>. Per eseguire l’intera piattaforma, segui i passaggi qui sotto.",
+    "prepare": "Installa Git, Bash e Docker con Compose v2. Prima di iniziare, controlla nella <guide>guida alla configurazione</guide> l’accesso ai pacchetti e la configurazione.",
+    "open": "Quando i servizi sono pronti, apri <app>Nessie</app> su questa macchina. Usa il link di configurazione privato fornito dall’API per creare il primo account proprietario. Non esporre questa installazione locale all’internet pubblica.",
+    "production": "Distribuzione su un server",
     "items": [
       "<strong>PostgreSQL con <code>pgvector</code>.</strong> È obbligatorio e non sostituibile: le migrazioni eseguono <code>CREATE EXTENSION vector</code> e creano colonne <code>vector(1024)</code>. In produzione viene usato <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 e pnpm.</strong> Ogni Dockerfile in <code>infrastructure/docker/</code> usa <code>node:22-slim</code> come base e il repository fissa la versione del gestore dei pacchetti nel <code>package.json</code> alla radice (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Esecuzione su una macchina per lo sviluppo",
-    "intro": "Il repository include un file Compose che contiene solo un database, sufficiente per il ciclo di sviluppo locale.",
-    "afterInstall": "Il container espone Postgres sulla porta <code>55432</code>; utente, password e database si chiamano tutti <code>nessie</code>. Inserisci la stringa di connessione in un file <code>.env</code> alla radice del repository, letto dallo script di sviluppo dell'API; poi applica le migrazioni e compila il worker una volta, perché in modalità locale l'API carica il worker dalla sua directory <code>dist</code> compilata:",
+    "intro": "La compilazione dai sorgenti richiede l’accesso ai pacchetti privati deep.agent e remember.ninja. Consulta la <guide>guida alla configurazione</guide> per i prerequisiti.",
+    "afterInstall": "Il database di sviluppo è in ascolto sulla porta 55432. Imposta <code>DATABASE_URL</code> per i comandi qui sotto.",
     "afterEnv": "<code>pnpm dev</code> esegue API e admin in parallelo con hot reload, sulle porte 5454 e 5455. Verifica che l'API risponda con <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Distribuzione con Docker Compose",
-    "intro": "Copia <code>.env.prod.example</code> in <code>.env</code> accanto a <code>docker-compose.prod.yml</code> e compilalo; poi avvia il database, compila, esegui le migrazioni e avvia i servizi. L'ordine è importante: migrazioni e seed vengono eseguiti su un database già avviato, prima che qualsiasi servizio inizi a rispondere.",
+    "intro": "Il file Compose di produzione è specifico per Nessie Cloud. Richiede dipendenze di build private, reti esterne e credenziali dei servizi. Esamina i <guide>requisiti di distribuzione</guide> prima di adattarlo alla tua infrastruttura.",
     "lint": "I Dockerfile di produzione eseguono il lint di ogni pacchetto prima di compilarlo, quindi un errore di lint causa un errore di compilazione.",
     "reconcile": {
       "heading": "Il passaggio reconcile è obbligatorio",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Una macchina o un cloud gestito",
-    "proven": "Il percorso Docker Compose su un singolo host descritto sopra è quello verificato: è usato dalla produzione del progetto stesso, su un unico server, con database, archiviazione a oggetti, API, worker, admin e sito in container dietro un reverse proxy condiviso.",
+    "proven": "Nessie Cloud esegue database, archiviazione, API, worker, admin e sito web dietro un reverse proxy. Un’installazione locale è destinata all’uso su una sola macchina.",
     "enforced": "La distribuzione su più macchine comporta tre cambiamenti, tutti obbligatori e non semplici raccomandazioni. Fuori dalla modalità <code>local</code> Nessie esegue API e worker come processi separati e in più copie ciascuno; pertanto rifiuta le funzioni che presuppongono che un solo processo controlli il disco della macchina: archiviazione a oggetti su filesystem (errore di avvio), modelli di ambiente di esecuzione con il provider <code>docker</code> (inattivi, con errore esplicito nel provisioning) e strumenti integrati <code>file_read</code>, <code>file_write</code> e <code>file_glob</code> (un risultato di errore leggibile dall'agente). Ogni rifiuto indica l'impostazione, la modalità e l'alternativa da usare.",
     "cloud": "Per un cloud gestito il repository contiene una configurazione Terraform in <code>infrastructure/terraform/</code> destinata a Google Cloud: l'API come servizio Cloud Run con almeno un'istanza — mantiene un client Postgres <code>LISTEN</code> persistente ed esegue controlli periodici di manutenzione, quindi ridurla a zero interrompe la consegna in tempo reale —, il worker come pool di worker Cloud Run, perché non apre porte e un Service non sarebbe mai pronto, un job di migrazione che controlla ogni rilascio, Cloud SQL per PostgreSQL 17 e un bucket GCS raggiunto tramite il backend compatibile con S3.",
     "unwalked": "<strong>Questo percorso è stato scritto ma non sperimentato.</strong> Il repository lo dice chiaramente, come questa pagina: non esiste un progetto Google Cloud dedicato, nessuna parte della configurazione è stata pianificata o applicata a un progetto reale, il caricamento multipart su GCS non è stato testato con un bucket reale, il tipo di risorsa del pool di worker non è stato convalidato e il numero di passaggi dei proxy attendibili è un segnaposto da misurare, non una misura. Admin e sito pubblico non sono affatto modellati. Consideralo un punto di partenza da verificare, non una distribuzione supportata.",

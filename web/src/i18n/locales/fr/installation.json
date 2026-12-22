@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Héberger la plateforme sur une infrastructure d’entreprise",
-    "intro": "Les clients d’entreprise peuvent déployer la plateforme Nessie sur l’infrastructure de leur organisation. Pour de l’aide au déploiement, écrivez à <email/>. Pour permettre aux agents de travailler sur votre propre machine, <computers>installez Nessie Computer</computers> et connectez-le à votre équipe.",
+    "heading": "Faire tourner Nessie sur votre propre machine",
+    "intro": "Pour connecter un ordinateur à une équipe existante, <computers>installez Nessie Computer</computers>. Pour faire tourner toute la plateforme, suivez les étapes ci-dessous.",
+    "prepare": "Installez Git, Bash et Docker avec Compose v2. Avant de commencer, consultez le <guide>guide de configuration</guide> pour l’accès aux paquets et la configuration.",
+    "open": "Une fois les services prêts, ouvrez <app>Nessie</app> sur cette machine. Utilisez le lien de configuration privé fourni par l’API pour créer le premier compte propriétaire. N’exposez pas cette installation locale à l’internet public.",
+    "production": "Déployer sur un serveur",
     "items": [
       "<strong>PostgreSQL avec <code>pgvector</code>.</strong> Indispensable et irremplaçable : les migrations exécutent <code>CREATE EXTENSION vector</code> et créent des colonnes <code>vector(1024)</code>. La production utilise <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 et pnpm.</strong> Chaque Dockerfile de <code>infrastructure/docker/</code> s’appuie sur <code>node:22-slim</code>, et le dépôt fixe le gestionnaire de paquets dans le <code>package.json</code> racine (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Lancer le projet sur une machine pour le développement",
-    "intro": "Le dépôt fournit un fichier Compose qui ne contient que la base de données, ce qui suffit au cycle local.",
-    "afterInstall": "Ce conteneur expose Postgres sur <code>55432</code> ; l’utilisateur, le mot de passe et la base portent tous le nom <code>nessie</code>. Placez la chaîne de connexion dans un fichier <code>.env</code> à la racine du dépôt — le script de développement de l’API le lit — puis appliquez les migrations et compilez une fois le worker, car en mode local l’API le charge depuis son <code>dist</code> compilé :",
+    "intro": "La compilation à partir des sources nécessite l’accès aux paquets privés deep.agent et remember.ninja. Consultez le <guide>guide de configuration</guide> pour les prérequis.",
+    "afterInstall": "La base de données de développement écoute sur le port 55432. Définissez <code>DATABASE_URL</code> pour les commandes ci-dessous.",
     "afterEnv": "<code>pnpm dev</code> lance l’API et l’admin en parallèle avec rechargement à chaud, sur les ports 5454 et 5455. Vérifiez que l’API répond avec <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Déployer avec Docker Compose",
-    "intro": "Copiez <code>.env.prod.example</code> dans <code>.env</code> à côté de <code>docker-compose.prod.yml</code>, renseignez-le, puis démarrez la base, compilez, appliquez les migrations et lancez les services. L’ordre compte : les migrations et les données initiales sont appliquées à une base déjà démarrée, avant que les services ne répondent.",
+    "intro": "Le fichier Compose de production est propre à Nessie Cloud. Il nécessite des dépendances de compilation privées, des réseaux externes et des identifiants de services. Passez en revue les <guide>exigences de déploiement</guide> avant de l’adapter à votre infrastructure.",
     "lint": "Les Dockerfiles de production exécutent le lint de chaque paquet avant sa compilation ; toute erreur de lint fait donc échouer la compilation.",
     "reconcile": {
       "heading": "L’étape reconcile est obligatoire",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Une machine ou un cloud géré",
-    "proven": "Le déploiement Docker Compose sur un seul hôte décrit ci-dessus est le seul parcours éprouvé : c’est celui utilisé en production par le projet, sur un serveur unique, avec la base de données, le stockage d’objets, l’API, le worker, l’admin et le site en conteneurs derrière un proxy inverse partagé.",
+    "proven": "Nessie Cloud fait tourner la base de données, le stockage, l’API, le worker, l’admin et le site web derrière un proxy inverse. Une installation locale est destinée à être utilisée sur une seule machine.",
     "enforced": "Le passage à plusieurs machines change trois éléments, et ces restrictions sont appliquées par le logiciel. Hors du mode <code>local</code>, Nessie sépare l’API du worker et peut lancer plusieurs instances de chacun. Toute fonction qui suppose qu’un processus est seul à accéder au disque de la machine est alors refusée : stockage d’objets sur système de fichiers (échec au démarrage), modèles d’environnement d’exécution avec le fournisseur <code>docker</code> (inactifs et provisionnement refusé), ainsi que les outils intégrés <code>file_read</code>, <code>file_write</code> et <code>file_glob</code> (résultat d’échec lisible par l’agent). Chaque refus indique le paramètre, le mode et la solution de remplacement.",
     "cloud": "Pour un cloud géré, le dépôt contient une arborescence Terraform dans <code>infrastructure/terraform/</code> ciblant Google Cloud : l’API est un service Cloud Run avec au moins une instance — elle conserve une connexion Postgres <code>LISTEN</code> et exécute des tâches de maintenance, donc la ramener à zéro interrompt la diffusion en temps réel — ; le worker est un pool Cloud Run, car il n’ouvre aucun port et un service ne serait jamais prêt ; une tâche de migration conditionne chaque déploiement ; Cloud SQL pour PostgreSQL 17 ; et un bucket GCS accessible via le backend compatible S3.",
     "unwalked": "<strong>Ce parcours est décrit, mais n’a pas été éprouvé.</strong> Le dépôt le précise, tout comme cette page : aucun projet Google Cloud n’existe pour le valider, rien dans l’arborescence n’a été planifié ou appliqué sur un projet réel, l’envoi multipart vers GCS n’a pas été testé sur un vrai bucket, le type de ressource du pool worker n’a pas été validé et le nombre de proxys de confiance reste une valeur provisoire à mesurer. L’admin et le site public n’y sont pas modélisés. Considérez-le comme un point de départ à vérifier, et non comme un déploiement pris en charge.",

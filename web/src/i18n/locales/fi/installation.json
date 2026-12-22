@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Isännöi alustaa yrityksen infrastruktuurissa",
-    "intro": "Yritysasiakkaat voivat ottaa Nessie-alustan käyttöön organisaationsa infrastruktuurissa. Jos tarvitset apua käyttöönottoon, kirjoita osoitteeseen <email/>. Jos haluat antaa agenttien työskennellä omalla koneellasi, <computers>asenna Nessie Computer</computers> ja yhdistä se tiimiisi.",
+    "heading": "Aja Nessietä omalla koneellasi",
+    "intro": "Jos haluat yhdistää tietokoneen olemassa olevaan tiimiin, <computers>asenna Nessie Computer</computers>. Koko alustaa ajaaksesi noudata alla olevia vaiheita.",
+    "prepare": "Asenna Git, Bash ja Docker sekä Compose v2. Tarkista ennen aloittamista <guide>käyttöönotto-oppaasta</guide> pakettien käyttöoikeudet ja määritykset.",
+    "open": "Kun palvelut ovat valmiina, avaa <app>Nessie</app> tällä koneella. Luo ensimmäinen omistajatili rajapinnan antamalla yksityisellä käyttöönottolinkillä. Pidä tämä paikallinen asennus poissa julkisesta internetistä.",
+    "production": "Käyttöönotto palvelimella",
     "items": [
       "<strong>PostgreSQL ja <code>pgvector</code>.</strong> Tämä on välttämätön eikä korvattavissa — migraatiot suorittavat <code>CREATE EXTENSION vector</code> -komennon ja luovat <code>vector(1024)</code>-sarakkeet. Tuotannossa käytetään <code>pgvector/pgvector:pg17</code>-kuvaa.",
       "<strong>Node 22 ja pnpm.</strong> Jokainen hakemiston <code>infrastructure/docker/</code> Dockerfile rakentuu <code>node:22-slim</code>-kuvan päälle, ja repositorio lukitsee paketinhallinnan juuren <code>package.json</code>-tiedostossa (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Suorittaminen yhdellä koneella kehitystä varten",
-    "intro": "Repositoriossa toimitetaan Compose-tiedosto, jossa on vain tietokanta. Se riittää paikalliseen kehityssilmukkaan.",
-    "afterInstall": "Kontti julkaisee Postgresin portissa <code>55432</code>; käyttäjän, salasanan ja tietokannan nimi on <code>nessie</code>. Lisää yhteysmerkkijono repositorion juuren <code>.env</code>-tiedostoon — rajapinnan kehitysskripti lukee sen — suorita sitten migraatiot ja rakenna worker kerran. Paikallisessa tilassa rajapinta lataa workerin rakennetusta <code>dist</code>-hakemistosta:",
+    "intro": "Lähdekoodista rakentaminen edellyttää pääsyä yksityisiin deep.agent- ja remember.ninja-paketteihin. Katso esivaatimukset <guide>käyttöönotto-oppaasta</guide>.",
+    "afterInstall": "Kehitystietokanta kuuntelee porttia 55432. Aseta <code>DATABASE_URL</code> alla olevia komentoja varten.",
     "afterEnv": "<code>pnpm dev</code> käynnistää rajapinnan ja hallintaosan rinnakkain automaattisella uudelleenlatauksella porteissa 5454 ja 5455. Tarkista, että rajapinta vastaa osoitteessa <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Käyttöönotto Docker Composella",
-    "intro": "Kopioi <code>.env.prod.example</code> tiedostoksi <code>.env</code> tiedoston <code>docker-compose.prod.yml</code> viereen ja täytä arvot. Käynnistä sitten tietokanta, rakenna sovellus, suorita migraatiot ja käynnistä palvelut. Järjestyksellä on väliä: migraatiot ja alustustiedot suoritetaan jo käynnissä olevaa tietokantaa vasten ennen kuin yksikään palvelu alkaa palvella pyyntöjä.",
+    "intro": "Tuotannon Compose-tiedosto on tehty nimenomaan Nessie Cloudia varten. Se edellyttää yksityisiä koontiriippuvuuksia, ulkoisia verkkoja ja palvelujen tunnistetietoja. Käy <guide>käyttöönoton vaatimukset</guide> läpi ennen kuin sovitat sen omaan infrastruktuuriisi.",
     "lint": "Tuotannon Dockerfile-tiedostot suorittavat kunkin paketin lint-tarkistukset ennen rakentamista, joten lint-virhe estää rakentamisen.",
     "reconcile": {
       "heading": "Täsmäytysvaihe on pakollinen",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Yksi kone vai hallittu pilvi",
-    "proven": "Edellä kuvattu yhden palvelimen Docker Compose -polku on ainoa todennettu vaihtoehto. Sitä projektin oma tuotanto käyttää yhdellä palvelimella, jossa tietokanta, objektitallennus, rajapinta, worker, hallintaosa ja sivusto toimivat kontteina yhteisen käänteisen välityspalvelimen takana.",
+    "proven": "Nessie Cloud ajaa tietokantaa, tallennusta, rajapintaa, workeria, hallintaosaa ja verkkosivustoa käänteisen välityspalvelimen takana. Paikallinen asennus on tarkoitettu käytettäväksi yhdellä koneella.",
     "enforced": "Siirtyminen useammalle koneelle muuttaa kolmea asiaa, ja muutokset on pakotettu käyttöön eikä vain suositeltu. <code>local</code>-tilan ulkopuolella Nessie suorittaa rajapintaa ja workeria erillisinä prosesseina, joista voi olla useita rinnakkaisia kopioita. Siksi kaikki yhden prosessin omistamaan paikalliseen levyyn perustuvat ominaisuudet estetään: tiedostojärjestelmään perustuva objektitallennus (käynnistys epäonnistuu), suoritustilaympäristön mallit, joissa käytetään <code>docker</code>-palveluntarjoajaa (toimettomia ja resurssien luonti epäonnistuu selvästi), sekä sisäänrakennetut <code>file_read</code>-, <code>file_write</code>- ja <code>file_glob</code>-työkalut (agentti saa luettavakseen epäonnistuneen työkalutuloksen). Jokainen esto kertoo asetuksen, tilan ja vaihtoehdon.",
     "cloud": "Hallittua pilveä varten repositoriossa on Google Cloudiin kohdistettu Terraform-hakemisto <code>infrastructure/terraform/</code>: API Cloud Run -palveluna vähintään yhdellä instanssilla — se ylläpitää pysyvää Postgresin <code>LISTEN</code>-asiakasta ja suorittaa ylläpitotarkistuksia, joten skaalaaminen nollaan pysäyttää reaaliaikaisen toimituksen — worker Cloud Run -worker poolina, koska se ei varaa porttia eikä Service-palvelu valmistuisi koskaan, jokaisen julkaisun ehdollistava migraatiotehtävä, Cloud SQL for PostgreSQL 17 sekä GCS-säilö, jota käytetään S3-yhteensopivan taustajärjestelmän kautta.",
     "unwalked": "<strong>Polku on kirjoitettu, mutta sitä ei ole kokeiltu käytännössä.</strong> Repositorio sanoo tämän suoraan, samoin tämä sivu: polkua varten ei ole Google Cloud -projektia, mitään ei ole suunniteltu tai otettu käyttöön oikeassa projektissa, GCS:n moniosaisen latauksen polkua ei ole testattu oikealla säilöllä, worker pool -resurssityyppiä ei ole vahvistettu ja polun luotetun välityspalvelimen hyppyjen määrä on vasta mitattava paikkamerkki. Hallintaosaa ja julkista sivustoa ei ole mallinnettu lainkaan. Käsittele sitä lähtökohtana, joka täytyy varmistaa, ei tuettuna käyttöönottotapana.",

@@ -71,8 +71,8 @@
         "text": "Simpan dokumen tim Anda dalam sebuah folder di komputer Anda."
       },
       "hosting": {
-        "title": "Hosting enterprise",
-        "text": "Pelanggan enterprise dapat menjalankan seluruh platform Nessie di server mereka sendiri, dengan dukungan kami."
+        "title": "Host Nessie sendiri",
+        "text": "Jalankan platform lengkap di server Anda sendiri. Lihat lisensi dan langkah instalasinya."
       }
     }
   },
