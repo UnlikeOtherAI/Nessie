@@ -26,6 +26,7 @@ const uses = {
   financeNativeDocuments: ['*'],
   financeNativeSettlements: ['*'],
   financePayroll: ['*'],
+  payrollImport: ['*'],
   payrollTime: ['*'],
   payrollPolicy: ['*'],
 }

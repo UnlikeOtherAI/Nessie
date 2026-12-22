@@ -360,6 +360,19 @@ source and save. Check it persists before resolving the request. In
 period should block a new rate. Correct the original record instead,
 check its effect on November, and keep the replaced record in history.
 Check that changing a linked team member requires a reason.
+Use `/runs` and `/run` to open the December draft. In `/worker` preview
+the calculation and check £1,940 net, then apply it. Return to the run,
+approve, finish, and open the payslip. In a fresh draft exclude the
+worker with a note, restore them, and enter a pay item by hand.
+For November use `/run-total`, `/staff-slip` and `/paid`. Check the
+Operations totals, mark Alex paid, and undo that record with a reason.
+For `/import-people`, `/import-pay` and `/import-hours` use a heading and
+one data row. Paste two columns for people (number and name), three for
+pay (number, gross, net) or hours (number, date, hours). Review a row,
+change a cell and check that another preview is required. Import the
+checked rows, open the receipt and undo the import. These fixtures test
+the native controls with fixed mappings. Exercise parsing, permissions
+and simultaneous edits against the authenticated API separately.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted

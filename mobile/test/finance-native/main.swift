@@ -190,6 +190,49 @@ precondition(FinanceRoute("/admin/finance?section=issuer&tab=series")?.section =
 precondition(FinanceRoute("/admin/finance?section=issuer&tab=appearance")?.section == .issuer)
 precondition(FinanceRoute("/admin/finance?section=issuer&tab=other") == nil)
 precondition(FinanceRoute("/finance/live/issuer?proposal=X") == nil)
+func paySample(_ gross: String, _ net: String) -> ChatValue {
+  .object(["gross": .string(gross), "net": .string(net), "employerLiability": .string("0.125"), "lines": .array([
+    .object(["kind": .string("earning"), "label": .string("Wage"), "amount": .string(gross)]),
+    .object(["kind": .string("deduction"), "label": .string("Tax"), "amount": .string("0.125")]),
+    .object(["kind": .string("employerLiability"), "label": .string("Tax"), "amount": .string("0.125")])
+  ])])
+}
+let paymentRows = [paySample("9007199254740993.500", "9007199254740993.375"), paySample("-0.125", "-0.250")]
+let sums = PayrollAmount.totals(paymentRows)
+precondition(sums?.map(\.kind) == ["gross", "deduction", "employerLiability", "net", "employerCost"])
+precondition(sums?[3].value == Decimal(string: "9007199254740993.125"))
+precondition(sums?[4].value == Decimal(string: "9007199254740993.625"))
+precondition(paymentRows.map(PayrollAmount.direction) == ["paymentDue", "paymentRecovery"])
+precondition(PayrollAmount.direction(paySample("0.125", "0.000")) == "paymentNone")
+precondition(PayrollAmount.totals([paySample("1.0001", "1")]) == nil)
+let staffPath = "/finance/live/payroll"
+for suffix in [
+  "",
+  "?tab=attention",
+  "/runs/new",
+  "/runs/new?from=\(id)&person=\(id)",
+  "/runs/\(id)?tab=payments",
+  "/runs/\(id)/correct",
+  "/runs/\(id)/people/\(id)",
+  "/runs/\(id)/import?kind=hours&import=\(id)",
+  "/people/import?view=history",
+  "/people/import?import=\(id)",
+  "/payslips/\(id)"
+] {
+  precondition(FinanceRoute(staffPath + suffix)?.section == .payroll)
+}
+for suffix in [
+  "?tab=other",
+  "/runs/not-an-id",
+  "/runs/new?from=\(id)",
+  "/runs/\(id)?tab=other",
+  "/runs/\(id)/people/missing",
+  "/people/import?kind=hours",
+  "/runs/\(id)/import?import=X",
+  "/payslips/\(id)?tab=tax"
+] {
+  precondition(FinanceRoute(staffPath + suffix) == nil)
+}
 precondition(FinanceRoute("/finance/live/payroll/people")?.section == .payroll)
 precondition(FinanceRoute("/finance/live/payroll/people/new")?.section == .payroll)
 precondition(FinanceRoute("/finance/live/payroll/people/\(id)?tab=tax")?.section == .payroll)

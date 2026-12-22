@@ -54,7 +54,9 @@ struct PayrollBook {
         }), home["employees"].items.allSatisfy({ person in
           !person["employeeNumber"].text.isEmpty && person["terms"].items.allSatisfy { UUID(uuidString: $0.id) != nil }
         }) else { throw URLError(.cannotParseResponse) }
-      return Self(session: session, access: access, home: home, detail: .null)
+      guard home["periods"].items.allSatisfy(validPayPeriod) else { throw URLError(.cannotParseResponse) }
+      let detail = try await payrollDetail(session)
+      return Self(session: session, access: access, home: home, detail: detail)
     } catch let failure as ChatFailure where failure.status == 403 { return denied }
   }
 }
@@ -114,7 +116,7 @@ struct StaffPayroll: View {
             NessieButton(payrollCopy("retry")) { refresh() }
           }
         } else {
-          PayrollPeople(scope: scope)
+          PayrollDestination(scope: scope)
         }
       }.id(version).disabled(busy)
     })

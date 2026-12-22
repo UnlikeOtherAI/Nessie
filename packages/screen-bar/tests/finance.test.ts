@@ -211,6 +211,31 @@ test('issuer checks paths and filters before mounting', () => {
 })
 
 test('payroll checks paths and filters before mounting', () => {
+  const root = '/finance/live/payroll'
+  const record = '902e1ab8-8846-407e-88b6-548dfc982a82'
+  for (const suffix of [
+    '',
+    '?tab=attention',
+    '/runs/new',
+    '/runs/new?from=' + record + '&person=' + record,
+    '/runs/' + record + '?tab=payments',
+    '/runs/' + record + '/correct',
+    '/runs/' + record + '/people/' + record,
+    '/runs/' + record + '/import?kind=hours&import=' + record,
+    '/people/import?view=history',
+    '/people/import?import=' + record,
+    '/payslips/' + record,
+  ]) assert.equal(nativeFinanceSection(root + suffix), 'payroll')
+  for (const suffix of [
+    '?tab=other',
+    '/runs/not-an-id',
+    '/runs/new?from=' + record,
+    '/runs/' + record + '?tab=other',
+    '/runs/' + record + '/people/missing',
+    '/people/import?kind=hours',
+    '/runs/' + record + '/import?import=X',
+    '/payslips/' + record + '?tab=tax',
+  ]) assert.equal(nativeFinanceSection(root + suffix), null)
   assert.equal(nativeFinanceSection('/finance/live/payroll/people'), 'payroll')
   assert.equal(nativeFinanceSection('/finance/live/payroll/people/new'), 'payroll')
   assert.equal(nativeFinanceSection('/finance/live/payroll/people/902e1ab8-8846-407e-88b6-548dfc982a82?tab=tax'), 'payroll')

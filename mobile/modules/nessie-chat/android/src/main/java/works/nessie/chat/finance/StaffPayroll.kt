@@ -52,7 +52,8 @@ private suspend fun PageSession.payrollBook(people: Boolean): PayrollBook {
         for (person in home.rows("employees")) {
             require(person.text("employeeNumber").isNotEmpty() && person.getJSONArray("terms").rows().all { financeId(it.id) })
         }
-        return PayrollBook(this, access, home, JSONObject())
+        require(home.rows("periods").all(::validPayPeriod))
+        return PayrollBook(this, access, home, payrollDetail())
     } catch (failure: PageFailure) {
         if (failure.code == "HTTP_403") return denied
         throw failure
@@ -105,7 +106,11 @@ internal fun StaffPayroll(session: PageSession) {
     val actions = rememberActions()
     val people = session.uri.path.orEmpty().startsWith(PEOPLE_ROOT)
     var saved by remember { mutableStateOf(false) }
-    val title = session.payroll(if (people) "people" else "payroll")
+    val title = session.payroll(when {
+        people -> "people"
+        session.uri.pathSegments.getOrNull(3) == "payslips" -> "payslip"
+        else -> "payroll"
+    })
     FinanceScreen(session, title, actions) {
         if (actions.busy != null) NessieSpinner(label = session.finance("cash.loading"))
         else if (saved && actions.error == null) NessieNotice(session.draftText("states.saved"), tone = NessieTone.Success)
@@ -118,7 +123,7 @@ internal fun StaffPayroll(session: PageSession) {
                 NessieListRow(session.finance("access.title"), accessory = NessieRowAccessory.Chevron,
                     onClick = { scope.open(session.settingsAddress("access")) })
                 NessieButton(session.payroll("retry"), actions::refresh)
-            } else PayrollPeople(scope)
+            } else PayrollDestination(scope)
         }
     }
 }

@@ -314,6 +314,9 @@ class NessieChatModule : Module() {
                     "/api/v1/finance/expense-review") && target.queryParameter("id") != null) {
                 builder.header("x-nessie-employee-receipt-history", "1")
             }
+            if (method == "GET" && target.encodedPath.startsWith("/api/v1/finance/payroll/periods/")) {
+                builder.header("x-nessie-payroll-reporting-timezone", "1")
+            }
             if (method == "GET" && target.encodedPath == "/api/v1/finance/access/payroll") {
                 builder.header("x-nessie-payroll-self-assignment", "1")
             }

@@ -91,7 +91,27 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     || (path === '/finance/live/issuer' && only('entityId', 'tab', 'proposal')))
     && ['identity', 'tax', 'appearance', 'series'].includes(params.get('tab') ?? 'identity')
     && (!params.has('proposal') || financeId(params.get('proposal')))) return 'issuer'
-  const peopleRoot = '/finance/live/payroll/people'
+  const staff = '/finance/live/payroll'
+  if (path === staff && only('entityId', 'tab') && ['attention', 'runs'].includes(params.get('tab') ?? 'runs')) return 'payroll'
+  const runs = staff + '/runs/'
+  if (path === runs + 'new' && (only('entityId') || (only('entityId', 'from', 'person')
+    && financeId(params.get('from')) && financeId(params.get('person'))))) return 'payroll'
+  if (path?.startsWith(staff + '/payslips/') && financeId(path.slice((staff + '/payslips/').length))
+    && only('entityId')) return 'payroll'
+  if (path?.startsWith(runs)) {
+    const parts = path.slice(runs.length).split('/')
+    if (!financeId(parts[0] ?? '')) return null
+    if (parts.length === 1 && only('entityId', 'tab')
+      && ['people', 'changes', 'totals', 'payments', 'history'].includes(params.get('tab') ?? 'people')) return 'payroll'
+    if (parts.length === 2 && parts[1] === 'correct' && only('entityId')) return 'payroll'
+    if (parts.length === 3 && parts[1] === 'people' && financeId(parts[2] ?? '') && only('entityId')) return 'payroll'
+    if (parts.length === 2 && parts[1] === 'import' && only('entityId', 'import', 'kind')
+      && (!params.has('kind') || params.get('kind') === 'hours')
+      && (!params.has('import') || financeId(params.get('import')))) return 'payroll'
+  }
+  const peopleRoot = staff + '/people'
+  if (path === peopleRoot + '/import' && ((only('entityId', 'view') && (params.get('view') ?? 'history') === 'history')
+    || (only('entityId', 'import') && financeId(params.get('import'))))) return 'payroll'
   if ((path === peopleRoot || path === peopleRoot + '/new') && only('entityId')) return 'payroll'
   if (path?.startsWith(peopleRoot + '/') && financeId(path.slice(peopleRoot.length + 1))
     && only('entityId', 'tab', 'change', 'reviewTerm')) {

@@ -9,7 +9,7 @@ func payPeriod(_ period: ChatValue) -> String {
 
 func validPayPeriod(_ row: ChatValue) -> Bool {
   UUID(uuidString: row.id) != nil && ["draft", "approved", "finalized"].contains(row["status"].text)
-    && row["version"].count > 0 && ["startOn", "endOn"].allSatisfy {
+    && row["version"].count >= 1 && ["startOn", "endOn"].allSatisfy {
       DateFormatter.financeDay.date(from: row[$0].text) != nil
     }
 }

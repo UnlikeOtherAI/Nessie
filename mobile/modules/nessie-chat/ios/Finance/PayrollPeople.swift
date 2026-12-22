@@ -12,8 +12,9 @@ struct PayrollPeople: View {
 
   var body: some View {
     if route.path.hasSuffix("/new") {
-      if scope.book.allows("employee") { PayrollAddPerson(scope: scope) }
-      else { NessieNotice(payrollCopy("denied")) }
+      if scope.book.allows("employee") {
+        PayrollAddPerson(scope: scope)
+      } else { NessieNotice(payrollCopy("denied")) }
     } else if let id = route.recordID {
       if let person = scope.book.people.first(where: { $0.id == id }) {
         detail(person)
@@ -114,8 +115,9 @@ private struct PayrollIdentity: View {
     let title = payrollCopy(member ? "linkedMember" : "payslipName")
     NessieSection(title) {
       if editing, scope.book.allows(action) {
-        if member { PayrollMember(scope: scope, selection: $input, picking: true) }
-        else { payField("payslipName", $input) }
+        if member {
+          PayrollMember(scope: scope, selection: $input, picking: true)
+        } else { payField("payslipName", $input) }
         if !original.isEmpty { payField("changeReason", $reason) }
         NessieNotice(payrollCopy(member ? "memberSlipAccess" : "payslipNameHelp"))
         NessieButton(payrollCopy("saveDetails"), variant: .primary) { save() }
@@ -149,7 +151,7 @@ private struct PayrollIdentity: View {
   }
 }
 
-private struct PayrollMember: View {
+struct PayrollMember: View {
   let scope: PayrollScope
   @Binding var selection: String
   let picking: Bool

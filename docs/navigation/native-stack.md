@@ -351,6 +351,19 @@ business before the ledger exists. A competing initial setup requires a
 server reconciliation before the editor can reapply touched fields.
 Logo uploads and sample PDFs use that same business selection.
 
+Staff payroll opens at `/finance/live/payroll`. Check people and run access
+separately. The People list opens an employee's contract, dated tax facts
+and correction requests. A contract correction can open the affected pay
+runs. Run approvals retain the reviewed version. Payments also retain the
+payment history version and use the reporting time zone for the payment date.
+Employee payslips require personal verification even when the employee can
+review other people's pay.
+
+People, amounts and hours imports share a column mapping and preview flow.
+A change to the mapping or a row decision invalidates the previous preview.
+Import receipts keep their target and the hours query when reopened. The
+original upload and undo action both require a fresh history read.
+
 Unsupported addresses, old binaries and explicit web presentation keep the
 hosted page. A Finance section in the menu alone confers no access.
 

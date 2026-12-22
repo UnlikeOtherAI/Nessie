@@ -147,7 +147,7 @@ private suspend fun PayrollScope.roster(): List<JSONObject> {
 }
 
 @Composable
-private fun PayrollMember(scope: PayrollScope, value: String, change: ((String) -> Unit)?) {
+internal fun PayrollMember(scope: PayrollScope, value: String, change: ((String) -> Unit)?) {
     var search by remember { mutableStateOf("") }
     val actions = rememberActions()
     FinanceRead(scope.session, actions, { scope.roster() }, failureKey = { "financePayroll.membersUnavailable" }) { people, valid ->

@@ -189,6 +189,9 @@ final class ChatAPI: ObservableObject {
       URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?.contains(where: { $0.name == "id" }) == true {
       request.setValue("1", forHTTPHeaderField: "x-nessie-employee-receipt-history")
     }
+    if method == "GET", url.path.hasPrefix("/api/v1/finance/payroll/periods/") {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-payroll-reporting-timezone")
+    }
     if method == "GET", url.path == "/api/v1/finance/access/payroll" {
       request.setValue("1", forHTTPHeaderField: "x-nessie-payroll-self-assignment")
     }

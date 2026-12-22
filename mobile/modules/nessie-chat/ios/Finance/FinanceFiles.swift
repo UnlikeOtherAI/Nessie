@@ -7,6 +7,14 @@ import UniformTypeIdentifiers
   @Published var issuerTab: String?
   var logoTarget: String?
   @Published var csv = false
+  @Published var payroll = false
+  var types: [UTType] {
+    if payroll {
+      return [.commaSeparatedText, .tabSeparatedText, UTType(filenameExtension: "xlsx") ?? .spreadsheet]
+    }
+    if logoTarget != nil { return [.png, .jpeg] }
+    return csv ? [.commaSeparatedText] : [.pdf, .jpeg, .png, .xml]
+  }
   @Published var picking = false
   @Published var camera = false
   @Published var failed = false
@@ -16,8 +24,11 @@ import UniformTypeIdentifiers
     guard case .success(let url) = result else { return }
     failed = false
     let csv = self.csv
+    let payroll = self.payroll
     Task {
-      do { selection = try await Task.detached { try ReceiptSource.read(url, csv: csv) }.value } catch { failed = true }
+      do {
+        selection = try await Task.detached { try ReceiptSource.read(url, csv: csv, payroll: payroll) }.value
+      } catch { failed = true }
     }
   }
 }
@@ -28,8 +39,7 @@ struct FinanceFileHost: ViewModifier {
   func body(content: Content) -> some View {
     content.environmentObject(files)
       .fileImporter(isPresented: $files.picking,
-                    allowedContentTypes: files.logoTarget != nil ? [.png, .jpeg] :
-                      files.csv ? [.commaSeparatedText] : [.pdf, .jpeg, .png, .xml],
+                    allowedContentTypes: files.types,
                     onCompletion: files.read)
       .sheet(isPresented: $files.camera) { ReceiptCamera(files: files) }
   }

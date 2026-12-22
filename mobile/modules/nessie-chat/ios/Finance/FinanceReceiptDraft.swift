@@ -7,11 +7,17 @@ struct ReceiptSource: Codable, Equatable {
   let bytes: Data
   static let limit = 10 * 1024 * 1024
 
-  init(name: String, data: Data, csv: Bool = false) throws {
+  init(name: String, data: Data, csv: Bool = false, payroll: Bool = false) throws {
     guard !name.isEmpty, name.utf16.count <= 240, (1...Self.limit).contains(data.count) else {
       throw CocoaError(.fileReadTooLarge)
     }
-    if csv {
+    if payroll {
+      let suffix = (name as NSString).pathExtension.lowercased()
+      guard ["csv", "tsv", "xlsx"].contains(suffix), data.count <= 262_144, name.utf16.count <= 120 else {
+        throw CocoaError(.fileReadCorruptFile)
+      }
+      mime = "application/octet-stream"
+    } else if csv {
       guard name.lowercased().hasSuffix(".csv"), data.count <= 512 * 1024 else {
         throw CocoaError(.fileReadCorruptFile)
       }
@@ -34,13 +40,14 @@ struct ReceiptSource: Codable, Equatable {
     return prefix.first == 60
   }
 
-  static func read(_ url: URL, csv: Bool = false) throws -> Self {
+  static func read(_ url: URL, csv: Bool = false, payroll: Bool = false) throws -> Self {
     let access = url.startAccessingSecurityScopedResource()
     defer { if access { url.stopAccessingSecurityScopedResource() } }
     let handle = try FileHandle(forReadingFrom: url)
     defer { try? handle.close() }
-    let data = try handle.read(upToCount: (csv ? 512 * 1024 : limit) + 1) ?? Data()
-    return try Self(name: url.lastPathComponent, data: data, csv: csv)
+    let maximum = payroll ? 262_144 : csv ? 512 * 1024 : limit
+    let data = try handle.read(upToCount: maximum + 1) ?? Data()
+    return try Self(name: url.lastPathComponent, data: data, csv: csv, payroll: payroll)
   }
 
   var payload: [String: String] {

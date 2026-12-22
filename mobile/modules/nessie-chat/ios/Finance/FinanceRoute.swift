@@ -66,7 +66,10 @@ struct FinanceRoute: Equatable {
     if section == .access { return financeCopy("access.title") }
     if section == .payrollSetup { return financeCopy("payrollSetup." + (params["section"] ?? "payroll")) }
     if section == .issuer { return financeCopy("financeNativeIssuer.title") }
-    if section == .payroll { return financeCopy("financePayroll.people") }
+    if section == .payroll {
+      if path.hasPrefix("/finance/live/payroll/people") { return financeCopy("financePayroll.people") }
+      return financeCopy(path.contains("/payslips/") ? "financePayroll.payslip" : "financePayroll.payroll")
+    }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -152,10 +155,52 @@ struct FinanceRoute: Equatable {
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
   }
+}
+
+extension FinanceRoute {
+  private static func staffRun(
+    _ path: String, query: [String: String], fields: Set<String>
+  ) -> (Section, String?)? {
+    let root = "/finance/live/payroll"
+    if path == root, fields.isSubset(of: ["tab"]), ["runs", "attention"].contains(query["tab"] ?? "runs") {
+      return (.payroll, nil)
+    }
+    if path == root + "/runs/new" {
+      let paired = fields == ["from", "person"] && fields.allSatisfy { UUID(uuidString: query[$0] ?? "") != nil }
+      return fields.isEmpty || paired ? (.payroll, nil) : nil
+    }
+    guard path.hasPrefix(root + "/") else { return nil }
+    let parts = path.dropFirst(root.count + 1).split(separator: "/", omittingEmptySubsequences: false)
+    guard parts.count > 1, UUID(uuidString: String(parts[1])) != nil else { return nil }
+    let id = parts[1].lowercased()
+    if parts[0] == "payslips", parts.count == 2, fields.isEmpty { return (.payroll, id) }
+    guard parts[0] == "runs" else { return nil }
+    return runChild(parts.dropFirst(2).map(String.init), query: query, fields: fields) ? (.payroll, id) : nil
+  }
+
+  private static func runChild(_ parts: [String], query: [String: String], fields: Set<String>) -> Bool {
+    if parts.isEmpty {
+      let tabs = ["people", "changes", "totals", "payments", "history"]
+      return fields.isSubset(of: ["tab"]) && tabs.contains(query["tab"] ?? "people")
+    }
+    if parts == ["import"] {
+      return fields.isSubset(of: ["kind", "import"]) && (query["kind"] ?? "hours") == "hours"
+        && (query["import"] == nil || UUID(uuidString: query["import"] ?? "") != nil)
+    }
+    guard fields.isEmpty else { return false }
+    if parts == ["correct"] { return true }
+    return parts.count == 2 && parts[0] == "people" && UUID(uuidString: parts[1]) != nil
+  }
 
   private static func staffPayroll(_ path: String, query: [String: String]) -> (Section, String?)? {
     let people = "/finance/live/payroll/people"
     let fields = Set(query.keys).subtracting(["entityId"])
+    if !path.hasPrefix(people) { return staffRun(path, query: query, fields: fields) }
+    if path == people + "/import" {
+      let history = fields.isSubset(of: ["view"]) && (query["view"] ?? "history") == "history"
+      let receipt = fields == ["import"] && UUID(uuidString: query["import"] ?? "") != nil
+      return history || receipt ? (.payroll, nil) : nil
+    }
     if path == people || path == people + "/new" { return fields.isEmpty ? (.payroll, nil) : nil }
     guard path.hasPrefix(people + "/") else { return nil }
     let id = String(path.dropFirst(people.count + 1)).lowercased()
@@ -169,7 +214,9 @@ struct FinanceRoute: Equatable {
     if let term = query["reviewTerm"], UUID(uuidString: term) == nil { return nil }
     return (.payroll, id)
   }
+}
 
+extension FinanceRoute {
   private static func issuer(_ path: String, query: [String: String]) -> Bool {
     let embedded = path == "/admin/finance" && query["section"] == "issuer"
     guard embedded || path == "/finance/live/issuer",

@@ -39,6 +39,15 @@ class PagesProbe : ComponentActivity() {
                     "/appearance" -> "/admin/finance?section=issuer&tab=appearance"
                     "/series" -> "/admin/finance?section=issuer&tab=series"
                     "/employers" -> "/admin/finance?section=employers"
+                    "/runs" -> STAFF_ROOT
+                    "/run" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN"
+                    "/worker" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN/people/$SAMPLE_PERSON"
+                    "/run-total" -> "$RUNS_ROOT/$SAMPLE_PERIOD?tab=totals"
+                    "/paid" -> "$RUNS_ROOT/$SAMPLE_PERIOD?tab=payments"
+                    "/staff-slip" -> "$STAFF_ROOT/payslips/$SAMPLE_PAYSLIP"
+                    "/import-people" -> "$PEOPLE_ROOT/import"
+                    "/import-pay" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN/import"
+                    "/import-hours" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN/import?kind=hours"
                     "/people" -> PEOPLE_ROOT
                     "/contract" -> "$PEOPLE_ROOT/$SAMPLE_PERSON?tab=contract"
                     "/tax" -> "$PEOPLE_ROOT/$SAMPLE_PERSON?tab=tax"

@@ -19,11 +19,13 @@ internal class ExamplePayrollPeople {
         .put("employeeNumber", "32").put("category", "tax").put("correction", "Please check my NI category.")
         .put("requestedAt", "2026-11-03T14:30:00.000Z").put("effectiveOn", "2026-11-01")
     private val people = mutableListOf(person)
-    private val commands = JSONArray(listOf("employee", "member", "payslipName", "terms", "prepareTermCorrection"))
+    private val commands = JSONArray(listOf("employee", "member", "payslipName", "terms", "prepareTermCorrection",
+        "period", "entry", "participation", "approve", "finalize", "correct", "markPaid", "undoPayment"))
     private val employer = JSONObject().put("id", SAMPLE_PERSON).put("legalName", "Maple Studio").put("country", "GB")
         .put("departments", JSONArray().put(JSONObject().put("id", SAMPLE_TERM).put("name", "Operations")))
     private val period = JSONObject().put("id", SAMPLE_PERIOD).put("startOn", "2026-11-01").put("endOn", "2026-11-30")
         .put("payOn", "2026-11-30").put("status", "finalized").put("version", 3).put("currency", "GBP")
+    private val runs = ExamplePayrollRuns(period)
     private var revision = "a".repeat(64)
     private val values = JSONObject().put("nicCategory", "A")
     private val evidence = JSONObject()
@@ -31,6 +33,7 @@ internal class ExamplePayrollPeople {
     fun answer(path: String, body: String?, data: JSONObject): String? {
         val uri = Uri.parse(path)
         val route = uri.path.orEmpty().removePrefix("$FINANCE_API/")
+        runs.read(uri, body)?.let { return it }
         val result = when {
             route == "/api/v1/identity/team/members" && uri.getQueryParameter("status") == "ACTIVE" -> {
                 val rows = JSONArray().put(JSONObject().put("uoaSub", "alex").put("displayName", "Alex Lane"))
@@ -41,9 +44,9 @@ internal class ExamplePayrollPeople {
             route == "payroll/access" || route == "payroll" -> {
                 person.put("terms", JSONArray(terms))
                 data.put("canExportPapers", true).put("peopleVisible", true).put("runsVisible", true)
-                    .put("allowedCommands", commands).put("actions", JSONArray()).put("filing", "unsupported")
+                    .put("allowedCommands", commands).put("actions", JSONArray(listOf("view", "create", "edit", "approve", "export"))).put("filing", "unsupported")
                     .put("payment", "recorded").put("employees", JSONArray(people)).put("employers", JSONArray().put(employer))
-                    .put("periods", JSONArray().put(period))
+                    .put("periods", runs.list)
             }
             route == "payroll/commands" -> command(JSONObject(requireNotNull(body)))
             route == "payroll/detail-requests" -> {
@@ -108,11 +111,7 @@ internal class ExamplePayrollPeople {
                     terms.add(0, command.put("id", result))
                 } else target.getJSONArray("terms").put(command.put("id", result))
             }
-            "prepareTermCorrection" -> {
-                check(command.getInt("version") == period.getInt("version"))
-                period.put("correctionId", result)
-            }
-            else -> error(action)
+            else -> result = runs.command(command, result)
         }
         return JSONObject().put("key", input.getString("key")).put("id", result)
     }
