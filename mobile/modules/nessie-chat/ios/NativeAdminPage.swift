@@ -165,8 +165,8 @@ struct NativeAdminPage: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if item.kind == .smsEvidence {
-      AdminEvidencePicker(api: api, item: item, busy: $uploading, completed: completed)
+    if item.kind == .smsEvidence || item.kind == .teamAvatar {
+      AdminDocumentPicker(api: api, item: item, busy: $uploading, completed: completed)
     } else if item.kind == .newsImage || item.kind == .signatureImage {
       AdminImagePicker(api: api, item: item, busy: $uploading, completed: completed)
     } else {
@@ -227,7 +227,7 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload, .newsImage, .signatureImage, .smsEvidence:
+    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar:
       upload(item)
     case .button, .submit:
       NessieButton(

@@ -1,5 +1,4 @@
 import { useEffect, useId, useState } from 'react'
-import { z } from 'zod'
 import { smsDocumentMatches } from '../../../facades/sms/documents'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { smsDocumentLabel, smsDocumentTypeName, smsRequirementControl, smsRequirementHint, smsRequirementLabel,
@@ -10,6 +9,7 @@ import { smsReviewEnabled } from '../../../lib/sms-review'
 import { useApplicationDocument, type DocumentProps } from '../sms/ApplicationDocument'
 import { useApplicationRequirements, type RequirementProps } from '../sms/ApplicationRequirements'
 import type { AccountFrame } from './AccountSection'
+import { readAdminFile } from './AdminFile'
 import { AdminContent } from './AdminContent'
 import { useSmsErrors } from './NumberRouting'
 import { PhoneAddress } from './PhoneAddress'
@@ -85,22 +85,6 @@ export function PhoneRequirements({ context, ...frame }: AccountFrame & { contex
   return <AdminContent {...frame} items={items} />
 }
 
-const evidence = z.object({
-  name: z.string().min(1).max(512), type: z.enum(['image/jpeg', 'image/png', 'application/pdf']),
-  size: z.coerce.number().int().min(1).max(5_000_000), data: z.string().max(6_666_668).optional(),
-})
-
-function readFile(receipt: unknown) {
-  const parsed = evidence.safeParse(receipt)
-  if (!parsed.success) return null
-  const { name, size, type, data } = parsed.data
-  try {
-    const bytes = smsReviewEnabled ? new Uint8Array(size) : Uint8Array.from(atob(data ?? ''), c => c.charCodeAt(0))
-    if (bytes.length === size) return new File([bytes], name, { type })
-  } catch { return null }
-  return null
-}
-
 function Evidence({ context, dismiss, ...frame }: AccountFrame & { context: DocumentProps; dismiss: () => void }) {
   const { business, application, onChange, requirement, suggestedAddress, registeredCountry } = context
   const { t, label, selected, adding, setAdding, others, kind, choose, type, answered, attributes, setAttributes,
@@ -135,7 +119,7 @@ function Evidence({ context, dismiss, ...frame }: AccountFrame & { context: Docu
         setError(receipt.picked === true ? undefined : invalid)
       } else if (attempt && 'attempt' in receipt && attempt === receipt.attempt) {
         start(undefined)
-        const file = readFile(receipt)
+        const file = readAdminFile(receipt, 'sms', smsReviewEnabled)
         if (!file) { mark(false); setError(invalid) }
         else void save(file)
       }

@@ -105,8 +105,8 @@ const once = (
   query: { isError: boolean; isLoading: boolean },
   sentence: () => string,
   t: (key: string) => string,
-): ReactNode => query.isLoading
-  ? <div aria-label={t('common.loading')} role="status"><SkeletonBlock className="h-3 w-32" /></div>
+): string | null => query.isLoading
+  ? null
   : query.isError ? t('team.overrides.loadFailed') : sentence()
 
 const browserAccountSentence = (lockedAt: SettingScope | null, t: (key: string) => string): string =>
@@ -143,7 +143,10 @@ const OtherTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team:
   )
 }
 
-const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
+type RowModel = { title: string; chips?: readonly InheritanceChip[]; target: SettingDoorway; value: string | null }
+type OverrideGroup = { title: string; rows: RowModel[] }
+
+export const useTeamOverrides = (team: TeamRecord) => {
   const { t } = useTranslation('settings')
   const { t: tiersT } = useTranslation('modelTiers')
   const { t: documentsT } = useTranslation('knowledgeContent')
@@ -182,96 +185,65 @@ const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; tea
   const lockedAbove = (secrets.data ?? []).filter((secret) =>
     secret.scopeType === 'organization' && secret.locked && secret.status === 'active')
 
+  const groups: OverrideGroup[] = [
+    { title: t('team.overrides.modelsGroup'), rows: [
+      { target: models, title: t('team.overrides.residencyTitle'),
+        value: 'reason' in models ? models.reason
+          : once(residency, () => residencyRowValue(residency.data ?? null, t, tiersT), t) },
+      { target: ownComputers, title: t('team.overrides.localComputersTitle'),
+        chips: policyReadable ? teamInheritanceChips(policySetting) : [],
+        value: 'reason' in ownComputers ? ownComputers.reason
+          : once(policy, () => localInferenceEnablementState(policySetting).enabled
+            ? t('team.overrides.localComputersAllowed') : t('team.overrides.localComputersDisabled'), t) },
+    ] },
+    { title: t('team.overrides.agentsGroup'), rows: [
+      { target: portraitsDoorway(), title: t('team.overrides.portraitTitle'), chips: teamInheritanceChips(portraitSetting),
+        value: once(portraits, () => portraitStyle.preset === 'custom'
+          ? t('team.overrides.portraitCustom', { description: portraitStyle.custom })
+          : portraitStyleName(portraitStyle, t), t) },
+      { target: timeZoneTarget, title: t('team.overrides.timeZoneTitle'), chips: teamInheritanceChips(timeZoneSetting),
+        value: 'reason' in timeZoneTarget ? timeZoneTarget.reason : once(timeZones, () => timeZoneLabel(timeZoneInForce({
+          value: timeZoneSetting?.value ?? null, setAtScope: timeZoneSetting?.setAtScope ?? null,
+        }).timeZone), t) },
+    ] },
+    { title: t('team.overrides.connectionsGroup'), rows: [
+      { target: connections, title: t('team.overrides.mailboxesTitle'),
+        value: once(mailboxes, () => t('team.overrides.mailboxesConnected', { count: teamMailboxes.length }), t) },
+      { target: connections, title: t('team.overrides.browserTitle'), chips: teamInheritanceChips(connectionSetting),
+        value: once(browser, () => browserAccountSentence(connectionSetting?.lockedAtScope ?? null, t), t) },
+      { target: connections, title: t('team.overrides.homepageTitle'), chips: teamInheritanceChips(homepageSetting),
+        value: once(browser, () => t(homepageSetting?.setAtScope
+          ? 'team.overrides.homepageConfigured' : 'team.overrides.homepageDefault', {
+          homepage: resolveBrowserHomepage(homepageSetting?.value ?? null),
+        }), t) },
+    ] },
+    { title: documentsT('publicLinks.documents'), rows: [
+      { target: sharing, title: documentsT('publicLinks.documentSharing'), chips: teamInheritanceChips(sharingSetting),
+        value: 'reason' in sharing ? sharing.reason : once(publicLinks, () => documentsT(
+          sharingSetting?.value === 'allowed' ? 'publicLinks.policyAllowed' : 'publicLinks.policyOff',
+        ), t) },
+    ] },
+    { title: t('team.overrides.keysGroup'), rows: [
+      { target: keys, title: t('team.overrides.keysTitle'),
+        chips: 'reason' in keys || !lockedAbove.length
+          ? [] : [{ label: t('team.overrides.lockedKeys', { count: lockedAbove.length }), tone: 'warning' }],
+        value: 'reason' in keys ? keys.reason : once(secrets, () => t('team.overrides.ownKeys', { count: ownKeys.length }), t) },
+    ] },
+  ]
+  return { t, groups }
+}
+
+const WorkingTeamOverrides = ({ host, team }: { host?: SettingsTabHostProps; team: TeamRecord }) => {
+  const { t, groups } = useTeamOverrides(team)
   return (
-    <SettingsPanel
-      eyebrow={t('team.teams')}
-      host={host}
-      subtitle={t('team.overrides.description')}
-      title={t('team.overrides.title')}
-    >
+    <SettingsPanel eyebrow={t('team.teams')} host={host} subtitle={t('team.overrides.description')}
+      title={t('team.overrides.title')}>
       <div className="settings-content-stack">
-        <Group title={t('team.overrides.modelsGroup')}>
-          <Setting
-            target={models}
-            title={t('team.overrides.residencyTitle')}
-            value={'reason' in models
-              ? models.reason
-              : once(residency, () => residencyRowValue(residency.data ?? null, t, tiersT), t)}
-          />
-          <Setting
-            chips={policyReadable ? teamInheritanceChips(policySetting) : []}
-            target={ownComputers}
-            title={t('team.overrides.localComputersTitle')}
-            value={'reason' in ownComputers
-              ? ownComputers.reason
-              : once(policy, () => localInferenceEnablementState(policySetting).enabled
-                ? t('team.overrides.localComputersAllowed')
-                : t('team.overrides.localComputersDisabled'), t)}
-          />
-        </Group>
-
-        <Group title={t('team.overrides.agentsGroup')}>
-          <Setting
-            chips={teamInheritanceChips(portraitSetting)}
-            target={portraitsDoorway()}
-            title={t('team.overrides.portraitTitle')}
-            value={once(portraits, () => portraitStyle.preset === 'custom'
-              ? t('team.overrides.portraitCustom', { description: portraitStyle.custom })
-              : portraitStyleName(portraitStyle, t), t)}
-          />
-          <Setting
-            chips={teamInheritanceChips(timeZoneSetting)}
-            target={timeZoneTarget}
-            title={t('team.overrides.timeZoneTitle')}
-            value={'reason' in timeZoneTarget ? timeZoneTarget.reason : once(timeZones, () => timeZoneLabel(timeZoneInForce({
-              value: timeZoneSetting?.value ?? null, setAtScope: timeZoneSetting?.setAtScope ?? null,
-            }).timeZone), t)}
-          />
-        </Group>
-
-        <Group title={t('team.overrides.connectionsGroup')}>
-          <Setting
-            target={connections}
-            title={t('team.overrides.mailboxesTitle')}
-            value={once(mailboxes, () => t('team.overrides.mailboxesConnected', { count: teamMailboxes.length }), t)}
-          />
-          <Setting
-            chips={teamInheritanceChips(connectionSetting)}
-            target={connections}
-            title={t('team.overrides.browserTitle')}
-            value={once(browser, () => browserAccountSentence(connectionSetting?.lockedAtScope ?? null, t), t)}
-          />
-          <Setting
-            chips={teamInheritanceChips(homepageSetting)}
-            target={connections}
-            title={t('team.overrides.homepageTitle')}
-            value={once(browser, () => t(homepageSetting?.setAtScope
-              ? 'team.overrides.homepageConfigured' : 'team.overrides.homepageDefault', {
-              homepage: resolveBrowserHomepage(homepageSetting?.value ?? null),
-            }), t)}
-          />
-        </Group>
-
-        <Group title={documentsT('publicLinks.documents')}>
-          <Setting chips={teamInheritanceChips(sharingSetting)} target={sharing}
-            title={documentsT('publicLinks.documentSharing')}
-            value={'reason' in sharing ? sharing.reason : once(publicLinks, () => documentsT(
-              sharingSetting?.value === 'allowed' ? 'publicLinks.policyAllowed' : 'publicLinks.policyOff',
-            ), t)} />
-        </Group>
-
-        <Group title={t('team.overrides.keysGroup')}>
-          <Setting
-            chips={'reason' in keys || lockedAbove.length === 0
-              ? []
-              : [{ label: t('team.overrides.lockedKeys', { count: lockedAbove.length }), tone: 'warning' }]}
-            target={keys}
-            title={t('team.overrides.keysTitle')}
-            value={'reason' in keys
-              ? keys.reason
-              : once(secrets, () => t('team.overrides.ownKeys', { count: ownKeys.length }), t)}
-          />
-        </Group>
+        {groups.map(group => <Group key={group.title} title={group.title}>
+          {group.rows.map(({ value, ...row }) => <Setting key={row.title} {...row} value={value ?? (
+            <div aria-label={t('common.loading')} role="status"><SkeletonBlock className="h-3 w-32" /></div>
+          )} />)}
+        </Group>)}
       </div>
     </SettingsPanel>
   )

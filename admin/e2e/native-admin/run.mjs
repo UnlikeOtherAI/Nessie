@@ -32,7 +32,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'team', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -104,27 +104,28 @@ async function check(browser, platform, formFactor, width, flowCheck) {
   await page.addInitScript(startMailReaderSession, 'en-GB')
   await page.addInitScript(installBridge, { platform, formFactor })
   await page.route('**/api/**', route => fixtures.respond(route, route.request()))
-  const command = async (id, choice, activate = false) => {
-    const handle = await page.waitForFunction(({ id, choice, activate }) => {
+  const command = async (id, choice, activate = false, payload) => {
+    const handle = await page.waitForFunction(({ id, choice, activate, payload }) => {
       const { owner, revision, screen } = window.probe
       const item = (screen.sheet ?? screen).items?.find(row => row.id === id)
       const run = choice ? item?.choices?.find(entry => entry.id === choice)?.run : item?.run
       if (!run || !owner) return false
-      const value = revision + ':' + run
+      const value = revision + ':' + run + (payload === undefined ? '' : ':' + JSON.stringify(payload))
       // A query settling between two Playwright calls can replace the command table.
       if (activate) window.probe.act(owner, 'admin', value)
       return { owner, value }
-    }, { id, choice, activate })
+    }, { id, choice, activate, payload })
     return handle.jsonValue()
   }
   const send = action => page.evaluate(({ owner, value }) => window.probe.act(owner, 'admin', value), action)
+  const form = (id, fields) => command(id, undefined, true, fields)
   const tap = async (id, choice) => command(id, choice, true)
   const notice = id => page.waitForFunction(id => window.probe.screen.sheet?.items.some(row => row.id === id), id)
   const visible = id => page.waitForFunction(id => window.probe.screen.items?.some(row => row.id === id), id)
   try {
     if (flowCheck) {
       fixtures.access.operator = true
-      await flowCheck({ platform, page, tap, command, send, visible, notice, fixtures, base: ADMIN_URL })
+      await flowCheck({ platform, page, tap, command, form, send, visible, notice, fixtures, base: ADMIN_URL })
       assert.deepEqual(errors, [])
       console.log('PASS Admin bridge', platform, formFactor, flowCheck.name)
       return

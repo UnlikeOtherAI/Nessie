@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function checkBatch({ page, tap, command, send, visible, notice, base }) {
+export async function checkBatch({ page, tap, form: submit, send, visible, notice, base }) {
   const path = base + '/admin/automations/batch-jobs/'
   const id = '10101010-5555-4000-8000-010101010101'
   const item = '10101010-5555-4000-8000-010101010102'
@@ -46,10 +46,6 @@ export async function checkBatch({ page, tap, command, send, visible, notice, ba
     }
     return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
   })
-  const submit = async (id, fields) => {
-    const action = await command(id)
-    await send({ ...action, value: action.value + ':' + JSON.stringify(fields) })
-  }
   await page.goto(path + 'new')
   await visible('processor')
   await submit('create', { name: '', objective: '', instructions: '' })

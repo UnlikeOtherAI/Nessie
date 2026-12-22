@@ -42,9 +42,9 @@ struct AdminFilePicker: View {
   }
 }
 
-/// The selected file stays on this device until the applicant presses Upload.
+/// The selected file stays on this device until the user presses Upload.
 /// Review mode reports only the file type, name and length.
-struct AdminEvidencePicker: View {
+struct AdminDocumentPicker: View {
   let api: ChatAPI
   let item: AdminSnapshot.Item
   @Binding var busy: Bool
@@ -52,8 +52,18 @@ struct AdminEvidencePicker: View {
   @State private var file: URL?
   @State private var failure: String?
 
+  private var avatar: Bool { item.kind == .teamAvatar }
+  private var types: [UTType] { avatar ? [.png, .jpeg, .webP] : [.pdf, .jpeg, .png] }
+  private var permitted: Bool {
+    if avatar {
+      let parts = api.path.split(separator: "?").first?.split(separator: "/") ?? []
+      return parts.count == 3 && parts[0] == "admin" && parts[1] == "teams" && String(parts[2]) == item.fileId
+    }
+    return item.kind == .smsEvidence && api.path.hasPrefix("/admin/phone-numbers/")
+  }
+
   var body: some View {
-    AdminFilePicker(item: item, types: [.pdf, .jpeg, .png], busy: busy || item.disabled == true,
+    AdminFilePicker(item: item, types: types, busy: busy || item.disabled == true,
                     selected: $file, error: failure) {
       failure = item.error
       completed(#"{"picked":false}"#)
@@ -73,10 +83,10 @@ struct AdminEvidencePicker: View {
     busy = true
     defer { busy = false }
     var receipt = ["attempt": attempt]
-    if api.isActive, api.isAdminPage, api.path.hasPrefix("/admin/phone-numbers/"),
+    if api.isActive, api.isAdminPage, permitted,
        let file, let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType,
-       ["application/pdf", "image/jpeg", "image/png"].contains(mime),
-       let bytes = try? await AdminFilePicker.read(file, limit: 5_000_000) {
+       types.contains(where: { $0.preferredMIMEType == mime }),
+       let bytes = try? await AdminFilePicker.read(file, limit: avatar ? 1_024 * 1_024 : 5_000_000) {
       receipt["name"] = file.lastPathComponent
       receipt["type"] = mime
       receipt["size"] = String(bytes.count)

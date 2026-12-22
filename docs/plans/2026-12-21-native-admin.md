@@ -70,6 +70,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Session debug uses the existing one-off code dialog logic. The super-user and UOA checks run before the action is available. Closing the sheet removes the code from the native presentation. Verification only covers access and opening and closing the dialog. No real sign-in codes were requested.
 
+* Team detail shows the profile by team ID. Its Overrides and Phone numbers tabs require the working team. Bound team renames, changes of address and picture uploads keep the active-team and owner checks. The name saves on an explicit press. Changing the address has its own warning.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -137,7 +139,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/people` | `PeoplePage` | Hosted |
 | `/admin/people/:userId/conversations` | `SupervisedConversationsPage` | Native |
 | `/admin/teams` | `TeamsPage` | Native |
-| `/admin/teams/:teamId` | `TeamPage` | Hosted |
+| `/admin/teams/:teamId` | `TeamPage` | Native |
 | `/admin/phone-numbers` | `SmsNumbersPage` | Native |
 | `/admin/phone-numbers/new` | `SmsAddNumberPage` | Native |
 | `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | Native |

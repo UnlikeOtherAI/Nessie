@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nativeAdminPage } from '@nessie/screen-bar'
+import { readAdminFile } from '../src/components/features/native-admin/AdminFile'
 import { AdminPresentation } from '../src/lib/native-admin-presentation'
 import { inferenceModelKeys } from '../src/facades/inference-models/keys'
 
@@ -128,4 +129,28 @@ test('connected accounts handles each personal tab, service return and ticket si
     'tab=ai&boardState=' + token, 'tab=tickets&boardState=bad']) {
     assert.equal(nativeAdminPage(path + '?' + query), undefined)
   }
+})
+
+test('team detail accepts only known tabs and keeps the target team in the address', () => {
+  const team = '/admin/teams/10101010-5555-4000-8000-010101010101'
+  for (const tab of ['general', 'overrides', 'phoneNumbers']) {
+    assert.equal(nativeAdminPage(team + '?tab=' + tab), 'team')
+  }
+  for (const query of ['tab=general&teamId=other', 'tab=general&tab=overrides', 'tab=admin']) {
+    assert.equal(nativeAdminPage(team + '?' + query), undefined)
+  }
+})
+
+test('native picture and application receipts enforce distinct types, sizes and sample mode', async () => {
+  const file = { name: 'fixture', type: 'image/png', size: '3', data: 'YWJj' }
+  assert.equal(await readAdminFile(file, 'teamAvatar')?.text(), 'abc')
+  assert.equal(readAdminFile({ ...file, type: 'application/pdf' }, 'teamAvatar'), null)
+  assert.equal(readAdminFile({ ...file, type: 'image/webp' }, 'sms'), null)
+  assert.equal(readAdminFile({ ...file, size: 1_048_577 }, 'teamAvatar', true), null)
+  assert.equal(readAdminFile({ ...file, size: 5_000_001 }, 'sms', true), null)
+  assert.equal(readAdminFile({ ...file, size: 2 }, 'sms'), null)
+  assert.equal(readAdminFile({ ...file, data: undefined }, 'sms'), null)
+  const sample = readAdminFile({ ...file, data: undefined, type: 'application/pdf' }, 'sms', true)
+  assert.equal(sample?.size, 3)
+  assert.deepEqual([...new Uint8Array(await sample!.arrayBuffer())], [0, 0, 0])
 })

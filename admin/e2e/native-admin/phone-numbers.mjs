@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function checkPhoneNumbers({ page, tap, visible, command, send, notice, base, fixtures }) {
+export async function checkPhoneNumbers({ page, tap, visible, command, form: submit, notice, base, fixtures }) {
   const path = base + '/admin/phone-numbers'
   const id = '10101010-5555-4000-8000-010101010101'
   const application = {
@@ -101,11 +101,17 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
     writes.push(route.request().postDataJSON())
     return route.fulfill({ json: { data: { id } } })
   })
-  const submit = async (id, fields) => {
-    const next = await command(id)
-    await send({ ...next, value: next.value + ':' + JSON.stringify(fields) })
-  }
   await checkWizard({ page, tap, visible, path, application, id })
+  await page.route('**/api/v1/identity/teams', route => route.fulfill({ json: { data: [team, id].map(key => ({
+    id: key, name: key === team ? 'Delivery' : 'Other team', projectId: fixtures.agent.id, callProvider: 'jitsi',
+    memberCount: 2, externallyManaged: true, createdAt: '2025-01-01T00:00:00Z',
+    callProviderAvailability: { google_meet: false, jitsi: true, microsoft_teams: false },
+  })) } }))
+  await page.goto(base + '/admin/teams/' + id + '?tab=overrides')
+  await visible('switch')
+  await tap('tab', 'phoneNumbers')
+  await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'tab' && row.selected === 'phoneNumbers'))
+  assert.deepEqual(teams, [])
   const teamPath = selected => base + '/admin/teams/' + selected + '/phone-numbers/' + id
   await page.goto(teamPath(id))
   await visible('denied')
@@ -119,7 +125,8 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
   await page.waitForFunction(() => window.probe.screen.title === 'Proofs')
   assert.deepEqual(writes.at(-1), { name: 'Proofs', description: '', teamId: team, revision: 2 })
   await tap('done')
-  await page.goto(teamPath(team))
+  await page.goto(base + '/admin/teams/' + team + '?tab=phoneNumbers')
+  await tap(id)
   await visible('no-calls')
   await submit('reserve', { 'credits-0': '0' })
   await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'credits-0' && row.error))

@@ -56,14 +56,17 @@ internal fun AdminFilePicker(
 private val evidenceTypes = arrayOf("application/pdf", "image/png", "image/jpeg")
 
 @Composable
-internal fun AdminEvidencePicker(
+internal fun AdminDocumentPicker(
     session: PageSession, item: JSONObject, busy: MutableState<Boolean>, completed: (JSONObject) -> Unit,
 ) {
     val resolver = LocalContext.current.contentResolver
     var file by remember { mutableStateOf<AdminDocument?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     val latest by rememberUpdatedState(completed)
-    AdminFilePicker(item, evidenceTypes, !busy.value && !item.optBoolean("disabled"), file, error) {
+    val avatar = item.text("kind") == "teamAvatar"
+    val types = if (avatar) arrayOf("image/png", "image/jpeg", "image/webp") else evidenceTypes
+    val limit = if (avatar) 1024 * 1024 else 5_000_000
+    AdminFilePicker(item, types, !busy.value && !item.optBoolean("disabled"), file, error) {
         file = it
         error = if (it == null) item.text("error") else null
         latest(JSONObject().put("picked", it != null))
@@ -75,17 +78,22 @@ internal fun AdminEvidencePicker(
         busy.value = true
         try {
             val selected = checkNotNull(file)
-            check(session.uri.pathSegments.take(2) == listOf("admin", "phone-numbers"))
+            if (avatar) {
+                check(session.uri.pathSegments == listOf("admin", "teams", item.text("fileId")))
+            } else {
+                check(item.text("kind") == "smsEvidence")
+                check(session.uri.pathSegments.take(2) == listOf("admin", "phone-numbers"))
+            }
             withContext(Dispatchers.IO) {
                 val type = checkNotNull(resolver.getType(selected.uri))
-                require(type in evidenceTypes)
+                require(type in types)
                 val data = ByteArrayOutputStream()
                 checkNotNull(resolver.openInputStream(selected.uri)).use { stream ->
                     val buffer = ByteArray(32 * 1024)
                     while (true) {
                         val count = stream.read(buffer)
                         if (count < 0) break
-                        require(data.size() + count <= 5_000_000)
+                        require(data.size() + count <= limit)
                         data.write(buffer, 0, count)
                     }
                 }

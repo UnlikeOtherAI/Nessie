@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function checkAnnouncements({ page, tap, command, send, visible, notice, base, fixtures }) {
+export async function checkAnnouncements({ page, tap, form: submit, visible, notice, base, fixtures }) {
   const path = base + '/admin/advanced/announcements'
   const root = '/api/v1/billing-platform/platform/announcements'
   const id = '11111111-1111-4111-8111-111111111121'
@@ -31,10 +31,6 @@ export async function checkAnnouncements({ page, tap, command, send, visible, no
     articles = [{ ...input, id, publishedAt: input.published ? '2026-10-12T10:00:00Z' : null }]
     return reply(articles[0])
   })
-  const submit = async (name, body) => {
-    const action = await command(name)
-    await send({ ...action, value: action.value + ':' + JSON.stringify(body) })
-  }
   const upload = async () => {
     const attempt = await page.waitForFunction(id => window.probe.screen.sheet?.items.find(
       item => item.kind === 'newsImage' && item.fileId === id)?.selected, id)
