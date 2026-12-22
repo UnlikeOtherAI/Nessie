@@ -267,7 +267,7 @@ every minute) does two things:
   It accepts `{}` or no body from a permitted origin for a signed-in reader in the selected team.
   An item shows as `seen: true` when `seenContentVersion >= contentVersion`. A person's edits
   advance both versions for that editor. An agent rewrite advances only `contentVersion`,
-  so the new revision stays unseen until the person opens it.
+  so the new revision stays unseen until the person opens it. Opening the editor never saves a revision.
 
 ## Sending back
 
