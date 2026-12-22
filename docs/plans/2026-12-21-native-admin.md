@@ -256,6 +256,15 @@ For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tab
 It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
 the archive and check that it contains `First proof.md`. Cancelling the sheet should keep the agent.
 
+To open the same fixture on Automations → Workflows, also set `ADMIN_NATIVE_TAB=workflows`. Put two JSON
+files in the device's Files app. Import `{}` first and check that the picker reports the missing name.
+Then choose the following file and import again. It should open a draft with one step. Return to the list
+and check that there is one copy. Restarting the fixture server clears these in-memory drafts.
+
+```json
+{"name":"Review artwork","graph":{"steps":[{"id":"review","type":"agent","title":"Check the colours"}]}}
+```
+
 During an import the picker locks, but it must still accept the result for its active attempt. Test cancellation,
 a mismatched attempt, a delayed receipt after leaving the page, an unreadable file, retry and a successful import.
 Repeat for a workflow, a theme, a phone document and a photo. No second selection should be needed.

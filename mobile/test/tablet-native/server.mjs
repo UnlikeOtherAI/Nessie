@@ -29,6 +29,9 @@ if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].nav
 const agentDetails = adminFixture
   ? (await import('../../../admin/e2e/navigation/native-agent-detail-fixtures.mjs')).createAgentDetailFixtures(fixtures)
   : null
+const workflows = adminFixture
+  ? (await import('../../../admin/e2e/navigation/native-workflow-library.mjs')).createNativeWorkflowLibrary()
+  : null
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
 let directoryDelay = Math.max(0, Math.min(45_000, Number(process.env.ANDROID_DIRECTORY_DELAY_MS) || 0))
 const refreshDelay = Math.max(0, Math.min(12_000, Number(process.env.ANDROID_REFRESH_DELAY_MS) || 0))
@@ -55,7 +58,9 @@ const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimi
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
   + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : androidChannels ? '/channels' : clients ? '/comms' : projectShortcuts
-    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
+    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections'
+    : adminFixture && process.env.ADMIN_NATIVE_TAB === 'workflows'
+      ? '/admin/automations?tab=workflows' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
@@ -228,7 +233,7 @@ const server = createServer(async (incoming, response) => {
           referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [],
         } } })
       }
-      await (agentDetails?.respond(route) ?? fixtures.respond(route, request))
+      await (workflows?.respond(route) ?? agentDetails?.respond(route) ?? fixtures.respond(route, request))
       if (!response.headersSent) route.fulfill({ json: { data: [] } })
       return
     }
