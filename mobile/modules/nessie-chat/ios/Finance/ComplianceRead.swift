@@ -79,9 +79,9 @@ final class ComplianceActions: ObservableObject {
   @Published private(set) var notice = ""
   @Published private(set) var problem = ""
 
-  func send(_ read: ComplianceRead, path: String, method: String = "POST", input: [String: Any],
-            status: String, current: @escaping () -> Bool, refresh: @escaping () -> Void) {
-    guard current(), !busy else { return }
+  func send(_ scope: ComplianceScope, path: String, method: String, input: [String: Any], status: String) {
+    guard scope.current(), !busy else { return }
+    let read = scope.read
     problem = ""
     notice = ""
     busy = true
@@ -89,10 +89,10 @@ final class ComplianceActions: ObservableObject {
       defer { busy = false }
       do {
         let result = try await read.session.api.get("/api/v1/finance/" + path, method, input)
-        guard current() else { return }
+        guard scope.current() else { return }
         notice = try success(result, status: status, read: read)
-        refresh()
-      } catch { if current() { problem = financeCopy(complianceFailure(error)) } }
+        scope.refresh()
+      } catch { if scope.current() { problem = financeCopy(complianceFailure(error)) } }
     }
   }
 

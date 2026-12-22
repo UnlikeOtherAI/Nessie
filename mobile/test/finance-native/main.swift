@@ -170,6 +170,15 @@ precondition(FinanceRoute("/finance/live/compliance?year=2026") == nil)
 precondition(FinanceRoute("/admin/finance?section=entities")?.section == .businesses)
 precondition(FinanceRoute("/admin/finance?section=entities&entityId=maple")?.section == .businesses)
 precondition(FinanceRoute("/admin/finance?section=entities&add=1") == nil)
+precondition(FinanceRoute("/finance/live/invoices?tab=prepared")?.guidePage == "invoicePreparations")
+precondition(FinanceRoute("/finance/live/cash/reconciliation/import")?.guidePage == "statementImport")
+precondition(FinanceRoute("/admin/finance?section=ledger")?.guidePage == "ledgerAccount")
+for pattern in financeGuideRoutes {
+  precondition(financeGuideTopics[pattern.page] != nil)
+}
+for topic in financeGuideTopics.values {
+  precondition(!topic.summary.isEmpty && topic.groups.allSatisfy(financeGuideGroups.indices.contains))
+}
 precondition(FinanceRoute("/admin/finance?section=access")?.section == .access)
 precondition(FinanceRoute("/admin/finance?section=access&person=abc") == nil)
 precondition(FinanceRoute("/admin/finance?section=payroll")?.section == .payrollSetup)

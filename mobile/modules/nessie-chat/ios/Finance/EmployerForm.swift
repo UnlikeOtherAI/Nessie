@@ -159,7 +159,8 @@ struct PayrollDepartments: View {
   }
 
   private func archive(_ row: ChatValue) -> some View {
-    let needsMove = row["people"].count > 0
+    let people = row["people"].count
+    let needsMove = people > 0
     let others = rows.filter { $0.id != row.id }
     let valid = others.contains { $0.id == replacement }
     let label = setupCopy("moveTo")

@@ -52,7 +52,7 @@ private fun AdmittedFinancePage(session: PageSession) {
         val read = readPageWithPolicy(session.route.owner, actions.version, true) { session.financeAdmission() }
         val admitted = read.value
         when {
-            read.failed -> FinanceScreen(session, session.finance("title"), actions) {
+            read.failed -> FinanceScreen(session, session.finance("title"), actions, help = false) {
                 NessieErrorState(session.finance(if (read.denied) "cash.denied" else "terms.loadError"),
                     onRetry = actions::refresh)
             }
@@ -103,10 +103,10 @@ private fun AdmittedFinancePage(session: PageSession) {
 
 @Composable
 internal fun FinanceScreen(
-    session: PageSession, title: String, actions: PageActions, content: @Composable () -> Unit,
+    session: PageSession, title: String, actions: PageActions, help: Boolean = true, content: @Composable () -> Unit,
 ) {
     NessieScreen(surface = NessieScreenSurface.Grouped, topBar = {
-        NessieTopBar(title, leading = NessieBarLeading.Back { session.emit("back") })
+        FinanceBar(session, title, help)
     }, onRefresh = { if (actions.busy == null) actions.refresh() }) {
         val files = LocalFinanceFiles.current
         files.confirm?.let { retry ->

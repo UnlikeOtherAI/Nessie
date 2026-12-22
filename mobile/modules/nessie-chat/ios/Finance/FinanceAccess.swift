@@ -113,9 +113,10 @@ private struct AccessSection: View {
                            roster.members.map { NessieOption($0.id, $0.name) })
           }
           if let person {
-            RoleEditor(member: person, payroll: payroll, departments: roster.departments, changed: { notice = "" }) {
+            RoleEditor(member: person, payroll: payroll, departments: roster.departments,
+                       changed: { notice = "" }, save: {
               save(person, draft: $0, current: current, refresh: refresh)
-            }.id(person)
+            }).id(person)
           }
         }
       }.disabled(saving)

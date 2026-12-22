@@ -66,6 +66,13 @@ capture real pay, email codes or tax data in a screenshot.
   amounts and destinations, then approve or decline. Try expired, stale
   and wrong-team links and remove recording permission during review.
 
+## Page help
+
+- Use Help in the navigation bar on a list, a record, a form and a settings
+  tab. Check the terms against the controls in each language. Close Help
+  and confirm that unsaved input is unchanged. The guide link must contain
+  only the public documentation address, without team or record data.
+
 ## Finance home
 
 - Open the tab menu on a phone, then open Finance. On a tablet, keep the

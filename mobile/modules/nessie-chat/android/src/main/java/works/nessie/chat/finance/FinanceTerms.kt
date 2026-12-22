@@ -45,7 +45,7 @@ internal fun FinanceTerms(session: PageSession, doc: JSONObject, actions: PageAc
             actions.refresh()
         }
     }
-    FinanceScreen(session, text("screenTitle"), actions) {
+    FinanceScreen(session, text("screenTitle"), actions, help = false) {
         NessiePageHeader(text("heading"))
         NessiePageMargin {
             NessieNotice(doc.text("topSummary"), tone = NessieTone.Warning)

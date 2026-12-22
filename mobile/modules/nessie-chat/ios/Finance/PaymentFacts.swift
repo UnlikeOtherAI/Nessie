@@ -17,8 +17,9 @@ struct PaymentFacts: View {
     party("debtor", command["debtor"] == .null ? words["debtor"]["reference"] : command["debtor"])
     if action == .record {
       NessieValueRow(settlementCopy("fields.payerDescription"), value: command["payer"]["description"].text)
-      if command["payer"]["reference"] == .null { NessieNotice(settlementCopy("unlinkedPayer")) }
-      else { party("payer", command["payer"]["reference"]) }
+      if command["payer"]["reference"] == .null {
+        NessieNotice(settlementCopy("unlinkedPayer"))
+      } else { party("payer", command["payer"]["reference"]) }
     }
     if !words["source"].text.isEmpty {
       NessieValueRow(settlementCopy("destination"), value: words["source"].text)

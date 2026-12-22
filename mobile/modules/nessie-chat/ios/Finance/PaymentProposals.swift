@@ -23,11 +23,11 @@ struct PaymentProposals: View {
                           label: { settlementCopy("actions." + operation($0)) }, open: { id in
         let path = financePath(SettlementAddress.root, [key: id])
         if current() { session.open(book.books.entities.path(path)) }
-      }) { row, valid in
+      }, review: { row, valid in
         if let action = PaymentOperation(rawValue: operation(row)) {
           proposal(row["review"], action: action, valid: valid)
         }
-      }
+      })
     }
   }
 

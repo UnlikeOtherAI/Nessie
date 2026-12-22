@@ -50,7 +50,7 @@ struct ComplianceDeadlines: View {
     let due = row["dueDate"].text
     let statutory = row["statutoryDueDate"].text
     let days = reminders(row)
-    let by = row["adjustedBy"].text
+    let adjustment = row["adjustedBy"].text
     NessieValueRow(row["entityName"].text, value: countdown(row))
     NessieValueRow(row["authority"].text, value: complianceCopy("formats." + row["exportFormat"].text))
     if due == statutory {
@@ -58,7 +58,7 @@ struct ComplianceDeadlines: View {
     } else {
       NessieNotice(complianceCopy("deadlines.adjustedFrom", [
         "due": financeDate(due), "statutory": financeDate(statutory),
-        "by": by.isEmpty ? "" : complianceCopy("adjustedBy." + by)
+        "by": adjustment.isEmpty ? "" : complianceCopy("adjustedBy." + adjustment)
       ]))
     }
     let description = days.isEmpty ? complianceCopy("deadlines.noReminders") : days

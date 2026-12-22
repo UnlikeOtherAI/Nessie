@@ -79,37 +79,39 @@ private struct FinanceAdmission: View {
         if status["accepted"].yes {
           let session = FinanceSession(api: api, route: route, action: action,
                                        revision: api.credentialRevision, sessionID: sessionID)
-          switch route.section {
-          case .receipts, .expenseReview: FinanceReceipts(session: session)
-          case .ownPayslips: FinancePayslips(session: session)
-          case .ownDetails: FinancePayrollDetails(session: session)
-          case .monthEnd: FinanceMonthEnd(session: session)
-          case .ledger: FinanceLedger(session: session)
-          case .movement:
-            if route.recordID == nil { FinanceCashList(session: session) } else { CashMovement(session: session) }
-          case .labels: CashLabels(session: session)
-          case .reports: FinanceReports(session: session)
-          case .reporting: CashReporting(session: session)
-          case .bookReceipt: CashReceiptPage(session: session)
-          case .cashPlans: CashPlans(session: session)
-          case .payables: Payables(session: session)
-          case .bank: FinanceBank(session: session)
-          case .banks: BankConnections(session: session)
-          case .customers: FinanceCustomers(session: session)
-          case .drafts: FinanceDrafts(session: session)
-          case .preparations: FinancePreparations(session: session)
-          case .documents: FinanceDocuments(session: session)
-          case .settlements: FinanceSettlements(session: session)
-          case .compliance: FinanceCompliance(session: session)
-          case .businesses: FinanceBusinesses(session: session)
-          case .access: FinanceAccess(session: session)
-          case .payrollSetup: FinancePayrollSetup(session: session)
-          case .cashLookup: CashLookup(session: session)
-          case .cashEdit: CashEditor(session: session)
-          case .cash: FinanceCashList(session: session)
-          case .home: FinanceHome(session: session)
-          case .time: FinanceTime(session: session)
-          }
+          Group {
+            switch route.section {
+            case .receipts, .expenseReview: FinanceReceipts(session: session)
+            case .ownPayslips: FinancePayslips(session: session)
+            case .ownDetails: FinancePayrollDetails(session: session)
+            case .monthEnd: FinanceMonthEnd(session: session)
+            case .ledger: FinanceLedger(session: session)
+            case .movement:
+              if route.recordID == nil { FinanceCashList(session: session) } else { CashMovement(session: session) }
+            case .labels: CashLabels(session: session)
+            case .reports: FinanceReports(session: session)
+            case .reporting: CashReporting(session: session)
+            case .bookReceipt: CashReceiptPage(session: session)
+            case .cashPlans: CashPlans(session: session)
+            case .payables: Payables(session: session)
+            case .bank: FinanceBank(session: session)
+            case .banks: BankConnections(session: session)
+            case .customers: FinanceCustomers(session: session)
+            case .drafts: FinanceDrafts(session: session)
+            case .preparations: FinancePreparations(session: session)
+            case .documents: FinanceDocuments(session: session)
+            case .settlements: FinanceSettlements(session: session)
+            case .compliance: FinanceCompliance(session: session)
+            case .businesses: FinanceBusinesses(session: session)
+            case .access: FinanceAccess(session: session)
+            case .payrollSetup: FinancePayrollSetup(session: session)
+            case .cashLookup: CashLookup(session: session)
+            case .cashEdit: CashEditor(session: session)
+            case .cash: FinanceCashList(session: session)
+            case .home: FinanceHome(session: session)
+            case .time: FinanceTime(session: session)
+            }
+          }.modifier(FinanceGuide(route: route))
         } else {
           FinanceTerms(api: api, document: status["document"], path: route.path,
                        decline: { action("navigate", "/channels") }, refresh: { retry += 1 })
