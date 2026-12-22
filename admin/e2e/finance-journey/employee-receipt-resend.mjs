@@ -1,9 +1,10 @@
+import { photographReceipt, receiptImage } from './receipt-camera.mjs'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 /** Exercise a returned form across a real page reload, under separate employee and bookkeeper sessions. */
 export async function verifyReturnedReceipt(browser, origin) {
-  const employee = await browser.newContext()
+  const employee = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
   const bookkeeper = await browser.newContext()
   employee.setDefaultTimeout(120_000)
   bookkeeper.setDefaultTimeout(120_000)
@@ -23,6 +24,8 @@ export async function verifyReturnedReceipt(browser, origin) {
     const label = 'Site visit ' + randomUUID()
     const corrected = label + ' by train'
     const form = page.locator('main form')
+    await photographReceipt(page, { name: 'journey.png', mimeType: 'image/png',
+      buffer: Buffer.from(await receiptImage(page, label), 'base64') }, { whileHidden: true })
     await form.getByLabel(/^Original file/).setInputFiles({ name: 'train.pdf', mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.4\n' + label + '\n') })
     await form.getByLabel(/^Description/).fill(label)

@@ -23,6 +23,7 @@ import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { TabBar } from '../../../primitives/TabBar'
 import { EmployeeReceiptForm } from './EmployeeReceiptForm'
+import { ReceiptCamera } from '../cash/CashReceiptOriginal'
 import { PayrollTimePage, useTime } from '../payroll-time/PayrollTimePage'
 import { OwnPayrollDetails, useOwnPayrollDetails } from './OwnPayrollDetails'
 import { OwnPayslips } from './OwnPayslips'
@@ -146,26 +147,28 @@ export function EmployeeFinancePage({ staff = false }: { staff?: boolean }) {
             { value: 'receipts', label: t('menu.receipts') },
             ...(details.data?.available || showingDetails ? [{ value: 'details' as const, label: payrollCopy('details.title') }] : []),
             ...(timeAvailable || showingTime ? [{ value: 'time' as const, label: timeCopy('title') }] : [])]} />}
-      {showingDetails ? <OwnPayrollDetails query={details} /> : showingTime ? <PayrollTimePage own /> : showingPay ? <OwnPayslips query={payroll} /> : query.isError ? <div role="alert">
-        <p>{t(cashErrorKey(query.error) === 'denied' ? 'cash.denied' : 'employee.unavailable')}</p>
-        <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
-        : !query.data ? <p role="status">{t('cash.loading')}</p>
-        : creating ? <EmployeeReceiptForm draftId={z.string().uuid().safeParse(params.get('draft')).data}
-            canUse={query.canUse} onSaved={id => { void open(detailPath(id, false)) }} />
-        : reference ? detail ? <EmployeeReceiptDetail key={detail.id} row={detail} staff={staff}
-            canUse={query.canUse} refresh={query.refetch} />
-          : <p>{t('cash.recordMissing')}</p>
-        : <>
-          {!staff && !query.data.rows.length && <p>{t('employee.intro')}</p>}
-          <DataTable expandable={false} stackBelowSm rows={query.data.rows} rowKey={row => row.id} label={t('menu.receipts')}
-            empty={t('employee.empty')} onRowClick={row => { if (query.canUse()) void open(detailPath(row.id, staff)) }}
-            rowActionLabel={row => row.facts.label} columns={[
-              { key: 'what', header: t('cash.description'), render: row => <span className="[overflow-wrap:anywhere]">{row.facts.label}</span> },
-              { key: 'amount', header: t('cash.amount'), render: row => formatFinanceDisplayMoney(row.facts.money, i18n.language, 'symbol') },
-              { key: 'date', header: t('cash.date'), render: row => bankDate(row.facts.date, i18n.language) },
-              { key: 'state', header: t('cash.status'), render: row => <ReceiptStatus row={row} /> },
-            ]} />
-        </>}
+      <ReceiptCamera active={creating && !query.isError} key={creating ? params.toString() : undefined}>
+        {showingDetails ? <OwnPayrollDetails query={details} /> : showingTime ? <PayrollTimePage own /> : showingPay ? <OwnPayslips query={payroll} /> : query.isError ? <div role="alert">
+          <p>{t(cashErrorKey(query.error) === 'denied' ? 'cash.denied' : 'employee.unavailable')}</p>
+          <button className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button></div>
+          : !query.data ? <p role="status">{t('cash.loading')}</p>
+          : creating ? <EmployeeReceiptForm draftId={z.string().uuid().safeParse(params.get('draft')).data}
+              canUse={query.canUse} onSaved={id => { void open(detailPath(id, false)) }} />
+          : reference ? detail ? <EmployeeReceiptDetail key={detail.id} row={detail} staff={staff}
+              canUse={query.canUse} refresh={query.refetch} />
+            : <p>{t('cash.recordMissing')}</p>
+          : <>
+            {!staff && !query.data.rows.length && <p>{t('employee.intro')}</p>}
+            <DataTable expandable={false} stackBelowSm rows={query.data.rows} rowKey={row => row.id} label={t('menu.receipts')}
+              empty={t('employee.empty')} onRowClick={row => { if (query.canUse()) void open(detailPath(row.id, staff)) }}
+              rowActionLabel={row => row.facts.label} columns={[
+                { key: 'what', header: t('cash.description'), render: row => <span className="[overflow-wrap:anywhere]">{row.facts.label}</span> },
+                { key: 'amount', header: t('cash.amount'), render: row => formatFinanceDisplayMoney(row.facts.money, i18n.language, 'symbol') },
+                { key: 'date', header: t('cash.date'), render: row => bankDate(row.facts.date, i18n.language) },
+                { key: 'state', header: t('cash.status'), render: row => <ReceiptStatus row={row} /> },
+              ]} />
+          </>}
+      </ReceiptCamera>
     </div></PageBody>
     {!creating && !reference && !showingPay && !showingTime && !showingDetails && query.data &&
       (page > 1 || query.data.more) && <PageFooter>
