@@ -102,7 +102,10 @@ export const nativeStackScopeOf = (
   pathname: string, clientsSections = nativeClientsSections(),
 ): NativeStackScope | false => {
   if (isClientsStackRoute(pathname, clientsSections)) return 'clients'
-  return matchSurface(pathname)?.surface.section === 'dev' ? 'dev' : false
+  const section = matchSurface(pathname)?.surface.section
+  if (section === 'projects' || section === 'knowledge'
+    || pathname === '/search' || pathname === '/news' || pathname === '/feedback') return 'projects'
+  return section === 'dev' ? 'dev' : false
 }
 
 const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
