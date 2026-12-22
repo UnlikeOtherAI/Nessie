@@ -22,7 +22,8 @@ test('a batch names between one ticket and the limit, and nothing else', () => {
 })
 
 test('a ticket waits until the other one is done or cancelled', () => {
-  assert.equal(isOpenDependency('todo'), true)
+  assert.equal(isOpenDependency('inbox'), true)
+  assert.equal(isOpenDependency('in_progress'), true)
   assert.equal(isOpenDependency('failed'), true)
   assert.equal(isOpenDependency('done'), false)
   assert.equal(isOpenDependency('cancelled'), false)

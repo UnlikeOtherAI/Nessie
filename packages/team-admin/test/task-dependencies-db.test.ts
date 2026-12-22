@@ -28,7 +28,7 @@ const setup = async (t: { after: (fn: () => Promise<void>) => void }) => {
   await prisma.project.update({ where: { id: s.projectId }, data: { abbreviation: 'ERP' } })
   // Somebody outside it may know that it exists, and read none of its tickets.
   await prisma.project.update({ where: { id: s.otherProjectId }, data: { visibility: 'protected' } })
-  const ticket = async (title: string, projectId = s.projectId, status: 'todo' | 'done' | 'cancelled' = 'todo') =>
+  const ticket = async (title: string, projectId = s.projectId, status: 'inbox' | 'done' | 'cancelled' = 'inbox') =>
     (await prisma.task.create({
       data: { organizationId: s.organizationId, projectId, title, status }, select: { id: true },
     })).id

@@ -83,7 +83,7 @@ test('a page tool names a ticket by its whole key and never takes a near match',
 })
 
 const ticket = (id: string, key: string, title: string, type: TaskDependencyTicket['type']) => ({
-  id, key, title, type, number: Number(key.split('-')[1]), status: 'todo', archivedAt: null,
+  id, key, title, type, number: Number(key.split('-')[1]), status: 'inbox', archivedAt: null,
   projectId: PROJECT, projectName: 'Home', columnName: 'Ready', columnSystemNameKey: null,
 })
 
