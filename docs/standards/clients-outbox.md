@@ -216,6 +216,28 @@ every minute) does two things:
 - queues a job, keyed per five-minute slot, for every scheduled item a minute
   past its time, which covers a lost job and a retry.
 
+## Paced Send All and seen state
+
+- **Send all** (`POST /api/v1/comms/outbox/send-all`, `packages/team-admin/src/outbox/send-all.ts`
+  and `pacing.ts`) queues every eligible `to_review` or `scheduled` item matching
+  the active Outbox filters. Items currently `with_agent`, stale follow-ups,
+  unsendable drafts, or items missing a subject or body are skipped. Eligible
+  items are grouped per sending endpoint and paced to avoid anti-spam lockouts:
+  - **Mailbox senders** (Gmail OAuth, Google Workspace, Microsoft 365, and
+    unrecognised SMTP relays) use human-like jittered spacing (45–95 s for the
+    first 19 messages per mailbox, widening to 90–160 s beyond 20).
+  - **Transactional relays** (Amazon SES, SendGrid, Postmark, Mailgun, Resend,
+    Brevo, SparkPost, SMTP2GO, Mandrill, Mailjet, ElasticEmail, SocketLabs,
+    ZeptoMail) send in micro-batches of 10 with 400–900 ms intra-batch jitter
+    and 4–8 s between batches.
+  - **SMS and Apple Messages** pace at 1.5–3.5 s per message.
+- **Per-user seen state** (`outbox_item_seens`, `packages/team-admin/src/outbox/seen.ts`,
+  `POST /api/v1/comms/outbox/items/:id/seen`) records `(itemId, userId, seenContentVersion)`.
+  An item shows as `seen: true` when `seenContentVersion >= contentVersion`. User
+  edits update `seenContentVersion` alongside `contentVersion`, while an agent
+  rewrite bumps `contentVersion` and clears `seen` until the person views the new
+  revision.
+
 ## Sending back
 
 Send back… asks what should change, and offers the same note for the
@@ -362,13 +384,17 @@ authority. A read-only channel may hold prepared messages but cannot send them.
 | `POST items/:id/schedule` | send later, with the words on screen and `sendAt` |
 | `POST items/:id/{unschedule,skip,restore}` | the answers that send nothing |
 | `POST items/:id/send-back` | the note, and `everyWaiting` |
+| `POST items/:id/seen` | mark the item's current content version seen by the caller |
+| `POST send-all` | schedule all eligible `to_review` or `scheduled` items in paced batches |
 
 Browser changes come from a permitted origin
 (`requireMailMutationRequest`), with `expectedRevision`. Refusals are
 `OutboxError` codes (`OUTBOX_ERROR_CODES`). People are named at read time by
-the people directory (`personDisplays`), never stored. Realtime is not used:
-the lists, the menu and the card poll every 30 seconds, and every four
-seconds while an item is being sent. Every answer refreshes them all.
+the people directory (`personDisplays`), never stored. Mutations in the API
+and worker publish content-free `comms.outbox.updated` realtime events
+(`api/src/services/comms/outbox-realtime.ts`) so Web, iOS and Android update
+category counts and rows live without reloading the list; polling remains as
+a fallback.
 
 ## MCP
 
@@ -422,7 +448,16 @@ share eligible documents while sending.
   replies, in every team ([what the Inbox lists](clients-conversations.md#what-the-inbox-lists)).
 - **Page:** `/comms/outbox` and `/comms/outbox/:itemId` (`CommsOutboxPage`,
   surfaces in `clients-surfaces.ts`). The list sits beside the open message
-  as the Inbox lays out, and one of them at a time on a phone.
+  as the Inbox lays out, and one of them at a time on a phone. A top category
+  bar switches views with live counts, a top-right filter button opens the
+  secondary filters (`Mine`, `Requests`, `Email outcome`, `Lifecycle`) in a
+  sheet, and an animated double paperplane button appears on `To review` and
+  `Scheduled` to start paced Send all. Rows use a flat edge-to-edge layout
+  with uniform body type, scheduled-only timestamps, a right-hand vertical
+  stack of tiny indicators (orange rewrite refresh when `with_agent`, seen eye,
+  tracking line chart, `v<contentVersion>`) inside the chevron, and swipe-left
+  quick actions (`Skip` and `Send`). Returning from an item keeps the list in
+  place and updates or animates out only the changed row.
 - **Reading order:** the open message reads top to bottom as the reviewer
   decides. First the message, addressed (To, From, then the subject and body,
   editable while it waits; `OutboxMessageEditor`). Then **Why this message**

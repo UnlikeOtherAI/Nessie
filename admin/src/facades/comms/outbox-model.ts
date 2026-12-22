@@ -167,3 +167,34 @@ export const outboxSuggestedTime = (item: Pick<OutboxItem, 'suggestedSendAt'>, n
 
 /** A text message is counted in characters, so a person sees when it splits into parts. */
 export const SMS_SEGMENT = 160
+
+/** Whether open tracking is enabled (for unsent drafts) or was issued (for sent emails). */
+export const outboxItemHasTracking = (item: Pick<OutboxItem, 'channel' | 'status' | 'trackingAllowed' | 'pixelIssued' | 'message'>): boolean => {
+  if (item.channel !== 'email') return false
+  if (item.status === 'sent' || item.status === 'sending') return item.pixelIssued === true
+  return item.trackingAllowed !== false && item.message.trackOpens !== false
+}
+
+/** Whether an agent is currently tasked with rewriting this item. */
+export const outboxItemIsRewriting = (item: Pick<OutboxItem, 'status'>): boolean =>
+  item.status === 'with_agent'
+
+/** Whether a row can be quick-sent via swipe or Send All (never while with an agent). */
+export const outboxItemCanQuickSend = (item: Pick<OutboxItem, 'status' | 'canChange' | 'canSend' | 'staleFollowupConversationId' | 'channel' | 'message'>): boolean => {
+  if (item.status !== 'to_review' && item.status !== 'scheduled') return false
+  if (!item.canChange || !item.canSend || item.staleFollowupConversationId) return false
+  if (!item.message.body.trim()) return false
+  if (item.channel === 'email' && !item.message.subject?.trim()) return false
+  return true
+}
+
+/** Whether a row can be skipped via swipe (don't send and don't re-contact in first-contact batches). */
+export const outboxItemCanQuickSkip = (item: Pick<OutboxItem, 'status' | 'canChange'>): boolean =>
+  item.status === 'to_review' && item.canChange
+
+/** Count of non-default secondary filters shown inside the Outbox filters sheet. */
+export const outboxActiveFilterCount = (criteria: OutboxCriteria): number =>
+  Number(Boolean(criteria.mine))
+  + Number(Boolean(criteria.request))
+  + Number(Boolean(criteria.delivery))
+  + Number(Boolean(criteria.lifecycle))
