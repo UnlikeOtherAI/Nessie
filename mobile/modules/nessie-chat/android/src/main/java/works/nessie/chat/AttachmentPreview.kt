@@ -137,14 +137,16 @@ internal fun FinanceOriginalPreview(session: PageSession, source: ReceiptSource)
             } catch (_: Exception) { failure = true }
         }
         val result = rendered
-        NessieAttachmentPreview(source.name, result?.let { remember(it) { it.bitmap.asImageBitmap() } },
+        NessieAttachmentPreview(source.name, result?.image,
             session.finance("cash.loading"), Modifier.fillMaxWidth().aspectRatio(1f),
             error = session.finance("cash.receiptFile").takeIf { failure }, onRetry = { retry++ },
             page = page, pageCount = result?.pages ?: 1, onPageChange = { page = it })
     }
 }
 
-private data class RenderedAttachment(val bitmap: Bitmap, val pages: Int = 1)
+private class RenderedAttachment(bitmap: Bitmap, val pages: Int = 1) {
+    val image = bitmap.asImageBitmap()
+}
 
 private fun renderPdfPage(file: File, number: Int): RenderedAttachment {
     val input = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
@@ -230,7 +232,7 @@ internal fun ScopedAttachmentPreview(
                 }
             }
             NessieAttachmentPreview(
-                name, current?.let { remember(it) { it.bitmap.asImageBitmap() } }, copy("Loading…"),
+                name, current?.image, copy("Loading…"),
                 Modifier.weight(1f),
                 error = copy("Could not read the selected file.").takeIf { failure },
                 onRetry = { page = 1; retry++ },
