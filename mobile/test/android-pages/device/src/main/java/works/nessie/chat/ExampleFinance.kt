@@ -10,6 +10,7 @@ internal class ExampleFinance(private val team: String, private val organization
     private val cash = ExampleCash()
     private val connections = ExampleConnections()
     private val compliance = ExampleCompliance(identifier)
+    private val access = ExampleAccess(identifier)
     private val businesses = ExampleBusinesses(identifier)
     private val drafts by lazy { ExampleDrafts(team, organization) }
     private val payables = ExamplePayables()
@@ -46,6 +47,7 @@ internal class ExampleFinance(private val team: String, private val organization
         val data = JSONObject().put("organizationId", organization).put("teamId", team)
         if (path.startsWith("$FINANCE_API/drafts") && !path.startsWith("$FINANCE_API/drafts/capabilities"))
             return drafts.answer(path, body)
+        if (path.startsWith("$FINANCE_API/access")) return access.answer(path, body, data)
         if (path.startsWith("$FINANCE_API/compliance/") || path.startsWith("$FINANCE_API/registers/") ||
             path.endsWith("/obligations/seed")) return compliance.answer(path, body, data)
         if (path == "$FINANCE_API/entities" || path.startsWith("$FINANCE_API/entities/")) return businesses.answer(path, body, data)

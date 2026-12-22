@@ -190,6 +190,11 @@ test('businesses checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/admin/finance?section=entities&add=1'), null)
 })
 
+test('access checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/admin/finance?section=access'), 'access')
+  assert.equal(nativeFinanceSection('/admin/finance?section=access&person=abc'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

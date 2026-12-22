@@ -96,6 +96,12 @@ capture real pay, email codes or tax data in a screenshot.
 
 ## Business settings
 
+- In the offline `/access` probe, change Robin from cash book reader to
+  bookkeeper, then clear the role. In payroll, keep manager and add approver.
+  Select Operations and save. Check that only Operations is selected after
+  reloading. Select all departments and verify the distinction from an empty
+  selection. For Yourself, only setup should be editable. On both platforms
+  check the help text with payroll access denied and retry a stale change.
 - Open `/businesses` or Manage entities from Finance. Check all active
   businesses and the default badge. Open invoice settings and the
   compliance calendar from a non-default business and check its ID.
