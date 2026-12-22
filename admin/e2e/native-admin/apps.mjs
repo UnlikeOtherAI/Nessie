@@ -7,6 +7,10 @@ export async function checkApps({ page, tap, visible, command, send, notice, bas
     primaryCategory: 'development', shortDescription: 'Review proofs.', slug: 'proof-library',
     state: 'available', tags: [], toolCount: 2, trustLevel: 'verified', vendor: null, availableForNewConnections: true,
   }
+  await page.route('**/api/v1/comms/providers', route => route.fulfill({ json: {
+    data: { providers: [], slackPosting: false },
+  } }))
+  await page.route('**/api/v1/identity/accounts?scope=me', route => route.fulfill({ json: { data: { accounts: [] } } }))
   const reads = []
   const writes = []
   await page.route('**/api/v1/integrations/apps**', route => {

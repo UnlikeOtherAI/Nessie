@@ -64,6 +64,9 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
     canManage: true, operation: null }
   directory.numbers.push(number)
   directory.teams.push({ id: team, name: number.teamName })
+  await page.route('**/api/v1/identity/team/members?*', route => route.fulfill({
+    json: { data: { items: [], nextCursor: null } },
+  }))
   const teams = []
   await page.route('**/api/v1/comms/sms-administration/teams/*', route => {
     teams.push(new URL(route.request().url()).pathname.split('/').at(-1))

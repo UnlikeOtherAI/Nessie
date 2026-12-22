@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  pricing: '/admin/advanced/pricing',
   batch: '/admin/automations/batch-jobs/:taskSetId',
   newBatch: '/admin/automations/batch-jobs/new',
   integration: '/admin/apps/integrations/:slug',
@@ -77,6 +78,14 @@ function segmentMatches(pattern: string, value = ''): boolean {
   return pattern.startsWith(':') ? NATIVE_UUID_RE.test(value) : value === pattern
 }
 
+function paginationField(field: string, value: string) {
+  if (field === 'cursor' && value && value.length <= 2048 && !/[\u0000-\u001f\u007f]/.test(value)) return true
+  if (field === 'direction' && ['forward', 'backward'].includes(value)) return true
+  if (field === 'page' && /^\d{1,9}$/.test(value)) return true
+  if (field === 'limit' && /^[1-9]\d{0,2}$/.test(value)) return true
+  return false
+}
+
 export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (!address.startsWith('/admin/') || /[#\\\u0000-\u001f]/.test(address)) return
   const [path, query] = address.split(/\?(.*)/s, 2)
@@ -120,11 +129,14 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
         .find(name => key.startsWith(name))
       if (prefix === undefined) return
       const field = key.slice(prefix.length)
-      if (field === 'cursor' && value && value.length <= 2048 && !/[\u0000-\u001f\u007f]/.test(value)) continue
-      if (field === 'direction' && ['forward', 'backward'].includes(value)) continue
-      if (field === 'page' && /^\d{1,9}$/.test(value)) continue
-      if (field === 'limit' && /^[1-9]\d{0,2}$/.test(value)) continue
+      if (paginationField(field, value)) continue
       return
+    }
+    return page
+  }
+  if (page === 'pricing') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1 || !paginationField(key, value)) return
     }
     return page
   }

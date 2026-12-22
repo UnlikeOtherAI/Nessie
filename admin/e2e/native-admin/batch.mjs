@@ -11,6 +11,9 @@ export async function checkBatch({ page, tap, command, send, visible, notice, ba
     receiver: null, maxParallelRequests: 1, maxAttempts: 3, search: 'none', totalItems: 0, completedItems: 0,
     skippedItems: 0, currentItemId: null, originThreadId: null, originMessageId: null, outputPageId: null,
     deliveryStatus: 'none' }
+  await page.route('**/api/v1/knowledge/spaces?*', route => route.fulfill({
+    json: { data: [], meta: { total: 0, nextCursor: null, prevCursor: null, hasMore: false } },
+  }))
   const work = []
   const writes = []
   await page.route('**/api/v1/tasks/task-sets**', route => {

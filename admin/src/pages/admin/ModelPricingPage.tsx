@@ -1,30 +1,24 @@
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { rate, useModelPricing } from '../../components/features/usage/useModelPricing'
 
 import { PricingDialog } from '../../components/features/usage/PricingDialog'
 import { Notice } from '../../components/primitives/Notice'
 import { ConfirmMutationDialog } from '../../components/shared/ConfirmMutationDialog'
 import { DataTable, type DataTableColumn } from '../../components/shared/DataTable'
 import { FormError } from '../../components/shared/FormActions'
-import { SuperAdminGate, useIsSuperAdmin } from '../../components/shared/SuperAdminGate'
+import { SuperAdminGate } from '../../components/shared/SuperAdminGate'
 import { PageBody, PageFooter } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
 import type { PageHeaderAction } from '../../components/shared/ResponsivePageHeader'
 import { PaginationFooter } from '../../components/shared/PaginationFooter'
 import { ScreenHeader } from '../../components/shared/ScreenHeader'
 import { formErrorMessage } from '../../facades/forms/form-errors'
-import { useDeletePricingProfile, usePricingProfiles, useRepricePastUsage, useSyncModelServicePricing } from '../../facades/usage/hooks'
 import type { PricingProfile } from '../../facades/usage/types'
-
-const rate = (value: number | null): string => (value == null ? '—' : `$${value}`)
 
 const modelName = (profile: PricingProfile, everyModel: string) => (
   <span className="break-words font-mono text-xs">
     {profile.provider} · {profile.modelPattern === '*' ? everyModel : profile.modelPattern}
   </span>
 )
-
-type DialogState = { open: boolean; replacing: PricingProfile | null; serial: number }
 
 /**
  * Advanced › Model pricing (`/admin/advanced/pricing`): the prices every local
@@ -33,17 +27,8 @@ type DialogState = { open: boolean; replacing: PricingProfile | null; serial: nu
  * wins over the published one for the models it names. Instance operator only.
  */
 export const ModelPricingPage = () => {
-  const { t } = useTranslation('opsBudget')
-  const isSuperAdmin = useIsSuperAdmin()
-  const profiles = usePricingProfiles(isSuperAdmin)
-  const sync = useSyncModelServicePricing()
-  const reprice = useRepricePastUsage()
-  const remove = useDeletePricingProfile()
-  const [pendingDelete, setPendingDelete] = useState<PricingProfile | null>(null)
-  const [dialog, setDialog] = useState<DialogState>({ open: false, replacing: null, serial: 0 })
-  const openDialog = (replacing: PricingProfile | null) =>
-    setDialog((current) => ({ open: true, replacing, serial: current.serial + 1 }))
-
+  const { t, isSuperAdmin, profiles, sync, reprice, remove, pendingDelete, setPendingDelete, dialog,
+    openDialog, closeDialog, askDelete } = useModelPricing()
   const actions: PageHeaderAction[] = isSuperAdmin
     ? [
       { icon: 'plus', id: 'add-price', label: t('pricing.addPrice'), onSelect: () => openDialog(null), primary: true, priority: 100 },
@@ -86,7 +71,7 @@ export const ModelPricingPage = () => {
         </button>
       ) : (
         <button className="admin-button admin-button-secondary admin-button-compact" disabled={remove.isPending}
-          onClick={() => { remove.reset(); setPendingDelete(row) }} type="button">{t('delete')}</button>
+          onClick={() => askDelete(row)} type="button">{t('delete')}</button>
       ),
       width: '10rem',
     },
@@ -141,7 +126,7 @@ export const ModelPricingPage = () => {
         <PageFooter><PaginationFooter {...profiles} /></PageFooter>
 
         <PricingDialog
-          onClose={() => setDialog((current) => ({ ...current, open: false }))}
+          onClose={closeDialog}
           open={dialog.open}
           replacing={dialog.replacing}
           serial={dialog.serial}

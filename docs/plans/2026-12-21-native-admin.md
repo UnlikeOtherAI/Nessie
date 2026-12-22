@@ -34,6 +34,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Batch jobs share the job and item editors, source mappings, document picker and eligibility rules. The job page includes processor recovery, prerequisites, delivery, results, retry and skip.
 
+* Model pricing shares the operator gate, rate validation and provider sync with the web page. A removed override triggers a new published-price lookup.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -130,7 +132,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/super-users` | `SuperUsersPage` | Native |
 | `/admin/advanced/access-rules` | `PolicyPage` | Hosted |
 | `/admin/advanced/announcements` | `AnnouncementsPage` | Hosted |
-| `/admin/advanced/pricing` | `ModelPricingPage` | Hosted |
+| `/admin/advanced/pricing` | `ModelPricingPage` | Native |
 | `/admin/advanced/models` | `SuperModelsPage` | Hosted |
 | `/admin/advanced/model-profiles` | `ModelProfilesPage` | Hosted |
 | `/admin/advanced/telemetry` | `TelemetryPage` | Native |

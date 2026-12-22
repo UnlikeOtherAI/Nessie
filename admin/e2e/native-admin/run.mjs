@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkPricing } from './pricing.mjs'
 import { checkBatch } from './batch.mjs'
 import { checkPhoneNumbers } from './phone-numbers.mjs'
 import { checkGoogle } from './google.mjs'
@@ -20,7 +21,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -52,7 +53,7 @@ function installBridge({ platform, formFactor }) {
   } }
 }
 
-async function check(browser, platform, formFactor, width) {
+async function check(browser, platform, formFactor, width, extended) {
   const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, locale: 'en-GB' })
   const fixtures = createNativeAdminFixtures()
   const errors = []
@@ -90,7 +91,20 @@ async function check(browser, platform, formFactor, width) {
   const send = action => page.evaluate(({ owner, value }) => window.probe.act(owner, 'admin', value), action)
   const tap = async (id, choice) => send(await command(id, choice))
   const notice = id => page.waitForFunction(id => window.probe.screen.sheet?.items.some(row => row.id === id), id)
+  const visible = id => page.waitForFunction(id => window.probe.screen.items?.some(row => row.id === id), id)
   try {
+    if (extended) {
+      fixtures.access.operator = true
+      const flow = { page, tap, command, send, visible, notice, fixtures, base: ADMIN_URL }
+      await checkApps(flow)
+      await checkGoogle(flow)
+      await checkPricing(flow)
+      await checkBatch(flow)
+      await checkPhoneNumbers(flow)
+      assert.deepEqual(errors, [])
+      console.log('PASS Admin bridge', platform, formFactor, 'Apps, integrations, Google, pricing, batch jobs, phone numbers')
+      return
+    }
     await page.goto(ADMIN_URL + '/admin/agents', { waitUntil: 'domcontentloaded', timeout: 120_000 })
     const old = await command(fixtures.agent.id, 'delete')
     await tap('scope', 'mine')
@@ -128,7 +142,6 @@ async function check(browser, platform, formFactor, width) {
       // Separate the cold Vite module load from the deadline for a control on a mounted screen.
       await page.waitForFunction(() => !!window.probe?.owner, undefined, { timeout: 90_000 })
     }
-    const visible = id => page.waitForFunction(id => window.probe.screen.items?.some(row => row.id === id), id)
     await visit('tool-feedback')
     await visible('denied')
     await visit('health')
@@ -263,12 +276,8 @@ async function check(browser, platform, formFactor, width) {
     fixtures.mail.enabled = false
     await checkPublishing({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     fixtures.publishing.active = false
-    await checkApps({ page, tap, visible, command, send, notice, base: ADMIN_URL })
-    await checkGoogle({ page, tap, visible, command, notice, base: ADMIN_URL })
-    await checkBatch({ page, tap, command, send, visible, notice, base: ADMIN_URL })
-    await checkPhoneNumbers({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     assert.deepEqual(errors, [])
-    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders, publishing, Apps, integrations, Google consent, batch jobs, phone numbers')
+    console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders, publishing')
   } catch (error) {
     console.error('Admin bridge check failed', platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults)
     const diagnostic = page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
@@ -286,9 +295,18 @@ const server = await startAdmin({ reuseExisting: false })
 try {
   const browser = await launchBrowser()
   try {
-    for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {
-      await check(browser, platform, 'phone', 390)
-      await check(browser, platform, tablet, 1024)
+    const failures = []
+    for (const extended of [true, false]) {
+      for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {
+        try {
+          await check(browser, platform, 'phone', 390, extended)
+          await check(browser, platform, tablet, 1024, extended)
+        } catch (error) {
+          failures.push(error)
+          break
+        }
+      }
     }
+    if (failures.length) throw new AggregateError(failures, 'Admin bridge checks failed')
   } finally { await browser.close() }
 } finally { await stopProcess(server) }

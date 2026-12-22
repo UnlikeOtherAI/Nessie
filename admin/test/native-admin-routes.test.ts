@@ -9,6 +9,14 @@ import { programAccess } from '../src/components/features/native-admin/program-a
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
 import { matchSurface } from '../src/navigation/surfaces'
 
+test('pricing accepts pagination without team or role overrides', () => {
+  const path = '/admin/advanced/pricing?'
+  assert.equal(nativeAdminPage(path + 'limit=20&direction=forward&cursor=a%2Bb&page=2'), 'pricing')
+  for (const query of ['limit=0', 'limit=2&limit=4', 'cursor=a%00b', 'page=-1', 'team=a', 'operator=1']) {
+    assert.equal(nativeAdminPage(path + query), undefined)
+  }
+})
+
 test('template member links accept package keys and member ids, never extra navigation segments', () => {
   const templates = '/admin/advanced/agent-templates/'
   for (const tail of ['a/add-agent', 'AB/add-agent', 'desk--1/agents/ok', 'desk/agents/../editor',

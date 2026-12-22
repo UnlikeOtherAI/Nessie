@@ -16,6 +16,7 @@ const PhoneNumber = lazy(() => import('../../components/features/native-admin/Ph
 const Integration = lazy(() => import('../../components/features/native-admin/Integration'))
 const NewBatch = lazy(() => import('../../components/features/native-admin/NewBatch'))
 const Batch = lazy(() => import('../../components/features/native-admin/Batch'))
+const Pricing = lazy(() => import('../../components/features/native-admin/Pricing'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -72,6 +73,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  pricing: Pricing,
   batch: Batch,
   newBatch: NewBatch,
   integration: Integration,
@@ -94,6 +96,7 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
+  'pricing',
   'templates', 'template', 'newTemplateMember', 'templateMember',
   'superUsers', 'storeReview', 'storeSubmission', 'toolFeedback', 'feedbackReport', 'opsHealth', 'telemetry',
 ])
@@ -104,6 +107,11 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
   const { t: store } = useTranslation('agentStore')
   const { t: feedback } = useTranslation('toolFeedback')
   const { t: operations } = useTranslation('operations')
+  const { t: budget } = useTranslation('opsBudget')
+  if (page === 'pricing') {
+    return <AdminContent title={budget('pricing.title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
+  }
   if (page === 'toolFeedback' || page === 'feedbackReport') {
     return <AdminContent title={feedback('title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: feedback('superusersOnly') }]} />
