@@ -5,12 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -31,9 +30,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInWindow
-import androidx.compose.ui.platform.LocalDensity
 
 /** `Medium`: as tall as its content, up to most of the screen. `Large`: the whole screen, for a form or a long list. */
 enum class NessieSheetSize { Medium, Large }
@@ -155,17 +151,12 @@ fun NessieSheet(
         skipPartiallyExpanded = true,
         confirmValueChange = { target -> target != SheetValue.Hidden || !busy },
     )
-    // The dialog owns both system bars. A short sheet leaves the page's top
-    // bar visible, while a full-height sheet paints its own surface behind it.
-    val statusHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
-    var coversStatusBar by remember { mutableStateOf(false) }
-    val top = if (coversStatusBar) palette else LocalNessieTheme.current.bar
+    // Material reads the dialog's icon appearance when it creates the window.
+    // Keep the page bar visible above the sheet even as its content grows.
     ModalBottomSheet(
-        modifier = Modifier.onGloballyPositioned {
-            coversStatusBar = it.positionInWindow().y < statusHeight
-        },
+        modifier = Modifier.statusBarsPadding(),
         properties = ModalBottomSheetProperties(
-            isAppearanceLightStatusBars = !top.isDark,
+            isAppearanceLightStatusBars = !LocalNessieTheme.current.bar.isDark,
             isAppearanceLightNavigationBars = !palette.isDark,
         ),
         onDismissRequest = { if (!busy) onClose() },
