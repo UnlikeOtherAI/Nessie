@@ -158,6 +158,7 @@ internal class PageSession(
         val options = mutableMapOf("kind" to "json", "path" to path, "method" to method)
         if (body != null) options["body"] = body.toString()
         val wire = perform(options)
+        if (method != "GET") PageReadCache.noteMutation(route.generation)
         return withContext(Dispatchers.Default) { if (wire.isBlank()) JSONObject() else JSONObject(wire) }
     }
 

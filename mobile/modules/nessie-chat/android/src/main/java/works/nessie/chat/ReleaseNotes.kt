@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
@@ -46,9 +47,12 @@ internal fun InstalledReleasePrompt(session: PageSession) {
     val context = LocalContext.current
     val user = session.route.user
     val active = pageCanAcknowledge()
+    val switching = LocalPagePalette.current["switchingTab"] == "true"
     var release by remember(user) { mutableStateOf<InstalledRelease?>(null) }
-    LaunchedEffect(user, active) {
-        if (!active || release != null) return@LaunchedEffect
+    LaunchedEffect(user, active, switching) {
+        if (!active || switching || release != null) return@LaunchedEffect
+        // Let launch and rapid tab switches settle before claiming and presenting release notes.
+        delay(600)
         val installed = InstalledRelease.read(context)
         if (!session.active()) return@LaunchedEffect
         val added = installed.claim(context, user)

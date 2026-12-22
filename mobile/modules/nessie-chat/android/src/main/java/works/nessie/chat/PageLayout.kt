@@ -189,12 +189,35 @@ internal fun <T> readPage(key: Any, version: Int, load: suspend () -> T): Read<T
 internal fun <T> readPageWithPolicy(
     key: Any, version: Int, clearOnAccessLoss: Boolean, load: suspend () -> T,
 ): Read<T> {
-    var state by remember(key) { mutableStateOf(Read<T>()) }
-    LaunchedEffect(key, version, LocalGrantRevision.current) {
+    val scope = LocalPageCacheScope.current
+    val site = load.javaClass.name
+    val grantRevision = LocalGrantRevision.current
+    var state by remember(key) {
+        val cached = PageReadCache.get(scope, site, key)
+        @Suppress("UNCHECKED_CAST")
+        val initial = if (cached != null) Read(value = cached.value as T?, loading = true) else Read()
+        mutableStateOf(initial)
+    }
+    LaunchedEffect(key, version, grantRevision) {
+        val cached = PageReadCache.get(scope, site, key)
+        if (!clearOnAccessLoss && version == 0 && cached != null && PageReadCache.isFresh(scope, cached)) {
+            @Suppress("UNCHECKED_CAST")
+            state = Read(value = cached.value as T?, loading = false)
+            return@LaunchedEffect
+        }
         state = state.copy(loading = true, failed = false, accessLost = false, denied = false)
-        state = try { Read(value = load(), loading = false) }
-        catch (cancelled: CancellationException) { throw cancelled }
-        catch (error: Exception) {
+        state = try {
+            val fresh = load()
+            PageReadCache.put(scope, site, key, fresh)
+            Read(value = fresh, loading = false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            if (error is PageFailure && error.code == "HTTP_401" && scope != null) {
+                PageReadCache.retire(scope.generation)
+            } else if (error.accessLost) {
+                PageReadCache.evict(scope, site, key)
+            }
             state.failedRead(error, clearOnAccessLoss) { pending ->
                 // PageSession already asked for a fresh credential. Its new revision cancels
                 // this effect and restarts the read. Give the ten-second restore plus bridge

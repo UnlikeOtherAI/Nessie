@@ -19,7 +19,7 @@ struct ProjectsPage: View {
       }
     }
     .id(path)
-    .id(ObjectIdentifier(api))
+    .id(ObjectIdentifier(api.drafts))
     .environment(\.nativeClientsPageVisible, visible)
     .onAppear { visible = true }
     .onDisappear { visible = false }

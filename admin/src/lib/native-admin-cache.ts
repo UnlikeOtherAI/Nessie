@@ -285,7 +285,7 @@ export const installNativeAdminCache = (): void => {
     window.setTimeout(() => { void seed() }, 1_500)
     void navigator.storage?.persist?.().catch(() => false)
   }).catch(() => { window.setTimeout(() => { void seed() }, 5_000) })
-  void checkNativeAdminUpdate()
+  window.setTimeout(() => { void checkNativeAdminUpdate() }, 2_500)
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     readyTarget = undefined; readiness = undefined
     void command({ action: 'status', version }).catch(() => undefined)

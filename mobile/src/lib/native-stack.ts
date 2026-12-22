@@ -38,7 +38,7 @@ export type NativeStackMessage =
   | { t: 'painted'; id?: number; key?: string }
   | { t: 'state'; layerKey: string; swipeBack: boolean }
   | { t: 'overlay'; open: boolean }
-  | { t: 'tab'; key: string; reselect: boolean }
+  | { t: 'tab'; key: string; title?: string; path?: string; reselect: boolean }
 
 export type NativeStackBounds = { left: number; top: number; width: number; height: number }
 

@@ -33,7 +33,7 @@ import {
 } from './modules/nessie-voice-call'
 import { AndroidPage, cancelAndroidLaunch, hasAndroidPages, rememberAndroidLaunch, returningToAndroid } from './src/components/AndroidPages'
 import {
-  androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage,
+  addressMatchesTab, androidLaunchFallback, androidLaunchTimeout, androidPageColumns, androidPageTab, isComposePage,
   launchDestination, launchTab, returningMenu, returningTab,
 } from './src/lib/android-pages'
 import { belongsToPageConsent } from './src/lib/android-consent'
@@ -229,6 +229,9 @@ const Shell = (): React.JSX.Element => {
   const nativeStackRef = useRef(nativeStack)
   nativeStackRef.current = nativeStack
   const pendingTabKey = useRef<(typeof TABS)[number]['key'] | null>(null)
+  const [pendingTabSwitch, setPendingTabSwitch] = useState<{
+    key: (typeof TABS)[number]['key']; title: string; path: string
+  } | null>(null)
   const cachedHomeRequested = useRef(false)
   const [hasInitialCachedHome] = useState(() =>
     Boolean(nativeStack && nativeChannelsHomeEnabled && chatApiOrigin && hasCachedNativeHome()),
@@ -735,6 +738,7 @@ const Shell = (): React.JSX.Element => {
         if (launchTarget) navigateTo(launchTarget)
         if (isAuthGateRoute(path)) {
           pendingTabKey.current = null
+          setPendingTabSwitch(null)
           lastSavedThemeJsonRef.current = null
           chatPreview.queueHandoff()
           clearCachedNativeHome()
@@ -746,8 +750,11 @@ const Shell = (): React.JSX.Element => {
         if (queuedTab !== null) {
           pendingTabKey.current = null
           const next = launchTab(tabsRef.current, queuedTab, pendingPushPath)
-          if (next < 0) return
-          if (nativeStackRef.current) sendNativeStack({ t: 'tab', key: queuedTab, reselect: false })
+          if (next < 0) { setPendingTabSwitch(null); return }
+          const tab = nativeTabTitles(nativeCopy.tabs, tabsRef.current)[next]
+          if (nativeStackRef.current) {
+            sendNativeStack({ t: 'tab', key: queuedTab, title: tab?.title, path: tab?.path, reselect: false })
+          }
           changeTabIndex(next)
         }
       },
@@ -788,6 +795,10 @@ const Shell = (): React.JSX.Element => {
 
   const onIndexChange = (next: number): void => {
     chatPreview.queueHandoff()
+    const titled = nativeTabTitles(nativeCopy.tabs, tabsRef.current)
+    const tab = titled[next]
+    const isSameTab = next === index
+    if (tab && !isSameTab) setPendingTabSwitch({ key: tab.key, title: tab.title, path: tab.path })
     const destination = returningTab(tabsRef.current[next]?.key)
     if (directStart && destination) {
       cancelAndroidLaunch()
@@ -801,12 +812,17 @@ const Shell = (): React.JSX.Element => {
     if (currentPathRef.current === null) {
       launchChoice.current = undefined
       wakeWebView()
-      pendingTabKey.current = tabsRef.current[next]?.key ?? null
+      pendingTabKey.current = tab?.key ?? null
+      if (nativeStack && tab) {
+        sendNativeStack({ t: 'tab', key: tab.key, title: tab.title, path: tab.path, reselect: isSameTab })
+      }
       setIndex(next)
       return
     }
     // A tab the person chose replaces the stack; the one they are on returns it to its list.
-    if (nativeStack) sendNativeStack({ t: 'tab', key: navigationTabs[next]?.key ?? '', reselect: next === index })
+    if (nativeStack && tab) {
+      sendNativeStack({ t: 'tab', key: tab.key, title: tab.title, path: tab.path, reselect: isSameTab })
+    }
     changeTabIndex(next)
   }
   const changeTabIndex = (next: number): void => applyNativeTabIndexChange({
@@ -853,11 +869,34 @@ const Shell = (): React.JSX.Element => {
       nativeActions.createFromNativeMenu(value)
     }
   }
-  // A hosted tab can take several seconds to produce its first document. Leave the dock
-  // interactive so the last selection still wins, without exposing the previous team's data.
-  const loadingTab = hasAndroidPages && webViewMounted && !androidLaunch && !currentPath
+  // Clear the immediate tab-switch transition once the target tab's surface is ready
+  // (or after a bounded safety timeout so a redirect to another section never stalls).
+  useEffect(() => {
+    if (!pendingTabSwitch) return undefined
+    const target = pendingTabSwitch
+    const settled = directStart
+      ? (target.key === 'channels' && start.showCache)
+        || (start.visible && addressMatchesTab(start.page?.address, target.key, target.path))
+      : (chatPreview.active && addressMatchesTab(chatPreview.androidAddress, target.key, target.path))
+        || (Boolean(currentPath) && !isComposePage(currentPath ?? '', wideAndroid)
+          && addressMatchesTab(currentPath, target.key, target.path))
+    if (settled) { setPendingTabSwitch(null); return undefined }
+    const timer = setTimeout(() => setPendingTabSwitch(null), 4000)
+    return () => clearTimeout(timer)
+  }, [chatPreview.active, chatPreview.androidAddress, currentPath, directStart, pendingTabSwitch,
+    start.page?.address, start.showCache, start.visible, wideAndroid])
+  // A hosted or loading tab can take time to produce its first frame. Switch the visible
+  // surface immediately so the previous tab never stays frozen while work loads in the background.
+  const activeAndroidTabSwitch = hasAndroidPages && !connectionRecoveryVisible && pendingTabSwitch
+    && !(directStart && pendingTabSwitch.key === 'channels' && start.showCache)
+    && !(directStart && start.visible
+      && addressMatchesTab(start.page?.address, pendingTabSwitch.key, pendingTabSwitch.path))
+    && !(!directStart && chatPreview.active
+      && addressMatchesTab(chatPreview.androidAddress, pendingTabSwitch.key, pendingTabSwitch.path))
+    ? pendingTabSwitch : undefined
+  const loadingTab = activeAndroidTabSwitch ?? (hasAndroidPages && webViewMounted && !androidLaunch && !currentPath
     && !connectionRecoveryVisible && !chatPreview.active && pendingTabKey.current !== null
-    ? nativeTabTitles(nativeCopy.tabs, navigationTabs).find(tab => tab.key === pendingTabKey.current) : undefined
+    ? nativeTabTitles(nativeCopy.tabs, navigationTabs).find(tab => tab.key === pendingTabKey.current) : undefined)
   const showAndroidLaunch = androidLaunch && (!currentPath || currentPath === '/channels')
     && (!pendingPushPath || directStart) && !connectionRecoveryVisible && !chatPreview.active
   useEffect(() => {
@@ -892,15 +931,11 @@ const Shell = (): React.JSX.Element => {
       onMore={hasAndroidPages ? () => setNativeMoreOpen(true) : nativeMoreEnabled ? () => presentNativeMore(
         navigationTabs, index, NATIVE_MORE_TAB_INDEX, morePalette,
       ) : undefined}
-      renderNativeHome={loadingTab ? theme => (
-        <AndroidPage owner="loading-tab" column={JSON.stringify({ model: { title: loadingTab.title } })}
-          palette={nativeChatPalette(theme, androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
-          onAction={() => undefined} />
-      ) : showAndroidLaunch ? theme => (
+      renderNativeHome={(loadingTab || showAndroidLaunch) ? theme => (
         <>
-          {[start.page?.parent, start.page].map(entry => {
+          {showAndroidLaunch && [start.page?.parent, start.page].map(entry => {
             if (!entry) return null
-            const presented = start.visible && entry.owner === start.page?.owner
+            const presented = start.visible && entry.owner === start.page?.owner && !loadingTab
             return <AndroidPage key={entry.owner} owner={entry.owner}
               presented={presented}
               pointerEvents={presented ? 'auto' : 'none'}
@@ -914,13 +949,14 @@ const Shell = (): React.JSX.Element => {
                 sheet: String(!!start.page?.parent && entry.owner === start.page.owner),
                 returningMenu: returningMenu(entry.address) ?? '',
                 restoring: 'true',
+                switchingTab: String(Boolean(pendingTabSwitch)),
                 menuTitle: nativeTabTitles(nativeCopy.tabs, navigationTabs)
                   .find(tab => tab.key === returningMenu(entry.address))?.title ?? '',
               }}
               onAction={({ nativeEvent }) => start.receive(nativeEvent)} />
           })}
-          {start.showCache && <AndroidPage key="android-cached-home" owner="" palette={nativeChatPalette(theme,
-            androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
+          {showAndroidLaunch && start.showCache && !loadingTab && <AndroidPage key="android-cached-home" owner=""
+            palette={nativeChatPalette(theme, androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
             onAction={({ nativeEvent }) => {
               if (nativeEvent.id === 'ready') setMenuPainted(true)
               if (nativeEvent.id === 'wake-web') {
@@ -941,6 +977,10 @@ const Shell = (): React.JSX.Element => {
                 if (target) navigateTo(target)
               }
             }} />}
+          {loadingTab && <AndroidPage owner="loading-tab"
+            column={JSON.stringify({ model: { title: loadingTab.title } })}
+            palette={nativeChatPalette(theme, androidComposeClearance(display.insets.bottom, sideTabs), nativeLocale)}
+            onAction={() => undefined} />}
         </>
       ) : !nativeStack && chatPreview.homeShowing
         && (!presentation.creationSuspended || chatPreview.nativeSheetOpen)
@@ -954,14 +994,16 @@ const Shell = (): React.JSX.Element => {
         display.keyboardOpen || display.androidKeyboardOpen ? 0 : Platform.OS === 'android'
           ? androidComposeClearance(display.insets.bottom, sideTabs || barHidden)
           : barHidden ? 0 : getIphoneTabBarHostHeight(display.insets.bottom),
-        theme, stack, header, nativeMoreOpen || teamPicker.open,
+        theme, stack, header, nativeMoreOpen || teamPicker.open, Boolean(pendingTabSwitch),
       )}
       renderNativeSheets={chatPreview.renderSheets}
       navigationTabs={navigationTabs} blurTargetRef={blurTargetRef} currentPath={currentPath}
       connectionRecoveryVisible={connectionRecoveryVisible}
       dismissCreationMenuVersion={dismissCreationMenuVersion} display={display}
-      index={androidPageTab(navigationTabs, index,
-        start.page?.parent?.address ?? start.page?.address ?? chatPreview.androidAddress)}
+      index={pendingTabSwitch
+        ? Math.max(0, navigationTabs.findIndex(tab => tab.key === pendingTabSwitch.key))
+        : androidPageTab(navigationTabs, index,
+          start.page?.parent?.address ?? start.page?.address ?? chatPreview.androidAddress)}
       entryReady={bootRecovery.entryReady}
       initialLoadPending={bootRecovery.initialLoadPending}
       launchMenuPending={showAndroidLaunch && !menuPainted && !start.visible}

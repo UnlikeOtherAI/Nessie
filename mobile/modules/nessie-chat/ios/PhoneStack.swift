@@ -7,7 +7,7 @@ import UIKit
 struct StackMessage: Decodable {
   let t: String
   let kind, key, address, parent, generation, owner, path, routeKey, layerKey, direction, from, to: String?
-  let section, selected, current, creationLabel, endpoint: String?
+  let section, selected, current, creationLabel, endpoint, title: String?
   let id, revision, depth: Int?
   let swipeBack, open, reselect, own, clearCached: Bool?
   let clientsSplit: Bool?
@@ -87,7 +87,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   var admissions: [String: Admission] = [:]
   var sessionObservation: AnyCancellable?
   var menus: [String: Menu] = [:]
+  var menusByAddress: [String: Menu] = [:]
   var bars: [String: StackBar] = [:]
+  var barsByAddress: [String: StackBar] = [:]
   var regions: [String: StackRegion] = [:]
   var swipeBack: [String: Bool] = [:]
   var layer: String?
@@ -99,6 +101,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   /// Tracks which layer key each controller's `navigationItem.backAction` is currently bound to.
   var backActionKeys: [ObjectIdentifier: String] = [:]
   var tabSwitchAt: Date?
+  var pendingTab: PendingTabSwitch?
+  var retainedHome: (generation: String, controller: HomeScreenController)?
+  var retainedCachedHome: HomeScreenController?
+  var retainedTabRoots: [String: (generation: String, controller: ChatScreenController)] = [:]
+  var memoryWarningObserver: NSObjectProtocol?
   var overlayOpen = false
   var webPush: DispatchWorkItem?
   var routedMailCompose: RoutedMailCompose?
@@ -156,6 +163,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         DispatchQueue.main.async { self?.syncPadHome() }
       }
     }
+    memoryWarningObserver = NotificationCenter.default.addObserver(
+      forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+    ) { [weak self] _ in
+      Task { @MainActor in self?.clearRetainedScreens(keepCachedHome: true) }
+    }
     applyPalette(force: true)
     idle()
   }
@@ -190,6 +202,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
 
   func detach() {
     dismissRoutedMailCompose()
+    if let memoryWarningObserver {
+      NotificationCenter.default.removeObserver(memoryWarningObserver)
+      self.memoryWarningObserver = nil
+    }
+    clearRetainedScreens()
     if Self.current === self { Self.current = nil }
     adoption?.invalidate()
     adoption = nil
@@ -261,12 +278,16 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     let surface = UIColor(palette.surface)
     let list = UIColor(palette.list)
     for case let home as HomeScreenController in screens { home.updateSurface(list, rail: rail) }
+    retainedHome?.controller.updateSurface(list, rail: rail)
+    retainedCachedHome?.updateSurface(list, rail: rail)
     for case let menu as MenuScreenController in screens { menu.updateSurface(list, rail: rail) }
+    for case let loading as TabLoadingScreenController in screens { loading.updateSurface(list, rail: rail) }
     for case let web as WebScreenController in screens {
       web.surface = surface
       web.rail = rail
     }
     for case let chat as ChatScreenController in screens { chat.updateSurface(surface, rail: rail) }
+    for entry in retainedTabRoots.values { entry.controller.updateSurface(surface, rail: rail) }
     for case let inbox as InboxScreenController in screens { inbox.updateSurface(surface, rail: rail) }
     for case let empty as ChannelsEmptyFloorController in screens { empty.updateSurface(surface, rail: rail) }
     for case let placeholder as PadInboxPlaceholderController in screens {
@@ -290,7 +311,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "cachedHome": showCachedHome(endpoint: message.endpoint)
     case "destination": destination(message)
     case "retireScope":
-      if let generation = message.generation, route?.generation == generation { idle(clearCached: true) }
+      if let generation = message.generation {
+        clearRetainedScreens(generation: generation)
+        if route?.generation == generation { idle(clearCached: true) }
+      }
     case "admit":
       guard let owner = message.owner, let path = message.path, let generation = message.generation else { return }
       admissions[owner] = Admission(path: path, generation: generation, routeKey: message.routeKey)
@@ -321,6 +345,9 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
         return
       }
       menus[key] = menu
+      if let route, route.key == key, let clean = Self.normalizedAddress(route.address) {
+        menusByAddress[clean] = menu
+      }
       if let bounds = message.bounds {
         regions[owner] = StackRegion(
           frame: bounds.frame, content: .menu(MenuColumnSnapshot(revision: revision, model: model)), routeKey: key)
@@ -349,6 +376,10 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     case "bar":
       guard let key = message.layerKey else { return }
       bars[key] = message.bar
+      if let bar = message.bar, let route, route.kind == "menu",
+        let clean = Self.normalizedAddress(route.address) {
+        barsByAddress[clean] = bar
+      }
       if bars.count > 24 { trimBars(keeping: key) }
       if !pageReports, message.bar != nil { adoptWithoutReport(key) }
       if let waiter = barWaiters.removeValue(forKey: key) {
@@ -370,7 +401,7 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
       swipeBack[key] = message.swipeBack == true
       stands(on: key)
     case "overlay": setOverlay(message.open == true)
-    case "tab": tab(reselect: message.reselect == true)
+    case "tab": tab(key: message.key, title: message.title, path: message.path, reselect: message.reselect == true)
     case "list": pad?.setList(section: message.section)
     case "sections":
       let next = PadColumns.Sections(
@@ -413,6 +444,8 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
   func idle(clearCached: Bool = false) {
     let keepCachedHome = !clearCached && route == nil
       && ((screens.first as? HomeScreenController)?.isCachedOnly == true
+        || (screens.first is TabLoadingScreenController && pendingTab != nil)
+        || retainedCachedHome != nil
         || pad?.homeController?.isCachedOnly == true)
     route = nil
     dismissRoutedMailCompose()
@@ -428,7 +461,11 @@ final class PhoneStackHost: NSObject, UINavigationControllerDelegate, UIGestureR
     pendingBackKey = nil
     poppedToWeb = nil
     backActionKeys = [:]
-    tabSwitchAt = nil
+    if !keepCachedHome {
+      tabSwitchAt = nil
+      pendingTab = nil
+    }
+    clearRetainedScreens(keepCachedHome: keepCachedHome)
     webPush?.cancel()
     webPush = nil
     for waiter in barWaiters.values { waiter.cancel() }

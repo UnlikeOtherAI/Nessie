@@ -63,6 +63,7 @@ class AndroidPagesModule : Module() {
                 AgentCalls.retire()
                 DevSnapshots.clear(requireNotNull(appContext.reactContext))
                 ChannelsLaunchCache.clear(requireNotNull(appContext.reactContext))
+                PageReadCache.clear()
             }
             update.apply()
         }
@@ -79,6 +80,7 @@ class AndroidPagesModule : Module() {
             // A document can retire on normal navigation. Keep scoped snapshots across reloads.
             DevSnapshots.retire(generation)
             ChannelsLaunchCache.retire(requireNotNull(appContext.reactContext), generation)
+            PageReadCache.retire(generation)
         }
         View(AndroidPageView::class) {
             Events("onAction")
@@ -197,8 +199,12 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                     PageConsent.request(session, url, state)
                                 }
                             }
+                            val cacheScope = remember(route.generation, route.address, route.owner) {
+                                PageCacheScope(route.generation, route.address, route.owner)
+                            }
                             CompositionLocalProvider(LocalGrantRevision provides route.revision,
                                 LocalPagePresented provides presented,
+                                LocalPageCacheScope provides cacheScope,
                                 LocalClientsAccountAuthorization provides authorization,
                                 LocalClientMarketingOrigins provides ClientMarketingOrigins(route.adminOrigin, route.teamGoogleReviewURL),
                                 LocalPageDictation provides transport.dictation) {

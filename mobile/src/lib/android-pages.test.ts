@@ -3,7 +3,7 @@ import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidMountTimedOut,
+  addressMatchesTab, AndroidAdmissions, androidLaunchFallback, androidLaunchTimeout, androidMountTimedOut,
   androidPageColumns, androidPageTab, isAndroidPage, isComposePage, launchDestination, launchPaths, launchTab,
   recordNativeDestination, returningCreation, returningMenu, returningSection, returningTab,
 } from './android-pages'
@@ -274,4 +274,20 @@ test('regular Android pages never imply preview or stack support and require the
   for (const key of ['chatPreview', 'nativeStack', 'nativeClients']) assert.equal(key in advertised({}), false)
   for (const extra of [{ app: 'family' }, { platform: 'ios' }, { formFactor: 'tablet' as const },
     { chatApiOrigin: undefined }, { androidPages: false }]) assert.equal(advertised(extra).androidPages, undefined)
+})
+
+test('tab matching resolves every top-level section and project shortcut without mixing finance and admin', () => {
+  assert.equal(addressMatchesTab('/channels/room-1?msg=2', 'channels'), true)
+  assert.equal(addressMatchesTab('/alerts', 'channels'), true)
+  assert.equal(addressMatchesTab('/comms/inbox', 'comms'), true)
+  assert.equal(addressMatchesTab('/mail', 'comms'), true)
+  assert.equal(addressMatchesTab('/calendar', 'comms'), true)
+  assert.equal(addressMatchesTab('/projects/p1/board', 'projects'), true)
+  assert.equal(addressMatchesTab('/projects/p1/board', 'project:p1'), true)
+  assert.equal(addressMatchesTab('/projects/p2/board', 'project:p1'), false)
+  assert.equal(addressMatchesTab('/admin/finance', 'finance'), true)
+  assert.equal(addressMatchesTab('/admin/finance', 'admin'), false)
+  assert.equal(addressMatchesTab('/admin/agents', 'admin'), true)
+  assert.equal(addressMatchesTab('/channels', 'projects', '/projects'), false)
+  assert.equal(addressMatchesTab(null, 'channels'), false)
 })

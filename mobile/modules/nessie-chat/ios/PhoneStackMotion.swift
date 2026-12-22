@@ -15,16 +15,10 @@ extension PhoneStackHost {
   func show(_ next: [UIViewController], animated: Bool, fade: Bool = false) {
     guard !next.isEmpty else { return }
     let previous = screens
-    for case let chat as ChatScreenController in previous where chat !== next.last {
-      chat.setUncovered(false)
-      if !next.contains(where: { $0 === chat }) { chat.dispose() }
-    }
+    retainLeavingControllers(previous: previous, next: next)
     screens = next
     let top = String(describing: type(of: next[next.count - 1]))
     Self.log.debug("shows \(next.count) screens, top \(top, privacy: .public)")
-    for case let home as HomeScreenController in previous where !next.contains(where: { $0 === home }) {
-      home.dispose()
-    }
     if navigation.viewControllers.elementsEqual(next, by: { $0 === $1 }) {
       pending = nil
       settle()
@@ -128,9 +122,11 @@ extension PhoneStackHost {
       anywhere?.isEnabled = !(top is WebScreenController) && !overlayOpen
     }
     let cachedHome = (top as? HomeScreenController)?.isCachedOnly == true
+      || top is TabLoadingScreenController
       || pad?.homeController?.isCachedOnly == true
     let barVisible = route != nil || cachedHome
-    let kind = !barVisible ? "none" : top is HomeScreenController ? "home" : top is MenuScreenController ? "menu"
+    let kind = !barVisible ? "none" : top is HomeScreenController ? "home"
+      : (top is MenuScreenController || top is TabLoadingScreenController) ? "menu"
       : (top is ChatScreenController || top is InboxScreenController || top is PadInboxPlaceholderController) ? "chat" : "web"
     let state = "{\"kind\":\"" + kind + "\",\"depth\":" + String(max(0, screens.count - 1))
       + ",\"bar\":" + (barVisible ? "true" : "false") + "}"
@@ -318,7 +314,7 @@ extension PhoneStackHost {
 
   // MARK: - Tabs and overlays
 
-  func tab(reselect: Bool) {
+  func tab(key: String?, title: String?, path: String?, reselect: Bool) {
     guard reselect else {
       webPush?.cancel()
       webPush = nil
@@ -326,8 +322,13 @@ extension PhoneStackHost {
       barWaiters = [:]
       poppedToWeb = nil
       tabSwitchAt = Date()
+      if let key, !key.isEmpty {
+        pendingTab = PendingTabSwitch(key: key, title: title ?? "", path: path ?? "", startedAt: Date())
+        presentImmediateTabSwitch(key: key, title: title, path: path)
+      }
       return
     }
+    pendingTab = nil
     // The page returns its own screens to the section's list; the home's conversations and inbox screens are native.
     if let home, screens.count > 1, screens.allSatisfy({
       $0 === home || ($0 as? ChatScreenController)?.homeOwned == true || ($0 as? InboxScreenController)?.homeOwned == true

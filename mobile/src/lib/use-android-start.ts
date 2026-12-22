@@ -38,6 +38,7 @@ export function useAndroidStart(input: {
   const [page, setPage] = useState<Page>()
   const [painted, setPainted] = useState<string>()
   const [editingOwner, setEditingOwner] = useState<string>()
+  const [pendingTarget, setPendingTarget] = useState<string>()
   const latest = useRef(input)
   latest.current = input
   const history = useRef<string[]>([])
@@ -52,6 +53,8 @@ export function useAndroidStart(input: {
   const hosted = useCallback((path: string, action?: NativeChatAction) => {
     const { handoff, wake, push } = latest.current
     if (!push && scope.current.length) handoff({ path, action, scope: scope.current })
+    pending.current = undefined
+    setPendingTarget(undefined)
     current.current = undefined
     setPage(undefined)
     wake()
@@ -60,10 +63,16 @@ export function useAndroidStart(input: {
   const open = useCallback((address: string) => {
     const config = latest.current
     if (!config.enabled) return
-    if (!scope.current.length) { pending.current = address; return }
+    if (!scope.current.length) {
+      pending.current = address
+      setPendingTarget(address)
+      return
+    }
     const section = returningSection(address, config.tablet)
     const owner = section && transport?.openLaunch(address, section)
     if (!owner) { hosted(address); return }
+    pending.current = undefined
+    setPendingTarget(undefined)
     const previous = current.current
     const parent = isComposeSheet(address) && previous
       ? previous.parent ?? (isComposeSheet(previous.address) ? undefined : previous)
@@ -220,7 +229,12 @@ export function useAndroidStart(input: {
     }
   }
   const visible = input.enabled && !!page && page.owner === painted && !input.covered
-  // Keep the same touch target above the live page while the directory and translations load.
-  const showCache = !input.enabled || (!painted && (!page || page.address === '/channels'))
-  return { begin, rotating, open, receive, page: input.enabled ? page : undefined, visible, showCache }
+  const targetAddress = page?.address ?? pendingTarget
+  // Keep the same touch target above the live page while the directory and translations load,
+  // unless the user already switched to another tab.
+  const showCache = !input.enabled || (!painted && (!targetAddress || targetAddress === '/channels'))
+  return {
+    begin, rotating, open, receive, page: input.enabled ? page : undefined,
+    pendingTarget: input.enabled ? pendingTarget : undefined, visible, showCache,
+  }
 }

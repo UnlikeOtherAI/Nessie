@@ -8,10 +8,10 @@ struct ProjectsMenuPage: View {
   let api: ChatAPI
   let navigate: (String) -> Void
 
-  @State private var projectsPhase: NessieLoadPhase<[ChatValue]> = .loading
-  @State private var securityProjects: [ChatValue] = []
-  @State private var securityLocked = false
-  @State private var starredIDs: Set<String> = []
+  @State private var projectsPhase: NessieLoadPhase<[ChatValue]>
+  @State private var securityProjects: [ChatValue]
+  @State private var securityLocked: Bool
+  @State private var starredIDs: Set<String>
   @State private var archivedExpanded = false
   @State private var showCreate = false
   @State private var newName = ""
@@ -20,6 +20,30 @@ struct ProjectsMenuPage: View {
   @State private var createError: String?
   @State private var toast: NessieToast?
   @State private var revision = 0
+
+  init(api: ChatAPI, navigate: @escaping (String) -> Void) {
+    self.api = api
+    self.navigate = navigate
+    if let cachedProjects = api.cachedGet("/api/v1/tasks/projects") {
+      _projectsPhase = State(initialValue: .loaded(cachedProjects.items))
+    } else {
+      _projectsPhase = State(initialValue: .loading)
+    }
+    if let cachedFavs = api.cachedGet("/api/v1/messaging/favorites") {
+      let ids = Set(cachedFavs.items.filter { $0["targetType"].text == "project" }.map { $0["targetId"].text })
+      _starredIDs = State(initialValue: ids)
+    } else {
+      _starredIDs = State(initialValue: [])
+    }
+    if let cachedSec = api.cachedGet("/api/v1/integrations/deeptest/projects") {
+      let locked = cachedSec["locked"].yes
+      _securityLocked = State(initialValue: locked)
+      _securityProjects = State(initialValue: locked ? cachedSec["waiting"].items : cachedSec["projects"].items)
+    } else {
+      _securityLocked = State(initialValue: false)
+      _securityProjects = State(initialValue: [])
+    }
+  }
 
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: reload) {

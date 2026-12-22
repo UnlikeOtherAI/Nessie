@@ -11,6 +11,7 @@ def main():
     sources = tests.parent / "modules" / "nessie-chat" / "ios"
     suites = {
         "installed-release": ["ChatWire", "InstalledRelease"],
+        "chat-read-cache": ["ChatWire", "ChatReadCache"],
         "channels-home": [
             "ChatWire", "Catalogue.generated", "ChatPath", "ChatIdentityArt",
             "ChannelsHome", "ChannelsHomeCache",

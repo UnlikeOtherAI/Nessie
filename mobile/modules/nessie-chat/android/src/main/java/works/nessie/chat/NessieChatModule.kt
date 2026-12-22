@@ -132,11 +132,14 @@ class NessieChatModule : Module() {
             if (owner.isEmpty()) {
                 OutboxOrder.clear()
                 OutboxEdits.clear()
+                PageReadCache.clear()
                 (appContext.registry.getModule("NessieMailAttachment") as? NessieMailAttachmentModule)?.retireCache()
             }
         }
         Function("cancel") { owner: String, id: String -> synchronized(grants) { grants[owner]?.calls?.get(id)?.cancel() }; Unit }
-        OnDestroy { synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire); OutboxEdits.clear() } }
+        OnDestroy {
+            synchronized(grants) { endLaunch(); grants.keys.toList().forEach(::retire); OutboxEdits.clear(); PageReadCache.clear() }
+        }
         AsyncFunction("perform") { owner: String, id: String, options: Map<String, String>, promise: Promise ->
             try {
                 perform(owner, id, options, { promise.resolve(it) }, { code, message, e, detail ->
@@ -213,6 +216,7 @@ class NessieChatModule : Module() {
         previous.parentOwner?.let(::retire)
         // A hosted session owns a different generation, even for the same team.
         AgentCalls.retire(previous.grant.getValue("generation"))
+        PageReadCache.retire(previous.grant.getValue("generation"))
         OutboxEdits.clear()
     }
 

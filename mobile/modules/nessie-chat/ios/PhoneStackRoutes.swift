@@ -28,6 +28,7 @@ extension PhoneStackHost {
 
   func reconcile() {
     guard let route, pendingBackKey != route.key else { return }
+    if pad == nil, shouldDeferForPendingTab(route.address) { return }
     if routedMailCompose?.key != route.key || route.kind != "chat" { dismissRoutedMailCompose() }
     if route.kind == "chat", let mail = ChatPath.connectedMailRoute(route.address) {
       if let api = admittedRouteSession(route) { reconcileInbox(route, inboxRoute: mail, api: api) }
@@ -81,6 +82,7 @@ extension PhoneStackHost {
   /// The person chose another tab a moment ago: what arrives next replaces the stack.
   func takeTabSwitch() -> Bool {
     defer { tabSwitchAt = nil }
+    if pendingTab != nil { return true }
     return tabSwitchAt.map { Date().timeIntervalSince($0) < 1.5 } ?? false
   }
 
@@ -98,6 +100,7 @@ extension PhoneStackHost {
   func reconcileMenu(_ route: Route) {
     webPush?.cancel()
     webPush = nil
+    clearPendingTabIfMatched(route.address)
     let switching = takeTabSwitch()
     if route.address == "/channels", let api = homeSession(route) {
       if let home = screens.first as? HomeScreenController, home.api === api {
@@ -113,6 +116,8 @@ extension PhoneStackHost {
           self?.send(api.owner, id, value, nil)
         }
         settle()
+      } else if let retained = takeRetainedHome(for: api) {
+        replaceRoot(retained)
       } else {
         replaceRoot(homeScreen(api))
       }
@@ -124,6 +129,10 @@ extension PhoneStackHost {
     // The list is published a moment after its route. Returning to a list this stack still
     // holds does not wait for that: it is there already, and takes the newer rows when they come.
     let published = menus[route.key].flatMap { $0.generation == route.generation ? $0 : nil }
+      ?? Self.normalizedAddress(route.address).flatMap {
+        let cached = menusByAddress[$0]
+        return cached?.generation == route.generation ? cached : nil
+      }
     let idleRoot = screens.count == 1
       && (screens.first as? WebScreenController).map { $0.ledgerKey == nil && $0.layerKey == nil } == true
     if !switching && !screens.isEmpty && !idleRoot && samePage(route.address, "/settings") {
@@ -215,6 +224,7 @@ extension PhoneStackHost {
       $0.value.routeKey == route.key && $0.value.generation == route.generation
     })?.key, let api = sessions[owner], api.isActive, api.generation == route.generation, api.path == route.address
     else { return }
+    clearPendingTabIfMatched(route.address)
     if let index = screens.lastIndex(where: {
       guard let chat = $0 as? ChatScreenController, !chat.homeOwned else { return false }
       return chat.api.drafts === api.drafts && samePage(chat.path, route.address)
@@ -224,14 +234,15 @@ extension PhoneStackHost {
       show(Array(screens[...index]), animated: true)
       return
     }
-    let chat = ChatScreenController(
+    let chat = takeRetainedTabRoot(for: route, api: api) ?? ChatScreenController(
       api: api, path: api.path, ledgerKey: route.key,
       titleHint: (screens.last as? MenuScreenController)?.pressedTitle, palette: palette
     ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
     if let top = screens.last as? ChatScreenController, top.api.isAdminPage && api.isAdminPage,
       isAgentsTab(top.path) && isAgentsTab(route.address) {
       show(Array(screens.dropLast()) + [chat], animated: false)
-    } else if takeTabSwitch() || screens.isEmpty || navigation.isNavigationBarHidden {
+    } else if takeTabSwitch() || screens.isEmpty || navigation.isNavigationBarHidden
+      || screens.first is TabLoadingScreenController {
       show(rootBeneath(route) + [chat], animated: false, fade: true)
     } else if let top = screens.last as? WebScreenController,
       samePage(top.address, route.address),
@@ -267,7 +278,8 @@ extension PhoneStackHost {
   /// A page of the web app. While one is already on top, the page itself says which of its
   /// layers shows; a route alone moves nothing then.
   func reconcileWeb(_ route: Route) {
-    if takeTabSwitch() || navigation.viewControllers.isEmpty {
+    clearPendingTabIfMatched(route.address)
+    if takeTabSwitch() || navigation.viewControllers.isEmpty || screens.first is TabLoadingScreenController {
       let root = webScreen(layer: layer, title: nil)
       root.hold(until: .route(route.key))
       replaceRoot(root)

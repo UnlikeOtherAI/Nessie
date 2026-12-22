@@ -65,15 +65,7 @@ struct ClientsPage: View {
   }
 
   private var pageOwner: ObjectIdentifier {
-    let route = ClientsRoute(path: path)
-    switch route?.section {
-    case .inbox, .outbox, .outreach, .newsletter, .newsletterContent:
-      return ObjectIdentifier(api.drafts)
-    case .forms where route?.part(1) == "newsletter":
-      return ObjectIdentifier(api.drafts)
-    default:
-      return ObjectIdentifier(api)
-    }
+    ObjectIdentifier(api.drafts)
   }
 
   private func navigate(_ path: String) {

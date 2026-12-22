@@ -21,7 +21,7 @@ struct DevPage: View {
       }
     }
     .id(path)
-    .id(ObjectIdentifier(api))
+    .id(ObjectIdentifier(api.drafts))
     // Reads follow the screen only while it is the one in front.
     .environment(\.nativeClientsPageVisible, visible)
     .onAppear { visible = true }

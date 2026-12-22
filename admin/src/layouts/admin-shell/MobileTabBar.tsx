@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon as NavigationIcon } from '../../components/primitives/icons';
 import { useMainNavigation } from '../../navigation/useMainNavigation';
 import { usePhoneNavigation } from '../../navigation/PhoneNavigationContext';
+import { preloadRouteScreenCode } from '../../navigation/screen-code';
 import { useCloseTransientMenus, useTransientMenu } from './TransientMenuContext';
 import { TabNavigationMenu } from './TabNavigationMenu';
 import { NavigationItemIcon } from '../../components/shared/NavigationItemIcon';
@@ -61,6 +62,7 @@ export const MobileTabBar = () => {
       </div>
       {tabItems.map((item) => {
         const active = item.isActive(pathname);
+        const preload = () => { if (!active) preloadRouteScreenCode(item.destination.path, 'single'); };
         return (
           <button
             aria-current={active ? 'page' : undefined}
@@ -71,6 +73,9 @@ export const MobileTabBar = () => {
               closeTransientMenus();
               navigation?.selectTab(item.destination.path);
             }}
+            onFocus={preload}
+            onPointerDown={preload}
+            onTouchStart={preload}
             type="button"
           >
             <span className="mobile-tabbar-icon">

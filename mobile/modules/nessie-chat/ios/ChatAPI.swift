@@ -221,6 +221,7 @@ final class ChatAPI: ObservableObject {
       }
     }
     guard (200..<300).contains(response.statusCode) else {
+      if let path = request.url?.path { evictReadFailure(path: path, status: response.statusCode) }
       let body = try? JSONDecoder().decode(ChatValue.self, from: data)
       let detail = body?["error"]["message"].text
       throw ChatFailure(
@@ -306,16 +307,17 @@ extension ChatAPI {
     }
   }
 
-  func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
-    -> ChatValue {
+  func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws -> ChatValue {
+    if let cached = resolveCachedRead(path: path, method: method, body: body) { return cached }
     var req = try request(path, method)
     if let body {
       req.setValue("application/json", forHTTPHeaderField: "Content-Type")
       req.httpBody = try JSONSerialization.data(withJSONObject: body)
     }
     let data = try await responseData(for: req, path: path)
-    guard !data.isEmpty else { return .null }
-    return try JSONDecoder().decode(ChatValue.self, from: data)
+    let decoded: ChatValue = data.isEmpty ? .null : try JSONDecoder().decode(ChatValue.self, from: data)
+    recordExchange(path: path, method: method, body: body, decoded: decoded)
+    return decoded
   }
   @discardableResult
   func get(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws

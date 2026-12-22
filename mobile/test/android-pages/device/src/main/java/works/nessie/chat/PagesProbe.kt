@@ -178,7 +178,12 @@ class PagesProbe : ComponentActivity() {
                                 val renew = intent.getIntExtra("renewAfterMs", 0)
                                 if (renew > 0) { delay(renew.toLong()); revision++ }
                             }
-                            CompositionLocalProvider(LocalGrantRevision provides revision) {
+                            CompositionLocalProvider(
+                                LocalGrantRevision provides revision,
+                                LocalPageCacheScope provides PageCacheScope(
+                                    session.route.generation, session.route.address, session.route.owner,
+                                ),
+                            ) {
                                 if (path == "/news") InstalledReleasePrompt(session)
                                 AndroidDestination(session)
                             }

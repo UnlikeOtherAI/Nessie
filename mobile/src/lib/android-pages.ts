@@ -105,6 +105,39 @@ export function androidPageTab(
   return next === -1 ? index : next
 }
 
+/** Whether a destination address belongs to a given tab key (for immediate tab-switch handoff). */
+export function addressMatchesTab(
+  address: string | null | undefined, tabKey: string, tabPath?: string,
+): boolean {
+  if (!address) return false
+  const clean = (address.split(/[?#]/, 1)[0] ?? '').replace(/\/+$/, '') || '/'
+  if (tabPath) {
+    const cleanTab = (tabPath.split(/[?#]/, 1)[0] ?? '').replace(/\/+$/, '') || '/'
+    if (clean === cleanTab || clean.startsWith(`${cleanTab}/`)) return true
+  }
+  if (tabKey === 'channels') {
+    return clean === '/channels' || clean.startsWith('/channels/')
+      || clean === '/threads' || clean === '/unread-messages' || clean === '/alerts'
+  }
+  if (tabKey === 'comms') {
+    return clean === '/comms' || clean.startsWith('/comms/')
+      || clean === '/mail' || clean.startsWith('/mail/')
+      || clean === '/calendar' || clean.startsWith('/calendar/')
+  }
+  if (tabKey === 'projects') return clean === '/projects' || clean.startsWith('/projects/')
+  if (tabKey === 'knowledge') return clean === '/knowledge-base' || clean.startsWith('/knowledge-base/')
+  if (tabKey === 'dev') return clean === '/dev' || clean.startsWith('/dev/')
+  if (tabKey === 'finance') return clean === '/finance' || clean.startsWith('/finance/') || clean === '/admin/finance'
+  if (tabKey === 'admin') return (clean === '/admin' || clean.startsWith('/admin/')) && clean !== '/admin/finance'
+  if (tabKey === 'search') return clean === '/search'
+  if (tabKey === 'tables') return clean === '/tables' || clean.startsWith('/tables/')
+  if (tabKey.startsWith('project:')) {
+    const prefix = `/projects/${tabKey.slice('project:'.length)}`
+    return clean === prefix || clean.startsWith(`${prefix}/`)
+  }
+  return false
+}
+
 // A hosted menu starts after the web rail. A native detail uses the bottom
 // navigation instead, so the list can occupy that rail's share of the width.
 export function androidPageColumns(

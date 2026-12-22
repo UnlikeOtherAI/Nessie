@@ -439,17 +439,15 @@ export function useNativeChatPreview(
     }
   }
   const render = (
-    bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number, covered: boolean,
+    bottom: number, theme: NativeShellPresentation, stackLayer: boolean, header: number,
+    covered: boolean, switchingTab = false,
   ) => {
-    if (nativePages) {
-      if (stackLayer) return null
-      return <AndroidPageLayers page={androidPage}
-        listRight={theme.listColumn?.section === 'channels' ? theme.listColumn.right : undefined}
-        palette={nativeChatPalette(theme, bottom, locale)}
-        tablet={formFactor === 'tablet' || formFactor === 'large-phone-landscape'} columns={columns}
-        hidden={webMenuOpen || nativeSheetOpen} covered={covered} painted={painted} admissions={androidRoute.current}
-        send={send} onReady={onAndroidReady} />
-    }
+    if (nativePages) return stackLayer ? null : <AndroidPageLayers page={androidPage}
+      listRight={theme.listColumn?.section === 'channels' ? theme.listColumn.right : undefined}
+      palette={{ ...nativeChatPalette(theme, bottom, locale), switchingTab: String(switchingTab) }}
+      tablet={formFactor === 'tablet' || formFactor === 'large-phone-landscape'} columns={columns}
+      hidden={webMenuOpen || nativeSheetOpen} covered={covered} painted={painted}
+      admissions={androidRoute.current} send={send} onReady={onAndroidReady} />
     if (!Screen || !chatPreviewEnabled) return null
     const palette = nativeChatPalette(theme, bottom, locale)
     const page = screens.find(screen => screen.routeKey === destination?.key

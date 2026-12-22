@@ -28,6 +28,7 @@ final class ChatSessions: ObservableObject {
       drafts = nil
       // What a sign-in or team had read does not outlive it.
       ChatSeeds.shared.clear()
+      ChatReadCache.shared.clear()
       Task { @MainActor in ChatAvatarStore.shared.clear(); ChatAvatarImages.clearCache() }
     }
   }
@@ -39,6 +40,7 @@ final class ChatSessions: ObservableObject {
 
   func retireScope(_ generation: String) {
     ChatSeeds.shared.clear(generation)
+    ChatReadCache.shared.retire(generation)
     if drafts?.scope.generation == generation { retire("") }
   }
 }

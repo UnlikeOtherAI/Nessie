@@ -7,15 +7,33 @@ private func releaseText(_ key: String) -> String {
 }
 
 extension InstalledRelease {
-  static let current: InstalledRelease = {
+  static var appVersion: String {
+    Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+  }
+
+  private static let cacheLock = NSLock()
+  private static var cached: InstalledRelease?
+
+  /// Decodes the bundled release notes off the main thread once per launch so
+  /// startup and tab switches never stall on JSON parsing.
+  static func load() async -> InstalledRelease {
+    if let existing = cacheLock.withLock({ cached }) { return existing }
     let info = Bundle.main.infoDictionary
     let version = info?["CFBundleShortVersionString"] as? String ?? ""
     let build = info?["CFBundleVersion"] as? String ?? ""
-    let notes = nativeStrings.url(forResource: "release-notes.generated", withExtension: "json")
-      .flatMap { try? Data(contentsOf: $0) }
-      .flatMap { try? JSONDecoder().decode([ChatValue].self, from: $0) }
-    return InstalledRelease(version: version, build: build, notes: notes ?? [])
-  }()
+    let url = nativeStrings.url(forResource: "release-notes.generated", withExtension: "json")
+    let decoded = await Task.detached(priority: .utility) {
+      let notes = url
+        .flatMap { try? Data(contentsOf: $0) }
+        .flatMap { try? JSONDecoder().decode([ChatValue].self, from: $0) }
+      return InstalledRelease(version: version, build: build, notes: notes ?? [])
+    }.value
+    return cacheLock.withLock {
+      if let existing = cached { return existing }
+      cached = decoded
+      return decoded
+    }
+  }
 }
 
 struct InstalledReleasePrompt: ViewModifier {
@@ -24,6 +42,7 @@ struct InstalledReleasePrompt: ViewModifier {
   let user: String?
   private struct Prompt {
     let user: String
+    let version: String
     let notes: [ChatValue]
   }
   @State private var prompt: Prompt?
@@ -39,11 +58,20 @@ struct InstalledReleasePrompt: ViewModifier {
     content
       .task(id: active) {
         guard let active else { return }
-        let added = InstalledRelease.current.claim(user: active)
-        if !added.isEmpty { prompt = Prompt(user: active, notes: added) }
+        // Let cold launch and rapid tab switches settle before claiming and presenting
+        // release notes so the modal never interrupts or blocks tab navigation.
+        try? await Task.sleep(for: .milliseconds(600))
+        while !Task.isCancelled && PhoneStackHost.current?.isBusyForPrompt == true {
+          try? await Task.sleep(for: .milliseconds(150))
+        }
+        guard !Task.isCancelled else { return }
+        let installed = await InstalledRelease.load()
+        guard !Task.isCancelled, PhoneStackHost.current?.isBusyForPrompt != true else { return }
+        let added = installed.claim(user: active)
+        if !added.isEmpty { prompt = Prompt(user: active, version: installed.version, notes: added) }
       }
       .nessieSheet(releaseText("title"), isPresented: presented,
-        subtitle: InstalledRelease.current.version, size: .large) {
+        subtitle: current?.version ?? InstalledRelease.appVersion, size: .large) {
         if let current { ReleaseNotesBody(user: current.user, notes: current.notes) }
       }
       .nessieTheme(palette.conversationTheme)
@@ -93,6 +121,7 @@ struct NewsReleaseRows: View {
   let showsInternal: Bool
   @State private var reading = false
   @State private var readingInternal = false
+  @State private var installed: InstalledRelease?
 
   var body: some View {
     NessieSection {
@@ -105,8 +134,13 @@ struct NewsReleaseRows: View {
       }
     }
     .nessieSheet(releaseText("title"), isPresented: $reading,
-      subtitle: InstalledRelease.current.version, size: .large) {
-      ReleaseNotesBody(user: api.userID, notes: InstalledRelease.current.notes)
+      subtitle: installed?.version ?? InstalledRelease.appVersion, size: .large) {
+      if let installed {
+        ReleaseNotesBody(user: api.userID, notes: installed.notes)
+      } else {
+        NessieSpinner()
+          .task { installed = await InstalledRelease.load() }
+      }
     }
   }
 }
