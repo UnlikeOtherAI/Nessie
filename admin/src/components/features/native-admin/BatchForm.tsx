@@ -205,7 +205,7 @@ function Finish({ model, fields, close, picker, ...screen }: FinishProps & { pic
     else if (writes.state === 'saved' || writes.state === 'saving') {
       items.push({ id: 'progress', kind: 'notice', label: common(`autosave.${writes.state}`) })
     }
-    items.push({ id: 'done', kind: 'button', label: common('done'), run: dismiss })
+    items.push({ id: 'done', kind: 'button', label: common('close'), run: dismiss })
     return <AdminContent {...screen} sheet={{ title: t('detail.edit'), items, close: dismiss }} />
   }
   const failure = submit.formError ?? saveError

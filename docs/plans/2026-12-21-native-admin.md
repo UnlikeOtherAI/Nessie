@@ -36,6 +36,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Model pricing shares the operator gate, rate validation and provider sync with the web page. A removed override triggers a new published-price lookup.
 
+* Usage and limits keeps the budget, storage and local estimates sections independently gated. The budget and storage editors share their writes, conflict handling and validation with the web app.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -118,7 +120,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/connections` | `CompanyConnectionsPage` | Hosted |
 | `/admin/connections/:accountId` | `CompanyAccountPage` | Hosted |
 | `/admin/keys` | `KeysPage` | Redirect to Security → Access keys |
-| `/admin/usage` | `UsagePage` | Hosted |
+| `/admin/usage` | `UsagePage` | Native |
 | `/admin/finance` | `FinanceSettingsPage` | Hosted |
 | `/admin/billing` | `BillingPage` | Hosted |
 | `/admin/billing/cycles` | `BillingCyclesPage` | Native |

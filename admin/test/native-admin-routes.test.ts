@@ -9,6 +9,14 @@ import { programAccess } from '../src/components/features/native-admin/program-a
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
 import { matchSurface } from '../src/navigation/surfaces'
 
+test('usage filters address only a breakdown and a period', () => {
+  const path = '/admin/usage?'
+  assert.equal(nativeAdminPage(path + 'by=agent&period=year'), 'usage')
+  for (const query of ['by=project', 'by=team&by=agent', 'period=all', 'operator=true', 'teamId=a']) {
+    assert.equal(nativeAdminPage(path + query), undefined)
+  }
+})
+
 test('pricing accepts pagination without team or role overrides', () => {
   const path = '/admin/advanced/pricing?'
   assert.equal(nativeAdminPage(path + 'limit=20&direction=forward&cursor=a%2Bb&page=2'), 'pricing')

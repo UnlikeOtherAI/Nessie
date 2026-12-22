@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  usage: '/admin/usage',
   pricing: '/admin/advanced/pricing',
   batch: '/admin/automations/batch-jobs/:taskSetId',
   newBatch: '/admin/automations/batch-jobs/new',
@@ -137,6 +138,15 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (page === 'pricing') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1 || !paginationField(key, value)) return
+    }
+    return page
+  }
+  if (page === 'usage') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'by' && ['team', 'agent', 'person'].includes(value)) continue
+      if (key === 'period' && ['week', 'month', 'year'].includes(value)) continue
+      return
     }
     return page
   }

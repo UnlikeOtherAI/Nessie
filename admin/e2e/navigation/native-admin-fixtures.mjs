@@ -65,10 +65,10 @@ export function createNativeAdminFixtures() {
       const handled = todos.respond(request, result)
       if (handled) return handled
     }
-    if (pathname === '/api/auth/me' && access.operator) {
+    if (pathname === '/api/auth/me' && (access.operator || !supervision.admin)) {
       return base.respond({ fulfill(options) {
         const result = options.json ?? JSON.parse(options.body)
-        result.data.user.superAdmin = true
+        result.data.user.superAdmin = access.operator
         result.data.user.roleIds = [supervision.admin ? 'owner' : 'member']
         result.data.user.safeguardingReviewer = access.reviewer
         identity = result.data
