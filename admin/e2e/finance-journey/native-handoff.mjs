@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { chromium } from 'playwright-core'
 import { NATIVE_FINANCE_SECTIONS } from '@nessie/screen-bar'
 
-// Run with the local Finance journey companion after accepting its sample terms.
+// Run against the Finance companion's synthetic operator and employee only.
 assert.ok(!process.env.CI && process.env.NODE_ENV !== 'production')
 const port = Number(process.env.NESSIE_ADMIN_PORT)
 assert.ok(Number.isInteger(port) && port >= 1024 && port < 65536)

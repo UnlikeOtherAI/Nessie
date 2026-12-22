@@ -6,8 +6,8 @@ capture real pay, email codes or tax data in a screenshot.
 ## Entry and access
 
 Run the [PostgreSQL Finance journey](finance-postgres-journey.md) on a
-dedicated loopback database. After the test accounts have accepted the sample
-terms, keep the same ports and run
+dedicated loopback database. The fixture creates two sample accounts with
+current test terms records. Keep the same ports and run
 `node --import tsx admin/e2e/finance-journey/native-handoff.mjs`.
 This exercises the hosted menu and the Android and iOS navigation messages
 in headless Chromium. The browser stands in for each installed shell.
