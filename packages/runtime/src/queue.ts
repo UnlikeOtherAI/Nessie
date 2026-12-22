@@ -116,9 +116,8 @@ export class PgQueueProvider implements QueueProvider {
   // statement, so another process claims a job a drain released at once, and a
   // delayed retry re-arms every subscriber's due timer.
   //
-  // A typed disposition is applied through its legacy equivalent
-  // (`legacyNackArguments`) until the queue gives `release` and `defer` their
-  // own semantics.
+  // Preserve the monotonic attempt fence. A planned hand-back restores the
+  // slot by moving the limit, including on the last allowed attempt.
   async nack(
     claim: QueueJobClaim,
     disposition?: string | QueueNackDisposition,
@@ -128,17 +127,18 @@ export class PgQueueProvider implements QueueProvider {
       ? legacyNackArguments(disposition)
       : { options: legacyOptions, reason: disposition }
     const retryAfterMs = Math.max(0, Math.trunc(options.retryAfterMs ?? 0))
+    const restoreSlot = retryAfterMs > 0 || (typeof disposition === 'object' && disposition.kind === 'release')
     const result = await this.pool.query(
       `
         UPDATE queue_jobs
         SET
           status = CASE
-            WHEN $4 > 0 THEN 'pending'
+            WHEN $6::boolean THEN 'pending'
             WHEN attempt >= max_attempts THEN 'dead'
             ELSE 'pending'
           END,
           max_attempts = CASE
-            WHEN $4 > 0 THEN max_attempts + 1
+            WHEN $6::boolean THEN max_attempts + 1
             ELSE max_attempts
           END,
           error_message = $3,
@@ -153,7 +153,7 @@ export class PgQueueProvider implements QueueProvider {
           AND status = 'processing'
         RETURNING status, pg_notify($5, topic)
       `,
-      [claim.id, claim.attempt, reason ?? null, retryAfterMs, QUEUE_NOTIFY_CHANNEL],
+      [claim.id, claim.attempt, reason ?? null, retryAfterMs, QUEUE_NOTIFY_CHANNEL, restoreSlot],
     ).catch((error: unknown) => {
       captureNodeFault(error, { component: 'runtime', phase: 'queue', faultCode: 'nack_failed' })
       throw error

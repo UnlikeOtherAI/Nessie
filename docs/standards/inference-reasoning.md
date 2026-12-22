@@ -270,6 +270,12 @@ See the [Messages API prefill contract](https://platform.claude.com/docs/en/buil
 
 ### Other provider continuations
 
+For OpenAI Responses in JSON object mode, the connector puts a short
+developer instruction in `input`. OpenAI checks that field for an explicit
+JSON request. A completion review can name the format only in the leading
+system prompt, which maps to the separate `instructions` field. The evidence
+and tool history keep their original content and order.
+
 The Codex Responses adapter also keeps only leading system context in top-level
 `instructions`; later application corrections remain ordered `developer`
 input items, matching Codex's runtime context updates. Hoisting them would lose

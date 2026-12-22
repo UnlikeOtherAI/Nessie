@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Completion checks on OpenAI models",
+  "changes": [
+    "Nessie now includes the JSON request where OpenAI checks for it. Previously, a specialist could finish its review and then fail to return the result.",
+    "When a worker stops for a deployment, a job it hands back keeps its last retry."
+  ]
+}

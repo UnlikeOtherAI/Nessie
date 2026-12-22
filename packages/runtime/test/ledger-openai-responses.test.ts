@@ -65,6 +65,7 @@ test('OpenAI through Ledger streams agent turns, tools included, over Responses'
   assert.equal(call?.headers.get('x-nessie-context'), 'signed-context')
   assert.equal(call?.body.model, 'gpt-6.1-sol')
   assert.equal(call?.body.instructions, 'Be brief.')
+  assert.deepEqual(call?.body.input, [{ role: 'user', content: [{ type: 'input_text', text: 'Weather in Prague?' }] }])
   assert.equal(call?.body.store, false)
   assert.equal(call?.body.stream, true)
   assert.deepEqual(call?.body.reasoning, { effort: 'medium', summary: 'auto' })
@@ -82,16 +83,23 @@ test('OpenAI through Ledger streams agent turns, tools included, over Responses'
   assert.equal(next.value.invocations[0]?.usage.cachedInputTokens, 20)
 })
 
-test('OpenAI through Ledger asks Responses for JSON when a turn requires it', async (t) => {
+test('OpenAI JSON mode includes the format in input even when only the system prompt asks for JSON', async (t) => {
   const calls = capture(t, () => Response.json({ status: 'completed', output: [
     { type: 'message', content: [{ type: 'output_text', text: '{"ok":true}' }] },
   ], usage: { input_tokens: 5, output_tokens: 4 } }))
   const service = createInferenceService(ledgerOpenAi)
-  const result = await service.run({ messages: [{ role: 'user', content: 'Answer in JSON.' }],
-    model: 'gpt-6.1-sol', responseFormat: { type: 'json_object' } })
+  const digest = JSON.stringify({ latestRequest: 'Zkontroluj návrh.', proposedFinalAnswer: 'Hotovo.' })
+  const result = await service.run({ messages: [
+    { role: 'system', content: 'Return the review as JSON.' }, { role: 'user', content: digest },
+  ], model: 'gpt-6-luna', responseFormat: { type: 'json_object' } })
   service.close()
   assert.equal(calls[0]?.url, 'https://ledger.unlikeotherai.com/v1/openai/responses')
   assert.deepEqual(calls[0]?.body.text, { format: { type: 'json_object' } })
+  assert.equal(calls[0]?.body.instructions, 'Return the review as JSON.')
+  assert.deepEqual(calls[0]?.body.input, [
+    { role: 'developer', content: [{ type: 'input_text', text: 'Return a JSON object.' }] },
+    { role: 'user', content: [{ type: 'input_text', text: digest }] },
+  ])
   assert.equal(result.outputText, '{"ok":true}')
 })
 

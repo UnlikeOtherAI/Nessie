@@ -461,7 +461,7 @@ runIfDatabase('abandoning the last attempt preserves one retry and the straggler
 runIfDatabase('a cooperative stop restores the retry slot after a final attempt', async () => {
   await withPool(async (pool) => {
     const topic = uniqueTopic()
-    const provider = new PgQueueProvider(pool)
+    const provider = new PgQueueProvider(pool, { listener })
     await seedPendingJob(pool, topic, {}, 1)
     const entered = deferred()
     const subscription = provider.subscribe(topic, async (_job, { signal }) => {
