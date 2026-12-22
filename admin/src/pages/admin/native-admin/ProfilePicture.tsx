@@ -94,7 +94,7 @@ export function ProfilePicture(frame: AccountFrame) {
           const percent = initial + index * (initial ? 10 : 5)
           return { id: String(percent), label: percent + '%', run: () => set(percent / 100) }
         }) })
-    items.push({ id: 'crop', kind: 'profilePreview', label: t('avatar.title'), value: crop.value })
+    items.push({ id: 'crop', kind: 'imagePreview', label: t('avatar.title'), value: crop.value })
     if (disabled) items.push({ id: 'photo-saving', kind: 'loading' })
     else {
       items.push(adjust('zoom', common('crop.zoom'), 100, zoom, scale))

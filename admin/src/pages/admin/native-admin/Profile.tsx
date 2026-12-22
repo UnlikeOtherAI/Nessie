@@ -30,8 +30,8 @@ export default function Profile({ publish }: AdminPublisher) {
   if (hasLoadError) items.push({ id: 'account-error', kind: 'notice', tone: 'danger', label: t('profile.loadFailed') },
     { id: 'account-retry', kind: 'button', label: t('common.retry'), run: retry })
   const status = [activeStatus?.emoji, activeStatus?.label].filter(Boolean).join(' ')
-  items.push({ id: 'user', kind: 'row', label: userDisplayLabel(me.user.displayName), detail: me.user.email,
-    meta: status || undefined },
+  items.push({ id: 'user', kind: 'row', label: userDisplayLabel(me.user.displayName),
+    detail: me.user.email ?? undefined, meta: status || undefined },
   { id: 'org', kind: 'row', label: t('profile.organisation'), detail: organizationName },
   { id: 'team', kind: 'row', label: t('profile.team'), detail: teamName },
   { id: 'provider', kind: 'row', label: t('profile.provider'), detail: providerName, meta: providerUrl },

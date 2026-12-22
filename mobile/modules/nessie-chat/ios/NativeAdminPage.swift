@@ -165,7 +165,7 @@ struct NativeAdminPage: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if item.kind == .smsEvidence || item.kind == .teamAvatar || item.kind == .profileAvatar {
+    if [.smsEvidence, .teamAvatar, .profileAvatar, .themeArchive].contains(item.kind) {
       AdminDocumentPicker(api: api, item: item, busy: $uploading, completed: completed)
     } else if item.kind == .newsImage || item.kind == .signatureImage {
       AdminImagePicker(api: api, item: item, busy: $uploading, completed: completed)
@@ -213,10 +213,12 @@ struct NativeAdminPage: View {
       AdminListRow(api: api, item: item, label: label, options: options, send: send)
     case .time, .dateTime, .field, .secret, .area, .toggle:
       formField(item, label: label, in: snapshot)
-    case .profilePreview:
-      if api.path == "/admin/personal/profile", let value = item.value, value.utf8.count < 200_000,
+    case .imagePreview:
+      let path = api.path.split(separator: "?").first
+      if path == "/admin/personal/profile" || path == "/admin/personal/appearance",
+         let value = item.value, value.utf8.count < 200_000,
          let data = Data(base64Encoded: value), let photo = UIImage(data: data) {
-        NessieAvatar(name: item.label ?? "", image: Image(uiImage: photo), size: .xxl, shape: .tile)
+        NessieAvatar(name: label, image: Image(uiImage: photo), size: .xxl, shape: .tile)
       }
     case .mailBody, .mailFile:
       AdminMailItem(api: api, item: item).nessiePageMargin()
@@ -232,7 +234,7 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).privacySensitive(item.sensitive == true).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar, .profileAvatar:
+    case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar, .profileAvatar, .themeArchive:
       upload(item)
     case .button, .submit:
       NessieButton(
@@ -320,6 +322,13 @@ private struct AdminListRow: View {
     }
     .task(id: item.portrait) {
       picture = nil
+      if api.path.split(separator: "?").first == "/admin/personal/appearance",
+         let url = item.portrait, url.hasPrefix("data:image/png;base64,"), url.utf8.count < 200_000,
+         let data = Data(base64Encoded: String(url.dropFirst("data:image/png;base64,".count))),
+         let image = UIImage(data: data) {
+        picture = Image(uiImage: image)
+        return
+      }
       guard let path = item.portrait, path.hasPrefix("/api/"),
             let image = await ChatAvatarStore.shared.image(api, paths: [path]), !Task.isCancelled else { return }
       picture = Image(uiImage: image)

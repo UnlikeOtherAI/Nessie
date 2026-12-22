@@ -17,7 +17,8 @@ type Choice = { id: string; label: string; run: Command; danger?: boolean }
 export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
-  | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar'; checked?: boolean; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
+  | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar' | 'themeArchive';
+     checked?: boolean; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
     error: string; run: (receipt: unknown) => void }
   | { kind: 'pushUpload'; label: string; words: Record<string, string>
     submit: string; progress: string; error: string; run: Command }
@@ -28,7 +29,7 @@ export type AdminItem = { id: string } & (
   | { kind: 'switchRow'; label: string; detail?: string; checked: boolean; run?: Command }
   | { kind: 'clock'; label: string; value: string; run: (milliseconds: number) => void }
   | Field | Secret | Submission
-  | { kind: 'profilePreview'; label: string; value: string }
+  | { kind: 'imagePreview'; label: string; value: string }
   | { kind: 'mailBody'; value: string; html?: string; checked: boolean; label?: string; detail?: string }
   | { kind: 'mailFile'; fileId: string; mime: string; sizeBytes: string; label: string }
   | { kind: 'markdown'; value: string }
@@ -100,7 +101,8 @@ export class AdminPresentation implements AdminPublisher {
       if ((item.kind === 'button' || item.kind === 'submit') && item.disabled) return { ...item, run: undefined }
       if (item.kind === 'templateUpload' || item.kind === 'newsImage'
         || item.kind === 'signatureImage' || item.kind === 'smsEvidence'
-        || item.kind === 'teamAvatar' || item.kind === 'profileAvatar') return { ...item, run: actions.push(payload => {
+        || item.kind === 'teamAvatar' || item.kind === 'profileAvatar'
+        || item.kind === 'themeArchive') return { ...item, run: actions.push(payload => {
         if (!payload) return
         let receipt: unknown
         try { receipt = JSON.parse(payload) } catch { return }

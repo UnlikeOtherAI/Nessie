@@ -21,6 +21,7 @@ import { checkPricing } from './pricing.mjs'
 import { checkBatch } from './batch.mjs'
 import { checkPhoneNumbers } from './phone-numbers.mjs'
 import { checkGoogle } from './google.mjs'
+import { checkAppearance } from './appearance.mjs'
 import { checkProfile } from './profile.mjs'
 import { checkComputers } from './computers.mjs'
 import { checkApps } from './apps.mjs'
@@ -34,7 +35,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'profile', 'computer', 'computers', 'personalComputers', 'team', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'appearance', 'profile', 'computer', 'computers', 'personalComputers', 'team', 'debug', 'personalAccounts', 'newPhoneNumber', 'phoneApplication', 'emailAddresses', 'connections', 'newEmail', 'googleAccount', 'personalAccount', 'companyAccount', 'emailAccount', 'models', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -341,7 +342,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
+    const flows = [checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
       checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools, null]
     const requested = process.argv.slice(2)
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows

@@ -53,8 +53,18 @@ struct AdminDocumentPicker: View {
   @State private var failure: String?
 
   private var avatar: Bool { item.kind == .teamAvatar || item.kind == .profileAvatar }
-  private var types: [UTType] { avatar ? [.png, .jpeg, .webP] : [.pdf, .jpeg, .png] }
+  private var types: [UTType] {
+    if item.kind == .themeArchive { return [.zip] }
+    return avatar ? [.png, .jpeg, .webP] : [.pdf, .jpeg, .png]
+  }
+  private var limit: Int {
+    if item.kind == .themeArchive { return 128 * 1_024 }
+    return item.kind == .teamAvatar ? 1_024 * 1_024 : 5_000_000
+  }
   private var permitted: Bool {
+    if item.kind == .themeArchive {
+      return api.path.split(separator: "?").first == "/admin/personal/appearance"
+    }
     if item.kind == .profileAvatar { return api.path == "/admin/personal/profile" }
     if avatar {
       let parts = api.path.split(separator: "?").first?.split(separator: "/") ?? []
@@ -87,7 +97,7 @@ struct AdminDocumentPicker: View {
     if api.isActive, api.isAdminPage, permitted,
        let file, let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType,
        types.contains(where: { $0.preferredMIMEType == mime }),
-       let bytes = try? await AdminFilePicker.read(file, limit: item.kind == .teamAvatar ? 1_024 * 1_024 : 5_000_000) {
+       let bytes = try? await AdminFilePicker.read(file, limit: limit) {
       receipt["name"] = file.lastPathComponent
       receipt["type"] = mime
       receipt["size"] = String(bytes.count)

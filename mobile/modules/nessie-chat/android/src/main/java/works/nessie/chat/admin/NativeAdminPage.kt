@@ -75,7 +75,7 @@ internal fun NativeAdminPage(session: PageSession) {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") in listOf("newsImage", "signatureImage")) {
                                 AdminImagePicker(session, item, uploading) { send.imported(item, it) }
-                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar")) {
+                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar", "themeArchive")) {
                                 AdminDocumentPicker(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") == "pushUpload") {
                                 AdminPushUpload(session, item, uploading) { send(item.optInt("run")) }
@@ -143,7 +143,8 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             val picture = if (portrait.startsWith("/api/")) {
                 val pictures = remember(send.session) { TranscriptPictures(send.session) }
                 menuPicture(rememberPersonPicture(pictures, listOf(portrait)))
-            } else null
+            } else if (send.session.uri.path == "/admin/personal/appearance" && portrait.length < 200_000 &&
+                portrait.startsWith("data:image/png;base64,")) menuPicture(portrait) else null
             NessieListRow(
                 label, Modifier.weight(1f), subtitle = detail, meta = item.text("meta").ifEmpty { null },
                 leading = if (item.optBoolean("avatar")) NessieRowLeading.Avatar(label, image = picture) else null,
@@ -157,7 +158,8 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 }
             }))
         }
-        "profilePreview" -> if (send.session.uri.path == "/admin/personal/profile" && item.text("value").length < 200_000) {
+        "imagePreview" -> if (send.session.uri.path in listOf("/admin/personal/profile", "/admin/personal/appearance")
+            && item.text("value").length < 200_000) {
             NessiePageMargin {
                 NessieAvatar(label, image = menuPicture("data:image/png;base64," + item.text("value")),
                     size = NessieAvatarSize.Xxl, shape = NessieAvatarShape.Tile)

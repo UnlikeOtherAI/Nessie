@@ -30,7 +30,7 @@ function SectionAdministrationLink({ teamId }: { teamId: string }) {
   </Link> : null
 }
 
-export const SectionsPanel = () => {
+export const useSectionsPanel = () => {
   const { t } = useTranslation('settings')
   const label = useNavLabel()
   const { me } = useAuthSession()
@@ -44,10 +44,6 @@ export const SectionsPanel = () => {
   const loadingProjects = projectsAllowed && isPending
   const busy = preferences.saving || loadingProjects || (projectsAllowed && isError)
   const retained = (preferences.order ?? ids).filter(id => !id.startsWith('project:') || ids.includes(id as typeof ids[number]))
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
   // Hidden rollout sections keep their saved positions when the visible rows move.
   const saveOrder = (next: string[]) => {
     const remaining = [...next]
@@ -59,6 +55,23 @@ export const SectionsPanel = () => {
     if (from >= 0 && to >= 0 && to < rows.length && from !== to) saveOrder(arrayMove(ids, from, to))
   }
   const available = (projects ?? []).filter(project => !project.archivedAt && !ids.includes(`project:${project.id}`))
+  const add = (id: string) => {
+    if (busy || !available.some(project => project.id === id)) return
+    preferences.save([...new Set([...retained, `project:${id}`])])
+    setAdding(false)
+  }
+  const remove = (id: string) => preferences.save(retained.filter(value => value !== id))
+  return { t, label, me, enabled, projectsAllowed, preferences, isError, isPending, refetch, adding, setAdding,
+    rows, ids, loadingProjects, busy, move, available, add, remove }
+}
+
+export const SectionsPanel = () => {
+  const { t, label, me, enabled, projectsAllowed, preferences, isError, isPending, refetch, adding, setAdding,
+    rows, ids, loadingProjects, busy, move, available, add, remove } = useSectionsPanel()
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
   return <div className="grid gap-4">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="max-w-2xl text-sm text-[color:var(--tx2)]">{t('appearance.sections.description')}</p>
@@ -102,7 +115,7 @@ export const SectionsPanel = () => {
             render: row => <div className="flex items-center justify-end">
               {row.section ? <button aria-label={t('appearance.sections.remove', { name: row.label })} className={controlClass}
                 title={t('appearance.sections.remove', { name: row.label })}
-                disabled={busy} onClick={() => preferences.save(retained.filter(id => id !== row.id))}
+                disabled={busy} onClick={() => remove(row.id)}
                 type="button"><X aria-hidden="true" size={16} /></button> : null}
               <button aria-label={t('appearance.sections.moveUp', { name: label(row.id, row.label) })} className={controlClass}
                 disabled={busy || ids.indexOf(row.id) === 0}
@@ -119,8 +132,6 @@ export const SectionsPanel = () => {
           wrapRow={(row, element) => <SortableSectionRow disabled={busy} element={element} id={row.id} />} />
       </SortableContext>
     </DndContext>
-    {adding ? <ProjectShortcutDialog onClose={() => setAdding(false)} projects={available} onAdd={id => {
-      preferences.save([...new Set([...retained, `project:${id}`])]); setAdding(false)
-    }} /> : null}
+    {adding ? <ProjectShortcutDialog onClose={() => setAdding(false)} projects={available} onAdd={add} /> : null}
   </div>
 }

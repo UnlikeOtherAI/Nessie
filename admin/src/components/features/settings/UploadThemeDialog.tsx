@@ -8,12 +8,11 @@ import { Notice } from '../../primitives/Notice'
 import { ThemeLogo } from '../../primitives/ThemeLogo'
 import { useThemeOperations } from '../../../facades/organization/themes'
 
-export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canManageTeam }: {
-  open: boolean; onClose: () => void; canManageOrganization: boolean; canManageTeam: boolean
-}) => {
+export const useThemeUpload = (canManageTeam: boolean, canManageOrganization: boolean, onClose: () => void) => {
   const { t } = useTranslation('settings')
   const operations = useThemeOperations()
-  const [scope, setScope] = useState<'team' | 'organization'>(canManageTeam ? 'team' : 'organization')
+  const [target, setScope] = useState<'team' | 'organization'>(canManageTeam ? 'team' : 'organization')
+  const scope = canManageTeam && (target === 'team' || !canManageOrganization) ? 'team' : 'organization'
   const [makeDefault, setMakeDefault] = useState(false)
   const [archive, setArchive] = useState<string | null>(null)
   const [preview, setPreview] = useState<CustomThemeUpload | null>(null)
@@ -24,6 +23,7 @@ export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canMan
   const choose = async (file: File | undefined) => {
     const current = ++generation.current
     setArchive(null); setPreview(null); setError('')
+    setReading(false)
     if (!file) return
     if (file.size > 128 * 1024) { setError(t('appearance.custom.tooLarge')); return }
     setReading(true)
@@ -36,6 +36,21 @@ export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canMan
       if (generation.current === current) setError(failure instanceof Error ? failure.message : t('appearance.custom.failed'))
     } finally { if (generation.current === current) setReading(false) }
   }
+  const submit = async () => {
+    if (!archive || reading || !(scope === 'team' ? canManageTeam : canManageOrganization)) return
+    setError('')
+    try { await operations.upload.mutateAsync({ archive, scope, makeDefault }); onClose() }
+    catch (failure) { setError(failure instanceof Error ? failure.message : t('appearance.custom.failed')) }
+  }
+  return { t, operations, choose, submit, error, setError, reading, preview, manifest, scope,
+    setScope, makeDefault, setMakeDefault }
+}
+
+export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canManageTeam }: {
+  open: boolean; onClose: () => void; canManageOrganization: boolean; canManageTeam: boolean
+}) => {
+  const { t, operations, choose, submit, error, setError, reading, preview, manifest, scope,
+    setScope, makeDefault, setMakeDefault } = useThemeUpload(canManageTeam, canManageOrganization, onClose)
   const example = async () => {
     try {
       const response = await operations.example()
@@ -45,12 +60,6 @@ export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canMan
       link.href = url; link.download = 'nessie-theme-example.zip'; link.click()
       URL.revokeObjectURL(url)
     } catch (failure) { setError(failure instanceof Error ? failure.message : t('appearance.custom.failed')) }
-  }
-  const submit = async () => {
-    if (!archive) return
-    setError('')
-    try { await operations.upload.mutateAsync({ archive, scope, makeDefault }); onClose() }
-    catch (failure) { setError(failure instanceof Error ? failure.message : t('appearance.custom.failed')) }
   }
   return <Dialog dismissDisabled={operations.upload.isPending} onClose={onClose} open={open} title={t('appearance.custom.upload')}>
     <div className="grid gap-4">

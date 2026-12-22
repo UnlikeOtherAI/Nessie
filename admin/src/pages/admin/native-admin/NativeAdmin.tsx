@@ -39,6 +39,7 @@ const Team = lazy(() => import('./Team'))
 const Computers = lazy(() => import('./Computers'))
 const Computer = lazy(() => import('./Computer'))
 const Profile = lazy(() => import('./Profile'))
+const Appearance = lazy(() => import('./Appearance'))
 const Agents = lazy(() => import('./Agents'))
 const AgentPublish = lazy(() => import('./AgentPublish'))
 const AgentMailbox = lazy(() => import('./AgentMailbox'))
@@ -95,6 +96,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  appearance: Appearance,
   profile: Profile,
   computer: Computer,
   personalComputers: Computers,

@@ -16,11 +16,11 @@ import { AgentPortraitsSettings } from '../../components/features/agent-portrait
 // Agent portraits is the one tab that is the team's rather than the person's:
 // how the team's agents look, chosen by its organisation's owners and admins
 // and read by everybody else (docs/standards/scoped-settings.md).
-const TABS = ['colours', 'sections', 'styles', 'portraits'] as const
+export const APPEARANCE_TABS = ['colours', 'sections', 'styles', 'portraits'] as const
 
 export const AppearancePage = () => {
   const { t } = useTranslation('settings')
-  const [tab, selectTab] = useTabParam('tab', TABS, 'colours')
+  const [tab, selectTab] = useTabParam('tab', APPEARANCE_TABS, 'colours')
   const [uploadOpen, setUploadOpen] = useState(false)
   const { data: settings } = useThemeSettings()
   const canUpload = settings?.canManageTeam || settings?.canManageOrganization
@@ -31,7 +31,7 @@ export const AppearancePage = () => {
     <SettingsPanel title={t('appearance.title')}>
       <div className="settings-content-stack">
         <div><TabBar ariaLabel={t('appearance.title')} idPrefix="appearance"
-          items={TABS.map(value => ({ value, label: t(`appearance.tabs.${value}`) }))}
+          items={APPEARANCE_TABS.map(value => ({ value, label: t(`appearance.tabs.${value}`) }))}
           onChange={selectTab} value={tab} /></div>
         <div aria-labelledby={`appearance-tab-${tab}`} id={`appearance-tabpanel-${tab}`} role="tabpanel">
           {tab === 'colours' ? <ColoursPanel key={context} onUpload={canUpload ? () => setUploadOpen(true) : undefined} /> : null}

@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  appearance: '/admin/personal/appearance',
   profile: '/admin/personal/profile',
   computer: '/admin/computers/:executorId',
   personalComputers: '/admin/personal/computers',
@@ -310,6 +311,10 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       return
     }
     return page
+  }
+  if (page === 'appearance') {
+    return params.size === 1 && ['colours', 'sections', 'styles', 'portraits'].includes(params.get('tab') ?? '')
+      ? page : undefined
   }
   if (page === 'apps') {
     for (const [key, value] of params) {

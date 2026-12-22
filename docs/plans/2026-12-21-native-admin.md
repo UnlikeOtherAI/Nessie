@@ -78,6 +78,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Profile shares account, phone verification, signature, photo cropping and notification logic with the web app. The system file picker accepts PNG, JPG and WebP photos up to 5 MB. Zoom and position are discrete controls. The preview stays on device until Save. Verification codes use private entry and never enter the outgoing screen or route.
 
+* Appearance shares team navigation order, user preferences, theme permissions and portrait locks with the web app. Check changing a theme, reordering sections with the row menu and adding a shortcut. Only supported iOS versions offer an icon switch. Portrait redraw remains a separate action after style selection.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -196,7 +198,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/debug` | `SessionDebugPage` | Native |
 | `/admin/personal/profile` | `SettingsProfilePage` | Native |
 | `/admin/personal/notifications` | `NotificationsPage` | Native |
-| `/admin/personal/appearance` | `AppearancePage` | Hosted |
+| `/admin/personal/appearance` | `AppearancePage` | Native |
 | `/admin/personal/status` | `StatusesPage` | Native |
 | `/admin/personal/status/:statusId` | `StatusDetailPage` | Native |
 | `/admin/personal/google` | `GooglePage` | Native |

@@ -65,8 +65,17 @@ internal fun AdminDocumentPicker(
     val latest by rememberUpdatedState(completed)
     val profile = item.text("kind") == "profileAvatar"
     val avatar = item.text("kind") == "teamAvatar" || profile
-    val types = if (avatar) arrayOf("image/png", "image/jpeg", "image/webp") else evidenceTypes
-    val limit = if (avatar && !profile) 1024 * 1024 else 5_000_000
+    val theme = item.text("kind") == "themeArchive"
+    val types = when {
+        theme -> arrayOf("application/zip", "application/x-zip-compressed")
+        avatar -> arrayOf("image/png", "image/jpeg", "image/webp")
+        else -> evidenceTypes
+    }
+    val limit = when {
+        theme -> 128 * 1024
+        avatar && !profile -> 1024 * 1024
+        else -> 5_000_000
+    }
     AdminFilePicker(item, types, !busy.value && !item.optBoolean("disabled"), file, error) {
         file = it
         error = if (it == null) item.text("error") else null
@@ -79,7 +88,9 @@ internal fun AdminDocumentPicker(
         busy.value = true
         try {
             val selected = checkNotNull(file)
-            if (profile) {
+            if (theme) {
+                check(session.uri.path == "/admin/personal/appearance")
+            } else if (profile) {
                 check(session.uri.path == "/admin/personal/profile")
             } else if (avatar) {
                 check(session.uri.pathSegments == listOf("admin", "teams", item.text("fileId")))

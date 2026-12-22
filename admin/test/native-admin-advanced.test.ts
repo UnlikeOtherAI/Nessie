@@ -210,3 +210,20 @@ test('only a single telephone challenge is consumed outside the native Profile a
   assert.equal(readAdminFile({ ...file, type: 'application/pdf' }, 'profileAvatar', true), null)
   assert.equal(readAdminFile({ ...file, size: 5_000_001 }, 'profileAvatar', true), null)
 })
+
+test('Appearance limits tabs to their own settings and accepts only a small theme archive', () => {
+  const path = '/admin/personal/appearance'
+  for (const suffix of ['', '?tab=colours', '?tab=sections', '?tab=styles', '?tab=portraits']) {
+    assert.equal(nativeAdminPage(path + suffix), 'appearance')
+  }
+  for (const suffix of ['?team=other', '?tab=colours&tab=styles', '?tab=unknown', '?tab=styles&scope=organization']) {
+    assert.equal(nativeAdminPage(path + suffix), undefined)
+  }
+  const zip = { type: 'application/zip', size: 128 * 1024, name: 'example.zip' }
+  assert.equal(readAdminFile(zip, 'themeArchive', true)?.size, zip.size)
+  assert.equal(readAdminFile({ ...zip, size: zip.size + 1 }, 'themeArchive', true), null)
+  assert.equal(readAdminFile({ ...zip, type: 'image/png' }, 'themeArchive', true), null)
+  for (const purpose of ['teamAvatar', 'profileAvatar', 'sms'] as const) {
+    assert.equal(readAdminFile(zip, purpose, true), null)
+  }
+})

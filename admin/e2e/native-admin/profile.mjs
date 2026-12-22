@@ -25,6 +25,14 @@ export async function checkProfile({ page, tap, form, visible, notice, base, fix
     uploads.push({ method: route.request().method(), body: route.request().postDataBuffer() })
     return route.fulfill({ json: { data: { ok: true } } })
   })
+  const signature = '**/api/v1/comms/email-signature'
+  await page.route(signature, route => route.fulfill({ json: { data: {
+    canManage: true, template: { design: null, bodyMarkdown: '', updatedAt: null, applyToAll: false },
+    coverage: { signing: 0, addresses: 0 }, fields: [],
+  } } }))
+  await page.route(signature + '/catalog', route => route.fulfill({ json: { data: {
+    signatureId: null, canManageOrganization: true, canManageTeam: true, canChoose: true, templates: [], images: [],
+  } } }))
   await page.route('**/api/v1/identity/statuses', route => route.fulfill({ json: { data: [] } }))
   await page.goto(base + '/admin/personal/profile#telephoneChallenge=' + id)
   await visible('verify')
@@ -42,6 +50,11 @@ export async function checkProfile({ page, tap, form, visible, notice, base, fix
   await form('verify', { code: '271828' })
   await page.waitForFunction(() => window.probe.screen.items.some(i => i.id === 'current-number' && i.meta === 'Verified')
     && !window.probe.screen.items.some(i => i.id === 'code'))
+  await visible('manage')
+  await tap('personal')
+  await notice('address')
+  await notice('zone')
+  await tap('exit-panel')
   await tap('statuses')
   await notice('new')
   await tap('exit-panel')
