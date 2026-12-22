@@ -85,7 +85,8 @@ export const toSidebarActions = (items: readonly ContextMenuItem[], parent?: Ico
     if (item.kind === 'separator' || item.kind === 'heading') return []
     if (item.kind === 'submenu') {
       const icon = ICONS[item.id] ?? 'layers'
-      return [{ icon, id: item.id, label: item.label, items: toSidebarActions(item.items, icon), onPress: () => undefined }]
+      const items = toSidebarActions(item.items, icon)
+      return [{ icon, id: item.id, label: item.label, items, onPress: () => undefined }]
     }
     if (item.kind === 'radio') {
       return [{ icon: item.checked ? 'check' : parent ?? 'layers', id: item.id, label: item.label, onPress: item.onSelect }]
