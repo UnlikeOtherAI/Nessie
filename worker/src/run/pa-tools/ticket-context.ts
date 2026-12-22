@@ -360,7 +360,8 @@ export const ticketAudienceUserIds = (ticket: {
  */
 export const ticketLine = (ticket: ProjectTaskRecord): string =>
   [
-    `- ${ticket.type ? `[${ticket.type.name}] ` : ''}${ticket.title ?? 'Untitled'} | ticketId=${ticket.id}`,
+    `- ${ticket.type ? `[${ticket.type.name}] ` : ''}${ticket.title ?? 'Untitled'} | ticketId=${ticket.id}${
+      ticket.key ? ` key=${ticket.key}` : ''}`,
     `  status=${ticket.status} priority=${ticket.priority}${ticket.evalProgress
       ? ` evals=${ticket.evalProgress.checked}/${ticket.evalProgress.total}` : ''}`,
     `  assignee=${ticket.assigneeName ?? 'unassigned'} due=${ticket.dueDate ?? 'none'}`,

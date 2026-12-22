@@ -1,12 +1,13 @@
 /**
- * Tools a ticket's own grants carry. Checklist and Evals belong to the ticket,
+ * Tools a ticket's own grants carry. Checklist, Evals and dependencies belong to the ticket,
  * so the ticket access an agent already holds includes them at the same level:
  * any ticket read grant includes the reads, any ticket write grant the writes
  * too. An explicit entry for the tool itself always wins. Policy ids only,
  * never message content.
  */
 const INHERITED_READS = ['ticket_checklist_read', 'ticket_evals_read']
-const INHERITED_WRITES = ['ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update', 'ticket_verify_live']
+const INHERITED_WRITES = ['ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update', 'ticket_verify_live',
+  'ticket_dependencies_update']
 export const TICKET_INHERITED_TOOL_IDS: readonly string[] = [...INHERITED_READS, ...INHERITED_WRITES]
 
 const TICKET_WRITE_GRANTS = ['ticket_create', 'ticket_update', 'ticket_assign', 'ticket_move', 'ticket_transition',

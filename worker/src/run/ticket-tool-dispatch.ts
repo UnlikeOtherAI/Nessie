@@ -23,6 +23,7 @@ import {
   runTicketArchiveDoneTool,
   runTicketActivityTool,
 } from './pa-tools.js'
+import { runTicketDependenciesUpdateTool } from './pa-tools/ticket-dependencies.js'
 import { runTicketDocumentLinkAddTool } from './pa-tools/ticket-document-link.js'
 import { runDevThread } from './dev-thread-tools.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -57,6 +58,8 @@ export function dispatchTicketTool(toolName: string, args: Record<string, unknow
       return wrapTool(inputSummary, () => runTicketEvalsReadTool(context, args))
     case 'ticket_evals_update':
       return wrapTool(inputSummary, () => runTicketEvalsUpdateTool(context, args))
+    case 'ticket_dependencies_update':
+      return wrapTool(inputSummary, () => runTicketDependenciesUpdateTool(context, args))
     case 'ticket_verify_live':
       return wrapTool(inputSummary, () => runTicketVerifyLiveTool(context, args))
     case 'ticket_board_read':
