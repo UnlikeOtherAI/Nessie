@@ -85,3 +85,14 @@ test('mailbox setup is bound to the current team and accepts only the Clients va
     assert.equal(nativeAdminPage(path + query), undefined)
   }
 })
+
+test('email lists, signature library and company connections use separate native pages', () => {
+  const path = '/admin/email-addresses'
+  for (const suffix of ['', '?tab=addresses', '?tab=signature']) {
+    assert.equal(nativeAdminPage(path + suffix), 'emailAddresses')
+  }
+  assert.equal(nativeAdminPage('/admin/connections'), 'connections')
+  assert.equal(nativeAdminPage('/admin/connections?teamId=other'), undefined)
+  assert.equal(nativeAdminPage(path + '?tab=signature&teamId=other'), undefined)
+  assert.equal(nativeAdminPage(path + '?tab=signature&tab=addresses'), undefined)
+})

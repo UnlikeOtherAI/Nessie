@@ -164,8 +164,8 @@ struct NativeAdminPage: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if item.kind == .newsImage {
-      AdminNewsImage(api: api, item: item, busy: $uploading, completed: completed)
+    if item.kind == .newsImage || item.kind == .signatureImage {
+      AdminImagePicker(api: api, item: item, busy: $uploading, completed: completed)
     } else {
       AdminTemplateUpload(api: api, item: item, busy: $uploading, completed: completed)
     }
@@ -224,7 +224,7 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload, .newsImage:
+    case .templateUpload, .newsImage, .signatureImage:
       upload(item)
     case .button, .submit:
       NessieButton(

@@ -11,6 +11,10 @@ export async function checkMailboxSetup({ page, base, fixtures, visible, tap, no
   const signed = []
   const reply = (route, data) => route.fulfill({ json: { data } })
   const refuse = route => route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+  await page.route('**/api/v1/comms/email-signature/catalog', route =>
+    reply(route, { signatureId: null, canManageOrganization: true, canManageTeam: true,
+      canChoose: true, templates: [], images: [] }))
+  await page.route('**/api/v1/identity/accounts?scope=*', route => reply(route, { accounts: [] }))
   await page.route('**/api/v1/comms/providers', route => reply(route, { providers: [] }))
   await page.route('**/api/v1/comms/mailbox-connections/discover', route => {
     reads.push(route.request().postDataJSON())
@@ -38,6 +42,8 @@ export async function checkMailboxSetup({ page, base, fixtures, visible, tap, no
   }, { id, values })
   await page.goto(path)
   await visible('address')
+  await submit('address', { address: 'missing-domain' })
+  await page.waitForFunction(() => window.probe.screen.items.some(i => i.id === 'address' && i.value === 'missing-domain'))
   await submit('continue', { address: 'missing-domain' })
   await visible('failure')
   assert.equal(reads.length, 0)

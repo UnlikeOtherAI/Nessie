@@ -72,8 +72,8 @@ internal fun NativeAdminPage(session: PageSession) {
                         key(item.id) {
                             if (item.text("kind") == "templateUpload") {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
-                            } else if (item.text("kind") == "newsImage") {
-                                AdminNewsImage(session, item, uploading) { send.imported(item, it) }
+                            } else if (item.text("kind") in listOf("newsImage", "signatureImage")) {
+                                AdminImagePicker(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") == "pushUpload") {
                                 AdminPushUpload(session, item, uploading) { send(item.optInt("run")) }
                             } else if (item.text("kind") == "browserSetup") {

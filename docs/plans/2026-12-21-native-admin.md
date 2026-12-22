@@ -62,6 +62,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Company connections shows the selected team and organisation accounts to administrators, including mailbox setup, cloud browser home pages and app locks.
 
+* Email addresses combines personal mail and authorised team accounts. The signatures tab checks template permissions by scope, with native Markdown and preview, merge fields and private image uploads.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -135,7 +137,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/phone-numbers/applications/:applicationId` | `SmsApplicationPage` | Hosted |
 | `/admin/phone-numbers/:numberId` | `SmsNumberPage` | Native |
 | `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | Native |
-| `/admin/email-addresses` | `EmailAddressesPage` | Hosted |
+| `/admin/email-addresses` | `EmailAddressesPage` | Native |
 | `/admin/email-addresses/new` | `AddEmailAddressPage` | Native |
 | `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Native |
 | `/admin/enterprise` | `EnterprisePage` | Native |

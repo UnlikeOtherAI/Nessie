@@ -2,9 +2,8 @@ import NessieUI
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Picker results stay on the device. The editor issues an upload attempt only
-/// after an article exists, and receives the URL for that exact article.
-struct AdminNewsImage: View {
+/// Keep image bytes local. News attaches to a saved article, signatures to a private upload.
+struct AdminImagePicker: View {
   let api: ChatAPI
   let item: AdminSnapshot.Item
   @Binding var busy: Bool
@@ -26,7 +25,8 @@ struct AdminNewsImage: View {
         busy = true
         defer { busy = false }
         do {
-          let data = try await AdminFilePicker.read(file, limit: 5 * 1_024 * 1_024)
+          let limit = item.kind == .signatureImage ? 500_000 : 5 * 1_024 * 1_024
+          let data = try await AdminFilePicker.read(file, limit: limit)
           try Task.checkCancellation()
           image = data
           failure = nil
@@ -48,13 +48,19 @@ struct AdminNewsImage: View {
     busy = true
     defer { busy = false }
     var receipt = ["attempt": attempt]
-    if let id = item.fileId, UUID(uuidString: id) != nil, let image, let file,
-       api.isActive, api.isAdminPage, api.path.split(separator: "?").first == "/admin/advanced/announcements",
+    let page = api.path.split(separator: "?").first
+    if let image, let file, api.isActive, api.isAdminPage,
        let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType,
        ["image/png", "image/jpeg", "image/webp", "image/gif"].contains(mime) {
-      let path = "/api/v1/billing-platform/platform/announcements/news/\(id)/image"
-      let response = try? await api.upload(image, name: file.lastPathComponent, mime: mime, path: path)
-      receipt["imageUrl"] = response?["imageUrl"].text
+      if item.kind == .signatureImage, page == "/admin/email-addresses", image.count <= 500_000 {
+        let response = try? await api.upload(image, name: file.lastPathComponent, mime: mime)
+        receipt["attachmentId"] = response?["id"].text
+      } else if item.kind == .newsImage, page == "/admin/advanced/announcements",
+                let id = item.fileId, UUID(uuidString: id) != nil {
+        let path = "/api/v1/billing-platform/platform/announcements/news/\(id)/image"
+        let response = try? await api.upload(image, name: file.lastPathComponent, mime: mime, path: path)
+        receipt["imageUrl"] = response?["imageUrl"].text
+      }
     }
     guard !Task.isCancelled, api.isActive, let payload = try? JSONEncoder().encode(receipt),
           let text = String(data: payload, encoding: .utf8) else { return }

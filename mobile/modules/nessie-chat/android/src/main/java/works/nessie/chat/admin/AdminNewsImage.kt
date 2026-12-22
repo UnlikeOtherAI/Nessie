@@ -12,9 +12,11 @@ private const val imageMaxBytes = 5L * 1024 * 1024
 private val imageTypes = arrayOf("image/png", "image/jpeg", "image/webp", "image/gif")
 
 @Composable
-internal fun AdminNewsImage(
+internal fun AdminImagePicker(
     session: PageSession, item: JSONObject, busy: MutableState<Boolean>, completed: (JSONObject) -> Unit,
 ) {
+    val signature = item.text("kind") == "signatureImage"
+    val limit = if (signature) 500_000L else imageMaxBytes
     val resolver = LocalContext.current.contentResolver
     val latest by rememberUpdatedState(completed)
     var selected by remember { mutableStateOf<AdminDocument?>(null) }
@@ -34,7 +36,7 @@ internal fun AdminNewsImage(
             mime = withContext(Dispatchers.IO) {
                 val type = resolver.getType(file.uri)
                 require(type != null && type in imageTypes)
-                resolver.openAssetFileDescriptor(file.uri, "r")?.use { require(it.length <= imageMaxBytes) }
+                resolver.openAssetFileDescriptor(file.uri, "r")?.use { require(it.length <= limit) }
                 type
             }
             failure = null
@@ -56,12 +58,18 @@ internal fun AdminNewsImage(
         val receipt = JSONObject().put("attempt", attempt)
         try {
             val file = checkNotNull(selected)
-            val id = item.text("fileId")
-            check(session.uri.pathSegments == listOf("admin", "advanced", "announcements"))
-            check(UUID.fromString(id).toString().equals(id, ignoreCase = true))
-            val path = "/api/v1/billing-platform/platform/announcements/news/$id/image"
-            val result = session.upload(file.uri.toString(), file.name, checkNotNull(mime), path, imageMaxBytes)
-            receipt.put("imageUrl", result.getString("imageUrl"))
+            val path = if (signature) {
+                check(session.uri.pathSegments == listOf("admin", "email-addresses"))
+                "/api/v1/knowledge/uploads"
+            } else {
+                val id = item.text("fileId")
+                check(session.uri.pathSegments == listOf("admin", "advanced", "announcements"))
+                check(UUID.fromString(id).toString().equals(id, ignoreCase = true))
+                "/api/v1/billing-platform/platform/announcements/news/$id/image"
+            }
+            val result = session.upload(file.uri.toString(), file.name, checkNotNull(mime), path, limit)
+            if (signature) receipt.put("attachmentId", result.getString("id"))
+            else receipt.put("imageUrl", result.getString("imageUrl"))
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

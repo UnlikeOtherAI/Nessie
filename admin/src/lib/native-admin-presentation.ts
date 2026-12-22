@@ -17,7 +17,7 @@ type Choice = { id: string; label: string; run: Command; danger?: boolean }
 export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
-  | { kind: 'newsImage'; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
+  | { kind: 'newsImage' | 'signatureImage'; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
     error: string; run: (receipt: unknown) => void }
   | { kind: 'pushUpload'; label: string; words: Record<string, string>
     submit: string; progress: string; error: string; run: Command }
@@ -97,7 +97,7 @@ export class AdminPresentation implements AdminPublisher {
     const actions: ((payload?: string) => void)[] = []
     const controls = (items: AdminItem[]) => items.map(item => {
       if ((item.kind === 'button' || item.kind === 'submit') && item.disabled) return { ...item, run: undefined }
-      if (item.kind === 'templateUpload' || item.kind === 'newsImage') return { ...item, run: actions.push(payload => {
+      if (item.kind === 'templateUpload' || item.kind === 'newsImage' || item.kind === 'signatureImage') return { ...item, run: actions.push(payload => {
         if (!payload) return
         let receipt: unknown
         try { receipt = JSON.parse(payload) } catch { return }

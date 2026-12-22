@@ -13,7 +13,8 @@ struct AdminFilePicker: View {
 
   var body: some View {
     NessieFormField(
-      item.label ?? "", isRequired: item.required ?? (item.kind != .newsImage), help: item.detail, error: error
+      item.label ?? "", isRequired: item.required ?? (item.kind != .newsImage && item.kind != .signatureImage),
+      help: item.detail, error: error
     ) {
       NessieButton(selected?.lastPathComponent ?? item.label ?? "", variant: .secondary, fullWidth: true) {
         picking = true
