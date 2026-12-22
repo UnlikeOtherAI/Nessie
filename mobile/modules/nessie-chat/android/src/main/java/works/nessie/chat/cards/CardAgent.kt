@@ -118,6 +118,16 @@ internal fun CardAgent(card: ConversationCard) {
                 }
             }
         }
+        fun ask(action: JSONObject) {
+            if (action.text("style") == "danger" || !action.isNull("confirm")) confirm = action else press(action)
+        }
+        // The card's only field is one single choice, so an option answers it (findQuickAnswerChoice).
+        val fields = blocks.filter { it.text("type") in setOf("choice", "input", "secret") }
+        val quick = presenter.rows("actions").firstOrNull { it.optBoolean("submits") && it.text("href").isBlank() }
+            ?.takeIf { editable && fields.size == 1 && fields[0].text("type") == "choice" &&
+                fields[0].text("mode") == "single" }
+        val ownResolved = presenter.obj("resolution").obj("ownAnswers")
+        CardText(presenter.text("message"))
         NessieCard {
             val badge = when (status) {
                 "resolved" -> t("Completed")
@@ -126,14 +136,16 @@ internal fun CardAgent(card: ConversationCard) {
                 else -> null
             }
             NessieCardHeader(presenter.text("title").ifBlank { presenter.text("agentName") }, status = badge)
-            CardText(presenter.text("summary"))
+            CardText(presenter.text("subtitle"))
             blocks.filter(::visible).forEach { block ->
                 val name = block.text("key")
                 key(name, block.text("type"), block.text("label")) {
                     if (block.text("type") == "portrait" && editable) CardPortrait(card, block, values, enabled)
                     else AgentBlock(
                         card, block, current(block), enabled, name in issues,
-                        secrets[name].orEmpty(), ownAnswers[name].orEmpty(),
+                        secrets[name].orEmpty(),
+                        if (status == "resolved") ownResolved.text(name) else ownAnswers[name].orEmpty(),
+                        open = status == "open", answer = quick?.let { action -> { ask(action) } },
                         set = { values[name] = it }, setSecret = { secrets[name] = it },
                         setOwn = { ownAnswers[name] = it; if (block.text("mode") == "single") values[name] = "" },
                     )
@@ -160,7 +172,8 @@ internal fun CardAgent(card: ConversationCard) {
                     }
                 })
             }
-            presenter.rows("actions").forEach { action ->
+            CardReceipt(card, presenter)
+            presenter.rows("actions").filter { it !== quick }.forEach { action ->
                 val href = action.text("href")
                 if (href.isNotBlank() && !action.optBoolean("submits") && !action.optBoolean("collectsValues")) {
                     if (editable) cardAppPath(href)?.let { CardLink(card.session, action.text("label"), it) }
@@ -168,10 +181,7 @@ internal fun CardAgent(card: ConversationCard) {
                     val style = action.text("style")
                     NessieButton(action.text("label"), enabled = enabled, destructive = style == "danger",
                         variant = if (style == "primary") NessieButtonVariant.Primary else NessieButtonVariant.Secondary,
-                        onClick = {
-                        if (style == "danger" || !action.isNull("confirm")) confirm = action
-                        else press(action)
-                    })
+                        onClick = { ask(action) })
                 }
             }
         }
@@ -183,6 +193,17 @@ internal fun CardAgent(card: ConversationCard) {
                 onDismiss = { confirm = null }, onConfirm = { press(action) })
         }
     }
+}
+
+/** Who still has to answer, or who did. */
+@Composable
+private fun CardReceipt(card: ConversationCard, presenter: JSONObject) {
+    val waiting = presenter.cardStrings("waitingFor").filter(String::isNotBlank).joinToString(", ")
+    val receipt = presenter.obj("chatAnswer").takeIf { it.length() > 0 } ?: presenter.obj("resolution")
+    val words = if (presenter.text("status") == "open") {
+        if (presenter.text("action") == "none" && waiting.isNotEmpty()) card.t("Waiting for %@", waiting) else ""
+    } else listOf(receipt.text("actionLabel"), receipt.text("byName")).filter(String::isNotBlank).joinToString(" · ")
+    if (words.isNotEmpty()) NessieText(words, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
 }
 
 @Composable
@@ -239,7 +260,8 @@ private fun agentInputValue(block: JSONObject, value: Any?): Any? {
 @Composable
 private fun AgentBlock(
     card: ConversationCard, block: JSONObject, value: Any?, enabled: Boolean, invalid: Boolean,
-    secret: String, own: String, set: (Any) -> Unit, setSecret: (String) -> Unit, setOwn: (String) -> Unit,
+    secret: String, own: String, open: Boolean, answer: (() -> Unit)?,
+    set: (Any) -> Unit, setSecret: (String) -> Unit, setOwn: (String) -> Unit,
 ) {
     val label = block.text("label")
     val t = card.t
@@ -248,12 +270,15 @@ private fun AgentBlock(
         "fields" -> block.rows("items").forEach {
             NessieListRow(title = it.text("label"), subtitle = it.cardScalar("value"))
         }
-        "chips" -> block.cardStrings("items").forEach { CardText(it) }
+        "chips" -> {
+            CardText(label)
+            CardText(block.cardStrings("items").joinToString(" · "))
+        }
         "details" -> {
             var expanded by remember { mutableStateOf(false) }
             NessieButton(block.text("summary"), onClick = { expanded = !expanded })
             if (expanded) block.rows("blocks").forEach { child ->
-                AgentBlock(card, child, child.opt("default"), false, false, "", "", {}, {}, {})
+                AgentBlock(card, child, child.opt("default"), false, false, "", "", open, null, {}, {}, {})
             }
         }
         "link" -> CardLink(card.session, label, block.text("href"))
@@ -278,18 +303,30 @@ private fun AgentBlock(
         "choice" -> {
             CardText(label)
             val selected = if (value is JSONArray) value.cardStrings() else listOfNotNull(value as? String)
-            block.rows("options").forEach { option ->
+            val multiple = block.text("mode") == "multiple"
+            // Once it is settled, only what was chosen is left to read.
+            block.rows("options").filter { open || it.text("value") in selected }.forEach { option ->
                 val key = option.text("value")
-                NessieChoiceRow(title = option.text("label"), isSelected = key in selected, onClick = {
-                    if (enabled) {
-                        if (block.text("mode") == "multiple") {
-                            set(JSONArray(if (key in selected) selected - key else selected + key))
-                        } else set(key)
-                    }
-                })
+                NessieChoiceRow(
+                    title = option.text("label"), isSelected = key in selected,
+                    detail = option.text("description").ifBlank { null },
+                    kind = if (multiple) NessieChoiceKind.Multiple else NessieChoiceKind.Single,
+                    onClick = {
+                        if (enabled) {
+                            if (multiple) set(JSONArray(if (key in selected) selected - key else selected + key))
+                            else {
+                                setOwn("")
+                                set(key)
+                                answer?.invoke()
+                            }
+                        }
+                    },
+                )
             }
-            if (enabled && block.opt("allowOwnAnswer") != false) {
+            if (!open) CardText(own)
+            else if (enabled && block.opt("allowOwnAnswer") != false) {
                 NessieTextField(own, setOwn, t("Your own answer"), maxLength = 500)
+                if (answer != null && own.isNotBlank()) NessieButton(t("Send"), onClick = answer)
             }
         }
         "input" -> {
