@@ -86,6 +86,9 @@
     "codeRejected": "Kód se nepodařilo ověřit. Zkontrolujte ho nebo si vyžádejte nový."
   },
   "avatar": {
+    "horizontal": "Vodorovná poloha",
+    "vertical": "Svislá poloha",
+    "choosePhoto": "Vyberte fotku ve formátu PNG, JPG nebo WebP o velikosti do 5 MB.",
     "saveFailed": "Fotku se nepodařilo uložit",
     "removeFailed": "Fotku se nepodařilo odebrat",
     "cropperDescription": "Přetažením změňte polohu, posouváním nebo posuvníkem přibližte. Zaoblený čtverec bude vaší fotkou.",
@@ -674,6 +677,8 @@
     "accessLoadFailed": "Přístup k organizaci se nepodařilo načíst. Zkuste to za chvíli znovu.",
     "accessCheckFailed": "Nepodařilo se ověřit, zda jste správcem organizace. Zkuste to za chvíli znovu.",
     "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace.",
+    "applyColour": "Použít barvu",
+    "removeLogoConfirmation": "Logo organizace se odstraní všem členům.",
     "removeLogo": "Odebrat",
     "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace.",
     "timeZone": {
@@ -847,6 +852,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Zkontrolovat oprávnění",
     "t3Launch": {
       "title": "Spouštění relací pro programování",
       "description": "Vyberte prostředí T3, které může tento program používat, a agenta Nessie, jehož oprávnění může využít ke spouštění relací v tomto týmu.",
@@ -1167,7 +1173,7 @@
       "production": "Produkční",
       "sandbox": "Testovací"
     },
-    "sendTest": "Odeslat test na tento iPhone",
+    "sendTest": "Odeslat test na poslední aktivní iPhone",
     "removeApnsBody": "Push oznámení přes Apple se zastaví, dokud nenahrajete nový klíč.",
     "removeApnsTitle": "Odebrat přihlašovací údaj APNs?",
     "feedback": {

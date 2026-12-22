@@ -10,7 +10,8 @@
     "where": {
       "title": "Waar je het vindt",
       "text": [
-        "Open je accountmenu → <strong>Jouw instellingen</strong>."
+        "Open je accountmenu → <strong>Jouw instellingen</strong>.",
+        "Kies op iOS en Android eerst je team en open dan <strong>Admin</strong>. Zie je die optie niet, kijk dan onder <strong>Meer</strong>. Je rechten in dat team bepalen welke instellingen je kunt wijzigen."
       ],
       "items": [
         "<strong>Profiel</strong> — hoe je eruitziet.",

@@ -102,6 +102,12 @@ private val pages = listOf(
         GalleryPageKind.Example,
     ) { ChatActionsExample(it) },
     GalleryPage(
+        "example-workflow",
+        "Workflow",
+        "Move steps and connect outcomes",
+        GalleryPageKind.Example,
+    ) { WorkflowExample(it) },
+    GalleryPage(
         "example-dashboard",
         "Dashboard",
         "Stats, progress, a short list",

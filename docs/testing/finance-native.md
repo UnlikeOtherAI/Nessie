@@ -230,6 +230,11 @@ To save the hosted phone screenshots outside the checkout, set
 
 ## Cash book receipts
 
+- On web, iOS and Android, enter a standard VAT line priced at £10.05
+  including 20% VAT. Reopen it. The printed price must still be £10.05
+  and the VAT must be £1.68. Changing the treatment to exempt removes
+  the price choice and the rate.
+
 - Open a saved receipt and its original, edit the supplier and number, and
   check the previous facts in history. Try a duplicate upload and open the
   existing receipt only if it belongs to the same team.
@@ -281,6 +286,10 @@ To save the hosted phone screenshots outside the checkout, set
 
 - From `/finance/live/me`, add a receipt using the camera and repeat with
   a file. Cancel the picker, deny camera access and test a file over 10 MiB.
+  In the hosted phone view, test both the cash book and employee form.
+  Return a photo while access is being checked and again just after it
+  finishes. Check that the preview appears once on the same draft. If access
+  is refused, the photo must never appear on the next receipt.
   Check a saved draft after a restart. Explicitly opt in to reading the receipt,
   correct the result, pick who paid and submit. Drop the response and check
   the outcome without sending the same receipt twice.

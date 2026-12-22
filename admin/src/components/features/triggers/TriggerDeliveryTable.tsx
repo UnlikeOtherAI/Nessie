@@ -25,6 +25,15 @@ const deliveryLine = (payload: unknown) => {
   return event ? { kind: 'internal-event', text: event } : null
 }
 
+export function deliverySummary(delivery: AgentTriggerDeliveryRecord) {
+  const line = deliveryLine(delivery.payload)
+  const feedback = RepositoryFeedbackHistorySchema.safeParse(delivery.payload)
+  const hint = delivery.payload && typeof delivery.payload === 'object' && 'feedbackStatus' in delivery.payload
+    ? feedbackStatuses.safeParse(delivery.payload.feedbackStatus).data : undefined
+  const status = feedback.data?.status ?? hint
+  return { line, feedback, status }
+}
+
 export const TriggerDeliveryTable = ({ history }: { history: PagedList<AgentTriggerDeliveryRecord> }) => {
   const { t } = useTranslation('triggers')
   return <Section title={t('facts.recentDeliveries')}>
@@ -33,11 +42,7 @@ export const TriggerDeliveryTable = ({ history }: { history: PagedList<AgentTrig
         rows={history.items} rowKey={(row) => row.id} emptyRow={t('facts.noDeliveries')} columns={[
           { key: 'result', header: t('delivery.result'), render: (delivery) => {
             if (delivery.source === 'untrusted') return <UntrustedInputDelivery delivery={delivery} />
-            const line = deliveryLine(delivery.payload)
-            const feedback = RepositoryFeedbackHistorySchema.safeParse(delivery.payload)
-            const hint = delivery.payload && typeof delivery.payload === 'object' && 'feedbackStatus' in delivery.payload
-              ? feedbackStatuses.safeParse(delivery.payload.feedbackStatus).data : undefined
-            const status = feedback.data?.status ?? hint
+            const { line, feedback, status } = deliverySummary(delivery)
             return <div className="grid gap-1 break-words">
               <div className="flex flex-wrap items-center gap-2">
                 {status === 'partial' || status === 'unverified' ? null : <Pill radius="chip" size="sm"

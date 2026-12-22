@@ -38,8 +38,8 @@ const openFirst = (a: TaskRecord, b: TaskRecord): number =>
   Number(a.status === 'done' || isArchivedStatus(a.status)) - Number(b.status === 'done' || isArchivedStatus(b.status))
 
 /** A failed or cancelled epic takes no new tickets (PARENT_CLOSED), so it is shown but not offered. */
-const isClosedEpic = (ticket: TaskRecord, isEpic: boolean): boolean =>
-  isEpic && Boolean(ticket.archivedAt || ticket.status === 'failed' || ticket.status === 'cancelled')
+export const takesTickets = (ticket: TaskRecord, isEpic: boolean): boolean =>
+  !isEpic || !(ticket.archivedAt || ticket.status === 'failed' || ticket.status === 'cancelled')
 
 /**
  * Pick one ticket, found through the human ticket search
@@ -95,7 +95,7 @@ export const TicketSearchPicker = ({
   const tickets = (needsText ? [] : query.data ?? []).filter((ticket) => !excluded.has(ticket.id)).sort(openFirst)
   const rows: (TaskRecord | null)[] = [...tickets, ...(noneLabel ? [null] : [])]
   const refusalOf = (ticket: TaskRecord): string | null =>
-    (isClosedEpic(ticket, Boolean(search?.isEpic)) ? t('ticketPicker.closedEpic') : unavailable?.(ticket) ?? null)
+    (!takesTickets(ticket, Boolean(search?.isEpic)) ? t('ticketPicker.closedEpic') : unavailable?.(ticket) ?? null)
 
   const pick = (ticket: TaskRecord | null) => {
     onPick(ticket)

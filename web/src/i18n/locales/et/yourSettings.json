@@ -10,7 +10,8 @@
     "where": {
       "title": "Kust see leida",
       "text": [
-        "Ava oma konto menüü → <strong>Sinu seaded</strong>."
+        "Ava oma konto menüü → <strong>Sinu seaded</strong>.",
+        "Vali iOS-is ja Androidis enne menüü <strong>Admin</strong> avamist oma tiim. Kui sa seda valikut ei näe, vaata jaotist <strong>Veel</strong>. Sinu õigused selles tiimis määravad, milliseid seadeid saad muuta."
       ],
       "items": [
         "<strong>Profiil</strong> — kuidas sa välja paistad.",

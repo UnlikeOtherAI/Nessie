@@ -14,7 +14,7 @@ import { useMemberRulesCopy } from './member-rules-copy'
  * member's own Personal Assistant is always available and is not listed.
  * Drawn only while the member is supervised; each tick saves as it is made.
  */
-export const AllowedAgentsPanel = ({ member }: { member: RulesMember }) => {
+export function useAllowedAgentsPanel(member: RulesMember) {
   const { copy, ready } = useMemberRulesCopy()
   const userId = member.userId
   const query = useMemberAllowedAgents(userId)
@@ -31,7 +31,6 @@ export const AllowedAgentsPanel = ({ member }: { member: RulesMember }) => {
   )
   const stored = query.data?.agentIds
   useEffect(() => setPressed(null), [stored])
-  if (!ready || query.data?.supervised !== true || query.data.refusal) return null
   const selected = pressed ?? stored ?? []
   const toggle = (agentId: string, on: boolean) => {
     const next = on ? [...selected, agentId] : selected.filter((id) => id !== agentId)
@@ -40,6 +39,13 @@ export const AllowedAgentsPanel = ({ member }: { member: RulesMember }) => {
     autosave.save({ agentIds: next })
   }
 
+  return { copy, ready, query, choices, isLoading, saveError, autosave, selected, toggle }
+}
+
+export const AllowedAgentsPanel = ({ member }: { member: RulesMember }) => {
+  const { copy, ready, query, choices, isLoading, saveError, autosave, selected, toggle } =
+    useAllowedAgentsPanel(member)
+  if (!ready || query.data?.supervised !== true || query.data.refusal) return null
   return (
     <section className="space-y-3 border-t border-[color:var(--sep)] pt-4" data-testid="member-allowed-agents">
       <div className="space-y-1">

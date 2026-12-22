@@ -10,7 +10,8 @@
     "where": {
       "title": "찾는 곳",
       "text": [
-        "계정 메뉴 → <strong>내 설정</strong>을 엽니다."
+        "계정 메뉴 → <strong>내 설정</strong>을 엽니다.",
+        "iOS와 Android에서는 팀을 선택한 후 <strong>관리</strong> 메뉴를 여세요. 메뉴가 보이지 않으면 <strong>더보기</strong>에서 찾으세요. 해당 팀에서 부여받은 권한에 따라 변경할 수 있는 설정이 달라집니다."
       ],
       "items": [
         "<strong>프로필</strong> — 표시 방식.",

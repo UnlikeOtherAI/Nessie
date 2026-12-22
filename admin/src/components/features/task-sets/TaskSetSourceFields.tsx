@@ -5,9 +5,8 @@ import { useKnowledgePage } from '../../../facades/knowledge/hooks'
 import { FormField } from '../../shared/FormField'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { KnowledgeDocumentPicker } from '../knowledge/KnowledgeDocumentPicker'
+import { taskSetFormats as formats, documentSource } from './document-source'
 import { taskSetDocumentPath } from './presentation'
-
-const formats: TaskSetSource['format'][] = ['csv', 'tsv', 'xlsx', 'sqlite', 'json', 'jsonl']
 
 export const TaskSetSourceFields = ({ value, onChange, fieldsText, onFieldsTextChange }: {
   fieldsText: string
@@ -28,10 +27,8 @@ export const TaskSetSourceFields = ({ value, onChange, fieldsText, onFieldsTextC
         {t('source.intro')}
       </p>
       <KnowledgeDocumentPicker label={t('source.inputFile')} mode="file" onSelect={({ page }) => {
-        if (!page?.latestVersion) return
-        const extension = page.title.split('.').pop()?.toLowerCase()
-        const format = page.kind === 'spreadsheet' ? 'xlsx' : formats.find((candidate) => candidate === extension) ?? 'csv'
-        onChange({ kind: 'document', pageId: page.id, versionId: page.latestVersion.id, format, selection: {} })
+        const source = page && documentSource(page)
+        if (source) onChange(source)
       }} selectedId={value?.pageId}
         selectedSpaceId={sourcePage.data?.id === value?.pageId ? sourcePage.data?.spaceId : undefined} />
       {value ? <>

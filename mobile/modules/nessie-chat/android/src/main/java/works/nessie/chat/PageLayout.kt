@@ -75,6 +75,7 @@ private fun PageContent(session: PageSession, work: DevOpenWork?) {
     when {
         root == "account-menu" -> AccountPage(session)
         root == "alerts" -> AlertsPage(session)
+        root == "admin" && session.uri.path != "/admin/finance" -> NativeAdminPage(session)
         root == "dev" -> DevPage(session, work)
         root == "projects" -> ProjectsPage(session)
         root == "knowledge-base" -> KnowledgeBaseNativePage(session)

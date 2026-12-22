@@ -10,7 +10,8 @@
     "where": {
       "title": "Di mana menemukannya",
       "text": [
-        "Buka menu akun → <strong>Pengaturan Anda</strong>."
+        "Buka menu akun → <strong>Pengaturan Anda</strong>.",
+        "Di iOS dan Android, pilih tim Anda sebelum membuka <strong>Admin</strong>. Jika opsi ini tidak terlihat, cari di <strong>Lainnya</strong>. Izin Anda di tim tersebut menentukan pengaturan yang dapat Anda ubah."
       ],
       "items": [
         "<strong>Profil</strong> — cara Anda tampil.",

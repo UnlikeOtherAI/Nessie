@@ -43,7 +43,7 @@ type TeamAvatarPanelProps = {
  * relay and withholds the controls, rather than silently editing the picture of
  * the team the person happens to be standing in.
  */
-export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
+export const useTeamPicture = ({ team }: TeamAvatarPanelProps = {}) => {
   const { t } = useTranslation('settings')
   const { me, token } = useAuthSession()
   const { brand } = useTheme()
@@ -51,7 +51,6 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
   const revision = useTeamAvatarRevision()
   const uploadAvatar = useUploadTeamAvatar()
   const removeAvatar = useRemoveTeamAvatar()
-  const inputRef = useRef<HTMLInputElement | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
 
@@ -63,10 +62,8 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
   const canEdit = active && (organization ? ADMIN_ROLES.has(organization.role) : false)
   const busy = uploadAvatar.isPending || removeAvatar.isPending
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
+  const upload = async (file: File) => {
+    if (busy || !canEdit) return
     setError(null)
     setNotice(null)
 
@@ -88,6 +85,7 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
   }
 
   const handleRemove = async () => {
+    if (busy || !canEdit) return
     setError(null)
     setNotice(null)
     try {
@@ -98,6 +96,19 @@ export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
     }
   }
 
+  return { t, token, brand, revision, currentTeam, teamName, active, canEdit, busy, notice, error,
+    uploadAvatar, removeAvatar, upload, handleRemove }
+}
+
+export const TeamAvatarPanel = ({ team }: TeamAvatarPanelProps = {}) => {
+  const { t, token, brand, revision, currentTeam, teamName, active, canEdit, busy, notice, error,
+    uploadAvatar, removeAvatar, upload, handleRemove } = useTeamPicture({ team })
+  const inputRef = useRef<HTMLInputElement | null>(null)
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (file) await upload(file)
+  }
   return (
     <SettingsGroup description={t('team.avatarDescription', { team: teamName })} title={t('team.avatar')}>
       <SettingsMediaRow

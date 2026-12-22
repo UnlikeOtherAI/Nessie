@@ -10,7 +10,8 @@
     "where": {
       "title": "Gdje to pronaći",
       "text": [
-        "Otvorite meni naloga → <strong>Vaše postavke</strong>."
+        "Otvorite meni naloga → <strong>Vaše postavke</strong>.",
+        "Na iOS-u i Androidu odaberite tim prije nego što otvorite <strong>Admin</strong>. Ako ne vidite tu opciju, potražite je pod <strong>Više</strong>. Vaše dozvole u tom timu određuju koje postavke možete mijenjati."
       ],
       "items": [
         "<strong>Profil</strong> — kako izgledate.",

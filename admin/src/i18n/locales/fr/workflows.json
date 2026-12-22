@@ -184,6 +184,11 @@
   "canvasAria": "Plan du workflow",
   "emptyTitle": "Pas encore d’étapes",
   "emptyHelp": "Commencez par un déclencheur : il décide quand le workflow s’exécute. Ajoutez ensuite ce qui doit se passer.",
+  "mobile": {
+    "loop": "Revenir à l’étape",
+    "reset": "Réinitialiser le zoom",
+    "connect": "Relier depuis"
+  },
   "zoomControls": "Zoom",
   "zoomIn": "Zoom avant",
   "zoomOut": "Zoom arrière",

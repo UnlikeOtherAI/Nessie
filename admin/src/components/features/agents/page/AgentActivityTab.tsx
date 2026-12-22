@@ -33,8 +33,7 @@ const LazyFold = ({ children, summary, testId }: { children: ReactNode; summary:
  * and whether to keep it at all is a decision the plan leaves open (§12.4), so
  * it stays reachable here rather than being deleted.
  */
-const MessageDetails = ({ agentId }: { agentId: string }) => {
-  const { t } = useTranslation('agentPage')
+export function useAgentMessages(agentId: string) {
   const resetMessagePage = usePagedListReset('agentMessages-')
   const messageList = usePagedList<AgentMessage, AgentMessagePage>({ preferenceKey: 'agent-messages',
     items: (page) => page.items,
@@ -43,6 +42,12 @@ const MessageDetails = ({ agentId }: { agentId: string }) => {
     queryKey: agentKeys.messages(agentId),
     scope: agentId,
   })
+  return { messageList, resetMessagePage }
+}
+
+const MessageDetails = ({ agentId }: { agentId: string }) => {
+  const { t } = useTranslation('agentPage')
+  const { messageList, resetMessagePage } = useAgentMessages(agentId)
   const messages = messageList.items
   return (
     <div className="mt-3 grid gap-4">

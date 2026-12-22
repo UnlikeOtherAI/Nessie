@@ -10,7 +10,8 @@
     "where": {
       "title": "Kde to nájdete",
       "text": [
-        "Otvorte ponuku účtu → <strong>Vaše nastavenia</strong>."
+        "Otvorte ponuku účtu → <strong>Vaše nastavenia</strong>.",
+        "V systémoch iOS a Android vyberte tím a potom otvorte <strong>Admin</strong>. Ak túto možnosť nevidíte, hľadajte ju v časti <strong>Viac</strong>. Vaše oprávnenia v danom tíme určujú, ktoré nastavenia môžete meniť."
       ],
       "items": [
         "<strong>Profil</strong> — ako vás vidia ostatní.",

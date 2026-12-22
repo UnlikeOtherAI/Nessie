@@ -13,7 +13,7 @@ import { draftKey, useDraft } from '../../../hooks/useDraft'
 import { countryOptions } from '../../../lib/countries'
 import { z } from 'zod'
 
-const fieldLimits = { customerName: 160, street: 255, city: 100, region: 100, postalCode: 32, country: 2 }
+export const fieldLimits = { customerName: 160, street: 255, city: 100, region: 100, postalCode: 32, country: 2 }
 const AddressFields = z.object({ customerName: z.string(), street: z.string(), city: z.string(),
   region: z.string(), postalCode: z.string(), country: z.string() })
 const AddressDraft = z.object({ fields: AddressFields,
@@ -28,14 +28,16 @@ const settledRefusals: ReadonlySet<string | undefined> = new Set(['ADDRESS_REFUS
  * A ready business address for the provider. `autoSelect` decides which fitting address is used without asking:
  * the only one, or (for a number purchase) the first one.
  */
-export const BusinessAddress = ({ application, business, value, onChange, restriction = 'any', label,
-  autoSelect = 'only', suggestion, defaultCountry }: {
+export type BusinessAddressProps = {
   application: SmsApplication; business: SmsBusiness; value: string; onChange: (id: string) => void
   restriction?: 'none' | 'any' | 'local' | 'foreign'; label?: string; autoSelect?: 'only' | 'first'
   suggestion?: SmsAddressSuggestion
   /** Where a new address starts when nobody has chosen its country yet: the business's registered country. */
   defaultCountry?: string
-}) => {
+}
+
+export const useBusinessAddress = ({ application, business, value, onChange, restriction = 'any',
+  autoSelect = 'only', suggestion, defaultCountry }: BusinessAddressProps) => {
   const { t, i18n } = useTranslation('sms')
   const { t: commonT } = useTranslation('common')
   const action = useSmsAction()
@@ -78,6 +80,50 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
   const valid = (Object.keys(fields) as (keyof typeof fields)[]).every((key) =>
     fields[key].trim().length > 0 && fields[key].trim().length <= fieldLimits[key])
     && /^[A-Z]{2}$/.test(fields.country) && allowed(fields.country)
+  const begin = () => {
+    setAttempted(false)
+    if (defaultCountry && allowed(defaultCountry) && fields.country === initial.fields.country) {
+      setFields({ ...fields, country: defaultCountry })
+    }
+    setCreating(true)
+  }
+  const save = () => {
+    setAttempted(true)
+    if (!valid) return
+    const submittedFields = recovery.draft.held && recovery.draft.submittedFields
+      ? recovery.draft.submittedFields : fields
+    const sentSignature = JSON.stringify(submittedFields)
+    recovery.setDraft({ ...recovery.draft, held: true, submittedFields }); void recovery.flush()
+    action.mutate({ path: 'applications/' + application.id + '/addresses',
+      body: { ...submittedFields, idempotencyKey } }, { onSuccess: (result) => {
+      if (result.state === 'failed') {
+        recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
+          held: false, submittedFields: null }); void recovery.flush()
+      } else if (result.id && result.state === 'ready') {
+        const next = { idempotencyKey: crypto.randomUUID(), held: false, submittedFields: null }
+        if (JSON.stringify(currentDraft.current.fields) === sentSignature) {
+          onChange(result.id); setCreating(false)
+          recovery.clear({ fields: initial.fields, ...next })
+        } else {
+          // Retire only the accepted request; newer address edits own a fresh attempt.
+          recovery.setDraft({ fields: currentDraft.current.fields, ...next }); void recovery.flush()
+        }
+      }
+    }, onError: (error) => {
+      if (error instanceof ApiClientError && settledRefusals.has(error.code)) {
+        recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
+          held: false, submittedFields: null }); void recovery.flush()
+      }
+    } })
+  }
+  const cancel = () => { setAttempted(false); setCreating(false) }
+  return { t, i18n, commonT, action, fields, setFields, creating, usable, attempted, begin, save, cancel }
+}
+
+export const BusinessAddress = (props: BusinessAddressProps) => {
+  const { business, value, onChange, restriction = 'any', label } = props
+  const { t, i18n, commonT, action, fields, setFields, creating, usable, attempted, begin, save, cancel } =
+    useBusinessAddress(props)
   return <div className="grid gap-3">
     <FormField label={label ?? t('numberAddress')} help={t('addressRequirement.' + restriction)}>
       <Select value={value} onChange={(event) => onChange(event.target.value)}>
@@ -90,13 +136,7 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
     {business.addresses.filter((row) => row.operationId && ['dispatching', 'uncertain'].includes(row.state))
       .map((row) => <SmsOperation key={row.id} operation={{ id: row.operationId!, kind: 'address', state: row.state }} />)}
     {!creating ? <div><button type="button" className="admin-button admin-button-secondary"
-      onClick={() => {
-        setAttempted(false)
-        if (defaultCountry && allowed(defaultCountry) && fields.country === initial.fields.country) {
-          setFields({ ...fields, country: defaultCountry })
-        }
-        setCreating(true)
-      }}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
+      onClick={begin}>{t('addBusinessAddress')}</button></div> : <fieldset className="grid gap-3">
       <legend className="mb-3 font-medium">{t('addBusinessAddress')}</legend>
       {(Object.keys(fields) as (keyof typeof fields)[]).map((key) => <FormField key={key}
         error={attempted && !fields[key].trim() ? commonT('required') : undefined}
@@ -113,37 +153,9 @@ export const BusinessAddress = ({ application, business, value, onChange, restri
           }} />}
       </FormField>)}
       <div className="flex flex-wrap gap-3"><button type="button" className="admin-button admin-button-secondary"
-        disabled={action.isPending} onClick={() => { setAttempted(false); setCreating(false) }}>{t('cancelAddress')}</button>
+        disabled={action.isPending} onClick={cancel}>{t('cancelAddress')}</button>
         <button type="button" className="admin-button admin-button-primary" disabled={action.isPending}
-          onClick={() => {
-            setAttempted(true)
-            if (!valid) return
-            const submittedFields = recovery.draft.held && recovery.draft.submittedFields
-              ? recovery.draft.submittedFields : fields
-            const sentSignature = JSON.stringify(submittedFields)
-            recovery.setDraft({ ...recovery.draft, held: true, submittedFields }); void recovery.flush()
-            action.mutate({ path: 'applications/' + application.id + '/addresses',
-            body: { ...submittedFields, idempotencyKey } }, { onSuccess: (result) => {
-            if (result.state === 'failed') {
-              recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
-                held: false, submittedFields: null }); void recovery.flush()
-            } else if (result.id && result.state === 'ready') {
-              const next = { idempotencyKey: crypto.randomUUID(), held: false, submittedFields: null }
-              if (JSON.stringify(currentDraft.current.fields) === sentSignature) {
-                onChange(result.id); setCreating(false)
-                recovery.clear({ fields: initial.fields, ...next })
-              } else {
-                // Retire only the accepted request; newer address edits own a fresh attempt.
-                recovery.setDraft({ fields: currentDraft.current.fields, ...next }); void recovery.flush()
-              }
-            }
-          }, onError: (error) => {
-            if (error instanceof ApiClientError && settledRefusals.has(error.code)) {
-              recovery.setDraft({ ...currentDraft.current, idempotencyKey: crypto.randomUUID(),
-                held: false, submittedFields: null }); void recovery.flush()
-            }
-          } })
-          }}>{t('saveAddress')}</button></div>
+          onClick={save}>{t('saveAddress')}</button></div>
     </fieldset>}
     <SmsError error={smsErrorMessage(action.error)} />
   </div>

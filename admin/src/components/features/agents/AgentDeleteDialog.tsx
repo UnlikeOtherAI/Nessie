@@ -22,7 +22,7 @@ export const AgentDeleteDialog = ({ agent, onClose, onDeleted }: {
         <button className="admin-button admin-button-secondary" type="button"
           disabled={remove.isPending || download.isPending}
           onClick={() => { if (agent) download.mutate(agent) }}>
-          {t(download.isPending ? 'list.preparingZip' : 'list.downloadZip')}
+          {t(download.isPending ? 'list.preparingZip' : download.isSuccess ? 'list.downloadAgain' : 'list.downloadZip')}
         </button>
       </div>
       {download.isSuccess ? <p role="status">{t('list.zipStarted')}</p> : null}

@@ -52,7 +52,7 @@ const copyToClipboard = async (value: string): Promise<void> => {
   if (!copied) throw new Error('The browser denied clipboard access.')
 }
 
-export const DeviceLinkDialog = ({
+export const useDeviceSignIn = ({
   onClose,
   provider,
   subscriptionId,
@@ -67,11 +67,11 @@ export const DeviceLinkDialog = ({
   const confirmLink = useConfirmDeviceLink()
   const cancelLink = useCancelDeviceLink()
   const [phase, setPhase] = useState<Phase>({ kind: 'starting' })
-  const [copyAnnouncement, setCopyAnnouncement] = useState('')
   // Held in a ref as well as state so the unmount cleanup can abandon the flow
   // without re-running the effect every time the phase changes.
   const stateTokenRef = useRef<string | null>(null)
   const startedRef = useRef(false)
+  const mounted = useRef(true)
   // React Query builds a fresh result object on every render, so a mutation in
   // a dependency array re-runs its effect on every render. That is what turned
   // the abandon-on-unmount cleanup below into a cancel storm — it tombstoned
@@ -94,6 +94,10 @@ export const DeviceLinkDialog = ({
         ...(subscriptionId ? { subscriptionId } : {}),
       })
       .then((start) => {
+        if (!mounted.current) {
+          void links.current.cancel.mutateAsync(start.stateToken).catch(() => undefined)
+          return
+        }
         stateTokenRef.current = start.stateToken
         setPhase({ kind: 'waiting', start })
       })
@@ -159,9 +163,13 @@ export const DeviceLinkDialog = ({
 
   // Abandoning the dialog abandons the flow: the parked credential is
   // tombstoned rather than left waiting for a confirmation that never comes.
-  useEffect(() => () => {
-    const token = stateTokenRef.current
-    if (token) void links.current.cancel.mutateAsync(token).catch(() => undefined)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      const token = stateTokenRef.current
+      if (token) void links.current.cancel.mutateAsync(token).catch(() => undefined)
+    }
   }, [])
 
   const dismiss = () => {
@@ -182,6 +190,20 @@ export const DeviceLinkDialog = ({
     }
   }
 
+  return { t, phase, confirm, dismiss, confirmLink }
+}
+
+export const DeviceLinkDialog = ({
+  onClose,
+  provider,
+  subscriptionId,
+}: {
+  onClose: () => void
+  provider: ModelSubscriptionProviderOption
+  subscriptionId?: string
+}) => {
+  const { t, phase, confirm, dismiss, confirmLink } = useDeviceSignIn({ onClose, provider, subscriptionId })
+  const [copyAnnouncement, setCopyAnnouncement] = useState('')
   const copyCode = async (userCode: string) => {
     try {
       await copyToClipboard(userCode)

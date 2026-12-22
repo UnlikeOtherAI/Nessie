@@ -100,7 +100,7 @@ export function androidPageTab(
   const section = area === 'alerts' || area === 'threads' || area === 'unread-messages'
     ? 'channels' : area === 'mail' || area === 'calendar' ? 'comms' : area
   if (section !== 'channels' && section !== 'comms' && section !== 'dev'
-    && section !== 'projects' && section !== 'knowledge-base') return index
+    && section !== 'admin' && section !== 'projects' && section !== 'knowledge-base') return index
   const next = tabs.findIndex(tab => tab.key === section)
   return next === -1 ? index : next
 }

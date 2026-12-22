@@ -8,7 +8,7 @@ import type {
   WorkflowTemplateRecord,
 } from '../../lib/api-client'
 import { withQueryParams } from '../../lib/url'
-import { useApiMutation, useApiQuery } from '../shared/api-hooks'
+import { useAdmittedQuery, useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { workflowKeys } from './keys'
 
 export const useWorkflowTemplates = (enabled = true) =>
@@ -19,11 +19,10 @@ export const useWorkflowTemplates = (enabled = true) =>
   })
 
 export const useWorkflowTemplate = (workflowTemplateId?: string, enabled = true) =>
-  useApiQuery<WorkflowTemplateRecord>({
+  useAdmittedQuery<WorkflowTemplateRecord>({
     enabled: enabled && Boolean(workflowTemplateId),
-    keepPrevious: true,
     path: `/api/v1/workflows/${workflowTemplateId}`,
-    queryKey: workflowKeys.template(workflowTemplateId),
+    queryKey: generation => workflowKeys.template(workflowTemplateId, generation),
   })
 
 export const useCreateWorkflowTemplate = () =>
@@ -78,11 +77,10 @@ export const useDeleteWorkflowTemplate = () =>
   })
 
 export const useWorkflowInstallations = (enabled = true, channelId?: string) =>
-  useApiQuery<WorkflowInstallationRecord[]>({
+  useAdmittedQuery<WorkflowInstallationRecord[]>({
     enabled,
-    keepPrevious: true,
     path: withQueryParams('/api/v1/workflows/workflow-installations', { channelId, limit: MAX_PAGE_LIMIT }),
-    queryKey: workflowKeys.installationsForChannel(channelId),
+    queryKey: generation => workflowKeys.installationsForChannel(channelId, generation),
   })
 
 export const useWorkflowInstallation = (id: string | undefined, enabled: boolean) =>
@@ -140,9 +138,8 @@ export const useWorkflowInstallationRuns = (installationId?: string, enabled = t
   })
 
 export const useWorkflowStepSamples = (workflowTemplateId?: string, enabled = true) =>
-  useApiQuery<WorkflowStepSamplesRecord | null>({
+  useAdmittedQuery<WorkflowStepSamplesRecord | null>({
     enabled: enabled && Boolean(workflowTemplateId),
-    keepPrevious: true,
     queryFn: async (api) => {
       try {
         return await api.get<WorkflowStepSamplesRecord | null>(`/api/v1/workflows/${workflowTemplateId}/step-samples`)
@@ -150,7 +147,7 @@ export const useWorkflowStepSamples = (workflowTemplateId?: string, enabled = tr
         return null
       }
     },
-    queryKey: workflowKeys.templateStepSamples(workflowTemplateId),
+    queryKey: generation => workflowKeys.templateStepSamples(workflowTemplateId, generation),
   })
 
 export const useRecordWorkflowStepSamples = () =>
@@ -176,11 +173,10 @@ export const useWorkflowInstallationTriggers = (installationId?: string, enabled
   })
 
 export const useWorkflowRun = (workflowRunId?: string, enabled = true, pollWhileActive = false) =>
-  useApiQuery<WorkflowRunDetail>({
+  useAdmittedQuery<WorkflowRunDetail>({
     enabled: enabled && Boolean(workflowRunId),
-    keepPrevious: true,
     path: `/api/v1/workflows/workflow-runs/${workflowRunId}`,
-    queryKey: workflowKeys.run(workflowRunId),
+    queryKey: generation => workflowKeys.run(workflowRunId, generation),
     refetchInterval: pollWhileActive
       ? (query) => {
           const status = query.state.data?.run.status

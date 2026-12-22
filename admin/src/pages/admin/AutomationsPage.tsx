@@ -26,7 +26,7 @@ const tabFallback = <Skeleton className="p-6" variant="list" />
  * Admin › Automations: schedules and triggers, batch jobs, and multi-step workflows.
  * Each tab loads lazily so opening Triggers does not download TaskSets or Workflows.
  */
-export const AutomationsPage = () => {
+export function useAutomationTabs() {
   const { t } = useTranslation('triggers')
   const [tab, selectTab] = useTabParam('tab', AUTOMATION_TABS, 'triggers', {
     clears: TAB_OWNED_PARAMS,
@@ -37,6 +37,11 @@ export const AutomationsPage = () => {
     { label: t('automations.tabs.workflows'), value: 'workflows' },
   ]
 
+  return { t, tab, selectTab, tabs }
+}
+
+export const AutomationsPage = () => {
+  const { t, tab, selectTab, tabs } = useAutomationTabs()
   const host: SettingsTabHostProps = {
     eyebrow: t('automations.eyebrow'),
     tabs: (

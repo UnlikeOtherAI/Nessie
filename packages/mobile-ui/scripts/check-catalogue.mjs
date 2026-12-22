@@ -96,7 +96,8 @@ for (const match of swiftGallery.matchAll(/NessieGalleryPage\(\s*"([^"]+)"([\s\S
   });
 }
 const rnPages = new Map();
-for (const match of rnGallery.matchAll(/id: '([^']+)',[\s\S]*?kind: '(components|example)',[\s\S]*?render: \([^)]*\) => <(\w+)/g)) {
+// Example content has ids of its own. Only the registry declares pages.
+for (const match of read('src/gallery/Gallery.tsx').matchAll(/id: '([^']+)',[\s\S]*?kind: '(components|example)',[\s\S]*?render: \([^)]*\) => <(\w+)/g)) {
   rnPages.set(match[1], { kind: match[2], source: slice(rnGallery, new RegExp(`^export function ${match[3]}\\(`, 'm')) });
 }
 const composePages = new Map();

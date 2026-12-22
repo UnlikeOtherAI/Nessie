@@ -16,11 +16,16 @@ import {
 } from '../components/features/task-sets/presentation'
 
 /** Batch jobs — the second tab of Automations. */
-export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
+export function useTaskSetList() {
   const { t } = useTranslation('taskSets')
   const navigate = useOpenRoute()
   const rows = usePagedList<TaskSetRecord>({
     preferenceKey: 'task-sets', path: '/api/v1/tasks/task-sets', queryKey: taskSetKeys.list })
+  return { t, navigate, rows }
+}
+
+export const TaskSetsPage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t, navigate, rows } = useTaskSetList()
   return (
     <section className="flex h-full min-h-0 flex-col">
       <ScreenHeader

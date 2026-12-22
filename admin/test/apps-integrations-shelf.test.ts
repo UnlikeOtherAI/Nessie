@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { INTEGRATION_SLUGS } from '@nessie/schemas'
 
 import { INTEGRATION_GROUPS, integrationPath } from '../src/components/features/apps/integrations-shelf.js'
-import { integrationPath as integrationPagePath } from '../src/pages/admin/integrations/integrations.js'
+import { integrationPath as integrationPagePath } from '../src/components/features/apps/integrations.js'
 
 type AppsCatalog = {
   integrations?: {
@@ -63,11 +63,15 @@ test('Apps keeps Integrations and the full catalogue as two localized tiers', ()
   const page = readSource('../src/pages/AppsPage.tsx')
   const shelf = readSource('../src/components/features/apps/IntegrationsShelf.tsx')
   const catalogue = readSource('../src/components/features/apps/AppsCatalogue.tsx')
+  const cards = readSource('../src/components/features/apps/useIntegrationCards.ts')
+  const filters = readSource('../src/components/features/apps/useAppCatalogue.ts')
   assert.match(page, /useTabParam\('tier', APP_TIERS, 'integrations', \{ clears: \['filter'\] \}\)/)
   assert.match(page, /<IntegrationsShelf onBrowseAll=/)
-  assert.match(shelf, /integrations\.groups/)
-  assert.match(shelf, /integrations\.items/)
-  assert.match(catalogue, /useTabParam\('filter', APP_FILTER_ORDER, storedFilter\)/)
+  assert.match(shelf, /useIntegrationCards\(/)
+  assert.match(cards, /integrations\.groups/)
+  assert.match(cards, /integrations\.items/)
+  assert.match(catalogue, /useAppCatalogue\(/)
+  assert.match(filters, /useTabParam\('filter', APP_FILTER_ORDER, storedFilter\)/)
   // PageBody already renders SectionLinks once for /admin/apps; AppsCatalogue must not duplicate it.
   assert.doesNotMatch(catalogue, /<SectionLinks\b/)
 })

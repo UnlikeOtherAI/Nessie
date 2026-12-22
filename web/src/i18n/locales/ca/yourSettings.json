@@ -10,7 +10,8 @@
     "where": {
       "title": "On trobar-ho",
       "text": [
-        "Obre el menú del compte → <strong>La teva configuració</strong>."
+        "Obre el menú del compte → <strong>La teva configuració</strong>.",
+        "A iOS i Android, tria l’equip abans d’obrir <strong>Admin</strong>. Si no veus aquesta opció, cerca-la a <strong>Més</strong>. Els teus permisos en aquest equip determinen quins paràmetres pots canviar."
       ],
       "items": [
         "<strong>Perfil</strong> — com apareixes.",

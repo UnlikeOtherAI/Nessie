@@ -53,6 +53,20 @@ is about the picture a person works in.
   it. A save refused as stale is answered in place with Keep mine or Take
   theirs.
 
+## Installed mobile apps
+
+Both designers use the proposed `NessieWorkflowCanvas` in `packages/mobile-ui`.
+The installed app draws the graph and tracks the viewport and in-progress gesture.
+Only final moves and connections reach the editor, which checks step identity, permissions
+and graph constraints. A tap opens the step settings sheet. A tap on an output opens a
+destination picker. The list below the canvas and the outgoing actions in the settings
+sheet offer the same choices without aiming at a small connector.
+
+The signed-in controller owns the graph, validation, version conflict choices and test runs.
+A team change retires the controller. Creating a sequential template replaces the draft
+address while retaining a test run already in progress. Ticket readers receive a read-only
+diagram of the returned plan without management actions or a request for the context preview.
+
 ## The canvas moves, the steps do not
 
 - A step's `x` and `y` are **world coordinates**, saved with the step

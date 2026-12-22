@@ -1,9 +1,6 @@
 import type { CommsCapabilityId } from '@nessie/schemas'
-import { useState, type ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-
-import { useAuthorizeCommsConnection } from '../../../facades/connections/authorization'
-import { useCapabilityApproved, useCommsProviders } from '../../../facades/connections/hooks'
+import type { ReactNode } from 'react'
+import { useConsentPicker } from './useConsentPicker'
 import { FormError } from '../../shared/FormActions'
 import { QueryState } from '../../shared/QueryState'
 import { Pill } from '../../primitives/Pill'
@@ -43,27 +40,9 @@ export const CapabilityPicker = <Id extends CommsCapabilityId>({
   startFailedLabel: string
   footnote?: ReactNode
 }) => {
-  const { t } = useTranslation('settingsConnections')
-  const providers = useCommsProviders()
-  const { isApproved } = useCapabilityApproved(provider)
-  const start = useAuthorizeCommsConnection()
-  const [selected, setSelected] = useState<Id[]>([...initiallySelected])
-  const [error, setError] = useState<string | null>(null)
-  const available = providers.data?.providers.some((entry) => entry.provider === provider && entry.available) === true
-  // A permission the operator has not approved for this installation's sign-in
-  // is shown, but never requested: asking the provider for it would show
-  // everyone its unverified-app warning.
-  const approvedOnly = (ids: readonly Id[]): Id[] => ids.filter((id) => isApproved(id))
-
-  const connect = async (ids: Id[]) => {
-    setError(null)
-    try {
-      await start.authorize({ capabilities: ids, provider })
-    } catch {
-      setError(startFailedLabel)
-    }
-  }
-
+  const { t, providers, isApproved, start, selected, toggle, error, available, approvedOnly, connect } =
+    useConsentPicker(provider, initiallySelected, startFailedLabel)
+  const all = approvedOnly(grantAll ? grantAll.ids : capabilities.map(({ id }) => id))
   return (
     <QueryState errorLabel={t('page.accountListError')} loadingLabel={t('page.accountListLoading')} query={providers}>
       {() => <div className="grid gap-4">
@@ -87,8 +66,7 @@ export const CapabilityPicker = <Id extends CommsCapabilityId>({
                 checked={isApproved(id) && selected.includes(id)}
                 disabled={!available || start.isPending || !isApproved(id)}
                 label={label}
-                onChange={(on) => setSelected((current) => on
-                  ? [...current.filter((entry) => entry !== id), id] : current.filter((entry) => entry !== id))}
+                onChange={(on) => toggle(id, on)}
               />
             </SettingsRow>
           ))}
@@ -98,8 +76,8 @@ export const CapabilityPicker = <Id extends CommsCapabilityId>({
         <div className="flex flex-wrap gap-2">
           <button
             className="admin-button admin-button-primary"
-            disabled={!available || start.isPending}
-            onClick={() => void connect(approvedOnly(grantAll ? grantAll.ids : capabilities.map(({ id }) => id)))}
+            disabled={!available || start.isPending || !all.length}
+            onClick={() => void connect(all)}
             type="button"
           >{start.isPending ? t('google.opening') : grantAll?.label ?? t('googlePage.grantAll')}</button>
           <button

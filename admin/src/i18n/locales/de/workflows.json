@@ -184,6 +184,11 @@
   "canvasAria": "Workflow-Fläche",
   "emptyTitle": "Noch keine Schritte",
   "emptyHelp": "Beginnen Sie mit einem Auslöser – er bestimmt, wann der Workflow läuft. Fügen Sie dann hinzu, was als Nächstes geschehen soll.",
+  "mobile": {
+    "loop": "Zurück zum Schritt",
+    "reset": "Zoom zurücksetzen",
+    "connect": "Verbinden von"
+  },
   "zoomControls": "Zoom",
   "zoomIn": "Vergrößern",
   "zoomOut": "Verkleinern",

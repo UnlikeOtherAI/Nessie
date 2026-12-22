@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { act } from 'react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
 import { MemoryRouter } from 'react-router-dom'
 import type { MeResponse } from '@nessie/schemas'
@@ -52,21 +53,25 @@ test('SessionDebugPage uses a clear action label and shows a ready state when th
   const { createRoot } = await import('react-dom/client')
   const host = dom.window.document.getElementById('root')!
   const root = createRoot(host)
+  const queryClient = new QueryClient()
   t.after(async () => {
     await act(async () => root.unmount())
+    queryClient.clear()
     restore()
     dom.window.close()
   })
 
   await act(async () => {
     root.render(
-      <AuthSessionContext.Provider value={session}>
-        <LocalBackProvider>
-          <MemoryRouter initialEntries={['/admin/advanced/debug']}>
-            <SessionDebugPage />
-          </MemoryRouter>
-        </LocalBackProvider>
-      </AuthSessionContext.Provider>,
+      <QueryClientProvider client={queryClient}>
+        <AuthSessionContext.Provider value={session}>
+          <LocalBackProvider>
+            <MemoryRouter initialEntries={['/admin/advanced/debug']}>
+              <SessionDebugPage />
+            </MemoryRouter>
+          </LocalBackProvider>
+        </AuthSessionContext.Provider>
+      </QueryClientProvider>,
     )
   })
 

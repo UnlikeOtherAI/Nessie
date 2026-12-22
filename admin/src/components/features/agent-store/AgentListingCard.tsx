@@ -30,16 +30,7 @@ export const AgentListingCard = ({ listing, query = '' }: AgentListingCardProps)
   const [installOpen, setInstallOpen] = useInstallDialogRoute(listing.slug)
   const prewarm = usePrewarm()
   const href = agentListingHref(listing.slug)
-  const parts = listingCountParts(listing.counts)
-  const knows = parts.length === 0
-    ? t('card.instructionsOnly')
-    : parts.map((part) => {
-      if (part.kind === 'procedures') return t('card.procedures', { count: part.count })
-      if (part.kind === 'examples') return t('card.examples', { count: part.count })
-      if (part.kind === 'lessons') return t('card.lessons', { count: part.count })
-      return t('card.documents', { count: part.count })
-    }).join(' · ')
-
+  const knows = useListingKnowledge()(listing)
   return (
     <article
       className={CATALOGUE_CARD_CLASS}
@@ -128,4 +119,19 @@ export const AgentListingCard = ({ listing, query = '' }: AgentListingCardProps)
       />
     </article>
   )
+}
+
+export function useListingKnowledge() {
+  const { t } = useTranslation('agentStore')
+  return (listing: AgentListingSummary) => {
+    const parts = listingCountParts(listing.counts)
+    return parts.length === 0
+      ? t('card.instructionsOnly')
+      : parts.map((part) => {
+        if (part.kind === 'procedures') return t('card.procedures', { count: part.count })
+        if (part.kind === 'examples') return t('card.examples', { count: part.count })
+        if (part.kind === 'lessons') return t('card.lessons', { count: part.count })
+        return t('card.documents', { count: part.count })
+      }).join(' · ')
+  }
 }

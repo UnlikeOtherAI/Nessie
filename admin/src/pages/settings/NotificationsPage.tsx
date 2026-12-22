@@ -1,25 +1,16 @@
-import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useUpdatePreferences } from '../../facades/auth/hooks'
-import { useChannels, useSetChannelMute } from '../../facades/channels/hooks'
-import { formErrorMessage } from '../../facades/forms/form-errors'
-import { useAuthSession } from '../../providers/AuthSessionProvider'
-import { useFocusMode } from '../../providers/FocusModeProvider'
+import { useNotificationSettings } from '../../components/features/notifications/useNotificationSettings'
 import {
-  conversationName,
   MutedConversationsList,
   mutedConversations,
 } from './notifications/MutedConversationsSection'
 import { NotificationPreferencesForm } from './notifications/NotificationPreferencesForm'
 import { SupervisorAlertKindsSection } from '../../components/features/supervision/SupervisorAlertKindsSection'
-import { FeedbackBanner, type SettingsFeedback } from './FeedbackBanner'
+import { FeedbackBanner } from './FeedbackBanner'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { Switch } from '../../components/primitives/Switch'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsGroup, SettingsRow } from '../../components/shared/SettingsRows'
-
-const getBrowserTimeZone = (): string =>
-  Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
 
 type NotificationsSettingsProps = {
   /** `page` is the Notifications screen; `section` is the same groups inside Profile. */
@@ -28,40 +19,11 @@ type NotificationsSettingsProps = {
 
 const NotificationsSettings = ({ frame }: NotificationsSettingsProps) => {
   const { t } = useTranslation('settings')
-  const { me } = useAuthSession()
-  const { focusModeEnabled, setFocusModeEnabled, updating: focusModeUpdating } = useFocusMode()
-  const channelsQuery = useChannels()
-  const channels = channelsQuery.data ?? []
-  const browserTimeZone = useMemo(() => getBrowserTimeZone(), [])
-  const updatePreferences = useUpdatePreferences()
-  const setChannelMute = useSetChannelMute()
-
-  const [channelFeedback, setChannelFeedback] = useState<SettingsFeedback | null>(null)
-  const [channelMuteOverrides, setChannelMuteOverrides] = useState<Record<string, boolean>>({})
-
-  if (!me) {
-    return null
-  }
-
-  // Unmute leaves the list at once; a failed save puts the row back and says why.
-  const unmute = async (channelId: string) => {
-    const channel = channels.find((candidate) => candidate.id === channelId)
-    const name = channel ? conversationName(channel) : t('notifications.mutedLabel')
-    setChannelFeedback(null)
-    setChannelMuteOverrides((current) => ({ ...current, [channelId]: false }))
-
-    try {
-      const result = await setChannelMute.mutateAsync({ channelId, muted: false })
-      setChannelMuteOverrides((current) => ({ ...current, [channelId]: result.muted }))
-      setChannelFeedback({ kind: 'success', message: t('notifications.unmutedSuccess', { name }) })
-    } catch (error) {
-      setChannelMuteOverrides((current) => ({ ...current, [channelId]: true }))
-      setChannelFeedback({
-        kind: 'error',
-        message: formErrorMessage(error, t('notifications.unmuteFailed', { name })),
-      })
-    }
-  }
+  const {
+    me, focusModeEnabled, setFocusModeEnabled, focusModeUpdating, channelsQuery, channels,
+    browserTimeZone, updatePreferences, setChannelMute, channelFeedback, channelMuteOverrides, unmute,
+  } = useNotificationSettings()
+  if (!me) return null
 
   const content = (
     <div className="settings-content-stack">

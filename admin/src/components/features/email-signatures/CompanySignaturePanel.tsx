@@ -23,13 +23,14 @@ import { SignaturePreview } from './SignaturePreview'
 import { sampleIdentity } from './signature-preview'
 import { SignatureTemplateEditor } from './SignatureTemplateEditor'
 
-type EditorTarget = NamedSignature | { scope: NamedSignature['scope'] }
+export type EditorTarget = NamedSignature | { scope: NamedSignature['scope'] }
 
-const SignatureForm = ({ overview, target, onSaved }: {
+type FormProps = {
   overview: SignatureOverview; target?: EditorTarget; onSaved?: (id: string) => void
-}) => {
+}
+
+export const useSignatureForm = ({ overview, target, onSaved }: FormProps) => {
   const { t } = useTranslation('emailSignatures')
-  const navigate = useOpenRoute()
   const save = useUpdateSignatureTemplate()
   const saveNamed = useSaveNamedSignature()
   const [draftName, setDraftName] = useState<string>()
@@ -52,6 +53,45 @@ const SignatureForm = ({ overview, target, onSaved }: {
   const disabled = !overview.canManage || saving
   const configured = hasSignatureContent({ bodyMarkdown, design })
   const showGallery = overview.canManage && (!configured || changingDesign)
+  const canSave = dirty && !disabled && !uploads && (!target || Boolean(name.trim() && configured))
+  const discard = () => { setDraft({}); setDraftName(undefined); setSaveError(null) }
+  const commit = () => {
+    if (!canSave) return
+    setSaveError(null)
+    if (!SignatureDesignSchema.nullable().safeParse(design).success) {
+      setSaveError(t('design.invalid'))
+      return
+    }
+    const content = { design, bodyMarkdown: normalizeSignatureTokens(bodyMarkdown) }
+    const onError = (cause: unknown) => setSaveError(
+      cause instanceof ApiClientError && cause.code === 'SIGNATURE_PICTURE_TOO_LARGE'
+        ? t('design.pictureTooLarge', { max: SIGNATURE_PICTURE_UPLOAD_MAX_KB })
+        : formErrorMessage(cause, t('panel.saveError')),
+    )
+    if (target) {
+      const parsed = NamedSignatureBodySchema.safeParse({ name, ...content })
+      if (!parsed.success) return
+      saveNamed.mutate(existing ? { id: existing.id, template: parsed.data }
+        : { scope: target.scope, template: parsed.data }, {
+        onError, onSuccess: (saved) => { setDraft({}); setDraftName(undefined); onSaved?.(saved.id) },
+      })
+    } else {
+      save.mutate({ applyToAll, ...content }, { onError, onSuccess: () => setDraft({}) })
+    }
+  }
+
+  return {
+    t, name, bodyMarkdown, design, applyToAll, configured, canSave, dirty, saving, disabled, uploads,
+    changingDesign, showGallery, saveError, setDraftName, setDraft, setChangingDesign, setUploads, commit, discard,
+  }
+}
+
+const SignatureForm = ({ overview, target, onSaved }: FormProps) => {
+  const navigate = useOpenRoute()
+  const {
+    t, name, bodyMarkdown, design, applyToAll, configured, canSave, dirty, saving, disabled, uploads,
+    changingDesign, showGallery, saveError, setDraftName, setDraft, setChangingDesign, setUploads, commit, discard,
+  } = useSignatureForm({ overview, target, onSaved })
   const applyLabel = t('design.useOnEveryAddress')
 
   return (
@@ -111,30 +151,8 @@ const SignatureForm = ({ overview, target, onSaved }: {
         <FormError>{saveError}</FormError>
         <div className="flex flex-wrap items-center gap-3">
           <Button
-            disabled={!dirty || disabled || uploads > 0 || Boolean(target && (!name.trim() || !configured))}
-            onClick={() => {
-              setSaveError(null)
-              if (!SignatureDesignSchema.nullable().safeParse(design).success) {
-                setSaveError(t('design.invalid'))
-                return
-              }
-              const content = { design, bodyMarkdown: normalizeSignatureTokens(bodyMarkdown) }
-              const onError = (cause: unknown) => setSaveError(
-                cause instanceof ApiClientError && cause.code === 'SIGNATURE_PICTURE_TOO_LARGE'
-                  ? t('design.pictureTooLarge', { max: SIGNATURE_PICTURE_UPLOAD_MAX_KB })
-                  : formErrorMessage(cause, t('panel.saveError')),
-              )
-              if (target) {
-                const parsed = NamedSignatureBodySchema.safeParse({ name, ...content })
-                if (!parsed.success) return
-                saveNamed.mutate(existing ? { id: existing.id, template: parsed.data }
-                  : { scope: target.scope, template: parsed.data }, {
-                  onError, onSuccess: (saved) => { setDraft({}); setDraftName(undefined); onSaved?.(saved.id) },
-                })
-              } else {
-                save.mutate({ applyToAll, ...content }, { onError, onSuccess: () => setDraft({}) })
-              }
-            }}
+            disabled={!canSave}
+            onClick={commit}
             variant="primary"
           >
             {saving ? t('panel.saving') : t('panel.save')}
@@ -142,7 +160,7 @@ const SignatureForm = ({ overview, target, onSaved }: {
           {dirty ? (
             <Button
               disabled={disabled || uploads > 0}
-              onClick={() => { setDraft({}); setDraftName(undefined); setSaveError(null) }}
+              onClick={discard}
             >
               {t('panel.discard')}
             </Button>

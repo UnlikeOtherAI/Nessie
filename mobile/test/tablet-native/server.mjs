@@ -16,13 +16,22 @@ const projectShortcuts = !clients && process.env.TABLET_NATIVE_PROJECT_SHORTCUTS
 // desktop navigation fixtures or their generated workspace dependencies.
 const { createProjectShortcutFixtures, ids } = projectShortcuts
   ? await import('../../../admin/e2e/navigation/project-shortcut-fixtures.mjs') : {}
-const fixtures = dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
+const adminFixture = process.env.ADMIN_NATIVE_FIXTURE === '1'
+const fixtures = adminFixture
+  ? (await import('../../../admin/e2e/navigation/native-admin-fixtures.mjs')).createNativeAdminFixtures()
+  : dev ? (await import('../dev-native/fixture.mjs')).createNativeDevFixture()
   : clients ? createNativeClientsFixture() : projectIcons ? await (await import('../../../admin/e2e/appearance/project-icons-fixture.mjs')).createProjectIconsFixture()
   : projectShortcuts ? createProjectShortcutFixtures({ pinned: [ids.project],
   identity: process.env.TABLET_NATIVE_PROJECT_IDENTITY === 'emoji' ? 'emoji' : 'image' })
   : appearance ? await (await import('../../../admin/e2e/appearance/fixtures.mjs')).createAppearanceFixture()
   : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const agentDetails = adminFixture
+  ? (await import('../../../admin/e2e/navigation/native-agent-detail-fixtures.mjs')).createAgentDetailFixtures(fixtures)
+  : null
+const workflows = adminFixture
+  ? (await import('../../../admin/e2e/navigation/native-workflow-library.mjs')).createNativeWorkflowLibrary()
+  : null
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
 let directoryDelay = Math.max(0, Math.min(45_000, Number(process.env.ANDROID_DIRECTORY_DELAY_MS) || 0))
 const refreshDelay = Math.max(0, Math.min(12_000, Number(process.env.ANDROID_REFRESH_DELAY_MS) || 0))
@@ -49,7 +58,9 @@ const archiveRoots = (process.env.TABLET_NATIVE_ARCHIVE_DIRS || '').split(delimi
 const port = Number(process.env.TABLET_NATIVE_PORT || 6517)
 const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-mail-e2e-token");'
   + `if(location.pathname==="/")history.replaceState(null,"",${JSON.stringify(dev ? '/dev' : androidChannels ? '/channels' : clients ? '/comms' : projectShortcuts
-    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections' : '/admin/agents')});`
+    ? `/projects/${ids.project}/settings` : appearance ? '/settings/appearance?tab=sections'
+    : adminFixture && process.env.ADMIN_NATIVE_TAB === 'workflows'
+      ? '/admin/automations?tab=workflows' : '/admin/agents')});`
   + 'const report=console.error.bind(console);console.error=(...args)=>{report(...args);'
   + 'fetch("/__tablet-state",{method:"POST",body:JSON.stringify({error:args.map(a=>a?.stack||String(a)).join(" ").slice(0,4000)})})};'
   + 'window.addEventListener("unhandledrejection",e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({rejection:String(e.reason)})}));'
@@ -57,11 +68,14 @@ const bootstrap = '<script>localStorage.setItem("nessie.admin.token","connected-
   + 'const post=window.ReactNativeWebView.postMessage.bind(window.ReactNativeWebView);'
   + (androidChannels ? 'for(const kind of ["menu-command","menu-presented"])window.addEventListener("nessie:"+kind,'
     + 'e=>fetch("/__tablet-state",{method:"POST",body:JSON.stringify({chat:{kind,revision:e.detail?.revision}})}));' : '')
+  + (adminFixture ? 'window.addEventListener("nessie:native-chat-navigation",event=>{'
+    + 'if(["ready","back","admin"].includes(event.detail?.id))fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
+    + 'chat:{action:event.detail.id}})})});' : '')
   + 'window.ReactNativeWebView.postMessage=(raw)=>{post(raw);try{const m=JSON.parse(raw);'
-  + (androidChannels ? 'if(m.type==="nessie:menu-column")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
+  + (adminFixture || androidChannels ? 'if(m.type==="nessie:menu-column")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
     + 'chat:{kind:"column",key:m.routeKey,revision:m.revision,bounds:m.bounds,rows:m.model?.entries?.length,retire:!!m.retire}})});'
     + 'if(m.type==="nessie:chat-preview")fetch("/__tablet-state",{method:"POST",body:JSON.stringify({'
-    + 'chat:{kind:m.destination?.kind,key:m.destination?.key??m.routeKey,path:m.destination?.address??m.path,grant:!!m.token,retire:!!m.retire,denied:!!m.denied}})});' : '')
+    + 'chat:{kind:m.destination?.kind,key:m.destination?.key??m.routeKey,path:m.destination?.address??m.path,grant:!!m.token,admin:!!m.adminScreen,retire:!!m.retire,denied:!!m.denied}})});' : '')
   + (clients ? 'if(m.type==="nessie:chat-preview"&&m.token&&m.path)fetch("/__clients-grant",{method:"POST",'
     + 'body:JSON.stringify({path:m.path,owner:m.owner,routeKey:m.routeKey,generation:m.generation,userId:m.userId,'
     + 'teamId:m.teamId,organizationId:m.organizationId,apiOrigin:m.apiOrigin,'
@@ -107,7 +121,7 @@ const server = createServer(async (incoming, response) => {
         const chunks = []
         for await (const chunk of incoming) chunks.push(chunk)
         const value = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-        if (androidChannels && value.chat) {
+        if ((adminFixture || androidChannels) && value.chat) {
           chatEvents.push(value.chat)
           if (chatEvents.length > 40) chatEvents.shift()
         }
@@ -116,7 +130,7 @@ const server = createServer(async (incoming, response) => {
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(adminFixture ? { chatEvents } : {}), ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
       return
     }
     if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
@@ -210,7 +224,16 @@ const server = createServer(async (incoming, response) => {
         response.end(json !== undefined ? JSON.stringify(json) : output)
       }
       const route = { request: () => request, fulfill }
-      await fixtures.respond(route, request)
+      if (adminFixture) {
+        // The device fixture has no provider accounts. The generic navigation fixture
+        // answers some of these requests with an object instead of a model list.
+        if (['/api/v1/agents/models', '/api/v1/integrations/tools', '/api/v1/integrations/mcp/tools']
+          .includes(url.pathname)) return fulfill({ json: { data: [] } })
+        if (url.pathname === '/api/v1/inference/tiers') return fulfill({ json: { data: {
+          referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [],
+        } } })
+      }
+      await (workflows?.respond(route) ?? agentDetails?.respond(route) ?? fixtures.respond(route, request))
       if (!response.headersSent) route.fulfill({ json: { data: [] } })
       return
     }
@@ -269,5 +292,5 @@ const server = createServer(async (incoming, response) => {
     response.end('Native tablet fixture failed')
   }
 })
-const host = clients || dev ? '127.0.0.1' : '0.0.0.0'
+const host = clients || dev || adminFixture ? '127.0.0.1' : '0.0.0.0'
 server.listen(port, host, () => console.log(`Native tablet fixture: http://${host}:${server.address().port}`))

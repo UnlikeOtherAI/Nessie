@@ -11,10 +11,7 @@ import { Input } from '../../shared/FormControls'
 import { UoaBillingCancellationDialog } from './UoaBillingCancellationDialog'
 
 /** One owner for plan actions, whether displayed with an overview or a detailed statement. */
-export const UoaBillingSubscriptionControls = ({ subscription: data, summary = false }: {
-  subscription: BillingOrganisationSubscriptionV1
-  summary?: boolean
-}) => {
+export function useSubscription(data: BillingOrganisationSubscriptionV1, summary = false) {
   const { t } = useTranslation('billing')
   const hosted = useUoaBillingHostedAction()
   const previewAction = useUoaBillingCancellationPreview()
@@ -36,7 +33,7 @@ export const UoaBillingSubscriptionControls = ({ subscription: data, summary = f
     && data.plan.monthly_subscription.seat_policy === 'fixed'
   const actions = data.actions.filter((action) => (!summary || action.id === 'upgrade')
     && (!isAppStoreApp() || action.id === 'cancel'))
-  const run = async (action: BillingOrganisationSubscriptionV1['actions'][number]) => {
+  const run = async (action: BillingOrganisationSubscriptionV1['actions'][number], count = seats) => {
     if (!action.enabled) return
     const context = action.request.body.billing_context
     if (context !== undefined && typeof context !== 'string') { setInvalidAction(true); return }
@@ -46,7 +43,7 @@ export const UoaBillingSubscriptionControls = ({ subscription: data, summary = f
       setPreview(await previewAction.mutateAsync({ billing_context: context }))
       return
     }
-    const quantity = seats ? Number(seats) : NaN
+    const quantity = count ? Number(count) : NaN
     if (action.id === 'upgrade' && fixedSeats
       && (!Number.isSafeInteger(quantity) || quantity < 1 || quantity > 1_000_000)) {
       setSeatError(true)
@@ -65,6 +62,16 @@ export const UoaBillingSubscriptionControls = ({ subscription: data, summary = f
   const error = (invalidAction ? t('statement.actionError') : null)
     ?? billingActionErrorMessage(hosted.error) ?? billingActionErrorMessage(previewAction.error)
   const pending = hosted.isPending || previewAction.isPending || confirmationPending
+  return { t, seats, setSeats, seatError, setSeatError, fixedSeats, actions, pending, run, error,
+    preview, confirmation, confirmAction, close, confirmationPending, confirm }
+}
+
+export const UoaBillingSubscriptionControls = ({ subscription: data, summary = false }: {
+  subscription: BillingOrganisationSubscriptionV1
+  summary?: boolean
+}) => {
+  const { t, seats, setSeats, seatError, setSeatError, fixedSeats, actions, pending, run, error,
+    preview, confirmation, confirmAction, close, confirmationPending, confirm } = useSubscription(data, summary)
   return <section data-testid="uoa-billing-plan-summary" className="grid gap-4">
     <div>
       <h2 className="admin-section-heading">{t('statement.yourPlan')}</h2>

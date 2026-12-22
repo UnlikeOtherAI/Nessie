@@ -20,13 +20,14 @@ import {
 } from '../facades/agent-todos/hooks'
 import { useAgentTriggers } from '../facades/triggers/hooks'
 import { useChannels } from '../facades/channels/hooks'
-import { useApprovalRequests, type ApprovalRequest } from '../facades/approvals/hooks'
+import { useApprovalRequests } from '../facades/approvals/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
 import { useToasts } from '../providers/ToastProvider'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { PageBody } from '../components/shared/PageBody'
 import { QueryState } from '../components/shared/QueryState'
 import { Pill } from '../components/primitives/Pill'
+import { proposalFor, todoChannels, todoFromTemplate } from '../components/features/agents/todos/todo-detail'
 import { TodoInstanceCard } from '../components/features/agents/todos/TodoInstanceCard'
 import { TodoTemplateCard } from '../components/features/agents/todos/TodoTemplateCard'
 import { TodoItemEditor } from '../components/features/agents/todos/TodoItemEditor'
@@ -52,9 +53,7 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const { pushToast } = useToasts()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const { data: channels = [] } = useChannels()
-  const privateHomeAvailable = hasPersonalAgentTodoScope(agent) || channels.some((channel) =>
-    agent.channelIds.includes(channel.id) && channel.type === 'dm'
-    && channel.visibility === 'private' && !channel.isGroupDm && !channel.dmUserId)
+  const { privateHomeAvailable, runnableChannels } = todoChannels(agent, channels, todo?.visibility)
   const canManageTemplates = isOrganizationAdmin || privateHomeAvailable
   const canManageTemplate = template?.visibility === 'private' || isOrganizationAdmin
   const canSchedule = isOrganizationAdmin && holdsTriggers(agent)
@@ -69,11 +68,6 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const runTodo = useRunAgentTodo()
   const [editorMode, setEditorMode] = useState<EditorMode | null>(null)
   const [runChannelId, setRunChannelId] = useState('')
-  const runnableChannels = channels.filter((channel) => agent.channelIds.includes(channel.id)
-    && (todo?.visibility !== 'private' || (channel.type === 'dm'
-      && channel.visibility === 'private' && !channel.isGroupDm && !channel.dmUserId))
-    && (!hasPersonalAgentTodoScope(agent) || channel.systemChannelType ===
-      (agent.agentKind === 'personal_assistant' ? 'personal_assistant' : 'system_agent')))
   useEffect(() => {
     if (runnableChannels.some((channel) => channel.id === runChannelId)) return
     setRunChannelId(runnableChannels[0]?.id ?? '')
@@ -106,16 +100,7 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const saveTodo = async (value: { title: string; steps: AgentTodoTemplateStepInput[];
     templateId?: string; visibility: 'private' | 'team' }) => {
     const sourceTemplate = editorMode === 'create-from-template' ? template : undefined
-    const unchanged = sourceTemplate
-      && value.title === sourceTemplate.name
-      && value.steps.length === sourceTemplate.steps.length
-      && value.steps.every((step, index) => step.title === sourceTemplate.steps[index]?.title
-        && step.instructions === sourceTemplate.steps[index]?.instructions)
-    const targetVisibility = sourceTemplate?.visibility === 'private' ? 'private' : value.visibility
-    const created = await createTodo.mutateAsync(unchanged
-      ? { agentId: agent.id, templateId: sourceTemplate.id, visibility: targetVisibility }
-      : { agentId: agent.id, title: value.title, steps: value.steps,
-        visibility: targetVisibility })
+    const created = await createTodo.mutateAsync(todoFromTemplate(agent.id, sourceTemplate, value))
     if (todo || template) void navigate(`/admin/agents/${agent.id}/todos/${created.id}${location.search}`, { replace: true })
   }
 
@@ -262,10 +247,6 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
     </div>
   )
 }
-
-const proposalFor = (requests: ApprovalRequest[] | undefined, templateId: string): ApprovalRequest | undefined =>
-  requests?.find((approval) => approval.action === 'agent.todo_template.publish'
-    && approval.context?.templateId === templateId)
 
 export const AgentTodoDetailPage = () => {
   const { t } = useTranslation('agents')

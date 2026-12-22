@@ -21,7 +21,7 @@ type AgentDraftSummaryProps = {
  * draft the Agent Designer fills and Advanced edits. Nothing here is a second
  * copy — it is the form, said in five lines.
  */
-export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSummaryProps) => {
+export function useAgentDraftSummary(form: AgentConfigForm) {
   const { t } = useTranslation('agentSetup')
   const webTools = useMemo(() => webAccessTools(form.toolCatalog.groups), [form.toolCatalog.groups])
   const name = form.state.name.trim()
@@ -35,6 +35,11 @@ export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSumma
     t(form.state.visibility === 'private' ? 'draft.private' : 'draft.shared'),
   ].filter((fact): fact is string => Boolean(fact))
 
+  return { t, name, role, started, facts }
+}
+
+export const AgentDraftSummary = ({ form, onEdit, onStartOver }: AgentDraftSummaryProps) => {
+  const { t, name, role, started, facts } = useAgentDraftSummary(form)
   return (
     <aside className="agent-draft-summary" data-testid="agent-draft-summary">
       <div className="agent-draft-summary-label">{t('draft.title')}</div>

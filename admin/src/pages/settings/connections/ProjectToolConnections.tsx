@@ -12,22 +12,7 @@ import {
   type BoardSourceConnectionRecord,
 } from '../../../facades/board-sources/hooks'
 
-/**
- * The accounts a person has connected for project boards: the ways to connect
- * one, and the accounts themselves as rows of the one list. An account's page
- * signs in again, removes it, and lists the projects syncing through it.
- *
- * This is the connection's home: a source in a project *names* one of these,
- * but the authority is the person's, so it is managed here beside their other
- * connected accounts rather than inside somebody's project.
- */
-export const ProjectToolConnections = ({
-  accounts,
-  loading,
-}: {
-  accounts: AccountRecord[]
-  loading: boolean
-}) => {
+export const useProjectConnections = () => {
   const { t } = useTranslation('settingsConnections')
   const { data: providers = [] } = useBoardSourceProviders()
   const startConnection = useStartConnection()
@@ -51,6 +36,26 @@ export const ProjectToolConnections = ({
   const signInProviders = providers.filter((entry) => entry.methods.includes('oauth'))
   const keyOnly = providers.filter((entry) => !entry.methods.includes('oauth') && entry.apiKeyForm)
 
+  return { t, error, startConnection, connect, signInProviders, keyOnly }
+}
+
+/**
+ * The accounts a person has connected for project boards: the ways to connect
+ * one, and the accounts themselves as rows of the one list. An account's page
+ * signs in again, removes it, and lists the projects syncing through it.
+ *
+ * This is the connection's home: a source in a project *names* one of these,
+ * but the authority is the person's, so it is managed here beside their other
+ * connected accounts rather than inside somebody's project.
+ */
+export const ProjectToolConnections = ({
+  accounts,
+  loading,
+}: {
+  accounts: AccountRecord[]
+  loading: boolean
+}) => {
+  const { t, error, startConnection, connect, signInProviders, keyOnly } = useProjectConnections()
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">

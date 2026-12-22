@@ -20,7 +20,8 @@ import { Row, RowList } from '../../shared/RowList'
 import { shownAgentName, useFamilyAssistantName } from '../../shared/assistant-name'
 import { ChannelMessageFeed } from '../channels/ChannelMessageFeed'
 import { buildFeedItems } from '../channels/channel-feed'
-import { MessageAttachmentSourceContext, type MessageAttachmentSource } from '../../shared/message-attachment-source'
+import { MessageAttachmentSourceContext } from '../../shared/message-attachment-source'
+import { supervisedFiles } from '../../../facades/supervision/files'
 import { useSupervisionCopy } from './supervision-copy'
 
 /**
@@ -47,17 +48,6 @@ const noAgents = new Map<string, AgentRecord>()
 const dateLabel = (iso: string, language: string): string =>
   new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(iso))
 
-const supervisionPath = (userId: string, threadId: string): string =>
-  `/api/v1/identity/people/${encodeURIComponent(userId)}/supervision/conversations/${encodeURIComponent(threadId)}`
-
-/** The conversation's files, through the supervisors' own routes: the ordinary check is never widened. */
-const attachmentSourceOf = (userId: string, threadId: string): MessageAttachmentSource => ({
-  listPath: (messageId) => `${supervisionPath(userId, threadId)}/messages/${encodeURIComponent(messageId)}/attachments`,
-  filePath: (attachmentId) => `${supervisionPath(userId, threadId)}/attachments/${encodeURIComponent(attachmentId)}`,
-  thumbnailPath: (attachmentId) =>
-    `${supervisionPath(userId, threadId)}/attachments/${encodeURIComponent(attachmentId)}/thumbnail`,
-})
-
 const ConversationFeed = ({ member, conversation }: {
   member: SupervisedMember
   conversation: SupervisedConversation
@@ -69,7 +59,7 @@ const ConversationFeed = ({ member, conversation }: {
   const identities = useMemo(() => new Map<string, AgentIdentity>(conversation.agents.map((agent) =>
     [agent.id, { id: agent.id, name: shownAgentName(agent, assistantName) }])), [assistantName, conversation.agents])
   const feedItems = useMemo(() => buildFeedItems(query.messages, language), [query.messages, language])
-  const attachments = useMemo(() => attachmentSourceOf(member.userId, conversation.threadId),
+  const attachments = useMemo(() => supervisedFiles(member.userId, conversation.threadId),
     [member.userId, conversation.threadId])
   return (
     <MessageAttachmentSourceContext.Provider value={attachments}>

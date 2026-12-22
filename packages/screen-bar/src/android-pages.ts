@@ -1,3 +1,4 @@
+import { nativeAdminPage } from './admin'
 import { nativeFinanceSection } from './finance'
 import { nativeClientsSectionOf } from './clients'
 import { devSectionForLayout } from './dev'
@@ -38,7 +39,7 @@ export function isComposePage(address: string, besideList = false): boolean {
     })) return false
   } catch { return false }
   if (nativeFinanceSection(address, besideList)) return true
-  if (isComposeSheet(address)) return true
+  if (nativeAdminPage(address) || isComposeSheet(address)) return true
   if (path === '/comms/newsletter/forms' && query === 'new=1') return true
   // Only the Compose inbox reads a search term from its own route. Older
   // presenters keep their installed query contract.

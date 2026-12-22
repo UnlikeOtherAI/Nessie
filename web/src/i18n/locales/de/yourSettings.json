@@ -10,7 +10,8 @@
     "where": {
       "title": "Wo Sie es finden",
       "text": [
-        "Öffnen Sie Ihr Kontomenü → <strong>Deine Einstellungen</strong>."
+        "Öffnen Sie Ihr Kontomenü → <strong>Deine Einstellungen</strong>.",
+        "Wählen Sie unter iOS und Android zuerst Ihr Team und öffnen Sie dann <strong>Admin</strong>. Falls der Eintrag fehlt, schauen Sie unter <strong>Mehr</strong> nach. Ihre Berechtigungen in diesem Team bestimmen, welche Einstellungen Sie ändern können."
       ],
       "items": [
         "<strong>Profil</strong> — wie Sie erscheinen.",

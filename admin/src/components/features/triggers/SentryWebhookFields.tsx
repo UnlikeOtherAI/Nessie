@@ -21,9 +21,9 @@ export type SentryWebhookFieldProps = {
 }
 
 /** The existing webhook editor owns mode and destinations; credentials stay in ephemeral component state. */
-export const SentryWebhookFields = ({
-  form, setForm, secret, setSecret, trigger, webhookUrl,
-}: SentryWebhookFieldProps) => {
+export const useSentryFields = ({
+  form, setForm, trigger, webhookUrl,
+}: Pick<SentryWebhookFieldProps, 'form' | 'setForm' | 'trigger' | 'webhookUrl'>) => {
   const { t } = useTranslation('triggers')
   const settings = (form.webhook ?? getDefaultWebhookState()).settings
   const { data: projects = [] } = useProjects(true)
@@ -53,15 +53,23 @@ export const SentryWebhookFields = ({
     } } }))
   }, [setForm, settings.bugTypeId, types])
 
-  const saveSecret = async () => {
+  const saveSecret = async (secret: string, clear: () => void) => {
     if (!trigger) return
     try {
       await update.mutateAsync({ triggerId: trigger.id, webhookSigningSecret: secret.trim() })
-      setSecret('')
+      clear()
       setSecretResult(t('sentry.secretUpdated'))
     } catch (error) { setSecretResult(formErrorMessage(error, t('sentry.secretFailed'))) }
   }
   const endpoint = trigger ? webhookUrl.replace(/\/webhook$/, '/' + trigger.id + '/webhook') : ''
+  return { t, settings, projects, boards, types, update, secretResult, setSecretResult, patch, patchRoute,
+    saveSecret, endpoint }
+}
+
+export const SentryWebhookFields = (props: SentryWebhookFieldProps) => {
+  const { secret, setSecret, trigger } = props
+  const { t, settings, projects, boards, types, update, secretResult, setSecretResult, patch, patchRoute,
+    saveSecret, endpoint } = useSentryFields(props)
   return <div className="grid gap-4" data-testid="sentry-webhook-fields">
     <div className="grid gap-1.5">
       <label className={fieldLabelClass} htmlFor="sentry-webhook-mode">{t('sentry.mode')}</label>
@@ -131,7 +139,7 @@ export const SentryWebhookFields = ({
         value={secret} onChange={event => { setSecret(event.target.value); setSecretResult(null) }} />
       <p className="text-xs text-[color:var(--tx3)]">{t(trigger ? 'sentry.secretSaved' : 'sentry.secretNeeded')}</p>
       {trigger ? <button className="admin-button admin-button-secondary justify-self-start" type="button"
-        disabled={secret.trim().length < 16 || update.isPending} onClick={() => { void saveSecret() }}>{t('sentry.saveSecret')}</button> : null}
+        disabled={secret.trim().length < 16 || update.isPending} onClick={() => { void saveSecret(secret, () => setSecret('')) }}>{t('sentry.saveSecret')}</button> : null}
       {secretResult ? <p className="text-sm" role="status">{secretResult}</p> : null}
     </div>
     <div className="grid gap-1.5">

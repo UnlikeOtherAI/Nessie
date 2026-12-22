@@ -204,7 +204,8 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                 LocalPageDictation provides transport.dictation) {
                                 AndroidDestination(session)
                             }
-                            if (palette["waitForDirectory"] != "true") LaunchedEffect(id) {
+                            val waitingForAdmin = route.address.startsWith("/admin/") && route.adminScreen == null
+                            if (!waitingForAdmin && palette["waitForDirectory"] != "true") LaunchedEffect(id) {
                                 withFrameNanos { }
                                 session.emit("ready")
                             }

@@ -1,8 +1,6 @@
 import { AGENT_MODEL_TIERS, TOOL_CATEGORIES, type ToolCategoryId } from '@nessie/schemas'
 import {
-  AgentPackageSchema,
   type AgentPackage,
-  type AgentPackageAgent,
   type AgentPackageLevel,
   type AgentTemplateDetail,
 } from '@nessie/schemas/agent-packages'
@@ -16,20 +14,16 @@ import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { Input, Select, Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { modelTierName } from '../model-tiers/tier-copy'
+import { packageWithMember, validateTemplatePackage } from './template-member'
 import { TemplateAgentExtras } from './TemplateAgentExtras'
 import { TemplateProblems } from './TemplateDialogs'
 import {
   linksTo,
-  packageProblems,
   possibleCoordinators,
-  slugFromName,
-  withPackageAgent,
   withoutPackageAgent,
 } from './agent-template-view'
 
 type HandedBy = { from: string; purpose: string }
-
-const slugs = (value: string): string[] => value.split(/[\s,]+/u).map((slug) => slug.trim()).filter(Boolean)
 
 /**
  * Everything about one agent of a template: who it is, who hands it work,
@@ -74,11 +68,9 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
   const complete = [name, role, instructions].every((value) => value.trim()) && linksComplete
 
   const send = (next: AgentPackage) => {
-    const found = packageProblems(next)
-    const parsed = AgentPackageSchema.safeParse(next)
-    if (found.length > 0 || !parsed.success) {
-      setProblems(found.length > 0 ? found
-        : parsed.success ? [] : parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`))
+    const parsed = validateTemplatePackage(next)
+    if (parsed.problems) {
+      setProblems(parsed.problems)
       return
     }
     save.mutate({ package: parsed.data, revision: detail.revision }, { onSuccess: onDone })
@@ -88,28 +80,9 @@ export const TemplateAgentForm = ({ detail, memberId, onDone }: {
     setAttempted(true)
     setProblems([])
     if (!complete) return
-    const id = existing?.id ?? slugFromName(name, new Set(pkg.agents.map((agent) => agent.id)), 30)
-    const agent: AgentPackageAgent = {
-      // Everything this form does not edit travels on as it came: settings, exact tools, documents, checklists.
-      ...(existing ?? {}),
-      id,
-      instructions: instructions.trim(),
-      name: name.trim(),
-      personality: personality.trim(),
-      role: role.trim(),
-    }
-    // A cleared choice is an absent field, never an empty one.
-    if (level) agent.level = level
-    else delete agent.level
-    if (!exactSkills && skill.trim()) agent.skill = skill.trim()
-    else delete agent.skill
-    if (!exactSkills && skill.trim() && slugs(pageSkills).length > 0) agent.pageSkills = slugs(pageSkills)
-    else delete agent.pageSkills
-    if (!exactTools && limitTools) agent.toolCategories = [...categories]
-    else delete agent.toolCategories
-    const next = withPackageAgent(pkg, agent,
-      handedBy.map((link) => ({ from: link.from, purpose: link.purpose.trim() })))
-    send(next)
+    send(packageWithMember(pkg, existing, {
+      name, role, instructions, personality, level, skill, pageSkills, categories, limitTools, handedBy,
+    }))
   }
   const setLink = (index: number, patch: Partial<HandedBy>) =>
     setHandedBy(handedBy.map((link, at) => (at === index ? { ...link, ...patch } : link)))

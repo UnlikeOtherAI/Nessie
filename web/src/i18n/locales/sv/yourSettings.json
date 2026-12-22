@@ -10,7 +10,8 @@
     "where": {
       "title": "Var du hittar det",
       "text": [
-        "Öppna kontomenyn → <strong>Dina inställningar</strong>."
+        "Öppna kontomenyn → <strong>Dina inställningar</strong>.",
+        "Välj ditt team innan du öppnar <strong>Admin</strong> i iOS eller Android. Om du inte ser alternativet kan du leta under <strong>Mer</strong>. Dina behörigheter i teamet avgör vilka inställningar du kan ändra."
       ],
       "items": [
         "<strong>Profil</strong> — hur du visas.",

@@ -73,6 +73,7 @@ how it is put together. They have the same ids in all three halves.
 | Changing saved settings | `example-settings` | grouped rows that save as they change, the saved line, a confirmed destructive action |
 | A channel, a thread, a chat | `example-conversation` | transcript, Earlier messages, dividers, sending and failed messages, the composer |
 | Chat actions, threads and conversation list | `example-chat-actions` | conversation rows, message actions, reactions, reply summary, highlighted attachment, failed/retry, staged composer |
+| Connect steps in a workflow | `example-workflow` | editable graph, labelled outcomes, alternative step list |
 | The front page of a section | `example-dashboard` | stat tiles, a card for work in progress, a short list that links out |
 | One step of a setup | `example-setup` | progress, one decision, the step list, Continue and Back |
 | Anything that opens over a screen | `example-overlays` | sheet, select sheet, confirm, actions, toast |
@@ -174,9 +175,16 @@ The proposed calendar grid and trend chart live on the Lists gallery page. Calen
 an elapsed-time scale and expose labelled events alongside an agenda. Trend charts use a shared
 numeric scale and require a readable data alternative.
 
+## Workflow diagrams
+
+Use the proposed `NessieWorkflowCanvas` for both read-only diagrams and editable workflows.
+The Lists gallery shows a diagram. The workflow example pairs the editor with a step list.
+Keep configuration, validation and save state in the host. Pass only display labels, stable IDs,
+positions and links. Provide a way to select steps and choose destinations without dragging.
+
 ## What is not in it
 
-Code editors, boards with drag and drop, the terminal, the workflow canvas and
+Code editors, boards with drag and drop, the terminal and
 spreadsheets keep their existing renderer or stay on the web. Raise gaps under rule 2.
 
 New native screens use the shared SwiftUI and Compose components from the start. The hybrid

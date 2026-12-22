@@ -1,21 +1,13 @@
 import type { AgentStoreVersionDetail, AgentStoreVersionItem } from '@nessie/schemas'
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
-import {
-  useAgentStoreVersionActions,
-  useAgentStoreVersionItem,
-} from '../../../../facades/agent-store/publish-hooks'
 import { TabBar } from '../../../primitives/TabBar'
 import { ConfirmDialog } from '../../../shared/ConfirmDialog'
 import { FormError } from '../../../shared/FormActions'
 import { Textarea } from '../../../shared/FormControls'
 import { SaveStatus } from '../../../shared/SaveStatus'
-import { useAutosave } from '../../../../hooks/useAutosave'
-import { agentStoreErrorMessage } from '../agent-store-errors'
 import { ListingItemReader } from '../ListingItemReader'
 import { PublishDiff } from './PublishDiff'
 import { PublishFindingRow } from './PublishFindingRow'
-import { itemRevision, orderFindings, publishItemMark, removedTotal } from './publish-view'
+import { usePublishItem } from './usePublishItem'
 
 type Show = 'prepared' | 'changes'
 
@@ -45,35 +37,11 @@ export const PublishItemPanel = ({
   show,
   version,
 }: PublishItemPanelProps) => {
-  const { t } = useTranslation('agentStore')
-  const detail = useAgentStoreVersionItem(version.id, item.id, itemRevision(item))
-  const actions = useAgentStoreVersionActions(version.id)
-  const [draft, setDraft] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [restartOpen, setRestartOpen] = useState(false)
-  const isListing = item.kind === 'listing'
-  const mark = publishItemMark(item)
-  const busy = actions.patchItem.isPending || actions.decideFinding.isPending
-  const text = detail.data?.preparedText ?? ''
-  const source = detail.data?.sourceText ?? null
-  const findings = orderFindings(detail.data?.findings ?? [])
-  const removed = removedTotal(item.removed)
-  const fail = (cause: unknown) =>
-    setError(agentStoreErrorMessage(cause, t, t('publish.saveError')))
-  const patch = (change: Parameters<typeof actions.patchItem.mutate>[0]['patch'], after?: () => void) => {
-    setError(null)
-    actions.patchItem.mutate({ itemId: item.id, patch: change }, { onError: fail, onSuccess: after })
-  }
-  const [editError, setEditError] = useState<string | null>(null)
-  const autosave = useAutosave<{ preparedText: string }>(
-    (change) => actions.patchItem.mutateAsync({ itemId: item.id, patch: { preparedText: change.preparedText } }),
-    (_change, cause) => setEditError(agentStoreErrorMessage(cause, t, t('publish.saveError'))),
-  )
-  const startEditing = () => {
-    if (isListing) onEditListing()
-    else setDraft(text)
-  }
-
+  const {
+    t, detail, actions, draft, setDraft, error, setError, restartOpen, setRestartOpen, isListing, mark, busy,
+    text, source, findings, removed, fail, patch, editError, setEditError, autosave, startEditing,
+    content,
+  } = usePublishItem(version, item, onEditListing)
   return (
     <section className="grid min-w-0 gap-4" data-item-mark={mark} data-testid="publish-item-panel">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -178,7 +146,7 @@ export const PublishItemPanel = ({
         </div>
       ) : show === 'changes' && source !== null && !isListing ? (
         <PublishDiff prepared={text} source={source} />
-      ) : detail.data ? (
+      ) : content ? (
         <ListingItemReader
           marks={item.included ? findings.map((finding) => ({ end: finding.end, start: finding.start })) : []}
           testId="publish-item-text"
@@ -194,7 +162,7 @@ export const PublishItemPanel = ({
             <button
               className="admin-button admin-button-compact admin-button-secondary"
               data-testid="publish-item-edit"
-              disabled={busy || !detail.data}
+              disabled={busy || !content}
               onClick={startEditing}
               type="button"
             >

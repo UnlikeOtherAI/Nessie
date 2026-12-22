@@ -86,6 +86,9 @@
     "codeRejected": "Could not verify the code. Check it or request a new one."
   },
   "avatar": {
+    "horizontal": "Horizontal position",
+    "vertical": "Vertical position",
+    "choosePhoto": "Choose a PNG, JPG or WebP photo up to 5 MB.",
     "saveFailed": "Failed to save photo",
     "removeFailed": "Failed to remove photo",
     "cropperDescription": "Drag to reposition, scroll or use the slider to zoom. The rounded square becomes your photo.",
@@ -674,6 +677,8 @@
     "accessLoadFailed": "We couldn’t load your organization access. Try again in a moment.",
     "accessCheckFailed": "We couldn’t check whether you’re an organization admin. Try again in a moment.",
     "adminOnlyPage": "Only organization admins can see this page.",
+    "applyColour": "Apply color",
+    "removeLogoConfirmation": "This removes the organization’s logo for everyone.",
     "removeLogo": "Remove",
     "logoPermission": "Only organization owners and admins can change the logo.",
     "timeZone": {
@@ -847,6 +852,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Review permissions",
     "t3Launch": {
       "title": "Start coding sessions",
       "description": "Choose the T3 environment this program may use and the Nessie agent whose permissions it may use to start sessions in this team.",
@@ -1165,7 +1171,7 @@
       "production": "Production",
       "sandbox": "Sandbox"
     },
-    "sendTest": "Send test to this iPhone",
+    "sendTest": "Send a test to your last active iPhone",
     "removeApnsBody": "Push notifications through Apple will stop until a new key is uploaded.",
     "removeApnsTitle": "Remove the APNs credential?",
     "feedback": {

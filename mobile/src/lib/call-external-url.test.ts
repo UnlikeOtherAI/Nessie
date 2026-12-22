@@ -5,6 +5,7 @@ import {
   callProviderOrigins,
   isAllowedCallExternalUrl,
   openAllowedCallExternalUrl,
+  openShellExternalUrl,
   webViewNavigationDisposition,
 } from './call-external-url'
 
@@ -97,4 +98,15 @@ test('an embedded frame is still left alone', () => {
     ),
     'allow',
   )
+})
+
+test('Admin can open a blank support email only at the published address', () => {
+  const opened: string[] = []
+  const send = async (url: string) => { opened.push(url) }
+  const address = 'mailto:support@nessie.works'
+  assert.equal(openShellExternalUrl(address, config, send), true)
+  assert.equal(openShellExternalUrl(address + '?body=example', config, send), false)
+  assert.equal(openShellExternalUrl('mailto:other@example.test', config, send), false)
+  assert.equal(openShellExternalUrl('https://meet.google.com/abc-defg-hij', config, send), true)
+  assert.deepEqual(opened, [address, 'https://meet.google.com/abc-defg-hij'])
 })

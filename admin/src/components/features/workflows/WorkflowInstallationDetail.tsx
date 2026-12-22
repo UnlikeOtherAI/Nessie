@@ -53,15 +53,8 @@ type WorkflowInstallationDetailProps = {
   templates: WorkflowTemplateRecord[]
 }
 
-export const WorkflowInstallationDetail = ({
-  canManageTriggers,
-  installation,
-  runsList,
-  onSelectRun,
-  selectedRunId,
-  template,
-  templates,
-}: WorkflowInstallationDetailProps) => {
+export function useInstallationDetail(installation: WorkflowInstallationRecord,
+  runsList: WorkflowInstallationDetailProps['runsList']) {
   const { t } = useTranslation('workflows')
   const runs = runsList.items
   const { data: triggers = [] } = useWorkflowInstallationTriggers(installation.id)
@@ -89,6 +82,21 @@ export const WorkflowInstallationDetail = ({
 
   const canStartRun = installation.active && installation.status !== 'disabled'
 
+  return { t, channels, agents, startRun, isTriggerDialogOpen, setTriggerDialogOpen, channelLabel,
+    sortedRuns, sortedTriggers, canStartRun }
+}
+
+export const WorkflowInstallationDetail = ({
+  canManageTriggers,
+  installation,
+  runsList,
+  onSelectRun,
+  selectedRunId,
+  template,
+  templates,
+}: WorkflowInstallationDetailProps) => {
+  const { t, channels, agents, startRun, isTriggerDialogOpen, setTriggerDialogOpen, channelLabel,
+    sortedRuns, sortedTriggers, canStartRun } = useInstallationDetail(installation, runsList)
   return (
     <div className="grid gap-5">
       <div>

@@ -24,7 +24,7 @@ type Row = {
 
 const round1 = (value: number): number => Math.round(value * 10) / 10
 
-export const ThemeChecks = ({ evaluated }: { evaluated: EvaluatedTheme }) => {
+export function useThemeChecks(evaluated: EvaluatedTheme) {
   const { t } = useTranslation('settings')
   const { tokens } = evaluated
   const guaranteed: Row[] = [
@@ -62,6 +62,12 @@ export const ThemeChecks = ({ evaluated }: { evaluated: EvaluatedTheme }) => {
     ...measured,
   ]
 
+  return rows
+}
+
+export const ThemeChecks = ({ evaluated }: { evaluated: EvaluatedTheme }) => {
+  const { t } = useTranslation('settings')
+  const rows = useThemeChecks(evaluated)
   return (
     <SettingsGroup title={t('organization.checks.title')}>
         {rows.map((row) => (

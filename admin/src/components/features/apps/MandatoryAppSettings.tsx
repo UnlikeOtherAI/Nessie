@@ -5,18 +5,27 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useProjects } from '../../../facades/projects/hooks'
 import { appText } from '../../../i18n/apps'
 
-export function MandatoryAppSettings({ appId }: { appId: string }) {
+export function useMandatoryControls(appId: string) {
   const { settings, save } = useMandatoryAppSettings(appId)
   const [projectId, setProjectId] = useState('')
   const projects = useProjects(settings.data?.manageOrganization === true)
   const state = settings.data
-  if (!state?.manageTeam && !state?.manageOrganization) return null
 
   const control = (scopeType: MandatoryScope) => {
     const project = scopeType === 'project'
-    const rule = state.rules.find(r => r.scopeType === scopeType && (!project || r.scopeId === projectId))
+    const rule = state?.rules.find(r => r.scopeType === scopeType && (!project || r.scopeId === projectId))
     const update = (required: boolean, sortOrder: number) =>
       save.mutate({ scopeType, ...(project ? { projectId } : {}), required, sortOrder })
+    return { project, rule, update }
+  }
+  return { save, state, control, projects, projectId, setProjectId }
+}
+
+export function MandatoryAppSettings({ appId }: { appId: string }) {
+  const { save, state, control: describe, projects, projectId, setProjectId } = useMandatoryControls(appId)
+  if (!state?.manageTeam && !state?.manageOrganization) return null
+  const control = (scopeType: MandatoryScope) => {
+    const { project, rule, update } = describe(scopeType)
     return (
       <div className="flex flex-wrap items-center gap-3" key={scopeType}>
         <label className="flex items-center gap-2">

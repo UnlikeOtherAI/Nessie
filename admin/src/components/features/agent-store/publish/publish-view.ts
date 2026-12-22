@@ -214,3 +214,10 @@ export const firstItemToRead = (groups: readonly PublishItemGroup[]): string | n
 
 export const removedTotal = (removed: AgentStoreVersionItem['removed']): number =>
   removed.people + removed.organisations + removed.links + removed.numbers + removed.other
+
+/** The passage a finding is about, with a little of what surrounds it. */
+export const passage = (text: string, start: number, end: number): string => {
+  const from = Math.max(0, start - 80)
+  const to = Math.min(text.length, end + 80)
+  return `${from > 0 ? '…' : ''}${text.slice(from, to)}${to < text.length ? '…' : ''}`
+}

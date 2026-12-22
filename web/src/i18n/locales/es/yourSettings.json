@@ -10,7 +10,8 @@
     "where": {
       "title": "Dónde encontrarlo",
       "text": [
-        "Abre el menú de tu cuenta → <strong>Tus ajustes</strong>."
+        "Abre el menú de tu cuenta → <strong>Tus ajustes</strong>.",
+        "En iOS y Android, elige tu equipo antes de abrir <strong>Admin</strong>. Si no ves esta opción, búscala en <strong>Más</strong>. Tus permisos en ese equipo determinan qué ajustes puedes cambiar."
       ],
       "items": [
         "<strong>Perfil</strong> — cómo apareces.",

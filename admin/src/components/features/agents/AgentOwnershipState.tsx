@@ -47,14 +47,13 @@ export const agentOwnershipLabel = (agent: AgentRecord, viewer: AgentEditViewer)
     : i18n.t('ownership.teamOwned', { ns: 'agents' })
 }
 
-export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {
+export function useAgentOwnership(agent: AgentRecord) {
   const { t } = useTranslation('agents')
   const viewer = useAgentEditViewer()
   const updateAgent = useUpdateAgent()
   const [pendingAction, setPendingAction] = useState<'transfer' | 'claim' | null>(null)
 
   const state = agentOwnershipState(agent)
-  if (state === 'system') return null
 
   const label = agentOwnershipLabel(agent, viewer)
 
@@ -71,7 +70,7 @@ export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {
           : null
 
   const confirm = () => {
-    if (!pendingAction) return
+    if (!pendingAction || pendingAction !== action) return
     updateAgent.mutate(
       {
         agentId: agent.id,
@@ -81,6 +80,12 @@ export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {
     )
   }
 
+  return { t, updateAgent, pendingAction, setPendingAction, state, label, action, confirm }
+}
+
+export const AgentOwnershipState = ({ agent }: AgentOwnershipStateProps) => {
+  const { t, updateAgent, pendingAction, setPendingAction, state, label, action, confirm } = useAgentOwnership(agent)
+  if (state === 'system') return null
   return (
     <span className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[color:var(--tx3)]">
       <AgentVisibilityPill visibility={agent.visibility} />

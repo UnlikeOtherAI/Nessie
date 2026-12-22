@@ -386,6 +386,7 @@
     "figureCaption": "Sub-aġenti: id-dijagramma turi min jgħaddi xogħol lil min."
   },
   "delete": {
+    "mobile": "Fuq iOS u Android, iftaħ il-menù ħdejn isem l-aġent biex issib l-għażla li tħassru.",
     "title": "Ħassar aġent",
     "text": "Iftaħ <strong>Amministrazzjoni</strong> → <strong>Aġenti</strong> fit-tim tal-aġent. Tista’ tħassar l-aġenti tiegħek stess; sidien tal-organizzazzjoni u amministraturi jistgħu wkoll iħassru aġenti kondiviżi. Uża l-buttuna tat-tħassir fl-ringiela, jew iftaħ l-aġent → <strong>Avvanzat</strong> → <strong>Ħassar dan l-aġent</strong>. Il-konferma toffri <strong>Niżżel ZIP</strong> biex tiżen id-dokumenti tiegħu qabel. Iz-ZIP jinkludi fajls mgħobbija, test tad-dokumenti, spreadsheets u folders, sa 500 oġġett u 60 MiB ta’ kontenut ta’ fajls. It-tniżżil li jfalli iħalli l-aġent u d-dokumenti tiegħu fejn huma. Agħżel <strong>Ħassar l-aġent</strong> biex titneħħa l-aġent u l-folders tad-dokumenti tiegħu, jitħassru t-triggers tiegħu u jitwaqqfu t-tmexxijiet attwali. Messaġġi u referenzi tal-passat jibqgħu taħt <strong>Aġent Irtirat</strong>."
   },

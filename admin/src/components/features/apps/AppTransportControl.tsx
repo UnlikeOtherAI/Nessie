@@ -15,11 +15,7 @@ import { SaveStatus } from '../../shared/SaveStatus'
  * (docs/standards/design-system.md → "Settings save as they change"); a
  * refusal puts back the one in use and says why.
  */
-const TransportForm = ({ appId, current, url }: {
-  appId: string
-  current: 'http' | 'sse'
-  url: string
-}) => {
+export function useTransportForm(appId: string, current: 'http' | 'sse') {
   const [transport, setTransport] = useState(current)
   const [base, setBase] = useState(current)
   // The method in use moved — this page's write landing, or somebody else's: the select follows it.
@@ -37,6 +33,20 @@ const TransportForm = ({ appId, current, url }: {
     },
   )
 
+  const change = (next: 'http' | 'sse') => {
+    setTransport(next)
+    setError(null)
+    if (next !== current) autosave.save({ transport: next })
+  }
+  return { transport, change, error, autosave }
+}
+
+const TransportForm = ({ appId, current, url }: {
+  appId: string
+  current: 'http' | 'sse'
+  url: string
+}) => {
+  const { transport, change, error, autosave } = useTransportForm(appId, current)
   return (
     <div className="grid gap-3">
       <p className="text-sm text-[color:var(--tx2)]">{appText('manage.transportExplanation')}</p>
@@ -47,9 +57,7 @@ const TransportForm = ({ appId, current, url }: {
       <FormField label={appText('manage.transportLabel')}>
         <Select onChange={(event) => {
           const next = event.target.value as 'http' | 'sse'
-          setTransport(next)
-          setError(null)
-          if (next !== current) autosave.save({ transport: next })
+          change(next)
         }} value={transport}>
           <option value="http">{appText('manage.transportHttp')}</option>
           <option value="sse">{appText('manage.transportSse')}</option>

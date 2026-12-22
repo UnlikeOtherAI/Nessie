@@ -66,15 +66,9 @@ export const mcpToolRegistryKey = (
 export const toolPolicyTargetsKeyPrefix =
   [...mcpKeys.tools, 'policy-targets'] as const
 
-export const toolPolicyTargetsKey = (scope: {
-  isOrganizationAdmin: boolean
-  organizationId: string
-  userId: string
-}) => [
+export const toolPolicyTargetsKey = (scope: IntegrationQueryScope) => [
   ...toolPolicyTargetsKeyPrefix,
-  scope.organizationId,
-  scope.userId,
-  scope.isOrganizationAdmin ? 'admin' : 'member',
+  ...scopeParts(scope),
 ] as const
 
 export const DEEP_CRM_APP_PATH = '/admin/apps/deep-crm'

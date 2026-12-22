@@ -35,15 +35,9 @@ import { useAuthorizationTeamSteps } from './useAuthorizationTeamSteps'
  * are added after Allow, one switch at a time (`useAuthorizationTeamSteps`),
  * and the browser leaves once they are.
  */
-export const AuthorizeProgramDialog = ({
-  onClose,
-  standalone = false,
-  requestId,
-}: {
-  onClose: () => void
-  standalone?: boolean
-  requestId: string
-}) => {
+export function useAuthorization({ onClose, requestId, standalone = false }: {
+  onClose: () => void; requestId: string; standalone?: boolean
+}) {
   const { t } = useTranslation('settings')
   const { me } = useAuthSession()
   const pending = usePendingAgentOAuthAuthorization(requestId)
@@ -129,6 +123,23 @@ export const AuthorizeProgramDialog = ({
   const currentTeam = activeTeam(me)?.label
   const otherTeamCount = useMemo(() => countOtherProgramTeams(me), [me])
 
+  return { t, me, pending, tenantReady, actionError, handoff, returnToProgram, selection, granted, allTeams,
+    teamAvatar, chooseAllTeams, mailboxes, setMailboxes, progress, stepping, steps, submit, busy, choosingMail,
+    currentTeam, otherTeamCount }
+}
+
+export const AuthorizeProgramDialog = ({
+  onClose,
+  standalone = false,
+  requestId,
+}: {
+  onClose: () => void
+  standalone?: boolean
+  requestId: string
+}) => {
+  const { t, me, pending, tenantReady, actionError, handoff, returnToProgram, selection, granted, allTeams,
+    teamAvatar, chooseAllTeams, mailboxes, setMailboxes, progress, stepping, steps, submit, busy, choosingMail,
+    currentTeam, otherTeamCount } = useAuthorization({ onClose, requestId, standalone })
   if (standalone && pending.isPending) return <EntryHold identity={openingTeamIdentity({ me })} />
 
   if (handoff) {

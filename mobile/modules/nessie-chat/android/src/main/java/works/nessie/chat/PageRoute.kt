@@ -26,7 +26,7 @@ internal data class PageRoute(val owner: String, val address: String, val team: 
     val messageLinkEntry: String = "", val teams: List<JSONObject> = emptyList(),
     val sections: JSONObject? = null, val accounts: List<JSONObject> = emptyList(),
     val adminOrigin: String = origin, val teamGoogleReviewURL: String? = null, val highlightMessageId: String = "",
-    val nativeBrowserClientId: String? = null)
+    val nativeBrowserClientId: String? = null, val adminScreen: JSONObject? = null)
 internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code) {
     val details get() = detail?.optJSONObject("details")
 }
@@ -162,9 +162,13 @@ internal class PageSession(
     suspend fun post(path: String, body: JSONObject) = page(path, body).obj("data")
     suspend fun upload(
         uri: String, name: String, mimeType: String, path: String = "/api/v1/knowledge/uploads", maxBytes: Long = Long.MAX_VALUE,
+        method: String = "POST", fields: Map<String, String> = emptyMap(),
     ): JSONObject {
-        val wire = perform(mapOf("kind" to "upload", "path" to path, "method" to "POST", "uri" to uri,
-            "name" to name, "mimeType" to mimeType, "maxBytes" to maxBytes.toString()))
+        require(method == "POST" || method == "PUT")
+        val options = mutableMapOf("kind" to "upload", "path" to path, "method" to method, "uri" to uri,
+            "name" to name, "mimeType" to mimeType, "maxBytes" to maxBytes.toString())
+        if (fields.isNotEmpty()) options["fields"] = JSONObject(fields).toString()
+        val wire = perform(options)
         return JSONObject(wire).getJSONObject("data")
     }
     suspend fun download(path: String, name: String, maxBytes: Long = Long.MAX_VALUE) =

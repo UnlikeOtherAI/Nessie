@@ -11,7 +11,7 @@ import {
   statusWordLabel,
 } from '../src/components/features/accounts/account-presentation'
 import i18n, { initializeLocalization } from '../src/i18n/i18n'
-import { INTEGRATIONS, integrationFor, integrationPath } from '../src/pages/admin/integrations/integrations'
+import { INTEGRATIONS, integrationFor, integrationPath } from '../src/components/features/apps/integrations'
 
 // How an account is said on screen, and the Integrations shelf's registry:
 // the five status words, who may use an account in words, where its page is,

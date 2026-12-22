@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Icon } from '../../primitives/icons'
 import {
   LEARNED_SECTIONS,
+  listingItemCopy,
   groupItems,
   learnedSection,
   type LearnedSection,
@@ -44,34 +45,7 @@ export const ListingItemList = <TItem extends AgentListingItemSummary>({
     () => new Set(initialItemId && items.some((item) => item.id === initialItemId) ? [initialItemId] : []),
   )
   const groups = groupItems(items)
-  const groupLabel: Record<AgentStoreItemGroup, string> = {
-    checklists: t('listing.groupChecklists'),
-    documents: t('listing.groupDocuments'),
-    instructions: t('listing.groupInstructions'),
-    learned: t('listing.groupLearned'),
-    listing: t('publish.groupListing'),
-    schedules: t('listing.groupSchedules'),
-  }
-  const sectionLabel: Record<LearnedSection, string> = {
-    examples: t('listing.learnedExamples'),
-    lessons: t('listing.learnedLessons'),
-    procedures: t('listing.learnedProcedures'),
-  }
-  const detail = (item: TItem): string | null => {
-    if (item.kind === 'identity') return t('listing.kindIdentity')
-    if (item.kind === 'working_rules') return t('listing.kindWorkingRules')
-    if (item.kind === 'document' && item.documentRole) {
-      const role = {
-        example: t('listing.roleExample'),
-        experience: t('listing.roleExperience'),
-        knowledge: t('listing.roleKnowledge'),
-        procedure: t('listing.roleProcedure'),
-        template: t('listing.roleTemplate'),
-      }[item.documentRole]
-      return item.folder ? `${role} · ${item.folder}` : role
-    }
-    return null
-  }
+  const { groupLabel, sectionLabel, detail } = listingItemCopy(t)
   const toggle = (item: TItem) => {
     setOpen((current) => {
       const next = new Set(current)

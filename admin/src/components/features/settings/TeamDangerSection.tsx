@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useArchiveConfirmation } from './useArchiveConfirmation'
 import { useTranslation } from 'react-i18next'
 import { ConfirmDialog } from '../../shared/ConfirmDialog'
 import { SettingsGroup, SettingsRow } from '../../shared/SettingsRows'
@@ -16,33 +16,14 @@ export const TeamDangerSection = (props: TeamDangerProps) => <TeamDangerAction k
 /** Both confirmations belong to this exact team; only the second submits. */
 const TeamDangerAction = ({ teamName, onArchive }: TeamDangerProps) => {
   const { t } = useTranslation('settings')
-  const [step, setStep] = useState<0 | 1 | 2>(0)
-  const [pending, setPending] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const submitting = useRef(false)
-  const requestId = useRef<string | null>(null)
-  const confirm = async () => {
-    if (submitting.current) return
-    submitting.current = true
-    setPending(true)
-    setFailed(false)
-    try {
-      requestId.current ??= crypto.randomUUID()
-      await onArchive(requestId.current)
-    } catch {
-      setFailed(true)
-    } finally {
-      submitting.current = false
-      setPending(false)
-    }
-  }
+  const { step, pending, failed, close, begin, advance } = useArchiveConfirmation(onArchive)
 
   return <>
     <SettingsGroup title={t('danger.deleteTeam')} description={t('danger.description', { team: teamName })}>
       <p className="px-4 py-3 text-sm text-[color:var(--tx2)]">{t('danger.sharedScope')}</p>
       <SettingsRow title={teamName} description={t('danger.retention')}>
         <button className="admin-button admin-button-danger" data-testid="team-danger-delete" type="button"
-          onClick={() => { setFailed(false); setStep(1) }}>
+          onClick={begin}>
           {t('danger.deleteTeam')}
         </button>
       </SettingsRow>
@@ -58,10 +39,7 @@ const TeamDangerAction = ({ teamName, onArchive }: TeamDangerProps) => {
       confirmLabel={t(pending ? 'danger.stopping' : failed ? 'danger.retry'
         : step === 1 ? 'danger.firstConfirm' : 'danger.finalConfirm')}
       destructive pending={pending} followUp={step === 2} stackActionsOnPhone
-      onCancel={() => { setFailed(false); setStep(0) }}
-      onConfirm={() => {
-        if (step === 1) setStep(2)
-        else void confirm()
-      }} />
+      onCancel={close}
+      onConfirm={advance} />
   </>
 }

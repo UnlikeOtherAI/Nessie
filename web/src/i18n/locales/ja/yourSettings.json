@@ -10,7 +10,8 @@
     "where": {
       "title": "場所",
       "text": [
-        "アカウントメニュー → <strong>あなたの設定</strong> を開きます。"
+        "アカウントメニュー → <strong>あなたの設定</strong> を開きます。",
+        "iOS と Android では、チームを選んでから <strong>管理</strong> を開きます。見当たらない場合は、<strong>その他</strong> を確認してください。変更できる設定は、そのチームでの権限によって異なります。"
       ],
       "items": [
         "<strong>プロフィール</strong> — 表示のされ方。",

@@ -40,12 +40,14 @@ const useReviewPolling = (application: SmsApplication, active: boolean) => {
 }
 
 /** One application form, shared by the acquisition wizard and its saved detail. */
-export const ApplicationStep = ({ application, business, step, onStep, onBack, onDone, inWizard = false }: {
+export type ApplicationProps = {
   application: SmsApplication; business: SmsBusiness; step: string
   onStep: (step: 'requirements' | 'verification' | 'review' | 'chooseNumber') => void; onBack?: () => void; onDone?: () => void
   /** In Add number an approval moves straight on to choosing the number. */
   inWizard?: boolean
-}) => {
+}
+
+export const useApplicationStep = ({ application, business, step, onStep, inWizard = false }: ApplicationProps) => {
   const isOperator = useIsSuperAdmin()
   const { t, i18n } = useTranslation('sms')
   const action = useSmsAction()
@@ -70,6 +72,35 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
     : application.status === 'approved' ? 'approvalReady' : 'pendingExplanation'
   const reviewTitle = application.status === 'expired' ? 'status.expired' : editable ? 'reviewApplication'
     : application.status === 'approved' ? 'approvalReady' : 'applicationSubmitted'
+  const submit = (mismatch: boolean) => {
+    if (!editable || !verified || action.isPending || draft.saving) return
+    const missing = !contactEmail.trim()
+    const invalid = !missing && mismatch
+    setContactEmailError(missing ? commonT('required') : invalid ? t('contactEmailInvalid') : undefined)
+    if (missing || invalid) return
+    void draft.run(async (row) => {
+      const signature = JSON.stringify([row.id, row.revision, contactEmail.trim()])
+      const held = submission.draft?.signature === signature ? submission.draft
+        : { signature, idempotencyKey: crypto.randomUUID() }
+      submission.setDraft(held)
+      await submission.flush()
+      await action.mutateAsync({ path: 'applications/' + row.id + '/submit', body: {
+        revision: row.revision, contactEmail: contactEmail.trim(), idempotencyKey: held.idempotencyKey,
+      } })
+    }).catch(() => undefined)
+  }
+  return {
+    t, i18n, action, formId, contactEmail, contactEmailError, setContactEmailError, contactEmailInput, draft,
+    editable, verified, statusExplanation, reviewTitle, submit,
+  }
+}
+
+export const ApplicationStep = (props: ApplicationProps) => {
+  const { application, business, step, onStep, onBack, onDone } = props
+  const {
+    t, i18n, action, formId, contactEmail, contactEmailError, setContactEmailError, contactEmailInput, draft,
+    editable, verified, statusExplanation, reviewTitle, submit,
+  } = useApplicationStep(props)
   if (application.operation && ['pending', 'dispatching', 'uncertain'].includes(application.operation.state)) {
     const title = application.operation.state === 'uncertain' ? 'applicationSubmissionUnconfirmed'
       : application.operation.state === 'pending' ? 'applicationSubmissionInterrupted' : 'applicationSubmissionInProgress'
@@ -106,20 +137,7 @@ export const ApplicationStep = ({ application, business, step, onStep, onBack, o
       <ApplicationSummary application={{ ...application, contactEmail: null }} business={business} />
       <form id={formId} noValidate onSubmit={(event) => {
         event.preventDefault()
-        const missing = !contactEmail.trim()
-        const invalid = !missing && Boolean(contactEmailInput.current?.validity.typeMismatch)
-        setContactEmailError(missing ? commonT('required') : invalid ? t('contactEmailInvalid') : undefined)
-        if (missing || invalid) return
-        void draft.run(async (row) => {
-          const signature = JSON.stringify([row.id, row.revision, contactEmail.trim()])
-          const held = submission.draft?.signature === signature ? submission.draft
-            : { signature, idempotencyKey: crypto.randomUUID() }
-          submission.setDraft(held)
-          await submission.flush()
-          await action.mutateAsync({ path: 'applications/' + row.id + '/submit', body: {
-            revision: row.revision, contactEmail: contactEmail.trim(), idempotencyKey: held.idempotencyKey,
-          } })
-        }).catch(() => undefined)
+        submit(Boolean(contactEmailInput.current?.validity.typeMismatch))
       }}>
         <FormField error={contactEmailError} label={t('applicationContactEmail')} help={t('applicationContactEmailHelp')} required>
           <Input ref={contactEmailInput} type="email" value={contactEmail}

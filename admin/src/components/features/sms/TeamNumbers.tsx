@@ -15,7 +15,7 @@ import { NumberScopePill } from './NumberScopePill'
 import { NumberOwner } from './NumberOwner'
 import { NumberCalls } from './NumberCalls'
 
-const TeamNumberList = ({ teamId }: { teamId: string }) => {
+export const useTeamNumberList = (teamId: string) => {
   const { t } = useTranslation('sms')
   const directory = useSmsDirectory(teamId)
   const navigate = useOpenRoute()
@@ -29,6 +29,11 @@ const TeamNumberList = ({ teamId }: { teamId: string }) => {
       ? number.automaticReplies ? personalAssistant : t('numberChooseTextResponder')
       : t('clientsInbox'))
   }
+  return { t, directory, navigate, destination }
+}
+
+const TeamNumberList = ({ teamId }: { teamId: string }) => {
+  const { t, directory, navigate, destination } = useTeamNumberList(teamId)
   return <SmsQuery query={directory}>{() => <>
     <p className="text-sm text-[color:var(--tx2)]">{t('teamAssignmentExplanation')}</p>
     <DataTable label={t('phoneNumbers')} layout="fixed" expandable={false} rows={directory.data?.numbers ?? []}

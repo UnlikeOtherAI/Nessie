@@ -43,10 +43,15 @@ private fun DevT3Section(session: PageSession, actions: PageActions) {
 
 @Composable
 private fun DevReportedSessions(session: PageSession, actions: PageActions, machine: String?, withT3: Boolean) {
-    var source by remember(machine) { mutableStateOf(session.uri.getQueryParameter("source")
+    var source by remember(machine, session.route.address) { mutableStateOf(session.uri.getQueryParameter("source")
         ?.takeIf { it in setOf("all", "codex", "claude", "t3") } ?: "all") }
     DevChoice(session.dev("executors.catalog.source"), source, listOf("all", "t3", "codex", "claude")
-        .map { it to session.dev("executors.catalog.sources.$it") }, true) { source = it }
+        .map { it to session.dev("executors.catalog.sources.$it") }, true) { next ->
+        if (session.uri.path == "/admin/computers/sessions") {
+            if (next != source) session.open(if (next == "all") "/admin/computers/sessions"
+                else "/admin/computers/sessions?source=$next")
+        } else source = next
+    }
     if (withT3 && source in setOf("all", "t3")) DevT3Sessions(session, machine, actions)
     if (source == "t3") return
     fun address(provider: String = "", cursor: String = "") =
@@ -63,7 +68,11 @@ private fun DevReportedSessions(session: PageSession, actions: PageActions, mach
                         val seen = mutableSetOf<String>()
                         @Composable fun page(rows: JSONObject, index: Int) {
                             for (row in rows.rows("rows")) {
-                                val path = "/dev/${segment(row.text("executorId"))}/${segment(row.text("sessionId"))}?source=$provider"
+                                val computer = segment(row.text("executorId"))
+                                val identifier = segment(row.text("sessionId"))
+                                val target = if (session.uri.pathSegments.firstOrNull() == "admin")
+                                    "/admin/computers/$computer/sessions/$identifier" else "/dev/$computer/$identifier"
+                                val path = "$target?source=${segment(provider)}"
                                 if (!seen.add(path)) continue
                                 NessieListRow(row.text("title"), subtitle = devDetails(row.text("executorLabel"), row.text("model")),
                                     meta = session.copy.date(row.text("updatedAt")), accessory = NessieRowAccessory.Chevron,

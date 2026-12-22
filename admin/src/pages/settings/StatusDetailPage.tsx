@@ -17,7 +17,7 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { Switch } from '../../components/primitives/Switch'
 import { StatusEmojiPicker } from './statuses/StatusEmojiPicker'
 import { StatusScheduleForm } from './statuses/StatusScheduleForm'
-import { groupStatusSchedules } from './statuses/status-presentation'
+import { groupStatusSchedules } from '../../components/features/statuses/status-presentation'
 import { useAutosave } from '../../hooks/useAutosave'
 
 type StatusPatch = { clearAfterMinutes?: number | null; emoji?: string | null; label?: string }

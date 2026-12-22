@@ -10,7 +10,8 @@
     "where": {
       "title": "Kur to atrast",
       "text": [
-        "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong>."
+        "Atveriet konta izvēlni → <strong>Jūsu iestatījumi</strong>.",
+        "iOS un Android ierīcēs vispirms izvēlieties komandu un tad atveriet sadaļu <strong>Admin</strong>. Ja tā nav redzama, meklējiet to sadaļā <strong>Vairāk</strong>. Jūsu tiesības šajā komandā nosaka, kurus iestatījumus varat mainīt."
       ],
       "items": [
         "<strong>Profils</strong> — kā jūs izskatāties.",

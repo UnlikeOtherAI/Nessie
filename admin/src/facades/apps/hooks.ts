@@ -98,7 +98,6 @@ export const nessieAppsTotal = (page: AppListResponse): number =>
 export const useApp = (slug: string | undefined) =>
   useApiQuery<AppDetailRecord>({
     enabled: Boolean(slug),
-    keepPrevious: true,
     queryFn: (apiClient) => fetchApp(apiClient, slug ?? ''),
     queryKey: appKeys.detail(slug),
   })

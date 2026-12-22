@@ -8,10 +8,13 @@ struct DevPage: View {
   let path: String
   let action: ChatAction
   @State private var visible = false
+  @State private var catalogRevision = 0
 
   var body: some View {
     Group {
-      if let route = DevRoute(path: path) {
+      if api.isAdminPage, let view = api.adminScreen?.screen.sessionView {
+        adminSessions(view).navigationBarTitleDisplayMode(.inline)
+      } else if let route = DevRoute(path: path) {
         page(route).navigationBarTitleDisplayMode(.inline)
       } else {
         ClientsUnavailableView()
@@ -33,6 +36,30 @@ struct DevPage: View {
     action("navigate", path)
   }
 
+  @ViewBuilder private func adminSessions(_ view: AdminSnapshot.SessionView) -> some View {
+    let parts = ChatPath.parts(path)
+    if view == .catalog && parts == ["admin", "computers", "sessions"] {
+      NativeAdminPage(api: api, action: action) {
+        DevCatalog(api: api, machine: nil, revision: catalogRevision, navigate: navigate)
+      }
+      .refreshable { catalogRevision += 1 }
+    } else if view == .detail, parts.count == 5, parts[0] == "admin", parts[1] == "computers",
+      parts[3] == "sessions", let machine = parts[2].removingPercentEncoding,
+      let identifier = parts[4].removingPercentEncoding {
+      session(machine, identifier, source: ChatPath.query(path, "source"))
+    } else {
+      ClientsUnavailableView()
+    }
+  }
+
+  @ViewBuilder private func session(_ machine: String, _ identifier: String, source: String?) -> some View {
+    if source == "local-t3" {
+      DevT3SessionDetailPage(api: api, executorID: machine, threadID: identifier, navigate: navigate)
+    } else {
+      DevComputerSession(api: api, machine: machine, session: identifier, source: source)
+    }
+  }
+
   @ViewBuilder private func page(_ route: DevRoute) -> some View {
     switch route.section {
     case .work: DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
@@ -43,11 +70,7 @@ struct DevPage: View {
     case .deepTest, .deepAgreement:
       DevDeepTest(api: api, agreement: route.section == .deepAgreement, open: navigate)
     case .session:
-      if route.query["source"] == "local-t3" {
-        DevT3SessionDetailPage(api: api, executorID: route.value(1), threadID: route.value(2), navigate: navigate)
-      } else {
-        DevComputerSession(api: api, machine: route.value(1), session: route.value(2), source: route.query["source"])
-      }
+      session(route.value(1), route.value(2), source: route.query["source"])
     case .ticket: DevTicketPage(api: api, taskID: route.value(2), navigate: navigate)
     case .sessionLog: DevSessionLogPage(api: api, sessionID: route.value(4))
     case .machines:

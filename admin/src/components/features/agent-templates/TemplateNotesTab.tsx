@@ -1,6 +1,5 @@
 import {
   AGENT_PACKAGE_NOTE_MAX_CHARS,
-  type AgentPackage,
   type AgentTemplateDetail,
 } from '@nessie/schemas/agent-packages'
 import { useState, type FormEvent } from 'react'
@@ -11,6 +10,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Textarea } from '../../shared/FormControls'
 import { FormField } from '../../shared/FormField'
 import { Section } from '../../shared/PageBody'
+import { templateNotes } from './template-offer'
 import { TemplateProblems } from './TemplateDialogs'
 
 /**
@@ -29,12 +29,7 @@ export const TemplateNotesTab = ({ detail }: { detail: AgentTemplateDetail }) =>
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const next: AgentPackage = { ...detail.draft }
-    // An emptied note is an absent one: a package with neither opens no first conversation.
-    if (install.trim()) next.install = install.trim()
-    else delete next.install
-    if (afterImport.trim()) next.afterImport = afterImport.trim()
-    else delete next.afterImport
+    const next = templateNotes(detail.draft, install, afterImport)
     save.mutate({ package: next, revision: detail.revision })
   }
 

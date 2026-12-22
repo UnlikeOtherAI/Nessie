@@ -11,6 +11,12 @@ struct ListsPage: View {
   @State private var event = ""
 
   var body: some View {
+    Specimen("NessieWorkflowCanvas", "Read a workflow without moving steps.") {
+      NessieWorkflowCanvas(
+        nodes: [NessieWorkflowNode(id: "run", position: .zero, title: "Check deliveries", output: false)],
+        links: [], labels: workflowLabels, onSelect: { _ in }, onLink: { _ in }
+      )
+    }
     Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
       NessieCalendarGrid(ticks: calendarTicks, lanes: calendarLanes { event = $0 })
       if !event.isEmpty { Text(event).nessieText(.captionStrong) }

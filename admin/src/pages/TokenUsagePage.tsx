@@ -29,7 +29,7 @@ import { RedirectRoute } from '../navigation/RedirectRoute'
  * the selected team identifies the actor, never the financial aggregation.
  * Legacy personal addresses reach this same gate and disclose no member finances.
  */
-export const BillingPage = () => {
+export function useBillingPage() {
   const { t } = useTranslation('billing')
   const { me } = useAuthSession()
   const billingCapability = useUoaBillingCapability()
@@ -54,6 +54,13 @@ export const BillingPage = () => {
   const regionIntent = useConsumedIntent(BILLING_REGION_INTENT, { enabled: canManage })
   const regionFirst = regionIntent.value === 'unset'
   const regionView = useBillingRegion({ enabled: canManage }).data
+  return { t, me, billingCapability, canManage, canReadTeam, paymentRefresh, purchaseStatus, needsAttention,
+    returnTone, continuePaymentError, returnPath, showReturn, regionFirst, regionView } as const
+}
+
+export const BillingPage = () => {
+  const { t, me, billingCapability, canManage, canReadTeam, paymentRefresh, purchaseStatus, needsAttention,
+    returnTone, continuePaymentError, returnPath, showReturn, regionFirst, regionView } = useBillingPage()
   const regionSection = !regionView?.region && <BillingRegionChoice title={t('region.title')} unsetNotice={regionFirst
     ? <Notice padding="lg" role="alert" tone="warning">
       <div className="font-semibold text-[color:var(--tx)]">{t('region.unsetTitle')}</div>

@@ -13,9 +13,7 @@ export const isSeatBillingError = (error: unknown): error is ApiClientError =>
     || (error.status === 402 && error.code === 'MEMBER_BILLING_REQUIRED')
     || ([402, 409].includes(error.status) && error.code === 'SEAT_PAYMENT_REQUIRED'))
 
-export const MemberSeatNotice = ({ error, onClose }: {
-  error: ApiClientError; onClose: () => void
-}) => {
+export function useSeatNotice(error: ApiClientError) {
   const { t } = useTranslation('settings')
   const capability = useUoaBillingCapability()
   const openRoute = useOpenRoute()
@@ -28,6 +26,13 @@ export const MemberSeatNotice = ({ error, onClose }: {
   const recovery = error.code === 'BILLING_SETUP_REQUIRED' ? 'members.invite.setupRecovery'
     : error.code === 'MEMBER_BILLING_REQUIRED' ? 'members.invite.billingReviewRecovery'
       : error.code === 'SEAT_PAYMENT_REQUIRED' ? 'members.invite.paymentRecovery' : 'members.invite.seatRecovery'
+  return { t, capability, openRoute, financialDetails, canManage, title, recovery }
+}
+
+export const MemberSeatNotice = ({ error, onClose }: {
+  error: ApiClientError; onClose: () => void
+}) => {
+  const { t, capability, openRoute, financialDetails, canManage, title, recovery } = useSeatNotice(error)
   return <Notice tone="warning" role="alert">
     <div className="grid gap-2">
       <strong>{!financialDetails ? t('members.invite.accessProblem') : t(title)}</strong>

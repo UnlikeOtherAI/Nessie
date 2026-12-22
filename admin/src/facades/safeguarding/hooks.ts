@@ -16,8 +16,12 @@ export const useIsSafeguardingReviewer = (): boolean => {
 
 const casePath = (caseId: string): string => `/api/v1/identity/safeguarding/cases/${encodeURIComponent(caseId)}`
 
+// Recheck external reviewer access on each visit and release inactive records immediately.
+const reviewRead = { gcTime: 0, refetchOnMount: 'always' } as const
+
 export const useSafeguardingCases = (status: SafeguardingCaseStatus, enabled: boolean) =>
   useApiQuery<SafeguardingCaseList>({
+    ...reviewRead,
     enabled,
     path: `/api/v1/identity/safeguarding/cases?status=${status}`,
     queryKey: safeguardingKeys.list(status),
@@ -25,6 +29,7 @@ export const useSafeguardingCases = (status: SafeguardingCaseStatus, enabled: bo
 
 export const useSafeguardingCase = (caseId: string | undefined, enabled: boolean) =>
   useApiQuery<SafeguardingCaseDetail>({
+    ...reviewRead,
     enabled: enabled && Boolean(caseId),
     path: casePath(caseId ?? ''),
     queryKey: safeguardingKeys.case(caseId ?? ''),
@@ -33,6 +38,7 @@ export const useSafeguardingCase = (caseId: string | undefined, enabled: boolean
 
 export const useSafeguardingConversation = (caseId: string | undefined, enabled: boolean) =>
   useApiQuery<SafeguardingCaseConversation>({
+    ...reviewRead,
     enabled: enabled && Boolean(caseId),
     path: `${casePath(caseId ?? '')}/conversation`,
     queryKey: safeguardingKeys.conversation(caseId ?? ''),

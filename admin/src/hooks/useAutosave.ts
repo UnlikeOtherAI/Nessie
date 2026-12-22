@@ -73,15 +73,20 @@ export const useAutosave = <Patch extends object>(
   }, [queue])
 
   const rest = useRef<{ patch: Patch | null; timer: number | null }>({ patch: null, timer: null })
-  const flush = useCallback(() => {
+  const clearPending = useCallback(() => {
     if (rest.current.timer !== null) {
       window.clearTimeout(rest.current.timer)
       rest.current.timer = null
     }
-    const patch = rest.current.patch
     rest.current.patch = null
-    if (patch) save(patch)
-  }, [save])
+    failed.current = null
+  }, [])
+  const flush = useCallback(() => {
+    const patch = rest.current.patch
+    if (!patch) return
+    clearPending()
+    save(patch)
+  }, [clearPending, save])
   const saveAfterRest = useCallback((patch: Patch, restMs = AUTOSAVE_REST_MS) => {
     rest.current.patch = { ...(rest.current.patch ?? {}), ...patch } as Patch
     if (rest.current.timer !== null) window.clearTimeout(rest.current.timer)
@@ -95,5 +100,5 @@ export const useAutosave = <Patch extends object>(
     if (patch) save(patch)
   }, [save])
 
-  return { error, flush, retry, save, saveAfterRest, state }
+  return { clearPending, error, flush, retry, save, saveAfterRest, state }
 }

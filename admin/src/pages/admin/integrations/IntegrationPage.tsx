@@ -6,12 +6,10 @@ import { EmptyState } from '../../../components/shared/EmptyState'
 import { Section } from '../../../components/shared/PageBody'
 import { SettingsPanel } from '../../../components/shared/SettingsPanel'
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from '../../../components/shared/SettingsRows'
-import { useAccounts } from '../../../facades/accounts/hooks'
-import { useSlackPostingEnabled } from '../../../facades/connections/hooks'
-import { useIsOrganizationAdmin } from '../../../facades/auth/hooks'
 import { useTranslation } from 'react-i18next'
 import { IntegrationConnect } from './IntegrationConnect'
-import { integrationFor, type Integration, type IntegrationWay } from './integrations'
+import type { Integration, IntegrationWay } from '../../../components/features/apps/integrations'
+import { HAS_ACCOUNTS, useIntegration } from '../../../components/features/apps/useIntegration'
 
 /**
  * One integration's page (`/admin/apps/integrations/:slug`, plan §6.3): what
@@ -62,24 +60,15 @@ const Ways = ({ integration, integrationName, t }: {
   </div>
 )
 
-/** Research, local models and memory are switched on, not signed in to: none has accounts to list. */
-const HAS_ACCOUNTS = (integration: Integration): boolean =>
-  integration.slug !== 'deep-water' && integration.slug !== 'local-ai' && integration.slug !== 'memory'
-
 export const IntegrationPage = () => {
   const navigate = useOpenRoute()
   const { t } = useTranslation('settingsConnections')
   const { slug } = useParams<{ slug?: string }>()
   const { state } = useLocation()
-  const integration = integrationFor(slug)
-  const isManager = useIsOrganizationAdmin()
-  const mine = useAccounts('me', integration !== null && HAS_ACCOUNTS(integration))
-  // The company's own cloud browser account is an owner's or admin's to see.
-  const company = useAccounts('organisation', isManager && integration?.slug === 'cloud-browser')
-  const enabled = { slackPosting: useSlackPostingEnabled() }
+  const model = useIntegration(slug)
   const back = () => void navigate('/admin/apps')
 
-  if (!integration) {
+  if (!model) {
     return (
       <SettingsPanel backLabel={t('integrations.back')} eyebrow={t('integrations.eyebrow')} onBack={back} title={t('integrations.integration')}>
         <EmptyState title={t('integrations.notFound')}>
@@ -89,16 +78,7 @@ export const IntegrationPage = () => {
     )
   }
 
-  const accounts = [...(mine.data?.accounts ?? []), ...(company.data?.accounts ?? [])]
-    .filter((account) => account.integration === integration.slug)
-  const isTicketProvider = ['jira', 'linear', 'github', 'trello'].includes(integration.slug)
-  const integrationName = isTicketProvider ? integration.name : t(`integrations.services.${integration.slug}.name`)
-  const gated = integration.aboutUntilEnabled
-  const about = gated && !enabled[gated.setting] ? gated.about : integration.about
-  const communityNote = integration.communityNote
-    ? t(`integrations.${integration.communityNote}`, { service: integrationName })
-    : null
-
+  const { integration, accounts, mine, integrationName, about, communityNote } = model
   return (
     <SettingsPanel
       backLabel={t('integrations.back')}

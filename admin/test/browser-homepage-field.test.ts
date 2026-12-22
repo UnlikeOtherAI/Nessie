@@ -209,13 +209,15 @@ test('an address the browser must not be sent to is refused before anything is s
   // And the field acts on that answer before it writes anything: the refusal
   // returns, rather than showing a message beside a request already in flight.
   const field = readSource('../src/components/features/browser-cloud/BrowserHomepageField.tsx')
-  const saveBody = field.slice(field.indexOf('const save ='), field.indexOf('const clear ='))
+  const model = readSource('../src/components/features/browser-cloud/useBrowserHomepage.ts')
+  assert.match(field, /useBrowserHomepage\(/)
+  const saveBody = model.slice(model.indexOf('const save ='), model.indexOf('const clear ='))
   assert.ok(
     saveBody.indexOf('setInvalid(decision.message)') < saveBody.indexOf('commit('),
     'the refusal is handled before any commit',
   )
   // It saves when the person leaves the box or presses Enter, never on every key.
-  assert.match(field, /onBlur=\{save\}/)
+  assert.match(field, /onBlur=\{\(\) => save\(\)\}/)
   assert.doesNotMatch(field, />\{t\('common\.save'\)\}</)
 })
 
@@ -240,8 +242,9 @@ test('neither half of the row is dropped by writing the other', () => {
   const field = readSource('../src/components/features/browser-cloud/BrowserHomepageField.tsx')
 
   // Every write sends the whole row this level holds, with one half changed.
-  assert.match(field, /held\.current = \{ \.\.\.held\.current, \.\.\.change \}\n\s+autosave\.save\(held\.current\)/)
-  assert.match(field, /key: SETTING_KEYS\.browserHomepage, locked: row\.locked, scope, teamId, value: row\.value,/)
+  const model = readSource('../src/components/features/browser-cloud/useBrowserHomepage.ts')
+  assert.match(model, /held\.current = \{ \.\.\.held\.current, \.\.\.change \}\n\s+autosave\.save\(held\.current\)/)
+  assert.match(model, /key: SETTING_KEYS\.browserHomepage, locked: row\.locked, scope, teamId, value: row\.value,/)
   // The lock changes only the lock: it resends the address held, never the box —
   // pressing it must not commit an address nobody finished typing.
   assert.match(field, /onChange=\{\(locked\) => commit\(\{ locked \}\)\}/)

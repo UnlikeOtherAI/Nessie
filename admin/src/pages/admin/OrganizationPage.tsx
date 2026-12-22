@@ -5,7 +5,7 @@ import { OrganizationAdministrationGate } from '../settings/OrganizationAdminist
 import { OrganizationAppearancePage } from '../settings/organization/OrganizationAppearancePage'
 import { OrganizationProfilePage } from '../settings/organization/OrganizationProfilePage'
 
-const ORGANIZATION_TABS = ['profile', 'appearance'] as const
+export const ORGANIZATION_TABS = ['profile', 'appearance'] as const
 
 /**
  * Admin › Organisation: who the organisation is (its name and logo) and how it

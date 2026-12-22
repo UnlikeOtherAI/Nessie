@@ -1,7 +1,7 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import { ExecutorDraftsDialog, type PreparedExecutorPromotion } from '../components/features/executors/ExecutorDraftsDialog'
 import { ExecutorAccessChangeDialog, ExecutorPromotionDialog } from '../components/features/executors/ExecutorReviewDialogs'
 import { AddComputer } from '../components/features/executors/home/AddComputer'
@@ -38,11 +38,11 @@ const parseConfirmationToken = parseHashParam('confirmationToken')
  * prepared change waiting to be confirmed, the reader's folder edits — is a
  * dialog over it, and everything about one computer is that computer's page.
  */
-const ComputersScreen = ({ personal }: { personal: boolean }) => {
+export const useComputersScreen = () => {
   const { t } = useTranslation('computersHome')
   const { me } = useAuthSession()
   const navigate = useOpenRoute()
-  const prewarm = usePrewarm()
+  const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
   const createIntent = useConsumedIntents(CREATE_INTENTS)
   const [adding, setAdding] = useState(false)
@@ -80,10 +80,30 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
     const next = new URLSearchParams(searchParams)
     next.delete('accessChange')
     next.delete('promotion')
-    setSearchParams(next, { replace: true })
+    setSearchParams(next, { replace: true, state: location.state })
     setConfirmationToken(null)
     setPrepared(null)
   }
+
+  const close = () => { setAdding(false); setLinkedCode(null) }
+  const finished = (executorId: string, destination: 'computer' | 'agents') => {
+    close()
+    void navigate(computerPath(executorId) + (destination === 'agents' ? '?tab=agents' : ''))
+  }
+  const preparedChange = (promotion: PreparedExecutorPromotion) => {
+    setShowDrafts(false)
+    setPrepared(promotion)
+  }
+  return { t, me, navigate, data, list, catalogue, nessieAddress, teamName, shell, adding, setAdding, linkedCode,
+    close, finished, showDrafts, setShowDrafts, preparedChange, linkedAccessChangeId, confirmationToken,
+    clearLinkedReview, promotionId, promotionToken }
+}
+
+const ComputersScreen = ({ personal }: { personal: boolean }) => {
+  const prewarm = usePrewarm()
+  const { t, me, navigate, data, list, catalogue, nessieAddress, teamName, shell, adding, setAdding, linkedCode,
+    close, finished, showDrafts, setShowDrafts, preparedChange, linkedAccessChangeId, confirmationToken,
+    clearLinkedReview, promotionId, promotionToken } = useComputersScreen()
 
   return (
     <>
@@ -110,12 +130,8 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
         {...(linkedCode ? { initialCode: linkedCode } : {})}
         manifest={COMPUTER_DOWNLOADS}
         nessieAddress={nessieAddress}
-        onClose={() => { setAdding(false); setLinkedCode(null) }}
-        onFinished={(executorId, destination) => {
-          setAdding(false)
-          setLinkedCode(null)
-          void navigate(`${computerPath(executorId)}${destination === 'agents' ? '?tab=agents' : ''}`)
-        }}
+        onClose={close}
+        onFinished={finished}
         open={adding}
         shell={shell}
         teamName={teamName}
@@ -124,10 +140,7 @@ const ComputersScreen = ({ personal }: { personal: boolean }) => {
       <ExecutorDraftsDialog
         executors={catalogue.data ?? []}
         onClose={() => setShowDrafts(false)}
-        onPrepared={(promotion) => {
-          setShowDrafts(false)
-          setPrepared(promotion)
-        }}
+        onPrepared={preparedChange}
         open={showDrafts}
       />
 

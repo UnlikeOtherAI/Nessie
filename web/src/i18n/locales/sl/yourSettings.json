@@ -10,7 +10,8 @@
     "where": {
       "title": "Kje to najdete",
       "text": [
-        "Odprite meni računa → <strong>Vaše nastavitve</strong>."
+        "Odprite meni računa → <strong>Vaše nastavitve</strong>.",
+        "V sistemih iOS in Android izberite ekipo, nato odprite <strong>Admin</strong>. Če te možnosti ne vidite, jo poiščite pod <strong>Več</strong>. Vaša dovoljenja v tej ekipi določajo, katere nastavitve lahko spreminjate."
       ],
       "items": [
         "<strong>Profil</strong> — kako ste prikazani.",
