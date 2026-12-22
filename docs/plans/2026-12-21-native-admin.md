@@ -88,6 +88,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Organisation uses the administration gate, managed name, logo crop, default time zones and palette checks. The native preview shows a palette sample with hex input. The web preview retains its whole-page treatment.
 
+* Billing distinguishes organisation manager, team usage and request-only access. iOS omits purchase, upgrade and resume controls. Android shares the authorised offers and checkout handoff. Both platforms retain cancellation previews, add-ons, funding requests, region selection and history.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -172,7 +174,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/keys` | `KeysPage` | Redirect to Security → Access keys |
 | `/admin/usage` | `UsagePage` | Native |
 | `/admin/finance` | `FinanceSettingsPage` | Hosted |
-| `/admin/billing` | `BillingPage` | Hosted |
+| `/admin/billing` | `BillingPage` | Native |
 | `/admin/billing/cycles` | `BillingCyclesPage` | Native |
 | `/admin/billing/invoices` | `BillingInvoicesPage` | Native |
 | `/admin/security` | `AdminSecurityPage` | Native |

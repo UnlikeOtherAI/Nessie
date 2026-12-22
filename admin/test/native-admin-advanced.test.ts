@@ -282,3 +282,13 @@ test('Organisation accepts its own two tabs and rejects unrelated team selection
     assert.equal(nativeAdminPage('/admin/organisation' + query), undefined)
   }
 })
+
+test('Billing recognises its own return intents without accepting checkout payloads or mode overrides', () => {
+  const path = '/admin/billing'
+  for (const suffix of ['', '?billing_region=unset', '?billing_region=created', '?uoa_billing=checkout_complete',
+    '?uoa_billing=checkout_cancelled']) assert.equal(nativeAdminPage(path + suffix), 'billing')
+  for (const suffix of ['?billing_mode=live', '?teamId=other', '?uoa_billing=recurring_addon_success',
+    '?uoa_billing=checkout_complete&payment=paid', '?billing_region=unset&billing_region=created']) {
+    assert.equal(nativeAdminPage(path + suffix), undefined)
+  }
+})
