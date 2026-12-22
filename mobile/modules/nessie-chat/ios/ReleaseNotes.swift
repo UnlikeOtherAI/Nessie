@@ -22,23 +22,29 @@ struct InstalledReleasePrompt: ViewModifier {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.scenePhase) private var phase
   let user: String?
-  @State private var notes: [ChatValue] = []
-  @State private var presented = false
+  private struct Prompt {
+    let user: String
+    let notes: [ChatValue]
+  }
+  @State private var prompt: Prompt?
 
   func body(content: Content) -> some View {
     let active = phase == .active ? user : nil
+    // Read the payload here so SwiftUI updates the sheet's content and its
+    // presentation together. A separate flag can present an empty first frame.
+    let current = prompt
+    let presented = Binding(
+      get: { current != nil && current?.user == user },
+      set: { if !$0 { prompt = nil } })
     content
       .task(id: active) {
         guard let active else { return }
         let added = InstalledRelease.current.claim(user: active)
-        if !added.isEmpty {
-          notes = added
-          presented = true
-        }
+        if !added.isEmpty { prompt = Prompt(user: active, notes: added) }
       }
-      .nessieSheet(releaseText("title"), isPresented: $presented,
+      .nessieSheet(releaseText("title"), isPresented: presented,
         subtitle: InstalledRelease.current.version, size: .large) {
-        ReleaseNotesBody(user: user ?? "", notes: notes)
+        if let current { ReleaseNotesBody(user: current.user, notes: current.notes) }
       }
       .nessieTheme(palette.conversationTheme)
       .environment(\.nessieStrings, palette.conversationStrings)
