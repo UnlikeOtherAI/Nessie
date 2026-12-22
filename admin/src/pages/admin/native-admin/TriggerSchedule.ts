@@ -2,7 +2,8 @@ import { CRON_PRESETS } from '../../../components/features/triggers/ScheduledTri
 import { toDatetimeLocalValue } from '../../../components/features/triggers/trigger-timing'
 import { describeRepeatingSchedule } from '../../../lib/schedule-words'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
-import { changeTrigger, pick, textField, type Editor } from './TriggerFields'
+import { pick, textField } from './AdminFields'
+import { changeTrigger, type Editor } from './TriggerFields'
 
 function dateField(editor: Editor, id: 'nextRunAt' | 'until', label: string, optional: boolean): AdminItem[] {
   const value = editor.form[id]

@@ -8,7 +8,8 @@ import { useEmailFields } from '../../../components/features/triggers/EmailTrigg
 import { useInboxAnswer } from '../../../components/features/triggers/EmailInboxAnswerLine'
 import { emailAccountSettingsUrl, emailLabelAddress } from '../../../components/features/triggers/email-trigger-form'
 import type { InboxRole } from '../../../components/features/triggers/email-inbox-handover'
-import { changeTrigger, pick, textField, type TriggerPanel } from './TriggerFields'
+import { pick, textField } from './AdminFields'
+import { changeTrigger, type TriggerPanel } from './TriggerFields'
 import { TriggerSheet } from './TriggerSheet'
 
 export function TriggerEmail(panel: TriggerPanel) {

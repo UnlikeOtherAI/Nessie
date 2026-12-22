@@ -16,7 +16,7 @@ import { AdminContent, useAdminList } from './AdminContent'
 import { readAdminFile } from './AdminFile'
 import type { AccountFrame } from './AccountSection'
 import { Installation, WorkflowRun } from './WorkflowRun'
-import { textField } from './TriggerFields'
+import { textField } from './AdminFields'
 
 export type WorkflowView = { frame: AccountFrame; state: ReturnType<typeof useWorkflowPage> }
 

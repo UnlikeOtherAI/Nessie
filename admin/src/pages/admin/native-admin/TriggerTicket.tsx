@@ -3,7 +3,8 @@ import { startColumnsOf, useTicketTriggerFields } from '../../../components/feat
 import { columnEndsWork, TICKET_FOLLOW_KIND_OPTIONS } from '../../../components/features/triggers/ticket-trigger-form'
 import { projectBoardColumnName, projectBoardName } from '../../../facades/boards/board-name-presentation'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
-import { pick, textField, type TriggerPanel } from './TriggerFields'
+import { pick, textField } from './AdminFields'
+import { type TriggerPanel } from './TriggerFields'
 import { TriggerSheet } from './TriggerSheet'
 
 export function TicketFields(panel: TriggerPanel) {

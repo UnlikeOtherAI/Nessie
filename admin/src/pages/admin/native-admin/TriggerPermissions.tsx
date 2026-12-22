@@ -10,7 +10,7 @@ import { useReplyConsent } from '../../../components/features/triggers/EmailTrig
 import { emailAccountChoice, emailAccountSettingsUrl,
   type EmailTriggerFormState } from '../../../components/features/triggers/email-trigger-form'
 import { useInboxRows } from './TriggerEmail'
-import { pick } from './TriggerFields'
+import { pick } from './AdminFields'
 import type { TriggerView } from './TriggerDetail'
 import { TriggerHistory } from './TriggerHistory'
 

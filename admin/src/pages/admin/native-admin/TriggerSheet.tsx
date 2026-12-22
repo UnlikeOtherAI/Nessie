@@ -3,7 +3,8 @@ import { isRepositorySetupChannel } from '../../../lib/repository-setup-channel'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { AdminContent } from './AdminContent'
 import { useSaveStatus } from './useSaveStatus'
-import { changeTrigger, textField, type TriggerPanel } from './TriggerFields'
+import { textField } from './AdminFields'
+import { changeTrigger, type TriggerPanel } from './TriggerFields'
 
 export function TriggerSheet({ frame, editor, items: fields }: TriggerPanel) {
   const { t: common } = useTranslation('common')

@@ -15,7 +15,7 @@ import { FinanceReadState } from '../FinanceReadState'
 const path = '/api/v1/finance/access/payroll'
 type Assignment = { roles: PayrollRole[]; departmentIds: string[] | null }
 
-export function PayrollAccess() {
+export function usePayrollPermissions() {
   const { t } = useTranslation('finance')
   const api = useApiClient()
   const { organizationId, teamId } = useFinancePageAdmission()
@@ -45,6 +45,13 @@ export function PayrollAccess() {
     } catch { if (query.canUse()) setNotice('failed') }
     finally { setSaving(false); edit(undefined); query.refetch() }
   }
+  return { t, query, userId, select, edit, draft, saving, notice, setNotice, data, member, available,
+    selected, update, save }
+}
+
+export function PayrollAccess() {
+  const { t, query, userId, select, edit, draft, saving, notice, setNotice, data, member, available,
+    selected, update, save } = usePayrollPermissions()
   if (query.isError && query.error instanceof ApiClientError && query.error.status === 403)
     return <Section title={t('payrollRoles.title')}><p>{t('payrollRoles.help')}</p></Section>
   return <Section title={t('payrollRoles.title')}>

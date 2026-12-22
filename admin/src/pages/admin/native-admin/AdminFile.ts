@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
 export function readAdminFile(receipt: unknown,
-  purpose: 'sms' | 'teamAvatar' | 'profileAvatar' | 'themeArchive' | 'workflowFile',
+  purpose: 'sms' | 'teamAvatar' | 'profileAvatar' | 'themeArchive' | 'workflowFile' | 'invoiceLogo',
   sample = false) {
-  const limit = purpose === 'themeArchive' ? 128 * 1024 : purpose === 'teamAvatar' ? 1_024 * 1_024 : 5_000_000
+  const limit = purpose === 'invoiceLogo' ? 2 * 1024 * 1024
+    : purpose === 'themeArchive' ? 128 * 1024 : purpose === 'teamAvatar' ? 1_024 * 1_024 : 5_000_000
   const evidence = z.object({
     name: z.string().min(1).max(512),
     type: z.enum(['application/json', 'image/jpeg', 'image/png', 'application/pdf', 'image/webp', 'application/zip', 'application/x-zip-compressed']),
@@ -12,6 +13,7 @@ export function readAdminFile(receipt: unknown,
   const parsed = evidence.safeParse(receipt)
   if (!parsed.success) return null
   const { name, size, type, data } = parsed.data
+  if (purpose === 'invoiceLogo' && type !== 'image/jpeg' && type !== 'image/png') return null
   if ((type === 'application/json') !== (purpose === 'workflowFile')) return null
   const zip = type === 'application/zip' || type === 'application/x-zip-compressed'
   if (zip !== (purpose === 'themeArchive')) return null

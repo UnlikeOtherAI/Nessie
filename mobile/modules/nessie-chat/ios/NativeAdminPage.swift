@@ -169,7 +169,8 @@ struct NativeAdminPage: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if [.smsEvidence, .teamAvatar, .profileAvatar, .themeArchive, .workflowFile].contains(item.kind) {
+    if [.smsEvidence, .teamAvatar, .profileAvatar, .themeArchive, .workflowFile, .invoiceLogo]
+      .contains(item.kind) {
       AdminDocumentPicker(api: api, item: item, busy: $uploading, completed: completed)
     } else if item.kind == .newsImage || item.kind == .signatureImage {
       AdminImagePicker(api: api, item: item, busy: $uploading, completed: completed)
@@ -206,6 +207,26 @@ struct NativeAdminPage: View {
     }
   }
 
+  @ViewBuilder private func imagePreview(_ item: AdminSnapshot.Item, label: String) -> some View {
+    let path = api.path.split(separator: "?").first
+    if ["/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance"]
+      .contains(String(path ?? "")),
+       let value = item.value, value.utf8.count < 200_000,
+       let data = Data(base64Encoded: value), let photo = UIImage(data: data) {
+      NessieAvatar(name: label, image: Image(uiImage: photo), size: .xxl, shape: .tile)
+    }
+  }
+
+  private func termsEnd(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
+    NessieListRow(item.label ?? "", titleLines: .max)
+      .onGeometryChange(for: Bool.self) { proxy in
+        guard let viewport = proxy.bounds(of: .scrollView) else { return false }
+        return viewport.height > 0 && viewport.maxY > 0
+      } action: { reached in
+        if reached { send(item.run, in: snapshot) }
+      }
+  }
+
   @ViewBuilder private func control(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
     let send: (Int?) -> Void = { self.send($0, in: snapshot) }
     let label = item.label ?? ""
@@ -218,12 +239,7 @@ struct NativeAdminPage: View {
     case .time, .dateTime, .field, .secret, .area, .toggle:
       formField(item, label: label, in: snapshot)
     case .imagePreview:
-      let path = api.path.split(separator: "?").first
-      if path == "/admin/personal/profile" || path == "/admin/personal/appearance" || path == "/admin/organisation",
-         let value = item.value, value.utf8.count < 200_000,
-         let data = Data(base64Encoded: value), let photo = UIImage(data: data) {
-        NessieAvatar(name: label, image: Image(uiImage: photo), size: .xxl, shape: .tile)
-      }
+      imagePreview(item, label: label)
     case .mailBody, .mailFile:
       AdminMailItem(api: api, item: item).nessiePageMargin()
     case .markdown:
@@ -243,7 +259,7 @@ struct NativeAdminPage: View {
     case .browserSetup, .pushUpload:
       setup(item)
     case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
-      .profileAvatar, .themeArchive, .workflowFile:
+      .profileAvatar, .themeArchive, .workflowFile, .invoiceLogo:
       upload(item)
     case .button, .submit:
       NessieButton(
@@ -254,6 +270,8 @@ struct NativeAdminPage: View {
       .nessiePageMargin()
     case .empty:
       NessieEmptyState(label, message: item.detail)
+    case .termsEnd:
+      termsEnd(item, in: snapshot)
     case .notice:
       NessieNotice(label, tone: item.tone.flatMap(NessieTone.init(rawValue:)) ?? .info).nessiePageMargin()
     case .loading:

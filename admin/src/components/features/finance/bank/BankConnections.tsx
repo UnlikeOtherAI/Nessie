@@ -34,7 +34,7 @@ export function BankConnections() {
   const { identity } = useFinancePageAdmission()
   return <TeamBanks key={identity} />
 }
-function TeamBanks() {
+export function useTeamBanks() {
   const { t } = useTranslation('finance')
   const { query, execute } = useBankConnections()
   const [busy, setBusy] = useState(false)
@@ -77,14 +77,26 @@ function TeamBanks() {
     // The callback is a navigation hint. Only the signed server reads the outcome from the provider.
     if (returnedRow && page.canLink && (['pending', 'expired', 'exchanging'].includes(returnedRow.status))) void run(id, 'finish')
   })
+  const provider = page?.providers.find(p => p.id === 'finapi')
+  const canAdd = Boolean(provider && page?.canLink)
+  const hasConnection = page?.connections.some(r => r.status === 'connected' || r.status === 'disconnecting')
+  const current = page?.connections.find(r => r.id === selected)
+  const canManage = Boolean(provider && current?.provider === 'finapi' && current.environment === provider.environment && page?.canLink)
+  const openPicker = () => { setNotice(''); setPicker(true) }
+  const selectBank = (bankId: string) => {
+    const key = startKey.current.get(bankId) ?? crypto.randomUUID()
+    startKey.current.set(bankId, key)
+    void run(key, 'start', bankId)
+  }
+  return { t, query, run, busy, notice, setNotice, picker, setPicker, setSelected, confirm, setConfirm,
+    page, provider, canAdd, hasConnection, current, canManage, openPicker, selectBank }
+}
+
+function TeamBanks() {
+  const { t, query, run, busy, notice, setNotice, picker, setPicker, setSelected, confirm, setConfirm,
+    page, provider, canAdd, hasConnection, current, canManage, openPicker, selectBank } = useTeamBanks()
   if (query.isError) return <FinanceReadState message={t('cash.unavailable')} minHeight retry={query.refetch} role="alert" />
   if (!page || !query.canUse()) return <FinanceReadState />
-  const provider = page.providers.find(p => p.id === 'finapi')
-  const canAdd = Boolean(provider && page.canLink)
-  const hasConnection = page.connections.some(r => r.status === 'connected' || r.status === 'disconnecting')
-  const current = page.connections.find(r => r.id === selected)
-  const canManage = Boolean(provider && current?.provider === 'finapi' && current.environment === provider.environment && page.canLink)
-  const openPicker = () => { setNotice(''); setPicker(true) }
   const add = (first: boolean) => <Button className="min-h-11" disabled={busy} onClick={openPicker} variant="primary">
     <Plus size={16} aria-hidden="true" />{t(first ? 'bankSettings.first' : 'bankSettings.add')}
   </Button>
@@ -108,11 +120,7 @@ function TeamBanks() {
     {!provider && page.canLink && <p role="status">{t('bankSettings.unavailable')}</p>}
     {provider?.environment === 'sandbox' && <p className="text-sm text-[var(--tx2)]">{t('bankSettings.sandbox')}</p>}
     <GuideLink href="https://nessie.works/docs/clients#finance-bank-reconciliation" />
-    {picker && canAdd && <BankPicker busy={busy} error={notice === 'retry'} onClose={() => setPicker(false)} onSelect={bankId => {
-      const key = startKey.current.get(bankId) ?? crypto.randomUUID()
-      startKey.current.set(bankId, key)
-      void run(key, 'start', bankId)
-    }} />}
+    {picker && canAdd && <BankPicker busy={busy} error={notice === 'retry'} onClose={() => setPicker(false)} onSelect={selectBank} />}
     {current && <Dialog open title={current.institution ?? t('bankSettings.bank')} onClose={() => setSelected('')} dismissDisabled={busy}>
       <div className="grid gap-3 p-4" data-nessie-private>
         <p>{t('bankSettings.status.' + current.status)}</p>

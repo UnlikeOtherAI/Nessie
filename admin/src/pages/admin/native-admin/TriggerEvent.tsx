@@ -7,7 +7,8 @@ import { useIssueArrival } from '../../../components/features/triggers/internal-
 import { useSupportTriage } from '../../../components/features/triggers/internal-event-forms/SupportTriageForm'
 import { PROVIDER_NAMES, useCommentChannels } from '../../../components/features/triggers/internal-event-forms/SocialPageCommentForm'
 import { instructionsOf, withInstructions } from '../../../components/features/triggers/internal-event-forms/InternalEventInstructionsField'
-import { changeTrigger, pick, textField, type TriggerPanel } from './TriggerFields'
+import { pick, textField } from './AdminFields'
+import { changeTrigger, type TriggerPanel } from './TriggerFields'
 import { TriggerSheet } from './TriggerSheet'
 import { TriggerEmail } from './TriggerEmail'
 

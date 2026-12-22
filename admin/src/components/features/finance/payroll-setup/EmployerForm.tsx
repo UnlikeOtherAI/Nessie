@@ -13,9 +13,7 @@ export function applicableVersion(employer: Employer, today: string) {
   return employer.versions.filter(v => v.effectiveOn <= today)
     .sort((a, b) => b.effectiveOn.localeCompare(a.effectiveOn) || b.revision - a.revision)[0]
 }
-export function EmployerForm({ employer, today, canEdit, save, close }: {
-  employer?: Employer; today: string; canEdit: boolean; save: Save; close: () => void
-}) {
+export function useEmployerEditor(employer: Employer | undefined, today: string, save: Save, close: () => void) {
   const { t, i18n } = useTranslation('finance')
   const label = (key: string) => t('payrollSetup.' + key)
   const current = employer && (applicableVersion(employer, today) ?? employer.versions[0])
@@ -26,13 +24,25 @@ export function EmployerForm({ employer, today, canEdit, save, close }: {
   const [step, setStep] = useState(employer ? 3 : 0)
   const countries = 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE GB'.split(' ')
   const countryName = new Intl.DisplayNames(i18n.language, { type: 'region' })
+  const advance = async () => {
+    if (step < 2) { setStep(step + 1); return }
+    const ok = await save(employer ? { action: 'details', employerId: employer.id, expectedRevision: employer.revision, details, effectiveOn }
+      : { action: 'employer', country, details, effectiveOn })
+    if (ok) close()
+  }
+  return { label, current, details, setDetails, country, setCountry, effectiveOn, setEffectiveOn, step,
+    setStep, countries, countryName, advance }
+}
+
+export function EmployerForm({ employer, today, canEdit, save, close }: {
+  employer?: Employer; today: string; canEdit: boolean; save: Save; close: () => void
+}) {
+  const { label, current, details, setDetails, country, setCountry, effectiveOn, setEffectiveOn, step,
+    setStep, countries, countryName, advance } = useEmployerEditor(employer, today, save, close)
   return <Section title={employer ? current?.details.legalName : label('addEmployer')}>
     <form className="grid max-w-lg gap-3" onSubmit={async event => {
       event.preventDefault()
-      if (step < 2) { setStep(step + 1); return }
-      const ok = await save(employer ? { action: 'details', employerId: employer.id, expectedRevision: employer.revision, details, effectiveOn }
-        : { action: 'employer', country, details, effectiveOn })
-      if (ok) close()
+      await advance()
     }}>
       {(step === 0 || employer) && <FormField label={label('country')}><Select value={country} disabled={!!employer} required
         onChange={e => setCountry(e.target.value)}><option value=""/>{countries.map(code =>

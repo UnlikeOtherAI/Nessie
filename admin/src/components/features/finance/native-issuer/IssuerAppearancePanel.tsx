@@ -26,18 +26,18 @@ import { Section } from '../../../shared/PageBody'
 import { InvoiceLivePreview } from './InvoiceLivePreview'
 import { previewLocaleWords } from './preview-locales'
 
-const TEMPLATES: readonly FinanceInvoiceTemplate[] = ['classic', 'modern', 'minimal', 'executive']
-const PLACEMENTS: readonly FinanceInvoiceLogoPlacement[] = ['left', 'center', 'right']
-const LOGO_SIZES: readonly FinanceInvoiceLogoSize[] = ['small', 'medium', 'large']
-const PAPER_SIZES: readonly FinanceInvoicePaperSize[] = ['A4', 'Letter']
-const ACCENT_SWATCHES = ['#152235', '#0F4C81', '#0D6E52', '#7C2D12', '#4C1D95', '#1F2937'] as const
+export const TEMPLATES: readonly FinanceInvoiceTemplate[] = ['classic', 'modern', 'minimal', 'executive']
+export const PLACEMENTS: readonly FinanceInvoiceLogoPlacement[] = ['left', 'center', 'right']
+export const LOGO_SIZES: readonly FinanceInvoiceLogoSize[] = ['small', 'medium', 'large']
+export const PAPER_SIZES: readonly FinanceInvoicePaperSize[] = ['A4', 'Letter']
+export const ACCENT_SWATCHES = ['#152235', '#0F4C81', '#0D6E52', '#7C2D12', '#4C1D95', '#1F2937'] as const
 
 type Props = {
   editor: ReturnType<typeof useIssuerEditor>
   entityId?: string | null
 }
 
-export function IssuerAppearancePanel({ editor, entityId }: Props) {
+export function useInvoiceStyle({ editor, entityId }: Props) {
   const { t } = useTranslation('financeNativeIssuer')
   const readToken = useOptionalAuthSession()?.readCurrentToken
   const form = editor.draft.draft.form
@@ -85,12 +85,14 @@ export function IssuerAppearancePanel({ editor, entityId }: Props) {
         token: readToken?.() ?? null,
       })
       editor.change('logo', uploaded)
+      return true
     } catch (error) {
       if (error instanceof InvoiceLogoUploadError) {
         setUploadError(t(`appearance.logoErrors.${error.code}`))
       } else {
         setUploadError(t('appearance.logoErrors.unavailable'))
       }
+      return false
     } finally {
       setUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -104,6 +106,13 @@ export function IssuerAppearancePanel({ editor, entityId }: Props) {
     ...FINANCE_INVOICE_LOCALES.filter(locale => !countryLocales.includes(locale)),
   ]
 
+  return { t, form, disabled, fileInputRef, uploading, uploadError, logoUrl, handleFileChange,
+    defaultLocale, orderedLocales }
+}
+
+export function IssuerAppearancePanel({ editor, entityId }: Props) {
+  const { t, form, disabled, fileInputRef, uploading, uploadError, logoUrl, handleFileChange,
+    defaultLocale, orderedLocales } = useInvoiceStyle({ editor, entityId })
   return (
     <div className="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,420px)] lg:items-start">
       <div className="grid min-w-0 gap-6">

@@ -4,7 +4,8 @@ import {
   DOCUMENT_TRIGGER_MAX_LABELS, DOCUMENT_TRIGGER_MAX_PAGES, spaceNarrowerThanChannel,
 } from '../../../components/features/triggers/document-trigger-form'
 import { formatQuietWindow } from '../../../components/features/triggers/document-trigger-presentation'
-import { pick, textField, type TriggerPanel } from './TriggerFields'
+import { pick, textField } from './AdminFields'
+import { type TriggerPanel } from './TriggerFields'
 import { TriggerSheet } from './TriggerSheet'
 
 export function DocumentFields(panel: TriggerPanel) {

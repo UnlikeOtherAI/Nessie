@@ -5,7 +5,7 @@ import { CountryFlag } from '../../../shared/CountryFlag'
 import { FinanceKeyValueList } from '../FinanceProposalSection'
 import { humanVatLabel } from './preview-locales'
 
-export function IssuerJurisdictionCard({ countryCode }: { countryCode: string }) {
+export function useIssuerJurisdiction(countryCode: string) {
   const { t } = useTranslation('financeNativeIssuer')
   const spec = countryCode ? getFinanceInvoicingJurisdiction(countryCode) : null
   if (!spec) return null
@@ -20,13 +20,36 @@ export function IssuerJurisdictionCard({ countryCode }: { countryCode: string })
 
   const pdfAllowed = spec.eInvoicing2026.pdfIssuePermitted.domesticB2bVat
     && spec.eInvoicing2026.domesticB2bStatus === 'pdf_permitted_with_consent'
-  const eInvTone = pdfAllowed ? 'outline' : 'warning'
+  const eInvTone: 'outline' | 'warning' = pdfAllowed ? 'outline' : 'warning'
   const eInvBadge = pdfAllowed
     ? t('jurisdiction.eInvoicingPdfAllowed')
     : t('jurisdiction.eInvoicingMandate')
   const minRetentionYears = Math.max(spec.retention.accountingYears, spec.retention.vatYears)
   const vatActCitation = spec.statutorySources[0]?.citation ?? spec.retention.statutoryBasis
 
+  const items = [
+    { label: t('jurisdiction.currency'), value: spec.currency },
+    { label: t('jurisdiction.standardVat'), value: `${spec.vat.standardRatePercent}%` },
+    { label: t('jurisdiction.reducedVat'), value: reduced },
+    { label: t('jurisdiction.vatIdentifier'), value: `${humanVatLabel(spec.countryCode)} (e.g. ${spec.vat.vatExample})` },
+    { label: t('jurisdiction.register'), value: `${spec.companyRegister.registrationLabel} (e.g. ${spec.companyRegister.registrationExample})` },
+    {
+      label: t('jurisdiction.retention'),
+      value: t('jurisdiction.retentionYears', { years: minRetentionYears }),
+    },
+  ]
+  const basis = t('jurisdiction.legalBasis', {
+          vatAct: vatActCitation,
+          deadline: spec.issueDeadline.ruleSummary.replace(/\.+$/, ''),
+          fx: spec.vat.fxSourceLabel,
+        })
+  return { t, spec, items, basis, eInvBadge, eInvTone }
+}
+
+export function IssuerJurisdictionCard({ countryCode }: { countryCode: string }) {
+  const model = useIssuerJurisdiction(countryCode)
+  if (!model) return null
+  const { t, spec, items, basis, eInvBadge, eInvTone } = model
   return (
     <section
       className="admin-card grid min-w-0 gap-3 p-4"
@@ -44,25 +67,11 @@ export function IssuerJurisdictionCard({ countryCode }: { countryCode: string })
       <FinanceKeyValueList
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
         variant="grid"
-        items={[
-          { label: t('jurisdiction.currency'), value: spec.currency },
-          { label: t('jurisdiction.standardVat'), value: `${spec.vat.standardRatePercent}%` },
-          { label: t('jurisdiction.reducedVat'), value: reduced },
-          { label: t('jurisdiction.vatIdentifier'), value: `${humanVatLabel(spec.countryCode)} (e.g. ${spec.vat.vatExample})` },
-          { label: t('jurisdiction.register'), value: `${spec.companyRegister.registrationLabel} (e.g. ${spec.companyRegister.registrationExample})` },
-          {
-            label: t('jurisdiction.retention'),
-            value: t('jurisdiction.retentionYears', { years: minRetentionYears }),
-          },
-        ]}
+        items={items}
       />
       <p className="text-sm text-[color:var(--tx2)]">{spec.eInvoicing2026.effectiveNote}</p>
       <p className="text-xs text-[color:var(--tx3)]">
-        {t('jurisdiction.legalBasis', {
-          vatAct: vatActCitation,
-          deadline: spec.issueDeadline.ruleSummary.replace(/\.+$/, ''),
-          fx: spec.vat.fxSourceLabel,
-        })}
+        {basis}
       </p>
     </section>
   )

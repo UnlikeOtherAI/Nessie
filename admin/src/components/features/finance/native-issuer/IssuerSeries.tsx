@@ -5,7 +5,7 @@ import { FinanceDataTable } from '../FinanceDataTable'
 import { FinanceFieldControl } from '../FinanceFieldControl'
 import type { IssuerEditor } from './IssuerFields'
 
-export const IssuerSeries = ({ editor }: { editor: IssuerEditor }) => {
+export function useIssuerSeries(editor: IssuerEditor) {
   const { t } = useTranslation('financeNativeIssuer')
   const form = editor.draft.draft.series
   const model = issuerSeriesPresentation({
@@ -16,6 +16,11 @@ export const IssuerSeries = ({ editor }: { editor: IssuerEditor }) => {
     conflict: editor.conflict, errors: editor.errors,
     issuingCountryCode: editor.draft.draft.form.country,
   }, t)
+  return { form, model }
+}
+
+export const IssuerSeries = ({ editor }: { editor: IssuerEditor }) => {
+  const { form, model } = useIssuerSeries(editor)
   const { inventory, create } = model
   return <div className="grid min-w-0 gap-6">
     {inventory ? <Section title={inventory.table.title} description={inventory.description}>

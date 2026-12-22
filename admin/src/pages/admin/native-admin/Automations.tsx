@@ -13,7 +13,7 @@ import type { AdminPublisher, AdminItem } from '../../../lib/native-admin-presen
 import type { AccountFrame } from './AccountSection'
 import { AdminContent, useAdminList } from './AdminContent'
 import { TriggerEditor } from './TriggerEditor'
-import { pick, textField } from './TriggerFields'
+import { pick, textField } from './AdminFields'
 import { Workflows } from './Workflows'
 
 export default function Automations({ publish }: AdminPublisher) {

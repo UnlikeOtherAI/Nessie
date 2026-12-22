@@ -48,6 +48,7 @@ const Billing = lazy(() => import('./Billing'))
 const People = lazy(() => import('./People'))
 const TriggerDetail = lazy(() => import('./TriggerDetail'))
 const Automations = lazy(() => import('./Automations'))
+const Finance = lazy(() => import('./Finance'))
 const Agents = lazy(() => import('./Agents'))
 const AgentPublish = lazy(() => import('./AgentPublish'))
 const AgentMailbox = lazy(() => import('./AgentMailbox'))
@@ -104,6 +105,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  finance: Finance,
   automations: Automations,
   trigger: TriggerDetail,
   people: People,

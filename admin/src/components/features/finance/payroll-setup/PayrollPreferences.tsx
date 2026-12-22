@@ -7,7 +7,7 @@ import { Input, Select } from '../../../shared/FormControls'
 import { Section } from '../../../shared/PageBody'
 import { button, type Save } from './EmployerForm'
 
-export function PayrollPreferences({ data, save }: { data: PayrollSetupWorkspace; save: Save }) {
+export function usePayrollPreferences(data: PayrollSetupWorkspace, save: Save) {
   const { t, i18n } = useTranslation('finance')
   const label = (key: string) => t('payrollSetup.' + key)
   const [settings, setSettings] = useState(data.settings)
@@ -17,6 +17,12 @@ export function PayrollPreferences({ data, save }: { data: PayrollSetupWorkspace
   const names = new Intl.DisplayNames(i18n.language, { type: 'region' })
   const update = (next: typeof settings, date = effectiveOn) => save({ action: 'settings',
     expectedRevision: revision, effectiveOn: date, settings: next })
+  return { label, settings, setSettings, effectiveOn, setEffectiveOn, countries, names, update }
+}
+
+export function PayrollPreferences({ data, save }: { data: PayrollSetupWorkspace; save: Save }) {
+  const { label, settings, setSettings, effectiveOn, setEffectiveOn, countries, names, update } =
+    usePayrollPreferences(data, save)
   return <>
     <Section title={label('approval')}>
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" role="switch" checked={data.settings.secondApprover}

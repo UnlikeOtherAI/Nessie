@@ -12,11 +12,7 @@ import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useAuditPage } from '../../AuditLogPage'
 import type { AccountFrame } from './AccountSection'
 import { AdminContent, useAdminList } from './AdminContent'
-
-function calendarDay(date: Date) {
-  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
-    .map((part, index) => String(part).padStart(index ? 2 : 4, '0')).join('-')
-}
+import { calendarDay } from './AdminFields'
 
 function useAuditFilters(model: ReturnType<typeof useAuditPage>) {
   const { t, filters, rewrite, outcome, setOutcome, isOrganizationAdmin } = model

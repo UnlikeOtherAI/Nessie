@@ -41,7 +41,7 @@ const INITIAL_ACKNOWLEDGEMENTS: AcknowledgementState = {
 
 const SCROLL_BOTTOM_TOLERANCE_PX = 24
 
-export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTermsGateProps) {
+export function useFinanceConsent(surface: FinanceTermsSurface = 'web_admin') {
   const { t, i18n } = useTranslation('finance')
   const api = useApiClient()
   const open = useOpenRoute()
@@ -53,12 +53,73 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
   const [scrolledToEnd, setScrolledToEnd] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const clausesRef = useRef<HTMLDivElement | null>(null)
-  const scrollRef = useRef<HTMLDivElement | null>(null)
-
   const leaveFinance = useCallback(() => {
     void open('/channels', { replace: true })
   }, [open])
+
+  const pending = useRef(false)
+  const document = status.data?.document.contentSha256
+  const [reviewed, review] = useState(document)
+  if (document !== reviewed) {
+    review(document)
+    setAcks(INITIAL_ACKNOWLEDGEMENTS)
+    setScrolledToEnd(false)
+    setSubmitError(null)
+  }
+  const allChecked =
+    acks.notFinancialService
+    && acks.userResponsibleForVerificationAndFiling
+    && acks.aiMakesMistakesHumanReviewRequired
+    && acks.liabilityLimitsAccepted
+
+  const canAccept = scrolledToEnd && allChecked && !submitting
+
+  const handleAccept = async () => {
+    if (!canAccept || pending.current || status.isError || !status.data || status.data.accepted) return
+    const { currentVersion, document: authoritativeDoc } = status.data
+    pending.current = true
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      const ctx = collectAcceptanceContext()
+      const response = await acceptFinanceTerms(api, {
+        termsVersion: currentVersion,
+        termsLanguage: authoritativeDoc.language,
+        termsContentSha256: authoritativeDoc.contentSha256,
+        uiLocale: activeLocale.slice(0, 32),
+        clientTimezone: ctx.clientTimezone,
+        surface,
+        pageUrl: ctx.pagePath,
+        scrolledToEnd,
+        clientMetadata: {
+          scrolledToEnd,
+          termsLanguage: authoritativeDoc.language,
+        },
+        acknowledgements: {
+          notFinancialService: true,
+          userResponsibleForVerificationAndFiling: true,
+          aiMakesMistakesHumanReviewRequired: true,
+          liabilityLimitsAccepted: true,
+        },
+      })
+      markAccepted(response)
+    } catch {
+      setSubmitError(t('terms.submitError'))
+    } finally {
+      pending.current = false
+      setSubmitting(false)
+    }
+  }
+
+  return { t, status, acks, setAcks, scrolledToEnd, setScrolledToEnd, submitting, submitError,
+    leaveFinance, canAccept, handleAccept }
+}
+
+export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTermsGateProps) {
+  const { t, status, acks, setAcks, scrolledToEnd, setScrolledToEnd, submitting, submitError,
+    leaveFinance, canAccept, handleAccept } = useFinanceConsent(surface)
+  const clausesRef = useRef<HTMLDivElement | null>(null)
+  const scrollRef = useRef<HTMLDivElement | null>(null)
 
   const checkScrollCompletion = useCallback(() => {
     const el = scrollRef.current
@@ -67,7 +128,7 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
     if (clauses.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + SCROLL_BOTTOM_TOLERANCE_PX) {
       setScrolledToEnd(true)
     }
-  }, [])
+  }, [setScrolledToEnd])
 
   const showModal = Boolean(!status.isPending && !status.isError && status.data && !status.data.accepted)
 
@@ -135,48 +196,6 @@ export function FinanceTermsGate({ children, surface = 'web_admin' }: FinanceTer
   const currentVersion = status.data.currentVersion
   const authoritativeDoc = status.data.document
   const shortDigest = authoritativeDoc.contentSha256.slice(0, 12)
-
-  const allChecked =
-    acks.notFinancialService
-    && acks.userResponsibleForVerificationAndFiling
-    && acks.aiMakesMistakesHumanReviewRequired
-    && acks.liabilityLimitsAccepted
-
-  const canAccept = scrolledToEnd && allChecked && !submitting
-
-  const handleAccept = async () => {
-    if (!canAccept) return
-    setSubmitting(true)
-    setSubmitError(null)
-    try {
-      const ctx = collectAcceptanceContext()
-      const response = await acceptFinanceTerms(api, {
-        termsVersion: currentVersion,
-        termsLanguage: authoritativeDoc.language,
-        termsContentSha256: authoritativeDoc.contentSha256,
-        uiLocale: activeLocale.slice(0, 32),
-        clientTimezone: ctx.clientTimezone,
-        surface,
-        pageUrl: ctx.pagePath,
-        scrolledToEnd,
-        clientMetadata: {
-          scrolledToEnd,
-          termsLanguage: authoritativeDoc.language,
-        },
-        acknowledgements: {
-          notFinancialService: true,
-          userResponsibleForVerificationAndFiling: true,
-          aiMakesMistakesHumanReviewRequired: true,
-          liabilityLimitsAccepted: true,
-        },
-      })
-      markAccepted(response)
-    } catch {
-      setSubmitError(t('terms.submitError'))
-    } finally {
-      setSubmitting(false)
-    }
-  }
 
   return (
     <OverlayPortal>

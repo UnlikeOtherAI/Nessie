@@ -30,12 +30,12 @@ const LOGO_HEIGHT_CLASS: Record<IssuerForm['logoSize'], string> = {
 }
 
 const VALID_HEX = /^#[0-9A-Fa-f]{6}$/
-const SAMPLE_ISSUE_DATE = '2026-12-20'
+export const SAMPLE_ISSUE_DATE = '2026-12-20'
 
 const addDaysIso = (iso: string, days: number): string =>
   new Date(Date.parse(iso + 'T00:00:00.000Z') + Math.max(0, Math.min(365, days)) * 86_400_000).toISOString().slice(0, 10)
 
-export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: Props) {
+export function useInvoicePreview({ form, entityId, canUse }: Omit<Props, 'logoPreviewUrl'>) {
   const { t } = useTranslation('financeNativeIssuer')
   const readToken = useOptionalAuthSession()?.readCurrentToken
   const [downloading, setDownloading] = useState(false)
@@ -124,6 +124,14 @@ export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: P
     }
   }
 
+  return { t, spec, w, accent, vatRegistered, vatRate, net, tax, gross, formatNum, formatAmount, sampleDueDate,
+    statements, addressParts, issuerIds, downloading, downloadError, handleDownloadSample }
+}
+
+export function InvoiceLivePreview({ form, logoPreviewUrl, entityId, canUse }: Props) {
+  const { t, spec, w, accent, vatRegistered, vatRate, net, tax, gross, formatNum, formatAmount, sampleDueDate,
+    statements, addressParts, issuerIds, downloading, downloadError, handleDownloadSample } =
+    useInvoicePreview({ form, entityId, canUse })
   const isModern = form.template === 'modern'
   const isExecutive = form.template === 'executive'
   const isMinimal = form.template === 'minimal'

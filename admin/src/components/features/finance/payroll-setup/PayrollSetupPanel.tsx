@@ -12,7 +12,7 @@ import { applicableVersion, button, EmployerForm, type Save } from './EmployerFo
 import { PayrollPreferences } from './PayrollPreferences'
 import { Departments } from './Departments'
 
-export default function PayrollSetupPanel({ section }: { section: 'employers' | 'payroll' }) {
+export function usePayrollSettings() {
   const { t, i18n } = useTranslation('finance')
   const label = (key: string) => t('payrollSetup.' + key)
   const api = useApiClient()
@@ -40,6 +40,11 @@ export default function PayrollSetupPanel({ section }: { section: 'employers' | 
       return false
     } finally { setSaving(false) }
   }
+  return { t, i18n, label, query, params, saving, error, select, data, save }
+}
+
+export default function PayrollSetupPanel({ section }: { section: 'employers' | 'payroll' }) {
+  const { t, i18n, label, query, params, saving, error, select, data, save } = usePayrollSettings()
   if (query.isError) return <p role="alert">{label(query.error instanceof ApiClientError && query.error.status === 403 ? 'denied' : 'failed')}
     <button type="button" className={button} onClick={query.refetch}>{t('cash.retry')}</button></p>
   if (!data) return <p role="status">{t('cash.loading')}</p>

@@ -64,3 +64,28 @@ export function automationParams(params: URLSearchParams) {
   }
   return true
 }
+
+export function financeParams(params: URLSearchParams) {
+  const section = params.get('section') ?? 'banks'
+  if (!['banks', 'entities', 'issuer', 'access', 'ledger', 'reporting', 'labels', 'employers', 'payroll']
+    .includes(section)) return false
+  for (const [key, value] of params) {
+    if (params.getAll(key).length !== 1) return false
+    if (key === 'section') continue
+    if (key === 'entityId' && slugPattern.test(value)) continue
+    if (section === 'banks' && key === 'bankReturn' && NATIVE_UUID_RE.test(value)) continue
+    if (section === 'issuer') {
+      if (key === 'tab' && ['identity', 'tax', 'appearance', 'series'].includes(value)) continue
+      if (key === 'proposal' && NATIVE_UUID_RE.test(value)) continue
+    }
+    if (section === 'employers' && key === 'employer' && (value === 'new' || NATIVE_UUID_RE.test(value))) continue
+    if (section === 'ledger' && key === 'add' && value === 'account') continue
+    if (section === 'reporting') {
+      if (key === 'ratePage' && /^[1-9]\d{0,8}$/.test(value)) continue
+      if ((key === 'rateFrom' || key === 'rateTo') && /^[A-Z]{3}$/.test(value)) continue
+      if (key === 'rateDate' && /^\d{4}-\d{2}-\d{2}$/.test(value)) continue
+    }
+    return false
+  }
+  return true
+}

@@ -7,6 +7,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.Composable
@@ -75,7 +77,7 @@ internal fun NativeAdminPage(session: PageSession) {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") in listOf("newsImage", "signatureImage")) {
                                 AdminImagePicker(session, item, uploading) { send.imported(item, it) }
-                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar", "themeArchive", "workflowFile")) {
+                            } else if (item.text("kind") in listOf("smsEvidence", "teamAvatar", "profileAvatar", "themeArchive", "workflowFile", "invoiceLogo")) {
                                 AdminDocumentPicker(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") == "webhookSecret") {
                                 AdminWebhookSecret(session, item, uploading)
@@ -164,7 +166,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             }))
         }
         "imagePreview" -> if (send.session.uri.path in listOf(
-                "/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation")
+                "/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation", "/admin/finance")
             && item.text("value").length < 200_000) {
             NessiePageMargin {
                 NessieAvatar(label, image = menuPicture("data:image/png;base64," + item.text("value")),
@@ -287,6 +289,13 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             )
         }
         "empty" -> NessieEmptyState(label, message = detail)
+        "termsEnd" -> {
+            val reached = remember(item.id) { mutableStateOf(false) }
+            NessieListRow(label, Modifier.onGloballyPositioned {
+                if (it.boundsInWindow().height > 0f) reached.value = true
+            }, titleLines = Int.MAX_VALUE)
+            LaunchedEffect(send, reached.value) { if (reached.value && run > 0) send(run) }
+        }
         "notice" -> NessiePageMargin {
             NessieNotice(label, tone = when (item.text("tone")) {
                 "warning" -> NessieTone.Warning

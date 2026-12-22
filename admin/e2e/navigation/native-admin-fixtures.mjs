@@ -219,5 +219,5 @@ export function createNativeAdminFixtures() {
     }
     return base.respond(route, request)
   }
-  return { get teamId() { return identity?.context.teamId }, agent, body, stats, todos, mail, publishing, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
+  return { get organizationId() { return identity?.context.organizationId }, get teamId() { return identity?.context.teamId }, agent, body, stats, todos, mail, publishing, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
 }

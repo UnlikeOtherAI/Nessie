@@ -55,9 +55,8 @@ export const IssuerIdentityFields = ({ editor, model }: { editor: IssuerEditor; 
   </div>
 }
 
-export const IssuerTaxFields = ({ editor, model }: { editor: IssuerEditor; model: Model }) => {
-  const form = editor.draft.draft.form
-  const handleTaxChange = (id: Parameters<IssuerEditor['change']>[0], value: string) => {
+export function issuerTaxChange(editor: IssuerEditor) {
+  return (id: Parameters<IssuerEditor['change']>[0], value: string) => {
     if (id === 'country' && value) {
       const spec = getFinanceInvoicingJurisdiction(value)
       if (spec) {
@@ -78,6 +77,11 @@ export const IssuerTaxFields = ({ editor, model }: { editor: IssuerEditor; model
     }
     editor.change(id, value as never)
   }
+}
+
+export const IssuerTaxFields = ({ editor, model }: { editor: IssuerEditor; model: Model }) => {
+  const form = editor.draft.draft.form
+  const handleTaxChange = issuerTaxChange(editor)
   return <div className="grid min-w-0 gap-6">
     {form.country ? <IssuerJurisdictionCard countryCode={form.country} /> : null}
     {model.tax.map(section => <IssuerFormSection key={section.title} model={section} change={handleTaxChange} />)}

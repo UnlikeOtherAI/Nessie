@@ -1,5 +1,5 @@
 import { FinanceInput } from '../FinanceDateInput'
-import { createContext, useContext, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { createContext, useContext, useRef, useState, type ReactNode } from 'react'
 import type { z } from 'zod'
 import { useTranslation } from 'react-i18next'
 import { GeneralLedgerCommandSchema,
@@ -42,30 +42,36 @@ function useLedgerDraft(key: string) {
   })[0]
 }
 
-function LedgerForm({ canUse, onSaved, read, label, children, draft, ready = true }: FormAuthority & {
-  read: (values: FormData) => unknown; label: string; children: ReactNode; draft: Draft; ready?: boolean;
-}) {
+export function useLedgerSubmission({ canUse, onSaved }: FormAuthority, label: string, ready = true) {
   const { t } = useTranslation('finance')
   const submit = useGeneralLedgerSubmit()
   const [state, setState] = useState({ busy: false, error: '' })
   const pending = useRef(false)
   const model = ledgerSubmit(label, state.busy, ready, state.error, t)
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  async function save(input: unknown) {
     if (pending.current || !ready || !canUse()) return
-    const parsed = GeneralLedgerCommandSchema.safeParse(read(new FormData(event.currentTarget)))
+    const parsed = GeneralLedgerCommandSchema.safeParse(input)
     if (!parsed.success) { setState({ busy: false, error: 'invalid' }); return }
     pending.current = true
     setState({ busy: true, error: '' })
     try {
       const receipt = await submit(parsed.data, canUse)
       setState({ busy: false, error: '' })
-      draft.fields.clear()
       onSaved(receipt)
     } catch (error) { setState({ busy: false, error: generalLedgerError(error) }) }
     finally { pending.current = false }
   }
-  return <form noValidate onSubmit={event => { void save(event) }} className="grid max-w-3xl gap-4"
+  return { model, state, save }
+}
+
+function LedgerForm({ canUse, onSaved, read, label, children, draft, ready = true }: FormAuthority & {
+  read: (values: FormData) => unknown; label: string; children: ReactNode; draft: Draft; ready?: boolean;
+}) {
+  const { model, state, save } = useLedgerSubmission({ canUse, onSaved: receipt => {
+    draft.fields.clear()
+    onSaved(receipt)
+  } }, label, ready)
+  return <form noValidate onSubmit={event => { event.preventDefault(); void save(read(new FormData(event.currentTarget))) }} className="grid max-w-3xl gap-4"
     onChange={event => {
       const el = event.target
       if ((el instanceof HTMLInputElement || el instanceof HTMLSelectElement) && el.name) {

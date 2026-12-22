@@ -96,6 +96,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Automations keeps trigger filters, batch jobs, workflow templates, installations, failed runs and step controls in the selected team. JSON imports use a document picker and the web parser. Designer routes are tracked separately.
 
+* Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The phone shows sample invoice contents and offers the PDF for checking the final layout.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -179,7 +181,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/connections/:accountId` | `CompanyAccountPage` | Native |
 | `/admin/keys` | `KeysPage` | Redirect to Security → Access keys |
 | `/admin/usage` | `UsagePage` | Native |
-| `/admin/finance` | `FinanceSettingsPage` | Hosted |
+| `/admin/finance` | `FinanceSettingsPage` | Native |
 | `/admin/billing` | `BillingPage` | Native |
 | `/admin/billing/cycles` | `BillingCyclesPage` | Native |
 | `/admin/billing/invoices` | `BillingInvoicesPage` | Native |

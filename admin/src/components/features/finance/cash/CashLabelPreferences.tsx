@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FinanceCashLabelCommandSchema, type FinanceCashCategoryKind, type FinanceCashLabel,
   type FinanceCashLabelCommand } from '@nessie/schemas/finance-cash-classification'
@@ -23,7 +23,7 @@ export function CashLabelPreferences() {
   return <CashLabelInventory key={admission.identity} />
 }
 
-function CashLabelInventory() {
+export function useCashLabelInventory() {
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const api = useApiClient()
@@ -55,8 +55,7 @@ function CashLabelInventory() {
       setError(code === 'conflict' ? 'cashLabels.labelConflict' : 'cash.' + code)
     } finally { pending.current = false; setBusy(false) }
   }
-  const submitEditor = (event: FormEvent) => {
-    event.preventDefault()
+  const submitEditor = () => {
     if (!editor) return
     const { group, kind, label, name } = editor
     const command: FinanceCashLabelCommand = label ? { action: 'rename', id: label.id, expectedRevision: label.revision, name }
@@ -70,6 +69,13 @@ function CashLabelInventory() {
   }
   const reload = () => { setEditor(null); setError(''); query.refetch() }
 
+  return { t, common, open, query, editor, setEditor, error, setError, saved, busy, data, canEdit,
+    submit, submitEditor, start, reload }
+}
+
+function CashLabelInventory() {
+  const { t, common, open, query, editor, setEditor, error, setError, saved, busy, data, canEdit,
+    submit, submitEditor, start, reload } = useCashLabelInventory()
   if (query.isError) return <FinanceReadState error={query.error} retry={reload} />
   if (!data) return <FinanceReadState />
 
@@ -95,7 +101,7 @@ function CashLabelInventory() {
       return <Section key={group} title={title}
         actions={data.write ? <Button disabled={busy || Boolean(editor) || !canEdit()}
           onClick={() => start(group)}>{add}</Button> : null}>
-        {data.write && editor?.group === group ? <form onSubmit={submitEditor}>
+        {data.write && editor?.group === group ? <form onSubmit={event => { event.preventDefault(); submitEditor() }}>
           <fieldset className="grid gap-3" disabled={busy}>
             <div className="flex flex-wrap gap-3">
               <FormField label={t('cash.name')} required><Input autoFocus required maxLength={100} value={editor.name}

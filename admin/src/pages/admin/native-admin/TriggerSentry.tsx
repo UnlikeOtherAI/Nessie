@@ -5,7 +5,8 @@ import { useSentryFields } from '../../../components/features/triggers/SentryWeb
 import { useTicketSearch } from '../../../facades/tasks/epic-hooks'
 import { usePresentedTask } from '../../../facades/tasks/hooks'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
-import { pick, textField, type TriggerPanel } from './TriggerFields'
+import { pick, textField } from './AdminFields'
+import { type TriggerPanel } from './TriggerFields'
 import { TriggerSheet } from './TriggerSheet'
 import { AdminContent, useAdminList } from './AdminContent'
 

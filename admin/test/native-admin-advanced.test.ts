@@ -335,3 +335,21 @@ test('the Automations list claims its three tabs, scoped links and known filters
   assert.equal(readAdminFile(json, 'themeArchive'), null)
   assert.equal(readAdminFile({ ...json, type: 'image/png' }, 'workflowFile'), null)
 })
+
+test('Finance opens only the requested settings section with its own supported parameters', () => {
+  const id = '206de6fd-a2d0-4a52-84d3-bb6f95d94666'
+  for (const query of ['', 'section=entities', 'section=labels', 'section=payroll', 'section=access',
+    'section=employers&employer=new', 'section=banks&bankReturn=' + id, 'section=ledger&add=account',
+    'section=issuer&tab=appearance&entityId=studio', 'section=issuer&tab=series&proposal=' + id,
+    'section=reporting&ratePage=3&rateFrom=CZK&rateTo=GBP&rateDate=2026-10-02']) {
+    assert.equal(nativeAdminPage('/admin/finance?' + query), 'finance', query)
+  }
+  for (const query of ['section=users', 'section=ledger&tab=tax', 'teamId=' + id, 'bankReturn=url',
+    'section=issuer&section=payroll', 'section=reporting&rateFrom=USD&rateFrom=EUR', 'entityId=..']) {
+    assert.equal(nativeAdminPage('/admin/finance?' + query), undefined, query)
+  }
+  const fixture = { name: 'test.png', type: 'image/png', size: 3, data: 'YWJj' }
+  assert.equal(readAdminFile(fixture, 'invoiceLogo')?.size, 3)
+  assert.equal(readAdminFile({ ...fixture, type: 'image/webp' }, 'invoiceLogo'), null)
+  assert.equal(readAdminFile({ ...fixture, size: 2097153 }, 'invoiceLogo', true), null)
+})
