@@ -81,6 +81,7 @@ private fun PageContent(session: PageSession, work: DevOpenWork?) {
         root == "search" -> GlobalSearchNativePage(session)
         root == "news" -> NewsNativePage(session)
         root == "feedback" -> FeedbackNativePage(session)
+        root == "finance" || session.uri.path == "/admin/finance" -> FinancePage(session)
         root == "calendar" -> CalendarPage(session)
         root == "mail" -> MailPage(session)
         root == "threads" -> ThreadsPage(session)

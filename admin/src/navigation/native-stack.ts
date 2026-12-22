@@ -94,7 +94,7 @@ export const isClientsStackRoute = (pathname: string, sections = nativeClientsSe
   matchSurface(pathname)?.surface.section === 'comms' || isNativeClientsRoute(pathname, sections)
 
 /**
- * Which of the two sections a regular build hands over this address belongs
+ * Which of the sections a regular build hands over this address belongs
  * to. Every Dev page is in Dev's stack, the ones the page draws included, so
  * going from a native screen to the page's failing CI is one more push.
  */
@@ -105,10 +105,11 @@ export const nativeStackScopeOf = (
   const section = matchSurface(pathname)?.surface.section
   if (section === 'projects' || section === 'knowledge'
     || pathname === '/search' || pathname === '/news' || pathname === '/feedback') return 'projects'
+  if (section === 'finance' || pathname === '/admin/finance') return 'finance'
   return section === 'dev' ? 'dev' : false
 }
 
-const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
+export const useNativeStackForm = (): ReturnType<typeof nativeStackForm> => {
   const pathname = useContext(UNSAFE_LocationContext)?.location.pathname
   const snapshot = useCallback(
     () => nativeStackForm(undefined, pathname ? nativeStackScopeOf(pathname) : false), [pathname],

@@ -21,6 +21,7 @@ type ChatModule = {
   devSections?: string[]
   /** The Projects screens this build draws natively (ios/Projects/ProjectsRoute.swift). */
   projectsSections?: string[]
+  financeSections?: string[]
   clientsLandscapeVersion?: number
   isSharedSessionPrepared?(origin: string): boolean
   prepareSharedSession?(site: string, origin: string): Promise<void>

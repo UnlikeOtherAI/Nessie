@@ -14,7 +14,7 @@ import {
 } from '@nessie/schemas/team-interface'
 
 import { getBaseUrl } from './api-base-url'
-import { isAndroidPage, isComposePage } from '@nessie/screen-bar'
+import { isAndroidPage, isComposePage, nativeFinanceSection } from '@nessie/screen-bar'
 import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
@@ -45,6 +45,7 @@ export type NativeShellInfo = {
    * (`NativeProjectsSection`, navigation/native-projects-routes.ts).
    */
   nativeProjects?: string[]
+  nativeFinance?: string[]
   projectShortcuts?: boolean
   navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
@@ -181,6 +182,8 @@ export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
   if ((address === '/projects' || address.startsWith('/projects/'))
     && info?.androidPages === 2 && !info.nativeProjects?.length) return false
+  const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')
+  if (finance && !info?.nativeFinance?.includes(finance)) return false
   if (info?.androidPages === 2 && !info.nativeDev?.includes('fleetDashboard')
     && /^\/dev\/builderella\/?\?/.test(address)) return false
   if (info?.androidPages === 2 && !info.nativeDev?.includes('deepTest')
@@ -211,13 +214,22 @@ export const nativeStackForm = (
   const clients = (scope === true || scope === 'clients') && supportsNativeClientsStack(info)
   const dev = scope === 'dev' && supportsNativeDevStack(info)
   const projects = scope === 'projects' && supportsNativeProjectsStack(info)
-  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : null
-  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !projects) return null
+  const finance = scope === 'finance' && supportsNativeFinanceStack(info)
+  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : finance ? 'phone' : null
+  if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !projects && !finance) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
 
-/** The section a regular build hands over without the chat preview: Clients, Dev, or Projects. */
-export type NativeStackScope = 'clients' | 'dev' | 'projects'
+/** The section a regular build hands over without the chat preview. */
+export type NativeStackScope = 'clients' | 'dev' | 'projects' | 'finance'
+
+export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolean =>
+  supportsNativeClientsStack(info) && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0
+
+export const isNativeFinanceRoute = (address: string, info = readNativeShellInfo()): boolean => {
+  const section = nativeFinanceSection(address, info?.formFactor === 'ipad')
+  return section !== null && supportsNativeFinanceStack(info) && info?.nativeFinance?.includes(section) === true
+}
 
 export const supportsNativeStack = (info = readNativeShellInfo()): boolean => nativeStackForm(info) !== null
 

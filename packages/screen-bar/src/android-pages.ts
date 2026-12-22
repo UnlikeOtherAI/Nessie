@@ -1,3 +1,4 @@
+import { nativeFinanceSection } from './finance'
 import { nativeClientsSectionOf } from './clients'
 import { devSectionForLayout } from './dev'
 import { projectsSectionForLayout } from './projects'
@@ -36,6 +37,7 @@ export function isComposePage(address: string, besideList = false): boolean {
       return decoded === '.' || decoded === '..' || /[\\\u0000-\u001f]/.test(decoded)
     })) return false
   } catch { return false }
+  if (nativeFinanceSection(address, besideList)) return true
   if (isComposeSheet(address)) return true
   if (path === '/comms/newsletter/forms' && query === 'new=1') return true
   // Only the Compose inbox reads a search term from its own route. Older

@@ -112,26 +112,17 @@ internal fun RecordFinance(
         }
     }
     PageNote(data.client.text("displayName").ifEmpty { text("live.unnamedClient") })
-    val redacted = data.client.optJSONArray("redactedKeys")
-    val hidden = (0 until (redacted?.length() ?: 0)).map { redacted?.optString(it) }.toSet()
-    data.client.rows("contactFields").filter {
-        it.text("type") in listOf("email", "phone") && it.text("key") !in hidden
-    }.forEach {
-        NessieListRow(title = it.text("label"), subtitle = recordFieldDisplay(it.opt("value")))
+    data.client.visibleFinanceContacts().forEach { (label, value) ->
+        NessieListRow(title = label, subtitle = value)
     }
-    val reference = data.reference
-    val path = listOf("provider", "teamId", "authorityBindingId", "nativeObjectId", "nativeRecordId")
-        .joinToString("/") { segment(reference.getValue(it)) }
-    ClientsLink(text("live.openFinance")) { open("/finance/live/clients/$path") }
-    if (data.drafts != null) ClientsLink(text("drafts.clientDrafts")) {
-        open(clientsQuery("/finance/live/drafts", "authorityBindingId" to reference.getValue("authorityBindingId"),
-            "nativeObjectId" to scope.objectId, "nativeRecordId" to id))
-    }
+    val link = CustomerLink(data.reference)
+    ClientsLink(text("live.openFinance")) { open(link.financePath) }
+    if (data.drafts != null) ClientsLink(text("drafts.clientDrafts")) { open(link.drafts) }
     val admittedViews = data.context.rows("admittedActions").filter { it.text("action") == "view" }
         .map { it.text("resourceType") }.toSet()
     listOf("invoice" to "invoices", "credit" to "credits", "settlement" to "settlements").forEach { (resource, page) ->
         if ("finance_$resource" in admittedViews) ClientsLink(text(page)) {
-            open(clientsQuery("/finance/live/$page", "client" to JSONObject(reference.toSortedMap()).toString()))
+            open(link.inventory(resource))
         }
     }
     if (admittedViews.isEmpty()) PageNote(text("state.denied"))
@@ -198,14 +189,14 @@ private suspend fun resolveRecordFinance(
 
 
 @Composable
-private fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSummary) {
+internal fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSummary, team: Boolean = false) {
     fun text(key: String) = session.copy.text("ClientsRecordFinance", key)
     fun money(currency: String, value: BigDecimal) = NumberFormat.getNumberInstance(session.copy.locale).apply {
         minimumFractionDigits = recordFinanceScales.getValue(currency)
         maximumFractionDigits = minimumFractionDigits
     }.format(value)
     NessieSection(title = text("recordedTitle")) {
-        PageNote(text("clientFilter"))
+        PageNote(if (team) session.finance("financeNativeSummary.teamFilter") else text("clientFilter"))
         PageNote(text("coverage"))
         if (summary.amounts.isEmpty()) PageNote(text("empty"))
         (summary.amounts.keys + summary.net.orEmpty().keys).sorted().forEach { currency ->
@@ -218,7 +209,7 @@ private fun RecordFinanceBalances(session: PageSession, summary: RecordFinanceSu
                 NessieListRow(title = text("netPosition"), meta = money(currency, it[currency] ?: BigDecimal.ZERO))
             }
         }
-        PageNote(text(if (summary.net == null) "netUnavailable" else "netBasis"))
+        if (!team) PageNote(text(if (summary.net == null) "netUnavailable" else "netBasis"))
         PageNote(session.copy.text("ClientsRecordFinance", "asOf", "date" to session.copy.date(summary.knownThrough)))
         PageNote(text("scheduleTitle"))
         val schedule = summary.schedule

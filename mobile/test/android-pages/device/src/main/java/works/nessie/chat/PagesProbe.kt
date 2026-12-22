@@ -24,11 +24,97 @@ class PagesProbe : ComponentActivity() {
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
         val direct = intent.getStringExtra("direct")
+        val financeScope = intent.data?.host == "finance"
+        val team = if (financeScope) SAMPLE_FINANCE_TEAM else "team"
+        val organization = if (financeScope) SAMPLE_FINANCE_ORG else "org"
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
-            intent.getBooleanExtra("guest", false), direct)
+            intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, intent.data?.path.takeIf { financeScope })
         setContent {
-            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: if (intent.data?.host == "dev") "/dev" else "/launch")) }
+            var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
+                "dev" -> "/dev"
+                "finance" -> when (intent.data?.path) {
+                    "/issuer" -> "/admin/finance?section=issuer"
+                    "/issuer-first" -> "/finance/live/issuer?entityId=$NEW_ISSUER_ENTITY"
+                    "/appearance" -> "/admin/finance?section=issuer&tab=appearance"
+                    "/series" -> "/admin/finance?section=issuer&tab=series"
+                    "/employers" -> "/admin/finance?section=employers"
+                    "/runs" -> STAFF_ROOT
+                    "/run" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN"
+                    "/worker" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN/people/$SAMPLE_PERSON"
+                    "/run-total" -> "$RUNS_ROOT/$SAMPLE_PERIOD?tab=totals"
+                    "/paid" -> "$RUNS_ROOT/$SAMPLE_PERIOD?tab=payments"
+                    "/staff-slip" -> "$STAFF_ROOT/payslips/$SAMPLE_PAYSLIP"
+                    "/import-people" -> "$PEOPLE_ROOT/import"
+                    "/import-pay" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN/import"
+                    "/import-hours" -> "$RUNS_ROOT/$SAMPLE_DRAFT_RUN/import?kind=hours"
+                    "/people" -> PEOPLE_ROOT
+                    "/contract" -> "$PEOPLE_ROOT/$SAMPLE_PERSON?tab=contract"
+                    "/tax" -> "$PEOPLE_ROOT/$SAMPLE_PERSON?tab=tax"
+                    "/preferences" -> "/admin/finance?section=payroll"
+                    "/access" -> "/admin/finance?section=access"
+                    "/businesses" -> "/admin/finance?section=entities"
+                    "/compliance" -> "/finance/live/compliance"
+                    "/calendar" -> "/finance/live/compliance?entityId=47a557e7-e55f-40e8-9744-851f96676f1d"
+                    "/registers" -> "/finance/live/compliance?tab=registers"
+                    "/catalogue" -> "/finance/live/compliance?tab=catalogue"
+                    "/payments" -> SETTLEMENT_ROOT
+                    "/payment" -> "$SETTLEMENT_ROOT/$SAMPLE_PAYMENT"
+                    "/issued" -> "/finance/live/invoices"
+                    "/invoice" -> "/finance/live/invoices/$SAMPLE_PREPARATION"
+                    "/credits" -> "/finance/live/credits"
+                    "/credit-history" -> "/finance/live/credits/$SAMPLE_CREDIT?throughSequence=5"
+                    "/preparations" -> "/finance/live/invoices?tab=prepared"
+                    "/prepared" -> "/finance/live/invoices/preparations/$SAMPLE_PREPARATION"
+                    "/drafts" -> DRAFT_ROOT
+                    "/invoice-drafts" -> "/finance/live/invoices?tab=drafts"
+                    "/draft" -> "$DRAFT_ROOT/$SAMPLE_DRAFT"
+                    "/draft-review" -> "$DRAFT_ROOT/$REVIEW_DRAFT?tab=lines"
+                    "/draft-lines" -> "$DRAFT_ROOT/$SAMPLE_DRAFT?tab=lines"
+                    "/draft-recovery" -> "$DRAFT_ROOT/$LOST_REPLY?tab=document"
+                    "/draft-conflict" -> "$DRAFT_ROOT/$OTHER_EDIT?tab=document"
+                    "/customers" -> CUSTOMER_ROOT
+                    "/old-source" -> "$CUSTOMER_ROOT/deepcrm/$team/$SAMPLE_FINANCE_ORG/firms/old"
+                    "/banks" -> "/admin/finance"
+                    "/return" -> "/admin/finance?bankReturn=" + SAMPLE_BANK
+                    "/rates" -> "/admin/finance?section=reporting&rateFrom=GBP&rateTo=EUR&rateDate=2026-11-02"
+                    "/templates" -> CASH_ROOT + "templates"
+                    "/schedules" -> CASH_ROOT + "schedules"
+                    "/book" -> CASH_RECEIPTS + SAMPLE_RECEIPT
+                    "/upload" -> CASH_RECEIPTS + "edit/receipt"
+                    "/reports" -> CASH_ROOT + "reports?since=2026-11-01&until=2026-11-30"
+                    "/statements" -> CASH_ROOT + "reports?view=accounting&from=2026-11-01&until=2026-11-30"
+                    "/labels" -> "/admin/finance?section=labels"
+                    "/entry" -> CASH_ROOT + "transactions/4917d146-eda0-43bd-96f7-83f57ef98d94"
+                    "/ledger" -> LEDGER
+                    "/history" -> "$LEDGER/history?throughSequence=5"
+                    "/sources" -> "$LEDGER/sources"
+                    "/close" -> "$LEDGER/close"
+                    "/month" -> "/finance/live/month-end"
+                    "/lookup" -> CASH_ROOT + "operations?key=de4f0882-19c1-4738-b67b-85f41d8df721"
+                    "/accounts" -> CASH_ROOT + "accounts"
+                    "/movements" -> CASH_ROOT + "transactions"
+                    "/bank" -> BANK_ROOT
+                    "/line" -> BANK_ROOT + "/" + SAMPLE_LINE
+                    "/statement" -> BANK_ROOT + "/" + SAMPLE_STATEMENT + "?tab=statements"
+                    "/csv" -> BANK_ROOT + "/import?account=fe4f0882-19c1-4738-b67b-85f41d8df721"
+                    "/bills" -> SUPPLIER_ROOT + "bills"
+                    "/supplier" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER
+                    "/bill" -> SUPPLIER_ROOT + SAMPLE_SUPPLIER + "?bill=" + SAMPLE_BILL
+                    "/suppliers" -> CASH_ROOT + "suppliers"
+                    "/menu", "/menu-employee", "/menu-payroll", "/menu-denied", "/menu-drafts" -> "/finance"
+                    "/menu-missing" -> "/finance?entityId=retired"
+                    "/home" -> "/finance/live"
+                    "/missing" -> "/finance/live?entityId=removed"
+                    "/review" -> "/finance/live/cash/receipts?tab=review"
+                    "/time" -> "/finance/live/payroll/time"
+                    "/hours" -> "$EMPLOYEE?tab=time"
+                    "/payslips" -> "$EMPLOYEE?tab=payslips"
+                    "/details" -> "$EMPLOYEE?tab=details"
+                    else -> EMPLOYEE
+                }
+                else -> "/launch"
+            })) }
             fun back() { if (history.size > 1) history = history.dropLast(1) }
             BackHandler(history.size > 1) { back() }
             val path = history.last()
@@ -49,7 +135,7 @@ class PagesProbe : ComponentActivity() {
                         } else {
                             var revision by remember { mutableIntStateOf(1) }
                             val session = remember(revision) {
-                                PageSession(PageRoute("test", path, "team", "me", "org", revision,
+                                PageSession(PageRoute("test", path, team, "me", organization, revision,
                                     generation = "test", origin = "https://example.invalid",
                                     sections = direct?.let {
                                         JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
@@ -57,7 +143,7 @@ class PagesProbe : ComponentActivity() {
                                             {"id":"triggers","label":"Triggers","role":"choice","disabled":${it == "disabled"}},
                                             {"id":"files","label":"Files","role":"choice"}]}""")
                                     },
-                                    teams = listOf(JSONObject().put("id", "team").put("name", "Maple Studio"))).also {
+                                    teams = listOf(JSONObject().put("id", team).put("name", "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
                                         OutboxEdits.enter(it)
                                     },
@@ -85,9 +171,12 @@ class PagesProbe : ComponentActivity() {
 private class ExampleTeam(
     private val clients: ExampleClients, private val ticketGate: String, private val approval: String?,
     private val guest: Boolean, private val direct: String?,
+    private val team: String, private val organization: String, private val cache: java.io.File,
+    private val fixture: String?,
 ) {
     private val dev = ExampleDev()
     private val outbox = ExampleOutbox(clients.fault)
+    private val finance = ExampleFinance(team, organization)
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
     private var decision = "pending"
@@ -152,6 +241,23 @@ private class ExampleTeam(
             else -> throw PageFailure("RENDER_FAILED")
         }
         val path = options.getValue("path")
+        if (path.startsWith("$FINANCE_API/native/issuer/logo") || path.startsWith("$FINANCE_API/native/issuer/preview")) {
+            return finance.branding(options, cache)
+        }
+        if (options["kind"] == "attachmentPreview" && path.startsWith("$FINANCE_API/native/artifacts/download")) {
+            return finance.download(path, cache)
+        }
+        if (fixture in setOf("/menu-employee", "/menu-payroll", "/menu-drafts")) {
+            val route = path.substringBefore('?')
+            if (route == "/api/v1/comms/crm-authorities") throw PageFailure("HTTP_403")
+            if (route.startsWith("$FINANCE_API/") && !route.startsWith("$FINANCE_API/me/") &&
+                route != "$FINANCE_API/terms/status") {
+                val payroll = fixture == "/menu-payroll" && route.startsWith("$FINANCE_API/payroll")
+                val drafting = fixture == "/menu-drafts" && route.startsWith("$FINANCE_API/drafts")
+                if (!payroll && !drafting) throw PageFailure("HTTP_403")
+            }
+        }
+        finance.answer(path, options["body"])?.let { return it }
         dev.answer(path, options["body"])?.let { return it }
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
@@ -170,11 +276,14 @@ private class ExampleTeam(
                 decision = requireNotNull(body).getString("resolution")
                 """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision"}"""
             }
-            "/api/auth/me" -> if (direct != null) {
+            "/api/auth/me" -> if (fixture == "/menu-denied") {
+                """{"context":{"teamId":"$team","organizationId":"$organization","allowedSections":[]},"user":{"id":"me"}}"""
+            } else if (direct != null) {
                 """{"context":{"teamId":"team","allowedSections":["channels"]},"user":{"id":"me","displayName":"Jamie"}}"""
             } else if (guest) {
                 """{"context":{"teamId":"team","standing":"guest"},"user":{"id":"me","displayName":"Jamie"}}"""
-            } else """{"context":{"teamId":"team"},"user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
+            } else """{"context":{"teamId":"$team","organizationId":"$organization"},"session":{"sessionId":"sample"},
+                "user":{"id":"me","displayName":"Jamie","roleIds":["admin"]}}"""
             "/api/v1/workflows" -> """[{"id":"template","name":"Send proofs"}]"""
             "/api/v1/workflows/workflow-installations" ->
                 """[{"id":"flow","workflowTemplateId":"template","status":"${if (paused) "paused" else "active"}"}]"""

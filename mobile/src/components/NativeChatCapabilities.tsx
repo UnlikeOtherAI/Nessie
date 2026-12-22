@@ -14,6 +14,8 @@ export type ColumnBounds = { left: number; top: number; width: number; height: n
 export type Destination = {
   generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
   depth?: number; clientsStack?: boolean; apiOrigin?: string
+  // Older pages request this stack only for Clients in landscape and omit the column flag.
+  clientsSplit?: boolean
 }
 export type Admission = {
   owner: string; path: string; generation: string; routeKey?: string; sheetFor?: string; hasSections?: boolean
@@ -69,6 +71,7 @@ export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']
     nativeClients: nativeClientsSections, nativeDev: nativeDevSections,
     nativeProjects: nativeProjectsSections, chatApiOrigin,
   }),
+  nativeFinance: readNativeClientsSections(installedChat?.financeSections),
   ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS], nativeProjects: [...NATIVE_PROJECTS_SECTIONS] } : {}),
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {

@@ -23,6 +23,7 @@ if (!process.argv.includes('--source-only')) {
     const wire = fileURLToPath(new URL('ChatWire.swift', ios))
     const executable = join(dir, process.platform === 'win32' ? 'regression.exe' : 'regression')
     execFileSync('swiftc', ['-parse-as-library', '-swift-version', '5', wire,
+      fileURLToPath(new URL('Finance/FinanceDecimal.swift', ios)),
       ...['Access', 'Summary', 'Schedule'].map(name => fileURLToPath(new URL('ClientsRecordFinance' + name + '.swift', ios))),
       fileURLToPath(new URL('main.swift', import.meta.url)),
       '-o', executable], { stdio: 'inherit' })

@@ -107,7 +107,7 @@ export function AndroidPageLayers({
         }} />
     })}
     {page && <AndroidPage key={page.owner} owner={page.owner} presented={visible}
-      palette={{ ...palette, channelsWidth: String(channelsWidth) }}
+      palette={{ ...palette, channelsWidth: String(channelsWidth), besideList: String(left > 0) }}
       style={[StyleSheet.absoluteFill, { left, opacity: displayed ? 1 : 0 }]}
       importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={!visible} pointerEvents={visible ? 'auto' : 'none'} onAction={event => {

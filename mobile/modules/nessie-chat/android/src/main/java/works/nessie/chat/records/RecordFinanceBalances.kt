@@ -4,7 +4,7 @@ import android.os.SystemClock
 import org.json.JSONObject
 import java.math.BigDecimal
 
-internal val recordFinanceScales = mapOf("USD" to 2, "EUR" to 2, "GBP" to 2, "CZK" to 2, "JPY" to 0, "KWD" to 3)
+internal val recordFinanceScales = receiptCurrencies.associateWith { when (it) { "JPY" -> 0; "KWD" -> 3; else -> 2 } }
 private const val FINANCE_NATIVE = "/api/v1/finance/native"
 
 internal data class RecordFinanceAmounts(
@@ -56,11 +56,11 @@ internal fun financeLedgerMatches(session: PageSession, authority: JSONObject, l
         authority.text("organizationId") == session.route.organization && authority.text("teamId") == session.route.team
 
 private suspend fun readFinanceInventory(
-    session: PageSession, reference: Map<String, String>, ledgerId: String, expires: Long,
+    session: PageSession, reference: Map<String, String>?, ledgerId: String, expires: Long,
     kind: String, basis: String, at: JSONObject? = null,
 ): RecordFinanceInventory {
     val settlement = kind == "settlement"
-    val filter = clientsBody("basis" to basis, "client" to JSONObject(reference))
+    val filter = reference?.let { clientsBody("basis" to basis, "client" to JSONObject(it)) }
     val records = linkedMapOf<String, JSONObject>()
     val cursors = mutableSetOf<String>()
     var point = at
@@ -69,7 +69,7 @@ private suspend fun readFinanceInventory(
     for (index in 0 until 10) {
         require(session.active() && SystemClock.elapsedRealtime() < expires)
         val body = clientsBody("snapshot" to (point?.let { JSONObject(financeSnapshot(it).toMap()) }
-            ?: clientsBody("ledgerId" to ledgerId)), "filter" to filter, "limit" to 100)
+            ?: clientsBody("ledgerId" to ledgerId)), "filter" to (filter ?: JSONObject.NULL), "limit" to 100)
         if (cursor.isNotEmpty()) body.put("cursor", cursor)
         val response = session.post("$FINANCE_NATIVE/${kind}s/query", body)
         require(session.active() && SystemClock.elapsedRealtime() < expires)
@@ -83,7 +83,8 @@ private suspend fun readFinanceInventory(
             parseTime(received.text("knownThrough")) != null &&
             received.text("knownThrough") == received.text("effectiveThrough") &&
             (point == null || received.financeSame(point)) && source.length == 64 &&
-            (identity.isEmpty() || source == identity) && response.obj("filter").financeSame(filter) &&
+            (identity.isEmpty() || source == identity) && response.has("filter") &&
+            (if (filter == null) response.isNull("filter") else response.obj("filter").financeSame(filter)) &&
             coverage.obj("point").financeSame(received))
         if (settlement) require(coverage.text("settlements") == "complete")
         else require(completeFinanceCoverage(coverage, received) &&
@@ -100,7 +101,7 @@ private suspend fun readFinanceInventory(
             require(segment(value.id).isNotEmpty() && value.id !in records &&
                 (settlement || value.text("kind") == kind) &&
                 financeLedgerMatches(session, value.obj("authority").obj("ledger"), ledgerId) &&
-                debtor.financeSame(JSONObject(reference)))
+                (reference == null || debtor.financeSame(JSONObject(reference))))
             records[value.id] = value
         }
         val state = if (settlement) response.text("pageCoverage") else page.text("coverage")
@@ -117,7 +118,7 @@ private suspend fun readFinanceInventory(
 }
 
 internal suspend fun readRecordFinanceBalances(
-    session: PageSession, reference: Map<String, String>, ledgerId: String, expires: Long, canSchedule: Boolean,
+    session: PageSession, reference: Map<String, String>?, ledgerId: String, expires: Long, canSchedule: Boolean,
 ): RecordFinanceSummary {
     fun active() = require(session.active() && SystemClock.elapsedRealtime() < expires)
     val inventory = readFinanceInventory(session, reference, ledgerId, expires, "invoice", "reviewed_association")
@@ -142,7 +143,7 @@ internal suspend fun readRecordFinanceBalances(
             .compareTo(row.outstanding + row.payments + row.credits) == 0)
         amounts[currency] = (amounts[currency] ?: RecordFinanceAmounts()) + row
     }
-    val net = optionalFinanceRead {
+    val net = if (reference == null) null else optionalFinanceRead {
         readFinanceNet(session, reference, ledgerId, expires, inventory, amounts)
     }
     val schedule = if (canSchedule) optionalFinanceRead {

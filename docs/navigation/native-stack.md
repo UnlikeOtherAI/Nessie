@@ -29,7 +29,9 @@ regular shell when they leave. On an iPhone that supports the large-phone
 landscape layout, Clients pins its native menu beside the detail. Rotation
 keeps the route and the detail controller and moves the menu between the phone
 stack and the leading column. Returning to portrait leaves an open conversation
-in place, with Back available. This handoff is scoped to Clients in landscape.
+in place, with Back available. Only Clients requests the split column. Finance
+uses the phone stack at full width in either orientation. Rotation keeps the
+current Finance address and its filters, including a selected settings tab.
 Other landscape sections, Android and Nessie Family use the presenters
 described in [the native shell contract](native-shell.md).
 
@@ -296,7 +298,87 @@ The installed shell supplies the admin origin for native previews and public
 links. The Google channel setup return is tied to the admitted document's origin
 and team prefix.
 
-### Native Dev addresses
+### Native Finance addresses
+
+The installed module publishes `nativeFinance` separately from navigation tabs.
+Only advertise routes the installed module implements. The hosted shell checks
+the work app, API origin and full address against this list. SwiftUI uses the
+system stack on iPhone and iPad. Android uses Compose pages version 2.
+The phone tab root `/finance` uses the native menu when the app advertises
+`menu`. Overview opens `/finance/live`. The menu checks cash, sales, payroll,
+client and settings access independently and keeps the business selection on
+every link. Older phones keep the hosted menu. In a tablet split view, both
+addresses use the native `home` capability in the detail column. When an
+Android tablet has too little space to show the menu column, the section
+root shows the native menu again. An explicit entity is resolved within the selected team's active
+businesses before loading its ledger. A missing selection never loads the
+default business instead.
+A ledger record opened with `throughSequence` keeps that version when following
+a reversal. The ledger settings tab uses the same module and admission checks
+at `/admin/finance?section=ledger`. A month-end link carries only the selected
+month and optional business selector. Payroll inclusion is an explicit choice
+for a download and does not travel in a link.
+
+The default Finance settings tab at `/admin/finance` belongs to bank
+connections. A `bankReturn` ID is a hint to check the caller’s pending consent
+with the server. Never take a connection status from a link. The cash book
+opens reconciliation at `/finance/live/cash/reconciliation`. A record ID on
+the Statements tab identifies a statement. On either line tab it identifies
+a bank line. Supplier bills use the supplier ID in the path and the bill ID
+in the query. All three views check record ownership on the selected team.
+
+Client links carry the team, current CRM binding and two separately escaped
+record identifiers. Validate the source and the viewer’s visible contact
+fields again on each page. Read the saved Finance association separately,
+so a changed CRM binding cannot replace the client on a financial record.
+
+Invoice drafts use `/finance/live/drafts` or the Drafts tab on Invoices.
+The editor uses a UUID for both new and saved drafts. Keep a new draft's
+initial selection and each pending write in device storage scoped by sign-in,
+team, business entity and draft. A recovery receipt identifies a previous
+write. Read the draft again before taking its revision as current.
+
+Payments received use `/finance/live/settlements` and a payment UUID for
+detail. A filtered list retains the original debtor and all three ledger
+cutoffs across pages. The list accepts a receipt review in `proposal` and
+an allocation, reversal or refund review in `applicationProposal`. Live
+issued credits share the same allocation controls. Historical credit
+views keep their original cutoff and cannot start new applications.
+
+A pending payment operation belongs to one signed-in session and ledger.
+Its original key, reviewed facts and expected result stay together across
+both source screens. A recovery check can verify a committed receipt or
+allow a deliberate retry of the same command after a confirmed absence.
+
+The issuer editor accepts `/admin/finance?section=issuer` and
+`/finance/live/issuer`. Both preserve the selected business, the identity,
+tax, appearance or series tab, and a proposal ID. The first configuration
+can allocate a ledger. The recovery key therefore includes the selected
+business before the ledger exists. A competing initial setup requires a
+server reconciliation before the editor can reapply touched fields.
+Logo uploads and sample PDFs use that same business selection.
+
+Staff payroll opens at `/finance/live/payroll`. Check people and run access
+separately. The People list opens an employee's contract, dated tax facts
+and correction requests. A contract correction can open the affected pay
+runs. Run approvals retain the reviewed version. Payments also retain the
+payment history version and use the reporting time zone for the payment date.
+Employee payslips require personal verification even when the employee can
+review other people's pay.
+
+People, amounts and hours imports share a column mapping and preview flow.
+A change to the mapping or a row decision invalidates the previous preview.
+Import receipts keep their target and the hours query when reopened. The
+original upload and undo action both require a fresh history read.
+
+Unsupported addresses, old binaries and explicit web presentation keep the
+hosted page. A Finance section in the menu alone confers no access.
+
+Keep `packages/screen-bar/src/finance.ts`, Swift `FinanceRoute` and Android's
+module constants and destination selector aligned. Check each addition with
+the [native Finance flows](../testing/finance-native.md).
+
+## Native Dev addresses
 
 A build that hands Clients over can hand Dev over the same way. It advertises
 the Dev screens it draws as `nativeDev`; the page claims the stack for every

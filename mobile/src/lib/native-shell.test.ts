@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { NATIVE_FINANCE_SECTIONS } from '@nessie/screen-bar'
 
 import {
   claimsNativeClientsStack,
@@ -295,6 +296,28 @@ test('a regular iOS build advertises Clients independently of the full preview',
   assert.deepEqual(landscapePreview.nativeClients, ['outbox', 'calendar'])
   assert.equal(landscapePreview.chatPreview, 2)
   assert.equal(landscapePreview.nativeStack, undefined)
+})
+
+test('only the installed Finance sections reach supported work shells', () => {
+  const base: NativeShellInfo = {
+    appIcon: null, bottomInset: 0, clientId: 'client-id', formFactor: 'phone', pendingPushPath: null,
+    platform: 'ios', voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback', app: 'nessie', chatApiOrigin: 'https://api.example',
+    nativeStack: true, nativeClients: ['inbox'], nativeFinance: ['receipts', 'expenseReview', 'bad key'],
+  }
+  const sections = (options: Partial<NativeShellInfo>) => {
+    const shell = runShellScript(nativeShellInfoScript({ ...base, ...options })).window.__nessieNativeShell
+    return (shell as Record<string, unknown>).nativeFinance
+  }
+  assert.deepEqual(sections({}), ['receipts', 'expenseReview'])
+  assert.deepEqual(sections({ nativeFinance: [...NATIVE_FINANCE_SECTIONS] }), NATIVE_FINANCE_SECTIONS)
+  assert.deepEqual(sections({ formFactor: 'large-phone-landscape' }), ['receipts', 'expenseReview'])
+  assert.deepEqual(sections({ platform: 'android', androidPages: 2, formFactor: 'tablet' }), ['receipts', 'expenseReview'])
+  assert.equal(sections({ platform: 'android', androidPages: true }), undefined)
+  assert.equal(sections({ app: 'family' }), undefined)
+  assert.equal(sections({ nativeClients: [] }), undefined)
+  assert.equal(sections({ nativeFinance: [] }), undefined)
+  assert.equal(sections({ chatApiOrigin: undefined }), undefined)
 })
 
 test('a build advertises its native Dev screens only where it offers Clients in a stack', () => {

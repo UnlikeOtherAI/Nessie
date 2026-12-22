@@ -32,6 +32,7 @@ export type NativeShellInfo = {
   nativeDev?: string[]
   /** The Projects screens this build draws natively (`ProjectsSection`). */
   nativeProjects?: string[]
+  nativeFinance?: string[]
   appIcon: AppIconVariant | null
   bottomInset: number
   clientId: string
@@ -136,6 +137,9 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
   const clients = info.platform === 'ios' && info.app === 'nessie'
     && (info.formFactor === 'phone' || info.formFactor === 'ipad' || info.formFactor === 'large-phone-landscape')
     && sections.length > 0 && info.chatApiOrigin
+  const financeSections = readNativeClientsSections(info.nativeFinance)
+  const finance = clients
+    || (info.androidPages === 2 && info.platform === 'android' && info.app === 'nessie' && info.chatApiOrigin)
   const devSections = readNativeClientsSections(info.nativeDev)
   const projectsSections = readNativeClientsSections(info.nativeProjects)
   const previewPages = info.platform === 'android' && info.app === 'nessie' && info.formFactor === 'phone'
@@ -157,6 +161,7 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     ...(clients ? { nativeClients: sections } : {}),
     ...(dev ? { nativeDev: devSections } : {}),
     ...(projects ? { nativeProjects: projectsSections } : {}),
+    ...(finance && financeSections.length ? { nativeFinance: financeSections } : {}),
   }
   return `
 window.__nessieLocalDictation = true;

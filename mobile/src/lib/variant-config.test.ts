@@ -68,6 +68,18 @@ test('without a variant the Nessie app keeps its own identity', () => {
   assert.equal(nessie.ios.infoPlist.NSCameraUsageDescription, appJson.expo.ios.infoPlist.NSCameraUsageDescription)
 })
 
+test('all work app locales supply camera permission copy and English matches the receipt capture prompt', () => {
+  const nessie = resolve(undefined)
+  const fallback = nessie.ios.infoPlist.NSCameraUsageDescription
+  for (const [locale, file] of Object.entries(nessie.locales)) {
+    const copy = (JSON.parse(readFileSync(`${mobileRoot}/${file}`, 'utf8')) as { ios: Record<string, string> }).ios
+    const camera = copy.NSCameraUsageDescription
+    assert.ok(camera?.trim(), locale)
+    if (locale === 'en-GB' || locale === 'en-US') assert.equal(camera, fallback, locale)
+    else assert.notEqual(camera, fallback, locale)
+  }
+})
+
 test('Nessie Family carries its own identity on the same plugins', () => {
   const nessie = resolve(undefined)
   const family = resolve('family')

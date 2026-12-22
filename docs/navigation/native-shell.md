@@ -69,7 +69,7 @@ ledger push or pop the corresponding Android Fragment. Expo SDK 55 pins
 for a crash during startup or React context teardown.
 
 
-The frontend-only Finance mock is reached from the native Clients menu on
+Finance is reached from the native Clients menu on
 installed wrappers with fixed tabs. Its screen message uses their accepted
 Clients section while retaining the Finance path, title and Back action;
 wrappers advertising Finance receive its actual section. Browser and desktop
@@ -78,7 +78,7 @@ member can open Finance and Dev. On fixed-tab wrappers, native overflow excludes
 the four fixed tabs and the Clients-owned Finance doorway by identity. Browser
 overflow uses the person's ordered tab list.
 An unsupported Finance list column retires the previous section's native
-creation controls instead of leaving them over the mock menu.
+creation controls. For the native Finance handoff, see [the stack contract](native-stack.md#native-finance-addresses).
 While More is open on a phone, the hosted menu suspends the floating creation
 control through the existing native creation bridge. Closing More releases
 that suspension. The shared phone menu uses rows at least 44 CSS pixels high.

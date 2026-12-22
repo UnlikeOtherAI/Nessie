@@ -170,12 +170,17 @@ internal class PageSession(
     suspend fun download(path: String, name: String, maxBytes: Long = Long.MAX_VALUE) =
         perform(mapOf("kind" to "download", "path" to path, "method" to "GET", "name" to name, "maxBytes" to maxBytes.toString()))
     suspend fun <T> previewAttachment(
-        path: String, cache: File, maxBytes: Long, useFile: suspend (File) -> T,
+        path: String, cache: File, maxBytes: Long, payload: JSONObject? = null, useFile: suspend (File) -> T,
     ): T {
         var file: File? = null
         try {
-            perform(mapOf("kind" to "attachmentPreview", "path" to path, "method" to "GET",
-                "maxBytes" to maxBytes.toString()), received = { file = pageCacheFile(it, cache) })
+            val request = mutableMapOf("kind" to "attachmentPreview", "path" to path, "method" to "GET",
+                "maxBytes" to maxBytes.toString())
+            if (payload != null) {
+                request["method"] = "POST"
+                request["body"] = payload.toString()
+            }
+            perform(request, received = { file = pageCacheFile(it, cache) })
             val result = useFile(checkNotNull(file))
             currentCoroutineContext().ensureActive()
             if (!active()) throw CancellationException()

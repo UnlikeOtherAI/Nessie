@@ -9,6 +9,7 @@ import {
   isAndroidNativePage, nativeClientsSections, nativeStackForm, readNativeShellInfo,
   supportsNativeChat, supportsNativeClientsStack,
   supportsAndroidPages, supportsConversationSections, supportsNativeDevStack, supportsNativeProjectsStack,
+  isNativeFinanceRoute, supportsNativeFinanceStack,
 } from '../../lib/native-shell'
 import type { ChannelPanel } from '../../lib/interface/catalogue.generated'
 import { useNativeShellInfo, useNavigationLayout } from '../../navigation/mobile-shell'
@@ -45,7 +46,7 @@ const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i
 export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
   return isAndroidNativePage(path) || isNativeClientsRoute(clean) || isNativeDevRoute(path)
-    || isNativeProjectsRoute(path)
+    || isNativeProjectsRoute(path) || isNativeFinanceRoute(path)
     || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
     || isNativeInboxPath(clean)
@@ -76,11 +77,12 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   const preview = supportsNativeChat(info)
   const androidPages = supportsAndroidPages(info)
   const clientsAvailable = supportsNativeClientsStack(info)
-  // Clients, Dev and Projects ride one handoff: `clientsStack` claims the shell's stack.
+  // The existing clientsStack handoff covers all installed section presenters.
   const stackScope = clientsAvailable ? nativeStackScopeOf(location.pathname, nativeClientsSections(info)) : false
   const clientsStack = stackScope === 'clients'
     || (stackScope === 'dev' && supportsNativeDevStack(info))
     || (stackScope === 'projects' && supportsNativeProjectsStack(info))
+    || (stackScope === 'finance' && supportsNativeFinanceStack(info))
   const apiOrigin = info?.chatApiOrigin
   const stackForm = nativeStackForm(info, clientsStack ? stackScope : false)
   // How deep the screen sits in its own stack. Beside a list column the first
@@ -89,7 +91,7 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
   useLayoutEffect(() => {
     if ((!preview && !clientsAvailable && !androidPages) || !scope.key || !isCurrentTeamContent(scope)) return
     const destination = { kind, key: location.key, address, parent, depth, generation: scope.generation,
-      ...(clientsAvailable ? { clientsStack, apiOrigin } : androidPages ? { apiOrigin } : {}) }
+      ...(clientsAvailable ? { clientsStack, clientsSplit: stackForm === 'phone-split', apiOrigin } : androidPages ? { apiOrigin } : {}) }
     const publish = () => {
       post({ destination })
       // The shell keeps a web screen covered until the page has drawn it.
@@ -170,7 +172,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
   const splitStack = useNativeSplitStack()
   const companionMenu = !!onAndroidPage && isRoute && shell?.formFactor === 'tablet'
   const canShowNative = isAndroidNativePage(path) || isNativeClientsRoute(path) || isNativeDevRoute(path)
-    || isNativeProjectsRoute(path) || supportsNativeChat()
+    || isNativeProjectsRoute(path) || isNativeFinanceRoute(path) || supportsNativeChat()
   useLayoutEffect(() => {
     // Only the detail is covered in split layout. Keep the list's publishers active during rotation.
     if (splitStack || home || !signedIn || !canShowNative || !scope.key
@@ -183,7 +185,7 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
     const clients = isNativeClientsRoute(path)
     const canAdmit = () => supportsNativeChat() || isAndroidNativePage(path) || isNativeClientsRoute(path)
-      || isNativeDevRoute(path) || isNativeProjectsRoute(path)
+      || isNativeDevRoute(path) || isNativeProjectsRoute(path) || isNativeFinanceRoute(path)
     if (scope.key !== teamContentKey({ apiOrigin: getBaseUrl() || window.location.origin, userId,
       organizationId, teamId }) || !canAdmit()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin
@@ -340,7 +342,8 @@ export function NativePhoneChat({ path, close, logout, onConfirm, openAccountInW
         // The slot names an existing HttpOnly cookie. Imported sessions may never refresh it.
         ...(onAndroidPage && sessionMode === 'renewable' ? { resumeSlot: readCurrentAccountSlot() ?? '' } : {}),
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections?.json ?? '', sheetFor,
-        ...(clients || isNativeDevRoute(path) || isNativeProjectsRoute(path) || isAndroidNativePage(path) ? {
+        ...(clients || isNativeDevRoute(path) || isNativeProjectsRoute(path)
+          || isNativeFinanceRoute(path) || isAndroidNativePage(path) ? {
           routeBase: currentTeamPath(),
           teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,
         } : {}),

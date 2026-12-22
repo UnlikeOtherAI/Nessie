@@ -269,6 +269,8 @@ final class ChatScreenController: UIHostingController<AnyView> {
     render()
     if let clientsRoute {
       navigationItem.title = clientsRoute.defaultTitle
+    } else if let route = FinanceRoute(path) {
+      navigationItem.title = route.title
     } else if let devRoute = DevRoute(path: path) {
       navigationItem.title = devRoute.defaultTitle
     } else if let projectsRoute = ProjectsRoute(path: path) {
@@ -277,7 +279,8 @@ final class ChatScreenController: UIHostingController<AnyView> {
       apply(state)
     }
     observation = bar.$state.dropFirst().sink { [weak self] next in
-      guard let self, !self.isClients, !self.isDev, !self.isProjects else { return }
+      guard let self, !self.isClients, !self.isDev, !self.isProjects,
+            FinanceRoute(self.path) == nil else { return }
       self.apply(next)
     }
   }
@@ -314,6 +317,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
       let page = ClientsPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       show(page)
+      api.authorizationFailed = { send("renew", "") }
+      return
+    }
+    if let route = FinanceRoute(path) {
+      let page = FinancePage(api: api, route: route, action: send)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
       api.authorizationFailed = { send("renew", "") }
       return
     }

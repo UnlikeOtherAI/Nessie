@@ -118,14 +118,7 @@ struct ClientsFinanceRead {
       case .array(let fields) = client["contactFields"]
     else { throw ClientsFinanceProblem.changed }
 
-    let hidden = Set(redacted.map(\.text))
-    let contacts = fields.compactMap { field -> ClientsFinanceContact? in
-      guard ["email", "phone"].contains(field["type"].text), !hidden.contains(field["key"].text),
-        !field["label"].text.isEmpty else { return nil }
-      let value = field["value"]
-      let text = value.text.isEmpty ? value.items.map(\.text).filter { !$0.isEmpty }.joined(separator: ", ") : value.text
-      return text.isEmpty ? nil : ClientsFinanceContact(label: field["label"].text, value: text)
-    }
+    let contacts = ClientsFinanceContact.visible(fields, redacted: redacted)
     return ClientsFinanceClient(binding: binding, reference: reference, role: role,
       authorityVersion: provenance["authorityVersion"].text, catalogVersion: provenance["catalogSchemaVersion"].text,
       recordVersion: client["recordVersion"], name: client["displayName"].text, contacts: contacts)
@@ -171,11 +164,23 @@ struct ClientsFinancePermissions: Equatable {
 }
 
 struct ClientsFinanceContact: Equatable {
+  static func visible(_ fields: [ChatValue], redacted: [ChatValue]) -> [Self] {
+    let hidden = Set(redacted.map(\.text))
+    return fields.compactMap { field -> ClientsFinanceContact? in
+      guard ["email", "phone"].contains(field["type"].text), !hidden.contains(field["key"].text),
+        !field["label"].text.isEmpty else { return nil }
+      let value = field["value"]
+      let text = value.text.isEmpty ? value.items.map(\.text).filter { !$0.isEmpty }
+        .joined(separator: ", ") : value.text
+      return text.isEmpty ? nil : ClientsFinanceContact(label: field["label"].text, value: text)
+    }
+  }
+
   let label: String
   let value: String
 }
 
-struct ClientsFinanceClient: Equatable {
+struct ClientsFinanceClient: Equatable, FinanceClientIdentity {
   let binding: ChatValue
   let reference: [String: String]
   let role: ChatValue
@@ -184,7 +189,13 @@ struct ClientsFinanceClient: Equatable {
   let recordVersion: ChatValue
   let name: String
   let contacts: [ClientsFinanceContact]
+}
 
+protocol FinanceClientIdentity {
+  var reference: [String: String] { get }
+}
+
+extension FinanceClientIdentity {
   var financePath: String {
     "/finance/live/clients/" + ["provider", "teamId", "authorityBindingId", "nativeObjectId", "nativeRecordId"]
       .map { ClientsFinanceRead.escaped(reference[$0]!) }.joined(separator: "/")
