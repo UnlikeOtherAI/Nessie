@@ -272,9 +272,11 @@ internal fun OutboxPage(session: PageSession, id: String, actions: PageActions) 
                     }
                     if (store.cursor.isNotEmpty()) {
                         item(key = "more") {
-                            NessieLoadMore(label("b.queue.more"), isLoading = store.loading) {
-                                scope.launch { sync(silent = false, more = true) }
-                            }
+                            NessieLoadMore(
+                                if (store.loading) NessiePagingState.Loading else NessiePagingState.More,
+                                onClick = { scope.launch { sync(silent = false, more = true) } },
+                                title = label("b.queue.more"),
+                            )
                         }
                     }
                 }
