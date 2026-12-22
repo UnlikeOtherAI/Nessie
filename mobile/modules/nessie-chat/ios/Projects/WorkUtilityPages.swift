@@ -34,7 +34,7 @@ struct GlobalSearchNativePage: View {
       if query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2 {
         NessieEmptyState(projectsText("search.enterQuery"), icon: .search)
       } else {
-        NessieLoadState(phase, skeleton: .list, retry: { Task { await runSearch() } }) { hits in
+        NessieLoadState(phase, skeleton: .list, retry: { Task { await runSearch() } }, content: { hits in
           if hits.isEmpty && searched {
             NessieEmptyState(projectsText("search.noResults"), icon: .search)
           } else {
@@ -60,7 +60,7 @@ struct GlobalSearchNativePage: View {
               }
             }
           }
-        }
+        })
       }
     }
     .navigationTitle(projectsText("search.title"))
