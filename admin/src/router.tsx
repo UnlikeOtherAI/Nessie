@@ -5,7 +5,7 @@ import { createClientsRoutes } from './router-clients-routes'
 import { createPublicRoutes } from './router-public-routes'
 import { createFamilyRoutes } from './family/shell/routes'
 import { FamilyShellLayout } from './family/shell/FamilyShellLayout'
-import { Suspense, useEffect, type ComponentType, type ReactElement, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import { createBrowserRouter, useLocation } from 'react-router-dom'
 import { resolveRootLandingPath } from './facades/billing/checkout-return'
 import { preloadWhenIdle } from './hooks/lazy-doorway'
@@ -52,6 +52,9 @@ import {
 // Keep the one Suspense boundary inside the measured page. The marked fallback
 // lets PageArrival distinguish a pending chunk from a settled destination.
 const routeLoading = (variant: SkeletonVariant): ReactElement => <RouteLoading variant={variant} />
+
+// Inject the lazy page registry here so layouts never depend on a page.
+const NativeAdmin = lazy(() => import('./pages/admin/native-admin/NativeAdmin'))
 
 // `beside` mounts with the screen, so only once the screen's code has arrived.
 // The public pages and a family team's screens take the boundary alone: none
@@ -128,7 +131,7 @@ export const createAppRouter = (basename = '/') => {
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
   {
-    element: <AdminShellLayout />,
+    element: <AdminShellLayout adminHost={NativeAdmin} />,
     children: [
       { path: '/threads', element: lazyElement(ThreadsPage, 'list') },
       { path: '/unread-messages', element: lazyElement(UnreadMessagesPage, 'list') },

@@ -2,7 +2,8 @@ import {
   isAndroidNativePage, isReactNativeWebView, readNativeShellInfo, supportsNativeChat,
 } from '../lib/native-shell'
 import { canPresentNativeChatLocation, nativePresentationLocation } from './admin-shell/native-chat-location'
-import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
+import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination,
+  type NativeAdminHost } from './admin-shell/NativePhoneChat'
 import { RouteLoading } from '../components/shared/RouteLoading'
 import { useBillingAccess } from '../facades/billing/access'
 import {
@@ -92,11 +93,11 @@ const BillingAttentionRefresh = lazyDoorway(() =>
   import('../components/features/billing/BillingAttentionRefresh').then((module) => module.BillingAttentionRefresh));
 
 // Keep data hooks behind the session, team and departure gates.
-export const AdminShellLayout = () => (
-  <AdminShellEntry><AuthenticatedAdminShellLayout /></AdminShellEntry>
+export const AdminShellLayout = (props: NativeAdminHost) => (
+  <AdminShellEntry><AuthenticatedAdminShellLayout {...props} /></AdminShellEntry>
 );
 
-const AuthenticatedAdminShellLayout = () => {
+const AuthenticatedAdminShellLayout = ({ adminHost }: NativeAdminHost) => {
   const location = useLocation();
   const navigationType = useNavigationType();
   const webChatPath = useRef<string | null>(null);
@@ -342,7 +343,6 @@ const AuthenticatedAdminShellLayout = () => {
     ? rootListElement
     : mainContent;
 
-  const nativeChatAddress = `${presented.pathname}${presented.search}`;
   const contentRegion = phoneLayout ? (
     showNativeChat && !keepWebStack && (!androidPage || paintedAndroidRoute === location.key) ? null :
     <>
@@ -406,8 +406,8 @@ const AuthenticatedAdminShellLayout = () => {
                   <NativePhoneChat path="/channels-home" logout={shell.logoutAndRedirect} />}
                 {nativeShell && <NativePhoneDestination
                   kind={showNativeChat ? 'chat' : phoneRootUsesListAsPage && !billingAccess.held ? 'menu' : 'web'} />}
-                {showNativeChat ? <NativePhoneChat path={nativeChatAddress} logout={shell.logoutAndRedirect}
-                  onAdminFallback={setAdminFallback}
+                {showNativeChat ? <NativePhoneChat path={presented.pathname + presented.search} logout={shell.logoutAndRedirect}
+                  adminHost={adminHost} onAdminFallback={setAdminFallback}
                   onAndroidPage={androidPage ? setPaintedAndroidRoute : undefined} /> : null}
                 <SiteAgentFallbackRail />
                 {nativeShell ? <NativeScreenBarMenu key={`${me?.user.id}:${me?.context.teamId}`} /> : null}

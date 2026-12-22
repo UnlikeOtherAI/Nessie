@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nativeAdminPage } from '@nessie/screen-bar'
 import { nativePresentationLocation } from '../src/layouts/admin-shell/native-chat-location'
-import { readAdminFile } from '../src/components/features/native-admin/AdminFile'
+import { readAdminFile } from '../src/pages/admin/native-admin/AdminFile'
 import { AdminPresentation } from '../src/lib/native-admin-presentation'
 import { inferenceModelKeys } from '../src/facades/inference-models/keys'
 

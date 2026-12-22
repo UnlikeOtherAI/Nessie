@@ -5,7 +5,7 @@ import { AdminPresentation, type AdminScreen } from '../src/lib/native-admin-pre
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { isAndroidNativePage, isNativeAdminRoute, type NativeShellInfo } from '../src/lib/native-shell'
 import { instructionsOpened } from '../src/components/features/agent-store/review/review-instructions'
-import { programAccess } from '../src/components/features/native-admin/program-access'
+import { programAccess } from '../src/pages/admin/native-admin/program-access'
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
 import { toolPolicyTargetsKey } from '../src/facades/integrations/keys'
 import { matchSurface } from '../src/navigation/surfaces'

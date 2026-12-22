@@ -2,7 +2,8 @@ import { nativeKelpieClientId } from '../../lib/native-kelpie'
 import { useNativeKelpieAvailable } from '../../hooks/useNativeKelpieAvailable'
 import { useNativeKelpiePresentation } from '../../facades/kelpie/useNativeKelpiePresentation'
 import { buildChannelMessagePath } from '@nessie/schemas'
-import { ANDROID_PAGE_HANDOFF_MS, nativeAdminPage } from '@nessie/screen-bar'
+import { ANDROID_PAGE_HANDOFF_MS, nativeAdminPage, type NativeAdminPage } from '@nessie/screen-bar'
+import type { ComponentType } from 'react'
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { AdminPresentation } from '../../lib/native-admin-presentation'
 import { useLocation } from 'react-router-dom'
@@ -33,7 +34,9 @@ import {
 import { isNativeClientsRoute, replacesNativeClientsLocation } from '../../navigation/native-clients-routes'
 import { isNativeDevRoute, replacesNativeDevLocation } from '../../navigation/native-dev-routes'
 
-const NativeAdmin = lazy(() => import('./NativeAdmin'))
+export type NativeAdminHost = {
+  adminHost?: ComponentType<{ page: NativeAdminPage; publish: AdminPresentation['publish'] }>
+}
 const NativeConversationSections = lazy(() => import('../../components/features/channels/NativeConversationSections')
   .then(module => ({ default: module.NativeConversationSections })))
 
@@ -114,8 +117,8 @@ export function NativePhoneDestination({ kind }: { kind: 'menu' | 'chat' | 'web'
 // Mounted instead of the phone's React route. The installed app owns the screen,
 // its API reads, mutations and stream. The signed-in shell owns renewal and navigation.
 export function NativePhoneChat({
-  path, close, logout, onConfirm, openAccountInWeb, onAndroidPage, onAdminFallback,
-}: {
+  path, close, logout, onConfirm, openAccountInWeb, onAndroidPage, onAdminFallback, adminHost: NativeAdmin,
+}: NativeAdminHost & {
   onAdminFallback?: (key: string) => void
   onAndroidPage?: (key: string | null) => void
   path: string; close?: () => void; logout?: () => void; onConfirm?: () => void; openAccountInWeb?: () => void
@@ -391,7 +394,7 @@ export function NativePhoneChat({
   useEffect(() => {
     if (token) sendToken.current?.(token)
   }, [path, routeKey, token, userId, teamId, organizationId, sessionMode, sections, highlightMessageId])
-  if (admin && adminPage) return <Suspense fallback={null}>
+  if (admin && adminPage && NativeAdmin) return <Suspense fallback={null}>
     <NativeAdmin key={scope.generation + cleanPath} page={adminPage} publish={admin.publish} />
   </Suspense>
   return picker
