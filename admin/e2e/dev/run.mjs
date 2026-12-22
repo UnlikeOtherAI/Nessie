@@ -64,6 +64,8 @@ try {
       const surface = screen.name === 'home-empty' || /page=(watch|computer)/.test(screen.query)
         ? page.locator('main') : page.getByRole('navigation', { name: 'Dev' })
 
+      // A fold the picture is about is opened first.
+      if (screen.open) await surface.getByText(screen.open, { exact: true }).click({ timeout: 60_000 })
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       if (screen.name === 'list-paged') {
         await surface.getByTestId(/^dev-task-claude-/).getByText('Rename the board column menu', { exact: true }).waitFor()

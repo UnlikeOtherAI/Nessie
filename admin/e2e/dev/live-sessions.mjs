@@ -25,7 +25,7 @@ export const REQUEST_SCREENS = [
     query: 'page=watch&requests=mixed' },
   { headline: 'Only the person who connected', name: 'request-readonly',
     query: 'page=watch&requests=two&conversation=readonly' },
-  { headline: 'Input needed in Codex', name: 'list-pending', query: 'state=pending' },
+  { headline: 'Input', name: 'list-pending', query: 'state=pending' },
 ]
 
 const watch = (page, query) => page.goto(`${ADMIN_URL}/e2e/dev/index.html?page=watch&${query}`, { timeout: 90_000 })
