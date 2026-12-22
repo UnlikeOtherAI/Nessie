@@ -91,7 +91,11 @@ const mount = async (canEdit: boolean, api: Partial<ApiClient>) => {
   const dom = new JSDOM('<html><main></main></html>', { pretendToBeVisual: true, url: 'https://nessie.test/' })
   const restore = installLoginRecoveryDom(dom)
   const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React')
+  const previousEvent = Object.getOwnPropertyDescriptor(globalThis, 'Event')
+  const previousCustomEvent = Object.getOwnPropertyDescriptor(globalThis, 'CustomEvent')
   Object.defineProperty(globalThis, 'React', { value: React, configurable: true })
+  Object.defineProperty(globalThis, 'Event', { value: dom.window.Event, configurable: true })
+  Object.defineProperty(globalThis, 'CustomEvent', { value: dom.window.CustomEvent, configurable: true })
   dom.window.localStorage.setItem('nessie.language', 'en-GB')
   await initializeLocalization()
   const host = dom.window.document.querySelector('main')!
@@ -115,6 +119,10 @@ const mount = async (canEdit: boolean, api: Partial<ApiClient>) => {
     cache.clear()
     if (previousReact) Object.defineProperty(globalThis, 'React', previousReact)
     else Reflect.deleteProperty(globalThis, 'React')
+    if (previousEvent) Object.defineProperty(globalThis, 'Event', previousEvent)
+    else Reflect.deleteProperty(globalThis, 'Event')
+    if (previousCustomEvent) Object.defineProperty(globalThis, 'CustomEvent', previousCustomEvent)
+    else Reflect.deleteProperty(globalThis, 'CustomEvent')
     restore()
     dom.window.close()
   }

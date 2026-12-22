@@ -144,7 +144,7 @@ screens.
 | Door | Read | Change |
 | --- | --- | --- |
 | REST | `GET /api/v1/tasks/:taskId/dependencies` | `POST` the same path with `{ dependsOnTaskIds }`; `DELETE …/dependencies/:dependsOnTaskId` |
-| Paired MCP | `nessie_task_dependency_list`, and `dependencies` and `blocking` on `nessie_task_get` | `nessie_task_dependency_add` and `_remove`, one or many; `dependsOnTaskIds` on `nessie_task_create` |
+| Paired MCP | `nessie_task_dependency_list`, and `dependencies` and `blocking` on `nessie_task_get` | `nessie_task_dependency_update` (`addTaskIds` / `removeTaskIds`, one or many); `dependsOnTaskIds` on `nessie_task_create` |
 | Agent builtins | `ticket_read` | `ticket_dependencies_update`; lent with ticket write access |
 | Page tools | `ticket_dependencies_inspect` | `ticket_dependency_add` (by key), `ticket_dependency_remove` |
 
@@ -154,7 +154,7 @@ tickets of its channel's project; the Personal Assistant, those its person can
 read. A `ticket.work` run and a sponsored research run read dependencies and cannot
 change them. A run on private ticket work sees its one ticket and no dependencies.
 
-`nessie_project_list`, `nessie_project_get`, `nessie_project_create` and
+`nessie_project_list` (with optional `projectId` or `query`), `nessie_project_create` and
 `nessie_project_update` carry `abbreviation`. Ticket answers carry `number` and
 `key`, and `nessie_task_search` finds by either.
 

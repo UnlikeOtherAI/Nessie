@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { AddTaskDependenciesBodySchema, DependsOnTaskIdsSchema } from '@nessie/schemas'
+import { DependsOnTaskIdsSchema } from '@nessie/schemas'
 import {
   changeTaskDependencies, projectOwningTeamId, publishTaskActivity, type TaskDependencyChange,
 } from '@nessie/team-admin'
@@ -15,6 +15,15 @@ const TASK_ID = z.string().uuid().describe('The ticket, from nessie_task_search.
 const BOTH_SIDES = '`dependencies` are the tickets it waits for and `blocking` the tickets that wait for it, each with '
   + 'its id, key, title, type, status, project and column. A ticket this account cannot read is left out.'
 
+const UpdateDependenciesInput = z.object({
+  taskId: TASK_ID,
+  addTaskIds: DependsOnTaskIdsSchema.optional(),
+  removeTaskIds: DependsOnTaskIdsSchema.optional(),
+}).strict().refine(
+  (value) => (value.addTaskIds?.length ?? 0) + (value.removeTaskIds?.length ?? 0) > 0,
+  { message: 'Provide at least one ticket in addTaskIds or removeTaskIds.' },
+)
+
 /** Both sides of a ticket the caller has already read, as this account may read each. */
 export const readDependencies = async (context: McpToolContext, taskId: string) => readTaskDependenciesFor(
   context.prisma, taskId, taskViewerOf(context.actorContext, context.personDisplays),
@@ -22,7 +31,6 @@ export const readDependencies = async (context: McpToolContext, taskId: string) 
 )
 
 const change = async (context: McpToolContext, input: TaskDependencyChange) => {
-  requireScope(context.scopes, 'boards_write')
   const task = await context.getTask(input.taskId)
   if (!task) return { error: TASK_NOT_REACHABLE }
   const outcome = await changeTaskDependencies(context.prisma,
@@ -59,39 +67,30 @@ export const taskDependencyTools = (): McpToolDefinition[] => [
     },
   },
   {
-    name: 'nessie_task_dependency_add',
-    title: 'Add ticket dependencies',
+    name: 'nessie_task_dependency_update',
+    title: 'Add or remove ticket dependencies',
     effect: 'write',
     requiredScope: 'boards_write',
-    description: 'Make a ticket wait for one or more other tickets of the same team, in any of its projects. A batch is '
-      + 'added whole or not at all. One it already waits for changes nothing. A ticket cannot wait for itself, and a '
-      + 'dependency that would close a circle, directly or through other tickets, is refused with the tickets the '
-      + `circle runs through. A dependency starts and stops no work. ${BOTH_SIDES}`,
+    description: 'Add and/or remove tickets that this ticket waits for within the team, across any of its projects. '
+      + 'A batch is applied whole or not at all. Adding one it already waits for, or removing one it does not wait '
+      + 'for, changes nothing. A ticket cannot wait for itself, and a dependency that would close a circle, directly '
+      + 'or through other tickets, is refused with the tickets the circle runs through. A dependency starts and stops '
+      + `no work. ${BOTH_SIDES}`,
     inputSchema: {
       taskId: TASK_ID.describe('The ticket that waits, from nessie_task_search.'),
-      dependsOnTaskIds: DependsOnTaskIdsSchema.min(1)
-        .describe('The tickets it waits for, from nessie_task_search. One or many.'),
+      addTaskIds: DependsOnTaskIdsSchema.optional()
+        .describe('Tickets this one should wait for, from nessie_task_search. One or many.'),
+      removeTaskIds: DependsOnTaskIdsSchema.optional()
+        .describe('Tickets this one should stop waiting for, from nessie_task_dependency_list. One or many.'),
     },
-    run: async (context, input) => change(context, {
-      taskId: input.taskId as string,
-      add: AddTaskDependenciesBodySchema.parse({ dependsOnTaskIds: input.dependsOnTaskIds }).dependsOnTaskIds,
-    }),
-  },
-  {
-    name: 'nessie_task_dependency_remove',
-    title: 'Remove ticket dependencies',
-    effect: 'delete',
-    requiredScope: 'boards_write',
-    description: 'Stop a ticket waiting for one or more tickets. The tickets themselves stay. '
-      + `One it does not wait for changes nothing. ${BOTH_SIDES}`,
-    inputSchema: {
-      taskId: TASK_ID.describe('The ticket that waits.'),
-      dependsOnTaskIds: DependsOnTaskIdsSchema.min(1)
-        .describe('The tickets it should stop waiting for, from nessie_task_dependency_list.'),
+    run: async (context, input) => {
+      requireScope(context.scopes, 'boards_write')
+      const parsed = UpdateDependenciesInput.parse(input)
+      return change(context, {
+        taskId: parsed.taskId,
+        ...(parsed.addTaskIds ? { add: parsed.addTaskIds } : {}),
+        ...(parsed.removeTaskIds ? { remove: parsed.removeTaskIds } : {}),
+      })
     },
-    run: async (context, input) => change(context, {
-      taskId: input.taskId as string,
-      remove: AddTaskDependenciesBodySchema.parse({ dependsOnTaskIds: input.dependsOnTaskIds }).dependsOnTaskIds,
-    }),
   },
 ]

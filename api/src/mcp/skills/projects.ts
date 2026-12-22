@@ -21,8 +21,8 @@ export const projectsSkill: SectionSkill = {
     { kind: 'document', text: '`pageId` ← nessie_task_get, nessie_doc_search' },
   ],
   links: [
-    'ticket → the tickets it waits for: nessie_task_dependency_list, nessie_task_dependency_add '
-      + '(`dependsOnTaskIds`).',
+    'ticket → the tickets it waits for: nessie_task_dependency_list, nessie_task_dependency_update '
+      + '(`addTaskIds`, `removeTaskIds`).',
     { link: TICKET_DOCUMENT_LINK, via: 'nessie_task_get, nessie_task_document_link_add' },
   ],
   rules: [
@@ -38,5 +38,5 @@ export const projectsSkill: SectionSkill = {
     { section: 'documents', for: 'Documents a ticket links to' },
     { section: 'clients-inbox', for: 'Tickets made from customer conversations (nessie_clients_conversation_tickets_list)' },
   ],
-  toolSetHash: '396f5fe89ba64eae',
+  toolSetHash: '554b582a74ee3090',
 }
