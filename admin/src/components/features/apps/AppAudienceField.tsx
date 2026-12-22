@@ -19,7 +19,9 @@ export function audienceReady({ choice, scopeId, recipients }: AudienceDraft) {
   return choice === 'user' || choice === 'team' || Boolean(scopeId)
 }
 
-function CustomRecipients({ value, set }: { value: AppCustomAudience; set: (value: AppCustomAudience) => void }) {
+type RecipientsProps = { value: AppCustomAudience; set: (value: AppCustomAudience) => void }
+
+export function useCustomRecipients({ value, set }: RecipientsProps) {
   const users = useUsers()
   const projects = useProjects(true)
   const options = [{ id: 'all', label: appText('audience.allProjects') },
@@ -33,6 +35,11 @@ function CustomRecipients({ value, set }: { value: AppCustomAudience; set: (valu
     userIds: keys.filter(key => key.startsWith('user:')).map(key => key.slice(5)),
     projectIds: keys.filter(key => key.startsWith('project:')).map(key => key.slice(8)), allProjects: keys.includes('all'),
   })
+  return { options, selected, choose, users, projects }
+}
+
+function CustomRecipients(props: RecipientsProps) {
+  const { options, selected, choose, users, projects } = useCustomRecipients(props)
   const id = useId()
   return <div className="grid gap-1">
     <label htmlFor={id}>{appText('audience.address')}</label>
@@ -45,13 +52,18 @@ function CustomRecipients({ value, set }: { value: AppCustomAudience; set: (valu
   </div>
 }
 
+export function useAudienceTarget(choice: AppConnectScopeChoice) {
+  const channels = useChannels({ enabled: choice === 'channel' })
+  const projects = useProjects(choice === 'project')
+  const target = (choice === 'channel' ? channels.data?.map(c => ({ id: c.id, name: c.label })) : projects.data) ?? []
+  return { channels, projects, target }
+}
+
 export function AppAudienceField({ value, onChange }: {
   value: AudienceDraft; onChange: (value: AudienceDraft) => void
 }) {
   const { choice, scopeId } = value
-  const channels = useChannels({ enabled: choice === 'channel' })
-  const projects = useProjects(choice === 'project')
-  const target = (choice === 'channel' ? channels.data?.map(c => ({ id: c.id, name: c.label })) : projects.data) ?? []
+  const { channels, projects, target } = useAudienceTarget(choice)
   const id = useId()
   return <div className="grid gap-3 text-[color:var(--tx2)]">
     <TabBar<AppConnectScopeChoice> ariaLabel={appText('connect.chooseAudience')} role="radiogroup" size="sm"

@@ -82,6 +82,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Access rules require a superuser. Confirm that only valid actions appear for each resource, team finance writes use the selected team, protected rules have no Delete action and restored defaults explain what happens after removal.
 
+* App details use the web tab and ownership rules, including the custom account audience and explicit key sharing. Connected accounts open the existing agent access sheet. Catalogue editing, locks, project board setup, DeepCRM sync, DeepWater controls and Xero ownership reviews use their existing services. Xero discards the declaration when the page loses visibility or regains focus.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -133,7 +135,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/agent-store` | `AgentStorePage` | Native |
 | `/admin/agent-store/:slug` | `AgentListingPage` | Native |
 | `/admin/apps` | `AppsPage` | Native |
-| `/admin/apps/:slug` | `AppDetailPage` | Hosted |
+| `/admin/apps/:slug` | `AppDetailPage` | Native |
 | `/admin/apps/integrations/:slug` | `IntegrationPage` | Native |
 | `/admin/computers` | `ComputersPage` | Native |
 | `/admin/computers/sessions` | `ExecutorSessionsPage` | Native |

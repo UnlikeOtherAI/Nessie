@@ -10,21 +10,19 @@ import { Section } from '../../shared/PageBody'
 import { AppFinanceBooksDeclaration } from './AppFinanceBooksDeclaration'
 import { AppFinanceBooksSource } from './AppFinanceBooksSource'
 
-const isDeclaration = (row: FinanceBooksOwnershipProposal) => row.operation === APPROVAL_ACTIONS.financeBooksDeclare
-const sameMap = (row: FinanceBooksOwnershipProposal, setup: FinanceBooksSetup) =>
+export const isDeclaration = (row: FinanceBooksOwnershipProposal) =>
+  row.operation === APPROVAL_ACTIONS.financeBooksDeclare
+export const sameMap = (row: FinanceBooksOwnershipProposal, setup: FinanceBooksSetup) =>
   row.review.connectionId === setup.connection.id && row.review.connectionVersion === setup.connection.version
   && row.review.generationId === (setup.binding?.generationId ?? null)
   && (row.review.state === 'active') === Boolean(setup.binding && !setup.binding.retiredAt)
 
-export function AppFinanceBooksProposals({ setup, identity, proposalId, connectionLabel, teamName, disambiguate,
-  prepareSource, onCompleted }: {
-  setup: FinanceBooksSetup; identity: string; proposalId?: string | undefined; connectionLabel: string
-  teamName: string; disambiguate: boolean
+type ProposalProps = {
+  setup: FinanceBooksSetup; identity: string; proposalId?: string | undefined
   prepareSource: () => Promise<FinanceBooksPreparation>; onCompleted: (id: string) => void
-}) {
-  const { t } = useTranslation('apps')
-  const { t: approval } = useTranslation('emailTriggerReplies')
-  const { t: common } = useTranslation('common')
+}
+
+export function useBooksProposals({ setup, identity, proposalId, prepareSource, onCompleted }: ProposalProps) {
   const api = useApiClient()
   const [checked, setChecked] = useState<{ id: string; source: FinanceBooksPreparation }>()
   const [busy, setBusy] = useState(false)
@@ -44,7 +42,6 @@ export function AppFinanceBooksProposals({ setup, identity, proposalId, connecti
           ...(isDeclaration(row) ? { exclusiveSalesOwnership: true } : {}) } : {}) })
     },
   })
-  if (!review.target && !review.data?.length) return null
   const checkSource = async (row: FinanceBooksOwnershipProposal) => {
     setChecked(undefined); setFailed(false); setBusy(true)
     try {
@@ -56,6 +53,18 @@ export function AppFinanceBooksProposals({ setup, identity, proposalId, connecti
   }
   const admitted = review.canUse()
   const disabled = busy || review.saving || !admitted
+  return { checked, setChecked, failed, review, checkSource, admitted, disabled }
+}
+
+export function AppFinanceBooksProposals({ connectionLabel, teamName, disambiguate, ...props }: ProposalProps & {
+  connectionLabel: string; teamName: string; disambiguate: boolean
+}) {
+  const { setup } = props
+  const { checked, setChecked, failed, review, checkSource, admitted, disabled } = useBooksProposals(props)
+  const { t } = useTranslation('apps')
+  const { t: approval } = useTranslation('emailTriggerReplies')
+  const { t: common } = useTranslation('common')
+  if (!review.target && !review.data?.length) return null
   return <Section title={t('books.requests')}>
     {review.isLoading ? <p role="status">{t('books.checking')}</p> : null}
     {review.isError || review.failure ? <div className="grid justify-items-start gap-2">

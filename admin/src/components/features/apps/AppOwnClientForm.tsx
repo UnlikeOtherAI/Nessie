@@ -28,6 +28,21 @@ export const AppRedirectUri = ({ value }: { value: string }) => (
   </div>
 )
 
+export function checkAppClient(connectionFields: readonly ConnectionField[], values: Readonly<Record<string, string>>,
+  appName: string, clientId: string, clientSecret: string, required: string) {
+  const checked = checkConnectionFields(connectionFields, values, appName)
+  const errors = {
+    ...checked.errors,
+    ...(!clientId.trim() ? { clientId: required } : {}),
+    ...(!clientSecret.trim() ? { clientSecret: required } : {}),
+  }
+  const client = {
+    clientId: clientId.trim(), clientSecret: clientSecret.trim(),
+    ...(connectionFields.length ? { connectionFields: checked.values } : {}),
+  }
+  return { errors, client }
+}
+
 export const AppOwnClientForm = ({
   agentName,
   appName,
@@ -72,19 +87,11 @@ export const AppOwnClientForm = ({
       onSubmit={(event) => {
         event.preventDefault()
         event.stopPropagation()
-        const checked = checkConnectionFields(connectionFields, values, appName)
-        const errors = {
-          ...checked.errors,
-          ...(!clientId.trim() ? { clientId: commonT('required') } : {}),
-          ...(!clientSecret.trim() ? { clientSecret: commonT('required') } : {}),
-        }
+        const { errors, client } = checkAppClient(connectionFields, values, appName,
+          clientId, clientSecret, commonT('required'))
         setFieldErrors(errors)
         if (Object.keys(errors).length) return
         setEdited(new Set())
-        const client = {
-          clientId: clientId.trim(), clientSecret: clientSecret.trim(),
-          ...(connectionFields.length ? { connectionFields: checked.values } : {}),
-        }
         // The secret leaves this component with the request and is not kept.
         setClientSecret('')
         onSubmit(client)

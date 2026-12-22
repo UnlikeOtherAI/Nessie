@@ -240,3 +240,19 @@ test('Access Rules accepts pagination, never a URL-selected authority or target 
   assert.notDeepEqual(current, policyKeys.page('user', 'org', 'red'))
   assert.notDeepEqual(current, policyKeys.page('another', 'org', 'blue'))
 })
+
+test('app links preserve the intent to review and only allow scoped Xero requests', () => {
+  const prefix = '/admin/apps/'
+  const id = '11111111-1111-4111-8111-111111111111'
+  for (const tab of ['about', 'connect', 'accounts', 'agents', 'manage']) {
+    assert.equal(nativeAdminPage(prefix + 'proof?tab=' + tab), 'app')
+  }
+  assert.equal(nativeAdminPage(prefix + 'proof?connect=true'), 'app')
+  assert.equal(nativeAdminPage(prefix + 'integrations/google-workspace'), 'integration')
+  const query = '?tab=about&connection=' + id + '&proposal=' + id
+  assert.equal(nativeAdminPage(prefix + 'xero' + query), 'app')
+  for (const path of ['proof' + query, 'xero?proposal=' + id, 'xero?connection=x', 'proof?teamId=' + id,
+    'proof?tab=about&tab=agents', 'proof?connect=1', 'proof?authorizationUrl=bad', 'other%2Fproof']) {
+    assert.equal(nativeAdminPage(prefix + path), undefined)
+  }
+})
