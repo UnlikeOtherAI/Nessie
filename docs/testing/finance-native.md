@@ -9,8 +9,11 @@ Run the [PostgreSQL Finance journey](finance-postgres-journey.md) on a
 dedicated loopback database. The fixture creates two sample accounts with
 current test terms records. Keep the same ports and run
 `node --import tsx admin/e2e/finance-journey/native-handoff.mjs`.
-This exercises the hosted menu and the Android and iOS navigation messages
-in headless Chromium. The browser stands in for each installed shell.
+Headless Chromium opens the hosted menu and stands in for each installed
+shell. The signed-in operator and employee visit every advertised Finance
+section between them. The test checks the route delivered to each shell,
+including tab changes, and rotates a large iPhone back to portrait on
+the employer settings page.
 To save the hosted phone screenshots outside the checkout, set
 `FINANCE_LIST_SHOTS_DIR` to a temporary directory.
 
