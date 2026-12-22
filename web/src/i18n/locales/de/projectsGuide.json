@@ -70,7 +70,7 @@
       "<strong>Keine Aktivität</strong>: Seit drei Tagen hat niemand das Ticket angefasst."
     ],
     "after": [
-      "Wenn das eigene Ticket eines Agenten still wird, weckt Nessie diesen Agenten einmal, damit er nachsieht. Der Agent macht dann weiter, fragt jemanden oder sagt, wann er wieder nachsieht.",
+      "Wenn das eigene Ticket eines Agenten still wird, weckt Nessie diesen Agenten, damit er nachsieht. Der Agent macht dann weiter, fragt jemanden oder sagt, wann er wieder nachsieht.",
       "Ein Agent, der das Projekt betreut, erfährt, wie viele Tickets stehen geblieben sind, wenn Sie in den Kanälen des Projekts mit ihm sprechen. Fragen Sie „Welche Tickets hängen?“, dann liest er sie und löst, was er kann."
     ]
   },

@@ -70,7 +70,7 @@
       "<strong>Fără activitate</strong>: nimeni nu a atins tichetul de trei zile."
     ],
     "after": [
-      "Când tichetul unui agent devine tăcut, Nessie trezește agentul o dată ca să se uite la el. Apoi agentul continuă, întreabă pe cineva sau spune când se va uita din nou.",
+      "Când tichetul unui agent devine tăcut, Nessie trezește agentul ca să se uite la el. Apoi agentul continuă, întreabă pe cineva sau spune când se va uita din nou.",
       "Un agent care conduce proiectul este informat câte tichete s-au oprit când vorbești cu el pe canalele proiectului. Întreabă-o „Care tichete sunt blocate?” și el le citește și rezolvă ce poate."
     ]
   },

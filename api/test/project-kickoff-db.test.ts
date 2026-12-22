@@ -61,7 +61,8 @@ const seed = async (prisma: PrismaClient) => {
     members: { create: { userId: member.id, role: 'member' } },
   } })
   const channel = await prisma.channel.create({ data: {
-    organizationId: org.id, teamId: team.id, projectId: project.id, label: 'general', type: 'standard', visibility: 'public',
+    organizationId: org.id, teamId: team.id, projectId: project.id, label: 'general', slug: 'general',
+    type: 'standard', visibility: 'public',
   } })
   const agent = (name: string, data: { recruitKey?: string } = {}) => prisma.agent.create({ data: {
     organizationId: org.id, teamId: team.id, visibility: 'team', name, role: 'engineering', ownerUserId: owner.id, ...data,

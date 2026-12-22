@@ -70,7 +70,7 @@
       "<strong>Sin actividad</strong>: nadie ha tocado el ticket durante tres días."
     ],
     "after": [
-      "Cuando el ticket propio de un agente se queda parado, Nessie despierta a ese agente una vez para que lo revise. Luego el agente sigue, pregunta a alguien o dice cuándo volverá a mirarlo.",
+      "Cuando el ticket propio de un agente se queda parado, Nessie despierta a ese agente para que lo revise. Luego el agente sigue, pregunta a alguien o dice cuándo volverá a mirarlo.",
       "El agente que lleva el proyecto recibe el aviso de cuántos tickets se han atascado cuando hablas con él en los canales del proyecto. Pregúntale «¿Qué tickets están atascados?» y los leerá y resolverá lo que pueda."
     ]
   },

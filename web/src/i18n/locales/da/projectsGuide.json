@@ -70,7 +70,7 @@
       "<strong>Ingen aktivitet</strong>: ingen har rørt ticketet i tre dage."
     ],
     "after": [
-      "Når en agents eget ticket bliver stille, vækker Nessie den agent én gang for at kigge på det. Agenten fortsætter så, spørger nogen, eller siger, hvornår den kigger igen.",
+      "Når en agents eget ticket bliver stille, vækker Nessie den agent for at kigge på det. Agenten fortsætter så, spørger nogen, eller siger, hvornår den kigger igen.",
       "En agent, der kører projektet, får at vide, hvor mange tickets der er gået i stå, når du taler med den i projektets kanaler. Spørg den: “Hvilke tickets er gået i stå?”, så læser den dem og løser det, den kan."
     ]
   },

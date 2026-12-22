@@ -70,7 +70,7 @@
       "<strong>Aucune activité</strong> : personne n’a touché au ticket depuis trois jours."
     ],
     "after": [
-      "Quand le ticket d’un agent se fige, Nessie réveille cet agent une fois pour qu’il s’en occupe. L’agent continue alors, pose une question à quelqu’un ou indique quand il y reviendra.",
+      "Quand le ticket d’un agent se fige, Nessie réveille cet agent pour qu’il s’en occupe. L’agent continue alors, pose une question à quelqu’un ou indique quand il y reviendra.",
       "L’agent qui pilote le projet est informé du nombre de tickets bloqués lorsque vous lui parlez dans les canaux du projet. Demandez-lui « Quels tickets sont bloqués ? » : il les lit et résout ce qu’il peut."
     ]
   },

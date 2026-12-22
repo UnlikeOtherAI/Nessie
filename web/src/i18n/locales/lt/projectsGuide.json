@@ -70,7 +70,7 @@
       "<strong>Veiklos nėra</strong>: niekas tris dienas nelietė užduoties."
     ],
     "after": [
-      "Kai agento paties užduotis nutyla, Nessie tą agentą vienu kartu pažadina, kad jis į ją pažvelgtų. Tada agentas tęsia, klausia ko nors arba pasako, kada vėl pažiūrės.",
+      "Kai agento paties užduotis nutyla, Nessie tą agentą pažadina, kad jis į ją pažvelgtų. Tada agentas tęsia, klausia ko nors arba pasako, kada vėl pažiūrės.",
       "Agentas, vykdantis projektą, žino, kiek užduočių sustojo, kai su juo kalbate projekto kanaluose. Paklauskite: „Kurios užduotys įstrigo?“, ir jis jas perskaitys bei išspręs tai, ką gali."
     ]
   },

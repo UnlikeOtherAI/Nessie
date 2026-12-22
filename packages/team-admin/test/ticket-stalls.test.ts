@@ -14,7 +14,7 @@ const DAY = 24 * HOUR
 
 type Work = NonNullable<TicketStallFacts['work']>
 const work = (over: Partial<Work> = {}): Work => ({
-  awaitingAnswerAt: null, merged: false, scheduled: false, status: 'active', ...over,
+  awaitingAnswerAt: null, merged: false, planned: false, status: 'active', ...over,
 })
 const facts = (over: Partial<TicketStallFacts> = {}): TicketStallFacts => ({
   assignedToAgent: false, assignedToPerson: false, lastActivityAt: ago(5), openDependencies: 0, running: false,
@@ -22,14 +22,18 @@ const facts = (over: Partial<TicketStallFacts> = {}): TicketStallFacts => ({
 })
 const reason = (over: Partial<TicketStallFacts>) => ticketStallOf(facts(over), NOW)?.reason ?? null
 
-test('work that is running, scheduled or recent is moving', () => {
+test('work that is running, planned or recent is moving', () => {
   assert.equal(reason({ running: true, lastActivityAt: ago(10 * DAY), work: work() }), null)
-  assert.equal(reason({ lastActivityAt: ago(10 * DAY), work: work({ scheduled: true }) }), null)
+  assert.equal(reason({ lastActivityAt: ago(2 * DAY), work: work({ merged: true, planned: true }) }), null)
   assert.equal(reason({ lastActivityAt: ago(HOUR - 1), work: work() }), null)
   assert.equal(reason({ lastActivityAt: ago(HOUR - 1), assignedToAgent: true }), null)
 })
 
-test('agent work with nothing running or scheduled is idle after an hour, and merged when its pull request is', () => {
+test('an agent that keeps putting its ticket off is listed after days', () => {
+  assert.equal(reason({ lastActivityAt: ago(3 * DAY), work: work({ planned: true }) }), 'quiet')
+})
+
+test('agent work with nothing running or planned is idle after an hour, and merged when its pull request is', () => {
   assert.equal(reason({ lastActivityAt: ago(HOUR), work: work() }), 'idle')
   assert.equal(reason({ lastActivityAt: ago(HOUR), work: work({ merged: true }) }), 'merged')
   assert.equal(reason({ lastActivityAt: ago(HOUR), work: work({ merged: true, status: 'done' }) }), 'merged')
@@ -38,7 +42,7 @@ test('agent work with nothing running or scheduled is idle after an hour, and me
 test('an unanswered question outranks everything, at once, and says since when', () => {
   assert.deepEqual(ticketStallOf(facts({ waitingSince: ago(2), running: true, work: work() }), NOW),
     { reason: 'waiting_person', since: ago(2) })
-  assert.deepEqual(ticketStallOf(facts({ work: work({ awaitingAnswerAt: ago(90), scheduled: true }) }), NOW),
+  assert.deepEqual(ticketStallOf(facts({ work: work({ awaitingAnswerAt: ago(90), planned: true }) }), NOW),
     { reason: 'waiting_person', since: ago(90) })
   // A question of work that has since ended waits for nobody.
   assert.equal(reason({ lastActivityAt: ago(5), work: work({ awaitingAnswerAt: ago(90), status: 'cancelled' }) }), null)
@@ -66,5 +70,5 @@ test('a person’s ticket is quiet only after days of nothing', () => {
 
 test('the sentence an agent reads names the fact and when it began', () => {
   assert.equal(ticketStallSentence({ reason: 'idle', since: ago(90) }),
-    'its agent’s work is open, but nothing is running or scheduled (since 2026-12-22 10:30 UTC)')
+    'its agent’s work is open, but nothing is moving it (since 2026-12-22 10:30 UTC)')
 })

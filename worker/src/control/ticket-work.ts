@@ -323,10 +323,9 @@ const wakeSource = (event: TicketWorkWakeInput['event']): WakeEventSource => {
     case 'reminder':
       return { kind: 'reminder', reminderId: event.id }
     // A document change arrives already told, metadata only, by its
-    // dispatcher; a session's turn as its machine reported it; a stall as the sweep read it.
+    // dispatcher; a session's turn as its machine reported it.
     case 'document':
     case 'session':
-    case 'quiet':
       if (event.described) return { kind: 'described', ...event.described }
       return { kind: 'task_event', taskEventId: event.id }
     default:
@@ -384,7 +383,7 @@ const wakeTicketWork = async (
   // connected board's event, an edit to one of the ticket's documents and a
   // coding session's turn answer nothing (docs/standards/document-triggers.md).
   const personEvent = live && !input.untrusted && !input.machineLess
-    && !['reminder', 'quiet', 'document', 'session', 'workflow'].includes(event.kind ?? '')
+    && event.kind !== 'reminder' && event.kind !== 'document' && event.kind !== 'session' && event.kind !== 'workflow'
   const queued = await queueTicketWorkRun(tx, { work, trigger, event: described, deliveryId: input.deliveryId,
     deliveryTriggerId: input.deliveryTriggerId, answerQuestion: personEvent, resumeParked: resumed, by: event.by })
   // A closed or suspended Goal cannot take a kickoff, including the final move.

@@ -70,7 +70,7 @@
       "<strong>Sem atividade</strong>: ninguém mexeu no ticket há três dias."
     ],
     "after": [
-      "Quando o ticket de um agente fica parado, a Nessie acorda esse agente uma vez para olhar para ele. O agente então continua, pergunta a alguém ou diz quando voltará a olhar.",
+      "Quando o ticket de um agente fica parado, a Nessie acorda esse agente para olhar para ele. O agente então continua, pergunta a alguém ou diz quando voltará a olhar.",
       "O agente que gere o projeto é informado de quantos tickets pararam quando você fala com ele nos canais do projeto. Pergunte «Quais tickets estão parados?» e ele os lê e resolve o que puder."
     ]
   },

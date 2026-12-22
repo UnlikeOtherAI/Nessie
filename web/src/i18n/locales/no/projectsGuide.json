@@ -70,7 +70,7 @@
       "<strong>Ingen aktivitet</strong>: ingen har rørt saken på tre dager."
     ],
     "after": [
-      "Når en agents egen sak blir stille, vekker Nessie agenten én gang for å se på den. Agenten fortsetter så, spør noen, eller sier når den ser igjen.",
+      "Når en agents egen sak blir stille, vekker Nessie agenten for å se på den. Agenten fortsetter så, spør noen, eller sier når den ser igjen.",
       "En agent som kjører prosjektet, får vite hvor mange saker som har stoppet når du snakker med den i prosjektets kanaler. Spør den “Hvilke saker sitter fast?”, så leser den dem og løser det den kan."
     ]
   },

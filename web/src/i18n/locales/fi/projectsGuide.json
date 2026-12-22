@@ -70,7 +70,7 @@
       "<strong>Ei aktiivisuutta</strong>: kukaan ei ole koskenut tikettiin kolmeen päivään."
     ],
     "after": [
-      "Kun agentin oma tiketti hiljenee, Nessie herättää agentin kerran katsomaan sitä. Agentti jatkaa sitten, kysyy jotakuta tai kertoo, milloin katsoo uudelleen.",
+      "Kun agentin oma tiketti hiljenee, Nessie herättää agentin katsomaan sitä. Agentti jatkaa sitten, kysyy jotakuta tai kertoo, milloin katsoo uudelleen.",
       "Projektia ajava agentti saa tiedon, kuinka monta tikettiä on pysähtynyt, kun puhut sille projektin kanavissa. Kysy sitä ”Mitkä tiketit ovat jumissa?”, niin se lukee ne ja ratkaisee, minkä pystyy."
     ]
   },

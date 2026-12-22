@@ -6,11 +6,13 @@ import {
   type TicketStallReason,
 } from '@nessie/schemas'
 
+import { TICKET_WORK_HOURLY_CHECK_NOTE } from './agent-reminders.js'
+
 /**
  * The one deterministic check of a project's tickets In progress
  * (docs/standards/ticket-stalls.md): which are not moving, and the structural
- * fact that says so. Overview, the agents' `ticket_list` and the ticket-work
- * sweep all read it, so they can never disagree about what stalled means.
+ * fact that says so. Overview, the agents' `ticket_list` and the hourly check
+ * all read it, so they can never disagree about what stalled means.
  *
  * It reads no ticket text and decides nothing about what should happen: that is
  * judged by whoever reads it.
@@ -26,14 +28,14 @@ export const TICKET_STALL_SCAN_LIMIT = 200
 export type TicketStallFacts = {
   assignedToAgent: boolean
   assignedToPerson: boolean
-  /** The newest thing that happened on the ticket, its work, its runs or its sessions. */
+  /** The newest thing that happened to the ticket. An agent waking itself to look is not one. */
   lastActivityAt: Date
   openDependencies: number
   work: {
     awaitingAnswerAt: Date | null
     merged: boolean
-    /** A `check_back_in` is set, so the agent chose when to look again. */
-    scheduled: boolean
+    /** The agent said when it will look again. The automatic hourly check says nothing. */
+    planned: boolean
     status: string
   } | null
   /** An agent run or a coding session is working on it now. */
@@ -54,7 +56,9 @@ export const ticketStallOf = (facts: TicketStallFacts, now: Date): TicketStall |
   // A run elsewhere on the ticket does not answer a question a person was asked.
   const asked = facts.waitingSince ?? (live ? work.awaitingAnswerAt : null)
   if (asked) return { reason: 'waiting_person', since: asked }
-  if (facts.running || (live && work.scheduled)) return null
+  if (facts.running) return null
+  // A plan earns patience, not silence: an agent can put a ticket off for days.
+  if (live && work.planned) return quietFor >= TICKET_STALL_QUIET_MS ? { reason: 'quiet', since } : null
   if (work?.status === 'waiting_machine' || work?.status === 'queued') return { reason: 'waiting_machine', since }
   if (facts.openDependencies > 0) return { reason: 'blocked', since }
   if (work?.status === 'parked') return { reason: 'stopped', since }
@@ -76,6 +80,9 @@ export type StalledTicket = TicketStall & {
   title: string | null
   work: { agentId: string; id: string; status: string } | null
 }
+
+/** Wakes in which an agent only looks at its own ticket. What it then does leaves its own trace. */
+const SELF_WAKES = new Set(['reminder', 'quiet'])
 
 const newest = (...dates: Array<Date | null | undefined>): Date | null =>
   dates.reduce<Date | null>((latest, date) => (date && (!latest || date > latest) ? date : latest), null)
@@ -123,8 +130,9 @@ export const readStalledTickets = async (
       orderBy: { startedAt: 'desc' },
       select: {
         id: true, taskId: true, agentId: true, status: true, startedAt: true, endedAt: true, lastWakeAt: true,
-        awaitingAnswerAt: true, executorId: true, lastPrState: true, sessionIds: true, sessionOrigins: true,
-        _count: { select: { reminders: { where: { status: 'pending' } } } },
+        lastWakeReason: true, awaitingAnswerAt: true, executorId: true, lastPrState: true, sessionIds: true,
+        sessionOrigins: true,
+        _count: { select: { reminders: { where: { status: 'pending', note: { not: TICKET_WORK_HOURLY_CHECK_NOTE } } } } },
       },
     }),
     prisma.devThreadLink.findMany({
@@ -175,14 +183,16 @@ export const readStalledTickets = async (
     const threads = links.filter((link) => link.taskId === task.id)
     const waitingRun = runs.find((run) => run.status === 'waiting_approval' || run.status === 'waiting_input')
     const waitingThread = threads.find((link) => link.state === 'waiting')
+    const selfWoken = SELF_WAKES.has(work?.lastWakeReason ?? '')
     const stall = ticketStallOf({
       assignedToAgent: task.assigneeAgentId !== null,
       assignedToPerson: task.assigneeUserId !== null,
       lastActivityAt: newest(
         task.updatedAt, task.childTasks[0]?.updatedAt, task.comments[0]?.createdAt, task.events[0]?.createdAt,
         task.run?.finishedAt,
-        work?.startedAt, work?.endedAt, work?.lastWakeAt,
-        ...finishedRuns.filter((run) => taskOfRun(run) === task.id).map((run) => run._max.finishedAt),
+        work?.startedAt, work?.endedAt,
+        ...(selfWoken ? [] : [work?.lastWakeAt,
+          ...finishedRuns.filter((run) => taskOfRun(run) === task.id).map((run) => run._max.finishedAt)]),
         ...threads.map((link) => link.updatedAt),
       )!,
       openDependencies: task.dependencies.length,
@@ -192,7 +202,7 @@ export const readStalledTickets = async (
       waitingSince: waitingRun ? waitingRun.startedAt ?? waitingRun.createdAt : waitingThread?.updatedAt ?? null,
       work: work && {
         awaitingAnswerAt: work.awaitingAnswerAt, merged: work.lastPrState === 'MERGED',
-        scheduled: work._count.reminders > 0, status: work.status,
+        planned: work._count.reminders > 0, status: work.status,
       },
     }, now)
     return stall ? [{
@@ -209,7 +219,7 @@ const STALL_SENTENCES: Record<TicketStallReason, string> = {
   merged: 'its pull request merged, but the ticket was not moved on',
   stopped: 'its agent’s work stopped, and nobody took the ticket over',
   not_started: 'it is assigned to an agent that never started',
-  idle: 'its agent’s work is open, but nothing is running or scheduled',
+  idle: 'its agent’s work is open, but nothing is moving it',
   quiet: 'nothing has happened on it for days',
 }
 

@@ -14,7 +14,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
-import { taskDetailSha256 } from '@nessie/team-admin'
+import { readStalledTickets, taskDetailSha256, ticketStallSentence } from '@nessie/team-admin'
 import { ticketReferenceNote } from '../run/ticket-reference.js'
 
 /**
@@ -47,9 +47,10 @@ export type WakeEventSource =
   | { kind: 'thread_message'; messageId: string }
   /** A `check_back_in` the agent set for this work. */
   | { kind: 'reminder'; reminderId: string }
+  /** The quiet wake: nothing else was scheduled for this long. */
+  | { kind: 'quiet'; quietMinutes: number }
   // A change its own dispatcher already put into words: a document edit,
-  // which carries metadata only (docs/standards/document-triggers.md), or a
-  // stall the sweep read (docs/standards/ticket-stalls.md).
+  // which carries metadata only (docs/standards/document-triggers.md).
   | { kind: 'described'; text: string; summary: string }
 
 /** A reminder's note in a thread row: the agent's own line, bounded. */
@@ -288,9 +289,10 @@ const describeThreadMessage = async (
 /**
  * A reminder the agent set for itself. Its note is the agent's own words, so
  * it is not third-party content, and the thread row may carry it: the agent
- * writes in that thread anyway.
+ * writes in that thread anyway. When the ticket is not moving, the platform
+ * says so and why (docs/standards/ticket-stalls.md).
  */
-const describeReminder = async (loader: Loader, reminderId: string): Promise<Described> => {
+const describeReminder = async (loader: Loader, taskId: string, reminderId: string): Promise<Described> => {
   const reminder = await loader.prisma.agentReminder.findUnique({
     where: { id: reminderId },
     select: { note: true, createdAt: true, dueAt: true },
@@ -298,13 +300,25 @@ const describeReminder = async (loader: Loader, reminderId: string): Promise<Des
   if (!reminder) return { text: 'A reminder you set fired.', summary: 'reminder' }
   const set = reminder.createdAt.toISOString().slice(11, 16)
   const minutes = Math.round((reminder.dueAt.getTime() - reminder.createdAt.getTime()) / 60_000)
+  const [stall] = await readStalledTickets(loader.prisma, {
+    now: reminder.dueAt, organizationId: loader.organizationId, projectId: loader.projectId, taskIds: [taskId],
+  })
   const note = reminder.note.length > ROW_NOTE_MAX_CHARS ? `${reminder.note.slice(0, ROW_NOTE_MAX_CHARS - 1)}…` : reminder.note
   return {
     text: `The reminder you set at ${set} UTC to check back in ${minutes} minutes fired. Your note: `
-      + `${JSON.stringify(reminder.note)}. Check what you were waiting for, then decide what to do next.`,
+      + `${JSON.stringify(reminder.note)}. Check what you were waiting for, then decide what to do next.`
+      + (stall ? ` Nessie checked this ticket and it is not moving: ${ticketStallSentence(stall)}. Do what gets it `
+        + 'moving: continue the work, ask the person who can unblock it, or move the ticket to where it belongs.' : ''),
     summary: `reminder, ${note}`,
   }
 }
+
+const describeQuiet = (quietMinutes: number): Described => ({
+  text: `Nothing else is scheduled: no wake for ${quietMinutes} minutes, no reminder set and no question waiting `
+    + 'for an answer. Check where the work stands — read the ticket and its comments — then comment, set '
+    + 'check_back_in for what you are waiting for, or move the ticket.',
+  summary: 'nothing else is scheduled',
+})
 
 /** The event as the kickoff lists it, with the one-line summary its thread row shows. */
 export const describeWakeEvent = async (
@@ -335,8 +349,10 @@ export const describeWakeEvent = async (
     : source.kind === 'thread_message'
       ? await describeThreadMessage(loader, source.messageId)
       : source.kind === 'reminder'
-        ? await describeReminder(loader, source.reminderId)
-        : await describeTaskEvent(loader, { ...input, taskEventId: source.taskEventId })
+        ? await describeReminder(loader, input.taskId, source.reminderId)
+        : source.kind === 'quiet'
+          ? describeQuiet(source.quietMinutes)
+          : await describeTaskEvent(loader, { ...input, taskEventId: source.taskEventId })
   // What it was and who wrote it, kept on the kickoff: a coding_session_send
   // in the run it wakes is audited as forwarding exactly this. A reminder, the
   // quiet wake and a document edit its dispatcher described name no event

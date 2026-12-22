@@ -70,7 +70,7 @@
       "<strong>Nincs tevékenység</strong>: senki nem nyúlt a jegyhez három napja."
     ],
     "after": [
-      "Ha az ügynök saját jegye elcsendesedik, a Nessie egyszer felébreszti az ügynököt, hogy megnézze. Az ügynök ezután folytatja, megkérdez valakit, vagy megmondja, mikor nézi meg újra.",
+      "Ha az ügynök saját jegye elcsendesedik, a Nessie felébreszti az ügynököt, hogy megnézze. Az ügynök ezután folytatja, megkérdez valakit, vagy megmondja, mikor nézi meg újra.",
       "A projektet kezelő ügynök tudja, hány jegy állt meg, amikor a projekt csatornáin beszél vele. Kérdezze meg: „Mely jegyek ragadtak be?”, és az elolvassa őket, és megoldja azt, amit tud."
     ]
   },

@@ -70,7 +70,7 @@
       "<strong>Brak aktywności</strong>: nikt nie dotknął zgłoszenia od trzech dni."
     ],
     "after": [
-      "Gdy zgłoszenie agenta przestaje się ruszać, Nessie budzi tego agenta raz, żeby na nie spojrzał. Agent wtedy kontynuuje, pyta kogoś albo podaje, kiedy znów zajrzy.",
+      "Gdy zgłoszenie agenta przestaje się ruszać, Nessie budzi tego agenta, żeby na nie spojrzał. Agent wtedy kontynuuje, pyta kogoś albo podaje, kiedy znów zajrzy.",
       "Gdy rozmawiasz z agentem prowadzącym projekty na kanałach projektu, informuje on, ile zgłoszeń przestało się ruszać. Zapytaj go „Które zgłoszenia są zablokowane?”, a odczyta je i rozwiąże, co może."
     ]
   },

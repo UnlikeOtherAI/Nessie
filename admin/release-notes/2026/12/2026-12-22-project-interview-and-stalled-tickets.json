@@ -6,7 +6,7 @@
     "You can skip any question, stop early and come back later. The answers become a project brief, a decision log and, if you want one, an architecture in the project's Docs.",
     "You can also ask for it in any project's channel: write \"Grill me about this project\".",
     "Nessie now checks every ticket In progress and lists the ones that stopped moving under Needs your action, with the reason: a question waiting for an answer, a computer that is offline, another ticket that is not finished, a merged pull request, or an agent that stopped or never started.",
-    "When an agent leaves its ticket In progress with nothing running or scheduled for an hour, Nessie wakes it once so it can continue, ask someone or move the ticket.",
+    "An agent's hourly check of its own ticket now tells it when the ticket is not moving, and why, so it can continue, ask someone or move the ticket. The hourly check is no longer lost when a run fails before it starts.",
     "Agents that lead projects are told when tickets are not moving and can list them with ticket_list.",
     "On iOS and Android, a project's Overview shows Needs your action and the interview too.",
     "Question cards on iOS and Android now show the explanation under each option. On Android they also show the agent's message, and a card with one question can be answered with one tap."

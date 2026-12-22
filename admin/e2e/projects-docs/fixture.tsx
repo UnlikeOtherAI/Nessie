@@ -169,6 +169,8 @@ const routes: [RegExp, (match: RegExpExecArray) => unknown][] = [
     assignedWork: { projects: { [PROJECT]: 2 } }, knowledge: { projects: {} } })],
   [/^\/api\/v1\/knowledge\/spaces$/, () => []],
   [/^\/api\/v1\/integrations\/dashboards/, () => []],
+  [/^\/api\/v1\/integrations\/deeptest\/projects$/,
+    () => ({ locked: false, people: [], projects: [], waiting: [] })],
   [/^\/api\/v1\/tasks\/projects\/[^/]+\/dashboards$/, () => []],
   [/^\/api\/v1\/tasks\/projects\/[^/]+\/quality-readiness$/, () => structuredClone(qualityState)],
 ]

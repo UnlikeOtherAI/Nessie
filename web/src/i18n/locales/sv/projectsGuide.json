@@ -70,7 +70,7 @@
       "<strong>Ingen aktivitet</strong>: ingen har rört ärendet på tre dagar."
     ],
     "after": [
-      "När en agents eget ärende blir tyst väcker Nessie agenten en gång för att titta på det. Agenten fortsätter sedan, frågar någon, eller säger när den tittar igen.",
+      "När en agents eget ärende blir tyst väcker Nessie agenten för att titta på det. Agenten fortsätter sedan, frågar någon, eller säger när den tittar igen.",
       "En agent som kör projektet får veta hur många ärenden som har stannat när du pratar med den i projektets kanaler. Fråga den “Vilka ärenden har fastnat?” så läser den dem och löser det den kan."
     ]
   },

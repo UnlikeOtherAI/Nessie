@@ -70,7 +70,7 @@
       "<strong>Ni aktivnosti</strong>: nihče se naloge tri dni ni dotaknil."
     ],
     "after": [
-      "Ko se naloga agenta utiša, Nessie enkrat zbudi tega agenta, da jo pogleda. Agent nato nadaljuje, koga vpraša ali pove, kdaj jo bo znova pogledal.",
+      "Ko se naloga agenta utiša, Nessie zbudi tega agenta, da jo pogleda. Agent nato nadaljuje, koga vpraša ali pove, kdaj jo bo znova pogledal.",
       "Ko se z agentom, ki vodi projekt, pogovarjate v kanalih projekta, vam pove, koliko nalog se je ustavilo. Vprašajte ga „Katere naloge so zataknjene?“, in prebral jih bo ter rešil, kar lahko."
     ]
   },

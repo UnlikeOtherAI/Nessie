@@ -70,7 +70,7 @@
       "<strong>Nessuna attività</strong>: nessuno ha toccato il ticket da tre giorni."
     ],
     "after": [
-      "Quando il ticket di un agente si ferma, Nessie sveglia una volta quell’agente perché lo guardi. L’agente poi continua, chiede a qualcuno o dice quando lo riguarderà.",
+      "Quando il ticket di un agente si ferma, Nessie sveglia quell’agente perché lo guardi. L’agente poi continua, chiede a qualcuno o dice quando lo riguarderà.",
       "L’agente che gestisce il progetto viene informato di quanti ticket si sono fermati quando gli parli nei canali del progetto. Chiedigli «Quali ticket sono bloccati?» e lui li legge e risolve ciò che può."
     ]
   },

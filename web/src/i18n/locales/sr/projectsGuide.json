@@ -70,7 +70,7 @@
       "<strong>Nema aktivnosti</strong>: niko nije dirao zadatak tri dana."
     ],
     "after": [
-      "Kada se zadatak agenta utiša, Nessie jednom probudi tog agenta da ga pogleda. Agent zatim nastavlja, pita nekoga ili kaže kada će ponovo da pogleda.",
+      "Kada se zadatak agenta utiša, Nessie probudi tog agenta da ga pogleda. Agent zatim nastavlja, pita nekoga ili kaže kada će ponovo da pogleda.",
       "Kada razgovarate sa agentom koji vodi projekat na kanalima projekta, on vam kaže koliko je zadataka stalo. Pitajte ga „Koji zadaci su zaglavljeni?“ i on će ih pročitati i rešiti šta može."
     ]
   },

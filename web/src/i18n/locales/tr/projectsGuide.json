@@ -70,7 +70,7 @@
       "<strong>Etkinlik yok</strong>: üç gündür kimse göreve dokunmadı."
     ],
     "after": [
-      "Bir ajanın kendi görevi sessizleştiğinde, Nessie o ajanı bir kez uyandırıp göreve bakmasını sağlar. Ajan ardından devam eder, birine sorar ya da ne zaman yeniden bakacağını söyler.",
+      "Bir ajanın kendi görevi sessizleştiğinde, Nessie o ajanı uyandırıp göreve bakmasını sağlar. Ajan ardından devam eder, birine sorar ya da ne zaman yeniden bakacağını söyler.",
       "Projenin kanallarında onunla konuştuğunuzda, projeyi yöneten bir ajana kaç görevin durduğu bildirilir. Ona “Hangi görevler takılı kaldı?” diye sorun; görevleri okur ve yapabildiklerini çözer."
     ]
   },

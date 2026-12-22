@@ -70,7 +70,7 @@
       "<strong>Tegevust pole</strong>: keegi pole piletit kolme päeva jooksul puudutanud."
     ],
     "after": [
-      "Kui agendi enda pilet vaikib, äratab Nessie agendi korra, et seda vaadata. Agent jätkab siis, küsib kellegi käest või ütleb, millal ta uuesti vaatab.",
+      "Kui agendi enda pilet vaikib, äratab Nessie agendi, et seda vaadata. Agent jätkab siis, küsib kellegi käest või ütleb, millal ta uuesti vaatab.",
       "Projekti juhtiv agent saab teada, mitu piletit on seiskunud, kui räägid sellega projekti kanalites. Küsi temalt „Millised piletid on kinni jäänud?“ ja ta loeb need läbi ning lahendab, mida suudab."
     ]
   },

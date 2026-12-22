@@ -17,15 +17,21 @@ The first one that applies wins.
 | Reason | The fact | Counted after |
 | --- | --- | --- |
 | `waiting_person` | A question, an approval, a form or a coding session waits for a person | at once |
-| (moving) | A run or a coding session is at work, or a check-back is set | |
+| (moving) | A run or a coding session is at work, or the agent said when it will look again | |
 | `waiting_machine` | The agent's work waits for a computer | at once |
 | `blocked` | Nothing runs, and a ticket it depends on is open | at once |
 | `stopped` | The agent's work was parked | at once |
 | `merged` | The pull request merged, and the ticket is still In progress | 1 hour |
-| `idle` | The agent's work is open, and nothing runs or is scheduled | 1 hour |
+| `idle` | The agent's work is open, and nothing runs or is planned | 1 hour |
 | `stopped` | The agent's work ended, and no person has the ticket | 1 hour |
 | `not_started` | It is assigned to an agent that never started | 1 hour |
-| `quiet` | Nothing at all has happened on it | 3 days |
+| `quiet` | Nothing at all has happened on it, whatever its agent plans | 3 days |
+
+An agent that looks at its own ticket is not movement. The automatic hourly check
+([reminders](ticket-work-reminders.md)) is not a plan, and a wake by a reminder and
+the run it starts are not activity: only what the agent then does is, such as a
+comment, a move or a coding session. Without this rule every ticket of a live agent
+would look busy for ever, because it is woken every hour.
 
 A ticket a person took over only counts after three days, because people work
 without leaving a trace. An epic moves when its tickets move. A coding session
@@ -41,40 +47,37 @@ nothing. One read looks at the 200 tickets that changed longest ago.
   with a sentence for each. An agent that leads projects is also told how many
   there are on a person's own turn in the project's rooms
   ([project kickoff](project-kickoff.md) shares that note).
-- **The ticket's own agent:** the wake below.
+- **The ticket's own agent:** the hourly check below.
 
 A ticket opened by an agent's run follows that run's read rule. Overview and
 `ticket_list` leave it out for a reader who may not read the run, and the note to
 the lead agent never counts it.
 
-## The wake
+## What the ticket's agent is told
 
-`ticket-work.sweep` runs once a minute and wakes the agent of a ticket that is
-`idle` or `merged` (`worker/src/control/ticket-work-stall-wake.ts`). The other
-reasons wait for a person, a computer or another ticket, so waking the agent would
-change nothing.
+Live ticket work is checked at least once an hour: a `ticket.work` run that ends
+without a check-back gets one 60 minutes out (`ensureTicketWorkCheckBack`). When
+that check, or one the agent set itself, wakes the agent on a ticket that is not
+moving, the kickoff says so with the reason and since when, and asks it to
+continue, ask the person who can unblock it, or move the ticket
+(`describeReminder` in `worker/src/control/ticket-work-events.ts`).
 
-- **Once per stretch.** A record whose last wake was this one is not woken again
-  until something else wakes it: a comment, a move, a check-back. An agent with
-  nothing to add is not asked twice, and the ticket stays on the list.
-- **From 1 to 24 hours.** Older work is listed and never woken. This also stops a
-  release from waking every old record at once.
-- **At most ten per sweep**, newest first.
-- The stall is read again under the record's wake lock. If anything moved
-  meanwhile, there is no wake.
+The check used to be lost when a run failed before its first model call, and
+nothing noticed that it was missing: the ticket stood In progress and nobody looked.
+Every failed run now sets the next check (`armTicketWorkCheckBack`), and
+`ticket-work.sweep` restores one that is missing for any other reason once a minute
+(`restoreTicketWorkChecks`):
 
-The agent is told what the check found and that it comes once. It decides whether
-to continue, ask somebody, set `check_back_in` or move the ticket.
+- only for active work with nothing running and no check pending;
+- never after a person cancelled the check or the run;
+- never for work last woken over 24 hours ago. That work is listed for people, and
+  a release does not wake every old record at once.
 
-The delivery uses the event `quiet` and the dedupe key
-`quiet:<work>:<last wake>`. The earlier quiet wake, removed on 2 October 2026, was
-a per-trigger timer that repeated and counted against a limit. This one has no
-setting, no count and no limit, and it never ends or parks work.
+There is no separate quiet wake. The one removed on 2 October 2026 stays removed.
 
 ## Verification
 
 - `packages/team-admin/test/ticket-stalls.test.ts`: every rule, without a database.
-- `worker/test/db/ticket-stalls.test.ts`: the read against real records, one wake
-  per stretch, and the wakes that must not happen.
-- `worker/test/db/ticket-work-sweep.test.ts`: the sweep and delivery retries.
+- `worker/test/db/ticket-stalls.test.ts`: the read against real records, what the
+  hourly check tells the agent, and the checks that are and are not restored.
 - `admin/e2e/projects-docs`: the rows on Overview (`?quality=active`).

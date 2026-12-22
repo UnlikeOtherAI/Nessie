@@ -70,7 +70,7 @@
       "<strong>No activity</strong>: nobody has touched the ticket for three days."
     ],
     "after": [
-      "When an agent’s own ticket goes quiet, Nessie wakes that agent once to look at it. The agent then continues, asks somebody, or says when it will look again.",
+      "When an agent’s own ticket goes quiet, Nessie wakes that agent to look at it. The agent then continues, asks somebody, or says when it will look again.",
       "An agent that runs the project is told how many tickets stopped when you talk to it in the project’s channels. Ask it “Which tickets are stuck?” and it reads them and resolves what it can."
     ]
   },

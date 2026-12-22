@@ -55,13 +55,13 @@ export type TicketWorkEvent = {
    * own coding sessions ending a turn, interrupted, failed or closed
    * (`session`, T5).
    */
-  kind?: 'thread_message' | 'reminder' | 'quiet' | 'document' | 'session' | 'workflow'
+  kind?: 'thread_message' | 'reminder' | 'document' | 'session' | 'workflow'
   /**
    * A document change as its dispatcher already told it: metadata only, the
    * document named by title only where every reader of the channel may read
    * it (docs/standards/document-triggers.md); or a session's turn as the
-   * heartbeat reported it, never anything the session said; or a stall as the
-   * sweep read it. Set exactly when `kind` is `document`, `session` or `quiet`.
+   * heartbeat reported it, never anything the session said. Set exactly
+   * when `kind` is `document` or `session`.
    */
   described?: { text: string; summary: string }
   /**

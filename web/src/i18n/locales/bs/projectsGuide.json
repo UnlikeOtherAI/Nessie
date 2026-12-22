@@ -70,7 +70,7 @@
       "<strong>Nema aktivnosti</strong>: niko nije dirao tiket tri dana."
     ],
     "after": [
-      "Kada tiket agenta utihne, Nessie jednom probudi tog agenta da ga pogleda. Agent zatim nastavlja, pita nekoga ili kaže kada će ponovo pogledati.",
+      "Kada tiket agenta utihne, Nessie probudi tog agenta da ga pogleda. Agent zatim nastavlja, pita nekoga ili kaže kada će ponovo pogledati.",
       "Kada razgovarate s agentom koji vodi projekat na kanalima projekta, on vam kaže koliko je tiketa stalo. Pitajte ga „Koji tiketi su zaglavljeni?“ i on će ih pročitati i riješiti ono što može."
     ]
   },

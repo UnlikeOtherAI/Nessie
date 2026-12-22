@@ -70,7 +70,7 @@
       "<strong>Geen activiteit</strong>: niemand heeft het ticket in drie dagen aangeraakt."
     ],
     "after": [
-      "Als het eigen ticket van een agent stil komt te liggen, wekt Nessie die agent één keer om ernaar te kijken. De agent gaat dan verder, vraagt iemand om hulp of zegt wanneer hij er weer naar kijkt.",
+      "Als het eigen ticket van een agent stil komt te liggen, wekt Nessie die agent om ernaar te kijken. De agent gaat dan verder, vraagt iemand om hulp of zegt wanneer hij er weer naar kijkt.",
       "Een agent die het project beheert, hoort hoeveel tickets zijn vastgelopen wanneer je met hem praat in de kanalen van het project. Vraag „Welke tickets zitten vast?“ en hij leest ze en lost op wat hij kan."
     ]
   },

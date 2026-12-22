@@ -70,7 +70,7 @@
       "<strong>Sense activitat</strong>: ningú no ha tocat el tiquet durant tres dies."
     ],
     "after": [
-      "Quan el tiquet propi d’un agent es queda parat, Nessie desperta aquest agent una vegada perquè el miri. Després l’agent continua, pregunta a algú o diu quan el tornarà a mirar.",
+      "Quan el tiquet propi d’un agent es queda parat, Nessie desperta aquest agent perquè el miri. Després l’agent continua, pregunta a algú o diu quan el tornarà a mirar.",
       "Quan parles amb un agent que gestiona el projecte en els seus canals, t’explica quants tiquets s’han aturat. Demana-li «Quins tiquets estan encallats?» i els llegirà i resoldrà els que pugui."
     ]
   },
