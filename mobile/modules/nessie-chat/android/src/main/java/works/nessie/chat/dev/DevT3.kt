@@ -1,7 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.UUID
@@ -63,7 +65,10 @@ internal fun DevT3Rows(session: PageSession, read: Read<JSONObject>, actions: Pa
         layout = NessieStateLayout.Inline)
     if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
     val threads = devT3Threads(read.value)
-    read.value?.let { if (threads.isEmpty()) NessieText(session.dev(devT3Empty(it.rows("data")))) }
+    if (threads.isEmpty()) read.value?.let {
+        NessieText(session.dev(devT3Empty(it.rows("data"))), Modifier.padding(horizontal = NessieSpace.s16),
+            color = NessieColorRole.InkMuted)
+    }
 
     val groups = threads.map { it.section }.filter { it.startsWith("group:") }.distinct()
     (listOf("pinned", "active", "working") + groups + listOf("snoozed", "settled", "archived")).forEach { group ->
@@ -71,34 +76,34 @@ internal fun DevT3Rows(session: PageSession, read: Read<JSONObject>, actions: Pa
         if (rows.isNotEmpty()) key(group) {
             var expanded by remember { mutableStateOf(group !in setOf("snoozed", "archived", "settled")) }
             var limit by remember { mutableIntStateOf(25) }
-            NessieCard {
-                if (group != "active") {
-                    val label = when {
-                        group.startsWith("group:") -> group.substringAfter(":")
-                        group == "pinned" || group == "archived" -> session.dev("t3Organize.$group")
-                        else -> session.copy("dev.t3.group.$group")
-                    }
-                    NessieButton(label + " · " + rows.size,
-                        onClick = { expanded = !expanded })
+            val list: @Composable () -> Unit = {
+                val shown = if (group == "settled") rows.take(limit) else rows
+                NessieSection { shown.forEach { DevT3Row(session, it) } }
+                if (shown.size < rows.size) NessieButton(session.copy("Load more"), onClick = { limit += 25 })
+            }
+            if (group == "active") list() else {
+                val label = when {
+                    group.startsWith("group:") -> group.substringAfter(":")
+                    group == "pinned" || group == "archived" -> session.dev("t3Organize.$group")
+                    else -> session.copy("dev.t3.group.$group")
                 }
-                if (expanded) {
-                    val shown = if (group == "settled") rows.take(limit) else rows
-                    shown.forEach { item ->
-                        val thread = item.thread
-                        val status = thread.text("status").ifEmpty { if (thread.optBoolean("running")) "working" else "ready" }
-                        val pulls = thread.optInt("pullRequestCount")
-                        NessieListRow(thread.text("title").ifBlank { session.copy("dev.t3.untitled") },
-                            subtitle = devDetails(session.copy("dev.t3.status.$status"), item.machine.text("label"),
-                                thread.text("projectTitle"), thread.text("branch"), thread.text("provider"), thread.text("model"),
-                                if (pulls > 0) session.copy("dev.t3.pullRequests", pulls) else ""),
-                            subtitleLines = Int.MAX_VALUE, meta = session.copy.date(thread.text("updatedAt")),
-                            accessory = NessieRowAccessory.Chevron, onClick = { session.open(item.target) })
-                    }
-                    if (shown.size < rows.size) NessieButton(session.copy("Load more"), onClick = { limit += 25 })
-                }
+                NessieDisclosure(label, expanded, { expanded = it }, detail = rows.size.toString()) { list() }
             }
         }
     }
+}
+
+@Composable
+private fun DevT3Row(session: PageSession, item: DevLocalThread) {
+    val thread = item.thread
+    val status = thread.text("status").ifEmpty { if (thread.optBoolean("running")) "working" else "ready" }
+    val pulls = thread.optInt("pullRequestCount")
+    NessieListRow(thread.text("title").ifBlank { session.copy("dev.t3.untitled") },
+        subtitle = devDetails(session.copy("dev.t3.status.$status"), item.machine.text("label"),
+            thread.text("projectTitle"), thread.text("branch"), thread.text("provider"), thread.text("model"),
+            if (pulls > 0) session.copy("dev.t3.pullRequests", pulls) else ""),
+        subtitleLines = Int.MAX_VALUE, meta = session.copy.date(thread.text("updatedAt")),
+        accessory = NessieRowAccessory.Chevron, onClick = { session.open(item.target) })
 }
 
 private data class DevSteer(val id: String, val text: String, val at: String, val notified: Boolean)

@@ -20,7 +20,10 @@ internal fun DevCatalog(session: PageSession, actions: PageActions, machine: Str
     if (others && machine != null) DevStart(session, machine)
     if (inMenu) DevT3Section(session, actions)
     if (others) DevReportedSessions(session, actions, machine, withT3 = !inMenu)
-    else if (!inMenu) NessieSection(title = session.dev("nav.t3Sessions")) { DevT3Sessions(session, machine, actions) }
+    else if (!inMenu) {
+        NessieSectionHeader(session.dev("nav.t3Sessions"))
+        DevT3Sessions(session, machine, actions)
+    }
 }
 
 /** The menu's one section of sessions. It starts folded, and stays the way the reader leaves it. */
@@ -31,12 +34,11 @@ private fun DevT3Section(session: PageSession, actions: PageActions) {
     var expanded by remember { mutableStateOf(preferences.getBoolean("t3-sessions", false)) }
     val lists = devT3Lists(session, null, actions)
     val open = devT3Threads(lists.value).count { it.open }
-    NessieDisclosure(session.dev("nav.t3Sessions"), expanded, {
+    NessieSectionHeader(session.dev("nav.t3Sessions"), count = open.takeIf { it > 0 }, isExpanded = expanded, onToggle = {
         expanded = it
         preferences.edit().putBoolean("t3-sessions", it).apply()
-    }, detail = if (open > 0) open.toString() else null) {
-        DevT3Rows(session, lists, actions)
-    }
+    })
+    if (expanded) DevT3Rows(session, lists, actions)
 }
 
 @Composable
