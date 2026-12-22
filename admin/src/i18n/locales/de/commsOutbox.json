@@ -140,7 +140,11 @@
   "row": {
     "rewritten": "Neu geschrieben",
     "edited": "Bearbeitet",
-    "notSent": "Nicht gesendet"
+    "notSent": "Nicht gesendet",
+    "indicators": "Nachrichtenstatus",
+    "rewriting": "Der Agent schreibt diese Nachricht neu",
+    "seen": "Gesehen",
+    "tracked": "Öffnungs-Tracking aktiv"
   },
   "reader": {
     "title": "Nachricht",
@@ -190,7 +194,8 @@
     "takeBack": "Selbst prüfen",
     "unschedule": "Planung aufheben",
     "schedule": "Planen…",
-    "sendNow": "Jetzt senden"
+    "sendNow": "Jetzt senden",
+    "sendQuick": "Senden"
   },
   "notice": {
     "justSent": "An {{name}} gesendet. Jetzt angezeigt: {{next}}.",
@@ -274,5 +279,26 @@
   "doorway": {
     "sentFrom": "Aus dem Postausgang gesendet: {{request}}",
     "why": "Warum"
+  },
+  "categories": {
+    "label": "Postausgangskategorien"
+  },
+  "filters": {
+    "title": "Filter",
+    "open": "Filter",
+    "clear": "Filter zurücksetzen",
+    "done": "Fertig",
+    "allRequests": "Alle Aufträge"
+  },
+  "sendAll": {
+    "action": "Alle senden",
+    "confirm": "Alle senden",
+    "confirmTitle_one": "{{count}} Nachricht senden?",
+    "confirmTitle_other": "{{count}} Nachrichten senden?",
+    "confirmBody": "Nachrichten werden in zeitlich gestaffelten Stapeln gesendet, um den Ruf Ihres Postfachs zu schützen.",
+    "started_one": "{{count}} Nachricht wird gesendet.",
+    "started_other": "{{count}} Nachrichten werden in gestaffelten Stapeln gesendet.",
+    "startedWithSkipped": "{{queued}} Nachrichten werden in gestaffelten Stapeln gesendet ({{skipped}} übersprungen).",
+    "noneQueued": "Keine Nachrichten sind zum Senden bereit."
   }
 }

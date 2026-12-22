@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalFocusManager
 import java.util.Date
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.json.JSONObject
@@ -15,7 +16,9 @@ private val answers = listOf("send", "schedule", "send-back", "skip")
 /** One prepared message, opened as the letter it is. What is typed saves itself; Send stands in the bar
  * and every other answer is under More. */
 @Composable
-internal fun OutboxReader(session: PageSession, id: String, queuePath: String, actions: PageActions) {
+internal fun OutboxReader(
+    session: PageSession, id: String, queuePath: String, filters: List<Pair<String, String>>, actions: PageActions,
+) {
     fun label(key: String) = outreachCopy(session, key)
     val path = "$outboxApi/items/$id"
     val edit = remember(path, session.route.generation) { OutboxEdits.get(session.route, path) }
@@ -50,6 +53,17 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
     var date by remember(item.text("suggestedSendAt")) {
         mutableStateOf(parseTime(item.text("suggestedSendAt"))?.takeIf { it.after(Date()) }
             ?: Date(System.currentTimeMillis() + 3_600_000))
+    }
+
+    // The list keeps the row of this message as it is now, and shows it as seen.
+    fun relist(answer: JSONObject) = OutboxStore.applyUpdated(session.route, queuePath, answer, filters)
+    val version = item.optInt("contentVersion", 1)
+    LaunchedEffect(admitted, version, item.optBoolean("seen")) {
+        if (!admitted || item.optBoolean("seen")) return@LaunchedEffect
+        OutboxStore.markSeen(session.route, queuePath, id, version)
+        try { session.post("$path/seen", JSONObject()) }
+        catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { /* The next reading says it again. */ }
     }
 
     // The addresses this person may send from, their own mailboxes among them.
@@ -94,7 +108,7 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
         else -> other
     }
     fun save() = saves.submitRecovering("save", { said(it, label("b.problem.checkSave")) }) {
-        try { edit.flush(session, path) }
+        try { relist(edit.flush(session, path)) }
         catch (failure: PageFailure) {
             // Someone else changed it: reading it again shows both versions.
             if (failure.detail?.text("code") != "OUTBOX_REVISION_CONFLICT") throw failure
@@ -147,6 +161,7 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
                 if (kind == "send-back") input.put("note", edit.note.trim()).put("everyWaiting", every && others > 0)
                 val result = session.post("$path/$kind", input)
                 if (result.id == id) edit.accept(result)
+                relist(result)
                 edit.note = ""
                 panel = null
                 leave(kind)
@@ -167,7 +182,7 @@ internal fun OutboxReader(session: PageSession, id: String, queuePath: String, a
         if (!waits) return session.emit("back")
         leaving = true
         actions.submitRecovering("leave", { said(it, label("b.problem.checkSave")) }) {
-            edit.flush(session, path)
+            relist(edit.flush(session, path))
             session.emit("back")
         }
     }

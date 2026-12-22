@@ -65,6 +65,10 @@ internal class ExampleOutbox(private val fault: String?) {
             return versions.first { it.getInt("version") == number }.toString()
         }
         if (body == null) return item.toString()
+        if (parts.getOrNull(1) == "seen") {
+            item.put("seen", true)
+            return JSONObject().put("id", item.id).put("seen", true).put("contentVersion", item.getInt("contentVersion")).toString()
+        }
         val key = body.text("idempotencyKey")
         if (key.isNotEmpty() && keys[key] == item.getInt("revision")) return item.toString()
         if (body.getInt("expectedRevision") != item.getInt("revision")) {

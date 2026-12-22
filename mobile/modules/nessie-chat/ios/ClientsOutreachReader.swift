@@ -30,8 +30,10 @@ struct ReachReader: View {
   @State private var saveError = ""
   @State private var busy = false
   @State private var latestRead = UUID()
+  @State private var seenVersion = 0
 
   private var grant: ClientsGrant { ClientsGrant(api) }
+  private var queue: ReachOutboxQueueStore { ReachOutboxSession.scoped(api).queue }
   private var admitted: Bool { admittedGrant == grant && api.isActive }
   private var doorway: ClientsReadKey { ClientsReadKey(grant: grant, query: reachCriteria(parameters)) }
   private var item: ChatValue { edit.item }
@@ -85,7 +87,7 @@ struct ReachReader: View {
         await loadSignature()
       }
       .onDisappear {
-        if admitted && edit.dirty && !busy { Task { try? await edit.flush(api, path: path) } }
+        if admitted && edit.dirty && !busy { Task { await save() } }
       }
   }
 
@@ -305,6 +307,7 @@ struct ReachReader: View {
       guard read == latestRead, grant == scope, api.isActive else { return }
       if !admitted { senders = []; media = .null; others = 0 }
       edit.accept(latest); admittedGrant = scope; error = ""
+      see(latest)
       if latest["channel"].text == "email" {
         do {
           // The addresses this person may send from, their own mailboxes among them.
@@ -326,6 +329,15 @@ struct ReachReader: View {
       if ReachOutboxEdit.denied(error) || !api.isActive { edit.clear(); admittedGrant = nil; senders = [] }
       self.error = error.localizedDescription
     }
+  }
+
+  /// The list shows this version as seen at once; the server is told once.
+  @MainActor private func see(_ latest: ChatValue) {
+    let version = max(1, latest["contentVersion"].count)
+    guard latest["seen"] != .flag(true) && seenVersion < version else { return }
+    seenVersion = version
+    queue.markSeen(id, contentVersion: version)
+    Task { _ = try? await api.get(path + "/seen", "POST", [:]) }
   }
 
   @MainActor private func checkMedia() async {
@@ -354,7 +366,8 @@ struct ReachReader: View {
 
   @MainActor private func save() async {
     do {
-      try await edit.flush(api, path: path)
+      let saved = try await edit.flush(api, path: path)
+      queue.applyUpdatedItem(saved, criteria: reachCriteria(parameters))
       saveError = ""
     } catch {
       guard !Task.isCancelled else { return }
@@ -387,6 +400,7 @@ struct ReachReader: View {
         let result = try await api.get(path + "/" + action, "POST", input)
         guard grant == scope && admitted else { return }
         edit.accept(result); showsPanel = false; note = ""
+        queue.applyUpdatedItem(result, criteria: reachCriteria(parameters))
         leave(after: action, everyWaiting: input["everyWaiting"] as? Bool == true)
       } catch {
         busy = false

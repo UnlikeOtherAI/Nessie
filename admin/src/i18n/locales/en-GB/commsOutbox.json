@@ -140,7 +140,11 @@
   "row": {
     "rewritten": "Rewritten",
     "edited": "Edited",
-    "notSent": "Not sent"
+    "notSent": "Not sent",
+    "indicators": "Message status",
+    "rewriting": "Agent is rewriting this message",
+    "seen": "Seen",
+    "tracked": "Open tracking on"
   },
   "reader": {
     "title": "Message",
@@ -190,7 +194,8 @@
     "takeBack": "Review it myself",
     "unschedule": "Cancel schedule",
     "schedule": "Schedule…",
-    "sendNow": "Send now"
+    "sendNow": "Send now",
+    "sendQuick": "Send"
   },
   "notice": {
     "justSent": "Sent to {{name}}. Now showing {{next}}.",
@@ -274,5 +279,26 @@
   "doorway": {
     "sentFrom": "Sent from the Outbox: {{request}}",
     "why": "Why"
+  },
+  "categories": {
+    "label": "Outbox categories"
+  },
+  "filters": {
+    "title": "Filters",
+    "open": "Filters",
+    "clear": "Clear filters",
+    "done": "Done",
+    "allRequests": "All requests"
+  },
+  "sendAll": {
+    "action": "Send all",
+    "confirm": "Send all",
+    "confirmTitle_one": "Send {{count}} message?",
+    "confirmTitle_other": "Send {{count}} messages?",
+    "confirmBody": "Messages are sent in paced batches to protect your mailbox reputation.",
+    "started_one": "Sending {{count}} message.",
+    "started_other": "Sending {{count}} messages in paced batches.",
+    "startedWithSkipped": "Sending {{queued}} messages in paced batches ({{skipped}} skipped).",
+    "noneQueued": "No messages are ready to send."
   }
 }

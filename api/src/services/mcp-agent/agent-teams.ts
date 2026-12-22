@@ -6,7 +6,11 @@ import {
   type UoaSessionIdentity,
 } from '@nessie/schemas'
 
-import { lookupUoaPublicTeams, UOA_PUBLIC_TEAM_LOOKUP_MAXIMUM } from '../uoa-public-team-lookup.js'
+import {
+  lookupUoaPublicTeams,
+  UOA_PUBLIC_TEAM_LOOKUP_MAXIMUM,
+  UoaPublicTeamLookupUnavailableError,
+} from '../uoa-public-team-lookup.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { admitsUoaSelectedTeam } from '../uoa-selected-team-admission.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
@@ -54,7 +58,13 @@ const teamNames = async (prisma: PrismaClient, ids: string[], organizationId?: s
   const bound = rows.filter(row => row.externalOrgId && row.externalTeamId)
   for (let i = 0; i < bound.length; i += UOA_PUBLIC_TEAM_LOOKUP_MAXIMUM) {
     const batch = bound.slice(i, i + UOA_PUBLIC_TEAM_LOOKUP_MAXIMUM)
-    const live = await lookupUoaPublicTeams(batch.map(row => row.externalTeamId!))
+    let live: Awaited<ReturnType<typeof lookupUoaPublicTeams>>
+    try {
+      live = await lookupUoaPublicTeams(batch.map(row => row.externalTeamId!))
+    } catch (error) {
+      if (error instanceof UoaPublicTeamLookupUnavailableError) continue
+      throw error
+    }
     for (const row of batch) {
       const team = live.get(row.externalTeamId!)
       if (team && team.orgId === row.externalOrgId) names.set(row.id, team.teamName)

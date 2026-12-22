@@ -142,7 +142,11 @@
   "row": {
     "rewritten": "Přepsáno",
     "edited": "Upraveno",
-    "notSent": "Neodesláno"
+    "notSent": "Neodesláno",
+    "indicators": "Stav zprávy",
+    "rewriting": "Agent tuto zprávu přepisuje",
+    "seen": "Zobrazeno",
+    "tracked": "Sledování otevření zapnuto"
   },
   "reader": {
     "title": "Zpráva",
@@ -193,7 +197,8 @@
     "takeBack": "Zkontrolovat sám/sama",
     "unschedule": "Zrušit naplánování",
     "schedule": "Naplánovat…",
-    "sendNow": "Odeslat hned"
+    "sendNow": "Odeslat hned",
+    "sendQuick": "Odeslat"
   },
   "notice": {
     "justSent": "Odesláno: {{name}}. Teď se zobrazuje {{next}}.",
@@ -284,5 +289,28 @@
   "doorway": {
     "sentFrom": "Odesláno z K odeslání: {{request}}",
     "why": "Proč"
+  },
+  "categories": {
+    "label": "Kategorie k odeslání"
+  },
+  "filters": {
+    "title": "Filtry",
+    "open": "Filtry",
+    "clear": "Vymazat filtry",
+    "done": "Hotovo",
+    "allRequests": "Všechny požadavky"
+  },
+  "sendAll": {
+    "action": "Odeslat vše",
+    "confirm": "Odeslat vše",
+    "confirmTitle_one": "Odeslat {{count}} zprávu?",
+    "confirmTitle_few": "Odeslat {{count}} zprávy?",
+    "confirmTitle_other": "Odeslat {{count}} zpráv?",
+    "confirmBody": "Zprávy se odesílají v rozložených dávkách, aby byla chráněna reputace vaší schránky.",
+    "started_one": "Odesílá se {{count}} zpráva.",
+    "started_few": "Odesílají se {{count}} zprávy v rozložených dávkách.",
+    "started_other": "Odesílá se {{count}} zpráv v rozložených dávkách.",
+    "startedWithSkipped": "Odesílá se {{queued}} zpráv v rozložených dávkách ({{skipped}} přeskočeno).",
+    "noneQueued": "Žádné zprávy nejsou připraveny k odeslání."
   }
 }

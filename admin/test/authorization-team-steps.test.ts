@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import type { MeResponse } from '@nessie/schemas'
 import {
+  countOtherProgramTeams,
   homeTeamToReturnTo,
   nextAuthorizationTeamStep,
   switchAttemptKey,
@@ -66,4 +67,25 @@ test('a switch already tried, or a team no longer listed, is offered to skip ins
 test('it returns to the approving team before leaving, unless already there', () => {
   assert.equal(homeTeamToReturnTo(meIn('team-a', 'local-a'), ['local-a', 'team-a']), null)
   assert.equal(homeTeamToReturnTo(meIn('team-c', 'local-c'), ['local-a', 'team-a'])?.teamId, 'team-a')
+})
+
+test('countOtherProgramTeams counts teams outside the current or already-connected set', () => {
+  assert.equal(countOtherProgramTeams(meIn('team-a', 'local-a')), 3)
+  assert.equal(countOtherProgramTeams(meIn('team-a', 'local-a'), ['team-a', 'team-b']), 2)
+  const withAvatarIds = {
+    ...meIn('team-a', 'local-a'),
+    uoaTeams: [
+      { ...uoaTeam('team-a', 'org-1', true), avatarTeamId: 'local-a' },
+      { ...uoaTeam('team-b', 'org-2', false), avatarTeamId: 'local-b' },
+      { ...uoaTeam('team-c', 'org-3', false), avatarTeamId: 'local-c' },
+    ],
+  } as unknown as MeResponse
+  assert.equal(countOtherProgramTeams(withAvatarIds), 2)
+  assert.equal(countOtherProgramTeams(withAvatarIds, ['local-a', 'local-b']), 1)
+  assert.equal(countOtherProgramTeams(withAvatarIds, ['local-a', 'local-b', 'local-c']), 0)
+  const single = {
+    ...meIn('team-a', 'local-a'),
+    uoaTeams: [uoaTeam('team-a', 'org-1', true)],
+  } as unknown as MeResponse
+  assert.equal(countOtherProgramTeams(single), 0)
 })

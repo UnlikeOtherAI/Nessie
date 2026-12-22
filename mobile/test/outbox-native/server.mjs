@@ -69,6 +69,10 @@ function answer(method, [id, action, number], body) {
   if (!item) throw new Refusal(404, 'NOT_FOUND')
   if (action === 'versions') return number ? versions.find((row) => `${row.version}` === number) : { versions }
   if (method === 'GET') return item
+  if (action === 'seen') {
+    item.seen = true
+    return { id, seen: true, contentVersion: item.contentVersion }
+  }
   if (body.idempotencyKey && keys.get(body.idempotencyKey) === item.revision) return item
   if (body.expectedRevision !== item.revision) throw new Refusal(409, 'OUTBOX_REVISION_CONFLICT')
   if (method === 'PATCH') {

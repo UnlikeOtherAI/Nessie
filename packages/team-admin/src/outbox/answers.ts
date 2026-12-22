@@ -43,10 +43,15 @@ export const updateOutboxItemMessage = async (
   requireOutboxRevision(row, input.expectedRevision)
   const words = outboxMessageFor(channelOf(row), input.message)
   const addressing = await outboxEmailAddressingFor(tx, scope, row, input.message)
-  await tx.outboxItem.update({ where: { id }, data: { ...addressing,
+  const updated = await tx.outboxItem.update({ where: { id }, data: { ...addressing,
     contentSession: input.editSession ?? null, contentAuthorId: scope.userId, contentAuthorKind: 'person',
     trackOpens: input.message.trackOpens ?? row.trackOpens, body: words.body, revision: { increment: 1 },
-    subject: words.subject } })
+    subject: words.subject }, select: { contentVersion: true } })
+  await tx.outboxItemSeen.upsert({
+    where: { itemId_userId: { itemId: id, userId: scope.userId } },
+    create: { itemId: id, userId: scope.userId, seenContentVersion: updated.contentVersion, seenAt: new Date() },
+    update: { seenContentVersion: updated.contentVersion, seenAt: new Date() },
+  })
   await tx.outboxEditReceipt.create({ data: { ...receiptKey, digest } })
 }
 

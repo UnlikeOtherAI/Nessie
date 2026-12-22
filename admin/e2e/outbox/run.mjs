@@ -117,15 +117,19 @@ try {
     await see(tab, 'The George')
     await see(tab, 'The Ship')
     assert.equal(await tab.locator('main').getByText('The Railway').count(), 0)
-    await tab.getByRole('combobox', { name: 'All statuses' }).selectOption('scheduled')
+    await tab.getByRole('tab', { name: /^Scheduled/ }).click()
     await tab.locator('main').getByText('The Crown & Anchor').waitFor({ state: 'detached' })
     await see(tab, 'The George')
     await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
-    await see(tab, 'Nothing has been sent from the Outbox yet.')
-    const outcome = tab.getByRole('combobox', { name: 'Email outcome' })
+    await see(tab, 'Nothing to review yet')
+    await tab.getByRole('button', { name: 'Filters' }).click()
+    const outcome = tab.getByRole('dialog').getByRole('combobox', { name: 'Email outcome' })
     await outcome.selectOption('bounced')
+    await tab.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
     await see(tab, 'The Bell')
+    await tab.getByRole('button', { name: 'Filters' }).click()
     await outcome.selectOption('failed_address')
+    await tab.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
     await see(tab, 'No emails match this outcome.')
     for (const screen of SCREENS) {
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 600_000 })
@@ -161,6 +165,13 @@ try {
     // and after a reload, and opens again from the same row.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
     await see(tab, 'Why Rush Sales chose them')
+    // Verify the right-hand indicator stack (seen after open, tracking, revision) and Send All double paperplane.
+    if (width >= 768) {
+      await tab.locator('[data-indicator="seen"]').first().waitFor()
+      await tab.locator('[data-indicator="tracking"]').first().waitFor()
+      await tab.locator('[data-indicator="revision"]').first().waitFor()
+      await tab.getByRole('button', { name: 'Send all' }).waitFor()
+    }
     await assertMessageFirst(tab, width)
     await assertFolds(tab, width, ['reason', 'findings', 'evidence'], 'on first open')
     await shoot(tab, `folds-open-${width}.png`, false)

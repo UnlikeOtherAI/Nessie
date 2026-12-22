@@ -140,7 +140,11 @@
   "row": {
     "rewritten": "Réécrit",
     "edited": "Modifié",
-    "notSent": "Non envoyé"
+    "notSent": "Non envoyé",
+    "indicators": "Statut du message",
+    "rewriting": "L’agent réécrit ce message",
+    "seen": "Vu",
+    "tracked": "Suivi des ouvertures activé"
   },
   "reader": {
     "title": "Message",
@@ -190,7 +194,8 @@
     "takeBack": "Le vérifier moi-même",
     "unschedule": "Annuler la planification",
     "schedule": "Planifier…",
-    "sendNow": "Envoyer maintenant"
+    "sendNow": "Envoyer maintenant",
+    "sendQuick": "Envoyer"
   },
   "notice": {
     "justSent": "Envoyé à {{name}}. Voici maintenant {{next}}.",
@@ -274,5 +279,26 @@
   "doorway": {
     "sentFrom": "Envoyé depuis la boîte d'envoi : {{request}}",
     "why": "Pourquoi"
+  },
+  "categories": {
+    "label": "Catégories de la boîte d’envoi"
+  },
+  "filters": {
+    "title": "Filtres",
+    "open": "Filtres",
+    "clear": "Effacer les filtres",
+    "done": "Terminé",
+    "allRequests": "Toutes les demandes"
+  },
+  "sendAll": {
+    "action": "Tout envoyer",
+    "confirm": "Tout envoyer",
+    "confirmTitle_one": "Envoyer {{count}} message ?",
+    "confirmTitle_other": "Envoyer {{count}} messages ?",
+    "confirmBody": "Les messages sont envoyés par lots espacés afin de protéger la réputation de votre boîte mail.",
+    "started_one": "Envoi de {{count}} message.",
+    "started_other": "Envoi de {{count}} messages par lots espacés.",
+    "startedWithSkipped": "Envoi de {{queued}} messages par lots espacés ({{skipped}} ignorés).",
+    "noneQueued": "Aucun message n’est prêt à être envoyé."
   }
 }
