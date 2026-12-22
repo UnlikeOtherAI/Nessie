@@ -366,9 +366,14 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkOriginalSession, checkAgentDetail, checkWorkflows, checkNewAgent, checkAutomations, checkTriggers, checkPeople, checkBilling, checkOrganisation, checkSecurity, checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
-      checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools,
-      checkLinkedAgents, checkLinkedSettings, null]
+    const flows = [
+      checkOriginalSession, checkAgentDetail, checkWorkflows, checkNewAgent, checkAutomations, checkTriggers,
+      checkPeople, checkBilling, checkOrganisation, checkSecurity, checkAppDetail, checkAccessRules,
+      checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch,
+      checkModels, checkModelPlan, checkModelProfiles, checkSkills, checkAnnouncements, checkPhoneNumbers,
+      checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools,
+      checkLinkedAgents, checkLinkedSettings, null,
+    ]
     const requested = process.argv.slice(2)
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows
     if (requested.length && selected.length !== requested.length) throw new Error('Unknown or duplicate Admin flow')

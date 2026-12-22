@@ -40,7 +40,8 @@ export async function checkUsage({ page, tap, command, send, visible, base, fixt
     const by = filters.get('by')
     const period = filters.get('period')
     reads.push(by + '/' + period)
-    const totals = { outputTokens: 0, estimatedCost: 0, unpricedTokens: 7, totalTokens: 7, inputTokens: 6, cacheReadTokens: 1 }
+    const totals = { outputTokens: 0, estimatedCost: 0, unpricedTokens: 7,
+      totalTokens: 7, inputTokens: 6, cacheReadTokens: 1 }
     return reply(route, { ...totals, by, period,
       rows: by === 'agent' ? [{ ...totals, kind: 'private_agents', count: 2, name: 'Private name', id }] : [] })
   })

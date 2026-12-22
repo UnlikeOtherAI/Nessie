@@ -31,7 +31,8 @@ export async function checkBilling({ page, platform, tap, visible, notice, base,
     calls.push(path)
     if (request.method() !== 'GET') writes.push(path)
     if (path === 'capability') return reply({ canManageBilling: role === 'manager', canReadTeamUsage: role === 'reader',
-      scope: { teamId: fixtures.teamId, organisationId: subject.organisation_id, userId: subject.user_id, tokenVersion: 1 } })
+      scope: { teamId: fixtures.teamId, organisationId: subject.organisation_id,
+        userId: subject.user_id, tokenVersion: 1 } })
     if (path === 'credits/funding-request') return reply({ delivered: true })
     if (path === 'team-overview') return reply(team)
     if (path === 'overview') return reply(account)

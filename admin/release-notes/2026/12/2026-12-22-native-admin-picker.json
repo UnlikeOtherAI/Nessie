@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Choose a workflow file in mobile Admin",
+  "changes": [
+    "On iOS and Android, choose a file, check its name and tap Import. If the file is invalid, you can select another one without closing the sheet.",
+    "The workflow designer lists each trigger name once when you add a step."
+  ]
+}
