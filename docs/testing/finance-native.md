@@ -230,6 +230,11 @@ To save the hosted phone screenshots outside the checkout, set
 
 ## Cash book receipts
 
+- On web, iOS and Android, enter a standard VAT line priced at £10.05
+  including 20% VAT. Reopen it. The printed price must still be £10.05
+  and the VAT must be £1.68. Changing the treatment to exempt removes
+  the price choice and the rate.
+
 - Open a saved receipt and its original, edit the supplier and number, and
   check the previous facts in history. Try a duplicate upload and open the
   existing receipt only if it belongs to the same team.

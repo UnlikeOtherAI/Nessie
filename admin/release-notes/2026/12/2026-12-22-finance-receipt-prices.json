@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "title": "Enter receipt prices including VAT in Finance",
+  "changes": [
+    "On a receipt line with standard VAT, choose Including VAT to enter the price as printed. The web editor now offers the same choice as iOS and Android."
+  ]
+}
