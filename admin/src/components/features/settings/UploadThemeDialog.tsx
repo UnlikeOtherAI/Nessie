@@ -82,7 +82,7 @@ export const UploadThemeDialog = ({ open, onClose, canManageOrganization, canMan
       </div> : null}
       {canManageTeam && canManageOrganization ? <label className="grid gap-2 text-sm">{t('appearance.custom.scope')}
         <Select value={scope} disabled={operations.upload.isPending}
-          onChange={(event) => setScope(event.target.value as typeof scope)}>
+          onChange={(event) => setScope(event.target.value === 'team' ? 'team' : 'organization')}>
           {canManageTeam ? <option value="team">{t('appearance.custom.thisTeam')}</option> : null}
           {canManageOrganization ? <option value="organization">{t('appearance.custom.organization')}</option> : null}
         </Select>

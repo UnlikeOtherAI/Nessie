@@ -4,6 +4,7 @@ import { nativeAdminPage } from '@nessie/screen-bar'
 import { nativePresentationLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { readAdminFile } from '../src/pages/admin/native-admin/AdminFile'
 import { AdminPresentation } from '../src/lib/native-admin-presentation'
+import { policyKeys } from '../src/facades/policy/keys'
 import { inferenceModelKeys } from '../src/facades/inference-models/keys'
 
 test('policy tabs and operator plan tabs have separate native addresses', () => {
@@ -226,4 +227,16 @@ test('Appearance limits tabs to their own settings and accepts only a small them
   for (const purpose of ['teamAvatar', 'profileAvatar', 'sms'] as const) {
     assert.equal(readAdminFile(zip, purpose, true), null)
   }
+})
+
+test('Access Rules accepts pagination, never a URL-selected authority or target team', () => {
+  const path = '/admin/advanced/access-rules'
+  assert.equal(nativeAdminPage(path), 'accessRules')
+  assert.equal(nativeAdminPage(path + '?cursor=test&direction=forward&page=2&limit=25'), 'accessRules')
+  for (const value of ['team=other', 'actor=admin', 'limit=5&limit=20', 'scope=organization', 'role=owner']) {
+    assert.equal(nativeAdminPage(path + '?' + value), undefined)
+  }
+  const current = policyKeys.page('user', 'org', 'blue')
+  assert.notDeepEqual(current, policyKeys.page('user', 'org', 'red'))
+  assert.notDeepEqual(current, policyKeys.page('another', 'org', 'blue'))
 })

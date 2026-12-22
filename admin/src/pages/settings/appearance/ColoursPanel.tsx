@@ -116,7 +116,8 @@ export const ColoursPanel = ({ onUpload }: { onUpload?: () => void }) => {
         {settings.canManageOrganization && settings.canManageTeam ? (
           <SettingsRow title={t('appearance.custom.defaultFor')}>
             <Select aria-label={t('appearance.custom.defaultFor')} className="min-w-40"
-              onChange={(event) => setScope(event.target.value as typeof scope)} size="compact" value={scope}>
+              onChange={(event) => setScope(event.target.value === 'team' ? 'team' : 'organization')}
+              size="compact" value={scope}>
               <option value="team">{t('appearance.custom.thisTeam')}</option>
               <option value="organization">{t('appearance.custom.organization')}</option>
             </Select>

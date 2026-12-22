@@ -28,6 +28,11 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
       if (path === '/executor-workspace-reviews/mine' || path === '/executor-sessions') return reply(route, [])
       if (path === '/folder-sync') return reply(route, { computers: [] })
       if (path === '/' + executorId) return reply(route, record)
+      if (path === '/' + executorId + '/folder-sync') return reply(route, {
+        executorId, status: 'paused', rootLabel: 'Studio', includeSensitive: false, confirmedAt: stamp,
+        lastReportAt: null, report: null, health: null, canManage: false, canDisable: true,
+        conflicts: null, heldDeletes: null,
+      })
       if (path === '/' + executorId + '/sharing') return reply(route, {
         executorId, teamId: searchParams.get('teamId'), ownerUserId, everyone: false, people: [], projects: [],
         availablePeople: [], availableProjects: [],
@@ -118,6 +123,9 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
   await visible('everyone')
   await tap('tab', 'activity')
   await page.waitForFunction(() => window.probe.screen.items?.some(i => i.id === 'tab' && i.selected === 'activity'))
+  await tap('tab', 'sync')
+  await visible('owner-only')
+  assert.equal(await page.evaluate(() => window.probe.screen.items.some(i => i.id === 'resume')), false)
   await tap('tab', 'overview')
   await visible('now')
   assert.equal(claims.length, 1)

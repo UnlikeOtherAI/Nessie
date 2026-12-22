@@ -40,6 +40,7 @@ const Computers = lazy(() => import('./Computers'))
 const Computer = lazy(() => import('./Computer'))
 const Profile = lazy(() => import('./Profile'))
 const Appearance = lazy(() => import('./Appearance'))
+const AccessRules = lazy(() => import('./AccessRules'))
 const Agents = lazy(() => import('./Agents'))
 const AgentPublish = lazy(() => import('./AgentPublish'))
 const AgentMailbox = lazy(() => import('./AgentMailbox'))
@@ -96,6 +97,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  accessRules: AccessRules,
   appearance: Appearance,
   profile: Profile,
   computer: Computer,
@@ -148,6 +150,7 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
+  'accessRules',
   'debug',
   'superModels',
   'modelProfiles',
@@ -174,6 +177,10 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
   const { t: announcements } = useTranslation('announcements')
   const { t: skills } = useTranslation('platformSkills')
   const { t: models } = useTranslation('aiModels')
+  if (page === 'accessRules') {
+    return <AdminContent title={operations('rootPages.accessRulesTitle')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
+  }
   if (page === 'debug') {
     return <AdminContent title={operations('adminPages.sessionDebug')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />

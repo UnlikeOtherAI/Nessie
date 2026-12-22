@@ -80,6 +80,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Appearance shares team navigation order, user preferences, theme permissions and portrait locks with the web app. Check changing a theme, reordering sections with the row menu and adding a shortcut. Only supported iOS versions offer an icon switch. Portrait redraw remains a separate action after style selection.
 
+* Access rules require a superuser. Confirm that only valid actions appear for each resource, team finance writes use the selected team, protected rules have no Delete action and restored defaults explain what happens after removal.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -174,7 +176,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/tools/:toolId` | `ToolDetailPage` | Native |
 | `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | Native |
 | `/admin/advanced/super-users` | `SuperUsersPage` | Native |
-| `/admin/advanced/access-rules` | `PolicyPage` | Hosted |
+| `/admin/advanced/access-rules` | `PolicyPage` | Native |
 | `/admin/advanced/announcements` | `AnnouncementsPage` | Native |
 | `/admin/advanced/pricing` | `ModelPricingPage` | Native |
 | `/admin/advanced/models` | `SuperModelsPage` | Native |
