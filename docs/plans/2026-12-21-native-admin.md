@@ -74,6 +74,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Both Computers lists use the same connection, sharing, folder draft and access review flows. Only the controller consumes pairing codes and review tokens. Native secure entries submit on explicit actions. Test links and approvals with fixture machines only.
 
+* A computer has Overview, Agents, People, Sessions, Activity and conditional Sync. The selected team, machine role and owner checks govern access. T3 import and execution reviews share verification and expiry rules. Desktop-only actions remain on the paired machine. Exercise live session viewers and grant expiry before sign-off.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -129,7 +131,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/apps/integrations/:slug` | `IntegrationPage` | Native |
 | `/admin/computers` | `ComputersPage` | Native |
 | `/admin/computers/sessions` | `ExecutorSessionsPage` | Native |
-| `/admin/computers/:executorId` | `ComputerDetailPage` | Hosted |
+| `/admin/computers/:executorId` | `ComputerDetailPage` | Native |
 | `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Native |
 | `/admin/automations` | `AutomationsPage` | Hosted |
 | `/admin/automations/triggers/:triggerId` | `TriggerDetailPage` | Hosted |

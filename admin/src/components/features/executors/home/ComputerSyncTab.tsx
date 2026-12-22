@@ -33,7 +33,7 @@ const SECONDARY = 'admin-button admin-button-secondary'
  * organisation administrator reads the state and may turn it off, and never
  * sees a file name.
  */
-export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabProps) => {
+export const useComputerSync = ({ name, now, sync }: Omit<ComputerSyncTabProps, 'actions'>) => {
   const { t } = useTranslation('computerPage')
   const words = useComputerWords()
   const [confirming, setConfirming] = useState<'disable' | 'deleteHeld' | null>(null)
@@ -53,13 +53,20 @@ export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabPro
     { label: t('sync.facts.lastReport'), value: sync.lastReportAt ? words.ago(sync.lastReportAt, now) : t('sync.facts.never') },
   ]
   const turnOff = sync.canDisable && !['disabled', 'not_requested'].includes(sync.status)
-  const held = sync.heldDeletes
+  const held = owner ? sync.heldDeletes : undefined
   const conflicts = openSyncConflicts(sync).concat(sync.conflicts?.items.filter((row) => row.state === 'resolving') ?? [])
   // The states whose remedy is on the computer: its owner is sent to its Documents.
   const remedyThere = owner && (['not_requested', 'disabled', 'root_missing'].includes(state)
     || sync.health?.reason === 'engine_error')
   // Choices are carried out by the computer, so they are offered only while it syncs.
   const deciding = !['not_requested', 'requested', 'disabled'].includes(sync.status)
+  return { t, confirming, setConfirming, state, folder, counts, owner, line, asking, facts, turnOff,
+    held, conflicts, remedyThere, deciding }
+}
+
+export const ComputerSyncTab = ({ actions, name, now, sync }: ComputerSyncTabProps) => {
+  const { t, confirming, setConfirming, state, folder, counts, owner, line, asking, facts, turnOff,
+    held, conflicts, remedyThere, deciding } = useComputerSync({ name, now, sync })
   return (
     <div className="grid max-w-3xl gap-8">
       <Section description={t('sync.description', { name })} title={t('sync.title')}>

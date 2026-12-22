@@ -175,3 +175,19 @@ test('Computers consume the private parts of pairing and review links outside na
     }
   }
 })
+
+test('native computer sections limit session reviews to the computer that owns them', () => {
+  const id = '10101010-5555-4000-8000-010101010101'
+  const machine = '/admin/computers/' + id + '?'
+  for (const tab of ['overview', 'agents', 'people', 'sessions', 'activity', 'sync']) {
+    assert.equal(nativeAdminPage(machine + 'tab=' + tab), 'computer')
+  }
+  const sessions = machine + 'tab=sessions&source=t3&'
+  for (const review of ['executionKeys=1', 'executionEnrollment=' + 'a'.repeat(64), 'retainedImport=1',
+    'retainedEnrollment=' + id, 'retainedGrant=' + id]) assert.equal(nativeAdminPage(sessions + review), 'computer')
+  for (const query of ['tab=agents&teamId=' + id, 'tab=sync&executionKeys=1', 'source=t3&retainedGrant=' + id,
+    'tab=sessions&source=claude&retainedImport=1', 'tab=sessions&retainedGrant=' + id + '&retainedEnrollment=' + id,
+    'tab=sessions&executionKeys=1&retainedImport=1', 'tab=sessions&executionEnrollment=bad', 'tab=people&tab=agents']) {
+    assert.equal(nativeAdminPage(machine + query), undefined)
+  }
+})

@@ -1,3 +1,4 @@
+import i18n from '../../../i18n/i18n'
 import {
   EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME,
   EXECUTOR_KELPIE_MCP_SERVER_NAME,
@@ -37,7 +38,7 @@ export type ExecutorLocalMcpPanelProps = {
   localMcp?: ExecutorLocalMcpReport
 }
 
-const serverDisplayName = (server: string): string =>
+export const serverDisplayName = (server: string): string =>
   server === EXECUTOR_KELPIE_MCP_SERVER_NAME
     ? 'Kelpie'
     : server === EXECUTOR_CODING_SESSIONS_MCP_SERVER_NAME ? 'Coding sessions' : server
@@ -66,21 +67,17 @@ const availabilityPill = (status: ExecutorLocalMcpStatus) => {
  * nothing answered" sends them to open a browser — rendering them alike
  * would send half of them to the wrong one.
  */
-const unavailableCopy = (status: ExecutorLocalMcpStatus): string => {
+export const unavailableCopy = (status: ExecutorLocalMcpStatus): string => {
   const name = serverDisplayName(status.server)
   switch (status.reason) {
     case 'not_installed':
-      return `Install ${name} on this computer to use it.`
     case 'launch_failed':
-      return `${name} could not start. Check it on the computer.`
     case 'handshake_failed':
-      return `${name} started but could not connect. Check it on the computer.`
     case 'unsupported_platform':
-      return `${name} cannot run on this computer’s platform.`
     case 'not_probed':
-      return `${name} has not been checked yet.`
+      return i18n.t(`localApps.${status.reason}`, { ns: 'computerPage', name })
     default:
-      return `${name} is unavailable. Check it on the computer.`
+      return i18n.t('localApps.unavailable', { ns: 'computerPage', name })
   }
 }
 
@@ -143,7 +140,7 @@ const ServerStatusBlock = ({ status }: { status: ExecutorLocalMcpStatus }) => (
   </div>
 )
 
-export const ExecutorLocalMcpPanel = ({
+export const localAppStatus = ({
   descriptorRevisions,
   localMcp,
 }: ExecutorLocalMcpPanelProps) => {
@@ -155,6 +152,11 @@ export const ExecutorLocalMcpPanel = ({
   const unreported = namedServers.filter(
     (name) => !statuses.some((status) => status.server === name),
   )
+  return { namedServers, statuses, unreported, localMcp }
+}
+
+export const ExecutorLocalMcpPanel = (props: ExecutorLocalMcpPanelProps) => {
+  const { namedServers, statuses, unreported, localMcp } = localAppStatus(props)
   // A policy that fronts no server and a daemon with nothing to report leave
   // no decision here, so the section stays off the page entirely.
   if (namedServers.length === 0 && statuses.length === 0) return null

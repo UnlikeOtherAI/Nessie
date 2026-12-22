@@ -48,9 +48,7 @@ const LINK = 'justify-self-start text-sm text-[color:var(--lnk)] hover:underline
  * each a link to its tab. A request to sync documents that waits for the
  * owner leads the page, with the way to its Sync tab.
  */
-export const ComputerOverviewTab = ({
-  actions, children, computer, now, onShowTab, teamName,
-}: ComputerOverviewTabProps) => {
+export const useComputerOverview = ({ computer, teamName }: Pick<ComputerOverviewTabProps, 'computer' | 'teamName'>) => {
   const { t } = useTranslation('computerPage')
   const words = useComputerWords()
   const status = useComputerStatus(computer)
@@ -63,6 +61,14 @@ export const ComputerOverviewTab = ({
   const projects = sharing?.projects.length
     ? t('overview.whoProjects', { names: sharing.projects.map((entry) => entry.name).join(', ') }) : ''
   const syncRequest = computer.sync?.status === 'requested' && computer.sync.canManage ? computer.sync : null
+  return { t, words, status, allowed, canManage, sharing, nothingAllowed, sharedWith, projects, syncRequest }
+}
+
+export const ComputerOverviewTab = ({
+  actions, children, computer, now, onShowTab, teamName,
+}: ComputerOverviewTabProps) => {
+  const { t, words, status, allowed, canManage, sharing, nothingAllowed, sharedWith, projects, syncRequest } =
+    useComputerOverview({ computer, teamName })
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {syncRequest ? (

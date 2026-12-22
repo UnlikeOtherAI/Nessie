@@ -120,7 +120,7 @@ export function useHostItems(options: Options) {
     ] }
   }
   const model = unavailable ? undefined : visibleHosts.find(host => host.id === selected && host.status !== 'revoked')
-  return { items, sheet, model, close }
+  return { items, sheet, model, close, hostCount: visibleHosts.length }
 }
 
 export function Model({ host, close, ...frame }: AccountFrame & { host: LocalInferenceHost; close: () => void }) {

@@ -15,7 +15,7 @@ import { AdminContent, useAdminList } from './AdminContent'
 
 type ReviewFrame = { frame: AccountFrame }
 
-function Review({ frame, title, items, onClose, pending }: ReviewFrame & {
+export function Review({ frame, title, items, onClose, pending }: ReviewFrame & {
   title: string; items: AdminItem[]; onClose: () => void; pending: boolean
 }) {
   const { t } = useTranslation('common')
@@ -74,35 +74,35 @@ export function ComputerPromotion(props: ReviewFrame & ExecutorPromotionDialogPr
 }
 
 function usePermissionItems() {
-  const { t } = useTranslation('computerPage')
+  const { t: page } = useTranslation('computerPage')
   return (revision: ExecutorDescriptorRevisionView, whole: boolean) => {
     const { operationKeys, codingSessions, workspaceFolders, commandAllowlist, mcpServers } = revision
     const keys = whole ? executorWholeSuiteOperationKeys(operationKeys) : operationKeys
     const items: AdminItem[] = []
     const line = (id: string, label: string, detail?: string) => items.push({ id, kind: 'row', label, detail })
     for (const key of keys) line('op-' + key, executorOperationLabel(key))
-    line('folders', t('overview.folders'), workspaceFolders?.join(', ')
-      ?? 'One folder. This older version of Nessie Computer does not report its name.')
+    line('folders', page('overview.folders'), workspaceFolders?.join(', ')
+      ?? page('localApps.folder'))
     if (workspaceFolders && workspaceFolders.length > 1 && keys.some(key =>
       ['command.run', 'coding.launch', 'coding.observe'].includes(key))) {
-      line('choose-folder', 'Running programs or coding requires choosing a single folder on the computer.')
+      line('choose-folder', page('localApps.choose'))
     }
     const apps = keys.some(key => key === 'mcp.tools' || key === 'mcp.call')
-    if (mcpServers || apps) line('apps', t('overview.apps'), !mcpServers ? t('overview.appsNone')
-      : mcpServers.join(', ') + (apps ? '' : ' (using their tools is disabled)'))
+    if (mcpServers || apps) line('apps', page('overview.apps'), !mcpServers ? page('overview.appsNone')
+      : mcpServers.join(', ') + (apps ? '' : ' · ' + page('localApps.toolsOff')))
     if (codingSessions) {
       line('coding', describeExecutorCodingAgents(codingSessions), [describeExecutorCodingSessionQuota(codingSessions),
         describeExecutorCodingMerge(codingSessions), codingSessions.environmentNames.join(', '),
-        'Coding agents work as this computer’s user, with its files and logins.', codingSessions.configDigest]
+        page('localApps.user'), codingSessions.configDigest]
         .filter(Boolean).join('\n'))
     }
     const runs = keys.includes('command.run')
-    if (commandAllowlist || runs) line('programs', t('overview.programs'), !commandAllowlist
-      ? t('overview.programsNone') : commandAllowlist.join(', ') + (runs ? '' : ' (running programs is disabled)'))
-    if (keys.includes('browser.open')) line('browser', 'Browser access is limited to sites approved on the machine.')
-    if (keys.includes('coding.launch')) line('isolated', 'Coding runs in an isolated copy. Login details stay on the machine.')
+    if (commandAllowlist || runs) line('programs', page('overview.programs'), !commandAllowlist
+      ? page('overview.programsNone') : commandAllowlist.join(', ') + (runs ? '' : ' · ' + page('localApps.runOff')))
+    if (keys.includes('browser.open')) line('browser', page('localApps.sites'))
+    if (keys.includes('coding.launch')) line('isolated', page('localApps.isolated'))
     if (whole && operationKeys.includes('workspace.promote')) {
-      line('human', 'Applying draft changes to the computer still requires a person’s approval.')
+      line('human', page('localApps.approval'))
     }
     return items
   }

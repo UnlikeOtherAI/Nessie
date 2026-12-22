@@ -21,7 +21,7 @@ import { RetainedGrantReview } from './RetainedGrantReview'
 export const retainedImportErrorKey = (error: unknown) => error instanceof ApiClientError && error.status === 403
   ? 'retainedImport.denied' : 'retainedImport.unavailable'
 
-export const RetainedImportPanel = ({ executorId }: { executorId: string }) => {
+export const useRetainedPanel = (executorId: string) => {
   const { t } = useTranslation('executors')
   const api = useApiClient()
   const context = useTeamContentContext()
@@ -63,6 +63,12 @@ export const RetainedImportPanel = ({ executorId }: { executorId: string }) => {
     recipient: me?.user.displayName ?? me?.user.email ?? t('retainedImport.currentRecipient'),
     team: (!teams.isError && teams.data?.find(team => team.id === me?.context.teamId)?.name) || t('retainedImport.currentTeam'),
   }
+  return { t, computer, busy, facade, request, select, error, invalidReview, enrollmentId, grantId, display }
+}
+
+export const RetainedImportPanel = ({ executorId }: { executorId: string }) => {
+  const { t, computer, busy, facade, request, select, error, invalidReview, enrollmentId, grantId, display } =
+    useRetainedPanel(executorId)
   const label = (environmentId: string) => <span>
     <span className="block">{t('retainedImport.sourceFallback')}</span>
     <span className="block break-all text-xs text-[color:var(--tx3)]">{environmentId}</span>

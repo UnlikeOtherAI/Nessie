@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  computer: '/admin/computers/:executorId',
   personalComputers: '/admin/personal/computers',
   computers: '/admin/computers',
   team: '/admin/teams/:teamId',
@@ -288,6 +289,23 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if ((key === 'accessChange' || key === 'promotion') && NATIVE_UUID_RE.test(value)) continue
       if (key === 'create' && ['1', 'private', 'team', 'project', 'organization'].includes(value)) continue
       if (key === 'scopeProjectId' && params.has('create') && NATIVE_UUID_RE.test(value)) continue
+      return
+    }
+    return page
+  }
+  if (page === 'computer') {
+    const tab = params.get('tab')
+    const imports = ['retainedImport', 'retainedEnrollment', 'retainedGrant'].some(key => params.has(key))
+    const execution = params.has('executionKeys') || params.has('executionEnrollment')
+    if (imports && (execution || (params.has('retainedEnrollment') && params.has('retainedGrant')))) return
+    if ((imports || execution) && (tab !== 'sessions' || !['all', 't3'].includes(params.get('source') ?? 'all'))) return
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'tab' && ['overview', 'agents', 'people', 'sessions', 'activity', 'sync'].includes(value)) continue
+      if (key === 'source' && ['all', 't3', 'codex', 'claude'].includes(value)) continue
+      if ((key === 'executionKeys' || key === 'retainedImport') && value === '1') continue
+      if (key === 'executionEnrollment' && /^[a-f0-9]{64}$/.test(value)) continue
+      if ((key === 'retainedEnrollment' || key === 'retainedGrant') && NATIVE_UUID_RE.test(value)) continue
       return
     }
     return page

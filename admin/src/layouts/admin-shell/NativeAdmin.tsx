@@ -37,6 +37,7 @@ const PersonalAccounts = lazy(() => import('../../components/features/native-adm
 const SessionDebug = lazy(() => import('../../components/features/native-admin/SessionDebug'))
 const Team = lazy(() => import('../../components/features/native-admin/Team'))
 const Computers = lazy(() => import('../../components/features/native-admin/Computers'))
+const Computer = lazy(() => import('../../components/features/native-admin/Computer'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -93,6 +94,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  computer: Computer,
   personalComputers: Computers,
   computers: Computers,
   team: Team,
