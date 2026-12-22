@@ -71,3 +71,17 @@ def generatePageCopy = tasks.register('generatePageCopy') {
 }
 android.sourceSets.main.assets.srcDir(output)
 tasks.named('preBuild').configure { dependsOn generatePageCopy }
+
+// Package only this platform's public snapshot, alongside the native strings.
+def repo = new File(source, '../../../..')
+def releaseNotes = layout.buildDirectory.dir('generated/releaseNotes')
+def packageNotes = tasks.register('packageReleaseNotes', Exec) {
+    def script = new File(repo, 'mobile/scripts/release-notes.mjs')
+    inputs.file(script)
+    inputs.file(new File(repo, 'admin/scripts/release-notes.mjs'))
+    inputs.dir(new File(repo, 'admin/release-notes'))
+    outputs.dir(releaseNotes)
+    commandLine 'node', script, 'android', new File(releaseNotes.get().asFile, 'release-notes.json')
+}
+android.sourceSets.main.assets.srcDir(releaseNotes)
+tasks.named('preBuild').configure { dependsOn packageNotes }

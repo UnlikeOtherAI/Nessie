@@ -4,7 +4,8 @@
     "news": {
       "title": "Nessie haberleri ve sürüm notları",
       "text": [
-        "Hesap menünüzü açıp <strong>Haberler</strong>’i seçin. Okunmamış haberler önce gösterilir. Okunmamış haber yoksa <strong>Sürüm notları</strong> açılır. Nelerin değiştiğini görmek için bir sürümü genişletin. Eski sürümler için <strong>Daha fazla yükle</strong>’yi seçin."
+        "Hesap menünüzü açıp <strong>Haberler</strong>’i seçin. Okunmamış haberler önce gösterilir. Okunmamış haber yoksa <strong>Sürüm notları</strong> açılır. Nelerin değiştiğini görmek için bir sürümü genişletin. Eski sürümler için <strong>Daha fazla yükle</strong>’yi seçin.",
+        "iPhone, iPad ve Android’de uygulama güncellendikten sonra cihazınızla ilgili değişiklikler bir kez görünür. Otomatik gösterimi anahtarla kapatabilirsiniz. Notları okumak veya otomatik gösterimi yeniden açmak için <strong>Haberler</strong> → <strong>Sürüm notları</strong> yolunu izleyin."
       ]
     },
     "where": {

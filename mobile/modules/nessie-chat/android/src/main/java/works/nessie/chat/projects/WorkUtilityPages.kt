@@ -130,6 +130,7 @@ internal fun NewsNativePage(session: PageSession) {
         toast = toast,
         onDismissToast = { toast = null },
     ) {
+        NewsReleaseRows(session, !read.failed && read.value?.optBoolean("internalNotes") == true)
         when {
             read.loading && read.value == null -> NessieSkeleton(variant = NessieSkeletonVariant.Cards)
             read.failed && read.value == null -> NessieErrorState(

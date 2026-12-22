@@ -4,7 +4,8 @@
     "news": {
       "title": "Nessie news and release notes",
       "text": [
-        "Open your account menu and choose <strong>News</strong>. If you have unread news, it opens first. Otherwise, <strong>Release notes</strong> opens. Expand a version to see what changed. Choose <strong>Load more</strong> to see older versions."
+        "Open your account menu and choose <strong>News</strong>. If you have unread news, it opens first. Otherwise, <strong>Release notes</strong> opens. Expand a version to see what changed. Choose <strong>Load more</strong> to see older versions.",
+        "On iPhone, iPad and Android, changes for your device appear once after an app update. Turn on “Don’t show these updates again” to stop automatic pop-ups. Open <strong>News</strong> → <strong>Release notes</strong> to read the notes or turn the switch off."
       ]
     },
     "where": {

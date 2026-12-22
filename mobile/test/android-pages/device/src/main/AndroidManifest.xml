@@ -15,6 +15,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nessie-pages-probe" android:host="news" />
                 <data android:scheme="nessie-pages-probe" android:host="dev" />
                 <data android:scheme="nessie-pages-probe" android:host="admin" />
                 <data android:scheme="nessie-pages-probe" android:host="finance" />

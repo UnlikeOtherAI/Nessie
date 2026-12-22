@@ -65,7 +65,7 @@ export const readAdminReleaseHistory = async (signal: AbortSignal): Promise<Publ
 const catalog = async (version: string, signal: AbortSignal): Promise<Catalog | null> => {
   if (!HEX.test(version)) invalid()
   const value = await read('notes/' + version + '.json', signal)
-  if (value === null) return null // Accepted versions from before release notes have no catalog.
+  if (value === null || (record(value) && value.audience !== 'system')) return null // Includes cached legacy catalogs.
   if (!record(value) || value.schema !== 1 || value.version !== version || !Array.isArray(value.months)
     || !value.months.every((month) => record(month) && typeof month.month === 'string'
       && /^[0-9]{4}-(0[1-9]|1[0-2])$/.test(month.month) && typeof month.sha256 === 'string' && HEX.test(month.sha256))) invalid()
@@ -82,7 +82,7 @@ const references = async (sha256: string, signal: AbortSignal): Promise<Referenc
 }
 const note = async (ref: Reference, signal: AbortSignal): Promise<ReleaseNote> => {
   const value = await read('objects/' + ref.sha256 + '.json', signal, ref.sha256, 65_536)
-  if (!record(value) || value.schema !== 1 || value.id !== ref.id || typeof value.date !== 'string'
+  if (!record(value) || value.schema !== 1 || value.audience !== 'system' || value.id !== ref.id || typeof value.date !== 'string'
     || value.date !== ref.id.slice(0, 10) || typeof value.title !== 'string' || !value.title.trim()
     || value.title.length > 160 || !Array.isArray(value.changes) || !value.changes.length || value.changes.length > 40
     || !value.changes.every((line) => typeof line === 'string' && line.trim() && line.length <= 2000)

@@ -4,7 +4,8 @@
     "news": {
       "title": "Nessie 新闻和发行说明",
       "text": [
-        "打开账户菜单，选择<strong>新闻</strong>。如果有未读新闻，将优先显示新闻。否则会打开<strong>发行说明</strong>。展开版本即可查看变更。选择<strong>加载更多</strong>可查看早期版本。"
+        "打开账户菜单，选择<strong>新闻</strong>。如果有未读新闻，将优先显示新闻。否则会打开<strong>发行说明</strong>。展开版本即可查看变更。选择<strong>加载更多</strong>可查看早期版本。",
+        "在 iPhone、iPad 和 Android 设备上，应用更新后会显示一次与设备相关的更改。使用开关可关闭自动显示。打开<strong>新闻</strong> → <strong>发行说明</strong>即可阅读说明或重新开启自动显示。"
       ]
     },
     "where": {

@@ -20,12 +20,21 @@ export const createDocumentCacheClient = () => {
 
 /** Accepted older admin releases use this exact worker command interface. No worker is registered. */
 export const installDocumentCacheClient = client => {
+  // A previously accepted document can predate native release notes. Keep
+  // its fallback readable while declining any new hosted bundle on its behalf.
+  const command = async message => {
+    if (globalThis.__nessieNativeShell?.nativeReleaseNotes === 1) {
+      if (message.action === 'status') return { ...await client.command(message), cacheable:false }
+      if (message.action === 'accept') return { ok:false, protocol:1, code:'unsupported-worker' }
+    }
+    return client.command(message)
+  }
   const worker = new EventTarget()
   Object.assign(worker, { state:'activated', scriptURL:new URL('/sw.js?native=1', location.origin).href,
     postMessage: (message, ports) => {
       const port = ports?.[0]
       if (message?.type !== 'nessie.native-admin-cache' || !port) return
-      client.command(message).then(result => port.postMessage(result), error =>
+      command(message).then(result => port.postMessage(result), error =>
         port.postMessage({ok:false, protocol:1, code:error.code ?? 'cache-failed'}))
     } })
   const registration = new EventTarget()
@@ -42,7 +51,7 @@ export const installDocumentCacheClient = client => {
       return registration
     } })
   Object.defineProperty(navigator, 'serviceWorker', {value:container, configurable:true})
-  Object.defineProperty(globalThis, '__nessieNativeAdminDocumentCache', {value:{command:client.command}, configurable:true})
+  Object.defineProperty(globalThis, '__nessieNativeAdminDocumentCache', {value:{command}, configurable:true})
 }
 
 const currentRelease = async () => {

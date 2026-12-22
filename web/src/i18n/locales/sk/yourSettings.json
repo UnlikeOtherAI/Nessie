@@ -4,7 +4,8 @@
     "news": {
       "title": "Novinky a poznámky k vydaniam Nessie",
       "text": [
-        "Otvorte ponuku účtu a vyberte <strong>Novinky</strong>. Neprečítané novinky sa zobrazia ako prvé. Inak sa otvoria <strong>Poznámky k vydaniu</strong>. Rozbaľte verziu a pozrite si zmeny. Staršie verzie zobrazíte voľbou <strong>Načítať ďalšie</strong>."
+        "Otvorte ponuku účtu a vyberte <strong>Novinky</strong>. Neprečítané novinky sa zobrazia ako prvé. Inak sa otvoria <strong>Poznámky k vydaniu</strong>. Rozbaľte verziu a pozrite si zmeny. Staršie verzie zobrazíte voľbou <strong>Načítať ďalšie</strong>.",
+        "Na iPhone, iPade a Androide sa po aktualizácii aplikácie raz zobrazia novinky pre vaše zariadenie. Prepínačom môžete automatické zobrazovanie vypnúť. Ak si chcete novinky prečítať alebo znova zapnúť ich zobrazovanie, otvorte <strong>Novinky</strong> → <strong>Poznámky k vydaniu</strong>."
       ]
     },
     "where": {

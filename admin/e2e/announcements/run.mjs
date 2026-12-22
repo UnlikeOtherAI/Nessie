@@ -42,11 +42,11 @@ const useReleaseArchive = async (page) => {
     schema: 1, version: (index + 1).toString(16).padStart(64, '0'), releaseVersion: `2.3.${11 - index}`,
   }))
   const id = '2026-12-12-test-change'
-  const note = object({ schema: 1, id, date: '2026-12-12', title: 'A change in the newest release',
+  const note = object({ schema: 1, audience: 'system', id, date: '2026-12-12', title: 'A change in the newest release',
     changes: ['This note comes from the published version catalog.'] })
   const index = object({ schema: 1, notes: [{ id, sha256: note }] })
   files.set(`notes/${releases[0].version}.json`, JSON.stringify({
-    schema: 1, version: releases[0].version, months: [{ month: '2026-12', sha256: index }],
+    schema: 1, audience: 'system', version: releases[0].version, months: [{ month: '2026-12', sha256: index }],
   }))
   files.set('release-history.json', JSON.stringify({ schema: 1, releases }))
   let failHistory = true

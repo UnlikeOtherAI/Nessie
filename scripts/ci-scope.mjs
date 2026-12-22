@@ -170,7 +170,7 @@ const T3_CONTRACT_INPUTS = ['executor/pnpm-lock.yaml', 'executor/packages/t3-ses
   'executor/scripts/compile.mjs', 'executor/tsconfig.base.json',
   'executor/packaging/session-engine/', 'executor/patches/t3-session/', 'executor/src/t3-session/requests/'];
 const IMAGE_INPUTS = {
-  app: [...new Set([...T3_CONTRACT_INPUTS, 'api/', 'worker/', 'cli/', 'gateway/', ...CLOSURES.app])],
+  app: [...new Set([...T3_CONTRACT_INPUTS, 'admin/release-notes/', 'admin/scripts/release-notes.mjs', 'api/', 'worker/', 'cli/', 'gateway/', ...CLOSURES.app])],
   admin: [...new Set([...T3_CONTRACT_INPUTS, 'native/dictation/contract.ts', 'native/dictation/transcription.ts', 'admin/', 'api/prisma/', 'executor/packages/protocol/', ...CLOSURES.admin])],
   web: [...new Set([...T3_CONTRACT_INPUTS, 'web/', 'executor/packages/protocol/', ...CLOSURES.web])],
 };

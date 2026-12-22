@@ -92,12 +92,16 @@ test('note-only changes create a new release without entering the native startup
     await mkdir(root)
     await mkdir(join(notesDirectory, '2026/11'), { recursive: true })
     await writeFile(join(root, 'index.html'), '<!doctype html><head></head><body></body>')
-    const add = (name) => writeFile(join(notesDirectory, '2026/11/2026-11-07-' + name + '.json'),
-      JSON.stringify({ schema: 1, title: name, changes: ['A concrete change.'] }))
+    const add = (name, audience = 'system') => writeFile(join(notesDirectory, '2026/11/2026-11-07-' + name + '.json'),
+      JSON.stringify({ schema: 1, audience, title: name, changes: ['A concrete change.'] }))
     await add('first')
     const first = await writeNativeAdminBundle(root, { notesDirectory })
     const firstPath = join(root, '.nessie-native-admin/notes', first.version + '.json')
     const catalog = await readFile(firstPath, 'utf8')
+    for (const audience of ['internal', 'ios', 'android']) await add(audience, audience)
+    assert.deepEqual(await writeNativeAdminBundle(root, { notesDirectory }), first)
+    const allowlist = await readFile(join(root, '.nessie-native-admin/note-objects'), 'utf8')
+    assert.equal(allowlist.trim().split('\n').length, 2, 'only the system entry and its index')
     await add('second')
     const second = await writeNativeAdminBundle(root, { notesDirectory })
     assert.notEqual(first.version, second.version)
