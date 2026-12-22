@@ -9,6 +9,8 @@ type Field = {
   /** Opt in to validated draft updates for settings that save as they change. */
   run?: (values: FormValues) => void
 }
+// Secure entries have no initial value and cannot publish changes. Only a form's explicit submit reads them.
+type Secret = Omit<Field, 'kind' | 'run' | 'value'> & { kind: 'secret'; value?: never; run?: never }
 type Submission = { kind: 'submit'; label: string; form: string; run: (values: FormValues) => void
   primary?: boolean; danger?: boolean; disabled?: boolean }
 type Choice = { id: string; label: string; run: Command; danger?: boolean }
@@ -25,7 +27,7 @@ export type AdminItem = { id: string } & (
     run: (receipt: unknown) => void }
   | { kind: 'switchRow'; label: string; detail?: string; checked: boolean; run?: Command }
   | { kind: 'clock'; label: string; value: string; run: (milliseconds: number) => void }
-  | Field | Submission
+  | Field | Secret | Submission
   | { kind: 'mailBody'; value: string; html?: string; checked: boolean; label?: string; detail?: string }
   | { kind: 'mailFile'; fileId: string; mime: string; sizeBytes: string; label: string }
   | { kind: 'markdown'; value: string }
@@ -45,15 +47,16 @@ export type AdminScreen = {
 }
 export type AdminPublisher = { publish: (screen: AdminScreen) => void }
 
-function isField(item: AdminItem): item is Field & { id: string } {
-  return item.kind === 'field' || item.kind === 'area' || item.kind === 'toggle'
+function isField(item: AdminItem): item is (Field | Secret) & { id: string } {
+  return item.kind === 'secret' || item.kind === 'field' || item.kind === 'area' || item.kind === 'toggle'
     || item.kind === 'time' || item.kind === 'dateTime'
 }
 
 // Only the declared fields on the visible form may be submitted, including unchanged values.
 function submitForm(items: AdminItem[], item: Submission | Field, payload?: string) {
   if (!payload) return
-  const fields = items.filter(isField).filter(field => field.form === item.form)
+  const fields = items.filter(isField).filter(field =>
+    field.form === item.form && (field.kind !== 'secret' || item.kind === 'submit'))
   let input: unknown
   try { input = JSON.parse(payload) } catch { return }
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).length !== fields.length) return
@@ -65,6 +68,7 @@ function submitForm(items: AdminItem[], item: Submission | Field, payload?: stri
       || (field.kind === 'toggle' && value !== 'true' && value !== 'false')
       || ((field.kind === 'time' || field.kind === 'dateTime')
         && (!/^-?\d{1,16}$/.test(value) || !Number.isFinite(new Date(Number(value)).getTime())))
+      || (field.kind === 'secret' && field.required && !value)
       || (field.disabled && value !== field.value)) return
     values[field.id] = value
   }

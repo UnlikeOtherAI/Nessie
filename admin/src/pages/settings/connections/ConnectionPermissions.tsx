@@ -34,7 +34,7 @@ const CapabilityIcon = ({ id, provider }: { id: CommsCapabilityId; provider: str
  * person can grant without an administrator — asking for an
  * administrator-only permission would stop the whole sign-in.
  */
-const grantAllIds = (provider: CommsConnectionSummary['provider']): CommsCapabilityId[] =>
+export const grantAllIds = (provider: CommsConnectionSummary['provider']): CommsCapabilityId[] =>
   provider === 'microsoft' ? selfGrantableMicrosoftCapabilities() : GOOGLE_CAPABILITIES.map(({ id }) => id)
 
 /**
@@ -58,7 +58,7 @@ const RISK_TONE: Record<CommsCapabilityState['risk'], PillTone> = {
   send: 'warning',
 }
 
-const RISK_LABEL_KEY: Record<CommsCapabilityState['risk'], string> = {
+export const RISK_LABEL_KEY: Record<CommsCapabilityState['risk'], string> = {
   read: 'permissions.read',
   write: 'permissions.write',
   send: 'permissions.send',

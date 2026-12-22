@@ -56,6 +56,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * AI models shares residency and access confirmations with the web screen. The Audio tab reads and changes dictation on this installation only.
 
+* Personal, Google, company and email account details share one native screen. Recheck access diagnostics, transfer, mailbox settings, provider approval, file previews and return paths on hardware.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -131,12 +133,12 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | Native |
 | `/admin/email-addresses` | `EmailAddressesPage` | Hosted |
 | `/admin/email-addresses/new` | `AddEmailAddressPage` | Hosted |
-| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Hosted |
+| `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Native |
 | `/admin/enterprise` | `EnterprisePage` | Native |
 | `/admin/organisation` | `OrganizationPage` | Hosted |
 | `/admin/models` | `ModelsPage` | Native |
 | `/admin/connections` | `CompanyConnectionsPage` | Hosted |
-| `/admin/connections/:accountId` | `CompanyAccountPage` | Hosted |
+| `/admin/connections/:accountId` | `CompanyAccountPage` | Native |
 | `/admin/keys` | `KeysPage` | Redirect to Security → Access keys |
 | `/admin/usage` | `UsagePage` | Native |
 | `/admin/finance` | `FinanceSettingsPage` | Hosted |
@@ -178,10 +180,10 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/status` | `StatusesPage` | Native |
 | `/admin/personal/status/:statusId` | `StatusDetailPage` | Native |
 | `/admin/personal/google` | `GooglePage` | Native |
-| `/admin/personal/google/:accountId` | `GoogleAccountPage` | Hosted |
+| `/admin/personal/google/:accountId` | `GoogleAccountPage` | Native |
 | `/admin/personal/hubspot` | `RedirectRoute` | Redirect to Apps |
 | `/admin/personal/accounts` | `ConnectionsPage` | Hosted |
-| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | Hosted |
+| `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | Native |
 | `/admin/personal/computers` | `YourComputersPage` | Hosted |
 | `/admin/personal/keys` | `SecretsPage` | Redirect to Security → Access keys |
 | `/admin/personal/usage` | `PersonalUsagePage` | Redirect to Billing |

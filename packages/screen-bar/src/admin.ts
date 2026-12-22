@@ -5,6 +5,10 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  emailAccount: '/admin/email-addresses/:accountId',
+  companyAccount: '/admin/connections/:accountId',
+  googleAccount: '/admin/personal/google/:accountId',
+  personalAccount: '/admin/personal/accounts/:accountId',
   models: '/admin/models',
   superModels: '/admin/advanced/models',
   modelProfiles: '/admin/advanced/model-profiles',
@@ -83,6 +87,10 @@ function segmentMatches(pattern: string, value = ''): boolean {
       && /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(value)
   }
   if (pattern === ':slug') return slugPattern.test(value)
+  if (pattern === ':accountId') {
+    const id = /^(?:comms|mailbox|app|tickets|ai-plan|browser)(?::|%3[aA])(.+)$/.exec(value)?.[1]
+    return !!id && NATIVE_UUID_RE.test(id)
+  }
   if (pattern === ':communicationId') {
     const id = /^(?:delegation|mailbox)(?::|%3[aA])(.+)$/.exec(value)?.[1]
     return !!id && NATIVE_UUID_RE.test(id)
@@ -219,6 +227,9 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if (key !== 'tab' || params.getAll(key).length !== 1 || !['models', 'audio'].includes(value)) return
     }
     return page
+  }
+  if (page === 'googleAccount' || page === 'personalAccount') {
+    return params.size === 1 && params.get('reviewChannel') === 'team' ? page : undefined
   }
   if (page === 'apps') {
     for (const [key, value] of params) {

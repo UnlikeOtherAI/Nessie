@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nativeAdminPage } from '@nessie/screen-bar'
+import { AdminPresentation } from '../src/lib/native-admin-presentation'
 import { inferenceModelKeys } from '../src/facades/inference-models/keys'
 
 test('policy tabs and operator plan tabs have separate native addresses', () => {
@@ -22,4 +23,56 @@ test('model offers, scope and permission refusals are private to the current vie
       inferenceModelKeys.residency(other, 'team', 'blue'))
   }
   assert.notDeepEqual(inferenceModelKeys.tierOffers(viewer, 'actor'), inferenceModelKeys.tierOffers(viewer))
+})
+
+test('secure entries are accepted only by the current explicit submission and never echoed', () => {
+  const presentation = new AdminPresentation('/admin/personal/accounts')
+  const calls: unknown[] = []
+  let current = ''
+  presentation.connect(value => { current = value })
+  const track = (values: unknown) => calls.push(values)
+  presentation.publish({ title: 'Example', items: [
+    { id: 'name', kind: 'field', label: 'Name', value: '', form: 'edit', run: track },
+    { id: 'entry', kind: 'secret', label: 'Entry', required: true, limit: 6, form: 'edit' },
+    { id: 'save', kind: 'submit', label: 'Save', form: 'edit', run: track },
+  ] })
+  const { revision, screen } = JSON.parse(current)
+  const [field, entry, submit] = screen.items
+  assert.equal(entry.run, undefined)
+  assert.equal(entry.value, undefined)
+  const send = (command: number, data: unknown) => presentation.perform([revision, command, JSON.stringify(data)].join(':'))
+  const sample = { name: 'Maple', entry: 'Sample' }
+  send(field.run, sample)
+  send(submit.run, { ...sample, entry: '' })
+  send(submit.run, { ...sample, entry: 'Oversize' })
+  send(submit.run, { name: 'Maple' })
+  assert.deepEqual(calls, [])
+  send(field.run, { name: 'Maple' })
+  send(submit.run, sample)
+  assert.equal(current.includes(sample.entry), false)
+  presentation.publish({ title: 'Elsewhere', items: [] })
+  send(submit.run, sample)
+  assert.deepEqual(calls, [{ name: 'Maple' }, sample])
+})
+
+test('native account links use a listed subject and only admit the provider return on personal routes', () => {
+  const id = '10101010-5555-4000-8000-010101010101'
+  const homes = {
+    'personal/accounts': 'personalAccount', 'personal/google': 'googleAccount',
+    connections: 'companyAccount', 'email-addresses': 'emailAccount',
+  }
+  for (const [home, page] of Object.entries(homes)) {
+    const base = '/admin/' + home + '/'
+    for (const kind of ['app', 'comms', 'mailbox', 'ai-plan', 'tickets', 'browser']) {
+      for (const separator of [':', '%3A', '%3a']) {
+        const path = base + kind + separator + id
+        assert.equal(nativeAdminPage(path), page)
+        assert.equal(nativeAdminPage(path + '?team=other'), undefined)
+        assert.equal(nativeAdminPage(path + '?reviewChannel=team'), home.startsWith('personal') ? page : undefined)
+      }
+    }
+    for (const part of ['computer:' + id, 'mailbox%253A' + id, 'mailbox:' + id + '%2Fagents', 'app:', id]) {
+      assert.equal(nativeAdminPage(base + part), undefined)
+    }
+  }
 })

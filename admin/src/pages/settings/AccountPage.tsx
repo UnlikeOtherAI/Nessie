@@ -11,7 +11,7 @@ import { AccountUsedIn } from '../../components/features/accounts/AccountUsedIn'
 import { AllowAgents } from '../../components/features/accounts/AllowAgents'
 import { CheckAccess } from '../../components/features/accounts/CheckAccess'
 import { ownerLine } from '../../components/features/accounts/account-presentation'
-import { EMAIL_ADDRESSES_PATH } from '../../components/features/email-addresses/email-address-paths'
+import { listPath, rawId, type Home } from '../../components/features/accounts/account-paths'
 import { MailAiAppsDoorway } from '../../components/features/paired-agents/MailAiAppsDoorway'
 import { Section } from '../../components/shared/PageBody'
 import { QueryState } from '../../components/shared/QueryState'
@@ -19,7 +19,6 @@ import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useAccount, useAccessCheckCapability } from '../../facades/accounts/hooks'
 import { useCommsConnections } from '../../facades/connections/hooks'
 import { useMailboxConnections } from '../../facades/mailbox-connections/hooks'
-import { connectedAccountsPath, type ConnectionTab } from '../../facades/connections/connection-tabs'
 
 const MailAutomationSettings = lazyDoorway(
   () => import('../../components/features/accounts/MailAutomationSettings')
@@ -72,33 +71,12 @@ const TicketsAccountControls = lazyDoorway(
  * component either way.
  */
 
-type Home = 'personal' | 'company' | 'google' | 'email'
-
 /** Each home's Back and eyebrow: the list that holds the account. */
 const HOME_COPY: Record<Home, { back: string; eyebrow: string }> = {
   company: { back: 'accountPage.backCompany', eyebrow: 'accountPage.companyConnections' },
   email: { back: 'emailAddresses.back', eyebrow: 'emailAddresses.title' },
   google: { back: 'googlePage.back', eyebrow: 'googlePage.title' },
   personal: { back: 'accountPage.backConnected', eyebrow: 'accountPage.connectedAccounts' },
-}
-
-const rawId = (account: Pick<AccountRecord, 'id'>): string => account.id.slice(account.id.indexOf(':') + 1)
-
-const TAB_FOR_PURPOSE: Record<AccountRecord['purpose'], ConnectionTab> = {
-  ai: 'ai',
-  apps: 'apps',
-  browsers: 'browsers',
-  chat: 'chat',
-  mail: 'mail',
-  tickets: 'tickets',
-}
-
-/** Where Back returns: the tab or the page that lists this account. */
-const listPath = (home: Home, account: AccountRecord | undefined): string => {
-  if (home === 'google') return '/settings/google'
-  if (home === 'email') return EMAIL_ADDRESSES_PATH
-  if (home === 'personal') return connectedAccountsPath(account ? TAB_FOR_PURPOSE[account.purpose] : 'mail')
-  return '/admin/connections'
 }
 
 const CommsKind = ({ account }: { account: AccountRecord }) => {

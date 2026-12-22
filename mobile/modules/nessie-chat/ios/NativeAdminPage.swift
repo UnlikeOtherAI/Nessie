@@ -24,13 +24,17 @@ struct NativeAdminPage: View {
       action("admin", key + ":" + String(Int64((clock.timeIntervalSince1970 * 1_000).rounded())))
       return
     }
-    guard let form = items.first(where: { $0.run == command && $0.form != nil })?.form else {
+    guard let source = items.first(where: { $0.run == command }), let form = source.form else {
       action("admin", key)
       return
     }
     var values: [String: String] = [:]
-    for field in items where field.form == form && field.value != nil {
-      values[field.id] = drafts[field.id] ?? field.value
+    for field in items where field.form == form {
+      if field.kind == .secret, source.kind == .submit {
+        values[field.id] = drafts.removeValue(forKey: "secure:" + field.id) ?? ""
+      } else if let value = field.value {
+        values[field.id] = drafts[field.id] ?? value
+      }
     }
     if let data = try? JSONEncoder().encode(values), let payload = String(data: data, encoding: .utf8) {
       action("admin", key + ":" + payload)
@@ -64,6 +68,8 @@ struct NativeAdminPage: View {
     .onChange(of: api.adminScreen?.revision) { _, _ in
       guard let snapshot = api.adminScreen else { return }
       let fields = snapshot.screen.sheet?.items ?? snapshot.screen.items
+      let secure = Set(fields.filter { $0.kind == .secret }.map { "secure:" + $0.id })
+      drafts = drafts.filter { !$0.key.hasPrefix("secure:") || secure.contains($0.key) }
       // Reconcile a keystroke sent while the previous revision was being replaced.
       if let changed = fields.first(where: {
         $0.form != nil && $0.run != nil && $0.value != nil && drafts[$0.id] != nil && drafts[$0.id] != $0.value
@@ -97,11 +103,12 @@ struct NativeAdminPage: View {
         mode: item.kind == .time ? .time : .dateTime
       ).disabled(item.disabled == true).nessiePageMargin()
     } else {
+      let key = item.kind == .secret ? "secure:" + item.id : item.id
       let value = Binding<String>(
-        get: { drafts[item.id] ?? item.value ?? "" },
+        get: { drafts[key] ?? item.value ?? "" },
         set: { text in
           guard item.disabled != true, text.utf16.count <= (item.limit ?? .max) else { return }
-          drafts[item.id] = text
+          drafts[key] = text
           send(item.run, in: snapshot)
         })
       if item.kind == .toggle {
@@ -113,7 +120,8 @@ struct NativeAdminPage: View {
           if item.kind == .area {
             NessieTextArea(item.placeholder ?? "", text: value, hasError: item.error != nil)
           } else {
-            NessieTextField(item.placeholder ?? "", text: value, hasError: item.error != nil)
+            NessieTextField(item.placeholder ?? "", text: value, isSecure: item.kind == .secret,
+              hasError: item.error != nil)
           }
         }.disabled(item.disabled == true).nessiePageMargin()
       }
@@ -200,7 +208,7 @@ struct NativeAdminPage: View {
       preference(item, in: snapshot)
     case .row:
       AdminListRow(api: api, item: item, label: label, options: options, send: send)
-    case .time, .dateTime, .field, .area, .toggle:
+    case .time, .dateTime, .field, .secret, .area, .toggle:
       formField(item, label: label, in: snapshot)
     case .mailBody, .mailFile:
       AdminMailItem(api: api, item: item).nessiePageMargin()

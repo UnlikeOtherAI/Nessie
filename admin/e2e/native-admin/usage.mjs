@@ -63,10 +63,11 @@ export async function checkUsage({ page, tap, command, send, visible, base, fixt
   }))
   await tap('period', 'year')
   await page.waitForFunction(() => new URLSearchParams(location.search).get('period') === 'year')
-  await visible('usage-0')
+  await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'period' && row.selected === 'year')
+    && window.probe.screen.items.some(row => row.id === 'usage-0'))
   await tap('by', 'team')
   await visible('usage-empty')
-  assert.ok(reads.includes('agent/year') && reads.includes('team/year'))
+  assert.ok(reads.includes('agent/year') && reads.includes('team/year'), JSON.stringify(reads))
   await tap('storage-0')
   const save = async gb => {
     const action = await command('save')

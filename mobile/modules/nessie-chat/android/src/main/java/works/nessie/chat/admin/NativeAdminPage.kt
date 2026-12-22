@@ -54,6 +54,8 @@ internal fun NativeAdminPage(session: PageSession) {
             // captured command table changed. Give callbacks the identity of this snapshot.
             val send = remember(session, revision) { AdminCommands(session, revision, active, drafts) }
             LaunchedEffect(send) {
+                val secure = active.filter { it.text("kind") == "secret" }.map { "secure:" + it.id }.toSet()
+                drafts.keys.filter { it.startsWith("secure:") && it !in secure }.forEach { drafts.remove(it) }
                 // Reconcile a keystroke sent during a revision change.
                 active.firstOrNull { item ->
                     item.has("form") && item.has("value") && item.optInt("run") > 0 &&
@@ -91,7 +93,7 @@ private class AdminCommands(
     val session: PageSession,
     private val revision: Int,
     private val items: List<JSONObject>,
-    private val drafts: Map<String, String>,
+    private val drafts: MutableMap<String, String>,
 ) {
     fun imported(item: JSONObject, receipt: JSONObject) {
         val command = item.optInt("run")
@@ -100,14 +102,19 @@ private class AdminCommands(
 
     operator fun invoke(command: Int, clock: Date? = null) {
         if (command <= 0) return
-        val form = items.find { it.has("form") && it.optInt("run") == command }?.text("form")
+        val source = items.find { it.has("form") && it.optInt("run") == command }
+        val form = source?.text("form")
         val payload = when {
             clock != null -> ":${clock.time}"
             form == null -> ""
             else -> {
                 val values = JSONObject()
-                items.filter { it.text("form") == form && it.has("value") }.forEach {
-                    values.put(it.id, drafts[it.id] ?: it.text("value"))
+                items.filter { it.text("form") == form }.forEach {
+                    if (it.text("kind") == "secret" && source.text("kind") == "submit") {
+                        values.put(it.id, drafts.remove("secure:" + it.id).orEmpty())
+                    } else if (it.has("value")) {
+                        values.put(it.id, drafts[it.id] ?: it.text("value"))
+                    }
                 }
                 ":$values"
             }
@@ -201,12 +208,14 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 mode = if (item.text("kind") == "time") NessieDateMode.Time else NessieDateMode.DateTime,
             )
         }
-        "field", "area" -> NessiePageMargin {
+        "field", "area", "secret" -> NessiePageMargin {
+            val secure = item.text("kind") == "secret"
+            val fieldKey = if (secure) "secure:" + item.id else item.id
             val error = item.text("error").ifEmpty { null }
-            val value = drafts[item.id] ?: item.text("value")
+            val value = drafts[fieldKey] ?: item.text("value")
             val edit: (String) -> Unit = { next ->
                 if (!item.optBoolean("disabled") && next.length <= item.optInt("limit", Int.MAX_VALUE)) {
-                    drafts[item.id] = next
+                    drafts[fieldKey] = next
                     send(item.optInt("run"))
                 }
             }
@@ -214,7 +223,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 if (item.text("kind") == "area") {
                     NessieTextArea(value, edit, item.text("placeholder"), hasError = error != null)
                 } else {
-                    NessieTextField(value, edit, item.text("placeholder"), hasError = error != null)
+                    NessieTextField(value, edit, item.text("placeholder"), isSecure = secure, hasError = error != null)
                 }
             }
         }

@@ -27,6 +27,7 @@ const PlatformSkills = lazy(() => import('../../components/features/native-admin
 const ModelProfiles = lazy(() => import('../../components/features/native-admin/ModelProfiles'))
 const SuperModels = lazy(() => import('../../components/features/native-admin/SuperModels'))
 const Models = lazy(() => import('../../components/features/native-admin/Models'))
+const Account = lazy(() => import('../../components/features/native-admin/Account'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -83,6 +84,10 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  emailAccount: Account,
+  companyAccount: Account,
+  googleAccount: Account,
+  personalAccount: Account,
   models: Models,
   superModels: SuperModels,
   modelProfiles: ModelProfiles,

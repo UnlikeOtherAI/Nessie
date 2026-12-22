@@ -52,7 +52,7 @@ const copyToClipboard = async (value: string): Promise<void> => {
   if (!copied) throw new Error('The browser denied clipboard access.')
 }
 
-export const DeviceLinkDialog = ({
+export const useDeviceSignIn = ({
   onClose,
   provider,
   subscriptionId,
@@ -67,7 +67,6 @@ export const DeviceLinkDialog = ({
   const confirmLink = useConfirmDeviceLink()
   const cancelLink = useCancelDeviceLink()
   const [phase, setPhase] = useState<Phase>({ kind: 'starting' })
-  const [copyAnnouncement, setCopyAnnouncement] = useState('')
   // Held in a ref as well as state so the unmount cleanup can abandon the flow
   // without re-running the effect every time the phase changes.
   const stateTokenRef = useRef<string | null>(null)
@@ -182,6 +181,20 @@ export const DeviceLinkDialog = ({
     }
   }
 
+  return { t, phase, confirm, dismiss, confirmLink }
+}
+
+export const DeviceLinkDialog = ({
+  onClose,
+  provider,
+  subscriptionId,
+}: {
+  onClose: () => void
+  provider: ModelSubscriptionProviderOption
+  subscriptionId?: string
+}) => {
+  const { t, phase, confirm, dismiss, confirmLink } = useDeviceSignIn({ onClose, provider, subscriptionId })
+  const [copyAnnouncement, setCopyAnnouncement] = useState('')
   const copyCode = async (userCode: string) => {
     try {
       await copyToClipboard(userCode)
