@@ -19,6 +19,7 @@ import {
   projectCountsInclude,
   type ProjectWithCounts,
 } from './project-access.js'
+import { refuseTakenAbbreviation } from './project-abbreviation.js'
 
 /**
  * Project and team structure: the writes that create projects and teams, and
@@ -93,6 +94,8 @@ export const createProjectForUser = async (
     teamId: string
     userId: string
     visibility?: 'public' | 'protected'
+    /** What its ticket keys start with, already normalised; absent is made from the name. */
+    abbreviation?: string
     /**
      * The caller's live authority. Required in an organisation bound to
      * UnlikeOtherAI, which owns its membership and keeps no local
@@ -145,9 +148,10 @@ export const createProjectForUser = async (
       && (live.teamIds.includes(team.id) || isAdminRole(live.organizationRole))
     if (!liveAllowed) throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
-  const project = await prisma.$transaction((tx) => createProjectInTransaction(tx, {
+  const project = await refuseTakenAbbreviation(input.abbreviation, () => prisma.$transaction((tx) => createProjectInTransaction(tx, {
     name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],
-  }))
+    ...(input.abbreviation ? { abbreviation: input.abbreviation } : {}),
+  })))
   return mapProjectRecord(project)
 }
 
@@ -163,6 +167,7 @@ export const createProjectInTransaction = async (
     organizationId: string
     teamId: string
     visibility: 'public' | 'protected'
+    abbreviation?: string
     isSecurityProject?: boolean
     memberUserIds: readonly string[]
     /** Every project gets its own `#general` unless its creator says otherwise. */
@@ -175,6 +180,7 @@ export const createProjectInTransaction = async (
       organizationId: input.organizationId,
       teamId: input.teamId,
       visibility: input.visibility,
+      ...(input.abbreviation ? { abbreviation: input.abbreviation } : {}),
       ...(input.isSecurityProject ? { isSecurityProject: true } : {}),
       members: { create: input.memberUserIds.map((userId, index) => ({
         userId, role: index === 0 ? 'owner' as const : 'member' as const,
