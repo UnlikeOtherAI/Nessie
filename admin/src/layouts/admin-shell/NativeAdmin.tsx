@@ -33,6 +33,7 @@ const CompanyConnections = lazy(() => import('../../components/features/native-a
 const EmailAddresses = lazy(() => import('../../components/features/native-admin/EmailAddresses'))
 const PhoneApplication = lazy(() => import('../../components/features/native-admin/PhoneApplication'))
 const NewPhoneNumber = lazy(() => import('../../components/features/native-admin/NewPhoneNumber'))
+const PersonalAccounts = lazy(() => import('../../components/features/native-admin/PersonalAccounts'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -89,6 +90,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  personalAccounts: PersonalAccounts,
   newPhoneNumber: NewPhoneNumber,
   phoneApplication: PhoneApplication,
   emailAddresses: EmailAddresses,

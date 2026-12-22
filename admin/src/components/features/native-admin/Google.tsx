@@ -14,20 +14,13 @@ export default function Google({ publish }: AdminPublisher) {
   const { t } = useTranslation('settingsConnections')
   const { state } = useAdminList()
   const accounts = useAccounts('me')
-  const requests = useGmailRequests()
+  const transfers = useTransferItems()
   const accountRows = useAccountRows()
   const [adding, setAdding] = useState(false)
   const { notice } = useConnectionLanding('mail', stay)
   const title = t('googlePage.title')
   const items: AdminItem[] = [{ id: 'description', kind: 'notice', label: t('googlePage.description') }]
-  for (const [index, row] of requests.rows.entries()) {
-    items.push({ id: 'transfer-' + index, kind: 'row', label: t('mailboxTransfer.incoming', { address: row.address }) },
-      { id: 'accept-' + index, kind: 'button', label: t('mailboxTransfer.accept'), disabled: requests.busy,
-        run: () => requests.accept(row.id) },
-      { id: 'decline-' + index, kind: 'button', label: t('mailboxTransfer.decline'), disabled: requests.busy,
-        run: () => requests.decline(row.id) })
-  }
-  if (requests.error) items.push({ id: 'transfer-error', kind: 'notice', tone: 'danger', label: t('mailboxTransfer.failed') })
+  items.push(...transfers)
   if (notice) items.push({ id: 'notice', kind: 'notice', label: notice.message })
   const pending = state(accounts, t('page.accountListError'))
   if (pending) return <AdminContent publish={publish} title={title} items={[...items, ...pending]} />
@@ -38,4 +31,19 @@ export default function Google({ publish }: AdminPublisher) {
   if (adding) return <ConsentPicker provider="google" publish={publish} title={title} items={items}
     dialog={{ title: t('googlePage.connect'), close: () => setAdding(false) }} />
   return <AdminContent publish={publish} title={title} items={items} />
+}
+
+export function useTransferItems() {
+  const { t } = useTranslation('settingsConnections')
+  const requests = useGmailRequests()
+  const items: AdminItem[] = []
+  for (const [index, row] of requests.rows.entries()) {
+    items.push({ id: 'transfer-' + index, kind: 'row', label: t('mailboxTransfer.incoming', { address: row.address }) },
+      { id: 'accept-' + index, kind: 'button', label: t('mailboxTransfer.accept'), disabled: requests.busy,
+        run: () => requests.accept(row.id) },
+      { id: 'decline-' + index, kind: 'button', label: t('mailboxTransfer.decline'), disabled: requests.busy,
+        run: () => requests.decline(row.id) })
+  }
+  if (requests.error) items.push({ id: 'transfer-error', kind: 'notice', tone: 'danger', label: t('mailboxTransfer.failed') })
+  return items
 }

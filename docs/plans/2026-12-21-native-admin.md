@@ -66,6 +66,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Add number and Applications use the same eligibility, address, document, revision, payment and recovery logic as the web wizard. The native file picker retains document bytes until explicit submission. Sample mode sends file metadata only. Identity verification and payments open their provider pages.
 
+* Connected accounts preserves all six personal tabs. Google callbacks go to Google. Calendar visibility and grants, mailbox transfers, project provider sign-in, browser activity and AI plan controls share the existing account services. Desktop-only enrollment stays on the computer.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -190,7 +192,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/google` | `GooglePage` | Native |
 | `/admin/personal/google/:accountId` | `GoogleAccountPage` | Native |
 | `/admin/personal/hubspot` | `RedirectRoute` | Redirect to Apps |
-| `/admin/personal/accounts` | `ConnectionsPage` | Hosted |
+| `/admin/personal/accounts` | `ConnectionsPage` | Native |
 | `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | Native |
 | `/admin/personal/computers` | `YourComputersPage` | Hosted |
 | `/admin/personal/keys` | `SecretsPage` | Redirect to Security → Access keys |

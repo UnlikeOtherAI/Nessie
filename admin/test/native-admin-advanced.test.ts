@@ -115,3 +115,17 @@ test('phone applications only resume well-formed application, country and paymen
   assert.equal(nativeAdminPage(application + '?step=business'), undefined)
   assert.equal(nativeAdminPage(application + '?step=review&step=requirements'), undefined)
 })
+
+test('connected accounts handles each personal tab, service return and ticket sign-in continuation', () => {
+  const path = '/admin/personal/accounts'
+  const token = 'x'.repeat(43)
+  for (const tab of ['mail', 'chat', 'tickets', 'browsers', 'ai', 'apps']) {
+    assert.equal(nativeAdminPage(path + '?tab=' + tab), 'personalAccounts')
+  }
+  for (const query of ['connected=google', 'connected=microsoft', 'provider=slack&error=access_denied',
+    'tab=tickets&boardState=' + token]) assert.equal(nativeAdminPage(path + '?' + query), 'personalAccounts')
+  for (const query of ['scope=other', 'tab=mine', 'provider=google', 'tab=ai&tab=chat', 'connected=foo',
+    'tab=ai&boardState=' + token, 'tab=tickets&boardState=bad']) {
+    assert.equal(nativeAdminPage(path + '?' + query), undefined)
+  }
+})

@@ -12,7 +12,7 @@ import { CalendarVisibilityChoice } from './CalendarVisibilityChoice'
  * connected calendar, beside the accounts that hold it, and the one step a
  * Microsoft account connected for mail needs before its calendar can be read.
  */
-export const CalendarSharingPanel = () => {
+export const useCalendarSharing = () => {
   const { t } = useTranslation('settingsConnections')
   const openRoute = useOpenRoute()
   const connections = useCommsConnections()
@@ -28,6 +28,11 @@ export const CalendarSharingPanel = () => {
   // Agents change a Microsoft calendar's events only with this second, separate step.
   const readOnly = microsoft.filter((connection) => microsoftCapabilityIsGranted('calendar.read', connection.grantedScopes)
     && !microsoftCapabilityIsGranted('calendar.write', connection.grantedScopes))
+  return { t, openRoute, calendar, connections, needsCalendar, refused, readOnly }
+}
+
+export const CalendarSharingPanel = () => {
+  const { t, openRoute, calendar, needsCalendar, refused, readOnly } = useCalendarSharing()
   return (
     <section aria-labelledby="calendar-sharing-title" className="grid max-w-3xl gap-3 rounded-lg border border-[color:var(--line)] p-4">
       <div className="grid gap-1">
