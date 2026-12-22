@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "title": "Tighten ticket dependency MCP tools and checks",
+  "changes": [
+    "Paired programs now update ticket dependencies in one atomic call via nessie_task_dependency_update (adding and/or removing dependencies together) and can read a single project directly via nessie_project_list with projectId, staying within Nessie's paired MCP tool ceiling.",
+    "Fixed project update permission typing and scope-before-input validation on ticket dependency MCP tools."
+  ]
+}
