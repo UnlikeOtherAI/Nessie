@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkSkills } from './skills.mjs'
 import { checkAnnouncements } from './announcements.mjs'
 import { checkPush } from './push.mjs'
 import { checkCloudBrowsers } from './cloud-browsers.mjs'
@@ -26,7 +27,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -65,6 +66,20 @@ async function check(browser, platform, formFactor, width, flowCheck) {
   const page = await context.newPage()
   const failedScripts = []
   const faults = []
+  const outstanding = new Set()
+  const requests = []
+  page.on('request', request => {
+    outstanding.add(request)
+    const path = new URL(request.url()).pathname
+    if (path.startsWith('/api/')) requests.push(path)
+  })
+  page.on('requestfinished', request => outstanding.delete(request))
+  page.on('requestfailed', request => outstanding.delete(request))
+  page.on('response', response => {
+    if (response.status() >= 400 && response.request().resourceType() === 'script') {
+      failedScripts.push([new URL(response.url()).pathname, response.status()])
+    }
+  })
   page.on('console', event => {
     if (event.type() !== 'error' || event.text().startsWith('Failed to load resource:')) return
     faults.push(event.text().slice(0, 450))
@@ -78,7 +93,7 @@ async function check(browser, platform, formFactor, width, flowCheck) {
   page.on('framenavigated', frame => {
     if (frame === page.mainFrame()) console.log('Admin route', platform, formFactor, new URL(frame.url()).pathname)
   })
-  page.setDefaultTimeout(35_000)
+  page.setDefaultTimeout(60_000)
   page.setDefaultNavigationTimeout(120_000)
   page.on('pageerror', error => errors.push(error.message))
   await page.addInitScript(startMailReaderSession, 'en-GB')
@@ -280,7 +295,10 @@ async function check(browser, platform, formFactor, width, flowCheck) {
     console.log('PASS Admin bridge', platform, formFactor, 'filters, stale commands, retry, ZIP contents, cancel, delete, restricted reads, health, feedback, telemetry, safeguarding, computer sessions, notifications, template edits, supervisor reader, checklists, mail folders, publishing')
   } catch (error) {
     console.error('Admin bridge check failed', flowCheck?.name, platform, formFactor, errors.slice(0, 2), failedScripts.slice(-3), faults)
+    console.error('Last API routes and outstanding requests', requests.slice(-8),
+      [...outstanding].slice(-8).map(request => new URL(request.url()).pathname))
     const diagnostic = page.evaluate(() => ({ path: location.pathname, mounted: !!window.probe?.owner,
+        root: document.getElementById('root')?.childElementCount,
         scripts: performance.getEntriesByType('resource').length, ready: document.readyState,
         items: window.probe?.screen?.items?.map(item => item.id),
         sheet: window.probe?.screen?.sheet?.items?.map(item => item.id), text: document.body.innerText.slice(0, 90) })).catch(() => 'Page closed')
@@ -296,7 +314,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkAnnouncements, checkBatch, checkPhoneNumbers,
+    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkSkills, checkAnnouncements, checkBatch, checkPhoneNumbers,
       checkUsage, checkTools, null]
     for (const flowCheck of flows) {
       for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {

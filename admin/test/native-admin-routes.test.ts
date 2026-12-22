@@ -488,3 +488,13 @@ test('announcements restrict article selection to a single news article', () => 
   for (const bad of ['article=' + id, 'tab=news&article=bad', 'tab=news&tab=news', 'tab=strip&article=' + id,
     'tab=news&teamId=' + id]) assert.equal(nativeAdminPage(root + bad), undefined)
 })
+
+test('skill editing and history preserve the scope of the selected document', () => {
+  const home = '/admin/advanced/skills', id = '/11111111-1111-4111-8111-111111111121'
+  assert.equal(nativeAdminPage(home + '?status=draft&query=notes'), 'skills')
+  assert.equal(nativeAdminPage(home + id + '?edit=new&title=SKILL.md'), 'skill')
+  const path = home + id + '/pages' + id
+  assert.equal(nativeAdminPage(path + '?history=1&history-page=2'), 'skillPage')
+  assert.equal(nativeAdminPage(path + '?history=1&edit=1'), undefined)
+  assert.equal(nativeAdminPage(path + '?team=other'), undefined)
+})

@@ -23,6 +23,7 @@ const Tools = lazy(() => import('../../components/features/native-admin/Tools'))
 const CloudBrowsers = lazy(() => import('../../components/features/native-admin/CloudBrowsers'))
 const PushCredentials = lazy(() => import('../../components/features/native-admin/PushCredentials'))
 const Announcements = lazy(() => import('../../components/features/native-admin/Announcements'))
+const PlatformSkills = lazy(() => import('../../components/features/native-admin/PlatformSkills'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -79,6 +80,9 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  skillPage: PlatformSkills,
+  skill: PlatformSkills,
+  skills: PlatformSkills,
   announcements: Announcements,
   push: PushCredentials,
   cloudBrowsers: CloudBrowsers,
@@ -108,6 +112,9 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
+  'skillPage',
+  'skill',
+  'skills',
   'announcements',
   'push',
   'cloudBrowsers',
@@ -126,6 +133,11 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
   const { t: browser } = useTranslation('browserCloud')
   const { t: settings } = useTranslation('settings')
   const { t: announcements } = useTranslation('announcements')
+  const { t: skills } = useTranslation('platformSkills')
+  if (page === 'skills' || page === 'skill' || page === 'skillPage') {
+    return <AdminContent title={skills('title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: skills('deniedTitle'), detail: skills('denied') }]} />
+  }
   if (page === 'announcements') {
     return <AdminContent title={announcements('title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />

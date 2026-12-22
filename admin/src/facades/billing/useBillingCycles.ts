@@ -9,7 +9,7 @@ import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useTeamContentContext } from '../../providers/useTeamContentContext'
 import { saveDownloadBlob } from '../../lib/uploads'
 
-export const stateKeys = {
+export const cycleStateLabels = {
   open_preview: 'openPreview',
   pending_reconciliation: 'pendingReconciliation',
   finalized: 'finalized',

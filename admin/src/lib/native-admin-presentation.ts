@@ -28,6 +28,7 @@ export type AdminItem = { id: string } & (
   | Field | Submission
   | { kind: 'mailBody'; value: string; html?: string; checked: boolean; label?: string; detail?: string }
   | { kind: 'mailFile'; fileId: string; mime: string; sizeBytes: string; label: string }
+  | { kind: 'markdown'; value: string }
   | { kind: 'message'; label: string; meta: string; value: string; copy: string }
   | { kind: 'code'; label: string; value: string; copy: string; copied: string }
   | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }

@@ -48,6 +48,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Announcements uses the operator gate and respects the selected tab and article. News image bytes go directly from the native picker to the article upload endpoint. A new draft waits for its image before publication.
 
+* Platform Skills uses the same operator workspace, category revisions, checked content and version history as the web editor. Test stale revisions and revoked operator access while editing.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -148,9 +150,9 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/models` | `SuperModelsPage` | Hosted |
 | `/admin/advanced/model-profiles` | `ModelProfilesPage` | Hosted |
 | `/admin/advanced/telemetry` | `TelemetryPage` | Native |
-| `/admin/advanced/skills` | `PlatformSkillsPage` | Hosted |
-| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | Hosted |
-| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | Hosted |
+| `/admin/advanced/skills` | `PlatformSkillsPage` | Native |
+| `/admin/advanced/skills/:skillId` | `PlatformSkillsPage` | Native |
+| `/admin/advanced/skills/:skillId/pages/:pageId` | `PlatformSkillsPage` | Native |
 | `/admin/advanced/health` | `OpsHealthPage` | Native |
 | `/admin/advanced/tool-feedback` | `ToolFeedbackPage` | Native |
 | `/admin/advanced/tool-feedback/:reportId` | `ToolFeedbackPage` | Native |

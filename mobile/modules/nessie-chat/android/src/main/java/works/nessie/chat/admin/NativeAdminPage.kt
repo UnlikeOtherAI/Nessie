@@ -162,6 +162,7 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
             }
         }
+        "markdown" -> NessiePageMargin { TranscriptText(send.session, item.text("value")) }
         "message" -> {
             val context = LocalContext.current
             val value = item.text("value")

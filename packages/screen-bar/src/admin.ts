@@ -5,6 +5,9 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  skillPage: '/admin/advanced/skills/:skillId/pages/:pageId',
+  skill: '/admin/advanced/skills/:skillId',
+  skills: '/admin/advanced/skills',
   announcements: '/admin/advanced/announcements',
   push: '/admin/advanced/push',
   cloudBrowsers: '/admin/advanced/browsers',
@@ -92,6 +95,10 @@ function paginationField(field: string, value: string) {
   return false
 }
 
+function skillPagination(key: string, value: string) {
+  return paginationField(key, value) || ((key === 'scope' || key === 'trail') && value.length <= 8192)
+}
+
 export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (!address.startsWith('/admin/') || /[#\\\u0000-\u001f]/.test(address)) return
   const [path, query] = address.split(/\?(.*)/s, 2)
@@ -171,6 +178,28 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
     if (params.size === 1 && (tab === 'strip' || tab === 'news')) return page
     if (params.size === 2 && tab === 'news' && NATIVE_UUID_RE.test(params.get('article') ?? '')) return page
     return
+  }
+  if (page === 'skills' || page === 'skill' || page === 'skillPage') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1 || /[\u0000-\u001f]/.test(value)) return
+      if (page === 'skills') {
+        if (key === 'categoryId' && NATIVE_UUID_RE.test(value)) continue
+        if (key === 'category' && value.length > 0 && value.length <= 120) continue
+        if (key === 'status' && ['draft', 'published'].includes(value)) continue
+        if (key === 'query' && value.length <= 200) continue
+        if (skillPagination(key, value)) continue
+      } else if (page === 'skill') {
+        if (key === 'folder' && NATIVE_UUID_RE.test(value)) continue
+        if (key === 'edit' && value === 'new') continue
+        if (key === 'title' && params.get('edit') === 'new' && value.length <= 160) continue
+      } else {
+        if (key === 'history' && value === '1' && !params.has('edit')) continue
+        if (key === 'edit' && value === '1') continue
+        if (key.startsWith('history-') && skillPagination(key.slice(8), value)) continue
+      }
+      return
+    }
+    return page
   }
   if (page === 'apps') {
     for (const [key, value] of params) {

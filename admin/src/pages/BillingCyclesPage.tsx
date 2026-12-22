@@ -2,7 +2,7 @@ import { Skeleton } from '../components/primitives/Skeleton'
 import { Link } from 'react-router-dom'
 import { PageBody } from '../components/shared/PageBody'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
-import { useBillingCycles, stateKeys } from '../facades/billing/useBillingCycles'
+import { useBillingCycles, cycleStateLabels } from '../facades/billing/useBillingCycles'
 
 export const BillingCyclesPage = () => {
   const { t, credits, utcDate, selectedId, setSelectedId, setCursor, capability, canRead, list, detail, billingMode,
@@ -46,7 +46,7 @@ export const BillingCyclesPage = () => {
                 <li className="flex flex-wrap items-center justify-between gap-3 py-4" key={item.cycle_id}>
                   <div>
                     <p className="font-semibold">{item.period.month} · {t(`cycles.${item.scope.cycle_scope}`)}</p>
-                    <p className="text-sm text-[color:var(--tx2)]">{t(`cycles.${stateKeys[item.state]}`)}{item.state !== 'voided' && ` · ${item.totals.map((total) => total.total_due.display).join(' · ')}`}</p>
+                    <p className="text-sm text-[color:var(--tx2)]">{t(`cycles.${cycleStateLabels[item.state]}`)}{item.state !== 'voided' && ` · ${item.totals.map((total) => total.total_due.display).join(' · ')}`}</p>
                   </div>
                   <button className="admin-button admin-button-secondary admin-button-compact"
                     onClick={() => setSelectedId(item.cycle_id)} type="button">{t('cycles.viewCycle')}</button>
@@ -63,7 +63,7 @@ export const BillingCyclesPage = () => {
           {canRead && cycle ? (
             <div className="grid gap-7">
               <div className="border-b border-[color:var(--bd)] pb-5">
-                <h2 className="text-xl font-semibold">{cycle.period.month} · {t(`cycles.${stateKeys[cycle.state]}`)}</h2>
+                <h2 className="text-xl font-semibold">{cycle.period.month} · {t(`cycles.${cycleStateLabels[cycle.state]}`)}</h2>
                 {cycle.state === 'voided' && <p className="mt-1 text-sm text-[color:var(--tx2)]">{t('cycles.voidedNoDue')}</p>}
                 <p className="mt-1 text-sm text-[color:var(--tx2)]">{t(`cycles.${cycle.scope.cycle_scope}`)} · {utcDate(cycle.period.starts_at)} — {utcDate(cycle.period.ends_at)} UTC</p>
                 {cycle.state !== 'voided' && cycle.totals.map((total) => (

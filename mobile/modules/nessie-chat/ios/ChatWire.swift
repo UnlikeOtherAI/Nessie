@@ -117,7 +117,7 @@ struct AdminSnapshot: Decodable {
 
   enum Kind: String, Decodable {
     case row, button, templateUpload, notice, empty, loading, tabs, chips, select, pager, message
-    case mailBody, mailFile, browserSetup, pushUpload, newsImage
+    case markdown, mailBody, mailFile, browserSetup, pushUpload, newsImage
     case field, area, toggle, submit, code, time, dateTime, switchRow, clock
   }
 

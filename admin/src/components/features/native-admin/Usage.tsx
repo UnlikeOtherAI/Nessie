@@ -12,11 +12,11 @@ import { LocalUsage } from './LocalUsage'
 type Frame = AdminScreen & AdminPublisher & { scopeKey: string }
 
 export default function Usage({ publish }: AdminPublisher) {
-  const { t } = useTranslation('operations')
+  const { t: operations } = useTranslation('operations')
   const { t: billing } = useTranslation('billing')
   const capability = useUoaBillingCapability()
   const { state } = useAdminList()
-  const frame = { title: t('rootPages.usageTitle'), publish }
+  const frame = { title: operations('rootPages.usageTitle'), publish }
   const scope = capability.data?.scope
   const scopeKey = scope ? JSON.stringify(scope) : 'pending'
   if (capability.isSuccess && scope?.userId) {

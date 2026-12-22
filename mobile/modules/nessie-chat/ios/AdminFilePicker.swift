@@ -12,7 +12,9 @@ struct AdminFilePicker: View {
   @State private var picking = false
 
   var body: some View {
-    NessieFormField(item.label ?? "", isRequired: item.required ?? (item.kind != .newsImage), help: item.detail, error: error) {
+    NessieFormField(
+      item.label ?? "", isRequired: item.required ?? (item.kind != .newsImage), help: item.detail, error: error
+    ) {
       NessieButton(selected?.lastPathComponent ?? item.label ?? "", variant: .secondary, fullWidth: true) {
         picking = true
       }.disabled(busy)

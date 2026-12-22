@@ -1,4 +1,4 @@
-import { stateKeys, useBillingCycles } from '../../../facades/billing/useBillingCycles'
+import { cycleStateLabels, useBillingCycles } from '../../../facades/billing/useBillingCycles'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { AdminContent, useAdminList } from './AdminContent'
 import type { AdminItem, AdminPublisher } from '../../../lib/native-admin-presentation'
@@ -31,7 +31,7 @@ export default function BillingCycles({ publish }: AdminPublisher) {
         const amounts = item.state === 'voided' ? [] : item.totals.map(total => total.total_due.display)
         items.push({ kind: 'row', id: item.cycle_id,
           label: item.period.month + ' · ' + t(`cycles.${item.scope.cycle_scope}`),
-          detail: [t(`cycles.${stateKeys[item.state]}`), ...amounts].join(' · '),
+          detail: [t(`cycles.${cycleStateLabels[item.state]}`), ...amounts].join(' · '),
           run: () => setSelectedId(item.cycle_id) })
       }
       if (list.data?.next_cursor) items.push({ kind: 'button', id: 'older', label: t('cycles.loadOlder'),
@@ -48,7 +48,7 @@ function cycleDetails({ cycle, t, utcDate, credits, pendingDocument, download, d
   const row = (id: string, label: string, detail?: string) => items.push({ kind: 'row', id, label, detail })
   const consumed = (value: string | null) => t(voided ? 'cycles.historicalCredits' : 'cycles.credits',
     { amount: credits(value) })
-  row('period', cycle.period.month + ' · ' + t(`cycles.${stateKeys[cycle.state]}`),
+  row('period', cycle.period.month + ' · ' + t(`cycles.${cycleStateLabels[cycle.state]}`),
     t(`cycles.${cycle.scope.cycle_scope}`) + ' · ' + utcDate(cycle.period.starts_at) + ' — ' + utcDate(cycle.period.ends_at) + ' UTC')
   if (voided) items.push({ kind: 'notice', id: 'void', label: t('cycles.voidedNoDue') })
   for (const total of cycle.totals) {
