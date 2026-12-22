@@ -63,6 +63,8 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
   await page.waitForFunction(id => window.probe.screen.sheet.items.some(item =>
     item.id === id && item.value === 'My second change'), bodyId)
   rejected.resolve()
+  await notice('failed')
+  assert.ok(!(await read()).sheet.items.some(item => item.id === 'retry'), 'a stale draft cannot be retried')
   await notice(doc.id + '-1-body')
   assert.equal((await read()).sheet.items.find(item => item.id === doc.id + '-1-body').value, updated)
   await tap('exit-panel')

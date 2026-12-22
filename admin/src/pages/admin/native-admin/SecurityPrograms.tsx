@@ -32,8 +32,9 @@ function useProgramRows(model: List | Company, org: boolean, rows: PairedAgentRo
     const updated = formatLastUsed(row.lastUsedAt, i18n.language, t)
     const date = formatCredentialDate(row.revokedAt ?? row.expiresAt, i18n.language)
     const owner = row.user && t('pairedAgents.worksAs', { name: row.user.displayName })
+    const teams = row.allTeams ? t('pairedAgents.allTeams') : row.teams?.map(team => team.name).join(', ')
     items.push({ id: prefix + row.id, kind: 'row', label: row.label,
-      detail: [owner, describeScopes(row.scopes, t), row.teams?.map(team => team.name).join(', ')].filter(Boolean).join(' · '),
+      detail: [owner, describeScopes(row.scopes, t), teams].filter(Boolean).join(' · '),
       meta: [t('pairedAgents.lifecycle.' + status), updated, t(row.revokedAt
         ? 'pairedAgents.revoked' : 'pairedAgents.expires') + ' ' + date].join(' · '),
       run: () => void navigate(org ? '/admin/security/programs/' + row.id : adminProgramPath(row.id)),

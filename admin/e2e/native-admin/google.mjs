@@ -20,7 +20,7 @@ export async function checkGoogle({ page, tap, visible, command, notice, base })
   }))
   await page.route('**/api/v1/comms/connections/google/start', route => {
     grants.push(route.request().postDataJSON().capabilities)
-    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
   })
   await page.goto(address + '?error=access_denied&provider=google')
   await visible('notice')
@@ -96,4 +96,13 @@ export async function checkGoogle({ page, tap, visible, command, notice, base })
   await tap('google')
   await visible('account-0')
   assert.equal(grants.length, 1)
+  // A detail response for a different team must be discarded even when its
+  // account ID matches the address and the member belongs to both teams.
+  accounts[0] = { ...accounts[0], scope: 'team', owner: { kind: 'team', teamId: id, name: 'Other studio' } }
+  for (const section of ['connections', 'personal/accounts', 'email-addresses']) {
+    await page.goto(base + '/admin/' + section + '/' + subject)
+    await visible('missing')
+    const content = await page.evaluate(() => JSON.stringify(window.probe.screen))
+    assert.ok(!content.includes('Other studio') && !content.includes(accounts[0].label))
+  }
 }

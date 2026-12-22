@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createNativeWorkflowLibrary } from '../navigation/native-workflow-library.mjs'
 
 export async function checkAutomations({ page, fixtures, base, visible, notice, tap, form }) {
   const path = base + '/admin/automations'
@@ -16,6 +17,7 @@ export async function checkAutomations({ page, fixtures, base, visible, notice, 
     agentId: fixtures.agent.id, targetChannelId: channel.id, visibility: 'team', createdAt: date, updatedAt: date }
   const template = { id: id(10), name: 'Send proofs', version: 1, graph: { steps: [{ id: 'send', type: 'agent',
     title: 'Send proof' }] }, createdAt: date, updatedAt: date, installationSummary: { total: 1, active: 1 } }
+  const library = createNativeWorkflowLibrary([template])
   const installation = { id: id(11), workflowTemplateId: template.id, workflowTemplateVersion: 1, active: true,
     status: 'active', createdAt: date, updatedAt: date, channelId: channel.id }
   const run = { id: id(12), status: 'running', input: { note: 'Maple' }, output: {}, installationId: installation.id,
@@ -48,14 +50,12 @@ export async function checkAutomations({ page, fixtures, base, visible, notice, 
     if (pathname.includes('/settings/')) return route.fallback()
     if (request.method() !== 'GET') writes.push([request.method(), pathname])
     if (pathname.endsWith('/triggers')) return reply(route, [trigger])
-    if (pathname.endsWith('/workflows')) return reply(route, [template])
-    if (pathname.endsWith('/' + template.id)) return reply(route, template)
     if (pathname.endsWith('/workflow-installations')) return reply(route, searchParams.has('limit')
-      && !searchParams.has('workflowTemplateId') ? [] : [installation])
+      && searchParams.get('workflowTemplateId') !== template.id ? [] : [installation])
     if (pathname.endsWith('/runs') || pathname.endsWith('/workflow-runs')) return reply(route, [run])
     if (pathname.endsWith('/' + run.id)) return reply(route, { run, steps: [step] })
     if (pathname.endsWith('/block')) { step.status = 'blocked'; return reply(route, {}) }
-    return route.fallback()
+    return library.respond(route) ?? route.fallback()
   })
   await page.goto(path + '?agent=' + fixtures.agent.id, { waitUntil: 'domcontentloaded' })
   await visible(trigger.id)
@@ -90,8 +90,22 @@ export async function checkAutomations({ page, fixtures, base, visible, notice, 
   const attempt = (await item('workflow-file')).selected
   await form('workflow-file', { attempt, name: 'incomplete.json', type: 'application/json', size: 2, data: 'e30=' })
   await notice('error')
-  await tap('cancel')
+  assert.deepEqual(writes, [])
+  await form('workflow-file', { picked: true })
+  await tap('import-file')
+  await page.waitForFunction(() => window.probe.screen.sheet.items[0].selected)
+  const retry = (await item('workflow-file')).selected
+  assert.notEqual(retry, attempt)
+  const content = Buffer.from(JSON.stringify({ name: 'Revised proof', graph: template.graph, id: template.id }))
+  const file = { name: 'proof.workflow.json', type: 'application/json', size: content.length, data: content.toString('base64') }
+  await form('workflow-file', { ...file, attempt })
+  await form('workflow-file', { ...file, attempt: retry })
   await closed()
+  await visible('step-0')
+  assert.equal((await item('template')).label, 'Revised proof')
+  assert.notEqual(library.templates[1].id, template.id)
+  assert.deepEqual(writes.splice(0), [['POST', '/api/v1/workflows']])
+  await tap('return')
   await tap(template.id)
   await visible(installation.id)
   assert.ok(!(await item('delete')).run)

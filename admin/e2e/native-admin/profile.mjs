@@ -15,11 +15,11 @@ export async function checkProfile({ page, tap, form, visible, notice, base, fix
     if (path === 'calls') return route.fulfill({ json: { calls: [] } })
     if (path === 'profile/verify') {
       attempts.push(request.postDataJSON())
-      if (attempts.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST' } } })
+      if (attempts.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST', message: 'Invalid request.' } } })
       profile.phone.verifiedAt = '2026-12-01T09:00:00Z'
       return reply(profile)
     }
-    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
+    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not found.' } } })
   })
   await page.route('**/api/auth/me/avatar/uoa', route => {
     uploads.push({ method: route.request().method(), body: route.request().postDataBuffer() })

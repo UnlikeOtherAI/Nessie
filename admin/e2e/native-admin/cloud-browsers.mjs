@@ -15,7 +15,7 @@ export async function checkCloudBrowsers({ page, tap, command, send, visible, no
         billingAdministrationUrl: 'https://example.test/admin/billing' } } })
     }
     changes.push([request.method(), new URL(request.url()).pathname])
-    return route.fulfill({ status: 409, json: { error: { code: 'CONFLICT' } } })
+    return route.fulfill({ status: 409, json: { error: { code: 'CONFLICT', message: 'Changed.' } } })
   })
   fixtures.access.operator = false
   await page.goto(address)

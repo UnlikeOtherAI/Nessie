@@ -27,8 +27,9 @@ export type ProjectDirectoryDisplayEntry = z.infer<typeof ProjectDirectoryEntryS
 
 /** A project is product data; optional future profile/authority fields are not automatically eligible. */
 export const SavedProjectRecordSchema = ProjectRecordSchema.pick({
-  archivedAt: true, id: true, name: true, avatarEmoji: true, avatarAttachmentId: true, abbreviation: true, description: true,
-  organizationId: true, visibility: true, memberCount: true, teamCount: true, channelCount: true, createdAt: true,
+  archivedAt: true, id: true, name: true, avatarEmoji: true, avatarAttachmentId: true,
+  abbreviation: true, description: true, organizationId: true, visibility: true,
+  memberCount: true, teamCount: true, channelCount: true, createdAt: true,
 })
 const SavedBoardColumnSchema = BoardRecordSchema.shape.columns.element.pick({
   id: true, boardId: true, name: true, iconEmoji: true, systemNameKey: true,

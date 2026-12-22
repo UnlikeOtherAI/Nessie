@@ -126,9 +126,10 @@ export function ComputerSessions({ computer, frame, model }: ComputerProps) {
           : () => update.mutate(!entry.enabled) })
       if (update.isError) items.push({ id: 'update-error', kind: 'notice', tone: 'danger', label: t('localT3.error') })
       if (!entry.enabled || entry.serviceOnly || (update.isPending && !update.variables)) continue
-      if (!entry.available || !entry.snapshot?.rows.length) {
-        items.push({ id: 'recent-state', kind: 'notice',
-          label: t(!entry.available ? 'localT3.paused' : !entry.snapshot ? 'localT3.waiting' : 'localT3.empty') })
+      if (!entry.available) items.push({ id: 'recent-state', kind: 'notice', label: t('localT3.paused') })
+      if (!entry.snapshot?.rows.length) {
+        if (entry.available) items.push({ id: 'recent-state', kind: 'notice',
+          label: t(entry.snapshot ? 'localT3.empty' : 'localT3.waiting') })
         continue
       }
       const partition = partitionT3Sessions([entry], now)

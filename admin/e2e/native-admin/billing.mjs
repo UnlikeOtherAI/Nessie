@@ -39,11 +39,15 @@ export async function checkBilling({ page, platform, tap, visible, notice, base,
     if (path === 'region') return reply({ region: 'UK', currency: 'GBP', can_set: false })
     if (path === 'cancellation/preview') return reply(actions.cancellation_preview)
     if (path.endsWith('/cancellation/preview')) return reply(addon.cancellation_preview)
-    return route.fulfill({ status: 403, json: { error: { code: 'UOA_BILLING_FORBIDDEN' } } })
+    return route.fulfill({ status: 403, json: { error: { code: 'UOA_BILLING_FORBIDDEN', message: 'Billing access denied.' } } })
   })
   await enter()
   await tap('ask')
   await visible('sent')
+  for (const pageName of ['cycles', 'invoices']) {
+    await page.goto(base + '/admin/billing/' + pageName)
+    await visible('denied')
+  }
   assert.ok(calls.every(path => ['capability', 'credits/funding-request'].includes(path)))
   role = 'reader'
   await enter()

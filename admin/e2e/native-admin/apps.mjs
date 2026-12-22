@@ -18,7 +18,7 @@ export async function checkApps({ page, tap, visible, command, form, notice, bas
     const { searchParams, pathname } = new URL(request.url())
     if (request.method() !== 'GET') {
       writes.push(pathname)
-      return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
     }
     if (!pathname.endsWith('/apps')) return route.fallback()
     reads.push(Object.fromEntries(searchParams))

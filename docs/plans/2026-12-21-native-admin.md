@@ -247,9 +247,26 @@ checks. Verify the signed-in app on each platform for navigation, entitlements, 
 
 With the locked dependencies and Admin dependencies built, run `node admin/e2e/native-admin/run.mjs`.
 It starts the existing Vite harness and exercises the production router with simulated iOS and Android shells
-on phone and tablet. It checks dismissal, stale actions, permissions, list filters, health and tool feedback.
+on phone and tablet. For the packaged harness, build the Admin bundle with `NESSIE_API_PUBLIC_URL` set to
+the fixture's direct API origin and use `NAV_E2E_ADMIN_MODE=preview`. The Computers pairing UI requires a
+public origin even when the browser's requests stay on the same host. The suite checks dismissal, stale actions, permissions, list filters, health and tool feedback.
 It opens a generated ZIP and compares its bytes with the fixture document. This cannot verify an OS file picker.
 
 For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tablet fixture server.
 It serves an isolated agent with one document. The first download fails. Retry, choose a destination, open
 the archive and check that it contains `First proof.md`. Cancelling the sheet should keep the agent.
+
+To open the same fixture on Automations → Workflows, also set `ADMIN_NATIVE_TAB=workflows`. Put two JSON
+files in the device's Files app. Import `{}` first and check that the picker reports the missing name.
+Then choose the following file and import again. It should open a draft with one step. Return to the list
+and check that there is one copy. Restarting the fixture server clears these in-memory drafts.
+
+```json
+{"name":"Review artwork","graph":{"steps":[{"id":"review","type":"agent","title":"Check the colours"}]}}
+```
+
+During an import the picker locks, but it must still accept the result for its active attempt. Test cancellation,
+a mismatched attempt, a delayed receipt after leaving the page, an unreadable file, retry and a successful import.
+Repeat for a workflow, a theme, a phone document and a photo. No second selection should be needed.
+Verify that a paused computer still lists its last available T3 snapshot. A disabled local session list, a
+service-only computer and a request for a different computer must never display that snapshot.
