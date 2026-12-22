@@ -304,7 +304,8 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
               />
             </div>
           ) : (
-            <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={false} state={fold.children} />
+            // Its rows start where the rows beside it do, never left of its own chevron.
+            <SidebarMenuChildrenView id={childrenId} level={shape.level} sectioned={shape.slot} state={fold.children} />
           )
         ) : null}
       </SidebarMenuCollapse>

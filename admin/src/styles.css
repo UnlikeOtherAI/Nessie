@@ -2777,6 +2777,7 @@ html[data-desktop-platform='linux'] #root {
   margin-left: auto;
 }
 
+.sidebar-menu-header-count + .sidebar-menu-header-unread,
 .sidebar-menu-header-unread + .sidebar-menu-chevron {
   margin-left: 0;
 }

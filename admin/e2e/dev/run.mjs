@@ -16,18 +16,19 @@ import { machineRow, openMachine } from './machines-nav.mjs'
  * in, at 1280 and 390 px. A design-approval suite: it asserts that each screen
  * rendered without a page error and that what the screen is for is on it.
  *
- * It also pins the two decisions the column exists to make — that live work
- * is listed and parked work is folded away, and that owner input follows provider
+ * It also pins the two decisions the column exists to make — that T3's sessions
+ * wait in one closed section, and that owner input follows provider
  * capabilities while shared and raw-terminal views remain read-only — and,
  * through `./live-sessions.mjs`, what a session asks its owner and how live
  * changes reach the page.
  */
 const output = resolve(homedir(), '.nessie/testing/dev')
-const MENU_HEADERS = ['Needs you', 'Tickets in progress', 'Working', 'Settled']
+// The fixture's team shows other coding sessions, so each source has its section after T3's own.
+const MENU_HEADERS = ['Needs you', 'Tickets in progress', 'T3 Sessions', 'Codex · 2', 'Claude · 4', 'Terminal · 1']
 const SCREENS = [
   { headline: 'Connect a computer', name: 'home-empty', query: 'state=first', desktopOnly: true },
   { headline: 'Top processes', name: 'computer-studio', query: 'page=computer' },
-  { headline: 'Load more sessions', name: 'list-paged', query: 'pages=2', open: 'Settled' },
+  { headline: 'Load more sessions', name: 'list-paged', query: 'pages=2' },
   { headline: 'From last reading', name: 'computer-stale', query: 'page=computer&readings=stale' },
   { headline: 'Claude Code', name: 'computer-accounts-missing', query: 'page=computer&accounts=missing' },
   { headline: 'Claude Code', name: 'computer-accounts-unavailable', query: 'page=computer&accounts=unavailable' },
@@ -63,8 +64,6 @@ try {
       const surface = screen.name === 'home-empty' || /page=(watch|computer)/.test(screen.query)
         ? page.locator('main') : page.getByRole('navigation', { name: 'Dev' })
 
-      // A fold the picture is about is opened first.
-      if (screen.open) await surface.getByText(screen.open, { exact: true }).click({ timeout: 60_000 })
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       if (screen.name === 'list-paged') {
         await surface.getByText('Waiting for input', { exact: false }).waitFor()
@@ -101,13 +100,10 @@ try {
   const context = await browser.newContext({ locale: 'en-GB', viewport: { height: 900, width: 1280 } })
   const page = await context.newPage()
   await page.goto(`${ADMIN_URL}/e2e/dev/index.html?state=some`, { timeout: 90_000 })
-  // Live work is listed; parked work waits behind its own fold, so a hundred
-  // saved conversations cannot bury the two tasks that are running.
+  // T3's sessions wait in one closed section, whatever other sources list.
   await page.getByRole('navigation', { name: 'Dev' }).getByText('Windows installer signing run').waitFor({ timeout: 60_000 })
   const nav = page.getByRole('navigation', { name: 'Dev' })
-  const settled = nav.getByRole('button', { name: 'Settled', exact: true })
-  assert.equal(await settled.getAttribute('aria-expanded'), 'false')
-  await settled.click()
+  assert.equal(await nav.getByRole('button', { name: 'T3 Sessions', exact: true }).getAttribute('aria-expanded'), 'false')
   await nav.getByText('Email signature merge fields').waitFor()
   // A raw terminal is watched, never typed into. Two facts, both pinned
   // here: a session without a conversation has no composer, and the one text
