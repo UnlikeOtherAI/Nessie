@@ -22,8 +22,8 @@ struct ProjectsMenuPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(projectsPhase, skeleton: .list, retry: { revision += 1 }) { allProjects in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(projectsPhase, skeleton: .list, retry: { revision += 1 }, content: { allProjects in
         let active = allProjects.filter { $0["archivedAt"].text.isEmpty }
         let archived = allProjects.filter { !$0["archivedAt"].text.isEmpty }
         let starred = active.filter { starredIDs.contains($0.id) }
@@ -80,7 +80,7 @@ struct ProjectsMenuPage: View {
             }
           }
         }
-      }
+      })
     }
     .navigationTitle(projectsText("shell.navigation.projects"))
     .nessieSheet(
@@ -103,7 +103,7 @@ struct ProjectsMenuPage: View {
           selection: $newVisibility,
           options: [
             NessieOption("public", projectsText("createDialog.public")),
-            NessieOption("protected", projectsText("createDialog.protected")),
+            NessieOption("protected", projectsText("createDialog.protected"))
           ]
         )
       }
@@ -134,7 +134,7 @@ struct ProjectsMenuPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = projectsPhase {} else { projectsPhase = .loading }
     do {
       async let projectsReq = api.get("/api/v1/tasks/projects")
@@ -166,7 +166,7 @@ struct ProjectsMenuPage: View {
       let created = try await api.get("/api/v1/tasks/projects", "POST", [
         "name": trimmed,
         "teamId": api.teamID,
-        "visibility": newVisibility,
+        "visibility": newVisibility
       ])
       showCreate = false
       toast = NessieToast(projectsText("boardSettings.saved"))

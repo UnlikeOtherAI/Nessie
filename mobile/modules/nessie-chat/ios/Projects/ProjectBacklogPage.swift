@@ -22,9 +22,9 @@ struct ProjectBacklogPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       ProjectSectionTabs(projectID: projectID, active: .backlog, navigate: navigate)
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { data in
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { data in
         let moveTargets = data.iterations.filter { $0["status"].text != "completed" }
         ForEach(data.iterations, id: \.id) { sprint in
           sprintCard(sprint, allTasks: data.tasks, targets: moveTargets, canWrite: data.canWrite)
@@ -42,7 +42,7 @@ struct ProjectBacklogPage: View {
             }
           }
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       if case .loaded(let data) = phase, data.canWrite {
@@ -92,7 +92,7 @@ struct ProjectBacklogPage: View {
     let summary = projectsText("backlog.iterationSummary", [
       "done": String(sprint["pointsDone"].count),
       "total": String(sprint["pointsTotal"].count),
-      "tasks": String(sprint["taskCount"].count),
+      "tasks": String(sprint["taskCount"].count)
     ])
     return VStack(alignment: .leading, spacing: NessieSpace.s8) {
       NessieCard {
@@ -156,7 +156,7 @@ struct ProjectBacklogPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let seg = ClientsLink.segment(projectID)
@@ -184,7 +184,7 @@ struct ProjectBacklogPage: View {
     defer { creating = false }
     do {
       _ = try await api.get("/api/v1/tasks/projects/" + ClientsLink.segment(projectID) + "/iterations", "POST", [
-        "name": name,
+        "name": name
       ])
       showCreateSprint = false
       toast = NessieToast(projectsText("boardSettings.saved"))

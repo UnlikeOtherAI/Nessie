@@ -14,11 +14,11 @@ struct ProjectDashboardsListPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       ProjectSectionTabs(projectID: projectID, active: .dashboards, navigate: navigate)
       NessieSearchField(text: $query, placeholder: projectsText("dashboardList.search"))
         .nessiePageMargin()
-      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }) { data in
+      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }, content: { data in
         let items = filtered(data.items)
         if items.isEmpty {
           NessieEmptyState(
@@ -43,7 +43,7 @@ struct ProjectDashboardsListPage: View {
             }
           }
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       NessieFAB(.plus, label: projectsText("dashboardList.blank")) { Task { await createBlank() } }
@@ -60,7 +60,7 @@ struct ProjectDashboardsListPage: View {
     return items.filter { $0["title"].text.localizedCaseInsensitiveContains(term) }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     let path = "/api/v1/integrations/dashboards?projectId=" + ClientsLink.segment(projectID)
     await loader.load(api: api, path: path, errorKey: "dashboardList.loadError")
   }
@@ -72,7 +72,7 @@ struct ProjectDashboardsListPage: View {
     do {
       let created = try await api.get("/api/v1/integrations/dashboards", "POST", [
         "projectId": projectID,
-        "title": projectsText("dashboardList.untitled"),
+        "title": projectsText("dashboardList.untitled")
       ])
       if !created.id.isEmpty { navigate(ProjectsRoute.dashboard(projectID, created.id)) }
     } catch {
@@ -95,8 +95,8 @@ struct ProjectDashboardDetailPage: View {
   @State private var revision = 0
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
-      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }) { dash in
+    NessieScreen(surface: .grouped, onRefresh: reload) {
+      NessieLoadState(loader.phase, skeleton: .cards, retry: { revision += 1 }, content: { dash in
         NessiePageHeader(dash["title"].text, subtitle: DevTime.relative(dash["updatedAt"].text))
         let widgets = dash["widgets"].items
         if widgets.isEmpty {
@@ -106,7 +106,7 @@ struct ProjectDashboardDetailPage: View {
             widgetCard(widget)
           }
         }
-      }
+      })
     }
     .navigationTitle(navTitle)
     .toolbar {
@@ -164,7 +164,7 @@ struct ProjectDashboardDetailPage: View {
     .nessiePageMargin()
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     let seg = ClientsLink.segment(dashboardID)
     await loader.load(api: api, path: "/api/v1/integrations/dashboards/" + seg, errorKey: "dashboardList.loadError")
     if case .loaded(let dash) = loader.phase {

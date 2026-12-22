@@ -35,15 +35,15 @@ struct ProjectBoardSettingsPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       NessieTabStrip(selection: $tab, tabs: [
         NessieTab("general", projectsText("boardSettings.general")),
         NessieTab("columns", projectsText("boardSettings.columns")),
         NessieTab("labels", projectsText("boardSettings.labels")),
         NessieTab("types", projectsText("taskTypes.title")),
-        NessieTab("watchers", projectsText("boardSettings.watchers")),
+        NessieTab("watchers", projectsText("boardSettings.watchers"))
       ])
-      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }) { data in
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { data in
         switch tab {
         case "columns": columnsTab(data.board)
         case "labels": labelsTab(data.labels)
@@ -51,7 +51,7 @@ struct ProjectBoardSettingsPage: View {
         case "watchers": watchersTab(data.watchers)
         default: generalTab()
         }
-      }
+      })
     }
     .navigationTitle(projectsText("boardSettings.title"))
     .nessieToast($toast)
@@ -134,7 +134,7 @@ struct ProjectBoardSettingsPage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let pSeg = ClientsLink.segment(projectID)

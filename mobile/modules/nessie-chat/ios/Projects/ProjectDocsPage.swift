@@ -27,7 +27,7 @@ struct ProjectDocsPage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       if let projectID {
         ProjectSectionTabs(projectID: projectID, active: .docs, navigate: navigate)
       }
@@ -42,7 +42,7 @@ struct ProjectDocsPage: View {
           ) { navigate(ProjectsRoute.project(projectID, tab: "docs") + "/tables") }
         }
       }
-      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }) { state in
+      NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { state in
         if currentFolderID != nil {
           NessieSection {
             NessieListRow(projectsText("common.back"), leading: .icon(.arrowLeft)) {
@@ -72,7 +72,7 @@ struct ProjectDocsPage: View {
             }
           }
         }
-      }
+      })
     }
     .overlay(alignment: .bottomTrailing) {
       if case .loaded = phase {
@@ -133,7 +133,7 @@ struct ProjectDocsPage: View {
     return all.filter { $0["parentPageId"].text.isEmpty }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let space: ChatValue
@@ -261,7 +261,7 @@ struct DocumentReaderSheet: View {
     do {
       _ = try await api.get("/api/v1/knowledge/pages/" + ClientsLink.segment(page.id), "PATCH", [
         "title": title.trimmingCharacters(in: .whitespacesAndNewlines),
-        "body": bodyText,
+        "body": bodyText
       ])
       onClose()
     } catch {

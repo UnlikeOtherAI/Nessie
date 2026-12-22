@@ -237,7 +237,7 @@ struct ProjectTicketSheet: View {
   private func toggleChecklistItem(_ itemID: String, done: Bool) async {
     guard let id = taskID else { return }
     _ = try? await api.get("/api/v1/tasks/" + ClientsLink.segment(id) + "/checklist", "PATCH", [
-      "action": "toggle", "itemId": itemID, "done": done,
+      "action": "toggle", "itemId": itemID, "done": done
     ])
     await load()
   }
@@ -247,7 +247,7 @@ struct ProjectTicketSheet: View {
     guard let id = taskID, !text.isEmpty else { return }
     newCheckItem = ""
     _ = try? await api.get("/api/v1/tasks/" + ClientsLink.segment(id) + "/checklist", "PATCH", [
-      "action": "add", "text": text,
+      "action": "add", "text": text
     ])
     await load()
   }
