@@ -100,6 +100,37 @@ private struct NessieBarButton: View {
   }
 }
 
+private struct NessieHostDressesBarKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// True inside a UIKit navigation controller that colours its own bar for every screen. `nessieTopBar`
+  /// then gives the bar only a title and its buttons. Colouring it again would turn the arrow of the
+  /// system's Back light on glass that is pale too, which cannot be read.
+  public var nessieHostDressesBar: Bool {
+    get { self[NessieHostDressesBarKey.self] }
+    set { self[NessieHostDressesBarKey.self] = newValue }
+  }
+}
+
+/// The bar's own colours, where no host sets them.
+private struct NessieBarDress: ViewModifier {
+  @Environment(\.nessieHostDressesBar) private var hostDressesBar
+  let palette: NessiePalette
+
+  func body(content: Content) -> some View {
+    if hostDressesBar {
+      content
+    } else {
+      content
+        .toolbarBackground(palette.surface, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarColorScheme(palette.scheme, for: .navigationBar)
+    }
+  }
+}
+
 private struct NessieTopBarModifier: ViewModifier {
   @Environment(\.nessieTheme) private var theme
   @Environment(\.nessieStrings) private var strings
@@ -122,9 +153,7 @@ private struct NessieTopBarModifier: ViewModifier {
     content
       .navigationTitle(title)
       .navigationBarTitleDisplayMode(.inline)
-      .toolbarBackground(palette.surface, for: .navigationBar)
-      .toolbarBackground(.visible, for: .navigationBar)
-      .toolbarColorScheme(palette.scheme, for: .navigationBar)
+      .modifier(NessieBarDress(palette: palette))
       .toolbar {
         ToolbarItem(placement: .topBarLeading) { leadingButton.nessieScope(.bar) }.nessiePlainBarItem()
         ToolbarItemGroup(placement: .topBarTrailing) {
@@ -156,6 +185,7 @@ extension View {
   /// Dresses the system navigation bar of this screen: title, bar colours, at most two actions and “More”.
   /// The system supplies Back; pass `.close` or `.menu` for a screen at the root of a cover or a section.
   /// `primary` is the action that finishes the screen, such as Send, and stands outermost.
+  /// Where a UIKit host already colours the bar, it sets `nessieHostDressesBar`.
   public func nessieTopBar(
     _ title: String, leading: NessieBarLeading = .none, actions: [NessieBarAction] = [],
     overflow: [[NessieMenuItem]] = [], primary: NessieBarAction? = nil

@@ -161,7 +161,8 @@ For a page that is one letter, use the proposed `NessieInlineField` rows, then
 the editor has the focus: a bottom `safeAreaInset` in SwiftUI, `floating` in Compose, `bottomBar`
 in React Native. The editor grows with its text, so the page is the only thing that
 scrolls. `NessieTopBar` takes the page's main action as `primary`, drawn last on the trailing
-side.
+side. The iOS app's stack colours one navigation bar for every screen and sets
+`nessieHostDressesBar`, so `nessieTopBar` adds only the title and the buttons there.
 
 The Containers gallery shows `NessieHTMLPreview`. Instantiate the document renderer only
 when the person opens the content. Keep scripts, form submission and external resources off.
