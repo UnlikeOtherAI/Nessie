@@ -175,7 +175,8 @@
     "privacy": "Privaatsus",
     "terms": "Tingimused",
     "cookiePreferences": "Küpsiste eelistused",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Litsents"
   },
   "pages": {
     "siteAgents": {

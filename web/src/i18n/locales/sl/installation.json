@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Prilepite ta navodila v Claude ali Codex",
+    "copy": "Kopiraj navodila",
+    "copied": "Kopirano",
+    "manual": "Ročno kopirajte izbrano besedilo.",
+    "task": "Namesti Nessie na moj strežnik in uporabi UnlikeOtherAuthenticator za prijavo, organizacije in ekipe. Najprej me vprašaj za domeno, strežnik in e-poštni naslov skrbnika. Povsod zamenjaj example.com.",
+    "safety": "Preglej oba repozitorija in mi pred spremembo DNS ali obstoječih storitev pokaži načrt. Zaupnih podatkov ne zapisuj v klepet ali Git. Vodi me skozi odobritev integracije v UOA.",
+    "checks": "Preveri HTTPS, /api/health/ready, prijavo in dostop do ekipe. Navedi delujoče naslove in povej, česa nisi mogel preveriti.",
+    "access": "UOA mora imeti dostop do podpisane konfiguracije in javnih ključev API-ja prek HTTPS na javnem naslovu. Če ima API le zasebni naslov, preizkusi storitve ločeno in mi povej, kaj preprečuje prijavo."
+  },
   "needs": {
     "heading": "Zaženite Nessie na svojem računalniku",
     "intro": "Če želite računalnik povezati z obstoječo ekipo, <computers>namestite Nessie Computer</computers>. Če želite zagnati celotno platformo, sledite spodnjim korakom.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Nastavljanje sklepanja",
     "chat": "Klepet je združljiv z OpenAI. <code>NESSIE_MODEL_BASE_URL</code> je končna točka, <code>NESSIE_MODEL_API_KEY</code> nosilec, <code>NESSIE_MODEL_PROVIDER</code> pa poimenuje vmesnik – Nessie ima prevedene vmesnike za <code>openai</code>, <code>kimi</code> in <code>deepseek</code>, vse drugo pa gre prek splošnega priklopnika, združljivega z OpenAI. <code>NESSIE_MODEL_NAME</code> nastavi privzeti model namestitve, ki ga izbira posameznega agenta še vedno prevlada.",
-    "embeddings": "<strong>Vgradnje so usmerjene ločeno</strong>, ker ponudnik klepeta morda sploh ne ponuja vgradenj – DeepSeek, na primer, nima končne točke za vgradnje. Vsako nenastavljeno polje <code>NESSIE_EMBEDDING_*</code> podeduje ponudnika klepeta, zato namestitev, ki jih nobenega ne nastavi, vgrajuje prek končne točke klepeta. Nastavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> in, na posredniku, ki usmerja po storitvi, segment storitve, kadar ponudnik klepeta ne more vgrajevati. Če to narobe nastavite, ne odpove glasno, ampak tiho: priklic spomina in iskanje v bazi znanja se zmanjšata na leksikalni kanal in nadaljujeta, pri tem pa beležita <code>kb_search: query embedding failed</code>.",
-    "accounting": "Lastno obračunavanje porabe Nessie – knjiga žetonov za organizacijo in proračunska opozorila – ni odvisno od tega, na katero končno točko ga usmerite, in deluje enako, ne glede na to, ali je nastavljeno podpisano pripisovanje posameznega klica."
+    "embeddings": "<strong>Vgradnje so usmerjene ločeno</strong>, ker ponudnik klepeta morda sploh ne ponuja vgradenj – DeepSeek, na primer, nima končne točke za vgradnje. Vsako nenastavljeno polje <code>NESSIE_EMBEDDING_*</code> podeduje ponudnika klepeta, zato namestitev, ki jih nobenega ne nastavi, vgrajuje prek končne točke klepeta. Nastavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> in, na posredniku, ki usmerja po storitvi, segment storitve, kadar ponudnik klepeta ne more vgrajevati. Če to narobe nastavite, ne odpove glasno, ampak tiho: priklic spomina in iskanje v bazi znanja se zmanjšata na leksikalni kanal in nadaljujeta, pri tem pa beležita <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Ko odprete Nessie na telefonu ali tablici, se med nalaganjem na sredini prikaže ikona aplikacije, ki nato gladko preide naravnost v vaš meni. V iPhonu se seja samodejno obnovi, ko odprete kanale. Če se morate znova prijaviti, aplikacija odpre prijavni zaslon. Vsi zavihki uporabljajo isto prijavo. Na vrhu izberite ekipo, da jo zamenjate v celotni aplikaciji. Ko v eni napravi spremenite temo ali način osredotočenosti, je sprememba vidna tudi v drugih napravah, v katere ste prijavljeni.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Postavitev za domeno, s TLS",
-    "origins": "Namestitev streže tri imena: javno spletno mesto, skrbniško ploščo in API. <strong>Izvora skrbniške plošče in API-ja nista zamenljiva.</strong> <code>Dockerfile.admin</code> med gradnjo vgradi <code>VITE_API_BASE_URL</code> v paket, zato mora biti vsak zgrajen artefakt skrbniške plošče – tudi namizna gradnja, ki ga vsebuje – zgrajen proti izvoru API-ja. Če ga zgradite proti lastnemu izvoru skrbniške plošče, se <code>/api/auth/providers</code> razreši v HTML lupino skrbniške plošče, prijava pa obtiči pri »Loading providers...«.",
+    "origins": "<strong>Izvora skrbniške plošče in API-ja nista zamenljiva.</strong> <code>Dockerfile.admin</code> med gradnjo vgradi <code>VITE_API_BASE_URL</code> v paket, zato mora biti vsak zgrajen artefakt skrbniške plošče – tudi namizna gradnja, ki ga vsebuje – zgrajen proti izvoru API-ja. Če ga zgradite proti lastnemu izvoru skrbniške plošče, se <code>/api/auth/providers</code> razreši v HTML lupino skrbniške plošče, prijava pa obtiči pri »Loading providers...«.",
     "proxy": "V produkciji TLS konča Caddy, ki pridobi potrdila za posamezna gostiteljska imena prek HTTP-01 in za to ne potrebuje vtičnika ponudnika DNS. Posrednik usmerite na vsebnika skrbniške plošče in spletnega mesta na vratih 80 ter na API na njegovih notranjih vratih.",
     "hops": "V <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> vnesite število posredniških strežnikov pred API-jem, v <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> pa njihove naslove IP, obsege CIDR ali imena storitev, na primer <code>dns:proxy</code>. Privzeto so zaupanja vredni le naslovi povratne zanke. Pri privzeti vrednosti 0 skokov API omejuje poskuse prijave glede na naslov povezave.",
-    "subdomains": "Vsaka organizacija in ekipa na svoji poddomeni je mogoča in privzeto izklopljena. Ureja jo <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; če ni nastavljena, najemniki sploh niso usmerjeni po imenu gostitelja, vrata za izdajo potrdil <code>NESSIE_TLS_CHECK_KEY</code> pa zavrnejo vse, dokler ni nastavljena – kar je prava privzeta vrednost za namestitev, ki te funkcije ne uporablja.",
+    "subdomains": "Za uporabo poddomen organizacij nastavite <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Prvi del poti v naslovu URL določa ekipo. Za izdajo potrdil na zahtevo nastavite enako vrednost <code>NESSIE_TLS_CHECK_KEY</code> v posredniškem strežniku in v API-ju.",
     "health": {
       "heading": "Preverjanja zdravja",
       "columns": {

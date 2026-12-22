@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Waħħal dawn l-istruzzjonijiet fi Claude jew Codex",
+    "copy": "Ikkopja l-istruzzjonijiet",
+    "copied": "Ikkupjat",
+    "manual": "Ikkopja t-test magħżul manwalment.",
+    "task": "Installa Nessie fuq is-server tiegħi b’UnlikeOtherAuthenticator għad-dħul, l-organizzazzjonijiet u t-timijiet. L-ewwel staqsini għad-dominju, is-server u l-indirizz elettroniku tal-amministratur. Ibdel example.com kull fejn jidher.",
+    "safety": "Iċċekkja ż-żewġ repożitorji u urini l-pjan qabel tibdel id-DNS jew is-servizzi eżistenti. Tiktibx sigrieti fiċ-chat jew f’Git. Urini kif napprova l-integrazzjoni f’UOA.",
+    "checks": "Ivverifika HTTPS, /api/health/ready, id-dħul u l-aċċess għal tim. Agħtini l-indirizzi li jaħdmu u għidli x’ma stajtx tivverifika.",
+    "access": "UOA jeħtieġ aċċess permezz ta’ HTTPS fuq indirizz pubbliku għall-konfigurazzjoni ffirmata u ċ-ċwievet pubbliċi tal-API. Jekk l-API għandha biss indirizz privat, ittestja s-servizzi separatament u għidli x’qed iżommni milli nidħol."
+  },
   "needs": {
     "heading": "Ħaddem Nessie fuq il-magna tiegħek",
     "intro": "Biex tqabbad kompjuter ma’ tim eżistenti, <computers>installa Nessie Computer</computers>. Biex tħaddem il-pjattaforma kollha, segwi l-passi hawn taħt.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Konfigurazzjoni tal-inferenza",
     "chat": "Iċ-chat huwa kompatibbli ma’ OpenAI. <code>NESSIE_MODEL_BASE_URL</code> huwa l-endpoint, <code>NESSIE_MODEL_API_KEY</code> iċ-ċavetta bearer, u <code>NESSIE_MODEL_PROVIDER</code> isem l-adapter — Nessie tinkludi adapters għal <code>openai</code>, <code>kimi</code> u <code>deepseek</code>, u taċċessa kull ħaġa oħra permezz tal-konnettur ġeneriku kompatibbli ma’ OpenAI. <code>NESSIE_MODEL_NAME</code> jistabbilixxi l-mudell awtomatiku tal-iskjerament, li jibqa’ taħt l-għażla tal-mudell speċifika ta’ aġent individwali.",
-    "embeddings": "<strong>L-embeddings jintbagħtu separatament</strong>, għax il-fornitur taċ-chat jaf ma joffrihom xejn — DeepSeek, pereżempju, ma għandux endpoint tal-embeddings. Kull qasam <code>NESSIE_EMBEDDING_*</code> li ma jkunx issettjat jieħu l-valur mill-fornitur taċ-chat, għalhekk skjerament li ma jistabbilixxi ebda wieħed minnhom joħloq embeddings permezz tal-endpoint taċ-chat. Jekk il-fornitur taċ-chat ma jistax joħloq embeddings, issettja <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> u, fuq proxy li jidderieġi skont is-servizz, is-segment tas-servizz. Żball f’dan ifalli fis-skiet: it-tfittxija tal-memorja u tal-bażi tal-għarfien tiddegrada għal tqabbil lessikali u tkompli, waqt li tirreġistra <code>kb_search: query embedding failed</code>.",
-    "accounting": "Il-kontabilità tal-infiq ta’ Nessie stess — ir-reġistru tat-tokens għal kull organizzazzjoni u t-twissijiet tal-baġit — ma tinbidilx skont l-endpoint magħżul u taħdem bl-istess mod kemm jekk tkun ikkonfigurata attribuzzjoni ffirmata għal kull talba kif ukoll jekk le."
+    "embeddings": "<strong>L-embeddings jintbagħtu separatament</strong>, għax il-fornitur taċ-chat jaf ma joffrihom xejn — DeepSeek, pereżempju, ma għandux endpoint tal-embeddings. Kull qasam <code>NESSIE_EMBEDDING_*</code> li ma jkunx issettjat jieħu l-valur mill-fornitur taċ-chat, għalhekk skjerament li ma jistabbilixxi ebda wieħed minnhom joħloq embeddings permezz tal-endpoint taċ-chat. Jekk il-fornitur taċ-chat ma jistax joħloq embeddings, issettja <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> u, fuq proxy li jidderieġi skont is-servizz, is-segment tas-servizz. Żball f’dan ifalli fis-skiet: it-tfittxija tal-memorja u tal-bażi tal-għarfien tiddegrada għal tqabbil lessikali u tkompli, waqt li tirreġistra <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Meta tiftaħ Nessie fuq telefon jew tablet, tidher l-ikona ċentrata tal-app waqt li tkun qed tillowdja u tisparixxi bil-mod direttament fil-menù tiegħek. Fuq l-iPhone, is-sessjoni tiegħek tiġi rrestawrata awtomatikament meta tiftaħ il-kanali. Jekk ikollok bżonn terġa’ tidħol, l-app tiftaħ l-iskrin tad-dħul. It-tabs kollha jużaw l-istess sessjoni. Agħżel tim fin-naħa ta’ fuq biex tibdel it-tim fl-app kollha. Meta tibdel it-tema jew il-mod ta’ konċentrazzjoni fuq apparat wieħed, il-bidla tidher ukoll fuq l-apparati l-oħra fejn tkun illoggjat.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Tqegħid wara dominju b’TLS",
-    "origins": "Skjerament juża tliet ismijiet: is-sit pubbliku, l-amministrazzjoni u l-API. <strong>L-oriġini tal-amministrazzjoni u dik tal-API ma jistgħux jintużaw minflok xulxin.</strong> <code>Dockerfile.admin</code> jdaħħal <code>VITE_API_BASE_URL</code> fil-pakkett waqt il-build, għalhekk kull artefatt tal-amministrazzjoni mibni — inkluż build tad-desktop li jinkorporah — irid jinbena bl-oriġini tal-API. Jekk jinbena bl-oriġini tal-amministrazzjoni, <code>/api/auth/providers</code> jirritorna l-qoxra HTML tal-amministrazzjoni u l-login jibqa’ mwaħħal fuq “Qed jitgħabbew il-fornituri...”.",
+    "origins": "<strong>L-oriġini tal-amministrazzjoni u dik tal-API ma jistgħux jintużaw minflok xulxin.</strong> <code>Dockerfile.admin</code> jdaħħal <code>VITE_API_BASE_URL</code> fil-pakkett waqt il-build, għalhekk kull artefatt tal-amministrazzjoni mibni — inkluż build tad-desktop li jinkorporah — irid jinbena bl-oriġini tal-API. Jekk jinbena bl-oriġini tal-amministrazzjoni, <code>/api/auth/providers</code> jirritorna l-qoxra HTML tal-amministrazzjoni u l-login jibqa’ mwaħħal fuq “Qed jitgħabbew il-fornituri...”.",
     "proxy": "Fil-produzzjoni, Caddy itemm TLS, jikseb ċertifikati għal kull hostname permezz ta’ HTTP-01 u ma jeħtieġx plugin ta’ fornitur DNS. Iddirieġi l-proxy lejn il-kontenituri tal-amministrazzjoni u tas-sit fuq port 80 u lejn l-API fuq il-port intern tagħha.",
     "hops": "F’<code>NESSIE_API_TRUSTED_PROXY_HOPS</code> daħħal in-numru ta’ proxies quddiem l-API u f’<code>NESSIE_API_TRUSTED_PROXY_PEERS</code> daħħal l-indirizzi IP tagħhom, il-firxiet CIDR jew ismijiet ta’ servizzi bħal <code>dns:proxy</code>. B’mod awtomatiku jiġu fdati biss l-indirizzi ta’ loopback. Meta l-għadd ta’ hops ikun 0, il-valur awtomatiku, l-API tillimita t-tentattivi ta’ dħul skont l-indirizz tal-konnessjoni.",
-    "subdomains": "Huwa possibbli li kull organizzazzjoni u tim jingħata subdomain tiegħu, iżda din il-karatteristika hija mitfija awtomatikament. Tikkontrollaha <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; jekk ma tkunx issettjata, it-tenants ma jiġu diretti skont l-hostname xejn. Il-kontroll tal-ħruġ taċ-ċertifikati <code>NESSIE_TLS_CHECK_KEY</code> jirrifjuta kollox sakemm ma tkunx issettjata — l-għażla t-tajba għal skjerament li ma jużax din il-karatteristika.",
+    "subdomains": "Issettja <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> biex tuża sottodominju għal kull organizzazzjoni. L-ewwel parti tal-mogħdija tal-URL tidentifika t-tim. Biex jinħarġu ċertifikati fuq talba, agħti l-istess valur lil <code>NESSIE_TLS_CHECK_KEY</code> fuq il-proxy u fl-API.",
     "health": {
       "heading": "Kontrolli tas-saħħa",
       "columns": {

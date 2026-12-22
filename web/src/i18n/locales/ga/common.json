@@ -175,7 +175,8 @@
     "privacy": "Príobháideachas",
     "terms": "Téarmaí",
     "cookiePreferences": "Roghanna fianán",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Ceadúnas"
   },
   "pages": {
     "siteAgents": {

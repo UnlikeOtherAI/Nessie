@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Paste this prompt into Claude or Codex",
+    "copy": "Copy prompt",
+    "copied": "Copied",
+    "manual": "Copy the selected text manually.",
+    "task": "Deploy Nessie on my server with UnlikeOtherAuthenticator for sign-in, organisations and teams. Ask me for my domain, server and admin email first. Replace example.com throughout.",
+    "safety": "Check both repositories and show me the plan before changing DNS or existing services. Keep secrets out of chat and Git. Guide me through approving the integration in UOA.",
+    "checks": "Verify HTTPS, /api/health/ready, sign-in and access to a team. Give me the working URLs and list anything you could not verify.",
+    "access": "UOA needs public HTTPS access to the API’s signed configuration and public keys. If the API only has a private address, test the services separately and tell me what blocks sign-in."
+  },
   "needs": {
     "heading": "Run Nessie on your own machine",
     "intro": "To connect a computer to an existing team, <computers>install Nessie Computer</computers>. To run the whole platform, follow the steps below.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Configuring inference",
     "chat": "Chat is OpenAI-compatible. <code>NESSIE_MODEL_BASE_URL</code> is the endpoint, <code>NESSIE_MODEL_API_KEY</code> the bearer, and <code>NESSIE_MODEL_PROVIDER</code> names the adapter — Nessie compiles adapters for <code>openai</code>, <code>kimi</code> and <code>deepseek</code>, and reaches anything else through the generic OpenAI-compatible connector. <code>NESSIE_MODEL_NAME</code> sets the deployment’s default model, which an individual agent’s own model selection still outranks.",
-    "embeddings": "<strong>Embeddings are routed separately</strong>, because the chat provider may not serve them at all — DeepSeek, for instance, has no embeddings endpoint. Every unset <code>NESSIE_EMBEDDING_*</code> field inherits the chat provider, so a deployment that sets none of them embeds through the chat endpoint. Set <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> and, on a proxy that routes by service, the service segment, when the chat provider cannot embed. Getting this wrong fails quietly rather than loudly: memory recall and knowledge-base search degrade to a lexical channel and carry on, logging <code>kb_search: query embedding failed</code> as they go.",
-    "accounting": "Nessie’s own spend accounting — the per-organisation token ledger and budget alerts — is unaffected by which endpoint you point it at, and works identically whether or not signed per-call attribution is configured."
+    "embeddings": "<strong>Embeddings are routed separately</strong>, because the chat provider may not serve them at all — DeepSeek, for instance, has no embeddings endpoint. Every unset <code>NESSIE_EMBEDDING_*</code> field inherits the chat provider, so a deployment that sets none of them embeds through the chat endpoint. Set <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> and, on a proxy that routes by service, the service segment, when the chat provider cannot embed. Getting this wrong fails quietly rather than loudly: memory recall and knowledge-base search degrade to a lexical channel and carry on, logging <code>kb_search: query embedding failed</code> as they go."
   },
   "signIn": {
     "mobileLaunch": "When you open Nessie on a phone or tablet, the centred app icon appears while the app loads and fades straight into your menu. On iPhone, Channels restores your session automatically. If you need to sign in again, the app opens sign-in for you. All tabs use the same sign-in. Use the team selector at the top to change teams across the app. When you change your theme or Focus mode on one device, your other signed-in devices update too.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Putting it behind a domain, with TLS",
-    "origins": "A deployment serves three names: the public site, the admin, and the API. <strong>The admin and the API origins are not interchangeable.</strong> <code>Dockerfile.admin</code> bakes <code>VITE_API_BASE_URL</code> into the bundle at build time, so every built admin artifact — including a desktop build that embeds it — must be built against the API origin. Build it against the admin’s own origin and <code>/api/auth/providers</code> resolves to the admin’s HTML shell, leaving login stuck on “Loading providers...”.",
+    "origins": "<strong>The admin and the API origins are not interchangeable.</strong> <code>Dockerfile.admin</code> bakes <code>VITE_API_BASE_URL</code> into the bundle at build time, so every built admin artifact — including a desktop build that embeds it — must be built against the API origin. Build it against the admin’s own origin and <code>/api/auth/providers</code> resolves to the admin’s HTML shell, leaving login stuck on “Loading providers...”.",
     "proxy": "Production terminates TLS at Caddy, which obtains per-hostname certificates over HTTP-01 and needs no DNS-provider plugin for that. Point the proxy at the admin and web containers on port 80 and at the API on its internal port.",
     "hops": "Set <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> to the number of proxies in front of the API and <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> to their IP addresses, CIDR ranges or service names such as <code>dns:proxy</code>. The default peer is loopback. With the default hop count of 0, the API uses the socket address for login rate limits.",
-    "subdomains": "Serving each organisation and team at its own subdomain is possible and off by default. It is governed by <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>, unset means tenants are not routed by hostname at all, and the certificate-issuance gate <code>NESSIE_TLS_CHECK_KEY</code> refuses everything while it is unset — which is the right default for a deployment that does not use the feature.",
+    "subdomains": "Set <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> to use organisation subdomains. The first part of the URL path identifies the team. For certificates issued on demand, set the same <code>NESSIE_TLS_CHECK_KEY</code> on the proxy and the API.",
     "health": {
       "heading": "Health checks",
       "columns": {

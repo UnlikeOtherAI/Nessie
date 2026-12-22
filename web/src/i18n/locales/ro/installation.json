@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Lipește aceste instrucțiuni în Claude sau Codex",
+    "copy": "Copiază instrucțiunile",
+    "copied": "Copiat",
+    "manual": "Copiază manual textul selectat.",
+    "task": "Instalează Nessie pe serverul meu cu UnlikeOtherAuthenticator pentru autentificare, organizații și echipe. Întreabă-mă mai întâi despre domeniu, server și adresa de e-mail a administratorului. Înlocuiește example.com peste tot.",
+    "safety": "Verifică ambele depozite de cod și arată-mi planul înainte să modifici DNS-ul sau serviciile existente. Nu scrie secrete în chat sau în Git. Îndrumă-mă pentru a aproba integrarea în UOA.",
+    "checks": "Verifică HTTPS, /api/health/ready, autentificarea și accesul la o echipă. Dă-mi adresele care funcționează și spune-mi ce nu ai putut verifica.",
+    "access": "UOA trebuie să poată prelua prin HTTPS configurația semnată și cheile publice ale API-ului de la o adresă publică. Dacă API-ul are doar o adresă privată, testează serviciile separat și spune-mi ce împiedică autentificarea."
+  },
   "needs": {
     "heading": "Rulați Nessie pe propriul computer",
     "intro": "Pentru a conecta un computer la o echipă existentă, <computers>instalați Nessie Computer</computers>. Pentru a rula întreaga platformă, urmați pașii de mai jos.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Configurarea inferenței",
     "chat": "Chat-ul este compatibil cu OpenAI. <code>NESSIE_MODEL_BASE_URL</code> este endpoint-ul, <code>NESSIE_MODEL_API_KEY</code> tokenul bearer, iar <code>NESSIE_MODEL_PROVIDER</code> numește adaptorul — Nessie compilează adaptoare pentru <code>openai</code>, <code>kimi</code> și <code>deepseek</code> și ajunge la orice altceva prin conectorul generic compatibil cu OpenAI. <code>NESSIE_MODEL_NAME</code> setează modelul implicit al implementării, pe care îl depășește alegerea proprie a modelului fiecărui agent.",
-    "embeddings": "<strong>Embedding-urile sunt rutate separat</strong>, pentru că furnizorul de chat s-ar putea să nu le ofere deloc — DeepSeek, de exemplu, nu are endpoint pentru embedding-uri. Fiecare câmp <code>NESSIE_EMBEDDING_*</code> nesetat moștenește furnizorul de chat, deci o implementare care nu setează niciunul face embedding-uri prin endpoint-ul de chat. Setați <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> și, pe un proxy care rutează după serviciu, segmentul de serviciu, atunci când furnizorul de chat nu poate face embedding. Greșeala aici eșuează discret, nu zgomotos: reamintirea din memorie și căutarea în baza de cunoștințe se degradează la un canal lexical și continuă, înregistrând <code>kb_search: query embedding failed</code> pe parcurs.",
-    "accounting": "Contabilitatea proprie a Nessie privind cheltuielile — registrul de tokenuri pe organizație și alertele de buget — nu depinde de endpoint-ul către care îndreptați, iar funcționează identic indiferent dacă este configurată atribuirea semnată pe apel sau nu."
+    "embeddings": "<strong>Embedding-urile sunt rutate separat</strong>, pentru că furnizorul de chat s-ar putea să nu le ofere deloc — DeepSeek, de exemplu, nu are endpoint pentru embedding-uri. Fiecare câmp <code>NESSIE_EMBEDDING_*</code> nesetat moștenește furnizorul de chat, deci o implementare care nu setează niciunul face embedding-uri prin endpoint-ul de chat. Setați <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> și, pe un proxy care rutează după serviciu, segmentul de serviciu, atunci când furnizorul de chat nu poate face embedding. Greșeala aici eșuează discret, nu zgomotos: reamintirea din memorie și căutarea în baza de cunoștințe se degradează la un canal lexical și continuă, înregistrând <code>kb_search: query embedding failed</code> pe parcurs."
   },
   "signIn": {
     "mobileLaunch": "Când deschizi Nessie pe un telefon sau o tabletă, în timpul încărcării apare pictograma centrată a aplicației și trece lin direct în meniul tău. Pe iPhone, sesiunea se restabilește automat când deschizi canalele. Dacă trebuie să te conectezi din nou, aplicația deschide ecranul de autentificare. Toate filele folosesc aceeași sesiune. Alege echipa din partea de sus pentru a schimba echipa în toată aplicația. Când schimbi tema sau modul de concentrare pe un dispozitiv, schimbarea apare și pe celelalte dispozitive pe care te-ai autentificat.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Punerea pe un domeniu, cu TLS",
-    "origins": "O implementare servește trei nume: site-ul public, administrarea și API-ul. <strong>Originile administrării și ale API-ului nu sunt interschimbabile.</strong> <code>Dockerfile.admin</code> încorporează <code>VITE_API_BASE_URL</code> în pachet la build, deci fiecare artefact de administrare construit — inclusiv un build desktop care îl încorporează — trebuie construit împotriva originii API-ului. Dacă îl construiți împotriva originii proprii a administrării, <code>/api/auth/providers</code> se rezolvă la cochilia HTML a administrării, iar autentificarea rămâne blocată pe „Loading providers...”.",
+    "origins": "<strong>Originile administrării și ale API-ului nu sunt interschimbabile.</strong> <code>Dockerfile.admin</code> încorporează <code>VITE_API_BASE_URL</code> în pachet la build, deci fiecare artefact de administrare construit — inclusiv un build desktop care îl încorporează — trebuie construit împotriva originii API-ului. Dacă îl construiți împotriva originii proprii a administrării, <code>/api/auth/providers</code> se rezolvă la cochilia HTML a administrării, iar autentificarea rămâne blocată pe „Loading providers...”.",
     "proxy": "În producție, TLS se termină la Caddy, care obține certificate pentru fiecare nume de gazdă prin HTTP-01 și nu are nevoie de un plugin DNS pentru asta. Îndreptați proxy-ul către containerele administrării și ale site-ului pe portul 80 și către API pe portul său intern.",
     "hops": "În <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> introduceți numărul de proxy-uri din fața API-ului, iar în <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> adresele lor IP, intervalele CIDR sau numele serviciilor, de exemplu <code>dns:proxy</code>. Implicit, sunt considerate de încredere doar adresele de loopback. Când numărul de salturi este 0, valoarea implicită, API-ul limitează încercările de autentificare în funcție de adresa conexiunii.",
-    "subdomains": "Servirea fiecărei organizații și echipe pe propriul subdomeniu este posibilă și dezactivată implicit. Este guvernată de <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; nesetată, înseamnă că tenanții nu sunt rutați deloc după numele de gazdă, iar poarta de emitere a certificatelor <code>NESSIE_TLS_CHECK_KEY</code> refuză tot cât timp nu este setată — ceea ce este implicitul corect pentru o implementare care nu folosește funcția.",
+    "subdomains": "Setați <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> pentru a folosi subdomenii pentru organizații. Primul segment al căii URL identifică echipa. Pentru a emite certificate la cerere, setați aceeași valoare pentru <code>NESSIE_TLS_CHECK_KEY</code> pe proxy și în API.",
     "health": {
       "heading": "Verificările de sănătate",
       "columns": {

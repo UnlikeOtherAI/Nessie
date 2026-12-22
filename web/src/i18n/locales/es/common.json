@@ -175,7 +175,8 @@
     "privacy": "Privacidad",
     "terms": "Condiciones",
     "cookiePreferences": "Preferencias de cookies",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licencia"
   },
   "pages": {
     "siteAgents": {

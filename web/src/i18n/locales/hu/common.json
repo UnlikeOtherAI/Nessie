@@ -175,7 +175,8 @@
     "privacy": "Adatvédelem",
     "terms": "Feltételek",
     "cookiePreferences": "Sütibeállítások",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licenc"
   },
   "pages": {
     "siteAgents": {

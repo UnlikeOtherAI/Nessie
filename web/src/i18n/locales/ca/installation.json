@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Enganxa aquestes instruccions a Claude o Codex",
+    "copy": "Copia les instruccions",
+    "copied": "S’han copiat",
+    "manual": "Copia manualment el text seleccionat.",
+    "task": "Instal·la Nessie al meu servidor amb UnlikeOtherAuthenticator per gestionar l’inici de sessió, les organitzacions i els equips. Primer demana’m el domini, el servidor i el correu de l’administrador. Substitueix example.com a tot arreu.",
+    "safety": "Revisa tots dos repositoris i mostra’m el pla abans de modificar el DNS o els serveis existents. No escriguis secrets al xat ni a Git. Guia’m per aprovar la integració a UOA.",
+    "checks": "Comprova HTTPS, /api/health/ready, l’inici de sessió i l’accés a un equip. Dona’m els URL que funcionen i indica què no has pogut verificar.",
+    "access": "UOA ha de poder accedir per HTTPS a la configuració signada i a les claus públiques de l’API en una adreça pública. Si l’API només té una adreça privada, prova els serveis per separat i explica’m què impedeix iniciar sessió."
+  },
   "needs": {
     "heading": "Executa Nessie a la teva màquina",
     "intro": "Per connectar un ordinador a un equip existent, <computers>instal·la Nessie Computer</computers>. Per executar tota la plataforma, segueix els passos següents.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Configurar la inferència",
     "chat": "El xat és compatible amb OpenAI. <code>NESSIE_MODEL_BASE_URL</code> indica l’endpoint, <code>NESSIE_MODEL_API_KEY</code> la credencial bearer i <code>NESSIE_MODEL_PROVIDER</code> el nom de l’adaptador. Nessie inclou adaptadors per a <code>openai</code>, <code>kimi</code> i <code>deepseek</code>; la resta es connecten amb el connector genèric compatible amb OpenAI. <code>NESSIE_MODEL_NAME</code> defineix el model predeterminat del desplegament, tot i que la selecció de model de cada agent té prioritat.",
-    "embeddings": "<strong>Les incrustacions s’encaminen per separat</strong>, perquè pot ser que el proveïdor de xat no les ofereixi; per exemple, DeepSeek no té cap endpoint d’incrustacions. Cada camp <code>NESSIE_EMBEDDING_*</code> que no s’hagi definit hereta el valor del proveïdor de xat. Per tant, si no se’n configura cap, les incrustacions s’envien a l’endpoint de xat. Si el proveïdor de xat no pot generar incrustacions, defineix <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i el segment de servei si el proxy hi encamina les peticions. Si la configuració és incorrecta, l’error no és evident: la recuperació de memòria i la cerca a la base de coneixement es degraden a una cerca lèxica i continuen, mentre registren <code>kb_search: query embedding failed</code>.",
-    "accounting": "El registre de despeses de Nessie —el registre de tokens per organització i les alertes de pressupost— no depèn de l’endpoint seleccionat i funciona igualment tant si configures l’atribució signada de cada crida com si no."
+    "embeddings": "<strong>Les incrustacions s’encaminen per separat</strong>, perquè pot ser que el proveïdor de xat no les ofereixi; per exemple, DeepSeek no té cap endpoint d’incrustacions. Cada camp <code>NESSIE_EMBEDDING_*</code> que no s’hagi definit hereta el valor del proveïdor de xat. Per tant, si no se’n configura cap, les incrustacions s’envien a l’endpoint de xat. Si el proveïdor de xat no pot generar incrustacions, defineix <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i el segment de servei si el proxy hi encamina les peticions. Si la configuració és incorrecta, l’error no és evident: la recuperació de memòria i la cerca a la base de coneixement es degraden a una cerca lèxica i continuen, mentre registren <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Quan obres Nessie en un telèfon o una tauleta, apareix la icona centrada de l’aplicació mentre es carrega i s’esvaeix directament cap al teu menú. A l’iPhone, la secció de canals restaura la sessió automàticament. Si cal tornar a iniciar sessió, l’aplicació obre la pantalla d’inici de sessió. Totes les pestanyes comparteixen la sessió. Utilitza el selector d’equip de la part superior per canviar d’equip a tota l’aplicació. Si canvies el tema o el mode de concentració en un dispositiu, el canvi també es mostra als altres dispositius on has iniciat sessió.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Configurar un domini i TLS",
-    "origins": "Un desplegament utilitza tres noms: el lloc públic, l’administració i l’API. <strong>L’origen de l’administració i el de l’API no són intercanviables.</strong> <code>Dockerfile.admin</code> incorpora <code>VITE_API_BASE_URL</code> al paquet durant la compilació, així que cada paquet d’administració —també el que s’inclou en una aplicació d’escriptori— s’ha de compilar amb l’origen de l’API. Si es compila amb l’origen de l’administració, <code>/api/auth/providers</code> retorna l’estructura HTML de l’administració i l’inici de sessió queda encallat a «S’estan carregant els proveïdors…».",
+    "origins": "<strong>L’origen de l’administració i el de l’API no són intercanviables.</strong> <code>Dockerfile.admin</code> incorpora <code>VITE_API_BASE_URL</code> al paquet durant la compilació, així que cada paquet d’administració —també el que s’inclou en una aplicació d’escriptori— s’ha de compilar amb l’origen de l’API. Si es compila amb l’origen de l’administració, <code>/api/auth/providers</code> retorna l’estructura HTML de l’administració i l’inici de sessió queda encallat a «S’estan carregant els proveïdors…».",
     "proxy": "En producció, Caddy acaba la connexió TLS, obté certificats per nom d’host mitjançant HTTP-01 i no necessita cap complement de proveïdor DNS. Configura el proxy perquè apunti als contenidors d’administració i del lloc web al port 80, i a l’API al seu port intern.",
     "hops": "Indiqueu a <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> el nombre de servidors intermediaris davant de l’API i a <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> les seves adreces IP, els intervals CIDR o noms de servei com <code>dns:proxy</code>. Per defecte només es confia en la interfície de bucle local. Amb el nombre de salts per defecte, 0, l’API limita els intents d’inici de sessió segons l’adreça de la connexió.",
-    "subdomains": "És possible servir cada organització i equip al seu propi subdomini, però aquesta opció està desactivada per defecte. La controla <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; si no es defineix, els tenants no s’encaminen per nom d’host. La comprovació per emetre certificats, <code>NESSIE_TLS_CHECK_KEY</code>, ho rebutja tot mentre no estigui definida, que és l’opció correcta si el desplegament no utilitza aquesta funció.",
+    "subdomains": "Configureu <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> per fer servir subdominis per a les organitzacions. El primer segment del camí de l’URL identifica l’equip. Per emetre certificats a demanda, assigneu el mateix valor a <code>NESSIE_TLS_CHECK_KEY</code> al servidor intermediari i a l’API.",
     "health": {
       "heading": "Comprovacions d’estat",
       "columns": {

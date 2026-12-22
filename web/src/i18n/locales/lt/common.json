@@ -175,7 +175,8 @@
     "privacy": "Privatumas",
     "terms": "Sąlygos",
     "cookiePreferences": "Slapukų nuostatos",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licencija"
   },
   "pages": {
     "siteAgents": {

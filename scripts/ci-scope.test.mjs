@@ -31,6 +31,11 @@ import { resolveActionsHost, resolveForgejoMainBase } from './ci-baseline.mjs';
 import { filterNativeInputs, nativeLockfileChanged } from './native-build-inputs.mjs';
 import { packageScopeForFiles } from './ci-package-scope.mjs';
 
+test('the source licence is an input to the public website image only', () => {
+  assert.equal(isImageInput('web', 'LICENSE'), true);
+  for (const image of ['app', 'admin']) assert.equal(isImageInput(image, 'LICENSE'), false);
+});
+
 test('Dictation app artwork selects desktop verification without server images', () => {
   for (const file of ['assets/dictation/icon.png', 'assets/dictation/icon.ico', 'assets/dictation/icon.icns']) {
     assert.equal(isWindowsNative(file), true, file);

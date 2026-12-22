@@ -175,7 +175,8 @@
     "privacy": "Конфіденційність",
     "terms": "Умови",
     "cookiePreferences": "Налаштування файлів cookie",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Ліцензія"
   },
   "pages": {
     "siteAgents": {

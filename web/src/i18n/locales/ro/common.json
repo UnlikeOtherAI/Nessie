@@ -175,7 +175,8 @@
     "privacy": "Confidențialitate",
     "terms": "Termeni",
     "cookiePreferences": "Preferințele pentru cookie-uri",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licență"
   },
   "pages": {
     "siteAgents": {

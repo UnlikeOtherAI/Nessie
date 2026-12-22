@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Klistra in instruktionen i Claude eller Codex",
+    "copy": "Kopiera instruktion",
+    "copied": "Kopierad",
+    "manual": "Kopiera den markerade texten manuellt.",
+    "task": "Installera Nessie på min server med UnlikeOtherAuthenticator för inloggning, organisationer och team. Fråga först efter domän, server och administratörens e-postadress. Ersätt example.com överallt.",
+    "safety": "Granska båda kodarkiven och visa mig planen innan du ändrar DNS eller befintliga tjänster. Skriv inga hemligheter i chatten eller Git. Visa mig hur jag godkänner integrationen i UOA.",
+    "checks": "Kontrollera HTTPS, /api/health/ready, inloggning och åtkomst till ett team. Ge mig de adresser som fungerar och ange vad du inte kunde verifiera.",
+    "access": "UOA måste kunna hämta API:ets signerade konfiguration och publika nycklar via HTTPS från en publik adress. Om API:et bara har en privat adress, testa tjänsterna var för sig och berätta vad som hindrar inloggning."
+  },
   "needs": {
     "heading": "Kör Nessie på din egen maskin",
     "intro": "För att ansluta en dator till ett befintligt team <computers>installerar du Nessie Computer</computers>. För att köra hela plattformen följer du stegen nedan.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Konfigurera inferens",
     "chat": "Chatt är OpenAI-kompatibel. <code>NESSIE_MODEL_BASE_URL</code> anger ändpunkten, <code>NESSIE_MODEL_API_KEY</code> är bearer-token och <code>NESSIE_MODEL_PROVIDER</code> anger adaptern. Nessie bygger in adaptrar för <code>openai</code>, <code>kimi</code> och <code>deepseek</code>; andra tjänster nås via den generiska OpenAI-kompatibla anslutningen. <code>NESSIE_MODEL_NAME</code> anger driftsättningens standardmodell, men en agents eget modellval har företräde.",
-    "embeddings": "<strong>Inbäddningar skickas separat</strong>, eftersom chattleverantören kanske inte erbjuder dem. DeepSeek har till exempel ingen ändpunkt för inbäddningar. Varje oinställt fält <code>NESSIE_EMBEDDING_*</code> ärver chattleverantören, så om inga anges skapas inbäddningarna via chattändpunkten. Om chattleverantören inte kan skapa inbäddningar anger du <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> och tjänstesegmentet om proxyn dirigerar efter tjänst. En felaktig konfiguration misslyckas tyst: minnesåterkallning och kunskapsbassökning går över till en lexikal kanal och fortsätter, samtidigt som <code>kb_search: query embedding failed</code> loggas.",
-    "accounting": "Nessies egen kostnadsredovisning – tokenliggaren per organisation och budgetvarningarna – påverkas inte av vilken ändpunkt du anger. Den fungerar likadant oavsett om signerad attribution per anrop har konfigurerats."
+    "embeddings": "<strong>Inbäddningar skickas separat</strong>, eftersom chattleverantören kanske inte erbjuder dem. DeepSeek har till exempel ingen ändpunkt för inbäddningar. Varje oinställt fält <code>NESSIE_EMBEDDING_*</code> ärver chattleverantören, så om inga anges skapas inbäddningarna via chattändpunkten. Om chattleverantören inte kan skapa inbäddningar anger du <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> och tjänstesegmentet om proxyn dirigerar efter tjänst. En felaktig konfiguration misslyckas tyst: minnesåterkallning och kunskapsbassökning går över till en lexikal kanal och fortsätter, samtidigt som <code>kb_search: query embedding failed</code> loggas."
   },
   "signIn": {
     "mobileLaunch": "När du öppnar Nessie på en mobil eller surfplatta visas appikonen centrerad medan appen laddas och tonar sedan rakt in i din meny. På iPhone återställs din session automatiskt när du öppnar kanalerna. Om du behöver logga in igen öppnar appen inloggningsskärmen. Alla flikar använder samma inloggning. Använd teamväljaren högst upp för att byta team i hela appen. Om du ändrar tema eller fokusläge på en enhet syns ändringen också på de andra enheter där du är inloggad.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Koppla en domän med TLS",
-    "origins": "En driftsättning använder tre värdnamn: den offentliga webbplatsen, admin-gränssnittet och API:t. <strong>Admin-gränssnittets och API:ts ursprung kan inte bytas mot varandra.</strong> <code>Dockerfile.admin</code> bäddar in <code>VITE_API_BASE_URL</code> i bundlen vid byggtillfället. Därför måste varje byggd admin-artefakt – även en skrivbordsapp som bäddar in den – byggas mot API:ts ursprung. Om den byggs mot admin-gränssnittets eget ursprung leder <code>/api/auth/providers</code> till admin-gränssnittets HTML-skal och inloggningen fastnar på ”Laddar leverantörer …”.",
+    "origins": "<strong>Admin-gränssnittets och API:ts ursprung kan inte bytas mot varandra.</strong> <code>Dockerfile.admin</code> bäddar in <code>VITE_API_BASE_URL</code> i bundlen vid byggtillfället. Därför måste varje byggd admin-artefakt – även en skrivbordsapp som bäddar in den – byggas mot API:ts ursprung. Om den byggs mot admin-gränssnittets eget ursprung leder <code>/api/auth/providers</code> till admin-gränssnittets HTML-skal och inloggningen fastnar på ”Laddar leverantörer …”.",
     "proxy": "I produktion avslutas TLS hos Caddy, som hämtar certifikat per värdnamn via HTTP-01 utan något tillägg för DNS-leverantören. Rikta proxyn mot admin- och webbcontainrarna på port 80 och mot API:t på dess interna port.",
     "hops": "Ange antalet proxyservrar framför API:et i <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> och deras IP-adresser, CIDR-intervall eller tjänstenamn som <code>dns:proxy</code> i <code>NESSIE_API_TRUSTED_PROXY_PEERS</code>. Som standard är endast loopback-adresser betrodda. Med standardvärdet 0 hopp begränsar API:et inloggningsförsök utifrån anslutningens adress.",
-    "subdomains": "Det går att ge varje organisation och team ett eget underdomännamn, men funktionen är avstängd som standard. Den styrs av <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Om värdet saknas dirigeras klienter inte alls efter värdnamn. Kontrollen för certifikatutfärdande, <code>NESSIE_TLS_CHECK_KEY</code>, nekar allt när den saknas – vilket är rätt standard för en driftsättning som inte använder funktionen.",
+    "subdomains": "Ange <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> för att använda underdomäner för organisationer. Den första delen av URL-sökvägen anger teamet. För att utfärda certifikat på begäran behöver <code>NESSIE_TLS_CHECK_KEY</code> ha samma värde i proxyn och i API:et.",
     "health": {
       "heading": "Hälsokontroller",
       "columns": {

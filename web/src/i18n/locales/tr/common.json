@@ -175,7 +175,8 @@
     "privacy": "Gizlilik",
     "terms": "Koşullar",
     "cookiePreferences": "Çerez tercihleri",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Lisans"
   },
   "pages": {
     "siteAgents": {

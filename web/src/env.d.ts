@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
+  readonly NESSIE_LICENCE: string
   readonly VITE_WEB_SENTRY_DSN?: string
   readonly VITE_SENTRY_DSN?: string
   readonly VITE_SENTRY_RELEASE?: string

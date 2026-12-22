@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Ngjitini këto udhëzime në Claude ose Codex",
+    "copy": "Kopjo udhëzimet",
+    "copied": "U kopjua",
+    "manual": "Kopjojeni vetë tekstin e përzgjedhur.",
+    "task": "Instalo Nessie në serverin tim me UnlikeOtherAuthenticator për hyrjen, organizatat dhe ekipet. Fillimisht më pyet për domenin, serverin dhe emailin e administratorit. Zëvendëso example.com kudo.",
+    "safety": "Kontrollo të dyja depot e kodit dhe më trego planin përpara se të ndryshosh DNS-në ose shërbimet ekzistuese. Mos vendos sekrete në bisedë ose në Git. Më udhëzo për miratimin e integrimit në UOA.",
+    "checks": "Verifiko HTTPS, /api/health/ready, hyrjen dhe qasjen në një ekip. Më jep adresat që funksionojnë dhe më thuaj çfarë nuk munde të verifikosh.",
+    "access": "UOA duhet të mund të marrë konfigurimin e nënshkruar dhe çelësat publikë të API-së përmes HTTPS nga një adresë publike. Nëse API-ja ka vetëm një adresë private, testo shërbimet veçmas dhe më thuaj çfarë e pengon hyrjen."
+  },
   "needs": {
     "heading": "Ekzekutoni Nessie në makinën tuaj",
     "intro": "Për të lidhur një kompjuter me një ekip ekzistues, <computers>instaloni Nessie Computer</computers>. Për të ekzekutuar të gjithë platformën, ndiqni hapat më poshtë.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Konfigurimi i inferencës",
     "chat": "Biseda është e pajtueshme me OpenAI. <code>NESSIE_MODEL_BASE_URL</code> është endpoint-i, <code>NESSIE_MODEL_API_KEY</code> është çelësi bearer dhe <code>NESSIE_MODEL_PROVIDER</code> përcakton përshtatësin — Nessie ndërton përshtatës për <code>openai</code>, <code>kimi</code> dhe <code>deepseek</code>, ndërsa të tjerët i arrin përmes lidhësit të përgjithshëm të pajtueshëm me OpenAI. <code>NESSIE_MODEL_NAME</code> cakton modelin e parazgjedhur të vendosjes, por zgjedhja e modelit të një agjenti ka përparësi.",
-    "embeddings": "<strong>Embeddings drejtohen veçmas</strong>, sepse ofruesi i bisedës mund të mos i ofrojë fare — DeepSeek, për shembull, nuk ka endpoint për embeddings. Çdo fushë e pacaktuar <code>NESSIE_EMBEDDING_*</code> trashëgon ofruesin e bisedës, ndaj një vendosje pa këto fusha përdor endpoint-in e bisedës. Caktoni <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> dhe, në një proxy që drejton sipas shërbimit, segmentin e shërbimit, kur ofruesi i bisedës nuk krijon embeddings. Konfigurimi i gabuar dështon pa njoftim të dukshëm: rikujtimi dhe kërkimi në bazën e njohurive kalojnë në kërkim leksikor dhe vazhdojnë, duke regjistruar <code>kb_search: query embedding failed</code>.",
-    "accounting": "Llogaritja e shpenzimeve të Nessie — regjistri i tokenëve për organizatë dhe njoftimet e buxhetit — nuk ndikohet nga endpoint-i i zgjedhur dhe funksionon njësoj me ose pa atribuim të nënshkruar për çdo thirrje."
+    "embeddings": "<strong>Embeddings drejtohen veçmas</strong>, sepse ofruesi i bisedës mund të mos i ofrojë fare — DeepSeek, për shembull, nuk ka endpoint për embeddings. Çdo fushë e pacaktuar <code>NESSIE_EMBEDDING_*</code> trashëgon ofruesin e bisedës, ndaj një vendosje pa këto fusha përdor endpoint-in e bisedës. Caktoni <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> dhe, në një proxy që drejton sipas shërbimit, segmentin e shërbimit, kur ofruesi i bisedës nuk krijon embeddings. Konfigurimi i gabuar dështon pa njoftim të dukshëm: rikujtimi dhe kërkimi në bazën e njohurive kalojnë në kërkim leksikor dhe vazhdojnë, duke regjistruar <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Kur hap Nessie në telefon ose tablet, gjatë ngarkimit shfaqet në qendër ikona e aplikacionit dhe kalon butësisht drejtpërdrejt në menynë tënde. Në iPhone, seanca juaj rikthehet automatikisht kur hapni kanalet. Nëse duhet të hyni përsëri, aplikacioni hap ekranin e hyrjes. Të gjitha skedat përdorin të njëjtën seancë hyrjeje. Zgjidhni ekipin në krye për ta ndryshuar në të gjithë aplikacionin. Kur ndryshoni temën ose mënyrën e përqendrimit në një pajisje, ndryshimi shfaqet edhe në pajisjet e tjera ku keni hyrë në llogari.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Vendosja pas një domain-i me TLS",
-    "origins": "Një vendosje shërben tre emra: faqen publike, admin dhe API-në. <strong>Origjinat e admin dhe API-së nuk janë të këmbyeshme.</strong> <code>Dockerfile.admin</code> përfshin <code>VITE_API_BASE_URL</code> në paketë gjatë ndërtimit, ndaj çdo artefakt admin i ndërtuar — përfshirë një version desktop që e përmban — duhet të ndërtohet kundrejt origjinës së API-së. Nëse ndërtohet kundrejt origjinës së vet të admin, <code>/api/auth/providers</code> kthehet në skeletin HTML të admin dhe hyrja mbetet te «Loading providers...».",
+    "origins": "<strong>Origjinat e admin dhe API-së nuk janë të këmbyeshme.</strong> <code>Dockerfile.admin</code> përfshin <code>VITE_API_BASE_URL</code> në paketë gjatë ndërtimit, ndaj çdo artefakt admin i ndërtuar — përfshirë një version desktop që e përmban — duhet të ndërtohet kundrejt origjinës së API-së. Nëse ndërtohet kundrejt origjinës së vet të admin, <code>/api/auth/providers</code> kthehet në skeletin HTML të admin dhe hyrja mbetet te «Loading providers...».",
     "proxy": "Në prodhim TLS përfundon te Caddy, i cili merr certifikata për çdo hostname përmes HTTP-01 dhe nuk kërkon shtojcë të ofruesit DNS. Drejtojeni proxy-n te kontejnerët admin dhe web në portën 80 dhe te API-ja në portën e saj të brendshme.",
     "hops": "Te <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> vendosni numrin e përfaqësuesve (proxy) përpara API-së dhe te <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> adresat e tyre IP, intervalet CIDR ose emrat e shërbimeve, si <code>dns:proxy</code>. Si parazgjedhje, besohen vetëm adresat loopback. Kur numri i hapave është 0, vlera e parazgjedhur, API-ja kufizon përpjekjet për hyrje sipas adresës së lidhjes.",
-    "subdomains": "Shërbimi i çdo organizate dhe ekipi në nëndomainin e vet është i mundur, por i çaktivizuar si parazgjedhje. Ai kontrollohet nga <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; kur nuk caktohet, tenantët nuk drejtohen sipas hostname-it, ndërsa kontrolli i lëshimit të certifikatave <code>NESSIE_TLS_CHECK_KEY</code> refuzon gjithçka kur nuk është caktuar — parazgjedhja e duhur për një vendosje që nuk e përdor këtë veçori.",
+    "subdomains": "Vendosni <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> për të përdorur nëndomene për organizatat. Pjesa e parë e shtegut të URL-së identifikon ekipin. Për të lëshuar certifikata sipas kërkesës, vendosni të njëjtën vlerë për <code>NESSIE_TLS_CHECK_KEY</code> te serveri ndërmjetës dhe në API.",
     "health": {
       "heading": "Kontrollet e gjendjes",
       "columns": {

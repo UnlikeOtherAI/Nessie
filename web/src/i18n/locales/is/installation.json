@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Límdu þessar leiðbeiningar inn í Claude eða Codex",
+    "copy": "Afrita leiðbeiningar",
+    "copied": "Afritað",
+    "manual": "Afritaðu valda textann handvirkt.",
+    "task": "Settu Nessie upp á þjóninum mínum með UnlikeOtherAuthenticator fyrir innskráningu, fyrirtæki og teymi. Spurðu mig fyrst um lénið, þjóninn og netfang stjórnanda. Skiptu út example.com alls staðar.",
+    "safety": "Skoðaðu bæði kóðasöfnin og sýndu mér áætlunina áður en þú breytir DNS eða núverandi þjónustu. Ekki setja leynilegar upplýsingar í spjallið eða Git. Leiðbeindu mér við að samþykkja tenginguna í UOA.",
+    "checks": "Athugaðu HTTPS, /api/health/ready, innskráningu og aðgang að teymi. Gefðu mér slóðirnar sem virka og tilgreindu hvað ekki tókst að staðfesta.",
+    "access": "UOA þarf að geta sótt undirritaðar stillingar og opinbera lykla API-sins um HTTPS á opinberu vistfangi. Ef API-ið er aðeins með einkavistfang skaltu prófa þjónusturnar hverja fyrir sig og segja mér hvað hindrar innskráningu."
+  },
   "needs": {
     "heading": "Keyrðu Nessie á eigin vél",
     "intro": "Til að tengja tölvu við teymi sem er þegar til skaltu <computers>setja upp Nessie Computer</computers>. Til að keyra allan vettvanginn skaltu fylgja skrefunum hér að neðan.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Uppsetning ályktana",
     "chat": "Spjallið er OpenAI-samhæft. <code>NESSIE_MODEL_BASE_URL</code> er endapunkturinn, <code>NESSIE_MODEL_API_KEY</code> er aðgangslykillinn og <code>NESSIE_MODEL_PROVIDER</code> nefnir tengibúnaðinn. Nessie inniheldur tengibúnað fyrir <code>openai</code>, <code>kimi</code> og <code>deepseek</code>; aðra þjónustu nær það í gegnum almennan OpenAI-samhæfðan tengi. <code>NESSIE_MODEL_NAME</code> skilgreinir sjálfgefið líkan uppsetningarinnar, en val einstaks umboðsaðila á eigin líkani gengur framar því.",
-    "embeddings": "<strong>Innfellingum er beint sérstaklega</strong>, því spjallþjónustan styður þær ekki endilega — DeepSeek hefur til dæmis engan innfellingarendapunkt. Hver <code>NESSIE_EMBEDDING_*</code>-stilling sem ekki er sett erfir spjallþjónustuna, þannig að uppsetning sem setur ekkert þeirra notar spjallendapunktinn fyrir innfellingar. Ef spjallþjónustan styður þær ekki skaltu stilla <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og, ef milliþjónn beinir umferð eftir þjónustu, þjónustuhlutann. Röng stilling veldur hægri bilun: minni og leit í þekkingargrunni falla aftur á orðaleit og halda áfram, en skrá <code>kb_search: query embedding failed</code> í leiðinni.",
-    "accounting": "Kostnaðarbókhald Nessie sjálfs — táknabókhald fyrir hverja stofnun og fjárhagsviðvaranirnar — breytist ekki eftir því á hvaða endapunkt þú beinir beiðnum. Það virkar eins hvort sem undirritaðar upplýsingar um hverja beiðni eru stilltar eða ekki."
+    "embeddings": "<strong>Innfellingum er beint sérstaklega</strong>, því spjallþjónustan styður þær ekki endilega — DeepSeek hefur til dæmis engan innfellingarendapunkt. Hver <code>NESSIE_EMBEDDING_*</code>-stilling sem ekki er sett erfir spjallþjónustuna, þannig að uppsetning sem setur ekkert þeirra notar spjallendapunktinn fyrir innfellingar. Ef spjallþjónustan styður þær ekki skaltu stilla <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og, ef milliþjónn beinir umferð eftir þjónustu, þjónustuhlutann. Röng stilling veldur hægri bilun: minni og leit í þekkingargrunni falla aftur á orðaleit og halda áfram, en skrá <code>kb_search: query embedding failed</code> í leiðinni."
   },
   "signIn": {
     "mobileLaunch": "Þegar þú opnar Nessie í síma eða spjaldtölvu birtist miðjuð táknmynd forritsins á meðan það hleðst og dofnar síðan beint inn í valmyndina þína. Á iPhone endurheimtir forritið lotuna þína sjálfkrafa þegar þú opnar rásirnar. Ef þú þarft að skrá þig inn aftur opnar það innskráningarskjáinn. Allir flipar nota sömu innskráningu. Veldu teymi efst til að skipta um teymi í öllu forritinu. Ef þú breytir þemanu eða einbeitingarstillingunni í einu tæki sést breytingin líka í öðrum tækjum þar sem þú ert skráður inn.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Lén og TLS",
-    "origins": "Uppsetningin birtir þrjú heiti: opinbera vefsvæðið, stjórnborðið og API-ið. <strong>Uppruni stjórnborðsins og API-sins kemur ekki í stað hvors annars.</strong> <code>Dockerfile.admin</code> setur <code>VITE_API_BASE_URL</code> inn í safnið við smíði, svo hvert smíðað stjórnborð, þar á meðal skjáborðsforrit sem inniheldur það, verður að miða við uppruna API-sins. Ef þú byggir það með uppruna stjórnborðsins sjálfs vísar <code>/api/auth/providers</code> á HTML-skel stjórnborðsins og innskráning festist á „Loading providers...“.",
+    "origins": "<strong>Uppruni stjórnborðsins og API-sins kemur ekki í stað hvors annars.</strong> <code>Dockerfile.admin</code> setur <code>VITE_API_BASE_URL</code> inn í safnið við smíði, svo hvert smíðað stjórnborð, þar á meðal skjáborðsforrit sem inniheldur það, verður að miða við uppruna API-sins. Ef þú byggir það með uppruna stjórnborðsins sjálfs vísar <code>/api/auth/providers</code> á HTML-skel stjórnborðsins og innskráning festist á „Loading providers...“.",
     "proxy": "Í framleiðslu lýkur TLS hjá Caddy, sem sækir vottorð fyrir hvert hýsilheiti með HTTP-01 og þarf ekki DNS-þjónustuviðbót. Beindu milliþjóninum að stjórnborðs- og vefgámum á gátt 80 og að API-inu á innri gátt þess.",
     "hops": "Settu fjölda milliþjóna fyrir framan API í <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> og IP-tölur þeirra, CIDR-bil eða þjónustuheiti á borð við <code>dns:proxy</code> í <code>NESSIE_API_TRUSTED_PROXY_PEERS</code>. Sjálfgefið er aðeins staðbundnum loopback-vistföngum treyst. Með sjálfgefna gildinu 0 notar API vistfang tengingarinnar til að takmarka innskráningartilraunir.",
-    "subdomains": "Hægt er að birta hverja stofnun og teymi á eigin undirléni; það er sjálfgefið óvirkt. <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> stýrir þessu. Ef gildið vantar er leigjendum alls ekki beint eftir hýsilheiti. Vottorðaheimildin <code>NESSIE_TLS_CHECK_KEY</code> hafnar öllu meðan lykillinn vantar — sem er rétt sjálfgefið fyrir uppsetningu sem notar ekki eiginleikann.",
+    "subdomains": "Stilltu <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> til að nota undirlén fyrir hverja stofnun. Fyrsti hluti slóðarinnar á eftir léninu auðkennir teymið. Til að gefa út vottorð eftir þörfum skaltu nota sama gildi fyrir <code>NESSIE_TLS_CHECK_KEY</code> á milliþjóninum og í API-inu.",
     "health": {
       "heading": "Heilsufarsskoðanir",
       "columns": {

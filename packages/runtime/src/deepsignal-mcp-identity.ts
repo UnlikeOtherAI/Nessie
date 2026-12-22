@@ -185,9 +185,8 @@ const sameSecret = (left: string, right: string): boolean => {
 /**
  * Build the strict DeepSignal caller identity once per process.
  *
- * Local development may omit the boundary entirely. Hosted/self-hosted modes
- * fail at startup when either the DeepSignal-issued Nessie app key or Nessie's
- * existing UOA signing/exchange configuration is absent.
+ * A new self-hosted site can leave DeepSignal disconnected while UOA
+ * onboards Nessie. An enabled integration still requires both identities.
  */
 export const createDeepSignalMcpIdentityServiceFromEnv = (
   prisma: DeepSignalIdentityPrisma,
@@ -199,6 +198,16 @@ export const createDeepSignalMcpIdentityServiceFromEnv = (
     now?: () => number
   } = {},
 ): DeepSignalMcpIdentityService | null => {
+  if (envValue(env, 'NESSIE_MODE') === 'selfHosted'
+    && envValue(env, 'NESSIE_DEEPSIGNAL_MCP_ENABLED') === 'false') {
+    if (envValue(env, DEEPSIGNAL_MCP_CREDENTIAL_REF)) {
+      throw new DeepSignalMcpIdentityError(
+        'DEEPSIGNAL_MCP_APP_KEY_INVALID',
+        'Remove DEEPSIGNAL_MCP_APP_KEY when DeepSignal MCP is disabled.',
+      )
+    }
+    return null
+  }
   const hasAppKey = assertAppKey(env)
   const settings = loadUoaDelegatedIdentitySettings(env)
   if (!settings) {

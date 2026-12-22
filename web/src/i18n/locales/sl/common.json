@@ -175,7 +175,8 @@
     "privacy": "Zasebnost",
     "terms": "Pogoji",
     "cookiePreferences": "Nastavitve piškotkov",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licenca"
   },
   "pages": {
     "siteAgents": {

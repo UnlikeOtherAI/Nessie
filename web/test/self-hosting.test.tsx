@@ -4,8 +4,10 @@ import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 
-import './support/catalogs'
-import '../src/pages/registry'
+import { englishCopy } from './support/catalogs'
+import { pages } from '../src/pages/registry'
+import { LicencePage } from '../src/pages/licence'
+import { installPrompt } from '../src/pages/install-prompt'
 import { Pricing } from '../src/home/pricing'
 import { InstallationPage } from '../src/pages/installation'
 import { localizePath } from '../src/i18n/paths'
@@ -23,17 +25,62 @@ test('Cloud and self-hosting lead to different actions, with a stable localised 
   assert.ok(guide.includes('id="enterprise-hosting"'))
 })
 
-test('pricing and installation agree about eligibility, limits, licence and enquiry', () => {
-  for (const html of [pricing, guide]) {
-    assert.match(html, /personal use/)
-    assert.match(html, /consolidated worldwide annual turnover of €10 million or less/)
-    assert.match(html, /All features are included, with unlimited users and agents/)
-    assert.match(html, /Above €10 million, you need a <a href="mailto:hello@nessie\.works\?subject=Nessie%20commercial%20licence">paid annual commercial licence<\/a>/)
-    assert.match(html, /competing commercial product or service/)
-    assert.match(html, /Apache 2.0 after two years/)
-    assert.ok(html.includes(`href="${repositoryUrl}"`))
-    assert.ok(html.includes(`href="${repositoryUrl}/blob/main/LICENSE"`))
+test('the installation guide is technical and links to the localised licence', () => {
+  assert.ok(guide.includes('href="/licence"'))
+  assert.equal(localizePath('/licence', 'de'), '/de/lizenz')
+  assert.doesNotMatch(guide, /turnover|€|commercial licence|commercial%20licence|spend accounting|Apache 2\.0|blob\/main\/LICENSE/)
+  assert.ok(pricing.includes('href="/licence"'))
+  assert.ok(pricing.includes('href="/docs/installation#self-hosting"'))
+  assert.ok(guide.includes(`href="${repositoryUrl}"`))
+})
+
+test('the licence page includes every clause from the distributed LICENSE and the commercial enquiry', () => {
+  const source = readFileSync(new URL('../../LICENSE', import.meta.url), 'utf8')
+  const page = pages.find((entry) => entry.path === '/licence')
+  assert.equal(page?.Component, LicencePage)
+  assert.equal(page?.legal, true)
+  const html = renderToStaticMarkup(<MemoryRouter><LicencePage source={source} /></MemoryRouter>)
+  const text = html.split('id="licence-text">')[1]!.split('</section>')[0]!
+    .replace(/<[^>]+>/g, ' ').replaceAll('&#x27;', "'").replaceAll('&quot;', '"')
+  const normalize = (value: string) => value.replace(/\s+/g, ' ').trim()
+  assert.equal(normalize(text), normalize(source.replace(/^#+ /gm, '')))
+  assert.ok(html.includes(`href="${repositoryUrl}/blob/main/LICENSE"`))
+  for (const content of [pricing, page!.copy(englishCopy).summary + html]) {
+    assert.match(content, /personal use/)
+    assert.match(content, /consolidated worldwide annual turnover of €10 million or less/)
+    assert.match(content, /All features are included, with unlimited users and agents/)
+    assert.match(content, /mailto:hello@nessie\.works\?subject=Nessie%20commercial%20licence/)
+    assert.match(content, /competing commercial product or service/)
+    assert.match(content, /Apache 2.0 after two years/)
   }
+})
+
+test('the agent prompt joins the public sources, SSO, service origins and team path', () => {
+  const prompt = installPrompt(englishCopy('installation').agent)
+  assert.match(guide, /id="install-with-agent"/)
+  assert.match(guide, /Copy prompt/)
+  assert.ok(guide.split('id="domain-and-tls"')[1]?.includes('https://acme.example.com/design/channels'))
+  for (const value of [
+    `git clone --recurse-submodules ${repositoryUrl}.git Nessie`,
+    'https://github.com/UnlikeOtherAI/UnlikeOtherAuthenticator.git',
+    'NESSIE_MODE=selfHosted', 'NESSIE_TEAM_HOST_BASE_DOMAIN=example.com',
+    'UOA_BASE_URL=https://auth.example.com', 'UOA_DOMAIN=api.example.com',
+    'UOA_CONFIG_URL=https://api.example.com/api/auth/sso/config',
+    'UOA_JWKS_URL=https://api.example.com/.well-known/jwks.json',
+    'UOA_REDIRECT_URL=https://example.com/login', 'https://{org}.example.com/{team}/login',
+    'https://acme.example.com/design/channels', 'https://api.example.com/api/health/ready',
+    'https://auth.example.com/health', 'UOA_CLIENT_SECRET', 'NESSIE_TLS_CHECK_KEY',
+    'https://auth.example.com/admin/auth/callback', 'NESSIE_STORAGE_BUCKET',
+    'CONFIG_JWKS_URL=https://auth.example.com/.well-known/jwks.json',
+    'POST /auth/register', 'POST /auth/verify-email', 'PKCE S256',
+    'NESSIE_DEEPSIGNAL_MCP_ENABLED=false', 'worker/dist/index.js',
+    'Dockerfile.app', '--build-arg VITE_API_BASE_URL=https://api.example.com',
+    englishCopy('installation').agent.access,
+    'ENTERPRISE_SSO_CUSTODY_PROVIDER=local', 'ENTERPRISE_SSO_KEYRING',
+    'POST https://auth.example.com/config/validate', 'public DNS + HTTPS',
+    'infrastructure/docker/admin-nginx.conf', 'https://api.example.com wss://api.example.com',
+  ]) assert.ok(prompt.includes(value), value)
+  assert.doesNotMatch(prompt, /scripts\/self-host\.sh|UOA_CLIENT_SECRET=|nessie\.works/)
 })
 
 test('the README and the setup guide use the same checkout, launcher and readiness check', () => {

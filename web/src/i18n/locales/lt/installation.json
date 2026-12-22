@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Įklijuokite šiuos nurodymus į „Claude“ arba „Codex“",
+    "copy": "Kopijuoti nurodymus",
+    "copied": "Nukopijuota",
+    "manual": "Nukopijuokite pažymėtą tekstą patys.",
+    "task": "Įdiek „Nessie“ mano serveryje ir naudok „UnlikeOtherAuthenticator“ prisijungimui, organizacijoms ir komandoms valdyti. Pirmiausia paklausk domeno, serverio ir administratoriaus el. pašto adreso. Visur pakeisk example.com.",
+    "safety": "Patikrink abi saugyklas ir prieš keisdamas DNS arba esamas paslaugas parodyk man planą. Nerašyk slaptų duomenų pokalbyje ar „Git“. Parodyk, kaip patvirtinti integraciją UOA sistemoje.",
+    "checks": "Patikrink HTTPS, /api/health/ready, prisijungimą ir prieigą prie komandos. Pateik veikiančius adresus ir nurodyk, ko nepavyko patikrinti.",
+    "access": "UOA turi galėti per HTTPS viešuoju adresu gauti pasirašytą API konfigūraciją ir viešuosius raktus. Jei API turi tik privatų adresą, išbandyk paslaugas atskirai ir pasakyk, kas trukdo prisijungti."
+  },
   "needs": {
     "heading": "Paleiskite Nessie savo kompiuteryje",
     "intro": "Norėdami prijungti kompiuterį prie esamos komandos, <computers>įdiekite Nessie Computer</computers>. Norėdami paleisti visą platformą, atlikite toliau nurodytus veiksmus.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Inferencijos konfigūravimas",
     "chat": "Pokalbiai suderinami su OpenAI. <code>NESSIE_MODEL_BASE_URL</code> nurodo galinę prieigą, <code>NESSIE_MODEL_API_KEY</code> – prieigos raktą, o <code>NESSIE_MODEL_PROVIDER</code> – adapterį. Nessie turi <code>openai</code>, <code>kimi</code> ir <code>deepseek</code> adapterius, o kitus teikėjus pasiekia per bendrą su OpenAI suderinamą jungtį. <code>NESSIE_MODEL_NAME</code> nustato numatytąjį diegimo modelį, tačiau atskiram agentui parinktas modelis turi viršenybę.",
-    "embeddings": "<strong>Įterpiniai nukreipiami atskirai</strong>, nes pokalbių teikėjas gali jų apskritai nepalaikyti – pavyzdžiui, DeepSeek neturi įterpinių galinės prieigos. Kiekvienas nenustatytas <code>NESSIE_EMBEDDING_*</code> laukas paveldi pokalbių teikėjo reikšmę, todėl nieko nenustačius įterpiniai kuriami per pokalbių galinę prieigą. Jei pokalbių teikėjas įterpinių kurti negali, nustatykite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ir, jei tarpinis serveris nukreipia pagal paslaugą, jos segmentą. Neteisinga konfigūracija nesukelia aiškios klaidos: atminties atkūrimas ir žinių bazės paieška toliau veikia tik pagal žodžius, o žurnale įrašoma <code>kb_search: query embedding failed</code>.",
-    "accounting": "Nessie išlaidų apskaita – kiekvienos organizacijos žetonų registras ir biudžeto įspėjimai – nuo pasirinktos galinės prieigos nepriklauso ir veikia vienodai, nesvarbu, ar sukonfigūruotas pasirašytas kiekvieno iškvietimo priskyrimas."
+    "embeddings": "<strong>Įterpiniai nukreipiami atskirai</strong>, nes pokalbių teikėjas gali jų apskritai nepalaikyti – pavyzdžiui, DeepSeek neturi įterpinių galinės prieigos. Kiekvienas nenustatytas <code>NESSIE_EMBEDDING_*</code> laukas paveldi pokalbių teikėjo reikšmę, todėl nieko nenustačius įterpiniai kuriami per pokalbių galinę prieigą. Jei pokalbių teikėjas įterpinių kurti negali, nustatykite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ir, jei tarpinis serveris nukreipia pagal paslaugą, jos segmentą. Neteisinga konfigūracija nesukelia aiškios klaidos: atminties atkūrimas ir žinių bazės paieška toliau veikia tik pagal žodžius, o žurnale įrašoma <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Atidarius „Nessie“ telefone arba planšetėje, įkeliant rodoma centruota programos piktograma, kuri sklandžiai pereina tiesiai į jūsų meniu. Atidarius kanalus „iPhone“ telefone, sesija atkuriama automatiškai. Jei reikia prisijungti iš naujo, programa atveria prisijungimo ekraną. Visuose skirtukuose naudojamas tas pats prisijungimas. Viršuje pasirinkite komandą, kad ją pakeistumėte visoje programėlėje. Kai viename įrenginyje pakeičiate temą ar susikaupimo režimą, pakeitimas matomas ir kituose įrenginiuose, kuriuose esate prisijungę.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Domeno ir TLS nustatymas",
-    "origins": "Diegimas naudoja tris adresus: viešosios svetainės, administravimo sąsajos ir API. <strong>Administravimo sąsajos ir API šaltiniai nėra pakeičiami vienas kitu.</strong> <code>Dockerfile.admin</code> kūrimo metu įtraukia <code>VITE_API_BASE_URL</code> į rinkinį, todėl kiekvienas administravimo sąsajos paketas, įskaitant jį turinčią darbalaukio programą, turi būti sukurtas su API šaltiniu. Nurodžius pačios administravimo sąsajos šaltinį, <code>/api/auth/providers</code> grąžina jos HTML apvalkalą ir prisijungimas užstringa ties „Loading providers...“.",
+    "origins": "<strong>Administravimo sąsajos ir API šaltiniai nėra pakeičiami vienas kitu.</strong> <code>Dockerfile.admin</code> kūrimo metu įtraukia <code>VITE_API_BASE_URL</code> į rinkinį, todėl kiekvienas administravimo sąsajos paketas, įskaitant jį turinčią darbalaukio programą, turi būti sukurtas su API šaltiniu. Nurodžius pačios administravimo sąsajos šaltinį, <code>/api/auth/providers</code> grąžina jos HTML apvalkalą ir prisijungimas užstringa ties „Loading providers...“.",
     "proxy": "Produkcinėje aplinkoje TLS užbaigia Caddy, kuris kiekvieno serverio vardo sertifikatą gauna per HTTP-01 ir tam nereikalauja DNS teikėjo papildinio. Nukreipkite tarpinį serverį į administravimo ir svetainės konteinerių 80 prievadą, o į API – per jos vidinį prievadą.",
     "hops": "Lauke <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> nurodykite prieš API esančių tarpinių serverių skaičių, o lauke <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> – jų IP adresus, CIDR intervalus arba paslaugų pavadinimus, pvz., <code>dns:proxy</code>. Pagal numatytąją nuostatą pasitikima tik grįžtamojo ryšio adresais. Kai šuolių skaičius yra 0 (numatytoji reikšmė), API riboja bandymus prisijungti pagal ryšio adresą.",
-    "subdomains": "Kiekvieną organizaciją ir komandą galima pateikti atskirame padomenyje; pagal numatytuosius nustatymus tai išjungta. Funkciją valdo <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: jo nenustačius klientai pagal serverio vardą nenukreipiami. Sertifikatų išdavimo patikra <code>NESSIE_TLS_CHECK_KEY</code> taip pat viską atmeta, kol šis raktas nenustatytas – tai tinkamas numatytasis elgesys diegimui, kuris funkcijos nenaudoja.",
+    "subdomains": "Norėdami naudoti organizacijų padomenius, nustatykite <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Pirmoji URL kelio dalis nurodo komandą. Kad sertifikatai būtų išduodami pagal poreikį, tarpiniame serveryje ir API nustatykite tą pačią <code>NESSIE_TLS_CHECK_KEY</code> reikšmę.",
     "health": {
       "heading": "Būklės patikros",
       "columns": {

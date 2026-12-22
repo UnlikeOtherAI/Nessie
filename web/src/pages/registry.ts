@@ -42,6 +42,7 @@ import { ExecutorSetupPage } from './executor-setup'
 import { FolderSyncPage } from './folder-sync'
 import { InboxGuidePage } from './inbox-guide'
 import { InstallationPage } from './installation'
+import { LicencePage } from './licence'
 import { LocalAiPage } from './local-ai'
 import { LocalModelsGuidePage } from './local-models-guide'
 import { MarketingPage } from './marketing'
@@ -489,6 +490,18 @@ export const pages: Page[] = [
     legal: true,
     namespaces: ['terms'],
     path: '/terms',
+  },
+  {
+    Component: LicencePage,
+    copy: (get) => ({
+      navLabel: get('common').footer.licence,
+      title: 'Nessie Source License',
+      summary: get('common').hosting.free,
+    }),
+    group: 'none',
+    legal: true,
+    namespaces: [],
+    path: '/licence',
   },
   {
     Component: PrivacyPage,

@@ -362,4 +362,5 @@ export const footerColumns = [
 export const legalLinks = [
   { href: '/privacy', key: 'privacy' },
   { href: '/terms', key: 'terms' },
+  { href: '/licence', key: 'licence' },
 ] as const

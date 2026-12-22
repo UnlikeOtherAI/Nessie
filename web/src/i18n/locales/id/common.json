@@ -175,7 +175,8 @@
     "privacy": "Privasi",
     "terms": "Syarat",
     "cookiePreferences": "Preferensi cookie",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Lisensi"
   },
   "pages": {
     "siteAgents": {

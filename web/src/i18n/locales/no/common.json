@@ -175,7 +175,8 @@
     "privacy": "Personvern",
     "terms": "Vilkår",
     "cookiePreferences": "Innstillinger for informasjonskapsler",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Lisens"
   },
   "pages": {
     "siteAgents": {

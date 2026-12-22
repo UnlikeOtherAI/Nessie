@@ -175,7 +175,8 @@
     "privacy": "الخصوصية",
     "terms": "الشروط",
     "cookiePreferences": "تفضيلات ملفات تعريف الارتباط",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "الترخيص"
   },
   "pages": {
     "siteAgents": {

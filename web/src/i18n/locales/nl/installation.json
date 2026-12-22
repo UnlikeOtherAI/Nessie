@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Plak deze opdracht in Claude of Codex",
+    "copy": "Opdracht kopiëren",
+    "copied": "Gekopieerd",
+    "manual": "Kopieer de geselecteerde tekst handmatig.",
+    "task": "Installeer Nessie op mijn server met UnlikeOtherAuthenticator voor inloggen, organisaties en teams. Vraag eerst naar mijn domein, server en het e-mailadres van de beheerder. Vervang example.com overal.",
+    "safety": "Controleer beide repository’s en laat me het plan zien voordat je DNS of bestaande diensten wijzigt. Zet geen geheime gegevens in de chat of in Git. Help me de integratie in UOA goed te keuren.",
+    "checks": "Controleer HTTPS, /api/health/ready, inloggen en toegang tot een team. Geef me de werkende URL’s en vermeld wat je niet kon controleren.",
+    "access": "UOA moet de ondertekende configuratie en openbare sleutels van de API via HTTPS kunnen ophalen op een openbaar adres. Heeft de API alleen een privéadres, test de diensten dan afzonderlijk en vertel me wat het aanmelden blokkeert."
+  },
   "needs": {
     "heading": "Nessie op je eigen computer draaien",
     "intro": "Wil je een computer met een bestaand team verbinden, <computers>installeer dan Nessie Computer</computers>. Volg de onderstaande stappen om het hele platform te draaien.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Inferentie configureren",
     "chat": "Chat is OpenAI-compatibel. <code>NESSIE_MODEL_BASE_URL</code> is het eindpunt, <code>NESSIE_MODEL_API_KEY</code> het bearertoken en <code>NESSIE_MODEL_PROVIDER</code> de naam van de adapter. Nessie bouwt adapters voor <code>openai</code>, <code>kimi</code> en <code>deepseek</code>; andere providers worden via de generieke OpenAI-compatibele connector bereikt. <code>NESSIE_MODEL_NAME</code> stelt het standaardmodel van de installatie in. De eigen modelkeuze van een agent heeft voorrang.",
-    "embeddings": "<strong>Embeddings worden afzonderlijk gerouteerd</strong>, omdat de chatprovider ze mogelijk helemaal niet aanbiedt. DeepSeek heeft bijvoorbeeld geen embeddingeindpunt. Elk niet-ingesteld <code>NESSIE_EMBEDDING_*</code>-veld neemt de waarde van de chatprovider over. Als geen van deze velden is ingesteld, gebruikt de installatie het chateindpunt voor embeddings. Stel <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> en, bij een proxy die per service routeert, het servicesegment in als de chatprovider geen embeddings kan maken. Een verkeerde configuratie geeft geen duidelijke fout: geheugenopvraging en zoeken in de kennisbank vallen terug op lexicaal zoeken en gaan door, terwijl <code>kb_search: query embedding failed</code> wordt gelogd.",
-    "accounting": "De eigen kostenregistratie van Nessie, met het tokenoverzicht per organisatie en de budgetwaarschuwingen, werkt hetzelfde ongeacht het gekozen eindpunt en ongeacht of ondertekende toeschrijving per aanroep is geconfigureerd."
+    "embeddings": "<strong>Embeddings worden afzonderlijk gerouteerd</strong>, omdat de chatprovider ze mogelijk helemaal niet aanbiedt. DeepSeek heeft bijvoorbeeld geen embeddingeindpunt. Elk niet-ingesteld <code>NESSIE_EMBEDDING_*</code>-veld neemt de waarde van de chatprovider over. Als geen van deze velden is ingesteld, gebruikt de installatie het chateindpunt voor embeddings. Stel <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> en, bij een proxy die per service routeert, het servicesegment in als de chatprovider geen embeddings kan maken. Een verkeerde configuratie geeft geen duidelijke fout: geheugenopvraging en zoeken in de kennisbank vallen terug op lexicaal zoeken en gaan door, terwijl <code>kb_search: query embedding failed</code> wordt gelogd."
   },
   "signIn": {
     "mobileLaunch": "Wanneer je Nessie op een telefoon of tablet opent, verschijnt tijdens het laden het gecentreerde app-icoon en vervaagt dit direct naar je menu. Op de iPhone wordt je sessie automatisch hersteld wanneer je de kanalen opent. Als je opnieuw moet inloggen, opent de app het inlogscherm. Alle tabbladen delen dezelfde aanmelding. Gebruik de teamkiezer bovenaan om in de hele app van team te wisselen. Als je op één apparaat het thema of de focusmodus wijzigt, zie je de wijziging ook op je andere apparaten waarop je bent ingelogd.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Achter een domein met TLS plaatsen",
-    "origins": "Een installatie bedient drie namen: de openbare website, de admin en de API. <strong>De origins van de admin en de API zijn niet onderling uitwisselbaar.</strong> <code>Dockerfile.admin</code> neemt <code>VITE_API_BASE_URL</code> tijdens de build op in de bundel. Daarom moet elk gebouwd adminartefact, inclusief een desktopbuild die het bevat, met de API-origin worden gebouwd. Gebruikt u de eigen origin van de admin, dan verwijst <code>/api/auth/providers</code> naar de HTML-shell van de admin en blijft aanmelden steken op ‘Loading providers...’.",
+    "origins": "<strong>De origins van de admin en de API zijn niet onderling uitwisselbaar.</strong> <code>Dockerfile.admin</code> neemt <code>VITE_API_BASE_URL</code> tijdens de build op in de bundel. Daarom moet elk gebouwd adminartefact, inclusief een desktopbuild die het bevat, met de API-origin worden gebouwd. Gebruikt u de eigen origin van de admin, dan verwijst <code>/api/auth/providers</code> naar de HTML-shell van de admin en blijft aanmelden steken op ‘Loading providers...’.",
     "proxy": "In productie beëindigt Caddy de TLS-verbinding. Caddy verkrijgt certificaten per hostnaam via HTTP-01 en heeft daarvoor geen DNS-providerplugin nodig. Richt de proxy op poort 80 van de admin- en webcontainers en op de interne poort van de API.",
     "hops": "Vul bij <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> het aantal proxy’s vóór de API in en bij <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> hun IP-adressen, CIDR-bereiken of servicenamen zoals <code>dns:proxy</code>. Standaard worden alleen loopbackadressen vertrouwd. Bij de standaardwaarde van 0 hops beperkt de API inlogpogingen op basis van het verbindingsadres.",
-    "subdomains": "Elke organisatie en elk team kan een eigen subdomein krijgen; dit staat standaard uit. De instelling <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> bepaalt dit. Als deze niet is ingesteld, worden tenants helemaal niet op hostnaam gerouteerd. De controle voor certificaatuitgifte <code>NESSIE_TLS_CHECK_KEY</code> weigert dan alles: de juiste standaard voor een installatie die deze functie niet gebruikt.",
+    "subdomains": "Stel <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> in om per organisatie een subdomein te gebruiken. Het eerste deel van het URL-pad geeft het team aan. Voor certificaten op aanvraag moet <code>NESSIE_TLS_CHECK_KEY</code> op de proxy en in de API dezelfde waarde hebben.",
     "health": {
       "heading": "Gezondheidscontroles",
       "columns": {

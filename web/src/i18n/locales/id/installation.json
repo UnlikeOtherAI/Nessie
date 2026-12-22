@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Tempelkan instruksi ini ke Claude atau Codex",
+    "copy": "Salin instruksi",
+    "copied": "Disalin",
+    "manual": "Salin teks yang dipilih secara manual.",
+    "task": "Pasang Nessie di server saya dengan UnlikeOtherAuthenticator untuk login, organisasi, dan tim. Tanyakan dulu domain, server, dan email admin saya. Ganti semua kemunculan example.com.",
+    "safety": "Periksa kedua repositori dan tunjukkan rencananya sebelum mengubah DNS atau layanan yang ada. Jangan cantumkan rahasia di obrolan atau Git. Pandu saya untuk menyetujui integrasi di UOA.",
+    "checks": "Periksa HTTPS, /api/health/ready, login, dan akses ke tim. Berikan URL yang berfungsi dan sebutkan apa saja yang belum dapat diverifikasi.",
+    "access": "UOA harus dapat mengambil konfigurasi bertanda tangan dan kunci publik API melalui HTTPS dari alamat publik. Jika API hanya memiliki alamat privat, uji setiap layanan secara terpisah dan beri tahu saya apa yang menghalangi proses masuk."
+  },
   "needs": {
     "heading": "Jalankan Nessie di mesin Anda sendiri",
     "intro": "Untuk menghubungkan komputer ke tim yang sudah ada, <computers>instal Nessie Computer</computers>. Untuk menjalankan seluruh platform, ikuti langkah-langkah di bawah.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Mengonfigurasi inferensi",
     "chat": "Chat kompatibel dengan OpenAI. <code>NESSIE_MODEL_BASE_URL</code> adalah endpoint, <code>NESSIE_MODEL_API_KEY</code> adalah token bearer, dan <code>NESSIE_MODEL_PROVIDER</code> menentukan adaptor—Nessie mengompilasi adaptor untuk <code>openai</code>, <code>kimi</code>, dan <code>deepseek</code>, serta mengakses penyedia lain melalui konektor umum yang kompatibel dengan OpenAI. <code>NESSIE_MODEL_NAME</code> menetapkan model default penerapan, tetapi pilihan model pada masing-masing agen tetap diutamakan.",
-    "embeddings": "<strong>Embedding dirutekan secara terpisah</strong>, karena penyedia chat mungkin tidak menyediakannya sama sekali—DeepSeek, misalnya, tidak memiliki endpoint embedding. Setiap bidang <code>NESSIE_EMBEDDING_*</code> yang tidak ditetapkan mewarisi penyedia chat, sehingga penerapan yang tidak menetapkan satu pun akan membuat embedding melalui endpoint chat. Tetapkan <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code>, dan, pada proxy yang merutekan berdasarkan layanan, segmen layanan, ketika penyedia chat tidak dapat membuat embedding. Kesalahan konfigurasi ini gagal secara diam-diam: pengambilan memori dan pencarian basis pengetahuan beralih ke jalur leksikal dan tetap berjalan sambil mencatat <code>kb_search: query embedding failed</code>.",
-    "accounting": "Pencatatan biaya Nessie sendiri—buku besar token per organisasi dan peringatan anggaran—tidak terpengaruh oleh endpoint yang digunakan, dan bekerja sama baik atribusi bertanda tangan per panggilan dikonfigurasi maupun tidak."
+    "embeddings": "<strong>Embedding dirutekan secara terpisah</strong>, karena penyedia chat mungkin tidak menyediakannya sama sekali—DeepSeek, misalnya, tidak memiliki endpoint embedding. Setiap bidang <code>NESSIE_EMBEDDING_*</code> yang tidak ditetapkan mewarisi penyedia chat, sehingga penerapan yang tidak menetapkan satu pun akan membuat embedding melalui endpoint chat. Tetapkan <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code>, dan, pada proxy yang merutekan berdasarkan layanan, segmen layanan, ketika penyedia chat tidak dapat membuat embedding. Kesalahan konfigurasi ini gagal secara diam-diam: pengambilan memori dan pencarian basis pengetahuan beralih ke jalur leksikal dan tetap berjalan sambil mencatat <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Saat membuka Nessie di ponsel atau tablet, ikon aplikasi di tengah layar muncul saat aplikasi dimuat lalu memudar langsung ke menu Anda. Di iPhone, sesi Anda dipulihkan secara otomatis saat membuka saluran. Jika Anda perlu masuk kembali, aplikasi membuka layar masuk. Semua tab menggunakan sesi masuk yang sama. Gunakan pemilih tim di bagian atas untuk berpindah tim di seluruh aplikasi. Jika Anda mengubah tema atau mode Fokus di satu perangkat, perubahan itu juga terlihat di perangkat lain tempat Anda masuk.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Menggunakan domain dengan TLS",
-    "origins": "Penerapan melayani tiga nama: situs publik, admin, dan API. <strong>Origin admin dan API tidak dapat dipertukarkan.</strong> <code>Dockerfile.admin</code> menyematkan <code>VITE_API_BASE_URL</code> ke dalam bundle saat build, sehingga setiap artefak admin yang dibangun—termasuk build desktop yang menyematkannya—harus dibangun menggunakan origin API. Jika dibangun menggunakan origin admin sendiri, <code>/api/auth/providers</code> akan mengarah ke shell HTML admin dan login terhenti pada “Loading providers...”.",
+    "origins": "<strong>Origin admin dan API tidak dapat dipertukarkan.</strong> <code>Dockerfile.admin</code> menyematkan <code>VITE_API_BASE_URL</code> ke dalam bundle saat build, sehingga setiap artefak admin yang dibangun—termasuk build desktop yang menyematkannya—harus dibangun menggunakan origin API. Jika dibangun menggunakan origin admin sendiri, <code>/api/auth/providers</code> akan mengarah ke shell HTML admin dan login terhenti pada “Loading providers...”.",
     "proxy": "Produksi mengakhiri TLS di Caddy, yang memperoleh sertifikat per hostname melalui HTTP-01 tanpa memerlukan plugin penyedia DNS. Arahkan proxy ke kontainer admin dan web pada port 80 dan ke API pada port internalnya.",
     "hops": "Isi <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> dengan jumlah proksi di depan API dan <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> dengan alamat IP, rentang CIDR, atau nama layanan proksi seperti <code>dns:proxy</code>. Secara bawaan hanya alamat loopback yang dipercaya. Jika jumlah hop memakai nilai bawaan 0, API membatasi percobaan masuk berdasarkan alamat koneksi.",
-    "subdomains": "Setiap organisasi dan tim dapat dilayani pada subdomain sendiri, tetapi fitur ini nonaktif secara default. Fitur ini diatur oleh <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; jika tidak ditetapkan, tenant sama sekali tidak dirutekan berdasarkan hostname. Gerbang penerbitan sertifikat <code>NESSIE_TLS_CHECK_KEY</code> menolak semuanya selama nilainya tidak ditetapkan—default yang tepat untuk penerapan yang tidak menggunakan fitur ini.",
+    "subdomains": "Atur <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> untuk menggunakan subdomain bagi setiap organisasi. Bagian pertama jalur URL menunjukkan tim. Untuk menerbitkan sertifikat sesuai permintaan, tetapkan nilai <code>NESSIE_TLS_CHECK_KEY</code> yang sama pada proksi dan API.",
     "health": {
       "heading": "Pemeriksaan kesehatan",
       "columns": {

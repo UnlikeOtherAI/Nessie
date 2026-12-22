@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Nalepite ova uputstva u Claude ili Codex",
+    "copy": "Kopiraj uputstva",
+    "copied": "Kopirano",
+    "manual": "Ručno kopirajte izabrani tekst.",
+    "task": "Instaliraj Nessie na moj server uz UnlikeOtherAuthenticator za prijavu, organizacije i timove. Prvo me pitaj za domen, server i imejl administratora. Svuda zameni example.com.",
+    "safety": "Pregledaj oba repozitorijuma i pokaži mi plan pre izmene DNS-a ili postojećih usluga. Ne unosi tajne podatke u razgovor ni u Git. Vodi me kroz odobravanje integracije u UOA.",
+    "checks": "Proveri HTTPS, /api/health/ready, prijavu i pristup timu. Daj mi adrese koje rade i navedi šta nisi mogao da proveriš.",
+    "access": "UOA mora da može da preuzme potpisanu konfiguraciju i javne ključeve API-ja preko HTTPS-a sa javne adrese. Ako API ima samo privatnu adresu, testiraj servise zasebno i reci mi šta sprečava prijavu."
+  },
   "needs": {
     "heading": "Pokrenite Nessie na sopstvenoj mašini",
     "intro": "Da biste povezali računar sa postojećim timom, <computers>instalirajte Nessie Computer</computers>. Da biste pokrenuli celu platformu, pratite korake u nastavku.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Podešavanje zaključivanja",
     "chat": "Razgovor je kompatibilan sa OpenAI-jem. <code>NESSIE_MODEL_BASE_URL</code> je krajnja tačka, <code>NESSIE_MODEL_API_KEY</code> bearer, a <code>NESSIE_MODEL_PROVIDER</code> imenuje adapter — Nessie prevodi adaptere za <code>openai</code>, <code>kimi</code> i <code>deepseek</code>, a sve ostalo ide kroz generički konektor kompatibilan sa OpenAI-jem. <code>NESSIE_MODEL_NAME</code> postavlja podrazumevani model instalacije, a izbor modela pojedinačnog agenta ima prednost nad njim.",
-    "embeddings": "<strong>Ugrađivanja se usmeravaju zasebno</strong>, jer provajder razgovora možda uopšte ne služi ugrađivanja — DeepSeek, na primer, nema krajnju tačku za ugrađivanje. Svako nepostavljeno polje <code>NESSIE_EMBEDDING_*</code> nasleđuje provajdera razgovora, pa instalacija koja nijedno ne postavi ugrađuje kroz krajnju tačku razgovora. Postavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i, na proksiju koji usmerava po servisu, segment servisa, kada provajder razgovora ne može da ugrađuje. Pogrešno podešavanje ne uspeva glasno, nego tiho: prisećanje iz memorije i pretraga baze znanja prelaze na leksički kanal i nastavljaju, uz beleženje <code>kb_search: query embedding failed</code> dok rade.",
-    "accounting": "Sopstveno računovodstvo potrošnje Nessie-ja — knjiga tokena po organizaciji i upozorenja o budžetu — nije pogođeno time na koju krajnju tačku ga usmerite, i radi isto bez obzira na to da li je potpisano pripisivanje po pozivu podešeno ili ne."
+    "embeddings": "<strong>Ugrađivanja se usmeravaju zasebno</strong>, jer provajder razgovora možda uopšte ne služi ugrađivanja — DeepSeek, na primer, nema krajnju tačku za ugrađivanje. Svako nepostavljeno polje <code>NESSIE_EMBEDDING_*</code> nasleđuje provajdera razgovora, pa instalacija koja nijedno ne postavi ugrađuje kroz krajnju tačku razgovora. Postavite <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> i, na proksiju koji usmerava po servisu, segment servisa, kada provajder razgovora ne može da ugrađuje. Pogrešno podešavanje ne uspeva glasno, nego tiho: prisećanje iz memorije i pretraga baze znanja prelaze na leksički kanal i nastavljaju, uz beleženje <code>kb_search: query embedding failed</code> dok rade."
   },
   "signIn": {
     "mobileLaunch": "Када отворите Nessie на телефону или таблету, током учитавања у средини се приказује икона апликације која потом глатко прелази директно у ваш мени. На iPhone уређају сесија се аутоматски обнавља када отворите канале. Ако треба поново да се пријавите, апликација отвара екран за пријаву. Све картице користе исту пријаву. У менију на врху промените тим за целу апликацију. Када промените тему или режим фокусирања на једном уређају, промена се приказује и на другим уређајима на којима сте пријављени.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Postavljanje iza domena, sa TLS-om",
-    "origins": "Instalacija služi tri imena: javni sajt, administraciju i API. <strong>Izvori administracije i API-ja nisu zamenljivi.</strong> <code>Dockerfile.admin</code> ugrađuje <code>VITE_API_BASE_URL</code> u paket u vreme izgradnje, pa svaki izgrađen artefakt administracije — uključujući desktop build koji ga ugrađuje — mora biti izgrađen za API izvor. Ako ga izgradite za sopstveni izvor administracije, <code>/api/auth/providers</code> se razrešava u HTML ljusku administracije, pa prijava ostaje zaglavljena na „Učitavanje provajdera...“.",
+    "origins": "<strong>Izvori administracije i API-ja nisu zamenljivi.</strong> <code>Dockerfile.admin</code> ugrađuje <code>VITE_API_BASE_URL</code> u paket u vreme izgradnje, pa svaki izgrađen artefakt administracije — uključujući desktop build koji ga ugrađuje — mora biti izgrađen za API izvor. Ako ga izgradite za sopstveni izvor administracije, <code>/api/auth/providers</code> se razrešava u HTML ljusku administracije, pa prijava ostaje zaglavljena na „Učitavanje provajdera...“.",
     "proxy": "Produkcija završava TLS na Caddy-ju, koji dobija sertifikate po imenu hosta preko HTTP-01 i ne treba mu dodatak DNS provajdera za to. Usmerite proksi na kontejnere administracije i sajta na portu 80, a na API na njegovom internom portu.",
     "hops": "U <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> unesite broj proksija ispred API-ja, a u <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> njihove IP adrese, CIDR opsege ili nazive servisa kao što je <code>dns:proxy</code>. Podrazumevano su pouzdane samo adrese lokalne povratne sprege. Kada je broj skokova 0, što je podrazumevana vrednost, API ograničava pokušaje prijave prema adresi veze.",
-    "subdomains": "Služenje svake organizacije i tima na sopstvenom poddomenu moguće je i podrazumevano isključeno. Upravlja njime <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; ako nije postavljen, zakupci se uopšte ne usmeravaju po imenu hosta, a kapija za izdavanje sertifikata <code>NESSIE_TLS_CHECK_KEY</code> odbija sve dok nije postavljena — što je ispravan podrazumevani izbor za instalaciju koja ne koristi ovu funkciju.",
+    "subdomains": "Podesite <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> da biste koristili poddomene za organizacije. Prvi deo putanje u URL-u određuje tim. Za izdavanje sertifikata na zahtev podesite istu vrednost za <code>NESSIE_TLS_CHECK_KEY</code> na proksi serveru i u API-ju.",
     "health": {
       "heading": "Provere zdravlja",
       "columns": {

@@ -5,7 +5,7 @@ import { useCopy, type Catalogs } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { LocalLink } from '../i18n/paths'
 import { repositoryUrl, signInUrl } from '../home/content'
-import { SelfHostingTerms } from '../home/self-hosting'
+import { authenticatorUrl, InstallPrompt, serverHosts, serverOrigins } from './install-prompt'
 import { Rich } from '../i18n/rich'
 import { GuideSection } from './guide-section'
 import { DownloadCard } from './docs-card'
@@ -108,6 +108,7 @@ const healthRows: HealthRow[] = [
 const Domain = ({ copy }: { copy: Installation['domain'] }) => (
   <>
     <h2 id="domain-and-tls">{copy.heading}</h2>
+    <Sample>{serverHosts}</Sample>
     <p><Rich text={copy.origins} /></p>
     <p><Rich text={copy.proxy} /></p>
     <p><Rich text={copy.hops} /></p>
@@ -136,7 +137,7 @@ const Domain = ({ copy }: { copy: Installation['domain'] }) => (
 
 export const InstallationPage = () => {
   const copy = useCopy('installation')
-  const hosting = useCopy('common').hosting
+  const { hosting, footer } = useCopy('common')
   const links = linkTags({
     app: 'http://localhost:5455',
     computers: '/docs/executor-setup',
@@ -152,8 +153,12 @@ export const InstallationPage = () => {
         }}
       />
       <h2 id="self-hosting"><span id="enterprise-hosting" />{hosting.title}</h2>
-      <SelfHostingTerms />
-      <p><a href={repositoryUrl}>GitHub</a> · <a href={`${repositoryUrl}/blob/main/docs/self-hosting.md`}>{hosting.install}</a></p>
+      <p>
+        <a href={repositoryUrl}>GitHub</a> ·{' '}
+        <a href={`${repositoryUrl}/blob/main/docs/self-hosting.md`}>{hosting.install}</a> ·{' '}
+        <LocalLink to="/licence">{footer.licence}</LocalLink>
+      </p>
+      <InstallPrompt />
       <h3 id="local-development">{copy.needs.heading}</h3>
       <p><Rich tags={links} text={copy.needs.intro} /></p>
       <ol>
@@ -211,12 +216,13 @@ bash scripts/self-host.sh`}</Sample>
       </p>
       <p><Rich text={copy.firstOwner.sso} /></p>
       <h3 id="enterprise-single-sign-on">{copy.signIn.enterpriseHeading}</h3>
+      <p><a href={authenticatorUrl}>UnlikeOtherAuthenticator</a> · <a href={`${repositoryUrl}/blob/main/docs/deployment/sso.md`}>SSO</a></p>
+      <Sample>{serverOrigins}</Sample>
       <p><Rich text={copy.signIn.flow} /></p>
 
       <h2 id="inference">{copy.inference.heading}</h2>
       <p><Rich text={copy.inference.chat} /></p>
       <p><Rich text={copy.inference.embeddings} /></p>
-      <p>{copy.inference.accounting}</p>
 
       <Domain copy={copy.domain} />
 

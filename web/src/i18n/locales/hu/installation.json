@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Illessze be az utasítást a Claude vagy a Codex felületén",
+    "copy": "Utasítás másolása",
+    "copied": "Másolva",
+    "manual": "Másolja a kijelölt szöveget kézzel.",
+    "task": "Telepítsd a Nessie-t a szerveremre az UnlikeOtherAuthenticator használatával a bejelentkezéshez, a szervezetekhez és a csapatokhoz. Először kérdezd meg a tartománynevet, a szervert és a rendszergazda e-mail-címét. Cseréld le mindenhol az example.com címet.",
+    "safety": "Ellenőrizd mindkét tárolót, és mutasd meg a tervet a DNS vagy a meglévő szolgáltatások módosítása előtt. Ne írj titkos adatokat a csevegésbe vagy a Gitbe. Vezess végig az integráció jóváhagyásán az UOA-ban.",
+    "checks": "Ellenőrizd a HTTPS-t, a /api/health/ready végpontot, a bejelentkezést és egy csapat elérését. Add meg a működő URL-eket, és sorold fel, mit nem sikerült ellenőrizni.",
+    "access": "Az UOA-nak HTTPS-en, nyilvános címről kell elérnie az API aláírt konfigurációját és nyilvános kulcsait. Ha az API-nak csak privát címe van, teszteld külön a szolgáltatásokat, és mondd el, mi akadályozza a bejelentkezést."
+  },
   "needs": {
     "heading": "Futtasd a Nessie-t a saját gépeden",
     "intro": "Ha egy számítógépet meglévő csapathoz szeretnél csatlakoztatni, <computers>telepítsd a Nessie Computert</computers>. A teljes platform futtatásához kövesd az alábbi lépéseket.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Következtetés beállítása",
     "chat": "A csevegés OpenAI-kompatibilis. A végpontot a <code>NESSIE_MODEL_BASE_URL</code>, a bearer tokent a <code>NESSIE_MODEL_API_KEY</code> adja meg, az adapter nevét pedig a <code>NESSIE_MODEL_PROVIDER</code>. A Nessie az <code>openai</code>, <code>kimi</code> és <code>deepseek</code> adaptereket tartalmazza; más szolgáltatóhoz az általános OpenAI-kompatibilis csatlakozót használja. A <code>NESSIE_MODEL_NAME</code> állítja be a telepítés alapértelmezett modelljét, amelyet az egyes ügynökök saját modellválasztása felülírhat.",
-    "embeddings": "<strong>A beágyazások útválasztása külön történik</strong>, mert előfordulhat, hogy a csevegési szolgáltató egyáltalán nem támogatja őket — például a DeepSeeknek nincs beágyazási végpontja. Minden be nem állított <code>NESSIE_EMBEDDING_*</code> mező örökli a csevegési szolgáltatót, így ha egyiket sem adja meg, a beágyazások a csevegési végponton keresztül készülnek. Ha a csevegési szolgáltató nem tud beágyazást készíteni, állítsa be a <code>NESSIE_EMBEDDING_PROVIDER</code> és <code>NESSIE_EMBEDDING_MODEL</code> értéket, valamint szolgáltatás szerint útválasztó proxy esetén a szolgáltatás útvonalszegmensét is. A hibás beállítás nem hangos, hanem csendes hibát okoz: az emlékezet felidézése és a tudásbázis keresése lexikai keresésre romlik, és közben a <code>kb_search: query embedding failed</code> üzenetet naplózza.",
-    "accounting": "A Nessie saját költségelszámolását — a szervezetenkénti tokentárat és a költségkeret-riasztásokat — nem befolyásolja a megadott végpont. Ugyanúgy működik akkor is, ha nincs beállítva az aláírt, hívásonkénti attribúció."
+    "embeddings": "<strong>A beágyazások útválasztása külön történik</strong>, mert előfordulhat, hogy a csevegési szolgáltató egyáltalán nem támogatja őket — például a DeepSeeknek nincs beágyazási végpontja. Minden be nem állított <code>NESSIE_EMBEDDING_*</code> mező örökli a csevegési szolgáltatót, így ha egyiket sem adja meg, a beágyazások a csevegési végponton keresztül készülnek. Ha a csevegési szolgáltató nem tud beágyazást készíteni, állítsa be a <code>NESSIE_EMBEDDING_PROVIDER</code> és <code>NESSIE_EMBEDDING_MODEL</code> értéket, valamint szolgáltatás szerint útválasztó proxy esetén a szolgáltatás útvonalszegmensét is. A hibás beállítás nem hangos, hanem csendes hibát okoz: az emlékezet felidézése és a tudásbázis keresése lexikai keresésre romlik, és közben a <code>kb_search: query embedding failed</code> üzenetet naplózza."
   },
   "signIn": {
     "mobileLaunch": "Ha telefonon vagy táblagépen nyitod meg a Nessie-t, betöltés közben középen megjelenik az alkalmazás ikonja, majd közvetlenül a menüdre vált. iPhone-on a csatornák megnyitásakor a munkamenet automatikusan helyreáll. Ha újra be kell jelentkezned, az alkalmazás megnyitja a bejelentkezési képernyőt. Minden lap ugyanazt a bejelentkezést használja. A felső csapatválasztóval az egész alkalmazásban csapatot válthat. Ha egy eszközön módosítod a témát vagy a fókusz módot, a változás a többi eszközön is megjelenik, ahol be vagy jelentkezve.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Domainnév és TLS beállítása",
-    "origins": "A telepítés három nevet szolgál ki: a nyilvános webhelyet, az admint és az API-t. <strong>Az admin és az API eredete nem cserélhető fel.</strong> A <code>Dockerfile.admin</code> építéskor beágyazza a <code>VITE_API_BASE_URL</code> értékét a csomagba, ezért minden admin-artefaktumot — a beágyazott admint tartalmazó asztali buildet is — az API eredetével kell elkészíteni. Ha az admin saját eredetével készül, a <code>/api/auth/providers</code> útvonal az admin HTML-vázát adja vissza, és a bejelentkezés a „Szolgáltatók betöltése...” állapotban ragad.",
+    "origins": "<strong>Az admin és az API eredete nem cserélhető fel.</strong> A <code>Dockerfile.admin</code> építéskor beágyazza a <code>VITE_API_BASE_URL</code> értékét a csomagba, ezért minden admin-artefaktumot — a beágyazott admint tartalmazó asztali buildet is — az API eredetével kell elkészíteni. Ha az admin saját eredetével készül, a <code>/api/auth/providers</code> útvonal az admin HTML-vázát adja vissza, és a bejelentkezés a „Szolgáltatók betöltése...” állapotban ragad.",
     "proxy": "Éles környezetben a Caddy végzi a TLS lezárását; HTTP-01-en keresztül kér tanúsítványt minden gépnévhez, DNS-szolgáltató bővítmény nélkül. Irányítsa a proxyt az admin- és webkonténerhez a 80-as porton, az API-hoz pedig annak belső portján.",
     "hops": "A <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> értéke az API előtti proxyk száma. A <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> mezőben adja meg az IP-címüket, CIDR-tartományukat vagy szolgáltatásnevüket, például <code>dns:proxy</code>. Alapértelmezés szerint csak a visszacsatolási címek megbízhatóak. Az alapértelmezett 0 ugrás esetén az API a kapcsolat címe alapján korlátozza a bejelentkezési kísérleteket.",
-    "subdomains": "Minden szervezet és csapat kiszolgálható saját aldomainen, de ez alapértelmezés szerint ki van kapcsolva. A <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> szabályozza; ha nincs beállítva, a bérlők egyáltalán nem útválaszthatók gépnév alapján. A tanúsítvány-kiadást szabályozó <code>NESSIE_TLS_CHECK_KEY</code> beállítás hiányában mindent elutasít — ez a megfelelő alapérték, ha a telepítés nem használja ezt a funkciót.",
+    "subdomains": "A szervezeti aldomainek használatához állítsd be a <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> változót. Az URL útvonalának első része azonosítja a csapatot. Az igény szerinti tanúsítványkiadáshoz a <code>NESSIE_TLS_CHECK_KEY</code> értéke legyen azonos a proxyn és az API-ban.",
     "health": {
       "heading": "Állapotellenőrzések",
       "columns": {

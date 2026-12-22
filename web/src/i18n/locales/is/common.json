@@ -175,7 +175,8 @@
     "privacy": "Persónuvernd",
     "terms": "Skilmálar",
     "cookiePreferences": "Vafrakökustillingar",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Leyfi"
   },
   "pages": {
     "siteAgents": {

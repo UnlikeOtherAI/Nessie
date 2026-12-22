@@ -175,7 +175,8 @@
     "privacy": "Поверителност",
     "terms": "Условия",
     "cookiePreferences": "Настройки за бисквитки",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Лиценз"
   },
   "pages": {
     "siteAgents": {

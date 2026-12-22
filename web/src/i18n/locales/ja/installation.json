@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "この指示を Claude または Codex に貼り付ける",
+    "copy": "指示をコピー",
+    "copied": "コピーしました",
+    "manual": "選択されたテキストを手動でコピーしてください。",
+    "task": "私のサーバーに Nessie を構築し、ログイン、組織、チームの管理に UnlikeOtherAuthenticator を使ってください。まずドメイン、サーバー、管理者のメールアドレスを確認し、すべての example.com を置き換えてください。",
+    "safety": "両方のリポジトリを確認し、DNS や既存サービスを変更する前に計画を示してください。秘密情報はチャットや Git に残さず、UOA で連携を承認する手順を案内してください。",
+    "checks": "HTTPS、/api/health/ready、ログイン、チームへのアクセスを確認し、使える URL と確認できなかった項目を教えてください。",
+    "access": "UOA は API の署名済み設定と公開鍵を公開アドレスから HTTPS で取得できる必要があります。API にプライベートアドレスしかない場合は、サービスを個別にテストし、サインインできない原因を教えてください。"
+  },
   "needs": {
     "heading": "自分のマシンでNessieを動かす",
     "intro": "コンピューターを既存のチームに接続するには、<computers>Nessie Computerをインストール</computers>します。プラットフォーム全体を動かすには、以下の手順に従ってください。",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "推論の設定",
     "chat": "チャットは OpenAI 互換です。エンドポイントは <code>NESSIE_MODEL_BASE_URL</code>、Bearer キーは <code>NESSIE_MODEL_API_KEY</code>、アダプター名は <code>NESSIE_MODEL_PROVIDER</code> で指定します。Nessie は <code>openai</code>、<code>kimi</code>、<code>deepseek</code> のアダプターを備え、それ以外のサービスには汎用の OpenAI 互換コネクターで接続します。<code>NESSIE_MODEL_NAME</code> で導入環境の既定モデルを指定しますが、個々のエージェントに設定したモデルが優先されます。",
-    "embeddings": "<strong>埋め込みはチャットとは別にルーティングされます。</strong> チャットプロバイダーが埋め込みを提供しているとは限らないためです。たとえば DeepSeek には埋め込みエンドポイントがありません。未設定の <code>NESSIE_EMBEDDING_*</code> 項目はすべてチャットプロバイダーを引き継ぐため、何も指定しないとチャットエンドポイントで埋め込みを行います。チャットプロバイダーが埋め込みに対応していない場合は、<code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code> を設定してください。プロキシがサービス別にルーティングする場合は、サービスのパス部分も設定します。設定が誤っていても明確なエラーにはなりません。メモリの検索とナレッジベース検索は語句ベースの検索に劣化して処理を続け、その間 <code>kb_search: query embedding failed</code> をログに記録します。",
-    "accounting": "Nessie 内部の利用額管理（組織ごとのトークン台帳と予算アラート）は、接続先エンドポイントに左右されません。呼び出しごとの署名付き利用情報を設定しているかどうかにかかわらず、同じように動作します。"
+    "embeddings": "<strong>埋め込みはチャットとは別にルーティングされます。</strong> チャットプロバイダーが埋め込みを提供しているとは限らないためです。たとえば DeepSeek には埋め込みエンドポイントがありません。未設定の <code>NESSIE_EMBEDDING_*</code> 項目はすべてチャットプロバイダーを引き継ぐため、何も指定しないとチャットエンドポイントで埋め込みを行います。チャットプロバイダーが埋め込みに対応していない場合は、<code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code> を設定してください。プロキシがサービス別にルーティングする場合は、サービスのパス部分も設定します。設定が誤っていても明確なエラーにはなりません。メモリの検索とナレッジベース検索は語句ベースの検索に劣化して処理を続け、その間 <code>kb_search: query embedding failed</code> をログに記録します。"
   },
   "signIn": {
     "mobileLaunch": "スマートフォンやタブレットでNessieを開くと、読み込み中にアプリアイコンが中央に表示され、そのままメニューへフェードインします。 iPhone でチャンネルを開くと、セッションが自動的に復元されます。再ログインが必要な場合は、アプリがログイン画面を開きます。 すべてのタブで同じログイン状態が維持されます。画面上部でチームを選ぶと、アプリ全体のチームが切り替わります。 ある端末でテーマや集中モードを変更すると、同じアカウントでログインしている他の端末にも反映されます。",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "TLS 対応のドメインを設定する",
-    "origins": "導入環境では、公開サイト、admin、API の 3 つのホスト名を使用します。<strong>admin と API のオリジンは互換ではありません。</strong> <code>Dockerfile.admin</code> はビルド時に <code>VITE_API_BASE_URL</code> をバンドルに埋め込むため、デスクトップビルドに内包するものを含め、ビルドするすべての admin 成果物で API のオリジンを指定する必要があります。admin 自身のオリジンを指定すると、<code>/api/auth/providers</code> が admin の HTML シェルを返し、ログイン画面が「Loading providers...」のままになります。",
+    "origins": "<strong>admin と API のオリジンは互換ではありません。</strong> <code>Dockerfile.admin</code> はビルド時に <code>VITE_API_BASE_URL</code> をバンドルに埋め込むため、デスクトップビルドに内包するものを含め、ビルドするすべての admin 成果物で API のオリジンを指定する必要があります。admin 自身のオリジンを指定すると、<code>/api/auth/providers</code> が admin の HTML シェルを返し、ログイン画面が「Loading providers...」のままになります。",
     "proxy": "本番環境では Caddy が TLS を終端します。HTTP-01 でホスト名ごとの証明書を取得するため、DNS プロバイダープラグインは不要です。プロキシを admin と web コンテナのポート 80、および API の内部ポートに向けてください。",
     "hops": "<code>NESSIE_API_TRUSTED_PROXY_HOPS</code> に API の手前にあるプロキシの数を設定し、<code>NESSIE_API_TRUSTED_PROXY_PEERS</code> に各プロキシの IP アドレス、CIDR 範囲、または <code>dns:proxy</code> のようなサービス名を指定します。既定で信頼されるのはループバックアドレスだけです。ホップ数が既定の 0 の場合、API は接続元アドレスを使ってログイン試行回数を制限します。",
-    "subdomains": "組織とチームごとに異なるサブドメインを使うこともできますが、既定では無効です。<code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> で制御し、未設定の場合はホスト名によるテナントのルーティングを行いません。証明書発行の制御項目 <code>NESSIE_TLS_CHECK_KEY</code> が未設定の間はすべてを拒否します。この機能を使わない導入環境では、これが適切な既定動作です。",
+    "subdomains": "組織ごとにサブドメインを使うには、<code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> を設定します。URL のパスの最初の部分がチームを示します。必要に応じて証明書を発行するには、プロキシと API で <code>NESSIE_TLS_CHECK_KEY</code> に同じ値を設定します。",
     "health": {
       "heading": "ヘルスチェック",
       "columns": {

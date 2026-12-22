@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Liitä tämä ohje Claudeen tai Codexiin",
+    "copy": "Kopioi ohje",
+    "copied": "Kopioitu",
+    "manual": "Kopioi valittu teksti käsin.",
+    "task": "Asenna Nessie palvelimelleni ja ota UnlikeOtherAuthenticator käyttöön kirjautumista, organisaatioita ja tiimejä varten. Kysy ensin verkkotunnus, palvelin ja ylläpitäjän sähköpostiosoite. Korvaa example.com kaikkialla.",
+    "safety": "Tarkista molemmat koodivarastot ja näytä suunnitelma ennen kuin muutat DNS-asetuksia tai nykyisiä palveluja. Älä lisää salaisuuksia keskusteluun tai Gitiin. Opasta minua hyväksymään integraatio UOA:ssa.",
+    "checks": "Tarkista HTTPS, /api/health/ready, kirjautuminen ja pääsy tiimiin. Anna toimivat osoitteet ja kerro, mitä et voinut tarkistaa.",
+    "access": "UOA:n on voitava hakea rajapinnan allekirjoitetut asetukset ja julkiset avaimet HTTPS-yhteydellä julkisesta osoitteesta. Jos rajapinnalla on vain yksityinen osoite, testaa palvelut erikseen ja kerro, mikä estää kirjautumisen."
+  },
   "needs": {
     "heading": "Aja Nessietä omalla koneellasi",
     "intro": "Jos haluat yhdistää tietokoneen olemassa olevaan tiimiin, <computers>asenna Nessie Computer</computers>. Koko alustaa ajaaksesi noudata alla olevia vaiheita.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Päättelyn määrittäminen",
     "chat": "Keskustelu käyttää OpenAI-yhteensopivaa rajapintaa. <code>NESSIE_MODEL_BASE_URL</code> määrittää päätepisteen, <code>NESSIE_MODEL_API_KEY</code> tunnisteavaimen ja <code>NESSIE_MODEL_PROVIDER</code> sovittimen — Nessie sisältää sovittimet palveluille <code>openai</code>, <code>kimi</code> ja <code>deepseek</code>. Muihin palveluihin yhdistetään yleisellä OpenAI-yhteensopivalla liittimellä. <code>NESSIE_MODEL_NAME</code> asettaa käyttöönoton oletusmallin, mutta yksittäiselle agentille valittu malli menee sen edelle.",
-    "embeddings": "<strong>Upotukset reititetään erikseen</strong>, koska keskustelumalli ei välttämättä tarjoa niitä lainkaan — esimerkiksi DeepSeekillä ei ole upotuspäätepistettä. Jokainen määrittämätön <code>NESSIE_EMBEDDING_*</code>-kenttä perii keskustelupalvelun asetuksen, joten jos niitä ei aseteta, upotukset tehdään keskustelupäätepisteen kautta. Jos keskustelupalvelu ei tue upotuksia, määritä <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja palvelun mukaan reitittävässä välityspalvelimessa myös palvelupolun osa. Virheellinen määritys ei aiheuta selvää virhettä: muistin haku ja tietämyskannan haku siirtyvät leksikaaliseen hakuun ja jatkavat toimintaansa samalla kun ne kirjaavat lokiin <code>kb_search: query embedding failed</code>.",
-    "accounting": "Nessien oma kuluseuranta — organisaatiokohtainen tokenikirjanpito ja budjettihälytykset — ei riipu valitusta päätepisteestä. Se toimii samalla tavalla riippumatta siitä, onko allekirjoitettu pyyntökohtainen kohdistus määritetty."
+    "embeddings": "<strong>Upotukset reititetään erikseen</strong>, koska keskustelumalli ei välttämättä tarjoa niitä lainkaan — esimerkiksi DeepSeekillä ei ole upotuspäätepistettä. Jokainen määrittämätön <code>NESSIE_EMBEDDING_*</code>-kenttä perii keskustelupalvelun asetuksen, joten jos niitä ei aseteta, upotukset tehdään keskustelupäätepisteen kautta. Jos keskustelupalvelu ei tue upotuksia, määritä <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ja palvelun mukaan reitittävässä välityspalvelimessa myös palvelupolun osa. Virheellinen määritys ei aiheuta selvää virhettä: muistin haku ja tietämyskannan haku siirtyvät leksikaaliseen hakuun ja jatkavat toimintaansa samalla kun ne kirjaavat lokiin <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Kun avaat Nessien puhelimella tai tabletilla, keskellä näkyy sovelluskuvake latauksen ajan ja se häivyy suoraan valikkoosi. iPhonessa kanavanäkymä palauttaa istuntosi automaattisesti. Jos sinun on kirjauduttava uudelleen, sovellus avaa kirjautumisnäytön. Kaikki välilehdet käyttävät samaa kirjautumista. Vaihda tiimiä koko sovelluksessa yläreunan tiimivalikosta. Kun vaihdat teemaa tai keskittymistilaa yhdellä laitteella, muutos näkyy myös muilla laitteilla, joilla olet kirjautuneena.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Verkkotunnus ja TLS",
-    "origins": "Käyttöönotossa on kolme nimeä: julkinen sivusto, hallintaosa ja rajapinta. <strong>Hallintaosan ja rajapinnan alkuperät eivät ole keskenään vaihdettavissa.</strong> <code>Dockerfile.admin</code> sisällyttää <code>VITE_API_BASE_URL</code>-arvon pakettiin rakennusvaiheessa, joten jokainen hallintaosan rakennettu artefakti — myös sen sisältävä työpöytäversio — täytyy rakentaa rajapinnan alkuperää vasten. Jos käytät hallintaosan omaa alkuperää, <code>/api/auth/providers</code> palauttaa hallintaosan HTML-rungon ja kirjautuminen jää jumiin tekstiin ”Loading providers...”.",
+    "origins": "<strong>Hallintaosan ja rajapinnan alkuperät eivät ole keskenään vaihdettavissa.</strong> <code>Dockerfile.admin</code> sisällyttää <code>VITE_API_BASE_URL</code>-arvon pakettiin rakennusvaiheessa, joten jokainen hallintaosan rakennettu artefakti — myös sen sisältävä työpöytäversio — täytyy rakentaa rajapinnan alkuperää vasten. Jos käytät hallintaosan omaa alkuperää, <code>/api/auth/providers</code> palauttaa hallintaosan HTML-rungon ja kirjautuminen jää jumiin tekstiin ”Loading providers...”.",
     "proxy": "Tuotannossa Caddy päättää TLS-yhteyden. Se hankkii kullekin isäntänimelle varmenteen HTTP-01-menetelmällä eikä tarvitse DNS-palveluntarjoajan liitännäistä. Osoita välityspalvelin hallintaosan ja verkkosivun kontteihin portissa 80 sekä rajapintaan sen sisäisessä portissa.",
     "hops": "Aseta <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> API:n edessä olevien välityspalvelinten määräksi ja anna kohdassa <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> niiden IP-osoitteet, CIDR-alueet tai palvelunimet, kuten <code>dns:proxy</code>. Oletusarvoisesti luotetaan vain silmukkaosoitteisiin. Kun hyppyjen määrä on oletusarvon mukaisesti 0, API rajoittaa kirjautumisyrityksiä yhteyden osoitteen perusteella.",
-    "subdomains": "Kunkin organisaation ja tiimin tarjoaminen omassa aliverkkotunnuksessaan on mahdollista, mutta oletuksena pois käytöstä. Sitä ohjaa <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Jos arvoa ei aseteta, vuokralaisia ei reititetä isäntänimen perusteella lainkaan. Varmenteiden myöntämisen tarkistus <code>NESSIE_TLS_CHECK_KEY</code> estää kaiken, kunnes se asetetaan — tämä on oikea oletus käyttöönotolle, joka ei käytä ominaisuutta.",
+    "subdomains": "Aseta <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>, jos haluat käyttää organisaatiokohtaisia aliverkkotunnuksia. URL-polun ensimmäinen osa määrittää tiimin. Jos varmenteet myönnetään pyynnöstä, aseta <code>NESSIE_TLS_CHECK_KEY</code> samaan arvoon välityspalvelimessa ja rajapinnassa.",
     "health": {
       "heading": "Kuntotarkistukset",
       "columns": {

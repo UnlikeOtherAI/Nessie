@@ -175,7 +175,8 @@
     "privacy": "गोपनीयता",
     "terms": "शर्तें",
     "cookiePreferences": "कुकी प्राथमिकताएँ",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "लाइसेंस"
   },
   "pages": {
     "siteAgents": {

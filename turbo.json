@@ -738,6 +738,12 @@
       "outputs": ["dist/**", "build/**"],
       "env": ["VITE_SENTRY_DSN", "VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT"]
     },
+    "@nessie/web#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/LICENSE", "!test/**", "!**/*.test.*", "!**/*.spec.*"],
+      "outputs": ["dist/**", "dist-ssr/**"],
+      "env": ["VITE_WEB_SENTRY_DSN", "VITE_SENTRY_RELEASE", "VITE_SENTRY_ENVIRONMENT"]
+    },
     "@nessie/api#build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", "!test/**", "!**/*.test.*", "!**/*.spec.*"],

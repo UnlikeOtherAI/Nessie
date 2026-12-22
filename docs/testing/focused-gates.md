@@ -1,6 +1,6 @@
 # Focused verification gates
 
-**Self-hosting.** Follow [the local installation](../self-hosting.md) on a fresh machine without GitHub credentials. Check the owner setup link, web app and proxied readiness response. Run `pnpm --filter @nessie/web test:ui` for the pricing, licence and installation links.
+**Self-hosting.** Check [the local installation](../self-hosting.md) on a fresh machine without GitHub credentials. Follow the [website and server checks](website-focused-gates.md#self-hosting) for the installation prompt, licence and sign-in.
 
 **Native Admin.** Follow the [route inventory and focused checks](../done/2026-12-21-native-admin.md#focused-checks) for shell admission, Android and iOS.
 

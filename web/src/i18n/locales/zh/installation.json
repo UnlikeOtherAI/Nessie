@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "将这段提示词粘贴到 Claude 或 Codex",
+    "copy": "复制提示词",
+    "copied": "已复制",
+    "manual": "请手动复制所选文本。",
+    "task": "请在我的服务器上部署 Nessie，使用 UnlikeOtherAuthenticator 管理登录、组织和团队。先询问我的域名、服务器和管理员邮箱，并将所有 example.com 替换为我的域名。",
+    "safety": "检查两个代码仓库，在更改 DNS 或现有服务之前向我展示方案。不要把密钥等机密信息写入聊天或 Git。指导我在 UOA 中批准集成。",
+    "checks": "验证 HTTPS、/api/health/ready、登录和团队访问。提供可用的网址，并列出未能验证的项目。",
+    "access": "UOA 需要通过 HTTPS 从公网地址获取 API 的已签名配置和公钥。如果 API 只有私网地址，请分别测试各项服务，并告诉我是什么阻碍了登录。"
+  },
   "needs": {
     "heading": "在自己的机器上运行 Nessie",
     "intro": "要将计算机连接到现有团队，请<computers>安装 Nessie Computer</computers>。要运行整个平台，请按以下步骤操作。",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "配置推理",
     "chat": "对话功能兼容 OpenAI。<code>NESSIE_MODEL_BASE_URL</code> 是端点，<code>NESSIE_MODEL_API_KEY</code> 是 Bearer 令牌，<code>NESSIE_MODEL_PROVIDER</code> 则指定适配器的名称——Nessie 为 <code>openai</code>、<code>kimi</code> 和 <code>deepseek</code> 编译了适配器，其他任何提供方则通过通用的兼容 OpenAI 连接器访问。<code>NESSIE_MODEL_NAME</code> 设置部署的默认模型，但单个智能体自身选择的模型优先级更高。",
-    "embeddings": "<strong>嵌入是单独路由的</strong>，因为对话提供方可能完全不提供嵌入服务——例如 DeepSeek 就没有嵌入端点。每个未设置的 <code>NESSIE_EMBEDDING_*</code> 字段都会继承对话提供方的配置，因此若一个部署一个都不设置，它便会通过对话端点进行嵌入。当对话提供方无法嵌入时，请设置 <code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code>，并且在按服务路由的代理上，还需设置服务段。出错时的表现是悄无声息的，而非明显报错：记忆召回和知识库搜索会降级到词法通道并继续运行，同时记录 <code>kb_search: query embedding failed</code>。",
-    "accounting": "Nessie 自身的支出核算——每个组织的令牌账本和预算提醒——不受你指向哪个端点的影响，无论是否配置了按调用签名的归因，其运行方式都完全相同。"
+    "embeddings": "<strong>嵌入是单独路由的</strong>，因为对话提供方可能完全不提供嵌入服务——例如 DeepSeek 就没有嵌入端点。每个未设置的 <code>NESSIE_EMBEDDING_*</code> 字段都会继承对话提供方的配置，因此若一个部署一个都不设置，它便会通过对话端点进行嵌入。当对话提供方无法嵌入时，请设置 <code>NESSIE_EMBEDDING_PROVIDER</code>、<code>NESSIE_EMBEDDING_MODEL</code>，并且在按服务路由的代理上，还需设置服务段。出错时的表现是悄无声息的，而非明显报错：记忆召回和知识库搜索会降级到词法通道并继续运行，同时记录 <code>kb_search: query embedding failed</code>。"
   },
   "signIn": {
     "mobileLaunch": "在手机或平板电脑上打开 Nessie 时，应用加载期间会在屏幕中央显示应用图标，随后淡出并直接进入你的菜单。 在 iPhone 上打开频道时，应用会自动恢复会话。如果需要重新登录，应用会打开登录界面。 所有标签页共用同一登录状态。在顶部选择团队，即可为整个应用切换团队。 在一台设备上更改主题或专注模式后，已登录同一账号的其他设备也会随之更新。",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "置于域名之后，并启用 TLS",
-    "origins": "一个部署会提供三个名称：公开网站、管理后台和 API。<strong>管理后台与 API 的来源不可互换。</strong><code>Dockerfile.admin</code> 会在构建时将 <code>VITE_API_BASE_URL</code> 烘焙进包中，因此每个已构建的管理后台产物——包括嵌入了它的桌面版构建——都必须针对 API 来源进行构建。如果针对管理后台自身的来源进行构建，<code>/api/auth/providers</code> 会解析为管理后台的 HTML 外壳，导致登录卡在“正在加载提供方...”。",
+    "origins": "<strong>管理后台与 API 的来源不可互换。</strong><code>Dockerfile.admin</code> 会在构建时将 <code>VITE_API_BASE_URL</code> 烘焙进包中，因此每个已构建的管理后台产物——包括嵌入了它的桌面版构建——都必须针对 API 来源进行构建。如果针对管理后台自身的来源进行构建，<code>/api/auth/providers</code> 会解析为管理后台的 HTML 外壳，导致登录卡在“正在加载提供方...”。",
     "proxy": "生产环境在 Caddy 处终止 TLS，Caddy 通过 HTTP-01 为每个主机名获取证书，这一过程不需要 DNS 提供方插件。将代理指向管理后台和网站容器的 80 端口，并将其指向 API 的内部端口。",
     "hops": "将 <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> 设为 API 前方的代理数量，并在 <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> 中填写这些代理的 IP 地址、CIDR 范围或服务名，例如 <code>dns:proxy</code>。默认仅信任环回地址。跳数为默认值 0 时，API 按连接来源地址限制登录尝试次数。",
-    "subdomains": "可以为每个组织和团队提供各自的子域名，但默认关闭。该功能由 <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> 控制：若未设置，则租户根本不会按主机名路由；而证书签发闸门 <code>NESSIE_TLS_CHECK_KEY</code> 在未设置时会拒绝所有请求——对于不使用此功能的部署而言，这是正确的默认值。",
+    "subdomains": "设置 <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> 即可为每个组织使用独立的子域名。URL 路径的第一段标识团队。要按需签发证书，请在代理服务器和 API 中为 <code>NESSIE_TLS_CHECK_KEY</code> 设置相同的值。",
     "health": {
       "heading": "健康检查",
       "columns": {

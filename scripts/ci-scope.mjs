@@ -309,6 +309,7 @@ export function isImageInput(name, file) {
   // package's source is outside this image's build closure.
   return !isTurboConfiguration(file) && !isDocs(file) && (isGlobal(file) || IMAGE_BUILD_FILES.includes(file)
     || matchesPrefix(file, IMAGE_BUILD_PREFIXES)
+    || (name === 'web' && file === 'LICENSE')
     || (name === 'admin' && file === 'scripts/dev-ports.mjs')
     || file === `infrastructure/docker/Dockerfile.${name}`
     || file === `infrastructure/docker/${name}-nginx.conf`

@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Bu talimatı Claude veya Codex’e yapıştırın",
+    "copy": "Talimatı kopyala",
+    "copied": "Kopyalandı",
+    "manual": "Seçili metni elle kopyalayın.",
+    "task": "Nessie’yi sunucuma kur. Oturum açma, kuruluşlar ve ekipler için UnlikeOtherAuthenticator kullan. Önce alan adımı, sunucumu ve yönetici e-postamı sor. Her yerde example.com yerine alan adımı yaz.",
+    "safety": "İki depoyu da incele ve DNS’i veya mevcut hizmetleri değiştirmeden önce bana planı göster. Gizli bilgileri sohbete veya Git’e yazma. UOA’da entegrasyonu onaylamam için bana yol göster.",
+    "checks": "HTTPS’i, /api/health/ready yolunu, oturum açmayı ve bir ekibe erişimi doğrula. Çalışan adresleri ver ve doğrulayamadığın noktaları belirt.",
+    "access": "UOA, API’nin imzalı yapılandırmasını ve açık anahtarlarını herkese açık bir adresten HTTPS üzerinden alabilmelidir. API’nin yalnızca özel bir adresi varsa hizmetleri ayrı ayrı test et ve oturum açmayı neyin engellediğini bana bildir."
+  },
   "needs": {
     "heading": "Nessie’yi kendi makinenizde çalıştırın",
     "intro": "Bir bilgisayarı mevcut bir ekibe bağlamak için <computers>Nessie Computer’ı kurun</computers>. Platformun tamamını çalıştırmak için aşağıdaki adımları izleyin.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Çıkarımı yapılandırma",
     "chat": "Sohbet OpenAI uyumludur. <code>NESSIE_MODEL_BASE_URL</code> uç noktadır, <code>NESSIE_MODEL_API_KEY</code> taşıyıcıdır ve <code>NESSIE_MODEL_PROVIDER</code> bağdaştırıcıyı adlandırır — Nessie <code>openai</code>, <code>kimi</code> ve <code>deepseek</code> için bağdaştırıcılar derler; diğer her şeye genel OpenAI uyumlu bağlayıcı üzerinden ulaşır. <code>NESSIE_MODEL_NAME</code>, dağıtımın varsayılan modelini ayarlar; tek bir ajanın kendi model seçimi bunun üstündedir.",
-    "embeddings": "<strong>Gömmeler ayrı yönlendirilir</strong>, çünkü sohbet sağlayıcısı bunları hiç sunmayabilir — örneğin DeepSeek’in bir gömme uç noktası yoktur. Ayarlanmamış her <code>NESSIE_EMBEDDING_*</code> alanı sohbet sağlayıcısını devralır; bu nedenle hiçbirini ayarlamayan bir dağıtım, sohbet uç noktası üzerinden gömer. Sohbet sağlayıcısı gömemiyorsa <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ve hizmete göre yönlendiren bir vekilde hizmet segmentini ayarlayın. Bunu yanlış yapmak yüksek sesle değil sessizce başarısız olur: bellek geri çağırma ve bilgi tabanı araması sözcüksel bir kanala geri döner ve devam eder; giderken <code>kb_search: query embedding failed</code> kaydı düşer.",
-    "accounting": "Nessie’nin kendi harcama muhasebesi — kuruluş başına token defteri ve bütçe uyarıları — hangi uç noktaya yöneltirseniz yöneltin etkilenmez ve imzalı çağrı başına atıf yapılandırılmış olsun ya da olmasın aynı çalışır."
+    "embeddings": "<strong>Gömmeler ayrı yönlendirilir</strong>, çünkü sohbet sağlayıcısı bunları hiç sunmayabilir — örneğin DeepSeek’in bir gömme uç noktası yoktur. Ayarlanmamış her <code>NESSIE_EMBEDDING_*</code> alanı sohbet sağlayıcısını devralır; bu nedenle hiçbirini ayarlamayan bir dağıtım, sohbet uç noktası üzerinden gömer. Sohbet sağlayıcısı gömemiyorsa <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> ve hizmete göre yönlendiren bir vekilde hizmet segmentini ayarlayın. Bunu yanlış yapmak yüksek sesle değil sessizce başarısız olur: bellek geri çağırma ve bilgi tabanı araması sözcüksel bir kanala geri döner ve devam eder; giderken <code>kb_search: query embedding failed</code> kaydı düşer."
   },
   "signIn": {
     "mobileLaunch": "Nessie’yi bir telefonda veya tablette açtığınızda uygulama yüklenirken ortalanmış uygulama simgesi görünür ve doğrudan menünüze geçer. iPhone’da kanalları açtığınızda oturumunuz otomatik olarak geri yüklenir. Yeniden giriş yapmanız gerekirse uygulama giriş ekranını açar. Tüm sekmeler aynı oturumu kullanır. Uygulamanın tamamında takım değiştirmek için üstteki takım seçiciyi kullanın. Bir cihazda temayı veya odak modunu değiştirdiğinizde, değişiklik oturum açtığınız diğer cihazlarda da görünür.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Bir alan adının arkasına, TLS ile koymak",
-    "origins": "Bir dağıtım üç ad sunar: herkese açık site, yönetici ve API. <strong>Yönetici ve API kökenleri birbirinin yerine geçmez.</strong> <code>Dockerfile.admin</code>, <code>VITE_API_BASE_URL</code> değerini derleme zamanında pakete gömer; bu nedenle derlenmiş her yönetici çıktısı — bunu gömen bir masaüstü derlemesi dâhil — API kökenine karşı derlenmelidir. Yöneticinin kendi kökenine karşı derlerseniz, <code>/api/auth/providers</code> yöneticinin HTML kabuğuna çözümlenir ve oturum açma “Sağlayıcılar yükleniyor...” yazısında takılı kalır.",
+    "origins": "<strong>Yönetici ve API kökenleri birbirinin yerine geçmez.</strong> <code>Dockerfile.admin</code>, <code>VITE_API_BASE_URL</code> değerini derleme zamanında pakete gömer; bu nedenle derlenmiş her yönetici çıktısı — bunu gömen bir masaüstü derlemesi dâhil — API kökenine karşı derlenmelidir. Yöneticinin kendi kökenine karşı derlerseniz, <code>/api/auth/providers</code> yöneticinin HTML kabuğuna çözümlenir ve oturum açma “Sağlayıcılar yükleniyor...” yazısında takılı kalır.",
     "proxy": "Üretimde TLS, her ana bilgisayar adı için HTTP-01 üzerinden sertifika alan Caddy’de sonlanır ve bunun için bir DNS sağlayıcı eklentisi gerekmez. Vekili 80 numaralı bağlantı noktasında yönetici ve web konteynerlerine, API’ye ise iç bağlantı noktasına yöneltin.",
     "hops": "<code>NESSIE_API_TRUSTED_PROXY_HOPS</code> için API önündeki proxy sayısını, <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> için de bu proxy’lerin IP adreslerini, CIDR aralıklarını veya <code>dns:proxy</code> gibi hizmet adlarını girin. Varsayılan olarak yalnızca geri döngü adreslerine güvenilir. Atlama sayısı varsayılan değer olan 0 iken API, oturum açma girişimlerini bağlantı adresine göre sınırlar.",
-    "subdomains": "Her kuruluşu ve ekibi kendi alt alan adında sunmak mümkündür ve varsayılan olarak kapalıdır. <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> ile yönetilir; ayarlanmamışsa kiracılar hiç ana bilgisayar adıyla yönlendirilmez ve o ayar yokken sertifika üretim kapısı <code>NESSIE_TLS_CHECK_KEY</code> her şeyi reddeder — bu, özelliği kullanmayan bir dağıtım için doğru varsayılandır.",
+    "subdomains": "Kuruluşlara ait alt alan adlarını kullanmak için <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> değerini ayarlayın. URL yolunun ilk bölümü ekibi belirtir. İstek üzerine sertifika düzenlemek için proxy ve API’de <code>NESSIE_TLS_CHECK_KEY</code> değerini aynı ayarlayın.",
     "health": {
       "heading": "Sağlık denetimleri",
       "columns": {

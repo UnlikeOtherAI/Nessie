@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Collez ces instructions dans Claude ou Codex",
+    "copy": "Copier les instructions",
+    "copied": "Copié",
+    "manual": "Copiez manuellement le texte sélectionné.",
+    "task": "Installe Nessie sur mon serveur avec UnlikeOtherAuthenticator pour la connexion, les organisations et les équipes. Demande-moi d’abord le domaine, le serveur et l’adresse e-mail de l’administrateur. Remplace example.com partout.",
+    "safety": "Examine les deux dépôts et présente-moi le plan avant de modifier le DNS ou les services existants. Ne mets aucun secret dans la conversation ni dans Git. Guide-moi pour approuver l’intégration dans UOA.",
+    "checks": "Vérifie HTTPS, /api/health/ready, la connexion et l’accès à une équipe. Donne-moi les URL qui fonctionnent et précise ce que tu n’as pas pu vérifier.",
+    "access": "UOA doit pouvoir récupérer la configuration signée et les clés publiques de l’API en HTTPS à une adresse publique. Si l’API n’a qu’une adresse privée, teste les services séparément et dis-moi ce qui empêche la connexion."
+  },
   "needs": {
     "heading": "Faire tourner Nessie sur votre propre machine",
     "intro": "Pour connecter un ordinateur à une équipe existante, <computers>installez Nessie Computer</computers>. Pour faire tourner toute la plateforme, suivez les étapes ci-dessous.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Configurer l’inférence",
     "chat": "Le chat est compatible avec OpenAI. <code>NESSIE_MODEL_BASE_URL</code> indique le point de terminaison, <code>NESSIE_MODEL_API_KEY</code> la clé Bearer et <code>NESSIE_MODEL_PROVIDER</code> l’adaptateur. Nessie compile les adaptateurs <code>openai</code>, <code>kimi</code> et <code>deepseek</code> ; les autres fournisseurs passent par le connecteur générique compatible avec OpenAI. <code>NESSIE_MODEL_NAME</code> définit le modèle par défaut du déploiement, mais le modèle choisi pour un agent donné reste prioritaire.",
-    "embeddings": "<strong>Les embeddings sont acheminés séparément</strong>, car le fournisseur de chat ne les propose pas toujours — DeepSeek, par exemple, ne dispose pas de point de terminaison pour les embeddings. Chaque champ <code>NESSIE_EMBEDDING_*</code> non défini hérite du fournisseur de chat ; si aucun n’est renseigné, les embeddings passent donc par le point de terminaison du chat. Si ce fournisseur ne prend pas en charge les embeddings, définissez <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> et, avec un proxy qui route par service, le segment du service. Une erreur de configuration passe inaperçue : la mémoire et la recherche dans la base de connaissances se dégradent en recherche lexicale et consignent <code>kb_search: query embedding failed</code>.",
-    "accounting": "La comptabilité des dépenses de Nessie — registre des jetons par organisation et alertes budgétaires — ne dépend pas du point de terminaison choisi. Elle fonctionne de la même façon, que l’attribution signée par appel soit configurée ou non."
+    "embeddings": "<strong>Les embeddings sont acheminés séparément</strong>, car le fournisseur de chat ne les propose pas toujours — DeepSeek, par exemple, ne dispose pas de point de terminaison pour les embeddings. Chaque champ <code>NESSIE_EMBEDDING_*</code> non défini hérite du fournisseur de chat ; si aucun n’est renseigné, les embeddings passent donc par le point de terminaison du chat. Si ce fournisseur ne prend pas en charge les embeddings, définissez <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> et, avec un proxy qui route par service, le segment du service. Une erreur de configuration passe inaperçue : la mémoire et la recherche dans la base de connaissances se dégradent en recherche lexicale et consignent <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Lorsque vous ouvrez Nessie sur un téléphone ou une tablette, l’icône centrée de l’application s’affiche pendant le chargement puis s’estompe directement vers votre menu. Sur iPhone, la rubrique des canaux restaure automatiquement votre session. Si vous devez vous reconnecter, l’application ouvre l’écran de connexion. Tous les onglets partagent la même session. Utilisez le sélecteur d’équipe en haut de l’écran pour changer d’équipe dans toute l’application. Si vous changez le thème ou le mode de concentration sur un appareil, le changement apparaît aussi sur les autres appareils où vous êtes connecté.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Associer un domaine et TLS",
-    "origins": "Un déploiement dessert trois noms : le site public, l’admin et l’API. <strong>Les origines de l’admin et de l’API ne sont pas interchangeables.</strong> <code>Dockerfile.admin</code> intègre <code>VITE_API_BASE_URL</code> au bundle lors de la compilation. Chaque artefact admin compilé — y compris une application de bureau qui l’embarque — doit donc utiliser l’origine de l’API. Si vous utilisez celle de l’admin, <code>/api/auth/providers</code> renvoie la page HTML de l’admin et la connexion reste bloquée sur « Loading providers... ».",
+    "origins": "<strong>Les origines de l’admin et de l’API ne sont pas interchangeables.</strong> <code>Dockerfile.admin</code> intègre <code>VITE_API_BASE_URL</code> au bundle lors de la compilation. Chaque artefact admin compilé — y compris une application de bureau qui l’embarque — doit donc utiliser l’origine de l’API. Si vous utilisez celle de l’admin, <code>/api/auth/providers</code> renvoie la page HTML de l’admin et la connexion reste bloquée sur « Loading providers... ».",
     "proxy": "En production, Caddy termine TLS et obtient les certificats de chaque nom d’hôte par HTTP-01, sans module fournisseur DNS. Configurez le proxy vers les conteneurs admin et web sur le port 80, et vers l’API sur son port interne.",
     "hops": "Indiquez dans <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> le nombre de proxys placés devant l’API et dans <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> leurs adresses IP, leurs plages CIDR ou leurs noms de service, par exemple <code>dns:proxy</code>. Par défaut, seules les adresses de bouclage sont approuvées. Avec le nombre de sauts par défaut de 0, l’API limite les tentatives de connexion selon l’adresse de la connexion réseau.",
-    "subdomains": "Chaque organisation et équipe peut avoir son propre sous-domaine ; cette fonction est désactivée par défaut. Elle dépend de <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>. Si cette variable est absente, aucun tenant n’est routé par nom d’hôte et le contrôle d’émission de certificats <code>NESSIE_TLS_CHECK_KEY</code> refuse tout — ce qui est le bon choix si le déploiement n’utilise pas cette fonction.",
+    "subdomains": "Définissez <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> pour utiliser un sous-domaine par organisation. Le premier segment du chemin de l’URL identifie l’équipe. Pour émettre des certificats à la demande, donnez la même valeur à <code>NESSIE_TLS_CHECK_KEY</code> sur le proxy et dans l’API.",
     "health": {
       "heading": "Contrôles de santé",
       "columns": {

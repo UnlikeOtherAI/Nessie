@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Indsæt denne prompt i Claude eller Codex",
+    "copy": "Kopiér prompt",
+    "copied": "Kopieret",
+    "manual": "Kopiér den markerede tekst manuelt.",
+    "task": "Installér Nessie på min server med UnlikeOtherAuthenticator til login, organisationer og teams. Spørg først om mit domæne, min server og administratorens mailadresse. Erstat example.com overalt.",
+    "safety": "Gennemgå begge kodelagre og vis mig planen, før du ændrer DNS eller eksisterende tjenester. Hold hemmeligheder ude af chatten og Git. Vis mig, hvordan jeg godkender integrationen i UOA.",
+    "checks": "Kontrollér HTTPS, /api/health/ready, login og adgang til et team. Giv mig de adresser, der virker, og fortæl, hvad du ikke kunne kontrollere.",
+    "access": "UOA skal kunne hente API’ets signerede konfiguration og offentlige nøgler via HTTPS på en offentlig adresse. Hvis API’et kun har en privat adresse, så test tjenesterne hver for sig, og fortæl mig, hvad der blokerer login."
+  },
   "needs": {
     "heading": "Kør Nessie på din egen maskine",
     "intro": "For at forbinde en computer til et eksisterende team skal du <computers>installere Nessie Computer</computers>. Følg trinnene nedenfor for at køre hele platformen.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Konfiguration af inferens",
     "chat": "Chat er OpenAI-kompatibel. <code>NESSIE_MODEL_BASE_URL</code> er endpointet, <code>NESSIE_MODEL_API_KEY</code> er bearer-nøglen, og <code>NESSIE_MODEL_PROVIDER</code> angiver adapteren — Nessie har adaptere til <code>openai</code>, <code>kimi</code> og <code>deepseek</code> og bruger den generiske OpenAI-kompatible connector til alt andet. <code>NESSIE_MODEL_NAME</code> angiver installationens standardmodel, som stadig tilsidesættes af den model, der er valgt for den enkelte agent.",
-    "embeddings": "<strong>Embeddings sendes gennem en separat rute</strong>, fordi chatudbyderen muligvis slet ikke understøtter dem — DeepSeek har eksempelvis ikke et embedding-endpoint. Hvert felt under <code>NESSIE_EMBEDDING_*</code>, der ikke er angivet, arver chatudbyderen, så en installation uden sådanne indstillinger opretter embeddings via chat-endpointet. Angiv <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og serviceleddet, hvis en proxy dirigerer efter tjeneste, når chatudbyderen ikke kan oprette embeddings. En forkert konfiguration fejler lydløst i stedet for tydeligt: hukommelsessøgning og vidensbasesøgning falder tilbage til leksikalsk søgning og fortsætter, mens de logger <code>kb_search: query embedding failed</code>.",
-    "accounting": "Nessies eget forbrugsregnskab — tokenoversigten pr. organisation og budgetadvarslerne — påvirkes ikke af, hvilket endpoint du bruger. Det fungerer ens, uanset om signeret tilskrivning pr. kald er konfigureret."
+    "embeddings": "<strong>Embeddings sendes gennem en separat rute</strong>, fordi chatudbyderen muligvis slet ikke understøtter dem — DeepSeek har eksempelvis ikke et embedding-endpoint. Hvert felt under <code>NESSIE_EMBEDDING_*</code>, der ikke er angivet, arver chatudbyderen, så en installation uden sådanne indstillinger opretter embeddings via chat-endpointet. Angiv <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> og serviceleddet, hvis en proxy dirigerer efter tjeneste, når chatudbyderen ikke kan oprette embeddings. En forkert konfiguration fejler lydløst i stedet for tydeligt: hukommelsessøgning og vidensbasesøgning falder tilbage til leksikalsk søgning og fortsætter, mens de logger <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Når du åbner Nessie på en telefon eller tablet, vises appikonet centreret under indlæsningen og toner derefter direkte over i din menu. På iPhone gendanner kanaler automatisk din session. Hvis du skal logge ind igen, åbner appen loginskærmen. Alle faner deler samme login. Brug teamvælgeren øverst til at skifte team i hele appen. Når du ændrer tema eller fokustilstand på én enhed, kan du også se ændringen på de andre enheder, hvor du er logget ind.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Brug et domæne med TLS",
-    "origins": "En installation bruger tre værtsnavne: den offentlige hjemmeside, admin og API'et. <strong>Adminens og API'ets origins kan ikke bruges i stedet for hinanden.</strong> <code>Dockerfile.admin</code> indbygger <code>VITE_API_BASE_URL</code> i bundlen ved bygning, så alle byggede adminartefakter — også desktopversioner, der indlejrer den — skal bygges med API'ets origin. Hvis du bygger med adminens egen origin, peger <code>/api/auth/providers</code> på adminens HTML-skal, og login bliver stående på “Indlæser udbydere…”.",
+    "origins": "<strong>Adminens og API'ets origins kan ikke bruges i stedet for hinanden.</strong> <code>Dockerfile.admin</code> indbygger <code>VITE_API_BASE_URL</code> i bundlen ved bygning, så alle byggede adminartefakter — også desktopversioner, der indlejrer den — skal bygges med API'ets origin. Hvis du bygger med adminens egen origin, peger <code>/api/auth/providers</code> på adminens HTML-skal, og login bliver stående på “Indlæser udbydere…”.",
     "proxy": "Produktion afslutter TLS hos Caddy, der henter certifikater pr. værtsnavn med HTTP-01 og ikke kræver et DNS-udbyderplugin. Peg proxyen på admin- og webcontainerne på port 80 og på API'et på dets interne port.",
     "hops": "Angiv antallet af proxyer foran API’et i <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> og deres IP-adresser, CIDR-intervaller eller tjenestenavne som <code>dns:proxy</code> i <code>NESSIE_API_TRUSTED_PROXY_PEERS</code>. Som standard er kun loopback-adresser betroede. Med standardværdien 0 hop bruger API’et forbindelsens adresse til at begrænse loginforsøg.",
-    "subdomains": "Det er muligt at bruge et separat subdomæne til hver organisation og hvert team, men funktionen er som standard slået fra. Den styres af <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>; uden en værdi dirigeres lejere slet ikke efter værtsnavn. Kontrollen ved udstedelse af certifikater, <code>NESSIE_TLS_CHECK_KEY</code>, afviser alt, så længe den ikke er angivet — det er den rigtige standard for installationer, der ikke bruger funktionen.",
+    "subdomains": "Angiv <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code> for at bruge underdomæner til organisationer. Første del af URL-stien angiver teamet. Hvis certifikater skal udstedes efter behov, skal <code>NESSIE_TLS_CHECK_KEY</code> have samme værdi på proxyen og i API’et.",
     "health": {
       "heading": "Helbredstjek",
       "columns": {

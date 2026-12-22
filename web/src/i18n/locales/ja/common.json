@@ -175,7 +175,8 @@
     "privacy": "プライバシー",
     "terms": "利用規約",
     "cookiePreferences": "Cookieの設定",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "ライセンス"
   },
   "pages": {
     "siteAgents": {

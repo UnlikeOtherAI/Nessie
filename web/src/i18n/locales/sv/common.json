@@ -175,7 +175,8 @@
     "privacy": "Integritet",
     "terms": "Villkor",
     "cookiePreferences": "Cookieinställningar",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "Licens"
   },
   "pages": {
     "siteAgents": {

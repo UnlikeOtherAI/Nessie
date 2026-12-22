@@ -19,6 +19,23 @@ import {
   verifyNessieSignature,
 } from './deepsignal-mcp-identity-fixture.js'
 
+test('self-hosting can start before UOA approval with DeepSignal explicitly disconnected', () => {
+  const startup = { NESSIE_MODE: 'selfHosted', NESSIE_DEEPSIGNAL_MCP_ENABLED: 'false' }
+  const create = (settings: NodeJS.ProcessEnv) =>
+    createDeepSignalMcpIdentityServiceFromEnv(linkedPrisma() as never, settings)
+  assert.equal(create(startup), null)
+  assert.equal(create(env({ ...startup, DEEPSIGNAL_MCP_APP_KEY: undefined })), null)
+  assert.throws(() => create(env(startup)), { code: 'DEEPSIGNAL_MCP_APP_KEY_INVALID' })
+  assert.throws(() => create({ ...startup, NESSIE_MODE: 'hosted' }), {
+    code: 'DEEPSIGNAL_MCP_APP_KEY_REQUIRED',
+  })
+  for (const value of ['true', 'disabled', '']) {
+    assert.throws(() => create({ ...startup, NESSIE_DEEPSIGNAL_MCP_ENABLED: value }), {
+      code: 'DEEPSIGNAL_MCP_APP_KEY_REQUIRED',
+    })
+  }
+})
+
 test('hosted modes fail at startup without a valid dedicated dsk key', () => {
   assert.throws(
     () =>

@@ -175,7 +175,8 @@
     "privacy": "개인정보처리방침",
     "terms": "이용약관",
     "cookiePreferences": "쿠키 설정",
-    "copyright": "© {{year}} UnlikeOtherAI."
+    "copyright": "© {{year}} UnlikeOtherAI.",
+    "licence": "라이선스"
   },
   "pages": {
     "siteAgents": {

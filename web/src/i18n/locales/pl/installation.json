@@ -1,4 +1,14 @@
 {
+  "agent": {
+    "heading": "Wklej to polecenie do Claude lub Codex",
+    "copy": "Kopiuj polecenie",
+    "copied": "Skopiowano",
+    "manual": "Skopiuj zaznaczony tekst ręcznie.",
+    "task": "Zainstaluj Nessie na moim serwerze i użyj UnlikeOtherAuthenticator do obsługi logowania, organizacji i zespołów. Najpierw zapytaj o domenę, serwer i adres e-mail administratora. Wszędzie zastąp example.com.",
+    "safety": "Sprawdź oba repozytoria i pokaż mi plan przed zmianą DNS lub istniejących usług. Nie umieszczaj poufnych danych na czacie ani w Git. Przeprowadź mnie przez zatwierdzenie integracji w UOA.",
+    "checks": "Sprawdź HTTPS, /api/health/ready, logowanie i dostęp do zespołu. Podaj działające adresy i wymień elementy, których nie udało się sprawdzić.",
+    "access": "UOA musi mieć dostęp przez HTTPS do podpisanej konfiguracji i kluczy publicznych API pod publicznym adresem. Jeśli API ma tylko prywatny adres, przetestuj usługi osobno i powiedz mi, co uniemożliwia logowanie."
+  },
   "needs": {
     "heading": "Uruchom Nessie na własnym komputerze",
     "intro": "Aby połączyć komputer z istniejącym zespołem, <computers>zainstaluj Nessie Computer</computers>. Aby uruchomić całą platformę, wykonaj poniższe kroki.",
@@ -79,8 +89,7 @@
   "inference": {
     "heading": "Konfiguracja inferencji",
     "chat": "Czat jest zgodny z OpenAI. <code>NESSIE_MODEL_BASE_URL</code> określa punkt końcowy, <code>NESSIE_MODEL_API_KEY</code> token bearer, a <code>NESSIE_MODEL_PROVIDER</code> nazwę adaptera. Nessie kompiluje adaptery dla <code>openai</code>, <code>kimi</code> i <code>deepseek</code>, a z pozostałymi dostawcami łączy się przez ogólny konektor zgodny z OpenAI. <code>NESSIE_MODEL_NAME</code> ustawia domyślny model wdrożenia, ale wybór modelu konkretnego agenta ma pierwszeństwo.",
-    "embeddings": "<strong>Embeddingi są kierowane osobno</strong>, ponieważ dostawca czatu może ich w ogóle nie obsługiwać — na przykład DeepSeek nie ma punktu końcowego embeddingów. Każde nieustawione pole <code>NESSIE_EMBEDDING_*</code> dziedziczy dostawcę czatu, więc bez tych ustawień embeddingi trafiają do punktu końcowego czatu. Jeśli dostawca czatu ich nie obsługuje, ustaw <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> oraz segment usługi, gdy proxy kieruje według usługi. Błąd konfiguracji nie jest jawny: przywoływanie pamięci i wyszukiwanie w bazie wiedzy przechodzą na wyszukiwanie leksykalne i działają dalej, zapisując w logu <code>kb_search: query embedding failed</code>.",
-    "accounting": "Wewnętrzne rozliczanie wydatków Nessie — rejestr tokenów dla każdej organizacji i alerty budżetowe — nie zależy od wybranego punktu końcowego i działa tak samo z podpisanym przypisaniem każdego wywołania lub bez niego."
+    "embeddings": "<strong>Embeddingi są kierowane osobno</strong>, ponieważ dostawca czatu może ich w ogóle nie obsługiwać — na przykład DeepSeek nie ma punktu końcowego embeddingów. Każde nieustawione pole <code>NESSIE_EMBEDDING_*</code> dziedziczy dostawcę czatu, więc bez tych ustawień embeddingi trafiają do punktu końcowego czatu. Jeśli dostawca czatu ich nie obsługuje, ustaw <code>NESSIE_EMBEDDING_PROVIDER</code>, <code>NESSIE_EMBEDDING_MODEL</code> oraz segment usługi, gdy proxy kieruje według usługi. Błąd konfiguracji nie jest jawny: przywoływanie pamięci i wyszukiwanie w bazie wiedzy przechodzą na wyszukiwanie leksykalne i działają dalej, zapisując w logu <code>kb_search: query embedding failed</code>."
   },
   "signIn": {
     "mobileLaunch": "Gdy otworzysz Nessie na telefonie lub tablecie, podczas ładowania na środku pojawia się ikona aplikacji, która płynnie przechodzi prosto do Twojego menu. Na iPhonie sesja jest przywracana automatycznie po otwarciu kanałów. Jeśli trzeba zalogować się ponownie, aplikacja otworzy ekran logowania. Wszystkie karty korzystają z tej samej sesji. Wybierz zespół u góry ekranu, aby zmienić go w całej aplikacji. Gdy zmienisz motyw lub tryb skupienia na jednym urządzeniu, zmiana pojawi się także na innych urządzeniach, na których się zalogowano.",
@@ -95,10 +104,10 @@
   },
   "domain": {
     "heading": "Udostępnianie pod domeną z TLS",
-    "origins": "Wdrożenie obsługuje trzy nazwy: publiczną stronę, panel administracyjny i API. <strong>Źródeł panelu i API nie można używać zamiennie.</strong> <code>Dockerfile.admin</code> umieszcza <code>VITE_API_BASE_URL</code> w pakiecie podczas budowania, więc każdy zbudowany artefakt panelu — także zawierająca go aplikacja desktopowa — musi być zbudowany dla źródła API. Jeśli użyjesz źródła panelu, <code>/api/auth/providers</code> zwróci powłokę HTML panelu, a logowanie zatrzyma się na „Loading providers...”.",
+    "origins": "<strong>Źródeł panelu i API nie można używać zamiennie.</strong> <code>Dockerfile.admin</code> umieszcza <code>VITE_API_BASE_URL</code> w pakiecie podczas budowania, więc każdy zbudowany artefakt panelu — także zawierająca go aplikacja desktopowa — musi być zbudowany dla źródła API. Jeśli użyjesz źródła panelu, <code>/api/auth/providers</code> zwróci powłokę HTML panelu, a logowanie zatrzyma się na „Loading providers...”.",
     "proxy": "W produkcji TLS jest terminowany przez Caddy, które uzyskuje certyfikaty dla poszczególnych nazw hostów przez HTTP-01 i nie wymaga do tego wtyczki dostawcy DNS. Skieruj proxy do kontenerów panelu i strony na porcie 80 oraz do API na jego porcie wewnętrznym.",
     "hops": "W <code>NESSIE_API_TRUSTED_PROXY_HOPS</code> podaj liczbę serwerów proxy przed API, a w <code>NESSIE_API_TRUSTED_PROXY_PEERS</code> ich adresy IP, zakresy CIDR lub nazwy usług, na przykład <code>dns:proxy</code>. Domyślnie zaufane są tylko adresy pętli zwrotnej. Przy domyślnej liczbie 0 przeskoków API ogranicza próby logowania według adresu połączenia.",
-    "subdomains": "Można udostępnić każdą organizację i zespół we własnej subdomenie; domyślnie jest to wyłączone. Funkcją steruje <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>: bez tej wartości najemcy nie są kierowani według nazwy hosta. Mechanizm kontroli wydawania certyfikatów <code>NESSIE_TLS_CHECK_KEY</code> odrzuca wszystkie żądania, dopóki nie zostanie ustawiony — to właściwa wartość domyślna dla wdrożenia niekorzystającego z tej funkcji.",
+    "subdomains": "Ustaw <code>NESSIE_TEAM_HOST_BASE_DOMAIN</code>, aby korzystać z subdomen organizacji. Pierwszy segment ścieżki URL wskazuje zespół. Aby wystawiać certyfikaty na żądanie, ustaw tę samą wartość <code>NESSIE_TLS_CHECK_KEY</code> na serwerze proxy i w API.",
     "health": {
       "heading": "Kontrole stanu",
       "columns": {
