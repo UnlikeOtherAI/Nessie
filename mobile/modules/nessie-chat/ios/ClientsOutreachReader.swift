@@ -1,212 +1,293 @@
+import NessieUI
 import SwiftUI
 
+/// One prepared message, opened as the letter it is. What is typed saves itself; Send stands in the bar
+/// and every other answer is under More.
 struct ReachReader: View {
+  @EnvironmentObject private var palette: ChatPalette
   @ObservedObject var api: ChatAPI
   let id: String
   let parameters: [String: String]
   let navigate: (String) -> Void
   @Bindable var edit: ReachOutboxEdit
+  @StateObject private var editor = NessieRichTextState()
+  @State private var signature = ReachSignatureState()
+  @State private var attachments = ReachAttachments()
   @State private var admittedGrant: ClientsGrant?
   @State private var doorwayGrant: ClientsGrant?
-  private var grant: ClientsGrant { ClientsGrant(api) }
-  private var admitted: Bool { admittedGrant == grant && api.isActive }
-  private var doorway: ClientsReadKey { ClientsReadKey(grant: grant, query: reachCriteria(parameters)) }
-  private var item: ChatValue { edit.item }
-  private var draft: [String: ChatValue] { get { edit.draft } nonmutating set { edit.draft = newValue } }
-  private var conflict: [String: ChatValue]? { get { edit.conflict } nonmutating set { edit.conflict = newValue } }
   @State private var senders: [ChatValue] = []
   @State private var media = ChatValue.null
-  @State private var checkedWords: String?
   @State private var mediaError = ""
   @State private var mediaAttempt = 0
   @State private var others = 0
   @State private var note = ""
   @State private var every = false
-  private var date: Date { edit.date }
-  @State private var panel = ""
+  @State private var address: ReachAddress?
+  @State private var panel = ReachReaderPanel.schedule
+  @State private var showsPanel = false
+  @State private var choosesSender = false
   @State private var error = ""
+  @State private var saveError = ""
   @State private var busy = false
   @State private var latestRead = UUID()
-  var path: String { "/api/v1/comms/outbox/items/" + id }
-  var status: String { item["status"].text }
-  var email: Bool { item["channel"].text == "email" }
-  var editable: Bool { status == "to_review" && item["canChange"].yes && conflict == nil }
-  var dirty: Bool { draft != item["message"].reachObject }
-  var from: String { draft["senderEndpointId"]?.text ?? item["endpointId"].text }
-  var senderAllowed: Bool {
-    email && item["agent"] != .null ? senders.contains { $0.id == from } : item["canSend"].yes
+
+  private var grant: ClientsGrant { ClientsGrant(api) }
+  private var admitted: Bool { admittedGrant == grant && api.isActive }
+  private var doorway: ClientsReadKey { ClientsReadKey(grant: grant, query: reachCriteria(parameters)) }
+  private var item: ChatValue { edit.item }
+  private var path: String { "/api/v1/comms/outbox/items/" + id }
+  private var status: String { item["status"].text }
+  private var email: Bool { item["channel"].text == "email" }
+  private var words: String { edit.draft["body"]?.text ?? "" }
+  private var editable: Bool { status == "to_review" && item["canChange"].yes && edit.conflict == nil }
+  /// Send and Schedule are this person's to press, once the message is complete.
+  private var answering: Bool {
+    (editable || status == "scheduled") && item["canChange"].yes && edit.conflict == nil
+      && item["staleFollowupConversationId"] == .null
   }
-  var validForSend: Bool {
-    guard item["staleFollowupConversationId"] == .null && !(draft["body"]?.text ?? "").isEmpty else { return false }
-    return !email || (!(draft["subject"]?.text ?? "").isEmpty && checkedWords == draft["body"]?.text
-      && media != .null && media["refusals"].items.isEmpty)
+  private var from: String { edit.draft["senderEndpointId"]?.text ?? item["endpointId"].text }
+  private var sender: ChatValue? { senders.first { $0.id == from } }
+  private var senderAllowed: Bool { email && item["agent"] != .null ? sender != nil : item["canSend"].yes }
+  /// The message goes from an address this person does not answer on, but it may go from one of theirs.
+  private var canChooseSender: Bool {
+    editable && email && item["requestId"] != .null && !senderAllowed && !senders.isEmpty
   }
-  func field(_ key: String, _ fallback: String = "") -> Binding<String> {
-    Binding(get: { draft[key]?.text ?? fallback }, set: { draft[key] = .string($0) })
+  private var complete: Bool {
+    !blank(words) && (!email || !blank(edit.draft["subject"]?.text ?? "")) && media["refusals"].items.isEmpty
+      && !attachments.busy
   }
+  private var canSend: Bool { answering && complete && !busy && (senderAllowed || canChooseSender) }
+  /// A half-written address waits until the person leaves the line, and the server keeps no email without
+  /// a subject or any text.
+  private var savable: Bool {
+    admitted && editable && !busy && edit.dirty && address == nil && !blank(words)
+      && (!email || !blank(edit.draft["subject"]?.text ?? ""))
+  }
+
+  private func blank(_ words: String) -> Bool { words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
   var body: some View {
-    List {
-      if !error.isEmpty { ReachFailure(message: error) { Task { await reload() } } }
+    letter
+      .task(id: grant) { await follow() }
+      .task(id: doorway) {
+        let changedGrant = doorwayGrant != nil && doorwayGrant != grant
+        doorwayGrant = grant
+        await ReachOutboxSession.scoped(api).resolveDoorway(api, criteria: doorway.query, revalidate: changedGrant)
+      }
+      .task(id: ReachSaveKey(draft: edit.draft, ready: savable)) {
+        guard savable else { return }
+        do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
+        await save()
+      }
+      .task(id: ClientsReadKey(grant: grant, query: ["body": words, "email": "\(admitted && email)",
+        "attempt": "\(mediaAttempt)", "status": status])) { await checkMedia() }
+      .task(id: ClientsReadKey(grant: grant, query: ["sender": sender?.id ?? "", "status": status])) {
+        await loadSignature()
+      }
+      .onDisappear {
+        if admitted && edit.dirty && !busy { Task { try? await edit.flush(api, path: path) } }
+      }
+  }
+
+  private var letter: some View {
+    NessieScreen(spacing: NessieSpace.s0, onRefresh: { await reload() }) {
+      notices
       if admitted && item != .null {
-        notices
-        Section(reachText("b.message.label")) { editor }
-        if conflict != nil {
-          Section(reachText("b.history.local")) {
-            Text(reachText("b.history.compare"))
-            ForEach(["to", "cc", "subject", "body"], id: \.self) { key in
-              if let value = conflict?[key], !value.text.isEmpty { Text(value.text) }
-            }
-            if status == "to_review" && item["canChange"].yes {
-              Button(reachText("b.history.reapply")) { edit.reapply(); error = "" }
-            }
-            Button(reachText("b.history.discard")) { conflict = nil; error = "" }
-          }
-        }
-        actions
-        if item["contentVersion"].count > 1 || ["scheduled", "sending", "sent"].contains(status) {
-          ReachVersions(api: api, path: path).id(item["revision"].count)
-        }
-        if !item["reason"].text.isEmpty || !item["evidence"].items.isEmpty {
-          DisclosureGroup(reachText("b.brief.title")) {
-            Text(item["reason"].text)
-            ForEach(item["findings"].items, id: \.self) { Text($0["text"].text) }
-            ForEach(item["evidence"].items, id: \.id) { evidence in
-              let href = evidence["href"].text
-              if href.hasPrefix("/") && !href.hasPrefix("//") { Button(evidence.label) { navigate(href) } }
-              else if let url = URL(string: href), url.scheme == "https" { Link(evidence.label, destination: url) }
-              if !evidence["detail"].text.isEmpty { Text(evidence["detail"].text).font(.caption) }
-            }
-          }
-        }
-      } else if error.isEmpty { ProgressView() }
-    }.disabled(busy).navigationTitle(!admitted || item["recipient"].label.isEmpty ? reachText("b.reader.title") : item["recipient"].label)
-    .task(id: grant) {
-      await reload()
-      while !Task.isCancelled {
-        do { try await Task.sleep(nanoseconds: status == "sending" ? 4_000_000_000 : 30_000_000_000) } catch { return }
-        if !busy { await reload() }
+        ReachLetter(
+          api: api, item: item, draft: $edit.draft, address: $address, editable: editable, senders: senders,
+          media: media, editor: editor, signature: signature, attachments: attachments,
+          reloadSignature: { Task { await loadSignature() } })
+      } else if error.isEmpty {
+        NessieSkeleton(.detail)
       }
     }
-    .task(id: doorway) {
-      let changedGrant = doorwayGrant != nil && doorwayGrant != grant
-      doorwayGrant = grant
-      await ReachOutboxSession.scoped(api).resolveDoorway(api, criteria: doorway.query, revalidate: changedGrant)
+    .disabled(busy)
+    .safeAreaInset(edge: .top, spacing: NessieSpace.s0) { if busy { NessieSpinner() } }
+    .safeAreaInset(edge: .bottom, spacing: NessieSpace.s0) {
+      if editor.isFocused && editable && email {
+        NessieRichTextBar(editor, labels: .reach, attachments: attachments.menu)
+      }
     }
-    .refreshable { await reload() }
-    .onDisappear {
-      if admitted && edit.dirty && !busy { Task { try? await edit.flush(api, path: path) } }
-    }
-    .task(id: ClientsReadKey(grant: grant, query: ["body": draft["body"]?.text ?? "", "email": "\(email)",
-      "admitted": "\(admitted)", "attempt": "\(mediaAttempt)", "status": status])) { await checkMedia() }
+    .nessieTopBar(title, overflow: overflow, primary: primary)
+    .nessieSheet(panel.title, isPresented: $showsPanel, confirm: panelAction) { panelContent }
+    .nessieActions(
+      reachText("b.notice.chooseSender", ["from": item["from"].text]), isPresented: $choosesSender,
+      items: senders.map { row in
+        NessieMenuItem(id: row.id, row["address"].text) { edit.draft["senderEndpointId"] = .string(row.id) }
+      }, cancelTitle: reachText("r.actions.cancel"))
+    .nessieAppearance(palette)
   }
 
-  @ViewBuilder private var notices: some View {
-    Text(status == "sending" ? reachText("b.notice.sending") : reachText("b.views." + status))
-    if !item["canChange"].yes { Text(reachText("b.notice.readOnly")) }
-    if let date = reachDate(item["scheduled"]["at"].text), status == "scheduled" {
-      Text(reachText("b.notice.scheduledReadOnly", ["when": date.formatted(), "by": item["scheduled"]["by"].text]))
-    }
-    if let date = reachDate(item["suggestedSendAt"].text), date > Date(), editable {
-      Text(reachText("b.notice.suggested", ["when": date.formatted(), "agent": item["agent"].label]))
-    }
-    if !item["sentBack"]["note"].text.isEmpty { Text(item["sentBack"]["note"].text) }
-    if status == "to_review" && item["failure"] != .null { Text(reachText("b.failure." + item["failure"]["code"].text)) }
-    if item["staleFollowupConversationId"] != .null { Text(reachText("b.followup.stale")) }
-    let target = item["staleFollowupConversationId"] != .null ? item["staleFollowupConversationId"] : item["sent"]["conversationId"]
-    if !target.text.isEmpty { Button(reachText("b.notice.openConversation")) { navigate("/comms/conversations/" + target.text) } }
-    if status == "sent" && email {
-      Text(reachText("b.tracking." + (item["deliveryReport"].text.isEmpty ? "sent" : item["deliveryReport"].text)))
-      if let opened = reachDate(item["firstOpenedAt"].text) { Text(reachText("b.tracking.loaded", ["time": opened.formatted()])) }
-      else { Text(reachText(item["pixelIssued"].yes ? "b.tracking.pending" : "b.tracking.off")) }
-    }
-  }
-
-  @ViewBuilder private var editor: some View {
-    let addressable = editable && email && item["requestId"] != .null
-    if addressable {
-      Picker(reachText("b.brief.from"), selection: field("senderEndpointId", from)) {
-        if !senders.contains(where: { $0.id == from }) { Text(item["from"].text).tag(from) }
-        ForEach(senders, id: \.id) { Text($0["address"].text).tag($0.id) }
-      }
-      TextField(reachText("b.brief.to"), text: field("to", item["recipient"]["address"].text)).keyboardType(.emailAddress)
-        .textInputAutocapitalization(.never)
-      TextField(reachText("b.brief.cc"), text: field("cc")).keyboardType(.emailAddress).textInputAutocapitalization(.never)
-    } else {
-      LabeledContent(reachText("b.brief.from"), value: senders.first { $0.id == from }?["address"].text ?? item["from"].text)
-      LabeledContent(reachText("b.brief.to"), value: draft["to"]?.text ?? item["recipient"]["address"].text)
-      if let cc = draft["cc"]?.text, !cc.isEmpty { LabeledContent(reachText("b.brief.cc"), value: cc) }
-    }
-    if editable {
-      if email { TextField(reachText("b.message.subject"), text: field("subject")) }
-      if email {
-        ReachRichEditor(words: field("body"), title: reachText("b.message.body"))
-        ReachMedia(api: api, words: field("body"))
-        Toggle(reachText("b.tracking.label"), isOn: Binding(get: {
-          item["trackingAllowed"] != .flag(false) && draft["trackOpens"] != .flag(false)
-        }, set: { draft["trackOpens"] = .flag($0) })).disabled(item["trackingAllowed"] == .flag(false))
-        if item["trackingDisabledBy"].text == "team" {
-          Button(reachText("b.tracking.teamOff")) { navigate("/comms/email-tracking") }
-        } else if item["trackingDisabledBy"].text == "server" { Text(reachText("b.tracking.serverOff")) }
-      } else { TextField(reachText("b.message.body"), text: field("body"), axis: .vertical).lineLimit(4...20) }
-      if item["agentMessage"] != .null && draft != item["agentMessage"].reachObject {
-        Button(reachText("b.message.restore")) { draft = item["agentMessage"].reachObject }
-      }
-      if dirty { Button(reachText("t.variant.save")) { perform("save") } }
-    } else {
-      if let subject = draft["subject"]?.text, !subject.isEmpty { Text(subject).bold() }
-      if email { ReachReadEmail(api: api, words: draft["body"]?.text ?? "") }
-      else { Text(draft["body"]?.text ?? "").textSelection(.enabled) }
-    }
-    if !mediaError.isEmpty { ReachFailure(message: mediaError) { mediaAttempt += 1 } }
-    if email && (status == "to_review" || status == "scheduled"),
-      let sender = senders.first(where: { $0.id == from }) {
-      ReachSignature(api: api, endpoint: sender, navigate: navigate).id(sender.id)
-    }
-    ForEach(media["documents"].items, id: \.self) { doc in
-      LabeledContent(doc.label, value: reachText("share." + doc["state"].text))
-    }
-    if !media["refusals"].items.isEmpty { Text(reachText("b.failure.media")).foregroundStyle(.red) }
-  }
-
-  @ViewBuilder private var actions: some View {
-    if item["canChange"].yes && conflict == nil {
-      if status == "with_agent" || status == "skipped" {
-        Button(reachText(status == "skipped" ? "b.actions.restore" : "b.actions.takeBack")) { perform("restore") }
-      }
-      if editable {
-        Button(reachText("b.actions.skip")) { perform("skip") }
-        if item["agent"] != .null {
-          DisclosureGroup(reachText("b.actions.sendBack"), isExpanded: expanded("note")) {
-            TextField(reachText("b.sendBack.note"), text: $note, axis: .vertical)
-            if others > 0 {
-              Toggle(reachText(others == 1 ? "b.sendBack.every_one" : "b.sendBack.every_other", ["count": "\(others)"]), isOn: $every)
-            }
-            Button(reachText("b.sendBack.submit")) { perform("send-back") }
-              .disabled(note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-          }
-        }
-        if senderAllowed {
-          DisclosureGroup(reachText("b.actions.schedule"), isExpanded: expanded("schedule")) {
-            DatePicker(reachText("b.schedule.when"), selection: $edit.date)
-            Button(reachText("b.schedule.confirm")) { perform("schedule") }
-              .disabled(!validForSend || date <= Date() || date.timeIntervalSinceNow > 90 * 86400)
-          }
+  private var notices: some View {
+    VStack(alignment: .leading, spacing: NessieSpace.s8) {
+      if let problem = [error, saveError].first(where: { !$0.isEmpty }) {
+        NessieNotice(problem, tone: .danger) {
+          NessieLink(reachText("r.actions.retry")) { Task { await retry() } }
         }
       }
-      if status == "scheduled" { Button(reachText("b.actions.unschedule")) { perform("unschedule") } }
-      if editable || status == "scheduled" {
-        if senderAllowed {
-          Button(reachText(status == "scheduled" ? "b.actions.sendNow" : email ? "b.actions.sendEmail" : "b.actions.sendSms")) {
-            perform("send")
-          }.disabled(!validForSend)
-        } else { Text(reachText("b.notice.cannotSend", ["from": item["from"].text])) }
+      if !attachments.problem.isEmpty && !attachments.adding {
+        NessieNotice(attachments.problem, tone: .danger, onDismiss: { attachments.problem = "" })
       }
+      if admitted && item != .null {
+        if !mediaError.isEmpty {
+          NessieNotice(mediaError, tone: .warning) {
+            NessieLink(reachText("r.actions.retry")) { mediaAttempt += 1 }
+          }
+        }
+        ReachReaderNotices(
+          item: item, conflict: edit.conflict, cannotSend: answering && !senderAllowed && !canChooseSender,
+          mediaRefused: !media["refusals"].items.isEmpty, perform: perform,
+          reapply: { edit.reapply(); error = "" }, discard: { edit.conflict = nil; error = "" },
+          navigate: navigate)
+      }
+    }
+    .nessiePageMargin()
+  }
+
+  // MARK: - The bar
+
+  private var title: String {
+    let name = item["recipient"].label
+    return !admitted || name.isEmpty ? reachText("b.reader.title") : name
+  }
+
+  private var primary: NessieBarAction? {
+    guard admitted, item["canChange"].yes, ["to_review", "scheduled"].contains(status) else { return nil }
+    let label = switch (status, item["channel"].text) {
+    case ("scheduled", _): "b.actions.sendNow"
+    case (_, "email"): "b.actions.sendEmail"
+    case (_, "sms"): "b.actions.sendSms"
+    default: "b.actions.sendNow"
+    }
+    return NessieBarAction(.paperPlane, label: reachText(label), disabled: !canSend) { withSender { perform("send") } }
+  }
+
+  private var overflow: [[NessieMenuItem]] {
+    guard admitted else { return [] }
+    return [editable ? answers : [], email && editable ? emailOptions : [], reading, editable ? [refusal] : []]
+      .filter { !$0.isEmpty }
+  }
+
+  private var answers: [NessieMenuItem] {
+    var items = [
+      NessieMenuItem(reachText("b.actions.schedule"), icon: .calendarClock, disabled: !canSend) {
+        withSender { show(.schedule) }
+      }
+    ]
+    if item["agent"] != .null {
+      items.append(NessieMenuItem(reachText("b.actions.sendBack"), icon: .reply) { show(.sendBack) })
+    }
+    return items
+  }
+
+  private var emailOptions: [NessieMenuItem] {
+    var items = [tracking]
+    if !signature.choices.isEmpty {
+      items.append(NessieMenuItem(reachText("s.library.myChoice"), icon: .pencilLine) { show(.signature) })
+    }
+    if signature.canTurnOn {
+      items.append(NessieMenuItem(reachText("s.compose.turnOn"), icon: .pencilLine) {
+        Task { await signature.turnOn(api) }
+      })
+    } else if signature.canAdd {
+      items.append(NessieMenuItem(reachText("s.compose.addCompany"), icon: .pencilLine) {
+        navigate("/admin/email-addresses?tab=signature")
+      })
+    }
+    return items
+  }
+
+  private var tracking: NessieMenuItem {
+    let label = reachText("b.tracking.label")
+    if item["trackingDisabledBy"].text == "team" {
+      return NessieMenuItem(label + ": " + reachText("b.tracking.teamOff"), icon: .eyeOff) {
+        navigate("/comms/email-tracking")
+      }
+    }
+    let on = item["trackingAllowed"] != .flag(false) && edit.draft["trackOpens"] != .flag(false)
+    return NessieMenuItem(label, icon: .eye, disabled: item["trackingAllowed"] == .flag(false), selected: on) {
+      edit.draft["trackOpens"] = .flag(!on)
     }
   }
 
-  private func expanded(_ key: String) -> Binding<Bool> {
-    Binding(get: { panel == key }, set: { panel = $0 ? key : "" })
+  private var reading: [NessieMenuItem] {
+    var items: [NessieMenuItem] = []
+    if editable && edit.editedByPerson {
+      items.append(NessieMenuItem(reachText("b.message.restore"), icon: .undo) {
+        edit.draft.merge(item["agentMessage"].reachObject) { $1 }
+      })
+    }
+    if item["contentVersion"].count > 1 || ["scheduled", "sending", "sent"].contains(status) {
+      items.append(NessieMenuItem(reachText("b.history.title"), icon: .history) { show(.history) })
+    }
+    if !item["reason"].text.isEmpty || !item["findings"].items.isEmpty || !item["evidence"].items.isEmpty {
+      items.append(NessieMenuItem(reachText("b.brief.title"), icon: .circleHelp) { show(.reasons) })
+    }
+    return items
   }
+
+  private var refusal: NessieMenuItem {
+    NessieMenuItem(reachText("b.actions.skip"), icon: .minusCircle) { perform("skip") }
+  }
+
+  /// Sending needs an address this person answers on. One is offered before anything goes out.
+  private func withSender(_ run: () -> Void) {
+    if canChooseSender { choosesSender = true } else { run() }
+  }
+
+  // MARK: - Panels
+
+  private func show(_ next: ReachReaderPanel) { panel = next; error = ""; showsPanel = true }
+
+  private var panelAction: NessieSheetAction? {
+    switch panel {
+    case .schedule:
+      NessieSheetAction(
+        reachText("b.schedule.confirm"),
+        disabled: !canSend || edit.date <= Date() || edit.date > ReachSchedulePanel.latest, isLoading: busy
+      ) { perform("schedule") }
+    case .sendBack:
+      NessieSheetAction(reachText("b.sendBack.submit"), disabled: blank(note) || busy, isLoading: busy) {
+        perform("send-back")
+      }
+    case .history, .reasons, .signature: nil
+    }
+  }
+
+  @ViewBuilder private var panelContent: some View {
+    if !error.isEmpty { NessieNotice(error, tone: .danger).nessiePageMargin() }
+    switch panel {
+    case .schedule: ReachSchedulePanel(item: item, date: $edit.date)
+    case .sendBack: ReachSendBackPanel(note: $note, everyWaiting: $every, others: others)
+    case .history: ReachVersions(api: api, path: path)
+    case .reasons:
+      ReachReasonsPanel(item: item) { href in showsPanel = false; navigate(href) }
+    case .signature:
+      ReachSignaturePanel(signature: signature) { choice in
+        Task {
+          await signature.choose(choice, api: api, address: sender?["address"].text ?? "")
+          showsPanel = false
+        }
+      }
+    }
+  }
+
+  // MARK: - Reading and answering
+
+  @MainActor private func follow() async {
+    await reload()
+    while !Task.isCancelled {
+      do { try await Task.sleep(for: .seconds(status == "sending" ? 4 : 30)) } catch { return }
+      if savable { await save() }
+      if !busy { await reload() }
+    }
+  }
+
+  @MainActor private func retry() async {
+    if savable { await save() }
+    await reload()
+  }
+
   @MainActor private func reload() async {
     let scope = grant
     let read = UUID()
@@ -219,9 +300,10 @@ struct ReachReader: View {
       edit.accept(latest); admittedGrant = scope; error = ""
       if latest["channel"].text == "email" {
         do {
-          let endpoints = try await api.get("/api/v1/comms/endpoints")["endpoints"].items
+          // The addresses this person may send from, their own mailboxes among them.
+          let available = try await api.get("/api/v1/comms/outbox/email-senders")["senders"].items
           guard read == latestRead, !Task.isCancelled, grant == scope else { return }
-          senders = endpoints.filter { $0["provider"].text == "email" && $0["canReply"].yes }
+          senders = available
         } catch {
           guard read == latestRead, !Task.isCancelled, grant == scope else { return }
           senders = []; self.error = error.localizedDescription
@@ -238,63 +320,94 @@ struct ReachReader: View {
       self.error = error.localizedDescription
     }
   }
+
   @MainActor private func checkMedia() async {
     let scope = grant
-    media = .null; mediaError = ""; checkedWords = nil
-    guard admitted && email && ["scheduled", "to_review"].contains(status) else { return }
+    mediaError = ""
+    guard admitted && email && ["scheduled", "to_review"].contains(status) else { media = .null; return }
     do {
-      try await Task.sleep(nanoseconds: 250_000_000)
-      let words = draft["body"]?.text ?? ""
+      try await Task.sleep(for: .milliseconds(250))
       let result = try await api.get("/api/v1/comms/email-media/check", "POST", ["body": words])
       try Task.checkCancellation()
       guard grant == scope else { return }
-      media = result; checkedWords = words
+      media = result
     } catch { if !Task.isCancelled { mediaError = error.localizedDescription } }
   }
+
+  @MainActor private func loadSignature() async {
+    let signs = email && ["to_review", "scheduled"].contains(status)
+    await signature.load(
+      api, account: signs ? sender?["signatureAccountId"].text ?? "" : "", address: sender?["address"].text ?? "")
+  }
+
+  private func said(_ error: Error) -> String {
+    (error as? ChatFailure)?.code == "OUTBOX_RECIPIENTS_INVALID"
+      ? reachText("b.message.invalidAddresses") : error.localizedDescription
+  }
+
+  @MainActor private func save() async {
+    do {
+      try await edit.flush(api, path: path)
+      saveError = ""
+    } catch {
+      guard !Task.isCancelled else { return }
+      saveError = said(error)
+      // Someone else changed it: reading it again shows both versions.
+      if (error as? ChatFailure)?.code == "OUTBOX_REVISION_CONFLICT" { saveError = ""; await reload() }
+    }
+  }
+
   private func perform(_ action: String) {
     guard admitted && !busy && item["canChange"].yes else { return }
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     let scope = grant
     busy = true
     Task {
       defer { busy = false }
       do {
-        let approved = draft
+        let approved = edit.draft
         let saved = try await edit.flush(api, path: path)
         guard grant == scope && admitted else { return }
-        guard conflict == nil && !dirty && item["canChange"].yes && saved.id == id
-          && item["revision"] == saved["revision"] && draft == approved else {
+        guard edit.conflict == nil && !edit.dirty && item["canChange"].yes && saved.id == id
+          && item["revision"] == saved["revision"] && edit.draft == approved else {
           error = reachText("b.problem.conflict"); return
         }
-        let message = ReachOutboxEdit.payload(draft)
-        error = ""
-        guard action != "save" else { return }
+        error = ""; saveError = ""
         var input: [String: Any] = ["expectedRevision": item["revision"].count]
-        if ["send", "schedule"].contains(action) { input["message"] = message }
-        if action == "schedule" { input["sendAt"] = ISO8601DateFormatter().string(from: date) }
+        if ["send", "schedule"].contains(action) { input["message"] = ReachOutboxEdit.payload(edit.draft) }
+        if action == "schedule" { input["sendAt"] = ISO8601DateFormatter().string(from: edit.date) }
         if action == "send-back" { input["note"] = note; input["everyWaiting"] = every && others > 0 }
         let result = try await api.get(path + "/" + action, "POST", input)
         guard grant == scope && admitted else { return }
-        edit.accept(result); panel = ""; note = ""
-        if action == "unschedule" {
-          var criteria = reachCriteria(parameters)
-          criteria["view"] = "to_review"; criteria.removeValue(forKey: "delivery")
-          navigate(reachURL(reachBox + "/" + id, criteria))
-        } else if ["send", "schedule", "skip", "send-back"].contains(action) {
-          var criteria = reachCriteria(parameters)
-          if action == "send-back" && (input["everyWaiting"] as? Bool == true) {
-            criteria["view"] = "with_agent"; criteria.removeValue(forKey: "delivery")
-            navigate(reachURL(reachBox, criteria))
-          } else {
-            let next = ReachOutboxSession.scoped(api).adjacent(id, criteria: criteria)
-            navigate(reachURL(reachBox + (next.map { "/" + $0 } ?? ""), criteria))
-          }
-        }
+        edit.accept(result); showsPanel = false; note = ""
+        leave(after: action, everyWaiting: input["everyWaiting"] as? Bool == true)
       } catch {
         busy = false
         guard grant == scope else { return }
         await reload()
-        self.error = error.localizedDescription
+        self.error = said(error)
       }
     }
   }
+
+  /// An answered message makes room for the next one that waits.
+  private func leave(after action: String, everyWaiting: Bool) {
+    var criteria = reachCriteria(parameters)
+    if action == "unschedule" {
+      criteria["view"] = "to_review"; criteria.removeValue(forKey: "delivery")
+      navigate(reachURL(reachBox + "/" + id, criteria))
+    } else if action == "send-back" && everyWaiting {
+      criteria["view"] = "with_agent"; criteria.removeValue(forKey: "delivery")
+      navigate(reachURL(reachBox, criteria))
+    } else if ["send", "schedule", "skip", "send-back"].contains(action) {
+      let next = ReachOutboxSession.scoped(api).adjacent(id, criteria: criteria)
+      navigate(reachURL(reachBox + (next.map { "/" + $0 } ?? ""), criteria))
+    }
+  }
+}
+
+/// A new draft restarts the wait before it is saved; so does the moment it becomes possible to save it.
+private struct ReachSaveKey: Equatable {
+  let draft: [String: ChatValue]
+  let ready: Bool
 }
