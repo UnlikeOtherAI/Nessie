@@ -19,6 +19,7 @@ import {
   resolveKnowledgeAccessViewers,
 } from './knowledge.js'
 import { openReadablePage, loadReadableVersion } from './knowledge-page-gate.js'
+import { openDestinationSpace } from './knowledge-space-catalogue.js'
 import { recordKnowledgeVersionRead } from './knowledge-basis.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import { publishedOnlyKnowledgeRead } from './knowledge-read-selection.js'
@@ -98,15 +99,10 @@ export const runKbDraftWriteTool = async (
     throw new Error(`Knowledge page not found: ${input.pageId}`)
   }
 
-  const spaceId = existingPage ? existingPage.spaceId : input.spaceId
-  if (!spaceId) {
-    throw new Error('spaceId is required when creating a new page.')
-  }
-
-  const space = await provider.getSpace(organizationId, spaceId)
-  if (!space) {
-    throw new Error(`Knowledge space not found: ${spaceId}`)
-  }
+  const space = await openDestinationSpace(context, {
+    provider, spaceId: existingPage ? existingPage.spaceId : input.spaceId, viewer,
+  })
+  const spaceId = space.id
 
   // Checked ahead of the general canWriteSpace gate (which already denies any
   // agent write to a restricted space) so a restricted-space attempt always

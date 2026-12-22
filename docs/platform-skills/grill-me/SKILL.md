@@ -35,7 +35,8 @@ Tools that are not active yet load together, in one `tool_catalog` call with
 `action: "load"` and these `operationIds`: `card_post`, `kb_list`, `kb_search`,
 `kb_page_read`, `kb_document_compose`, `kb_document_edit`,
 `kb_publish_request`, `ticket_board_read`, `ticket_list`. If it names some you
-do not have, load the others.
+do not have, load the others. They stay loaded only until your card is
+answered, so make this call again first whenever you continue.
 
 ## 2. Sort what is known before you ask
 

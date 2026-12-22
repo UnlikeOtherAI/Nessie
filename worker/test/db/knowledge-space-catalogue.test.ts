@@ -46,6 +46,19 @@ runDatabaseTest('an agent answering a person in a new project finds that project
     assert.ok(listed.includes(`spaceId=${space!.id}, visibility=project, project=${JSON.stringify(project.name)}, this conversation’s project`), listed)
     await list()
     assert.equal((await spaces()).length, 1)
+
+    // After an answered card a new run no longer has the ids, and names a space from memory.
+    for (const spaceId of [undefined, 'Project Documents', project.id]) {
+      for (const [tool, args] of [
+        ['kb_document_compose', { markdown: '# Zadání' }], ['kb_draft_write', { body: '<p>Zadání</p>' }],
+      ] as const) {
+        const refused = await dispatchKbTool(tool, { ...args, spaceId, title: 'project-brief' }, context, tool)
+        assert.equal(refused?.success, false)
+        assert.equal(refused?.correctable, true, 'a wrong space must not switch the tool off for the run')
+        assert.ok(refused!.output.includes(`spaceId=${space!.id}, visibility=project`), refused!.output)
+      }
+    }
+    assert.equal(await prisma.knowledgePage.count({ where: { projectId: scope.projectId } }), 0)
   } finally {
     await cleanupScope(prisma, pipeline.pool, scope, [seeded.runId])
     await pipeline.stop()

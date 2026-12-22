@@ -77,8 +77,9 @@ afterwards. Spec:
   does not fit is refused with its path and reason
   (`card.blocks.0.options.1.description: String must contain at most 200
   character(s)`), never a bare "Invalid input", which left an agent repeating the
-  same card. The newsletter tool reads its blocks through the same
-  `forgiving-arguments.ts`.
+  same card. The refusal is a `ToolArgumentsError`, so it never counts toward
+  switching `card_post` off for the run. The newsletter tool reads its blocks
+  through the same `forgiving-arguments.ts`.
 - **A page of web results is deliberately not one of these.** The search card
   (`present: true` on `web_search`) is presentational: nothing is pressed,
   nothing resolves, and every viewer sees the same thing, so it rides in the

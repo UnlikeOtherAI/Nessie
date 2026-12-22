@@ -3,12 +3,15 @@ import {
   createNativeKnowledgeProvider,
   ensureProjectDocumentsSpace,
   ProjectDocumentsUnavailableError,
+  type KnowledgeProvider,
   type KnowledgeSpaceRecord,
   type SpaceViewer,
 } from '@nessie/knowledge'
+import { Prisma } from '@prisma/client'
 
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { ToolArgumentsError } from '../tool-util.js'
 import { resolveEffectiveUserId } from './access.js'
 import { emailReplyKnowledgeSpaceAllowed } from './knowledge-email-reply-scope.js'
 import { websiteChatAnswerSpaceIds } from './knowledge-website-chat-scope.js'
@@ -100,4 +103,28 @@ export const listKnowledgeSpaces = async (
     (space, index) => `${index + 1}. ${formatNessieResourceLink({ kind: 'space', id: space.id, name: space.name })} `
       + `(spaceId=${space.id}, visibility=${space.visibility}${projectOf(space)})`,
   ).join('\n'))
+}
+
+/**
+ * The space a new document goes to. A model that listed the spaces in an earlier
+ * turn no longer has their ids and names one from memory, so an id that is not a
+ * space is answered with the spaces there are: it writes again at once instead
+ * of giving the document up.
+ */
+export const openDestinationSpace = async (
+  context: BuiltinToolRuntimeContext,
+  input: { provider: Pick<KnowledgeProvider, 'getSpace'>; spaceId: string | undefined; viewer: SpaceViewer },
+): Promise<KnowledgeSpaceRecord> => {
+  const { provider, spaceId, viewer } = input
+  const space = spaceId
+    ? await provider.getSpace(String(context.channel.organizationId), spaceId).catch((error: unknown) => {
+        // A name where an id belongs: the database refuses to read it as one.
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2023') return null
+        throw error
+      })
+    : null
+  if (space) return space
+  const { outputPreview } = await listKnowledgeSpaces(context, viewer)
+  throw new ToolArgumentsError(`${spaceId ? `Knowledge space not found: ${spaceId}.` : 'spaceId is required.'} `
+    + `Nothing was saved. Write it again with the spaceId of one of these spaces:\n${outputPreview}`)
 }

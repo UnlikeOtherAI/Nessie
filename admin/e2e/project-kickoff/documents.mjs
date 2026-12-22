@@ -1,6 +1,6 @@
-// The end of the project interview through the real stack: the lead agent finds
-// the new project's Docs, writes the three documents, and the offer goes from
-// Overview (docs/standards/project-kickoff.md). The model is scripted.
+// The end of the project interview through the real stack: the lead agent names a
+// space from memory, is shown the new project's Docs, writes the three documents
+// there, and the offer goes from Overview (docs/standards/project-kickoff.md). The model is scripted.
 //
 //   DATABASE_URL=<fresh loopback nessie_support_* database>
 //   node admin/e2e/project-kickoff/documents.mjs
@@ -21,19 +21,20 @@ const DOCUMENTS = {
 }
 
 let step = 0
-const compose = (spaceId, title) => ({ toolName: 'kb_document_compose', toolCallId: `write-${title}`,
+const compose = (spaceId, title, attempt = '') => ({ toolName: 'kb_document_compose', toolCallId: `write-${title}${attempt}`,
   arguments: { spaceId, title, markdown: DOCUMENTS[title] } })
 /** The space the agent was shown as this conversation's project: never handed over by the driver. */
 const projectSpaceIn = (messages) => {
   const listed = messages.map(({ content }) => /spaceId=([\da-f-]{36}), visibility=project[^\n]*this conversation’s project/
     .exec(content ?? '')?.[1]).find(Boolean)
-  assert.ok(listed, 'kb_list does not show the project’s Docs')
+  assert.ok(listed, 'the refusal does not name the project’s Docs')
   return listed
 }
 const STEPS = [
   () => ({ toolCalls: [{ toolName: 'tool_catalog', toolCallId: 'load',
-    arguments: { action: 'load', operationIds: ['kb_list', 'kb_document_compose'] } }] }),
-  () => ({ toolCalls: [{ toolName: 'kb_list', toolCallId: 'list', arguments: {} }] }),
+    arguments: { action: 'load', operationIds: ['kb_document_compose'] } }] }),
+  // All three at once, with the space's name for its id: three failures in a row switch a tool off.
+  () => ({ toolCalls: Object.keys(DOCUMENTS).map((title) => compose('Project Documents', title, '-by-name')) }),
   (messages) => ({ toolCalls: [compose(projectSpaceIn(messages), 'project-brief')] }),
   // Two in one turn, the way a model finishes a list.
   (messages) => ({ toolCalls: ['decisions', 'architecture'].map((title) => compose(projectSpaceIn(messages), title)) }),
@@ -59,7 +60,8 @@ try {
 
   const calls = await interview.toolCalls()
   for (const call of calls) console.log(`${call.success === false ? 'REFUSED' : 'ok'} ${call.toolName}: ${call.outputPreview?.slice(0, 300)}`)
-  assert.deepEqual(calls.filter(({ success }) => success === false), [])
+  assert.deepEqual(calls.map(({ success }) => success !== false), [true, false, false, false, true, true, true],
+    'three wrong spaces in one batch must cost one more turn, not the documents')
 
   const documents = await interview.documents()
   assert.deepEqual(documents.map(({ title }) => title).sort(), Object.keys(DOCUMENTS).map((title) => `${title}.md`).sort())
