@@ -10,6 +10,10 @@ internal fun ReturningMenu(
     session: PageSession, section: String, work: DevOpenWork?, percent: Int? = null, minimum: Int = 0,
     resize: (Int) -> Unit = {},
 ) {
+    if (section == "projects") {
+        ProjectsMenuPage(session)
+        return
+    }
     val t = session.copy
     val dev = section == "dev"
     val title = LocalPagePalette.current["menuTitle"].orEmpty().ifBlank {

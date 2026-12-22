@@ -15,13 +15,16 @@ export function returningTab(key: string | undefined) {
     case 'channels': return '/channels'
     case 'comms': return '/comms'
     case 'dev': return '/dev'
+    case 'projects': return '/projects'
     default: return undefined
   }
 }
 
 export function returningMenu(address: string) {
   const root = address.split(/[/?]/, 2)[1]
-  return root === 'dev' ? 'dev' : ['comms', 'calendar', 'mail'].includes(root ?? '') ? 'comms' : undefined
+  if (root === 'dev') return 'dev'
+  if (root === 'projects') return 'projects'
+  return ['comms', 'calendar', 'mail'].includes(root ?? '') ? 'comms' : undefined
 }
 
 /** The Channels menu emits action IDs, while Clients emits addresses. Both
@@ -35,7 +38,7 @@ export function returningCreation(action: string) {
 
 export function returningSection(address: string, tablet: boolean) {
   if (address === '/account-menu') return 'channels'
-  if (address === '/comms' || address === '/dev') return returningMenu(address)
+  if (address === '/comms' || address === '/dev' || address === '/projects') return returningMenu(address)
   if (!isComposePage(address, tablet)) return undefined
   const [path, query] = address.split('?', 2)
   const params = new URLSearchParams(query)
@@ -96,7 +99,8 @@ export function androidPageTab(
   const area = address?.split(/[/?]/, 2)[1]
   const section = area === 'alerts' || area === 'threads' || area === 'unread-messages'
     ? 'channels' : area === 'mail' || area === 'calendar' ? 'comms' : area
-  if (section !== 'channels' && section !== 'comms' && section !== 'dev') return index
+  if (section !== 'channels' && section !== 'comms' && section !== 'dev'
+    && section !== 'projects' && section !== 'knowledge-base') return index
   const next = tabs.findIndex(tab => tab.key === section)
   return next === -1 ? index : next
 }

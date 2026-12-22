@@ -181,6 +181,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       id: 'directory',
       kind: 'row',
       label: t('projects.browseAll'),
+      leading: { icon: 'folder' as const },
       selection: pathname === PROJECT_DIRECTORY_PATH ? 'current' : undefined,
       to: PROJECT_DIRECTORY_PATH,
       tone: 'quiet',
