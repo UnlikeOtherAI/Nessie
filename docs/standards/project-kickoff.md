@@ -77,5 +77,9 @@ installation that already has the skill. Update it there.
   the started conversation.
 - `worker/test/db/project-lead-facts.test.ts`: which agents are told, and on which
   turns.
+- `admin/e2e/project-kickoff/judgement.mjs` (a real model, on request): the whole
+  interview, from the button to the documents.
+- `mobile/test/android-pages`: the interview and the list on Android, at
+  `/projects/press` ([device fixture](../testing/android-compose-pages.md#isolated-device-fixture)).
 - `admin/e2e/projects-docs`: the card at 1280 and 390 px (`?kickoff=new` and
   `?kickoff=started`).
