@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { tsImport } from 'tsx/esm/api'
 import { createAgentDetailFixtures } from '../navigation/native-agent-detail-fixtures.mjs'
 import { setupAgentCatalog } from './new-agent.mjs'
@@ -26,6 +27,32 @@ export async function checkAgentDetail({ platform, page, base, fixtures, tap, fo
   await tap(id)
   await visible('instructions')
   assert.equal((await read()).items.find(item => item.id === 'instructions').value, 'Illustrate the brief')
+  const uploads = []
+  page.on('request', request => {
+    const url = new URL(request.url()).pathname
+    if (url === '/api/v1/knowledge/uploads' || url === path + '/avatar') uploads.push(url)
+  })
+  await tap('identity')
+  await notice('photo-picker')
+  assert.equal((await read()).sheet.items.find(item => item.id === 'edit-photo').label, 'Edit image')
+  const photo = await readFile(new URL('../../../assets/icon-trimmed.png', import.meta.url))
+  await form('photo-picker', { picked: true })
+  await tap('edit-photo')
+  const attempt = await page.waitForFunction(() =>
+    window.probe.screen.sheet.items.find(item => item.id === 'photo-picker')?.selected)
+  await form('photo-picker', { attempt: await attempt.jsonValue(), type: 'image/png', name: 'agent.png',
+    size: photo.length, data: photo.toString('base64') })
+  await notice('crop')
+  const original = (await read()).sheet.items.find(item => item.id === 'crop').value
+  await tap('zoom', '150')
+  await notice('horizontal')
+  await tap('horizontal', '75')
+  await page.waitForFunction(() => window.probe.screen.sheet.items.find(item => item.id === 'horizontal')?.selected === '75')
+  assert.notEqual((await read()).sheet.items.find(item => item.id === 'crop').value, original)
+  await tap('exit-panel')
+  await page.waitForFunction(() => !window.probe.screen.sheet)
+  assert.deepEqual(uploads, [])
+  assert.deepEqual(writes, [])
   await tap('more-behaviour')
   await visible('manner-0')
   await Promise.all([
