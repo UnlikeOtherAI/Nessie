@@ -150,6 +150,8 @@ const createFixture = async (options: { allTeams: boolean; includeSeparate?: boo
           && (where.externalTeamId ? row.externalTeamId === where.externalTeamId : true)) ?? null,
     },
     teamMember: { findUnique: async () => null },
+    teamSectionRule: { findMany: async () => [] },
+    guestSetup: { count: async () => 0 },
     projectMember: { findUnique: async () => null },
     user: { findUnique: async () => ({ tokenVersion: 5, uoaSub: 'person-sub' }) },
     uoaAssuranceCredential: {
