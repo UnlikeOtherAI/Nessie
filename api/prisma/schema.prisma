@@ -2295,6 +2295,11 @@ model Project {
   // exclusive so the display never needs a precedence rule.
   avatarEmoji              String?                   @map("avatar_emoji")
   avatarAttachmentId       String?                   @map("avatar_attachment_id") @db.Uuid
+  // The short code its ticket keys start with ("ERP" in "ERP-42"). Unique in
+  // its team among live projects (`projects_team_abbreviation_key`, a partial
+  // expression index Prisma cannot express). The `projects_abbreviation`
+  // trigger normalises it and gives every project one, whoever writes it.
+  abbreviation             String                    @default("")
   organizationId           String                    @map("organization_id") @db.Uuid
   // Expand phase of the team-model inversion. This is nullable until the
   // audited backfill can prove every existing non-root project has one team.
@@ -2327,6 +2332,7 @@ model Project {
   approvalRequests         ApprovalRequest[]
   statusRules              UserStatusRule[]
   tasks                    Task[]
+  ticketCounter            ProjectTicketCounter?
   outcomeJobs              OutcomeJob[]
   boards                   Board[]
   taskFieldDefinitions     TaskFieldDefinition[]
@@ -8216,6 +8222,32 @@ model ProjectSetupReference {
   @@map("project_setup_references")
 }
 
+/// The last ticket number a project handed out. Written only by the
+/// `tasks_ticket_number` trigger, so a deleted ticket's number is never reused.
+model ProjectTicketCounter {
+  projectId  String  @id @map("project_id") @db.Uuid
+  lastNumber Int     @map("last_number")
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@map("project_ticket_counters")
+}
+
+/// `taskId` waits for `dependsOnTaskId`. Separate from the epic a ticket is in
+/// (`Task.parentTaskId`). Written only by `task-dependencies.ts`, which refuses
+/// a circle (docs/standards/ticket-numbers-and-dependencies.md); the migration
+/// adds `task_dependencies_not_self`, which Prisma cannot express.
+model TaskDependency {
+  taskId          String   @map("task_id") @db.Uuid
+  dependsOnTaskId String   @map("depends_on_task_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+  task            Task     @relation("TaskDependsOn", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOn       Task     @relation("TaskBlocks", fields: [dependsOnTaskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dependsOnTaskId])
+  @@index([dependsOnTaskId])
+  @@map("task_dependencies")
+}
+
 model Task {
   liveVerificationRequired Boolean @default(false) @map("live_verification_required")
   liveVerificationRevision Int @default(0) @map("live_verification_revision")
@@ -8235,6 +8267,9 @@ model Task {
   agentId                 String?                  @map("agent_id") @db.Uuid
   organizationId          String                   @map("organization_id") @db.Uuid
   projectId               String?                  @map("project_id") @db.Uuid
+  /// Its number in the project ("42" in "ERP-42"), null without a project.
+  /// The `tasks_ticket_number` trigger assigns it; no writer sets it.
+  number                  Int?
   /// The team a projectless ticket belongs to: its creator's selected team.
   /// A ticket in a project is in its project's team and leaves this null.
   teamId                  String?                  @map("team_id") @db.Uuid
@@ -8288,6 +8323,9 @@ model Task {
   createdBy               User?                    @relation("TaskCreatedBy", fields: [createdByUserId], references: [id], onDelete: SetNull)
   parentTask              Task?                    @relation("TaskHierarchy", fields: [parentTaskId], references: [id], onDelete: SetNull)
   childTasks              Task[]                   @relation("TaskHierarchy")
+  /// What this ticket waits for, and what waits for it.
+  dependencies            TaskDependency[]         @relation("TaskDependsOn")
+  blocking                TaskDependency[]         @relation("TaskBlocks")
   type                    TaskType?                @relation(fields: [typeId], references: [id], onDelete: SetNull)
   events                  TaskEvent[]
   approvalRequests        ApprovalRequest[]
@@ -8310,6 +8348,7 @@ model Task {
   clientConversations      CommsConversationTicket[]
   securityFindingTicket    SecurityFindingTicket?
 
+  @@unique([projectId, number])
   @@index([agentId, status])
   @@index([organizationId, status])
   @@index([organizationId, projectId, status])
@@ -18982,6 +19021,7 @@ model OutboxItem {
   intentId String? @map("intent_id")
   intentDigest String? @map("intent_digest")
   mutations OutboxRevisionMutation[]
+  seens     OutboxItemSeen[]
 
   @@unique([requestId, intentId])
   @@index([organizationId, teamId, status, createdAt])
@@ -19070,6 +19110,19 @@ model OutboxItemVersion {
 
   @@id([itemId, version])
   @@map("outbox_item_versions")
+}
+
+/// Per-user seen state for an Outbox item at a given content version, shared across platforms.
+model OutboxItemSeen {
+  itemId             String   @map("item_id") @db.Uuid
+  userId             String   @map("user_id") @db.Uuid
+  seenContentVersion Int      @default(1) @map("seen_content_version")
+  seenAt             DateTime @default(now()) @map("seen_at")
+  item               OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, userId])
+  @@index([userId, itemId])
+  @@map("outbox_item_seens")
 }
 
 model SalesRelationship {

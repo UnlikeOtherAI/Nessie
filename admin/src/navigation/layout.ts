@@ -18,6 +18,8 @@ export type NavigationLayoutInput = {
   reactNativeWebView: boolean
   // An unfolded iPhone reporting landscape: adjacent columns while it lasts.
   largePhoneLandscape: boolean
+  // Some native sections keep a full-width stack when a large phone turns.
+  nativePhoneStack?: boolean
 }
 
 export const deriveNavigationLayout = ({
@@ -25,8 +27,10 @@ export const deriveNavigationLayout = ({
   tabletMin,
   reactNativeWebView,
   largePhoneLandscape,
+  nativePhoneStack,
 }: NavigationLayoutInput): NavigationLayout => {
   if (reactNativeWebView) {
+    if (largePhoneLandscape && nativePhoneStack) return 'single'
     // The native shell names its form factor; width alone never makes a
     // phone multi-column, and an iPad squeezed into a narrow Split View
     // drops to one stack.

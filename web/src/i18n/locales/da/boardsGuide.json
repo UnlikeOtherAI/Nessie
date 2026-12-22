@@ -97,6 +97,13 @@
       "Lukker du dialogen, før ticketet er oprettet, gemmes dit udkast til næste gang."
     ]
   },
+  "ticketNumbers": {
+    "title": "Ticketnumre",
+    "text": [
+      "Hvert ticket har et nummer i sit projekt, vist efter projektets forkortelse: <strong>ERP-42</strong> er ticket 42 i projektet ERP. Enhver søgning efter tickets finder det på hele nøglen, på nummeret alene eller på en del af titlen.",
+      "Nessie vælger forkortelsen. Du ændrer den i projektets <strong>Indstillinger</strong> → <strong>Generelt</strong> → <strong>Forkortelse</strong>. Den har 2 til 10 bogstaver eller cifre, og to projekter i et team kan ikke have den samme. Nøglerne, du ser, ændres; ticketnumre og links forbliver de samme."
+    ]
+  },
   "assign": {
     "title": "Tildel det til en person eller en agent",
     "text": [
@@ -177,6 +184,20 @@
       "For at lægge et ticket i en epic vælger du <strong>Epic</strong> i ticketet, eller trækker dets kort over epicens kort.",
       "En epic viser <strong>Tickets i denne epic</strong> og hvor mange, der er færdige. <strong>Tilføj ticket</strong> opretter et nyt inde i den; <strong>Tilføj eksisterende…</strong> henter et ticket, der allerede er på tavlen.",
       "En epic kan ikke ligge inde i en anden epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Afhængigheder",
+    "text": [
+      "En afhængighed siger, at et ticket venter på et andet. Et ticket kan afhænge af flere andre, og flere kan afhænge af det, også på tværs af projekter i dit team."
+    ],
+    "steps": [
+      "Åbn ticketet, og find <strong>Afhænger af</strong>.",
+      "Vælg <strong>Tilføj afhængighed</strong>, søg på titel eller nummer, og vælg et ticket. Gentag for hvert enkelt.",
+      "Vælg <strong>Fjern</strong> ved siden af for at tage en væk (et kryds på telefonen)."
+    ],
+    "after": [
+      "<strong>Venter på dette ticket</strong> viser de tickets, der afhænger af dette, og et kort på tavlen viser, hvor mange uafsluttede tickets det venter på. Nessie afviser en afhængighed, der ville danne en cirkel, og fortæller hvorfor. En afhængighed informerer mennesker og agenter; den forhindrer ingen i at flytte et ticket."
     ]
   },
   "labels": {

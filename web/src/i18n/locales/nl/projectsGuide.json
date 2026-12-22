@@ -66,6 +66,12 @@
       "Wijzig dit onder <strong>Instellingen</strong> → <strong>Algemeen</strong> → <strong>Zichtbaarheid</strong>. De pagina zegt wat de wijziging betekent zodra je hem maakt."
     ]
   },
+  "sharedTeams": {
+    "title": "Projecten die met een ander team zijn gedeeld",
+    "text": [
+      "Als een bord in een project met een ander team is gedeeld, verschijnt de kleine afbeelding van dat team naast de projectnaam in lijsten en boven aan het project. Een ontvangen bord toont de afbeelding van het team waar het vandaan komt."
+    ]
+  },
   "agents": {
     "title": "Agents in een project",
     "text": [

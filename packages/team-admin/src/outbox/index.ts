@@ -6,8 +6,11 @@ export * from './errors.js'
 export * from './followup-inbound.js'
 export { checkOutboxReply, resolveOutboxFollowupAnchor } from './followup-transport.js'
 export * from './message.js'
+export * from './pacing.js'
 export { outboxTrackingDisabledBy } from './pixel-origin.js'
 export * from './prepare.js'
+export * from './seen.js'
+export * from './send-all.js'
 export {
   isPrivateOutboxBinding,
   outboxRevisionChannel,

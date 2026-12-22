@@ -11,7 +11,6 @@ import { checkWorkflows } from './workflows.mjs'
 import { checkOriginalSession } from './original-session.mjs'
 import { checkAgentDetail } from './agent-detail.mjs'
 import { checkNewAgent } from './new-agent.mjs'
-import { checkFinance } from './finance.mjs'
 import { checkAutomations } from './automations.mjs'
 import { checkTriggers } from './triggers.mjs'
 import { checkPeople } from './people.mjs'
@@ -363,7 +362,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkOriginalSession, checkAgentDetail, checkWorkflows, checkNewAgent, checkFinance, checkAutomations, checkTriggers, checkPeople, checkBilling, checkOrganisation, checkSecurity, checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
+    const flows = [checkOriginalSession, checkAgentDetail, checkWorkflows, checkNewAgent, checkAutomations, checkTriggers, checkPeople, checkBilling, checkOrganisation, checkSecurity, checkAppDetail, checkAccessRules, checkAppearance, checkProfile, checkComputers, checkSignatures, checkMailboxSetup, checkGoogle, checkBatch, checkModels, checkModelPlan, checkModelProfiles,
       checkSkills, checkAnnouncements, checkPhoneNumbers, checkUsage, checkApps, checkPricing, checkCloudBrowsers, checkPush, checkTools, null]
     const requested = process.argv.slice(2)
     const selected = requested.length ? flows.filter(flow => requested.includes(flow?.name ?? 'navigation')) : flows

@@ -17,7 +17,7 @@ type Choice = { id: string; label: string; run: Command; danger?: boolean }
 export type AdminItem = { id: string } & (
   | { kind: 'row'; label: string; detail?: string; meta?: string; avatar?: boolean; portrait?: string; run?: Command; danger?: boolean; choices?: Choice[] }
   | { kind: 'button'; label: string; run: Command; primary?: boolean; danger?: boolean; disabled?: boolean }
-  | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar' | 'themeArchive' | 'workflowFile' | 'invoiceLogo';
+  | { kind: 'newsImage' | 'signatureImage' | 'smsEvidence' | 'teamAvatar' | 'profileAvatar' | 'themeArchive' | 'workflowFile';
      checked?: boolean; label: string; detail: string; fileId?: string; selected?: string; disabled?: boolean
     error: string; run: (receipt: unknown) => void }
   | { kind: 'keyReveal' | 'webhookSecret'; label: string; words: Record<string, string> }
@@ -38,7 +38,6 @@ export type AdminItem = { id: string } & (
   | { kind: 'code'; label: string; value: string; sensitive?: boolean; copy: string; copied: string }
   | { kind: 'workflowCanvas'; diagram: { nodes: object[]; links: object[] }; words: Record<string, string>
     disabled: boolean; checked: boolean; run: (receipt: unknown) => void }
-  | { kind: 'termsEnd'; label: string; run?: Command }
   | { kind: 'notice'; label: string; tone?: 'warning' | 'danger' | 'success' }
   | { kind: 'empty'; label: string; detail?: string }
   | { kind: 'loading'; label?: string }
@@ -108,7 +107,7 @@ export class AdminPresentation implements AdminPublisher {
       if (item.kind === 'workflowCanvas' || item.kind === 'templateUpload' || item.kind === 'newsImage'
         || item.kind === 'signatureImage' || item.kind === 'smsEvidence'
         || item.kind === 'teamAvatar' || item.kind === 'profileAvatar'
-        || item.kind === 'themeArchive' || item.kind === 'workflowFile' || item.kind === 'invoiceLogo') return { ...item, run: actions.push(payload => {
+        || item.kind === 'themeArchive' || item.kind === 'workflowFile') return { ...item, run: actions.push(payload => {
         if (!payload) return
         let receipt: unknown
         try { receipt = JSON.parse(payload) } catch { return }

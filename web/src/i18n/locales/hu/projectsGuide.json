@@ -66,6 +66,12 @@
       "A <strong>Beállítások</strong> → <strong>Általános</strong> → <strong>Láthatóság</strong> alatt módosíthatja. Az oldal azonnal megmondja, mit jelent a változtatás, amint megteszi."
     ]
   },
+  "sharedTeams": {
+    "title": "Másik csapattal megosztott projektek",
+    "text": [
+      "Ha egy projekt tábláját megosztják egy másik csapattal, annak a csapatnak a kis képe megjelenik a projekt neve mellett a listákban és a projekt tetején. A kapott tábla annak a csapatnak a képét mutatja, amelytől származik."
+    ]
+  },
   "agents": {
     "title": "Ügynökök egy projektben",
     "text": [

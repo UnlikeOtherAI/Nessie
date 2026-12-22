@@ -8,8 +8,9 @@ normal signed session and UOA admission path. The CRM adapter reads synthetic
 records. Draft reads and writes use PostgreSQL, and originals use the ordinary
 FileService with a new filesystem directory per run. In Finance settings, open
 Access to inspect the employee’s cash and payroll role assignments as the fixture team administrator.
-The loopback companion supplies a signed UOA roster for that team. The employee
-session can open its own desk and receives a refusal on staff payroll routes.
+The loopback companion supplies a signed UOA roster for that team. The fixture records the current terms version for both synthetic users in
+the disposable database. The terms, business and compliance pages use their
+ordinary API handlers. The employee session can open its own desk and receives a refusal on staff payroll routes.
 
 Run `node admin/e2e/finance-journey/payroll-people-import.mjs` with the companion’s admin port in `NESSIE_ADMIN_PORT`. The check imports a new pay number linked to an active team member, verifies the declared payslip name and selected subject, then reopens the receipt from Past imports and undoes it.
 

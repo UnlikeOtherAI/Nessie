@@ -18,7 +18,7 @@ export function FinanceAccessDoorway() {
     onClick={() => void open(financeSettingsPath('access'))}>{t('access.title')}</button>
 }
 
-export function useFinancePermissions() {
+export function FinanceTeamAccess() {
   const { t } = useTranslation('finance')
   const api = useApiClient()
   const { teamId } = useFinancePageAdmission()
@@ -42,12 +42,6 @@ export function useFinancePermissions() {
     } catch { setNotice('failed') }
     finally { setSaving(false); setChoice(undefined); query.refetch() }
   }
-  return { t, data, query, person, userId, setUserId, role, setChoice, notice, setNotice, saving, save }
-}
-
-export function FinanceTeamAccess() {
-  const { t, data, query, person, userId, setUserId, role, setChoice, notice, setNotice, saving, save } =
-    useFinancePermissions()
   return <section className="grid max-w-lg justify-items-start gap-4" data-nessie-private>
     <p>{t('access.about')}</p>
     {query.isError ? <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>

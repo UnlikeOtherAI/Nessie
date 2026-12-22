@@ -1474,7 +1474,7 @@
       "saved": "In Finanzen gespeichert.",
       "local": "Noch nicht in Finanzen gespeichert. Füllen Sie die Pflichtfelder für die automatische Speicherung aus.",
       "invalid": "Nicht gespeichert. Korrigieren Sie die markierten Felder; Ihre Änderungen sind noch auf diesem Gerät.",
-      "storage": "Dieser Browser konnte die Wiederherstellungskopie nicht speichern. Lassen Sie die Seite offen. Vor dem Speichern der Kopie wird keine neue Anfrage gesendet.",
+      "storage": "Die Wiederherstellungskopie konnte auf diesem Gerät nicht gespeichert werden. Lassen Sie die Seite offen. Vor dem Speichern der Kopie wird keine neue Anfrage gesendet.",
       "unknown": "Das Ergebnis eines früheren Versuchs muss geprüft werden. Neue Änderungen bleiben separat erhalten.",
       "saving": "Wird in Finanzen gespeichert…",
       "retry": "Noch kein Ergebnisbeleg verfügbar. Sie können den ursprünglichen unveränderten Versuch wiederholen.",

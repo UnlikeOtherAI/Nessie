@@ -5,6 +5,7 @@ import { agentDisplayName } from '../../../facades/agents/agent-display-name'
 import { IdentityTile } from '../../../components/primitives/IdentityTile'
 import { Icon } from '../../../components/primitives/icons'
 import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
+import { sharedProjectRow } from '../../../components/shared/shared-project-row'
 import { UserStatusEmoji } from '../../../components/primitives/UserStatusEmoji'
 import { AgentAvatar } from '../../../components/shared/AgentAvatar'
 import { isProtectedRoom } from '../../../components/shared/RoomVisibilityGlyph'
@@ -234,6 +235,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
       id: `project:${project.id}`,
       kind: 'row',
       label: project.name,
+      ...sharedProjectRow(project.sharedTeams, t.shell('projects.sharedWithOtherTeams')),
       leading: projectPicture(project),
       menu: {
         items: [
@@ -447,6 +449,7 @@ export const channelsMenuRows = (input: ChannelsMenuInput) => {
         id: `starred:project:${project.id}`,
         kind: 'row',
         label: project.name,
+        ...sharedProjectRow(project.sharedTeams, t.shell('projects.sharedWithOtherTeams')),
         leading: projectPicture(project),
         onSelect: () => input.onNavigateProject(project.id),
         prewarm: `/projects/${project.id}`,

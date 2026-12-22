@@ -97,6 +97,13 @@
       "Si vous fermez la fenêtre avant de créer le ticket, votre brouillon est conservé pour la prochaine fois."
     ]
   },
+  "ticketNumbers": {
+    "title": "Numéros de ticket",
+    "text": [
+      "Chaque ticket a un numéro dans son projet, affiché après l’abréviation du projet : <strong>ERP-42</strong> est le ticket 42 du projet ERP. Toute recherche de tickets le trouve par la clé entière, par le numéro seul ou par une partie du titre.",
+      "Nessie choisit l’abréviation. Pour la changer, ouvrez les <strong>Paramètres</strong> du projet → <strong>Général</strong> → <strong>Abréviation</strong>. Elle compte de 2 à 10 lettres ou chiffres, et deux projets d’une même équipe ne peuvent pas la partager. Les clés affichées changent ; les numéros de ticket et les liens restent les mêmes."
+    ]
+  },
   "assign": {
     "title": "L’assigner à une personne ou à un agent",
     "text": [
@@ -177,6 +184,20 @@
       "Pour placer un ticket dans un epic, choisissez l’<strong>Epic</strong> dans le ticket, ou faites glisser sa carte sur la carte de l’epic.",
       "Un epic affiche <strong>Tickets de cet epic</strong> et le nombre de ceux qui sont terminés. <strong>Ajouter un ticket</strong> en crée un nouveau à l’intérieur ; <strong>Ajouter un existant…</strong> importe un ticket déjà présent sur le tableau.",
       "Un epic ne peut pas se trouver à l’intérieur d’un autre epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Dépendances",
+    "text": [
+      "Une dépendance indique qu’un ticket en attend un autre. Un ticket peut dépendre de plusieurs autres et plusieurs peuvent dépendre de lui, y compris entre projets de votre équipe."
+    ],
+    "steps": [
+      "Ouvrez le ticket et repérez <strong>Dépend de</strong>.",
+      "Choisissez <strong>Ajouter une dépendance</strong>, cherchez par titre ou numéro et sélectionnez un ticket. Recommencez pour chacun.",
+      "Pour en supprimer une, choisissez <strong>Retirer</strong> à côté (une croix sur téléphone)."
+    ],
+    "after": [
+      "<strong>En attente de ce ticket</strong> liste les tickets qui dépendent de celui-ci, et une carte du tableau indique combien de tickets non terminés elle attend. Nessie refuse une dépendance qui créerait une boucle et dit pourquoi. Une dépendance informe les personnes et les agents ; elle n’empêche personne de déplacer un ticket."
     ]
   },
   "labels": {

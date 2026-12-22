@@ -16,6 +16,13 @@ extension ConversationRules {
   }
 }
 
+extension View {
+  /// Gives the design system's components the app's colours and words.
+  func nessieAppearance(_ palette: ChatPalette) -> some View {
+    environment(\.nessieStrings, palette.conversationStrings).nessieTheme(palette.conversationTheme)
+  }
+}
+
 extension ChatPalette {
   var conversationTheme: NessieTheme {
     var theme = NessieTheme.builtIn(contentScheme)

@@ -3,10 +3,28 @@ package works.nessie.ui
 import androidx.compose.ui.text.TextRange
 import java.net.URI
 
-enum class NessieRichTextCommand(val symbol: String, internal val marker: String? = null) {
-    Bold("B", "**"), Italic("𝑰", "*"), Heading2("H2"), Heading3("H3"),
-    BulletList("•"), NumberedList("1."), Quote("❯"), InlineCode("</>", "`"), CodeBlock("{ }"), Link("🔗"),
-    Underline("U̲"), Strike("S̶"), AlignLeft("⇤"), AlignCenter("↔"), AlignRight("⇥"), LinkRemove("⛓̸"),
+/** `icon` draws the command. The headings have none and are written out as `title`. */
+enum class NessieRichTextCommand(
+    internal val icon: NessieIconName?,
+    internal val marker: String? = null,
+    internal val title: String = "",
+) {
+    Bold(NessieIconName.Bold, "**"),
+    Italic(NessieIconName.Italic, "*"),
+    Heading2(null, title = "H2"),
+    Heading3(null, title = "H3"),
+    BulletList(NessieIconName.List),
+    NumberedList(NessieIconName.NumberedList),
+    Quote(NessieIconName.Quote),
+    InlineCode(NessieIconName.Code, "`"),
+    CodeBlock(NessieIconName.CodeBlock),
+    Link(NessieIconName.Link),
+    Underline(NessieIconName.Underline),
+    Strike(NessieIconName.Strikethrough),
+    AlignLeft(NessieIconName.AlignLeft),
+    AlignCenter(NessieIconName.AlignCenter),
+    AlignRight(NessieIconName.AlignRight),
+    LinkRemove(NessieIconName.LinkRemove),
 }
 
 internal data class MarkdownSpan(

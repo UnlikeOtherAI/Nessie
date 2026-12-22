@@ -11,6 +11,7 @@ import { QueryState } from '../components/shared/QueryState'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { SETUP_DOORWAY_BODY_CLASS, SETUP_DOORWAY_PAGE_CLASS } from '../components/shared/SetupDoorway'
 import { useDevMachines, useDevWork } from '../facades/dev/hooks'
+import { useDevFeatures } from '../facades/executors/dev-features'
 import { useNavigationLayout } from '../navigation/mobile-shell'
 import { useOpenRoute } from '../navigation/useOpenRoute'
 import { useTabParam } from '../navigation/useTabParam'
@@ -30,6 +31,7 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
   const [view, setView] = useTabParam('view', VIEWS, 'open')
   const work = useDevWork(view)
   const machines = useDevMachines()
+  const { otherSessions } = useDevFeatures()
   const noInventory = useNoComputersYet()
   const noComputers = noInventory && machines.isSuccess && machines.data.machines.length === 0
   // On a phone the section root is its navigation list, not this page.
@@ -66,7 +68,8 @@ export const DevWorkPage = ({ doorway = false }: { doorway?: boolean }) => {
               {() => <DevWorkTable empty={t(`work.empty.${view}`)} items={items} loading={false} />}
             </QueryState>
             {view === 'open' && !noComputers ? (
-              <Section description={t('work.allSessions.description')} title={t('work.allSessions.title')}>
+              <Section description={t(otherSessions ? 'work.allSessions.description' : 'work.t3Sessions')}
+                title={t(otherSessions ? 'work.allSessions.title' : 'nav.t3Sessions')}>
                 <ExecutorHostSessionList home="dev" />
               </Section>
             ) : null}

@@ -32,6 +32,7 @@ export const PROJECTS_CATEGORY_SKILL_GUIDE: CategorySkillGuide = {
     { kind: 'board', text: '`boardId` and `columnId` ← ticket_board_read' },
     { kind: 'ticket', text: '`ticketId` ← ticket_search, ticket_list, ticket_create' },
     'checklist ← ticket_checklist_read, ticket_checklist_apply, ticket_checklist_step_update',
+    'dependencies ← ticket_read; add or remove with ticket_dependencies_update',
     'evalId ← ticket_evals_read; add, edit, tick, reorder or remove with ticket_evals_update',
     'ticket_verify_live confirms deployment and records declared live Evals for the assigned independent tester',
   ],

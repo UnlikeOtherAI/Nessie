@@ -66,6 +66,12 @@
       "Promijenite u <strong>Postavke</strong> → <strong>Općenito</strong> → <strong>Vidljivost</strong>. Stranica kaže što promjena znači čim je napravite."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekti podijeljeni s drugim timom",
+    "text": [
+      "Kad je ploča projekta podijeljena s drugim timom, mala slika tog tima pojavljuje se pokraj naziva projekta na popisima i na vrhu projekta. Primljena ploča pokazuje sliku tima od kojeg dolazi."
+    ]
+  },
   "agents": {
     "title": "Agenti u projektu",
     "text": [

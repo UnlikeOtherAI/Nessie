@@ -66,6 +66,12 @@
       "Endre det under <strong>Innstillinger</strong> → <strong>Generelt</strong> → <strong>Synlighet</strong>. Siden sier hva endringen betyr så snart du gjør den."
     ]
   },
+  "sharedTeams": {
+    "title": "Prosjekter delt med et annet team",
+    "text": [
+      "Når en tavle i et prosjekt er delt med et annet team, vises det lille bildet til det teamet ved siden av prosjektnavnet i lister og øverst i prosjektet. En tavle du har mottatt, viser bildet av teamet den kommer fra."
+    ]
+  },
   "agents": {
     "title": "Agenter i et prosjekt",
     "text": [

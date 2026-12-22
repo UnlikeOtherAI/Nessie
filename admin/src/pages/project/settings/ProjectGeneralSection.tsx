@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PROJECT_ABBREVIATION_MAX, ProjectAbbreviationSchema } from '@nessie/schemas'
 import { ChoiceGroup } from '../../../components/shared/ChoiceGroup'
 import { Input, Textarea } from '../../../components/shared/FormControls'
 import { FormField } from '../../../components/shared/FormField'
@@ -23,6 +24,7 @@ type ProjectGeneralSectionProps = {
 }
 
 type ProjectPatch = Partial<ProjectPicture> & {
+  abbreviation?: string
   description?: string | null
   name?: string
   visibility?: ProjectVisibility
@@ -31,8 +33,8 @@ type ProjectPatch = Partial<ProjectPicture> & {
 const VISIBILITIES: ProjectVisibility[] = ['public', 'protected']
 
 /**
- * Settings › General: what the project is called, what it is for and its
- * picture — what the project's old edit dialog held — and who outside it may
+ * Settings › General: what the project is called, what its ticket keys start
+ * with, what it is for and its picture — what the project's old edit dialog held — and who outside it may
  * see it. Deleting the project closes the section.
  *
  * Everything saves as it changes (docs/standards/design-system.md → "Settings
@@ -47,6 +49,7 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   const { mutateAsync: updateProject } = useUpdateProject()
   const savedVisibility: ProjectVisibility = project.visibility ?? 'public'
   const [name, setName] = useState(project.name)
+  const [abbreviation, setAbbreviation] = useState(project.abbreviation ?? '')
   const [description, setDescription] = useState(project.description ?? '')
   const [picture, setPicture] = useState<ProjectPicture>({
     avatarAttachmentId: project.avatarAttachmentId,
@@ -65,6 +68,8 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
     const stored = held.current
     const changes: ProjectPatch = {
       ...(patch.name !== undefined && patch.name !== stored.name ? { name: patch.name } : {}),
+      ...(patch.abbreviation !== undefined && patch.abbreviation !== stored.abbreviation
+        ? { abbreviation: patch.abbreviation } : {}),
       ...(patch.description !== undefined && patch.description !== (stored.description ?? null)
         ? { description: patch.description } : {}),
       ...(patch.avatarAttachmentId !== undefined ? { avatarAttachmentId: patch.avatarAttachmentId } : {}),
@@ -96,6 +101,15 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
   const disabled = !canModify
   const nameMissing = !name.trim()
 
+  const typedAbbreviation = ProjectAbbreviationSchema.safeParse(abbreviation)
+
+  const commitAbbreviation = () => {
+    // One the rule refuses is held, with the rule on the field.
+    if (!canModify || !typedAbbreviation.success) return
+    setAbbreviation(typedAbbreviation.data)
+    save({ abbreviation: typedAbbreviation.data })
+  }
+
   const commitName = () => {
     // An empty name is held, with its rule on the field.
     if (canModify && !nameMissing) save({ name: name.trim() })
@@ -122,6 +136,30 @@ export const ProjectGeneralSection = ({ canModify, project }: ProjectGeneralSect
               value={name}
             />
           </FormField>
+          {/* Absent only from an API build older than ticket keys. */}
+          {project.abbreviation === undefined ? null : (
+            <FormField
+              error={canModify && !typedAbbreviation.success ? t('projectSettings.abbreviationRule') : undefined}
+              help={t('projectSettings.abbreviationHelp', {
+                example: `${typedAbbreviation.success ? typedAbbreviation.data : project.abbreviation}-42`,
+              })}
+              label={t('projectSettings.abbreviation')}
+              required
+            >
+              <Input
+                autoCapitalize="characters"
+                autoComplete="off"
+                className="max-w-40 uppercase"
+                disabled={disabled}
+                maxLength={PROJECT_ABBREVIATION_MAX}
+                onBlur={commitAbbreviation}
+                onChange={(event) => setAbbreviation(event.target.value)}
+                onKeyDown={(event) => { if (event.key === 'Enter') commitAbbreviation() }}
+                spellCheck={false}
+                value={abbreviation}
+              />
+            </FormField>
+          )}
           <FormField
             help={t('editDialog.descriptionHint')}
             label={t('editDialog.description')}

@@ -27,7 +27,8 @@ async function recordReach(prisma: PrismaClient, credential: AgentAccessCredenti
 }
 
 export const standingTeams = async (
-  prisma: PrismaClient, credential: AgentAccessCredential, deps: AgentGrantDeps, exactLocalTeamId?: string,
+  prisma: PrismaClient, credential: AgentAccessCredential, deps: AgentGrantDeps,
+  exactLocalTeamId?: string, displayNames = true,
 ): Promise<AgentConnectionTeam[]> => {
   const identity = replayableUoaIdentity(credential.uoaIdentity)
   if (credential.uoaIdentity && !identity) throw new TeamDirectoryError(false)
@@ -67,7 +68,7 @@ export const standingTeams = async (
         uoaIdentity: { ...identity, organizationId: team.organizationId, teamId: team.teamId } })
     }
     await recordReach(prisma, credential, reached)
-    const explicit = (await agentConnectionTeams(prisma, credential, false)).filter(team =>
+    const explicit = (await agentConnectionTeams(prisma, credential, displayNames)).filter(team =>
       !team.home && team.uoaIdentity
       && !blocked.has(team.uoaIdentity.organizationId) && !dynamic.some(row => row.teamId === team.publicId))
     return [...dynamic, ...explicit]
@@ -116,7 +117,7 @@ export async function standingPathTeam(prisma: PrismaClient, credential: AgentAc
     }
   }
   if (!identity && !z.string().uuid().safeParse(id).success) return []
-  return (await standingTeams(prisma, credential, grant, identity ? undefined : id))
+  return (await standingTeams(prisma, credential, grant, identity ? undefined : id, false))
     .filter(team => (team.publicId ?? team.teamId) === id)
 }
 

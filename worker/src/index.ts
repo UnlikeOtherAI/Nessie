@@ -366,7 +366,7 @@ export const startWorker = async (
   // Clients › Outbox: a scheduled message, when its time comes, as the person who scheduled it.
   registerOutboxSendSubscription({
     abortSignal: abortController.signal, config, encryptionKeyRing, fileService, humanAuthorityAdmission, prisma,
-    subscribe, uoaAssuranceResolver,
+    realtimeTransport, subscribe, uoaAssuranceResolver,
   })
   // A website visitor who gave an email, into the team's CRM as the widget's CRM identity.
   registerWebsiteChatCrmCaptureSubscription({

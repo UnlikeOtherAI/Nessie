@@ -65,6 +65,9 @@ public enum NessieGallery {
       FormExample()
     },
     NessieGalleryPage(
+      "example-email", "Email", "Edited in place: heading, growing text, signature, tools", kind: .example
+    ) { EmailExample() },
+    NessieGalleryPage(
       "example-settings", "Settings", "Grouped rows that save as they change", kind: .example
     ) { SettingsExample() },
     NessieGalleryPage(

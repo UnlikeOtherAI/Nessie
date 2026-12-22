@@ -16,7 +16,9 @@ function BankLogo({ url }: { url: string | null }) {
   </span>
 }
 
-export function useBankPicker() {
+export function BankPicker({ busy, error, onSelect, onClose }: {
+  busy: boolean; error: boolean; onSelect: (id: string) => void; onClose: () => void
+}) {
   const { t, i18n } = useTranslation('finance')
   const [country, setCountry] = useState('')
   const [input, setInput] = useState('')
@@ -43,15 +45,6 @@ export function useBankPicker() {
     setCountry(code); setInput(''); setSearch(''); setPage(1); inputRef.current?.focus()
   }
   const title = !country || all ? t('bankSettings.add') : name(country)
-  return { t, input, setInput, inputRef, country, chooseCountry, countries, browsing, name, title,
-    query, page, setPage, data }
-}
-
-export function BankPicker({ busy, error, onSelect, onClose }: {
-  busy: boolean; error: boolean; onSelect: (id: string) => void; onClose: () => void
-}) {
-  const { t, input, setInput, inputRef, country, chooseCountry, countries, browsing, name, title,
-    query, page, setPage, data } = useBankPicker()
   return <Dialog open size="lg" title={title} onClose={onClose} dismissDisabled={busy} initialFocusRef={inputRef}>
     <div className="grid gap-3 p-4" data-nessie-private>
       <label className="flex min-w-0 items-center gap-2 rounded-lg border border-[var(--line)] px-3">

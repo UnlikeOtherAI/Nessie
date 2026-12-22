@@ -54,23 +54,15 @@ struct AdminDocumentPicker: View {
 
   private var avatar: Bool { item.kind == .teamAvatar || item.kind == .profileAvatar }
   private var types: [UTType] {
-    if item.kind == .invoiceLogo { return [.png, .jpeg] }
     if item.kind == .workflowFile { return [.json] }
     if item.kind == .themeArchive { return [.zip] }
     return avatar ? [.png, .jpeg, .webP] : [.pdf, .jpeg, .png]
   }
   private var limit: Int {
-    if item.kind == .invoiceLogo { return 2 * 1_024 * 1_024 }
     if item.kind == .themeArchive { return 128 * 1_024 }
     return item.kind == .teamAvatar ? 1_024 * 1_024 : 5_000_000
   }
   private var permitted: Bool {
-    if item.kind == .invoiceLogo {
-      let parts = URLComponents(string: api.path)
-      return parts?.path == "/admin/finance"
-        && parts?.queryItems?.first { $0.name == "section" }?.value == "issuer"
-        && parts?.queryItems?.first { $0.name == "tab" }?.value == "appearance"
-    }
     if item.kind == .workflowFile {
       let parts = URLComponents(string: api.path)
       return parts?.path == "/admin/automations"

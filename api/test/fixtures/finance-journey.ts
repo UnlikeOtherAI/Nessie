@@ -23,6 +23,10 @@ import { registerTaskRoutes } from '../../src/routes/tasks.js'
 import { registerTaskAttachmentRoutes } from '../../src/routes/task-attachments.js'
 import { linkTaskAttachments } from '../../src/services/task-attachments.js'
 import { taskActorFromContext } from '../../src/services/task-labels.js'
+import { registerFinanceTermsRoutes } from '../../src/routes/finance-terms.js'
+import { registerFinanceEntityRoutes } from '../../src/routes/finance-entities.js'
+import { registerFinanceComplianceRoutes } from '../../src/routes/finance-compliance.js'
+import { acceptFinanceTerms, getFinanceTermsStatus } from '../../src/services/finance-terms/service.js'
 import { registerFinanceCashRoutes } from '../../src/routes/finance-cash.js'
 import { registerFinanceTeamAccessRoutes } from '../../src/routes/finance-team-access.js'
 import { registerGeneralLedgerRoutes } from '../../src/routes/finance-general-ledger.js'
@@ -107,6 +111,23 @@ const openFinanceJourney = async () => {
       },
     }
     employee = await createJourneyEmployee(f)
+    // Both identities belong to this disposable loopback fixture. Exercise the same version and
+    // language checks as the app before the journey creates its first sample payroll records.
+    const uiLocale = process.env.FINANCE_JOURNEY_LANGUAGE ?? 'en-GB'
+    for (const subject of [userId, employee.userId]) {
+      const identity = { organizationId: org.id, userId: subject }
+      const status = await getFinanceTermsStatus(prisma, { ...identity, locale: uiLocale })
+      await acceptFinanceTerms(prisma, {
+        ...identity, teamId: team.id, uiLocale, clientTimezone: 'UTC', surface: 'api',
+        termsVersion: status.currentVersion, termsLanguage: status.document.language,
+        termsContentSha256: status.termsContentSha256, scrolledToEnd: true,
+        ipAddress: loopback, userAgent: 'Synthetic Finance journey fixture',
+        acknowledgements: {
+          notFinancialService: true, userResponsibleForVerificationAndFiling: true,
+          aiMakesMistakesHumanReviewRequired: true, liabilityLimitsAccepted: true,
+        },
+      })
+    }
     roster = openJourneyRoster(f.human, employee.human)
     const syntheticVerification = process.env.FINANCE_JOURNEY_SYNTHETIC_VERIFICATION === '1'
     if (syntheticVerification)
@@ -124,6 +145,9 @@ const openFinanceJourney = async () => {
       ledgerIdentity: null, sharedModelClient: null, personDisplays } as RouteDeps
     const draftService = createFinanceDraftService({ prisma, fileService, clients: f.service,
       crmEndpoint: f.serviceDeps.deepCrm.mcpUrl })
+    registerFinanceTermsRoutes(app, deps)
+    registerFinanceEntityRoutes(app, deps)
+    registerFinanceComplianceRoutes(app, deps)
     registerFinanceClientRoutes(app, deps, f.service)
     registerFinanceDraftRoutes(app, deps, draftService)
     registerTeamMembersRoutes(app, deps, roster.transport)

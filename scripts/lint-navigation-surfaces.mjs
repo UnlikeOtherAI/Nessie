@@ -240,7 +240,9 @@ const main = () => {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  // Dev's native catalogue follows the admin's wording; Android's copy of it follows the catalogue.
+  // The Swift and Android catalogues share the Finance and Dev translations from Admin.
+  execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/finance-forms.mjs'), '--check'], { stdio: 'inherit' })
+  execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/finance-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/dev-strings.mjs'), '--check'], { stdio: 'inherit' })
   execFileSync(process.execPath, [path.join(REPO_ROOT, 'interface/compile.mjs'), '--check'], { stdio: 'inherit' })
   main()

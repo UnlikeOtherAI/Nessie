@@ -16,13 +16,15 @@ struct ScreensPage: View {
   }
 
   var body: some View {
-    Specimen("NessieTopBar · nessieTopBar", "Where you are, the way back, two actions and More.", bleeds: true) {
+    Specimen("NessieTopBar · nessieTopBar", "Where you are, the way back, two actions, More, and Send.", bleeds: true) {
       NessieTopBar("Inbox", leading: .menu({}), actions: [NessieBarAction(.search, label: "Search") {}])
       NessieTopBar(
         "Brightwater Ltd", subtitle: "INV-20418", leading: .back({}),
         actions: [NessieBarAction(.share, label: "Share") {}, NessieBarAction(.pencil, label: "Edit") {}],
         overflow: overflow)
       NessieTopBar("New ticket", leading: .close({}))
+      NessieTopBar(
+        "Ana Novak", leading: .back({}), overflow: overflow, primary: NessieBarAction(.paperPlane, label: "Send") {})
       NessieTopBar("Notifications", actions: [NessieBarAction(.notifications, label: "Alerts", badge: 4) {}])
     }
     Specimen("NessiePageHeader", "The heading of a page inside its scroll.", bleeds: true) {

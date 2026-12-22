@@ -78,6 +78,12 @@ private val pages = listOf(
         GalleryPageKind.Example,
     ) { FormExample(it) },
     GalleryPage(
+        "example-email",
+        "Email",
+        "Edited in place: heading, growing text, signature, tools",
+        GalleryPageKind.Example,
+    ) { EmailExample(it) },
+    GalleryPage(
         "example-settings",
         "Settings",
         "Grouped rows that save as they change",

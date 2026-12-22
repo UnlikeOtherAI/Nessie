@@ -145,7 +145,7 @@ internal fun DevResumeRows(session: PageSession, work: DevOpenWork, path: String
             }
         }
     }
-    DevCatalog(session, work.actions)
+    DevCatalog(session, work.actions, inMenu = true)
 }
 
 @Composable

@@ -1,5 +1,5 @@
 import { safeFetch, type PinnedFetch, type ResolveHost } from '@nessie/runtime'
-import { INLINE_CUSTOMER_SUPPORT_FLAG } from '@nessie/schemas'
+import { INLINE_CUSTOMER_SUPPORT_FLAG, OTHER_CODING_SESSIONS_FLAG } from '@nessie/schemas'
 import { z } from 'zod'
 
 import { resolveUoaBaseUrl } from './uoa-settings.js'
@@ -8,10 +8,10 @@ import { resolveUoaBaseUrl } from './uoa-settings.js'
  * Product feature flags from UnlikeOtherAuthenticator. UOA keeps them on the
  * Nessie App (`UOA_APP_IDENTIFIER`, matched to `UOA_CONFIG_URL`'s domain) and
  * answers them at `GET /apps/startup`, which resolves the App's defaults when
- * no person is named. A flag here is a product switch, not an authority: one
- * that is enabled by default stays enabled when UOA is not configured, does
- * not answer, or does not know the flag, and only an explicit `false` turns
- * it off.
+ * no person is named. A flag here is a product switch, not an authority. Each
+ * keeps its own default when UOA is not configured, does not answer, or does
+ * not know the flag: only an explicit `false` turns off one that is on by
+ * default, and only an explicit `true` turns on one that is off by default.
  */
 
 const REQUEST_TIMEOUT_MS = 3_000
@@ -91,3 +91,10 @@ export const readUoaFeatureFlags = async (deps: UoaFeatureFlagDeps = {}): Promis
  */
 export const isInlineCustomerSupportEnabled = async (deps: UoaFeatureFlagDeps = {}): Promise<boolean> =>
   (await readUoaFeatureFlags(deps))?.[INLINE_CUSTOMER_SUPPORT_FLAG] !== false
+
+/**
+ * Whether Dev lists and starts coding sessions other than T3 Code's
+ * (`other_coding_sessions`). Off unless UOA explicitly says `true`.
+ */
+export const isOtherCodingSessionsEnabled = async (deps: UoaFeatureFlagDeps = {}): Promise<boolean> =>
+  (await readUoaFeatureFlags(deps))?.[OTHER_CODING_SESSIONS_FLAG] === true

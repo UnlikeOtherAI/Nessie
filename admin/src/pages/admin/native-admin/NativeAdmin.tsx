@@ -48,7 +48,6 @@ const Billing = lazy(() => import('./Billing'))
 const People = lazy(() => import('./People'))
 const TriggerDetail = lazy(() => import('./TriggerDetail'))
 const Automations = lazy(() => import('./Automations'))
-const Finance = lazy(() => import('./Finance'))
 const NewAgent = lazy(() => import('./NewAgent'))
 const WorkflowDesigner = lazy(() => import('./WorkflowDesigner'))
 const AgentDetail = lazy(() => import('./AgentDetail'))
@@ -105,7 +104,6 @@ const pages = {
   workflowDesigner: WorkflowDesigner,
   newWorkflow: WorkflowDesigner,
   newAgent: NewAgent,
-  finance: Finance,
   automations: Automations,
   trigger: TriggerDetail,
   people: People,

@@ -3,11 +3,12 @@ import SwiftUI
 import UIKit
 
 struct ReachReadEmail: View {
+  @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let words: String
   @Environment(\.reachDocumentNavigation) private var navigate
   var body: some View {
-    Text(AttributedString(NessieRichMarkdown(words).rendered)).textSelection(.enabled)
+    Text(AttributedString(NessieRichMarkdown(words, ink: UIColor(palette.text)).rendered)).textSelection(.enabled)
       .environment(\.openURL, OpenURLAction { url in
         if url.scheme == "nessie-document", NessieRichMarkdown.link(url.path) == url {
           navigate(url.path); return .handled
@@ -18,12 +19,9 @@ struct ReachReadEmail: View {
   }
 }
 
-struct ReachRichEditor: View {
-  @Binding var words: String
-  let title: String
-
-  var body: some View {
-    NessieRichTextEditor(title, text: $words, labels: .init(
+extension NessieRichTextLabels {
+  static var reach: NessieRichTextLabels {
+    NessieRichTextLabels(
       command: { command in
         switch command {
         case .heading2: reachText("f.heading", ["level": "2"])
@@ -31,9 +29,17 @@ struct ReachRichEditor: View {
         default: reachText("f." + command.rawValue)
         }
       },
-      linkURL: reachText("f.linkUrl"),
-      save: reachText("t.variant.save"),
-      cancel: reachText("r.actions.cancel")
-    ))
+      linkURL: reachText("f.linkUrl"), save: reachText("t.variant.save"), format: reachText("f.label"),
+      attach: reachText("m.insert"))
+  }
+}
+
+struct ReachRichEditor: View {
+  @EnvironmentObject private var palette: ChatPalette
+  @Binding var words: String
+  let title: String
+
+  var body: some View {
+    NessieRichTextEditor(title, text: $words, labels: .reach).nessieAppearance(palette)
   }
 }

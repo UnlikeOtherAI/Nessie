@@ -516,7 +516,9 @@
     "needsYou": "Wartet auf Sie",
     "tickets": "Tickets in Arbeit",
     "ticket": "{{title}}, {{status}}",
-    "deepTest": "DeepTest"
+    "deepTest": "DeepTest",
+    "t3Sessions": "T3-Sitzungen",
+    "t3Off": "T3-Sitzungen sind ausgeschaltet. Schalten Sie sie für einen Computer ein, um sie hier zu sehen."
   },
   "work": {
     "title": "Arbeit",
@@ -541,6 +543,7 @@
       "open": "Gerade wird kein Ticket entwickelt. Weisen Sie ein Ticket einem Agenten zu oder verschieben Sie es in eine Spalte, aus der ein Agent Tickets übernimmt — dann erscheint es hier.",
       "done": "Die Entwicklung ist bei noch keinem Ticket abgeschlossen."
     },
+    "t3Sessions": "Ihre Sitzungen in T3 Code auf jedem Computer, der sie anzeigt. Die letzte Liste bleibt hier, solange ein Computer offline ist.",
     "allSessions": {
       "title": "Alle Programmiersitzungen",
       "description": "Jede Programmiersitzung auf den Computern, die Sie erreichen, auch ohne Ticket gestartete."

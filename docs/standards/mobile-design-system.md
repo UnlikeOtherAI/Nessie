@@ -157,6 +157,14 @@ Use the proposed `NessieRichText` on Foundations for labelled inline links. The 
 destinations and opens them. The Inputs gallery shows `NessieRichTextEditor` working with
 Markdown selections. Keep the original draft, merge fields and media in the owning form.
 
+For a page that is one letter, use the proposed `NessieInlineField` rows, then
+`NessieRichTextEditor` in its `page` style, and `NessieRichTextBar` above the keyboard while
+the editor has the focus: a bottom `safeAreaInset` in SwiftUI, `floating` in Compose, `bottomBar`
+in React Native. The editor grows with its text, so the page is the only thing that
+scrolls. `NessieTopBar` takes the page's main action as `primary`, drawn last on the trailing
+side. The iOS app's stack colours one navigation bar for every screen and sets
+`nessieHostDressesBar`, so `nessieTopBar` adds only the title and the buttons there.
+
 The Containers gallery shows `NessieHTMLPreview`. Instantiate the document renderer only
 when the person opens the content. Keep scripts, form submission and external resources off.
 Mail can offer a per-message choice to load remote images. The Screens gallery and overlay

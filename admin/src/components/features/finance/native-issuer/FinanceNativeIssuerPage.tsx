@@ -19,8 +19,21 @@ import { IssuerProposals } from './IssuerProposals'
 
 const secondary = 'admin-button admin-button-secondary admin-button-wrap min-h-11 justify-self-start'
 
-export function useIssuerSettings(gateway: FinanceNativeIssuerGateway, entityId: string | null,
-  lockedCountry: string | null, entityReady: boolean, entitySelectionInvalid: boolean) {
+const IssuerEditorPage = ({
+  gateway,
+  embedded,
+  entityId,
+  lockedCountry,
+  entityReady,
+  entitySelectionInvalid,
+}: {
+  gateway: FinanceNativeIssuerGateway
+  embedded?: boolean
+  entityId: string | null
+  lockedCountry: string | null
+  entityReady: boolean
+  entitySelectionInvalid: boolean
+}) => {
   const { t } = useTranslation('financeNativeIssuer')
   const editor = useIssuerEditor(gateway, entityId, entityReady)
   const open = useOpenRoute()
@@ -44,28 +57,8 @@ export function useIssuerSettings(gateway: FinanceNativeIssuerGateway, entityId:
   }, t)
   const form = issuerFormPresentation(buffer.form, editor.errors, Boolean(editor.canConfigure),
     Boolean(buffer.base?.commercialProfile?.ukTaxPointBasis?.evidenceReference), t, lockedCountry)
-  const canPrefill = Boolean(editor.canConfigure && !buffer.base && !buffer.attempt && !buffer.form.legalName.trim())
-  return { t, editor, model, form, open, setTab, setHistory, actions, canPrefill }
-}
-
-const IssuerEditorPage = ({
-  gateway,
-  embedded,
-  entityId,
-  lockedCountry,
-  entityReady,
-  entitySelectionInvalid,
-}: {
-  gateway: FinanceNativeIssuerGateway
-  embedded?: boolean
-  entityId: string | null
-  lockedCountry: string | null
-  entityReady: boolean
-  entitySelectionInvalid: boolean
-}) => {
-  const { editor, model, form, open, setTab, setHistory, actions, canPrefill } =
-    useIssuerSettings(gateway, entityId, lockedCountry, entityReady, entitySelectionInvalid)
   const { readNotice, intro, status, pending, retryStorage, rebase, current } = model
+  const canPrefill = Boolean(editor.canConfigure && !buffer.base && !buffer.attempt && !buffer.form.legalName.trim())
   const refresh = <button type="button" className={secondary} onClick={editor.refresh}>{model.refresh.label}</button>
   const content = <div className="grid min-w-0 gap-6" data-nessie-private data-finance-native-issuer>
         <IssuerEntityBar canPrefill={canPrefill} onPrefill={editor.prefillFromEntity} />

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "title": "Clarify multi-team MCP consent and team discovery",
+  "changes": [
+    "The browser team picker and program approval dialog now explain when other teams are excluded unless All my teams is turned on, keeping explicit per-program opt-in.",
+    "Your settings › Security › Nessie MCP now shows All my teams in the program list and detail summary, and names the home team when viewing a program from another team.",
+    "nessie_team_list now reports the connection's teamAccess scope (all, selected, or fixed), preserves display names for separately approved teams on all-team connections, handles batched JSON-RPC discovery calls, and degrades gracefully if public team-name lookup is temporarily unavailable."
+  ]
+}

@@ -151,6 +151,8 @@ export const ticketActivityText = (entry: TicketActivityEntry, names: ActivityNa
         return 'updated the checklist'
       case 'evals_updated':
         return 'updated the evals'
+      case 'dependencies_changed':
+        return 'changed what the ticket depends on'
       case 'schedule_changed':
         return fromTo('changed the due date', entry.from, entry.to, names)
     }

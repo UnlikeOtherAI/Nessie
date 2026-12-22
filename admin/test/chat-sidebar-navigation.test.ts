@@ -224,5 +224,5 @@ test('the compose route retains the channel team and hides mobile navigation chr
   // than a static import, so the element is no longer a bare JSX literal.
   assert.match(router, /path: 'new',\n            element: lazyElement\(ChannelConversationComposePage, 'list'\)/)
   assert.match(shell, /mobileLayout && !nativeShell && !isComposeRoute/)
-  assert.match(nativeShell, /isFullScreenTaskRoute\(currentPath\)/)
+  assert.match(nativeShell, /isFullScreenTaskRoute\(currentPath, tablet\)/)
 })

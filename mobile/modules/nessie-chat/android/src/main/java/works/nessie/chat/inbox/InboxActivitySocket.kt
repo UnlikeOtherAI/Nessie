@@ -7,7 +7,9 @@ import okio.ByteString
 import org.json.JSONArray
 import org.json.JSONObject
 
-private val changes = setOf("comms.updated", "comms.contacts.updated", "message.created", "message.updated")
+private val changes = setOf(
+    "comms.updated", "comms.contacts.updated", "comms.outbox.updated", "message.created", "message.updated",
+)
 
 /** Events only invalidate. Never display a socket payload or derive permissions from it. */
 internal suspend fun listenForInboxActivity(

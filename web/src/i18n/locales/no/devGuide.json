@@ -8,7 +8,7 @@
     "items": [
       "Åpne Arbeid under Dev og velg Arbeidsflyter. Start med en mal eller et tomt lerret. Trykk på et trinn for å redigere det. Lagre utkastet og publiser en versjon. Rediger planen for saken under avhengighetene.",
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
-      "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. Kodeøktene på datamaskinene dine står etter dem.",
+      "Devs meny har tre sider, <strong>Arbeid</strong>, <strong>Maskiner</strong> og <strong>Feilende CI</strong>, deretter <strong>Venter på deg</strong> og <strong>Saker som pågår</strong> med én rad per sak. T3 Code-øktene dine står under <strong>T3 Sessions</strong> etter dem; trykk for å åpne eller lukke listen.",
       "På en telefon åpnes Dev på menyen. Velg <strong>Arbeid</strong> eller en sak derfra.",
       "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst."
     ]
@@ -32,7 +32,7 @@
       "Åpne den lokale T3 Code-økten i Dev for å lese tidligere meldinger, sende instruksjoner eller stoppe en kjøring. Du trenger ikke å logge inn på nytt.",
       "<strong>Nessie leser bare trådene den selv har startet for saker.</strong> En utviklers andre T3 Code-tråder blir aldri listet opp eller lest i Nessie. Saken viser arbeidsgrenen og modellen fra siste kjøring. Fortsett i samme økt hvis tilkoblingen brytes. Hver gang du sender endringer, må de gjennomgås på nytt. Eieren av datamaskinen godkjenner hver forespørsel om oppsett separat. I Dev kan du bare lese tråder som er knyttet til saker."
     ],
-    "native": "Kodeøkter som Nessie Computer kjører selv, virker som før: de vises i de samme listene, og eieren svarer på dem på øktens egen side i Dev."
+    "native": "Dev viser T3 Code-økter. Kodeøkter som Nessie Computer kjører selv, virker som før: åpne dem fra saken sin eller fra samtalen som startet dem."
   },
   "work": {
     "title": "Se hvilke saker som utvikles",
@@ -43,7 +43,7 @@
       "Se på <strong>Venter på deg</strong> i menyen, eller stadiet <strong>Venter på deg</strong> i listen. Disse sakene venter på et svar bare du kan gi.",
       "Åpne en rad for å se utviklingen av den saken."
     ],
-    "allSessions": "Under listen viser <strong>Alle kodeøkter</strong> hver kodeøkt på datamaskinene du har tilgang til, også dem som er startet uten en sak.",
+    "allSessions": "Under saklisten viser <strong>T3 Sessions</strong> T3 Code-øktene dine fra alle datamaskiner som viser dem, med datamaskin, prosjektmerke, statusfarge, antall PR-er og modellikon for hver rad. Mens en datamaskin er frakoblet, ligger den siste listen fortsatt her.",
     "figure": {
       "alt": "Devs side Arbeid: en liste over saker med stadium, agenten og øktene som jobber med dem, og pull requesten. To saker øverst er merket Venter på deg.",
       "caption": "Arbeid lister sakene som utvikles. Saker som venter på deg, kommer først."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Organiser T3 Code-økter",
-    "text": "Åpne ⋯ under Dev → Work → Alle kodeøkter for å feste, utsette, avslutte eller arkivere en økt. Grupper kan samle økter fra flere datamaskiner. Gjenopprett en økt fra arkivet. Menyen finnes også på økten, oppgaven og i loggen. Hovedøkten forblir åpen mens oppgaven pågår eller blir gjennomgått.",
+    "text": "Åpne ⋯ under Dev → Work → T3 Sessions for å feste, utsette, avslutte eller arkivere en økt. Grupper kan samle økter fra flere datamaskiner. Åpne Arkivert og velg Gjenopprett for å hente tilbake en økt. Menyen finnes også på økten, saken og i loggen. Hovedøkten forblir åpen mens saken pågår eller blir gjennomgått.",
     "availability": "I menyen på oppgaven og i loggen kan du avslutte, åpne på nytt, gruppere, arkivere og gjenopprette økten. Slå på Thread Groups i T3 Code under Innstillinger → Labs."
   },
   "deepTest": {

@@ -202,6 +202,7 @@ export function createNativeAdminFixtures() {
       })
     }
     if (request.method() === 'GET') {
+      if (pathname === '/api/v1/executors/dev/features') return result({ otherSessions: false })
       if (pathname === '/api/v1/executors/executor-sessions/catalog') return result({ sections: [] })
       if (pathname === '/api/v1/agents') {
         const tab = searchParams.get('listTab')

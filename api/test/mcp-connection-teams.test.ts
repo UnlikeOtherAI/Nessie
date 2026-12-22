@@ -55,6 +55,7 @@ test('a connection in several teams requires one on every call', async () => {
       asked.push(chosen!.teamId)
       return { context: { scopes: [] } as unknown as McpToolContext }
     },
+    teamAccess: 'selected',
     teams: [team(TEAM_A, 'A', true), team(TEAM_B, 'B')],
   })
   try {
@@ -68,6 +69,7 @@ test('a connection in several teams requires one on every call', async () => {
     assert.equal(missing.isError, true, 'a nested team id cannot stand in for the runner team id')
 
     const listed = parsed(await client.callTool({ name: 'nessie_team_list', arguments: {} }))
+    assert.equal(listed.teamAccess, 'selected')
     assert.deepEqual(listed.teams, [
       { home: true, id: TEAM_A, name: 'A' },
       { home: false, id: TEAM_B, name: 'B' },
@@ -139,10 +141,12 @@ test('discovery on a team path returns the id bound to that path', async () => {
     contextIn: async () => ({ context: { scopes: [] } as unknown as McpToolContext }),
     pathTeamId: TEAM_A,
     resourceOrigin: 'https://example.test',
+    teamAccess: 'fixed',
     teams: [{ ...team(TEAM_A, 'A', true), publicId: 'uoa-team-a' }],
   })
   try {
     const listing = parsed(await client.callTool({ name: 'nessie_team_list', arguments: {} }))
+    assert.equal(listing.teamAccess, 'fixed')
     assert.deepEqual(listing.teams, [{ home: true, id: TEAM_A, name: 'A' }])
     const target = parsed(await client.callTool({ name: 'nessie_team_target', arguments: { teamId: TEAM_A } }))
     assert.equal(target.endpoint, `https://example.test/mcp/teams/${TEAM_A}`)

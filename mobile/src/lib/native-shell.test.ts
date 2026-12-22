@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { NATIVE_FINANCE_SECTIONS } from '@nessie/screen-bar'
 
 import {
   claimsNativeClientsStack,
@@ -297,6 +298,28 @@ test('a regular iOS build advertises Clients independently of the full preview',
   assert.equal(landscapePreview.nativeStack, undefined)
 })
 
+test('only the installed Finance sections reach supported work shells', () => {
+  const base: NativeShellInfo = {
+    appIcon: null, bottomInset: 0, clientId: 'client-id', formFactor: 'phone', pendingPushPath: null,
+    platform: 'ios', voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    authCallbackUrl: 'nessie://auth/callback', app: 'nessie', chatApiOrigin: 'https://api.example',
+    nativeStack: true, nativeClients: ['inbox'], nativeFinance: ['receipts', 'expenseReview', 'bad key'],
+  }
+  const sections = (options: Partial<NativeShellInfo>) => {
+    const shell = runShellScript(nativeShellInfoScript({ ...base, ...options })).window.__nessieNativeShell
+    return (shell as Record<string, unknown>).nativeFinance
+  }
+  assert.deepEqual(sections({}), ['receipts', 'expenseReview'])
+  assert.deepEqual(sections({ nativeFinance: [...NATIVE_FINANCE_SECTIONS] }), NATIVE_FINANCE_SECTIONS)
+  assert.deepEqual(sections({ formFactor: 'large-phone-landscape' }), ['receipts', 'expenseReview'])
+  assert.deepEqual(sections({ platform: 'android', androidPages: 2, formFactor: 'tablet' }), ['receipts', 'expenseReview'])
+  assert.equal(sections({ platform: 'android', androidPages: true }), undefined)
+  assert.equal(sections({ app: 'family' }), undefined)
+  assert.equal(sections({ nativeClients: [] }), undefined)
+  assert.equal(sections({ nativeFinance: [] }), undefined)
+  assert.equal(sections({ chatApiOrigin: undefined }), undefined)
+})
+
 test('a build advertises its native Dev screens only where it offers Clients in a stack', () => {
   const base: NativeShellInfo = {
     appIcon: null, bottomInset: 34, clientId: 'client-id', formFactor: 'phone', pendingPushPath: null,
@@ -401,4 +424,48 @@ test('only installed Admin pages on an admitted shell reach the hosted route coo
   assert.equal(read({ app: 'family' }), undefined)
   assert.equal(read({ nativeStack: false }), undefined)
   assert.equal(read({ chatApiOrigin: undefined }), undefined)
+})
+
+test('advertises nativeProjects on iOS and Android Compose builds', () => {
+  const base = {
+    appIcon: null,
+    bottomInset: 0,
+    clientId: 'client-id',
+    pendingPushPath: null,
+    voiceCall: false,
+    connectorAuthorizationAcknowledgement: false,
+    fileExport: false,
+    authCallbackUrl: 'nessie://auth/callback',
+  }
+  const ios = runShellScript(nativeShellInfoScript({
+    ...base,
+    app: 'nessie',
+    platform: 'ios',
+    formFactor: 'phone',
+    ...nativeChatShellCapabilities({
+      formFactor: 'phone',
+      chatPreview: true,
+      hasNativeStack: true,
+      nativeClients: ['inbox'],
+      nativeProjects: ['menu', 'directory', 'board', 'knowledge', 'search', 'news', 'feedback'],
+      chatApiOrigin: 'https://api.example',
+    }),
+  })).window.__nessieNativeShell as Record<string, unknown>
+  assert.deepEqual(ios.nativeProjects, ['menu', 'directory', 'board', 'knowledge', 'search', 'news', 'feedback'])
+
+  const android = runShellScript(nativeShellInfoScript({
+    ...base,
+    app: 'nessie',
+    platform: 'android',
+    formFactor: 'phone',
+    ...nativeChatShellCapabilities({
+      formFactor: 'phone',
+      chatPreview: true,
+      hasNativeStack: false,
+      nativeClients: [],
+      nativeProjects: ['menu', 'directory', 'board'],
+      chatApiOrigin: 'https://api.example',
+    }),
+  })).window.__nessieNativeShell as Record<string, unknown>
+  assert.deepEqual(android.nativeProjects, ['menu', 'directory', 'board'])
 })

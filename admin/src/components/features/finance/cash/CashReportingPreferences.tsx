@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { FINANCE_EXCHANGE_RATE_PAGE_SIZE, FINANCE_YEAR_MONTH_LENGTHS, FinanceReportingQuerySchema,
@@ -18,7 +18,8 @@ type Values = Record<string, string>
 type RateEditor = { values: Values; priorId: string | null }
 type Notice = ReturnType<typeof cashErrorKey>
 
-export function useReportingSelection() {
+export function CashReportingPreferences() {
+  const admission = useFinancePageAdmission()
   const [params, setParams] = useSearchParams()
   const parsed = FinanceReportingQuerySchema.safeParse({
     page: params.get('ratePage') ?? '1', from: params.get('rateFrom') ?? undefined,
@@ -31,17 +32,14 @@ export function useReportingSelection() {
     else for (const key of ['ratePage', 'rateFrom', 'rateTo', 'rateDate']) next.delete(key)
     setParams(next, { replace: true })
   }
-  return { selection, changePage, key: params.toString() }
-}
-
-export function CashReportingPreferences() {
-  const admission = useFinancePageAdmission()
-  const { selection, changePage, key } = useReportingSelection()
-  return <ReportingPreferencesContent key={admission.identity + key}
+  return <ReportingPreferencesContent key={admission.identity + params.toString()}
     selection={selection} changePage={changePage} />
 }
 
-export function useReportingEditor(selection: FinanceReportingQuery) {
+function ReportingPreferencesContent({ changePage, selection }: {
+  changePage: (page?: number) => void
+  selection: FinanceReportingQuery
+}) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const api = useApiClient()
@@ -57,8 +55,12 @@ export function useReportingEditor(selection: FinanceReportingQuery) {
   const [notice, setNotice] = useState<{ form: 'settings' | 'rate' | 'conversion'; text: Notice }>()
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
+  if (query.isError) return <div>
+    <p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
+    <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button>
+  </div>
   const { data, canUse, refetch } = query
-  if (query.isError || !data || !canUse()) return { t, common, query }
+  if (!data) return <p role="status">{t('cash.loading')}</p>
   const editing = () => data.canEdit && canUse()
   const settings = data.canEdit && settingsDraft ? settingsDraft.values : reportingSettingsValues(data)
   const activeRow = data.rates.find(row => row.record.id === selected)
@@ -84,7 +86,8 @@ export function useReportingEditor(selection: FinanceReportingQuery) {
     setRate({ values: reportingRateValues(chosen, prior), priorId: prior?.id ?? null })
     setNotice(undefined)
   }
-  const save = async (form: 'settings' | 'rate') => {
+  const save = async (event: FormEvent<HTMLFormElement>, form: 'settings' | 'rate') => {
+    event.preventDefault()
     if (!editing() || pending.current) return
     const input = form === 'settings' ? { kind: 'settings' as const, revision: settingsDraft?.revision ?? data.settingsRevision }
       : { kind: 'rate' as const, priorId: rate?.priorId ?? null }
@@ -102,7 +105,8 @@ export function useReportingEditor(selection: FinanceReportingQuery) {
       setNotice({ form, text: cashErrorKey(error) })
     } finally { pending.current = false; setBusy(false) }
   }
-  const convert = async () => {
+  const convert = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     if (!canUse() || pending.current) return
     try {
       pending.current = true
@@ -117,25 +121,6 @@ export function useReportingEditor(selection: FinanceReportingQuery) {
       if (canUse()) setNotice({ form: 'conversion', text: cashErrorKey(error) })
     } finally { pending.current = false; setBusy(false) }
   }
-  return { t, common, query, model: {
-    data, canUse, refetch, saved, setSettingsDraft, rate, setRate, setSelected, preview, setPreview,
-    result, setResult, notice, setNotice, busy, pending, settings, activeRow, active, locale, pages, hasFilter,
-    baseFields, changeSettings, openRate, save, convert } }
-}
-
-function ReportingPreferencesContent({ changePage, selection }: {
-  changePage: (page?: number) => void
-  selection: FinanceReportingQuery
-}) {
-  const { t, common, query, model } = useReportingEditor(selection)
-  if (query.isError) return <div>
-    <p role="alert">{t('cash.' + cashErrorKey(query.error))}</p>
-    <button type="button" className="admin-button admin-button-secondary" onClick={query.refetch}>{t('cash.retry')}</button>
-  </div>
-  if (!model) return <p role="status">{t('cash.loading')}</p>
-  const { data, canUse, refetch, saved, setSettingsDraft, rate, setRate, setSelected, preview, setPreview,
-    result, setResult, notice, setNotice, busy, pending, settings, activeRow, active, locale, pages, hasFilter,
-    baseFields, changeSettings, openRate, save, convert } = model
   const message = (form: 'settings' | 'rate' | 'conversion') => notice?.form === form && notice.text
     ? <div className="flex flex-wrap items-center gap-2">
       <p role="alert">{t('cash.' + notice.text)}</p>
@@ -150,7 +135,7 @@ function ReportingPreferencesContent({ changePage, selection }: {
       <h2 className="text-base font-semibold">{t('reporting.settings')}</h2>
       <p className="text-sm">{t('reporting.yearHelp')}</p>
       <ReportingForm model={reportingFormModel('settings', settings, locale, t)} blank={empty}
-        busy={busy} onChange={changeSettings} onSubmit={data.canEdit ? event => { event.preventDefault(); void save('settings') } : undefined}>
+        busy={busy} onChange={changeSettings} onSubmit={data.canEdit ? event => { void save(event, 'settings') } : undefined}>
         {message('settings')}
       </ReportingForm>
     </section>
@@ -184,7 +169,7 @@ function ReportingPreferencesContent({ changePage, selection }: {
         </button>
       </div>}
       {rate && data.canEdit && <ReportingForm model={reportingFormModel('rate', rate.values, locale, t)} blank={empty}
-        locked={rate.priorId ? baseFields : []} busy={busy} onSubmit={event => { event.preventDefault(); void save('rate') }}
+        locked={rate.priorId ? baseFields : []} busy={busy} onSubmit={event => { void save(event, 'rate') }}
         onChange={(id, value) => setRate({ ...rate, values: { ...rate.values, [id]: value } })}>
         {message('rate')}
         <button type="button" className="admin-button admin-button-secondary justify-self-start" disabled={busy}
@@ -195,7 +180,7 @@ function ReportingPreferencesContent({ changePage, selection }: {
       <h2 className="text-base font-semibold">{t('reporting.conversion')}</h2>
       <ReportingForm model={reportingFormModel('conversion', preview, locale, t)} blank={empty}
         busy={busy} onChange={(id, value) => { setPreview({ ...preview, [id]: value }); setResult(undefined) }}
-        onSubmit={event => { event.preventDefault(); void convert() }}>
+        onSubmit={event => { void convert(event) }}>
         {message('conversion')}
         {result?.canUse() && <p role="status">{reportingConversionResult(result.value, locale, t)}</p>}
       </ReportingForm>

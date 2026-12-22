@@ -38,11 +38,16 @@ Existing connections from before team consent was introduced need to pair again.
 
 ## Before you connect
 
-- **Choose its teams.** Leave **All my teams** off to connect the current team.
-  Turn it on to include teams you join later. Under Settings → Security →
-  Nessie MCP, open your program to add the current team or enable all teams.
-  Call `nessie_team_list` to list connected teams and `nessie_team_target`
-  with an id for the team endpoint and runner arguments.
+- **Choose its teams.** Leave **All my teams** off to connect only the current
+  team — the approval screen notes how many other teams are excluded while it
+  is off. Turn **All my teams** on to reach every eligible team you can access,
+  including teams you join later (each organisation's pairing policy still
+  applies). Under Settings → Security → Nessie MCP, the table shows **All my
+  teams** or the connected team names; open your program to add the current
+  team or switch to its home team to enable all teams. Call `nessie_team_list`
+  to list connected teams (with `teamAccess`: `all`, `selected`, or `fixed`)
+  and `nessie_team_target` with an id for the team endpoint and runner
+  arguments.
 - **Document access needs an SSO sign-in.** On a deployment that signs its
   model calls, granting the document permissions requires that you signed in
   to Nessie through UnlikeOtherAI. The consent screen says so if it applies.
@@ -185,7 +190,8 @@ Scripts can also call a tool by its own name. See
 
 - **Finding tickets:** `nessie_task_search` finds tickets by words, in any
   language, in the title, description, comments or custom field values, by a
-  ticket id or a mirrored ticket's key, and by project, board,
+  ticket's number or key (`42`, `ERP-42`), its id or a mirrored ticket's key,
+  and by project, board,
   status, priority, assignee, type, epic or an epic's tickets. Each result is a
   short card; `nessie_task_get` reads the full ticket, including the linked
   documents you can read. Results come 25 at a time (up to 50); pass
@@ -204,6 +210,16 @@ Scripts can also call a tool by its own name. See
   no tickets; `nessie_task_search` finds them, by board or by words. Then
   `nessie_task_create`, `nessie_task_update`,
   `nessie_task_move`, `nessie_task_assignee_list` and `nessie_task_assign` (person, agent or null to unassign), comments, files, labels, ticket types, checklists and evals (`nessie_task_evals_read`, `nessie_task_evals_write`: how a ticket is judged done, as tick boxes with a description and links). Assignees come from the current selected-team directory and accessible agents; assignment uses the same provider write-back and refusal rules as the ticket dialog.
+- **What a ticket waits for:** `nessie_task_dependency_list` reads the tickets a
+  ticket waits for and those that wait for it. `nessie_task_dependency_update`
+  adds or removes one or many tickets via `addTaskIds` and `removeTaskIds`.
+  A ticket cannot wait for itself, and a dependency that would close a circle is
+  refused with the tickets the circle runs through. If one ticket in a call is
+  refused, none is added.
+- **Project abbreviations:** the letters in front of a ticket's number. Set
+  `abbreviation` in `nessie_project_create` or `nessie_project_update`. Leave it
+  out when creating and Nessie picks one from the name. No two projects in a
+  team share one.
 - **Documents on a ticket:** `nessie_task_document_link_add` links a document
   or folder you can read to a ticket you can change. It needs both the
   `boards_write` and `documents_read` permissions. If people in the ticket's
@@ -440,6 +456,14 @@ Scripts can also call a tool by its own name. See
   as a date where a date and time is required, and says which section to read
   it in. The program reads the tool's inputs with `nessie_tool_section_get` and
   tries again; the refused call changed nothing.
+- **Only one team appears in `nessie_team_list` (`teamAccess: "selected"`).**
+  The program was approved for a single team (the default when **All my teams**
+  is left off). Open **Your settings › Security › Nessie MCP** in the team
+  where you connected it and turn on **Allow all teams**, switch to each
+  additional team to add it individually, or reconnect and enable **All my
+  teams** on the approval screen. If an organisation has turned off program
+  pairing under **Admin › Security › Nessie MCP**, its teams stay excluded
+  while permitted teams remain available.
 - **"This connection can no longer reach the team …"** You left that team, or
   UnlikeOtherAI no longer lists you in it. The connection's other teams keep
   working; connect again to add the team back.

@@ -17,7 +17,7 @@ import { PROVIDER_LABEL } from '../../../../facades/board-sources/hooks'
 import { EpicProgressCount, useEpicTitle } from './board-epics'
 import { buildBoardListTree, epicIdsWithTickets, type BoardListNode } from './board-list-tree'
 import { statusLabel } from './kanban-config'
-import { TicketAssigneePill, TicketDuePill, TicketPriorityGlyph } from './ticket-meta'
+import { TicketAssigneePill, TicketDuePill, TicketKey, TicketPriorityGlyph, TicketWaitingCount } from './ticket-meta'
 import { useCollapsedEpics } from './useCollapsedEpics'
 
 type Node = BoardListNode<BoardCardDisplayRecord>
@@ -172,6 +172,7 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
           type="button"
         >
           {type ? <TaskTypeMark type={type} /> : null}
+          {row.kind === 'ticket' ? <TicketKey ticketKey={row.task.key} /> : null}
           {row.kind === 'ticket' ? <LiveVerificationPill state={row.task.liveVerificationState} /> : null}
           {row.kind === 'ticket' && row.task.externalLink ? (
             <Pill className="board-list-key" size="sm" tone="outline" uppercase={false}>
@@ -187,6 +188,7 @@ const BoardListItem = ({ context, node }: { context: RowContext; node: Node }) =
           )}
           {row.kind === 'ticket' ? (
             <span className="board-list-meta">
+              <TicketWaitingCount task={row.task} />
               <TicketAssigneePill interactive={false} task={row.task} />
               <TicketPriorityGlyph evals={row.task.evalProgress} priority={row.task.priority} />
               {row.task.dueDate ? <TicketDuePill dueDate={row.task.dueDate} /> : null}

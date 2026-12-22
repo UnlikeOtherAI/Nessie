@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   EU_UK_COUNTRY_CODES,
@@ -12,7 +12,7 @@ import { Checkbox } from '../../../primitives/Checkbox'
 import { Input, Select } from '../../../shared/FormControls'
 import { FormField } from '../../../shared/FormField'
 
-export const FORM_ENTITY_KINDS: readonly Exclude<FinanceEntityKind, 'branch'>[] = [
+const FORM_ENTITY_KINDS: readonly Exclude<FinanceEntityKind, 'branch'>[] = [
   'company',
   'sole_trader',
   'partnership',
@@ -32,7 +32,7 @@ type FinanceEntityFormProps = {
   onSubmit: (input: FinanceEntityCreateInput) => Promise<void>
 }
 
-export function useEntityForm(isFirst: boolean, onSubmit: FinanceEntityFormProps['onSubmit']) {
+export function FinanceEntityForm({ busy, isFirst, error, onCancel, onSubmit }: FinanceEntityFormProps) {
   const { t, i18n } = useTranslation('finance')
   const { t: common } = useTranslation('common')
   const [name, setName] = useState('')
@@ -66,7 +66,8 @@ export function useEntityForm(isFirst: boolean, onSubmit: FinanceEntityFormProps
     if (!currencyEdited) setCurrency(defaultCurrencyForCountry(next))
   }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
     const trimmedName = name.trim()
     const trimmedCurrency = currency.trim().toUpperCase()
     const nextErrors: FormErrors = {}
@@ -93,23 +94,12 @@ export function useEntityForm(isFirst: boolean, onSubmit: FinanceEntityFormProps
     })
   }
 
-  return { t, common, name, setName, countryCode, entityKind, setEntityKind, currency, setCurrency,
-    setCurrencyEdited, legalForm, setLegalForm, vatRegistered, setVatRegistered, vatNumber, setVatNumber,
-    companyRegistrationNumber, setCompanyRegistrationNumber, taxId, setTaxId, isDefault, setIsDefault, fieldErrors,
-    setFieldErrors, countryOptions, handleCountryChange, handleSubmit }
-}
-
-export function FinanceEntityForm({ busy, isFirst, error, onCancel, onSubmit }: FinanceEntityFormProps) {
-  const { t, common, name, setName, countryCode, entityKind, setEntityKind, currency, setCurrency,
-    setCurrencyEdited, legalForm, setLegalForm, vatRegistered, setVatRegistered, vatNumber, setVatNumber,
-    companyRegistrationNumber, setCompanyRegistrationNumber, taxId, setTaxId, isDefault, setIsDefault, fieldErrors,
-    setFieldErrors, countryOptions, handleCountryChange, handleSubmit } = useEntityForm(isFirst, onSubmit)
   return (
     <form
       className="admin-card grid max-w-2xl gap-4 p-4"
       data-finance-entity-form
       noValidate
-      onSubmit={(event) => { event.preventDefault(); void handleSubmit() }}
+      onSubmit={(event) => { void handleSubmit(event) }}
     >
       <h3 className="text-sm font-semibold text-[color:var(--tx)]">{t('entities.addTitle')}</h3>
       <div className="finance-field-row">

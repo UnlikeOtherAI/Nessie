@@ -66,6 +66,12 @@
       "Změníte to v <strong>Nastavení</strong> → <strong>Obecné</strong> → <strong>Viditelnost</strong>. Stránka řekne, co změna znamená, hned jak ji uděláte."
     ]
   },
+  "sharedTeams": {
+    "title": "Projekty sdílené s jiným týmem",
+    "text": [
+      "Když je nástěnka projektu sdílená s jiným týmem, malý obrázek toho týmu se zobrazí vedle názvu projektu v seznamech i nahoře v projektu. Přijatá nástěnka ukazuje obrázek týmu, od kterého pochází."
+    ]
+  },
   "agents": {
     "title": "Agenti v projektu",
     "text": [

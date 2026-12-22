@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isArchivedStatus, statusLabel } from '../../components/features/projects/kanban/kanban-config'
+import { TicketKey } from '../../components/features/projects/kanban/ticket-meta'
 import { NewTaskButton } from '../../components/features/projects/kanban/NewTaskButton'
 import { taskStatusTone } from '../../components/features/projects/kanban/task-status-presentation'
 import { Dialog } from '../../components/shared/Dialog'
@@ -70,6 +71,7 @@ const TaskRow = ({
     <div className="flex items-center gap-2 rounded-md bg-[color:var(--sb)] px-2 py-1.5" data-backlog-task={task.id}>
       {/* "Is it a bug?" is the question a sprint is planned with. */}
       {task.type ? <TaskTypeMark type={task.type} /> : null}
+      <TicketKey ticketKey={task.key} />
       <span className="min-w-0 flex-1 truncate text-sm text-[color:var(--tx)]">
         {task.title ?? task.purpose ?? t('task.untitled')}
       </span>

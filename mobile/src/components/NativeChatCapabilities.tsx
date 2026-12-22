@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Platform } from 'react-native'
-import { NATIVE_ADMIN_PAGES, NATIVE_DEV_SECTIONS } from '@nessie/screen-bar'
+import { NATIVE_ADMIN_PAGES, NATIVE_DEV_SECTIONS, NATIVE_PROJECTS_SECTIONS } from '@nessie/screen-bar'
 import { getChatModule, getChatScreen } from '../../modules/nessie-chat/platform'
 import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { nativeChatApiOrigin } from '../lib/native-chat-origin'
@@ -14,6 +14,8 @@ export type ColumnBounds = { left: number; top: number; width: number; height: n
 export type Destination = {
   generation: string; key: string; address: string; parent: string | null; kind: 'chat' | 'menu' | 'web'
   depth?: number; clientsStack?: boolean; apiOrigin?: string
+  // Older pages request this stack only for Clients in landscape and omit the column flag.
+  clientsSplit?: boolean
 }
 export type Admission = {
   owner: string; path: string; generation: string; routeKey?: string; sheetFor?: string; hasSections?: boolean
@@ -57,6 +59,8 @@ const nativeClientsSections = hasNativeStack
  */
 const nativeDevSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
   ? readNativeClientsSections(installedChat?.devSections) : []
+const nativeProjectsSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
+  ? readNativeClientsSections(installedChat?.projectsSections) : []
 export const androidPages = Boolean(hasAndroidPages && installedChat)
 export const chatModule = chatPreviewEnabled || nativeClientsSections.length || androidPages ? installedChat : null
 export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => ({
@@ -64,9 +68,11 @@ export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']
   ...nativeChatShellCapabilities({
     formFactor, chatPreview: chatPreviewEnabled, hasNativeStack,
     hasClientsLandscape: installedChat?.clientsLandscapeVersion === 1 && typeof installedChat.admitClients === 'function',
-    nativeClients: nativeClientsSections, nativeDev: nativeDevSections, chatApiOrigin,
+    nativeClients: nativeClientsSections, nativeDev: nativeDevSections,
+    nativeProjects: nativeProjectsSections, chatApiOrigin,
   }),
-  ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS] } : {}),
+  nativeFinance: readNativeClientsSections(installedChat?.financeSections),
+  ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS], nativeProjects: [...NATIVE_PROJECTS_SECTIONS] } : {}),
   ...(chatModule?.adminScreen ? { nativeAdmin: Object.keys(NATIVE_ADMIN_PAGES) } : {}),
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {

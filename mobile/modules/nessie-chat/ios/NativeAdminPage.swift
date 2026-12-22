@@ -179,7 +179,7 @@ struct NativeAdminPage<Catalog: View>: View {
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
     }
-    if [.smsEvidence, .teamAvatar, .profileAvatar, .themeArchive, .workflowFile, .invoiceLogo]
+    if [.smsEvidence, .teamAvatar, .profileAvatar, .themeArchive, .workflowFile]
       .contains(item.kind) {
       AdminDocumentPicker(api: api, item: item, busy: $uploading, completed: completed)
     } else if item.kind == .newsImage || item.kind == .signatureImage {
@@ -227,16 +227,6 @@ struct NativeAdminPage<Catalog: View>: View {
     }
   }
 
-  private func termsEnd(_ item: AdminSnapshot.Item, in snapshot: AdminSnapshot) -> some View {
-    NessieListRow(item.label ?? "", titleLines: .max)
-      .onGeometryChange(for: Bool.self) { proxy in
-        guard let viewport = proxy.bounds(of: .scrollView) else { return false }
-        return viewport.height > 0 && viewport.maxY > 0
-      } action: { reached in
-        if reached { send(item.run, in: snapshot) }
-      }
-  }
-
   @ViewBuilder private func privateContent(_ item: AdminSnapshot.Item) -> some View {
     switch item.kind {
     case .webhookSecret:
@@ -248,7 +238,7 @@ struct NativeAdminPage<Catalog: View>: View {
     case .browserSetup, .pushUpload:
       setup(item)
     case .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
-      .profileAvatar, .themeArchive, .workflowFile, .invoiceLogo:
+      .profileAvatar, .themeArchive, .workflowFile:
       upload(item)
     default:
       EmptyView()
@@ -280,7 +270,7 @@ struct NativeAdminPage<Catalog: View>: View {
         menu: [[NessieMenuItem(item.copy ?? "", icon: .copy) { UIPasteboard.general.string = item.value }]])
     case .webhookSecret, .keyReveal, .code, .browserSetup, .pushUpload,
       .templateUpload, .newsImage, .signatureImage, .smsEvidence, .teamAvatar,
-      .profileAvatar, .themeArchive, .workflowFile, .invoiceLogo:
+      .profileAvatar, .themeArchive, .workflowFile:
       privateContent(item)
     case .button, .submit:
       NessieButton(
@@ -300,8 +290,6 @@ struct NativeAdminPage<Catalog: View>: View {
           action("admin", "\(snapshot.revision):\(command):" + value)
         }.nessiePageMargin()
       }
-    case .termsEnd:
-      termsEnd(item, in: snapshot)
     case .notice:
       NessieNotice(label, tone: item.tone.flatMap(NessieTone.init(rawValue:)) ?? .info).nessiePageMargin()
     case .loading:

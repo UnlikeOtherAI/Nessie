@@ -19,6 +19,10 @@ It uses the admitted T05 issuer/grant APIs inside Computer Sessions, with
 human-only UOA approval and a separate protected source-owner confirmation.
 Pending or active import permission is never treated as published history.
 
+While `other_coding_sessions` is off, which is the default
+([other coding sessions](../standards/dev-section.md#other-coding-sessions)), the
+catalog holds T3 only and shows no filter. With it on:
+
 The All / T3 / Codex / Claude filter lives in `?source=` through `useTabParam`.
 All preserves separate source sections, and includes existing terminal reports.
 Native sections retain their server order; no client-wide timestamp sort or

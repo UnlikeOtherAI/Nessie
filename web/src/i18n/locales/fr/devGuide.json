@@ -8,7 +8,7 @@
     "items": [
       "Dans Dev, ouvrez Travail puis Flux de travail. Partez d’un modèle ou d’un canevas vierge. Touchez une étape pour la modifier. Enregistrez le brouillon puis publiez une version. Modifiez le plan du ticket dans ses dépendances.",
       "Ouvrez <strong>Dev</strong> dans la barre latérale principale, sous <strong>Projets</strong>. Il s’ouvre sur <strong>Travail</strong>.",
-      "Le menu de Dev a trois pages, <strong>Travail</strong>, <strong>Machines</strong> et <strong>Échecs CI</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong> avec une ligne par ticket. Viennent ensuite les sessions de programmation sur vos ordinateurs.",
+      "Le menu de Dev a trois pages, <strong>Travail</strong>, <strong>Machines</strong> et <strong>Échecs CI</strong>, puis <strong>Vous attend</strong> et <strong>Tickets en cours</strong> avec une ligne par ticket. Vos sessions T3 Code figurent ensuite sous <strong>Sessions T3</strong> ; appuyez dessus pour ouvrir ou fermer la liste.",
       "Sur un téléphone, Dev s’ouvre sur son menu. Choisissez-y <strong>Travail</strong> ou un ticket.",
       "La page d’une machine s’ouvre depuis sa ligne dans <strong>Machines</strong>. Elle comporte les onglets <strong>Surveillance</strong>, <strong>Sessions des ordinateurs</strong> et <strong>Disponibilité</strong>, avec <strong>Mettre tout le travail en pause</strong> en haut."
     ]
@@ -32,7 +32,7 @@
       "Dans Dev, ouvrez votre session T3 Code locale pour lire les messages précédents, envoyer des instructions ou arrêter une exécution. Vous n’avez pas besoin de vous reconnecter.",
       "<strong>Nessie ne lit que les fils qu’elle a démarrés pour des tickets.</strong> Les autres fils T3 Code d’un développeur ne sont jamais listés ni lus dans Nessie. Le ticket indique la branche de travail et le modèle utilisé lors de la dernière exécution. Après une déconnexion, reprenez la même session. Chaque envoi de modifications annule la validation précédente. Le propriétaire de l’ordinateur approuve chaque demande de configuration séparément. Dans Dev, les fils des tickets sont en lecture seule."
     ],
-    "native": "Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : elles figurent dans les mêmes listes et leur propriétaire y répond sur leur page dans Dev."
+    "native": "Dev affiche les sessions T3 Code. Les sessions de programmation que Nessie Computer exécute lui-même fonctionnent comme avant : ouvrez-en une depuis son ticket ou depuis la conversation qui l'a lancée."
   },
   "work": {
     "title": "Voir quels tickets sont en développement",
@@ -43,7 +43,7 @@
       "Regardez <strong>Vous attend</strong> dans le menu, ou l’étape <strong>Vous attend</strong> dans la liste. Ces tickets attendent une réponse que vous seul pouvez donner.",
       "Ouvrez une ligne pour voir le développement de ce ticket."
     ],
-    "allSessions": "Sous la liste, <strong>Toutes les sessions de programmation</strong> montre chaque session de programmation sur les ordinateurs auxquels vous avez accès, y compris celles démarrées sans ticket.",
+    "allSessions": "Sous la liste, <strong>Sessions T3</strong> affiche vos sessions T3 Code de chaque ordinateur qui les partage, avec l'ordinateur, le badge de projet, la couleur d'état, le nombre de PR et l'icône du modèle pour chaque ligne. Tant qu'un ordinateur est hors ligne, sa dernière liste reste affichée ici.",
     "figure": {
       "alt": "La page Travail de Dev : une liste de tickets avec leur étape, l’agent et les sessions qui y travaillent, et leur demande de fusion. Deux tickets en haut sont marqués Vous attend.",
       "caption": "Travail liste les tickets en développement. Ceux qui vous attendent viennent en premier."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Organiser les sessions T3 Code",
-    "text": "Dans Dev → Travail → Toutes les sessions de programmation, ouvrez ⋯ pour épingler, reporter, clore ou archiver une session. Un groupe peut réunir des sessions de plusieurs ordinateurs. Ouvrez les archives pour restaurer une session. Le menu est aussi accessible dans la session, le ticket et son journal. La session principale reste ouverte tant que le ticket est en cours ou en révision.",
+    "text": "Dans Dev → Travail → Sessions T3, ouvrez ⋯ pour épingler, reporter, clore ou archiver une session. Un groupe peut réunir des sessions de plusieurs ordinateurs. Ouvrez les archives et choisissez Restaurer pour remettre une session en service. Le menu est aussi accessible dans la session, le ticket et son journal. La session principale reste ouverte tant que le ticket est en cours ou en révision.",
     "availability": "Le menu du ticket et du journal permet de clore, rouvrir, regrouper, archiver ou restaurer une session. Activez les groupes de fils dans T3 Code, sous Paramètres → Labs."
   },
   "deepTest": {

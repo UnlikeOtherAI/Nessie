@@ -11,6 +11,7 @@ import { NessieThemeProvider, builtInTheme } from '../theme/theme'
 import { ChatActionsExample, OverlayStatesExample } from './examples/ComplexExamples'
 import { ConversationExample, OverlaysExample } from './examples/ConversationExamples'
 import { DashboardExample, DetailExample } from './examples/DetailExamples'
+import { EmailExample } from './examples/EmailExample'
 import { FormExample, SettingsExample, SetupExample } from './examples/FormExamples'
 import { ListExample, TableExample } from './examples/ListExamples'
 import type { ExampleProps } from './furniture'
@@ -129,6 +130,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     summary: 'Fields, validation, one primary action',
     kind: 'example',
     render: (props) => <FormExample {...props} />,
+  },
+  {
+    id: 'example-email',
+    title: 'Email',
+    summary: 'Edited in place: heading, growing text, signature, tools',
+    kind: 'example',
+    render: (props) => <EmailExample {...props} />,
   },
   {
     id: 'example-settings',

@@ -62,12 +62,7 @@ struct DevPage: View {
 
   @ViewBuilder private func page(_ route: DevRoute) -> some View {
     switch route.section {
-    case .work, .menu:
-      if route.parts.count == 1 && UIDevice.current.userInterfaceIdiom == .phone {
-        DevMenu(api: api, navigate: navigate)
-      } else {
-        DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
-      }
+    case .work: DevWorkPage(api: api, done: route.query["view"] == "done", navigate: navigate)
     case .build: DevBuilds(api: api, id: route.value(2), navigate: navigate)
     case .failingCI: DevCI(api: api, navigate: navigate)
     case .models: DevModels(api: api)

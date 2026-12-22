@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { NATIVE_ADMIN_PAGES, isComposePage, nativeAdminPage } from '@nessie/screen-bar'
+import { NATIVE_ADMIN_PAGES, NATIVE_FINANCE_SECTIONS, isComposePage, nativeAdminPage } from '@nessie/screen-bar'
 import { canPresentNativeChatLocation } from '../src/layouts/admin-shell/native-chat-location'
-import { isAndroidNativePage, isNativeAdminRoute, type NativeShellInfo } from '../src/lib/native-shell'
+import { isAndroidNativePage, isNativeAdminRoute, isNativeFinanceRoute, type NativeShellInfo } from '../src/lib/native-shell'
 import { instructionsOpened } from '../src/components/features/agent-store/review/review-instructions'
 import { programAccess } from '../src/pages/admin/native-admin/program-access'
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
@@ -79,6 +79,19 @@ test('Admin is native only on matching installed shells and the declared team ro
     configurable: true, value: { location: { origin: 'https://app.example' } },
   })
   try {
+    const finance = { nativeClients: ['inbox'], nativeFinance: [...NATIVE_FINANCE_SECTIONS], nativeAdmin: undefined }
+    const pathname = '/admin/finance'
+    for (const section of ['', 'banks', 'access', 'employers', 'entities', 'issuer', 'labels', 'ledger', 'payroll', 'reporting']) {
+      const search = section ? '?section=' + section : ''
+      const address = pathname + search
+      assert.equal(nativeAdminPage(address), undefined)
+      for (const shell of [{ ...ios, ...finance }, { ...android, ...finance }]) {
+        const admitted = shell.platform === 'ios' ? isNativeFinanceRoute : isAndroidNativePage
+        assert.ok(admitted(address, shell), address)
+        assert.equal(admitted(address, { ...shell, nativeFinance: [] }), false)
+        assert.ok(canPresentNativeChatLocation(pathname, { pathname, search, hash: '' }, 'PUSH', null, shell))
+      }
+    }
     for (const [id, pattern] of Object.entries(NATIVE_ADMIN_PAGES)) {
       const idValue = '10101010-1111-4000-8000-010101010101'
       const path = pattern.replace(':key', 'paper-team').replace(':memberId', 'proof-reader')

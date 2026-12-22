@@ -61,6 +61,10 @@ export function createOrganizeAnswers(scenario: string) {
       const id = searchParams.get('executorId')
       const lists = stale ?? seed
       stale = undefined
+      // The computers stopped answering: `restore.mjs` checks that the last list stays.
+      if (sessionStorage.getItem('sleep-dev')) {
+        return { data: lists.map(list => ({ ...list, available: false, snapshot: null })) }
+      }
       return { data: id ? lists.filter(list => list.executorId === id) : lists }
     }
     if (pathname === `/api/v1/executors/dev/work/${ticketId}`) return { data: ticket }

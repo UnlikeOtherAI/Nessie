@@ -352,22 +352,20 @@ final class NativeClientsTests: ClientsFixtureCase {
         let field = page.textViews.firstMatch.exists ? page.textViews.firstMatch : page.textFields.firstMatch
         XCTAssertEqual(field.value as? String, "Check the proof.")
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        // The edit saves itself after a pause, so the other person's change goes in just before it.
+        _ = try fixture("advance-outbox")
         field.typeText(" Follow up.")
         XCTAssertEqual(field.value as? String, "Check the proof. Follow up.")
-        _ = try fixture("advance-outbox")
-        let save = page.buttons["Save"].firstMatch
-        reveal(save, in: page)
-        save.tap()
         _ = content("The artwork changed.", in: nativePage())
         let reapply = page.buttons["Reapply my changes"].firstMatch
         reveal(reapply, in: page)
         reapply.tap()
         _ = content("Check the proof. Follow up.", in: nativePage())
-        reveal(save, in: page)
-        save.tap()
-        let saved = NSPredicate { _, _ in !save.exists }
-        XCTAssertEqual(XCTWaiter.wait(for: [expectation(for: saved, evaluatedWith: app)], timeout: 10), .completed)
-        let state = try fixture()
+        var state = try fixture()
+        for _ in 0..<10 where state.outboxBody != "Check the proof. Follow up." {
+            Thread.sleep(forTimeInterval: 1)
+            state = try fixture()
+        }
         XCTAssertEqual(state.staleWrites, 1)
         XCTAssertEqual(state.outboxBody, "Check the proof. Follow up.")
     }

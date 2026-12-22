@@ -192,7 +192,8 @@ const parseHttpUrl = (value: unknown): string | undefined => {
   }
 }
 
-const uoaTeamAvatarImageUrl = (teamId: string, value: unknown): string | undefined => {
+/** A team's public picture on UnlikeOtherAI: the one supplied, else the address every team has. */
+export const uoaTeamAvatarImageUrl = (teamId: string, value?: unknown): string | undefined => {
   const supplied = parseHttpUrl(value)
   const fallbackBase = supplied ? undefined : parseHttpUrl(resolveUoaBaseUrl())
   if (!supplied && !fallbackBase) return undefined

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 
 import { taskEvalPercent, type TaskCardDisplayRecord, type TaskEvalProgress } from '@nessie/schemas'
 import { DelegatedTicketIdentity } from '../../../shared/DelegatedTicketIdentity'
+import { Icon } from '../../../primitives/icons'
 import { Pill } from '../../../primitives/Pill'
 import { RemotePersonPill } from './RemotePersonPill'
 import { PRIORITY_SIGNAL, formatDueDate, isOverdue } from './task-meta'
@@ -92,6 +93,39 @@ export const TicketAssigneePill = ({
       ) : task.assigneeName ?? (task.assigneeUserId ? userDisplayLabel(null)
         : task.assigneeAgentId ? commonT('unknownAgent') : t('board.assigneeFilter.unassigned'))}
     </Pill>
+  )
+}
+
+/** The ticket's key, "ERP-42": what a person says to name it. Nothing for a ticket in no project. */
+export const TicketKey = ({ className = '', ticketKey }: {
+  className?: string
+  ticketKey: string | null | undefined
+}) => (ticketKey ? (
+  <span
+    className={`shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-[color:var(--tx3)] ${className}`}
+    data-ticket-key={ticketKey}
+  >
+    {ticketKey}
+  </span>
+) : null)
+
+/** How many unfinished tickets this one waits for, from the board read; nothing when it waits for none. */
+export const TicketWaitingCount = ({ task }: { task: TaskCardDisplayRecord }) => {
+  const { t } = useTranslation('projects')
+  const count = 'openDependencyCount' in task && typeof task.openDependencyCount === 'number'
+    ? task.openDependencyCount : 0
+  if (count === 0) return null
+  const named = t('taskDependencies.waitingFor', { count })
+  return (
+    <span
+      className="flex shrink-0 items-center gap-1 text-[10px] text-[color:var(--tx3)]"
+      data-ticket-waiting={count}
+      title={named}
+    >
+      <Icon name="clock" size="xs" />
+      <span aria-hidden>{count}</span>
+      <span className="sr-only">{named}</span>
+    </span>
   )
 }
 

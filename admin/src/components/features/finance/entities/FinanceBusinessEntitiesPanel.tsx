@@ -23,7 +23,7 @@ type Notice =
   | { kind: 'status'; key: 'created' | 'defaultUpdated' | 'archived' }
   | { kind: 'error'; key: FinanceEntityErrorKey }
 
-export function useEntitySettings() {
+export function FinanceBusinessEntitiesPanel() {
   const { t } = useTranslation('finance')
   const api = useApiClient()
   const open = useOpenRoute()
@@ -33,6 +33,23 @@ export function useEntitySettings() {
   const [busyId, setBusyId] = useState<string | null>(null)
   const [notice, setNotice] = useState<Notice | undefined>()
   const pending = useRef(false)
+
+  if (query.isError) {
+    return (
+      <FinanceReadState
+        message={t(`entities.errors.${financeEntityErrorKey(query.error)}`)}
+        minHeight
+        retry={query.refetch}
+        role="alert"
+      />
+    )
+  }
+
+  const data = query.data
+  if (!data || !query.canUse()) return <FinanceReadState />
+
+  const entities = data.entities.filter((entity) => !entity.archivedAt)
+  const defaultId = data.defaultEntityId
 
   const handleCreate = async (input: FinanceEntityCreateInput) => {
     if (!query.canUse() || pending.current) return
@@ -82,30 +99,6 @@ export function useEntitySettings() {
     if (entity.vatNumber) parts.push(t('entities.vatLabel', { number: entity.vatNumber }))
     return parts.join(' · ')
   }
-
-  return { t, open, query, showForm, setShowForm, busy, busyId, notice, setNotice,
-    handleCreate, handleUpdate, entitySubtitle }
-}
-
-export function FinanceBusinessEntitiesPanel() {
-  const { t, open, query, showForm, setShowForm, busy, busyId, notice, setNotice,
-    handleCreate, handleUpdate, entitySubtitle } = useEntitySettings()
-  if (query.isError) {
-    return (
-      <FinanceReadState
-        message={t(`entities.errors.${financeEntityErrorKey(query.error)}`)}
-        minHeight
-        retry={query.refetch}
-        role="alert"
-      />
-    )
-  }
-
-  const data = query.data
-  if (!data || !query.canUse()) return <FinanceReadState />
-
-  const entities = data.entities.filter((entity) => !entity.archivedAt)
-  const defaultId = data.defaultEntityId
 
   return (
     <section className="grid min-w-0 gap-4" data-finance-entities data-nessie-private>

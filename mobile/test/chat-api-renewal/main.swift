@@ -72,5 +72,17 @@ struct ChatAPIRenewalCheck {
         Data(repeating: 120, count: size), name: "sample.bin", mime: "application/octet-stream")
       precondition(response["proof"].text == "uploaded")
     }
+    // Leaving a page retires it while its reads are still starting.
+    for _ in 0..<300 {
+      guard let page = ChatAPI(grant, origin, drafts: nil) else { preconditionFailure("The loopback grant must be valid") }
+      let reads = (0..<4).map { _ in Task.detached { try await page.get("/api/v1/leaving") } }
+      await Task.yield()
+      page.retire()
+      for read in reads { _ = await read.result }
+      do {
+        _ = try await page.get("/api/v1/comms/mail/accounts")
+        preconditionFailure("A retired page must not read")
+      } catch is CancellationError {}
+    }
   }
 }

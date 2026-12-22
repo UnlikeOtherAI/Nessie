@@ -7,7 +7,7 @@ import {
   type NativeShellInfo,
 } from '../lib/native-shell'
 import { deriveNavigationLayout, type NavigationLayout } from './layout'
-import { useNativePadStack, useNativeSplitStack } from './native-stack'
+import { useNativePadStack, useNativeSplitStack, useNativeStackForm } from './native-stack'
 
 export const useNativeShellInfo = (): NativeShellInfo | null =>
   useSyncExternalStore(subscribeNativeShellInfo, readNativeShellInfo, () => null)
@@ -118,10 +118,11 @@ export const useNavigationLayout = (): NavigationLayout => {
   const largePhoneLandscape = useNativeLargePhoneLandscapeApp()
   // An iPad that draws the list column itself gives the page the detail
   // column alone, at any window width: the page is always two columns there.
-  const padStack = useNativePadStack()
+  const stack = useNativeStackForm()
   return deriveNavigationLayout({
     narrow: !viewport.atLeast.md,
-    tabletMin: tabletMin || padStack,
+    tabletMin: tabletMin || stack === 'pad',
+    nativePhoneStack: stack === 'phone',
     reactNativeWebView: isReactNativeWebView(),
     largePhoneLandscape,
   })

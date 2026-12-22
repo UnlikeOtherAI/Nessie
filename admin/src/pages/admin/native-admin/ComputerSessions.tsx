@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { nativeSessionCatalogKey } from '@nessie/schemas'
+import { useDevFeatures } from '../../../facades/executors/dev-features'
 import { useDevTasks } from '../../../facades/executors/dev-tasks'
 import { useLocalT3Sessions } from '../../../facades/executors/local-t3-sessions'
 import { useNow } from '../../../hooks/useNow'
@@ -29,7 +30,9 @@ import { Execution, Retained } from './ComputerPermissions'
 // Codex/Claude lists. Add the same environment and import controls used on one computer.
 export default function SessionCatalog({ publish }: AdminPublisher) {
   const { t } = useTranslation('executors')
-  const [source] = useSessionSourceFilter()
+  const { otherSessions } = useDevFeatures()
+  const [chosenSource] = useSessionSourceFilter()
+  const source = otherSessions ? chosenSource : 't3'
   const frame: AccountFrame = { publish, title: t('sessions.title'), sessionView: 'catalog', items: [] }
   if (source !== 'all' && source !== 't3') return <AdminContent {...frame} />
   return <Environments frame={frame} />
@@ -78,7 +81,9 @@ export function ComputerSessions({ computer, frame, model }: ComputerProps) {
   const { t: page, navigate, actions, pending } = model
   const settingsPath = usePersonalSettingsPath()
   const { state } = useAdminList()
-  const [source, setSource] = useSessionSourceFilter()
+  const { otherSessions } = useDevFeatures()
+  const [chosenSource, setSource] = useSessionSourceFilter()
+  const source = otherSessions ? chosenSource : 't3'
   const includeT3 = source === 'all' || source === 't3'
   const list = useDevTasks(source, computer.id)
   const { query, update } = useLocalT3Sessions(computer.id, includeT3)
@@ -88,10 +93,11 @@ export function ComputerSessions({ computer, frame, model }: ComputerProps) {
   const now = useNow(15_000)
   const words = useComputerWords()
   const [selected, select] = useState<string>()
-  const items: AdminItem[] = [...frame.items, { id: 'source', kind: 'chips', label: t('catalog.source'), selected: source,
+  const items: AdminItem[] = [...frame.items]
+  if (otherSessions) items.push({ id: 'source', kind: 'chips', label: t('catalog.source'), selected: source,
     choices: (['all', 't3', 'codex', 'claude'] as const).map(key => ({
       id: key, label: t(`catalog.sources.${key}`), run: () => { select(undefined); setSource(key) },
-    })) }]
+    })) })
   const retained = params.has('retainedImport') || params.has('retainedEnrollment') || params.has('retainedGrant')
   const openImport = (open: boolean) => setParams(previous => {
     const next = new URLSearchParams(previous)
@@ -149,7 +155,7 @@ export function ComputerSessions({ computer, frame, model }: ComputerProps) {
       }
       continue
     }
-    if (section.availability !== 'reported') continue
+    if (!otherSessions || section.availability !== 'reported') continue
     const program = t(`catalog.sources.${section.source}`)
     items.push({ id: section.source, kind: 'row', label: program,
       detail: t(section.rows.length ? 'catalog.reported' : 'catalog.emptyReported') })

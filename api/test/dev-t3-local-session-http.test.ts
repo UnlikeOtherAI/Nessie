@@ -46,6 +46,11 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     })
     registerDevMachineRoutes(app, deps)
 
+    // Without an answer from UOA only T3 Code's sessions are offered.
+    const features = await app.inject({ url: '/api/v1/executors/dev/features' })
+    assert.equal(features.statusCode, 200, features.body)
+    assert.deepEqual(features.json().data, { otherSessions: false })
+
     const envId = randomUUID()
     const threadId = 'thread-local-1'
     const listing = await app.inject({ url: '/api/v1/executors/dev/machines/t3-sessions' })
@@ -262,6 +267,13 @@ dbTest('local T3 session bridge streams bounded history, paginates, loads items 
     assert.equal(interruptRes.json().data.interrupted, true)
     const hidden = base.replace(threadId, 'not-listed')
     assert.equal((await app.inject({ url: hidden + '/history?cursor=abc' })).statusCode, 404)
+    // While the computer is not answering, nothing says the session is gone: a reader keeps its saved copy.
+    const { lastSeenAt } = await prisma.executor.findUniqueOrThrow({ where: { id: world.executorId } })
+    await prisma.executor.update({ where: { id: world.executorId }, data: { lastSeenAt: new Date(0) } })
+    const asleep = await app.inject({ url: hidden })
+    assert.equal(asleep.statusCode, 503, asleep.body)
+    assert.equal(asleep.json().error.code, 'COMPUTER_NOT_ANSWERING')
+    await prisma.executor.update({ where: { id: world.executorId }, data: { lastSeenAt } })
     const invalid = await app.inject({ url: base + '/inspect', method: 'POST',
       payload: { kind: 'workspace', cwd: '/other' } })
     assert.equal(invalid.statusCode, 400)

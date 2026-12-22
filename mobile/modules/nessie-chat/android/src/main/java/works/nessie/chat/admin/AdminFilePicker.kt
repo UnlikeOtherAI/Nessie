@@ -65,18 +65,15 @@ internal fun AdminDocumentPicker(
     val latest by rememberUpdatedState(completed)
     val profile = item.text("kind") == "profileAvatar"
     val avatar = item.text("kind") == "teamAvatar" || profile
-    val logo = item.text("kind") == "invoiceLogo"
     val workflow = item.text("kind") == "workflowFile"
     val theme = item.text("kind") == "themeArchive"
     val types = when {
-        logo -> arrayOf("image/png", "image/jpeg")
         workflow -> arrayOf("application/json")
         theme -> arrayOf("application/zip", "application/x-zip-compressed")
         avatar -> arrayOf("image/png", "image/jpeg", "image/webp")
         else -> evidenceTypes
     }
     val limit = when {
-        logo -> 2 * 1024 * 1024
         theme -> 128 * 1024
         avatar && !profile -> 1024 * 1024
         else -> 5_000_000
@@ -93,10 +90,7 @@ internal fun AdminDocumentPicker(
         busy.value = true
         try {
             val selected = checkNotNull(file)
-            if (logo) {
-                check(session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "issuer"
-                    && session.uri.getQueryParameter("tab") == "appearance")
-            } else if (workflow) {
+            if (workflow) {
                 check(session.uri.path == "/admin/automations" && session.uri.getQueryParameter("tab") == "workflows")
             } else if (theme) {
                 check(session.uri.path == "/admin/personal/appearance")

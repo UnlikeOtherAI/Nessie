@@ -27,6 +27,10 @@ export const projectChangeRefusal = (cause: unknown): string => {
       return projectText('projectSettings.changeRefusal.teamNameManaged')
     case 'TEAM_PROJECT_MEMBERSHIP_MANAGED_BY_SSO':
       return projectText('projectSettings.changeRefusal.membershipManaged')
+    case 'PROJECT_ABBREVIATION_TAKEN':
+      return projectText('projectSettings.changeRefusal.abbreviationTaken')
+    case 'PROJECT_ABBREVIATION_INVALID':
+      return projectText('projectSettings.changeRefusal.abbreviationInvalid')
     case 'PROJECT_NOT_FOUND':
       return projectText('projectSettings.unavailable')
     default:

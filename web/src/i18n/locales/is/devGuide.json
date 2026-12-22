@@ -8,7 +8,7 @@
     "items": [
       "Í Dev skaltu opna Vinna og velja Verkflæði. Byrjaðu með sniðmáti eða á auðum fleti. Pikkaðu á skref til að breyta því. Vistaðu drögin og birtu útgáfu. Breyttu áætlun verkbeiðninnar undir tengslum hennar við önnur verk.",
       "Opnaðu <strong>Dev</strong> í aðalhliðarstikunni, fyrir neðan <strong>Projects</strong> (Verkefni). Það opnast á <strong>Work</strong> (Vinna).",
-      "Valmynd Dev er með þrjár síður, <strong>Work</strong>, <strong>Machines</strong> (Vélar) og <strong>Failing CI</strong> (CI sem mistekst), og svo <strong>Needs you</strong> (Þarfnast þín) og <strong>Tickets in progress</strong> (Verkmiðar í vinnslu) með einni línu fyrir hvern verkmiða. Forritunarlotur á tölvunum þínum koma þar á eftir.",
+      "Valmynd Dev er með þrjár síður, <strong>Work</strong>, <strong>Machines</strong> (Vélar) og <strong>Failing CI</strong> (CI sem mistekst), og svo <strong>Needs you</strong> (Þarfnast þín) og <strong>Tickets in progress</strong> (Verkmiðar í vinnslu) með einni línu fyrir hvern verkmiða. Forritunarlotur þínar í T3 Code koma þar á eftir undir <strong>T3 Sessions</strong>; ýttu á þá línu til að opna eða loka listanum.",
       "Í síma opnast Dev á valmyndinni. Veldu <strong>Work</strong> eða verkmiða þaðan.",
       "Síða vélar opnast úr línu hennar á <strong>Machines</strong>. Hún er með flipana <strong>Monitor</strong> (Vöktun), <strong>Computer sessions</strong> (Tölvulotur) og <strong>Availability</strong> (Tiltækileiki) og <strong>Pause all work</strong> (Setja alla vinnu í bið) efst."
     ]
@@ -32,7 +32,7 @@
       "Opnaðu T3 Code-lotuna á tölvunni þinni í Dev til að lesa eldri skilaboð, senda leiðbeiningar eða stöðva keyrslu. Þú þarft ekki að skrá þig inn aftur.",
       "<strong>Nessie les aðeins þræðina sem það ræsti fyrir verkmiða.</strong> Aðrir T3 Code-þræðir forritara eru aldrei taldir upp eða lesnir í Nessie. Verkbeiðnin sýnir vinnugreinina og líkanið sem var notað í síðustu keyrslu. Ef tengingin rofnar skaltu halda áfram í sömu lotu. Við hverja innsendingu breytinga þarf nýja yfirferð. Eigandi tölvunnar samþykkir hverja uppsetningarbeiðni fyrir sig. Í Dev er aðeins hægt að lesa umræðuþræði verkbeiðna."
     ],
-    "native": "Forritunarlotur sem Nessie Computer keyrir sjálft virka eins og áður: þær birtast í sömu listum og eigandinn svarar þeim á síðu þeirra í Dev."
+    "native": "Dev sýnir T3 Code-forritunarlotur. Forritunarlotur sem Nessie Computer keyrir sjálft virka eins og áður: opnaðu þær úr verkmiðanum sínum eða úr samtalinu sem hrinti þeim af stað."
   },
   "work": {
     "title": "Sjáðu hvaða verkmiðar eru í þróun",
@@ -43,7 +43,7 @@
       "Skoðaðu <strong>Needs you</strong> í valmyndinni eða stigið <strong>Needs you</strong> í listanum. Þeir verkmiðar bíða eftir svari sem aðeins þú getur gefið.",
       "Opnaðu línu til að sjá þróun þess verkmiða."
     ],
-    "allSessions": "Fyrir neðan listann sýnir <strong>All coding sessions</strong> (Allar forritunarlotur) allar forritunarlotur á tölvunum sem þú nærð til, líka þær sem voru ræstar án verkmiða.",
+    "allSessions": "Fyrir neðan verkmiðalistann sýnir <strong>T3 Sessions</strong> T3 Code-forritunarlotur þínar frá öllum tölvum sem birta þær, með tölvunni, verkefnamerki, stöðulit, fjölda PR og módeltákni í hverri línu. Meðan tölva er ótengd heldur síðasti listinn hennar sér hér.",
     "figure": {
       "alt": "Síðan Work í Dev: listi yfir verkmiða með stigi þeirra, umboðsmanninum og lotunum sem vinna að þeim og pull request. Tveir efstu verkmiðarnir eru merktir Needs you.",
       "caption": "Work telur upp verkmiðana sem eru í þróun. Þeir sem þarfnast þín koma fyrst."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Skipuleggja T3 Code-lotur",
-    "text": "Í Dev → Work → Allar forritunarlotur skaltu opna ⋯ til að festa, fresta, ljúka eða setja lotu í safn. Hópur getur innihaldið lotur frá fleiri en einni tölvu. Endurheimtu lotu úr safninu. Valmyndin er einnig í lotunni, verkbeiðninni og ferilskránni. Aðallotan er opin meðan unnið er að verkbeiðninni eða hún er í yfirferð.",
+    "text": "Í Dev → Work → T3 Sessions skaltu opna ⋯ til að festa, fresta, ljúka eða setja lotu í safn. Hópur getur innihaldið lotur frá fleiri en einni tölvu. Endurheimtu lotu úr safninu. Valmyndin er einnig í lotunni, verkbeiðninni og ferilskránni. Aðallotan er opin meðan unnið er að verkbeiðninni eða hún er í yfirferð.",
     "availability": "Í valmynd verksins og annálsins má ljúka lotu, opna hana aftur, flokka hana, setja í safn eða endurheimta. Kveiktu á Thread Groups í T3 Code undir Stillingar → Labs."
   },
   "deepTest": {

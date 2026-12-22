@@ -38,7 +38,8 @@ final class ChatAPI: ObservableObject {
   private var token: String
   private let session: URLSession
   var authorizationFailed: (() -> Void)?
-  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?) {
+  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?,
+        configuration config: URLSessionConfiguration = .ephemeral) {
     guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
       origin.scheme == "https"
         || (origin.scheme == "http"
@@ -69,7 +70,6 @@ final class ChatAPI: ObservableObject {
     self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
-    let config = URLSessionConfiguration.ephemeral
     config.httpShouldSetCookies = false
     config.urlCache = nil
     self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)
@@ -89,7 +89,7 @@ final class ChatAPI: ObservableObject {
     target.queryItems = [
       .init(name: "org", value: organizationID),
       .init(name: "team", value: teamID),
-      .init(name: "chat", value: route + "?message=" + message.id),
+      .init(name: "chat", value: route + "?message=" + message.id)
     ]
     return target.url
   }
@@ -177,7 +177,9 @@ final class ChatAPI: ObservableObject {
     credentialLock.lock()
     token = ""
     credentialLock.unlock()
-    session.invalidateAndCancel()
+    // A request made just before this may still be starting its task, and starting one
+    // in an invalidated session aborts the app. `deinit` invalidates it.
+    session.getAllTasks { tasks in tasks.forEach { $0.cancel() } }
   }
   private func request(_ path: String, _ method: String) throws -> URLRequest {
     credentialLock.lock()
@@ -188,6 +190,21 @@ final class ChatAPI: ObservableObject {
     else { throw CancellationError() }
     var request = URLRequest(url: url)
     request.httpMethod = method
+    if method == "GET", ["/api/v1/finance/me/receipts", "/api/v1/finance/expense-review"].contains(url.path),
+      let fields = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+      fields.contains(where: { $0.name == "id" }) {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-employee-receipt-history")
+    }
+    if method == "GET", url.path.hasPrefix("/api/v1/finance/payroll/periods/") {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-payroll-reporting-timezone")
+    }
+    if method == "GET", url.path == "/api/v1/finance/access/payroll" {
+      request.setValue("1", forHTTPHeaderField: "x-nessie-payroll-self-assignment")
+    }
+    if method == "GET", url.path.hasPrefix("/api/v1/finance/cash/receipts/"),
+      UUID(uuidString: url.lastPathComponent) != nil {
+      request.setValue("3", forHTTPHeaderField: "x-nessie-finance-receipt-detail")
+    }
     if method != "GET" { request.setValue(endpoint.absoluteString, forHTTPHeaderField: "Origin") }
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
     return request
@@ -195,6 +212,7 @@ final class ChatAPI: ObservableObject {
   private func check(
     _ response: URLResponse, for request: URLRequest, _ data: Data = Data(), notifyRenewal: Bool = true
   ) throws {
+    guard isActive else { throw CancellationError() }
     guard let response = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
     if response.statusCode == 401 && notifyRenewal {
       DispatchQueue.main.async { [weak self] in
@@ -208,7 +226,8 @@ final class ChatAPI: ObservableObject {
       throw ChatFailure(
         message: detail.flatMap { $0.isEmpty ? nil : $0 }
           ?? HTTPURLResponse.localizedString(forStatusCode: response.statusCode),
-        status: response.statusCode, code: body?["error"]["code"].text ?? "", details: body?["error"]["details"] ?? .null)
+        status: response.statusCode, code: body?["error"]["code"].text ?? "",
+        details: body?["error"]["details"] ?? .null)
     }
   }
   private func usesCurrentBearer(_ request: URLRequest) -> Bool {
@@ -264,12 +283,20 @@ final class ChatAPI: ObservableObject {
       return data
     }
   }
+}
 
+extension ChatAPI {
   func download(_ path: String, to destination: URL) async throws {
     try await withRenewal(request(path, "GET"), path: path) { req, notify in
       let (temporary, response) = try await session.download(for: req)
       defer { try? FileManager.default.removeItem(at: temporary) }
-      try check(response, for: req, notifyRenewal: notify)
+      var detail = Data()
+      if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode),
+        let handle = try? FileHandle(forReadingFrom: temporary) {
+        defer { try? handle.close() }
+        detail = (try? handle.read(upToCount: 65_536)) ?? Data()
+      }
+      try check(response, for: req, detail, notifyRenewal: notify)
       try Task.checkCancellation()
       guard isActive else { throw CancellationError() }
       #if os(iOS)
@@ -280,8 +307,7 @@ final class ChatAPI: ObservableObject {
   }
 
   func page(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
-    -> ChatValue
-  {
+    -> ChatValue {
     var req = try request(path, method)
     if let body {
       req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -293,8 +319,7 @@ final class ChatAPI: ObservableObject {
   }
   @discardableResult
   func get(_ path: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
-    -> ChatValue
-  {
+    -> ChatValue {
     try await page(path, method, body)["data"]
   }
   func directMessagePath(for user: String) async throws -> String {
@@ -307,7 +332,8 @@ final class ChatAPI: ObservableObject {
   }
   func agentConversationPath(for agent: String) async throws -> String {
     guard UUID(uuidString: agent) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
-    let room = try await get("/api/v1/messaging/channels/conversations", "POST", ["agentIds": [agent], "userIds": [String]()])
+    let room = try await get("/api/v1/messaging/channels/conversations", "POST",
+                             ["agentIds": [agent], "userIds": [String]()])
     guard isActive, UUID(uuidString: room.id) != nil else {
       throw ChatFailure(message: L("Conversation unavailable"))
     }
@@ -316,6 +342,13 @@ final class ChatAPI: ObservableObject {
   func bytes(_ path: String) async throws -> Data {
     try await responseData(for: request(path, "GET"), path: path)
   }
+  func previewBytes(_ path: String, body: Data) async throws -> Data {
+    var req = try request(path, "POST")
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = body
+    return try await responseData(for: req, path: path)
+  }
+
   func activitySocket() throws -> URLSessionWebSocketTask {
     var request = try self.request("/api/v1/messaging/activity", "GET")
     guard let source = request.url,
@@ -325,7 +358,12 @@ final class ChatAPI: ObservableObject {
     guard let socketURL = components.url else { throw URLError(.badURL) }
     request.url = socketURL
     request.timeoutInterval = 10
-    return session.webSocketTask(with: request)
+    let socket = session.webSocketTask(with: request)
+    guard isActive else {
+      socket.cancel()
+      throw CancellationError()
+    }
+    return socket
   }
 
   func postEventStream(_ path: String, _ body: [String: Any]) async throws -> URLSession.AsyncBytes {
@@ -382,11 +420,15 @@ final class ChatAPI: ObservableObject {
     try check(response, for: req, result)
     return try JSONDecoder().decode(ChatValue.self, from: result)["data"]
   }
+}
+
+extension ChatAPI {
   func stream(
     _ thread: String, after: String, connected: (@MainActor () async -> Void)? = nil,
     receive: @escaping @MainActor (String, String, ChatValue) async -> Void
   ) async throws {
-    try await eventStream("/api/v1/messaging/threads/\(thread)/stream", after: after, connected: connected, receive: receive)
+    try await eventStream("/api/v1/messaging/threads/\(thread)/stream", after: after,
+                          connected: connected, receive: receive)
   }
 
   func channelEvents(
@@ -419,8 +461,7 @@ final class ChatAPI: ObservableObject {
       }
       // Nessie emits one JSON data line per event.
       if line.hasPrefix("data:"),
-        let value = try? JSONDecoder().decode(ChatValue.self, from: Data(line.dropFirst(5).utf8))
-      {
+        let value = try? JSONDecoder().decode(ChatValue.self, from: Data(line.dropFirst(5).utf8)) {
         await receive(name, id, value)
         name = ""
         id = ""
@@ -443,12 +484,12 @@ extension ChatAPI {
       do {
         try await channelEvents(after: cursor, connected: {
           if self.isActive && !Task.isCancelled { connected() }
-        }) { name, id, envelope in
+        }, receive: { name, id, envelope in
           guard self.isActive, !Task.isCancelled else { return }
           if !id.isEmpty { cursor = id }
           let event = name.isEmpty ? envelope["type"].text : name
           receive(event, id, envelope["data"])
-        }
+        })
       } catch where Task.isCancelled { return } catch {}
       pause = Date().timeIntervalSince(began) > 10 ? .milliseconds(1500) : min(pause * 2, .seconds(15))
       do { try await Task.sleep(for: pause) } catch { return }

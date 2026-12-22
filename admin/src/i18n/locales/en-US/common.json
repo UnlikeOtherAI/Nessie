@@ -573,6 +573,7 @@
       "repository_feedback_unverified": "could not verify the pull request",
       "checklist_updated": "updated the checklist",
       "evals_updated": "updated the evals",
+      "dependencies_changed": "updated the dependencies",
       "schedule": {
         "fromTo": "changed the due date from {{from}} to {{to}}",
         "to": "set the due date to {{to}}",

@@ -66,6 +66,12 @@
       "Modifiez-la dans <strong>Réglages</strong> → <strong>Général</strong> → <strong>Visibilité</strong>. La page indique aussitôt ce que cette modification signifie."
     ]
   },
+  "sharedTeams": {
+    "title": "Projets partagés avec une autre équipe",
+    "text": [
+      "Quand un tableau d’un projet est partagé avec une autre équipe, la petite image de cette équipe apparaît à côté du nom du projet dans les listes et en haut du projet. Un tableau reçu montre l’image de l’équipe dont il provient."
+    ]
+  },
   "agents": {
     "title": "Les agents dans un projet",
     "text": [

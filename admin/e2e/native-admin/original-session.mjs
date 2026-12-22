@@ -49,7 +49,8 @@ export async function checkOriginalSession({ page, base, fixtures, tap, visible,
     return route.fulfill({ json: { data: { state: 'offline' } } })
   })
   await page.route('**/api/v1/executors?**', route => route.fulfill({ json: { data: [] } }))
-  await page.goto(base + '/admin/computers/sessions?source=t3')
+  // The server has switched off non-T3 listings. A saved filter cannot hide the directory.
+  await page.goto(base + '/admin/computers/sessions?source=codex')
   await tap(JSON.stringify([executorId, environmentId]))
   await notice('retry')
   assert.deepEqual(reads.at(-1), [executorId, environmentId, 'active'])

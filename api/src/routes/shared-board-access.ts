@@ -11,7 +11,7 @@ const boardSelect = {
   name: true,
   systemNameKey: true,
   projectId: true,
-  project: { select: { teamId: true } },
+  project: { select: { teamId: true, abbreviation: true } },
   organizationId: true,
   managedSourceId: true,
   isDefault: true,

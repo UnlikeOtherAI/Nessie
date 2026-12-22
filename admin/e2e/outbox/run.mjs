@@ -40,7 +40,7 @@ const SCREENS = [
   { headline: 'Revision history', name: 'rewritten', query: page(item('red-lion')) },
   { headline: 'sent this back to Rush Sales', name: 'with-agent', query: page(item('ship', 'with_agent')) },
   { headline: 'Open the conversation', name: 'sent', query: page(item('bell', 'sent')) },
-  { headline: 'Nothing was sent', name: 'skipped', query: page(item('railway', 'skipped')) },
+  { headline: 'chose not to send this', name: 'skipped', query: page(item('railway', 'skipped')) },
   { headline: 'scheduled by Alex Example', name: 'scheduled', query: page(item('george', 'scheduled')) },
   { headline: 'Request: Bottle shops in town', name: 'request',
     query: page(`/comms/outbox?request=${ID['bottle-shops']}`) },
@@ -117,15 +117,19 @@ try {
     await see(tab, 'The George')
     await see(tab, 'The Ship')
     assert.equal(await tab.locator('main').getByText('The Railway').count(), 0)
-    await tab.getByRole('combobox', { name: 'All statuses' }).selectOption('scheduled')
+    await tab.getByRole('tab', { name: /^Scheduled/ }).click()
     await tab.locator('main').getByText('The Crown & Anchor').waitFor({ state: 'detached' })
     await see(tab, 'The George')
     await tab.goto(`${FIXTURE}?${page('/comms/outbox?view=sent', 'state=historical-bounce')}`)
     await see(tab, 'Nothing to review yet')
-    const outcome = tab.getByRole('combobox', { name: 'Email outcome' })
+    await tab.getByRole('button', { name: 'Filters' }).click()
+    const outcome = tab.getByRole('dialog').getByRole('combobox', { name: 'Email outcome' })
     await outcome.selectOption('bounced')
+    await tab.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
     await see(tab, 'The Bell')
+    await tab.getByRole('button', { name: 'Filters' }).click()
     await outcome.selectOption('failed_address')
+    await tab.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
     await see(tab, 'No emails match this outcome.')
     for (const screen of SCREENS) {
       await tab.goto(`${FIXTURE}?${screen.query}`, { timeout: 600_000 })
@@ -161,6 +165,13 @@ try {
     // and after a reload, and opens again from the same row.
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'))}`)
     await see(tab, 'Why Rush Sales chose them')
+    // Verify the right-hand indicator stack (seen after open, tracking, revision) and Send All double paperplane.
+    if (width >= 768) {
+      await tab.locator('[data-indicator="seen"]').first().waitFor()
+      await tab.locator('[data-indicator="tracking"]').first().waitFor()
+      await tab.locator('[data-indicator="revision"]').first().waitFor()
+      await tab.getByRole('button', { name: 'Send all' }).waitFor()
+    }
     await assertMessageFirst(tab, width)
     await assertFolds(tab, width, ['reason', 'findings', 'evidence'], 'on first open')
     await shoot(tab, `folds-open-${width}.png`, false)
@@ -289,9 +300,9 @@ try {
     await tab.goto(`${FIXTURE}?${page(item('crown-and-anchor'), 'state=unsaved')}`)
     await see(tab, 'Why Rush Sales chose them')
     await subject.fill('Kept while the save fails')
-    await tab.getByRole('button', { name: 'Skip', exact: true }).click()
+    await tab.getByRole('button', { name: 'Don’t send', exact: true }).click()
     await see(tab, 'That did not work. Try again.')
-    await tab.getByRole('button', { name: 'Skip', exact: true }).waitFor()
+    await tab.getByRole('button', { name: 'Don’t send', exact: true }).waitFor()
     if (await subject.inputValue() !== 'Kept while the save fails') throw new Error(`${width}px: the edit was lost`)
 
     // An edit made just before leaving the Outbox is saved on the way out.

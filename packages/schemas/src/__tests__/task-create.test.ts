@@ -36,7 +36,8 @@ const OTHER = '5a22821a-5315-4ee2-82f4-f859450fa686'
 
 /** A valid value for each field, so a full argument can be built and then dented. */
 const VALID = {
-  title: 'Fix login', purpose: 'Why', detail: 'How', projectId: ID, boardId: ID, parentTaskId: ID, typeId: ID,
+  title: 'Fix login', purpose: 'Why', detail: 'How', projectId: ID, boardId: ID, parentTaskId: ID,
+  dependsOnTaskIds: [ID], typeId: ID,
   labelIds: [ID], priority: 'high', dueDate: '2026-12-24T10:00:00Z', assigneeUserId: ID, assigneeAgentId: ID,
   ownerUserId: ID, iterationId: ID, storyPoints: 3, attachmentIds: [ID],
 } as const
@@ -62,7 +63,7 @@ const comparable = (input: Record<string, unknown>): Record<string, unknown> => 
 test('the one schema holds every argument of creating a ticket, and nothing that is not one', () => {
   // The fields TK-V1 names, and the three the route always took beside them.
   assert.deepEqual(Object.keys(createTicketFields), [
-    'title', 'purpose', 'detail', 'projectId', 'boardId', 'parentTaskId', 'typeId', 'labelIds', 'priority', 'dueDate',
+    'title', 'purpose', 'detail', 'projectId', 'boardId', 'parentTaskId', 'dependsOnTaskIds', 'typeId', 'labelIds', 'priority', 'dueDate',
     'assigneeUserId', 'assigneeAgentId', 'ownerUserId', 'iterationId', 'storyPoints', 'attachmentIds',
   ])
   for (const field of ['title', 'purpose', 'detail', 'projectId', 'boardId', 'parentTaskId', 'typeId', 'labelIds', 'priority',

@@ -8,7 +8,7 @@
     "items": [
       "W sekcji Dev otwórz Pracę i wybierz Przepływy pracy. Zacznij od szablonu lub pustego obszaru roboczego. Dotknij kroku, aby go edytować. Zapisz szkic i opublikuj wersję. Plan zgłoszenia zmienisz w jego zależnościach.",
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
-      "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Dalej są sesje programistyczne na twoich komputerach.",
+      "Menu Dev ma trzy strony: <strong>Work</strong>, <strong>Machines</strong> (Maszyny) i <strong>Failing CI</strong> (Nieudane CI), potem <strong>Needs you</strong> (Czeka na ciebie) i <strong>Tickets in progress</strong> (Zgłoszenia w toku) z jednym wierszem na zgłoszenie. Poniżej są twoje sesje T3 Code w sekcji <strong>T3 Sessions</strong>; kliknij ją, aby otworzyć lub zwinąć listę.",
       "Na telefonie Dev otwiera się na swoim menu. Wybierz w nim <strong>Work</strong> albo zgłoszenie.",
       "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę)."
     ]
@@ -32,7 +32,7 @@
       "W sekcji Dev otwórz lokalną sesję T3 Code, aby przeczytać wcześniejsze wiadomości, wysłać instrukcje lub zatrzymać wykonywanie zadania. Nie musisz logować się ponownie.",
       "<strong>Nessie czyta tylko wątki, które sama uruchomiła dla zgłoszeń.</strong> Inne wątki programisty w T3 Code nigdy nie są w Nessie wyświetlane ani czytane. W zgłoszeniu widać gałąź roboczą i model użyty przy ostatnim uruchomieniu. Po utracie połączenia wznów tę samą sesję. Po każdym wysłaniu zmian poprzednia ocena traci ważność. Właściciel komputera zatwierdza każdy wniosek o konfigurację osobno. W sekcji Dev wątki zgłoszeń są tylko do odczytu."
     ],
-    "native": "Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: widać je na tych samych listach, a właściciel odpowiada na nie na ich stronie w Dev."
+    "native": "Dev pokazuje sesje T3 Code. Sesje programistyczne uruchamiane przez sam Nessie Computer działają jak dotąd: otwórz je ze zgłoszenia albo z rozmowy, która je uruchomiła."
   },
   "work": {
     "title": "Zobacz, które zgłoszenia są rozwijane",
@@ -43,7 +43,7 @@
       "Zajrzyj do <strong>Needs you</strong> w menu albo poszukaj etapu <strong>Needs you</strong> na liście. Te zgłoszenia czekają na odpowiedź, którą możesz dać tylko ty.",
       "Otwórz wiersz, aby zobaczyć rozwój tego zgłoszenia."
     ],
-    "allSessions": "Pod listą <strong>All coding sessions</strong> (Wszystkie sesje programistyczne) pokazuje każdą sesję programistyczną na komputerach, do których masz dostęp, także uruchomione bez zgłoszenia.",
+    "allSessions": "Pod listą zgłoszeń <strong>T3 Sessions</strong> pokazuje twoje sesje T3 Code ze wszystkich komputerów, które je udostępniają; w każdym wierszu komputer, etykieta projektu, kolor statusu, liczba PR i ikona modelu. Gdy komputer jest offline, jego ostatnia lista pozostaje tutaj.",
     "figure": {
       "alt": "Strona Work w Dev: lista zgłoszeń z etapem, agentem i sesjami, które nad nimi pracują, oraz pull requestem. Dwa zgłoszenia na górze są oznaczone jako Needs you.",
       "caption": "Work wymienia rozwijane zgłoszenia. Te, które czekają na ciebie, są pierwsze."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Porządkowanie sesji T3 Code",
-    "text": "W Dev → Work → Wszystkie sesje programowania otwórz ⋯, aby przypiąć, odłożyć, zakończyć lub zarchiwizować sesję. Grupy mogą łączyć sesje z kilku komputerów. Przywróć sesję z archiwum. To menu znajdziesz również w sesji, zgłoszeniu i dzienniku. Główna sesja pozostaje otwarta, dopóki zgłoszenie jest w toku lub w przeglądzie.",
+    "text": "W Dev → Work → T3 Sessions otwórz ⋯, aby przypiąć, odłożyć, zakończyć lub zarchiwizować sesję. Grupy mogą łączyć sesje z kilku komputerów. Przywróć sesję z archiwum. To menu znajdziesz również w sesji, zgłoszeniu i dzienniku. Główna sesja pozostaje otwarta, dopóki zgłoszenie jest w toku lub w przeglądzie.",
     "availability": "W menu zgłoszenia i dziennika możesz zakończyć, ponownie otworzyć, pogrupować, zarchiwizować lub przywrócić sesję. Włącz Thread Groups w T3 Code w sekcji Ustawienia → Labs."
   },
   "deepTest": {

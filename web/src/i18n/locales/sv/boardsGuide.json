@@ -97,6 +97,13 @@
       "Om du stänger dialogen innan du skapar ärendet sparas ditt utkast till nästa gång."
     ]
   },
+  "ticketNumbers": {
+    "title": "Ärendenummer",
+    "text": [
+      "Varje ärende har ett nummer i sitt projekt, som visas efter projektets förkortning: <strong>ERP-42</strong> är ärende 42 i projektet ERP. Alla sökningar efter ärenden hittar det på hela nyckeln, enbart numret eller en del av titeln.",
+      "Nessie väljer förkortningen. Du ändrar den i projektets <strong>Inställningar</strong> → <strong>Allmänt</strong> → <strong>Förkortning</strong>. Den har 2 till 10 bokstäver eller siffror, och två projekt i ett team kan inte ha samma. Nycklarna du ser ändras; ärendenummer och länkar förblir desamma."
+    ]
+  },
   "assign": {
     "title": "Tilldela det till en person eller agent",
     "text": [
@@ -177,6 +184,20 @@
       "För att lägga ett ärende i en epic väljer du <strong>Epic</strong> i ärendet, eller drar dess kort till epicens kort.",
       "En epic visar <strong>Ärenden i den här epicen</strong> och hur många som är klara. <strong>Lägg till ärende</strong> skapar ett nytt i den; <strong>Lägg till befintligt…</strong> hämtar ett ärende som redan finns på tavlan.",
       "En epic kan inte ligga inuti en annan epic."
+    ]
+  },
+  "dependencies": {
+    "title": "Beroenden",
+    "text": [
+      "Ett beroende säger att ett ärende väntar på ett annat. Ett ärende kan bero på flera andra och flera kan bero på det, även mellan projekt i ditt team."
+    ],
+    "steps": [
+      "Öppna ärendet och hitta <strong>Beror på</strong>.",
+      "Välj <strong>Lägg till beroende</strong>, sök på titel eller nummer och välj ett ärende. Upprepa för varje ärende.",
+      "Välj <strong>Ta bort</strong> bredvid för att ta bort ett (ett kryss på telefonen)."
+    ],
+    "after": [
+      "<strong>Väntar på det här ärendet</strong> visar ärendena som beror på det här, och ett kort på tavlan visar hur många oavslutade ärenden det väntar på. Nessie nekar ett beroende som skulle bilda en cirkel och säger varför. Ett beroende informerar människor och agenter; det hindrar ingen från att flytta ett ärende."
     ]
   },
   "labels": {

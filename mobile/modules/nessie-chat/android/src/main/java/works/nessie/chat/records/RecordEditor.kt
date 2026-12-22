@@ -32,10 +32,17 @@ internal fun RecordEditor(
     initialValues: JSONObject = JSONObject(),
     draftContext: String = "",
     afterSaveFailure: String? = null,
+    expectedAuthority: JSONObject? = null,
     onSaved: suspend (String, String) -> Unit,
 ) {
     val read = readPage(session.route.owner to scope.base, actions.version) {
-        session.get(scope.base + "/schema").also { require(scope.accepts(it)) }
+        session.get(scope.base + "/schema").also {
+            require(scope.accepts(it))
+            if (expectedAuthority != null) {
+                require(it.text("authorityId") == expectedAuthority.obj("binding").text("authorityId") &&
+                    it.text("authorityVersion") == expectedAuthority.obj("provenance").text("authorityVersion"))
+            }
+        }
     }
     ClientsRead(session, read, actions, session.records("fields.loadFailed")) { schema ->
         val objectId = schema.text("objectId")

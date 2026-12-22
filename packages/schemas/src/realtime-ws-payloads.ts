@@ -257,11 +257,11 @@ export type BoardUpdatedEvent = z.infer<typeof BoardUpdatedEventSchema>
 /**
  * A part of a ticket that changed, named for the reads that can hold it: the
  * comments and the files a ticket dialog shows, its checklist, the documents
- * linked to it, and its place in an epic. A board card counts `comments` and
- * `files` and lists an epic's tickets, so those three are also what the
- * project's lists carry. A name says nothing about what was written.
+ * linked to it, its place in an epic, and what it waits for. A board card
+ * counts `comments`, `files` and unfinished `dependencies` and lists an epic's
+ * tickets, so those are also what the project's lists carry. A name says nothing about what was written.
  */
-export const TaskActivityChangeSchema = z.enum(['comments', 'files', 'checklist', 'evals', 'documents', 'grouping'])
+export const TaskActivityChangeSchema = z.enum(['comments', 'files', 'checklist', 'evals', 'documents', 'grouping', 'dependencies'])
 export type TaskActivityChange = z.infer<typeof TaskActivityChangeSchema>
 /** At least one part: the wire refuses an empty list, so a writer cannot publish one. */
 export type TaskActivityChanges = readonly [TaskActivityChange, ...TaskActivityChange[]]

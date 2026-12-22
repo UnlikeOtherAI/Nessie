@@ -12,16 +12,19 @@ const SessionRows = ({ list, now }: { list: T3SessionList; now: number }) => {
   const { t } = useTranslation('executors')
   const navigate = useOpenRoute()
   const { snapshot } = list
-  if (!list.available || !snapshot || !snapshot.rows.length) {
-    return (
+  const paused = list.available ? null
+    : <p role="status" className="text-sm text-[color:var(--tx2)]">{t('localT3.paused')}</p>
+  if (!snapshot?.rows.length) {
+    return paused ?? (
       <p role="status" className="text-sm text-[color:var(--tx2)]">
-        {!list.available ? t('localT3.paused') : !snapshot ? t('localT3.waiting') : t('localT3.empty')}
+        {snapshot ? t('localT3.empty') : t('localT3.waiting')}
       </p>
     )
   }
   const partition = partitionT3Sessions([list], now)
   return (
     <>
+      {paused}
       <T3PartitionedSessionList
         partition={partition}
         now={now}
@@ -48,7 +51,7 @@ export const LocalT3Sessions = ({ executorId }: { executorId?: string }) => {
   if (query.isPending) return executorId ? <p role="status">{t('sessions.loading')}</p> : null
   if (!executorId) {
     const activeLists = query.data.filter(
-      list => list.enabled && list.available && !list.serviceOnly && list.snapshot?.rows.length,
+      list => list.enabled && !list.serviceOnly && list.snapshot?.rows.length,
     )
     if (!activeLists.length) return null
     const partition = partitionT3Sessions(activeLists, now)

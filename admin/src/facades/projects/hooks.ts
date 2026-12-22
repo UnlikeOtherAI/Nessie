@@ -92,7 +92,7 @@ export const useRenameTeam = () =>
 export const useCreateProject = () => {
   const apiClient = useApiClient()
   return useApiMutation({
-    mutationFn: (api, input: { name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
+    mutationFn: (api, input: { abbreviation?: string; name: string; teamId: string; visibility?: 'protected' | 'public' }) =>
       api.post<ProjectRecord>('/api/v1/tasks/projects', input, undefined, ProjectRecordSchema),
     onSuccess: (project, _v, { queryClient }) =>
       refreshDirectoryRecord(queryClient, apiClient, { kind: 'project', id: project.id }).catch(() => undefined),
@@ -130,6 +130,7 @@ export const useUpdateProject = () => {
     mutationFn: (
       api,
       { projectId, ...fields }: {
+        abbreviation?: string
         avatarAttachmentId?: string | null
         avatarEmoji?: string | null
         description?: string | null

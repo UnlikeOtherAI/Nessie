@@ -1,16 +1,40 @@
-import type { T3SessionList } from '@nessie/schemas'
+import type { T3SessionList, T3SessionRow } from '@nessie/schemas'
 
-/** A renewable feed can be admitted before the computer has published its first snapshot. */
+type Snapshot = NonNullable<T3SessionList['snapshot']>
+
+/**
+ * A late answer must not replace a newer list. A restarted feed counts from one again, so the
+ * computer's own clock decides; a list that carries no time is taken as it comes.
+ */
+const isOlder = (incoming: T3SessionList, saved: T3SessionList) => {
+  const next = Date.parse(incoming.snapshot?.observedAt ?? ''), last = Date.parse(saved.snapshot?.observedAt ?? '')
+  return incoming.snapshot?.environmentId === saved.snapshot?.environmentId && next < last
+    && incoming.snapshotSequence !== undefined && saved.snapshotSequence !== undefined
+    && BigInt(incoming.snapshotSequence) < BigInt(saved.snapshotSequence)
+}
+
+/** Nobody can say a computer that is not answering is still working. */
+const settled = (row: T3SessionRow): T3SessionRow => ({
+  ...row, running: false, workingStartedAt: null,
+  ...(row.section === 'working' ? { section: 'active' as const } : null),
+  ...(row.status && ['working', 'preparing', 'waiting'].includes(row.status) ? { status: 'ready' as const } : null),
+})
+
+const readOnly = (snapshot: Snapshot, online: boolean): Snapshot => ({
+  ...snapshot, rows: snapshot.rows.map(row => ({ ...(online ? row : settled(row)), canOrganize: false })),
+})
+
+/**
+ * The last known sessions stay on screen until the computer reports again, as in T3 Code. Turning the
+ * list off, or losing the computer, takes them away at once.
+ */
 export function resumeT3Lists(previous: T3SessionList[] | undefined, incoming: T3SessionList[]) {
   return incoming.map(list => {
-    if (!list.enabled || !list.available || list.serviceOnly) return list
-    const old = previous?.find(row => row.executorId === list.executorId)
-    if (!old?.snapshot || !old.enabled || !old.available || old.serviceOnly) return list
-    if (list.snapshot && (list.snapshot.environmentId !== old.snapshot.environmentId
-      || list.snapshotSequence === undefined || old.snapshotSequence === undefined
-      || BigInt(list.snapshotSequence) >= BigInt(old.snapshotSequence))) return list
-    return { ...list, snapshotSequence: old.snapshotSequence, snapshotRevision: old.snapshotRevision, snapshot: {
-      ...old.snapshot, rows: old.snapshot.rows.map(row => ({ ...row, canOrganize: false })),
-    } }
+    if (!list.enabled || list.serviceOnly) return list
+    const saved = previous?.find(row => row.executorId === list.executorId)
+    if (!saved?.snapshot || !saved.enabled || saved.serviceOnly) return list
+    if (list.snapshot && !isOlder(list, saved)) return list
+    return { ...list, snapshotSequence: saved.snapshotSequence, snapshotRevision: saved.snapshotRevision,
+      snapshot: readOnly(saved.snapshot, list.available) }
   })
 }

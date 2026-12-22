@@ -97,6 +97,13 @@
       "Si tanques el diàleg abans de crear el tiquet, el teu esborrany es guarda per a la propera vegada."
     ]
   },
+  "ticketNumbers": {
+    "title": "Números de tiquet",
+    "text": [
+      "Cada tiquet té un número dins del seu projecte, que es mostra després de l’abreviatura del projecte: <strong>ERP-42</strong> és el tiquet 42 del projecte ERP. Qualsevol cerca de tiquets el troba per la clau sencera, només pel número o per una part del títol.",
+      "Nessie tria l’abreviatura. Per canviar-la, obre la <strong>Configuració</strong> del projecte → <strong>General</strong> → <strong>Abreviatura</strong>. Té de 2 a 10 lletres o xifres i dos projectes d’un equip no poden tenir la mateixa. Canvien les claus que veus; els números de tiquet i els enllaços no canvien."
+    ]
+  },
   "assign": {
     "title": "Assigna'l a una persona o a un agent",
     "text": [
@@ -177,6 +184,20 @@
       "Per posar un tiquet en una èpica, tria l'<strong>Èpica</strong> dins del tiquet, o arrossega la seva targeta sobre la targeta de l'èpica.",
       "Una èpica mostra els <strong>Tiquets d'aquesta èpica</strong> i quants estan fets. <strong>Afegeix un tiquet</strong> en crea un de nou dins seu; <strong>Afegeix-ne un d'existent…</strong> porta un tiquet que ja hi és al tauler.",
       "Una èpica no pot estar dins d'una altra èpica."
+    ]
+  },
+  "dependencies": {
+    "title": "Dependències",
+    "text": [
+      "Una dependència indica que un tiquet n’espera un altre. Un tiquet pot dependre de diversos tiquets i diversos poden dependre d’ell, també entre projectes del teu equip."
+    ],
+    "steps": [
+      "Obre el tiquet i busca <strong>Depèn de</strong>.",
+      "Tria <strong>Afegeix una dependència</strong>, cerca per títol o número i selecciona un tiquet. Repeteix-ho per a cadascun.",
+      "Per treure’n una, tria <strong>Elimina</strong> al costat (una creu al telèfon)."
+    ],
+    "after": [
+      "<strong>Esperen aquest tiquet</strong> llista els tiquets que depenen d’aquest, i una targeta del tauler mostra quants tiquets sense acabar espera. Nessie rebutja una dependència que faria un cercle i n’explica el motiu. Una dependència informa les persones i els agents; no impedeix a ningú moure un tiquet."
     ]
   },
   "labels": {

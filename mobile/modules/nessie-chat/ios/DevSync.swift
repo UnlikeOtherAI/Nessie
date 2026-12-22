@@ -62,6 +62,25 @@ enum DevSync {
     ])
   }
 
+  /// A late answer must not replace a newer list. A restarted feed counts from one again, so the
+  /// computer's own clock decides; a list that carries no time is taken as it comes.
+  private static func isOlder(_ list: ChatValue, than saved: ChatValue) -> Bool {
+    guard list["snapshot"]["environmentId"] == saved["snapshot"]["environmentId"],
+      let next = workDate(list["snapshot"]["observedAt"].text),
+      let last = workDate(saved["snapshot"]["observedAt"].text),
+      let incoming = Decimal(string: list["snapshotSequence"].text),
+      let kept = Decimal(string: saved["snapshotSequence"].text) else { return false }
+    return next < last && incoming < kept
+  }
+
+  /// Nobody can say a computer that is not answering is still working.
+  private static func atRest(_ row: ChatValue) -> ChatValue {
+    var values: [String: ChatValue] = ["running": .flag(false), "workingStartedAt": .null]
+    if row["section"].text == "working" { values["section"] = .string("active") }
+    if ["working", "preparing", "waiting"].contains(row["status"].text) { values["status"] = .string("ready") }
+    return row.devReplacing(values)
+  }
+
   static func refresh(_ prior: ChatValue?, _ next: ChatValue, path: String) -> ChatValue {
     guard let prior else { return next }
     if path.hasSuffix("/log") {
@@ -81,16 +100,15 @@ enum DevSync {
     }
     if path.contains("/machines/t3-sessions") {
       return .array(next.items.map { list in
-        guard list["enabled"].yes, list["available"].yes, !list["serviceOnly"].yes,
+        // The last known sessions stay until the computer reports again, as in T3 Code.
+        guard list["enabled"].yes, !list["serviceOnly"].yes,
           let previous = prior.items.first(where: { $0["executorId"] == list["executorId"] }),
-          previous["enabled"].yes, previous["available"].yes, !previous["serviceOnly"].yes,
-          previous["snapshot"] != .null else { return list }
-        if list["snapshot"] != .null {
-          guard previous["snapshot"]["environmentId"] == list["snapshot"]["environmentId"],
-            let prior = Decimal(string: previous["snapshotSequence"].text),
-            let next = Decimal(string: list["snapshotSequence"].text), prior > next else { return list }
-        }
-        return list.devReplacing(["snapshot": previous["snapshot"].devDisplay, "refreshing": .flag(true),
+          previous["enabled"].yes, !previous["serviceOnly"].yes, previous["snapshot"] != .null,
+          list["snapshot"] == .null || isOlder(list, than: previous) else { return list }
+        let online = list["available"].yes
+        let saved = previous["snapshot"].devDisplay
+        let snapshot = online ? saved : saved.devReplacing(["rows": .array(saved["rows"].items.map(atRest))])
+        return list.devReplacing(["snapshot": snapshot, "refreshing": .flag(online),
                                   "snapshotSequence": previous["snapshotSequence"],
                                   "snapshotRevision": previous["snapshotRevision"]])
       })

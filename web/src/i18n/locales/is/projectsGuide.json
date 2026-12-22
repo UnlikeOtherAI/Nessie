@@ -66,6 +66,12 @@
       "Breyttu því í <strong>Stillingar</strong> → <strong>Almennt</strong> → <strong>Sýnileiki</strong>. Síðan segir hvað breytingin þýðir um leið og þú gerir hana."
     ]
   },
+  "sharedTeams": {
+    "title": "Verkefni sem deilt er með öðru teymi",
+    "text": [
+      "Þegar borði í verkefni er deilt með öðru teymi birtist lítil mynd þess teymis við nafn verkefnisins í listum og efst í verkefninu. Borð sem þú fékkst sýnir mynd teymisins sem það kom frá."
+    ]
+  },
   "agents": {
     "title": "Umboðsmenn í verkefni",
     "text": [

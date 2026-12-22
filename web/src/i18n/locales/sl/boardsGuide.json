@@ -97,6 +97,13 @@
       "Če zaprete pogovorno okno, preden ustvarite nalogo, vaš osnutek shranjen za naslednjič."
     ]
   },
+  "ticketNumbers": {
+    "title": "Številke nalog",
+    "text": [
+      "Vsaka naloga ima v svojem projektu številko, ki stoji za kratico projekta: <strong>ERP-42</strong> je naloga 42 v projektu ERP. Vsako iskanje nalog jo najde po celotnem ključu, samo po številki ali po delu naslova.",
+      "Kratico izbere Nessie. Spremenite jo v projektu pod <strong>Nastavitve</strong> → <strong>Splošno</strong> → <strong>Kratica</strong>. Ima od 2 do 10 črk ali števk in dva projekta v ekipi ne moreta imeti enake. Spremenijo se prikazani ključi; številke nalog in povezave ostanejo enake."
+    ]
+  },
   "assign": {
     "title": "Dodelite jo osebi ali agentu",
     "text": [
@@ -177,6 +184,20 @@
       "Če želite nalogo dati v epik, izberite <strong>Epik</strong> v nalogi ali povlecite njeno kartico na kartico epika.",
       "Epik prikazuje <strong>Naloge v tem epiku</strong> in koliko jih je opravljenih. <strong>Dodaj nalogo</strong> ustvari novo znotraj njega; <strong>Dodaj obstoječo…</strong> vnese nalogo, ki je že na tabli.",
       "Epik ne more biti znotraj drugega epika."
+    ]
+  },
+  "dependencies": {
+    "title": "Odvisnosti",
+    "text": [
+      "Odvisnost pove, da naloga čaka na drugo. Naloga je lahko odvisna od več drugih in več jih je lahko odvisnih od nje, tudi med projekti vaše ekipe."
+    ],
+    "steps": [
+      "Odprite nalogo in poiščite <strong>Odvisna od</strong>.",
+      "Izberite <strong>Dodaj odvisnost</strong>, iščite po naslovu ali številki in izberite nalogo. Ponovite za vsako.",
+      "Če želite odvisnost odstraniti, ob njej izberite <strong>Odstrani</strong> (na telefonu križec)."
+    ],
+    "after": [
+      "<strong>Čakajo na to nalogo</strong> našteje naloge, ki so odvisne od te, kartica na tabli pa pokaže, na koliko nedokončanih nalog čaka. Nessie zavrne odvisnost, ki bi naredila krog, in pove, zakaj. Odvisnost obvešča ljudi in agente; nikomur ne prepreči, da bi nalogo premaknil."
     ]
   },
   "labels": {

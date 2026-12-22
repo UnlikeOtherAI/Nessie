@@ -17,6 +17,12 @@ one frame. A second email form is a defect (Rule zero, check 4).
 | Outreach batch, own words | `MessageFields` | rich formatting with normalized merge fields | `CommsEndpointSignature` |
 | Outreach template, email wording | `VariantDialog` | rich formatting with normalized merge fields, read-only for readers | sender applies it at send time |
 
+The native apps draw the Outbox email as a full-screen letter with the
+formatting bar above the keyboard
+([Outbox on a phone](clients-outbox.md#on-a-phone)). The rules below hold there
+too: the text is never in a box that scrolls, and the signature is drawn from
+the same template and values.
+
 SMS and WhatsApp keep their own text fields; they are not email. The Clients
 conversation reply box is the multi-channel quick reply and stays a text box;
 its email body is read as Markdown on send like every other. The newsletter is

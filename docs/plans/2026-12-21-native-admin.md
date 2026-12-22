@@ -7,7 +7,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 ## Delivery and verification
 
 * **Native** means SwiftUI and Compose presenters are wired. It does not certify device parity.
-* All 90 destination patterns have native presenters. The five redirects retain their original targets.
+* All 90 destination patterns have native presenters. Admin owns 89 and the shared Finance stack owns one. The five redirects retain their original targets.
   The Documents workspace still owns specialist editors, uploads, sharing and comments.
 * **Redirect** must keep resolving through the existing navigation framework. Verify the final destination.
 * The installed app and the hosted shell must both recognise a route. The shell resolves the exact address,
@@ -99,7 +99,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Automations keeps trigger filters, batch jobs, workflow templates, installations, failed runs and step controls in the selected team. JSON imports use a document picker and the web parser. The designer opens a shared native canvas and step sheets. Sequential workflows use the web draft, validation, version-conflict and test-run handling. Version 2 uses the service capability, published revisions, grants, binding, execution and approval commands, ticket plans and work-unit dependencies.
 
-* Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The phone shows sample invoice contents and offers the PDF for checking the final layout.
+* Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The installed Finance screens own all nine sections of `/admin/finance`, including invoice appearance. Test entry from Admin on a build that advertises Finance independently.
 
 * New agent shares its conversation, editable draft, capability choices, tool grants and creation
   action with the web app. If the conversation fails to open, retry uses the saved agent ID.

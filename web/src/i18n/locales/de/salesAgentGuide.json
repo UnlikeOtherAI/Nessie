@@ -167,7 +167,7 @@
     "after": [
       "Der Versand stoppt, wenn Nessie eine Abmeldung von allen Newslettern des Teams oder eine dauerhaft ungültige Empfängeradresse verzeichnet hat.",
       "Der Wortlaut ist falsch? <strong>An Agenten zurücksenden…</strong> mit einer Notiz. Der Agent liest sie mit <strong>Read The Outbox</strong> und liefert eine Neufassung, die als <strong>Umgeschrieben</strong> markiert ist.",
-      "Sind die Belege falsch, etwa die falsche Zeile oder das falsche Unternehmen? Beim Umschreiben werden Betreff, Text und Begründung geändert. Um die Belege zu ersetzen, wählen Sie <strong>Überspringen</strong> und bitten Sie den Agent in einer neuen Anfrage um einen Ersatz. Bitten Sie ihn, die alte Nachricht in der Begründung zu nennen. Die alte Anfrage enthält diese Adresse bereits; der alte Entwurf bleibt unter <strong>Übersprungen</strong>.",
+      "Sind die Belege falsch, etwa die falsche Zeile oder das falsche Unternehmen? Beim Umschreiben werden Betreff, Text und Begründung geändert. Um die Belege zu ersetzen, wählen Sie <strong>Nicht senden</strong> und bitten Sie den Agent in einer neuen Anfrage um einen Ersatz. Bitten Sie ihn, die alte Nachricht in der Begründung zu nennen. Die alte Anfrage enthält diese Adresse bereits; der alte Entwurf bleibt unter <strong>Werden nicht gesendet</strong>.",
       "Wenn der Kunde antwortet, öffnen Sie seine Unterhaltung unter <strong>Kunden</strong>, um <followUp>Ihre Nachfassaktion im Outbox vorzubereiten</followUp>."
     ],
     "figure": {

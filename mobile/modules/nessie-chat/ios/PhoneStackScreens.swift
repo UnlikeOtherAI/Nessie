@@ -1,4 +1,5 @@
 import Combine
+import NessieUI
 import SwiftUI
 import UIKit
 
@@ -241,6 +242,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private var isClients: Bool { ClientsRoute(path: path) != nil }
   private var isDev: Bool { DevRoute(path: path) != nil }
   private var adminTitle: AnyCancellable?
+  private var isProjects: Bool { ProjectsRoute(path: path) != nil }
 
   var homeOwned: Bool { ledgerKey == nil }
 
@@ -269,13 +271,18 @@ final class ChatScreenController: UIHostingController<AnyView> {
     if api.isAdminPage { return }
     if let clientsRoute {
       navigationItem.title = clientsRoute.defaultTitle
+    } else if let route = FinanceRoute(path) {
+      navigationItem.title = route.title
     } else if let devRoute = DevRoute(path: path) {
       navigationItem.title = devRoute.defaultTitle
+    } else if let projectsRoute = ProjectsRoute(path: path) {
+      navigationItem.title = projectsRoute.defaultTitle
     } else {
       apply(state)
     }
     observation = bar.$state.dropFirst().sink { [weak self] next in
-      guard let self, !self.isClients, !self.isDev else { return }
+      guard let self, !self.isClients, !self.isDev, !self.isProjects,
+            FinanceRoute(self.path) == nil else { return }
       self.apply(next)
     }
   }
@@ -321,6 +328,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
       // A Clients address is drawn by its section; it reads no conversation directory.
       let page = ClientsPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      show(page)
+      api.authorizationFailed = { send("renew", "") }
+      return
+    }
+    if let route = FinanceRoute(path) {
+      let page = FinancePage(api: api, route: route, action: send)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
       api.authorizationFailed = { send("renew", "") }
       return
@@ -329,7 +343,14 @@ final class ChatScreenController: UIHostingController<AnyView> {
       // A Dev address is drawn by its screen; it reads no conversation directory either.
       let page = DevPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      show(page)
+      api.authorizationFailed = { send("renew", "") }
+      return
+    }
+    if isProjects {
+      let page = ProjectsPage(api: api, path: path, action: send)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      show(page)
       api.authorizationFailed = { send("renew", "") }
       return
     }
@@ -338,10 +359,15 @@ final class ChatScreenController: UIHostingController<AnyView> {
       .environment(\.channelSectionAction, { send("channel-section", $0) })
       .environment(\.openMessagePresenter, { send("present-message", $0) })
       .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-    rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+    show(page)
     api.authorizationFailed = { send("renew", "") }
   }
 
+  /// The stack colours one bar for every screen, so a page brings only its title and buttons.
+  private func show(_ page: some View) {
+    rootView = AnyView(
+      LocalizedChatRoot(palette: palette, content: page.environment(\.nessieHostDressesBar, true)))
+  }
 
   /// The bar from the page's items: what fits is drawn, the rest folds into More, as the web header does.
   private func apply(_ state: ChatPageBarState) {

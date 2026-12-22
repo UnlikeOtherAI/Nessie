@@ -1,5 +1,7 @@
 import { NATIVE_CONNECTED_MAIL_RE, nativeClientsSectionOf } from './clients'
+import { nativeFinanceSection } from './finance'
 import { nativeDevQueryAllowed, devSectionForLayout } from './dev'
+import { nativeProjectsQueryAllowed, projectsSectionForLayout } from './projects'
 
 const UUID = '[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}'
 export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
@@ -14,11 +16,17 @@ export const isNativeInboxPath = (path: string): boolean =>
 const MAIL_NATIVE_QUERY = /^(?:filter|folder|mode|reply|replyAll|forward|threadId|draftId|new|compose)$/
 
 export function hasAllowedNativeQuery(path: string, search: string, besideList: boolean): boolean {
+  if (path.startsWith('/finance/') || path === '/finance' || path === '/admin/finance') {
+    return nativeFinanceSection(path + (search && !search.startsWith('?') ? '?' : '') + search) !== null
+  }
   // A Dev screen is the app's only on the tabs it draws; a computer's page with no tab named is its monitor.
   if (path === '/dev' || path.startsWith('/dev/')) {
     const dev = devSectionForLayout(path, besideList)
     return dev !== null && nativeDevQueryAllowed(dev, search)
   }
+  const projects = projectsSectionForLayout(path, besideList)
+  if (projects !== null) return nativeProjectsQueryAllowed(projects, search)
+  if (path === '/projects' || path.startsWith('/projects/')) return false
   if (!search) return true
   // A native Clients screen reads its own query and ignores what it does not know.
   const clients = nativeClientsSectionOf(path)
