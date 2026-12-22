@@ -23,7 +23,7 @@ try {
     join(test, 'main.swift'), '-o', executable])
   run(executable, [])
   const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()
-  const flags = ['swiftc', '-swift-version', '5', '-sdk', sdk, '-target', 'arm64-apple-ios17.0-simulator']
+  const flags = ['--sdk', 'iphonesimulator', 'swiftc', '-swift-version', '5', '-sdk', sdk, '-target', 'arm64-apple-ios17.0-simulator']
   const app = process.argv.includes('--simulator')
   const compile = app ? ['-whole-module-optimization', '-j', '3', '-parse-as-library'] : []
   const library = app ? [...compile, '-emit-library', '-static', '-o', join(work, 'libNessieUI.a')] : []

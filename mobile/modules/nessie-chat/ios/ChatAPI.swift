@@ -36,7 +36,8 @@ final class ChatAPI: ObservableObject {
   private var token: String
   private let session: URLSession
   var authorizationFailed: (() -> Void)?
-  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?) {
+  init?(_ grant: [String: String], _ origin: String, drafts: ChatDrafts?,
+        configuration config: URLSessionConfiguration = .ephemeral) {
     guard let origin = URL(string: origin), origin.user == nil, origin.password == nil,
       origin.scheme == "https"
         || (origin.scheme == "http"
@@ -66,7 +67,6 @@ final class ChatAPI: ObservableObject {
     self.teamGoogleReviewURL = grant["teamGoogleReviewURL"].flatMap(URL.init(string:))
     self.endpoint = origin
     self.token = token
-    let config = URLSessionConfiguration.ephemeral
     config.httpShouldSetCookies = false
     config.urlCache = nil
     self.session = URLSession(configuration: config, delegate: ChatRedirects(), delegateQueue: nil)

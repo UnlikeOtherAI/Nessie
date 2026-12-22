@@ -7,10 +7,6 @@ struct FinancePreviewApp: App {
   @StateObject private var palette = ChatPalette()
   @State private var paths = [String]()
 
-  init() {
-    URLProtocol.registerClass(FinanceResponses.self)
-  }
-
   var body: some Scene {
     WindowGroup {
       NavigationStack(path: $paths) {
@@ -40,7 +36,10 @@ private struct PreviewScreen: View {
     self.open = open
     let grant = ["userId": "sample", "organizationId": "org", "teamId": "team", "owner": "preview",
                  "generation": "offline", "token": "offline", "path": path]
-    guard let api = ChatAPI(grant, "https://finance.invalid", drafts: nil) else { fatalError("Invalid fixture") }
+    let config = URLSessionConfiguration.ephemeral
+    config.protocolClasses = [FinanceResponses.self]
+    guard let api = ChatAPI(grant, "https://finance.invalid", drafts: nil, configuration: config)
+    else { fatalError("Invalid fixture") }
     _api = StateObject(wrappedValue: api)
   }
 
@@ -52,7 +51,7 @@ private struct PreviewScreen: View {
 }
 
 /// Intercept only this host's example origin. Unlisted requests fail closed.
-private final class FinanceResponses: URLProtocol {
+private class FinanceResponses: URLProtocol {
   override class func canInit(with request: URLRequest) -> Bool { request.url?.host == "finance.invalid" }
   override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
   override func stopLoading() {}

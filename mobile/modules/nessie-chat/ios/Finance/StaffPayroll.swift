@@ -77,7 +77,11 @@ struct PayrollScope {
     NessieListRow(payrollCopy(key), accessory: .chevron) { open(address) }
   }
 
-  func save(_ command: [String: Any], checking valid: @escaping () -> Bool = { true },
+  func save(_ command: [String: Any], onSuccess: @escaping (String) -> Void = { _ in }) {
+    save(command, checking: { true }, onSuccess: onSuccess)
+  }
+
+  func save(_ command: [String: Any], checking valid: @escaping () -> Bool,
             onSuccess: @escaping (String) -> Void = { _ in }) {
     saveAll([command], checking: valid, onSuccess: onSuccess)
   }
