@@ -19,6 +19,28 @@ capture real pay, email codes or tax data in a screenshot.
   version mid-read. Background the app and return. Pause the network during a
   renewal and confirm the old page disappears within 30 seconds of its read.
 
+## Client records and invoice drafts
+
+- Use a client with a hidden phone number, two businesses with the same
+  name and a client whose ID contains a slash. Search both record types,
+  page forward and back, clear the filter and follow an exact record into
+  Clients. Change the CRM binding between pages and try an old link.
+- Check the draft list with create, edit and revoke granted separately.
+  Choose a client and check a second business entity with no drafts.
+  An incomplete client filter must never turn into the team list.
+- Start an invoice from the overview. Check the issuer’s defaults and select
+  a client. Try both an existing and a new record. Explicitly copy a name
+  and contact field. Changing a party must remove values from the old party.
+  Verify the other party and the service address are unaffected.
+- Set a zero quantity, an excessive discount and a second inclusive rate.
+  Confirm no partial line is submitted. Fix each error and compare the
+  accepted calculation with the saved revision. Review an attachment from a
+  ticket, revoke access before linking it and check the server refuses it.
+- Drop a save response after the server commits. Check the receipt before
+  retrying and verify only one revision was created. Edit elsewhere and
+  confirm the mobile copy never replaces the newer version. Continue from
+  the saved revision, check earlier local edits, then test delete and cancel.
+
 ## Finance home
 
 - Open the tab menu on a phone, then open Finance. On a tablet, keep the
@@ -216,6 +238,10 @@ The same scheme accepts `/payslips`, `/details`, `/hours` (employee) and
 Use `/bank`, `/line`, `/statement` and `/csv` for bank reconciliation. The
 sample CSV response recognises the four-column header and returns the
 fixture line. Use `/banks` and `/return` for offline connection states.
+Open `/drafts`, `/invoice-drafts`, `/draft` and `/draft-lines` to review a
+draft and its saved calculation. Change the terms in `/draft-recovery`
+to lose the first save response, or `/draft-conflict` to simulate an edit
+from another device. Use a fresh probe session for each scenario.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted

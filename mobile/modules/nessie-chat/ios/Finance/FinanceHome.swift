@@ -51,9 +51,7 @@ struct FinanceHome: View {
     let path = home.entities.path
     let add = path("/finance/live/cash/receipts/edit/receipt")
     if home.drafts["actions"]["create"].yes, home.settings != .null || home.context["ledger"] != .null {
-      NessieButton(financeSummaryCopy("drafts"), fullWidth: true) {
-        if current() { session.open(path("/finance/live/invoices?tab=drafts")) }
-      }.nessiePageMargin()
+      NewFinanceDraft(session: session, entities: home.entities, context: home.context, current: current)
     }
     if home.first {
       if home.settings["write"].yes {

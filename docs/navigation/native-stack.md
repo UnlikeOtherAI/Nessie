@@ -325,6 +325,12 @@ record identifiers. Validate the source and the viewer’s visible contact
 fields again on each page. Read the saved Finance association separately,
 so a changed CRM binding cannot replace the client on a financial record.
 
+Invoice drafts use `/finance/live/drafts` or the Drafts tab on Invoices.
+The editor uses a UUID for both new and saved drafts. Keep a new draft's
+initial selection and each pending write in device storage scoped by sign-in,
+team, business entity and draft. A recovery receipt identifies a previous
+write. Read the draft again before taking its revision as current.
+
 Unsupported addresses, old binaries and explicit web presentation keep the
 hosted page. A Finance section in the menu alone confers no access.
 

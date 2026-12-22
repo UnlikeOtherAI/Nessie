@@ -112,6 +112,17 @@ test('customers checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/clients/deepcrm/bad'), null)
 })
 
+test('drafts checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/drafts'), 'drafts')
+  assert.equal(nativeFinanceSection('/finance/live/invoices?tab=drafts'), 'drafts')
+  assert.equal(nativeFinanceSection('/finance/live/drafts?limit=100'), 'drafts')
+  assert.equal(nativeFinanceSection('/finance/live/drafts/new'), null)
+  assert.equal(nativeFinanceSection('/finance/live/drafts?nativeObjectId=clients'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices?tab=drafts&client=x'), null)
+  assert.equal(nativeFinanceSection('/finance/live/drafts?limit=0'), null)
+  assert.equal(nativeFinanceSection('/finance/live/drafts?trail=abc'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

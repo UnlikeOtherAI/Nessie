@@ -9,6 +9,7 @@ internal class ExampleFinance(private val team: String, private val organization
     private val identifier = "47a557e7-e55f-40e8-9744-851f96676f1d"
     private val cash = ExampleCash()
     private val connections = ExampleConnections()
+    private val drafts by lazy { ExampleDrafts(team, organization) }
     private val payables = ExamplePayables()
     private val ledger = ExampleLedger()
     private var state = "sent"
@@ -39,6 +40,8 @@ internal class ExampleFinance(private val team: String, private val organization
         }
         if (!path.startsWith("$FINANCE_API/")) return null
         val data = JSONObject().put("organizationId", organization).put("teamId", team)
+        if (path.startsWith("$FINANCE_API/drafts") && !path.startsWith("$FINANCE_API/drafts/capabilities"))
+            return drafts.answer(path, body)
         if (path.startsWith("$FINANCE_API/general-ledger")) return ledger.answer(path, body, data)
         when (path.substringBefore('?').removePrefix("$FINANCE_API/")) {
             "terms/status" -> {
@@ -97,8 +100,6 @@ internal class ExampleFinance(private val team: String, private val organization
             "clients", "clients/capabilities", "clients/resolve" -> exampleCustomers(path, data)
             "drafts/capabilities" -> data.put("contractVersion", 1).put("actions",
                 JSONObject().put("create", true).put("edit", true).put("revoke", true))
-            "drafts" -> data.put("drafts", JSONArray()).put("nextAfterId", JSONObject.NULL)
-                .put("financialMeaning", "draft_intent_only").put("coverage", "exhausted")
             "native/context" -> {
                 val entity = android.net.Uri.parse(path).getQueryParameter("entityId") ?: identifier
                 data.put("contractVersion", 1).put("effects", "unavailable").put("customerAvailability", "not_asserted")

@@ -56,6 +56,7 @@ struct FinanceTicketEvidence: View {
 struct FinanceEvidencePicker: View {
   let session: FinanceSession
   let allowed: () -> Bool
+  var review = false
   let link: (String, ChatValue) async throws -> Void
   @State private var query = ""
   @State private var ticket = ""
@@ -115,16 +116,26 @@ struct FinanceEvidencePicker: View {
             NessieOption($0.id, $0["filename"].text)
           }).disabled(busy)
         }
-        NessieButton(evidence("linkFile"), variant: .primary, fullWidth: true) {
-          guard let file, !busy, live(), valid(), allowed(), ticket == id else { return }
-          busy = true
-          failed = false
-          Task {
-            defer { busy = false }
-            do { try await link(id, file) } catch { failed = true }
+        if review {
+          if let file {
+            DraftFileReview(session: session, ticket: id, file: file, current: {
+              live() && valid() && allowed() && ticket == id && attachment == file.id
+            }, link: link).id(file.id)
           }
-        }.disabled(file == nil || busy)
+        } else { linkButton(id, file: file, current: { live() && valid() && allowed() }) }
       }
     }
+  }
+
+  private func linkButton(_ id: String, file: ChatValue?, current: @escaping () -> Bool) -> some View {
+    NessieButton(evidence("linkFile"), variant: .primary, fullWidth: true) {
+      guard let file, !busy, current(), ticket == id else { return }
+      busy = true
+      failed = false
+      Task {
+        defer { busy = false }
+        do { try await link(id, file) } catch { failed = true }
+      }
+    }.disabled(file == nil || busy)
   }
 }

@@ -85,30 +85,38 @@ internal data class ReceiptDraft(
 
 /** A form and its original are a single private record. Retiring the session invalidates the address. */
 internal class ReceiptStore(context: Context, route: PageRoute, sessionId: String, key: String?) {
-    private val folder = File(context.noBackupFilesDir, "finance-receipts")
+    private val store = FinanceDeviceStore(context, route, sessionId, key, "finance-receipts")
+    suspend fun read() = store.read()?.let { ReceiptDraft.restore(it) }
+    suspend fun write(draft: ReceiptDraft?) = store.write(draft?.serialize())
+}
+
+internal class FinanceDeviceStore(
+    context: Context, route: PageRoute, sessionId: String, key: String?, directory: String = "finance-invoice-drafts",
+) {
+    private val folder = File(context.noBackupFilesDir, directory)
     private val file = if (key == null || sessionId.isBlank()) null else {
         val scope = JSONArray(listOf(route.origin, route.organization, route.team, route.user, sessionId, key)).toString()
         val digest = MessageDigest.getInstance("SHA-256").digest(scope.toByteArray())
         AtomicFile(File(folder, digest.joinToString("") { "%02x".format(it) }))
     }
 
-    suspend fun read(): ReceiptDraft? = withContext(Dispatchers.IO) {
+    suspend fun read(): ByteArray? = withContext(Dispatchers.IO) {
         lock.withLock {
             val minimum = System.currentTimeMillis() - 7 * 86_400_000L
             folder.listFiles()?.filter { it.lastModified() <= minimum }?.forEach { it.delete() }
-            file?.takeIf { it.baseFile.lastModified() > minimum }?.let { ReceiptDraft.restore(it.readFully()) }
+            file?.takeIf { it.baseFile.lastModified() > minimum }?.readFully()
         }
     }
 
-    suspend fun write(draft: ReceiptDraft?) = withContext(Dispatchers.IO) {
+    suspend fun write(bytes: ByteArray?) = withContext(Dispatchers.IO) {
         lock.withLock {
             ensureActive()
             if (file == null) return@withLock
-            if (draft == null) return@withLock file.delete()
+            if (bytes == null) return@withLock file.delete()
             check(folder.isDirectory || folder.mkdirs())
             val output = file.startWrite()
             try {
-                output.write(draft.serialize())
+                output.write(bytes)
                 file.finishWrite(output)
             } catch (error: Exception) {
                 file.failWrite(output)

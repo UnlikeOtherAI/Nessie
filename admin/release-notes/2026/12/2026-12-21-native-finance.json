@@ -3,6 +3,7 @@
   "title": "Finance, expenses and pay on iOS and Android",
   "changes": [
     "Choose a business in Finance and look up a client to see their invoice drafts and balances by currency.",
+    "Start an invoice draft, choose who to bill and check the saved totals. If a save is interrupted, check its outcome before trying again.",
     "Record a transaction, split it between categories or link a receipt. Reuse templates and review scheduled entries before recording them.",
     "Check unpaid bills, apply a supplier credit or link a payment from the cash book.",
     "Manage read-only bank connections, review statement imports and match bank lines to transactions.",

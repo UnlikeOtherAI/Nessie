@@ -1474,7 +1474,7 @@
       "saved": "Uloženo ve Financích.",
       "local": "Zatím neuloženo do Financí. Vyplňte povinná pole pro automatické uložení.",
       "invalid": "Neuloženo. Opravte zvýrazněná pole; vaše změny jsou stále v tomto zařízení.",
-      "storage": "Prohlížeč nedokázal uchovat kopii pro obnovu. Nechte stránku otevřenou. Nový požadavek se neodešle, dokud nebude možné kopii uložit.",
+      "storage": "Kopii pro obnovu se na tomto zařízení nepodařilo uložit. Nechte stránku otevřenou. Nový požadavek se neodešle, dokud nebude možné kopii uložit.",
       "unknown": "Je třeba ověřit výsledek předchozího pokusu. Nové úpravy se uchovávají samostatně.",
       "saving": "Ukládání do Financí…",
       "retry": "Potvrzení zatím není dostupné. Můžete zopakovat původní nezměněný pokus.",

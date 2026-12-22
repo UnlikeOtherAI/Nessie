@@ -44,7 +44,8 @@ internal fun FinanceTicketEvidence(session: PageSession, month: String, current:
 
 @Composable
 internal fun FinanceEvidencePicker(
-    session: PageSession, actions: PageActions, allowed: () -> Boolean, link: suspend (String, JSONObject) -> Unit,
+    session: PageSession, actions: PageActions, allowed: () -> Boolean, review: Boolean = false,
+    link: suspend (String, JSONObject) -> Unit,
 ) {
     var query by remember { mutableStateOf("") }
     var ticket by remember { mutableStateOf("") }
@@ -70,7 +71,7 @@ internal fun FinanceEvidencePicker(
                         if (valid() && allowed()) { ticket = it; actions.clearError() }
                     }, rows.map { NessieOption(it.id, it.text("title").ifEmpty { it.text("purpose") }) }, enabled = ready)
                     if (rows.any { it.id == ticket }) key(ticket) {
-                        EvidenceChoices(session, actions, ticket, { allowed() && valid() }, link)
+                        EvidenceChoices(session, actions, ticket, { allowed() && valid() }, review, link)
                     }
                 }
             }
@@ -81,7 +82,7 @@ internal fun FinanceEvidencePicker(
 
 @Composable
 private fun EvidenceChoices(
-    session: PageSession, actions: PageActions, ticket: String, allowed: () -> Boolean,
+    session: PageSession, actions: PageActions, ticket: String, allowed: () -> Boolean, review: Boolean,
     link: suspend (String, JSONObject) -> Unit,
 ) {
     var attachment by remember { mutableStateOf("") }
@@ -93,7 +94,11 @@ private fun EvidenceChoices(
                 NessieSelect(session.cashText("choose"), attachment, { attachment = it; actions.clearError() },
                     rows.map { NessieOption(it.id, it.text("filename")) }, enabled = actions.busy == null)
             }
-            NessieButton(session.finance("evidence.linkFile"), {
+            if (review) {
+                if (file != null) key(file.id) {
+                    DraftFileReview(session, actions, ticket, file, { allowed() && valid() && attachment == file.id }, link)
+                }
+            } else NessieButton(session.finance("evidence.linkFile"), {
                 if (file != null && allowed() && valid()) {
                     actions.submit("evidence", session.finance("evidence.selectionFailed")) { link(ticket, file) }
                 }

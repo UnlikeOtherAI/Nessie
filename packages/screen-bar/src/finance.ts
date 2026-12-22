@@ -13,6 +13,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'bank',
   'banks',
   'customers',
+  'drafts',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -64,6 +65,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   if (path === '/finance/live/clients' && only('role', 'entityId')
     && ['business', 'person'].includes(params.get('role') ?? 'business')) return 'customers'
   if (path?.startsWith('/finance/live/clients/') && only('entityId') && customerAddress(path)) return 'customers'
+  if (path && draftAddress(path, params, only)) return 'drafts'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -99,14 +101,32 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   return null
 }
 
+function draftAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  if (path.startsWith('/finance/live/drafts/')) {
+    return financeId(path.slice('/finance/live/drafts/'.length)) && only('entityId', 'tab')
+      && ['parties', 'document', 'lines', 'files'].includes(params.get('tab') ?? 'parties')
+  }
+  const tab = path === '/finance/live/invoices' && params.get('tab') === 'drafts'
+  if (path !== '/finance/live/drafts' && !tab) return false
+  const filter = ['authorityBindingId', 'nativeObjectId', 'nativeRecordId']
+  if (!only('limit', 'afterId', 'trail', 'entityId', ...(tab ? ['tab'] : filter))) return false
+  if (filter.some(key => params.has(key)) && (!financeId(params.get('authorityBindingId'))
+    || !filter.slice(1).every(key => validCustomerId(params.get(key) ?? '')))) return false
+  const trail = params.get('trail')?.split(',')
+  return (!params.has('afterId') || financeId(params.get('afterId')))
+    && (!trail || (trail.every(financeId) && trail.at(-1) === params.get('afterId')))
+    && /^(?:[1-9]\d?|100)$/.test(params.get('limit') ?? '25')
+}
+
+function validCustomerId(id: string) {
+  return id.length > 0 && id.length <= 200 && id !== '.' && id !== '..' && !/[\u0000-\u001f\u007f-\u009f]/.test(id)
+}
+
 function customerAddress(path: string) {
   const parts = path.split('/')
   if (parts.length !== 9 || parts[4] !== 'deepcrm' || !financeId(parts[5] ?? null) || !financeId(parts[6] ?? null)) return false
   try {
-    return parts.slice(7).every(segment => {
-      const id = decodeURIComponent(segment)
-      return id.length > 0 && id.length <= 200 && id !== '.' && id !== '..' && !/[\u0000-\u001f\u007f-\u009f]/.test(id)
-    })
+    return parts.slice(7).every(segment => validCustomerId(decodeURIComponent(segment)))
   } catch { return false }
 }
 

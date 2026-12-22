@@ -16,6 +16,7 @@ struct FinanceRoute: Equatable {
     case bank
     case banks
     case customers
+    case drafts
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -42,6 +43,7 @@ struct FinanceRoute: Equatable {
     if section == .customers {
       return financeCopy(path == "/finance/live/clients" ? "live.chooseClient" : "live.clientFinance")
     }
+    if section == .drafts { return financeCopy(recordID != nil ? "drafts.editorTitle" : "drafts.title") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -98,6 +100,9 @@ struct FinanceRoute: Equatable {
     } else if only("entityId"), CustomerAddress(path) != nil {
       section = .customers
       recordID = nil
+    } else if let draft = DraftAddress(path: path, params: query) {
+      section = .drafts
+      recordID = draft.id
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1

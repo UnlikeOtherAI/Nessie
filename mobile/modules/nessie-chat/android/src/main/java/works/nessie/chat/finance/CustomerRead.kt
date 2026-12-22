@@ -41,10 +41,11 @@ internal fun JSONObject.visibleFinanceContacts(): List<Pair<String, String>> {
     }.map { it.text("label") to recordFieldDisplay(it.opt("value")) }.filter { it.second.isNotEmpty() }
 }
 
-internal data class CustomerRow(val link: CustomerLink, val name: String, val fields: List<Pair<String, String>>)
+internal data class CustomerRow(val link: CustomerLink, val name: String, val fields: List<Pair<String, String>>,
+    val data: JSONObject, val origin: JSONObject)
 internal data class CustomerList(
     val rows: List<CustomerRow> = emptyList(), val cursor: String = "", val source: JSONObject? = null,
-    val state: String = "", val configure: Boolean = false,
+    val state: String = "", val configure: Boolean = false, val creation: CustomerCreation? = null,
 )
 
 private const val DIRECTORY = "$FINANCE_API/clients"
@@ -52,6 +53,7 @@ private const val DIRECTORY = "$FINANCE_API/clients"
 internal class CustomerRead(
     private val session: PageSession, private val target: CustomerLink?, private val role: String,
     private val query: String, private val cursor: String?, private val source: JSONObject?,
+    private val offerCreation: Boolean = false,
 ) {
     suspend fun load(): CustomerList {
         if (target != null && target.reference["teamId"] != session.route.team) return CustomerList(state = "invalid_route")
@@ -60,7 +62,7 @@ internal class CustomerRead(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: PageFailure) {
-            CustomerList(state = error.detail?.text("state").orEmpty().ifEmpty {
+            CustomerList(state = error.details?.text("state").orEmpty().ifEmpty {
                 if (error.code == "HTTP_403") "denied" else "unavailable"
             })
         } catch (_: IllegalArgumentException) { CustomerList(state = "source_changed") }
@@ -103,16 +105,19 @@ internal class CustomerRead(
         val rows = if (target == null) data.rows("records").also { require(it.size == data.getJSONArray("records").length()) }
             else listOf(data.getJSONObject("client"))
         require(rows.size <= 25)
-        val records = rows.map { parse(it, binding, selected) }
+        val records = rows.map { parse(it, binding, selected, provenance) }
         require(records.map { it.link.id }.distinct().size == records.size)
-        return CustomerList(records, data.text("nextCursor"), fence)
+        val creation = if (!offerCreation || target != null) null else try {
+            session.customerCreation(binding, selected, origin)
+        } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
+        return CustomerList(records, data.text("nextCursor"), fence, creation = creation)
     }
 
     private fun valid(value: JSONObject) = value.text("source") == "deepcrm" &&
         value.text("visibility") == "current_viewer" && value.text("financialRecords") == "unavailable" &&
         value.text("authorityVersion").isNotEmpty() && value.text("catalogSchemaVersion").isNotEmpty()
 
-    private fun parse(row: JSONObject, binding: JSONObject, selected: JSONObject): CustomerRow {
+    private fun parse(row: JSONObject, binding: JSONObject, selected: JSONObject, origin: JSONObject): CustomerRow {
         val ref = row.getJSONObject("reference")
         val keys = listOf("provider", "organizationId", "teamId", "authorityBindingId", "nativeObjectId", "nativeRecordId")
         val reference = keys.associateWith { ref.text(it) }
@@ -120,6 +125,6 @@ internal class CustomerRead(
             keys.takeLast(2).all { CustomerLink.valid(ref.text(it)) } && (target == null || target.reference == reference) &&
             ref.text("nativeObjectId") == selected.text("nativeObjectId") && row.text("role") == selected.text("role") &&
             row.text("schemaVersion") == selected.text("schemaVersion") && row.optJSONArray("contactFields") != null)
-        return CustomerRow(CustomerLink(reference), row.text("displayName"), row.visibleFinanceContacts())
+        return CustomerRow(CustomerLink(reference), row.text("displayName"), row.visibleFinanceContacts(), row, origin)
     }
 }

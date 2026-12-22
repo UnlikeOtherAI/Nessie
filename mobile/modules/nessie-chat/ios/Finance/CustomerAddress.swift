@@ -12,6 +12,17 @@ struct CustomerAddress {
       && value.rangeOfCharacter(from: CharacterSet.controlCharacters) == nil
   }
 
+  init?(reference: [String: String]) {
+    guard reference["provider"] == "deepcrm", let team = reference["teamId"],
+      let binding = reference["authorityBindingId"], let object = reference["nativeObjectId"],
+      let record = reference["nativeRecordId"], UUID(uuidString: team) != nil, UUID(uuidString: binding) != nil,
+      Self.valid(object), Self.valid(record) else { return nil }
+    self.team = team
+    self.binding = binding
+    self.object = object
+    self.record = record
+  }
+
   init?(_ path: String) {
     let parts = path.components(separatedBy: "/")
     guard parts.count == 9, path.hasPrefix(Self.root + "/deepcrm/"),

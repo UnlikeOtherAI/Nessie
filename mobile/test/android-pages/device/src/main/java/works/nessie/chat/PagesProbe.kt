@@ -34,6 +34,12 @@ class PagesProbe : ComponentActivity() {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
                 "finance" -> when (intent.data?.path) {
+                    "/drafts" -> DRAFT_ROOT
+                    "/invoice-drafts" -> "/finance/live/invoices?tab=drafts"
+                    "/draft" -> "$DRAFT_ROOT/$SAMPLE_DRAFT"
+                    "/draft-lines" -> "$DRAFT_ROOT/$SAMPLE_DRAFT?tab=lines"
+                    "/draft-recovery" -> "$DRAFT_ROOT/$LOST_REPLY?tab=document"
+                    "/draft-conflict" -> "$DRAFT_ROOT/$OTHER_EDIT?tab=document"
                     "/customers" -> CUSTOMER_ROOT
                     "/old-source" -> "$CUSTOMER_ROOT/deepcrm/$team/$SAMPLE_FINANCE_ORG/firms/old"
                     "/banks" -> "/admin/finance"

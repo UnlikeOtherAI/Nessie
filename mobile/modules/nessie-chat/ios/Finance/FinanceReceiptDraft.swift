@@ -115,30 +115,46 @@ struct FinanceReceiptDraft: Codable, Equatable {
 
 /// The opaque draft address is usable only by the same sign-in, team and revision.
 /// Serialize writes so a late autosave cannot resurrect a confirmed submission.
-actor ReceiptDraftStore {
-  static let shared = ReceiptDraftStore()
+enum ReceiptDraftStore {
+  static let shared = FinanceDeviceStore(directory: "NessieExpenseDrafts")
 
   static func slot(_ session: FinanceSession, row: ChatValue?) -> String? {
     guard !session.sessionID.isEmpty else { return nil }
     let api = session.api
     let key = row.map { $0.id + ":" + String($0["revision"].count) } ?? session.route.params["draft"]
     guard let key else { return nil }
-    let scope = [api.endpoint.absoluteString, api.userID, api.organizationID, api.teamID, session.sessionID, key]
+    return FinanceDeviceStore.slot(api: api, sessionID: session.sessionID, key: key)
+  }
+}
+
+actor FinanceDeviceStore {
+  static let documents = FinanceDeviceStore(directory: "NessieInvoiceDrafts")
+
+  static func slot(api: ChatAPI, sessionID: String, key: String) -> String {
+    let scope = [api.endpoint.absoluteString, api.userID, api.organizationID, api.teamID, sessionID, key]
     return SHA256.hash(data: Data(scope.joined(separator: "|").utf8)).map { String(format: "%02x", $0) }.joined()
   }
 
-  private let folder = URL.applicationSupportDirectory
-    .appending(path: "NessieExpenseDrafts", directoryHint: .isDirectory)
+  private let folder: URL
+
+  init(directory: String) {
+    folder = URL.applicationSupportDirectory.appending(path: directory, directoryHint: .isDirectory)
+  }
   private let lifetime: TimeInterval = 7 * 86400
 
   func load(_ slot: String) -> FinanceReceiptDraft? {
+    guard let bytes = try? read(slot) else { return nil }
+    return try? PropertyListDecoder().decode(FinanceReceiptDraft.self, from: bytes)
+  }
+
+  func read(_ slot: String) throws -> Data? {
     let files = try? FileManager.default.contentsOfDirectory(
       at: folder, includingPropertiesForKeys: [.contentModificationDateKey]
     )
     for url in files ?? [] where expired(url) { try? FileManager.default.removeItem(at: url) }
     let url = folder.appending(path: slot)
-    guard !expired(url), let bytes = try? Data(contentsOf: url) else { return nil }
-    return try? PropertyListDecoder().decode(FinanceReceiptDraft.self, from: bytes)
+    guard !expired(url) else { return nil }
+    return try Data(contentsOf: url)
   }
 
   private func expired(_ url: URL) -> Bool {
@@ -148,15 +164,21 @@ actor ReceiptDraftStore {
   }
 
   func write(_ slot: String, _ draft: FinanceReceiptDraft?) throws {
+    try persist(slot, bytes: draft.map { try PropertyListEncoder().encode($0) })
+  }
+
+  func persist(_ slot: String, bytes: Data?) throws {
     try Task.checkCancellation()
     let url = folder.appending(path: slot)
-    guard let draft else { try? FileManager.default.removeItem(at: url); return }
+    guard let bytes else {
+      if FileManager.default.fileExists(atPath: url.path) { try FileManager.default.removeItem(at: url) }
+      return
+    }
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     var directory = folder
     var flags = URLResourceValues()
     flags.isExcludedFromBackup = true
     try directory.setResourceValues(flags)
-    let bytes = try PropertyListEncoder().encode(draft)
     try bytes.write(to: url, options: [.atomic, .completeFileProtection])
   }
 }

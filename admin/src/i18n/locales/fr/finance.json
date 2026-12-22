@@ -1474,7 +1474,7 @@
       "saved": "Enregistré dans Finances.",
       "local": "Pas encore enregistré dans Finances. Remplissez les champs obligatoires pour enregistrer automatiquement.",
       "invalid": "Non enregistré. Corrigez les champs surlignés ; vos modifications sont toujours sur cet appareil.",
-      "storage": "Ce navigateur n’a pas pu conserver la copie de récupération. Gardez cette page ouverte. Aucune nouvelle requête ne sera envoyée avant son enregistrement.",
+      "storage": "La copie de récupération n’a pas pu être enregistrée sur cet appareil. Gardez cette page ouverte. Aucune nouvelle requête ne sera envoyée avant son enregistrement.",
       "unknown": "Le résultat d’une tentative précédente doit être vérifié. Les nouvelles modifications restent séparées.",
       "saving": "Enregistrement dans Finances…",
       "retry": "Aucun reçu n’est encore disponible. Vous pouvez réessayer la tentative d’origine sans la modifier.",

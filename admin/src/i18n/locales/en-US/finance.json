@@ -1474,7 +1474,7 @@
       "saved": "Saved to Finance.",
       "local": "Not yet saved to Finance. Complete the required fields to save automatically.",
       "invalid": "Not saved. Fix the highlighted fields; your changes are still on this device.",
-      "storage": "This browser could not keep the recovery copy. Keep this page open. No new request will be sent until the copy can be stored.",
+      "storage": "This device couldn’t save the recovery copy. Keep this page open. No new request will be sent until the copy can be stored.",
       "unknown": "An earlier attempt needs its outcome checked. New edits are kept separately.",
       "saving": "Saving to Finance…",
       "retry": "No receipt is available yet. You may retry the original unchanged attempt.",

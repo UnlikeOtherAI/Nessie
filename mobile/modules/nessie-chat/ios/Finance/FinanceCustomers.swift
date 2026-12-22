@@ -5,19 +5,42 @@ func customerCopy(_ key: String) -> String { financeCopy("live." + key) }
 
 struct FinanceCustomers: View {
   let session: FinanceSession
+  var allowCreation = false
+  var personOnly = false
+  @State private var creating: CustomerCreation?
+  @State private var changed = false
+  var choose: ((CustomerRow) -> Void)?
+  @State private var selectedRole = "business"
   @State private var search = ""
   @State private var query = ""
   @State private var cursors = [String]()
   @State private var fence = ChatValue.null
   @State private var version = 0
   private var target: CustomerAddress? { CustomerAddress(session.route.path) }
-  private var role: String { session.route.params["role"] ?? "business" }
+  private var role: String {
+    if choose != nil { return personOnly ? "person" : selectedRole }
+    return session.route.params["role"] ?? "business"
+  }
   private var selection: CustomerSearch { .init(role: role, query: query, cursors: cursors, source: fence) }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { version += 1 } }, content: {
+    if let choose {
+      directory.sheet(item: $creating) { source in
+        source.form(session, query: query) { candidate in
+          creating = nil
+          if let candidate, session.active { choose(candidate) } else { changed = true; reset() }
+        }
+      }
+    } else {
+      NessieScreen(surface: .grouped, onRefresh: { await MainActor.run { version += 1 } }, content: { directory })
+    }
+  }
+
+  @ViewBuilder private var directory: some View {
+    Group {
       if target == nil { filters }
-      let reader = CustomerRead(session: session, selection: selection, target: target)
+      if changed { NessieNotice(customerCopy("states.source_changed"), tone: .warning) }
+      let reader = CustomerRead(session: session, selection: selection, target: target, offerCreation: allowCreation)
       FinanceRead(session: session, retireOnRenewal: true, load: reader.load) { result, valid, refresh in
         if !result.state.isEmpty {
           problem(result, current: valid, refresh: refresh)
@@ -38,15 +61,24 @@ struct FinanceCustomers: View {
         let link = CustomerLink(reference: target.reference(session.api.organizationID))
         CustomerDocuments(session: session, link: link).id(version)
       }
-    })
+    }
   }
 
   @ViewBuilder private var filters: some View {
+    if !personOnly { tabs }
+    searchFields
+  }
+
+  private var tabs: some View {
     NessieTabStrip(selection: Binding(get: { role }, set: { next in
+      if choose != nil { reset(); selectedRole = next; search = ""; return }
       var params = session.route.params
       params["role"] = next
       session.open(financePath(CustomerAddress.root, params))
     }), tabs: ["business", "person"].map { NessieTab($0, customerCopy("roles." + $0)) })
+  }
+
+  private var searchFields: some View {
     NessieSection {
       NessieNotice(customerCopy("searchHint"))
       NessieTextField(customerCopy("searchClients"), text: $search)
@@ -54,11 +86,13 @@ struct FinanceCustomers: View {
         reset()
         query = search.trimmingCharacters(in: .whitespacesAndNewlines)
       }.disabled(search.utf16.count > 200)
-      if !query.isEmpty || role != "business" {
+      if !query.isEmpty || (role != "business" && !personOnly) {
         NessieButton(financeCopy("operations.audit.clearFilters")) {
           reset()
           search = ""
-          if role != "business" { session.open(withEntity(CustomerAddress.root)) }
+          if choose != nil {
+            selectedRole = "business"
+          } else if role != "business" { session.open(withEntity(CustomerAddress.root)) }
         }
       }
     }
@@ -78,6 +112,9 @@ struct FinanceCustomers: View {
   }
 
   @ViewBuilder private func inventory(_ result: CustomerRead.Result, current: @escaping () -> Bool) -> some View {
+    if let source = result.creation {
+      NessieButton(draftCopy("createClient")) { if current() { changed = false; creating = source } }.nessiePageMargin()
+    }
     if result.rows.isEmpty {
       NessieEmptyState(customerCopy(query.isEmpty ? "empty" : "searchEmpty"))
     } else {
@@ -85,7 +122,8 @@ struct FinanceCustomers: View {
         ForEach(result.rows) { row in
           let facts = row.fields.map(\.value) + [customerCopy("nativeId") + " · " + row.id]
           NessieListRow(title(row), subtitle: facts.joined(separator: " · "), accessory: .chevron) {
-            if current() { session.open(withEntity(row.link.financePath)) }
+            guard current() else { return }
+            if let choose { choose(row) } else { session.open(withEntity(row.link.financePath)) }
           }
         }
       }
@@ -101,7 +139,7 @@ struct FinanceCustomers: View {
                        refresh: @escaping () -> Void) -> some View {
     NessieSection {
       NessieNotice(customerCopy("states." + result.state), tone: .warning)
-      if ["not_found", "invalid_route", "binding_changed"].contains(result.state) {
+      if choose == nil && ["not_found", "invalid_route", "binding_changed"].contains(result.state) {
         NessieButton(customerCopy("chooseAgain")) { if current() { session.open(withEntity(CustomerAddress.root)) } }
       } else {
         NessieButton(financeSummaryCopy("retry")) {

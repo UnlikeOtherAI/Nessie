@@ -13,6 +13,7 @@ import works.nessie.ui.*
 @Composable
 internal fun DocumentTextPreview(
     session: PageSession, name: String, path: String, cache: File, kind: PreviewKind, close: () -> Unit,
+    onDisplayed: (() -> Unit)? = null, onFailure: (() -> Unit)? = null,
 ) {
     val copy = session.copy
     var retry by remember { mutableIntStateOf(0) }
@@ -40,6 +41,15 @@ internal fun DocumentTextPreview(
         }
     }
     val document = office
+    val displayed by rememberUpdatedState(onDisplayed)
+    val reportFailure by rememberUpdatedState(onFailure)
+    LaunchedEffect(document, text, failed) {
+        if (failed) reportFailure?.invoke()
+        else if (text != null || document != null) {
+            withFrameNanos { }
+            if (session.active()) displayed?.invoke()
+        }
+    }
     NessieSheet(name, true, close, subtitle = copy("Text preview").takeIf { kind == PreviewKind.Text },
         size = NessieSheetSize.Large) {
         when {

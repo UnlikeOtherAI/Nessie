@@ -9,7 +9,7 @@ internal fun PageSession.summaryText(name: String, vararg fields: Pair<String, A
     finance("financeNativeSummary." + name, *fields)
 
 @Composable
-internal fun FinanceHome(session: PageSession) {
+internal fun FinanceHome(session: PageSession, sessionId: String) {
     val actions = rememberActions()
     FinanceScreen(session, session.finance("title"), actions) {
         FinanceRead(session, actions, { session.financeHome() }) { home, current ->
@@ -19,7 +19,7 @@ internal fun FinanceHome(session: PageSession) {
                 layout = NessieStateLayout.Inline, onRetry = actions::refresh)
             if (home.entities.invalid) {
                 NessieErrorState(session.summaryText("state.invalid"), layout = NessieStateLayout.Inline)
-            } else FinanceDashboard(session, home, open)
+            } else FinanceDashboard(session, sessionId, home, current, open)
         }
     }
 }
@@ -54,12 +54,15 @@ private fun FinanceEntityStrip(session: PageSession, entities: FinanceEntities, 
 }
 
 @Composable
-private fun FinanceDashboard(session: PageSession, home: FinanceHomeData, open: (String) -> Unit) {
+private fun FinanceDashboard(
+    session: PageSession, sessionId: String, home: FinanceHomeData, current: () -> Boolean, open: (String) -> Unit,
+) {
     val path = home.entities::path
     val add = path("/finance/live/cash/receipts/edit/receipt")
     val drafts = path("/finance/live/invoices?tab=drafts")
-    if (home.drafts?.obj("actions")?.optBoolean("create") == true && (home.settings != null || home.ledgerId != null)) NessiePageMargin {
-        NessieButton(session.summaryText("drafts"), { open(drafts) }, fullWidth = true)
+    if (home.drafts?.obj("actions")?.optBoolean("create") == true && (home.settings != null || home.ledgerId != null)) {
+        val books = FinanceBooks(home.entities, home.context, home.drafts, home.failed)
+        NewFinanceDraft(session, sessionId, books, current)
     }
     if (home.first) {
         if (home.canWrite) NessieSection(title = session.summaryText("setup.account")) {

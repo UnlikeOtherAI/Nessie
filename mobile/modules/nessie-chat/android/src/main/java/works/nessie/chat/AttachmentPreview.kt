@@ -171,7 +171,7 @@ internal fun ScopedAttachmentPreview(
     val cache = LocalContext.current.cacheDir
     if (kind != PreviewKind.Pdf && kind != PreviewKind.Image) {
         key(session.route.owner, LocalGrantRevision.current, path, kind) {
-            DocumentTextPreview(session, name, path, cache, kind, onClose)
+            DocumentTextPreview(session, name, path, cache, kind, onClose, onDisplayed, onFailure)
         }
         return
     }

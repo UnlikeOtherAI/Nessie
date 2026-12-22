@@ -1,4 +1,5 @@
 import NessieUI
+import QuickLook
 import SwiftUI
 
 struct FinanceDownload: View {
@@ -7,6 +8,8 @@ struct FinanceDownload: View {
   let name: String
   let path: String
   let current: () -> Bool
+  var previewed: (() -> Void)?
+  @State private var previewURL: URL?
   @State private var busy = false
   @State private var shared: CompanionFile?
   @State private var temporary: CompanionFile?
@@ -18,6 +21,13 @@ struct FinanceDownload: View {
       NessieListRow(title, subtitle: name, accessory: .chevron) { download() }.disabled(busy)
     }
     .sheet(item: $shared, onDismiss: cleanup) { file in CompanionShareSheet(url: file.url) }
+    .quickLookPreview($previewURL)
+    .onChange(of: previewURL) { previous, next in
+      if previous != nil && next == nil {
+        if current() { previewed?() }
+        cleanup()
+      }
+    }
     .onDisappear(perform: cleanup)
     if let failure {
       if failure == "cashReports.confirmPayrollDownload" {
@@ -47,7 +57,14 @@ struct FinanceDownload: View {
         try await session.api.download("/api/v1/finance/" + path, to: file.url)
         guard current(), !Task.isCancelled else { return }
         temporary = file
-        shared = file
+        if previewed != nil {
+          guard QLPreviewController.canPreview(file.url as NSURL) else {
+            cleanup()
+            failure = "evidence.previewRequired"
+            return
+          }
+          previewURL = file.url
+        } else { shared = file }
       } catch {
         guard current(), !Task.isCancelled else { return }
         let error = error as? ChatFailure

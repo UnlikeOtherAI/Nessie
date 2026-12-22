@@ -72,12 +72,14 @@ private fun AdmittedFinancePage(session: PageSession) {
             session.uri.pathSegments.getOrNull(3) == "reconciliation" -> FinanceBank(session)
             session.uri.path == "/admin/finance" && (session.uri.getQueryParameter("section") ?: "banks") == "banks" -> BankConnections(session)
             session.uri.pathSegments.getOrNull(2) == "clients" -> FinanceCustomers(session)
+            session.uri.pathSegments.getOrNull(2) == "drafts" || (session.uri.path == "/finance/live/invoices" &&
+                session.uri.getQueryParameter("tab") == "drafts") -> FinanceDrafts(session, admitted.sessionId)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)
             session.uri.path?.startsWith(CASH_ROOT) == true &&
                 session.uri.getQueryParameter("tab") != "review" -> FinanceCashList(session)
-            session.uri.path in listOf("/finance", "/finance/live") -> FinanceHome(session)
+            session.uri.path in listOf("/finance", "/finance/live") -> FinanceHome(session, admitted.sessionId)
             session.uri.path == "/finance/live/payroll/time" ||
                 (session.uri.path == EMPLOYEE && session.uri.getQueryParameter("tab") == "time") ->
                 FinanceTime(session)

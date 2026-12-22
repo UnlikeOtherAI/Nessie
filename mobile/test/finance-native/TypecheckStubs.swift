@@ -6,6 +6,29 @@ func localizedText(_ key: String, table: String) -> String { key }
 func chatLocale() -> Locale { Locale(identifier: "en-GB") }
 func workDate(_ raw: String) -> Date? { ISO8601DateFormatter().date(from: raw) }
 
+// Existing Clients form is hosted by the app. Compile the Finance call against its public initializer.
+struct RecordsScope {
+  let kind: String
+  let provider: String
+  let team: String
+  let object: String
+  var profile: String { "" }
+  var base: String { "" }
+}
+
+struct RecordsForm: View {
+  let api: ChatAPI
+  let scope: RecordsScope
+  let catalog: ChatValue
+  let record: ChatValue
+  let suppliedSchema: ChatValue
+  let title: String
+  var initial: [String: ChatValue] = [:]
+  var context = "directory"
+  let done: (String, String) -> Void
+  var body: some View { EmptyView() }
+}
+
 final class ChatPalette: ObservableObject {
   let conversationTheme = NessieTheme.light
   let conversationStrings = NessieStrings()

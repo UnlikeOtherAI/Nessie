@@ -61,6 +61,49 @@ precondition(FinanceRoute("/finance/live/clients")?.section == .customers)
 precondition(FinanceRoute("/finance/live/clients?role=person")?.section == .customers)
 precondition(FinanceRoute("/finance/live/clients?role=broken") == nil)
 precondition(FinanceRoute("/finance/live/clients/deepcrm/bad") == nil)
+precondition(FinanceRoute("/finance/live/drafts/" + id + "?tab=lines")?.recordID == id)
+precondition(FinanceRoute("/finance/live/drafts/" + id + "?tab=unknown") == nil)
+precondition(FinanceRoute("/finance/live/drafts?afterId=" + id + "&trail=" + id)?.section == .drafts)
+precondition(FinanceRoute("/finance/live/drafts?trail=" + id) == nil)
+var invoiceDraft = DraftContent()
+precondition(!invoiceDraft.issues().isEmpty)
+invoiceDraft.select("billTo", role: "business", reference: .reference(["nativeRecordId": "cedar/uk+4"]))
+let copied: ChatValue = .object(["value": .string("Cedar"), "source": .object(["kind": .string("crm")])])
+invoiceDraft.raw = invoiceDraft.raw.settingField("billTo.commercial.legalName", copied)
+invoiceDraft["currency"] = "GBP"
+invoiceDraft["billTo.commercial.legalName"] = "Cedar"
+precondition(invoiceDraft.raw.atField("billTo.commercial.legalName") == copied)
+invoiceDraft["serviceLocation.address.lines.1"] = "Station"
+precondition(invoiceDraft.issues()["serviceLocation.address.countryCode"] != nil)
+invoiceDraft["serviceLocation.address.countryCode"] = "GB"
+precondition(invoiceDraft.normalized.atField("serviceLocation.address.lines.0.value").text == "Station")
+invoiceDraft.addLine()
+precondition(invoiceDraft.issues()["lines.0.tax"] == "tax")
+invoiceDraft["lines.0.description"] = "Fare"
+invoiceDraft["lines.0.quantity"] = "1.000001"
+invoiceDraft["lines.0.unitPrice"] = "23.40000001"
+invoiceDraft["lines.0.discountPercent"] = "100.000001"
+invoiceDraft.changeTax(0, mode: "none", rates: [])
+precondition(invoiceDraft.issues() == ["lines.0.discountPercent": "discountPercent"])
+invoiceDraft["lines.0.discountPercent"] = "0"
+let vat = DraftContent.rate().settingField("ratePercent", .string("20"))
+invoiceDraft.changeTax(0, mode: "inclusive", rates: [vat, DraftContent.rate()])
+precondition(invoiceDraft.issues()["lines.0.tax"] == "taxComponents")
+invoiceDraft.changeTax(0, mode: "inclusive", rates: [vat])
+precondition(invoiceDraft.issues().isEmpty)
+invoiceDraft["lines.0.quantity"] = "0"
+precondition(invoiceDraft.issues() == ["lines.0.quantity": "quantity"])
+invoiceDraft.remove("lines", at: 0)
+invoiceDraft.select("billTo", role: "person", reference: .reference(["nativeRecordId": "other"]))
+precondition(invoiceDraft["billTo.commercial.legalName"].isEmpty)
+precondition(FinanceRoute("/finance/live/drafts")?.section == .drafts)
+precondition(FinanceRoute("/finance/live/invoices?tab=drafts")?.section == .drafts)
+precondition(FinanceRoute("/finance/live/drafts?limit=100")?.section == .drafts)
+precondition(FinanceRoute("/finance/live/drafts/new") == nil)
+precondition(FinanceRoute("/finance/live/drafts?nativeObjectId=clients") == nil)
+precondition(FinanceRoute("/finance/live/invoices?tab=drafts&client=x") == nil)
+precondition(FinanceRoute("/finance/live/drafts?limit=0") == nil)
+precondition(FinanceRoute("/finance/live/drafts?trail=abc") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)

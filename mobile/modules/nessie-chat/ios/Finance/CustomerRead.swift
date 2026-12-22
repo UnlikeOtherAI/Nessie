@@ -13,10 +13,14 @@ struct CustomerLink: FinanceClientIdentity {
 struct CustomerRow: Identifiable {
   let link: CustomerLink
   let name: String
+  let data: ChatValue
+  let origin: ChatValue
   let fields: [ClientsFinanceContact]
   var id: String { link.reference["nativeRecordId"] ?? "" }
 
-  init(_ row: ChatValue, binding: ChatValue, role: ChatValue, target: CustomerAddress?) throws {
+  init(_ row: ChatValue, binding: ChatValue, role: ChatValue, target: CustomerAddress?, origin: ChatValue) throws {
+    self.data = row
+    self.origin = origin
     let ref = row["reference"]
     let id = ref["nativeRecordId"].text
     let object = ref["nativeObjectId"].text
@@ -46,6 +50,7 @@ struct CustomerRead {
   let session: FinanceSession
   let selection: CustomerSearch
   let target: CustomerAddress?
+  var offerCreation = false
   private let root = "/api/v1/finance/clients"
 
   struct Result {
@@ -54,6 +59,7 @@ struct CustomerRead {
     var source = ChatValue.null
     var state = ""
     var configure = false
+    var creation: CustomerCreation?
   }
 
   func load() async throws -> Result {
@@ -113,9 +119,12 @@ struct CustomerRead {
       provenance["catalogSchemaVersion"] == origin["catalogSchemaVersion"] else { throw CustomerError.changed }
     let rows = target == nil ? data["records"].items : [data["client"]]
     guard target != nil || data["records"] == .array(rows), rows.count <= 25 else { throw CustomerError.changed }
-    result.rows = try rows.map { try CustomerRow($0, binding: binding, role: role, target: target) }
+    result.rows = try rows.map { try CustomerRow($0, binding: binding, role: role, target: target, origin: provenance) }
     guard Set(result.rows.map(\.id)).count == rows.count else { throw CustomerError.changed }
     result.cursor = data["nextCursor"].text
+    if offerCreation && target == nil {
+      result.creation = try? await CustomerCreation.admit(session, binding: binding, role: role, origin: origin)
+    }
   }
 
   private func valid(_ source: ChatValue) -> Bool {

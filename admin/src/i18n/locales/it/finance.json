@@ -1474,7 +1474,7 @@
       "saved": "Salvato in Finanza.",
       "local": "Non ancora salvato in Finanze. Completa i campi obbligatori per salvare automaticamente.",
       "invalid": "Non salvato. Correggi i campi evidenziati; le modifiche sono ancora su questo dispositivo.",
-      "storage": "Il browser non ha potuto conservare la copia di recupero. Tieni aperta la pagina. Nessuna nuova richiesta sarà inviata finché la copia non sarà salvata.",
+      "storage": "Non è stato possibile salvare la copia di recupero su questo dispositivo. Tieni aperta la pagina. Nessuna nuova richiesta sarà inviata finché la copia non sarà salvata.",
       "unknown": "Occorre verificare l’esito di un tentativo precedente. Le nuove modifiche restano separate.",
       "saving": "Salvataggio in Finanza…",
       "retry": "Nessuna ricevuta ancora disponibile. Puoi ripetere il tentativo originale senza modificarlo.",
