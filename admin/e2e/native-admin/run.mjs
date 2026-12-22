@@ -329,6 +329,7 @@ async function check(browser, { platform, formFactor, width, received }, flowChe
     const supervisor = fixtures.supervision
     const conversations = ADMIN_URL + '/admin/people/' + supervisor.member + '/conversations?conversation='
     const painted = () => page.evaluate(() => window.probe.act(window.probe.owner, 'ready', ''))
+    const beforeReader = requests.length
     supervisor.admin = false
     await page.goto(conversations + supervisor.thread)
     await visible('denied')
@@ -357,6 +358,8 @@ async function check(browser, { platform, formFactor, width, received }, flowChe
     assert.equal(supervisor.fileReads.length, 1)
     assert.deepEqual(supervisor.reads.filter(part => part.endsWith('/attachments')),
       ['/conversations/' + supervisor.thread + '/messages/' + supervisor.message + '/attachments'])
+    assert.ok(!requests.slice(beforeReader).includes('/api/v1/identity/people'),
+      'The native reader must not mount the web People roster while awaiting its first frame')
     fixtures.todos.active = true
     await checkTodos({ page, tap, visible, command, send, notice, fixtures, base: ADMIN_URL })
     fixtures.todos.active = false
