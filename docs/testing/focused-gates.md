@@ -1,6 +1,6 @@
 # Focused verification gates
 
-**Native Admin.** Follow the [route inventory and focused checks](../plans/2026-12-21-native-admin.md#focused-checks) for shell admission, Android and iOS.
+**Native Admin.** Follow the [route inventory and focused checks](../done/2026-12-21-native-admin.md#focused-checks) for shell admission, Android and iOS.
 
 **Android phones and tablets.** Use the [Compose launch and route checks](android-compose-pages.md) for WebView deferral, scoped grants, Channels, Clients, Calendar, Mail and Dev.
 

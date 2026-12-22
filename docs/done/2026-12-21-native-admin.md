@@ -4,6 +4,29 @@ The Admin menu at `/admin` uses the shared native menu column. On wider layouts 
 The route inventory below follows the web router, including the older personal addresses. The Clients entries
 in the Admin menu keep their existing native Clients routes. Check those entries from Admin as well.
 
+## Verification on 22 December 2026
+
+The packaged Admin checks exercised 34 journeys on each of five simulated shells. Android phone and
+tablet, iPhone, iPad and unfolded iPhone landscape each received all 89 Admin presentations. The tests
+check the signed-in controller and the data sent to the app. Finance uses a separate native presenter.
+
+On the installed Android emulator and iPhone simulator, a local sample team covered the following flows.
+
+* Open Admin, filter Agents, browse and edit documents, go back and use the list again. Retry an export
+  after a failed download, save it through the system picker and check the ZIP contents.
+* Choose an invalid workflow and retry with a valid file. Move and connect steps, type `input.palette`,
+  reopen the saved draft and remove and restore the connection. Retry a failed theme preview with the
+  same archive, check both logos and cancel.
+* Enter Finance from Admin. Verify that no bank settings load until all four statements are accepted.
+  Switch from Banks to Categories and tags and check the requests received by the fixture.
+
+On an iPhone Duo simulator with the shell from `ca07741805` and Admin from `fe9f64f97e`, Step settings
+kept its validation message and then the typed expression across rotation. Folding the phone preserved
+the editor. Back returned to Workflows. Back from an agent's documents returned to a usable Agents list.
+
+The checks used test data. They do not establish production provider consent, live payments, delivery
+of verification codes or behaviour on physical devices. The action checklist below is for repeat testing.
+
 ## Delivery and verification
 
 * **Native** means SwiftUI and Compose presenters are wired. It does not certify device parity.
