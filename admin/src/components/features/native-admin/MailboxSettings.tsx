@@ -85,20 +85,8 @@ function EditForm({ initial, close, ...frame }: AccountFrame & {
   if (note) items.push({ id: 'locked', kind: 'notice', label: note })
   const form = 'edit'
   items.push({ id: 'label', kind: 'field', label: t('setup.nameConnection'), form, value: values.label })
-  for (const protocol of ['imap', 'smtp'] as const) {
-    const host = `${protocol}Host` as const
-    const port = `${protocol}Port` as const
-    const security = `${protocol}Security` as const
-    const disabled = !connection.canChangeServers
-    const leg = t(protocol === 'imap' ? 'setup.incoming' : 'setup.outgoing')
-    items.push({ id: host, form, kind: 'field', label: leg + ' · ' + t('setup.mailServer'), disabled, value: values[host] },
-      { id: port, form, kind: 'field', label: leg + ' · ' + t('setup.port'), value: values[port], disabled })
-    const label = leg + ' · ' + t('setup.security')
-    if (disabled) items.push({ id: security, kind: 'row', label, detail: values[security].toUpperCase() })
-    else items.push({ id: security, kind: 'select', selected: values[security], label,
-      choices: (['tls', 'starttls'] as const).map(id => ({ id, label: id.toUpperCase(),
-        run: () => set({ ...values, [security]: id }) })) })
-  }
+  items.push(...mailServers(form, t, values, (key, value) => set({ ...values, [key]: value }),
+    !connection.canChangeServers, false))
   items.push({ id: 'username', kind: 'field', form, label: t('setup.username'), value: values.username,
     disabled: !connection.canChangeUsername },
   { id: 'password', kind: 'secret', form, label: t('setup.password'), placeholder: t('edit.passwordKeep'),
@@ -119,4 +107,26 @@ function EditForm({ initial, close, ...frame }: AccountFrame & {
         fail(mailboxEditFailureMessage(cause, mailboxConnectionDiagnosis(cause), connection, t)) })
     } })
   return <AdminContent {...frame} items={items} />
+}
+
+export function mailServers(form: string, t: (key: string) => string, values: MailboxEditValues,
+  set: (key: 'imapSecurity' | 'smtpSecurity', value: MailboxEditValues['imapSecurity']) => void,
+  disabled: boolean, automatic: boolean) {
+  const items: AdminItem[] = []
+  for (const protocol of ['imap', 'smtp'] as const) {
+    const host = `${protocol}Host` as const
+    const port = `${protocol}Port` as const
+    const security = `${protocol}Security` as const
+    const leg = t(protocol === 'imap' ? 'setup.incoming' : 'setup.outgoing')
+    items.push({ id: host, form, kind: 'field', label: leg + ' · ' + t('setup.mailServer'), disabled, value: values[host] },
+      { id: port, form, kind: 'field', label: leg + ' · ' + t('setup.port'), value: values[port], disabled })
+    const label = leg + ' · ' + t('setup.security')
+    if (disabled) items.push({ id: security, kind: 'row', label, detail: values[security].toUpperCase() })
+    else items.push({ id: security, kind: 'select', selected: values[security], label,
+      choices: [
+        ...(automatic ? [{ id: '', label: t('setup.automatic'), run: () => set(security, '') }] : []),
+        ...(['tls', 'starttls'] as const).map(id => ({ id, label: id.toUpperCase(), run: () => set(security, id) })),
+      ] })
+  }
+  return items
 }

@@ -83,7 +83,7 @@ test('Admin is native only on matching installed shells and the declared team ro
     for (const [id, pattern] of Object.entries(NATIVE_ADMIN_PAGES)) {
       const idValue = '10101010-1111-4000-8000-010101010101'
       const path = pattern.replace(':key', 'paper-team').replace(':memberId', 'proof-reader')
-        .replace(':communicationId', 'mailbox%3A' + idValue).replace(/:[^/]+/g, idValue)
+        .replace(/:(communicationId|accountId)/, 'mailbox%3A' + idValue).replace(/:[^/]+/g, idValue)
       assert.equal(matchSurface(path)?.surface.root, '/admin')
       assert.equal(nativeAdminPage(path), id)
       assert.ok(isComposePage(path))

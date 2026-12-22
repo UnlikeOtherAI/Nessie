@@ -42,17 +42,19 @@ export function Tickets({ connectionId, onGone, ...frame }: Props & { onGone: ()
   } : undefined} />
 }
 
-export function CommsConnection({ connectionId, ...frame }: Props) {
+export function CommsConnection({ connectionId, permissions, ...frame }: Props & { permissions: boolean }) {
   const { t } = useTranslation('settingsConnections')
   const { state } = useAdminList()
   const connections = useCommsConnections()
   const row = connections.data?.connections.find(entry => entry.id === connectionId)
   const pending = state(connections, t('accountPage.loadError'), 'connection-')
   if (!row || pending) return <AdminContent {...frame} items={[...frame.items, ...pending ?? []]} />
-  return <Connection {...frame} connection={row} />
+  return <Connection {...frame} connection={row} permissions={permissions} />
 }
 
-function Connection({ connection, ...frame }: AccountFrame & { connection: CommsConnectionSummary }) {
+function Connection({ connection, permissions, ...frame }: AccountFrame & {
+  connection: CommsConnectionSummary; permissions: boolean
+}) {
   const { t: common } = useTranslation('common')
   const { state } = useAdminList()
   const {
@@ -60,7 +62,7 @@ function Connection({ connection, ...frame }: AccountFrame & { connection: Comms
     setPendingAction, error, isDisconnected, providerLabel, isGoogle, hasCatalog, gmailReadAvailable,
     calendarWriteAvailable, hasStandingGrant, signInAgain, keyValueItems,
   } = useCommsAccount(connection)
-  const [panel, edit] = useState<'permissions' | 'grants'>()
+  const [panel, edit] = useState<'permissions' | 'grants' | undefined>(permissions ? 'permissions' : undefined)
   const items: AdminItem[] = [...frame.items, { id: 'data', kind: 'row', label: t('card.statusData'),
     detail: hasCatalog ? t('card.providerManaged', { provider: providerLabel })
       : connection.grantedScopes.join(', ') }]

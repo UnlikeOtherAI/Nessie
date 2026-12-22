@@ -13,14 +13,16 @@ const failureKey: Record<string, string> = {
   MESSAGE_NOT_RECEIVED: 'delivery', ADDRESS_IN_USE: 'existing', CHALLENGE_UNAVAILABLE: 'unavailable',
   SEND_IN_PROGRESS: 'sendInProgress', SIGN_IN_FAILED: 'loginFailed', SHARE_EXPIRED: 'expired', TEAM_MEMBERSHIP_REQUIRED: 'membershipRequired',
 }
-export const useShareMailbox = (source: PrivateMailSource) => {
+export const useShareMailbox = (source: PrivateMailSource, options?: {
+  reviewed: boolean; onDismiss: () => void; onPermissions: () => void
+}) => {
   const { t } = useTranslation('settingsConnections')
   const { search } = useLocation()
   const navigate = useOpenRoute()
   const consent = useAuthorizeCommsConnection()
   const shares = useMailboxShares()
   const change = useChangeMailboxShare()
-  const [open, setOpen] = useState(() => new URLSearchParams(search).get('reviewChannel') === 'team')
+  const [open, setOpen] = useState(() => !options?.reviewed && new URLSearchParams(search).get('reviewChannel') === 'team')
   const [password, setPassword] = useState('')
   const [failed, setFailed] = useState('')
   const review = useMailboxShareReview(source, open)
@@ -29,7 +31,13 @@ export const useShareMailbox = (source: PrivateMailSource) => {
     row.own && row.sourceKind === source.kind && row.sourceId === source.id)
   const team = shares.data?.teamName
   const busy = change.isPending || consent.isPending
-  const dismiss = () => { setOpen(false); setPassword(''); setFailed(''); change.reset() }
+  const dismiss = () => {
+    setOpen(false)
+    setPassword('')
+    setFailed('')
+    change.reset()
+    options?.onDismiss()
+  }
   const showError = (error: unknown) => {
     const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : ''
     setFailed(failureKey[code] ?? 'failed')
@@ -53,7 +61,8 @@ export const useShareMailbox = (source: PrivateMailSource) => {
       if (source.kind === 'gmail' && !checked.canShare) {
         if (!checked.consent?.length) {
           dismiss()
-          requestAnimationFrame(() => document.getElementById('google-mail-permissions')?.focus())
+          if (options) options.onPermissions()
+          else requestAnimationFrame(() => document.getElementById('google-mail-permissions')?.focus())
           return
         }
         const address = new URL(window.location.href)

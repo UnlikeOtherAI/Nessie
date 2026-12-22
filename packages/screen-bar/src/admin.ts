@@ -5,6 +5,8 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  connections: '/admin/connections',
+  newEmail: '/admin/email-addresses/new',
   emailAccount: '/admin/email-addresses/:accountId',
   companyAccount: '/admin/connections/:accountId',
   googleAccount: '/admin/personal/google/:accountId',
@@ -231,6 +233,7 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (page === 'googleAccount' || page === 'personalAccount') {
     return params.size === 1 && params.get('reviewChannel') === 'team' ? page : undefined
   }
+  if (page === 'newEmail') return params.size === 1 && params.get('clients') === '1' ? page : undefined
   if (page === 'apps') {
     for (const [key, value] of params) {
       if (params.getAll(key).length !== 1) return

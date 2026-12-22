@@ -58,6 +58,10 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Personal, Google, company and email account details share one native screen. Recheck access diagnostics, transfer, mailbox settings, provider approval, file previews and return paths on hardware.
 
+* New email uses the shared discovery, provider sign-in, manual setup and connection diagnosis. Credentials are read on explicit submit. An unsuccessful connection requires re-entry. Clients-only links skip agent grants.
+
+* Company connections shows the selected team and organisation accounts to administrators, including mailbox setup, cloud browser home pages and app locks.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -132,12 +136,12 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/phone-numbers/:numberId` | `SmsNumberPage` | Native |
 | `/admin/teams/:teamId/phone-numbers/:numberId` | `SmsTeamNumberPage` | Native |
 | `/admin/email-addresses` | `EmailAddressesPage` | Hosted |
-| `/admin/email-addresses/new` | `AddEmailAddressPage` | Hosted |
+| `/admin/email-addresses/new` | `AddEmailAddressPage` | Native |
 | `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Native |
 | `/admin/enterprise` | `EnterprisePage` | Native |
 | `/admin/organisation` | `OrganizationPage` | Hosted |
 | `/admin/models` | `ModelsPage` | Native |
-| `/admin/connections` | `CompanyConnectionsPage` | Hosted |
+| `/admin/connections` | `CompanyConnectionsPage` | Native |
 | `/admin/connections/:accountId` | `CompanyAccountPage` | Native |
 | `/admin/keys` | `KeysPage` | Redirect to Security → Access keys |
 | `/admin/usage` | `UsagePage` | Native |

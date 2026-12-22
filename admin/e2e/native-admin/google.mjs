@@ -56,6 +56,9 @@ export async function checkGoogle({ page, tap, visible, command, notice, base })
   let allowed = false
   const calls = []
   const agent = { agentId: id, name: 'Jack', visibility: 'team', role: null, tools: 'off', allowed }
+  await page.route('**/api/v1/comms/mailbox-shares', route =>
+    reply(route, { teamName: 'Proof', canApprove: false, requests: [] }))
+  await page.route('**/api/v1/comms/connections', route => reply(route, { connections: [] }))
   await page.route(path, route => reply(route, { account: accounts[0], usedIn }))
   await page.route('**/api/v1/identity/accounts/access-check-capability', route => reply(route, { allowed: false }))
   await page.route(path + '/agents', route => reply(route, { subjectId: accounts[0].id, canManage: true,

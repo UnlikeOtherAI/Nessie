@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { useSearchParams } from 'react-router-dom'
+import { useLocation, useSearchParams } from 'react-router-dom'
 import type { TaskSetAction, TaskSetCreate, TaskSetItemRecord, TaskSetUpdate } from '@nessie/schemas'
 import { usePagedList } from '../../../facades/pagination/usePagedList'
 import { localInferenceKeys } from '../../../facades/local-inference/keys'
@@ -17,6 +17,7 @@ export function useBatchJob(taskSetId: string) {
   const action = useTaskSetAction(taskSetId)
   const update = useUpdateTaskSet(taskSetId)
   const [params, setParams] = useSearchParams()
+  const { state } = useLocation()
   const [adding, setAdding] = useState(false)
   const itemId = params.get('item') ?? undefined
   const rows = usePagedList<TaskSetItemRecord>({ preferenceKey: 'task-set-items',
@@ -34,7 +35,7 @@ export function useBatchJob(taskSetId: string) {
     if (id) next.set('item', id)
     else next.delete('item')
     return next
-  }, { replace: true })
+  }, { replace: true, state })
   const editable = Boolean(set && ['draft', 'ready', 'paused', 'blocked'].includes(set.status)
     && !set.currentItemId)
   const actions: PageHeaderButtonAction[] = []

@@ -10,16 +10,18 @@ import { AdminContent, useAdminList } from './AdminContent'
 
 type MailProps = AccountFrame & { source: PrivateMailSource }
 
-export function Sharing({ source, children, ...frame }: MailProps & {
-  children: (content: AccountFrame) => ReactElement
+export function Sharing({ source, children, reviewed, onDismiss, ...frame }: MailProps & {
+  reviewed: boolean; onDismiss: () => void
+  children: (content: AccountFrame, permissions?: boolean) => ReactElement
 }) {
+  const [permissions, showPermissions] = useState(false)
   const {
     t, team, allowed, open, setOpen, failed, cancel, confirm, busy, review, checked, pending, needsPassword, action,
-  } = useShareMailbox(source)
+  } = useShareMailbox(source, { reviewed, onDismiss, onPermissions: () => showPermissions(true) })
   if (!team || !allowed) return children(frame)
   const launch = t('mailShare.start', { team })
-  const items: AdminItem[] = [...frame.items, { id: 'share', kind: 'button', label: launch, run: () => setOpen(true) }]
-  if (!open) return children({ ...frame, items })
+  const items: AdminItem[] = [...frame.items, { id: 'share', kind: 'button', label: launch, run: () => { showPermissions(false); setOpen(true) } }]
+  if (!open) return children({ ...frame, items }, permissions)
   const body: AdminItem[] = []
   const close = () => void cancel()
   if (review.isError) body.push({ id: 'error', kind: 'notice', label: t('mailShare.failed'), tone: 'danger' })

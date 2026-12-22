@@ -14,6 +14,11 @@ export async function checkBatch({ page, tap, command, send, visible, notice, ba
   await page.route('**/api/v1/knowledge/spaces?*', route => route.fulfill({
     json: { data: [], meta: { total: 0, nextCursor: null, prevCursor: null, hasMore: false } },
   }))
+  for (const path of ['workflows', 'workflows/workflow-installations', 'workflows/triggers']) {
+    await page.route('**/api/v1/' + path + '?*', route => route.fulfill({
+      json: { data: [], meta: { total: 0, nextCursor: null, prevCursor: null, hasMore: false } },
+    }))
+  }
   const work = []
   const writes = []
   await page.route('**/api/v1/tasks/task-sets**', route => {
@@ -32,7 +37,7 @@ export async function checkBatch({ page, tap, command, send, visible, notice, ba
       writes.push([part, input])
       if (part === '') return result(Object.assign(set, input))
       if (part === '/' + id + '/items') {
-        work.push({ ...input.items[0], id: item, taskSetId: id, sequence: 1, status: 'pending', attempts: 0,
+        work.push({ ...input.items[0], id: item, taskSetId: id, sequence: 1, status: 'pending', attempts: 0, dependencies: [],
           sourceLocator: null, createdAt: time, statusChangedAt: time, reason: null, result: null, outputPageId: null })
         set.totalItems = work.length
         return result(work)

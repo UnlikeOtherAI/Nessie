@@ -52,7 +52,9 @@ export function AccountCheck({ target, ...frame }: Frame & { target: CheckAccess
   return <AdminContent {...frame} items={items} />
 }
 
-export function AccountAgents({ accountId, ...frame }: Frame & { accountId: string }) {
+export function AccountAgents({ accountId, proceed, ...frame }: Frame & {
+  accountId: string; proceed?: { label: string; run: () => void }
+}) {
   const { t } = useTranslation('settingsConnections')
   const { t: common } = useTranslation('common')
   const { t: settings } = useTranslation('settings')
@@ -86,6 +88,7 @@ export function AccountAgents({ accountId, ...frame }: Frame & { accountId: stri
       else items.push({ id, kind: 'row', label, detail, run: () => void open('/admin/agents/' + id) })
     }
   }
+  if (proceed) items.push({ id: 'continue', kind: 'button', primary: true, disabled: write.isPending, ...proceed })
   return <AdminContent {...frame} items={items} />
 }
 

@@ -76,3 +76,12 @@ test('native account links use a listed subject and only admit the provider retu
     }
   }
 })
+
+test('mailbox setup is bound to the current team and accepts only the Clients variant', () => {
+  const path = '/admin/email-addresses/new'
+  assert.equal(nativeAdminPage(path), 'newEmail')
+  assert.equal(nativeAdminPage(path + '?clients=1'), 'newEmail')
+  for (const query of ['?clients=1&clients=1', '?clients=1&teamId=other', '?clients=2', '?scope=user']) {
+    assert.equal(nativeAdminPage(path + query), undefined)
+  }
+})

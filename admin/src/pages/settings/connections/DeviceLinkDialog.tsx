@@ -71,6 +71,7 @@ export const useDeviceSignIn = ({
   // without re-running the effect every time the phase changes.
   const stateTokenRef = useRef<string | null>(null)
   const startedRef = useRef(false)
+  const mounted = useRef(true)
   // React Query builds a fresh result object on every render, so a mutation in
   // a dependency array re-runs its effect on every render. That is what turned
   // the abandon-on-unmount cleanup below into a cancel storm — it tombstoned
@@ -93,6 +94,10 @@ export const useDeviceSignIn = ({
         ...(subscriptionId ? { subscriptionId } : {}),
       })
       .then((start) => {
+        if (!mounted.current) {
+          void links.current.cancel.mutateAsync(start.stateToken).catch(() => undefined)
+          return
+        }
         stateTokenRef.current = start.stateToken
         setPhase({ kind: 'waiting', start })
       })
@@ -158,9 +163,13 @@ export const useDeviceSignIn = ({
 
   // Abandoning the dialog abandons the flow: the parked credential is
   // tombstoned rather than left waiting for a confirmation that never comes.
-  useEffect(() => () => {
-    const token = stateTokenRef.current
-    if (token) void links.current.cancel.mutateAsync(token).catch(() => undefined)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      const token = stateTokenRef.current
+      if (token) void links.current.cancel.mutateAsync(token).catch(() => undefined)
+    }
   }, [])
 
   const dismiss = () => {

@@ -63,6 +63,7 @@ function Detail({ publish, detail, home }: AdminPublisher & { detail: AccountDet
   const programs = useOpenPrograms()
   const check = useAccessCheckCapability()
   const [part, select] = useState<Part>()
+  const [reviewed, markReviewed] = useState(false)
   const used = useAccountLinks(detail.usedIn)
   const { account } = detail
   const { id: accountId, label: address, kind, service, actions, scope } = account
@@ -110,9 +111,9 @@ function Detail({ publish, detail, home }: AdminPublisher & { detail: AccountDet
     if (part === 'signature' && mail) return <AccountSignature {...inner} accountId={accountId} address={address} />
     if (part === 'transfer' && transfer) return <GoogleTransfers {...inner} source={source} />
   }
-  const controls = (content: AccountFrame): ReactElement => {
+  const controls = (content: AccountFrame, permissions = false): ReactElement => {
     switch (kind) {
-      case 'comms': return <CommsConnection {...content} connectionId={connectionId} />
+      case 'comms': return <CommsConnection {...content} connectionId={connectionId} permissions={permissions} />
       case 'tickets': return <Tickets {...content} connectionId={connectionId} onGone={onGone} />
       case 'ai-plan': return <AccountPlan {...content} subscriptionId={connectionId} onGone={onGone} />
       case 'mailbox': return <MailboxSettings {...content} connectionId={connectionId}
@@ -127,5 +128,6 @@ function Detail({ publish, detail, home }: AdminPublisher & { detail: AccountDet
       }]} />
     }
   }
-  return canShare ? <Sharing {...frame} source={source}>{controls}</Sharing> : controls(frame)
+  return canShare ? <Sharing {...frame} source={source} reviewed={reviewed}
+    onDismiss={() => markReviewed(true)}>{controls}</Sharing> : controls(frame)
 }
