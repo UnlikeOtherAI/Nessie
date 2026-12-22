@@ -71,7 +71,7 @@ function Strip({ publish, items: tabs, banner }: AdminPublisher & { items: Admin
     await mutation.mutateAsync({ text: text.trim(), linkUrl: link.trim() || null, active })
   })
   const change = (values: FormValues) => {
-    const next = { text: values.text, link: values.link, active: draft.active }
+    const next = { text: values.text!, link: values.link!, active: draft.active }
     set(next)
     touch(true)
     save.saveAfterRest(next)

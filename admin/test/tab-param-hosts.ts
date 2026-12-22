@@ -3,6 +3,7 @@
 export const hosts: ReadonlyArray<readonly [string, string]> = [
   ['../src/components/features/channels/workspace/useChannelTab.ts', 'tab'],
   ['../src/components/features/native-admin/Announcements.tsx', 'tab'],
+  ['../src/components/features/model-tiers/useTierCatalogue.ts', 'tab'],
   ['../src/pages/AppDetailPage.tsx', 'tab'],
   ['../src/pages/AppsPage.tsx', 'tier'],
   ['../src/components/features/apps/useAppCatalogue.ts', 'filter'],

@@ -11,11 +11,11 @@ import { AdminContent, useAdminList } from './AdminContent'
 type Props = AdminScreen & AdminPublisher & { work: SkillWorkspace }
 
 export function skillReader(work: SkillWorkspace, page: PlatformSkillPage): AdminItem[] {
-  const { t, navigate, skillHome, go } = work
+  const { t: skills, navigate, skillHome, go } = work
   const body = page.latestVersion?.body ?? ''
   const items: AdminItem[] = [
-    { id: 'edit', kind: 'button', label: t('edit'), primary: true, run: () => go({ edit: '1' }) },
-    { id: 'history', kind: 'button', label: t('history'), run: () => go({ history: '1' }) },
+    { id: 'edit', kind: 'button', label: skills('edit'), primary: true, run: () => go({ edit: '1' }) },
+    { id: 'history', kind: 'button', label: skills('history'), run: () => go({ history: '1' }) },
     { id: 'body', kind: 'markdown', value: body },
   ]
   // Resolve bundle links only against this skill's active tree. External links
@@ -26,13 +26,13 @@ export function skillReader(work: SkillWorkspace, page: PlatformSkillPage): Admi
     if (target) references.set(target.id, target)
   }
   for (const target of references.values()) items.push({ id: 'ref-' + target.id, kind: 'row',
-    label: target.title, detail: t('references'), run: () => void navigate(skillHome + '/pages/' + target.id) })
-  items.push({ id: 'archive', kind: 'button', danger: true, label: t('archive'), run: () => work.setArchiveOpen(true) })
+    label: target.title, detail: skills('references'), run: () => void navigate(skillHome + '/pages/' + target.id) })
+  items.push({ id: 'archive', kind: 'button', danger: true, label: skills('archive'), run: () => work.setArchiveOpen(true) })
   return items
 }
 
 export function SkillHistory({ work, page, ...screen }: Props & { page: PlatformSkillPage }) {
-  const { t, i18n } = useTranslation('knowledgeContent')
+  const { t: docs, i18n } = useTranslation('knowledgeContent')
   const history = usePlatformSkillVersions(page.skillId, page.id, true)
   usePlatformSkillDenial(history.query.error)
   const { state, footer } = useAdminList()
@@ -46,14 +46,14 @@ export function SkillHistory({ work, page, ...screen }: Props & { page: Platform
   if (work.error) items.push({ id: 'failure', kind: 'notice', tone: 'danger', label: work.error })
   if (!pending && version) {
     items.push(
-      { id: 'versions', kind: 'select', label: t('versions'), selected: version.id,
-        choices: history.items.map(row => ({ id: row.id, label: t('versionNumber', { number: row.versionNumber }),
+      { id: 'versions', kind: 'select', label: docs('versions'), selected: version.id,
+        choices: history.items.map(row => ({ id: row.id, label: docs('versionNumber', { number: row.versionNumber }),
           run: () => select(row.id) })) },
-      { id: 'version', kind: 'row', label: t('versionCreatedBy', {
+      { id: 'version', kind: 'row', label: docs('versionCreatedBy', {
         date: new Date(version.createdAt).toLocaleString(i18n.language), author: work.t(`author.${version.authorType}`),
       }), detail: version.changeComment ?? undefined },
       { id: 'content', kind: 'markdown', value: version.body },
-      { id: 'restore', kind: 'button', primary: true, label: t('restoreAsNewVersion'),
+      { id: 'restore', kind: 'button', primary: true, label: docs('restoreAsNewVersion'),
         disabled: work.mutation.isPending || version.id === page.latestVersion?.id,
         run: () => work.operate({ method: 'post', path: skillPath(page.skillId) + '/pages/' + page.id + '/restore',
           body: { versionId: version.id, revision: page.revision }, result: 'page' },
@@ -65,7 +65,7 @@ export function SkillHistory({ work, page, ...screen }: Props & { page: Platform
 }
 
 export function SkillEditor({ work, publish }: Props) {
-  const { t } = useTranslation('knowledgeContent')
+  const { t: docs } = useTranslation('knowledgeContent')
   const { page, folder, skill, pages, editorDraftIdentity, params, closeEditor } = work
   const isFolder = page?.kind === 'folder'
   const key = draftKey('kb-page', editorDraftIdentity)
@@ -80,14 +80,14 @@ export function SkillEditor({ work, publish }: Props) {
     mounted.current = true
     return () => { mounted.current = false }
   }, [])
-  const fields = (values: FormValues) => ({ ...readDraft(), title: values.title, body: values.body ?? '',
+  const fields = (values: FormValues) => ({ ...readDraft(), title: values.title!, body: values.body ?? '',
     changeComment: values.comment ?? '' })
   const change = (values: FormValues) => {
     setDraft(fields(values))
     warn(false)
   }
   const submit = async (values: FormValues) => {
-    if (sending || !values.title.trim()) { warn(!values.title.trim()); return }
+    if (sending || !values.title!.trim()) { warn(!values.title!.trim()); return }
     const submitted = fields(values)
     setDraft(submitted)
     lock(true)
@@ -115,7 +115,7 @@ export function SkillEditor({ work, publish }: Props) {
   const form = 'document'
   const items: AdminItem[] = [
     { id: 'title', kind: 'field', form, value: draft.title, required: true, limit: 160, disabled: sending,
-      label: t('documentTitle'), error: missing ? t('titleRequired') : undefined, run: change },
+      label: docs('documentTitle'), error: missing ? docs('titleRequired') : undefined, run: change },
     { id: 'parent', kind: 'select', label: work.t('location'), selected: draft.parentPageId ?? 'root',
       choices: [{ id: 'root', label: skill?.name ?? work.t('title'),
         run: () => { if (!sending) setDraft(value => ({ ...value, parentPageId: null })) } },
@@ -123,15 +123,15 @@ export function SkillEditor({ work, publish }: Props) {
         run: () => { if (!sending) setDraft(value => ({ ...value, parentPageId: row.id })) } }))] },
   ]
   if (!isFolder) items.push(
-    { id: 'body', kind: 'area', form, label: t('documentBody'), value: draft.body, disabled: sending,
+    { id: 'body', kind: 'area', form, label: docs('documentBody'), value: draft.body, disabled: sending,
       limit: 200_000, run: change },
-    { id: 'comment', kind: 'field', form, label: t('changeComment'), value: draft.changeComment,
+    { id: 'comment', kind: 'field', form, label: docs('changeComment'), value: draft.changeComment,
       disabled: sending, limit: 500, run: change })
   if (work.error) items.push({ id: 'failure', kind: 'notice', tone: 'danger', label: work.error })
   items.push(
-    { id: 'save', kind: 'submit', form, label: t(page ? 'saveVersion' : 'save'), disabled: sending,
+    { id: 'save', kind: 'submit', form, label: docs(page ? 'saveVersion' : 'save'), disabled: sending,
       primary: true, run: values => void submit(values) },
     { id: 'cancel', kind: 'button', label: work.t('cancel'), disabled: sending, run: closeEditor })
   return <AdminContent publish={publish} items={items} title={isFolder ? work.t('editFolder')
-    : t(page ? 'editDocument' : 'newDocument')} />
+    : docs(page ? 'editDocument' : 'newDocument')} />
 }

@@ -37,7 +37,7 @@ export function SkillImport({ work, ...screen }: Props) {
   const close = () => { if (!pending) done() }
   const items: AdminItem[] = [
     { id: 'commit', kind: 'field', form: 'import', value: commit, limit: 40, label: t('importCommit'),
-      required: true, detail: t('importHelp'), disabled: pending, run: values => update(values.commit) },
+      required: true, detail: t('importHelp'), disabled: pending, run: values => update(values.commit!) },
   ]
   if (preview) for (const skill of preview.skills) {
     const slug = skill.slug
@@ -84,7 +84,7 @@ export function SkillDetails({ work, ...screen }: Props) {
     }
   }
   const create = async (values: FormValues) => {
-    const input = { ...draft, name: values.name.trim(), description: values.description.trim() }
+    const input = { ...draft, name: values.name!.trim(), description: values.description!.trim() }
     set(input)
     attempt(true)
     if (!valid(input) || skill) return
@@ -97,7 +97,7 @@ export function SkillDetails({ work, ...screen }: Props) {
   const pending = !skill && work.mutation.isPending
   const close = () => { if (!pending) work.setDetailsOpen(false) }
   const fields = { form: 'details', disabled: pending, required: true,
-    run: (values: FormValues) => edit({ name: values.name, description: values.description }) }
+    run: (values: FormValues) => edit({ name: values.name!, description: values.description! }) }
   const items: AdminItem[] = [
     { ...fields, id: 'name', kind: 'field', label: t('name'), value: draft.name, limit: 120,
       error: attempted && !draft.name.trim() ? common('required') : undefined },
@@ -160,8 +160,8 @@ export function SkillCategories({ work, ...screen }: Props) {
       { id: key, form: key, kind: 'field', value: names[key] ?? row.name, limit: 120, label: t('name'), required: true,
         error: names[key] !== undefined && !names[key].trim() ? common('required') : undefined,
         run: values => {
-          setNames(current => ({ ...current, [key]: values[key] }))
-          rename.saveAfterRest({ [row.id]: { name: values[key], revision: row.revision } })
+          setNames(current => ({ ...current, [key]: values[key]! }))
+          rename.saveAfterRest({ [row.id]: { name: values[key]!, revision: row.revision } })
         } },
       { id: 'move-' + key, kind: 'select', label: t('moveBeforeArchive'), selected: selected || 'none',
         choices: [{ id: 'none', label: t('emptyCategoryOnly'), run: () => move({ ...destinations, [row.id]: '' }) },
@@ -172,7 +172,7 @@ export function SkillCategories({ work, ...screen }: Props) {
   }
   const field = 'new-' + version
   const add = async (values: FormValues) => {
-    const name = values[field].trim()
+    const name = values[field]!.trim()
     warn(!name)
     if (!name || busy) return
     await mutation.mutateAsync({ method: 'post', path, result: 'category', body: { name } })

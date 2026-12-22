@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkModelPlan } from './model-plan.mjs'
 import { checkModelProfiles } from './model-profiles.mjs'
 import { checkSkills } from './skills.mjs'
 import { checkAnnouncements } from './announcements.mjs'
@@ -28,7 +29,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'superModels', 'modelProfiles', 'skills', 'skill', 'skillPage', 'announcements', 'push', 'cloudBrowsers', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -319,7 +320,7 @@ try {
   const browser = await launchBrowser()
   try {
     const failures = []
-    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkModelProfiles, checkSkills, checkAnnouncements, checkBatch, checkPhoneNumbers,
+    const flows = [checkApps, checkGoogle, checkPricing, checkCloudBrowsers, checkPush, checkModelPlan, checkModelProfiles, checkSkills, checkAnnouncements, checkBatch, checkPhoneNumbers,
       checkUsage, checkTools, null]
     for (const flowCheck of flows) {
       for (const [platform, tablet] of [['android', 'tablet'], ['ios', 'ipad']]) {

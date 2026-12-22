@@ -56,5 +56,6 @@ export function useProfileEditor(
     })
   }
 
-  return { draft, creating, autosave, change, create, existing, flush, leave, refusal, reset, complete: complete(draft) }
+  return { draft, creating, autosave, change, create, existing, flush, leave, refusal, reset,
+    complete: complete(draft) }
 }

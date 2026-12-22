@@ -25,6 +25,7 @@ const PushCredentials = lazy(() => import('../../components/features/native-admi
 const Announcements = lazy(() => import('../../components/features/native-admin/Announcements'))
 const PlatformSkills = lazy(() => import('../../components/features/native-admin/PlatformSkills'))
 const ModelProfiles = lazy(() => import('../../components/features/native-admin/ModelProfiles'))
+const SuperModels = lazy(() => import('../../components/features/native-admin/SuperModels'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -81,6 +82,7 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  superModels: SuperModels,
   modelProfiles: ModelProfiles,
   skillPage: PlatformSkills,
   skill: PlatformSkills,
@@ -114,6 +116,7 @@ const pages = {
   overview: Overview, teams: Teams, enterprise: Enterprise, superUsers: SuperUsers,
 }
 const restricted = new Set<NativeAdminPage>([
+  'superModels',
   'modelProfiles',
   'skillPage',
   'skill',
@@ -138,6 +141,10 @@ function Restricted({ page, publish }: { page: NativeAdminPage } & AdminPublishe
   const { t: announcements } = useTranslation('announcements')
   const { t: skills } = useTranslation('platformSkills')
   const { t: models } = useTranslation('aiModels')
+  if (page === 'superModels') {
+    return <AdminContent title={models('plan.title')} publish={publish}
+      items={[{ kind: 'empty', id: 'denied', label: common('superAdminAccessRequired') }]} />
+  }
   if (page === 'modelProfiles') {
     return <AdminContent title={models('profiles.title')} publish={publish}
       items={[{ kind: 'empty', id: 'denied', label: models('profiles.refused') }]} />

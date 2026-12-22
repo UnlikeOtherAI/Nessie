@@ -52,6 +52,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Model profiles are available to platform operators only. Confirm that routing remains intact on older multi-stage profiles and that creating a profile requires both a name and a model.
 
+* The AI model plan and model catalogue are operator-only. Check all six tiers for each residency, withdrawn models, effort changes, estimate inputs and the billed model test using fixtures only.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -149,7 +151,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/access-rules` | `PolicyPage` | Hosted |
 | `/admin/advanced/announcements` | `AnnouncementsPage` | Native |
 | `/admin/advanced/pricing` | `ModelPricingPage` | Native |
-| `/admin/advanced/models` | `SuperModelsPage` | Hosted |
+| `/admin/advanced/models` | `SuperModelsPage` | Native |
 | `/admin/advanced/model-profiles` | `ModelProfilesPage` | Native |
 | `/admin/advanced/telemetry` | `TelemetryPage` | Native |
 | `/admin/advanced/skills` | `PlatformSkillsPage` | Native |

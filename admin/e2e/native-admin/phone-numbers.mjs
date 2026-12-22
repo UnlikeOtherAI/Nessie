@@ -55,7 +55,8 @@ export async function checkPhoneNumbers({ page, tap, visible, command, send, not
   await page.waitForFunction(() => !window.probe.screen.sheet
     && window.probe.screen.items.some(row => row.id === 'application-0' && !row.choices))
   assert.deepEqual(writes, [{ revision: 4 }])
-  const team = '44444444-4444-4444-8444-444444444444'
+  const team = fixtures.teamId
+  assert.ok(team && team !== id)
   const number = { id, revision: 2, number: '+442079460018', name: 'Studio', description: '',
     country: 'GB', businessId: id, businessName: 'Maple', applicationId: id, teamId: team,
     teamName: 'Delivery', agentId: null, agentName: null, automaticReplies: false,

@@ -78,7 +78,7 @@ export default function PlatformSkills({ publish }: AdminPublisher) {
       { id: 'title', kind: 'field', form: 'folder', label: t('name'), value: '', required: true, limit: 160 },
       { id: 'create', kind: 'submit', form: 'folder', primary: true, disabled: busy, label: t('newFolder'),
         run: values => work.operate({ method: 'post', path: skillPath(skill.id) + '/pages', result: 'page',
-          body: { kind: 'folder', title: values.title.trim(), parentPageId: folder?.id ?? null } }, close) },
+          body: { kind: 'folder', title: values.title!.trim(), parentPageId: folder?.id ?? null } }, close) },
       { id: 'cancel', kind: 'button', label: t('cancel'), disabled: busy, run: close },
     ] }
   } else if (skill && (work.withdrawOpen || work.archiveOpen)) {
@@ -126,7 +126,7 @@ function catalogue(work: SkillWorkspace): AdminItem[] {
     { id: 'categories', kind: 'button', label: t('manageCategories'), run: () => work.setCategoriesOpen(true) },
     { id: 'query-' + search, form: 'search', kind: 'field', label: t('search'), value: search, limit: 200 },
     { id: 'search', form: 'search', kind: 'submit', label: t('search'),
-      run: values => filters({ query: values['query-' + search].trim() || null }) },
+      run: values => filters({ query: values['query-' + search]!.trim() || null }) },
     { id: 'category', kind: 'select', label: t('category'),
       selected: categoryId ?? categories.find(row => row.name === category)?.id ?? 'all',
       choices: [{ id: 'all', label: t('allCategories'), run: () => filters({ categoryId: null, category: null }) },

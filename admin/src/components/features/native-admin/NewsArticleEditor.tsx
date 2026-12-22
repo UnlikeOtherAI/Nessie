@@ -58,7 +58,7 @@ export function NewsArticleEditor({ article, items, finish, publish }: Props) {
   }
   const urlField = 'imageUrl-' + uploaded
   const from = (values: FormValues): ArticleInput => ({
-    title: values.header, body: values.body, imageUrl: values[urlField] || null,
+    title: values.header!, body: values.body!, imageUrl: values[urlField] || null,
     youtubeUrl: values.youtube || null, published: values.published === 'true',
   })
   const create = async (values: FormValues) => {

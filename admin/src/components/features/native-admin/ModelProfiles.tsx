@@ -27,7 +27,8 @@ export default function ModelProfiles({ publish }: AdminPublisher) {
   if (loading) return <AdminContent {...screen} items={loading} />
   const models = plan.data?.choices ?? []
   const rows = (profiles.data ?? []).map(row => toProfileRow(row, models))
-  const create = (starter?: { name: string; guidance: string }) => edit({ draft: emptyDraft(starter), multiStage: false })
+  const create = (starter?: { name: string; guidance: string }) =>
+    edit({ draft: emptyDraft(starter), multiStage: false })
   const write = async (draft: ProfileEdit, id?: string) => {
     const profile = id ? profiles.data?.find(row => row.id === id) : undefined
     if (id && !profile) throw new Error(t('profiles.saveFailed'))
@@ -80,9 +81,9 @@ function ProfileEditor({ editor, models, onSave, onClose, planState, ...screen }
   const name = (option: ProfileModelOption) => option.displayName + ' · ' + option.providerDisplayName
   const prefix = reset + '-'
   const fields = (values: FormValues) => change({
-    name: values[prefix + 'name'], guidance: values[prefix + 'guidance'], intendedUses: values[prefix + 'intendedUses'],
-    dataHandling: values[prefix + 'dataHandling'], latencyExpectation: values[prefix + 'latencyExpectation'],
-    limitations: values[prefix + 'limitations'],
+    name: values[prefix + 'name']!, guidance: values[prefix + 'guidance']!, intendedUses: values[prefix + 'intendedUses']!,
+    dataHandling: values[prefix + 'dataHandling']!, latencyExpectation: values[prefix + 'latencyExpectation']!,
+    limitations: values[prefix + 'limitations']!,
   }, 'rest')
   const field = { kind: 'field' as const, form: 'details', disabled: creating, run: fields }
   const items: AdminItem[] = [
@@ -99,7 +100,7 @@ function ProfileEditor({ editor, models, onSave, onClose, planState, ...screen }
     const key = (model: string, provider: string) => JSON.stringify([model, provider])
     const current = key(draft.model, draft.provider)
     items.push({ id: 'query', kind: 'field', form: 'filter', label: t('profiles.editor.chooseModel'),
-      detail: t('profiles.editor.modelHelp'), value: filter, run: values => search(values.query) })
+      detail: t('profiles.editor.modelHelp'), value: filter, run: values => search(values.query!) })
     if (!choices.length) items.push({ id: 'empty', kind: 'empty', label: t('profiles.editor.noModelMatches') })
     else items.push({ id: 'models', kind: 'select', label: t('profiles.editor.model'), selected: current,
       choices: [
