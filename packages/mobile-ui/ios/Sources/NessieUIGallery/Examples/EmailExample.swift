@@ -8,7 +8,7 @@ import SwiftUI
 /// `NessieInlineField`s; the text in a `NessieRichTextEditor` of the `page` style, which is as tall as
 /// what is written; the signature right under it, in the same type, because it is part of what is
 /// sent. The page scrolls, never the text. `NessieRichTextBar` stands above the keyboard only while the
-/// text is edited. Send is the last action of the top bar and everything else is in More. What is
+/// text is edited. Send is the primary action of the top bar and everything else is in More. What is
 /// typed saves itself. Cc shows while an address is edited and stays only when it is filled in.
 struct EmailExample: View {
   private enum Address { case to, cc }
@@ -83,13 +83,13 @@ struct EmailExample: View {
     }
     .nessieTopBar(
       "Ana Novak",
-      actions: [NessieBarAction(.paperPlane, label: "Send", action: noop)],
       overflow: [
         [
           NessieMenuItem("Schedule", icon: .calendarClock, action: noop),
           NessieMenuItem("History", icon: .history, action: noop)
         ],
         [NessieMenuItem("Delete", icon: .trash, destructive: true, action: noop)]
-      ])
+      ],
+      primary: NessieBarAction(.paperPlane, label: "Send", action: noop))
   }
 }

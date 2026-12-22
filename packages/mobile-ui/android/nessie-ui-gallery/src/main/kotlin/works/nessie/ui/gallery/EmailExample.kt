@@ -56,7 +56,7 @@ private enum class Address { To, Cc }
  * `NessieInlineField`s; the text in a `NessieRichTextEditor` of the `Page` style, which is as tall as
  * what is written; the signature right under it, in the same type, because it is part of what is
  * sent. The page scrolls, never the text. `NessieRichTextBar` stands above the keyboard only while the
- * text is edited. Send is an action of the top bar and everything else is in More. What is typed
+ * text is edited. Send is the primary action of the top bar and everything else is in More. What is typed
  * saves itself. Cc shows while an address is edited and stays only when it is filled in.
  */
 @Composable
@@ -83,7 +83,6 @@ internal fun EmailExample(onBack: () -> Unit) {
             NessieTopBar(
                 "Ana Novak",
                 leading = NessieBarLeading.Back(onBack),
-                actions = listOf(NessieBarAction(NessieIconName.PaperPlane, "Send", onClick = {})),
                 overflow = listOf(
                     listOf(
                         NessieMenuItem("Schedule", NessieIconName.CalendarClock, onClick = {}),
@@ -91,6 +90,7 @@ internal fun EmailExample(onBack: () -> Unit) {
                     ),
                     listOf(NessieMenuItem("Delete", NessieIconName.Trash, destructive = true, onClick = {})),
                 ),
+                primary = NessieBarAction(NessieIconName.PaperPlane, "Send", onClick = {}),
             )
         },
         bottomBar = if (!editor.isFocused) null else {

@@ -34,6 +34,7 @@ public enum NessieBarLeading {
 }
 
 /// The bar at the top of a screen: where you are, the way back, and at most two actions plus “More”.
+/// `primary` is the action that finishes the screen, such as Send, and stands outermost.
 /// Use it where the host draws its own chrome. Inside a `NavigationStack`, use `nessieTopBar` instead,
 /// which dresses the system bar the same way.
 public struct NessieTopBar: View {
@@ -44,16 +45,18 @@ public struct NessieTopBar: View {
   private let leading: NessieBarLeading
   private let actions: [NessieBarAction]
   private let overflow: [[NessieMenuItem]]
+  private let primary: NessieBarAction?
 
   public init(
     _ title: String, subtitle: String? = nil, leading: NessieBarLeading = .none,
-    actions: [NessieBarAction] = [], overflow: [[NessieMenuItem]] = []
+    actions: [NessieBarAction] = [], overflow: [[NessieMenuItem]] = [], primary: NessieBarAction? = nil
   ) {
     self.title = title
     self.subtitle = subtitle
     self.leading = leading
     self.actions = actions
     self.overflow = overflow
+    self.primary = primary
   }
 
   @ViewBuilder private var leadingButton: some View {
@@ -75,11 +78,9 @@ public struct NessieTopBar: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, NessieSpace.s4)
-      ForEach(actions.prefix(2)) { item in
-        NessieIconButton(item.icon, label: item.label, badge: item.badge, action: item.action)
-          .disabled(item.disabled)
-      }
+      ForEach(actions.prefix(2)) { NessieBarButton(item: $0) }
       if !overflow.isEmpty { NessieMoreButton(sections: overflow) }
+      if let primary { NessieBarButton(item: primary) }
     }
     .padding(.horizontal, NessieSpace.s4)
     .frame(height: NessieSize.barHeight)
@@ -91,6 +92,14 @@ public struct NessieTopBar: View {
   }
 }
 
+private struct NessieBarButton: View {
+  let item: NessieBarAction
+
+  var body: some View {
+    NessieIconButton(item.icon, label: item.label, badge: item.badge, action: item.action).disabled(item.disabled)
+  }
+}
+
 private struct NessieTopBarModifier: ViewModifier {
   @Environment(\.nessieTheme) private var theme
   @Environment(\.nessieStrings) private var strings
@@ -98,6 +107,7 @@ private struct NessieTopBarModifier: ViewModifier {
   let leading: NessieBarLeading
   let actions: [NessieBarAction]
   let overflow: [[NessieMenuItem]]
+  let primary: NessieBarAction?
 
   @ViewBuilder private var leadingButton: some View {
     switch leading {
@@ -118,12 +128,9 @@ private struct NessieTopBarModifier: ViewModifier {
       .toolbar {
         ToolbarItem(placement: .topBarLeading) { leadingButton.nessieScope(.bar) }.nessiePlainBarItem()
         ToolbarItemGroup(placement: .topBarTrailing) {
-          ForEach(actions.prefix(2)) { item in
-            NessieIconButton(item.icon, label: item.label, badge: item.badge, action: item.action)
-              .disabled(item.disabled)
-              .nessieScope(.bar)
-          }
+          ForEach(actions.prefix(2)) { NessieBarButton(item: $0).nessieScope(.bar) }
           if !overflow.isEmpty { NessieMoreButton(sections: overflow).nessieScope(.bar) }
+          if let primary { NessieBarButton(item: primary).nessieScope(.bar) }
         }
         .nessiePlainBarItem()
       }
@@ -147,11 +154,13 @@ extension ToolbarContent {
 extension View {
   /// Dresses the system navigation bar of this screen: title, bar colours, at most two actions and “More”.
   /// The system supplies Back; pass `.close` or `.menu` for a screen at the root of a cover or a section.
+  /// `primary` is the action that finishes the screen, such as Send, and stands outermost.
   public func nessieTopBar(
     _ title: String, leading: NessieBarLeading = .none, actions: [NessieBarAction] = [],
-    overflow: [[NessieMenuItem]] = []
+    overflow: [[NessieMenuItem]] = [], primary: NessieBarAction? = nil
   ) -> some View {
-    modifier(NessieTopBarModifier(title: title, leading: leading, actions: actions, overflow: overflow))
+    modifier(
+      NessieTopBarModifier(title: title, leading: leading, actions: actions, overflow: overflow, primary: primary))
   }
 }
 

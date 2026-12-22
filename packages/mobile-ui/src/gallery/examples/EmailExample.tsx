@@ -34,7 +34,7 @@ Tell me if either of them should go to somebody else.`
  * `NessieInlineField`s; the text in a `NessieRichTextEditor` of the `page` variant, which is as tall
  * as what is written; the signature right under it, in the same type, because it is part of what is
  * sent. The page scrolls, never the text. `NessieRichTextBar` stands above the keyboard only while the
- * text is edited. Send is an action of the top bar and everything else is in More. What is typed
+ * text is edited. Send is the primary action of the top bar and everything else is in More. What is typed
  * saves itself. Cc shows while an address is edited and stays only when it is filled in.
  */
 export function EmailExample(props: ExampleProps) {
@@ -72,7 +72,6 @@ export function EmailExample(props: ExampleProps) {
         <NessieTopBar
           title="Ana Novak"
           leading={{ kind: 'back', onPress: props.onBack }}
-          actions={[{ icon: 'paperPlane', label: 'Send', onPress: noop }]}
           overflow={[
             [
               { title: 'Schedule', icon: 'calendarClock', onPress: noop },
@@ -80,6 +79,7 @@ export function EmailExample(props: ExampleProps) {
             ],
             [{ title: 'Delete', icon: 'trash', destructive: true, onPress: noop }],
           ]}
+          primary={{ icon: 'paperPlane', label: 'Send', onPress: noop }}
         />
       }
       bottomBar={
