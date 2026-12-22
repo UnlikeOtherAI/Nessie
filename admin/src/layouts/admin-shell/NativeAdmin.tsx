@@ -36,6 +36,7 @@ const NewPhoneNumber = lazy(() => import('../../components/features/native-admin
 const PersonalAccounts = lazy(() => import('../../components/features/native-admin/PersonalAccounts'))
 const SessionDebug = lazy(() => import('../../components/features/native-admin/SessionDebug'))
 const Team = lazy(() => import('../../components/features/native-admin/Team'))
+const Computers = lazy(() => import('../../components/features/native-admin/Computers'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -92,6 +93,8 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  personalComputers: Computers,
+  computers: Computers,
   team: Team,
   debug: SessionDebug,
   personalAccounts: PersonalAccounts,

@@ -116,22 +116,15 @@ export const AddComputerDialog = (props: AddComputerDialogProps) => (props.open 
  * compare a fingerprint: the code and the computer's name are what they check.
  * A link from the computer itself brings its code and opens on "Enter it".
  */
-const AddComputerFlow = ({
-  connection, found, initialCode, initialCodeRefusal, initialShowInstall = false, initialStep = 'installed', manifest,
-  nessieAddress, onClose, onConnect, onConnectThisComputer, onFinished, onKeepWaiting, onLookUpCode, onOtherCode,
-  onShare, shell, teamName, users,
-}: AddComputerDialogProps) => {
-  const { t } = useTranslation('computersHome')
-  const words = useComputerWords()
+export const useComputerPairing = ({
+  connection, initialCode, initialCodeRefusal, initialShowInstall = false, initialStep = 'installed', onLookUpCode,
+}: Pick<AddComputerDialogProps, 'connection' | 'initialCode' | 'initialCodeRefusal' | 'initialShowInstall'
+  | 'initialStep' | 'onLookUpCode'>) => {
   const [step, setStep] = useState<AddStep>(initialCode ? 'enter' : initialStep)
   const [showInstall, setShowInstall] = useState(initialShowInstall)
   const [code, setCode] = useState(initialCode ?? (initialCodeRefusal ? '01234567' : ''))
   const [refusal, setRefusal] = useState<CodeRefusal | null>(initialCodeRefusal ?? null)
   const [busy, setBusy] = useState(false)
-  const secondary = 'admin-button admin-button-secondary'
-  const primary = 'admin-button admin-button-primary'
-  const hasTerminal = publishedTerminalChannels(manifest).length > 0
-
   // The computer answering is what moves the flow on; nobody presses anything for it.
   const online = connection?.state === 'online'
   useEffect(() => {
@@ -157,6 +150,22 @@ const AddComputerFlow = ({
     if (linked && /^\d{8}$/.test(linked)) void accept(() => onLookUpCode(linked), 'enter')
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the code the dialog opened with
   }, [])
+
+  return { step, setStep, code, setCode, busy, refusal, setRefusal, showInstall, setShowInstall, accept }
+}
+
+const AddComputerFlow = ({
+  connection, found, initialCode, initialCodeRefusal, initialShowInstall = false, initialStep = 'installed', manifest,
+  nessieAddress, onClose, onConnect, onConnectThisComputer, onFinished, onKeepWaiting, onLookUpCode, onOtherCode,
+  onShare, shell, teamName, users,
+}: AddComputerDialogProps) => {
+  const { t } = useTranslation('computersHome')
+  const words = useComputerWords()
+  const { step, setStep, code, setCode, busy, refusal, setRefusal, showInstall, setShowInstall, accept } =
+    useComputerPairing({ connection, initialCode, initialCodeRefusal, initialShowInstall, initialStep, onLookUpCode })
+  const secondary = 'admin-button admin-button-secondary'
+  const primary = 'admin-button admin-button-primary'
+  const hasTerminal = publishedTerminalChannels(manifest).length > 0
 
   return (
     <Dialog dismissDisabled={busy} onClose={onClose} open size="lg" title={t('add.title')}>

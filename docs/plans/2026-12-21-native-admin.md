@@ -72,6 +72,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Team detail shows the profile by team ID. Its Overrides and Phone numbers tabs require the working team. Bound team renames, changes of address and picture uploads keep the active-team and owner checks. The name saves on an explicit press. Changing the address has its own warning.
 
+* Both Computers lists use the same connection, sharing, folder draft and access review flows. Only the controller consumes pairing codes and review tokens. Native secure entries submit on explicit actions. Test links and approvals with fixture machines only.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -125,7 +127,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/apps` | `AppsPage` | Native |
 | `/admin/apps/:slug` | `AppDetailPage` | Hosted |
 | `/admin/apps/integrations/:slug` | `IntegrationPage` | Native |
-| `/admin/computers` | `ComputersPage` | Hosted |
+| `/admin/computers` | `ComputersPage` | Native |
 | `/admin/computers/sessions` | `ExecutorSessionsPage` | Native |
 | `/admin/computers/:executorId` | `ComputerDetailPage` | Hosted |
 | `/admin/computers/:executorId/sessions/:sessionId` | `ExecutorSessionPage` | Native |
@@ -198,7 +200,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/personal/hubspot` | `RedirectRoute` | Redirect to Apps |
 | `/admin/personal/accounts` | `ConnectionsPage` | Native |
 | `/admin/personal/accounts/:accountId` | `PersonalAccountPage` | Native |
-| `/admin/personal/computers` | `YourComputersPage` | Hosted |
+| `/admin/personal/computers` | `YourComputersPage` | Native |
 | `/admin/personal/keys` | `SecretsPage` | Redirect to Security → Access keys |
 | `/admin/personal/usage` | `PersonalUsagePage` | Redirect to Billing |
 | `/admin/personal/security` | `PersonalSecurityRedirect` | Redirect to Security with incoming state |

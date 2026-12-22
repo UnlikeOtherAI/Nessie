@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { nativeAdminPage } from '@nessie/screen-bar'
+import { nativePresentationLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { readAdminFile } from '../src/components/features/native-admin/AdminFile'
 import { AdminPresentation } from '../src/lib/native-admin-presentation'
 import { inferenceModelKeys } from '../src/facades/inference-models/keys'
@@ -153,4 +154,24 @@ test('native picture and application receipts enforce distinct types, sizes and 
   const sample = readAdminFile({ ...file, data: undefined, type: 'application/pdf' }, 'sms', true)
   assert.equal(sample?.size, 3)
   assert.deepEqual([...new Uint8Array(await sample!.arrayBuffer())], [0, 0, 0])
+})
+
+test('Computers consume the private parts of pairing and review links outside native addresses', () => {
+  const id = '10101010-5555-4000-8000-010101010101'
+  for (const [pathname, page] of [['/admin/computers', 'computers'], ['/admin/personal/computers', 'personalComputers']]) {
+    for (const search of ['', '?create=1', '?page=2&limit=10', '?accessChange=' + id,
+      '?promotion=' + id, '?create=project&scopeProjectId=' + id]) {
+      assert.equal(nativeAdminPage(pathname + search), page)
+    }
+    const pairing = { pathname, hash: '', search: '?create=1&code=12345678' }
+    const review = { pathname, hash: '#confirmationToken=example', search: '?accessChange=' + id }
+    assert.equal(nativePresentationLocation(pairing).search, '?create=1')
+    assert.equal(nativePresentationLocation(review).hash, '')
+    assert.equal(pairing.search, '?create=1&code=12345678')
+    assert.equal(review.hash, '#confirmationToken=example')
+    for (const search of ['?create=1&code=12345678', '?accessChange=other', '?promotion=' + id + '&accessChange=' + id,
+      '?promotion=' + id + '&create=1', '?scopeProjectId=' + id, '?create=1&teamId=' + id, '?confirmationToken=example']) {
+      assert.equal(nativeAdminPage(pathname + search), undefined)
+    }
+  }
 })

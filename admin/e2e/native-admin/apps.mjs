@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-export async function checkApps({ page, tap, visible, command, send, notice, base }) {
+export async function checkApps({ page, tap, visible, command, form, notice, base }) {
   const app = {
     aliases: [], appSource: 'nessie', categories: ['development'], connectionCount: 0, displayName: 'Proof library',
     distribution: 'remote', featured: false, id: 'proof', locked: false, managedByIntegration: false, name: 'proof',
@@ -37,16 +37,14 @@ export async function checkApps({ page, tap, visible, command, send, notice, bas
   assert.ok(reads.some(read => read.installed === 'true'))
   await tap('filter', 'all')
   await visible('development-proof')
-  const type = await command('search-0')
-  await send({ ...type, value: type.value + ':' + JSON.stringify({ 'search-0': 'Proof' }) })
+  await form('search-0', { 'search-0': 'Proof' })
   await visible('result-proof')
   assert.ok(reads.some(read => read.query === 'Proof'))
   await tap('clear')
   await visible('search-1')
   await tap('add')
   await notice('discover')
-  const save = await command('discover')
-  await send({ ...save, value: save.value + ':' + JSON.stringify({ url: '', name: 'Sample' }) })
+  await form('discover', { url: '', name: 'Sample' })
   await page.waitForFunction(() => window.probe.screen.sheet.items.some(row => row.id === 'url' && row.error))
   assert.deepEqual(writes, [])
   await tap('cancel')

@@ -36,6 +36,23 @@ function acceptsQuery(path: string, search: string, shell: NativeShellInfo | nul
   return hasAllowedNativeQuery(path, search, besideList)
 }
 
+// The controller consumes the one-time intent from the real router location. Never
+// put the pairing code or a confirmation token in a native address or screen.
+export function nativePresentationLocation<T extends { pathname: string; search: string; hash: string }>(location: T) {
+  if (!['/admin/computers', '/admin/personal/computers'].includes(location.pathname)) return location
+  const params = new URLSearchParams(location.search)
+  if (location.hash) {
+    const hash = new URLSearchParams(location.hash.slice(1))
+    if (!params.has('accessChange') && !params.has('promotion')) return location
+    if (hash.size === 1 && hash.get('confirmationToken')) return { ...location, hash: '' }
+  }
+  if (params.has('create') && params.getAll('code').length === 1 && /^\d{8}$/.test(params.get('code') ?? '')) {
+    params.delete('code')
+    return { ...location, search: '?' + params.toString() }
+  }
+  return location
+}
+
 /** The preview understands chat routes, compose, alerts, info, research and message jumps natively. */
 export function canPresentNativeChatLocation(path: string, location: {
   pathname: string; search: string; hash: string; state?: unknown

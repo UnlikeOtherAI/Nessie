@@ -1,7 +1,7 @@
 import {
   isAndroidNativePage, isReactNativeWebView, readNativeShellInfo, supportsNativeChat,
 } from '../lib/native-shell'
-import { canPresentNativeChatLocation } from './admin-shell/native-chat-location'
+import { canPresentNativeChatLocation, nativePresentationLocation } from './admin-shell/native-chat-location'
 import { NativePhoneChat, isNativePhoneChatRoute, NativePhoneDestination } from './admin-shell/NativePhoneChat'
 import { RouteLoading } from '../components/shared/RouteLoading'
 import { useBillingAccess } from '../facades/billing/access'
@@ -156,12 +156,13 @@ const AuthenticatedAdminShellLayout = () => {
   const [adminFallback, setAdminFallback] = useState<string | null>(null);
   useEffect(() => { if (adminFallback && adminFallback !== location.key) setAdminFallback(null) },
     [adminFallback, location.key]);
-  const androidPage = isAndroidNativePage(shell.pathname + location.search);
+  const presented = nativePresentationLocation(location);
+  const androidPage = isAndroidNativePage(shell.pathname + presented.search);
   const nativeChatRoute = androidPage
-    || ((phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + location.search));
+    || ((phoneLayout || splitStack) && isNativePhoneChatRoute(shell.pathname + presented.search));
   const showNativeChat = !billingAccess.held && nativeChatRoute && adminFallback !== location.key
     && (!shell.pathname.startsWith('/admin/') || sectionFeatures.enabled('admin'))
-    && canPresentNativeChatLocation(shell.pathname, location, navigationType, webChatPath.current);
+    && canPresentNativeChatLocation(shell.pathname, presented, navigationType, webChatPath.current);
   useLayoutEffect(() => {
     webChatPath.current = nativeChatRoute && !showNativeChat ? location.pathname : null;
   }, [location.key, location.pathname, nativeChatRoute, showNativeChat]);
@@ -341,7 +342,7 @@ const AuthenticatedAdminShellLayout = () => {
     ? rootListElement
     : mainContent;
 
-  const nativeChatAddress = `${location.pathname}${location.search}`;
+  const nativeChatAddress = `${presented.pathname}${presented.search}`;
   const contentRegion = phoneLayout ? (
     showNativeChat && !keepWebStack && (!androidPage || paintedAndroidRoute === location.key) ? null :
     <>

@@ -5,6 +5,8 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  personalComputers: '/admin/personal/computers',
+  computers: '/admin/computers',
   team: '/admin/teams/:teamId',
   debug: '/admin/advanced/debug',
   personalAccounts: '/admin/personal/accounts',
@@ -276,6 +278,19 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
   if (page === 'team') {
     return params.size === 1 && ['general', 'overrides', 'phoneNumbers'].includes(params.get('tab') ?? '')
       ? page : undefined
+  }
+  if (page === 'computers' || page === 'personalComputers') {
+    const review = params.has('accessChange') || params.has('promotion')
+    if (review && (params.has('create') || (params.has('accessChange') && params.has('promotion')))) return
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (paginationField(key, value)) continue
+      if ((key === 'accessChange' || key === 'promotion') && NATIVE_UUID_RE.test(value)) continue
+      if (key === 'create' && ['1', 'private', 'team', 'project', 'organization'].includes(value)) continue
+      if (key === 'scopeProjectId' && params.has('create') && NATIVE_UUID_RE.test(value)) continue
+      return
+    }
+    return page
   }
   if (page === 'apps') {
     for (const [key, value] of params) {
