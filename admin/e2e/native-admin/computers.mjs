@@ -13,6 +13,7 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
   const previews = []
   const claims = []
   const unexpected = []
+  const catalogs = []
   const reply = (route, data) => route.fulfill({ json: { data } })
   await page.route('**/api/v1/executors**', route => {
     const request = route.request()
@@ -22,6 +23,17 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
       if (!path) return reply(route, detailed ? [
         { ...record, pairedByViewer: true, viewerAccess: { kind: 'owner' }, sharedWithTeam: false },
       ] : [])
+      if (path === '/dev/features') return reply(route, { otherSessions: false })
+      if (path === '/executor-sessions/catalog') {
+        catalogs.push([searchParams.get('source'), searchParams.get('executorId')])
+        return reply(route, { sections: [] })
+      }
+      if (path === '/dev/machines/t3-sessions') {
+        const list = (computer, thread) => ({ executorId: computer, label: 'PC', available: false, enabled: true,
+          snapshot: { environmentId: pairingId, more: false,
+            rows: [{ id: thread, title: thread, running: false, updatedAt: stamp }] } })
+        return reply(route, [list(executorId, 'proof'), list(pairingId, 'other-machine')])
+      }
       if (path === '/' + executorId + '/coding-sessions') return reply(route, { canClose: true, sessions: [] })
       if (path === '/' + executorId + '/leases') return reply(route, [])
       if (path === '/' + executorId + '/agents') return reply(route, [])
@@ -121,6 +133,16 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
   await visible('none')
   await tap('tab', 'people')
   await visible('everyone')
+  await Promise.all([
+    page.waitForResponse(response => new URL(response.url()).pathname === '/api/v1/executors/executor-sessions/catalog'),
+    tap('tab', 'sessions'),
+  ])
+  await visible('recent-state')
+  await visible('recent-proof')
+  await visible('import')
+  const items = await page.evaluate(() => window.probe.screen.items.map(row => row.id))
+  assert.ok(!items.includes('source') && !items.includes('recent-other-machine'))
+  assert.deepEqual(catalogs.at(-1), ['t3', executorId])
   await tap('tab', 'activity')
   await page.waitForFunction(() => window.probe.screen.items?.some(i => i.id === 'tab' && i.selected === 'activity'))
   await tap('tab', 'sync')

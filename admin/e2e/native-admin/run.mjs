@@ -93,7 +93,10 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
 }
 
 async function check(browser, platform, formFactor, width, flowCheck) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, locale: 'en-GB' })
+  // The native cache has its own install/restart suite. Keep this fixture's
+  // intercepted responses authoritative across every navigation in the flow.
+  const context = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: true, locale: 'en-GB',
+    serviceWorkers: 'block' })
   const fixtures = createNativeAdminFixtures()
   const errors = []
   const page = await context.newPage()
