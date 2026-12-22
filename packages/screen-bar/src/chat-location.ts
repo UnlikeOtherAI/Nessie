@@ -20,10 +20,9 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
     const dev = devSectionForLayout(path, besideList)
     return dev !== null && nativeDevQueryAllowed(dev, search)
   }
-  if (path === '/projects' || path.startsWith('/projects/')) {
-    const projects = projectsSectionForLayout(path, besideList)
-    return projects !== null && nativeProjectsQueryAllowed(projects, search)
-  }
+  const projects = projectsSectionForLayout(path, besideList)
+  if (projects !== null) return nativeProjectsQueryAllowed(projects, search)
+  if (path === '/projects' || path.startsWith('/projects/')) return false
   if (!search) return true
   // A native Clients screen reads its own query and ignores what it does not know.
   const clients = nativeClientsSectionOf(path)

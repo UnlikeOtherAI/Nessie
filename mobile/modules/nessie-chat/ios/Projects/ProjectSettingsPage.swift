@@ -38,15 +38,15 @@ struct ProjectSettingsNativePage: View {
   }
 
   var body: some View {
-    NessieScreen(surface: .grouped, onRefresh: { await reload() }) {
+    NessieScreen(surface: .grouped, onRefresh: reload) {
       ProjectSectionTabs(projectID: projectID, active: .settings, navigate: navigate)
       NessieTabStrip(selection: $section, tabs: [
         NessieTab("general", projectsText("projectSettings.sectionLabels.general")),
         NessieTab("people", projectsText("projectSettings.sectionLabels.people")),
         NessieTab("boards", projectsText("projectSettings.sectionLabels.boards")),
-        NessieTab("fields", projectsText("projectSettings.sectionLabels.fields")),
+        NessieTab("fields", projectsText("projectSettings.sectionLabels.fields"))
       ])
-      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }) { data in
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { data in
         if !data.canModify {
           NessieNotice(projectsText("projectSettings.permission"), tone: .info).nessiePageMargin()
         }
@@ -56,7 +56,7 @@ struct ProjectSettingsNativePage: View {
         case "fields": fieldsSection(data)
         default: generalSection(data)
         }
-      }
+      })
     }
     .navigationTitle(projectsText("navigation.tileLabels.settings"))
     .nessieSheet(
@@ -109,7 +109,7 @@ struct ProjectSettingsNativePage: View {
         selection: $visibility,
         options: [
           NessieOption("public", projectsText("createDialog.public")),
-          NessieOption("protected", projectsText("createDialog.protected")),
+          NessieOption("protected", projectsText("createDialog.protected"))
         ]
       )
       .disabled(!data.canModify)
@@ -191,7 +191,7 @@ struct ProjectSettingsNativePage: View {
     }
   }
 
-  private func reload() async {
+  @MainActor private func reload() async {
     if case .loaded = phase {} else { phase = .loading }
     do {
       let seg = ClientsLink.segment(projectID)
@@ -227,7 +227,7 @@ struct ProjectSettingsNativePage: View {
       _ = try await api.get("/api/v1/tasks/projects/" + ClientsLink.segment(projectID), "PATCH", [
         "name": trimmed,
         "description": desc.trimmingCharacters(in: .whitespacesAndNewlines),
-        "visibility": visibility,
+        "visibility": visibility
       ])
       toast = NessieToast(projectsText("boardSettings.saved"))
       revision += 1
@@ -243,7 +243,7 @@ struct ProjectSettingsNativePage: View {
     defer { saving = false }
     do {
       let created = try await api.get("/api/v1/tasks/projects/" + ClientsLink.segment(projectID) + "/boards", "POST", [
-        "name": trimmed,
+        "name": trimmed
       ])
       showNewBoard = false
       toast = NessieToast(projectsText("boardSettings.saved"))
