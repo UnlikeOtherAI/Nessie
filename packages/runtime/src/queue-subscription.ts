@@ -4,10 +4,12 @@ import { setTimeout as delay } from 'node:timers/promises'
 import {
   DRAIN_STARTED_REASON,
   LOCK_RENEWAL_FAILED_REASON,
+  WORKER_DRAIN_NACK_REASON,
   QueueRetryAfterError,
   type QueueHandler,
   type QueueJob,
   type QueueJobClaim,
+  type QueueProvider,
   type QueueSubscription,
 } from './queue-contract.js'
 
@@ -19,7 +21,7 @@ import {
 export type QueueClaimStatements = {
   acknowledge(claim: QueueJobClaim): Promise<boolean>
   claim(topic: string): Promise<QueueJob | null>
-  nack(claim: QueueJobClaim, reason?: string, options?: { retryAfterMs?: number }): Promise<boolean>
+  nack: QueueProvider['nack']
   /** Milliseconds until the topic's earliest future `pending` job is due, by the database clock; null for none. */
   nextDueInMs(topic: string): Promise<number | null>
   renewLock(claim: QueueJobClaim, lockTtlSeconds: number): Promise<boolean>
@@ -219,7 +221,7 @@ export const startQueueSubscription = (input: {
         if (!entry.claimSettle()) return
         // Fenced on the claim like every other settle: a deadline that fires
         // after a successor re-claimed the row releases nothing.
-        await statements.nack(entry.claim, reason).catch((error: unknown) => {
+        await statements.nack(entry.claim, { kind: 'release', reason }).catch((error: unknown) => {
           logQueueError(`Failed to nack abandoned queue job ${entry.claim.id}`, error)
         })
       }))
@@ -247,9 +249,11 @@ const runClaimedJob = async (input: {
   // running when `stop()` was called (the listener) and one claimed in the
   // same tick the drain started (the `aborted` branch). Waiting for the
   // deadline instead gives a long agentic run no window in which to checkpoint.
+  let drainReason: Error | undefined
   const forwardDrain = (): void => {
     if (!controller.signal.aborted) {
-      controller.abort(new Error(DRAIN_STARTED_REASON))
+      drainReason = new Error(DRAIN_STARTED_REASON)
+      controller.abort(drainReason)
     }
   }
   if (externalSignal?.aborted) {
@@ -281,6 +285,7 @@ const runClaimedJob = async (input: {
   // terminal write is claimed.
   let outcome:
     | { kind: 'acknowledge' }
+    | { kind: 'release'; reason: string }
     | { kind: 'nack'; reason: string; retryAfterMs?: number }
   try {
     await withLockRenewal(statements, job, input.lockTtlSeconds, { controller, state: renewal }, () =>
@@ -294,15 +299,14 @@ const runClaimedJob = async (input: {
       : { kind: 'acknowledge' }
   } catch (error) {
     const retryAfterMs = error instanceof QueueRetryAfterError ? error.delayMs : undefined
-    outcome = {
-      kind: 'nack',
-      reason: renewal.lost
-        ? LOCK_RENEWAL_FAILED_REASON
-        : error instanceof Error
-          ? error.message
-          : 'Unknown queue failure',
-      ...(retryAfterMs === undefined ? {} : { retryAfterMs }),
-    }
+    const reason = error instanceof Error ? error.message : 'Unknown queue failure'
+    // Stop can race an ordinary failure or a delayed retry. Only the signal
+    // itself or an explicit hand-back from this drain restores a slot.
+    if (renewal.lost) outcome = { kind: 'nack', reason: LOCK_RENEWAL_FAILED_REASON }
+    else if (retryAfterMs !== undefined) outcome = { kind: 'nack', reason, retryAfterMs }
+    else if (drainReason && (error === drainReason || reason === WORKER_DRAIN_NACK_REASON)) {
+      outcome = { kind: 'release', reason }
+    } else outcome = { kind: 'nack', reason }
   }
 
   try {
@@ -314,6 +318,8 @@ const runClaimedJob = async (input: {
     }
     if (outcome.kind === 'acknowledge') {
       await statements.acknowledge(job)
+    } else if (outcome.kind === 'release') {
+      await statements.nack(job, outcome)
     } else {
       await statements.nack(
         job,

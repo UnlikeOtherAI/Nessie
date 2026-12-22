@@ -4,6 +4,7 @@ import test from 'node:test'
 import { Pool } from 'pg'
 
 import {
+  DRAIN_STARTED_REASON,
   legacyNackArguments,
   PgQueueProvider,
   QueueRetryAfterError,
@@ -11,15 +12,10 @@ import {
 } from '../src/queue.js'
 import type { PgListener } from '../src/pg-listener.js'
 
-// The typed nack dispositions and `QueueRetryAfterError`'s reason and deadline
-// (docs/plans/2026-10-12-run-liveness-and-ownership.md, D4) are contracts the
-// queue tranche builds on. Until it does, each disposition must behave exactly
-// like the legacy positional nack it stands for, which is what this pins.
-
 const runIfDatabase = process.env['DATABASE_URL'] ? test : test.skip
 const listener: PgListener = { subscribe: () => () => undefined, close: async () => undefined }
 
-test('a disposition maps onto the legacy nack arguments it stands for today', () => {
+test('legacy arguments carry only the reason and optional delay', () => {
   const expiresAt = new Date('2026-10-12T12:00:00.000Z')
   assert.deepEqual(legacyNackArguments({ kind: 'failure', reason: 'boom' }), { reason: 'boom', options: {} })
   assert.deepEqual(legacyNackArguments({ kind: 'release', reason: 'worker_drain' }),
@@ -64,14 +60,62 @@ const readJob = async (pool: Pool, id: string): Promise<JobRow> =>
     [id],
   )).rows[0]!
 
-runIfDatabase('each disposition settles a claim exactly as its legacy nack does', async () => {
+runIfDatabase('only a drain hand-back preserves the final attempt, and a successor can finish it', async () => {
+  const pool = new Pool({ connectionString: process.env['DATABASE_URL'], max: 2 })
+  const ids: string[] = []
+  try {
+    for (const state of ['abort', 'failure-during-stop', 'no-stop'] as const) {
+      const provider = new PgQueueProvider(pool, { listener })
+      const claim = await processingJob(pool)
+      ids.push(claim.id)
+      await pool.query("UPDATE queue_jobs SET status = 'pending', attempt = 0, max_attempts = 1 WHERE id = $1", [claim.id])
+      const subscription = provider.subscribe(claim.topic, async (_, { signal }) => {
+        if (state === 'no-stop') throw new Error('worker_drain')
+        subscription.stop()
+        if (state === 'abort') signal.throwIfAborted()
+        throw new Error('processing failed')
+      })
+      if (state === 'no-stop') {
+        // Stop after the handler has returned its decision, before another claim.
+        const nack = provider.nack.bind(provider)
+        provider.nack = async (...args: Parameters<PgQueueProvider['nack']>) => {
+          subscription.stop()
+          return nack(...args)
+        }
+      }
+      await subscription.done
+      const row = await readJob(pool, claim.id)
+      if (state !== 'abort') {
+        assert.equal(row.status, 'dead')
+        assert.equal(row.max_attempts, 1)
+        continue
+      }
+      assert.equal(row.status, 'pending')
+      assert.equal(row.error_message, DRAIN_STARTED_REASON)
+      assert.equal(row.max_attempts, 2)
+      let nextAttempt: number | undefined
+      const successor = provider.subscribe(claim.topic, async (job) => {
+        nextAttempt = job.attempt
+        successor.stop()
+      })
+      await successor.done
+      assert.equal(nextAttempt, 2)
+      assert.equal((await readJob(pool, claim.id)).status, 'done')
+    }
+  } finally {
+    await pool.query('DELETE FROM queue_jobs WHERE id = ANY($1::uuid[])', [ids])
+    await pool.end()
+  }
+})
+
+runIfDatabase('a release restores a slot immediately, a deferral delays it and a failure spends it', async () => {
   const pool = new Pool({ connectionString: process.env['DATABASE_URL'], max: 2 })
   const provider = new PgQueueProvider(pool, { listener })
   const ids: string[] = []
   try {
     const cases: Array<[QueueNackDisposition, Omit<JobRow, 'error_message'>]> = [
       [{ kind: 'failure', reason: 'failed' }, { enqueued_in_future: false, max_attempts: 3, status: 'pending' }],
-      [{ kind: 'release', reason: 'drained' }, { enqueued_in_future: false, max_attempts: 3, status: 'pending' }],
+      [{ kind: 'release', reason: 'drained' }, { enqueued_in_future: false, max_attempts: 4, status: 'pending' }],
       [{ kind: 'defer', reason: 'deferred', retryAfterMs: 60_000, expiresAt: new Date(Date.now() + 600_000) },
         { enqueued_in_future: true, max_attempts: 4, status: 'pending' }],
     ]

@@ -113,7 +113,11 @@ they occupy different columns.
   timer expires. The run keeps its `running` status, its
   executor token and heartbeat are cleared through the same fenced hand-back
   used by every intentional queue retry, so the next worker claims it on its
-  very next poll, and the job is nacked with reason `worker_drain`. Nothing is
+  very next poll, and the job is released with reason `worker_drain`. A
+  cooperative hand-back or drain deadline restores one queue attempt, even
+  on the final claim. The attempt number still increases so a late worker
+  cannot settle its successor's claim. Ordinary errors still spend an attempt
+  during shutdown. This does not reopen terminal runs. Nothing is
   announced in the thread: a drain is this worker stopping, not this run
   failing. A re-entered batch re-emits `agent.tool.start`/`end` and writes a
   second `ToolCall` telemetry row for a tool that did not re-run; the tool's
