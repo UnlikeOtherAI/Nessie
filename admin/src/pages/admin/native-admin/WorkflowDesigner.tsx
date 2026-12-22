@@ -49,7 +49,7 @@ function Sequential({ publish, onCreated }: AdminPublisher & { onCreated: (id: s
   const nextInsertOffsetRef = useRef(0)
   const center = useRef({ x: 0, y: 0 })
   const state = useWorkflowDesignerState({ nextInsertOffsetRef, returnTo: location.pathname + location.search,
-    getInsertionPoint: (_, nodes) => workflowInsertionPoint(center.current, nodes) })
+    getInsertionPoint: (_, nodes, kind) => workflowInsertionPoint(center.current, nodes, kind) })
   const graph = useWorkflowGraphIo({ ...state, templateId: location.pathname.split('/')[5],
     onCreated, nextInsertOffsetRef,
     isDraggingNode: false })
@@ -151,7 +151,7 @@ function Sequential({ publish, onCreated }: AdminPublisher & { onCreated: (id: s
           const anchor = getNodeOutputAnchor(after, port)
           const preferred = { x: anchor.x + CANVAS_NODE_GAP_X + CANVAS_NODE_WIDTH / 2, y: anchor.y }
           state.addNodeFromItem(entry, { afterNodeId: after.id, afterPort: port,
-            ...workflowInsertionPoint(preferred, nodes) })
+            ...workflowInsertionPoint(preferred, nodes, entry.nodeType) })
         },
       })
       const create = group.createItem

@@ -4,7 +4,9 @@ import { nativeAdminPage } from '@nessie/screen-bar'
 import { nativePresentationLocation } from '../src/layouts/admin-shell/native-chat-location'
 import { readAdminFile } from '../src/pages/admin/native-admin/AdminFile'
 import { workflowInsertionPoint } from '../src/pages/admin/native-admin/WorkflowCanvas'
-import { CANVAS_NODE_HEIGHT, CANVAS_NODE_WIDTH } from '../src/lib/workflow-designer/constants'
+import {
+  CANVAS_CLASSIFIER_PORT_ROW_HEIGHT, CANVAS_NODE_HEIGHT, CANVAS_NODE_WIDTH,
+} from '../src/lib/workflow-designer/constants'
 import { getNodeHeight } from '../src/lib/workflow-designer/geometry'
 import { AdminPresentation } from '../src/lib/native-admin-presentation'
 import { policyKeys } from '../src/facades/policy/keys'
@@ -23,6 +25,12 @@ test('adding steps leaves existing cards and their classifier outlets visible', 
   const bottom = branch.y + getNodeHeight(branch)
   const below = workflowInsertionPoint({ ...center, y: bottom }, [branch])
   assert.ok(below.y >= bottom)
+  const lower = { ...step, y: step.y + CANVAS_NODE_HEIGHT + 5 }
+  assert.deepEqual(workflowInsertionPoint(center, [lower], 'transform'), point)
+  for (const kind of ['classifier', 'classify', 'gate', 'human_approval'] as const) {
+    const inserted = workflowInsertionPoint(center, [lower], kind)
+    assert.ok(inserted.y + CANVAS_NODE_HEIGHT + 2 * CANVAS_CLASSIFIER_PORT_ROW_HEIGHT <= lower.y)
+  }
 })
 
 test('policy tabs and operator plan tabs have separate native addresses', () => {
