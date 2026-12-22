@@ -69,8 +69,14 @@ try {
   stub = await startCardModel()
   stack = await startSupportStack(prisma, { ...modelEnv, NESSIE_EMBEDDING_BASE_URL: stub.url + '/v1' })
   const { seed } = stack
-  // A local model answers slower than a session lasts, so the owner signs in again for each request.
-  const token = () => signIn(seed.petra, seed.home, seed.organizationId)
+  // A local model answers slower than a session lasts, and signing in is rate limited: one sign-in serves five minutes.
+  let session
+  const token = async () => {
+    if (!session || session.until < Date.now()) {
+      session = { until: Date.now() + 5 * 60_000, value: await signIn(seed.petra, seed.home, seed.organizationId) }
+    }
+    return session.value
+  }
   await publishSkill('grill-me')
   const agent = await post('/api/v1/agents', await token(), { name: 'CTO', visibility: 'team',
     role: 'Leads the team’s software projects: decides with people what to build and plans the work.' })
