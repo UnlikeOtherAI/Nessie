@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Import and edit workflows on Android",
+  "changes": [
+    "In Admin, choose a workflow file, check its name and tap Import. If the file is invalid, you can choose another one without closing the sheet.",
+    "New steps have space for their outputs. You can drop a connection on either side of an input dot, and expressions keep the case you type.",
+    "The theme preview shows the full team and organisation logos on the theme’s sidebar colour.",
+    "The time and status icons stay visible above the step picker.",
+    "Opening a supervised conversation no longer loads the People list in the background."
+  ]
+}
