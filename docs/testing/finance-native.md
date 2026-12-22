@@ -94,6 +94,23 @@ capture real pay, email codes or tax data in a screenshot.
   Change dates and check the old sequence and account are cleared. Verify
   missing books, mismatched team responses and empty accounts separately.
 
+## Compliance and registers
+
+- Open `/compliance` on the Android probe. With all businesses visible,
+  calendar generation is disabled. Select Maple Studio or open `/calendar`
+  and generate 2026 twice. There should be a single annual report.
+- Add a custom deadline. Try 366 reminder days and more than 12 entries.
+  Save 30, 7, 0, 7 and check the three unique values. Adjust the date,
+  check the statutory date and reason stay visible and mark it submitted.
+- On `/registers`, run the sample automatic check twice. Check the
+  changed and unchanged results. Enter a manual observation, compare
+  the previous and new values, then acknowledge the change. Switch
+  businesses and check the filtered counts. All checks are offline.
+- On `/catalogue` expand the sample country and inspect the filing
+  format, cadence and register signals. In a test team check all 28
+  jurisdictions, the official portal link and a manual-only register.
+  Verify denied writes and unavailable adapters leave the form intact.
+
 ## General ledger
 
 - Open the chart of accounts and the Ledger setup tab in Finance settings.

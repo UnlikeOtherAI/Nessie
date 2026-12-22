@@ -176,6 +176,14 @@ test('settlements checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/settlements?settlementThrough=3&settlementThrough=14&settlementKnown=2026-12-01T17:34:00.000Z&settlementEffective=2026-12-01T17:34:00.000Z'), null)
 })
 
+test('compliance checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/compliance'), 'compliance')
+  assert.equal(nativeFinanceSection('/finance/live/compliance?tab=registers'), 'compliance')
+  assert.equal(nativeFinanceSection('/finance/live/compliance?tab=catalogue'), 'compliance')
+  assert.equal(nativeFinanceSection('/finance/live/compliance?tab=all'), null)
+  assert.equal(nativeFinanceSection('/finance/live/compliance?year=2026'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

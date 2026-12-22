@@ -8,7 +8,7 @@ const uses = {
     'ledgerStatements',
     'ledger', 'bankSettings', 'reporting',
     'cancel', 'evidence',
-    'cashReports', 'terms', 'employee', 'cash', 'menu', 'title', 'entities', 'compliance.actions.openCompliance',
+    'cashReports', 'terms', 'employee', 'cash', 'menu', 'title', 'entities', 'compliance',
     'headerActions.newInvoice', 'cashLabels', 'cashEffects', 'payables'],
   common: ['save', 'pagination.itemsPerPage'],
   commsOutbox: ['history.version'],

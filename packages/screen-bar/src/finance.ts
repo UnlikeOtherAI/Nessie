@@ -17,6 +17,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'preparations',
   'documents',
   'settlements',
+  'compliance',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -72,6 +73,8 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   if (path && preparationAddress(path, params, only)) return 'preparations'
   if (path && issuedAddress(path, params, only)) return 'documents'
   if (path && settlementAddress(path, params, only)) return 'settlements'
+  if (path === '/finance/live/compliance' && only('entityId', 'tab')
+    && ['deadlines', 'registers', 'catalogue'].includes(params.get('tab') ?? 'deadlines')) return 'compliance'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
