@@ -33,10 +33,45 @@
       "Il-proġett il-ġdid għandu bord wieħed, <strong>Bord ewlieni</strong>, bil-kolonni Xi jrid isir, Qed isir, Reviżjoni u Lest, u t-tipi ta’ biljetti Bug, Feature u Epic. Ibdel l-isem jew ibdel xi wieħed minnhom; ara <boards>Bordijiet u biljetti</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Ippjana proġett ġdid b’Staqsini bil-qawwi",
+    "text": [
+      "Proġett huwa aktar faċli li jinbena meta xi ħadd jistaqsi l-mistoqsijiet iebsin l-ewwel. L-aġent CTO tiegħek, jew aġent ieħor li jmexxi proġetti, jista’ jintervistak u jikteb it-tweġibiet bħala dokumenti."
+    ],
+    "steps": [
+      "Iftaħ il-proġett il-ġdid. <strong>Ħarsa ġenerali</strong> turi l-kartellina <strong>Ippjana dan il-proġett</strong>.",
+      "Agħżel <strong>Staqsini bil-qawwi</strong>. Konversazzjoni tinfetaħ fil-kanal tal-proġett, u l-aġent jistaqsi sa fejn trid tmur: prodott u arkitettura, jew prodott biss.",
+      "Wieġeb il-kartijiet. Kull karta għandha ftit mistoqsijiet, b’tweġibiet suġġeriti u x’ifisser kull wieħed. Agħżel wieħed, ikteb tiegħek, jew għid li għadek ma tafx.",
+      "Aqra d-dokumenti li l-aġent jikteb fid-<strong>Dokumenti</strong> tal-proġett: <code>project-brief.md</code>, <code>decisions.md</code> u, jekk tkellimtu dwar l-arkitettura, <code>architecture.md</code>. Huma abbozzi sakemm persuna tippubblikahom."
+    ],
+    "after": [
+      "L-aġent l-ewwel jaqra dak li l-proġett diġà għandu u ma jistaqsix dwaru mill-ġdid. Il-mistoqsijiet jistgħu jkopru għal min hu l-proġett (għalik biss, għall-kumpanija tiegħek jew għal kumpaniji oħra), il-pjattaformi (web, applikazzjonijiet native, Flutter jew React Native), kemm nies se jużawh, il-lingwi, id-dejta u l-privatezza, id-dħul fis-sistema, il-flus u d-dati.",
+      "Il-kartellina titneħħa meta l-proġett ikollu brief. <strong>Mhux meħtieġ</strong> titneħħa għal kulħadd, u tista’ terġa’ tiġi f’<strong>Impostazzjonijiet</strong> → <strong>Ġenerali</strong>. Tista’ wkoll titlob lill-aġent f’kull ħin f’wieħed mill-kanali pubbliċi tal-proġett: “Staqsini bil-qawwi dwar dan il-proġett.”",
+      "Il-kartellina tidher biss meta aġent li jmexxi proġetti jista’ jaħdem f’wieħed mill-kanali pubbliċi tal-proġett. Proġett aktar antik minn 30 jum li diġà għandu biljetti ma jurihiex."
+    ]
+  },
   "overview": {
     "title": "L-overview",
     "text": [
       "<strong>Ħarsa ġenerali</strong> hija l-paġna ta’ quddiem tal-proġett. Il-madum tagħha jiftaħ <strong>Bordijiet</strong>, <strong>Dokumenti</strong>, <strong>Dashboards</strong>, <strong>Kanali</strong>, <strong>Nies</strong> u <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Biljetti li waqfu jiċċaqilqu",
+    "text": [
+      "Nessie jiċċekkja kull biljett Qed isir. Dawk li ma jiċċaqilqux jidhru fuq <strong>Ħarsa ġenerali</strong> taħt <strong>Jeħtieġ l-azzjoni tiegħek</strong>, bir-raġuni u kemm ilhom hekk:"
+    ],
+    "items": [
+      "<strong>Qed jistenna li persuna twieġeb</strong>: aġent staqsa mistoqsija jew jeħtieġ approvazzjoni.",
+      "<strong>Qed jistenna biljett ieħor</strong>: jiddependi fuq biljett li ma spiċċax.",
+      "<strong>Imqabbad, imma għadu Qed isir</strong>: il-kodiċi huwa mqabbad, imma l-biljett ma ngħalaqx.",
+      "<strong>L-aġent għadu ma bdiex</strong> jew <strong>L-aġent waqaf jaħdem fuqu</strong>: il-biljett huwa ta’ aġent, imma ebda xogħol ma qed jaħdem.",
+      "<strong>Xejn ma qed iċċaqlaq</strong>: aġent qed jaħdem fuq il-biljett, imma għal mill-inqas siegħa ma ġara xejn u ma hemm xejn ippjanat.",
+      "<strong>L-ebda attività</strong>: ħadd ma mess il-biljett għal tliet ijiem."
+    ],
+    "after": [
+      "Meta l-biljett ta’ aġent ikun bla ħajja, Nessie jqajjem dak l-aġent darba biex iħares lejh. Imbagħad l-aġent ikompli, jistaqsi lil xi ħadd, jew jgħid meta jerġa’ jħares.",
+      "Meta titkellem ma’ aġent li jmexxi l-proġett fil-kanali tiegħu, jingħad kemm biljetti waqfu. Staqsih “Liema biljetti huma mwaqqfa?” u jaqrahom u jsolvi dak li jista’."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Id-djalogu Oħloq proġett b’kamp Isem, għażla ta’ Viżibilità mgħażla għal Pubbliku u buttuna Oħloq proġett.",
       "caption": "Ħolqien ta’ proġett."
+    },
+    "kickoff": {
+      "alt": "Il-Ħarsa ġenerali ta’ proġett ġdid bil-kartellina Ippjana dan il-proġett u l-buttuni Staqsini bil-qawwi u Mhux meħtieġ",
+      "caption": "Proġett ġdid joffri l-intervista fuq il-Ħarsa ġenerali tiegħu."
     },
     "people": {
       "alt": "Issettjar Persuni tal-proġett: tliet membri bl-indirizzi tal-email tagħhom u buttuna ta’ tneħħija, u taħthom Żid f’dan il-proġett b’buttuna Żid.",

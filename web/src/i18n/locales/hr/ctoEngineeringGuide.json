@@ -9,7 +9,7 @@
   "where": {
     "title": "Gdje se koji dio nalazi",
     "items": [
-      "<strong>Agent → Vještine</strong>: uključite ili isključite 13 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
+      "<strong>Agent → Vještine</strong>: uključite ili isključite 14 ugrađenih inženjerskih vještina za bilo kojeg agenta.",
       "<strong>Dokumenti</strong> i <strong>Projekt → Dokumenti</strong>: objavite timske i projektne <code>development.md</code> inženjerske priručnike.",
       "<strong>Dev → Postavke modela</strong>: odaberite zadane modele i razine truda za kodiranje i preglede za svoj tim.",
       "<strong>Projekt → Pregled</strong>: pratite što zahtijeva vašu radnju, aktivan rad na kodu, pritisak korisnika i rušenja, ponovljene pogreške agenata te alate za sljedivost koji nedostaju.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Odaberite inženjerske vještine za svog agenta",
     "text": [
-      "Nessie uključuje 13 ugrađenih inženjerskih vještina. Otvorite agenta, idite na <strong>Vještine</strong> i odaberite kako se svaka vještina učitava: <strong>Dostupno</strong> (agent je učitava kada je zadatak zatraži), <strong>Uvijek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključeno</strong> (deaktivirano).",
+      "Nessie uključuje 14 ugrađenih inženjerskih vještina. Otvorite agenta, idite na <strong>Vještine</strong> i odaberite kako se svaka vještina učitava: <strong>Dostupno</strong> (agent je učitava kada je zadatak zatraži), <strong>Uvijek</strong> (učitava se pri svakom pokretanju) ili <strong>Isključeno</strong> (deaktivirano).",
       "Za posvećenog CTO ili glavnog inženjerskog agenta postavite <strong>Pregled koda</strong> (<code>code-review</code>) i <strong>Inženjersku retrospektivu</strong> (<code>retro</code>) na <strong>Uvijek</strong> ako želite da budu aktivne prema zadanom, a ostale ostavite na <strong>Dostupno</strong> kako bi razgovori ostali usmjereni."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Uvođenje CTO-a</strong><br/><code>cto-onboarding</code>", "Postavljanje", "Istraži repozitorije, ploče i dokumente projekta, postavi samo pitanja koja nedostaju te napiše ili ažurira timske i projektne <code>development.md</code> priručnike."],
+      ["<strong>Ispitajte me</strong><br/><code>grill-me</code>", "Planiranje", "Ispituje vas o potpuno novom projektu putem kartica s pitanjima, a zatim u njegovim dokumentima zapisuje sažetak projekta, dnevnik odluka i arhitekturu."],
       ["<strong>Propitivanje uz dokumente</strong><br/><code>grill-with-docs</code>", "Planiranje", "Temeljito vas ispita kako bi razriješio nejasnoće u dizajnu prije kodiranja, oslanjajući se na postojeće dokumente i bazu koda."],
       ["<strong>U specifikaciju</strong><br/><code>to-spec</code>", "Planiranje", "Pretvori usklađenu raspravu u sažetu, provjerljivu specifikaciju proizvoda s jasnim granicama i primjerima."],
       ["<strong>U zadatke</strong><br/><code>to-tickets</code>", "Planiranje", "Podijeli odobrenu specifikaciju u male, neovisno provjerljive vertikalne zadatke na ploči projekta."],
@@ -114,7 +115,7 @@
       "Softverski projekti prikazuju miran operativni sažetak bez buke izravno na <strong>Projekt → Pregled</strong>. Kada je sve u redu, ništa suvišno ne zatrpava zaslon. Kartice se pojavljuju samo kada nešto treba vašu pozornost ili odluku:"
     ],
     "items": [
-      "<strong>Zahtijeva vašu radnju</strong>: pauzirane ili neispravne automatizacije, zadaci koji čekaju izvanmrežno računalo i odobrenja na čekanju.",
+      "<strong>Zahtijeva vašu radnju</strong>: pauzirane ili neispravne automatizacije, zadaci koji čekaju računalo izvan mreže, zadaci koji su stali i odobrenja na čekanju koja čekaju vaš potpis.",
       "<strong>Inženjerski puls uživo</strong>: aktivne sesije kodiranja s modelom koji se koristi, zadaci koji čekaju pregled i neuspjele provjere uživo.",
       "<strong>Pritisak korisnika i produkcije</strong>: otvoreni Sentry zadaci rušenja i korisnički prijavljeni problemi povezani iz Clientsa.",
       "<strong>Ponovljene pogreške agenata</strong>: pravila u regresiji s radnjama jednim klikom <strong>Označi održanim</strong> i <strong>Umirovi</strong> izravno na kartici.",

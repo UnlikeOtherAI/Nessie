@@ -33,10 +33,45 @@
       "Uudessa projektissa on yksi taulu, <strong>Päätaulu</strong>, sarakkeineen Tehtävänä, Työn alla, Tarkistus ja Valmis sekä tikettityypeineen Bug, Feature ja Epic. Nimeä minkä tahansa uudelleen tai muuta niitä; katso <boards>Taulut ja tiketit</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Suunnittele uusi projekti Haasta minut -toiminnolla",
+    "text": [
+      "Projekti on helpompi rakentaa, kun joku kysyy vaikeat kysymykset ensin. CTO-agenttisi tai joku muu projekteja ajava agentti voi haastatella sinua ja kirjoittaa vastaukset ylös dokumenteiksi."
+    ],
+    "steps": [
+      "Avaa uusi projekti. <strong>Yleiskatsaus</strong> näyttää kortin <strong>Suunnittele tämä projekti</strong>.",
+      "Valitse <strong>Haasta minut</strong>. Keskustelu avautuu projektin kanavaan, ja agentti kysyy, kuinka pitkälle haluat mennä: tuote ja arkkitehtuuri vai pelkkä tuote.",
+      "Vastaa korteille. Jokaisessa kortissa on muutama kysymys, ehdotetut vastaukset ja tieto siitä, mitä kukin vastaus tarkoittaisi. Valitse yksi, kirjoita oma tai kerro, ettet vielä tiedä.",
+      "Lue agentin kirjoittamat asiakirjat projektin <strong>Dokumentit</strong>-osiossa: <code>project-brief.md</code>, <code>decisions.md</code> ja jos puhuitte arkkitehtuurista, <code>architecture.md</code>. Ne ovat luonnoksia, kunnes joku julkaisee ne."
+    ],
+    "after": [
+      "Agentti lukee ensin, mitä projektissa jo on, eikä kysy sitä uudelleen. Kysymykset voivat koskea sitä, kenelle projekti on tarkoitettu (vain sinulle, yritykselle tai muille yrityksille), alustoja (web, natiivisovellukset, Flutter tai React Native), käyttäjämäärää, kieliä, dataa ja yksityisyyttä, kirjautumista, rahaa ja päivämääriä.",
+      "Kortti katoaa, kun projektilla on yhteenveto. <strong>Ei tarvita</strong> poistaa sen kaikilta, ja voit palauttaa sen kohdassa <strong>Asetukset</strong> → <strong>Yleiset</strong>. Voit myös pyytää agenttia milloin tahansa projektin kanavassa: ”Haasta minut tästä projektista.”",
+      "Kortti näkyy vain, kun projekteja ajava agentti voi työskennellä yhdellä projektin julkisista kanavista. Yli 30 päivää vanha projekti, jossa on jo tikettejä, ei näytä sitä."
+    ]
+  },
   "overview": {
     "title": "Yleiskatsaus",
     "text": [
       "<strong>Yleiskatsaus</strong> on projektin etusivu. Sen ruudut avaavat <strong>Palvelut</strong>, <strong>Dokumentit</strong>, <strong>Hallintapaneelit</strong>, <strong>Kanavat</strong>, <strong>Ihmiset</strong> ja <strong>Asetukset</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tiketit, jotka lakkasivat etenemästä",
+    "text": [
+      "Nessie tarkistaa jokaisen Työn alla olevan tiketin. Ne, jotka eivät etene, näkyvät <strong>Yleiskatsauksessa</strong> kohdassa <strong>Vaatii toimiasi</strong> syyn ja keston kanssa:"
+    ],
+    "items": [
+      "<strong>Odottaa henkilön vastausta</strong>: agentti on esittänyt kysymyksen tai tarvitsee hyväksynnän.",
+      "<strong>Odottaa toista tikettiä</strong>: tiketti, johon se nojaa, ei ole valmis.",
+      "<strong>Yhdistetty, mutta yhä Työn alla</strong>: koodi on yhdistetty, mutta tikettiä ei suljettu.",
+      "<strong>Agentti ei ole aloittanut</strong> tai <strong>Agentti lopetti sen työstämisen</strong>: tiketti kuuluu agentille, mutta mitään työtä ei ole käynnissä.",
+      "<strong>Mikään ei etene</strong>: agentti työskentelee tiketin parissa, mutta mitään ei ole tapahtunut vähintään tuntiin eikä mitään ole suunniteltu.",
+      "<strong>Ei aktiivisuutta</strong>: kukaan ei ole koskenut tikettiin kolmeen päivään."
+    ],
+    "after": [
+      "Kun agentin oma tiketti hiljenee, Nessie herättää agentin kerran katsomaan sitä. Agentti jatkaa sitten, kysyy jotakuta tai kertoo, milloin katsoo uudelleen.",
+      "Projektia ajava agentti saa tiedon, kuinka monta tikettiä on pysähtynyt, kun puhut sille projektin kanavissa. Kysy sitä ”Mitkä tiketit ovat jumissa?”, niin se lukee ne ja ratkaisee, minkä pystyy."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Luo projekti -ikkuna, jossa on Nimi-kenttä, Näkyvyys-valinta asetettuna Julkiseksi ja painike Luo projekti.",
       "caption": "Projektin luominen."
+    },
+    "kickoff": {
+      "alt": "Uuden projektin Yleiskatsaus, jossa on kortti Suunnittele tämä projekti ja painikkeet Haasta minut ja Ei tarvita",
+      "caption": "Uusi projekti tarjoaa haastattelun Yleiskatsauksessaan."
     },
     "people": {
       "alt": "Projektin Henkilöt-asetukset: kolme jäsentä sähköpostiosoitteineen ja poistopainikkeineen, ja niiden alla Lisää tähän projektiin painikkeella Lisää.",

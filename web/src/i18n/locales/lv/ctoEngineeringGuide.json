@@ -9,7 +9,7 @@
   "where": {
     "title": "Kur atrodas katra daļa",
     "items": [
-      "<strong>Aģents → Prasmes</strong>: jebkuram aģentam ieslēdziet vai izslēdziet 13 iebūvētās inženierijas prasmes.",
+      "<strong>Aģents → Prasmes</strong>: jebkuram aģentam ieslēdziet vai izslēdziet 14 iebūvētās inženierijas prasmes.",
       "<strong>Dokumenti</strong> un <strong>Projekts → Dokumenti</strong>: publicējiet komandas līmeņa un konkrētā projekta <code>development.md</code> inženierijas rokasgrāmatas.",
       "<strong>Dev → Modeļu preferences</strong>: izvēlieties komandas noklusējuma kodēšanas un pārskata modeļus, kā arī piepūles līmeņus.",
       "<strong>Projekts → Pārskats</strong>: sekojiet līdzi tam, kas prasa jūsu rīcību, aktīvajam kodēšanas darbam, klientu un avāriju spiedienam, atkārtotām aģenta kļūdām un trūkstošajiem izsekojamības rīkiem.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Izvēlieties inženierijas prasmes savam aģentam",
     "text": [
-      "Nessie ir iekļautas 13 iebūvētās inženierijas prasmes. Atveriet aģentu, dodieties uz <strong>Prasmes</strong> un izvēlieties, kā katra prasme tiek ielādēta: <strong>Pieejama</strong> (aģents to ielādē, kad uzdevums to prasa), <strong>Vienmēr</strong> (ielādēta katrā izpildē) vai <strong>Izslēgta</strong> (atslēgta).",
+      "Nessie ir iekļautas 14 iebūvētās inženierijas prasmes. Atveriet aģentu, dodieties uz <strong>Prasmes</strong> un izvēlieties, kā katra prasme tiek ielādēta: <strong>Pieejama</strong> (aģents to ielādē, kad uzdevums to prasa), <strong>Vienmēr</strong> (ielādēta katrā izpildē) vai <strong>Izslēgta</strong> (atslēgta).",
       "Īpašam CTO vai vadošajam inženierijas aģentam iestatiet <strong>Koda pārskats</strong> (<code>code-review</code>) un <strong>Inženierijas retrospektīva</strong> (<code>retro</code>) uz <strong>Vienmēr</strong>, ja vēlaties, lai tās pēc noklusējuma būtu aktīvas, bet pārējās atstājiet <strong>Pieejamas</strong>, lai sarunas paliktu mērķtiecīgas."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>CTO ievadīšana</strong><br/><code>cto-onboarding</code>", "Iestatīšana", "Izpētītu projekta repozitorijus, dēļus un dokumentus, uzdotu tikai trūkstošos jautājumus un sagatavotu vai atjauninātu komandas un projekta <code>development.md</code> rokasgrāmatas."],
+      ["<strong>Izjautājiet mani</strong><br/><code>grill-me</code>", "Plānošana", "Izjautā jūs par visu jaunu projektu ar jautājumu kartītēm un pēc tam pieraksta projekta kopsavilkumu, lēmumu žurnālu un arhitektūru tā Docs."],
       ["<strong>Izjautāšana ar dokumentiem</strong><br/><code>grill-with-docs</code>", "Plānošana", "Rūpīgi intervētu jūs, lai pirms kodēšanas novērstu dizaina neskaidrības, balstoties uz esošajiem dokumentiem un koda bāzi."],
       ["<strong>Uz specifikāciju</strong><br/><code>to-spec</code>", "Plānošana", "Pārvērstu saskaņotu diskusiju īsā, testējamā produkta specifikācijā ar skaidrām robežām un piemēriem."],
       ["<strong>Uz uzdevumiem</strong><br/><code>to-tickets</code>", "Plānošana", "Sadalītu apstiprināto specifikāciju mazos, neatkarīgi pārbaudāmos vertikālā griezuma uzdevumos projekta dēlī."],
@@ -114,7 +115,7 @@
       "Programmatūras projektos sadaļā <strong>Projekts → Pārskats</strong> tiek rādīts mierīgs darbības kopsavilkums bez lieka trokšņa. Kad viss ir zaļš, ekrānu nepieblīvē liekas kartītes. Tās parādās tikai tad, kad kaut kam nepieciešama jūsu uzmanība vai lēmums:"
     ],
     "items": [
-      "<strong>Nepieciešama jūsu rīcība</strong>: apturētas vai salauztas automatizācijas, uzdevumi, kas gaida bezsaistē esošu datoru, un apstiprinājumi, kas gaida jūsu lēmumu.",
+      "<strong>Nepieciešama jūsu rīcība</strong>: apturētas vai salauztas automatizācijas, uzdevumi, kas gaida bezsaistē esošu datoru, uzdevumi, kas apstājušies, un apstiprinājumi, kas gaida jūsu akceptu.",
       "<strong>Tiešais inženierijas pulss</strong>: aktīvās kodēšanas sesijas ar izmantoto modeli, pārskatu gaidošie uzdevumi un neveiksmīgas tiešās pārbaudes.",
       "<strong>Klientu un ražošanas spiediens</strong>: atvērti Sentry avāriju uzdevumi un ar Klientiem saistītas klientu ziņotās problēmas.",
       "<strong>Atkārtotas aģenta kļūdas</strong>: atkārtoti pārkāpti inženierijas noteikumi ar viena klikšķa darbībām <strong>Atzīmēt kā ievērotu</strong> un <strong>Atcelt</strong> tieši kartītē.",

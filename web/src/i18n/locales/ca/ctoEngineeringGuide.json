@@ -9,7 +9,7 @@
   "where": {
     "title": "On es troba cada part",
     "items": [
-      "<strong>Agent → Habilitats</strong>: activa o desactiva les 13 habilitats d'enginyeria integrades per a qualsevol agent.",
+      "<strong>Agent → Habilitats</strong>: activa o desactiva les 14 habilitats d'enginyeria integrades per a qualsevol agent.",
       "<strong>Documents</strong> i <strong>Projecte → Documents</strong>: publica els manuals d'enginyeria <code>development.md</code> d'equip i de projecte.",
       "<strong>Dev → Preferències de models</strong>: tria els models i nivells d'esforç predeterminats per programar i revisar per al teu equip.",
       "<strong>Projecte → Resum</strong>: controla què necessita la teva acció, la feina de codificació activa, la pressió de clients i fallades, els errors repetits d'agents i les eines de traçabilitat que falten.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Tria habilitats d'enginyeria per al teu agent",
     "text": [
-      "Nessie inclou 13 habilitats d'enginyeria integrades. Obre un agent, ves a <strong>Habilitats</strong> i tria com es carrega cada una: <strong>Disponible</strong> (l'agent la carrega quan la tasca ho requereix), <strong>Sempre</strong> (es carrega en cada execució) o <strong>Exclosa</strong> (desactivada).",
+      "Nessie inclou 14 habilitats d'enginyeria integrades. Obre un agent, ves a <strong>Habilitats</strong> i tria com es carrega cada una: <strong>Disponible</strong> (l'agent la carrega quan la tasca ho requereix), <strong>Sempre</strong> (es carrega en cada execució) o <strong>Exclosa</strong> (desactivada).",
       "Per a un agent CTO o d'enginyeria principal dedicat, posa <strong>Revisió de codi</strong> (<code>code-review</code>) i <strong>Retrospectiva d'enginyeria</strong> (<code>retro</code>) a <strong>Sempre</strong> si vols que estiguin actives per defecte, i deixa la resta com a <strong>Disponible</strong> perquè les converses es mantinguin centrades."
     ],
     "headers": {
@@ -44,6 +44,7 @@
     },
     "rows": [
       ["<strong>Incorporació de CTO</strong><br/><code>cto-onboarding</code>", "Configuració", "Explori els repositoris, taulers i documents del projecte, faci només les preguntes que falten i redacti o actualitzi els manuals <code>development.md</code> d'equip i de projecte."],
+      ["<strong>Pregunta’m</strong><br/><code>grill-me</code>", "Planificació", "Et fa una entrevista completa sobre un projecte nou amb targetes de preguntes, i després escriu un resum del projecte, un registre de decisions i una arquitectura als seus Documents."],
       ["<strong>Qüestionament amb documents</strong><br/><code>grill-with-docs</code>", "Planificació", "T'entrevisti a fons per resoldre ambigüitats de disseny abans de programar, basant-se en els documents i el codi existents."],
       ["<strong>A especificació</strong><br/><code>to-spec</code>", "Planificació", "Converteixi una conversa alineada en una especificació de producte concisa i comprovable amb límits i exemples clars."],
       ["<strong>A tiquets</strong><br/><code>to-tickets</code>", "Planificació", "Divideixi una especificació aprovada en tiquets petits i verificables de manera independent en un tauler de projecte."],
@@ -114,7 +115,7 @@
       "Els projectes de programari mostren un resum operatiu tranquil i sense soroll directament a <strong>Projecte → Resum</strong>. Quan tot va bé, res extra embruta la pantalla. Les targetes apareixen només quan alguna cosa requereix la teva atenció o decisió:"
     ],
     "items": [
-      "<strong>Necessita la teva acció</strong>: automatitzacions pausades o trencades, tiquets esperant un ordinador fora de línia i aprovacions pendents.",
+      "<strong>Necessita la teva acció</strong>: automatitzacions aturades o trencades, tiquets que esperen un ordinador fora de línia, tiquets que no avancen i aprovacions pendents que esperen la teva signatura.",
       "<strong>Pols d'enginyeria en directe</strong>: sessions de codificació actives amb el model en ús, tiquets pendents de revisió i verificacions en directe fallides.",
       "<strong>Pressió de clients i producció</strong>: tiquets de fallades de Sentry oberts i incidències reportades per clients enllaçades des de Clients.",
       "<strong>Errors repetits d'agents</strong>: regles d'enginyeria amb regressió amb accions en un clic <strong>Marcar com a mantinguda</strong> i <strong>Retirar</strong> a la targeta.",

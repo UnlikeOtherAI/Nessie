@@ -33,10 +33,45 @@
       "Le nouveau projet comporte un seul tableau, <strong>Tableau principal</strong>, avec les colonnes À faire, En cours, À vérifier et Terminé, ainsi que les types de tickets Bug, Fonctionnalité et Epic. Renommez-les ou modifiez-les à votre guise ; voir <boards>Tableaux et tickets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planifier un nouveau projet avec Interrogez-moi",
+    "text": [
+      "Un projet se construit mieux quand quelqu’un pose d’abord les questions difficiles. Votre agent CTO, ou un autre agent qui pilote les projets, peut vous interroger et rédiger les réponses sous forme de documents."
+    ],
+    "steps": [
+      "Ouvrez le nouveau projet. <strong>Vue d’ensemble</strong> affiche la carte <strong>Planifier ce projet</strong>.",
+      "Choisissez <strong>Interrogez-moi</strong>. Une conversation s’ouvre dans le canal du projet, et l’agent vous demande jusqu’où vous voulez aller : produit et architecture, ou produit seul.",
+      "Répondez aux cartes. Chacune contient quelques questions avec des réponses suggérées et leur signification. Choisissez-en une, rédigez la vôtre ou dites que vous ne savez pas encore.",
+      "Lisez les documents que l’agent rédige dans les <strong>Docs</strong> du projet : <code>project-brief.md</code>, <code>decisions.md</code> et, si vous avez parlé de l’architecture, <code>architecture.md</code>. Ce sont des brouillons tant qu’une personne ne les a pas publiés."
+    ],
+    "after": [
+      "L’agent lit d’abord ce que le projet contient déjà et ne repose pas les mêmes questions. Les questions peuvent porter sur le public du projet (vous seul, votre entreprise ou d’autres entreprises), les plateformes (web, applications natives, Flutter ou React Native), le nombre d’utilisateurs, les langues, les données et la confidentialité, la connexion, l’argent et les échéances.",
+      "La carte disparaît dès que le projet a un brief. <strong>Inutile</strong> la retire pour tout le monde, et vous pouvez la faire réapparaître dans <strong>Paramètres</strong> → <strong>Général</strong>. Vous pouvez aussi demander à l’agent à tout moment dans un canal du projet : « Interrogez-moi sur ce projet. »",
+      "La carte n’apparaît que si un agent qui pilote les projets peut travailler dans l’un des canaux publics du projet. Un projet de plus de 30 jours qui a déjà des tickets ne l’affiche pas."
+    ]
+  },
   "overview": {
     "title": "La vue d’ensemble",
     "text": [
       "<strong>Overview</strong> est la page d'accueil du projet. Ses tuiles ouvrent <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> et <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tickets qui ont cessé d’avancer",
+    "text": [
+      "Nessie contrôle chaque ticket En cours. Ceux qui n’avancent pas sont listés dans la <strong>Vue d’ensemble</strong>, sous <strong>Demande votre action</strong>, avec la raison et la durée :"
+    ],
+    "items": [
+      "<strong>En attente de la réponse d’une personne</strong> : un agent a posé une question ou a besoin d’une approbation.",
+      "<strong>En attente d’un autre ticket</strong> : un ticket dont il dépend n’est pas terminé.",
+      "<strong>Fusionné, mais toujours En cours</strong> : le code est fusionné, mais le ticket n’a pas été fermé.",
+      "<strong>L’agent n’a pas encore commencé</strong> ou <strong>L’agent a cessé d’y travailler</strong> : le ticket appartient à un agent, mais aucun travail n’est en cours.",
+      "<strong>Rien ne le fait avancer</strong> : un agent travaille sur le ticket, mais rien ne s’est passé depuis au moins une heure et rien n’est prévu.",
+      "<strong>Aucune activité</strong> : personne n’a touché au ticket depuis trois jours."
+    ],
+    "after": [
+      "Quand le ticket d’un agent se fige, Nessie réveille cet agent une fois pour qu’il s’en occupe. L’agent continue alors, pose une question à quelqu’un ou indique quand il y reviendra.",
+      "L’agent qui pilote le projet est informé du nombre de tickets bloqués lorsque vous lui parlez dans les canaux du projet. Demandez-lui « Quels tickets sont bloqués ? » : il les lit et résout ce qu’il peut."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "La fenêtre Créer un projet avec un champ Nom, un choix de Visibilité réglé sur Public et un bouton Créer le projet.",
       "caption": "Création d’un projet."
+    },
+    "kickoff": {
+      "alt": "La Vue d’ensemble d’un nouveau projet avec la carte Planifier ce projet et les boutons Interrogez-moi et Inutile",
+      "caption": "Un nouveau projet propose l’entretien sur sa Vue d’ensemble."
     },
     "people": {
       "alt": "Les réglages Personnes du projet : trois membres avec leurs adresses e-mail et un bouton de retrait, et en dessous Ajouter à ce projet avec un bouton Ajouter.",

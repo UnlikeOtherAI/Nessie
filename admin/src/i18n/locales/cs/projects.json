@@ -1367,8 +1367,21 @@
         "title": "Vývojová příručka (development.md)",
         "description": "Publikujte development.md v Dokumentech projektu s repozitáři, testy, závazky a pravidly review.",
         "action": "Otevřít dokumenty"
+      },
+      "project_brief": {
+        "title": "Rozhovor o projektu"
       }
     }
+  },
+  "kickoff": {
+    "title": "Naplánujte tento projekt",
+    "description": "{{agent}} se vás ptá, pro koho je projekt určen, na jaké platformy má být, jak velký musí být, jaké jazyky mluví a kolik smí stát, po několika otázkách najednou. Kteroukoli můžete přeskočit. Odpovědi se stanou zadáním projektu, záznamem rozhodnutí a, pokud chcete, architekturou v Dokumentech tohoto projektu.",
+    "startedDescription": "Začali jste rozhovor s agentem {{agent}}. Vraťte se k němu a odpovězte na zbývající otázky.",
+    "start": "Vyzpovídej mě",
+    "continue": "Pokračovat",
+    "failed": "Rozhovor se nepodařilo otevřít.",
+    "conversationTitle": "Rozhovor o projektu",
+    "message": "Vyzpovídej mě o tomto projektu. Pokládej mi otázky na kartách, pár najednou, a pak odpovědi sepiš jako dokumenty v tomto projektu."
   },
   "operationalSignals": {
     "open": "Otevřít",
@@ -1377,12 +1390,24 @@
       "kinds": {
         "trigger_health": "Automatizace se zastavila nebo vyžaduje znovuověření",
         "waiting_machine": "Čeká na offline počítač",
-        "approval": "Čeká na vaše schválení"
+        "approval": "Čeká na vaše schválení",
+        "stuck_ticket": "Nehýbe se"
+      },
+      "stalls": {
+        "waiting_person": "Čeká na odpověď člověka",
+        "waiting_machine": "Čeká na počítač",
+        "blocked": "Čeká na jiný tiket",
+        "merged": "Sloučeno, ale stále Probíhá",
+        "stopped": "Agent na něm přestal pracovat",
+        "not_started": "Agent ještě nezačal",
+        "idle": "Nic se s ním neposouvá",
+        "quiet": "Žádná aktivita"
       },
       "actions": {
         "trigger_health": "Opravit",
         "waiting_machine": "Otevřít",
-        "approval": "Zkontrolovat"
+        "approval": "Zkontrolovat",
+        "stuck_ticket": "Otevřít"
       }
     },
     "pulse": {

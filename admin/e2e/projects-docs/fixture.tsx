@@ -40,6 +40,9 @@ try {
 
 const { BOARD, COL, PROJECT } = data
 const qualityMode = params.get('quality') ?? 'healthy'
+// ?kickoff=new offers the project's interview, ?kickoff=started has one open.
+const kickoffMode = params.get('kickoff')
+const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString()
 const qualityState = {
   projectId: PROJECT,
   isSoftwareProject: qualityMode !== 'non-software',
@@ -47,7 +50,14 @@ const qualityState = {
   hidden: qualityMode === 'non-software',
   enabled: false,
   canManage: true,
+  kickoff: kickoffMode ? {
+    agentId: data.agents[0]!.id, agentName: data.agents[0]!.name, channelId: data.channels[0]!.id,
+    needsBinding: false, needsJoin: false,
+    started: kickoffMode === 'started' ? { channelId: data.channels[0]!.id, threadId: data.WRITE_MENU } : null,
+  } : null,
   checks: [
+    { id: 'project_brief', status: kickoffMode ? 'missing' : 'connected',
+      detectedSources: kickoffMode ? [] : ['project-brief.md'], actionHref: `/projects/${PROJECT}/docs` },
     { id: 'bug_tracking', status: 'connected', detectedSources: ['Nessie Board'],
       actionHref: `/projects/${PROJECT}/settings?section=boards` },
     { id: 'crash_reporting', status: qualityMode === 'active' ? 'missing' : 'connected',
@@ -71,6 +81,10 @@ const qualityState = {
         href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
       { id: 'approval:a1', kind: 'approval', tone: 'attention', title: 'Publish release v2.4',
         href: `/projects/${PROJECT}` },
+      { id: 'stuck:k1', kind: 'stuck_ticket', reason: 'waiting_person', since: hoursAgo(5), tone: 'attention',
+        title: 'Choose a payment provider', href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
+      { id: 'stuck:k2', kind: 'stuck_ticket', reason: 'merged', since: hoursAgo(50), tone: 'attention',
+        title: 'Cache product images', href: `/projects/${PROJECT}/board?task=${data.WRITE_MENU}` },
     ]
     : [],
   engineeringPulse: qualityMode === 'active'
@@ -168,7 +182,14 @@ const get = async (path: string) => {
   console.warn('[projects-docs] unknown GET', path)
   return []
 }
+const writes: { body: unknown; path: string }[] = []
 const write = async (path: string, body?: unknown) => {
+  writes.push({ body, path })
+  if (/^\/api\/v1\/agents\/[^/]+\/conversations$/.test(path) && qualityState.kickoff) {
+    const { channelId } = qualityState.kickoff
+    qualityState.kickoff.started = { channelId, threadId: data.WRITE_MENU }
+    return { conversation: { channel: { id: channelId }, id: data.WRITE_MENU }, message: null, reused: false }
+  }
   if (/^\/api\/v1\/tasks\/projects\/[^/]+\/quality-readiness$/.test(path) && body && typeof body === 'object') {
     const patch = body as {
       hidden?: boolean
@@ -187,6 +208,7 @@ const write = async (path: string, body?: unknown) => {
         qualityState.isSoftwareProject = true
       }
     }
+    if (patch.dismissCheckId === 'project_brief') qualityState.kickoff = null
     if (patch.dismissCheckId) {
       for (const item of qualityState.checks) {
         if (item.id === patch.dismissCheckId && item.status === 'missing') item.status = 'dismissed'
@@ -276,7 +298,7 @@ const router = createMemoryRouter([
   { path: '/projects/:projectId/*', element },
   { path: '*', element },
 ], { initialEntries: [params.get('path') ?? `/projects/${PROJECT}`] })
-Object.assign(window, { projectsDocs: { COL, PROJECT } })
+Object.assign(window, { projectsDocs: { COL, PROJECT, router, writes } })
 
 const queries = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
 void initializeLocalization().then(() => createRoot(document.getElementById('root')!).render(

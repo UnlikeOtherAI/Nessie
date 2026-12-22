@@ -33,10 +33,45 @@
       "Proyek baru memiliki satu papan, <strong>Papan utama</strong>, dengan kolom Akan dikerjakan, Sedang dikerjakan, Tinjauan, dan Selesai, serta jenis tiket Bug, Feature, dan Epic. Ganti nama atau ubah salah satunya; lihat <boards>Papan dan tiket</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Rencanakan proyek baru dengan «Hujani saya dengan pertanyaan»",
+    "text": [
+      "Proyek lebih mudah dibangun jika seseorang lebih dulu mengajukan pertanyaan sulit. Agen CTO Anda, atau agen lain yang menjalankan proyek, dapat mewawancarai Anda dan menuliskan jawabannya sebagai dokumen."
+    ],
+    "steps": [
+      "Buka proyek baru. <strong>Ikhtisar</strong> menampilkan kartu <strong>Rencanakan proyek ini</strong>.",
+      "Pilih <strong>Hujani saya dengan pertanyaan</strong>. Percakapan dibuka di kanal proyek, dan agen menanyakan seberapa jauh Anda ingin melangkah: produk dan arsitektur, atau hanya produk.",
+      "Jawab kartu-kartunya. Setiap kartu memiliki beberapa pertanyaan, dengan jawaban yang disarankan dan maksud setiap jawaban. Pilih salah satu, tulis jawaban Anda sendiri, atau katakan bahwa Anda belum tahu.",
+      "Baca dokumen yang ditulis agen di <strong>Dokumen</strong> proyek: <code>project-brief.md</code>, <code>decisions.md</code> dan, jika Anda membahas arsitektur, <code>architecture.md</code>. Dokumen tersebut berupa draf sampai seseorang menerbitkannya."
+    ],
+    "after": [
+      "Agen lebih dulu membaca apa yang sudah dimiliki proyek dan tidak menanyakannya lagi. Pertanyaannya dapat mencakup untuk siapa proyek ini (hanya Anda, perusahaan Anda, atau perusahaan lain), platform (web, aplikasi native, Flutter atau React Native), berapa banyak orang yang akan menggunakannya, bahasa, data dan privasi, masuk, uang, dan tanggal.",
+      "Kartu hilang ketika proyek memiliki ringkasan. <strong>Tidak diperlukan</strong> menghapusnya untuk semua orang, dan Anda dapat memunculkannya kembali di <strong>Pengaturan</strong> → <strong>Umum</strong>. Anda juga dapat meminta agen kapan saja di salah satu kanal proyek: “Hujani saya dengan pertanyaan tentang proyek ini.”",
+      "Kartu hanya muncul ketika agen yang menjalankan proyek dapat bekerja di salah satu kanal publik proyek. Proyek yang lebih dari 30 hari dan sudah memiliki tiket tidak menampilkannya."
+    ]
+  },
   "overview": {
     "title": "Ikhtisar",
     "text": [
       "<strong>Ikhtisar</strong> adalah halaman depan proyek. Petaknya membuka <strong>Board</strong>, <strong>Dokumen</strong>, <strong>Dasbor</strong>, <strong>Kanal</strong>, <strong>Orang</strong>, dan <strong>Pengaturan</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tiket yang berhenti bergerak",
+    "text": [
+      "Nessie memeriksa setiap tiket Sedang dikerjakan. Tiket yang tidak bergerak tercantum di <strong>Ikhtisar</strong> di bawah <strong>Memerlukan tindakan Anda</strong>, dengan alasan dan sudah berapa lama:"
+    ],
+    "items": [
+      "<strong>Menunggu orang menjawab</strong>: agen mengajukan pertanyaan atau membutuhkan persetujuan.",
+      "<strong>Menunggu tiket lain</strong>: tiket yang menjadi sandarannya belum selesai.",
+      "<strong>Sudah digabung, tetapi masih Sedang dikerjakan</strong>: kodenya sudah digabung, tetapi tiketnya belum ditutup.",
+      "<strong>Agen belum mulai</strong> atau <strong>Agen berhenti mengerjakannya</strong>: tiket dimiliki agen, tetapi tidak ada pekerjaan yang berjalan.",
+      "<strong>Tidak ada yang menggerakkannya</strong>: agen sedang mengerjakan tiket, tetapi tidak ada yang terjadi setidaknya selama satu jam dan tidak ada rencana.",
+      "<strong>Tidak ada aktivitas</strong>: tidak seorang pun menyentuh tiket selama tiga hari."
+    ],
+    "after": [
+      "Ketika tiket milik agen menjadi sepi, Nessie membangunkan agen itu sekali untuk memeriksanya. Agen kemudian melanjutkan, bertanya kepada seseorang, atau menyatakan kapan akan memeriksanya lagi.",
+      "Ketika Anda berbicara dengan agen yang menjalankan proyek di kanal proyek, agen itu memberi tahu berapa banyak tiket yang berhenti. Tanyakan “Tiket apa yang macet?” dan agen akan membacanya lalu menyelesaikan apa yang bisa diselesaikan."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dialog Buat proyek dengan kolom Nama, pilihan Visibilitas yang diatur ke Publik, dan tombol Buat proyek.",
       "caption": "Membuat proyek."
+    },
+    "kickoff": {
+      "alt": "Ikhtisar proyek baru dengan kartu Rencanakan proyek ini serta tombol Hujani saya dengan pertanyaan dan Tidak diperlukan",
+      "caption": "Proyek baru menawarkan wawancara di Ikhtisarnya."
     },
     "people": {
       "alt": "Pengaturan Orang proyek: tiga anggota dengan alamat email dan tombol hapus, dan di bawahnya Tambahkan ke proyek ini dengan tombol Tambah.",

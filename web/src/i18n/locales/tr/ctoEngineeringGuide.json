@@ -9,7 +9,7 @@
   "where": {
     "title": "Her parça nerede bulunur",
     "items": [
-      "<strong>Ajan → Beceriler</strong>: herhangi bir ajan için yerleşik 13 mühendislik becerisini açın veya kapatın.",
+      "<strong>Ajan → Beceriler</strong>: herhangi bir ajan için yerleşik 14 mühendislik becerisini açın veya kapatın.",
       "<strong>Belgeler</strong> ve <strong>Proje → Belgeler</strong>: ekip genelinde ve projeye özel <code>development.md</code> mühendislik rehberlerinizi yayınlayın.",
       "<strong>Geliştirme → Model tercihleri</strong>: ekibiniz için varsayılan kodlama ve inceleme modellerini ve çaba düzeylerini seçin.",
       "<strong>Proje → Genel Bakış</strong>: işleminizi bekleyenleri, aktif kodlama çalışmalarını, müşteri ve çökme baskısını, tekrarlanan ajan hatalarını ve eksik izlenebilirlik araçlarını izleyin.",
@@ -34,7 +34,7 @@
   "skills": {
     "title": "Ajanınız için mühendislik becerilerini seçin",
     "text": [
-      "Nessie 13 yerleşik mühendislik becerisi içerir. Bir ajan açın, <strong>Beceriler</strong> bölümüne gidin ve her becerinin nasıl yükleneceğini seçin: <strong>Kullanılabilir</strong> (görev gerektirdiğinde yükler), <strong>Her zaman</strong> (her çalıştırmada yüklenir) veya <strong>Hariç</strong> (kapalı).",
+      "Nessie 14 yerleşik mühendislik becerisi içerir. Bir ajan açın, <strong>Beceriler</strong> bölümüne gidin ve her becerinin nasıl yükleneceğini seçin: <strong>Kullanılabilir</strong> (görev gerektirdiğinde yükler), <strong>Her zaman</strong> (her çalıştırmada yüklenir) veya <strong>Hariç</strong> (kapalı).",
       "Özel bir CTO veya baş mühendislik ajanı için, varsayılan olarak aktif olmasını istiyorsanız <strong>Kod incelemesi</strong> (<code>code-review</code>) ve <strong>Mühendislik retrosu</strong> (<code>retro</code>) becerilerini <strong>Her zaman</strong> olarak ayarlayın, sohbetlerin odaklı kalması için geri kalanları <strong>Kullanılabilir</strong> bırakın."
     ],
     "headers": {
@@ -47,6 +47,11 @@
         "<strong>CTO onboarding</strong><br/><code>cto-onboarding</code>",
         "Kurulum",
         "Bir projenin depolarını, panolarını ve belgelerini keşfeder, yalnızca eksik soruları sorar ve ekip ile proje <code>development.md</code> rehberlerini hazırlar veya günceller."
+      ],
+      [
+        "<strong>Beni sorgula</strong><br/><code>grill-me</code>",
+        "Planlama",
+        "Soru kartlarıyla tamamen yeni bir proje hakkında sizinle görüşür, ardından Belgeler bölümünde bir proje özeti, bir karar günlüğü ve bir mimari yazar."
       ],
       [
         "<strong>Grill with docs</strong><br/><code>grill-with-docs</code>",
@@ -166,7 +171,7 @@
       "Yazılım projeleri, doğrudan <strong>Proje → Genel Bakış</strong> üzerinde sakin ve gürültüsüz bir operasyonel özet gösterir. Her şey yolundayken ekranı hiçbir şey doldurmaz. Kartlar yalnızca bir şey dikkatinizi veya kararınızı gerektirdiğinde görünür:"
     ],
     "items": [
-      "<strong>İşleminizi bekliyor</strong>: duraklatılmış veya bozulmuş otomasyonlar, çevrimdışı bir bilgisayarı bekleyen görevler ve onayınızı bekleyen istekler.",
+      "<strong>İşleminizi bekliyor</strong>: duraklatılmış ya da bozulmuş otomasyonlar, çevrimdışı bir bilgisayarı bekleyen görevler, ilerlemeyen görevler ve imzanızı bekleyen onaylar.",
       "<strong>Canlı mühendislik nabzı</strong>: kullanılan modelle birlikte aktif kodlama oturumları, inceleme bekleyen görevler ve başarısız canlı doğrulama kontrolleri.",
       "<strong>Müşteri ve üretim baskısı</strong>: açık Sentry çökme görevleri ve Clients üzerinden bağlanan müşteri kaynaklı sorunlar.",
       "<strong>Tekrarlanan ajan hataları</strong>: kart üzerinde tek tıklamayla <strong>Korundu olarak işaretle</strong> ve <strong>Kaldır</strong> eylemleri bulunan tekrarlamış kurallar.",

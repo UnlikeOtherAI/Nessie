@@ -33,10 +33,45 @@
       "Het nieuwe project heeft één bord, <strong>Hoofdbord</strong>, met de kolommen Te doen, Bezig, Controleren en Klaar, en de tickettypen Bug, Feature en Epic. Hernoem of wijzig ze naar wens; zie <boards>Borden en tickets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Een nieuw project plannen met Ondervraag me",
+    "text": [
+      "Een project wordt beter gebouwd als iemand eerst de moeilijke vragen stelt. Je CTO-agent, of een andere agent die projecten beheert, kan je ondervragen en de antwoorden uitschrijven als documenten."
+    ],
+    "steps": [
+      "Open het nieuwe project. <strong>Overzicht</strong> toont de kaart <strong>Plan dit project</strong>.",
+      "Kies <strong>Ondervraag me</strong>. In het kanaal van het project opent zich een gesprek, en de agent vraagt hoe ver je wilt gaan: product en architectuur, of alleen product.",
+      "Beantwoord de kaarten. Elke kaart heeft een paar vragen met voorgestelde antwoorden en wat elk antwoord zou betekenen. Kies er een, schrijf je eigen antwoord of zeg dat je het nog niet weet.",
+      "Lees de documenten die de agent in de <strong>Docs</strong> van het project schrijft: <code>project-brief.md</code>, <code>decisions.md</code> en, als je over de architectuur hebt gepraat, <code>architecture.md</code>. Het zijn concepten totdat een persoon ze publiceert."
+    ],
+    "after": [
+      "De agent leest eerst wat het project al heeft en vraagt daar niet naar. De vragen kunnen gaan over voor wie het project is (alleen jij, je bedrijf of andere bedrijven), de platforms (web, native apps, Flutter of React Native), hoeveel mensen het gaan gebruiken, talen, gegevens en privacy, inloggen, geld en data.",
+      "De kaart verdwijnt zodra het project een briefing heeft. <strong>Niet nodig</strong> verwijdert hem voor iedereen, en je kunt hem terughalen via <strong>Instellingen</strong> → <strong>Algemeen</strong>. Je kunt de agent ook altijd in een van de kanalen van het project vragen: „Ondervraag me over dit project.“",
+      "De kaart verschijnt alleen als een agent die projecten beheert in een van de openbare kanalen van het project kan werken. Een project ouder dan 30 dagen dat al tickets heeft, toont hem niet."
+    ]
+  },
   "overview": {
     "title": "Het overzicht",
     "text": [
       "<strong>Overzicht</strong> is de voorpagina van het project. De tegels openen <strong>Borden</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Kanalen</strong>, <strong>Mensen</strong> en <strong>Instellingen</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tickets die niet meer bewegen",
+    "text": [
+      "Nessie controleert elk ticket Bezig. De tickets die stilstaan, staan op het <strong>Overzicht</strong> onder <strong>Actie vereist</strong>, met de reden en hoelang ze al stilstaan:"
+    ],
+    "items": [
+      "<strong>Wacht op het antwoord van een persoon</strong>: een agent heeft een vraag gesteld of heeft een goedkeuring nodig.",
+      "<strong>Wacht op een ander ticket</strong>: een ticket waarvan het afhangt is nog niet af.",
+      "<strong>Samengevoegd, maar nog Bezig</strong>: de code is samengevoegd, maar het ticket is niet gesloten.",
+      "<strong>De agent is nog niet begonnen</strong> of <strong>De agent is er niet meer mee bezig</strong>: het ticket hoort bij een agent, maar er loopt geen werk.",
+      "<strong>Niets zet het in beweging</strong>: een agent werkt aan het ticket, maar er is al minstens een uur niets gebeurd en niets is gepland.",
+      "<strong>Geen activiteit</strong>: niemand heeft het ticket in drie dagen aangeraakt."
+    ],
+    "after": [
+      "Als het eigen ticket van een agent stil komt te liggen, wekt Nessie die agent één keer om ernaar te kijken. De agent gaat dan verder, vraagt iemand om hulp of zegt wanneer hij er weer naar kijkt.",
+      "Een agent die het project beheert, hoort hoeveel tickets zijn vastgelopen wanneer je met hem praat in de kanalen van het project. Vraag „Welke tickets zitten vast?“ en hij leest ze en lost op wat hij kan."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Het venster Project aanmaken met een veld Naam, een keuze voor Zichtbaarheid op Openbaar en een knop Project aanmaken.",
       "caption": "Een project aanmaken."
+    },
+    "kickoff": {
+      "alt": "Het Overzicht van een nieuw project met de kaart Plan dit project en de knoppen Ondervraag me en Niet nodig",
+      "caption": "Een nieuw project biedt het interview aan op het Overzicht."
     },
     "people": {
       "alt": "De instellingen Personen van het project: drie leden met hun e-mailadressen en een verwijderknop, en daaronder Aan dit project toevoegen met een knop Toevoegen.",

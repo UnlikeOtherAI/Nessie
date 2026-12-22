@@ -33,10 +33,45 @@
       "The new project has one board, <strong>Main board</strong>, with the columns To do, In progress, Review and Done, and the ticket types Bug, Feature and Epic. Rename or change any of them; see <boards>Boards and tickets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Plan a new project with Grill me",
+    "text": [
+      "A project is easier to build when somebody asks the hard questions first. Your CTO agent, or another agent that runs projects, can interview you and write the answers up as documents."
+    ],
+    "steps": [
+      "Open the new project. <strong>Overview</strong> shows the card <strong>Plan this project</strong>.",
+      "Choose <strong>Grill me</strong>. A conversation opens in the project’s channel, and the agent asks how far you want to go: product and architecture, or product only.",
+      "Answer the cards. Each card has a few questions, with suggested answers and what each one would mean. Pick one, write your own, or say you do not know yet.",
+      "Read the documents the agent writes in the project’s <strong>Docs</strong>: <code>project-brief.md</code>, <code>decisions.md</code> and, if you talked about the architecture, <code>architecture.md</code>. They are drafts until a person publishes them."
+    ],
+    "after": [
+      "The agent first reads what the project already has and does not ask about it again. The questions can cover who the project is for (only you, your company or other companies), the platforms (web, native apps, Flutter or React Native), how many people will use it, languages, data and privacy, sign-in, money and dates.",
+      "The card disappears when the project has a brief. <strong>Not needed</strong> removes it for everyone, and you can bring it back in <strong>Settings</strong> → <strong>General</strong>. You can also ask the agent at any time in one of the project’s channels: “Grill me about this project.”",
+      "The card shows only when an agent that runs projects can work in one of the project’s public channels. A project older than 30 days that already has tickets does not show it."
+    ]
+  },
   "overview": {
     "title": "The overview",
     "text": [
       "<strong>Overview</strong> is the project's front page. Its tiles open <strong>Boards</strong>, <strong>Docs</strong>, <strong>Dashboards</strong>, <strong>Channels</strong>, <strong>People</strong> and <strong>Settings</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tickets that stopped moving",
+    "text": [
+      "Nessie checks every ticket In progress. The ones that are not moving are listed on <strong>Overview</strong> under <strong>Needs your action</strong>, with the reason and how long it has been:"
+    ],
+    "items": [
+      "<strong>Waiting for a person to answer</strong>: an agent asked a question or needs an approval.",
+      "<strong>Waiting for another ticket</strong>: a ticket it depends on is not finished.",
+      "<strong>Merged, but still In progress</strong>: the code is merged, but the ticket was not closed.",
+      "<strong>The agent has not started</strong> or <strong>The agent stopped working on it</strong>: the ticket belongs to an agent, but no work is running.",
+      "<strong>Nothing is moving it</strong>: an agent is working on the ticket, but nothing has happened for at least an hour and nothing is planned.",
+      "<strong>No activity</strong>: nobody has touched the ticket for three days."
+    ],
+    "after": [
+      "When an agent’s own ticket goes quiet, Nessie wakes that agent once to look at it. The agent then continues, asks somebody, or says when it will look again.",
+      "An agent that runs the project is told how many tickets stopped when you talk to it in the project’s channels. Ask it “Which tickets are stuck?” and it reads them and resolves what it can."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "The Create a project dialog with a Name field, a Visibility choice set to Public and a Create project button.",
       "caption": "Creating a project."
+    },
+    "kickoff": {
+      "alt": "The Overview of a new project with the card Plan this project and the buttons Grill me and Not needed",
+      "caption": "A new project offers the interview on its Overview."
     },
     "people": {
       "alt": "The project's People settings: three members with their email addresses and a remove button, and below them Add to this project with an Add button.",

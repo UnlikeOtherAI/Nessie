@@ -33,10 +33,45 @@
       "Nový projekt má jednu nástenku, <strong>Hlavnú nástenku</strong>, so stĺpcami Treba urobiť, Prebieha, Kontrola a Hotovo a typmi tiketov Chyba, Funkcia a Epik. Premenujte ktorýkoľvek z nich alebo ho zmeňte; pozri <boards>Nástenky a tikety</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Naplánujte nový projekt s voľbou Vyspovedajte ma",
+    "text": [
+      "Projekt sa ľahšie buduje, keď mu niekto najprv položí ťažké otázky. Váš agent CTO alebo iný agent, ktorý spravuje projekty, vás môže vyspovedať a odpovede zapísať ako dokumenty."
+    ],
+    "steps": [
+      "Otvorte nový projekt. <strong>Prehľad</strong> zobrazí kartu <strong>Naplánujte tento projekt</strong>.",
+      "Vyberte <strong>Vyspovedajte ma</strong>. V kanáli projektu sa otvorí rozhovor, v ktorom sa agent opýta, ako ďaleko chcete ísť: produkt a architektúra, alebo len produkt.",
+      "Odpovedajte na karty. Každá karta má niekoľko otázok s navrhnutými odpoveďami a s tým, čo by každá znamenala. Vyberte jednu, napíšte vlastnú alebo povedzte, že ešte neviete.",
+      "Prečítajte si dokumenty, ktoré agent zapíše v časti <strong>Dokumenty</strong> projektu: <code>project-brief.md</code>, <code>decisions.md</code> a, ak ste hovorili o architektúre, <code>architecture.md</code>. Sú to koncepty, kým ich osoba nezverejní."
+    ],
+    "after": [
+      "Agent najprv prečíta, čo projekt už má, a nebude sa na to znova pýtať. Otázky sa môžu týkať toho, pre koho je projekt (len pre vás, vašu firmu alebo iné firmy), platforiem (web, natívne aplikácie, Flutter alebo React Native), počtu ľudí, ktorí ho budú používať, jazykov, údajov a súkromia, prihlasovania, peňazí a termínov.",
+      "Karta zmizne, keď má projekt zadanie. <strong>Netreba</strong> ju odstráni pre všetkých a vrátiť ju môžete v <strong>Nastavenia</strong> → <strong>Všeobecné</strong>. Agenta môžete kedykoľvek požiadať aj v jednom z kanálov projektu: „Vyspovedajte ma o tomto projekte.“",
+      "Karta sa zobrazí, iba keď agent, ktorý spravuje projekty, môže pracovať v jednom z verejných kanálov projektu. Projekt starší ako 30 dní, ktorý už má tikety, ju nezobrazí."
+    ]
+  },
   "overview": {
     "title": "Prehľad",
     "text": [
       "<strong>Prehľad</strong> je úvodná stránka projektu. Jej dlaždice otvárajú <strong>Tabule</strong>, <strong>Dokumenty</strong>, <strong>Panely</strong>, <strong>Kanály</strong>, <strong>Ľudia</strong> a <strong>Nastavenia</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tikety, ktoré sa prestali hýbať",
+    "text": [
+      "Nessie kontroluje každý tiket v stave Prebieha. Tie, ktoré sa nehýbu, sú uvedené v <strong>Prehľad</strong> pod položkou <strong>Vyžaduje vašu akciu</strong>, s dôvodom a s tým, ako dlho už trvajú:"
+    ],
+    "items": [
+      "<strong>Čaká na odpoveď osoby</strong>: agent položil otázku alebo potrebuje schválenie.",
+      "<strong>Čaká na iný tiket</strong>: tiket, na ktorom závisí, nie je dokončený.",
+      "<strong>Zlúčené, ale stále Prebieha</strong>: kód je zlúčený, ale tiket nebol uzavretý.",
+      "<strong>Agent ešte nezačal</strong> alebo <strong>Agent na tom prestal pracovať</strong>: tiket patrí agentovi, ale žiadna práca neprebieha.",
+      "<strong>Nič ho neposúva</strong>: agent na tikete pracuje, ale aspoň hodinu sa nič nestalo a nič nie je naplánované.",
+      "<strong>Žiadna aktivita</strong>: nikto sa tiketu tri dni nedotkol."
+    ],
+    "after": [
+      "Keď tiket agenta stíchne, Nessie raz prebudí tohto agenta, aby sa naň pozrel. Agent potom pokračuje, niekoho sa opýta alebo povie, kedy sa naň znova pozrie.",
+      "Keď s agentom, ktorý spravuje projekt, hovoríte na kanáloch projektu, dozviete sa od neho, koľko tiketov prestalo ísť. Opýtajte sa ho „Ktoré tikety sú zaseknuté?“ a prečíta ich a vyrieši, čo vie."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "Dialóg Vytvoriť projekt s poľom Názov, voľbou Viditeľnosti nastavenou na Verejný a tlačidlom Vytvoriť projekt.",
       "caption": "Vytváranie projektu."
+    },
+    "kickoff": {
+      "alt": "Prehľad nového projektu s kartou Naplánujte tento projekt a tlačidlami Vyspovedajte ma a Netreba",
+      "caption": "Nový projekt ponúka rozhovor na svojom Prehľade."
     },
     "people": {
       "alt": "Nastavenia ľudí projektu: traja členovia s ich e-mailovými adresami a tlačidlom odstrániť, a pod nimi Pridať do tohto projektu s tlačidlom Pridať.",

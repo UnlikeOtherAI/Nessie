@@ -33,10 +33,45 @@
       "El proyecto nuevo tiene un tablero, <strong>Tablero principal</strong>, con las columnas Por hacer, En curso, Revisión y Hecho, y los tipos de ticket Error, Funcionalidad y Épica. Renombra o cambia cualquiera de ellos; consulta <boards>Tableros y tickets</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Planifica un proyecto nuevo con Acribíllame a preguntas",
+    "text": [
+      "Un proyecto se construye mejor cuando alguien hace primero las preguntas difíciles. Tu agente CTO, u otro agente que lleve proyectos, puede entrevistarte y redactar las respuestas como documentos."
+    ],
+    "steps": [
+      "Abre el proyecto nuevo. <strong>Descripción general</strong> muestra la tarjeta <strong>Planifica este proyecto</strong>.",
+      "Elige <strong>Acribíllame a preguntas</strong>. Se abre una conversación en el canal del proyecto, y el agente te pregunta hasta dónde quieres llegar: producto y arquitectura, o solo producto.",
+      "Responde las tarjetas. Cada tarjeta tiene algunas preguntas, con respuestas sugeridas y lo que significaría cada una. Elige una, escribe la tuya o di que todavía no lo sabes.",
+      "Lee los documentos que el agente escribe en los <strong>Documentos</strong> del proyecto: <code>project-brief.md</code>, <code>decisions.md</code> y, si hablaste de la arquitectura, <code>architecture.md</code>. Son borradores hasta que una persona los publique."
+    ],
+    "after": [
+      "El agente primero lee lo que el proyecto ya tiene y no vuelve a preguntar por ello. Las preguntas pueden cubrir para quién es el proyecto (solo para ti, tu empresa u otras empresas), las plataformas (web, apps nativas, Flutter o React Native), cuántas personas lo usarán, los idiomas, los datos y la privacidad, el inicio de sesión, el dinero y las fechas.",
+      "La tarjeta desaparece cuando el proyecto tiene un resumen. <strong>No es necesario</strong> la quita para todos, y puedes recuperarla en <strong>Configuración</strong> → <strong>General</strong>. También puedes pedírselo al agente en cualquier momento en uno de los canales del proyecto: «Acribíllame a preguntas sobre este proyecto».",
+      "La tarjeta solo aparece cuando un agente que lleva proyectos puede trabajar en uno de los canales públicos del proyecto. Un proyecto de más de 30 días que ya tiene tickets no la muestra."
+    ]
+  },
   "overview": {
     "title": "La vista general",
     "text": [
       "<strong>Descripción general</strong> es la página principal del proyecto. Sus mosaicos abren <strong>Tableros</strong>, <strong>Documentos</strong>, <strong>Paneles</strong>, <strong>Canales</strong>, <strong>Personas</strong> y <strong>Configuración</strong>."
+    ]
+  },
+  "stalled": {
+    "title": "Tickets que dejaron de avanzar",
+    "text": [
+      "Nessie revisa cada ticket En curso. Los que no avanzan aparecen en la <strong>Descripción general</strong>, en <strong>Requiere tu acción</strong>, con el motivo y el tiempo que llevan así:"
+    ],
+    "items": [
+      "<strong>Esperando a que una persona responda</strong>: un agente hizo una pregunta o necesita una aprobación.",
+      "<strong>Esperando a otro ticket</strong>: un ticket del que depende no está terminado.",
+      "<strong>Fusionado, pero sigue En curso</strong>: el código está fusionado, pero el ticket no se cerró.",
+      "<strong>El agente aún no ha empezado</strong> o <strong>El agente dejó de trabajar en él</strong>: el ticket pertenece a un agente, pero no hay ningún trabajo en marcha.",
+      "<strong>Nada lo está moviendo</strong>: un agente trabaja en el ticket, pero no ha pasado nada durante al menos una hora y no hay nada previsto.",
+      "<strong>Sin actividad</strong>: nadie ha tocado el ticket durante tres días."
+    ],
+    "after": [
+      "Cuando el ticket propio de un agente se queda parado, Nessie despierta a ese agente una vez para que lo revise. Luego el agente sigue, pregunta a alguien o dice cuándo volverá a mirarlo.",
+      "El agente que lleva el proyecto recibe el aviso de cuántos tickets se han atascado cuando hablas con él en los canales del proyecto. Pregúntale «¿Qué tickets están atascados?» y los leerá y resolverá lo que pueda."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "El diálogo Crear un proyecto, con un campo Nombre, una opción de Visibilidad en Pública y un botón Crear proyecto.",
       "caption": "Crear un proyecto."
+    },
+    "kickoff": {
+      "alt": "La Descripción general de un proyecto nuevo con la tarjeta Planifica este proyecto y los botones Acribíllame a preguntas y No es necesario",
+      "caption": "Un proyecto nuevo ofrece la entrevista en su Descripción general."
     },
     "people": {
       "alt": "Los ajustes de Personas del proyecto: tres miembros con sus direcciones de correo y un botón de quitar, y debajo Añadir a este proyecto con un botón Añadir.",

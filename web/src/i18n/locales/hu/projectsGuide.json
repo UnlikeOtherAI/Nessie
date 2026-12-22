@@ -33,10 +33,45 @@
       "Az új projektnek egy táblája van, a <strong>Fő tábla</strong>, a Teendő, Folyamatban, Ellenőrzés és Kész oszlopokkal, valamint a Hiba, Funkció és Epic jegytípusokkal. Ezek bármelyikét átnevezheti vagy megváltoztathatja; lásd: <boards>Táblák és jegyek</boards>."
     ]
   },
+  "kickoff": {
+    "title": "Új projekt tervezése a Kérdezzen ki engem funkcióval",
+    "text": [
+      "Egy projektet könnyebb felépíteni, ha valaki előbb feltesz a nehéz kérdéseket. A CTO ügynöke, vagy egy másik, projekteket kezelő ügynök interjút készíthet Önnel, és a válaszokat dokumentumokba írhatja."
+    ],
+    "steps": [
+      "Nyissa meg az új projektet. Az <strong>Áttekintés</strong> oldalon látható az <strong>Ennek a projektnek a megtervezése</strong> kártya.",
+      "Válassza a <strong>Kérdezzen ki engem</strong> lehetőséget. A projekt csatornájában beszélgetés nyílik meg, az ügynök pedig megkérdezi, meddig szeretne eljutni: termék és architektúra, vagy csak termék.",
+      "Válaszoljon a kártyák kérdéseire. Minden kártyán néhány kérdés van, javasolt válaszokkal és azzal, mit jelentene az egyes válasz. Válasszon egyet, írjon sajátot, vagy mondja azt, hogy még nem tudja.",
+      "Olvassa el a dokumentumokat, amelyeket az ügynök ír a projekt <strong>Dokumentumok</strong> részébe: <code>project-brief.md</code>, <code>decisions.md</code> és ha az architektúráról beszéltek, az <code>architecture.md</code>. Ezek vázlatok, amíg valaki ki nem adja őket."
+    ],
+    "after": [
+      "Az ügynök először elolvassa, mi van már a projektben, és nem kérdez rá újra. A kérdések kiterjedhetnek arra, kinek készül a projekt (csak Önnek, a cégének vagy más cégeknek), a platformokra (web, natív alkalmazások, Flutter vagy React Native), arra, hány ember használja, a nyelvekre, az adatokra és az adatvédelemre, a bejelentkezésre, a pénzre és a határidőkre.",
+      "A kártya eltűnik, amint a projektnek van összefoglalója. A <strong>Nem szükséges</strong> mindenki számára eltávolítja, és a <strong>Beállítások</strong> → <strong>Általános</strong> menüpontban visszahozhatja. Az ügynöknek bármikor írhat a projekt egyik csatornáján: „Kérdezzen ki engem erről a projektről.”",
+      "A kártya csak akkor látszik, ha a projektet kezelő ügynök dolgozhat a projekt valamelyik nyilvános csatornájában. A 30 napnál régebbi, már jegyeket tartalmazó projektnél nem jelenik meg."
+    ]
+  },
   "overview": {
     "title": "Az áttekintés",
     "text": [
       "Az <strong>Áttekintés</strong> a projekt kezdőlapja. A csempéi megnyitják a <strong>Táblák</strong>, <strong>Dokumentumok</strong>, <strong>Irányítópultok</strong>, <strong>Csatornák</strong>, <strong>Személyek</strong> és <strong>Beállítások</strong> részt."
+    ]
+  },
+  "stalled": {
+    "title": "Jegyek, amelyek megálltak",
+    "text": [
+      "A Nessie minden Folyamatban lévő jegyet ellenőriz. Azokat, amelyek nem mozdulnak, az <strong>Áttekintés</strong> oldalon a <strong>Beavatkozást igényel</strong> alatt sorolja fel, az okkal és azzal együtt, hogy mióta állnak:"
+    ],
+    "items": [
+      "<strong>Válaszra vár egy személytől</strong>: az ügynök kérdést tett fel, vagy jóváhagyásra van szüksége.",
+      "<strong>Másik jegyre vár</strong>: a jegy, amelytől függ, nincs kész.",
+      "<strong>Egyesítve, de még Folyamatban</strong>: a kód egyesítve van, de a jegyet nem zárták le.",
+      "<strong>Az ügynök nem kezdte el</strong> vagy <strong>Az ügynök abbahagyta a munkát rajta</strong>: a jegy egy ügynökhöz tartozik, de nem fut rajta munka.",
+      "<strong>Semmi nem viszi előre</strong>: egy ügynök dolgozik a jegyen, de legalább egy órája nem történt semmi, és nincs is tervezve.",
+      "<strong>Nincs tevékenység</strong>: senki nem nyúlt a jegyhez három napja."
+    ],
+    "after": [
+      "Ha az ügynök saját jegye elcsendesedik, a Nessie egyszer felébreszti az ügynököt, hogy megnézze. Az ügynök ezután folytatja, megkérdez valakit, vagy megmondja, mikor nézi meg újra.",
+      "A projektet kezelő ügynök tudja, hány jegy állt meg, amikor a projekt csatornáin beszél vele. Kérdezze meg: „Mely jegyek ragadtak be?”, és az elolvassa őket, és megoldja azt, amit tud."
     ]
   },
   "people": {
@@ -148,6 +183,10 @@
     "create": {
       "alt": "A Projekt létrehozása párbeszédablak egy Név mezővel, a Láthatóság választással, amely Nyilvános, és egy Projekt létrehozása gombbal.",
       "caption": "Projekt létrehozása."
+    },
+    "kickoff": {
+      "alt": "Új projekt Áttekintése az Ennek a projektnek a megtervezése kártyával, valamint a Kérdezzen ki engem és a Nem szükséges gombokkal",
+      "caption": "Az új projekt Áttekintésén elérhető az interjú."
     },
     "people": {
       "alt": "A projekt Személyek beállításai: három tag az e-mail-címükkel és egy eltávolítás gombbal, alattuk a Hozzáadás ehhez a projekthez egy Hozzáadás gombbal.",
