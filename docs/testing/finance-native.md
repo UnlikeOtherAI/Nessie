@@ -353,6 +353,13 @@ open the sample. Change the template and invoice language. The offline
 PDF prints those choices. Check the complete layout against the API.
 On `/draft-review` change the rail fare quantity to 2. Wait for the saved
 preview to show £46.80, then review the invoice and check the same total.
+Use `/people` to search for Alex and open the November change request.
+Review the tax record, change the National Insurance category, cite a
+source and save. Check it persists before resolving the request. In
+`/contract`, try to backdate a new salary to November 2026. The closed
+period should block a new rate. Correct the original record instead,
+check its effect on November, and keep the replaced record in history.
+Check that changing a linked team member requires a reason.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted

@@ -22,6 +22,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'access',
   'payrollSetup',
   'issuer',
+  'payroll',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -90,6 +91,15 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
     || (path === '/finance/live/issuer' && only('entityId', 'tab', 'proposal')))
     && ['identity', 'tax', 'appearance', 'series'].includes(params.get('tab') ?? 'identity')
     && (!params.has('proposal') || financeId(params.get('proposal')))) return 'issuer'
+  const peopleRoot = '/finance/live/payroll/people'
+  if ((path === peopleRoot || path === peopleRoot + '/new') && only('entityId')) return 'payroll'
+  if (path?.startsWith(peopleRoot + '/') && financeId(path.slice(peopleRoot.length + 1))
+    && only('entityId', 'tab', 'change', 'reviewTerm')) {
+    const contract = (params.get('tab') ?? 'contract') === 'contract'
+    if (contract && !params.has('change') && (!params.has('reviewTerm') || financeId(params.get('reviewTerm')))) return 'payroll'
+    if (contract && !params.has('reviewTerm') && ['dated', 'terms'].includes(params.get('change') ?? '')) return 'payroll'
+    if (params.get('tab') === 'tax' && only('entityId', 'tab')) return 'payroll'
+  }
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {

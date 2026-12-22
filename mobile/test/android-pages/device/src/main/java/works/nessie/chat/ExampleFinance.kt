@@ -7,6 +7,7 @@ import java.util.Date
 /** Offline receipts for phone and tablet checks. Every decision must use the displayed revision. */
 internal class ExampleFinance(private val team: String, private val organization: String) {
     private val identifier = "47a557e7-e55f-40e8-9744-851f96676f1d"
+    private val staff = ExamplePayrollPeople()
     private val cash = ExampleCash()
     private val connections = ExampleConnections()
     private val compliance = ExampleCompliance(identifier)
@@ -49,8 +50,9 @@ internal class ExampleFinance(private val team: String, private val organization
             }
             return JSONObject().put("data", result).toString()
         }
-        if (!path.startsWith("$FINANCE_API/")) return null
         val data = JSONObject().put("organizationId", organization).put("teamId", team)
+        staff.answer(path, body, data)?.let { return it }
+        if (!path.startsWith("$FINANCE_API/")) return null
         if (path.startsWith("$FINANCE_API/drafts") && !path.startsWith("$FINANCE_API/drafts/capabilities"))
             return drafts.answer(path, body)
         if (path == "$FINANCE_API/payroll/setup") return setup.answer(body, data)
@@ -95,7 +97,6 @@ internal class ExampleFinance(private val team: String, private val organization
             "cash/preferences", "cash/preferences/conversion" -> cash.preferences(path, body, data)
             "cash/reports", "cash/reports/exports" -> cash.report(path, body, data)
             "cash/reports/home" -> data.put("started", true).put("awaitingEntry", 2).put("unmatchedLines", 1)
-            "payroll/access" -> data.put("canExportPapers", true)
             "cash/reports/month-end/2026-11" -> data.put("month", "2026-11")
                 .put("receipts", 2).put("unmatched", 1).put("canDownload", true)
             "cash/reports/month-end/2026-11/evidence" -> {

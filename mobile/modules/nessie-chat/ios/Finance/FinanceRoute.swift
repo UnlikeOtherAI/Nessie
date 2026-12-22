@@ -25,6 +25,7 @@ struct FinanceRoute: Equatable {
     case access
     case payrollSetup
     case issuer
+    case payroll
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -65,6 +66,7 @@ struct FinanceRoute: Equatable {
     if section == .access { return financeCopy("access.title") }
     if section == .payrollSetup { return financeCopy("payrollSetup." + (params["section"] ?? "payroll")) }
     if section == .issuer { return financeCopy("financeNativeIssuer.title") }
+    if section == .payroll { return financeCopy("financePayroll.people") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -138,6 +140,9 @@ struct FinanceRoute: Equatable {
     } else if Self.issuer(path, query: query) {
       section = .issuer
       recordID = nil
+    } else if let payroll = Self.staffPayroll(path, query: query) {
+      section = payroll.0
+      recordID = payroll.1
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1
@@ -146,6 +151,23 @@ struct FinanceRoute: Equatable {
       recordID = personal.1
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  private static func staffPayroll(_ path: String, query: [String: String]) -> (Section, String?)? {
+    let people = "/finance/live/payroll/people"
+    let fields = Set(query.keys).subtracting(["entityId"])
+    if path == people || path == people + "/new" { return fields.isEmpty ? (.payroll, nil) : nil }
+    guard path.hasPrefix(people + "/") else { return nil }
+    let id = String(path.dropFirst(people.count + 1)).lowercased()
+    guard UUID(uuidString: id) != nil else { return nil }
+    if query["tab"] == "tax" { return fields == ["tab"] ? (.payroll, id) : nil }
+    guard (query["tab"] ?? "contract") == "contract", fields.isSubset(of: ["tab", "change", "reviewTerm"])
+    else { return nil }
+    if let mode = query["change"] {
+      return query["reviewTerm"] == nil && ["dated", "terms"].contains(mode) ? (.payroll, id) : nil
+    }
+    if let term = query["reviewTerm"], UUID(uuidString: term) == nil { return nil }
+    return (.payroll, id)
   }
 
   private static func issuer(_ path: String, query: [String: String]) -> Bool {

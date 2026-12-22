@@ -83,7 +83,7 @@ private fun FinanceEmployment(session: PageSession, actions: PageActions, job: J
 }
 
 @Composable
-private fun FinanceEmploymentTerms(session: PageSession, term: JSONObject, tax: List<JSONObject>) {
+internal fun FinanceEmploymentTerms(session: PageSession, term: JSONObject, tax: List<JSONObject>) {
     val locale = session.copy.locale
     NessieSection {
         NessieValueRow(session.payroll("from"), financeDay(term.text("effectiveOn"), locale))

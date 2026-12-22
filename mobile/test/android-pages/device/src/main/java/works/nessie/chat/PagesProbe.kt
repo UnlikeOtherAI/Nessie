@@ -39,6 +39,9 @@ class PagesProbe : ComponentActivity() {
                     "/appearance" -> "/admin/finance?section=issuer&tab=appearance"
                     "/series" -> "/admin/finance?section=issuer&tab=series"
                     "/employers" -> "/admin/finance?section=employers"
+                    "/people" -> PEOPLE_ROOT
+                    "/contract" -> "$PEOPLE_ROOT/$SAMPLE_PERSON?tab=contract"
+                    "/tax" -> "$PEOPLE_ROOT/$SAMPLE_PERSON?tab=tax"
                     "/preferences" -> "/admin/finance?section=payroll"
                     "/access" -> "/admin/finance?section=access"
                     "/businesses" -> "/admin/finance?section=entities"

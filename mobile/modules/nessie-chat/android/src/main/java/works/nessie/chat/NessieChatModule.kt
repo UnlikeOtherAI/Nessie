@@ -52,7 +52,7 @@ class NessieChatModule : Module() {
         Function("clientRenderReply") { id: String, json: String -> renderer.reply(id, json) }
         Constant("dictationVersion") { 1 }
         Constant("financeSections") {
-            listOf("receipts", "issuer", "payrollSetup", "access", "businesses", "compliance", "settlements", "documents", "preparations", "drafts", "customers", "banks", "bank", "payables", "cashPlans", "bookReceipt", "reporting", "reports", "labels", "movement", "ledger", "monthEnd", "expenseReview", "ownPayslips", "ownDetails", "time", "home", "cash", "cashEdit", "cashLookup")
+            listOf("receipts", "payroll", "issuer", "payrollSetup", "access", "businesses", "compliance", "settlements", "documents", "preparations", "drafts", "customers", "banks", "bank", "payables", "cashPlans", "bookReceipt", "reporting", "reports", "labels", "movement", "ledger", "monthEnd", "expenseReview", "ownPayslips", "ownDetails", "time", "home", "cash", "cashEdit", "cashLookup")
         }
         AsyncFunction("transcribeTeamSegment") { key: String, pcm: String, promise: Promise ->
             dictation.transcribe(key, pcm, promise)

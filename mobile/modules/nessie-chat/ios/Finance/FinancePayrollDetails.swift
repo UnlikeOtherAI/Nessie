@@ -55,7 +55,7 @@ private struct FinanceEmployment: View {
     if job["term"] == .null {
       NessieNotice(payrollCopy("needsTerms")).nessiePageMargin()
     } else {
-      terms(job["term"])
+      payrollTermSummary(job["term"])
       if !job["tax"].items.isEmpty {
         NessieSection(payrollCopy("details.tax")) {
           ForEach(job["tax"].items, id: \.self) { fact in taxRow(fact) }
@@ -77,18 +77,6 @@ private struct FinanceEmployment: View {
     }
     if let errorKey { NessieErrorState(financeCopy(errorKey), layout: .inline, retry: refresh) }
     if !job["requests"].items.isEmpty { changes }
-  }
-
-  private func terms(_ term: ChatValue) -> some View {
-    let department = term["departmentName"].text
-    return NessieSection {
-      NessieValueRow(payrollCopy("from"), value: financeDate(term["effectiveOn"].text))
-      NessieValueRow(payrollCopy("jobTitle"), value: term["jobTitle"].text)
-      NessieValueRow(payrollCopy("department"), value: department.isEmpty ? payrollCopy("unassigned") : department)
-      NessieValueRow(payrollCopy("basePay"), value: financeAmount(term, amount: term["basePay"].text))
-      NessieValueRow(payrollCopy("frequency"), value: payrollCopy(term["frequency"].text))
-      NessieValueRow(payrollCopy("country"), value: term["country"].text)
-    }
   }
 
   private func taxRow(_ fact: ChatValue) -> some View {
@@ -218,5 +206,17 @@ struct FinanceOptionalDay: View {
                                                  set: { value = format.string(from: $0) }))
       }
     }
+  }
+}
+
+func payrollTermSummary(_ term: ChatValue) -> some View {
+  let department = term["departmentName"].text
+  return NessieSection {
+    NessieValueRow(payrollCopy("from"), value: financeDate(term["effectiveOn"].text))
+    NessieValueRow(payrollCopy("jobTitle"), value: term["jobTitle"].text)
+    NessieValueRow(payrollCopy("department"), value: department.isEmpty ? payrollCopy("unassigned") : department)
+    NessieValueRow(payrollCopy("basePay"), value: financeAmount(term, amount: term["basePay"].text))
+    NessieValueRow(payrollCopy("frequency"), value: payrollCopy(term["frequency"].text))
+    NessieValueRow(payrollCopy("country"), value: term["country"].text)
   }
 }
