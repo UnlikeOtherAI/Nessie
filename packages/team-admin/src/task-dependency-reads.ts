@@ -59,6 +59,7 @@ export const readDependencyTickets = async (
     projectId: row.projectId ? parseProjectId(row.projectId) : null,
     projectName: row.project?.name ?? null,
     columnName: row.archivedAt ? null : locations.get(row.id)?.column ?? null,
+    columnSystemNameKey: row.archivedAt ? null : locations.get(row.id)?.columnSystemNameKey ?? null,
   }]))
 }
 

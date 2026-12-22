@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ProjectIdSchema, TaskIdSchema } from '@nessie/executor-protocol/ids'
 import { TimestampSchema } from '@nessie/executor-protocol/schema-primitives'
 
+import { BoardColumnSystemNameKeySchema } from './boards.js'
 import { TaskStatusSchema, type TaskStatus } from './lifecycle.js'
 import { TaskTypeSummarySchema } from './task-types.js'
 
@@ -30,6 +31,8 @@ export const TaskDependencyTicketSchema = z.object({
   projectName: z.string().nullable(),
   /** The column it is in on its own board; null when archived or in none. */
   columnName: z.string().nullable(),
+  /** Set while that column keeps its seeded name, which an app translates. */
+  columnSystemNameKey: BoardColumnSystemNameKeySchema.nullable().default(null),
 })
 export type TaskDependencyTicket = z.infer<typeof TaskDependencyTicketSchema>
 

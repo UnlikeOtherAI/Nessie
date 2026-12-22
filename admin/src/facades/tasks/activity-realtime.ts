@@ -11,8 +11,9 @@ const EVERY_PART: readonly TaskActivityChange[] = TaskActivityChangeSchema.optio
  *
  * The ticket's own activity (its comments, files, checklist, linked documents
  * and the tickets it holds) is named per part. The project's lists carry only
- * what a board card counts or lists — comments, files, and an epic's tickets —
- * so a checklist step or a linked document refreshes none of them.
+ * what a board card counts or lists — comments, files, an epic's tickets and the
+ * tickets still waited for — so a checklist step or a linked document refreshes
+ * none of them.
  */
 export const invalidateTaskActivity = (queryClient: QueryClient, event: TaskActivityEvent): void => {
   const parts = new Set<TaskActivityChange>(event.changes ?? EVERY_PART)
@@ -33,8 +34,12 @@ export const invalidateTaskActivity = (queryClient: QueryClient, event: TaskActi
     refresh(taskKeys.forProject())
   } else if (parts.has('grouping')) refresh(taskKeys.epicTickets(taskId))
 
+  // Both ends list each other, and the frame names only the one that waits.
+  if (parts.has('dependencies')) refresh(taskKeys.dependenciesAll)
+
   // A card, a ticket shown in a conversation and a board's counts read these.
-  if (parts.has('comments') || parts.has('files') || parts.has('grouping') || parts.has('evals')) {
+  if (parts.has('comments') || parts.has('files') || parts.has('grouping') || parts.has('evals')
+    || parts.has('dependencies')) {
     refresh(taskKeys.presented(taskId))
     refresh(taskKeys.forProject(projectId))
   }

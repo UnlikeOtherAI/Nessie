@@ -3,6 +3,7 @@ import type { TFunction } from 'i18next'
 import { securityProjectPath } from '../../../components/features/deep-test/deep-test-paths'
 import { Icon } from '../../../components/primitives/icons'
 import { ProjectAvatar } from '../../../components/shared/ProjectAvatar'
+import { sharedProjectRow } from '../../../components/shared/shared-project-row'
 import {
   sidebarBranch,
   type SidebarMenuGroup,
@@ -105,6 +106,7 @@ export const buildProjectsMenuModel = (input: ProjectsMenuInput): SidebarMenuMod
       id: `${listId}:${project.id}`,
       kind: 'row',
       label: project.name,
+      ...sharedProjectRow(project.sharedTeams, t('projects.sharedWithOtherTeams')),
       leading: (
         <ProjectAvatar
           avatarAttachmentId={project.avatarAttachmentId}

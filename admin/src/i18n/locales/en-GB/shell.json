@@ -323,7 +323,8 @@
     "archiveTitle": "Archive {{name}}?",
     "archiveBody": "You can still browse everything in this project. Nobody can edit it or add documents, boards or dashboards. Dashboards will keep their current data until the project is restored.",
     "archiveError": "The project could not be updated. Try again.",
-    "archiveNotice": "This project is archived. Its contents are read-only."
+    "archiveNotice": "This project is archived. Its contents are read-only.",
+    "sharedWithOtherTeams": "Shared with another team"
   },
   "projectSections": {
     "overview": "Overview",

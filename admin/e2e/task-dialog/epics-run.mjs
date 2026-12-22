@@ -93,7 +93,7 @@ const epicProofs = async ({ context, settled, shot, width }) => {
   const picker = page.getByRole('listbox', { name: 'Add existing…' })
   await picker.locator(`[data-ticket-option="${FREE}"]`).waitFor()
   assert.deepEqual((await optionTexts(picker)).map((option) => option.title).sort(), ['Receipts email', 'Refund flow'])
-  await page.getByRole('textbox', { name: 'Search tickets…' }).fill('refund')
+  await page.getByRole('textbox', { name: 'Search by title or number…' }).fill('refund')
   await picker.getByRole('option', { name: /Receipts email/ }).waitFor({ state: 'detached' })
   await settled(page)
   await page.screenshot({ path: shot(`46-epic-add-existing-${width}.png`) })

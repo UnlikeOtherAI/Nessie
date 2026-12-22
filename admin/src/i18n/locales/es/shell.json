@@ -323,7 +323,8 @@
     "archiveTitle": "¿Archivar {{name}}?",
     "archiveBody": "Puedes seguir consultando todo el contenido de este proyecto. Nadie puede editarlo ni añadir documentos, tableros o paneles. Los paneles conservarán sus datos actuales hasta que se restaure el proyecto.",
     "archiveError": "No se ha podido actualizar el proyecto. Inténtalo de nuevo.",
-    "archiveNotice": "Este proyecto está archivado. Su contenido es de solo lectura."
+    "archiveNotice": "Este proyecto está archivado. Su contenido es de solo lectura.",
+    "sharedWithOtherTeams": "Compartido con otro equipo"
   },
   "projectSections": {
     "overview": "Resumen",
