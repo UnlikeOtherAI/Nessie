@@ -9,7 +9,7 @@ struct AdminPushUpload: View {
   @Binding var busy: Bool
   let completed: () -> Void
 
-  @State private var selected: URL?
+  @State private var selected: AdminFileSelection?
   @State private var keyID = ""
   @State private var teamID = ""
   @State private var topic = ""
@@ -29,9 +29,10 @@ struct AdminPushUpload: View {
       item: item, types: apple ? [.data] : [.json], busy: busy, selected: $selected,
       error: attempted && selected == nil ? word("file") : nil,
       onFailure: { failed = true }
-    ).onChange(of: selected) { _, file in
+    ).onChange(of: selected) { _, selection in
+      guard let file = selection?.url else { return }
       failed = false
-      if apple, let file, let match = file.lastPathComponent.wholeMatch(of: #/AuthKey_([A-Za-z0-9]+)\.p8/#) {
+      if apple, let match = file.lastPathComponent.wholeMatch(of: #/AuthKey_([A-Za-z0-9]+)\.p8/#) {
         keyID = String(match.1)
       }
     }
@@ -43,7 +44,7 @@ struct AdminPushUpload: View {
       if selected != nil && (!apple || (!missingTeam && !missingTopic)) { busy = true }
     }.disabled(busy).nessiePageMargin()
       .task(id: busy) {
-        if busy, let selected { await upload(selected) }
+        if busy, let selected { await upload(selected.url) }
       }
   }
 
