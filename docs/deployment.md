@@ -1,6 +1,7 @@
 # Nessie Hosted Deployment
 
-Authoritative guide for the self-hosted deployment. This supersedes
+For your own installation, start with [Self-host Nessie](self-hosting.md).
+This guide describes the infrastructure behind Nessie Cloud. This supersedes
 the historical GCP Cloud Run plan (`docs/done/phase2-gcp-deployment-spec.md`).
 
 ## Overview

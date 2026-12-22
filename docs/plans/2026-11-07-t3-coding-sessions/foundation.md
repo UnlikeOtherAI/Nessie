@@ -28,7 +28,7 @@ The root schema barrels remain unchanged. Browser entrypoints contain the origin
 78-file contract closure, shared ESM chunks and external `effect@4.1.2` imports.
 They do not import the T3 server composition, provider SDKs or native credentials.
 The original MIT licence accompanies generated artifacts; first-party build and
-transport code retains the executor's FSL licence.
+transport code retains the [Nessie Computer licence](../../../executor/LICENSE).
 
 The [engine package](../../../executor/docs/session-engine-package.md) now
 registers one split engine/contracts graph over the exact snapshot. The

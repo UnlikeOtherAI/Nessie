@@ -1,10 +1,11 @@
-// Getting started on Nessie Cloud and deploying the platform for enterprise.
+// Getting started on Nessie Cloud or your own infrastructure.
 import type { ReactNode } from 'react'
 
 import { useCopy, type Catalogs } from '../i18n/catalog'
-import { emailTag } from '../i18n/link-tags'
+import { linkTags } from '../i18n/link-tags'
 import { LocalLink } from '../i18n/paths'
-import { contactEmail, signInUrl } from '../home/content'
+import { repositoryUrl, signInUrl } from '../home/content'
+import { SelfHostingTerms } from '../home/self-hosting'
 import { Rich } from '../i18n/rich'
 import { GuideSection } from './guide-section'
 import { DownloadCard } from './docs-card'
@@ -137,6 +138,12 @@ const Domain = ({ copy }: { copy: Installation['domain'] }) => (
 
 export const InstallationPage = () => {
   const copy = useCopy('installation')
+  const hosting = useCopy('common').hosting
+  const links = linkTags({
+    app: 'http://localhost:5455',
+    computers: '/docs/executor-setup',
+    guide: `${repositoryUrl}/blob/main/docs/self-hosting.md`,
+  })
   return (
     <>
       <GuideSection
@@ -147,6 +154,23 @@ export const InstallationPage = () => {
           people: (children) => <LocalLink to="/docs/people">{children}</LocalLink>,
         }}
       />
+      <h2 id="self-hosting"><span id="enterprise-hosting" />{hosting.title}</h2>
+      <SelfHostingTerms />
+      <p><a href={repositoryUrl}>GitHub</a> · <a href={`${repositoryUrl}/blob/main/docs/self-hosting.md`}>{hosting.install}</a></p>
+      <h3 id="local-development">{copy.needs.heading}</h3>
+      <p><Rich tags={links} text={copy.needs.intro} /></p>
+      <ol>
+        <li><Rich tags={links} text={copy.needs.prepare} /> Node.js 24 · pnpm 10.22.0</li>
+        <li>
+          <Rich tags={links} text={copy.development.intro} />
+          <Sample>{`git clone --recurse-submodules ${repositoryUrl}.git Nessie
+cd Nessie
+bash scripts/self-host.sh`}</Sample>
+        </li>
+        <li><Rich tags={links} text={copy.needs.open} /> <code>~/.nessie/self-host/api.log</code></li>
+      </ol>
+      <Sample>{'curl -fsS http://localhost:5455/api/health/ready'}</Sample>
+
       <GuideSection copy={copy.hostedRecovery} id="find-your-team" />
 
       <h2 id="signing-in">{copy.signIn.heading}</h2>
@@ -158,16 +182,7 @@ export const InstallationPage = () => {
       <p>{copy.signIn.switchRecovery}</p>
       <DownloadCard />
 
-      <h2 id="enterprise-hosting">{copy.needs.heading}</h2>
-      <p>
-        <Rich
-          tags={{
-            ...emailTag(contactEmail),
-            computers: (children) => <LocalLink to="/docs/executor-setup">{children}</LocalLink>,
-          }}
-          text={copy.needs.intro}
-        />
-      </p>
+      <h2 id="server-deployment">{copy.needs.production}</h2>
       <ul>
         {copy.needs.items.map((item) => (
           <li key={item}><Rich text={item} /></li>
@@ -178,18 +193,6 @@ export const InstallationPage = () => {
 
       <Components copy={copy.components} />
 
-      <h2 id="local-development">{copy.development.heading}</h2>
-      <p>{copy.development.intro}</p>
-      <Sample>{`pnpm install
-docker compose -f infrastructure/compose/docker-compose.yml up -d postgres`}</Sample>
-      <p><Rich text={copy.development.afterInstall} /></p>
-      <Sample>{`DATABASE_URL=postgresql://nessie:nessie@localhost:55432/nessie
-
-pnpm --filter @nessie/api prisma:migrate:deploy
-pnpm --filter @nessie/worker build
-pnpm dev`}</Sample>
-      <p><Rich text={copy.development.afterEnv} /></p>
-
       <h2 id="postgres">{copy.postgres.heading}</h2>
       <p><Rich text={copy.postgres.extensions} /></p>
       <p><Rich text={copy.postgres.vectorWidth} /></p>
@@ -198,16 +201,7 @@ pnpm dev`}</Sample>
       <Configuration copy={copy.configuration} />
 
       <h2 id="docker-compose">{copy.compose.heading}</h2>
-      <p><Rich text={copy.compose.intro} /></p>
-      <Sample>{`COMPOSE="docker compose -f infrastructure/compose/docker-compose.prod.yml"
-
-bash infrastructure/compose/ensure-encryption-key-ring.sh infrastructure/compose/.env
-$COMPOSE up -d nessie-postgres
-$COMPOSE build nessie-api nessie-admin nessie-web
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api prisma:migrate:deploy
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api sync:apps
-$COMPOSE run --rm --no-deps nessie-api pnpm --filter @nessie/api reconcile
-$COMPOSE up -d`}</Sample>
+      <p><Rich tags={links} text={copy.compose.intro} /></p>
       <p>{copy.compose.lint}</p>
 
       <h3 id="reconcile">{copy.compose.reconcile.heading}</h3>
@@ -215,7 +209,6 @@ $COMPOSE up -d`}</Sample>
 
       <h2 id="first-owner">{copy.firstOwner.heading}</h2>
       <p><Rich text={copy.firstOwner.intro} /></p>
-      <Sample>{`docker compose -f infrastructure/compose/docker-compose.prod.yml logs nessie-api 2>&1 | grep bootstrap`}</Sample>
       <p>
         <Rich
           tags={{ bootstrapUrl: () => <code>https://&lt;your-admin-host&gt;/bootstrap?token=&lt;token&gt;</code> }}

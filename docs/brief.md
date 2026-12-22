@@ -116,8 +116,8 @@ access within the team. [Installation](running-the-apps/executor-cli.md) and
 
 Executor source and standalone releases belong to the public
 [`UnlikeOtherAI/nessie-computer`](https://github.com/UnlikeOtherAI/nessie-computer)
-repository under the existing FSL-1.1-ALv2 licence. Nessie consumes a pinned
-source revision and remains private. The [repository and update plan](plans/2026-11-05-executor-public-repository.md)
+repository under [its own licence](../executor/LICENSE). Nessie pins a source
+revision and distributes the platform under the [Nessie Source License](../LICENSE). The [repository and update plan](plans/2026-11-05-executor-public-repository.md)
 defines default-on automatic updates, a persistent local opt-out and new-version
 prompts. Automatic installation and its local controls are not released yet.
 

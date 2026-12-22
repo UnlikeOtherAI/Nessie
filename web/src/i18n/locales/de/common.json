@@ -8,8 +8,8 @@
     "title": "Nessie selbst hosten",
     "free": "Das Self-Hosting der vollständigen Plattform ist kostenlos für die private Nutzung und für Organisationen mit einem konsolidierten weltweiten Jahresumsatz von höchstens 10 Millionen Euro.",
     "included": "Alle Funktionen sind enthalten, mit unbegrenzt vielen Benutzern und Agents. Die Kosten für Ihre Infrastruktur und die genutzten Dienste tragen Sie selbst.",
-    "commercial": "Über 10 Millionen Euro benötigen Sie eine <licence>kostenpflichtige jährliche Gewerbelizenz</licence>.",
-    "terms": "Sie dürfen kein konkurrierendes kommerzielles Produkt und keinen konkurrierenden Dienst anbieten. Jede Version wird nach zwei Jahren unter Apache 2.0 verfügbar. <terms>Lizenz lesen</terms>.",
+    "commercial": "Bei mehr als 10 Millionen Euro Umsatz benötigen Sie eine <licence>kostenpflichtige kommerzielle Jahreslizenz</licence>.",
+    "terms": "Sie dürfen keine konkurrierenden kommerziellen Produkte oder Dienste anbieten. Jede Version wird nach zwei Jahren unter Apache 2.0 verfügbar. <terms>Lizenz lesen</terms>.",
     "install": "Installationsanleitung"
   },
   "nav": {

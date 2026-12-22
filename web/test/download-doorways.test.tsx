@@ -27,7 +27,7 @@ test('the guides that begin with installing an app lead to the download page', (
   for (const [name, page] of [
     ['Install Nessie Computer', <ExecutorSetupPage key="setup" />],
     ['Nessie Computer', <ExecutorsPage key="computers" />],
-    ['Enterprise hosting', <InstallationPage key="hosting" />],
+    ['Self-hosting', <InstallationPage key="hosting" />],
   ] as const) {
     const html = render(page)
     assert.equal(html.split(card).length - 1, 1, `${name} has one download card`)
