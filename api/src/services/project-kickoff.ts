@@ -13,7 +13,12 @@ import {
  */
 export const readProjectKickoff = async (
   prisma: PrismaClient,
-  input: { actorContext: AuthorizedActionContext; organizationId: string; projectId: string; teamId: string | null | undefined },
+  input: {
+    actorContext: AuthorizedActionContext
+    organizationId: string
+    projectId: string
+    teamId: string | null | undefined
+  },
 ): Promise<ProjectKickoff | null> => {
   const { actorContext, organizationId, projectId, teamId } = input
   if (actorContext.actor.actorType !== 'user' || !teamId

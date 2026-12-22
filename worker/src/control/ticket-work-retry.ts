@@ -59,7 +59,7 @@ export const reattemptTicketWorkDelivery = async (
     const { followedWakeAt } = parsed.data
     await wakeStalledTicketWork(prisma, parsed.data.workId, {
       retry, humanAuthorityAdmission,
-      followedWakeAt: followedWakeAt === undefined || followedWakeAt === null ? followedWakeAt : new Date(followedWakeAt),
+      followedWakeAt: typeof followedWakeAt === 'string' ? new Date(followedWakeAt) : followedWakeAt,
     })
     return
   }

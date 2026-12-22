@@ -54,7 +54,9 @@ const currentStall = async (
 ): Promise<StalledTicket | null> => {
   const work = await prisma.agentTicketWork.findUnique({
     where: { id: input.workId },
-    select: { lastWakeAt: true, lastWakeReason: true, organizationId: true, projectId: true, status: true, taskId: true },
+    select: {
+      lastWakeAt: true, lastWakeReason: true, organizationId: true, projectId: true, status: true, taskId: true,
+    },
   })
   if (!work || work.status !== 'active' || work.lastWakeReason === 'quiet'
     || (work.lastWakeAt?.getTime() ?? null) !== (input.followedWakeAt?.getTime() ?? null)) return null
