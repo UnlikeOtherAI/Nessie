@@ -47,12 +47,13 @@ internal class ExampleOutbox(private val fault: String?) {
         if (route == "$clientMarketingApi/email-media/check") return """{"documents":[],"refusals":[]}"""
         if (route == "$clientMarketingApi/email-media/link-preview") throw PageFailure("HTTP_422")
         if (!route.startsWith(outboxApi)) return null
+        val waiting = items.count { it.text("status") == "to_review" }
         return when (route.removePrefix(outboxApi)) {
             "/email-senders" -> """{"senders":[
                 {"id":"studio","address":"studio@example.invalid","label":"Studio","privateMailbox":false,"signatureAccountId":"mailbox:studio"},
                 {"id":"own","address":"jamie@example.invalid","label":"Jamie","privateMailbox":true,"signatureAccountId":"mailbox:own"}]}"""
-            "/summary" -> """{"requests":[{"id":"proofs","label":"Spring proofs"}]}"""
-            "/requests/proofs" -> """{"counts":{"to_review":${items.count { it.text("status") == "to_review" }}}}"""
+            "/summary" -> """{"counts":{"to_review":$waiting},"requests":[{"id":"proofs","label":"Spring proofs"}]}"""
+            "/requests/proofs" -> """{"counts":{"to_review":$waiting}}"""
             "/items" -> JSONObject().put("items", JSONArray(items.filter { it.text("status") == "to_review" })).toString()
             else -> answer(route.removePrefix("$outboxApi/items/").split('/'), method, body)
         }

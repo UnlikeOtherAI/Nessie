@@ -109,7 +109,9 @@ function respond(method, path, body) {
   if (route === '/email-media/link-preview') throw new Refusal(422, 'NO_PREVIEW')
   const waiting = items.filter((row) => row.status === 'to_review')
   if (route === '/outbox/email-senders') return { senders }
-  if (route === '/outbox/summary') return { requests: [{ id: 'proofs', label: 'Spring proofs' }] }
+  if (route === '/outbox/summary') return {
+    counts: { to_review: waiting.length }, requests: [{ id: 'proofs', label: 'Spring proofs' }],
+  }
   if (route === '/outbox/requests/proofs') return { counts: { to_review: waiting.length } }
   if (route === '/outbox/items') return { items: waiting }
   if (route.startsWith('/outbox/items/')) return answer(method, route.split('/').slice(3), body)
