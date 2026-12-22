@@ -29,7 +29,7 @@ export const ProjectsGuidePage = () => {
         <GuideFigure copy={figures.create} picture={{ height: 746, src: `${media}/create-project.webp`, width: 1000 }} />
       </GuideSection>
       <GuideSection copy={copy.kickoff} id="plan-a-new-project" tags={tags}>
-        <GuideFigure copy={figures.kickoff} picture={{ height: 640, src: `${media}/plan-project.webp`, width: 1600 }} />
+        <GuideFigure copy={figures.kickoff} picture={{ height: 746, src: `${media}/plan-project.webp`, width: 1600 }} />
       </GuideSection>
       <GuideSection copy={copy.overview} id="the-overview" tags={tags}>
         <GuideFigure copy={figures.overview} picture={{ height: 1000, src: `${media}/overview.webp`, width: 1600 }} />
