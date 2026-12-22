@@ -236,7 +236,10 @@ export const nativeDevSections = (info = readNativeShellInfo()): ReadonlySet<str
   const previewPages = info.app === 'nessie' && info.platform === 'android' && info.formFactor === 'phone'
     && supportsNativeChat(info)
   if (!previewPages && !nativeStackForm(info, 'dev')) return new Set()
-  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'))
+  // iOS draws Dev's menu from the page's own list, like every other section's. Builds that also
+  // advertise a separate Dev menu screen keep it unused.
+  return new Set(info.nativeDev.filter((section): section is string => typeof section === 'string'
+    && !(section === 'menu' && info.platform === 'ios')))
 }
 
 /**

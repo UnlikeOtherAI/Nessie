@@ -16,6 +16,7 @@ import {
 } from '@nessie/schemas'
 import { z } from 'zod'
 
+import { isOtherCodingSessionsEnabled } from '@nessie/team-admin'
 import { createApiResponse, parseInput } from '../lib/api.js'
 import { sendExecutorError } from './executor-route-errors.js'
 import type { RouteDeps } from './types.js'
@@ -37,6 +38,7 @@ export const registerExecutorSessionViewRoutes = (app: FastifyInstance, deps: Ro
     try {
       const catalog = await listExecutorSessionCatalog(
         deps.prisma, actor, query, resolvePublicOrigin(request, deps.config),
+        { otherSessions: await isOtherCodingSessionsEnabled() },
       )
       return createApiResponse(ExecutorSessionCatalogSchema.parse(catalog))
     } catch (error) {

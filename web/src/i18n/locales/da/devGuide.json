@@ -8,7 +8,7 @@
     "items": [
       "Åbn Arbejde under Dev, og vælg Arbejdsgange. Start med en skabelon eller et tomt lærred. Tryk på et trin for at redigere det. Gem kladden, og udgiv en version. Rediger sagens plan under dens afhængigheder.",
       "Åbn <strong>Dev</strong> i hovedsidepanelet under <strong>Projekter</strong>. Den åbner på <strong>Arbejde</strong>.",
-      "Devs menu har tre sider, <strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, og derefter <strong>Har brug for dig</strong> og <strong>Tickets i gang</strong> med en række pr. ticket. Kodesessionerne på dine computere står efter dem.",
+      "Devs menu har tre sider, <strong>Arbejde</strong>, <strong>Maskiner</strong> og <strong>Fejlende CI</strong>, og derefter <strong>Har brug for dig</strong> og <strong>Tickets i gang</strong> med en række pr. ticket. Dine T3 Code-sessioner står under <strong>T3 Sessions</strong> efter dem; tryk på den for at åbne eller lukke listen.",
       "På en telefon åbner Dev på sin menu. Vælg <strong>Arbejde</strong> eller et ticket derfra.",
       "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst."
     ]
@@ -32,7 +32,7 @@
       "Åbn din lokale T3 Code-session i Dev for at læse tidligere beskeder, sende instruktioner eller stoppe en kørsel. Du behøver ikke at logge ind igen.",
       "<strong>Nessie læser kun de tråde, den selv har startet for tickets.</strong> En udviklers andre T3 Code-tråde bliver aldrig vist eller læst i Nessie. Opgaven viser arbejdsgrenen og modellen fra den seneste kørsel. Fortsæt i samme session efter en afbrydelse. Hver gang du sender ændringer, skal de gennemgås igen. Computerens ejer godkender hver anmodning om opsætning separat. I Dev kan du kun læse tråde, der er knyttet til en opgave."
     ],
-    "native": "Kodesessioner, som Nessie Computer selv kører, virker som før: de vises i de samme lister, og deres ejer besvarer dem på deres egen side i Dev."
+    "native": "Dev viser T3 Code-sessioner. Kodesessioner, som Nessie Computer selv kører, virker som før: åbn en fra dens ticket eller fra samtalen, der startede den."
   },
   "work": {
     "title": "Se, hvilke tickets der er under udvikling",
@@ -43,7 +43,7 @@
       "Se på <strong>Har brug for dig</strong> i menuen eller stadiet <strong>Har brug for dig</strong> i listen. De tickets venter på et svar, som kun du kan give.",
       "Åbn en række for at se udviklingen af det ticket."
     ],
-    "allSessions": "Under listen viser <strong>Alle kodesessioner</strong> hver kodesession på de computere, du kan nå, også dem, der er startet uden et ticket.",
+    "allSessions": "Under listen viser <strong>T3 Sessions</strong> dine T3 Code-sessioner fra alle computere, der viser dem, med computer, projektmærke, statusfarve, antal PR'er og modelikon for hver række. Mens en computer er offline, bliver dens sidste liste stående her.",
     "figure": {
       "alt": "Devs side Arbejde: en liste over tickets med deres stadie, agenten og sessionerne, der arbejder på dem, og deres pull request. To tickets øverst er markeret Har brug for dig.",
       "caption": "Arbejde viser de tickets, der er under udvikling. Tickets, der har brug for dig, kommer først."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Organisér T3 Code-sessioner",
-    "text": "Åbn ⋯ under Dev → Work → Alle kodningssessioner for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Gendan en session fra arkivet. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang.",
+    "text": "Under Dev → Work → T3 Sessions åbner du ⋯ for at fastgøre, udsætte, afslutte eller arkivere en session. Grupper kan samle sessioner fra flere computere. Åbn Arkiveret og vælg Gendan for at hente en session tilbage. Menuen findes også på sessionen, opgaven og loggen. Hovedsessionen forbliver åben, mens opgaven er i gang eller til gennemgang.",
     "availability": "Menuen på opgaven og i loggen lader dig afslutte, genåbne, gruppere, arkivere og gendanne sessionen. Slå Thread Groups til i T3 Code under Indstillinger → Labs."
   },
   "deepTest": {

@@ -76,16 +76,32 @@ A second implementation of either view is the defect Rule zero names.
 `buildDevMenuModel` draws, in order: the four pages (**Work**, **Machines**,
 **Failing CI**, **Model preferences**), then **Needs you** (tickets in `needs_you`) and **Tickets in
 progress** (every other open ticket), each row saying the ticket's key and its
-stage reason or stage. The shared session catalog (`ExecutorSessionCatalog`
-with `home="dev"`) adds the reader's coding sessions after them. Each group
-folds and remembers its fold in a cookie; the session catalog's settled group
-starts folded. Work, Machines and Failing CI are peers: no page Back beside the
+stage reason or stage. **T3 Sessions** follows as one section that starts
+folded (`useT3SidebarGroup`): open sessions first, then Working, Snoozed and
+Settled folded inside it. Each group folds and remembers its fold in a cookie.
+Work, Machines and Failing CI are peers: no page Back beside the
 pinned menu; on a phone the shared Back returns to the menu.
 
 A reader who can reach no computer and has no open work sees the shared
 `SetupDoorway` on Work and on Machines (one button to Admin › Computers, per
 [setup flows](setup-flows.md)); Failing CI keeps working, because it reads the
 team's GitHub app, never a computer.
+
+### Other coding sessions
+
+Dev lists T3 Code sessions only. Sessions the Nessie Computer runs itself
+(Codex, Claude and terminals) are behind the UnlikeOtherAuthenticator feature
+flag `other_coding_sessions`, off unless UOA answers `true`
+(`isOtherCodingSessionsEnabled`). `GET /api/v1/executors/dev/features` tells
+the page and both phone apps; a missing answer means off. While it is off:
+
+- the session catalog endpoint returns no Codex, Claude or terminal section,
+  whatever source or page is asked for;
+- the source filter, the reported groups in the menu and **New session** are
+  not shown.
+
+An agent's own sessions keep running. Their addresses, alerts, ticket rows and
+MCP tools work as before, so nothing already linked breaks.
 
 ## Work
 
@@ -94,13 +110,13 @@ team's GitHub app, never a computer.
 native sessions that belong to no ticket. **In progress** and **Done** are the
 `view=open|done` tabs. Tickets in `needs_you` come first, then latest change,
 then ticket id; the cursor keeps that order across pages. Below the list,
-**All coding sessions** is the shared session catalog (sources All, T3, Codex,
-Claude, and Import T3 history), so sessions started without a ticket stay
-reachable.
+**T3 Sessions** is the shared session catalog, so sessions started without a
+ticket stay reachable. With `other_coding_sessions` on it is headed **All coding
+sessions** and offers the sources All, T3, Codex and Claude.
 
 ### Organizing T3 sessions
 
-**All coding sessions** and the Dev menu group open T3 sessions by their T3 group ID.
+**T3 Sessions** on Work and in the Dev menu groups open T3 sessions by their T3 group ID.
 Rows without an ID use the folded group name. Different IDs stay separate even
 when their names match. Creating a group reuses a visible group with that name.
 Each row names its computer. Snoozed, settled and archived sessions have their own
@@ -297,7 +313,8 @@ The pairing owner of a private computer starts a native session from
 `/dev/computers/:executorId` with **New session**: a reviewed folder
 (`codingSessions.rootNames`), an optional subfolder, the coding agent, model and
 effort the installed CLIs advertise (catalog tied to the configuration digest,
-five-minute expiry) and the first prompt. Nobody else is offered it; the routes
+five-minute expiry) and the first prompt. It is offered only while
+`other_coding_sessions` is on. Nobody else is offered it; the routes
 tell anyone else the computer does not exist. A computer that cannot take one
 says why instead of offering the button.
 
@@ -537,7 +554,9 @@ and provider, take the lowest window (low below 15%, some below 50%, otherwise p
 The installed app advertises its Dev destinations in `nativeDev`. SwiftUI uses
 `DevRoute` and Compose uses the shared `@nessie/screen-bar` matcher before
 `DevPage`. The old Android preview and older installed versions retain their
-own capability lists. A phone opens the Dev menu at `/dev`. A tablet with
+own capability lists. A phone opens the Dev menu at `/dev`. On iOS that is the
+menu the page publishes, drawn by `MenuColumnView` like every other section's;
+Compose draws its own rows and a **T3 Sessions** disclosure. A tablet with
 a sidebar opens Work. Switching a machine tab replaces the same entry.
 
 | Destination | SwiftUI | Compose |
@@ -574,7 +593,18 @@ A single timer coalesces updates, with an immediate flush on page hide.
 The browser keeps up to 96 records within 2.5 million characters. Native
 `DevSnapshots` stores up to 128 records and 32 MiB in protected iOS cache
 files or Android private storage excluded from backups. All three discard
-snapshots after 24 hours. Missing or unreadable storage leaves live reads working.
+snapshots after 24 hours, except the list of T3 sessions. Missing or unreadable
+storage leaves live reads working.
+
+The T3 session list follows T3 Code's own client cache. The saved list paints
+at once and has no age limit. A computer that stops answering keeps its last
+rows, read-only and without a working state, because nobody can say they still
+run. A late answer never replaces a newer list: it is dropped only when it is
+for the same environment with an older `observedAt` and a lower sequence, so a
+restarted feed is accepted. Switching the list off for a computer or losing the
+computer removes its rows (`resume-t3-lists.ts`, `DevSync.swift`,
+`DevSnapshots.kt`). A session read answers 503 `COMPUTER_NOT_ANSWERING` while
+its computer is off, so a saved conversation stays.
 
 Reopening a session can paint saved text while the app confirms access.
 A cached view cannot submit input, answer requests or supply a build stop

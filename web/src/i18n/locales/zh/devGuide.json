@@ -8,7 +8,7 @@
     "items": [
       "在 Dev 中打开“工作”，选择“工作流”。从模板或空白画布开始，点按步骤进行编辑。保存草稿后发布版本。要修改工单计划，请打开工单的依赖关系。",
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
-      "Dev 的菜单有三个页面：<strong>Work</strong>、<strong>Machines</strong>（机器）和 <strong>Failing CI</strong>（失败的 CI），之后是 <strong>Needs you</strong>（需要你处理）和 <strong>Tickets in progress</strong>（进行中的工单），每个工单一行。再往后是你电脑上的编程会话。",
+      "Dev 的菜单有三个页面：<strong>Work</strong>、<strong>Machines</strong>（机器）和 <strong>Failing CI</strong>（失败的 CI），之后是 <strong>Needs you</strong>（需要你处理）和 <strong>Tickets in progress</strong>（进行中的工单），每个工单一行。其后的 <strong>T3 Sessions</strong> 中是你的 T3 Code 会话；点击即可展开或收起列表。",
       "在手机上，Dev 打开的是它的菜单。从中选择 <strong>Work</strong> 或某个工单。",
       "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。"
     ]
@@ -32,7 +32,7 @@
       "在 Dev 中打开本地 T3 Code 会话，即可查看之前的消息、发送指令或停止运行，无需再次登录。",
       "<strong>Nessie 只读取它为工单启动的线程。</strong>开发者的其他 T3 Code 线程永远不会在 Nessie 中列出或被读取。工单会显示工作分支和上次运行使用的模型。断开连接后，请恢复原来的会话。每次推送更改后都需要重新审核。电脑所有者会单独批准每项设置请求。在 Dev 中，工单会话为只读。"
     ],
-    "native": "Nessie Computer 自己运行的编程会话仍像以前一样工作：它们出现在同样的列表中，由所有者在 Dev 中各自的页面上回复。"
+    "native": "Dev 列出 T3 Code 会话。Nessie Computer 自己运行的编程会话仍像以前一样工作：从其工单或启动它的对话中打开即可。"
   },
   "work": {
     "title": "查看正在开发的工单",
@@ -43,7 +43,7 @@
       "查看菜单中的 <strong>Needs you</strong>，或列表中的 <strong>Needs you</strong> 阶段。这些工单在等只有你能给出的答复。",
       "打开某一行即可查看该工单的开发情况。"
     ],
-    "allSessions": "列表下方的 <strong>All coding sessions</strong>（全部编程会话）显示你能访问的电脑上的每个编程会话，包括没有工单就启动的会话。",
+    "allSessions": "工单列表下方的 <strong>T3 Sessions</strong> 列出所有显示它们的电脑上的 T3 Code 会话，每行显示电脑、项目标签、状态颜色、PR 数量和模型图标。电脑离线时，其最后一次列表会保留在此处。",
     "figure": {
       "alt": "Dev 的 Work 页面：工单列表，显示阶段、正在处理的智能体和会话以及 pull request。顶部两个工单标记为 Needs you。",
       "caption": "Work 列出正在开发的工单。需要你处理的排在最前。"
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "整理 T3 Code 会话",
-    "text": "在 Dev → Work → 所有编码会话中打开 ⋯，即可置顶、暂缓、结束或归档会话。一个分组可包含多台电脑上的会话，也可以从归档中恢复会话。会话、工单及其日志中都有该菜单。工单仍在进行或审核时，主会话会保持打开。",
+    "text": "在 Dev → Work → T3 Sessions 中打开 ⋯，即可置顶、暂缓、结束或归档会话。分组可以收集多台电脑上的会话。打开 Archived（已归档）并选择 Restore（恢复）即可找回会话。会话、工单及其日志中也有该菜单。工单仍在进行或审核时，主会话会保持打开。",
     "availability": "在工单和日志菜单中，你可以结束、重新打开、分组、归档或恢复会话。要使用分组，请在 T3 Code 中打开“设置 → Labs”，启用 Thread Groups。"
   },
   "deepTest": {

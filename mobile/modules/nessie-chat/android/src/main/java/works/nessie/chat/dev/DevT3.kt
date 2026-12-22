@@ -6,8 +6,9 @@ import org.json.JSONObject
 import works.nessie.ui.*
 import java.util.UUID
 
-private data class DevLocalThread(val machine: JSONObject, val thread: JSONObject) {
+internal data class DevLocalThread(val machine: JSONObject, val thread: JSONObject) {
     val target get() = "/dev/t3/${segment(machine.text("executorId"))}/${segment(thread.id)}"
+    val open get() = section !in setOf("archived", "settled", "snoozed")
     val section: String get() {
         for (key in listOf("archived", "settled", "snoozed", "pinned", "working")) {
             if (thread.optBoolean(key) || thread.text("section") == key) return key
@@ -17,24 +18,52 @@ private data class DevLocalThread(val machine: JSONObject, val thread: JSONObjec
     }
 }
 
+/** Every computer's last known T3 list. A computer that is not answering keeps the one it sent. */
 @Composable
-internal fun DevOtherSessions(session: PageSession, machine: String?, actions: PageActions) {
+internal fun devT3Lists(session: PageSession, machine: String?, actions: PageActions): Read<JSONObject> {
     val path = cardQuery("$DEV_API/machines/t3-sessions", "executorId" to machine.orEmpty())
     var revision by remember(session.route.owner) { mutableIntStateOf(0) }
     val read = devSnapshotRead(session, path, actions.version + revision) {
         session.page(path)
     }
     // The Work feed already refreshes these rows. Poll faster only until the first snapshot arrives.
-    val waiting = read.value?.rows("data").orEmpty().any { it.optBoolean("enabled") && (it.isNull("snapshot") || it.optBoolean("refreshing")) }
+    val waiting = read.value?.rows("data").orEmpty().any {
+        it.optBoolean("enabled") && it.optBoolean("available") &&
+            (it.isNull("snapshot") || it.optBoolean("refreshing"))
+    }
     if (waiting) RefreshVisiblePage(session, read.loading, 3_000L) { revision++ }
+    return read
+}
+
+internal fun devT3Threads(lists: JSONObject?): List<DevLocalThread> = lists?.rows("data").orEmpty().filter {
+    it.optBoolean("enabled") && !it.optBoolean("serviceOnly") && it.text("executorId").isNotBlank()
+}.flatMap { machine ->
+    machine.obj("snapshot").rows("rows").filter { it.id.isNotBlank() }.map { DevLocalThread(machine, it) }
+}.sortedByDescending { it.thread.text("updatedAt") }.distinctBy { it.target }
+
+/** Why there is no row to show, most useful reason first. */
+private fun devT3Empty(lists: List<JSONObject>): String {
+    val shown = lists.filter { it.optBoolean("enabled") && !it.optBoolean("serviceOnly") }
+    val answering = shown.filter { it.optBoolean("available") }
+    return when {
+        shown.isEmpty() -> if (lists.any { it.optBoolean("enabled") }) "executors.localT3.serviceOnly" else "nav.t3Off"
+        answering.any { it.isNull("snapshot") } -> "executors.localT3.waiting"
+        answering.isEmpty() -> "executors.localT3.paused"
+        else -> "executors.localT3.empty"
+    }
+}
+
+@Composable
+internal fun DevT3Sessions(session: PageSession, machine: String?, actions: PageActions) =
+    DevT3Rows(session, devT3Lists(session, machine, actions), actions)
+
+@Composable
+internal fun DevT3Rows(session: PageSession, read: Read<JSONObject>, actions: PageActions) {
     if (read.failed) NessieErrorState(session.copy("dev.t3.loadError"), onRetry = actions::refresh,
         layout = NessieStateLayout.Inline)
-    val threads = read.value?.rows("data").orEmpty().filter {
-        it.optBoolean("enabled") && it.optBoolean("available") && !it.optBoolean("serviceOnly") &&
-            it.text("executorId").isNotBlank()
-    }.flatMap { machine ->
-        machine.obj("snapshot").rows("rows").filter { it.id.isNotBlank() }.map { DevLocalThread(machine, it) }
-    }.sortedByDescending { it.thread.text("updatedAt") }.distinctBy { it.target }
+    if (read.loading && read.value == null) NessieSpinner(label = session.copy("Loading…"))
+    val threads = devT3Threads(read.value)
+    read.value?.let { if (threads.isEmpty()) NessieText(session.dev(devT3Empty(it.rows("data")))) }
 
     val groups = threads.map { it.section }.filter { it.startsWith("group:") }.distinct()
     (listOf("pinned", "active", "working") + groups + listOf("snoozed", "settled", "archived")).forEach { group ->

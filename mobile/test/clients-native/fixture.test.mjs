@@ -212,6 +212,7 @@ test('Android work fixture serves both PDF pages, calendar guests and a retryabl
     assert.notEqual(item.taskId, completed.taskId)
     assert.equal((await read(dev + '/' + item.taskId)).key, item.key)
   }
+  assert.deepEqual(await read('/api/v1/executors/dev/features'), { otherSessions: false })
   assert.deepEqual(await read('/api/v1/executors/dev/machines/t3-sessions'), [])
   const week = await read('/api/v1/comms/calendar/team-week?from=2026-11-02&to=2026-11-09')
   const directory = await read('/api/v1/comms/calendars')

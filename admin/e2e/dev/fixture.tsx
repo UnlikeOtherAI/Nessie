@@ -269,6 +269,8 @@ const machinesFor = (computers: readonly { id: string; label: string; status: st
   })
 const devAnswer = createDevWorkAnswers({
   empty: () => state === 'first', machines: () => machinesFor(inventory()), noT3: params.get('t3') === 'none',
+  // These screens show what Codex, Claude and terminals report, which is off unless UOA turns it on.
+  otherSessions: params.get('other') !== 'off',
 })
 
 /**

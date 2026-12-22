@@ -10,8 +10,14 @@ function elementId(element: HTMLElement) {
 }
 
 const privateMarker = '[data-nessie-private],[data-nessie-site-agent-ignore]'
+/** What a page tool may read. */
 export const isPublicMenuEntry = (element: HTMLElement) =>
   !element.closest(privateMarker) && !element.querySelector(privateMarker)
+
+/** A group's `privateContent` is kept from page tools, not from the reader's own app, which draws the same list. */
+const webOnlyMarker = '[data-nessie-private]:not([data-nessie-private="session-list"]),[data-nessie-site-agent-ignore]'
+const isNativeMenuEntry = (element: HTMLElement) =>
+  !element.closest(webOnlyMarker) && !element.querySelector(privateMarker)
 
 export const columnEntries = (root: HTMLElement) =>
   [...root.querySelectorAll<HTMLElement>('[data-menu-item]')].filter(element =>
@@ -55,7 +61,7 @@ export function readMenuColumn(root: HTMLElement, navigation: HTMLElement, id: s
     if (!visibleInColumn(element, navigation)) continue
     const binding = menuEntryFor(element)
     // A private entry or an inline editor keeps the column in WebKit.
-    if (!binding || !isPublicMenuEntry(element)) return null
+    if (!binding || !isNativeMenuEntry(element)) return null
     const rowKey = elementId(element)
     const controls: MenuCommand[] = binding.controls.map((control, index) => {
       const button = control.selector ? element.querySelector<HTMLElement>(control.selector) : element

@@ -8,7 +8,7 @@
     "items": [
       "În Dev, deschideți Lucru și alegeți Fluxuri de lucru. Porniți de la un șablon sau o planșă goală. Atingeți un pas pentru a-l edita. Salvați schița și publicați o versiune. Modificați planul tichetului în secțiunea de dependențe.",
       "Deschideți <strong>Dev</strong> din bara laterală principală, sub <strong>Projects</strong> (Proiecte). Se deschide pe <strong>Work</strong> (Lucru).",
-      "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. După ele sunt listate sesiunile de programare de pe computerele dumneavoastră.",
+      "Meniul Dev are trei pagini, <strong>Work</strong>, <strong>Machines</strong> (Mașini) și <strong>Failing CI</strong> (CI cu erori), apoi <strong>Needs you</strong> (Vă așteaptă) și <strong>Tickets in progress</strong> (Tichete în lucru), cu un rând pentru fiecare tichet. Sesiunile dumneavoastră T3 Code vin după ele, sub <strong>T3 Sessions</strong>; apăsați pe el pentru a deschide sau închide lista.",
       "Pe telefon, Dev se deschide pe meniul său. Alegeți de acolo <strong>Work</strong> sau un tichet.",
       "Pagina unei mașini se deschide din rândul ei din <strong>Machines</strong>. Are filele <strong>Monitor</strong> (Monitorizare), <strong>Computer sessions</strong> (Sesiuni ale computerelor) și <strong>Availability</strong> (Disponibilitate), iar sus <strong>Pause all work</strong> (Pune pe pauză tot lucrul)."
     ]
@@ -32,7 +32,7 @@
       "În Dev, deschide sesiunea locală T3 Code pentru a citi mesajele anterioare, a trimite instrucțiuni sau a opri o execuție. Nu trebuie să te autentifici din nou.",
       "<strong>Nessie citește doar firele pe care le-a pornit pentru tichete.</strong> Celelalte fire T3 Code ale unui dezvoltator nu sunt niciodată listate sau citite în Nessie. Tichetul arată ramura de lucru și modelul folosit la ultima rulare. Dacă se întrerupe conexiunea, reia aceeași sesiune. Fiecare trimitere de modificări invalidează verificarea anterioară. Proprietarul computerului aprobă separat fiecare solicitare de configurare. În Dev, conversațiile asociate tichetelor pot fi doar citite."
     ],
-    "native": "Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: apar în aceleași liste, iar proprietarul le răspunde pe pagina lor din Dev."
+    "native": "Dev afișează sesiunile T3 Code. Sesiunile de programare pe care le rulează însuși Nessie Computer funcționează ca înainte: deschideți-o din tichetul ei sau din conversația care a pornit-o."
   },
   "work": {
     "title": "Vedeți ce tichete sunt în dezvoltare",
@@ -43,7 +43,7 @@
       "Uitați-vă la <strong>Needs you</strong> din meniu sau la etapa <strong>Needs you</strong> din listă. Acele tichete așteaptă un răspuns pe care îl puteți da doar dumneavoastră.",
       "Deschideți un rând pentru a vedea dezvoltarea acelui tichet."
     ],
-    "allSessions": "Sub listă, <strong>All coding sessions</strong> (Toate sesiunile de programare) arată fiecare sesiune de programare de pe computerele la care aveți acces, inclusiv cele pornite fără tichet.",
+    "allSessions": "Sub listă, <strong>T3 Sessions</strong> afișează sesiunile dumneavoastră T3 Code de pe fiecare calculator care le arată, cu calculatorul, insigna proiectului, culoarea stării, numărul de PR-uri și pictograma modelului pentru fiecare rând. Cât timp un calculator este offline, ultima lui listă rămâne aici.",
     "figure": {
       "alt": "Pagina Work din Dev: o listă de tichete cu etapa, agentul și sesiunile care lucrează la ele și pull requestul. Două tichete de sus sunt marcate Needs you.",
       "caption": "Work listează tichetele în dezvoltare. Cele care vă așteaptă sunt primele."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Organizarea sesiunilor T3 Code",
-    "text": "În Dev → Work → Toate sesiunile de programare, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire.",
+    "text": "În Dev → Work → T3 Sessions, deschide ⋯ pentru a fixa, amâna, încheia sau arhiva o sesiune. Grupurile pot reuni sesiuni de pe mai multe calculatoare. Restaurează o sesiune din arhivă. Meniul se găsește și în sesiune, în tichet și în jurnal. Sesiunea principală rămâne deschisă cât timp tichetul este în lucru sau în revizuire.",
     "availability": "Din meniul tichetului și al jurnalului poți încheia, redeschide, grupa, arhiva sau restaura sesiunea. Activează Thread Groups în T3 Code, la Setări → Labs."
   },
   "deepTest": {

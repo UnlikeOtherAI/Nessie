@@ -30,6 +30,7 @@ internal class ExampleDev {
             "/api/v1/integrations/deeptest/projects/print" -> """{"project":{"id":"print"},"findings":[
                 {"ticket":{"id":"ticket","key":"SEC-85","progress":"doing"}}]}"""
             "$DEV_API/work" -> """{"items":[{"taskId":"paper","title":"Choose paper","stage":"working"}]}"""
+            "$DEV_API/features" -> """{"otherSessions":false}"""
             "$DEV_API/machines/t3-sessions" -> """[{"executorId":"studio","label":"Studio Mac","enabled":true,
                 "available":true,"snapshot":{"environmentId":"print","rows":[$thread]}}]"""
             "/api/v1/executors/executor-sessions/catalog" -> """{"sections":[{"source":"codex","availability":"reported",

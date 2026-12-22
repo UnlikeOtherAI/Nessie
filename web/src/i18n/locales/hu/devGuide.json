@@ -8,7 +8,7 @@
     "items": [
       "A Dev területen nyissa meg a Munka nézetet, majd válassza a Munkafolyamatokat. Kezdjen sablonnal vagy üres vászonnal. A szerkesztéshez koppintson egy lépésre. Mentse a piszkozatot, majd tegye közzé a verziót. A jegy tervét a függőségeinél módosíthatja.",
       "Nyissa meg a <strong>Dev</strong> részt a fő oldalsávban, a <strong>Projektek</strong> alatt. A <strong>Munka</strong> oldalon nyílik meg.",
-      "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek után a számítógépein futó kódolási munkamenetek következnek.",
+      "A Dev menüjében három oldal van, a <strong>Munka</strong>, a <strong>Gépek</strong> és a <strong>Hibás CI</strong>, utánuk az <strong>Önre vár</strong> és a <strong>Folyamatban lévő jegyek</strong>, jegyenként egy sorral. Ezek alatt találhatók a T3 Code-munkamenetei a <strong>T3 Sessions</strong> alatt; a lista megnyitásához vagy bezárásához kattints rá.",
       "Telefonon a Dev a menüjével nyílik meg. Ott válassza a <strong>Munka</strong> oldalt vagy egy jegyet.",
       "Egy gép saját oldala a <strong>Gépek</strong> oldalon lévő sorából nyílik meg. A <strong>Megfigyelés</strong>, a <strong>Számítógép munkamenetei</strong> és az <strong>Elérhetőség</strong> lap található rajta, felül pedig a <strong>Minden munka szüneteltetése</strong>."
     ]
@@ -32,7 +32,7 @@
       "A Dev részben nyisd meg a helyi T3 Code-munkamenetet. Újabb bejelentkezés nélkül olvashatsz korábbi üzeneteket, küldhetsz utasításokat vagy állíthatod le a futást.",
       "<strong>A Nessie csak azokat a szálakat olvassa, amelyeket jegyekhez indított.</strong> A fejlesztő többi T3 Code-szálát a Nessie soha nem listázza és nem olvassa. A jegyen látható a munkaág és az utolsó futtatás során használt modell. Ha megszakad a kapcsolat, ugyanazt a munkamenetet folytassa. Minden új feltöltés érvényteleníti az előző ellenőrzést. A számítógép tulajdonosa minden beállítási kérelmet külön hagy jóvá. A Dev nézetben a jegyekhez tartozó beszélgetések csak olvashatók."
     ],
-    "native": "A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: ugyanazokban a listákban jelennek meg, és a tulajdonosuk a saját oldalukon, a Devben válaszol rájuk."
+    "native": "A Dev a T3 Code-munkameneteket listázza. A Nessie Computer által futtatott kódolási munkamenetek a megszokott módon működnek: nyisd meg őket a hozzájuk tartozó jegyből vagy abból a beszélgetésből, amely elindította őket."
   },
   "work": {
     "title": "Nézze meg, mely jegyeket fejlesztik",
@@ -43,7 +43,7 @@
       "Nézze meg a menüben az <strong>Önre vár</strong> részt, vagy a listában az <strong>Önre vár</strong> szakaszt. Ezek a jegyek olyan válaszra várnak, amelyet csak Ön adhat meg.",
       "Nyisson meg egy sort, hogy lássa az adott jegy fejlesztését."
     ],
-    "allSessions": "A lista alatt a <strong>Minden kódolási munkamenet</strong> az összes olyan kódolási munkamenetet mutatja az Ön által elérhető számítógépeken, a jegy nélkül indítottakat is.",
+    "allSessions": "A tételista alatt a <strong>T3 Sessions</strong> listázza az összes T3 Code-munkamenetét minden olyan számítógépről, amely megjeleníti azokat; soronként a számítógéppel, a projekt jelvényével, az állapot színével, a PR-ek számával és a modell ikonjával. Ha egy számítógép offline, az utolsó listája itt marad.",
     "figure": {
       "alt": "A Dev Munka oldala: jegylista a szakasszal, a rajtuk dolgozó ügynökkel és munkamenetekkel, valamint a pull requesttel. A felül lévő két jegy Önre vár jelölést kapott.",
       "caption": "A Munka a fejlesztés alatt álló jegyeket sorolja fel. Az Önre váró jegyek vannak elöl."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "A T3 Code-munkamenetek rendezése",
-    "text": "A Dev → Work → Összes kódolási munkamenet alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
+    "text": "A Dev → Work → T3 Sessions alatt nyisd meg a ⋯ menüt a munkamenet rögzítéséhez, elhalasztásához, lezárásához vagy archiválásához. Egy csoportban több számítógép munkamenetei is lehetnek. Az archivált munkamenet visszaállítható. A menü a munkamenetnél, a feladatnál és a naplóban is elérhető. A fő munkamenet nyitva marad, amíg a feladat folyamatban vagy felülvizsgálat alatt van.",
     "availability": "A jegy és a napló menüjében lezárhatod, újranyithatod, csoportosíthatod, archiválhatod vagy visszaállíthatod a munkamenetet. A Thread Groups beállítást a T3 Code Beállítások → Labs menüjében kapcsold be."
   },
   "deepTest": {

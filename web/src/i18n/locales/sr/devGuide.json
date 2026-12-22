@@ -8,7 +8,7 @@
     "items": [
       "У одељку Dev отворите Рад и изаберите Токови рада. Почните од шаблона или празног платна. Додирните корак да га измените. Сачувајте нацрт и објавите верзију. План тикета измените у његовим зависностима.",
       "Otvorite <strong>Dev</strong> u glavnoj bočnoj traci, ispod <strong>Projekti</strong>. Otvara se na stranici <strong>Rad</strong>.",
-      "Meni odeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Potrebni ste</strong> i <strong>Zadaci u toku</strong> sa po jednim redom za svaki zadatak. Posle njih su navedene sesije kodiranja na vašim računarima.",
+      "Meni odeljka Dev ima tri stranice, <strong>Rad</strong>, <strong>Mašine</strong> i <strong>CI koji ne prolazi</strong>, zatim <strong>Potrebni ste</strong> i <strong>Zadaci u toku</strong> sa po jednim redom za svaki zadatak. Posle njih su vaše sesije T3 Code pod stavkom <strong>T3 Sessions</strong>; pritisnite je da otvorite ili zatvorite spisak.",
       "Na telefonu se Dev otvara na svom meniju. Odatle izaberite <strong>Rad</strong> ili zadatak.",
       "Stranica pojedine mašine otvara se iz njenog reda na stranici <strong>Mašine</strong>. Ima kartice <strong>Nadzor</strong>, <strong>Sesije računara</strong> i <strong>Dostupnost</strong>, a pri vrhu <strong>Pauziraj sav rad</strong>."
     ]
@@ -32,7 +32,7 @@
       "У одељку Dev отворите локалну сесију T3 Code да бисте прочитали раније поруке, послали упутства или зауставили извршавање. Не морате поново да се пријавите.",
       "<strong>Nessie čita samo niti koje je pokrenuo za zadatke.</strong> Ostale programerove T3 Code niti nikada se ne navode niti čitaju u Nessie-ju. У задатку видите радну грану и модел коришћен при последњем покретању. Након прекида везе наставите исту сесију. После сваког слања измена потребан је нови преглед. Власник рачунара одобрава сваки захтев за подешавање засебно. У одељку Dev разговори о задацима доступни су само за читање."
     ],
-    "native": "Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: pojavljuju se na istim spiskovima, a njihov vlasnik na njih odgovara na njihovoj stranici u odeljku Dev."
+    "native": "Dev navodi sesije T3 Code. Sesije kodiranja koje Nessie Computer sam pokreće i dalje rade kao pre: otvorite ih iz njihovog zadatka ili iz razgovora koji ih je pokrenuo."
   },
   "work": {
     "title": "Pogledajte koji se zadaci razvijaju",
@@ -43,7 +43,7 @@
       "Pogledajte <strong>Potrebni ste</strong> u meniju ili fazu <strong>Potrebni ste</strong> na spisku. Ti zadaci čekaju odgovor koji samo vi možete da date.",
       "Otvorite red da biste videli razvoj tog zadatka."
     ],
-    "allSessions": "Ispod spiska, <strong>Sve sesije kodiranja</strong> prikazuje svaku sesiju kodiranja na računarima kojima imate pristup, uključujući one pokrenute bez zadatka.",
+    "allSessions": "Ispod spiska, <strong>T3 Sessions</strong> prikazuje vaše sesije T3 Code sa svih računara koji ih prikazuju, sa računarom, oznakom projekta, bojom statusa, brojem PR-ova i ikonicom modela u svakom redu. Dok je računar isključen, njegov poslednji spisak ostaje ovde.",
     "figure": {
       "alt": "Stranica Rad u odeljku Dev: spisak zadataka s njihovom fazom, agentom i sesijama koje rade na njima i njihovim pull request-om. Dva zadatka na vrhu označena su s Potrebni ste.",
       "caption": "Stranica Rad navodi zadatke koji se razvijaju. Zadaci kojima ste potrebni dolaze prvi."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Организовање сесија T3 Code",
-    "text": "У Dev → Work → Све сесије програмирања отворите ⋯ да закачите, одложите, закључите или архивирате сесију. Групе могу да садрже сесије са више рачунара. Вратите сесију из архиве. Мени је и у сесији, задатку и дневнику. Главна сесија остаје отворена док је задатак у току или на прегледу.",
+    "text": "У Dev → Work → T3 Sessions отворите ⋯ да закачите, одложите, закључите или архивирате сесију. Групе могу да садрже сесије са више рачунара. Вратите сесију из архиве. Мени је и у сесији, задатку и дневнику. Главна сесија остаје отворена док је задатак у току или на прегледу.",
     "availability": "У менију задатка и дневника можете да закључите, поново отворите, групишете, архивирате или вратите сесију. Укључите Thread Groups у T3 Code-у под Подешавања → Labs."
   },
   "deepTest": {

@@ -98,15 +98,26 @@ precondition(events["events"].items.map { $0["seq"].count } == [2, 3, 4])
 let feedPath = "/api/v1/executors/dev/machines/t3-sessions"
 let feed = value("""
   [{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"18446744073709551619",
-    "snapshot":{"environmentId":"env","rows":[{"id":"first","canOrganize":true}]}}]
+    "snapshot":{"environmentId":"env","observedAt":"2026-12-22T10:00:00Z",
+      "rows":[{"id":"first","canOrganize":true,"running":true,"section":"working","status":"working"}]}}]
   """)
 let behind = value("""
   [{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"18446744073709551618",
-    "snapshot":{"environmentId":"env","rows":[]}}]
+    "snapshot":{"environmentId":"env","observedAt":"2026-12-22T09:00:00Z","rows":[]}}]
   """)
 let retained = DevSync.refresh(feed, behind, path: feedPath).items[0]
 precondition(retained["snapshot"]["rows"].items.first?.id == "first")
 precondition(!retained["snapshot"]["rows"].items[0]["canOrganize"].yes)
+precondition(retained["snapshot"]["rows"].items[0]["status"].text == "working")
+let asleep = value(#"[{"executorId":"m","enabled":true,"available":false,"snapshot":null}]"#)
+let kept = DevSync.refresh(feed, asleep, path: feedPath).items[0]["snapshot"]["rows"].items
+precondition(kept.map(\.id) == ["first"], "the last sessions stay while a computer is off")
+precondition(kept[0]["status"].text == "ready" && kept[0]["section"].text == "active" && !kept[0]["running"].yes)
+let restarted = value("""
+  [{"executorId":"m","enabled":true,"available":true,"snapshotSequence":"1",
+    "snapshot":{"environmentId":"env","observedAt":"2026-12-22T11:00:00Z","rows":[]}}]
+  """)
+precondition(DevSync.refresh(feed, restarted, path: feedPath) == restarted, "a restarted feed counts from one again")
 let disabled = value(#"[{"executorId":"m","enabled":false,"available":true,"snapshot":null}]"#)
 precondition(DevSync.refresh(feed, disabled, path: feedPath) == disabled)
 let other = value("""

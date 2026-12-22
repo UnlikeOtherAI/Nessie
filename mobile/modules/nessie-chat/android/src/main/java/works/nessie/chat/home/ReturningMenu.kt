@@ -13,7 +13,7 @@ internal fun ReturningMenu(
     val t = session.copy
     val dev = section == "dev"
     val title = LocalPagePalette.current["menuTitle"].orEmpty().ifBlank {
-        if (dev) session.dev("work.title") else t("Clients")
+        if (dev) session.dev("title") else t("Clients")
     }
     var resizing by remember { mutableStateOf(false) }
     val current = session.uri.path.orEmpty()

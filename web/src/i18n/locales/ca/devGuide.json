@@ -8,7 +8,7 @@
     "items": [
       "A Dev, obriu Treball i trieu Fluxos de treball. Comenceu amb una plantilla o un llenç buit. Toqueu un pas per editar-lo. Deseu l’esborrany i publiqueu una versió. Editeu el pla del tiquet a les dependències.",
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
-      "El menú de Dev té tres pàgines, <strong>Work</strong>, <strong>Machines</strong> (Màquines) i <strong>Failing CI</strong> (CI amb errors), i després <strong>Needs you</strong> (T’espera) i <strong>Tickets in progress</strong> (Tiquets en curs), amb una fila per tiquet. A continuació hi ha les sessions de programació dels teus ordinadors.",
+      "El menú de Dev té tres pàgines, <strong>Work</strong>, <strong>Machines</strong> (Màquines) i <strong>Failing CI</strong> (CI amb errors), i després <strong>Needs you</strong> (T’espera) i <strong>Tickets in progress</strong> (Tiquets en curs), amb una fila per tiquet. A continuació hi ha les teves sessions de T3 Code, sota <strong>T3 Sessions</strong>; prem-hi per obrir o tancar la llista.",
       "Al telèfon, Dev s’obre al seu menú. Tria-hi <strong>Work</strong> o un tiquet.",
       "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt."
     ]
@@ -32,7 +32,7 @@
       "A Dev, obre la sessió local de T3 Code per llegir missatges anteriors, enviar instruccions o aturar una execució. No cal tornar a iniciar la sessió.",
       "<strong>Nessie només llegeix els fils que ha iniciat per a tiquets.</strong> Els altres fils de T3 Code d’un desenvolupador no es llisten ni es llegeixen mai a Nessie. El tiquet mostra la branca de treball i el model de l’última execució. Després d’una desconnexió, reprèn la mateixa sessió. Cada enviament de canvis requereix una nova revisió. El propietari de l’ordinador aprova cada sol·licitud de configuració per separat. A Dev, els fils dels tiquets són de només lectura."
     ],
-    "native": "Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: apareixen a les mateixes llistes i el propietari les respon a la seva pàgina de Dev."
+    "native": "Dev llista les sessions de T3 Code. Les sessions de programació que executa el mateix Nessie Computer funcionen com abans: obre-n’una des del seu tiquet o des de la conversa que l’ha iniciada."
   },
   "work": {
     "title": "Veure quins tiquets s’estan desenvolupant",
@@ -43,7 +43,7 @@
       "Mira <strong>Needs you</strong> al menú, o la fase <strong>Needs you</strong> a la llista. Aquests tiquets esperen una resposta que només tu pots donar.",
       "Obre una fila per veure el desenvolupament d’aquell tiquet."
     ],
-    "allSessions": "Sota la llista, <strong>All coding sessions</strong> (Totes les sessions de programació) mostra cada sessió de programació dels ordinadors als quals tens accés, també les iniciades sense tiquet.",
+    "allSessions": "Sota la llista de tiquets, <strong>T3 Sessions</strong> mostra les teves sessions de T3 Code de cada ordinador que les mostra, amb l’ordinador, l’etiqueta del projecte, el color d’estat, el nombre de PR i la icona del model a cada fila. Mentre un ordinador està fora de línia, la seva última llista es manté aquí.",
     "figure": {
       "alt": "La pàgina Work de Dev: una llista de tiquets amb la fase, l’agent i les sessions que hi treballen i la pull request. Dos tiquets de dalt estan marcats com a Needs you.",
       "caption": "Work llista els tiquets en desenvolupament. Els que t’esperen van primer."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Organitza les sessions de T3 Code",
-    "text": "A Dev → Work → Totes les sessions de programació, obre ⋯ per fixar, ajornar, donar per acabada o arxivar una sessió. Els grups poden reunir sessions de diversos ordinadors. Restaura una sessió des de l’arxiu. També hi ha el menú a la sessió, al tiquet i al registre. La sessió principal es manté oberta mentre el tiquet està en curs o en revisió.",
+    "text": "A Dev → Work → T3 Sessions, obre ⋯ per fixar, ajornar, donar per acabada o arxivar una sessió. Els grups poden reunir sessions de diversos ordinadors. Restaura una sessió des de l’arxiu. També hi ha el menú a la sessió, al tiquet i al registre. La sessió principal es manté oberta mentre el tiquet està en curs o en revisió.",
     "availability": "El menú del tiquet i del registre permet tancar, reobrir, agrupar, arxivar i restaurar la sessió. Activa Thread Groups a T3 Code, a Configuració → Labs."
   },
   "deepTest": {

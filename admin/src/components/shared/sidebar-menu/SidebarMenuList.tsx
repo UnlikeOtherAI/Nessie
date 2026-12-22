@@ -256,6 +256,7 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
   const { expansion, menuId } = useSidebarMenu()
   const open = expansion.isExpanded(fold.id, fold.startsOpen ?? false)
   const childrenId = domId(menuId, `${fold.id}-children`)
+  const unread = open ? undefined : fold.unreadWhenCollapsed
   return (
     <div
       className="sidebar-menu-node"
@@ -271,7 +272,8 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
         data-menu-item="fold"
         data-menu-label={fold.label}
         ref={bindMenuEntry({ kind: 'fold', depth: shape.level, title: fold.label,
-          count: fold.count?.text, countLabel: fold.count?.label, expanded: open },
+          count: fold.count?.text, countLabel: fold.count?.label, unread: unread?.text,
+          unreadLabel: unread?.label, expanded: open },
           [{ role: 'disclosure', label: fold.label }])}
         onClick={() => expansion.toggle(fold.id, open)}
         type="button"
@@ -284,6 +286,12 @@ const Fold = ({ fold, shape }: { fold: SidebarMenuFold; shape: SidebarMenuListSh
           <span className="sidebar-menu-count" data-menu-part="count" title={fold.count.label}>
             <span aria-hidden="true">{fold.count.text}</span>
             <span className="sr-only">{fold.count.label}</span>
+          </span>
+        ) : null}
+        {unread ? (
+          <span className="sidebar-menu-unread sidebar-unread-count" data-menu-part="unread">
+            <span aria-hidden="true">{unread.text}</span>
+            <span className="sr-only">{unread.label}</span>
           </span>
         ) : null}
       </button>

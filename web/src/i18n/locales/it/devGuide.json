@@ -8,7 +8,7 @@
     "items": [
       "In Dev, apri Lavoro e scegli Flussi di lavoro. Inizia con un modello o una tela vuota. Tocca un passaggio per modificarlo. Salva la bozza e pubblica una versione. Modifica il piano del ticket nelle sue dipendenze.",
       "Apri <strong>Dev</strong> nella barra laterale principale, sotto <strong>Progetti</strong>. Si apre su <strong>Lavoro</strong>.",
-      "Il menu di Dev ha tre pagine, <strong>Lavoro</strong>, <strong>Macchine</strong> e <strong>Controlli CI non riusciti</strong>, poi <strong>Aspetta te</strong> e <strong>Ticket in corso</strong> con una riga per ticket. Dopo sono elencate le sessioni di programmazione sui tuoi computer.",
+      "Il menu di Dev ha tre pagine, <strong>Lavoro</strong>, <strong>Macchine</strong> e <strong>Controlli CI non riusciti</strong>, poi <strong>Aspetta te</strong> e <strong>Ticket in corso</strong> con una riga per ticket. Dopo ci sono le tue sessioni T3 Code sotto <strong>Sessioni T3</strong>; premi per aprire o chiudere l’elenco.",
       "Sul telefono, Dev si apre sul suo menu. Scegli da lì <strong>Lavoro</strong> o un ticket.",
       "La pagina di una macchina si apre dalla sua riga in <strong>Macchine</strong>. Ha le schede <strong>Monitoraggio</strong>, <strong>Sessioni dei computer</strong> e <strong>Disponibilità</strong>, e in alto <strong>Metti in pausa tutto il lavoro</strong>."
     ]
@@ -32,7 +32,7 @@
       "In Dev, apri la tua sessione locale di T3 Code per leggere i messaggi precedenti, inviare istruzioni o interrompere un’esecuzione. Non devi accedere di nuovo.",
       "<strong>Nessie legge solo i thread che ha avviato per i ticket.</strong> Gli altri thread di T3 Code di uno sviluppatore non vengono mai elencati né letti in Nessie. Il ticket mostra il ramo di lavoro e il modello usato nell’ultima esecuzione. Se la connessione si interrompe, riprendi la stessa sessione. Ogni invio di modifiche annulla la revisione precedente. Il proprietario del computer approva ogni richiesta di configurazione separatamente. In Dev, le conversazioni dei ticket sono di sola lettura."
     ],
-    "native": "Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: compaiono negli stessi elenchi e il proprietario risponde dalla loro pagina in Dev."
+    "native": "Dev elenca le sessioni T3 Code. Le sessioni di programmazione eseguite da Nessie Computer funzionano come prima: apri una di esse dal relativo ticket o dalla conversazione che l’ha avviata."
   },
   "work": {
     "title": "Vedere quali ticket sono in sviluppo",
@@ -43,7 +43,7 @@
       "Guarda <strong>Aspetta te</strong> nel menu, o la fase <strong>Aspetta te</strong> nell’elenco. Quei ticket aspettano una risposta che puoi dare solo tu.",
       "Apri una riga per vedere lo sviluppo di quel ticket."
     ],
-    "allSessions": "Sotto l’elenco, <strong>Tutte le sessioni di programmazione</strong> mostra ogni sessione di programmazione sui computer che puoi raggiungere, comprese quelle avviate senza ticket.",
+    "allSessions": "Sotto l’elenco dei ticket, <strong>Sessioni T3</strong> mostra le tue sessioni T3 Code da ogni computer che le espone, con computer, badge del progetto, colore dello stato, numero di PR e icona del modello per ogni riga. Quando un computer è offline, il suo ultimo elenco resta qui.",
     "figure": {
       "alt": "La pagina Lavoro di Dev: un elenco di ticket con la fase, l’agente e le sessioni che ci lavorano e la pull request. Due ticket in alto sono contrassegnati Aspetta te.",
       "caption": "Lavoro elenca i ticket in sviluppo. Quelli che aspettano te vengono prima."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "Organizzare le sessioni di T3 Code",
-    "text": "In Dev → Lavoro → Tutte le sessioni di programmazione, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione.",
+    "text": "In Dev → Lavoro → Sessioni T3, apri ⋯ per fissare, rimandare, concludere o archiviare una sessione. I gruppi possono riunire sessioni di più computer. Ripristina una sessione dall’archivio. Il menu è disponibile anche nella sessione, nel ticket e nel registro. La sessione principale resta aperta finché il ticket è in corso o in revisione.",
     "availability": "Nei menu del ticket e del registro puoi concludere, riaprire, raggruppare, archiviare o ripristinare la sessione. Attiva i gruppi di thread in T3 Code da Impostazioni → Labs."
   },
   "deepTest": {

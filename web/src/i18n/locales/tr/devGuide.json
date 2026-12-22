@@ -8,7 +8,7 @@
     "items": [
       "Dev bölümünde İş’i açıp İş akışları’nı seçin. Bir şablonla veya boş tuvalle başlayın. Düzenlemek için bir adıma dokunun. Taslağı kaydedip bir sürüm yayımlayın. Biletin planını bağımlılıklar bölümünde düzenleyin.",
       "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
-      "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Bilgisayarlarınızdaki kodlama oturumları bunlardan sonra listelenir.",
+      "Dev menüsünde üç sayfa vardır: <strong>Work</strong>, <strong>Machines</strong> (Makineler) ve <strong>Failing CI</strong> (Başarısız CI). Ardından her görev için bir satırla <strong>Needs you</strong> (Sizi bekleyenler) ve <strong>Tickets in progress</strong> (Devam eden görevler) gelir. Ardından T3 Code oturumlarınız <strong>T3 Sessions</strong> altında listelenir; listeyi açmak veya kapatmak için buna basın.",
       "Telefonda Dev, menüsüyle açılır. Oradan <strong>Work</strong>’ü ya da bir görevi seçin.",
       "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur."
     ]
@@ -32,7 +32,7 @@
       "Dev bölümünde yerel T3 Code oturumunuzu açarak eski mesajları okuyabilir, talimat gönderebilir veya çalışmayı durdurabilirsiniz. Tekrar giriş yapmanız gerekmez.",
       "<strong>Nessie yalnızca görevler için kendi başlattığı thread’leri okur.</strong> Geliştiricinin diğer T3 Code thread’leri Nessie’de hiçbir zaman listelenmez ve okunmaz. İş kaydında çalışma dalını ve son çalıştırmada kullanılan modeli görürsünüz. Bağlantı kesilirse aynı oturuma devam edin. Her yeni gönderim önceki incelemeyi geçersiz kılar. Bilgisayarın sahibi her kurulum isteğini ayrı ayrı onaylar. Dev bölümünde talep konuşmaları salt okunurdur."
     ],
-    "native": "Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: aynı listelerde görünür ve sahibi onları Dev’deki kendi sayfalarında yanıtlar."
+    "native": "Dev, T3 Code oturumlarını listeler. Nessie Computer’ın kendisinin çalıştırdığı kodlama oturumları eskisi gibi çalışır: bunları görevlerinden veya oturumu başlatan konuşmadan açın."
   },
   "work": {
     "title": "Hangi görevlerin geliştirildiğini görün",
@@ -43,7 +43,7 @@
       "Menüdeki <strong>Needs you</strong>’ya ya da listedeki <strong>Needs you</strong> aşamasına bakın. Bu görevler yalnızca sizin verebileceğiniz bir yanıtı bekler.",
       "O görevin geliştirmesini görmek için satırı açın."
     ],
-    "allSessions": "Listenin altında <strong>All coding sessions</strong> (Tüm kodlama oturumları), erişebildiğiniz bilgisayarlardaki her kodlama oturumunu, görevsiz başlatılanlar dahil gösterir.",
+    "allSessions": "Görev listesinin altında <strong>T3 Sessions</strong>, bunları gösteren her bilgisayardaki T3 Code oturumlarınızı listeler; her satırda bilgisayar, proje rozeti, durum rengi, PR sayısı ve model simgesi yer alır. Bir bilgisayar çevrimdışıyken son listesi burada kalır.",
     "figure": {
       "alt": "Dev’in Work sayfası: aşaması, üzerinde çalışan ajan ve oturumlar ve pull request’iyle bir görev listesi. Üstteki iki görev Needs you olarak işaretli.",
       "caption": "Work, geliştirilen görevleri listeler. Sizi bekleyenler önce gelir."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "T3 Code oturumlarını düzenleme",
-    "text": "Dev → Work → Tüm kodlama oturumları bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır.",
+    "text": "Dev → Work → T3 Sessions bölümünde ⋯ menüsünü açarak bir oturumu sabitleyin, erteleyin, tamamlayın veya arşivleyin. Gruplar birden çok bilgisayardaki oturumları bir araya getirebilir. Oturumu arşivden geri yükleyebilirsiniz. Menü oturumda, görevde ve günlükte de vardır. Görev devam ederken veya incelemedeyken ana oturum açık kalır.",
     "availability": "İş kaydı ve günlük menülerinden oturumu tamamlayabilir, yeniden açabilir, gruplandırabilir, arşivleyebilir veya geri yükleyebilirsiniz. T3 Code’da Ayarlar → Labs bölümünden Thread Groups’u açın."
   },
   "deepTest": {
