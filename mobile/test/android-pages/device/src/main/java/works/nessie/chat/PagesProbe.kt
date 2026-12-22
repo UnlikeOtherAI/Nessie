@@ -176,6 +176,7 @@ private class ExampleTeam(
 ) {
     private val dev = ExampleDev()
     private val outbox = ExampleOutbox(clients.fault)
+    private val project = ExampleProject()
     private val finance = ExampleFinance(team, organization)
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
     private val gate = "/api/v1/workflows/approvals/$approvalId"
@@ -262,6 +263,7 @@ private class ExampleTeam(
         val body = options["body"]?.let { JSONObject(it) }
         delay(150)
         outbox.response(path, options["method"], body)?.let { return JSONObject().put("data", JSONObject(it)).toString() }
+        project.response(path, options["method"], body)?.let { return """{"data":$it}""" }
         val data = when (path.substringBefore('?')) {
             gate -> """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision",
                 "canResolve":true,"context":{"publicationPreview":true}}"""
@@ -364,7 +366,7 @@ private class ExampleTeam(
             "/api/v1/messaging/threads/proof/messages/one" -> JSONObject().put("message", parent).toString()
             "/api/v1/messaging/threads/proof/messages" -> if (body == null) {
                 if (clients.fault == "reconnect") delay(4600)
-                JSONArray(if (path.contains("rootMessageId=one")) replies else messages).toString()
+                JSONArray(if (path.contains("rootMessageId=one")) replies else project.messages.ifEmpty { messages }).toString()
             } else {
                 check(!body.toString().contains("fixture".repeat(3)))
                 if (body.text("content").contains("saved as SERVICE_SECRET")) check(savedToVault)

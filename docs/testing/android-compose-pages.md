@@ -103,6 +103,11 @@ with `--es direct participant`. Triggers should show Press check and First proof
 without Run, Pause or email setup. Reopen with `?tab=triggers` and either
 `--es direct disabled` or `--es direct other`. Both should stay on Messages.
 
+To walk a new project's interview, open `/projects/press`. Overview shows Needs your
+action and Plan this project. Press Grill me, answer the first card with several
+options and an own answer, then answer the second card, which has one question, with
+one tap. Back on Overview the card says Continue; Not needed removes it.
+
 For recovery checks, launch the device fixture with the following Android intent extras.
 
 - Open `/comms/conversations/client` with `--es fault revoked` and tap Refresh. The
