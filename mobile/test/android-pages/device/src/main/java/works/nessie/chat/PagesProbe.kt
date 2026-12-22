@@ -36,6 +36,7 @@ class PagesProbe : ComponentActivity() {
                     "/sessions" -> "/admin/computers/sessions"
                     "/checklist" -> "/admin/agents/526d9dbf-5650-4410-98a9-000000000001/todo-templates/526d9dbf-5650-4410-98a9-000000000002"
                     "/mailbox" -> "/admin/agents/526d9dbf-5650-4410-98a9-000000000001/mailbox"
+                    "/announcements" -> "/admin/advanced/announcements"
                     "/push" -> "/admin/advanced/push"
                     "/browsers" -> "/admin/advanced/browsers"
                     "/templates" -> "/admin/advanced/agent-templates"

@@ -70,6 +70,8 @@ internal fun NativeAdminPage(session: PageSession) {
                         key(item.id) {
                             if (item.text("kind") == "templateUpload") {
                                 AdminTemplateUpload(session, item, uploading) { send.imported(item, it) }
+                            } else if (item.text("kind") == "newsImage") {
+                                AdminNewsImage(session, item, uploading) { send.imported(item, it) }
                             } else if (item.text("kind") == "pushUpload") {
                                 AdminPushUpload(session, item, uploading) { send(item.optInt("run")) }
                             } else if (item.text("kind") == "browserSetup") {
@@ -183,7 +185,12 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             NessieDateField(label, Date(value), { send(run, it) }, mode = NessieDateMode.Time)
         }
         "toggle" -> NessieSwitchRow(
-            label, (drafts[item.id] ?: item.text("value")).toBoolean(), { drafts[item.id] = it.toString() },
+            label, (drafts[item.id] ?: item.text("value")).toBoolean(), {
+                if (!item.optBoolean("disabled")) {
+                    drafts[item.id] = it.toString()
+                    send(run)
+                }
+            },
             detail = detail, lockedReason = if (item.optBoolean("disabled")) detail.orEmpty() else null,
         )
         "time", "dateTime" -> NessiePageMargin {

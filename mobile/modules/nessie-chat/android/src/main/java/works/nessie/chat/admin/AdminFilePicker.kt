@@ -43,7 +43,8 @@ internal fun AdminFilePicker(
         }
     }
     NessiePageMargin {
-        NessieFormField(item.text("label"), isRequired = true, help = item.text("detail"), error = error) {
+        NessieFormField(item.text("label"), isRequired = item.text("kind") != "newsImage",
+            help = item.text("detail"), error = error) {
             NessieButton(file?.name ?: item.text("label"), { picker.launch(mimeTypes) },
                 variant = NessieButtonVariant.Secondary, enabled = enabled && pending == null, fullWidth = true)
         }

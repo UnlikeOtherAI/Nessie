@@ -479,3 +479,12 @@ test('batch jobs admit scoped item and document picker links', () => {
     assert.equal(nativeAdminPage(base + bad), undefined)
   }
 })
+
+test('announcements restrict article selection to a single news article', () => {
+  const root = '/admin/advanced/announcements?'
+  const id = '11111111-1111-4111-8111-111111111121'
+  assert.equal(nativeAdminPage(root + 'tab=news&article=' + id), 'announcements')
+  assert.equal(nativeAdminPage(root + 'tab=strip'), 'announcements')
+  for (const bad of ['article=' + id, 'tab=news&article=bad', 'tab=news&tab=news', 'tab=strip&article=' + id,
+    'tab=news&teamId=' + id]) assert.equal(nativeAdminPage(root + bad), undefined)
+})

@@ -46,6 +46,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * The push setup sheet keeps selected files and APNs metadata in the native app. It sends multipart PUTs to the two fixed provider endpoints after validation. The controller receives only a completion signal.
 
+* Announcements uses the operator gate and respects the selected tab and article. News image bytes go directly from the native picker to the article upload endpoint. A new draft waits for its image before publication.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -141,7 +143,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | Native |
 | `/admin/advanced/super-users` | `SuperUsersPage` | Native |
 | `/admin/advanced/access-rules` | `PolicyPage` | Hosted |
-| `/admin/advanced/announcements` | `AnnouncementsPage` | Hosted |
+| `/admin/advanced/announcements` | `AnnouncementsPage` | Native |
 | `/admin/advanced/pricing` | `ModelPricingPage` | Native |
 | `/admin/advanced/models` | `SuperModelsPage` | Hosted |
 | `/admin/advanced/model-profiles` | `ModelProfilesPage` | Hosted |

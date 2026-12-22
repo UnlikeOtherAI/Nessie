@@ -46,6 +46,18 @@ internal class ExampleAdmin {
             }
             return cardJson("path" to path, "revision" to revision, "screen" to screen)
         }
+        if (path == "/admin/advanced/announcements") {
+            val screen = JSONObject("""{"title":"Announcements","items":[
+                {"id":"new","kind":"button","label":"New article","run":15}]}""")
+            if (confirming) screen.put("sheet", JSONObject("""{"title":"New article","close":6,"items":[
+                {"id":"header","kind":"field","form":"article","label":"Header","required":true,"value":"","limit":180},
+                {"id":"body","kind":"area","form":"article","label":"Text","value":""},
+                {"id":"image","kind":"newsImage","label":"Image file (optional)","detail":"PNG, JPEG, WebP or GIF",
+                 "error":"Choose an image smaller than 5 MB."},
+                {"id":"published","kind":"toggle","form":"article","value":"false","label":"Published for everyone"},
+                {"id":"close","kind":"button","label":"Close","run":6}]}"""))
+            return cardJson("path" to path, "revision" to revision, "screen" to screen)
+        }
         if (path == "/admin/advanced/push") {
             val screen = JSONObject("""{"title":"Push credentials","items":[
                 {"id":"open","kind":"row","label":"Apple (APNs)","run":15}]}""")

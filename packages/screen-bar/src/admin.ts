@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  announcements: '/admin/advanced/announcements',
   push: '/admin/advanced/push',
   cloudBrowsers: '/admin/advanced/browsers',
   tools: '/admin/advanced/tools',
@@ -164,6 +165,12 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       return
     }
     return page
+  }
+  if (page === 'announcements') {
+    const tab = params.get('tab')
+    if (params.size === 1 && (tab === 'strip' || tab === 'news')) return page
+    if (params.size === 2 && tab === 'news' && NATIVE_UUID_RE.test(params.get('article') ?? '')) return page
+    return
   }
   if (page === 'apps') {
     for (const [key, value] of params) {

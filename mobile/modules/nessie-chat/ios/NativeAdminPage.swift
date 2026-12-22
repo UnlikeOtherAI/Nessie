@@ -149,12 +149,17 @@ struct NativeAdminPage: View {
     }
   }
 
-  private func templateUpload(_ item: AdminSnapshot.Item) -> some View {
-    AdminTemplateUpload(api: api, item: item, busy: $uploading) { receipt in
+  @ViewBuilder private func upload(_ item: AdminSnapshot.Item) -> some View {
+    let completed: (String) -> Void = { receipt in
       guard let current = api.adminScreen, let command = current.screen.sheet?.items.first(where: {
-        $0.id == item.id && $0.kind == .templateUpload
+        $0.id == item.id && $0.kind == item.kind
       })?.run else { return }
       action("admin", "\(current.revision):\(command):" + receipt)
+    }
+    if item.kind == .newsImage {
+      AdminNewsImage(api: api, item: item, busy: $uploading, completed: completed)
+    } else {
+      AdminTemplateUpload(api: api, item: item, busy: $uploading, completed: completed)
     }
   }
 
@@ -185,8 +190,8 @@ struct NativeAdminPage: View {
       AdminCopyField(item: item).nessiePageMargin()
     case .browserSetup, .pushUpload:
       setup(item)
-    case .templateUpload:
-      templateUpload(item)
+    case .templateUpload, .newsImage:
+      upload(item)
     case .button, .submit:
       NessieButton(
         label, variant: item.primary == true ? (item.danger == true ? .tinted : .primary) : .secondary,
