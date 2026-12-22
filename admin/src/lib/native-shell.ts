@@ -185,7 +185,7 @@ export function isNativeAdminRoute(address: string, info = readNativeShellInfo()
   const page = nativeAdminPage(address)
   if (!page || info?.app !== 'nessie' || !Array.isArray(info.nativeAdmin) || !info.nativeAdmin.includes(page)) return false
   return info.platform === 'android' ? info.androidPages === 2 && supportsAndroidPages(info)
-    : info.platform === 'ios' && supportsNativeStack(info)
+    : info.platform === 'ios' && nativeStackForm(info, 'admin') !== null
 }
 
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
@@ -227,13 +227,21 @@ export const nativeStackForm = (
   const dev = scope === 'dev' && supportsNativeDevStack(info)
   const projects = scope === 'projects' && supportsNativeProjectsStack(info)
   const finance = scope === 'finance' && supportsNativeFinanceStack(info)
-  if (info.formFactor === 'large-phone-landscape') return clients ? 'phone-split' : finance ? 'phone' : null
+  if (info.formFactor === 'large-phone-landscape') {
+    const admin = scope === 'admin' && supportsLandscapeAdminStack(info)
+    return clients ? 'phone-split' : finance || admin ? 'phone' : null
+  }
   if (!(info.nativeStack === 1 && supportsNativeChat(info)) && !clients && !dev && !projects && !finance) return null
   return info.formFactor === 'phone' ? 'phone' : info.formFactor === 'ipad' ? 'pad' : null
 }
 
 /** The section a regular build hands over without the chat preview. */
-export type NativeStackScope = 'clients' | 'dev' | 'projects' | 'finance'
+export type NativeStackScope = 'clients' | 'dev' | 'projects' | 'finance' | 'admin'
+
+/** A large iPhone in landscape can keep Admin in the full-width stack shared with Finance. */
+export const supportsLandscapeAdminStack = (info = readNativeShellInfo()): boolean =>
+  info?.formFactor === 'large-phone-landscape' && supportsNativeClientsStack(info) && supportsNativeChat(info)
+  && Array.isArray(info.nativeAdmin) && info.nativeAdmin.length > 0
 
 export const supportsNativeFinanceStack = (info = readNativeShellInfo()): boolean =>
   supportsNativeClientsStack(info) && Array.isArray(info?.nativeFinance) && info.nativeFinance.length > 0

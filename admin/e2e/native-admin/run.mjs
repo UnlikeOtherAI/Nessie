@@ -50,6 +50,7 @@ const { NATIVE_ADMIN_PAGES, nativeAdminPage } = await tsImport('@nessie/screen-b
 const nativeAdmin = Object.keys(NATIVE_ADMIN_PAGES)
 const layouts = [
   ['android', 'phone', 390], ['android', 'tablet', 1024], ['ios', 'phone', 390], ['ios', 'ipad', 1024],
+  ['ios', 'large-phone-landscape', 960],
 ].map(([platform, formFactor, width]) => ({ platform, formFactor, width, received: new Set() }))
 
 function installBridge({ platform, formFactor, nativeAdmin }) {
@@ -57,7 +58,8 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
     nativeAdmin,
-    ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
+    ...(formFactor === 'large-phone-landscape' ? { nativeClients: ['inbox'], chatPreview: 2 }
+      : platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
   const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent('nessie:' + name, { detail }))
   window.fixtureLeaked = false
@@ -71,7 +73,14 @@ function installBridge({ platform, formFactor, nativeAdmin }) {
       if (['AB12CD34', 'fixture-selection', 'fixture-authorization'].some(marker => raw.includes(marker))) {
         window.fixtureLeaked = true
       }
-      if (message.destination) probe.addresses.push(message.destination.address)
+      if (message.destination) {
+        probe.addresses.push(message.destination.address)
+        if (formFactor === 'large-phone-landscape' && message.destination.kind === 'chat'
+          && message.destination.address.startsWith('/admin/') &&
+          (!message.destination.clientsStack || message.destination.clientsSplit !== false)) {
+          throw new Error('Admin must use the full-width phone stack in landscape')
+        }
+      }
       if (message.token && message.path?.startsWith('/admin/') && probe.owner !== message.owner) {
         probe.screen = {}
         probe.path = null

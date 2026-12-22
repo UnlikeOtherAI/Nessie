@@ -106,6 +106,7 @@ export const nativeStackScopeOf = (
   if (section === 'projects' || section === 'knowledge'
     || pathname === '/search' || pathname === '/news' || pathname === '/feedback') return 'projects'
   if (section === 'finance' || pathname === '/admin/finance') return 'finance'
+  if (section === 'admin') return 'admin'
   return section === 'dev' ? 'dev' : false
 }
 

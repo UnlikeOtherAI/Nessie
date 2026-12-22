@@ -419,6 +419,10 @@ test('only installed Admin pages on an admitted shell reach the hosted route coo
     ...base, ...override,
   })).window.__nessieNativeShell as Record<string, unknown>).nativeAdmin
   assert.deepEqual(read({}), ['agents'])
+  const wide = { formFactor: 'large-phone-landscape' as const, nativeStack: false, nativeClients: ['inbox'] }
+  assert.deepEqual(read(wide), ['agents'])
+  assert.equal(read({ ...wide, nativeClients: [] }), undefined)
+  assert.equal(read({ ...wide, chatPreview: false }), undefined)
   assert.deepEqual(read({ platform: 'android', androidPages: 2, formFactor: 'tablet' }), ['agents'])
   assert.equal(read({ platform: 'android', androidPages: true }), undefined)
   assert.equal(read({ app: 'family' }), undefined)

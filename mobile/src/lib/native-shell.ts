@@ -155,7 +155,9 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
   const admin = Object.keys(NATIVE_ADMIN_PAGES).filter(id =>
     Array.isArray(info.nativeAdmin) && info.nativeAdmin.includes(id))
   const adminSupported = info.app === 'nessie' && info.chatApiOrigin && admin.length > 0 && (
-    (info.platform === 'ios' && info.nativeStack && info.chatPreview && ['phone', 'ipad'].includes(info.formFactor))
+    (info.platform === 'ios' && info.chatPreview && (
+      (info.nativeStack && ['phone', 'ipad'].includes(info.formFactor))
+      || (info.formFactor === 'large-phone-landscape' && clients)))
     || (info.platform === 'android' && info.androidPages === 2 && info.formFactor !== 'ipad'))
   const chatCapabilities = {
     ...((info.platform === 'ios' && info.nativeStack || info.platform === 'android' && info.androidPages === 2)
