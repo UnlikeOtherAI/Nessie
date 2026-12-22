@@ -36,7 +36,12 @@ struct IssuedDetail: View {
       }
     }
     IssuedEvidence(value: value)
-    amounts.id(cutoff)
+    if kind == "credit" && read.route.live {
+      SettlementWorkspace(session: session, books: books, current: current) { book, valid, journal in
+        SettlementDetail(source: PaymentSource(book: book, id: value.id, credit: value),
+                         journal: journal, current: valid)
+      }
+    } else { amounts.id(cutoff) }
     if read.route.live {
       DebtProposals(read: read, value: value, current: current, refresh: refresh)
     }

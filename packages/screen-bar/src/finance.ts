@@ -16,6 +16,7 @@ export const NATIVE_FINANCE_SECTIONS = [
   'drafts',
   'preparations',
   'documents',
+  'settlements',
   'receipts', 'expenseReview', 'ownPayslips', 'ownDetails', 'time', 'home', 'cash', 'cashEdit', 'cashLookup',
 ] as const
 export type NativeFinanceSection = typeof NATIVE_FINANCE_SECTIONS[number]
@@ -70,6 +71,7 @@ export function nativeFinanceSection(address: string): NativeFinanceSection | nu
   if (path && draftAddress(path, params, only)) return 'drafts'
   if (path && preparationAddress(path, params, only)) return 'preparations'
   if (path && issuedAddress(path, params, only)) return 'documents'
+  if (path && settlementAddress(path, params, only)) return 'settlements'
   const ownTime = path === '/finance/live/me' && params.get('tab') === 'time'
   if (ownTime || path === '/finance/live/payroll/time') {
     if (ownTime ? !only('tab', 'period', 'person', 'entityId') : !only('period', 'person', 'department', 'entityId')) {
@@ -117,19 +119,42 @@ function validClientFilter(text: string) {
   } catch { return false }
 }
 
+function documentBounds(through: string | null, known: string | null, effective: string | null) {
+  if (through !== null && (!/^(?:0|[1-9][0-9]{0,18})$/.test(through)
+    || (through.length === 19 && through > '9223372036854775807'))) return false
+  for (const value of [known, effective]) {
+    if (value !== null && (!/^(?!0000)\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)
+      || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value)) return false
+  }
+  return true
+}
+
+function settlementAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
+  const root = '/finance/live/settlements'
+  if (path.startsWith(root + '/')) return only('entityId') && financeId(path.slice(root.length + 1))
+  const filters = ['proposal', 'applicationProposal']
+  if (path !== root || !only('entityId', 'client', ...filters, 'settlementTrail', 'settlementThrough',
+    'settlementKnown', 'settlementEffective') || filters.some(key => params.has(key) && !financeId(params.get(key)))
+    || (params.has('client') && !validClientFilter(params.get('client') ?? ''))) return false
+  const through = params.get('settlementThrough')
+  const known = params.get('settlementKnown')
+  const effective = params.get('settlementEffective')
+  const saved = through !== null && known !== null && effective !== null
+  if (!saved && (through !== null || known !== null || effective !== null)) return false
+  if (!documentBounds(through, known, effective)) return false
+  try {
+    const trail: unknown = JSON.parse(params.get('settlementTrail') ?? '[]')
+    return Array.isArray(trail) && (saved || trail.length === 0) && trail.length <= 256
+      && trail.every(item => typeof item === 'string' && item.length > 0 && item.length <= 4096)
+  } catch { return false }
+}
+
 function issuedAddress(path: string, params: URLSearchParams, only: (...keys: string[]) => boolean) {
   const match = /^\/finance\/live\/(invoices|credits)(?:\/([^/]+))?$/.exec(path)
   if (!match) return false
   const invoice = match[1] === 'invoices'
   const common = ['entityId', 'knownThrough', 'effectiveThrough', 'throughSequence']
-  const through = params.get('throughSequence')
-  if (through !== null && (!/^(?:0|[1-9][0-9]{0,18})$/.test(through)
-    || (through.length === 19 && through > '9223372036854775807'))) return false
-  for (const key of ['knownThrough', 'effectiveThrough']) {
-    const value = params.get(key)
-    if (value !== null && (!/^(?!0000)\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)
-      || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString() !== value)) return false
-  }
+  if (!documentBounds(params.get('throughSequence'), params.get('knownThrough'), params.get('effectiveThrough'))) return false
   if (match[2]) {
     const proposals = invoice ? ['proposal', 'debtProposal'] : ['debtProposal']
     return financeId(match[2]) && only(...common, ...proposals)

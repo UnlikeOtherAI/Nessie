@@ -63,7 +63,7 @@ struct InvoiceDisputes {
       && item["evidence"]["kind"].text == "human_recorded_statement" && !item["evidence"]["reference"].text.isEmpty
       && !item["reason"].text.isEmpty && LedgerAddress.day(item["effectiveDate"].text)
       && item["operationId"] == event["operationId"] && UUID(uuidString: event["operationId"].text) != nil
-      && event["kind"].text == "dispute." + kind && read.recorded(event, point: point)
+      && event["kind"].text == "dispute." + kind && financeRecorded(event, point: point)
   }
 
   private func entry(_ row: ChatValue, point: ChatValue) throws -> DisputeEntry {

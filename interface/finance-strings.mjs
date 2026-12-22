@@ -21,6 +21,7 @@ const uses = {
   financeNativeActions: ['*'],
   financeNativeDelivery: ['*'],
   financeNativeDocuments: ['*'],
+  financeNativeSettlements: ['*'],
   financePayroll: [
     'personNumber', 'from', 'department', 'unassigned', 'basePay', 'frequency', 'weekly', 'monthly', 'country',
     'needsTerms', 'details', 'payslip', 'notFound', 'unavailable', 'correction', 'download', 'downloadFailed',

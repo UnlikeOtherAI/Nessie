@@ -133,6 +133,31 @@ precondition(FinanceRoute("/finance/live/invoices?limit=15") == nil)
 precondition(FinanceRoute("/finance/live/invoices?limit=101") == nil)
 precondition(FinanceRoute("/finance/live/credits?throughSequence=01") == nil)
 precondition(FinanceRoute("/finance/live/credits/new") == nil)
+let paymentPoint = ["knownThrough": "2026-12-01T17:34:00.000Z", "effectiveThrough": "2026-12-02T17:34:00.000Z",
+                    "throughSequence": "9223372036854775807"]
+let cursors = ["opaque/&=+", "next%id"]
+let paymentID = "2a47285e-37ab-4452-9b99-82e8f60f2366"
+let paymentQuery = "&settlementThrough=14&settlementKnown=2026-12-01T17:34:00.000Z"
+  + "&settlementEffective=2026-12-01T17:34:00.000Z"
+let filteredPayments = SettlementAddress.filters(client: nil, page: cursors, point: paymentPoint) ?? [:]
+let paymentPage = SettlementAddress(path: SettlementAddress.root, query: filteredPayments)
+precondition(paymentPage?.bounds == paymentPoint && paymentPage?.trail == cursors)
+precondition(FinanceRoute("/finance/live/settlements")?.section == .settlements)
+precondition(FinanceRoute("/finance/live/settlements/\(paymentID)")?.section == .settlements)
+precondition(FinanceRoute("/finance/live/settlements?applicationProposal=\(paymentID)")?.section == .settlements)
+precondition(FinanceRoute("/finance/live/settlements?proposal=\(paymentID)")?.section == .settlements)
+let secondPage = "/finance/live/settlements?settlementTrail=%5B%22after_4%22%5D\(paymentQuery)"
+precondition(FinanceRoute(secondPage)?.section == .settlements)
+precondition(FinanceRoute("/finance/live/settlements?settlementThrough=14") == nil)
+precondition(FinanceRoute("/finance/live/settlements?settlementTrail=%5B%22abc%22%5D") == nil)
+precondition(FinanceRoute("/finance/live/settlements?settlementTrail=%5B42%5D\(paymentQuery)") == nil)
+precondition(FinanceRoute("/finance/live/settlements?settlementTrail=bad") == nil)
+precondition(FinanceRoute("/finance/live/settlements?client=%7B%7D") == nil)
+precondition(FinanceRoute("/finance/live/settlements/oops") == nil)
+precondition(FinanceRoute("/finance/live/settlements/\(paymentID)?settlementThrough=2") == nil)
+precondition(FinanceRoute("/finance/live/settlements?proposal=no") == nil)
+precondition(FinanceRoute("/finance/live/settlements?applicationProposal=9") == nil)
+precondition(FinanceRoute("/finance/live/settlements?settlementThrough=3\(paymentQuery)") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)
@@ -318,6 +343,10 @@ precondition(exchange.conversion("2.01") == nil && exchange.conversion("-2") != 
 let commitmentSample = ChatValue.object([
   "source": .string("Café/🚉"), "lines": .array([.flag(true), .null, .number(1)]), "amount": .string("12.30")
 ])
+let observed = try FinanceCommitment.observation(team: id, reference: " Cafe\u{301}/Rail 551 ")
+precondition(observed["reference"].text == "Café/Rail 551")
+precondition(observed["sourceKey"].text == "a456101a-0b07-8ec3-983c-e50390463756")
+precondition((try? FinanceCommitment.observation(team: id, reference: " ")) == nil)
 let sampleHash = try FinanceCommitment.hash("invoice.prepare", command: commitmentSample)
 precondition(sampleHash == "6e36dc3fafb9cf00978067607b56d5e8f6404e7ed59de03abab303a549d7db97")
 precondition((try? FinanceCommitment.canonical(.number(1.1))) == nil)

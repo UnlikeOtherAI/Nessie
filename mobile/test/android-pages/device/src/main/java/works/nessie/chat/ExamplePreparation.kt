@@ -22,13 +22,16 @@ internal class ExamplePreparation {
         .put("documentId", SAMPLE_PREPARATION).put("version", 1).put("evidenceHash", "a".repeat(64))
     private val pdf by lazy {
         val output = ByteArrayOutputStream()
-        PdfDocument().use { file ->
+        val file = PdfDocument()
+        try {
             val page = file.startPage(PdfDocument.PageInfo.Builder(612, 792, 1).create())
             val ink = Paint().apply { textSize = 20f }
             page.canvas.drawText("Maple Studio   /   $number", 52f, 68f, ink)
             page.canvas.drawText("Cedar & Co   /   Rail fare   GBP 23.40", 52f, 135f, ink)
             file.finishPage(page)
             file.writeTo(output)
+        } finally {
+            file.close()
         }
         output.toByteArray()
     }

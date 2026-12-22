@@ -43,6 +43,18 @@ internal object FinanceCommitment {
         else -> { require(value == null || value == JSONObject.NULL); "null" }
     }
 
+    fun observation(team: String, reference: String): JSONObject {
+        val text = java.text.Normalizer.normalize(reference.trim(), java.text.Normalizer.Form.NFC)
+        require(text.length in 1..500)
+        val json = canonical(JSONArray().put("nessie.finance.observed-reference.v1").put(team).put(text))
+        val bytes = MessageDigest.getInstance("SHA-256").digest(json.toByteArray())
+        bytes[6] = ((bytes[6].toInt() and 15) or 128).toByte()
+        bytes[8] = ((bytes[8].toInt() and 63) or 128).toByte()
+        val buffer = java.nio.ByteBuffer.wrap(bytes)
+        val key = java.util.UUID(buffer.long, buffer.long)
+        return JSONObject().put("kind", "manual").put("sourceKey", key.toString()).put("reference", text).put("attachmentId", JSONObject.NULL)
+    }
+
     fun matches(receipt: JSONObject, action: String, command: JSONObject) =
         receipt.text("ledgerId") == command.text("ledgerId") && receipt.text("key") == command.text("key") &&
             receipt.text("action") == action && receipt.text("inputHash") == hash(action, command) &&

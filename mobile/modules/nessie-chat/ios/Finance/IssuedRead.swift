@@ -1,5 +1,14 @@
 import Foundation
 
+func financeRecorded(_ event: ChatValue, point: ChatValue) -> Bool {
+  guard let sequence = UInt64(event["sequence"].text), let cutoff = UInt64(point["throughSequence"].text)
+  else { return false }
+  return event["ledgerId"] == point["ledgerId"] && sequence > 0 && sequence <= cutoff
+    && workDate(event["knownAt"].text) != nil && workDate(event["effectiveAt"].text) != nil
+    && event["knownAt"].text <= point["knownThrough"].text
+    && event["effectiveAt"].text <= point["effectiveThrough"].text
+}
+
 struct IssuedRead {
   let session: FinanceSession
   let books: FinanceBooks
@@ -30,12 +39,13 @@ struct IssuedRead {
       && (route.kind == "invoice" || UUID(uuidString: value["originalInvoiceId"].text) != nil)
   }
 
-  func inventory(size: Int) async throws -> ChatValue {
+  func inventory(size: Int, economicDebtor: Bool = false) async throws -> ChatValue {
     var filter = ChatValue.null
     if let client = route.client {
       let value = ChatValue.reference(client)
       guard scope.selected(value) else { throw DraftStateError("invalidRoute") }
-      filter = .object(["basis": .string("reviewed_association"), "client": value])
+      let basis = economicDebtor ? "economic_debtor" : "reviewed_association"
+      filter = .object(["basis": .string(basis), "client": value])
     }
     var query: [String: Any] = ["snapshot": requested, "filter": filter.documentJSON, "limit": size]
     if !route.cursor.cursor.isEmpty { query["cursor"] = route.cursor.cursor }
@@ -47,21 +57,15 @@ struct IssuedRead {
       data["labels"].text == "historical_document_evidence", data.documentFields["filter"] == filter,
       data["sourceIdentity"].text.count == 64, page["throughSequence"] == point["throughSequence"],
       case .array(let rows) = page["documents"], rows.count <= size, Set(rows.map(\.id)).count == rows.count,
-      rows.allSatisfy({ valid($0) && (filter == .null || $0["association"]["client"] == filter["client"]) }),
+      rows.allSatisfy({ row in
+        let debtor = economicDebtor ? row["economicDebtor"] : row["association"]["client"]
+        return valid(row) && (filter == .null || debtor == filter["client"])
+      }),
       next == .null ? (page["coverage"].text == "exhausted" && page["nextAfterId"] == .null)
         : (page["coverage"].text == "page" && UUID(uuidString: page["nextAfterId"].text) != nil
             && DocumentCursor.valid(next.text) && !route.cursor.stack.contains(next.text))
     else { throw DraftStateError("history") }
     return data
-  }
-
-  func recorded(_ event: ChatValue, point: ChatValue) -> Bool {
-    guard let sequence = UInt64(event["sequence"].text), let cutoff = UInt64(point["throughSequence"].text)
-    else { return false }
-    return event["ledgerId"] == point["ledgerId"] && sequence > 0 && sequence <= cutoff
-      && workDate(event["knownAt"].text) != nil && workDate(event["effectiveAt"].text) != nil
-      && event["knownAt"].text <= point["knownThrough"].text
-      && event["effectiveAt"].text <= point["effectiveThrough"].text
   }
 
   func detail(_ id: String) async throws -> ChatValue {
@@ -73,8 +77,9 @@ struct IssuedRead {
     guard inScope(point), scope.completeCoverage(data["coverage"], point),
       data["labels"].text == "historical_document_evidence", value.id == id, valid(value),
       event["entityId"].text == id, event["operationId"] == value["operationId"],
-      event["kind"].text == route.kind + ".issue", recorded(event, point: point),
-      recorded(record["associationEvent"], point: point), record["dueDate"] == value.atField("content.dueDate.value")
+      event["kind"].text == route.kind + ".issue", financeRecorded(event, point: point),
+      financeRecorded(record["associationEvent"], point: point),
+      record["dueDate"] == value.atField("content.dueDate.value")
     else { throw DraftStateError("history") }
     return data
   }
@@ -86,7 +91,13 @@ struct IssuedRead {
     let keys: [String]
     if invoice {
       data = try await scope.read(financePath(root + value.id + "/balance", snapshot), nil)
-      guard data["balance"]["invoiceId"].text == value.id, data["balance"]["basis"].text == "complete_native_ledger"
+      let invoice = data["document"]["value"]
+      let event = data["document"]["event"]
+      guard data["balance"]["invoiceId"].text == value.id, data["balance"]["basis"].text == "complete_native_ledger",
+        invoice["economicDebtor"] == value["economicDebtor"], invoice["authority"] == value["authority"],
+        invoice["calculation"] == value["calculation"], event["operationId"] == invoice["operationId"],
+        financeRecorded(event, point: point), case .array(let rows) = data["allocations"],
+        rows.allSatisfy({ $0["value"]["invoiceId"].text == value.id })
       else { throw DraftStateError("history") }
       keys = ["gross", "activePayments", "activeCredits", "outstanding"]
     } else {
@@ -115,7 +126,7 @@ struct IssuedRead {
     if receipt == .null && data["absence"].text == "no_committed_receipt_in_snapshot" { return false }
     guard data["absence"] == .null, receipt.id == id, receipt["outcome"].text == "committed",
       receipt["resultId"].text == value.id, receipt["action"].text == route.kind + ".issue",
-      recorded(receipt, point: point) else { throw DraftStateError("history") }
+      financeRecorded(receipt, point: point) else { throw DraftStateError("history") }
     return true
   }
 }

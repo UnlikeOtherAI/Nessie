@@ -41,6 +41,29 @@ capture real pay, email codes or tax data in a screenshot.
   confirm the mobile copy never replaces the newer version. Continue from
   the saved revision, check earlier local edits, then test delete and cancel.
 
+## Payments received, credits and allocations
+
+- Start from Finance and from a client. Confirm that filtering uses the
+  original debtor even when another client paid or the reviewed association
+  changed. Page through payments, refresh a pinned page and clear the filter.
+- Record a payment with and without a linked payer. Close the form, return
+  to the same ledger and check that the entries survive. Change a party
+  after review and check that confirmation requires a new review.
+- Use a payment and an issued credit for different parts of an invoice.
+  Check that a different debtor, issuer or currency prevents selection.
+  Leave the disputed amount blank, then try an explicit zero. Reject amounts
+  above either available balance and a disputed part above the allocation.
+- Reverse an allocation in full. Keep the original visible and prevent a
+  second reversal. Record an observed refund and verify that it changes
+  available money without reducing the invoice balance. Compare earlier
+  effective and known times in UTC. An incomplete read must show an error.
+- Interrupt each confirmation. Try another action on the same ledger.
+  Check the saved outcome before proceeding. Require a matching operation,
+  command and result ID. A missing receipt only enables an explicit retry.
+- Check receipt and application proposals for the named approver. Compare
+  amounts and destinations, then approve or decline. Try expired, stale
+  and wrong-team links and remove recording permission during review.
+
 ## Finance home
 
 - Open the tab menu on a phone, then open Finance. On a tablet, keep the
@@ -264,6 +287,12 @@ an empty amount or more than £23.40 blocks submission. The first save
 commits and drops its response. Retry without changing the fields, then
 resolve the single dispute. The original reason and the resolution must
 both remain visible and the disputed balance must return to zero.
+Open `/payments` or `/payment` for Rail 551. Check £15 received, £10
+allocated and £5 available. On `/credits` check £6 issued, £4 allocated
+and £2 available. Choose 2 December 2026 at 18:00 UTC for both cutoffs
+to see capacity before allocation. Use 4 December 2026 for new entries.
+The fixture drops each successful write response. Check the original
+outcome, verify one new entry and confirm the updated amounts.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted

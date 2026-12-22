@@ -33,7 +33,11 @@ internal fun IssuedDetail(
         })
     }
     IssuedEvidence(session, value)
-    key(cutoff) { IssuedAmounts(read, value, point) }
+    if (kind == "credit" && read.route.live) {
+        SettlementWorkspace(session, sessionId, books, current) { book, valid, journal ->
+            SettlementDetail(PaymentSource(book, value.id, value), journal, valid)
+        }
+    } else key(cutoff) { IssuedAmounts(read, value, point) }
     if (read.route.live) DebtProposals(read, value, current, refresh)
     if (kind == "invoice") {
         val firstDay = record.obj("event").text("effectiveAt").take(10)

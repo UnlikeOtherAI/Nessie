@@ -39,6 +39,21 @@ enum FinanceCommitment {
     }
   }
 
+  /// The same statement reference must identify one observation on the web and both devices.
+  static func observation(team: String, reference: String) throws -> ChatValue {
+    let text = reference.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
+    guard (1...500).contains(text.utf16.count) else { throw URLError(.cannotParseResponse) }
+    let json = try canonical(.array([.string("nessie.finance.observed-reference.v1"), .string(team), .string(text)]))
+    var bytes = Array(SHA256.hash(data: Data(json.utf8)).prefix(16))
+    bytes[6] = (bytes[6] & 15) | 128
+    bytes[8] = (bytes[8] & 63) | 128
+    let key = [0..<4, 4..<6, 6..<8, 8..<10, 10..<16].map { range in
+      bytes[range].map { String(format: "%02x", $0) }.joined()
+    }.joined(separator: "-")
+    return .object(["kind": .string("manual"), "sourceKey": .string(key),
+                    "reference": .string(text), "attachmentId": .null])
+  }
+
   static func matches(_ receipt: ChatValue, action: String, command: ChatValue) throws -> Bool {
     let expected = try hash(action, command: command)
     return receipt["ledgerId"] == command["ledgerId"] && receipt["key"] == command["key"]

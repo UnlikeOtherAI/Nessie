@@ -16,10 +16,21 @@ internal val preparationRefusals = setOf(
 
 internal class FinanceJournal(
     context: Context, private val session: PageSession, sessionId: String, private val ledger: String,
-    private val target: String, private val action: String,
+    private val target: String, private val action: String, private val sharedActions: Map<String, String> = emptyMap(),
 ) {
     private val store = FinanceDeviceStore(context, session.route, sessionId, "operation/$ledger/$action/$target",
         "finance-operations", expires = false)
+
+    private fun operation(attempt: JSONObject): String {
+        if (sharedActions.isEmpty()) return action
+        val name = attempt.text("operation")
+        val field = sharedActions[name] ?: throw DraftStateError("mismatch")
+        val id = attempt.obj("command").text(field)
+        if (!financeId(id) || (!attempt.isNull("receipt") && attempt.obj("receipt").text("resultId") != id)) {
+            throw DraftStateError("mismatch")
+        }
+        return name
+    }
 
     suspend fun read(): JSONObject? {
         require(session.active())
@@ -28,6 +39,7 @@ internal class FinanceJournal(
         if (value.text("target") != target || value.text("ledger") != ledger ||
             value.text("action") != action) throw DraftStateError("corrupt")
         value.optJSONObject("attempt")?.let { attempt ->
+            val action = operation(attempt)
             val command = attempt.getJSONObject("command")
             val receipt = attempt.optJSONObject("receipt")
             if (!financeId(command.text("key")) || command.text("ledgerId") != ledger ||
@@ -44,10 +56,11 @@ internal class FinanceJournal(
         return data
     }
 
-    suspend fun stage(command: JSONObject, review: JSONObject, previous: JSONObject?): JSONObject {
+    suspend fun stage(command: JSONObject, review: JSONObject, previous: JSONObject?, name: String? = null): JSONObject {
         if (previous?.optJSONObject("attempt") != null || command.text("ledgerId") != ledger ||
             !financeId(command.text("key"))) throw DraftStateError("mismatch")
-        val attempt = JSONObject().put("command", command).put("review", review).put("hash", FinanceCommitment.hash(action, command))
+        val attempt = JSONObject().put("command", command).put("review", review).put("operation", name)
+        attempt.put("hash", FinanceCommitment.hash(operation(attempt), command))
         return save((previous ?: JSONObject()).draftSet("attempt", attempt), previous)
     }
 
@@ -56,6 +69,7 @@ internal class FinanceJournal(
     ): JSONObject {
         val stored = read()
         val original = pending.getJSONObject("attempt")
+        val action = operation(original)
         val command = original.getJSONObject("command")
         if (!current() || FinanceCommitment.canonical(pending) != FinanceCommitment.canonical(stored)) throw DraftStateError("mismatch")
         val recovered = if (mode == JournalMode.Submit) null else {
@@ -74,6 +88,8 @@ internal class FinanceJournal(
             reply.getJSONObject("data").getJSONObject("receipt")
         }
         if (!current() || !FinanceCommitment.matches(receipt, action, command)) throw DraftStateError("mismatch")
-        return save(pending.draftSet("attempt.receipt", receipt), pending)
+        val updated = pending.draftSet("attempt.receipt", receipt)
+        operation(updated.obj("attempt"))
+        return save(updated, pending)
     }
 }

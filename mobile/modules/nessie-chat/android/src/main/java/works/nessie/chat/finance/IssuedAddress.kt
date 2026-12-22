@@ -24,8 +24,7 @@ internal fun PageSession.clientFilter(text: String): CustomerLink {
     return CustomerLink(raw.keys().asSequence().associateWith { raw.text(it) })
 }
 
-internal class IssuedAddress(session: PageSession) {
-    private val uri: Uri = session.uri
+internal class IssuedAddress(session: PageSession, uri: Uri = session.uri) {
     val kind = if (uri.pathSegments[2] == "credits") "credit" else "invoice"
     val root = "/finance/live/${kind}s"
     val id = uri.pathSegments.getOrNull(3)?.lowercase()

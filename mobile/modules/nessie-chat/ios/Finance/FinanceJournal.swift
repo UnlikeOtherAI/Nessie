@@ -16,10 +16,21 @@ struct FinanceJournal {
   let ledger: String
   let target: String
   let action: String
+  var sharedActions = [String: String]()
 
   private var slot: String {
     FinanceDeviceStore.slot(api: session.api, sessionID: session.sessionID,
                             key: "operation/" + ledger + "/" + action + "/" + target)
+  }
+
+  // Related actions may share a single outstanding slot. A result must name the exact requested object.
+  private func operation(_ attempt: ChatValue) throws -> String {
+    if sharedActions.isEmpty { return action }
+    let name = attempt["operation"].text
+    guard let field = sharedActions[name], UUID(uuidString: attempt["command"][field].text) != nil,
+      attempt["receipt"] == .null || attempt["receipt"]["resultId"] == attempt["command"][field]
+    else { throw DraftStateError("mismatch") }
+    return name
   }
 
   func read() async throws -> ChatValue {
@@ -30,6 +41,7 @@ struct FinanceJournal {
     else { throw DraftStateError("corrupt") }
     let attempt = value["attempt"]
     if attempt != .null {
+      let action = try operation(attempt)
       let command = attempt["command"]
       guard UUID(uuidString: command["key"].text) != nil, command["ledgerId"].text == ledger,
         command["contractVersion"] == .number(1),
@@ -51,11 +63,14 @@ struct FinanceJournal {
     return data
   }
 
-  func stage(_ command: ChatValue, review: ChatValue, previous: ChatValue) async throws -> ChatValue {
+  func stage(_ command: ChatValue, review: ChatValue, previous: ChatValue,
+             name: String? = nil) async throws -> ChatValue {
     guard previous["attempt"] == .null, command["ledgerId"].text == ledger,
       UUID(uuidString: command["key"].text) != nil else { throw DraftStateError("mismatch") }
-    let hash = try FinanceCommitment.hash(action, command: command)
-    let attempt = ChatValue.object(["command": command, "review": review, "hash": .string(hash)])
+    let entry = ChatValue.object(["command": command, "review": review])
+      .settingField("operation", name.map(ChatValue.string))
+    let hash = try FinanceCommitment.hash(operation(entry), command: command)
+    let attempt = entry.settingField("hash", .string(hash))
     return try await save(previous.settingField("attempt", attempt), replacing: previous)
   }
 
@@ -64,6 +79,7 @@ struct FinanceJournal {
               current: () -> Bool) async throws -> ChatValue {
     let stored = try await read()
     let original = stored["attempt"]
+    let action = try operation(original)
     let command = original["command"]
     guard current(), original != .null, stored == pending else { throw DraftStateError("mismatch") }
     let prefix = "/api/v1/finance/native/"
@@ -87,6 +103,8 @@ struct FinanceJournal {
     }
     guard current(), try FinanceCommitment.matches(receipt, action: action, command: command)
     else { throw DraftStateError("mismatch") }
-    return try await save(pending.settingField("attempt.receipt", receipt), replacing: pending)
+    let updated = pending.settingField("attempt.receipt", receipt)
+    _ = try operation(updated["attempt"])
+    return try await save(updated, replacing: pending)
   }
 }

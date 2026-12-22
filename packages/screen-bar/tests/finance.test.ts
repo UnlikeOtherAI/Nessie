@@ -158,6 +158,24 @@ test('documents checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/credits/new'), null)
 })
 
+test('settlements checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/settlements'), 'settlements')
+  assert.equal(nativeFinanceSection('/finance/live/settlements/2a47285e-37ab-4452-9b99-82e8f60f2366'), 'settlements')
+  assert.equal(nativeFinanceSection('/finance/live/settlements?applicationProposal=2a47285e-37ab-4452-9b99-82e8f60f2366'), 'settlements')
+  assert.equal(nativeFinanceSection('/finance/live/settlements?proposal=2a47285e-37ab-4452-9b99-82e8f60f2366'), 'settlements')
+  assert.equal(nativeFinanceSection('/finance/live/settlements?settlementTrail=%5B%22after_4%22%5D&settlementThrough=14&settlementKnown=2026-12-01T17:34:00.000Z&settlementEffective=2026-12-01T17:34:00.000Z'), 'settlements')
+  assert.equal(nativeFinanceSection('/finance/live/settlements?settlementThrough=14'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements?settlementTrail=%5B%22abc%22%5D'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements?settlementTrail=%5B42%5D&settlementThrough=14&settlementKnown=2026-12-01T17:34:00.000Z&settlementEffective=2026-12-01T17:34:00.000Z'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements?settlementTrail=bad'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements?client=%7B%7D'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements/oops'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements/2a47285e-37ab-4452-9b99-82e8f60f2366?settlementThrough=2'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements?proposal=no'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements?applicationProposal=9'), null)
+  assert.equal(nativeFinanceSection('/finance/live/settlements?settlementThrough=3&settlementThrough=14&settlementKnown=2026-12-01T17:34:00.000Z&settlementEffective=2026-12-01T17:34:00.000Z'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

@@ -34,6 +34,8 @@ class PagesProbe : ComponentActivity() {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
                 "finance" -> when (intent.data?.path) {
+                    "/payments" -> SETTLEMENT_ROOT
+                    "/payment" -> "$SETTLEMENT_ROOT/$SAMPLE_PAYMENT"
                     "/issued" -> "/finance/live/invoices"
                     "/invoice" -> "/finance/live/invoices/$SAMPLE_PREPARATION"
                     "/credits" -> "/finance/live/credits"

@@ -15,9 +15,9 @@ internal class ExampleIssued(draft: JSONObject, private val issuer: JSONObject) 
     private val client = original.draftAt("billTo.reference")
     private val invoice = row(false)
     private val credit = row(true)
+    val payments = ExamplePayments(invoice, credit)
     private val disputes = ExampleDisputes(invoice)
 
-    private fun money(amount: String) = JSONObject().put("currency", "GBP").put("amount", amount)
     private fun row(credit: Boolean): JSONObject {
         val id = if (credit) SAMPLE_CREDIT else SAMPLE_PREPARATION
         val amount = if (credit) "6.00" else "23.40"
@@ -48,11 +48,12 @@ internal class ExampleIssued(draft: JSONObject, private val issuer: JSONObject) 
         val request = body?.let { JSONObject(it) } ?: JSONObject()
         val ref = request.optJSONObject("snapshot") ?: JSONObject(uri.queryParameterNames.associateWith { uri.getQueryParameter(it) })
         val point = JSONObject().put("ledgerId", SAMPLE_FINANCE_LEDGER).put("organizationId", SAMPLE_FINANCE_ORG)
-            .put("teamId", SAMPLE_FINANCE_TEAM).put("throughSequence", "5").put("knownThrough", stamp).put("effectiveThrough", stamp)
+            .put("teamId", SAMPLE_FINANCE_TEAM).put("throughSequence", payments.sequence).put("knownThrough", stamp).put("effectiveThrough", stamp)
         require(ref.text("ledgerId") == SAMPLE_FINANCE_LEDGER)
-        for (key in boundaryKeys) if (ref.has(key)) require(ref.text(key) == point.text(key))
+        for (key in boundaryKeys) if (route != "allocations/query" && ref.has(key)) require(ref.text(key) == point.text(key))
         val coverage = JSONObject().put("point", point).put("basis", "native_recorded_only").put("externalBooks", "not_assessed")
         for (key in listOf("principal", "associations", "payments", "credits", "refunds")) coverage.put(key, "complete")
+        if (route.startsWith("settlements/")) return payments.receipts(route, request, point)
         val value = if (route.startsWith("credits/") || route == "allocations/query" ||
             route.endsWith(credit.text("operationId"))) credit else invoice
         val result = JSONObject().put("coverage", coverage).put("labels", "historical_document_evidence")
@@ -62,20 +63,16 @@ internal class ExampleIssued(draft: JSONObject, private val issuer: JSONObject) 
                 val list = JSONArray()
                 if (filter == null || filter.obj("client").financeSame(client)) list.put(value)
                 val page = JSONObject().put("coverage", "exhausted").put("nextAfterId", JSONObject.NULL)
-                    .put("documents", list).put("throughSequence", "5")
+                    .put("documents", list).put("throughSequence", payments.sequence)
                 result.put("snapshot", point).put("page", page).put("nextCursor", JSONObject.NULL)
                     .put("filter", filter ?: JSONObject.NULL).put("sourceIdentity", "c".repeat(64))
             }
             "invoices/$SAMPLE_PREPARATION", "credits/$SAMPLE_CREDIT" -> result.put("document", record(value))
             "invoices/$SAMPLE_PREPARATION/balance" -> {
                 require(boundaryKeys.all(ref::has))
-                result.put("document", record(value)).put("balance", JSONObject().put("invoiceId", value.id)
-                    .put("basis", "complete_native_ledger").put("throughSequence", "5").put("gross", money("23.40"))
-                    .put("activePayments", money("10.00")).put("activeCredits", money("4.00")).put("outstanding", money("9.40")))
+                payments.balance(result.put("document", record(value)))
             }
-            "allocations/query" -> result.put("record", record(value)).put("capacity", JSONObject()
-                .put("throughSequence", "5").put("source", request.getJSONObject("source")).put("original", money("6.00"))
-                .put("activeAllocated", money("4.00")).put("recordedRefunds", money("0.00")).put("available", money("2.00")))
+            "allocations/query" -> payments.capacity(request, coverage)
             "operation-ids/" + value.text("operationId") -> {
                 require(boundaryKeys.all(ref::has))
                 JSONObject().put("snapshot", point).put("absence", JSONObject.NULL)

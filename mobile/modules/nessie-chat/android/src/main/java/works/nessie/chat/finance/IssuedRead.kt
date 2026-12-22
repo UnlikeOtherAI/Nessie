@@ -2,6 +2,14 @@ package works.nessie.chat
 
 import org.json.JSONObject
 
+internal fun financeRecorded(event: JSONObject, point: JSONObject): Boolean {
+    val sequence = event.text("sequence").toULongOrNull() ?: return false
+    val cutoff = point.text("throughSequence").toULongOrNull() ?: return false
+    return event.text("ledgerId") == point.text("ledgerId") && sequence > 0uL && sequence <= cutoff &&
+        parseTime(event.text("knownAt")) != null && parseTime(event.text("effectiveAt")) != null &&
+        event.text("knownAt") <= point.text("knownThrough") && event.text("effectiveAt") <= point.text("effectiveThrough")
+}
+
 internal class IssuedRead(val session: PageSession, val books: FinanceBooks, val route: IssuedAddress) {
     private val ledger = requireNotNull(books.ledger)
     private val root = "$FINANCE_API/native/" + route.kind + "s/"
@@ -29,8 +37,9 @@ internal class IssuedRead(val session: PageSession, val books: FinanceBooks, val
             value.text("evidenceHash").length == 64 && (route.kind == "invoice" || financeId(value.text("originalInvoiceId")))
     }
 
-    suspend fun inventory(size: Int): JSONObject {
-        val filter = route.client?.let { JSONObject().put("basis", "reviewed_association").put("client", JSONObject(it.reference)) }
+    suspend fun inventory(size: Int, economicDebtor: Boolean = false): JSONObject {
+        val basis = if (economicDebtor) "economic_debtor" else "reviewed_association"
+        val filter = route.client?.let { JSONObject().put("basis", basis).put("client", JSONObject(it.reference)) }
         val query = JSONObject().put("snapshot", JSONObject(requested)).put("filter", filter ?: JSONObject.NULL)
             .put("limit", size).put("cursor", route.paging.cursor)
         val data = session.post(root + "query", query)
@@ -43,19 +52,12 @@ internal class IssuedRead(val session: PageSession, val books: FinanceBooks, val
             data.text("labels") == "historical_document_evidence" && matches && data.text("sourceIdentity").length == 64 &&
             page.text("throughSequence") == point.text("throughSequence") && rows.size == page.getJSONArray("documents").length() &&
             rows.size <= size && rows.map { it.id }.distinct().size == rows.size && rows.all {
-                valid(it) && (filter == null || it.draftAt("association.client").financeSame(filter.obj("client")))
+                val debtor = if (economicDebtor) it.obj("economicDebtor") else it.draftAt("association.client")
+                valid(it) && (filter == null || debtor.financeSame(filter.obj("client")))
             } && if (data.isNull("nextCursor")) page.text("coverage") == "exhausted" && page.isNull("nextAfterId")
             else page.text("coverage") == "page" && financeId(page.text("nextAfterId")) &&
                 DocumentCursor.valid(next) && next !in route.paging.stack)
         return data
-    }
-
-    fun recorded(event: JSONObject, point: JSONObject): Boolean {
-        val sequence = event.text("sequence").toULongOrNull() ?: return false
-        val cutoff = point.text("throughSequence").toULongOrNull() ?: return false
-        return event.text("ledgerId") == ledger && sequence > 0uL && sequence <= cutoff &&
-            parseTime(event.text("knownAt")) != null && parseTime(event.text("effectiveAt")) != null &&
-            event.text("knownAt") <= point.text("knownThrough") && event.text("effectiveAt") <= point.text("effectiveThrough")
     }
 
     suspend fun detail(id: String): JSONObject {
@@ -67,8 +69,8 @@ internal class IssuedRead(val session: PageSession, val books: FinanceBooks, val
         require(session.active() && inScope(point) && completeFinanceCoverage(data.obj("coverage"), point) &&
             data.text("labels") == "historical_document_evidence" && value.id == id && valid(value) &&
             event.text("entityId") == id && event.text("operationId") == value.text("operationId") &&
-            event.text("kind") == route.kind + ".issue" && recorded(event, point) &&
-            recorded(record.obj("associationEvent"), point) && record.text("dueDate") == value.draftAt("content.dueDate").text("value"))
+            event.text("kind") == route.kind + ".issue" && financeRecorded(event, point) &&
+            financeRecorded(record.obj("associationEvent"), point) && record.text("dueDate") == value.draftAt("content.dueDate").text("value"))
         return data
     }
 
@@ -80,7 +82,15 @@ internal class IssuedRead(val session: PageSession, val books: FinanceBooks, val
         if (invoice) {
             data = session.get(clientsQuery(root + value.id + "/balance", snapshot))
             val balance = data.obj("balance")
-            require(balance.text("invoiceId") == value.id && balance.text("basis") == "complete_native_ledger")
+            val invoice = data.draftAt("document.value")
+            val event = data.draftAt("document.event")
+            require(balance.text("invoiceId") == value.id && balance.text("basis") == "complete_native_ledger" &&
+                invoice.obj("economicDebtor").financeSame(value.obj("economicDebtor")) &&
+                invoice.obj("authority").financeSame(value.obj("authority")) &&
+                invoice.obj("calculation").financeSame(value.obj("calculation")) &&
+                event.text("operationId") == invoice.text("operationId") && financeRecorded(event, point) &&
+                data.getJSONArray("allocations").length() == data.rows("allocations").size &&
+                data.rows("allocations").all { it.obj("value").text("invoiceId") == value.id })
             keys = listOf("gross", "activePayments", "activeCredits", "outstanding")
         } else {
             val source = JSONObject().put("kind", "credit").put("creditId", value.id)
@@ -108,7 +118,7 @@ internal class IssuedRead(val session: PageSession, val books: FinanceBooks, val
         if (data.isNull("receipt") && data.text("absence") == "no_committed_receipt_in_snapshot") return false
         val receipt = data.obj("receipt")
         require(data.isNull("absence") && receipt.id == id && receipt.text("outcome") == "committed" &&
-            receipt.text("resultId") == value.id && receipt.text("action") == route.kind + ".issue" && recorded(receipt, point))
+            receipt.text("resultId") == value.id && receipt.text("action") == route.kind + ".issue" && financeRecorded(receipt, point))
         return true
     }
 }

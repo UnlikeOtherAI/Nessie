@@ -117,7 +117,7 @@ internal fun PreparationDelivery(
                     failed = false; reviewed = null; actions.refresh()
                 }, enabled = !busy)
                 state == "accepted" -> NessieButton(title("record"), { request(null) }, enabled = !busy)
-                exact && review != null -> {
+                exact -> {
                     NessieButton(title("back"), { reviewed = null }, enabled = !busy)
                     NessieButton(title(if (state == "ready") "retry" else "send"), { request(review) },
                         variant = NessieButtonVariant.Primary, enabled = !busy)

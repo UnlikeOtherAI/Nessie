@@ -19,6 +19,7 @@ struct FinanceRoute: Equatable {
     case drafts
     case preparations
     case documents
+    case settlements
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -50,6 +51,9 @@ struct FinanceRoute: Equatable {
     if section == .documents {
       let kind = path.hasPrefix("/finance/live/credits") ? "credit" : "invoice"
       return financeCopy("financeNativeDocuments." + kind + (recordID == nil ? ".inventory" : ".detail"))
+    }
+    if section == .settlements {
+      return financeCopy("financeNativeSettlements." + (recordID == nil ? "title" : "receiptTitle"))
     }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
@@ -111,6 +115,9 @@ struct FinanceRoute: Equatable {
     } else if let document = Self.commercial(path, query: query) {
       section = document.0
       recordID = document.1
+    } else if let settlement = SettlementAddress(path: path, query: query) {
+      section = .settlements
+      recordID = settlement.id
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1

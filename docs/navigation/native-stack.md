@@ -331,6 +331,18 @@ initial selection and each pending write in device storage scoped by sign-in,
 team, business entity and draft. A recovery receipt identifies a previous
 write. Read the draft again before taking its revision as current.
 
+Payments received use `/finance/live/settlements` and a payment UUID for
+detail. A filtered list retains the original debtor and all three ledger
+cutoffs across pages. The list accepts a receipt review in `proposal` and
+an allocation, reversal or refund review in `applicationProposal`. Live
+issued credits share the same allocation controls. Historical credit
+views keep their original cutoff and cannot start new applications.
+
+A pending payment operation belongs to one signed-in session and ledger.
+Its original key, reviewed facts and expected result stay together across
+both source screens. A recovery check can verify a committed receipt or
+allow a deliberate retry of the same command after a confirmed absence.
+
 Unsupported addresses, old binaries and explicit web presentation keep the
 hosted page. A Finance section in the menu alone confers no access.
 

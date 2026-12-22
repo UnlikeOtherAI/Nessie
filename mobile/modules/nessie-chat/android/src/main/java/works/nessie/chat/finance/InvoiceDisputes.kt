@@ -53,7 +53,7 @@ internal class InvoiceDisputes(val read: IssuedRead, val invoice: JSONObject, va
             item.obj("evidence").text("kind") == "human_recorded_statement" && item.obj("evidence").text("reference").isNotBlank() &&
             item.text("reason").isNotBlank() && runCatching { LocalDate.parse(item.text("effectiveDate")) }.isSuccess &&
             item.text("operationId") == event.text("operationId") && financeId(event.text("operationId")) &&
-            event.text("kind") == "dispute.$kind" && read.recorded(event, point)
+            event.text("kind") == "dispute.$kind" && financeRecorded(event, point)
 
     private fun entry(row: JSONObject, point: JSONObject): DisputeEntry {
         val dispute = row.obj("dispute")
