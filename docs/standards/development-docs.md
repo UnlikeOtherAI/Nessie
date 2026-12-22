@@ -2,17 +2,17 @@
 
 This standard defines how engineering teams configure CTO/coding agents in Nessie using:
 1. Two-tier `development.md` Knowledge documents (Team + Project)
-2. 13 Engineering platform skills in `docs/platform-skills/`
+2. 14 Engineering platform skills in `docs/platform-skills/`
 3. Team- and project-scoped procedural corrections (`correction_record`, `correction_list`, `correction_verify`, `correction_retire`)
 4. Trace-backed retrospective diagnostics (`retro_run_traces`)
 5. Project Overview software readiness and operational signals
 
 ---
 
-## 1. Thirteen Engineering Platform Skills
+## 1. Fourteen Engineering Platform Skills
 
-All 13 skills live under `docs/platform-skills/` and are generated into `api/src/services/platform-skill-seed-data.ts` via `node scripts/generate-platform-skills.mjs`:
-- `cto-onboarding` (+ `references/capabilities.md`), `grill-with-docs`, `to-spec`, `to-tickets`, `implement` (+ `references/tdd.md`, `references/pr.md`), `diagnosing-bugs`, `code-review`, `retro`, `codebase-design`, `connect-sentry`, `connect-clients-to-product`, `connect-signals`, `promise-keeper`.
+All 14 skills live under `docs/platform-skills/` and are generated into `api/src/services/platform-skill-seed-data.ts` via `node scripts/generate-platform-skills.mjs`:
+- `cto-onboarding` (+ `references/capabilities.md`), `grill-me` (+ `references/questions.md`, `references/documents.md`; see [project kickoff](project-kickoff.md)), `grill-with-docs`, `to-spec`, `to-tickets`, `implement` (+ `references/tdd.md`, `references/pr.md`), `diagnosing-bugs`, `code-review`, `retro`, `codebase-design`, `connect-sentry`, `connect-clients-to-product`, `connect-signals`, `promise-keeper`.
 
 **Seeding and publication contract:**
 - `ensureInitialPlatformSkills` seeds new slugs as **draft** pages (never overwriting existing slugs). A platform superuser reviews and publishes them in **Admin → Advanced → Skills** before agents can use them.
@@ -28,7 +28,7 @@ All 13 skills live under `docs/platform-skills/` and are generated into `api/src
 - **Budget & priority:** Exact titles `development.md` or `developer.md` (case-insensitive), capped at `2,200` chars per doc and `4,200` chars total. Project `development.md` renders first so project-specific rules are never clipped by broader Team defaults.
 - **Destination-aware ticket fence:** `ticket.work` runs and `dev_thread_start` (both direct and coordinated launches) admit **project-only** `development.md` and **project-only** corrections (`includeTeamScope: false`) so `{ scopeType: 'team' }` never enters `outgoingTicketLineage` (`isTicketAudienceLineage` requires strictly matching `project` scopes).
 - **Authoring:** `kb_draft_write` takes HTML (not raw Markdown) and requires human publication (`kb_publish_request`). Drafts authored in a private DM retain private-conversation lineage and do **not** auto-load; author in a shared channel or publish cleanly in **Project › Docs**.
-- **Structural engineering gate:** Auto-loading (docs + corrections) runs only when `isTicketWork || hasExecutorTools || hasDevTools || hasExplicitEngineeringSkill` across 14 engineering slugs (the 13 new skills + `t3-mcp`, checking `AgentSkillSelection` only when needed and never the default `available` catalogue).
+- **Structural engineering gate:** Auto-loading (docs + corrections) runs only when `isTicketWork || hasExecutorTools || hasDevTools || hasExplicitEngineeringSkill` across 15 engineering slugs (the 14 skills + `t3-mcp`, checking `AgentSkillSelection` only when needed and never the default `available` catalogue).
 - **Injection surfaces:**
   - `run-setup.ts` resolves `effectiveProjectId = ticketWork?.projectId ?? channel.projectId` and injects `development.md` + active corrections into both standard prompts and `agent_managed` `MemoryBlock[]` (each correction block framed and bounded via `formatCorrectionMemoryBlockText`).
   - `prepareEnrichedCodingSessionStartTask` / `enrichCodingSessionStartTask` injects both into `coding_session_start` (paired computers) and `dev_thread_start` (T3 Code direct and coordinated threads), allocating explicit budgets so only actually delivered corrections are stamped and logged after successful dispatch.

@@ -38,6 +38,8 @@ const groups = { browser: 'Browser', 'navigate-nessie': 'Product guidance', clie
   't3-mcp': 'Product guidance',
   // Engineering & CTO skills (available on demand, zero always-on prompt bloat).
   'cto-onboarding': 'Engineering',
+  // Questions a whole project into a brief, an architecture and a decision log.
+  'grill-me': 'Engineering',
   'grill-with-docs': 'Engineering',
   'to-spec': 'Engineering',
   'to-tickets': 'Engineering',

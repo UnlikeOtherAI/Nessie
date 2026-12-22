@@ -253,6 +253,7 @@ export { ExecutorAccessViewResponseSchema, type ExecutorAccessViewResponse } fro
 export * from './executor-leases.js'
 export * from './executor-session-start.js'
 export * from './task-sets.js'
+export * from './ticket-stalls.js'
 export * from './ticket-work.js'
 export * from './arrival-watches.js'
 export * from './conversation-reminders.js'
