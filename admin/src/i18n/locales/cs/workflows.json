@@ -184,6 +184,11 @@
   "canvasAria": "Plátno workflow",
   "emptyTitle": "Zatím žádné kroky",
   "emptyHelp": "Začněte spouštěčem — ten určuje, kdy workflow běží. Pak přidejte, co se má stát dál.",
+  "mobile": {
+    "loop": "Vrátit se ke kroku",
+    "reset": "Obnovit přiblížení",
+    "connect": "Připojit z"
+  },
   "zoomControls": "Přiblížení",
   "zoomIn": "Přiblížit",
   "zoomOut": "Oddálit",

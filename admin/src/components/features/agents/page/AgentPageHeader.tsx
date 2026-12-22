@@ -29,7 +29,7 @@ type AgentPageHeaderProps = {
  * Its state, description and the tab strip sit below the header's rule
  * (`AgentPageIntro`).
  */
-export const AgentPageHeader = ({ agent, avatarContext, builtIn, canEdit, onBack }: AgentPageHeaderProps) => {
+export function useAgentHeaderActions({ agent, builtIn, canEdit }: Pick<AgentPageHeaderProps, 'agent' | 'builtIn' | 'canEdit'>) {
   const { t } = useTranslation('agentPage')
   const navigate = useOpenRoute()
   const { pushToast } = useToasts()
@@ -98,6 +98,11 @@ export const AgentPageHeader = ({ agent, avatarContext, builtIn, canEdit, onBack
     } satisfies PageHeaderAction] : []),
   ]
 
+  return { t, actions }
+}
+
+export const AgentPageHeader = ({ agent, avatarContext, builtIn, canEdit, onBack }: AgentPageHeaderProps) => {
+  const { t, actions } = useAgentHeaderActions({ agent, builtIn, canEdit })
   return (
     <ScreenHeader
       actions={actions}

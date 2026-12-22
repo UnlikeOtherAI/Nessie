@@ -34,7 +34,7 @@ export const readString = (config: Record<string, unknown>, key: string): string
 
 /** Primary argument fields per workflow tool, mirroring the worker runtime. */
 type ToolField = { key: string; labelKey: string; placeholder?: string; placeholderKey?: string }
-const TOOL_FIELDS: Record<string, ToolField[]> = {
+export const TOOL_FIELDS: Record<string, ToolField[]> = {
   change_detect: [
     { key: 'key', labelKey: 'stateKey', placeholderKey: 'exampleLastPrice' },
     { key: 'value', labelKey: 'valueCompare', placeholder: '{{steps.<id>.output.result}}' },

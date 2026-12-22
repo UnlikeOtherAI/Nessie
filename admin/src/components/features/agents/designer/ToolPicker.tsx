@@ -35,7 +35,7 @@ import { GroupSwitch } from './ToolGroupSwitch'
  * inside it), each the same header indented one step with a switch of its own.
  */
 
-type ToolPickerProps = {
+export type ToolPickerProps = {
   groups: DesignerToolGroup[]
   onToggle: (toolKey: string, enabled: boolean) => void
   query: DesignerToolCatalogQuery
@@ -73,7 +73,7 @@ const filterGroup = (group: DesignerToolGroup, query: string): DesignerToolGroup
 }
 
 /** A group's identity across a search: its id, or a builtin section's name. */
-const groupKey = (group: DesignerToolGroup): string => group.id ?? `section:${group.name}`
+export const groupKey = (group: DesignerToolGroup): string => group.id ?? `section:${group.name}`
 
 /** Every group by key, unfiltered: a group switch always moves the whole group, not a search's slice of it. */
 const groupsByKey = (groups: readonly DesignerToolGroup[]): Map<string, DesignerToolGroup> => {
@@ -126,6 +126,22 @@ const Chevron = ({ expanded }: { expanded: boolean }) => (
   </svg>
 )
 
+export function toolRowState(tool: DesignerToolOption, toolState: Record<string, boolean>,
+  readOnly: boolean, t: (key: string) => string) {
+  const enabled = isToolEnabled(tool, toolState)
+  const included = isIncludedWithTicketAccess(tool, toolState)
+  const inert = readOnly || tool.locked === true || included
+  // A channel grants its services' two tools (docs/standards/clients-services.md); the row says so.
+  const channelGranted = tool.key === CLIENTS_SERVICES_TOOL_ID || tool.key === CLIENTS_SERVICE_REQUEST_TOOL_ID
+    || tool.key === CLIENTS_RECORD_TOOL_ID
+  // An explicit DeepCRM row says why it is off, and only while it is.
+  const caption = included ? t('overhaul.checklistIncluded') : channelGranted ? t('overhaul.channelServiceGranted')
+    : tool.deepCrm?.access === 'explicit' && !enabled
+    ? t(tool.deepCrm.stale ? 'deepCrm.staleGrant' : 'deepCrm.explicitCaption')
+    : null
+  return { enabled, inert, caption }
+}
+
 const ToolRow = ({
   onToggle,
   readOnly,
@@ -138,17 +154,7 @@ const ToolRow = ({
   toolState: Record<string, boolean>
 }) => {
   const { t } = useTranslation('agents')
-  const enabled = isToolEnabled(tool, toolState)
-  const included = isIncludedWithTicketAccess(tool, toolState)
-  const inert = readOnly || tool.locked === true || included
-  // A channel grants its services' two tools (docs/standards/clients-services.md); the row says so.
-  const channelGranted = tool.key === CLIENTS_SERVICES_TOOL_ID || tool.key === CLIENTS_SERVICE_REQUEST_TOOL_ID
-    || tool.key === CLIENTS_RECORD_TOOL_ID
-  // An explicit DeepCRM row says why it is off, and only while it is.
-  const caption = included ? t('overhaul.checklistIncluded') : channelGranted ? t('overhaul.channelServiceGranted')
-    : tool.deepCrm?.access === 'explicit' && !enabled
-    ? t(tool.deepCrm.stale ? 'deepCrm.staleGrant' : 'deepCrm.explicitCaption')
-    : null
+  const { enabled, inert, caption } = toolRowState(tool, toolState, readOnly, t)
   const captionId = caption ? `agent-tool-${tool.key}-caption` : undefined
   const code = tool.kind === 'builtin' ? tool.key : tool.code
 
@@ -347,13 +353,7 @@ const ToolGroupSection = ({
   )
 }
 
-export const ToolPicker = ({
-  groups,
-  onToggle,
-  query,
-  readOnly = false,
-  toolState,
-}: ToolPickerProps) => {
+export function useToolPickerGroups(groups: DesignerToolGroup[]) {
   const { t } = useTranslation('agents')
   const [search, setSearch] = useState('')
   // The address a person arrived by (`#agent-tool-…`): the one link-driven
@@ -361,7 +361,6 @@ export const ToolPicker = ({
   const [hash] = useState(() => decodeURIComponent(
     (typeof window === 'undefined' ? '' : window.location?.hash ?? '').replace(/^#/, ''),
   ))
-  const revealed = useRef(false)
   const normalizedQuery = search.trim().toLowerCase()
 
   const visibleGroups = useMemo(() => {
@@ -373,6 +372,18 @@ export const ToolPicker = ({
   }, [groups, normalizedQuery])
   const unfiltered = useMemo(() => groupsByKey(groups), [groups])
 
+  return { t, search, setSearch, hash, normalizedQuery, visibleGroups, unfiltered }
+}
+
+export const ToolPicker = ({
+  groups,
+  onToggle,
+  query,
+  readOnly = false,
+  toolState,
+}: ToolPickerProps) => {
+  const { t, search, setSearch, hash, normalizedQuery, visibleGroups, unfiltered } = useToolPickerGroups(groups)
+  const revealed = useRef(false)
   // Scroll the linked row or section into view once it has rendered — the
   // DeepCRM sections arrive with their own read, after the picker mounts.
   useEffect(() => {

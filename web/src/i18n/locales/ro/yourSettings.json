@@ -10,7 +10,8 @@
     "where": {
       "title": "Unde le găsiți",
       "text": [
-        "Deschideți meniul contului → <strong>Setările dvs.</strong>."
+        "Deschideți meniul contului → <strong>Setările dvs.</strong>.",
+        "Pe iOS și Android, alegeți echipa înainte de a deschide <strong>Admin</strong>. Dacă nu vedeți opțiunea, căutați-o în <strong>Mai multe</strong>. Permisiunile din acea echipă stabilesc ce setări puteți modifica."
       ],
       "items": [
         "<strong>Profil</strong> — cum apăreți.",

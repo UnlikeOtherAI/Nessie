@@ -107,6 +107,61 @@ export const useAgentDoneSchedules = (
   })
 }
 
+export function useAgentTriggerActions(agent: AgentRecord) {
+  const { t } = useTranslation('agents')
+  const displayName = agentDisplayName(agent, t)
+  const pause = usePauseTrigger()
+  const resume = useResumeTrigger()
+  const reauthorize = useReauthorizeTrigger()
+  const fire = useFireTrigger()
+  const conversationDoorway = useAgentDmDoorway()
+  const navigate = useOpenRoute()
+  const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord; email?: boolean } | null>(null)
+  // Opened as a transition: an editor whose code is already there is then drawn
+  // at once, where an urgent update would show its empty placeholder first and
+  // React holds a placeholder for 300 ms.
+  const openEditor = (next: { trigger?: AgentTriggerRecord; email?: boolean }) =>
+    startTransition(() => setEditor(next))
+  const [actionError, setActionError] = useState<string | null>(null)
+
+  const onError = (key: string) => (error: unknown) => setActionError(formErrorMessage(error, t(key)))
+  const actions: AgentTriggerRowActions = {
+    onEdit: (trigger) => openEditor({ trigger }),
+    onFire: (trigger) => {
+      setActionError(null)
+      fire.mutate({
+        payload: { agentId: agent.id, triggerType: trigger.type },
+        prompt: t('triggers.runPrompt', { name: displayName }),
+        triggerId: trigger.id,
+      }, { onError: onError('triggers.fireFailed') })
+    },
+    onPause: (triggerId) => {
+      setActionError(null)
+      pause.mutate(triggerId, { onError: onError('triggers.pauseFailed') })
+    },
+    onReauthorize: (triggerId) => {
+      setActionError(null)
+      reauthorize.mutate({ triggerId }, { onError: onError('triggers.reauthorizeFailed') })
+    },
+    onResume: (triggerId) => {
+      setActionError(null)
+      resume.mutate(triggerId, { onError: onError('triggers.resumeFailed') })
+    },
+  }
+  const home = privateAgentHomeChannelId(agent)
+  const askAgent = () => {
+    setActionError(null)
+    if (home) {
+      void navigate(`/channels/${home}`)
+      return
+    }
+    conversationDoorway.open(agent.id, onError('triggers.askFailed'))
+  }
+
+  return { actions, editor, setEditor, openEditor, actionError, askAgent, conversationDoorway, busy: pause.isPending
+    || resume.isPending || reauthorize.isPending || fire.isPending }
+}
+
 const quietLinkClass =
   'inline-flex min-h-11 items-center text-[color:var(--lnk)] underline-offset-2 hover:underline'
 
@@ -162,19 +217,8 @@ export const AgentTriggerPanel = ({
   const done = doneList ?? ownDoneList
   const doneRefused = reader === 'dmPerson' && done.query.isError && readRefused(done.query.error)
   const { data: activity = [] } = useAgentTriggerActivity(agent.id, listsAgentTriggers && !refused)
-  const pause = usePauseTrigger()
-  const resume = useResumeTrigger()
-  const reauthorize = useReauthorizeTrigger()
-  const fire = useFireTrigger()
-  const conversationDoorway = useAgentDmDoorway()
-  const navigate = useOpenRoute()
-  const [editor, setEditor] = useState<{ trigger?: AgentTriggerRecord; email?: boolean } | null>(null)
-  // Opened as a transition: an editor whose code is already there is then drawn
-  // at once, where an urgent update would show its empty placeholder first and
-  // React holds a placeholder for 300 ms.
-  const openEditor = (next: { trigger?: AgentTriggerRecord; email?: boolean }) =>
-    startTransition(() => setEditor(next))
-  const [actionError, setActionError] = useState<string | null>(null)
+  const { actions, editor, setEditor, openEditor, actionError, askAgent, conversationDoorway } =
+    useAgentTriggerActions(agent)
 
   const managedSources = useManagedRunSources(agent.id, reads.managedSources)
   const showManagedSources = reads.managedSources && managedSources.isSuccess && !managedSources.isFetching
@@ -215,30 +259,6 @@ export const AgentTriggerPanel = ({
     return <QueryState query={done.query} errorLabel={t('triggers.done.loadError')}
       loadingLabel={emailText('emailReceived.loading')}>{() => null}</QueryState>
   }
-  const onError = (key: string) => (error: unknown) => setActionError(formErrorMessage(error, t(key)))
-  const actions: AgentTriggerRowActions = {
-    onEdit: (trigger) => openEditor({ trigger }),
-    onFire: (trigger) => {
-      setActionError(null)
-      fire.mutate({
-        payload: { agentId: agent.id, triggerType: trigger.type },
-        prompt: t('triggers.runPrompt', { name: displayName }),
-        triggerId: trigger.id,
-      }, { onError: onError('triggers.fireFailed') })
-    },
-    onPause: (triggerId) => {
-      setActionError(null)
-      pause.mutate(triggerId, { onError: onError('triggers.pauseFailed') })
-    },
-    onReauthorize: (triggerId) => {
-      setActionError(null)
-      reauthorize.mutate({ triggerId }, { onError: onError('triggers.reauthorizeFailed') })
-    },
-    onResume: (triggerId) => {
-      setActionError(null)
-      resume.mutate(triggerId, { onError: onError('triggers.resumeFailed') })
-    },
-  }
   // A dashboard's schedules arrive as one short list; an agent's live triggers
   // and its done one-offs are two reads, the second a page at a time.
   const listed = dashboardId ? dashboardTriggers.data ?? []
@@ -273,16 +293,6 @@ export const AgentTriggerPanel = ({
   // By hand is an admin's, or a person's own Email received on their Personal Assistant.
   const canAddByHand = canAskAgent && sections.enabled('admin')
     && (isOrganizationAdmin || (agent.agentKind === 'personal_assistant' && canSetUpEmail))
-  const home = privateAgentHomeChannelId(agent)
-  const askAgent = () => {
-    setActionError(null)
-    if (home) {
-      void navigate(`/channels/${home}`)
-      return
-    }
-    conversationDoorway.open(agent.id, onError('triggers.askFailed'))
-  }
-
   return (
     <section aria-label={title ?? t('triggers.title')} className="grid gap-6" data-testid="agent-trigger-panel">
       <div className="grid gap-1 border-b border-[color:var(--sep)] pb-3">

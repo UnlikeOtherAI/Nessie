@@ -86,6 +86,9 @@
     "codeRejected": "Der Code konnte nicht verifiziert werden. Prüfen Sie ihn oder fordern Sie einen neuen an."
   },
   "avatar": {
+    "horizontal": "Horizontale Position",
+    "vertical": "Vertikale Position",
+    "choosePhoto": "Wähle ein PNG-, JPG- oder WebP-Foto mit höchstens 5 MB.",
     "saveFailed": "Foto konnte nicht gespeichert werden",
     "removeFailed": "Foto konnte nicht entfernt werden",
     "cropperDescription": "Zum Neupositionieren ziehen, zum Zoomen scrollen oder den Regler verwenden. Das abgerundete Quadrat wird zu deinem Foto.",
@@ -674,6 +677,8 @@
     "accessLoadFailed": "Ihr Organisationszugriff konnte nicht geladen werden. Versuchen Sie es gleich erneut.",
     "accessCheckFailed": "Es konnte nicht überprüft werden, ob Sie Organisationsadministrator sind. Versuchen Sie es gleich erneut.",
     "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen.",
+    "applyColour": "Farbe anwenden",
+    "removeLogoConfirmation": "Das Logo der Organisation wird für alle entfernt.",
     "removeLogo": "Entfernen",
     "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern.",
     "timeZone": {
@@ -847,6 +852,7 @@
     }
   },
   "pairedAgents": {
+    "reviewCode": "Berechtigungen prüfen",
     "t3Launch": {
       "title": "Programmiersitzungen starten",
       "description": "Wähle die T3-Umgebung für dieses Programm und den Nessie-Agenten, dessen Berechtigungen es zum Starten von Sitzungen in diesem Team nutzen darf.",
@@ -1165,7 +1171,7 @@
       "production": "Produktion",
       "sandbox": "Sandbox"
     },
-    "sendTest": "Test an dieses iPhone senden",
+    "sendTest": "Test an das zuletzt aktive iPhone senden",
     "removeApnsBody": "Push-Benachrichtigungen über Apple werden bis zum Upload eines neuen Schlüssels angehalten.",
     "removeApnsTitle": "APNs-Anmeldedaten entfernen?",
     "feedback": {

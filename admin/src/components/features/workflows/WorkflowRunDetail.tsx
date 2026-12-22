@@ -57,10 +57,14 @@ const JsonDetails = ({ label, value }: { label: string; value: unknown }) => {
 const stepActionButton =
   'admin-button admin-button-secondary admin-button-compact'
 
-export const WorkflowRunDetail = ({
-  isWorkflowAdmin,
-  workflowRunId,
-}: WorkflowRunDetailProps) => {
+export function stepActions(admin: boolean, run: Parameters<typeof isActiveRun>[0], status: string) {
+  const active = admin && isActiveRun(run)
+  const canBlock = active && status === 'pending'
+  const canUnblock = active && status === 'blocked'
+  return { canSkip: canBlock || canUnblock, canBlock, canUnblock }
+}
+
+export function useRunDetail(workflowRunId: string) {
   const { t } = useTranslation('workflows')
   const { t: triggerText } = useTranslation('triggers')
   const runQuery = useWorkflowRun(workflowRunId)
@@ -70,6 +74,15 @@ export const WorkflowRunDetail = ({
   const blockStep = useBlockWorkflowStepRun()
   const unblockStep = useUnblockWorkflowStepRun()
 
+  return { t, triggerText, runQuery, cancelRun, retryRun, skipStep, blockStep, unblockStep }
+}
+
+export const WorkflowRunDetail = ({
+  isWorkflowAdmin,
+  workflowRunId,
+}: WorkflowRunDetailProps) => {
+  const { t, triggerText, runQuery, cancelRun, retryRun, skipStep, blockStep, unblockStep } =
+    useRunDetail(workflowRunId)
   return (
     <QueryState
       errorLabel={t('thisRunError')}
@@ -150,14 +163,7 @@ export const WorkflowRunDetail = ({
               ) : (
                 <RowList className="mt-3" label={t('steps')}>
                   {steps.map((step) => {
-                    const canSkip =
-                      isWorkflowAdmin &&
-                      isActiveRun(run.status) &&
-                      (step.status === 'pending' || step.status === 'blocked')
-                    const canBlock =
-                      isWorkflowAdmin && isActiveRun(run.status) && step.status === 'pending'
-                    const canUnblock =
-                      isWorkflowAdmin && isActiveRun(run.status) && step.status === 'blocked'
+                    const { canSkip, canBlock, canUnblock } = stepActions(isWorkflowAdmin, run.status, step.status)
                     const stepDuration = formatDuration(step.startedAt, step.finishedAt)
 
                     return (

@@ -8,7 +8,7 @@ import { TriggerFieldError, triggerFieldErrorAria } from '../TriggerFieldParts'
 import type { InternalEventFormProps } from './index'
 import { InternalEventInstructionsField, instructionsOf, withInstructions } from './InternalEventInstructionsField'
 
-export const BoardIssueArrivedForm = ({ errors, onChange, values }: InternalEventFormProps) => {
+export function useIssueArrival(values: InternalEventFormProps['values']) {
   const { t } = useTranslation('triggers')
   const projects = useProjects()
   const projectId = typeof values['projectId'] === 'string' ? values['projectId'] : ''
@@ -16,6 +16,11 @@ export const BoardIssueArrivedForm = ({ errors, onChange, values }: InternalEven
   const sourceId = typeof values['sourceId'] === 'string' ? values['sourceId'] : ''
   const writable = (sources.data ?? []).filter((source) => source.provider === 'github'
     && source.writeMode === 'read_write' && source.healthState !== 'paused' && source.container['kind'] === 'repository')
+  return { t, projects, projectId, sources, sourceId, writable }
+}
+
+export const BoardIssueArrivedForm = ({ errors, onChange, values }: InternalEventFormProps) => {
+  const { t, projects, projectId, sources, sourceId, writable } = useIssueArrival(values)
   return <div className="grid gap-4">
     <div className="grid gap-1.5">
       <label className={fieldLabelClass} htmlFor="issue-arrival-project">{t('fields.issueProject')}</label>

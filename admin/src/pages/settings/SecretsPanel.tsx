@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { CreateSecretDialog } from '../../components/features/settings/CreateSecretDialog'
 import { EditSecretDialog } from '../../components/features/settings/EditSecretDialog'
 import {
-  resolveSecretRows,
+  teamSecretRows,
   secretMatchesTab,
   SecretMetadataTable,
   type SecretRow,
@@ -93,9 +93,10 @@ export const secretsPageWindow = (
  * which of them is the effective one. The footer still carries the shared
  * contract — Page X of Y, the result range and the 10/25/50/100 picker.
  */
-export const SecretsPanel = ({ host }: SecretsPanelProps) => {
+export function useSecretsPanel() {
   const { t } = useTranslation('settings')
-  const { data: secrets = [], isLoading } = useSecrets()
+  const query = useSecrets()
+  const { data: secrets = [], isLoading } = query
   const { data: projects = [] } = useProjects()
   const { me } = useAuthSession()
   const userId = me?.user.id ?? ''
@@ -118,12 +119,12 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
   const viewerIsOrganizationAdmin = useIsOrganizationAdmin()
 
   const rowsByTab = useMemo(() => {
-    const resolved = resolveSecretRows(secrets, { projectId, teamId, userId })
+    const resolved = teamSecretRows(secrets, { projectId, teamId, userId }, projects)
     return {
       active: resolved.filter((secret) => secretMatchesTab(secret, 'active')),
       revoked: resolved.filter((secret) => secretMatchesTab(secret, 'revoked')),
     }
-  }, [projectId, secrets, teamId, userId])
+  }, [projectId, projects, secrets, teamId, userId])
 
   const tabRows = rowsByTab[tab]
   const { end, page, pageCount, start } = secretsPageWindow(
@@ -133,6 +134,15 @@ export const SecretsPanel = ({ host }: SecretsPanelProps) => {
   )
   const pageRows = tabRows.slice(start, end)
 
+  return { query, t, me, teamId, projects, createSecret, revokeSecret, tab, setTab, createOpen, setCreateOpen, feedback,
+    setFeedback, pendingRevoke, setPendingRevoke, editing, setEditing, setPageByTab, pageSize, setPageSize,
+    viewerIsOrganizationAdmin, tabRows, end, page, pageCount, start, pageRows, isLoading }
+}
+
+export const SecretsPanel = ({ host }: SecretsPanelProps) => {
+  const { t, me, teamId, projects, createSecret, revokeSecret, tab, setTab, createOpen, setCreateOpen, feedback,
+    setFeedback, pendingRevoke, setPendingRevoke, editing, setEditing, setPageByTab, pageSize, setPageSize,
+    viewerIsOrganizationAdmin, tabRows, end, page, pageCount, start, pageRows, isLoading } = useSecretsPanel()
   // Revoked keys are rarely looked at: one switch at the end of the tab row, not a tab of their own.
   const tabsRow = (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">

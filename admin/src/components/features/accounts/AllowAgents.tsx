@@ -35,11 +35,13 @@ type AllowAgentsProps = { accountId: string } | { agentId: string }
 type ToolWords = { off: string; on: string }
 
 /** "Mailbox tools: Enabled" — the agent's own tool decision, read beside this one. */
-const toolsLine = (label: string | null, state: 'on' | 'off' | null, words: ToolWords): string | null =>
+export const toolsLine = (label: string | null, state: 'on' | 'off' | null, words: ToolWords): string | null =>
   label && state ? `${label}: ${words[state]}` : null
 
 /** The row's own words where the account has no switch, by the account's rule. */
-const ruleState = (grants: AccountAgentGrants, agent: AccountAgentGrant, t: (key: string) => string): string | null => {
+export const ruleState = (
+  grants: AccountAgentGrants, agent: AccountAgentGrant, t: (key: string) => string,
+): string | null => {
   switch (grants.rule) {
     case 'assigned_agents':
       return agent.allowed ? t('accountsPresentation.ruleRunsThis') : t('accountsPresentation.ruleOtherModel')

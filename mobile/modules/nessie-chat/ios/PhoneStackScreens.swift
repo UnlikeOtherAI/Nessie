@@ -241,6 +241,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private var observation: AnyCancellable?
   private var isClients: Bool { ClientsRoute(path: path) != nil }
   private var isDev: Bool { DevRoute(path: path) != nil }
+  private var adminTitle: AnyCancellable?
   private var isProjects: Bool { ProjectsRoute(path: path) != nil }
 
   var homeOwned: Bool { ledgerKey == nil }
@@ -267,6 +268,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
     super.init(rootView: AnyView(EmptyView()))
     navigationItem.backButtonDisplayMode = .minimal
     render()
+    if api.isAdminPage { return }
     if let clientsRoute {
       navigationItem.title = clientsRoute.defaultTitle
     } else if let route = FinanceRoute(path) {
@@ -311,6 +313,16 @@ final class ChatScreenController: UIHostingController<AnyView> {
     let send: ChatAction = { [weak self] id, value in
       guard let self else { return }
       self.action(self, id, value)
+    }
+    if api.isAdminPage {
+      let page = AdminPageRoot(api: api, action: send).id(api.owner)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      api.authorizationFailed = { send("renew", "") }
+      adminTitle = api.$adminScreen.sink { [weak self] snapshot in
+        self?.navigationItem.title = snapshot?.screen.title ?? L("Loading…")
+      }
+      return
     }
     if isClients {
       // A Clients address is drawn by its section; it reads no conversation directory.
@@ -386,13 +398,14 @@ final class ChatScreenController: UIHostingController<AnyView> {
 
   func setUncovered(_ value: Bool) {
     uncovered = value
-    conversation.visible = appeared && uncovered
+    conversation.visible = !api.isAdminPage && appeared && uncovered
   }
 
   func dispose() {
     conversation.dispose()
     bar.perform = { _ in }
     observation?.cancel()
+    adminTitle?.cancel()
   }
 
   override func viewWillDisappear(_ animated: Bool) {
@@ -404,7 +417,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   override func viewDidAppear(_ animated: Bool) {
     super.viewDidAppear(animated)
     appeared = true
-    conversation.visible = uncovered
+    conversation.visible = !api.isAdminPage && uncovered
     NativeChatStatusInk.refresh?()
   }
 }
@@ -447,5 +460,18 @@ final class ChannelsEmptyFloorController: UIHostingController<AnyView> {
   func updateSurface(_ color: UIColor, rail: UIColor) {
     viewIfLoaded?.backgroundColor = color
     topBackdrop.update(rail)
+  }
+}
+
+private struct AdminPageRoot: View {
+  @ObservedObject var api: ChatAPI
+  let action: ChatAction
+
+  @ViewBuilder var body: some View {
+    if api.adminScreen?.screen.sessionView != nil, api.adminScreen?.path == api.path {
+      DevPage(api: api, path: api.path, action: action)
+    } else {
+      NativeAdminPage(api: api, action: action) { EmptyView() }
+    }
   }
 }

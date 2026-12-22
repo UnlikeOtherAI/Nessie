@@ -10,7 +10,8 @@
     "where": {
       "title": "Where to find it",
       "text": [
-        "Open your account menu → <strong>Your settings</strong>."
+        "Open your account menu → <strong>Your settings</strong>.",
+        "On iOS and Android, choose your team before opening <strong>Admin</strong>. If you can’t see it, look under <strong>More</strong>. Your permissions in that team determine which settings you can change."
       ],
       "items": [
         "<strong>Profile</strong> — how you appear.",

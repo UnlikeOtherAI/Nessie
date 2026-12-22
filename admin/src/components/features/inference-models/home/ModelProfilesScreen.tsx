@@ -11,41 +11,11 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { PageIcon } from './ModelsHome'
 import { MODELS_GUIDE_HREF } from '../../model-tiers/tier-copy'
 import { ProfileEditorDialog, type ProfileEditorTarget } from './ProfileEditorDialog'
+import {
+  draftOf, emptyDraft, PROFILE_STARTERS, type ProfileEdit, type ProfileModelOption, type ProfileRow, type ProfileStatus,
+} from './model-profiles'
 
-/** Offered: people can pick it. Hidden: saved, but nobody can. Retired: kept for the work that used it. */
-export type ProfileStatus = 'hidden' | 'offered' | 'retired'
-
-/** One model profile: a model named for one kind of work, with a note on when to use it. */
-export type ProfileRow = {
-  dataHandling: string
-  displayName: string
-  enabled: boolean
-  guidance: string
-  id: string
-  intendedUses: string
-  latencyExpectation: string
-  limitations: string
-  model: string
-  /** An older profile that runs several models in turn; its model is not changed here. */
-  multiStage: boolean
-  name: string
-  provider: string
-  providerDisplayName: string
-  status: ProfileStatus
-}
-
-/** A model the editor may choose: switched on at the organisation. */
-export type ProfileModelOption = {
-  displayName: string
-  model: string
-  provider: string
-  providerDisplayName: string
-}
-
-export type ProfileEdit = Omit<ProfileRow, 'displayName' | 'id' | 'multiStage' | 'providerDisplayName' | 'status'>
-
-/** The five starting points offered while fewer than five profiles exist, as `aiModels` keys. */
-export const PROFILE_STARTERS = ['discovery', 'planning', 'production', 'visual', 'review'] as const
+export { PROFILE_STARTERS, type ProfileEdit, type ProfileModelOption, type ProfileRow, type ProfileStatus }
 
 export type ModelProfilesScreenProps = {
   /** Opens the editor to start: a new profile, or one row's id. */
@@ -57,17 +27,6 @@ export type ModelProfilesScreenProps = {
   onSave: (draft: ProfileEdit, id?: string) => Promise<unknown>
   profiles: ProfileRow[]
 }
-
-const emptyDraft = (starter?: { guidance: string; name: string }): ProfileEdit => ({
-  dataHandling: '', enabled: true, guidance: starter?.guidance ?? '', intendedUses: '', latencyExpectation: '',
-  limitations: '', model: '', name: starter?.name ?? '', provider: '',
-})
-
-const draftOf = (row: ProfileRow): ProfileEdit => ({
-  dataHandling: row.dataHandling, enabled: row.enabled, guidance: row.guidance, intendedUses: row.intendedUses,
-  latencyExpectation: row.latencyExpectation, limitations: row.limitations, model: row.model, name: row.name,
-  provider: row.provider,
-})
 
 const ProfilesHelpRail = ({ onClose }: { onClose: () => void }) => {
   const { t } = useTranslation('aiModels')

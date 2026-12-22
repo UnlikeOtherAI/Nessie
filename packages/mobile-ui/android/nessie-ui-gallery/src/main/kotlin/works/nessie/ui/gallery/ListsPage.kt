@@ -5,6 +5,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import works.nessie.ui.NessieWorkflowCanvas
+import works.nessie.ui.NessieWorkflowNode
 import works.nessie.ui.NessieAvatarShape
 import works.nessie.ui.NessieCalendarGrid
 import works.nessie.ui.NessieTrendChart
@@ -42,6 +45,12 @@ internal fun ListsPage() {
     var chosen by remember { mutableStateOf(listOf("Mon", "Wed")) }
     var expanded by remember { mutableStateOf(true) }
     var event by remember { mutableStateOf("") }
+    Specimen("NessieWorkflowCanvas", "Read a workflow without moving steps.") {
+        NessieWorkflowCanvas(
+            nodes = listOf(NessieWorkflowNode("run", Offset.Zero, "Check deliveries", output = false)),
+            links = emptyList(), labels = workflowLabels, onSelect = {}, onLink = {},
+        )
+    }
     Specimen("NessieCalendarGrid", "Shared hours, selectable overlapping events and availability.") {
         NessieCalendarGrid(calendarTicks, calendarLanes { event = it })
         if (event.isNotEmpty()) NessieText(event)

@@ -37,18 +37,14 @@ const ReaderState = ({ state, id }: { state: ReaderStateValue | undefined; id?: 
 }
 
 /** What a folder does when nobody chose for it: follow the whole mailbox, or — Junk, Sent, Trash — nothing. */
-const folderDefault = (folder: Folder): MailAutomationAction => folder.excluded ? 'none' : 'inherit'
+export const folderDefault = (folder: Folder): MailAutomationAction => folder.excluded ? 'none' : 'inherit'
 
 /**
  * The whole mailbox's reader, then only the folders that differ from it. Each
  * choice saves when it is made; choosing a folder's default again removes it.
  */
-const FolderActions = ({ accountId, settings }: { accountId: string; settings: Settings }) => {
-  const { t } = useTranslation('settingsConnections')
-  const readerStatePrefix = useId()
+export function useMailRouting(accountId: string, settings: Settings) {
   const write = useSetMailAutomationSettings(accountId)
-  const addMenu = useContextMenu()
-  const addAnchor = useRef<HTMLButtonElement>(null)
   // Folders picked with Add before their first choice saves them.
   const [added, setAdded] = useState<string[]>([])
   // What the person chose, drawn at once; a refused save draws back what the server holds.
@@ -82,6 +78,25 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
       save(shown.defaultAction, { ...shown.folderActions, [folder.id]: action })
     }
   }
+  const toggleReader = (agentId: string) => {
+    const checked = selected.includes(agentId)
+    if (disabled || inboxOverride || (!checked && selected.length >= 20)) return
+    const next = { ...routing, inboxAgentIds: checked
+      ? selected.filter(id => id !== agentId) : [...selected, agentId] }
+    setRouting(next)
+    autosave.save(next)
+  }
+  return { shown, disabled, save, inbox, inboxOverride, selected, listedReaders, listed, unlisted, chooseFolder,
+    toggleReader, setAdded, autosave }
+}
+
+const FolderActions = ({ accountId, settings }: { accountId: string; settings: Settings }) => {
+  const { t } = useTranslation('settingsConnections')
+  const readerStatePrefix = useId()
+  const addMenu = useContextMenu()
+  const addAnchor = useRef<HTMLButtonElement>(null)
+  const { shown, disabled, save, inbox, inboxOverride, selected, listedReaders, listed, unlisted, chooseFolder,
+    toggleReader, setAdded, autosave } = useMailRouting(accountId, settings)
   return <div className="grid gap-2">
     <div className={rowClass}>
       <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
@@ -108,10 +123,7 @@ const FolderActions = ({ accountId, settings }: { accountId: string; settings: S
             <input type="checkbox" checked={checked} disabled={!checked && selected.length >= 20}
               aria-describedby={stateId}
               onChange={() => {
-                const next = { ...routing, inboxAgentIds: checked
-                  ? selected.filter(id => id !== agent.id) : [...selected, agent.id] }
-                setRouting(next)
-                autosave.save(next)
+                toggleReader(agent.id)
               }} />
             {agent.name}
           </label>
@@ -160,7 +172,8 @@ export const MailAutomationSettings = ({ accountId }: { accountId: string }) => 
   const query = useMailAutomationSettings(accountId)
   return <Section title={t('mailAutomation.title')} description={t('mailAutomation.description')}>
     <QueryState query={query} loadingLabel={t('accountPage.loading')} errorLabel={t('accountPage.loadError')}>
-      {() => query.data ? <FolderActions key={`${accountId}:${teamId}`} accountId={accountId} settings={query.data} /> : null}
+      {() => query.data ? <FolderActions key={`${accountId}:${teamId}`} accountId={accountId}
+        settings={query.data} /> : null}
     </QueryState>
   </Section>
 }

@@ -17,30 +17,29 @@ import { formatTriggerTarget, type TriggerRegistryMaps } from './trigger-present
  * admin reading a member's trigger), so that is said without a link; any
  * other failed read leaves the target as it is, without the conversation.
  */
-export const TriggerTargetFact = ({ registry, trigger }: {
+type TargetProps = {
   registry: TriggerRegistryMaps
   trigger: Pick<AgentTriggerRecord, 'agentId' | 'agentName' | 'targetChannelId' | 'targetThreadId' | 'workflowInstallationId'>
-}) => {
+}
+
+export function useTriggerTarget({ registry, trigger }: TargetProps) {
   const { t } = useTranslation('triggers')
   const target = formatTriggerTarget(trigger, registry)
   const channel = trigger.targetChannelId ? registry.channelsById.get(trigger.targetChannelId) : undefined
   const threadId = trigger.agentId && trigger.targetThreadId !== channel?.defaultThreadId
     ? trigger.targetThreadId : undefined
   const conversation = useConversation(threadId)
-  if (!threadId) return <>{target}</>
-  if (conversation.isError) {
-    const hidden = conversation.error instanceof ApiClientError && conversation.error.status === 404
-    return hidden
-      ? <>{target} · <span className="text-[color:var(--tx3)]">{t('target.conversationHidden')}</span></>
-      : <>{target}</>
-  }
-  const record = conversation.data?.id === threadId ? conversation.data : null
-  if (!record || record.isGeneral) return <>{target}</>
-  return (
-    <>
-      {target} · <Link className="admin-link" data-testid="trigger-target-conversation" to={conversationPath(record)}>
-        {conversationDisplayTitle(record)}
-      </Link>
-    </>
-  )
+  const hidden = threadId && conversation.isError && conversation.error instanceof ApiClientError
+    && conversation.error.status === 404
+  const record = threadId && !conversation.isError && conversation.data?.id === threadId
+    && !conversation.data.isGeneral ? conversation.data : null
+  return { target, hidden: hidden ? t('target.conversationHidden') : undefined,
+    path: record && conversationPath(record), name: record && conversationDisplayTitle(record) }
+}
+
+export const TriggerTargetFact = (props: TargetProps) => {
+  const { target, hidden, path, name } = useTriggerTarget(props)
+  if (hidden) return <>{target} · <span className="text-[color:var(--tx3)]">{hidden}</span></>
+  if (!path) return <>{target}</>
+  return <>{target} · <Link className="admin-link" data-testid="trigger-target-conversation" to={path}>{name}</Link></>
 }

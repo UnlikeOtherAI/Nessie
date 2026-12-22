@@ -1,3 +1,4 @@
+import { WorkflowExample } from './examples/WorkflowExample'
 import { useCallback, useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import { BackHandler, StatusBar } from 'react-native'
@@ -157,6 +158,13 @@ export const nessieGalleryPages: readonly NessieGalleryPage[] = [
     summary: 'Inbox rows, message actions, reactions, replies, attachments, delivery states',
     kind: 'example',
     render: (props) => <ChatActionsExample {...props} />,
+  },
+  {
+    id: 'example-workflow',
+    title: 'Workflow',
+    summary: 'Move steps and connect outcomes',
+    kind: 'example',
+    render: (props) => <WorkflowExample {...props} />,
   },
   {
     id: 'example-dashboard',

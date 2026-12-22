@@ -1,3 +1,5 @@
+import { isCurrentTeamContent } from '../../../lib/team-content-context'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { useTranslation } from 'react-i18next'
 import { useRef, useState } from 'react'
 import type { WorkflowTemplateRecord } from '../../../lib/api-client'
@@ -24,19 +26,14 @@ type WorkflowImportButtonProps = {
   onImported: (template: WorkflowTemplateRecord) => void
 }
 
-export const WorkflowImportButton = ({ onImported }: WorkflowImportButtonProps) => {
+export function useWorkflowImport({ onImported }: WorkflowImportButtonProps) {
   const { t } = useTranslation('workflows')
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | undefined>()
+  const content = useTeamContentContext()
   const createWorkflowTemplate = useCreateWorkflowTemplate()
 
-  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const importFile = async (file: File) => {
     setError(undefined)
-    const file = event.target.files?.[0]
-    // Reset so selecting the same file again still fires onChange.
-    event.target.value = ''
-    if (!file) return
-
     let raw: string
     try {
       raw = await file.text()
@@ -45,6 +42,7 @@ export const WorkflowImportButton = ({ onImported }: WorkflowImportButtonProps) 
       return
     }
 
+    if (!isCurrentTeamContent(content)) return
     const result = parseWorkflowImport(raw)
     if (!result.ok) {
       setError(t(importErrorKey(result.error)))
@@ -63,6 +61,22 @@ export const WorkflowImportButton = ({ onImported }: WorkflowImportButtonProps) 
         onError: () => setError(t('importFailed')),
       },
     )
+  }
+
+  return { t, importFile, error, setError, createWorkflowTemplate }
+}
+
+export const WorkflowImportButton = ({ onImported }: WorkflowImportButtonProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const { t, importFile, error, setError, createWorkflowTemplate } = useWorkflowImport({ onImported })
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    setError(undefined)
+    const file = event.target.files?.[0]
+    // Reset so selecting the same file again still fires onChange.
+    event.target.value = ''
+    if (!file) return
+
+    await importFile(file)
   }
 
   return (

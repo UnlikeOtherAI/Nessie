@@ -65,6 +65,11 @@ object NessieSize {
     val fab: Dp = 56.dp
     val skeletonRow: Dp = 56.dp
     val readableWidth: Dp = 560.dp
+    val workflowWidth: Dp = 208.dp
+    val workflowHeader: Dp = 56.dp
+    val workflowPort: Dp = 26.dp
+    val workflowHeight: Dp = 360.dp
+    val workflowPadding: Dp = 48.dp
 }
 
 /** Opacities for states that dim what is already drawn. */

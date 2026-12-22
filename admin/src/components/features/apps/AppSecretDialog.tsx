@@ -30,7 +30,7 @@ const EMPTY_ERRORS: FormErrors = { fieldErrors: {}, formError: undefined }
  * Collects a pending app connection's key without exposing it after submit,
  * with the app's connection fields above it when it declares any.
  */
-export const AppSecretDialog = ({
+export const useAppSecret = ({
   app, canShare, connectionId, initialFieldValues, onClose, onSaved,
 }: AppSecretDialogProps) => {
   const setSecret = useSetAppConnectionSecret()
@@ -62,10 +62,9 @@ export const AppSecretDialog = ({
     onClose()
   }
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const value = secret.trim()
-    const checked = checkConnectionFields(fields, fieldValues, app.displayName)
+  const save = async (entry: string, values = fieldValues) => {
+    const value = entry.trim()
+    const checked = checkConnectionFields(fields, values, app.displayName)
     if (!connectionId || !value || Object.keys(checked.errors).length) {
       setErrors({ fieldErrors: {
         ...checked.errors, ...(!value ? { secret: appText('secret.enterKey') } : {}),
@@ -80,7 +79,7 @@ export const AppSecretDialog = ({
       await setSecret.mutateAsync({
         connectionId,
         secret: value,
-        shared: credentialScope === 'shared',
+        shared: canShare && credentialScope === 'shared',
         ...(fields.length ? { connectionFields: { ...checked.values } } : {}),
       })
       onSaved(connectionId)
@@ -94,6 +93,18 @@ export const AppSecretDialog = ({
     }
   }
 
+  return { setSecret, fields, fieldValues, setFieldValues, secret, setSecretValue, credentialScope, setCredentialScope,
+    errors, clearFieldError, close, save }
+}
+
+export const AppSecretDialog = (props: AppSecretDialogProps) => {
+  const { app, canShare, connectionId } = props
+  const { setSecret, fields, fieldValues, setFieldValues, secret, setSecretValue, credentialScope, setCredentialScope,
+    errors, clearFieldError, close, save } = useAppSecret(props)
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void save(secret)
+  }
   /**
    * Opens on the first field rather than on the shell's close cross, which
    * precedes the form in the DOM. Each of these dialogs pinned focus before

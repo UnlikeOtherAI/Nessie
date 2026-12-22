@@ -44,7 +44,7 @@ const errorText = (cause: unknown, fallback: string): string =>
   cause instanceof Error ? cause.message : fallback
 
 /** How many of the channels and labels an import found are included, in words. */
-export const CommsAccountSections = ({ connection }: { connection: CommsConnectionSummary }) => {
+export const useCommsAccount = (connection: CommsConnectionSummary) => {
   const { t, i18n } = useTranslation('settingsConnections')
   const navigate = useOpenRoute()
   const detail = useCommsConnection(connection.id)
@@ -74,7 +74,7 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
     try {
       await start.authorize({ connectionId: connection.id, provider: connection.provider })
     } catch (cause) {
-      setError(errorText(cause, `${providerLabel} could not start the sign-in. Try again.`))
+      setError(errorText(cause, t('permissions.requestError')))
     }
   }
 
@@ -111,6 +111,19 @@ export const CommsAccountSections = ({ connection }: { connection: CommsConnecti
       : []),
   ]
 
+  return {
+    t, navigate, detail, sendGrants, updateResources, resync, disconnect, deleteData, start, pendingAction,
+    setPendingAction, error, setError, isDisconnected, providerLabel, isGoogle, hasCatalog, gmailReadAvailable,
+    calendarWriteAvailable, hasStandingGrant, signInAgain, keyValueItems
+  }
+}
+
+export const CommsAccountSections = ({ connection }: { connection: CommsConnectionSummary }) => {
+  const {
+    t, navigate, detail, sendGrants, updateResources, resync, disconnect, deleteData, start, pendingAction,
+    setPendingAction, error, setError, isDisconnected, providerLabel, isGoogle, hasCatalog, gmailReadAvailable,
+    calendarWriteAvailable, hasStandingGrant, signInAgain, keyValueItems
+  } = useCommsAccount(connection)
   return (
     <div className="grid gap-8">
       <Section title={t('card.statusData')}>

@@ -113,16 +113,8 @@ export const SecretLoginDetailFields = ({
   )
 }
 
-export const CreateSecretDialog = ({
-  onClose,
-  onCreate,
-  onSaved,
-  open,
-  pending,
-  projects,
-  scopeIds,
-  viewerIsOrganizationAdmin,
-}: CreateSecretDialogProps) => {
+export function useCreateKey({ viewerIsOrganizationAdmin, scopeIds, onCreate, onSaved, onClose }:
+  Pick<CreateSecretDialogProps, 'viewerIsOrganizationAdmin' | 'scopeIds' | 'onCreate' | 'onSaved' | 'onClose'>) {
   const { t } = useTranslation('settings')
   const permitted = secretCreationScopes({ viewerIsOrganizationAdmin })
   const scopes = permitted.filter((scope) => scope !== 'team' || scopeIds.team !== '')
@@ -154,7 +146,10 @@ export const CreateSecretDialog = ({
 
   const handleClose = () => { resetForm(); onClose() }
 
-  const handleSubmit = async () => {
+  const handleSubmit = async ({ name, note, userName, value, webAddress }: {
+    name: string; note: string; userName: string; value: string; webAddress: string
+  }) => {
+    if (!scopes.includes(scopeType)) return
     const errors: SecretFieldErrors = {}
     const normalizedName = name.trim().toUpperCase()
     if (!normalizedName) errors.name = t('secrets.keyRequired')
@@ -179,6 +174,16 @@ export const CreateSecretDialog = ({
     }
   }
 
+  return { t, scopes, withheld, name, setName, value, setValue, scopeType, setScopeType, projectId, setProjectId,
+    locked, setLocked, userName, setUserName, webAddress, setWebAddress, note, setNote, formError, fieldErrors, nameRef,
+    clearError, handleClose, handleSubmit }
+}
+
+export const CreateSecretDialog = (props: CreateSecretDialogProps) => {
+  const { open, pending, projects } = props
+  const { t, scopes, withheld, name, setName, value, setValue, scopeType, setScopeType, projectId, setProjectId,
+    locked, setLocked, userName, setUserName, webAddress, setWebAddress, note, setNote, formError, fieldErrors, nameRef,
+    clearError, handleClose, handleSubmit } = useCreateKey(props)
   return (
     <FormDialog
       cancelLabel={t('common.cancel')}
@@ -187,7 +192,7 @@ export const CreateSecretDialog = ({
       initialFocusRef={nameRef}
       noValidate
       onClose={handleClose}
-      onSubmit={(event) => { event.preventDefault(); void handleSubmit() }}
+      onSubmit={(event) => { event.preventDefault(); void handleSubmit({ name, note, userName, value, webAddress }) }}
       open={open}
       pending={pending}
       pendingLabel={t('common.saving')}

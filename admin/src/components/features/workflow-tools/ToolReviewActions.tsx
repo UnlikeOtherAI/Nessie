@@ -1,3 +1,4 @@
+import { isReviewable } from './tool-access'
 import { useTranslation } from 'react-i18next'
 import { useSetToolRegistryStatus } from '../../../facades/tool-grants/hooks'
 import type { McpToolRegistryRecord } from '../../../facades/tool-grants/hooks'
@@ -21,10 +22,7 @@ export const ToolReviewActions = ({ tool }: ToolReviewActionsProps) => {
   const { t } = useTranslation('workflowTools')
   const setStatus = useSetToolRegistryStatus()
 
-  if (tool.builtin || tool.mcpInstanceId === null) return null
-  // First-party products own their projections; the API
-  // refuses these ids, so offering the buttons would only produce a 409.
-  if (tool.managedProductSlug !== null) return null
+  if (!isReviewable(tool)) return null
 
   const apply = (status: 'active' | 'disabled') => {
     setStatus.mutate({ status, toolRegistryEntryIds: [tool.id] })

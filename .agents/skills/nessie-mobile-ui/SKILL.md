@@ -43,6 +43,6 @@ Stop and ask the developer before writing a new component or a one-off view. Say
 
 ## What the library does not cover
 
-Code editors, drag-and-drop boards, the terminal, the workflow canvas and spreadsheets keep their existing renderer or stay web pages. Raise a gap with the developer. For formatted messages, documents, email editing, trend charts and calendar lanes, see the proposed components and examples in the catalogue.
+Code editors, drag-and-drop boards, the terminal and spreadsheets keep their existing renderer or stay web pages. Raise a gap with the developer. For formatted messages, documents, email editing, trend charts, calendar lanes and workflow diagrams, see the proposed components and examples in the catalogue.
 
 Check existing SwiftUI, Compose and React Native screens for shared components before changing their presentation. Keep authentication, routing and file access in the host.

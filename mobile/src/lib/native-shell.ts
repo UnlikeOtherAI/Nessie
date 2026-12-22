@@ -1,3 +1,4 @@
+import { NATIVE_ADMIN_PAGES } from '@nessie/screen-bar'
 import type { AppIconVariant } from '../../modules/nessie-app-icon'
 import { IPHONE_TAB_BAR_HEIGHT } from './iphone-tab-bar'
 import { SCREEN_SECTIONS } from './navigation-tabs'
@@ -30,6 +31,7 @@ export type NativeShellInfo = {
    * Clients in a stack. Android draws them over the page, in the chat preview.
    */
   nativeDev?: string[]
+  nativeAdmin?: string[]
   /** The Projects screens this build draws natively (`ProjectsSection`). */
   nativeProjects?: string[]
   nativeFinance?: string[]
@@ -150,7 +152,13 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     && devSections.length > 0
   const projects = ((clients && info.formFactor !== 'large-phone-landscape') || previewPages || androidCompose)
     && projectsSections.length > 0
+  const admin = Object.keys(NATIVE_ADMIN_PAGES).filter(id =>
+    Array.isArray(info.nativeAdmin) && info.nativeAdmin.includes(id))
+  const adminSupported = info.app === 'nessie' && info.chatApiOrigin && admin.length > 0 && (
+    (info.platform === 'ios' && info.nativeStack && info.chatPreview && ['phone', 'ipad'].includes(info.formFactor))
+    || (info.platform === 'android' && info.androidPages === 2 && info.formFactor !== 'ipad'))
   const chatCapabilities = {
+    ...(adminSupported ? { nativeAdmin: admin } : {}),
     ...(info.androidPages && info.platform === 'android' && info.app === 'nessie' && info.chatApiOrigin
       && (info.formFactor === 'phone' || (info.androidPages === 2 && info.formFactor !== 'ipad'))
       ? { androidPages: info.androidPages === 2 ? 2 : 1, chatApiOrigin: info.chatApiOrigin,

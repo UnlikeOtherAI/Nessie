@@ -3,7 +3,9 @@ import {
   NATIVE_ROOM_RE, NATIVE_UUID_RE,
 } from '@nessie/screen-bar'
 import type { ChannelPanel } from '../../lib/interface/catalogue.generated'
-import { nativeStackForm, readNativeShellInfo, supportsConversationSections, type NativeShellInfo } from '../../lib/native-shell'
+import {
+  isNativeAdminRoute, nativeStackForm, readNativeShellInfo, supportsConversationSections, type NativeShellInfo,
+} from '../../lib/native-shell'
 export { NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE, isNativeInboxPath } from '@nessie/screen-bar'
 
 const nativeRoomTab = (tab: string, shell: NativeShellInfo | null): boolean => {
@@ -16,6 +18,7 @@ const nativeRoomTab = (tab: string, shell: NativeShellInfo | null): boolean => {
 }
 
 function acceptsQuery(path: string, search: string, shell: NativeShellInfo | null): boolean {
+  if (path.startsWith('/admin/') && path !== '/admin/finance') return isNativeAdminRoute(path + search, shell)
   const besideList = nativeStackForm(shell, 'dev') === 'pad' || shell?.formFactor === 'tablet'
   const room = NATIVE_ROOM_RE.test(path)
   const info = NATIVE_INFO_RE.test(path)
@@ -31,6 +34,37 @@ function acceptsQuery(path: string, search: string, shell: NativeShellInfo | nul
     if (room && search && (params.size !== 1 || tab === null)) return false
   }
   return hasAllowedNativeQuery(path, search, besideList)
+}
+
+// The controller consumes the one-time intent from the real router location. Never
+// put the pairing code or a confirmation token in a native address or screen.
+export function nativePresentationLocation<T extends { pathname: string; search: string; hash: string }>(location: T) {
+  if (location.pathname === '/admin/security') {
+    const params = new URLSearchParams(location.search)
+    if (params.has('authorize') || params.has('code')) {
+      params.delete('authorize')
+      params.delete('code')
+      return { ...location, search: params.size ? '?' + params.toString() : '' }
+    }
+  }
+  if (location.pathname === '/admin/personal/profile' && location.hash) {
+    const hash = new URLSearchParams(location.hash.slice(1))
+    if (hash.size === 1 && NATIVE_UUID_RE.test(hash.get('telephoneChallenge') ?? '')) {
+      return { ...location, hash: '' }
+    }
+  }
+  if (!['/admin/computers', '/admin/personal/computers'].includes(location.pathname)) return location
+  const params = new URLSearchParams(location.search)
+  if (location.hash) {
+    const hash = new URLSearchParams(location.hash.slice(1))
+    if (!params.has('accessChange') && !params.has('promotion')) return location
+    if (hash.size === 1 && hash.get('confirmationToken')) return { ...location, hash: '' }
+  }
+  if (params.has('create') && params.getAll('code').length === 1 && /^\d{8}$/.test(params.get('code') ?? '')) {
+    params.delete('code')
+    return { ...location, search: '?' + params.toString() }
+  }
+  return location
 }
 
 /** The preview understands chat routes, compose, alerts, info, research and message jumps natively. */

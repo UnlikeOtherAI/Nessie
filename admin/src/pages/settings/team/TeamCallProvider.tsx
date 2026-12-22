@@ -10,7 +10,7 @@ import { SettingsGroup, SettingsRow } from '../../../components/shared/SettingsR
 
 type CallProvider = TeamRecord['callProvider']
 
-const CALL_PROVIDERS: readonly CallProvider[] = [
+export const CALL_PROVIDERS: readonly CallProvider[] = [
   'google_meet',
   'jitsi',
   'microsoft_teams',
@@ -75,7 +75,7 @@ export const CallProviderSelect = ({ disabled, onChange, team }: CallProviderSel
  * team creates a link with it. It used to be one row of an organisation-wide
  * list of every team; the setting is the team's, so its home is too.
  */
-export const TeamCallProvider = ({ team }: { team: TeamRecord }) => {
+export const useTeamCallProvider = (team: TeamRecord) => {
   const { t } = useTranslation('settings')
   const updateProvider = useUpdateTeamCallProvider()
   const [error, setError] = useState<string | null>(null)
@@ -89,6 +89,11 @@ export const TeamCallProvider = ({ team }: { team: TeamRecord }) => {
     }
   }
 
+  return { t, changeProvider, updateProvider, error }
+}
+
+export const TeamCallProvider = ({ team }: { team: TeamRecord }) => {
+  const { t, changeProvider, updateProvider, error } = useTeamCallProvider(team)
   return (
     <SettingsGroup title={t('organization.calls')}>
       <SettingsRow description={t('organization.callsCreateLink', { provider: callProviderLabel(team.callProvider) })} title={t('organization.calls')}>

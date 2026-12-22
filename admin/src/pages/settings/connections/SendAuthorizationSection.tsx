@@ -33,18 +33,9 @@ class BoundaryHeld extends Error {}
  * box (or picks a starter), never on a pause mid-sentence; a note typed and
  * left on the screen is still sent when the row goes away.
  */
-const NOTE_REST_MS = 10 * 60_000
+export const NOTE_REST_MS = 10 * 60_000
 
-const GrantRow = ({
-  grant,
-  onRevoke,
-  revoking,
-}: {
-  grant: SendGrant
-  onRevoke: () => void
-  revoking: boolean
-}) => {
-  const { t, i18n } = useTranslation('settingsConnections')
+export function useSendBoundary(grant: SendGrant) {
   const update = useGrantSendAuthorization()
   const [boundary, setBoundary] = useState(grant.boundary ?? '')
   const autosave = useAutosave<{ boundary: string }>(async ({ boundary: note }) => {
@@ -60,6 +51,21 @@ const GrantRow = ({
   }, (_patch, error) => {
     if (!(error instanceof BoundaryHeld)) setBoundary(grant.boundary ?? '')
   })
+
+  return { boundary, setBoundary, autosave }
+}
+
+const GrantRow = ({
+  grant,
+  onRevoke,
+  revoking,
+}: {
+  grant: SendGrant
+  onRevoke: () => void
+  revoking: boolean
+}) => {
+  const { t, i18n } = useTranslation('settingsConnections')
+  const { boundary, setBoundary, autosave } = useSendBoundary(grant)
 
   return (
     <Row

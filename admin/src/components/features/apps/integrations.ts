@@ -176,4 +176,4 @@ export const integrationFor = (slug: string | undefined): Integration | null =>
     ? INTEGRATIONS[slug as DedicatedIntegrationSlug]
     : null
 
-export { integrationPath } from '../../../components/features/apps/integrations-shelf'
+export { integrationPath } from './integrations-shelf'

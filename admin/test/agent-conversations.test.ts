@@ -45,6 +45,8 @@ import {
 const uuid = (tail: string): string => `00000000-0000-4000-8000-00000000${tail}`
 
 await initializeLocalization()
+// The English status and calendar assertions below use British English on every worker.
+await i18n.changeLanguage('en-GB')
 const localeI18n = i18n.cloneInstance({ lng: 'cs' })
 await localeI18n.changeLanguage('cs')
 

@@ -11,6 +11,7 @@ import { createInstance, type i18n } from 'i18next'
 import { I18nextProvider } from 'react-i18next'
 
 import { WorkflowRunDetail } from '../src/components/features/workflows/WorkflowRunDetail.js'
+import { activateTeamContent, readTeamContentContext, retireTeamContent } from '../src/lib/team-content-context.js'
 import { workflowKeys } from '../src/facades/workflows/keys.js'
 import { catalogs, translationNamespaces } from './support/catalogs.js'
 import { initializeLocalization } from '../src/i18n/i18n.js'
@@ -63,7 +64,8 @@ const detail = (status: 'completed' | 'running' | 'failed'): WorkflowRunDetailRe
 
 const renderRun = (isWorkflowAdmin: boolean, status: 'completed' | 'running' | 'failed', language?: i18n) => {
   const queryClient = new QueryClient()
-  queryClient.setQueryData(workflowKeys.run(runId), detail(status))
+  activateTeamContent({ apiOrigin: 'https://example.test', userId: 'user', organizationId: 'org', teamId: 'team' })
+  queryClient.setQueryData(workflowKeys.run(runId, readTeamContentContext().generation), detail(status))
   const view =
     createElement(
       QueryClientProvider,
@@ -74,13 +76,19 @@ const renderRun = (isWorkflowAdmin: boolean, status: 'completed' | 'running' | '
         createElement(WorkflowRunDetail, { isWorkflowAdmin, workflowRunId: runId }),
       ),
     )
-  return renderToStaticMarkup(language ? createElement(I18nextProvider, { i18n: language }, view) : view)
+  try {
+    return renderToStaticMarkup(language ? createElement(I18nextProvider, { i18n: language }, view) : view)
+  } finally {
+    retireTeamContent()
+    queryClient.clear()
+  }
 }
 
 test('workflow readers can inspect a run without receiving mutation controls', () => {
   const active = renderRun(false, 'running')
   const terminal = renderRun(false, 'completed')
 
+  assert.match(active, />Run /)
   assert.doesNotMatch(active, />Cancel</)
   assert.doesNotMatch(active, />Skip</)
   assert.doesNotMatch(active, />Block</)

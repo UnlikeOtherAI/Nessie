@@ -4,7 +4,9 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import works.nessie.ui.LocalNessiePalette
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.Dispatchers
@@ -31,8 +33,20 @@ class PagesProbe : ComponentActivity() {
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, intent.data?.path.takeIf { financeScope })
         setContent {
+            val admin = remember { ExampleAdmin() }
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
+                "admin" -> when (intent.data?.path) {
+                    "/sessions" -> "/admin/computers/sessions"
+                    "/checklist" -> "/admin/agents/526d9dbf-5650-4410-98a9-000000000001/todo-templates/526d9dbf-5650-4410-98a9-000000000002"
+                    "/mailbox" -> "/admin/agents/526d9dbf-5650-4410-98a9-000000000001/mailbox"
+                    "/announcements" -> "/admin/advanced/announcements"
+                    "/push" -> "/admin/advanced/push"
+                    "/browsers" -> "/admin/advanced/browsers"
+                    "/templates" -> "/admin/advanced/agent-templates"
+                    "/notifications" -> "/admin/personal/notifications"
+                    else -> "/admin/agents"
+                }
                 "finance" -> when (intent.data?.path) {
                     "/issuer" -> "/admin/finance?section=issuer"
                     "/issuer-first" -> "/finance/live/issuer?entityId=$NEW_ISSUER_ENTITY"
@@ -125,7 +139,7 @@ class PagesProbe : ComponentActivity() {
             }
             val copy = words?.takeIf { it.launch == (path == "/launch") } ?: return@setContent
             PagesTheme(copy, emptyMap()) {
-                Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+                Box(Modifier.fillMaxSize().background(LocalNessiePalette.current.surface).safeDrawingPadding()) {
                     key(path) {
                         if (path == "/launch") {
                             ReturningHome(launch) { event, target ->
@@ -137,6 +151,7 @@ class PagesProbe : ComponentActivity() {
                             val session = remember(revision) {
                                 PageSession(PageRoute("test", path, team, "me", organization, revision,
                                     generation = "test", origin = "https://example.invalid",
+                                    adminScreen = if (path.startsWith("/admin/")) admin.screen(path) else null,
                                     sections = direct?.let {
                                         JSONObject("""{"id":"/channels/room/threads/proof","layout":"picker","controls":[
                                             {"id":"messages","label":"Messages","role":"choice"},
@@ -151,6 +166,9 @@ class PagesProbe : ComponentActivity() {
                                     if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target
+                                    } else if (id == "admin") {
+                                        admin.respond(target)
+                                        revision++
                                     } else if (id == "renew") revision++
                                     else if (id in setOf("back", "close", "confirm", "present-web")) back()
                                 }
@@ -263,6 +281,11 @@ private class ExampleTeam(
         delay(150)
         outbox.response(path, options["method"], body)?.let { return JSONObject().put("data", JSONObject(it)).toString() }
         val data = when (path.substringBefore('?')) {
+            "/api/v1/executors/browser-cloud/connections" -> {
+                if (body?.optString("projectId") != "proof") throw PageFailure("REFUSED")
+                check(body.optString("scope") == "platform" && body.optString("apiKey").isNotBlank())
+                """{"id":"accepted"}"""
+            }
             gate -> """{"id":"$approvalId","toolName":"ticket_comment_add","status":"$decision",
                 "canResolve":true,"context":{"publicationPreview":true}}"""
             "$gate/ticket-comment" -> {

@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict'
+
+export async function checkGoogle({ page, tap, visible, command, notice, base }) {
+  const address = base + '/admin/personal/google'
+  const id = '99999999-9999-4999-8999-999999999999'
+  let transfers = [{ id, incoming: true, address: 'studio@example.test', expiresAt: '2027-01-01T00:00:00Z' }]
+  const cancelled = []
+  const grants = []
+  const accounts = []
+  const reply = (route, data) => route.fulfill({ json: { data } })
+  await page.route('**/api/v1/identity/accounts?scope=me', route => reply(route, { accounts }))
+  await page.route('**/api/v1/comms/google/transfers', route => reply(route, { transfers }))
+  await page.route('**/api/v1/comms/google/transfers/*/cancel', route => {
+    cancelled.push(new URL(route.request().url()).pathname)
+    transfers = []
+    return reply(route, {})
+  })
+  await page.route('**/api/v1/comms/providers', route => reply(route, {
+    providers: [{ provider: 'google', available: true, approvedCapabilities: ['gmail.read', 'gmail.compose'] }],
+  }))
+  await page.route('**/api/v1/comms/connections/google/start', route => {
+    grants.push(route.request().postDataJSON().capabilities)
+    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+  })
+  await page.goto(address + '?error=access_denied&provider=google')
+  await visible('notice')
+  await page.waitForFunction(() => location.search === '')
+  await visible('cap-gmail.send')
+  await command('accept-0')
+  await tap('decline-0')
+  await page.waitForFunction(() => !window.probe.screen.items.some(row => row.id === 'decline-0'))
+  assert.deepEqual(cancelled, ['/api/v1/comms/google/transfers/' + id + '/cancel'])
+  await visible('cap-gmail.send')
+  assert.ok(await page.evaluate(() => window.probe.screen.items.some(row => row.id === 'cap-gmail.send'
+    && !row.checked && !row.run)))
+  await tap('cap-gmail.compose')
+  await page.waitForFunction(() => window.probe.screen.items.some(row => row.id === 'cap-gmail.compose' && !row.checked))
+  await tap('grant-selected')
+  await visible('consent-error')
+  assert.deepEqual(grants, [['gmail.read']])
+  accounts.push({ id: 'comms:' + id, kind: 'comms', service: 'google', serviceName: 'Google', purpose: 'mail',
+    label: 'alex@example.test', detail: null, scope: 'person', owner: { kind: 'person', isViewer: true, userId: id, displayName: 'Alex' },
+    status: { word: 'connected', remedy: 'none', sentence: 'Connected' }, capabilities: [], actions: [], integration: null,
+    agents: { rule: 'requester', count: null, canManage: false }, connectedAt: '2026-12-17T00:00:00Z', lastActiveAt: null })
+  await page.goto(address + '?connected=google')
+  await visible('notice')
+  await command('account-0')
+  await tap('connect')
+  await notice('cap-gmail.read')
+  await tap('cancel')
+  await page.waitForFunction(() => !window.probe.screen.sheet)
+  assert.equal(grants.length, 1)
+  const usedIn = { agents: [], browsers: [], projects: [], automations: [], hiddenCount: 1 }
+  const subject = encodeURIComponent(accounts[0].id)
+  const path = '**/api/v1/identity/accounts/' + subject
+  let allowed = false
+  const calls = []
+  const agent = { agentId: id, name: 'Jack', visibility: 'team', role: null, tools: 'off', allowed }
+  await page.route('**/api/v1/comms/mailbox-shares', route =>
+    reply(route, { teamName: 'Proof', canApprove: false, requests: [] }))
+  await page.route('**/api/v1/comms/connections', route => reply(route, { connections: [] }))
+  await page.route(path, route => reply(route, { account: accounts[0], usedIn }))
+  await page.route('**/api/v1/identity/accounts/access-check-capability', route => reply(route, { allowed: false }))
+  await page.route(path + '/agents', route => reply(route, { subjectId: accounts[0].id, canManage: true,
+    rule: 'listed', manageReason: null, toolsLabel: 'Gmail tools', agents: [{ ...agent, allowed }] }))
+  await page.route(path + '/agents/' + id, route => {
+    calls.push(route.request().postDataJSON())
+    allowed = calls.at(-1).allowed
+    return reply(route, { subjectId: accounts[0].id, agent: { ...agent, allowed } })
+  })
+  await page.route(path + '/mail-sync', route => reply(route, { canManage: false,
+    pollIntervalMinutes: 15, defaultPollIntervalMinutes: 10 }))
+  await tap('account-0')
+  await visible('hidden')
+  await tap('agents')
+  await tap(id)
+  await page.waitForFunction(id => window.probe.screen.sheet.items.some(row => row.id === id && row.checked), id)
+  assert.deepEqual(calls, [{ allowed: true }])
+  await tap('exit-panel')
+  await tap('sync')
+  await notice('every')
+  await tap('exit-panel')
+  await page.waitForFunction(() => !window.probe.screen.sheet)
+  assert.ok(await page.evaluate(() => window.probe.screen.items.every(row => row.id !== 'check')))
+  await page.route('**/api/v1/workflows/settings/scoped?*', route => reply(route, { settings: [] }))
+  await page.goto(base + '/admin/personal/accounts?connected=slack')
+  await visible('slack')
+  await visible('notice')
+  await page.waitForFunction(() => location.search === '?tab=chat')
+  await tap('tab', 'apps')
+  await visible('browse')
+  await tap('tab', 'mail')
+  await visible('calendar-help')
+  await visible('empty')
+  assert.ok(await page.evaluate(() => window.probe.screen.items.every(row => row.id !== 'account-0')))
+  await tap('google')
+  await visible('account-0')
+  assert.equal(grants.length, 1)
+}

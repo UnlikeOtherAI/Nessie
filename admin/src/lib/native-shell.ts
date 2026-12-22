@@ -14,12 +14,13 @@ import {
 } from '@nessie/schemas/team-interface'
 
 import { getBaseUrl } from './api-base-url'
-import { isAndroidPage, isComposePage, nativeFinanceSection } from '@nessie/screen-bar'
+import { isAndroidPage, isComposePage, nativeAdminPage, nativeFinanceSection } from '@nessie/screen-bar'
 import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
   androidPages?: 1 | 2
+  nativeAdmin?: string[]
   teamPicker?: 1
   channelsHome?: 1
   channelPanels?: 1
@@ -179,10 +180,20 @@ export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
       || (info.androidPages === 2 && ['phone', 'tablet', 'large-phone-landscape'].includes(info.formFactor ?? '')))
 }
 
+export function isNativeAdminRoute(address: string, info = readNativeShellInfo()): boolean {
+  const page = nativeAdminPage(address)
+  if (!page || info?.app !== 'nessie' || !Array.isArray(info.nativeAdmin) || !info.nativeAdmin.includes(page)) return false
+  return info.platform === 'android' ? info.androidPages === 2 && supportsAndroidPages(info)
+    : info.platform === 'ios' && supportsNativeStack(info)
+}
+
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
   if ((address === '/projects' || address.startsWith('/projects/'))
     && info?.androidPages === 2 && !info.nativeProjects?.length) return false
   const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')
+  if (address.startsWith('/admin/') && !finance) {
+    return info?.platform === 'android' && isNativeAdminRoute(address, info)
+  }
   if (finance && !info?.nativeFinance?.includes(finance)) return false
   if (info?.androidPages === 2 && !info.nativeDev?.includes('fleetDashboard')
     && /^\/dev\/builderella\/?\?/.test(address)) return false

@@ -10,7 +10,8 @@
     "where": {
       "title": "Hol találja",
       "text": [
-        "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong>."
+        "Nyissa meg a fiókmenüt → <strong>Az Ön beállításai</strong>.",
+        "iOS-en és Androidon előbb válaszd ki a csapatot, majd nyisd meg az <strong>Admin</strong> menüt. Ha nem látod, keresd a <strong>Továbbiak</strong> alatt. A csapatban kapott jogosultságaid határozzák meg, mely beállításokat módosíthatod."
       ],
       "items": [
         "<strong>Profil</strong> — hogyan jelenik meg.",

@@ -30,7 +30,7 @@ type PairAgentDialogProps = {
  * it still carries both steps — a code with nothing to decide is not a pairing,
  * and the decision is the whole point of typing one.
  */
-export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogProps) => {
+export function usePairAgent({ initialCode, onClose, open }: PairAgentDialogProps) {
   const { t } = useTranslation('settings')
   // Held compact (no dash): the input renders the grouping, and the server
   // normalises either shape.
@@ -102,6 +102,15 @@ export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogP
     )
   }
 
+  return { t, me, allTeams, code, setCode, decided, setDecided, actionError, setActionError, firstInput, complete,
+    pending, decide, teamAvatar, chooseAllTeams, selection, granted, mailboxes, setMailboxes, tenantReady, canReview,
+    close, submit, otherTeamCount }
+}
+
+export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogProps) => {
+  const { t, me, allTeams, code, setCode, decided, setDecided, actionError, setActionError, firstInput, complete,
+    pending, decide, teamAvatar, chooseAllTeams, selection, granted, mailboxes, setMailboxes, tenantReady, canReview,
+    close, submit, otherTeamCount } = usePairAgent({ initialCode, onClose, open })
   return (
     <Dialog
       description={t('pairedAgents.dialogDescription')}

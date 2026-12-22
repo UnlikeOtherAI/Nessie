@@ -85,6 +85,8 @@ export { NessieCalendarGrid } from './lists/NessieCalendarGrid'
 export type {
   NessieCalendarBlock, NessieCalendarLane, NessieCalendarSpan, NessieCalendarTick,
 } from './lists/NessieCalendarGrid'
+export { NessieWorkflowCanvas } from './screens/NessieWorkflowCanvas'
+export type { NessieWorkflowNode, NessieWorkflowLink, NessieWorkflowLabels } from './screens/NessieWorkflowCanvas'
 export { NessieTrendChart } from './lists/NessieTrendChart'
 export type { NessieTrendPoint, NessieTrendSeries } from './lists/NessieTrendChart'
 

@@ -10,7 +10,8 @@
     "where": {
       "title": "Onde encontrar",
       "text": [
-        "Abra o menu da sua conta → <strong>As suas definições</strong>."
+        "Abra o menu da sua conta → <strong>As suas definições</strong>.",
+        "No iOS e no Android, escolha sua equipe antes de abrir <strong>Admin</strong>. Se não vir essa opção, procure em <strong>Mais</strong>. Suas permissões nessa equipe determinam quais configurações você pode alterar."
       ],
       "items": [
         "<strong>Perfil</strong> — como aparece.",

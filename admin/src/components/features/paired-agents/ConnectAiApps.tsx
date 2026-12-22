@@ -5,7 +5,7 @@ import { Icon } from '../../primitives/icons'
 import { CopyField } from '../../shared/CopyField'
 import { Section } from '../../shared/PageBody'
 
-const GUIDE_HREF = 'https://nessie.works/docs/connect'
+export const GUIDE_HREF = 'https://nessie.works/docs/connect'
 
 /**
  * The address this deployment's MCP server answers on. It is the API's

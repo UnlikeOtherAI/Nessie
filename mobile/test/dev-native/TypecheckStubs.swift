@@ -4,6 +4,13 @@ import SwiftUI
 // them so it need not load the conversations, the Clients sections or the shell.
 typealias ChatAction = (String, String) -> Void
 
+struct NativeAdminPage<Catalog: View>: View {
+  let api: ChatAPI
+  let action: ChatAction
+  @ViewBuilder let catalog: () -> Catalog
+  var body: some View { catalog() }
+}
+
 func localizedText(_ key: String, table: String) -> String { key }
 func chatLocale() -> Locale { Locale(identifier: "en-GB") }
 func workDate(_ raw: String) -> Date? { ISO8601DateFormatter().date(from: raw) }

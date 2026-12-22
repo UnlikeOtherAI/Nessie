@@ -10,7 +10,8 @@
     "where": {
       "title": "Dove trovarle",
       "text": [
-        "Apri il menu del tuo account → <strong>Le tue impostazioni</strong>."
+        "Apri il menu del tuo account → <strong>Le tue impostazioni</strong>.",
+        "Su iOS e Android, scegli il team prima di aprire <strong>Admin</strong>. Se non vedi la voce, cercala in <strong>Altro</strong>. I tuoi permessi in quel team determinano quali impostazioni puoi modificare."
       ],
       "items": [
         "<strong>Profilo</strong> — come appari.",

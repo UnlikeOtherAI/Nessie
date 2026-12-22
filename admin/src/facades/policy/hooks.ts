@@ -13,14 +13,17 @@ export const PolicyDirectoryRuleSchema = PolicyRuleResponseSchema.extend({
 })
 export type PolicyRule = z.infer<typeof PolicyDirectoryRuleSchema>
 
-export const usePolicyRules = () =>
-  usePagedList<PolicyRule>({
+export const usePolicyRules = () => {
+  const { me } = useAuthSession()
+  return usePagedList<PolicyRule>({
     enabled: useIsSuperAdmin(),
     path: '/api/v1/workflows/policy/rules',
     preferenceKey: 'policy-rules',
-    queryKey: policyKeys.page,
+    queryKey: policyKeys.page(me?.user.id, me?.context.organizationId, me?.context.teamId),
+    gcTime: 0,
     schema: PolicyDirectoryRuleSchema.array(),
   })
+}
 
 export const useCreatePolicyRule = () => {
   const { me } = useAuthSession()

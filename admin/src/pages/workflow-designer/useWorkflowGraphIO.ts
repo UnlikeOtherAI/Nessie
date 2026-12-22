@@ -1,5 +1,5 @@
 import { useOpenRoute } from '../../navigation/useOpenRoute'
-import { readTeamContentContext } from '../../lib/team-content-context'
+import { isCurrentTeamContent, readTeamContentContext } from '../../lib/team-content-context'
 import i18n from '../../i18n/i18n'
 import { claimError } from '../../lib/claimed-errors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -34,6 +34,8 @@ import type {
 } from '../../lib/workflow-designer/types'
 
 type UseWorkflowGraphIoInput = {
+  templateId?: string
+  onCreated?: (id: string) => void
   nextInsertOffsetRef: MutableRefObject<number>
   isDraggingNode: boolean
   connections: WorkflowConnection[]
@@ -48,6 +50,8 @@ type UseWorkflowGraphIoInput = {
 }
 
 export const useWorkflowGraphIo = ({
+  templateId,
+  onCreated,
   nextInsertOffsetRef,
   isDraggingNode,
   connections,
@@ -64,7 +68,8 @@ export const useWorkflowGraphIo = ({
   const navigate = useOpenRoute()
   const queryClient = useQueryClient()
   const location = useLocation()
-  const { workflowTemplateId: routeWorkflowTemplateId } = useParams<{ workflowTemplateId?: string }>()
+  const params = useParams<{ workflowTemplateId?: string }>()
+  const routeWorkflowTemplateId = templateId ?? params.workflowTemplateId
   const [createdWorkflowId, setCreatedWorkflowId] = useState<string | undefined>(undefined)
   const workflowTemplateId = routeWorkflowTemplateId ?? createdWorkflowId
 
@@ -74,10 +79,14 @@ export const useWorkflowGraphIo = ({
     }
   }, [createdWorkflowId, routeWorkflowTemplateId])
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const {
-    data: workflowTemplate,
-    isLoading: isWorkflowTemplateLoading,
-  } = useWorkflowTemplate(workflowTemplateId, isOrganizationAdmin)
+  const template = useWorkflowTemplate(workflowTemplateId, isOrganizationAdmin)
+  const workflowTemplate = template.data?.id === workflowTemplateId && !template.isPlaceholderData
+    ? template.data : undefined
+  const isWorkflowTemplateLoading = template.isLoading
+  const [restoredId, restored] = useState<string>()
+  const [reload, setReload] = useState(0)
+  const [reloading, setReloading] = useState(false)
+  const saving = useRef(false)
   const createWorkflowTemplate = useCreateWorkflowTemplate()
   const updateWorkflowTemplate = useUpdateWorkflowTemplate()
 
@@ -171,7 +180,7 @@ export const useWorkflowGraphIo = ({
   ])
 
   useEffect(() => {
-    if (!workflowTemplateId || !workflowTemplate) {
+    if (!workflowTemplateId || !workflowTemplate || !isCurrentTeamContent(contentContext)) {
       return
     }
 
@@ -186,6 +195,8 @@ export const useWorkflowGraphIo = ({
     preservedStepsRef.current = parsedWorkflow.preservedSteps
     loadedStepOrderRef.current = parsedWorkflow.loadedStepOrder
     hydratedWorkflowIdRef.current = workflowTemplateId
+    restored(workflowTemplateId)
+    setReloading(false)
     expectedVersionRef.current = workflowTemplate.version
     setVersionConflict(false)
     setConnections(parsedWorkflow.connections)
@@ -210,12 +221,15 @@ export const useWorkflowGraphIo = ({
     setSelectedNodeId,
     setWorkflowName,
     workflowTemplate,
+    reload,
     workflowTemplateId,
   ])
 
   const persistWorkflow = useCallback(
     async (mode: 'auto' | 'manual' | 'overwrite') => {
-      if (isSavingWorkflow) {
+      if (reloading || (versionConflict && mode !== 'overwrite')
+        || isSavingWorkflow || saving.current || !isCurrentTeamContent(contentContext)
+        || (workflowTemplateId && hydratedWorkflowIdRef.current !== workflowTemplateId)) {
         return null
       }
       if (!hasWorkflowToSave) {
@@ -250,6 +264,7 @@ export const useWorkflowGraphIo = ({
       }
 
       let savedWorkflow
+      saving.current = true
       try {
         savedWorkflow = workflowTemplateId
           ? await updateWorkflowTemplate.mutateAsync({
@@ -278,7 +293,10 @@ export const useWorkflowGraphIo = ({
         // The banner owns this failure; the app-wide toast would repeat it.
         claimError(error)
         throw error
+      } finally {
+        saving.current = false
       }
+      if (!isCurrentTeamContent(contentContext)) return null
 
       expectedVersionRef.current = savedWorkflow.version
       lastFailedSignatureRef.current = null
@@ -295,8 +313,10 @@ export const useWorkflowGraphIo = ({
 
       if (!workflowTemplateId) {
         hydratedWorkflowIdRef.current = savedWorkflow.id
+        onCreated?.(savedWorkflow.id)
         setCreatedWorkflowId(savedWorkflow.id)
-        queryClient.setQueryData(workflowKeys.template(savedWorkflow.id), savedWorkflow)
+        restored(savedWorkflow.id)
+        queryClient.setQueryData(workflowKeys.template(savedWorkflow.id, contentContext.generation), savedWorkflow)
         void navigate(`/admin/automations/workflows/designer/${savedWorkflow.id}`, {
           replace: true,
           state: location.state ?? undefined,
@@ -311,7 +331,10 @@ export const useWorkflowGraphIo = ({
       createWorkflowTemplate,
       hasWorkflowToSave,
       isSavingWorkflow,
+      reloading,
+      versionConflict,
       navigate,
+      onCreated,
       nodes,
       queryClient,
       selectedNodeConfigError,
@@ -418,17 +441,24 @@ export const useWorkflowGraphIo = ({
 
   // The two answers to a refused save. "Take theirs" drops this designer's
   // graph and rehydrates from the server; "keep mine" saves unconditionally.
-  const takeTheirWorkflow = useCallback(() => {
-    // Clearing the hydration guard is what lets the refetched template seed the
-    // canvas again; without the invalidate there would be nothing new to seed.
+  const refetch = template.refetch
+  const takeTheirWorkflow = useCallback(async () => {
+    if (reloading || !isCurrentTeamContent(contentContext)) return
+    setReloading(true)
+    const result = await refetch()
+    if (!isCurrentTeamContent(contentContext)) return
+    if (result.isError || !result.data || result.data.id !== workflowTemplateId) {
+      setReloading(false)
+      setSaveError(i18n.t('loadWorkflowsError', { ns: 'workflows' }))
+      return
+    }
+    // Clear the guard only after a successful read. The version number and graph
+    // must move together, even if the refetch hit an identical cached response.
     hydratedWorkflowIdRef.current = null
     lastFailedSignatureRef.current = null
-    setVersionConflict(false)
-    clearWorkflowDraft(workflowTemplateId, contentContext)
-    void queryClient.invalidateQueries({
-      queryKey: workflowKeys.template(workflowTemplateId),
-    })
-  }, [contentContext, queryClient, workflowTemplateId])
+    setSaveError(null)
+    setReload(current => current + 1)
+  }, [contentContext, refetch, reloading, workflowTemplateId])
 
   const keepMyWorkflow = useCallback(
     () => persistWorkflow('overwrite').catch(() => undefined),
@@ -436,6 +466,10 @@ export const useWorkflowGraphIo = ({
   )
 
   return {
+    template,
+    reload,
+    reloading,
+    restored: !workflowTemplateId || restoredId === workflowTemplateId,
     keepMyWorkflow,
     takeTheirWorkflow,
     versionConflict,

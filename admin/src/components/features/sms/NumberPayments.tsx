@@ -15,8 +15,7 @@ const noneBegun: ReadonlySet<string> = new Set()
  * that pays, settles and refreshes on its own. In Add number a Done follows once every row has settled, and a
  * lone number opens its page as soon as it is added; elsewhere (a number's own page) the row is all there is.
  */
-export const NumberPayments = ({ operationIds, active = true, notice, onNumber, onAll, onCancelled,
-  begun = noneBegun }: {
+export type PaymentsProps = {
   operationIds: string[]; active?: boolean; notice?: ReactNode
   /** Payments whose purchase began in this session. */
   begun?: ReadonlySet<string>
@@ -26,7 +25,9 @@ export const NumberPayments = ({ operationIds, active = true, notice, onNumber, 
   onAll?: () => void
   /** Every payment ended without a number: back to choosing. */
   onCancelled?: () => void
-}) => {
+}
+
+export const useNumberPayments = ({ operationIds, onNumber, onAll, onCancelled }: PaymentsProps) => {
   const { t, i18n } = useTranslation('sms')
   const [settled, setSettled] = useState<Record<string, string | null>>({})
   const settle = useCallback((operationId: string, numberId: string | null) => setSettled((current) =>
@@ -39,6 +40,12 @@ export const NumberPayments = ({ operationIds, active = true, notice, onNumber, 
   const done = operationIds.every((id) => id in settled)
   const added = operationIds.map((id) => settled[id]).filter((id): id is string => Boolean(id))
   const finish = !added.length ? onCancelled : single ? onNumber && (() => onNumber(added[0]!)) : onAll
+  return { t, i18n, settle, quote, texts, single, done, added, finish }
+}
+
+export const NumberPayments = (props: PaymentsProps) => {
+  const { operationIds, active = true, notice, onNumber, begun = noneBegun } = props
+  const { t, i18n, settle, quote, texts, single, done, added, finish } = useNumberPayments(props)
   return <Section title={t('payment.title', { count: operationIds.length })}>
     <div className="grid min-w-0 gap-4">
       {notice}

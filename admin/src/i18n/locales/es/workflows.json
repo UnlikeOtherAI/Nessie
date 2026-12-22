@@ -184,6 +184,11 @@
   "canvasAria": "Lienzo del workflow",
   "emptyTitle": "Aún no hay pasos",
   "emptyHelp": "Empieza con un disparador: decide cuándo se ejecuta el workflow. Después añade lo que debe ocurrir a continuación.",
+  "mobile": {
+    "loop": "Volver al paso",
+    "reset": "Restablecer el zoom",
+    "connect": "Conectar desde"
+  },
   "zoomControls": "Zoom",
   "zoomIn": "Acercar",
   "zoomOut": "Alejar",

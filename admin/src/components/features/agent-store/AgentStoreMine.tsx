@@ -41,29 +41,7 @@ export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
   const dates = useStoreDates()
   const { data, isError, isPending } = useMyAgentListings(true)
 
-  const stateLabel = (row: AgentStoreMineRow, state: MineRowState): string => {
-    const labels: Record<MineRowState, string> = {
-      attention: t('mine.stateAttention'),
-      changes_requested: t('mine.stateChangesRequested'),
-      draft: t('mine.stateDraft'),
-      failed: t('mine.stateFailed'),
-      in_review: t('mine.stateInReview'),
-      listed_global: t('mine.stateListedGlobal'),
-      listed_organization: t('mine.stateListedOrganization'),
-      listed_team: t('mine.stateListedTeam'),
-      preparing: t('mine.statePreparing'),
-      ready: t('mine.stateReady'),
-      rejected: t('mine.stateRejected'),
-      removed: t('mine.stateRemoved'),
-      withdrawn: t('mine.stateWithdrawn'),
-    }
-    if (state !== 'attention' || !row.openVersion) return labels[state]
-    const parts = [
-      row.openVersion.toFix > 0 ? t('mine.stateAttentionFix', { count: row.openVersion.toFix }) : null,
-      row.openVersion.toDecide > 0 ? t('mine.stateAttentionDecide', { count: row.openVersion.toDecide }) : null,
-    ].filter(Boolean)
-    return `${labels.attention} — ${parts.join(' · ')}`
-  }
+  const stateLabel = useMineStateLabel()
 
   return (
     <div className="admin-page-body admin-content-page-body min-h-0 flex-1 overflow-y-auto px-0 py-4">
@@ -145,4 +123,33 @@ export const AgentStoreMine = ({ onPublishAgent }: AgentStoreMineProps) => {
       )}
     </div>
   )
+}
+
+export function useMineStateLabel() {
+  const { t } = useTranslation('agentStore')
+  const stateLabel = (row: AgentStoreMineRow, state: MineRowState): string => {
+    const labels: Record<MineRowState, string> = {
+      attention: t('mine.stateAttention'),
+      changes_requested: t('mine.stateChangesRequested'),
+      draft: t('mine.stateDraft'),
+      failed: t('mine.stateFailed'),
+      in_review: t('mine.stateInReview'),
+      listed_global: t('mine.stateListedGlobal'),
+      listed_organization: t('mine.stateListedOrganization'),
+      listed_team: t('mine.stateListedTeam'),
+      preparing: t('mine.statePreparing'),
+      ready: t('mine.stateReady'),
+      rejected: t('mine.stateRejected'),
+      removed: t('mine.stateRemoved'),
+      withdrawn: t('mine.stateWithdrawn'),
+    }
+    if (state !== 'attention' || !row.openVersion) return labels[state]
+    const parts = [
+      row.openVersion.toFix > 0 ? t('mine.stateAttentionFix', { count: row.openVersion.toFix }) : null,
+      row.openVersion.toDecide > 0 ? t('mine.stateAttentionDecide', { count: row.openVersion.toDecide }) : null,
+    ].filter(Boolean)
+    return `${labels.attention} — ${parts.join(' · ')}`
+  }
+
+  return stateLabel
 }

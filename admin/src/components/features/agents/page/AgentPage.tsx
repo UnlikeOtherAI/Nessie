@@ -47,7 +47,7 @@ import {
 import { useAgentConfigForm, type AgentCoreDocument } from './useAgentConfigForm'
 import { useAgentDesignAssistant } from './useAgentDesignAssistant'
 
-type ReadyProps = {
+export type AgentPageReadyProps = {
   agent: AgentRecord
   builtIn: boolean
   canEdit: boolean
@@ -64,8 +64,8 @@ type ReadyProps = {
  * fenced until the published pair arrives; the availability key then mounts
  * the form from those exact values without creating an unsaved edit.
  */
-const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, funding, onBack, onDeleted,
-  instructionsReadable }: ReadyProps) => {
+export function useAgentPage({ agent, builtIn, canEdit, coreDocuments, documents, funding,
+  instructionsReadable }: AgentPageReadyProps) {
   const { t } = useTranslation('agentPage')
   const managed = useManagedRunSources(agent.id, builtIn)
   const managedSources = managed.isSuccess && !managed.isFetching ? managed.data : []
@@ -88,10 +88,18 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     pageContext: agentPageAssistantContext(view, t),
     showTab: selectView,
   })
+  const manages = canEdit && !builtIn
+  const canAsk = manages && instructionsReadable && documents?.data?.core?.state !== 'draft_pending'
+    && view !== 'skills' && view !== 'memories'
+  return { t, managedSources, tabs, view, selectView, form, assistant, canAsk }
+}
+
+const AgentPageReady = (props: AgentPageReadyProps) => {
+  const { agent, builtIn, canEdit, documents, onBack, onDeleted } = props
+  const { t, managedSources, tabs, view, selectView, form, assistant, canAsk } = useAgentPage(props)
   const help = useHelpRail('agent-detail')
   const [, selectAssistant] = useTabParam('assistant', ['help', 'chat', 'page'] as const, 'page')
   const { t: agentsT } = useTranslation('agents')
-  const manages = canEdit && !builtIn
 
   const body = (() => {
     switch (view) {
@@ -145,7 +153,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
     <HelpRailLayout open={help.open} wide={help.wide}
       onOpen={() => { selectAssistant('page'); help.setOpen(true) }} onClose={() => help.setOpen(false)}
       rail={<HelpRail id="agent-detail-help" onClose={() => help.setOpen(false)}
-        assistant={manages && instructionsReadable && documents?.data?.core?.state !== 'draft_pending' && view !== 'skills' && view !== 'memories' ? {
+        assistant={canAsk ? {
           label: agentsT('designer.assistant'),
           content: <Suspense fallback={<Skeleton className="p-4" variant="feed" />}>
             <DesignerChat
@@ -173,7 +181,7 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
           avatarContext={{
             name: form.state.name,
             role: form.state.role.trim() || 'assistant',
-            systemPrompt: instructionsReadable ? form.state.systemPrompt : '',
+            systemPrompt: props.instructionsReadable ? form.state.systemPrompt : '',
           }}
           builtIn={builtIn}
           canEdit={canEdit}
@@ -208,6 +216,22 @@ const AgentPageReady = ({ agent, builtIn, canEdit, coreDocuments, documents, fun
   )
 }
 
+export function useAgentPageAccess(agent: AgentRecord) {
+  const canEdit = useCanEditAgent(agent)
+  const builtIn = isBuiltInAgent(agent)
+  // A built-in agent's document read is closed; its instructions come from
+  // the record it ships with.
+  const documents = useAgentDocuments(builtIn ? undefined : agent.id)
+  const modelOnly = builtIn || !canEdit
+  const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
+
+  const instructionsReadable = builtIn || (!documents.isError && !documents.isPending
+    && !documents.isPlaceholderData && documents.data?.space?.canRead !== false
+    && Boolean(documents.data?.coreDocuments))
+
+  return { canEdit, builtIn, documents, modelOnly, funding, instructionsReadable }
+}
+
 /**
  * One agent: About · Skills · To-dos · Sub-agents · Triggers · Advanced
  * (docs/plans/2026-09-26-admin-ux-overhaul.md §6.3). Whoever manages the
@@ -220,14 +244,7 @@ export const AgentPage = ({ agent, onBack, onDeleted }: {
   onBack: () => void
   onDeleted?: () => void
 }) => {
-  const canEdit = useCanEditAgent(agent)
-  const builtIn = isBuiltInAgent(agent)
-  // A built-in agent's document read is closed; its instructions come from
-  // the record it ships with.
-  const documents = useAgentDocuments(builtIn ? undefined : agent.id)
-  const modelOnly = builtIn || !canEdit
-  const funding = useAgentModelFunding(agent.id, agent.teamId ?? undefined, modelOnly)
-
+  const { canEdit, builtIn, documents, modelOnly, funding, instructionsReadable } = useAgentPageAccess(agent)
   if (modelOnly && funding.isPending) {
     return <div className="flex h-full min-h-0 flex-col">
       <AgentPageHeader agent={agent} builtIn={builtIn} canEdit={canEdit} onBack={onBack} />
@@ -235,9 +252,6 @@ export const AgentPage = ({ agent, onBack, onDeleted }: {
       <PageBody><Skeleton variant="detail" /></PageBody>
     </div>
   }
-
-  const instructionsReadable = builtIn || (!documents.isError && !documents.isPending
-    && !documents.isPlaceholderData && Boolean(documents.data?.coreDocuments))
 
   return (
     <DesignerAssistantPanelProvider>

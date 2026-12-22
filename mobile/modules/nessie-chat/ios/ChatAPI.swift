@@ -3,6 +3,8 @@ import Foundation
 
 final class ChatAPI: ObservableObject {
   @Published private(set) var sections: ChannelPanel?
+  @Published var adminScreen: AdminSnapshot?
+  let isAdminPage: Bool
   @Published var accounts: [ChatValue] = []
   private var preparation: Task<ChatDirectory, Error>?
   private(set) var preparedDirectory: ChatDirectory?
@@ -47,6 +49,7 @@ final class ChatAPI: ObservableObject {
       let generation = grant["generation"], !generation.isEmpty,
       let token = grant["token"], !token.isEmpty
     else { return nil }
+    isAdminPage = grant["adminPage"] != nil && path.hasPrefix("/admin/")
     self.sections = Self.sectionModel(grant)
     teamDirectoryJSON = grant["teams"] ?? "[]"
     self.teams =
@@ -372,19 +375,26 @@ extension ChatAPI {
     try check(response, for: req)
     return bytes
   }
-  func upload(_ bytes: Data, name: String, mime: String,
-              path: String = "/api/v1/knowledge/uploads") async throws -> ChatValue {
+  func upload(
+    _ bytes: Data, name: String, mime: String, path: String = "/api/v1/knowledge/uploads",
+    method: String = "POST", fields: [String: String] = [:]
+  ) async throws -> ChatValue {
     let boundary = UUID().uuidString
     let name = name.components(separatedBy: CharacterSet(charactersIn: "\"\\\r\n")).joined(
       separator: "_")
-    var req = try request(path, "POST")
+    var req = try request(path, method)
     req.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-    let disposition = "Content-Disposition: form-data; name=\"file\"; filename=\"\(name)\""
-    let head = Data("--\(boundary)\r\n\(disposition)\r\nContent-Type: \(mime)\r\n\r\n".utf8)
+    var head = Data()
+    for (key, value) in fields {
+      guard key.allSatisfy({ $0.isLetter || $0.isNumber }) else { throw URLError(.badURL) }
+      head.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"\(key)\"\r\n\r\n\(value)\r\n".utf8))
+    }
+    head.append(Data("--\(boundary)\r\nContent-Disposition: form-data; name=\"file\"; ".utf8))
+    head.append(Data("filename=\"\(name)\"\r\nContent-Type: \(mime)\r\n\r\n".utf8))
     let tail = Data("\r\n--\(boundary)--\r\n".utf8)
     let result: Data
     let response: URLResponse
-    if bytes.count > 256 * 1024 {
+    if method == "POST", bytes.count > 256 * 1024 {
       let bodyURL = FileManager.default.temporaryDirectory.appendingPathComponent("upload-\(boundary).tmp")
       defer { try? FileManager.default.removeItem(at: bodyURL) }
       var options: Data.WritingOptions = .withoutOverwriting

@@ -22,8 +22,7 @@ const EvidenceDraft = z.object({ kind: z.string(), attributes: z.record(z.string
  * A document the application needs. A ready document of an accepted type is used without asking and shows as
  * one row; the upload form appears only when nothing matches, or after Replace.
  */
-export const ApplicationDocument = ({ application, business, requirement, value, onChange, run, fields,
-  suggestedAddress, registeredCountry }: {
+export type DocumentProps = {
   application: SmsApplication; business: SmsBusiness; requirement: SmsApplication['requirements'][number]
   value: string; onChange: (id: string) => void; run: SmsApplicationDraft['run']
   /** The application's current answers; a document attribute the application also asks is taken from them. */
@@ -32,11 +31,19 @@ export const ApplicationDocument = ({ application, business, requirement, value,
   suggestedAddress?: SmsAddressSuggestion
   /** The country the business is registered in, which a new address starts in. */
   registeredCountry?: string
-}) => {
+}
+
+export const useApplicationDocument = ({ application, business, requirement, value, onChange, run,
+  fields }: DocumentProps) => {
   const { t, i18n } = useTranslation('sms')
   const upload = useSmsAction()
   const directory = useSmsDirectory()
-  const [error, setError] = useState<string>()
+  const [invalid, setInvalid] = useState<string>()
+  const [readFailed, setReadFailed] = useState(false)
+  const setError = (message: string | undefined) => {
+    setInvalid(message); setReadFailed(false)
+  }
+  const error = invalid ?? (readFailed ? t('documentReadFailed') : undefined)
   const [reading, setReading] = useState(false)
   const [adding, setAdding] = useState(false)
   const [file, setFile] = useState<File | null>(null)
@@ -73,20 +80,24 @@ export const ApplicationDocument = ({ application, business, requirement, value,
     recovery.setDraft({ kind, attributes: values }); void recovery.flush()
   }
   const complete = type && type.fields.every((field) => !field.required || attributes[field.key]?.trim())
-  const save = async () => {
-    if (!complete || !type || error) return
+  const save = async (selectedFile = file) => {
+    if (!complete || !type || invalid || reading || upload.isPending) return
+    setReadFailed(false)
+    upload.reset()
     setReading(true)
     const sentSignature = JSON.stringify(recovery.draft)
+    let readingFile = true
     try {
       const values = Object.fromEntries(type.fields.map((field) =>
         [field.key, field.type === 'address' ? [attributes[field.key]].filter(Boolean) : attributes[field.key] ?? '']))
-      const bytes = file && !smsReviewEnabled ? await smsDocumentContent(file) : undefined
+      const bytes = selectedFile && !smsReviewEnabled ? await smsDocumentContent(selectedFile) : undefined
       if (!mounted.current) return
+      readingFile = false
       await run(async (row) => {
         if (!mounted.current) return
-        const common = { revision: row.revision, name: file?.name ?? type.label, kind, attributes: values }
-        const body = smsReviewEnabled ? { ...common, size: file?.size ?? 0, type: file?.type ?? null }
-          : { ...common, ...(file ? { contentType: file.type, contentBase64: bytes } : {}) }
+        const common = { revision: row.revision, name: selectedFile?.name ?? type.label, kind, attributes: values }
+        const body = smsReviewEnabled ? { ...common, size: selectedFile?.size ?? 0, type: selectedFile?.type ?? null }
+          : { ...common, ...(selectedFile ? { contentType: selectedFile.type, contentBase64: bytes } : {}) }
         const result = await upload.mutateAsync({ path: 'applications/' + row.id + '/documents', body })
         if (!mounted.current || !result.id) return
         onChange(result.id)
@@ -98,11 +109,28 @@ export const ApplicationDocument = ({ application, business, requirement, value,
         }
       })
     } catch {
-      if (mounted.current) setError(t('documentReadFailed'))
+      // The application draft reports submission failures. File errors can be retried with the same selection.
+      if (mounted.current && readingFile) setReadFailed(true)
     } finally { if (mounted.current) setReading(false) }
   }
   const label = smsDocumentLabel(requirement, t, i18n.resolvedLanguage)
   const others = ready.filter((document) => document.id !== value)
+  const choose = (next: string) => {
+    recovery.setDraft({ kind: next, attributes: {} })
+    void recovery.flush()
+  }
+  return {
+    t, label, selected, adding, setAdding, others, kind, choose, type, answered, attributes, setAttributes,
+    complete, upload, reading, save, file, setFile, error, invalid, setError,
+  }
+}
+
+export const ApplicationDocument = (props: DocumentProps) => {
+  const { application, business, requirement, onChange, suggestedAddress, registeredCountry } = props
+  const {
+    t, label, selected, adding, setAdding, others, kind, choose, type, answered, attributes, setAttributes,
+    complete, upload, reading, save, file, setFile, error, invalid, setError,
+  } = useApplicationDocument(props)
   return <div role="group" aria-label={label} className="grid gap-3">
     {selected && !adding ? <div className="flex min-w-0 flex-wrap items-center gap-3">
       <span className="min-w-0 break-words font-medium">{selected.name}</span>
@@ -119,7 +147,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
     </Select>}
     {requirement.documentTypes.length > 1 && <FormField label={t('documentType')}>
       <Select value={kind} onChange={(event) => {
-        recovery.setDraft({ kind: event.target.value, attributes: {} }); void recovery.flush()
+        choose(event.target.value)
       }}>
         {requirement.documentTypes.map((row) => <option key={row.value} value={row.value}>
           {smsDocumentTypeName(row, t)}</option>)}
@@ -148,7 +176,7 @@ export const ApplicationDocument = ({ application, business, requirement, value,
     <div className="flex flex-wrap gap-3">{selected && <button type="button" className="admin-button admin-button-secondary"
       disabled={upload.isPending || reading} onClick={() => setAdding(false)}>{t('cancel')}</button>}
       <button type="button" className="admin-button admin-button-primary"
-        disabled={!complete || Boolean(error) || reading || upload.isPending} onClick={() => void save()}>
+        disabled={!complete || Boolean(invalid) || reading || upload.isPending} onClick={() => void save()}>
         {t(file ? 'uploadDocument' : 'saveDocument')}</button></div>
     </>}
     <SmsError error={error ?? (smsErrorMessage(upload.error))} />

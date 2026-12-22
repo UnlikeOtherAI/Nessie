@@ -1,0 +1,229 @@
+import { createPublishFixtures } from './native-publish-fixtures.mjs'
+import { createMailboxFixtures } from './native-mailbox-fixtures.mjs'
+import { createTodoFixtures } from './native-todo-fixtures.mjs'
+import { createTabletNavigationFixtures } from './tablet-sidebar-fixtures.mjs'
+
+// Shared with the installed shell fixture. The first export fails and the second
+// returns an entitled, complete document home. Nothing reaches a real account.
+export function createNativeAdminFixtures() {
+  const base = createTabletNavigationFixtures()
+  const date = '2026-12-18T14:10:00.000Z'
+  const id = n => '526d9dbf-5650-4410-98a9-' + String(n).padStart(12, '0')
+  const user = '66666666-6666-4666-8666-666666666666'
+  const agent = { id: id(1), name: 'Studio assistant', role: 'Illustration', status: 'idle', visibility: 'team',
+    ownerUserId: user, owner: { userId: user, displayName: 'Alex Example', ownerState: 'active' },
+    todosEnabled: true, channelIds: [], createdAt: date, updatedAt: date, lastActivityAt: date }
+  const page = { id: id(2), spaceId: id(3), title: 'First proof', summary: null, metadata: null,
+    kind: 'document', parentPageId: null, position: 0, status: 'draft', labels: [], latestVersion: null,
+    publishedVersion: null, publishedVersionId: null, childPageIds: [], revision: 1, organizationId: id(4),
+    projectId: id(5), visibility: 'private', sensitivityTier: 'normal', taskId: null, createdBy: user,
+    deletedAt: null, createdAt: date, updatedAt: date, sourceRef: 'fixture', visibilityReason: 'private',
+    policyChainTrace: [] }
+  const body = 'A blue map of Reykjavík.\n'
+  const access = { operator: false, protectedReads: 0, redraws: 0, reviewer: false, caseReads: 0,
+    conversationReads: 0, refuseCase: true, decisions: [] }
+  const review = { id: id(8), teamName: 'Example team', ageBand: null, reason: 'Review example',
+    openedAt: date, status: 'open', decision: null, decidedAt: null, withheld: true,
+    laterJudgements: 0, decisionNote: null, releasedAt: null, events: [] }
+  const report = { id: id(6), title: 'Choose an address', tools: ['mail'], expected: 'An address selector',
+    discovered: 'The account picker lists addresses', effort: 'Two steps', agentId: agent.id, userId: null,
+    teamId: id(7), organizationId: id(4), voiceSessionId: null, runId: null, createdAt: date,
+    embeddingStatus: 'indexed', embeddingModel: null, similarity: null }
+  const template = { key: 'desk', origin: 'added', live: 'none', revision: 4,
+    livePackage: null, publishedNumber: null, publishedAt: null, hasUnpublishedChanges: true,
+    check: null, skills: [], portraits: [], hasBuiltIn: false, updatedAt: date,
+    draft: { format: 1, interface: 'work', key: 'desk', lead: 'lead', minimumAge: null,
+      offeredTo: 'everyone', placement: 'store', summary: 'Answers questions.',
+      agents: [
+        { id: 'lead', name: 'Lead', instructions: 'Assign research.', personality: '', role: 'Editor' },
+        { id: 'finder', name: 'Finder', instructions: 'Find sources.', personality: '', role: 'Research',
+          settings: { todosEnabled: true }, tools: { on: ['read'], off: ['write'] } },
+      ], team: [{ from: 'lead', purpose: 'Find answers.', to: 'finder' }] } }
+  const templateWrites = []
+  const supervision = { member: id(50), thread: id(51), hidden: id(52), message: id(53),
+    admin: true, reads: [], fileReads: [] }
+  const templateChecks = []
+  const changes = []
+  let identity
+  const stats = { exports: 0, deletes: 0 }
+  const publishing = createPublishFixtures({ id, date, agent })
+  const mail = createMailboxFixtures({ id, date, agent })
+  const todos = createTodoFixtures({ agent, id, date, user })
+  const path = '/api/v1/agents/' + agent.id
+  const respond = (route, request) => {
+    const { pathname, searchParams } = new URL(request.url())
+    const result = (data, meta) => route.fulfill({ json: { data, meta } })
+    if (publishing.active) {
+      const handled = publishing.respond(request, result)
+      if (handled) return handled
+    }
+    if (mail.enabled) {
+      const handled = mail.respond(request, result)
+      if (handled) return handled
+    }
+    if (todos.active) {
+      const handled = todos.respond(request, result)
+      if (handled) return handled
+    }
+    if (pathname === '/api/auth/me') {
+      return base.respond({ fulfill(options) {
+        const result = options.json ?? JSON.parse(options.body)
+        if (access.archive || access.otherTeam) {
+          result.data.auth = { ...result.data.auth, providerId: 'unlikeotherai', providerType: 'uoa' }
+          result.data.uoaTeams = [{ active: true, label: 'Proof team', teamId: 'uoa-team',
+            organizationId: 'uoa-org', avatarTeamId: result.data.context.teamId }]
+          if (access.otherTeam) result.data.uoaTeams.push({ active: false, label: 'Other team',
+            teamId: 'other-uoa-team', organizationId: 'other-uoa-org' })
+        }
+        if (access.operator || !supervision.admin) {
+          result.data.user.superAdmin = access.operator
+          result.data.user.roleIds = [supervision.admin ? 'owner' : 'member']
+          result.data.user.safeguardingReviewer = access.reviewer
+        }
+        identity = result.data
+        return route.fulfill({ json: result })
+      } }, request)
+    }
+    if (pathname === '/api/auth/me/preferences' && request.method() === 'PATCH' && identity) {
+      const patch = request.postDataJSON()
+      changes.push(patch)
+      if (changes.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST' } } })
+      identity.user.preferences = { ...identity.user.preferences, ...patch }
+      return result(identity)
+    }
+    if (pathname === '/api/v1/agents/agent-templates') {
+      access.protectedReads++
+      return result({ templates: [{ key: 'desk', name: 'Lead', summary: template.draft.summary, placement: 'store',
+        interface: 'work', agentCount: 2, origin: 'added', live: 'none', hasUnpublishedChanges: true, updatedAt: date }] })
+    }
+    if (pathname === '/api/v1/agents/agent-templates/desk/check' && request.method() === 'POST') {
+      templateChecks.push(request.postDataJSON())
+      template.check = { state: 'clean', units: [], subjectKind: 'agent_package', id: id(17),
+        subjectId: id(18), completedAt: date, createdAt: date, digest: 'a'.repeat(64),
+        model: null, rubricVersion: 1, scannerVersion: 1 }
+      return result(template)
+    }
+    if (pathname === '/api/v1/agents/agent-templates/desk') {
+      access.protectedReads++
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (request.method() === 'PUT') {
+        templateWrites.push(request.postDataJSON())
+        return route.fulfill({ status: 409, json: { error: { code: 'AGENT_TEMPLATE_CHANGED' } } })
+      }
+      return result(template)
+    }
+    const supervisor = '/api/v1/identity/people/' + supervision.member + '/supervision'
+    if (pathname.startsWith(supervisor + '/')) {
+      const thread = supervision.thread
+      const part = pathname.slice(supervisor.length)
+      const root = '/conversations/' + thread
+      supervision.reads.push(part)
+      if (part === '/conversations') return result({ truncated: false, items: [
+        { threadId: thread, channelId: id(54), title: 'Proof notes', roomLabel: 'One draft',
+          kind: 'agent', agents: [{ id: agent.id, name: agent.name }], readableFrom: date,
+          lastMessageAt: date, unchecked: true },
+      ] })
+      if (part === '/memories') return result({ memoryService: 'unavailable', items: [
+        { id: 'memo', text: 'Prefers concise notes.', agent: null, source: 'nessie', channelId: id(54), createdAt: date },
+      ] })
+      if (part === root + '/messages') {
+        const row = { role: 'assistant', agentId: agent.id, threadId: thread, createdAt: date, attachmentCount: 1 }
+        return result([
+          { ...row, id: supervision.message, content: 'An example proof.' },
+          { ...row, id: id(55), restricted: true, content: 'RESTRICTED SENTINEL' },
+          { ...row, id: id(56), deletedAt: date, content: 'DELETED SENTINEL' },
+        ], { hasMore: false, nextCursor: null, prevCursor: null })
+      }
+      if (part === root + '/messages/' + supervision.message + '/attachments') return result([{
+        id: id(57), organizationId: id(4), kind: 'document', filename: 'proof.txt', mime: 'text/plain',
+        sizeBytes: '5', createdAt: date, hasThumbnail: false,
+      }])
+      if (part === root + '/attachments/' + id(57)) {
+        supervision.fileReads.push(part)
+        return route.fulfill({ status: 200, body: 'Proof', contentType: 'text/plain' })
+      }
+      return route.fulfill({ status: 404 })
+    }
+    const reviews = '/api/v1/identity/safeguarding/cases'
+    if (pathname === reviews || pathname.startsWith(reviews + '/')) {
+      access.caseReads++
+      if (!access.reviewer) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (pathname === reviews) return result({ uncheckedRuns: 1,
+        items: searchParams.get('status') === review.status ? [review] : [] })
+      const item = reviews + '/' + review.id
+      if (pathname === item && !access.refuseCase) return result(review)
+      if (pathname === item + '/conversation') {
+        access.conversationReads++
+        return result({ truncated: true, items: [{ id: id(9), speaker: { kind: 'member' },
+          createdAt: date, deleted: true, content: 'Example message.' }] })
+      }
+      if (pathname === item + '/decision' && request.method() === 'POST') {
+        const submission = request.postDataJSON()
+        access.decisions.push(submission)
+        Object.assign(review, { decision: submission.decision, status: 'decided', decisionNote: submission.note,
+          decidedAt: date, withheld: submission.conversation === 'keep_withheld' })
+        return result(review)
+      }
+      return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
+    }
+    const ledger = '/api/v1/billing-platform/ledger/'
+    if (pathname.startsWith(ledger)) {
+      access.protectedReads++
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      const key = searchParams.get('groupBy')
+      const tokens = { totalTokens: 23, totalInputTokens: 20, totalOutputTokens: 3, totalEstimatedCost: 1,
+        totalUnpricedTokens: 0, breakdowns: [{ key, inputTokens: 20, outputTokens: 3, totalTokens: 23,
+          estimatedCost: 1, unpricedTokens: 0 }] }
+      const fixtures = {
+        'tokens/summary': tokens,
+        'tokens/monthly-estimate': { daysElapsed: 1, daysInMonth: 31, projectedMonthlyCost: 31 },
+        'tokens/by-outcome': { outcomes: [{ outcome: 'completed', runCount: 1, totalTokens: 23, estimatedCost: 1 }] },
+        'files/summary': { currentAttachmentCount: 1, currentStoredBytes: 100, uploadBytes: 100, downloadBytes: 0,
+          totalTransferEvents: 1, totalTransferBytes: 100, breakdowns: [{ key: 'upload', bytes: 100, events: 1 }] },
+        'connectors/summary': { totalCalls: 1, totalCost: 0, breakdowns: [{ key, calls: 1, cost: 0 }] },
+      }
+      if (Object.hasOwn(fixtures, pathname.slice(ledger.length))) return result(fixtures[pathname.slice(ledger.length)])
+    }
+    const health = '/api/v1/billing-platform/ops/health'
+    const feedback = '/api/v1/billing-platform/ops/tool-feedback'
+    const redraw = '/api/v1/agents/super/agent-portraits/redraw'
+    if ([health, feedback, feedback + '/' + report.id, redraw].includes(pathname)) {
+      access.protectedReads++
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (pathname === feedback) return result({ reports: [report], total: 1, semanticAvailable: true })
+      if (pathname === feedback + '/' + report.id) return result(report)
+      if (pathname === redraw) {
+        if (request.method() === 'POST') access.redraws++
+        return result({ agents: 2, listingPortraits: 1, kept: 3 })
+      }
+      return result({
+        worker: { status: 'up', activeRunners: 2, lastHeartbeatAt: date, heartbeatAgeSeconds: 3 },
+        queue: { pending: 3, processing: 2, done: 1, dead: 0 }, deadJobs: [], deadLetters: { count: 0, recent: [] },
+        rateLimit: { deploymentWide: { available: false, source: 'rate_limit_buckets', buckets: [] },
+          thisInstance: { bootedAt: date, checks: 10, limited: 4, storeErrors: 0, limitedByBucket: {} } },
+      })
+    }
+    if (request.method() === 'GET') {
+      if (pathname === '/api/v1/executors/dev/features') return result({ otherSessions: false })
+      if (pathname === '/api/v1/executors/executor-sessions/catalog') return result({ sections: [] })
+      if (pathname === '/api/v1/agents') {
+        const tab = searchParams.get('listTab')
+        const rows = stats.deletes || (tab && tab !== 'shared') ? [] : [agent]
+        return result(rows, { total: rows.length, hasMore: false, nextCursor: null, prevCursor: null })
+      }
+      if (pathname === path + '/deletion-documents') {
+        stats.exports++
+        if (stats.exports === 1) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+        return result([{ id: page.spaceId, name: 'Studio', pageCount: 1 }])
+      }
+      if (pathname === '/api/v1/knowledge/spaces/' + page.spaceId + '/page-summaries') return result([page])
+      if (pathname === '/api/v1/knowledge/pages/' + page.id) return result({ ...page, latestVersion: { body } })
+    }
+    if (pathname === path && request.method() === 'DELETE' && searchParams.get('deleteDocuments') === 'true') {
+      stats.deletes++
+      return route.fulfill({ status: 204 })
+    }
+    return base.respond(route, request)
+  }
+  return { get organizationId() { return identity?.context.organizationId }, get teamId() { return identity?.context.teamId }, agent, body, page, stats, todos, mail, publishing, access, report, review, changes, templateWrites, templateChecks, supervision, respond }
+}

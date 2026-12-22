@@ -10,7 +10,8 @@
     "where": {
       "title": "在哪里找到",
       "text": [
-        "打开账户菜单 → <strong>你的设置</strong>。"
+        "打开账户菜单 → <strong>你的设置</strong>。",
+        "在 iOS 和 Android 上，先选择团队，再打开<strong>管理后台</strong>。如果找不到该选项，请在<strong>更多</strong>中查找。你在该团队中的权限决定了你可以更改哪些设置。"
       ],
       "items": [
         "<strong>个人资料</strong> — 你的显示方式。",

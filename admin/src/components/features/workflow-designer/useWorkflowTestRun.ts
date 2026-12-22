@@ -1,3 +1,5 @@
+import { isCurrentTeamContent } from '../../../lib/team-content-context'
+import { useTeamContentContext } from '../../../providers/useTeamContentContext'
 import { useTranslation } from 'react-i18next'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -41,6 +43,8 @@ export const useWorkflowTestRun = ({
   workflowTemplateId,
 }: UseWorkflowTestRunInput) => {
   const { t } = useTranslation('workflows')
+  const content = useTeamContentContext()
+  const pending = useRef(false)
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const installationsQuery = useWorkflowInstallations(isOrganizationAdmin)
   const installTemplate = useInstallWorkflowTemplate()
@@ -68,6 +72,7 @@ export const useWorkflowTestRun = ({
   const installationId = run?.installationId
   useEffect(() => {
     if (
+      !isOrganizationAdmin || !isCurrentTeamContent(content) ||
       !run ||
       run.status !== 'completed' ||
       !templateIdForSamples ||
@@ -88,7 +93,7 @@ export const useWorkflowTestRun = ({
       workflowRunId: run.id,
       workflowTemplateId: templateIdForSamples,
     })
-  }, [installationId, recordSamples, run, steps, templateIdForSamples])
+  }, [content, installationId, isOrganizationAdmin, recordSamples, run, steps, templateIdForSamples])
 
   const stepRunsByNodeId = useMemo(() => {
     const map = new Map<string, WorkflowStepRunRecord>()
@@ -99,6 +104,8 @@ export const useWorkflowTestRun = ({
   }, [steps])
 
   const startTestRun = useCallback(async () => {
+    if (pending.current || !isCurrentTeamContent(content) || !isOrganizationAdmin) return
+    pending.current = true
     setError(null)
     setIsStarting(true)
     setRunId(undefined)
@@ -111,7 +118,8 @@ export const useWorkflowTestRun = ({
         // `persistWorkflow` already surfaced the validation or save error in `saveError`.
         return
       }
-      const templateId = saved?.id ?? workflowTemplateId
+      if (!saved || !isCurrentTeamContent(content)) return
+      const templateId = saved.id
       if (!templateId) {
         setError(t('testRunNeedsStep'))
         return
@@ -132,6 +140,7 @@ export const useWorkflowTestRun = ({
       const installation =
         existing ?? (await installTemplate.mutateAsync({ workflowTemplateId: templateId }))
 
+      if (!isCurrentTeamContent(content)) return
       const startedRun = await startRun.mutateAsync({
         installationId: installation.id,
         input: {},
@@ -140,15 +149,17 @@ export const useWorkflowTestRun = ({
     } catch (caught) {
       setError(formErrorMessage(caught, t('testRunError')))
     } finally {
+      pending.current = false
       setIsStarting(false)
     }
   }, [
+    content,
+    isOrganizationAdmin,
     installTemplate,
     installationsQuery.data,
     persistWorkflow,
     startRun,
     t,
-    workflowTemplateId,
   ])
 
   const state: WorkflowTestRunState = isStarting

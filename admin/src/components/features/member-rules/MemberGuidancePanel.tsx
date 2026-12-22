@@ -20,7 +20,7 @@ export type RulesMember = {
  * supervised member, the lines for every supervised member of the team. Takes
  * only the member, so the family's Parents section can place it as it is.
  */
-export const MemberGuidancePanel = ({ member }: { member: RulesMember }) => {
+export function useMemberGuidancePanel(member: RulesMember) {
   const { copy, ready } = useMemberRulesCopy()
   const userId = member.userId
   const guidance = useMemberGuidance(userId)
@@ -30,9 +30,15 @@ export const MemberGuidancePanel = ({ member }: { member: RulesMember }) => {
   const memberChanges = useGuidanceLineChanges({ kind: 'member', userId: userId ?? '' })
   const teamChanges = useGuidanceLineChanges({ kind: 'supervised' })
   const { choices } = useMemberAgentChoices({ withAssistant: true })
-  if (!ready) return null
   const refusal = !userId ? 'not_signed_in' : guidance.data?.refusal
 
+  return { copy, ready, guidance, supervised, teamLines, memberChanges, teamChanges, choices, refusal }
+}
+
+export const MemberGuidancePanel = ({ member }: { member: RulesMember }) => {
+  const { copy, ready, guidance, supervised, teamLines, memberChanges, teamChanges, choices, refusal } =
+    useMemberGuidancePanel(member)
+  if (!ready) return null
   return (
     <section className="space-y-3 border-t border-[color:var(--sep)] pt-4" data-testid="member-guidance">
       <div className="space-y-1">

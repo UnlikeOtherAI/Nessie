@@ -58,6 +58,11 @@ export const size = {
   fab: 56,
   skeletonRow: 56,
   readableWidth: 560,
+  workflowWidth: 208,
+  workflowHeader: 56,
+  workflowPort: 26,
+  workflowHeight: 360,
+  workflowPadding: 48,
 } as const
 
 /** Opacities for states that dim what is already drawn. */

@@ -56,6 +56,11 @@ public enum NessieSize {
   public static let fab: CGFloat = 56
   public static let skeletonRow: CGFloat = 56
   public static let readableWidth: CGFloat = 560
+  public static let workflowWidth: CGFloat = 208
+  public static let workflowHeader: CGFloat = 56
+  public static let workflowPort: CGFloat = 26
+  public static let workflowHeight: CGFloat = 360
+  public static let workflowPadding: CGFloat = 48
 }
 
 /// Opacities for states that dim what is already drawn.

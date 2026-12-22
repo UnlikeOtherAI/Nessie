@@ -10,7 +10,7 @@ import { Row, RowList } from '../../shared/RowList'
  * thing itself; what the viewer may not see is counted and never named.
  */
 
-const REASON_KEY: Record<AccountDependentAgentReason, string> = {
+export const REASON_KEY: Record<AccountDependentAgentReason, string> = {
   acts_without_asking: 'usedAgentReasonSend',
   browser: 'usedAgentReasonBrowser',
   may_use: 'usedAgentReasonAllowed',

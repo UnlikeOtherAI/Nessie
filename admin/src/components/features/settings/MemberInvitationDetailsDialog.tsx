@@ -12,14 +12,10 @@ import { MemberSeatNotice, isSeatBillingError } from './MemberSeatNotice'
 import { invitationCancelledToast, invitationResentToast } from './member-roster-feedback'
 
 /** The pending invitation's actions share its exact team target at either scope. */
-export const MemberInvitationDetailsDialog = ({ invitation, canManage, onClose, scope, teamId }: {
-  invitation: TeamInvitationRecord | null
-  canManage: boolean
-  onClose: () => void
-  scope: MemberRosterScope
-  /** The team a team-scoped roster is showing, so resend and cancel reach its invitation. */
-  teamId?: string
-}) => {
+export function useInvitationActions({ invitation, canManage, onClose, scope, teamId }: {
+  invitation: TeamInvitationRecord | null; canManage: boolean; onClose: () => void
+  scope: MemberRosterScope; teamId?: string
+}) {
   const { t } = useTranslation('settings')
   const mutation = useMemberInvitationAction(scope, teamId)
   const { pushToast } = useToasts()
@@ -60,6 +56,20 @@ export const MemberInvitationDetailsDialog = ({ invitation, canManage, onClose, 
   const awaitingApproval = invitation?.approvalStatus === 'pending'
   const pendingAction = mutation.isPending ? mutation.variables?.action : undefined
   const teamName = invitation?.team?.name
+  return { t, mutation, error, confirmCancel, setConfirmCancel, name, act, awaitingApproval, pendingAction,
+    teamName }
+}
+
+export const MemberInvitationDetailsDialog = ({ invitation, canManage, onClose, scope, teamId }: {
+  invitation: TeamInvitationRecord | null
+  canManage: boolean
+  onClose: () => void
+  scope: MemberRosterScope
+  /** The team a team-scoped roster is showing, so resend and cancel reach its invitation. */
+  teamId?: string
+}) => {
+  const { t, mutation, error, confirmCancel, setConfirmCancel, name, act, awaitingApproval, pendingAction,
+    teamName } = useInvitationActions({ invitation, canManage, onClose, scope, teamId })
   return (
     <Dialog dismissDisabled={mutation.isPending} onClose={onClose} open={invitation !== null}
       title={t(confirmCancel ? 'members.invitationDetails.cancelTitle' : 'members.invitationDetails.title')}>

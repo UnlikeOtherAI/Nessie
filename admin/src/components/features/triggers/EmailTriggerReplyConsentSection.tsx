@@ -19,9 +19,7 @@ import { EmailReplyDurationSelect } from './EmailReplyDurationSelect'
  * (Save in the editor does the same); a request the agent made is answered
  * here with Allow or Decline. Approval is the owner's human route only.
  */
-export const EmailTriggerReplyConsentSection = ({ trigger, agentName }: {
-  trigger: AgentTriggerRecord; agentName: string
-}) => {
+export function useReplyConsent(trigger: AgentTriggerRecord) {
   const { t, i18n } = useTranslation('emailTriggerReplies')
   const email = emailStateFromTrigger(trigger)
   const senderAccount = email?.senderAccount
@@ -63,6 +61,16 @@ export const EmailTriggerReplyConsentSection = ({ trigger, agentName }: {
       ? new Date(current.expiresAt).toLocaleString(i18n.resolvedLanguage) : t('durationforever')] as const] : []),
     ...(live?.projectName ? [['project', live.projectName] as const] : []),
   ] : []
+  return { t, permission, error, conflict, reviewUrl, pending, current, from, to, rows, instructions, canApprove,
+    busy, setDuration, duration, press, action, off, senderAccount, projectId, setProjectId, projects, allow }
+}
+
+export const EmailTriggerReplyConsentSection = ({ trigger, agentName }: {
+  trigger: AgentTriggerRecord; agentName: string
+}) => {
+  const { t, permission, error, conflict, reviewUrl, pending, current, from, to, rows, instructions, canApprove,
+    busy, setDuration, duration, press, action, off, senderAccount, projectId, setProjectId, projects, allow } =
+    useReplyConsent(trigger)
   return <section className="grid gap-3" aria-labelledby="email-reply-permission-title">
     <SectionLabel as="h2" id="email-reply-permission-title">{t('title')}</SectionLabel>
     {permission.isPending ? <Skeleton label={t('loading')} variant="list" /> : null}

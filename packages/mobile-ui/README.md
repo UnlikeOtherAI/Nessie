@@ -17,6 +17,13 @@ Open the always-up-to-date interactive screenshot and component catalogue at
 [docs/design-system/mobile-ui/index.html](../../docs/design-system/mobile-ui/index.html)
 ([guide](../../docs/design-system/mobile-ui/README.md)).
 
+## Workflow canvas
+
+`NessieWorkflowCanvas` takes steps in logical points, labelled links and localised control labels.
+It owns the viewport and drag preview. Apply the final position or destination in the host.
+Tapping an output without dragging requests a destination picker. Omit move and connection
+callbacks for read-only use. See `example-workflow` for the editable diagram and step list.
+
 ## What is in the folder
 
 | Path | What it is |

@@ -1,25 +1,13 @@
-import { useTranslation } from 'react-i18next'
-import { useSmsAction } from '../../../facades/sms/hooks'
+import { useSmsOperation } from './useSmsOperation'
 import { smsErrorMessage } from '../../../facades/sms/error-message'
 import { SmsError } from './SmsPage'
 import { NumberPayments } from './NumberPayments'
 
 export const SmsOperation = ({ operation }: { operation: { id: string; kind: string; state: string } }) => {
-  const { t } = useTranslation('sms')
-  const action = useSmsAction()
-  if (operation.kind === 'acquire' && ['awaiting_payment', 'payment_cancellation_pending', 'cancelled'].includes(operation.state)) {
-    return <NumberPayments operationIds={[operation.id]} />
-  }
-  const pending = ['pending', 'dispatching', 'uncertain', 'reserved',
-    'acquisition_billing_pending', 'released_billing_pending'].includes(operation.state)
-  const resumable = operation.kind === 'routing'
-    || (operation.kind === 'submission' && ['pending', 'failed'].includes(operation.state))
-  const message = operation.state === 'released_billing_pending' ? 'payment.states.ending'
-    : operation.state === 'acquisition_billing_pending' ? 'payment.states.refund_required'
-    : operation.kind === 'routing' ? 'operationRoutingRecovery'
-    : operation.kind === 'submission' && operation.state === 'pending' ? 'operationSubmissionReady'
-      : operation.state === 'pending' ? 'operationReady' : pending ? 'operationPending' : 'operationFailed'
-  if (!pending && operation.state !== 'failed') return null
+  const state = useSmsOperation({ operation })
+  if (!state) return null
+  if (state.payment) return <NumberPayments operationIds={[operation.id]} />
+  const { t, action, message, resumable } = state
   return <div className="grid gap-3">
     <p role="status">{t(message)}</p>
     <div className="flex flex-wrap gap-3"><button className="admin-button admin-button-secondary" type="button"

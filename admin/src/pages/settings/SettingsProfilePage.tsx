@@ -33,8 +33,7 @@ const PROVIDER_DISPLAY_KEYS: Record<string, string> = {
 
 // Who you are here. The session this device holds is Security's (This
 // device), beside the other sessions and the programs signed in as you.
-export const SettingsProfilePage = () => {
-  const { t } = useTranslation('settings')
+export const useSettingsProfile = () => {
   const navigate = useOpenRoute()
   const { me, logout } = useAuthSession()
   const writesToClients = useSectionFeatures().enabled('comms')
@@ -57,13 +56,7 @@ export const SettingsProfilePage = () => {
     || teamsQuery.isError
     || providersQuery.isError
 
-  if (!me) {
-    return (
-      <SettingsPanel eyebrow={t('security.yourSettings')} pending title={t('profile.title')}>
-        {null}
-      </SettingsPanel>
-    )
-  }
+  if (!me) return null
 
   const organizationName = organization?.name ?? me.context.organizationId
   const teamName =
@@ -81,6 +74,31 @@ export const SettingsProfilePage = () => {
     me.auth.providerId
   const providerUrl = providerDescriptor?.url
 
+  const retry = () => {
+    void statusesQuery.refetch()
+    void organizationQuery.refetch()
+    void teamsQuery.refetch()
+    void providersQuery.refetch()
+  }
+  const signOut = () => void logout().then((outcome) =>
+    navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true }))
+  return { me, writesToClients, activeStatus, hasLoadError, retry, signOut,
+    organizationName, teamName, providerName, providerUrl }
+}
+
+export const SettingsProfilePage = () => {
+  const { t } = useTranslation('settings')
+  const profile = useSettingsProfile()
+  if (!profile) {
+    return (
+      <SettingsPanel eyebrow={t('security.yourSettings')} pending title={t('profile.title')}>
+        {null}
+      </SettingsPanel>
+    )
+  }
+
+  const { me, writesToClients, activeStatus, hasLoadError, retry, signOut,
+    organizationName, teamName, providerName, providerUrl } = profile
   return (
     <SettingsPanel
       eyebrow={t('security.yourSettings')}
@@ -91,12 +109,7 @@ export const SettingsProfilePage = () => {
           {t('profile.loadFailed')}{' '}
           <button
             className="underline"
-            onClick={() => {
-              void statusesQuery.refetch()
-              void organizationQuery.refetch()
-              void teamsQuery.refetch()
-              void providersQuery.refetch()
-            }}
+            onClick={retry}
             type="button"
           >
             {t('common.retry')}
@@ -120,8 +133,7 @@ export const SettingsProfilePage = () => {
           <SettingsRow layout="compact-action" title={t('profile.session')}>
             <button
               className="admin-button admin-button-secondary admin-button-compact"
-              onClick={() => void logout().then((outcome) =>
-                navigate(outcome === 'switched' ? '/channels' : '/login', { replace: true }))}
+              onClick={signOut}
               type="button"
             >
               {t('profile.signOut')}

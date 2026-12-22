@@ -80,9 +80,9 @@ const customWords = (style: AgentAvatarStyle): string => (style.preset === 'cust
  * is sent once it has words. Anybody else sees the style in force, greyed, and
  * whom to ask.
  */
-export const PortraitStylePanel = ({
-  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, organisation, owner, redraw,
-}: PortraitStylePanelProps) => {
+export const usePortraitChoice = ({
+  canManage, level, onLevelChange, onOrganisationChange, organisation, owner,
+}: Omit<PortraitStylePanelProps, 'contacts' | 'failed' | 'redraw'>) => {
   const { t } = useTranslation('settings')
   const style = level?.style ?? null
   const styleKey = style ? JSON.stringify(style) : 'none'
@@ -138,6 +138,25 @@ export const PortraitStylePanel = ({
   const locked = canManage && level?.lockReason != null
   const lockReason = !locked ? null
     : organisation && teamName ? t('portraits.lockedAbove', { team: teamName }) : level?.lockReason ?? null
+  const follow = () => {
+    setCustomOpen(false)
+    autosave.save({ level: { choice: 'inherit', custom: '' } })
+  }
+  const describe = (custom: string) => {
+    setDraft(custom)
+    autosave.saveAfterRest({ level: { choice: 'custom', custom } })
+  }
+  return { t, style, choose, customOpen, draft, describe, autosave, teamName,
+    inherits, locked, lockReason, canFollow, follow }
+}
+
+export const PortraitStylePanel = ({
+  canManage, contacts, failed, level, onLevelChange, onOrganisationChange, organisation, owner, redraw,
+}: PortraitStylePanelProps) => {
+  const { t, style, choose, customOpen, draft, describe, autosave,
+    teamName, inherits, locked, lockReason, canFollow, follow } = usePortraitChoice({
+    canManage, level, onLevelChange, onOrganisationChange, organisation, owner,
+  })
   const reader = canManage ? null : (
     <AdministratorContact names={contacts} what={t('portraits.readerOnly')} />
   )
@@ -181,10 +200,7 @@ export const PortraitStylePanel = ({
                         autoFocus={style.preset !== 'custom'}
                         maxLength={AGENT_AVATAR_STYLE_MAX_LENGTH}
                         onBlur={autosave.flush}
-                        onChange={(event) => {
-                          setDraft(event.target.value)
-                          autosave.saveAfterRest({ level: { choice: 'custom', custom: event.target.value } })
-                        }}
+                        onChange={(event) => describe(event.target.value)}
                         placeholder={t('portraits.customPlaceholder')}
                         rows={2}
                         value={draft}
@@ -196,10 +212,7 @@ export const PortraitStylePanel = ({
               {canFollow && organisation?.style ? (
                 <button
                   className="w-fit text-left text-sm text-[color:var(--lnk)] hover:underline"
-                  onClick={() => {
-                    setCustomOpen(false)
-                    autosave.save({ level: { choice: 'inherit', custom: '' } })
-                  }}
+                  onClick={follow}
                   type="button"
                 >
                   {t('portraits.followOrganisation', { style: portraitStyleName(organisation.style, t) })}

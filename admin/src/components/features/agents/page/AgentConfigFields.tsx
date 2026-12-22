@@ -133,16 +133,7 @@ export const AgentMannerFields = ({ form, readOnly }: FieldsProps) => (
 // effort — how hard the model thinks per turn — on that provider's own scale.
 // It never implies a spend ceiling. A level's Thinking is relative to the
 // level and sits under the level itself (`LevelNotes`).
-export const AgentModelFields = ({
-  agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
-}: FieldsProps & {
-  agentId?: string
-  /** False where the capability section already is the model field (`capabilityIsModelField`). */
-  includeModel?: boolean
-  /** False where effort, working context and voice are drawn elsewhere, folded under More options. */
-  includeOptions?: boolean
-  modelFieldId?: string
-}) => {
+export function useAgentModelFields(form: AgentConfigForm) {
   const { t } = useTranslation('agentPage')
   const personalPlan = form.state.provider === 'executor/chatgpt'
   // A tier is a model and the effort it runs at, so effort is a choice only on a person's own model.
@@ -156,6 +147,20 @@ export const AgentModelFields = ({
     ...(personalPlan || form.state.effort === 'max'
       ? [{ hint: t('config.effortHints.max'), label: t('config.efforts.max'), value: 'max' as const }] : []),
   ]
+  return { t, personalPlan, ownModel, efforts }
+}
+
+export const AgentModelFields = ({
+  agentId, form, includeModel = true, includeOptions = true, modelFieldId, readOnly,
+}: FieldsProps & {
+  agentId?: string
+  /** False where the capability section already is the model field (`capabilityIsModelField`). */
+  includeModel?: boolean
+  /** False where effort, working context and voice are drawn elsewhere, folded under More options. */
+  includeOptions?: boolean
+  modelFieldId?: string
+}) => {
+  const { t, personalPlan, ownModel, efforts } = useAgentModelFields(form)
   return (
   <div className="grid gap-5">
     {includeModel ? <AgentModelField

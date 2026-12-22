@@ -26,7 +26,7 @@ export const LOCAL_ROLE_OPTIONS = [
   { value: 'viewer' },
 ] as const
 
-const roleWord = (role: string): string =>
+export const roleWord = (role: string): string =>
   role === 'owner' || LOCAL_ROLE_OPTIONS.some((option) => option.value === role)
     ? i18n.t(`people.${role}`, { ns: 'settings' })
     : role

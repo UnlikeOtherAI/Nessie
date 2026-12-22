@@ -1,8 +1,5 @@
-import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
 import type { SmsNumber } from '../../../facades/sms/contracts'
-import { useEndTelephoneCall, useStartTelephoneCall,
-  useTelephoneCalls, useTransferTelephoneCall } from '../../../facades/voice/telephone-calls'
+import { E164, useNumberCalls } from './useNumberCalls'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { DataTable } from '../../shared/DataTable'
 import { FormField } from '../../shared/FormField'
@@ -10,32 +7,10 @@ import { Input } from '../../shared/FormControls'
 import { Section } from '../../shared/PageBody'
 import { TelephoneCallHistory } from '../voice/TelephoneCallHistory'
 import { telephoneCallStatusLabel } from '../voice/telephone-call-status'
-import { useFullTeamRoster } from '../../../facades/users/team-members'
-
-const E164 = /^\+[1-9][0-9]{6,14}$/
-
-/** A number's Calls doorway: current state and one explicit domestic dial action. */
 export const NumberCalls = ({ number }: { number: SmsNumber }) => {
-  const { t, i18n } = useTranslation('sms')
-  const calls = useTelephoneCalls(number.canManage)
-  const forNumber = calls.data?.calls.filter(call => call.fromNumber === number.number
-    || call.toNumber === number.number) ?? []
-  const roster = useFullTeamRoster(number.teamId, 'all', number.canManage
-    && forNumber.some(call => Boolean(call.participantSubject)))
-  const names = new Map(roster.data?.map(person => [person.uoaSub, person.displayName ?? person.uoaSub]) ?? [])
-  const start = useStartTelephoneCall()
-  const end = useEndTelephoneCall()
-  const transfer = useTransferTelephoneCall()
-  const [destination, setDestination] = useState('')
-  const [idempotencyKey, setIdempotencyKey] = useState(() => crypto.randomUUID())
-  const [transferCallId, setTransferCallId] = useState<string | null>(null)
-  const [transferTo, setTransferTo] = useState('')
-  const [transferKey, setTransferKey] = useState(() => crypto.randomUUID())
-  const [historyCallId, setHistoryCallId] = useState<string | null>(null)
-  const date = (value: string) => new Intl.DateTimeFormat(i18n.resolvedLanguage || 'en-GB', {
-    dateStyle: 'medium', timeStyle: 'short',
-  }).format(new Date(value))
-  const canStart = number.canManage && number.voiceAllowed && ['active', 'setup'].includes(number.status)
+  const { t, calls, forNumber, names, start, end, transfer, destination, setDestination, transferCallId,
+    setTransferCallId, transferTo, setTransferTo,
+      historyCallId, setHistoryCallId, date, canStart, place, forward } = useNumberCalls(number)
   return <Section title={t('callsTitle')}>
     {!number.voiceAllowed ? <p className="text-sm text-[color:var(--tx2)]">
       {t('callSelectResponder')}
@@ -43,11 +18,7 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
     {canStart ? (
       <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
         event.preventDefault()
-        const to = destination.trim()
-        if (!E164.test(to)) return
-        start.mutate({ numberId: number.id, to, idempotencyKey }, {
-          onSuccess: () => { setDestination(''); setIdempotencyKey(crypto.randomUUID()) },
-        })
+        place(destination)
       }}>
         <FormField id="number-call-to" label={t('callDestination')}>
           <Input autoComplete="tel" onChange={(event) => setDestination(event.target.value)}
@@ -115,11 +86,7 @@ export const NumberCalls = ({ number }: { number: SmsNumber }) => {
       ]} />}
     {transferCallId ? <form className="flex flex-wrap items-end gap-3" onSubmit={(event) => {
       event.preventDefault()
-      const to = transferTo.trim()
-      if (!E164.test(to)) return
-      transfer.mutate({ callId: transferCallId, to, idempotencyKey: transferKey }, {
-        onSuccess: () => { setTransferCallId(null); setTransferTo(''); setTransferKey(crypto.randomUUID()) },
-      })
+      forward(transferTo)
     }}>
       <FormField id="call-transfer-to" label={t('callTransferDestination')}>
         <Input autoComplete="tel" onChange={event => setTransferTo(event.target.value)}

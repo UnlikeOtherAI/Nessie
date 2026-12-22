@@ -6,7 +6,7 @@ import type { CountryFeature } from '../../../facades/sms/country-choices'
 
 const drawings = { calls: Phone, sms: MessageSquare, mobile: Smartphone, local: MapPin, national: Flag,
   'toll-free': Ticket }
-const labelKeys = {
+export const countryFeatureKeys = {
   calls: 'countryPicker.calls', sms: 'countryPicker.sms', mobile: 'countryPicker.mobile', local: 'countryPicker.local',
   national: 'countryPicker.national', 'toll-free': 'countryPicker.tollFree',
 } as const
@@ -17,7 +17,7 @@ export const NumberCountryOption = ({ id, country, name, selected, active, keybo
 }) => {
   const { t } = useTranslation('sms')
   const [hint, setHint] = useState<CountryFeature | null>(null)
-  const labels = features.map((feature) => t(labelKeys[feature])).join(', ')
+  const labels = features.map((feature) => t(countryFeatureKeys[feature])).join(', ')
   const columns = features.length > 4 ? 3 : Math.min(2, features.length)
   return <div aria-label={name} aria-description={[labels, detail].filter(Boolean).join('. ') || undefined}
     aria-selected={selected} id={id} role="option" data-active={active}
@@ -36,7 +36,7 @@ export const NumberCountryOption = ({ id, country, name, selected, active, keybo
       style={{ gridTemplateColumns: 'repeat(' + columns + ', 1.5rem)' }}>
       {features.map((feature) => {
         const Drawing = drawings[feature]
-        return <span key={feature} data-country-feature={feature} aria-label={t(labelKeys[feature])} role="img"
+        return <span key={feature} data-country-feature={feature} aria-label={t(countryFeatureKeys[feature])} role="img"
           className="flex h-6 w-6 items-center justify-center rounded hover:bg-[color:var(--overlay)]"
           onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHint(feature) }}
           onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHint(null) }}
@@ -46,7 +46,7 @@ export const NumberCountryOption = ({ id, country, name, selected, active, keybo
       })}
       {hint && <span role="tooltip" className={['pointer-events-none absolute right-full top-1/2 mr-1 -translate-y-1/2',
         'w-max max-w-44 rounded-md border border-[color:var(--sep)] bg-[color:var(--panel)] px-2 py-1',
-        'text-xs font-medium text-[color:var(--tx)] shadow-md'].join(' ')}>{t(labelKeys[hint])}</span>}
+        'text-xs font-medium text-[color:var(--tx)] shadow-md'].join(' ')}>{t(countryFeatureKeys[hint])}</span>}
     </span>}
   </div>
 }

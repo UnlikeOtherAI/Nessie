@@ -18,9 +18,8 @@ import { DataTable } from '../../shared/DataTable'
 import { FormError } from '../../shared/FormActions'
 import { ExecutionIssuerReviewFlow } from './ExecutionIssuerReviewFlow'
 
-const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }: {
-  executorId: string; enrollmentId?: string; signal: AbortSignal
-  onSelect: (id: string) => void; onClose: () => void
+export const useExecutionPanel = ({ executorId, enrollmentId, signal, onSelect }: {
+  executorId: string; enrollmentId?: string; signal: AbortSignal; onSelect: (id: string) => void
 }) => {
   const { t, i18n } = useTranslation('executors')
   const now = useNow(1_000)
@@ -44,10 +43,20 @@ const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }
     facade.request.mutate(input, { onSuccess: row => onSelect(row.enrollmentId),
       onError: () => setError(t('retainedImport.requestFailed')) })
   }
+  const team = (!teams.isError && teams.data?.find(team => team.id === me?.context.teamId)?.name)
+    || t('retainedImport.currentTeam')
+  return { t, i18n, now, computer, team, facade, request, error }
+}
+
+const EnrollmentPanel = ({ executorId, enrollmentId, signal, onSelect, onClose }: {
+  executorId: string; enrollmentId?: string; signal: AbortSignal
+  onSelect: (id: string) => void; onClose: () => void
+}) => {
+  const { t, i18n, now, computer, team, facade, request, error } =
+    useExecutionPanel({ executorId, enrollmentId, signal, onSelect })
   if (computer.data && !computer.isError && enrollmentId) return <ExecutionIssuerReviewFlow
     facade={facade} enrollmentId={enrollmentId} computer={computer.data.label}
-    team={(!teams.isError && teams.data?.find(team => team.id === me?.context.teamId)?.name)
-      || t('retainedImport.currentTeam')} onClose={onClose} />
+    team={team} onClose={onClose} />
   return <Dialog open title={t('executionIssuer.title')} dismissDisabled={facade.request.isPending} onClose={onClose}>
     <div data-nessie-private="human-approval" data-testid="execution-issuer-list" className="grid gap-4">
       <p>{t('executionIssuer.explanation')}</p>
@@ -97,7 +106,7 @@ const EnrollmentScope = (props: Omit<Parameters<typeof EnrollmentPanel>[0], 'sig
 /** Existing Computer → Sessions home. URL state restores the exact review;
  * no new navigation surface, browser authority or persisted approval copy.
  */
-export const ExecutionIssuerDoorway = ({ executorId, windows }: { executorId: string; windows?: boolean }) => {
+export const useExecutionDoorway = () => {
   const { t } = useTranslation('executors')
   const context = useTeamContentContext()
   const location = useLocation()
@@ -114,6 +123,11 @@ export const ExecutionIssuerDoorway = ({ executorId, windows }: { executorId: st
     if (value) next.set('executionEnrollment', value)
     return next
   }, { replace: true, state: location.state })
+  return { t, context, id, invalid, open, select }
+}
+
+export const ExecutionIssuerDoorway = ({ executorId, windows }: { executorId: string; windows?: boolean }) => {
+  const { t, context, id, invalid, open, select } = useExecutionDoorway()
   if (windows === false && !open) return null
   return <div data-nessie-private="human-approval">
     <button type="button" className="admin-button admin-button-secondary" onClick={() => select()}>

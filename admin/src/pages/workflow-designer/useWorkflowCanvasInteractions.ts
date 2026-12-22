@@ -56,6 +56,28 @@ export type WorkflowNodeDragState = {
 
 const DRAG_THRESHOLD = 3
 
+export function useWorkflowGraphEdits({ nodes, connections, setNodes, setConnections }:
+  Pick<UseWorkflowCanvasInteractionsInput, 'nodes' | 'connections' | 'setNodes' | 'setConnections'>) {
+  const moveNode = useCallback((nodeId: string, x: number, y: number) => {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return
+    setNodes((current) => current.map((node) => node.id === nodeId
+      ? { ...node, x: Math.round(x), y: Math.round(y) } : node))
+  }, [setNodes])
+  const connectNodes = useCallback((candidate: WorkflowConnectionCandidate) => {
+    const source = nodes.find((node) => node.id === candidate.fromNodeId)
+    const target = nodes.find((node) => node.id === candidate.toNodeId)
+    if (!source || !target || target.type === 'trigger'
+      || (source.type === 'classifier' ? !listWorkflowClassifierOutcomes(source.config)
+        .some((outcome) => !outcome.stops && outcome.id === candidate.fromPort) : Boolean(candidate.fromPort))
+      || isInvalidWorkflowConnection(candidate, connections)) return false
+    setConnections((current) => isInvalidWorkflowConnection(candidate, current) ? current
+      : [...current, { ...candidate, id: crypto.randomUUID() }])
+    return true
+  }, [connections, nodes, setConnections])
+
+  return { moveNode, connectNodes }
+}
+
 export const useWorkflowCanvasInteractions = ({
   connections,
   setConnections,
@@ -77,22 +99,7 @@ export const useWorkflowCanvasInteractions = ({
     setSelectedNodeId(nodeId)
     return true
   }
-  const moveNode = useCallback((nodeId: string, x: number, y: number) => {
-    if (!Number.isFinite(x) || !Number.isFinite(y)) return
-    setNodes((current) => current.map((node) => node.id === nodeId
-      ? { ...node, x: Math.round(x), y: Math.round(y) } : node))
-  }, [setNodes])
-  const connectNodes = useCallback((candidate: WorkflowConnectionCandidate) => {
-    const source = nodes.find((node) => node.id === candidate.fromNodeId)
-    const target = nodes.find((node) => node.id === candidate.toNodeId)
-    if (!source || !target || target.type === 'trigger'
-      || (source.type === 'classifier' ? !listWorkflowClassifierOutcomes(source.config)
-        .some((outcome) => !outcome.stops && outcome.id === candidate.fromPort) : Boolean(candidate.fromPort))
-      || isInvalidWorkflowConnection(candidate, connections)) return false
-    setConnections((current) => isInvalidWorkflowConnection(candidate, current) ? current
-      : [...current, { ...candidate, id: crypto.randomUUID() }])
-    return true
-  }, [connections, nodes, setConnections])
+  const { moveNode, connectNodes } = useWorkflowGraphEdits({ nodes, connections, setNodes, setConnections })
 
   const connectionLayouts = useMemo<WorkflowConnectionLayout[]>(
     () => getWorkflowConnectionLayouts(nodes, connections),

@@ -97,6 +97,9 @@ public final class NessieChatModule: Module {
       self.admit(grant, origin: origin)
       return true
     }
+    Function("adminScreen") { (owner: String, wire: String) in
+      AdminSnapshot.receive(owner: owner, wire: wire)
+    }
     Function("accounts") { (owner: String, data: String) in
       guard let accounts = try? JSONDecoder().decode([ChatValue].self, from: Data(data.utf8)) else {
         return

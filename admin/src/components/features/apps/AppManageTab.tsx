@@ -21,7 +21,7 @@ const linkClass = 'text-[color:var(--lnk)] hover:underline'
  * approves it, and then off per agent until someone gives an agent access.
  * The registry route is the owner's, so an admin is told who reviews.
  */
-const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
+export const useReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const registry = useMcpToolRegistry({ status: 'pending_review' }, isOrganizationAdmin)
   const setStatus = useSetToolRegistryStatus()
@@ -36,17 +36,6 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
     [connectionIds, registry.data],
   )
 
-  if (!isOrganizationAdmin) {
-    return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.ownerOnly')}</p>
-  }
-  if (registry.isPending) return <Skeleton label={appText('manage.checking')} variant="list" />
-  if (registry.isError) {
-    return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.checkFailed')}</p>
-  }
-  if (waiting.length === 0) {
-    return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.nothingWaiting')}</p>
-  }
-
   const decide = (status: 'active' | 'disabled') => {
     setError(null)
     setStatus.mutate(
@@ -57,6 +46,23 @@ const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
   const waitingInstanceIds = [...new Set(
     waiting.map((tool) => tool.mcpInstanceId).filter((id): id is string => Boolean(id)),
   )]
+
+  return { isOrganizationAdmin, registry, waiting, waitingInstanceIds, connectionNameById, error, setStatus, decide }
+}
+
+const ReviewCapabilities = ({ app }: { app: AppDetailRecord }) => {
+  const { isOrganizationAdmin, registry, waiting, waitingInstanceIds, connectionNameById, error, setStatus,
+    decide } = useReviewCapabilities({ app })
+  if (!isOrganizationAdmin) {
+    return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.ownerOnly')}</p>
+  }
+  if (registry.isPending) return <Skeleton label={appText('manage.checking')} variant="list" />
+  if (registry.isError) {
+    return <p className="text-sm text-[color:var(--danger-text)]" role="alert">{appText('manage.checkFailed')}</p>
+  }
+  if (waiting.length === 0) {
+    return <p className="text-sm text-[color:var(--tx2)]">{appText('manage.nothingWaiting')}</p>
+  }
 
   return (
     <div className="grid gap-3" data-testid="app-review-capabilities">

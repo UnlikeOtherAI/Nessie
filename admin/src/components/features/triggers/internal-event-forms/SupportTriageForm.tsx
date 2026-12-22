@@ -8,7 +8,7 @@ import { TriggerFieldError, triggerFieldErrorAria } from '../TriggerFieldParts'
 import type { InternalEventFormProps } from './index'
 import { InternalEventInstructionsField, instructionsOf, withInstructions } from './InternalEventInstructionsField'
 
-export const SupportTriageForm = ({ values, errors, onChange }: InternalEventFormProps) => {
+export function useSupportTriage(values: InternalEventFormProps['values']) {
   const { t } = useTranslation('triggers')
   const endpoints = useCommsEndpoints()
   const projects = useProjects()
@@ -18,6 +18,11 @@ export const SupportTriageForm = ({ values, errors, onChange }: InternalEventFor
   const channels = (endpoints.data?.endpoints ?? []).filter(row =>
     row.canManageAgents && row.status === 'active' && row.audience !== 'personal')
   const none = projectId && !boards.isLoading && !native.length
+  return { t, endpoints, projects, projectId, boards, native, channels, none }
+}
+
+export const SupportTriageForm = ({ values, errors, onChange }: InternalEventFormProps) => {
+  const { t, endpoints, projects, projectId, boards, native, channels, none } = useSupportTriage(values)
   const field = (key: string, label: string, placeholder: string, options: { id: string; name: string }[],
     disabled: boolean, help?: string) => <div className="grid gap-1.5">
     <label className={fieldLabelClass} htmlFor={'support-' + key}>{label}</label>

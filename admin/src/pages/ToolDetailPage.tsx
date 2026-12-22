@@ -1,5 +1,4 @@
 import { useOpenRoute } from '../navigation/useOpenRoute'
-import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { ExplicitToolAgentAccessPanel } from '../components/features/workflow-tools/ExplicitToolAgentAccessPanel'
@@ -11,11 +10,7 @@ import { ScreenHeader } from '../components/shared/ScreenHeader'
 import { ToolBadge } from '../components/shared/ToolBadge'
 import { ToolPermissionPill } from '../components/shared/ToolPermissionPill'
 import { ToolTransportPill } from '../components/shared/ToolTransportPill'
-import { useIsOrganizationAdmin } from '../facades/auth/hooks'
-import {
-  useAgentToolPolicyTargets,
-  useMcpToolRegistry,
-} from '../facades/tool-grants/hooks'
+import { useToolDetail } from '../components/features/workflow-tools/useToolDetail'
 
 /**
  * One tool: what it is, what it exposes, and which agents may call it.
@@ -29,21 +24,7 @@ export const ToolDetailPage = () => {
   const { t } = useTranslation('workflowTools')
   const navigate = useOpenRoute()
   const { toolId } = useParams<{ toolId?: string }>()
-  const isOrganizationAdmin = useIsOrganizationAdmin()
-  const toolsQuery = useMcpToolRegistry({}, isOrganizationAdmin)
-  const policyTargetsQuery = useAgentToolPolicyTargets(isOrganizationAdmin)
-
-  const allTools = useMemo(() => toolsQuery.data ?? [], [toolsQuery.data])
-  const tool = allTools.find((candidate) => candidate.id === toolId)
-
-  const deepWaterDependencyPolicyKeys = useMemo(
-    () =>
-      allTools
-        .filter((candidate) =>
-          candidate.managedProductSlug === 'deep-water' && candidate.mcpInstanceId !== null)
-        .map((candidate) => candidate.policyKey),
-    [allTools],
-  )
+  const { toolsQuery, policyTargetsQuery, tool, deepWaterDependencyPolicyKeys } = useToolDetail(toolId)
 
   const backToList = () => void navigate('/admin/advanced/tools')
 

@@ -228,7 +228,10 @@ extension PhoneStackHost {
       api: api, path: api.path, ledgerKey: route.key,
       titleHint: (screens.last as? MenuScreenController)?.pressedTitle, palette: palette
     ) { [weak self] screen, id, value in self?.conversation(screen, id, value) }
-    if takeTabSwitch() || screens.isEmpty || navigation.isNavigationBarHidden {
+    if let top = screens.last as? ChatScreenController, top.api.isAdminPage && api.isAdminPage,
+      isAgentsTab(top.path) && isAgentsTab(route.address) {
+      show(Array(screens.dropLast()) + [chat], animated: false)
+    } else if takeTabSwitch() || screens.isEmpty || navigation.isNavigationBarHidden {
       show(rootBeneath(route) + [chat], animated: false, fade: true)
     } else if let top = screens.last as? WebScreenController,
       samePage(top.address, route.address),
@@ -250,6 +253,10 @@ extension PhoneStackHost {
     if samePage(parent, "/channels"), let api = homeSession(route) { return [homeScreen(api)] }
     let parentRoute = Route(kind: "menu", key: "", address: parent, generation: route.generation, parent: nil)
     return [menuScreen(parentRoute)]
+  }
+
+  private func isAgentsTab(_ path: String) -> Bool {
+    ["/admin/agents", "/admin/site-agents", "/admin/agent-store"].contains { samePage(path, $0) }
   }
 
   func samePage(_ left: String?, _ right: String) -> Bool {

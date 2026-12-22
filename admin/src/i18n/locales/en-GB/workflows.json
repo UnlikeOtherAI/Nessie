@@ -184,6 +184,11 @@
   "canvasAria": "Workflow canvas",
   "emptyTitle": "No steps yet",
   "emptyHelp": "Start with a trigger — it decides when the workflow runs. Then add what should happen next.",
+  "mobile": {
+    "loop": "Return to step",
+    "reset": "Reset zoom",
+    "connect": "Connect from"
+  },
   "zoomControls": "Zoom",
   "zoomIn": "Zoom in",
   "zoomOut": "Zoom out",

@@ -18,8 +18,10 @@ export const SmsNumberPage = () => {
   const canManage = useIsOrganizationAdmin()
   const number = directory.data?.numbers.find((row) => row.id === numberId)
   const { me } = useAuthSession()
-  const selectedTeam = useSmsDirectory(me?.context.teamId)
-  const teamNumber = selectedTeam.data?.numbers.find((row) => row.id === numberId)
+  const teamId = me?.context.teamId
+  const selectedTeam = useSmsDirectory(teamId, canManage && !!teamId && teamId === number?.teamId)
+  const teamNumber = teamId && teamId === number?.teamId && selectedTeam.data?.numbers
+    .find((row) => row.id === numberId && row.teamId === teamId)
   return <SmsPage title={number?.name ?? t('number')} back="/admin/phone-numbers" help={number?.smsCapable === false ? 'help.callsOnly' : 'help.numbers'}>
     {!canManage ? <p>{t('adminRequired')}</p> : <SmsAvailability audience="organisation">{() =>
       <SmsQuery query={directory} empty={!number}>{() => number && <>

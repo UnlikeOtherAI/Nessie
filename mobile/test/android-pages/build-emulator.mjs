@@ -13,6 +13,9 @@ for (const name of ['core/android/build.gradle.kts', 'core/native/CMakeLists.txt
   'scripts/native/generate-browser-contract.mjs', 'packages/shared/package.json', 'pnpm-lock.yaml']) {
   if (!existsSync('vendor/kelpie/' + name)) throw new Error('Include the full pinned Kelpie submodule. Missing ' + name)
 }
+if (!existsSync('executor/packaging/session-engine/source.mjs')) {
+  throw new Error('Include the pinned executor submodule for the schemas build.')
+}
 if (existsSync('mobile/android') || existsSync('mobile/google-services.json')) {
   throw new Error('Use a clean source archive without generated files or signing material')
 }
@@ -54,4 +57,4 @@ const daemon = '"-Dorg.gradle.jvmargs=-Xmx3072m -XX:MaxMetaspaceSize=1024m -Dfil
 const gradle = (win ? 'gradlew.bat' : 'sh ./gradlew') +
   ' --no-daemon --max-workers=2 --console=plain -PreactNativeArchitectures=x86_64'
 run(gradle + ' :nessie-chat:testDebugUnitTest')
-run(gradle + ' ' + daemon + ' :app:assembleEmulator')
+if (!process.argv.includes('--unit-tests-only')) run(gradle + ' ' + daemon + ' :app:assembleEmulator')

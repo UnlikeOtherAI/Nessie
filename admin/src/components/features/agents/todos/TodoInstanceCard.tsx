@@ -1,5 +1,5 @@
 import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
-import { hasPersonalAgentTodoScope, type AgentTodoRecord, type AgentTodoStepStatus } from '@nessie/schemas'
+import type { AgentTodoRecord, AgentTodoStepStatus } from '@nessie/schemas'
 import { useTranslation } from 'react-i18next'
 
 import type { AgentRecord } from '../../../../lib/api-client'
@@ -12,24 +12,9 @@ import {
   todoStatusTone,
 } from './todo-presentation'
 
-const STEP_STATUSES: AgentTodoStepStatus[] = [
-  'pending',
-  'running',
-  'completed',
-  'failed',
-  'skipped',
-]
+import { canChangeTodo, STEP_STATUSES } from './todo-detail'
 
-export const canChangeTodo = (
-  todo: AgentTodoRecord,
-  agent: AgentRecord,
-  currentUserId: string | undefined,
-  isOrganizationAdmin: boolean,
-): boolean =>
-  isOrganizationAdmin
-  || (hasPersonalAgentTodoScope(agent) && Boolean(currentUserId))
-  || todo.createdByUserId === currentUserId
-  || agent.ownerUserId === currentUserId
+export { canChangeTodo }
 
 type TodoInstanceCardProps = {
   agent: AgentRecord

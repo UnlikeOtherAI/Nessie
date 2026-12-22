@@ -12,6 +12,7 @@ import {
   type WriteModelResidencyRequiredBody,
   type WriteModelTierPlanBody,
 } from '@nessie/schemas'
+import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { withQueryParams } from '../../lib/url'
 import { useApiMutation, useApiQuery } from '../shared/api-hooks'
 import { inferenceModelKeys } from './keys'
@@ -36,14 +37,23 @@ export {
   type WriteModelTierPlanBody,
 } from '@nessie/schemas'
 
+function useModelViewer() {
+  const { me } = useAuthSession()
+  return {
+    organisation: me?.context.organizationId ?? null,
+    user: me?.user.id ?? null,
+    team: me?.context.teamId ?? null,
+    roles: me?.user.roleIds ?? [],
+  }
+}
+
 const PLAN_PATH = '/api/v1/inference/tier-plan'
 
 export const useModelTierOffers = (agentId?: string, enabled = true) =>
   useApiQuery<ModelTierOffers>({
     enabled,
-    keepPrevious: true,
     path: withQueryParams('/api/v1/inference/tiers', { agentId }),
-    queryKey: inferenceModelKeys.tierOffers(agentId),
+    queryKey: inferenceModelKeys.tierOffers(useModelViewer(), agentId),
     schema: ModelTierOffersSchema,
     staleTime: 60_000,
   })
@@ -69,7 +79,6 @@ export const useSaveModelTierPlan = () =>
 export const useModelResidency = (scope: ModelResidencyScope, teamId?: string, enabled = true) =>
   useApiQuery<ModelResidencySettings | null>({
     enabled: enabled && (scope === 'organization' || Boolean(teamId)),
-    keepPrevious: true,
     queryFn: async (apiClient) => {
       try {
         return await apiClient.get(
@@ -81,7 +90,7 @@ export const useModelResidency = (scope: ModelResidencyScope, teamId?: string, e
         throw error
       }
     },
-    queryKey: inferenceModelKeys.residency(scope, teamId),
+    queryKey: inferenceModelKeys.residency(useModelViewer(), scope, teamId),
   })
 
 const useResidencyWrite = <Body extends object>(path: string) =>

@@ -59,34 +59,41 @@ export const DocumentLinkPolicyControls = ({ setting, scope, pending, change, or
   </ScopedSettingGate>
 }
 
-const DocumentLinkPolicy = ({ scope, teamId, organizationName, teamName, canUnlock }: {
-  scope: PolicyScope; teamId: string | null; organizationName: string; teamName?: string; canUnlock: boolean
-}) => {
-  const { t } = useTranslation('knowledgeContent')
+export function useDocumentLinkPolicy(scope: PolicyScope, teamId: string | null, canUnlock: boolean) {
   const query = useScopedSettings(scope, documentPublicLinkPolicyKeys, teamId)
   const write = useWriteScopedSetting()
   const invalidate = useInvalidateDocumentPublicLinks()
   const [error, setError] = useState(false)
   const setting = settingFor(query.data, policyKey)
   const contacts = useAdministratorContacts(Boolean(!canUnlock && setting?.lockedAtScope === 'organization'))
+  const change = (value: 'allowed' | 'off', locked: boolean) => {
+    if (!setting?.canEdit || query.isFetching || write.isPending) return
+    setError(false)
+    write.mutate({ key: policyKey, scope, teamId, locked, value }, {
+      onError: cause => { claimError(cause); setError(true) },
+      onSuccess: () => void invalidate(),
+    })
+  }
+  return { query, write, error, setting, contacts, change }
+}
+
+const DocumentLinkPolicy = ({ scope, teamId, organizationName, teamName, canUnlock }: {
+  scope: PolicyScope; teamId: string | null; organizationName: string; teamName?: string; canUnlock: boolean
+}) => {
+  const { t } = useTranslation('knowledgeContent')
+  const { query, write, error, setting, contacts, change } = useDocumentLinkPolicy(scope, teamId, canUnlock)
   return <Section title={scope === 'organization' ? organizationName : teamName}>
     <QueryState query={query} loadingLabel={t('publicLinks.loadingPolicy')} errorLabel={t('publicLinks.policyLoadFailed')}>
       {() => setting ? <DocumentLinkPolicyControls scope={scope} setting={setting}
         canUnlock={canUnlock} contacts={contacts} organizationName={organizationName} teamName={teamName}
         pending={write.isPending || query.isFetching}
-        change={(value, locked) => {
-          setError(false)
-          write.mutate({ key: policyKey, scope, teamId, locked, value }, {
-            onError: cause => { claimError(cause); setError(true) },
-            onSuccess: () => void invalidate(),
-          })
-        }} /> : <FormError>{t('publicLinks.policyLoadFailed')}</FormError>}
+        change={change} /> : <FormError>{t('publicLinks.policyLoadFailed')}</FormError>}
     </QueryState>
     <FormError>{error ? t('publicLinks.policySaveFailed') : null}</FormError>
   </Section>
 }
 
-const pagePath = (row: DocumentPublicLinkListItem) =>
+export const pagePath = (row: DocumentPublicLinkListItem) =>
   `/knowledge-base/spaces/${encodeURIComponent(row.spaceId)}?pageId=${encodeURIComponent(row.pageId)}`
 
 export const DocumentPublicLinksTable = ({ rows, names, pending, open, stop, teamName }: {
@@ -125,10 +132,7 @@ export const DocumentPublicLinksTable = ({ rows, names, pending, open, stop, tea
     ]} />
 }
 
-const TeamSharedDocuments = ({ teamName }: { teamName: string }) => {
-  const { t } = useTranslation('knowledgeContent')
-  const { t: commonT } = useTranslation('common')
-  const navigate = useOpenRoute()
+export function useSharedDocuments() {
   const list = useDocumentPublicLinks()
   const revoke = useRevokeDocumentPublicLink()
   const rows = list.data ?? []
@@ -136,6 +140,22 @@ const TeamSharedDocuments = ({ teamName }: { teamName: string }) => {
   const names = new Map((people.data ?? []).map(person => [person.id, person.displayName]))
   const [confirm, setConfirm] = useState<DocumentPublicLinkListItem | null>(null)
   const [error, setError] = useState(false)
+  const stop = () => {
+    if (!confirm || !rows.some(row => row.pageId === confirm.pageId)) return
+    setError(false)
+    revoke.mutate(confirm.pageId, {
+      onSuccess: () => setConfirm(null),
+      onError: cause => { claimError(cause); setError(true) },
+    })
+  }
+  return { list, rows, names, revoke, confirm, setConfirm, error, setError, stop }
+}
+
+const TeamSharedDocuments = ({ teamName }: { teamName: string }) => {
+  const { t } = useTranslation('knowledgeContent')
+  const { t: commonT } = useTranslation('common')
+  const navigate = useOpenRoute()
+  const { list, rows, names, revoke, confirm, setConfirm, error, setError, stop } = useSharedDocuments()
   return <Section title={t('publicLinks.sharedDocuments', { team: teamName })}>
     <QueryState query={list} loadingLabel={t('publicLinks.loadingList')} errorLabel={t('publicLinks.listFailed')}>
       {() => <DocumentPublicLinksTable names={names} pending={revoke.isPending} rows={rows} teamName={teamName}
@@ -144,13 +164,7 @@ const TeamSharedDocuments = ({ teamName }: { teamName: string }) => {
     {confirm ? <ConfirmDialog cancelLabel={commonT('cancel')} confirmLabel={t('publicLinks.stop')} destructive open
       body={<>{t('publicLinks.stopConsequence')}<FormError>{error ? t('publicLinks.saveFailed') : null}</FormError></>}
       onCancel={() => setConfirm(null)} pending={revoke.isPending}
-      onConfirm={() => {
-        setError(false)
-        revoke.mutate(confirm.pageId, {
-          onSuccess: () => setConfirm(null),
-          onError: cause => { claimError(cause); setError(true) },
-        })
-      }} title={t('publicLinks.stopQuestion', { title: confirm.title })} /> : null}
+      onConfirm={stop} title={t('publicLinks.stopQuestion', { title: confirm.title })} /> : null}
   </Section>
 }
 

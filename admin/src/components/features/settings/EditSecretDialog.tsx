@@ -12,7 +12,7 @@ import { SecretLoginDetailFields, secretNameIsValid } from './CreateSecretDialog
 
 type Errors = Partial<Record<'name' | 'webAddress', string>>
 
-export const EditSecretDialog = ({ onClose, onSaved, secret }: {
+export const useEditKey = ({ onClose, onSaved, secret }: {
   onClose: () => void
   onSaved: () => void
   secret: SecretRecord
@@ -37,7 +37,9 @@ export const EditSecretDialog = ({ onClose, onSaved, secret }: {
     onClose()
   }
 
-  const submit = async () => {
+  const submit = async ({ name, description, userName, webAddress, note, value }: {
+    name: string; description: string; userName: string; webAddress: string; note: string; value: string
+  }) => {
     const next: Errors = {}
     const normalizedName = name.trim().toUpperCase()
     const address = normalizeWebAddress(webAddress)
@@ -67,6 +69,14 @@ export const EditSecretDialog = ({ onClose, onSaved, secret }: {
     }
   }
 
+  return { t, name, setName, description, setDescription, userName, setUserName, webAddress, setWebAddress,
+    note, setNote, value, setValue, errors, formError, nameRef, pending, close, submit }
+}
+
+export const EditSecretDialog = (props: Parameters<typeof useEditKey>[0]) => {
+  const { secret } = props
+  const { t, name, setName, description, setDescription, userName, setUserName, webAddress, setWebAddress,
+    note, setNote, value, setValue, errors, formError, nameRef, pending, close, submit } = useEditKey(props)
   return (
     <FormDialog
       autoComplete="off"
@@ -76,7 +86,10 @@ export const EditSecretDialog = ({ onClose, onSaved, secret }: {
       initialFocusRef={nameRef}
       noValidate
       onClose={close}
-      onSubmit={(event) => { event.preventDefault(); void submit() }}
+      onSubmit={(event) => {
+          event.preventDefault()
+          void submit({ name, description, userName, webAddress, note, value })
+        }}
       open
       pending={pending}
       pendingLabel={t('common.saving')}

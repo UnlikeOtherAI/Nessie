@@ -68,9 +68,8 @@ export function useNativeChatPreview(
   const [admissions, setAdmissions] = useState<Admission[]>([])
   const [destination, setDestination] = useState<Destination | null>(null)
   const [columns, setColumnState] = useState<Column[]>([])
-  // The native stack is told about a list or a screen at once, and can answer (a list says it
-  // is on screen) before React has committed the state that message caused. What a native
-  // event is checked against is therefore kept beside the state, never read from a render.
+  // The stack may respond before React commits its render. Validate the event
+  // against the current admission and column records.
   const liveColumns = useRef<Column[]>([])
   const liveAdmissions = useRef<Admission[]>([])
   const clientsStackGeneration = useRef<string | null>(null)
@@ -189,7 +188,7 @@ export function useNativeChatPreview(
     if (!chatModule || !isNativeFileExportSource(source, ADMIN_URL) || !raw || typeof raw !== 'object') return
     const data = raw as Grant & {
       epoch?: number; destination?: Destination; routeKey?: string; sheetFor?: string
-      routeBase?: string; teamGoogleReviewURL?: string
+      routeBase?: string; teamGoogleReviewURL?: string; adminScreen?: string
       retireScope?: string; retire?: boolean; denied?: boolean; accounts?: unknown[]
     }
     if (!epoch.current || data.epoch !== epoch.current) return
@@ -250,6 +249,7 @@ export function useNativeChatPreview(
       return
     }
     if (typeof data.owner !== 'string' || !/^[a-fA-F0-9-]{36}$/.test(data.owner)) return
+    if (typeof data.adminScreen === 'string') return chatModule.adminScreen?.(data.owner, data.adminScreen)
     if (Array.isArray(data.accounts)) {
       if (chatPreviewEnabled || (nativePages && liveAdmissions.current.some(page => page.owner === data.owner
           && androidRoute.current.admits(page)))) chatModule.accounts(data.owner, JSON.stringify(data.accounts))

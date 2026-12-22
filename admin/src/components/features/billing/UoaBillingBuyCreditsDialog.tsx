@@ -25,7 +25,7 @@ export const UoaBillingBuyCreditsDialog = (props: BuyCreditsProps) => props.open
   ? <BuyCreditsSession {...props} /> : null
 
 /** A background refresh cannot change the terms or binding of an open choice. */
-const BuyCreditsSession = ({ credits: current, checkoutWindow, onClose, open }: BuyCreditsProps) => {
+export function useBuyCredits({ credits: current, checkoutWindow, onClose }: Omit<BuyCreditsProps, 'open'>) {
   const [credits] = useState(() => structuredClone(current))
   const { t, i18n } = useTranslation('billing')
   const locale = i18n.resolvedLanguage
@@ -56,6 +56,19 @@ const BuyCreditsSession = ({ credits: current, checkoutWindow, onClose, open }: 
     disabled: !offer.available,
   }))
 
+  const buy = () => {
+    if (!selected || !selected.action.enabled || topUp.isPending || stale) return
+    if (checkoutWindow) checkoutWindow.current = window.open('about:blank', '_blank')
+    topUp.mutate({ offerId: selected.id, billing_context: selected.action.request.body.billing_context },
+      { onSuccess: onClose, onError: () => checkoutWindow?.current?.close() })
+  }
+  return { credits, t, topUp, stale, setSelectedId, selected, rate, choices, buy }
+}
+
+const BuyCreditsSession = ({ credits: current, checkoutWindow, onClose, open }: BuyCreditsProps) => {
+  const { credits, t, topUp, stale, setSelectedId, selected, rate, choices, buy } = useBuyCredits({
+    credits: current, checkoutWindow, onClose,
+  })
   return (
     <Dialog
       description={credits.funding_policy.description}
@@ -85,12 +98,7 @@ const BuyCreditsSession = ({ credits: current, checkoutWindow, onClose, open }: 
         <button
           className="admin-button admin-button-primary flex-1"
           disabled={!selected || !selected.action.enabled || topUp.isPending || stale}
-          onClick={() => {
-            if (!selected) return
-            if (checkoutWindow) checkoutWindow.current = window.open('about:blank', '_blank')
-            topUp.mutate({ offerId: selected.id, billing_context: selected.action.request.body.billing_context },
-              { onSuccess: onClose, onError: () => checkoutWindow?.current?.close() })
-          }}
+          onClick={buy}
           type="button"
         >
           {topUp.isPending

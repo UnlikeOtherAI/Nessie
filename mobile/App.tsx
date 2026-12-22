@@ -71,7 +71,7 @@ import { NativeShellFrame } from './src/components/NativeShellFrame'
 import { ADMIN_URL, APP_VARIANT, AUTH_CALLBACK_URL } from './src/app-variant'
 import { CALL_JITSI_DOMAIN } from './src/config'
 import { useNativeLocale } from './src/i18n/use-native-locale'
-import { openAllowedCallExternalUrl } from './src/lib/call-external-url'
+import { openShellExternalUrl } from './src/lib/call-external-url'
 import { isConnectorAuthorizationUrl, openConnectorAuthorizationUrl } from './src/lib/connector-authorization'
 import { startDevInspector } from './src/lib/dev-inspector'
 import {
@@ -695,7 +695,7 @@ const Shell = (): React.JSX.Element => {
         url,
         (targetUrl) => Linking.openURL(targetUrl),
       ),
-      openExternalUrl: (url) => openAllowedCallExternalUrl(
+      openExternalUrl: (url) => openShellExternalUrl(
         url,
         { jitsiDomain: CALL_JITSI_DOMAIN },
         (targetUrl) => Linking.openURL(targetUrl),

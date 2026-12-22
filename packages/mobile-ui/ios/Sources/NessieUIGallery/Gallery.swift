@@ -77,6 +77,9 @@ public enum NessieGallery {
       "example-chat-actions", "Chat actions & threads",
       "Inbox rows, message actions, reactions, replies, attachments, delivery states", kind: .example
     ) { ChatActionsExample() },
+    NessieGalleryPage("example-workflow", "Workflow", "Move steps and connect outcomes", kind: .example) {
+      WorkflowExample()
+    },
     NessieGalleryPage("example-dashboard", "Dashboard", "Stats, progress, a short list", kind: .example) {
       DashboardExample()
     },

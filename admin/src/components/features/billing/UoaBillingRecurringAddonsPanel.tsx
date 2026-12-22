@@ -22,9 +22,7 @@ import { Row } from '../../shared/RowList'
 import { useOptionalAuthSession } from '../../../providers/AuthSessionProvider'
 import { teamsFromMe } from '../../../lib/teams'
 
-export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
-  financialScope: BillingOrganisationFinancialScopeV1
-}) => {
+export function useRecurringAddons(financialScope: BillingOrganisationFinancialScopeV1) {
   const { t } = useTranslation('billing')
   const me = useOptionalAuthSession()?.me
   // Every billing read waits for the capability grant. When that read fails
@@ -55,6 +53,41 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
     cancellationConfirm.error,
   ].find((value): value is Error => value instanceof Error)
 
+  type Offer = (typeof offers)[number]
+  const run = (offer: Offer, action: Offer['actions'][number]) => {
+    if (data?.viewer.role !== 'billing_manager' || !action.enabled || actionPending) return
+    if (action.id === 'subscribe') {
+      if (sells) checkout.mutate({ offerId: offer.id, billing_context: action.request.body.billing_context })
+      return
+    }
+    cancellationPreview.mutate({ subscriptionId: action.request.body.subscription_id,
+      billing_context: action.request.body.billing_context }, {
+      onSuccess: result => { setConfirmation(null); setPreview(result) },
+    })
+  }
+  const close = () => {
+    if (cancellationConfirm.isPending) return
+    setPreview(null)
+    setConfirmation(null)
+    cancellationConfirm.reset()
+  }
+  const confirm = () => {
+    if (!preview || cancellationConfirm.isPending || confirmation) return
+    cancellationConfirm.mutate({
+      choice: 'cancel_addon',
+      idempotency_key: preview.idempotency_key,
+      preview_token: preview.preview_token,
+    }, { onSuccess: setConfirmation })
+  }
+  return { t, capability, addons, cancellationConfirm, preview, confirmation, data, targetTeam, sells, offers,
+    actionPending, actionError, run, close, confirm }
+}
+
+export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
+  financialScope: BillingOrganisationFinancialScopeV1
+}) => {
+  const { t, capability, addons, cancellationConfirm, preview, confirmation, data, targetTeam, sells, offers,
+    actionPending, actionError, run, close, confirm } = useRecurringAddons(financialScope)
   if (!sells && data && offers.length === 0) return null
   if (addons.isSuccess && offers.length === 0) return null
 
@@ -114,22 +147,7 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
                       ? 'admin-button-primary' : 'admin-button-secondary'}`}
                     disabled={!action.enabled || actionPending}
                     key={action.id}
-                    onClick={() => {
-                      if (action.id === 'subscribe') {
-                        checkout.mutate({ offerId: offer.id, billing_context: action.request.body.billing_context })
-                        return
-                      }
-                      cancellationPreview.mutate(
-                        { subscriptionId: action.request.body.subscription_id,
-                          billing_context: action.request.body.billing_context },
-                        {
-                          onSuccess: (result) => {
-                            setConfirmation(null)
-                            setPreview(result)
-                          },
-                        },
-                      )
-                    }}
+                    onClick={() => run(offer, action)}
                     title={action.disabled_reason ?? action.description}
                     type="button"
                   >
@@ -150,22 +168,8 @@ export const UoaBillingRecurringAddonsPanel = ({ financialScope }: {
         <AddonCancellationDialog
           confirmation={confirmation}
           error={billingActionErrorMessage(actionError)}
-          onClose={() => {
-            if (cancellationConfirm.isPending) return
-            setPreview(null)
-            setConfirmation(null)
-            cancellationConfirm.reset()
-          }}
-          onConfirm={() => {
-            cancellationConfirm.mutate(
-              {
-                choice: 'cancel_addon',
-                idempotency_key: preview.idempotency_key,
-                preview_token: preview.preview_token,
-              },
-              { onSuccess: setConfirmation },
-            )
-          }}
+          onClose={close}
+          onConfirm={confirm}
           pending={cancellationConfirm.isPending}
           preview={preview}
         />

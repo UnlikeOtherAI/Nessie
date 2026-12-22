@@ -16,10 +16,12 @@ import { RegisteredCountryField, RequirementField } from './RequirementField'
 
 const registrationKeys = ['business_registration_number', 'business_id']
 
-export const ApplicationRequirements = ({ application, business, draft, onSaved, onBack }: {
+export type RequirementProps = {
   application: SmsApplication; business: SmsBusiness; onSaved: () => void
   draft: SmsApplicationDraft; onBack?: () => void
-}) => {
+}
+
+export const useApplicationRequirements = ({ application, business, draft, onSaved }: RequirementProps) => {
   const { t, i18n } = useTranslation('sms')
   const fields = draft.fields, documents = draft.documentIds
   const action = useSmsAction()
@@ -76,16 +78,37 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
     // Prefill runs once per opened form, from the first directory read.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [directory.data])
+  const save = () => {
+    void draft.run(async (row) => {
+      await action.mutateAsync({ path: 'applications/' + row.id + '/save', body: {
+        fields: row.fields, documentIds: row.documentIds, revision: row.revision,
+        ...(registeredCountry ? { registeredCountry } : {}),
+      } })
+      onSaved()
+    }).catch(() => undefined)
+  }
+  const document = (requirement: SmsApplication['requirements'][number]) => ({
+    application, business, fields, requirement, run: draft.run, suggestedAddress, registeredCountry,
+    value: documents.find(id => business.documents.some(entry =>
+      entry.id === id && smsDocumentMatches(requirement, entry.kind))) ?? '',
+    onChange: (selectedId: string) => draft.setDocumentIds(current => [
+      ...current.filter(id => id !== selectedId && !business.documents.some(entry =>
+        entry.id === id && smsDocumentMatches(requirement, entry.kind))),
+      selectedId,
+    ].filter(Boolean)),
+  })
+  return { t, i18n, action, formId, fields, shown, issue, registeredCountry, registrationKey, register, match,
+    save, document }
+}
+
+export const ApplicationRequirements = (props: RequirementProps) => {
+  const { application, draft, onBack } = props
+  const { t, i18n, action, formId, fields, shown, issue, registeredCountry, registrationKey, register, match, save,
+    document } = useApplicationRequirements(props)
   return <Section title={t('applicationDetails')}>
     <form id={formId} className="grid gap-5" noValidate onSubmit={(event) => {
       event.preventDefault()
-      void draft.run(async (row) => {
-        await action.mutateAsync({ path: 'applications/' + row.id + '/save', body: {
-          fields: row.fields, documentIds: row.documentIds, revision: row.revision,
-          ...(registeredCountry ? { registeredCountry } : {}),
-        } })
-        onSaved()
-      }).catch(() => undefined)
+      save()
     }}>
       <SmsError error={draft.error ?? smsErrorMessage(action.error)} />
       {application.issues.some((row) => !shown.some((requirement) => requirement.key === row.key))
@@ -98,16 +121,7 @@ export const ApplicationRequirements = ({ application, business, draft, onSaved,
         : requirement.type === 'document' ? <FormField key={requirement.key}
           label={smsDocumentLabel(requirement, t, i18n.resolvedLanguage)}
           help={requirement.hint || undefined} required={requirement.required} error={issue(requirement.key)}>
-          <ApplicationDocument application={application} business={business} fields={fields}
-            requirement={requirement} run={draft.run} suggestedAddress={suggestedAddress}
-            registeredCountry={registeredCountry}
-            value={documents.find((id) => business.documents.some((document) =>
-              document.id === id && smsDocumentMatches(requirement, document.kind))) ?? ''}
-            onChange={(selectedId) => draft.setDocumentIds((current) => [...current.filter((id) => id !== selectedId
-              && !business.documents.some((document) => document.id === id
-                && smsDocumentMatches(requirement, document.kind))),
-            selectedId].filter(Boolean))}
-          />
+          <ApplicationDocument {...document(requirement)} />
         </FormField>
           : <RequirementField key={requirement.key} requirement={requirement} value={fields[requirement.key] ?? ''}
             onChange={(value) => draft.setField(requirement.key, value)} error={issue(requirement.key)}

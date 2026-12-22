@@ -39,7 +39,8 @@ const AgentSelect = ({ agents, copy, disabled, id, onChange, value }: {
  * and an Add form below. Lines are kept exactly as written; the list is text
  * for the agents, and nothing here reads what it says.
  */
-export const GuidanceList = ({ agents, changes, copy, disabled, lines, testId }: GuidanceListProps) => {
+export function useGuidanceList({ agents, changes, copy, disabled }:
+  Pick<GuidanceListProps, 'agents' | 'changes' | 'copy' | 'disabled'>) {
   const [draft, setDraft] = useState('')
   const [draftAgent, setDraftAgent] = useState('')
   const [editing, setEditing] = useState<{ id: string; text: string; agentId: string } | null>(null)
@@ -80,6 +81,13 @@ export const GuidanceList = ({ agents, changes, copy, disabled, lines, testId }:
     try { await changes.remove.mutateAsync(lineId) } catch (caught) { failed(caught) }
   }
 
+  return { draft, setDraft, draftAgent, setDraftAgent, editing, setEditing, error, busy, agentName, add,
+    save, remove }
+}
+
+export const GuidanceList = ({ agents, changes, copy, disabled, lines, testId }: GuidanceListProps) => {
+  const { draft, setDraft, draftAgent, setDraftAgent, editing, setEditing, error, busy, agentName, add,
+    save, remove } = useGuidanceList({ agents, changes, copy, disabled })
   return (
     <div className="space-y-3" data-testid={testId}>
       {lines.length === 0 ? (

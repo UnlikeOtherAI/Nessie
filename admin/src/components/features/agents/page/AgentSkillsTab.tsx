@@ -27,7 +27,7 @@ type SkillRow = { id: string; name: string; defaultLoadMode: 'available' | 'alwa
  * pressed, and once it may, whether every task starts by reading it. A Nessie
  * default is a switch that is already on.
  */
-export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentName: string }) => {
+export function useAgentSkillPage(agentId: string) {
   const { t } = useTranslation('platformSkills'), [params, setParams] = useSearchParams()
   const skills = useAgentSkillPolicy(agentId)
   const search = params.get('skillQuery') ?? '', categoryId = params.get('skillCategory') ?? ''
@@ -42,6 +42,12 @@ export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentN
   const close = () => go({ skill: null, skillPath: null })
   useLocalBack({ active: Boolean(skillId), id: 'agent-skills-reader', label: t('back'), onBack: close, priority: 45 })
   const policy = skills.policy, editable = Boolean(skills.saved?.canEdit)
+  return { t, skills, search, categoryId, skillId, catalogue, categories, document, go, close, policy, editable }
+}
+
+export const AgentSkillsTab = ({ agentId, agentName }: { agentId: string; agentName: string }) => {
+  const { t, skills, search, categoryId, skillId, catalogue, categories,
+    document, go, close, policy, editable } = useAgentSkillPage(agentId)
   const switches = (skill: SkillRow, withAlways = true) => {
     if (!policy) return null
     const loadMode = policy.selections.find(row => row.skillId === skill.id)?.loadMode

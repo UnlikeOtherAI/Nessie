@@ -1,3 +1,6 @@
+import {
+  CONNECTOR_BY, CONNECTOR_GROUP, FILE_OPERATION_LABEL_KEY, OUTCOME_LABEL_KEY, TOKEN_BY, TOKEN_GROUP,
+} from './telemetry-groups'
 import { useTranslation } from 'react-i18next'
 import {
   useConnectorUsage,
@@ -24,38 +27,8 @@ import { formatBytes, formatEstimate, formatTokens, formatUsd } from './usage-fo
 // who needs to explain a number. Keys stay the ledger's own — a model name, a
 // run id — because this is the one page that shows them.
 
-const TOKEN_BY = ['model', 'provider', 'channel', 'run'] as const
-type TokenBy = (typeof TOKEN_BY)[number]
-const TOKEN_GROUP: Record<TokenBy, string> = {
-  channel: 'channelId',
-  model: 'model',
-  provider: 'provider',
-  run: 'runId',
-}
-const CONNECTOR_BY = ['type', 'agent', 'channel', 'connector', 'operation'] as const
-type ConnectorBy = (typeof CONNECTOR_BY)[number]
-const CONNECTOR_GROUP: Record<ConnectorBy, string> = {
-  agent: 'agentId',
-  channel: 'channelId',
-  connector: 'connectorId',
-  operation: 'operation',
-  type: 'connectorType',
-}
-const OUTCOME_LABEL_KEY: Record<string, string> = {
-  cancelled: 'telemetry.outcome.cancelled',
-  completed: 'telemetry.outcome.completed',
-  failed: 'telemetry.outcome.failed',
-  running: 'telemetry.details.outcomeStillRunning',
-  unknown: 'telemetry.details.outcomeNoRun',
-}
-
-const FILE_OPERATION_LABEL_KEY: Record<string, string> = {
-  download: 'telemetry.details.downloads',
-  upload: 'telemetry.details.uploads',
-}
-
-// A run or conversation id has no break in it; it may break anywhere rather
-// than push its fixed-width column wider.
+// A run or conversation id has no break in it; it may break anywhere to
+// keep its fixed-width column within the viewport.
 const keyCell = (key: string) => <span className="break-words font-mono text-xs">{key}</span>
 
 // On a phone DataTable drops the columns marked `secondary`; what they said

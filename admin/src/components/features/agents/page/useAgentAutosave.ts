@@ -404,13 +404,17 @@ export const useAgentAutosave = ({
       if (thinking) actions.setThinking(thinking)
       commit({ model: option, ...(thinking ? { thinking } : {}) })
     },
-    name: (name: string) => {
+    name: (name: string, afterRest = false) => {
       unpropose('name')
       actions.setName(name)
+      // Native fields can leave the screen without a blur event. Clearing a
+      // partial name also cancels the previous delayed value for this field.
+      if (enabled && afterRest) saveAfterRest({ name: name.trim() ? name : undefined })
     },
-    role: (role: string) => {
+    role: (role: string, afterRest = false) => {
       unpropose('role')
       actions.setRole(role)
+      if (enabled && afterRest) saveAfterRest({ role })
     },
     speakingStyle: (speakingStyle: string) => {
       unpropose('speakingStyle')

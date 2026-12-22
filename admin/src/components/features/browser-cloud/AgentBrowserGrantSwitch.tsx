@@ -17,7 +17,7 @@ const BROWSER_GRANT_TOOL_ID = 'browser_open'
  * browser verb's grant from that key (`explicitGrantKey`), so a revoke refuses
  * them all at their next call. Anyone else sees the state, not a control.
  */
-export const AgentBrowserGrantSwitch = ({ agent }: { agent: AgentRecord }) => {
+export function useAgentBrowserGrant(agent: AgentRecord) {
   const { t } = useTranslation('browserCloud')
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const registry = useMcpToolRegistry({}, isOrganizationAdmin)
@@ -36,6 +36,11 @@ export const AgentBrowserGrantSwitch = ({ agent }: { agent: AgentRecord }) => {
     )
   }
 
+  return { t, isOrganizationAdmin, entry, enabled, descriptionId, change, setGrant, error }
+}
+
+export const AgentBrowserGrantSwitch = ({ agent }: { agent: AgentRecord }) => {
+  const { t, isOrganizationAdmin, entry, enabled, descriptionId, change, setGrant, error } = useAgentBrowserGrant(agent)
   return (
     <div className="grid gap-2">
       <div className="flex items-start justify-between gap-4">

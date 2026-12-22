@@ -184,6 +184,11 @@
   "canvasAria": "Area del workflow",
   "emptyTitle": "Ancora nessun passaggio",
   "emptyHelp": "Inizia con un trigger: decide quando viene eseguito il workflow. Poi aggiungi cosa deve succedere dopo.",
+  "mobile": {
+    "loop": "Torna al passaggio",
+    "reset": "Reimposta zoom",
+    "connect": "Collega da"
+  },
   "zoomControls": "Zoom",
   "zoomIn": "Ingrandisci",
   "zoomOut": "Riduci",
