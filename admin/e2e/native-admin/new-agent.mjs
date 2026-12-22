@@ -38,7 +38,7 @@ export async function checkNewAgent({ page, base, fixtures, tap, form, visible, 
     }
     if (path === '/api/v1/messaging/channels/conversations') {
       conversations.push(request.postDataJSON().agentIds)
-      return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST' } } })
+      return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST', message: 'Invalid request.' } } })
     }
     return route.fallback()
   })

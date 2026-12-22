@@ -247,7 +247,9 @@ checks. Verify the signed-in app on each platform for navigation, entitlements, 
 
 With the locked dependencies and Admin dependencies built, run `node admin/e2e/native-admin/run.mjs`.
 It starts the existing Vite harness and exercises the production router with simulated iOS and Android shells
-on phone and tablet. It checks dismissal, stale actions, permissions, list filters, health and tool feedback.
+on phone and tablet. For the packaged harness, build the Admin bundle with `NESSIE_API_PUBLIC_URL` set to
+the fixture's direct API origin and use `NAV_E2E_ADMIN_MODE=preview`. The Computers pairing UI requires a
+public origin even when the browser's requests stay on the same host. The suite checks dismissal, stale actions, permissions, list filters, health and tool feedback.
 It opens a generated ZIP and compares its bytes with the fixture document. This cannot verify an OS file picker.
 
 For the installed app, set `ADMIN_NATIVE_FIXTURE=1` when starting the shared tablet fixture server.

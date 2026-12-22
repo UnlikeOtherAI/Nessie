@@ -80,7 +80,8 @@ function Details({ publish, credential, list, personal, teamId }: AdminPublisher
   items.push(...teams, ...grants, { id: 'credential', kind: 'row', label: t('pairedAgents.credential') })
   const row = (id: string, label: string, detail: string) => items.push({ id, kind: 'row', label, detail })
   row('account', t('pairedAgents.worksAsLabel'), credential.user?.displayName ?? t('pairedAgents.you'))
-  if (!credential.allTeams && credential.teams?.length) {
+  if (credential.allTeams) row('teams', t('pairedAgents.teamsTitle'), t('pairedAgents.allTeams'))
+  else if (credential.teams?.length) {
     row('teams', t('pairedAgents.teamsTitle'), credential.teams.map(team => team.name).join(', '))
   }
   row('created', t('pairedAgents.pairedOn'), formatCredentialDate(credential.createdAt, i18n.language))

@@ -86,7 +86,7 @@ export async function checkTools({ page, tap, visible, command, send, notice, ba
     reply(route, { visible: true, canArchive: true }))
   await page.route('**/api/v1/identity/teams/*/archive/prepare', route => {
     preparations.push(route.request().postDataJSON())
-    return route.fulfill({ status: 409, json: { error: { code: 'CONFLICT' } } })
+    return route.fulfill({ status: 409, json: { error: { code: 'CONFLICT', message: 'Changed.' } } })
   })
   await page.goto(path + '?source=danger')
   await tap('archive')

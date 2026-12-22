@@ -20,7 +20,7 @@ export async function checkGoogle({ page, tap, visible, command, notice, base })
   }))
   await page.route('**/api/v1/comms/connections/google/start', route => {
     grants.push(route.request().postDataJSON().capabilities)
-    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
   })
   await page.goto(address + '?error=access_denied&provider=google')
   await visible('notice')

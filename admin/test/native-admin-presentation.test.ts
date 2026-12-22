@@ -149,3 +149,31 @@ test('a file selected before the picker was disabled cannot change the draft', (
   bridge.perform(upload)
   assert.deepEqual(received, [{ file: 'test' }])
 })
+
+test('locked file pickers finish only the active read and reject a repeated selection', () => {
+  for (const kind of ['workflowFile', 'newsImage', 'signatureImage', 'smsEvidence',
+    'teamAvatar', 'profileAvatar', 'themeArchive'] as const) {
+    const bridge = new AdminPresentation('/admin/automations')
+    const received: unknown[] = []
+    let wire = ''
+    bridge.connect(snapshot => { wire = snapshot })
+    const publish = (selected: string) => bridge.publish({ title: 'Upload', items: [
+      { id: 'file', kind, label: 'File', detail: 'Select', error: 'Invalid', disabled: true, selected,
+        run: value => received.push(value) },
+    ] })
+    const command = () => {
+      const { revision, screen } = JSON.parse(wire)
+      return revision + ':' + screen.items[0].run + ':'
+    }
+    publish('first')
+    const old = command()
+    publish('second')
+    const active = command()
+    bridge.perform(old + '{"attempt":"first"}')
+    bridge.perform(active + '{"attempt":"first"}')
+    bridge.perform(active + '{"picked":true}')
+    bridge.perform(active + '{"attempt":"second","picked":false}')
+    bridge.perform(active + '{"attempt":"second","name":"report"}')
+    assert.deepEqual(received, [{ attempt: 'second', name: 'report' }], kind)
+  }
+})

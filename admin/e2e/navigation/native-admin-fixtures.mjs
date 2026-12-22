@@ -87,7 +87,7 @@ export function createNativeAdminFixtures() {
     if (pathname === '/api/auth/me/preferences' && request.method() === 'PATCH' && identity) {
       const patch = request.postDataJSON()
       changes.push(patch)
-      if (changes.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST' } } })
+      if (changes.length === 1) return route.fulfill({ status: 400, json: { error: { code: 'BAD_REQUEST', message: 'Invalid request.' } } })
       identity.user.preferences = { ...identity.user.preferences, ...patch }
       return result(identity)
     }
@@ -105,10 +105,10 @@ export function createNativeAdminFixtures() {
     }
     if (pathname === '/api/v1/agents/agent-templates/desk') {
       access.protectedReads++
-      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
       if (request.method() === 'PUT') {
         templateWrites.push(request.postDataJSON())
-        return route.fulfill({ status: 409, json: { error: { code: 'AGENT_TEMPLATE_CHANGED' } } })
+        return route.fulfill({ status: 409, json: { error: { code: 'AGENT_TEMPLATE_CHANGED', message: 'Template changed.' } } })
       }
       return result(template)
     }
@@ -147,7 +147,7 @@ export function createNativeAdminFixtures() {
     const reviews = '/api/v1/identity/safeguarding/cases'
     if (pathname === reviews || pathname.startsWith(reviews + '/')) {
       access.caseReads++
-      if (!access.reviewer) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (!access.reviewer) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
       if (pathname === reviews) return result({ uncheckedRuns: 1,
         items: searchParams.get('status') === review.status ? [review] : [] })
       const item = reviews + '/' + review.id
@@ -164,12 +164,12 @@ export function createNativeAdminFixtures() {
           decidedAt: date, withheld: submission.conversation === 'keep_withheld' })
         return result(review)
       }
-      return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
+      return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not found.' } } })
     }
     const ledger = '/api/v1/billing-platform/ledger/'
     if (pathname.startsWith(ledger)) {
       access.protectedReads++
-      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
       const key = searchParams.get('groupBy')
       const tokens = { totalTokens: 23, totalInputTokens: 20, totalOutputTokens: 3, totalEstimatedCost: 1,
         totalUnpricedTokens: 0, breakdowns: [{ key, inputTokens: 20, outputTokens: 3, totalTokens: 23,
@@ -189,7 +189,7 @@ export function createNativeAdminFixtures() {
     const redraw = '/api/v1/agents/super/agent-portraits/redraw'
     if ([health, feedback, feedback + '/' + report.id, redraw].includes(pathname)) {
       access.protectedReads++
-      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+      if (!access.operator) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
       if (pathname === feedback) return result({ reports: [report], total: 1, semanticAvailable: true })
       if (pathname === feedback + '/' + report.id) return result(report)
       if (pathname === redraw) {
@@ -213,7 +213,7 @@ export function createNativeAdminFixtures() {
       }
       if (pathname === path + '/deletion-documents') {
         stats.exports++
-        if (stats.exports === 1) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+        if (stats.exports === 1) return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
         return result([{ id: page.spaceId, name: 'Studio', pageCount: 1 }])
       }
       if (pathname === '/api/v1/knowledge/spaces/' + page.spaceId + '/page-summaries') return result([page])

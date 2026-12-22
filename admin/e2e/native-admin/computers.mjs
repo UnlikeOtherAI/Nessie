@@ -45,7 +45,7 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
       })
     }
     unexpected.push(path)
-    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
+    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not found.' } } })
   })
   await page.route('**/api/executor-pairing/**', route => {
     const request = route.request()
@@ -66,7 +66,7 @@ export async function checkComputers({ page, tap, visible, form, notice, base, f
     }
     if (pathname.endsWith('/outcome')) return reply(route, { status: 'waiting' })
     unexpected.push(pathname)
-    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
+    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not found.' } } })
   })
   await page.route('**/api/v1/identity/accounts/**/agents', route => reply(route, {
     agents: [], canManage: true, manageReason: null, rule: 'listed', subjectId: 'computer:' + executorId, toolsLabel: null,

@@ -10,7 +10,7 @@ export async function checkMailboxSetup({ page, base, fixtures, visible, tap, no
   const reads = []
   const signed = []
   const reply = (route, data) => route.fulfill({ json: { data } })
-  const refuse = route => route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+  const refuse = route => route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
   await page.route('**/api/v1/comms/email-signature/catalog', route =>
     reply(route, { signatureId: null, canManageOrganization: true, canManageTeam: true,
       canChoose: true, templates: [], images: [] }))

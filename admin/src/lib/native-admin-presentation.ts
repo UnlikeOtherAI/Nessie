@@ -101,18 +101,26 @@ export class AdminPresentation implements AdminPublisher {
   publish = (screen: AdminScreen) => {
     const actions: ((payload?: string) => void)[] = []
     const controls = (items: AdminItem[]) => items.map(item => {
-      // A read-only diagram still allows inspection. A disabled picker or field,
-      // however, must not accept a late result from a previous edit.
-      if ('disabled' in item && item.disabled && item.kind !== 'workflowCanvas') return { ...item, run: undefined }
       if (item.kind === 'workflowCanvas' || item.kind === 'templateUpload' || item.kind === 'newsImage'
         || item.kind === 'signatureImage' || item.kind === 'smsEvidence'
         || item.kind === 'teamAvatar' || item.kind === 'profileAvatar'
-        || item.kind === 'themeArchive' || item.kind === 'workflowFile') return { ...item, run: actions.push(payload => {
-        if (!payload) return
-        let receipt: unknown
-        try { receipt = JSON.parse(payload) } catch { return }
-        item.run(receipt)
-      }) }
+        || item.kind === 'themeArchive' || item.kind === 'workflowFile') {
+        // A picker locks while its selected file is read. Keep only that attempt's
+        // completion live. A disabled picker without an active read accepts nothing.
+        const attempt = 'selected' in item ? item.selected : undefined
+        if ('disabled' in item && item.disabled && item.kind !== 'workflowCanvas' && !attempt) {
+          return { ...item, run: undefined }
+        }
+        return { ...item, run: actions.push(payload => {
+          if (!payload) return
+          let receipt: unknown
+          try { receipt = JSON.parse(payload) } catch { return }
+          if (attempt && (!receipt || typeof receipt !== 'object' || !('attempt' in receipt)
+            || receipt.attempt !== attempt || 'picked' in receipt)) return
+          item.run(receipt)
+        }) }
+      }
+      if ('disabled' in item && item.disabled) return { ...item, run: undefined }
       if (item.kind === 'clock') return { ...item, run: actions.push(payload => {
         if (!payload || !/^-?\d{1,16}$/.test(payload)) return
         const milliseconds = Number(payload)

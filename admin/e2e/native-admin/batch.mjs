@@ -44,7 +44,7 @@ export async function checkBatch({ page, tap, form: submit, send, visible, notic
       }
       if (part === '/' + id + '/actions') return result(Object.assign(set, { status: 'running' }))
     }
-    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND' } } })
+    return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not found.' } } })
   })
   await page.goto(path + 'new')
   await visible('processor')

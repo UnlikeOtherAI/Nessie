@@ -57,7 +57,7 @@ export async function checkAppDetail({ page, tap, visible, form, notice, base, f
       assert.deepEqual(request.postDataJSON(), { accountLabel: 'Review copy', scopeType: 'user' })
       return data(route, {})
     }
-    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
   })
   const address = base + '/admin/apps/proof-library'
   await page.goto(address)

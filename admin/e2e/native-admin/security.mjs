@@ -31,7 +31,7 @@ export async function checkSecurity({ base, page, tap, command, form, visible, n
       return answer(route, keys[0])
     }
     revealRequests++
-    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
+    return route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN', message: 'Access denied.' } } })
   })
   await page.route('**/api/v1/integrations/mcp/agent-access/**', route => {
     const request = route.request()

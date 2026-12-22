@@ -39,7 +39,8 @@ export function createAgentDetailFixtures(fixtures, initial = {}, rejectSave) {
         documentWrites.push([request.headers()['if-match'], request.postDataJSON().body])
         if (rejectSave) {
           return rejectSave.then(() => route.fulfill({
-            status: 409, json: { error: { code: 'KNOWLEDGE_PAGE_REVISION_CONFLICT' } },
+            status: 409, json: { error: { code: 'KNOWLEDGE_PAGE_REVISION_CONFLICT',
+              message: 'This document has changed.', details: { currentRevision: 2 } } },
           }))
         }
         const body = request.postDataJSON()
