@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
@@ -17,20 +18,27 @@ export const lintReleaseNotes = async ({ cwd = process.cwd(), base, branch } = {
   }
   if (!ancestor) throw new Error('Cannot resolve the release-note base; fetch origin/main or set RELEASE_NOTES_BASE')
   const prefix = 'admin/release-notes/'
-  const check = (range, extra = []) => {
+  const check = (range, extra = [], revision) => {
     const files = [...lines(['diff', '--no-renames', '--name-status', ...range, '--', prefix])
       .map((line) => line.split('\t')), ...extra]
     if (files.some(([status]) => status !== 'A')) {
       throw new Error('Published release notes are immutable. Add a new note instead of editing, renaming or deleting one.')
     }
-    if (!files.some(([, path]) => NOTE_PATH.test(path.slice(prefix.length)))) {
+    const added = files.filter(([, path]) => NOTE_PATH.test(path.slice(prefix.length)))
+    for (const [, path] of added) {
+      const source = revision ? git(['show', revision + ':' + path]) : readFileSync(resolve(cwd, path), 'utf8')
+      if (!JSON.parse(source).audience) {
+        throw new Error(path + ': choose audience system, ios, android or internal. See docs/standards/release-notes.md.')
+      }
+    }
+    if (!added.length) {
       throw new Error('Every PR needs a new English release note in admin/release-notes/YYYY/MM/. See docs/standards/release-notes.md.')
     }
   }
   // A merge queue candidate is main plus one merge commit for each pull
   // request, and each of them needs its own note. Main alone has none to check.
   if (name.startsWith('queue/')) {
-    for (const merge of lines(['rev-list', '--first-parent', ancestor + '..HEAD'])) check([merge + '^', merge])
+    for (const merge of lines(['rev-list', '--first-parent', ancestor + '..HEAD'])) check([merge + '^', merge], [], merge)
     return
   }
   check([ancestor], lines(['ls-files', '--others', '--exclude-standard', '--', prefix]).map((file) => ['A', file]))

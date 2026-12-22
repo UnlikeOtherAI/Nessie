@@ -237,7 +237,8 @@ export const MarkdownEditor = ({
   }, [editor, value])
 
   useEffect(() => {
-    if (editor && !editor.isDestroyed) editor.setEditable(!disabled)
+    // A change in editability must not save the editor's normalized Markdown as a person's edit.
+    if (editor && !editor.isDestroyed) editor.setEditable(!disabled, false)
   }, [disabled, editor])
 
   return (

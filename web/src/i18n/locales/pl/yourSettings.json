@@ -4,7 +4,8 @@
     "news": {
       "title": "Aktualności i informacje o wydaniach Nessie",
       "text": [
-        "Otwórz menu konta i wybierz <strong>Aktualności</strong>. Nieprzeczytane aktualności pojawią się jako pierwsze. W przeciwnym razie otworzą się <strong>Informacje o wydaniach</strong>. Rozwiń wersję, aby zobaczyć zmiany. Wybierz <strong>Wczytaj więcej</strong>, aby zobaczyć starsze wersje."
+        "Otwórz menu konta i wybierz <strong>Aktualności</strong>. Nieprzeczytane aktualności pojawią się jako pierwsze. W przeciwnym razie otworzą się <strong>Informacje o wydaniach</strong>. Rozwiń wersję, aby zobaczyć zmiany. Wybierz <strong>Wczytaj więcej</strong>, aby zobaczyć starsze wersje.",
+        "Na iPhonie, iPadzie i urządzeniach z Androidem zmiany dotyczące urządzenia pojawiają się raz po aktualizacji aplikacji. Przełącznikiem możesz wyłączyć automatyczne wyświetlanie. Otwórz <strong>Aktualności</strong> → <strong>Informacje o wydaniach</strong>, aby przeczytać informacje lub ponownie włączyć ich wyświetlanie."
       ]
     },
     "where": {

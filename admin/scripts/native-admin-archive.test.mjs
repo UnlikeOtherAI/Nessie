@@ -45,3 +45,40 @@ test('archive survives replacement containers, concurrent publication and a conf
     assert.deepEqual((await readdir(archive)).sort(), ['manifests', 'notes', 'objects'])
   } finally { await rm(root, { recursive: true, force: true }) }
 })
+
+test('public JSON allows reviewed notes and old runtime assets but no old catalogs, indexes or note bodies', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'nessie-admin-audience-'))
+  const archive = join(root, 'archive')
+  const seed = join(root, 'seed')
+  const old = 'a'.repeat(64)
+  const current = 'b'.repeat(64)
+  const runtime = 'c'.repeat(64)
+  const body = 'd'.repeat(64)
+  const index = 'e'.repeat(64)
+  const approved = 'f'.repeat(64)
+  try {
+    for (const base of [archive, seed]) {
+      for (const dir of ['objects', 'notes', 'manifests']) await mkdir(join(base, dir), { recursive: true })
+    }
+    await writeFile(join(archive, 'notes', old + '.json'), JSON.stringify({ months: [{ sha256: index }] }))
+    await writeFile(join(archive, 'objects', index + '.json'), JSON.stringify({ notes: [{ sha256: body }] }))
+    await writeFile(join(archive, 'objects', body + '.json'), 'unreviewed')
+    await writeFile(join(archive, 'objects', runtime + '.json'), '{}')
+    await writeFile(join(archive, 'manifests', old + '.json'),
+      JSON.stringify({ files: [{ url: '/a.json', bytes: 2, sha256: runtime }] }))
+    await writeFile(join(seed, 'release-id'), current)
+    await writeFile(join(seed, 'manifests', current + '.json'), '{}')
+    await writeFile(join(seed, 'notes', current + '.json'), JSON.stringify({ schema: 1, audience: 'system', months: [] }))
+    await writeFile(join(seed, 'note-objects'), approved + '.json\n')
+    await writeFile(join(seed, 'objects', body + '.json'), 'unreviewed')
+    await writeFile(join(seed, 'objects', approved + '.json'), 'reviewed')
+    const publish = () => execute(shell, [shellPath(script)], { env: { ...process.env,
+      NESSIE_ADMIN_ARCHIVE_SEED: shellPath(seed), NESSIE_ADMIN_ARCHIVE_PATH: shellPath(archive),
+    } })
+    await Promise.all([publish(), publish()])
+    const visible = join(archive, '.public')
+    assert.deepEqual(await readdir(join(visible, 'notes')), [current + '.json'])
+    assert.deepEqual((await readdir(join(visible, 'objects'))).sort(), [runtime + '.json', approved + '.json'])
+    assert.equal(await readFile(join(archive, 'objects', body + '.json'), 'utf8'), 'unreviewed')
+  } finally { await rm(root, { recursive: true, force: true }) }
+})

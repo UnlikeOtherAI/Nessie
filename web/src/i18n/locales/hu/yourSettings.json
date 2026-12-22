@@ -4,7 +4,8 @@
     "news": {
       "title": "A Nessie hírei és kiadási megjegyzései",
       "text": [
-        "Nyisd meg a fiókmenüt, és válaszd a <strong>Hírek</strong> menüpontot. Az olvasatlan hírek jelennek meg először. Egyébként a <strong>Kiadási megjegyzések</strong> nyílik meg. Nyiss le egy verziót a változások megtekintéséhez. A régebbi verziókhoz válaszd a <strong>Továbbiak betöltése</strong> gombot."
+        "Nyisd meg a fiókmenüt, és válaszd a <strong>Hírek</strong> menüpontot. Az olvasatlan hírek jelennek meg először. Egyébként a <strong>Kiadási megjegyzések</strong> nyílik meg. Nyiss le egy verziót a változások megtekintéséhez. A régebbi verziókhoz válaszd a <strong>Továbbiak betöltése</strong> gombot.",
+        "iPhone-on, iPaden és Androidon az alkalmazás frissítése után egyszer jelennek meg az eszközt érintő változások. A kapcsolóval kikapcsolhatod az automatikus megjelenítést. A jegyzetek elolvasásához vagy a megjelenítés újbóli bekapcsolásához nyisd meg a <strong>Hírek</strong> → <strong>Kiadási megjegyzések</strong> menüpontot."
       ]
     },
     "where": {

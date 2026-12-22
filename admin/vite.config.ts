@@ -80,6 +80,7 @@ type FixtureSpec = {
 // CI-only browser fixtures must be explicit preview inputs so they stay out of
 // ordinary production bundles.
 const E2E_FIXTURES: readonly FixtureSpec[] = [
+  { env: 'NESSIE_RELEASE_AUDIENCES_FIXTURE', optimizeDeps: ['e2e/release-audiences/index.html'], sourceAlias: true },
   { env: 'NESSIE_KELPIE_E2E_FIXTURE', optimizeDeps: ['e2e/kelpie/index.html'], sourceAlias: true },
   { env: 'NESSIE_CHAT_SURFACE_E2E_FIXTURE', optimizeDeps: ['index.html'], sourceAlias: true },
   { env: 'NESSIE_MEMBER_MANAGEMENT_E2E_FIXTURE', inputs: { memberManagement: 'e2e/member-management/index.html' }, optimizeDeps: ['e2e/member-management/index.html'], sourceAlias: true },
@@ -229,6 +230,8 @@ export default defineConfig(({ command, mode }) => {
       dedupe: ['react', 'react-dom'],
     },
     server: {
+      // Retain Vite's default denials. Dated source entries include private notes.
+      fs: { deny: ['.env', '.env.*', '*.{crt,pem}', '**/.git/**', '**/release-notes/**'] },
       host: '0.0.0.0',
       port: adminPort,
       strictPort: true,

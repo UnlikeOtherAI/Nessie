@@ -4,7 +4,8 @@
     "news": {
       "title": "Nessie uudised ja väljalaskemärkmed",
       "text": [
-        "Ava oma konto menüü ja vali <strong>Uudised</strong>. Lugemata uudised kuvatakse esimesena. Muidu avanevad <strong>Väljalaskemärkmed</strong>. Muudatuste nägemiseks ava versioon. Vanemate versioonide vaatamiseks vali <strong>Laadi rohkem</strong>."
+        "Ava oma konto menüü ja vali <strong>Uudised</strong>. Lugemata uudised kuvatakse esimesena. Muidu avanevad <strong>Väljalaskemärkmed</strong>. Muudatuste nägemiseks ava versioon. Vanemate versioonide vaatamiseks vali <strong>Laadi rohkem</strong>.",
+        "iPhone’is, iPadis ja Androidis kuvatakse pärast rakenduse värskendamist üks kord sinu seadme muudatused. Lülitiga saad automaatse kuvamise välja lülitada. Märkmete lugemiseks või automaatse kuvamise taastamiseks ava <strong>Uudised</strong> → <strong>Väljalaskemärkmed</strong>."
       ]
     },
     "where": {

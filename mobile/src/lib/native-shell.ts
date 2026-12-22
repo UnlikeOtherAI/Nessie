@@ -158,6 +158,8 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     (info.platform === 'ios' && info.nativeStack && info.chatPreview && ['phone', 'ipad'].includes(info.formFactor))
     || (info.platform === 'android' && info.androidPages === 2 && info.formFactor !== 'ipad'))
   const chatCapabilities = {
+    ...((info.platform === 'ios' && info.nativeStack || info.platform === 'android' && info.androidPages === 2)
+      && info.app === 'nessie' ? { nativeReleaseNotes: 1 } : {}),
     ...(adminSupported ? { nativeAdmin: admin } : {}),
     ...(info.androidPages && info.platform === 'android' && info.app === 'nessie' && info.chatApiOrigin
       && (info.formFactor === 'phone' || (info.androidPages === 2 && info.formFactor !== 'ipad'))

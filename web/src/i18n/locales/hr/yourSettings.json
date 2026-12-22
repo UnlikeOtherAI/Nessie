@@ -4,7 +4,8 @@
     "news": {
       "title": "Novosti i bilješke o izdanjima Nessieja",
       "text": [
-        "Otvorite izbornik računa i odaberite <strong>Novosti</strong>. Nepročitane novosti prikazuju se prve. U suprotnom se otvaraju <strong>Bilješke o izdanjima</strong>. Otvorite verziju da vidite promjene, a za starije verzije odaberite <strong>Učitaj još</strong>."
+        "Otvorite izbornik računa i odaberite <strong>Novosti</strong>. Nepročitane novosti prikazuju se prve. U suprotnom se otvaraju <strong>Bilješke o izdanjima</strong>. Otvorite verziju da vidite promjene, a za starije verzije odaberite <strong>Učitaj još</strong>.",
+        "Na iPhoneu, iPadu i Androidu promjene za vaš uređaj prikazuju se jednom nakon ažuriranja aplikacije. Prekidačem isključite automatski prikaz. Za čitanje bilješki ili ponovno uključivanje prikaza otvorite <strong>Novosti</strong> → <strong>Bilješke o izdanjima</strong>."
       ]
     },
     "where": {

@@ -4,7 +4,8 @@
     "news": {
       "title": "Nessie novosti i bilješke o izdanjima",
       "text": [
-        "Otvorite meni računa i odaberite <strong>Novosti</strong>. Ako imate nepročitanih novosti, one se prikazuju prve. U suprotnom se otvaraju <strong>Bilješke o izdanjima</strong>. Otvorite izdanje da vidite šta se promijenilo. Odaberite <strong>Učitaj još</strong> za starija izdanja."
+        "Otvorite meni računa i odaberite <strong>Novosti</strong>. Ako imate nepročitanih novosti, one se prikazuju prve. U suprotnom se otvaraju <strong>Bilješke o izdanjima</strong>. Otvorite izdanje da vidite šta se promijenilo. Odaberite <strong>Učitaj još</strong> za starija izdanja.",
+        "Na iPhoneu, iPadu i Androidu promjene za vaš uređaj prikazuju se jednom nakon ažuriranja aplikacije. Prekidačem isključite automatski prikaz. Da biste pročitali bilješke ili ponovo uključili prikaz, otvorite <strong>Novosti</strong> → <strong>Bilješke o izdanjima</strong>."
       ]
     },
     "where": {

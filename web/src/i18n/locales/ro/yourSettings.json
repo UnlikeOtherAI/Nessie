@@ -4,7 +4,8 @@
     "news": {
       "title": "Noutăți și note de lansare pentru Nessie",
       "text": [
-        "Deschide meniul contului și alege <strong>Noutăți</strong>. Noutățile necitite apar primele. În caz contrar, se deschide fila <strong>Note de lansare</strong>. Extinde o versiune ca să vezi ce s-a schimbat. Alege <strong>Încarcă mai multe</strong> pentru versiunile mai vechi."
+        "Deschide meniul contului și alege <strong>Noutăți</strong>. Noutățile necitite apar primele. În caz contrar, se deschide fila <strong>Note de lansare</strong>. Extinde o versiune ca să vezi ce s-a schimbat. Alege <strong>Încarcă mai multe</strong> pentru versiunile mai vechi.",
+        "Pe iPhone, iPad și Android, modificările pentru dispozitivul tău apar o singură dată după actualizarea aplicației. Folosește comutatorul pentru a opri afișarea automată. Deschide <strong>Noutăți</strong> → <strong>Note de lansare</strong> pentru a citi notele sau a reactiva afișarea."
       ]
     },
     "where": {

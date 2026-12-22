@@ -477,6 +477,7 @@ export const API_COMPONENTS = [
       'api/src/routes/message*.ts',
       'api/src/routes/phone-*.ts',
       'api/src/routes/platform-announcements.ts',
+      'api/src/services/internal-release-notes.ts',
       'api/src/routes/platform-push.ts',
       'api/src/routes/presence.ts',
       'api/src/routes/run-*.ts',

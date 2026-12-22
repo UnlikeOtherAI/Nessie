@@ -102,7 +102,9 @@ controls behind it become available again afterwards. It offers Update, Not now
 and Show release notes; [release notes](release-notes.md) defines lazy English
 content, translated controls and the 80% viewport cap:
 
-The avatar menu shows **Update Nessie** whenever a newer cached-admin release has been
+Shells advertising `nativeReleaseNotes: 1` keep their accepted fallback and skip hosted update discovery and offers. The installed app owns [release prompts](release-notes.md#ios-and-android).
+
+In shells using hosted updates, the avatar menu shows **Update Nessie** whenever a newer cached-admin release has been
 discovered, including a dismissed candidate rediscovered after restart. It reopens
 the same dialog without downloading or accepting the release. A failed discovery
 keeps the last known candidate; a successful check finding the current release

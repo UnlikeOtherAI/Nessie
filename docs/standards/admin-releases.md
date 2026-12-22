@@ -46,7 +46,7 @@ private ledger; deleting it loses release-number history as well as repair bytes
 
 ## Update and recovery
 
-The shared native update dialog shows Current version and New version. A release
+Desktop and older mobile shells use the shared update dialog. Current iOS and Android builds use [installed release notes](release-notes.md#ios-and-android). The shared dialog shows Current version and New version. A release
 installed before numbering is labelled Earlier version; no numeric history is
 invented. Discovery and metadata lookup never block first paint. Update and
 Not now retain the existing download, verification and selection rules.

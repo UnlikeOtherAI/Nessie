@@ -24,6 +24,9 @@ test('deployment allocates SemVer once per bundle across replicas, restarts, rol
     return path
   }
   const deploy = async (seed) => {
+    await mkdir(join(archive, '.public/notes'), { recursive: true })
+    const id = await readFile(join(seed, 'release-id'), 'utf8')
+    await writeFile(join(archive, '.public/notes', id + '.json'), '{"schema":1,"audience":"system","months":[]}')
     const pointer = join(seed, 'pointer.json')
     await execute('/bin/sh', [script], { env: { ...process.env,
       NESSIE_ADMIN_ARCHIVE_SEED: seed, NESSIE_ADMIN_ARCHIVE_PATH: archive, NESSIE_ADMIN_VERSION_POINTER: pointer,
