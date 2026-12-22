@@ -309,17 +309,17 @@ extension FinanceRoute {
       return (.ownDetails, nil)
     } else if path == "/finance/live/me", query["tab"] == "payslips", only("tab", "entityId") {
       return (.ownPayslips, nil)
-    } else if path.hasPrefix("/finance/live/me/payslips/"), only() {
+    } else if path.hasPrefix("/finance/live/me/payslips/"), only("entityId") {
       return (.ownPayslips, String(path.dropFirst("/finance/live/me/payslips/".count)))
     } else if path == "/finance/live/cash/receipts", query["tab"] == "review",
       only("page", "tab", "submission", "entityId") {
       return (.expenseReview, query["submission"])
     } else if path == "/finance/live/me", only("page", "tab", "entityId"), (query["tab"] ?? "receipts") == "receipts" {
       return (.receipts, nil)
-    } else if path == "/finance/live/me/receipts/new", only("draft") {
+    } else if path == "/finance/live/me/receipts/new", only("draft", "entityId") {
       if let key = query["draft"], UUID(uuidString: key) == nil { return nil }
       return (.receipts, nil)
-    } else if path.hasPrefix("/finance/live/me/receipts/"), only() {
+    } else if path.hasPrefix("/finance/live/me/receipts/"), only("entityId") {
       return (.receipts, String(path.dropFirst("/finance/live/me/receipts/".count)))
     } else { return nil }
   }

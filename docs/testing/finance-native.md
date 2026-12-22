@@ -305,6 +305,16 @@ locales. On macOS, `node mobile/test/finance-native/run.mjs` exercises the Swift
 route parser and type-checks the Finance views and NessieUI against the simulator
 SDK with a small host stub. Also build the real apps before release.
 
+For an offline iPhone or iPad walkthrough, run that Swift check with
+`--simulator` on an Apple silicon Mac. Install the app inside the resulting
+`FinancePreview.zip` on an available simulator. Launch
+`works.nessie.financepreview` with `-previewPath /finance` for the menu on a
+phone or the overview on a tablet. Also check `/finance/live`,
+`/finance/live/me`, `/finance/live/me?tab=payslips` and
+`/finance/live/payroll`. Set `-previewMode` to `books`, `employee`, `payroll`,
+`terms` or `denied`. The preview uses the app’s screens and simulated reads.
+It refuses unlisted requests and all writes.
+
 The Android pages test application includes offline data at
 `nessie-pages-probe://finance` and `nessie-pages-probe://finance/review`.
 Use `/menu` for native navigation and `/menu-missing` to check that selecting

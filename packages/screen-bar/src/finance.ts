@@ -142,7 +142,7 @@ export function nativeFinanceSection(address: string, besideList = false): Nativ
   if (path && validPage && cashList(path, params, only)) return 'cash'
   if (path === '/finance/live/me' && params.get('tab') === 'details' && only('tab', 'entityId')) return 'ownDetails'
   if (path === '/finance/live/me' && params.get('tab') === 'payslips' && only('tab', 'entityId')) return 'ownPayslips'
-  if (path?.startsWith('/finance/live/me/payslips/') && only()
+  if (path?.startsWith('/finance/live/me/payslips/') && only('entityId')
     && financeId(path.slice('/finance/live/me/payslips/'.length))) return 'ownPayslips'
   if (path === '/finance/live/me' && only('page', 'tab', 'entityId') && validPage
     && (!params.has('tab') || params.get('tab') === 'receipts')) return 'receipts'
@@ -151,8 +151,8 @@ export function nativeFinanceSection(address: string, besideList = false): Nativ
     && (!params.has('submission') || financeId(params.get('submission')))) return 'expenseReview'
   if (path?.startsWith('/finance/live/me/receipts/')) {
     const id = path.slice('/finance/live/me/receipts/'.length)
-    if (id === 'new' && only('draft') && (!params.has('draft') || financeId(params.get('draft')))) return 'receipts'
-    if (financeId(id) && only()) return 'receipts'
+    if (id === 'new' && only('draft', 'entityId') && (!params.has('draft') || financeId(params.get('draft')))) return 'receipts'
+    if (financeId(id) && only('entityId')) return 'receipts'
   }
   return null
 }

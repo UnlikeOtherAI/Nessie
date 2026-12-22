@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,13 +24,42 @@ try {
   run(executable, [])
   const sdk = execFileSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' }).trim()
   const flags = ['swiftc', '-swift-version', '5', '-sdk', sdk, '-target', 'arm64-apple-ios17.0-simulator']
-  run('xcrun', [...flags, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(work, 'NessieUI.swiftmodule'),
+  const app = process.argv.includes('--simulator')
+  const compile = app ? ['-whole-module-optimization', '-j', '3', '-parse-as-library'] : []
+  const library = app ? [...compile, '-emit-library', '-static', '-o', join(work, 'libNessieUI.a')] : []
+  run('xcrun', [...flags, ...library, '-emit-module', '-module-name', 'NessieUI', '-emit-module-path', join(work, 'NessieUI.swiftmodule'),
     ...sources(join(root, 'packages/mobile-ui/ios/Sources/NessieUI'))])
-  run('xcrun', [...flags, '-typecheck', '-I', work, ...sources(join(ios, 'Finance')),
+  const inputs = ['-I', work, ...sources(join(ios, 'Finance')),
     ...['ChatAPI', 'ChatWire', 'ChatAvatarImages', 'Catalogue.generated', 'ChatDrafts', 'ChatDraftStore', 'ChatSecretScan', 'ChatPath',
       'NativeCompanionSupport', 'ClientsRecordFinanceAccess', 'ClientsRecordFinanceSummary',
       'ClientsRecordFinanceSchedule'].map(source), join(test, '../chat-api-renewal/PresentationStubs.swift'),
-    join(test, 'TypecheckStubs.swift')])
+    join(test, 'TypecheckStubs.swift')]
+  if (app) {
+    const bundle = join(work, 'FinancePreview.app')
+    mkdirSync(bundle)
+    run('xcrun', [...flags, ...compile, ...inputs, join(test, 'Simulator.swift'), '-L', work, '-lNessieUI',
+      '-o', join(bundle, 'FinancePreview')])
+    run('xcrun', ['xcstringstool', 'compile', '--output-directory', bundle, join(ios, 'Finance.xcstrings')])
+    writeFileSync(join(bundle, 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>works.nessie.financepreview</string>
+<key>CFBundleName</key><string>Finance Preview</string>
+<key>CFBundleExecutable</key><string>FinancePreview</string>
+<key>CFBundleDevelopmentRegion</key><string>en</string>
+<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.0</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleSupportedPlatforms</key><array><string>iPhoneSimulator</string></array>
+<key>LSRequiresIPhoneOS</key><true/>
+<key>MinimumOSVersion</key><string>17.0</string>
+<key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+<key>UILaunchScreen</key><dict/>
+</dict></plist>`)
+    run('codesign', ['-s', '-', bundle])
+    run('ditto', ['-c', '-k', '--keepParent', bundle, join(process.cwd(), 'FinancePreview.zip')])
+  } else {
+    run('xcrun', [...flags, '-typecheck', ...inputs])
+  }
 } finally {
   rmSync(work, { recursive: true, force: true })
 }

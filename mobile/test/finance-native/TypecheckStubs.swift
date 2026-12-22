@@ -2,8 +2,10 @@ import NessieUI
 import SwiftUI
 
 typealias ChatAction = (String, String) -> Void
-func localizedText(_ key: String, table: String) -> String { key }
-func chatLocale() -> Locale { Locale(identifier: "en-GB") }
+func localizedText(_ key: String, table: String) -> String {
+  Bundle.main.localizedString(forKey: key, value: key, table: table)
+}
+func chatLocale() -> Locale { Locale(identifier: Bundle.main.preferredLocalizations.first ?? "en-GB") }
 func workDate(_ raw: String) -> Date? { ISO8601DateFormatter().date(from: raw) }
 
 // Existing Clients form is hosted by the app. Compile the Finance call against its public initializer.
