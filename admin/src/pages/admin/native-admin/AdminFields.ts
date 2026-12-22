@@ -2,7 +2,7 @@ import type { AdminItem } from '../../../lib/native-admin-presentation'
 
 export function textField(id: string, label: string, value: string, change: (next: string) => void,
   options: { limit?: number; placeholder?: string; detail?: string; disabled?: boolean; required?: boolean;
-    error?: string; kind?: 'area' | 'field' } = {}): AdminItem {
+    error?: string; kind?: 'area' | 'field'; verbatim?: boolean } = {}): AdminItem {
   return { id, kind: 'field', label, value, form: 'field-' + id, run: values => change(values[id] ?? ''), ...options }
 }
 

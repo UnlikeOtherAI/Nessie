@@ -49,6 +49,10 @@ export async function checkWorkflows({ page, fixtures, base, visible, notice, ta
   await tap('after')
   await tap('transform-transform')
   await notice('config-expression-0')
+  const fields = (await screen()).sheet.items
+  assert.equal(fields.find(item => item.id === 'config-expression-0').verbatim, true)
+  assert.equal(fields.find(item => item.id.startsWith('config-source-')).verbatim, true)
+  assert.ok(!fields.find(item => item.id.startsWith('name-')).verbatim)
   await form('config-expression-0', { 'config-expression-0': 'input.palette' })
   await tap('exit-panel')
   await closed()

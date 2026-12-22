@@ -133,6 +133,7 @@ struct NativeAdminPage<Catalog: View>: View {
       } else if item.kind == .area, item.richText == true, item.disabled != true {
         NessieRichTextEditor(label, text: value, labels: .reach).nessiePageMargin()
       } else {
+        let verbatim = item.verbatim == true || item.kind == .secret
         NessieFormField(label, isRequired: item.required == true, help: item.detail, error: item.error) {
           if item.kind == .area {
             NessieTextArea(item.placeholder ?? "", text: value, hasError: item.error != nil)
@@ -140,7 +141,10 @@ struct NativeAdminPage<Catalog: View>: View {
             NessieTextField(item.placeholder ?? "", text: value, isSecure: item.kind == .secret,
               hasError: item.error != nil)
           }
-        }.disabled(item.disabled == true).nessiePageMargin()
+        }
+        .textInputAutocapitalization(verbatim ? .never : nil)
+        .autocorrectionDisabled(verbatim)
+        .disabled(item.disabled == true).nessiePageMargin()
       }
     }
   }

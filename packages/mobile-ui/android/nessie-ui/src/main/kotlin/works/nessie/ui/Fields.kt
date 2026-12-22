@@ -192,6 +192,7 @@ fun NessieTextArea(
     maxLines: Int = 8,
     hasError: Boolean = false,
     enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
 ) {
     val palette = LocalNessiePalette.current
     val interaction = remember { MutableInteractionSource() }
@@ -202,7 +203,7 @@ fun NessieTextArea(
         modifier = modifier.fillMaxWidth(),
         enabled = enabled,
         textStyle = NessieTextRole.Body.style.copy(color = palette.ink),
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        keyboardOptions = keyboardOptions,
         minLines = minLines,
         maxLines = maxOf(minLines, maxLines),
         interactionSource = interaction,
