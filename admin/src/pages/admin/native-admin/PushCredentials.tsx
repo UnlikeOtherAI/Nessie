@@ -7,7 +7,7 @@ import { useLocalization } from '../../../providers/LocalizationProvider'
 import { AdminContent, useAdminList } from './AdminContent'
 
 type Feedback = 'saved' | 'tested' | 'testFailed' | 'removed' | 'removeFailed'
-type Dialog = { provider: PushProvider; action: 'edit' | 'remove' }
+type PushSheet = { provider: PushProvider; action: 'edit' | 'remove' }
 
 export default function PushCredentials({ publish }: AdminPublisher) {
   const { t, i18n } = useTranslation('settings')
@@ -16,7 +16,7 @@ export default function PushCredentials({ publish }: AdminPublisher) {
   const query = usePushStatus()
   const test = useTestPush()
   const remove = useDeletePushCredential()
-  const [dialog, show] = useState<Dialog>()
+  const [dialog, show] = useState<PushSheet>()
   const [feedback, report] = useState<Partial<Record<PushProvider, Feedback>>>({})
   const busy = test.isPending || remove.isPending
   const title = t('push.title')
@@ -29,11 +29,11 @@ export default function PushCredentials({ publish }: AdminPublisher) {
   }
   const check = async (provider: PushProvider) => {
     result(provider)
-    const success = await test.mutateAsync({ provider, locale: language }).then(response => response.ok, () => false)
+    const success = await test.mutateAsync({ provider, locale: language }).then(response => response.ok).catch(() => false)
     result(provider, success ? 'tested' : 'testFailed')
   }
   const erase = async (provider: PushProvider) => {
-    const success = await remove.mutateAsync(provider).then(response => response.ok, () => false)
+    const success = await remove.mutateAsync(provider).then(response => response.ok).catch(() => false)
     show(undefined)
     result(provider, success ? 'removed' : 'removeFailed')
   }

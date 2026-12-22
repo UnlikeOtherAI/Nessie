@@ -81,9 +81,13 @@ for (const surface of ADOPTED_SURFACES) {
       `${draftFile} must key its draft on ${surface.key}`,
     )
     if (surface.file === 'components/features/knowledge/PageEditor.tsx') {
+      assert.match(source, /const newDraftIdentity = newPageDraftIdentity\(spaceId, parentPageId\)/)
       assert.match(source,
-        /const newDraftIdentity = spaceId \? JSON\.stringify\(\['new', spaceId, parentPageId \?\? null\]\)/,
+        /const newPageDraftIdentity = [^\n]*=>\s*spaceId \? JSON\.stringify\(\['new', spaceId, parentPageId \?\? null\]\)/,
         'new document drafts must stay distinct across destination spaces and parent folders')
+      assert.match(read('pages/admin/native-admin/AgentDocumentEditor.tsx'),
+        /storageKey: draftKey\('kb-page', newPageDraftIdentity\(selectedSpaceId, parentId\)\)/,
+        'the native agent editor must use the same space and folder identity')
       assert.match(source, /\buseDraft<PageDraft>\(storageKey,/,
         'the entity-scoped storage key must reach the durable draft hook')
     }
