@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { tsImport } from 'tsx/esm/api'
+import { createAgentDetailFixtures } from '../navigation/native-agent-detail-fixtures.mjs'
 import { setupAgentCatalog } from './new-agent.mjs'
 
 const { agent } = await tsImport('../agent-setup/fixture-data.ts', import.meta.url)
@@ -8,67 +9,11 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
   const id = fixtures.agent.id
   const path = '/api/v1/agents/' + id
   const doc = fixtures.page
-  const latest = { id: '72000000-0000-4000-8000-000000000009', versionNumber: 3, pageId: doc.id,
-    body: fixtures.body, createdAt: doc.createdAt, authorType: 'user', authorId: doc.createdBy }
-  const writes = []
-  const reads = []
-  const documentWrites = []
   const rejected = Promise.withResolvers()
-  const updated = 'The team revised this document.'
-  let allowed = true
-  let record = { ...agent('level'), ...fixtures.agent }
+  const { respond, writes, reads, documentWrites, updated, permissions } =
+    createAgentDetailFixtures(fixtures, agent('level'), rejected.promise)
   await setupAgentCatalog(page)
-  await page.route('**/api/**', route => {
-    const request = route.request()
-    const url = new URL(request.url())
-    const p = url.pathname
-    const ok = data => route.fulfill({ json: { data, meta: { hasMore: false, nextCursor: null, prevCursor: null } } })
-    if (p === path) {
-      if (request.method() === 'PUT') {
-        writes.push(request.postDataJSON())
-        record = { ...record, ...request.postDataJSON() }
-      }
-      return ok({ ...record, teamId: fixtures.teamId, organizationId: fixtures.organizationId })
-    }
-    if (p === path + '/docs') return ok({ core: { state: 'active' }, space: { canRead: allowed, id: doc.spaceId },
-      coreDocuments: [{ markdown: 'Illustrate the brief', role: 'identity' },
-        { markdown: 'Always label the colours', role: 'working_rules' }] })
-    if (p.startsWith('/api/v1/knowledge/')) reads.push(p)
-    if (p === '/api/v1/knowledge/spaces/' + doc.spaceId) return ok({ ...doc, id: doc.spaceId, name: 'Studio',
-      canWrite: true, ownerAgentId: id, canManageAccess: true, memberUserIds: [], memberAgentIds: [] })
-    if (p === '/api/v1/knowledge/pages/' + doc.id) {
-      if (request.method() === 'PATCH') {
-        documentWrites.push([request.headers()['if-match'], request.postDataJSON().body])
-        return rejected.promise.then(() => route.fulfill({
-          status: 409, json: { error: { code: 'KNOWLEDGE_PAGE_REVISION_CONFLICT' } },
-        }))
-      }
-      return ok(documentWrites.length ? { ...doc, revision: 2, latestVersion: { ...latest, body: updated } }
-        : { ...doc, latestVersion: latest })
-    }
-    if (p === '/api/v1/knowledge/pages/' + doc.id + '/versions') return ok([latest])
-    if (p === '/api/v1/agents/recruits/agents/' + id + '/setup') return ok({ items: [], recruitKey: null })
-    if (p === path + '/run-failures') return ok({ failures: [] })
-    if (p === path + '/skills') return ok({ canEdit: true, effective: [], mode: 'all_published', revision: 1,
-      selections: [], supported: true, unavailableSelections: [] })
-    if (p === path + '/communications') return ok({ items: [] })
-    if (p === path + '/memory') return ok({ enabled: false, canChange: true, refusal: null,
-      connection: { configured: false, identityReady: false, service: 'remember.ninja' } })
-    if (p === path + '/memories') return ok({ records: [], scope: url.searchParams.get('scope'), nextOffset: null,
-      retrieval: 'list', card: null })
-    if (p === path + '/activity') return ok({ currentRun: null, recentToolCalls: [] })
-    if (p === path + '/specialists' || p === path + '/specialist-team') return ok({ agentId: id, rootAgentId: id,
-      rootRunId: null, assignments: [], canEdit: true, edges: [], jobs: [], nodes: [], truncated: false })
-    if (p === path + '/store') return ok({ publishable: false, listing: null, origin: null })
-    if (p === '/api/v1/identity/accounts/access-check-capability') return ok({ allowed: false })
-    if (p === '/api/v1/comms/agents/' + id + '/mailbox') return ok(null)
-    if (p === '/api/v1/comms/agents/' + id + '/clients-channels') return ok({ channels: [] })
-    if (p.startsWith('/api/v1/workflows/agents/' + id + '/')) return ok([])
-    if (['/status', '/mailbox'].includes(p.slice(path.length)) && p.startsWith(path)) return ok(null)
-    if (['/children', '/conversations', '/todo-items', '/skills/catalogue', '/skills/categories']
-      .some(suffix => p === path + suffix)) return ok([])
-    return route.fallback()
-  })
+  await page.route('**/api/**', route => respond(route) ?? route.fallback())
   const address = base + '/admin/agents/' + id
   const read = () => page.evaluate(() => window.probe.screen)
   const checkTab = async (tab, row) => {
@@ -142,7 +87,7 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
   await visible('none-tools')
   assert.equal(fixtures.stats.deletes, 0)
   assert.ok(reads.length)
-  allowed = false
+  permissions.allowed = false
   reads.length = 0
   await page.goto(address + '?tab=documents')
   await visible('no-docs')

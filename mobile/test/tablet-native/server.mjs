@@ -26,6 +26,9 @@ const fixtures = adminFixture
   : appearance ? await (await import('../../../admin/e2e/appearance/fixtures.mjs')).createAppearanceFixture()
   : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const agentDetails = adminFixture
+  ? (await import('../../../admin/e2e/navigation/native-agent-detail-fixtures.mjs')).createAgentDetailFixtures(fixtures)
+  : null
 const resume = androidChannels && process.env.ANDROID_RESUME_FIXTURE
 let directoryDelay = Math.max(0, Math.min(45_000, Number(process.env.ANDROID_DIRECTORY_DELAY_MS) || 0))
 const refreshDelay = Math.max(0, Math.min(12_000, Number(process.env.ANDROID_REFRESH_DELAY_MS) || 0))
@@ -216,7 +219,7 @@ const server = createServer(async (incoming, response) => {
         response.end(json !== undefined ? JSON.stringify(json) : output)
       }
       const route = { request: () => request, fulfill }
-      await fixtures.respond(route, request)
+      await (agentDetails?.respond(route) ?? fixtures.respond(route, request))
       if (!response.headersSent) route.fulfill({ json: { data: [] } })
       return
     }

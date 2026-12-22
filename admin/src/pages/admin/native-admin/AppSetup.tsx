@@ -12,8 +12,7 @@ import { DEEP_WATER_PRODUCT_SLUG } from '../../../facades/deep-water/hooks'
 import {
   useDeepCrmReadiness, useDeepCrmToolGroups, useSessionTeamName, useSyncDeepCrm,
 } from '../../../facades/integrations/deep-crm-hooks'
-import { useCanModifyProject } from '../../../facades/projects/administration'
-import { useProjects } from '../../../facades/projects/hooks'
+import { useBoardSourceProjects } from '../../../facades/projects/administration'
 import { appText } from '../../../i18n/apps'
 import { formatRelativeTime } from '../../../i18n/formatters'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
@@ -63,16 +62,17 @@ export function AppSetup({ frame, app, connect, administers }: {
 }
 
 function Projects({ frame, setup }: { frame: AccountFrame; setup: Setup }) {
-  const projects = useProjects()
+  const { list, projects, checking } = useBoardSourceProjects(true)
   const [id, select] = useState<string>()
   const { state } = useAdminList()
-  const pending = state(projects)
+  const pending = state(list)
   const items = pending ?? []
-  const project = projects.data?.find(row => row.id === id)
+  const project = projects.find(row => row.id === id)
   if (!pending && project) return <Boards frame={frame} project={project} setup={setup}
     back={() => select(undefined)} />
-  if (!pending && !projects.data?.length) items.push({ id: 'empty', kind: 'empty', label: appText('detail.noProjectsYet') })
-  if (!pending) for (const row of projects.data ?? []) items.push({ id: row.id, kind: 'row', label: row.name,
+  if (checking) items.push({ id: 'checking', kind: 'loading' })
+  else if (!pending && !projects.length) items.push({ id: 'empty', kind: 'empty', label: appText('detail.noProjectsYet') })
+  if (!pending) for (const row of projects) items.push({ id: row.id, kind: 'row', label: row.name,
     run: () => select(row.id) })
   return <AdminContent {...frame} items={items} />
 }
@@ -84,17 +84,14 @@ function Boards({ frame, project, setup, back }: {
   const { t: common } = useTranslation('common')
   const { state } = useAdminList()
   const open = useOpenRoute()
-  const allowed = useCanModifyProject(project.id)
-  const boards = useProjectBoards(allowed ? project.id : undefined)
+  const boards = useProjectBoards(project.id)
   const items = [...frame.items]
   items.push({ id: 'back', kind: 'button', label: common('back'), run: back },
     { id: 'project', kind: 'row', label: project.name })
-  if (allowed) {
-    const pending = state(boards)
-    if (pending) items.push(...pending)
-    else for (const row of boards.data ?? []) items.push({ id: row.id, kind: 'row', label: projectBoardName(row, t),
-      run: () => void open('/projects/' + project.id + '/boards/' + row.id + '/settings?tab=sources&connect=' + setup.provider) })
-  }
+  const pending = state(boards)
+  if (pending) items.push(...pending)
+  else for (const row of boards.data ?? []) items.push({ id: row.id, kind: 'row', label: projectBoardName(row, t),
+    run: () => void open('/projects/' + project.id + '/boards/' + row.id + '/settings?tab=sources&connect=' + setup.provider) })
   return <AdminContent {...frame} items={items} />
 }
 

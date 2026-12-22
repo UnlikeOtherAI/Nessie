@@ -102,7 +102,9 @@ export class AdminPresentation implements AdminPublisher {
   publish = (screen: AdminScreen) => {
     const actions: ((payload?: string) => void)[] = []
     const controls = (items: AdminItem[]) => items.map(item => {
-      if ((item.kind === 'button' || item.kind === 'submit') && item.disabled) return { ...item, run: undefined }
+      // A read-only diagram still allows inspection. A disabled picker or field,
+      // however, must not accept a late result from a previous edit.
+      if ('disabled' in item && item.disabled && item.kind !== 'workflowCanvas') return { ...item, run: undefined }
       if (item.kind === 'workflowCanvas' || item.kind === 'templateUpload' || item.kind === 'newsImage'
         || item.kind === 'signatureImage' || item.kind === 'smsEvidence'
         || item.kind === 'teamAvatar' || item.kind === 'profileAvatar'
@@ -118,7 +120,7 @@ export class AdminPresentation implements AdminPublisher {
         if (Number.isFinite(new Date(milliseconds).getTime())) item.run(milliseconds)
       }) }
       if (isField(item) && item.run) return { ...item,
-        run: item.disabled ? undefined : actions.push(payload => submitForm(items, item, payload)) }
+        run: actions.push(payload => submitForm(items, item, payload)) }
       if (item.kind === 'submit') return { ...item, run: actions.push(payload => submitForm(items, item, payload)) }
       return item
     })

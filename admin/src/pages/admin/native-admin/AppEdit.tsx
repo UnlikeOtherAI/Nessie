@@ -15,6 +15,7 @@ export function AppEdit({ frame, app, close }: { frame: AccountFrame; app: AppDe
   const { state } = useAdminList()
   const [more, expand] = useState(false)
   const [help, explain] = useState(false)
+  const [lists, setLists] = useState<Record<string, string>>({})
   const { query, form, setForm, errors, conflict, copy, denied, record, checking, review, missingEvidence,
     dirty, busy, field, submit, applyChanges, reload, classificationOnly, canApply,
   } = useAppEditor({ app, open: true, onClose: close })
@@ -27,12 +28,15 @@ export function AppEdit({ frame, app, close }: { frame: AccountFrame; app: AppDe
       const id = key + '-' + form.revision
       const value = form.fields[key]
       items.push({ id, kind: area ? 'area' : 'field', label: appText('curation.' + label), form: id,
-        value: Array.isArray(value) ? value.join(', ') : value ?? '', disabled: busy, error: errors.fieldErrors[key],
+        value: Array.isArray(value) ? lists[id] ?? value.join(', ') : value ?? '', disabled: busy, error: errors.fieldErrors[key],
         detail: Array.isArray(value) ? appText('curation.commaSeparated') : undefined, required: key === 'displayName',
         run: (values: FormValues) => {
           const entry = values[id] ?? ''
-          if (key === 'aliases' || key === 'tags') field(key, entry.split(',').map(part => part.trim()).filter(Boolean))
-          else if (key === 'displayName' || key === 'shortDescription' || key === 'description') field(key, entry)
+          if (key === 'aliases' || key === 'tags') {
+            // Keep the trailing comma while someone starts the next tag.
+            setLists(previous => ({ ...previous, [id]: entry }))
+            field(key, entry.split(',').map(part => part.trim()).filter(Boolean))
+          } else if (key === 'displayName' || key === 'shortDescription' || key === 'description') field(key, entry)
           else field(key, entry || null)
         } })
     }

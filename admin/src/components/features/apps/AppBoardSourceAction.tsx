@@ -5,8 +5,7 @@ import type { AppDetailRecord } from '@nessie/schemas'
 import { useProjectBoards } from '../../../facades/boards/hooks'
 import { projectBoardName } from '../../../facades/boards/board-name-presentation'
 import { useTranslation } from 'react-i18next'
-import { useCanModifyProject } from '../../../facades/projects/administration'
-import { useProjects } from '../../../facades/projects/hooks'
+import { useBoardSourceProjects } from '../../../facades/projects/administration'
 import { Popover } from '../../overlays/Popover'
 import { appText } from '../../../i18n/apps'
 
@@ -17,8 +16,9 @@ type AppBoardSourceActionProps = {
 /** Apps opens the chosen board’s source dialog with this provider selected. */
 export const AppBoardSourceAction = ({ setupSurface }: AppBoardSourceActionProps) => {
   const navigate = useOpenRoute()
-  const { data: projects = [] } = useProjects()
   const [open, setOpen] = useState(false)
+  const { projects, checking, list } = useBoardSourceProjects(open)
+  const { t } = useTranslation('common')
   const triggerRef = useRef<HTMLButtonElement>(null)
 
   if (!setupSurface) return null
@@ -45,7 +45,7 @@ export const AppBoardSourceAction = ({ setupSurface }: AppBoardSourceActionProps
         <div className="grid max-h-96 min-w-56 gap-1 overflow-y-auto p-1">
           {projects.length === 0 ? (
             <span className="px-2 py-1.5 text-sm text-[color:var(--tx3)]">
-              {appText('detail.noProjectsYet')}
+              {checking || list.isPending ? t('loading') : appText('detail.noProjectsYet')}
             </span>
           ) : (
             projects.map((project) => (
@@ -65,9 +65,7 @@ const ProjectBoardChoices = ({ project, provider, onChoose }: {
   onChoose: (path: string) => void
 }) => {
   const { t } = useTranslation('projects')
-  const canModify = useCanModifyProject(project.id)
-  const { data: boards = [] } = useProjectBoards(canModify ? project.id : undefined)
-  if (!canModify) return null
+  const { data: boards = [] } = useProjectBoards(project.id)
   return <div className="grid gap-1">
     <span className="px-2 text-xs text-[color:var(--tx3)]">{project.name}</span>
     {boards.map((board) => <button className="admin-button min-h-11" style={{ justifyContent: 'flex-start' }} key={board.id}

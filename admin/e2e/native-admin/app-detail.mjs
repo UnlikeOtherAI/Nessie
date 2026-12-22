@@ -4,7 +4,7 @@ const appId = 'ab111111-1111-4111-8111-111111111111'
 const id = 'ab222222-2222-4222-8222-222222222222'
 const otherId = 'ab333333-3333-4333-8333-333333333333'
 
-export async function checkAppDetail({ page, tap, visible, form, notice, base }) {
+export async function checkAppDetail({ page, tap, visible, form, notice, base, fixtures }) {
   const account = { canDisconnect: true, canReconnect: true, canRefreshCapabilities: false,
     id, displayName: 'Design team', scopeType: 'team', scopeId: appId, status: 'connected',
     lastConnectedAt: null, errorMessage: null }
@@ -108,4 +108,33 @@ export async function checkAppDetail({ page, tap, visible, form, notice, base })
   await notice('confirm')
   await tap('cancel')
   assert.equal(writes.length, 4)
+
+  fixtures.supervision.admin = false
+  app.setupSurface = { kind: 'project_sources', provider: 'jira', label: 'Board settings' }
+  const project = { id, organizationId: fixtures.organizationId, teamId: fixtures.teamId,
+    createdAt: '2026-12-17T09:00:00.000Z', avatarEmoji: null, avatarAttachmentId: null, name: 'Studio', memberCount: 1 }
+  const boards = []
+  await page.route('**/api/v1/tasks/projects', route => data(route, [
+    project, { ...project, id: otherId, name: 'Other project' },
+    { ...project, id: appId, name: 'Archived', archivedAt: project.createdAt },
+  ]))
+  await page.route('**/api/v1/tasks/projects/*/members', route => data(route,
+    route.request().url().includes('/' + id + '/') ? [{ userId: '66666666-6666-4666-8666-666666666666' }] : []))
+  await page.route('**/api/v1/tasks/projects/*/boards', route => {
+    boards.push(new URL(route.request().url()).pathname)
+    return data(route, [])
+  })
+  await page.goto(address)
+  await tap('tabs', 'connect')
+  await tap('board')
+  await notice(id)
+  await page.waitForFunction(() => !window.probe.screen.sheet.items.some(item => item.id === 'checking'))
+  const projects = await page.evaluate(() => window.probe.screen.sheet.items.map(item => item.id))
+  assert.deepEqual(projects, [id, 'exit-panel'])
+  await tap(id)
+  await notice('project')
+  await page.waitForFunction(() => !window.probe.screen.sheet.items.some(item => item.kind === 'loading'))
+  assert.ok(boards.length && boards.every(path => path === '/api/v1/tasks/projects/' + id + '/boards'))
+  await tap('back')
+  await tap('exit-panel')
 }

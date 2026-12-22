@@ -65,7 +65,7 @@ export function createNativeAdminFixtures() {
       const handled = todos.respond(request, result)
       if (handled) return handled
     }
-    if (pathname === '/api/auth/me' && (access.operator || !supervision.admin)) {
+    if (pathname === '/api/auth/me') {
       return base.respond({ fulfill(options) {
         const result = options.json ?? JSON.parse(options.body)
         if (access.archive) {
@@ -73,9 +73,11 @@ export function createNativeAdminFixtures() {
           result.data.uoaTeams = [{ active: true, label: 'Proof team', teamId: 'uoa-team',
             organizationId: 'uoa-org', avatarTeamId: result.data.context.teamId }]
         }
-        result.data.user.superAdmin = access.operator
-        result.data.user.roleIds = [supervision.admin ? 'owner' : 'member']
-        result.data.user.safeguardingReviewer = access.reviewer
+        if (access.operator || !supervision.admin) {
+          result.data.user.superAdmin = access.operator
+          result.data.user.roleIds = [supervision.admin ? 'owner' : 'member']
+          result.data.user.safeguardingReviewer = access.reviewer
+        }
         identity = result.data
         return route.fulfill({ json: result })
       } }, request)
