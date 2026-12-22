@@ -19,6 +19,7 @@ const uses = {
   emailTriggerReplies: ['decline', 'expires'],
   financeHelp: ['terms.filters'],
   operations: ['audit.clearFilters'],
+  financeNativeIssuer: ['*'],
   financeNativeSummary: ['*'],
   financeNativeActions: ['*'],
   financeNativeDelivery: ['*'],

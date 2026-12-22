@@ -24,6 +24,7 @@ struct FinanceRoute: Equatable {
     case businesses
     case access
     case payrollSetup
+    case issuer
     case receipts, expenseReview, ownPayslips, ownDetails, time, home, cash, cashEdit, cashLookup
   }
 
@@ -63,6 +64,7 @@ struct FinanceRoute: Equatable {
     if section == .businesses { return financeCopy("entities.title") }
     if section == .access { return financeCopy("access.title") }
     if section == .payrollSetup { return financeCopy("payrollSetup." + (params["section"] ?? "payroll")) }
+    if section == .issuer { return financeCopy("financeNativeIssuer.title") }
     if section == .cashLookup { return financeCopy("cash.operationLookup") }
     if section == .cashEdit { return financeCopy("cash.action." + cashAction) }
     if section == .cash { return financeCopy(recordID == nil ? "menu." + cashArea : "cash.ledger") }
@@ -133,6 +135,9 @@ struct FinanceRoute: Equatable {
     } else if path == "/admin/finance", let settings = Self.settings(query) {
       section = settings.0
       recordID = settings.1
+    } else if Self.issuer(path, query: query) {
+      section = .issuer
+      recordID = nil
     } else if let cash = Self.cashSection(path, query: query) {
       section = cash.0
       recordID = cash.1
@@ -141,6 +146,15 @@ struct FinanceRoute: Equatable {
       recordID = personal.1
     } else { return nil }
     if let recordID, UUID(uuidString: recordID) == nil { return nil }
+  }
+
+  private static func issuer(_ path: String, query: [String: String]) -> Bool {
+    let embedded = path == "/admin/finance" && query["section"] == "issuer"
+    guard embedded || path == "/finance/live/issuer",
+      ["identity", "tax", "appearance", "series"].contains(query["tab"] ?? "identity"),
+      query.keys.allSatisfy({ ["entityId", "tab", "proposal"].contains($0) || (embedded && $0 == "section") })
+    else { return false }
+    return query["proposal"].map { UUID(uuidString: $0) != nil } ?? true
   }
 
   private static func settings(_ query: [String: String]) -> (Section, String?)? {

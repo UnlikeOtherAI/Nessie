@@ -15,11 +15,15 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
     private val reference = JSONObject().put("issuerId", SAMPLE_ISSUER).put("teamId", SAMPLE_FINANCE_TEAM)
         .put("organizationId", SAMPLE_FINANCE_ORG).put("configurationVersion", 1)
     private val issuer = JSONObject().put("configuration", JSONObject().put("reference", reference)
-        .put("business", JSONObject().put("legalName", "Maple Studio")).put("issuingCountryCode", "GB"))
+        .put("business", JSONObject().put("legalName", "Maple Studio")).put("issuingCountryCode", "GB").put("defaultCurrencyCode", "GBP"))
         .put("commercialProfile", JSONObject().put("legalForm", "uk_plc").put("issuerEstablishedCountryCode", "GB"))
     private val issued = ExampleIssued(drafts.getValue(SAMPLE_DRAFT), issuer.obj("configuration"))
     private val series = JSONObject().put("id", SAMPLE_INVOICE_SERIES).put("kind", "invoice").put("prefix", "INV-")
         .put("ledgerId", SAMPLE_FINANCE_LEDGER).put("issuerId", SAMPLE_ISSUER)
+        .put("firstNumber", "1000").put("nextNumber", "1043")
+    private val maple = ExampleIssuer(SAMPLE_FINANCE_LEDGER, issuer, JSONArray().put(series))
+    private val cedar = ExampleIssuer(null, null, JSONArray())
+    fun business(uri: Uri) = if (uri.getQueryParameter("entityId") == NEW_ISSUER_ENTITY) cedar else maple
 
     @Synchronized
     fun answer(path: String, body: String?, data: JSONObject): String {
@@ -30,13 +34,14 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
                 val entity = uri.getQueryParameter("entityId") ?: "47a557e7-e55f-40e8-9744-851f96676f1d"
                 val actions = JSONArray()
                 actions.put(JSONObject().put("resourceType", "finance_issuer").put("action", "view"))
+                actions.put(JSONObject().put("resourceType", "finance_issuer").put("action", "admin"))
                 actions.put(JSONObject().put("resourceType", "finance_settlement").put("action", "view"))
                 actions.put(JSONObject().put("resourceType", "finance_credit").put("action", "view"))
                 for (action in listOf("view", "create", "edit")) {
                     actions.put(JSONObject().put("resourceType", "finance_invoice").put("action", action))
                 }
                 data.put("contractVersion", 1).put("effects", "unavailable").put("customerAvailability", "not_asserted")
-                    .put("entity", JSONObject().put("id", entity)).put("ledger", JSONObject().put("id", SAMPLE_FINANCE_LEDGER))
+                    .put("entity", JSONObject().put("id", entity)).put("ledger", business(uri).ledgerValue)
                     .put("admittedActions", actions)
             }
             route == "settlements/capabilities" -> data.put("ledgerId", SAMPLE_FINANCE_LEDGER).put("actions",
@@ -44,8 +49,8 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
             route == "settlements/proposals" || route == "allocations/proposals" -> JSONArray()
             route == "settlements/review" || PaymentOperation.entries.any { it.endpoint == route } ->
                 issued.payments.write(route, JSONObject(requireNotNull(body)), receipts)
-            route == "issuer" -> issuer
-            route == "series" -> JSONArray().put(series)
+            route == "issuer" || route == "series" -> business(uri).answer(uri, body, receipts)
+            route == "issuer/proposals" -> JSONArray()
             route in setOf("document-proposals", "document-evidence-proposals", "debt-adjustments/proposals") || route.endsWith("/email/proposals") -> JSONArray()
             route == "preparations" || route.startsWith("preparations/") || route.startsWith("artifacts/") ||
                 route.startsWith("legal/") -> preparation.answer(path, body)

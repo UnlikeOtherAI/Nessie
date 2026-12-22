@@ -34,6 +34,10 @@ class PagesProbe : ComponentActivity() {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
                 "dev" -> "/dev"
                 "finance" -> when (intent.data?.path) {
+                    "/issuer" -> "/admin/finance?section=issuer"
+                    "/issuer-first" -> "/finance/live/issuer?entityId=$NEW_ISSUER_ENTITY"
+                    "/appearance" -> "/admin/finance?section=issuer&tab=appearance"
+                    "/series" -> "/admin/finance?section=issuer&tab=series"
                     "/employers" -> "/admin/finance?section=employers"
                     "/preferences" -> "/admin/finance?section=payroll"
                     "/access" -> "/admin/finance?section=access"
@@ -53,6 +57,7 @@ class PagesProbe : ComponentActivity() {
                     "/drafts" -> DRAFT_ROOT
                     "/invoice-drafts" -> "/finance/live/invoices?tab=drafts"
                     "/draft" -> "$DRAFT_ROOT/$SAMPLE_DRAFT"
+                    "/draft-review" -> "$DRAFT_ROOT/$REVIEW_DRAFT?tab=lines"
                     "/draft-lines" -> "$DRAFT_ROOT/$SAMPLE_DRAFT?tab=lines"
                     "/draft-recovery" -> "$DRAFT_ROOT/$LOST_REPLY?tab=document"
                     "/draft-conflict" -> "$DRAFT_ROOT/$OTHER_EDIT?tab=document"
@@ -219,6 +224,9 @@ private class ExampleTeam(
             else -> throw PageFailure("RENDER_FAILED")
         }
         val path = options.getValue("path")
+        if (path.startsWith("$FINANCE_API/native/issuer/logo") || path.startsWith("$FINANCE_API/native/issuer/preview")) {
+            return finance.branding(options, cache)
+        }
         if (options["kind"] == "attachmentPreview" && path.startsWith("$FINANCE_API/native/artifacts/download")) {
             return finance.download(path, cache)
         }

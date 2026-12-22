@@ -16,6 +16,7 @@ try {
   run('swiftc', ['-swift-version', '5', source('ChatPath'), source('Finance/FinanceRoute'),
     source('Finance/FinanceGuideIndex'), source('Finance/FinanceGuideRoutes'),
     source('Finance/FinanceGuideGroups'), source('Finance/FinanceGuideTopics'),
+    source('Finance/IssuerForm'), source('Finance/IssuerDefaults'), source('Finance/IssuerCatalogue'),
     source('Finance/CommercialFacts'), source('Finance/InvoiceCatalogue'), source('Finance/FinanceCommitment'),
     source('Finance/DraftContent'), source('Finance/DocumentFields'), source('Finance/SettlementAddress'), source('Finance/IssuedAddress'), source('Finance/PreparationAddress'), source('Finance/DraftAddress'), source('Finance/CustomerAddress'), source('Finance/BankConsent'), source('Finance/BankAddress'), source('Finance/PayableDraft'), source('Finance/CashPlanAddress'), source('Finance/RateSelection'), source('Finance/ReportAddress'), source('Finance/FinanceMonth'), source('Finance/LedgerAddress'), source('Finance/LedgerPosting'),
     source('Finance/ComplianceCalendar'), source('Finance/FinanceDecimal'), source('ChatWire'), source('Finance/CashEntry'), source('Finance/CashAllocation'),

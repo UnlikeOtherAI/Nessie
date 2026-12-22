@@ -343,6 +343,14 @@ Its original key, reviewed facts and expected result stay together across
 both source screens. A recovery check can verify a committed receipt or
 allow a deliberate retry of the same command after a confirmed absence.
 
+The issuer editor accepts `/admin/finance?section=issuer` and
+`/finance/live/issuer`. Both preserve the selected business, the identity,
+tax, appearance or series tab, and a proposal ID. The first configuration
+can allocate a ledger. The recovery key therefore includes the selected
+business before the ledger exists. A competing initial setup requires a
+server reconciliation before the editor can reapply touched fields.
+Logo uploads and sample PDFs use that same business selection.
+
 Unsupported addresses, old binaries and explicit web presentation keep the
 hosted page. A Finance section in the menu alone confers no access.
 

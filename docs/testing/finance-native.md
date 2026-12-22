@@ -342,6 +342,17 @@ and £2 available. Choose 2 December 2026 at 18:00 UTC for both cutoffs
 to see capacity before allocation. Use 4 December 2026 for new entries.
 The fixture drops each successful write response. Check the original
 outcome, verify one new entry and confirm the updated amounts.
+Open `/issuer-first` for Cedar Studio without a ledger. Prefill its business
+details, set an open VAT interval, save and recover the original outcome.
+Check `/issuer` for Maple Studio and switch between the two businesses.
+Use `/series` to try a zero first number and then create CR- starting at 1.
+The fixture drops the response for both kinds of write. Check the original
+outcome and look for a single entry in the recent requests list.
+On `/appearance`, reject an invalid bank account, select a PNG logo and
+open the sample. Change the template and invoice language. The offline
+PDF prints those choices. Check the complete layout against the API.
+On `/draft-review` change the rail fare quantity to 2. Wait for the saved
+preview to show £46.80, then review the invoice and check the same total.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted

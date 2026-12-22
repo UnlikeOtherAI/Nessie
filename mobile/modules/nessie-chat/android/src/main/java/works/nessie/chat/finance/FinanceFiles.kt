@@ -63,6 +63,8 @@ internal class ReceiptSource(val name: String, val mime: String, val bytes: Byte
 }
 
 internal class FinanceFiles {
+    var issuerTab by mutableStateOf<String?>(null)
+    var logoTarget: String? = null
     var selection by mutableStateOf<ReceiptSource?>(null)
     var problem by mutableStateOf<String?>(null)
     var busy by mutableStateOf(false)
@@ -71,7 +73,7 @@ internal class FinanceFiles {
     var pickCsv: () -> Unit = {}
     var photograph: () -> Unit = {}
     var save: (String, String) -> Unit = { _, _ -> }
-    var saveJSON: (String, ByteArray) -> Unit = { _, _ -> }
+    var saveBytes: (String, ByteArray) -> Unit = { _, _ -> }
     var saveArtifact: (String, ArtifactRequest) -> Unit = { _, _ -> }
 }
 
@@ -203,7 +205,9 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
         }
         files.pick = {
             try {
-                pick.launch(arrayOf("image/jpeg", "image/png", "application/pdf", "application/xml", "text/xml"))
+                val types = if (files.logoTarget != null) arrayOf("image/jpeg", "image/png")
+                    else arrayOf("image/jpeg", "image/png", "application/pdf", "application/xml", "text/xml")
+                pick.launch(types)
             } catch (_: Exception) { files.problem = "cash.receiptFile" }
         }
         files.photograph = {
@@ -211,7 +215,7 @@ internal fun FinanceFileHost(session: PageSession, content: @Composable () -> Un
             else permission.launch(Manifest.permission.CAMERA)
         }
         files.save = { path, name -> download(path, name) }
-        files.saveJSON = ::export
+        files.saveBytes = ::export
         files.saveArtifact = { name, request -> if (request.current()) download("", name, request) }
     }
     CompositionLocalProvider(LocalFinanceFiles provides files, content = content)

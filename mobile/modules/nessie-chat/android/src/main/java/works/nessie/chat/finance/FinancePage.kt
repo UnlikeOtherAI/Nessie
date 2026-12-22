@@ -82,6 +82,8 @@ private fun AdmittedFinancePage(session: PageSession) {
             session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "entities" -> FinanceBusinesses(session)
             session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "access" -> FinanceAccess(session)
             session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") in setOf("employers", "payroll") -> FinancePayrollSetup(session)
+            session.uri.path == "/finance/live/issuer" ||
+                (session.uri.path == "/admin/finance" && session.uri.getQueryParameter("section") == "issuer") -> FinanceIssuer(session, admitted.sessionId)
             session.uri.path == CASH_ROOT + "operations" -> CashLookup(session)
             session.uri.path?.startsWith(CASH_ROOT) == true && session.uri.pathSegments.contains("edit") ->
                 CashEditor(session)

@@ -185,6 +185,11 @@ precondition(FinanceRoute("/admin/finance?section=payroll")?.section == .payroll
 precondition(FinanceRoute("/admin/finance?section=employers&employer=new")?.section == .payrollSetup)
 precondition(FinanceRoute("/admin/finance?section=employers&employer=bad") == nil)
 precondition(FinanceRoute("/admin/finance?section=payroll&employer=new") == nil)
+precondition(FinanceRoute("/finance/live/issuer")?.section == .issuer)
+precondition(FinanceRoute("/admin/finance?section=issuer&tab=series")?.section == .issuer)
+precondition(FinanceRoute("/admin/finance?section=issuer&tab=appearance")?.section == .issuer)
+precondition(FinanceRoute("/admin/finance?section=issuer&tab=other") == nil)
+precondition(FinanceRoute("/finance/live/issuer?proposal=X") == nil)
 precondition(FinanceRoute("/finance/live/cash/operations?key=" + id)?.section == .cashLookup)
 precondition(FinanceRoute("/finance/live/cash/operations?key=bad") == nil)
 precondition(FinanceRoute("/finance/live/cash/accounts/edit/account")?.section == .cashEdit)
@@ -385,4 +390,32 @@ let creditFacts = CommercialFacts(credit: true, issuer: .null,
 precondition(creditFacts.capacity()?["rail"] == "0.01")
 precondition(CommercialFacts.positive("0.001", scale: 3) && !CommercialFacts.positive("0.0001", scale: 3))
 precondition(!CommercialFacts.positive("0", scale: 6))
+let emptyIssuer = IssuerForm(base: .null, form: IssuerForm.fields(.null))
+let businessEntity = ChatValue.reference([
+  "countryCode": "GB", "name": "Studio", "companyRegistrationNumber": "12345678",
+  "currency": "GBP", "vatNumber": "GB999999973"
+])
+let prefill = emptyIssuer.prefill(businessEntity, touched: .array([.string("legalName")]))
+precondition(prefill["legalName"] == nil && prefill["vatStatus"] == .string("registered"))
+precondition(prefill["registrations"]?.items.count == 1 && prefill["taxRegistrations"]?.items.count == 1)
+let issuerScope = ChatValue.object(["ledgerId": .string(id), "reference": .reference([
+  "issuerId": id, "teamId": id, "organizationId": id
+])])
+let initialIssuer = try emptyIssuer.command(issuerScope, key: id)
+precondition(initialIssuer["expectedConfigurationVersion"] == .number(0))
+precondition(initialIssuer.atField("configuration.reference.configurationVersion") == .number(1))
+precondition(initialIssuer["appearance"] == .null && initialIssuer["commercialProfile"] == .null)
+for country in issuerCountries {
+  let fields = IssuerForm.countryDefaults(country.code).reduce(emptyIssuer.form) { $0.settingField($1.key, $1.value) }
+  let command = try IssuerForm(base: .null, form: fields).command(issuerScope, key: id)
+  precondition(IssuerForm.fields(command)["rules"].text == "v2:" + country.code)
+}
+let invalidBank = emptyIssuer.form.settingField("ukAccountNumber", .string("123"))
+precondition(IssuerForm(base: .null, form: invalidBank).errors == ["ukAccountNumber"])
+let interval = emptyIssuer.form.settingField("vatEnd", .string("dated"))
+  .settingField("vatFrom", .string("2026-12-21")).settingField("vatUntil", .string("2026-12-01"))
+precondition(IssuerForm(base: .null, form: interval).errors.contains("vatUntil"))
+let seriesDraft = ChatValue.reference(["kind": "credit", "prefix": "CR-", "firstNumber": "9223372036854775807"])
+precondition(IssuerForm.seriesErrors(seriesDraft).isEmpty)
+precondition(IssuerForm.seriesErrors(seriesDraft.settingField("firstNumber", .string("0"))) == ["firstNumber"])
 print("Finance routes, amounts, time and cash entry checks passed")

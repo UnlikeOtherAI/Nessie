@@ -71,7 +71,8 @@ function publish(swift, name, lines) {
   const prefix = swift ? 'ios/Finance/' : 'android/src/main/java/works/nessie/chat/finance/'
   const path = new URL('../mobile/modules/nessie-chat/' + prefix + name + (swift ? '.swift' : '.kt'), import.meta.url)
   const header = '// Generated from admin/src/facades/finance-help by interface/finance-strings.mjs.\n'
-  const source = header + (swift ? '' : 'package works.nessie.chat\n\n') + lines.join('\n') + '\n'
+  const content = lines.join('\n')
+  const source = header + (swift ? content.replaceAll(/,\n( *\])/g, '\n$1') : 'package works.nessie.chat\n\n' + content) + '\n'
   if (source.split('\n').length > 500) throw Error('Oversized guide ' + name)
   if (process.argv.includes('--check')) {
     if (readFileSync(path, 'utf8').replaceAll('\r\n', '\n') !== source) throw Error('Run node interface/finance-strings.mjs')

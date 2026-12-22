@@ -4,6 +4,8 @@ import UniformTypeIdentifiers
 /// The system picker can take the app out of the foreground. Keep its result outside the
 /// short-lived read, and only consume it after re-admitting this route.
 @MainActor final class FinanceFiles: ObservableObject {
+  @Published var issuerTab: String?
+  var logoTarget: String?
   @Published var csv = false
   @Published var picking = false
   @Published var camera = false
@@ -26,7 +28,8 @@ struct FinanceFileHost: ViewModifier {
   func body(content: Content) -> some View {
     content.environmentObject(files)
       .fileImporter(isPresented: $files.picking,
-                    allowedContentTypes: files.csv ? [.commaSeparatedText] : [.pdf, .jpeg, .png, .xml],
+                    allowedContentTypes: files.logoTarget != nil ? [.png, .jpeg] :
+                      files.csv ? [.commaSeparatedText] : [.pdf, .jpeg, .png, .xml],
                     onCompletion: files.read)
       .sheet(isPresented: $files.camera) { ReceiptCamera(files: files) }
   }

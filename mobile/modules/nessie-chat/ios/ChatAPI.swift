@@ -330,6 +330,13 @@ final class ChatAPI: ObservableObject {
   func bytes(_ path: String) async throws -> Data {
     try await responseData(for: request(path, "GET"), path: path)
   }
+  func previewBytes(_ path: String, body: Data) async throws -> Data {
+    var req = try request(path, "POST")
+    req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    req.httpBody = body
+    return try await responseData(for: req, path: path)
+  }
+
   func activitySocket() throws -> URLSessionWebSocketTask {
     var request = try self.request("/api/v1/messaging/activity", "GET")
     guard let source = request.url,

@@ -127,5 +127,5 @@ let financeGuideTopics: [String: GuideTopic] = [
   "ledgerStatementActivity": GuideTopic("financeHelp.statementHelp.activityTitle",
     "financeHelp.statementHelp.activitySummary", [73, 2]),
   "unknown": GuideTopic("financeNativeSummary.title",
-    "financeHelp.unknown.summary", [1, 2]),
+    "financeHelp.unknown.summary", [1, 2])
 ]

@@ -31,7 +31,7 @@ internal fun PreparationEvidence(
     fun clear() { signed(null); file = null; error = "" }
     fun title(key: String) = session.preparation(key)
     fun export(name: String, value: JSONObject) {
-        if (enabled && current()) files.saveJSON(name, (value.toString(2) + "\n").toByteArray())
+        if (enabled && current()) files.saveBytes(name, (value.toString(2) + "\n").toByteArray())
     }
     DisposableEffect(Unit) { onDispose { signed(null) } }
     NessieSection(title = title("addEvidence")) {
@@ -159,7 +159,7 @@ private fun EvidenceOriginal(session: PageSession, evidence: JSONObject, current
     NessieButton(session.preparation("downloadOriginal"), {
         if (current()) actions.submit("file", session.preparation("downloadFailed")) {
             val bytes = LegalEvidence.original(session, cache, evidence)
-            if (current()) files.saveJSON("evidence.json", bytes)
+            if (current()) files.saveBytes("evidence.json", bytes)
         }
     }, enabled = !files.busy && actions.busy == null)
     actions.error?.let { NessieNotice(it, tone = NessieTone.Warning) }

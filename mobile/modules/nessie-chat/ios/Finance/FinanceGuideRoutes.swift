@@ -101,5 +101,5 @@ let financeGuideRoutes: [GuideMatch] = [
   GuideMatch("/finance/live/settlements", "settlements"),
   GuideMatch("/finance/live/settlements/*", "settlement"),
   GuideMatch("/finance/live/clients", "clients"),
-  GuideMatch("/finance/live/clients/*/*/*/*/*", "client"),
+  GuideMatch("/finance/live/clients/*/*/*/*/*", "client")
 ]

@@ -202,6 +202,14 @@ test('payrollSetup checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/admin/finance?section=payroll&employer=new'), null)
 })
 
+test('issuer checks paths and filters before mounting', () => {
+  assert.equal(nativeFinanceSection('/finance/live/issuer'), 'issuer')
+  assert.equal(nativeFinanceSection('/admin/finance?section=issuer&tab=series'), 'issuer')
+  assert.equal(nativeFinanceSection('/admin/finance?section=issuer&tab=appearance'), 'issuer')
+  assert.equal(nativeFinanceSection('/admin/finance?section=issuer&tab=other'), null)
+  assert.equal(nativeFinanceSection('/finance/live/issuer?proposal=X'), null)
+})
+
 test('Finance submission routes stay distinct from the cash book', () => {
   for (const [path, name] of [
     ['/finance/live/cash/operations', 'cashLookup'], ['/finance/live/cash/operations?key=' + id, 'cashLookup'],

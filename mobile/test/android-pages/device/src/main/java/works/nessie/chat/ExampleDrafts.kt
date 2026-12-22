@@ -6,6 +6,7 @@ import org.json.JSONObject
 import java.util.Date
 
 internal const val SAMPLE_DRAFT = "22accf2f-aee1-4794-b4fa-5d74e6f4520c"
+internal const val REVIEW_DRAFT = "1d7c2676-36b7-451b-8ad4-7a9bb47661fb"
 internal const val LOST_REPLY = "c5b0a97b-7c88-4b74-b199-340b80d26127"
 internal const val OTHER_EDIT = "b3f99d6a-85ca-43e8-b386-bfcb1e4552d5"
 
@@ -14,6 +15,7 @@ internal class ExampleDrafts(private val team: String, private val organization:
     private val receipts = mutableMapOf<String, JSONObject>()
     private val removed = mutableSetOf<String>()
     private val records = mutableMapOf(SAMPLE_DRAFT to record(SAMPLE_DRAFT, initial(), 1),
+        REVIEW_DRAFT to record(REVIEW_DRAFT, initial(), 1),
         LOST_REPLY to record(LOST_REPLY, initial(), 1), OTHER_EDIT to record(OTHER_EDIT, initial(), 1))
 
     val commercial by lazy { ExampleCommercial(records) }
@@ -47,8 +49,14 @@ internal class ExampleDrafts(private val team: String, private val organization:
     private fun record(id: String, content: JSONObject, revision: Int): JSONObject {
         val result = JSONObject().put("teamId", team).put("organizationId", organization).put("id", id)
             .put("content", content).put("revision", revision).put("savedAt", wireTime(Date())).put("deletedAt", JSONObject.NULL)
-        if (revision == 1) result.put("preview", JSONObject().put("currency", "GBP").put("netAmount", "23.40")
-            .put("taxAmount", "0.00").put("grossAmount", "23.40"))
+        val draft = DraftContent(content)
+        if (draft["currency"] == "GBP" && content.rows("lines").size == 1 &&
+            draft["lines.0.discountPercent"] == "0" && draft["lines.0.unitPrice"] == "23.40") {
+            val quantity = draft["lines.0.quantity"].toBigDecimal()
+            val amount = quantity.multiply("23.40".toBigDecimal()).setScale(2, java.math.RoundingMode.HALF_UP).toPlainString()
+            result.put("preview", JSONObject().put("currency", "GBP").put("netAmount", amount)
+                .put("taxAmount", "0.00").put("grossAmount", amount))
+        }
         return result
     }
 
@@ -62,7 +70,7 @@ internal class ExampleDrafts(private val team: String, private val organization:
                 val filter = uri.getQueryParameter("nativeRecordId")
                 val entity = uri.getQueryParameter("entityId")
                 for (row in records.values) {
-                    if (row.id in listOf(LOST_REPLY, OTHER_EDIT) || entity == "33aeee0b-08e2-4058-b2e4-80f402f5ab7d") continue
+                    if (row.id in listOf(LOST_REPLY, OTHER_EDIT, REVIEW_DRAFT) || entity == "33aeee0b-08e2-4058-b2e4-80f402f5ab7d") continue
                     val party = row.obj("content").obj("billTo")
                     if (filter != null && party.obj("reference").text("nativeRecordId") != filter) continue
                     rows.put(JSONObject(row.toString()).apply { remove("content"); put("billTo", party) })

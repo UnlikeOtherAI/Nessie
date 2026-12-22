@@ -28,6 +28,11 @@ internal class ExampleFinance(private val team: String, private val organization
     private val period get() = JSONObject().put("id", identifier).put("startOn", "2026-11-01")
         .put("endOn", "2026-11-30").put("payOn", "2026-11-30").put("adjustment", false)
 
+    fun branding(options: Map<String, String>, cache: java.io.File): String {
+        val uri = android.net.Uri.parse(options.getValue("path"))
+        return drafts.commercial.business(uri).branding(uri, options, cache)
+    }
+
     fun download(path: String, cache: java.io.File) = drafts.commercial.preparation.download(path, cache)
 
     fun answer(path: String, body: String?): String? {

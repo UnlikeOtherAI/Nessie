@@ -18,17 +18,24 @@ struct FinanceJournal {
   let action: String
   var sharedActions = [String: String]()
 
+  // Initial issuer setup allocates the ledger. A concurrent setup can change which ledger
+  // discovery returns. Recovery must still find the original attempt by business.
+  var ledgerField: String?
+  private func ledgerID(_ state: ChatValue) -> String {
+    ledgerField.map { state[$0].text } ?? ledger
+  }
+
   private var slot: String {
     FinanceDeviceStore.slot(api: session.api, sessionID: session.sessionID,
-                            key: "operation/" + ledger + "/" + action + "/" + target)
+                            key: "operation/" + (ledgerField == nil ? ledger : "setup") + "/" + action + "/" + target)
   }
 
   // Related actions may share a single outstanding slot. A result must name the exact requested object.
   private func operation(_ attempt: ChatValue) throws -> String {
     if sharedActions.isEmpty { return action }
     let name = attempt["operation"].text
-    guard let field = sharedActions[name], UUID(uuidString: attempt["command"][field].text) != nil,
-      attempt["receipt"] == .null || attempt["receipt"]["resultId"] == attempt["command"][field]
+    guard let field = sharedActions[name], UUID(uuidString: attempt["command"].atField(field).text) != nil,
+      attempt["receipt"] == .null || attempt["receipt"]["resultId"] == attempt["command"].atField(field)
     else { throw DraftStateError("mismatch") }
     return name
   }
@@ -37,7 +44,9 @@ struct FinanceJournal {
     guard session.active, !session.sessionID.isEmpty else { throw DraftStateError("storage") }
     guard let bytes = try await FinanceDeviceStore.operations.read(slot) else { return .null }
     let value = try JSONDecoder().decode(ChatValue.self, from: bytes)
-    guard value["target"].text == target, value["ledger"].text == ledger, value["action"].text == action
+    let ledger = ledgerID(value)
+    guard UUID(uuidString: ledger) != nil, value["target"].text == target,
+      value["ledger"].text == ledger, value["action"].text == action
     else { throw DraftStateError("corrupt") }
     let attempt = value["attempt"]
     if attempt != .null {
@@ -55,7 +64,7 @@ struct FinanceJournal {
 
   func save(_ value: ChatValue, replacing expected: ChatValue) async throws -> ChatValue {
     guard session.active, !session.sessionID.isEmpty else { throw DraftStateError("storage") }
-    let data = value.settingField("ledger", .string(ledger)).settingField("target", .string(target))
+    let data = value.settingField("ledger", .string(ledgerID(value))).settingField("target", .string(target))
       .settingField("action", .string(action))
     let bytes = try data.documentData()
     let previous = expected == .null ? nil : try expected.documentData()
@@ -65,7 +74,7 @@ struct FinanceJournal {
 
   func stage(_ command: ChatValue, review: ChatValue, previous: ChatValue,
              name: String? = nil) async throws -> ChatValue {
-    guard previous["attempt"] == .null, command["ledgerId"].text == ledger,
+    guard previous["attempt"] == .null, command["ledgerId"].text == ledgerID(previous),
       UUID(uuidString: command["key"].text) != nil else { throw DraftStateError("mismatch") }
     let entry = ChatValue.object(["command": command, "review": review])
       .settingField("operation", name.map(ChatValue.string))
@@ -85,7 +94,7 @@ struct FinanceJournal {
     let prefix = "/api/v1/finance/native/"
     var receipt = ChatValue.null
     if mode != .submit {
-      let query = ["ledgerId": ledger, "action": action]
+      let query = ["ledgerId": command["ledgerId"].text, "action": action]
       let path = financePath(prefix + "operations/" + command["key"].text, query)
       let result = try await session.api.get(path)
       guard current(), result["customerAvailability"].text == "not_asserted",
