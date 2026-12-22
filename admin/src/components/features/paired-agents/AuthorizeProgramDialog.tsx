@@ -125,7 +125,7 @@ export function useAuthorization({ onClose, requestId, standalone = false }: {
 
   return { t, me, pending, tenantReady, actionError, handoff, returnToProgram, selection, granted, allTeams,
     teamAvatar, chooseAllTeams, mailboxes, setMailboxes, progress, stepping, steps, submit, busy, choosingMail,
-    currentTeam }
+    currentTeam, otherTeamCount }
 }
 
 export const AuthorizeProgramDialog = ({
@@ -139,7 +139,7 @@ export const AuthorizeProgramDialog = ({
 }) => {
   const { t, me, pending, tenantReady, actionError, handoff, returnToProgram, selection, granted, allTeams,
     teamAvatar, chooseAllTeams, mailboxes, setMailboxes, progress, stepping, steps, submit, busy, choosingMail,
-    currentTeam } = useAuthorization({ onClose, requestId, standalone })
+    currentTeam, otherTeamCount } = useAuthorization({ onClose, requestId, standalone })
   if (standalone && pending.isPending) return <EntryHold identity={openingTeamIdentity({ me })} />
 
   if (handoff) {

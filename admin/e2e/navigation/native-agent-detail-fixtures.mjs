@@ -22,7 +22,9 @@ export function createAgentDetailFixtures(fixtures, initial = {}, rejectSave) {
     if (p === path && ['GET', 'PUT'].includes(request.method())) {
       if (request.method() === 'PUT') {
         writes.push(request.postDataJSON())
-        Object.assign(record, request.postDataJSON())
+        const change = request.postDataJSON()
+        Object.assign(record, change)
+        for (const key of ['name', 'role']) if (key in change) fixtures.agent[key] = change[key]
       }
       return ok({ ...record, teamId: fixtures.teamId, organizationId: fixtures.organizationId })
     }

@@ -95,4 +95,18 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
   await checkTab('about', 'no-core')
   assert.ok(!JSON.stringify(await read()).includes('Illustrate the brief'))
   assert.deepEqual(reads.filter(url => url.includes(doc.spaceId) || url.includes(doc.id)), [])
+
+  // With the agent's model withdrawn, the warning must lead directly to a replacement.
+  await page.route('**/api/v1/agents/models**', route => route.fulfill({ json: { data: [] } }))
+  await page.route('**/api/v1/inference/tiers**', route => route.fulfill({ json: { data: {
+    referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [],
+  } } }))
+  permissions.allowed = true
+  await page.goto(address)
+  await visible('choose-model')
+  const ids = (await read()).items.map(item => item.id)
+  assert.ok(ids.includes('unavailable') && ids.indexOf('unavailable') < ids.indexOf('name'))
+  await tap('choose-model')
+  await notice('model-search')
+  await tap('close')
 }

@@ -117,9 +117,15 @@ export async function checkSecurity({ base, page, tap, command, form, visible, n
   assert.deepEqual(decisions[0].mailboxSelections, [])
   assert.deepEqual(decisions[0].scopes, [])
   assert.equal(await page.evaluate(() => window.fixtureLeaked), false)
+  fixtures.access.otherTeam = true
   await page.goto(base + path + '?tab=programs&authorize=fixture-authorization')
   await notice('approve')
+  await notice('excluded-teams')
+  await tap('all-teams')
+  await notice('all-warning')
+  assert.ok(await page.evaluate(() => !window.probe.screen.sheet.items.some(row => row.id === 'excluded-teams')))
   await tap('close')
+  fixtures.access.otherTeam = false
   assert.equal(await page.evaluate(() => window.fixtureLeaked), false)
   fixtures.supervision.admin = false
   fixtures.access.operator = false

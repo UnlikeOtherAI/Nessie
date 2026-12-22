@@ -51,6 +51,8 @@ function useConsent(model: Device | OAuth, requestKey: string, busy: boolean): A
       toggle('all-teams', t('pairedAgents.allTeams'), allTeams, () => chooseAllTeams(!allTeams),
         allTeams ? undefined : t('pairedAgents.singleTeam', { team: activeTeam(me)?.label ?? me?.context.teamId }))
       if (allTeams) items.push({ id: 'all-warning', kind: 'notice', tone: 'warning', label: t('pairedAgents.allTeamsWarning') })
+      else if (model.otherTeamCount > 0) items.push({ id: 'excluded-teams', kind: 'row',
+        label: t('pairedAgents.otherTeamsExcluded', { count: model.otherTeamCount }) })
     }
     if (!approvals.length) toggle('all', t('pairedAgents.allRequested'), !individual,
       () => onModeChange(individual), t('pairedAgents.chooseIndividually'))

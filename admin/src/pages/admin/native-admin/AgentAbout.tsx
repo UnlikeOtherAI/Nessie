@@ -38,7 +38,7 @@ function Configuration(props: ConfigurationProps) {
   const [confirming, confirm] = useState(false)
   const [busy, wait] = useState(false)
   const [failed, fail] = useState(false)
-  const items: AdminItem[] = [...frame.items, ...intro, ...instructions.items,
+  const items: AdminItem[] = [...frame.items, ...model.attention, ...intro, ...instructions.items,
     { id: 'capability', kind: 'row', label: t('config.model') }]
   const remove = form.removeComputerModel
   let sheet = instructions.sheet ?? model.sheet

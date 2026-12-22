@@ -198,8 +198,9 @@ export function NativePhoneChat({
   useLayoutEffect(() => {
     if (!scope.key || !userId || !teamId || !organizationId || !signedIn) return
     const clients = isNativeClientsRoute(path)
-    const canAdmit = () => admin ? isNativeAdminRoute(path) : supportsNativeChat() || isAndroidNativePage(path)
-      || isNativeClientsRoute(path) || isNativeDevRoute(path) || isNativeProjectsRoute(path) || isNativeFinanceRoute(path)
+    const canAdmit = () => admin ? isNativeAdminRoute(path)
+      : supportsNativeChat() || isAndroidNativePage(path) || isNativeClientsRoute(path)
+        || isNativeDevRoute(path) || isNativeProjectsRoute(path) || isNativeFinanceRoute(path)
     if (scope.key !== teamContentKey({ apiOrigin: getBaseUrl() || window.location.origin, userId,
       organizationId, teamId }) || !canAdmit()) return
     const apiOrigin = readNativeShellInfo()?.chatApiOrigin

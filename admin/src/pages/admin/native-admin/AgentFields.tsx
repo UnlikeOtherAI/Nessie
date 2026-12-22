@@ -73,6 +73,7 @@ export function useAgentModel(form: AgentConfigForm, readOnly = false) {
   const [search, filter] = useState('')
   const { tierResidency, selectedModel: selected, state, edit, thinkingLevel, capabilityChoices } = form
   const items: AdminItem[] = []
+  const attention: AdminItem[] = []
   const current = selectedCapability(capabilityChoices, selected)
   const loading = form.modelsLoading || !form.modelLadderSettled
   const canChoose = !readOnly || form.modelOnly
@@ -98,7 +99,10 @@ export function useAgentModel(form: AgentConfigForm, readOnly = false) {
   if (!loading && !selected && (state.provider || state.model)) {
     const label = state.provider === 'local/ollama' ? connections('localInference.binding.modelUnavailable')
       : personalPlan ? connections('localInference.personalPlanUnavailable') : t('about.modelUnavailable')
-    items.push({ id: 'unavailable', kind: 'notice', tone: 'warning', label })
+    const section = form.isEdit ? attention : items
+    section.push({ id: 'unavailable', kind: 'notice', tone: 'warning', label })
+    if (form.isEdit && canChoose) attention.push({ id: 'choose-model', kind: 'row',
+      label: t('about.chooseModel'), run: () => choose(true) })
   }
   items.push({ id: 'model', kind: 'row', label: agents('designer.model'),
     detail: selected ? pickerValueLabel(selected) : agents('designer.searchModels'),
@@ -160,5 +164,5 @@ export function useAgentModel(form: AgentConfigForm, readOnly = false) {
     fields.push(accounts, { id: 'close', kind: 'button', label: common('close'), run: close })
     sheet = { title: agents('designer.model'), items: fields, close }
   }
-  return { items, sheet, advanced, local: selected && modelOptionUsesExecutor(selected) ? selected : null }
+  return { attention, items, sheet, advanced, local: selected && modelOptionUsesExecutor(selected) ? selected : null }
 }

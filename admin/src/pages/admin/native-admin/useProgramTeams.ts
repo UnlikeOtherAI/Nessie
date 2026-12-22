@@ -8,6 +8,7 @@ import { formErrorMessage } from '../../../facades/forms/form-errors'
 import type { AdminItem } from '../../../lib/native-admin-presentation'
 import { activeTeam } from '../../../lib/teams'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
+import { countOtherProgramTeams } from '../../../components/features/paired-agents/authorization-team-steps'
 import { mailboxProviderLabel } from '../../../components/features/paired-agents/paired-agent-presentation'
 import type { PairedAgentRow } from '../../../components/features/paired-agents/PairedAgentsTable'
 import { useAdminList } from './AdminContent'
@@ -37,8 +38,13 @@ export function useProgramTeams(credential: PairedAgentRow, access: ProgramAcces
   const field = (index: number) => 'mail-' + choices.dataUpdatedAt + '-' + index
   const enableAll = canExpand && all
   if (teams) {
+    const home = credential.homeTeamId === teamId
+    const homeName = credential.teams?.find(entry => entry.id === credential.homeTeamId)?.name
+    const explanation = !home && homeName
+      ? t(canAdd ? 'pairedAgents.manageTeamsOtherHome' : 'pairedAgents.manageTeamsConnectedHome', { home: homeName, team })
+      : t('pairedAgents.manageTeams')
     items.push({ id: 'manage', kind: 'row', label: t('pairedAgents.teamsTitle'),
-      detail: credential.allTeams ? undefined : t('pairedAgents.manageTeams') })
+      detail: credential.allTeams ? undefined : explanation })
     if (canExpand) {
       const selected = credential.teams?.map(row => row.name).join(', ') || t('pairedAgents.singleTeam', { team })
       items.push({ id: 'scope', kind: 'select', label: t('pairedAgents.teamsTitle'),
@@ -46,6 +52,9 @@ export function useProgramTeams(credential: PairedAgentRow, access: ProgramAcces
           { id: 'selected', label: selected, run: () => setAll(false) },
           { id: 'all', label: t('pairedAgents.allTeams'), run: () => setAll(true) },
         ] })
+      const count = countOtherProgramTeams(me, credential.teams?.map(entry => entry.id) ?? [])
+      if (!enableAll && count > 0) items.push({ id: 'excluded-teams', kind: 'row',
+        label: t('pairedAgents.otherTeamsExcluded', { count }) })
     }
     if (credential.allTeams || enableAll) items.push({ id: 'all', kind: 'notice', tone: 'warning',
       label: t('pairedAgents.allTeamsWarning') })

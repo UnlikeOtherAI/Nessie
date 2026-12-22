@@ -104,13 +104,13 @@ export function usePairAgent({ initialCode, onClose, open }: PairAgentDialogProp
 
   return { t, me, allTeams, code, setCode, decided, setDecided, actionError, setActionError, firstInput, complete,
     pending, decide, teamAvatar, chooseAllTeams, selection, granted, mailboxes, setMailboxes, tenantReady, canReview,
-    close, submit }
+    close, submit, otherTeamCount }
 }
 
 export const PairAgentDialog = ({ initialCode, onClose, open }: PairAgentDialogProps) => {
   const { t, me, allTeams, code, setCode, decided, setDecided, actionError, setActionError, firstInput, complete,
     pending, decide, teamAvatar, chooseAllTeams, selection, granted, mailboxes, setMailboxes, tenantReady, canReview,
-    close, submit } = usePairAgent({ initialCode, onClose, open })
+    close, submit, otherTeamCount } = usePairAgent({ initialCode, onClose, open })
   return (
     <Dialog
       description={t('pairedAgents.dialogDescription')}

@@ -219,6 +219,15 @@ const server = createServer(async (incoming, response) => {
         response.end(json !== undefined ? JSON.stringify(json) : output)
       }
       const route = { request: () => request, fulfill }
+      if (adminFixture) {
+        // The device fixture has no provider accounts. The generic navigation fixture
+        // answers some of these requests with an object instead of a model list.
+        if (['/api/v1/agents/models', '/api/v1/integrations/tools', '/api/v1/integrations/mcp/tools']
+          .includes(url.pathname)) return fulfill({ json: { data: [] } })
+        if (url.pathname === '/api/v1/inference/tiers') return fulfill({ json: { data: {
+          referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [],
+        } } })
+      }
       await (agentDetails?.respond(route) ?? fixtures.respond(route, request))
       if (!response.headersSent) route.fulfill({ json: { data: [] } })
       return
