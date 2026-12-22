@@ -18,7 +18,7 @@ internal data class AdminDocument(val uri: Uri, val name: String)
 
 @Composable
 internal fun AdminFilePicker(
-    item: JSONObject, mimeTypes: Array<String>, enabled: Boolean, file: AdminDocument?, error: String?,
+    copy: PageCopy, item: JSONObject, mimeTypes: Array<String>, enabled: Boolean, file: AdminDocument?, error: String?,
     selected: (AdminDocument?) -> Unit,
 ) {
     val resolver = LocalContext.current.contentResolver
@@ -47,7 +47,7 @@ internal fun AdminFilePicker(
     NessiePageMargin {
         NessieFormField(item.text("label"), isRequired = item.text("kind") in listOf("templateUpload", "pushUpload"),
             help = item.text("detail"), error = error) {
-            NessieButton(file?.name ?: item.text("label"), { picker.launch(mimeTypes) },
+            NessieButton(file?.name ?: copy("Choose file"), { picker.launch(mimeTypes) },
                 variant = NessieButtonVariant.Secondary, enabled = enabled && pending == null, fullWidth = true)
         }
     }
@@ -78,7 +78,7 @@ internal fun AdminDocumentPicker(
         avatar && !profile -> 1024 * 1024
         else -> 5_000_000
     }
-    AdminFilePicker(item, types, !busy.value && !item.optBoolean("disabled"), file, error) {
+    AdminFilePicker(session.copy, item, types, !busy.value && !item.optBoolean("disabled"), file, error) {
         file = it
         error = if (it == null) item.text("error") else null
         latest(JSONObject().put("picked", it != null))

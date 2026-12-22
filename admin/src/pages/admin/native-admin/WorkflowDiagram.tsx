@@ -5,11 +5,10 @@ import type { AdminItem, AdminSheet } from '../../../lib/native-admin-presentati
 import { useWorkflowDiagram } from '../../workflow-designer/WorkflowDiagramEditor'
 import { classifierOutcomeLabel, readClassifierKind } from '../../../lib/workflow-designer/classifier'
 import { nodeKinds } from '../../../lib/workflow-designer/graph-v2'
-import { CANVAS_NODE_HEIGHT, CANVAS_NODE_WIDTH } from '../../../lib/workflow-designer/constants'
 import { useAccountSection, type AccountFrame } from './AccountSection'
 import { AdminContent } from './AdminContent'
 import { pick, textField } from './AdminFields'
-import { workflowCanvas } from './WorkflowCanvas'
+import { workflowCanvas, workflowInsertionPoint } from './WorkflowCanvas'
 import { WorkflowV2Inspector } from './WorkflowV2Inspector'
 import type { WorkflowEditor } from './WorkflowV2'
 
@@ -65,7 +64,7 @@ export function WorkflowDiagram({ editor, frame, tail }: {
   const [adding, setAdding] = useState(false)
   const [required, requireState] = useState<typeof states[number]>('completed')
   const center = useRef({ x: 0, y: 0 })
-  const point = () => ({ x: center.current.x - CANVAS_NODE_WIDTH / 2, y: center.current.y - CANVAS_NODE_HEIGHT / 2 })
+  const point = (kind: typeof nodeKinds[number]) => workflowInsertionPoint(center.current, nodes, kind)
   const close = () => { select(null); setAdding(false); setLink(''); setOrigin(undefined); requireState('completed') }
   const monitors = new Set(graph.monitors.map(entry => entry.id))
   const connections = [...diagram.connections, ...graph.loops.map(loop => ({
@@ -86,7 +85,8 @@ export function WorkflowDiagram({ editor, frame, tail }: {
   const section = useAccountSection({ ...frame, items })
   if (error) items.push({ id: 'cycle', kind: 'notice', tone: 'danger', label: error })
   if (!disabled) items.push({ id: 'add', kind: 'button', label: units ? '+ ' + t('v2.workUnit') : t('addStep'),
-    disabled: !!units && graph.nodes.length >= 64, run: () => units ? add('t3_session', point()) : setAdding(true) })
+    disabled: !!units && graph.nodes.length >= 64,
+    run: () => units ? add('t3_session', point('t3_session')) : setAdding(true) })
   for (const node of nodes) items.push({ id: 'step-' + node.id, kind: 'row', label: node.label,
     detail: details.get(node.id) ?? t('v2.monitor_progress'), run: () => select(node.id) })
   const edges = connections.map(edge => ({ id: edge.id,
@@ -104,7 +104,7 @@ export function WorkflowDiagram({ editor, frame, tail }: {
       run: () => { disconnect(link); close() } })
   } else if (adding && !disabled) {
     sheet = { title: t('addStep'), close, items: nodeKinds.map(kind => ({ id: kind, kind: 'row',
-      label: t('v2.' + kind), run: () => { setAdding(false); add(kind, point()) } })) }
+      label: t('v2.' + kind), run: () => { setAdding(false); add(kind, point(kind)) } })) }
   } else if (origin && !disabled) {
     sheet = { title: t('connectFrom', { node: titles.get(origin.id) }), close, items: [] }
     if (error) sheet.items.push({ id: 'error', kind: 'notice', tone: 'danger', label: error })

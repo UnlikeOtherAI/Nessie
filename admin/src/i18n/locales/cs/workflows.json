@@ -81,6 +81,8 @@
   "installationUpdated": "v{{version}} · aktualizováno {{date}}",
   "couldNotReadFile": "Soubor se nepodařilo přečíst.",
   "importFailed": "Import se nezdařil — workflow se nepodařilo vytvořit.",
+  "importWorkflow": "Importovat workflow",
+  "workflowFile": "Soubor workflow",
   "import": "Importovat",
   "importing": "Importování…",
   "unknownImportError": "Soubor neobsahuje platný export workflow.",

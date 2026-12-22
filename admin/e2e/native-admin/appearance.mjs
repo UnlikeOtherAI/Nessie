@@ -1,28 +1,14 @@
 import assert from 'node:assert/strict'
-import { exampleCustomTheme } from '@nessie/schemas/custom-theme'
+import { createNativeThemeFixture } from '../navigation/native-theme-fixtures.mjs'
 
 export async function checkAppearance({ page, tap, form, visible, notice, base }) {
   const url = base + '/admin/personal/appearance'
-  const grants = { canManageTeam: false, canManageOrganization: false }
-  const path = '**/api/v1/identity/themes'
-  const writes = []
-  const previews = []
-  const reply = (route, data) => route.fulfill({ json: { data } })
-  await page.route(path, route => {
-    if (route.request().method() === 'POST') {
-      writes.push(route.request().postDataJSON())
-      return reply(route, {})
-    }
-    return reply(route, { themes: [], organizationDefault: null, teamDefault: null, effectiveDefault: 'daylight', ...grants })
-  })
-  await page.route(path + '/preview', route => {
-    previews.push(route.request().postDataJSON())
-    return reply(route, { manifest: exampleCustomTheme() })
-  })
+  const { grants, previews, writes, file, respond } = await createNativeThemeFixture()
+  await page.route('**/api/v1/identity/themes**', route => respond(route) ?? route.fallback())
   const portraits = []
   await page.route('**/api/v1/agents/agent-portraits/redraw', route => {
     if (route.request().method() !== 'GET') portraits.push(route.request().method())
-    return reply(route, { free: 1, billed: 2, uploaded: 3 })
+    return route.fulfill({ json: { data: { free: 1, billed: 2, uploaded: 3 } } })
   })
   await page.goto(url)
   await visible('theme-daylight')
@@ -34,20 +20,35 @@ export async function checkAppearance({ page, tap, form, visible, notice, base }
   await form('archive', { picked: true })
   const read = async () => (await page.waitForFunction(() =>
     window.probe.screen.sheet?.items.find(item => item.id === 'archive')?.selected)).jsonValue()
-  const file = { name: 'example.zip', data: 'YWJj', size: 3 }
   await form('archive', { ...file, type: 'image/png', attempt: await read() })
   await notice('failure')
   assert.deepEqual(previews, [])
   await form('archive', { picked: true })
-  await form('archive', { ...file, type: 'application/zip', attempt: await read() })
+  const first = await read()
+  await form('archive', { ...file, attempt: first })
+  await notice('failure')
+  assert.deepEqual(previews, [{ archive: file.data }])
+  await form('archive', { picked: true })
+  const retry = await read()
+  assert.notEqual(first, retry)
+  await form('archive', { ...file, attempt: retry })
   await notice('manifest')
-  assert.deepEqual(previews, [{ archive: 'YWJj' }])
+  await notice('logos')
+  const preview = await page.evaluate(async () => {
+    const tile = window.probe.screen.sheet.items.find(item => item.id === 'logos')
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + tile.value
+    await image.decode()
+    return [image.naturalWidth, image.naturalHeight, tile.label]
+  })
+  assert.deepEqual(preview, [160, 160, 'Škoda Dark'])
+  assert.deepEqual(previews, [{ archive: file.data }, { archive: file.data }])
   assert.deepEqual(writes, [])
   await tap('make-default')
   await page.waitForFunction(() => window.probe.screen.sheet?.items.find(i => i.id === 'make-default')?.checked)
   await tap('submit')
   await page.waitForFunction(() => !window.probe.screen.sheet)
-  assert.deepEqual(writes, [{ archive: 'YWJj', scope: 'organization', makeDefault: true }])
+  assert.deepEqual(writes, [{ archive: file.data, scope: 'organization', makeDefault: true }])
   await tap('tabs', 'styles')
   await visible('text')
   await tap('tabs', 'sections')

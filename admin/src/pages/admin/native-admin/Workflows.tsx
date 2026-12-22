@@ -93,7 +93,7 @@ function ImportWorkflow({ frame, close, select }: {
   const busy = reading || createWorkflowTemplate.isPending || !!attempt
   const cancel = () => { if (!busy) close() }
   const items: AdminItem[] = [
-    { id: 'workflow-file', kind: 'workflowFile', label: t('import'), detail: '.workflow.json', disabled: busy,
+    { id: 'workflow-file', kind: 'workflowFile', label: t('workflowFile'), detail: '.workflow.json', disabled: busy,
       selected: attempt, error: t('couldNotReadFile'), run: receipt => {
         if (!receipt || typeof receipt !== 'object') return
         if ('picked' in receipt && !busy) {
@@ -112,7 +112,7 @@ function ImportWorkflow({ frame, close, select }: {
   items.push({ id: 'import-file', kind: 'button', disabled: !picked || busy, primary: true,
     label: t(busy ? 'importing' : 'import'), run: () => read(crypto.randomUUID()) },
   { id: 'cancel', kind: 'button', disabled: busy, label: t('cancel'), run: cancel })
-  return <AdminContent {...frame} sheet={{ title: t('import'), close: cancel, items }} />
+  return <AdminContent {...frame} sheet={{ title: t('importWorkflow'), close: cancel, items }} />
 }
 
 function Failures({ frame, state }: WorkflowView) {
@@ -169,8 +169,12 @@ function Template({ frame, state, template }: WorkflowView & { template: Workflo
     label: formErrorMessage(install.error, common('forms.actionFailed')) })
   items.push({ id: 'steps', kind: 'row', label: t('stepsSection') })
   if (!template.graph.steps.length) items.push({ id: 'no-steps', kind: 'empty', label: t('noStepsDefined') })
-  template.graph.steps.forEach((step, index) => items.push({ id: 'step-' + index, kind: 'row',
-    label: (index + 1) + '. ' + (step.title ?? step.type), detail: step.type }))
+  template.graph.steps.forEach((step, index) => {
+    const type = step.type === 'agent' ? t('agent') : t('stepType.' + step.type, { defaultValue: step.type })
+    const title = step.title?.trim()
+    items.push({ id: 'step-' + index, kind: 'row', label: (index + 1) + '. ' + (title || type),
+      detail: title && title !== type ? type : undefined })
+  })
   items.push({ id: 'installations', kind: 'row', label: t('installations') })
   const loading = query(installationsList.query, t('loadWorkflowsError'))
   if (loading) items.push(...loading)

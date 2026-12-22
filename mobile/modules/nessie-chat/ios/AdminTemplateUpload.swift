@@ -8,7 +8,7 @@ struct AdminTemplateUpload: View {
   let item: AdminSnapshot.Item
   @Binding var busy: Bool
   let completed: (String) -> Void
-  @State private var selected: URL?
+  @State private var selected: AdminFileSelection?
   @State private var failure: String?
 
   var body: some View {
@@ -21,7 +21,7 @@ struct AdminTemplateUpload: View {
       .disabled(busy || selected == nil || failure != nil)
       .nessiePageMargin()
       .task(id: busy) {
-        if busy, let selected { await upload(selected) }
+        if busy, let selected { await upload(selected.url) }
       }
   }
 

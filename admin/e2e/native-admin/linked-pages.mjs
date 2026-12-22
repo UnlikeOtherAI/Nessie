@@ -11,11 +11,12 @@ export async function checkLinkedSettings({ page, base, fixtures, visible, notic
   }
   const closed = () => page.waitForFunction(() => !window.probe.screen.sheet)
   const writes = []
-  const status = { id, label: 'Sketching', emoji: '🎨', schedules: [], isActive: false, activeNow: false,
-    clearAfterMinutes: null, agentEnabled: false }
+  const status = { id, label: 'Sketching', emoji: '🎨', rules: [], schedules: [], isActive: false, activeNow: false,
+    clearAfterMinutes: null, agentEnabled: false, agentInstructions: null, manualExpiresAt: null,
+    userId: fixtures.agent.ownerUserId, createdAt: date, updatedAt: date }
   await page.route('**/api/v1/identity/statuses**', route => {
     if (route.request().method() !== 'GET') writes.push(route.request().method())
-    return reply(route, [status])
+    return reply(route, [{ ...status, organizationId: fixtures.organizationId }])
   })
   await visit('personal/status', id)
   await tap('new')

@@ -5,6 +5,14 @@ export type WorkflowBox = WorkflowPoint & { width: number; height: number }
 export const origin = { x: 0, y: 0 }
 export const defaultCamera: WorkflowCamera = { offset: origin, zoom: 1 }
 
+export function contains(box: WorkflowBox, point: WorkflowPoint) {
+  return point.x >= box.x && point.x <= box.x + box.width && point.y >= box.y && point.y <= box.y + box.height
+}
+
+export function acceptsDrop(box: WorkflowBox, inlet: WorkflowPoint, point: WorkflowPoint, target: number) {
+  return contains(box, point) || Math.hypot(point.x - inlet.x, point.y - inlet.y) <= target / 2
+}
+
 export function screen(camera: WorkflowCamera, point: WorkflowPoint): WorkflowPoint {
   return { x: camera.offset.x + point.x * camera.zoom, y: camera.offset.y + point.y * camera.zoom }
 }

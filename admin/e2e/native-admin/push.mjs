@@ -8,6 +8,7 @@ export async function checkPush({ page, tap, visible, command, send, notice, bas
   let reads = 0
   const writes = []
   const reply = (route, data) => route.fulfill({ json: { data } })
+  const refuse = route => route.fulfill({ status: 403, json: { error: { code: 'FORBIDDEN' } } })
   await page.route('**' + root + '**', route => {
     const request = route.request()
     const path = new URL(request.url()).pathname
@@ -18,9 +19,11 @@ export async function checkPush({ page, tap, visible, command, send, notice, bas
     writes.push(path)
     if (path === root + 'test') {
       assert.equal(request.postDataJSON().provider, 'fcm')
+      if (writes.length === 1) return refuse(route)
       return reply(route, { ok: true, provider: 'fcm' })
     }
     if (path === root + 'fcm' && request.method() === 'DELETE') {
+      if (writes.filter(value => value === path).length === 1) return refuse(route)
       status.fcm = { configured: false }
       return reply(route, { ok: true, provider: 'fcm' })
     }
@@ -45,11 +48,20 @@ export async function checkPush({ page, tap, visible, command, send, notice, bas
   await notice('warning')
   await tap('cancel')
   assert.deepEqual(writes, [])
+  const feedback = tone => page.waitForFunction(tone => !window.probe.screen.sheet &&
+    window.probe.screen.items.some(row => row.id === 'fcm-feedback' && row.tone === tone), tone)
   await tap('fcm-test')
-  await visible('fcm-feedback')
+  await feedback('danger')
+  await tap('fcm-test')
+  await feedback('success')
+  await tap('fcm-remove')
+  await tap('confirm')
+  await feedback('danger')
+  await visible('fcm-test')
+  assert.equal(status.fcm.configured, true)
   await tap('fcm-remove')
   await tap('confirm')
   await page.waitForFunction(() => !window.probe.screen.sheet &&
     !window.probe.screen.items.some(row => row.id === 'fcm-test'))
-  assert.deepEqual(writes, [root + 'test', root + 'fcm'])
+  assert.deepEqual(writes, [root + 'test', root + 'test', root + 'fcm', root + 'fcm'])
 }

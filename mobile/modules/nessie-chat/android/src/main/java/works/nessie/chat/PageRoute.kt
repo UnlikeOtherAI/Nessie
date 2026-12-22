@@ -26,7 +26,12 @@ internal data class PageRoute(val owner: String, val address: String, val team: 
     val messageLinkEntry: String = "", val teams: List<JSONObject> = emptyList(),
     val sections: JSONObject? = null, val accounts: List<JSONObject> = emptyList(),
     val adminOrigin: String = origin, val teamGoogleReviewURL: String? = null, val highlightMessageId: String = "",
-    val nativeBrowserClientId: String? = null, val adminScreen: JSONObject? = null)
+    val nativeBrowserClientId: String? = null, val adminScreen: JSONObject? = null,
+    val adminPage: String? = null) {
+    // Finance settings live under /admin but render from the Finance API, without a screen snapshot.
+    val usesAdminScreen get() = adminPage != null && address.startsWith("/admin/")
+    val waitingForAdmin get() = usesAdminScreen && adminScreen == null
+}
 internal class PageFailure(val code: String, val detail: JSONObject? = null) : IOException(code) {
     val details get() = detail?.optJSONObject("details")
 }

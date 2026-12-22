@@ -59,7 +59,8 @@ export async function checkGoogle({ page, tap, visible, command, notice, base })
   await page.route('**/api/v1/comms/mailbox-shares', route =>
     reply(route, { teamName: 'Proof', canApprove: false, requests: [] }))
   await page.route('**/api/v1/comms/connections', route => reply(route, { connections: [] }))
-  await page.route(path, route => reply(route, { account: accounts[0], usedIn }))
+  let detail = accounts[0]
+  await page.route(path, route => reply(route, { account: detail, usedIn }))
   await page.route('**/api/v1/identity/accounts/access-check-capability', route => reply(route, { allowed: false }))
   await page.route(path + '/agents', route => reply(route, { subjectId: accounts[0].id, canManage: true,
     rule: 'listed', manageReason: null, toolsLabel: 'Gmail tools', agents: [{ ...agent, allowed }] }))
@@ -98,11 +99,17 @@ export async function checkGoogle({ page, tap, visible, command, notice, base })
   assert.equal(grants.length, 1)
   // A detail response for a different team must be discarded even when its
   // account ID matches the address and the member belongs to both teams.
-  accounts[0] = { ...accounts[0], scope: 'team', owner: { kind: 'team', teamId: id, name: 'Other studio' } }
+  // The parent list can also mount behind the account. Keep its catalogue
+  // in the selected team and return the conflicting owner on the detail only.
+  await page.route('**/api/v1/comms/email-signature/catalog', route => reply(route, {
+    signatureId: null, canManageOrganization: true, canManageTeam: true, canChoose: true, templates: [], images: [],
+  }))
+  await page.route('**/api/v1/identity/accounts?scope=*', route => reply(route, { accounts: [] }))
+  detail = { ...accounts[0], scope: 'team', owner: { kind: 'team', teamId: id, name: 'Other studio' } }
   for (const section of ['connections', 'personal/accounts', 'email-addresses']) {
     await page.goto(base + '/admin/' + section + '/' + subject)
     await visible('missing')
     const content = await page.evaluate(() => JSON.stringify(window.probe.screen))
-    assert.ok(!content.includes('Other studio') && !content.includes(accounts[0].label))
+    assert.ok(!content.includes('Other studio') && !content.includes(detail.label))
   }
 }

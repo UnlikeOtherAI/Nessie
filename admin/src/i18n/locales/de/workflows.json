@@ -81,6 +81,8 @@
   "installationUpdated": "v{{version}} · aktualisiert {{date}}",
   "couldNotReadFile": "Datei konnte nicht gelesen werden.",
   "importFailed": "Import fehlgeschlagen — der Workflow konnte nicht erstellt werden.",
+  "importWorkflow": "Workflow importieren",
+  "workflowFile": "Workflow-Datei",
   "import": "Importieren",
   "importing": "Wird importiert…",
   "unknownImportError": "Diese Datei ist kein gültiger Workflow-Export.",

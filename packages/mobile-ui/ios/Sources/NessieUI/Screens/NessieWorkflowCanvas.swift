@@ -230,7 +230,7 @@ public struct NessieWorkflowCanvas: View {
       .onEnded { value in
         if let moving { onMove?(moving.id, moving.position) }
         if wire != nil, let (node, index) = port(at: value.startLocation),
-           let target = nodes.last(where: { $0.input && $0.bounds.contains(viewport.world(value.location)) }) {
+           let target = nodes.last(where: { $0.acceptsDrop(viewport.world(value.location)) }) {
           onConnect?(node.id, index, target.id)
         }
         clearGesture()

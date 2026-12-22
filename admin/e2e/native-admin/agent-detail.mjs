@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { tsImport } from 'tsx/esm/api'
 import { createAgentDetailFixtures } from '../navigation/native-agent-detail-fixtures.mjs'
 import { setupAgentCatalog } from './new-agent.mjs'
 
 const { agent } = await tsImport('../agent-setup/fixture-data.ts', import.meta.url)
 
-export async function checkAgentDetail({ page, base, fixtures, tap, form, visible, notice, command, send }) {
+export async function checkAgentDetail({ platform, page, base, fixtures, tap, form, visible, notice, command, send }) {
   const id = fixtures.agent.id
   const path = '/api/v1/agents/' + id
   const doc = fixtures.page
@@ -22,9 +23,36 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
     const { items } = await read()
     assert.equal(new Set(items.map(item => item.id)).size, items.length, 'unique items on ' + tab)
   }
-  await page.goto(address)
+  await page.goto(base + '/admin/agents')
+  await tap(id)
   await visible('instructions')
   assert.equal((await read()).items.find(item => item.id === 'instructions').value, 'Illustrate the brief')
+  const uploads = []
+  page.on('request', request => {
+    const url = new URL(request.url()).pathname
+    if (url === '/api/v1/knowledge/uploads' || url === path + '/avatar') uploads.push(url)
+  })
+  await tap('identity')
+  await notice('photo-picker')
+  assert.equal((await read()).sheet.items.find(item => item.id === 'edit-photo').label, 'Edit image')
+  const photo = await readFile(new URL('../../../assets/icon-trimmed.png', import.meta.url))
+  await form('photo-picker', { picked: true })
+  await tap('edit-photo')
+  const attempt = await page.waitForFunction(() =>
+    window.probe.screen.sheet.items.find(item => item.id === 'photo-picker')?.selected)
+  await form('photo-picker', { attempt: await attempt.jsonValue(), type: 'image/png', name: 'agent.png',
+    size: photo.length, data: photo.toString('base64') })
+  await notice('crop')
+  const original = (await read()).sheet.items.find(item => item.id === 'crop').value
+  await tap('zoom', '150')
+  await notice('horizontal')
+  await tap('horizontal', '75')
+  await page.waitForFunction(() => window.probe.screen.sheet.items.find(item => item.id === 'horizontal')?.selected === '75')
+  assert.notEqual((await read()).sheet.items.find(item => item.id === 'crop').value, original)
+  await tap('exit-panel')
+  await page.waitForFunction(() => !window.probe.screen.sheet)
+  assert.deepEqual(uploads, [])
+  assert.deepEqual(writes, [])
   await tap('more-behaviour')
   await visible('manner-0')
   await Promise.all([
@@ -87,6 +115,24 @@ export async function checkAgentDetail({ page, base, fixtures, tap, form, visibl
   }
   await tap('log')
   await visible('none-tools')
+  await tap('advanced')
+  await tap('open-documents')
+  await tap(doc.id)
+  await visible('contents')
+  const back = () => page.evaluate(() => window.probe.act(window.probe.owner, 'back', ''))
+  await back()
+  if (platform === 'android') {
+    // Android asks the controller to resolve Back before leaving the page.
+    await visible('create-document')
+    await back()
+    await visible('open-documents')
+    await back()
+  }
+  // On iOS the system Back button or gesture has already popped the agent.
+  await page.waitForFunction(id => window.probe.screen.items?.some(item =>
+    item.id === id && item.detail?.includes('Illustration and layout')), id)
+  await tap('scope', 'mine')
+  await visible('empty')
   assert.equal(fixtures.stats.deletes, 0)
   assert.ok(reads.length)
   permissions.allowed = false

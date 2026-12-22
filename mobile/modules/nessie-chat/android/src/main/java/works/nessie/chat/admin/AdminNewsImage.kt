@@ -22,7 +22,7 @@ internal fun AdminImagePicker(
     var selected by remember { mutableStateOf<AdminDocument?>(null) }
     var failure by remember { mutableStateOf<String?>(null) }
     var mime by remember { mutableStateOf<String?>(null) }
-    AdminFilePicker(item, imageTypes, !busy.value && !item.optBoolean("disabled"), selected, failure) {
+    AdminFilePicker(session.copy, item, imageTypes, !busy.value && !item.optBoolean("disabled"), selected, failure) {
         selected = it
         if (it == null) {
             failure = item.text("error")

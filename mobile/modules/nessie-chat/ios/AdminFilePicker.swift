@@ -2,11 +2,18 @@ import NessieUI
 import SwiftUI
 import UniformTypeIdentifiers
 
+// Files can return the same URL after a preview or upload fails.
+// A new choice must restart the reader even if the path hasn't changed.
+struct AdminFileSelection: Equatable {
+  let id = UUID()
+  let url: URL
+}
+
 struct AdminFilePicker: View {
   let item: AdminSnapshot.Item
   let types: [UTType]
   let busy: Bool
-  @Binding var selected: URL?
+  @Binding var selected: AdminFileSelection?
   let error: String?
   let onFailure: () -> Void
   @State private var picking = false
@@ -16,13 +23,13 @@ struct AdminFilePicker: View {
       item.label ?? "", isRequired: item.required ?? (item.kind == .templateUpload || item.kind == .pushUpload),
       help: item.detail, error: error
     ) {
-      NessieButton(selected?.lastPathComponent ?? item.label ?? "", variant: .secondary, fullWidth: true) {
+      NessieButton(selected?.url.lastPathComponent ?? L("Choose file"), variant: .secondary, fullWidth: true) {
         picking = true
       }.disabled(busy)
     }.nessiePageMargin()
       .fileImporter(isPresented: $picking, allowedContentTypes: types) { result in
         do {
-          selected = try result.get()
+          selected = AdminFileSelection(url: try result.get())
         } catch {
           selected = nil
           onFailure()
@@ -49,7 +56,7 @@ struct AdminDocumentPicker: View {
   let item: AdminSnapshot.Item
   @Binding var busy: Bool
   let completed: (String) -> Void
-  @State private var file: URL?
+  @State private var file: AdminFileSelection?
   @State private var failure: String?
 
   private var avatar: Bool { item.kind == .teamAvatar || item.kind == .profileAvatar }
@@ -107,7 +114,7 @@ struct AdminDocumentPicker: View {
     defer { busy = false }
     var receipt = ["attempt": attempt]
     if api.isActive, api.isAdminPage, permitted,
-       let file, let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType,
+       let file = file?.url, let mime = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType,
        types.contains(where: { $0.preferredMIMEType == mime }),
        let bytes = try? await AdminFilePicker.read(file, limit: limit) {
       receipt["name"] = file.lastPathComponent

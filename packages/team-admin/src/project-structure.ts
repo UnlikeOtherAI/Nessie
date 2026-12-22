@@ -150,11 +150,12 @@ export const createProjectForUser = async (
       && (live.teamIds.includes(team.id) || isAdminRole(live.organizationRole))
     if (!liveAllowed) throw new ProjectValidationError('You are not allowed to create a project in that team')
   }
-  const project = await refuseTakenAbbreviation(input.abbreviation, () => prisma.$transaction((tx) => createProjectInTransaction(tx, {
-    name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],
-    ...(input.abbreviation ? { abbreviation: input.abbreviation } : {}),
-    ...(input.description ? { description: input.description } : {}),
-  })))
+  const project = await refuseTakenAbbreviation(input.abbreviation, () =>
+    prisma.$transaction((tx) => createProjectInTransaction(tx, {
+      name, organizationId: input.organizationId, teamId: team.id, visibility, memberUserIds: [input.userId],
+      ...(input.abbreviation ? { abbreviation: input.abbreviation } : {}),
+      ...(input.description ? { description: input.description } : {}),
+    })))
   return mapProjectRecord(project)
 }
 

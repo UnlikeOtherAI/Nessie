@@ -112,7 +112,7 @@ class NessieChatModule : Module() {
             val snapshot = runCatching { JSONObject(wire) }.getOrNull() ?: return@Function
             synchronized(grants) {
                 val current = routes.value[owner] ?: return@synchronized
-                if (current.address.startsWith("/admin/") && snapshot.text("path") == current.address &&
+                if (current.usesAdminScreen && snapshot.text("path") == current.address &&
                     snapshot.optInt("revision") > (current.adminScreen?.optInt("revision") ?: 0)) {
                     routes.value += owner to current.copy(adminScreen = snapshot)
                 }
@@ -241,7 +241,7 @@ class NessieChatModule : Module() {
                 data["sections"]?.let { runCatching { JSONObject(it) }.getOrNull() }
                     ?.takeIf { it.id == data.getValue("path").substringBefore('?').substringBefore('#') }, previous?.accounts.orEmpty(),
                 data["adminOrigin"] ?: origin, data["teamGoogleReviewURL"], data["highlightMessageId"].orEmpty(),
-                data["nativeBrowserClientId"], previous?.adminScreen)
+                data["nativeBrowserClientId"], previous?.adminScreen, data["adminPage"])
             OutboxEdits.enter(route)
             ChannelsLaunchCache.enter(context, route)
             routes.value += owner to route

@@ -36,6 +36,12 @@ public struct NessieWorkflowNode: Identifiable {
     ))
   }
 
+  func acceptsDrop(_ point: CGPoint) -> Bool {
+    let inlet = anchor(nil)
+    return input && (bounds.contains(point)
+      || hypot(point.x - inlet.x, point.y - inlet.y) <= NessieSize.touchTarget / 2)
+  }
+
   func anchor(_ port: Int?) -> CGPoint {
     let offset = port != nil && !ports.isEmpty
       ? NessieSize.workflowHeader + (CGFloat(port ?? 0) + 0.5) * NessieSize.workflowPort

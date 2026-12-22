@@ -32,6 +32,11 @@ test('the Expo grant contains only the admitted Swift string fields', () => {
     ?.adminPage, 'agents')
   assert.equal(nativeChatGrant({ ...grant, path: '/admin/agents?teamId=wrong' }, admin, api, source)
     ?.adminPage, undefined)
+  for (const path of ['/admin/finance', '/admin/finance?section=labels']) {
+    const finance = nativeChatGrant({ ...grant, path, adminPage: 'agents' }, admin, api, source)
+    assert.ok(finance)
+    assert.equal(finance.adminPage, undefined)
+  }
   const clientId = 'aaaaaaaa-0000-4000-8000-000000000001'
   assert.equal(nativeChatGrant({ ...grant, nativeBrowserClientId: clientId }, admin, api, source)
     ?.nativeBrowserClientId, clientId)

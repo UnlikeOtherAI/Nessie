@@ -103,6 +103,7 @@ export async function checkAutomations({ page, fixtures, base, visible, notice, 
   await closed()
   await visible('step-0')
   assert.equal((await item('template')).label, 'Revised proof')
+  assert.equal((await item('step-0')).detail, 'Agent')
   assert.notEqual(library.templates[1].id, template.id)
   assert.deepEqual(writes.splice(0), [['POST', '/api/v1/workflows']])
   await tap('return')
