@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useConfirmationDelay } from './useConfirmationDelay'
 import { Dialog } from './Dialog'
 
 /**
@@ -17,9 +18,6 @@ import { Dialog } from './Dialog'
  * pending target in state, renders the dialog from it, and performs the action
  * in `onConfirm` — never on the click that opens the dialog.
  */
-
-// Long enough to outlast a double-click; short enough not to be noticed.
-const FOLLOW_UP_ARM_MS = 500
 
 type ConfirmDialogProps = {
   /**
@@ -83,13 +81,7 @@ export const ConfirmDialog = ({
   // Focus opens on Cancel, not on the destructive control: a confirm reached by
   // keyboard must not be completable by pressing Enter on arrival.
   const cancelRef = useRef<HTMLButtonElement>(null)
-  const [armed, setArmed] = useState(!followUp)
-  useEffect(() => {
-    if (!open || !followUp) return
-    setArmed(false)
-    const timer = window.setTimeout(() => setArmed(true), FOLLOW_UP_ARM_MS)
-    return () => window.clearTimeout(timer)
-  }, [followUp, open])
+  const armed = useConfirmationDelay(open, followUp)
 
   return (
     <Dialog

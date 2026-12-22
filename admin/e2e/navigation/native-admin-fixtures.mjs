@@ -68,6 +68,11 @@ export function createNativeAdminFixtures() {
     if (pathname === '/api/auth/me' && (access.operator || !supervision.admin)) {
       return base.respond({ fulfill(options) {
         const result = options.json ?? JSON.parse(options.body)
+        if (access.archive) {
+          result.data.auth = { ...result.data.auth, providerId: 'unlikeotherai', providerType: 'uoa' }
+          result.data.uoaTeams = [{ active: true, label: 'Proof team', teamId: 'uoa-team',
+            organizationId: 'uoa-org', avatarTeamId: result.data.context.teamId }]
+        }
         result.data.user.superAdmin = access.operator
         result.data.user.roleIds = [supervision.admin ? 'owner' : 'member']
         result.data.user.safeguardingReviewer = access.reviewer

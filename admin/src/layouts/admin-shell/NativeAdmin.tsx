@@ -18,6 +18,8 @@ const NewBatch = lazy(() => import('../../components/features/native-admin/NewBa
 const Batch = lazy(() => import('../../components/features/native-admin/Batch'))
 const Pricing = lazy(() => import('../../components/features/native-admin/Pricing'))
 const Usage = lazy(() => import('../../components/features/native-admin/Usage'))
+const ToolDetail = lazy(() => import('../../components/features/native-admin/ToolDetail'))
+const Tools = lazy(() => import('../../components/features/native-admin/Tools'))
 const Agents = lazy(() => import('../../components/features/native-admin/Agents'))
 const AgentPublish = lazy(() => import('../../components/features/native-admin/AgentPublish'))
 const AgentMailbox = lazy(() => import('../../components/features/native-admin/AgentMailbox'))
@@ -74,6 +76,8 @@ function ComputerSession({ publish }: AdminPublisher) {
 }
 
 const pages = {
+  tools: Tools,
+  toolDetail: ToolDetail,
   usage: Usage,
   pricing: Pricing,
   batch: Batch,

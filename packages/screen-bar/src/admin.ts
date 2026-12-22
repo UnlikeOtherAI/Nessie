@@ -5,6 +5,8 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  tools: '/admin/advanced/tools',
+  toolDetail: '/admin/advanced/tools/:toolId',
   usage: '/admin/usage',
   pricing: '/admin/advanced/pricing',
   batch: '/admin/automations/batch-jobs/:taskSetId',
@@ -146,6 +148,17 @@ export function nativeAdminPage(address: string): NativeAdminPage | undefined {
       if (params.getAll(key).length !== 1) return
       if (key === 'by' && ['team', 'agent', 'person'].includes(value)) continue
       if (key === 'period' && ['week', 'month', 'year'].includes(value)) continue
+      return
+    }
+    return page
+  }
+  if (page === 'tools') {
+    for (const [key, value] of params) {
+      if (params.getAll(key).length !== 1) return
+      if (key === 'source' && ['all', 'builtin', 'custom', 'mcp-remote', 'interactive-session', 'danger'].includes(value)) continue
+      if (key === 'status' && ['all', 'active', 'pending_review', 'disabled'].includes(value)) continue
+      if (key === 'search' && value.length <= 512 && !/[\u0000-\u001f\u007f]/.test(value)) continue
+      if ((key === 'instance' || key === 'deepWaterInstance') && NATIVE_UUID_RE.test(value)) continue
       return
     }
     return page

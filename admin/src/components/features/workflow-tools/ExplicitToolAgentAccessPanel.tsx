@@ -10,6 +10,7 @@ import { EmptyState } from '../../shared/EmptyState'
 import { FormError } from '../../shared/FormActions'
 import { Row, RowList } from '../../shared/RowList'
 import { Pill } from '../../primitives/Pill'
+import { explicitToolAccess, heldByPersonalAssistant } from './tool-access'
 import { Switch } from '../../primitives/Switch'
 
 type ExplicitToolAgentAccessPanelProps = {
@@ -17,14 +18,6 @@ type ExplicitToolAgentAccessPanelProps = {
   targets: AgentToolPolicyTarget[]
   tool: McpToolRegistryRecord
 }
-
-/**
- * The Personal Assistant holds every builtin it is eligible for whatever its
- * policy says (the worker's gate), so its row on such a tool is on and is not
- * a switch: turning it off would change nothing the assistant can do.
- */
-const heldByPersonalAssistant = (target: AgentToolPolicyTarget, tool: McpToolRegistryRecord): boolean =>
-  target.agentKind === 'personal_assistant' && tool.heldByPersonalAssistant === true
 
 const ExplicitPolicyRow = ({
   target,
@@ -37,23 +30,10 @@ const ExplicitPolicyRow = ({
 }) => {
   const { t } = useTranslation('workflowTools')
   const setPolicy = useSetAgentToolPolicyEntry()
-  const alwaysHeld = heldByPersonalAssistant(target, tool)
-  const baseline = alwaysHeld || target.toolPolicy[tool.policyKey] === true
+  const { alwaysHeld, baseline, updaterManaged } = explicitToolAccess(target, tool, deepWaterDependencyPolicyKeys)
   const [override, setOverride] = useState<boolean>()
   const [error, setError] = useState<string | null>(null)
   const checked = override ?? baseline
-  const updaterManaged = !alwaysHeld
-    && tool.toolId === 'deep_water_run_update'
-    && baseline
-    && (
-      Object.entries(target.toolPolicy).some(
-        ([key, enabled]) =>
-          enabled && key.startsWith('__nessie_deep_water_bundle__:'),
-      )
-      || deepWaterDependencyPolicyKeys.some(
-        (key) => target.toolPolicy[key] === true,
-      )
-    )
 
   const toggle = (enabled: boolean) => {
     if (setPolicy.isPending) return

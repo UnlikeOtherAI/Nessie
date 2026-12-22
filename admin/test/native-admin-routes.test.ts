@@ -7,7 +7,28 @@ import { isAndroidNativePage, isNativeAdminRoute, type NativeShellInfo } from '.
 import { instructionsOpened } from '../src/components/features/agent-store/review/review-instructions'
 import { programAccess } from '../src/components/features/native-admin/program-access'
 import type { PairedAgentRow } from '../src/components/features/paired-agents/PairedAgentsTable'
+import { toolPolicyTargetsKey } from '../src/facades/integrations/keys'
 import { matchSurface } from '../src/navigation/surfaces'
+
+test('tool policy reads separate teams, users and changes of authority', () => {
+  const owner = { isOrganizationAdmin: true, teamId: 'blue', organizationId: 'studio', userId: 'owner' }
+  const key = toolPolicyTargetsKey(owner)
+  for (const other of [{ teamId: 'red' }, { isOrganizationAdmin: false }, { userId: 'guest' }]) {
+    assert.notDeepEqual(key, toolPolicyTargetsKey({ ...owner, ...other }))
+  }
+})
+
+test('tool registry links keep instance filters without admitting a different team', () => {
+  const path = '/admin/advanced/tools'
+  const id = '11111111-1111-4111-8111-111111111111'
+  assert.equal(nativeAdminPage(path + '/' + id), 'toolDetail')
+  assert.equal(nativeAdminPage(path + '?source=mcp-remote&status=pending_review&instance=' + id), 'tools')
+  assert.equal(nativeAdminPage(path + '?deepWaterInstance=' + id + '&search=hello'), 'tools')
+  assert.equal(nativeAdminPage(path + '?source=danger'), 'tools')
+  for (const suffix of ['?source=danger&source=builtin', '?teamId=' + id, '?instance=invalid', '/bad']) {
+    assert.equal(nativeAdminPage(path + suffix), undefined)
+  }
+})
 
 test('usage filters address only a breakdown and a period', () => {
   const path = '/admin/usage?'

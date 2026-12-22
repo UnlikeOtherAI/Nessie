@@ -38,6 +38,10 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Usage and limits keeps the budget, storage and local estimates sections independently gated. The budget and storage editors share their writes, conflict handling and validation with the web app.
 
+* Tool details recheck organisation administrator access. The registry and editable-agent cache keys include the selected team. Personal Assistant and DeepWater locks use the same checks as the web page.
+
+* Tools shares the web list filters, review rules and selected-team archive flow. Archive preparation requires both confirmations and the same delay before the final action. The signed-out archive handoff stays outside Admin.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -128,8 +132,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/security` | `AdminSecurityPage` | Hosted |
 | `/admin/security/audit/:entryId` | `AuditEntryPage` | Native |
 | `/admin/security/programs/:credentialId` | `OrganizationPairedAgentDetailPage` | Native |
-| `/admin/advanced/tools` | `ToolsPage` | Hosted |
-| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | Hosted |
+| `/admin/advanced/tools` | `ToolsPage` | Native |
+| `/admin/advanced/tools/:toolId` | `ToolDetailPage` | Native |
 | `/admin/advanced/browsers` | `CloudBrowserSettingsPage` | Hosted |
 | `/admin/advanced/super-users` | `SuperUsersPage` | Native |
 | `/admin/advanced/access-rules` | `PolicyPage` | Hosted |

@@ -6,6 +6,7 @@ import { startMailReaderSession } from '../connected-mail/fixtures.mjs'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
+import { checkTools } from './tools.mjs'
 import { checkUsage } from './usage.mjs'
 import { checkPricing } from './pricing.mjs'
 import { checkBatch } from './batch.mjs'
@@ -22,7 +23,7 @@ function installBridge({ platform, formFactor }) {
   window.__nessieNativeChatEpoch = 1
   window.__nessieNativeShell = {
     app: 'nessie', platform, formFactor, fileExport: true, chatApiOrigin: location.origin,
-    nativeAdmin: ['agents', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
+    nativeAdmin: ['agents', 'tools', 'toolDetail', 'usage', 'pricing', 'newBatch', 'batch', 'integration', 'phoneNumber', 'teamPhoneNumber', 'phoneNumbers', 'google', 'apps', 'agentPublish', 'agentMailbox', 'agentTodo', 'agentTodoTemplate', 'toolFeedback', 'feedbackReport', 'opsHealth', 'computerSessions', 'computerSession',
       'safeguarding', 'safeguardingCase', 'supervisedConversations', 'telemetry', 'notifications', 'templates', 'template', 'templateMember', 'newTemplateMember'],
     ...(platform === 'ios' ? { nativeStack: 1, chatPreview: 2 } : { androidPages: 2 }),
   }
@@ -103,8 +104,9 @@ async function check(browser, platform, formFactor, width, extended) {
       await checkBatch(flow)
       await checkPhoneNumbers(flow)
       await checkUsage(flow)
+      await checkTools(flow)
       assert.deepEqual(errors, [])
-      console.log('PASS Admin bridge', platform, formFactor, 'Apps, integrations, Google, pricing, batch jobs, phone numbers, usage')
+      console.log('PASS Admin bridge', platform, formFactor, 'Apps, integrations, Google, pricing, batch jobs, phone numbers, usage, tool reviews and access')
       return
     }
     await page.goto(ADMIN_URL + '/admin/agents', { waitUntil: 'domcontentloaded', timeout: 120_000 })

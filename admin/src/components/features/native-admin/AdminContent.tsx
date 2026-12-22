@@ -21,9 +21,9 @@ export function useAdminList() {
       { id: prefix + 'retry', kind: 'button', label: t('retry'), run: () => { void query.refetch() } },
     ]
   }
-  const footer = (list: PaginationFooterProps): AdminItem[] => {
+  const footer = (list: PaginationFooterProps, always = false): AdminItem[] => {
     const { page, pageCount, pageSize, canPrevious, canNext, onPageChange, onPageSizeChange } = list
-    if (!canPrevious && !canNext && page === 0 && pageCount <= 1 && pageSize <= 25) return []
+    if (!always && !canPrevious && !canNext && page === 0 && pageCount <= 1 && pageSize <= 25) return []
     const items: AdminItem[] = [
       { id: 'range', kind: 'row', label: list.label },
       { id: 'pager', kind: 'pager', page: page + 1, pageCount,

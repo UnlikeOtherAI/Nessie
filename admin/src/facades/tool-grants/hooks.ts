@@ -92,7 +92,8 @@ export const useMcpToolRegistry = (filters: ToolRegistryFilters = {}, enabled = 
 export const useAgentToolPolicyTargets = (enabled = true) => {
   const { me } = useAuthSession()
   const isOrganizationAdmin = useIsOrganizationAdmin()
-  const scope = me ? { isOrganizationAdmin, organizationId: me.context.organizationId, userId: me.user.id } : null
+  const scope = me ? { isOrganizationAdmin, organizationId: me.context.organizationId,
+    teamId: me.context.teamId, userId: me.user.id } : null
   return useApiQuery<AgentToolPolicyTarget[]>({
     enabled: enabled && scope !== null,
     path: '/api/v1/integrations/mcp/tools/policy-targets',
