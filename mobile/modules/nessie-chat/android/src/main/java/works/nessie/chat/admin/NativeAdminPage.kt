@@ -145,7 +145,8 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
             val picture = if (portrait.startsWith("/api/")) {
                 val pictures = remember(send.session) { TranscriptPictures(send.session) }
                 menuPicture(rememberPersonPicture(pictures, listOf(portrait)))
-            } else if (send.session.uri.path == "/admin/personal/appearance" && portrait.length < 200_000 &&
+            } else if (send.session.uri.path in listOf("/admin/personal/appearance", "/admin/organisation")
+                && portrait.length < 200_000 &&
                 portrait.startsWith("data:image/png;base64,")) menuPicture(portrait) else null
             NessieListRow(
                 label, Modifier.weight(1f), subtitle = detail, meta = item.text("meta").ifEmpty { null },
@@ -160,7 +161,8 @@ private fun AdminControl(item: JSONObject, drafts: MutableMap<String, String>, s
                 }
             }))
         }
-        "imagePreview" -> if (send.session.uri.path in listOf("/admin/personal/profile", "/admin/personal/appearance")
+        "imagePreview" -> if (send.session.uri.path in listOf(
+                "/admin/personal/profile", "/admin/personal/appearance", "/admin/organisation")
             && item.text("value").length < 200_000) {
             NessiePageMargin {
                 NessieAvatar(label, image = menuPicture("data:image/png;base64," + item.text("value")),

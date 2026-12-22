@@ -215,7 +215,7 @@ struct NativeAdminPage: View {
       formField(item, label: label, in: snapshot)
     case .imagePreview:
       let path = api.path.split(separator: "?").first
-      if path == "/admin/personal/profile" || path == "/admin/personal/appearance",
+      if path == "/admin/personal/profile" || path == "/admin/personal/appearance" || path == "/admin/organisation",
          let value = item.value, value.utf8.count < 200_000,
          let data = Data(base64Encoded: value), let photo = UIImage(data: data) {
         NessieAvatar(name: label, image: Image(uiImage: photo), size: .xxl, shape: .tile)
@@ -324,7 +324,8 @@ private struct AdminListRow: View {
     }
     .task(id: item.portrait) {
       picture = nil
-      if api.path.split(separator: "?").first == "/admin/personal/appearance",
+      let route = api.path.split(separator: "?").first
+      if route == "/admin/personal/appearance" || route == "/admin/organisation",
          let url = item.portrait, url.hasPrefix("data:image/png;base64,"), url.utf8.count < 200_000,
          let data = Data(base64Encoded: String(url.dropFirst("data:image/png;base64,".count))),
          let image = UIImage(data: data) {

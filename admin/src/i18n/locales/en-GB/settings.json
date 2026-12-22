@@ -677,6 +677,8 @@
     "accessLoadFailed": "We couldn’t load your organisation access. Try again in a moment.",
     "accessCheckFailed": "We couldn’t check whether you’re an organisation admin. Try again in a moment.",
     "adminOnlyPage": "Only organisation admins can see this page.",
+    "applyColour": "Apply colour",
+    "removeLogoConfirmation": "This removes the organisation’s logo for everyone.",
     "removeLogo": "Remove",
     "logoPermission": "Only organisation owners and admins can change the logo.",
     "timeZone": {

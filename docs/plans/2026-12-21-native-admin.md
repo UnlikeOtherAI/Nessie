@@ -86,6 +86,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Security shares key metadata, program consent, device management, SSO handoff, audit filters and public link policy with the web app. Native key reveals use the authenticated platform client directly. Pairing and sign-in intents are consumed before the route reaches the phone stack.
 
+* Organisation uses the administration gate, managed name, logo crop, default time zones and palette checks. The native preview shows a palette sample with hex input. The web preview retains its whole-page treatment.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -163,7 +165,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/email-addresses/new` | `AddEmailAddressPage` | Native |
 | `/admin/email-addresses/:accountId` | `EmailAddressAccountPage` | Native |
 | `/admin/enterprise` | `EnterprisePage` | Native |
-| `/admin/organisation` | `OrganizationPage` | Hosted |
+| `/admin/organisation` | `OrganizationPage` | Native |
 | `/admin/models` | `ModelsPage` | Native |
 | `/admin/connections` | `CompanyConnectionsPage` | Native |
 | `/admin/connections/:accountId` | `CompanyAccountPage` | Native |

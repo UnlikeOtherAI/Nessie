@@ -91,7 +91,8 @@ internal fun AdminDocumentPicker(
             if (theme) {
                 check(session.uri.path == "/admin/personal/appearance")
             } else if (profile) {
-                check(session.uri.path == "/admin/personal/profile")
+                check(session.uri.path == "/admin/personal/profile" ||
+                    (session.uri.path == "/admin/organisation" && session.uri.query in listOf(null, "tab=profile")))
             } else if (avatar) {
                 check(session.uri.pathSegments == listOf("admin", "teams", item.text("fileId")))
             } else {

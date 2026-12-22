@@ -65,7 +65,10 @@ struct AdminDocumentPicker: View {
     if item.kind == .themeArchive {
       return api.path.split(separator: "?").first == "/admin/personal/appearance"
     }
-    if item.kind == .profileAvatar { return api.path == "/admin/personal/profile" }
+    if item.kind == .profileAvatar {
+      return api.path == "/admin/personal/profile" || api.path == "/admin/organisation"
+        || api.path == "/admin/organisation?tab=profile"
+    }
     if avatar {
       let parts = api.path.split(separator: "?").first?.split(separator: "/") ?? []
       return parts.count == 3 && parts[0] == "admin" && parts[1] == "teams" && String(parts[2]) == item.fileId

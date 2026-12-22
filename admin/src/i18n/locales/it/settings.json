@@ -677,6 +677,8 @@
     "accessLoadFailed": "Impossibile caricare l’accesso all’organizzazione. Riprova tra poco.",
     "accessCheckFailed": "Impossibile verificare se sei un amministratore dell’organizzazione. Riprova tra poco.",
     "adminOnlyPage": "Solo gli amministratori dell’organizzazione possono vedere questa pagina.",
+    "applyColour": "Applica colore",
+    "removeLogoConfirmation": "Il logo dell’organizzazione verrà rimosso per tutti.",
     "removeLogo": "Rimuovi",
     "logoPermission": "Solo i proprietari e gli amministratori dell’organizzazione possono modificare il logo.",
     "timeZone": {

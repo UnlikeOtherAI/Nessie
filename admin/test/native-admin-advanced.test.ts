@@ -272,3 +272,13 @@ test('Security separates tab-owned filters and consumes private program arrivals
     assert.deepEqual(nativePresentationLocation({ pathname, search, hash: '' }), { pathname, search: safe, hash: '' })
   }
 })
+
+test('Organisation accepts its own two tabs and rejects unrelated team selection', () => {
+  assert.equal(nativeAdminPage('/admin/organisation'), 'organisation')
+  for (const tab of ['profile', 'appearance']) {
+    assert.equal(nativeAdminPage('/admin/organisation?tab=' + tab), 'organisation')
+  }
+  for (const query of ['?tab=devices', '?tab=profile&team=another', '?tab=profile&tab=appearance']) {
+    assert.equal(nativeAdminPage('/admin/organisation' + query), undefined)
+  }
+})

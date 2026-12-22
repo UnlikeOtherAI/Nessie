@@ -20,7 +20,7 @@ import { toFormErrors } from '../../../facades/forms/form-errors'
  * put a control that rewrites one team's identity on a page about all of
  * them.
  */
-export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps }) => {
+export function useOrganizationProfile() {
   const { t } = useTranslation('settings')
   const { data: organization, isLoading } = useCurrentOrganization()
   const updateOrganization = useUpdateOrganization()
@@ -52,9 +52,9 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
       setRefusal(fieldErrors.name ? null : formError ?? t('organization.nameSaveFailed'))
     },
   )
-  const commit = () => {
+  const commit = (value = name) => {
     if (!organization) return
-    const next = name.trim()
+    const next = value.trim()
     // An organisation always has a name: an emptied field goes back to the one it has.
     if (!next || next === organization.name) {
       if (!next) setName(organization.name)
@@ -66,6 +66,12 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
     autosave.save({ name: next })
   }
 
+  return { t, organization, name, isLoading, setName, nameError, setNameError, refusal, autosave, commit }
+}
+
+export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t, organization, name, isLoading, setName, nameError, setNameError, refusal, autosave, commit } =
+    useOrganizationProfile()
   return (
     <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('profile.title')}>
       <div className="settings-content-stack">
@@ -79,7 +85,7 @@ export const OrganizationProfilePage = ({ host }: { host?: SettingsTabHostProps 
             >
               <Input
                 disabled={isLoading}
-                onBlur={commit}
+                onBlur={() => commit()}
                 onChange={(event) => {
                   setName(event.target.value)
                   setNameError(undefined)

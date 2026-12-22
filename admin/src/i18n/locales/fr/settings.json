@@ -677,6 +677,8 @@
     "accessLoadFailed": "Impossible de charger votre accès à l’organisation. Réessayez dans un instant.",
     "accessCheckFailed": "Impossible de vérifier si vous êtes administrateur de l’organisation. Réessayez dans un instant.",
     "adminOnlyPage": "Cette page est réservée aux administrateurs de l’organisation.",
+    "applyColour": "Appliquer la couleur",
+    "removeLogoConfirmation": "Le logo de l’organisation sera supprimé pour tout le monde.",
     "removeLogo": "Supprimer",
     "logoPermission": "Seuls les propriétaires et administrateurs de l’organisation peuvent modifier le logo.",
     "timeZone": {

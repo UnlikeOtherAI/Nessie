@@ -34,7 +34,26 @@ function render(image: HTMLImageElement, zoom: number, x: number, y: number) {
 }
 
 export function ProfilePicture(frame: AccountFrame) {
-  const { me, t, revision, managedByUoa, busy, hasCustom, hint, handleRemove, handleSave, error } = useProfilePicture()
+  const { me, revision, managedByUoa, busy, hasCustom, hint, handleRemove, handleSave, error } = useProfilePicture()
+  if (!me) return <AdminContent {...frame} items={[]} />
+  const portrait = managedByUoa ? uoaAvatarPath({ userId: me.user.id }) + '?v=' + revision
+    : me.user.avatarAttachmentId ? '/api/attachments/' + encodeURIComponent(me.user.avatarAttachmentId) : undefined
+  const items: AdminItem[] = [{ id: 'photo-row', kind: 'row', label: userDisplayLabel(me.user.displayName),
+    avatar: true, portrait, detail: hint }]
+  return <PictureEditor {...frame} items={items} busy={busy} hasCustom={hasCustom} handleSave={handleSave}
+    handleRemove={handleRemove} error={error} />
+}
+
+export function PictureEditor({ busy, hasCustom, handleRemove, handleSave, error, logo, ...frame }: AccountFrame & {
+  busy: boolean; hasCustom: boolean; handleRemove: () => void; handleSave: (blob: Blob) => Promise<void>
+  error: string | null; logo?: boolean
+}) {
+  const { t } = useTranslation('settings')
+  const items = [...frame.items]
+  const title = t(logo ? 'organization.logo' : 'avatar.title')
+  const removeLabel = t(logo ? 'organization.removeLogo' : 'avatar.remove')
+  const uploadLabel = logo ? t(hasCustom ? 'organization.replaceLogo' : 'organization.uploadLogo')
+    : t(hasCustom ? 'avatar.replacePhoto' : 'avatar.uploadPhoto')
   const { t: common } = useTranslation('common')
   const content = useTeamContentContext()
   const [confirm, remove] = useState(false)
@@ -47,27 +66,23 @@ export function ProfilePicture(frame: AccountFrame) {
   const [y, panY] = useState(0.5)
   const [saving, setSaving] = useState(false)
   const crop = useMemo(() => image && render(image, zoom, x, y), [image, zoom, x, y])
-  if (!me) return <AdminContent {...frame} items={[]} />
   const disabled = busy || saving || !!attempt
-  const portrait = managedByUoa ? uoaAvatarPath({ userId: me.user.id }) + '?v=' + revision
-    : me.user.avatarAttachmentId ? '/api/attachments/' + encodeURIComponent(me.user.avatarAttachmentId) : undefined
-  const items: AdminItem[] = [{ id: 'photo-row', kind: 'row', label: userDisplayLabel(me.user.displayName),
-    avatar: true, portrait, detail: hint }]
   if (confirm) {
     const close = () => remove(false)
-    const title = t('avatar.removeConfirmationTitle')
-    return <AdminContent {...frame} sheet={{ title, close, items: [
-      { id: 'prompt', kind: 'notice', label: t('avatar.removeConfirmation', { title: t('avatar.title').toLowerCase() }) },
-      { id: 'remove', kind: 'button', label: t('avatar.remove'), danger: true, primary: true,
+    const question = logo ? removeLabel : t('avatar.removeConfirmationTitle')
+    return <AdminContent {...frame} sheet={{ title: question, close, items: [
+      { id: 'prompt', kind: 'notice', label: logo ? t('organization.removeLogoConfirmation')
+        : t('avatar.removeConfirmation', { title: title.toLowerCase() }) },
+      { id: 'remove', kind: 'button', label: removeLabel, danger: true, primary: true,
         disabled, run: () => { close(); handleRemove() } },
       { id: 'cancel', kind: 'button', label: t('common.cancel'), run: close },
     ] }} />
   }
   if (hasCustom) items.push({ id: 'remove-photo', kind: 'button', danger: true, disabled,
-    label: t('avatar.remove'), run: () => remove(true) })
-  const fileHint = t('avatar.choosePhoto')
+    label: removeLabel, run: () => remove(true) })
+  const fileHint = t(logo ? 'organization.logoFileHint' : 'avatar.choosePhoto')
   items.push({ id: 'photo-picker', kind: 'profileAvatar', selected: attempt, disabled,
-    label: t(hasCustom ? 'avatar.replacePhoto' : 'avatar.uploadPhoto'), detail: fileHint, error: fileHint,
+    label: uploadLabel, detail: fileHint, error: fileHint,
     run: receipt => {
       if (!receipt || typeof receipt !== 'object' || saving || busy) return
       if ('picked' in receipt && !attempt) {
@@ -85,7 +100,7 @@ export function ProfilePicture(frame: AccountFrame) {
     } })
   if (invalid || (image && !crop)) items.push({ id: 'bad-photo', kind: 'notice', tone: 'danger', label: fileHint })
   if (error) items.push({ id: 'save-error', kind: 'notice', tone: 'danger', label: error })
-  if (!crop) items.push({ id: 'edit-photo', kind: 'button', primary: true, label: t('avatar.editPhoto'),
+  if (!crop) items.push({ id: 'edit-photo', kind: 'button', primary: true, label: t(logo ? 'organization.editLogo' : 'avatar.editPhoto'),
     disabled: disabled || !picked, run: () => read(crypto.randomUUID()) })
   else {
     const adjust = (id: string, label: string, initial: number, value: number, set: (n: number) => void): AdminItem =>
@@ -94,7 +109,7 @@ export function ProfilePicture(frame: AccountFrame) {
           const percent = initial + index * (initial ? 10 : 5)
           return { id: String(percent), label: percent + '%', run: () => set(percent / 100) }
         }) })
-    items.push({ id: 'crop', kind: 'imagePreview', label: t('avatar.title'), value: crop.value })
+    items.push({ id: 'crop', kind: 'imagePreview', label: title, value: crop.value })
     if (disabled) items.push({ id: 'photo-saving', kind: 'loading' })
     else {
       items.push(adjust('zoom', common('crop.zoom'), 100, zoom, scale))
@@ -104,14 +119,15 @@ export function ProfilePicture(frame: AccountFrame) {
       if (image && (zoom > 1 || image.naturalHeight > image.naturalWidth)) {
         items.push(adjust('vertical', t('avatar.vertical'), 0, y, panY))
       }
-      items.push({ id: 'save-photo', kind: 'button', label: t('avatar.savePhoto'), primary: true, run: () => {
-        setSaving(true)
-        crop.canvas.toBlob(blob => {
-          if (!isCurrentTeamContent(content)) return
-          if (!blob) { fail(true); setSaving(false); return }
-          void handleSave(blob).then(() => setImage(null), () => undefined).finally(() => setSaving(false))
-        }, 'image/png')
-      } })
+      items.push({ id: 'save-photo', kind: 'button', label: t(logo ? 'organization.saveLogo' : 'avatar.savePhoto'),
+        primary: true, run: () => {
+          setSaving(true)
+          crop.canvas.toBlob(blob => {
+            if (!isCurrentTeamContent(content)) return
+            if (!blob) { fail(true); setSaving(false); return }
+            void handleSave(blob).then(() => setImage(null), () => undefined).finally(() => setSaving(false))
+          }, 'image/png')
+        } })
     }
   }
   return <AdminContent {...frame} items={items} />

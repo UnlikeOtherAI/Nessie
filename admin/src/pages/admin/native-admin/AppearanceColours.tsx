@@ -13,7 +13,7 @@ import { AdminContent } from './AdminContent'
 import { readAdminFile } from './AdminFile'
 
 // Render the same palette as the theme picker into the list's small image slot.
-function swatch(colors?: readonly (string | undefined)[]) {
+export function swatch(colors?: readonly (string | undefined)[]) {
   if (!colors?.[0]) return
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 64

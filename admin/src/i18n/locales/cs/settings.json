@@ -677,6 +677,8 @@
     "accessLoadFailed": "Přístup k organizaci se nepodařilo načíst. Zkuste to za chvíli znovu.",
     "accessCheckFailed": "Nepodařilo se ověřit, zda jste správcem organizace. Zkuste to za chvíli znovu.",
     "adminOnlyPage": "Tuto stránku mohou zobrazit pouze správci organizace.",
+    "applyColour": "Použít barvu",
+    "removeLogoConfirmation": "Logo organizace se odstraní všem členům.",
     "removeLogo": "Odebrat",
     "logoPermission": "Logo mohou změnit pouze vlastníci a správci organizace.",
     "timeZone": {

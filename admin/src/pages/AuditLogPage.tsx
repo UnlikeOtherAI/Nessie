@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 
 
 import { AuditEventList } from '../components/features/audit/AuditEventList'
@@ -32,9 +32,8 @@ export function useAuditPage() {
   // non-owner, exactly as before OrganizationAdminGate wrapped the render.
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const { token } = useAuthSession()
-  const location = useLocation()
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [outcome, setOutcome] = useTabParam('outcome', AUDIT_OUTCOME_FILTERS, 'all', {
+  const [searchParams] = useSearchParams()
+  const [outcome, setOutcome, , updateSearch] = useTabParam('outcome', AUDIT_OUTCOME_FILTERS, 'all', {
     clears: AUDIT_PAGE_PARAMS,
   })
   const filters = readAuditFilters(searchParams, outcome)
@@ -48,8 +47,14 @@ export function useAuditPage() {
 
   // Every filter is a replace that carries the entry's state, like a tab: a
   // narrower trail is what this screen shows, not somewhere new to go Back from.
+  // A second tap can arrive while the outcome change is still committing. Use
+  // the same pending parameters for all filters, including the date pickers.
   const rewrite = (update: (current: URLSearchParams) => URLSearchParams) =>
-    setSearchParams(update, { replace: true, state: location.state })
+    updateSearch(current => {
+      const next = update(current)
+      for (const key of new Set(current.keys())) current.delete(key)
+      for (const [key, value] of next) current.append(key, value)
+    })
 
   const verify = () => {
     if (verifyRequested) void verification.refetch()

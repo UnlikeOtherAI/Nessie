@@ -44,7 +44,7 @@ const STARTING_THEME: OrganizationTheme = {
   sidebar: null,
 }
 
-export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostProps }) => {
+export function useOrganizationAppearance() {
   const { t } = useTranslation('settings')
   const { data: organization, isLoading } = useCurrentOrganization()
   const updateTheme = useUpdateOrganizationTheme()
@@ -125,6 +125,13 @@ export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostPro
     autosave.save({ theme: null })
   }
 
+  return { t, organization, isLoading, saved, draft, deriveSidebar, setDeriveSidebar, evaluated, update,
+    blockingMessage, refusal, autosave, confirmingRemove, setConfirmingRemove, remove }
+}
+
+export const OrganizationAppearancePage = ({ host }: { host?: SettingsTabHostProps }) => {
+  const { t, organization, isLoading, saved, draft, deriveSidebar, setDeriveSidebar, evaluated, update,
+    blockingMessage, refusal, autosave, confirmingRemove, setConfirmingRemove, remove } = useOrganizationAppearance()
   return (
     <SettingsPanel eyebrow={t('organization.organisation')} host={host} title={t('appearance.title')}>
       <div className="settings-content-stack lg:grid lg:grid-cols-2 lg:items-start">

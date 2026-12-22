@@ -677,6 +677,8 @@
     "accessLoadFailed": "Ihr Organisationszugriff konnte nicht geladen werden. Versuchen Sie es gleich erneut.",
     "accessCheckFailed": "Es konnte nicht überprüft werden, ob Sie Organisationsadministrator sind. Versuchen Sie es gleich erneut.",
     "adminOnlyPage": "Nur Organisationsadministratoren können diese Seite sehen.",
+    "applyColour": "Farbe anwenden",
+    "removeLogoConfirmation": "Das Logo der Organisation wird für alle entfernt.",
     "removeLogo": "Entfernen",
     "logoPermission": "Nur Inhaber und Administratoren der Organisation können das Logo ändern.",
     "timeZone": {
