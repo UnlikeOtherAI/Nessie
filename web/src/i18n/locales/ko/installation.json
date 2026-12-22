@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "엔터프라이즈 인프라에서 플랫폼 호스팅",
-    "intro": "엔터프라이즈 고객은 조직의 인프라에 Nessie 플랫폼을 배포할 수 있습니다. 배포 지원은 <email/>로 문의하세요. 에이전트가 내 컴퓨터에서 작업하도록 하려면 <computers>Nessie Computer를 설치</computers>하고 팀에 연결하세요.",
+    "heading": "내 컴퓨터에서 Nessie 실행하기",
+    "intro": "컴퓨터를 기존 팀에 연결하려면 <computers>Nessie Computer를 설치</computers>하세요. 전체 플랫폼을 운영하려면 아래 단계를 따르세요.",
+    "prepare": "Git, Bash, Compose v2가 포함된 Docker를 설치하세요. 시작하기 전에 <guide>설정 안내서</guide>에서 패키지 액세스와 구성을 확인하세요.",
+    "open": "서비스가 준비되면 이 컴퓨터에서 <app>Nessie</app>를 여세요. API의 비공개 설정 링크를 사용해 첫 번째 소유자 계정을 만드세요. 이 로컬 설치는 공개 인터넷에 노출하지 마세요.",
+    "production": "서버에 배포하기",
     "items": [
       "<strong><code>pgvector</code>가 포함된 PostgreSQL.</strong> 선택 사항이 아니며 다른 것으로 대체할 수 없습니다. 마이그레이션이 <code>CREATE EXTENSION vector</code>를 실행하고 <code>vector(1024)</code> 열을 만듭니다. 프로덕션에서는 <code>pgvector/pgvector:pg17</code>을 실행합니다.",
       "<strong>Node 22와 pnpm.</strong> <code>infrastructure/docker/</code>의 모든 Dockerfile은 <code>node:22-slim</code>을 기반으로 빌드되며, 저장소는 루트 <code>package.json</code>에 패키지 관리자 버전(<code>pnpm@10.22.0</code>)을 고정합니다.",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "개발용으로 단일 머신에서 실행하기",
-    "intro": "저장소에는 데이터베이스만 포함된 Compose 파일이 제공됩니다. 로컬 개발에는 이것만 있으면 됩니다.",
-    "afterInstall": "이 컨테이너는 <code>55432</code> 포트로 Postgres를 제공하며 사용자, 비밀번호, 데이터베이스 이름이 모두 <code>nessie</code>입니다. 저장소 루트의 <code>.env</code>에 연결 문자열을 넣으세요. API 개발 스크립트가 이 파일을 읽습니다. 그런 다음 마이그레이션을 적용하고 워커를 한 번 빌드하세요. 로컬 모드에서 API가 빌드된 <code>dist</code>에서 워커를 불러오기 때문입니다.",
+    "intro": "소스에서 빌드하려면 비공개 deep.agent 및 remember.ninja 패키지에 대한 액세스 권한이 필요합니다. 필수 조건은 <guide>설정 안내서</guide>를 참고하세요.",
+    "afterInstall": "개발 데이터베이스는 55432 포트에서 수신 대기합니다. 아래 명령을 위해 <code>DATABASE_URL</code>을 설정하세요.",
     "afterEnv": "<code>pnpm dev</code>는 API와 관리 화면을 각각 5454와 5455에서 핫 리로드와 함께 병렬 실행합니다. <code>GET /api/health</code>로 API가 응답하는지 확인하세요."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Docker Compose로 배포하기",
-    "intro": "<code>docker-compose.prod.yml</code> 옆에 <code>.env.prod.example</code>을 <code>.env</code>로 복사하고 값을 채운 다음, 데이터베이스를 시작하고 빌드, 마이그레이션, 시작을 수행하세요. 순서가 중요합니다. 마이그레이션과 시드는 서비스가 요청을 처리하기 전에 이미 실행 중인 데이터베이스를 대상으로 실행됩니다.",
+    "intro": "프로덕션 Compose 파일은 Nessie Cloud 전용입니다. 비공개 빌드 종속성, 외부 네트워크, 서비스 자격 증명이 필요합니다. 자체 인프라에 맞게 수정하기 전에 <guide>배포 요구 사항</guide>을 검토하세요.",
     "lint": "프로덕션 Dockerfile은 각 패키지를 빌드하기 전에 린트를 실행하므로 린트가 실패하면 빌드도 실패합니다.",
     "reconcile": {
       "heading": "reconcile 단계는 필수입니다",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "단일 머신 또는 관리형 클라우드",
-    "proven": "위의 단일 호스트 Docker Compose 방식은 검증되었습니다. 프로젝트 자체의 프로덕션이 단일 서버에서 데이터베이스, 객체 스토리지, API, 워커, 관리 화면, 사이트를 공유 리버스 프록시 뒤의 컨테이너로 실행합니다.",
+    "proven": "Nessie Cloud는 데이터베이스, 스토리지, API, 워커, 관리 화면, 웹사이트를 리버스 프록시 뒤에서 운영합니다. 로컬 설치는 한 대의 컴퓨터에서 사용하기 위한 것입니다.",
     "enforced": "여러 머신으로 확장하면 세 가지가 달라지며 모두 권고가 아닌 강제 사항입니다. <code>local</code> 모드 외에서 Nessie는 API와 워커를 별도 프로세스로, 각각 여러 복제본으로 실행합니다. 따라서 하나의 프로세스가 머신의 디스크를 소유한다고 가정하는 기능은 거부됩니다. 파일 시스템 객체 스토리지는 시작에 실패하고, <code>docker</code> 공급자를 사용하는 실행 환경 템플릿은 작동하지 않으며 프로비저닝이 명확히 실패하고, 내장 도구 <code>file_read</code>, <code>file_write</code>, <code>file_glob</code>은 에이전트가 읽을 수 있는 실패 결과를 반환합니다. 각 거부 메시지는 설정, 모드, 대안을 명시합니다.",
     "cloud": "관리형 클라우드를 위해 저장소의 <code>infrastructure/terraform/</code>에는 Google Cloud용 Terraform 구성이 있습니다. API는 최소 인스턴스 하나를 유지하는 Cloud Run 서비스입니다. 지속적인 Postgres <code>LISTEN</code> 클라이언트를 유지하고 유지 관리 작업을 실행하므로 0개로 축소하면 실시간 전달이 중단됩니다. 워커는 포트를 열지 않아 Service가 준비 상태가 될 수 없으므로 Cloud Run 워커 풀로 실행합니다. 그 밖에 모든 롤아웃의 선행 조건인 마이그레이션 작업, PostgreSQL 17용 Cloud SQL, S3 호환 백엔드로 접근하는 GCS 버킷이 포함됩니다.",
     "unwalked": "<strong>이 경로는 작성되었지만 실제로 실행해 보지는 않았습니다.</strong> 저장소와 이 페이지 모두 이를 명시합니다. 이를 위한 Google Cloud 프로젝트가 없고, 구성은 실제 프로젝트에 대해 계획하거나 적용한 적이 없으며, GCS 멀티파트 업로드는 실제 버킷에서 테스트하지 않았습니다. 워커 풀 리소스 유형도 검증되지 않았고 신뢰할 프록시 홉 수는 측정값이 아닌 측정이 필요한 임시 값입니다. 관리 화면과 공개 사이트는 아예 모델링되어 있지 않습니다. 지원되는 배포 방식이 아니라 직접 검증해야 할 출발점으로 취급하세요.",

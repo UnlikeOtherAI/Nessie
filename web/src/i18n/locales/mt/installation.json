@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Ospita l-pjattaforma fuq infrastruttura ta’ intrapriża",
-    "intro": "Klijenti tal-intrapriża jistgħu jdeployjaw il-pjattaforma Nessie fuq l-infrastruttura tal-organizzazzjoni tagħhom. Għal għajnuna fid-deployment, ikteb lil <email/>. Biex tħalli lill-aġenti jaħdmu fuq il-magna tiegħek, <computers>installa Nessie Computer</computers> u qabbadha mat-tim tiegħek.",
+    "heading": "Ħaddem Nessie fuq il-magna tiegħek",
+    "intro": "Biex tqabbad kompjuter ma’ tim eżistenti, <computers>installa Nessie Computer</computers>. Biex tħaddem il-pjattaforma kollha, segwi l-passi hawn taħt.",
+    "prepare": "Installa Git, Bash u Docker b’Compose v2. Qabel tibda, iċċekkja l-<guide>gwida tas-setup</guide> dwar l-aċċess għall-pakketti u l-konfigurazzjoni.",
+    "open": "Ladarba s-servizzi jkunu lesti, iftaħ <app>Nessie</app> fuq din il-magna. Uża l-link privat tas-setup mill-API biex toħloq l-ewwel kont ta’ sid. Żomm din l-installazzjoni lokali barra mill-internet pubbliku.",
+    "production": "Deployment fuq server",
     "items": [
       "<strong>PostgreSQL b’<code>pgvector</code>.</strong> Mhux fakultattiv u ma jistax jiġi sostitwit — il-migrazzjonijiet iħaddmu <code>CREATE EXTENSION vector</code> u joħolqu kolonni <code>vector(1024)</code>. Il-produzzjoni tuża <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 u pnpm.</strong> Kull Dockerfile f’<code>infrastructure/docker/</code> jibni fuq <code>node:22-slim</code>, u r-repożitorju jiffissa l-maniġer tal-pakketti fil-<code>package.json</code> tal-għerq (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Tħaddim fuq magna waħda għall-iżvilupp",
-    "intro": "Ir-repożitorju jipprovdi fajl Compose li fih database biss, u dan huwa kulma jeħtieġ iċ-ċiklu lokali tal-iżvilupp.",
-    "afterInstall": "Dak il-kontenitur jesponi Postgres fuq <code>55432</code>, bl-isem tal-utent, il-password u d-database kollha msejħa <code>nessie</code>. Poġġi s-stringa tal-konnessjoni f’<code>.env</code> fl-għerq tar-repożitorju — l-iskritt tal-iżvilupp tal-API jaqraha — imbagħad applika l-migrazzjonijiet u ibni l-worker darba, għax fil-modalità lokali l-API tgħabbi l-worker mill-<code>dist</code> mibni tiegħu:",
+    "intro": "Biex tibni mis-sors għandek bżonn aċċess għall-pakketti privati deep.agent u remember.ninja. Uża l-<guide>gwida tas-setup</guide> għall-prerekwiżiti.",
+    "afterInstall": "Id-database tal-iżvilupp tisma’ fuq il-port 55432. Issettja <code>DATABASE_URL</code> għall-kmandi hawn taħt.",
     "afterEnv": "<code>pnpm dev</code> iħaddem l-API u l-amministrazzjoni b’mod parallel u b’hot reload, fuq 5454 u 5455. Iċċekkja li l-API wieġbet b’<code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Skjerament b’Docker Compose",
-    "intro": "Ikkopja <code>.env.prod.example</code> għal <code>.env</code> ħdejn <code>docker-compose.prod.yml</code> u imlieh, imbagħad ibda d-database, ibni, applika l-migrazzjonijiet u ibda s-servizzi. L-ordni hija importanti: il-migrazzjonijiet u s-seeds jitħaddmu fuq database li diġà bdiet, qabel ma jibda jservi xi servizz.",
+    "intro": "Il-fajl Compose tal-produzzjoni huwa speċifiku għal Nessie Cloud. Jeħtieġ dipendenzi tal-bini privati, netwerks esterni u kredenzjali tas-servizzi. Irrevedi r-<guide>rekwiżiti tad-deployment</guide> qabel tadattah għall-infrastruttura tiegħek.",
     "lint": "Id-Dockerfiles tal-produzzjoni jħaddmu l-lint ta’ kull pakkett qabel jibnuh, għalhekk żball fil-lint ifisser żball fil-build.",
     "reconcile": {
       "heading": "Il-pass reconcile huwa obbligatorju",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Magna waħda jew cloud immaniġġjat",
-    "proven": "Il-fluss Docker Compose fuq host wieħed deskritt hawn fuq huwa dak ippruvat: hekk taħdem il-produzzjoni tal-proġett stess, fuq server wieħed, bid-database, il-ħażna tal-oġġetti, l-API, il-worker, l-amministrazzjoni u s-sit bħala kontenituri wara reverse proxy kondiviż.",
+    "proven": "Nessie Cloud tħaddem id-database, il-ħażna, l-API, il-worker, l-amministrazzjoni u s-sit wara reverse proxy. Installazzjoni lokali hija għall-użu fuq magna waħda.",
     "enforced": "L-iskalar lil hinn minn magna waħda jibdel tliet affarijiet, u dawn huma infurzati, mhux biss rakkomandati. Barra mill-modalità <code>local</code>, Nessie tħaddem l-API u l-worker bħala proċessi separati u diversi kopji ta’ kull wieħed. Għalhekk tirrifjuta kull funzjoni li tassumi li proċess wieħed għandu d-diska tal-magna: ħażna ta’ oġġetti filesystem (falliment tal-istartjar), mudelli tal-ambjent tal-eżekuzzjoni bil-fornitur <code>docker</code> (inattivi, u l-proviżjonar ifalli b’mod ċar), u l-għodod inkorporati <code>file_read</code>, <code>file_write</code> u <code>file_glob</code> (riżultat ta’ għodda fallut li l-aġent jista’ jaqra). Kull rifjut isemmi s-setting, il-modalità u x’għandu jintuża minflok.",
     "cloud": "Għal cloud immaniġġjat, ir-repożitorju fih siġra Terraform f’<code>infrastructure/terraform/</code> maħsuba għal Google Cloud: l-API bħala servizz Cloud Run b’mill-inqas istanza waħda — iżżomm klijent persistenti ta’ Postgres <code>LISTEN</code> u twettaq manutenzjoni, għalhekk jekk tiskalaha għal żero jieqaf it-traffiku f’ħin reali — il-worker bħala Cloud Run worker pool, għax ma jorbotx port u Service qatt ma jsir lest, xogħol ta’ migrazzjoni li jżomm kull rollout, Cloud SQL għal PostgreSQL 17 u bucket GCS aċċessat permezz tal-backend kompatibbli ma’ S3.",
     "unwalked": "<strong>Dan il-fluss huwa miktub, iżda mhux ippruvat fil-prattika.</strong> Ir-repożitorju jgħid dan b’mod ċar, u hekk tagħmel din il-paġna: ma jeżistix proġett Google Cloud għalih, xejn fis-siġra ma ġie ppjanat jew applikat kontra proġett reali, il-mogħdija tal-multipart upload għal GCS ma ġietx ittestjata fuq bucket reali, it-tip ta’ riżorsa worker-pool għadu mhux ivvalidat, u l-għadd ta’ proxy hops fdati għadu placeholder li jrid jitkejjel. L-amministrazzjoni u s-sit pubbliku lanqas ma huma mmudellati hemmhekk. Arah bħala punt tat-tluq li trid tivverifika, mhux bħala skjerament appoġġat.",

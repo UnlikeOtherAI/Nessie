@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Uruchom platformę na infrastrukturze przedsiębiorstwa",
-    "intro": "Klienci Enterprise mogą wdrażać platformę Nessie na infrastrukturze swojej organizacji. W sprawie pomocy przy wdrożeniu napisz do <email/>. Aby umożliwić agentom pracę na własnym komputerze, <computers>zainstaluj Nessie Computer</computers> i połącz go z zespołem.",
+    "heading": "Uruchom Nessie na własnym komputerze",
+    "intro": "Aby połączyć komputer z istniejącym zespołem, <computers>zainstaluj Nessie Computer</computers>. Aby uruchomić całą platformę, wykonaj poniższe kroki.",
+    "prepare": "Zainstaluj Git, Bash i Docker z Compose v2. Zanim zaczniesz, sprawdź w <guide>przewodniku konfiguracji</guide> dostęp do pakietów i ustawienia.",
+    "open": "Gdy usługi będą gotowe, otwórz <app>Nessie</app> na tym komputerze. Użyj prywatnego linku konfiguracyjnego z API, aby utworzyć pierwsze konto właściciela. Nie udostępniaj tej lokalnej instalacji w publicznym internecie.",
+    "production": "Wdrażanie na serwerze",
     "items": [
       "<strong>PostgreSQL z <code>pgvector</code>.</strong> Jest wymagany i nie można go zastąpić: migracje wykonują <code>CREATE EXTENSION vector</code> i tworzą kolumny <code>vector(1024)</code>. Produkcja używa <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 i pnpm.</strong> Każdy Dockerfile w <code>infrastructure/docker/</code> bazuje na <code>node:22-slim</code>, a repozytorium przypina wersję menedżera pakietów w głównym <code>package.json</code> (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Uruchamianie na jednej maszynie w celach deweloperskich",
-    "intro": "Repozytorium zawiera plik Compose obejmujący tylko bazę danych, która wystarcza do lokalnej pracy deweloperskiej.",
-    "afterInstall": "Ten kontener udostępnia Postgresa na porcie <code>55432</code>; użytkownik, hasło i baza danych mają nazwę <code>nessie</code>. Umieść ciąg połączenia w pliku <code>.env</code> w katalogu głównym repozytorium — skrypt deweloperski API go odczytuje — następnie zastosuj migracje i jednorazowo zbuduj workera, ponieważ w trybie lokalnym API ładuje go ze zbudowanego katalogu <code>dist</code>:",
+    "intro": "Budowanie ze źródeł wymaga dostępu do prywatnych pakietów deep.agent i remember.ninja. Wymagania wstępne znajdziesz w <guide>przewodniku konfiguracji</guide>.",
+    "afterInstall": "Deweloperska baza danych nasłuchuje na porcie 55432. Ustaw <code>DATABASE_URL</code> dla poniższych poleceń.",
     "afterEnv": "<code>pnpm dev</code> uruchamia równolegle API i panel administracyjny z automatycznym przeładowywaniem na portach 5454 i 5455. Sprawdź odpowiedź API za pomocą <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Wdrażanie za pomocą Docker Compose",
-    "intro": "Skopiuj <code>.env.prod.example</code> do <code>.env</code> obok <code>docker-compose.prod.yml</code> i uzupełnij go, a następnie uruchom bazę, zbuduj aplikację, wykonaj migracje i uruchom usługi. Kolejność ma znaczenie: migracje i dane początkowe są wprowadzane do działającej bazy, zanim jakakolwiek usługa zacznie obsługiwać żądania.",
+    "intro": "Produkcyjny plik Compose jest przeznaczony konkretnie dla Nessie Cloud. Wymaga prywatnych zależności budowania, zewnętrznych sieci i poświadczeń usług. Zanim dostosujesz go do własnej infrastruktury, przejrzyj <guide>wymagania wdrożeniowe</guide>.",
     "lint": "Produkcyjne pliki Dockerfile uruchamiają lint każdego pakietu przed jego zbudowaniem, więc błąd lint powoduje błąd budowania.",
     "reconcile": {
       "heading": "Krok reconcile jest obowiązkowy",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Jedna maszyna lub chmura zarządzana",
-    "proven": "Opisana wyżej ścieżka Docker Compose na jednym hoście jest sprawdzona: korzysta z niej produkcja projektu, na jednym serwerze, z bazą danych, magazynem obiektowym, API, workerem, panelem i stroną jako kontenerami za wspólnym odwrotnym proxy.",
+    "proven": "Nessie Cloud uruchamia bazę danych, magazyn, API, workera, panel i stronę za odwrotnym proxy. Instalacja lokalna jest przeznaczona do użytku na jednym komputerze.",
     "enforced": "Skalowanie na więcej niż jedną maszynę zmienia trzy rzeczy; są one wymuszane, a nie tylko zalecane. Poza trybem <code>local</code> Nessie uruchamia API i workera jako osobne procesy, po kilka kopii każdego, dlatego odrzuca funkcje zakładające, że jeden proces ma wyłączny dostęp do dysku maszyny: magazyn obiektowy w systemie plików (błąd uruchomienia), szablony środowisk wykonawczych z dostawcą <code>docker</code> (nieaktywne, a tworzenie środowiska zgłasza błąd) oraz wbudowane narzędzia <code>file_read</code>, <code>file_write</code> i <code>file_glob</code> (zwracają błąd, który agent może odczytać). Każda odmowa wskazuje ustawienie, tryb i rozwiązanie zastępcze.",
     "cloud": "Dla chmury zarządzanej repozytorium zawiera konfigurację Terraform w <code>infrastructure/terraform/</code> dla Google Cloud: API jako usługę Cloud Run z co najmniej jedną instancją — utrzymuje ona stałego klienta Postgres <code>LISTEN</code> i wykonuje przeglądy konserwacyjne, więc skalowanie do zera zatrzymuje dostarczanie zdarzeń w czasie rzeczywistym — workera jako pulę workerów Cloud Run, ponieważ nie nasłuchuje na porcie i usługa Service nigdy nie osiągnęłaby gotowości, zadanie migracji warunkujące każde wdrożenie, Cloud SQL for PostgreSQL 17 oraz zasobnik GCS dostępny przez backend zgodny z S3.",
     "unwalked": "<strong>Ta ścieżka została opisana, ale nie została sprawdzona w praktyce.</strong> Repozytorium i ta strona mówią to wprost: nie istnieje dla niej projekt Google Cloud, żadna część konfiguracji nie została zaplanowana ani zastosowana w rzeczywistym projekcie, wieloczęściowe przesyłanie do GCS nie zostało przetestowane na rzeczywistym zasobniku, typ zasobu puli workerów nie został zweryfikowany, a liczba zaufanych przeskoków proxy jest wartością zastępczą wymagającą pomiaru. Panel i publiczna strona nie są tam w ogóle modelowane. Traktuj tę konfigurację jako punkt wyjścia do własnej weryfikacji, a nie obsługiwane wdrożenie.",

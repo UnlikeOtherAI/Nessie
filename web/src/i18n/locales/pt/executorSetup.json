@@ -1,5 +1,5 @@
 {
-  "intro": "Instale o Nessie Computer na máquina que fará o trabalho, na conta que possui as pastas e os programas que você quer usar. Ele se conecta à sua equipe do Nessie. Hospedar a própria plataforma Nessie é uma configuração empresarial separada.",
+  "intro": "Instale o Nessie Computer na máquina que fará o trabalho, na conta que possui as pastas e os programas que você quer usar. Ele se conecta à sua equipe do Nessie. Hospedar a plataforma Nessie é uma instalação separada.",
   "downloads": "Transferências",
   "guide": "Instalar o Nessie Computer",
   "macos": {

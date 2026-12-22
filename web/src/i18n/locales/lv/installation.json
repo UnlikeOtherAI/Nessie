@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Mitiniet platformu uzņēmuma infrastruktūrā",
-    "intro": "Uzņēmumu klienti var izvietot Nessie platformu savā organizācijas infrastruktūrā. Lai saņemtu palīdzību ar izvietošanu, rakstiet uz <email/>. Lai aģenti varētu strādāt jūsu datorā, <computers>instalējiet Nessie Computer</computers> un pievienojiet to savai komandai.",
+    "heading": "Darbiniet Nessie savā datorā",
+    "intro": "Lai datoru pievienotu esošai komandai, <computers>instalējiet Nessie Computer</computers>. Lai darbinātu visu platformu, izpildiet tālāk norādītos soļus.",
+    "prepare": "Instalējiet Git, Bash un Docker ar Compose v2. Pirms sākat, <guide>iestatīšanas rokasgrāmatā</guide> pārbaudiet, kā piekļūt pakotnēm un kā tās konfigurēt.",
+    "open": "Kad pakalpojumi ir gatavi, atveriet šajā datorā <app>Nessie</app>. Lai izveidotu pirmo īpašnieka kontu, izmantojiet privāto iestatīšanas saiti no API. Nepadariet šo vietējo instalāciju pieejamu publiskajā internetā.",
+    "production": "Izvietošana serverī",
     "items": [
       "<strong>PostgreSQL ar <code>pgvector</code>.</strong> Tas ir obligāts, un to nevar aizstāt — migrācijas izpilda <code>CREATE EXTENSION vector</code> un izveido <code>vector(1024)</code> kolonnas. Ražošanas vidē tiek izmantots <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 un pnpm.</strong> Katrs Dockerfile mapē <code>infrastructure/docker/</code> veido attēlu uz <code>node:22-slim</code> pamata, un repozitorija saknes <code>package.json</code> fiksē pakotņu pārvaldnieka versiju (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Darbināšana vienā datorā izstrādei",
-    "intro": "Repozitorijā ir Compose fails, kurā definēta tikai datu bāze — ar to pietiek vietējai izstrādei.",
-    "afterInstall": "Šis konteiners padara Postgres pieejamu portā <code>55432</code>; lietotājs, parole un datu bāze tiek saukti <code>nessie</code>. Repozitorija saknē izveidojiet <code>.env</code> failu un ievietojiet tajā savienojuma virkni — to nolasa API izstrādes komanda. Pēc tam lietojiet migrācijas un vienreiz izveidojiet darbinieku, jo režīmā local API ielādē darbinieku no izveidotās <code>dist</code> mapes:",
+    "intro": "Lai veidotu no pirmkoda, nepieciešama piekļuve privātajām pakotnēm deep.agent un remember.ninja. Priekšnosacījumus skatiet <guide>iestatīšanas rokasgrāmatā</guide>.",
+    "afterInstall": "Izstrādes datu bāze klausās portā 55432. Tālāk norādītajām komandām iestatiet <code>DATABASE_URL</code>.",
     "afterEnv": "<code>pnpm dev</code> paralēli palaiž API un administrēšanas saskarni ar automātisku pārlādi 5454. un 5455. portā. Pārbaudiet, vai API atbild uz <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Izvietošana ar Docker Compose",
-    "intro": "Nokopējiet <code>.env.prod.example</code> uz <code>.env</code> blakus failam <code>docker-compose.prod.yml</code> un aizpildiet to. Pēc tam palaidiet datu bāzi, izveidojiet attēlus, lietojiet migrācijas un startējiet servisus. Secība ir svarīga: migrācijas un sākotnējie dati jāielādē jau palaistā datu bāzē, pirms sāk darboties jebkurš serviss.",
+    "intro": "Ražošanas Compose fails ir paredzēts tieši Nessie Cloud. Tam nepieciešamas privātas būvēšanas atkarības, ārēji tīkli un pakalpojumu akreditācijas dati. Pirms pielāgojat to savai infrastruktūrai, pārskatiet <guide>izvietošanas prasības</guide>.",
     "lint": "Ražošanas Dockerfile pirms pakotnes izveides palaiž tās linteri, tāpēc lintera kļūda pārtrauc attēla izveidi.",
     "reconcile": {
       "heading": "Reconcile darbība ir obligāta",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Viens dators vai pārvaldīts mākonis",
-    "proven": "Iepriekš aprakstītā viena resursdatora Docker Compose izvietošana ir pārbaudīta: tā darbojas paša projekta ražošanas vidē uz viena servera, kur datu bāze, objektu krātuve, API, darbinieks, administrēšanas saskarne un vietne darbojas konteineros aiz kopīga reversā starpniekservera.",
+    "proven": "Nessie Cloud darbina datu bāzi, krātuvi, API, darbinieku, administrēšanas saskarni un vietni aiz reversā starpniekservera. Vietējā instalācija ir paredzēta lietošanai vienā datorā.",
     "enforced": "Mērogošana ārpus viena datora maina trīs lietas, kuras sistēma nepieļauj ignorēt. Ārpus <code>local</code> režīma Nessie darbina API un darbinieku atsevišķos procesos, turklāt katru no tiem var darbināt vairākās instancēs. Tāpēc tiek liegta jebkura iespēja, kas pieņem, ka viens process var piekļūt datora diskam: failu sistēmas objektu krātuve (lietotne nepalaižas), izpildvides veidnes ar <code>docker</code> nodrošinātāju (neaktīvas, un to izveide rada skaidru kļūdu), kā arī iebūvētie rīki <code>file_read</code>, <code>file_write</code> un <code>file_glob</code> (aģents saņem rīka kļūdas rezultātu). Katrs atteikums nosauc iestatījumu, režīmu un izmantojamo alternatīvu.",
     "cloud": "Pārvaldītam mākonim repozitorijā ir Terraform konfigurācija mapē <code>infrastructure/terraform/</code>, kas paredzēta Google Cloud: API kā Cloud Run servisam ar vismaz vienu instanci — tai ir pastāvīgs Postgres <code>LISTEN</code> savienojums un tā veic uzturēšanas uzdevumus, tāpēc mērogošana līdz nullei aptur reāllaika ziņojumu piegādi; darbiniekam kā Cloud Run darbinieku pūlam, jo tas neatver portu un serviss nekad nekļūtu gatavs; migrāciju uzdevumam, kas ir katras izvēršanas priekšnosacījums; Cloud SQL for PostgreSQL 17; un GCS spainim, kam piekļūst, izmantojot S3 saderīgu aizmugursistēmu.",
     "unwalked": "<strong>Šis ceļš ir aprakstīts, bet nav izmēģināts.</strong> To skaidri norāda gan repozitorijs, gan šī lapa: šim risinājumam nav izveidots Google Cloud projekts, konfigurācija nav plānota vai lietota īstā projektā, GCS vairāku daļu augšupielāde nav pārbaudīta īstā spainī, darbinieku pūla resursa tips nav validēts, bet uzticamo starpniekservera posmu skaits ir tikai nosakāms vietturis, nevis izmērīta vērtība. Administrēšanas saskarne un publiskā vietne tur vispār nav aprakstītas. Uztveriet šo konfigurāciju kā sākumpunktu, kas jāpārbauda, nevis kā atbalstītu izvietošanu.",

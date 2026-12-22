@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Kom i gang",
       "title": "Kom i gang med Nessie",
-      "summary": "Logg inn på Nessie Cloud, finn teamet ditt, eller distribuer Nessie-plattformen på organisasjonens infrastruktur som bedriftskunde."
+      "summary": "Logg inn på Nessie Cloud, finn teamet ditt, eller installer Nessie på din egen server."
     },
     "api": {
       "navLabel": "API",

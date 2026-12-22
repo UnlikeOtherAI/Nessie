@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "Grunn-URL",
-    "origin": "Nessie Cloud serverer API-et på https://api.nessie.works. Egen drift av plattformen er for bedriftskunder; grunn-URL-en er opprinnelsen (origin) distribusjonen deres serverer API-et på – driftsansvarlig setter den som <code>NESSIE_API_PUBLIC_URL</code>, og det samme verdien er det API-et bruker når det må lage en absolutt URL selv. På instansen vi kjører, er det <code>https://api.nessie.works</code>; en utviklingsinstans startet med <code>pnpm dev</code> svarer på <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud bruker <code>https://api.nessie.works</code>. Når du drifter selv, bruker du API-adressen som er satt i <code>NESSIE_API_PUBLIC_URL</code>. Standardadressen for <code>pnpm dev</code> er <code>http://localhost:5454</code>.",
     "cors": "Admin-webappen har en annen opprinnelse enn API-et, så nettleserklienter er underlagt en CORS-tillatelsesliste (<code>NESSIE_CORS_ORIGINS</code>). Forespørsler fra et skript eller en server har ingen opprinnelse å sjekke, og påvirkes ikke."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Slik får du et token",
       "session": "<code>POST /api/auth/session</code> oppretter en økt. Det svarer med tilgangstokenet og identiteten til kalleren, og setter fornyelsestokenet som en egen HTTP-only-informasjonskapsel.",
-      "modes": "Bruk den konfigurerte identitetsleverandøren i driftede og bedriftsbaserte distribusjoner. Lokal modus godtar e-post og passord bare for en lokal konto i en organisasjon uten ekstern identitetskobling."
+      "modes": "Bruk den konfigurerte identitetsleverandøren i skybaserte og selvdriftede distribusjoner. Lokal modus godtar e-post og passord bare for en lokal konto i en organisasjon uten ekstern identitetskobling."
     },
     "sso": {
       "heading": "Innlogging via en identitetsleverandør",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Sjekk API-tilkoblingen din",
     "text": [
-      "Prøv det offentlige helsesluttpunktet for å kontrollere API-verten før du sender et token. For bedriftsdrift erstatter du den med distribusjonens API-vert."
+      "Prøv det offentlige helsesluttpunktet for å kontrollere API-verten før du sender et token. Når du drifter selv, erstatter du den med distribusjonens API-vert."
     ],
     "after": [
       "Etter innlogging kaller du <code>GET /api/auth/me</code> med øktens bearer-token og kontrollerer den returnerte identiteten og teamet før du leser eller skriver teamdata. Oppbevar bearer-tokenet og fornyingscookien i klientens private lagring. For en KI-app som bruker MCP, følger du <mcp>MCP og tilkoblede verktøy</mcp>."

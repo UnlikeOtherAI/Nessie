@@ -143,7 +143,7 @@
   "computers": {
     "title": "4. Agħżel il-kompjuters u l-mudelli",
     "text": [
-      "Ix-xogħol jaħdem fuq magni li tikkontrolla int. Installa <strong>Nessie Computer</strong>, app żgħira għal Mac, Windows u Linux, fuq kull waħda u qabbadha mat-tim tiegħek. Hija stess tikkonnettja ma’ Nessie, għalhekk ma tiftaħ xejn fin-netwerk tiegħek. Din hija l-app għall-magna ta’ persuna jew ta’ tim. Li tospita l-pjattaforma kollha ta’ Nessie fuq l-infrastruttura tiegħek stess huwa servizz separat għall-klijenti tal-intrapriża."
+      "Ix-xogħol jaħdem fuq magni li tikkontrolla int. Installa <strong>Nessie Computer</strong>, app żgħira għal Mac, Windows u Linux, fuq kull waħda u qabbadha mat-tim tiegħek. Hija stess tikkonnettja ma’ Nessie, għalhekk ma tiftaħ xejn fin-netwerk tiegħek. Il-pjattaforma nnifisha tista’ taħdem f’Nessie Cloud jew fuq is-servers tiegħek stess."
     ],
     "legend": [
       "<strong>Int tiddeċiedi.</strong> Int tistabbilixxi s-sigħat li fihom taħdem magna, kemm sessjonijiet iħaddem f’daqqa, liema folders u programmi tista’ tuża, u liema aġenti jistgħu jużawha. <strong>Ippawża x-xogħol kollu</strong> iwaqqaf magna minnufih.",

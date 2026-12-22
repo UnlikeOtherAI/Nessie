@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Hospede a plataforma em uma infraestrutura empresarial",
-    "intro": "Clientes empresariais podem implantar a plataforma Nessie na infraestrutura da própria organização. Para obter ajuda com a implantação, escreva para <email/>. Para permitir que os agentes trabalhem na sua máquina, <computers>instale o Nessie Computer</computers> e conecte-o à sua equipe.",
+    "heading": "Execute o Nessie na sua própria máquina",
+    "intro": "Para ligar um computador a uma equipa existente, <computers>instale o Nessie Computer</computers>. Para executar a plataforma completa, siga os passos abaixo.",
+    "prepare": "Instale o Git, o Bash e o Docker com Compose v2. Antes de começar, consulte no <guide>guia de configuração</guide> o acesso aos pacotes e a configuração.",
+    "open": "Quando os serviços estiverem prontos, abra o <app>Nessie</app> nesta máquina. Use a ligação privada de configuração da API para criar a primeira conta de proprietário. Não exponha esta instalação local à Internet pública.",
+    "production": "Implementar num servidor",
     "items": [
       "<strong>PostgreSQL com <code>pgvector</code>.</strong> Não é opcional, e não pode ser substituído — as migrações executam <code>CREATE EXTENSION vector</code> e criam colunas <code>vector(1024)</code>. A produção usa <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 e pnpm.</strong> Cada Dockerfile em <code>infrastructure/docker/</code> constrói sobre <code>node:22-slim</code>, e o repositório fixa o seu gestor de pacotes no <code>package.json</code> da raiz (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Executar numa só máquina, para desenvolvimento",
-    "intro": "O repositório inclui um ficheiro Compose apenas com uma base de dados, que é tudo o que o ciclo local precisa.",
-    "afterInstall": "Esse contentor publica o Postgres na <code>55432</code>, com o utilizador, a palavra-passe e a base de dados todos com o nome <code>nessie</code>. Coloque a cadeia de ligação num <code>.env</code> na raiz do repositório — o script de desenvolvimento da API lê-o — e depois aplique as migrações e compile o worker uma vez, porque no modo local a API carrega o worker a partir do seu <code>dist</code> compilado:",
+    "intro": "Compilar a partir do código-fonte requer acesso aos pacotes privados deep.agent e remember.ninja. Consulte os pré-requisitos no <guide>guia de configuração</guide>.",
+    "afterInstall": "A base de dados de desenvolvimento escuta na porta 55432. Defina <code>DATABASE_URL</code> para os comandos abaixo.",
     "afterEnv": "O <code>pnpm dev</code> executa a API e o admin em paralelo, com recarregamento a quente, nas portas 5454 e 5455. Verifique se a API respondeu com <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Implementar com o Docker Compose",
-    "intro": "Copie o <code>.env.prod.example</code> para <code>.env</code> ao lado do <code>docker-compose.prod.yml</code> e preencha-o, depois ponha a base de dados a funcionar, compile, migre e inicie. A ordem importa: as migrações e os seeds são executados numa base de dados já ativa, antes de qualquer serviço responder.",
+    "intro": "O ficheiro Compose de produção é específico do Nessie Cloud. Requer dependências de compilação privadas, redes externas e credenciais de serviços. Reveja os <guide>requisitos de implementação</guide> antes de o adaptar à sua infraestrutura.",
     "lint": "Os Dockerfiles de produção executam o lint de cada pacote antes de o compilar, por isso uma falha de lint é uma falha de compilação.",
     "reconcile": {
       "heading": "O passo de reconciliação não é opcional",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Uma máquina, ou uma cloud gerida",
-    "proven": "O caminho Docker Compose numa só máquina, descrito acima, é o comprovado: é o que a produção do próprio projeto executa, num único servidor, com a base de dados, o armazenamento de objetos, a API, o worker, o admin e o site como contentores atrás de um proxy inverso partilhado.",
+    "proven": "O Nessie Cloud executa a base de dados, o armazenamento, a API, o worker, o admin e o site atrás de um proxy inverso. Uma instalação local destina-se a ser usada numa só máquina.",
     "enforced": "Escalar para além de uma máquina altera três coisas, todas elas impostas e não apenas recomendadas. Fora do modo <code>local</code>, o Nessie executa a API e o worker como processos separados, e como várias cópias de cada um, por isso qualquer capacidade que pressuponha que um só processo é dono do disco da máquina é recusada: armazenamento de objetos em sistema de ficheiros (uma falha de arranque), modelos de ambiente de execução com o fornecedor <code>docker</code> (inertes, e o aprovisionamento falha de forma ruidosa), e as ferramentas incorporadas <code>file_read</code>, <code>file_write</code> e <code>file_glob</code> (um resultado de ferramenta falhado que o agente consegue ler). Cada recusa indica a definição, o modo e o que usar em seu lugar.",
     "cloud": "Para uma cloud gerida, o repositório inclui uma árvore Terraform em <code>infrastructure/terraform/</code> direcionada para o Google Cloud: a API como serviço do Cloud Run com um mínimo de uma instância — mantém um cliente <code>LISTEN</code> persistente no Postgres e executa varreduras de manutenção, por isso escalá-la para zero interrompe a entrega em tempo real — o worker como pool de workers do Cloud Run, porque não associa porta e um Service nunca ficaria pronto, um job de migração que controla cada lançamento, o Cloud SQL para PostgreSQL 17, e um bucket do GCS acedido através do backend compatível com S3.",
     "unwalked": "<strong>Esse caminho está escrito, mas não percorrido.</strong> O repositório diz isso claramente, e esta página também: não existe um projeto do Google Cloud para ele, nada na árvore foi planeado ou aplicado contra um projeto real, o caminho de carregamento multiparte para o GCS não foi testado contra um bucket real, o tipo de recurso de pool de workers não está validado, e o número de saltos de proxy de confiança lá incluído é um marcador a medir, e não uma medição. O admin e o site público não estão modelados lá de todo. Trate-o como um ponto de partida que deve verificar, e não como uma implementação suportada.",

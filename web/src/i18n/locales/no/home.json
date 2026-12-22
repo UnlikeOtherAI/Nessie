@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Kjør den der dataene dine skal ligge.",
-        "text": "Bedriftskunder kan drifte Nessie-plattformen på organisasjonens egen infrastruktur, satt opp og støttet av teamet vårt. Installer Nessie Computer for å koble til din egen maskin."
+        "text": "Velg Nessie Cloud, eller kjør hele plattformen på dine egne servere."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Filer · din egen lagringsbøtte",
           "models": "Modeller · dine egne AI-kontoer"
         },
-        "free": "Satt opp og støttet av Nessie-teamet"
+        "free": "Alle funksjoner, ubegrenset antall brukere og agenter"
       }
     }
   },
   "pricing": {
     "kicker": "Priser",
-    "title": "Enkle priser som vokser med teamet ditt.",
-    "text": "Betal per person og for lagringen du bruker. AI-ansatte tar ikke en plass – de kan bruke dine egne AI-kontoer eller Nessie-kreditter.",
+    "title": "Velg hvor Nessie skal kjøre.",
+    "text": "Vi drifter Nessie Cloud for deg. Når du drifter selv, tar du hånd om serverne, oppdateringene og sikkerhetskopiene dine.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "per bruker / måned" },
@@ -266,11 +266,6 @@
       ],
       "cta": "Be om invitasjon"
     },
-    "selfHost": {
-      "title": "Drift for bedriftskunder",
-      "text": "Bedriftskunder kan kjøre Nessie-plattformen på sin egen infrastruktur, og vi setter den opp og støtter den sammen med dem. Skriv til <email/> for å avtale det. Installer Nessie Computer for å koble til din egen maskin.",
-      "cta": "Kontakt oss om bedriftsdrift"
-    },
     "byo": {
       "title": "Ta med dine egne AI-kontoer",
       "text": "Bruk ditt eget AI-abonnement for støttede modeller, eller betal med Nessie-kreditter. Verktøy som nettresearch kan fortsatt bruke kreditter selv om du har din egen AI-plan.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "E-post", "label": "en ekte adresse til hver agent, ikke en robotintegrasjon" },
       { "value": "24/7", "label": "agentene jobber videre mens folkene dine hviler" },
-      { "value": "Ditt valg", "label": "av infrastruktur for bedriftsinstallasjon" }
+      { "value": "Ditt valg", "label": "av driftsleverandør" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer-tokens, samme API som appene bruker" },
       "mcp": { "label": "mcp", "value": "MCP-koblinger", "detail": "Koble til Claude Code eller Codex, så jobber de som deg" },
       "executors": { "label": "datamaskiner", "value": "Nessie Computer", "detail": "Maskiner med macOS, Linux og Windows" },
-      "data": { "label": "data", "value": "Laget i EU", "detail": "Bedriftsinstallasjon på egen infrastruktur" }
+      "data": { "label": "data", "value": "Laget i EU", "detail": "Drift Nessie på din egen infrastruktur" }
     }
   },
   "finalCta": {

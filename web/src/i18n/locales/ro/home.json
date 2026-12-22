@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Rulați-l unde trebuie să stea datele dvs.",
-        "text": "Clienții business pot rula platforma Nessie pe infrastructura organizației lor, configurată și susținută de echipa noastră. Instalați Nessie Computer pentru a vă conecta propriul computer."
+        "text": "Alegeți Nessie Cloud sau rulați platforma completă pe propriile servere."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Fișiere · spațiul dvs. de stocare",
           "models": "Modele · conturile dvs. AI"
         },
-        "free": "Configurat și susținut de echipa Nessie"
+        "free": "Toate funcțiile, utilizatori și agenți nelimitați"
       }
     }
   },
   "pricing": {
     "kicker": "Prețuri",
-    "title": "Prețuri simple, care cresc odată cu echipa.",
-    "text": "Plătiți pentru fiecare persoană și pentru spațiul de stocare folosit. Angajații AI nu ocupă un loc — pot folosi conturile dvs. AI sau credite Nessie.",
+    "title": "Alegeți unde rulează Nessie.",
+    "text": "Noi administrăm Nessie Cloud pentru dvs. Când găzduiți pe cont propriu, dvs. aveți grijă de servere, actualizări și copii de rezervă.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Aprobări, jurnal de audit și registru de costuri"
       ],
       "cta": "Cereți o invitație"
-    },
-    "selfHost": {
-      "title": "Găzduire pentru companii",
-      "text": "Clienții business pot rula platforma Nessie pe propria infrastructură, iar noi o configurăm și o susținem împreună cu ei. Scrieți la <email/> pentru a stabili detaliile. Pentru a vă conecta propriul computer, instalați Nessie Computer.",
-      "cta": "Contactați-ne despre găzduirea pentru companii"
     },
     "byo": {
       "title": "Folosiți propriile conturi AI",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Alegerea dvs.",
-        "label": "a infrastructurii pentru găzduirea destinată companiilor"
+        "label": "a furnizorului de găzduire"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "date",
         "value": "Făcut în UE",
-        "detail": "Găzduirea platformei pentru companii, pe infrastructura dvs."
+        "detail": "Găzduiți Nessie pe propria infrastructură"
       }
     }
   },

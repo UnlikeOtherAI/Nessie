@@ -1,8 +1,16 @@
 {
   "meta": {
     "homeTitle": "Nessie — Ikbar it-tim tiegħek b’impjegati tal-AI",
-    "homeDescription": "Nessie tagħti lit-tim tiegħek impjegati tal-AI li jaħdmu fl-istess chat man-nies tiegħek. Isibu negozju ġdid, jibnu softwer fuq il-kompjuters tiegħek stess, imexxu l-marketing tiegħek permezz ta’ browsers tagħhom u jwieġbu lill-klijenti mid-dokumenti tiegħek. Alternattiva Ewropea għal Slack; il-klijenti enterprise jistgħu jmexxuha wkoll fuq l-infrastruttura tagħhom, bl-appoġġ tagħna. Installa Nessie Computer biex tqabbad il-magna tiegħek.",
+    "homeDescription": "Aħdem mat-tim tiegħek u mal-aġenti tal-AI f’post wieħed. Uża Nessie Cloud jew ospita Nessie fuq l-infrastruttura tiegħek stess.",
     "pageTitle": "{{title}} — Nessie"
+  },
+  "hosting": {
+    "title": "Ospita Nessie int stess",
+    "free": "Il-pjattaforma sħiħa tista’ tiġi ospitata minnek mingħajr ħlas għall-użu personali u għal organizzazzjonijiet b’fatturat annwali konsolidat madwar id-dinja ta’ €10 miljun jew inqas.",
+    "included": "Il-funzjonijiet kollha huma inklużi, b’utenti u aġenti bla limitu. Int tkopri l-infrastruttura tiegħek u kwalunkwe servizz li tuża.",
+    "commercial": "’Il fuq minn €10 miljun, għandek bżonn <licence>liċenzja kummerċjali annwali bi ħlas</licence>.",
+    "terms": "Ma tistax toffri prodott jew servizz kummerċjali li jikkompeti. Kull verżjoni ssir disponibbli taħt Apache 2.0 wara sentejn. <terms>Aqra l-liċenzja</terms>.",
+    "install": "Gwida għall-installazzjoni"
   },
   "nav": {
     "label": "Prinċipali",
@@ -178,7 +186,7 @@
     "eu": {
       "navLabel": "Magħmul fl-UE u fejn tinsab id-dejta",
       "title": "Magħmul fl-UE, u fejn tinsab id-dejta tiegħek",
-      "summary": "Fejn tinbena Nessie, fejn tinsab id-dejta tiegħek, u x’jikkontrolla skjerament enterprise."
+      "summary": "Fejn tinbena Nessie, fejn tinsab id-dejta tiegħek, u x’tikkontrolla meta tospita int stess."
     },
     "contact": {
       "navLabel": "Kuntatt",

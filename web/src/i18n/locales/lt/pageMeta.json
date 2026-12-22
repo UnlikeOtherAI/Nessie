@@ -70,7 +70,7 @@
     "installation": {
       "navLabel": "Pradėkite",
       "title": "Pradėkite naudoti Nessie",
-      "summary": "Prisijunkite prie Nessie Cloud, raskite savo komandą arba, kaip įmonės klientas, diekite Nessie platformą savo organizacijos infrastruktūroje."
+      "summary": "Prisijunkite prie Nessie Cloud, raskite savo komandą arba įdiekite Nessie savo serveryje."
     },
     "api": {
       "navLabel": "API",

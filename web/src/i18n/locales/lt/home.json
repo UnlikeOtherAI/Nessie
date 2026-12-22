@@ -196,7 +196,7 @@
       },
       "host": {
         "title": "Paleiskite ten, kur turi būti jūsų duomenys.",
-        "text": "Įmonių klientai gali paleisti Nessie platformą savo organizacijos infrastruktūroje; ją paruošia ir palaiko mūsų komanda. Įdiekite Nessie Computer, kad prijungtumėte savo kompiuterį."
+        "text": "Pasirinkite Nessie Cloud arba paleiskite visą platformą savo serveriuose."
       }
     },
     "panel": {
@@ -245,14 +245,14 @@
           "files": "Failai · jūsų failų saugykla",
           "models": "Modeliai · jūsų pačių DI paskyros"
         },
-        "free": "Paruošia ir palaiko Nessie komanda"
+        "free": "Visos funkcijos, neribotas naudotojų ir agentų skaičius"
       }
     }
   },
   "pricing": {
     "kicker": "Kainos",
-    "title": "Paprastos kainos, augančios kartu su jūsų komanda.",
-    "text": "Mokate už žmones ir už naudojamą saugyklą. DI darbuotojai neužima vietos — jie gali naudoti jūsų pačių DI paskyras arba Nessie kreditus.",
+    "title": "Pasirinkite, kur paleisti Nessie.",
+    "text": "Nessie Cloud eksploatuojame už jus. Kai talpinate patys, jūs prižiūrite savo serverius, atnaujinimus ir atsargines kopijas.",
     "plan": {
       "name": "Nessie Cloud",
       "price": { "amount": "3 €", "unit": "už naudotoją per mėn." },
@@ -266,11 +266,6 @@
       ],
       "cta": "Prašyti kvietimo"
     },
-    "selfHost": {
-      "title": "Priegloba įmonėms",
-      "text": "Įmonių klientai gali paleisti Nessie platformą savo infrastruktūroje, o mes ją paruošiame ir palaikome kartu su jais. Parašykite adresu <email/>, kad susitartume. Norėdami prijungti savo kompiuterį, įdiekite Nessie Computer.",
-      "cta": "Susisiekite dėl prieglobos įmonėms"
-    },
     "byo": {
       "title": "Naudokite savo DI paskyras",
       "text": "Palaikomiems modeliams naudokite savo DI prenumeratą arba mokėkite Nessie kreditais. Įrankiai, tokie kaip tyrimai internete, vis tiek gali naudoti kreditus ir su jūsų pačių DI planu.",
@@ -283,7 +278,7 @@
     "stats": [
       { "value": "El. paštas", "label": "tikras adresas kiekvienam agentui, o ne roboto integracija" },
       { "value": "24/7", "label": "agentai dirba, kol jūsų žmonės ilsisi" },
-      { "value": "Jūsų pasirinkimas", "label": "infrastruktūros įmonės prieglobai" }
+      { "value": "Jūsų pasirinkimas", "label": "prieglobos teikėjo" }
     ]
   },
   "love": {
@@ -311,7 +306,7 @@
       "api": { "label": "api", "value": "HTTP API", "detail": "Bearer žetonai, ta pati API, kurią naudoja programėlės" },
       "mcp": { "label": "mcp", "value": "MCP jungtys", "detail": "Susiekite Claude Code ar Codex, kad dirbtų jūsų vardu" },
       "executors": { "label": "kompiuteriai", "value": "Nessie Computer", "detail": "macOS, Linux ir Windows kompiuteriai" },
-      "data": { "label": "duomenys", "value": "Sukurta ES", "detail": "Priegloba įmonės infrastruktūroje" }
+      "data": { "label": "duomenys", "value": "Sukurta ES", "detail": "Talpinkite Nessie savo infrastruktūroje" }
     }
   },
   "finalCta": {

@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Găzduiește platforma pe infrastructura întreprinderii",
-    "intro": "Clienții întreprinderi pot implementa platforma Nessie în infrastructura organizației lor. Pentru ajutor pentru implementare, scrieți la <email/>. Pentru a permite agenților să lucreze pe propria mașină, <computers>instalați Nessie Computer</computers> și conectați-l la echipa dvs.",
+    "heading": "Rulați Nessie pe propriul computer",
+    "intro": "Pentru a conecta un computer la o echipă existentă, <computers>instalați Nessie Computer</computers>. Pentru a rula întreaga platformă, urmați pașii de mai jos.",
+    "prepare": "Instalați Git, Bash și Docker cu Compose v2. Înainte de a începe, consultați <guide>ghidul de configurare</guide> pentru accesul la pachete și configurare.",
+    "open": "Când serviciile sunt gata, deschideți <app>Nessie</app> pe acest computer. Folosiți linkul privat de configurare din API pentru a crea primul cont de proprietar. Nu expuneți această instalare locală la internetul public.",
+    "production": "Implementarea pe un server",
     "items": [
       "<strong>PostgreSQL cu <code>pgvector</code>.</strong> Nu este opțional și nu poate fi înlocuit — migrările rulează <code>CREATE EXTENSION vector</code> și creează coloane <code>vector(1024)</code>. Producția rulează <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 și pnpm.</strong> Fiecare Dockerfile din <code>infrastructure/docker/</code> se construiește pe <code>node:22-slim</code>, iar depozitul își fixează managerul de pachete în <code>package.json</code> din rădăcină (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Rularea pe un singur calculator, pentru dezvoltare",
-    "intro": "Depozitul livrează un fișier Compose care conține doar o bază de date, ceea ce este tot ce are nevoie bucla locală.",
-    "afterInstall": "Acel container publică Postgres pe <code>55432</code>, cu utilizatorul, parola și baza de date numite toate <code>nessie</code>. Puneți șirul de conexiune într-un <code>.env</code> în rădăcina depozitului — scriptul de dezvoltare al API-ului îl citește —, apoi aplicați migrările și construiți worker-ul o dată, pentru că în modul local API-ul încarcă worker-ul din <code>dist</code>-ul său construit:",
+    "intro": "Construirea din codul sursă necesită acces la pachetele private deep.agent și remember.ninja. Consultați cerințele preliminare în <guide>ghidul de configurare</guide>.",
+    "afterInstall": "Baza de date de dezvoltare ascultă pe portul 55432. Setați <code>DATABASE_URL</code> pentru comenzile de mai jos.",
     "afterEnv": "<code>pnpm dev</code> rulează API-ul și administrarea în paralel, cu reîncărcare la cald, pe 5454 și 5455. Verificați că API-ul a răspuns cu <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Implementarea cu Docker Compose",
-    "intro": "Copiați <code>.env.prod.example</code> ca <code>.env</code> lângă <code>docker-compose.prod.yml</code> și completați-l, apoi porniți baza de date, construiți, migrați și porniți. Ordinea contează: migrările și seed-urile rulează pe o bază de date deja pornită, înainte ca vreun serviciu să servească.",
+    "intro": "Fișierul Compose de producție este specific pentru Nessie Cloud. Necesită dependențe de build private, rețele externe și date de autentificare pentru servicii. Consultați <guide>cerințele de implementare</guide> înainte de a-l adapta la propria infrastructură.",
     "lint": "Dockerfile-urile de producție rulează lint-ul fiecărui pachet înainte de a-l construi, deci o eroare de lint este o eroare de build.",
     "reconcile": {
       "heading": "Pasul de reconciliere nu este opțional",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Un singur calculator sau un cloud gestionat",
-    "proven": "Calea Docker Compose pe o singură gazdă de mai sus este cea dovedită: aceasta rulează producția proprie a proiectului, pe un singur server, cu baza de date, stocarea de obiecte, API-ul, worker-ul, administrarea și site-ul ca containere în spatele unui reverse proxy comun.",
+    "proven": "Nessie Cloud rulează baza de date, stocarea, API-ul, worker-ul, administrarea și site-ul în spatele unui reverse proxy. O instalare locală este destinată utilizării pe un singur computer.",
     "enforced": "Scalarea dincolo de un singur calculator schimbă trei lucruri, toate impuse, nu doar recomandate. În afara modului <code>local</code>, Nessie rulează API-ul și worker-ul ca procese separate și în mai multe copii ale fiecăruia, deci orice capacitate care presupune că un proces deține discul mașinii este refuzată: stocarea de obiecte pe sistem de fișiere (o eroare la pornire), șabloanele de mediu de execuție cu furnizorul <code>docker</code> (inerte, iar provizionarea eșuează zgomotos) și instrumentele încorporate <code>file_read</code>, <code>file_write</code> și <code>file_glob</code> (un rezultat de instrument eșuat, pe care agentul îl poate citi). Fiecare refuz numește setarea, modul și ce trebuie folosit în schimb.",
     "cloud": "Pentru un cloud gestionat, depozitul conține un arbore Terraform în <code>infrastructure/terraform/</code> orientat spre Google Cloud: API-ul ca serviciu Cloud Run cu un minim de o instanță — ține un client persistent Postgres <code>LISTEN</code> și rulează verificări de mentenanță, deci scalarea la zero oprește livrarea în timp real —, worker-ul ca pool de workeri Cloud Run, pentru că nu leagă niciun port și un Serviciu nu ar deveni niciodată gata, un job de migrare care poartă fiecare lansare, Cloud SQL pentru PostgreSQL 17 și un bucket GCS accesat prin backend-ul compatibil S3.",
     "unwalked": "<strong>Calea aceasta este scrisă, nu parcursă.</strong> Depozitul o spune clar, iar această pagină la fel: nu există un proiect Google Cloud pentru ea, nimic din arbore nu a fost planificat sau aplicat pe un proiect real, calea de încărcare multiparte către GCS nu este testată pe un bucket real, tipul de resursă al pool-ului de workeri nu este validat, iar numărul de hopuri de proxy de încredere din ea este un substituent de măsurat, nu o măsură. Administrarea și site-ul public nu sunt deloc modelate acolo. Tratați-o ca un punct de plecare pe care îl verificați, nu ca pe o implementare susținută.",

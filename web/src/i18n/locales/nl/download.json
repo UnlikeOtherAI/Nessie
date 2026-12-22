@@ -71,8 +71,8 @@
         "text": "Houd de documenten van je team bij in een map op je computer."
       },
       "hosting": {
-        "title": "Zakelijke hosting",
-        "text": "Zakelijke klanten kunnen het volledige Nessie-platform op hun eigen servers draaien, met onze ondersteuning."
+        "title": "Nessie zelf hosten",
+        "text": "Draai het volledige platform op je eigen server. Bekijk de licentie en de installatiestappen."
       }
     }
   },

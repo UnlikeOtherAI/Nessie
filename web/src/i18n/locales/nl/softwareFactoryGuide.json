@@ -265,7 +265,7 @@
       "Wie mag samenvoegen, bepalen de regels van je repository en de instructies voor uitrol die je aan de CTO geeft. Nessie omzeilt branchbescherming niet.",
       "De stagingcontrole vergelijkt de versie die staging meldt met de versie die wordt goedgekeurd. Daarvoor is een staging-adres nodig in het uitrolbeleid van de werkruimte; verwijder de stap als je geen stagingsite hebt.",
       "Als een live-controle na een release faalt, gaat het ticket terug naar <strong>In progress</strong> met de reden. Na een nieuwe release kies je <strong>Check again</strong>.",
-      "Workflows draaien op het gehoste Nessie. Je installeert alleen de app Nessie Computer op je machines. Het Nessie-platform zelf op je eigen infrastructuur draaien is een aparte afspraak voor zakelijke klanten."
+      "Workflows draaien op Nessie Cloud of op je zelfgehoste platform. Installeer Nessie Computer op een machine om die te verbinden."
     ]
   }
 }

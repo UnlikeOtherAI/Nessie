@@ -6,7 +6,7 @@
   },
   "baseUrl": {
     "heading": "URL bażi",
-    "origin": "Nessie Cloud iservi l-API fuq https://api.nessie.works. L-hosting tal-pjattaforma għal rasu huwa għal klijenti enterprise; l-URL bażi tiegħu huwa l-oriġini li fuqha t-tqegħid tiegħu iservi l-API — l-operatur jissettjah bħala <code>NESSIE_API_PUBLIC_URL</code>, u l-istess valur huwa dak li l-API tuża meta jkollha bżonn tifforma URL assolut tagħha stess. Fuq l-istanza li nħaddmu aħna, dan huwa <code>https://api.nessie.works</code>; istanza ta’ żvilupp imnedija b’<code>pnpm dev</code> twieġeb fuq <code>http://localhost:5454</code>.",
+    "origin": "Nessie Cloud juża <code>https://api.nessie.works</code>. Meta tospita int stess, uża l-indirizz tal-API ssettjat f’<code>NESSIE_API_PUBLIC_URL</code>. L-indirizz awtomatiku għal <code>pnpm dev</code> huwa <code>http://localhost:5454</code>.",
     "cors": "L-app tal-web tal-admin hija oriġini differenti mill-API, għalhekk il-klijenti tal-browser huma suġġetti għal lista ta’ oriġini permessi tal-CORS (<code>NESSIE_CORS_ORIGINS</code>). Talbiet minn script jew server ma għandhom l-ebda oriġini biex jiġu ċċekkjati u ma jiġu affettwati minn dan."
   },
   "auth": {
@@ -16,7 +16,7 @@
     "getting": {
       "heading": "Kif tikseb token",
       "session": "<code>POST /api/auth/session</code> joħloq sessjoni. Iwieġeb bit-token ta’ aċċess u l-identità tal-utent, u jissettja t-token tat-tiġdid bħala cookie separat ta’ HTTP-only.",
-      "modes": "Uża l-fornitur tal-identità kkonfigurat f’deployments ospitati u ta’ intrapriża. Il-modalità lokali taċċetta email u password biss għal kont lokali f’organizzazzjoni mingħajr rabta ta’ identità esterna."
+      "modes": "Uża l-fornitur tal-identità kkonfigurat f’deployments fil-cloud u ospitati minnek. Il-modalità lokali taċċetta email u password biss għal kont lokali f’organizzazzjoni mingħajr rabta ta’ identità esterna."
     },
     "sso": {
       "heading": "Id-dħul permezz ta’ fornitur tal-identità",
@@ -43,7 +43,7 @@
   "firstRequest": {
     "title": "Iċċekkja l-konnessjoni tal-API tiegħek",
     "text": [
-      "Ipprova l-endpoint pubbliku tas-saħħa biex tiċċekkja l-host tal-API qabel tibgħat token. Għall-hosting ta’ intrapriża, ibdel bil-host tal-API tad-deployment tiegħek."
+      "Ipprova l-endpoint pubbliku tas-saħħa biex tiċċekkja l-host tal-API qabel tibgħat token. Meta tospita int stess, ibdel bil-host tal-API tad-deployment tiegħek."
     ],
     "after": [
       "Wara li tidħol, ċempel <code>GET /api/auth/me</code> bit-token bearer tas-sessjoni tiegħek u ċċekkja l-identità u t-tim ritornati qabel taqra jew tikteb dejta tat-tim. Żomm it-token bearer u l-cookie tat-tiġdid fil-ħażna privata tal-klijent tiegħek. Għal app AI li tuża MCP, segwi <mcp>MCP u għodod konnessi</mcp>."

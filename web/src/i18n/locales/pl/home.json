@@ -200,7 +200,7 @@
       },
       "host": {
         "title": "Uruchom tam, gdzie mają leżeć twoje dane.",
-        "text": "Klienci korporacyjni mogą uruchomić platformę Nessie na infrastrukturze swojej organizacji; konfiguruje ją i wspiera nasz zespół. Zainstaluj Nessie Computer, aby połączyć własny komputer."
+        "text": "Wybierz Nessie Cloud lub uruchom całą platformę na własnych serwerach."
       }
     },
     "panel": {
@@ -258,14 +258,14 @@
           "files": "Pliki · twój bucket na dane",
           "models": "Modele · twoje własne konta AI"
         },
-        "free": "Konfiguruje i wspiera zespół Nessie"
+        "free": "Wszystkie funkcje, bez limitu użytkowników i agentów"
       }
     }
   },
   "pricing": {
     "kicker": "Cennik",
-    "title": "Prosty cennik, który rośnie razem z zespołem.",
-    "text": "Płacisz za osobę i za wykorzystane miejsce na dane. Pracownicy AI nie zajmują licencji — mogą korzystać z twoich własnych kont AI albo z kredytów Nessie.",
+    "title": "Wybierz, gdzie ma działać Nessie.",
+    "text": "Nessie Cloud prowadzimy za ciebie. Gdy hostujesz samodzielnie, sam dbasz o swoje serwery, aktualizacje i kopie zapasowe.",
     "plan": {
       "name": "Nessie Cloud",
       "price": {
@@ -284,11 +284,6 @@
         "Bramki zatwierdzania, ślad audytowy i rejestr kosztów"
       ],
       "cta": "Poproś o zaproszenie"
-    },
-    "selfHost": {
-      "title": "Hosting dla firm",
-      "text": "Klienci korporacyjni mogą uruchomić platformę Nessie na własnej infrastrukturze, a my konfigurujemy ją i wspieramy razem z nimi. Napisz do <email/>, aby to uzgodnić. Aby połączyć własny komputer, zainstaluj Nessie Computer.",
-      "cta": "Napisz do nas o hostingu korporacyjnym"
     },
     "byo": {
       "title": "Przynieś własne konta AI",
@@ -310,7 +305,7 @@
       },
       {
         "value": "Twój wybór",
-        "label": "infrastruktury do hostingu dla firm"
+        "label": "dostawcy hostingu"
       }
     ]
   },
@@ -370,7 +365,7 @@
       "data": {
         "label": "data",
         "value": "Stworzone w UE",
-        "detail": "Hosting dla firm na twojej infrastrukturze"
+        "detail": "Hostuj Nessie na własnej infrastrukturze"
       }
     }
   },

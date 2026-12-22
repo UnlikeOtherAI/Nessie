@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Talpinkite platformą įmonės infrastruktūroje",
-    "intro": "Įmonės klientai gali diegti Nessie platformą savo organizacijos infrastruktūroje. Jei reikia pagalbos diegiant, rašykite <email/>. Norėdami leisti agentams dirbti jūsų kompiuteryje, <computers>įdiekite Nessie Computer</computers> ir prijunkite jį prie komandos.",
+    "heading": "Paleiskite Nessie savo kompiuteryje",
+    "intro": "Norėdami prijungti kompiuterį prie esamos komandos, <computers>įdiekite Nessie Computer</computers>. Norėdami paleisti visą platformą, atlikite toliau nurodytus veiksmus.",
+    "prepare": "Įdiekite Git, Bash ir Docker su Compose v2. Prieš pradėdami <guide>sąrankos vadove</guide> patikrinkite, kaip gauti prieigą prie paketų ir juos sukonfigūruoti.",
+    "open": "Kai paslaugos bus parengtos, šiame kompiuteryje atverkite <app>Nessie</app>. Pirmajai savininko paskyrai sukurti naudokite privačią sąrankos nuorodą iš API. Neleiskite, kad šis vietinis diegimas būtų pasiekiamas iš viešojo interneto.",
+    "production": "Diegimas serveryje",
     "items": [
       "<strong>PostgreSQL su <code>pgvector</code>.</strong> Tai būtina ir nepakeičiama: migracijos vykdo <code>CREATE EXTENSION vector</code> ir sukuria <code>vector(1024)</code> stulpelius. Produkcinėje aplinkoje naudojamas <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 ir pnpm.</strong> Kiekvienas <code>infrastructure/docker/</code> esantis Dockerfile naudoja <code>node:22-slim</code>, o saugyklos šakniniame <code>package.json</code> nurodyta konkreti paketų tvarkyklės versija (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Paleidimas viename kompiuteryje kūrimui",
-    "intro": "Saugykloje pateiktas Compose failas tik su duomenų baze – vietiniam kūrimui daugiau nereikia.",
-    "afterInstall": "Šis konteineris pateikia Postgres per <code>55432</code>; naudotojas, slaptažodis ir duomenų bazė vadinami <code>nessie</code>. Ryšio eilutę įrašykite į saugyklos šaknyje esantį <code>.env</code> failą – jį skaito API kūrimo scenarijus. Tada pritaikykite migracijas ir vieną kartą sukurkite darbo procesą, nes vietiniu režimu API įkelia jį iš sukurto <code>dist</code>:",
+    "intro": "Kuriant iš pirminio kodo reikia prieigos prie privačių deep.agent ir remember.ninja paketų. Išankstinius reikalavimus rasite <guide>sąrankos vadove</guide>.",
+    "afterInstall": "Kūrimo duomenų bazė klausosi prievado 55432. Toliau pateiktoms komandoms nustatykite <code>DATABASE_URL</code>.",
     "afterEnv": "<code>pnpm dev</code> lygiagrečiai paleidžia API ir administravimo sąsają per 5454 ir 5455 prievadus su automatiniu atnaujinimu. Patikrinkite, ar API atsako į <code>GET /api/health</code>."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Diegimas naudojant Docker Compose",
-    "intro": "Nukopijuokite <code>.env.prod.example</code> į <code>.env</code> šalia <code>docker-compose.prod.yml</code> ir užpildykite. Tada paleiskite duomenų bazę, sukurkite paketą, pritaikykite migracijas ir paleiskite sistemą. Eiliškumas svarbus: migracijos ir pradiniai duomenys įrašomi jau veikiančioje duomenų bazėje, prieš paslaugoms pradedant aptarnauti užklausas.",
+    "intro": "Produkcinis Compose failas skirtas konkrečiai Nessie Cloud. Jam reikia privačių kūrimo priklausomybių, išorinių tinklų ir paslaugų prisijungimo duomenų. Prieš pritaikydami jį savo infrastruktūrai, peržiūrėkite <guide>diegimo reikalavimus</guide>.",
     "lint": "Produkciniai Dockerfile prieš kurdami kiekvieną paketą tikrina jo lint taisykles, todėl lint klaida nutraukia kūrimą.",
     "reconcile": {
       "heading": "Suderinimo veiksmas yra būtinas",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Vienas kompiuteris arba valdoma debesijos aplinka",
-    "proven": "Aukščiau aprašytas Docker Compose diegimas viename serveryje yra patikrintas: taip veikia paties projekto produkcinė aplinka, kur duomenų bazė, objektų saugykla, API, darbo procesas, administravimo sąsaja ir svetainė veikia konteineriuose už bendro atvirkštinio tarpinio serverio.",
+    "proven": "Nessie Cloud duomenų bazę, saugyklą, API, darbo procesą, administravimo sąsają ir svetainę paleidžia už atvirkštinio tarpinio serverio. Vietinis diegimas skirtas naudoti viename kompiuteryje.",
     "enforced": "Išplečiant sistemą į daugiau nei vieną kompiuterį, privalomai keičiasi trys dalykai. Už <code>local</code> režimo ribų Nessie paleidžia API ir darbo procesą atskirai, po kelias kiekvieno kopijas, todėl atmetamos galimybės, kurioms reikia, kad vienas procesas valdytų kompiuterio diską: failų sistemos objektų saugykla (sistema nepasileidžia), vykdymo aplinkos šablonai su <code>docker</code> teikėju (neveikia, o aplinkos sukūrimas pateikia aiškią klaidą) ir integruoti <code>file_read</code>, <code>file_write</code> bei <code>file_glob</code> įrankiai (agentas gauna nesėkmingo iškvietimo rezultatą). Kiekvienas atmetimas nurodo nustatymą, režimą ir alternatyvą.",
     "cloud": "Valdomai debesijos aplinkai saugykloje yra Google Cloud skirta Terraform konfigūracija <code>infrastructure/terraform/</code>: API veikia kaip Cloud Run paslauga su bent vienu egzemplioriumi – ji palaiko nuolatinį Postgres <code>LISTEN</code> klientą ir atlieka priežiūros darbus, todėl sumažinus iki nulio sustotų realiojo laiko pranešimai; darbo procesas veikia Cloud Run darbo procesų telkinyje, nes neatidaro prievado ir įprasta paslauga niekada netaptų parengta; migracijos užduotis yra būtina kiekvieno diegimo sąlyga; naudojama Cloud SQL for PostgreSQL 17 ir per su S3 suderinamą sąsają pasiekiama GCS saugykla.",
     "unwalked": "<strong>Šis kelias aprašytas, bet neišbandytas.</strong> Tai aiškiai nurodyta saugykloje ir šiame puslapyje: jam nesukurtas Google Cloud projektas, konfigūracija neplanuota ir nepritaikyta tikram projektui, daugiadalis įkėlimas į GCS neišbandytas su tikra saugykla, darbo procesų telkinio ištekliaus tipas nepatvirtintas, o patikimų tarpinių serverių skaičius yra tik vieta būsimam matavimui. Administravimo sąsaja ir viešoji svetainė ten apskritai neaprašytos. Laikykite tai pradžios tašku, kurį turite patikrinti, o ne palaikomu diegimo būdu.",

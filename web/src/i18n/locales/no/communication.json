@@ -47,7 +47,7 @@
     "title": "Samtalene dine forblir teamets",
     "items": [
       "<strong>Team er adskilt.</strong> Ingenting fra ett teams kanaler, dokumenter eller agenter vises i et annet team, heller ikke for organisasjonens eier.",
-      "<strong>Bygget og driftet i Europa.</strong> Nessie lages av et europeisk selskap og driftes hos europeiske leverandører. Bedriftskunder kan kjøre det på egen infrastruktur, satt opp og støttet av teamet vårt.",
+      "<strong>Bygget og driftet i Europa.</strong> Nessie lages av et europeisk selskap og driftes hos europeiske leverandører. Du kan også drifte Nessie på din egen infrastruktur.",
       "<strong>Din innlogging, dine folk.</strong> Organisasjonen, teamene og personene dine kommer fra identitetsleverandøren din, aldri en ekstra kopi."
     ],
     "link": "Les <eu>hvor dataene dine ligger</eu>."

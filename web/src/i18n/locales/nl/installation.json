@@ -1,7 +1,10 @@
 {
   "needs": {
-    "heading": "Het platform op enterprise-infrastructuur hosten",
-    "intro": "Enterprise-klanten kunnen het Nessie-platform op de infrastructuur van hun organisatie implementeren. Schrijf voor hulp bij implementatie naar <email/>. Installeer <computers>Nessie Computer</computers> en verbind die met je team om agents op je eigen machine te laten werken.",
+    "heading": "Nessie op je eigen computer draaien",
+    "intro": "Wil je een computer met een bestaand team verbinden, <computers>installeer dan Nessie Computer</computers>. Volg de onderstaande stappen om het hele platform te draaien.",
+    "prepare": "Installeer Git, Bash en Docker met Compose v2. Controleer voordat je begint de <guide>installatiegids</guide> voor pakkettoegang en configuratie.",
+    "open": "Open <app>Nessie</app> op deze computer zodra de diensten klaar zijn. Gebruik de privé-installatielink van de API om het eerste eigenaarsaccount te maken. Houd deze lokale installatie van het openbare internet af.",
+    "production": "Implementeren op een server",
     "items": [
       "<strong>PostgreSQL met <code>pgvector</code>.</strong> Dit is verplicht en kan niet worden vervangen: de migraties voeren <code>CREATE EXTENSION vector</code> uit en maken kolommen van het type <code>vector(1024)</code>. Productie gebruikt <code>pgvector/pgvector:pg17</code>.",
       "<strong>Node 22 en pnpm.</strong> Elke Dockerfile in <code>infrastructure/docker/</code> bouwt op <code>node:22-slim</code>; de repository legt de pakketbeheerder vast in de <code>package.json</code> in de hoofdmap (<code>pnpm@10.22.0</code>).",
@@ -40,8 +43,8 @@
   },
   "development": {
     "heading": "Op één machine draaien voor ontwikkeling",
-    "intro": "De repository bevat een Compose-bestand met alleen een database. Dat is voldoende voor de lokale ontwikkelomgeving.",
-    "afterInstall": "Die container stelt Postgres beschikbaar op <code>55432</code>; de gebruiker, het wachtwoord en de database heten allemaal <code>nessie</code>. Zet de verbindingsreeks in een <code>.env</code> in de hoofdmap van de repository; het ontwikkelscript van de API leest deze. Voer daarna de migraties uit en bouw de worker één keer, want in de lokale modus laadt de API de worker uit de gebouwde <code>dist</code>:",
+    "intro": "Voor bouwen vanuit de broncode heb je toegang nodig tot de privépakketten deep.agent en remember.ninja. Zie de <guide>installatiegids</guide> voor de vereisten.",
+    "afterInstall": "De ontwikkeldatabase luistert op poort 55432. Stel <code>DATABASE_URL</code> in voor de onderstaande opdrachten.",
     "afterEnv": "<code>pnpm dev</code> draait de API en de admin parallel met hot reload op 5454 en 5455. Controleer met <code>GET /api/health</code> of de API antwoordt."
   },
   "postgres": {
@@ -72,7 +75,7 @@
   },
   "compose": {
     "heading": "Installeren met Docker Compose",
-    "intro": "Kopieer <code>.env.prod.example</code> naar <code>.env</code> naast <code>docker-compose.prod.yml</code> en vul het bestand in. Start vervolgens de database, bouw de software, voer de migraties uit en start de diensten. De volgorde is belangrijk: de migraties en seedgegevens worden toegepast op een database die al draait, voordat een dienst verzoeken afhandelt.",
+    "intro": "Het Compose-bestand voor productie is specifiek voor Nessie Cloud. Het vereist privé-buildafhankelijkheden, externe netwerken en inloggegevens voor diensten. Bekijk de <guide>implementatievereisten</guide> voordat je het aan je eigen infrastructuur aanpast.",
     "lint": "De productie-Dockerfiles voeren de lintcontrole van elk pakket uit voordat ze het bouwen. Een lintfout betekent dus dat de build mislukt.",
     "reconcile": {
       "heading": "De reconcile-stap is verplicht",
@@ -132,7 +135,7 @@
   },
   "scaling": {
     "heading": "Eén machine of een beheerde cloud",
-    "proven": "Het hierboven beschreven Docker Compose-pad op één host is bewezen: de eigen productieomgeving van het project draait zo op één server, met de database, objectopslag, API, worker, admin en website als containers achter een gedeelde reverse proxy.",
+    "proven": "Nessie Cloud draait de database, opslag, API, worker, admin en website achter een reverse proxy. Een lokale installatie is bedoeld voor gebruik op één computer.",
     "enforced": "Opschalen naar meer dan één machine verandert drie zaken; dit zijn verplichtingen, geen adviezen. Buiten de modus <code>local</code> draait Nessie de API en de worker als afzonderlijke processen, met meerdere exemplaren van elk. Daarom worden functies geweigerd die ervan uitgaan dat één proces eigenaar is van de schijf van de machine: objectopslag op het bestandssysteem (het opstarten mislukt), sjablonen voor uitvoeringsomgevingen met de provider <code>docker</code> (inactief en provisioning geeft een duidelijke fout), en de ingebouwde tools <code>file_read</code>, <code>file_write</code> en <code>file_glob</code> (een mislukt toolresultaat dat de agent kan lezen). Elke weigering noemt de instelling, de modus en het alternatief.",
     "cloud": "Voor een beheerde cloud bevat de repository een Terraform-configuratie in <code>infrastructure/terraform/</code> voor Google Cloud: de API als Cloud Run-service met minimaal één instantie, omdat deze een permanente Postgres <code>LISTEN</code>-client heeft en onderhoudsrondes uitvoert en realtime levering stopt als hij naar nul schaalt; de worker als Cloud Run-workerpool, omdat die geen poort gebruikt en een Service nooit gereed zou worden; een migratietaak die elke uitrol controleert; Cloud SQL voor PostgreSQL 17; en een GCS-bucket die via de S3-compatibele backend wordt bereikt.",
     "unwalked": "<strong>Dit pad is beschreven, maar niet doorlopen.</strong> De repository en deze pagina zijn daar duidelijk over: er bestaat geen Google Cloud-project voor, geen onderdeel van de configuratie is tegen een echt project gepland of toegepast, de meerdelige upload naar GCS is niet met een echte bucket getest, het resourcetype voor de workerpool is niet gevalideerd en het aantal vertrouwde proxyhops is een nog te meten placeholder. De admin en de openbare website zijn er helemaal niet in gemodelleerd. Zie dit als een uitgangspunt dat u zelf moet verifiëren, niet als een ondersteunde installatie.",

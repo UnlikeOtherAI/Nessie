@@ -265,7 +265,7 @@
       "Kas gali sujungti, nustato jūsų repozitorijos taisyklės ir pristatymo nurodymai, kuriuos duodate CTO. Nessie neapeina šakos apsaugos.",
       "Tarpinės aplinkos patikrinimas palygina tarpinės aplinkos pranešamą versiją su ta, kuri tvirtinama. Jam reikia tarpinės aplinkos adreso darbo erdvės pristatymo politikoje; jei tarpinės aplinkos svetainės neturite, pašalinkite šį žingsnį.",
       "Jei tiesioginis patikrinimas po išleidimo nepavyksta, užduotis kartu su priežastimi grįžta į <strong>Vykdoma</strong>. Po naujo išleidimo pasirinkite <strong>Tikrinti dar kartą</strong>.",
-      "Darbo eigos veikia talpinamame Nessie. Savo mašinose įdiegiate tik programą Nessie Computer. Pačios Nessie platformos paleidimas jūsų infrastruktūroje yra atskiras susitarimas įmonėms."
+      "Darbo eigos veikia Nessie Cloud arba jūsų savarankiškai talpinamoje platformoje. Norėdami prijungti mašiną, įdiekite joje Nessie Computer."
     ]
   }
 }
