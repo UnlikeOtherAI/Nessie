@@ -23,7 +23,9 @@ const FOREIGN = ['all', 'codex', 'claude', 't3', 'terminal'].map(name => ['execu
 for (const key of ['description', 'email', 'add', 'remove', 'error', 'loading', 'loadError', 'private', 'doorway']) {
   FOREIGN.push(['executors', 'sharing.' + key])
 }
-FOREIGN.push(['executors', 'catalog.source'], ['executors', 'localT3.untitled'], ['executors', 'catalog.more'],
+FOREIGN.push(['executors', 'catalog.source'], ['executors', 'localT3.untitled'],
+  ...['waiting', 'paused', 'empty', 'serviceOnly'].map(key => ['executors', 'localT3.' + key]),
+  ['executors', 'catalog.more'],
   ['common', 'save'], ['common', 'cancel'], ['executors', 'catalog.monitor'], ['executors', 'sessions.list'], ['executors', 'catalog.computerView'],
   ['common', 'setupDoorway.action'], ['shell', 'navigation.admin'], ['shell', 'adminNav.adminNavigation.groups.computers'])
 // Words only the native screens need.

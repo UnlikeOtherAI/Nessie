@@ -9,7 +9,8 @@ import { Pill } from '../../primitives/Pill'
 import { useContextMenu } from '../../overlays/useContextMenu'
 import { ActionMenuButton } from '../../shared/ActionMenuButton'
 import { T3SessionRowContent, toUnifiedT3Row, type UnifiedSessionRow } from './T3SessionRow'
-import { T3GroupMark, useT3ThreadOrganize } from './useT3ThreadOrganize'
+import { T3GroupMark } from './t3-organize-items'
+import { useT3ThreadOrganize } from './useT3ThreadOrganize'
 
 function ShelfHeader({ label, count, attention, expanded, onToggle, leading }: {
   label: string; count?: number; attention?: number; expanded: boolean; onToggle: () => void; leading?: ReactNode

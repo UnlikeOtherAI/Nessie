@@ -8,7 +8,7 @@
     "items": [
       "Öffne in Dev unter Arbeit die Workflows. Beginne mit einer Vorlage oder einer leeren Arbeitsfläche. Tippe auf einen Schritt, um ihn zu bearbeiten. Speichere den Entwurf und veröffentliche eine Version. Den Ticketplan bearbeitest du unter Ticketabhängigkeiten.",
       "Öffnen Sie <strong>Dev</strong> in der Hauptseitenleiste unter <strong>Projekte</strong>. Es öffnet sich auf <strong>Arbeit</strong>.",
-      "Das Menü von Dev hat drei Seiten, <strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit einer Zeile pro Ticket. Darunter stehen die Coding-Sitzungen auf Ihren Computern.",
+      "Das Menü von Dev hat drei Seiten, <strong>Arbeit</strong>, <strong>Rechner</strong> und <strong>Fehlgeschlagene CI-Prüfungen</strong>, danach <strong>Wartet auf Sie</strong> und <strong>Tickets in Arbeit</strong> mit einer Zeile pro Ticket. Ihre T3-Code-Sitzungen stehen danach unter <strong>T3-Sitzungen</strong>; drücken Sie darauf, um die Liste zu öffnen oder zu schließen.",
       "Auf dem Smartphone öffnet sich Dev mit seinem Menü. Wählen Sie dort <strong>Arbeit</strong> oder ein Ticket.",
       "Die Seite eines Rechners öffnen Sie über seine Zeile unter <strong>Rechner</strong>. Sie hat die Tabs <strong>Überwachung</strong>, <strong>Computersitzungen</strong> und <strong>Verfügbarkeit</strong> und oben <strong>Alle Arbeit pausieren</strong>."
     ]
@@ -32,7 +32,7 @@
       "Öffne in Dev deine lokale T3 Code-Sitzung, um ältere Nachrichten zu lesen, Anweisungen zu senden oder einen Lauf zu stoppen. Eine weitere Anmeldung ist nicht erforderlich.",
       "<strong>Nessie liest nur die Threads, die es für Tickets gestartet hat.</strong> Andere T3-Code-Threads werden in Nessie nie aufgelistet oder gelesen. Im Ticket sehen Sie den Arbeitsbranch und das Modell des letzten Laufs. Setzen Sie nach einem Verbindungsabbruch dieselbe Sitzung fort. Nach jedem Push ist eine neue Prüfung erforderlich. Der Eigentümer des Computers genehmigt jede Einrichtungsanfrage einzeln. In Dev können Sie Ticket-Threads nur lesen."
     ],
-    "native": "Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Sie erscheinen in denselben Listen, und ihr Eigentümer beantwortet sie auf ihrer eigenen Seite in Dev."
+    "native": "Dev listet T3-Code-Sitzungen auf. Coding-Sitzungen, die Nessie Computer selbst ausführt, funktionieren wie bisher: Öffnen Sie eine davon über ihr Ticket oder über die Unterhaltung, die sie gestartet hat."
   },
   "work": {
     "title": "Sehen, welche Tickets entwickelt werden",
@@ -43,7 +43,7 @@
       "Sehen Sie im Menü unter <strong>Wartet auf Sie</strong> nach oder in der Liste nach der Phase <strong>Wartet auf Sie</strong>. Diese Tickets warten auf eine Antwort, die nur Sie geben können.",
       "Öffnen Sie eine Zeile, um die Entwicklung dieses Tickets zu sehen."
     ],
-    "allSessions": "Unter der Liste zeigt <strong>Alle Programmiersitzungen</strong> jede Coding-Sitzung auf den Computern, die Sie erreichen, auch solche, die ohne Ticket gestartet wurden.",
+    "allSessions": "Unter der Ticketliste zeigt <strong>T3-Sitzungen</strong> Ihre T3-Code-Sitzungen von jedem Computer, der sie anzeigt, mit Computer, Projektabzeichen, Statusfarbe, PR-Anzahl und Modellsymbol pro Zeile. Ist ein Computer offline, bleibt hier seine letzte Liste stehen.",
     "figure": {
       "alt": "Die Seite Arbeit in Dev: eine Liste von Tickets mit ihrer Phase, dem Agenten und den Sitzungen, die daran arbeiten, und ihrem Pull Request. Zwei Tickets oben sind mit Wartet auf Sie markiert.",
       "caption": "Arbeit listet die Tickets in Entwicklung auf. Die, die auf Sie warten, stehen zuerst."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "T3-Code-Sitzungen organisieren",
-    "text": "Öffne unter Dev → Arbeit → Alle Coding-Sitzungen das Menü ⋯, um eine Sitzung anzuheften, zurückzustellen, abzuschließen oder zu archivieren. Gruppen können Sitzungen von mehreren Computern enthalten. Stelle eine Sitzung aus dem Archiv wieder her. Das Menü gibt es auch in der Sitzung, im Ticket und im Protokoll. Die Hauptsitzung bleibt offen, solange das Ticket bearbeitet oder geprüft wird.",
+    "text": "Öffne unter Dev → Arbeit → T3-Sitzungen das Menü ⋯, um eine Sitzung anzuheften, zurückzustellen, abzuschließen oder zu archivieren. Gruppen können Sitzungen von mehreren Computern enthalten. Stelle eine Sitzung aus dem Archiv wieder her. Das Menü gibt es auch in der Sitzung, im Ticket und im Protokoll. Die Hauptsitzung bleibt offen, solange das Ticket bearbeitet oder geprüft wird.",
     "availability": "Im Ticket und im Protokoll kannst du Sitzungen abschließen, wieder öffnen, gruppieren, archivieren und wiederherstellen. Aktiviere Thread-Gruppen in T3 Code unter Einstellungen → Labs."
   },
   "deepTest": {

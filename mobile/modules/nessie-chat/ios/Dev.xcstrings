@@ -22526,6 +22526,165 @@
         }
       }
     },
+    "executors.localT3.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Žádné aktivní relace T3."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine aktiven T3-Sitzungen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active T3 sessions."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active T3 sessions."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No active T3 sessions."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay sesiones de T3 activas."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune session T3 active."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna sessione T3 attiva."
+          }
+        }
+      }
+    },
+    "executors.localT3.paused": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zkontrolujte připojení počítače, pozastavení a povolené hodiny relací."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfen Sie die Verbindung, den Pausenstatus und die Sitzungszeiten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the computer’s connection, pause settings and session hours."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the computer’s connection, pause settings and session hours."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check the computer’s connection, pause settings and session hours."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la conexión del equipo, las pausas y el horario de las sesiones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiez la connexion de l’ordinateur, les pauses et les horaires des sessions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Controlla la connessione del computer, le pause e gli orari delle sessioni."
+          }
+        }
+      }
+    },
+    "executors.localT3.serviceOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relace ve Windows zobrazíte pomocí připojení z oznamovací oblasti aplikace Nessie Computer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwenden Sie unter Windows eine Verbindung aus dem Infobereich von Nessie Computer, um Sitzungen anzuzeigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a connection from the Nessie Computer tray to show sessions on Windows."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a connection from the Nessie Computer tray to show sessions on Windows."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use a connection from the Nessie Computer tray to show sessions on Windows."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para mostrar las sesiones en Windows, usa una conexión desde la bandeja de Nessie Computer."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous Windows, utilisez une connexion depuis la zone de notification de Nessie Computer pour afficher les sessions."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per mostrare le sessioni su Windows, usa una connessione dall’area di notifica di Nessie Computer."
+          }
+        }
+      }
+    },
     "executors.localT3.untitled": {
       "extractionState": "manual",
       "localizations": {
@@ -22575,6 +22734,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sessione senza titolo"
+          }
+        }
+      }
+    },
+    "executors.localT3.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Čeká se na T3 Code. Aktualizujte a spusťte T3 Code i Nessie Computer. Povolte T3 v programech a místních aplikacích."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warten auf T3 Code. Aktualisieren und starten Sie T3 Code und Nessie Computer. Erlauben Sie T3 unter Programme und Lokale Apps."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for T3 Code. Keep T3 Code and Nessie Computer up to date and running. Allow T3 under Programs and Local apps."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for T3 Code. Keep T3 Code and Nessie Computer up to date and running. Allow T3 under Programs and Local apps."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for T3 Code. Keep T3 Code and Nessie Computer up to date and running. Allow T3 under Programs and Local apps."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esperando a T3 Code. Actualiza y abre T3 Code y Nessie Computer. Permite T3 en Programas y Aplicaciones locales."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En attente de T3 Code. Mettez à jour et lancez T3 Code et Nessie Computer. Autorisez T3 dans Programmes et Applications locales."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In attesa di T3 Code. Aggiorna e avvia T3 Code e Nessie Computer. Consenti T3 in Programmi e App locali."
           }
         }
       }
@@ -37309,6 +37521,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aspetta te"
+          }
+        }
+      }
+    },
+    "nav.t3Off": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relace T3 jsou vypnuté. Zapněte je u počítače, abyste je zde viděli."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3-Sitzungen sind ausgeschaltet. Schalten Sie sie für einen Computer ein, um sie hier zu sehen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 sessions are off. Turn them on for a computer to see them here."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 sessions are off. Turn them on for a computer to see them here."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 sessions are off. Turn them on for a computer to see them here."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las sesiones de T3 están desactivadas. Actívalas en un equipo para verlas aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les sessions T3 sont désactivées. Activez-les sur un ordinateur pour les voir ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le sessioni T3 sono disattivate. Attivale su un computer per vederle qui."
+          }
+        }
+      }
+    },
+    "nav.t3Sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relace T3"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3-Sitzungen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 Sessions"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 Sessions"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "T3 Sessions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sesiones T3"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions T3"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessioni T3"
           }
         }
       }
@@ -60947,6 +61265,59 @@
           "stringUnit": {
             "state": "translated",
             "value": "{{count}} sessioni"
+          }
+        }
+      }
+    },
+    "work.t3Sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vaše relace T3 Code na každém počítači, který je zobrazuje. Poslední seznam zůstane zde, dokud je počítač offline."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihre Sitzungen in T3 Code auf jedem Computer, der sie anzeigt. Die letzte Liste bleibt hier, solange ein Computer offline ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your T3 Code sessions on every computer that shows them. The last list stays here while a computer is offline."
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your T3 Code sessions on every computer that shows them. The last list stays here while a computer is offline."
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your T3 Code sessions on every computer that shows them. The last list stays here while a computer is offline."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tus sesiones de T3 Code en cada equipo que las muestre. La última lista se mantiene aquí mientras un equipo esté desconectado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos sessions T3 Code sur chaque ordinateur qui les affiche. La dernière liste reste ici tant qu’un ordinateur est hors ligne."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le tue sessioni di T3 Code su ogni computer che le mostra. L’ultimo elenco resta qui mentre un computer è offline."
           }
         }
       }

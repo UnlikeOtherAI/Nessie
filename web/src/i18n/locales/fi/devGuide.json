@@ -8,7 +8,7 @@
     "items": [
       "Avaa Dev-osiossa Työ ja valitse Työnkulut. Aloita mallista tai tyhjältä pohjalta. Muokkaa vaihetta napauttamalla sitä. Tallenna luonnos ja julkaise versio. Muokkaa tiketin suunnitelmaa sen riippuvuuksissa.",
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
-      "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. Tietokoneidesi koodausistunnot on lueteltu niiden jälkeen.",
+      "Devin valikossa on kolme sivua, <strong>Työ</strong>, <strong>Koneet</strong> ja <strong>Epäonnistuva CI</strong>, sitten <strong>Tarvitsee sinua</strong> ja <strong>Keskeneräiset tiketit</strong>, joissa on yksi rivi tikettiä kohti. T3 Code -istuntosi ovat niiden jälkeen kohdassa <strong>T3 Sessions</strong>; avaa tai sulje luettelo painamalla sitä.",
       "Puhelimella Dev avautuu valikkoonsa. Valitse sieltä <strong>Työ</strong> tai tiketti.",
       "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>."
     ]
@@ -32,7 +32,7 @@
       "Avaa paikallinen T3 Code -istunto Dev-osiossa. Voit lukea aiempia viestejä, lähettää ohjeita tai pysäyttää suorituksen kirjautumatta uudelleen.",
       "<strong>Nessie lukee vain ne säikeet, jotka se on aloittanut tikettejä varten.</strong> Kehittäjän muita T3 Code -säikeitä ei koskaan luetella eikä lueta Nessiessä. Tehtävässä näkyvät työhaara ja viimeisimmässä ajossa käytetty malli. Jos yhteys katkeaa, jatka samaa istuntoa. Jokainen lähetetty muutos vaatii uuden tarkistuksen. Tietokoneen omistaja hyväksyy kunkin asetuspyynnön erikseen. Dev-näkymässä tikettien viestiketjuja voi vain lukea."
     ],
-    "native": "Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: ne näkyvät samoissa luetteloissa, ja niiden omistaja vastaa niihin istunnon omalla sivulla Devissä."
+    "native": "Dev listaa T3 Code -istunnot. Nessie Computerin itse ajamat koodausistunnot toimivat kuten ennenkin: avaa ne tiketistään tai keskustelusta, joka sai ne alkamaan."
   },
   "work": {
     "title": "Katso, mitä tikettejä kehitetään",
@@ -43,7 +43,7 @@
       "Katso valikosta <strong>Tarvitsee sinua</strong> tai luettelosta vaihe <strong>Tarvitsee sinua</strong>. Ne tiketit odottavat vastausta, jonka vain sinä voit antaa.",
       "Avaa rivi, niin näet kyseisen tiketin kehityksen."
     ],
-    "allSessions": "Luettelon alla <strong>Kaikki koodausistunnot</strong> näyttää kaikki koodausistunnot tietokoneilla, joihin pääset, myös ilman tikettiä aloitetut.",
+    "allSessions": "Luettelon alla <strong>T3 Sessions</strong> näyttää T3 Code -istuntosi kaikilta tietokoneilta, jotka niitä näyttävät, ja jokaisella rivillä tietokoneen, projektimerkin, tilaväreen, PR-määrän ja mallikuvakkeen. Kun tietokone on offline-tilassa, sen viimeisin luettelo pysyy täällä.",
     "figure": {
       "alt": "Devin Työ-sivu: luettelo tiketeistä, niiden vaiheesta, niitä työstävästä agentista ja istunnoista sekä pull requestista. Kaksi ylintä tikettiä on merkitty Tarvitsee sinua.",
       "caption": "Työ luettelee kehitettävät tiketit. Sinua tarvitsevat tulevat ensin."
@@ -272,7 +272,7 @@
   },
   "organize": {
     "title": "T3 Code -istuntojen järjestäminen",
-    "text": "Avaa Dev → Work → Kaikki koodausistunnot ja valitse ⋯, kun haluat kiinnittää, siirtää myöhemmäksi, päättää tai arkistoida istunnon. Ryhmä voi sisältää istuntoja usealta tietokoneelta. Palauta istunto arkistosta. Valikko on myös istunnossa, tehtävässä ja lokissa. Pääistunto pysyy auki, kun tehtävä on kesken tai tarkastettavana.",
+    "text": "Avaa Dev → Work → T3 Sessions ja valitse ⋯, kun haluat kiinnittää, siirtää myöhemmäksi, päättää tai arkistoida istunnon. Ryhmä voi sisältää istuntoja usealta tietokoneelta. Palauta istunto arkistosta. Valikko on myös istunnossa, tehtävässä ja lokissa. Pääistunto pysyy auki, kun tehtävä on kesken tai tarkastettavana.",
     "availability": "Tehtävän ja lokin valikossa voit päättää, avata uudelleen, ryhmitellä, arkistoida tai palauttaa istunnon. Ota Thread Groups käyttöön T3 Codessa kohdassa Asetukset → Labs."
   },
   "deepTest": {

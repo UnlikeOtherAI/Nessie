@@ -77,8 +77,14 @@ export function registerDevT3LocalSessionRoutes(app: FastifyInstance, deps: Rout
     const [list] = await withT3OrganizeAccess(deps, actor, lists)
     if (!list) return sendApiError(reply, 404, 'EXECUTOR_NOT_FOUND', 'Computer is unavailable.')
     const row = list.snapshot?.rows.find(candidate => candidate.id === params.threadId) ?? null
-    if (!list.enabled || (!row && !authorized)) {
+    if (!list.enabled) {
       return sendApiError(reply, 404, 'NOT_FOUND', 'Session was not found on this computer.')
+    }
+    if (!row && !authorized) {
+      // Without the computer's list nothing says the session is gone, so a reader keeps what it saved.
+      return list.snapshot
+        ? sendApiError(reply, 404, 'NOT_FOUND', 'Session was not found on this computer.')
+        : sendApiError(reply, 503, 'COMPUTER_NOT_ANSWERING', 'This computer is not answering.')
     }
 
     let liveProviders: ProviderOption[] = []

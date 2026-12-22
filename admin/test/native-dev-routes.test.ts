@@ -53,15 +53,17 @@ test('every Dev address belongs to the screen that draws it', () => {
 
 test('the page and the iOS build use the same screen names and addresses', () => {
   const body = swift.slice(swift.indexOf('enum DevSection'), swift.indexOf('static var nativeSections'))
-  assert.deepEqual([...body.matchAll(/^\s*case (\w+)$/gm)].map(match => match[1]), [...NATIVE_DEV_SECTIONS])
+  // iOS has no screen of its own for the menu: `MenuColumnView` draws the one the page publishes.
+  assert.deepEqual([...body.matchAll(/^\s*case (\w+)$/gm)].map(match => match[1]),
+    NATIVE_DEV_SECTIONS.filter(section => section !== 'menu'))
   const patterns = [...swift.matchAll(/\(\.(\w+), "(\/[^"]+)"\)/g)]
     .map(match => ({ section: match[1]!, path: match[2]! }))
-  assert.equal(patterns.length, NATIVE_DEV_ROUTES.length)
+  assert.equal(patterns.length, NATIVE_DEV_ROUTES.length - 1)
   // Dev's routes are declared in their own module, which `router.tsx` spreads into the route table.
   const router = readFileSync(join(import.meta.dirname, '../src/router-dev-routes.tsx'), 'utf8')
   for (const { section, path } of patterns) {
     // The app's `:name` segments are the router's own, so an address the router drops cannot stay native.
-    assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id), section !== 'menu'), section, path)
+    assert.equal(nativeDevSectionOf(path.replace(/:\w+/g, id), true), section, path)
     const routed = path.replace(/:task\b/, ':taskId').replace(/:session\b/, ':sessionId').replace(/:machine\b/, ':executorId')
     assert.ok(router.includes(`path: '${routed}'`), `${routed} is a route`)
   }
@@ -129,6 +131,10 @@ test('a regular iOS build hands Dev over on an upright phone and an iPad, on the
   Object.assign(window, { __nessieNativeShell: shell })
   assert.equal(isNativeDevRoute('/dev', new Set(['work'])), false)
   assert.deepEqual(nativeDevSections(shell), new Set(shell.nativeDev))
+  // A build that advertises its own Dev menu gets the published one too, like every other section's.
+  const withMenu = { ...shell, nativeDev: ['menu', ...shell.nativeDev] }
+  assert.deepEqual(nativeDevSections(withMenu), new Set(shell.nativeDev))
+  assert.equal(isNativeDevRoute('/dev', nativeDevSections(withMenu)), false)
   assert.equal(nativeStackForm(shell, 'dev'), 'phone')
   assert.equal(nativeStackForm({ ...shell, formFactor: 'ipad' }, 'dev'), 'pad')
   // Only what the build advertises is the app's; the rest of Dev is a page in the same stack.
@@ -137,10 +143,11 @@ test('a regular iOS build hands Dev over on an upright phone and an iPad, on the
   for (const route of ['/dev', '/dev/work', `/dev/work/${id}`, '/dev/machines', '/dev/failing-ci', `/dev/${id}/${id}`]) {
     assert.equal(nativeStackScopeOf(route, new Set(shell.nativeClients)), 'dev', route)
   }
-  for (const route of ['/projects', '/admin/computers', '/channels']) {
+  for (const route of ['/admin/computers', '/channels']) {
     assert.equal(nativeStackScopeOf(route, new Set(shell.nativeClients)), false, route)
   }
   assert.equal(nativeStackScopeOf('/comms/inbox', new Set(shell.nativeClients)), 'clients')
+  assert.equal(nativeStackScopeOf('/projects', new Set(shell.nativeClients)), 'projects')
   // A turned phone keeps Clients beside its list and shows Dev on the page.
   const landscape = { ...shell, formFactor: 'large-phone-landscape' }
   assert.equal(nativeStackForm(landscape, 'clients'), 'phone-split')

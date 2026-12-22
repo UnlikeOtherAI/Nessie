@@ -37,12 +37,14 @@ const readCursor = (
  * Reads require current selected-team session entitlement; neither computer
  * administration nor the actor's ambient project narrows or widens the result.
  * Retrying a page has no mutation receipt and rechecks authority.
+ * Unless `otherSessions` says so, only T3 Code is listed.
  */
 export const listExecutorSessionCatalog = async (
   prisma: PrismaClient, actor: AuthorizedActionContext, input: ExecutorSessionCatalogQuery, publicOrigin: string,
+  options: { otherSessions: boolean },
 ): Promise<ExecutorSessionCatalog> => {
   const query = ExecutorSessionCatalogQuerySchema.parse(input)
-  const sources: NativeSessionSource[] = query.pageSource ? [query.pageSource]
+  const sources: NativeSessionSource[] = !options.otherSessions ? [] : query.pageSource ? [query.pageSource]
     : query.source === 'all' ? ['codex', 'claude', 'terminal'] : query.source === 't3' ? [] : [query.source]
   const [pages, directory] = await Promise.all([
     catalogSessionPages(prisma, actor, query.executorId, sources.map(source => ({

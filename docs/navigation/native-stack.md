@@ -253,7 +253,8 @@ Signed out, the page has the whole window, as on an iPhone.
   transport check. It compiles the production Swift `ChatAPI` into a temporary
   executable and checks its exact loopback requests. A synthetic 401 waits for
   a same-team replacement bearer, a second 401 stays final, and a refused send
-  stays single-attempt even after its grant renews.
+  stays single-attempt even after its grant renews. Pages that retire while
+  their reads start must refuse the answer and never abort the app.
 - Build the preview app and follow
   [the interface demo](../../interface/README.md#run-the-demo) on a simulator.
   The stack logs what it was told and what it showed at debug level, kinds and

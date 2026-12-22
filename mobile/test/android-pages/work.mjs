@@ -121,6 +121,7 @@ export function androidWork(form) {
           { id: 'trim', at: new Date().toISOString(), kind: 'tool', tool: { name: 'Check trim', status: 'failed' } }],
       })
     }
+    if (pathname === '/api/v1/executors/dev/features') return reply({ otherSessions: false })
     if (pathname === '/api/v1/executors/dev/machines/t3-sessions') return reply([])
     if (pathname === '/api/v1/executors/dev/machines') return reply({ machines: [machine] })
     if (pathname === '/api/v1/executors/' + machine.id + '/dev-settings' && request.method() === 'PUT') {

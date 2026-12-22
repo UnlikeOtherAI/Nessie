@@ -3,47 +3,6 @@ import SwiftUI
 
 let devRoot = "/api/v1/executors/dev"
 
-struct DevMenu: View {
-  let api: ChatAPI
-  let navigate: (String) -> Void
-  @State private var revision = 0
-
-  var body: some View {
-    List {
-      Section {
-        link("work.title", "/dev/work")
-        link("machines.title", "/dev/machines")
-        link("builderella.title", "/dev/builderella")
-        link("dashboard.ci", "/dev/failing-ci")
-        link("nav.deepTest", "/dev/deeptest")
-        link("modelPreferences.title", "/dev/model-preferences")
-      }
-      DevRead(api: api, path: devRoot + "/work?view=open", loadingKey: "work.loading",
-              errorKey: "work.loadError", revision: revision) { data in
-        ForEach(["needs_you", "other"], id: \.self) { group in
-          let rows = data["items"].items.filter { ($0["stage"].text == "needs_you") == (group == "needs_you") }
-          if !rows.isEmpty {
-            Section {
-              ForEach(rows, id: \.self) { row in
-                NessieListRow(row["title"].text, subtitle: DevWords.stageReason(row), accessory: .chevron) {
-                  navigate(DevRoute.ticket(row["taskId"].text))
-                }
-              }
-            } header: { Text(devText(group == "other" ? "nav.tickets" : "nav.needsYou")) }
-          }
-        }
-      }
-      DevCatalog(api: api, machine: nil, revision: revision, navigate: navigate)
-    }
-    .navigationTitle(devText("title"))
-    .refreshable { revision += 1 }
-  }
-
-  private func link(_ key: String, _ path: String) -> some View {
-    NessieListRow(devText(key), accessory: .chevron) { navigate(path) }
-  }
-}
-
 struct DevMachineTabs: View {
   let machine: String?
   let current: String
@@ -76,7 +35,6 @@ struct DevMonitor: View {
     List {
       DevMachineTabs(machine: machine, current: view, navigate: navigate)
       if view == "sessions" {
-        if let machine { DevStart(api: api, machine: machine, navigate: navigate) }
         DevCatalog(api: api, machine: machine, revision: revision, navigate: navigate)
       } else {
         DevRead(api: api, path: devRoot + "/machines", loadingKey: "machines.loading",

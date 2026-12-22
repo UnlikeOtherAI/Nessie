@@ -24,7 +24,7 @@ export const useLocalT3Sessions = (executorId?: string, enabled = true) => {
       ...list, snapshot: list.snapshot && {
         ...list.snapshot, rows: list.snapshot.rows.map(row => ({ ...row, canOrganize: false })),
       },
-    }))),
+    })), { keep: true }),
     queryFn: async () => {
       const incoming = await api.get(`/api/v1/executors/dev/machines/t3-sessions${computerFilter}`, T3SessionListsSchema)
       waiting.current = incoming.some(list => list.enabled && list.available && !list.serviceOnly && !list.snapshot)

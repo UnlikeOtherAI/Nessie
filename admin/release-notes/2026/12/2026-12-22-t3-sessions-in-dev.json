@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "title": "T3 Sessions in Dev",
+  "changes": [
+    "The Dev menu on iPhone now looks like the other menus: each page is one row with its icon.",
+    "Your T3 Code sessions are in one section, T3 Sessions, that you open and close on the web, iPhone and Android.",
+    "The last list of sessions shows at once and stays while a computer is offline.",
+    "Dev lists T3 Code sessions only. Other coding sessions still open from their ticket or conversation.",
+    "Fixed a rare crash on iPhone when you opened a session."
+  ],
+  "pullRequest": 268
+}

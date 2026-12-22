@@ -12,6 +12,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
+import java.time.Instant
 
 private val transientFields = setOf("token", "credential", "proof", "ownerKey", "secret", "authorization",
     "accessToken", "screen", "stop", "requests", "runtimeRequests")
@@ -32,6 +33,7 @@ private fun display(value: Any?): Any? = when (value) {
 internal object DevSnapshots {
     private const val DAY = 86_400_000L
     private const val LIMIT = 32 * 1024 * 1024
+    private const val KEPT = "t3"
     private fun root(context: Context) = File(context.noBackupFilesDir, "dev-v1")
     private var generation: String? = null
     private val requests = mutableMapOf<String, Any>()
@@ -51,12 +53,16 @@ internal object DevSnapshots {
     private fun file(context: Context, route: PageRoute, path: String): File {
         val key = JSONArray(listOf(route.origin, route.user, route.organization, route.team, path)).toString()
         val hash = MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).joinToString("") { "%02x".format(it) }
-        return File(root(context), hash)
+        return File(root(context), if (path.contains("/t3-sessions")) "$hash.$KEPT" else hash)
     }
 
+    /** A computer's T3 sessions stay readable while it is off, however long that is, as in T3 Code itself.
+     * Every other read is dropped after a day; the size and count limits cover both. */
+    private fun expired(file: File) = file.extension != KEPT &&
+        System.currentTimeMillis() - file.lastModified() !in 0L until DAY
+
     @Synchronized private fun load(target: File): JSONObject? = runCatching {
-        if (target.length() !in 1L..LIMIT.toLong() ||
-            System.currentTimeMillis() - target.lastModified() !in 0L until DAY) return null
+        if (target.length() !in 1L..LIMIT.toLong() || expired(target)) return null
         JSONObject(AtomicFile(target).readFully().decodeToString())
     }.getOrNull()
 
@@ -78,7 +84,7 @@ internal object DevSnapshots {
             var total = 0L
             dir.listFiles()?.sortedByDescending { it.lastModified() }?.forEachIndexed { index, entry ->
                 total += entry.length()
-                if (total > LIMIT || index >= 128 || System.currentTimeMillis() - entry.lastModified() >= DAY) {
+                if (total > LIMIT || index >= 128 || expired(entry)) {
                     entry.delete()
                 }
             }
@@ -184,6 +190,26 @@ internal fun devItemKey(row: JSONObject) = row.id.ifEmpty { row.text("sourceThre
 private fun devJoin(first: List<JSONObject>, last: List<JSONObject>) =
     JSONArray((first + last).asReversed().distinctBy(::devItemKey).asReversed())
 
+/** A late answer must not replace a newer list. A restarted feed counts from one again, so the computer's
+ * own clock decides; a list that carries no time is taken as it comes. */
+private fun devOlder(list: JSONObject, saved: JSONObject): Boolean {
+    fun time(value: JSONObject) = runCatching { Instant.parse(value.obj("snapshot").text("observedAt")) }.getOrNull()
+    if (list.obj("snapshot").text("environmentId") != saved.obj("snapshot").text("environmentId")) return false
+    val next = time(list) ?: return false
+    val last = time(saved) ?: return false
+    val incoming = list.text("snapshotSequence").toBigIntegerOrNull() ?: return false
+    val kept = saved.text("snapshotSequence").toBigIntegerOrNull() ?: return false
+    return next < last && incoming < kept
+}
+
+/** Nobody can say a computer that is not answering is still working. */
+private fun devAtRest(row: JSONObject) {
+    row.put("running", false).put("workingStartedAt", JSONObject.NULL)
+    if (row.optBoolean("working")) row.put("working", false)
+    if (row.text("section") == "working") row.put("section", "active")
+    if (row.text("status") in setOf("working", "preparing", "waiting")) row.put("status", "ready")
+}
+
 internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): JSONObject {
     if (previous == null) return next
     if (path.endsWith("/log")) {
@@ -203,17 +229,15 @@ internal fun devRefresh(path: String, previous: JSONObject?, next: JSONObject): 
     }
     if (path.contains("/machines/t3-sessions")) {
         for (list in next.rows("data")) {
-            if (!list.optBoolean("enabled") || !list.optBoolean("available") || list.optBoolean("serviceOnly")) continue
+            // The last known sessions stay until the computer reports again, as in T3 Code.
+            if (!list.optBoolean("enabled") || list.optBoolean("serviceOnly")) continue
             val old = previous.rows("data").find { it.text("executorId") == list.text("executorId") } ?: continue
-            if (!old.optBoolean("enabled") || !old.optBoolean("available") || old.optBoolean("serviceOnly") ||
-                old.isNull("snapshot")) continue
-            if (!list.isNull("snapshot")) {
-                if (old.obj("snapshot").text("environmentId") != list.obj("snapshot").text("environmentId")) continue
-                val priorSequence = old.text("snapshotSequence").toBigIntegerOrNull() ?: continue
-                val nextSequence = list.text("snapshotSequence").toBigIntegerOrNull() ?: continue
-                if (nextSequence >= priorSequence) continue
-            }
-            list.put("snapshot", display(old.opt("snapshot"))).put("refreshing", true)
+            if (!old.optBoolean("enabled") || old.optBoolean("serviceOnly") || old.isNull("snapshot")) continue
+            if (!list.isNull("snapshot") && !devOlder(list, old)) continue
+            val online = list.optBoolean("available")
+            val saved = display(old.obj("snapshot")) as JSONObject
+            if (!online) saved.rows("rows").forEach(::devAtRest)
+            list.put("snapshot", saved).put("refreshing", online)
                 .put("snapshotSequence", old.opt("snapshotSequence")).put("snapshotRevision", old.opt("snapshotRevision"))
         }
         return next

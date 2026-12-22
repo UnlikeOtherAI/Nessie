@@ -12,9 +12,12 @@ export const DEV_NEEDS_YOU_GROUP = 'dev-needs-you'
 export const DEV_TICKETS_GROUP = 'dev-tickets'
 export const DEV_WORKING_GROUP = 'dev-working'
 export const DEV_SETTLED_GROUP = 'dev-settled'
-export const DEV_FOLDS = [DEV_NEEDS_YOU_GROUP, DEV_TICKETS_GROUP, DEV_WORKING_GROUP, DEV_SETTLED_GROUP]
-  .map(groupExpansionId)
-export const DEV_SETTLED_FOLD = groupExpansionId(DEV_SETTLED_GROUP)
+export const DEV_T3_GROUP = 'dev-t3-sessions'
+export const DEV_FOLDS = [
+  DEV_NEEDS_YOU_GROUP, DEV_TICKETS_GROUP, DEV_T3_GROUP, DEV_WORKING_GROUP, DEV_SETTLED_GROUP,
+].map(groupExpansionId)
+/** Folded until the reader opens them; what they leave open stays open. */
+export const DEV_STARTS_FOLDED = [DEV_T3_GROUP, DEV_SETTLED_GROUP].map(groupExpansionId)
 
 type DevMenuInput = {
   currentPath: string
@@ -41,6 +44,7 @@ const ticketRow = (item: DevWorkItem, input: DevMenuInput): SidebarMenuItem => {
       </span>
     ),
     leading: { icon: 'code' },
+    plainHint: line,
     prewarm: to,
     selection: input.currentPath === to || input.currentPath.startsWith(`${to}/`) ? 'current' : undefined,
     testId: `dev-ticket-${item.taskId}`,
