@@ -52,20 +52,20 @@ export function NumberPrepaid({ number, ...screen }: NumberPage) {
 }
 
 function CreditRecovery(screen: AdminScreen & AdminPublisher) {
-  const { t } = useTranslation('billing')
+  const { t: billing } = useTranslation('billing')
   const capability = useUoaBillingCapability({ pollForAttention: true })
   const location = useLocation()
   const navigate = useOpenRoute()
   const items = [...screen.items]
   if (capability.isError) {
-    items.push({ id: 'billing-error', kind: 'notice', label: t('recovery.unavailable') },
-      { id: 'billing-retry', kind: 'button', label: t('recovery.retry'), disabled: capability.isFetching,
+    items.push({ id: 'billing-error', kind: 'notice', label: billing('recovery.unavailable') },
+      { id: 'billing-retry', kind: 'button', label: billing('recovery.retry'), disabled: capability.isFetching,
         run: () => { void capability.refetch() } })
   } else if (capability.data?.canManageBilling === true) {
-    items.push(isAppStoreApp() ? { id: 'support', kind: 'button', label: t('recovery.contactSupport'),
+    items.push(isAppStoreApp() ? { id: 'support', kind: 'button', label: billing('recovery.contactSupport'),
       run: () => void openExternalUrl('mailto:support@nessie.works') }
-      : { id: 'billing', kind: 'button', label: t('recovery.manage'),
+      : { id: 'billing', kind: 'button', label: billing('recovery.manage'),
         run: () => { rememberBillingReturn(location.pathname); void navigate('/admin/billing') } })
-  } else if (capability.data) items.push({ id: 'member', kind: 'notice', label: t('recovery.member') })
+  } else if (capability.data) items.push({ id: 'member', kind: 'notice', label: billing('recovery.member') })
   return <AdminContent {...screen} items={items} />
 }

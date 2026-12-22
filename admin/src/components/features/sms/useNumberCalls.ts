@@ -46,5 +46,6 @@ export function useNumberCalls(number: SmsNumber) {
     })
   }
   return { t, calls, forNumber, names, start, end, transfer, destination, setDestination, transferCallId,
-    setTransferCallId, transferTo, setTransferTo, historyCallId, setHistoryCallId, date, canStart, place, forward, generation }
+    setTransferCallId, transferTo, setTransferTo,
+      historyCallId, setHistoryCallId, date, canStart, place, forward, generation }
 }

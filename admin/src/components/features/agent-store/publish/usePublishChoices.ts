@@ -15,7 +15,8 @@ import {
   type PublishSelection,
 } from './publish-view'
 
-export function usePublishChoices(agentId: string, audiences: readonly AgentStoreAudience[], inventory: AgentStoreInventory) {
+export function usePublishChoices(agentId: string, audiences: readonly AgentStoreAudience[],
+  inventory: AgentStoreInventory) {
   const { t } = useTranslation('agentStore')
   const dates = useStoreDates()
   const createDraft = useCreateAgentStoreDraft(agentId)
@@ -119,7 +120,8 @@ export function usePublishChoices(agentId: string, audiences: readonly AgentStor
     const next = { ...form, listing }
     setForm(next)
     setTried(true)
-    if (createDraft.isPending || !audiences.includes(next.audience) || publishFormProblems(next, inventory.nextVersion).length) return
+    if (createDraft.isPending || !audiences.includes(next.audience)
+      || publishFormProblems(next, inventory.nextVersion).length) return
     setError(null)
     createDraft.mutate(publishDraftBody(next), {
       onError: (cause) => setError(agentStoreErrorMessage(cause, t, t('publish.prepareError'))),

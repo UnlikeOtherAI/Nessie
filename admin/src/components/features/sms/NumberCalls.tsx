@@ -9,7 +9,8 @@ import { TelephoneCallHistory } from '../voice/TelephoneCallHistory'
 import { telephoneCallStatusLabel } from '../voice/telephone-call-status'
 export const NumberCalls = ({ number }: { number: SmsNumber }) => {
   const { t, calls, forNumber, names, start, end, transfer, destination, setDestination, transferCallId,
-    setTransferCallId, transferTo, setTransferTo, historyCallId, setHistoryCallId, date, canStart, place, forward } = useNumberCalls(number)
+    setTransferCallId, transferTo, setTransferTo,
+      historyCallId, setHistoryCallId, date, canStart, place, forward } = useNumberCalls(number)
   return <Section title={t('callsTitle')}>
     {!number.voiceAllowed ? <p className="text-sm text-[color:var(--tx2)]">
       {t('callSelectResponder')}

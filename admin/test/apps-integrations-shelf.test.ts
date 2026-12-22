@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { INTEGRATION_SLUGS } from '@nessie/schemas'
 
 import { INTEGRATION_GROUPS, integrationPath } from '../src/components/features/apps/integrations-shelf.js'
-import { integrationPath as integrationPagePath } from '../src/pages/admin/integrations/integrations.js'
+import { integrationPath as integrationPagePath } from '../src/components/features/apps/integrations.js'
 
 type AppsCatalog = {
   integrations?: {

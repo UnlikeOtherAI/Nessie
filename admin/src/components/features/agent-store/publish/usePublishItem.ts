@@ -9,7 +9,8 @@ import { useAutosave } from '../../../../hooks/useAutosave'
 import { agentStoreErrorMessage } from '../agent-store-errors'
 import { itemRevision, orderFindings, publishItemMark, removedTotal } from './publish-view'
 
-export function usePublishItem(version: AgentStoreVersionDetail, item: AgentStoreVersionItem, onEditListing: () => void) {
+export function usePublishItem(version: AgentStoreVersionDetail, item: AgentStoreVersionItem,
+  onEditListing: () => void) {
   const { t } = useTranslation('agentStore')
   const detail = useAgentStoreVersionItem(version.id, item.id, itemRevision(item))
   const actions = useAgentStoreVersionActions(version.id)

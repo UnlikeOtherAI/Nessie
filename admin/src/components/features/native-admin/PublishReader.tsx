@@ -52,7 +52,8 @@ export function PublishReader({ version, item, show, selectShow, close, ...scree
       if (!listingProblems(next, version.number).length) listingSave.saveAfterRest({ listing: next })
     })
     const cause = listingSave.error ? agentStoreErrorMessage(listingSave.error, t, t('publish.saveError')) : null
-    body.push(...controls.items, ...status(listingSave, cause), { ...doneButton, disabled: !!problems.length || doneButton.disabled })
+    body.push(...controls.items, ...status(listingSave, cause),
+      { ...doneButton, disabled: !!problems.length || doneButton.disabled })
     return sheet(t('publish.editListingTitle'), done)
   }
   if (editable && draft !== null) {

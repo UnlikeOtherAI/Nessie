@@ -9,7 +9,8 @@ import { isSmsCreditRefusal } from '../../../facades/sms/errors'
 import { BillingRecoveryNotice } from '../billing/BillingRecoveryNotice'
 
 export const TeamNumberPrepaid = ({ number }: { number: SmsNumber }) => {
-  const { t, commonT, status, action, check, busy, credits, setCredits, attempted, saved, setSaved, valid, reserve } = usePrepaidForm(number)
+  const { t, commonT, status, action, check, busy, credits, setCredits, attempted, saved,
+    setSaved, valid, reserve } = usePrepaidForm(number)
   return <Section title={t('prepaid.title')} description={t('prepaid.explanation', { team: number.teamName })}>
     <SmsQuery query={status}>{() => <>
       <p>{t(`prepaid.incoming.${status.data!.incoming}`)}</p>

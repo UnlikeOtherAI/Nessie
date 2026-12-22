@@ -5,6 +5,7 @@ import { NATIVE_UUID_RE } from './chat-location'
  * Older binaries never claim a page added in a later version of this list. */
 export const NATIVE_ADMIN_PAGES = {
   agents: '/admin/agents',
+  integration: '/admin/apps/integrations/:slug',
   teamPhoneNumber: '/admin/teams/:teamId/phone-numbers/:numberId',
   phoneNumber: '/admin/phone-numbers/:numberId',
   phoneNumbers: '/admin/phone-numbers',

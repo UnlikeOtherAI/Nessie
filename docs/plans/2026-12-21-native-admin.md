@@ -30,6 +30,8 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Phone number details check the selected team before reading team data. Managers can change ownership and text and voice destinations. Team number pages also include calls, transfers, call history and prepaid credit reservations. A held payment continues in Add number.
 
+* Integration pages share provider availability, consent, team research controls and cancellation, browser home page locks, local model status and recovery with the web app. Google sign-in stays in Personal → Google.
+
 * Apps shares its search results, categories and installed filters with the web catalogue. Opening a
   connection uses the app's existing confirmation route. Check that no connection starts from a link alone.
 
@@ -82,7 +84,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 | `/admin/agent-store/:slug` | `AgentListingPage` | Native |
 | `/admin/apps` | `AppsPage` | Native |
 | `/admin/apps/:slug` | `AppDetailPage` | Hosted |
-| `/admin/apps/integrations/:slug` | `IntegrationPage` | Hosted |
+| `/admin/apps/integrations/:slug` | `IntegrationPage` | Native |
 | `/admin/computers` | `ComputersPage` | Hosted |
 | `/admin/computers/sessions` | `ExecutorSessionsPage` | Native |
 | `/admin/computers/:executorId` | `ComputerDetailPage` | Hosted |

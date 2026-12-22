@@ -161,7 +161,8 @@ function AllApps({ query, add, ...screen }: Catalogue) {
       label: appText('catalogue.loadShelfError', { category: group.label }) })
     if (paged && (pages.hasNextPage || !loaded.length)) items.push({ id: 'next', kind: 'button',
       label: pages.isFetching ? appText('catalogue.loading') : sectionRemainingLabel(cards.length, group.total),
-      disabled: pages.isFetching, run: () => { if (loaded.length) void pages.fetchNextPage(); else void pages.refetch() } })
+      disabled: pages.isFetching,
+        run: () => { if (loaded.length) void pages.fetchNextPage(); else void pages.refetch() } })
     if (!model.flatInstalled && !activeCategory && sectionOffersShowAll(group, 4)) {
       items.push({ id: key + '-expand', kind: 'button', label: sectionToggleLabel(group, opened),
         run: () => expand(opened ? null : key) })

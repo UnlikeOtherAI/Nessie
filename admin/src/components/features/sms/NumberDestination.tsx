@@ -54,7 +54,8 @@ const DestinationChoice = ({ title, description, selectedId, selectedLabel, none
 
 /** Number detail owns both destinations; changing one never mutates the other. */
 export const NumberDestination = ({ number }: { number: SmsNumber }) => {
-  const { t, textsOnly, agents, candidates, smsAction, voiceAction, choices, personal, personalAssistant, chooseSms, chooseVoice } = useNumberDestination(number)
+  const { t, textsOnly, agents, candidates, smsAction, voiceAction, choices,
+    personal, personalAssistant, chooseSms, chooseVoice } = useNumberDestination(number)
   const { token } = useAuthSession()
   const face = (id: string | null) => id && id !== textsOnly
     ? <AgentAvatar agent={choices.find((agent) => agent.id === id)} agentId={id} token={token} size="xs" />

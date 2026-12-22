@@ -76,6 +76,8 @@ export function NumberCalls({ number, ...screen }: NumberPage) {
     { id: 'cancel', kind: 'button', disabled: transfer.isPending, label: t('cancelTransfer'), run: close })
     sheet = { title: t('transferCall'), close, items: body }
   }
-  if (number.smsCapable && number.teamId) return <NumberPrepaid {...screen} items={items} number={number} sheet={sheet} />
+  if (number.smsCapable && number.teamId) {
+    return <NumberPrepaid {...screen} items={items} number={number} sheet={sheet} />
+  }
   return <AdminContent {...screen} items={items} sheet={sheet} />
 }

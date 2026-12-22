@@ -40,7 +40,8 @@ export default function AgentPublish({ publish }: AdminPublisher) {
       ? reasons[data.notPublishableReason] : t('publish.notPublishable') }])
   }
   if (!inventory.isSuccess || inventory.isPlaceholderData) return frame(state(inventory, t('publish.loadError')))
-  return <Choose key={agentId} publish={publish} agentId={agentId} inventory={inventory.data} audiences={data.audiences} />
+  return <Choose key={agentId} publish={publish} agentId={agentId}
+    inventory={inventory.data} audiences={data.audiences} />
 }
 
 type Group = 'documentIds' | 'memoryIds' | 'checklistIds' | 'scheduleIds'
@@ -49,7 +50,8 @@ function Choose({ publish, agentId, inventory, audiences }: AdminPublisher & {
   agentId: string; inventory: AgentStoreInventory; audiences: AgentStoreAudience[]
 }) {
   const { t, createDraft, form, setForm, tried, error, problems, select, allOf, documentRows, memoryRows,
-    checklistRows, scheduleRows, audienceOptions, sharing, staying, prepare } = usePublishChoices(agentId, audiences, inventory)
+    checklistRows, scheduleRows, audienceOptions, sharing, staying, prepare } =
+      usePublishChoices(agentId, audiences, inventory)
   const [expanded, expand] = useState<ReadonlySet<string>>(new Set())
   const listing = usePublishListing().fields('listing', form.listing, inventory.nextVersion, tried ? problems : [],
     next => setForm(current => ({ ...current, listing: next })))
@@ -84,7 +86,8 @@ function Choose({ publish, agentId, inventory, audiences }: AdminPublisher & {
       run: () => expand(toggled(expanded, key, !open)) })
     if (open) rows.forEach((row, index) => items.push({ id: key + '-' + index, kind: 'switchRow', label: row.title,
       checked: selected.has(row.id), detail: [row.detail, row.refusal].filter(Boolean).join('\n'),
-      run: row.refusal === null ? () => select({ [key]: toggled(selected, row.id, !selected.has(row.id)) }) : undefined }))
+      run: row.refusal === null
+        ? () => select({ [key]: toggled(selected, row.id, !selected.has(row.id)) }) : undefined }))
   }
   group('documentIds', t('publish.groupDocuments'), documentRows, t('publish.knowledgeHelp'))
   group('memoryIds', t('publish.groupLearned'), memoryRows)

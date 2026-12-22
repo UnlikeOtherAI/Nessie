@@ -9,7 +9,7 @@ import { Dialog } from '../../components/shared/Dialog'
 import { QueryState } from '../../components/shared/QueryState'
 import { SettingsPanel } from '../../components/shared/SettingsPanel'
 import { useAccounts } from '../../facades/accounts/hooks'
-import { useConnectionLanding } from './connections/useConnectionLanding'
+import { useConnectionLanding } from '../../components/features/comms/useConnectionLanding'
 
 const keepGooglePage = () => undefined
 

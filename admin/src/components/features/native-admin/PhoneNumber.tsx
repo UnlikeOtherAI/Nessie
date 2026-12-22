@@ -126,7 +126,11 @@ function NumberSettings({ number, teams, ...screen }: NumberPage & { teams: { id
       { id: nameId, kind: 'field', form: 'details', label: t('numberName'), placeholder: number.number,
         value: name, run: values => { const value = values[nameId]!; setName(value); change({ name: value }) } },
       { id: descriptionId, kind: 'area', form: 'details', label: t('description'), value: description,
-        run: values => { const value = values[descriptionId]!; setDescription(value); change({ description: value }) } },
+        run: values => {
+          const value = values[descriptionId]!
+          setDescription(value)
+          change({ description: value })
+        } },
     ]
     if (conflict) body.push(...errors('conflict', t('updatedElsewhere')))
     else if (autosave.state === 'failed') {

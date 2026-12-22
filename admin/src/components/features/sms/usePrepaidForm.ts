@@ -32,5 +32,6 @@ export function usePrepaidForm(number: SmsNumber) {
       setCredits(''); setAttempt(undefined); setAttempted(false); setSaved(true); reset(current => current + 1)
     } })
   }
-  return { t, commonT, status, action, check, busy, credits, setCredits, attempted, saved, setSaved, valid, reserve, generation }
+  return { t, commonT, status, action, check, busy, credits, setCredits, attempted, saved,
+    setSaved, valid, reserve, generation }
 }

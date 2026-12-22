@@ -419,3 +419,13 @@ test('individual phone numbers require a complete team and number address', () =
   for (const path of [team, team + 'new', team + id + '?teamId=' + id, team + id + '/settings',
     '/admin/teams/other/phone-numbers/' + id]) assert.equal(nativeAdminPage(path), undefined)
 })
+
+test('service integrations own one page and do not take sign-in parameters', () => {
+  const prefix = '/admin/apps/integrations/'
+  for (const slug of ['microsoft-365', 'google-workspace', 'jira', 'github', 'slack', 'local-ai', 'deep-water', 'memory']) {
+    assert.equal(nativeAdminPage(prefix + slug), 'integration')
+  }
+  for (const tail of ['jira?token=123', 'github?state=123', 'memory/other', '%2F', '..']) {
+    assert.equal(nativeAdminPage(prefix + tail), undefined)
+  }
+})

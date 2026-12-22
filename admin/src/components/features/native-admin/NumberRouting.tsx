@@ -80,7 +80,8 @@ export function NumberRouting({ team, number, ...screen }: NumberPage & { team: 
       const absent = voice && (!number.voiceAllowed || !selectedAgent && !personal)
       const needsChoice = !voice && personal && !selectedAgent && !number.automaticReplies
       const current = absent ? offLabel : needsChoice ? t('numberChooseTextResponder')
-        : choices.find(agent => agent.id === selectedAgent)?.name ?? (voice ? number.voiceAgentName : number.agentName) ?? none
+        : choices.find(agent => agent.id === selectedAgent)?.name
+          ?? (voice ? number.voiceAgentName : number.agentName) ?? none
       const choose = voice ? chooseVoice : chooseSms
       const options = choices.map((agent, index) => ({ id: 'agent-' + index, label: agent.name, run: () => choose(agent.id) }))
       if (personal || !voice) options.unshift({ id: 'none', label: none, run: () => choose(null) })

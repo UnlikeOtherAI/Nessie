@@ -28,7 +28,7 @@ export function usePublishListing() {
       id: key(name), form, label, detail, value: listing[name] ?? '', limit: FIELD_LIMITS[name],
       kind: name === 'description' || name === 'changeNote' ? 'area' : 'field',
       required: name !== 'role', error: name !== 'role' && problems.includes(name) ? t('publish.required') : undefined,
-      run: values => change(read(values)),
+      run: (values: FormValues) => change(read(values)),
     })
     const items: AdminItem[] = [
       field('name', t('publish.fieldName')), field('role', t('publish.fieldRole')),

@@ -26,7 +26,7 @@ import {
   DEFAULT_CONNECTION_TAB,
   type ConnectionTab,
 } from '../../facades/connections/connection-tabs'
-import { useConnectionLanding } from './connections/useConnectionLanding'
+import { useConnectionLanding } from '../../components/features/comms/useConnectionLanding'
 
 const GmailTransferRequests = lazyDoorway(
   () => import('../../components/features/mailbox-connections/GmailTransferRequests')

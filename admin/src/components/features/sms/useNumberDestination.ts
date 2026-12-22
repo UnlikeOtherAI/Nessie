@@ -34,5 +34,6 @@ export function useNumberDestination(number: SmsNumber) {
       body: { agentId: selectedAgentId, allowed, revision: number.revision } })
   }
 
-  return { t, textsOnly, agents, candidates, smsAction, voiceAction, choices, personal, personalAssistant, chooseSms, chooseVoice }
+  return { t, textsOnly, agents, candidates, smsAction, voiceAction, choices,
+    personal, personalAssistant, chooseSms, chooseVoice }
 }

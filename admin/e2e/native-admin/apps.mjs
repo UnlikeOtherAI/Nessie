@@ -47,4 +47,27 @@ export async function checkApps({ page, tap, visible, command, send, notice, bas
   assert.deepEqual(writes, [])
   await tap('cancel')
   await page.waitForFunction(() => !window.probe.screen.sheet)
+  const directory = base + '/admin/apps/integrations/'
+  await page.goto(directory + 'unknown')
+  await visible('missing')
+  await page.goto(directory + 'google-workspace')
+  await visible('way-company')
+  await command('google')
+  await page.route('**/api/v1/agents/memory/connection', route => route.fulfill({
+    json: { data: { configured: true, service: 'https://memory.example', identityReady: true } },
+  }))
+  let checks = 0
+  await page.route('**/api/v1/agents/memory/connection/check', route => {
+    checks++
+    return route.fulfill({ json: { data: { checkedAt: '2026-12-21T11:21:00Z',
+      read: { ok: true, failure: null }, write: { ok: false, failure: 'unavailable' } } } })
+  })
+  await page.goto(directory + 'memory')
+  await tap('check')
+  await visible('checked')
+  assert.equal(checks, 1)
+  const summary = await page.evaluate(() => window.probe.screen.items
+    .filter(row => ['read', 'write'].includes(row.id)).map(row => row.detail))
+  assert.equal(summary.length, 2)
+  assert.notEqual(summary[0], summary[1])
 }
