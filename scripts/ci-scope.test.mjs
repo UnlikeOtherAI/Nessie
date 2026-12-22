@@ -679,3 +679,11 @@ test('upgrade scope triggers on migrations, upgrade smoke, compose, and runtime 
     assert.equal(scopesForFiles([upgradeInput]).upgrade, true, upgradeInput);
   }
 });
+
+test('the API image includes the exact release notes its private reader serves', () => {
+  for (const path of ['admin/release-notes/2026/12/2026-12-22-update.json', 'admin/scripts/release-notes.mjs']) {
+    assert.equal(isImageInput('app', path), true)
+    assert.equal(isImageInput('admin', path), true)
+    assert.equal(isImageInput('web', path), false)
+  }
+})

@@ -5,6 +5,8 @@
     "retry": "Riprova"
   },
   "adminUpdate": {
+    "internalAudience": "Solo i super amministratori che hanno selezionato il team UnlikeOtherAI possono leggere queste note. Le note sono in inglese.",
+    "internalNotes": "Note interne",
     "historyEmpty": "Non è ancora disponibile alcuna versione pubblicata.",
     "currentVersion": "Versione attuale",
     "newVersion": "Nuova versione",

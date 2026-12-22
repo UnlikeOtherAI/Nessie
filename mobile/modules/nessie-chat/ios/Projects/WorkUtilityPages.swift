@@ -98,12 +98,18 @@ struct NewsNativePage: View {
   let navigate: (String) -> Void
 
   @State private var phase: NessieLoadPhase<ChatValue> = .loading
+  private var showsInternal: Bool {
+    if case .loaded(let feed) = phase { return feed["internalNotes"].yes }
+    return false
+  }
+
   @State private var muted = false
   @State private var toast: NessieToast?
   @State private var revision = 0
 
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: reload) {
+      NewsReleaseRows(api: api, showsInternal: showsInternal)
       NessieLoadState(phase, skeleton: .cards, retry: { revision += 1 }, content: { feed in
         let articles = feed["articles"].items
         NessieSection {

@@ -65,7 +65,10 @@ export async function notesSince(component, since, head = 'HEAD', cwd = reposito
     const added = git(['diff', '--name-only', '--diff-filter=A', `${commit}^1`, commit, '--', 'admin/release-notes'], cwd)
       .split('\n').filter((file) => file.endsWith('.json'));
     if (added.length === 0 || changedInputs(component, `${commit}^1`, commit, cwd).length === 0) continue;
-    for (const file of added) titles.push(JSON.parse(git(['show', `${commit}:${file}`], cwd)).title);
+    for (const file of added) {
+      const note = JSON.parse(git(['show', `${commit}:${file}`], cwd));
+      if (note.audience === 'system') titles.push(note.title);
+    }
     if (titles.length >= MAX_NOTES) break;
   }
   return titles;

@@ -40,7 +40,7 @@ for (const [device, options] of Object.entries({
   const notesDirectory = resolve(output, device, 'notes')
   await mkdir(resolve(notesDirectory, '2026/11'), { recursive: true })
   await writeFile(resolve(notesDirectory, '2026/11/2026-11-01-already-installed.json'),
-    JSON.stringify({ schema: 1, title: 'Already installed change', changes: ['This change is in the current version.'] }))
+    JSON.stringify({ schema: 1, audience: 'system', title: 'Already installed change', changes: ['This change is in the current version.'] }))
   await writeNativeAdminBundle(directory, { notesDirectory })
   const original = await number('1.0.0')
   const fixture = await serveAdminCache({ directory, latencyMs: 0, bytesPerSecond: 100_000_000 })
@@ -86,7 +86,7 @@ for (const [device, options] of Object.entries({
     await writeFile(resolve(directory, 'native-cache-release.txt'), 'versioned update')
     for (let index = 1; index <= 12; index++) {
       await writeFile(resolve(notesDirectory, '2026/11/2026-11-07-change-' + String(index).padStart(2, '0') + '.json'),
-        JSON.stringify({ schema: 1, title: 'A clearer update prompt ' + index,
+        JSON.stringify({ schema: 1, audience: 'system', title: 'A clearer update prompt ' + index,
           ...(index === 12 ? { pullRequest: 1646 } : {}),
           changes: Array.from({ length: 8 }, (_, line) => 'Change ' + (line + 1) +
             ': Read the release notes before deciding when to update. Your current version stays selected until you choose Update.') }))
@@ -214,7 +214,7 @@ for (const [device, options] of Object.entries({
     assert.equal(await popup().count(), 0)
     if (!before) {
       await writeFile(resolve(notesDirectory, '2026/11/2026-11-07-language-controls.json'), JSON.stringify({
-        schema: 1, title: 'Release notes stay in English', changes: ['The buttons follow your selected language.'],
+        schema: 1, audience: 'system', title: 'Release notes stay in English', changes: ['The buttons follow your selected language.'],
       }))
       await writeNativeAdminBundle(directory, { notesDirectory })
       await number('1.0.2')

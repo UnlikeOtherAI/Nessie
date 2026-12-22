@@ -19,6 +19,7 @@ import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
 export type NativeShellInfo = {
+  nativeReleaseNotes?: 1
   androidPages?: 1 | 2
   nativeAdmin?: string[]
   teamPicker?: 1

@@ -123,7 +123,7 @@ const fold = (container: HTMLElement, name: string) => {
 const openFolds = (container: HTMLElement) =>
   ['reason', 'findings', 'evidence'].filter((name) => fold(container, name).open)
 
-test('the Insert group belongs to editable, enabled rich email bodies', async (t) => {
+test('enabling Insert for a rich email body leaves the original draft untouched', async (t) => {
   t.after(installDom())
   const container = dom.window.document.createElement('div')
   const root = createRoot(container)
@@ -133,7 +133,7 @@ test('the Insert group belongs to editable, enabled rich email bodies', async (t
     previewLink: async () => ({ attachmentId: 'preview', title: null }),
     uploadPicture: async () => ({ id: 'picture' }),
   }
-  const body = { label: 'Email body', onChange: noop, value: 'Hi' }
+  const body = { label: 'Email body', onChange: () => assert.fail('Unexpected edit'), value: 'Hi a@pub.example' }
   const render = async (props: Partial<Parameters<typeof EmailComposer>[0]>) => {
     await act(async () => root.render(h(EmailComposer, { body, fields: [], media, ...props })))
     return container.querySelector('[role="group"][aria-label="Insert"]')

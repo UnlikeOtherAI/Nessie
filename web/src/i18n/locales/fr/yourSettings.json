@@ -4,7 +4,8 @@
     "news": {
       "title": "Actualités et notes de version de Nessie",
       "text": [
-        "Ouvrez le menu de votre compte et choisissez <strong>Actualités</strong>. Les actualités non lues s’affichent en premier. Sinon, l’onglet <strong>Notes de version</strong> s’ouvre. Dépliez une version pour voir les changements. Choisissez <strong>Charger la suite</strong> pour voir les versions précédentes."
+        "Ouvrez le menu de votre compte et choisissez <strong>Actualités</strong>. Les actualités non lues s’affichent en premier. Sinon, l’onglet <strong>Notes de version</strong> s’ouvre. Dépliez une version pour voir les changements. Choisissez <strong>Charger la suite</strong> pour voir les versions précédentes.",
+        "Sur iPhone, iPad et Android, les changements pour votre appareil s’affichent une fois après la mise à jour de l’application. Utilisez l’interrupteur pour désactiver l’affichage automatique. Ouvrez <strong>Actualités</strong> → <strong>Notes de version</strong> pour lire les notes ou réactiver cet affichage."
       ]
     },
     "where": {

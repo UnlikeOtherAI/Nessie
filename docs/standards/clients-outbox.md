@@ -264,10 +264,10 @@ every minute) does two things:
   - **SMS and Apple Messages** pace at 1.5–3.5 s per message.
 - **Per-user seen state** (`outbox_item_seens`, `packages/team-admin/src/outbox/seen.ts`,
   `POST /api/v1/comms/outbox/items/:id/seen`) records `(itemId, userId, seenContentVersion)`.
-  An item shows as `seen: true` when `seenContentVersion >= contentVersion`. User
-  edits update `seenContentVersion` alongside `contentVersion`, while an agent
-  rewrite bumps `contentVersion` and clears `seen` until the person views the new
-  revision.
+  It accepts `{}` or no body from a permitted origin for a signed-in reader in the selected team.
+  An item shows as `seen: true` when `seenContentVersion >= contentVersion`. A person's edits
+  advance both versions for that editor. An agent rewrite advances only `contentVersion`,
+  so the new revision stays unseen until the person opens it. Opening the editor never saves a revision.
 
 ## Sending back
 

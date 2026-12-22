@@ -317,7 +317,8 @@ final class ChatScreenController: UIHostingController<AnyView> {
     if api.isAdminPage {
       let page = AdminPageRoot(api: api, action: send).id(api.owner)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      rootView = AnyView(LocalizedChatRoot(
+        palette: palette, content: page.modifier(InstalledReleasePrompt(user: api.userID))))
       api.authorizationFailed = { send("renew", "") }
       adminTitle = api.$adminScreen.sink { [weak self] snapshot in
         self?.navigationItem.title = snapshot?.screen.title ?? L("Loading…")
@@ -335,7 +336,8 @@ final class ChatScreenController: UIHostingController<AnyView> {
     if let route = FinanceRoute(path) {
       let page = FinancePage(api: api, route: route, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
-      rootView = AnyView(LocalizedChatRoot(palette: palette, content: page))
+      rootView = AnyView(LocalizedChatRoot(
+        palette: palette, content: page.modifier(InstalledReleasePrompt(user: api.userID))))
       api.authorizationFailed = { send("renew", "") }
       return
     }
@@ -366,7 +368,9 @@ final class ChatScreenController: UIHostingController<AnyView> {
   /// The stack colours one bar for every screen, so a page brings only its title and buttons.
   private func show(_ page: some View) {
     rootView = AnyView(
-      LocalizedChatRoot(palette: palette, content: page.environment(\.nessieHostDressesBar, true)))
+      LocalizedChatRoot(palette: palette, content: page
+        .environment(\.nessieHostDressesBar, true)
+        .modifier(InstalledReleasePrompt(user: api.userID))))
   }
 
   /// The bar from the page's items: what fits is drawn, the rest folds into More, as the web header does.

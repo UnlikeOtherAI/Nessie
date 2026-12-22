@@ -35,6 +35,7 @@ class PagesProbe : ComponentActivity() {
         setContent {
             val admin = remember { ExampleAdmin() }
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
+                "news" -> "/news"
                 "dev" -> "/dev"
                 "admin" -> when (intent.data?.path) {
                     "/sessions" -> "/admin/computers/sessions"
@@ -177,7 +178,10 @@ class PagesProbe : ComponentActivity() {
                                 val renew = intent.getIntExtra("renewAfterMs", 0)
                                 if (renew > 0) { delay(renew.toLong()); revision++ }
                             }
-                            CompositionLocalProvider(LocalGrantRevision provides revision) { AndroidDestination(session) }
+                            CompositionLocalProvider(LocalGrantRevision provides revision) {
+                                if (path == "/news") InstalledReleasePrompt(session)
+                                AndroidDestination(session)
+                            }
                         }
                     }
                 }
@@ -283,6 +287,10 @@ private class ExampleTeam(
         outbox.response(path, options["method"], body)?.let { return JSONObject().put("data", JSONObject(it)).toString() }
         project.response(path, options["method"], body)?.let { return """{"data":$it}""" }
         val data = when (path.substringBefore('?')) {
+            "/api/v1/billing-platform/news" ->
+                """{"articles":[],"unreadCount":0,"notificationsMuted":false,"internalNotes":true}"""
+            "/api/v1/billing-platform/news/internal-release-notes" ->
+                """{"notes":[{"id":"sample","title":"Private sample","changes":["For reviewers only."]}]}"""
             "/api/v1/executors/browser-cloud/connections" -> {
                 if (body?.optString("projectId") != "proof") throw PageFailure("REFUSED")
                 check(body.optString("scope") == "platform" && body.optString("apiKey").isNotBlank())

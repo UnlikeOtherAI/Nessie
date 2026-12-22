@@ -153,7 +153,7 @@ export const registerCommsOutboxRoutes = (app: FastifyInstance, deps: RouteDeps,
   })
 
   app.post(`${ROOT}/items/:id/seen`, async (request, reply) => {
-    const actor = mutatorFor(request, reply)
+    const actor = mutatorFor(request, reply, { emptyBody: true })
     const params = actor && parseInput(IdParams, request.params, reply, 'params')
     const scope = actor && params && await scopeFor(actor, reply)
     if (!actor || !params || !scope) return reply

@@ -4,7 +4,8 @@
     "news": {
       "title": "Nyheter och versionsinformation för Nessie",
       "text": [
-        "Öppna kontomenyn och välj <strong>Nyheter</strong>. Olästa nyheter visas först. Annars öppnas <strong>Versionsinformation</strong>. Fäll ut en version för att se ändringarna. Välj <strong>Läs in fler</strong> för att se äldre versioner."
+        "Öppna kontomenyn och välj <strong>Nyheter</strong>. Olästa nyheter visas först. Annars öppnas <strong>Versionsinformation</strong>. Fäll ut en version för att se ändringarna. Välj <strong>Läs in fler</strong> för att se äldre versioner.",
+        "På iPhone, iPad och Android visas ändringarna för din enhet en gång efter en appuppdatering. Stäng av automatisk visning med reglaget. Öppna <strong>Nyheter</strong> → <strong>Versionsinformation</strong> för att läsa informationen eller slå på automatisk visning igen."
       ]
     },
     "where": {
