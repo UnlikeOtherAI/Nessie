@@ -99,7 +99,7 @@ in the Admin menu keep their existing native Clients routes. Check those entries
 
 * Automations keeps trigger filters, batch jobs, workflow templates, installations, failed runs and step controls in the selected team. JSON imports use a document picker and the web parser. The designer opens a shared native canvas and step sheets. Sequential workflows use the web draft, validation, version-conflict and test-run handling. Version 2 uses the service capability, published revisions, grants, binding, execution and approval commands, ticket plans and work-unit dependencies.
 
-* Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The installed Finance screens own all nine sections of `/admin/finance`, including invoice appearance. Test entry from Admin on a build that advertises Finance independently.
+* Finance asks for the current terms and four acknowledgements before any private settings reads. Check company details, banking, reporting, labels, invoice settings, accounts, permissions, employers and payroll. The installed Finance screens own all nine sections of `/admin/finance`, including invoice appearance. [Test entry from Admin](../testing/finance-native.md) on a build that advertises Finance independently.
 
 * New agent shares its conversation, editable draft, capability choices, tool grants and creation
   action with the web app. If the conversation fails to open, retry uses the saved agent ID.
@@ -247,7 +247,9 @@ checks. Verify the signed-in app on each platform for navigation, entitlements, 
 
 With the locked dependencies and Admin dependencies built, run `node admin/e2e/native-admin/run.mjs`.
 It starts the existing Vite harness and exercises the production router with simulated iOS and Android shells
-on phone and tablet. For the packaged harness, build the Admin bundle with `NESSIE_API_PUBLIC_URL` set to
+on phone and tablet, including an unfolded iPhone in landscape. On that device, turn the
+phone while editing a step. Check that the draft remains open at full width, then use Back
+to return to the workflow. For the packaged harness, build the Admin bundle with `NESSIE_API_PUBLIC_URL` set to
 the fixture's direct API origin and use `NAV_E2E_ADMIN_MODE=preview`. The Computers pairing UI requires a
 public origin even when the browser's requests stay on the same host. The suite checks dismissal, stale actions, permissions, list filters, health and tool feedback.
 It opens a generated ZIP and compares its bytes with the fixture document. This cannot verify an OS file picker.

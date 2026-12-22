@@ -4,6 +4,7 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { resolve, sep, extname, delimiter } from 'node:path'
 import { createNativeClientsFixture } from '../clients-native/fixture.mjs'
+import { adminFinance } from './admin-finance.mjs'
 
 // Dev's fixture shares the web suite's TypeScript mock data, so start the server with `tsx` for it.
 const dev = process.env.DEV_NATIVE_FIXTURE === '1'
@@ -26,6 +27,7 @@ const fixtures = adminFixture
   : appearance ? await (await import('../../../admin/e2e/appearance/fixtures.mjs')).createAppearanceFixture()
   : (await import('../../../admin/e2e/navigation/tablet-sidebar-fixtures.mjs')).createTabletNavigationFixtures()
 if (!clients && !dev && appearance && !projectIcons) fixtures.preferences[0].navigationSections = { [fixtures.teamId]: ['admin', 'channels', 'comms'] }
+const finance = adminFixture ? adminFinance(fixtures) : null
 const agentDetails = adminFixture
   ? (await import('../../../admin/e2e/navigation/native-agent-detail-fixtures.mjs')).createAgentDetailFixtures(fixtures)
   : null
@@ -135,7 +137,9 @@ const server = createServer(async (incoming, response) => {
         if (clientStates.length > 20) clientStates.shift()
       }
       response.setHeader('content-type', 'application/json')
-      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors, ...(adminFixture ? { chatEvents } : {}), ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
+      response.end(JSON.stringify({ recentRequests, clientStates, clientErrors,
+        ...(adminFixture ? { chatEvents, finance: finance.stats } : {}),
+        ...(androidChannels ? { chatEvents, transcriptEvents, launchEvents, rotation, documents } : {}) }))
       return
     }
     if (!androidChannels || url.pathname.startsWith('/api/') || incoming.headers['sec-fetch-dest'] === 'document') {
@@ -238,7 +242,7 @@ const server = createServer(async (incoming, response) => {
           referenceCredits: null, residency: 'eu', residencySource: 'organisation_default', surchargePercent: 10, tiers: [],
         } } })
       }
-      await (theme?.respond(route) ?? workflows?.respond(route) ?? agentDetails?.respond(route)
+      await (finance?.respond(route) ?? theme?.respond(route) ?? workflows?.respond(route) ?? agentDetails?.respond(route)
         ?? fixtures.respond(route, request))
       if (!response.headersSent) route.fulfill({ json: { data: [] } })
       return

@@ -30,8 +30,10 @@ landscape layout, Clients pins its native menu beside the detail. Rotation
 keeps the route and the detail controller and moves the menu between the phone
 stack and the leading column. Returning to portrait leaves an open conversation
 in place, with Back available. Only Clients requests the split column. Finance
-uses the phone stack at full width in either orientation. Rotation keeps the
-current Finance address and its filters, including a selected settings tab.
+and Admin use the phone stack at full width in either orientation. In landscape
+Admin requires a build with the scoped stack, chat preview and an installed Admin
+presenter for the address. Rotation keeps the current address and its filters,
+including a selected settings tab.
 Other landscape sections, Android and Nessie Family use the presenters
 described in [the native shell contract](native-shell.md).
 
@@ -301,6 +303,9 @@ and team prefix.
 ### Native Finance addresses
 
 The installed module publishes `nativeFinance` separately from navigation tabs.
+On Android the session adapter forwards the installed module’s own section list.
+Finance settings paint directly from the Finance API. Only routes that the installed
+registry identifies with an `adminPage` grant wait for a native Admin snapshot.
 Only advertise routes the installed module implements. The hosted shell checks
 the work app, API origin and full address against this list. SwiftUI uses the
 system stack on iPhone and iPad. Android uses Compose pages version 2.

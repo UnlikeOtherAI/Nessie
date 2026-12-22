@@ -17,6 +17,16 @@ the employer settings page.
 To save the hosted phone screenshots outside the checkout, set
 `FINANCE_LIST_SHOTS_DIR` to a temporary directory.
 
+For the installed Admin entry point, use the loopback tablet server with
+`ADMIN_NATIVE_FIXTURE=1`. Return from Agents to Admin and open Finance. Check
+that the app advertises `banks` and `labels` in `nativeFinance`. With the sample
+terms open, check three switches. Accept must remain disabled. Check the fourth
+and submit the sample form. Open Categories and tags from Bank connections,
+then go back to Admin. The `finance` record at `/__tablet-state` should report
+zero premature requests and at least one read each for banks and labels.
+Restart the server between devices to reset the test account. The local fixture
+has no real accounts and cannot connect a provider.
+
 - Open Finance from the tab bar and from Clients on a fixed-tab shell. On iPad
   check the menu column and the detail stack. Back should restore the prior
   address and filters. Turn a large iPhone sideways on an open invoice. Its
