@@ -100,14 +100,20 @@ const mount = async (canEdit: boolean, api: Partial<ApiClient>) => {
   await initializeLocalization()
   const host = dom.window.document.querySelector('main')!
   const root = createRoot(host)
-  const cache = new QueryClient({ defaultOptions: { queries: { gcTime: Infinity, retry: false, staleTime: Infinity } } })
+  const cache = new QueryClient({
+    defaultOptions: { queries: { gcTime: Infinity, retry: false, staleTime: Infinity } },
+  })
   const settle = () => act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)) })
   await act(async () => root.render(
     <QueryClientProvider client={cache}>
       <ApiClientProvider client={api as ApiClient}>
         <I18nextProvider i18n={i18n}>
           <MemoryRouter initialEntries={[`/projects/${PROJECT}/board?task=${TASK}`]}>
-            <TaskDependenciesSection boardId={null} canEdit={canEdit} task={{ id: TASK, projectId: PROJECT } as never} />
+            <TaskDependenciesSection
+              boardId={null}
+              canEdit={canEdit}
+              task={{ id: TASK, projectId: PROJECT } as never}
+            />
           </MemoryRouter>
         </I18nextProvider>
       </ApiClientProvider>

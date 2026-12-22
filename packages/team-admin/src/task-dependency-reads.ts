@@ -90,7 +90,9 @@ export const countOpenDependencies = async (
   const edges = await db.taskDependency.findMany({
     where: {
       taskId: { in: [...taskIds] },
-      dependsOn: { is: { AND: [reader.visible, { OR: [{ projectId: null }, { project: { is: { deletedAt: null } } }] }] } },
+      dependsOn: {
+        is: { AND: [reader.visible, { OR: [{ projectId: null }, { project: { is: { deletedAt: null } } }] }] },
+      },
     },
     select: { taskId: true, dependsOn: { select: { id: true, runId: true, status: true } } },
   })

@@ -159,7 +159,7 @@ export type CreateProjectTaskInput = CreateProjectTaskArguments & {
   rosterDeps?: UoaRosterDeps
   assignmentMember?: (userId: string) => Promise<boolean>
   assignmentAttention?: ProjectTaskAssignmentAttention
-  /** The door's own read gate, asked of the epic and every dependency named: one the caller cannot read is not found. */
+  /** Check the epic and each named dependency. Treat anything the caller cannot read as missing. */
   parentReadable?: ParentReadable
   /** Semantic projection claimed while the originating session still exists. */
   embedding?: { model: string; origin?: TaskEmbedOrigin }
