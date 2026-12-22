@@ -122,7 +122,9 @@ function issuedAddress(path: string, params: URLSearchParams, only: (...keys: st
   if (!match) return false
   const invoice = match[1] === 'invoices'
   const common = ['entityId', 'knownThrough', 'effectiveThrough', 'throughSequence']
-  if (params.has('throughSequence') && !/^(?:0|[1-9][0-9]{0,18})$/.test(params.get('throughSequence') ?? '')) return false
+  const through = params.get('throughSequence')
+  if (through !== null && (!/^(?:0|[1-9][0-9]{0,18})$/.test(through)
+    || (through.length === 19 && through > '9223372036854775807'))) return false
   for (const key of ['knownThrough', 'effectiveThrough']) {
     const value = params.get(key)
     if (value !== null && (!/^(?!0000)\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(value)

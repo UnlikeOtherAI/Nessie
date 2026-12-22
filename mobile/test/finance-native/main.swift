@@ -128,6 +128,7 @@ precondition(FinanceRoute("/finance/live/invoices?throughSequence=0")?.section =
 precondition(FinanceRoute("/finance/live/credits?tab=issued") == nil)
 precondition(FinanceRoute("/finance/live/invoices?client=bad") == nil)
 precondition(FinanceRoute("/finance/live/invoices?knownThrough=now") == nil)
+precondition(FinanceRoute("/finance/live/invoices?throughSequence=9223372036854775808") == nil)
 precondition(FinanceRoute("/finance/live/invoices?limit=15") == nil)
 precondition(FinanceRoute("/finance/live/invoices?limit=101") == nil)
 precondition(FinanceRoute("/finance/live/credits?throughSequence=01") == nil)

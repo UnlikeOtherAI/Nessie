@@ -55,7 +55,7 @@ struct IssuedRead {
     return data
   }
 
-  private func recorded(_ event: ChatValue, point: ChatValue) -> Bool {
+  func recorded(_ event: ChatValue, point: ChatValue) -> Bool {
     guard let sequence = UInt64(event["sequence"].text), let cutoff = UInt64(point["throughSequence"].text)
     else { return false }
     return event["ledgerId"] == point["ledgerId"] && sequence > 0 && sequence <= cutoff

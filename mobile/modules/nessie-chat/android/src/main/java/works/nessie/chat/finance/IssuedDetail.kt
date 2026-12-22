@@ -34,7 +34,10 @@ internal fun IssuedDetail(
     }
     IssuedEvidence(session, value)
     key(cutoff) { IssuedAmounts(read, value, point) }
+    if (read.route.live) DebtProposals(read, value, current, refresh)
     if (kind == "invoice") {
+        val firstDay = record.obj("event").text("effectiveAt").take(10)
+        DisputeSection(InvoiceDisputes(read, value, firstDay), current)
         val source = CommercialSource(session, sessionId, books, value, true)
         CommercialDoorway(source, current, refresh)
     }

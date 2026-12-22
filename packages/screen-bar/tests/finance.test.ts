@@ -151,6 +151,7 @@ test('documents checks paths and filters before mounting', () => {
   assert.equal(nativeFinanceSection('/finance/live/credits?tab=issued'), null)
   assert.equal(nativeFinanceSection('/finance/live/invoices?client=bad'), null)
   assert.equal(nativeFinanceSection('/finance/live/invoices?knownThrough=now'), null)
+  assert.equal(nativeFinanceSection('/finance/live/invoices?throughSequence=9223372036854775808'), null)
   assert.equal(nativeFinanceSection('/finance/live/invoices?limit=15'), null)
   assert.equal(nativeFinanceSection('/finance/live/invoices?limit=101'), null)
   assert.equal(nativeFinanceSection('/finance/live/credits?throughSequence=01'), null)

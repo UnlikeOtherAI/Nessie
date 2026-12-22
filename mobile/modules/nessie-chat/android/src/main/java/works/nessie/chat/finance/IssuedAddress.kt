@@ -9,7 +9,7 @@ internal val documentSizes = listOf(10, 25, 50, 100)
 internal val boundaryKeys = listOf("throughSequence", "knownThrough", "effectiveThrough")
 
 internal fun validDocumentBound(key: String, value: String): Boolean {
-    if (key == "throughSequence") return value.matches(Regex("0|[1-9][0-9]{0,18}"))
+    if (key == "throughSequence") return value.matches(Regex("0|[1-9][0-9]{0,18}")) && value.toLongOrNull() != null
     return value.matches(Regex("""[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]\.[0-9]{3}Z""")) &&
         runCatching { LocalDate.parse(value.take(10)); Instant.parse(value) }.isSuccess
 }

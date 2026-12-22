@@ -258,6 +258,12 @@ Check £23.40 gross, £10 paid, £4 credit and £9.40 outstanding, then check
 the original receipt. Open `/credit-history` to see £2 remaining from a
 £6 credit and follow the original invoice link. The balance and receipt
 requests must retain all three cutoffs. Use `/credits` for the live list.
+
+On `/invoice`, record a dispute against part of the rail fare. Check that
+an empty amount or more than £23.40 blocks submission. The first save
+commits and drops its response. Retry without changing the fields, then
+resolve the single dispute. The original reason and the resolution must
+both remain visible and the disputed balance must return to zero.
 Use `/customers` for a business and a person. Search by name, check the empty
 result and clear the filter. Open Cedar & Co and confirm the slash and plus
 sign in its record ID survive. The email should be visible and the redacted

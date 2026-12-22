@@ -50,7 +50,7 @@ internal class IssuedRead(val session: PageSession, val books: FinanceBooks, val
         return data
     }
 
-    private fun recorded(event: JSONObject, point: JSONObject): Boolean {
+    fun recorded(event: JSONObject, point: JSONObject): Boolean {
         val sequence = event.text("sequence").toULongOrNull() ?: return false
         val cutoff = point.text("throughSequence").toULongOrNull() ?: return false
         return event.text("ledgerId") == ledger && sequence > 0uL && sequence <= cutoff &&

@@ -15,6 +15,7 @@ internal class ExampleIssued(draft: JSONObject, private val issuer: JSONObject) 
     private val client = original.draftAt("billTo.reference")
     private val invoice = row(false)
     private val credit = row(true)
+    private val disputes = ExampleDisputes(invoice)
 
     private fun money(amount: String) = JSONObject().put("currency", "GBP").put("amount", amount)
     private fun row(credit: Boolean): JSONObject {
@@ -43,6 +44,7 @@ internal class ExampleIssued(draft: JSONObject, private val issuer: JSONObject) 
         .put("associationEvent", event(value)).put("dueDate", "2026-12-15")
 
     fun answer(uri: Uri, route: String, body: String?): JSONObject {
+        if (route.startsWith("invoices/$SAMPLE_PREPARATION/disputes")) return disputes.answer(route, body)
         val request = body?.let { JSONObject(it) } ?: JSONObject()
         val ref = request.optJSONObject("snapshot") ?: JSONObject(uri.queryParameterNames.associateWith { uri.getQueryParameter(it) })
         val point = JSONObject().put("ledgerId", SAMPLE_FINANCE_LEDGER).put("organizationId", SAMPLE_FINANCE_ORG)

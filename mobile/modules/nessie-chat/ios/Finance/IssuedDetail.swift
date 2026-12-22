@@ -37,7 +37,12 @@ struct IssuedDetail: View {
     }
     IssuedEvidence(value: value)
     amounts.id(cutoff)
+    if read.route.live {
+      DebtProposals(read: read, value: value, current: current, refresh: refresh)
+    }
     if kind == "invoice" {
+      let firstDay = String(record["event"]["effectiveAt"].text.prefix(10))
+      DisputeSection(owner: InvoiceDisputes(read: read, invoice: value, firstDay: firstDay), current: current)
       let source = CommercialSource(session: session, books: books, record: value, credit: true)
       CommercialDoorway(source: source, current: current, refresh: refresh)
     }

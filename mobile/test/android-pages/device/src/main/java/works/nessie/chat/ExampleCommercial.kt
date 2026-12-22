@@ -39,7 +39,7 @@ internal class ExampleCommercial(private val drafts: Map<String, JSONObject>) {
             }
             route == "issuer" -> issuer
             route == "series" -> JSONArray().put(series)
-            route in setOf("document-proposals", "document-evidence-proposals") || route.endsWith("/email/proposals") -> JSONArray()
+            route in setOf("document-proposals", "document-evidence-proposals", "debt-adjustments/proposals") || route.endsWith("/email/proposals") -> JSONArray()
             route == "preparations" || route.startsWith("preparations/") || route.startsWith("artifacts/") ||
                 route.startsWith("legal/") -> preparation.answer(path, body)
             route.startsWith("drafts/") && route.endsWith("/revision") -> {
