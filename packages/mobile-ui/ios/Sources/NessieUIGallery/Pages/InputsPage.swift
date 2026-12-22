@@ -61,7 +61,7 @@ struct InputsPage: View {
     Specimen("NessieInlineField", "A line of a letter's heading, edited in place, with no box.", bleeds: true) {
       VStack(spacing: NessieSpace.s0) {
         NessieInlineField("To", text: $recipient)
-        NessieInlineField("From") { Text("robin@example.com").nessieText(.body, .ink) }
+        NessieInlineField("From") { Text(verbatim: "robin@example.com").nessieText(.body, .ink) }
       }
     }
     Specimen("NessieRichTextEditor", "As tall as what is written. A field formats itself.") {
