@@ -66,7 +66,7 @@ try {
 
       await surface.getByText(screen.headline, { exact: false }).first().waitFor({ timeout: 60_000 })
       if (screen.name === 'list-paged') {
-        await surface.getByText('Rename the board column menu', { exact: true }).waitFor()
+        await surface.getByTestId(/^dev-task-claude-/).getByText('Rename the board column menu', { exact: true }).waitFor()
       }
       await page.waitForTimeout(250)
       await page.screenshot({ animations: 'disabled', fullPage: true, path: resolve(output, `${screen.name}-${width}.png`) })

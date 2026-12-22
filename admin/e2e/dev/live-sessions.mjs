@@ -221,7 +221,7 @@ const checkRealtime = async (page, output) => {
   await emit(OWN, { status: 'waiting_for_input' })
   await page.getByText('Claude Code is waiting for your next message', { exact: true }).waitFor()
   await emit(TENDER, { requests: 'question' })
-  await tender.getByText('Has a question', { exact: true }).waitFor({ timeout: 5_000 })
+  await tender.getByText('Input', { exact: true }).waitFor({ timeout: 5_000 })
   assert.ok(await page.evaluate(() => window.devFixture.listReads) > reads,
     'a live event re-admits the catalog before updating its source rows')
   await emit(SHARED, { requests: 'command' })
@@ -251,7 +251,7 @@ const checkReconnect = async (page) => {
   const reads = await page.evaluate(() => window.devFixture.listReads)
   await page.evaluate(() => window.devFixture.drop())
   await page.evaluate((id) => window.devFixture.emit(id, { requests: 'secret' }, true), TENDER)
-  await tender.getByText('Asks for a secret', { exact: true }).waitFor({ timeout: 5_000 })
+  await tender.getByText('Input', { exact: true }).waitFor({ timeout: 5_000 })
   assert.ok(await page.evaluate(() => window.devFixture.listReads) > reads, 'the reconnect read the list again')
 }
 
