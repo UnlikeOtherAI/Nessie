@@ -226,7 +226,7 @@ export const buildNessieMcpServer = (
       title: teamList.title, description: teamList.description, inputSchema: z.object({}).strict(),
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     }, async () => {
-      try { return toolResult(teamListTool(await visibleTeams()).run()) }
+      try { return toolResult(teamListTool(await visibleTeams(), connection.teamAccess).run()) }
       catch (error) {
         console.error('[mcp] connected teams could not be read', error)
         return toolResult({ code: 'TEAM_UNAVAILABLE', error: 'Team access could not be verified. Retry the call.' }, true)
@@ -279,7 +279,8 @@ export const buildNessieMcpServer = (
       instructions: 'Send MCP requests to the team endpoint, or include runnerArguments beside name and arguments on this connection.' })
   })
   const teamList = teamListTool(connection.teams)
-  listTool({ ...teamList, effect: 'read', inputSchema: {} }, async () => toolResult(teamListTool(await visibleTeams()).run()))
+  listTool({ ...teamList, effect: 'read', inputSchema: {} },
+    async () => toolResult(teamListTool(await visibleTeams(), connection.teamAccess).run()))
   const findSection = (id: string) => sections.find(section => section.id === id)
   const describeTools = (names: readonly string[]): { tools: Record<string, unknown>[] } | { unknown: string } => {
     const tools = []

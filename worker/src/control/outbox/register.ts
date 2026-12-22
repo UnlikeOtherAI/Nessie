@@ -56,12 +56,13 @@ export const createOutboxWorkerSenders = (deps: Pick<WorkerIntegrationSubscripti
 
 export const registerOutboxSendSubscription = (
   deps: Pick<WorkerIntegrationSubscriptionDeps, 'abortSignal' | 'config' | 'encryptionKeyRing' | 'fileService'
-    | 'humanAuthorityAdmission' | 'prisma' | 'subscribe' | 'uoaAssuranceResolver'>,
+    | 'humanAuthorityAdmission' | 'prisma' | 'subscribe' | 'uoaAssuranceResolver'>
+    & Partial<Pick<WorkerIntegrationSubscriptionDeps, 'realtimeTransport'>>,
 ): void => {
   const senders = createOutboxWorkerSenders({ ...deps, assuranceResolver: deps.uoaAssuranceResolver })
   deps.subscribe(OUTBOX_SEND_TOPIC, async (job) => {
     await sendScheduledOutboxItem({ humanAuthorityAdmission: deps.humanAuthorityAdmission, prisma: deps.prisma,
-      senders }, OutboxSendJobSchema.parse(job.payload))
+      realtimeTransport: deps.realtimeTransport, senders }, OutboxSendJobSchema.parse(job.payload))
   }, { signal: deps.abortSignal })
 }
 

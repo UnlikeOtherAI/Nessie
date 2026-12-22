@@ -62,7 +62,9 @@ export const PairedAgentsTable = ({
           <div className="truncate text-sm font-medium text-[color:var(--tx)]">{credential.label}</div>
           <div className="truncate text-xs text-[color:var(--tx3)]">
             {describeScopes(credential.scopes, t)}
-            {credential.teams?.length ? ` · ${credential.teams.map((team) => team.name).join(', ')}` : ''}
+            {credential.allTeams
+              ? ` · ${t('pairedAgents.allTeams')}`
+              : credential.teams?.length ? ` · ${credential.teams.map((team) => team.name).join(', ')}` : ''}
             {' · '}{formatLastUsed(credential.lastUsedAt, i18n.language, t)}
           </div>
         </div>

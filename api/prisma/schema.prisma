@@ -18982,6 +18982,7 @@ model OutboxItem {
   intentId String? @map("intent_id")
   intentDigest String? @map("intent_digest")
   mutations OutboxRevisionMutation[]
+  seens     OutboxItemSeen[]
 
   @@unique([requestId, intentId])
   @@index([organizationId, teamId, status, createdAt])
@@ -19070,6 +19071,19 @@ model OutboxItemVersion {
 
   @@id([itemId, version])
   @@map("outbox_item_versions")
+}
+
+/// Per-user seen state for an Outbox item at a given content version, shared across platforms.
+model OutboxItemSeen {
+  itemId             String   @map("item_id") @db.Uuid
+  userId             String   @map("user_id") @db.Uuid
+  seenContentVersion Int      @default(1) @map("seen_content_version")
+  seenAt             DateTime @default(now()) @map("seen_at")
+  item               OutboxItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, userId])
+  @@index([userId, itemId])
+  @@map("outbox_item_seens")
 }
 
 model SalesRelationship {

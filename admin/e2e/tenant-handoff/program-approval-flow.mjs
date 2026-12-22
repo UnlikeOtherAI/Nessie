@@ -50,6 +50,7 @@ export const runProgramApprovalFlow = async (browser, width, output) => {
   }
   try {
     await page.goto(APP + '/settings/security?authorize=' + requestId + '&browser=1', { waitUntil: 'domcontentloaded' })
+    await page.getByText('Pick a team to start in. On the next screen you can allow only that team or all your teams.').waitFor()
     await page.getByRole('button', { name: TARGET.label, exact: true }).click()
     await release('targetLookup')
     await page.waitForURL(url => url.origin === PROVIDER)

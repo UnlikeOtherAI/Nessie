@@ -1,6 +1,6 @@
 import '../../components/features/comms/comms.css'
 import { ApiClientError } from '@nessie/client-core'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
 
@@ -10,16 +10,19 @@ import { emailMediaProblems } from '../../components/shared/email-composer/use-e
 import { useEmailComposerMedia } from '../../components/features/comms/useEmailComposerMedia'
 import {
   nextOutboxItem, outboxCriteria, outboxDeliveryName, outboxItemPath, outboxPath, outboxSelectedSender,
-  type OutboxItem, type OutboxRequest,
+  type OutboxItem, type OutboxRequest, type OutboxView,
 } from '../../facades/comms/outbox-model'
 import { useOutboxDrafts } from '../../components/features/comms/outbox/useOutboxDrafts'
 import {
-  useOutboxEmailSenders, useOutboxItem, useOutboxItems, useOutboxSummary, useRestoreOutboxItem, useScheduleOutboxItem,
-  useSendBackOutboxItem, useSendOutboxItem, useSkipOutboxItem, useUnscheduleOutboxItem,
+  useMarkOutboxItemSeen, useOutboxEmailSenders, useOutboxItem, useOutboxItems, useOutboxSummary,
+  useRestoreOutboxItem, useScheduleOutboxItem, useSendAllOutboxItems, useSendBackOutboxItem,
+  useSendOutboxItem, useSkipOutboxItem, useUnscheduleOutboxItem,
 } from '../../facades/comms/outbox'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { commsReadAccessDenied } from '../../facades/comms/refresh'
 import { salesStageText } from '../../facades/comms/sales-stage-text'
+
+const ROW_EXIT_MS = 220
 
 /** What a refused answer means for the person, in the Outbox's own words. */
 const problemKey = (error: unknown): string => {
@@ -54,9 +57,9 @@ const requestsOf = (items: readonly OutboxItem[], waiting: readonly OutboxReques
 }
 
 /**
- * Clients › Outbox: one list beside the open message. Answering a message
- * opens the next in the same list and says what happened to the last one; a
- * refused answer stays on the message and says why.
+ * Clients › Outbox: one list beside the open message. Opening a message marks
+ * it seen without reloading the list; answering or swiping a row animates just
+ * that row out smoothly.
  */
 export const CommsOutboxPage = () => {
   const { t } = useTranslation('commsOutbox')
@@ -82,10 +85,15 @@ export const CommsOutboxPage = () => {
   const skip = useSkipOutboxItem()
   const restore = useRestoreOutboxItem()
   const sendBack = useSendBackOutboxItem()
+  const markSeen = useMarkOutboxItemSeen()
+  const sendAll = useSendAllOutboxItems()
   const [justSent, setJustSent] = useState<{ forId: string; name: string } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [problem, setProblem] = useState<{ id: string; error: unknown } | null>(null)
-  /** A refused save or answer stays on its message, saying why. */
+  const [queueNotice, setQueueNotice] = useState<{ tone: 'info' | 'danger' | 'success'; text: string } | null>(null)
+  const [exitingIds, setExitingIds] = useState<ReadonlySet<string>>(() => new Set())
+  const seenSent = useRef<Set<string>>(new Set())
+
   const refuse = (id: string, error: unknown) => {
     setProblem({ id, error })
   }
@@ -98,12 +106,35 @@ export const CommsOutboxPage = () => {
   const local = exact && drafts.conflict(exact)
   const senders = useOutboxEmailSenders(selected?.channel === 'email').data?.senders
 
+  // Mark an opened message seen once per (itemId, contentVersion) without triggering a list reload.
+  useEffect(() => {
+    if (!exact || exact.seen) return
+    const key = `${exact.id}:${exact.contentVersion ?? 1}`
+    if (seenSent.current.has(key)) return
+    seenSent.current.add(key)
+    markSeen.mutate(exact.id)
+  }, [exact, markSeen])
+
+  const animateRowOut = async (id: string, run: () => Promise<unknown>) => {
+    setExitingIds((prev) => new Set(prev).add(id))
+    await new Promise((resolve) => window.setTimeout(resolve, ROW_EXIT_MS))
+    try {
+      await run()
+    } finally {
+      setExitingIds((prev) => {
+        const next = new Set(prev)
+        next.delete(id)
+        return next
+      })
+    }
+  }
+
   const advance = (id: string): OutboxItem | null => {
     const next = nextOutboxItem(items, criteria, id)
     void navigate(next ? outboxItemPath(next.id, criteria) : outboxPath(criteria))
     return next
   }
-  /** One answer at a time per message; a refusal stays on it, saying why. */
+
   const answer = async (item: OutboxItem, run: (words: Awaited<ReturnType<typeof drafts.flush>>) => Promise<unknown>,
     after: () => void): Promise<boolean> => {
     setBusy(item.id)
@@ -120,6 +151,66 @@ export const CommsOutboxPage = () => {
       setBusy(null)
     }
   }
+
+  const handleQuickSkip = (item: OutboxItem) => {
+    setBusy(item.id)
+    setQueueNotice(null)
+    void animateRowOut(item.id, () =>
+      skip.mutateAsync({ expectedRevision: item.revision, id: item.id }),
+    ).catch((error: unknown) => {
+      setQueueNotice({ tone: 'danger', text: t(problemKey(error)) })
+    }).finally(() => setBusy(null))
+  }
+
+  const handleQuickSend = (item: OutboxItem) => {
+    setBusy(item.id)
+    setQueueNotice(null)
+    void animateRowOut(item.id, () =>
+      send.mutateAsync({ expectedRevision: item.revision, id: item.id, message: item.message }),
+    ).catch((error: unknown) => {
+      setQueueNotice({ tone: 'danger', text: t(problemKey(error)) })
+    }).finally(() => setBusy(null))
+  }
+
+  const handleSendAll = async () => {
+    if (criteria.view !== 'to_review' && criteria.view !== 'scheduled') return
+    setQueueNotice(null)
+    try {
+      const result = await sendAll.mutateAsync({
+        view: criteria.view,
+        ...(criteria.mine ? { mine: true } : {}),
+        ...(criteria.request ? { request: criteria.request } : {}),
+        ...(criteria.lifecycle ? { lifecycle: criteria.lifecycle } : {}),
+        ...(criteria.unsent ? { unsent: true } : {}),
+      })
+      if (result.queued > 0) {
+        setQueueNotice({
+          tone: 'success',
+          text: result.skipped > 0
+            ? t('sendAll.startedWithSkipped', { queued: result.queued, skipped: result.skipped })
+            : t('sendAll.started', { count: result.queued }),
+        })
+      } else {
+        setQueueNotice({ tone: 'info', text: t('sendAll.noneQueued') })
+      }
+    } catch (error) {
+      setQueueNotice({ tone: 'danger', text: t(problemKey(error)) })
+    }
+  }
+
+  const handleSelectView = (view: OutboxView | null) => {
+    if (view === null) {
+      void navigate(outboxPath({ ...criteria, allStatuses: true, view: 'to_review', delivery: undefined }))
+      return
+    }
+    void navigate(outboxPath({
+      ...criteria,
+      allStatuses: false,
+      view,
+      delivery: view === 'sent' ? criteria.delivery : undefined,
+    }))
+  }
+
   return (
     <OutboxScreen
       actionsFor={(item) => ({
@@ -159,36 +250,49 @@ export const CommsOutboxPage = () => {
         }),
       })}
       busyId={busy ?? undefined}
+      counts={visibleSummary?.counts}
       criteria={criteria}
-      stageLabel={selectedStage ? salesStageText(t, selectedStage, 'label') : undefined}
+      exitingIds={exitingIds}
       items={items}
       justSent={justSent && justSent.forId === itemId ? justSent.name : undefined}
-      loading={list.isPending}
+      loading={list.isPending && !list.data}
       media={media}
       nextPage={list.hasNextPage && !commsReadAccessDenied(list)
         ? { busy: list.isFetching, open: () => { void list.fetchNextPage() } } : undefined}
-      onListRetry={list.isError ? () => { void list.refetch() } : undefined}
       now={Date.now()}
       onBack={() => void navigate(outboxPath(criteria))}
-      onClearRequest={() => void navigate(outboxPath({ ...criteria, request: undefined }))}
+      onChangeDelivery={(delivery) => void navigate(outboxPath({ ...criteria, delivery }))}
+      onChangeRequest={(request) => void navigate(outboxPath({ ...criteria, request }))}
+      onClearAllFilters={() => void navigate(outboxPath({
+        view: criteria.view,
+        ...(criteria.unsent ? { unsent: true, allStatuses: criteria.allStatuses } : {}),
+      }))}
+      onClearLifecycle={() => void navigate(outboxPath({ ...criteria, lifecycle: undefined, allStatuses: false }))}
+      onListRetry={list.isError ? () => { void list.refetch() } : undefined}
+      onQuickSend={handleQuickSend}
+      onQuickSkip={handleQuickSkip}
+      onSelectView={handleSelectView}
+      onSendAll={handleSendAll}
       onToggleMine={() => void navigate(outboxPath({ ...criteria, mine: !criteria.mine }))}
       problem={problem && problem.id === itemId && !emailMediaProblems(problem.error).length
         ? t(problemKey(problem.error)) : undefined}
-      requests={requestsOf(items, visibleSummary?.requests ?? [])}
-      selectedId={itemId}
-      sendError={problem?.id === itemId ? problem?.error : undefined}
-      selectedItem={selected}
+      queueNotice={queueNotice}
       readerStatus={itemId && !selected ? (opened.isError ? <div>
         <p role="alert">{t('history.itemFailed')}</p>
         <button className="admin-button admin-button-secondary" onClick={() => void opened.refetch()} type="button">
           {t('history.retry')}
         </button>
       </div> : <p role="status">{t('history.loading')}</p>) : undefined}
+      requests={requestsOf(items, visibleSummary?.requests ?? [])}
+      selectedId={itemId}
+      selectedItem={selected}
+      sendAllBusy={sendAll.isPending}
+      sendError={problem?.id === itemId ? problem?.error : undefined}
       senders={senders}
-      // The person pressing Send signs the email, through the account's mailbox.
       signatureFor={(item) => item.channel === 'email' ? <ComposerSignature
         address={outboxSelectedSender(item, senders)?.address ?? item.from}
         accountId={outboxSelectedSender(item, senders)?.signatureAccountId ?? null} /> : null}
+      stageLabel={selectedStage ? salesStageText(t, selectedStage, 'label') : undefined}
       totalCount={visibleSummary
         ? Object.values(visibleSummary.counts).reduce((sum, count) => sum + count, 0) : undefined}
       truncated={list.data?.truncated === true}

@@ -140,7 +140,11 @@
   "row": {
     "rewritten": "Riscritto",
     "edited": "Modificato",
-    "notSent": "Non inviato"
+    "notSent": "Non inviato",
+    "indicators": "Stato del messaggio",
+    "rewriting": "L’agente sta riscrivendo questo messaggio",
+    "seen": "Visto",
+    "tracked": "Tracciamento aperture attivo"
   },
   "reader": {
     "title": "Messaggio",
@@ -190,7 +194,8 @@
     "takeBack": "Lo controllo io",
     "unschedule": "Annulla programmazione",
     "schedule": "Programma…",
-    "sendNow": "Invia ora"
+    "sendNow": "Invia ora",
+    "sendQuick": "Invia"
   },
   "notice": {
     "justSent": "Inviato a {{name}}. Ora vedi {{next}}.",
@@ -274,5 +279,26 @@
   "doorway": {
     "sentFrom": "Inviato dalla posta in uscita: {{request}}",
     "why": "Perché"
+  },
+  "categories": {
+    "label": "Categorie della posta in uscita"
+  },
+  "filters": {
+    "title": "Filtri",
+    "open": "Filtri",
+    "clear": "Cancella filtri",
+    "done": "Fine",
+    "allRequests": "Tutte le richieste"
+  },
+  "sendAll": {
+    "action": "Invia tutto",
+    "confirm": "Invia tutto",
+    "confirmTitle_one": "Inviare {{count}} messaggio?",
+    "confirmTitle_other": "Inviare {{count}} messaggi?",
+    "confirmBody": "I messaggi vengono inviati in lotti cadenzati per proteggere la reputazione della tua casella di posta.",
+    "started_one": "Invio di {{count}} messaggio.",
+    "started_other": "Invio di {{count}} messaggi in lotti cadenzati.",
+    "startedWithSkipped": "Invio di {{queued}} messaggi in lotti cadenzati ({{skipped}} saltati).",
+    "noneQueued": "Nessun messaggio è pronto per l’invio."
   }
 }

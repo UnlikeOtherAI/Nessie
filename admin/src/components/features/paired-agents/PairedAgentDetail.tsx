@@ -3,6 +3,7 @@ import { useExpandProgramTeams } from '../../../facades/agent-access/hooks'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { activeTeam } from '../../../lib/teams'
 import { AuthorizeProgramTeams } from './AuthorizeProgramTeams'
+import { countOtherProgramTeams } from './authorization-team-steps'
 import { FormError } from '../../shared/FormActions'
 import { formErrorMessage } from '../../../facades/forms/form-errors'
 import { Card } from '../../shared/Card'
@@ -46,7 +47,9 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
   const [mailboxes, setMailboxes] = useMailboxSelection(selectionKey)
   const currentName = activeTeam(me)?.label ?? currentId ?? ''
   const home = currentId === credential.homeTeamId
+  const homeTeamName = credential.teams?.find(team => team.id === credential.homeTeamId)?.name
   const connected = credential.teams?.some(team => team.id === currentId)
+  const otherTeamCount = countOtherProgramTeams(me, credential.teams?.map(team => team.id) ?? [])
   const lifecycle = credentialLifecycle(credential)
 
   return (
@@ -92,9 +95,12 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
       {ownCredential && !credential.resourceTeamId && lifecycle === 'active' && currentId ? <Card as="section">
         <SectionLabel>{t('pairedAgents.teamsTitle')}</SectionLabel>
         {credential.allTeams ? <p>{t('pairedAgents.allTeamsWarning')}</p> : <>
-          <p>{t('pairedAgents.manageTeams')}</p>
-          {home ? <AuthorizeProgramTeams all={all} currentTeam={currentName}
-            selectedSummary={credential.teams?.map(team => team.name).join(', ')} onChange={setAll} /> : null}
+          <p>{!home && homeTeamName
+            ? t(connected ? 'pairedAgents.manageTeamsConnectedHome' : 'pairedAgents.manageTeamsOtherHome',
+              { home: homeTeamName, team: currentName })
+            : t('pairedAgents.manageTeams')}</p>
+          {home ? <AuthorizeProgramTeams all={all} currentTeam={currentName} otherTeamCount={otherTeamCount}
+            selectedSummary={credential.teams?.map(team => team.name).join(', ')} showHeading={false} onChange={setAll} /> : null}
         </>}
         {!connected && hasMailScope(credential.scopes) ? <MailboxChoices onSelectedChange={setMailboxes}
           selected={mailboxes} requestKey={selectionKey} /> : null}
@@ -125,7 +131,7 @@ export const PairedAgentDetail = ({ credential, ownCredential = false }: PairedA
               ...(credential.user
                 ? [{ label: t('pairedAgents.worksAsLabel'), value: credential.user.displayName }]
                 : [{ label: t('pairedAgents.worksAsLabel'), value: t('pairedAgents.you') }]),
-              ...(credential.allTeams && !ownCredential ? [{ label: t('pairedAgents.teamsTitle'), value: t('pairedAgents.allTeams') }] : []),
+              ...(credential.allTeams ? [{ label: t('pairedAgents.teamsTitle'), value: t('pairedAgents.allTeams') }] : []),
               ...(!credential.allTeams && credential.teams?.length
                 ? [{ label: t('pairedAgents.teamsTitle'), value: credential.teams.map((team) => team.name).join(', ') }]
                 : []),
