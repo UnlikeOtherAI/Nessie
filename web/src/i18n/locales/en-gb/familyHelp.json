@@ -110,7 +110,8 @@
     "notes": {
       "title": "Notes",
       "text": [
-        "<strong>Notes</strong> has <strong>Family notes</strong>, which everyone in the family can read and change, such as the Wi-Fi name or bin days, and <strong>My notes</strong>, which only you can see."
+        "<strong>Notes</strong> has <strong>Family notes</strong>, which everyone in the family can read and change, such as the Wi-Fi name or bin days, and <strong>My notes</strong>, which only you can see.",
+        "In the phone and tablet apps, a note that holds pictures, tables or checklists can only be read. To change it, open it on this website."
       ]
     },
     "safe": {
@@ -137,7 +138,8 @@
     "plans": {
       "title": "Plans",
       "text": [
-        "Every plan covers the whole family. The plans and what they cost are under <price>Price</price>. A parent changes the plan or tops up in <strong>Parents</strong> → <strong>Plan and payment</strong>."
+        "Every plan covers the whole family. The plans and what they cost are under <price>Price</price>. A parent changes the plan or tops up in <strong>Parents</strong> → <strong>Plan and payment</strong>.",
+        "The phone and tablet apps show your plan and what helpers have used. To change the plan or top up, sign in on this website."
       ]
     }
   }

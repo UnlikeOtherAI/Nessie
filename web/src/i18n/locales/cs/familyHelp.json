@@ -110,7 +110,8 @@
     "notes": {
       "title": "Poznámky",
       "text": [
-        "V <strong>Poznámkách</strong> najdete <strong>Rodinné poznámky</strong>, které může číst a měnit celá rodina, třeba název Wi-Fi nebo kdy se vyváží popelnice, a <strong>Moje poznámky</strong>, které vidíte jen vy."
+        "V <strong>Poznámkách</strong> najdete <strong>Rodinné poznámky</strong>, které může číst a měnit celá rodina, třeba název Wi-Fi nebo kdy se vyváží popelnice, a <strong>Moje poznámky</strong>, které vidíte jen vy.",
+        "V aplikacích pro telefon a tablet lze poznámku s obrázky, tabulkami nebo seznamy úkolů jen číst. Chcete-li ji změnit, otevřete ji na tomto webu."
       ]
     },
     "safe": {
@@ -137,7 +138,8 @@
     "plans": {
       "title": "Tarify",
       "text": [
-        "Každý tarif platí pro celou rodinu. Tarify a jejich ceny najdete v části <price>Cena</price>. Tarif změní nebo kredit dobije rodič v části <strong>Rodiče</strong> → <strong>Tarif a platby</strong>."
+        "Každý tarif platí pro celou rodinu. Tarify a jejich ceny najdete v části <price>Cena</price>. Tarif změní nebo kredit dobije rodič v části <strong>Rodiče</strong> → <strong>Tarif a platby</strong>.",
+        "Aplikace pro telefon a tablet ukazují váš tarif a to, co pomocníci využili. Chcete-li změnit tarif nebo dobít kredit, přihlaste se na tomto webu."
       ]
     }
   }
