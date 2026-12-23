@@ -215,6 +215,7 @@ export const templatePortraitFor = async (
   const stockOf = (row: (typeof rows)[number], preset: AgentAvatarPreset): StockPortrait => ({
     backgroundColor: AgentAvatarBackgroundColorSchema.safeParse(row.backgroundColor).data
       ?? AGENT_AVATAR_BACKGROUND_COLORS[0],
+    digest: null,
     open: async (files) => {
       const opened = await files.openStream(row.attachment.id, row.attachment.organizationId)
       return opened ? { mime: opened.attachment.mime, stream: opened.stream } : null

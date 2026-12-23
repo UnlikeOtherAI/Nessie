@@ -23,6 +23,8 @@ type ChatModule = {
   /** The Projects screens this build draws natively (ios/Projects/ProjectsRoute.swift). */
   projectsSections?: string[]
   financeSections?: string[]
+  /** The Nessie Family screens this build draws natively (ios/Family/FamilyRoute.swift). */
+  familySections?: string[]
   clientsLandscapeVersion?: number
   isSharedSessionPrepared?(origin: string): boolean
   prepareSharedSession?(site: string, origin: string): Promise<void>

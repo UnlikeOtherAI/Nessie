@@ -3,20 +3,22 @@ import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
 import { activeTeam } from '../../lib/teams'
-import { familyViewer } from '../../navigation/family-sections'
+import { familyViewer, presentationOf } from '../../navigation/family-sections'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
 import { useFamilyChats } from '../chat/useFamilyChats'
 import { useFamilyHelpers } from '../helpers/YourHelpers'
 import { showsOwnConnections } from '../me/viewer'
-import { SetupDoorwayCard, useSetupProgress } from '../setup/doorway'
 import { FamilyPage } from '../shell'
+import { AddToShoppingCard } from './AddToShoppingCard'
 import { AskNessie } from './AskNessie'
 import { ChildHelpersCard } from './ChildHelpersCard'
 import { ChildrenCard } from './ChildrenCard'
+import { ForYouCard } from './ForYouCard'
 import { HelperRepliesCard } from './HelperRepliesCard'
-import { firstNameOf, homeLayout, partOfDay, type HomeCard, type PartOfDay } from './home-model'
+import { firstNameOf, homeLayout, homeRowLimit, partOfDay, type HomeCard, type PartOfDay } from './home-model'
+import { JobsCard } from './JobsCard'
 import { HomeListCard } from './ListCards'
-import { RulesNotice } from './RulesNotice'
 import { TodayCard } from './TodayCard'
 import './family-home.css'
 
@@ -30,30 +32,32 @@ const greeting = (part: PartOfDay, name: string | null, t: TFunction<'family-hom
 }
 
 /**
- * Family Home (docs/plans/2026-11-17-family-teams/mockups/a-home.html): the
- * greeting, Ask Nessie, then the day, what helpers said, the two lists and,
- * for parents, the children. Every card places another section's own parts
- * over the reads the work interface already makes, and loads and fails by
- * itself. A child's Home puts their helpers first and has nothing about
- * other people's chats, the Safe or Parents.
+ * Family Home (docs/plans/2026-12-22-family-redesign/design.md → Home): what
+ * needs the person, then what is happening today, in their presentation's
+ * order (`homeLayout`). A grown-up: Ask Nessie, For you, the day, the lists,
+ * the children for a parent, and what helpers said. A child: their helpers,
+ * their jobs, their day. Every card places another section's own parts over
+ * the reads the work interface already makes, and loads and fails by itself.
  */
 export const FamilyHomePage = () => {
   const { t, i18n } = useTranslation('family-home')
   const { me } = useAuthSession()
+  const openRoute = useOpenRoute()
   // Read once per visit: the day and the greeting do not move under the person's thumb.
   const [now] = useState(() => new Date())
   const viewer = familyViewer(me)
+  const presentation = presentationOf(viewer)
   const layout = homeLayout(viewer)
+  const rows = homeRowLimit(presentation)
   const family = useFamilyChats()
   const helpers = useFamilyHelpers()
-  const setup = useSetupProgress()
 
   const name = firstNameOf(me?.user.displayName)
-  const part = partOfDay(now)
-  const title = greeting(part, name, t)
+  const grownUp = presentation === 'grown-up'
+  const title = grownUp ? greeting(partOfDay(now), name, t) : name ? t('greeting.child', { name }) : t('greetingAlone.child')
   const date = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', day: 'numeric', month: 'long' }).format(now)
   const familyName = activeTeam(me)?.label
-  const subtitle = familyName ? t('subtitle', { date, family: familyName }) : date
+  const subtitle = grownUp && familyName ? t('subtitle', { date, family: familyName }) : date
   // The rooms where an agent may follow rules written for this person: their chats with helpers.
   const helperChannelIds = useMemo(() => family.chats
     .filter((chat) => chat.kind === 'helper').map((chat) => chat.channel.id), [family.chats])
@@ -62,27 +66,40 @@ export const FamilyHomePage = () => {
   const card = (id: HomeCard): ReactNode => {
     switch (id) {
       case 'ask': return <AskNessie key={id} />
-      case 'setup': return !setup.isPending && !setup.isError && !setup.finished ? <SetupDoorwayCard key={id} /> : null
-      case 'rules': return <RulesNotice channelIds={helperChannelIds} key={id} />
+      case 'forYou': return <ForYouCard helperChannelIds={helperChannelIds} key={id} limit={rows} />
       case 'childHelpers': return (
         <ChildHelpersCard chats={family.chats} failed={helpers.agents.isError || family.isError}
           helpers={helpers.helpers}
           key={id} loading={helpers.agents.isPending || family.isPending}
-          onRetry={() => { void helpers.agents.refetch(); void family.refetch() }} />
+          onRetry={() => { void helpers.agents.refetch(); void family.refetch() }}
+          plain={presentation === 'young'} />
       )
-      case 'today': return <TodayCard connectsOwn={showsOwnConnections(me)} key={id} now={now} />
+      case 'jobs': return <JobsCard key={id} limit={rows} now={now} />
+      case 'today': return (
+        <TodayCard connectsOwn={grownUp && showsOwnConnections(me)} key={id}
+          limit={grownUp ? undefined : rows} now={now} opens={presentation === 'young' ? 'day' : 'week'} own={!grownUp} />
+      )
       case 'helperReplies': return helpers.agents.isSuccess && family.chats.length > 0
         ? <HelperRepliesCard chats={family.chats} helpers={hired} key={id} now={now} parent={viewer.parent} />
         : null
       case 'shopping': return <HomeListCard key={id} kind="shopping" now={now} />
       case 'toDo': return <HomeListCard key={id} kind="toDo" now={now} />
+      case 'addShopping': return <AddToShoppingCard key={id} />
       case 'children': return <ChildrenCard key={id} now={now} />
     }
   }
 
   return (
-    <FamilyPage subtitle={subtitle} title={title}>
-      <div className="fhome" data-viewer={viewer.supervised ? 'child' : viewer.parent ? 'parent' : 'grown-up'}>
+    <FamilyPage
+      // The person's picture is their way to Me on every screen size; a young child has no other.
+      actions={[{
+        icon: 'person', id: 'family-home-me', label: t('me'), onSelect: () => void openRoute('/family/me'), priority: 1,
+      }]}
+      subtitle={subtitle}
+      title={title}
+    >
+      <div className="fhome" data-viewer={viewer.supervised ? 'child' : viewer.parent ? 'parent' : 'grown-up'}
+        data-view={presentation}>
         <div className="fhome-top">{layout.top.map(card)}</div>
         <div className="fhome-grid">
           <div className="fhome-column">{layout.left.map(card)}</div>

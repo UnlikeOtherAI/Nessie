@@ -16,7 +16,10 @@ import kotlinx.coroutines.awaitCancellation
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** No network permission, Expo runtime or sign-in. Only the route grant and its responses are fixtures. */
+/**
+ * No Expo runtime or sign-in. Only the route grant and its responses are fixtures. The family walk
+ * alone uses the network, to read a loopback example server (FamilyServer).
+ */
 class PagesProbe : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,8 +30,10 @@ class PagesProbe : ComponentActivity() {
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
         val direct = intent.getStringExtra("direct")
         val financeScope = intent.data?.host == "finance"
-        val team = if (financeScope) SAMPLE_FINANCE_TEAM else "team"
-        val organization = if (financeScope) SAMPLE_FINANCE_ORG else "org"
+        val family = intent.getStringExtra("familyOrigin")
+            ?.let { FamilyServer(it, intent.getStringExtra("familyToken") ?: "parent") }
+        val team = if (family != null) FAMILY_TEAM else if (financeScope) SAMPLE_FINANCE_TEAM else "team"
+        val organization = if (family != null) FAMILY_ORG else if (financeScope) SAMPLE_FINANCE_ORG else "org"
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
             intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, intent.data?.path.takeIf { financeScope })
@@ -150,7 +155,7 @@ class PagesProbe : ComponentActivity() {
                         } else {
                             var revision by remember { mutableIntStateOf(1) }
                             val session = remember(revision) {
-                                PageSession(PageRoute("test", path, team, "me", organization, revision,
+                                PageSession(PageRoute("test", path, team, family?.user ?: "me", organization, revision,
                                     generation = "test", origin = "https://example.invalid",
                                     adminScreen = if (path.startsWith("/admin/")) admin.screen(path) else null,
                                     sections = direct?.let {
@@ -159,11 +164,12 @@ class PagesProbe : ComponentActivity() {
                                             {"id":"triggers","label":"Triggers","role":"choice","disabled":${it == "disabled"}},
                                             {"id":"files","label":"Files","role":"choice"}]}""")
                                     },
-                                    teams = listOf(JSONObject().put("id", team).put("name", "Maple Studio"))).also {
+                                    teams = listOf(JSONObject().put("id", team)
+                                        .put("name", if (family != null) "Carter family" else "Maple Studio"))).also {
                                         ChannelsLaunchCache.enter(this@PagesProbe, it)
                                         OutboxEdits.enter(it)
                                     },
-                                    copy, { history.last() == path }, responses::request) { id, target ->
+                                    copy, { history.last() == path }, family?.let { it::request } ?: responses::request) { id, target ->
                                     if (id == "navigate") {
                                         history = if (path.substringBefore('?') == target.substringBefore('?'))
                                             history.dropLast(1) + target else history + target

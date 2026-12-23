@@ -15,7 +15,7 @@ type MaterialIconName = ComponentProps<typeof MaterialIcons>['name']
 // uses Material icons. The Search tab uses the iOS 26 search role so it
 // renders separated on the trailing edge.
 export type FamilyTabKey = 'family-home' | 'family-chat' | 'family-lists' | 'family-calendar' | 'family-notes'
-  | 'family-helpers' | 'family-safe' | 'family-parents' | 'family-me'
+  | 'family-helpers' | 'family-safe' | 'family-parents' | 'family-me' | 'family-help'
 
 export type TabKey = 'channels' | 'comms' | 'finance' | 'projects' | 'dev' | 'knowledge' | 'tables' | 'admin' | 'search'
   | `project:${string}` | FamilyTabKey

@@ -33,6 +33,8 @@ struct ChatWorkspace: View {
                 DevPage(api: api, path: path, action: action)
               } else if ProjectsRoute(path: path) != nil {
                 ProjectsPage(api: api, path: path, action: action)
+              } else if FamilyRoute(path: path) != nil {
+                FamilyPage(api: api, path: path, action: action)
               } else {
                 NativeChatPage(api: api, path: api.path, action: action)
               }

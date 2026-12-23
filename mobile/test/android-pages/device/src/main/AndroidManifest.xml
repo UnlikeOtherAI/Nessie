@@ -1,6 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.CAMERA" />
-    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Nessie Pages">
+    <!-- Only for the family walk, which reads a loopback example server (FamilyServer.kt). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
+    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Nessie Pages"
+        android:usesCleartextTraffic="true">
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.FileSystemFileProvider"
             android:exported="false" android:grantUriPermissions="true">

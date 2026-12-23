@@ -353,6 +353,14 @@ export const AgentRecordSchema = z.object({
    * client naming a slug.
    */
   dmAddressable: z.boolean().optional(),
+  /**
+   * An admin opened this shared agent to the team's people: each may start
+   * their own one-to-one chat with it
+   * (docs/standards/agent-member-conversations.md). Present only when true.
+   * Unlike `dmAddressable` it says nothing about group chats, which the agent
+   * may still be placed in by an admin.
+   */
+  memberConversations: z.boolean().optional(),
   visibility: AgentVisibilitySchema,
   /** Owner-only DM provisioned together with a private agent. */
   homeChannelId: ChannelIdSchema.optional(),

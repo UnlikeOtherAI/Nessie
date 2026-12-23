@@ -28,7 +28,7 @@
 .family-split-list > .family-page {
   --page-gutter: 20px;
   --page-header-height: 72px;
-  --page-header-title-font-size: 26px;
+  --page-header-title-font-size: calc(26px * var(--family-scale));
 }
 
 .family-split-detail {

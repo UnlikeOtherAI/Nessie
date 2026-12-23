@@ -15,8 +15,8 @@
 
 .fme-column { display: flex; min-width: 0; flex-direction: column; gap: 20px; }
 
-.fme-note { margin: 0; color: var(--family-muted); font-size: 14px; line-height: 1.45; }
-.fme-error { margin: 8px 0 0; color: var(--danger-text); font-size: 14px; font-weight: 700; }
+.fme-note { margin: 0; color: var(--family-muted); font-size: calc(14px * var(--family-scale)); line-height: 1.45; }
+.fme-error { margin: 8px 0 0; color: var(--danger-text); font-size: calc(14px * var(--family-scale)); font-weight: 700; }
 .fme-link {
   padding: 0;
   border: 0;
@@ -26,7 +26,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.fme-subtitle { margin: 0 0 8px; font-size: 15px; font-weight: 800; }
+.fme-subtitle { margin: 0 0 8px; font-size: calc(15px * var(--family-scale)); font-weight: 800; }
 .fme-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 
 /* The picture as the family sees it. */
@@ -36,8 +36,8 @@
   margin: 8px 0 6px;
   box-shadow: 0 0 0 4px var(--family-card), 0 0 0 8px var(--family-person, var(--family-line));
 }
-.fme-identity-name { margin: 6px 0 0; font-size: 22px; font-weight: 800; }
-.fme-identity-note { margin: 0; color: var(--family-muted); font-size: 14px; }
+.fme-identity-name { margin: 6px 0 0; font-size: calc(22px * var(--family-scale)); font-weight: 800; }
+.fme-identity-note { margin: 0; color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 
 /* Pick a picture. */
 .fme-picture-grid {
@@ -63,7 +63,7 @@
 .fme-picture-tile[aria-pressed='true'] { border: 3px solid var(--family-blue); background: var(--family-loch); }
 .fme-picture-tile:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; }
 .fme-picture-tile:disabled { cursor: default; opacity: 0.6; }
-.fme-picture-photo { gap: 2px; align-content: center; font-size: 13px; font-weight: 800; }
+.fme-picture-photo { gap: 2px; align-content: center; font-size: calc(13px * var(--family-scale)); font-weight: 800; }
 .fme-picture-photo-icon { width: 24px; height: 24px; }
 
 /* Your colour, and what helpers call you: the shared controls at family scale. */
@@ -75,7 +75,7 @@
 .family-frame[data-navigation='single'] .fme-colour .person-colour-swatch { --swatch-size: 42px; }
 .fme-colour .person-colour-swatch:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 6px; }
 
-.fme-address .form-of-address-label { color: var(--family-ink); font-size: 14px; font-weight: 700; }
+.fme-address .form-of-address-label { color: var(--family-ink); font-size: calc(14px * var(--family-scale)); font-weight: 700; }
 .fme-address .form-of-address-input {
   min-height: 46px;
   padding: 0 14px;
@@ -84,7 +84,7 @@
   background: var(--family-card);
   color: var(--family-ink);
   font: inherit;
-  font-size: 16px;
+  font-size: calc(16px * var(--family-scale));
 }
 .fme-address .form-of-address-input:focus { border-color: var(--family-blue); outline: none; }
 .fme-address .form-of-address-save {
@@ -100,7 +100,7 @@
 }
 .fme-address .form-of-address-save:disabled { opacity: 0.45; box-shadow: none; }
 .fme-address .form-of-address-hint,
-.fme-address .form-of-address-status { color: var(--family-muted); font-size: 14px; }
+.fme-address .form-of-address-status { color: var(--family-muted); font-size: calc(14px * var(--family-scale)); }
 
 /* Your email and calendar. */
 .fme-accounts { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
@@ -113,14 +113,14 @@
 }
 .fme-account:last-child { border-bottom: 0; }
 .fme-account-text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
-.fme-account-name { overflow: hidden; font-size: 15.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.fme-account-name { overflow: hidden; font-size: calc(15.5px * var(--family-scale)); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .fme-sharing { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--family-soft); }
 
 /* Leaving. */
 .fme-switch { display: flex; flex-direction: column; gap: 8px; }
 .fme-switch .mobile-web-home-team {
   width: 100%;
-  font-size: 16px;
+  font-size: calc(16px * var(--family-scale));
   font-weight: 700;
   border: 2px solid var(--family-rule);
   border-radius: var(--family-radius-item);

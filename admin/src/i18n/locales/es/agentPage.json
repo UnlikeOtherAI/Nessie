@@ -43,6 +43,13 @@
     "privateAgent": "Solo su propietario puede usar este agente.",
     "sharedAgent": "Todo el equipo puede usar este agente.",
     "visibilityFixed": "Se eligió al crear el agente y no se puede cambiar.",
+    "memberChats": {
+      "label": "Las personas del equipo pueden chatear con él a solas",
+      "description": "Cada persona tiene su propio chat con este agente, y el agente trabaja con lo que esa persona puede ver. Añadirlo a un chat con varias personas sigue siendo cosa de un propietario o administrador de la organización.",
+      "readerOn": "Cada persona del equipo puede abrir su propio chat con este agente. Lo cambia un propietario o administrador de la organización.",
+      "readerOff": "Solo su propietario y los propietarios y administradores de la organización pueden iniciar un chat con este agente.",
+      "error": "No se pudo cambiar quién puede chatear con este agente."
+    },
     "whoMayChange": "Quién puede cambiarlo",
     "clientsChannels": {
       "title": "Canales de Clientes",

@@ -35,6 +35,12 @@ export type NativeShellInfo = {
   /** The Projects screens this build draws natively (`ProjectsSection`). */
   nativeProjects?: string[]
   nativeFinance?: string[]
+  /**
+   * The Nessie Family screens this build draws natively (`FamilySection` in
+   * modules/nessie-chat/ios/Family/FamilyRoute.swift and android/.../family).
+   * Only the family app has any.
+   */
+  nativeFamily?: string[]
   appIcon: AppIconVariant | null
   bottomInset: number
   clientId: string
@@ -159,6 +165,12 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
       (info.nativeStack && ['phone', 'ipad'].includes(info.formFactor))
       || (info.formFactor === 'large-phone-landscape' && clients)))
     || (info.platform === 'android' && info.androidPages === 2 && info.formFactor !== 'ipad'))
+  // Nessie Family draws its own sections: in the system stack on iOS, as Compose pages on Android.
+  const familySections = readNativeClientsSections(info.nativeFamily)
+  const familyPages = info.app === 'family' && info.platform === 'android' && info.androidPages === 2
+    && info.formFactor !== 'ipad' && info.chatApiOrigin
+  const family = info.app === 'family' && info.chatApiOrigin && familySections.length > 0
+    && ((info.platform === 'ios' && info.nativeStack && info.chatPreview) || familyPages)
   const chatCapabilities = {
     ...((info.platform === 'ios' && info.nativeStack || info.platform === 'android' && info.androidPages === 2)
       && info.app === 'nessie' ? { nativeReleaseNotes: 1 } : {}),
@@ -174,6 +186,8 @@ export const nativeShellInfoScript = (info: NativeShellInfo): string => {
     ...(dev ? { nativeDev: devSections } : {}),
     ...(projects ? { nativeProjects: projectsSections } : {}),
     ...(finance && financeSections.length ? { nativeFinance: financeSections } : {}),
+    ...(family && familyPages ? { androidPages: 2, chatApiOrigin: info.chatApiOrigin } : {}),
+    ...(family ? { nativeFamily: familySections } : {}),
   }
   return `
 window.__nessieLocalDictation = true;

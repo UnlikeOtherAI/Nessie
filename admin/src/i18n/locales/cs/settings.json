@@ -1759,7 +1759,12 @@
       "overnight": "Pokračuje přes půlnoc do dalšího dne.",
       "timeZone": "Časové pásmo",
       "loadFailed": "Hodiny se nepodařilo načíst. Zkuste to znovu.",
-      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu.",
+      "back": {
+        "today": "Agenti vám zase odpovídají od {{time}}.",
+        "tomorrow": "Agenti vám zase odpovídají zítra od {{time}}.",
+        "later": "Agenti vám zase odpovídají: {{day}} od {{time}}."
+      }
     },
     "allowed": {
       "title": "Agenti, které smí používat",

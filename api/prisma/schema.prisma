@@ -4678,6 +4678,10 @@ model Agent {
   surfacePolicy                AgentSurfacePolicy              @default(shared) @map("surface_policy")
   delegationMode                 AgentDelegationMode             @default(none) @map("delegation_mode")
   visibility                     AgentVisibility                 @default(team) @map("visibility")
+  /// The people of the agent's team may each open their own one-to-one chat
+  /// with it (docs/standards/agent-member-conversations.md). Placing it among
+  /// several people stays an admin's decision.
+  memberConversations            Boolean                         @default(false) @map("member_conversations")
   executionMode                  AgentExecutionMode              @default(inference) @map("execution_mode")
   effort                         AgentEffort                     @default(medium)
   systemPrompt                   String?                         @map("system_prompt")
@@ -4748,6 +4752,11 @@ model Agent {
   /// The style (`AgentAvatarStyle`) the portrait was drawn in, so a team
   /// restyle redraws only what does not already match.
   avatarStyle                    Json?                           @map("avatar_style")
+  /// `sha256:<hex>` of the shipped picture a recruit's stock portrait is a
+  /// copy of, read only while `avatarOrigin` is `stock`. The reconcile job
+  /// copies the picture again when the shipped one is no longer this one.
+  /// Null for a copy older than the field and for a listing's stock.
+  avatarStockDigest              String?                         @map("avatar_stock_digest")
   parentAgentId                  String?                         @map("parent_agent_id") @db.Uuid
   /// Stewardship — the person this agent belongs to, their "virtual employee".
   /// NOT the same concept as `Task.ownerUserId`, which is work assignment.

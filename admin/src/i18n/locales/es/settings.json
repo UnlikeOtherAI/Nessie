@@ -1758,7 +1758,12 @@
       "overnight": "Sigue pasada la medianoche hasta el día siguiente.",
       "timeZone": "Zona horaria",
       "loadFailed": "No se pudo cargar el horario. Inténtalo de nuevo.",
-      "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+      "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+      "back": {
+        "today": "Los agentes vuelven a responderte a las {{time}}.",
+        "tomorrow": "Los agentes vuelven a responderte mañana a las {{time}}.",
+        "later": "Los agentes vuelven a responderte el {{day}} a las {{time}}."
+      }
     },
     "allowed": {
       "title": "Agentes que puede usar",

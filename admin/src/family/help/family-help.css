@@ -1,0 +1,24 @@
+/* Family Help's layout. Every colour, radius and the font come from the
+   `:root[data-shell='family']` tokens in admin/src/styles.css. Class names
+   start with `fhelp-`. */
+
+.fhelp-card { max-width: 720px; }
+.fhelp-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fhelp-rows > li { border-bottom: 1px solid var(--family-soft); }
+.fhelp-rows > li:last-child { border-bottom: 0; }
+
+/* One chapter: its name, what it answers, and the mark of a page that opens elsewhere. */
+.fhelp-row {
+  display: flex;
+  min-height: calc(var(--family-press) + 12px);
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  color: var(--family-ink);
+  text-decoration: none;
+}
+
+.fhelp-row .family-row-text small { white-space: normal; }
+.fhelp-row > svg { flex: none; color: var(--family-muted); }
+.fhelp-row:hover b { color: var(--family-blue); }
+.fhelp-row:focus-visible { outline: 3px solid var(--family-blue); outline-offset: 2px; border-radius: 8px; }

@@ -41,6 +41,8 @@ public final class NessieChatModule: Module {
     Constant("devSections") { DevSection.nativeSections }
     // The Projects screens this build draws natively (Projects/ProjectsRoute.swift).
     Constant("projectsSections") { ProjectsSection.nativeSections }
+    // The Nessie Family screens this build draws natively (Family/FamilyRoute.swift).
+    Constant("familySections") { FamilySection.nativeSections }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }
@@ -51,7 +53,7 @@ public final class NessieChatModule: Module {
       guard let path = grant["path"],
         ClientsRoute(path: path) != nil || ChatPath.connectedMailRoute(path) != nil
           || DevRoute(path: path) != nil || ProjectsRoute(path: path) != nil
-          || FinanceRoute(path) != nil
+          || FinanceRoute(path) != nil || FamilyRoute(path: path) != nil
           || (path.hasPrefix("/admin/") && grant["adminPage"] != nil) else { return false }
       self.admit(grant, origin: origin)
       return true

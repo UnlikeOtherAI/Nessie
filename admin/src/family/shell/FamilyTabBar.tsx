@@ -10,13 +10,14 @@ import { useFamilyNavigation } from './useFamilyNavigation'
 export const FamilyTabBar = () => {
   const { pathname } = useLocation()
   const { t } = useTranslation('family-shell')
-  const { more, select, tabs } = useFamilyNavigation()
+  const { counts, more, select, tabs } = useFamilyNavigation()
   const [moreOpen, setMoreOpen] = useState(false)
   const moreActive = more.some((item) => item.isActive(pathname))
   return (
     <nav aria-label={t('navigation.main')} className="family-tabbar">
       {tabs.map((item) => (
-        <FamilyNavButton active={item.isActive(pathname)} item={item} key={item.id} onSelect={select} />
+        <FamilyNavButton active={item.isActive(pathname)} count={counts.get(item.id)} item={item} key={item.id}
+          onSelect={select} />
       ))}
       {more.length ? (
         <button

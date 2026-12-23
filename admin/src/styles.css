@@ -7163,6 +7163,12 @@ select.admin-input:disabled {
   --family-radius-item: 18px;
   --family-radius-pill: 999px;
   --family-font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The grown-ups' sizes. A child's and a young child's presentation raise
+     both (docs/plans/2026-12-22-family-redesign/people.md): every family type
+     size is multiplied by the scale, and nothing to press is smaller than
+     the press size. */
+  --family-scale: 1;
+  --family-press: 44px;
 
   --rail: var(--family-card);
   --sb: var(--family-card);
@@ -7170,6 +7176,11 @@ select.admin-input:disabled {
   --panel: var(--family-card);
   --line: var(--family-line);
   --sep: var(--family-line);
+  --bd: var(--family-line);
+  --border-strong: var(--family-rule);
+  --main-hover: var(--family-soft);
+  --panel-soft: var(--family-soft);
+  --lnk: var(--family-blue-deep);
   --tx: var(--family-ink);
   --tx2: var(--family-muted);
   --tx3: var(--family-muted);
@@ -7177,6 +7188,57 @@ select.admin-input:disabled {
   --accent-soft: var(--family-loch);
   --on-accent: var(--family-on-colour);
   --scrim: rgba(11, 23, 42, 0.32);
+}
+
+/* The presentation the family shell wrote for the person looking
+   (`data-family-view`, family/shell/FamilyShellFrame.tsx). */
+:root[data-shell='family'][data-family-view='child'] { --family-scale: 1.125; --family-press: 56px; }
+:root[data-shell='family'][data-family-view='young'] { --family-scale: 1.25; --family-press: 72px; }
+
+/* A child's family is a little brighter than a grown-up's: sunnier paper,
+   rounder cards that stand on a soft edge, and the logo's colours on what can
+   be pressed (docs/plans/2026-12-22-family-redesign/people.md → A child's look). */
+:root[data-shell='family'][data-family-view='child'],
+:root[data-shell='family'][data-family-view='young'] {
+  --family-paper: #fff0c9;
+  --family-line: #f3d28a;
+  --family-soft: #f4f6fb;
+  --family-radius-card: 28px;
+  --family-radius-item: 20px;
+}
+
+/* A grown-up's family follows the device into the dark. The same names,
+   darker paper: no family component changes colour by itself. A child's and a
+   young child's pages stay light and warm whatever the device is set to. */
+@media (prefers-color-scheme: dark) {
+  :root[data-shell='family']:not([data-family-view='child']):not([data-family-view='young']) {
+    color-scheme: dark;
+    --family-paper: #12161f;
+    --family-card: #1b2130;
+    --family-ink: #f3efe7;
+    --family-muted: #9aa3b5;
+    --family-line: #2a3142;
+    --family-rule: #343c50;
+    --family-soft: #232a3a;
+    --family-loch: #17304f;
+    --family-blue: #5b9dff;
+    --family-blue-deep: #2f6fd0;
+    --family-green: #2fd3aa;
+    --family-sun: #fcc503;
+    --family-pink: #ff6aa9;
+    --family-on-colour: #0b172a;
+    --family-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+    --scrim: rgba(0, 0, 0, 0.55);
+    /* What the reused work components (notices, pills, hovers) read on dark paper. */
+    --lnk: var(--family-blue);
+    --info-text: #7dd3fc;
+    --success-text: #86efac;
+    --warning-text: #fde68a;
+    --danger-text: #fca5a5;
+    --overlay-weak: rgba(255, 255, 255, 0.06);
+    --overlay: rgba(255, 255, 255, 0.1);
+    --overlay-strong: rgba(255, 255, 255, 0.2);
+  }
 }
 
 /* The search field stays in reach while browsing either Apps shelf. */

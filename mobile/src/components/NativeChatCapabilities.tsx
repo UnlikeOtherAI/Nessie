@@ -8,7 +8,7 @@ import {
   nativeChatShellCapabilities, readNativeClientsSections, resolveChatPreviewEnabled, type NativeShellInfo,
 } from '../lib/native-shell'
 import type { NativeStackMessage } from '../lib/native-stack'
-import { hasAndroidPages } from './AndroidPages'
+import { androidFamilySections, hasAndroidPages } from './AndroidPages'
 
 export type ColumnBounds = { left: number; top: number; width: number; height: number }
 export type Destination = {
@@ -30,7 +30,13 @@ export type Grant = {
   teamId: string; organizationId: string; apiOrigin: string; teamGoogleReviewURL?: string; sections?: string
 }
 export const chatApiOrigin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
-const installedChat = APP_VARIANT.id === 'nessie' && chatApiOrigin ? getChatModule() : null
+/**
+ * Nessie Family is built from the same module as Nessie. It draws its own
+ * sections with it (modules/nessie-chat/ios/Family, android/.../family) and
+ * none of the work app's, so every work list below is empty in a family build.
+ */
+const familyApp = APP_VARIANT.id === 'family'
+const installedChat = (APP_VARIANT.id === 'nessie' || familyApp) && chatApiOrigin ? getChatModule() : null
 export const chatPreviewEnabled = resolveChatPreviewEnabled({
   installed: Boolean(installedChat && !hasAndroidPages),
   platform: Platform.OS,
@@ -50,18 +56,26 @@ const hasNativeStack = Platform.OS === 'ios' && installedChat?.phoneStackVersion
  * The Clients sections this build draws natively (modules/nessie-chat/ios/Clients).
  * Only a build with the native stack pushes them, so none are offered without it.
  */
-const nativeClientsSections = hasNativeStack
+const nativeClientsSections = !familyApp && hasNativeStack
   && (chatPreviewEnabled || typeof installedChat?.admitClients === 'function')
   ? readNativeClientsSections(installedChat?.clientsSections) : []
 /**
  * The Dev screens this build draws natively: pushed by the same stack as Clients on iOS
  * (modules/nessie-chat/ios/DevRoute.swift), drawn over the page in Android's preview (android-ui/dev).
  */
-const nativeDevSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
-  ? readNativeClientsSections(installedChat?.devSections) : []
-const nativeProjectsSections = nativeClientsSections.length || (Platform.OS === 'android' && chatPreviewEnabled)
-  ? readNativeClientsSections(installedChat?.projectsSections) : []
+const workSections = !familyApp
+  && (nativeClientsSections.length > 0 || (Platform.OS === 'android' && chatPreviewEnabled))
+const nativeDevSections = workSections ? readNativeClientsSections(installedChat?.devSections) : []
+const nativeProjectsSections = workSections ? readNativeClientsSections(installedChat?.projectsSections) : []
 export const androidPages = Boolean(hasAndroidPages && installedChat)
+/**
+ * The family screens this build draws natively: pushed in the system stack on
+ * iOS, drawn as Compose pages on Android. The page hands over only these.
+ */
+const familyStack = Platform.OS === 'ios' && hasNativeStack && chatPreviewEnabled
+const nativeFamilySections = !familyApp ? []
+  : familyStack ? readNativeClientsSections(installedChat?.familySections)
+    : androidPages ? readNativeClientsSections(androidFamilySections) : []
 export const chatModule = chatPreviewEnabled || nativeClientsSections.length || androidPages ? installedChat : null
 export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => ({
   androidPages: androidPages && formFactor !== 'ipad' ? 2 as const : false,
@@ -71,9 +85,11 @@ export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']
     nativeClients: nativeClientsSections, nativeDev: nativeDevSections,
     nativeProjects: nativeProjectsSections, chatApiOrigin,
   }),
-  nativeFinance: readNativeClientsSections(installedChat?.financeSections),
-  ...(androidPages ? { nativeDev: [...NATIVE_DEV_SECTIONS], nativeProjects: [...NATIVE_PROJECTS_SECTIONS] } : {}),
-  ...(chatModule?.adminScreen ? { nativeAdmin: Object.keys(NATIVE_ADMIN_PAGES) } : {}),
+  nativeFinance: familyApp ? [] : readNativeClientsSections(installedChat?.financeSections),
+  ...(androidPages && !familyApp
+    ? { nativeDev: [...NATIVE_DEV_SECTIONS], nativeProjects: [...NATIVE_PROJECTS_SECTIONS] } : {}),
+  ...(chatModule?.adminScreen && !familyApp ? { nativeAdmin: Object.keys(NATIVE_ADMIN_PAGES) } : {}),
+  nativeFamily: nativeFamilySections,
 })
 export const sendNativeStack = (message: NativeStackMessage): void => {
   if (hasNativeStack) chatModule?.stackMessage?.(JSON.stringify(message))

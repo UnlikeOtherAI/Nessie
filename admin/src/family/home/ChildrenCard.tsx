@@ -1,16 +1,40 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useBoardTasks } from '../../facades/boards/hooks'
 import { shownAgentName, useFamilyAssistantName } from '../../components/shared/assistant-name'
 import { useSupervisedConversations } from '../../facades/supervision/hooks'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { MemberPicture } from '../parents/MemberPicture'
 import { familyChildPath } from '../../navigation/family-paths'
 import { useFamilyMembers, type FamilyMember } from '../parents/useFamilyMembers'
+import { serverItems, splitItems } from '../lists/list-model'
+import { useFamilyLists } from '../lists/useFamilyLists'
 import { HomeCard } from './HomeCard'
-import { childChatLine } from './home-model'
+import { childChatLine, jobsOf, type Jobs } from './home-model'
+import { JobsRing } from './JobsCard'
 
-/** One child: their picture, name, one line about today's chats and Read, which opens their page. */
-const ChildRow = ({ child, now }: { child: FamilyMember & { userId: string }; now: Date }) => {
+/**
+ * Each person's jobs for today, from the family's To do list as the Lists
+ * section reads it. Null while the list is on its way or where there is none.
+ */
+const useJobsByPerson = (now: Date): ((userId: string) => Jobs | null) => {
+  const lists = useFamilyLists()
+  const board = lists.lists.find((list) => list.kind === 'toDo')?.board
+  const tasks = useBoardTasks(lists.projectId, board?.id)
+  const split = useMemo(
+    () => (board && tasks.data ? splitItems(serverItems(tasks.data.tasks, board), new Map()) : null),
+    [board, tasks.data],
+  )
+  return (userId) => (split ? jobsOf(split.open, split.ticked, userId, now) : null)
+}
+
+/** One child: their picture, name, today's jobs, one line about today's chats and Read, which opens their page. */
+const ChildRow = ({ child, jobs, now }: {
+  child: FamilyMember & { userId: string }
+  jobs: Jobs | null
+  now: Date
+}) => {
   const { t, i18n } = useTranslation('family-home')
   const openRoute = useOpenRoute()
   const assistantName = useFamilyAssistantName()
@@ -31,6 +55,9 @@ const ChildRow = ({ child, now }: { child: FamilyMember & { userId: string }; no
         <b>{child.name}</b>
         <small>{said}</small>
       </span>
+      {jobs && jobs.total > 0 ? (
+        <JobsRing jobs={jobs} label={t('children.jobs', { done: jobs.done, total: jobs.total })} />
+      ) : null}
       <button aria-label={t('children.readNamed', { name: child.name })} className="fhome-read" data-testid="fhome-child-read"
         onClick={() => void openRoute(familyChildPath(child.userId))} type="button">
         {t('children.read')}
@@ -48,6 +75,7 @@ const ChildRow = ({ child, now }: { child: FamilyMember & { userId: string }; no
 export const ChildrenCard = ({ now }: { now: Date }) => {
   const { t } = useTranslation('family-home')
   const members = useFamilyMembers()
+  const jobsFor = useJobsByPerson(now)
   const children = members.children.flatMap((child) => (child.userId ? [{ ...child, userId: child.userId }] : []))
   // Nothing until the family's people are known: a card that might not exist never flashes up empty.
   const pending = members.query.isPending || members.supervisionPending
@@ -61,7 +89,7 @@ export const ChildrenCard = ({ now }: { now: Date }) => {
       title={t('children.title')}
     >
       <ul className="fhome-rows">
-        {children.map((child) => <ChildRow child={child} key={child.key} now={now} />)}
+        {children.map((child) => <ChildRow child={child} jobs={jobsFor(child.userId)} key={child.key} now={now} />)}
       </ul>
     </HomeCard>
   )

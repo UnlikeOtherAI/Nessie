@@ -78,6 +78,7 @@ private fun PageContent(session: PageSession, work: DevOpenWork?) {
         session.route.usesAdminScreen -> NativeAdminPage(session)
         root == "dev" -> DevPage(session, work)
         root == "projects" -> ProjectsPage(session)
+        root == "family" -> FamilyPage(session)
         root == "knowledge-base" -> KnowledgeBaseNativePage(session)
         root == "search" -> GlobalSearchNativePage(session)
         root == "news" -> NewsNativePage(session)

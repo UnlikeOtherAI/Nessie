@@ -1,9 +1,7 @@
-import { useState } from 'react'
 import { dayKey, weekDays } from '../../src/components/features/team-calendar/days'
-import { DayView } from '../../src/family/calendar/DayView'
-import { WeekGrid } from '../../src/family/calendar/WeekGrid'
-import type { WeekDay } from '../../src/family/calendar/week'
-import { useNavigationLayout } from '../../src/navigation/mobile-shell'
+import { Agenda } from '../../src/family/calendar/Agenda'
+import { WeekStrip } from '../../src/family/calendar/WeekStrip'
+import { groupDays, type WeekDay } from '../../src/family/calendar/week'
 import '../../src/family/calendar/family-calendar.css'
 
 const days: WeekDay[] = weekDays(new Date(2026, 10, 23)).map((date, index) => ({
@@ -12,14 +10,23 @@ const days: WeekDay[] = weekDays(new Date(2026, 10, 23)).map((date, index) => ({
     start: date, end: date, title: 'Choir practice', clash: false }] : [],
 }))
 const format = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', options)
-const common = { days, todayKey: days[0]!.key, people: new Map(), timeFormat: format({ hour: 'numeric', minute: '2-digit' }) }
-const column = format({ weekday: 'short', day: 'numeric', month: 'short' })
-const day = format({ weekday: 'long', day: 'numeric', month: 'long' })
-const strip = { weekday: format({ weekday: 'short' }), date: format({ day: 'numeric' }) }
-
-export const CalendarExample = () => {
-  const [selected, setSelected] = useState(common.todayKey)
-  return useNavigationLayout() === 'single'
-    ? <DayView {...common} dayFormat={day} onSelect={setSelected} selectedKey={selected} stripFormat={strip} />
-    : <WeekGrid {...common} dayFormat={column} />
+const todayKey = days[0]!.key
+const tomorrowKey = days[1]!.key
+const formats = {
+  day: format({ weekday: 'long', day: 'numeric', month: 'long' }),
+  short: format({ weekday: 'short', day: 'numeric' }),
+  time: format({ hour: '2-digit', minute: '2-digit' }),
 }
+const strip = { weekday: format({ weekday: 'short' }), date: format({ day: 'numeric' }) }
+const nothing = () => undefined
+
+/** The family week as its page draws it: the seven days, then the list with one line for the empty days. */
+export const CalendarExample = () => (
+  <div className="fcal" data-view="grown-up">
+    <WeekStrip dayFormat={formats.day} days={days} onJump={nothing} onMove={nothing} onSelect={nothing}
+      people={new Map()} rangeLabel="23 Nov – 29 Nov" stripFormat={strip} todayKey={todayKey} />
+    <Agenda child={false} formats={formats} groups={groupDays(days, new Set([todayKey, tomorrowKey]))}
+      markedKey={null} onAdd={nothing} onOpen={nothing} people={new Map()} selfId={null} todayKey={todayKey}
+      tomorrowKey={tomorrowKey} who={null} />
+  </div>
+)

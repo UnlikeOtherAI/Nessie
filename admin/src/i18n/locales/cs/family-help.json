@@ -1,0 +1,59 @@
+{
+  "title": "Nápověda",
+  "subtitle": "Jak funguje Nessie Family. Každá stránka se otevře na webu Nessie Family.",
+  "opensSite": "Otevře se na webu Nessie Family",
+  "chapters": {
+    "starting": {
+      "title": "Začínáme",
+      "line": "Založení rodiny, přidání lidí a výběr pomocníků."
+    },
+    "who": {
+      "title": "Kdo patří do rodiny",
+      "line": "Rodiče, další dospělí a děti a co kdo může."
+    },
+    "parents": {
+      "title": "Co vidí rodiče",
+      "line": "Co si rodič může přečíst a co zůstává soukromé."
+    },
+    "helpers": {
+      "title": "Pomocníci",
+      "line": "Kdo jsou pomocníci, co smějí a kdo o tom rozhoduje."
+    },
+    "home": {
+      "title": "Domů",
+      "line": "Celý den na jedné stránce."
+    },
+    "chat": {
+      "title": "Chat",
+      "line": "Povídání s rodinou, s Nessie a s pomocníky."
+    },
+    "lists": {
+      "title": "Seznamy",
+      "line": "Nákupy, úkoly a vlastní seznamy."
+    },
+    "calendar": {
+      "title": "Kalendář",
+      "line": "Týden celé rodiny a jak do něj něco přidat."
+    },
+    "notes": {
+      "title": "Poznámky",
+      "line": "Co stojí za uschování, pro sebe i pro všechny."
+    },
+    "safe": {
+      "title": "Trezor",
+      "line": "Přihlašovací údaje a dokumenty, které otevřou jen rodiče."
+    },
+    "safety": {
+      "title": "Jak chráníme děti",
+      "line": "Hodiny pro pomocníky, domácí pravidla a co se stane, když Nessie něco znepokojí."
+    },
+    "me": {
+      "title": "Já",
+      "line": "Obrázek, barva, jazyk a propojení."
+    },
+    "plans": {
+      "title": "Tarify",
+      "line": "Za co rodina platí a jak to změnit."
+    }
+  }
+}

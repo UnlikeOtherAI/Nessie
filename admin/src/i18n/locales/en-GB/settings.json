@@ -1757,7 +1757,12 @@
       "overnight": "Runs past midnight into the next day.",
       "timeZone": "Time zone",
       "loadFailed": "Couldn’t load hours. Try again.",
-      "saveFailed": "Couldn’t save. Try again."
+      "saveFailed": "Couldn’t save. Try again.",
+      "back": {
+        "today": "Agents answer you again at {{time}}.",
+        "tomorrow": "Agents answer you again tomorrow at {{time}}.",
+        "later": "Agents answer you again on {{day}} at {{time}}."
+      }
     },
     "allowed": {
       "title": "Agents they may use",

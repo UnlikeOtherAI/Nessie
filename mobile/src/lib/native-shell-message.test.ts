@@ -32,7 +32,7 @@ test('isScreenMessage accepts only a complete nessie:screen bridge message', () 
 
 test('isScreenMessage accepts every family section and nothing outside the closed list', () => {
   for (const section of ['family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes',
-    'family-helpers', 'family-safe', 'family-parents', 'family-me', 'finance', 'dev']) {
+    'family-helpers', 'family-safe', 'family-parents', 'family-me', 'family-help', 'finance', 'dev']) {
     assert.equal(isScreenMessage({ ...VALID_SCREEN, section }), true, section)
   }
   for (const section of ['family', 'family-settings', 'project:12345678-1234-4234-8234-123456789012']) {

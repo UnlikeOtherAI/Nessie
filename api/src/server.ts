@@ -438,7 +438,12 @@ export const startApiServer = async (
     // `migrate deploy` (docs/standards/horizontal-scaling/overview.md §5).
     await runReconcile(prisma, (message) => {
       console.log(`[reconcile] ${message}`)
-    })
+    }, null, createFileService({
+      maxUploadBytes: config.storage.maxUploadBytes,
+      prisma,
+      signedDownloadMinBytes: config.storage.signedDownloadMinBytes,
+      storage: getStorage(config.storage),
+    }))
     const { startWorker } = await import('@nessie/worker')
     const embeddedWorker = await startWorker({
       localInferenceFrames,

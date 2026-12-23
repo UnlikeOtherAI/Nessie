@@ -80,6 +80,12 @@ whole at each run's admission in the same query as their supervision
   and `GET|PUT /api/v1/identity/people/:userId/allowed-agents` (`{ agentIds }`;
   `409 MEMBER_NOT_SUPERVISED` for a non-empty list on an unsupervised member)
   (`api/src/routes/member-agent-hours.ts`).
+- `GET /api/v1/identity/me/agent-hours` (`{ hours, open, reopens }`): the
+  caller's own hours in the selected team, whether their agents answer now,
+  and when they next do. The one rule a member reads about themselves, because
+  it is a fact about the clock and nothing an admin wrote in words. A screen
+  says "back tomorrow at 7:00" from it instead of leaving the member to find
+  out by writing.
 - `GET /api/v1/identity/channels/:channelId/supervision` gains `guidanceForYou`: whether
   an agent bound to this room follows guidance written for the caller. That it
   exists, and nothing of what it says.

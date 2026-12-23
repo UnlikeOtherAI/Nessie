@@ -52,10 +52,11 @@ final class OutboxProbeApp: UIResponder, UIApplicationDelegate {
 
   private func open(_ path: String, animated: Bool = true) {
     guard let api = session?.childPage(path) else { return }
-    let screen = ChatScreenController(api: api, path: path, ledgerKey: nil, titleHint: nil, palette: palette) {
-      [weak self] _, action, target in
-      if action == "navigate" { self?.replace(target) }
-    }
+    let screen = ChatScreenController(
+      api: api, path: path, ledgerKey: nil, titleHint: nil, palette: palette,
+      action: { [weak self] _, action, target in
+        if action == "navigate" { self?.replace(target) }
+      })
     screen.setUncovered(true)
     stack.pushViewController(screen, animated: animated)
   }
@@ -74,16 +75,4 @@ final class OutboxProbeApp: UIResponder, UIApplicationDelegate {
 private final class ShellStack: UINavigationController {
   override var childForStatusBarStyle: UIViewController? { nil }
   override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
-}
-
-/// A2UI's renderer is not part of this app, and no page here shows its cards.
-struct BasicChatSurface {
-  let id = ""
-  init?(_ envelope: ChatValue) { return nil }
-}
-
-struct BasicChatCard: View {
-  let surface: BasicChatSurface
-  let openInWeb: (() -> Void)?
-  var body: some View { EmptyView() }
 }

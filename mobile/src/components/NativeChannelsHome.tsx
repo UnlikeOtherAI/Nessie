@@ -1,5 +1,5 @@
 import { getChatModule, type NativeMoreEvent } from '../../modules/nessie-chat/platform'
-import { ADMIN_URL } from '../app-variant'
+import { ADMIN_URL, APP_VARIANT } from '../app-variant'
 import { useEffect, useState } from 'react'
 import type { NativeShellMessage } from '../lib/native-shell-message'
 import { parseNavigationTabs } from '../lib/navigation-tabs'
@@ -8,7 +8,9 @@ import { readAndroidAppearance, saveAndroidAppearance } from './AndroidPages'
 import { chatApiOrigin, chatPreviewEnabled } from './NativeChatPreview'
 
 const startupStorageModule = getChatModule()
-const homeModule = chatPreviewEnabled && process.env.EXPO_PUBLIC_NATIVE_CHANNELS_HOME !== '0' ? startupStorageModule : null
+// Channels is Nessie's first screen. Nessie Family opens on its own Home.
+const homeModule = chatPreviewEnabled && APP_VARIANT.id === 'nessie'
+  && process.env.EXPO_PUBLIC_NATIVE_CHANNELS_HOME !== '0' ? startupStorageModule : null
 export const nativeChannelsHomeEnabled = homeModule?.sharedChannelsHomeVersion === 1 && Boolean(chatApiOrigin)
 
 export const hasCachedNativeHome = (): boolean => Boolean(

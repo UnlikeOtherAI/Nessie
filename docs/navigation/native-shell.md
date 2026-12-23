@@ -739,6 +739,15 @@ shell advertises as `screenSections`. A family screen therefore updates the
 native title and Back and selects its family tab. Shells older than this list
 discard family sections, as before.
 
+Four family addresses are native screens on iPhone, iPad and Android:
+`/family/chat`, `/family/lists`, `/family/lists/<id>` and `/family/calendar`.
+`packages/screen-bar/src/family.ts` is the one list of them. The page hands
+over only what a build advertises in `nativeFamily`
+(`admin/src/navigation/native-family-routes.ts`), and `FamilyRoute.swift` and
+`FamilyRoute.kt` name the same sections. Every other family address stays the
+page's own screen in the same stack. Checks:
+[the native family screens](../testing/focused-gates/family-native.md).
+
 ### Native sign-in callback
 
 Each app owns only its own URL scheme, so each signs in through its own

@@ -17,9 +17,12 @@ type Pages = {
   cancelLaunch(): void
   retireScope(generation: string): void
   finishConsent(owner: string, state: string, kind: string, url: string): void
+  /** The Nessie Family screens this build draws (android/.../family/FamilyRoute.kt). */
+  familySections?: string[]
 }
-const pages = Platform.OS === 'android' && APP_VARIANT.id === 'nessie'
+const pages = Platform.OS === 'android' && (APP_VARIANT.id === 'nessie' || APP_VARIANT.id === 'family')
   ? requireOptionalNativeModule<Pages>('NessieAndroidPages') : null
+export const androidFamilySections: unknown = pages?.familySections
 const origin = nativeChatApiOrigin(ADMIN_URL, process.env.EXPO_PUBLIC_CHAT_API_ORIGIN)
 export const hasAndroidPages = Boolean(origin && pages?.version === 2)
 export const returningToAndroid = () => Boolean(hasAndroidPages && origin && pages?.returning(origin))

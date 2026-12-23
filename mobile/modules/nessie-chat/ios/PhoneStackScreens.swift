@@ -243,6 +243,7 @@ final class ChatScreenController: UIHostingController<AnyView> {
   private var isDev: Bool { DevRoute(path: path) != nil }
   private var adminTitle: AnyCancellable?
   private var isProjects: Bool { ProjectsRoute(path: path) != nil }
+  private var isFamily: Bool { FamilyRoute(path: path) != nil }
 
   var homeOwned: Bool { ledgerKey == nil }
 
@@ -277,11 +278,13 @@ final class ChatScreenController: UIHostingController<AnyView> {
       navigationItem.title = devRoute.defaultTitle
     } else if let projectsRoute = ProjectsRoute(path: path) {
       navigationItem.title = projectsRoute.defaultTitle
+    } else if let familyRoute = FamilyRoute(path: path) {
+      navigationItem.title = familyRoute.defaultTitle
     } else {
       apply(state)
     }
     observation = bar.$state.dropFirst().sink { [weak self] next in
-      guard let self, !self.isClients, !self.isDev, !self.isProjects,
+      guard let self, !self.isClients, !self.isDev, !self.isProjects, !self.isFamily,
             FinanceRoute(self.path) == nil else { return }
       self.apply(next)
     }
@@ -351,6 +354,14 @@ final class ChatScreenController: UIHostingController<AnyView> {
     }
     if isProjects {
       let page = ProjectsPage(api: api, path: path, action: send)
+        .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
+      show(page)
+      api.authorizationFailed = { send("renew", "") }
+      return
+    }
+    if isFamily {
+      // A family address is drawn by its screen; it reads no conversation directory.
+      let page = FamilyPage(api: api, path: path, action: send)
         .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       show(page)
       api.authorizationFailed = { send("renew", "") }

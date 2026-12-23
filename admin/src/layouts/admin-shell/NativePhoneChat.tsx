@@ -34,6 +34,7 @@ import {
 } from './native-chat-location'
 import { isNativeClientsRoute, replacesNativeClientsLocation } from '../../navigation/native-clients-routes'
 import { isNativeDevRoute, replacesNativeDevLocation } from '../../navigation/native-dev-routes'
+import { isNativeFamilyRoute, replacesNativeFamilyLocation } from '../../navigation/native-family-routes'
 import { isNativeProjectsRoute, replacesNativeProjectsLocation } from '../../navigation/native-projects-routes'
 
 export type NativeAdminHost = {
@@ -51,7 +52,7 @@ const roomTools = new RegExp(`^/channels/${uuidBody}/tools/conversations/?$`, 'i
 export function isNativePhoneChatRoute(path: string) {
   const clean = path.split('?')[0] ?? ''
   return isNativeAdminRoute(path) || isAndroidNativePage(path) || isNativeClientsRoute(clean) || isNativeDevRoute(path)
-    || isNativeProjectsRoute(path) || isNativeFinanceRoute(path)
+    || isNativeProjectsRoute(path) || isNativeFinanceRoute(path) || isNativeFamilyRoute(path)
     || (supportsNativeChat() && (clean === '/channels/new' || clean === '/threads'
     || clean === '/unread-messages' || clean === '/alerts'
     || isNativeInboxPath(clean)
@@ -354,6 +355,7 @@ export function NativePhoneChat({
       if (info.id === 'navigate' && info.value !== routeAddress
         && /^\/(?!\/)/.test(info.value) && !/[\\\u0000-\u001f]/.test(info.value)) {
         if (isRoute && (replacesNativeClientsLocation(cleanPath, info.value)
+          || replacesNativeFamilyLocation(cleanPath, info.value)
           || replacesNativeDevLocation(cleanPath, info.value)
           || replacesNativeProjectsLocation(cleanPath, info.value)
           || (cleanPath === '/admin/computers/sessions' && nativeAdminPage(info.value) === 'computerSessions'))) {
@@ -378,7 +380,7 @@ export function NativePhoneChat({
         // The slot names an existing HttpOnly cookie. Imported sessions may never refresh it.
         ...(onAndroidPage && sessionMode === 'renewable' ? { resumeSlot: readCurrentAccountSlot() ?? '' } : {}),
         userId, organizationId, teamId, apiOrigin, sections: current.current.sections?.json ?? '', sheetFor,
-        ...(clients || isNativeDevRoute(path) || isNativeProjectsRoute(path)
+        ...(clients || isNativeDevRoute(path) || isNativeProjectsRoute(path) || isNativeFamilyRoute(path)
           || isNativeFinanceRoute(path) || isAndroidNativePage(path) ? {
           routeBase: currentTeamPath(),
           teamGoogleReviewURL: new URL(appDocumentPath('/settings/google?reviewChannel=team'), window.location.origin).href,

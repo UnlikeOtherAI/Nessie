@@ -32,15 +32,23 @@ export const planNewChat = (
   return { kind: 'group', agentIds, topic: selection.name.trim() || null, userIds }
 }
 
-/** A helper that opens a home of its own with each person and never joins a group. */
-export const chatsOneToOneOnly = (agent: Pick<AgentRecord, 'dmAddressable' | 'systemManaged'>): boolean =>
-  agent.dmAddressable === true || agent.systemManaged === true
+/**
+ * A helper this person can only chat with one to one: one that opens a home of
+ * its own with each person and never joins a group, and, for anybody but a
+ * parent, every helper, because placing one among several people is a parent's
+ * to do (`POST /api/v1/messaging/channels/conversations`).
+ */
+export const chatsOneToOneOnly = (
+  agent: Pick<AgentRecord, 'dmAddressable' | 'systemManaged'>,
+  viewer: { parent: boolean },
+): boolean => agent.dmAddressable === true || agent.systemManaged === true || !viewer.parent
 
 /**
  * Who New chat offers. People: everyone else in the family who still is. Helpers: the ones
  * the person may already address (`selectAddressableAgents`, the rule
  * `POST /api/v1/messaging/channels/conversations` applies): every helper for a parent, and
- * a person's own Nessie for everybody.
+ * for everybody their own Nessie and the helpers opened to the family
+ * (`memberConversations`), which a child is listed only when a parent allowed them.
  *
  * SEAM (Member rules, `family/w2-rules`): the people and helpers a supervised
  * member (a child) may add are narrowed here and nowhere else — family members

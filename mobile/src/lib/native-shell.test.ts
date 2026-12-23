@@ -78,7 +78,7 @@ test('caches a cold-start push path before the WebView application mounts', () =
     projectShortcuts: true,
     navigationTabs: true,
     screenSections: [...TABS.map((tab) => tab.key), 'finance', 'dev', 'tables',
-      'family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes', 'family-helpers', 'family-safe', 'family-parents', 'family-me'],
+      'family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes', 'family-helpers', 'family-safe', 'family-parents', 'family-me', 'family-help'],
     voiceCall: false,
     scopedVoiceCall: true,
     connectorAuthorizationAcknowledgement: true,
@@ -141,7 +141,7 @@ test('publishes the large-phone landscape form factor after rotation', () => {
     projectShortcuts: true,
     navigationTabs: true,
     screenSections: [...TABS.map((tab) => tab.key), 'finance', 'dev', 'tables',
-      'family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes', 'family-helpers', 'family-safe', 'family-parents', 'family-me'],
+      'family-home', 'family-chat', 'family-lists', 'family-calendar', 'family-notes', 'family-helpers', 'family-safe', 'family-parents', 'family-me', 'family-help'],
     voiceCall: false,
     scopedVoiceCall: true,
     connectorAuthorizationAcknowledgement: true,
@@ -428,6 +428,40 @@ test('only installed Admin pages on an admitted shell reach the hosted route coo
   assert.equal(read({ app: 'family' }), undefined)
   assert.equal(read({ nativeStack: false }), undefined)
   assert.equal(read({ chatApiOrigin: undefined }), undefined)
+})
+
+test('only the family app advertises the family screens, in its stack on iOS and as pages on Android', () => {
+  const base: NativeShellInfo = {
+    appIcon: null, bottomInset: 34, clientId: 'client-id', formFactor: 'phone', pendingPushPath: null,
+    platform: 'ios', voiceCall: false, connectorAuthorizationAcknowledgement: true, fileExport: true,
+    authCallbackUrl: 'nessie-family://auth/callback', app: 'family', nativeFamily: ['home', 'lists', 'bad name', 'home'],
+    nativeStack: true, chatPreview: true, chatApiOrigin: 'https://api.example',
+  }
+  const read = (override: Partial<NativeShellInfo>) => runShellScript(nativeShellInfoScript({
+    ...base, ...override,
+  })).window.__nessieNativeShell as Record<string, unknown>
+  assert.deepEqual(read({}).nativeFamily, ['home', 'lists'])
+  assert.deepEqual(read({ formFactor: 'ipad' }).nativeFamily, ['home', 'lists'])
+  // The work app's own sections stay out of a family build.
+  for (const key of ['nativeClients', 'nativeDev', 'nativeProjects', 'nativeFinance', 'nativeAdmin', 'nativeReleaseNotes']) {
+    assert.equal(read({ nativeClients: ['inbox'], nativeDev: ['work'], nativeProjects: ['menu'],
+      nativeFinance: ['overview'], nativeAdmin: ['agents'] })[key], undefined, key)
+  }
+  assert.equal(read({ app: 'nessie' }).nativeFamily, undefined)
+  assert.equal(read({ nativeStack: false }).nativeFamily, undefined)
+  assert.equal(read({ chatPreview: false }).nativeFamily, undefined)
+  assert.equal(read({ chatApiOrigin: undefined }).nativeFamily, undefined)
+  assert.equal(read({ nativeFamily: [] }).nativeFamily, undefined)
+
+  const android = { platform: 'android' as const, nativeStack: false, chatPreview: false, androidPages: 2 as const }
+  for (const formFactor of ['phone', 'tablet', 'large-phone-landscape'] as const) {
+    const shell = read({ ...android, formFactor })
+    assert.deepEqual(shell.nativeFamily, ['home', 'lists'], formFactor)
+    assert.equal(shell.androidPages, 2)
+    assert.equal(shell.chatApiOrigin, 'https://api.example')
+  }
+  assert.equal(read({ ...android, androidPages: true }).nativeFamily, undefined)
+  assert.equal(read({ ...android, androidPages: true }).androidPages, undefined)
 })
 
 test('advertises nativeProjects on iOS and Android Compose builds', () => {

@@ -58,5 +58,58 @@
   "composer": {
     "family": "Napište rodině. Pomocníka oslovíte přes @",
     "chat": "Zpráva – {{name}}"
+  },
+  "starters": {
+    "title": "Na začátek",
+    "nessie": {
+      "one": "Co je dnes v plánu?",
+      "two": "Přidej mléko na nákupní seznam",
+      "three": "Pomoz mi naplánovat víkend"
+    },
+    "digit": {
+      "one": "Pomoz mi s úkolem z matematiky",
+      "two": "Vysvětli mi zlomky",
+      "three": "Vyzkoušej mě z násobilky"
+    },
+    "lingo": {
+      "one": "Popovídej si se mnou v jazyce, který se učím",
+      "two": "Vyzkoušej mě ze slovíček",
+      "three": "Zkontroluj mi větu"
+    },
+    "atom": {
+      "one": "Proč je nebe modré?",
+      "two": "Navrhni pokus u kuchyňského stolu",
+      "three": "Pomoz mi s úkolem z přírodovědy"
+    },
+    "sage": {
+      "one": "Pomoz mi s úkolem z dějepisu",
+      "two": "Pověz mi o starém Egyptě",
+      "three": "Pomoz mi rozvrhnout sloh"
+    },
+    "coach": {
+      "one": "Pomoz mi naplánovat opakování",
+      "two": "Nevím, kde začít",
+      "three": "Udělej mi plán na tento týden"
+    },
+    "basil": {
+      "one": "Naplánuj večeře na tento týden",
+      "two": "Co uvařit z toho, co máme doma?",
+      "three": "Ukaž mi nákupní seznam"
+    },
+    "tick": {
+      "one": "Co nás čeká tento týden?",
+      "two": "Kryje se tento týden něco?",
+      "three": "Kdo má v sobotu volno?"
+    },
+    "clip": {
+      "one": "Jaké papíry je potřeba brzy vyřídit?",
+      "two": "Připomeň mi školní formulář",
+      "three": "Pomoz mi s dopisem, který mi přišel"
+    },
+    "atlas": {
+      "one": "Najdi nám dovolenou na léto",
+      "two": "Kam bychom mohli jet na víkend?",
+      "three": "Kolik by stál týden u moře?"
+    }
   }
 }

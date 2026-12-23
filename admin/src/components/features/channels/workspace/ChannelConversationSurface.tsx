@@ -50,6 +50,7 @@ import { useConversationMoveDoorway } from './useConversationMoveDoorway'
 import type { AgentSessionHomeState } from './useAgentSessionHome'
 import { ChannelPostRefusal } from '../ChannelPostRefusal'
 import { SupervisionNotice } from '../../supervision/SupervisionNotice'
+import { AgentHoursNotice } from '../../member-rules/AgentHoursNotice'
 import type { WorkThreadComposer } from '../../ticket-work/WorkThreadReadOnlyNotice'
 const ChannelSearchPanel = lazyDoorway(() =>
   import('../ChannelSearchPanel').then((module) => module.ChannelSearchPanel))
@@ -66,7 +67,7 @@ type AgentDmConversations = { activeThreadId: string | null; agent: AgentRecord;
 export interface ChannelConversationSurfaceProps {
   /** An owning editor supplies its own contextual bar over the same conversation. */
   header?: ReactNode
-  emptyState?: ReactNode
+  emptyState?: ReactNode | ((send: (text: string) => void) => ReactNode)
   /** An agent DM's home, shown in place of a feed while no conversation is open. */
   sessionHome?: AgentSessionHomeState | null
   /** An agent DM's conversations as a column below the header, where one fits. */
@@ -323,6 +324,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
 
       {/* A room a supervised member shares with an agent says so to everyone in it. */}
       <SupervisionNotice channelId={activeChannel?.id} />
+      {/* Outside the hours a member's admins set, when the agents here answer again. */}
+      <AgentHoursNotice withAgent={boundAgents.length > 0} />
 
       {/* Below the header, an agent DM's conversations column where one
           stands, beside the sections it lists conversations into. */}
@@ -409,7 +412,8 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                               onSelectStarter={(prompt) => void composer.sendText(prompt)}
                             />
                           </Suspense>
-                        ) : emptyState ?? (unreadChannelId ? (
+                        ) : (typeof emptyState === 'function'
+                          ? emptyState((text) => void composer.sendText(text)) : emptyState) ?? (unreadChannelId ? (
                           <div className="p-5">
                             <div className="admin-card flex flex-wrap items-center gap-3 p-4 text-sm text-[color:var(--tx3)]">
                               <span>{t('messageFeed.unreadInConversations')}</span>

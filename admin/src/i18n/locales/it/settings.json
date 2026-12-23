@@ -1758,7 +1758,12 @@
       "overnight": "Prosegue oltre la mezzanotte fino al giorno dopo.",
       "timeZone": "Fuso orario",
       "loadFailed": "Impossibile caricare gli orari. Riprova.",
-      "saveFailed": "Impossibile salvare. Riprova."
+      "saveFailed": "Impossibile salvare. Riprova.",
+      "back": {
+        "today": "Gli agenti tornano a risponderti alle {{time}}.",
+        "tomorrow": "Gli agenti tornano a risponderti domani alle {{time}}.",
+        "later": "Gli agenti tornano a risponderti {{day}} alle {{time}}."
+      }
     },
     "allowed": {
       "title": "Agenti che può usare",

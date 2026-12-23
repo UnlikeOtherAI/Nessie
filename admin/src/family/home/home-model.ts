@@ -5,6 +5,7 @@ import type { FamilyChat } from '../chat/chat-list'
 import { messageLine } from '../chat/last-line'
 import type { FamilyRecruitKey } from '../helpers/helper-copy'
 import type { ListItem } from '../lists/list-model'
+import { presentationOf, type FamilyPresentation } from '../../navigation/family-sections'
 
 /**
  * What family Home shows, and in which order, decided without a browser
@@ -12,33 +13,42 @@ import type { ListItem } from '../lists/list-model'
  * a section's own data; this file only chooses and orders.
  */
 
-export type HomeViewer = { parent: boolean; supervised: boolean }
+export type HomeViewer = { parent: boolean; supervised: boolean; presentation?: FamilyPresentation }
 
 export type HomeCard =
-  | 'ask' | 'setup' | 'rules' | 'childHelpers' | 'today' | 'helperReplies' | 'shopping' | 'toDo' | 'children'
+  | 'ask' | 'forYou' | 'childHelpers' | 'jobs' | 'today' | 'helperReplies' | 'shopping' | 'toDo' | 'children'
+  | 'addShopping'
 
 /**
- * Above the columns: Ask, and the two lines that come and go (Finish setting
- * up, and that parents set rules). Then a computer's two columns; on a phone
- * they stack, the left column first.
+ * Above the columns: what is asked first (Ask and For you; a child's
+ * helpers). Then a wide screen's two columns; on a phone they stack, the left
+ * column first.
  */
 export type HomeLayout = { top: HomeCard[]; left: HomeCard[]; right: HomeCard[] }
 
 /**
- * A parent: the day and the helpers on the left, the lists and the children
- * on the right. Another grown-up: the same without the children. A child: their
- * helpers first, then the day and the two lists, and nothing about helpers'
- * replies, the Safe or the Parents section.
+ * Home answers what needs the person, then what is happening today
+ * (docs/plans/2026-12-22-family-redesign/people.md → Home). A grown-up: Ask,
+ * For you, the day and the children, then the lists and what helpers said.
+ * A child: their helpers, their jobs and their day, with For you kept short
+ * and one field to add to Shopping. A young child: helpers, jobs and the day,
+ * and nothing else.
  */
 export const homeLayout = (viewer: HomeViewer): HomeLayout => {
-  const top: HomeCard[] = ['ask', 'setup', 'rules']
-  if (viewer.supervised) return { top, left: ['childHelpers', 'today'], right: ['shopping', 'toDo'] }
-  return {
-    top,
-    left: ['today', 'helperReplies'],
-    right: viewer.parent ? ['shopping', 'toDo', 'children'] : ['shopping', 'toDo'],
+  switch (presentationOf(viewer)) {
+    case 'young': return { top: ['childHelpers'], left: ['jobs'], right: ['today'] }
+    case 'child': return { top: ['childHelpers'], left: ['jobs', 'today'], right: ['forYou', 'addShopping'] }
+    case 'grown-up': return {
+      top: ['ask', 'forYou'],
+      left: viewer.parent ? ['today', 'children'] : ['today'],
+      right: ['shopping', 'toDo', 'helperReplies'],
+    }
   }
 }
+
+/** How many rows a Home card shows: fewer, and larger, the younger the reader. */
+export const homeRowLimit = (presentation: FamilyPresentation): number =>
+  presentation === 'young' ? 3 : presentation === 'child' ? 4 : LIST_PREVIEW_LIMIT
 
 export type PartOfDay = 'morning' | 'afternoon' | 'evening'
 
@@ -111,16 +121,17 @@ export type HelperDoor = { helper: HomeHelper; channelId: string | null }
 /**
  * The helpers a child can open from Home, in the order the server lists them:
  * each with the one-to-one chat they already have with it, or none when the
- * server would start one for them (`dmAddressable`, the rule
- * `POST /api/v1/messaging/channels/conversations` applies). A helper they could neither
- * open nor start is left out rather than offered as a button that fails.
+ * server would start one for them (`memberConversations` or `dmAddressable`,
+ * the rule `POST /api/v1/messaging/channels/conversations` applies). A helper they could
+ * neither open nor start is left out rather than offered as a button that fails.
  */
 export const childHelperDoors = (helpers: readonly HomeHelper[], chats: readonly FamilyChat[]): HelperDoor[] =>
   helpers.flatMap((helper): HelperDoor[] => {
     const own = chats.find((chat) => chat.kind === 'helper' && !chat.personalAssistant
       && chat.helpers.length === 1 && chat.helpers[0]!.id === helper.agent.id)
     if (own) return [{ channelId: own.channel.id, helper }]
-    return helper.agent.dmAddressable === true ? [{ channelId: null, helper }] : []
+    return helper.agent.memberConversations === true || helper.agent.dmAddressable === true
+      ? [{ channelId: null, helper }] : []
   })
 
 // ── Lists ──
@@ -168,6 +179,46 @@ export const toDoPicks = (items: readonly ListItem[], meUserId: string, now: Dat
     .map((item, index) => ({ index, item, rank: urgency(item, now) }))
     .sort((left, right) => left.rank - right.rank || left.index - right.index)
     .slice(0, LIST_PREVIEW_LIMIT)
+    .map(({ item }) => item)
+
+// ── Your jobs ──
+
+export type Jobs = { done: number; total: number }
+
+/**
+ * A person's jobs for today, from the To do list: what is given to them and
+ * still open, and what of theirs was ticked today. "2 of 5" counts the second
+ * against both; yesterday's ticks are forgotten.
+ */
+export const jobsOf = (
+  open: readonly ListItem[],
+  ticked: readonly ListItem[],
+  userId: string,
+  now: Date,
+): Jobs => {
+  const today = startOfDay(now)
+  const mine = (item: ListItem) => item.task.assigneeUserId === userId
+  const done = ticked.filter((item) => mine(item) && Date.parse(item.task.updatedAt) >= today).length
+  return { done, total: done + open.filter(mine).length }
+}
+
+/**
+ * The rows "Your jobs" draws: the person's open jobs, overdue and today's
+ * first, with the ones ticked here kept where they stood, at most `limit`.
+ */
+export const jobRows = (
+  open: readonly ListItem[],
+  ticked: readonly ListItem[],
+  tickedHere: ReadonlySet<string>,
+  userId: string,
+  now: Date,
+  limit: number,
+): ListItem[] =>
+  itemsInPlace(open, ticked, tickedHere)
+    .filter((item) => item.task.assigneeUserId === userId)
+    .map((item, index) => ({ index, item, rank: urgency(item, now) }))
+    .sort((left, right) => left.rank - right.rank || left.index - right.index)
+    .slice(0, limit)
     .map(({ item }) => item)
 
 // ── Children ──

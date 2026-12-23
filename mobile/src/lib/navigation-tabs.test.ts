@@ -26,6 +26,7 @@ const familyEntries = [
   { id: 'family-safe', path: '/family/safe', title: 'Trezor' },
   { id: 'family-parents', path: '/family/parents', title: 'Rodiče' },
   { id: 'family-me', path: '/family/me', title: 'Já' },
+  { id: 'family-help', path: '/family/help', title: 'Nápověda' },
 ]
 
 test('native family navigation keeps translated order, native icons and the first four plus More', () => {
@@ -35,6 +36,7 @@ test('native family navigation keeps translated order, native icons and the firs
     ['house', 'home'], ['bubble.left', 'chat-bubble-outline'], ['checklist', 'checklist'],
     ['calendar', 'calendar-today'], ['note.text', 'note'], ['face.smiling', 'sentiment-satisfied'],
     ['lock', 'lock-outline'], ['person.2', 'people-outline'], ['person', 'person-outline'],
+    ['questionmark.circle', 'help-outline'],
   ])
   assert.deepEqual(nativeTabTitles({ channels: 'Channels' }, tabs), tabs)
   const phone = compactNativeTabNavigationState(createNativeTabNavigationState(8, {}, undefined, tabs), 'Více')
@@ -74,8 +76,8 @@ test('native navigation falls back to the appropriate home after reordering', ()
   const family = parseNavigationTabs([...familyEntries.slice(1), familyEntries[0]])!
   const work = parseNavigationTabs(entries)!
   assert.equal(navigationTabIndex(family, 'family-chat'), 0)
-  assert.equal(navigationTabIndex(family, 'unknown'), 8)
-  assert.equal(navigationTabIndex(family, 'channels'), 8)
+  assert.equal(navigationTabIndex(family, 'unknown'), 9)
+  assert.equal(navigationTabIndex(family, 'channels'), 9)
   assert.equal(navigationTabIndex(work, 'unknown'), 2)
   assert.equal(navigationTabIndex(work, 'family-home'), 2)
 })

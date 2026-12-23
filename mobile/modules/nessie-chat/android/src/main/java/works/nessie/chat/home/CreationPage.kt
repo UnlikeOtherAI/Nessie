@@ -100,7 +100,8 @@ private suspend fun PageSession.recipients() = coroutineScope {
     people.await().filter { it.isNull("deactivatedAt") }.sortedBy { it.id != route.user }.map {
         Recipient(it.id, it.directoryName, it.text("email"), false, false, it)
     } + agents.await().filter {
-        it.optBoolean("dmAddressable") || (admin && !it.optBoolean("systemManaged"))
+        it.optBoolean("dmAddressable") || it.optBoolean("memberConversations") ||
+            (admin && !it.optBoolean("systemManaged"))
     }.map {
         Recipient(it.id, it.directoryName, it.text("role"), true, it.text("agentKind") == "personal_assistant" ||
             it.optBoolean("systemManaged") || it.text("visibility") == "private", it)

@@ -18,6 +18,7 @@ import { AgentBrowserGrantSwitch } from '../../browser-cloud/AgentBrowserGrantSw
 import { AgentBrowserPanel } from '../../browser-cloud/AgentBrowserPanel'
 import { AgentAvailableTools } from '../AgentAvailableTools'
 import { AgentClientsChannels } from './AgentClientsChannels'
+import { AgentMemberChatsSwitch } from './AgentMemberChatsSwitch'
 import { AgentEmailSection } from '../AgentEmailSection'
 import { AgentOwnershipState } from '../AgentOwnershipState'
 import { ToolPicker } from '../designer/ToolPicker'
@@ -133,6 +134,9 @@ export const AgentAccessTab = ({ agent, builtIn, canEdit }: AgentAccessTabProps)
               {t(agent.visibility === 'private' ? 'access.privateAgent' : 'access.sharedAgent')}{' '}
               {t('access.visibilityFixed')}
             </p>
+            {/* A shared agent of the team is the only kind with something to open: the rest have a home already. */}
+            {agent.visibility === 'team' && agent.agentKind === 'shared'
+              ? <AgentMemberChatsSwitch agent={agent} /> : null}
           </Section>
           <Section title={t('access.whoMayChange')}>
             <AgentOwnershipState agent={agent} />

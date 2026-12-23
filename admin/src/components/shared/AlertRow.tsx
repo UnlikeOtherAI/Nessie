@@ -14,6 +14,8 @@ type AlertRowProps = {
   accepting?: boolean
   alert: UserAlertRecord
   className?: string
+  /** A surface's own words for an alert; null keeps the row's. */
+  describe?: (alert: UserAlertRecord) => string | null
   onAcceptInvitation?: () => void
   onOpen?: () => void
 }
@@ -252,13 +254,14 @@ export const AlertRow = ({
   accepting = false,
   alert,
   className,
+  describe,
   onAcceptInvitation,
   onOpen,
 }: AlertRowProps) => {
   const { t, i18n } = useTranslation('inbox')
   const unread = alert.readAt === null
   const invite = alert.kind === 'team_invitation' ? alert.metadata : null
-  const description = describeAlert(alert, t, i18n.resolvedLanguage ?? i18n.language)
+  const description = describe?.(alert) ?? describeAlert(alert, t, i18n.resolvedLanguage ?? i18n.language)
 
   return (
     <AlertMessage title={description} unread={unread} className={className} onOpen={onOpen}

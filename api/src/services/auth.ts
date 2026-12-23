@@ -348,6 +348,7 @@ export const buildMeResponse = async (
       teamInterface,
       allowedSections: allowedTeamSections(sectionPolicy),
       supervised: supervision !== null,
+      ageBand: supervision?.ageBand ?? null,
       channelId: null,
       bootstrapMode: false,
       ...(guest ? { standing: 'guest' as const } : {}),

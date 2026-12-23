@@ -26,7 +26,7 @@ export const useSectionFeatures = () => {
   const { t } = useTranslation(family ? 'family-shell' : 'shell', { useSuspense: false })
   const keepsSafe = useSafeKeeper(family && me?.context.supervised !== true
     && !(me?.user.roleIds.some(isAdminRole) ?? false))
-  const { parent, supervised } = familyViewer(me)
+  const { parent, presentation, supervised } = familyViewer(me)
   const order = me?.context.teamId ? me.user.preferences?.navigationSections?.[me.context.teamId] : undefined
   const allowed = me?.context.allowedSections
   const { projects } = useProjectShortcuts()
@@ -34,8 +34,8 @@ export const useSectionFeatures = () => {
     // The menu shows the Safe once membership of the parents' project is known;
     // its address is let through while that read is on its way, and the page
     // waits on the same read (`useSafeProject`) before drawing anything.
-    const current = { keepsSafe: keepsSafe === true, parent, supervised }
-    const reaching = { keepsSafe: keepsSafe !== false, parent, supervised }
+    const current = { keepsSafe: keepsSafe === true, parent, presentation, supervised }
+    const reaching = { keepsSafe: keepsSafe !== false, parent, presentation, supervised }
     if (family) {
       // A family opens its own sections, each to the people it is for.
       const enabled = (section: string | null | undefined) => {
@@ -71,5 +71,5 @@ export const useSectionFeatures = () => {
         isActive: (path: string) => item.isActive(path) && !all.some(shortcut => shortcut.section === 'projects' && shortcut.isActive(path)),
       } : item),
     }
-  }, [allowed, family, keepsSafe, order, parent, projects, supervised, t])
+  }, [allowed, family, keepsSafe, order, parent, presentation, projects, supervised, t])
 }

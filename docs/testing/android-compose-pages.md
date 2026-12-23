@@ -5,8 +5,9 @@ A regular Nessie Android build advertises `androidPages: 2`. The app and the hos
 user actions and request cancellation. On a returning launch it can restore the selected session
 and open a native route without a document. Once Admin mounts it owns navigation and renewal.
 No preview flag is needed. Test phones, large phones in landscape and tablets. The v1 matcher remains
-for older installations. Family, unsupported addresses, a different API origin and explicit
-web presentation keep their existing presenter.
+for older installations. Family addresses outside `packages/screen-bar/src/family.ts`,
+unsupported addresses, a different API origin and explicit web presentation keep their
+existing presenter.
 
 ## Launch
 
@@ -87,8 +88,9 @@ check that the same controls remain reachable.
 ## Isolated device fixture
 
 The Gradle project in `mobile/test/android-pages` uses the production Compose sources and the
-same string generator and design system. The debug app `works.nessie.pagesprobe` has no network
-permission. A synthetic team answers the page requests. The first Alerts request fails once.
+same string generator and design system. A synthetic team inside the debug app
+`works.nessie.pagesprobe` answers the page requests, and the app reaches the network only for
+[the family walk](focused-gates/family-native.md#android). The first Alerts request fails once.
 The fixture does not test Expo, WebView, real authentication or server writes. Keep the fixture
 separate from installed Nessie builds. Run the Android fixture through Builderella with
 Gradle 8.14.3, JDK 17 and Android SDK 36.

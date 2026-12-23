@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { TabBar } from '../../components/primitives/TabBar'
 import { TeamSwitcher } from '../../layouts/admin-shell/TeamSwitcher'
 import { nativeTeamInterface } from '../../lib/native-shell'
+import { FAMILY_SECTIONS, familyViewer, presentationOf } from '../../navigation/family-sections'
 import { teamsFromMe } from '../../lib/teams'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useAuthSession } from '../../providers/AuthSessionProvider'
@@ -41,11 +42,16 @@ export const LanguageCard = () => {
   )
 }
 
+const HELP_PATH = FAMILY_SECTIONS.find((entry) => entry.id === 'help')!.path
+
 /**
- * Account actions. The installed Family app can switch among families.
+ * Account actions. The installed Family app can switch among families. Help
+ * is here as well as in the navigation; a young child's three places leave it
+ * to the grown-up beside them.
  */
 export const AccountCard = () => {
   const { t } = useTranslation('family-me')
+  const { t: shellT } = useTranslation('family-shell')
   const { me, logout } = useAuthSession()
   const navigate = useOpenRoute()
   const installedFamily = nativeTeamInterface() === 'family'
@@ -61,6 +67,11 @@ export const AccountCard = () => {
         </div>
       ) : null}
       <div className="fme-actions">
+        {presentationOf(familyViewer(me)) === 'young' ? null : (
+          <FamilyButton data-testid="fme-help" onClick={() => void navigate(HELP_PATH)} tone="quiet">
+            {shellT('sections.help')}
+          </FamilyButton>
+        )}
         <FamilyButton
           onClick={() => void logout().then((outcome) => navigate(outcome === 'switched' ? '/' : '/login', { replace: true }))}
           tone="quiet"

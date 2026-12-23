@@ -17,6 +17,7 @@ const familyTabs: TabDef[] = [
   { key: 'family-safe', title: '', path: '/family/safe', sfSymbol: 'lock', materialIcon: 'lock-outline' },
   { key: 'family-parents', title: '', path: '/family/parents', sfSymbol: 'person.2', materialIcon: 'people-outline' },
   { key: 'family-me', title: '', path: '/family/me', sfSymbol: 'person', materialIcon: 'person-outline' },
+  { key: 'family-help', title: '', path: '/family/help', sfSymbol: 'questionmark.circle', materialIcon: 'help-outline' },
 ]
 
 /**

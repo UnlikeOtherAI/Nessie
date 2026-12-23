@@ -2,6 +2,7 @@ import { nativeAdminPage } from './admin'
 import { nativeFinanceSection } from './finance'
 import { nativeClientsSectionOf } from './clients'
 import { devSectionForLayout } from './dev'
+import { isNativeFamilyAddress } from './family'
 import { projectsSectionForLayout } from './projects'
 import { hasAllowedNativeQuery, isNativeInboxPath, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './chat-location'
 
@@ -40,6 +41,8 @@ export function isComposePage(address: string, besideList = false): boolean {
   } catch { return false }
   if (nativeFinanceSection(address, besideList)) return true
   if (nativeAdminPage(address) || isComposeSheet(address)) return true
+  // A family address is its section's screen or the page's own; no other rule reads it.
+  if (path === '/family' || path.startsWith('/family/')) return isNativeFamilyAddress(address) !== null
   if (path === '/comms/newsletter/forms' && query === 'new=1') return true
   // Only the Compose inbox reads a search term from its own route. Older
   // presenters keep their installed query contract.

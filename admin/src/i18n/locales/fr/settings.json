@@ -1758,7 +1758,12 @@
       "overnight": "Se poursuit après minuit jusqu’au lendemain.",
       "timeZone": "Fuseau horaire",
       "loadFailed": "Impossible de charger les horaires. Réessayez.",
-      "saveFailed": "Impossible d’enregistrer. Réessayez."
+      "saveFailed": "Impossible d’enregistrer. Réessayez.",
+      "back": {
+        "today": "Les agents vous répondent à nouveau à {{time}}.",
+        "tomorrow": "Les agents vous répondent à nouveau demain à {{time}}.",
+        "later": "Les agents vous répondent à nouveau {{day}} à {{time}}."
+      }
     },
     "allowed": {
       "title": "Agents autorisés",

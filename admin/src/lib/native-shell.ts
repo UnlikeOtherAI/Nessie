@@ -14,7 +14,9 @@ import {
 } from '@nessie/schemas/team-interface'
 
 import { getBaseUrl } from './api-base-url'
-import { isAndroidPage, isComposePage, nativeAdminPage, nativeFinanceSection } from '@nessie/screen-bar'
+import {
+  isAndroidPage, isComposePage, isNativeFamilyAddress, nativeAdminPage, nativeFinanceSection,
+} from '@nessie/screen-bar'
 import { readDesktopPlatform } from './desktop'
 import { invokeDesktop } from './desktop-invoke'
 
@@ -48,6 +50,12 @@ export type NativeShellInfo = {
    */
   nativeProjects?: string[]
   nativeFinance?: string[]
+  /**
+   * The Nessie Family screens this build draws natively, by wire name
+   * (`NativeFamilySection`, navigation/native-family-routes.ts). Only the
+   * Nessie Family app advertises them.
+   */
+  nativeFamily?: string[]
   projectShortcuts?: boolean
   navigationTabs?: boolean
   navigation?: 'sidebar' | 'tabs'
@@ -174,11 +182,30 @@ export const supportsNativeChat = (info = readNativeShellInfo()): boolean =>
 export const supportsConversationSections = (info = readNativeShellInfo()): boolean =>
   info?.channelPanels === 1 && info.conversationSections === 1
 
+/** The Nessie Family app, with the family screens its build draws. It draws none of the work app's. */
+const advertisesFamily = (info: NativeShellInfo | null): boolean =>
+  info?.app === 'family' && Array.isArray(info.nativeFamily)
+  && info.nativeFamily.some(section => typeof section === 'string')
+
 /** Standalone Compose screens use the scoped route grant, without an iOS navigation stack. */
 export function supportsAndroidPages(info = readNativeShellInfo()): boolean {
-  return info?.app === 'nessie' && info.platform === 'android' && matchesNativeApi(info)
+  const family = advertisesFamily(info) && info?.androidPages === 2
+  return (info?.app === 'nessie' || family) && info?.platform === 'android' && matchesNativeApi(info)
     && ((info.androidPages === 1 && info.formFactor === 'phone')
       || (info.androidPages === 2 && ['phone', 'tablet', 'large-phone-landscape'].includes(info.formFactor ?? '')))
+}
+
+/**
+ * The family screens an installed Nessie Family app draws natively: pushed in
+ * the system stack on iOS, drawn as Compose pages on Android. None in the work
+ * app, in a browser, or in a build that is not admitted to the page's API.
+ */
+export const nativeFamilySections = (info = readNativeShellInfo()): ReadonlySet<string> => {
+  if (!info || !advertisesFamily(info)) return new Set()
+  const drawn = info.platform === 'android' ? supportsAndroidPages(info)
+    : info.platform === 'ios' && nativeStackForm(info) !== null
+  if (!drawn) return new Set()
+  return new Set((info.nativeFamily ?? []).filter((section): section is string => typeof section === 'string'))
 }
 
 export function isNativeAdminRoute(address: string, info = readNativeShellInfo()): boolean {
@@ -189,6 +216,11 @@ export function isNativeAdminRoute(address: string, info = readNativeShellInfo()
 }
 
 export function isAndroidNativePage(address: string, info = readNativeShellInfo()): boolean {
+  // A family address is the Nessie Family app's alone, and that app draws nothing else.
+  if (info?.app === 'family' || /^\/family(?:[/?]|$)/.test(address)) {
+    const section = isNativeFamilyAddress(address)
+    return section !== null && info?.platform === 'android' && nativeFamilySections(info).has(section)
+  }
   if ((address === '/projects' || address.startsWith('/projects/'))
     && info?.androidPages === 2 && !info.nativeProjects?.length) return false
   const finance = nativeFinanceSection(address, info?.formFactor === 'tablet')

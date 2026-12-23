@@ -39,6 +39,8 @@ class AndroidPagesModule : Module() {
     override fun definition() = ModuleDefinition {
         Name("NessieAndroidPages")
         Constant("version") { 2 }
+        // The Nessie Family screens this build draws (family/FamilyRoute.kt).
+        Constant("familySections") { FamilySection.nativeSections }
         Function("returning") { origin: String -> returning(origin) }
         // Same private preference file as the launch marker, for the first frame only.
         // Only the shell's reduced theme and published tab labels/paths go here.

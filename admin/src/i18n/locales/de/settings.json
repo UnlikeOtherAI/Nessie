@@ -1757,7 +1757,12 @@
       "overnight": "Geht über Mitternacht in den nächsten Tag.",
       "timeZone": "Zeitzone",
       "loadFailed": "Zeiten konnten nicht geladen werden. Versuchen Sie es erneut.",
-      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut."
+      "saveFailed": "Speichern fehlgeschlagen. Versuchen Sie es erneut.",
+      "back": {
+        "today": "Die Agenten antworten Ihnen wieder ab {{time}} Uhr.",
+        "tomorrow": "Die Agenten antworten Ihnen morgen ab {{time}} Uhr wieder.",
+        "later": "Die Agenten antworten Ihnen wieder am {{day}} ab {{time}} Uhr."
+      }
     },
     "allowed": {
       "title": "Agenten, die sie nutzen dürfen",

@@ -43,6 +43,13 @@
     "privateAgent": "Tohoto agenta může používat jen jeho vlastník.",
     "sharedAgent": "Tohoto agenta může používat každý v týmu.",
     "visibilityFixed": "Vybírá se při vytvoření agenta a nejde to změnit.",
+    "memberChats": {
+      "label": "Lidé v týmu si s ním můžou psát jeden na jednoho",
+      "description": "Každý má s tímto agentem vlastní chat a agent pracuje s tím, co daný člověk vidí. Do chatu s více lidmi ho dál přidává jen vlastník nebo správce organizace.",
+      "readerOn": "Každý v týmu si může otevřít vlastní chat s tímto agentem. Přepíná to vlastník nebo správce organizace.",
+      "readerOff": "Chat s tímto agentem může začít jen jeho vlastník a vlastníci a správci organizace.",
+      "error": "Nepodařilo se změnit, kdo si s tímto agentem může psát."
+    },
     "whoMayChange": "Kdo ho může měnit",
     "clientsChannels": {
       "title": "Kanály v Klientech",

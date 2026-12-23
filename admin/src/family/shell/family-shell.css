@@ -66,13 +66,15 @@
   color: var(--family-muted);
   cursor: pointer;
   font: inherit;
-  font-size: 12px;
+  font-size: calc(12px * var(--family-scale));
   font-weight: 700;
   line-height: 1.2;
 }
 
-.family-nav-item svg { width: 26px; height: 26px; }
+.family-nav-item svg { width: calc(26px * var(--family-scale)); height: calc(26px * var(--family-scale)); }
 .family-nav-item:hover { background: var(--family-soft); }
+/* What waits in a section: the shared unread badge, at the icon's shoulder. */
+.family-nav-count { position: absolute; top: 2px; left: 50%; margin-left: 6px; line-height: 1; pointer-events: none; }
 .family-nav-item[aria-current='page'] { background: var(--family-loch); color: var(--family-blue); }
 .family-nav-item:focus-visible,
 .family-picture-button:focus-visible,
@@ -129,7 +131,7 @@
   background: var(--family-rule);
 }
 
-.family-more-title { margin: 0 4px 6px; font-size: 18px; font-weight: 800; }
+.family-more-title { margin: 0 4px 6px; font-size: calc(18px * var(--family-scale)); font-weight: 800; }
 
 .family-more-row {
   display: flex;
@@ -143,7 +145,7 @@
   color: var(--family-ink);
   cursor: pointer;
   font: inherit;
-  font-size: 17px;
+  font-size: calc(17px * var(--family-scale));
   font-weight: 700;
   text-align: left;
 }
@@ -183,7 +185,7 @@
   /* The shared ScreenHeader's own sizes, at the family's scale. */
   --page-gutter: 32px;
   --page-header-height: 76px;
-  --page-header-title-font-size: 30px;
+  --page-header-title-font-size: calc(30px * var(--family-scale));
 }
 
 /* The header block closes with no rule: the paper is the edge. */
@@ -203,7 +205,7 @@
 .family-frame[data-navigation='single'] .family-page {
   --page-gutter: 18px;
   --page-header-height: 60px;
-  --page-header-title-font-size: 26px;
+  --page-header-title-font-size: calc(26px * var(--family-scale));
 }
 
 .family-frame[data-navigation='single'] .family-page-body { gap: 14px; padding-bottom: 24px; }
@@ -215,14 +217,24 @@
   background: var(--family-card);
 }
 
-.family-card-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 18px; font-weight: 800; }
+/* A child's cards stand on a soft edge, like the buttons do; the place they are in is sunny. */
+:root[data-family-view='child'] .family-card,
+:root[data-family-view='young'] .family-card { border-width: 2px; box-shadow: 0 4px 0 var(--family-line); }
+:root[data-family-view='child'] .family-nav-item[aria-current='page'],
+:root[data-family-view='young'] .family-nav-item[aria-current='page'] { background: var(--family-sun); color: var(--family-ink); }
+:root[data-family-view='child'] .family-page > header h1,
+:root[data-family-view='young'] .family-page > header h1,
+:root[data-family-view='child'] .family-chat-list > header h1,
+:root[data-family-view='young'] .family-chat-list > header h1 { color: var(--family-blue-deep); }
+
+.family-card-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: calc(18px * var(--family-scale)); font-weight: 800; }
 
 .family-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: var(--family-press);
   padding: 0 18px;
   border: 0;
   border-radius: var(--family-radius-pill);
@@ -231,7 +243,7 @@
   color: var(--family-on-colour);
   cursor: pointer;
   font: inherit;
-  font-size: 15px;
+  font-size: calc(15px * var(--family-scale));
   font-weight: 700;
   white-space: nowrap;
   transition: transform 120ms ease, box-shadow 120ms ease;
@@ -262,8 +274,8 @@
   text-align: center;
 }
 
-.family-empty-title { margin: 0; font-size: 20px; font-weight: 800; }
-.family-empty-body { margin: 0; color: var(--family-muted); font-size: 16px; line-height: 1.5; text-wrap: pretty; }
+.family-empty-title { margin: 0; font-size: calc(20px * var(--family-scale)); font-weight: 800; }
+.family-empty-body { margin: 0; color: var(--family-muted); font-size: calc(16px * var(--family-scale)); line-height: 1.5; text-wrap: pretty; }
 
 .family-portrait {
   display: block;
@@ -271,4 +283,29 @@
   border-radius: var(--family-radius-item);
   background: var(--family-loch);
   object-fit: cover;
+}
+
+/* ── The shared dictation button, at the family's press size in a family field ── */
+:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button {
+  width: var(--family-press);
+  height: var(--family-press);
+  flex: none;
+  background: none;
+  color: var(--family-muted);
+  cursor: pointer;
+}
+
+:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button:hover:not(:disabled) {
+  background: var(--family-soft);
+  color: var(--family-ink);
+}
+
+:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button:focus-visible {
+  outline: 3px solid var(--family-blue);
+  outline-offset: 2px;
+}
+
+:root[data-shell='family'] :is(.fhome-ask, .flist-add-field) .voice-dictation-button svg {
+  width: calc(20px * var(--family-scale));
+  height: calc(20px * var(--family-scale));
 }

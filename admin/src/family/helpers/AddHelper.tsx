@@ -17,12 +17,12 @@ type Offer = { key: FamilyRecruitKey; name: string; recruit: NessieRecruitSummar
  * Add a helper: the store in the family look. It lists the helpers Nessie
  * provides that this family has not added yet, from the same shelf and hire
  * the work Agent Store uses (`/api/v1/agents/recruits`), which answers for the family's
- * interface. A grown-up adds one; a child (a supervised member) does not. A
+ * interface. Only a grown-up reaches it (a child's Helpers has no shelf). A
  * helper whose job needs more than talking lists what it will be able to do
  * before the press, and the press allows each thing the person may allow; a
  * parent can allow the rest later from the helper's card.
  */
-export const AddHelper = ({ canAdd, onAdded }: { canAdd: boolean; onAdded: () => void }) => {
+export const AddHelper = ({ onAdded }: { onAdded: () => void }) => {
   const { t } = useTranslation('family-helpers')
   const { t: shellT } = useTranslation('family-shell')
   const recruits = useNessieRecruits()
@@ -67,7 +67,7 @@ export const AddHelper = ({ canAdd, onAdded }: { canAdd: boolean; onAdded: () =>
 
   const actionFor = (offer: Offer) => {
     if (!offer.recruit.available) return <span className="family-helper-note">{t('store.notReady')}</span>
-    if (!canAdd || !offer.recruit.canHire) return null
+    if (!offer.recruit.canHire) return null
     return (
       <FamilyButton
         aria-label={t('store.addNamed', { name: offer.name })}
@@ -84,9 +84,6 @@ export const AddHelper = ({ canAdd, onAdded }: { canAdd: boolean; onAdded: () =>
 
   return (
     <div className="family-helpers-store">
-      {canAdd ? null : <p className="family-helper-note" data-testid="family-helpers-parents-only">
-        {t('store.parentsOnly')}
-      </p>}
       {error ? <p className="family-helpers-error" role="alert">{error}</p> : null}
       <ul className="family-helper-grid" aria-label={t('tabs.add')}>
         {shelf.map(({ key, recruit }) => {
