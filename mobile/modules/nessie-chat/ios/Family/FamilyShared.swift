@@ -134,6 +134,8 @@ struct FamilyViewer: Equatable {
   let userID: String
   /// An owner or admin of the family: a parent.
   let parent: Bool
+  /// The person who made the family: its owner. Everybody else joined by invitation.
+  let madeTheFamily: Bool
   let supervised: Bool
   /// The age band a parent recorded for a child (`under-6` … `16-17`); empty when none.
   let ageBand: String
@@ -158,6 +160,7 @@ struct FamilyViewer: Equatable {
     userID = account["user"].id
     parent = account["user"]["roleIds"].items.contains { $0.text == "owner" || $0.text == "admin" }
     supervised = account["context"]["supervised"].yes
+    madeTheFamily = !supervised && account["user"]["roleIds"].items.contains { $0.text == "owner" }
     ageBand = account["context"]["ageBand"].text
     self.teamID = teamID
     self.teamName = teamName

@@ -1,6 +1,6 @@
 {
   "platforms": ["apple", "android"],
-  "apple": { "modules": ["NessieChatModule"] },
+  "apple": { "modules": ["NessieChatModule", "NessieFamilyModule"] },
   "android": {
     "modules": [
       "works.nessie.chat.NessieChatModule",

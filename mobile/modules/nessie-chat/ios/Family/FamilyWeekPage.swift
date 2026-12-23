@@ -14,7 +14,7 @@ struct FamilyWeekPage: View {
   let newEntryDay: String?
   let navigate: (String) -> Void
   /// Shows the page's own Calendar, where a person connects theirs and chooses what the family sees.
-  let presentWeb: () -> Void
+  let openSettings: () -> Void
 
   private struct Loaded {
     let start: Date
@@ -59,13 +59,13 @@ struct FamilyWeekPage: View {
 
   init(
     api: ChatAPI, viewer: FamilyViewer, newEntryDay: String?, navigate: @escaping (String) -> Void,
-    presentWeb: @escaping () -> Void
+    openSettings: @escaping () -> Void
   ) {
     self.api = api
     self.viewer = viewer
     self.newEntryDay = newEntryDay
     self.navigate = navigate
-    self.presentWeb = presentWeb
+    self.openSettings = openSettings
     let today = FamilyDay.startOfDay(Date())
     let asked = newEntryDay.flatMap { FamilyDay.date(of: $0) }
     _today = State(initialValue: today)
@@ -177,7 +177,7 @@ struct FamilyWeekPage: View {
       groups: groups(days), faces: loaded.faces, who: who, child: child, today: today,
       marked: added.map { "entry:" + $0.id }, wide: wide, add: add, open: open)
     if !viewer.supervised {
-      FamilyCalendarSettingsRow(week: loaded.week, offersCalendar: offersCalendar == true, open: presentWeb)
+      FamilyCalendarSettingsRow(week: loaded.week, offersCalendar: offersCalendar == true, open: openSettings)
     }
   }
 

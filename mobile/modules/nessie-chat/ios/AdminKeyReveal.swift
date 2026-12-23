@@ -2,11 +2,32 @@ import NessieUI
 import SwiftUI
 import UIKit
 
-/// The shown value lives in this view only. The screen snapshot contains the opaque
-/// reference and translated labels. No read happens until a person taps Show or Copy.
+/// A kept secret on the admin's Security sheet: shown and copied through `KeyReveal`, and only
+/// while that sheet still lists it.
 struct AdminKeyReveal: View {
   let api: ChatAPI
   let item: AdminSnapshot.Item
+
+  var body: some View {
+    KeyReveal(api: api, reference: item.id, label: item.label ?? "", word: { item.words?[$0] ?? "" }) {
+      api.isAdminPage && api.path.split(separator: "?").first == "/admin/security"
+        && api.adminScreen?.screen.sheet?.items.contains { $0.id == item.id && $0.kind == .keyReveal } == true
+    }
+  }
+}
+
+/// Show and Copy for one kept secret. The shown value lives in this view only: the screen holds
+/// the opaque reference and translated labels, and no read happens until a person taps Show or
+/// Copy. The server may ask the person to sign in again first; that step is drawn here too.
+struct KeyReveal: View {
+  let api: ChatAPI
+  /// The secret's opaque reference (`sec_…`).
+  let reference: String
+  let label: String
+  /// The screen's own translated words for this control, by name (`show`, `copy`, `denied`…).
+  let word: (String) -> String
+  /// Whether the screen showing this control still stands.
+  let stands: () -> Bool
   @Environment(\.scenePhase) private var scenePhase
   @State private var intent: Intent?
   @State private var job: Job?
@@ -24,17 +45,13 @@ struct AdminKeyReveal: View {
   private enum Job { case reveal, send, verify }
   private let root = "/api/v1/workflows/secrets/"
 
-  private func word(_ key: String) -> String { item.words?[key] ?? "" }
-
   private var active: Bool {
-    !Task.isCancelled && scenePhase == .active && api.isActive && api.isAdminPage
-      && api.path.split(separator: "?").first == "/admin/security"
-      && item.id.range(of: "^sec_[a-f0-9]{32}$", options: .regularExpression) != nil
-      && api.adminScreen?.screen.sheet?.items.contains { $0.id == item.id && $0.kind == .keyReveal } == true
+    !Task.isCancelled && scenePhase == .active && api.isActive
+      && reference.range(of: "^sec_[a-f0-9]{32}$", options: .regularExpression) != nil && stands()
   }
 
   var body: some View {
-    NessieFormField(item.label ?? "") {
+    NessieFormField(label) {
       if let method {
         verification(method)
       } else {
@@ -65,7 +82,7 @@ struct AdminKeyReveal: View {
   @ViewBuilder private var controls: some View {
     if let shown {
       NessieCodeBlock(shown)
-      NessieNotice(word("hidesItself"))
+      NessieNotice(word("hidesItself").replacingOccurrences(of: "{{seconds}}", with: String(hideAfter)))
       NessieButton(word("hide"), variant: .secondary) { self.shown = nil }
     } else {
       NessieButton(word("show"), variant: .secondary) { start(.show) }
@@ -181,7 +198,7 @@ struct AdminKeyReveal: View {
   }
 
   @MainActor private func reveal() async throws {
-    let data = try await api.get(root + item.id + "/reveal", "POST", [:])
+    let data = try await api.get(root + reference + "/reveal", "POST", [:])
     guard active else { return }
     defer { job = nil }
     let seconds = data["hideAfterSeconds"].count

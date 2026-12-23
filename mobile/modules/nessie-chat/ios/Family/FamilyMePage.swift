@@ -1,0 +1,246 @@
+import NessieUI
+import SwiftUI
+
+/// What the Me page reads once: the account, and the person's own settings.
+struct FamilyMe {
+  let account: ChatValue
+  let viewer: FamilyViewer
+  var settings: [String: ChatValue]
+
+  static let colours = ["orange", "blue", "green", "violet", "pink", "sun"]
+  static let keys = ["person.colour", "person.formOfAddress", "calendar.teamVisibility", "person.firstRun"]
+
+  var userID: String { account["user"].id }
+  var name: String { account["user"]["displayName"].text }
+  /// The two languages the family speaks; anything else reads as English.
+  var language: String { account["user"]["preferences"]["language"].text == "cs" ? "cs" : "en-GB" }
+  var families: [ChatValue] { account["uoaTeams"].items.filter { $0["interface"].text == "family" } }
+}
+
+/// `/family/me` — how a person appears to the family and is spoken to: their picture, colour,
+/// what helpers call them and their language; their own email and calendar; and their account.
+/// Everyone has it, children included, and it only ever changes the signed-in person's own.
+struct FamilyMePage: View {
+  let api: ChatAPI
+  let navigate: (String) -> Void
+  let signOut: () -> Void
+  /// Something the whole app draws from changed (the language): the session reads the account again.
+  let accountChanged: () -> Void
+  /// Another of the person's families was picked, by its team.
+  let chooseFamily: (String) -> Void
+
+  @State private var phase: NessieLoadPhase<FamilyMe> = .loading
+  @State private var revision = 0
+  @State private var address = ""
+  @State private var addressState: NessieSaveState = .idle
+  @State private var refusal: String?
+  @State private var leaving = false
+
+  var body: some View {
+    NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { me in
+        Text(familyText("me.subtitle")).nessieText(.label, .inkMuted).nessiePageMargin()
+        if let refusal { FamilyRefusalLine(text: refusal) }
+        FamilyMePicture(api: api, userID: me.userID, name: me.name)
+        colour(me)
+        addressSection
+        language(me)
+        if !me.viewer.supervised {
+          FamilyMeConnections(
+            api: api, visibility: me.settings["calendar.teamVisibility"]?.text ?? "",
+            save: { await write("calendar.teamVisibility", $0, failed: "me.sharing.saveFailed") })
+        }
+        setup(me)
+        account(me)
+      })
+    })
+    .navigationTitle(familyText("me.title"))
+    .nessieConfirm(
+      familyText("me.account.signOut"), isPresented: $leaving, confirmTitle: familyText("me.account.signOut"),
+      cancelTitle: familyText("parents.invite.cancel"), destructive: false
+    ) { signOut() }
+    .task(id: revision) { await load() }
+    // A pause in typing saves what helpers call the person; nothing else is needed.
+    .task(id: address) { await saveAddress() }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.me")
+  }
+
+  private func colour(_ me: FamilyMe) -> some View {
+    NessieSection(familyText("me.colour.title"), footer: familyText("me.colour.hint")) {
+      ForEach(FamilyMe.colours, id: \.self) { colour in
+        NessieChoiceRow(
+          familyText("me.colour.names." + colour), isSelected: me.settings["person.colour"]?.text == colour
+        ) { Task { await write("person.colour", colour, failed: "me.colour.saveFailed") } }
+      }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.me.colour")
+  }
+
+  private var addressSection: some View {
+    NessieSection(familyText("me.address.title")) {
+      NessieFormField(familyText("me.address.label"), help: familyText("me.address.hint")) {
+        NessieTextField(familyText("me.address.placeholder"), text: $address, hasError: addressState == .failed)
+      }
+      .nessiePageMargin()
+      if addressState == .saved {
+        Text(familyText("me.address.saved")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+      } else if addressState == .failed {
+        FamilyRefusalLine(text: familyText("me.address.saveFailed"))
+      }
+    }
+  }
+
+  private func language(_ me: FamilyMe) -> some View {
+    NessieSection(familyText("me.language.title")) {
+      NessieSegmentedControl(
+        familyText("me.language.title"),
+        selection: Binding(get: { me.language }, set: { speak($0) }),
+        options: [NessieOption("en-GB", "English"), NessieOption("cs", "Čeština")]
+      )
+      .nessiePageMargin()
+    }
+  }
+
+  /// "Setting up": the way back into the first steps, finished or not.
+  private func setup(_ me: FamilyMe) -> some View {
+    let finished = FamilySetup.finished(me.settings["person.firstRun"] ?? .null, viewer: me.viewer)
+    return NessieSection(familyText("setup.me.title")) {
+      NessieListRow(
+        familyText(finished ? "setup.me.again" : "setup.me.finish"),
+        subtitle: familyText(finished ? "setup.me.finished" : "setup.me.unfinished"),
+        leading: .icon(.checklist, tone: finished ? .neutral : .accent), accessory: .chevron
+      ) { navigate(FamilyRoute.setup) }
+    }
+  }
+
+  private func account(_ me: FamilyMe) -> some View {
+    NessieSection(familyText("me.account.title")) {
+      if me.families.count > 1 {
+        ForEach(me.families, id: \.["teamId"].text) { family in
+          let here = family["teamId"].text == api.teamID || family["active"].yes
+          NessieListRow(
+            family["label"].text, leading: .icon(.home, tone: here ? .accent : .neutral),
+            accessory: here ? .check : .none, isSelected: here
+          ) { if !here { chooseFamily(family["teamId"].text) } }
+        }
+      }
+      if me.viewer.presentation != .young {
+        NessieListRow(
+          familyText("shell.sections.help"), leading: .icon(.circleHelp, tone: .neutral), accessory: .chevron
+        ) { navigate(FamilyRoute.help) }
+      }
+      NessieListRow(familyText("me.account.signOut"), leading: .icon(.signOut, tone: .neutral)) { leaving = true }
+    }
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("family.me.account")
+  }
+
+  /// The language is the account's: saved there, then the whole app is drawn in it.
+  private func speak(_ language: String) {
+    guard case .loaded(let me) = phase, me.language != language else { return }
+    Task { @MainActor in
+      refusal = nil
+      let saved = (try? await api.get("/api/auth/me/preferences", "PATCH", ["language": language])) != nil
+      guard api.isActive else { return }
+      if saved {
+        accountChanged()
+        revision += 1
+      } else {
+        refusal = familyText("me.loadFailed")
+      }
+    }
+  }
+
+  /// One of the person's own settings, saved as it is chosen; a refusal puts the page back.
+  @MainActor private func write(_ key: String, _ value: String, failed: String) async {
+    guard case .loaded(var me) = phase else { return }
+    let before = me.settings[key]
+    me.settings[key] = .string(value)
+    phase = .loaded(me)
+    refusal = nil
+    let saved = (try? await FamilySettings.write(api, key, value)) != nil
+    guard api.isActive, !saved, case .loaded(var now) = phase else { return }
+    now.settings[key] = before
+    phase = .loaded(now)
+    refusal = familyText(failed)
+  }
+
+  @MainActor private func saveAddress() async {
+    guard case .loaded(let me) = phase else { return }
+    let wanted = address.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard wanted != (me.settings["person.formOfAddress"]?.text ?? "") else { return }
+    try? await Task.sleep(for: .milliseconds(900))
+    guard !Task.isCancelled else { return }
+    guard wanted.count <= 60, !wanted.contains(where: \.isNewline) else {
+      addressState = .failed
+      return
+    }
+    addressState = .saving
+    let value: Any = wanted.isEmpty ? NSNull() : wanted
+    let saved = (try? await FamilySettings.write(api, "person.formOfAddress", value)) != nil
+    guard api.isActive, !Task.isCancelled, case .loaded(var now) = phase else { return }
+    if saved {
+      now.settings["person.formOfAddress"] = wanted.isEmpty ? .null : .string(wanted)
+      phase = .loaded(now)
+    }
+    addressState = saved ? .saved : .failed
+  }
+
+  @MainActor private func load() async {
+    do {
+      async let kept = try? FamilySettings.read(api, FamilyMe.keys)
+      let account = try await api.get("/api/auth/me")
+      let settings = await kept ?? [:]
+      guard !Task.isCancelled, api.isActive else { return }
+      let team = api.teams.first { $0.id == api.teamID }?.label ?? ""
+      let first: Bool
+      if case .loaded = phase { first = false } else { first = true }
+      phase = .loaded(FamilyMe(
+        account: account, viewer: FamilyViewer(account: account, teamID: api.teamID, teamName: team),
+        settings: settings))
+      if first { address = settings["person.formOfAddress"]?.text ?? "" }
+    } catch {
+      guard !Task.isCancelled, api.isActive else { return }
+      if case .loaded = phase { return }
+      phase = .failed(familyText("me.loadFailed"))
+    }
+  }
+}
+
+/// `/family/help` — how Nessie Family works. Each chapter is a page of the family's website,
+/// opened in the phone's browser: the app shows none of it itself. A person is listed the
+/// chapters about what they can open.
+struct FamilyHelpPage: View {
+  @Environment(\.openURL) private var openURL
+  let api: ChatAPI
+
+  @State private var chapters: [FamilyHelp.Chapter] = []
+
+  var body: some View {
+    NessieScreen(surface: .grouped) {
+      Text(familyText("help.subtitle")).nessieText(.label, .inkMuted).nessiePageMargin()
+      NessieSection(footer: familyText("help.opensSite")) {
+        ForEach(chapters) { chapter in
+          NessieListRow(
+            familyText("help.chapters." + chapter.key + ".title"),
+            subtitle: familyText("help.chapters." + chapter.key + ".line"),
+            leading: .icon(.externalLink, tone: .neutral)
+          ) {
+            if let page = FamilyHelp.page(chapter, language: chatLocale().identifier) { openURL(page) }
+          }
+        }
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityIdentifier("family.help")
+    }
+    .navigationTitle(familyText("help.title"))
+    .task {
+      guard let viewer = try? await FamilyViewer.load(api) else { return }
+      let keeps = await FamilySafeAccess.keeps(api, viewer: viewer)
+      guard !Task.isCancelled, api.isActive else { return }
+      chapters = FamilyHelp.shown(to: viewer, menu: FamilyMenu.of(viewer, keepsSafe: keeps))
+    }
+  }
+}

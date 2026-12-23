@@ -42,7 +42,6 @@ public final class NessieChatModule: Module {
     // The Projects screens this build draws natively (Projects/ProjectsRoute.swift).
     Constant("projectsSections") { ProjectsSection.nativeSections }
     // The Nessie Family screens this build draws natively (Family/FamilyRoute.swift).
-    Constant("familySections") { FamilySection.nativeSections }
     Function("stackMessage") { (json: String) in
       DispatchQueue.main.async { PhoneStackHost.receive(json) }
     }
@@ -436,7 +435,7 @@ private let localizedChat = OSAllocatedUnfairLock(
   initialState: ChatLocalization(language: "en-GB", resources: nativeStrings))
 
 @discardableResult
-private func updateChatPalette(_ palette: ChatPalette, _ values: [String: String]) -> Bool {
+func updateChatPalette(_ palette: ChatPalette, _ values: [String: String]) -> Bool {
   guard palette.values != values else { return false }
   localizedChat.withLock { copy in
     if let language = values["language"], language != copy.language {

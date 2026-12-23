@@ -108,6 +108,7 @@ enum ChatComposerSheet: String, Identifiable {
 @MainActor struct ChatComposerView: View {
   @EnvironmentObject var palette: ChatPalette
   @Environment(\.scenePhase) private var scenePhase
+  @Environment(\.composerPlaceholder) private var ownPlaceholder
   let api: ChatAPI
   let context: ChatComposerContext
   let navigate: (String) -> Void
@@ -153,6 +154,7 @@ enum ChatComposerSheet: String, Identifiable {
 
   var placeholder: String {
     if context.root != nil { return L("Reply to thread") }
+    if let ownPlaceholder { return ownPlaceholder }
     if context.thread.isEmpty { return L("Start a conversation") }
     if context.channel["type"].text == "dm" {
       return String(format: L("Message %@"), context.channel.label)
@@ -336,5 +338,18 @@ enum ChatComposerSheet: String, Identifiable {
   func stopVoiceNote() {
     guard let file = voice.finish() else { return }
     Task { await model.attach([file]) }
+  }
+}
+
+/// What the message box says while it is empty, when the surface showing it has its own words for that: a
+/// family's chats say "Message the family". Nil keeps the box's own line.
+private struct ComposerPlaceholderKey: EnvironmentKey {
+  static let defaultValue: String? = nil
+}
+
+extension EnvironmentValues {
+  var composerPlaceholder: String? {
+    get { self[ComposerPlaceholderKey.self] }
+    set { self[ComposerPlaceholderKey.self] = newValue }
   }
 }

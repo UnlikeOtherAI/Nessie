@@ -89,6 +89,8 @@ for device in $DEVICES; do
     echo "== build"
     run_xcodebuild "$OUT/build.log" "$device" build-for-testing
     FIRST=0
+    # FAMILY_BUILD_ONLY=1 stops here: the screens compile, and nothing is walked.
+    [ -z "${FAMILY_BUILD_ONLY:-}" ] || exit 0
   fi
   echo "== journey on $device"
   xcrun simctl boot "$device" >/dev/null 2>&1 || true

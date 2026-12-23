@@ -3,6 +3,9 @@
 // same catalogue (android/page-copy.gradle). Run it after changing a family string the apps
 // show. `--check` fails when the catalogue is behind the web wording.
 //
+// The few words only the apps say (the sign-in screen, naming a new family, what the app leaves
+// to the website) live in mobile/modules/nessie-chat/family-app.strings.json, under `app.`.
+//
 // Nessie Family is written in British English and Czech (docs/standards/family-shell.md).
 // Every other language the apps ship takes the British wording, as the web section does.
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -17,7 +20,13 @@ const flat = (object, prefix = '') => Object.entries(object).flatMap(([key, valu
   typeof value === 'object' && value !== null ? flat(value, prefix + key + '.') : [[prefix + key, String(value)]])
 
 // The web namespaces the native screens draw, each stored under its own prefix.
-export const FAMILY_NAMESPACES = { 'family-lists': 'lists', 'family-calendar': 'calendar', 'family-chat': 'chat' }
+export const FAMILY_NAMESPACES = {
+  'family-lists': 'lists', 'family-calendar': 'calendar', 'family-chat': 'chat', 'family-home': 'home',
+  'family-helpers': 'helpers', 'family-notes': 'notes', 'family-safe': 'safe', 'family-parents': 'parents',
+  'family-me': 'me', 'family-help': 'help', 'family-setup': 'setup', 'family-shell': 'shell',
+  'family-sign-in': 'signIn',
+}
+const APP_WORDING = 'mobile/modules/nessie-chat/family-app.strings.json'
 
 const copies = new Map()
 for (const locale of WRITTEN) {
@@ -26,6 +35,13 @@ for (const locale of WRITTEN) {
       if (!copies.has(prefix + '.' + key)) copies.set(prefix + '.' + key, {})
       copies.get(prefix + '.' + key)[locale] = value
     }
+  }
+}
+const own = JSON.parse(readFileSync(join(root, APP_WORDING), 'utf8'))
+for (const locale of WRITTEN) {
+  for (const [key, value] of flat(own[locale] ?? {})) {
+    if (!copies.has('app.' + key)) copies.set('app.' + key, {})
+    copies.get('app.' + key)[locale] = value
   }
 }
 

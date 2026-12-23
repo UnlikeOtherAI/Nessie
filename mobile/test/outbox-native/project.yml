@@ -19,6 +19,7 @@ targets:
         excludes:
           # The Expo module and the A2UI renderer need packages this app does without.
           - NessieChatModule.swift
+          - NessieFamilyModule.swift
           - BasicChatSurface.swift
           - "*.podspec"
           - "*.txt"

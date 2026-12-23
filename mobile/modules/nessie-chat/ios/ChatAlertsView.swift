@@ -154,7 +154,7 @@ import SwiftUI
                   .frame(width: 8, height: 8)
                   .padding(.top, 6)
                 VStack(alignment: .leading, spacing: 4) {
-                  Text(describe(alert))
+                  Text(Self.describe(alert))
                     .font(.subheadline.weight(unread ? .semibold : .regular))
                     .foregroundStyle(unread ? palette.text : palette.textMuted)
                     .multilineTextAlignment(.leading)
@@ -208,8 +208,9 @@ import SwiftUI
   }
 }
 
-private extension ChatAlertsView {
-  func describe(_ alert: ChatValue) -> String {
+extension ChatAlertsView {
+  /// What an alert says, in the reader's language. The family's Home shows the same line.
+  static func describe(_ alert: ChatValue) -> String {
     let kind = alert["kind"].text
     let actor = alert["actorDisplayName"].text.isEmpty ? L("Someone") : alert["actorDisplayName"].text
     switch kind {

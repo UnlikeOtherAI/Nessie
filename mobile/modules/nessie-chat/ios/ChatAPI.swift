@@ -323,23 +323,6 @@ extension ChatAPI {
   ) async throws -> (Data, HTTPURLResponse) {
     try await responsePayload(for: req, path: path, allowNotModified: allowNotModified, requestBody: requestBody)
   }
-  func directMessagePath(for user: String) async throws -> String {
-    guard UUID(uuidString: user) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
-    let room = try await get("/api/v1/messaging/dm/" + user, "POST", [:])
-    guard isActive, UUID(uuidString: room.id) != nil else {
-      throw ChatFailure(message: L("Conversation unavailable"))
-    }
-    return "/channels/" + room.id
-  }
-  func agentConversationPath(for agent: String) async throws -> String {
-    guard UUID(uuidString: agent) != nil else { throw ChatFailure(message: L("Conversation unavailable")) }
-    let room = try await get("/api/v1/messaging/channels/conversations", "POST",
-                             ["agentIds": [agent], "userIds": [String]()])
-    guard isActive, UUID(uuidString: room.id) != nil else {
-      throw ChatFailure(message: L("Conversation unavailable"))
-    }
-    return "/channels/" + room.id
-  }
   func bytes(_ path: String) async throws -> Data {
     try await responseData(for: request(path, "GET"), path: path)
   }
