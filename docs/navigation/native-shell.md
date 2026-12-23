@@ -487,7 +487,8 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   as direct children of `.admin-frame` and posts `theme` (with `chromeSource: 'page'`
   and `background` carried atomically alongside the chrome, list, and chat colours)
   plus `bg` for legacy shells: on mount (`useLayoutEffect`), on a `data-theme`
-  change, on an organisation-palette change and on a focus toggle.
+  or `data-device-appearance` change, on a navigation layout change, on an
+  organisation-palette change and on a focus toggle.
   `admin/src/styles.css` lists those probes in every chrome and focus work-surface
   rule (outside the 300ms transition block), so a theme or focus toggle delivers
   the complete final target palette in one message and the native shell animates

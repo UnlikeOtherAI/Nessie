@@ -67,6 +67,9 @@ A family team's `data-shell='family'` tokens and shared parts follow [the family
   readable link foreground. Focus mode retains its neutral selection. These roles
   follow the visually inspected Slack reference with about two RGB steps of
   separation, using flat navigation tokens instead of copying its gradient.
+  On single-column phones, Classic follows the device appearance. Its dark
+  list and work surface are charcoal, with plum on the header and creation
+  action. Its light list, work surface and header are white.
   Shared typography and each person’s text-size preference remain unchanged. The Appearance swatch and hosted
   sign-in use the same white content palette. System follows Midnight in dark
   mode and Daylight in light mode after appearance resolution, and hosted sign-in

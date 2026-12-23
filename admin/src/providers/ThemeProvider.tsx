@@ -223,14 +223,16 @@ export const ThemeProvider = ({ children, renderPending, teamAppearance = true }
     if (teamAppearance) writeOrganizationThemeCss(cachedCss)
 
     document.documentElement.dataset.theme = applied
+    document.documentElement.dataset.deviceAppearance = systemDark ? 'dark' : 'light'
     document.documentElement.dataset.shell = shell
     if (teamAppearance) writeAppliedTheme(applied)
     document.documentElement.dataset.appearance = 'ready'
     setPaintedScope(scope)
-  }, [applied, appearancePending, effective, savedEvaluated, customTheme, scope, paintedScope, shell, teamAppearance])
+  }, [applied, appearancePending, effective, savedEvaluated, customTheme, scope, paintedScope,
+    shell, systemDark, teamAppearance])
 
   useEffect(() => {
-    if (choice !== 'system' || typeof window === 'undefined') return undefined
+    if ((choice !== 'system' && choice !== 'nebula') || typeof window === 'undefined') return undefined
     if (typeof window.matchMedia !== 'function') return undefined
 
     const mediaQuery = window.matchMedia(SYSTEM_THEME_QUERY)

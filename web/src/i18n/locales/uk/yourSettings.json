@@ -26,6 +26,7 @@
       "title": "Змініть вигляд Nessie",
       "items": [
         "Відкрийте <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>, щоб вибрати <strong>Theme</strong> для свого облікового запису.",
+        "Тема <strong>Classic</strong> підлаштовується під налаштування телефона: у темному режимі тло вугільно-сіре, а у світлому — біле.",
         "У розділі <strong>Styles</strong> виберіть <strong>Text size</strong> або <strong>Navigation style</strong>. <strong>Classic</strong> показує розмови агента поруч із чатом. <strong>Tree</strong> показує їх під агентом у лівому меню та відкриває документи як дерево.",
         "Якщо застосунок це підтримує, змініть <strong>App icon</strong> у розділі <strong>Styles</strong>.",
         "Щоб змінити мову Nessie, відкрийте меню облікового запису та виберіть <strong>Language</strong>."

@@ -26,6 +26,7 @@
       "title": "更改 Nessie 的外观",
       "items": [
         "打开 <strong>Your settings</strong> → <strong>Appearance</strong> → <strong>Colours</strong>，为账户选择 <strong>Theme</strong>。",
+        "<strong>Classic</strong>主题会跟随手机的显示设置：深色模式下背景为炭灰色，浅色模式下为白色。",
         "在 <strong>Styles</strong> 下选择 <strong>Text size</strong> 或 <strong>Navigation style</strong>。<strong>Classic</strong> 将代理对话列在聊天旁边。<strong>Tree</strong> 将对话列在左侧菜单的代理下，并以树状打开文档。",
         "应用支持时，在 <strong>Styles</strong> 下更改 <strong>App icon</strong>。",
         "要更改 Nessie 的语言，请打开账户菜单并选择 <strong>Language</strong>。"

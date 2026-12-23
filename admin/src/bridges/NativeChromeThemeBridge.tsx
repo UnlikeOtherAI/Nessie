@@ -153,16 +153,18 @@ export const NativeChromeThemeBridge = () => {
     }
 
     // A theme switch writes `data-theme`; the organisation palette is a
-    // <style> in <head>; focus mode is a class on the frame.
+    // <style> in <head>; the frame carries focus mode and the navigation layout.
     const rootObserver = new MutationObserver(schedule)
-    rootObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-appearance', 'class'] })
+    rootObserver.observe(document.documentElement, {
+      attributes: true, attributeFilter: ['data-theme', 'data-appearance', 'data-device-appearance', 'class'],
+    })
     const headObserver = new MutationObserver((records) => {
       if (touchesOrganizationTheme(records)) schedule()
     })
     headObserver.observe(document.head, { characterData: true, childList: true, subtree: true })
     const frameObserver = new MutationObserver(schedule)
     const frame = document.querySelector(NATIVE_CHROME_PALETTE_SELECTOR)?.parentElement
-    if (frame) frameObserver.observe(frame, { attributes: true, attributeFilter: ['class'] })
+    if (frame) frameObserver.observe(frame, { attributes: true, attributeFilter: ['class', 'data-navigation'] })
     // WebKit can suspend a covered WebView mid-transition while a native sheet is open.
     // Publish the settled list colour when its CSS transition actually finishes.
     let settled: number | undefined

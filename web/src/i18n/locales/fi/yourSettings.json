@@ -26,6 +26,7 @@
       "title": "Muuta Nessien ulkonäköä",
       "items": [
         "Avaa <strong>Asetuksesi</strong> → <strong>Ulkoasu</strong> → <strong>Värit</strong> valitaksesi <strong>Teeman</strong> tilillesi.",
+        "<strong>Classic</strong>-teema noudattaa puhelimen ulkoasuasetusta: tummassa tilassa tausta on hiilenharmaa ja vaaleassa valkoinen.",
         "Valitse <strong>Tyylit</strong>-kohdasta <strong>tekstin koko</strong> tai <strong>navigointityyli</strong>. <strong>Klassinen</strong> näyttää agentin keskustelut chatin vieressä. <strong>Puu</strong> luettelee ne agentin alla vasemmassa valikossa ja avaa asiakirjat puuna.",
         "Jos sovellus tukee sitä, muuta <strong>Sovelluskuvake</strong> kohdassa <strong>Tyylit</strong>.",
         "Vaihda Nessien kieli avaamalla tilivalikko ja valitsemalla <strong>Kieli</strong>."

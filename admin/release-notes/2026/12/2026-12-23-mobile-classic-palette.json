@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Classic follows your phone’s light and dark mode",
+  "changes": [
+    "Dark mode uses a charcoal background with a plum header. Light mode uses a white background."
+  ]
+}

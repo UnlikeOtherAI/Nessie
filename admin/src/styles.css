@@ -639,6 +639,34 @@ a.announcement-strip-link:hover { text-decoration: underline; }
     --scrim-strong 300ms var(--easing-standard);
 }
 
+/* Classic's phone surfaces follow the device appearance. Plum is reserved
+   for dark chrome and actions, with a shared neutral list and page. */
+:root[data-theme="nebula"]:has(.admin-frame[data-navigation="single"]) {
+  --rail: #ffffff;
+  --main: var(--rail);
+  --sb: var(--main);
+  --panel: var(--main);
+  --sb-active: #f1e3f4;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="nebula"]:has(.admin-frame[data-navigation="single"]) {
+    color-scheme: dark;
+    --rail: #3d1645; --main: #1c1d21; --main-hover: #242529;
+    --sb-active: #f1e3f4; --panel: #35363a; --panel-soft: rgba(255, 255, 255, 0.06);
+    --tx: #f5f5f6; --tx2: #c4c4c7; --tx3: #a6a6aa; --muted: var(--tx3);
+    --line: rgba(255, 255, 255, 0.12); --sep: #303136; --border-strong: #505157;
+    --lnk: #9cd5f4; --accent: #ddb7ee; --accent-hover: #e9ccf5;
+    --accent-strong: var(--rail); --accent-soft: rgba(221, 183, 238, 0.16);
+    --on-accent: #2e1132; --surface-inverse: #faf8fc; --surface-inverse-2: #eee9f2;
+    --danger: #ef4444; --danger-text: #fca5a5; --warning: #f59e0b; --warning-text: #fde68a;
+    --success: #22c55e; --executing: var(--success); --success-text: #86efac; --thinking: #c4b5fd;
+    --info: #38bdf8; --info-text: #7dd3fc;
+    --overlay-weak: rgba(255, 255, 255, 0.06); --overlay: rgba(255, 255, 255, 0.1);
+    --overlay-strong: rgba(255, 255, 255, 0.2);
+  }
+}
+
 /* Classic uses the observed plum/lavender reference, offset by about two RGB steps. */
 :root[data-theme="nebula"] {
   --navigation-color-scheme: dark;
@@ -720,7 +748,10 @@ a.announcement-strip-link:hover { text-decoration: underline; }
   .knowledge-sidebar-tree-panel,
   .phone-contextual-root,
   .admin-nav-surface
-):not(:where(.focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *)) {
+):not(:where(
+  .focus-mode, .focus-mode *, .overlays-focus-mode, .overlays-focus-mode *,
+  [data-theme="nebula"]:has(.admin-frame[data-navigation="single"]) *
+)) {
   color-scheme: var(--navigation-color-scheme);
   --rail: var(--navigation-rail);
   --sb: var(--navigation-sb);
