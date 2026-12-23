@@ -86,7 +86,7 @@ enum FamilySafeAccess {
   static func keeps(_ api: ChatAPI, viewer: FamilyViewer) async -> Bool {
     if viewer.supervised { return false }
     if viewer.parent { return true }
-    return ((try? await project(api)) ?? nil) != nil
+    return (try? await project(api)) != nil
   }
 }
 

@@ -1,7 +1,9 @@
 #!/bin/bash
-# Builds the native Nessie Family screens into an app of their own, walks the lists, the calendar and
-# the chats on an iPhone and an iPad simulator, and leaves a picture of every step in .artifacts/shots.
+# Builds the whole native Nessie Family app into a probe app, signs in to the example server
+# (server.mjs) and walks every screen as a parent, another grown-up, a child of ten and a child of
+# six, on an iPhone and an iPad simulator. A picture of every step is left in .artifacts/shots.
 # Run on a Mac with Xcode, XcodeGen and Node: mobile/test/family-native/run.sh
+# FAMILY_ONLY="FamilySignInTests FamilyHomeTests/testHome" walks only those.
 set -euo pipefail
 export PATH="$HOME/.homebrew/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 cd "$(dirname "$0")"
@@ -82,6 +84,9 @@ why_failed() {
     --predicate 'process == "FamilyProbe" AND messageType >= 16' 2>/dev/null | tail -30 | cut -c1-400 || true
 }
 
+ONLY=()
+for name in ${FAMILY_ONLY:-}; do ONLY+=("-only-testing:FamilyProbeTests/$name"); done
+
 FAILED=0
 FIRST=1
 for device in $DEVICES; do
@@ -98,7 +103,7 @@ for device in $DEVICES; do
   # The software keyboard, not the Mac's.
   xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
   if ! TEST_RUNNER_FAMILY_SHOTS="$OUT/shots" TEST_RUNNER_FAMILY_ORIGIN="http://127.0.0.1:$PORT" \
-    run_xcodebuild "$OUT/test-$device.log" "$device" test-without-building; then
+    run_xcodebuild "$OUT/test-$device.log" "$device" test-without-building ${ONLY[@]+"${ONLY[@]}"}; then
     FAILED=1
     why_failed "$device"
   fi

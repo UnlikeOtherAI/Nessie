@@ -19,8 +19,8 @@ enum FamilySupervision {
 
   /// "Today, 16:20", "Yesterday", "3 Dec".
   static func when(_ instant: String) -> String {
-    guard let at = FamilyDay.instant(instant) else { return "" }
-    return at.formatted(.relative(presentation: .named).locale(chatLocale()))
+    guard let moment = FamilyDay.instant(instant) else { return "" }
+    return moment.formatted(.relative(presentation: .named).locale(chatLocale()))
   }
 }
 

@@ -22,7 +22,7 @@ final class FamilySession: NSObject, ObservableObject {
 
   @Published private(set) var phase: Phase = .starting
   @Published private(set) var problem: Problem?
-  @Published private(set) var me: ChatValue = .null
+  @Published private(set) var account: ChatValue = .null
   /// The family's reader, replaced when the person or the family changes.
   @Published private(set) var api: ChatAPI?
 
@@ -50,7 +50,7 @@ final class FamilySession: NSObject, ObservableObject {
   var viewer: FamilyViewer? {
     guard let api, phase == .signedIn else { return nil }
     let name = api.teams.first { $0.id == api.teamID }?.label ?? ""
-    return FamilyViewer(account: me, teamID: api.teamID, teamName: name)
+    return FamilyViewer(account: account, teamID: api.teamID, teamName: name)
   }
 
   /// Whether this sign-in has just made its family; answers yes once.
@@ -60,7 +60,7 @@ final class FamilySession: NSObject, ObservableObject {
   }
 
   /// The person's other families, for the switcher on Me.
-  var families: [ChatValue] { me["uoaTeams"].items.filter { $0["interface"].text == "family" } }
+  var families: [ChatValue] { account["uoaTeams"].items.filter { $0["interface"].text == "family" } }
 
   // MARK: Starting and renewing
 
@@ -119,7 +119,7 @@ final class FamilySession: NSObject, ObservableObject {
   /// The app came back to the front: access that is about to run out is renewed now.
   func returned() {
     guard phase == .signedIn else { return }
-    let expiry = FamilyGrant(token: token, me: .null, credential: nil).expiry ?? .distantPast
+    let expiry = FamilyGrant(token: token, account: .null, credential: nil).expiry ?? .distantPast
     if expiry.timeIntervalSinceNow < 300 { Task { await renew() } }
   }
 
@@ -138,12 +138,16 @@ final class FamilySession: NSObject, ObservableObject {
     guard phase == .signedOut || phase == .naming else { return }
     phase = .signingIn
     problem = nil
-    let attempt = FamilySignInAttempt()
+    var attempt = FamilySignInAttempt()
     do {
-      let page = try await client.signInPage(attempt, team: team)
+      let page = try await client.signInPage(&attempt, team: team)
       let callback = try await present(page)
       let code = try FamilyAuthClient.code(from: callback, attempt: attempt)
       try await land(try await client.exchange(code: code, attempt: attempt))
+    } catch FamilyAuthFailure.wantsFamily(let wanted) where team == nil {
+      // The sheet again, asking for the family by name; the provider knows the person by now.
+      phase = .signedOut
+      await signIn(team: wanted)
     } catch {
       fail(error)
     }
@@ -155,6 +159,7 @@ final class FamilySession: NSObject, ObservableObject {
     case FamilyAuthFailure.busy: problem = .busy
     case FamilyAuthFailure.refused(let code):
       problem = ["SERVICE_ACCESS_DENIED", "UOA_ROLE_UNRECOGNIZED"].contains(code) ? .noAccess : .refused
+    case FamilyAuthFailure.wantsFamily: problem = .refused
     default: problem = .offline
     }
     if phase != .naming { phase = .signedOut }
@@ -183,18 +188,22 @@ final class FamilySession: NSObject, ObservableObject {
   private func land(_ grant: FamilyGrant) async throws {
     if let credential = grant.credential { store.write(credential) }
     guard let credential = store.read() else { throw FamilyAuthFailure.unreachable }
-    if grant.me["context"]["teamInterface"].text == "family" { return admit(grant) }
+    if grant.account["context"]["teamInterface"].text == "family" { return admit(grant) }
     token = grant.token
-    me = grant.me
+    account = grant.account
     guard let family = families.first else {
       phase = .naming
       return
     }
-    let moved = try await client.choose(
-      organization: family["organizationId"].text, team: family["teamId"].text, token: grant.token,
-      credential: credential)
-    if let next = moved.credential { store.write(next) }
-    admit(moved)
+    do {
+      let moved = try await client.choose(
+        organization: family["organizationId"].text, team: family["teamId"].text, token: grant.token,
+        credential: credential)
+      if let next = moved.credential { store.write(next) }
+      admit(moved)
+    } catch FamilyAuthFailure.refused {
+      throw FamilyAuthFailure.wantsFamily(family["teamId"].text)
+    }
   }
 
   /// The person names their family; the server makes it and the sign-in moves into it.
@@ -203,12 +212,17 @@ final class FamilySession: NSObject, ObservableObject {
     problem = nil
     do {
       let made = try await client.createFamily(name: name, key: familyKey, token: token)
-      let moved = try await client.choose(
-        organization: made.organization, team: made.team, token: token, credential: credential)
-      if let next = moved.credential { store.write(next) }
       familyKey = UUID().uuidString
       newFamily = true
-      admit(moved)
+      do {
+        let moved = try await client.choose(
+          organization: made.organization, team: made.team, token: token, credential: credential)
+        if let next = moved.credential { store.write(next) }
+        admit(moved)
+      } catch FamilyAuthFailure.refused {
+        // The provider wants the person there before it lets them into the new family.
+        await signIn(team: made.team)
+      }
     } catch {
       fail(error)
     }
@@ -243,9 +257,9 @@ final class FamilySession: NSObject, ObservableObject {
 
   private func admit(_ grant: FamilyGrant) {
     token = grant.token
-    me = grant.me
-    let context = grant.me["context"]
-    let user = grant.me["user"].id
+    account = grant.account
+    let context = grant.account["context"]
+    let user = grant.account["user"].id
     let generation = [Self.owner, user, context["teamId"].text].joined(separator: ".")
     if api?.generation != generation { retire() }
     let teams = families.map {
@@ -277,7 +291,7 @@ final class FamilySession: NSObject, ObservableObject {
     retire()
     if reason != nil { store.clear() }
     token = ""
-    me = .null
+    account = .null
     problem = reason
     phase = .signedOut
   }

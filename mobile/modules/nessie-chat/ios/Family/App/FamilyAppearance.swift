@@ -13,14 +13,14 @@ enum FamilyAppearance {
         "surface": "#12161f", "card": "#1b2130", "text": "#f3efe7", "textMuted": "#9aa3b5",
         "divider": "#2a3142", "controlSurface": "#232a3a", "accent": "#5b9dff", "onAccent": "#0b172a",
         "contentAccent": "#5b9dff", "contentOnAccent": "#0b172a", "link": "#5b9dff",
-        "contentSelection": "#17304f", "success": "#2fd3aa", "danger": "#ff6a6a",
+        "contentSelection": "#17304f", "success": "#2fd3aa", "danger": "#ff6a6a"
       ]
     } else {
       values = [
         "surface": child ? "#fff0c9" : "#fff7ec", "card": "#ffffff", "text": "#0b172a", "textMuted": "#5d6779",
         "divider": child ? "#f3d28a" : "#f0e2cc", "controlSurface": "#f3f5f9", "accent": "#0266fa",
         "onAccent": "#ffffff", "contentAccent": "#0266fa", "contentOnAccent": "#ffffff", "link": "#0149b8",
-        "contentSelection": "#e3f1ff", "success": "#06bc90", "danger": "#c62828",
+        "contentSelection": "#e3f1ff", "success": "#06bc90", "danger": "#c62828"
       ]
     }
     // One paper from the status bar to the home indicator: the bars are the page's own colour.

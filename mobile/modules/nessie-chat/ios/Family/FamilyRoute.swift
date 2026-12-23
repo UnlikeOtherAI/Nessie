@@ -12,7 +12,7 @@ enum FamilySection: String, CaseIterable {
   case notes, note
   case safe
   case parents, people, plan, child, childChat, childMemories
-  case me, help, setup
+  case myself, help, setup
 }
 
 /// A family address: which screen owns it, and its parsed parts.
@@ -66,7 +66,7 @@ struct FamilyRoute: Equatable {
     case .notes, .note: return familyText("shell.sections.notes")
     case .safe: return familyText("shell.sections.safe")
     case .parents, .people, .plan, .child, .childChat, .childMemories: return familyText("shell.sections.parents")
-    case .me: return familyText("shell.sections.me")
+    case .myself: return familyText("shell.sections.me")
     case .help: return familyText("shell.sections.help")
     case .setup: return familyText("shell.sections.setup")
     }
@@ -84,7 +84,7 @@ struct FamilyRoute: Equatable {
   static let parents = "/family/parents"
   static let people = "/family/parents/people"
   static let plan = "/family/parents/plan"
-  static let me = "/family/me"
+  static let myself = "/family/me"
   static let help = "/family/help"
   static let setup = "/family/setup"
 
@@ -119,7 +119,7 @@ struct FamilyRoute: Equatable {
     case ("notes", 1): return .notes
     case ("notes", 2): return .note
     case ("safe", 1): return .safe
-    case ("me", 1): return .me
+    case ("me", 1): return .myself
     case ("help", 1): return .help
     case ("setup", 1), ("setup", 2): return .setup
     case ("parents", _): return parents(rest)
@@ -158,7 +158,7 @@ enum FamilyAddresses {
       return thread.isEmpty ? FamilyRoute.child(parts[2]) : FamilyRoute.childChat(parts[2], thread)
     case "admin" where parts.count >= 2 && parts[1] == "people": return FamilyRoute.people
     case "admin" where parts.count >= 2 && parts[1] == "billing": return FamilyRoute.plan
-    case "settings" where parts.count == 2 && ["accounts", "profile"].contains(parts[1]): return FamilyRoute.me
+    case "settings" where parts.count == 2 && ["accounts", "profile"].contains(parts[1]): return FamilyRoute.myself
     case "projects" where parts.count == 3 && parts[2] == "docs":
       return asked("pageId").isEmpty ? FamilyRoute.notes : FamilyRoute.note(asked("pageId"))
     case "projects" where parts.count == 3 && parts[2] == "board": return FamilyRoute.lists

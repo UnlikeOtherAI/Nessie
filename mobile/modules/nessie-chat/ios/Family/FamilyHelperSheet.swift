@@ -153,7 +153,7 @@ struct FamilyHelperSheet: View {
 
   @MainActor private func remove() async {
     do {
-      try await api.page("/api/v1/agents/" + agent + "?deleteDocuments=true", "DELETE")
+      try await api.get("/api/v1/agents/" + agent + "?deleteDocuments=true", "DELETE")
       guard api.isActive else { return }
       close(true)
     } catch {

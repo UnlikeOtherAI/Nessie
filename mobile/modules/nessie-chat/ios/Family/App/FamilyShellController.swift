@@ -30,7 +30,7 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
     self.viewer = viewer
     self.palette = palette
     let chrome = FamilyChrome(menu: FamilyMenu.of(viewer, keepsSafe: false))
-    chrome.name = session.me["user"]["displayName"].text
+    chrome.name = session.account["user"]["displayName"].text
     self.chrome = chrome
     bar = UIHostingController(
       rootView: AnyView(LocalizedChatRoot(palette: palette, content: FamilyTabBar(chrome: chrome))))

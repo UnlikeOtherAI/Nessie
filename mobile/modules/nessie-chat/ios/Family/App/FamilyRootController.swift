@@ -29,7 +29,7 @@ final class FamilyRootController: UIViewController {
     paint()
     session.$phase.combineLatest(session.$api).receive(on: DispatchQueue.main)
       .sink { [weak self] _ in self?.render() }.store(in: &watching)
-    session.$me.dropFirst().receive(on: DispatchQueue.main)
+    session.$account.dropFirst().receive(on: DispatchQueue.main)
       .sink { [weak self] _ in self?.paint() }.store(in: &watching)
     NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)
       .sink { [weak self] _ in self?.session.returned() }.store(in: &watching)
@@ -69,7 +69,7 @@ final class FamilyRootController: UIViewController {
 
   /// The language the person chose, or the phone's own; and the paper of who is looking.
   private func paint() {
-    let chosen = session.me["user"]["preferences"]["language"].text
+    let chosen = session.account["user"]["preferences"]["language"].text
     let device = Locale.preferredLanguages.first ?? "en-GB"
     let own = device.hasPrefix("cs") ? "cs" : device.hasPrefix("en-US") ? "en-US" : "en-GB"
     let language = chosen.isEmpty ? own : chosen
@@ -86,7 +86,7 @@ final class FamilyRootController: UIViewController {
       // in any of them is a different app.
       let key = [
         api.generation, String(describing: viewer.presentation), viewer.parent ? "parent" : "",
-        session.me["user"]["preferences"]["language"].text
+        session.account["user"]["preferences"]["language"].text
       ].joined(separator: "/")
       guard key != shellKey else { return }
       shellKey = key

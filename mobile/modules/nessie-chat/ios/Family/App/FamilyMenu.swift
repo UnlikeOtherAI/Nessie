@@ -5,7 +5,7 @@ import UIKit
 
 /// A place the family's tab bar or side column leads to.
 enum FamilyTab: String, CaseIterable, Hashable {
-  case home, chat, lists, calendar, helpers, notes, safe, parents, me, help, more
+  case home, chat, lists, calendar, helpers, notes, safe, parents, myself = "me", help, more
 
   var path: String {
     switch self {
@@ -29,7 +29,7 @@ enum FamilyTab: String, CaseIterable, Hashable {
     case .notes: return .note
     case .safe: return .lock
     case .parents: return .shieldCheck
-    case .me: return .person
+    case .myself: return .person
     case .help: return .circleHelp
     case .more: return .more
     }
@@ -49,14 +49,14 @@ struct FamilyMenu: Equatable {
     case .young:
       return FamilyMenu(tabs: [.home, .helpers, .chat], more: [])
     case .child:
-      return FamilyMenu(tabs: [.home, .helpers, .chat, .lists], more: [.calendar, .notes, .me, .help])
+      return FamilyMenu(tabs: [.home, .helpers, .chat, .lists], more: [.calendar, .notes, .myself, .help])
     case .grownUp:
       // The Safe is for parents and the grown-ups they let in; Parents is for parents. Neither
       // is ever a supervised member's.
       let adult = !viewer.supervised
       let behind: [FamilyTab] = [.helpers, .notes]
         + (adult && (viewer.parent || keepsSafe) ? [.safe] : [])
-        + (adult && viewer.parent ? [.parents] : []) + [.me, .help]
+        + (adult && viewer.parent ? [.parents] : []) + [.myself, .help]
       return FamilyMenu(tabs: [.home, .chat, .lists, .calendar], more: behind)
     }
   }
@@ -107,9 +107,9 @@ struct FamilySideColumn: View {
     NessieScreen(surface: .grouped, width: .full, content: {
       NessiePageHeader(familyText("shell.navigation.logo"))
       NessieSection {
-        ForEach((chrome.menu.tabs + chrome.menu.more).filter { $0 != .me }, id: \.self) { tab in row(tab) }
+        ForEach((chrome.menu.tabs + chrome.menu.more).filter { $0 != .myself }, id: \.self) { tab in row(tab) }
       }
-      NessieSection { row(.me, title: chrome.name.isEmpty ? FamilyTab.me.title : chrome.name) }
+      NessieSection { row(.myself, title: chrome.name.isEmpty ? FamilyTab.myself.title : chrome.name) }
     })
     .familyAppearance(palette)
     .accessibilityIdentifier("family.column")

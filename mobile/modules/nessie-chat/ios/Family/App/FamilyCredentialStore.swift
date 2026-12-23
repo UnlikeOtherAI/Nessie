@@ -14,7 +14,7 @@ struct FamilyCredentialStore {
     let item: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: "works.nessie.family.session",
-      kSecAttrAccount as String: account,
+      kSecAttrAccount as String: account
     ]
     return FamilyCredentialStore(
       read: {
@@ -30,7 +30,7 @@ struct FamilyCredentialStore {
       write: { value in
         let fresh: [String: Any] = [
           kSecValueData as String: Data(value.utf8),
-          kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+          kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         ]
         if SecItemUpdate(item as CFDictionary, fresh as CFDictionary) == errSecItemNotFound {
           SecItemAdd(item.merging(fresh) { _, new in new } as CFDictionary, nil)

@@ -103,12 +103,11 @@ struct FamilyHelpersPage: View {
     NessieSection {
       row(
         name: familyText("chat.nessie"), job: familyText("helpers.nessie.job"), avatar: FamilyHelpers.nessie(.lg),
-        detail: nil
-      ) { open(familyText("chat.nessie")) { try await FamilyHelpers.assistantChat(api).id } }
+        detail: nil, chat: { open(familyText("chat.nessie")) { try await FamilyHelpers.assistantChat(api).id } })
       ForEach(loaded.helpers) { helper in
-        row(name: helper.name, job: helper.job, avatar: helper.avatar(.lg), detail: { opened = helper }) {
-          open(helper.name) { try await FamilyHelpers.chat(with: helper.id, api) }
-        }
+        row(
+          name: helper.name, job: helper.job, avatar: helper.avatar(.lg), detail: { opened = helper },
+          chat: { open(helper.name) { try await FamilyHelpers.chat(with: helper.id, api) } })
       }
     }
     .accessibilityElement(children: .contain)

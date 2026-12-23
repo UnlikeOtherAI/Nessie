@@ -87,8 +87,8 @@ enum FamilyNoteText {
   }
 
   private static func attribute(_ name: String, in attributes: String) -> String {
+    let whole = NSRange(location: 0, length: (attributes as NSString).length)
     guard let pattern = try? NSRegularExpression(pattern: name + #"\s*=\s*"([^"]*)""#, options: .caseInsensitive),
-      let whole = NSRange(location: 0, length: (attributes as NSString).length)
       let match = pattern.firstMatch(in: attributes, range: whole)
     else { return "" }
     return decode((attributes as NSString).substring(with: match.range(at: 1)))
@@ -134,6 +134,7 @@ enum FamilyNoteText {
 
     mutating func apply(_ tag: Tag) {
       if pre, tag.name != "pre" { return }
+      if mark(tag) { return }
       switch tag.name {
       case "p", "div":
         flush()
@@ -164,6 +165,13 @@ enum FamilyNoteText {
           flush()
         }
         pre = !tag.closing
+      default: break
+      }
+    }
+
+    /// The marks inside a line; no for a tag that starts or ends a block.
+    private mutating func mark(_ tag: Tag) -> Bool {
+      switch tag.name {
       case "br": flush()
       case "strong", "b": text += "**"
       case "em", "i": text += "*"
@@ -178,8 +186,9 @@ enum FamilyNoteText {
           links.append(target)
           if !target.isEmpty { text += "[" }
         }
-      default: break
+      default: return false
       }
+      return true
     }
 
     mutating func finished() -> String {

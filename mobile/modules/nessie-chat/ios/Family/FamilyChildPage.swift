@@ -270,11 +270,11 @@ struct FamilyChildSettings: View {
   @MainActor private func load() async {
     async let own = try? api.get("/api/auth/me")
     let read = try? await api.get(child.path("supervision"))
-    let me = await own
+    let account = await own
     guard !Task.isCancelled, api.isActive else { return }
     mark = read
     failed = read == nil
-    let kept = me?["user"]["preferences"]["supervisorAlertKinds"]
+    let kept = account?["user"]["preferences"]["supervisorAlertKinds"]
     alerts = kept.map { $0.isNull ? Self.usual : Set($0.items.map(\.text)).union(["safety"]) } ?? Self.usual
   }
 }

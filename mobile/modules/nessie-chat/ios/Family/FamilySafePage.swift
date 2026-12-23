@@ -55,7 +55,7 @@ struct FamilySafePage: View {
     do {
       async let project = try? FamilySafeAccess.project(api)
       let viewer = try await FamilyViewer.load(api)
-      let found = await project ?? nil
+      let found = await project
       guard !Task.isCancelled, api.isActive else { return }
       phase = .loaded(Loaded(viewer: viewer, projectID: found?.id))
     } catch {

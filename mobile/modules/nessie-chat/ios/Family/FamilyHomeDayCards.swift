@@ -44,7 +44,7 @@ struct FamilyTodayCard: View {
           NessieListRow(
             familyText("home.today.connect"), leading: .icon(.calendar, tone: .info), accessory: .chevron,
             titleLines: 3
-          ) { navigate(FamilyRoute.me) }
+          ) { navigate(FamilyRoute.myself) }
         }
       })
     }

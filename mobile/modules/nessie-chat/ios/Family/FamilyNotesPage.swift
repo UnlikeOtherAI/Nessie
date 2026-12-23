@@ -48,15 +48,15 @@ enum FamilyNotes {
 
   /// "Changed today at 09:30", "Changed on Thursday", "Changed on 3 Dec".
   static func changed(_ instant: String, now: Date = Date()) -> String? {
-    guard let at = FamilyDay.instant(instant) else { return nil }
+    guard let moment = FamilyDay.instant(instant) else { return nil }
     let days = FamilyDay.calendar.dateComponents(
-      [.day], from: FamilyDay.startOfDay(at), to: FamilyDay.startOfDay(now)).day ?? 0
-    if days <= 0 { return familyText("notes.changed.today", ["time": FamilyDay.time(at)]) }
+      [.day], from: FamilyDay.startOfDay(moment), to: FamilyDay.startOfDay(now)).day ?? 0
+    if days <= 0 { return familyText("notes.changed.today", ["time": FamilyDay.time(moment)]) }
     if days < 7 {
-      let day = at.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.wide))
+      let day = moment.formatted(Date.FormatStyle(locale: chatLocale()).weekday(.wide))
       return familyText("notes.changed.day", ["day": day])
     }
-    return familyText("notes.changed.date", ["date": FamilyDay.dayAndMonth(at)])
+    return familyText("notes.changed.date", ["date": FamilyDay.dayAndMonth(moment)])
   }
 }
 

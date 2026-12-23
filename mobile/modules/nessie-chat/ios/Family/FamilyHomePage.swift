@@ -235,7 +235,7 @@ final class FamilyHomeModel: ObservableObject {
               let page = try? await ChatTranscriptPage.read(api, thread: thread, root: nil)
             else { return nil }
             for message in page.messages.reversed() {
-              guard let at = FamilyDay.instant(message["createdAt"].text), at >= since else { return nil }
+              guard let said = FamilyDay.instant(message["createdAt"].text), said >= since else { return nil }
               let agent = message["agentId"].text
               guard message["role"].text != "system", message["rootMessageId"].text.isEmpty,
                 message["deletedAt"].text.isEmpty, !message["restricted"].yes,
@@ -243,7 +243,7 @@ final class FamilyHomeModel: ObservableObject {
               else { continue }
               let text = FamilyChats.plainLine(chatMessageText(message))
               if text.isEmpty { continue }
-              return (at, Reply(channel: chat.id, helper: helper, text: text))
+              return (said, Reply(channel: chat.id, helper: helper, text: text))
             }
             return nil
           }
@@ -317,7 +317,7 @@ struct FamilyHomePage: View {
     .toolbar {
       ToolbarItem(placement: .topBarTrailing) {
         NessieIconButton(.person, label: familyText("home.me"), variant: .plain, size: .compact) {
-          navigate(FamilyRoute.me)
+          navigate(FamilyRoute.myself)
         }
       }
     }

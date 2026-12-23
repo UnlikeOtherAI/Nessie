@@ -181,7 +181,7 @@ struct FamilyNewChatPage: View {
         (viewer.parent || $0["dmAddressable"].yes || $0["memberConversations"].yes)
           && ($0["agentKind"].text == "personal_assistant" || !$0["systemManaged"].yes)
       }
-      let home = await project ?? nil
+      let home = await project
       guard !Task.isCancelled, api.isActive else { return }
       if case .loading = phase {
         chosenPeople = Set(people).intersection(others.map(\.id))

@@ -96,7 +96,7 @@ struct FamilyChildChatPage: View {
         } else {
           NessieRichText(attributed: AttributedString(NessieRichMarkdown(chatMessageText(message)).rendered))
             .textSelection(.enabled)
-          if message["attachmentCount"].count > 0 {
+          if message["attachmentCount"].count >= 1 {
             FamilyChildChatFiles(api: api, base: base, messageID: message.id, opener: opener) {
               refusal = familyText("shell.supervision.reader.loadFailed")
             }

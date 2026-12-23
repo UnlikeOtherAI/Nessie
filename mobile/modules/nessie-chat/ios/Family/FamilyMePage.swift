@@ -38,20 +38,20 @@ struct FamilyMePage: View {
 
   var body: some View {
     NessieScreen(surface: .grouped, onRefresh: { await load() }, content: {
-      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { me in
+      NessieLoadState(phase, skeleton: .detail, retry: { revision += 1 }, content: { mine in
         Text(familyText("me.subtitle")).nessieText(.label, .inkMuted).nessiePageMargin()
         if let refusal { FamilyRefusalLine(text: refusal) }
-        FamilyMePicture(api: api, userID: me.userID, name: me.name)
-        colour(me)
+        FamilyMePicture(api: api, userID: mine.userID, name: mine.name)
+        colour(mine)
         addressSection
-        language(me)
-        if !me.viewer.supervised {
+        language(mine)
+        if !mine.viewer.supervised {
           FamilyMeConnections(
-            api: api, visibility: me.settings["calendar.teamVisibility"]?.text ?? "",
+            api: api, visibility: mine.settings["calendar.teamVisibility"]?.text ?? "",
             save: { await write("calendar.teamVisibility", $0, failed: "me.sharing.saveFailed") })
         }
-        setup(me)
-        account(me)
+        setup(mine)
+        account(mine)
       })
     })
     .navigationTitle(familyText("me.title"))
@@ -66,11 +66,11 @@ struct FamilyMePage: View {
     .accessibilityIdentifier("family.me")
   }
 
-  private func colour(_ me: FamilyMe) -> some View {
+  private func colour(_ mine: FamilyMe) -> some View {
     NessieSection(familyText("me.colour.title"), footer: familyText("me.colour.hint")) {
       ForEach(FamilyMe.colours, id: \.self) { colour in
         NessieChoiceRow(
-          familyText("me.colour.names." + colour), isSelected: me.settings["person.colour"]?.text == colour
+          familyText("me.colour.names." + colour), isSelected: mine.settings["person.colour"]?.text == colour
         ) { Task { await write("person.colour", colour, failed: "me.colour.saveFailed") } }
       }
     }
@@ -92,11 +92,11 @@ struct FamilyMePage: View {
     }
   }
 
-  private func language(_ me: FamilyMe) -> some View {
+  private func language(_ mine: FamilyMe) -> some View {
     NessieSection(familyText("me.language.title")) {
       NessieSegmentedControl(
         familyText("me.language.title"),
-        selection: Binding(get: { me.language }, set: { speak($0) }),
+        selection: Binding(get: { mine.language }, set: { speak($0) }),
         options: [NessieOption("en-GB", "English"), NessieOption("cs", "Čeština")]
       )
       .nessiePageMargin()
@@ -104,8 +104,8 @@ struct FamilyMePage: View {
   }
 
   /// "Setting up": the way back into the first steps, finished or not.
-  private func setup(_ me: FamilyMe) -> some View {
-    let finished = FamilySetup.finished(me.settings["person.firstRun"] ?? .null, viewer: me.viewer)
+  private func setup(_ mine: FamilyMe) -> some View {
+    let finished = FamilySetup.finished(mine.settings["person.firstRun"] ?? .null, viewer: mine.viewer)
     return NessieSection(familyText("setup.me.title")) {
       NessieListRow(
         familyText(finished ? "setup.me.again" : "setup.me.finish"),
@@ -115,10 +115,10 @@ struct FamilyMePage: View {
     }
   }
 
-  private func account(_ me: FamilyMe) -> some View {
+  private func account(_ mine: FamilyMe) -> some View {
     NessieSection(familyText("me.account.title")) {
-      if me.families.count > 1 {
-        ForEach(me.families, id: \.["teamId"].text) { family in
+      if mine.families.count > 1 {
+        ForEach(mine.families, id: \.["teamId"].text) { family in
           let here = family["teamId"].text == api.teamID || family["active"].yes
           NessieListRow(
             family["label"].text, leading: .icon(.home, tone: here ? .accent : .neutral),
@@ -126,7 +126,7 @@ struct FamilyMePage: View {
           ) { if !here { chooseFamily(family["teamId"].text) } }
         }
       }
-      if me.viewer.presentation != .young {
+      if mine.viewer.presentation != .young {
         NessieListRow(
           familyText("shell.sections.help"), leading: .icon(.circleHelp, tone: .neutral), accessory: .chevron
         ) { navigate(FamilyRoute.help) }
@@ -139,7 +139,7 @@ struct FamilyMePage: View {
 
   /// The language is the account's: saved there, then the whole app is drawn in it.
   private func speak(_ language: String) {
-    guard case .loaded(let me) = phase, me.language != language else { return }
+    guard case .loaded(let mine) = phase, mine.language != language else { return }
     Task { @MainActor in
       refusal = nil
       let saved = (try? await api.get("/api/auth/me/preferences", "PATCH", ["language": language])) != nil
@@ -155,10 +155,10 @@ struct FamilyMePage: View {
 
   /// One of the person's own settings, saved as it is chosen; a refusal puts the page back.
   @MainActor private func write(_ key: String, _ value: String, failed: String) async {
-    guard case .loaded(var me) = phase else { return }
-    let before = me.settings[key]
-    me.settings[key] = .string(value)
-    phase = .loaded(me)
+    guard case .loaded(var mine) = phase else { return }
+    let before = mine.settings[key]
+    mine.settings[key] = .string(value)
+    phase = .loaded(mine)
     refusal = nil
     let saved = (try? await FamilySettings.write(api, key, value)) != nil
     guard api.isActive, !saved, case .loaded(var now) = phase else { return }
@@ -168,9 +168,9 @@ struct FamilyMePage: View {
   }
 
   @MainActor private func saveAddress() async {
-    guard case .loaded(let me) = phase else { return }
+    guard case .loaded(let mine) = phase else { return }
     let wanted = address.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard wanted != (me.settings["person.formOfAddress"]?.text ?? "") else { return }
+    guard wanted != (mine.settings["person.formOfAddress"]?.text ?? "") else { return }
     try? await Task.sleep(for: .milliseconds(900))
     guard !Task.isCancelled else { return }
     guard wanted.count <= 60, !wanted.contains(where: \.isNewline) else {

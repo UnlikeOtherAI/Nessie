@@ -238,14 +238,14 @@ struct FamilyLoginSheet: View {
     do {
       if let login {
         let path = secrets + "/" + ClientsLink.segment(login.id)
-        try await api.page(path, "PATCH", fields)
-        if !password.isEmpty { try await api.page(path + "/rotate", "POST", ["value": password]) }
+        try await api.get(path, "PATCH", fields)
+        if !password.isEmpty { try await api.get(path + "/rotate", "POST", ["value": password]) }
       } else {
         fields["name"] = FamilyLogin.secretName(forWhat)
         fields["value"] = password
         fields["scopeType"] = "project"
         fields["scopeId"] = projectID
-        try await api.page(secrets, "POST", fields)
+        try await api.get(secrets, "POST", fields)
       }
       password = ""
       guard api.isActive else { return }

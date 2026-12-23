@@ -55,13 +55,13 @@ struct FamilyPage: View {
     case .list: FamilyListPage(api: api, boardID: route.value(2), navigate: navigate, back: back)
     case .calendar:
       FamilyCalendarPage(
-        api: api, newEntryDay: route.newEntryDay, navigate: navigate, openSettings: { navigate(FamilyRoute.me) })
+        api: api, newEntryDay: route.newEntryDay, navigate: navigate, openSettings: { navigate(FamilyRoute.myself) })
     case .helpers: FamilyHelpersPage(api: api, asked: route.asked("tab"), navigate: navigate)
     case .notes: FamilyNotesPage(api: api, navigate: navigate)
     case .note: FamilyNotePage(api: api, pageID: route.value(2), back: back)
     case .safe: FamilySafePage(api: api, asked: route.asked("tab"))
     case .parents, .people, .plan, .child, .childChat, .childMemories: parents(route)
-    case .me:
+    case .myself:
       FamilyMePage(
         api: api, navigate: navigate, signOut: { action("logout", "") },
         accountChanged: { action("account", "") }, chooseFamily: { action("family", $0) })

@@ -121,11 +121,13 @@ struct FamilyChatManage: ViewModifier {
     error = nil
     defer { busy = false }
     for person in people {
-      if (try? await api.get(room + "/members", "POST", ["userId": person])) != nil { people.remove(person) }
+      let added = (try? await api.get(room + "/members", "POST", ["userId": person])) != nil
+      if added { people.remove(person) }
     }
     for helper in chosenHelpers {
       let path = "/api/v1/agents/" + ClientsLink.segment(helper) + "/bindings"
-      if (try? await api.get(path, "POST", ["channelId": channel.id])) != nil { chosenHelpers.remove(helper) }
+      let added = (try? await api.get(path, "POST", ["channelId": channel.id])) != nil
+      if added { chosenHelpers.remove(helper) }
     }
     guard api.isActive else { return }
     changed()

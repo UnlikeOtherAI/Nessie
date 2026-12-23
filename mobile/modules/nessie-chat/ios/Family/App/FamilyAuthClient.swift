@@ -6,7 +6,7 @@ import Foundation
 /// one that still works.
 struct FamilyGrant {
   let token: String
-  let me: ChatValue
+  let account: ChatValue
   /// Nil when the answer carried none; the stored one stays.
   let credential: String?
 
@@ -36,12 +36,16 @@ enum FamilyAuthFailure: Error, Equatable {
   case unreachable
   /// The person closed the sign-in sheet.
   case cancelled
+  /// The provider wants the person there before it moves the sign-in into this family.
+  case wantsFamily(String)
 }
 
 /// One sign-in attempt: the secret this app keeps and the two values the sign-in page carries.
 struct FamilySignInAttempt {
   let verifier = FamilyAuthClient.random()
   let state = FamilyAuthClient.random()
+  /// The provider the page belongs to (`providerId` of `GET /api/auth/providers`).
+  var provider = ""
 
   /// The S256 challenge of `verifier`, as the provider checks it.
   var challenge: String {
@@ -79,17 +83,18 @@ struct FamilyAuthClient {
   }
 
   /// The page the person signs in on. `team` asks the provider for one family in particular.
-  func signInPage(_ attempt: FamilySignInAttempt, team: String? = nil) async throws -> URL {
+  func signInPage(_ attempt: inout FamilySignInAttempt, team: String? = nil) async throws -> URL {
     let providers = try await send("/api/auth/providers").items
-    guard let provider = providers.first(where: { $0["type"].text == "uoa" && $0["enabled"].yes })
-    else { throw FamilyAuthFailure.refused("PROVIDER_NOT_FOUND") }
+    let provider = providers.first { $0["type"].text == "uoa" && $0["enabled"].yes }?["providerId"].text ?? ""
+    guard !provider.isEmpty else { throw FamilyAuthFailure.refused("PROVIDER_NOT_FOUND") }
+    attempt.provider = provider
     var query = URLComponents()
     query.queryItems = [
       URLQueryItem(name: "codeChallenge", value: attempt.challenge),
       URLQueryItem(name: "redirectUri", value: Self.redirect),
-      URLQueryItem(name: "state", value: attempt.state),
+      URLQueryItem(name: "state", value: attempt.state)
     ] + (team.map { [URLQueryItem(name: "teamHint", value: $0)] } ?? [])
-    let path = "/api/auth/providers/" + ClientsLink.segment(provider.id) + "/authorize?"
+    let path = "/api/auth/providers/" + ClientsLink.segment(provider) + "/authorize?"
       + (query.percentEncodedQuery ?? "")
     guard let page = URL(string: try await send(path)["authorizeUrl"].text), page.scheme == "https"
       || page.host == endpoint.host
@@ -110,18 +115,22 @@ struct FamilyAuthClient {
     return value("code")
   }
 
-  func exchange(code: String, attempt: FamilySignInAttempt, provider: String = "uoa") async throws -> FamilyGrant {
+  func exchange(code: String, attempt: FamilySignInAttempt) async throws -> FamilyGrant {
     try await grant("/api/auth/session", [
-      "providerId": provider, "code": code, "codeVerifier": attempt.verifier, "redirectUri": Self.redirect,
+      "providerId": attempt.provider, "code": code, "codeVerifier": attempt.verifier,
+      "redirectUri": Self.redirect
     ])
   }
 
   func renew(credential: String) async throws -> FamilyGrant {
     do {
       return try await grant("/api/auth/refresh", [:], credential: credential)
-    } catch FamilyAuthFailure.refused {
-      // Any plain no to this credential ends it: a spent or revoked one never works again.
-      throw FamilyAuthFailure.signedOut
+    } catch FamilyAuthFailure.refused(let code) {
+      // A spent, revoked or expired credential never works again, and the provider may want the
+      // person there (`api/src/routes/auth-refresh.ts`). Any other no is asked again later.
+      let over = ["REFRESH_INVALID", "REFRESH_REAUTH_REQUIRED", "NO_REFRESH_TOKEN", "USER_NOT_FOUND",
+        "INTERACTION_REQUIRED", "UNAUTHORIZED"]
+      throw over.contains(code) ? FamilyAuthFailure.signedOut : FamilyAuthFailure.unreachable
     }
   }
 
@@ -148,7 +157,7 @@ struct FamilyAuthClient {
   ) async throws -> FamilyGrant {
     let (data, response) = try await exchange(path, method: "POST", body: body, token: token, credential: credential)
     guard !data["token"].text.isEmpty else { throw FamilyAuthFailure.unreachable }
-    return FamilyGrant(token: data["token"].text, me: data["me"], credential: Self.credential(in: response))
+    return FamilyGrant(token: data["token"].text, account: data["me"], credential: Self.credential(in: response))
   }
 
   private func send(
