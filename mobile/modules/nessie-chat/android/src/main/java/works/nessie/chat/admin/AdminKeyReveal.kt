@@ -95,11 +95,15 @@ private fun KeyActions(session: PageSession, reference: String, label: String, w
                 if (value != null) {
                     NessieCodeBlock(value)
                     NessieNotice(word("hidesItself").replace("{{seconds}}", hideAfter.toString()), tone = NessieTone.Info)
-                    NessieButton(word("hide"), { shown = null }, variant = NessieButtonVariant.Secondary)
-                } else NessieButton(word("show"), { read(false) },
-                    enabled = idle, variant = NessieButtonVariant.Secondary)
-                NessieButton(word(if (copied) "copied" else "copy"), { read(true) },
-                    enabled = idle, variant = NessieButtonVariant.Secondary)
+                }
+                NessieButtonRow {
+                    if (value != null) {
+                        NessieButton(word("hide"), { shown = null }, variant = NessieButtonVariant.Secondary)
+                    } else NessieButton(word("show"), { read(false) },
+                        enabled = idle, variant = NessieButtonVariant.Secondary)
+                    NessieButton(word(if (copied) "copied" else "copy"), { read(true) },
+                        enabled = idle, variant = NessieButtonVariant.Secondary)
+                }
             }
             if (problem.isNotEmpty()) NessieNotice(word(problem), tone = NessieTone.Danger)
         }

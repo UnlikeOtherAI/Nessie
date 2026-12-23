@@ -83,13 +83,17 @@ struct KeyReveal: View {
     if let shown {
       NessieCodeBlock(shown)
       NessieNotice(word("hidesItself").replacingOccurrences(of: "{{seconds}}", with: String(hideAfter)))
-      NessieButton(word("hide"), variant: .secondary) { self.shown = nil }
-    } else {
-      NessieButton(word("show"), variant: .secondary) { start(.show) }
+    }
+    NessieButtonRow {
+      if shown != nil {
+        NessieButton(word("hide"), variant: .secondary) { self.shown = nil }
+      } else {
+        NessieButton(word("show"), variant: .secondary) { start(.show) }
+          .disabled(job != nil)
+      }
+      NessieButton(word(copied ? "copied" : "copy"), variant: .secondary) { start(.copy) }
         .disabled(job != nil)
     }
-    NessieButton(word(copied ? "copied" : "copy"), variant: .secondary) { start(.copy) }
-      .disabled(job != nil)
   }
 
   @ViewBuilder private func verification(_ method: String) -> some View {
