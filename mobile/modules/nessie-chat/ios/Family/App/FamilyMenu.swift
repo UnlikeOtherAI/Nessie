@@ -64,6 +64,20 @@ struct FamilyMenu: Equatable {
   func holds(_ tab: FamilyTab) -> Bool { tabs.contains(tab) || more.contains(tab) }
 }
 
+extension FamilyViewer {
+  /// Whether a screen opens by its address for this person (`familySectionVisible` on the web).
+  /// Nothing of the Safe or of Parents is ever a supervised member's, and Parents is only a
+  /// parent's: such an address lands on Home. A grown-up who was not let into the Safe still
+  /// reaches its page, which says who it is for.
+  func mayOpen(_ section: FamilySection) -> Bool {
+    switch section {
+    case .safe: return !supervised
+    case .parents, .people, .plan, .child, .childChat, .childMemories: return !supervised && parent
+    default: return true
+    }
+  }
+}
+
 /// What the bar and the column draw: the person's menu, where they are and what is waiting.
 @MainActor
 final class FamilyChrome: ObservableObject {

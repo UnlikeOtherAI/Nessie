@@ -127,10 +127,12 @@ struct FamilyChildHelpers: View {
       familyText("shell.memberRules.hours.from"),
       selection: Binding(get: { FamilyHours.date(start) ?? Date() }, set: { setTime("start", $0, kept) }),
       mode: .time)
+      .nessiePageMargin()
     NessieDateField(
       familyText("shell.memberRules.hours.to"),
       selection: Binding(get: { FamilyHours.date(end) ?? Date() }, set: { setTime("end", $0, kept) }),
       mode: .time)
+      .nessiePageMargin()
     if end < start {
       Text(familyText("shell.memberRules.hours.overnight")).nessieText(.footnote, .inkMuted).familyCardBlock()
     }

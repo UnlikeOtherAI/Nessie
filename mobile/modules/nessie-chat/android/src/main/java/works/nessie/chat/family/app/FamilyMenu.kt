@@ -44,6 +44,19 @@ internal enum class FamilyTab(val key: String, val icon: NessieIconName) {
 }
 
 /**
+ * Whether a screen opens by its address for this person (`familySectionVisible` on the web).
+ * Nothing of the Safe or of Parents is ever a supervised member's, and Parents is only a parent's:
+ * such an address lands on Home. A grown-up who was not let into the Safe still reaches its page,
+ * which says who it is for.
+ */
+internal fun FamilyViewer.mayOpen(section: FamilySection): Boolean = when (section) {
+    FamilySection.Safe -> !supervised
+    FamilySection.Parents, FamilySection.People, FamilySection.Plan, FamilySection.Child,
+    FamilySection.ChildChat, FamilySection.ChildMemories -> !supervised && parent
+    else -> true
+}
+
+/**
  * What a person's bar holds and what sits behind More (`FAMILY_NAVIGATION` in
  * `admin/src/navigation/family-sections.ts`). It changes order and number, never what the person
  * may do: a grown-up gets four tabs and More, a child their helpers up front, a young child three

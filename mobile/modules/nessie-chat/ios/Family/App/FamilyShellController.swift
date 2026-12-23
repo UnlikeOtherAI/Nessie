@@ -181,6 +181,8 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
   /// anything else is pushed over the screen that asked.
   func open(_ address: String) {
     guard let path = FamilyAddresses.family(address), let route = FamilyRoute(path: path) else { return }
+    // A screen that is not this person's lands on Home, as it does on the web.
+    guard viewer.mayOpen(route.section) else { return select(.home, userAsked: false) }
     let tab = FamilyTab.allCases.first { $0 != .more && $0.path == ChatPath.pathname(path) }
     if let tab, route.section != .more, chrome.menu.tabs.contains(tab) || (wide && chrome.menu.more.contains(tab)) {
       select(tab, userAsked: false)
@@ -201,7 +203,9 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
     case "back": shown?.popViewController(animated: true)
     case "replace":
       // The screen that asked makes way for the one it made: a new chat for its conversation.
-      guard let stack = shown, let path = FamilyAddresses.family(target), FamilyRoute(path: path) != nil else { return }
+      guard let stack = shown, let path = FamilyAddresses.family(target), let route = FamilyRoute(path: path),
+        viewer.mayOpen(route.section)
+      else { return }
       var screens = stack.viewControllers
       if screens.count > 1, screens.last === screen { screens.removeLast() }
       stack.setViewControllers(screens + [self.screen(path)], animated: true)

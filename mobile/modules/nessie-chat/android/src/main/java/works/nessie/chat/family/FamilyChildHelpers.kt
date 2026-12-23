@@ -145,14 +145,18 @@ internal fun FamilyChildHelpers(session: PageSession, child: FamilyChild) {
                     }
                 }
             }
-            LocalDateTimeRow(
-                session.copy, session.fam("shell.memberRules.hours.from"), FamilyHours.date(start) ?: Date(),
-                { setTime("start", it, kept) }, mode = NessieDateMode.Time,
-            )
-            LocalDateTimeRow(
-                session.copy, session.fam("shell.memberRules.hours.to"), FamilyHours.date(end) ?: Date(),
-                { setTime("end", it, kept) }, mode = NessieDateMode.Time,
-            )
+            NessiePageMargin {
+                LocalDateTimeRow(
+                    session.copy, session.fam("shell.memberRules.hours.from"), FamilyHours.date(start) ?: Date(),
+                    { setTime("start", it, kept) }, mode = NessieDateMode.Time,
+                )
+            }
+            NessiePageMargin {
+                LocalDateTimeRow(
+                    session.copy, session.fam("shell.memberRules.hours.to"), FamilyHours.date(end) ?: Date(),
+                    { setTime("end", it, kept) }, mode = NessieDateMode.Time,
+                )
+            }
             FamilyCardBlock {
                 if (end < start) {
                     NessieText(

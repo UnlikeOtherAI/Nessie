@@ -128,6 +128,22 @@ final class FamilyChildTests: FamilyProbeCase {
     picture("110-grown-up")
   }
 
+  /// What is the parents' opens for nobody else, whatever address asks for it: they land on Home.
+  func testNotTheirs() throws {
+    try server("reset")
+    try open("/family/parents/people", person: "tom")
+    home("Tom")
+    shown(text("Your helpers"))
+    XCTAssertFalse(button("Invite a grown-up").exists)
+    try open("/family/safe", person: "tom")
+    home("Tom")
+    XCTAssertFalse(text("The Safe is for parents and the grown-ups they let in.").exists)
+    try open("/family/parents", person: "jo")
+    home("Jo")
+    XCTAssertFalse(text("Plan and payment").exists)
+    picture("111-not-theirs")
+  }
+
   func testDark() throws {
     try server("reset")
     try open(dark: true)

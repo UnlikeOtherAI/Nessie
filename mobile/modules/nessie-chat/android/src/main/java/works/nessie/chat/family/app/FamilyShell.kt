@@ -47,7 +47,9 @@ internal class FamilyEntry(val id: String, path: String) {
  * beside a side column on a tablet. Kept in step with `FamilyShellController.swift`.
  */
 @Stable
-internal class FamilyNavigation(private var menu: FamilyMenu, private var wide: Boolean) {
+internal class FamilyNavigation(
+    private var menu: FamilyMenu, private var wide: Boolean, private val mayOpen: (FamilySection) -> Boolean,
+) {
     private var serial = 0
     private val stacks = mutableStateMapOf<FamilyTab, List<FamilyEntry>>()
 
@@ -126,6 +128,8 @@ internal class FamilyNavigation(private var menu: FamilyMenu, private var wide: 
     fun open(address: String) {
         val path = FamilyAddresses.family(address) ?: return
         val section = FamilySection.at(path) ?: return
+        // A screen that is not this person's lands on Home, as it does on the web.
+        if (!mayOpen(section)) return select(FamilyTab.Home, userAsked = false)
         val pathname = path.substringBefore('?')
         val tab = FamilyTab.values().firstOrNull { it != FamilyTab.More && it.path == pathname }
         if (tab != null && section != FamilySection.More && (tab in menu.tabs || (wide && tab in menu.more))) {
@@ -219,7 +223,7 @@ internal fun FamilyShell(host: FamilyHost, copy: PageCopy, viewer: FamilyViewer)
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= WIDE_FROM
-        val navigation = remember { FamilyNavigation(menu, wide) }
+        val navigation = remember(viewer) { FamilyNavigation(menu, wide, viewer::mayOpen) }
         LaunchedEffect(menu, wide) { navigation.shape(menu, wide) }
         LaunchedEffect(Unit) {
             menu = FamilyMenu.of(viewer, own.familyKeepsSafe(viewer))

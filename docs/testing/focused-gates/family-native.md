@@ -26,7 +26,7 @@ mobile/test/family-native/run.sh
 
 It builds the whole app into a probe (`FamilyRootController`, the root the
 family variant mounts), makes an iPhone and an iPad simulator for the run and
-walks 36 journeys on each, one device after the other (`Tests/`):
+walks 37 journeys on each, one device after the other (`Tests/`):
 
 - `FamilySignInTests`: signing in on the sign-in sheet and out again, a stored
   sign-in, a spent one, a sign-in that arrives in a team that is no family, a
@@ -39,7 +39,8 @@ walks 36 journeys on each, one device after the other (`Tests/`):
 - `FamilyParentsTests`: Parents, a child's rules and hours, People, Plan, Me,
   another family, the language.
 - `FamilyChildTests`: Home, a helper's chat, a list and the week as a child, a
-  young child's Home and day, the other grown-up, the dark appearance.
+  young child's Home and day, the other grown-up, the parents' addresses
+  asked for by a child and by the other grown-up, the dark appearance.
 
 A step that changes something waits until the example server holds it. Every
 step leaves a picture in `.artifacts/shots` (`phone-` and `pad-`), a failed
@@ -83,4 +84,6 @@ Walk by hand on a phone and a tablet, as a parent, a child and a young child:
   through More, and Back from there returns to More.
 - `tom`: "My week", helpers up front, no Parents or Safe. `mia`: three tabs,
   "My day" with Now, Next, Tomorrow and Ask a grown-up.
+- `--es path /family/parents` as `tom` or `jo`, and `/family/safe` as `tom`,
+  open Home: an address is no way round what the menu leaves out.
 - Sign out returns to the welcome screen; the dark appearance.

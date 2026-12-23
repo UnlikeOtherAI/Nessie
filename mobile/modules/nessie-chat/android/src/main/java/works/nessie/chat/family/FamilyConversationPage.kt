@@ -1,5 +1,6 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -114,6 +115,8 @@ internal fun FamilyConversationPage(session: PageSession, channelId: String, rep
         chat.channel.optBoolean("viewerCanPost", true) && chat.channel.optBoolean("viewerIsMember", true)
     NessieScreen(
         modifier = Modifier.testTag("family.conversation"),
+        // A family chat stands on the page's own colour, as every other family screen does.
+        surface = NessieScreenSurface.Grouped,
         scrolls = chat == null || thread.isEmpty(),
         toast = toast,
         onDismissToast = { toast = null },
@@ -154,7 +157,9 @@ internal fun FamilyConversationPage(session: PageSession, channelId: String, rep
             }
             thread.isEmpty() -> NessieEmptyState(session.copy("Conversation unavailable"))
             else -> {
-                data?.notice?.let { NessiePageMargin { NessieNotice(it, tone = NessieTone.Info) } }
+                data?.notice?.let {
+                    NessiePageMargin(Modifier.padding(vertical = NessieSpace.s8)) { NessieNotice(it, tone = NessieTone.Info) }
+                }
                 val starters = familyStarterKey(chat, helpers).takeIf {
                     replyRoot.isEmpty() && controller.ready && !controller.failed && controller.rows.isEmpty()
                 }
