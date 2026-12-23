@@ -39,7 +39,7 @@ let menuSymbols: [String: String] = [
   "debug": "ladybug", "expand": "arrow.up.left.and.arrow.down.right", "flaskConical": "testtube.2",
   "grip": "line.3.horizontal", "reorder": "line.3.horizontal", "hand": "hand.raised", "health": "waveform.path.ecg",
   "lifecycleStage": "flag", "listTree": "list.bullet.indent", "loader": "arrow.triangle.2.circlepath",
-  "merge": "arrow.triangle.merge", "minus": "minus", "moon": "moon",
+  "merge": "arrow.triangle.merge", "minus": "minus", "moon": "moon", "sun": "sun.max",
   "button": "capsule", "heading": "textformat.size", "image": "photo", "newsletter": "newspaper",
   "spacer": "arrow.up.and.down", "textBlock": "text.alignleft",
   "play": "play", "packageCheck": "shippingbox", "pointer": "cursorarrow", "redo": "arrow.uturn.forward",
