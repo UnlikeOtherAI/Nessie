@@ -13,7 +13,7 @@ struct FamilySetupEmail: View {
 
   var body: some View {
     NessieSection(familyText("setup.email.title"), footer: familyText("setup.email.private")) {
-      Text(familyText("setup.email.lede")).nessieText(.body, .ink).nessiePageMargin()
+      Text(familyText("setup.email.lede")).nessieText(.body, .ink).familyCardBlock()
       FamilyAccounts(api: api, setup: true, connected: { connected = $0 })
     }
     .accessibilityElement(children: .contain)
@@ -35,13 +35,13 @@ struct FamilySetupHelpers: View {
 
   var body: some View {
     NessieSection(familyText("setup.helpers.title"), footer: familyText("setup.helpers.more")) {
-      Text(familyText("setup.helpers.ledeNoAnswers")).nessieText(.body, .ink).nessiePageMargin()
+      Text(familyText("setup.helpers.ledeNoAnswers")).nessieText(.body, .ink).familyCardBlock()
       NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { recruits in
         let listed = FamilySetup.suggested.compactMap { key in
           recruits.first { $0["key"].text == key && !$0["hireAccessRequired"].yes }
         }
         if listed.isEmpty {
-          Text(familyText("setup.helpers.none")).nessieText(.body, .inkMuted).nessiePageMargin()
+          Text(familyText("setup.helpers.none")).nessieText(.body, .inkMuted).familyCardBlock()
         }
         ForEach(listed, id: \.["key"].text) { recruit in row(FamilyShelfOffer(recruit: recruit)) }
       })
@@ -104,7 +104,7 @@ struct FamilySetupPeople: View {
 
   var body: some View {
     NessieSection(familyText("setup.people.title"), footer: familyText("setup.people.supervision")) {
-      Text(familyText("setup.people.lede")).nessieText(.body, .ink).nessiePageMargin()
+      Text(familyText("setup.people.lede")).nessieText(.body, .ink).familyCardBlock()
       NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { loaded in
         ForEach(loaded.roster.members) { member in
           NessieListRow(
@@ -122,7 +122,7 @@ struct FamilySetupPeople: View {
           }
           NessieButton(familyText("parents.people.addChild"), icon: .plus, variant: .tinted) { inviting = .child }
         }
-        .nessiePageMargin()
+        .familyCardBlock()
       })
     }
     .accessibilityElement(children: .contain)

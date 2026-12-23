@@ -134,7 +134,7 @@ internal fun FamilyPeoplePage(session: PageSession) {
                 FamilyPeopleGroup(session, "child", data.people.children, 0) { removing = it }
                 NessieSection(Modifier.testTag("family.people.waiting"), title = session.fam("parents.people.waiting")) {
                     if (data.waiting.isEmpty()) {
-                        NessiePageMargin {
+                        FamilyCardBlock {
                             NessieText(session.fam("parents.people.noneWaiting"), color = NessieColorRole.InkMuted)
                         }
                     }
@@ -207,7 +207,7 @@ private fun FamilyPeopleGroup(
 ) {
     NessieSection(Modifier.testTag("family.people.$role"), title = session.fam("parents.people.groups.$role")) {
         if (people.isEmpty()) {
-            NessiePageMargin { NessieText(session.fam("parents.people.none.$role"), color = NessieColorRole.InkMuted) }
+            FamilyCardBlock { NessieText(session.fam("parents.people.none.$role"), color = NessieColorRole.InkMuted) }
         }
         people.forEachIndexed { index, person ->
             key(person.id) {

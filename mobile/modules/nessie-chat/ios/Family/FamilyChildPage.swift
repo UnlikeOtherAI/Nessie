@@ -111,7 +111,7 @@ struct FamilyChildChats: View {
       ) {
         if chats.isEmpty {
           Text(familyText("shell.supervision.reader.empty", ["name": child.name]))
-            .nessieText(.body, .inkMuted).nessiePageMargin()
+            .nessieText(.body, .inkMuted).familyCardBlock()
         }
         ForEach(chats, id: \.id) { chat in
           NessieListRow(

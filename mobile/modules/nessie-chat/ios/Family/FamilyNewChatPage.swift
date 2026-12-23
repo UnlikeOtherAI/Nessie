@@ -65,7 +65,7 @@ struct FamilyNewChatPage: View {
     let plan = plan(loaded)
     NessieSection(familyText("chat.new.who")) {
       if loaded.people.isEmpty {
-        Text(familyText("chat.new.nobody")).nessieText(.body, .inkMuted).nessiePageMargin()
+        Text(familyText("chat.new.nobody")).nessieText(.body, .inkMuted).familyCardBlock()
       }
       ForEach(loaded.people, id: \.id) { person in
         NessieChoiceRow(

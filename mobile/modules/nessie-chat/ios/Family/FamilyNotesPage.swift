@@ -125,7 +125,7 @@ struct FamilyNotesPage: View {
     let key = "notes.shelf." + shelf.rawValue
     return NessieSection(familyText(key + ".title"), footer: familyText(key + ".who")) {
       if notes.isEmpty {
-        Text(familyText(key + ".empty")).nessieText(.body, .inkMuted).nessiePageMargin()
+        Text(familyText(key + ".empty")).nessieText(.body, .inkMuted).familyCardBlock()
       }
       ForEach(notes, id: \.id) { note in
         let title = note["title"].text

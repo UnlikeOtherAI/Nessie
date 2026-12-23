@@ -237,7 +237,7 @@ private fun FamilySetupEmail(session: PageSession, visibility: String, save: (St
         Modifier.testTag("family.setup.email"), title = session.fam("setup.email.title"),
         footer = session.fam("setup.email.private"),
     ) {
-        NessiePageMargin { NessieText(session.fam("setup.email.lede")) }
+        FamilyCardBlock { NessieText(session.fam("setup.email.lede")) }
         FamilyAccounts(session, setup = true) { connected = it }
     }
     FamilyCalendarSharing(
@@ -260,7 +260,7 @@ private fun FamilySetupHelpers(session: PageSession) {
         Modifier.testTag("family.setup.helpers"), title = session.fam("setup.helpers.title"),
         footer = session.fam("setup.helpers.more"),
     ) {
-        NessiePageMargin { NessieText(session.fam("setup.helpers.ledeNoAnswers")) }
+        FamilyCardBlock { NessieText(session.fam("setup.helpers.ledeNoAnswers")) }
         when {
             recruits == null && read.failed -> NessieErrorState(
                 session.fam("setup.helpers.loadFailed"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
@@ -270,7 +270,7 @@ private fun FamilySetupHelpers(session: PageSession) {
                     recruits.firstOrNull { it.text("key") == key && !it.optBoolean("hireAccessRequired") }
                 }.map(::FamilyShelfOffer)
                 if (listed.isEmpty()) {
-                    NessiePageMargin { NessieText(session.fam("setup.helpers.none"), color = NessieColorRole.InkMuted) }
+                    FamilyCardBlock { NessieText(session.fam("setup.helpers.none"), color = NessieColorRole.InkMuted) }
                 }
                 listed.forEach { asked ->
                     key(asked.key) {
@@ -318,7 +318,7 @@ private fun FamilySetupPeople(session: PageSession) {
         Modifier.testTag("family.setup.people"), title = session.fam("setup.people.title"),
         footer = session.fam("setup.people.supervision"),
     ) {
-        NessiePageMargin { NessieText(session.fam("setup.people.lede")) }
+        FamilyCardBlock { NessieText(session.fam("setup.people.lede")) }
         when {
             data == null && read.failed -> NessieErrorState(
                 session.fam("setup.loadFailed"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
@@ -342,7 +342,7 @@ private fun FamilySetupPeople(session: PageSession) {
                         leading = NessieRowLeading.Icon(NessieIconName.Mail),
                     )
                 }
-                NessiePageMargin {
+                FamilyCardBlock {
                     NessieButtonRow {
                         NessieButton(
                             session.fam("parents.people.inviteGrownUp"), { inviting = FamilyInviteKind.GrownUp },

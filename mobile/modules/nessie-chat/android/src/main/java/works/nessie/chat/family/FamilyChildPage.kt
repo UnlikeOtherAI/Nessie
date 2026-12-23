@@ -110,7 +110,7 @@ private fun FamilyChildChats(session: PageSession, child: FamilyChild) {
                 footer = if (answer.optBoolean("truncated")) session.fam("shell.supervision.reader.truncated") else null,
             ) {
                 if (chats.isEmpty()) {
-                    NessiePageMargin {
+                    FamilyCardBlock {
                         NessieText(
                             session.fam("shell.supervision.reader.empty", "name" to child.name),
                             color = NessieColorRole.InkMuted,

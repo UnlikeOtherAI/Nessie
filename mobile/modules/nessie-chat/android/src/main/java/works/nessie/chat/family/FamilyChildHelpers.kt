@@ -90,7 +90,7 @@ internal fun FamilyChildHelpers(session: PageSession, child: FamilyChild) {
             footer = if (ticked.isEmpty()) session.fam("shell.memberRules.allowed.all")
                 else session.famCount("shell.memberRules.allowed.some", ticked.size),
         ) {
-            FamilyStack {
+            FamilyCardBlock {
                 NessieText(
                     session.fam("shell.memberRules.allowed.description", "name" to child.name),
                     role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted,
@@ -129,7 +129,7 @@ internal fun FamilyChildHelpers(session: PageSession, child: FamilyChild) {
             val start = pending["start"] ?: kept.text("start")
             val end = pending["end"] ?: kept.text("end")
             val zone = kept.text("timeZone")
-            NessiePageMargin {
+            FamilyCardBlock {
                 NessieFormField(session.fam("shell.memberRules.hours.days")) {
                     NessieChipStrip(contentPadding = androidx.compose.foundation.layout.PaddingValues()) {
                         FamilyHours.days.forEach { day ->
@@ -153,7 +153,7 @@ internal fun FamilyChildHelpers(session: PageSession, child: FamilyChild) {
                 session.copy, session.fam("shell.memberRules.hours.to"), FamilyHours.date(end) ?: Date(),
                 { setTime("end", it, kept) }, mode = NessieDateMode.Time,
             )
-            FamilyStack {
+            FamilyCardBlock {
                 if (end < start) {
                     NessieText(
                         session.fam("shell.memberRules.hours.overnight"), role = NessieTextRole.Footnote,

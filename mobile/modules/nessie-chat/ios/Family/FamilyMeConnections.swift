@@ -33,27 +33,30 @@ struct FamilyAccounts: View {
         ) { Task { await load() } }
       } else if let accounts {
         ForEach(accounts, id: \.id) { account in row(account) }
-        if accounts.isEmpty, !setup {
-          Text(familyText(offered.isEmpty ? "me.connections.noProvider" : "me.connections.none"))
-            .nessieText(.body, .inkMuted).nessiePageMargin()
-        }
-        ForEach(Array(offered.enumerated()), id: \.element) { index, provider in
-          NessieButton(
-            familyText((setup ? "setup.email.connectNamed" : "me.connections.connect." + provider), [
-              "name": familyText("setup.email." + provider + ".name")
-            ]),
-            icon: .mail, variant: index == 0 && accounts.isEmpty ? .primary : .secondary, fullWidth: true,
-            isLoading: working
-          ) { ask(provider, capabilities: setup ? Self.wholeAsk[provider] : nil) }
-          .nessiePageMargin()
-        }
-        if setup, offered.isEmpty {
-          Text(familyText("setup.email.notHere")).nessieText(.body, .inkMuted).nessiePageMargin()
+        // Words and buttons share one block, so no hairline falls between two buttons.
+        if !offered.isEmpty || setup || accounts.isEmpty {
+          VStack(alignment: .leading, spacing: NessieSpace.s12) {
+            if accounts.isEmpty, !setup {
+              Text(familyText(offered.isEmpty ? "me.connections.noProvider" : "me.connections.none"))
+                .nessieText(.body, .inkMuted)
+            }
+            ForEach(Array(offered.enumerated()), id: \.element) { index, provider in
+              NessieButton(
+                familyText((setup ? "setup.email.connectNamed" : "me.connections.connect." + provider), [
+                  "name": familyText("setup.email." + provider + ".name")
+                ]),
+                icon: .mail, variant: index == 0 && accounts.isEmpty ? .primary : .secondary, fullWidth: true,
+                isLoading: working
+              ) { ask(provider, capabilities: setup ? Self.wholeAsk[provider] : nil) }
+            }
+            if setup, offered.isEmpty { Text(familyText("setup.email.notHere")).nessieText(.body, .inkMuted) }
+          }
+          .familyCardBlock()
         }
       } else {
         NessieSpinner(familyText("me.connections.loading"))
       }
-      if let failure { FamilyRefusalLine(text: failure) }
+      if let failure { FamilyRefusalLine(text: failure, inCard: true) }
     }
     .disabled(working)
     .task { await load() }

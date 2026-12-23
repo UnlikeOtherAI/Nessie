@@ -115,7 +115,7 @@ struct FamilyPeoplePage: View {
   private func group(_ role: String, _ people: [FamilyMember]) -> some View {
     NessieSection(familyText("parents.people.groups." + role)) {
       if people.isEmpty {
-        Text(familyText("parents.people.none." + role)).nessieText(.body, .inkMuted).nessiePageMargin()
+        Text(familyText("parents.people.none." + role)).nessieText(.body, .inkMuted).familyCardBlock()
       }
       ForEach(Array(people.enumerated()), id: \.element.id) { index, person in
         NessieRowLayout {
@@ -152,7 +152,7 @@ struct FamilyPeoplePage: View {
   private func waiting(_ invitations: [FamilyInvitation]) -> some View {
     NessieSection(familyText("parents.people.waiting")) {
       if invitations.isEmpty {
-        Text(familyText("parents.people.noneWaiting")).nessieText(.body, .inkMuted).nessiePageMargin()
+        Text(familyText("parents.people.noneWaiting")).nessieText(.body, .inkMuted).familyCardBlock()
       }
       ForEach(invitations) { invitation in
         let sent = FamilyDay.instant(invitation.record["createdAt"].text).map {

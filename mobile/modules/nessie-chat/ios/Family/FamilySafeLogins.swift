@@ -128,7 +128,7 @@ struct FamilySafeLogins: View {
           ) { removing = login }
           .accessibilityLabel(familyText("safe.logins.removeOne", ["login": login.purpose]))
         }
-        .nessiePageMargin()
+        .familyCardBlock()
       }
     }
     .accessibilityElement(children: .contain)

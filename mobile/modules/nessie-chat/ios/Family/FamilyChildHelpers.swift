@@ -68,11 +68,12 @@ struct FamilyChildHelpers: View {
         ? familyText("shell.memberRules.allowed.all")
         : familyCount("shell.memberRules.allowed.some", ticked.count)
     ) {
-      Text(familyText("shell.memberRules.allowed.description", ["name": child.name]))
-        .nessieText(.footnote, .inkMuted).nessiePageMargin()
-      if helpers.isEmpty {
-        Text(familyText("shell.memberRules.allowed.empty")).nessieText(.body, .inkMuted).nessiePageMargin()
+      VStack(alignment: .leading, spacing: NessieSpace.s12) {
+        Text(familyText("shell.memberRules.allowed.description", ["name": child.name]))
+          .nessieText(.footnote, .inkMuted)
+        if helpers.isEmpty { Text(familyText("shell.memberRules.allowed.empty")).nessieText(.body, .inkMuted) }
       }
+      .familyCardBlock()
       ForEach(helpers) { helper in
         NessieChoiceRow(helper.title, kind: .multiple, isSelected: ticked.contains(helper.value)) {
           var next = ticked
@@ -121,7 +122,7 @@ struct FamilyChildHelpers: View {
         }
       }
     }
-    .nessiePageMargin()
+    .familyCardBlock()
     NessieDateField(
       familyText("shell.memberRules.hours.from"),
       selection: Binding(get: { FamilyHours.date(start) ?? Date() }, set: { setTime("start", $0, kept) }),
@@ -131,7 +132,7 @@ struct FamilyChildHelpers: View {
       selection: Binding(get: { FamilyHours.date(end) ?? Date() }, set: { setTime("end", $0, kept) }),
       mode: .time)
     if end < start {
-      Text(familyText("shell.memberRules.hours.overnight")).nessieText(.footnote, .inkMuted).nessiePageMargin()
+      Text(familyText("shell.memberRules.hours.overnight")).nessieText(.footnote, .inkMuted).familyCardBlock()
     }
     NessieFormField(familyText("shell.memberRules.hours.timeZone")) {
       NessieSelect(
@@ -139,7 +140,7 @@ struct FamilyChildHelpers: View {
         selection: Binding(get: { kept["timeZone"].text }, set: { change(kept, ["timeZone": $0]) }),
         options: zones(kept["timeZone"].text).map { NessieOption($0, $0.replacingOccurrences(of: "_", with: " ")) })
     }
-    .nessiePageMargin()
+    .familyCardBlock()
   }
 
   private func zones(_ current: String) -> [String] {

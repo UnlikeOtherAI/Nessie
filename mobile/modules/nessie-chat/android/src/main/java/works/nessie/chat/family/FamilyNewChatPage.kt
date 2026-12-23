@@ -126,7 +126,7 @@ internal fun FamilyNewChatPage(session: PageSession, persons: List<String>, help
                 }
                 NessieSection(title = session.fam("chat.new.who")) {
                     if (data.people.isEmpty()) {
-                        NessiePageMargin { NessieText(session.fam("chat.new.nobody"), color = NessieColorRole.InkMuted) }
+                        FamilyCardBlock { NessieText(session.fam("chat.new.nobody"), color = NessieColorRole.InkMuted) }
                     }
                     data.people.forEach { person ->
                         key(person.id) {

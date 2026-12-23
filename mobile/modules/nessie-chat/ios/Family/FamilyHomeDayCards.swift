@@ -27,11 +27,11 @@ struct FamilyTodayCard: View {
         let today = Array((days.first?.entries ?? []).prefix(own ? limit : Int.max))
         let tomorrow = own ? [] : Array((days.dropFirst().first?.entries ?? []).prefix(Self.tomorrowRows))
         if today.isEmpty {
-          Text(familyText("home.today.empty")).nessieText(.body, .inkMuted).nessiePageMargin()
+          Text(familyText("home.today.empty")).nessieText(.body, .inkMuted).familyCardBlock()
         }
         ForEach(today) { entry in row(entry, day.faces) }
         if !tomorrow.isEmpty {
-          Text(familyText("home.today.tomorrow")).nessieText(.labelStrong, .inkMuted).nessiePageMargin()
+          Text(familyText("home.today.tomorrow")).nessieText(.labelStrong, .inkMuted).familyCardBlock()
           ForEach(tomorrow) { entry in row(entry, day.faces) }
         }
         if !own {
@@ -117,12 +117,12 @@ struct FamilyJobsCard: View {
             label: familyText("home.jobs.progress", ["done": String(done), "total": String(total)]),
             tone: done == total ? .success : .accent
           )
-          .nessiePageMargin()
+          .familyCardBlock()
         }
         if rows.isEmpty {
           Text(familyText(total > 0 ? "home.jobs.allDone" : "home.jobs.empty"))
             .nessieText(.body, .inkMuted)
-            .nessiePageMargin()
+            .familyCardBlock()
         }
         ForEach(rows) { item in
           FamilyListItemRow(item: item, person: nil, onToggle: { toggle(item) }, onOpen: { toggle(item) })
@@ -170,7 +170,7 @@ struct FamilyHomeListCard: View {
           if rows.isEmpty {
             Text(familyText(shopping ? "home.lists.shoppingEmpty" : "home.lists.toDoEmpty"))
               .nessieText(.body, .inkMuted)
-              .nessiePageMargin()
+              .familyCardBlock()
           }
           ForEach(rows) { item in
             FamilyListItemRow(
@@ -223,7 +223,7 @@ struct FamilyAddShoppingCard: View {
         text: $draft, placeholder: familyText("home.lists.addChild"), busy: model.adding, photo: nil
       ) { add() }
       if let added, model.refusal == nil {
-        Text(familyText("home.lists.added", ["title": added])).nessieText(.footnote, .inkMuted).nessiePageMargin()
+        Text(familyText("home.lists.added", ["title": added])).nessieText(.footnote, .inkMuted).familyCardBlock()
       }
     }
     .accessibilityElement(children: .contain)

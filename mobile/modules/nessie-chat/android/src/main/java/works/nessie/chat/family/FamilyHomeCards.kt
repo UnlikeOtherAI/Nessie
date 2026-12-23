@@ -259,7 +259,7 @@ private fun FamilyForYouCard(session: PageSession, state: FamilyHomeState, viewe
                 }
             }
             if (waiting.size > shown.size) {
-                NessiePageMargin {
+                FamilyCardBlock {
                     NessieLink(session.famCount("home.forYou.more", waiting.size - shown.size), onClick = { all = true })
                 }
             }

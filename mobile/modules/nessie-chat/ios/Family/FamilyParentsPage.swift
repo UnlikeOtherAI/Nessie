@@ -51,7 +51,7 @@ struct FamilyParentsPage: View {
         Text(familyText("parents.subtitle")).nessieText(.label, .inkMuted).nessiePageMargin()
         NessieSection(familyText("parents.children.title"), footer: familyText("parents.children.told")) {
           if loaded.children.isEmpty {
-            Text(familyText("parents.children.empty")).nessieText(.body, .inkMuted).nessiePageMargin()
+            Text(familyText("parents.children.empty")).nessieText(.body, .inkMuted).familyCardBlock()
           }
           ForEach(loaded.children) { child in
             NessieListRow(
@@ -129,14 +129,14 @@ struct FamilyPlanPage: View {
         if let overview = loaded.overview {
           section(overview["sections"]["accrued_bill"], title: familyText("app.plan.bill")) { bill in
             ForEach(bill["totals"].items, id: \.self) { total in
-              Text(total["total_due"]["display"].text).nessieText(.display, .ink).nessiePageMargin()
+              Text(total["total_due"]["display"].text).nessieText(.display, .ink).familyCardBlock()
             }
             ForEach(bill["lines"].items, id: \.id) { line in
               NessieValueRow(line["label"].text, value: line["amount"]["display"].text)
             }
           }
           section(overview["sections"]["credits"], title: familyText("app.plan.credits")) { credits in
-            Text(credits["spendable_balance"]["display"].text).nessieText(.display, .ink).nessiePageMargin()
+            Text(credits["spendable_balance"]["display"].text).nessieText(.display, .ink).familyCardBlock()
           }
           NessieNotice(familyText("app.plan.elsewhere"), tone: .info).nessiePageMargin()
           Text(familyText("parents.plan.parentsOnly")).nessieText(.footnote, .inkMuted).nessiePageMargin()
@@ -156,7 +156,7 @@ struct FamilyPlanPage: View {
   ) -> some View {
     NessieSection(title, footer: section["message"].text.isEmpty ? nil : section["message"].text) {
       if section["data"].isNull {
-        Text(familyText("parents.plan.unavailable")).nessieText(.body, .inkMuted).nessiePageMargin()
+        Text(familyText("parents.plan.unavailable")).nessieText(.body, .inkMuted).familyCardBlock()
       } else {
         content(section["data"])
       }

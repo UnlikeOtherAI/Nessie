@@ -80,15 +80,14 @@ struct FamilyMePage: View {
 
   private var addressSection: some View {
     NessieSection(familyText("me.address.title")) {
-      NessieFormField(familyText("me.address.label"), help: familyText("me.address.hint")) {
-        NessieTextField(familyText("me.address.placeholder"), text: $address, hasError: addressState == .failed)
+      VStack(alignment: .leading, spacing: NessieSpace.s12) {
+        NessieFormField(familyText("me.address.label"), help: familyText("me.address.hint")) {
+          NessieTextField(familyText("me.address.placeholder"), text: $address, hasError: addressState == .failed)
+        }
+        if addressState == .saved { Text(familyText("me.address.saved")).nessieText(.footnote, .inkMuted) }
       }
-      .nessiePageMargin()
-      if addressState == .saved {
-        Text(familyText("me.address.saved")).nessieText(.footnote, .inkMuted).nessiePageMargin()
-      } else if addressState == .failed {
-        FamilyRefusalLine(text: familyText("me.address.saveFailed"))
-      }
+      .familyCardBlock()
+      if addressState == .failed { FamilyRefusalLine(text: familyText("me.address.saveFailed"), inCard: true) }
     }
   }
 
@@ -99,7 +98,7 @@ struct FamilyMePage: View {
         selection: Binding(get: { mine.language }, set: { speak($0) }),
         options: [NessieOption("en-GB", "English"), NessieOption("cs", "Čeština")]
       )
-      .nessiePageMargin()
+      .familyCardBlock()
     }
   }
 

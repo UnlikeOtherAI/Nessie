@@ -51,8 +51,8 @@ struct FamilyMePicture: View {
         .buttonStyle(.plain)
       }
       .disabled(saving)
-      .nessiePageMargin()
-      if failed { FamilyRefusalLine(text: familyText("me.picture.saveFailed")) }
+      .familyCardBlock()
+      if failed { FamilyRefusalLine(text: familyText("me.picture.saveFailed"), inCard: true) }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.me.pictures")

@@ -168,7 +168,7 @@ private fun FamilyNotesShelf(session: PageSession, shelf: FamilyNotes.Shelf, not
         Modifier.testTag("family.notes.${shelf.key}"), title = session.fam("$key.title"), footer = session.fam("$key.who"),
     ) {
         if (notes.isEmpty()) {
-            NessiePageMargin { NessieText(session.fam("$key.empty"), color = NessieColorRole.InkMuted) }
+            FamilyCardBlock { NessieText(session.fam("$key.empty"), color = NessieColorRole.InkMuted) }
         }
         notes.forEach { note ->
             key(note.id) {

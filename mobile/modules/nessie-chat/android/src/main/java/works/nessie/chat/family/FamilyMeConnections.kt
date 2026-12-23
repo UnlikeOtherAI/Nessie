@@ -117,34 +117,36 @@ internal fun FamilyAccounts(session: PageSession, setup: Boolean = false, connec
         known == null -> NessieSpinner(label = session.fam("me.connections.loading"))
         else -> {
             known.forEach { account -> key(account.id) { FamilyAccountRow(session, account, !working, ::ask) } }
-            if (known.isEmpty() && !setup) {
-                NessiePageMargin {
-                    NessieText(
-                        session.fam(if (offered.isEmpty()) "me.connections.noProvider" else "me.connections.none"),
-                        color = NessieColorRole.InkMuted,
-                    )
+            if (offered.isNotEmpty() || setup || known.isEmpty()) {
+                FamilyCardBlock {
+                    if (known.isEmpty() && !setup) {
+                        NessieText(
+                            session.fam(if (offered.isEmpty()) "me.connections.noProvider" else "me.connections.none"),
+                            color = NessieColorRole.InkMuted,
+                        )
+                    }
+                    offered.forEachIndexed { index, provider ->
+                        NessieButton(
+                            session.fam(
+                                if (setup) "setup.email.connectNamed" else "me.connections.connect.$provider",
+                                "name" to session.fam("setup.email.$provider.name")),
+                            onClick = {
+                                ask(provider, capabilities = if (setup) FamilyConsent.wholeAsk[provider] else null)
+                            },
+                            icon = NessieIconName.Mail,
+                            variant = if (index == 0 && known.isEmpty()) NessieButtonVariant.Primary
+                                else NessieButtonVariant.Secondary,
+                            fullWidth = true, isLoading = working, enabled = !working,
+                        )
+                    }
+                    if (setup && offered.isEmpty()) {
+                        NessieText(session.fam("setup.email.notHere"), color = NessieColorRole.InkMuted)
+                    }
                 }
-            }
-            offered.forEachIndexed { index, provider ->
-                NessiePageMargin {
-                    NessieButton(
-                        session.fam(
-                            if (setup) "setup.email.connectNamed" else "me.connections.connect.$provider",
-                            "name" to session.fam("setup.email.$provider.name")),
-                        onClick = { ask(provider, capabilities = if (setup) FamilyConsent.wholeAsk[provider] else null) },
-                        icon = NessieIconName.Mail,
-                        variant = if (index == 0 && known.isEmpty()) NessieButtonVariant.Primary
-                            else NessieButtonVariant.Secondary,
-                        fullWidth = true, isLoading = working, enabled = !working,
-                    )
-                }
-            }
-            if (setup && offered.isEmpty()) {
-                NessiePageMargin { NessieText(session.fam("setup.email.notHere"), color = NessieColorRole.InkMuted) }
             }
         }
     }
-    failure?.let { FamilyRefusalLine(it) }
+    failure?.let { FamilyRefusalLine(it, inCard = true) }
 }
 
 @Composable

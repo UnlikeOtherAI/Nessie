@@ -147,7 +147,7 @@ internal fun FamilyMePage(session: PageSession) {
                 }
             }
             NessieSection(title = session.fam("me.address.title")) {
-                FamilyStack {
+                FamilyCardBlock {
                     NessieFormField(session.fam("me.address.label"), help = session.fam("me.address.hint")) {
                         NessieTextField(
                             address, { address = it }, session.fam("me.address.placeholder"),
@@ -161,10 +161,10 @@ internal fun FamilyMePage(session: PageSession) {
                         )
                     }
                 }
-                if (addressState == NessieSaveState.Failed) FamilyRefusalLine(session.fam("me.address.saveFailed"))
+                if (addressState == NessieSaveState.Failed) FamilyRefusalLine(session.fam("me.address.saveFailed"), inCard = true)
             }
             NessieSection(title = session.fam("me.language.title")) {
-                NessiePageMargin {
+                FamilyCardBlock {
                     NessieSegmentedControl(
                         session.fam("me.language.title"), me.language, ::speak,
                         listOf(NessieOption("en-GB", "English"), NessieOption("cs", "Čeština")),

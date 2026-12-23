@@ -99,7 +99,7 @@ struct FamilySafeKeepers: View {
       let others = signedIn.filter { $0.role == .grownUp }
       NessieSection(familyText("safe.keepers.grownUps"), footer: familyText("safe.keepers.childrenNote")) {
         if others.isEmpty {
-          Text(familyText("safe.keepers.none")).nessieText(.body, .inkMuted).nessiePageMargin()
+          Text(familyText("safe.keepers.none")).nessieText(.body, .inkMuted).familyCardBlock()
         }
         ForEach(others) { person in
           let allowed = loaded.members.contains(person.userID)

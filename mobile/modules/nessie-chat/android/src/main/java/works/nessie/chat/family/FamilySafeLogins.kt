@@ -104,7 +104,7 @@ internal fun FamilySafeLogins(session: PageSession, projectId: String) {
                         if (login.note.isNotEmpty()) NessieValueRow(session.fam("safe.login.note"), login.note)
                         KeyReveal(session, login.id, session.fam("safe.login.password")) { session.revealWord(it) }
                         if (login.manageable) {
-                            NessiePageMargin {
+                            FamilyCardBlock {
                                 NessieButtonRow {
                                     NessieButton(
                                         session.fam("safe.logins.edit"), { editing = login }, icon = NessieIconName.Pencil,

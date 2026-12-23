@@ -35,7 +35,7 @@ private const val TOMORROW_ROWS = 3
 /** A card's one quiet line: nothing on today, nothing left to do. */
 @Composable
 private fun FamilyQuietLine(text: String, role: NessieTextRole = NessieTextRole.Body) {
-    NessiePageMargin { NessieText(text, role = role, color = NessieColorRole.InkMuted) }
+    FamilyCardBlock { NessieText(text, role = role, color = NessieColorRole.InkMuted) }
 }
 
 /**
@@ -148,7 +148,7 @@ internal fun FamilyJobsCard(session: PageSession, list: FamilyListState, viewer:
         FamilyHomeItems.inPlace(list.open, list.ticked, ticks.here).filter(::mine), limit, now)
     NessieSection(Modifier.testTag("family.home.jobs"), title = session.fam("home.jobs.title")) {
         if (total > 0) {
-            NessiePageMargin {
+            FamilyCardBlock {
                 NessieProgressBar(
                     done.toFloat() / total, session.fam("home.jobs.progress", "done" to done, "total" to total),
                     tone = if (done == total) NessieTone.Success else NessieTone.Accent,

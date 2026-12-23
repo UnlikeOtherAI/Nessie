@@ -117,7 +117,7 @@ internal fun FamilyMePicture(session: PageSession, userId: String, name: String)
         }
     }
     NessieSection(Modifier.testTag("family.me.pictures"), title = session.fam("me.picture.title")) {
-        NessiePageMargin {
+        FamilyCardBlock {
             NessieButtonRow {
                 FamilyArt.avatars.forEachIndexed { index, portrait ->
                     val label = session.fam("me.picture.portrait", "number" to index + 1)
@@ -134,6 +134,6 @@ internal fun FamilyMePicture(session: PageSession, userId: String, name: String)
                 }
             }
         }
-        if (failed) FamilyRefusalLine(session.fam("me.picture.saveFailed"))
+        if (failed) FamilyRefusalLine(session.fam("me.picture.saveFailed"), inCard = true)
     }
 }

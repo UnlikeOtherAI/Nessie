@@ -177,7 +177,7 @@ struct FamilyForYouCard: View {
         }
         if waiting.count > shown.count {
           NessieLink(familyCount("home.forYou.more", waiting.count - shown.count)) { all = true }
-            .nessiePageMargin()
+            .familyCardBlock()
         }
       }
       .accessibilityElement(children: .contain)

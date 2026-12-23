@@ -106,7 +106,7 @@ private fun FamilySafeKeepers(session: PageSession, projectId: String) {
                 title = session.fam("safe.keepers.grownUps"), footer = session.fam("safe.keepers.childrenNote"),
             ) {
                 if (others.isEmpty()) {
-                    NessiePageMargin { NessieText(session.fam("safe.keepers.none"), color = NessieColorRole.InkMuted) }
+                    FamilyCardBlock { NessieText(session.fam("safe.keepers.none"), color = NessieColorRole.InkMuted) }
                 }
                 others.forEach { person ->
                     key(person.id) {

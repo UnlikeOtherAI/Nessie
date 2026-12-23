@@ -85,8 +85,24 @@ struct FamilyPage: View {
 /// A plain line under a control: what was refused, in the family's words.
 struct FamilyRefusalLine: View {
   let text: String
+  /// It stands inside a section card, where a row would.
+  var inCard = false
 
   var body: some View {
-    NessieNotice(text, tone: .danger).nessiePageMargin()
+    if inCard {
+      NessieNotice(text, tone: .danger).familyCardBlock()
+    } else {
+      NessieNotice(text, tone: .danger).nessiePageMargin()
+    }
+  }
+}
+
+extension View {
+  /// Words, a field or buttons standing in a section card where a row would: set in from the
+  /// card's edges as a row is. A section sets its children flush, as rows want.
+  func familyCardBlock() -> some View {
+    frame(maxWidth: .infinity, alignment: .leading)
+      .padding(.horizontal, NessieSpace.s16)
+      .padding(.vertical, NessieSpace.s12)
   }
 }

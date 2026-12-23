@@ -5,7 +5,10 @@ import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
 import java.text.DateFormat
@@ -62,10 +65,21 @@ internal fun FamilyStack(content: @Composable ColumnScope.() -> Unit) = NessiePa
     Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content)
 }
 
-/** A plain line under a control: what was refused, in the family's words. */
+/**
+ * Words, a field or buttons standing in a section card where a row would: set in from the card's
+ * edges as a row is, a step apart. A section sets its children flush, as rows want.
+ */
 @Composable
-internal fun FamilyRefusalLine(text: String) {
-    NessiePageMargin { NessieNotice(text, tone = NessieTone.Danger) }
+internal fun FamilyCardBlock(content: @Composable ColumnScope.() -> Unit) = Column(
+    Modifier.fillMaxWidth().padding(horizontal = NessieSpace.s16, vertical = NessieSpace.s12),
+    verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content,
+)
+
+/** A plain line under a control: what was refused, in the family's words. `inCard` inside a section. */
+@Composable
+internal fun FamilyRefusalLine(text: String, inCard: Boolean = false) {
+    if (inCard) FamilyCardBlock { NessieNotice(text, tone = NessieTone.Danger) }
+    else NessiePageMargin { NessieNotice(text, tone = NessieTone.Danger) }
 }
 
 /**

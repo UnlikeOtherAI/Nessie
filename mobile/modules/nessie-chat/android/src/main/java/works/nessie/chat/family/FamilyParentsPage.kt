@@ -74,7 +74,7 @@ internal fun FamilyParentsPage(session: PageSession) {
                     footer = session.fam("parents.children.told"),
                 ) {
                     if (data.children.isEmpty()) {
-                        NessiePageMargin {
+                        FamilyCardBlock {
                             NessieText(session.fam("parents.children.empty"), color = NessieColorRole.InkMuted)
                         }
                     }
@@ -152,7 +152,7 @@ internal fun FamilyPlanPage(session: PageSession) {
                     val sections = overview.obj("sections")
                     FamilyPlanSection(session, sections.obj("accrued_bill"), session.fam("app.plan.bill")) { bill ->
                         bill.rows("totals").forEach { total ->
-                            NessiePageMargin {
+                            FamilyCardBlock {
                                 NessieText(total.obj("total_due").text("display"), role = NessieTextRole.Display)
                             }
                         }
@@ -161,7 +161,7 @@ internal fun FamilyPlanPage(session: PageSession) {
                         }
                     }
                     FamilyPlanSection(session, sections.obj("credits"), session.fam("app.plan.credits")) { credits ->
-                        NessiePageMargin {
+                        FamilyCardBlock {
                             NessieText(credits.obj("spendable_balance").text("display"), role = NessieTextRole.Display)
                         }
                     }
@@ -186,7 +186,7 @@ private fun FamilyPlanSection(
     NessieSection(title = title, footer = section.text("message").ifEmpty { null }) {
         val figures = section.optJSONObject("data")
         if (figures == null) {
-            NessiePageMargin { NessieText(session.fam("parents.plan.unavailable"), color = NessieColorRole.InkMuted) }
+            FamilyCardBlock { NessieText(session.fam("parents.plan.unavailable"), color = NessieColorRole.InkMuted) }
         } else {
             content(figures)
         }
