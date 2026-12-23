@@ -100,8 +100,14 @@ for device in $DEVICES; do
   echo "== journey on $device"
   xcrun simctl boot "$device" >/dev/null 2>&1 || true
   xcrun simctl bootstatus "$device" -b >/dev/null
-  # The software keyboard, not the Mac's.
-  xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+  # The software keyboard, not the Mac's, and one that types what it is given: a word it would
+  # finish by itself ("Egg" into "Eggs") reads as whole in the field and is sent a letter short.
+  for domain in com.apple.keyboard.preferences com.apple.Preferences; do
+    xcrun simctl spawn "$device" defaults write "$domain" DidShowContinuousPathIntroduction -bool true || true
+    for key in KeyboardPrediction KeyboardShowPredictionBar KeyboardAutocorrection; do
+      xcrun simctl spawn "$device" defaults write "$domain" "$key" -bool false || true
+    done
+  done
   if ! TEST_RUNNER_FAMILY_SHOTS="$OUT/shots" TEST_RUNNER_FAMILY_ORIGIN="http://127.0.0.1:$PORT" \
     run_xcodebuild "$OUT/test-$device.log" "$device" test-without-building ${ONLY[@]+"${ONLY[@]}"}; then
     FAILED=1
