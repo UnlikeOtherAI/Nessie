@@ -114,9 +114,11 @@ struct FamilySafeLogins: View {
       if !login.note.isEmpty {
         NessieValueRow(familyText("safe.login.note"), value: login.note)
       }
+      // The password's own block: clear of the rows above and the actions below.
       KeyReveal(
         api: api, reference: login.id, label: familyText("safe.login.password"), word: FamilyLogin.revealWord
       ) { true }
+      .padding(.vertical, NessieSpace.s8)
       if login.manageable {
         NessieButtonRow {
           NessieButton(familyText("safe.logins.edit"), icon: .pencil, variant: .plain, size: .compact) {

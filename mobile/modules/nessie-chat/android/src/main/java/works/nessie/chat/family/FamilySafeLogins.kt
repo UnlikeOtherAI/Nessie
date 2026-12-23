@@ -1,6 +1,8 @@
 package works.nessie.chat
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -102,7 +104,10 @@ internal fun FamilySafeLogins(session: PageSession, projectId: String) {
                         if (login.userName.isNotEmpty()) NessieValueRow(session.fam("safe.login.userName"), login.userName)
                         if (login.webAddress.isNotEmpty()) NessieValueRow(session.fam("safe.login.url"), login.webAddress)
                         if (login.note.isNotEmpty()) NessieValueRow(session.fam("safe.login.note"), login.note)
-                        KeyReveal(session, login.id, session.fam("safe.login.password")) { session.revealWord(it) }
+                        // The password's own block: clear of the rows above and the actions below.
+                        Box(Modifier.padding(vertical = NessieSpace.s8)) {
+                            KeyReveal(session, login.id, session.fam("safe.login.password")) { session.revealWord(it) }
+                        }
                         if (login.manageable) {
                             FamilyCardBlock {
                                 NessieButtonRow {
