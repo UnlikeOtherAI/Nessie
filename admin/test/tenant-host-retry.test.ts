@@ -72,16 +72,21 @@ test('transient team-switch classification covers 5xx and transport errors but n
   }
 })
 
-test('tenantHostRetryDelay applies bounded exponential jittered backoff', () => {
-  assert.equal(tenantHostRetryDelay(0, () => 0), 500)
-  assert.equal(tenantHostRetryDelay(0, () => 1), 750)
-  assert.equal(tenantHostRetryDelay(1, () => 0), 1_000)
-  assert.equal(tenantHostRetryDelay(1, () => 0.5), 1_250)
-  assert.equal(tenantHostRetryDelay(2, () => 0), 2_000)
-  assert.equal(tenantHostRetryDelay(2, () => 1), 3_000)
-  // Capped at 4s base + 50% jitter = 6s max
-  assert.equal(tenantHostRetryDelay(10, () => 0), 4_000)
-  assert.equal(tenantHostRetryDelay(10, () => 1), 6_000)
+test('tenant host backoff accepts the query error and caps the delay with jitter', (t) => {
+  const delay: (attempt: number, error: Error) => number = tenantHostRetryDelay
+  const error = new ApiClientError('Service Unavailable', undefined, 503)
+  let jitter = 0
+  t.mock.method(Math, 'random', () => jitter)
+  assert.equal(delay(0, error), 500)
+  assert.equal(delay(1, error), 1_000)
+  assert.equal(delay(2, error), 2_000)
+  assert.equal(delay(10, error), 4_000)
+  jitter = 0.5
+  assert.equal(delay(1, error), 1_250)
+  jitter = 0.99999
+  assert.equal(delay(0, error), 749)
+  assert.equal(delay(2, error), 2_999)
+  assert.equal(delay(10, error), 5_999)
 })
 
 test('shouldForgetTenantTeamAnswer only wipes cache on definitive 401/403/404, never on transient 5xx or network errors', () => {

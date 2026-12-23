@@ -89,6 +89,8 @@ NESSIE_AUTH_SECRET, NESSIE_INTERNAL_SERVICE_SECRET: 2 × randomBytes(32).toStrin
 NESSIE_API_HOST=0.0.0.0, NESSIE_API_PORT=5554
 NESSIE_API_INTERNAL_ORIGINS=http://nessie-api:5554
 NESSIE_API_TRUSTED_PROXY_HOPS, NESSIE_API_TRUSTED_PROXY_PEERS
+API + worker: NESSIE_MODEL_PROVIDER, NESSIE_MODEL_BASE_URL, NESSIE_MODEL_API_KEY, NESSIE_MODEL_NAME
+Ollama (scripts/self-host.sh): http://ollama:11434/v1, qwen3:8b, NESSIE_EMBEDDING_MODEL=mxbai-embed-large (1024)
 infrastructure/compose/nessie.config.json → /app/nessie.config.json (ro, auth.providers: uoa)
 NESSIE_CONFIG_PATH=/app/nessie.config.json
 RSA-2048 (Nessie): UOA_CONFIG_JWT_PRIVATE_KEY_B64 (base64 PEM), UOA_CONFIG_JWT_KID (unique), UOA_CONTACT_EMAIL
@@ -101,7 +103,8 @@ GET https://api.example.com/api/health/ready
 GET https://api.example.com/api/auth/providers → uoa
 UOA → public DNS + HTTPS → UOA_CONFIG_URL + UOA_JWKS_URL
 POST https://auth.example.com/config/validate {"config_url":"https://api.example.com/api/auth/sso/config"}
-/login → Login / Register → UOA /admin/integrations → UOA_CLIENT_SECRET → restart API + worker
+/login → /api/auth/providers/uoa/authorize → UOA /auth → /admin/integrations
+UOA_CLIENT_SECRET → restart API + worker
 TLS: NESSIE_TLS_CHECK_KEY → X-Nessie-TLS-Check-Key → /api/hosts/tls-check
 
 ${copy.checks}`

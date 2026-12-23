@@ -171,6 +171,12 @@ Keep the shared `NESSIE_TLS_CHECK_KEY` in the `X-Nessie-TLS-Check-Key` header.
    credentials in the server's secret store. Verify that a disposable object
    can be written, read and removed in your S3 bucket. Any compatible
    service can provide the bucket if the example MinIO images are unavailable.
+   Configure the same [model provider](#connect-services) on both processes.
+   The worker needs the provider settings at startup. For Ollama on a private
+   Compose network, use the service address (for example,
+   `http://ollama:11434/v1`) and the Ollama settings in
+   [the local installer](../scripts/self-host.sh). Use a real provider key
+   for a remote service. Test inference separately once the models are ready.
    With UOA enabled, skip the local owner setup. UOA manages people,
    organisations and teams.
 3. Follow [SSO onboarding](deployment/sso.md#one-time-onboarding-required-before-first-login-works)

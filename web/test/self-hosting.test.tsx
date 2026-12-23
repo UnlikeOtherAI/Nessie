@@ -74,13 +74,14 @@ test('the agent prompt joins the public sources, SSO, service origins and team p
     'CONFIG_JWKS_URL=https://auth.example.com/.well-known/jwks.json',
     'POST /auth/register', 'POST /auth/verify-email', 'PKCE S256',
     'NESSIE_DEEPSIGNAL_MCP_ENABLED=false', 'worker/dist/index.js',
+    'NESSIE_MODEL_API_KEY', 'http://ollama:11434/v1', 'NESSIE_EMBEDDING_MODEL',
     'Dockerfile.app', '--build-arg VITE_API_BASE_URL=https://api.example.com',
     englishCopy('installation').agent.access,
     'ENTERPRISE_SSO_CUSTODY_PROVIDER=local', 'ENTERPRISE_SSO_KEYRING',
     'POST https://auth.example.com/config/validate', 'public DNS + HTTPS',
     'infrastructure/docker/admin-nginx.conf', 'https://api.example.com wss://api.example.com',
   ]) assert.ok(prompt.includes(value), value)
-  assert.doesNotMatch(prompt, /scripts\/self-host\.sh|UOA_CLIENT_SECRET=|nessie\.works/)
+  assert.doesNotMatch(prompt, /bash scripts\/self-host\.sh|UOA_CLIENT_SECRET=|nessie\.works/)
 })
 
 test('the README and the setup guide use the same checkout, launcher and readiness check', () => {

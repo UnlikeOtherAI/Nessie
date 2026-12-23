@@ -36,13 +36,10 @@ export const isTransientTeamSwitchError = (error: unknown): boolean => {
 export const shouldRetryTenantHostError = (failureCount: number, error: unknown): boolean =>
   failureCount < TENANT_HOST_MAX_RETRIES && isTransientTenantHostError(error)
 
-export const tenantHostRetryDelay = (
-  attemptIndex: number,
-  random: () => number = Math.random,
-): number => {
+// TanStack Query passes the failed request's error as its second argument.
+export const tenantHostRetryDelay = (attemptIndex: number): number => {
   const base = Math.min(TENANT_HOST_RETRY_BASE_MS * 2 ** Math.max(0, attemptIndex), TENANT_HOST_RETRY_CAP_MS)
-  const clamped = Math.max(0, Math.min(1, random()))
-  return base + Math.floor(clamped * (base * 0.5))
+  return base + Math.floor(Math.random() * (base * 0.5))
 }
 
 /**
