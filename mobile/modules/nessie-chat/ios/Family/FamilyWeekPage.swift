@@ -13,7 +13,7 @@ struct FamilyWeekPage: View {
   /// `?new=YYYY-MM-DD`: Home's "Add" on Today, a link, a page tool.
   let newEntryDay: String?
   let navigate: (String) -> Void
-  /// Shows the page's own Calendar, where a person connects theirs and chooses what the family sees.
+  /// Opens Me, where a person connects their own calendar and chooses what the family sees of it.
   let openSettings: () -> Void
 
   private struct Loaded {

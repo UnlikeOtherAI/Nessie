@@ -740,14 +740,26 @@ shell advertises as `screenSections`. A family screen therefore updates the
 native title and Back and selects its family tab. Shells older than this list
 discard family sections, as before.
 
-Four family addresses are native screens on iPhone, iPad and Android:
-`/family/chat`, `/family/lists`, `/family/lists/<id>` and `/family/calendar`.
-`packages/screen-bar/src/family.ts` is the one list of them. The page hands
-over only what a build advertises in `nativeFamily`
-(`admin/src/navigation/native-family-routes.ts`), and `FamilyRoute.swift` and
-`FamilyRoute.kt` name the same sections. Every other family address stays the
-page's own screen in the same stack. Checks:
-[the native family screens](../testing/focused-gates/family-native.md).
+The Nessie Family app is native throughout on iPhone, iPad and Android. The
+family variant mounts one native root (`FamilyRootController.swift`,
+`FamilyApp.kt`) and no web view; `FamilyRoute.swift` and `FamilyRoute.kt` name
+the same addresses, and `FamilyMenu` on each platform decides which sections a
+person is offered. Signing in is the only step on the web: the system's
+sign-in sheet on iOS and a browser tab on Android, handed back at
+`nessie-family://auth/callback`. The app keeps the renewal credential itself
+(Keychain, or a file sealed by an Android Keystore key), names itself to the
+API with `x-nessie-session-client: native-ios` or `native-android`, and renews
+before access runs out and when it returns to the front. A phone shows a tab
+bar, a tablet a side column, and every section has its own stack. The bar
+stays on a section's first screen, also one reached through More, and anything
+opened from there covers it. Help opens the website in the phone's browser.
+
+Builds 27 and older draw four addresses natively inside the web shell
+(`/family/chat`, `/family/lists`, `/family/lists/<id>` and `/family/calendar`,
+listed in `packages/screen-bar/src/family.ts`); the page still hands those
+over to a build that advertises `nativeFamily`
+(`admin/src/navigation/native-family-routes.ts`). Checks:
+[the native family apps](../testing/focused-gates/family-native.md).
 
 ### Native sign-in callback
 

@@ -2,6 +2,9 @@ package works.nessie.chat
 
 import android.icu.text.ListFormatter
 import android.os.Build
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CancellationException
 import org.json.JSONObject
@@ -12,6 +15,7 @@ import java.util.Date
 import java.util.Locale
 import works.nessie.ui.NessieNotice
 import works.nessie.ui.NessiePageMargin
+import works.nessie.ui.NessieSpace
 import works.nessie.ui.NessieTone
 
 /**
@@ -22,14 +26,14 @@ internal fun PageSession.fam(key: String, vararg values: Pair<String, Any?>): St
     copy.text("Family", key, *values)
 
 /** A counted line (`key_one`, `key_few`, `key_other`), in the reader's language. */
-internal fun PageSession.famCount(key: String, count: Int): String {
+internal fun PageSession.famCount(key: String, count: Int, vararg values: Pair<String, Any?>): String {
     val form = when {
         count == 1 -> "one"
         copy.locale.language == "cs" && count in 2..4 -> "few"
         else -> "other"
     }
-    val specific = fam("${key}_$form", "count" to count)
-    return if (specific != "${key}_$form") specific else fam("${key}_other", "count" to count)
+    val specific = fam("${key}_$form", "count" to count, *values)
+    return if (specific != "${key}_$form") specific else fam("${key}_other", "count" to count, *values)
 }
 
 /** Names as a sentence says them: "Sarah, Tom and Jo". */
@@ -51,6 +55,12 @@ internal suspend fun <T> familyOptional(read: suspend () -> T): T? =
 
 /** One write; false when the server refused it. */
 internal suspend fun familyTry(write: suspend () -> Unit): Boolean = familyOptional { write() } != null
+
+/** Several things at the page margin, a step apart: `NessiePageMargin` alone sets them flush. */
+@Composable
+internal fun FamilyStack(content: @Composable ColumnScope.() -> Unit) = NessiePageMargin {
+    Column(verticalArrangement = Arrangement.spacedBy(NessieSpace.s12), content = content)
+}
 
 /** A plain line under a control: what was refused, in the family's words. */
 @Composable
@@ -143,6 +153,8 @@ internal data class FamilyViewer(
     val userId: String,
     /** An owner or admin of the family: a parent. */
     val parent: Boolean,
+    /** The person who made the family: its owner. Everybody else joined by invitation. */
+    val madeTheFamily: Boolean,
     val supervised: Boolean,
     /** The age band a parent recorded for a child (`under-6` … `16-17`); empty when none. */
     val ageBand: String,
@@ -163,13 +175,18 @@ internal data class FamilyViewer(
 
 internal enum class FamilyPresentation { GrownUp, Child, Young }
 
-internal suspend fun PageSession.familyViewer(): FamilyViewer {
-    val me = projObj("/api/auth/me")
+internal suspend fun PageSession.familyViewer(): FamilyViewer = familyViewer(projObj("/api/auth/me"))
+
+/** The same, from an account already read. */
+internal fun PageSession.familyViewer(me: JSONObject): FamilyViewer {
     val team = route.teams.firstOrNull { it.id == route.team }?.directoryName.orEmpty()
+    val roles = me.obj("user").strings("roleIds")
+    val supervised = me.obj("context").optBoolean("supervised")
     return FamilyViewer(
         userId = me.obj("user").id,
-        parent = me.obj("user").strings("roleIds").any { it == "owner" || it == "admin" },
-        supervised = me.obj("context").optBoolean("supervised"),
+        parent = roles.any { it == "owner" || it == "admin" },
+        madeTheFamily = !supervised && "owner" in roles,
+        supervised = supervised,
         ageBand = me.obj("context").text("ageBand"),
         teamName = team,
     )

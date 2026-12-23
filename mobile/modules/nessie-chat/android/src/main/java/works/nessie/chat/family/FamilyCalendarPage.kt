@@ -25,7 +25,7 @@ internal fun FamilyCalendarPage(session: PageSession) {
     val viewer = read.value
     when {
         viewer == null -> NessieScreen(
-            surface = NessieScreenSurface.Grouped, topBar = { NessieTopBar(session.fam("calendar.title")) },
+            surface = NessieScreenSurface.Grouped, topBar = { NessieTopBar(session.fam("calendar.title"), leading = familyLeading(session)) },
         ) {
             if (read.failed) NessieErrorState(session.fam("calendar.weekError"), onRetry = actions::refresh)
             else NessieSkeleton()

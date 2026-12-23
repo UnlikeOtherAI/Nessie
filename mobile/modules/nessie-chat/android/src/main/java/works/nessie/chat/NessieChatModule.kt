@@ -8,13 +8,9 @@ import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.RequestBody
 import okhttp3.Response
-import okio.BufferedSink
 import org.json.JSONObject
 import org.json.JSONArray
 import java.io.File
@@ -341,7 +337,7 @@ class NessieChatModule : Module() {
             grant = requireNotNull(grants[owner])
             require(path.startsWith("/api/") && !path.contains('\\'))
             val target = requireNotNull(grant.origin.resolve(path))
-            require(sameOrigin(target, grant.origin) && target.encodedPath.startsWith("/api/"))
+            require(PageWire.sameOrigin(target, grant.origin) && target.encodedPath.startsWith("/api/"))
             val builder = Request.Builder().url(target).header("Authorization", "Bearer ${grant.token}")
             NativeDeltaHttp.attachHeaders(builder, delta, options)
             NativeDeltaHttp.attachFinanceHeaders(builder, method, target)
@@ -351,7 +347,7 @@ class NessieChatModule : Module() {
                 options["after"]?.takeIf { it.isNotEmpty() }?.let { builder.header("Last-Event-ID", it) }
             }
             val body = when {
-                kind == "upload" -> uploadBody(options)
+                kind == "upload" -> PageWire.uploadBody(context, options)
                 method == "GET" -> null
                 else -> pageJsonBody(method, target.encodedPath, options["body"].orEmpty())
             }
@@ -370,31 +366,11 @@ class NessieChatModule : Module() {
             }
             override fun onResponse(call: Call, response: Response) {
                 try {
-                    var next = response
-                    var hops = 0
-                    while (next.isRedirect) {
-                        val redirected = next.use { previous ->
-                            val url = previous.header("Location")?.let { previous.request.url.resolve(it) }
-                            require(++hops <= 5 && method == "GET" && url != null
-                                && url.username.isEmpty() && url.password.isEmpty())
-                            val request = if (sameOrigin(url, previous.request.url)) previous.request.newBuilder().url(url)
-                                else {
-                                    val cleanPath = path.substringBefore('?')
-                                    val allowCrossOrigin = ((kind == "download" || kind == "attachmentPreview") &&
-                                        cleanPath.startsWith("/api/attachments/")) ||
-                                        (kind == "avatar" && (cleanPath.startsWith("/api/attachments/") ||
-                                            (cleanPath.startsWith("/api/v1/identity/users/") && cleanPath.endsWith("/avatar")) ||
-                                            (cleanPath.startsWith("/api/v1/identity/team/members/") && cleanPath.endsWith("/avatar"))))
-                                    require(allowCrossOrigin && url.isHttps)
-                                    Request.Builder().url(url)
-                                }
-                            client.newCall(request.build())
-                        }
+                    val next = PageWire.followRedirects(client, response, kind, path, method) { redirected ->
                         synchronized(grants) {
                             check(grants[owner] === grant && grant.calls[id]?.isCanceled() == false)
                             grant.calls[id] = redirected
                         }
-                        next = redirected.execute()
                     }
                     next.use { result ->
                         val allowNotModified = delta.allowsDelta && !delta.isDeltaRetry &&
@@ -421,24 +397,8 @@ class NessieChatModule : Module() {
                             }
                             "avatar" -> NativeDeltaHttp.readAvatar(requireNotNull(body))
                             "download", "attachmentPreview" -> {
-                                val suffix = options["name"]?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[A-Za-z0-9]{1,12}")) }
-                                val file = File.createTempFile("chat-", suffix?.let { ".$it" } ?: ".bin", context.cacheDir)
+                                val file = PageWire.saveFile(context.cacheDir, options, requireNotNull(body))
                                 try {
-                                    val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
-                                    val b = requireNotNull(body)
-                                    check(b.contentLength() <= limit)
-                                    file.outputStream().use { output ->
-                                        val input = b.byteStream()
-                                        val buffer = ByteArray(16_384)
-                                        var remaining = limit
-                                        while (true) {
-                                            val count = input.read(buffer)
-                                            if (count == -1) break
-                                            check(count <= remaining)
-                                            remaining -= count
-                                            output.write(buffer, 0, count)
-                                        }
-                                    }
                                     synchronized(grants) { check(grants[owner] === grant); grant.files.add(file) }
                                 } catch (error: Exception) { file.delete(); throw error }
                                 Uri.fromFile(file).toString()
@@ -461,36 +421,5 @@ class NessieChatModule : Module() {
                 finally { synchronized(grants) { if (grant.calls[id] === call) grant.calls.remove(id) } }
             }
         })
-    }
-
-    private fun sameOrigin(a: HttpUrl, b: HttpUrl) = a.scheme == b.scheme && a.host == b.host && a.port == b.port
-
-    private fun uploadBody(options: Map<String, String>): RequestBody {
-        val uri = Uri.parse(options.getValue("uri"))
-        require(uri.scheme in setOf("content", "file"))
-        val part = object : RequestBody() {
-            override fun contentType() = options.getValue("mimeType").toMediaType()
-            override fun writeTo(sink: BufferedSink) {
-                val limit = options["maxBytes"]?.toLongOrNull() ?: Long.MAX_VALUE
-                requireNotNull(context.contentResolver.openInputStream(uri)).use { input ->
-                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                    var total = 0L
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        total += count
-                        check(total <= limit) { "Attachment too large" }
-                        sink.write(buffer, 0, count)
-                    }
-                }
-            }
-        }
-        val form = MultipartBody.Builder().setType(MultipartBody.FORM)
-        options["fields"]?.let { data ->
-            val fields = JSONObject(data)
-            for (key in fields.keys()) form.addFormDataPart(key, fields.getString(key))
-        }
-        return form
-            .addFormDataPart("file", options.getValue("name").replace(Regex("[\\r\\n\"\\\\]"), "_"), part).build()
     }
 }

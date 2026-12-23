@@ -27,5 +27,15 @@
                 <data android:scheme="nessie-pages-probe" android:host="finance" />
             </intent-filter>
         </activity>
+        <!-- The whole Nessie Family app (FamilyProbe.kt); the browser hands a sign-in back by this scheme. -->
+        <activity android:name="works.nessie.chat.FamilyProbe" android:exported="true" android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nessie-family" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

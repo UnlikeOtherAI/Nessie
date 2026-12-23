@@ -121,12 +121,14 @@ struct FamilyNotePage: View {
     return items
   }
 
-  /// The whole note with the revision last read. A note with no title is not saved, as on the web.
+  /// The whole note with the revision last read. A note nobody has named keeps the name it was
+  /// made with, so what is written under it is saved all the same.
   @MainActor private func save(sealing: Bool) async {
     guard let loaded, loaded.editable, !saving else { return }
     let sent = draft
-    let title = sent.title.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !title.isEmpty, sent != saved || (sealing && status == .saved) else { return }
+    let typed = sent.title.trimmingCharacters(in: .whitespacesAndNewlines)
+    let title = typed.isEmpty ? familyText("notes.untitled") : typed
+    guard sent != saved || (sealing && status == .saved) else { return }
     saving = true
     status = .saving
     defer { saving = false }
@@ -185,7 +187,9 @@ struct FamilyNotePage: View {
       let stored = latest.isEmpty ? page["publishedVersion"]["body"].text : latest
       let rich = stored.isEmpty || FamilyNoteText.isHTML(stored)
       let text = rich ? FamilyNoteText.markdown(fromHTML: stored) : stored
-      let read = Draft(title: page["title"].text, text: text)
+      // A note made a moment ago is called "New note": its name is asked for, not typed over.
+      let given = page["title"].text
+      let read = Draft(title: given == familyText("notes.untitled") ? "" : given, text: text)
       draft = read
       saved = read
       readAt = page["revision"].familyNumber

@@ -432,6 +432,8 @@ extension ChatAPI {
     let (stream, response) = try await session.bytes(for: request)
     try check(response, for: request)
     try Task.checkCancellation()
+    // Nothing was listening until now, so a read from a moment ago may already be out of date.
+    ChatReadCache.shared.noteMutation(generation: generation)
     await connected?()
     var name = ""
     var id = ""
@@ -446,6 +448,8 @@ extension ChatAPI {
       // Nessie emits one JSON data line per event.
       if line.hasPrefix("data:"),
         let value = try? JSONDecoder().decode(ChatValue.self, from: Data(line.dropFirst(5).utf8)) {
+        // The server says something changed: the read this event asks for must reach the server.
+        ChatReadCache.shared.noteMutation(generation: generation)
         await receive(name, id, value)
         name = ""
         id = ""

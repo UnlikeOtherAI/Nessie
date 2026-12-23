@@ -162,6 +162,8 @@ private suspend fun PageSession.familyChats(): FamilyChatsData = coroutineScope 
 internal fun FamilyChatsPage(session: PageSession) {
     val actions = rememberActions()
     val read = readPage(session.route.owner, actions.version) { session.familyChats() }
+    // Read again when the person comes back to this screen: what it shows may have changed.
+    RefreshVisiblePage(session, read.loading) { actions.refresh() }
     val data = read.value
     val lines = remember(session.route.owner) { mutableStateMapOf<String, String>() }
 
@@ -185,7 +187,7 @@ internal fun FamilyChatsPage(session: PageSession) {
         surface = NessieScreenSurface.Grouped,
         onRefresh = { actions.refresh() },
         topBar = {
-            NessieTopBar(session.fam("chat.title"), actions = listOf(
+            NessieTopBar(session.fam("chat.title"), leading = familyLeading(session), actions = listOf(
                 NessieBarAction(NessieIconName.Plus, session.fam("chat.newChat")) {
                     session.open(FamilyPaths.NEW_CHAT)
                 },

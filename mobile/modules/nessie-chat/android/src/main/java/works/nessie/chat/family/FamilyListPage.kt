@@ -42,9 +42,8 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
     val loaded = (state.phase as? NessieLoadPhase.Loaded)?.value
     val shopping = loaded?.list?.kind == FamilyListKind.Shopping
     LaunchedEffect(state, LocalGrantRevision.current) { state.load() }
-    InboxLive(session, "family-list:$boardId", 60_000L, state.phase is NessieLoadPhase.Loading) {
-        scope.launch { state.load() }
-    }
+    // Home and the rest of the family add to this list too.
+    RefreshVisiblePage(session, state.phase is NessieLoadPhase.Loading, 60_000L) { scope.launch { state.load() } }
 
     val photos = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val list = loaded?.list
@@ -96,7 +95,7 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
         topBar = {
             NessieTopBar(
                 loaded?.list?.name ?: session.fam("lists.title"),
-                leading = NessieBarLeading.Back { session.emit("back") },
+                leading = familyLeading(session),
                 overflow = if (manage.isEmpty()) emptyList() else listOf(manage),
             )
         },
@@ -225,7 +224,7 @@ internal fun FamilyListPage(session: PageSession, boardId: String) {
  * stays ready for the next item.
  */
 @Composable
-private fun FamilyAddItemField(
+internal fun FamilyAddItemField(
     session: PageSession, text: String, onChange: (String) -> Unit, placeholder: String, busy: Boolean,
     add: () -> Unit,
 ) {
@@ -245,7 +244,7 @@ private fun FamilyAddItemField(
 
 /** One item: the tick is its own target, and the rest of the row opens the item. */
 @Composable
-private fun FamilyListItemRow(
+internal fun FamilyListItemRow(
     session: PageSession, item: FamilyListItem, person: FamilyPerson?, onToggle: () -> Unit, onOpen: () -> Unit,
 ) {
     val title = item.title.ifEmpty { session.fam("lists.untitled") }

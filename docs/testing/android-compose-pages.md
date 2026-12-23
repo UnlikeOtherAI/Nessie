@@ -7,7 +7,8 @@ and open a native route without a document. Once Admin mounts it owns navigation
 No preview flag is needed. Test phones, large phones in landscape and tablets. The v1 matcher remains
 for older installations. Family addresses outside `packages/screen-bar/src/family.ts`,
 unsupported addresses, a different API origin and explicit web presentation keep their
-existing presenter.
+existing presenter. The Nessie Family app is not hybrid: it has no web view and draws every
+family address in Compose ([the family walk](focused-gates/family-native.md#android)).
 
 ## Launch
 
@@ -90,7 +91,8 @@ check that the same controls remain reachable.
 The Gradle project in `mobile/test/android-pages` uses the production Compose sources and the
 same string generator and design system. A synthetic team inside the debug app
 `works.nessie.pagesprobe` answers the page requests, and the app reaches the network only for
-[the family walk](focused-gates/family-native.md#android). The first Alerts request fails once.
+[the family walk](focused-gates/family-native.md#android), whose `FamilyProbe` activity is the
+whole family app against an example server. The first Alerts request fails once.
 The fixture does not test Expo, WebView, real authentication or server writes. Keep the fixture
 separate from installed Nessie builds. Run the Android fixture through Builderella with
 Gradle 8.14.3, JDK 17 and Android SDK 36.

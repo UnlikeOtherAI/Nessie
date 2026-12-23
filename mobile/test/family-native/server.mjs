@@ -71,7 +71,9 @@ function session(request) {
 }
 /** A browser keeps the credential in a cookie jar; an app has to say that it keeps its own. */
 function native(request) {
-  if (request.headers['x-nessie-session-client'] !== 'native-ios') throw new Refusal(400, 'SESSION_CLIENT_REQUIRED')
+  if (!['native-ios', 'native-android'].includes(request.headers['x-nessie-session-client'])) {
+    throw new Refusal(400, 'SESSION_CLIENT_REQUIRED')
+  }
 }
 
 /** The sign-in routes (`api/src/routes/auth-login.ts`, `auth-refresh.ts`). */

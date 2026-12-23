@@ -16,17 +16,28 @@ private enum class RevealAction { Read, Send, Verify }
 /** Only the reference and labels cross the screen bridge. The view owns the response, never a saved draft. */
 @Composable
 internal fun AdminKeyReveal(session: PageSession, item: JSONObject) {
-    if (session.uri.path != "/admin/security" || !item.id.matches(Regex("sec_[a-f0-9]{32}"))) return
+    if (session.uri.path != "/admin/security") return
+    val words = item.obj("words")
+    KeyReveal(session, item.id, item.text("label")) { words.text(it) }
+}
+
+/**
+ * Show and Copy for one secret, by its opaque reference (`sec_…`). `word` gives the screen's own
+ * translated words for the control, by name (`show`, `copy`, `denied`…). What was read is dropped
+ * whenever the screen is covered or the app leaves the foreground.
+ */
+@Composable
+internal fun KeyReveal(session: PageSession, reference: String, label: String, word: (String) -> String) {
+    if (!reference.matches(Regex("sec_[a-f0-9]{32}"))) return
     val visibility = visibleReadKey() ?: return
     if (!pageCanAcknowledge()) return
-    key(session.route.owner, visibility, item.id) {
-        KeyActions(session, item)
+    key(session.route.owner, visibility, reference) {
+        KeyActions(session, reference, label, word)
     }
 }
 
 @Composable
-private fun KeyActions(session: PageSession, item: JSONObject) {
-    val words = item.obj("words")
+private fun KeyActions(session: PageSession, reference: String, label: String, word: (String) -> String) {
     val context = LocalContext.current
     var action by remember { mutableStateOf<RevealAction?>(null) }
     var copying by remember { mutableStateOf(false) }
@@ -57,40 +68,40 @@ private fun KeyActions(session: PageSession, item: JSONObject) {
     }
 
     NessiePageMargin {
-        NessieFormField(item.text("label")) {
+        NessieFormField(label) {
             if (method.isNotEmpty()) {
-                NessieNotice(words.text(if (method == "unavailable") "unavailable" else "intro"), tone = NessieTone.Info)
+                NessieNotice(word(if (method == "unavailable") "unavailable" else "intro"), tone = NessieTone.Info)
                 if (password || method == "sso_code") {
                     if (password || challenge.isNotEmpty()) {
-                        NessieFormField(words.text(if (password) "password" else "code"), isRequired = true) {
+                        NessieFormField(word(if (password) "password" else "code"), isRequired = true) {
                             NessieTextField(proof, { proof = it }, "", isSecure = true, enabled = idle)
                         }
                         if (secondFactor) {
-                            NessieFormField(words.text("authenticator"), isRequired = true) {
+                            NessieFormField(word("authenticator"), isRequired = true) {
                                 NessieTextField(factor, { factor = it }, "", isSecure = true, enabled = idle)
                             }
                         }
                     }
-                    if (!password) NessieButton(words.text("resend"), { action = RevealAction.Send },
+                    if (!password) NessieButton(word("resend"), { action = RevealAction.Send },
                         enabled = idle, variant = NessieButtonVariant.Secondary)
                     val ready = if (password) proof.isNotEmpty() else challenge.isNotEmpty() &&
                         proof.matches(Regex("[0-9]{6}")) && (!secondFactor || factor.matches(Regex("[0-9]{6}")))
-                    NessieButton(words.text("confirm"), { action = RevealAction.Verify }, enabled = idle && ready)
+                    NessieButton(word("confirm"), { action = RevealAction.Verify }, enabled = idle && ready)
                 }
-                NessieButton(words.text("cancel"), { action = null; clearVerification() },
+                NessieButton(word("cancel"), { action = null; clearVerification() },
                     variant = NessieButtonVariant.Secondary)
             } else {
                 val value = shown
                 if (value != null) {
                     NessieCodeBlock(value)
-                    NessieNotice(words.text("hidesItself"), tone = NessieTone.Info)
-                    NessieButton(words.text("hide"), { shown = null }, variant = NessieButtonVariant.Secondary)
-                } else NessieButton(words.text("show"), { read(false) },
+                    NessieNotice(word("hidesItself").replace("{{seconds}}", hideAfter.toString()), tone = NessieTone.Info)
+                    NessieButton(word("hide"), { shown = null }, variant = NessieButtonVariant.Secondary)
+                } else NessieButton(word("show"), { read(false) },
                     enabled = idle, variant = NessieButtonVariant.Secondary)
-                NessieButton(words.text(if (copied) "copied" else "copy"), { read(true) },
+                NessieButton(word(if (copied) "copied" else "copy"), { read(true) },
                     enabled = idle, variant = NessieButtonVariant.Secondary)
             }
-            if (problem.isNotEmpty()) NessieNotice(words.text(problem), tone = NessieTone.Danger)
+            if (problem.isNotEmpty()) NessieNotice(word(problem), tone = NessieTone.Danger)
         }
     }
     LaunchedEffect(shown != null) {
@@ -131,13 +142,13 @@ private fun KeyActions(session: PageSession, item: JSONObject) {
                     action = RevealAction.Read
                 }
                 RevealAction.Read -> {
-                    val data = session.post(SECRET_ROOT + item.id + "/reveal", JSONObject())
+                    val data = session.post(SECRET_ROOT + reference + "/reveal", JSONObject())
                     val value = data.opt("value") as? String
                     hideAfter = data.optInt("hideAfterSeconds").coerceAtMost(30)
                     if (value == null || hideAfter <= 0) problem = "failed"
                     else if (!copying) shown = value
                     else {
-                        val clip = ClipData.newPlainText(item.text("label"), value)
+                        val clip = ClipData.newPlainText(label, value)
                         clip.description.extras = PersistableBundle().apply {
                             putBoolean("android.content.extra.IS_SENSITIVE", true)
                         }

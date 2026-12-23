@@ -95,6 +95,7 @@ internal fun ConversationComposer(
     workTools: Boolean = false,
     recipients: List<JSONObject>? = null,
     resolveNew: (suspend () -> Pair<String, String>)? = null,
+    placeholder: String? = null,
 ) {
     val copy = session.copy
     val context = LocalContext.current
@@ -261,7 +262,7 @@ internal fun ConversationComposer(
                     draft.save()
                 }
             },
-            copy("Message"), send,
+            placeholder ?: copy("Message"), send,
             modifier = Modifier.weight(1f),
             isBusy = held != null || actions.busy != null || dictation?.active == true,
             canSend = draft.attempt != null || draft.text.isNotBlank() || draft.files.isNotEmpty(),

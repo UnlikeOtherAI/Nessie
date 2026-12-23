@@ -27,7 +27,7 @@ final class FamilyParentsTests: FamilyProbeCase {
     shown(text("What is 3/4 + 1/8?"))
 
     // A rule for this helper is written where the chat is read.
-    let rule = app.textViews.firstMatch
+    let rule = box("For example")
     reach(rule)
     rule.tap()
     rule.typeText("Show a worked example after two tries.")
@@ -114,10 +114,11 @@ final class FamilyParentsTests: FamilyProbeCase {
     shown(text("Saved. Helpers will call you this from now on."))
     XCTAssertTrue(try server().settings["parent"]?.contains("\"Mum\"") == true)
 
-    reach(button("Help"))
-    shown(button("Beach house"))
+    reach(button("Beach house"))
     picture("92-me-account")
-    button("Help").tap()
+    // A tablet's column has Helpers and Help beside the page, so the row is found by its whole name.
+    if !isPad { reach(named("Help")) }
+    topmost("Help").tap()
     shown(text("Each page opens on the Nessie Family website."))
     shown(button("Starting"))
     picture("93-help")

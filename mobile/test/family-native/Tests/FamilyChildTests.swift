@@ -111,7 +111,7 @@ final class FamilyChildTests: FamilyProbeCase {
     picture("109-young-tomorrow")
     // Asking a grown-up is the family chat.
     button("Ask a grown-up").tap()
-    shown(marked("family.conversation"))
+    shown(conversation)
     shown(text("Who is collecting Mia from piano on Wednesday?"))
   }
 

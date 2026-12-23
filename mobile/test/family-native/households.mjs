@@ -288,7 +288,7 @@ export function carters() {
 Household.prototype.login = function login(fields, value) {
   const name = fields.name ?? 'LOGIN_' + randomUUID().slice(0, 6).toUpperCase()
   return {
-    reference: 'secret_' + randomUUID().replaceAll('-', ''), name, description: fields.description ?? null, provider: null,
+    reference: 'sec_' + randomUUID().replaceAll('-', ''), name, description: fields.description ?? null, provider: null,
     userName: fields.userName ?? null, webAddress: fields.webAddress ?? null, note: fields.note ?? null,
     scopeType: 'project', scopeId: this.safeProject.id, locked: false, rotatedAt: null, expiresAt: null, status: 'active',
     createdAt: stamp(now()), updatedAt: stamp(now()), viewerMayManage: true, value,

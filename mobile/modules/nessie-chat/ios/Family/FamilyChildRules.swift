@@ -219,7 +219,7 @@ struct FamilyChatHouseRule: View {
       if added { Text(familyText("parents.rule.added")).nessieText(.footnote, .inkMuted).nessiePageMargin() }
       if let failure { FamilyRefusalLine(text: failure) }
     }
-    .onChange(of: text) { _, _ in added = false }
+    .onChange(of: text) { _, new in if !new.isEmpty { added = false } }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.child.chatRule")
   }

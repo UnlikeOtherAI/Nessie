@@ -13,11 +13,14 @@ android {
     sourceSets.main.java.srcDir '../../../modules/nessie-chat/android/src/main/java'
 }
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
-    exclude '**/*Module.kt', '**/MailAttachmentFiles.kt', '**/AvatarImage.kt'
+    exclude '**/*Module.kt', '**/MailAttachmentFiles.kt'
 }
 apply from: '../../../modules/nessie-chat/android/page-copy.gradle'
+apply from: '../../../modules/nessie-chat/android/family-art.gradle'
 dependencies {
     implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    // Pictures people set may be drawings (conversation/AvatarImage.kt).
+    implementation 'com.caverock:androidsvg-aar:1.4'
     implementation project(':nessie-ui')
     implementation platform('androidx.compose:compose-bom:2025.09.01')
     implementation 'androidx.compose.ui:ui'

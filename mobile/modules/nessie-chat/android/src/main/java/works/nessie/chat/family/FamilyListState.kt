@@ -22,7 +22,7 @@ import works.nessie.ui.NessieLoadPhase
 internal class FamilyListState(
     var session: PageSession,
     private val scope: CoroutineScope,
-    private val boardId: String,
+    val boardId: String,
 ) {
     data class Loaded(
         val projectId: String,

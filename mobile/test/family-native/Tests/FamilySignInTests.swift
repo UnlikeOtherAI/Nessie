@@ -78,7 +78,7 @@ final class FamilySignInTests: FamilyProbeCase {
 
     button("Let's start").tap()
     shown(text("Step 2 of 4"))
-    shown(anything("Gmail and Google Calendar"))
+    shown(button("Connect Google"))
     picture("07-first-steps-email")
     button("Do this later").tap()
 
@@ -100,7 +100,7 @@ final class FamilySignInTests: FamilyProbeCase {
     picture("11-first-steps-done")
     button("Open the family chat").tap()
     // The new family's own chat, with nothing said in it yet.
-    shown(marked("family.conversation"))
+    shown(conversation)
     picture("12-new-family-chat")
   }
 }

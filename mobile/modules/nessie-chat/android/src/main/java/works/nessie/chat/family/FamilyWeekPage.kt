@@ -209,7 +209,7 @@ internal fun FamilyWeekPage(session: PageSession, viewer: FamilyViewer) {
             width = if (wide) NessieScreenWidth.Full else NessieScreenWidth.Readable,
             onRefresh = { actions.refresh() },
             topBar = {
-                NessieTopBar(title, actions = listOfNotNull(
+                NessieTopBar(title, leading = familyLeading(session), actions = listOfNotNull(
                     NessieBarAction(NessieIconName.Calendar, session.fam("calendar.today")) { move(0) }
                         .takeIf { offset != 0 },
                     NessieBarAction(NessieIconName.Plus, session.fam("calendar.entry.open")) { add(start) },

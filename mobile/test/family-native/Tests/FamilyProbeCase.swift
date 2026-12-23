@@ -170,8 +170,24 @@ class FamilyProbeCase: XCTestCase {
   }
 
   func shown(_ element: XCUIElement, _ seconds: TimeInterval = 20) {
-    XCTAssertTrue(element.waitForExistence(timeout: seconds), app.debugDescription)
+    if element.waitForExistence(timeout: seconds) { return }
+    // What was looked for comes first: the whole screen follows it.
+    XCTFail("Not on screen: " + String(element.debugDescription.prefix(500)) + "\n" + app.debugDescription)
   }
+
+  /// A failed step leaves a picture of the screen it failed on. What the system warns about while
+  /// the app runs is no step of the journey: it names no line of it and leaves no picture.
+  override func record(_ issue: XCTIssue) {
+    if issue.sourceCodeContext.location != nil || [.thrownError, .uncaughtException].contains(issue.type) {
+      let test = name.replacingOccurrences(of: "FamilyProbeTests.", with: "")
+        .trimmingCharacters(in: CharacterSet(charactersIn: "-[]")).replacingOccurrences(of: " ", with: "-")
+      picture("FAILED-" + test)
+    }
+    super.record(issue)
+  }
+
+  /// The conversation that is open: the control that sends into it.
+  var conversation: XCUIElement { app.buttons["Send message"].firstMatch }
 
   func eventually(_ what: String, _ test: () throws -> Bool) throws {
     for _ in 0..<24 {
@@ -179,6 +195,11 @@ class FamilyProbeCase: XCTestCase {
       Thread.sleep(forTimeInterval: 0.5)
     }
     XCTFail(what + "\n" + app.debugDescription)
+  }
+
+  /// A writing box, by the start of its hint: one line or several.
+  func box(_ hint: String) -> XCUIElement {
+    app.descendants(matching: .any).matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", hint)).firstMatch
   }
 
   /// The last of several controls with one name is the one in the sheet on top.
@@ -191,7 +212,16 @@ class FamilyProbeCase: XCTestCase {
   func write(_ words: String, into field: XCUIElement) {
     shown(field)
     field.tap()
-    field.typeText(words)
+    guard words.hasSuffix("\n") else { return field.typeText(words) }
+    // A simulator's keyboard now and then drops a letter: the line is whole before Return sends it.
+    let line = String(words.dropLast())
+    field.typeText(line)
+    for _ in 0..<3 {
+      let typed = field.value as? String ?? ""
+      guard typed != line, line.hasPrefix(typed) else { break }
+      field.typeText(String(line.dropFirst(typed.count)))
+    }
+    field.typeText("\n")
   }
 
   /// A switch is pressed on its knob: the middle of its row is only its name.
@@ -208,9 +238,10 @@ class FamilyProbeCase: XCTestCase {
   }
 
   /// A tab of the phone's bar. A page may have a control of the same name, so it is the one at the
-  /// foot of the screen; a tab with something waiting says how many after its name.
+  /// foot of the screen; a tab with something waiting says how many beside its name.
   func tab(_ title: String, wait: TimeInterval = 3) -> XCUIElement? {
-    let exact = NSPredicate(format: "label == %@ OR label BEGINSWITH %@", title, title + ",")
+    let exact = NSPredicate(
+      format: "label == %@ OR label BEGINSWITH %@ OR label ENDSWITH %@", title, title + ",", ", " + title)
     let found = app.buttons.matching(exact)
     guard found.firstMatch.waitForExistence(timeout: wait) else { return nil }
     let foot = app.frame.maxY - 110
@@ -247,16 +278,19 @@ class FamilyProbeCase: XCTestCase {
 
   /// Says something in the conversation that is open.
   func say(_ words: String) {
-    shown(marked("family.conversation"))
-    let area = app.textViews.firstMatch
-    let line = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", "Message")).firstMatch
-    let composer = area.waitForExistence(timeout: 5) ? area : line
+    shown(conversation)
+    let composer = app.textFields.matching(NSPredicate(format: "placeholderValue BEGINSWITH %@", "Message"))
+      .firstMatch
     shown(composer)
     composer.tap()
     composer.typeText(words)
-    app.buttons["Send message"].firstMatch.tap()
+    conversation.tap()
   }
 
-  /// The Carters' Home, signed in: the greeting names whoever is looking.
-  func home(_ firstName: String) { shown(text(firstName), 30) }
+  /// The Carters' Home, signed in: the greeting names whoever is looking. The example sign-in
+  /// page names them too, and is not Home.
+  func home(_ firstName: String) {
+    let greeting = NSPredicate(format: "label CONTAINS %@ AND NOT (label BEGINSWITH 'Signing in as')", firstName)
+    shown(app.staticTexts.matching(greeting).firstMatch, 30)
+  }
 }

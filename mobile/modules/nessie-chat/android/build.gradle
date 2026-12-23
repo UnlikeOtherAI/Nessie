@@ -14,6 +14,7 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 group = 'works.nessie'
 version = '0.1.0'
 apply from: 'page-copy.gradle'
+apply from: 'family-art.gradle'
 
 android {
     namespace 'works.nessie.chat'

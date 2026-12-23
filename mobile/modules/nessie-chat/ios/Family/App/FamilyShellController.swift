@@ -53,6 +53,9 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
       view.addSubview(chromeHost.view)
       chromeHost.didMove(toParent: self)
     }
+    // The bar is placed by hand, below the screen's edge while a screen covers it: its drawing
+    // stays in its own frame there, where the safe area would otherwise push it back into view.
+    bar.safeAreaRegions = []
     watching = palette.$values.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.repaint() }
     select(.home, userAsked: false)
     waiting = Task { [weak self] in await self?.watch() }
@@ -134,9 +137,20 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
     }
     if key != tab { stack.pushViewController(screen(tab.path), animated: false) }
     chrome.selection = tab
-    barHidden = stack.viewControllers.count > 1
+    barHidden = coversBar(stack)
     view.setNeedsLayout()
     refreshWaiting()
+  }
+
+  /// Whether the screen on top of a stack covers the tab bar. A section keeps the bar on its
+  /// first screen, also when a phone reaches it through More; what is opened from there covers it.
+  private func coversBar(_ stack: UINavigationController) -> Bool {
+    let screens = stack.viewControllers
+    guard screens.count > 1 else { return false }
+    guard screens.count == 2, stack === stacks[.more], let top = screens[1] as? ChatScreenController
+    else { return true }
+    let section = ChatPath.pathname(top.path)
+    return !chrome.menu.more.contains { $0.path == section }
   }
 
   private func remove(_ stack: UINavigationController) {
@@ -208,7 +222,7 @@ final class FamilyShellController: UIViewController, UINavigationControllerDeleg
     _ navigationController: UINavigationController, willShow viewController: UIViewController, animated: Bool
   ) {
     guard navigationController === shown else { return }
-    let hidden = navigationController.viewControllers.count > 1
+    let hidden = coversBar(navigationController)
     guard hidden != barHidden else { return }
     barHidden = hidden
     view.setNeedsLayout()

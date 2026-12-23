@@ -18,7 +18,8 @@ final class FamilyHomeTests: FamilyProbeCase {
     write("Eggs\n", into: shopping)
     try eventually("What was added on Home reached the list.") { try server().item("Eggs") != nil }
     reach(text("Only parents see this"))
-    shown(anything("Last chat with Digit"))
+    // Tom's newest chat with a helper: how many today, and with whom.
+    shown(anything("with Digit"))
     picture("21-home-lists-and-children")
   }
 
@@ -57,7 +58,7 @@ final class FamilyHomeTests: FamilyProbeCase {
     write("What is for tea tonight?", into: app.textFields["Ask Nessie"].firstMatch)
     app.buttons["Ask"].firstMatch.tap()
     // Asking opens the person's own Nessie's chat, with the question in it and an answer after.
-    shown(marked("family.conversation"))
+    shown(conversation)
     try eventually("The question reached Nessie.") {
       try server().sent.contains { $0.content == "What is for tea tonight?" }
     }
@@ -109,7 +110,7 @@ final class FamilyHomeTests: FamilyProbeCase {
     try eventually("The new chat was made with its name and its people.") {
       try server().rooms.contains { $0.topic == "Football weekend" && $0.members.count == 3 }
     }
-    shown(marked("family.conversation"))
+    shown(conversation)
     // Renaming, adding people and leaving are one menu.
     app.buttons["Chat options"].firstMatch.tap()
     shown(button("Add people"), 5)
@@ -131,7 +132,7 @@ final class FamilyHomeTests: FamilyProbeCase {
     try eventually("What Basil may do reached the server.") {
       try server().helpers.contains { $0.key == "basil" && $0.access.contains("calendar_read") }
     }
-    topmost("Close").tap()
+    topmost("Dismiss").tap()
 
     button("Add a helper").tap()
     shown(anything("Calendar keeper"))

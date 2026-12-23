@@ -45,6 +45,8 @@ internal fun FamilyListsPage(session: PageSession) {
     var creating by remember { mutableStateOf(false) }
     var createError by remember { mutableStateOf<String?>(null) }
     val read = readPage(session.route.owner, actions.version) { session.familyLists() }
+    // Read again when the person comes back to this screen: what it shows may have changed.
+    RefreshVisiblePage(session, read.loading) { actions.refresh() }
     val data = read.value
 
     fun create() {
@@ -75,7 +77,7 @@ internal fun FamilyListsPage(session: PageSession) {
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         onRefresh = { actions.refresh() },
-        topBar = { NessieTopBar(session.fam("lists.title")) },
+        topBar = { NessieTopBar(session.fam("lists.title"), leading = familyLeading(session)) },
     ) {
         when {
             data == null && read.failed -> NessieErrorState(session.fam("lists.error"), onRetry = actions::refresh)

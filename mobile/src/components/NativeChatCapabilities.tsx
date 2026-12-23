@@ -8,7 +8,7 @@ import {
   nativeChatShellCapabilities, readNativeClientsSections, resolveChatPreviewEnabled, type NativeShellInfo,
 } from '../lib/native-shell'
 import type { NativeStackMessage } from '../lib/native-stack'
-import { androidFamilySections, hasAndroidPages } from './AndroidPages'
+import { hasAndroidPages } from './AndroidPages'
 
 export type ColumnBounds = { left: number; top: number; width: number; height: number }
 export type Destination = {
@@ -74,8 +74,7 @@ export const androidPages = Boolean(hasAndroidPages && installedChat)
  */
 const familyStack = Platform.OS === 'ios' && hasNativeStack && chatPreviewEnabled
 const nativeFamilySections = !familyApp ? []
-  : familyStack ? readNativeClientsSections(installedChat?.familySections)
-    : androidPages ? readNativeClientsSections(androidFamilySections) : []
+  : familyStack ? readNativeClientsSections(installedChat?.familySections) : []
 export const chatModule = chatPreviewEnabled || nativeClientsSections.length || androidPages ? installedChat : null
 export const nativeChatCapabilities = (formFactor: NativeShellInfo['formFactor']) => ({
   androidPages: androidPages && formFactor !== 'ipad' ? 2 as const : false,

@@ -13,11 +13,16 @@ import works.nessie.ui.*
 
 internal val LocalPagePalette = compositionLocalOf<Map<String, String>> { emptyMap() }
 
-/** Keep the three scopes independent. A team can choose light pages and a dark navigation bar. */
+/**
+ * Keep the three scopes independent. A team can choose light pages and a dark navigation bar.
+ * `spec` is a whole theme of the host's own (Nessie Family's), used in place of the palette's.
+ */
 @Composable
-internal fun PagesTheme(copy: PageCopy, palette: Map<String, String>, content: @Composable () -> Unit) {
+internal fun PagesTheme(
+    copy: PageCopy, palette: Map<String, String>, spec: NessieThemeSpec? = null, content: @Composable () -> Unit,
+) {
     val system = nessieSystemTheme()
-    val theme = remember(palette, system) {
+    val theme = spec ?: remember(palette, system) {
         fun scope(background: String, text: String, muted: String?): NessiePalette {
             val dark = palette[background]?.let(NessieColor::isDarkSurface) ?: system.content.isDark
             val base = if (dark) NessieThemes.dark.content else NessieThemes.light.content

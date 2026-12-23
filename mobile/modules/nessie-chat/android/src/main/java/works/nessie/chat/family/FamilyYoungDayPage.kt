@@ -108,7 +108,7 @@ internal fun FamilyYoungDayPage(session: PageSession, viewer: FamilyViewer) {
     NessieScreen(
         surface = NessieScreenSurface.Grouped,
         onRefresh = { actions.refresh() },
-        topBar = { NessieTopBar(session.fam("calendar.myDay")) },
+        topBar = { NessieTopBar(session.fam("calendar.myDay"), leading = familyLeading(session)) },
     ) {
         when {
             data == null && read.failed ->
