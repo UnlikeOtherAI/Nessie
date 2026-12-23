@@ -71,6 +71,13 @@ keep it out of logs). `--es path /family/lists` opens an address first. From
 Git Bash set `MSYS_NO_PATHCONV=1`: without it the address is rewritten into a
 Windows path.
 
+The probe leaves out the Expo module that mounts the app (`NessieFamilyModule`).
+To build the app itself, run `mobile/test/android-pages/build-emulator.mjs`
+with `NESSIE_APP_VARIANT=family` in a clean capture with both submodules: it
+builds `works.nessie.family` with a test signing key and the same example
+server as its sign-in. Install `app-emulator.apk`, reverse port 6533 and open
+the app: the welcome screen, Sign in, Home. Never distribute that build.
+
 Walk by hand on a phone and a tablet, as a parent, a child and a young child:
 
 - Signed out: the welcome screen, Sign in, back in the app on Home.

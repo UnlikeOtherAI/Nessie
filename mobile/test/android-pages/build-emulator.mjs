@@ -1,9 +1,15 @@
 // Run in a clean Builderella capture of the pinned app and Kelpie SDK. The
 // emulator variant uses local debug signing, bundled JS, and the loopback Admin fixture.
+// NESSIE_APP_VARIANT=family builds Nessie Family instead, signing in to the example
+// family server (docs/testing/focused-gates/family-native.md).
 import { execSync } from 'node:child_process'
 import { appendFileSync, existsSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
+
+const variant = createRequire(import.meta.url)('../../variants').resolveAppVariant()
+const fixture = variant ? 'http://127.0.0.1:6533' : 'http://127.0.0.1:6517'
 
 const win = process.platform === 'win32'
 const sdk = process.env.ANDROID_HOME || process.env.ANDROID_SDK_ROOT ||
@@ -16,7 +22,8 @@ for (const name of ['core/android/build.gradle.kts', 'core/native/CMakeLists.txt
 if (!existsSync('executor/packaging/session-engine/source.mjs')) {
   throw new Error('Include the pinned executor submodule for the schemas build.')
 }
-if (existsSync('mobile/android') || existsSync('mobile/google-services.json')) {
+if (existsSync('mobile/android') || existsSync('mobile/google-services.json') ||
+  existsSync('mobile/variants/family/google-services.json')) {
   throw new Error('Use a clean source archive without generated files or signing material')
 }
 const run = command => execSync(command, { stdio: 'inherit' })
@@ -24,14 +31,14 @@ run('pnpm --filter @nessie/mobile... --filter . install --frozen-lockfile --igno
 run('pnpm exec turbo run build --filter=@nessie/schemas --concurrency=2')
 Object.assign(process.env, {
   NODE_ENV: 'production', SENTRY_DISABLE_AUTO_UPLOAD: 'true',
-  EXPO_PUBLIC_ADMIN_URL: 'http://127.0.0.1:6517', EXPO_PUBLIC_CHAT_API_ORIGIN: 'http://127.0.0.1:6517',
+  EXPO_PUBLIC_ADMIN_URL: fixture, EXPO_PUBLIC_CHAT_API_ORIGIN: fixture,
 })
 process.chdir('mobile')
-writeFileSync('google-services.json', JSON.stringify({
+writeFileSync(variant?.androidGoogleServicesFile ?? 'google-services.json', JSON.stringify({
   project_info: { project_number: '100000000000', project_id: 'local-emulator' },
   client: [{
     client_info: { mobilesdk_app_id: '1:100000000000:android:0000000000000000',
-      android_client_info: { package_name: 'com.unlikeotherai.nessie' } },
+      android_client_info: { package_name: variant?.androidPackage ?? 'com.unlikeotherai.nessie' } },
     api_key: [{ current_key: 'local-emulator-placeholder' }],
   }],
 }), { flag: 'wx' })
