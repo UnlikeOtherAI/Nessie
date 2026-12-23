@@ -44,11 +44,8 @@ struct FamilyRuleList: View {
       NessieLoadState(phase, skeleton: .list, retry: { revision += 1 }, content: { answer in
         let refused = answer["refusal"].text
         if !refused.isEmpty {
-          Text(refusal(refused)).nessieText(.body, .inkMuted).nessiePageMargin()
+          NessieListRow(refusal(refused), titleLines: 6)
         } else {
-          if answer["lines"].items.isEmpty {
-            Text(familyText("shell.memberRules.guidance.empty")).nessieText(.body, .inkMuted).nessiePageMargin()
-          }
           ForEach(answer["lines"].items, id: \.id) { line in
             NessieListRow(
               line["text"].text,
@@ -59,10 +56,12 @@ struct FamilyRuleList: View {
               draft = Draft(id: line.id, text: line["text"].text, helper: helper.isEmpty ? nil : helper)
             }
           }
-          NessieButton(familyText("shell.memberRules.guidance.add"), icon: .plus, variant: .tinted) {
-            draft = Draft(id: "", text: "", helper: nil)
-          }
-          .nessiePageMargin()
+          // With no rules yet, the row that adds one says so.
+          NessieListRow(
+            familyText("shell.memberRules.guidance.add"),
+            subtitle: answer["lines"].items.isEmpty ? familyText("shell.memberRules.guidance.empty") : nil,
+            leading: .icon(.plus, tone: .accent)
+          ) { draft = Draft(id: "", text: "", helper: nil) }
         }
       })
     }
@@ -196,12 +195,11 @@ struct FamilyChatHouseRule: View {
   private var helper: ChatValue? { helpers.first { $0.id == chosen } ?? helpers.first }
 
   var body: some View {
-    NessieSection(
-      familyText("parents.rule.label", [
-        "helper": helper?["name"].text ?? familyText("parents.rule.helpers"), "name": child.name
-      ])
-    ) {
-      Group {
+    let label = familyText("parents.rule.label", [
+      "helper": helper?["name"].text ?? familyText("parents.rule.helpers"), "name": child.name
+    ])
+    return VStack(alignment: .leading, spacing: NessieSpace.s12) {
+      VStack(alignment: .leading, spacing: NessieSpace.s12) {
         if helpers.count > 1 {
           NessieFormField(familyText("parents.rule.forHelper")) {
             NessieSelect(
@@ -209,14 +207,16 @@ struct FamilyChatHouseRule: View {
               options: helpers.map { NessieOption($0.id, $0["name"].text) })
           }
         }
-        NessieTextArea(familyText("parents.rule.placeholder"), text: $text, minLines: 2, maxLines: 5)
+        NessieFormField(label) {
+          NessieTextArea(familyText("parents.rule.placeholder"), text: $text, minLines: 2, maxLines: 5)
+        }
         NessieButton(
           familyText("parents.rule.add"), icon: .plus, variant: .primary, fullWidth: true, isLoading: busy
         ) { Task { await add() } }
         .disabled(busy || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        if added { Text(familyText("parents.rule.added")).nessieText(.footnote, .inkMuted) }
       }
       .nessiePageMargin()
-      if added { Text(familyText("parents.rule.added")).nessieText(.footnote, .inkMuted).nessiePageMargin() }
       if let failure { FamilyRefusalLine(text: failure) }
     }
     .onChange(of: text) { _, new in if !new.isEmpty { added = false } }

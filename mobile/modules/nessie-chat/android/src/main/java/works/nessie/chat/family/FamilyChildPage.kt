@@ -210,6 +210,7 @@ private fun FamilyChildSettings(session: PageSession, child: FamilyChild, change
         }
     }
 
+    if (failed) FamilyRefusalLine(session.fam("shell.supervision.loadFailed"))
     NessieSection(
         Modifier.testTag("family.child.supervision"), title = session.fam("shell.supervision.title"),
         footer = session.fam("shell.supervision.description", "name" to child.name),
@@ -218,20 +219,19 @@ private fun FamilyChildSettings(session: PageSession, child: FamilyChild, change
             session.fam("shell.supervision.switch"), supervised, { write(it, ageBand) },
             icon = NessieIconName.ShieldCheck, isBusy = mark == null && !failed, lockedReason = refusal,
         )
-        FamilyStack {
-            if (supervised && refusal == null) {
-                NessieFormField(
-                    session.fam("shell.supervision.ageBand"), help = session.fam("shell.supervision.ageBandHint"),
-                ) {
-                    NessieSelect(
-                        session.fam("shell.supervision.ageBandNone"), ageBand, { write(true, it) },
-                        familyAgeBandChoices.map { NessieOption(it, session.fam("shell.supervision.ageBands.$it")) },
-                    )
-                }
+    }
+    // A field is not a row: it stands under the card, at the page margin.
+    if (supervised && refusal == null) {
+        NessiePageMargin {
+            NessieFormField(
+                session.fam("shell.supervision.ageBand"), help = session.fam("shell.supervision.ageBandHint"),
+            ) {
+                NessieSelect(
+                    session.fam("shell.supervision.ageBandNone"), ageBand, { write(true, it) },
+                    familyAgeBandChoices.map { NessieOption(it, session.fam("shell.supervision.ageBands.$it")) },
+                )
             }
-            NessieSaveStatus(save)
         }
-        if (failed) FamilyRefusalLine(session.fam("shell.supervision.loadFailed"))
     }
     NessieSection(
         Modifier.testTag("family.child.alerts"), title = session.fam("shell.supervision.alertKinds.title"),
@@ -247,4 +247,5 @@ private fun FamilyChildSettings(session: PageSession, child: FamilyChild, change
             )
         }
     }
+    NessiePageMargin { NessieSaveStatus(save) }
 }

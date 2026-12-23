@@ -169,12 +169,11 @@ on('GET /api/v1/identity/people/:user/supervision/conversations', (ctx) => ({
 }))
 const PAGE = 4
 on('GET /api/v1/identity/people/:user/supervision/conversations/:thread/messages', (ctx) => {
-  const chat = found(readable(ctx).find((row) => row.room.defaultThreadId === ctx.params.thread))
+  found(readable(ctx).find((row) => row.room.defaultThreadId === ctx.params.thread))
   const all = ctx.home.messages[ctx.params.thread]
   const before = ctx.query.get('before')
   const end = before ? all.findIndex((row) => row.id === before) : all.length
   const start = Math.max(0, end - PAGE)
-  chat.unchecked = false
   return paged(all.slice(start, end), { hasMore: start > 0, nextCursor: start > 0 ? all[start].id : null })
 })
 on('GET /api/v1/identity/people/:user/supervision/memories', (ctx) => ({

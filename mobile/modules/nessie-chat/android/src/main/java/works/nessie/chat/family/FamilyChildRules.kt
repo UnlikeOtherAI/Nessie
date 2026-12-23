@@ -1,5 +1,7 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -76,16 +78,9 @@ internal fun FamilyRuleList(
                 session.fam("shell.memberRules.guidance.loadFailed"), layout = NessieStateLayout.Inline,
                 onRetry = actions::refresh)
             answer == null -> NessieSkeleton(count = 2)
-            answer.text("refusal").isNotEmpty() -> NessiePageMargin {
-                NessieText(refusal(answer.text("refusal")), color = NessieColorRole.InkMuted)
-            }
+            answer.text("refusal").isNotEmpty() -> NessieListRow(refusal(answer.text("refusal")), titleLines = 6)
             else -> {
                 val lines = answer.rows("lines")
-                if (lines.isEmpty()) {
-                    NessiePageMargin {
-                        NessieText(session.fam("shell.memberRules.guidance.empty"), color = NessieColorRole.InkMuted)
-                    }
-                }
                 lines.forEach { line ->
                     NessieListRow(
                         line.text("text"),
@@ -97,16 +92,16 @@ internal fun FamilyRuleList(
                         },
                     )
                 }
-                NessiePageMargin {
-                    NessieButton(
-                        session.fam("shell.memberRules.guidance.add"),
-                        {
-                            failure = null
-                            draft = FamilyRuleDraft("", "", null)
-                        },
-                        icon = NessieIconName.Plus, variant = NessieButtonVariant.Tinted,
-                    )
-                }
+                // With no rules yet, the row that adds one says so.
+                NessieListRow(
+                    session.fam("shell.memberRules.guidance.add"),
+                    subtitle = if (lines.isEmpty()) session.fam("shell.memberRules.guidance.empty") else null,
+                    leading = NessieRowLeading.Icon(NessieIconName.Plus, NessieTone.Accent),
+                    onClick = {
+                        failure = null
+                        draft = FamilyRuleDraft("", "", null)
+                    },
+                )
             }
         }
     }
@@ -209,12 +204,10 @@ internal fun FamilyChatHouseRule(session: PageSession, child: FamilyChild, helpe
         }
     }
 
-    NessieSection(
-        Modifier.testTag("family.child.chatRule"),
-        title = session.fam(
-            "parents.rule.label", "helper" to (helper?.text("name") ?: session.fam("parents.rule.helpers")),
-            "name" to child.name),
-    ) {
+    val label = session.fam(
+        "parents.rule.label", "helper" to (helper?.text("name") ?: session.fam("parents.rule.helpers")),
+        "name" to child.name)
+    Column(Modifier.testTag("family.child.chatRule"), verticalArrangement = Arrangement.spacedBy(NessieSpace.s12)) {
         FamilyStack {
             if (helpers.size > 1) {
                 NessieFormField(session.fam("parents.rule.forHelper")) {
@@ -224,14 +217,17 @@ internal fun FamilyChatHouseRule(session: PageSession, child: FamilyChild, helpe
                     )
                 }
             }
-            NessieTextArea(
-                text,
-                {
-                    text = it
-                    added = false
-                },
-                session.fam("parents.rule.placeholder"), minLines = 2, maxLines = 5,
-            )
+            NessieFormField(label) {
+                NessieTextArea(
+                    text,
+                    {
+                        text = it
+                        // Clearing the box after a rule is added is no edit: the confirmation stays.
+                        if (it.isNotEmpty()) added = false
+                    },
+                    session.fam("parents.rule.placeholder"), minLines = 2, maxLines = 5,
+                )
+            }
             NessieButton(
                 session.fam("parents.rule.add"), ::add, icon = NessieIconName.Plus, variant = NessieButtonVariant.Primary,
                 fullWidth = true, isLoading = busy, enabled = !busy && text.isNotBlank(),

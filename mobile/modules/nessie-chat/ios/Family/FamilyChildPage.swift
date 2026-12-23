@@ -183,6 +183,7 @@ struct FamilyChildSettings: View {
   @State private var save: NessieSaveState = .idle
 
   var body: some View {
+    if failed { FamilyRefusalLine(text: familyText("shell.supervision.loadFailed")) }
     NessieSection(
       familyText("shell.supervision.title"),
       footer: familyText("shell.supervision.description", ["name": child.name])
@@ -191,20 +192,19 @@ struct FamilyChildSettings: View {
         familyText("shell.supervision.switch"), icon: .shieldCheck,
         isOn: Binding(get: { mark?["supervised"].yes == true }, set: { write(supervised: $0, ageBand: ageBand) }),
         isBusy: mark == nil && !failed, lockedReason: refusal)
-      if mark?["supervised"].yes == true, refusal == nil {
-        NessieFormField(familyText("shell.supervision.ageBand"), help: familyText("shell.supervision.ageBandHint")) {
-          NessieSelect(
-            familyText("shell.supervision.ageBandNone"),
-            selection: Binding<String?>(get: { ageBand }, set: { write(supervised: true, ageBand: $0) }),
-            options: Self.ageBands.map { NessieOption($0, familyText("shell.supervision.ageBands." + $0)) })
-        }
-        .nessiePageMargin()
-      }
-      NessieSaveStatus(save).nessiePageMargin()
-      if failed { FamilyRefusalLine(text: familyText("shell.supervision.loadFailed")) }
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.child.supervision")
+    // A field is not a row: it stands under the card, at the page margin.
+    if mark?["supervised"].yes == true, refusal == nil {
+      NessieFormField(familyText("shell.supervision.ageBand"), help: familyText("shell.supervision.ageBandHint")) {
+        NessieSelect(
+          familyText("shell.supervision.ageBandNone"),
+          selection: Binding<String?>(get: { ageBand }, set: { write(supervised: true, ageBand: $0) }),
+          options: Self.ageBands.map { NessieOption($0, familyText("shell.supervision.ageBands." + $0)) })
+      }
+      .nessiePageMargin()
+    }
     NessieSection(
       familyText("shell.supervision.alertKinds.title"),
       footer: familyText("shell.supervision.alertKinds.description")
@@ -221,7 +221,8 @@ struct FamilyChildSettings: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("family.child.alerts")
-    .task { await load() }
+    NessieSaveStatus(save).nessiePageMargin()
+      .task { await load() }
   }
 
   private var ageBand: String? {
