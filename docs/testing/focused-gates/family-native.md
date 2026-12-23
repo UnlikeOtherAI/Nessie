@@ -78,6 +78,12 @@ builds `works.nessie.family` with a test signing key and the same example
 server as its sign-in. Install `app-emulator.apk`, reverse port 6533 and open
 the app: the welcome screen, Sign in, Home. Never distribute that build.
 
+The probe and the app both answer the `nessie-family://` address the sign-in
+page returns to. With both installed, Android asks which one to open: choose
+Nessie Family, or remove the probe first. A new emulator's browser also shows
+its own first-run page once. `adb shell dumpsys activity top` lists the views
+of the app's screen: it holds a Compose view and no `WebView`.
+
 Walk by hand on a phone and a tablet, as a parent, a child and a young child:
 
 - Signed out: the welcome screen, Sign in, back in the app on Home.
