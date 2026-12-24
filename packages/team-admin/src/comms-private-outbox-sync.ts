@@ -14,6 +14,7 @@ import { evaluateLocalContactEvidence, resolveContactIdentity } from './comms-co
 import { markCommsConnectionNeedsReauthorization } from './comms-credential-coordinator.js'
 import { queueCommsCrmSuggestionReview } from './comms-crm-suggestion-queue.js'
 import { queueCommsMessageScreening } from './comms-records.js'
+import { gmailReplySweep, privateGmailInboxChanges } from './comms-private-gmail-sweep.js'
 import { settleCommsReply } from './comms-reply-settlement.js'
 import {
   ConnectedMailError,
@@ -26,8 +27,6 @@ import {
 import { recordOutboxDeliveryReport } from './outbox/delivery-report.js'
 import { isPrivateOutboxBinding, privateOutboxSource } from './outbox/private-email-senders.js'
 
-const MAX_BACKFILL_STREAMS = 25
-const MAX_AWAITING_GMAIL_READS = 25
 const MAIL_PAGE_SIZE = 50
 
 const normalizeRfcId = (value: string | null | undefined): string | null => {
@@ -57,6 +56,7 @@ type SyncDeps = {
   fetchImpl?: ConnectedMailDeps['fetchImpl']
   listThreads?: typeof listConnectedMailThreads
   readThread?: typeof readConnectedMailConversation
+  gmailInboxChanges?: typeof privateGmailInboxChanges
   gmailThreadLookup?: (accessToken: string, lookup: {
     providerMessageId?: string | null
     rfcMessageId?: string | null
@@ -122,8 +122,10 @@ export const syncPrivateOutboxEndpointReplies = async (
     return updated.count === 1
   }
 
+  let nextCursor: string | undefined
   if (source.source === 'gmail') {
-    const outboundStreams = streams.filter((s) => s.externalStreamId.startsWith('outbound:')).slice(0, MAX_BACKFILL_STREAMS)
+    const sweep = gmailReplySweep(streams, endpoint.liveCursor)
+    const outboundStreams = sweep.backfill
     if (outboundStreams.length > 0) {
       let accessToken: string | null = null
       if (!deps.gmailThreadLookup) {
@@ -174,39 +176,22 @@ export const syncPrivateOutboxEndpointReplies = async (
       }
     }
 
-    const byThreadId = new Map(
-      streams.filter((s) => !s.externalStreamId.startsWith('outbound:')).map((s) => [s.externalStreamId, s]),
-    )
-    if (byThreadId.size > 0) {
-      const candidateIds = new Set<string>()
-      const inbox = await listThreads(prisma, actor, {
-        source: 'gmail', accountId: source.accountId, folder: 'INBOX', pageSize: MAIL_PAGE_SIZE,
-      }, mailDeps)
-      for (const item of inbox.items) {
-        if (byThreadId.has(item.id)) candidateIds.add(item.id)
-      }
-      let awaitingReads = 0
-      for (const [threadId, stream] of byThreadId) {
-        if (awaitingReads >= MAX_AWAITING_GMAIL_READS) break
-        if (!candidateIds.has(threadId) && stream.conversations.some((c) => c.conversation.awaitingFirstReply)) {
-          candidateIds.add(threadId)
-          awaitingReads += 1
-        }
-      }
-      for (const threadId of candidateIds) {
-        const stream = byThreadId.get(threadId)
-        if (!stream) continue
-        try {
-          const remote = await readThread(prisma, actor, {
-            source: 'gmail', accountId: source.accountId, threadId,
-          }, mailDeps)
-          matches.push({ stream, remote })
-        } catch (error) {
-          if (error instanceof ConnectedMailError && error.code === 'NOT_FOUND') continue
-          throw error
-        }
+    const refs = streams.some((s) => !s.externalStreamId.startsWith('outbound:'))
+      ? await (deps.gmailInboxChanges ?? privateGmailInboxChanges)(prisma, actor, source.accountId, mailDeps) : []
+    const window = sweep.select(refs)
+    for (const stream of window.candidates) {
+      try {
+        const remote = await readThread(prisma, actor, {
+          source: 'gmail', accountId: source.accountId, threadId: stream.externalStreamId,
+        }, mailDeps)
+        matches.push({ stream, remote })
+        window.record(stream)
+      } catch (error) {
+        if (error instanceof ConnectedMailError && error.code === 'NOT_FOUND') continue
+        throw error
       }
     }
+    nextCursor = window.cursor()
   } else {
     const byThreadId = new Map(
       streams.filter((s) => !s.externalStreamId.startsWith('outbound:')).map((s) => [s.externalStreamId, s]),
@@ -426,9 +411,16 @@ export const syncPrivateOutboxEndpointReplies = async (
     }
   }
 
-  await prisma.commsEndpoint.update({
-    where: { id: endpoint.id },
-    data: { lastSyncedAt: new Date(), lastReconciledAt: new Date(), syncHealthCode: 'healthy', lastSyncError: null },
+  // Commit the position only after all imports. Another sweep or a changed binding wins over stale work.
+  await prisma.commsEndpoint.updateMany({
+    where: {
+      id: endpoint.id, teamId: endpoint.teamId, status: 'active', externalAccountId: endpoint.externalAccountId,
+      personalOwnerUserId: endpoint.personalOwnerUserId, liveCursor: endpoint.liveCursor,
+    },
+    data: {
+      lastSyncedAt: new Date(), lastReconciledAt: new Date(), syncHealthCode: 'healthy', lastSyncError: null,
+      ...(nextCursor === undefined ? {} : { liveCursor: nextCursor }),
+    },
   })
   return { importedThreads, importedMessages, createdIdentityIds }
 }

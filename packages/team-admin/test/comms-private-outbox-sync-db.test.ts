@@ -97,35 +97,18 @@ test('syncPrivateOutboxEndpointReplies imports customer replies on tracked Outbo
   assert.equal(await inInboxFor(f.teammate.id), 0, 'waiting outbound stays out of Inbox for teammate too')
 
   let readUnrelated = false
+  let reads = 0
+  let version = '100'
   const syncDeps = {
     encryptionSecret: 'test-encryption-secret',
     gmailThreadLookup: async (_token: string, lookup: { providerMessageId?: string | null }) =>
       lookup.providerMessageId === 'gmail-msg-out-1' ? 'gmail-thread-spirit' : null,
-    listThreads: async () => ({
-      items: [
-        {
-          id: 'unrelated-personal-thread',
-          from: 'bank@personal.example',
-          subject: 'Personal bank statement',
-          snippet: 'Confidential',
-          receivedAt: '2026-12-08T13:05:00.000Z',
-          unread: true,
-          hasAttachments: false,
-          messageCount: 1,
-        },
-        {
-          id: 'gmail-thread-spirit',
-          from: 'Martin Jagr <martin@spirit-bar.cz>',
-          subject: 'Re: Bar pri partii deskovky',
-          snippet: 'Ne, diky',
-          receivedAt: '2026-12-08T13:03:00.000Z',
-          unread: true,
-          hasAttachments: false,
-          messageCount: 2,
-        },
-      ],
-    }),
+    gmailInboxChanges: async () => [
+      { id: 'unrelated-personal-thread', historyId: '481516' },
+      { id: 'gmail-thread-spirit', historyId: version },
+    ],
     readThread: async (_p: unknown, _a: unknown, q: { threadId: string }) => {
+      reads += 1
       if (q.threadId === 'unrelated-personal-thread') {
         readUnrelated = true
         throw new Error('Privacy violation: unrelated personal mail must never be read')
@@ -194,4 +177,19 @@ test('syncPrivateOutboxEndpointReplies imports customer replies on tracked Outbo
 
   const secondRun = await syncPrivateOutboxEndpointReplies(prisma, { endpointId: privEndpoint.id, organizationId }, syncDeps)
   assert.equal(secondRun.importedMessages, 0, 'idempotent re-sync')
+  assert.equal(reads, 1, 'no body read for a matching history id')
+  const state = async () => (await prisma.commsEndpoint.findUniqueOrThrow({
+    where: { id: privEndpoint.id },
+  })).liveCursor
+  const saved = await state()
+  assert.ok(saved && saved.includes(stream.id))
+  assert.ok(!saved.includes('unrelated-personal-thread') && !saved.includes('481516'))
+  version = '101'
+  await assert.rejects(syncPrivateOutboxEndpointReplies(prisma, { endpointId: privEndpoint.id, organizationId }, {
+    ...syncDeps, readThread: async () => { throw new Error('interrupted') },
+  }), /interrupted/)
+  assert.equal(await state(), saved, 'a failed import must not acknowledge the new version')
+  await syncPrivateOutboxEndpointReplies(prisma, { endpointId: privEndpoint.id, organizationId }, syncDeps)
+  assert.equal(reads, 2)
+  assert.notEqual(await state(), saved)
 })

@@ -98,6 +98,17 @@ Focused boundaries and the desktop/phone journey are in
 
 ## Arrival events and recovery cadence
 
+Private Outbox reply polling shares the owner's Gmail quota with Mail. A poll
+lists only IDs and change markers for the latest 50 Inbox threads. It opens
+only tracked threads, with the usual shared-history label checks. Each pass
+checks up to ten changed Inbox threads, six other threads awaiting a first
+reply, and eight unresolved outbound bindings. Each group rotates by local
+stream ID. The private endpoint's live cursor records positions and successful
+change markers after import. A missing marker always needs a read, and failed
+passes can replay. Unrelated private thread IDs stay out of the cursor.
+Gmail read failures log the operation, HTTP status when available, and retry
+and quota classification, without account identifiers or mail content.
+
 The account detail owns the recovery poll interval (default ten minutes,
 optional 1–1440 minutes). `email_account_sync_settings` exposes the same
 read/set/reset control to the PA and Agent Designer: omit `pollIntervalMinutes`

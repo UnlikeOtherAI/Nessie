@@ -1,5 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
-import { GmailSearchFilterError, GoogleResponseTooLargeError } from '@nessie/comms-google'
+import { GmailApiError, GmailSearchFilterError, GoogleResponseTooLargeError } from '@nessie/comms-google'
 import { MailReadAbortedError, type sendFromMailbox } from '@nessie/agent-mail'
 import {
   MicrosoftApiError,
@@ -210,6 +210,33 @@ export const microsoftCredential = async (
   } catch (error) {
     return mapCredentialError(error)
   }
+}
+
+/** Keep provider messages, URLs, addresses and mailbox identifiers out of logs and API errors. */
+export const gmailReadFailure = async (
+  prisma: PrismaClient,
+  connectionId: string,
+  error: unknown,
+  deps: ConnectedMailDeps,
+  operation: 'list' | 'thread' | 'mark' | 'reply-index',
+): Promise<ConnectedMailError> => {
+  const common = commonFailure(error, deps)
+  if (common) return common
+  if (error instanceof GmailApiError) {
+    if (error.status === 401) {
+      if (operation !== 'mark') await markCommsConnectionNeedsReauthorization(prisma, connectionId)
+      return new ConnectedMailError('NEEDS_REAUTHORIZATION')
+    }
+    if (operation === 'thread' && error.status === 404) return new ConnectedMailError('NOT_FOUND')
+    if (error.scopeMissing) return new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+    const quota = error.status === 429 || (error.status === 403 && error.retryable && error.code !== 'backendError')
+    console.warn('[connected-mail] Gmail read failed', {
+      operation, status: error.status, quota, retryable: error.retryable,
+    })
+  } else {
+    console.warn('[connected-mail] Gmail read failed without a provider status', { operation })
+  }
+  return new ConnectedMailError('PROVIDER_FAILED')
 }
 
 /** What a Graph failure means to the person; a rejected token also stops the connection. */

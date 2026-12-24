@@ -2,7 +2,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import { gmailMailSearchQuery } from '../src/gmail/mail-search-query.js'
-import { listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId } from '../src/gmail/mail-surface.js'
+import {
+  listGmailInboxChanges, listGmailMailThreads, readGmailMailThread, readGmailMessageThreadId,
+} from '../src/gmail/mail-surface.js'
 
 const b64 = (value: string): string => Buffer.from(value).toString('base64url')
 
@@ -11,6 +13,23 @@ const response = (body: unknown) => ({
   ok: true,
   status: 200,
   text: async () => JSON.stringify(body),
+})
+
+test('private reply polling asks only for inbox thread ids and change markers in one bounded call', async () => {
+  const calls: string[] = []
+  const changes = await listGmailInboxChanges(async (url) => {
+    calls.push(url)
+    return response({ threads: [
+      { id: 'one', historyId: '123', snippet: 'never returned' }, { id: 'two' }, { historyId: 'bad' },
+    ] })
+  }, 'token')
+  assert.deepEqual(changes, [{ id: 'one', historyId: '123' }, { id: 'two', historyId: null }])
+  assert.equal(calls.length, 1)
+  const url = new URL(calls[0]!)
+  assert.ok(url.pathname.endsWith('/threads'))
+  assert.equal(url.searchParams.get('fields'), 'threads(id,historyId)')
+  assert.equal(url.searchParams.get('labelIds'), 'INBOX')
+  assert.equal(url.searchParams.get('maxResults'), '50')
 })
 
 test('Gmail mail paging preserves the provider cursor and estimate', async () => {

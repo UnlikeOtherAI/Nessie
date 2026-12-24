@@ -306,6 +306,18 @@ const mapBounded = async <T, R>(
   return output
 }
 
+/** The private Outbox poll matches local threads before reading any message metadata or bodies. */
+export const listGmailInboxChanges = async (fetchImpl: FetchLike, accessToken: string) => {
+  const params = encodeForm({ labelIds: 'INBOX', maxResults: '50', fields: 'threads(id,historyId)' })
+  const { body } = await requestJson(fetchImpl, 'threads.list', `${GMAIL_API_BASE}/threads?${params}`, {
+    ...providerInit(accessToken, undefined, GMAIL_EXTERNAL_LIST_MAX_BYTES),
+    maxResponseBytes: GMAIL_EXTERNAL_LIST_MAX_BYTES,
+  })
+  const refs = (body as { threads?: { id?: unknown; historyId?: unknown }[] }).threads ?? []
+  return refs.flatMap(({ id, historyId }) => typeof id === 'string' && id
+    ? [{ id, historyId: typeof historyId === 'string' && historyId ? historyId : null }] : [])
+}
+
 /** Gmail-native thread paging. Cursors and estimates remain provider semantics. */
 export const listGmailMailThreads = async (
   fetchImpl: FetchLike,
