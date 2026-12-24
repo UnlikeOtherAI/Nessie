@@ -148,7 +148,9 @@ internal fun ChannelsPage(
                     NessieMenuItem(t("Focus mode"), isSelected = focus) { session.emit("focus") },
                     NessieMenuItem(t("Open in web")) { session.emit("present-web") }),
                     listOfNotNull("New message" to "message", "New channel" to "channel",
-                        if (data?.guest == false) "New project" to "project" else null, "New ticket" to "ticket").map { (title, id) ->
+                        if (data?.guest == false) "New project" to "project" else null,
+                        if (data?.guest == false) "New website" to "/knowledge-base?new=website" else null,
+                        "New ticket" to "ticket").map { (title, id) ->
                         NessieMenuItem(t(title)) { create(id) }
                     }))
         }) {

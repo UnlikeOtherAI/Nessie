@@ -183,6 +183,7 @@
     "editingBy": "{{name}} bearbeitet gerade",
     "agent": {
       "toggle": "Chat",
+      "replied": "Chat, neue Antwort",
       "chat": "Seiten-Chat",
       "back": "Zurück zur Seite",
       "resize": "Chatbreite ändern",

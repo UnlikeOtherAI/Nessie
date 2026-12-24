@@ -1,5 +1,6 @@
 import type { ScreenBar, ScreenBarItem, ScreenBarMenuEntry } from '@nessie/screen-bar'
 import type { NativeCopy } from '../i18n/native'
+import type { NativeCreationOffers } from './native-creation-menu'
 import type { NativeCreationAction } from './native-shell-layout'
 import { nativeScreenBarSlotBudget, partitionNativeScreenBarItems } from './native-screen-bar'
 import { SCREEN_BAR_SF_SYMBOLS } from './native-stack-symbols'
@@ -153,7 +154,7 @@ export const parseNativeStackMessage = (message: unknown): NativeStackMessage | 
 
 const CREATION_SYMBOLS: Record<NativeCreationAction, string> = {
   message: 'square.and.pencil', project: 'folder.badge.plus', channel: 'number', agent: 'sparkles',
-  ticket: 'ticket',
+  ticket: 'ticket', website: 'pencil.tip',
 }
 
 /**
@@ -164,11 +165,11 @@ const CREATION_SYMBOLS: Record<NativeCreationAction, string> = {
  */
 export const nativeStackSections = (
   tabs: readonly TabDef[], index: number, page: { section: string; path: string | null },
-  badges: Partial<Record<string, number>>, copy: NativeCopy, offersTicket: boolean, offersProject = true,
+  badges: Partial<Record<string, number>>, copy: NativeCopy, offers: NativeCreationOffers,
 ): Extract<NativeStackMessage, { t: 'sections' }> => {
   const actions: NativeCreationAction[] = [
-    'message', 'channel', ...(offersProject ? ['project' as const] : []), 'agent',
-    ...(offersTicket ? ['ticket' as const] : []),
+    'message', 'channel', ...(offers.project ? ['project' as const] : []),
+    ...(offers.website ? ['website' as const] : []), 'agent', ...(offers.ticket ? ['ticket' as const] : []),
   ]
   return {
     t: 'sections',
@@ -182,7 +183,7 @@ export const nativeStackSections = (
   }
 }
 
-const CREATION_ACTIONS: readonly string[] = ['message', 'project', 'channel', 'agent', 'ticket']
+const CREATION_ACTIONS: readonly string[] = ['message', 'project', 'channel', 'website', 'agent', 'ticket']
 export const isNativeCreationAction = (value: string): value is NativeCreationAction =>
   CREATION_ACTIONS.includes(value)
 

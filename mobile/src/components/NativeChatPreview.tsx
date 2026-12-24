@@ -13,7 +13,7 @@ import { nativeChatGrant } from '../lib/native-chat-origin'
 import { ADMIN_URL } from '../app-variant'
 import { claimsNativeClientsStack, type NativeShellInfo } from '../lib/native-shell'
 import { nativeChatPalette } from './native-chat-palette'
-import { NATIVE_STACK_IDLE, parseNativeStackTop, type NativeStackTop } from '../lib/native-stack'
+import { isNativeCreationAction, NATIVE_STACK_IDLE, parseNativeStackTop, type NativeStackTop } from '../lib/native-stack'
 import {
   androidPages, chatApiOrigin, chatModule, chatPreviewEnabled, hasCreationPresenter, NativeCreationPresentation,
   nativeChatCapabilities, presentsCreation, presentsSheet, Screen as installedScreen, sendNativeStack,
@@ -352,7 +352,7 @@ export function useNativeChatPreview(
     else if (nativeEvent.id === 'create' && nativeEvent.value.startsWith('channel:')) {
       const projectId = nativeEvent.value.slice('channel:'.length)
       runScript(`window.__nessieCreateChannelForProject?.(${JSON.stringify(projectId)})`)
-    } else if (nativeEvent.id === 'create' && ['project', 'channel', 'message', 'ticket'].includes(nativeEvent.value)) {
+    } else if (nativeEvent.id === 'create' && isNativeCreationAction(nativeEvent.value)) {
       runScript(`window.__nessieCreateFromPhoneMenu?.(${JSON.stringify(nativeEvent.value)})`)
     } else if (nativeEvent.id === 'creation-available') {
       if (nativeEvent.value === 'true') setCreationOwner(owner)

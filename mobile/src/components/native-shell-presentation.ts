@@ -1,3 +1,4 @@
+import type { NativeCreationOffers } from '../lib/native-creation-menu'
 import { parseProjectShortcuts, type ProjectShortcut } from '../lib/project-shortcuts'
 import { statusBarStyleForScheme } from '../lib/status-bar'
 import { DEFAULT_BG, parseRgb } from '../lib/webview-inject'
@@ -42,9 +43,8 @@ export type NativeShellPresentation = {
   background: string
   chatColors?: Record<string, string>
   chromeSurface: string
-  /** `nessie:creation-options`: the creation sheet may offer Ticket. */
-  creationOffersTicket: boolean
-  creationOffersProject: boolean
+  /** `nessie:creation-options`: the rows the creation sheet may offer this person. */
+  creationOffers: NativeCreationOffers
   /** `nessie:creation-options`: a web dialog covers the page, so the control is hidden. */
   creationSuspended: boolean
   inactive: string
@@ -85,8 +85,7 @@ export const DEFAULT_NATIVE_SHELL_PRESENTATION: NativeShellPresentation = {
   attentionBadges: zeroAttentionBadges(),
   background: DEFAULT_BG,
   chromeSurface: '#222629',
-  creationOffersTicket: false,
-  creationOffersProject: true,
+  creationOffers: { project: true, ticket: false, website: false },
   creationSuspended: false,
   inactive: '#8a8f98',
   listColumn: null,
@@ -340,8 +339,9 @@ export const reduceNativeShellPresentation = (
   if (message.type === 'nessie:creation-options') {
     return {
       ...current,
-      creationOffersTicket: message.ticket === true,
-      creationOffersProject: message.project !== false,
+      creationOffers: {
+        project: message.project !== false, ticket: message.ticket === true, website: message.website === true,
+      },
       creationSuspended: message.suspended === true,
     }
   }

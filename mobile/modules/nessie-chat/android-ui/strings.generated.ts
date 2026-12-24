@@ -769,6 +769,7 @@ export const chatStrings: Readonly<Record<string, Readonly<Record<string, ChatCo
   "New research": {"cs":"Nový výzkum","de":"Neue Recherche","en":"New research","en-GB":"New research","en-US":"New research","es":"Nueva investigación","fr":"Nouvelle recherche","it":"Nuova ricerca"},
   "New ticket": {"cs":"Nový tiket","de":"Neues Ticket","en":"New ticket","en-GB":"New ticket","en-US":"New ticket","es":"Nuevo ticket","fr":"Nouveau ticket","it":"Nuovo ticket"},
   "New to-do": {"cs":"Nový úkol","de":"Neue Aufgabe","en":"New to-do","en-GB":"New to-do","en-US":"New to-do","es":"Nueva tarea","fr":"Nouvelle tâche","it":"Nuova attività"},
+  "New website": {"cs":"Nový web","de":"Neue Website","en":"New website","en-GB":"New website","en-US":"New website","es":"Nuevo sitio web","fr":"Nouveau site web","it":"Nuovo sito web"},
   "News": {"cs":"Novinky","de":"Neuigkeiten","en":"News","en-GB":"News","en-US":"News","es":"Novedades","fr":"Actualités","it":"Novità"},
   "News weekly": {"cs":"Týdenní přehled zpráv","de":"Wochenrückblick","en":"News weekly","en-GB":"News weekly","en-US":"News weekly","es":"Noticias semanales","fr":"Hebdomadaire d’actualité","it":"Rassegna settimanale"},
   "Newsletter subscribers": {"cs":"Odběratelé newsletteru","de":"Newsletter-Abonnenten","en":"Newsletter subscribers","en-GB":"Newsletter subscribers","en-US":"Newsletter subscribers","es":"Suscriptores del boletín","fr":"Abonnés à la newsletter","it":"Iscritti alla newsletter"},

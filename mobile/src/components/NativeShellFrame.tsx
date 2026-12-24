@@ -380,8 +380,7 @@ export const NativeShellFrame = ({
           lane={{ bottom: insets.bottom + (tabsOnSide ? DUO_TAB_RAIL_GAP : getNativePhoneBottomChromeClearance(
             IS_ANDROID ? 'android' : 'ios', androidLandscape,
           )), left: contentLeft + 16, right: contentRight + 16 }}
-          offersTicket={focusedPresentation.creationOffersTicket}
-          offersProject={focusedPresentation.creationOffersProject}
+          offers={focusedPresentation.creationOffers}
           onAccentColor={creationOnAccent} onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu} sheetMutedText={creationSheet.mutedText}
           sheetSurface={creationSheet.surface} sheetText={creationSheet.text} />
@@ -410,8 +409,7 @@ export const NativeShellFrame = ({
             left: contentLeft + nativeCreationColumn.left + NATIVE_SPLIT_CREATION_LANE_INSET,
             right: windowWidth - contentLeft - nativeCreationColumn.right + NATIVE_SPLIT_CREATION_LANE_INSET,
           }}
-          offersTicket={focusedPresentation.creationOffersTicket}
-          offersProject={focusedPresentation.creationOffersProject}
+          offers={focusedPresentation.creationOffers}
           onAccentColor={creationOnAccent}
           onOpen={nativeActions.closeTransientMenus}
           onSelect={nativeActions.createFromNativeMenu}

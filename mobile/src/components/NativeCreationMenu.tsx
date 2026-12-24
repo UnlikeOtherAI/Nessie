@@ -13,6 +13,7 @@ import {
   shouldDismissNativeCreationMenu,
   visibleNativeCreationOptions,
   type NativeCreationLane,
+  type NativeCreationOffers,
   type NativeCreationOption,
 } from '../lib/native-creation-menu'
 import type { NativeCreationAction } from '../lib/native-shell-layout'
@@ -24,9 +25,8 @@ type NativeCreationMenuProps = {
   dark: boolean
   dismissVersion: number
   lane: NativeCreationLane
-  /** The admin said this person has a project to put a ticket in. */
-  offersTicket: boolean
-  offersProject: boolean
+  /** What the admin says this person can make here. */
+  offers: NativeCreationOffers
   onAccentColor: string
   onOpen: () => void
   onSelect: (action: NativeCreationAction) => void
@@ -49,8 +49,7 @@ export const NativeCreationMenu = ({
   dark,
   dismissVersion,
   lane,
-  offersTicket,
-  offersProject,
+  offers,
   onAccentColor,
   onOpen,
   onSelect,
@@ -132,6 +131,11 @@ export const NativeCreationMenu = ({
       accessibilityLabel: copy.creation.createTicket,
       description: copy.creation.ticketDescription,
       title: copy.creation.ticket,
+    },
+    website: {
+      accessibilityLabel: copy.creation.createWebsite,
+      description: copy.creation.websiteDescription,
+      title: copy.creation.website,
     },
   }
   const sheetAnimation = {
@@ -244,7 +248,7 @@ export const NativeCreationMenu = ({
               />
             </View>
             <Animated.View style={[styles.createOptions, optionsAnimation]}>
-              {visibleNativeCreationOptions(offersTicket, offersProject).map((option) => {
+              {visibleNativeCreationOptions(offers).map((option) => {
                 const colors = nativeCreationOptionColors(option.action, {
                   monochrome: Platform.OS === 'android', surface: sheetSurface, text: sheetText,
                 })

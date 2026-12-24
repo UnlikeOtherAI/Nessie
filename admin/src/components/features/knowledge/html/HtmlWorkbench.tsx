@@ -5,6 +5,7 @@ import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import type { LiveDraft } from '../../../../facades/knowledge/live-draft'
 import { lazyDoorway } from '../../../../hooks/lazy-doorway'
 import { useDebouncedValue } from '../../../../hooks/useDebouncedValue'
+import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useTabParam } from '../../../../navigation/useTabParam'
 import { Icon } from '../../../primitives/icons'
 import { Skeleton } from '../../../primitives/Skeleton'
@@ -14,6 +15,7 @@ import { SaveStatus } from '../../../shared/SaveStatus'
 import { PresenceStrip } from '../../../shared/presence/PresenceStrip'
 import type { CollaborationPresence } from '../../../shared/presence/useCollaborationPresence'
 import { fileLinkedFrom } from '../html-file-assets'
+import { DesignChatToggle, type DesignChatControl } from './DesignChatToggle'
 import { DesignSteps } from './DesignSteps'
 import { HtmlBlankPage } from './HtmlBlankPage'
 import type { HtmlPreviewHandle } from './HtmlPageFrame'
@@ -38,7 +40,7 @@ const NAMED_EDITORS = 2
 export type HtmlWorkbenchProps = {
   canWrite: boolean
   /** The designer's chat beside the file, where the person may use it. */
-  chat?: { shown: boolean; onToggle: () => void }
+  chat?: DesignChatControl
   /** Lets the owner save whatever is waiting to be saved, now. */
   flushHandle?: { current: (() => void) | null }
   interactive: boolean
@@ -82,7 +84,10 @@ export const HtmlWorkbench = ({
 }: HtmlWorkbenchProps) => {
   const { t } = useTranslation('knowledgeContent')
   const { t: common } = useTranslation('common')
-  const [view, setView] = useTabParam('htmlView', VIEWS, 'preview')
+  const [chosenView, setView] = useTabParam('htmlView', VIEWS, 'preview')
+  // A phone has no room for the page and its code at once.
+  const phone = useNavigationLayout() === 'single'
+  const view = phone && chosenView === 'split' ? 'preview' : chosenView
   const [width, setWidth] = useTabParam('htmlWidth', HTML_PREVIEW_WIDTHS, 'full')
   const canEdit = canWrite && Boolean(onSave)
   const {
@@ -198,17 +203,14 @@ export const HtmlWorkbench = ({
     <div className="html-workbench" data-nessie-document-editing={pending || textEdit ? '' : undefined}
       data-testid="html-workbench">
       <div className="html-workbench-bar" onFocus={HtmlCodeEditor.preload} onPointerEnter={HtmlCodeEditor.preload}>
-        {chat ? <button type="button" aria-pressed={chat.shown} data-testid="html-chat-toggle" onClick={chat.onToggle}
-          aria-label={t('htmlWorkbench.agent.toggle')} title={t('htmlWorkbench.agent.chat')} className={toggle(chat.shown)}>
-          <Icon name="message" size="sm" />{chat.shown ? null : t('htmlWorkbench.agent.toggle')}
-        </button> : null}
+        {chat ? <DesignChatToggle chat={chat} testId="html-chat-toggle" /> : null}
         <TabBar ariaLabel={t('htmlWorkbench.view')} role="radiogroup" size="sm" value={view} onChange={changeView}
           items={[
             { icon: <Icon name="eye" size="sm" />, label: t('preview'), testId: 'html-view-preview', value: 'preview' },
             { icon: <Icon name="code" size="sm" />, label: t('htmlWorkbench.code'), testId: 'html-view-code',
               value: 'code' },
-            { icon: <Icon name="columnsTwo" size="sm" />, label: t('htmlWorkbench.sideBySide'),
-              testId: 'html-view-split', value: 'split' },
+            ...(phone ? [] : [{ icon: <Icon name="columnsTwo" size="sm" />, label: t('htmlWorkbench.sideBySide'),
+              testId: 'html-view-split', value: 'split' as const }]),
           ]} />
         {showPreview ? <>
           <div className="html-workbench-width">

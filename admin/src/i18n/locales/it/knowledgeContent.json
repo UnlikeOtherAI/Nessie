@@ -183,6 +183,7 @@
     "editingBy": "{{name}} sta modificando",
     "agent": {
       "toggle": "Chat",
+      "replied": "Chat, nuova risposta",
       "chat": "Chat della pagina",
       "back": "Torna alla pagina",
       "resize": "Ridimensiona la chat",

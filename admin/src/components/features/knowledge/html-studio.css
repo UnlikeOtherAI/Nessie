@@ -454,6 +454,16 @@
     display: none;
   }
 
+  /* Two full rows of controls rather than three ragged ones. */
+  .html-workbench-save {
+    display: contents;
+  }
+
+  /* The presence strip shows them already, and a line more would push the page down. */
+  .html-workbench-editor {
+    display: none;
+  }
+
   .html-preview-stage:not([data-width='full']) {
     padding: 0;
   }

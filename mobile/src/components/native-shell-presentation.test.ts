@@ -137,23 +137,21 @@ test('a theme carries the list the creation sheet floats over, and keeps it whil
   assert.equal(withoutList.chromeSurface, '#111827')
 })
 
-test('Ticket is offered only once the admin says the person has a project', () => {
-  assert.equal(DEFAULT_NATIVE_SHELL_PRESENTATION.creationOffersTicket, false)
+test('Ticket and Website are offered only once the admin says the person can make one', () => {
+  const hidden = { project: true, ticket: false, website: false }
+  assert.deepEqual(DEFAULT_NATIVE_SHELL_PRESENTATION.creationOffers, hidden)
   assert.equal(isNativeShellPresentationMessage({ type: 'nessie:creation-options' }), true)
   const offered = reduceNativeShellPresentation(DEFAULT_NATIVE_SHELL_PRESENTATION, {
     type: 'nessie:creation-options',
     ticket: true,
+    website: true,
   })
-  assert.equal(offered.creationOffersTicket, true)
-  // Anything but a literal true — sign-out's false, a malformed value — hides it.
-  assert.equal(
-    reduceNativeShellPresentation(offered, { type: 'nessie:creation-options', ticket: false }).creationOffersTicket,
-    false,
-  )
-  assert.equal(
-    reduceNativeShellPresentation(offered, { type: 'nessie:creation-options' }).creationOffersTicket,
-    false,
-  )
+  assert.deepEqual(offered.creationOffers, { project: true, ticket: true, website: true })
+  // Anything but a literal true — sign-out's false, a malformed value — hides them.
+  assert.deepEqual(reduceNativeShellPresentation(offered, {
+    type: 'nessie:creation-options', ticket: false, website: false,
+  }).creationOffers, hidden)
+  assert.deepEqual(reduceNativeShellPresentation(offered, { type: 'nessie:creation-options' }).creationOffers, hidden)
 })
 
 test('an open web dialog stands the creation control down until it closes', () => {
@@ -164,7 +162,7 @@ test('an open web dialog stands the creation control down until it closes', () =
     ticket: true,
   })
   assert.equal(covered.creationSuspended, true)
-  assert.equal(covered.creationOffersTicket, true)
+  assert.equal(covered.creationOffers.ticket, true)
   // An admin that predates the field never hides the control.
   assert.equal(
     reduceNativeShellPresentation(covered, { type: 'nessie:creation-options', ticket: true }).creationSuspended,

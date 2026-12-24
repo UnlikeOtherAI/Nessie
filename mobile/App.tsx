@@ -254,11 +254,11 @@ const Shell = (): React.JSX.Element => {
     if (padStack) {
       sendNativeStack(nativeStackSections(
         navigationTabs, index, { section: lastKnownScreen.section, path: currentPath },
-        presentation.attentionBadges, nativeCopy, presentation.creationOffersTicket, presentation.creationOffersProject,
+        presentation.attentionBadges, nativeCopy, presentation.creationOffers,
       ))
     }
   }, [currentPath, index, lastKnownScreen.section, nativeCopy, navigationTabs, padStack,
-    presentation.attentionBadges, presentation.creationOffersTicket, presentation.creationOffersProject])
+    presentation.attentionBadges, presentation.creationOffers])
   useEffect(() => {
     let active = true
     if (!initialStartupTheme) {

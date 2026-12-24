@@ -11,7 +11,6 @@ import { useDocumentLiveLane } from '../../../../facades/knowledge/presence-lane
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { downloadAuthedPath } from '../../../../lib/uploads'
 import { documentDisplayName } from '../../../../lib/document-name'
-import { isNativeShell } from '../../../../lib/tenant-navigation'
 import { useRedirect } from '../../../../navigation/redirect'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -70,7 +69,6 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   const [laneStatus, setLaneStatus] = useState<'connecting' | 'live' | 'offline'>('connecting')
   const iframe = useRef<HTMLIFrameElement>(null)
   const edit = useEditDocumentPackage(page.id)
-  const canChat = canWrite && !isNativeShell()
   const body = query.data?.latestVersion?.body
   const preview = useMemo(() => {
     if (!body) return null
@@ -163,8 +161,8 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
     },
   })
   const blank = useMemo(() => project ? isBlankWireframe(project.parsed.documentMap.pages.values()) : false, [project])
-  const { chat, chatPane, pointing, setPicking, studio, working } = useDesigner({
-    available: canChat, blank, draft: live.draft, kind: 'package', page, pages: NO_PAGES, path, presence,
+  const { chat, chatControl, chatPane, pointing, setPicking, studio, working } = useDesigner({
+    available: canWrite, blank, draft: live.draft, kind: 'package', page, pages: NO_PAGES, path, presence,
   })
   const registerScrollTo = presence.registerScrollTo
   useEffect(() => registerScrollTo(location => {
@@ -200,7 +198,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
   }, [showFullscreen, setFullscreen])
   const stage = <WireframeStage drawing={change} html={html} iframe={iframe} page={page}
     path={path} pointing={fullscreen ? undefined : pointing} token={token} version={query.data?.latestVersion?.id}
-    blank={blank && canChat ? <HtmlBlankPage onAsk={chat.shown ? undefined : () => chat.show(true)} working={working} /> : null} />
+    blank={blank && canWrite ? <HtmlBlankPage onAsk={chat.shown ? undefined : () => chat.show(true)} working={working} /> : null} />
   if (showFullscreen) {
     // Portalled to the body: the shell's stacks are transformed, which would confine `fixed` to the content area.
     return <div ref={setHost} className="h-full min-h-0" data-testid="wireframe-pane">
@@ -240,7 +238,7 @@ export default function WireframePane({ page, canWrite, screen, hideNavigation, 
             <DesignStudioFrame chat={chat} chatRef={chatPane} pageId={page.id} rootRef={chat.fitRef} studio={studio}
               testId="wireframe-studio">
               {preview?.error || filePreview.error || !project ? <p role="alert" className="p-4">{t('wireframe.invalid')}</p>
-                : <WireframeBench busy={Boolean(live.draft) || edit.isPending} canWrite={canWrite} chat={canChat ? chat : undefined}
+                : <WireframeBench busy={Boolean(live.draft) || edit.isPending} canWrite={canWrite} chat={chatControl}
                   error={actionError ? t('wireframe.actionError') : null} mode={project.content.settings.mode} name={name}
                   note={picking ? t('htmlWorkbench.pick.hint') : null} page={{ id: page.id, revision }} path={path} picking={picking}
                   styleBusy={edit.isPending} onPoint={pointing && html ? () => setPicking(!picking) : undefined}

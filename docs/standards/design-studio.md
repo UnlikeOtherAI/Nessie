@@ -1,0 +1,103 @@
+# Design studio
+
+How a person designs a website or a wireframe in Documents by describing it.
+Two kinds of document use it: an HTML file, and a wireframe package
+([wireframe packages](../plans/2026-11-04-wireframe-packages.md)). The person
+writes to the **Web Designer** (the global agent `wireframe-designer`) beside
+the page and watches the page change while the answer is still being written.
+
+The tools, their authority and the private conversation are in
+[document agent editing](document-agent-editing.md#the-designers-conversation).
+This file covers what the studio adds.
+
+## Ways in
+
+| From | To |
+| --- | --- |
+| **Create** → **Website**, on every platform | Docs with the New website dialog, `/knowledge-base?new=website` |
+| Docs → **New** → **Website** or **Wireframe** | The same dialog in the open folder |
+| An HTML file or a wireframe | The studio, for anybody who may edit it |
+
+The dialog asks what the page is for. **Create** makes the document, opens it
+and sends the brief as the first message, so the first thing a person sees is
+their page being drawn. **Start empty** opens the page with starters instead.
+The native creation sheet gets the row through `nessie:creation-options`
+([native shell](../navigation/native-shell.md)).
+
+## The first step is the change
+
+A turn sent from the studio names its document in the message's
+`wireframeContext`. `openDesignTurn` reads that document before the model is
+asked anything and loads the designer's tools, so the model's first step can be
+the edit. The read is an ordinary recorded tool call. The context may also carry
+
+- `target`: the part of the page the person pointed at, by the name they see
+  and as the file writes it. It is what "this" in the message means.
+- `pictures`: names of the files they added, saved beside the page.
+
+## The page's live draft
+
+`html_file_edit` and `wireframe_package_edit` are watched while their arguments
+are still being produced. `createPageDraftRecorder` decodes the arguments,
+opens the page with the tool's own checks, and sends each change as a
+`page.draft` frame on the page's live lane (`GET …/pages/:pageId/live`). The
+rules:
+
+- **The tool is the only writer.** A draft never touches the document. When the
+  call ends without a save the page goes back to what is saved.
+- **Nothing leaves before admission.** `openDesignDraft` applies the tool's
+  authorisation first. A turn that may not save into a page previews nothing in it.
+- **Numbered frames and a snapshot.** Each splice has a `seq`.
+  `knowledge_page_live_drafts` holds the text up to a `seq` for whoever joins in
+  the middle or misses a frame (`GET …/live-draft`, behind the lane's own read
+  gate). A row that has been silent for 90 seconds is hidden, and a sweep
+  deletes it.
+- **`end` names the revision that was saved**, or null. The reader keeps the
+  draft on screen until the saved text has arrived, so nothing flickers back.
+- **Large text goes in top-level string parameters.** Many model services hold
+  a list or an object back until it is complete and stream only strings. That is why
+  `wireframe_package_edit` takes whole files in one string, `files`, each after
+  a line `=== content/pages/home.yaml`, and keeps `operations` for find-and-replace,
+  deletes and the style. A design tool that takes its text in a list is not live.
+- **A refused wireframe is kept.** When the YAML does not validate, the text
+  stays with the run and on the page, and the next call may carry only the
+  corrected files or edits (`changeToSave`). It still validates as a whole
+  before it saves.
+
+In the browser `useLiveDraft` holds the text and `morphDocument` changes only
+what differs on the page, matched by id or by tag and class. Images, scroll
+position and what did not change stay as they were. The preview follows the
+writing until the person scrolls, and **Follow** takes them back. A wireframe
+draws whole lines only, and moves to the page being written until the person
+opens another.
+
+## On the page
+
+- **Point & ask.** Pressing a part of the page puts it in the message box as a
+  chip. The arrow on the chip takes the part around it, and Escape ends pointing.
+- **Undo and Redo** are worked out from the saved versions (`stepsFrom`,
+  `GET …/steps`). Going back saves the older content as the newest version, so
+  nothing is lost and everybody sees the same page. They go through the version
+  restore route and its checks.
+- **Pictures** are pasted, dropped or chosen in the message box and saved as
+  files beside the page, under plain names the page can use.
+- **Preview frames are sealed.** The page that is being changed has
+  `allow-same-origin` and no scripts. A page that runs its scripts has no
+  same-origin access. A wireframe runs only the engine's `runtime.js`. Links to a
+  file beside the page open that document. Outside links open a new window.
+
+## Platforms
+
+The studio is a web surface everywhere: the browser, the desktop app and the
+phone and tablet apps show the same page. On a narrow screen the chat and the
+page take turns, and the page comes forward while it is being drawn.
+
+## Checks
+
+`admin/test/{html-design,live-draft-store,wireframe-draft,wireframe-pages}.test.ts`,
+`worker/src/run/execute/{page-draft,page-draft-source,page-draft-writer,design-turn}.test.ts`,
+`worker/src/run/pa-tools/{wireframe-change,written-files}.test.ts`,
+`packages/knowledge/test/{page-steps,wireframe-guide}.test.ts`, and the
+`knowledge-html` and `wireframe-packages` Playwright suites. A change to the
+prompt, the tools or the draft is also tried in a real conversation, timing the
+first change on the page.

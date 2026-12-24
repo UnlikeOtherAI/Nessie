@@ -4,8 +4,8 @@ import type { DocumentPackage } from '@nessie/schemas'
 import type { KnowledgePageRecord } from '../../../../facades/knowledge/hooks'
 import { Icon } from '../../../primitives/icons'
 import { TabBar } from '../../../primitives/TabBar'
+import { DesignChatToggle, type DesignChatControl } from '../html/DesignChatToggle'
 import { DesignSteps } from '../html/DesignSteps'
-import type { DesignChat } from '../html/useDesignChat'
 
 /**
  * One bar over the wireframe's page, like the one over a website's: the chat,
@@ -17,7 +17,7 @@ export const WireframeBench = ({ busy, canWrite, chat, children, error, mode, na
   busy: boolean
   canWrite: boolean
   /** The designer's chat beside the page, where the person may use it. */
-  chat?: DesignChat
+  chat?: DesignChatControl
   children: ReactNode
   error: string | null
   mode: DocumentPackage['settings']['mode']
@@ -37,11 +37,7 @@ export const WireframeBench = ({ busy, canWrite, chat, children, error, mode, na
     `admin-button admin-button-compact ${on ? 'admin-button-tinted' : 'admin-button-secondary'}`
   return <div className="html-workbench" data-testid="wireframe-bench">
     <div className="html-workbench-bar">
-      {chat ? <button type="button" aria-pressed={chat.shown} data-testid="wireframe-chat-toggle"
-        onClick={() => chat.show(!chat.shown)} aria-label={t('htmlWorkbench.agent.toggle')}
-        title={t('htmlWorkbench.agent.chat')} className={toggle(chat.shown)}>
-        <Icon name="message" size="sm" />{chat.shown ? null : t('htmlWorkbench.agent.toggle')}
-      </button> : null}
+      {chat ? <DesignChatToggle chat={chat} testId="wireframe-chat-toggle" /> : null}
       <span className="min-w-0 truncate text-sm" title={path}>{name}</span>
       <TabBar ariaLabel={t('wireframe.style')} role="radiogroup" size="sm" value={mode}
         items={(['card', 'line'] as const).map((style) => ({ value: style, label: t(`wireframe.${style}`),

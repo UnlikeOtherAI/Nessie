@@ -82,6 +82,8 @@ export type NativeShellMessage = {
   ticket?: boolean
   /** `nessie:creation-options`: the selected team lets the person create a project. */
   project?: boolean
+  /** `nessie:creation-options`: the person can make a website in the selected team's documents. */
+  website?: boolean
   title?: string
   onAccent?: string
   type?: string

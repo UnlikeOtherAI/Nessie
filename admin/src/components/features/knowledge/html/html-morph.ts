@@ -1,3 +1,5 @@
+import { pickedWords, wordsIn } from './html-pick'
+
 /** Two nodes hold the same place when one can be turned into the other without replacing it. */
 const samePlace = (live: Node, next: Node): boolean =>
   live.nodeType === next.nodeType && live.nodeName === next.nodeName
@@ -134,5 +136,6 @@ export const headingBefore = (element: Element | undefined): string | null => {
   const headings = [...element.ownerDocument.querySelectorAll('h1, h2, h3')].filter((heading) =>
     heading === element || heading.contains(element) || element.contains(heading)
       || Boolean(heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING))
-  return headings.at(-1)?.textContent?.replace(/\s+/g, ' ').trim() || null
+  const last = headings.at(-1)
+  return last ? pickedWords(wordsIn(last), 80) || null : null
 }

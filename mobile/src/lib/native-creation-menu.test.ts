@@ -26,6 +26,7 @@ test('Apple creation rows retain the web create menu hue pairs', () => {
   assert.deepEqual(NATIVE_CREATION_OPTION_COLORS, {
     project: { glyph: '#a96400', wash: '#d98600', washOpacity: 0.19 },
     channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
+    website: { glyph: '#0b7391', wash: '#0e8fb3', washOpacity: 0.18 },
     agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
     ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
   })
@@ -56,7 +57,7 @@ test('Apple creation glyphs stay readable on daylight and midnight badges', () =
 test('Ticket follows Message: the row directly above the Message button', () => {
   assert.deepEqual(
     NATIVE_CREATION_OPTIONS.map((option) => option.action),
-    ['project', 'channel', 'agent', 'ticket'],
+    ['project', 'channel', 'website', 'agent', 'ticket'],
   )
   // Message is the morphing compose button, never a row in the list.
   assert.equal(
@@ -67,21 +68,21 @@ test('Ticket follows Message: the row directly above the Message button', () => 
 })
 
 test('the native menu omits project creation when the admin hides it', () => {
-  assert.deepEqual(visibleNativeCreationOptions(true, false).map(({ action }) => action),
-    ['channel', 'agent', 'ticket'])
+  assert.deepEqual(visibleNativeCreationOptions({ project: false, ticket: true, website: true }).map(({ action }) => action),
+    ['channel', 'website', 'agent', 'ticket'])
 })
 
-test('Ticket is a row only for somebody the admin says has a project', () => {
+test('Ticket and Website are rows only for somebody the admin says can make one', () => {
   assert.deepEqual(
-    visibleNativeCreationOptions(false).map((option) => option.action),
+    visibleNativeCreationOptions({ project: true, ticket: false, website: false }).map((option) => option.action),
     ['project', 'channel', 'agent'],
   )
-  assert.deepEqual(visibleNativeCreationOptions(true), NATIVE_CREATION_OPTIONS)
+  assert.deepEqual(visibleNativeCreationOptions({ project: true, ticket: true, website: true }), NATIVE_CREATION_OPTIONS)
 })
 
 test('every badge draws the web menu glyph, a Font Awesome 6 solid icon, at one size', () => {
-  // The web's `CreateMenuTrigger` draws faFolderPlus, faHashtag, faRobot and
-  // faTicket at 16px in a 38px badge. A name missing from the free solid set
+  // The web's `CreateMenuTrigger` draws faFolderPlus, faHashtag, faPenNib,
+  // faRobot and faTicket at 16px in a 38px badge. A name missing from the free solid set
   // would render nothing, so each one is checked against the shipped metadata.
   const require = createRequire(import.meta.url)
   const metadata = JSON.parse(readFileSync(require.resolve(
@@ -89,7 +90,7 @@ test('every badge draws the web menu glyph, a Font Awesome 6 solid icon, at one 
   ), 'utf8')) as { solid: string[] }
   assert.deepEqual(
     Object.fromEntries(NATIVE_CREATION_OPTIONS.map((option) => [option.action, option.icon])),
-    { agent: 'robot', channel: 'hashtag', project: 'folder-plus', ticket: 'ticket' },
+    { agent: 'robot', channel: 'hashtag', project: 'folder-plus', ticket: 'ticket', website: 'pen-nib' },
   )
   for (const option of NATIVE_CREATION_OPTIONS) {
     assert.ok(metadata.solid.includes(option.icon), `${option.icon} is a free solid glyph`)

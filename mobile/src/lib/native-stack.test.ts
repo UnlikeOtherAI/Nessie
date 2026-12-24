@@ -132,12 +132,12 @@ test('an iPad column names its own number of controls instead of a width', () =>
 
 test('the iPad\'s sections are the shell\'s tabs, with the section the page stands in beside the chosen one', () => {
   const copy = { creation: {
-    message: 'Message', channel: 'Channel', project: 'Project', agent: 'Agent', ticket: 'Ticket',
+    message: 'Message', channel: 'Channel', project: 'Project', website: 'Website', agent: 'Agent', ticket: 'Ticket',
     openMenu: 'Open creation menu',
   } } as unknown as NativeCopy
   const search = TABS.findIndex(tab => tab.key === 'search')
   const sections = nativeStackSections(TABS, search, { section: 'projects', path: '/projects/p1' },
-    { projects: 3, channels: -1 }, copy, false)
+    { projects: 3, channels: -1 }, copy, { project: true, ticket: false, website: false })
   assert.equal(sections.selected, 'search', 'Search is open over the page')
   assert.equal(sections.current, 'projects', 'the page still stands in Projects')
   assert.deepEqual(sections.items.map(entry => entry.key), TABS.map(tab => tab.key))
@@ -147,8 +147,11 @@ test('the iPad\'s sections are the shell\'s tabs, with the section the page stan
   assert.deepEqual(sections.creation.map(entry => entry.id), ['message', 'channel', 'project', 'agent'])
   assert.equal(sections.creationLabel, 'Open creation menu')
   assert.deepEqual(
-    nativeStackSections(TABS, 0, { section: 'channels', path: null }, {}, copy, true).creation.at(-1),
-    { id: 'ticket', label: 'Ticket', symbol: 'ticket' }, 'a ticket is offered only where the page says it can be')
+    nativeStackSections(TABS, 0, { section: 'channels', path: null }, {}, copy,
+      { project: false, ticket: true, website: true }).creation.slice(2),
+    [{ id: 'website', label: 'Website', symbol: 'pencil.tip' }, { id: 'agent', label: 'Agent', symbol: 'sparkles' },
+      { id: 'ticket', label: 'Ticket', symbol: 'ticket' }],
+    'a ticket and a website are offered only where the page says they can be')
   assert.equal(isNativeCreationAction('channel'), true)
   assert.equal(isNativeCreationAction('team'), false)
 })

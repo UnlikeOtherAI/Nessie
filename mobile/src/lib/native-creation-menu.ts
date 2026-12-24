@@ -7,7 +7,7 @@ import { nativeReadableForeground } from './native-readable-foreground'
  * (`CreateMenuTrigger`), so every badge reads at one size on every shell. The
  * Material set mixed a chunky folder with a hairline hash and a small robot.
  */
-export type NativeCreationGlyph = 'folder-plus' | 'hashtag' | 'robot' | 'ticket'
+export type NativeCreationGlyph = 'folder-plus' | 'hashtag' | 'pen-nib' | 'robot' | 'ticket'
 
 export type NativeCreationOption = {
   action: Exclude<NativeCreationAction, 'message'>
@@ -31,6 +31,10 @@ export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
     icon: 'hashtag',
   },
   {
+    action: 'website',
+    icon: 'pen-nib',
+  },
+  {
     action: 'agent',
     icon: 'robot',
   },
@@ -40,14 +44,16 @@ export const NATIVE_CREATION_OPTIONS: NativeCreationOption[] = [
   },
 ]
 
+/** What only the admin knows: a ticket needs a project to put it in, a website a place among the team's documents. */
+export type NativeCreationOffers = Record<'project' | 'ticket' | 'website', boolean>
+
 /**
- * The rows this person is offered. Ticket needs a project to put it in, which
- * only the admin knows (`nessie:creation-options`); an admin that never says so
- * predates the row and would ignore it, so it stays hidden.
+ * The rows this person is offered (`nessie:creation-options`). An admin that
+ * never speaks of a ticket or a website predates the row and would ignore it,
+ * so it stays hidden.
  */
-export const visibleNativeCreationOptions = (offersTicket: boolean, offersProject = true): NativeCreationOption[] =>
-  NATIVE_CREATION_OPTIONS.filter(({ action }) =>
-    (action !== 'ticket' || offersTicket) && (action !== 'project' || offersProject))
+export const visibleNativeCreationOptions = (offers: NativeCreationOffers): NativeCreationOption[] =>
+  NATIVE_CREATION_OPTIONS.filter(({ action }) => !(action in offers) || offers[action as keyof NativeCreationOffers])
 
 export type NativeCreationOptionColors = {
   glyph: string
@@ -66,6 +72,7 @@ export const NATIVE_CREATION_OPTION_COLORS: Record<
 > = {
   project: { glyph: '#a96400', wash: '#d98600', washOpacity: 0.19 },
   channel: { glyph: '#258143', wash: '#3ba55c', washOpacity: 0.19 },
+  website: { glyph: '#0b7391', wash: '#0e8fb3', washOpacity: 0.18 },
   agent: { glyph: '#5b3ed6', wash: '#7a5af8', washOpacity: 0.18 },
   ticket: { glyph: '#b8285c', wash: '#e0457b', washOpacity: 0.18 },
 }

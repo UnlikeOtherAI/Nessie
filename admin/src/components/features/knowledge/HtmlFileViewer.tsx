@@ -10,6 +10,7 @@ import { useApiClient } from '../../../providers/ApiClientProvider'
 import { Skeleton } from '../../primitives/Skeleton'
 import { useCollaborationPresence, type CollaborationPresence } from '../../shared/presence/useCollaborationPresence'
 import { usePanePresent } from '../../shared/presence/usePanePresent'
+import type { DesignChatControl } from './html/DesignChatToggle'
 import { DesignStudioFrame } from './html/DesignStudioFrame'
 import { HtmlWorkbench } from './html/HtmlWorkbench'
 import { hasVisibleContent } from './html/html-morph'
@@ -76,7 +77,7 @@ export const HtmlFileViewer = (props: Props) => {
   })
 
   const [blank, setBlank] = useState(false)
-  const { chat, chatPane, pointing, setPicking, studio, working } = useDesigner({
+  const { chat, chatControl, chatPane, pointing, setPicking, studio, working } = useDesigner({
     available: Boolean(props.agent), blank, draft: live.draft, kind: 'html', page, pages: props.pages, presence,
   })
   const { fitRef } = chat
@@ -91,14 +92,14 @@ export const HtmlFileViewer = (props: Props) => {
   return <DesignStudioFrame chat={chat} chatRef={chatPane} onChatFocus={saveBeforeAsking} pageId={page.id}
     rootRef={setRoot} studio={studio} testId="html-studio">
     <HtmlFileSession {...props} interactive={interactive} live={live} onConflict={refresh} onEditingChange={setEditing}
-      chat={props.agent ? { shown: chat.shown, onToggle: () => chat.show(!chat.shown) } : undefined}
+      chat={chatControl}
       flushHandle={flush} onBlankChange={setBlank} onInteractiveChange={setInteractive}
       onPickingChange={setPicking} pointing={pointing} presence={lane ? presence : undefined} working={working} />
   </DesignStudioFrame>
 }
 
 type SessionProps = Props & {
-  chat?: { shown: boolean; onToggle: () => void }
+  chat?: DesignChatControl
   flushHandle: { current: (() => void) | null }
   interactive: boolean
   live: { draft: LiveDraft | null; store: LiveDraftStore }

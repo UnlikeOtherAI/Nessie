@@ -20,6 +20,10 @@ export type NewDesign = {
   title: string
 }
 
+/** When this tab asked the designer for a page it had just made, by the page's id. */
+const asked = new Map<string, number>()
+export const designAskedAt = (pageId: string): number | null => asked.get(pageId) ?? null
+
 /**
  * Creates a page to design and asks the designer for it in one go. The page
  * and the request are made before it opens, so the work is under way whichever
@@ -49,6 +53,7 @@ export const useStartDesign = () => {
           DesignConversationSchema)
         await api.post(`/api/v1/messaging/threads/${threadId}/messages`,
           { clientMessageId: crypto.randomUUID(), content: words, wireframeContext })
+        asked.set(page.id, Date.now())
         return { asked: true, page }
       } catch {
         // The page is there and can be asked for in its own chat.

@@ -183,6 +183,7 @@
     "editingBy": "{{name}} upravuje",
     "agent": {
       "toggle": "Chat",
+      "replied": "Chat, nová odpověď",
       "chat": "Chat ke stránce",
       "back": "Zpět na stránku",
       "resize": "Změnit šířku chatu",

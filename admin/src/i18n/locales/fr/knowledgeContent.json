@@ -183,6 +183,7 @@
     "editingBy": "{{name}} est en train de modifier",
     "agent": {
       "toggle": "Discussion",
+      "replied": "Discussion, nouvelle réponse",
       "chat": "Discussion de la page",
       "back": "Retour à la page",
       "resize": "Redimensionner la discussion",

@@ -294,12 +294,15 @@ selected tab) and the incoming-call ring (`warning`); nothing else buzzes.
   versions; a native update is not required for this scroll fix to reach them.
   The expanded sheet keeps Message against that bottom edge while the
   creation rows extend upward with touch-sized spacing: Project, Channel,
-  Agent, then **Ticket directly above Message** — Ticket follows Message in the
-  web menu too. Ticket is offered only when the admin posts
+  Website, Agent, then **Ticket directly above Message** — Ticket follows
+  Message in the web menu too. Ticket is offered only when the admin posts
   `{ type: 'nessie:creation-options', ticket: true }` (`NativeCreationBridge`,
   sent while the person has a project `GET /api/v1/tasks/projects` returns, and `false`
   on sign-out); a shell that never hears it — an admin predating Ticket — draws
-  no row, because that admin's handler would ignore it. The same message
+  no row, because that admin's handler would ignore it. Website follows the same
+  rule with `website: true`, which everyone in the team but a guest gets;
+  choosing it opens Docs with the New website dialog
+  (`/knowledge-base?new=website`). The same message
   carries `suspended`, true while any web `kind: 'modal'` or `kind: 'blocking'` overlay is open (the
   `full-bleed-layers.ts` count that also retires the iPad's list column): the
   phone hides the floating control then, because over a dialog it covered the
