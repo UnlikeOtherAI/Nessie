@@ -57,11 +57,23 @@ try {
       await page.locator(`[data-wireframe-file="${path}"]:visible`).click()
       await page.waitForURL(url => url.searchParams.get('wfFile') === path)
     }
+    // The designer's chat stands beside the page where there is room, and takes turns with it on a phone.
+    const chat = page.locator('.html-studio-chat')
     const openChat = async () => {
-      if (width < 1024) {
-        await page.getByRole('button', { name: 'More page actions', exact: true }).click()
-        await page.getByRole('menuitem', { name: 'Edit with agent', exact: true }).click()
-      } else await page.getByRole('button', { name: 'Edit with agent', exact: true }).click()
+      const toggle = page.getByTestId('wireframe-chat-toggle')
+      if (!await chat.isVisible()) {
+        await toggle.waitFor()
+        if (await toggle.getAttribute('aria-pressed') === 'false') await toggle.click()
+      }
+      await chat.getByRole('textbox').waitFor()
+    }
+    const closeChat = async () => {
+      if (width < 1024) await chat.getByRole('button', { name: 'Back to page', exact: true }).click()
+    }
+    const showPackage = async content => {
+      state.content = content
+      state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
+      await publishPackage(state)
     }
     try {
       await page.goto(`${ADMIN_URL}/knowledge-base/spaces/${spaceId}?view=${width < 1024 ? 'columns' : 'tree'}`)
@@ -75,11 +87,12 @@ try {
       })
       await page.getByRole('button', { name: 'New', exact: true }).first().click()
       await page.getByRole('menuitem', { name: 'Wireframe', exact: true }).click()
-      const dialog = page.getByTestId('wireframe-create-dialog')
-      await dialog.getByRole('textbox').fill('Website')
-      await dialog.getByRole('button', { name: 'Create', exact: true }).click()
-      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      const linked = state.content
       if (baseline) {
+        const dialog = page.getByTestId('wireframe-create-dialog')
+        await dialog.getByRole('textbox').fill('Website')
+        await dialog.getByRole('button', { name: 'Create', exact: true }).click()
+        await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
         await capture('cards')
         await page.getByTestId('wireframe-page-select').selectOption('about')
         await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
@@ -90,7 +103,8 @@ try {
         state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
         await publishPackage(state)
         await expectText(page, 'Changed on another device')
-        const peer = frame({ clientId: crypto.randomUUID(), person: people[0], resourceId: documentId, mode: 'editing' })
+        const peer = frame({ clientId: crypto.randomUUID(), person: people[0], resourceId: documentId,
+          mode: 'editing' })
         peer.location.surface = 'wireframe'; peer.location.anchor = { kind: 'file', path: 'content/pages/home.yaml' }
         await feed(page, [['collab.presence', peer]])
         await page.locator('[data-testid="collab-presence-tile"]:visible').waitFor()
@@ -117,6 +131,33 @@ try {
         }
         results.push({ width, baseline, errors }); continue
       }
+      // A wireframe starts from what it is for, or empty with ideas to start from.
+      const dialog = page.getByTestId('design-create-dialog')
+      const brief = 'A website for a bakery: a menu page and a page to order from'
+      const [what, name] = await dialog.getByRole('textbox').all()
+      await capture('new')
+      await name.fill('Website')
+      if (width < 1024) {
+        await what.fill(brief)
+        await dialog.getByRole('button', { name: 'Design it', exact: true }).click()
+        await dialog.waitFor({ state: 'detached' })
+        assert.equal(state.posts.length, 1)
+        assert.equal(state.posts[0].content, brief)
+        assert.deepEqual(state.posts[0].wireframeContext, { pageId: documentId, shareEdits: true })
+      } else {
+        await dialog.getByRole('button', { name: 'Start empty', exact: true }).click()
+        await chat.getByText('Your chat is private.', { exact: false }).waitFor()
+        await page.getByTestId('html-blank').getByText('Nothing on this page yet', { exact: true }).waitFor()
+        assert.equal(state.posts.length, 0)
+      }
+      await capture('blank')
+      state.posts.length = 0
+      state.pages.push(page)
+      await showPackage(linked)
+      if (width < 1024 && await chat.isVisible()) await closeChat()
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
+      assert.equal(await page.getByTestId('html-blank').count(), 0)
+      state.pages.pop()
       assert.equal(await page.getByTestId('wireframe-page-select').count(), 0)
       await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
       assert.equal(state.content.settings.mode, 'card')
@@ -216,6 +257,7 @@ try {
       await preview(page).getByRole('link', { name: 'Home', exact: true }).click()
       await page.waitForURL(url => url.searchParams.get('wfFile') === 'content/pages/home.yaml')
       assert.equal(new URL(page.url()).searchParams.get('wfFullscreen'), '1')
+      await preview(page).getByRole('heading', { name: 'Home', exact: true }).waitFor()
       // Keys pressed inside the sandboxed preview stay in the preview; focus the bar first.
       await page.getByTestId('wireframe-fullscreen').locator('span').first().click()
       await page.keyboard.press('Escape')
@@ -236,11 +278,12 @@ try {
       await observer.waitForFunction(() => document.querySelector('[role="radio"][aria-checked="true"]')
         ?.textContent?.includes('Lines'))
       state.content = applyPackageDelta(state.content, { revision: state.page.revision, operations: [{
-        type: 'edit_file', path: 'content/components/footer.yaml', find: 'Shared footer', replace: 'Changed on another device',
+        type: 'edit_file', path: 'content/components/footer.yaml', find: 'Shared footer',
+        replace: 'Changed on another device',
       }] })
       state.page.latestVersion.body = JSON.stringify(state.content); state.page.revision++
       await publishPackage(state)
-      await Promise.all([expectText(page, 'Changed on another device'), expectText(observer, 'Changed on another device')])
+      await Promise.all([page, observer].map(tab => expectText(tab, 'Changed on another device')))
       const peer = frame({ clientId: crypto.randomUUID(), person: people[0], resourceId: documentId, mode: 'editing' })
       peer.location.surface = 'wireframe'; peer.location.anchor = { kind: 'file', path: 'content/pages/home.yaml' }
       await feed(page, [['collab.presence', peer]])
@@ -280,24 +323,53 @@ try {
         .getByRole('button', { name: 'Back to wireframe', exact: true }).click()
       await selectFile('content/pages/about.yaml')
       await openChat()
-      const drawer = page.locator('[data-testid="workspace-drawer"]:visible')
-      await drawer.getByText('Your chat is private.', { exact: false }).waitFor()
-      await drawer.getByRole('button', { name: 'Send message', exact: true }).waitFor()
+      await chat.getByRole('button', { name: 'Send message', exact: true }).waitFor()
       await capture('private-chat')
-      assert.equal(await drawer.getByRole('button', { name: 'Attach files', exact: true }).count(), 0)
-      assert.equal(await drawer.getByRole('tab').count(), 0)
-      await drawer.getByRole('textbox').fill('Change the shared footer')
-      const sent = page.waitForResponse(response => response.url().endsWith('/messages')
-        && response.request().method() === 'POST')
-      await drawer.getByRole('button', { name: 'Send message', exact: true }).click()
-      await sent
-      assert.deepEqual(state.posts.at(-1).wireframeContext,
+      assert.equal(await chat.getByRole('button', { name: 'Attach files', exact: true }).count(), 0)
+      assert.equal(await chat.getByRole('tab').count(), 0)
+      const send = async words => {
+        await chat.getByRole('textbox').fill(words)
+        const sent = page.waitForResponse(response => response.url().endsWith('/messages')
+          && response.request().method() === 'POST')
+        await chat.getByRole('button', { name: 'Send message', exact: true }).click()
+        await sent
+        return state.posts.at(-1).wireframeContext
+      }
+      assert.deepEqual(await send('Change the shared footer'),
         { pageId: documentId, path: 'content/pages/about.yaml', shareEdits: true })
       await page.reload()
-      await expectText(page, 'Recovered after reconnect')
       await openChat()
-      await page.locator('[data-testid="workspace-drawer"]:visible').getByText('Change the shared footer',
-        { exact: true }).waitFor()
+      await chat.getByTestId('channel-content-scroll').getByText('Change the shared footer', { exact: true }).waitFor()
+      await closeChat()
+      await expectText(page, 'Recovered after reconnect')
+
+      // Pressing a part of the page puts it into the next message, and the message says so afterwards.
+      const still = page.frameLocator('[data-testid="wireframe-drawing"]')
+      await page.getByTestId('wireframe-point').click()
+      await still.getByText('Recovered after reconnect', { exact: true }).click()
+      await chat.getByTestId('design-subject').waitFor()
+      await capture('pointing')
+      const { target, ...context } = await send('Make this larger')
+      assert.deepEqual(context, { pageId: documentId, path: 'content/pages/about.yaml', shareEdits: true })
+      assert.match(target.label, /Recovered after reconnect/)
+      assert.match(target.html, /footer/)
+      await chat.getByTestId('design-subject-note').getByText(target.label, { exact: true }).waitFor()
+      assert.equal(await chat.getByTestId('design-subject').count(), 0)
+
+      // A page is watched while it is written, and goes back to what is saved when the writing comes to nothing.
+      const about = state.content.files['content/pages/about.yaml']
+      const written = about.replace('"About"', '"About, being written"')
+      assert.notEqual(written, about)
+      const draft = { pageId: documentId, draftId: crypto.randomUUID() }
+      await feed(page, [['page.draft', { ...draft, type: 'start', mode: 'rewrite' }], ['page.draft', { ...draft,
+        type: 'splice', seq: 1, path: 'content/pages/about.yaml', at: 0, remove: 0, insert: written }]])
+      await still.getByRole('heading', { name: 'About, being written', exact: true }).waitFor()
+      await chat.or(page.getByTestId('wireframe-bench')).first().waitFor()
+      if (width < 1024) assert.equal(await chat.isVisible(), false, 'the page comes forward while it is written')
+      await capture('being-written')
+      await feed(page, [['page.draft', { ...draft, type: 'end', saved: null }]])
+      await page.getByTestId('wireframe-drawing').waitFor({ state: 'detached' })
+      await preview(page).getByRole('heading', { name: 'About', exact: true }).waitFor()
 
       if (width >= 1024) {
         const columns = new URL(page.url()); columns.searchParams.set('view', 'columns')
@@ -311,7 +383,7 @@ try {
       assert.deepEqual(errors, [])
       assert.deepEqual(securityErrors, [])
       results.push({ width, navigation: true, sharedStyle: true, sharedComponent: true,
-        conflictRecovery: true, reconnect: true, privateChat: true, fileMenu: true,
+        conflictRecovery: true, reconnect: true, privateChat: true, pointAndAsk: true, liveDraft: true, fileMenu: true,
         pageOnlyMenu: true, presenceJump: true, reloadAndBack: true, errors })
     } catch (error) {
       await capture('failure').catch(() => {})

@@ -5,7 +5,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { sampleHtml } from './sample.mjs'
-import { chooseHtmlView, htmlCode, interactiveSwitch } from './workbench.mjs'
+import { chooseHtmlView, htmlCode, tryButton } from './workbench.mjs'
 
 const root = resolve(import.meta.dirname, '..', '..', '..')
 const port = process.env.NESSIE_ADMIN_PORT ?? '5465'
@@ -126,14 +126,14 @@ try {
   await shot('side-by-side')
 
   // Interactive: the same draft, now with its scripts running in the sealed frame.
-  await interactiveSwitch(page).click()
+  await tryButton(page).click()
   await prototype.getByRole('button', { name: 'Count' }).click()
   await prototype.getByRole('button', { name: '1' }).waitFor()
   await page.getByText('Styles and pictures kept in other files are not shown while this is on.').waitFor()
   assert.equal(await prototype.locator('body').evaluate(() => window.origin), 'null')
   assert.equal(await page.locator('body').getAttribute('data-injected'), null)
   await shot('interactive')
-  await interactiveSwitch(page).click()
+  await tryButton(page).click()
 
   // Ctrl+S saves at once, without waiting for the typing to rest; every save of a sitting is one version.
   await caretAfter('Typed in code.')

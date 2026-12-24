@@ -51,7 +51,7 @@ export const installWireframeFixture = async (context, state,
   documentFixture.listedPages.splice(0)
   state.listings.push(documentFixture.listedPages)
   const channel = {
-    id: ids.channel, defaultThreadId: '99000000-0000-4000-8000-000000000011', label: 'Wireframe Designer',
+    id: ids.channel, defaultThreadId: '99000000-0000-4000-8000-000000000011', label: 'Web Designer',
     createdAt: stamp, updatedAt: stamp, lastMessageAt: stamp, unreadCount: 0,
     organizationId: ids.organization, projectId: ids.project, projectName: 'Launch',
     teamId: ids.team, teamName: 'Delivery', scope: 'project', slug: 'wireframe-designer',
@@ -59,7 +59,7 @@ export const installWireframeFixture = async (context, state,
     dmUserId: ids.user, isGroupDm: false, memberRole: 'owner', viewerIsMember: true,
     viewerCanManage: false, viewerCanManageAgents: false,
   }
-  const agent = { id: agentId, name: 'Wireframe Designer', role: 'Wireframe designer',
+  const agent = { id: agentId, name: 'Web Designer', role: 'web designer',
     status: 'idle', visibility: 'team', lastActivityAt: stamp, todosEnabled: false,
     systemManaged: true, systemSlug: 'wireframe-designer', agentKind: 'shared',
     channelIds: [ids.channel], createdAt: stamp, updatedAt: stamp }
@@ -119,6 +119,8 @@ export const installWireframeFixture = async (context, state,
       await publishPackage(state)
       return
     }
+    if (path === `/api/v1/knowledge/pages/${documentId}/live-draft`) return json({ draft: null })
+    if (path === `/api/v1/knowledge/pages/${documentId}/steps`) return json({ undo: null, redo: null })
     if (path === `/api/v1/knowledge/pages/${documentId}/design-conversation`) {
       return json({ agentId, channelId: ids.channel, threadId: ids.thread })
     }

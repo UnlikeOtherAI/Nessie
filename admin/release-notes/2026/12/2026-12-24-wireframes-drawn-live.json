@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Wireframes are drawn in front of you",
+  "changes": [
+    "Say what to draw when you create a wireframe. Each page appears as it is drawn, with the chat beside it.",
+    "Point & ask, Undo and Redo work on wireframes too.",
+    "Icons now show in wireframes, and a website page takes the width of the pane, so its right side is no longer cut off."
+  ]
+}

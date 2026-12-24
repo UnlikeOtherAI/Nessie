@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Design websites and wireframes in the Android app",
+  "changes": [
+    "Create has a Website row, and a web page or wireframe opens with the Web Designer's chat.",
+    "On a phone the page comes forward while it is being written, and the chat is one tap away."
+  ]
+}

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
 import { resolveAdminPort } from '../../../scripts/dev-ports.mjs'
-import { chooseHtmlView, htmlCode, interactiveSwitch } from '../knowledge-html/workbench.mjs'
+import { chooseHtmlView, htmlCode, tryButton } from '../knowledge-html/workbench.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const evidence = process.env.DOCUMENT_AGENTS_EVIDENCE_DIR
@@ -162,7 +162,7 @@ try {
       upload: htmlUpload.value.upload })).value.persisted, true)
     await htmlPreview.getByRole('heading', { name: 'Edited HTML' }).waitFor()
     assert.ok(uploads.at(-1).toString('utf8').includes('content="Original author"'))
-    await interactiveSwitch(page).click()
+    await tryButton(page).click()
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await prototype.getByRole('heading', { name: 'Edited HTML' }).waitFor()
     await chooseHtmlView(page, 'split')

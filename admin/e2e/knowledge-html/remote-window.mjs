@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { linkedWireframe } from '../../../packages/knowledge/test/linked-wireframe-fixture.mjs'
 import { API_URL } from '../navigation/lib/config.mjs'
-import { interactiveSwitch, readHtmlDraft } from './workbench.mjs'
+import { tryButton, readHtmlDraft } from './workbench.mjs'
 
 // Disable document SSE to require the authenticated activity WebSocket for both remote MCP writes.
 export async function verifyRemoteWindow({ browser, adminUrl, call, token, space, html, saved, mcp }) {
@@ -34,7 +34,7 @@ export async function verifyRemoteWindow({ browser, adminUrl, call, token, space
     } })
     const [activity] = await Promise.all([subscribed,
       page.goto(`${adminUrl}/documents/${space.id}/${html.id}`, { waitUntil: 'commit' })])
-    const toggle = interactiveSwitch(page)
+    const toggle = tryButton(page)
     const visual = page.frameLocator('[data-testid="html-file-detail"]')
     const prototype = page.frameLocator('[data-testid="interactive-html-preview"]').frameLocator('iframe')
     await toggle.click()
